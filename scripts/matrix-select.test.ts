@@ -100,6 +100,16 @@ describe('selectMatrix', () => {
     expect(run(['packages/basalt-ui/src/ui/radio-group.tsx', file]).mode).toBe('all')
   })
 
+  test('a source module the harness imports, no page imports, runs the smoke set', () => {
+    // the pre-paint script: the document runs it in every cell, no route's render imports it
+    const file = 'packages/basalt-ui/src/css/theme-script.ts'
+    expect(quality.harness.has(file)).toBe(true)
+    expect(rendering(file)).toEqual([])
+    const sel = run([file])
+    expect(sel.mode).toBe('pages')
+    expect(pagesOf(sel)).toEqual([...SMOKE_ROUTES])
+  })
+
   test('a scenario runs its own route', () => {
     expect(pagesOf(run(['apps/expression/src/scenarios/expr/n87/ExprN87.tsx']))).toEqual([
       '/scenarios/expr-n87',

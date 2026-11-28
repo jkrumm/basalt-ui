@@ -210,7 +210,8 @@ quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-
 # through the working tree, untracked files included), which reads the playground's import graph (scripts/import-graph.ts):
 # the routes whose render imports a changed file run (BASALT_MATRIX_ROUTES, the log names them and why), up to 48 cells; a
 # module of the shell, a token sheet, a manifest or a file the graph cannot place runs the 24-cell smoke set; the matrix's
-# own harness, or no merge base, runs it whole; no page reached, nothing. `make quality-matrix` and `make check` run it whole.
+# own tests and support, or no merge base, runs it whole. A source module the harness imports runs the smoke set and the
+# pages that import it (the smoke set alone past half the pages); no page reached, nothing. `make quality-matrix` and `make check` run it whole.
 # A route that already passed at the same content (scripts/green-cache.ts: the files its render reaches, the matrix's own code and
 # the manifests, unchanged) is not run again; a pass is recorded only when the step exits 0. The whole-matrix targets never read it.
 # A route that failed runs alone first on the next run (scripts/failed-first.ts), the others after it: a fix is proven in a few
