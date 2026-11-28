@@ -8,11 +8,12 @@
  * Quality matrix (default), per changed file:
  *
  *   - not a matrix input (QUALITY_INPUTS)                                   -> nothing
- *   - the matrix harness: its tests and support, or a module it imports    -> all
+ *   - the matrix harness: its tests and support    -> all
  *   - an additive diff of the scenario registry, the scenario info or the
  *     demo series (a new entry moves no page that does not use it)          -> the scenario routes it adds
  *   - a manifest or lockfile, a deleted file, a file the graph cannot read,
  *     or a module the app shell imports (every page renders it)            -> the smoke set
+ *   - a source module the harness imports (its assertions and pre-paint script) -> the smoke set and the pages that import it (the smoke set alone past half the pages)
  *   - a module some pages import, through any chain (scripts/import-graph.ts) -> those pages
  *   - a source no page imports (a test, a CLI module)                      -> nothing
  *
@@ -61,6 +62,8 @@ export const ASTRO_INPUTS: readonly string[] = [
 export const QUALITY_HARNESS: readonly string[] = [
   'packages/basalt-ui/tests/quality',
   'packages/basalt-ui/tests/support',
+  // the browser-lane assertions' own support: the harness's code, not a module it imports
+  'packages/basalt-ui/src/testing/quality.ts',
 ]
 
 /** The Astro matrix's own code: a change to it can move every part, and runs the smoke set locally (never every part). */
@@ -209,8 +212,9 @@ function select(input: SelectInput, rules: Rules): Selection {
   const reasons: string[] = []
   let smoke = ''
   for (const file of changed) {
-    if (under(file, rules.harness) || model.harness.has(file))
+    if (under(file, rules.harness))
       return { mode: 'all', reasons: [`the matrix harness changed: ${file}`] }
+    if (model.harness.has(file)) smoke ||= `${file} is imported by the matrix harness`
     const special = rules.special?.(file, input)
     if (special) {
       if (special.smoke) smoke ||= `${file}: ${special.reason}`
