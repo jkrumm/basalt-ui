@@ -1,24 +1,74 @@
 name: CI
 
+# One workflow, two modes (scripts/ci-plan.ts decides which jobs run what):
+#   - a pull request head runs what its change can reach: the static jobs whole, and the unit, layout, quality-matrix and Astro-matrix
+#     jobs on the selection the same selectors give `make check-fast` (against the merge base). `make merge-guard` demands this run green
+#     on the exact head.
+#   - master (a push) and a dispatch run the whole suite, every file and cell, for the newest head only: the run in flight finishes and a
+#     newer push replaces the one waiting. A regression the selection missed is found here, and a red run files a signal
+#     (project.yaml, signals.github.checks). The release gate (scripts/release.sh, ci_green) demands this full run on the head it releases.
+# A head whose push run was replaced while it waited has no full run: dispatch one, `gh workflow run ci.yml --ref master -f sha=<sha>`.
 on:
   pull_request:
   push:
     branches: [master]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'The commit to run the whole suite on (default: the tip of the ref the run is dispatched on)'
+        required: false
+        type: string
+
+# A dispatch is named for its head: scripts/release.sh finds the full run of a head by that title.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('CI full run of {0}', inputs.sha || github.sha) || '' }}
 
 permissions:
   contents: read
 
-# A new push to a pull request cancels the run in flight for the superseded head, so a hosted run is not billed for a
-# head no longer on the pull request. A master run in flight is never cancelled, and the final head still runs the full gate.
+# A new push to a pull request cancels the run in flight for the superseded head, so a hosted run is not billed for a head no longer on
+# the pull request. Every push to master shares one group and none cancels the run in flight: GitHub keeps that one running and one
+# waiting, and a newer push replaces the waiting one, so three merges in a minute cost two full runs and the newest head gets one.
+# A dispatch has a group per head and is never cancelled.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.event_name == 'push' && 'ci-master' || format('ci-{0}-{1}', github.event_name, github.event_name == 'workflow_dispatch' && (inputs.sha || github.sha) || github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The workflow stays ci.yml and its run-level conclusion stays the single result `make merge-guard` reads
 # (`gh run list --workflow ci.yml`): the parallel jobs below only cut wall time, and the final `ci` job
-# fails unless every one of them passed.
+# fails unless every job the plan wanted passed.
 jobs:
-  # Static gates, build, typecheck, theme/coverage/budget gates and the pack test.
+  # What this run runs: the selection of a pull request head, or the whole suite (scripts/ci-plan.ts). Its summary names every selected
+  # file, route and part and why. The selectors read the repo's files and git history only, so there is no install.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      layout_shards: ${{ steps.plan.outputs.layout_shards }}
+      layout_jobs: ${{ steps.plan.outputs.layout_jobs }}
+      layout_planned: ${{ steps.plan.outputs.layout_planned }}
+      layout_whole: ${{ steps.plan.outputs.layout_whole }}
+      quality_shards: ${{ steps.plan.outputs.quality_shards }}
+      quality_jobs: ${{ steps.plan.outputs.quality_jobs }}
+      quality_cells: ${{ steps.plan.outputs.quality_cells }}
+      astro_jobs: ${{ steps.plan.outputs.astro_jobs }}
+      astro_parts: ${{ steps.plan.outputs.astro_parts }}
+      plan: ${{ steps.plan.outputs.plan }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          fetch-depth: 0 # the selectors diff against the merge base with origin/master
+
+      - name: Setup Bun (the selectors have no dependencies)
+        uses: oven-sh/setup-bun@v2
+
+      - name: Plan
+        id: plan
+        run: bun scripts/ci-plan.ts plan --mode ${{ github.event_name == 'pull_request' && 'selected' || 'full' }} --base origin/master
+
+  # Static gates, build, typecheck, theme/coverage/budget gates and the pack test. Whole on every run.
   checks:
     runs-on: ubuntu-latest
 
@@ -26,12 +76,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.sha || github.sha }}
           fetch-depth: 0 # commitlint reads the pushed range
 
       - name: Setup
         uses: ./.github/actions/setup
 
+      # A dispatch lints nothing: its commits were linted when they were pushed.
       - name: Commitlint (pushed range)
+        if: github.event_name != 'workflow_dispatch'
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -93,13 +146,18 @@ jobs:
       - name: Pack test (dist resolution gate)
         run: bun --filter basalt-ui pack-test
 
-  # The unit suite (happy-dom). Builds first, as the sequential job did.
+  # The unit suite (happy-dom). Builds first, as the sequential job did. A pull request head runs the tests its changes reach
+  # (`scripts/unit-test.ts --changed`, the rule of `make test-fast`), the whole suite on master; it reads the merge base, so the
+  # history comes with the checkout.
   unit:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -113,7 +171,11 @@ jobs:
           FACTORY_STEP_CORES: 4
           FACTORY_STEP_MEM_MIB: 16384
           UNIT_PEAK_MIB: 16384
-        run: bun scripts/unit-test.ts
+          UNIT_ARGS: ${{ github.event_name == 'pull_request' && '--changed --base origin/master' || '' }}
+        run: |
+          # the flags are empty or two words
+          # shellcheck disable=SC2086
+          bun scripts/unit-test.ts $UNIT_ARGS
 
   # The CLI under Node with no Bun on PATH, at the engines.node floor (22.18, the first with type stripping on): Bun builds and packs the tarball, then a
   # scratch npm app runs init, sync, doctor and lint through the local bin, ages the install the way an
@@ -124,6 +186,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -154,6 +218,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.sha || github.sha }}
           fetch-depth: 0 # doctor's budget ratchet compares .basalt/budget.json with origin/master
 
       - name: Setup
@@ -187,20 +252,24 @@ jobs:
       - name: Site budgets (apps/marketing/site-budgets.json)
         run: bun apps/marketing/scripts/measure.ts --check --browser
 
-  # The layout suite (real browser geometry), split by file across four jobs. `bun test --shard=i/N`
-  # partitions the test files, so the shards together run exactly the files one run would; each prints
-  # "Ran X tests across Y files", and Y must sum to the suite's file count (the `ci` job asserts it from the shard logs).
+  # The layout suite (real browser geometry). The plan splits its files across jobs by measured seconds (scripts/ci-weights.json): four on
+  # master, as many as the selection earns on a pull request, none when no file is reached. Each job runs the files it was given and
+  # prints "Ran X tests across Y files"; the `ci` job asserts each shard ran as many files as the plan gave it (a whole run: all of them).
   layout:
-    name: layout (${{ matrix.shard }}/4)
+    needs: plan
+    if: needs.plan.outputs.layout_jobs != '0'
+    name: layout (${{ matrix.n }}/${{ matrix.of }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        include: ${{ fromJSON(needs.plan.outputs.layout_shards) }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -221,32 +290,36 @@ jobs:
       - name: Install the headless shell
         run: make browser-shell
 
-      - name: Layout tests (headless shell geometry)
+      - name: Layout tests (headless shell geometry, this shard's files)
         env:
-          SHARD: ${{ matrix.shard }}/4
+          FILES: ${{ matrix.files }}
+          SHARD: ${{ matrix.n }}
         # pipefail: the tee must not hide a failing run
         shell: bash
-        run: bun run test:layout --shard="$SHARD" 2>&1 | tee "layout-shard-${{ matrix.shard }}.log"
+        run: |
+          # one path per word
+          # shellcheck disable=SC2086
+          bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 $FILES 2>&1 | tee "layout-shard-$SHARD.log"
 
       # Run even when the tests failed or this is not needed: the `ci` job reads the logs only when every shard passed.
       - name: Keep the shard log
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: layout-shard-${{ matrix.shard }}
-          path: layout-shard-${{ matrix.shard }}.log
+          name: layout-shard-${{ matrix.n }}
+          path: layout-shard-${{ matrix.n }}.log
           if-no-files-found: ignore
           overwrite: true # a re-run of one failed shard uploads its log again
 
       - name: Layout harness self-test
         # One small file, not shardable: run it on the first shard only.
-        if: matrix.shard == 1
+        if: matrix.n == 1
         run: bun run test:layout:harness
 
   # What no other job runs: `make check CI_SPLIT=1`, which is `make ci-gate` (generated-file gates, the literal, recipe, README and playground-lint
   # checks, the guard-completeness gate and the test ledger). Every other step of `make check`
   # runs in `checks`, `unit` or a `layout` shard, so the whole of `check` runs once per head. There is no `factory`
-  # on a hosted runner, so the slot wrapper is bare.
+  # on a hosted runner, so the slot wrapper is bare. Whole on every run.
   gate:
     runs-on: ubuntu-latest
 
@@ -254,6 +327,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.sha || github.sha }}
           fetch-depth: 0 # check-contract-frozen diffs against origin/master
 
       - name: Setup
@@ -268,22 +342,27 @@ jobs:
       - name: Gate steps no other job runs (make check CI_SPLIT=1)
         run: make check CI_SPLIT=1
 
-  # The quality matrix (sampled, every playground route in real browser geometry), split across eight jobs: it is one file of
-  # `test.each` cells, so `BASALT_MATRIX_SHARD=<i>/8` (tests/quality/matrix/shard.ts) keeps every eighth cell, not a file.
-  # Each shard prints "matrix-shard <i>/8 ran=K total=T"; the `ci` job asserts the shards ran every cell of every matrix file.
-  # It reads dist and the playground build, as `make check` does, and `make quality-matrix` installs the headless shell
-  # itself (a no-op on a cache hit). There is no `factory` on a hosted runner, so the slot wrapper is bare.
+  # The quality matrix (sampled, every playground route in real browser geometry). A whole run splits it across eight jobs: it is one
+  # file of `test.each` cells, so `BASALT_MATRIX_SHARD=<i>/<n>` (tests/quality/matrix/shard.ts) keeps every n-th cell, not a file. A
+  # pull request runs the cells of the routes its changes reach (`BASALT_MATRIX_ROUTES`, scripts/matrix-select.ts), one job for up to
+  # 48 cells. Each job prints "matrix-shard <i>/<n> ran=K total=T"; the `ci` job asserts the shards ran every cell they were given
+  # (a selection: the cells the selector counted). It reads dist and the playground build, as `make check` does, and
+  # `make quality-matrix` installs the headless shell itself (a no-op on a cache hit). There is no `factory` on a hosted runner, so the slot wrapper is bare.
   quality-matrix:
-    name: quality-matrix (${{ matrix.shard }}/8)
+    needs: plan
+    if: needs.plan.outputs.quality_jobs != '0'
+    name: quality-matrix (${{ matrix.n }}/${{ matrix.of }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        include: ${{ fromJSON(needs.plan.outputs.quality_shards) }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -305,30 +384,37 @@ jobs:
 
       - name: Quality matrix (make quality-matrix, sampled, one shard)
         env:
-          BASALT_MATRIX_SHARD: ${{ matrix.shard }}/8
+          BASALT_MATRIX_SHARD: ${{ matrix.n }}/${{ matrix.of }}
+          BASALT_MATRIX_ROUTES: ${{ matrix.routes }}
+          SHARD: ${{ matrix.n }}
         # pipefail: the tee must not hide a failing run
         shell: bash
-        run: make quality-matrix 2>&1 | tee "quality-matrix-shard-${{ matrix.shard }}.log"
+        run: make quality-matrix 2>&1 | tee "quality-matrix-shard-$SHARD.log"
 
       # Run even when the tests failed: the `ci` job reads the logs only when every shard passed.
       - name: Keep the shard log
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: quality-matrix-shard-${{ matrix.shard }}
-          path: quality-matrix-shard-${{ matrix.shard }}.log
+          name: quality-matrix-shard-${{ matrix.n }}
+          path: quality-matrix-shard-${{ matrix.n }}.log
           if-no-files-found: ignore
           overwrite: true # a re-run of one failed shard uploads its log again
 
   # The Astro matrix (docs/validation.md § Astro matrix): apps/playground-astro on the built package, every part in every
   # render mode measured in the headless shell and judged against docs/v3/verdicts/astro-matrix.json. It fails when a part
-  # that was static-clean is not, a page passes its byte budget, or a page without an island loads a script.
+  # that was static-clean is not, a page passes its byte budget, or a page without an island loads a script. A pull request
+  # measures the parts its changes reach (ASTRO_PARTS, the rule of `make astro-matrix-fast`); master measures every part.
   astro-matrix:
+    needs: plan
+    if: needs.plan.outputs.astro_jobs != '0'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -346,7 +432,9 @@ jobs:
         run: make browser-shell
 
       - name: Astro matrix (build the Astro playground, measure, check against the record)
-        run: make astro-matrix-run
+        env:
+          ASTRO_PARTS: ${{ needs.plan.outputs.astro_parts }}
+        run: make astro-matrix-run ASTRO_PARTS="$ASTRO_PARTS"
 
       # The raw results, the measured table (matrix.md) and the pictures, to compare a run with the record's budgets.
       - name: Keep the measurements
@@ -358,52 +446,71 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
 
-  # The one result: needs every job above and fails unless each succeeded (a skipped or cancelled need is a
-  # failure too), so a green ci.yml run still means everything passed.
+  # The one result: needs every job above and fails unless each job the plan wanted succeeded and each it left out was skipped
+  # (scripts/ci-verdict.ts), so a green ci.yml run still means everything that was selected passed. It also proves the shards ran
+  # what the plan gave them, and on a red full run names the first failing test and the commits since the last green one.
   ci:
     if: always()
-    needs: [checks, unit, node-cli, site, layout, gate, quality-matrix, astro-matrix]
+    needs: [plan, checks, unit, node-cli, site, layout, gate, quality-matrix, astro-matrix]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # the failed jobs and their logs, for the report of a red full run
 
     steps:
-      # The shards must sum to the whole suite: a shard that ran less than its share is a green run that skipped files.
       - name: Checkout
-        if: needs.layout.result == 'success' || needs.quality-matrix.result == 'success'
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || github.sha }}
+          fetch-depth: 0 # the commits since the last green full run
 
       - name: Setup Bun (the scripts have no dependencies)
-        if: needs.layout.result == 'success' || needs.quality-matrix.result == 'success'
         uses: oven-sh/setup-bun@v2
 
-      - name: Download the shard logs
-        if: needs.layout.result == 'success'
+      - name: Download the layout shard logs
+        if: needs.layout.result == 'success' || needs.layout.result == 'failure'
         uses: actions/download-artifact@v8
         with:
           pattern: layout-shard-*
           path: layout-logs
           merge-multiple: true
 
-      - name: Layout shards sum to the suite
+      - name: Layout shards ran the files the plan gave them
         if: needs.layout.result == 'success'
-        run: bun scripts/check-layout-shards.ts layout-logs --shards 4
+        env:
+          PLANNED: ${{ needs.plan.outputs.layout_planned }}
+          WHOLE: ${{ needs.plan.outputs.layout_whole == 'true' && '--whole' || '' }}
+        run: |
+          # empty or one flag
+          # shellcheck disable=SC2086
+          bun scripts/check-layout-shards.ts layout-logs --planned "$PLANNED" $WHOLE
 
       - name: Download the quality-matrix shard logs
-        if: needs.quality-matrix.result == 'success'
+        if: needs.quality-matrix.result == 'success' || needs.quality-matrix.result == 'failure'
         uses: actions/download-artifact@v8
         with:
           pattern: quality-matrix-shard-*
           path: quality-matrix-logs
           merge-multiple: true
 
-      - name: Quality-matrix shards run every cell
+      - name: Quality-matrix shards ran every cell they were given
         if: needs.quality-matrix.result == 'success'
-        run: bun scripts/check-matrix-shards.ts quality-matrix-logs --shards 8
+        env:
+          JOBS: ${{ needs.plan.outputs.quality_jobs }}
+          CELLS: ${{ needs.plan.outputs.quality_cells }}
+        run: bun scripts/check-matrix-shards.ts quality-matrix-logs --shards "$JOBS" ${CELLS:+--cells "$CELLS"}
 
-      - name: Fail unless every job succeeded
-        if: needs.checks.result != 'success' || needs.unit.result != 'success' || needs.node-cli.result != 'success' || needs.site.result != 'success' || needs.layout.result != 'success' || needs.gate.result != 'success' || needs.quality-matrix.result != 'success' || needs.astro-matrix.result != 'success'
-        run: |
-          echo "checks=${{ needs.checks.result }} unit=${{ needs.unit.result }} node-cli=${{ needs.node-cli.result }} site=${{ needs.site.result }} layout=${{ needs.layout.result }} gate=${{ needs.gate.result }} quality-matrix=${{ needs.quality-matrix.result }} astro-matrix=${{ needs.astro-matrix.result }}"
-          exit 1
+      - name: Fail unless every job the plan wanted succeeded
+        if: always()
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          PLAN: ${{ needs.plan.outputs.plan }}
+        run: bun scripts/ci-verdict.ts
 
-      - name: Every job succeeded
-        run: echo "checks, unit, the CLI under Node, the site budgets, all layout shards, the gate, all quality-matrix shards and the Astro matrix passed"
+      # A red run on master (or a dispatch) says where it broke: the factory files a signal for it, and this is the first thing it reads.
+      - name: Report a red full run
+        if: always() && needs.plan.outputs.mode == 'full' && contains(needs.*.result, 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_HEAD_SHA: ${{ inputs.sha || github.sha }}
+        run: bun scripts/ci-report.ts layout-logs quality-matrix-logs

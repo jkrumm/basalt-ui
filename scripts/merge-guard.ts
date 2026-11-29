@@ -2,7 +2,9 @@
 /**
  * The merge guard (`make merge-guard`): what a lead runs just before it merges its pull request, so the exact tree
  * that lands has passed CI. It refuses, with the reason, when
- *   - the PR CI run for HEAD is missing, still running or not green,
+ *   - the PR CI run for HEAD is missing, still running or not green (that run is the selected one: the static jobs whole and the unit,
+ *     layout and matrix jobs on what the head's changes reach, scripts/ci-plan.ts; it is still CI green on the exact head. A regression
+ *     the selection missed turns master's next full run red, which "master's last finished CI run" below reads),
  *   - a generated file is stale (the generation sync checks `make check` runs),
  *   - the branch is behind `origin/master` and either master's new commits touch a file this branch touches or
  *     master's last finished CI run is not green (rebase, push, let PR CI run again).
