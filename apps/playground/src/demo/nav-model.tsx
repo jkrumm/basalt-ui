@@ -286,6 +286,13 @@ export const NAV = defineNav({
           link: linkOptions({ to: '/kit/bar-list-series' }),
         },
         {
+          id: 'kit-linked-focus',
+          label: 'Linked focus',
+          icon: Layout,
+          mobile: 'more',
+          link: linkOptions({ to: '/kit/linked-focus' }),
+        },
+        {
           id: 'kit-stat-states',
           label: 'Stat states',
           icon: Layout,
