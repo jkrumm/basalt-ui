@@ -175,8 +175,20 @@ describe('InnerNav parts', () => {
             id: 'billing',
             label: 'Billing',
             menu: [
-              { id: 'export', label: 'Export', onClick: () => ran.push('export') },
-              { id: 'reset', label: 'Reset', onClick: () => ran.push('reset') },
+              {
+                id: 'export',
+                label: 'Export',
+                run: () => {
+                  ran.push('export')
+                },
+              },
+              {
+                id: 'reset',
+                label: 'Reset',
+                run: () => {
+                  ran.push('reset')
+                },
+              },
             ],
           },
         ],
@@ -206,7 +218,7 @@ describe('InnerNav parts', () => {
             label: 'Billing',
             menu: [
               { id: 'invoices', label: 'Invoices', href: '/invoices' },
-              { id: 'reset', label: 'Reset', onClick: () => undefined },
+              { id: 'reset', label: 'Reset', run: () => undefined },
             ],
           },
         ],

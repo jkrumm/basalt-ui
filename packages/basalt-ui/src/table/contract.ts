@@ -7,6 +7,7 @@
  * as `VirtualLike` from `core/ports`.
  */
 import type { ReactNode } from 'react'
+import type { Action } from '../core/action'
 import type {
   Box,
   ControlHandle,
@@ -174,12 +175,8 @@ export type KindColumn<T> = {
 /** Structural state handle (a `ControlHandle` of `table: field.composite(...)` satisfies it). */
 export type StateHandle<S> = { use(): [S, (next: S) => void] }
 
-export type BulkAction<T> = {
-  id: string
-  label: string
-  onClick(rows: readonly T[], selection: Selection): void
-  icon?: IconComponent
-}
+/** What a bulk action runs on: the ticked rows and the selection they came from. */
+export type BulkTarget<T> = { rows: readonly T[]; selection: Selection }
 
 /**
  * The `t.table` escape (concept section 4, rung 4): a read view of what the table shows, for an
@@ -258,15 +255,6 @@ export type ViewStore = {
   share?: boolean
   /** How many rows the view matches, for its tab; `undefined` when unknown. */
   count?(table: string, view: View): Promise<number | undefined>
-}
-
-export type RowAction<T> = {
-  id: string
-  label: string
-  onClick(row: T): void
-  icon?: IconComponent
-  disabled?(row: T): boolean
-  loading?(row: T): boolean
 }
 
 // ---- Props --------------------------------------------------------------------------------
@@ -525,7 +513,7 @@ export type UseDataTable<
    * nested: { parentOf: (issue) => issue.waitsOn[0] }
    */
   nested?: { parentOf: (row: T) => string | null | undefined }
-  selection?: { bulk: BulkAction<T>[]; selectAll?: boolean }
+  selection?: { bulk: Action<BulkTarget<T>>[]; selectAll?: boolean }
   views?: { store?: ViewStore }
   /**
    * The layouts a reader may pick in the view row, in toggle order; the view saves the pick's id. A

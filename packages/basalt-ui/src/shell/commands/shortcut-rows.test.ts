@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { parseChordSequence } from './chord'
+import { parseChordSequence } from '../../core/chord'
 import { defineCommands } from './define-commands'
-import { navShortcutSources, shortcutGroups } from './shortcut-rows'
+import { shortcutGroups } from './shortcut-rows'
 
 const run = (): void => {}
 
@@ -44,14 +44,14 @@ describe('shortcutGroups', () => {
     expect(row?.steps.map((s) => s.key)).toEqual(['g', 'n'])
   })
 
-  test('nav chords join as a Navigate group; unchorded items are left out', () => {
-    const sources = navShortcutSources([
-      { id: 'nav.a', label: 'Go to A', chord: 'Mod+1', group: 'Navigate' } as never,
-      { id: 'nav.b', label: 'Go to B', chord: undefined, group: 'Navigate' } as never,
-    ])
-    expect(sources.map((s) => s.id)).toEqual(['nav.a'])
-    expect(sources[0]?.steps).toEqual(parseChordSequence('Mod+1'))
-    const groups = shortcutGroups(sources, undefined)
+  test('an item with no steps is left out; a group heads its rows', () => {
+    const groups = shortcutGroups(
+      [
+        { id: 'nav.a', label: 'Go to A', group: 'Navigate', steps: parseChordSequence('Mod+1') },
+        { id: 'nav.b', label: 'Go to B', group: 'Navigate', steps: [] },
+      ],
+      undefined,
+    )
     expect(groups).toEqual([{ name: 'Navigate', rows: [expect.objectContaining({ id: 'nav.a' })] }])
   })
 })

@@ -8,7 +8,8 @@ import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:
 import { useEffect } from 'react'
 import type { ReactElement } from 'react'
 import type { DragData, DragEdge, DragLike } from '../../core/ports'
-import type { BuiltinLayout, BulkAction, TableLayoutSpec, TableState, View } from '../contract'
+import type { Action } from '../../core/action'
+import type { BuiltinLayout, BulkTarget, TableLayoutSpec, TableState, View } from '../contract'
 import { col } from '../core/kinds'
 import { DataTable } from '../parts/data-table'
 import { isViewDirty, storedState, viewDisplay } from '../parts/views-model'
@@ -80,7 +81,7 @@ function Subject({
   layouts?: readonly (BuiltinLayout | TableLayoutSpec<Deal>)[] | null
   layout?: string
   commit?: (row: Deal, value: string) => unknown
-  bulk?: BulkAction<Deal>[]
+  bulk?: Action<BulkTarget<Deal>>[]
   drag?: DragLike
   data?: readonly Deal[]
 }): ReactElement {
@@ -203,13 +204,13 @@ describe('switching layouts', () => {
   })
 
   test('the gallery draws a card per row; a tick there drives the bulk bar', async () => {
-    const onClick = mock((_rows: readonly Deal[]) => undefined)
-    render(<Subject layout="gallery" bulk={[{ id: 'x', label: 'Archive', onClick }]} />)
+    const run = mock((_target: BulkTarget<Deal>) => undefined)
+    render(<Subject layout="gallery" bulk={[{ id: 'x', label: 'Archive', run }]} />)
     const tick = await screen.findByRole('checkbox', { name: 'Select Bolt' })
     expect(document.querySelectorAll('[data-slot="table-gallery-card"]').length).toBe(3)
     fireEvent.click(tick)
     fireEvent.click(screen.getByRole('button', { name: 'Archive' }))
-    expect(onClick.mock.calls[0]?.[0]).toEqual([DEALS[1]!])
+    expect(run.mock.calls[0]?.[0]?.rows).toEqual([DEALS[1]!])
   })
 
   test('a search narrows every layout alike', async () => {

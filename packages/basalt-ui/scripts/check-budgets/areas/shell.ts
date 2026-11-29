@@ -84,7 +84,8 @@ export const rows: readonly RowDef[] = [
     // 187200 -> 188000 (Issue 3292): 187737 B measured; the breadcrumb trail builder and its strip renderer.
     // 188000 -> 188800 (Issue 3297): 188624 B measured; the sheet's fit before paint and the Peek drawer presentation the shell's pickers reach.
     // 188800 -> 189300 (Issue 3486): 189102 B measured; the drag auto-scroll loop every drag engine registration starts, which the shell's Favorites list reaches.
-    ceiling: 189300,
+    // 189300 -> 190900 (Issue 3491): 190651 B measured; the live row actions in the palette and the shortcut list, the palette's exclusive hotkey scope and per-platform key glyphs.
+    ceiling: 190900,
     measure: () => measureSource(reExportAll({ shell: 'shell/index' })),
   },
   {
@@ -99,7 +100,8 @@ export const rows: readonly RowDef[] = [
     // 31700 -> 39200 (Issue 3102): 38670 B measured; the list engine's rows, group headers and state rows.
     // 39200 -> 43500 (Issue 3205): 43289 B measured; the palette opens as a bottom sheet on a phone under a trial nav, a lazy chunk this row counts (inline it cost 13 KB more in every page's palette island, astro-matrix.json).
     // 43500 -> 43800 (Issue 3246): 43736 B measured; the shell it is measured over lost the tray variant, so the palette's phone sheet is a larger share of the difference.
-    ceiling: 43800,
+    // 43800 -> 43900 (Issue 3491): 43855 B measured; the palette and the shortcut list read one runnable list with the live row actions.
+    ceiling: 43900,
     measure: async () =>
       (await measureSource(`${SHELL_WITHOUT_PALETTE}\n${PALETTE}`)) -
       (await measureSource(SHELL_WITHOUT_PALETTE)),
@@ -126,6 +128,13 @@ export const raises: Raises = {
     },
   ],
   'shell-subpath': [
+    {
+      from: 189300,
+      to: 190900,
+      consumer:
+        'plan row rc-actions (Issue 3491, Spec artifact_01a2275f): one Action shape for the row menu, the card menu, the bulk bar, the palette and the chord; a table row action shows in its "..." and right-click menus with its chord and runs from the palette and the chord on the row the reader is on',
+      repo: 'basalt-ui',
+    },
     {
       from: 188800,
       to: 189300,
@@ -221,11 +230,18 @@ export const raises: Raises = {
       from: 135500,
       to: 143500,
       consumer:
-        "Issue 2570 (Spec artifact_01a1f951): `./shell` binds every `defineCommands` chord through `@tanstack/react-hotkeys` 0.27.1, bundled in this row's measurement (11.5 KB gz alone, the peer's own code); FPP takes Hotkeys through basalt for its room's keys (owner note 2026-11-20)",
+        "Issue 2570 (Spec artifact_01a1f951): `./shell` binds every `defineCommands` chord through `@tanstack/react-hotkeys` 0.27.4, bundled in this row's measurement (11.5 KB gz alone, the peer's own code); FPP takes Hotkeys through basalt for its room's keys (owner note 2026-11-20)",
       repo: 'basalt-ui',
     },
   ],
   'shell-palette-marginal': [
+    {
+      from: 43800,
+      to: 43900,
+      consumer:
+        'plan row rc-actions (Issue 3491, Spec artifact_01a2275f): one Action shape for the row menu, the card menu, the bulk bar, the palette and the chord; a table row action shows in its "..." and right-click menus with its chord and runs from the palette and the chord on the row the reader is on',
+      repo: 'basalt-ui',
+    },
     {
       from: 43500,
       to: 43800,
@@ -258,7 +274,7 @@ export const raises: Raises = {
       from: 21000,
       to: 31500,
       consumer:
-        "Issue 2570 (Spec artifact_01a1f951): `./shell` binds every `defineCommands` chord through `@tanstack/react-hotkeys` 0.27.1, bundled in this row's measurement (11.5 KB gz alone, the peer's own code); FPP takes Hotkeys through basalt for its room's keys (owner note 2026-11-20)",
+        "Issue 2570 (Spec artifact_01a1f951): `./shell` binds every `defineCommands` chord through `@tanstack/react-hotkeys` 0.27.4, bundled in this row's measurement (11.5 KB gz alone, the peer's own code); FPP takes Hotkeys through basalt for its room's keys (owner note 2026-11-20)",
       repo: 'basalt-ui',
     },
   ],

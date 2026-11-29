@@ -153,9 +153,22 @@
       "manual": true,
       "note": "`nav` takes only a `defineNav` result (a type-only brand) and `badges` is keyed by its item ids, so a typo in either fails tsc; a dot badge carries no `attention`",
       "verify": "tsc"
+    },
+    {
+      "id": "shell-palette-result-action",
+      "kind": "replace",
+      "from": "basalt-ui/shell#PaletteResultAction",
+      "to": "Action from basalt-ui (also re-exported by basalt-ui/shell)",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a result's `actions` are the one action shape: `{ id, label, run }` still compiles; an action may now open a link (`href`) or be `enabled: () => false`",
+      "verify": "tsc: an import of PaletteResultAction does not resolve"
     }
   ],
-  "tokens": { "renamed": [], "valueShifts": [] },
+  "tokens": {
+    "renamed": [],
+    "valueShifts": []
+  },
   "storage": [
     {
       "key": "basalt:<storageKey>-favourites",

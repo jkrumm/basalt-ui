@@ -6,7 +6,7 @@
 import { describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import type { ControlHandle } from '../../core/ports'
-import type { MenuEntry } from '../../core/phase'
+import type { Action } from '../../core/action'
 import type { PushField } from '../contract'
 import { defineControls } from '../../router/controls/define'
 import { field } from '../../router/controls/field'
@@ -21,7 +21,7 @@ const replaceField: ControlHandle<'general' | 'billing'> & { readonly history: '
   history: 'replace',
 }
 
-const item = (id: string): MenuEntry => ({ id, label: id, onClick: () => {} })
+const item = (id: string): Action => ({ id, label: id, run: () => {} })
 
 export const validPush: ReactElement = (
   <InnerNav

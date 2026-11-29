@@ -29,9 +29,22 @@ describe('parseChord', () => {
     expect(() => parseChordSequence('')).toThrow('empty part')
   })
 
-  test('chordKeys keeps Mod for Kbd to draw', () => {
-    expect(chordKeys(parseChord('Mod+Shift+p'))).toEqual(['Mod', 'Shift', 'P'])
-    expect(chordKeys(parseChord('Mod+Enter'))).toEqual(['Mod', 'Enter'])
+  test('chordKeys draws Apple symbols in the Control, Option, Shift, Command order', () => {
+    expect(chordKeys(parseChord('Mod+Shift+p'), 'apple')).toEqual(['⇧', '⌘', 'P'])
+    expect(chordKeys(parseChord('Shift+Alt+Ctrl+Mod+k'), 'apple')).toEqual([
+      '⌃',
+      '⌥',
+      '⇧',
+      '⌘',
+      'K',
+    ])
+    expect(chordKeys(parseChord('Mod+Enter'), 'apple')).toEqual(['⌘', '↩'])
+  })
+
+  test('chordKeys draws words elsewhere: Mod is Ctrl, Meta is Win', () => {
+    expect(chordKeys(parseChord('Mod+Shift+p'), 'other')).toEqual(['Ctrl', 'Shift', 'P'])
+    expect(chordKeys(parseChord('Mod+Ctrl+x'), 'other')).toEqual(['Ctrl', 'X'])
+    expect(chordKeys(parseChord('Meta+Alt+Escape'), 'other')).toEqual(['Alt', 'Win', 'Esc'])
   })
 })
 

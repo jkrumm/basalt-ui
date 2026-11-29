@@ -190,7 +190,7 @@ export function BoardLayout<T>({
                   {
                     id: 'open',
                     label: t('table.cardOpen'),
-                    onClick: () => model.activate(item.id),
+                    run: () => model.activate(item.id),
                   },
                   ...(selection === undefined
                     ? []
@@ -198,7 +198,7 @@ export function BoardLayout<T>({
                         {
                           id: 'select',
                           label: ticked ? t('table.cardDeselect') : t('table.cardSelect'),
-                          onClick: () => selection.toggle(item.id),
+                          run: () => selection.toggle(item.id),
                         },
                       ]),
                 ]}

@@ -13,7 +13,8 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import { useState } from 'react'
+import { useHotkey } from '@tanstack/react-hotkeys'
+import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { Page } from '../../page/page'
 import { Combobox } from '../../ui/combobox'
@@ -21,7 +22,8 @@ import type { ListItems } from '../../ui/combobox'
 import { Dialog, DialogContent } from '../../ui/dialog'
 import { Select } from '../../ui/select'
 import { AppShell } from '../app-shell'
-import { isApplePlatform } from './chord'
+import { isApplePlatform } from '../../core/chord'
+import { bindLiveActions, registerLiveActions } from '../../core/live-actions'
 import { CommandPalette } from './command-palette'
 import type { CommandPaletteProps } from './command-palette'
 import { defineCommands } from './define-commands'
@@ -543,5 +545,78 @@ describe('one list engine', () => {
     ])
     expect(combobox).toEqual(select)
     expect(palette).toEqual(select)
+  })
+})
+
+describe('live actions and the palette scope', () => {
+  type Row = { id: string; name: string }
+
+  const rows: readonly Row[] = [
+    { id: 'a', name: 'Alpha' },
+    { id: 'b', name: 'Beta' },
+  ]
+
+  function LiveRows({ onRun }: { onRun: (row: Row) => void }): ReactElement {
+    useEffect(
+      () =>
+        registerLiveActions(
+          bindLiveActions<Row>({
+            source: 'rows',
+            group: 'Rows',
+            actions: [{ id: 'archive', label: 'Archive row', chord: 'Mod+E', run: onRun }],
+            subject: () => {
+              const id = document.activeElement
+                ?.closest('[data-row-id]')
+                ?.getAttribute('data-row-id')
+              return rows.find((row) => row.id === id)
+            },
+          }),
+        ),
+      [onRun],
+    )
+    return (
+      <ul>
+        {rows.map((row) => (
+          <li key={row.id}>
+            <button type="button" data-row-id={row.id}>
+              {row.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  test('a live action is listed only while its part has a record, and its chord runs on it', async () => {
+    const seen: string[] = []
+    await mountShell({
+      commands: defineCommands({}),
+      body: <LiveRows onRun={(row) => seen.push(row.name)} />,
+    })
+    press('e', { mod: true })
+    expect(seen).toEqual([])
+    act(() => screen.getByText('Beta').focus())
+    press('e', { mod: true })
+    expect(seen).toEqual(['Beta'])
+  })
+
+  function AppKey({ onKey }: { onKey: () => void }): ReactElement {
+    useHotkey('Mod+U', onKey)
+    return <p>app</p>
+  }
+
+  test("an open palette suspends the app's own hotkeys; closed, they fire again", async () => {
+    const onKey = mock(() => {})
+    await mountShell({ commands: defineCommands({}), body: <AppKey onKey={onKey} /> })
+    press('u', { mod: true })
+    expect(onKey).toHaveBeenCalledTimes(1)
+    press('k', { mod: true })
+    await waitFor(() => expect(screen.queryByLabelText('Search commands')).not.toBeNull())
+    press('u', { mod: true, target: screen.getByLabelText('Search commands') })
+    expect(onKey).toHaveBeenCalledTimes(1)
+    press('k', { mod: true, target: screen.getByLabelText('Search commands') })
+    await waitFor(() => expect(screen.queryByLabelText('Search commands')).toBeNull())
+    press('u', { mod: true })
+    expect(onKey).toHaveBeenCalledTimes(2)
   })
 })

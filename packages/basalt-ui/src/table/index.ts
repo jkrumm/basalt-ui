@@ -20,7 +20,8 @@ export type { TableViewsOptions, TableViewsResult, ViewParam } from './parts/vie
 export { DataTableBody } from './parts/body'
 export { TablePager } from './parts/pager'
 export { BulkBar } from './parts/bulk-bar'
-export type { BulkBarAction, BulkBarProps } from './parts/bulk-bar'
+export type { BulkBarProps } from './parts/bulk-bar'
+export type { Action } from '../core/action'
 
 // The URL bridge: `field.composite(tableCodec(c.codec({ ... })))` carries a table as one field.
 export { tableCodec } from './core/codec'
@@ -29,7 +30,7 @@ export type { CodecKind, CodecOptions, TableSchema } from './core/kinds'
 
 // The contract types (docs/v3/concepts/data-table.md section 4).
 export type {
-  BulkAction,
+  BulkTarget,
   DataTableInstance,
   DataTableProps,
   DateRangeLike,
@@ -39,7 +40,6 @@ export type {
   Mode,
   PageFilter,
   PageFilters,
-  RowAction,
   Scrollport,
   Selection,
   StateHandle,

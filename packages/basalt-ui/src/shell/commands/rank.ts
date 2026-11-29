@@ -21,7 +21,11 @@ export type PaletteItem = Pick<
   | 'enabled'
   | 'listed'
   | 'run'
->
+  | 'destructive'
+> & {
+  /** A live action on the reader's record (a table's row): it beats a command on the same chord. */
+  readonly bound?: boolean | undefined
+}
 
 /** Orders and filters the palette's items for a query. An empty query arrives as `''`. */
 export type RankFn = ListRankFn<PaletteItem>

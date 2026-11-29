@@ -231,10 +231,7 @@ describe('column widths', () => {
     const { queryByRole } = render(
       <Subject
         options={{
-          columns: [
-            c.entity('name'),
-            c.actions([{ id: 'x', label: 'X', onClick: () => undefined }]),
-          ],
+          columns: [c.entity('name'), c.actions([{ id: 'x', label: 'X', run: () => undefined }])],
         }}
       />,
     )

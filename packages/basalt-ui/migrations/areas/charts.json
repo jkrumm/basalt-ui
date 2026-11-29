@@ -6,7 +6,7 @@
       "id": "charts-chartcard-menu-data",
       "kind": "replace",
       "from": "basalt-ui/charts#ChartCard.menu",
-      "to": "menu: [{ id, label, href | onClick }, ...] (at least two entries)",
+      "to": "menu: [{ id, label, href | run }, ...] (at least two entries; the one Action shape)",
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "was a BoxSlot (box) => node; the same Menu every card frame takes; the card draws the button and its popover, so the slot and its box are gone",
@@ -254,7 +254,7 @@
       "id": "charts-frame-types-MenuEntry",
       "kind": "moved",
       "from": "basalt-ui/charts#MenuEntry",
-      "to": "basalt-ui/cards#MenuEntry",
+      "to": "basalt-ui/cards#Action",
       "profiles": ["parts", "app"],
       "note": "the frame value types import from one subpath beside the parts that take them; the charts alias is gone in 3.0",
       "verify": "tsc"

@@ -37,6 +37,7 @@ import {
   warnWithoutTierSheet,
 } from './tiers'
 import { modelOf } from '../use-data-table'
+import { useLiveRowActions } from './live-row-actions'
 import type { TableModel } from '../use-data-table'
 
 type BoardProps = {
@@ -316,6 +317,7 @@ export function DataTable<T, I = unknown>({
 }: DataTableProps<T, I>): ReactElement {
   const frame = useContext(FrameArmContext)
   const model = modelOf(table)
+  useLiveRowActions(model)
   const list = model.layout === 'list'
   // A list draws the phone card projection below the regular tier, whatever the table's own tier.
   const listTier = list

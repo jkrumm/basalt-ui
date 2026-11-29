@@ -6,7 +6,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import type { ReactElement } from 'react'
-import type { BulkAction, UseDataTable } from '../contract'
+import type { Action } from '../../core/action'
+import type { BulkTarget, UseDataTable } from '../contract'
 import { col } from '../core/kinds'
 import { DataTable } from './data-table'
 import { useDataTable } from '../use-data-table'
@@ -26,7 +27,7 @@ function Subject({
   selectAll,
   mode,
 }: {
-  bulk: BulkAction<Row>[]
+  bulk: Action<BulkTarget<Row>>[]
   selectAll?: boolean
   mode?: UseDataTable<Row>['mode']
 }): ReactElement {
@@ -50,7 +51,7 @@ const tick = (index: number): HTMLElement =>
 
 describe('BulkBar', () => {
   test('selecting rows shows the count and the bulk actions; clearing hides it', () => {
-    render(<Subject bulk={[{ id: 'x', label: 'Archive', onClick: mock(() => undefined) }]} />)
+    render(<Subject bulk={[{ id: 'x', label: 'Archive', run: mock(() => undefined) }]} />)
     expect(bar()).toBeNull()
 
     fireEvent.click(tick(0))
@@ -64,14 +65,14 @@ describe('BulkBar', () => {
   })
 
   test('an action receives the selected rows and the selection', () => {
-    const onClick = mock((_rows: readonly Row[], _selection: unknown) => undefined)
-    render(<Subject bulk={[{ id: 'x', label: 'Archive', onClick }]} />)
+    const run = mock((_target: BulkTarget<Row>) => undefined)
+    render(<Subject bulk={[{ id: 'x', label: 'Archive', run }]} />)
     fireEvent.click(tick(1))
     fireEvent.click(screen.getByRole('button', { name: 'Archive' }))
-    expect(onClick).toHaveBeenCalledTimes(1)
-    const [rows, selection] = onClick.mock.calls[0] ?? []
-    expect(rows as readonly Row[]).toEqual([ROWS[1] as Row])
-    expect(selection).toEqual({ kind: 'ids', ids: ['b'] })
+    expect(run).toHaveBeenCalledTimes(1)
+    const target = run.mock.calls[0]?.[0]
+    expect(target?.rows).toEqual([ROWS[1] as Row])
+    expect(target?.selection).toEqual({ kind: 'ids', ids: ['b'] })
   })
 
   test('unticking the last row removes the bar', () => {
@@ -89,10 +90,10 @@ describe('BulkBar', () => {
   })
 
   test('selectAll on a server table offers every matching row and then reads all selected', () => {
-    const onClick = mock((_rows: readonly Row[], _selection: unknown) => undefined)
+    const run = mock((_target: BulkTarget<Row>) => undefined)
     render(
       <Subject
-        bulk={[{ id: 'x', label: 'Archive', onClick }]}
+        bulk={[{ id: 'x', label: 'Archive', run }]}
         selectAll
         mode={{ kind: 'server', rowCount: 120 }}
       />,
@@ -107,7 +108,7 @@ describe('BulkBar', () => {
     )
     expect(screen.queryByRole('button', { name: /Select all \d+ rows/ })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Archive' }))
-    const selection = onClick.mock.calls[0]?.[1] as { kind: string; count: number }
+    const selection = run.mock.calls[0]?.[0]?.selection as { kind: string; count: number }
     expect(selection.kind).toBe('all-matching')
     expect(selection.count).toBe(120)
   })

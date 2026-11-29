@@ -16,7 +16,7 @@
       "id": "cards-menu-id",
       "kind": "required-prop",
       "from": "basalt-ui/cards#StatCard.menu",
-      "to": "{ id, label, href | onClick }: one MenuEntry with a stable id",
+      "to": "{ id, label, href | run }: one Action with a stable id",
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "also KanbanCard.menu entries; one menu-entry type across StatCard, KanbanCard, DataPanel, ChartCard and InnerNavItem; the id is the React key and a kanban row's identity",
@@ -26,7 +26,7 @@
       "id": "cards-menu-data",
       "kind": "replace",
       "from": "basalt-ui/cards#DataPanel.menu",
-      "to": "menu: [{ id, label, href | onClick }, ...] (at least two entries)",
+      "to": "menu: [{ id, label, href | run }, ...] (at least two entries)",
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "was a BoxSlot (box) => node; menu is action data on every card frame and the frame draws the menu button and its popover; a one-off control belongs in controls or toolbar",
@@ -307,6 +307,36 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "note": "a card's chart box height is `height`, as on `ChartCard`"
+    },
+    {
+      "id": "cards-Action",
+      "kind": "replace",
+      "from": "basalt-ui/cards#MenuEntry",
+      "to": "Action from basalt-ui/cards: one menu entry type for StatCard, KanbanCard, DataPanel, ChartCard and InnerNavItem",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "MenuEntry is removed; the same Action type a table row or the palette takes",
+      "verify": "tsc: a menu entry typed MenuEntry does not resolve"
+    },
+    {
+      "id": "cards-Action-run",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/cards#MenuEntry.onClick",
+      "to": "run",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a menu entry that runs a handler names it run; a menu entry that is a link keeps href",
+      "verify": "tsc: a menu entry with onClick and no run is an excess-property error"
+    },
+    {
+      "id": "cards-MailList-actions-run",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/cards#MailList actions[].onClick",
+      "to": "run(item)",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a mail row action is the one Action shape (icon required, it draws as an icon button); `enabled(item)` false draws it disabled",
+      "verify": "tsc: an action with onClick and no run does not compile"
     }
   ],
   "tokens": {

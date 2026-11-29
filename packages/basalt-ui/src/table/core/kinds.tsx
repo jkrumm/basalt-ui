@@ -11,7 +11,9 @@
 import type { ReactNode } from 'react'
 import type { DateStyle, Format } from '../../core/format'
 import type { Box, Delta, IconComponent, NavTarget, Tone } from '../../core/ports'
-import type { CardSlot, DateRangeLike, KindColumn, Priority, RowAction } from '../contract'
+import type { Action } from '../../core/action'
+import type { CheckedChords } from '../../core/chord'
+import type { CardSlot, DateRangeLike, KindColumn, Priority } from '../contract'
 import { codec } from './kinds-codec'
 import type { CodecKind, CodecOptions, TableSchema } from './kinds-codec'
 import {
@@ -370,7 +372,11 @@ export type Col<T> = {
   boolean(key: KeysOf<T, boolean>, o?: BooleanOptions<T>): KindColumn<T>
   spark(id: string, o: SparkOptions<T>): KindColumn<T>
   select(key: KeysOf<T, string>, o: SelectOptions<T>): KindColumn<T>
-  actions(actions: readonly RowAction<T>[], o?: { header?: string }): KindColumn<T>
+  /** The row actions: the "..." menu, the right-click menu, and the palette and chords on the reader's row. A reserved chord does not compile. */
+  actions<const A extends readonly Action<T>[]>(
+    actions: A & CheckedChords<A>,
+    o?: { header?: string },
+  ): KindColumn<T>
   /** The one counted escape: must declare `sortValue`, `card` and `priority`. */
   custom(id: string, o: CustomOptions<T>): KindColumn<T>
   codec<const M extends Readonly<Record<string, CodecKind>>>(

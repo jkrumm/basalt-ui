@@ -34,7 +34,7 @@ function Subject(): ReactElement {
     columns: [
       c.entity('payee', { header: 'Payee' }),
       c.money('amount', { currency: 'EUR', header: 'Amount' }),
-      c.actions([{ id: 'x', label: 'Open', onClick: () => undefined }]),
+      c.actions([{ id: 'x', label: 'Open', run: () => undefined }]),
     ],
     data: ROWS,
     getRowId: (r) => r.id,

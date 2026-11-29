@@ -23,13 +23,13 @@ import type { LayoutEntry } from './layouts/specs'
 import { clearTogether } from '../core/write-batch'
 import { isActive } from '../controls/filter-set-census'
 import type { AnySpec } from '../controls/filter-set-census'
+import type { Action } from '../core/action'
 import type {
   Aggregate,
-  BulkAction,
+  BulkTarget,
   DataTableInstance,
   KindColumn,
   PageFilter,
-  RowAction,
   RowHeight,
   TableDisplay,
   TableEscape,
@@ -74,6 +74,7 @@ import type { TableStateApi } from './core/state'
 const MODEL: unique symbol = Symbol.for('basalt-ui.table.model')
 
 const NO_ROWS: readonly never[] = []
+const NO_ACTIONS: readonly never[] = []
 
 /** A page row: the id a tick follows and the value the kinds draw. */
 export type ModelRow<T> = { id: string; original: T }
@@ -168,7 +169,9 @@ export type TableModel<T> = {
   /** How the table draws its rules; `grid` keeps every column and scrolls sideways. */
   look: 'reading' | 'grid'
   /** The actions of the row menu, also opened by a right click, a long press and Shift+F10; `undefined` without an actions column or with `contextMenu: false`. */
-  rowMenu: readonly RowAction<T>[] | undefined
+  rowMenu: readonly Action<T>[] | undefined
+  /** The actions column's actions, whatever `contextMenu` says: the palette and the chords read these. */
+  rowActions: readonly Action<T>[]
   /** Whether the headers draw their column icons (`headerIcons`: on in the grid look, off in the reading look). */
   headerIcons: boolean
   /** What a narrow table becomes (default `cards`, `scroll` for a grid) and the width it does so below. */
@@ -179,7 +182,9 @@ export type TableModel<T> = {
   state: TableStateApi
   selection: SelectionApi<T> | undefined
   /** The bulk bar's inputs: the declared actions, the all-matching opt-in and the loaded rows. */
-  bulk: { actions: readonly BulkAction<T>[]; selectAll: boolean; data: readonly T[] } | undefined
+  bulk:
+    | { actions: readonly Action<BulkTarget<T>>[]; selectAll: boolean; data: readonly T[] }
+    | undefined
   activation: Activation<T>
   keyboard: RowKeyboard
   /** Identity of a row, for the link to a chart's focus items. */
@@ -519,6 +524,7 @@ export function useDataTable<
   }, [options.now])
   const now = options.now ?? minute * MINUTE
   const specs = columns.map((column: KindColumn<T>) => specOf(column))
+  const rowActions = specs.find((spec) => spec.kind === 'actions')?.actions
   const known = new Set(specs.map((spec) => spec.id))
 
   const clearRef = useRef<() => void>(() => undefined)
@@ -1013,10 +1019,8 @@ export function useDataTable<
     count: server ? countOf(mode) : matching,
     pager,
     look,
-    rowMenu:
-      options.contextMenu === false
-        ? undefined
-        : specs.find((spec) => spec.kind === 'actions')?.actions,
+    rowMenu: options.contextMenu === false ? undefined : rowActions,
+    rowActions: rowActions ?? NO_ACTIONS,
     headerIcons: options.headerIcons ?? look === 'grid',
     phone,
     cardsBelow: options.cardsBelow ?? 'regular',

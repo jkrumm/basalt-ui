@@ -51,10 +51,10 @@ function Fixture(): ReactElement {
               count={selected.length}
               onClear={() => setSelected([])}
               actions={[
-                { id: 'archive', label: 'Archive', onClick: noop },
-                { id: 'read', label: 'Mark read', onClick: noop },
-                { id: 'unread', label: 'Mark unread', onClick: noop },
-                { id: 'delete', label: 'Delete', tone: 'danger', onClick: noop },
+                { id: 'archive', label: 'Archive', run: noop },
+                { id: 'read', label: 'Mark read', run: noop },
+                { id: 'unread', label: 'Mark unread', run: noop },
+                { id: 'delete', label: 'Delete', destructive: true, run: noop },
               ]}
             />
           }

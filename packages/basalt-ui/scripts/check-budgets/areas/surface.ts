@@ -390,7 +390,7 @@ export const raises: Raises = {
       from: 175,
       to: 181,
       consumer:
-        'inbox and mail parts (plan row bench-inbox-mail, Issue 3141): the mailbox block (packages/basalt-ui/blocks/mailbox) maps its conversations onto `MailItem` and `MailMessage`, wires `MailListProps` and `MailThreadProps`, and types its bulk actions off `BulkBarAction` and `BulkBarProps`',
+        'inbox and mail parts (plan row bench-inbox-mail, Issue 3141): the mailbox block (packages/basalt-ui/blocks/mailbox) maps its conversations onto `MailItem` and `MailMessage`, wires `MailListProps` and `MailThreadProps`, and types its bulk actions off `Action` and `BulkBarProps`',
       repo: 'basalt-ui',
     },
     {

@@ -16,10 +16,10 @@
       "id": "page-innernav-menu-entry",
       "kind": "renamed",
       "from": "basalt-ui/page#InnerNavMenuItem",
-      "to": "MenuEntry (basalt-ui/cards, basalt-ui/charts): { id, label, href | onClick }",
+      "to": "Action (basalt-ui/cards): { id, label, href | run }",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "an inner-nav menu entry may now be a link, like a card menu entry; existing entries (id, label, onClick) keep working"
+      "note": "an inner-nav menu entry may be a link, like a card menu entry; a handler entry takes `run` where it took `onClick` (cards-Action-run)"
     },
     {
       "id": "page-onclick",

@@ -324,8 +324,8 @@ describe('DataPanel phase matrix', () => {
         controls={slot('Range')}
         toolbar={slot('Filter')}
         menu={[
-          { id: 'more', label: 'More', onClick: () => undefined },
-          { id: 'less', label: 'Less', onClick: () => undefined },
+          { id: 'more', label: 'More', run: () => undefined },
+          { id: 'less', label: 'Less', run: () => undefined },
         ]}
         legend={[
           { key: 'a', label: 'Merged', color: { light: '#111111', dark: '#eeeeee' } },
@@ -353,7 +353,7 @@ describe('DataPanel phase matrix', () => {
         bodySize={{ rows: 3 }}
         menu={[
           { id: 'open', label: 'Open board', href: '/board' },
-          { id: 'export', label: 'Export', onClick: () => undefined },
+          { id: 'export', label: 'Export', run: () => undefined },
         ]}
         body={() => <p>rows</p>}
       />,

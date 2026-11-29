@@ -14,7 +14,7 @@ import {
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { Page } from '../../page/page'
 import { AppShell } from '../app-shell'
-import { isApplePlatform } from './chord'
+import { isApplePlatform } from '../../core/chord'
 import { CommandPalette } from './command-palette'
 import { defineCommands } from './define-commands'
 import { openResult } from './palette-sources'

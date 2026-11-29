@@ -9,7 +9,7 @@ import { useMessages } from '../core/messages/use-messages'
 import { Card } from '../ui/card'
 import type { KanbanCardProps } from './contract'
 import { kanbanActions } from './kanban-actions'
-import type { KanbanAction } from './kanban-actions'
+import type { Action } from '../core/action'
 import type { KanbanMenuPopupProps } from './kanban-menu'
 import { StatusMark } from './stat-card-parts'
 
@@ -110,8 +110,8 @@ function CardMenu({
   menu,
 }: {
   title: string
-  moves: readonly KanbanAction[]
-  extras: readonly KanbanAction[]
+  moves: readonly Action[]
+  extras: readonly Action[]
   button: RefObject<HTMLButtonElement | null>
   menu: CardMenuState
 }): ReactElement {
@@ -140,7 +140,7 @@ function CardMenu({
         type="button"
         data-slot="kanban-menu"
         aria-label={name}
-        onClick={only.run}
+        onClick={() => only.run?.()}
         className={cn(BUTTON, 'z-10')}
       >
         <Glyph kind="arrow" />

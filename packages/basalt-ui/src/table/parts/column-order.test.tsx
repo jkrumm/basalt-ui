@@ -55,7 +55,7 @@ function Subject({
       c.money('amount', { currency: 'EUR', header: 'Amount' }),
       c.text('state', { header: 'State' }),
       c.text('note', { header: 'Note' }),
-      c.actions([{ id: 'x', label: 'Open', onClick: () => undefined }]),
+      c.actions([{ id: 'x', label: 'Open', run: () => undefined }]),
     ],
     data: ROWS,
     getRowId: (r) => r.id,

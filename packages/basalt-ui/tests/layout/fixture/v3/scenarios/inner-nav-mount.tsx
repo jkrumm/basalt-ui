@@ -57,8 +57,8 @@ const GROUPS: readonly InnerNavGroup[] = [
         id: 'integrations',
         label: 'Integrations',
         menu: [
-          { id: 'sync', label: 'Sync now', onClick: () => {} },
-          { id: 'reset', label: 'Reset', onClick: () => {} },
+          { id: 'sync', label: 'Sync now', run: () => {} },
+          { id: 'reset', label: 'Reset', run: () => {} },
         ],
       },
       { id: 'audit', label: 'Audit log' },

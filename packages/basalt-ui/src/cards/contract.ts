@@ -7,15 +7,8 @@
  * `./cards` never imports `./charts`; the frame types both contracts name (`Fact`, `FootFacts`,
  * `FrameHead`, `LegendEntry`) are declared once in `core/phase.ts`.
  */
-import type {
-  Fact,
-  FootFacts,
-  FrameHead,
-  FrameState,
-  CardMenu,
-  LegendEntry,
-  MenuEntry,
-} from '../core/phase'
+import type { Fact, FootFacts, FrameHead, FrameState, CardMenu, LegendEntry } from '../core/phase'
+import type { Action } from '../core/action'
 import type {
   BoxSlot,
   ControlsSlot,
@@ -28,7 +21,7 @@ import type {
 
 // ---- Frame types the sketch files under ports (absent from ports.ts) ----------------------
 
-export type { Fact, FootFacts, FrameHead, CardMenu, LegendEntry, MenuEntry }
+export type { Fact, FootFacts, FrameHead, CardMenu, LegendEntry }
 
 /** A chip on a `KanbanCard`. Minimal; the concept elides it. */
 export type CardChip = { label: string; icon?: IconComponent }
@@ -138,7 +131,7 @@ export type KanbanCardProps<C extends string> = {
   reason?: { icon?: IconComponent; text: string }
   status?: Verdict
   /** Entries after the move rows the card always offers, so one entry is enough. */
-  menu?: readonly MenuEntry[]
+  menu?: readonly Action[]
   /**
    * Whether a right click, a long press or Shift+F10 on the card opens the card's menu where the
    * pointer is, the same entries as its "..." button. Shift+right click keeps the browser's menu.

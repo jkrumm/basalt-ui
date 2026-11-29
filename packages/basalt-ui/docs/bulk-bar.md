@@ -20,12 +20,12 @@ it fits the narrowest list it sits in.
 BulkBar<T>(props: BulkBarProps<T>): ReactElement | null
   // either count + actions + onClear or table
   count?: number  // How many items are selected; the bar renders nothing at 0
-  actions?: readonly BulkBarAction[]  // What the selection can do, in the bar's order
+  actions?: readonly Action[]  // What the selection can do, in the bar's order; `destructive` draws the danger tone
   onClear?: () => void  // Empties the selection
   table?: DataTableInstance<T>
 ```
 
-`BulkBarAction`, `BulkBarProps`, `DataTableInstance` import from `basalt-ui/table`: `import type { BulkBarAction, BulkBarProps, DataTableInstance } from 'basalt-ui/table'`.
+`Action`, `BulkBarProps`, `DataTableInstance` import from `basalt-ui/table`: `import type { Action, BulkBarProps, DataTableInstance } from 'basalt-ui/table'`.
 
 ## Example
 

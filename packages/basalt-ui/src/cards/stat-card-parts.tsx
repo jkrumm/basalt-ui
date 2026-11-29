@@ -5,7 +5,8 @@ import { cards } from '../core/messages/cards'
 import { useMessages } from '../core/messages/use-messages'
 import type { ControlsSlot, IconComponent, Verdict } from '../core/ports'
 import { CardInfo, IconTile } from '../ui/card'
-import type { Fact, FootFacts, MenuEntry } from './contract'
+import type { Action } from '../core/action'
+import type { Fact, FootFacts } from './contract'
 
 const NUMBER = new Intl.NumberFormat('en')
 
@@ -103,7 +104,7 @@ export type StatHeadProps = {
   icon: IconComponent | undefined
   info: string | undefined
   controls: ControlsSlot | undefined
-  menu: readonly MenuEntry[] | undefined
+  menu: readonly Action[] | undefined
   contextMenu: boolean | undefined
 }
 

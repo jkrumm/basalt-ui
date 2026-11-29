@@ -13,8 +13,8 @@ afterEach(cleanup)
 
 const c = api.col<Row>()
 const actions = [
-  { id: 'rename', label: 'Rename', onClick: () => undefined },
-  { id: 'archive', label: 'Archive', onClick: () => undefined, disabled: () => true },
+  { id: 'rename', label: 'Rename', run: () => undefined },
+  { id: 'archive', label: 'Archive', run: () => undefined, enabled: () => false },
 ]
 const names = (): string[] => screen.queryAllByRole('menuitem').map((el) => el.textContent ?? '')
 const firstRow = (container: HTMLElement): HTMLElement =>
@@ -58,7 +58,7 @@ describe('DataTable row context menu', () => {
       onRowActivate: () => void (activated += 1),
       columns: [
         c.text('name'),
-        c.actions([{ id: 'go', label: 'Go', onClick: (r: Row) => void (seen = r.name) }]),
+        c.actions([{ id: 'go', label: 'Go', run: (r: Row) => void (seen = r.name) }]),
       ],
     })
     fireEvent.contextMenu(firstRow(container))

@@ -3,7 +3,6 @@ import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
 import { requestMainFocus } from '../../common/focus'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
-import { navFor } from '../../router/nav/registry'
 import { Autocomplete, AutocompleteInput } from '../../ui/combobox'
 import { useSizeClass } from '../../page/use-size-class'
 import { Lozenge } from '../../ui/badge'
@@ -17,17 +16,19 @@ import { PopupFrame } from '../../core/list/popup'
 import { RailControlProvider } from '../parts/grid'
 import { usePhoneNav } from '../parts/mobile/variant'
 import { currentArea } from './area'
-import { useChordBindings } from './bindings'
-import { isApplePlatform, parseChordSequence } from './chord'
-import { ChordKeys } from './chord-keys'
+import type { Action } from '../../core/action'
+import { isApplePlatform } from '../../core/chord'
+import { ChordKeys } from '../../core/chord-keys'
+import { useChordBindings, usePaletteKeys } from './bindings'
 import { SHELL_PALETTE } from './define-commands'
 import type { CommandSet } from './define-commands'
-import { navCommands } from './nav-commands'
 import { openResult, rememberRecent, useSourceRows } from './palette-sources'
-import type { PaletteResult, PaletteResultAction, PaletteSource } from './palette-sources'
+import type { PaletteResult, PaletteSource } from './palette-sources'
 import { defaultRank } from './rank'
 import type { PaletteItem, RankFn } from './rank'
+import { useRunnable } from './runnable'
 import { ShortcutOverlay } from './shortcut-overlay'
+import { groupOf } from './shortcut-rows'
 
 /** The palette as a bottom sheet, loaded only when the section bar opens it on a phone. */
 const LazyPaletteSheet = lazy(async () => ({
@@ -135,27 +136,8 @@ export function CommandPalette({
     setQuery('')
   }, [open])
 
-  const nav = navFor(router)
-  const navItems = useMemo(() => (nav === undefined ? [] : navCommands(nav)), [nav])
-
-  // Every command the keyboard can reach: the set's, then the nav's.
-  const runnable = useMemo<readonly PaletteItem[]>(
-    () => [
-      ...commands.entries,
-      ...navItems.map((cmd) => ({
-        id: cmd.id,
-        label: cmd.label,
-        group: cmd.group,
-        ...(cmd.chord !== undefined && { chord: cmd.chord }),
-        steps: cmd.chord === undefined ? [] : parseChordSequence(cmd.chord),
-        run: () => {
-          requestMainFocus()
-          void router.navigate({ ...cmd.item.link } as never)
-        },
-      })),
-    ],
-    [commands, navItems, router],
-  )
+  // Every command the keyboard can reach: the set's, the nav's and the live actions of the page.
+  const runnable = useRunnable(commands)
 
   useEffect(
     () =>
@@ -168,22 +150,14 @@ export function CommandPalette({
     [commands, rail, open, onOpenChange, openProp],
   )
 
-  // The palette owns the keyboard while it is open: only its own chord gets through.
-  useChordBindings(runnable, (item) => !open || item.id === SHELL_PALETTE)
-
-  // Escape closes the top layer. Capturing on the window runs before any dialog underneath sees it.
-  useEffect(() => {
-    if (!open) return
-    const onEscape = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return
-      event.stopImmediatePropagation()
-      event.preventDefault()
-      setOpen(false)
-    }
-    window.addEventListener('keydown', onEscape, true)
-    return () => window.removeEventListener('keydown', onEscape, true)
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, onOpenChange, openProp])
+  useChordBindings(runnable)
+  // The palette owns the keyboard while it is open: Escape closes the top layer only, and its own
+  // chord closes it; nothing else fires.
+  usePaletteKeys({
+    open,
+    close: () => setOpen(false),
+    toggle: commands.entries.find((entry) => entry.id === SHELL_PALETTE)?.steps ?? [],
+  })
 
   const rows = useMemo<readonly PaletteItem[]>(() => {
     if (!open) return []
@@ -211,9 +185,13 @@ export function CommandPalette({
     })
   }
 
-  const runAction = (action: PaletteResultAction): void => {
+  const runAction = (action: Action): void => {
+    if (action.enabled?.() === false) return
     setOpen(false)
-    queueMicrotask(() => void action.run())
+    queueMicrotask(() => {
+      if (action.href !== undefined) openResult(router, action.href)
+      else void action.run()
+    })
   }
 
   // Mod+Enter runs the first action of the highlighted result, before Base UI reads it as a choice.
@@ -338,7 +316,7 @@ function ResultTrailing({
   onAction,
 }: {
   result: PaletteResult
-  onAction: (action: PaletteResultAction) => void
+  onAction: (action: Action) => void
 }): ReactElement | null {
   const { kind, actions } = result
   if (kind === undefined && (actions === undefined || actions.length === 0)) return null
@@ -376,8 +354,9 @@ function toListItems(rows: readonly PaletteItem[]): ListItems<string> {
       ...(item.icon !== undefined && { icon: item.icon }),
       ...(item.keywords !== undefined && { keywords: item.keywords }),
     }
-    const run = runs.get(item.group)
-    if (run === undefined) runs.set(item.group, [option])
+    const group = groupOf(item)
+    const run = runs.get(group)
+    if (run === undefined) runs.set(group, [option])
     else run.push(option)
   }
   return [...runs].flatMap(([label, options]): ListItems<string> =>

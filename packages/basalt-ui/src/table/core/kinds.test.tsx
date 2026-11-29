@@ -102,7 +102,7 @@ const ALL = () => [
     options: ['Food'],
     commit: () => {},
   }),
-  c.actions([{ id: 'edit', label: 'Edit', onClick: () => {} }]),
+  c.actions([{ id: 'edit', label: 'Edit', run: () => {} }]),
   c.progress('count'),
   c.custom('score', { render: () => 'x', sortValue: (r) => r.count, card: 'meta', priority: 3 }),
 ]

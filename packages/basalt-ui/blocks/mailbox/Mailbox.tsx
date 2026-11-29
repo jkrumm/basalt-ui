@@ -536,13 +536,13 @@ export function Mailbox({
                   id: 'archive',
                   label: 'Archive',
                   icon: Archive,
-                  onClick: (item) => patch([item.id], { folder: 'archive' }),
+                  run: (item) => patch([item.id], { folder: 'archive' }),
                 },
                 {
                   id: 'unread',
                   label: 'Mark as unread',
                   icon: Mail,
-                  onClick: (item) => patch([item.id], { unread: true }),
+                  run: (item) => patch([item.id], { unread: true }),
                 },
               ]}
               bulk={
@@ -554,7 +554,7 @@ export function Mailbox({
                       id: 'archive',
                       label: 'Archive',
                       icon: Archive,
-                      onClick: () => {
+                      run: () => {
                         patch(selected, { folder: 'archive' })
                         setSelected([])
                       },
@@ -563,14 +563,14 @@ export function Mailbox({
                       id: 'read',
                       label: 'Mark read',
                       icon: MailOpen,
-                      onClick: () => patch(selected, { unread: false }),
+                      run: () => patch(selected, { unread: false }),
                     },
                     {
                       id: 'delete',
                       label: 'Delete',
                       icon: Trash2,
-                      tone: 'danger',
-                      onClick: () => {
+                      destructive: true,
+                      run: () => {
                         patch(selected, { deleted: true })
                         setSelected([])
                       },
