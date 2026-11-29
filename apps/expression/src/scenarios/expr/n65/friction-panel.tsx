@@ -36,13 +36,14 @@ export function FrictionPanel({
         sub: (r) => (r.isNew ? 'New' : undefined),
       }),
       // cycle-expression-14: no table kind draws a signed bar, so the Change cell is a Meter of the size of the change beside its number; a fall takes the good tint.
-      c.custom('change', {
+      c.cell('change', {
         header: 'Change',
         priority: 1,
         card: 'value',
         width: 11,
-        sortValue: (r) => r.change,
-        render: (r) => (
+        text: String,
+        value: (r) => r.change,
+        render: (_v, r) => (
           <span className="flex items-center gap-2">
             <Meter
               label={`${r.name} change`}
@@ -57,13 +58,14 @@ export function FrictionPanel({
         ),
       }),
       // cycle-expression-14: two number columns plus the Change cell leave the headers clipped beside their sort controls, so both counts share one column.
-      c.custom('counts', {
+      c.cell('counts', {
         header: 'Count',
         priority: 1,
         card: 'meta',
         width: 10,
-        sortValue: (r) => r.now,
-        render: (r) => <span className="tabular-nums">{`${r.prev} \u2192 ${r.now}`}</span>,
+        text: String,
+        value: (r) => r.now,
+        render: (_v, r) => <span className="tabular-nums">{`${r.prev} \u2192 ${r.now}`}</span>,
       }),
     ],
     data: data?.reasons,

@@ -63,12 +63,13 @@ export function ExprN27Scenario({ shotState, fixture }: ScenarioProps): ReactEle
             : directionText(row),
       }),
       // owner-review-1: the number kind takes one unit and one digit count per column, and these rows each carry their own
-      c.custom('now', {
+      c.cell('now', {
         header: 'This week',
         priority: 1,
         card: 'value',
-        sortValue: (row) => row.now,
-        render: (row) =>
+        text: String,
+        value: (row) => row.now,
+        render: (_v, row) =>
           row.now === null ? (
             <Num value={null} />
           ) : (

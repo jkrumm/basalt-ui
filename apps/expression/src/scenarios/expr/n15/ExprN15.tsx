@@ -63,11 +63,12 @@ export function ExprN15Scenario({ shotState, fixture }: ScenarioProps) {
       c.text('slot', { header: 'Walk', labels: { am: 'Morning', pm: 'Evening' }, priority: 3 }),
       c.number('minutes', { header: 'Duration', unit: 'min', priority: 2 }),
       c.number('km', { header: 'Distance', unit: 'km', digits: 1, priority: 3 }),
-      // owner-review-1: no kind column prints a pace as min:ss per km, so the one counted escape draws it
-      c.custom('pace', {
+      // owner-review-1: no kind column prints a pace as min:ss per km, so an own cell draws it
+      c.cell('pace', {
         header: 'Pace, min/km',
-        render: (w) => pace(w.paceSec),
-        sortValue: (w) => w.paceSec,
+        render: (_v, w) => pace(w.paceSec),
+        text: String,
+        value: (w) => w.paceSec,
         card: 'value',
         priority: 1,
       }),

@@ -304,7 +304,7 @@ Composites take no `className`, `style`, `color` or padding; a primitive's `clas
 
 ### 7.3 Bending ladder (each lint message names the next rung)
 
-1 props, variants. 2 data, box or body slots; ports. 3 parts: table family and `StatGroup variant="strip"` with `StatCell` only. 4 headless core + app composite in `src/components/`, fully linted; for a chart, the geometry seam (scales, label fit, focus and readout; `v3-expr-1-seam`) under marks the page draws itself, the rung a form no kind draws takes before any escape (§ 8, Charts doctrine). 5 `eject` a primitive (counted). 6 copy composite source: app code, no verb, no support. Escapes contain their name and are counted by `lint --stats`: `col.custom` (must declare `sortValue`, `card`, `priority`), `CartesianChart.custom`, `field.custom`, `filterSlot.custom`, `GlobalAction` and rail block `kind:'custom'`, waivers, ejects.
+1 props, variants. 2 data, box or body slots; ports. 3 parts: table family and `StatGroup variant="strip"` with `StatCell` only. 4 headless core + app composite in `src/components/`, fully linted; for a chart, the geometry seam (scales, label fit, focus and readout; `v3-expr-1-seam`) under marks the page draws itself, the rung a form no kind draws takes before any escape (§ 8, Charts doctrine). 5 `eject` a primitive (counted). 6 copy composite source: app code, no verb, no support. Escapes contain their name and are counted by `lint --stats`: `c.cell` (an own cell, its own `cells` ceiling, must declare `value`, `text`, `render`), `CartesianChart.custom`, `field.custom`, `filterSlot.custom`, `GlobalAction` and rail block `kind:'custom'`, waivers, ejects.
 
 ## 8. The shape every domain concept must take
 

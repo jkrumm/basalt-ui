@@ -55,27 +55,29 @@ const COLUMNS = [
     priority: 1,
   }),
   c.number('contextK', { header: 'Context', unit: 'K', priority: 2 }),
-  // cycle-expression-6: a row of two prices and a row of three capability flags each need one column; the kit has no pair-of-values or flag-set column kind, so both are custom.
-  c.custom('price', {
+  // cycle-expression-6: a row of two prices and a row of three capability flags each need one column; the kit has no pair-of-values or flag-set column kind, so both are own cells.
+  c.cell('price', {
     header: 'Price per M, in / out',
-    render: (r) => (
+    render: (_v, r) => (
       <span className="tabular-nums">
         {fmt.money(r.inPrice, 'USD')} / {fmt.money(r.outPrice, 'USD')}
       </span>
     ),
-    sortValue: (r) => r.outPrice,
+    text: String,
+    value: (r) => r.outPrice,
     align: 'end',
     card: 'meta',
     width: 26,
     priority: 2,
   }),
-  c.custom('capabilities', {
+  c.cell('capabilities', {
     header: 'Capabilities',
-    render: (r) =>
+    render: (_v, r) =>
       [r.vision ? 'Vision' : null, r.tools ? 'Tools' : null, r.reasoning ? 'Reasoning' : null]
         .filter((x) => x !== null)
         .join(', ') || 'None',
-    sortValue: (r) => Number(r.vision) * 4 + Number(r.tools) * 2 + Number(r.reasoning),
+    text: String,
+    value: (r) => Number(r.vision) * 4 + Number(r.tools) * 2 + Number(r.reasoning),
     card: 'detail',
     width: 28,
     priority: 2,
