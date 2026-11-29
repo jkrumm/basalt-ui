@@ -188,11 +188,15 @@ export type TableEscape<T> = {
   readonly rows: readonly { readonly id: string; readonly original: T }[]
   /** Every row matching the request: all pages on a client table, the loaded page on a server one. */
   readonly matched: readonly T[]
-  /** The visible columns in order, without the actions column; `value` is the kind's raw value. */
+  /**
+   * The visible columns in order, without the actions column; `value` is the kind's raw value, `text`
+   * what its cell shows in words (an own cell's `text`), the one an export writes.
+   */
   readonly columns: readonly {
     readonly id: string
     readonly header: string
     value(row: T): unknown
+    text(row: T): string
   }[]
 }
 
