@@ -61,7 +61,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 194.3 kB | 123.1 kB | 37.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 123.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 37.8 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 188.2 kB | 117.0 kB | 37.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 117.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 343.7 kB | 272.5 kB | 35.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 272.5 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 347.7 kB | 276.5 kB | 35.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 276.5 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 35.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 293.9 kB | 222.6 kB | 35.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 222.6 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 333.7 kB | 262.5 kB | 35.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 262.5 kB further (client:idle above the fold). |
@@ -78,7 +78,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 202.7 kB | 131.4 kB | 36.3 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 131.4 kB further (client:idle above the fold). |
 | empty-state | EmptyState | clean | no directive | 86.6 kB | 15.4 kB | 36.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the cause line and the link action are drawn at rest; the filtered reset needs JS and is not shown. |
 | facts | Facts | clean | no directive | 73.1 kB | 1.9 kB | 36.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a definition list is drawn at rest. |
-| inner-nav | InnerNav | fails | none works | 167.7 kB | 96.6 kB | 36.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| inner-nav | InnerNav | fails | none works | 170.4 kB | 99.3 kB | 36.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | page-aside | PageAside | clean | client:visible | 191.2 kB | 120.0 kB | 36.3 kB | Static picture first, the island adds behaviour: the docked panel is the picture; its open, close and sheet states need JS. client:visible, up to 120.0 kB further (client:idle above the fold). |
 | split-page | SplitPage | fails | none works | 179.0 kB | 107.9 kB | 36.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | dock | Dock | clean | client:visible | 187.2 kB | 115.9 kB | 36.3 kB | Static picture first, the island adds behaviour: the open record panel is the picture; close and focus hand-off need JS. client:visible, up to 115.9 kB further (client:idle above the fold). |
@@ -121,9 +121,9 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | ui | 27 | 0 | 133.1 kB | 251.0 kB | 251.0 kB | 251.0 kB |
 | cards | 9 | 0 | 130.4 kB | 142.7 kB | 142.6 kB | 142.6 kB |
 | charts | 8 | 0 | 211.6 kB | 229.5 kB | 229.4 kB | 229.4 kB |
-| table | 4 | 0 | 344.0 kB | 357.5 kB | 357.4 kB | 357.4 kB |
+| table | 4 | 0 | 348.0 kB | 361.5 kB | 361.4 kB | 361.4 kB |
 | content | 9 | 0 | 274.7 kB | 281.4 kB | 281.3 kB | 281.3 kB |
-| page | 19 | 0 | 205.0 kB | 296.1 kB | 296.0 kB | 385.6 kB |
+| page | 19 | 0 | 205.0 kB | 299.2 kB | 299.1 kB | 388.6 kB |
 | forms | 18 | 0 | 187.3 kB | 253.4 kB | 253.3 kB | 253.3 kB |
 
 ## Charts: is the static picture correct?
@@ -187,7 +187,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: the rich chart tooltip, the log right axis, colorBy lines, events, extremes and floating bars (Issue 3300): the chart core every chart island carries
 - sparkline: the mobile overlays (Issue 3207): Select, Menu, Combobox, Popover, DatePicker, the palette and the Dock present as a bottom sheet on a phone; the presenter hooks ship in every overlay island, and the Dock carries the sheet frame
 - band-strip: the rich chart tooltip, the log right axis, colorBy lines, events, extremes and floating bars (Issue 3300): the chart core every chart island carries
-- data-table: the corner panel, the Open as glyphs and the unsaved-edits guard (its confirm dialog) join Peek, the table's detail host and FormFooter (Issue 3484)
+- data-table: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
 - static-table: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - table-toolbar: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - data-table-body: the corner panel, the Open as glyphs and the unsaved-edits guard (its confirm dialog) join Peek, the table's detail host and FormFooter (Issue 3484)
@@ -201,7 +201,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - page: right click, long press and Shift+F10 open a row or card menu (Issue 3295): the shared context trigger joins the card menu and the table closure
 - empty-state: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - facts: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
-- inner-nav: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
+- inner-nav: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
 - page-aside: PageAside holds the unsaved-edits guard and its confirm dialog (Issue 3484)
 - split-page: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - dock: Sheet fits its content before paint and keeps its height on the way out, which Dock and PageAside carry as a bottom sheet (Issue 3297)
@@ -237,9 +237,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family ui: the mobile overlays (Issue 3207): Select, Menu, Combobox, Popover, DatePicker, the palette and the Dock present as a bottom sheet on a phone; the sheet is one lazy chunk and the presenter hooks ship in every ui island
 - family cards: phase.ts gains the settled-empty rule (settledEmpty, resolveFrame) every frame page imports; a few bytes on the form, cards and page families
 - family charts: the rich chart tooltip, the log right axis, colorBy lines, events, extremes and floating bars (Issue 3300): the chart core every chart island carries
-- family table: the corner panel, the Open as glyphs and the unsaved-edits guard (its confirm dialog) join Peek, the table's detail host and FormFooter (Issue 3484)
+- family table: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
 - family content: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
-- family page: the unsaved-edits guard in Peek and PageAside, measured on master's tree (Issue 3484)
+- family page: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
 - family forms: the mobile overlays (Issue 3207): Select, Menu, Combobox, Popover, DatePicker, the palette and the Dock present as a bottom sheet on a phone; the sheet is one lazy chunk and the presenter hooks ship in every ui island
 
 ## Findings
