@@ -91,7 +91,7 @@ export function applyMove<C extends string, T extends { id: string }>(
  * Columns of `KanbanCard`s that move between states. A card moves by its menu (Move up, Move
  * down, Move to a column: the keyboard and assistive path, always there) and, given `drag`, by
  * pointer and touch within and between columns; both call the one `onMove` with the card's final
- * index. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
+ * index. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
  * column under it takes a brand border and a line marks the slot. Each move is said in a polite
  * live region and focus goes back to the moved card's menu. Columns scroll sideways in one region;
  * below the regular container tier only `active` shows.

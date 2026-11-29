@@ -6,6 +6,7 @@ import { landing } from '../core/drag-landing'
 import { sortable } from '../core/messages/sortable'
 import { useMessages } from '../core/messages/use-messages'
 import type { DragData, DragEdge, DragLike } from '../core/ports'
+import { createAutoScroll } from './drag-auto-scroll'
 
 /**
  * The `SortableList` cva table: the list, a row (`data-dragging` at 30 %, `data-edge` draws the
@@ -42,6 +43,18 @@ type Engine = {
 let loading: Promise<Engine> | undefined
 
 /**
+ * Every drag on the page scrolls the box it nears the edge of, once for the page: the monitor lives
+ * as long as the page, so a dragged row a virtual list unmounts cannot leave the loop running.
+ */
+function scrollDuringDrags(adapter: Engine['adapter']): void {
+  const scroll = createAutoScroll()
+  adapter.monitorForElements({
+    onDragStart: ({ location }) => scroll.start(location.current.input),
+    onDrop: scroll.stop,
+  })
+}
+
+/**
  * The library loads on the first registration, which runs in an effect: a server render and a
  * Node import of this module never reach it (its entry points are directories Node's ESM loader
  * refuses), and the list's first chunk stays free of it.
@@ -51,7 +64,10 @@ const engineChunk = (): Promise<Engine> =>
     import('@atlaskit/pragmatic-drag-and-drop/adapter/element-adapter'),
     import('@atlaskit/pragmatic-drag-and-drop/utils/set-custom-native-drag-preview'),
   ]).then(
-    ([adapter, preview]) => ({ adapter, preview }),
+    ([adapter, preview]) => {
+      scrollDuringDrags(adapter)
+      return { adapter, preview }
+    },
     (error: unknown) => {
       loading = undefined // the next registration tries again
       throw error
@@ -180,7 +196,9 @@ export type SortableListProps<T extends { id: string }> = {
  * A vertical list the user reorders: drag a row by its 24 px handle, or focus the handle and press
  * Arrow Up, Arrow Down, Home or End. Each finished move calls `onMove` once with the row's final
  * index, says where it went in a polite live region and keeps focus on the moved row's handle.
- * While a row is dragged it stays in place at 30 % and a line marks where it will land. The list
+ * While a row is dragged it stays in place at 30 % and a line marks where it will land; held near
+ * the edge of a scroll area or the window, the drag scrolls it (every drag on the page does, `Board`
+ * included), so a long list is reordered past its fold. The list
  * holds no order of its own: render `items` in the order `onMove` produced.
  *
  * @useWhen the user sets an order by hand: a settings list, the order of tabs or columns

@@ -12,7 +12,9 @@ slots: [sortable-list]
 A vertical list the user reorders: drag a row by its 24 px handle, or focus the handle and press
 Arrow Up, Arrow Down, Home or End. Each finished move calls `onMove` once with the row's final
 index, says where it went in a polite live region and keeps focus on the moved row's handle.
-While a row is dragged it stays in place at 30 % and a line marks where it will land. The list
+While a row is dragged it stays in place at 30 % and a line marks where it will land; held near
+the edge of a scroll area or the window, the drag scrolls it (every drag on the page does, `Board`
+included), so a long list is reordered past its fold. The list
 holds no order of its own: render `items` in the order `onMove` produced.
 
 ## Props

@@ -83,7 +83,8 @@ export const rows: readonly RowDef[] = [
     // 185300 -> 187200 (Issue 3262): 186793 B measured; the palette's record sources (search, recents, actions) and the record step commands.
     // 187200 -> 188000 (Issue 3292): 187737 B measured; the breadcrumb trail builder and its strip renderer.
     // 188000 -> 188800 (Issue 3297): 188624 B measured; the sheet's fit before paint and the Peek drawer presentation the shell's pickers reach.
-    ceiling: 188800,
+    // 188800 -> 189300 (Issue 3486): 189102 B measured; the drag auto-scroll loop every drag engine registration starts, which the shell's Favorites list reaches.
+    ceiling: 189300,
     measure: () => measureSource(reExportAll({ shell: 'shell/index' })),
   },
   {
@@ -125,6 +126,13 @@ export const raises: Raises = {
     },
   ],
   'shell-subpath': [
+    {
+      from: 188800,
+      to: 189300,
+      consumer:
+        'a drag near the edge of a scroll area or the window scrolls it (Issue 3486): the frame loop and the edge ramp in `ui/drag-auto-scroll`, started once with the drag engine, so `SortableList` and `Board` reorder past the fold',
+      repo: 'basalt-ui',
+    },
     {
       from: 188000,
       to: 188800,
