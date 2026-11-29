@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
-import { actionEnabled } from '../core/action'
-import type { Action } from '../core/action'
-import { ChordKeys } from '../core/chord-keys'
-import { AppLink } from '../core/link'
+import { actionEnabled } from './action'
+import type { Action } from './action'
+import { ChordKeys } from './chord-keys'
+import { AppLink } from './link'
 import { MenuItem } from '../ui/menu'
 
 /**

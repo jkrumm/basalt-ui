@@ -4,7 +4,7 @@
  * first intent, so the card's initial graph stays inside its size ceiling (concept E6, S6).
  */
 import type { ReactElement, RefObject } from 'react'
-import { actionMenuItems } from '../common/action-menu-items'
+import { actionMenuItems } from '../core/action-menu-items'
 import type { Action } from '../core/action'
 import { Menu, MenuContent, MenuSeparator } from '../ui/menu'
 
