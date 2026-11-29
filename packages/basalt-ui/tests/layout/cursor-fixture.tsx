@@ -124,6 +124,9 @@ function Fixture(): ReactElement {
         <Field label="Compact rows">
           <Switch aria-label="Compact rows" />
         </Field>
+        <Field label="Locked rows" disabled data-testid="field-disabled">
+          <Switch aria-label="Locked rows" />
+        </Field>
         {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the wrapped control is a custom component the rule cannot see */}
         <label className="flex items-center gap-2">
           <Checkbox value="x" />
