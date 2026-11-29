@@ -303,8 +303,8 @@ export function usePeek<const K extends PeekKinds>({
       }
       const next = matchPath(matchers, url.pathname)
       if (next === null) return
+      // No stopPropagation: the link's own onClick still runs and sees the click as taken.
       event.preventDefault()
-      event.stopPropagation()
       if (now.docked) {
         if (now.dockValue !== format(next)) now.writeDock(format(next))
         return
