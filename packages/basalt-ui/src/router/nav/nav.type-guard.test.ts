@@ -17,7 +17,8 @@
 //   11 navTarget index -> 11 (NavIndex/NavItemId precision, grandchild + pinned addressable)
 //   12/13 navTarget unknown id / redirect, 14 Link spread -> navTarget lands with the nav-target
 //   Issue; the `<Link {...link}>` spread is covered in nav.type-guard-link.test.tsx.
-// New rows: 15 unsatisfiable Register, 16 unknown badge key, 17 two badges on a row.
+// New rows: 15 unsatisfiable Register, 16 unknown badge key, 17 two badges on a row, 18 a plain
+// link object checked by `defineNav` itself (unregistered route, missing param, wrong search).
 //
 // src/register.type-guard.test.ts rows concern AsyncState/Slot, not nav: nothing to mirror.
 import { describe, expect, test } from 'bun:test'
@@ -334,6 +335,75 @@ export const withParams = defineNav({
           id: 'month',
           label: 'Month',
           link: linkOptions({ to: '/finance/$month', params: { month: 'latest' } }),
+        },
+      ],
+    },
+  ],
+})
+
+// ── 18. a plain link object is checked by `defineNav` itself ─────────────────────────────────────
+// `linkOptions` is not what makes a link safe: `ExactNavItem` runs `ValidateLinkOptions` on every
+// item's `link`, so an object written without it is checked against the same route tree.
+
+export const plainLink = defineNav({
+  sections: [
+    {
+      id: 'g',
+      label: 'G',
+      items: [{ id: 'x', label: 'X', link: { to: '/gallery', search: { 'shot-state': 'empty' } } }],
+    },
+  ],
+})
+export const plainTo: '/gallery' = plainLink.sections[0].items[0].link.to
+
+// 18a. a route path that does not exist
+export const plainBadPath = defineNav({
+  sections: [
+    {
+      id: 'g',
+      label: 'G',
+      items: [
+        {
+          id: 'x',
+          label: 'X',
+          // @ts-expect-error '/nope' is not a registered route path
+          link: { to: '/nope' },
+        },
+      ],
+    },
+  ],
+})
+
+// 18b. a path param the route requires is missing
+export const plainMissingParam = defineNav({
+  sections: [
+    {
+      id: 'g',
+      label: 'G',
+      items: [
+        {
+          id: 'x',
+          label: 'X',
+          // @ts-expect-error '/finance/$month' needs `params: { month }`
+          link: { to: '/finance/$month' },
+        },
+      ],
+    },
+  ],
+})
+
+// 18c. a search value the route's validator does not accept
+export const plainBadSearch = defineNav({
+  sections: [
+    {
+      id: 'g',
+      label: 'G',
+      items: [
+        {
+          id: 'x',
+          label: 'X',
+          // @ts-expect-error 'bogus' is not a `shot-state` of '/gallery'
+          link: { to: '/gallery', search: { 'shot-state': 'bogus' } },
         },
       ],
     },

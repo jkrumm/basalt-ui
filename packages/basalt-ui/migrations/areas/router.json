@@ -31,6 +31,16 @@
       "manual": true,
       "note": "like `defineNav`, `navTarget` refuses its options until the router is registered, since an unregistered tree accepts any `to`; the field handle gains `useHref()`",
       "verify": "tsc"
+    },
+    {
+      "id": "router-nav-link-checked",
+      "kind": "manual",
+      "from": "basalt-ui/router#defineNav item link checked only through linkOptions(...)",
+      "to": "basalt-ui/router#defineNav checks every item link against the registered route tree",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a plain `link: { to }` object is now checked like `linkOptions(...)`: an unknown `to`, a missing path param or a search value the route rejects is a compile error at the item; fix the link, `linkOptions` stays valid",
+      "verify": "tsc"
     }
   ],
   "tokens": {
