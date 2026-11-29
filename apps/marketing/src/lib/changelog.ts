@@ -9,17 +9,20 @@ const CHANGELOG = join(process.cwd(), "../../packages/basalt-ui/CHANGELOG.md");
 const plain = (line: string): string =>
   line
     .replace(/\s*\(\[[0-9a-f]{7,}\]\([^)]*\)\)\s*$/, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replaceAll("`", "")
     .replaceAll("**", "");
 
 /**
  * The newest `count` releases of the package's CHANGELOG.md (semantic-release's format: a `#` or `##`
- * heading per version with its compare link and day, a `###` group per kind, a `*` line per commit).
+ * heading per version with its compare link and day, a `###` group per kind or area, a `*` line per
+ * entry). A `<details>` block, the release's raw commit list, is not read.
  */
 export function releases(count: number): SiteRelease[] {
   const found: SiteRelease[] = [];
   let release: SiteRelease | undefined;
   let items: string[] | undefined;
+  let collapsed = false;
   for (const line of readFileSync(CHANGELOG, "utf8").split("\n")) {
     const heading = /^#{1,2} \[?([\w.-]+)\]?(?:\(([^)]*)\))? \((\d{4}-\d{2}-\d{2})\)/.exec(line);
     if (heading !== null) {
@@ -32,8 +35,12 @@ export function releases(count: number): SiteRelease[] {
       };
       found.push(release);
       items = undefined;
+      collapsed = false;
       continue;
     }
+    if (line === "<details>") collapsed = true;
+    if (line === "</details>") collapsed = false;
+    if (collapsed) continue;
     const group = /^### (.+)/.exec(line);
     if (group !== null && release !== undefined) {
       items = [];
