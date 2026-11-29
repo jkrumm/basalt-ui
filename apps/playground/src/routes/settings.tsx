@@ -23,6 +23,7 @@ import { Textarea } from 'basalt-ui/ui/textarea'
 import type { ReactElement } from 'react'
 import { useEffect } from 'react'
 import { z } from 'zod'
+import { INITIAL, Prefs, refuseNextSave, settingsTransport } from '../demo/settings-server'
 import { useUnsavedGuard } from '../recipes/form-guard'
 
 const SECTIONS = ['profile', 'preferences', 'notifications', 'workspace'] as const
@@ -76,68 +77,64 @@ const INDEX: readonly { section: SectionId; id: string; label: string }[] = [
   { section: 'workspace', id: 'row-delete', label: 'Delete workspace' },
 ]
 
-// Synced preferences: the person's, on every device. The transport is a stand-in server with one row.
-const Prefs = z.object({
-  density: z.enum(['comfortable', 'compact']),
-  language: z.enum(['en', 'de']),
-  motion: z.boolean(),
-  digest: z.boolean(),
-  deployOk: z.boolean(),
-  deployFailed: z.boolean(),
-  mentions: z.boolean(),
-  comments: z.boolean(),
-  sso: z.boolean(),
+// The section is a push field: each section is a history entry, Back walks them, and `InnerNav` draws
+// its links from the field as it is. `q` filters the names of settings; `edited` seeds a shot and
+// `refuse` a refused save.
+const settings = defineControls({
+  id: 'settings',
+  scope: 'page',
+  fields: {
+    section: field
+      .enum(SECTIONS, 'profile', { history: 'push' })
+      .labels(Object.fromEntries(SECTIONS.map((id) => [id, COPY[id].title]))),
+    q: field.string(''),
+    edited: field.boolean(false),
+    refuse: field.boolean(false),
+  },
 })
-type Prefs = z.infer<typeof Prefs>
-const INITIAL: Prefs = {
-  density: 'comfortable',
-  language: 'en',
-  motion: false,
-  digest: true,
-  deployOk: false,
-  deployFailed: true,
-  mentions: true,
-  comments: false,
-  sso: false,
-}
-let row: { value: Prefs; rev: number } | null = null
-const later = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+const section = settings.field.section
+const searchFilter = filterSlot([spec(settings.field.q, 'Search settings')])
 
-const prefs = createSyncedState<Prefs>({
+// Synced preferences: the person's, on every device. The value type comes from the schema; the
+// transport talks to a stand-in server whose row survives a reload.
+const OWNER = 'demo'
+const prefs = createSyncedState({
   key: 'settings',
   version: 1,
   schema: Prefs,
   initial: INITIAL,
-  owner: () => 'demo',
-  transport: {
-    async load() {
-      await later(200)
-      return { value: row?.value ?? null, rev: row === null ? null : String(row.rev) }
-    },
-    async save(patch, base) {
-      await later(400)
-      row = { value: { ...INITIAL, ...base.value, ...patch }, rev: (row?.rev ?? 0) + 1 }
-      return { value: row.value, rev: String(row.rev) }
-    },
-  },
+  owner: () => OWNER,
+  transport: settingsTransport(OWNER),
 })
+
+const later = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
 const STATUS = {
   saved: 'Saved',
   saving: 'Saving',
-  offline: 'Offline',
-  error: 'Save failed',
+  offline: 'Offline, saves when back online',
+  error: 'Not saved',
 } as const
 
 /** Rows that apply at once: each is bound to the synced field itself, no form and no footer. */
 function PreferencesPane(): ReactElement {
-  const { status } = prefs.use()
+  const { status, retry } = prefs.use()
+  // `refuse` makes the stand-in server reject the next save, so a link shows the failed state.
+  const [refuse] = settings.field.refuse.use()
+  useEffect(() => {
+    if (refuse) refuseNextSave()
+  }, [refuse])
   return (
     <div data-shot="preferences">
       <FormSection
         title="Display and language"
         description="Kept on your account, so every device agrees."
-        action={<output className="text-sm text-muted-foreground">{STATUS[status]}</output>}
+        action={
+          <div className="flex items-center gap-2">
+            <output className="text-sm text-muted-foreground">{STATUS[status]}</output>
+            {status === 'error' && <Button onClick={retry}>Retry</Button>}
+          </div>
+        }
       >
         <FormField
           id="row-density"
@@ -360,22 +357,6 @@ function WorkspacePane(): ReactElement {
   )
 }
 
-// The section is a push field: each section is a history entry, Back walks them, and `InnerNav` draws
-// its links from the field as it is. `q` filters the names of settings; `edited` seeds a shot.
-const settings = defineControls({
-  id: 'settings',
-  scope: 'page',
-  fields: {
-    section: field
-      .enum(SECTIONS, 'profile', { history: 'push' })
-      .labels(Object.fromEntries(SECTIONS.map((id) => [id, COPY[id].title]))),
-    q: field.string(''),
-    edited: field.boolean(false),
-  },
-})
-const section = settings.field.section
-const searchFilter = filterSlot([spec(settings.field.q, 'Search settings')])
-
 /** The nav's groups: the sections, with the settings whose name matches the search above them. */
 function groupsFor(q: string): Groups {
   const needle = q.trim().toLowerCase()
@@ -442,6 +423,8 @@ function SettingsRoute(): ReactElement {
 export const Route = createFileRoute('/settings')({
   validateSearch: settings.validateSearch,
   search: { middlewares: settings.middlewares },
+  // A device with no mirror paints the server's preferences, never the defaults.
+  loader: ({ context }) => prefs.preload(context.queryClient),
   staticData: { title: 'Settings' },
   component: SettingsRoute,
 })
