@@ -144,7 +144,7 @@ edit of them; every other key is the consumer's.
 | File | Format | Keys |
 |-|-|-|
 | `.basalt/manifest.json` | 1 | CLI-owned: `format`, `version`, `managed`, `ejected`, `sibling`; profiles: `tokens`, `site`, `bridge`, `parts`, `app` |
-| `.basalt/budget.json` | 1 | `format`, `ejects`, `adopted`, `waivers`, `escapes`, `profileFloor`, `raises` |
+| `.basalt/budget.json` | 1 | `format`, `ejects`, `adopted`, `waivers`, `escapes`, `cells`, `profileFloor`, `raises` |
 <!-- /generated -->
 
 ## 6. CLI

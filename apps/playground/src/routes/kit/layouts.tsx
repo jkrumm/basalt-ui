@@ -137,12 +137,12 @@ function LayoutsRoute(): ReactElement {
       c.money('arr', { header: 'Annual revenue', currency: 'USD', footer: 'sum' }),
       c.date('since', { header: 'Customer since' }),
       c.progress('odds', { header: 'Renewal odds', filter: 'range', footer: 'mean' }),
-      c.custom('segment', {
+      c.cell('segment', {
         header: 'Segment',
-        render: (a) => (a.arr >= 50_000 ? 'Enterprise' : 'Growth'),
-        sortValue: (a) => a.arr,
-        search: (a) => (a.arr >= 50_000 ? 'Enterprise' : 'Growth'),
-        filter: 'text',
+        value: (a) => a.arr,
+        text: (arr) => (arr >= 50_000 ? 'Enterprise' : 'Growth'),
+        render: (arr) => (arr >= 50_000 ? 'Enterprise' : 'Growth'),
+        filter: 'multi',
         card: 'meta',
         priority: 3,
       }),

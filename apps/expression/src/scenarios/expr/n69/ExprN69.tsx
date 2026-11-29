@@ -90,7 +90,7 @@ type TableRow = {
 }
 
 const c = col<TableRow>()
-// cycle-expression-15: no column kind prints a time of day from a fixed clock, so the three time columns are `c.custom` over text formatted here.
+// cycle-expression-15: no column kind prints a time of day from a fixed clock, so the three time columns are `c.cell` over text formatted here.
 const COLUMNS = [
   c.entity('name', { header: 'Account', priority: 1, sub: (r) => r.sub, width: 'content' }),
   c.status('route', {
@@ -103,13 +103,14 @@ const COLUMNS = [
   }),
   c.meter('weekUse', { header: 'Week, %', max: 100, priority: 2, card: 'meta' }),
   c.meter('fiveHourUse', { header: '5 h, %', max: 100, priority: 2, card: 'meta' }),
-  c.custom('fullAt', {
+  c.cell('fullAt', {
     header: 'Full by',
     width: 10,
     priority: 2,
     card: 'meta',
-    sortValue: (r) => r.fullAtMs,
-    render: (r) =>
+    text: String,
+    value: (r) => r.fullAtMs,
+    render: (_v, r) =>
       r.fullAtLabel === null ? (
         <Num value={null} />
       ) : (
@@ -122,13 +123,14 @@ const COLUMNS = [
     priority: 3,
     card: 'meta',
   }),
-  c.custom('resetAt', {
+  c.cell('resetAt', {
     header: 'Resets',
     width: 14,
     priority: 3,
     card: 'meta',
-    sortValue: (r) => r.weekResetMs,
-    render: (r) => (
+    text: String,
+    value: (r) => r.weekResetMs,
+    render: (_v, r) => (
       <span className="flex flex-col font-mono tabular-nums">
         <span>{r.weekResetLabel}</span>
         <span>{r.fiveHourResetLabel}</span>

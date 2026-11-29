@@ -70,10 +70,13 @@ export function ExprN09Scenario({ shotState, fixture }: ScenarioProps) {
   const columns = [
     c.entity('name', { header: 'Job', priority: 1 }),
     // cycle-expression-4: no kind prints clock time with its distance, or sets a value in the mono face
-    c.custom('next', {
+    c.cell('next', {
       header: 'Next run',
-      render: (row, env) => <span className="font-mono tabular-nums">{when(row, env.format)}</span>,
-      sortValue: (row) => row.nextRun,
+      render: (_v, row, env) => (
+        <span className="font-mono tabular-nums">{when(row, env.format)}</span>
+      ),
+      text: String,
+      value: (row) => row.nextRun,
       width: 30,
       card: 'meta',
       priority: 1,
@@ -87,10 +90,11 @@ export function ExprN09Scenario({ shotState, fixture }: ScenarioProps) {
       card: 'badge',
     }),
     // cycle-expression-4: entity `sub` and text columns cannot take the mono face a repo name wants
-    c.custom('repo', {
+    c.cell('repo', {
       header: 'Repo',
-      render: (row) => <span className="font-mono">{row.repo}</span>,
-      sortValue: (row) => row.repo,
+      render: (_v, row) => <span className="font-mono">{row.repo}</span>,
+      text: String,
+      value: (row) => row.repo,
       card: 'subtitle',
       priority: 2,
     }),
