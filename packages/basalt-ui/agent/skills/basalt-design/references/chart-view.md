@@ -24,7 +24,7 @@ The parts that answer one question read as one working surface at 1800 and at 39
 ## Size each part to what it holds
 
 - A chart is as tall as its marks need, and cards in one row end at one height: give a short card its content's height or a second fact.
-- A [Heatmap](node_modules/basalt-ui/docs/heatmap.md) of a few rows takes `height`, and `height="fill"` only inside a card its rows fill; a `min-h` stays within the rows it holds; a table panel takes `bodySize={{ rows }}` per layout in place of a hand `height`; every cell of a strip takes footer `rows` so the cells end at one height.
+- A [Heatmap](node_modules/basalt-ui/docs/heatmap.md) of a few rows takes `height`, and `height="fill"` only in a card its rows fill; a `min-h` stays within the rows it holds; a table panel takes `bodySize={{ rows }}` per layout in place of a hand `height`; every cell of a strip takes footer `rows` so the cells end at one height.
 - A row or bar count is derived from the data or the fold. A part more than a third taller than its marks is resized and shot again.
 
 ## At 390
