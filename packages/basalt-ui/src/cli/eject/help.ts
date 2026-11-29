@@ -41,8 +41,8 @@ tsconfig cannot be edited (the line to add is printed); --all has no --raise; --
 file outside <root>/components/ui, a shipped name not on the merge base, or a new local file
 without --raise.
 The ejects count per root is printed against .basalt/budget.json (start 3); lint fails above it,
-and --raise lifts it. escapes go up with: lint --raise escapes --consumer "<who>"; waivers follow
-the count.
+and --raise lifts it. escapes and cells go up with: lint --raise escapes|cells --consumer "<who>";
+waivers follow the count.
 `
 
 export function renderEjectDoc(): string {

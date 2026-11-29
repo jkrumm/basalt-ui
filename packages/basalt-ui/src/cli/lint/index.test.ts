@@ -200,7 +200,7 @@ describe('lint', () => {
   })
 
   it('exits 1 when escapes exceed the ceiling', async () => {
-    const text = 'export const e = [col.custom, chart.custom, field.custom, filterSlot.custom]\n'
+    const text = 'export const e = [chart.custom, chart.custom, field.custom, filterSlot.custom]\n'
     const out = await lint(repo({ 'src/e.tsx': text }))
     expect(out.code).toBe(1)
     expect(out.log).toContain('4 escapes are above the ceiling 3')
@@ -211,6 +211,7 @@ describe('lint', () => {
     expect(out.log).toContain('findings: 1 (basalt/no-foo 1)')
     expect(out.log).toContain('waivers: 1 (basalt/no-foo 1)')
     expect(out.log).toContain('escapes: 0 of 3')
+    expect(out.log).toContain('cells: 0 of 12')
     expect(out.log).toContain('ejects: 0 of 3')
   })
 
@@ -281,7 +282,7 @@ describe('lint', () => {
     writeFileSync(join(dir, 'src/w.tsx'), waiver(3))
     expect((await lint(dir, '--stats', '--write-budget')).code).toBe(0)
     expect(budgetOf(dir).waivers).toBe(3)
-    writeFileSync(join(dir, 'src/e.tsx'), 'export const e = [col.custom]\n')
+    writeFileSync(join(dir, 'src/e.tsx'), 'export const e = [chart.custom]\n')
     const escaped = await lint(dir, '--stats', '--write-budget')
     expect(escaped.code).toBe(1)
     expect(escaped.log).toContain('lint --raise escapes --consumer')
@@ -300,6 +301,47 @@ describe('lint', () => {
     const budget = await lint(dir, '--write-budget')
     expect(budget.code).toBe(1)
     expect(budget.log).toContain('--write-budget needs --stats')
+  })
+
+  it('--stats counts own cells through any col<T>() binding, never another .cell (reach-cell-seam)', async () => {
+    const cells = [
+      "import { col as columns } from 'basalt-ui/table'",
+      'type Row = { n: number }',
+      'const c = columns<Row>()',
+      'const alias = c',
+      'export const a = [c.cell("a", {}), alias.cell("b", {}), columns<Row>().cell("c", {})]',
+      'const { cell } = columns<Row>()',
+      'export const d = cell("d", {})',
+      'const table = { cell: (id: string) => id }',
+      'export const e = table.cell("e")',
+      'export const f = later.cell("f", {})',
+      'const later = c',
+      '',
+    ].join('\n')
+    const out = await lint(repo({ 'src/cells.tsx': cells }), '--stats')
+    expect(out.log).toContain('cells: 5 of 12')
+  })
+
+  it('exits 1 when own cells exceed the ceiling, and --raise cells lifts it', async () => {
+    const dir = repo()
+    writeFileSync(
+      join(dir, '.basalt/budget.json'),
+      '{"ejects":3,"adopted":0,"waivers":0,"escapes":3,"cells":1,"profileFloor":"app","raises":[]}\n',
+    )
+    writeFileSync(
+      join(dir, 'src/cells.tsx'),
+      'const c = col<{ n: number }>()\nexport const a = [c.cell("a", {}), c.cell("b", {})]\n',
+    )
+    const out = await lint(dir)
+    expect(out.code).toBe(1)
+    expect(out.log).toContain('2 cells are above the ceiling 1')
+    expect(out.log).toContain('lint --raise cells --consumer')
+    expect((await lint(dir, '--raise', 'cells', '--consumer', 'the kit page')).code).toBe(0)
+    expect(JSON.parse(readFileSync(join(dir, '.basalt/budget.json'), 'utf8'))).toMatchObject({
+      cells: 2,
+      raises: [{ field: 'cells', from: 1, to: 2, consumer: 'the kit page' }],
+    })
+    expect((await lint(dir)).code).toBe(0)
   })
 
   it('runs without a manifest on the 2.x `basalt.roots` key', async () => {

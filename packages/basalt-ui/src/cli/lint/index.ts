@@ -89,6 +89,7 @@ function countAll(project: Project, files: readonly string[], findings: readonly
   const counts: Counts = {
     waivers: source.waivers,
     escapes: source.escapes,
+    cells: source.cells,
     ejects: countEjects(project),
   }
   return {
@@ -194,20 +195,22 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
   return code
 }
 
-/** `--stats --write-budget`: the counted waivers and escapes land through `landBudget`, the one writer. */
+/** `--stats --write-budget`: the counted waivers, escapes and cells land through `landBudget`, the one writer. */
 function writeBudget(project: Project, counts: Counts): number {
   const landed = landBudget({
-    counts: { waivers: counts.waivers, escapes: counts.escapes },
+    counts: { waivers: counts.waivers, escapes: counts.escapes, cells: counts.cells },
     baseRef: defaultBaseRef(project),
     dir: project.root,
   })
   if ('error' in landed) return (console.error(`✖ basalt-ui lint: ${landed.error}`), 1)
-  console.log(`wrote ${BUDGET_PATH}: waivers ${counts.waivers}, escapes ${counts.escapes}`)
+  console.log(
+    `wrote ${BUDGET_PATH}: waivers ${counts.waivers}, escapes ${counts.escapes}, cells ${counts.cells}`,
+  )
   return 0
 }
 
 /**
- * `--raise escapes --consumer "<who>"`: lifts the `escapes` ceiling to the counted figure and records
+ * `--raise escapes|cells --consumer "<who>"`: lifts that ceiling to the counted figure and records
  * one raises row naming the consumer. `waivers` has no ceiling (a full `lint` records the count);
  * `ejects` has its own raise on `eject`. */
 function raise(project: Project, field: string | undefined, consumer: string | undefined): number {

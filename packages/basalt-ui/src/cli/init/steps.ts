@@ -337,7 +337,7 @@ export function placeManaged(ctx: Ctx): void {
 export function seedBudgetFile(ctx: Ctx): void {
   if (existsSync(resolve(ctx.root, BUDGET_PATH))) return
   writeBudget(ctx.root, seedBudget(ctx.args.profile))
-  say(`wrote ${BUDGET_PATH} (waivers follow the count; escapes and ejects are ceilings)`)
+  say(`wrote ${BUDGET_PATH} (waivers follow the count; escapes, cells and ejects are ceilings)`)
 }
 
 /**

@@ -68,12 +68,27 @@ describe('seedBudget', () => {
       adopted: 0,
       waivers: 0,
       escapes: 3,
+      cells: 12,
       profileFloor: 'bridge',
       raises: [],
     })
     const dir = tmp()
     writeBudget(dir, seed)
     expect(readBudget(dir)).toEqual({ budget: seed, format: 1 })
+  })
+
+  it('reads a budget written before `cells` as the seed of twelve', () => {
+    const read = parseBudget(
+      '{"format":1,"ejects":3,"adopted":0,"waivers":0,"escapes":3,"profileFloor":"app","raises":[]}',
+    )
+    expect('budget' in read && read.budget.cells).toBe(12)
+    expect(
+      parseBudget(
+        '{"ejects":3,"adopted":0,"waivers":0,"escapes":3,"cells":-1,"profileFloor":"app","raises":[]}',
+      ),
+    ).toEqual({
+      error: '.basalt/budget.json: `cells` must be a non-negative integer',
+    })
   })
 
   it('round-trips through the canonical bytes', () => {
