@@ -8,7 +8,7 @@ import { Select } from 'basalt-ui/ui/select'
 import { Pencil } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
-import { CATEGORY_LABELS, PLANS, STOCK_LABELS } from './model'
+import { CATEGORY_LABELS, PLANS, STOCK_LABELS, stockOf, stockValueOf } from './model'
 import type { Part, Plan } from './model'
 
 const PLAN_OPTIONS = PLANS.map((value) => ({ value, label: value }))
@@ -40,8 +40,8 @@ function PartForm({
         plan: value.plan,
         onHand,
         // The stock state and its value follow the count.
-        stock: onHand === 0 ? 'out' : onHand < part.reorderAt ? 'low' : 'in-stock',
-        value: Math.round(onHand * part.unitCost * 100) / 100,
+        stock: stockOf(onHand, part.reorderAt),
+        value: stockValueOf(onHand, part.unitCost),
       })
       onDone()
     },
