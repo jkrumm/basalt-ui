@@ -206,8 +206,9 @@ function NotificationsPane(): ReactElement {
 /** The pane's rows are the switcher's own: theme, accent, density and layout, applied at once. */
 function AppearancePane({ accents }: { accents: readonly AccentName[] }): ReactElement {
   const { scheme, accent, density, frame } = useAppearance()
+  // Picking a frame stores it, the shell's own `panel` too; only `flush` differs from this app's.
   const changed =
-    scheme !== 'auto' || accent !== undefined || density !== undefined || frame !== undefined
+    scheme !== 'auto' || accent !== undefined || density !== undefined || frame === 'flush'
   return (
     <div data-shot="appearance" className="flex flex-col gap-10">
       <FormSection

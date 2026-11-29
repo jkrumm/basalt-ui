@@ -12,7 +12,8 @@ slots: [appearance-switcher]
 The reader's appearance in one part: theme, accent color, density and layout, each applied to
 `<html>` the moment it is picked and kept across reloads (`setScheme`, `setAppearance`), with a
 reset that returns every row to the app's default. Each row is a `FormField`: theme, density and
-layout are segmented controls with the picked option's help line, the accent a swatch row. Placed
+layout are segmented controls (density and layout with the picked option's help line), the accent
+a swatch row. Placed
 directly in a `FormSection` its rows are the section's rows (label at the start, control at the
 end); elsewhere each label stands over its control, 18 rem wide where its parent sizes to its
 content (a menu submenu), never wider than its parent.
