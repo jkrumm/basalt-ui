@@ -13,6 +13,10 @@ describe('the unit step image', () => {
     expect(node).toBe(read('.nvmrc').trim())
   })
 
+  test('it installs jq, which scripts/release.sh runs under the release tests', () => {
+    expect(dockerfile).toMatch(/apt-get install [^\n]* jq /)
+  })
+
   test('project.yaml points the unit step at it, with the build output it carries', () => {
     const project = read('project.yaml')
     expect(project).toContain('dockerfile: tools/step-image/Dockerfile')
