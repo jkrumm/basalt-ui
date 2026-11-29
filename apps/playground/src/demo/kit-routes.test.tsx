@@ -90,7 +90,15 @@ describe('the nav', () => {
     for (const section of NAV.sections.slice(1)) {
       expect('defaultCollapsed' in section && section.defaultCollapsed).toBe(true)
     }
-    expect(NAV.sections.reduce((n, s) => n + s.items.length, 0)).toBeLessThanOrEqual(40)
+    // The cap counts every destination, the ones a section column holds included.
+    type Column = readonly { items: readonly unknown[] }[]
+    const columnItems = (item: object): number =>
+      'sections' in item ? (item.sections as Column).reduce((n, g) => n + g.items.length, 0) : 0
+    const destinations = NAV.sections.reduce(
+      (n, s) => n + s.items.length + s.items.reduce((m, item) => m + columnItems(item), 0),
+      0,
+    )
+    expect(destinations).toBeLessThanOrEqual(40)
   })
 
   test('names one Kit destination per capability, ahead of the recipes', () => {
