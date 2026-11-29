@@ -11,10 +11,9 @@ ship:
 # request head as parallel jobs (checks, unit, the layout suite sharded four ways, the quality matrix, and `make check CI_SPLIT=1` for the steps no other
 # job runs; docs/validation.md), each step once, and `make merge-guard` demands that run green.
 checks: { fast: make check-fast, full: make check, ci: true }
-# 60m dates from a `make check-fast` that ran the whole sampled matrix (394 cells, ~30 min under host load, 2026-11-21).
-# Since Issue 2949 it runs only the cells and Astro parts a branch reaches (scripts/matrix-select.ts: 48 cells at most, the
-# 24-cell smoke set for a shared change); this returns to 30m once the p90 of `check-fast` reads under it.
-slots: { run: 60m }
+# 30m: `make check-fast` runs only the cells and Astro parts a branch reaches (scripts/matrix-select.ts), and its p90 read
+# 13 min over 168 h on 2026-11-29. It was 60m while the whole sampled matrix ran (394 cells, ~30 min under host load, 2026-11-21).
+slots: { run: 30m }
 # The layout suite is a Chrome tree. Its context-per-test close keeps one run near 2.5 GB resident, under the 3 GiB
 # reservation below. A row that adds browser work files itself `lane: browser`; admission reserves `memory` per
 # running lead against the host ceiling, so memory holds them back. The lane has no cap of its own: `leads: 64` is the host bound.
