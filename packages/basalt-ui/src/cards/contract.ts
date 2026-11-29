@@ -14,8 +14,8 @@ import type {
   ControlsSlot,
   Delta,
   IconComponent,
+  LinkHref,
   MeterSpec,
-  NavTarget,
   Verdict,
 } from '../core/ports'
 
@@ -30,7 +30,7 @@ export type CardChip = { label: string; icon?: IconComponent }
 
 /** A card is a link, a button or inert; never a link and a button at once. */
 export type CardTarget =
-  | { href: string | NavTarget; onClick?: never }
+  | { href: LinkHref; onClick?: never }
   | { onClick: () => void; href?: never }
   | { href?: never; onClick?: never }
 
@@ -124,7 +124,7 @@ export type Move<C extends string> = { id: string; from: C; to: C; index: number
 export type KanbanCardProps<C extends string> = {
   id: string
   title: string
-  href?: string | NavTarget
+  href?: LinkHref
   age?: string
   meta?: readonly [string] | readonly [string, string]
   chips?: readonly [CardChip?, CardChip?, CardChip?, CardChip?]

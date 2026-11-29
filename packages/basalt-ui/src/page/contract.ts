@@ -12,6 +12,7 @@ import type {
   ControlsSlot,
   FreshnessView,
   IconComponent,
+  LinkHref,
   NavTarget,
   Phase,
   QueryStateLike,
@@ -21,7 +22,7 @@ import type {
 
 // ---- Targets and badges shared with the shell (`shell -> page` is the declared edge) -------
 
-export type { NavTarget }
+export type { LinkHref, NavTarget }
 
 /** One field per row: a count, or a dot. */
 export type NavBadge = { count: number; attention?: boolean } | { dot: true; attention?: boolean }
@@ -121,7 +122,7 @@ export type PageIdentity = {
  * (`RecordSequence`), with `close`, the list the record was opened from. Absent, close goes to
  * `parent`; with neither there is no close.
  */
-export type PageRecords = RecordSequence & { close?: string | NavTarget }
+export type PageRecords = RecordSequence & { close?: LinkHref }
 
 export type PageBarProps<K extends string = string, L extends string = string> = {
   /** Breadcrumb leaf and `h1` in a shell; the visible `h1` without one. */
@@ -132,7 +133,7 @@ export type PageBarProps<K extends string = string, L extends string = string> =
    * Needs `title`; the page's own body then never repeats the record's name.
    */
   identity?: PageIdentity
-  parent?: { label: string; href: string | NavTarget }
+  parent?: { label: string; href: LinkHref }
   controls?: ControlsSlot
   tabs?: PageTabs<K>
   /** Before `controls`; below `@wide` it takes a line of its own. */
@@ -203,21 +204,35 @@ export type InnerNavItem = {
   label: string
   icon?: IconComponent
   /** Leaves the field: a route or URL the item opens instead of writing the field. A `navTarget` is a typed route. */
-  href?: string | NavTarget
+  href?: LinkHref
   badge?: NavBadge
   menu?: CardMenu
 }
 
 export type InnerNavGroup = { id: string; label: string; items: readonly InnerNavItem[] }
 
-export type InnerNavProps<K extends string = string> = {
+/** A route-backed entry: its section is a child route, and the router says which one is current. */
+export type InnerNavRouteItem = Omit<InnerNavItem, 'href'> & { href: NavTarget }
+
+export type InnerNavRouteGroup = { id: string; label: string; items: readonly InnerNavRouteItem[] }
+
+type InnerNavBase = {
   label: string
-  state: PushField<K>
   filter?: ControlsSlot
-  groups: readonly InnerNavGroup[]
   /** The query the nav's items wait on: while it loads, every item draws a placeholder row with no link. */
   phase?: Phase | QueryStateLike | undefined
 }
+
+/**
+ * Two forms. With `state`, a push field holds the section and each item writes it. Without it,
+ * every item is a `navTarget` to a child route of the page's layout route, so reload and Back keep
+ * the section and the router marks the current one.
+ */
+export type InnerNavProps<K extends string = string> = InnerNavBase &
+  (
+    | { state: PushField<K>; groups: readonly InnerNavGroup[] }
+    | { state?: never; groups: readonly InnerNavRouteGroup[] }
+  )
 
 export type SplitPageProps = {
   /** Narrow: the list while unset, the pane when set. CSS only. */
@@ -264,7 +279,7 @@ export type FavoritesStore = {
 export type FavoriteInput = {
   id: string
   label: string
-  target: string | NavTarget
+  target: LinkHref
   /** Drawn on the rail row for this session; a stored favorite keeps no glyph. */
   icon?: IconComponent
 }

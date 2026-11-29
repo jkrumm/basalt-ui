@@ -5,9 +5,9 @@
  * 3.1, 3.5 and 8.
  */
 import type { ReactNode } from 'react'
-import type { ControlsSlot, IconComponent, NavTarget } from '../core/ports'
+import type { ControlsSlot, IconComponent, LinkHref } from '../core/ports'
 import type { FavoritesStore } from '../page/contract'
-import type { DefinedNav, NavBadges } from '../router/nav/types'
+import type { DefinedNav, NavBadges, NavColumnId } from '../router/nav/types'
 import type { SizeClass } from '../page/use-size-class'
 
 // ---- Opaque targets and size ---------------------------------------------------------------
@@ -100,15 +100,39 @@ export type WorkspaceSwitcher = {
   current: Workspace
   options: readonly Workspace[]
   onSwitch: (id: string) => void
-  manage?: { label: string; href: string | NavTarget }
+  manage?: { label: string; href: LinkHref }
 }
 
+/** One fact of a column footer. */
+export type ColumnFact = { label: string; value: string | number }
+
+/**
+ * The foot of a section column, as data: live numbers about the section. `progress` is a meter
+ * (`value` from 0 to 1) under its label with an optional `detail` line (`6.2 of 10 GB`); `facts`
+ * holds one or two label and value pairs.
+ */
+export type ColumnFooter =
+  | { kind: 'progress'; label: string; value: number; detail?: string }
+  | { kind: 'facts'; facts: readonly [ColumnFact] | readonly [ColumnFact, ColumnFact] }
+
+/**
+ * Where the nav sits from `md` up: `rail` at the start edge, or `top`, a link row in the header with
+ * no rail. Both draw the same `defineNav`, an item's section column and the same phone nav.
+ */
+export type ShellLayout = 'rail' | 'top'
+
+/** The rail layout holds sidebar blocks; the top layout has no sidebar, so a block there does not compile. */
+type ShellLayoutProps =
+  | { layout?: 'rail'; blocks?: readonly SidebarBlock[] }
+  | { layout: 'top'; blocks?: never }
+
 /** `N` is the `defineNav` result passed as `nav`; `badges` is keyed by its item ids. */
-export type AppShellProps<N extends DefinedNav = DefinedNav> = {
+export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps & {
   nav: N
   brand: ShellBrand
   badges?: NoInfer<NavBadges<N>>
-  blocks?: readonly SidebarBlock[]
+  /** The foot of each section column, keyed by the id of the item that opens it. */
+  columnFooter?: NoInfer<Partial<Record<NavColumnId<N>, ColumnFooter>>>
   globalControls?: ControlsSlot
   globalActions?: readonly GlobalAction[]
   settings?: SettingsConfig

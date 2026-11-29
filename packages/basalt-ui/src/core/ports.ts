@@ -122,13 +122,35 @@ export type IconComponent = (props: {
 /** Opaque product of `navTarget(linkOptions)`; only the `link` adapter opens it. */
 export type NavTarget = { readonly __brand: 'NavTarget' }
 
+/** A URL string that passed `externalHref(url)`: checked at runtime to leave the app. */
+export type ExternalUrl = string & { readonly __brand: 'ExternalHref' }
+
+/**
+ * A destination outside the route tree: a literal `https:`, `http:`, `mailto:` or `tel:` URL, a
+ * `#fragment` on this page, or a runtime string branded by `externalHref(url)`. A root-relative path
+ * (`'/runs'`) is none of these, so it does not compile: an in-app route is a `NavTarget`.
+ */
+export type ExternalHref =
+  | `https://${string}`
+  | `http://${string}`
+  | `mailto:${string}`
+  | `tel:${string}`
+  | `#${string}`
+  | ExternalUrl
+
+/** What every link prop takes: a typed route (`navTarget(...)`) or a URL that leaves the app. */
+export type LinkHref = NavTarget | ExternalHref
+
 /**
  * Router-free link. Default is a plain `<a>` (a `NavTarget` has no plain form, so it renders without
  * a destination); `BasaltProvider link={routerDefaults().link}` installs the router `Link` for every
- * link prop.
+ * link prop. The adapter receives a prop's `LinkHref`, or an in-app path the framework built through
+ * the router itself (a push field's entry, a stored favorite), so `href` is wider than any link prop.
  */
 export type LinkComponent = (props: {
   href: string | NavTarget
+  /** `path`: current while the path matches, whatever the search (a route `InnerNav` item under a filter). Default: path and search. */
+  match?: 'path'
   className?: string
   'data-slot'?: string
   children?: ReactNode
