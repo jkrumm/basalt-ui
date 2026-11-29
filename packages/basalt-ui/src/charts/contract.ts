@@ -402,7 +402,7 @@ export type YConfig = {
   scale?: 'linear' | 'log'
   /** The side the axis stands on. `'right'` puts the one y axis on the right (a price beside its last point); with `y2` the left axis stays left. Default `'left'`. */
   side?: 'left' | 'right'
-  /** A number is the most tick labels; a list labels exactly those values. Default: by the chart's width class. */
+  /** A number is the most tick labels; a list labels exactly those values, plus the value of a reference line drawn `onAxis`. Default: by the chart's width class. */
   ticks?: number | readonly number[]
 }
 
