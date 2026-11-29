@@ -1,4 +1,5 @@
 import { useRouter, useRouterState } from '@tanstack/react-router'
+import type { StaticDataRouteOption } from '@tanstack/react-router'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
@@ -80,9 +81,9 @@ function parseRoutes(key: string): CrumbRoute[] {
   })
 }
 
-function titleOf(staticData: unknown): string | undefined {
-  if (typeof staticData !== 'object' || staticData === null) return undefined
-  const title = (staticData as { title?: unknown }).title
+/** A route's `staticData.title` (typed by `router/nav/types.ts`); an untyped caller's non-string is no title. */
+function titleOf(staticData: StaticDataRouteOption | undefined): string | undefined {
+  const title: unknown = staticData?.title
   return typeof title === 'string' ? title : undefined
 }
 

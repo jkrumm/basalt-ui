@@ -41,6 +41,16 @@
       "manual": true,
       "note": "a plain `link: { to }` object is now checked like `linkOptions(...)`: an unknown `to`, a missing path param or a search value the route rejects is a compile error at the item; fix the link, `linkOptions` stays valid",
       "verify": "tsc"
+    },
+    {
+      "id": "router-static-data-title",
+      "kind": "manual",
+      "from": "staticData typed by an empty StaticDataRouteOption (any key compiles)",
+      "to": "declare module '@tanstack/react-router' { interface StaticDataRouteOption { title?: string } } (shipped by basalt-ui/router)",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "`staticData.title` is the one key the shell reads and is now typed, so a typo is an excess-property error; an app with keys of its own augments `StaticDataRouteOption` itself",
+      "verify": "tsc"
     }
   ],
   "tokens": {

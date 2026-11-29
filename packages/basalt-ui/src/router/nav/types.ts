@@ -14,6 +14,20 @@
 import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
 import type { IconComponent } from '../../core/ports'
 
+// ── route static data ────────────────────────────────────────────────────────────────────────────
+
+declare module '@tanstack/react-router' {
+  /**
+   * The one key the shell reads from a route's `staticData`. Declared here, so a typo
+   * (`staticData: { titel }`) is an excess-property error and an app adds its own keys by
+   * augmenting this same interface.
+   */
+  interface StaticDataRouteOption {
+    /** The route's name: its breadcrumb ancestor, and the document title when no nav item or `PageBar` names the page. */
+    title?: string
+  }
+}
+
 // ── authoring shapes ─────────────────────────────────────────────────────────────────────────────
 
 /** Where a destination appears on the mobile bar. `true` ≡ `'tab'`, `false` ≡ `'hidden'`. */
