@@ -309,16 +309,16 @@ Composites take no `className`, `style`, `color` or padding; a primitive's `clas
 
 Each domain concept document fills these fields; an empty field fails review.
 
-| Field                         | Content                                                                                                                                            |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Consumers, home               | Named consumers and gate; hand-rolled copy count, not imports (digest row 29); layer, subpath, owned folder, peers, symbol allotment, byte ceiling |
-| Contract, composition         | `contract.ts` shape, anatomy, `data-slot` names, phases; headless, parts, variants, assembly, rungs available                                      |
-| Four answers                  | What we implement, guarantee, teach, leave open (BRIEF)                                                                                            |
-| State                         | Lane (server, URL, device, synced, draft, memory, component, page); persisted identity frozen, golden fixtures                                     |
-| Responsive, print, a11y, i18n | 1800x1200, 390x844, size class, tiers, pointer, print; required-name types, keyboard model, axe, `BasaltMessages` keys                             |
-| Invariants, guarantees        | Digest section 3 rows pinned in a test before the port, failing first; each "never" -> rung -> id or type -> fixture                               |
-| Migration, proof              | Rows (from, to, kind, codemod), `valueShifts`, storage and URL actions; machine checks, exemplar cited by path, falsifier if any                   |
-| Factory                       | `owns:`, `must_not_touch:`, Issue split <=15 files and <=1,500 lines, signal path                                                                  |
+| Field                         | Content                                                                                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Consumers, home               | Named consumers and gate; hand-rolled copy count, not imports (digest row 29); layer, subpath, owned folder, peers, symbol allotment, byte ceiling          |
+| Contract, composition         | `contract.ts` shape, anatomy, `data-slot` names, phases; headless, parts, variants, assembly, rungs available                                               |
+| Four answers                  | What we implement, guarantee, teach, leave open (BRIEF)                                                                                                     |
+| State                         | Lane (server, URL, device, synced, draft, memory, component, page); persisted identity frozen, golden fixtures                                              |
+| Responsive, print, a11y, i18n | 1800x1200, 390x844, size class, tiers, pointer, print; required-name types, keyboard model, axe, `BasaltMessages` keys                                      |
+| Invariants, guarantees        | Digest section 3 rows pinned in a test before the port, failing first; each "never" -> rung -> id or type -> fixture                                        |
+| Migration, proof              | Rows (from, to, kind, a rewrite row's example and verify), `valueShifts`, storage and URL actions; machine checks, exemplar cited by path, falsifier if any |
+| Factory                       | `owns:`, `must_not_touch:`, Issue split <=15 files and <=1,500 lines, signal path                                                                           |
 
 | Domain          | Subpath               | Named consumers                      | Must include                                                                                                     | DPO   |
 | --------------- | --------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ----- |
