@@ -1,4 +1,4 @@
-<!-- covers: f3395eee6328165dcb7deb4f95a9b1ec9fe95278 -->
+<!-- covers: e2784afed264c32f1da5ae0ca586fc1939be52cc -->
 
 basalt-ui 3 is a rewrite. The same package now draws its own components on Base UI and Tailwind 4 instead of Mantine: shadcn-style primitives, an app shell, tables, cards, charts, forms and AI chat parts, over a token layer and lint rules that keep an app on them.
 
