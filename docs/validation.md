@@ -52,8 +52,8 @@ passes `--bail`: within a job it reports every failure, and a master or dispatch
 
 The step may run off the mini (`project.yaml` `steps.unit`): the factory's step host builds `tools/step-image/Dockerfile`
 (Ubuntu 24.04, bun, the `.nvmrc` Node, jq, Chrome) and runs `make test` in it with the build output carried in. The host
-reuses its worktree and keeps the gitignored files of the tree before, so a test that needs a generated file writes it again and never
-trusts one it finds. A red run there with no test names is reproduced from the host's copy (`~/factory-steps/basalt-ui/<slot>`: the
+reuses its worktree and keeps the gitignored files of the tree before, so the playground's route tests write `routeTree.gen.ts` on every
+run and never trust the one they find. A red run there with no test names is reproduced from the host's copy (`~/factory-steps/basalt-ui/<slot>`: the
 failed process's files are in its `node_modules/.cache/unit-test-failed.json`). There the
 host grants cores and memory (`FACTORY_STEP_CORES`, `FACTORY_STEP_MEM_MIB`) and `scripts/unit-test.ts` runs up to
 `min(cores, memory / 1 GiB, 6)` processes at once, while the sum of their estimated peaks (`HEAVY_MIB`, measured per file) stays under 2 GiB, the step's peak budget (`UNIT_PEAK_MIB` overrides; the CI job sets 16384) (`scripts/unit-parallelism.ts`); unset, as on the mini and a bare `make test`, it
