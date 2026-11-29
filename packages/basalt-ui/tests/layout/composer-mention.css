@@ -1,0 +1,10 @@
+/*
+ * The composer-mention fixture's Tailwind v4 entry: compiled WITH preflight, like a Tailwind consumer.
+ * The layout test compiles it into a temp directory; nothing generated lands in the repo.
+ */
+@import '../../src/css/tailwind.css' source(none);
+@source '../../../../apps/playground/src/recipes/composer-mention-fixture.tsx';
+@source '../../src/ai';
+@source '../../src/ui';
+@source '../../src/core';
+@source '../../blocks/assistant';
