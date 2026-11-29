@@ -157,10 +157,7 @@ function HeatCard(): ReactElement {
         )}
       />
       <div data-testid="p-heat-table">
-        <DataTable
-          table={table}
-          focusItems={{ focus, holds: (row, cell) => cell.row === row.key }}
-        />
+        <DataTable table={table} focus={{ focus, holds: (row, cell) => cell.row === row.key }} />
       </div>
     </div>
   )

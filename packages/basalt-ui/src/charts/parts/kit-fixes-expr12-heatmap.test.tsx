@@ -1,6 +1,6 @@
 /**
  * Expression cycle 12 kit fixes (`v3-expr-12-kit-fixes` 5): a Heatmap draws a held span. A list
- * row that holds a run of cells through `focus.hold` (a `BarList` row on `focusItems` holding one
+ * row that holds a run of cells through `focus.hold` (a `BarList` row on `{ focus, holds }` holding one
  * source's cells) lights every one of them, not only the first.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
@@ -69,7 +69,7 @@ describe('Heatmap focus', () => {
 
   test("a row's held span lights every cell it holds", async () => {
     const el = await mount()
-    // The four cells of the second source, as a BarList row on focusItems holds them.
+    // The four cells of the second source, as a BarList row on `{ focus, holds }` holds them.
     await act(async () => handle.focus?.hold([4, 5, 6, 7]))
     expect(handle.focus?.span).toHaveLength(4)
     expect(lit(el)).toBe(4)

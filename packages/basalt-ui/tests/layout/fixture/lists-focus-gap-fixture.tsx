@@ -1,6 +1,6 @@
 /**
  * The `lists-focus-gap` fixture: one `useChartFocus` shared by a `DataTable` whose rows hold runs of
- * items (`focusItems`) inside a `DataPanel`, and a `RowList`. `data-focus-index` carries
+ * items (`{ focus, holds }`) inside a `DataPanel`, and a `RowList`. `data-focus-index` carries
  * `focus.index`. Entry of `lists-focus-gap.layout.test.ts`, which bundles it in memory.
  */
 import { createRoot } from 'react-dom/client'
@@ -47,7 +47,7 @@ function Fixture(): ReactElement {
           body={() => (
             <DataTable
               table={table}
-              focusItems={{ focus, holds: (row, item) => item.at >= row.from && item.at <= row.to }}
+              focus={{ focus, holds: (row, item) => item.at >= row.from && item.at <= row.to }}
             />
           )}
         />
@@ -56,7 +56,7 @@ function Fixture(): ReactElement {
         <RowList
           title="Hours"
           items={HOURS.map((h) => ({ label: `Hour ${h.at}`, value: String(h.at) }))}
-          focus={focus}
+          focus={{ focus, id: (h) => `Hour ${h.at}` }}
         />
       </div>
     </main>

@@ -1,7 +1,7 @@
 /**
  * The `lists-focus-n42` fixture: the router-health shape of expression scenario n42. One chart's
  * `useChartFocus` over the minutes, shared by a `DataPanel` whose `DataTable` holds one event per
- * item (`focusItems`, the events of a line), in two arms: `cards` (the default phone arm, a card per
+ * item (`{ focus, holds }`, the events of a line), in two arms: `cards` (the default phone arm, a card per
  * row at 390) and `scroll` (the arm n42 pins with `phone: 'scroll'`). `data-focus-index` carries
  * `focus.index` per arm. Entry of `lists-focus-n42.layout.test.ts`, which bundles it in memory.
  */
@@ -56,10 +56,7 @@ function Arm({ id, phone }: { id: string; phone: 'cards' | 'scroll' }): ReactEle
         phase="ready"
         bodySize={{ rows: 6 }}
         body={() => (
-          <DataTable
-            table={table}
-            focusItems={{ focus, holds: (row, item) => item.at === row.at }}
-          />
+          <DataTable table={table} focus={{ focus, holds: (row, item) => item.at === row.at }} />
         )}
       />
     </div>

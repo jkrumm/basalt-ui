@@ -288,7 +288,13 @@ describe('BarList focus', () => {
   function Linked({ linked = true }: { linked?: boolean }) {
     const focus = useChartFocus(ITEMS, { announce: (d) => d.label })
     handle = focus
-    return <BarList title="Top projects" items={ITEMS} {...(linked && { focus })} />
+    return (
+      <BarList
+        title="Top projects"
+        items={ITEMS}
+        {...(linked && { focus: { focus, id: (d: (typeof ITEMS)[number]) => d.label } })}
+      />
+    )
   }
   const dimmedRows = (root: ParentNode): boolean[] =>
     [...root.querySelectorAll('[data-slot="bar-list-row"]')].map((el) =>
@@ -332,7 +338,11 @@ describe('BarList focus', () => {
       const focus = useChartFocus(ITEMS, { announce: (d) => d.label })
       handle = focus
       return (
-        <BarList title="Top projects" items={ITEMS.map((i) => ({ ...i, onClick }))} focus={focus} />
+        <BarList
+          title="Top projects"
+          items={ITEMS.map((i) => ({ ...i, onClick }))}
+          focus={{ focus, id: (d) => d.label }}
+        />
       )
     }
     const { getByRole, getAllByRole } = render(<Buttons />)
@@ -377,7 +387,7 @@ describe('BarList across grains', () => {
       <BarList
         title="Requests by kind"
         items={KINDS}
-        focusSeries={{ focus, key: (row) => MODEL[row.key ?? row.label] ?? '' }}
+        focus={{ focus, series: (row) => MODEL[row.key ?? row.label] ?? '' }}
       />
     )
   }
@@ -393,7 +403,7 @@ describe('BarList across grains', () => {
           { key: 'late', label: 'late', value: 2 },
           { key: 'none', label: 'never', value: 0 },
         ]}
-        focusItems={{
+        focus={{
           focus,
           holds: (row, hour: Hour) =>
             row.key === 'early' ? hour.h < 3 : row.key === 'late' ? hour.h >= 4 : false,

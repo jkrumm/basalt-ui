@@ -357,6 +357,46 @@
       "manual": true,
       "note": "also DataPanel.controls and ChartCard.controls: a head takes HeadControls, a slot whose count is typed 1 or 2 from the list filterSlot was given, so a slot built from an array of unknown length or of three specs is a type error; DataPanel.toolbar stays uncapped and now draws inside the inset, under the tabs and the strip",
       "verify": "tsc: a head slot of three specs does not compile"
+    },
+    {
+      "id": "cards-barlist-focus-id",
+      "kind": "replace",
+      "from": "basalt-ui/cards#BarList.focus",
+      "to": "focus: { focus, id: (item) => key }",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a row maps to the focus item whose id is its `key ?? label`, never row i to item i, so a sort keeps the link; the list steps its own rows",
+      "verify": "tsc: a bare focus on BarList is a type error"
+    },
+    {
+      "id": "cards-barlist-focus-items",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/cards#BarList.focusItems",
+      "to": "focus: { focus, holds }",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "one `focus` prop takes `{ focus, id }`, `{ focus, holds }` or `{ focus, series }`",
+      "verify": "tsc: focusItems on BarList is an excess-property error"
+    },
+    {
+      "id": "cards-barlist-focus-series",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/cards#BarList.focusSeries",
+      "to": "focus: { focus, series }",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "`key` is `series`; the focus is the handle or the page scope, never a hand-written `{ setSeries, seriesItem }`",
+      "verify": "tsc: focusSeries on BarList is an excess-property error"
+    },
+    {
+      "id": "cards-rowlist-focus-id",
+      "kind": "replace",
+      "from": "basalt-ui/cards#RowList.focus",
+      "to": "focus: { focus, id: (item) => key }",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a row maps to the focus item whose id is its `key ?? label`, never row i to item i",
+      "verify": "tsc: a bare focus on RowList is a type error"
     }
   ],
   "tokens": {

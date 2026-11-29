@@ -1,17 +1,29 @@
 /**
- * A table's link to a chart's shared focus (`DataTable focus` or `focusSeries`). `DataTable`
- * provides it; a data row reads it, so `DataRow` stays one markup with or without a focus. A row
- * maps to its focus item by `getRowId`, or to its series by `focusSeries.key`, never by position,
- * so a sort or a filter keeps the link. Under `focus`, a row whose id names no item dims with the
- * rest and clears the focus when pointed at.
+ * A table's link to a chart's shared focus (`DataTable focus`). `DataTable` provides it; a data row
+ * reads it, so `DataRow` stays one markup with or without a focus. A row maps to its focus item by
+ * `getRowId` (or `{ focus, id }`), to the items it holds (`{ focus, holds }`) or to its series
+ * (`{ focus, series }`), never by position, so a sort or a filter keeps the link.
+ *
+ * An item row registers with the focus store, which writes its `data-focused` and `data-dimmed`: a
+ * hover renders no row and not the table. Only a series link reads the focus in render (the series
+ * emphasis changes on a legend or a row, never per datum).
  */
 import { createContext, useContext } from 'react'
 import type { FocusEvent, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react'
+import { useFocusHandle } from '../../charts/focus'
 import { releaseOf } from '../../core/focus-release'
-import { heldBy, heldItem } from '../../core/list-link'
-import type { MarkedItem } from '../../core/list-link'
+import { scopeOf, storeOf } from '../../core/focus-store'
+import {
+  heldBy,
+  heldItem,
+  indexById,
+  isIdLink,
+  isItemsLink,
+  isSeriesLink,
+  markedRow,
+} from '../../core/list-link'
+import type { FocusLink, MarkedItem, SeriesLink } from '../../core/list-link'
 import type { ListFocus, ListFocusItem } from '../../core/ports'
-import type { DataTableProps } from '../contract'
 import type { RowProps } from '../core/keyboard'
 
 /** What a row of a linked table reads: its item's props, the keyboard's entry and the clear. */
@@ -34,67 +46,68 @@ export type FocusedRowProps = RowProps & {
   onPointerDown?: () => void
 }
 
-type SeriesLink<T> = NonNullable<DataTableProps<T>['focusSeries']>
-type ItemsLink<T, I> = NonNullable<DataTableProps<T, I>['focusItems']>
+type TableFocus<T, I> = ListFocus<T> | FocusLink<T, I>
 
-/**
- * A row that stands for items of another grain: it holds every item `holds` accepts, pointing at it
- * holds them all, and it is marked while any item it holds is focused.
- */
-function itemsLink<T, I>(link: ItemsLink<T, I>): RowLink {
+const isLink = <T, I>(focus: TableFocus<T, I>): focus is FocusLink<T, I> => 'focus' in focus
+
+/** A row per series: it emphasises its series and is marked while that series is. */
+function seriesLink<T>(
+  link: SeriesLink<T>,
+  handle: { setSeries: (key: string | null) => void; seriesItem: (key: string) => ListFocusItem },
+): RowLink {
   return {
-    item: (_, row) => heldItem(link, row as T),
-    // `hold` of no index clears, so stepping onto a row that holds nothing clears the focus too.
-    enter: (_, row) => link.focus.hold(heldBy(link, row as T)),
-    clear: () => link.focus.set(null),
+    item: (_, row) => handle.seriesItem(link.series(row as T)),
+    enter: (_, row) => handle.setSeries(link.series(row as T)),
+    clear: () => handle.setSeries(null),
     release: releaseOf(link.focus),
   }
 }
 
-/** The link of a table's focus props, or `undefined` without one. */
-export function rowLinkOf<T, I>(
-  links: {
-    focus: ListFocus<T> | undefined
-    focusSeries: SeriesLink<T> | undefined
-    focusItems: ItemsLink<T, I> | undefined
-  },
+/** A row that stands for the item whose id is the row's: `ids` maps the row id to the item's index. */
+function idLink(focus: ListFocus<unknown>, ids: ReadonlyMap<string, number>): RowLink {
+  const store = storeOf(focus)
+  const at = (id: string): readonly number[] => {
+    const index = ids.get(id)
+    return index === undefined ? [] : [index]
+  }
+  return {
+    item: (id) => markedRow(store, at(id), true),
+    enter: (id) => store.set(ids.get(id) ?? null),
+    clear: () => store.set(null),
+    release: store.release,
+  }
+}
+
+/**
+ * The link of a table's `focus`, or `undefined` without one. Only a series link subscribes (the rows
+ * read the emphasised series in render); every other link leaves the table out of a hover.
+ */
+export function useRowLink<T, I>(
+  focus: TableFocus<T, I> | undefined,
   getRowId: (row: T) => string,
 ): RowLink | undefined {
-  const { focus, focusSeries, focusItems } = links
-  if (focusItems !== undefined) return itemsLink(focusItems)
-  if (focusSeries !== undefined) {
-    const { focus: series, key } = focusSeries
-    return {
-      item: (_, row) => series.seriesItem(key(row as T)),
-      enter: (_, row) => series.setSeries(key(row as T)),
-      clear: () => series.setSeries(null),
-      release: releaseOf(series),
-    }
-  }
+  const series = focus !== undefined && isLink(focus) && isSeriesLink(focus) ? focus : undefined
+  const handle = useFocusHandle(series?.focus)
   if (focus === undefined) return undefined
-  const ids = new Map<string, number>()
-  focus.items.forEach((item, i) => ids.set(getRowId(item), i))
-  // A row the chart draws no item for (a container with no limit): it dims while any item is
-  // focused, and pointing at it clears the focus, so it never reads as the focused row.
-  const clear = (): void => focus.set(null)
-  const unmarked = (): MarkedItem => ({
-    'data-chart-mark': '',
-    ...(focus.span.length > 0 && { 'data-dimmed': '' as const }),
-    ref: () => undefined,
-    onPointerEnter: clear,
-    onPointerDown: clear,
-  })
+  if (series !== undefined && handle !== undefined)
+    return seriesLink(series as SeriesLink<T>, handle)
+  if (!isLink(focus)) {
+    const { items } = scopeOf(focus)
+    return idLink(focus as ListFocus<unknown>, indexById(items, getRowId))
+  }
+  if (isIdLink(focus))
+    return idLink(
+      focus.focus as ListFocus<unknown>,
+      indexById(scopeOf(focus.focus).items, focus.id),
+    )
+  if (!isItemsLink(focus)) return undefined
+  const store = storeOf(focus.focus as ListFocus<unknown>)
   return {
-    item: (id) => {
-      const index = ids.get(id)
-      return index === undefined ? unmarked() : focus.item(index)
-    },
-    enter: (id) => {
-      const index = ids.get(id)
-      focus.set(index ?? null)
-    },
-    clear,
-    release: releaseOf(focus),
+    item: (_, row) => heldItem(focus, row as T),
+    // `hold` of no index clears, so stepping onto a row that holds nothing clears the focus too.
+    enter: (_, row) => store.hold(heldBy(focus, row as T)),
+    clear: () => store.set(null),
+    release: store.release,
   }
 }
 
@@ -116,12 +129,12 @@ export function useRowFocusProps(id: string, row: unknown, base: RowProps): Focu
   const link = useContext(RowFocusContext)
   const item = link?.item(id, row)
   if (link === undefined || item === undefined) return base
+  const marked = item as MarkedItem
   return {
     ...base,
-    ...((item as MarkedItem)['data-chart-mark'] !== undefined && {
-      'data-chart-mark': '' as const,
-    }),
-    ...((item as MarkedItem)['data-dimmed'] !== undefined && { 'data-dimmed': '' as const }),
+    ...(marked['data-chart-mark'] !== undefined && { 'data-chart-mark': '' as const }),
+    // A series row is marked in render; an item row's attributes are the store's to write.
+    ...(marked['data-dimmed'] !== undefined && { 'data-dimmed': '' as const }),
     ...(item['data-focused'] !== undefined && { 'data-focused': '' as const }),
     ref: (el) => {
       base.ref?.(el)

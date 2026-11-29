@@ -2,7 +2,7 @@
  * Expression cycle 10 gap, n42 shape (`v3-expr-11-kit-fixes` 10b): at 390 the pointer crossing from one
  * row of a `DataPanel` table to the next, with the body's fixed height clipping the rows below, must
  * keep the shared focus. The fixture is `lists-focus-n42`: a `DataTable` whose rows hold one item each
- * (`focusItems`), once as phone cards and once in the `phone: 'scroll'` arm n42 pins.
+ * (`{ focus, holds }`), once as phone cards and once in the `phone: 'scroll'` arm n42 pins.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'

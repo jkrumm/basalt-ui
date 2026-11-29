@@ -17,7 +17,7 @@ Every chart is a shipped kind or `CartesianChart`; props live in the shipped typ
 - Supply `series` once; a legend entry with no series is a `LegendEntry`, never a fake series; a range between two values is a `band` series, a mark the page draws beside the data (a trend, stems, a forecast) a `custom` series built by `CartesianChart.draw`, a status per dot or bar its `paint`. [type:LegendEntry] [type:Series]
 - Wrap a chart in `ChartCard`; its headline figure and period are the `figure`, not a filler `subtitle`; its `value` and `delta` are the answer and never follow focus, a reading that does goes in `period`, `status` or the tooltip. [type:ChartCardProps] [lint:primitive-bypass]
 - A pending, failed or empty query is `FrameState`, never `data ?? []`; a Suspense fallback is the same card with `phase: 'loading'`. [type:FrameState]
-- A chart's `useChartFocus` is built over the array the chart draws; a list of a subset maps its rows to that focus by id, and a list of its series spreads `focus.seriesItem(key)` (a table or a `BarList` passes `focusSeries`). [type:ChartFocus] [type:DataTableProps]
+- A chart's focus is built over the array the chart draws; a list maps its rows to it by id (`focus={{ focus, id }}`), never by position, and a list of its series takes `focus={{ focus, series }}`. [type:ChartFocus] [type:DataTableProps]
 - The threshold that defines the answer is drawn as a zone or reference line, never only stated in a footer. [type:ChartZone] [type:ChartRefLine]
 - Extra tooltip rows are data, never markup. [type:ChartTooltipConfig]
 - A card footer holds two facts or one status line, and may carry the legend (`legendAt: 'foot'`). [type:FrameFooter]
@@ -37,4 +37,5 @@ not guarded:
 - Date text on a time axis comes from `useFormat` or `createFormat`, never a raw `Intl` call.
 - Every list of the page's items (`DataTable`, `BarList`) and every stacked pane takes `focus` from the one `useChartFocus`, chart or none, drawn at the list's grain so a row and a mark are one item, and the tooltip is off where the figure's period follows focus; long names ranked by a total stacked by kind are a `BarList` with `series` and per-row `parts`, since a band axis drops names.
 - The hero, the marks and the baseline measure one quantity; the focused datum's reading goes in the figure's `period` and `status` through `focus.readout`, which takes any value and carries the focused item's own number beside its name; a held run reads `focus.span`, its best or its sum, never its first item; `announce` names only the series a datum draws, and every readout value carries its unit.
+- A page with a long table holds the focus in `useFocusScope` and reads the readout in the card's own component through `useChartFocus(scope)`, so a hover never renders the page or the table; an own cell or mark joins with `scope.item(i)`.
 - Charts share one cursor by default; a chart that must not share isolates itself with a cursor group.

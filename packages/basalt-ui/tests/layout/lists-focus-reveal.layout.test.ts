@@ -1,7 +1,7 @@
 /**
  * Expression cycle 11 (`v3-expr-11-kit-fixes` 2): a chart's focus brings the joined table row into view
  * inside the table's own scroll region, and nothing else scrolls. Two lists: one row per item (`focus`),
- * and rows that each hold a run of items (`focusItems`), where the row must show for every item it holds.
+ * and rows that each hold a run of items (`{ focus, holds }`), where the row must show for every item it holds.
  * Reuses the `lists-focus-reveal` fixture; the buttons call `focus.set`, the path a chart's pointer takes.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'

@@ -36,6 +36,9 @@ export { ChartCard } from './parts/chart-card'
 export { chartCursor } from './core/cursor'
 export {
   useChartFocus,
+  useFocusScope,
+  type FocusScope,
+  type FocusSource,
   type ChartFocus,
   type ChartFocusGroupItem,
   type ChartFocusClick,

@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { LiHTMLAttributes, MouseEvent, PointerEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
-import { releaseOf } from '../core/focus-release'
+import { NO_STORE, scopeOf, storeOf } from '../core/focus-store'
+import { indexById, markedRow } from '../core/list-link'
 import { useFormat } from '../core/format'
 import { useIntl } from '../core/provider-props'
 import { lists } from '../core/messages/lists'
@@ -99,32 +100,47 @@ const FOLD =
 const faceOf = (actor: EventListItem['actor']): EventActor | undefined =>
   typeof actor === 'object' ? actor : undefined
 
+const idOf = (item: { readonly id: string }): string => item.id
+
+/** The index of the focus's pinned record, read from its store: the list renders when the pin moves. */
+function usePinned(focus: ListFocus<{ readonly id: string }> | undefined): number | null {
+  const store = focus === undefined ? NO_STORE : storeOf(focus)
+  return useSyncExternalStore(
+    store.subscribe,
+    () => store.read().pinned,
+    () => null,
+  )
+}
+
 /** The row's share of the `focus`, and the button that makes a pinning row reachable by key. */
 type RowLink = {
   props: LiHTMLAttributes<HTMLLIElement> & { ref: (element: Element | null) => void }
   pin: { pinned: boolean; enter: () => void; leave: () => void } | undefined
 }
 
-function rowLinks(focus: ListFocus<{ readonly id: string }>): (id: string) => RowLink {
-  const indexes = new Map(focus.items.map((item, i) => [item.id, i]))
-  const release = (): void => releaseOf(focus)(() => focus.set(null))
+/**
+ * The rows' links: the store writes a row's `data-focused` and `data-dimmed` (a row the focus holds no
+ * record for dims with the rest); `pinned` is the index of the pinned record, read by the list.
+ */
+function rowLinks(
+  focus: ListFocus<{ readonly id: string }>,
+  pinned: number | null,
+): (id: string) => RowLink {
+  const store = storeOf(focus)
+  const indexes = indexById(scopeOf(focus).items, idOf)
+  const release = (): void => store.release(() => store.set(null))
   return (id) => {
     const index = indexes.get(id)
-    const item = index === undefined ? undefined : focus.item(index)
-    const focused = item?.['data-focused'] !== undefined
-    const enter = (): void => item?.onPointerEnter()
-    const click = item?.onClick
+    const item = markedRow(store, index === undefined ? [] : [index], true)
+    const click = item.onClick
     return {
       props: {
         'data-chart-mark': '',
-        ...(focused && { 'data-focused': '' }),
-        // A row the focus holds no record for dims with the rest.
-        ...(!focused && focus.span.length > 0 && { 'data-dimmed': '' }),
-        ref: (element: Element | null) => item?.ref(element),
-        onPointerEnter: item === undefined ? () => focus.set(null) : enter,
+        ref: item.ref,
+        onPointerEnter: item.onPointerEnter,
         // `pointerover` too: a node leaving the DOM under the pointer makes React drop the enter.
-        onPointerOver: item === undefined ? () => focus.set(null) : enter,
-        onPointerDown: () => item?.onPointerDown(),
+        onPointerOver: item.onPointerEnter,
+        onPointerDown: item.onPointerDown,
         onPointerLeave: (event: PointerEvent) => {
           if (event.pointerType !== 'touch') release()
         },
@@ -141,7 +157,7 @@ function rowLinks(focus: ListFocus<{ readonly id: string }>): (id: string) => Ro
       pin:
         click === undefined || index === undefined
           ? undefined
-          : { pinned: focus.pinned === index, enter: () => focus.set(index), leave: release },
+          : { pinned: pinned === index, enter: () => store.set(index), leave: release },
     }
   }
 }
@@ -221,7 +237,9 @@ export function EventList(props: EventListProps): ReactElement {
     return `${f.date(day, 'weekday')}, ${f.date(day, 'short')}`
   }
   const emptyState = empty ?? (items.length === 0 ? { cause: t('lists.noEvents') } : null)
-  const linkOf = props.focus === undefined ? undefined : rowLinks(props.focus)
+  // The pin changes the list (its rows' pin buttons); a hover changes only the rows the store paints.
+  const pinned = usePinned(props.focus)
+  const linkOf = props.focus === undefined ? undefined : rowLinks(props.focus, pinned)
 
   return (
     <div data-slot="event-list" className="@container min-w-0">

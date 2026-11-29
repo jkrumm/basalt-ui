@@ -26,7 +26,7 @@ own (no dependency), and nodes never move.
 ## Signature
 
 ```ts
-ChainView<T>({ label, nodes, getId, waitsOn, face, onActivate, focus, }: ChainViewProps<T>): ReactElement
+ChainView<T>({ label, nodes, getId, waitsOn, face, onActivate, focus: focusSource, }: ChainViewProps<T>): ReactElement
   label: string  // The accessible name of the chain (the region and the list)
   nodes: readonly T[]  // Every node, in reading order: it breaks ties in the layout and orders the narrow list
   getId: (node: T) => string

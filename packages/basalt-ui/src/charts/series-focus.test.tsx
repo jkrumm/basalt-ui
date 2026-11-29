@@ -1,6 +1,6 @@
 /**
  * A list row that stands for a chart series (`v3-expr-7-contract` (a)): `focus.seriesItem(key)` on a
- * hand-drawn row and `DataTable focusSeries` on a table. Pointing at a row emphasises its series
+ * hand-drawn row and `DataTable focus={{ focus, series }}` on a table. Pointing at a row emphasises its series
  * across every x and dims the other lines, as the legend does; a series emphasised from the legend
  * marks its row; leaving clears it.
  */
@@ -129,7 +129,7 @@ function WithTable() {
     <div>
       <output data-series="">{focus.series ?? ''}</output>
       <Chart focus={focus} />
-      <DataTable table={table} focusSeries={{ focus, key: hopKey }} />
+      <DataTable table={table} focus={{ focus, series: hopKey }} />
     </div>
   )
 }
@@ -170,7 +170,7 @@ describe('a list row stands for a chart series', () => {
   })
 })
 
-describe('DataTable focusSeries', () => {
+describe('DataTable focus by series', () => {
   test('pointing at a row emphasises the series its key names; leaving the rows clears it', async () => {
     const el = await mount(<WithTable />)
     const rows = bodyRows(el)

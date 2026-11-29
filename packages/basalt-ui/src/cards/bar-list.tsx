@@ -5,7 +5,7 @@ import { cn } from '../core/cn'
 import { HostTitleContext } from '../core/could-not-load'
 import { resolvePhase } from '../core/phase'
 import type { FrameState } from '../core/phase'
-import type { ListFocus, ListFocusItem } from '../core/ports'
+import type { FocusLink } from '../core/list-link'
 import { useFormat } from '../core/format'
 import { useRowsShown } from '../core/rows-shown'
 import { useMessages } from '../core/messages/use-messages'
@@ -16,8 +16,7 @@ import { bodyHeight, listRows, ScrollRegion } from './bar-list-scroll'
 import type { ListRows } from './bar-list-scroll'
 import type { CardTarget, FrameHead, LegendEntry } from './contract'
 import { Legend } from './data-panel'
-import { itemsRows, linkedList, linkedRow, listFocus, rowFocus, seriesRows } from './list-focus'
-import type { RowsLink } from './list-focus'
+import { linkedList, linkedRow, useRowsLink, useStands } from './list-focus'
 
 /**
  * One ranked row. A row is a link, a button or inert; never a link and a button at once. The type
@@ -38,64 +37,30 @@ export type BarListItem = CardTarget & {
 }
 
 /**
- * How a list joins a chart's focus: at the chart's own grain (`focus`), by the series a row stands
- * for (`focusSeries`), or by the items of another grain a row holds (`focusItems`). One at most.
+ * How a list joins a chart's focus, one form at most (`useFocusScope` or `useChartFocus` from
+ * `basalt-ui/charts`). Every form maps a row by identity, never by position, so a sort keeps the link;
+ * the list becomes one tab stop whose arrow keys, Home and End step its own rows and whose polite live
+ * region names the row.
+ *
+ * - `{ focus, id }`: the chart's own records; `id(item)` names a row's `key ?? label`. Pointing at a row
+ *   focuses its item, and an item focused elsewhere marks its row.
+ * - `{ focus, holds }`: items of another grain; `holds(row, item)` is true for every item the row
+ *   stands for (the hours of a window, the probes under a service). Pointing at a row focuses every
+ *   item it holds (`focus.hold`; a cartesian chart draws a run as one x band); a focused item marks
+ *   every row that holds it, and the rest dim. A row that holds nothing clears the focus.
+ * - `{ focus, series }`: a row per series (a row per request kind beside bars stacked by the model
+ *   that served it); `series(row)` is its key. Pointing at a row emphasises that series across every x
+ *   and dims the rest; a series emphasised elsewhere (the legend, a table row) marks its row.
+ *
+ * @example
+ * <BarList title="Regions" items={regions} focus={{ focus, id: (d) => d.region }} />
+ * <BarList title="Windows" items={windows} focus={{ focus, holds: (w, h) => inWindow(w, h) }} />
+ * <BarList title="Requests by kind" items={kinds} focus={{ focus, series: (row) => MODEL[row.key ?? row.label] }} />
  */
-export type BarListFocus<I = unknown> =
-  | {
-      /**
-       * A chart's focus (`useChartFocus(items, …)`): row i is `focus.items[i]`, so pass the list in the
-       * same order as the chart's items. Pointing at a row focuses its item, an item focused elsewhere
-       * marks its row, and the list becomes one tab stop whose arrow keys, Home, End and Escape step
-       * the shared focus.
-       */
-      focus?: ListFocus<unknown> | undefined
-      focusSeries?: never
-      focusItems?: never
-    }
-  | {
-      focus?: never
-      focusItems?: never
-      /**
-       * A chart's focus whose series the rows stand for (a row per request kind beside bars stacked
-       * by the model that served it): `key` maps a row to its series key. Pointing at a row emphasises
-       * that series across every x and dims the rest; a series emphasised elsewhere (the chart's
-       * legend, a table row) marks its row and dims the others.
-       *
-       * @example
-       * <BarList title="Requests by kind" items={kinds} focusSeries={{ focus, key: (row) => MODEL[row.key ?? row.label] }} />
-       */
-      focusSeries: {
-        focus: {
-          readonly setSeries: (key: string | null) => void
-          readonly seriesItem: (key: string) => ListFocusItem
-        }
-        key: (row: BarListItem) => string
-      }
-    }
-  | {
-      focus?: never
-      focusSeries?: never
-      /**
-       * A chart's focus over items of another grain: `holds(row, item)` is true for every item the
-       * row stands for (the hours of a window, the probes under a service), never by position.
-       * Pointing at a row focuses every item it holds (`focus.hold`; a cartesian chart draws a run as
-       * one x band); a focused item marks every row that holds it, and the rest dim. A row that holds
-       * nothing clears the focus.
-       *
-       * @example
-       * <BarList title="Windows" items={windows} focusItems={{ focus, holds: (w, h) => inWindow(w, h) }} />
-       */
-      focusItems: {
-        focus: ListFocus<I>
-        holds: (row: BarListItem, item: I) => boolean
-      }
-    }
+export type BarListFocus<I = unknown> = {
+  focus?: FocusLink<BarListItem, I> | undefined
+}
 
-/**
- * `focusSeries` and `focusItems` make the list one tab stop whose arrow keys, Home and End step its
- * own rows (the chart's items are another grain) and whose polite live region names the row.
- */
 export type BarListProps<I = unknown> = FrameHead &
   FrameState &
   BarListFocus<I> & {
@@ -128,6 +93,9 @@ export type BarListProps<I = unknown> = FrameHead &
     /** Draw every label in the mono face with tabular figures: ids, hashes, paths. */
     mono?: boolean
   }
+
+/** A row's identity: the key a focus link's `id` names. */
+const keyOf = (item: BarListItem): string => item.key ?? item.label
 
 /** A row of body height, at least `h-10` (40 px): the label line, a gap and the 4 px track. In a card a grid row stretched, the rows share the extra height. */
 const ROW =
@@ -206,21 +174,16 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
         : undefined)
     return { percent: percentOf(item.value, scale), segments, value, secondary }
   })
-  // A row that stands for a series or for items of another grain: the list steps its own rows.
-  const link: RowsLink | undefined =
-    props.focusItems !== undefined
-      ? itemsRows(props.focusItems, items)
-      : props.focusSeries !== undefined
-        ? seriesRows(props.focusSeries, items)
-        : undefined
+  // Every linked row maps by identity; the list steps its own rows.
+  const link = useRowsLink(focus, items, keyOf)
   const [at, setAt] = useState<number | null>(null)
   const enter = (row: number): void => {
     setAt(row)
     link?.enter(row)
   }
   // The row the keys stepped to, while it still stands for the focus (a pointer elsewhere silences it).
-  const said =
-    link === undefined || at === null || !link.stands(at) ? '' : sayRow(items[at], drawn[at])
+  const stands = useStands(link, at)
+  const said = at === null || !stands ? '' : sayRow(items[at], drawn[at])
   return (
     <div
       data-slot="bar-list"
@@ -265,21 +228,16 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
                     data-whole={whole ? '' : undefined}
                     className="m-0 flex flex-1 list-none flex-col p-0"
                     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
-                    {...(link !== undefined
-                      ? linkedList(link, at, setAt)
-                      : focus !== undefined && listFocus(focus))}
+                    {...(link !== undefined && linkedList(link, at, setAt))}
                   >
                     {items.map((item, i) => (
                       <li
                         key={item.key ?? `${item.label}-${i}`}
                         data-slot="bar-list-row"
-                        {...(link !== undefined
-                          ? linkedRow(link, i, enter)
-                          : focus !== undefined && rowFocus(focus, i))}
+                        {...(link !== undefined && linkedRow(link, i, enter))}
                         className={cn(
                           'flex flex-1 flex-col',
-                          (focus !== undefined || link !== undefined) &&
-                            '[&[data-focused]>*]:bg-accent',
+                          link !== undefined && '[&[data-focused]>*]:bg-accent',
                         )}
                       >
                         <Row item={item} mono={mono} {...(drawn[i] as RowView)} />

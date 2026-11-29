@@ -1213,6 +1213,9 @@ export function wholeString(
   }
 }
 
+/** The hooks whose result is a focus a mark spreads `.item(i)` of: the handle, and the page's scope. */
+const FOCUS_HOOKS: ReadonlySet<string> = new Set(['useChartFocus', 'useFocusScope'])
+
 const nameOf = (node: Node | undefined): string | undefined =>
   node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
     ? (node['name'] as string)
@@ -1289,7 +1292,7 @@ export function partsOnlyExceptSeamMark(form: ClassForm, exempt: RegExp): AstFor
         VariableDeclarator(node) {
           const init = field(node, 'init')
           if (init?.type !== 'CallExpression') return
-          if (nameOf(field(init, 'callee')) !== 'useChartFocus') return
+          if (!FOCUS_HOOKS.has(nameOf(field(init, 'callee')) ?? '')) return
           const name = nameOf(field(node, 'id'))
           if (name !== undefined) handles.add(name)
         },

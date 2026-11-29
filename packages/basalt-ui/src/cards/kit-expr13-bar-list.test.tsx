@@ -24,7 +24,7 @@ function Windows() {
         { key: 'late', label: 'late', value: 2 },
         { key: 'running', label: 'Running', value: 0 },
       ]}
-      focusItems={{
+      focus={{
         focus,
         holds: (row, hour: Hour) =>
           row.key === 'early' ? hour.h < 3 : row.key === 'late' ? hour.h >= 4 : false,

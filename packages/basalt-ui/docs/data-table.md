@@ -14,13 +14,11 @@ The data table: head, body and the phase arms of one `useDataTable` instance.
 ## Signature
 
 ```ts
-DataTable<T, I = unknown>({ table, detail, height, virtual, focus, focusSeries, focusItems, drag, }: DataTableProps<T, I>): ReactElement
-  // either focus, height + virtual, focusItems, focusItems + height + virtual, focusSeries or focusSeries + height + virtual
+DataTable<T, I = unknown>({ table, detail, height, virtual, focus, drag, }: DataTableProps<T, I>): ReactElement
+  // either height + virtual or neither
   table: DataTableInstance<T>
   detail?: DetailHost
-  focus?: ListFocus<T>  // A chart's focus over the same rows (`useChartFocus(rows, …)`): a row maps to its item by `getRowId`, so sort and filter keep the link
-  focusSeries?: { focus: { readonly setSeries: (key: string | null) => void; readonly seriesItem: (key: string) => ListFocusItem; }; key: (row: T) => string; }  // A chart's focus whose series the rows stand for (one row per line): `key` maps a row to its series key
-  focusItems?: { focus: ListFocus<I>; holds: (row: T, item: I) => boolean; }  // A chart's focus over items of another grain: `holds(row, item)` is true for every item the row stands for (the hours of a window, the probe a finding sits under), never by position
+  focus?: ListFocus<T> | FocusLink<T, I>  // A chart's focus (`useFocusScope(rows, …)` or `useChartFocus`), one of four forms
   height?: "auto" | Scrollport
   virtual?: VirtualLike
   drag?: DragLike  // The drag engine of the board layout: `drag` from `basalt-ui/ui/sortable-list`

@@ -22,7 +22,8 @@ import { useCoarsePointer } from '../common/use-media-query'
 import { cn } from '../core/cn'
 import type { CalendarDate } from '../core/format'
 import { useFormat } from '../core/format'
-import { releaseOf } from '../core/focus-release'
+import { scopeOf, storeOf } from '../core/focus-store'
+import { indexById } from '../core/list-link'
 import { AppLink } from '../core/link'
 import { schedule as scheduleMessages } from '../core/messages/schedule'
 import { useMessages } from '../core/messages/use-messages'
@@ -239,8 +240,6 @@ type Activate<E extends ScheduleEvent> = {
  */
 type EventMark = {
   'data-chart-mark': ''
-  'data-focused'?: ''
-  'data-dimmed'?: ''
   ref: (element: HTMLSpanElement | null) => void
   onPointerEnter: () => void
   onPointerOver: () => void
@@ -251,28 +250,30 @@ type EventMark = {
   'data-schedule-record': string
 }
 
-/** Each event's mark by id: a record the focus holds none of dims with the rest. */
+const idOf = (item: { readonly id: string }): string => item.id
+
+/**
+ * Each event's mark by id: the store writes the wrapper's `data-focused` and `data-dimmed` (a record the
+ * focus holds none of dims with the rest), and a step scrolls the event inside it into view.
+ */
 function eventMarks(focus: ListFocus<{ readonly id: string }>): (id: string) => EventMark {
-  const indexes = new Map(focus.items.map((item, i) => [item.id, i]))
-  const release = (): void => releaseOf(focus)(() => focus.set(null))
+  const store = storeOf(focus)
+  const indexes = indexById(scopeOf(focus).items, idOf)
+  const release = (): void => store.release(() => store.set(null))
   return (id) => {
     const index = indexes.get(id)
-    const item = index === undefined ? undefined : focus.item(index)
-    const focused = item?.['data-focused'] !== undefined
     return {
       'data-schedule-record': id,
       'data-chart-mark': '',
-      ...(focused && { 'data-focused': '' as const }),
-      ...(!focused && focus.span.length > 0 && { 'data-dimmed': '' as const }),
-      ref: (element) => item?.ref(element?.firstElementChild ?? null),
+      ref: store.mark(index === undefined ? [] : [index], (element) => element.firstElementChild),
       // `set`, not the item's own enter: the lists beside scroll the record into view.
-      onPointerEnter: () => focus.set(index ?? null),
+      onPointerEnter: () => store.set(index ?? null),
       // `pointerover` too: a node leaving the DOM under the pointer makes React drop the enter.
-      onPointerOver: () => focus.set(index ?? null),
+      onPointerOver: () => store.set(index ?? null),
       onPointerLeave: (event) => {
         if (event.pointerType !== 'touch') release()
       },
-      onFocus: () => focus.set(index ?? null),
+      onFocus: () => store.set(index ?? null),
       onBlur: (event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) release()
       },
@@ -295,8 +296,9 @@ function usePinClicks(
     if (!(target instanceof Element) || root.current?.contains(target) !== true) return
     // Not `data-event-id`: an `EventList` in the rail carries that, and its row pins itself.
     const id = target.closest('[data-schedule-record]')?.getAttribute('data-schedule-record')
-    const index = focus.items.findIndex((item) => item.id === id)
-    if (index >= 0) focus.item(index).onClick?.()
+    const index = scopeOf(focus).items.findIndex((item) => item.id === id)
+    const store = storeOf(focus)
+    if (index >= 0 && store.options().pinBy !== undefined) store.click(index, undefined)
   })
   useEffect(() => {
     const listen = (event: MouseEvent): void => onClick(event)

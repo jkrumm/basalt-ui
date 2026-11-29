@@ -54,7 +54,7 @@ function Fixture(): ReactElement {
             <DataTable
               table={table}
               height="fill"
-              focusItems={{ focus, holds: (row, item) => row.key === item.key }}
+              focus={{ focus, holds: (row, item) => row.key === item.key }}
             />
           )}
         />

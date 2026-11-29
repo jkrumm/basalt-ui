@@ -1,6 +1,6 @@
 /**
  * A list row that stands for chart items of another grain (`v3-expr-9-contract` (a)): `focus.hold`
- * on the focus handle and `DataTable focusItems` on a table. A window row holds a run of hours
+ * on the focus handle and `DataTable focus={{ focus, holds }}` on a table. A window row holds a run of hours
  * (expression cycle 9, n34): pointing at it holds every hour, the chart draws the run as one x
  * band, and the live region says the run. A finding row holds its probe (n33): pointing at it
  * focuses the probe, and a focused probe marks every finding under it.
@@ -96,12 +96,12 @@ function Harbour({ announceSpan }: { announceSpan?: (items: readonly Hour[]) => 
         cursor="items-focus"
         focus={focus}
       />
-      <DataTable table={table} focusItems={{ focus, holds: inWindow }} />
+      <DataTable table={table} focus={{ focus, holds: inWindow }} />
     </div>
   )
 }
 
-describe('DataTable focusItems: a row that stands for a run of items', () => {
+describe('DataTable focus holds: a row that stands for a run of items', () => {
   test('pointing at a window row holds every hour in it and draws the run as one x band', async () => {
     const el = await mount(<Harbour />)
     expect(el.querySelector('[data-ts-key="xzone-0"]')).toBeNull()
@@ -120,8 +120,12 @@ describe('DataTable focusItems: a row that stands for a run of items', () => {
     expect(handle?.dimmed(HOURS[8] as Hour)).toBe(false)
     expect(handle?.dimmed(HOURS[9] as Hour)).toBe(false)
     expect(handle?.dimmed(HOURS[7] as Hour)).toBe(true)
-    expect(handle?.item(9)['data-focused']).toBe('')
-    expect(handle?.item(10)['data-dimmed']).toBe('')
+    // The store writes the attributes on the element a mark registers; the item's props carry none.
+    const [nine, ten] = [document.createElement('i'), document.createElement('i')]
+    handle?.item(9).ref(nine)
+    handle?.item(10).ref(ten)
+    expect(nine.hasAttribute('data-focused')).toBe(true)
+    expect(ten.hasAttribute('data-dimmed')).toBe(true)
   })
 
   test('a row of one item focuses it as `focus` does, with no band', async () => {
@@ -205,13 +209,13 @@ function Hygiene() {
           </li>
         ))}
       </ul>
-      <DataTable table={table} focusItems={{ focus, holds: (f, p) => p.name === f.probe }} />
+      <DataTable table={table} focus={{ focus, holds: (f, p) => p.name === f.probe }} />
       {focus.live}
     </div>
   )
 }
 
-describe('DataTable focusItems: a row under a parent item', () => {
+describe('DataTable focus holds: a row under a parent item', () => {
   test('pointing at a finding focuses its probe and marks every finding under it', async () => {
     const el = await mount(<Hygiene />)
     await enter(bodyRows(el)[0] as Element)

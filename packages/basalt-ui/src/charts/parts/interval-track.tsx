@@ -27,14 +27,15 @@ import { BASALT, alpha } from '../../tokens'
 import { resolveContainerClass } from '../../tokens/size-classes'
 import { HEIGHT_MIN } from '../box'
 import { chartLabels } from '../chart-labels'
-import type { ChartFocus, ChartName, SeriesColor } from '../contract'
+import type { ChartName, SeriesColor } from '../contract'
+import type { FocusSource } from '../../core/focus-store'
 import { engineRow, xGuide } from '../core/compile'
 import type { CartesianDefinition } from '../core/compile'
 import { engineTooltip } from '../core/cursor'
 import { cardPortal } from '../core/portal'
 import { xScaleFor } from '../core/scales'
 import { CHART_THEME, CV, GRID_LINE } from '../core/theme'
-import { engineFocusHandler, hostFocusProps } from '../focus'
+import { engineFocusHandler, hostFocusProps, useFocusHandle } from '../focus'
 import { ChartEngine, idPrefixOf } from '../host'
 import { ChartLegend } from '../legend'
 import { ChartPlaceholder, resolveChartState } from '../state'
@@ -108,7 +109,7 @@ export type IntervalTrackProps<
      * ring (a lane span also lifts one tone) while every other span keeps its paint, and `focus.readout` drives a card
      * fact. The track stays one tab stop.
      */
-    focus?: ChartFocus<T> | undefined
+    focus?: FocusSource<T> | undefined
     /** A fixed height, or `'fill'` (a `ChartCard` box) to take the parent's. Default: by lane count. */
     height?: number | ResponsiveChartHeight | 'fill' | undefined
     /** The load state, as on every data part: a `Phase` or a query result. */
@@ -274,13 +275,15 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     xTitle,
     legend,
     tooltip,
-    focus,
+    focus: focusSource,
     height,
     phase,
     empty,
     className,
     style,
   } = props
+  // The host reads the focus itself, so the page that holds the scope never renders for a hover.
+  const focus = useFocusHandle(focusSource)
   const state = toChartState(phase, empty)
   const chartId = useId()
   const coarse = useCoarsePointer()

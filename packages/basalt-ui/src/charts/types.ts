@@ -5,7 +5,7 @@
 import type { StoredChartSpec } from '@tanstack/charts/types/core'
 import type { BasaltProps } from '../common/props'
 import type { ContainerClass } from '../tokens/size-classes'
-import type { ChartFocus } from './contract'
+import type { FocusSource } from '../core/focus-store'
 import type { Verdict } from '../core/ports'
 import type { CurveName } from './curves'
 import type { RefLabelPosition } from './ref-label'
@@ -444,7 +444,7 @@ export type CartesianChartProps<T, X extends ChartX = ChartX> = BasaltProps & {
   xScale?: 'linear' | 'log' | undefined
   /** Pointer and arrow keys focus a datum of `focus.items` (from `useChartFocus`); marks read
    * `plot.focused` to dim the rest, and the readout follows. */
-  focus?: ChartFocus<T> | undefined
+  focus?: FocusSource<T> | undefined
   /** `false` hides the legend. */
   legend?: ChartLegendConfig | false | undefined
   /**

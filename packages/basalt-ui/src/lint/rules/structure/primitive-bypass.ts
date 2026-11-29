@@ -167,6 +167,9 @@ const children = (node: Node, key: string): Node[] => {
 const stringValue = (node: Node | undefined): string | undefined =>
   node?.type === 'Literal' && typeof node['value'] === 'string' ? node['value'] : undefined
 
+/** The hooks whose result is a focus a mark spreads `.item(i)` of: the handle, and the page's scope. */
+const FOCUS_HOOKS: ReadonlySet<string> = new Set(['useChartFocus', 'useFocusScope'])
+
 const nameOf = (node: Node | undefined): string | undefined =>
   node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
     ? (node['name'] as string)
@@ -639,7 +642,7 @@ function dataMarkScope() {
     VariableDeclarator(node) {
       const init = child(node, 'init')
       const id = child(node, 'id')
-      if (init?.type !== 'CallExpression' || nameOf(child(init, 'callee')) !== 'useChartFocus')
+      if (init?.type !== 'CallExpression' || !FOCUS_HOOKS.has(nameOf(child(init, 'callee')) ?? ''))
         return
       const name = nameOf(id)
       if (name !== undefined) handles.add(name)

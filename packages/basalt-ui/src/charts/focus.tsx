@@ -3,32 +3,49 @@
  * datum that three readers share: the marks dim the rest against it, a card fact reads it through
  * `readout` (the total again on leave), and one polite live region says it.
  *
- * A host (`CartesianChart`, `Heatmap`) takes the handle as `focus` and owns the tab stop and the
- * live region. A page that draws its own marks, a list of `Meter`s included, spreads `focus.target`
+ * The focus lives in a store (`core/focus-store`). `useFocusScope` creates it in the page without
+ * subscribing the page, so a hover renders only what reads the focus: the card that calls
+ * `useChartFocus(scope)` for its readout, and the chart host. Marks and rows are painted by the store.
+ *
+ * A host (`CartesianChart`, `Heatmap`) takes a scope or a handle as `focus` and owns the tab stop and
+ * the live region. A page that draws its own marks, a list of `Meter`s included, spreads `focus.target`
  * on the container, `focus.item(i)` on each mark, and renders `focus.live` once. A list of a coarser grain beside it
  * (versions beside samples) spreads `focus.groupItem(name)` on each row and shares the one focus.
  */
 import {
+  createElement,
   useEffect,
   useEffectEvent,
   useId,
   useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
 } from 'react'
-import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement } from 'react'
+import type { CSSProperties, KeyboardEvent, ReactElement } from 'react'
 import type {
   ChartFocus,
-  ChartFocusClick,
   ChartFocusGroupItem,
-  ChartFocusItem,
   ChartFocusOptions,
   ChartFocusTarget,
 } from './contract'
-import { FOCUS_RELEASE, RELEASE_MS } from '../core/focus-release'
-import type { ReleaseSide } from '../core/focus-release'
+import {
+  FOCUS_STORE,
+  NO_STORE,
+  createFocusStore,
+  markProps,
+  scopeOf,
+  stepFocus,
+  storeOf,
+  targetProps,
+} from '../core/focus-store'
+import type {
+  FocusScope,
+  FocusSource,
+  FocusState,
+  FocusStore,
+  StoreOptions,
+} from '../core/focus-store'
 import { chartCursor } from './core/cursor'
 
 export type {
@@ -39,6 +56,8 @@ export type {
   ChartFocusOptions,
   ChartFocusTarget,
 } from './contract'
+export type { FocusScope, FocusSource } from '../core/focus-store'
+export { stepFocus, stepGroup } from '../core/focus-store'
 
 /** What an engine host spreads on the wrapper around the engine: the one tab stop and its keys. */
 export type HostFocusProps = {
@@ -110,12 +129,8 @@ export function FocusWrap(props: {
  * after the row's enter whenever the pointer crosses the chart on its way, and that clear must not
  * undo the row. A chart's focus of an item, the row's own leave and a key all still replace it.
  */
-const CHART_SET = Symbol('basalt.chartSet')
-
-type ChartSide = { [CHART_SET]?: (next: number | null) => void }
-
 function chartSet<D>(focus: ChartFocus<D>): (next: number | null) => void {
-  return (focus as ChartFocus<D> & ChartSide)[CHART_SET] ?? focus.set
+  return storeOf(focus).fromChart
 }
 
 const timeOf = (v: unknown): unknown => (v instanceof Date ? v.getTime() : v)
@@ -179,36 +194,6 @@ function stepInX<D>(
 
 const noRef = (): void => undefined
 
-/** What an Escape closes before it lets go of a pin. */
-const OVERLAYS =
-  '[data-slot="peek"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"]'
-
-/** A control inside a marked row (a link, a checkbox, a menu in a portal) keeps its click to itself. */
-const CONTROLS =
-  'a[href],button,input,select,textarea,label,summary,[role="button"],[role="checkbox"],[role="menuitem"],[role="switch"]'
-
-function isOwnClick({ target, currentTarget }: ChartFocusClick): boolean {
-  if (!(target instanceof Element) || !(currentTarget instanceof Element)) return true
-  if (!currentTarget.contains(target)) return false
-  const control = target.closest(CONTROLS)
-  return control === null || control === currentTarget || !currentTarget.contains(control)
-}
-
-/**
- * A mark's ref: the element joins its index's set while mounted. A chart mark and a list row can stand
- * on one index, so the set keeps both, and one unmount removes only its own element. The closure
- * holds its element, because React detaches a ref by calling the function it attached.
- */
-function markRef(marks: Map<number, Set<Element>>, i: number): (element: Element | null) => void {
-  let node: Element | null = null
-  return (element) => {
-    if (node !== null) marks.get(i)?.delete(node)
-    node = element
-    if (element === null) return
-    marks.set(i, (marks.get(i) ?? new Set<Element>()).add(element))
-  }
-}
-
 /** Visually hidden, still read: the live region speaks without taking room. */
 const HIDDEN: CSSProperties = {
   position: 'absolute',
@@ -222,17 +207,8 @@ const HIDDEN: CSSProperties = {
   border: 0,
 }
 
-/**
- * The live regions mounted for one focus, first mounted first. Two charts on one `useChartFocus`
- * each render `focus.live`, and one move must be said once: only the first mounted region speaks.
- */
-type LiveClaims = { ids: string[]; listeners: Set<() => void> }
-
-function newClaims(): LiveClaims {
-  return { ids: [], listeners: new Set() }
-}
-
-function claim(claims: LiveClaims, id: string): () => void {
+function claim(store: FocusStore, id: string): () => void {
+  const { claims } = store
   claims.ids = [...claims.ids, id]
   for (const notify of claims.listeners) notify()
   return () => {
@@ -241,18 +217,59 @@ function claim(claims: LiveClaims, id: string): () => void {
   }
 }
 
-/** The polite live region of a focus; a second one on the same focus draws nothing. */
-function FocusLive(props: { claims: LiveClaims; text: string }): ReactElement | null {
-  const { claims, text } = props
+/** What the live region says for the store's state: the datum, a held run, or the group it entered. */
+const said = new WeakMap<
+  FocusStore,
+  { state: FocusState; items: readonly unknown[]; text: string }
+>()
+
+function liveText(store: FocusStore): string {
+  const state = store.getState()
+  const items = store.items()
+  const last = said.get(store)
+  if (last !== undefined && last.state === state && last.items === items) return last.text
+  const { announce, announceSpan, group } = store.options() as ChartFocusOptions<unknown>
+  const { index, pinned, indexes, entered } = store.read()
+  const span = indexes.map((i) => items[i])
+  const datum = index === null ? null : items[index]
+  const text =
+    index === null
+      ? ''
+      : span.length > 1
+        ? (announceSpan?.(span) ?? `${announce(datum)} to ${announce(span.at(-1))}`)
+        : announce(datum)
+  // Entering a group at a later item names the group by its first item's announcement, never by its
+  // key (a key is an id as often as a name); entering at the first item says only that datum.
+  const lead =
+    pinned === null && entered && index !== null && group !== undefined
+      ? items.findIndex((d) => group(d) === group(items[index]))
+      : -1
+  const name = lead < 0 || lead === index ? undefined : announce(items[lead])
+  const out = name === undefined ? text : `${name}: ${text}`
+  said.set(store, { state, items, text: out })
+  return out
+}
+
+/**
+ * The polite live region of a focus. It reads the store itself, so whoever renders it never renders
+ * for a hover; two charts on one focus each render one, and only the first mounted speaks.
+ */
+function FocusLive(props: { store: FocusStore }): ReactElement | null {
+  const { store } = props
   const id = useId()
-  useLayoutEffect(() => claim(claims, id), [claims, id])
+  useLayoutEffect(() => claim(store, id), [store, id])
   const speaker = useSyncExternalStore(
     (notify) => {
-      claims.listeners.add(notify)
-      return () => claims.listeners.delete(notify)
+      store.claims.listeners.add(notify)
+      return () => store.claims.listeners.delete(notify)
     },
-    () => claims.ids[0],
+    () => store.claims.ids[0],
     () => undefined,
+  )
+  const text = useSyncExternalStore(
+    store.subscribe,
+    () => liveText(store),
+    () => '',
   )
   if (speaker !== undefined && speaker !== id) return null
   return (
@@ -260,6 +277,17 @@ function FocusLive(props: { claims: LiveClaims; text: string }): ReactElement | 
       {text}
     </output>
   )
+}
+
+const lives = new WeakMap<FocusStore, ReactElement>()
+
+/** One live region element per store: its props never change, so a re-render reuses it. */
+function liveOf(store: FocusStore): ReactElement {
+  const known = lives.get(store)
+  if (known !== undefined) return known
+  const made = createElement(FocusLive, { store })
+  lives.set(store, made)
+  return made
 }
 
 /**
@@ -286,117 +314,139 @@ export function engineFocusHandler<D>(
   }
 }
 
-/** The next index for a key, or `undefined` when the key is not ours. `null` clears. */
-export function stepFocus(
-  key: string,
-  index: number | null,
-  count: number,
-  columns = 1,
-): number | null | undefined {
-  if (count === 0) return undefined
-  const last = count - 1
-  const clamp = (i: number): number => Math.min(last, Math.max(0, i))
-  const grid = columns > 1
-  const by = (delta: number, from: number): number => (index === null ? from : clamp(index + delta))
-  switch (key) {
-    case 'ArrowRight':
-      return by(1, 0)
-    case 'ArrowLeft':
-      return by(-1, last)
-    case 'ArrowDown':
-      return by(grid ? columns : 1, 0)
-    case 'ArrowUp':
-      return by(grid ? -columns : -1, last)
-    case 'Home':
-      return 0
-    case 'End':
-      return last
-    case 'Escape':
-      return null
-    default:
-      return undefined
-  }
-}
-
-/** The nearest ancestor that scrolls its overflow on either axis, or `null`. */
-function scrollRegionOf(node: Element): HTMLElement | null {
-  if (typeof getComputedStyle === 'undefined') return null
-  for (let at = node.parentElement; at !== null; at = at.parentElement) {
-    const { overflowX, overflowY } = getComputedStyle(at)
-    const y = (overflowY === 'auto' || overflowY === 'scroll') && at.scrollHeight > at.clientHeight
-    const x = (overflowX === 'auto' || overflowX === 'scroll') && at.scrollWidth > at.clientWidth
-    if (x || y) return at
-  }
-  return null
-}
-
-/** The element holding the document's focus (a chart's tab stop, a list, a row), or `null` when none does. */
-function focusHolder(): Element | null {
-  if (typeof document === 'undefined') return null
-  const at = document.activeElement
-  return at === null || at === document.body || at === document.documentElement ? null : at
-}
-
-/** A node with a box: the phone card or the table row of the tier that is not showing has none. */
-const isDrawn = (node: Element): boolean => node.getClientRects().length > 0
-
-/**
- * Scrolls `node` into its own list's region by the least distance, and nothing else. A region the
- * pointer is in never moves: that is the page (the shell's scrollport) or the list itself, and
- * scrolling it would carry the chart or the row away from the pointer that set the focus.
- * `scrollIntoView` cannot be told to stop at one ancestor, so the region's offsets are set directly.
- */
-function revealInOwnRegion(nodes: readonly Element[]): void {
-  const held = focusHolder()
-  const byRegion = new Map<HTMLElement, Element[]>()
-  for (const node of nodes) {
-    if (!isDrawn(node)) continue
-    const region = scrollRegionOf(node)
-    if (region === null || region.matches(':hover')) continue
-    // The region holding the focused element (a chart at 390 sits in the page's) never moves for a node
-    // outside that element: it would carry the chart out of view.
-    if (held !== null && region.contains(held) && !held.contains(node)) continue
-    byRegion.set(region, [...(byRegion.get(region) ?? []), node])
-  }
-  for (const [region, own] of byRegion) scrollRegionTo(region, own)
-}
-
-/**
- * Scrolls `region` by the least distance that shows `nodes` together, or, when they are taller than the
- * region, the first of them alone: a held run comes into view whole where it fits.
- */
-function scrollRegionTo(region: HTMLElement, nodes: readonly Element[]): void {
-  const first = nodes[0]
-  if (first === undefined) return
-  const r = region.getBoundingClientRect()
-  const boxes = nodes.map((n) => n.getBoundingClientRect())
-  const top = Math.min(...boxes.map((b) => b.top))
-  const bottom = Math.max(...boxes.map((b) => b.bottom))
-  const left = Math.min(...boxes.map((b) => b.left))
-  const right = Math.max(...boxes.map((b) => b.right))
-  const fits = bottom - top <= r.height && right - left <= r.width
-  const [t, b, l, rt] = fits
-    ? [top, bottom, left, right]
-    : [boxes[0]!.top, boxes[0]!.bottom, boxes[0]!.left, boxes[0]!.right]
-  const dy = t < r.top ? t - r.top : b > r.bottom ? b - r.bottom : 0
-  const dx = l < r.left ? l - r.left : rt > r.right ? rt - r.right : 0
-  if (dy !== 0) region.scrollTop += dy
-  if (dx !== 0) region.scrollLeft += dx
-}
-
-/** Brings `node` into view by the least scroll, at once: a list that glides under a pointer, or under reduced motion, is motion nobody asked for. */
-function scrollNodeIntoView(node: Element | undefined): void {
-  if (node === undefined || typeof node.scrollIntoView !== 'function') return
-  node.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
-}
-
-/** The items of a focus whose data has not arrived: one array, so the handle keeps its identity while it waits. */
+/** The items of a focus whose data has not arrived: one array, so the scope keeps its identity while it waits. */
 const NO_ITEMS: readonly never[] = []
+const NO_OPTIONS: ChartFocusOptions<unknown> = { announce: () => '' }
+
+/** The state a handle was built from, so a part handed a fresh handle keeps it. */
+const BUILT_FROM = Symbol('basalt.focusState')
+type Built = { readonly [BUILT_FROM]?: FocusState }
+
+/** The handle over `scope` at `state`: values read over the scope's items, methods on the store. */
+function handleOf<D>(scope: FocusScope<D>, state: FocusState): ChartFocus<D> {
+  const store = scope[FOCUS_STORE]
+  const { items } = scope
+  const { index, pinned, indexes } = store.read(items)
+  const datum = index === null ? null : (items[index] as D)
+  const span = indexes.map((i) => items[i] as D)
+  const { group } = store.options() as ChartFocusOptions<D>
+  const target: ChartFocusTarget = scope.target
+  const item = scope.item
+  const groupItem = (name: string): ChartFocusGroupItem => {
+    const first = group === undefined ? -1 : items.findIndex((d) => group(d) === name)
+    return {
+      ref: store.groupRow(name),
+      onPointerEnter: () => store.point(first),
+      onPointerDown: () => store.point(first),
+    }
+  }
+  // A row per series: it emphasises its series on pointing and is marked while the series is. No
+  // keyboard step lands on a series, so its row never needs scrolling into view: the ref is inert.
+  const seriesItem = (key: string): ChartFocusGroupItem => ({
+    ...(state.series === key && { 'data-focused': '' as const }),
+    ref: noRef,
+    onPointerEnter: () => store.setSeries(key),
+    onPointerDown: () => store.setSeries(key),
+  })
+  const handle: ChartFocus<D> & Built = {
+    [BUILT_FROM]: state,
+    scope,
+    items,
+    index,
+    datum,
+    set: store.set,
+    pinned,
+    pin: store.pin,
+    hold: store.hold,
+    span,
+    // `read` also takes the held span (`[datum]` for one item) as a second argument.
+    readout: (rest, read) =>
+      datum === null ? rest : (read as (d: D, span: readonly D[]) => typeof rest)(datum, span),
+    dimmed: (d) => datum !== null && !span.includes(d),
+    target,
+    item,
+    groupItem,
+    series: state.series,
+    setSeries: store.setSeries,
+    seriesItem,
+    step: store.step,
+    live: liveOf(store),
+  }
+  return handle
+}
 
 /**
- * The focus handle for `items`, in reading order (the order arrow keys step). With
- * `options.pinBy` (the record's id) a click on a marked record pins it (`focus.pinned`,
- * `focus.pin`) until the next click or Escape.
+ * The focus scope over `items`, in reading order (the order arrow keys step): the store a page creates
+ * and hands to every part that shares the focus (`focus={scope}`), without subscribing the page. A hover
+ * then renders only the parts that read it: the chart host, and the card that calls
+ * `useChartFocus(scope)` for its readout. The table's rows and the lists' rows are painted by the store.
+ *
+ * ```tsx
+ * const scope = useFocusScope(rows, { announce: (d) => `${d.stage}: ${duration(d.ms)}` })
+ * <PaceCard scope={scope} />
+ * <DataTable table={table} focus={scope} />
+ * // in PaceCard:
+ * const focus = useChartFocus(scope)
+ * <ChartCard title="Pace" figure={{ value: total, period: focus.readout('whole run', (d) => d.stage) }}
+ *   chart={<CartesianChart … focus={focus} />} />
+ * ```
+ *
+ * @useWhen a chart shares its focus with a table or a long list, so a hover must not render the page
+ * @neverWhen the page itself reads the readout and has no long list (`useChartFocus(items, options)` is one call)
+ */
+export function useFocusScope<D>(
+  settled: readonly D[] | undefined,
+  options: ChartFocusOptions<D>,
+): FocusScope<D> {
+  const items: readonly D[] = settled ?? (NO_ITEMS as readonly D[])
+  const own = options as unknown as StoreOptions
+  const [store] = useState(() => createFocusStore(items, own))
+  useLayoutEffect(() => store.commit(items, own))
+  useEffect(() => () => store.dispose(), [store])
+  return useMemo(
+    () => ({
+      items,
+      [FOCUS_STORE]: store,
+      item: (i: number) => markProps(store, i),
+      target: targetProps(store),
+      live: liveOf(store),
+    }),
+    [items, store],
+  )
+}
+
+/** The handle over a scope, subscribed in the calling component. */
+function useScopeHandle<D>(scope: FocusScope<D>): ChartFocus<D> {
+  const store = scope[FOCUS_STORE]
+  const state = useSyncExternalStore(store.subscribe, store.getState, store.getState)
+  return useMemo(() => handleOf(scope, state), [scope, state])
+}
+
+/**
+ * The focus a part takes as `focus`, as a handle subscribed in the part (`undefined` without one). A
+ * handle already built for the current state is returned as it is.
+ */
+export function useFocusHandle<D>(source: FocusSource<D> | undefined): ChartFocus<D> | undefined {
+  const scope = source === undefined ? undefined : scopeOf(source)
+  const store = scope?.[FOCUS_STORE] ?? NO_STORE
+  const state = useSyncExternalStore(store.subscribe, store.getState, store.getState)
+  return useMemo(() => {
+    if (scope === undefined || source === undefined) return undefined
+    const given = source as Partial<ChartFocus<D>> & Built
+    if (given[BUILT_FROM] === state && given.scope === scope) return given as ChartFocus<D>
+    return handleOf(scope, state)
+  }, [scope, source, state])
+}
+
+/**
+ * The focus handle: one focused datum the marks dim the rest against, a readout a card fact binds to,
+ * and one polite live region. Two forms:
+ *
+ * - `useChartFocus(items, options)` creates the scope and subscribes this component: the page that
+ *   calls it renders on every hover, with everything it draws. Right for a page of cards; a page with a
+ *   long table creates the scope with `useFocusScope` instead.
+ * - `useChartFocus(scope)` subscribes this component to a scope the page created: the card that reads
+ *   the readout renders on a hover, the page does not.
  *
  * ```tsx
  * const focus = useChartFocus(rows, { announce: (d) => `${d.stage}: ${duration(d.ms)}` })
@@ -406,7 +456,8 @@ const NO_ITEMS: readonly never[] = []
  *
  * `items` is `undefined` until the query settles: `useChartFocus(query.data, …)` is the one loading shape, so
  * no fallback array stands in for data that is not there (a `phase` on the card says it is loading).
- * With no items nothing is focused and a held index reads as none.
+ * With no items nothing is focused and a held index reads as none. With `options.pinBy` (the record's
+ * id) a click on a marked record pins it (`focus.pinned`, `focus.pin`) until the next click or Escape.
  *
  * A mark spreading `focus.item(i)` is dimmed by the kit while another is focused, at the opacity
  * the kit's own marks use; a page sets no opacity of its own. With `group`, PageUp and PageDown step
@@ -415,7 +466,7 @@ const NO_ITEMS: readonly never[] = []
  * rows are the chart's series (one row per line) spreads `focus.seriesItem(key)`: pointing at a row
  * emphasises its series across every x as the legend does, and the legend marks the row. A list whose
  * rows stand for several items each (a window of hours, the probe of a finding) calls
- * `focus.hold(indexes)`, as `DataTable focusItems` does: every held item is focused, a cartesian
+ * `focus.hold(indexes)`, as `DataTable focus={{ focus, holds }}` does: every held item is focused, a cartesian
  * host draws the run as one x band, and `focus.span` reads them. Leaving a row
  * keeps its group focused, so crossing the gap to the next row or to the chart never flickers; leaving
  * the chart's container or a blur clears it.
@@ -427,345 +478,19 @@ const NO_ITEMS: readonly never[] = []
  * @useWhen a chart, a heat grid, a meter or hand-drawn marks should dim the rest around one datum and drive a readout
  * @neverWhen only a tooltip is wanted (the hosts draw one already)
  */
+export function useChartFocus<D>(scope: FocusSource<D>): ChartFocus<D>
 export function useChartFocus<D>(
   settled: readonly D[] | undefined,
   options: ChartFocusOptions<D>,
+): ChartFocus<D>
+export function useChartFocus<D>(
+  first: FocusSource<D> | readonly D[] | undefined,
+  options?: ChartFocusOptions<D>,
 ): ChartFocus<D> {
-  const items: readonly D[] = settled ?? (NO_ITEMS as readonly D[])
-  const { announce, announceSpan, columns, group, pinBy } = options
-  // `entered`: the focus came into its group from outside it, so the announcement names the group.
-  // `span`: every index `hold` set, in item order, when it held more than one.
-  const [held, setHeld] = useState<{
-    index: number
-    entered: boolean
-    span?: readonly number[]
-  } | null>(null)
-  // The series a list row or the chart's legend emphasises across every x.
-  const [series, setSeries] = useState<string | null>(null)
-  // A list's pointer leave asks for a release (`core/focus-release`): the clear waits for a grace
-  // window, and any focus set in it (a row, the chart, a key) takes the wait over.
-  const pending = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const cancel = (): void => {
-    if (pending.current === null) return
-    clearTimeout(pending.current)
-    pending.current = null
-  }
-  useEffect(
-    () => () => {
-      if (pending.current !== null) clearTimeout(pending.current)
-    },
-    [],
+  const given = first !== undefined && !Array.isArray(first) ? (first as FocusSource<D>) : undefined
+  const own = useFocusScope(
+    given === undefined ? (first as readonly D[] | undefined) : undefined,
+    options ?? (NO_OPTIONS as ChartFocusOptions<D>),
   )
-  const release = (clear: () => void): void => {
-    cancel()
-    pending.current = setTimeout(() => {
-      pending.current = null
-      clear()
-    }, RELEASE_MS)
-  }
-  const emphasise = (key: string | null): void => {
-    cancel()
-    setSeries(key)
-  }
-  // The pinned record's id (`pinBy`): it outlasts a new items array, and while the items lack it nothing
-  // is pinned.
-  const [pin, setPin] = useState<string | null>(null)
-  const found = pin === null || pinBy === undefined ? -1 : items.findIndex((d) => pinBy(d) === pin)
-  const pinned = found < 0 ? null : found
-  // An index past the end (the items shrank) is no focus, without an effect to clear it. A pin leads.
-  const index = pinned ?? (held !== null && held.index < items.length ? held.index : null)
-  // The index the state will show once the sets queued so far have rendered, for an engine echo to compare against.
-  const shown = useRef<number | null>(null)
-  const datum = index === null ? null : (items[index] as D)
-  // One identity while the hold and the items stand, so a host can key its drawing on it.
-  const { inSpan, span } = useMemo(() => {
-    const at = pinned ?? (held === null || held.index >= items.length ? null : held.index)
-    const indexes =
-      at === null
-        ? []
-        : pinned === null
-          ? (held?.span?.filter((i) => i < items.length) ?? [at])
-          : [at]
-    return { inSpan: new Set(indexes), span: indexes.map((i) => items[i] as D) }
-  }, [held, items, pinned])
-  const groupAt = (i: number | null): string | undefined => {
-    const d = i === null ? undefined : items[i]
-    return group === undefined || d === undefined ? undefined : group(d)
-  }
-  // `reveal`: the focus came from outside the rows (the chart's pointer, a host's keys), so the
-  // row it names comes into view in the scroll region it sits in. A row the pointer entered is
-  // already under it, and a repeat of the held index never scrolls a list the viewer moved.
-  const apply = (next: number | null, reveal: boolean): void => {
-    if (next === null || next < 0 || next >= items.length) {
-      shown.current = null
-      return setHeld(null)
-    }
-    // The same focus is no change (an engine echoes it on every rebuild): setting it would render the owner again.
-    if (next === shown.current && held?.span === undefined) return
-    if (reveal && next !== index) revealInRegion(next)
-    shown.current = next
-    setHeld((was) => {
-      const from = was === null || was.index >= items.length ? null : was.index
-      // The same index keeps the same state: an engine host reports its focus on every render.
-      if (from === next && was?.span === undefined) return was
-      return { index: next, entered: from === null || groupAt(from) !== groupAt(next) }
-    })
-  }
-
-  // Marks and group rows by key, so a keyboard step can scroll the focused one into view.
-  const marks = useRef(new Map<number, Set<Element>>())
-  const rows = useRef(new Map<string, Element>())
-  // Every mark is drawn already, and focus changes no layout, so the step scrolls before it sets.
-  // The focused marks come into view first, wherever they scroll. The joined row follows only inside the
-  // scroll region it has to itself: when the chart and the row share a region (the page), scrolling it to
-  // the row would carry the focused chart out of view (a 390 page puts the list under the chart).
-  const reveal = (next: number): void => {
-    const name = groupAt(next)
-    const own = [...(marks.current.get(next) ?? [])]
-    const held = focusHolder()
-    for (const node of own) {
-      // A mark of the element holding the focus scrolls wherever it must; a list row beside it only in its own region.
-      if (held === null || held.contains(node)) scrollNodeIntoView(node)
-      else revealInOwnRegion([node])
-    }
-    const row = name === undefined ? undefined : rows.current.get(name)
-    if (row === undefined) return
-    const region = scrollRegionOf(row)
-    if (region === null || own.some((node) => region.contains(node))) return
-    if (held !== null && region.contains(held) && !held.contains(row)) return
-    scrollRegionTo(region, [row])
-  }
-  const revealInRegion = (...indexes: readonly number[]): void => {
-    const nodes = indexes.flatMap((next) => {
-      const name = groupAt(next)
-      return [
-        ...(marks.current.get(next) ?? []),
-        ...(name === undefined || rows.current.get(name) === undefined
-          ? []
-          : [rows.current.get(name) as Element]),
-      ]
-    })
-    revealInOwnRegion(nodes)
-  }
-  // `pointed`: the index a mark or row set by pointer entry, held against a chart's own clear.
-  const pointed = useRef<number | null>(null)
-  // While a record is pinned, pointers, keys, blurs and leaves move nothing.
-  const set = (next: number | null): void => {
-    cancel()
-    if (pinned !== null) return
-    pointed.current = null
-    apply(next, true)
-  }
-  const point = (next: number): void => {
-    cancel()
-    if (pinned !== null) return
-    pointed.current = next >= 0 ? next : null
-    apply(next, false)
-  }
-  // Several items at once, as a pointer holds them: the first leads, and a chart's clear keeps them.
-  const hold = (indexes: readonly number[]): void => {
-    cancel()
-    if (pinned !== null) return
-    const valid = [...new Set(indexes)]
-      .filter((i) => Number.isInteger(i) && i >= 0 && i < items.length)
-      .toSorted((a, b) => a - b)
-    const first = valid[0]
-    if (first === undefined) return set(null)
-    if (valid.length === 1) return point(first)
-    // A run reveals its rows together where they fit (its first row alone where they do not), before the hold; a run already held does not move.
-    const sameRun =
-      held?.span !== undefined &&
-      held.span.length === valid.length &&
-      held.span.every((i, k) => i === valid[k])
-    if (!sameRun) revealInRegion(...valid)
-    pointed.current = first
-    shown.current = first
-    setHeld((was) => {
-      const same =
-        was !== null &&
-        was.span !== undefined &&
-        was.span.length === valid.length &&
-        was.span.every((i, k) => i === valid[k])
-      if (same) return was
-      const from = was === null || was.index >= items.length ? null : was.index
-      return {
-        index: first,
-        entered: from === null || groupAt(from) !== groupAt(first),
-        span: valid,
-      }
-    })
-  }
-  const unpin = (): void => {
-    cancel()
-    setPin(null)
-    setHeld(null)
-    shown.current = null
-    pointed.current = null
-  }
-  const pinAt = (next: number | null): void => {
-    if (pinBy === undefined) return
-    const d = next === null ? undefined : items[next]
-    if (next === null || d === undefined) return unpin()
-    cancel()
-    pointed.current = null
-    shown.current = next
-    setPin(pinBy(d))
-    setHeld({ index: next, entered: false })
-    // A click on one list brings the record into view in the others (a time grid, a long table).
-    revealInRegion(next)
-  }
-  const click = (i: number, event: ChartFocusClick | undefined): void => {
-    if (event !== undefined && !isOwnClick(event)) return
-    if (pinned !== i) return pinAt(i)
-    // The second click lets go and keeps the item under the pointer focused.
-    setPin(null)
-  }
-  // Escape lets go wherever the document focus is: a mouse click on a row leaves it on the page. While
-  // a dialog, a menu or a peek is open the key is its own, and the next one lets go.
-  const isPinned = pinned !== null
-  const releasePin = useEffectEvent((event: globalThis.KeyboardEvent) => {
-    if (event.key !== 'Escape' || event.defaultPrevented) return
-    if (document.querySelector(OVERLAYS) === null) unpin()
-  })
-  useEffect(() => {
-    if (!isPinned) return undefined
-    const listen = (event: globalThis.KeyboardEvent): void => releasePin(event)
-    // key-listener: Escape lets go of a held pin (a dismissal, deferring to an open overlay), no command
-    document.addEventListener('keydown', listen)
-    return () => document.removeEventListener('keydown', listen)
-  }, [isPinned])
-  const fromChart = (next: number | null): void => {
-    if (next === null && pointed.current !== null) return
-    // An engine echoes its focused datum back on every definition it rebuilds, and an app without the React
-    // Compiler hands it a new one on each render, so an echo of the focus shown must set nothing (`apply`): the
-    // set would render the owner, and that render the echo again. The span's own first item keeps the span.
-    if (next !== null && next === index && held?.span !== undefined) return
-    set(next)
-  }
-
-  const step = (key: string): number | null | undefined => {
-    const next =
-      key === 'PageUp' || key === 'PageDown'
-        ? stepGroup(key, index, items, group)
-        : stepFocus(key, index, items.length, columns)
-    if (next !== undefined && next !== null && next !== index && pinned === null) reveal(next)
-    return next
-  }
-  const target: ChartFocusTarget = {
-    tabIndex: 0,
-    role: 'group',
-    'aria-roledescription': 'chart',
-    onKeyDown: (event: KeyboardEvent<Element>) => {
-      const next = step(event.key)
-      if (next === undefined) return
-      event.preventDefault()
-      set(next)
-    },
-    onBlur: () => {
-      set(null)
-      emphasise(null)
-    },
-    // The container clears, never a mark: crossing the gap between two marks keeps the last one.
-    onPointerLeave: (event: PointerEvent<Element>) => {
-      // A tap ends in a leave: the tapped mark stays focused until the next tap or blur.
-      if (event.pointerType === 'touch') return
-      set(null)
-      emphasise(null)
-    },
-  }
-  const item = (i: number): ChartFocusItem => ({
-    'data-chart-mark': '',
-    ...(inSpan.has(i) && { 'data-focused': '' as const }),
-    ...(index !== null && !inSpan.has(i) && { 'data-dimmed': '' as const }),
-    ref: markRef(marks.current, i),
-    onPointerEnter: () => point(i),
-    onPointerDown: () => point(i),
-    ...(pinBy !== undefined && { onClick: (event?: ChartFocusClick) => click(i, event) }),
-  })
-  const groupItem = (name: string): ChartFocusGroupItem => {
-    const first = group === undefined ? -1 : items.findIndex((d) => group(d) === name)
-    return {
-      ...(index !== null && groupAt(index) === name && { 'data-focused': '' as const }),
-      ref: (element) => {
-        if (element === null) rows.current.delete(name)
-        else rows.current.set(name, element)
-      },
-      onPointerEnter: () => point(first),
-      onPointerDown: () => point(first),
-    }
-  }
-  // A row per series: it emphasises its series on pointing and is marked while the series is. No
-  // keyboard step lands on a series, so its row never needs scrolling into view: the ref is inert.
-  const seriesItem = (key: string): ChartFocusGroupItem => ({
-    ...(series === key && { 'data-focused': '' as const }),
-    ref: noRef,
-    onPointerEnter: () => emphasise(key),
-    onPointerDown: () => emphasise(key),
-  })
-  const said =
-    datum === null
-      ? ''
-      : span.length > 1
-        ? (announceSpan?.(span) ?? `${announce(datum)} to ${announce(span.at(-1) as D)}`)
-        : announce(datum)
-  // Entering a group at a later item names the group by its first item's announcement, never by its
-  // key (a key is an id as often as a name); entering at the first item says only that datum.
-  const lead =
-    pinned === null && held?.entered === true && index !== null && group !== undefined
-      ? items.findIndex((d) => group(d) === groupAt(index))
-      : -1
-  const name = lead < 0 || lead === index ? undefined : announce(items[lead] as D)
-  const [claims] = useState(newClaims)
-  const live: ReactElement = (
-    <FocusLive claims={claims} text={name === undefined ? said : `${name}: ${said}`} />
-  )
-  const handle: ChartFocus<D> & ChartSide & ReleaseSide = {
-    [CHART_SET]: fromChart,
-    [FOCUS_RELEASE]: release,
-    items,
-    index,
-    datum,
-    set,
-    pinned,
-    pin: pinAt,
-    hold,
-    span,
-    // `read` also takes the held span (`[datum]` for one item) as a second argument.
-    readout: (rest, read) =>
-      datum === null ? rest : (read as (d: D, span: readonly D[]) => typeof rest)(datum, span),
-    dimmed: (d) => datum !== null && !span.includes(d),
-    target,
-    item,
-    groupItem,
-    series,
-    setSeries: emphasise,
-    seriesItem,
-    step,
-    live,
-  }
-  return handle
-}
-
-/**
- * The index PageUp or PageDown moves to over contiguous groups, or `undefined` without a `group`.
- * PageDown goes to the next group's first item and stays put in the last group. PageUp goes to the
- * current group's first item, or to the previous group's first item from there. With no focus,
- * PageDown starts at the first item and PageUp at the last group's first item.
- */
-export function stepGroup<D>(
-  key: 'PageUp' | 'PageDown',
-  index: number | null,
-  items: readonly D[],
-  group: ((d: D) => string) | undefined,
-): number | undefined {
-  if (group === undefined || items.length === 0) return undefined
-  const starts = items.flatMap((d, i) =>
-    i === 0 || group(d) !== group(items[i - 1] as D) ? [i] : [],
-  )
-  const last = starts.at(-1) as number
-  if (index === null) return key === 'PageDown' ? 0 : last
-  if (key === 'PageDown') return starts.find((s) => s > index) ?? index
-  const own = starts.findLast((s) => s <= index) ?? 0
-  if (index > own) return own
-  return starts.findLast((s) => s < own) ?? own
+  return useScopeHandle(given === undefined ? own : scopeOf(given))
 }

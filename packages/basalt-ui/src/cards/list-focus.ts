@@ -1,64 +1,27 @@
-import type { FocusEvent, KeyboardEvent, LiHTMLAttributes, PointerEvent } from 'react'
+import { useSyncExternalStore } from 'react'
+import { useFocusHandle } from '../charts/focus'
 import { releaseOf } from '../core/focus-release'
-import { heldBy, heldItem } from '../core/list-link'
-import type { ItemsLink, MarkedItem, SeriesLink } from '../core/list-link'
-import type { ListFocus } from '../core/ports'
-
-/** The row's share of a chart's focus: only the keys a list row takes (never the chart's dimming). */
-export function rowFocus(
-  focus: ListFocus<unknown>,
-  i: number,
-): LiHTMLAttributes<HTMLLIElement> & {
-  ref: (element: Element | null) => void
-} {
-  const item = focus.item(i)
-  return {
-    ref: item.ref,
-    onPointerEnter: item.onPointerEnter,
-    onPointerOver: item.onPointerEnter,
-    onPointerDown: item.onPointerDown,
-    ...(item.onClick !== undefined && { onClick: item.onClick }),
-    onFocus: () => focus.set(i),
-    ...((item as MarkedItem)['data-chart-mark'] !== undefined && { 'data-chart-mark': '' }),
-    ...((item as MarkedItem)['data-dimmed'] !== undefined && { 'data-dimmed': '' }),
-    ...(item['data-focused'] !== undefined && { 'data-focused': '' }),
-  } as LiHTMLAttributes<HTMLLIElement> & { ref: (element: Element | null) => void }
-}
-
-/** The list's own keys, when it is one tab stop for the shared focus. */
-export function listFocus(focus: ListFocus<unknown>): {
-  tabIndex: 0
-  onKeyDown: (event: KeyboardEvent<HTMLUListElement>) => void
-  onBlur: (event: FocusEvent<HTMLUListElement>) => void
-  onPointerLeave: (event: PointerEvent<HTMLUListElement>) => void
-} {
-  return {
-    tabIndex: 0,
-    onKeyDown: (event) => {
-      if (event.target !== event.currentTarget) return
-      const next = focus.step(event.key)
-      if (next === undefined) return
-      event.preventDefault()
-      focus.set(next)
-    },
-    onBlur: (event) => {
-      const to = event.relatedTarget
-      if (to instanceof Node && event.currentTarget.contains(to)) return
-      focus.set(null)
-    },
-    // The shared focus releases after a grace: the pointer crossing to the next list keeps it.
-    onPointerLeave: (event) => {
-      if (event.pointerType !== 'touch') releaseOf(focus)(() => focus.set(null))
-    },
-  }
-}
+import { NO_STORE, scopeOf, storeOf } from '../core/focus-store'
+import type { FocusStore } from '../core/focus-store'
+import {
+  heldBy,
+  heldItem,
+  holdsFocus,
+  indexById,
+  isIdLink,
+  isItemsLink,
+  isSeriesLink,
+  markedRow,
+} from '../core/list-link'
+import type { FocusLink, IdLink, ItemsLink, MarkedItem, SeriesLink } from '../core/list-link'
+import type { FocusEvent, KeyboardEvent, LiHTMLAttributes, PointerEvent } from 'react'
 
 /**
- * A list whose rows stand for a chart's series or for items of another grain (`focusSeries`,
- * `focusItems`): the props of each row, what entering a row does and the clear.
+ * A list whose rows join a chart's focus (`{ focus, id }`, `{ focus, holds }`, `{ focus, series }`):
+ * the props of each row, what entering a row does and the clear.
  */
 export type RowsLink = {
-  /** Every row's props in row order; with a row marked, the rows that are not dim. */
+  /** Every row's props in row order; the store paints an item row, a series row is marked in render. */
   items: readonly MarkedItem[]
   /**
    * Whether row `i` still stands for the focus: its items are focused, or it holds none and nothing is
@@ -69,35 +32,69 @@ export type RowsLink = {
   clear: () => void
   /** Clears after the focus's grace, for a pointer leave: the pointer crossing to the next list keeps it. */
   release?: (clear: () => void) => void
+  /** The store whose changes `stands` reads. */
+  store: FocusStore
 }
 
-/** The link of a list's `focusItems`: a row holds every item `holds` accepts. */
-export function itemsRows<T, I>(link: ItemsLink<T, I>, rows: readonly T[]): RowsLink {
-  const items = rows.map((row) => heldItem(link, row))
+/** The link of a list's `{ focus, id }`: a row stands for the item whose id is the row's key. */
+export function idRows<T, I>(
+  link: IdLink<I>,
+  rows: readonly T[],
+  keyOf: (row: T) => string,
+): RowsLink {
+  const store = storeOf(link.focus)
+  const ids = indexById(scopeOf(link.focus).items, link.id)
+  const at = (i: number): readonly number[] => {
+    const row = rows[i]
+    const index = row === undefined ? undefined : ids.get(keyOf(row))
+    return index === undefined ? [] : [index]
+  }
   return {
-    items,
+    items: rows.map((_, i) => markedRow(store, at(i), true)),
+    stands: (i) => rows[i] !== undefined && holdsFocus(store, at(i)),
+    enter: (i) => store.set(at(i)[0] ?? null),
+    clear: () => store.set(null),
+    release: store.release,
+    store,
+  }
+}
+
+/** The link of a list's `{ focus, holds }`: a row holds every item `holds` accepts. */
+export function itemsRows<T, I>(link: ItemsLink<T, I>, rows: readonly T[]): RowsLink {
+  const store = storeOf(link.focus)
+  return {
+    items: rows.map((row) => heldItem(link, row)),
     stands: (i) => {
       const row = rows[i]
-      if (row === undefined) return false
-      if (heldBy(link, row).length === 0) return link.focus.index === null
-      return items[i]?.['data-focused'] !== undefined
+      return row !== undefined && holdsFocus(store, heldBy(link, row))
     },
     // `hold` of no index clears, so stepping onto a row that holds nothing clears the focus too.
     enter: (i) => {
       const row = rows[i]
-      link.focus.hold(row === undefined ? [] : heldBy(link, row))
+      store.hold(row === undefined ? [] : heldBy(link, row))
     },
-    clear: () => link.focus.set(null),
-    release: releaseOf(link.focus),
+    clear: () => store.set(null),
+    release: store.release,
+    store,
   }
 }
 
+/** What a series list reads of the focus: the handle's series props, subscribed in the list. */
+type SeriesHandle = {
+  readonly setSeries: (key: string | null) => void
+  readonly seriesItem: (key: string) => MarkedItem
+}
+
 /**
- * The link of a list's `focusSeries`: a row emphasises its series; while a series a row stands for
+ * The link of a list's `{ focus, series }`: a row emphasises its series; while a series a row stands for
  * is emphasised (from a row, the legend or a table), that row is marked and the others dim.
  */
-export function seriesRows<T>(link: SeriesLink<T>, rows: readonly T[]): RowsLink {
-  const own = rows.map((row) => link.focus.seriesItem(link.key(row)))
+export function seriesRows<T>(
+  link: SeriesLink<T>,
+  rows: readonly T[],
+  handle: SeriesHandle,
+): RowsLink {
+  const own = rows.map((row) => handle.seriesItem(link.series(row)))
   const lit = own.some((item) => item['data-focused'] !== undefined)
   const items = own.map((item) => ({
     ...item,
@@ -109,10 +106,87 @@ export function seriesRows<T>(link: SeriesLink<T>, rows: readonly T[]): RowsLink
     stands: (i) => items[i]?.['data-focused'] !== undefined,
     enter: (i) => {
       const row = rows[i]
-      link.focus.setSeries(row === undefined ? null : link.key(row))
+      handle.setSeries(row === undefined ? null : link.series(row))
     },
-    clear: () => link.focus.setSeries(null),
+    clear: () => handle.setSeries(null),
     release: releaseOf(link.focus),
+    store: storeOf(link.focus),
+  }
+}
+
+/**
+ * The link of a list's `focus`, or `undefined` without one. Only a series link reads the focus in
+ * render (the list renders when the emphasised series changes, never per datum).
+ */
+export function useRowsLink<T, I>(
+  focus: FocusLink<T, I> | undefined,
+  rows: readonly T[],
+  keyOf: (row: T) => string,
+): RowsLink | undefined {
+  const series = focus !== undefined && isSeriesLink(focus) ? focus : undefined
+  const handle = useFocusHandle(series?.focus)
+  if (focus === undefined) return undefined
+  if (series !== undefined && handle !== undefined)
+    return seriesRows(series as SeriesLink<T>, rows, handle as SeriesHandle)
+  if (isIdLink(focus)) return idRows(focus, rows, keyOf)
+  return isItemsLink(focus) ? itemsRows(focus, rows) : undefined
+}
+
+/** Whether row `at` still stands for the focus, read from the store so the list renders when it changes. */
+export function useStands(link: RowsLink | undefined, at: number | null): boolean {
+  const store = link?.store ?? NO_STORE
+  return useSyncExternalStore(
+    store.subscribe,
+    () => link !== undefined && at !== null && link.stands(at),
+    () => false,
+  )
+}
+
+/**
+ * A row's share of a chart's focus at item `i`, for a part that maps its rows to items itself (a chain
+ * node by its id): the store paints the row, pointing at it focuses the item, and a focus on it does too.
+ */
+export function rowFocus(
+  store: FocusStore,
+  i: number,
+): LiHTMLAttributes<HTMLLIElement> & { ref: (element: Element | null) => void } {
+  const item = markedRow(store, [i], true)
+  return {
+    'data-chart-mark': '',
+    ref: item.ref,
+    onPointerEnter: item.onPointerEnter,
+    onPointerOver: item.onPointerEnter,
+    onPointerDown: item.onPointerDown,
+    ...(item.onClick !== undefined && { onClick: item.onClick }),
+    onFocus: () => store.set(i),
+  } as LiHTMLAttributes<HTMLLIElement> & { ref: (element: Element | null) => void }
+}
+
+/** The list's own keys, when it is one tab stop that steps the shared focus in item order. */
+export function listFocus(store: FocusStore): {
+  tabIndex: 0
+  onKeyDown: (event: KeyboardEvent<HTMLUListElement>) => void
+  onBlur: (event: FocusEvent<HTMLUListElement>) => void
+  onPointerLeave: (event: PointerEvent<HTMLUListElement>) => void
+} {
+  return {
+    tabIndex: 0,
+    onKeyDown: (event) => {
+      if (event.target !== event.currentTarget) return
+      const next = store.step(event.key)
+      if (next === undefined) return
+      event.preventDefault()
+      store.set(next)
+    },
+    onBlur: (event) => {
+      const to = event.relatedTarget
+      if (to instanceof Node && event.currentTarget.contains(to)) return
+      store.set(null)
+    },
+    // The shared focus releases after a grace: the pointer crossing to the next list keeps it.
+    onPointerLeave: (event) => {
+      if (event.pointerType !== 'touch') store.release(() => store.set(null))
+    },
   }
 }
 
