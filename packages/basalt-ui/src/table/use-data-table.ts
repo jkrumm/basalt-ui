@@ -7,9 +7,9 @@
  * `modelOf`. Columns are plain per-render values: nothing here depends on their identity.
  */
 import { createElement, useEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { useFormat } from '../core/format'
-import { createLeaveGuard } from '../core/leave-guard'
+import { LeaveScope, createLeaveGuard } from '../core/leave-guard'
 import type { LeaveGuard } from '../core/leave-guard'
 import { useIntl } from '../core/provider-props'
 import type { Format } from '../core/format'
@@ -753,13 +753,16 @@ export function useDataTable<
       ...(records !== undefined && { records }),
     })
   }
+  // A host of its own (a page's aside, a caller's) draws the body: it holds the table's guard there too.
+  const guarded = (body: ReactNode): ReactElement =>
+    createElement(LeaveScope, { guard: leaveGuard }, body)
   const showDetail = (row: T): void => {
     if (activation.kind !== 'detail') return
     const { render } = activation
     const records = recordsAt(getRowId(row))
     const entry: DetailEntry = {
       title: options.detailTitle?.(row) ?? options.label,
-      body: (box) => render(row, box),
+      body: (box) => guarded(render(row, box)),
       ...(records !== undefined && { records }),
     }
     shownRows.set(entry, getRowId(row))
@@ -810,7 +813,7 @@ export function useDataTable<
     else if (detailById !== undefined)
       host.current?.show({
         title: options.detailTitleById?.(id) ?? options.label,
-        body: (box) => detailById(id, box),
+        body: (box) => guarded(detailById(id, box)),
       })
   }
   // The field is the source of truth: a name that arrives from the URL opens its row once the rows

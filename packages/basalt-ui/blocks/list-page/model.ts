@@ -48,6 +48,10 @@ export type Part = {
   stock: Stock
   plan: Plan
   onHand: number
+  /** Below this many on hand the part is low. */
+  reorderAt: number
+  /** Unit cost in EUR. */
+  unitCost: number
   /** Stock value in EUR: on hand times unit cost. */
   value: number
   /** The day the next delivery of this part is due, `YYYY-MM-DD`. */

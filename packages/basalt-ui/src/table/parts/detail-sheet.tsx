@@ -85,7 +85,8 @@ export function useDetailHost<T>(
   if (shell !== null && sizeClass !== 'compact') {
     // A closed peek draws nothing, and an open one portals into the shell: safe inside a `<tbody>`.
     return entry === null ? (
-      <></>
+      // Another host shows the record: the question before a row switch is still the table's.
+      <>{kind !== 'own' && <LeaveConfirm guard={guard} />}</>
     ) : (
       <LeaveGuardContext value={guard}>
         <Peek
@@ -131,7 +132,7 @@ export function useDetailHost<T>(
           {entry === null ? null : model.bodyOf(entry, BOX)}
         </SheetContent>
       </Sheet>
-      {entry !== null && <LeaveConfirm guard={guard} />}
+      {(entry !== null || kind !== 'own') && <LeaveConfirm guard={guard} />}
     </LeaveGuardContext>
   )
 }

@@ -6,6 +6,7 @@ import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { PanelHandle, usePanelWidth } from '../core/panel'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
+import { LeaveGuardContext, createLeaveGuard } from '../core/leave-guard'
 import type { RecordSequence } from '../core/ports'
 import { Button } from '../ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet'
@@ -13,6 +14,7 @@ import type { PageAsideProps } from './contract'
 import type { ClaimHandle } from './core/claims'
 import type { AsideSheetState } from './core/docking'
 import { widthStore } from './core/panel-store'
+import { LeaveConfirm } from './leave-confirm'
 import { PageContext, PageHostContext } from './page'
 import { PanelBody, PanelHeader, PanelSteps, panelKeys, usePanelLabels } from './record-panel'
 
@@ -206,6 +208,8 @@ function AsideView({
     handle.current?.update(!isOpen)
   }, [isOpen])
 
+  // Closing asks before it drops unsaved edits in what the aside shows.
+  const [guard] = useState(createLeaveGuard)
   const hideDetail = context?.hideDetail
   // A bound aside follows its field: the field going from set to unset (a navigation that drops
   // it, Back, `clear()`) takes the shown detail with it. A detail the field never named stays.
@@ -216,12 +220,18 @@ function AsideView({
     if (was && closable && open === false && detail !== null) hideDetail?.()
   })
   // Closing a shown detail returns to the aside's own content; it never closes the aside itself.
-  const close = (): void => {
-    if (detail !== null) hideDetail?.()
-    else onOpenChange(false)
-  }
+  const close = (): void =>
+    guard.request(() => {
+      if (detail !== null) hideDetail?.()
+      else onOpenChange(false)
+    })
   const shownTitle = detail?.title ?? title
-  const body: ReactNode = detail === null ? children : detail.body(DETAIL_BOX)
+  const body: ReactNode = (
+    <LeaveGuardContext value={guard}>
+      {detail === null ? children : detail.body(DETAIL_BOX)}
+    </LeaveGuardContext>
+  )
+  const confirm = <LeaveConfirm guard={guard} />
   const closes = detail !== null || closable ? close : undefined
 
   // A bound aside under a shell claims even while closed: on a phone the header button that opens
@@ -257,31 +267,36 @@ function AsideView({
     )
   })
 
-  if (!owns || host !== null) return null
+  if (!owns) return null
+  // Under a shell the panel is claimed above; the question stays here.
+  if (host !== null) return confirm
 
   if (context !== null && !wide) {
     // A record aside with no record open has nothing for the button to show.
     if (record && !isOpen) return null
     return (
-      <Sheet
-        open={isOpen}
-        onOpenChange={(next) => {
-          if (next) onOpenChange(true)
-          else close()
-        }}
-      >
-        <SheetTrigger render={<Button variant="secondary" data-aside-trigger="" />}>
-          {title}
-        </SheetTrigger>
-        <SheetContent
-          title={shownTitle}
-          actions={
-            detail?.records === undefined ? undefined : <PanelSteps records={detail.records} />
-          }
+      <>
+        <Sheet
+          open={isOpen}
+          onOpenChange={(next) => {
+            if (next) onOpenChange(true)
+            else close()
+          }}
         >
-          {body}
-        </SheetContent>
-      </Sheet>
+          <SheetTrigger render={<Button variant="secondary" data-aside-trigger="" />}>
+            {title}
+          </SheetTrigger>
+          <SheetContent
+            title={shownTitle}
+            actions={
+              detail?.records === undefined ? undefined : <PanelSteps records={detail.records} />
+            }
+          >
+            {body}
+          </SheetContent>
+        </Sheet>
+        {confirm}
+      </>
     )
   }
 
@@ -299,8 +314,18 @@ function AsideView({
       {body}
     </PageAsidePanel>
   )
-  if (context === null) return panel
-  return context.asideSlot === null ? null : createPortal(panel, context.asideSlot)
+  const placed =
+    context === null
+      ? panel
+      : context.asideSlot === null
+        ? null
+        : createPortal(panel, context.asideSlot)
+  return (
+    <>
+      {placed}
+      {confirm}
+    </>
+  )
 }
 
 function LocalAside(props: PageAsideProps): ReactElement | null {
