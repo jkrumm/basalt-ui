@@ -5,7 +5,7 @@
  */
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { persisted } from '../core/persisted'
 import { isMutationPaused } from './live/live-query-runtime'
@@ -188,6 +188,31 @@ describe('createSyncedState — Query binding', () => {
     await prefs.preload(client)
     const { container } = mount(client, () => <span>{prefs.use().value.theme}</span>)
     expect(container.textContent).toBe('light')
+  })
+
+  test('preload offline returns at once and sends nothing', async () => {
+    let loads = 0
+    const prefs = createSyncedState({
+      key: 'preload-offline',
+      version: 1,
+      schema: accept,
+      initial: INITIAL,
+      owner: () => 'u1',
+      transport: {
+        load: async () => {
+          loads += 1
+          return { value: { theme: 'server', rest: 1 }, rev: '1' }
+        },
+        save: () => Promise.reject(new Error('unused')),
+      },
+    })
+    onlineManager.setOnline(false)
+    try {
+      await prefs.preload(createQueryClient())
+      expect(loads).toBe(0)
+    } finally {
+      onlineManager.setOnline(true)
+    }
   })
 
   test('sign-out: clearOwner removes the mirror, the next owner starts from its own', async () => {
