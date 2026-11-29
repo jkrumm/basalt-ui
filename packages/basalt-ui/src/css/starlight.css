@@ -255,6 +255,19 @@
   color: var(--basalt-ink);
 }
 
+/* Header controls are quiet ink, as the app header's icon buttons are: the muted ink at rest, full ink on hover and focus.
+   Starlight paints the social links with the accent token, which is brand blue here; brand blue marks links only. */
+.social-icons a,
+site-search > button[data-open-modal],
+starlight-menu-button button {
+  color: var(--basalt-ink-muted);
+}
+.social-icons a:is(:hover, :focus-visible),
+site-search > button[data-open-modal]:is(:hover, :focus-visible),
+starlight-menu-button button:is(:hover, :focus-visible) {
+  color: var(--basalt-ink);
+}
+
 /* Sidebar: SiteNav's rhythm. A small mono group label, 13 px links, the current page a selected row. */
 .sidebar-content {
   gap: 0.5rem;
