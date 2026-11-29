@@ -106,7 +106,10 @@ export function StatCard(props: StatCardProps): ReactElement {
   const stale = resolved.tag === 'stale' ? resolved : null
   const staleText = useStaleText(stale?.refreshFailed === true)
   return (
-    <div data-slot="stat-card" className="@container h-full min-w-0">
+    <div
+      data-slot="stat-card"
+      className="@container h-full min-w-0 in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
+    >
       {/* `isolate`: the raised parts (`z-10`, `z-20`) stack inside the card, never over a sticky page bar. */}
       <Card flush className="relative isolate h-full">
         {href !== undefined && <Target label={title} href={href} />}

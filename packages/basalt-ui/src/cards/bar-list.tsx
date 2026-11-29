@@ -221,7 +221,10 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
   const said =
     link === undefined || at === null || !link.stands(at) ? '' : sayRow(items[at], drawn[at])
   return (
-    <div data-slot="bar-list" className="@container h-full min-w-0">
+    <div
+      data-slot="bar-list"
+      className="@container h-full min-w-0 in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
+    >
       <Card flush className="h-full">
         <CardBand
           title={title}

@@ -303,7 +303,11 @@ type BodyProps = {
 
 function StripGroup({ label, message, children }: BodyProps): ReactElement {
   return (
-    <div data-slot="stat-group" data-variant="strip" className="@container min-w-0">
+    <div
+      data-slot="stat-group"
+      data-variant="strip"
+      className="@container min-w-0 in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
+    >
       <Card flush>
         {/* The explicit role is deliberate: a `fieldset` carries form semantics and a UA border. */}
         {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
@@ -335,7 +339,11 @@ function FlushGroup({ label, message, children }: BodyProps): ReactElement {
 
 function CardsGroup({ label, message, children }: BodyProps): ReactElement {
   return (
-    <div data-slot="stat-group" data-variant="cards" className="@container min-w-0">
+    <div
+      data-slot="stat-group"
+      data-variant="cards"
+      className="@container min-w-0 in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
+    >
       {/* The explicit role is deliberate: it names the group. */}
       {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
       <div data-slot="stat-scroll" role="group" aria-label={label} className={CARDS}>

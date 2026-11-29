@@ -356,7 +356,7 @@ export function ChartCard(props: ChartCardProps): ReactElement {
           data-slot="chart-card"
           data-height={height}
           // A card's text follows the page's focus (a readout, a pill) and reflows under it; the browser would answer by scrolling the page to keep that text where it was, so no node in a card anchors the scrollport.
-          className="@container h-full min-w-0 [overflow-anchor:none]"
+          className="@container h-full min-w-0 [overflow-anchor:none] in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
         >
           <div
             data-slot="card"
