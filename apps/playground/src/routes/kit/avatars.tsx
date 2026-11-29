@@ -1,4 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { navTarget } from 'basalt-ui/router'
+import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { Page, Section } from 'basalt-ui/page'
 import { Avatar, AvatarStack } from 'basalt-ui/ui/avatar'
 import { Lozenge } from 'basalt-ui/ui/badge'
@@ -118,7 +119,7 @@ function AvatarsRoute(): ReactElement {
               title="Ada Lovelace"
               subtitle="Head of Engineering"
               avatar={{ src: PICTURE }}
-              href="/overview"
+              href={navTarget(linkOptions({ to: '/overview' }))}
             />
             <EntityTitle size="sm" title="Alan Turing" avatar={{}} />
             <div className="w-56">
@@ -141,18 +142,18 @@ function AvatarsRoute(): ReactElement {
           <div className="flex flex-wrap items-center gap-2">
             <EntityChip
               label="Acme Industries"
-              href="/overview"
+              href={navTarget(linkOptions({ to: '/overview' }))}
               avatar={{ shape: 'object', icon: Building2 }}
               onRemove={() => undefined}
             />
             <EntityChip
               label="Ada Lovelace"
-              href="/overview"
+              href={navTarget(linkOptions({ to: '/overview' }))}
               avatar={{}}
               onRemove={() => undefined}
             />
             <EntityChip label="Platform team" avatar={{ shape: 'object', icon: Users }} />
-            <EntityChip label="No face" href="/overview" />
+            <EntityChip label="No face" href={navTarget(linkOptions({ to: '/overview' }))} />
           </div>
         </Card>
       </Section>

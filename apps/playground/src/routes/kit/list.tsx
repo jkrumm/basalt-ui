@@ -1,9 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
 import { Sparkline } from 'basalt-ui/charts'
 import { ControlHome, filterSlot, spec } from 'basalt-ui/controls'
 import { Page, PageBar } from 'basalt-ui/page'
-import { defineControls, field } from 'basalt-ui/router'
+import { defineControls, field, navTarget } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { Sheet, SheetContent } from 'basalt-ui/ui/sheet'
 import { LayoutGrid, Plus, Rows3, Upload } from 'lucide-react'
@@ -97,7 +97,8 @@ function ListRoute(): ReactElement {
     columns: [
       c.entity('title', {
         header: 'Photo',
-        href: (photo) => `/kit/photos/${photo.id}`,
+        href: (photo) =>
+          navTarget(linkOptions({ to: '/kit/photos/$id', params: { id: photo.id } })),
         sub: (photo) => COLLECTION_LABELS[photo.collection],
       }),
       c.status('verdict', {

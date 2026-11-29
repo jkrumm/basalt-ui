@@ -16,7 +16,7 @@ export function Demo(): ReactElement {
         { id: 'load', label: 'Training load', level: 2 },
       ]}
       readingProgress
-      next={{ label: 'Training load', href: '/guides/load' }}
+      next={{ label: 'Training load', href: 'https://example.com/guides/load' }}
     >
       <Prose>
         <h2 id="setup">Setup</h2>

@@ -114,7 +114,12 @@ export function PeekLayer(): ReactElement | null {
           })}
           records={{ ids: IDS[peek.open.kind], id: peek.open.id, onStep: peek.go }}
           actions={[
-            { id: 'copy', label: 'Copy link', icon: Link, onClick: () => copyLink(peek.fullPage) },
+            {
+              id: 'copy',
+              label: 'Copy link',
+              icon: Link,
+              onClick: () => copyLink(peek.fullPageHref),
+            },
           ]}
           onClose={peek.close}
           onPin={peek.pin}

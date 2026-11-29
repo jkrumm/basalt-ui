@@ -1,6 +1,6 @@
 import { text } from '@tanstack/charts/text'
 import { useFormat } from 'basalt-ui'
-import { BarList } from 'basalt-ui/cards'
+import { BarList, type Empty } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, chartLabels, useChartFocus } from 'basalt-ui/charts'
 import { Page, PageBar } from 'basalt-ui/page'
 import { HOUSEHOLD_SERIES as SERIES } from '../../../demo/series'
@@ -34,7 +34,10 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
   const empty = shotState === 'empty' ? { cause: EMPTY_QUIET } : null
   const emptyWithAction =
     shotState === 'empty'
-      ? { cause: EMPTY_CAUSE, action: { label: 'Link an account', href: '/' } }
+      ? ({
+          cause: EMPTY_CAUSE,
+          action: { label: 'Link an account', href: 'https://example.com/' },
+        } satisfies Empty)
       : null
 
   const focus = useChartFocus(rows, {

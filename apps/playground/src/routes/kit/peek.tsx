@@ -1,7 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { Bars, ChartCard } from 'basalt-ui/charts'
 import { Facts, Page, Section } from 'basalt-ui/page'
-import { defineControls, field } from 'basalt-ui/router'
+import { defineControls, field, navTarget } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { BASALT } from 'basalt-ui/tokens'
 import type { ReactElement } from 'react'
@@ -71,7 +71,8 @@ function FromList(): ReactElement {
     columns: [
       c.entity('title', {
         header: 'Photo',
-        href: (photo) => `/kit/photos/${photo.id}`,
+        href: (photo) =>
+          navTarget(linkOptions({ to: '/kit/photos/$id', params: { id: photo.id } })),
         sub: (photo) => COLLECTION_LABELS[photo.collection],
       }),
       c.status('verdict', {

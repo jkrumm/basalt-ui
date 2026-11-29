@@ -101,7 +101,7 @@ export function ExprC16Scenario({ shotState, fixture }: ScenarioProps): ReactEle
   const empty: Empty | null = isEmpty
     ? {
         cause: 'No models are enabled for this workspace. Enable one to compare costs.',
-        action: { label: 'Open settings', href: '/settings' },
+        action: { label: 'Open settings', href: 'https://example.com/settings' },
       }
     : null
 

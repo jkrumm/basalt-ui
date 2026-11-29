@@ -1,4 +1,5 @@
-import { createFileRoute, notFound } from '@tanstack/react-router'
+import { navTarget } from 'basalt-ui/router'
+import { createFileRoute, notFound, linkOptions } from '@tanstack/react-router'
 import { z } from 'zod'
 import { ServicesPending } from '../../../cycle/shell-6/pending'
 import { deploysQuery, servicesQuery } from '../../../cycle/shell-6/queries'
@@ -25,7 +26,10 @@ export const Route = createFileRoute('/cycle/shell-6/services')({
           throw notFound({
             data: {
               message: `No service has the id "${deps.service}".`,
-              link: { to: '/cycle/shell-6/services', label: 'Back to services' },
+              link: {
+                to: navTarget(linkOptions({ to: '/cycle/shell-6/services' })),
+                label: 'Back to services',
+              },
             },
           })
         }

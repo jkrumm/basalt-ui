@@ -2,7 +2,8 @@
  * Content: an authored MDX article compiled at build time (vite.config.ts) and rendered through
  * `mdxComponents` inside `ArticleLayout`, which collects the on-this-page rail from its headings.
  */
-import { createFileRoute } from '@tanstack/react-router'
+import { navTarget } from 'basalt-ui/router'
+import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { CodeBlock } from 'basalt-ui/content'
 import { ArticleLayout, Page, mdxComponents } from 'basalt-ui/page'
 import type { ComponentProps, ReactElement } from 'react'
@@ -25,8 +26,8 @@ function ContentRoute(): ReactElement {
           readingTime: 3,
         }}
         toc
-        prev={{ label: 'Charts', href: '/charts' }}
-        next={{ label: 'States', href: '/kit/states' }}
+        prev={{ label: 'Charts', href: navTarget(linkOptions({ to: '/charts' })) }}
+        next={{ label: 'States', href: navTarget(linkOptions({ to: '/kit/states' })) }}
       >
         <Article components={{ ...mdxComponents, pre: Pre }} />
       </ArticleLayout>

@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { externalHref } from 'basalt-ui'
 import { FormRow, toSubmitErrors } from 'basalt-ui/controls'
 import { useAppForm } from 'basalt-ui/form'
 import { Section } from 'basalt-ui/page'
@@ -194,7 +195,13 @@ const SERVICES_KEY = ['kit-forms', 'services'] as const
 
 const c = col<Service>()
 const columns = [
-  c.entity('name', { header: 'Service', sub: (s) => s.repo, subMono: true }),
+  // The repository is a URL the form took at runtime: branded as one that leaves the app.
+  c.entity('name', {
+    header: 'Service',
+    sub: (s) => s.repo,
+    subMono: true,
+    href: (s) => externalHref(s.repo),
+  }),
   c.status('team', {
     header: 'Team',
     priority: 1,
