@@ -12,7 +12,13 @@ type SpreadProps = Pick<CartesianChartProps<Day>, 'y' | 'refLines' | 'series'>
 /** The spread is a band series between the two prices; the one y axis stands on the right. */
 export function spreadChart(alert: number, c: Colors): SpreadProps {
   return {
-    y: { side: 'right', ticks: 4, format: (v) => v.toFixed(2), domain: { pad: 0.05 } },
+    // The domain fits the prices with a tenth of their span each side: a price has no zero baseline.
+    y: {
+      side: 'right',
+      ticks: 4,
+      format: (v) => v.toFixed(2),
+      domain: ([lo, hi]) => [lo - (hi - lo) / 10, hi + (hi - lo) / 10],
+    },
     refLines: [{ value: alert, color: c.rule, dashed: true, onAxis: true }],
     series: [
       {

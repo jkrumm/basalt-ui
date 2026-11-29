@@ -59,6 +59,7 @@ export function BelowAlert(props: {
           label={`Floor price, drawn in red on the days it is under the ${alert} alert`}
           data={crossings(prices, alert)}
           x={{ value: (p) => p.at }}
+          y={{ domain: ([lo, hi]) => [lo - (hi - lo) / 10, hi + (hi - lo) / 10] }}
           refLines={[
             { value: alert, color: colors.rule, dashed: true, label: 'Alert', onAxis: true },
           ]}
