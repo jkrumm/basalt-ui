@@ -106,7 +106,7 @@
     {"family":"charts","parts":8,"js":{"static":0,"visible":216726,"idle":234964,"load":234898,"only":234898},"raised":"the rich chart tooltip, the log right axis, colorBy lines, events, extremes and floating bars (Issue 3300): the chart core every chart island carries"},
     {"family":"table","parts":4,"js":{"static":0,"visible":352265,"idle":366064,"load":365998,"only":365998},"raised":"the corner panel, the Open as glyphs and the unsaved-edits guard (its confirm dialog) join Peek, the table's detail host and FormFooter (Issue 3484)"},
     {"family":"content","parts":9,"js":{"static":0,"visible":281259,"idle":288137,"load":288071,"only":288071},"raised":"the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page"},
-    {"family":"page","parts":19,"js":{"static":0,"visible":209961,"idle":303189,"load":303123,"only":393761},"raised":"the corner panel, the Open as glyphs and the unsaved-edits guard (its confirm dialog) join Peek, the table's detail host and FormFooter (Issue 3484)"},
+    {"family":"page","parts":19,"js":{"static":0,"visible":209961,"idle":303189,"load":303123,"only":394897},"raised":"the unsaved-edits guard in Peek and PageAside, measured on master's tree (Issue 3484)"},
     {"family":"forms","parts":18,"js":{"static":0,"visible":191744,"idle":259451,"load":259385,"only":259385},"raised":"the mobile overlays (Issue 3207): Select, Menu, Combobox, Popover, DatePicker, the palette and the Dock present as a bottom sheet on a phone; the sheet is one lazy chunk and the presenter hooks ship in every ui island"}
   ]
 }
