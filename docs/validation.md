@@ -6,7 +6,7 @@ The full gate, the layout suite and the browser and memory rules. Read this befo
 ~2300 tests, about half a second each, nearly all of it opening a page: 18 min measured on a loaded host) stays out of it and is reached by `make layout`, by `make check`, or
 in part by `make layout-fast` (`scripts/layout-select.ts` picks the files by name: a changed layout test and fixture,
 the tests named for a changed `src/` file, its folder or the fixture that imports it; a change no name places runs a
-6-file smoke set; a change no page can see, such as docs, scripts or unit tests, runs none). The pick is a heuristic, so CI
+6-file smoke set; a change no page can see, such as docs, scripts or unit tests, runs none). The pick is a heuristic, so master's CI
 holds the full suite. `make check` builds FIRST on
 purpose — `pre`'s lint (it loads `basalt-ui/lint`) and the playground's typecheck both resolve through `dist`, so a
 check that built last would grade the previous build.
