@@ -88,7 +88,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 36.3 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
 | overlay-host | OverlayHost | clean | client:visible | 137.4 kB | 66.2 kB | 36.3 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 66.2 kB further. |
 | toast-host | ToastHost | clean | client:visible | 108.9 kB | 37.7 kB | 36.3 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 37.7 kB further (client:idle above the fold). |
-| app-shell | AppShell | fails | none works | 245.1 kB | 173.9 kB | 36.3 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
+| app-shell | AppShell | fails | none works | 247.2 kB | 176.1 kB | 36.3 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 190.1 kB | 118.9 kB | 35.8 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 118.9 kB further. |
 | controls | FilterSet, ViewTabs | fails | none works | 254.4 kB | 183.3 kB | 35.8 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | control-home | ControlHome, ControlView | fails | none works | 216.3 kB | 145.2 kB | 35.8 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
@@ -123,7 +123,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | charts | 8 | 0 | 211.6 kB | 229.5 kB | 229.4 kB | 229.4 kB |
 | table | 4 | 0 | 348.0 kB | 361.5 kB | 361.4 kB | 361.4 kB |
 | content | 9 | 0 | 274.7 kB | 281.4 kB | 281.3 kB | 281.3 kB |
-| page | 19 | 0 | 205.0 kB | 299.2 kB | 299.1 kB | 388.6 kB |
+| page | 19 | 0 | 205.0 kB | 299.2 kB | 299.1 kB | 390.5 kB |
 | forms | 18 | 0 | 187.3 kB | 253.4 kB | 253.3 kB | 253.3 kB |
 
 ## Charts: is the static picture correct?
@@ -211,7 +211,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - connection-indicator: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - overlay-host: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - toast-host: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
-- app-shell: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
+- app-shell: Issue 3616: the section column with its typed footer and the top layout's nav row and tools
 - command-palette: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
 - controls: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - control-home: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family charts: the rich chart tooltip, the log right axis, colorBy lines, events, extremes and floating bars (Issue 3300): the chart core every chart island carries
 - family table: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
 - family content: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
-- family page: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
+- family page: Issue 3616: the section column with its typed footer and the top layout's nav row and tools, on the declared @tanstack/react-hotkeys 0.27.4
 - family forms: the mobile overlays (Issue 3207): Select, Menu, Combobox, Popover, DatePicker, the palette and the Dock present as a bottom sheet on a phone; the sheet is one lazy chunk and the presenter hooks ship in every ui island
 
 ## Findings
