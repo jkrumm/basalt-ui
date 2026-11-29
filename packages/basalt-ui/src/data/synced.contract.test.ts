@@ -883,6 +883,18 @@ describe('synced contract: a mirror of an older version', () => {
     expect(store.data.get('basalt:u1:settings')).toBe(NEWER)
   })
 
+  test('a newer envelope another tab writes later is left alone by this tab', async () => {
+    const store = sharedStorage()
+    const clock = virtualClock()
+    const mine = eposTab(eposServer(), clock, store.tab())
+    const newerTab = store.tab()
+    const NEWER = JSON.stringify({ v: 2, value: { theme: 'from a newer build' }, rev: '9' })
+    newerTab.setItem('basalt:u1:settings', NEWER)
+    await clock.advance(0)
+    mine.set({ level: 'expert' })
+    expect(store.data.get('basalt:u1:settings')).toBe(NEWER)
+  })
+
   test('without migrate it is dropped: initial shows, then the server value loads', async () => {
     const store = sharedStorage()
     store.data.set('basalt:u1:settings', OLD)

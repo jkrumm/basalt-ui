@@ -116,6 +116,17 @@ export function createSyncedSession<T extends object>(
   const write = env.write ?? (<R>(run: () => Promise<R>) => run())
   const online = env.online ?? (() => globalThis.navigator?.onLine !== false)
 
+  /** The envelope's version is above this definition's: a newer build wrote it. */
+  const newer = (m: Bag): boolean => typeof m['v'] === 'number' && m['v'] > def.version
+  function holdsNewer(raw: string | null): boolean {
+    if (!raw) return false
+    try {
+      const m: unknown = JSON.parse(raw)
+      return isRecord(m) && newer(m)
+    } catch {
+      return false
+    }
+  }
   const read = (key: string): string | null => {
     try {
       return storage?.getItem(key) ?? null
@@ -132,8 +143,8 @@ export function createSyncedSession<T extends object>(
     } catch {
       return null
     }
-    // A newer envelope (written by a newer build) is never migrated down or rewritten.
-    if (!isRecord(m) || typeof m['v'] !== 'number' || m['v'] > def.version) return null
+    // A newer envelope (written by a newer build) is never migrated down.
+    if (!isRecord(m) || typeof m['v'] !== 'number' || newer(m)) return null
     const older = m['v'] < def.version
     let carried: unknown = m['value']
     if (older) {
@@ -153,25 +164,12 @@ export function createSyncedSession<T extends object>(
     return { value: checked.value, rev, older }
   }
 
-  /** True for an envelope a newer build wrote: this build never writes over it. */
-  function isNewer(raw: string | null): boolean {
-    if (!raw) return false
-    try {
-      const m: unknown = JSON.parse(raw)
-      return isRecord(m) && typeof m['v'] === 'number' && m['v'] > def.version
-    } catch {
-      return false
-    }
-  }
-
   // Resolution: pending patch, Query value, mirror (legacy `basalt:<key>` adopted), initial.
   const legacyKey = `basalt:${def.key}`
   const ownRaw = mirrorKey === null ? null : read(mirrorKey)
-  // Set while the mirror holds a newer envelope: the value still saves, the mirror is left alone.
-  let newerMirror = isNewer(ownRaw)
   const own = envelope(ownRaw)
   const legacy =
-    mirrorKey === null || own !== null || newerMirror ? null : envelope(read(legacyKey))
+    mirrorKey === null || own !== null || holdsNewer(ownRaw) ? null : envelope(read(legacyKey))
   const stored = own ?? legacy
   // An older or legacy mirror is rewritten as the current envelope when the first listener attaches.
   let adopt: 'legacy' | 'older' | null = legacy !== null ? 'legacy' : own?.older ? 'older' : null
@@ -212,7 +210,8 @@ export function createSyncedSession<T extends object>(
     for (const cb of listeners) cb()
   }
   function writeMirror(): void {
-    if (mirrorKey === null || !storage || newerMirror) return
+    // The one write site: a mirror a newer build wrote (here or in another tab) is left alone.
+    if (mirrorKey === null || !storage || holdsNewer(read(mirrorKey))) return
     const raw = JSON.stringify({ v: def.version, value, rev: remote.rev })
     lastWritten = raw
     try {
@@ -402,7 +401,6 @@ export function createSyncedSession<T extends object>(
   // Cross-tab: memory only, never a pending patch or a mirror write, so it cannot echo.
   function receive(raw: string | null): void {
     if (dead || raw === null || raw === lastWritten) return
-    if (isNewer(raw)) newerMirror = true
     const m = envelope(raw)
     if (!m) return
     const now = clock.now()
