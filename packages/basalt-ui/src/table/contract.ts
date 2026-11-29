@@ -15,13 +15,13 @@ import type {
   DragLike,
   IconComponent,
   ListFocus,
-  ListFocusItem,
   Phase,
   QueryStateLike,
   VirtualLike,
 } from '../core/ports'
 import type { CalendarDate } from '../core/format'
 import type { Empty } from '../core/phase'
+import type { FocusLink } from '../core/list-link'
 
 // ---- State (what the URL and saved views carry) -------------------------------------------
 
@@ -268,57 +268,30 @@ export type Scrollport = 'fill' | { maxRows: number }
 export type DataTableProps<T, I = unknown> = {
   table: DataTableInstance<T>
   detail?: DetailHost
+  /**
+   * A chart's focus (`useFocusScope(rows, …)` or `useChartFocus`), one of four forms. A hover paints
+   * the rows it changes: the table never renders for it.
+   *
+   * - The scope or handle over the same rows: a row maps to its item by `getRowId`, so sort and
+   *   filter keep the link. Pointing at a row or moving the table's own row focus onto it focuses its
+   *   item; an item focused elsewhere marks its row, and a chart's keyboard step onto it scrolls the
+   *   row into view while it is mounted. A row whose id names no item dims with the rest.
+   * - `{ focus, id }`: the same records in another array, `id(item)` the row's id.
+   * - `{ focus, holds }`: items of another grain; `holds(row, item)` is true for every item the row
+   *   stands for (the hours of a window, the probe a finding sits under). Pointing at a row focuses
+   *   every item it holds (`focus.hold`; a cartesian chart draws a run as one x band); a focused item
+   *   marks every row that holds it, and the rest dim. A row that holds nothing clears the focus.
+   * - `{ focus, series }`: one row per series of the chart; `series(row)` is its key. Pointing at a row
+   *   emphasises that series across every x; a series emphasised elsewhere (the legend) marks its row.
+   *
+   * @example
+   * <DataTable table={windows} focus={{ focus, holds: (w, h) => h.at >= w.from && h.at <= w.to }} />
+   */
+  focus?: ListFocus<T> | FocusLink<T, I> | undefined
 } & (
-  | {
-      /**
-       * A chart's focus over the same rows (`useChartFocus(rows, …)`): a row maps to its item by
-       * `getRowId`, so sort and filter keep the link. Pointing at a row or moving the table's own row
-       * focus onto it focuses its item; an item focused elsewhere marks its row, and a chart's keyboard
-       * step onto it scrolls the row into view while it is mounted.
-       */
-      focus?: ListFocus<T>
-      focusSeries?: never
-      focusItems?: never
-    }
-  | {
-      focus?: never
-      focusSeries?: never
-      /**
-       * A chart's focus over items of another grain: `holds(row, item)` is true for every item the
-       * row stands for (the hours of a window, the probe a finding sits under), never by position.
-       * Pointing at a row or moving the table's own row focus onto it focuses every item it holds
-       * (`focus.hold`; a cartesian chart draws a run as one x band); a focused item marks every row
-       * that holds it, and the rest dim. A row that holds nothing clears the focus.
-       *
-       * @example
-       * <DataTable table={windows} focusItems={{ focus, holds: (w, h) => h.at >= w.from && h.at <= w.to }} />
-       */
-      focusItems: {
-        focus: ListFocus<I>
-        holds: (row: T, item: I) => boolean
-      }
-    }
-  | {
-      focus?: never
-      focusItems?: never
-      /**
-       * A chart's focus whose series the rows stand for (one row per line): `key` maps a row to its
-       * series key. Pointing at a row or moving the table's own row focus onto it emphasises that
-       * series across every x; a series emphasised elsewhere (the chart's legend) marks its row.
-       */
-      focusSeries: {
-        focus: {
-          readonly setSeries: (key: string | null) => void
-          readonly seriesItem: (key: string) => ListFocusItem
-        }
-        key: (row: T) => string
-      }
-    }
-) &
-  (
-    | { height?: 'auto' | Scrollport; virtual?: never }
-    | { height: Scrollport; virtual: VirtualLike }
-  ) & {
+  | { height?: 'auto' | Scrollport; virtual?: never }
+  | { height: Scrollport; virtual: VirtualLike }
+) & {
     /**
      * The drag engine of the board layout: `drag` from `basalt-ui/ui/sortable-list`. Without it a
      * board card moves by its menu alone.
