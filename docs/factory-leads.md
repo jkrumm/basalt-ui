@@ -15,7 +15,8 @@
   apps/marketing's manifest merges key by key (`scripts/merge-json.ts`, a git merge driver `bun install` registers),
   so two branches that edit neighbouring skill files do not conflict in its digests.
 - `make check` builds first; `bun run pre` is the inner loop (its unit step runs in a slot). A fresh worktree needs `bun install` and a package build.
-- `make check-fast` runs only the matrix cells and Astro parts the branch reaches; CI runs every one. When CI's matrix
+- `make check-fast` runs only the matrix cells and Astro parts the branch reaches; a pull request's CI run runs the same selection, and master's
+  CI run runs every one (a red full run files a signal; `docs/validation.md` § What a CI run runs). When a CI matrix
   fails, rerun the failing routes (`make quality-matrix BASALT_MATRIX_ROUTES=<route,route>`, the Astro one with
   `make astro-matrix-run ASTRO_PARTS=<id,id>`), fix and push; never a whole local matrix run before a push
   (`docs/validation.md` § Matrices the branch reaches).
