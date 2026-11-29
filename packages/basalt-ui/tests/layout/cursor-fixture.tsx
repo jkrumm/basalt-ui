@@ -5,7 +5,7 @@
  * - `menu`: an open Menu, its items;
  * - `tabs`: a Tabs list; `select`: a Select trigger; `input`: a text input;
  * - `radios`: a RadioGroup with one option checked; `segmented`: a single-choice Segmented with one option pressed;
- * - `labels`: the label of a text field and the label of a checkbox;
+ * - `labels`: the label of a text field, the label of a checkbox and the label of a Field around a switch;
  * - `table`: a DataTable whose rows open on click;
  * - `stat`: a StatCard that takes a click;
  * - `board`: a Board on the shipped drag engine, so each card is a draggable item;
@@ -21,9 +21,11 @@ import { DataTable } from '../../src/table/parts/data-table'
 import { useDataTable } from '../../src/table/use-data-table'
 import { Button } from '../../src/ui/button'
 import { Checkbox } from '../../src/ui/checkbox'
+import { Field } from '../../src/ui/field'
 import { Input } from '../../src/ui/input'
 import { RadioGroup } from '../../src/ui/radio-group'
 import { Segmented } from '../../src/ui/segmented'
+import { Switch } from '../../src/ui/switch'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../src/ui/menu'
 import { Select } from '../../src/ui/select'
 import { SortableList, drag } from '../../src/ui/sortable-list'
@@ -119,6 +121,9 @@ function Fixture(): ReactElement {
       <div data-testid="labels" className="flex flex-col gap-2">
         <label htmlFor="cursor-name">Name</label>
         <Input id="cursor-name" placeholder="Name" />
+        <Field label="Compact rows">
+          <Switch aria-label="Compact rows" />
+        </Field>
         {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the wrapped control is a custom component the rule cannot see */}
         <label className="flex items-center gap-2">
           <Checkbox value="x" />
