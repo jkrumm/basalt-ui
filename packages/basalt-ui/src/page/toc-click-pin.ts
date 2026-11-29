@@ -43,6 +43,7 @@ const isEditable = (event: Event): boolean =>
     )
 
 /** The document-level events that mean the reader is about to scroll (or may have). */
+// key-listener: a key counts as the reader's own scroll intent, which releases a click pin; no command
 export const INTENT_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
 
 /**
