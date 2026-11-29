@@ -16,7 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
  * checkboxMatrixVariants() // class string for a hand-built frame
  */
 export const checkboxMatrixVariants = cva(
-  'max-w-full overflow-x-auto rounded-card border border-border bg-background',
+  'max-w-full overflow-x-auto rounded-card border border-border',
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */

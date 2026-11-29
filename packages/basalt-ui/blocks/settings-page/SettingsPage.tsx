@@ -2,13 +2,13 @@ import {
   AppearanceSwitcher,
   FormActionRow,
   FormConfirmRow,
-  FormGroupRow,
   FormSection,
   useAppearance,
 } from 'basalt-ui/controls'
 import { useAppForm } from 'basalt-ui/form'
 import { InnerNav, Page, PageBar, SettingsLayout, SplitPage } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
+import { Lozenge } from 'basalt-ui/ui/badge'
 import { Button } from 'basalt-ui/ui/button'
 import { Checkbox } from 'basalt-ui/ui/checkbox'
 import { CheckboxMatrix } from 'basalt-ui/ui/checkbox-matrix'
@@ -203,32 +203,19 @@ function NotificationsPane(): ReactElement {
   )
 }
 
-const SCHEME_WORD = { light: 'Light', dark: 'Dark', auto: 'System' } as const
-const DENSITY_WORD = { dense: 'compact', normal: 'regular', comfortable: 'comfortable' } as const
-const FRAME_WORD = { panel: 'inset', flush: 'edge to edge' } as const
-
+/** The pane's rows are the switcher's own: theme, accent, density and layout, applied at once. */
 function AppearancePane({ accents }: { accents: readonly AccentName[] }): ReactElement {
   const { scheme, accent, density, frame } = useAppearance()
-  const summary = [
-    SCHEME_WORD[scheme],
-    accent ?? accents[0],
-    DENSITY_WORD[density ?? 'dense'],
-    FRAME_WORD[frame ?? 'panel'],
-  ]
-    .filter((word) => word !== undefined)
-    .join(', ')
+  const changed =
+    scheme !== 'auto' || accent !== undefined || density !== undefined || frame !== undefined
   return (
     <div data-shot="appearance" className="flex flex-col gap-10">
-      <FormSection title="Display" description="Kept in this browser, separate from the account.">
-        <FormGroupRow
-          id="row-appearance"
-          label="Theme and layout"
-          description="Theme, accent color, density and how the page meets the window."
-          summary={summary}
-          defaultOpen
-        >
-          <AppearanceSwitcher accents={accents} />
-        </FormGroupRow>
+      <FormSection
+        title="Display"
+        description="Kept in this browser, separate from the account."
+        badge={changed && <Lozenge>Customized</Lozenge>}
+      >
+        <AppearanceSwitcher accents={accents} />
       </FormSection>
     </div>
   )

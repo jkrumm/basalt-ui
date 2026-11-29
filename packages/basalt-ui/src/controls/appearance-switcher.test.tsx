@@ -21,16 +21,24 @@ afterEach(() => {
 describe('AppearanceSwitcher', () => {
   test('four rows: theme, accent, density, layout, each a named group', () => {
     const { getByRole } = render(<AppearanceSwitcher accents={['blue', 'violet', 'teal']} />)
-    for (const name of ['Theme', 'Accent color', 'Density', 'Layout'])
-      expect(getByRole('radiogroup', { name })).toBeTruthy()
+    expect(getByRole('radiogroup', { name: 'Accent color' })).toBeTruthy()
+    for (const name of ['Theme', 'Density', 'Layout'])
+      expect(getByRole('group', { name })).toBeTruthy()
+  })
+
+  test('density and layout say what the picked option does', () => {
+    setAppearance({ density: 'comfortable', frame: 'flush' })
+    const { getByText } = render(<AppearanceSwitcher />)
+    expect(getByText('40 px controls, room to tap.')).toBeTruthy()
+    expect(getByText('The page meets the window. Phones always do.')).toBeTruthy()
   })
 
   test('picking applies to <html> at once and is stored', () => {
     const { getByRole } = render(<AppearanceSwitcher accents={['blue', 'violet']} />)
-    fireEvent.click(getByRole('radio', { name: /Regular/ }))
-    fireEvent.click(getByRole('radio', { name: /Edge to edge/ }))
+    fireEvent.click(getByRole('button', { name: 'Regular' }))
+    fireEvent.click(getByRole('button', { name: 'Edge to edge' }))
     fireEvent.click(getByRole('radio', { name: 'Violet' }))
-    fireEvent.click(getByRole('radio', { name: 'Dark' }))
+    fireEvent.click(getByRole('button', { name: 'Dark' }))
     expect(ATTRS.map((a) => root().getAttribute(a))).toEqual(['dark', 'normal', 'flush', 'violet'])
     expect(JSON.parse(localStorage.getItem(APPEARANCE_KEY) ?? '{}')).toEqual({
       density: 'normal',
@@ -43,7 +51,7 @@ describe('AppearanceSwitcher', () => {
     setAppearance({ accent: 'violet', density: 'normal' })
     const { getByRole } = render(<AppearanceSwitcher accents={['blue', 'violet']} />)
     fireEvent.click(getByRole('radio', { name: 'Blue' }))
-    fireEvent.click(getByRole('radio', { name: /Compact/ }))
+    fireEvent.click(getByRole('button', { name: 'Compact' }))
     expect(root().hasAttribute('data-accent')).toBe(false)
     expect(root().hasAttribute('data-density')).toBe(false)
   })
@@ -64,7 +72,10 @@ describe('AppearanceSwitcher', () => {
 
   test('rows picks and orders the rows', () => {
     const { getAllByRole } = render(<AppearanceSwitcher rows={['density', 'scheme']} />)
-    expect(getAllByRole('radiogroup').map((g) => g.getAttribute('aria-labelledby'))).toHaveLength(2)
+    expect(getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual([
+      'Density',
+      'Theme',
+    ])
   })
 
   test('reset returns everything to the defaults and is disabled when nothing is chosen', async () => {

@@ -77,8 +77,8 @@ function Marker({ index, status }: { index: number; status: Status }): ReactElem
       className={cn(
         'inline-flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium tabular-nums',
         status === 'done' && 'border-brand-fill bg-brand-fill text-on-brand',
-        status === 'current' && 'border-brand bg-background text-brand ring-2 ring-brand/25',
-        status === 'upcoming' && 'border-input bg-background text-muted-foreground',
+        status === 'current' && 'border-brand bg-field text-brand ring-2 ring-brand/25',
+        status === 'upcoming' && 'border-input bg-field text-muted-foreground',
       )}
     >
       {status === 'done' ? <Check /> : index + 1}

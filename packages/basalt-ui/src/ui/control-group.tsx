@@ -69,13 +69,13 @@ export const inputGroupVariants = cva(
 )
 
 /**
- * The `InputAddon` cva table: a text cell on the field's edge, on the inset surface, at control height.
+ * The `InputAddon` cva table: a text cell on the field's edge, at control height, with no fill of its own.
  *
  * @example
  * inputAddonVariants({ size: 'sm' })
  */
 export const inputAddonVariants = cva(
-  'inline-flex items-center rounded-ctrl border border-input bg-inset text-muted-foreground whitespace-nowrap select-none',
+  'inline-flex items-center rounded-ctrl border border-input text-muted-foreground whitespace-nowrap select-none',
   {
     variants: {
       size: {

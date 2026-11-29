@@ -302,10 +302,11 @@ export function FormGroupRow({
           )}
           <Chevron />
         </CollapsibleTrigger>
-        <CollapsibleContent keepMounted hiddenUntilFound>
+        {/* The panel clips for its height animation: 4 px of room keeps a row's focus ring whole. */}
+        <CollapsibleContent keepMounted hiddenUntilFound className="-mx-1 data-open:-mb-1">
           <div
             data-slot="form-group-row-panel"
-            className="mt-3.5 flex min-w-0 flex-col border-t border-border *:min-w-0 *:border-b *:border-border *:py-3 *:last:border-b-0 *:last:pb-0"
+            className="mx-1 mt-3.5 mb-1 flex min-w-0 flex-col border-t border-border *:min-w-0 *:border-b *:border-border *:py-3 *:last:border-b-0 *:last:pb-0"
           >
             <FormFieldLayoutContext value="row">{children}</FormFieldLayoutContext>
           </div>

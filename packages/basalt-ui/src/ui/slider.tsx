@@ -19,7 +19,7 @@ export const sliderVariants = cva(
 // is a 24 px control. The drawn ring is its `::before` at 16 px, and takes the focus outline from the
 // input. Base UI positions the thumb, so the class list sets no `position`.
 const THUMB =
-  'block size-6 cursor-grab transition-colors before:absolute before:top-1/2 before:left-1/2 before:size-4 before:-translate-1/2 before:rounded-full before:border-2 before:border-brand-fill before:bg-background before:shadow-raised before:transition-colors pointer-coarse:size-11 has-focus-visible:before:outline-2 has-focus-visible:before:outline-offset-2 has-focus-visible:before:outline-brand active:cursor-grabbing data-disabled:cursor-not-allowed'
+  'block size-6 cursor-grab transition-colors before:absolute before:top-1/2 before:left-1/2 before:size-4 before:-translate-1/2 before:rounded-full before:border-2 before:border-brand-fill before:bg-field before:shadow-raised before:transition-colors pointer-coarse:size-11 has-focus-visible:before:outline-2 has-focus-visible:before:outline-offset-2 has-focus-visible:before:outline-brand active:cursor-grabbing data-disabled:cursor-not-allowed'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const sliderParts = ['slider'] as const

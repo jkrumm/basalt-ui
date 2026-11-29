@@ -148,7 +148,7 @@
   "Waterfall": "basalt-ui:apps/playground/src/routes/charts.tsx (a quarter's operating income bridge)",
   "WizardDialog": "basalt-ui:apps/playground/src/routes/kit/forms/-contract-wizard.tsx",
   "useAppForm": "basalt-ui:apps/playground/src/routes/kit/forms/-create-service.tsx",
-  "useAppearance": "basalt-ui:packages/basalt-ui/blocks/settings-page/SettingsPage.tsx (the Appearance row's summary)",
+  "useAppearance": "basalt-ui:packages/basalt-ui/blocks/settings-page/SettingsPage.tsx (the Appearance pane's Customized badge)",
   "withForm": "basalt-ui:apps/playground/src/routes/kit/forms/-steps-form.tsx",
   "basaltAstro": "basalt-ui:apps/marketing/astro.config.mjs",
   "ASTRO_PARTS": "basalt-ui:packages/basalt-ui/src/cli/doctor/install.ts (doctor's site profile map; basaltAstro() fails a build on its required parts outside an island)",
