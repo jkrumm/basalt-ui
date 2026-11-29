@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
+import { stockOf, stockValueOf } from '../../../../packages/basalt-ui/blocks/list-page/model'
 
 /**
  * The reference pages' one domain: a parts inventory with its suppliers, purchase orders and notes, on a
@@ -423,9 +424,6 @@ const PART_SEEDS: readonly PartSeed[] = [
   ],
 ]
 
-const stockOf = (onHand: number, reorderAt: number): Stock =>
-  onHand === 0 ? 'out' : onHand < reorderAt ? 'low' : 'in-stock'
-
 export const PARTS: readonly Part[] = PART_SEEDS.map(
   ([sku, name, category, supplierId, onHand, reorderAt, unitCost, tags, plan, due], i) => ({
     id: sku.toLowerCase(),
@@ -441,7 +439,7 @@ export const PARTS: readonly Part[] = PART_SEEDS.map(
     onHand,
     reorderAt,
     unitCost,
-    value: Math.round(onHand * unitCost * 100) / 100,
+    value: stockValueOf(onHand, unitCost),
     nextDelivery: dayAt(due),
     bin: `${['A', 'B', 'C', 'D'][i % 4]}-${String(10 + ((i * 7) % 40)).padStart(2, '0')}`,
   }),
