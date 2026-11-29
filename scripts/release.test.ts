@@ -227,7 +227,16 @@ function runIn(dir: string, ghBody: string, body: string, ...args: string[]): Ru
   return run(`cd "$1"; shift; gh() { ${ghBody}; }; ${body}`, dir, ...args)
 }
 
-const ghRun = (status: string, conclusion: string) => `echo '${status}/${conclusion}'`
+/** One run as `gh run list --json event,status,conclusion,headSha,displayTitle` prints it. */
+const ciRun = (event: string, status: string, conclusion: string, sha: string, title = 'CI') => ({
+  event,
+  status,
+  conclusion,
+  headSha: sha,
+  displayTitle: title,
+})
+/** a gh stub that prints these runs as JSON */
+const ghRuns = (...runs: ReturnType<typeof ciRun>[]) => `echo '${JSON.stringify(runs)}'`
 
 describe('ci_green', () => {
   const repo = repoWith([
@@ -235,24 +244,44 @@ describe('ci_green', () => {
     ['fix: head', 'b.txt'],
     ['chore: release 1.0.0 [skip ci]', 'c.txt'],
   ])
+  const head = Bun.spawnSync(['git', 'rev-parse', 'HEAD~1'], { cwd: repo.dir })
+    .stdout.toString()
+    .trim()
+  const other = 'f'.repeat(40)
+  const dispatch = `gh workflow run ci.yml --ref master -f sha=${head}`
 
-  it('passes on a completed/success run of the newest non-release commit', () => {
-    const result = runIn(repo.dir, ghRun('completed', 'success'), 'ci_green master')
+  it('passes on a completed/success push run of the newest non-release commit', () => {
+    const result = runIn(
+      repo.dir,
+      ghRuns(ciRun('push', 'completed', 'success', head)),
+      'ci_green master',
+    )
     expect(result.exitCode).toBe(0)
   })
 
-  it('asks gh for the non-release head, skipping the [skip ci] release commit', () => {
-    const head = Bun.spawnSync(['git', 'rev-parse', 'HEAD~1'], {
-      cwd: repo.dir,
-    })
-      .stdout.toString()
-      .trim()
+  it('passes on a dispatched full run whose title names the head', () => {
+    const runs = ghRuns(
+      ciRun('push', 'completed', 'cancelled', head),
+      // a dispatch runs on the branch tip, the release commit, so only its title names the head
+      ciRun('workflow_dispatch', 'completed', 'success', other, `CI full run of ${head}`),
+    )
+    expect(runIn(repo.dir, runs, 'ci_green master').exitCode).toBe(0)
+  })
+
+  it('asks gh for the CI workflow of the branch and reads the non-release head, skipping the [skip ci] release commit', () => {
     // the function discards gh's stderr, so the stub records its arguments in a file
-    runIn(repo.dir, `echo "$*" > gh-args; ${ghRun('completed', 'success')}`, 'ci_green master')
+    runIn(
+      repo.dir,
+      `echo "$*" > gh-args; ${ghRuns(ciRun('push', 'completed', 'success', head))}`,
+      'ci_green master',
+    )
     const args = readFileSync(join(repo.dir, 'gh-args'), 'utf8')
-    expect(args).toContain(`--commit ${head}`)
     expect(args).toContain('--workflow CI')
-    expect(args).toContain('--event push')
+    expect(args).toContain('--branch master')
+    expect(
+      runIn(repo.dir, ghRuns(ciRun('push', 'completed', 'success', other)), 'ci_green master')
+        .exitCode,
+    ).toBe(1)
   })
 
   it.each<[string, string]>([
@@ -260,17 +289,55 @@ describe('ci_green', () => {
     ['completed', 'cancelled'],
     ['in_progress', ''],
     ['queued', ''],
-  ])('refuses a %s/%s run', (status, conclusion) => {
-    const result = runIn(repo.dir, ghRun(status, conclusion), 'ci_green master')
+  ])('refuses a %s/%s push run', (status, conclusion) => {
+    const result = runIn(
+      repo.dir,
+      ghRuns(ciRun('push', status, conclusion, head)),
+      'ci_green master',
+    )
     expect(result.exitCode).toBe(1)
     expect(result.stderr).toContain(`'${status}/${conclusion}'`)
-    expect(result.stderr).toContain('green CI')
+    expect(result.stderr).toContain('green full CI run')
   })
 
-  it('refuses when there is no run for the commit', () => {
+  it('refuses a head whose push run never ran, and names the dispatch that runs the full suite on it', () => {
+    const result = runIn(
+      repo.dir,
+      ghRuns(ciRun('push', 'completed', 'success', other)),
+      'ci_green master',
+    )
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain("'no run'")
+    expect(result.stderr).toContain(dispatch)
+  })
+
+  it('refuses a head whose push run was replaced while it waited, and names the dispatch', () => {
+    const result = runIn(
+      repo.dir,
+      ghRuns(ciRun('push', 'completed', 'cancelled', head)),
+      'ci_green master',
+    )
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain("'completed/cancelled'")
+    expect(result.stderr).toContain('replaced while it waited')
+    expect(result.stderr).toContain(dispatch)
+  })
+
+  it("does not take a pull request's selected run for the full suite", () => {
+    const result = runIn(
+      repo.dir,
+      ghRuns(ciRun('pull_request', 'completed', 'success', head)),
+      'ci_green master',
+    )
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain("'no run'")
+  })
+
+  it('refuses when there is no run at all', () => {
     const result = runIn(repo.dir, 'true', 'ci_green master')
     expect(result.exitCode).toBe(1)
     expect(result.stderr).toContain("'no run'")
+    expect(result.stderr).toContain(dispatch)
   })
 
   it('refuses when gh fails', () => {
@@ -280,11 +347,17 @@ describe('ci_green', () => {
   })
 
   it('refuses without a branch', () => {
-    expect(runIn(repo.dir, ghRun('completed', 'success'), 'ci_green').exitCode).toBe(1)
+    expect(
+      runIn(repo.dir, ghRuns(ciRun('push', 'completed', 'success', head)), 'ci_green').exitCode,
+    ).toBe(1)
   })
 
   it('refuses when origin/<branch> does not exist', () => {
-    const result = runIn(repo.dir, ghRun('completed', 'success'), 'ci_green nope')
+    const result = runIn(
+      repo.dir,
+      ghRuns(ciRun('push', 'completed', 'success', head)),
+      'ci_green nope',
+    )
     expect(result.exitCode).toBe(1)
     expect(result.stderr).toContain('no non-release commit')
   })
