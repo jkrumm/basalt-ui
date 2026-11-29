@@ -15,6 +15,13 @@
  * `:where()` keeps the pointer and arrow rules at zero specificity, the arrow rule after the pointer rule so it
  * wins; the disabled rule is one class level above both so it beats them whichever comes first.
  */
+/* A label names what a click on it changes: the arrow, until the pointer rule below finds a checkbox, radio, switch
+   or file input it toggles (inside it, or beside it in a `Field` of one control: the label of a group names it and
+   toggles nothing). A text field's label stays on the arrow. */
+:where(label) {
+  cursor: default;
+}
+
 :where(
   button,
   details > summary:first-of-type,
@@ -39,6 +46,13 @@
     [role='radio']:not([aria-checked='true']),
     [role='switch']
   ),
+  [data-slot='field']:not(:has([role='radiogroup'], [role='group'])):has(
+      input:is([type='checkbox'], [type='file']),
+      [role='checkbox'],
+      [role='radio'],
+      [role='switch']
+    )
+    > label[for],
   input:is(
     [type='checkbox'],
     [type='radio'],
@@ -61,17 +75,7 @@
   input[type='radio']:checked,
   [aria-current='page'],
   [data-slot='segmented']:not([data-multiple]) [aria-pressed='true'],
-  summary:not(details > summary:first-of-type),
-  label:not(
-    :has(
-      button,
-      input:is([type='checkbox'], [type='file']),
-      input[type='radio']:not(:checked),
-      [role='checkbox'],
-      [role='radio']:not([aria-checked='true']),
-      [role='switch']
-    )
-  )
+  summary:not(details > summary:first-of-type)
 ) {
   cursor: default;
 }
