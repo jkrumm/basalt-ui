@@ -357,13 +357,17 @@ export function skipPlacements(): void {
 
 // ── formatter ignore ────────────────────────────────────────────────────────────────────────────
 
-/** What a formatter must not touch: the ledger, the managed agent files and both generated presets. */
-export const FORMATTER_IGNORE = [
+/**
+ * What a formatter must not touch: the ledger, the managed agent files and both generated presets. Read at
+ * call time: `presets` sits on an import cycle back to this module, so its constants are not yet bound
+ * when this one evaluates.
+ */
+const formatterIgnore = (): readonly string[] => [
   '.basalt/**',
   '.claude/**',
   OXLINT_PRESET_FILE,
   STYLELINT_PRESET_FILE,
-] as const
+]
 
 /**
  * The router plugin's generated tree under each declared root of an `app`: TanStack writes it with
@@ -383,7 +387,7 @@ function rootFormatterSettings(ctx: Ctx): Record<string, unknown> | null {
 }
 
 function ignoreFile(ctx: Ctx): void {
-  const ignored = [...FORMATTER_IGNORE, ...generatedTreeIgnores(ctx.args)]
+  const ignored = [...formatterIgnore(), ...generatedTreeIgnores(ctx.args)]
   const missing = (text: string): string[] =>
     ignored.filter((p) => !text.split('\n').some((line) => line.trim() === p))
   const prettier = readText(ctx.root, '.prettierignore')
