@@ -122,7 +122,8 @@ layout('FormField and FormRow', () => {
               ?.getBoundingClientRect().width ?? Infinity,
         )
         // Four 28 px discs and three 8 px gaps: 136 px. The 24 rem field is 384 px wide.
-        expect(width).toBeLessThan(200)
+        expect(width).toBeGreaterThan(130)
+        expect(width).toBeLessThan(142)
       })
 
       test('a row lays out by its own container: beside from the regular tier, stacked below', async () => {
