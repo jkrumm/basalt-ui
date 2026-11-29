@@ -30,11 +30,15 @@ export type KindName =
   | 'spark'
   | 'select'
   | 'actions'
-  | 'custom'
+  | 'cell'
 
 /** The kinds whose value is a date: a range filter compares calendar days and a group is one day. */
 export const isDayKind = (kind: string): boolean =>
   kind === 'date' || kind === 'relativeTime' || kind === 'countdown'
+
+/** A column whose value is a day: a date kind, or a `cell` over a `Date` with a range filter. */
+export const isDaySpec = (spec: { kind: string; day?: boolean }): boolean =>
+  isDayKind(spec.kind) || spec.day === true
 
 /** Logical alignment of a column's header and cells (`start`/`end` follow the writing direction). */
 export type Align = 'start' | 'end' | 'center'
@@ -125,10 +129,21 @@ export type KindSpec<T> = {
    */
   search?: (row: T, format: Format, now: number) => string
   /**
-   * `custom` with `filter: 'text'`: the text the column filter matches (its `search`). The accessor
-   * keeps `value`, the sort value, so an absent one sorts last; only the filter reads this.
+   * `cell` with `filter: 'text'` or `'multi'`: the text the column filter matches (its `text`). The
+   * accessor keeps `value`, the sort value, so an absent one sorts last; only the filter reads this.
    */
   filterText?: (row: T) => string
+  /**
+   * What the cell shows of a row, for export and the phone card: `cell` sets it from its `text`; the
+   * other kinds read the first line of `search`.
+   */
+  text?: (row: T, format: Format, now: number) => string
+  /** `cell` with `group: true`: a reader may group by it, under its `text`. Absent: the kind's default. */
+  groupable?: boolean
+  /** `cell` over a `Date` with a range filter: the filter compares calendar days in the table's zone. */
+  day?: boolean
+  /** `cell`: the words of one stored value, which the checklist of a multi filter counts and lists. */
+  valueText?: (value: unknown) => string
   /** `null` for `actions`: never hidden by a tier. */
   priority: Priority | null
   pin: 'start' | 'end' | null
@@ -174,7 +189,7 @@ export type KindDefaults = {
   minCh: number
   /**
    * The width the grid look draws the column at, in `ch`, never below its floor: the grid scrolls
-   * sideways instead of shrinking a column to its content. `null` keeps the floor (`custom`, `actions`).
+   * sideways instead of shrinking a column to its content. `null` keeps the floor (`cell`, `actions`).
    */
   gridCh: number | null
   /**
@@ -421,19 +436,32 @@ export const KIND_DEFAULTS: Readonly<Record<KindName, KindDefaults>> = {
     gridCh: null,
     capCh: null,
   },
-  custom: {
+  cell: {
     align: 'start',
     numerals: 'proportional',
     wrap: false,
     width: { ch: 12, flex: false },
     sort: 'declared',
-    card: [],
-    priority: null,
+    card: ['meta'],
+    priority: 2,
     groupable: false,
     minCh: 4,
     gridCh: null,
     capCh: null,
   },
+}
+
+/**
+ * What a cell shows of a row in words, for export and the phone card: an own cell's `text`, an
+ * entity's name, a select's value, else the first line of the search text (shown, then stored).
+ */
+export function shownText<T>(spec: KindSpec<T>, row: T, format: Format, now: number): string {
+  if (spec.text !== undefined) return spec.text(row, format, now)
+  const raw = spec.value(row)
+  // An entity's search leads with its sub line, a select's with the control's name: both show the value.
+  if (spec.kind === 'entity' || spec.kind === 'select')
+    return raw === null || raw === undefined ? '' : String(raw)
+  return (spec.search?.(row, format, now) ?? '').split('\n')[0] ?? ''
 }
 
 /** The spec behind a built column; read through `specOf`, never off the object by a caller. */

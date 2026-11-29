@@ -252,7 +252,7 @@ function generate(seed: number): { inputs: PlanInput[]; visibility: Record<strin
       'hidden',
     ] as const)
     const card =
-      kind === 'custom'
+      kind === 'cell'
         ? [declared]
         : next() < 0.2 && kind !== 'actions'
           ? [declared, ...d.card]
@@ -260,7 +260,7 @@ function generate(seed: number): { inputs: PlanInput[]; visibility: Record<strin
     const priority =
       kind === 'actions'
         ? null
-        : kind === 'custom' || next() < 0.3
+        : kind === 'cell' || next() < 0.3
           ? pick([1, 2, 3] as const)
           : d.priority
     const id = `c${i}`

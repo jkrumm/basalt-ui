@@ -328,17 +328,14 @@ describe('a spark total', () => {
 })
 
 describe('header help', () => {
-  test('every kind carries it, a custom column too', () => {
-    const plain = specOf(
-      c.custom('note', { render: () => null, sortValue: () => 0, card: 'meta', priority: 2 }),
-    )
+  test('every kind carries it, an own cell too', () => {
+    const plain = specOf(c.cell('note', { value: () => 0, text: String, render: () => null }))
     const helped = specOf(
-      c.custom('note', {
+      c.cell('note', {
         help: 'What the note says',
+        value: () => 0,
+        text: String,
         render: () => null,
-        sortValue: () => 0,
-        card: 'meta',
-        priority: 2,
       }),
     )
     expect(helped.help).toBe('What the note says')

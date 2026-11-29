@@ -1,7 +1,7 @@
 ---
 name: col
 use when: 'declaring the columns of a v3 data table: each column is a kind (`entity`, `money`, `status`, ...)'
-never when: 'the table is static with no sort, filter, page or selection (use `ui/table`), or a cell needs free markup (`custom` is the one counted escape)'
+never when: 'the table is static with no sort, filter, page or selection (use `ui/table`), or a cell needs free markup (`cell` is the counted seam for a value no kind fits)'
 subpath: basalt-ui/table
 peers: ['@base-ui/react', '@tanstack/react-table']
 slots: []
@@ -30,7 +30,7 @@ col<T>(): Col<T>
     link(key: KeysOf<T, string>, o?: LinkOptions<T> | undefined): KindColumn<T>
     text(key: KeysOf<T, string>, o?: TextOptions): KindColumn<T>
     number(key: KeysOf<T, number>, o?: NumberOptions<T> | undefined): KindColumn<T>
-    money(key: KeysOf<T, number>, o: MoneyOptions): KindColumn<T>
+    money(key: KeysOf<T, number>, o: MoneyOptions<T>): KindColumn<T>
     date(key: KeysOf<T, string | number | Date>, o?: DateOptions<T> | undefined): KindColumn<T>
     relativeTime(key: KeysOf<T, string | number | Date>, o?: RelativeTimeOptions<T> | undefined): KindColumn<T>
     status<const O extends string>(key: KeysOf<T, string>, o: StatusOptions<O, T>): KindColumn<T>
@@ -41,7 +41,7 @@ col<T>(): Col<T>
     spark(id: string, o: SparkOptions<T>): KindColumn<T>
     select(key: KeysOf<T, string>, o: SelectOptions<T>): KindColumn<T>
     actions<const A extends readonly Action<T>[]>(actions: A & CheckedChords<A>, o?: { header?: string; }): KindColumn<T>
-    custom(id: string, o: CustomOptions<T>): KindColumn<T>
+    cell<const F extends CellFilterName | undefined = undefined, P extends DateRangeLike | undefined = undefined, A extends Aggregate = never, V extends CellValueFor<F, P, A> = CellValueFor<F, P, A>>(id: string, o: CellOptions<T, V, F, P, A>): KindColumn<T>
     codec<const M extends Readonly<Record<string, CodecKind>>>(kinds: M, o?: CodecOptions): TableSchema<M>
 
   EntityOptions<T>:
@@ -179,8 +179,9 @@ col<T>(): Col<T>
     of?: (row: T) => number | null  // The whole the value is a part of: the cell writes `11/12`, sorts and range-filters by the share (0 to 1), and takes no `footer`
     warnBelow?: number  // With `of`: a share below this is drawn in the warn ink (`1`: anything under full)
     badBelow?: number  // With `of`: a share below this is drawn in the bad ink
+    sub?: (row: T) => string | null  // A muted second line under the figure (`85% of budget`, `+4.2% vs last week`); the phone card keeps the figure
 
-  MoneyOptions:
+  MoneyOptions<T>:
     header?: string  // Header text
     id?: string  // Column id when it differs from the key (two columns over one field)
     priority?: Priority  // What survives a narrow tier: 1 always, 2 reduced and up, 3 full only
@@ -192,6 +193,7 @@ col<T>(): Col<T>
     filter?: "range"
     bounds?: readonly [number, number]
     currency: string
+    sub?: (row: T) => string | null  // A muted second line under the figure (`85% of $77.5K`); the phone card keeps the figure
     digits?: number  // Fraction digits of the figure (`0` writes whole euros); default: the currency's own (2 for EUR, 0 for JPY)
 
   DateOptions<T>:
@@ -313,19 +315,23 @@ col<T>(): Col<T>
     commit: (row: T, value: string) => unknown
     filter?: "multi"
 
-  CustomOptions<T>:
-    // either search or neither
+  CellOptions<T, V, F, P, A>:
+    value: (row: T) => V | null
+    text: (value: NoInfer<V>) => string  // What the cell says in words: required, so no reader loses the column
+    render: (value: NoInfer<V>, row: T, env: CellEnv) => ReactNode
+    sort?: false | CellSortName | ((a: NoInfer<V>, b: NoInfer<V>) => number)  // Default: a number or a `Date` by value, anything else by its `text`
+    filter?: F  // `range` compiles for a `number` value, or a `Date` one with `picker`
+    bounds?: F extends "range" ? readonly [number, number] : never  // A number range's scale: the editor adds a two-thumb slider over it
+    picker?: P  // A day range's picker (`DateRangePicker` from `basalt-ui/ui/date-picker`), passed by value
+    aggregate?: { fn: A; draw?: (value: number, env: CellEnv) => string; }  // The reduce over a `number` value: the footer prints `fn`, the reader may pick another, and a group row reduces its rows
+    group?: boolean  // A reader may group the rows by this column, under its `text`
     header?: string
-    headerIcon?: IconComponent  // An icon drawn before the header text
-    help?: string  // What the column answers: one mark after the header label opens it as a hint
-    render: (row: T, env: CellEnv) => ReactNode
-    sortValue: (row: T) => string | number | null  // Required: the value the column sorts by
-    card: CardSlot  // Required: where the column sits in a card
-    priority: Priority  // Required: what survives a narrow tier
+    headerIcon?: IconComponent  // An icon drawn before the header text, where header icons are on
+    help?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
+    card?: CardSlot  // First choice of card slot
+    priority?: Priority  // What survives a narrow tier: 1 always, 2 reduced and up, 3 full only
     width?: number  // Width in `ch`
     align?: Align
-    search?: (row: T) => string | null
-    filter?: "text"  [with search]  // A text filter over `search`
 
   CodecOptions:
     defaults?: Partial<TableRequest>
@@ -334,7 +340,7 @@ col<T>(): Col<T>
 
 `Tone` import from `basalt-ui/cards`: `import type { Tone } from 'basalt-ui/cards'`.
 
-`Action`, `Aggregate`, `CardSlot`, `CodecKind`, `CodecOptions`, `DateRangeLike`, `KindColumn`, `Priority`, `TableRequest`, `TableSchema` import from `basalt-ui/table`: `import type { Action, Aggregate, CardSlot, CodecKind, CodecOptions, DateRangeLike, KindColumn, Priority, TableRequest, TableSchema } from 'basalt-ui/table'`.
+`Action`, `Aggregate`, `CardSlot`, `CellOptions`, `CodecKind`, `CodecOptions`, `DateRangeLike`, `KindColumn`, `Priority`, `TableRequest`, `TableSchema` import from `basalt-ui/table`: `import type { Action, Aggregate, CardSlot, CellOptions, CodecKind, CodecOptions, DateRangeLike, KindColumn, Priority, TableRequest, TableSchema } from 'basalt-ui/table'`.
 
 `Box`, `IconComponent`, `LinkHref` import from `basalt-ui`: `import type { Box, IconComponent, LinkHref } from 'basalt-ui'`.
 

@@ -17,6 +17,8 @@
   "Callout": "argo:apps/dashboard/src/features/models/slots-list.tsx",
   "CardGrid": "argo:apps/dashboard/src/routes/garmin-health.tsx",
   "CartesianChart": "argo:apps/dashboard/src/features/garmin-health/charts/fitness-trends-chart.tsx",
+  "CellMeta": "basalt-ui:apps/playground/src/routes/kit/cells.tsx (the channel own cell: a medium with its icon and the market on one line)",
+  "CellStack": "basalt-ui:apps/playground/src/routes/kit/cells.tsx (revenue over its change, spend over its share of budget, an account over its meta line)",
   "ChainView": "basalt-ui:apps/playground/src/routes/kit/chain.tsx",
   "ChartCard": "argo:apps/dashboard/src/features/usage-tracking/charts/cache-hit-ratio.tsx",
   "chartCursor": "weatherorb:apps/web/src/map/point/meteogram.tsx",

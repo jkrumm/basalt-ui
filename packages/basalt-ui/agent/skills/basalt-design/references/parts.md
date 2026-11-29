@@ -78,6 +78,8 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 ## Show many records with columns
 
 - `BulkBar` (`basalt-ui/table`): a bespoke layout places a table's bulk bar itself, or a list that is not a table (a mailbox, a card grid) acts on a selection
+- `CellMeta` (`basalt-ui/table`): the `render` of a `c.cell` draws a few short facts of one value on one line, an icon allowed
+- `CellStack` (`basalt-ui/table`): the `render` of a `c.cell` draws a value with a second line: a figure over its change or its share, a name over a meta line
 - `DataTable` (`basalt-ui/table`): a page lists records that sort, filter, page, select or open in a detail
 - `DataTableBody` (`basalt-ui/table`): a bespoke layout draws the table body itself, inside the `DataTable` scroller
 - `TablePager` (`basalt-ui/table`): a bespoke layout draws the pager apart from the `DataTable` scroller

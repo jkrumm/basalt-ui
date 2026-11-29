@@ -94,13 +94,14 @@ const n = col<Cycle>()
 
 function Nine(): ReactElement {
   const wide = (key: keyof Cycle, header: string) =>
-    n.custom(key, {
+    n.cell(key, {
       header,
       priority: 2,
       card: 'meta',
       width: 40,
-      sortValue: (r) => r[key],
-      render: (r) => r[key],
+      value: (r) => r[key],
+      text: String,
+      render: (v) => v,
     })
   const table = useDataTable<Cycle>({
     id: 'plan-nine',

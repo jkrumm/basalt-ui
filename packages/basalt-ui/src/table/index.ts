@@ -10,6 +10,10 @@
 
 // The kind column factory (docs/v3/concepts/data-table.md section 5).
 export { col } from './core/kinds'
+export type { CellOptions } from './core/kinds'
+// The parts an own cell (`c.cell`) draws with.
+export { CellMeta, CellStack } from './core/cell-parts'
+export type { CellMetaItem, CellMetaProps, CellStackProps } from './core/cell-parts'
 export { DataTable } from './parts/data-table'
 export { useDataTable } from './use-data-table'
 

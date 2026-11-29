@@ -54,12 +54,15 @@ export type TableCodecOptions = {
 export const MAX_PAGE_SIZE = 1000
 
 const NUMERIC_KINDS: ReadonlySet<string> = new Set(['number', 'money', 'delta', 'meter'])
-const DATE_KINDS: ReadonlySet<string> = new Set(['date', 'relativeTime', 'countdown'])
+const DATE_KINDS: ReadonlySet<string> = new Set(['date', 'relativeTime', 'countdown', 'cell:days'])
 
 /** The operator of a column's kind, `null` for a kind that has no `f.<col>`. */
 export function filterOpOf(kind: string): FilterOp | null {
-  if (kind === 'entity' || kind === 'text' || kind === 'link') return 'contains'
-  if (kind === 'status' || kind === 'select' || kind === 'boolean') return 'anyOf'
+  if (kind === 'entity' || kind === 'text' || kind === 'link' || kind === 'cell:text')
+    return 'contains'
+  if (kind === 'status' || kind === 'select' || kind === 'boolean' || kind === 'cell:multi')
+    return 'anyOf'
+  if (kind === 'cell:range') return 'range'
   if (kind === 'person' || kind === 'tags') return 'anyOf'
   if (NUMERIC_KINDS.has(kind) || DATE_KINDS.has(kind)) return 'range'
   return null
@@ -113,9 +116,12 @@ function canonicalValues(kind: string, op: FilterOp, values: readonly unknown[])
   return kept.length > 0 ? kept : null
 }
 
+/** Whether a kind sorts; an own cell (`cell`, `cell:*`) sorts unless its column turns it off. */
 const sortable = (kind: string): boolean =>
-  Object.hasOwn(KIND_DEFAULTS, kind) &&
-  KIND_DEFAULTS[kind as keyof typeof KIND_DEFAULTS].sort !== null
+  kind === 'cell' ||
+  kind.startsWith('cell:') ||
+  (Object.hasOwn(KIND_DEFAULTS, kind) &&
+    KIND_DEFAULTS[kind as keyof typeof KIND_DEFAULTS].sort !== null)
 
 // ---- Scalars and lists --------------------------------------------------------------------
 

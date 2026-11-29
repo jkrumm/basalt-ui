@@ -26,11 +26,21 @@
       "id": "tb-createColumnHelper",
       "kind": "replace",
       "from": "basalt-ui/table#createColumnHelper (and meta.kind)",
-      "to": "col<T>() from basalt-ui/table: c.entity, c.text, c.number, c.money, c.date, c.relativeTime, c.countdown, c.person, c.people, c.tags, c.link, c.title, c.status, c.delta, c.meter, c.boolean, c.spark, c.select, c.actions, c.custom",
+      "to": "col<T>() from basalt-ui/table: c.entity, c.text, c.number, c.money, c.date, c.relativeTime, c.countdown, c.person, c.people, c.tags, c.link, c.title, c.status, c.delta, c.meter, c.boolean, c.spark, c.select, c.actions, c.cell",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "a kind decides alignment, numerals, width, sort, filter and card slot, so meta.align, numeral and statusColor go; a free cell becomes c.custom, which must declare sortValue, card and priority",
+      "note": "a kind decides alignment, numerals, width, sort, filter and card slot, so meta.align, numeral and statusColor go; a free cell becomes c.cell, which must declare value, text and render",
       "verify": "tsc: a raw column is not assignable to KindColumn"
+    },
+    {
+      "id": "tb-col-custom",
+      "kind": "replace",
+      "from": "basalt-ui/table#col.custom",
+      "to": "c.cell(id, { value, text, render }) on col<T>() from basalt-ui/table",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "sortValue becomes value, the one the engine reads; search becomes the required text, which search, export, the phone card, the text and multi filters and a group row read; render takes (value, row, env); card and priority are optional (meta, 2); filter adds multi and range, and aggregate and group are new. Counted against its own cells ceiling (12) in .basalt/budget.json. No alias, so a stale c.custom is a type error",
+      "verify": "tsc: c.custom does not exist on col<T>(); basalt-ui lint --stats prints the cells count"
     },
     {
       "id": "tb-manual-server",

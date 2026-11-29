@@ -124,13 +124,21 @@ export const rows: readonly RowDef[] = [
     // 236400 -> 237700 (Issue 3297): 237368 B measured; the detail host opens a record drawer (a modeless snapped sheet, or Peek's drawer) and the sheet's fit before paint.
     // 237700 -> 239900 (Issue 3484): 239742 B measured; the corner panel and the unsaved-edits guard (its confirm, the row switch) in the detail host, and the live record body, a PageAside host included.
     // 239900 -> 242000 (Issue 3491): 241782 B measured; row actions register for the palette and their chords (`core/live-actions`), and the row menus print the chord per platform (`ChordKeys`).
-    ceiling: 242000,
+    // 242000 -> 242800 (Issue 3613): 242708 B measured; `c.cell`, the own-cell seam with its sort, filter, reduce, group and export text, and the CellStack and CellMeta parts.
+    ceiling: 242800,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 242000,
+      to: 242800,
+      consumer:
+        'the own-cells page (apps/playground/src/routes/kit/cells.tsx): three cells no kind draws sort, filter by range and by multi, group with a reduce, print a footer and export (Issue 3613)',
+      repo: 'basalt-ui',
+    },
     {
       from: 239900,
       to: 242000,

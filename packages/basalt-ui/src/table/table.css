@@ -1698,6 +1698,20 @@
     outline-offset: -2px;
   }
 
+  /* a virtual window holds one row size: a cell's second line follows its first */
+  [data-virtual] [data-slot='table-cell-stack'] {
+    display: block !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    & > * {
+      display: inline;
+    }
+    & > [data-slot='table-cell-stack-sub'] {
+      margin-inline-start: calc(var(--spacing) * 1.5);
+    }
+  }
+
   /* a long name wraps onto a second line in a table's column rather than end in an ellipsis; a mono id or time stays one line, and so does every name of a virtual table, whose window holds one row size */
   @container table not (max-width: 479.9px) {
     [data-below='480']:not([data-virtual]) [data-slot='table-entity-name']:not([data-monospace]) {

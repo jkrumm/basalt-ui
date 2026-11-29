@@ -229,17 +229,21 @@ describe('client filter and paging', () => {
     expect(text).not.toContain('yet')
   })
 
-  // A custom column whose text filter reads `search` keeps its sort on `sortValue`, absent last.
+  // An own cell whose text filter reads its `text` keeps its sort on the value, absent last.
   const custom = (): Options => {
     const c = col<Row>()
     return {
       columns: [
         c.text('name', { header: 'Name' }),
-        c.custom('amt', {
+        c.cell('amt', {
           header: 'Amt',
-          render: (r) => String(r.amount ?? ''),
-          sortValue: (r) => r.amount,
-          search: (r) => `team ${r.state}`,
+          value: (r) =>
+            r.amount === undefined || r.amount === null
+              ? undefined
+              : { amount: r.amount, team: r.state },
+          text: (v) => `team ${v.team}`,
+          render: (v) => String(v.amount),
+          sort: (a, b) => a.amount - b.amount,
           filter: 'text',
           card: 'meta',
           priority: 1,
@@ -248,7 +252,7 @@ describe('client filter and paging', () => {
     }
   }
 
-  test('a custom text column sorts on its sort value, an absent one last both ways', () => {
+  test('an own cell sorts on its comparator, an absent value last both ways', () => {
     const { unmount } = render(
       <Subject options={{ ...custom(), state: state({ sort: [{ id: 'amt', desc: false }] }) }} />,
     )
@@ -260,7 +264,7 @@ describe('client filter and paging', () => {
     expect(names()).toEqual(['Project 10', 'Project 1', 'Project 2'])
   })
 
-  test("a custom column's text filter matches its search text", () => {
+  test("an own cell's text filter matches its text", () => {
     render(
       <Subject
         options={{

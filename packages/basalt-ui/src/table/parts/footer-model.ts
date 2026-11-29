@@ -60,14 +60,14 @@ export function aggregate<T>(
 
 /**
  * What a reader may pick for a column's footer: every reduce on a numeric kind (`number`, `money`),
- * `count` on any other kind with a value, nothing on `actions`, `spark` and `custom`.
+ * `count` on any other kind with a value (an own cell without an `aggregate` included), nothing on
+ * `actions` and `spark`.
  */
 export function aggregatesOf<T>(
   spec: Pick<KindSpec<T>, 'kind' | 'footer' | 'drawTotal'>,
 ): readonly Aggregate[] {
   if (spec.footer !== undefined || spec.drawTotal !== undefined) return NUMERIC_AGGREGATES
-  if (spec.kind === 'actions' || spec.kind === 'spark' || spec.kind === 'custom')
-    return NO_AGGREGATES
+  if (spec.kind === 'actions' || spec.kind === 'spark') return NO_AGGREGATES
   return COUNT_ONLY
 }
 

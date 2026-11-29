@@ -46,6 +46,7 @@ import {
   isAbsent,
   toInstant,
 } from './kinds-cells'
+import { SubLine } from './cell-parts'
 import { KIND_DEFAULTS, KIND_SPEC } from './kinds-spec'
 import { KIND_ICONS } from './kind-icons'
 import type {
@@ -61,7 +62,7 @@ import type {
 } from './kinds-spec'
 
 export { checkSchema } from './kinds-codec'
-export type { CodecKind, CodecOptions, TableSchema } from './kinds-codec'
+export type { CellCodecKind, CodecKind, CodecOptions, TableSchema } from './kinds-codec'
 export { engineColumn } from './kinds-engine'
 export type { EngineColumn } from './kinds-engine'
 export { specOf } from './kinds-spec'
@@ -87,7 +88,7 @@ export type CommonOptions = {
   sortable?: false
   /**
    * The icon drawn before the header text (any component with the `IconComponent` shape), where header
-   * icons are on (the grid look, or `headerIcons: true`). Every kind but `custom` and `actions` has its own
+   * icons are on (the grid look, or `headerIcons: true`). Every kind but `cell` and `actions` has its own
    * by default; `false` draws none.
    */
   headerIcon?: IconComponent | false
@@ -232,11 +233,15 @@ export type NumberOptions<T = unknown> = CommonOptions &
     warnBelow?: number
     /** With `of`: a share below this is drawn in the bad ink. */
     badBelow?: number
+    /** A muted second line under the figure (`85% of budget`, `+4.2% vs last week`); the phone card keeps the figure. */
+    sub?: (row: T) => string | null | undefined
   }
-export type MoneyOptions = CommonOptions &
+export type MoneyOptions<T = unknown> = CommonOptions &
   FooterOption &
   RangeFilterOptions & {
     currency: string
+    /** A muted second line under the figure (`85% of $77.5K`); the phone card keeps the figure. */
+    sub?: (row: T) => string | null | undefined
     /** Fraction digits of the figure (`0` writes whole euros); default: the currency's own (2 for EUR, 0 for JPY). */
     digits?: number
   }
@@ -313,37 +318,78 @@ export type SparkOptions<T> = Omit<CommonOptions, 'id' | 'sortable'> & {
   value?: (row: T) => number | null | undefined
 }
 export type SelectOptions<T> = CommonOptions & SelectEdit<T> & { filter?: 'multi' }
-type CustomBase<T> = {
+/** A named sort of an own cell: figures and instants by value, words by their text. */
+export type CellSortName = 'basic' | 'alphanumeric' | 'datetime'
+
+/** The filter of an own cell: `text` and `multi` match what `text` writes, `range` its value. */
+export type CellFilterName = 'text' | 'multi' | 'range'
+
+/**
+ * The value an own cell's facets need: a range is over a `number` (a `Date` with a `picker`, compared
+ * by calendar day) and a reduce over a `number`. A value of another type is a compile error on `value`.
+ */
+export type CellValueFor<F, P, A> = (F extends 'range'
+  ? P extends DateRangeLike
+    ? Date
+    : number
+  : unknown) &
+  ([A] extends [never] ? unknown : number)
+
+/**
+ * An own cell, for a value no kind fits. The engine reads `value`; `text` is what search, the phone
+ * card, export, the text and multi filters and a group row read; `render` draws the cell from the
+ * same value. Draw with the shipped parts (`CellStack`, `CellMeta`, `ui/*`): the lint rules keep
+ * running inside `render`, so a bar, ring or tick sized by hand is still a finding. `F`, `P` and `A`
+ * are read off `filter`, `picker` and `aggregate.fn`; `V` off `value`, checked against them.
+ */
+export type CellOptions<
+  T,
+  V,
+  F extends CellFilterName | undefined = undefined,
+  P extends DateRangeLike | undefined = undefined,
+  A extends Aggregate = never,
+> = {
+  value: (row: T) => V | null | undefined
+  /** What the cell says in words: required, so no reader loses the column. */
+  text: (value: NoInfer<V>) => string
+  render: (value: NoInfer<V>, row: T, env: CellEnv) => ReactNode
+  /** Default: a number or a `Date` by value, anything else by its `text`. `false` turns sorting off. */
+  sort?: CellSortName | ((a: NoInfer<V>, b: NoInfer<V>) => number) | false
+  /** `range` compiles for a `number` value, or a `Date` one with `picker`. */
+  filter?: F
+  /** A number range's scale: the editor adds a two-thumb slider over it. */
+  bounds?: F extends 'range' ? readonly [number, number] : never
+  /** A day range's picker (`DateRangePicker` from `basalt-ui/ui/date-picker`), passed by value. */
+  picker?: P
+  /**
+   * The reduce over a `number` value: the footer prints `fn`, the reader may pick another, and a
+   * group row reduces its rows. `draw` writes the result (default: the number).
+   */
+  aggregate?: { fn: A; draw?: (value: number, env: CellEnv) => string }
+  /** A reader may group the rows by this column, under its `text`. */
+  group?: boolean
   header?: string
-  /** An icon drawn before the header text. */
+  /** An icon drawn before the header text, where header icons are on. */
   headerIcon?: IconComponent
-  /** What the column answers: one mark after the header label opens it as a hint. */
+  /** What the column answers, one or two sentences: one mark after the header label opens it as a hint. */
   help?: string
-  render: (row: T, env: CellEnv) => ReactNode
-  /** Required: the value the column sorts by. */
-  sortValue: (row: T) => string | number | null | undefined
-  /** Required: where the column sits in a card. */
-  card: CardSlot
-  /** Required: what survives a narrow tier. */
-  priority: Priority
+  /** First choice of card slot. Default `meta`. */
+  card?: CardSlot
+  /** What survives a narrow tier: 1 always, 2 reduced and up, 3 full only. Default 2. */
+  priority?: Priority
   /** Width in `ch`. Default 12. */
   width?: number
   align?: Align
 }
 
-/**
- * `search` is the text the table search and the card read for the column, and what `filter: 'text'`
- * matches; a `custom` without it is searched by its sort value, as before.
- */
-type CustomSearch<T> =
-  | {
-      search: (row: T) => string | null | undefined
-      /** A text filter over `search`. */
-      filter?: 'text'
-    }
-  | { search?: undefined; filter?: undefined }
-
-export type CustomOptions<T> = CustomBase<T> & CustomSearch<T>
+/** What the implementation reads: every facet at its widest. */
+type AnyCellOptions<T> = CellOptions<
+  T,
+  unknown,
+  CellFilterName | undefined,
+  DateRangeLike | undefined,
+  Aggregate
+>
 
 export type Col<T> = {
   entity(key: KeysOf<T, string>, o?: EntityOptions<T>): KindColumn<T>
@@ -361,7 +407,7 @@ export type Col<T> = {
   link(key: KeysOf<T, string>, o?: LinkOptions<T>): KindColumn<T>
   text(key: KeysOf<T, string>, o?: TextOptions): KindColumn<T>
   number(key: KeysOf<T, number>, o?: NumberOptions<T>): KindColumn<T>
-  money(key: KeysOf<T, number>, o: MoneyOptions): KindColumn<T>
+  money(key: KeysOf<T, number>, o: MoneyOptions<T>): KindColumn<T>
   date(key: KeysOf<T, string | number | Date>, o?: DateOptions<T>): KindColumn<T>
   relativeTime(key: KeysOf<T, string | number | Date>, o?: RelativeTimeOptions<T>): KindColumn<T>
   status<const O extends string>(key: KeysOf<T, string>, o: StatusOptions<O, T>): KindColumn<T>
@@ -377,8 +423,19 @@ export type Col<T> = {
     actions: A & CheckedChords<A>,
     o?: { header?: string },
   ): KindColumn<T>
-  /** The one counted escape: must declare `sortValue`, `card` and `priority`. */
-  custom(id: string, o: CustomOptions<T>): KindColumn<T>
+  /**
+   * An own cell, for a value no kind fits: typed from `value`, it sorts, filters, reduces, groups,
+   * exports and reads in the phone card like a kind. Counted by `lint --stats` (`cells`).
+   */
+  cell<
+    const F extends CellFilterName | undefined = undefined,
+    P extends DateRangeLike | undefined = undefined,
+    A extends Aggregate = never,
+    V extends CellValueFor<F, P, A> = CellValueFor<F, P, A>,
+  >(
+    id: string,
+    o: CellOptions<T, V, F, P, A>,
+  ): KindColumn<T>
   codec<const M extends Readonly<Record<string, CodecKind>>>(
     kinds: M,
     o?: CodecOptions,
@@ -434,11 +491,12 @@ const OPTION_KEYS: Readonly<
       'warnBelow',
       'badBelow',
       'age',
+      'sub',
     ],
     required: [],
   },
   money: {
-    allowed: [...COMMON, 'currency', 'digits', 'footer', 'filter', 'bounds'],
+    allowed: [...COMMON, 'currency', 'digits', 'footer', 'filter', 'bounds', 'sub'],
     required: ['currency'],
   },
   date: { allowed: [...COMMON, 'style', 'filter', 'picker', 'icon', 'mono'], required: [] },
@@ -463,21 +521,26 @@ const OPTION_KEYS: Readonly<
     required: ['label', 'options', 'commit'],
   },
   actions: { allowed: ['header'], required: [] },
-  custom: {
+  cell: {
     allowed: [
+      'value',
+      'text',
+      'render',
+      'sort',
+      'filter',
+      'bounds',
+      'picker',
+      'aggregate',
+      'group',
       'header',
       'headerIcon',
       'help',
-      'render',
-      'sortValue',
       'card',
       'priority',
       'width',
       'align',
-      'search',
-      'filter',
     ],
-    required: ['render', 'sortValue', 'card', 'priority'],
+    required: ['value', 'text', 'render'],
   },
 }
 
@@ -530,7 +593,7 @@ const FILTER_VALUES: Partial<Record<KindName, readonly string[]>> = {
   delta: ['range'],
   meter: ['range'],
   progress: ['range'],
-  custom: ['text'],
+  cell: ['text', 'multi', 'range'],
   date: ['range'],
   relativeTime: ['range'],
 }
@@ -585,8 +648,7 @@ function validate(kind: KindName, id: string, options: object | undefined): void
       'has "warnBelow" or "badBelow" and needs "of": the thresholds are shares of a whole',
     )
   }
-  if (kind === 'custom' && given['filter'] === 'text' && given['search'] === undefined)
-    fail(kind, id, 'has filter: "text" and needs the option "search" (the text the filter matches)')
+  if (kind === 'cell') validateCell(id, given)
   if (given['segments'] !== undefined && given['fraction'] === true)
     fail(kind, id, 'has "segments" and "fraction": a stacked meter writes its total')
   const bounds = given['bounds']
@@ -605,6 +667,54 @@ function validate(kind: KindName, id: string, options: object | undefined): void
   }
 }
 
+/** An own cell's width in `ch` when it names none, `KIND_DEFAULTS.cell`'s. */
+const CELL_CH = 12
+const CELL_SORTS: readonly string[] = ['basic', 'alphanumeric', 'datetime']
+const AGGREGATES: readonly string[] = ['sum', 'mean', 'min', 'max', 'count']
+
+/** The checks of `c.cell` a cast or an untyped caller can still reach. */
+function validateCell(id: string, given: Record<string, unknown>): void {
+  for (const key of ['value', 'text', 'render'] as const) {
+    if (typeof given[key] !== 'function') fail('cell', id, `needs "${key}" as a function`)
+  }
+  const sort = given['sort']
+  if (
+    sort !== undefined &&
+    sort !== false &&
+    typeof sort !== 'function' &&
+    !CELL_SORTS.includes(sort as string)
+  )
+    fail(
+      'cell',
+      id,
+      `got sort=${JSON.stringify(sort)}; expected ${CELL_SORTS.join(', ')}, a comparator or false`,
+    )
+  if (
+    given['filter'] !== 'range' &&
+    (given['bounds'] !== undefined || given['picker'] !== undefined)
+  )
+    fail('cell', id, 'has "bounds" or "picker" and needs filter: "range"')
+  if (given['bounds'] !== undefined && given['picker'] !== undefined)
+    fail('cell', id, 'has "bounds" and "picker": a range is over numbers or over days, never both')
+  if (given['picker'] !== undefined && typeof given['picker'] !== 'function')
+    fail(
+      'cell',
+      id,
+      'got a "picker" that is no component (DateRangePicker from basalt-ui/ui/date-picker)',
+    )
+  const aggregate = given['aggregate'] as { fn?: unknown; draw?: unknown } | undefined
+  if (aggregate !== undefined) {
+    if (!AGGREGATES.includes(aggregate.fn as string))
+      fail(
+        'cell',
+        id,
+        `got aggregate.fn=${JSON.stringify(aggregate.fn)}; expected one of ${AGGREGATES.join(', ')}`,
+      )
+    if (aggregate.draw !== undefined && typeof aggregate.draw !== 'function')
+      fail('cell', id, 'got an aggregate.draw that is no function')
+  }
+}
+
 /** The spec fields of a numeric range filter (`bounds` only with `filter: 'range'`). */
 function rangeFilter<T>(o: RangeFilterOptions | undefined): Partial<KindSpec<T>> {
   if (o?.filter !== 'range') return {}
@@ -614,6 +724,27 @@ function rangeFilter<T>(o: RangeFilterOptions | undefined): Partial<KindSpec<T>>
 /** The spec fields of a date range filter: the operator and the picker its editor draws. */
 function dateFilter<T>(o: DateFilterOptions | undefined): Partial<KindSpec<T>> {
   return o?.filter === 'range' ? { filter: 'range', picker: o.picker } : {}
+}
+
+/**
+ * The sort of an own cell: a comparator over its values, so a value of any shape sorts. Default: a
+ * number or a `Date` by value, anything else by its `text` with numeric collation (`Item 2` before
+ * `Item 10`). The engine puts an absent value last before the comparator sees it.
+ */
+function cellSort<T, V>(
+  sort: CellSortName | ((a: V, b: V) => number) | false | undefined,
+  text: (value: V) => string,
+): KindSpec<T>['sort'] {
+  if (sort === false) return null
+  if (typeof sort === 'function') return { compare: (a, b) => sort(a as V, b as V) }
+  if (sort !== undefined) return { fn: sort }
+  return {
+    compare: (a, b) => {
+      if (typeof a === 'number' && typeof b === 'number') return a - b
+      if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime()
+      return text(a as V).localeCompare(text(b as V), undefined, { numeric: true })
+    },
+  }
 }
 
 // ---- Building -----------------------------------------------------------------------------
@@ -643,7 +774,7 @@ type Base<T> = {
   draw: ((value: unknown, row: T, env: CellEnv) => ReactNode) | null
   /** What the cell shows of a present value, for search; the stored value is searched beside it. */
   text?: (value: unknown, row: T, format: Format, now: number) => string
-  /** Renders even when the value is absent (`spark`, `custom`). */
+  /** Renders even when the value is absent (`spark`). */
   always?: boolean
   extra?: Partial<KindSpec<T>>
 }
@@ -820,7 +951,7 @@ function keyed<T>(
  * missing from every phone card (`craft-6/hidden-column`).
  *
  * @useWhen declaring the columns of a v3 data table: each column is a kind (`entity`, `money`, `status`, ...)
- * @neverWhen the table is static with no sort, filter, page or selection (use `ui/table`), or a cell needs free markup (`custom` is the one counted escape)
+ * @neverWhen the table is static with no sort, filter, page or selection (use `ui/table`), or a cell needs free markup (`cell` is the counted seam for a value no kind fits)
  *
  * @example
  * const c = col<Booking>()
@@ -1076,7 +1207,7 @@ export function col<T>(): Col<T> {
             ? undefined
             : { at: value === null ? null : o.age.at(row), label: o.age.label },
       })
-      const draw = (v: unknown, row: T, env: CellEnv): ReactNode => {
+      const figure = (v: unknown, row: T, env: CellEnv): ReactNode => {
         const of = wholeOf(row)
         const present =
           typeof v === 'number' && Number.isFinite(v) && (whole === undefined || of !== null)
@@ -1110,6 +1241,9 @@ export function col<T>(): Col<T> {
         if (!slotted) return text
         return <FigureCell text={text} trend={trend} age={age} format={env.format} now={env.now} />
       }
+      const draw = (v: unknown, row: T, env: CellEnv): ReactNode => (
+        <SubLine sub={o?.sub?.(row)}>{figure(v, row, env)}</SubLine>
+      )
       return keyed<T>('number', key, o, draw, {
         header: (h) => withUnit(h, o?.unit),
         text: (v, row, format) => {
@@ -1139,8 +1273,11 @@ export function col<T>(): Col<T> {
         'money',
         key,
         o,
-        (v, _row, env) =>
-          typeof v === 'number' ? formatMoney(env.format, v, o.currency, o.digits) : String(v),
+        (v, row, env) => (
+          <SubLine sub={o.sub?.(row)}>
+            {typeof v === 'number' ? formatMoney(env.format, v, o.currency, o.digits) : String(v)}
+          </SubLine>
+        ),
         {
           header: (h) => withUnit(h, o?.currency),
           text: (v, _row, format) =>
@@ -1448,33 +1585,64 @@ export function col<T>(): Col<T> {
         extra: { actions },
       })
     },
-    custom: (id, o) => {
-      validate('custom', id, o)
-      const width = o?.width ?? KIND_DEFAULTS.custom.width
-      const text = o.search
-      const readText = text === undefined ? undefined : (row: T): string => text(row) ?? ''
+    cell: ((id: string, o: AnyCellOptions<T>) => {
+      validate('cell', id, o)
+      const read = (row: T): unknown => {
+        const v = o.value(row)
+        return isAbsent(v) ? undefined : v
+      }
+      const say = (row: T): string => {
+        const v = read(row)
+        return v === undefined ? '' : o.text(v)
+      }
+      const header = o.header ?? humanize(id)
+      const range = o.filter === 'range'
+      const day = range && o.picker !== undefined
+      const aggregate = o.aggregate
+      const total =
+        aggregate === undefined
+          ? undefined
+          : (n: number, env: CellEnv): string =>
+              aggregate.draw === undefined ? env.format.number(n) : aggregate.draw(n, env)
+      const width = floorOf({ ch: o.width ?? CELL_CH, flex: false }, header)
       return build<T>({
-        kind: 'custom',
+        kind: 'cell',
         id,
-        header: o?.header ?? humanize(id),
-        value: (row) => o.sortValue(row),
-        always: true,
-        draw: (_v, row, env) => o.render(row, env),
-        extra: {
-          ...(o.headerIcon !== undefined && { headerIcon: o.headerIcon }),
+        header,
+        value: (row) => o.value(row),
+        common: {
+          headerIcon: o.headerIcon ?? false,
+          ...(o.card !== undefined && { card: o.card }),
+          ...(o.priority !== undefined && { priority: o.priority }),
           ...(o.help !== undefined && { help: o.help }),
-          ...(readText !== undefined && { search: readText }),
-          ...(readText !== undefined &&
-            o.filter === 'text' && { filter: 'contains' as const, filterText: readText }),
-          sort: { fn: 'basic' },
-          card: [o.card],
-          cardFirst: true,
-          priority: o.priority,
+        },
+        draw: (v, row, env) => o.render(v, row, env),
+        extra: {
+          search: (row) => say(row),
+          text: (row) => say(row),
+          valueText: (v) => (isAbsent(v) ? '' : o.text(v)),
+          sort: cellSort<T, unknown>(o.sort, o.text),
+          filter:
+            o.filter === 'text'
+              ? 'contains'
+              : o.filter === 'multi'
+                ? 'anyOf'
+                : range
+                  ? 'range'
+                  : null,
+          ...((o.filter === 'text' || o.filter === 'multi') && { filterText: say }),
+          ...(o.bounds !== undefined && { bounds: o.bounds }),
+          ...(o.picker !== undefined && { picker: o.picker }),
+          ...(day && { day: true }),
+          ...(o.group === true && { groupable: true }),
+          ...(total !== undefined && { drawTotal: total }),
+          ...(aggregate !== undefined &&
+            total !== undefined && { footer: { fn: aggregate.fn, draw: total } }),
           align: o.align ?? 'start',
-          width: typeof width === 'number' ? { ch: width, flex: false } : width,
+          width,
         },
       })
-    },
+    }) as Col<T>['cell'],
     codec: (kinds, o) => codec(kinds, o),
   }
   return columns

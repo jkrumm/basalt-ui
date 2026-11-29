@@ -53,7 +53,7 @@ import type { ArrangedColumn } from './core/arrange'
 import { useRowKeyboard } from './core/keyboard'
 import type { RowKeyboard } from './core/keyboard'
 import { engineColumn } from './core/kinds-engine'
-import { KIND_DEFAULTS, isDayKind, specOf } from './core/kinds-spec'
+import { KIND_DEFAULTS, isDaySpec, shownText, specOf } from './core/kinds-spec'
 import type { KindSpec } from './core/kinds-spec'
 import {
   clampWidth,
@@ -344,8 +344,11 @@ function shownLayout<T>(
 }
 
 /** What a column's `range` compares: calendar days in the table's zone on a date kind, else numbers. */
-function domainOf(spec: Pick<KindSpec<never>, 'kind'>, zone: string | undefined): RangeDomain {
-  return isDayKind(spec.kind) ? { kind: 'day', zone } : { kind: 'number' }
+function domainOf(
+  spec: Pick<KindSpec<never>, 'kind' | 'day'>,
+  zone: string | undefined,
+): RangeDomain {
+  return isDaySpec(spec) ? { kind: 'day', zone } : { kind: 'number' }
 }
 
 /**
@@ -367,8 +370,8 @@ function filterFnOf(spec: KindSpec<never>, zone: string | undefined) {
   const base = constructFilterFn(spec.filter, domainOf(spec, zone))
   const text = spec.filterText
   if (text === undefined) return { filterFn: base }
-  // A `custom` column's text filter matches its `search` text; the accessor keeps the sort value,
-  // so an absent one still sorts last.
+  // An own cell's text or multi filter matches its `text`; the accessor keeps the sort value, so an
+  // absent one still sorts last.
   const filterFn = ((
     row: { original: never; getValue(id: string): unknown },
     id: string,
@@ -656,11 +659,15 @@ export function useDataTable<
     setLastRows(rows.length)
   }
 
-  // A date groups by its day in the table's zone, never by the instant.
+  // A date groups by its day in the table's zone, never by the instant; an own cell by its words.
   const groupKey =
-    groupSpec !== undefined && isDayKind(groupSpec.kind)
-      ? (row: T) => dayOf(groupSpec.value(row), zone) ?? ''
-      : undefined
+    groupSpec === undefined
+      ? undefined
+      : isDaySpec(groupSpec)
+        ? (row: T) => dayOf(groupSpec.value(row), zone) ?? ''
+        : groupSpec.text !== undefined
+          ? (row: T) => groupSpec.text?.(row, format, now) ?? ''
+          : undefined
   const items =
     options.nested !== undefined && nestedRows
       ? treeItems({
@@ -972,7 +979,7 @@ export function useDataTable<
     groupBy: group?.spec.id ?? null,
     groupable(id) {
       const spec = specById.get(id)
-      return !server && !nestedRows && spec !== undefined && KIND_DEFAULTS[spec.kind].groupable
+      return !server && !nestedRows && spec !== undefined && groupableSpec(spec)
     },
     setGroupBy(id) {
       // The collapsed set names values of the old column: a new grouping opens every group.
@@ -1118,9 +1125,16 @@ export function useDataTable<
         }
       ).getColumn(id)
       if (column === undefined) return undefined
+      const words = specById.get(id)?.valueText
       const counts = new Map<string, number>()
       for (const [value, count] of column.getFacetedUniqueValues()) {
         if (value === undefined || value === null) continue
+        // An own cell counts under the words its `text` writes, the ones its filter matches.
+        if (words !== undefined) {
+          const key = words(value)
+          if (key !== '') counts.set(key, (counts.get(key) ?? 0) + count)
+          continue
+        }
         // A list cell (`tags`, several people) counts under each of its entries.
         for (const entry of Array.isArray(value) ? value : [value]) {
           const key = String(entry)
@@ -1149,7 +1163,14 @@ export function useDataTable<
     columns: arranged.plan.columns.flatMap((planned, index) => {
       const spec = arranged.specs[index]
       return planned.visible && spec !== undefined && spec.kind !== 'actions'
-        ? [{ id: spec.id, header: spec.header, value: spec.value }]
+        ? [
+            {
+              id: spec.id,
+              header: spec.header,
+              value: spec.value,
+              text: (row: T) => shownText(spec, row, format, now),
+            },
+          ]
         : []
     }),
   }
@@ -1158,6 +1179,10 @@ export function useDataTable<
   })
   return { __brand: 'DataTableInstance', table: escape, [MODEL]: model } as Built<T>
 }
+
+/** Whether a reader may group by the column: an own cell that asks for it, else its kind's default. */
+const groupableSpec = (spec: KindSpec<never>): boolean =>
+  spec.groupable ?? KIND_DEFAULTS[spec.kind].groupable
 
 /**
  * The declared grouping resolved against the columns. A server table never groups (the type
@@ -1178,9 +1203,7 @@ function groupOf<T>(
   if (picked === null) return undefined
   // A reader's pick holds while its column is still there and groups; else the declared grouping.
   const chosen =
-    picked === undefined
-      ? undefined
-      : specs.find((s) => s.id === picked && KIND_DEFAULTS[s.kind].groupable)
+    picked === undefined ? undefined : specs.find((s) => s.id === picked && groupableSpec(s))
   const by = chosen?.id ?? group?.by
   const spec = by === undefined ? undefined : specs.find((s) => s.id === by)
   if (spec === undefined) return undefined

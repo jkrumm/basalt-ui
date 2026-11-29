@@ -1,6 +1,6 @@
 /**
  * Compile-time guards of `col<T>()`: a raw column or a free `cell` is not a `KindColumn`, a key is
- * checked against the kind's value type, and `custom` must declare its three fields. One
+ * checked against the kind's value type, and `cell` must declare its value, text and render. One
  * `@ts-expect-error` per bad line; tsc is the test, the runtime body only keeps bun from skipping.
  */
 import { describe, expect, test } from 'bun:test'
@@ -15,12 +15,12 @@ export const ok: readonly KindColumn<Row>[] = [
   c.money('amount', { currency: 'EUR' }),
   c.relativeTime('at'),
   c.boolean('active'),
-  c.custom('score', { render: () => null, sortValue: (r) => r.amount, card: 'meta', priority: 3 }),
+  c.cell('score', { value: (r) => r.amount, text: String, render: () => null }),
   c.progress('amount'),
-  c.custom('label', {
+  c.cell('label', {
+    value: (r) => r.name,
+    text: (v) => v,
     render: () => null,
-    sortValue: (r) => r.amount,
-    search: (r) => r.name,
     filter: 'text',
     card: 'meta',
     priority: 3,
@@ -52,25 +52,14 @@ export const noCurrency = () => c.money('amount', {})
 // @ts-expect-error alignment is derived from the kind, never an option
 export const align = () => c.money('amount', { currency: 'EUR', align: 'start' })
 
-// @ts-expect-error custom must declare sortValue
-export const noSortValue = () => c.custom('x', { render: () => null, card: 'meta', priority: 3 })
+// @ts-expect-error cell must declare its text: search, export and the phone card read it
+export const noText = () => c.cell('x', { value: (r) => r.amount, render: () => null })
 
-// @ts-expect-error custom must declare card and priority
-export const noCard = () => c.custom('x', { render: () => null, sortValue: () => 0 })
+// @ts-expect-error cell must declare the value the engine reads
+export const noValue = () => c.cell('x', { text: String, render: () => null })
 
 // @ts-expect-error progress takes a number key; `name` is a string
 export const progressOnString = () => c.progress('name')
-
-const TEXT_NO_SEARCH = {
-  render: () => null,
-  sortValue: () => 0,
-  card: 'meta',
-  priority: 3,
-  filter: 'text',
-} as const
-
-// @ts-expect-error filter "text" needs the search it matches
-export const textFilterNoSearch = () => c.custom('x', TEXT_NO_SEARCH)
 
 // @ts-expect-error a codec names kinds only, never options or closures
 export const codecClosure = () => c.codec({ amount: { kind: 'money' } })

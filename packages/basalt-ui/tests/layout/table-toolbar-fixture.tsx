@@ -57,13 +57,14 @@ function Probe({ id, cell }: { id: string; cell?: boolean }): ReactElement {
       c.entity('payee', { header: 'Counterparty with a long header label', filter: 'text' }),
       ...(cell
         ? [
-            c.custom('tag', {
+            c.cell('tag', {
               header: 'Tag',
               card: 'meta',
               priority: 1,
               width: 22,
-              sortValue: (row) => row.payee,
-              render: (row) => <TagCell payee={row.payee} />,
+              value: (row) => row.payee,
+              text: (payee) => payee,
+              render: (payee) => <TagCell payee={payee} />,
             }),
           ]
         : []),

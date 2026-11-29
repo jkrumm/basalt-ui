@@ -87,8 +87,8 @@ describe('table.css', () => {
   // on the phone card, four container blocks (bench-table-reading); 6,807 with the list layout's one-line
   // rows and the gallery card's skipped paint (bench-view-layouts); 6,866 with the unclipped message row of an
   // empty or failed grid (Issue 3088); 6,931 with a grid table's cards at the container's width, one rule in
-  // each of the four card tiers (Issue 3091); 6,959 with the three hover rules behind (hover: hover) (Issue 3206); 7,919 with the phone list row beside the fields grid; 8,005 with the inset ring of its Details door and the touch floor of a footer pick; 8,098 with the layer order stated first, so a chunk linked before the app's stylesheet keeps `basalt` above Tailwind's `base` (Issue 3231).
-  test('stays small: under 8,150 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(8150)
+  // each of the four card tiers (Issue 3091); 6,959 with the three hover rules behind (hover: hover) (Issue 3206); 7,919 with the phone list row beside the fields grid; 8,005 with the inset ring of its Details door and the touch floor of a footer pick; 8,098 with the layer order stated first, so a chunk linked before the app's stylesheet keeps `basalt` above Tailwind's `base` (Issue 3231); 8,189 with an own cell's second line on one line in a virtual window (Issue 3613).
+  test('stays small: under 8,250 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(8250)
   })
 })
