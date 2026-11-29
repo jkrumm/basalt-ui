@@ -48,11 +48,11 @@
     [role='radio']:not([aria-checked='true']),
     [role='switch']
   ),
-  [data-slot='field']:not(:has([role='radiogroup'], [role='group'])):has(
-      input:is([type='checkbox'], [type='file']),
-      [role='checkbox'],
-      [role='radio'],
-      [role='switch']
+  [data-slot='field']:not([data-disabled], :has([role='radiogroup'], [role='group'])):has(
+      input:is([type='checkbox'], [type='file']):enabled,
+      [role='checkbox']:not([data-disabled]),
+      [role='radio']:not([aria-checked='true'], [data-disabled]),
+      [role='switch']:not([data-disabled])
     )
     > label[for],
   input:is(
@@ -103,11 +103,9 @@
   cursor: not-allowed;
 }
 
-/* A label of a disabled control is as dead as the control: a label that wraps one, and the label of a disabled
-   `Field` (its own state or a control it holds directly, never a disabled button an input holds in its slot). A row or card that holds one
-   disabled button still opens on click. */
-label:has(:disabled, [data-disabled]),
-[data-slot='field']:is([data-disabled], :has(> :disabled, > [data-disabled])) > label {
+/* A label of a disabled control is as dead as the control. Only a label looks into its children: a row or card
+   that holds one disabled button still opens on click. A `Field` label beside a disabled toggle just keeps the arrow. */
+label:has(:disabled, [data-disabled]) {
   cursor: not-allowed;
 }
 
