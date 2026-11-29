@@ -119,8 +119,8 @@ describe('import-boundary forms', () => {
     }
   })
 
-  it('keeps the engine allowlist at 17 modules and two families', () => {
-    expect(ENGINE_SUBPATHS.size + ENGINE_FAMILIES.length).toBe(19)
+  it('keeps the engine allowlist at 18 modules and two families', () => {
+    expect(ENGINE_SUBPATHS.size + ENGINE_FAMILIES.length).toBe(20)
   })
 
   it('keeps every basalt-ui peer and dependency on the stack list or a ban row', () => {

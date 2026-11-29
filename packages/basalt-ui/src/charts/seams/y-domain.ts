@@ -41,14 +41,18 @@ export function sideExtent<D>(
       members.push(s)
       continue
     }
-    for (const d of data) take(s.y(d))
+    const value = s.mark === 'band' ? s.high : s.y
+    for (const d of data) {
+      take(value(d))
+      if (s.mark === 'band') take(s.low(d))
+    }
   }
   if (members.length > 0) {
     for (const d of data) {
       let up = 0
       let down = 0
       for (const m of members) {
-        const v = m.y(d)
+        const v = m.mark === 'band' ? m.high(d) : m.y(d)
         if (!finite(v)) continue
         if (v >= 0) up += v
         else down += v

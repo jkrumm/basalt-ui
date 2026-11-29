@@ -1,8 +1,7 @@
-/** `Bars` in a visual slot (ported from the 2.x suite; Wave 38): no axes, grid, margin or legend; outside a slot nothing moves. */
+/** `Bars` with `axes: 'none'` (ported from the 2.x slot suite; Wave 38): no axes, grid, margin or legend; with its axes nothing moves. */
 import { afterEach, describe, expect, test } from 'bun:test'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { HOSTED, VisualSlotContext } from '../visual-slot'
 import { compileCartesian } from '../core/compile'
 import type { SeriesColor } from '../contract'
 import type { ChartSeries } from '../types'
@@ -75,6 +74,7 @@ async function mount(slot: boolean): Promise<HTMLElement> {
       data={data}
       x={{ value: (d) => d.bin }}
       height={22}
+      {...(slot && { axes: 'none' as const })}
       series={[
         { mark: 'bar', key: 'n', label: 'Books', color: pair('accent'), y: (d) => d.n },
         { mark: 'bar', key: 'm', label: 'Other', color: pair('line'), y: (d) => d.n },
@@ -82,20 +82,18 @@ async function mount(slot: boolean): Promise<HTMLElement> {
     />
   )
   await act(async () => {
-    root?.render(
-      slot ? <VisualSlotContext.Provider value={HOSTED}>{bars}</VisualSlotContext.Provider> : bars,
-    )
+    root?.render(bars)
   })
   return el
 }
 
-describe('Bars reads the visual slot', () => {
-  test('in a slot: no tick text, no legend', async () => {
+describe('Bars with axes none', () => {
+  test('axes none: no tick text, no legend', async () => {
     const el = await mount(true)
     expect(el.querySelectorAll('svg text')).toHaveLength(0)
     expect(el.querySelector('[data-basalt-chart-legend]')).toBeNull()
   })
-  test('outside a slot: the legend of a two-series chart is unchanged', async () => {
+  test('with its axes: the legend of a two-series chart is unchanged', async () => {
     const el = await mount(false)
     expect(el.querySelector('[data-basalt-chart-legend]')).not.toBeNull()
   })

@@ -20,7 +20,7 @@ CartesianChart<D>(props: CartesianChartProps<D>): ReactElement
   data: readonly D[]
   x: XConfig<D>
   y?: YConfig
-  y2?: Omit<YConfig, "gutter">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
+  y2?: Omit<YConfig, "gutter" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
   events?: readonly ChartEvent[]  // Dated events on the x axis, see {@link ChartEvent}
   series: readonly Series<D>[]
   summary?: string
@@ -34,6 +34,7 @@ CartesianChart<D>(props: CartesianChartProps<D>): ReactElement
   selection?: ChartSelection<D>
   marks?: CustomMarks<D>
   focus?: ChartFocus<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
+  axes?: "all" | "x" | "none"  // Which axes the chart draws
   label: string
 ```
 

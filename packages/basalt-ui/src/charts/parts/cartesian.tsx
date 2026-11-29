@@ -13,11 +13,13 @@
  * @neverWhen the chart is a tiny inline trend (use Sparkline) or a one-value readout (use a StatCard)
  */
 import { whenSelected } from '@tanstack/charts/selection'
+import { areaY } from '@tanstack/charts/area'
 import { dot } from '@tanstack/charts/dot'
+import { decorative } from '@tanstack/charts/mark/decorative'
 import { useCallback, useContext, useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
-import { VisualSlotContext } from '../visual-slot'
 import { useProviderContext } from '../../core/provider'
+import type { Verdict } from '../../core/ports'
 import { BASALT } from '../../tokens'
 import { useCardHidden, useInChartCard } from '../card-context'
 import {
@@ -37,14 +39,29 @@ import { useChartSize, useServerFrame } from '../sizing'
 import { ChartPlaceholder, resolveChartState } from '../state'
 import { rowX } from '../types'
 import type { ChartMarks, ChartSeries, ChartX, PlotContext } from '../types'
-import type { CartesianChartProps, ChartZone, CustomMarks, Series } from '../contract'
+import type {
+  CartesianChartProps,
+  ChartZone,
+  CustomMarks,
+  Paint,
+  Series,
+  SeriesDraw,
+} from '../contract'
 import { takeLabelTies } from '../label-obstacles'
 import { PaneGutterContext } from '../pane-gutter'
 import { applySeams } from '../seams'
-import { asMarks, customPlot, toChartState, toEngineSpec } from './cartesian-adapt'
+import {
+  asMarks,
+  customPlot,
+  seriesValue,
+  toChartState,
+  toEngineSpec,
+  toneInk,
+} from './cartesian-adapt'
 import { chartSelection, indexMap } from './cartesian-selection'
 import { barMarks, floorIsZero, shadeBars } from './bars-marks'
-import { dimmedPaint, focusedPaint } from '../marks'
+import { cursorDots, dimmedPaint, emphasis, focusedPaint, linePaint } from '../marks'
+import { chartCurve } from '../core/curves'
 import { CV } from '../core/theme'
 import { FocusWrap, useCursorFocus } from '../focus'
 import type { BarLayout } from './bars-marks'
@@ -54,6 +71,26 @@ import type { LinesNaming } from '../labels'
 
 /** The most points a `table` renders: past it the table is a wall, not an alternative. */
 export const TABLE_MAX_POINTS = 200
+
+/** A band's fill opacity: the range reads as ground under the lines that bound it. */
+const BAND_OPACITY = 0.22
+
+/** The legend key of one paint state of a series. */
+const stateKey = (series: string, v: Verdict): string => `${series}~${v.tone}~${v.label}`
+
+/** A series' paint, when it has one: dot and bar series take it. */
+const paintOf = <D,>(s: Series<D>): Paint<D> | undefined =>
+  s.mark === 'dot' || s.mark === 'bar' ? s.paint : undefined
+
+/** The distinct states a series' paint names over the data, in data order. */
+function paintStates<D>(data: readonly D[], paint: Paint<D>): Verdict[] {
+  const seen = new Map<string, Verdict>()
+  for (const d of data) {
+    const v = paint(d)
+    if (v !== undefined && !seen.has(`${v.tone}~${v.label}`)) seen.set(`${v.tone}~${v.label}`, v)
+  }
+  return [...seen.values()]
+}
 
 /** Kind-only switches the public props never carry: `Lines` and `Bars` set them, a bare chart has none. */
 export type PlotOptions<D = never> = {
@@ -122,8 +159,9 @@ export function autoSummary<D>(
   let min = Number.POSITIVE_INFINITY
   let max = Number.NEGATIVE_INFINITY
   let last: number | undefined
+  const valueOf = seriesValue(first)
   for (const d of props.data) {
-    const v = first.y(d)
+    const v = valueOf(d)
     if (!finite(v)) continue
     if (v < min) min = v
     if (v > max) max = v
@@ -165,10 +203,17 @@ function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
               <tr key={i}>
                 <th scope="row">{x.format ? x.format(at) : xLabel(at)}</th>
                 {shown.map((s) => {
-                  const v = s.y(d)
+                  const write = (v: number | null): string =>
+                    v === null ? '' : (s.format?.(v, d) ?? defaultNumberFormat(v, locale))
+                  const v = seriesValue(s)(d)
+                  const low = s.mark === 'band' ? s.low(d) : undefined
                   return (
                     <td key={s.key}>
-                      {v === null ? '' : (s.format?.(v, d) ?? defaultNumberFormat(v, locale))}
+                      {low === undefined || v === null
+                        ? write(v)
+                        : low === null
+                          ? ''
+                          : `${write(low)} to ${write(v)}`}
                     </td>
                   )
                 })}
@@ -184,6 +229,11 @@ function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
 /** `CartesianChart.custom`: the only way to build the `marks` prop. */
 function custom<D>(build: CustomMarks<D>['build']): CustomMarks<D> {
   return { kind: 'custom-marks', build }
+}
+
+/** `CartesianChart.draw`: the only way to build a custom series' `draw`. */
+function draw<D>(build: SeriesDraw<D>['build']): SeriesDraw<D> {
+  return { kind: 'series-draw', build }
 }
 
 /**
@@ -206,6 +256,7 @@ export function CartesianChart<D>(props: CartesianChartProps<D>): ReactElement {
   return <CartesianPlot {...props} />
 }
 CartesianChart.custom = custom
+CartesianChart.draw = draw
 
 /**
  * Where the item at `last` ends on a time axis: one typical step (the median gap between the
@@ -234,7 +285,8 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   // A chart in a card takes the card's box, whatever the slot passed: its own height law is taller
   // than the card's at 390 and the box would clip the x axis and the legend.
   const height = props.height ?? (inCard ? 'fill' : undefined)
-  const bare = useContext(VisualSlotContext) !== null
+  const axes = props.axes ?? 'all'
+  const bare = axes === 'none'
   const { ref, width: measured, coarse } = useChartSize()
   const serverFrame = useServerFrame()
   const [ownHidden, setOwnHidden] = useState<ReadonlySet<string>>(() => new Set())
@@ -305,6 +357,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     layout,
     naming,
     bare,
+    axes,
   })
 
   const hasBars = stable.series.some((s) => s.mark === 'bar')
@@ -336,7 +389,21 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         return [b.key, first === undefined ? b : { ...b, fillOpacity: first }] as const
       }),
     )
-    const series = base.series.map((s) => shaded.get(s.key) ?? s)
+    // A paint state toggled off in the legend draws none of its data.
+    const series = base.series.map((s, i) => {
+      const own = shaded.get(s.key) ?? s
+      const v3 = stable.series[i]
+      const paint = v3 === undefined ? undefined : paintOf(v3)
+      if (paint === undefined || hidden.size === 0) return own
+      const read = own.getValue
+      return {
+        ...own,
+        getValue: (d: D) => {
+          const v = paint(d)
+          return v !== undefined && hidden.has(stateKey(own.key, v)) ? null : read(d)
+        },
+      }
+    })
     if (floating === undefined) return { ...base, series }
     return {
       ...base,
@@ -344,7 +411,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         stable.series[i]?.mark === 'bar' ? { ...s, base: floating.base, fillOf: floating.fill } : s,
       ),
     }
-  }, [base, stable.series, opacityOf, floating])
+  }, [base, stable.series, opacityOf, floating, hidden])
 
   // ── the legend gives way to end labels only when they WILL draw for every line ─────────────────
   const lineSeries = spec.series.filter((s, i) => stable.series[i]?.mark === 'line')
@@ -428,16 +495,54 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
           }),
         )
       }
+      const focused = ctx.focused
+      // A held span keeps its marks and dims the rest, as one focused datum does.
+      const lit = (d: D): boolean => (held === undefined ? d === focused : held.includes(d))
+      const resting = focused === null && held === undefined
+      const engineOf = (key: string): ChartSeries<D> | undefined =>
+        spec.series.find((e) => e.key === key)
+      const yScaleFor = (s: Series<D>): 'y2' | undefined =>
+        s.axis === 'right' && ctx.y2 !== undefined ? ctx.y2 : undefined
+      const shownOn = (s: Series<D>): boolean => ctx.visible.some((v) => v.key === s.key)
+      for (const s of stable.series) {
+        if (s.mark !== 'band' || !shownOn(s)) continue
+        const engine = engineOf(s.key)
+        if (engine === undefined) continue
+        const rows = ctx.rows(s.key)
+        const yScale = yScaleFor(s)
+        const low = s.low
+        out.push(
+          decorative(
+            areaY(rows, {
+              id: `${s.key}-band`,
+              x: rowX,
+              y1: (row: { datum: D }) => low(row.datum),
+              y2: 'y',
+              fill: linePaint(ctx, engine.color),
+              fillOpacity: BAND_OPACITY * emphasis(ctx.highlighted, engine),
+              curve: chartCurve(s.curve ?? 'linear'),
+              ...(yScale !== undefined && { yScale }),
+            }),
+          ),
+          ...cursorDots(
+            engine,
+            rows.filter((row) => row.y !== null),
+            yScale,
+          ),
+        )
+      }
       const dots = stable.series.filter((s) => s.mark === 'dot')
       for (const s of dots) {
-        if (!ctx.visible.some((v) => v.key === s.key) || s.mark !== 'dot') continue
+        if (!shownOn(s) || s.mark !== 'dot') continue
         const r = s.r
         const rows = ctx.rows(s.key).filter((row) => row.y !== null)
         if (rows.length === 0) continue
-        const color = spec.series.find((e) => e.key === s.key)?.color ?? 'currentColor'
-        const focused = ctx.focused
-        // A held span keeps its dots and dims the rest, as one focused datum does.
-        const lit = (d: D): boolean => (held === undefined ? d === focused : held.includes(d))
+        const color = engineOf(s.key)?.color ?? 'currentColor'
+        const paint = s.paint
+        const inkOf = (d: D): string => {
+          const v = paint?.(d)
+          return v === undefined ? color : toneInk(v.tone)
+        }
         const dotsOf = (group: typeof rows, id: string, fill: string) =>
           dot(group, {
             id,
@@ -447,24 +552,56 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
             fill,
             ...(s.axis === 'right' && ctx.y2 !== undefined && { yScale: ctx.y2 }),
           })
-        // A `focus` holding a datum dims every other dot; the focused one is its own mark, on top.
-        if (focused === null && held === undefined) out.push(dotsOf(rows, s.key, color))
-        else
-          out.push(
-            dotsOf(
-              rows.filter((row) => !lit(row.datum)),
-              s.key,
-              dimmedPaint(color),
-            ),
-            dotsOf(
-              rows.filter((row) => lit(row.datum)),
-              `${s.key}:focused`,
-              focusedPaint(color),
-            ),
-          )
+        // `dot.fill` is constant: one mark per paint, the series color first so a state draws over it.
+        const inks = [...new Set(rows.map((row) => inkOf(row.datum)))]
+        inks.forEach((ink, i) => {
+          const group = rows.filter((row) => inkOf(row.datum) === ink)
+          const id = i === 0 ? s.key : `${s.key}:${i}`
+          // A `focus` holding a datum dims every other dot; the focused one is its own mark, on top.
+          if (resting) out.push(dotsOf(group, id, ink))
+          else
+            out.push(
+              dotsOf(
+                group.filter((row) => !lit(row.datum)),
+                id,
+                dimmedPaint(ink),
+              ),
+              dotsOf(
+                group.filter((row) => lit(row.datum)),
+                `${id}:focused`,
+                focusedPaint(ink),
+              ),
+            )
+        })
+      }
+      const byKey = new Map(stable.series.map((s) => [s.key, s]))
+      for (const s of stable.series) {
+        if (s.mark !== 'custom' || !shownOn(s)) continue
+        const engine = engineOf(s.key)
+        if (engine === undefined) continue
+        const rows = ctx.rows(s.key).filter((row) => row.y !== null)
+        const color = engine.color
+        const quiet = emphasis(ctx.highlighted, engine) < 1
+        // The page's marks dim as the kit's do: the whole series under another legend entry, the
+        // data outside the focus while one is held.
+        const ink = (d?: D): string => {
+          if (quiet) return dimmedPaint(color)
+          if (d === undefined) return linePaint(ctx, color)
+          if (resting) return color
+          return lit(d) ? focusedPaint(color) : dimmedPaint(color)
+        }
+        out.push(
+          ...asMarks(
+            s.draw.build({
+              rows: rows.map((row) => row.datum),
+              ink,
+              plot: customPlot(ctx, byKey),
+            }),
+          ),
+          ...cursorDots(engine, rows, yScaleFor(s)),
+        )
       }
       if (stable.custom !== undefined) {
-        const byKey = new Map(stable.series.map((s) => [s.key, s]))
         const built = asMarks(stable.custom.build(customPlot(ctx, byKey)))
         // The hairlines and plates its label pass asked for go under its text, over the series' marks.
         out.push(
@@ -549,6 +686,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         stack: stable.layout === 'grouped' ? undefined : stable.layout,
       }),
       ...(stable.bare && { bare: true, tooltipBelow: true }),
+      ...(stable.axes === 'x' && { yAxis: false }),
       ...(controls !== undefined && {
         controls,
         yAxis: false,
@@ -578,19 +716,39 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     hasBars,
     stable.layout,
     stable.bare,
+    stable.axes,
     controller,
     pane,
     controls,
   ])
 
   // ── legend: micro has none, compact shows dots, regular and wide show chips (CSS) ──────────────
+  // Each state a series' `paint` names is a key after the series: its tone, its word.
+  const stateSeries = useMemo(
+    () =>
+      stable.series.flatMap((s): ChartSeries<D>[] => {
+        const paint = paintOf(s)
+        if (paint === undefined || s.legend === false) return []
+        return paintStates(stable.data, paint).map((v) => ({
+          key: stateKey(s.key, v),
+          label: v.label,
+          color: toneInk(v.tone),
+          mark: s.mark === 'bar' ? 'bar' : 'dot',
+          role: 'reference',
+          tooltip: false,
+          getValue: () => null,
+        }))
+      }),
+    [stable.series, stable.data],
+  )
   const legendSeries = useMemo(
     () => [
       ...spec.series,
+      ...stateSeries,
       ...refLegendSeries<D>(spec.refLines),
       ...zoneLegendSeries<D>(spec.zones),
     ],
-    [spec.series, spec.refLines, spec.zones],
+    [spec.series, stateSeries, spec.refLines, spec.zones],
   )
   const entryCount = legendEntries(legendSeries, false)[0]?.length ?? 0
   const state = toChartState(phase)

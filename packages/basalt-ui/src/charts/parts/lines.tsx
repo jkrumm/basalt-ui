@@ -10,8 +10,8 @@ import type { ReactElement } from 'react'
 import type { CartesianChartBase, ChartName, Series } from '../contract'
 import { CartesianPlot } from './cartesian'
 
-/** A series of `mark: 'line'`. */
-export type LineSeries<D> = Extract<Series<D>, { mark: 'line' }>
+/** A series of `mark: 'line'`, or a `'band'` between two values the lines bound. */
+export type LineSeries<D> = Extract<Series<D>, { mark: 'line' | 'band' }>
 
 export type LinesProps<D> = Omit<CartesianChartBase<D>, 'series' | 'marks'> &
   ChartName & {

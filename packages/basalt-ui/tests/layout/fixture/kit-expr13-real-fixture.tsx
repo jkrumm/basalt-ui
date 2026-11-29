@@ -260,6 +260,7 @@ function Wind({ data }: { data: Hour[] }) {
         if (end === undefined || endX === null) return []
         const at = new Map<string, { kt: number; text: string }>()
         for (const s of plot.visible) {
+          if (s.mark === 'band') continue
           const v = s.y(end)
           if (v !== null) at.set(s.key, { kt: v, text: s.label })
         }

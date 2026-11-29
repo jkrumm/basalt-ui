@@ -118,11 +118,11 @@ const cases: Record<string, (mods: Registry) => void> = {
     registered(mods, 'getMarker')
     const out = through(
       mods,
-      base([{ ...a, getMarker: (d) => ((d.a ?? 0) > 1 ? { color: 'red' } : null) }]),
+      base([{ ...a, getMarker: (d) => ((d.a ?? 0) > 1 ? { tone: 'bad' } : null) }]),
     )
     const [first, second] = rowsOf(2)
     expect(out.series[0]?.getMarker?.(first!)).toBeNull()
-    expect(out.series[0]?.getMarker?.(second!)).toEqual({ color: 'red' })
+    expect(out.series[0]?.getMarker?.(second!)).toEqual({ color: 'var(--basalt-bad)' })
   },
   'x.domain': (mods) => {
     registered(mods, 'x.domain')

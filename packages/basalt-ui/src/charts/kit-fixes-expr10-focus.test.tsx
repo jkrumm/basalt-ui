@@ -14,7 +14,6 @@ import { useChartFocus } from './focus'
 import type { ChartFocus } from './focus'
 import { Bars } from './parts/bars'
 import { CartesianChart } from './parts/cartesian'
-import { HOSTED, VisualSlotContext } from './visual-slot'
 
 const COLOR = { light: 'var(--basalt-line)', dark: 'var(--basalt-line)' }
 
@@ -111,20 +110,19 @@ describe('a focused empty bin keeps a mark (8)', () => {
       handle = focus
     })
     return (
-      <VisualSlotContext.Provider value={HOSTED}>
-        <Bars<Hour>
-          label="Hours"
-          data={HOURS}
-          x={{ value: (d) => d.h }}
-          layout="stacked"
-          focus={focus}
-          tooltip={false}
-          series={[
-            { mark: 'bar', key: 'a', label: 'A', color: COLOR, y: (d) => d.a },
-            { mark: 'bar', key: 'b', label: 'B', color: COLOR, y: (d) => d.b },
-          ]}
-        />
-      </VisualSlotContext.Provider>
+      <Bars<Hour>
+        label="Hours"
+        axes="none"
+        data={HOURS}
+        x={{ value: (d) => d.h }}
+        layout="stacked"
+        focus={focus}
+        tooltip={false}
+        series={[
+          { mark: 'bar', key: 'a', label: 'A', color: COLOR, y: (d) => d.a },
+          { mark: 'bar', key: 'b', label: 'B', color: COLOR, y: (d) => d.b },
+        ]}
+      />
     )
   }
   const lit = (el: HTMLElement) => el.querySelector('[data-ts-key="empty-bins:focused"]')

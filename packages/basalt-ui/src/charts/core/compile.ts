@@ -217,6 +217,9 @@ const INSIDE_BELOW = 11
 const insideShift = (position: number): number =>
   position < INSIDE_TOP_PX ? INSIDE_BELOW : INSIDE_ABOVE
 
+/** The weight of a y tick that writes a reference line's value (`onAxis`): the value reads before the scale. */
+const STRONG_TICK_WEIGHT = 600
+
 /** The one tick-label size, at every container width: the caption size, so a card never mixes sizes. */
 const TICK_FONT = BASALT.text.micro
 
@@ -246,6 +249,7 @@ const yInsideOf = (
     yInside?: boolean | undefined
     yGutter?: number | undefined
     bare?: boolean | undefined
+    y?: { side?: 'left' | 'right' | undefined } | undefined
   },
   cls: ContainerClass,
   hasRight: boolean,
@@ -253,6 +257,7 @@ const yInsideOf = (
   input.yInside === true &&
   cls === 'narrow' &&
   !hasRight &&
+  input.y?.side !== 'right' &&
   input.bare !== true &&
   input.yGutter === undefined
 
@@ -568,6 +573,8 @@ export function yGuide<T>(opts: {
   corner?: Corner | undefined
   /** The labels sit inside the plot, above their grid line, and reserve no gutter (see `CartesianInput.yInside`). */
   inside?: boolean | undefined
+  /** Values written in the strong weight and kept when the labels thin: the reference lines drawn `onAxis`. */
+  strong?: readonly number[] | undefined
 }): Omit<ChartPositionScaleOptions<number>, 'scale'> {
   const { cfg, axis, cls, side, grid, locale, edges = [], readout = false, corner, inside } = opts
   const ladder = LADDER[cls]
@@ -596,7 +603,10 @@ export function yGuide<T>(opts: {
             : planned
   const gridLine = grid ? { grid: GRID_LINE } : {}
   if (cls === 'micro') return { ...gridLine, axis: false }
+  const [lo, hi] = [Math.min(...axis.domain), Math.max(...axis.domain)]
+  const strong = (opts.strong ?? []).filter((v) => v > lo && v < hi)
   const tickFormat = wholeStepFormat(axis, cfg, ticks, locale)
+  const written = strong.length === 0 ? ticks : withEdgeTicks(axis, ticks, strong)
   // Labels sit in a gutter OUTSIDE the plot, against its edge: a line never runs through one. A narrow chart
   // takes no gutter: each label stands inside the plot on its grid line (the top one under its line, where the
   // plot ends), the way the y title does, so the plot takes the whole frame.
@@ -606,7 +616,7 @@ export function yGuide<T>(opts: {
     axis: {
       line: false,
       ticks: {
-        ...ticks,
+        ...written,
         format: tickFormat,
         line: false,
         ...(inside === true && { size: 0, padding: 0 }),
@@ -626,6 +636,11 @@ export function yGuide<T>(opts: {
           anchor: 'start' as const,
           dx: INSIDE_DX,
           dy: ({ position }: { position: number }) => insideShift(position),
+        }),
+        ...(strong.length > 0 && {
+          fontWeight: ({ value }: { value: number }) =>
+            strong.includes(value) ? STRONG_TICK_WEIGHT : undefined,
+          thin: { keep: strong },
         }),
       },
     },
@@ -1660,6 +1675,10 @@ function buildScales<T, X extends ChartX>(opts: {
 }): StoredChartSpec['scales'] {
   const { input, model, axes, formatX, cls, zoneScale, width } = opts
   const edgesOn = (side: 'left' | 'right'): number[] => zoneEdgesOn(input, axes, side)
+  const strongOn = (side: 'left' | 'right'): number[] =>
+    (input.refLines ?? []).flatMap((r) =>
+      r.onAxis === true && axes.scaleId(r.axis) === axes.scaleId(side) ? [r.value] : [],
+    )
   const { left, right } = axes
   const leftWarp = warpFor(left.log)
   const [warpLo, warpHi] = leftWarp.domain(left.domain)
@@ -1714,10 +1733,12 @@ function buildScales<T, X extends ChartX>(opts: {
             cfg: input.y,
             axis: left,
             cls,
-            side: 'left',
+            // A chart with one y axis may stand it on the right; beside a `y2` the left stays left.
+            side: right === null && input.y?.side === 'right' ? 'right' : 'left',
             grid: input.y?.grid ?? true,
             locale: input.locale,
             edges: edgesOn('left'),
+            strong: strongOn('left'),
             // The hover pins the y value only without a right axis (see `crosshairGuide`).
             readout: right === null,
             corner,
@@ -1736,6 +1757,7 @@ function buildScales<T, X extends ChartX>(opts: {
           grid: input.y2?.grid ?? false,
           locale: input.locale,
           edges: edgesOn('right'),
+          strong: strongOn('right'),
         }),
       },
     }),
@@ -2120,9 +2142,14 @@ function tooltipSpec<T, X extends ChartX>(opts: {
       for (const s of rowSeries) {
         const v = s.getValue(d)
         if (v === null || !Number.isFinite(v)) continue
-        const text = s.formatValue
-          ? s.formatValue(v, d)
-          : axes.axisOf(axes.onRight(s) ? 'right' : 'left').format(v)
+        const write = (n: number): string =>
+          s.formatValue
+            ? s.formatValue(n, d)
+            : axes.axisOf(axes.onRight(s) ? 'right' : 'left').format(n)
+        // A band reads its range: "low to high"; a datum without its low edge reads nothing.
+        const low = s.getLow === undefined ? undefined : s.getLow(d)
+        if (low === null || (low !== undefined && !Number.isFinite(low))) continue
+        const text = low === undefined ? write(v) : `${write(low)} to ${write(v)}`
         // A lone series whose value already ends in its own name (`27 sessions`) prints the name once.
         const bare = input.series.length === 1 ? unitIsName(s.label, text) : null
         // A highlighted datum's swatch wears the accent, as its bar does; a `colorBy` line's, the point's ramp step.

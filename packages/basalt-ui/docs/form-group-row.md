@@ -19,11 +19,11 @@ sections.
 
 ```ts
 FormGroupRow({ label, description, icon, id, summary, defaultOpen, className, children, }: FormGroupRowProps): ReactElement
-  className?: string  // Layout only (`w-full`)
   label: NonNullable<ReactNode>  // The row's name
   icon?: IconComponent  // An icon tile at the start of the row
   description?: ReactNode  // Help text under the label
   id?: string  // A stable id for the row, a target for a link (`#row-delete`): `SettingsLayout` scrolls to it and marks it once
+  className?: string  // Layout only (`w-full`)
   summary?: ReactNode  // A muted word or two at the end of the closed row (`3 of 5 on`)
   defaultOpen?: boolean  // Opens the row at first
   children: ReactNode  // The rows revealed: `FormField`s (switches), one per line, divided by hairlines

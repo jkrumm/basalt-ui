@@ -26,6 +26,11 @@ export type ChartSeries<T> = {
   /** `null` is an ABSENCE, never a zero: a gap in the line, no tooltip row, out of the domain. A
    * series whose `getValue` is always `null` is a legend-only entry (a zone or reference key). */
   getValue: (d: T) => number | null
+  /**
+   * A band's lower edge (`Series` `mark: 'band'`): the series is a filled range from this value up to
+   * `getValue`, its tooltip row reads "low to high", and the y domain holds both edges.
+   */
+  getLow?: ((d: T) => number | null) | undefined
   /** The legend swatch shape. Default: the kind's own mark (`line` in `Lines`, `bar` in `Bars`). */
   /** `dot` is a filled dot swatch, `ring` a hollow one (a scatter's keys); `hollow` is an outlined
    * square (a seam-drawn open mark). */
@@ -152,6 +157,8 @@ export type AxisConfig<T> = {
   grid?: boolean | undefined
   /** Round the domain outward to nice ticks. Default `false` (a fixed domain stays fixed). */
   nice?: boolean | undefined
+  /** The side the left axis' ticks stand on: `'right'` moves the chart's one y axis to the right. Default `'left'`. */
+  side?: 'left' | 'right' | undefined
   /** Default `'linear'`. A log axis floors at the smallest positive visible value. */
   scale?: 'linear' | 'log' | undefined
   /** The axis name with its unit, drawn above the ticks; the gutter reserves its row. */
@@ -244,6 +251,8 @@ export type RefLine = {
    * (`legend` keeps the line named).
    */
   labelPosition?: RefLabelPosition | undefined
+  /** Writes the line's value on its y axis as a tick in the strong weight, kept when the ticks thin. */
+  onAxis?: boolean | undefined
   /**
    * Names the line in the legend (its color, dashed as `dashed`; a toggle hides the line), so a
    * threshold needs no always-`null` series. `mark` is the swatch shape. Default `'line'`. The

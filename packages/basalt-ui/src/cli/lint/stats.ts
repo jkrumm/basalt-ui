@@ -1,7 +1,7 @@
 /**
  * What `lint --stats` and `doctor` count, the one counter (guardrails section 9): reasoned waivers
  * (the `oxlint-` and `eslint-` spellings both),
- * the three `.custom` escapes, the own cells (`c.cell`, through oxlint's AST: `./cells`) and the ejects. A directive counts once, except a file-level one in a
+ * the `.custom` escapes (`CartesianChart.custom` marks and a custom series' `CartesianChart.draw` among them), the own cells (`c.cell`, through oxlint's AST: `./cells`) and the ejects. A directive counts once, except a file-level one in a
  * `deepRender` file, which counts as the findings it suppresses: oxlint 1.93 has no switch to
  * ignore inline directives, so the directive is blanked in a sibling copy and the copy is re-linted.
  */
@@ -16,7 +16,7 @@ import type { Finding, Project } from './engine'
 
 const DIRECTIVE =
   /(?:\/\/|\/\*)\s*(oxlint|eslint|stylelint)-disable(-next-line|-line)?(?=\s)([^\n]*)/g
-const ESCAPE = /\b(?:chart|field|filterSlot)\.custom\b/g
+const ESCAPE = /\b(?:chart|field|filterSlot|CartesianChart)\.custom\b|\bCartesianChart\.draw\b/g
 
 export type Counts = { waivers: number; escapes: number; cells: number; ejects: number }
 export type Tally = Record<string, number>

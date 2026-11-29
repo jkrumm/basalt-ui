@@ -144,7 +144,7 @@ describe('Lines', () => {
           {
             ...a,
             area: 'fade',
-            getMarker: (d) => (d.a === 40 ? { color: 'var(--basalt-good)' } : null),
+            getMarker: (d) => (d.a === 40 ? { tone: 'good' } : null),
           },
           { ...b, dash: true, axis: 'right' },
         ]}

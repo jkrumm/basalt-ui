@@ -251,7 +251,7 @@ col<T>(): Col<T>
     help?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
     filter?: "range"
     bounds?: readonly [number, number]
-    polarity: "neutral" | "up-good" | "up-bad"
+    polarity: "up-good" | "up-bad" | "neutral"
     unit?: string
     currency?: string  // A money change: `+€50.00` in the currency's own digits, like `c.money`; wins over `unit`
 
