@@ -392,8 +392,9 @@ Code cannot load rules or skills from `node_modules`, which is the only reason a
 A major exists only when `CURRENT_MAJOR` in `scripts/release.sh` is raised with the owner's reason
 in the commit, following the release runbook in the repo root `AGENTS.md` (§ Release Process). Between
 majors commitlint refuses `feat!:` and `BREAKING CHANGE:`; a change that breaks a public shape ships
-as a `feat:` plus a row in `migrations/`, and a value change ships a `valueShifts` row. Only the
-current line is maintained; 2.x stays on npm as published and receives no further releases. If a
+as a `feat:` plus a row in `migrations/`, and a value change ships a `valueShifts` row. The owner,
+2026-11-29: after 3.0.0 breaking changes still ship in 3.x that way, and no further major is planned
+while the only consumers are his own apps. Only the current line is maintained; 2.x stays on npm as published and receives no further releases. If a
 breaking footer reaches master after the designated commit: `git revert <sha>` with the default
 message, then re-apply as a plain commit. The analyzer drops reverted commits. If the revert is
 impossible, land a one-release `releaseRules` override (`{"breaking":true,"release":"minor"}`) in a
