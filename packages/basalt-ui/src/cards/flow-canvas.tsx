@@ -72,6 +72,7 @@ const GLYPH = {
   hand: 'M5.5 8V3.75a1.25 1.25 0 0 1 2.5 0V7.5V2.75a1.25 1.25 0 0 1 2.5 0V7.5V4a1.25 1.25 0 0 1 2.5 0v5.5a5 5 0 0 1-5 5h-.5a5 5 0 0 1-4.1-2.1L2 9.5a1.25 1.25 0 0 1 2-1.5Z',
   zoomIn: 'M3 8h10M8 3v10',
   zoomOut: 'M3 8h10',
+  fit: 'M2.5 6V2.5H6 M10 2.5h3.5V6 M13.5 10v3.5H10 M6 13.5H2.5V10',
   check: 'M3.5 8.5l3 3 6-7',
 } as const
 
@@ -271,6 +272,24 @@ const TOOL_BUTTON = cn(
   buttonVariants({ variant: 'ghost', size: 'md', shape: 'icon' }),
   'aria-pressed:bg-selected aria-pressed:text-foreground',
 )
+/** An arrow key pans this far; with Shift, a page of it. */
+const PAN_STEP = 48
+const PAN_PAGE = 240
+const ARROWS: Record<string, readonly [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+}
+/** What a key on it belongs to itself: the canvas leaves it alone. */
+const OWN_KEYS =
+  'input, textarea, select, [contenteditable="true"], [role="menu"], [role="listbox"], [role="dialog"], [popover]'
+/** Where a bare arrow key pans from: the frame, a row and a header; any other control keeps its keys. */
+const ARROW_FROM =
+  '[data-slot="scroll-area"], [data-slot="flow-row"], [data-slot="flow-group-header"]'
+/** Where Space is the hand: the frame and a row. A header keeps it, for the fold. */
+const SPACE_FROM = '[data-slot="scroll-area"], [data-slot="flow-row"]'
+
 const MENU_ITEM =
   'flex h-8 w-full items-center justify-between gap-6 rounded-ctrl border-0 bg-transparent px-2 text-left text-sm text-foreground hover:bg-accent focus-ring pointer-coarse:min-h-11'
 
@@ -334,6 +353,8 @@ function Tools({
       <button
         type="button"
         aria-label={t('flow.zoomOut')}
+        aria-keyshortcuts="-"
+        title={`${t('flow.zoomOut')} (-)`}
         disabled={scale <= zoom.min + 0.001}
         className={TOOL_BUTTON}
         onClick={() => zoomBy(1 / ZOOM_STEP)}
@@ -382,18 +403,34 @@ function Tools({
             onClick={run(() => zoomAt(p))}
           >
             {t('flow.zoomLevel', p)}
-            {Math.abs(scale - p) < 0.005 && <Glyph d={GLYPH.check} />}
+            <span className="flex items-center gap-2">
+              {Math.abs(scale - p) < 0.005 && <Glyph d={GLYPH.check} />}
+              {p === 1 && <Kbd>1</Kbd>}
+            </span>
           </button>
         ))}
       </div>
       <button
         type="button"
         aria-label={t('flow.zoomIn')}
+        aria-keyshortcuts="+"
+        title={`${t('flow.zoomIn')} (+)`}
         disabled={scale >= zoom.max - 0.001}
         className={TOOL_BUTTON}
         onClick={() => zoomBy(ZOOM_STEP)}
       >
         <Glyph d={GLYPH.zoomIn} />
+      </button>
+      <button
+        type="button"
+        data-slot="flow-fit"
+        aria-label={t('flow.fit')}
+        aria-keyshortcuts="0"
+        title={`${t('flow.fit')} (0)`}
+        className={TOOL_BUTTON}
+        onClick={fit}
+      >
+        <Glyph d={GLYPH.fit} />
       </button>
     </div>
   )
@@ -427,10 +464,14 @@ function measure(stage: HTMLElement, anchors: ReadonlySet<string>): Map<string, 
 /**
  * A builder canvas: columns of group cards on a dot ground, connectors between their rows, and a
  * floating toolbar. The app places content (columns of groups of rows, never free nodes); the
- * canvas owns the grid, the zoom, the edges and the marks. Pan is the frame's own scroll: the wheel,
- * a drag on empty ground with the pointer tool (`V`), a drag anywhere with the hand tool (`H`);
- * Ctrl or Cmd with the wheel, a pinch, the zoom menu (50, 100 and 125 per cent and fit) and the
- * `+`, `-` and `0` keys (with or without Ctrl or Cmd, while focus is in the canvas) zoom it. A
+ * canvas owns the grid, the zoom, the edges and the marks. Pan is the frame's own scroll: the wheel
+ * or two fingers on a trackpad (both axes), a drag on empty ground with the pointer tool (`V`), a drag
+ * anywhere with the hand tool (`H`) or while Space is held, and the arrow keys from the frame, a row or
+ * a header (Shift for a page). The wheel pans only what is left to pan: at an edge, or when the drawing
+ * fits, the page scrolls instead. Ctrl, Cmd or Alt with the wheel, a pinch, the toolbar (zoom out, the
+ * level menu with 50, 100 and 125 per cent, zoom in, fit) and the `+`, `-`, `1` (100 per cent) and `0`
+ * (fit) keys (with or without Ctrl or Cmd, while focus is in the canvas) zoom it, to the pointer where
+ * there is one. A
  * group header folds its rows and the fold is remembered per flow; every header and row is a tab
  * stop in source order. Edges are elbows with rounded turns and an arrowhead, re-measured on a
  * resize, a fold and a zoom; one into a target with an issue takes the issue's tone. An issue marks
@@ -464,11 +505,15 @@ export function FlowCanvas({
   const marker = useId().replace(/[^\w-]/g, '')
   const stageRef = useRef<HTMLDivElement | null>(null)
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 })
+  // Space held: a drag pans from anywhere, as the hand tool does.
+  const [space, setSpace] = useState(false)
   const options: ViewportOptions = {
     min: zoom.min,
     max: zoom.max,
     floor: Math.max(zoom.min, FIT_FLOOR),
-    grabs: (target) => flow.tool === 'hand' || target.closest('[data-slot="flow-group"]') === null,
+    grabs: (target) =>
+      flow.tool === 'hand' || space || target.closest('[data-slot="flow-group"]') === null,
+    centred: true,
   }
   const { frame, ...view } = useViewport(stageSize, options)
   const narrow = view.width > 0 && view.width < REGULAR
@@ -562,18 +607,46 @@ export function FlowCanvas({
     flow.settle()
   }, [pending, pendingOpen, flow])
 
+  // Space is the hand while it is held; it ends with the key, or when the window loses focus.
+  useEffect(() => {
+    if (!space) return
+    const release = (): void => setSpace(false)
+    const onKeyUp = (event: globalThis.KeyboardEvent): void => {
+      if (event.key === ' ') release()
+    }
+    window.addEventListener('keyup', onKeyUp)
+    window.addEventListener('blur', release)
+    return () => {
+      window.removeEventListener('keyup', onKeyUp)
+      window.removeEventListener('blur', release)
+    }
+  }, [space])
+
   const zoomAt = (next: number): void => view.zoomBy(next / view.scale)
   const keys = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (event.altKey || narrow) return
     const target = event.target as Element
-    if (target.closest('input, textarea, select, [contenteditable="true"]') !== null) return
+    if (target.closest(OWN_KEYS) !== null) return
     const modified = event.ctrlKey || event.metaKey
+    if (!modified && event.key === ' ' && target.matches(SPACE_FROM)) {
+      // Held down it repeats: the page stays put and the hand stays on.
+      event.preventDefault()
+      setSpace(true)
+      return
+    }
+    const arrow = ARROWS[event.key]
+    if (!modified && arrow !== undefined && target.matches(ARROW_FROM)) {
+      const step = event.shiftKey ? PAN_PAGE : PAN_STEP
+      if (view.panBy(arrow[0] * step, arrow[1] * step)) event.preventDefault()
+      return
+    }
     const zoomKeys: Record<string, () => void> = {
       '+': () => view.zoomBy(ZOOM_STEP),
       '=': () => view.zoomBy(ZOOM_STEP),
       '-': () => view.zoomBy(1 / ZOOM_STEP),
       _: () => view.zoomBy(1 / ZOOM_STEP),
       '0': () => view.fit(),
+      '1': () => zoomAt(1),
     }
     const toolKeys: Record<string, () => void> = {
       h: () => flow.setTool('hand'),
@@ -611,7 +684,7 @@ export function FlowCanvas({
         ref={frame}
         orientation={narrow ? 'vertical' : 'both'}
         aria-label={label}
-        className="min-h-0 flex-1 overscroll-contain focus-visible:-outline-offset-2"
+        className="min-h-0 flex-1 overscroll-x-contain overscroll-y-auto focus-visible:-outline-offset-2"
         style={DOTS}
       >
         <div
@@ -619,7 +692,7 @@ export function FlowCanvas({
           style={style}
           className={cn(
             'relative max-w-[100cqw] @regular:h-(--flow-h) @regular:w-(--flow-w) @regular:max-w-none',
-            flow.tool === 'hand'
+            flow.tool === 'hand' || space
               ? 'cursor-grab active:cursor-grabbing **:cursor-grab'
               : view.pans && 'cursor-grab active:cursor-grabbing',
           )}

@@ -72,8 +72,8 @@ afterAll(() => {
   if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
-async function open(viewport: Viewport): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+async function open(viewport: Viewport, query = ''): Promise<LayoutPage> {
+  const page = await openFixture(EMPTY_SPEC, viewport, documentPath + query, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-slot="flow-row"]')
   await page.settle()
   await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(null))))
@@ -291,10 +291,105 @@ layout('FlowCanvas', () => {
     expect(after.left + after.top).toBeGreaterThan(before.left + before.top)
     expect(await zoomOf(page)).toBeCloseTo(1.25, 2)
     await page.raw.locator('[data-slot="flow-zoom"]').click()
-    await page.raw.getByRole('button', { name: /^Zoom to fit/ }).click()
+    await page.raw
+      .locator('[data-slot="flow-zoom-menu"]')
+      .getByRole('button', { name: /^Zoom to fit/ })
+      .click()
     await frames(page)
     expect(await zoomOf(page)).toBeCloseTo(fitted, 2)
     expect(await page.raw.locator(CANVAS).getAttribute('data-fitted')).toBe('')
+  })
+
+  test('1800: the wheel hands over to the page where the canvas has nothing left to pan', async () => {
+    const page = await open(WIDE, '?tall')
+    // Zoomed in, so the drawing is larger than the frame on both axes.
+    await page.raw.locator('[data-slot="flow-zoom"]').click()
+    await page.raw.locator('[data-preset="1.25"]').click()
+    await frames(page)
+    const frame = page.raw.locator(FRAME)
+    const box = (await frame.boundingBox())!
+    await page.raw.mouse.move(box.x + box.width / 2, box.y + 120)
+    // Room left: the canvas pans and the page stays.
+    await frame.evaluate((el) => el.scrollTo(0, 0))
+    await page.raw.mouse.wheel(0, 60)
+    await frames(page)
+    expect(await page.raw.evaluate(() => window.scrollY)).toBe(0)
+    expect((await scrollOf(page)).top).toBeGreaterThan(0)
+    // At its end: the page scrolls and the canvas holds.
+    await frame.evaluate((el) => el.scrollTo(el.scrollWidth, el.scrollHeight))
+    const end = await scrollOf(page)
+    await page.raw.mouse.wheel(0, 300)
+    await frames(page, 4)
+    expect(await page.raw.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+    expect(await scrollOf(page)).toEqual(end)
+  })
+
+  test('1800: Ctrl, Cmd or Alt with the wheel zooms to the pointer', async () => {
+    for (const modifier of ['Control', 'Alt']) {
+      const page = await open(WIDE)
+      const fitted = await zoomOf(page)
+      const row = page.raw.locator('[data-flow-anchor="run-40"]')
+      const at = (await row.boundingBox())!
+      const point = { x: at.x + at.width / 2, y: at.y + at.height / 2 }
+      await page.raw.mouse.move(point.x, point.y)
+      await page.raw.keyboard.down(modifier)
+      await page.raw.mouse.wheel(0, -100)
+      await page.raw.keyboard.up(modifier)
+      await frames(page)
+      expect(await zoomOf(page)).toBeGreaterThan(fitted)
+      const after = (await row.boundingBox())!
+      // The row under the pointer stays under it where the frame can scroll: here sideways (a drawing
+      // that fits the frame's height has no vertical scroll to give).
+      expect(Math.abs(after.x + after.width / 2 - point.x)).toBeLessThan(3)
+    }
+  })
+
+  test('1800: the arrow keys pan from the canvas, Space turns a drag into a pan, the toolbar fits and sets 100', async () => {
+    const page = await open(WIDE)
+    await page.raw.locator('[data-slot="flow-group-header"]').first().focus()
+    await page.raw.keyboard.press('+')
+    await page.raw.keyboard.press('+')
+    await frames(page)
+    const frame = page.raw.locator(FRAME)
+    await frame.evaluate((el) => el.scrollTo(0, 0))
+    const row = page.raw.locator('[data-flow-anchor="below-point"]')
+    await row.focus()
+    await page.raw.keyboard.press('ArrowRight')
+    await frames(page)
+    expect((await scrollOf(page)).left).toBeCloseTo(48, 0)
+    await page.raw.keyboard.press('ArrowRight')
+    await page.raw.keyboard.press('ArrowLeft')
+    await frames(page)
+    expect((await scrollOf(page)).left).toBeCloseTo(48, 0)
+    await page.raw.keyboard.press('Shift+ArrowRight')
+    await frames(page)
+    expect((await scrollOf(page)).left).toBeCloseTo(288, 0)
+    // Space held: a drag that starts on a group pans, and does not once Space is up.
+    await frame.evaluate((el) => el.scrollTo(0, 0))
+    await row.focus()
+    const at = (await row.boundingBox())!
+    const grab = async (): Promise<number> => {
+      const before = (await scrollOf(page)).left
+      await page.raw.mouse.move(at.x + at.width / 2, at.y + at.height / 2)
+      await page.raw.mouse.down()
+      await page.raw.mouse.move(at.x + at.width / 2 - 120, at.y + at.height / 2, { steps: 5 })
+      await page.raw.mouse.up()
+      return (await scrollOf(page)).left - before
+    }
+    await page.raw.keyboard.down(' ')
+    expect(await page.raw.evaluate(() => window.scrollY)).toBe(0)
+    expect(await grab()).toBeGreaterThan(100)
+    await page.raw.keyboard.up(' ')
+    await frame.evaluate((el) => el.scrollTo(0, 0))
+    expect(Math.abs(await grab())).toBeLessThan(2)
+    // The toolbar's fit and the 1 key.
+    await page.raw.locator('[data-slot="flow-fit"]').click()
+    await frames(page)
+    expect(await page.raw.locator(CANVAS).getAttribute('data-fitted')).toBe('')
+    await row.focus()
+    await page.raw.keyboard.press('1')
+    await frames(page)
+    expect(await zoomOf(page)).toBeCloseTo(1, 2)
   })
 
   test('1800: the issue marks its header and row, and its checklist item focuses the row', async () => {

@@ -11,10 +11,14 @@ slots: [flow-canvas, flow-column, flow-edge, flow-edges, flow-ground, flow-stage
 
 A builder canvas: columns of group cards on a dot ground, connectors between their rows, and a
 floating toolbar. The app places content (columns of groups of rows, never free nodes); the
-canvas owns the grid, the zoom, the edges and the marks. Pan is the frame's own scroll: the wheel,
-a drag on empty ground with the pointer tool (`V`), a drag anywhere with the hand tool (`H`);
-Ctrl or Cmd with the wheel, a pinch, the zoom menu (50, 100 and 125 per cent and fit) and the
-`+`, `-` and `0` keys (with or without Ctrl or Cmd, while focus is in the canvas) zoom it. A
+canvas owns the grid, the zoom, the edges and the marks. Pan is the frame's own scroll: the wheel
+or two fingers on a trackpad (both axes), a drag on empty ground with the pointer tool (`V`), a drag
+anywhere with the hand tool (`H`) or while Space is held, and the arrow keys from the frame, a row or
+a header (Shift for a page). The wheel pans only what is left to pan: at an edge, or when the drawing
+fits, the page scrolls instead. Ctrl, Cmd or Alt with the wheel, a pinch, the toolbar (zoom out, the
+level menu with 50, 100 and 125 per cent, zoom in, fit) and the `+`, `-`, `1` (100 per cent) and `0`
+(fit) keys (with or without Ctrl or Cmd, while focus is in the canvas) zoom it, to the pointer where
+there is one. A
 group header folds its rows and the fold is remembered per flow; every header and row is a tab
 stop in source order. Edges are elbows with rounded turns and an arrowhead, re-measured on a
 resize, a fold and a zoom; one into a target with an issue takes the issue's tone. An issue marks

@@ -1,8 +1,8 @@
 /**
  * A viewport over a drawing at a scale, shared by `ChainView` and `FlowCanvas`: a native scroller (pan by wheel, trackpad, one finger, the arrow keys and a
  * mouse drag where `grabs` allows it) over content drawn at a scale. It opens fitted to the frame's
- * width, never below the floor, and follows the width until the reader zooms. Ctrl or Cmd with the wheel
- * (a trackpad pinch arrives so), a two-finger pinch and the zoom steps keep the point under the
+ * width, never below the floor, and follows the width until the reader zooms. Ctrl, Cmd or Alt with the wheel
+ * (a trackpad pinch arrives as Ctrl), a two-finger pinch and the zoom steps keep the point under the
  * pointer (or the centre) where it was. The frame is never taller than the page's visible scroll
  * area, so its scrollbars and controls are on screen whenever its top is.
  */
@@ -23,6 +23,8 @@ export type ViewportOptions = {
   floor: number
   /** Whether a mouse drag that starts on `target` pans. */
   grabs: (target: Element) => boolean
+  /** The drawing sits in the middle of a frame larger than it, so a zoom keeps that offset out of the anchor. */
+  centred?: boolean
 }
 /** Wheel delta to zoom: a mouse notch (100) is about one step, a trackpad pinch a smooth ramp. */
 const WHEEL_RATE = 0.0022
@@ -51,6 +53,8 @@ export type Viewport = {
   /** True when the graph is larger than the frame: a drag on empty canvas pans. */
   pans: boolean
   zoomBy: (factor: number, at?: { x: number; y: number }) => void
+  /** Scrolls by a distance in px at once; false when the frame is already at that edge. */
+  panBy: (dx: number, dy: number) => boolean
   fit: () => void
   /** Zooms (never past 1) so the box fills the frame, its top left corner in view. */
   zoomTo: (box: ViewportBox) => void
@@ -66,7 +70,7 @@ export function useViewport(
   graph: { width: number; height: number },
   options: ViewportOptions,
 ): Viewport {
-  const { min, max, floor, grabs } = options
+  const { min, max, floor, grabs, centred = false } = options
   // The element for writes (a ref: the compiler forbids writing through state), the state for effects.
   const el = useRef<HTMLDivElement | null>(null)
   const [frame, setFrame] = useState<HTMLDivElement | null>(null)
@@ -113,14 +117,29 @@ export function useViewport(
       : Math.min(1, Math.max(floor, size.width / graph.width))
   const scale = zoom ?? fitScale
   const scaleRef = useRef(scale)
+  // A drawing smaller than the frame sits in its middle: the room before it at a scale, per axis.
+  const sizeRef = useRef(size)
+  const gapAt = useCallback(
+    (at: number): { x: number; y: number } => {
+      if (!centred) return { x: 0, y: 0 }
+      const now = sizeRef.current
+      return {
+        x: Math.max(0, (now.width - graph.width * at) / 2),
+        y: Math.max(0, (now.height - graph.height * at) / 2),
+      }
+    },
+    [centred, graph.width, graph.height],
+  )
 
   // A new scale is drawn first, then the scroll moves the anchor back under the pointer.
   useLayoutEffect(() => {
     scaleRef.current = scale
+    sizeRef.current = size
     const at = anchor.current
     if (at === null) return
     anchor.current = null
-    scrollTo(at.gx * scale - at.fx, at.gy * scale - at.fy)
+    const gap = gapAt(scale)
+    scrollTo(at.gx * scale + gap.x - at.fx, at.gy * scale + gap.y - at.fy)
   })
 
   const zoomBy = useCallback(
@@ -131,16 +150,25 @@ export function useViewport(
       if (next === now) return
       const fx = at?.x ?? frame.clientWidth / 2
       const fy = at?.y ?? frame.clientHeight / 2
+      const gap = gapAt(now)
       anchor.current = {
-        gx: (frame.scrollLeft + fx) / now,
-        gy: (frame.scrollTop + fy) / now,
+        gx: (frame.scrollLeft + fx - gap.x) / now,
+        gy: (frame.scrollTop + fy - gap.y) / now,
         fx,
         fy,
       }
       setZoom(next)
     },
-    [frame, min, max],
+    [frame, min, max, gapAt],
   )
+
+  const panBy = useCallback((dx: number, dy: number): boolean => {
+    const node = el.current
+    if (node === null) return false
+    const [left, top] = [node.scrollLeft, node.scrollTop]
+    node.scrollBy({ left: dx, top: dy, behavior: 'instant' })
+    return node.scrollLeft !== left || node.scrollTop !== top
+  }, [])
 
   const fit = useCallback(() => {
     // Already fitted, the state set draws nothing: back to the origin now, with no anchor left over.
@@ -171,17 +199,19 @@ export function useViewport(
       // The same scale draws nothing new: move now.
       if (next === scaleRef.current) {
         anchor.current = null
-        scrollTo(box.x * next - INSET, box.y * next - INSET)
+        const gap = gapAt(next)
+        scrollTo(box.x * next + gap.x - INSET, box.y * next + gap.y - INSET)
       }
     },
-    [frame, size.room, scrollTo, min, max],
+    [frame, size.room, scrollTo, min, max, gapAt],
   )
 
-  // Ctrl or Cmd with the wheel zooms; the plain wheel is the page's and the frame's own scroll.
+  // Ctrl, Cmd or Alt with the wheel zooms; the plain wheel is the frame's own scroll, which hands over to
+  // the page where the frame has nothing left to pan.
   useEffect(() => {
     if (frame === null) return
     const onWheel = (event: WheelEvent): void => {
-      if (!event.ctrlKey && !event.metaKey) return
+      if (!event.ctrlKey && !event.metaKey && !event.altKey) return
       event.preventDefault()
       const rect = frame.getBoundingClientRect()
       const delta = Math.max(-100, Math.min(100, event.deltaY))
@@ -250,6 +280,7 @@ export function useViewport(
     room: size.room === 0 ? undefined : size.room,
     pans,
     zoomBy,
+    panBy,
     fit,
     zoomTo,
     drag: {

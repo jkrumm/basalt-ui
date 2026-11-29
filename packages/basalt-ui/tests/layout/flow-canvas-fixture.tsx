@@ -102,6 +102,8 @@ const ISSUES: FlowIssue[] = [
 function Fixture(): ReactElement {
   const flow = useFlow({ id: 'fixture' })
   const [docked, setDocked] = useState(true)
+  // `?tall`: the document scrolls, so the wheel has a page to hand over to.
+  const tall = new URLSearchParams(window.location.search).has('tall')
   return (
     <main lang="en" data-testid="fc-root" className="flex flex-col gap-4 p-4 text-foreground">
       <button type="button" data-testid="fc-toggle" onClick={() => setDocked((d) => !d)}>
@@ -121,6 +123,7 @@ function Fixture(): ReactElement {
           </aside>
         )}
       </div>
+      {tall && <div data-testid="fc-tall" className="h-[1800px] shrink-0" />}
     </main>
   )
 }

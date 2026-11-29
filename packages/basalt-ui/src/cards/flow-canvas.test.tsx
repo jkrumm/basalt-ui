@@ -4,7 +4,7 @@
  * and a checklist item that unfolds a group and focuses its row. Geometry (edges, fit) is the
  * layout test's, and so is the wheel: here nothing has a size.
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { FlowCanvas } from './flow-canvas'
@@ -157,9 +157,13 @@ describe('FlowCanvas', () => {
     fireEvent.click(presets[2]!)
     expect(zoom()).toBe(1.25)
     expect(screen.getByRole('button', { name: 'Zoom in' }).hasAttribute('disabled')).toBe(true)
-    fireEvent.click(screen.getByRole('button', { name: /^Zoom to fit/ }))
+    // The toolbar's own fit button and the menu's row do the same.
+    fireEvent.click(canvas().querySelector<HTMLElement>('[data-slot="flow-fit"]')!)
     expect(canvas().dataset['fitted']).toBe('')
     expect(screen.getByRole('button', { name: /^Zoom, / }).textContent).toBe('100%')
+    fireEvent.click(presets[2]!)
+    fireEvent.click(within(menu).getByRole('button', { name: /^Zoom to fit/ }))
+    expect(canvas().dataset['fitted']).toBe('')
   })
 
   test('a header folds its rows and the fold is remembered per flow', () => {
