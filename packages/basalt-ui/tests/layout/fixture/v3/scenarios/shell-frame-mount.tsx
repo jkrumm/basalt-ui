@@ -11,6 +11,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  linkOptions,
 } from '@tanstack/react-router'
 import { useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
@@ -34,7 +35,7 @@ import { Card } from '../../../../../src/ui/card'
 import type { AppShellProps } from '../../../../../src/shell/contract'
 import type { FixtureSpec } from '../../spec'
 import type { ShellFrameSpec } from './shell-frame'
-import { defineNav } from '../../../../../tests/support/router-nav'
+import { defineNav, navTarget } from '../../../../../tests/support/router-nav'
 
 const RESET = document.createElement('style')
 RESET.textContent =
@@ -63,6 +64,34 @@ const NAV = defineNav({
       items: [
         { id: 'home', label: 'Overview', link: { to: '/' }, mobile: 'tab' },
         { id: 'runs', label: 'Runs', link: { to: '/runs' }, mobile: 'tab' },
+      ],
+    },
+  ],
+})
+
+const COLUMN_NAV = defineNav({
+  sections: [
+    {
+      id: 'main',
+      label: 'Main',
+      items: [
+        { id: 'home', label: 'Overview', link: { to: '/' }, mobile: 'tab' },
+        {
+          id: 'files',
+          label: 'Files',
+          link: { to: '/files/recent' },
+          mobile: 'tab',
+          sections: [
+            {
+              id: 'library',
+              label: 'Library',
+              items: [
+                { id: 'recent', label: 'Recent', link: { to: '/files/recent' } },
+                { id: 'shared', label: 'Shared', link: { to: '/files/shared' } },
+              ],
+            },
+          ],
+        },
       ],
     },
   ],
@@ -200,7 +229,7 @@ function DockHarness({ mode }: { mode: true | 'toggle' }): ReactElement {
           title="Issue 12"
           tag="#12"
           present="popup"
-          fullPage="/runs"
+          fullPage={navTarget(linkOptions({ to: '/runs' }))}
           onClose={() => {
             setOpen(false)
             document.documentElement.dataset['dockClosed'] = ''
@@ -305,7 +334,7 @@ function Body({ options }: { options: NonNullable<ShellFrameSpec['shellFrame']> 
         <Peek
           title="Issue 12"
           tag="#12"
-          fullPage="/runs"
+          fullPage={navTarget(linkOptions({ to: '/runs' }))}
           onClose={() => {
             document.documentElement.dataset['peekClosed'] = ''
           }}
@@ -365,9 +394,13 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
   const rootRoute = createRootRoute({
     component: () => (
       <AppShell
-        nav={NAV}
+        nav={options.nav === 'column' ? COLUMN_NAV : NAV}
         brand={{ name: 'Basalt' }}
         globalActions={GLOBAL_ACTIONS}
+        {...(options.nav === 'top' && { layout: 'top' as const })}
+        {...(options.nav === 'column' && {
+          columnFooter: { files: { kind: 'progress' as const, label: 'Storage', value: 0.62 } },
+        })}
         {...(options.compactHeader !== undefined && { compactHeader: options.compactHeader })}
         {...(options.frame !== undefined && { frame: options.frame })}
       >
@@ -380,9 +413,16 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
     path: '/',
     component: () => <Body options={options} />,
   })
+  const recent = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/files/recent',
+    component: () => <Body options={options} />,
+  })
   const router = createRouter({
-    routeTree: rootRoute.addChildren([index]),
-    history: createMemoryHistory({ initialEntries: ['/'] }),
+    routeTree: rootRoute.addChildren([index, recent]),
+    history: createMemoryHistory({
+      initialEntries: [options.nav === 'column' ? '/files/recent' : '/'],
+    }),
   })
   root = createRoot(container)
   root.render(<RouterProvider router={router} />)

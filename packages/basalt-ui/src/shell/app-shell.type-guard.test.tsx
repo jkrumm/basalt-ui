@@ -5,7 +5,7 @@
 import { linkOptions } from '@tanstack/react-router'
 import { expect, test } from 'bun:test'
 import { defineNav } from '../router/nav/define-nav'
-import { NAV } from '../router/nav/nav.type-guard.test'
+import { COLUMN_NAV, NAV } from '../router/nav/nav.type-guard.test'
 import { navTarget } from '../router/nav-target'
 import type { NavTargetOptions } from '../router/nav-target'
 import { AppShell } from './app-shell'
@@ -74,6 +74,65 @@ const PHONE = defineNav({
 })
 export const mobileTrue = () => (
   <AppShell nav={PHONE} brand={brand} badges={{ gal: { dot: true } }} />
+)
+
+// ── 5. a column footer is keyed by the items that open a section column ─────────────────────────────
+
+export const columnFooter = () => (
+  <AppShell
+    nav={COLUMN_NAV}
+    brand={brand}
+    columnFooter={{
+      files: { kind: 'progress', label: 'Storage', value: 0.62, detail: '6.2 of 10 GB' },
+    }}
+  />
+)
+export const columnFooterOnALeaf = () => (
+  <AppShell
+    nav={COLUMN_NAV}
+    brand={brand}
+    columnFooter={{
+      // @ts-expect-error 'home' opens no section column
+      home: { kind: 'facts', facts: [{ label: 'Files', value: 12 }] },
+    }}
+  />
+)
+export const threeFacts = () => (
+  <AppShell
+    nav={COLUMN_NAV}
+    brand={brand}
+    columnFooter={{
+      files: {
+        kind: 'facts',
+        // @ts-expect-error a column footer holds at most two facts
+        facts: [
+          { label: 'A', value: 1 },
+          { label: 'B', value: 2 },
+          { label: 'C', value: 3 },
+        ],
+      },
+    }}
+  />
+)
+
+// ── 6. the top layout has no sidebar, so it takes no blocks ────────────────────────────────────────
+
+export const topLayout = () => <AppShell nav={NAV} brand={brand} layout="top" />
+export const railBlocks = () => (
+  <AppShell
+    nav={NAV}
+    brand={brand}
+    blocks={[{ kind: 'progress', id: 'q', label: 'Quota', value: 0.4 }]}
+  />
+)
+export const topBlocks = () => (
+  <AppShell
+    nav={NAV}
+    brand={brand}
+    layout="top"
+    // @ts-expect-error a top layout has no sidebar to hold a block
+    blocks={[{ kind: 'progress', id: 'q', label: 'Quota', value: 0.4 }]}
+  />
 )
 
 test('the fixtures are plain values (the checks are tsc)', () => {

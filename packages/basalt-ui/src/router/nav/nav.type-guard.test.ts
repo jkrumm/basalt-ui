@@ -35,6 +35,7 @@ import type {
   NavBadge,
   NavBadges,
   NavIndex,
+  NavColumnId,
   NavItemId,
   NavSectionId,
   NavTabId,
@@ -505,6 +506,151 @@ export const dotBadge: NavBadge = { dot: true }
 export const twoBadges: NavBadge = { count: 2, dot: true }
 // @ts-expect-error `attention` belongs to the count badge only
 export const dotWithAttention: NavBadge = { dot: true, attention: true }
+
+// ── 20. a section column: its items are route-checked and addressable like children ───────────────
+
+export const COLUMN_NAV = defineNav({
+  sections: [
+    {
+      id: 'main',
+      label: 'Main',
+      items: [
+        {
+          id: 'files',
+          label: 'Files',
+          link: linkOptions({ to: '/gallery' }),
+          sections: [
+            {
+              id: 'library',
+              label: 'Library',
+              items: [
+                { id: 'recent', label: 'Recent', link: linkOptions({ to: '/cards' }) },
+                { id: 'shared', label: 'Shared', link: linkOptions({ to: '/table' }) },
+              ],
+            },
+          ],
+        },
+        { id: 'home', label: 'Home', link: linkOptions({ to: '/' }) },
+      ],
+    },
+  ],
+})
+
+export const columnTo: '/cards' = COLUMN_NAV.sections[0].items[0].sections[0].items[0].link.to
+export const columnItemId: NavItemId<typeof COLUMN_NAV> = 'shared'
+export const columnId: NavColumnId<typeof COLUMN_NAV> = 'files'
+// @ts-expect-error 'home' opens no section column
+export const notAColumn: NavColumnId<typeof COLUMN_NAV> = 'home'
+
+// ── 21. a section column link to an unregistered route ───────────────────────────────────────────
+
+export const badColumnPath = defineNav({
+  sections: [
+    {
+      id: 'g',
+      label: 'G',
+      items: [
+        {
+          id: 'x',
+          label: 'X',
+          link: linkOptions({ to: '/gallery' }),
+          sections: [
+            {
+              id: 's',
+              label: 'S',
+              items: [
+                // @ts-expect-error '/nope' is not a registered route path, inside a section column
+                { id: 'y', label: 'Y', link: linkOptions({ to: '/nope' }) },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+})
+
+// ── 22. an unknown key on a column group and on a column item ────────────────────────────────────
+
+export const unknownColumnKeys = defineNav({
+  sections: [
+    {
+      id: 'g',
+      label: 'G',
+      items: [
+        {
+          id: 'x',
+          label: 'X',
+          link: linkOptions({ to: '/gallery' }),
+          sections: [
+            {
+              id: 's',
+              label: 'S',
+              // @ts-expect-error 'collapsible' is not a column group key
+              collapsible: true,
+              items: [
+                // @ts-expect-error 'color' is not a nav item key, inside a section column
+                { id: 'y', label: 'Y', color: 'red', link: linkOptions({ to: '/cards' }) },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+})
+
+// ── 23. children and sections on one item, and a column inside a column ─────────────────────────
+
+export const childrenAndSections = defineNav({
+  sections: [
+    {
+      id: 'g',
+      label: 'G',
+      items: [
+        {
+          id: 'x',
+          label: 'X',
+          link: linkOptions({ to: '/gallery' }),
+          children: [{ id: 'c', label: 'C', link: linkOptions({ to: '/cards' }) }],
+          // @ts-expect-error an item takes children or sections, not both
+          sections: [{ id: 's', label: 'S', items: [] }],
+        },
+      ],
+    },
+  ],
+})
+
+export const nestedColumn = defineNav({
+  sections: [
+    {
+      id: 'g',
+      label: 'G',
+      items: [
+        {
+          id: 'x',
+          label: 'X',
+          link: linkOptions({ to: '/gallery' }),
+          sections: [
+            {
+              id: 's',
+              label: 'S',
+              items: [
+                {
+                  id: 'y',
+                  label: 'Y',
+                  link: linkOptions({ to: '/cards' }),
+                  // @ts-expect-error a section column item opens no column of its own
+                  sections: [{ id: 't', label: 'T', items: [] }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+})
 
 describe('nav type guard (runtime half)', () => {
   test('the guarded definition is a plain, pure object', () => {

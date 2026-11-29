@@ -23,6 +23,9 @@
  *   `md` up, else 0.
  * - `--shell-rail-w`: 0 compact, 64 medium, 240 expanded; `data-rail` overrides it once the user
  *   toggled the rail (`auto` is the CSS default, so server HTML is right for anyone who never did).
+ *   The top layout (`data-layout="top"`) has no rail: 0 at every width, and the header row spans it.
+ * - `--shell-column-w`: 0 unless an item on the active path has `sections`; then 224 from `md` up
+ *   (the section column, between the rail and the surface, under the strip).
  * - `--shell-aside-w`: 0 while no `PageAside` is mounted, no 1 px ghost.
  * - `--shell-dock-w`: 0 while no `Dock` docks beside main (an overlaid one reserves nothing). It
  *   eases from 0 to the dock's width and back, and only while it changes: the rail and the aside
@@ -50,7 +53,7 @@ import { persisted } from '../../core/persisted'
 import type { RecordSequence } from '../../core/ports'
 import { DOCK_WIDTH, asideDockQuery, resolveAsideDocking } from '../../page/core/docking'
 import type { AsideDock, AsideSheetState } from '../../page/core/docking'
-import type { ShellFrame, SizeClass } from '../contract'
+import type { ShellFrame, ShellLayout, SizeClass } from '../contract'
 import { MOTION_DURATION_MS } from '../../tokens/motion'
 import { SHELL_MAIN_ID } from './a11y'
 import type { PhoneNavVariant } from './mobile/variant'
@@ -220,8 +223,15 @@ export type ShellGridProps = {
   railOpenWidth?: number
   /** The phone nav: `drawer`, the section bar, is the default; `tabs`, the tab bar, adds nothing to the root. */
   phoneNav?: PhoneNavVariant
+  /** `top`: the nav is the header's link row, and the rail column is 0 at every width. */
+  layout?: ShellLayout
+  /** An item's section column is open: its column is `COLUMN_PX` from `md` up. */
+  column?: boolean
   children: ReactNode
 }
+
+/** The section column's width from `md` up: Tailwind spacing 56. */
+export const COLUMN_PX = 224
 
 /** How long the dock's width takes to ease, in ms: `duration-slow`, plus a frame of margin. */
 const DOCK_SHIFT_MS = MOTION_DURATION_MS.slow + 50
@@ -273,8 +283,11 @@ export function ShellGrid({
   dockWidth,
   railOpenWidth = RAIL_EXPANDED_PX,
   phoneNav = 'drawer',
+  layout = 'rail',
+  column = false,
   children,
 }: ShellGridProps): ReactElement {
+  const top = layout === 'top'
   const shifting = useDockShift(dockWidth)
   useKeyboardInset()
   const style: RootStyle = {
@@ -292,24 +305,31 @@ export function ShellGrid({
       data-titlebar={titlebar ? '' : undefined}
       data-compact-header={compactHeader}
       data-phone-nav={phoneNav === 'tabs' ? undefined : phoneNav}
+      data-layout={layout}
+      data-column={column ? '' : undefined}
       style={style}
       className={cn(
-        'group/shell grid h-dvh w-full grid-cols-[var(--shell-rail-w)_minmax(0,1fr)] grid-rows-[var(--shell-top-h)_minmax(0,1fr)_auto] bg-background font-sans text-foreground',
+        'group/shell grid h-dvh w-full grid-cols-[var(--shell-rail-w)_var(--shell-column-w)_minmax(0,1fr)] grid-rows-[var(--shell-top-h)_minmax(0,1fr)_auto] bg-background font-sans text-foreground',
         // The device's safe areas (`viewport-fit=cover`): the frame pads top, left and right. The bottom is the
         // tab bar's on a phone and the root's from `md`.
         'pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-(--shell-safe-b) pl-[env(safe-area-inset-left)] [--shell-safe-b:0px] md:[--shell-safe-b:env(safe-area-inset-bottom)]',
         // One top row at every width: the brand zone over the rail and the header strip beside it (a
-        // title bar spans both). Compact has no rail column, so the strip is the whole row there.
-        titlebar
-          ? '[grid-template-areas:"header_header"_"rail_surface"_"footer_footer"]'
-          : '[grid-template-areas:"brand_header"_"rail_surface"_"footer_footer"]',
+        // title bar or the top layout spans both). Compact has no rail column, so the strip is the
+        // whole row there. The section column sits between the rail and the surface, under the strip.
+        titlebar || top
+          ? '[grid-template-areas:"header_header_header"_"rail_column_surface"_"footer_footer_footer"]'
+          : '[grid-template-areas:"brand_header_header"_"rail_column_surface"_"footer_footer_footer"]',
         '[--shell-top-h:var(--shell-header-h)]',
-        '[--shell-header-h:--spacing(12)] [--shell-rail-open-w:--spacing(60)] [--shell-rail-w:0px] [--shell-gutter:--spacing(2)] [--shell-inset:0px]',
+        '[--shell-header-h:--spacing(12)] [--shell-rail-open-w:--spacing(60)] [--shell-rail-w:0px] [--shell-column-w:0px] [--shell-gutter:--spacing(2)] [--shell-inset:0px]',
+        column && 'md:[--shell-column-w:--spacing(56)]',
         // The frame: `data-frame` on <html> (`setAppearance`, the boot script) wins over the prop on this root.
         '[:root:not([data-frame])_&[data-frame=panel]]:md:[--shell-inset:--spacing(1.5)] [:root[data-frame=panel]_&]:md:[--shell-inset:--spacing(1.5)]',
-        'md:[--shell-rail-w:--spacing(16)] md:[--shell-gutter:--spacing(3)]',
-        'xl:[--shell-rail-w:var(--shell-rail-open-w)] xl:[--shell-gutter:--spacing(4)]',
-        'data-[rail=expanded]:md:[--shell-rail-w:var(--shell-rail-open-w)] data-[rail=collapsed]:md:[--shell-rail-w:--spacing(16)] data-[rail=collapsed]:xl:[--shell-rail-w:--spacing(16)]',
+        'md:[--shell-gutter:--spacing(3)] xl:[--shell-gutter:--spacing(4)]',
+        // The top layout has no rail: its column stays 0 at every width.
+        !top && [
+          'md:[--shell-rail-w:--spacing(16)] xl:[--shell-rail-w:var(--shell-rail-open-w)]',
+          'data-[rail=expanded]:md:[--shell-rail-w:var(--shell-rail-open-w)] data-[rail=collapsed]:md:[--shell-rail-w:--spacing(16)] data-[rail=collapsed]:xl:[--shell-rail-w:--spacing(16)]',
+        ],
         '[@media(max-height:30rem)_and_(orientation:landscape)]:max-md:[--shell-header-h:clamp(2.25rem,9dvh,3rem)]',
         'data-[compact-header=hidden]:max-md:[--shell-header-h:0px]',
         // The section bar is the footer row, so main ends above it; the frame keeps off all four
@@ -509,14 +529,11 @@ export type AsideModel = {
 export function useAsideModel(
   claim: AsideClaim | undefined,
   sizeClass: SizeClass,
-  rail: RailState,
-  railOpenPx: number = RAIL_EXPANDED_PX,
+  /** The width the nav takes off the window: the rail's (`railWidth`) plus an open section column. */
+  navPx: number,
 ): AsideModel {
   const width = claim?.width ?? DEFAULT_ASIDE_WIDTH
-  const room = useMediaQuery(
-    asideDockQuery({ navbarWidth: railWidth(sizeClass, rail, railOpenPx), asideWidth: width }),
-    false,
-  )
+  const room = useMediaQuery(asideDockQuery({ navbarWidth: navPx, asideWidth: width }), false)
   return resolveAsideDocking({
     claimed: claim !== undefined && sizeClass !== 'compact',
     folded: false,
@@ -543,17 +560,14 @@ export type DockModel = {
 export function useDockModel(
   open: boolean,
   sizeClass: SizeClass,
-  rail: RailState,
+  /** The width the nav takes off the window, as `useAsideModel` reads it. */
+  navPx: number,
   asideReserved: number,
   /** The width the open `Dock` draws at: the reader can drag it. */
   dockWidth: number = DOCK_WIDTH,
-  railOpenPx: number = RAIL_EXPANDED_PX,
 ): DockModel {
   const room = useMediaQuery(
-    asideDockQuery({
-      navbarWidth: railWidth(sizeClass, rail, railOpenPx) + asideReserved,
-      asideWidth: dockWidth,
-    }),
+    asideDockQuery({ navbarWidth: navPx + asideReserved, asideWidth: dockWidth }),
     false,
   )
   const docks = open && sizeClass !== 'compact' && room

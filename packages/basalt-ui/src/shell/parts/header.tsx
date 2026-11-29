@@ -54,6 +54,10 @@ export type HeaderProps = {
   workspace?: WorkspaceSwitcher | undefined
   /** `native-overlay` makes the header the window's drag region. */
   chrome?: ShellChrome
+  /** The top layout: the brand and the nav row lead the strip from `md` up, in place of the crumbs. */
+  topNav?: ReactNode
+  /** The top layout's search, settings and account, at the strip's end from `md` up. */
+  tools?: ReactNode
 }
 
 /**
@@ -161,6 +165,26 @@ function Brand({
         </Button>
       </span>
     </div>
+  )
+}
+
+/** The top layout's brand: logo and name at the strip's lead edge from `md` up, with no rail to toggle. */
+function TopBrand({ brand }: { brand: ShellBrand }): ReactElement {
+  const Logo = brand.logo
+  return (
+    <span data-slot="shell-top-brand" className="hidden shrink-0 items-center gap-2 ps-4 md:flex">
+      {Logo !== undefined ? (
+        <Logo className="size-6 shrink-0" aria-hidden />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="grid size-6 shrink-0 place-items-center rounded-ctrl bg-primary font-head text-xs font-semibold text-primary-foreground"
+        >
+          {brand.name.slice(0, 1).toUpperCase()}
+        </span>
+      )}
+      <span className="min-w-0 truncate font-head text-sm font-semibold">{brand.name}</span>
+    </span>
   )
 }
 
@@ -284,7 +308,10 @@ export function Header({
   sizeClass,
   workspace,
   chrome,
+  topNav,
+  tools,
 }: HeaderProps): ReactElement {
+  const top = topNav !== undefined
   const native = chrome === 'native-overlay'
   const rowRef = useRef<HTMLDivElement>(null)
   const box: ShellBox = { height: HEADER_BOX_HEIGHT, sizeClass }
@@ -324,14 +351,19 @@ export function Header({
           )}
         >
           {native && <Titlebar />}
-          {native ? (
+          {native && !top ? (
             <Brand brand={brand} native workspace={workspace} />
           ) : (
             <BrandMark brand={brand} />
           )}
+          {top && <TopBrand brand={brand} />}
+          {topNav}
           <div
             data-slot="shell-breadcrumb"
-            className="ms-(--shell-gutter) flex min-w-0 items-center gap-2 text-sm text-muted-foreground [&>*]:min-w-0 [&>*]:truncate [&>[data-slot=page-breadcrumb-leaf]]:font-medium [&>[data-slot=page-breadcrumb-leaf]]:text-foreground [&>[data-slot=page-breadcrumb-separator]]:shrink-0 [&>[data-slot=page-breadcrumb-separator]]:overflow-visible"
+            className={cn(
+              top && 'md:hidden',
+              'ms-(--shell-gutter) flex min-w-0 items-center gap-2 text-sm text-muted-foreground [&>*]:min-w-0 [&>*]:truncate [&>[data-slot=page-breadcrumb-leaf]]:font-medium [&>[data-slot=page-breadcrumb-leaf]]:text-foreground [&>[data-slot=page-breadcrumb-separator]]:shrink-0 [&>[data-slot=page-breadcrumb-separator]]:overflow-visible',
+            )}
           >
             {breadcrumb}
           </div>
@@ -350,6 +382,7 @@ export function Header({
         )}
         <div data-slot="shell-end" className="flex shrink-0 items-center gap-2 ps-2">
           {asideTrigger}
+          {tools}
           {globalActions.length > 0 && (
             <div data-slot="shell-trail" className="flex shrink-0 items-center gap-1">
               {globalActions.map((action) => (

@@ -60,11 +60,26 @@ export type CrumbInput = {
   readonly compact: boolean
   /** No route matched: the trail is the leaf alone. */
   readonly missing: boolean
+  /** The path a `NavTarget` parent opens (the router builds it), so it can take a nav ancestor's place. */
+  readonly targetPath?: (target: NavTarget) => string | undefined
 }
 
 const segmentsOf = (path: string): string[] => path.split('/').filter(Boolean)
 
 const normalize = (path: string): string => `/${segmentsOf(path).join('/')}`
+
+/** Each segment decoded, as `input.pathname` is: a built href comes back encoded. */
+function decodePathname(path: string): string {
+  return segmentsOf(path)
+    .map((seg) => {
+      try {
+        return decodeURIComponent(seg)
+      } catch {
+        return seg
+      }
+    })
+    .join('/')
+}
 
 export function buildCrumbs(input: CrumbInput): CrumbTrail {
   const leaf = input.missing ? input.fallbackLabel : (input.claim?.title ?? input.fallbackLabel)
@@ -72,14 +87,14 @@ export function buildCrumbs(input: CrumbInput): CrumbTrail {
 
   const active = input.entries.find((entry) => entry.item.id === input.activeId)
   const ancestors: CrumbAncestor[] = []
-  // The path each ancestor links to, where it is known: a `NavTarget` keeps its path to itself.
+  // The path each ancestor links to, where it is known: a `NavTarget`'s is the router's to build.
   const paths: (string | undefined)[] = []
+  const hrefPath = (href: string | NavTarget): string | undefined => {
+    const text = typeof href === 'string' ? href : input.targetPath?.(href)
+    return text === undefined ? undefined : normalize(decodePathname(text.split(/[?#]/)[0]!))
+  }
   const pathOf = (crumb: CrumbAncestor): string | undefined =>
-    crumb.kind === 'nav'
-      ? input.pathOf(crumb.item)
-      : typeof crumb.href === 'string'
-        ? normalize(crumb.href.split(/[?#]/)[0]!)
-        : undefined
+    crumb.kind === 'nav' ? input.pathOf(crumb.item) : hrefPath(crumb.href)
   const push = (crumb: CrumbAncestor): void => {
     if (crumb.label === leaf || ancestors.some((a) => a.label === crumb.label)) return
     ancestors.push(crumb)

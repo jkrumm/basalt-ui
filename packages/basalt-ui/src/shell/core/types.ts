@@ -33,7 +33,12 @@ export type CoreNavItem = {
   /** The `linkOptions` a `defineNav` item carries; the core never reads it, the anchor parts do. */
   link?: { to: string; search?: unknown; params?: unknown }
   children?: ReadonlyArray<CoreNavItem>
+  /** The item's section column: drawn beside the rail, and its rows' children on the phone. */
+  sections?: ReadonlyArray<CoreNavColumnSection>
 }
+
+/** One titled group of a section column. */
+export type CoreNavColumnSection = { id: string; label: string; items: ReadonlyArray<CoreNavItem> }
 
 /** Per-section phone behaviour: `false` hides the whole subtree, `{ tab: true }` makes one slot. */
 export type CoreSectionMobile = false | { tab?: true; label?: string; icon?: IconComponent }

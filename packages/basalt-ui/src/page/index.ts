@@ -44,6 +44,8 @@ export type {
   InnerNavGroup,
   InnerNavItem,
   InnerNavProps,
+  InnerNavRouteGroup,
+  InnerNavRouteItem,
   MDXComponents,
   PageAction,
   PageActionMobile,

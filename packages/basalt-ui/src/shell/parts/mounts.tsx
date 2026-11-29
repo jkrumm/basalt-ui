@@ -10,11 +10,27 @@ import type { PhoneNavProps } from './mobile'
 import { PRINT_OFF } from './print'
 import { Rail } from './rail'
 import type { RailProps } from './rail'
+import { SectionColumn } from './section-column'
+import type { SectionColumnProps } from './section-column'
 
 export function RailMount(props: RailProps): ReactElement {
   return (
     <div className={cn('hidden min-h-0 [grid-area:rail] md:block', PRINT_OFF)}>
       <Rail {...props} />
+    </div>
+  )
+}
+
+/** The section column's cell: empty, and 0 wide, while no item on the active path has sections. */
+export function ColumnMount(props: SectionColumnProps): ReactElement {
+  return (
+    <div
+      className={cn(
+        'hidden min-h-0 min-w-0 overflow-hidden [grid-area:column] md:block',
+        PRINT_OFF,
+      )}
+    >
+      <SectionColumn {...props} />
     </div>
   )
 }

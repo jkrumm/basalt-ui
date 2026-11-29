@@ -30,7 +30,7 @@ export type FlatNavEntry = {
   section: string | undefined
 }
 
-/** Depth-first, parent before children: sections' items, then pinned. */
+/** Depth-first, parent before children (then its section column's items): sections' items, then pinned. */
 export function flattenNavEntries(nav: AnyNavConfig): FlatNavEntry[] {
   const out: FlatNavEntry[] = []
   const walk = (
@@ -41,6 +41,8 @@ export function flattenNavEntries(nav: AnyNavConfig): FlatNavEntry[] {
     for (const item of items) {
       out.push({ item, ancestors, section })
       if (item.children) walk(item.children, [...ancestors, item], section)
+      // A section column's items are the item's descendants: it is their ancestor and crumb.
+      for (const group of item.sections ?? []) walk(group.items, [...ancestors, item], section)
     }
   }
   for (const section of nav.sections) walk(section.items, [], section.label)

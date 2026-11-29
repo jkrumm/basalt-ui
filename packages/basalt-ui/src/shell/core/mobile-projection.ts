@@ -162,9 +162,13 @@ function toRow(item: CoreNavItem, ctx: Context): PhoneRow {
     active: item.id === ctx.activeId,
     disabled: item.disabled === true,
     badge: ctx.badges?.[item.id] ?? null,
-    children: (item.children ?? []).map((child) => toRow(child, ctx)),
+    children: navChildren(item).map((child) => toRow(child, ctx)),
   }
 }
+
+/** A row's children on the phone: its own, or its section column's items, which have no column there. */
+export const navChildren = (item: CoreNavItem): ReadonlyArray<CoreNavItem> =>
+  item.children ?? item.sections?.flatMap((group) => group.items) ?? []
 
 /** The rollup a SECTION slot reads: it covers its whole pruned tree. */
 const hasActiveDestination = (row: PhoneRow): boolean =>

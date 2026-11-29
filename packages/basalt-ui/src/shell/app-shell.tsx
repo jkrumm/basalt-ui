@@ -16,6 +16,7 @@ import {
   resolveActive,
 } from '../router/nav/resolve-active'
 import type { DefinedNav } from '../router/nav/types'
+import { targetHref } from '../router/nav-target'
 import { Button } from '../ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet'
 import { FavoritesContext } from '../page/favorites'
@@ -49,6 +50,8 @@ import {
   useDocumentFrame,
   useRailState,
   useRailWidthState,
+  COLUMN_PX,
+  railWidth as railPx,
 } from './parts/grid'
 import type { AsideClaim } from './parts/grid'
 import { buildCrumbs } from './core/crumbs'
@@ -56,7 +59,9 @@ import type { CrumbClaim, CrumbRoute } from './core/crumbs'
 import { Crumbs } from './parts/crumbs'
 import { BrandZone, Header } from './parts/header'
 import { usePhoneNav } from './parts/mobile'
-import { RailMount, TabBarMount } from './parts/mounts'
+import { ColumnMount, RailMount, TabBarMount } from './parts/mounts'
+import { TopNav, TopTools } from './parts/top-nav'
+import { columnItem } from './core/column'
 import { usePrintScheme } from './parts/print'
 
 /** The page's breadcrumb claim (a `PageCrumb` element) as data: its `title` and `parent`. */
@@ -131,8 +136,7 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * every ancestor is a link, joined by `/`. A selection such as
  * `/services?service=checkout` is `Fleet / Services / checkout` from
  * `<PageBar title={service.name} parent={{ label: 'Services', href: navTarget({ to: '/services', ...services.field.service.link('') }) }} />`.
- * The parent is a link through the provider's `link`, a path string or a `NavTarget` alike, so a
- * click keeps the document; the `NavTarget` form shown clears the selection and keeps the params the
+ * The parent is a link through the provider's `link` (a `LinkHref`), so a click keeps the document; the `NavTarget` form shown clears the selection and keeps the params the
  * page's store `retain`s (`services` is that store). A phone keeps the nearest ancestor and the
  * title, so the way up stays one tap away. The parent is the way up, never the
  * current page: it carries no `aria-current`, and a click hands focus to main. A page with no bar
@@ -149,13 +153,21 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * one arrives, then change together. A navigation that leaves focus on `<body>` hands it to main.
  * Two palette entries of one label name their section (`Go to Services · Fleet`).
  *
+ * A nav item with `sections` opens a section column: while it or one of its items is active, its
+ * groups draw as a second nav column between the rail and the surface from `md` up, closed by the
+ * typed `columnFooter` entry keyed by the item's id (a meter or two facts). Its items are the item's
+ * descendants for the active state, the crumbs, the palette and the phone, where they are the item's
+ * rows. `layout="top"` draws the same declaration as a link row in the header (an item's children in
+ * a menu beside it, pinned items at the end, search, settings and account as icons) with no rail
+ * and no sidebar blocks; a section column still opens at the start edge, and the phone is unchanged.
+ *
  * Needs TanStack Router; another router or none uses `./page` with its own frame.
  *
  * The palette is the app's `CommandPalette`, mounted once inside the shell; it lists every `nav`
  * item. While the shell is mounted `BasaltProvider` mounts no Spotlight, so `Mod+K` has one
  * listener. `search={{ onOpen }}` draws the rail's search row; point it at the palette's open state.
  *
- * @useWhen an app has more than one destination and wants one rail, header and tab bar from a single `defineNav`
+ * @useWhen an app has more than one destination and wants one rail (or a top nav row), header and tab bar from a single `defineNav`
  * @neverWhen the app is one screen or keeps its own frame (use Page, PageBar and Section inside your own main)
  *
  * @example
@@ -179,8 +191,11 @@ export function AppShell<N extends DefinedNav>({
   compactHeader = 'show',
   chrome = 'web',
   frame = 'panel',
+  layout = 'rail',
+  columnFooter,
   children,
 }: AppShellProps<N>): ReactElement {
+  const top = layout === 'top'
   const router = useRouter()
   // Registration is idempotent and runs in render so the server render has it too.
   registerNav(router, nav)
@@ -250,20 +265,18 @@ export function AppShell<N extends DefinedNav>({
   // A bound aside claims while closed too (the phone's header button needs it); beside main a
   // closed one is no region.
   const regionClaim = claim?.sheet?.open === false ? undefined : claim
-  const model = useAsideModel(regionClaim, sizeClass, rail.state, railWidth.width)
+  // An item on the active path with `sections` opens the column; it takes its width off the room too.
+  const columnOpen = columnItem(nav, active) !== undefined
+  const navPx =
+    (top ? 0 : railPx(sizeClass, rail.state, railWidth.width)) +
+    (columnOpen && sizeClass !== 'compact' ? COLUMN_PX : 0)
+  const model = useAsideModel(regionClaim, sizeClass, navPx)
   const dockOpen = useSyncExternalStore(
     shellHost.regions.dock.subscribe,
     () => shellHost.regions.dock.getSnapshot().count > 0,
     () => false,
   )
-  const dockModel = useDockModel(
-    dockOpen,
-    sizeClass,
-    rail.state,
-    model.width,
-    dockWidth,
-    railWidth.width,
-  )
+  const dockModel = useDockModel(dockOpen, sizeClass, navPx, model.width, dockWidth)
   const dock: ShellDock = {
     slot: dockSlot,
     docked: dockModel.docks,
@@ -287,6 +300,7 @@ export function AppShell<N extends DefinedNav>({
     fallbackLabel,
     compact: sizeClass === 'compact',
     missing,
+    targetPath: (target) => targetHref(router, target),
   })
 
   const phoneProps = {
@@ -313,6 +327,8 @@ export function AppShell<N extends DefinedNav>({
       sizeClass={sizeClass}
       workspace={workspace}
       chrome={chrome}
+      topNav={top ? <TopNav runtime={runtime} badges={badges} /> : undefined}
+      tools={top ? <TopTools search={search} settings={settings} account={account} /> : undefined}
     />
   )
 
@@ -333,21 +349,26 @@ export function AppShell<N extends DefinedNav>({
                   dockWidth={dockModel.width}
                   railOpenWidth={railWidth.width}
                   phoneNav={phoneNav}
+                  layout={layout}
+                  column={columnOpen}
                 >
                   <SkipLink />
                   <RouteAnnouncer message={announcement} />
-                  {!titlebar && <BrandZone brand={brand} workspace={workspace} />}
+                  {!titlebar && !top && <BrandZone brand={brand} workspace={workspace} />}
                   {header}
-                  <RailMount
-                    runtime={runtime}
-                    brand={brand}
-                    badges={badges}
-                    blocks={blocks}
-                    settings={settings}
-                    account={account}
-                    search={search}
-                    workspace={workspace}
-                  />
+                  {!top && (
+                    <RailMount
+                      runtime={runtime}
+                      brand={brand}
+                      badges={badges}
+                      blocks={blocks}
+                      settings={settings}
+                      account={account}
+                      search={search}
+                      workspace={workspace}
+                    />
+                  )}
+                  <ColumnMount runtime={runtime} badges={badges} footers={columnFooter} />
                   <ShellSurface titlebar={titlebar}>
                     <ShellMain pending={pending}>{children}</ShellMain>
                     <AsideRegion claim={regionClaim} model={model} regionRef={setOverlaySlot} />
