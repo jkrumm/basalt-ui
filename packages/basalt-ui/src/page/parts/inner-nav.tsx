@@ -1,7 +1,7 @@
 import { useContext, useEffect, useId, useRef } from 'react'
 import type { MouseEvent, MouseEventHandler, ReactElement } from 'react'
 import { scrollParentOf } from '../../common/scroll-parent'
-import { actionMenuItems } from '../../common/action-menu-items'
+import { actionMenuItems } from '../../core/action-menu-items'
 import { cn } from '../../core/cn'
 import { AppLink } from '../../core/link'
 import { page } from '../../core/messages/page'
