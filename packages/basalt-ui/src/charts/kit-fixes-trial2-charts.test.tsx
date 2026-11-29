@@ -87,27 +87,23 @@ describe('Heatmap height fill', () => {
     { r: 'a', c: '1', v: 1 },
     { r: 'a', c: '2', v: 2 },
   ]
-  const heatmap = (extra: { height?: 'fill'; matchHeight?: boolean }): ReactElement => (
+  const heatmap = (extra: { height?: 'fill' }): ReactElement => (
     <Heatmap
       label="H"
       data={data}
-      getRow={(d) => d.r}
-      getCol={(d) => d.c}
-      getValue={(d) => d.v}
+      y={{ value: (d) => d.r }}
+      x={{ value: (d) => d.c }}
+      value={(d) => d.v}
       {...extra}
     />
   )
 
-  test("height='fill' draws what matchHeight draws", async () => {
+  test("height='fill' fills the parent box", async () => {
     const filled = await mount(heatmap({ height: 'fill' }))
     const box = filled.querySelector('[data-basalt-box="fill"]')
     const rootEl = filled.querySelector('[data-basalt-chart]') as HTMLElement
     expect(box).not.toBeNull()
     expect(rootEl.style.height).toBe('100%')
-    const drawn = filled.innerHTML
-    act(() => root?.unmount())
-    const matched = await mount(heatmap({ matchHeight: true }))
-    expect(matched.innerHTML).toBe(drawn)
   })
 
   test('the card box height compiles into Heatmap', async () => {
@@ -119,9 +115,9 @@ describe('Heatmap height fill', () => {
           <Heatmap
             label="H"
             data={data}
-            getRow={(d) => d.r}
-            getCol={(d) => d.c}
-            getValue={(d) => d.v}
+            y={{ value: (d) => d.r }}
+            x={{ value: (d) => d.c }}
+            value={(d) => d.v}
             height={box.height}
           />
         )}

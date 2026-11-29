@@ -35,32 +35,24 @@ function Fixture(): ReactElement {
         <Heatmap
           label="Failures, 14 days"
           data={DATA_14}
-          rows={ROWS}
-          cols={DAYS_14}
-          getRow={getRow}
-          getCol={getCol}
-          getValue={getValue}
-          formatCol={nov}
-          tickCols={DAYS_14}
-          color={BASALT.bad}
+          y={{ order: ROWS, value: getRow }}
+          x={{ order: DAYS_14, value: getCol, format: nov, ticks: DAYS_14 }}
+          value={getValue}
+          color={{ light: BASALT.bad, dark: BASALT.bad }}
           tooltip={false}
-          matchHeight
+          height="fill"
         />
       </div>
       <div data-testid="x16-days30" className="mt-4 h-[200px] w-full max-w-[740px] min-w-0">
         <Heatmap
           label="Mail, 30 days"
           data={DATA_30}
-          rows={ROWS}
-          cols={DAYS_30}
-          getRow={getRow}
-          getCol={getCol}
-          getValue={getValue}
-          formatCol={oct}
-          tickCols={WEEKLY}
-          color={BASALT.bad}
+          y={{ order: ROWS, value: getRow }}
+          x={{ order: DAYS_30, value: getCol, format: oct, ticks: WEEKLY }}
+          value={getValue}
+          color={{ light: BASALT.bad, dark: BASALT.bad }}
           tooltip={false}
-          matchHeight
+          height="fill"
         />
       </div>
     </main>

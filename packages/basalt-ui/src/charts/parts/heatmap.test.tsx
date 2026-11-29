@@ -40,9 +40,9 @@ async function hover(el: HTMLElement, x: number, y: number): Promise<string> {
 
 type Cell = { row: string; col: string; v: number | null }
 const grid = {
-  getRow: (d: Cell) => d.row,
-  getCol: (d: Cell) => d.col,
-  getValue: (d: Cell) => d.v,
+  x: { value: (d: Cell) => d.col },
+  y: { value: (d: Cell) => d.row },
+  value: (d: Cell) => d.v,
 }
 const cells: Cell[] = [
   { row: 'Mon', col: '0', v: 2 },
@@ -63,7 +63,16 @@ const bandX = (el: HTMLElement, label: string): number =>
   Number([...el.querySelectorAll('text')].find((t) => t.textContent === label)?.getAttribute('x'))
 
 async function inkOf(data: Cell[], domain?: readonly [number, number]): Promise<string[]> {
-  const el = await mount(<Heatmap label="H" data={data} {...grid} {...(domain && { domain })} />)
+  const el = await mount(
+    <Heatmap
+      label="H"
+      data={data}
+      {...(domain && { domain })}
+      x={grid.x}
+      y={grid.y}
+      value={grid.value}
+    />,
+  )
   return inked(el)
 }
 
@@ -74,8 +83,9 @@ describe('Heatmap', () => {
       <Heatmap
         label="H"
         data={hours.map((col) => ({ row: 'Mon', col, v: 1 }))}
-        {...grid}
-        cols={hours}
+        x={{ ...grid.x, order: hours }}
+        y={grid.y}
+        value={grid.value}
       />,
     )
     const shown = hours.filter((h) => bandX(el, h) > 0)
@@ -86,7 +96,13 @@ describe('Heatmap', () => {
 
   test('a cell per datum; absent cells are flat neutral with no hatch', async () => {
     const el = await mount(
-      <Heatmap label="H" data={cells} {...grid} rows={['Mon', 'Tue']} cols={['0', '1', '2']} />,
+      <Heatmap
+        label="H"
+        data={cells}
+        y={{ ...grid.y, order: ['Mon', 'Tue'] }}
+        x={{ ...grid.x, order: ['0', '1', '2'] }}
+        value={grid.value}
+      />,
     )
     expect(inked(el)).toHaveLength(2)
     // One null value plus three pairs with no datum: the six-cell grid minus the two measured.
@@ -97,7 +113,13 @@ describe('Heatmap', () => {
 
   test('bands run in the order given: rows top-down, columns left-right', async () => {
     const el = await mount(
-      <Heatmap label="H" data={cells} {...grid} rows={['Tue', 'Mon']} cols={['2', '1', '0']} />,
+      <Heatmap
+        label="H"
+        data={cells}
+        y={{ ...grid.y, order: ['Tue', 'Mon'] }}
+        x={{ ...grid.x, order: ['2', '1', '0'] }}
+        value={grid.value}
+      />,
     )
     expect(bandY(el, 'Tue')).toBeLessThan(bandY(el, 'Mon'))
     expect(bandX(el, '2')).toBeLessThan(bandX(el, '1'))
@@ -105,7 +127,9 @@ describe('Heatmap', () => {
   })
 
   test('without explicit bands they are first seen in the data', async () => {
-    const el = await mount(<Heatmap label="H" data={cells} {...grid} />)
+    const el = await mount(
+      <Heatmap label="H" data={cells} x={grid.x} y={grid.y} value={grid.value} />,
+    )
     expect(bandY(el, 'Mon')).toBeLessThan(bandY(el, 'Tue'))
     expect(bandX(el, '0')).toBeLessThan(bandX(el, '1'))
   })
@@ -149,22 +173,28 @@ describe('Heatmap', () => {
       { row: 'a', col: 'y', v: Number.POSITIVE_INFINITY },
       { row: 'a', col: 'z', v: 4 },
     ]
-    const el = await mount(<Heatmap label="H" data={data} {...grid} />)
+    const el = await mount(
+      <Heatmap label="H" data={data} x={grid.x} y={grid.y} value={grid.value} />,
+    )
     expect(inked(el)).toHaveLength(1)
     expect(flat(el)).toHaveLength(2)
   })
 
   test('data=[] without a state draws an empty grid', async () => {
-    const el = await mount(<Heatmap label="H" data={[]} {...grid} />)
+    const el = await mount(<Heatmap label="H" data={[]} x={grid.x} y={grid.y} value={grid.value} />)
     expect(el.querySelector('svg')).not.toBeNull()
     expect(inked(el)).toHaveLength(0)
   })
 
   test('gradient legend by default, none with legend={false}; never a crosshair', async () => {
-    const withLegend = await mount(<Heatmap label="H" data={cells} {...grid} />)
+    const withLegend = await mount(
+      <Heatmap label="H" data={cells} x={grid.x} y={grid.y} value={grid.value} />,
+    )
     expect(withLegend.querySelector('.ts-chart__legend--gradient')).not.toBeNull()
     expect(withLegend.querySelector('[class*="crosshair"]')).toBeNull()
-    const without = await mount(<Heatmap label="H" data={cells} {...grid} legend={false} />)
+    const without = await mount(
+      <Heatmap label="H" data={cells} legend={false} x={grid.x} y={grid.y} value={grid.value} />,
+    )
     expect(without.querySelector('.ts-chart__legend--gradient')).toBeNull()
   })
 
@@ -173,12 +203,11 @@ describe('Heatmap', () => {
       <Heatmap
         label="H"
         data={cells}
-        {...grid}
-        rows={['Mon', 'Tue']}
-        cols={['0', '1']}
-        formatValue={(v) => `${v} km`}
-        formatRow={(r) => `Day ${r}`}
+        y={{ ...grid.y, order: ['Mon', 'Tue'], format: (r) => `Day ${r}` }}
+        x={{ ...grid.x, order: ['0', '1'] }}
+        format={(v) => `${v} km`}
         tooltip={{ rows: (d) => [{ label: 'Samples', value: String(d.v) }] }}
+        value={grid.value}
       />,
     )
     const tip = await hover(el, 100, 28)
@@ -193,16 +222,16 @@ describe('Heatmap', () => {
       <Heatmap
         label="H"
         data={cells}
-        {...grid}
-        rows={['Mon', 'Tue']}
-        cols={['0', '1']}
-        formatValue={(v) => `${v} km`}
+        y={{ ...grid.y, order: ['Mon', 'Tue'] }}
+        x={{ ...grid.x, order: ['0', '1'] }}
+        format={(v) => `${v} km`}
         tooltip={{
           rows: () => [
             { label: 'Target', value: '5', color: 'var(--basalt-good)', swatch: 'dashed' },
             { label: 'Plain', value: '6', color: 'var(--basalt-bad)' },
           ],
         }}
+        value={grid.value}
       />,
     )
     await hover(el, 100, 28)
@@ -215,25 +244,42 @@ describe('Heatmap', () => {
 
   test('an absent cell with a datum still opens a tooltip that says so', async () => {
     const el = await mount(
-      <Heatmap label="H" data={cells} {...grid} rows={['Mon', 'Tue']} cols={['0', '1']} />,
+      <Heatmap
+        label="H"
+        data={cells}
+        y={{ ...grid.y, order: ['Mon', 'Tue'] }}
+        x={{ ...grid.x, order: ['0', '1'] }}
+        value={grid.value}
+      />,
     )
     expect(await hover(el, 400, 28)).toContain('No data')
   })
 
-  test('matchHeight fills the parent; empty replaces the grid', async () => {
-    const el = await mount(<Heatmap label="H" data={cells} {...grid} matchHeight />)
+  test('height fill fills the parent; empty replaces the grid', async () => {
+    const el = await mount(
+      <Heatmap label="H" data={cells} height="fill" x={grid.x} y={grid.y} value={grid.value} />,
+    )
     expect(el.firstElementChild instanceof HTMLElement && el.firstElementChild.style.height).toBe(
       '100%',
     )
     const empty = await mount(
-      <Heatmap label="H" data={[]} {...grid} empty={{ cause: 'Nothing plotted in this range' }} />,
+      <Heatmap
+        label="H"
+        data={[]}
+        empty={{ cause: 'Nothing plotted in this range' }}
+        x={grid.x}
+        y={grid.y}
+        value={grid.value}
+      />,
     )
     expect(empty.querySelector('svg')).toBeNull()
     expect(empty.textContent).toContain('Nothing plotted in this range')
   })
 
   test('phase and empty replace the grid', async () => {
-    const loading = await mount(<Heatmap label="H" data={cells} {...grid} phase="loading" />)
+    const loading = await mount(
+      <Heatmap label="H" data={cells} phase="loading" x={grid.x} y={grid.y} value={grid.value} />,
+    )
     expect(loading.querySelector('svg')).toBeNull()
     expect(loading.querySelector('[aria-busy="true"]')).not.toBeNull()
     const query = {
@@ -241,21 +287,38 @@ describe('Heatmap', () => {
       isError: false,
       error: null,
     } as const
-    const pending = await mount(<Heatmap label="H" data={[]} {...grid} phase={query} />)
+    const pending = await mount(
+      <Heatmap label="H" data={[]} phase={query} x={grid.x} y={grid.y} value={grid.value} />,
+    )
     expect(pending.querySelector('[aria-busy="true"]')).not.toBeNull()
     const empty = await mount(
-      <Heatmap label="H" data={[]} {...grid} empty={{ cause: 'No runs this week' }} />,
+      <Heatmap
+        label="H"
+        data={[]}
+        empty={{ cause: 'No runs this week' }}
+        x={grid.x}
+        y={grid.y}
+        value={grid.value}
+      />,
     )
     expect(empty.querySelector('svg')).toBeNull()
     expect(empty.textContent).toContain('No runs this week')
-    const none = await mount(<Heatmap label="H" data={cells} {...grid} empty={null} />)
+    const none = await mount(
+      <Heatmap label="H" data={cells} empty={null} x={grid.x} y={grid.y} value={grid.value} />,
+    )
     expect(none.querySelector('svg')).not.toBeNull()
   })
 })
 
 describe('Heatmap positions without a datum', () => {
   const sparse = (): React.ReactNode => (
-    <Heatmap label="H" data={cells} {...grid} rows={['Mon', 'Tue']} cols={['0', '1']} />
+    <Heatmap
+      label="H"
+      data={cells}
+      y={{ ...grid.y, order: ['Mon', 'Tue'] }}
+      x={{ ...grid.x, order: ['0', '1'] }}
+      value={grid.value}
+    />
   )
 
   test('are inert: no tooltip, and the neighbouring cell is not snapped to', async () => {
@@ -277,8 +340,16 @@ describe('Heatmap positions without a datum', () => {
 describe('Heatmap states', () => {
   type S = 'failed' | 'idle'
   const states = [
-    { key: 'failed', label: 'Failed', color: 'var(--basalt-bad)' },
-    { key: 'idle', label: 'Idle', color: 'var(--basalt-good)' },
+    {
+      key: 'failed',
+      label: 'Failed',
+      color: { light: 'var(--basalt-bad)', dark: 'var(--basalt-bad)' },
+    },
+    {
+      key: 'idle',
+      label: 'Idle',
+      color: { light: 'var(--basalt-good)', dark: 'var(--basalt-good)' },
+    },
   ] as const
   const stated: (Cell & { s?: S })[] = [
     { row: 'Mon', col: '0', v: 2 },
@@ -290,8 +361,8 @@ describe('Heatmap states', () => {
     label: 'H',
     data: stated,
     ...grid,
-    rows: ['Mon', 'Tue'],
-    cols: ['0', '1'],
+    y: { ...grid.y, order: ['Mon', 'Tue'] },
+    x: { ...grid.x, order: ['0', '1'] },
     states,
     getState: (d: { s?: S }) => d.s,
   }
@@ -300,9 +371,9 @@ describe('Heatmap states', () => {
 
   test('a stated cell draws its flat state fill; the rest keep the ramp and the absent fill', async () => {
     const el = await mount(<Heatmap {...props} />)
-    expect(fillsOf(el, 'var(--basalt-bad)')).toHaveLength(1)
+    expect(fillsOf(el, 'light-dark(var(--basalt-bad), var(--basalt-bad))')).toHaveLength(1)
     // A state beats the value: the idle cell has a value of 8 but is not ramp ink.
-    expect(fillsOf(el, 'var(--basalt-good)')).toHaveLength(1)
+    expect(fillsOf(el, 'light-dark(var(--basalt-good), var(--basalt-good))')).toHaveLength(1)
     expect(inked(el)).toHaveLength(1)
     expect(flat(el)).toHaveLength(1)
   })
@@ -326,7 +397,7 @@ describe('Heatmap states', () => {
 
   test('without getState the grid is unchanged and draws no state legend', async () => {
     const el = await mount(<Heatmap {...props} getState={undefined} states={undefined} />)
-    expect(fillsOf(el, 'var(--basalt-bad)')).toHaveLength(0)
+    expect(fillsOf(el, 'light-dark(var(--basalt-bad), var(--basalt-bad))')).toHaveLength(0)
     expect(inked(el)).toHaveLength(2)
     expect(el.querySelector('[data-legend-key]')).toBeNull()
   })
@@ -342,13 +413,13 @@ describe('Heatmap legend and tooltip labels', () => {
     label: 'H',
     data: cells,
     ...grid,
-    rows: ['Mon', 'Tue'],
-    cols: ['0', '1'],
+    y: { ...grid.y, order: ['Mon', 'Tue'] },
+    x: { ...grid.x, order: ['0', '1'] },
   }
 
   test('formatLegend formats the gradient ends; formatValue stays on the tooltip', async () => {
     const el = await mount(
-      <Heatmap {...props} formatValue={(v) => `${v} km long`} formatLegend={(v) => `${v}k`} />,
+      <Heatmap {...props} format={(v) => `${v} km long`} legend={{ format: (v) => `${v}k` }} />,
     )
     const legend = el.querySelector('.ts-chart__legend--gradient')?.textContent ?? ''
     expect(legend).toContain('8k')
@@ -357,7 +428,7 @@ describe('Heatmap legend and tooltip labels', () => {
   })
 
   test('formatLegend defaults to formatValue', async () => {
-    const el = await mount(<Heatmap {...props} formatValue={(v) => `${v} km`} />)
+    const el = await mount(<Heatmap {...props} format={(v) => `${v} km`} />)
     expect(el.querySelector('.ts-chart__legend--gradient')?.textContent).toContain('8 km')
   })
 
@@ -375,7 +446,13 @@ describe('Heatmap hit-testing at the grid edges', () => {
     { row: 'C', col: '2', v: 2 },
   ]
   const edgeGrid = (): React.ReactNode => (
-    <Heatmap label="H" data={sparse} {...grid} rows={['A', 'B', 'C']} cols={['0', '1', '2']} />
+    <Heatmap
+      label="H"
+      data={sparse}
+      y={{ ...grid.y, order: ['A', 'B', 'C'] }}
+      x={{ ...grid.x, order: ['0', '1', '2'] }}
+      value={grid.value}
+    />
   )
 
   test('the first and last cell answer at their corners with their exact tooltip', async () => {
@@ -396,7 +473,13 @@ describe('Heatmap hit-testing at the grid edges', () => {
 
 describe('Heatmap default domain and stated cells', () => {
   type S = Cell & { s?: 'failed' }
-  const states = [{ key: 'failed', label: 'Failed', color: 'var(--basalt-bad)' }] as const
+  const states = [
+    {
+      key: 'failed',
+      label: 'Failed',
+      color: { light: 'var(--basalt-bad)', dark: 'var(--basalt-bad)' },
+    },
+  ] as const
   const data: S[] = [
     { row: 'a', col: 'x', v: 50 },
     { row: 'a', col: 'y', v: 100, s: 'failed' },
@@ -417,7 +500,14 @@ describe('Heatmap default domain and stated cells', () => {
 
 describe('Heatmap states: edges of the contract', () => {
   type S = Cell & { s?: string }
-  const states = [{ key: 'failed', label: 'Failed', color: 'var(--basalt-bad)', note: 'retry' }]
+  const states = [
+    {
+      key: 'failed',
+      label: 'Failed',
+      color: { light: 'var(--basalt-bad)', dark: 'var(--basalt-bad)' },
+      note: 'retry',
+    },
+  ]
   const data: S[] = [
     { row: 'Mon', col: '0', v: 2 },
     { row: 'Mon', col: '1', v: null, s: 'failed' },
@@ -426,8 +516,8 @@ describe('Heatmap states: edges of the contract', () => {
     label: 'H',
     data,
     ...grid,
-    rows: ['Mon'],
-    cols: ['0', '1'],
+    y: { ...grid.y, order: ['Mon'] },
+    x: { ...grid.x, order: ['0', '1'] },
     states,
     getState: (d: S) => d.s,
   }
@@ -435,7 +525,11 @@ describe('Heatmap states: edges of the contract', () => {
   test('states without getState leave the grid unchanged: no legend, no state fill', async () => {
     const el = await mount(<Heatmap {...props} getState={undefined} />)
     expect(el.querySelector('[data-legend-key]')).toBeNull()
-    expect(plotRects(el).some((r) => r.getAttribute('fill') === 'var(--basalt-bad)')).toBe(false)
+    expect(
+      plotRects(el).some(
+        (r) => r.getAttribute('fill') === 'light-dark(var(--basalt-bad), var(--basalt-bad))',
+      ),
+    ).toBe(false)
   })
 
   test('the state chips follow the gradient and are named in a labelled legend', async () => {
@@ -452,7 +546,11 @@ describe('Heatmap states: edges of the contract', () => {
     const hidden = [{ ...states[0]!, legend: false as const }]
     const el = await mount(<Heatmap {...props} states={hidden} />)
     expect(el.querySelector('[data-legend-key]')).toBeNull()
-    expect(plotRects(el).some((r) => r.getAttribute('fill') === 'var(--basalt-bad)')).toBe(true)
+    expect(
+      plotRects(el).some(
+        (r) => r.getAttribute('fill') === 'light-dark(var(--basalt-bad), var(--basalt-bad))',
+      ),
+    ).toBe(true)
   })
 
   test('a state chart conceals the state legend instead of removing it', async () => {
@@ -467,7 +565,11 @@ describe('Heatmap states: edges of the contract', () => {
     try {
       const el = await mount(<Heatmap {...props} getState={() => 'nope'} />)
       expect(inked(el)).toHaveLength(1)
-      expect(plotRects(el).some((r) => r.getAttribute('fill') === 'var(--basalt-bad)')).toBe(false)
+      expect(
+        plotRects(el).some(
+          (r) => r.getAttribute('fill') === 'light-dark(var(--basalt-bad), var(--basalt-bad))',
+        ),
+      ).toBe(false)
     } finally {
       if (prior === undefined) delete process.env.NODE_ENV
       else process.env.NODE_ENV = prior
@@ -479,12 +581,12 @@ describe('Heatmap states: edges of the contract', () => {
     const el = await mount(
       <Heatmap
         {...props}
-        formatValue={(v) => {
+        format={(v) => {
           formatted.push(v)
           return `${v} km`
         }}
-        formatLegend={String}
         tooltip={{ rows: () => [{ label: 'Reason', value: 'timeout' }] }}
+        legend={{ format: String }}
       />,
     )
     const tip = await hover(el, 400, 28)

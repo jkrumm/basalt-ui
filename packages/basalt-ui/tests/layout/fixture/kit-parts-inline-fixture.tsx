@@ -146,10 +146,9 @@ function HeatCard(): ReactElement {
           <Heatmap
             label="Load by weekday and hour"
             data={data}
-            getRow={(d) => d.row}
-            getCol={(d) => d.col}
-            getValue={(d) => d.v}
-            rows={rows}
+            y={{ value: (d) => d.row, order: rows }}
+            x={{ value: (d) => d.col }}
+            value={(d) => d.v}
             domain={[0, 60]}
             legend={{ label: 'Load, 0 to 60' }}
             tooltip={{ valueLabel: 'Load' }}

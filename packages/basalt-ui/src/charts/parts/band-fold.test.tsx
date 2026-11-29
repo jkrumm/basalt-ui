@@ -16,8 +16,14 @@ describe('foldBands', () => {
       <BandStrip
         label="Availability"
         data={data}
-        x={(d) => d.t}
-        states={[{ key: 'up', label: 'Up', color: 'var(--basalt-good)' }]}
+        x={{ value: (d) => d.t }}
+        states={[
+          {
+            key: 'up',
+            label: 'Up',
+            color: { light: 'var(--basalt-good)', dark: 'var(--basalt-good)' },
+          },
+        ]}
         getBand={(d) => ({ state: d.s })}
         fold={{
           merge: (g) => {

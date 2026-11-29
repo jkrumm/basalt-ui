@@ -63,10 +63,9 @@ function Grid() {
       <Heatmap
         label="Failures"
         data={CELLS}
-        getRow={(d) => d.row}
-        getCol={(d) => d.col}
-        getValue={(d) => d.v}
-        rows={['orders', 'billing']}
+        y={{ value: (d) => d.row, order: ['orders', 'billing'] }}
+        x={{ value: (d) => d.col }}
+        value={(d) => d.v}
         annotate={(d) => (d.v > 5 ? '!' : null)}
         focus={focus}
       />

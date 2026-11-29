@@ -32,7 +32,7 @@ Every chart, table and list that shows the page's items takes the one `useChartF
 - A held run reads `focus.span` (every held item in order: its best or its sum); `focus.readout` reads only its first. The live region says the run (`announceSpan`).
 - When the period follows focus the tooltip is off (`tooltip={false}`), so one pointer opens one readout.
 - The announcement names the values a viewer compares, in the tooltip's order and with their units (`${hour}: ${a} kt, ${b} kt`), never only their difference or a verdict.
-- Charts share one cursor by default, so two cards whose readouts differ each take their own `cursorGroup`.
+- Charts share one cursor by default, so two cards whose readouts differ each take their own `cursor`.
 
 ## Example
 

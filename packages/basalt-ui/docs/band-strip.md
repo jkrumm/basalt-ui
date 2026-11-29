@@ -15,29 +15,23 @@ A one-dimensional strip of gap-free bands over the shared x axis, each band in o
 ## Signature
 
 ```ts
-BandStrip<T, X extends ChartX = ChartX, K extends string = string>(props: BandStripProps<T, X, K>): ReactElement
-  data: readonly T[]
-  x: (d: T) => X
-  events?: readonly XEvent<X>[]  // Dated events: a dot on the x axis line and a tooltip row (their rules are `xRefLines`)
-  height?: number | ResponsiveChartHeight  // Default: the height law (measured width × class ratio, 160–420px, ≤ 45vh on touch)
-  tooltip?: false | ChartTooltipConfig<T, X>
-  legend?: false | ChartLegendConfig  // `false` hides the legend
-  className?: string  // Appended to the root element's own class — never replaces it
-  style?: CSSProperties  // Merged onto the root element's own inline style, if it has one
-  xTicks?: number | readonly X[]  // A tick count, or the exact x tick values
-  xDomain?: readonly [X, X]  // `[min, max]` of the x scale, in `x`'s type
-  formatX?: ((x: X) => string)  // Tick label for an x value
-  formatXTick?: ((x: X) => string)  // Tick label for an x value when it differs from the readout's: `formatX` then writes only the hover readout and the tooltip title
-  xRefLines?: readonly XRefLine<X>[]  // Vertical reference rules at x values, on a band, numeric or time x
-  xTitle?: string  // The x axis name with its unit, drawn under the ticks
-  state?: ChartState
-  cursorGroup?: string  // Joins a named cursor group instead of the page-shared default
-  cursorResolution?: CursorResolution  // Default `'nearest'`
+BandStrip<T, K extends string = string>(props: BandStripProps<T, K>): ReactElement
   label: string
-  states: readonly (Pick<ChartSeries<never>, "tooltip" | "legend" | "key" | "label" | "color" | "note" | "fillOpacity"> & { glyph?: string | undefined; tone?: StatusTone | undefined; } & { formatValue?: ((d: T) => string | null) | undefined; } & { key: K; })[]
+  data: readonly T[]
+  x: XConfig<T>  // The shared x axis: a slot's value, and its format, domain, ticks and title
+  height?: number | "fill"  // A pixel height, or `'fill'` for the parent's height
+  phase?: Phase | QueryStateLike  // The load state: a `Phase`, or the query result a frame reads
+  legend?: false  // `false` hides the legend, which otherwise names every state when there are two or more
+  cursor?: string  // Charts with the same cursor name share one hover; a chart that must not share omits it
+  tooltip?: false | ChartTooltipConfig<T>  // `false` hides the tooltip; `rows` adds data rows beside the band's state
+  events?: readonly ChartEvent[]  // Dated events, drawn as dashed rules on the x axis with their label
+  refLines?: readonly ({ color: SeriesColor; dashed?: boolean; label?: string; } & { value: number | Date | string; axis: "x"; at?: "start" | "centre" | "end"; })[]  // Vertical rules on the x axis (`axis: 'x'`), in the given color
+  states: readonly (Omit<NamedChartState, "color"> & { format?: ((d: T) => string | null) | undefined; color: SeriesColor; } & { key: K; })[]
   getBand: (d: T) => BandSpan  // Which state, fill and marker each datum has
   fold?: BandFold<T>
   absentState?: K  // The `states` key that means "not measured"
 ```
 
-`BandFold`, `BandSpan`, `BandStripProps`, `ChartTooltipConfig` import from `basalt-ui/charts`: `import type { BandFold, BandSpan, BandStripProps, ChartTooltipConfig } from 'basalt-ui/charts'`.
+`Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
+
+`BandFold`, `BandSpan`, `BandStripProps`, `ChartEvent`, `ChartTooltipConfig`, `SeriesColor`, `XConfig` import from `basalt-ui/charts`: `import type { BandFold, BandSpan, BandStripProps, ChartEvent, ChartTooltipConfig, SeriesColor, XConfig } from 'basalt-ui/charts'`.

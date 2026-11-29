@@ -16,7 +16,6 @@ import type { ChartBuildContext, ChartPoint, StoredChartSpec } from '@tanstack/c
 import { scaleQuantize } from 'd3-scale'
 import { useId, useMemo } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
-import type { BasaltProps } from '../../common/props'
 import { alpha, BASALT } from '../../tokens'
 import { resolveContainerClass } from '../../tokens/size-classes'
 import type { ContainerClass } from '../../tokens/size-classes'
@@ -36,12 +35,12 @@ import { useCoarsePointer } from '../../common/use-media-query'
 import { HEIGHT_MAX, HEIGHT_MIN } from '../box'
 import { ChartPlaceholder, resolveChartState } from '../state'
 import { AXIS_LINE, CHART_THEME, CV, CV_STATUS, DIMMED } from '../core/theme'
-import type { ChartFocus, ChartName } from '../contract'
+import type { ChartFocus, ChartName, SeriesColor } from '../contract'
 import { engineFocusHandler, hostFocusProps } from '../focus'
-import type { ChartSeries, ChartTooltipRow, ResponsiveChartHeight } from '../types'
+import type { ChartSeries, ChartTooltipRow } from '../types'
 import type { Empty } from '../../core/phase'
 import type { Phase, QueryStateLike } from '../../core/ports'
-import { toChartState } from './cartesian-adapt'
+import { cssColor, toChartState } from './cartesian-adapt'
 
 /**
  * A named cell state, the same base `BandStrip`'s `states` use (`NamedChartState`): `color` and
@@ -63,37 +62,46 @@ export type HeatmapState<K extends string = string> = Omit<
   'key' | 'tooltip' | 'color'
 > & {
   key: K
-  /** The flat fill, a `BASALT.*` ref. Needed unless `tone` is set; `color` wins over `tone`. */
-  color?: string | undefined
+  /** The flat fill, a `{ light, dark }` pair. Needed unless `tone` is set; `color` wins over `tone`. */
+  color?: SeriesColor | undefined
 }
 
 /** The fill a state resolves to: its `color`, else its tone's status color, else neutral. */
-const fillOf = (s: HeatmapState | undefined): string =>
-  s?.color ?? (s?.tone === undefined ? CV.neutral : CV_STATUS[s.tone])
+const fillOf = (s: HeatmapState | undefined): string => {
+  if (s?.color !== undefined) return cssColor(s.color)
+  return s?.tone === undefined ? CV.neutral : CV_STATUS[s.tone]
+}
 
-type HeatmapBase<T, K extends string> = BasaltProps & {
+type HeatmapBase<T, K extends string> = {
   data: readonly T[]
-  /** The y band (a row) of a datum. */
-  getRow: (d: T) => string
-  /** The x band (a column) of a datum. */
-  getCol: (d: T) => string
+  /** The x axis: a datum's column, and how its columns are ordered, labelled and ticked. */
+  x: {
+    /** The column (an x band) of a datum. */
+    value: (d: T) => string
+    /** Explicit column order. Default: first seen in `data`. */
+    order?: readonly string[] | undefined
+    /** Column tick and tooltip header labels. Default: the column key. A label that is '' hides that tick (thin the axis by hand). */
+    format?: ((col: string) => string) | undefined
+    /** Column keys whose x tick must survive the kit's thinning (an onset hour). A stride tick that would crowd one is dropped; a key not in `order` is ignored. Memoize it. */
+    ticks?: readonly string[] | undefined
+  }
+  /** The y axis: a datum's row, and how its rows are ordered and labelled. */
+  y: {
+    /** The row (a y band) of a datum. */
+    value: (d: T) => string
+    /** Explicit row order. Default: first seen in `data`. */
+    order?: readonly string[] | undefined
+    /** Row tick and tooltip header labels. Default: the row key. A label that is '' hides that tick. */
+    format?: ((row: string) => string) | undefined
+  }
   /** The intensity; `null` is an absent cell (flat neutral), never a zero. */
-  getValue: (d: T) => number | null
-  /** Explicit band order. Default: first seen in `data`. */
-  rows?: readonly string[] | undefined
-  cols?: readonly string[] | undefined
-  /** The ink at full intensity, a `BASALT.*` ref or a series token. Default `BASALT.line`. */
-  color?: string | undefined
+  value: (d: T) => number | null
+  /** The ink at full intensity, a `{ light, dark }` pair. Default `BASALT.line`. */
+  color?: SeriesColor | undefined
   /** The value range the color scale spans. Default `[0, max]` of the data. */
   domain?: readonly [number, number] | undefined
-  /** Tooltip value format. Default: the number as-is. */
-  formatValue?: ((v: number) => string) | undefined
-  /**
-   * The gradient legend's two end labels. Default: `formatValue`. The engine labels only the ends
-   * (a 240px ramp), so a unit-bearing `formatValue` ("50.0% below fastest hour") overlaps its
-   * neighbour there — pass a compact form ("50%") when the tooltip's reads long.
-   */
-  formatLegend?: ((v: number) => string) | undefined
+  /** The tooltip's value format, and the legend's end labels unless `legend.format` says otherwise. Default: the number as-is. */
+  format?: ((v: number) => string) | undefined
   /**
    * The state a datum is in, a `states` key, or `undefined` for the plain value ramp. A stated cell
    * draws its state's flat fill whatever its value, and — not being a measurement — does NOT
@@ -106,15 +114,15 @@ type HeatmapBase<T, K extends string> = BasaltProps & {
    * `legend={false}`). Without `getState` they draw and legend nothing.
    */
   states?: readonly HeatmapState<K>[] | undefined
-  /** Band tick and tooltip header labels. Default: the band key. A label that is '' hides that tick
-   * (thin the axis by hand); the tooltip header then names the cell by its band key. */
-  formatRow?: ((row: string) => string) | undefined
-  formatCol?: ((col: string) => string) | undefined
-  /** Column keys whose x tick must survive the kit's thinning (an onset hour). A stride tick that
-   * would crowd one is dropped; a key not in `cols` is ignored. Memoize it. */
-  tickCols?: readonly string[] | undefined
-  /** `false` hides the gradient legend; `label` titles it. */
-  legend?: false | { label?: string | undefined } | undefined
+  /**
+   * `false` hides the gradient legend. `label` titles it; `format` writes its two end labels. The
+   * engine labels only the ends (a 240px ramp), so a unit-bearing `format` overlaps its neighbour
+   * there — pass a compact form ("50%") when the tooltip's reads long.
+   */
+  legend?:
+    | false
+    | { label?: string | undefined; format?: ((v: number) => string) | undefined }
+    | undefined
   /** Rows after the value row, per cell (a sample count, a failure reason). Called with the datum. */
   tooltip?:
     | (
@@ -127,12 +135,8 @@ type HeatmapBase<T, K extends string> = BasaltProps & {
           }
       )
     | undefined
-  /** A fixed height, one per container class, or `'fill'` (the card's `box.height`) to take the parent's, as `matchHeight` does. Default: by row count (160–420px). */
-  height?: number | ResponsiveChartHeight | 'fill' | undefined
-  /** Fill the parent's height instead (the same as `height="fill"`). Overrides `height`. CSS-owned like every other kind's box
-   * (`ChartBox`, no measuring, SSR-stable), so the parent needs a definite CSS height — a grid or
-   * flex stretch, `h-full`, an explicit height — which no kind can read off an auto-height parent. */
-  matchHeight?: boolean | undefined
+  /** A pixel height, or `'fill'` for the parent's height (the card's `box.height`). Default: by row count (160–420px). */
+  height?: number | 'fill' | undefined
   /** The load state, as on every data part: a `Phase` or a query result. */
   phase?: Phase | QueryStateLike | undefined
   /** The measured-empty state once the query settled; `cause` is the line the tile prints. */
@@ -246,9 +250,9 @@ export function cellHeader(
  * placeholder, inside a `ChartCard`, reserves. `undefined` when the rows are not known up front.
  */
 export function heatmapHeight(props: {
-  height?: number | ResponsiveChartHeight | 'fill' | undefined
+  height?: number | 'fill' | undefined
   rows?: readonly string[] | undefined
-}): number | ResponsiveChartHeight | undefined {
+}): number | undefined {
   if (props.height === 'fill') return undefined
   if (props.height !== undefined) return props.height
   return props.rows === undefined ? undefined : heightOfRows(props.rows.length)
@@ -330,8 +334,8 @@ const inside = (grid: readonly (readonly unknown[])[], r: number, c: number): bo
 
 /**
  * A band by band grid of cells whose intensity is absolute (one scale across the whole grid), with
- * named states for cells that are failed, idle or absent. `getRow`, `getCol`, `getValue`, `getState` and
- * `tickCols` need a stable identity (module scope or memoized) to spare the work: a new function every render
+ * named states for cells that are failed, idle or absent. `y.value`, `x.value`, `value`, `getState` and
+ * `x.ticks` need a stable identity (module scope or memoized) to spare the work: a new function every render
  * rebuilds the chart on each pass. Focus settles either way: an inline `data`, `domain`, `legend` or `tooltip`
  * and a build without the React Compiler hover, key and hold the grid without a render loop.
  *
@@ -342,29 +346,30 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
   const ariaLabel = props.label
   const {
     data,
-    getRow,
-    getCol,
-    getValue,
-    color = BASALT.line,
+    value: getValue,
+    color: colorProp,
     domain,
-    formatValue = String,
-    formatLegend = formatValue,
+    format: formatValue = String,
     getState,
     states = noStates,
-    formatRow = identityLabel,
-    formatCol = identityLabel,
-    tickCols,
     legend,
     tooltip,
     height,
-    matchHeight: matchHeightProp = false,
     phase,
     empty,
-    className,
-    style,
     focus,
     annotate,
   } = props
+  const { value: getRow, order: rowOrder, format: formatRow = identityLabel } = props.y
+  const {
+    value: getCol,
+    order: colOrder,
+    format: formatCol = identityLabel,
+    ticks: tickCols,
+  } = props.x
+  // The ink at full intensity: a series pair, resolved to the one CSS value the ramp mixes.
+  const color = colorProp === undefined ? BASALT.line : cssColor(colorProp)
+  const formatLegend = (legend === false ? undefined : legend?.format) ?? formatValue
   // `phase` and `empty` say pending, error, then the empty cause.
   const state = toChartState(phase, empty)
   const chartId = useId()
@@ -379,12 +384,11 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
   const tooltipConfig = tooltip === false ? undefined : tooltip
   const tooltipRows = tooltipConfig?.rows
   const valueLabel = tooltipConfig?.valueLabel ?? 'Value'
-  const rows = useBands(props.rows, data, getRow)
-  const cols = useBands(props.cols, data, getCol)
-  const matchHeight = matchHeightProp || height === 'fill'
+  const rows = useBands(rowOrder, data, getRow)
+  const cols = useBands(colOrder, data, getCol)
+  const matchHeight = height === 'fill'
   const coarse = useCoarsePointer()
-  const boxHeight =
-    matchHeightProp || height === 'fill' ? 'fill' : (height ?? heightOfRows(rows.length))
+  const boxHeight = height === 'fill' ? 'fill' : (height ?? heightOfRows(rows.length))
 
   // Resolved per datum below; a key naming nothing throws in dev, paints the ramp in production.
   const stateKeys = useMemo(() => states.map((s) => s.key), [states])
@@ -684,11 +688,7 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
     )
   const grid = focus === undefined ? undefined : datumGrid(data, rows, cols, getRow, getCol)
   return (
-    <div
-      data-basalt-chart=""
-      {...(className !== undefined && { className })}
-      style={matchHeight ? { ...fillStyle, ...style } : style}
-    >
+    <div data-basalt-chart="" style={matchHeight ? fillStyle : undefined}>
       {focus !== undefined && grid !== undefined && resolved === null ? (
         <div
           {...hostFocusProps(focus, ariaLabel, (key, index) =>

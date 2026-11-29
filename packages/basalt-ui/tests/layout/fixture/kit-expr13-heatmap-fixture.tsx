@@ -29,7 +29,11 @@ const CELLS: readonly Cell[] = ROWS.flatMap((row, r) =>
 )
 
 const STATES = [
-  { key: 'moon', label: 'Clear, moon up', color: alpha(BASALT.inkMuted, 0.7) },
+  {
+    key: 'moon',
+    label: 'Clear, moon up',
+    color: { light: alpha(BASALT.inkMuted, 0.7), dark: alpha(BASALT.inkMuted, 0.7) },
+  },
 ] as const
 
 function Fixture(): ReactElement {
@@ -40,22 +44,19 @@ function Fixture(): ReactElement {
         <Heatmap
           label="Hours of clear darkness, by night and place"
           data={CELLS}
-          rows={ROWS}
-          cols={COLS}
-          getRow={(c) => c.row}
-          getCol={(c) => c.col}
-          getValue={(c) => c.v}
+          y={{ order: ROWS, value: (c) => c.row }}
+          x={{ order: COLS, value: (c) => c.col, ticks: COLS }}
+          value={(c) => c.v}
           getState={(c) => (c.moon ? 'moon' : undefined)}
           states={STATES}
-          tickCols={COLS}
-          color={BASALT.brand}
+          color={{ light: BASALT.brand, dark: BASALT.brand }}
           domain={[0, 15]}
-          formatValue={(v) => `${v} h`}
-          formatLegend={(v) => `${v} h`}
+          format={(v) => `${v} h`}
           annotate={(c) => (c.best ? '6 best' : c.v === null ? null : String(c.v))}
           focus={focus}
           tooltip={false}
-          matchHeight
+          height="fill"
+          legend={{ format: (v) => `${v} h` }}
         />
       </div>
       {focus.live}
