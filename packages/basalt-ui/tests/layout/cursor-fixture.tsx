@@ -127,6 +127,9 @@ function Fixture(): ReactElement {
         <Field label="Token" data-testid="field-held">
           <Input aria-label="Token" end={<Button disabled aria-label="Copy" />} />
         </Field>
+        <Field label="Frozen" data-testid="field-input-disabled">
+          <Input aria-label="Frozen" disabled />
+        </Field>
         <Field label="Locked rows" disabled data-testid="field-disabled">
           <Switch aria-label="Locked rows" />
         </Field>
