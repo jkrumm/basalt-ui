@@ -95,7 +95,9 @@ export const rows: readonly RowDef[] = [
     // 145600 -> 146900 (Issue 3615, reach-series): 146814 B measured, +~1.2 KB gz over master (145508) for the band
     // series (its area, low edge in the domain, "low to high" row), the custom series' draw with its focus ink, the
     // per-datum paint of dots and bars with its state keys, the axes switch, the right y axis and the strong axis tick.
-    ceiling: 146900,
+    // 146900 -> 148100 (Issue 3632): measured on reach-series' base, for the focus a host subscribes to itself
+    // (`core/focus-handle`): the handle over the page's scope and its live region.
+    ceiling: 148100,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -125,6 +127,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 146900,
+      to: 148100,
+      consumer:
+        "plan row reach-focus (Issue 3632): benchmark finding 6 of 2026-11-29, a hover on a chart linked to a 600-row table rendered every row (1,533 ms a step); a host and a table subscribe to the page's focus scope themselves, so a hover renders neither the page nor the table (src/charts/focus-bench.test.tsx)",
+      repo: 'basalt-ui',
+    },
     {
       from: 145600,
       to: 146900,

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { useFocusHandle } from '../charts/focus'
+import { useFocusHandle } from '../core/focus-handle'
 import { releaseOf } from '../core/focus-release'
 import { NO_STORE, scopeOf, storeOf } from '../core/focus-store'
 import type { FocusStore } from '../core/focus-store'
