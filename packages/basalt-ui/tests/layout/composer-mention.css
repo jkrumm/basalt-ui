@@ -1,10 +1,14 @@
 /*
- * The composer-mention fixture's Tailwind v4 entry: compiled WITH preflight, like a Tailwind consumer.
- * The layout test compiles it into a temp directory; nothing generated lands in the repo.
+ * The composer-mention fixture's Tailwind v4 entry: compiled WITH preflight, like a Tailwind consumer,
+ * plus the `.basalt-prose` sheet the assistant's answers render in. The layout test compiles it into a
+ * temp directory; nothing generated lands in the repo.
  */
 @import '../../src/css/tailwind.css' source(none);
+@import '../../src/css/prose.css';
 @source '../../../../apps/playground/src/recipes/composer-mention-fixture.tsx';
 @source '../../src/ai';
+@source '../../src/content';
+@source '../../src/page';
 @source '../../src/ui';
 @source '../../src/core';
 @source '../../blocks/assistant';
