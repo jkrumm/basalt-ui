@@ -1,11 +1,13 @@
 /**
  * `release.sh`'s pure rules, sourced (not run) so nothing is dispatched: the
- * version gate (pre-GA: only the owner-flagged 3.0.0; post-GA: non-major 3.x).
+ * version gate (pre-GA: only the owner-flagged 3.0.0; post-GA: non-major 3.x) and the
+ * release-notes check; and the semantic-release plugin, `release-plugin.ts`.
  */
 import { describe, expect, it } from 'bun:test'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { analyzeCommits, generateNotes, prepare } from './release-plugin.ts'
 
 const script = join(import.meta.dirname, 'release.sh')
 
@@ -288,37 +290,183 @@ describe('ci_green', () => {
   })
 })
 
-describe('package_commit_present', () => {
-  const pkg = 'packages/basalt-ui'
-  const present = (dir: string, tag: string): Run =>
-    run('cd "$1"; shift; package_commit_present "$@"', dir, tag, 'master', pkg)
+const pkg = 'packages/basalt-ui'
+const nextNotes = `${pkg}/releases/next.md`
 
-  it('passes with a package commit after the tag', () => {
-    const repo = repoWith([['feat: old', `${pkg}/a.ts`]])
-    repo.tag('v1.0.0')
-    repo.commit('fix: new', `${pkg}/b.ts`)
-    expect(present(repo.dir, 'v1.0.0').exitCode).toBe(0)
+/** Writes next.md as the notes skill does and commits it. */
+function writeNotes(repo: Repo, text: string): void {
+  mkdirSync(dirname(join(repo.dir, nextNotes)), { recursive: true })
+  writeFileSync(join(repo.dir, nextNotes), text)
+  repo.commit('docs: release notes')
+}
+
+const head = (dir: string): string =>
+  Bun.spawnSync(['git', 'rev-parse', 'HEAD'], { cwd: dir }).stdout.toString().trim()
+
+const covering = (sha: string, body = '### Table\n\n- Rows can be picked.') =>
+  `<!-- covers: ${sha} -->\n\n${body}\n`
+
+describe('notes_fresh', () => {
+  const fresh = (dir: string): Run => run('cd "$1"; shift; notes_fresh "$@"', dir, 'master', pkg)
+
+  /** A package repo whose notes cover its newest commit. */
+  function noted(): Repo {
+    const repo = repoWith([['feat: first', `${pkg}/a.ts`]])
+    writeNotes(repo, covering(head(repo.dir)))
+    return repo
+  }
+
+  it('passes on notes that cover every bumping package commit', () => {
+    const repo = noted()
+    repo.commit('docs: package words', `${pkg}/b.md`)
+    repo.commit('feat: outside the package', 'apps/site.ts')
+    expect(fresh(repo.dir).exitCode).toBe(0)
   })
 
-  it('passes without a tag when the package was ever touched', () => {
-    const repo = repoWith([['feat: old', `${pkg}/a.ts`]])
-    expect(present(repo.dir, '').exitCode).toBe(0)
-  })
-
-  it('refuses when only root files changed since the tag', () => {
-    const repo = repoWith([['feat: old', `${pkg}/a.ts`]])
-    repo.tag('v1.0.0')
-    repo.commit('feat: root only', 'root.txt')
-    const result = present(repo.dir, 'v1.0.0')
+  it('refuses a missing file, naming the skill', () => {
+    const result = fresh(repoWith([['feat: first', `${pkg}/a.ts`]]).dir)
     expect(result.exitCode).toBe(1)
-    expect(result.stderr).toContain('needs a package commit')
+    expect(result.stderr).toContain('is missing')
+    expect(result.stderr).toContain('.claude/skills/release-notes/SKILL.md')
   })
 
-  it('refuses when the tag cannot be read', () => {
-    const repo = repoWith([['feat: old', `${pkg}/a.ts`]])
-    const result = present(repo.dir, 'v9.9.9')
+  it.each(['', '<!-- covers: 1234567 -->\n', '<!-- covers: 1234567 -->\n\n### Table\n\n'])(
+    'refuses a file with no text: %p',
+    (text) => {
+      const repo = noted()
+      writeNotes(repo, text)
+      const result = fresh(repo.dir)
+      expect(result.exitCode).toBe(1)
+      expect(result.stderr).toContain('is empty')
+    },
+  )
+
+  it.each(['### Table\n\n- Rows can be picked.\n', covering('0000000')])(
+    'refuses notes that name no commit of the branch: %p',
+    (text) => {
+      const repo = noted()
+      writeNotes(repo, text)
+      const result = fresh(repo.dir)
+      expect(result.exitCode).toBe(1)
+      expect(result.stderr).toContain('covers')
+    },
+  )
+
+  it('refuses stale notes and names exactly the uncovered commits', () => {
+    const repo = noted()
+    repo.commit('feat: a late feature', `${pkg}/b.ts`)
+    repo.commit('fix: a late fix', `${pkg}/c.ts`)
+    repo.commit('Revert "feat: first"', `${pkg}/d.ts`)
+    repo.commit('test: a late test', `${pkg}/e.ts`)
+    repo.commit('fix: outside the package', 'apps/site.ts')
+    const result = fresh(repo.dir)
     expect(result.exitCode).toBe(1)
-    expect(result.stderr).toContain('cannot read')
+    expect(result.stderr).toContain('feat: a late feature')
+    expect(result.stderr).toContain('fix: a late fix')
+    expect(result.stderr).toContain('Revert "feat: first"')
+    expect(result.stderr).not.toContain('a late test')
+    expect(result.stderr).not.toContain('outside the package')
+    expect(result.stderr).toContain('release-notes')
+  })
+})
+
+/** The semantic-release context of `repo` since the tag `v1.0.0`, as the plugin reads it. */
+function releaseContext(repo: Repo, version = '1.1.0') {
+  const git = (...args: string[]) =>
+    Bun.spawnSync(['git', ...args], { cwd: repo.dir })
+      .stdout.toString()
+      .trim()
+  const commits = git('log', '--format=%H%x09%s', 'v1.0.0..HEAD')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      const [hash = '', message = ''] = line.split('\t')
+      return { hash, message }
+    })
+  return {
+    cwd: repo.dir,
+    commits,
+    lastRelease: { gitHead: git('rev-parse', 'v1.0.0'), gitTag: 'v1.0.0' },
+    nextRelease: { version },
+    logger: { log: () => {} },
+  }
+}
+
+function released(): Repo {
+  const repo = repoWith([['feat: old', `${pkg}/a.ts`]])
+  repo.tag('v1.0.0')
+  return repo
+}
+
+describe('release plugin — analyzeCommits', () => {
+  it('ignores a feat and a breaking commit outside the package', async () => {
+    const repo = released()
+    repo.commit('feat!: a root break', 'apps/site.ts')
+    repo.commit('feat: a root feature', 'root.txt')
+    expect(await analyzeCommits({}, releaseContext(repo))).toBeNull()
+  })
+
+  it('bumps by the package commits alone', async () => {
+    const repo = released()
+    repo.commit('fix: in the package', `${pkg}/b.ts`)
+    repo.commit('feat: a root feature', 'root.txt')
+    expect(await analyzeCommits({}, releaseContext(repo))).toBe('patch')
+  })
+})
+
+describe('release plugin — notes', () => {
+  function withNotes(): Repo {
+    const repo = released()
+    repo.commit('fix: keep `<Table>` and <b> from @types/node apart', `${pkg}/b.ts`)
+    repo.commit('feat: a root feature', 'root.txt')
+    writeNotes(
+      repo,
+      covering(head(repo.dir), '### Table\n\n- Pick rows, see [the rows](MIGRATING.md#rows).'),
+    )
+    return repo
+  }
+
+  it('publishes next.md, then the collapsed list of package commits only', () => {
+    const notes = generateNotes({}, releaseContext(withNotes()))
+    expect(notes).toStartWith(
+      '## [1.1.0](https://github.com/jkrumm/basalt-ui/compare/v1.0.0...v1.1.0) (',
+    )
+    expect(notes).toContain(
+      '* Pick rows, see [the rows](https://github.com/jkrumm/basalt-ui/blob/v1.1.0/packages/basalt-ui/MIGRATING.md#rows).',
+    )
+    expect(notes).not.toContain('<!--')
+    expect(notes).toContain('<summary>2 commits to packages/basalt-ui</summary>')
+    expect(notes).toContain('* fix: keep `<Table>` and &lt;b> from `@types/node` apart ([')
+    expect(notes).not.toContain('a root feature')
+    expect(notes.indexOf('<details>')).toBeGreaterThan(notes.indexOf('Pick rows'))
+  })
+
+  it('moves next.md to the version and generates the same text after the release commit', () => {
+    const repo = withNotes()
+    const context = releaseContext(repo)
+    const before = generateNotes({}, context)
+    prepare({}, context)
+    expect(readFileSync(join(repo.dir, nextNotes), 'utf8')).toBe('')
+    expect(readFileSync(join(repo.dir, `${pkg}/releases/1.1.0.md`), 'utf8')).toStartWith(
+      '### Table',
+    )
+    repo.commit('chore: release 1.1.0 [skip ci]')
+    expect(generateNotes({}, context)).toBe(before)
+  })
+
+  it('refuses to publish or file empty notes', () => {
+    const context = releaseContext(released())
+    expect(() => generateNotes({}, context)).toThrow('release-notes')
+    expect(() => prepare({}, context)).toThrow('empty')
+  })
+
+  it('cuts a list too long for a GitHub release body', () => {
+    const repo = released()
+    for (let i = 0; i < 12; i++) repo.commit(`fix: ${'x'.repeat(6000)} ${i}`, `${pkg}/${i}.ts`)
+    writeNotes(repo, covering(head(repo.dir)))
+    const notes = generateNotes({}, releaseContext(repo))
+    expect(notes.length).toBeLessThan(65_000)
+    expect(notes).toMatch(/\* and \d+ older commits: \[full comparison\]/)
   })
 })
 
