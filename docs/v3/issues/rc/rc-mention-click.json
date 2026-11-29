@@ -1,0 +1,11 @@
+{
+  "why": "The owner, 2026-11-29, in a voice note (transcribed) after reviewing the playground, basalt-ui.com and the path to 3.0.0, on the tour page /ref/assistant: \"The add suppliers thingy in the agent does not allow selecting with the mouse individual entries in the assistant.\" That is the @ mention list of the composer (suppliers and parts).",
+  "what": "packages/basalt-ui/src/ai/composer.tsx (the mention popover, lines 379-478), its test, apps/playground/src/routes/ref/assistant.tsx.",
+  "change": "Reproduce in a real browser first (open /ref/assistant?draft=Ask @nord, click a row with the mouse). The rows have onMouseDown preventDefault and onClick pick (composer.tsx:464-466), so the code looks right; one untraced suspect is the popover outside-press handling (onOpenChange at :382-384 sets dismissed) closing the list on pointer down before the click lands. Find the real cause, fix it, and add a browser test that picks a mention by mouse click and by tap. Check the model picker and the command palette lists for the same defect while there.",
+  "acceptance": [
+    "A browser test clicks a mention row and the mention is in the composer; the same by touch tap",
+    "make check passes"
+  ],
+  "out_of_scope": "New assistant features.",
+  "commits": "Conventional, empty scope, header at most 80 characters, packages/basalt-ui/** in its own commits. Never feat!: and no BREAKING CHANGE footer (docs/release.md). A changed or removed export, prop, rule id or CLI flag gets its row in migrations/areas and regenerates the docs in the same PR. Never edit CHANGELOG.md."
+}

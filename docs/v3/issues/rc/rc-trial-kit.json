@@ -1,0 +1,12 @@
+{
+  "why": "Trial 3 is the next proof from outside (owner, 2026-11-29: \"we maybe make a new CBBI trial where we again dogfood learnings, and then we are ready for the RB way\"). It runs as factory Issues in its own repo, ~/SourceRoot/basalt-trial-cbbi-3 (GitHub: private, same name), so the builder is a normal lead with nothing but the package, the way the first real port (rb) will run. That repo holds only its brief and waits for the tarball this row packs.",
+  "what": "A packed tarball of packages/basalt-ui from master, committed into the other repo; docs/v3/verdicts/trial-3-kit.md in this repo.",
+  "change": "On current origin/master: make build, then pack packages/basalt-ui (bun pm pack) and put the tarball into ~/SourceRoot/basalt-trial-cbbi-3/vendor/ (git pull there first; one tarball only). Write vendor/SOURCE there with the basalt-ui master sha, the tarball name, its sha256 and size. Commit there on master as \"chore: the packed basalt-ui tarball\" and push (that repo ships by push). In this repo add docs/v3/verdicts/trial-3-kit.md with the same four facts and the date, through the usual PR. Do not write anything else into the trial repo and do not run init there: the next rows are the trial.",
+  "acceptance": [
+    "git -C ~/SourceRoot/basalt-trial-cbbi-3 log origin/master shows the tarball commit and vendor/SOURCE names the master sha",
+    "docs/v3/verdicts/trial-3-kit.md records sha, name, sha256 and size",
+    "make check-fast passes"
+  ],
+  "out_of_scope": "Anything in the trial repo beyond vendor/.",
+  "commits": "Conventional, empty scope, header at most 80 characters, packages/basalt-ui/** in its own commits. Never feat!: and no BREAKING CHANGE footer (docs/release.md). A changed or removed export, prop, rule id or CLI flag gets its row in migrations/areas and regenerates the docs in the same PR. Never edit CHANGELOG.md."
+}

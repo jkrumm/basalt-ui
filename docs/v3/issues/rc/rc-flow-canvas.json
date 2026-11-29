@@ -1,0 +1,14 @@
+{
+  "why": "The owner, 2026-11-29, in a voice note (transcribed) after reviewing the playground, basalt-ui.com and the path to 3.0.0, on the tour page /ref/flow (the \"Reorder workflow\" flow canvas): \"Reorder workflow also looks quite nice. I could not really scroll in here. Can I do it with Alt? No. So in the reorder workflow, some better interactivity, user experience patterns you would usually have in such apps would be quite nice.\"",
+  "what": "packages/basalt-ui/src/cards/flow-canvas.tsx and cards/viewport.ts, apps/playground/src/routes/ref/flow.tsx, src/ui/sortable-list.tsx and the board drag (src/table/layouts/board-layout.tsx, cards/kanban-card.tsx), the generated docs and the commands the canvas registers.",
+  "change": "Reproduce first in the browser with a mouse wheel and with a trackpad: what the wheel does over the canvas today (viewport.ts:180-222: native scroll, Ctrl or Cmd with the wheel zooms) and why the owner could not move the view. Then give the canvas the conventions of canvas tools (name the two you compared with in the PR, for example Figma and React Flow, from their current docs): two-finger scroll or wheel pans both axes when the canvas is larger than its box, pinch and Ctrl or Cmd with the wheel zoom to the pointer, a drag on empty ground pans, Space with drag pans from anywhere, a small control cluster (zoom in, zoom out, fit, 100 percent) with the shortcuts shown in the shortcut overlay, arrow keys pan when the canvas has focus, and the page itself must still scroll when the pointer is over a canvas that has nothing left to pan. A one-line hint the first time is fine; no modal help. Also, since the same gap exists there: SortableList and the board do not scroll their container while a drag nears its edge (no auto-scroll code in src); add it with the auto-scroll addon of the drag library already in use (read its docs in node_modules first) so a long list or a wide board can be reordered past the fold.",
+  "acceptance": [
+    "A browser test pans the canvas by wheel, zooms by Ctrl wheel to the pointer, and fits the view from the control cluster",
+    "With the pointer over a canvas that cannot pan further, the wheel scrolls the page (test)",
+    "A drag in a SortableList taller than its scroll area and in a board wider than its area scrolls the container (test)",
+    "Frames at 1800x1200 and 390x844, light and dark, of every page the change touches, before and after, in the PR",
+    "make check passes"
+  ],
+  "out_of_scope": "Editing the graph (new nodes, new edges). A minimap unless it comes nearly free.",
+  "commits": "Conventional, empty scope, header at most 80 characters, packages/basalt-ui/** in its own commits. Never feat!: and no BREAKING CHANGE footer (docs/release.md). A changed or removed export, prop, rule id or CLI flag gets its row in migrations/areas and regenerates the docs in the same PR. Never edit CHANGELOG.md."
+}
