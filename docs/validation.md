@@ -51,7 +51,10 @@ in seconds instead of at the late test that took minutes to reach; a green run f
 passes `--bail`: within a job it reports every failure, and a master or dispatch run reports every job's, while a pull-request run cancels its other jobs at the first red one, so its list may be incomplete. A passing run runs the same files either way.
 
 The step may run off the mini (`project.yaml` `steps.unit`): the factory's step host builds `tools/step-image/Dockerfile`
-(Ubuntu 24.04, bun, the `.nvmrc` Node, Chrome) and runs `make test` in it with the build output carried in. There the
+(Ubuntu 24.04, bun, the `.nvmrc` Node, jq, Chrome) and runs `make test` in it with the build output carried in. The host
+reuses its worktree and keeps the gitignored files of the tree before, so a test that needs a generated file writes it again and never
+trusts one it finds. A red run there with no test names is reproduced from the host's copy (`~/factory-steps/basalt-ui/<slot>`: the
+failed process's files are in its `node_modules/.cache/unit-test-failed.json`). There the
 host grants cores and memory (`FACTORY_STEP_CORES`, `FACTORY_STEP_MEM_MIB`) and `scripts/unit-test.ts` runs up to
 `min(cores, memory / 1 GiB, 6)` processes at once, while the sum of their estimated peaks (`HEAVY_MIB`, measured per file) stays under 2 GiB, the step's peak budget (`UNIT_PEAK_MIB` overrides; the CI job sets 16384) (`scripts/unit-parallelism.ts`); unset, as on the mini and a bare `make test`, it
 stays serial; the CI unit job sets 4 cores and 16 GiB and runs at width 4. Peak measured serially 2026-11-21: 1.78 GiB for the largest process (gen-llms); since 2026-11-22 `gen-llms` reads its signatures, option types and glossary from one shared TypeScript program (`packages/basalt-ui/scripts/llms-signatures.ts`; the program alone went from 1.5 to 0.95 GiB and 7 to 3 s with `llms.txt` byte-identical, and the `gen-llms.test.ts` process peaked at 1.4 GiB then; measured again 2026-11-29 it holds 1.6 to 1.75 GiB, the `HEAVY_MIB` value of 1750 MiB), a process `bun run build`, `pack-test` and the doc-drift gate each start; six in parallel measured 3.9 GiB (2026-11-17), which the budget now bounds. Every process runs with `--timeout 30000`, because a host 1.7x slower under parallel load took 5 to 8 s
