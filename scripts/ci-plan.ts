@@ -1,0 +1,436 @@
+#!/usr/bin/env bun
+/**
+ * What one CI run runs (.github/workflows/ci.yml, job `plan`).
+ *
+ *   bun scripts/ci-plan.ts plan [--mode selected|full] [--base <ref>]
+ *   bun scripts/ci-plan.ts weights <run-id>...
+ *
+ * `selected` is a pull request head: the unit, layout, quality-matrix and Astro-matrix jobs run what the head's changes reach against
+ * its merge base, by the selectors `make check-fast` uses (scripts/layout-select.ts, scripts/matrix-select.ts, and `scripts/unit-test.ts
+ * --changed` for the unit suite). `full` is master's push run and a dispatch: every file and every cell. The number of jobs follows the
+ * selection: a suite with nothing selected starts no job, a small one starts one, and a suite the selector answers `all` for runs sharded
+ * as a full run does. The static jobs (checks, gate, node-cli, site) do not read the plan.
+ *
+ * The layout suite is planned by measured seconds (scripts/ci-weights.json: the median over full runs of each file's elapsed time in the
+ * layout job logs, written by `weights`), packed longest first onto the least loaded shard, so the shards of a full run end
+ * together. A file the weights do not know weighs the median.
+ *
+ * `plan` writes the plan as job outputs (`$GITHUB_OUTPUT`) and a summary that names every selected file, route and part and why
+ * (`$GITHUB_STEP_SUMMARY`).
+ */
+import { spawnSync } from 'node:child_process'
+import { appendFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+export type Mode = 'selected' | 'full'
+
+export interface LayoutShard {
+  n: number
+  of: number
+  /** the files this shard runs, repo-relative, `./`-prefixed by the workflow */
+  files: string[]
+  /** the planned seconds of its files */
+  seconds: number
+}
+
+export interface MatrixShard {
+  n: number
+  of: number
+  /** BASALT_MATRIX_ROUTES: the routes this job keeps, empty for the whole matrix */
+  routes: string
+}
+
+export type MatrixMode = 'skip' | 'all' | 'pages'
+
+export interface Plan {
+  mode: Mode
+  /** the unit suite: `all` or `changed` (scripts/unit-test.ts --changed against the merge base) */
+  unit: 'all' | 'changed'
+  layout: {
+    /** the suite's file count */
+    suite: number
+    /** every file the shards run, `suite` of them when the run is whole */
+    selected: number
+    whole: boolean
+    shards: LayoutShard[]
+    reasons: string[]
+  }
+  quality: {
+    mode: MatrixMode
+    routes: string[]
+    /** the cells a `pages` selection names; null when the matrix runs whole (the shards then report its size) */
+    cells: number | null
+    shards: MatrixShard[]
+    reasons: string[]
+  }
+  astro: { mode: MatrixMode; parts: string[]; reasons: string[] }
+}
+
+/** Layout shards of a whole suite, and the cap on a selected one. */
+export const LAYOUT_SHARDS = 4
+/** Quality-matrix shards of a whole run. */
+export const MATRIX_SHARDS = 8
+/**
+ * Seconds a layout shard should carry at least before another job pays for itself: a job spends about two minutes on setup, the
+ * package build and the browser install, which a second shard would pay again.
+ */
+export const LAYOUT_TARGET_SECONDS = 240
+/** Cells a quality-matrix job carries before another pays for itself (3.6 s a cell, two minutes of builds a job). */
+export const MATRIX_TARGET_CELLS = 60
+
+export type Weights = Readonly<Record<string, number>>
+
+const median = (values: readonly number[]): number => {
+  const sorted = values.toSorted((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  return sorted.length % 2
+    ? (sorted[mid] as number)
+    : ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2
+}
+
+/**
+ * The seconds each layout file takes in a layout job's log with timestamps (`gh run view --job <id> --log`): from the file's group line to
+ * the next file's, the last one to bun's closing "Ran X tests across Y files". Elapsed time, not the sum of the test timings bun prints:
+ * a file also builds its fixture and boots its browser before the first test.
+ */
+export function parseLayoutJobLog(log: string): Record<string, number> {
+  const seconds: Record<string, number> = {}
+  let current: { file: string; at: number } | null = null
+  for (const line of log.split('\n')) {
+    const stamped = /(\d{4}-\d\d-\d\dT[\d:.]+Z) (.*?)\r?$/.exec(line)
+    if (!stamped) continue
+    const group = /^(?:##\[group\]|::group::)(\S+\.layout\.test\.ts):$/.exec(stamped[2] as string)
+    const end = /^Ran \d+ tests? across \d+ files?/.test(stamped[2] as string)
+    if (!group && !end) continue
+    const at = Date.parse(stamped[1] as string) / 1000
+    if (current) seconds[current.file] = at - current.at
+    current = group ? { file: group[1] as string, at } : null
+  }
+  return seconds
+}
+
+/** The median of each file's seconds over the runs, to a tenth of a second, at least a tenth (a weight of zero would pack a file for free). */
+export function medianWeights(runs: readonly Record<string, number>[]): Record<string, number> {
+  const bySeconds = new Map<string, number[]>()
+  for (const run of runs)
+    for (const [file, seconds] of Object.entries(run))
+      bySeconds.set(file, [...(bySeconds.get(file) ?? []), seconds])
+  const out: Record<string, number> = {}
+  for (const file of [...bySeconds.keys()].toSorted())
+    out[file] = Math.max(0.1, Math.round(median(bySeconds.get(file) as number[]) * 10) / 10)
+  return out
+}
+
+/** The weight of a file: measured, else the median of the measured ones. */
+export function weightOf(file: string, weights: Weights): number {
+  const known = weights[file]
+  if (known !== undefined) return known
+  const all = Object.values(weights)
+  return all.length > 0 ? median(all) : 1
+}
+
+/** `files` packed onto `count` shards, the heaviest first onto the least loaded one (longest processing time first). */
+export function packLayout(
+  files: readonly string[],
+  weights: Weights,
+  count: number,
+): LayoutShard[] {
+  const shards: LayoutShard[] = Array.from({ length: count }, (_, i) => ({
+    n: i + 1,
+    of: count,
+    files: [],
+    seconds: 0,
+  }))
+  const heavyFirst = files
+    .map((file) => ({ file, seconds: weightOf(file, weights) }))
+    .toSorted((a, b) => b.seconds - a.seconds || a.file.localeCompare(b.file))
+  for (const { file, seconds } of heavyFirst) {
+    const lightest = shards.reduce((least, shard) =>
+      shard.seconds < least.seconds ? shard : least,
+    )
+    lightest.files.push(file)
+    lightest.seconds += seconds
+  }
+  for (const shard of shards) {
+    shard.files.sort()
+    shard.seconds = Math.round(shard.seconds * 10) / 10
+  }
+  return shards
+}
+
+/** How many layout jobs a selection earns: one per LAYOUT_TARGET_SECONDS of tests, at most LAYOUT_SHARDS; nothing for no files. */
+export function layoutJobs(files: readonly string[], weights: Weights): number {
+  if (files.length === 0) return 0
+  const total = files.reduce((sum, file) => sum + weightOf(file, weights), 0)
+  return Math.min(LAYOUT_SHARDS, Math.max(1, Math.ceil(total / LAYOUT_TARGET_SECONDS)))
+}
+
+export interface MatrixAnswer {
+  mode: MatrixMode
+  pages: string[]
+  cost: number
+  reasons: string[]
+}
+
+export interface PlanInput {
+  mode: Mode
+  /** every layout test file of the suite */
+  layoutSuite: readonly string[]
+  /** the files layout-select named (selected mode); the whole suite when it had no merge base */
+  layoutSelected: readonly string[]
+  layoutReasons: readonly string[]
+  weights: Weights
+  quality: MatrixAnswer
+  astro: MatrixAnswer
+}
+
+const WHOLE: MatrixAnswer = { mode: 'all', pages: [], cost: 0, reasons: [] }
+
+function matrixShards(count: number, routes: string): MatrixShard[] {
+  return Array.from({ length: count }, (_, i) => ({ n: i + 1, of: count, routes }))
+}
+
+export function buildPlan(input: PlanInput): Plan {
+  const full = input.mode === 'full'
+  const layoutFiles = full ? input.layoutSuite : input.layoutSelected
+  const whole = layoutFiles.length === input.layoutSuite.length
+  const layoutCount = full || whole ? LAYOUT_SHARDS : layoutJobs(layoutFiles, input.weights)
+  const quality = full ? WHOLE : input.quality
+  const astro = full ? WHOLE : input.astro
+  const qualityShards =
+    quality.mode === 'skip'
+      ? []
+      : quality.mode === 'all'
+        ? matrixShards(MATRIX_SHARDS, '')
+        : matrixShards(
+            Math.min(MATRIX_SHARDS, Math.max(1, Math.ceil(quality.cost / MATRIX_TARGET_CELLS))),
+            quality.pages.join(','),
+          )
+  return {
+    mode: input.mode,
+    unit: full ? 'all' : 'changed',
+    layout: {
+      suite: input.layoutSuite.length,
+      selected: layoutFiles.length,
+      whole,
+      shards: layoutCount === 0 ? [] : packLayout(layoutFiles, input.weights, layoutCount),
+      reasons: full ? ['every file runs on master'] : [...input.layoutReasons],
+    },
+    quality: {
+      mode: quality.mode,
+      routes: quality.mode === 'pages' ? quality.pages : [],
+      cells: quality.mode === 'pages' ? quality.cost : null,
+      shards: qualityShards,
+      reasons: full ? ['every cell runs on master'] : quality.reasons,
+    },
+    astro: {
+      mode: astro.mode,
+      parts: astro.mode === 'pages' ? astro.pages : [],
+      reasons: full ? ['every part runs on master'] : astro.reasons,
+    },
+  }
+}
+
+const list = (items: readonly string[]): string => items.map((item) => `  - \`${item}\``).join('\n')
+
+/** The summary a run shows: what runs and why, every file, route and part named. */
+export function summarize(plan: Plan): string {
+  const lines: string[] = [
+    plan.mode === 'full'
+      ? '## CI: the whole suite (master, or a dispatch)'
+      : "## CI: what this pull request's changes reach",
+    '',
+    '- **static jobs** (checks, gate, node-cli, site): whole',
+    `- **unit**: ${plan.unit === 'all' ? 'the whole suite' : "the tests the changes reach (scripts/unit-test.ts --changed, `make test-fast`'s rule)"}`,
+  ]
+  const { layout, quality, astro } = plan
+  lines.push(
+    layout.shards.length === 0
+      ? `- **layout**: none of the ${layout.suite} files is reached`
+      : `- **layout**: ${layout.selected} of ${layout.suite} files in ${layout.shards.length} job${layout.shards.length === 1 ? '' : 's'} (${layout.shards.map((s) => `${Math.round(s.seconds)} s`).join(', ')} planned)`,
+  )
+  if (layout.shards.length > 0 && !layout.whole && layout.selected <= 40)
+    lines.push(list(layout.shards.flatMap((s) => s.files)))
+  lines.push(
+    quality.mode === 'skip'
+      ? '- **quality matrix**: no page is reached'
+      : quality.mode === 'all'
+        ? `- **quality matrix**: every cell, ${quality.shards.length} jobs`
+        : `- **quality matrix**: ${quality.routes.length} routes, ${quality.cells} cells, ${quality.shards.length} job${quality.shards.length === 1 ? '' : 's'}`,
+  )
+  if (quality.mode === 'pages') lines.push(list(quality.routes))
+  lines.push(
+    astro.mode === 'skip'
+      ? '- **Astro matrix**: no part is reached'
+      : astro.mode === 'all'
+        ? '- **Astro matrix**: every part'
+        : `- **Astro matrix**: ${astro.parts.length} parts`,
+  )
+  if (astro.mode === 'pages') lines.push(list(astro.parts))
+  const reasons = [
+    ...layout.reasons,
+    ...quality.reasons.map((r) => `quality: ${r}`),
+    ...astro.reasons.map((r) => `astro: ${r}`),
+  ]
+  if (plan.mode === 'selected' && reasons.length > 0)
+    lines.push(
+      '',
+      '<details><summary>why</summary>',
+      '',
+      ...reasons.map((r) => `- ${r}`),
+      '',
+      '</details>',
+    )
+  return lines.join('\n') + '\n'
+}
+
+/** The job outputs of a plan: JSON the workflow's matrices read with fromJSON, counts its `if` lines read, and the whole plan. */
+export function outputs(plan: Plan): Record<string, string> {
+  return {
+    mode: plan.mode,
+    unit: plan.unit,
+    layout_shards: JSON.stringify(
+      plan.layout.shards.map((s) => ({
+        n: s.n,
+        of: s.of,
+        files: s.files.map((f) => `./${f}`).join(' '),
+        count: s.files.length,
+      })),
+    ),
+    layout_jobs: String(plan.layout.shards.length),
+    layout_planned: plan.layout.shards.map((s) => s.files.length).join(','),
+    layout_whole: String(plan.layout.whole),
+    quality_shards: JSON.stringify(plan.quality.shards),
+    quality_jobs: String(plan.quality.shards.length),
+    quality_cells: plan.quality.cells === null ? '' : String(plan.quality.cells),
+    astro_jobs: plan.astro.mode === 'skip' ? '0' : '1',
+    astro_parts: plan.astro.parts.join(','),
+    plan: JSON.stringify(plan),
+  }
+}
+
+// ── the command line ───────────────────────────────────────────────────────
+
+const LAYOUT = 'packages/basalt-ui/tests/layout'
+const WEIGHTS_FILE = 'scripts/ci-weights.json'
+
+function listLayoutTests(dir: string): string[] {
+  const out: string[] = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (entry.name !== 'node_modules') out.push(...listLayoutTests(path))
+    } else if (entry.name.endsWith('.layout.test.ts')) out.push(path)
+  }
+  return out.toSorted()
+}
+
+function bun(args: string[]): { stdout: string; stderr: string } {
+  const out = spawnSync('bun', args, { encoding: 'utf8' })
+  if (out.status !== 0)
+    throw new Error(`bun ${args.join(' ')} failed (${out.status}): ${out.stderr}`)
+  return { stdout: out.stdout, stderr: out.stderr }
+}
+
+function matrixAnswer(base: string, astro: boolean): MatrixAnswer {
+  const { stdout } = bun([
+    'scripts/matrix-select.ts',
+    ...(astro ? ['--astro'] : []),
+    '--json',
+    '--base',
+    base,
+  ])
+  return JSON.parse(stdout) as MatrixAnswer
+}
+
+function gh(args: string[]): string {
+  const out = spawnSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  if (out.status !== 0)
+    throw new Error(`gh ${args.join(' ')} failed (${out.status}): ${out.stderr}`)
+  return out.stdout
+}
+
+/** The seconds of every layout file of one full run, from the logs of its layout jobs. */
+function runSeconds(runId: string): Record<string, number> {
+  const ids = gh([
+    'api',
+    `repos/{owner}/{repo}/actions/runs/${runId}/jobs?per_page=100`,
+    '--jq',
+    '.jobs[] | select(.name | startswith("layout (")) | .id',
+  ])
+  const merged: Record<string, number> = {}
+  for (const id of ids.split('\n').filter(Boolean))
+    Object.assign(merged, parseLayoutJobLog(gh(['run', 'view', '--job', id, '--log'])))
+  return merged
+}
+
+function readOutputsTo(target: string | undefined, values: Record<string, string>): void {
+  if (!target) return
+  for (const [key, value] of Object.entries(values)) appendFileSync(target, `${key}=${value}\n`)
+}
+
+if (import.meta.main) {
+  const [command, ...rest] = process.argv.slice(2)
+  if (command === 'weights') {
+    if (rest.length === 0) {
+      console.error(
+        'usage: bun scripts/ci-plan.ts weights <run-id>...   (full CI runs; read with gh)',
+      )
+      process.exit(2)
+    }
+    const runs = rest.map(runSeconds)
+    const known = new Set(listLayoutTests(LAYOUT))
+    const layout = Object.fromEntries(
+      Object.entries(medianWeights(runs)).filter(([file]) => known.has(file)),
+    )
+    writeFileSync(WEIGHTS_FILE, JSON.stringify({ layout }, null, 2) + '\n')
+    console.log(
+      `ci-plan: ${Object.keys(layout).length} layout files weighed over ${runs.length} runs, written to ${WEIGHTS_FILE}`,
+    )
+  } else if (command === 'plan') {
+    const flag = (name: string): string | undefined => {
+      const at = rest.indexOf(name)
+      return at > -1 ? rest[at + 1] : undefined
+    }
+    const mode = flag('--mode') ?? 'selected'
+    if (mode !== 'selected' && mode !== 'full') {
+      console.error('ci-plan: --mode is selected or full')
+      process.exit(2)
+    }
+    const base = flag('--base') ?? 'origin/master'
+    const layoutSuite = listLayoutTests(LAYOUT)
+    const weights = (
+      JSON.parse(readFileSync(WEIGHTS_FILE, 'utf8')) as { layout: Record<string, number> }
+    ).layout
+    let layoutSelected: string[] = []
+    let layoutReasons: string[] = []
+    let quality = WHOLE
+    let astro = WHOLE
+    if (mode === 'selected') {
+      const layout = bun(['scripts/layout-select.ts', '--base', base])
+      layoutSelected = layout.stdout.split('\n').filter(Boolean)
+      layoutReasons = layout.stderr.split('\n').filter(Boolean)
+      quality = matrixAnswer(base, false)
+      astro = matrixAnswer(base, true)
+    }
+    const plan = buildPlan({
+      mode,
+      layoutSuite,
+      layoutSelected,
+      layoutReasons,
+      weights,
+      quality,
+      astro,
+    })
+    const summary = summarize(plan)
+    console.log(summary)
+    if (process.env['GITHUB_STEP_SUMMARY'])
+      appendFileSync(process.env['GITHUB_STEP_SUMMARY'], summary)
+    readOutputsTo(process.env['GITHUB_OUTPUT'], outputs(plan))
+  } else {
+    console.error(
+      'usage: bun scripts/ci-plan.ts plan [--mode selected|full] [--base <ref>] | weights <run-id>...',
+    )
+    process.exit(2)
+  }
+}

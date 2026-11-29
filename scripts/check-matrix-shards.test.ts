@@ -52,4 +52,16 @@ describe('checkShards', () => {
       ).ok,
     ).toBe(false)
   })
+  test('a selection of routes: the matrix must hold the cells the plan counted', () => {
+    const one = [log(1, 1, 6, 6)]
+    expect(checkShards(one, 1, 6, 6).ok).toBe(true)
+    const r = checkShards(one, 1, 6, 8)
+    expect(r.ok).toBe(false)
+    expect(r.message).toContain('plan counted 8')
+  })
+  test('a selection that ran fewer cells than the matrix has for it still fails', () => {
+    const r = checkShards([log(1, 1, 5, 6)], 1, 6, 6)
+    expect(r.ok).toBe(false)
+    expect(r.message).toContain('shards ran 5 cells')
+  })
 })
