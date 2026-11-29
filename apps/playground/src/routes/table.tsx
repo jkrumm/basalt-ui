@@ -290,7 +290,14 @@ function Finances(): ReactElement {
         filter: 'range',
         picker: DateRangePicker,
       }),
-      book.actions([{ id: 'rule', label: 'Make rule', onClick: () => setDone('Rule created') }]),
+      book.actions([
+        {
+          id: 'rule',
+          label: 'Make rule',
+          chord: 'Mod+Shift+U',
+          run: (row) => setDone(`Rule created for ${row.payee}`),
+        },
+      ]),
     ],
     data: served.data?.rows,
     phase: served,
@@ -308,7 +315,7 @@ function Finances(): ReactElement {
         {
           id: 'archive',
           label: 'Archive',
-          onClick: (rows) => setDone(`Archived ${rows.length} bookings`),
+          run: ({ rows }) => setDone(`Archived ${rows.length} bookings`),
         },
       ],
       selectAll: true,

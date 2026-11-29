@@ -14,7 +14,7 @@ export function Demo(): ReactElement {
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
     pager: 'pages',
-    selection: { bulk: [{ id: 'export', label: 'Export', onClick: () => {} }] },
+    selection: { bulk: [{ id: 'export', label: 'Export', run: () => {} }] },
   })
   return (
     <div className="flex flex-col gap-3">
