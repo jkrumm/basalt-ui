@@ -7,7 +7,7 @@
  * `*.layout.test.ts` files, so a plan that dropped a file fails too.
  *
  * It also reports each shard's seconds and the spread between the slowest and the fastest: over 20 percent is a warning (the weights in
- * scripts/ci-weights.json are stale; `bun scripts/ci-plan.ts weights <dir>...` writes them again from the logs), never a failure.
+ * scripts/ci-weights.json are stale; `bun scripts/ci-plan.ts weights <run-id>...` writes them again from the logs), never a failure.
  *
  * Usage: bun scripts/check-layout-shards.ts <log-dir> --planned <n,n,...> [--whole]
  *        bun scripts/check-layout-shards.ts <log-dir> [--shards <n>]   (no plan: the shards together run the whole suite, default 4)
