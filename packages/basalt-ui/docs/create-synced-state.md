@@ -44,7 +44,7 @@ createSyncedState<T extends object>(o: SyncedStateOptions<T>): SyncedState<T>
     preload(client: QueryClient): Promise<void>
 ```
 
-`Freshness` import from `basalt-ui/data`: `import type { Freshness } from 'basalt-ui/data'`.
+`Freshness`, `SyncedTransport` import from `basalt-ui/data`: `import type { Freshness, SyncedTransport } from 'basalt-ui/data'`.
 
 `PersistedSchema`, `StorageLike` import from `basalt-ui`: `import type { PersistedSchema, StorageLike } from 'basalt-ui'`.
 
