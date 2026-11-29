@@ -12,11 +12,9 @@ Every chart is a shipped kind or `CartesianChart`; props live in the shipped typ
 ## Composition
 
 - Use a shipped kind when one fits; otherwise compose `CartesianChart` with custom marks. [type:CartesianChartProps] [type:CustomMarks]
-- `label` is required on every chart. [type:CartesianChartProps]
+- `label` is required on every chart; a chart in a tile or a table cell drops its axes with `axes: 'x'` or `'none'`, and a lone y axis on the right is `y.side: 'right'`. [type:CartesianChartProps]
 - Custom marks return engine marks (a `text` mark included, placed by `chartLabels`) from a `ChartPlot` and nothing else; margins, scales, axes, grid, cursor, legend and tooltip are the host's. [type:ChartPlot]
-- Supply `series` once; a legend entry with no series is a `LegendEntry`, never a fake series. [type:LegendEntry]
-- A range between two values is a `band` series, a mark the page draws beside the data (a trend, stems, a forecast) a `custom` series built by `CartesianChart.draw`, and a status per dot or bar its `paint`; never an always-`null` series beside custom marks. [type:Series]
-- A chart in a tile or a table cell drops its axes with `axes: 'x'` or `'none'`; a lone y axis on the right is `y.side: 'right'`. [type:CartesianChartProps]
+- Supply `series` once; a legend entry with no series is a `LegendEntry`, never a fake series; a range between two values is a `band` series, a mark the page draws beside the data (a trend, stems, a forecast) a `custom` series built by `CartesianChart.draw`, a status per dot or bar its `paint`. [type:LegendEntry] [type:Series]
 - Wrap a chart in `ChartCard`; its headline figure and period are the `figure`, not a filler `subtitle`; its `value` and `delta` are the answer and never follow focus, a reading that does goes in `period`, `status` or the tooltip. [type:ChartCardProps] [lint:primitive-bypass]
 - A pending, failed or empty query is `FrameState`, never `data ?? []`; a Suspense fallback is the same card with `phase: 'loading'`. [type:FrameState]
 - A chart's `useChartFocus` is built over the array the chart draws; a list of a subset maps its rows to that focus by id, and a list of its series spreads `focus.seriesItem(key)` (a table or a `BarList` passes `focusSeries`). [type:ChartFocus] [type:DataTableProps]
