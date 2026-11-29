@@ -17,12 +17,12 @@ Before any form is picked, write the surface as a few lines: the parts it needs,
 - Say what they share. Parts that show the same items share one focus: pointing at or stepping to an item in one focuses it in the other, both ways ([linked-parts](../../basalt-charts/references/linked-parts.md)). A shared filter or scale is stated once, on the part that owns it.
 - Size the footprint to the question: a comparison of two numbers is one small card that hugs its content, and the page leaves the rest empty.
 - The parts read as one working surface: a shared edge and a shared gap.
-- Pick the page's layout. The shell is two planes: the rail on the frame, the page on one work surface in the card color. A list, a split page and a canvas are `Page fill`: the one main part meets the surface's edges. A dashboard, a form and a settings page stay padded and set their cards on the surface, where a card reads by its hairline ring alone; a card inside a card is the defect.
+- Pick the page's layout. The shell is two planes: the rail on the frame, the page on one work surface in the card color. A list, a split page and a canvas are `Page fill`: the one main part meets the surface's edges. A dashboard, a form and a settings page stay padded and set their cards on the surface, where a card reads by its hairline ring alone. A `Card` nested inside another card is the defect; the [Inset](node_modules/basalt-ui/docs/card.md) is the shipped second level (the recessed panel inside a flush card that every frame draws), and a frame's regions (tabs, a strip, the toolbar, the body, a chart pane) sit inside that one inset, divided by hairlines.
 
 ## Datasets
 
 - One row per dataset: source, shape, the form that answers it, the export, and the reason. The form comes from the question-to-form table in the AGENTS block.
-- A shape without a shipped form is reported to the user as a gap and left out of the page.
+- A shape without a shipped form climbs a ladder before it is a gap: a shipped frame and its typed regions first (head badge and actions, counted tabs, a stat strip, a chart pane, a footer line), then a seam recipe for a mark, then a frame built by hand from the card kit: `Card flush`, `CardBand` (the frames' own head), `Inset` and `CardPhase` from `basalt-ui/ui/card`, and the regions `CardTabs`, `CardStrip`, `CardFigure` and `CardFooter` (which carries the legend) from `basalt-ui/cards`; the head's actions and menu are `CardBand`'s. Only what none of them draws is reported to the user as a gap and left out of the page.
 - Pick each part from [parts](parts.md), and open the doc of every export in the table before its props are written: [StatCard](node_modules/basalt-ui/docs/stat-card.md), [ChartCard](node_modules/basalt-ui/docs/chart-card.md), [DataTable](node_modules/basalt-ui/docs/data-table.md), [BarList](node_modules/basalt-ui/docs/bar-list.md), [Section](node_modules/basalt-ui/docs/section.md).
 
 ## Layout

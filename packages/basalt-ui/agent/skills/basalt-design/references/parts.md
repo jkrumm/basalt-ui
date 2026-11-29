@@ -54,6 +54,10 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 - `BarList` (`basalt-ui/cards`): a card ranks a handful of named things by one number, or splits a total into its parts (a top-N list, a breakdown that replaces a donut), or ranks long names by a total stacked by kind (horizontal stacked bars)
 - `Board` (`basalt-ui/cards`): work items move between states and the user moves them: a pipeline, an issue flow
+- `CardFigure` (`basalt-ui/cards`): a hand-built frame leads with one figure the way a ChartCard does
+- `CardFooter` (`basalt-ui/cards`): a hand-built frame closes with its source, its time or a count of what it shows
+- `CardStrip` (`basalt-ui/cards`): a hand-built frame states two or more headline stats beside its body
+- `CardTabs` (`basalt-ui/cards`): a hand-built frame's body is one list split by a status the reader switches between
 - `ChainView` (`basalt-ui/cards`): records wait on other records (Issues, tasks, deploy steps) and the answer is what blocks what, beside the table of the same records
 - `DataPanel` (`basalt-ui/cards`): a page needs the card frame around a table, a row list or a board, with a header, controls and a legend
 - `Delta` (`basalt-ui/cards`): a figure carries its change against a period, passed as `delta` on a stat card or a chart figure

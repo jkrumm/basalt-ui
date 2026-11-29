@@ -11,7 +11,7 @@ How a stat card and its neighbours read. The slots and props are in [StatCard](n
 - Delta: a tinted badge, signed, naming its period ("vs last week"), tinted by its polarity (`up-good`, `up-bad`) where the direction is good or bad for the reader. A change that is neither (noise, zero, an unfinished or empty period, a base the data lacks) is `polarity: 'neutral'` and untinted; zero has no glyph. [type:Delta]
 - Verdict: a status dot and its word ([Status](node_modules/basalt-ui/docs/status.md)) when the figure crossed a threshold.
 - Micro-visual: a sparkline or a meter that encodes the history, a target or the parts. A visual that restates the headline is decoration.
-- Footer: at most two facts. [type:FootFacts]
+- Footer: two facts, or one status line of facts with one fact at its end; the legend may sit in it (`legendAt: 'foot'`). [type:FrameFooter]
 
 ## Console anatomy
 
@@ -22,9 +22,17 @@ How a stat card and its neighbours read. The slots and props are in [StatCard](n
 - A question with two clauses ("which restart, and how often") has a number at rest for each on the card: the figure carries one, a status or a footer fact the other. A clause answered only by a sentence is unanswered.
 - The title is a noun phrase in the header and the figure is the largest thing in the inset; a part that cannot draw the content is reported ([anti-defaults](anti-defaults.md)).
 
+## One head, typed regions
+
+- Every frame (StatCard, ChartCard, DataPanel, a hand-built `CardBand`) draws one head: the icon tile, the title, a badge beside it, a subtitle of facts joined by the separator dot, up to three actions (a button, an icon button, one toggle, one check menu) and up to two controls, then the menu. A fourth action and a third control do not compile: the rest go in the menu or the toolbar. [type:HeadActions] [type:HeadControls]
+- Inside the one inset the regions stack in a fixed order, divided by hairlines: counted tabs (`frameTabs` over an enum handle), a stat strip (typed stats, no nested StatCell), the toolbar (uncapped), the body; a DataPanel's body takes a chart `pane` beside it on the table's focus, folding under it in a narrow container. [type:FrameTabs] [type:FrameStrip] [type:FramePane]
+- A ChartCard figure takes a `label` above the value and a line of `facts` under it; `expand` opens the same chart at the window's height and `csv` (the columns the plot draws, x first) offers its numbers as a file. [type:ChartFigure] [type:ChartCsv]
+- A legend entry takes a `value` (a count or a total) drawn after its label. [type:LegendEntry]
+- The two-level surface is the flush card and its Inset. A `Card` inside a card is the defect; a region is never its own card.
+
 ## A list, a strip or a page of rows is still a card
 
-- A card that holds a list ([DataPanel](node_modules/basalt-ui/docs/data-panel.md)) or a strip states its figure with its pill in the inset and at most two footer pairs, or the page puts the figure in a [ChartCard](node_modules/basalt-ui/docs/chart-card.md) `figure` beside it. A figure in a subtitle reads as prose, and only the inset takes a pill.
+- A card that holds a list ([DataPanel](node_modules/basalt-ui/docs/data-panel.md)) or a strip states its figure with its pill in the inset and at most two footer pairs, or the page puts the figure in a [ChartCard](node_modules/basalt-ui/docs/chart-card.md) `figure` beside it. A figure in a subtitle reads as prose, and only the inset takes a pill; context facts (a count, a range, a scope) go in the subtitle as a list, which the head joins with the separator dot.
 - A page whose body is rows leads with a card (the figure that answers, its context line, two footer pairs), then the rows; a strip of bare counts or one sentence over a flush table falls short.
 
 ## Every figure has a baseline
@@ -63,4 +71,4 @@ not guarded:
 
 - Wrap no card around a [StatCard](node_modules/basalt-ui/docs/stat-card.md); it is already the card.
 - Restate no figure: one number appears once per page.
-- A tile with a hand-rolled box is a gap to report, not a part to rebuild.
+- A tile with a hand-rolled box is a gap to report, not a part to rebuild; a frame built from the card kit (`CardBand`, `Inset`, `CardStrip`, `CardFooter`) is not hand-rolled.
