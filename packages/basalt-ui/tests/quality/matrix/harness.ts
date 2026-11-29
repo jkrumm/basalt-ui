@@ -197,3 +197,4 @@ async function launchMatrix(): Promise<MatrixHarness | null> {
     },
   }
 }
+// scratch: selects the shards
