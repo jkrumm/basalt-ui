@@ -67,7 +67,7 @@ packages/basalt-ui/                  # the only published package
   src/{page,shell,cards,controls,table,charts,content,ai}/   # <dir>/core headless, <dir>/parts styled, <dir>/contract.ts types only, pinned
   src/{vite,lint,testing,cli}/  agent/{rules,skills,reviewer,templates}  migrations/<version>.json
   docs/ (generated: llms.txt, llms-full.txt, <export>.md)  test/fixtures/{tokens,bridge,linewatch,console,full,lint}/
-tools/migrate-v3/  (unpublished codemods, deleted once consumers migrated)  apps/playground/ (8 routes, exemplar + oracle)  apps/marketing/ (frozen, DPO 19)
+apps/playground/ (8 routes, exemplar + oracle)  apps/marketing/ (frozen, DPO 19)
 
 consumer (profile parts or app)
 src/components/ui/<name>.tsx, .guard.ts   # ONLY ejected primitives; absent until the first eject

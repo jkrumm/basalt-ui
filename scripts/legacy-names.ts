@@ -38,7 +38,6 @@ const HISTORY = 'history: a record of what was, kept in its own words'
 
 const ALLOWED: readonly Allow[] = [
   // The issue's own allowlist.
-  { path: 'tools/migrate-v3/', reason: 'the 2.x -> 3.x consumer codemod reads the old names' },
   {
     path: 'packages/basalt-ui/migrations/',
     reason: 'migration rows name the 2.x spelling they map from',
