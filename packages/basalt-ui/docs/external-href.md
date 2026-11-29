@@ -10,7 +10,9 @@ slots: []
 # externalHref
 
 Brands a runtime URL as one that leaves the app, for any link prop (`LinkHref`). Throws on a
-root-relative path (`'/runs'`), which the route tree must check instead.
+root-relative path (`'/runs'`), which the route tree must check instead, and on anything that is
+not a fragment or an `https:`, `http:`, `mailto:` or `tel:` URL (`data:`, `javascript:`, a
+relative path, a backslash), so a URL from a record or a CMS cannot open a script.
 
 ## Signature
 
