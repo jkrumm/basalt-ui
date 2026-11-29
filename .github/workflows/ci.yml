@@ -140,8 +140,10 @@ jobs:
       - name: Agent doc drift check (removed-API guard on agent/**)
         run: bun packages/basalt-ui/scripts/check-agent-doc-drift.ts
 
+      # On a pull request the checkout is the merge commit, whose first parent is the base tip it was made from. Diffing against
+      # origin/master (fetched at job start) instead races any master commit that lands while the run waits for a runner.
       - name: Contract frozen check (pinned contract files)
-        run: bun packages/basalt-ui/scripts/check-contract-frozen.ts
+        run: bun packages/basalt-ui/scripts/check-contract-frozen.ts --base ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/master' }}
 
       - name: Budgets gate (symbols, subpaths, rule lines, spec prose, routes, CLI lines)
         run: bun packages/basalt-ui/scripts/check-budgets.ts
