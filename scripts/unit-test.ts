@@ -3,7 +3,7 @@
  *
  * One `bun test` over all ~800 files holds 6 GiB resident at its peak (measured 2026-11-14): the happy-dom
  * globals and every file's module graph stay in one heap, and a handful of files that parse the whole
- * package with ts-morph add 1.4 to 2.3 GiB each on top. Here the ts-morph files run alone, one process each, and
+ * package with ts-morph add 1.4 to 2.3 GiB each on top (2026-11-29: 1.2 to 1.75 GiB, the largest being gen-llms). Here the ts-morph files run alone, one process each, and
  * the rest run in chunks of CHUNK files, so no process carries the suite. Same files, same bunfig and preload,
  * same assertions. The processes run one after another by default (the point is the peak); on the factory's step
  * host, which grants a step its cores and memory (FACTORY_STEP_CORES, FACTORY_STEP_MEM_MIB), they run in parallel
