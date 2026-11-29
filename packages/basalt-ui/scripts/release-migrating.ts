@@ -49,7 +49,6 @@ const PROFILES = ['tokens', 'site', 'bridge', 'parts', 'app'] as const
 const FROM_RANGE = '>=1.40 <3'
 /** The row kinds. A kind outside this list is a typo, not a new class: add it here with its meaning. */
 const KINDS = [
-  'codemod',
   'flag',
   'kept',
   'manual',
@@ -62,6 +61,8 @@ const KINDS = [
   'renamed-prop',
   'replace',
   'required-prop',
+  /** A change an agent applies by reading: it carries `example` (before and after) and `verify`. */
+  'rewrite',
 ] as const
 /** Kinds that may omit `to`: a removal, or a manual row whose note carries the decision. */
 const TO_OPTIONAL = new Set<string>(['removed', 'removed-prop', 'manual'])
@@ -72,7 +73,7 @@ export type Row = {
   from: string
   to?: string
   profiles?: string[]
-  codemod?: string
+  example?: { before: string; after: string }
   verify?: string
   manual?: boolean
   note?: string
@@ -158,7 +159,7 @@ const ITEM_KEYS: Record<string, Record<string, boolean>> = {
     from: true,
     to: false,
     profiles: false,
-    codemod: false,
+    example: false,
     verify: false,
     manual: false,
     note: false,
@@ -211,7 +212,16 @@ export function validateArea(file: string, area: string, value: unknown): AreaFi
       )
     }
     if (!TO_OPTIONAL.has(row.kind as string)) str(file, `${at}.to`, row.to, true)
-    for (const key of ['to', 'codemod', 'verify', 'note']) optStr(file, at, row, key)
+    for (const key of ['to', 'verify', 'note']) optStr(file, at, row, key)
+    if ('example' in row) {
+      const example = obj(file, `${at}.example`, row.example, { before: true, after: true })
+      requireStrings(file, `${at}.example`, example)
+    }
+    if (row.kind === 'rewrite') {
+      if (!('example' in row))
+        fail(file, `${at}.example`, 'a rewrite row carries { before, after }')
+      str(file, `${at}.verify`, row.verify, true)
+    }
     if ('manual' in row && typeof row.manual !== 'boolean') {
       fail(file, `${at}.manual`, 'expected a boolean')
     }
@@ -317,9 +327,8 @@ function section(title: string, bullets: string[]): string[] {
 export function renderMigrating(merged: Content, digest: string): string {
   const rows = merged.rows.map((r) => {
     const target = r.to === undefined ? '' : ` → \`${r.to}\``
-    const codemod = r.codemod === undefined ? '' : ` — codemod: ${r.codemod}`
     const manual = r.manual === true ? ' — manual' : ''
-    return `- \`${r.id}\` (${r.kind}): \`${r.from}\`${target}${codemod}${manual}`
+    return `- \`${r.id}\` (${r.kind}): \`${r.from}\`${target}${manual}`
   })
   const tokens = [
     ...merged.tokens.renamed.map((t) => `- \`${t.from}\` → \`${t.to}\``),

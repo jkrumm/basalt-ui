@@ -14,48 +14,51 @@
     },
     {
       "id": "sf-format",
-      "kind": "codemod",
+      "kind": "renamed-prop",
       "from": "basalt-ui/charts#Series.formatValue",
       "to": "format",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
       "verify": "tsc"
     },
     {
       "id": "sf-weight",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "basalt-ui/charts#Series.strokeWidth",
       "to": "weight=\"quiet\" | \"strong\" (strokeWidth and strokeOpacity: under 1.5 is quiet, over 2 is strong)",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
       "note": "a value between 1.5 and 2 is flagged, not rewritten",
-      "verify": "tsc, then the charts codemod report"
+      "verify": "tsc, then a screenshot of the chart",
+      "example": {
+        "before": "{ key: 'a', label: 'A', strokeWidth: 1 }\n{ key: 'b', label: 'B', strokeOpacity: 0.4 }\n{ key: 'c', label: 'C', strokeWidth: 3 }",
+        "after": "{ key: 'a', label: 'A', weight: 'quiet' }\n{ key: 'b', label: 'B', weight: 'quiet' }\n{ key: 'c', label: 'C', weight: 'strong' }"
+      }
     },
     {
       "id": "sf-dash",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "basalt-ui/charts#Series.dashed",
       "to": "dash",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
-      "verify": "tsc"
+      "verify": "tsc",
+      "example": {
+        "before": "{ key: 'a', dashed: true }\n{ key: 'b', dashed: false }\n{ key: 'c', dashed: isRef }",
+        "after": "{ key: 'a', dash: true }\n{ key: 'b' }\n{ key: 'c', dash: isRef }"
+      }
     },
     {
       "id": "sf-axis",
-      "kind": "codemod",
+      "kind": "renamed-prop",
       "from": "basalt-ui/charts#Series.axisSide",
       "to": "axis",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
       "verify": "tsc"
     },
     {
       "id": "sf-opacity",
-      "kind": "codemod",
+      "kind": "renamed-prop",
       "from": "basalt-ui/charts#Series.fillOpacity",
       "to": "opacity",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
       "verify": "tsc"
     },
     {
@@ -70,31 +73,40 @@
     },
     {
       "id": "stacked-area",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "basalt-ui/charts#StackedArea",
       "to": "Lines with stack and area: 'fade'",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
-      "verify": "tsc, then a screenshot of the chart"
+      "verify": "tsc, then a screenshot of the chart",
+      "example": {
+        "before": "<StackedArea\n  label=\"Mix\"\n  data={rows}\n  series={[{ key: 'a', label: 'A', getValue: (d) => d.a }]}\n/>",
+        "after": "<Lines\n  label=\"Mix\"\n  data={rows}\n  series={[{ key: 'a', label: 'A', getValue: (d) => d.a, mark: 'line', stack: 'area', area: 'fade' }]}\n/>"
+      }
     },
     {
       "id": "chart-marks",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "basalt-ui/charts#ChartMarks",
       "to": "CartesianChart.custom, wrapping the marks",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
-      "verify": "tsc, then a screenshot of the chart"
+      "verify": "tsc, then a screenshot of the chart",
+      "example": {
+        "before": "<CartesianChart label=\"A\" data={rows} series={series} marks={(plot) => [lineY(plot.rows('a'))]} />",
+        "after": "<CartesianChart label=\"A\" data={rows} series={series} marks={CartesianChart.custom((plot) => [lineY(plot.rows('a'))])} />"
+      }
     },
     {
       "id": "meter-zones",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "basalt-ui/ui#Meter.zones",
       "to": "MeterSpec.zones as { to } entries, with tone for color",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
       "note": "a zone whose bounds do not chain is flagged",
-      "verify": "tsc"
+      "verify": "tsc; a zone whose bounds do not chain is decided by hand",
+      "example": {
+        "before": "zones={[\n  { from: 0, to: 300, label: 'Low', tone: 'muted' },\n  { from: 300, to: 750, label: 'Optimal', color: 'var(--vx-status-good)' },\n]}",
+        "after": "zones={[\n  { to: 300, tone: 'neutral', label: 'Low' },\n  { to: 750, tone: 'good', label: 'Optimal' },\n]}"
+      }
     },
     {
       "id": "donut",
@@ -152,9 +164,8 @@
       "from": "basalt-ui/charts#ChartCard (the 2.x card: state, facts, children)",
       "to": "basalt-ui/charts#ChartCard (the v3 card: phase, figure, chart)",
       "profiles": ["parts", "app"],
-      "codemod": "charts: the card transforms rewrite a 2.x site to the v3 props",
       "manual": true,
-      "note": "the 2.x card is deleted with the 2.x view layer: a site moves its `state` to `phase`, its `facts` to `figure` and its children to a `chart` function",
+      "note": "the 2.x card is deleted with the 2.x view layer: a site moves its `state` to `phase`, its `facts` to `figure` and its children to a `chart` function; the cc-* rows give each prop",
       "verify": "tsc"
     },
     {
@@ -183,8 +194,7 @@
       "to": "basalt-ui/cards#CardAction",
       "profiles": ["parts", "app"],
       "note": "the frame value types import from one subpath beside the parts that take them; the charts alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "charts-frame-types-Empty",
@@ -193,8 +203,7 @@
       "to": "basalt-ui/cards#Empty",
       "profiles": ["parts", "app"],
       "note": "the frame value types import from one subpath beside the parts that take them; the charts alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "charts-frame-types-Fact",
@@ -203,8 +212,7 @@
       "to": "basalt-ui/cards#Fact",
       "profiles": ["parts", "app"],
       "note": "the frame value types import from one subpath beside the parts that take them; the charts alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "charts-frame-types-FootFacts",
@@ -213,8 +221,7 @@
       "to": "basalt-ui/cards#FootFacts",
       "profiles": ["parts", "app"],
       "note": "the frame value types import from one subpath beside the parts that take them; the charts alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "charts-frame-types-FrameHead",
@@ -223,8 +230,7 @@
       "to": "basalt-ui/cards#FrameHead",
       "profiles": ["parts", "app"],
       "note": "the frame value types import from one subpath beside the parts that take them; the charts alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "charts-frame-types-FrameState",
@@ -233,8 +239,7 @@
       "to": "basalt-ui/cards#FrameState",
       "profiles": ["parts", "app"],
       "note": "the frame value types import from one subpath beside the parts that take them; the charts alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "charts-frame-types-Menu",
@@ -243,8 +248,7 @@
       "to": "basalt-ui/cards#CardMenu",
       "profiles": ["parts", "app"],
       "note": "the frame value types import from one subpath beside the parts that take them; the charts alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "charts-frame-types-MenuEntry",
@@ -253,8 +257,7 @@
       "to": "basalt-ui/cards#MenuEntry",
       "profiles": ["parts", "app"],
       "note": "the frame value types import from one subpath beside the parts that take them; the charts alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "profiles": ["parts", "app"],
@@ -263,8 +266,7 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#CartesianChart.ariaLabel",
       "to": "label",
-      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0",
-      "codemod": "props"
+      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0"
     },
     {
       "profiles": ["parts", "app"],
@@ -273,8 +275,7 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Lines.ariaLabel",
       "to": "label",
-      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0",
-      "codemod": "props"
+      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0"
     },
     {
       "profiles": ["parts", "app"],
@@ -283,8 +284,7 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Bars.ariaLabel",
       "to": "label",
-      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0",
-      "codemod": "props"
+      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0"
     },
     {
       "profiles": ["parts", "app"],
@@ -293,8 +293,7 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Sparkline.ariaLabel",
       "to": "label",
-      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0",
-      "codemod": "props"
+      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0"
     },
     {
       "profiles": ["parts", "app"],
@@ -303,8 +302,7 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#MiniBars.ariaLabel",
       "to": "label",
-      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0",
-      "codemod": "props"
+      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0"
     },
     {
       "profiles": ["parts", "app"],
@@ -313,8 +311,7 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.ariaLabel",
       "to": "label",
-      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0",
-      "codemod": "props"
+      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0"
     },
     {
       "profiles": ["parts", "app"],
@@ -323,8 +320,7 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#BandStrip.ariaLabel",
       "to": "label",
-      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0",
-      "codemod": "props"
+      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0"
     },
     {
       "id": "charts-label-IntervalTrack",
@@ -332,7 +328,6 @@
       "from": "basalt-ui/charts#IntervalTrack.ariaLabel",
       "to": "label",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0"
     },
@@ -352,7 +347,6 @@
       "from": "basalt-ui/charts#Sparkline.series",
       "to": "points",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "a sparkline draws one row of points, so the prop is `points`; `series` means series definitions on every other chart"
     },
@@ -362,7 +356,6 @@
       "from": "basalt-ui/charts#MiniBars.series",
       "to": "points",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "a sparkline draws one row of points, so the prop is `points`; `series` means series definitions on every other chart"
     },

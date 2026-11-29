@@ -252,6 +252,14 @@ function formatReport(report: MigrateReport): string {
       `  ${row.id}  ${row.kind}  ${row.from}${row.to === undefined ? '' : ` -> ${row.to}`}${row.manual === true ? '  [manual]' : ''}`,
     )
     if (row.note !== undefined) lines.push(`    ${row.note}`)
+    if (row.example !== undefined) {
+      const indent = (text: string): string => text.replaceAll('\n', '\n        ')
+      lines.push(
+        `    before: ${indent(row.example.before)}`,
+        `    after:  ${indent(row.example.after)}`,
+      )
+    }
+    if (row.verify !== undefined) lines.push(`    verify: ${row.verify}`)
     lines.push(
       `    at ${row.at.slice(0, 5).join(', ')}${row.at.length > 5 ? `, +${row.at.length - 5} more` : ''}`,
     )

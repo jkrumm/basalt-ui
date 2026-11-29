@@ -65,8 +65,7 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/page#Callout.kind",
       "to": "tone",
-      "note": "`Callout` takes `Alert`'s six tones (`neutral` and `accent` added to `info`, `good`, `warn`, `bad`); the old name is gone in 3.0",
-      "codemod": "props"
+      "note": "`Callout` takes `Alert`'s six tones (`neutral` and `accent` added to `info`, `good`, `warn`, `bad`); the old name is gone in 3.0"
     },
     {
       "id": "page-favoritetoggle",
@@ -74,7 +73,6 @@
       "from": "basalt-ui/page#FavouriteToggle",
       "to": "basalt-ui/page#FavoriteToggle",
       "profiles": ["parts", "app"],
-      "codemod": "imports",
       "verify": "tsc",
       "note": "American spelling in every identifier; the British spelling is gone in 3.0"
     },
@@ -84,7 +82,6 @@
       "from": "basalt-ui/page#useFavourite",
       "to": "basalt-ui/page#useFavorite",
       "profiles": ["parts", "app"],
-      "codemod": "imports",
       "verify": "tsc",
       "note": "American spelling in every identifier; the British spelling is gone in 3.0"
     },
@@ -94,7 +91,6 @@
       "from": "basalt-ui/page#FavouriteToggleProps",
       "to": "basalt-ui/page#FavoriteToggleProps",
       "profiles": ["parts", "app"],
-      "codemod": "imports",
       "verify": "tsc",
       "note": "American spelling in every identifier; the British spelling is gone in 3.0"
     },
@@ -104,7 +100,6 @@
       "from": "basalt-ui/page#FavouriteEntry",
       "to": "basalt-ui/page#FavoriteEntry",
       "profiles": ["parts", "app"],
-      "codemod": "imports",
       "verify": "tsc",
       "note": "American spelling in every identifier; the British spelling is gone in 3.0"
     },
@@ -114,7 +109,6 @@
       "from": "basalt-ui/page#FavouriteInput",
       "to": "basalt-ui/page#FavoriteInput",
       "profiles": ["parts", "app"],
-      "codemod": "imports",
       "verify": "tsc",
       "note": "American spelling in every identifier; the British spelling is gone in 3.0"
     },
@@ -124,7 +118,6 @@
       "from": "basalt-ui/page#FavouritesStore",
       "to": "basalt-ui/page#FavoritesStore",
       "profiles": ["parts", "app"],
-      "codemod": "imports",
       "verify": "tsc",
       "note": "American spelling in every identifier; the British spelling is gone in 3.0"
     },
@@ -134,7 +127,6 @@
       "from": "basalt-ui/page#PageBar.favourite",
       "to": "favorite",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "American spelling in every identifier; the British spelling is gone in 3.0"
     },
@@ -144,7 +136,6 @@
       "from": "basalt-ui/page#Peek.favourite",
       "to": "favorite",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "American spelling in every identifier; the British spelling is gone in 3.0"
     },
@@ -154,7 +145,6 @@
       "from": "basalt-ui/page#Dock.favourite",
       "to": "favorite",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "American spelling in every identifier; the British spelling is gone in 3.0"
     },

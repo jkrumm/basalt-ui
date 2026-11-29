@@ -34,48 +34,63 @@
     },
     {
       "id": "cc-body-chart",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "basalt-ui/charts#ChartCard.children",
       "to": "chart={(box) => chart} with height={box.height}",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
-      "verify": "tsc, then the charts codemod report: no flagged cc-body-chart site is left"
+      "verify": "tsc, then lint: no ChartCard keeps a chart child",
+      "example": {
+        "before": "<ChartCard title=\"Weight\">\n  <Lines label=\"Weight\" data={rows} height={CHART_HEIGHT} x={(d) => d.date} />\n</ChartCard>",
+        "after": "<ChartCard\n  title=\"Weight\"\n  chart={(box) => <Lines label=\"Weight\" data={rows} height={box.height} x={(d) => d.date} />}\n/>"
+      }
     },
     {
       "id": "cc-pending-loading",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "basalt-ui/charts#ChartCard.state",
       "to": "<ChartCard phase=\"loading\" /> with no chart, for a titleless state={{ pending: true }}",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
-      "verify": "tsc, then the charts codemod report"
+      "verify": "tsc",
+      "example": {
+        "before": "<ChartCard state={{ pending: true }} placeholderHeight={320} />",
+        "after": "<ChartCard phase=\"loading\" />"
+      }
     },
     {
       "id": "cc-height",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "basalt-ui/charts#ChartCard.height",
       "to": "height=\"short\" (regular <= 240) or \"auto\"",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
-      "verify": "tsc, then a screenshot of each page: a partial {base, regular} height is flagged, not guessed"
+      "verify": "tsc, then a screenshot of each page; a partial {base, regular} height or an expression is decided by looking at the page",
+      "example": {
+        "before": "<ChartCard title=\"a\" height={200} chart={…} />\n<ChartCard title=\"b\" height={360} chart={…} />",
+        "after": "<ChartCard title=\"a\" height=\"short\" chart={…} />\n<ChartCard title=\"b\" height=\"auto\" chart={…} />"
+      }
     },
     {
       "id": "cc-state-phase",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "basalt-ui/charts#ChartCard.state",
       "to": "phase={q} with empty={label ? { cause: label } : null}; chartStateOf(q, label) goes the same way",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
-      "verify": "tsc, then the charts codemod report; an empty action is added by hand"
+      "verify": "tsc; an empty action is added by hand",
+      "example": {
+        "before": "<ChartCard title=\"a\" state={chartStateOf(query, 'No data')} chart={…} />\n<ChartCard title=\"b\" state={{ pending: query.isPending, error: query.error }} chart={…} />",
+        "after": "<ChartCard title=\"a\" phase={query} empty={{ cause: 'No data' }} chart={…} />\n<ChartCard title=\"b\" phase={query} chart={…} />"
+      }
     },
     {
       "id": "cc-facts-figure",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "basalt-ui/charts#ChartCard.facts",
       "to": "figure (comparison to delta and period); one fact only",
       "profiles": ["parts", "app"],
-      "codemod": "charts",
-      "verify": "tsc, then the charts codemod report; the rest of a facts array goes to footer by hand"
+      "verify": "tsc; the rest of a facts array goes to footer by hand",
+      "example": {
+        "before": "<ChartCard title=\"a\" facts={{ value: '4.2', unit: 'kg', period: 'last week' }} chart={…} />",
+        "after": "<ChartCard title=\"a\" figure={{ value: '4.2', unit: 'kg', period: 'last week' }} chart={…} />"
+      }
     },
     {
       "id": "cc-body-datapanel",
@@ -182,8 +197,7 @@
       "to": "basalt-ui/cards#Phase",
       "profiles": ["parts", "app"],
       "note": "the frame's value types import from one subpath; the root alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "cards-frame-types-QueryStateLike",
@@ -192,8 +206,7 @@
       "to": "basalt-ui/cards#QueryStateLike",
       "profiles": ["parts", "app"],
       "note": "the root alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "cards-frame-types-Empty",
@@ -202,8 +215,7 @@
       "to": "basalt-ui/cards#Empty",
       "profiles": ["parts", "app"],
       "note": "the root alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "cards-frame-types-FrameState",
@@ -212,8 +224,7 @@
       "to": "basalt-ui/cards#FrameState",
       "profiles": ["parts", "app"],
       "note": "the root alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "cards-frame-types-Delta-Status-Tone",
@@ -232,8 +243,7 @@
       "to": "basalt-ui/cards#Verdict",
       "profiles": ["parts", "app"],
       "note": "the type of `StatCard status` no longer shares a name with the `Status` component of `basalt-ui/ui/status`; the old name is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "cards-cardmenu",
@@ -242,8 +252,7 @@
       "to": "basalt-ui/cards#CardMenu",
       "profiles": ["parts", "app"],
       "note": "the type of every `menu` prop no longer shares a name with the `Menu` component of `basalt-ui/ui/menu`; the old name is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "profiles": ["parts", "app"],
@@ -252,8 +261,7 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#BarList.rows",
       "to": "bodyRows",
-      "note": "the body height in rows is `bodyRows`; it no longer shares its name with the data rows of `StatCell` and `Facts`",
-      "codemod": "props"
+      "note": "the body height in rows is `bodyRows`; it no longer shares its name with the data rows of `StatCell` and `Facts`"
     },
     {
       "profiles": ["parts", "app"],
@@ -262,8 +270,7 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#EventList.rows",
       "to": "bodyRows",
-      "note": "the body height in rows is `bodyRows`; it no longer shares its name with the data rows of `StatCell` and `Facts`",
-      "codemod": "props"
+      "note": "the body height in rows is `bodyRows`; it no longer shares its name with the data rows of `StatCell` and `Facts`"
     },
     {
       "id": "cards-statcell-title",
@@ -271,7 +278,6 @@
       "from": "basalt-ui/cards#StatCell.label",
       "to": "title",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "a card and a stat name themselves with `title` and `subtitle`, as `StatCard` does"
     },
@@ -281,7 +287,6 @@
       "from": "basalt-ui/cards#StatCell.qualifier",
       "to": "subtitle",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "a card and a stat name themselves with `title` and `subtitle`, as `StatCard` does"
     },
@@ -291,7 +296,6 @@
       "from": "basalt-ui/cards#StatCard.xLabels",
       "to": "axisLabels",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "the label row under a small chart is `axisLabels`, as on `Sparkline`"
     },
@@ -301,7 +305,6 @@
       "from": "basalt-ui/cards#StatCard.chartHeight",
       "to": "height",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "a card's chart box height is `height`, as on `ChartCard`"
     }

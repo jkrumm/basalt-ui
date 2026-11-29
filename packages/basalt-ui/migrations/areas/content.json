@@ -8,8 +8,8 @@
       "from": "basalt-ui/content#Markdown",
       "to": "<Markdown contentTrust=\"untrusted\" | \"trusted\">",
       "profiles": ["app"],
-      "codemod": "content-trust: inserts untrusted unless the child is provably authored (a string literal, an import, an allowlisted path), then trusted and listed for review",
-      "verify": "tsc: a Markdown without contentTrust is a type error; at runtime a missing or unknown value renders as untrusted"
+      "verify": "tsc: a Markdown without contentTrust is a type error; at runtime a missing or unknown value renders as untrusted",
+      "note": "pass `untrusted` unless the child is provably authored (a string literal, an import, an allowlisted path); name every `trusted` site in the PR for review"
     },
     {
       "id": "content-className",
@@ -80,7 +80,7 @@
       "from": "basalt-ui/content#Callout",
       "to": "basalt-ui/page#Callout",
       "profiles": ["app"],
-      "codemod": "rewrites the import path; kind and title are unchanged"
+      "note": "only the import path changes; kind and title are unchanged"
     },
     {
       "id": "content-Prose",
@@ -88,7 +88,7 @@
       "from": "basalt-ui/content#Prose",
       "to": "basalt-ui/page#Prose",
       "profiles": ["app"],
-      "codemod": "rewrites the import path"
+      "note": "only the import path changes"
     },
     {
       "id": "content-ArticleLayout",
@@ -96,15 +96,14 @@
       "from": "basalt-ui/content#ArticleLayout",
       "to": "basalt-ui/page#ArticleLayout",
       "profiles": ["app"],
-      "codemod": "rewrites the import path; meta, toc and readingProgress are kept"
+      "note": "only the import path changes; meta, toc and readingProgress are kept"
     },
     {
       "id": "content-TableOfContents",
       "kind": "renamed",
       "from": "basalt-ui/content#TableOfContents",
       "to": "basalt-ui/page#Toc",
-      "profiles": ["app"],
-      "codemod": "renames the symbol and rewrites the import path"
+      "profiles": ["app"]
     },
     {
       "id": "content-GuideLink",

@@ -9,8 +9,7 @@
       "to": "basalt-ui/router#ControlHandle",
       "profiles": ["parts", "app"],
       "note": "the type of every bound `state` or `handle` prop imports from the router subpath beside `defineControls` and `field`; the root alias is gone in 3.0",
-      "verify": "tsc",
-      "codemod": "imports"
+      "verify": "tsc"
     },
     {
       "id": "router-provider-root",

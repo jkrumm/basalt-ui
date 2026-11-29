@@ -19,7 +19,7 @@
       "to": "useDataTable({ id, label, columns, data, getRowId, mode }) and <DataTable table={t} /> from basalt-ui/table",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "no table codemod ships yet; the shell is rewritten by hand and the state wiring is its own row (tb-initial-state). Read docs/data-table.md and the basalt-design table reference",
+      "note": "the shell is rewritten by hand and the state wiring is its own row (tb-initial-state). Read docs/data-table.md and the basalt-design table reference",
       "verify": "tsc, then a screenshot of each table at desktop and phone width"
     },
     {
@@ -116,7 +116,6 @@
       "from": "basalt-ui/table#RowHeight 'compact'",
       "to": "'dense'",
       "profiles": ["parts", "app"],
-      "codemod": "values",
       "verify": "tsc",
       "note": "a row height takes the density words `dense`, `normal`, `comfortable`; `compact` names the phone size class. A saved view that still holds the old word draws at the app density"
     },
@@ -126,7 +125,6 @@
       "from": "basalt-ui/table#RowHeight 'default'",
       "to": "'normal'",
       "profiles": ["parts", "app"],
-      "codemod": "values",
       "verify": "tsc",
       "note": "a row height takes the density words `dense`, `normal`, `comfortable`. A saved view that still holds the old word draws at the app density"
     },
