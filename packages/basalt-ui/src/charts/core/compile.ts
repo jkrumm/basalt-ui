@@ -606,7 +606,13 @@ export function yGuide<T>(opts: {
   const [lo, hi] = [Math.min(...axis.domain), Math.max(...axis.domain)]
   const strong = (opts.strong ?? []).filter((v) => v > lo && v < hi)
   const tickFormat = wholeStepFormat(axis, cfg, ticks, locale)
-  const written = strong.length === 0 ? ticks : withEdgeTicks(axis, ticks, strong)
+  // A listed or log axis keeps every tick it was given: the strong values join it, never thinning it.
+  const written =
+    strong.length === 0
+      ? ticks
+      : (typeof cfg?.ticks === 'object' || cfg?.scale === 'log') && 'values' in ticks
+        ? { ...ticks, values: [...new Set([...ticks.values, ...strong])].toSorted((a, b) => a - b) }
+        : withEdgeTicks(axis, ticks, strong)
   // Labels sit in a gutter OUTSIDE the plot, against its edge: a line never runs through one. A narrow chart
   // takes no gutter: each label stands inside the plot on its grid line (the top one under its line, where the
   // plot ends), the way the y title does, so the plot takes the whole frame.

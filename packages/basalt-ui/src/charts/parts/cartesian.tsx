@@ -553,7 +553,10 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
             ...(s.axis === 'right' && ctx.y2 !== undefined && { yScale: ctx.y2 }),
           })
         // `dot.fill` is constant: one mark per paint, the series color first so a state draws over it.
-        const inks = [...new Set(rows.map((row) => inkOf(row.datum)))]
+        const drawn = new Set(rows.map((row) => inkOf(row.datum)))
+        const inks = drawn.has(color)
+          ? [color, ...[...drawn].filter((ink) => ink !== color)]
+          : [...drawn]
         inks.forEach((ink, i) => {
           const group = rows.filter((row) => inkOf(row.datum) === ink)
           const id = i === 0 ? s.key : `${s.key}:${i}`

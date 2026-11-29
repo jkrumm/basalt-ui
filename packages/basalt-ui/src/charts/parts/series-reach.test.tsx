@@ -127,11 +127,10 @@ describe('custom series', () => {
     })
     expect(calls).toBeGreaterThan(0)
     const button = el.querySelector<HTMLButtonElement>('[data-legend-key="trend"]')
+    calls = 0
     await act(async () => button?.click())
-    const before = calls
-    await act(async () => root?.render(<div />))
     expect(button?.getAttribute('aria-pressed')).toBe('false')
-    expect(calls).toBe(before)
+    expect(calls).toBe(0)
   })
 })
 
@@ -161,6 +160,32 @@ describe('paint', () => {
     expect(fills.filter((f) => f === 'var(--basalt-warn)')).toHaveLength(1)
     const keys = [...d.querySelectorAll('[data-legend-key]')].map((b) => b.textContent)
     expect(keys).toEqual(['Value', 'Exhausted', 'At risk'])
+  })
+
+  test('a state toggled off in the legend draws none of its dots', async () => {
+    const el = document.createElement('div')
+    document.body.append(el)
+    root = createRoot(el)
+    await act(async () => {
+      root?.render(
+        <CartesianChart<Row>
+          label="Dots"
+          data={data}
+          x={x}
+          series={[{ mark: 'dot', key: 'v', label: 'Value', color: pair, y: (r) => r.v, paint }]}
+        />,
+      )
+    })
+    const fills = (): (string | null)[] =>
+      [...el.querySelectorAll('g[data-ts-key^="v"] circle')].map((c) => c.getAttribute('fill'))
+    expect(fills()).toContain('var(--basalt-bad)')
+    const chip = [...el.querySelectorAll<HTMLButtonElement>('[data-legend-key]')].find(
+      (b) => b.textContent === 'Exhausted',
+    )
+    await act(async () => chip?.click())
+    expect(chip?.getAttribute('aria-pressed')).toBe('false')
+    expect(fills()).not.toContain('var(--basalt-bad)')
+    expect(fills()).toContain('var(--basalt-warn)')
   })
 
   test('a bar takes its state tone', () => {
@@ -230,6 +255,23 @@ describe('axes', () => {
     )
     const tick = d.querySelector('[data-ts-key="y-tick-label:number:4.5"]')
     expect(tick?.getAttribute('font-weight')).toBe('600')
+  })
+
+  test('a listed y keeps every tick it lists beside a strong one near its end', () => {
+    const d = doc(
+      renderToString(
+        <Lines
+          label="Listed"
+          data={data}
+          x={x}
+          y={{ ticks: [0, 4, 8] }}
+          refLines={[{ value: 1, color: pair, onAxis: true }]}
+          series={[line]}
+        />,
+      ),
+    )
+    const labels = [...d.querySelectorAll('[data-ts-key^="y-tick-label"]')]
+    expect(labels.map((l) => l.textContent)).toEqual(['0', '1', '4', '8'])
   })
 })
 
