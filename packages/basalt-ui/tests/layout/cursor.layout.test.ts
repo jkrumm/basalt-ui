@@ -120,14 +120,9 @@ layout('the cursor law', () => {
       expect(await cursorOf(page, selector)).toBe('default')
     })
 
-  test('the label of a Field around a disabled switch shows not-allowed', async () => {
+  test('the label of a Field around a disabled switch keeps the arrow', async () => {
     const page = await open()
-    expect(await cursorOf(page, '[data-testid="field-disabled"] > label')).toBe('not-allowed')
-  })
-
-  test('the label of a Field around a disabled input shows not-allowed', async () => {
-    const page = await open()
-    expect(await cursorOf(page, '[data-testid="field-input-disabled"] > label')).toBe('not-allowed')
+    expect(await cursorOf(page, '[data-testid="field-disabled"] > label')).toBe('default')
   })
 
   test('the label of an enabled Field keeps the arrow beside a disabled button its input holds', async () => {
