@@ -92,7 +92,10 @@ describe('the real tree', () => {
     expect(checkUi(REAL_ROOTS)).toEqual([])
   })
 
-  const contracts = contractsOf(generate(REAL_ROOTS))
+  // One parse of the real tree for the whole block: each `generate` builds a ts-morph program, and eight of them in
+  // one process held the file at 2.3 GiB resident. The tests below only read the result.
+  const realFiles = generate(REAL_ROOTS)
+  const contracts = contractsOf(realFiles)
 
   test('every contract denies height and display, never width, and carries an allow', () => {
     expect(contracts.length).toBeGreaterThan(0)
@@ -133,7 +136,7 @@ describe('the real tree', () => {
   })
 
   test('docs carry the six frontmatter keys in order', () => {
-    const files = generate(REAL_ROOTS)
+    const files = realFiles
     for (const doc of ['docs/button.md', 'docs/input.md']) {
       const frontmatter = files.get(doc)!.split('---\n')[1]!
       const keys = frontmatter
@@ -147,7 +150,7 @@ describe('the real tree', () => {
   })
 
   test('no primitive doc has an empty use when or never when', () => {
-    for (const [doc, text] of generate(REAL_ROOTS)) {
+    for (const [doc, text] of realFiles) {
       if (!doc.startsWith('docs/')) continue
       expect(text).not.toContain("use when: ''")
       expect(text).not.toContain("never when: ''")
@@ -155,7 +158,7 @@ describe('the real tree', () => {
   })
 
   test('no doc repeats its module intro under a component heading', () => {
-    for (const [doc, text] of generate(REAL_ROOTS)) {
+    for (const [doc, text] of realFiles) {
       if (!doc.startsWith('docs/')) continue
       const intro = /\n# \w+\n\n([\s\S]*?)\n\n## /.exec(text)?.[1]
       if (intro === undefined) continue
@@ -164,14 +167,14 @@ describe('the real tree', () => {
   })
 
   test("a doc prints each component's props beside the variants", () => {
-    const files = generate(REAL_ROOTS)
+    const files = realFiles
     expect(files.get('docs/button.md')).toMatch(/### `Button`[\s\S]*\n {2}loading\?: boolean/)
     const badge = files.get('docs/badge.md')!
     expect(badge).toMatch(/### `DeltaBadge`[\s\S]*\n {2}value: [\s\S]*\n {2}polarity: /)
   })
 
   test('a variant axis that is not a prop says so', () => {
-    const badge = generate(REAL_ROOTS).get('docs/badge.md')!
+    const badge = realFiles.get('docs/badge.md')!
     expect(badge).toContain('(default `neutral`); not a prop of `DeltaBadge`')
     expect(badge).not.toMatch(/- `tone`: `neutral`, `accent`[^\n]*not a prop/)
   })
