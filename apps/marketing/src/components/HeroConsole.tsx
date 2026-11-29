@@ -11,7 +11,7 @@ const BUILD = [212, 205, 198, 201, 190, 186, 181, 184, 179, 176, 178, 174];
  */
 export function HeroConsole(): ReactElement {
   return (
-    <div className="grid grid-cols-1 gap-4 @regular:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 @regular:grid-cols-2 in-[.basalt-prose]:mt-(--basalt-rhythm-2) in-[.basalt-prose]:*:mt-0">
       <StatCard
         title="Deploys"
         subtitle="this week"

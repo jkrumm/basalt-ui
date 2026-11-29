@@ -37,7 +37,7 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
 - `/` is built from the landing blocks (`SiteHero`, `SiteBento`, `SiteComparison`, `SiteQuestionList`,
   `SiteCallToAction`); its words and data live in `src/lib/landing.ts`. `src/components/` holds React
   compositions of basalt parts that render with no directive (the hero's stat cards).
-- `/charts` holds the site's one hand-written island (`src/islands/`). Its chart, card and table
+- `/charts` shows the chart kinds: the sparkline strip and the ranked list render with no directive (`src/components/ChartsStatic.tsx`), the lines, bars, heat grid and waterfall are the site's one hand-written island (`src/islands/ChartGallery.tsx`, one `client:only` island so React ships once). A chart card in a content column is the flat card (`flat`), as the `Chart` tag draws it. Its chart, card and table
   classes reach the sheet through `basaltAstro()`'s generated sources, never a hand-written `@source` line.
 - MDX pages take `Tabs`, `Tab`, `Form`, `Field` and `SubmitButton` from `siteMdxComponents(...)`, which render
   with no JavaScript; `DataTable` and `Chart` are the package's `basalt-ui/astro/mdx/*.astro` tags, added to
