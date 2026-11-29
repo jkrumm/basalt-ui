@@ -17,7 +17,9 @@
  */
 /* A label names what a click on it changes: the arrow, until the pointer rule below finds a checkbox, radio, switch
    or file input it toggles (inside it, or beside it in a `Field` of one control: the label of a group names it and
-   toggles nothing). A text field's label stays on the arrow. */
+   toggles nothing). A text field's label stays on the arrow. CSS cannot follow
+   `label[for]` across the page, so a bare label that names a toggle it neither wraps nor shares a `Field` with takes
+   `cursor-pointer` itself. */
 :where(label) {
   cursor: default;
 }
@@ -103,7 +105,8 @@
 
 /* A label of a disabled control is as dead as the control. Only a label looks into its children: a row or
    card that holds one disabled button still opens on click. */
-label:has(:disabled, [data-disabled]) {
+label:has(:disabled, [data-disabled]),
+[data-slot='field']:has(:disabled, [data-disabled]) > label {
   cursor: not-allowed;
 }
 
