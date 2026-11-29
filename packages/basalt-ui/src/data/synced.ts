@@ -150,6 +150,8 @@ export function createSyncedState<T extends object>(o: SyncedStateOptions<T>): S
       owner,
       storage: o.storage ?? deviceStorage(),
       scheduler: clock,
+      // One offline signal: the one the reconnect below and `preload` read.
+      online: () => onlineManager.isOnline(),
       remote: client.getQueryData<SyncedRemote<T>>(queryKey),
       write: (run) =>
         client

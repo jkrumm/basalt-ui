@@ -860,7 +860,7 @@ describe('synced contract: a mirror of an older version', () => {
     expect(stored).toMatchObject({ v: 1, value: { theme: 'dark' } })
   })
 
-  test('a newer envelope is neither migrated nor rewritten', () => {
+  test('a newer envelope is neither migrated nor rewritten', async () => {
     const store = sharedStorage()
     const NEWER = JSON.stringify({ v: 2, value: { theme: 'from a newer build' }, rev: '9' })
     store.data.set('basalt:u1:settings', NEWER)
@@ -868,7 +868,7 @@ describe('synced contract: a mirror of an older version', () => {
     const s = session({
       key: 'settings',
       initial: SETTINGS,
-      transport: eposSettingsTransport(eposServer().http),
+      transport: eposSettingsTransport(eposServer({ ...SETTINGS, theme: 'server' }).http),
       clock: virtualClock(),
       storage: store.tab(),
       migrate: () => {
@@ -878,6 +878,8 @@ describe('synced contract: a mirror of an older version', () => {
     })
     expect(migrated).toBe(false)
     expect(s.snapshot().value).toEqual(SETTINGS)
+    await s.load()
+    s.set({ level: 'expert' })
     expect(store.data.get('basalt:u1:settings')).toBe(NEWER)
   })
 
