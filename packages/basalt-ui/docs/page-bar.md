@@ -22,7 +22,7 @@ instead of stacking two bands.
 PageBar<K extends string = string, L extends string = string>({ title, identity, parent, controls, tabs, search, connection, refresh, layout, settings, favorite, records, actions, }: PageBarProps<K, L>): ReactElement | null
   title?: string  // Breadcrumb leaf and `h1` in a shell; the visible `h1` without one
   identity?: PageIdentity  // A record page's identity: the band draws the title as a heading with its face, subtitle and tags (the title is then the visible `h1` in a shell too, and the breadcrumb leaf is kept)
-  parent?: { label: string; href: string | NavTarget; }
+  parent?: { label: string; href: LinkHref; }
   controls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(): ReactNode; }
   tabs?: PageTabs<K>
   search?: PageSearch  // Before `controls`; below `@wide` it takes a line of its own
@@ -39,7 +39,7 @@ PageBar<K extends string = string, L extends string = string>({ title, identity,
 
 `FavoriteInput`, `PageAction`, `PageBarProps`, `PageIdentity`, `PageLayout`, `PageRecords`, `PageSearch`, `PageSettings`, `PageTabs` import from `basalt-ui/page`: `import type { FavoriteInput, PageAction, PageBarProps, PageIdentity, PageLayout, PageRecords, PageSearch, PageSettings, PageTabs } from 'basalt-ui/page'`.
 
-`NavTarget` import from `basalt-ui`: `import type { NavTarget } from 'basalt-ui'`.
+`LinkHref` import from `basalt-ui`: `import type { LinkHref } from 'basalt-ui'`.
 
 ## Example
 
@@ -59,7 +59,7 @@ PageBar<K extends string = string, L extends string = string>({ title, identity,
 ```tsx
 <PageBar
   title={run.name}
-  parent={{ label: 'Runs', href: '/runs' }}
+  parent={{ label: 'Runs', href: navTarget(linkOptions({ to: '/runs' })) }}
   controls={filterSlot([rangeSpec, envSpec])}
   refresh={{ scope: 'page', ...freshness.button }}
 />
@@ -72,7 +72,7 @@ PageBar<K extends string = string, L extends string = string>({ title, identity,
 <PageBar
   title={supplier.name}
   identity={{ avatar: { shape: 'object', icon: Factory }, subtitle: 'Hamburg, DE', tags: <Lozenge tone="good">Preferred</Lozenge> }}
-  parent={{ label: 'Suppliers', href: '/suppliers' }}
+  parent={{ label: 'Suppliers', href: navTarget(linkOptions({ to: '/suppliers' })) }}
   tabs={{ state: store.field.tab, label: 'Supplier' }}
 />
 ```

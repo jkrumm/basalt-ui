@@ -52,7 +52,7 @@ describe('KanbanCard anatomy', () => {
     const { container } = draw({
       ...movable(0),
       age: '2 h',
-      href: '/issues/c1',
+      href: 'https://example.com/issues/c1',
       meta: ['EP-412', 'Ada'],
       chips: [{ label: 'api' }, { label: 'p1' }],
       reason: { text: 'Waiting on CI' },
@@ -67,13 +67,13 @@ describe('KanbanCard anatomy', () => {
     expect(container.textContent).toContain('Waiting on CI')
     expect(text('stat-status')).toEqual(['Blocked'])
     expect(container.querySelector('[data-slot="kanban-target"]')?.getAttribute('href')).toBe(
-      '/issues/c1',
+      'https://example.com/issues/c1',
     )
     expect(container.querySelector('[data-card-id="c1"]')).not.toBeNull()
   })
 
   test('two tab stops: the link and the menu', () => {
-    const { container } = draw({ ...movable(1), href: '/issues/c1', age: '2 h' })
+    const { container } = draw({ ...movable(1), href: 'https://example.com/issues/c1', age: '2 h' })
     const stops = container.querySelectorAll('a[href], button')
     expect([...stops].map((el) => el.getAttribute('data-slot'))).toEqual([
       'kanban-target',
@@ -133,7 +133,10 @@ describe('KanbanCard menu', () => {
 
   test('the consumer menu follows the moves', async () => {
     const base = movable(0)
-    draw({ ...base, menu: [{ id: 'open', label: 'Open in new tab', href: '/issues/c1' }] })
+    draw({
+      ...base,
+      menu: [{ id: 'open', label: 'Open in new tab', href: 'https://example.com/issues/c1' }],
+    })
     expect(await open()).toEqual(['Move down', 'Move to Doing', 'Move to Done', 'Open in new tab'])
   })
 
@@ -159,10 +162,10 @@ describe('KanbanCard menu', () => {
       id: 'c1',
       title: 'Read only',
       move: 'static',
-      menu: [{ id: 'open', label: 'Open', href: '/x' }],
+      menu: [{ id: 'open', label: 'Open', href: 'https://example.com/x' }],
     })
     const link = linked.container.querySelector('a[data-slot="kanban-menu"]')
-    expect(link?.getAttribute('href')).toBe('/x')
+    expect(link?.getAttribute('href')).toBe('https://example.com/x')
   })
 })
 

@@ -50,6 +50,16 @@
       "manual": true,
       "note": "`staticData.title` is the one key the shell reads and is now typed, so a typo is an excess-property error; an app with keys of its own augments `StaticDataRouteOption` itself",
       "verify": "tsc"
+    },
+    {
+      "id": "router-link-href",
+      "kind": "manual",
+      "from": "string link props (PageBar parent.href, StatCard href, c.entity href, InnerNav item href, Peek fullPage, WorkspaceSwitcher manage.href)",
+      "to": "LinkHref: navTarget(linkOptions({ to })) for a route, a literal or externalHref(url) for an outside URL",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a bare in-app path no longer compiles in a link prop: a route is `navTarget(linkOptions({ to }))` from `basalt-ui/router`, an outside URL a literal (`https:`, `mailto:`, `#id`) or `externalHref(url)` for a runtime string; the `LinkComponent` port still takes a string",
+      "verify": "tsc"
     }
   ],
   "tokens": {

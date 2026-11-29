@@ -41,9 +41,9 @@ invoice.actions([
 ])
 
 // A card's action closes over its own record and takes none; run and href never go together.
-export const open: Action = { id: 'open', label: 'Open', href: '/invoices' }
+export const open: Action = { id: 'open', label: 'Open', href: 'https://example.com/invoices' }
 // @ts-expect-error -- an action runs a handler or opens a link, never both
-export const both: Action = { id: 'x', label: 'X', href: '/x', run: () => undefined }
+export const both: Action = { id: 'x', label: 'X', href: '#x', run: () => undefined }
 
 // defineCommands refuses a reserved chord, a global j or k, and two commands of one scope on one chord.
 defineCommands({

@@ -2,7 +2,7 @@ import type { CSSProperties, ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { resolvePhase } from '../core/phase'
-import type { Box, NavTarget } from '../core/ports'
+import type { Box, LinkHref } from '../core/ports'
 import { markStatCard } from '../core/stat-row'
 import { DeltaBadge } from '../ui/badge'
 import { Card, CardPhase, Inset } from '../ui/card'
@@ -217,7 +217,7 @@ markStatCard(StatCard)
 const labelOf = (delta: NonNullable<StatCardProps['delta']>): { label?: string } =>
   delta.label === undefined ? {} : { label: delta.label }
 
-type TargetProps = { label: string } & ({ href: string | NavTarget } | { onClick: () => void })
+type TargetProps = { label: string } & ({ href: LinkHref } | { onClick: () => void })
 
 /**
  * The stretched target: one transparent link or button over the whole card, the header band and the

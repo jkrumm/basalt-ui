@@ -17,7 +17,7 @@ export const valid: ReactElement = (
       { label: 'Open', value: 12 },
       { label: 'Merged', value: 4 },
     ]}
-    href="/flow"
+    href="https://example.com/flow"
   />
 )
 
@@ -69,10 +69,14 @@ export const statusWithoutWord: ReactElement = (
 
 export const linkAndButton: ReactElement = (
   // @ts-expect-error a card is a link or a button, never both
-  <StatCard title="Shipped" value={1} href="/flow" onClick={() => undefined} />
+  <StatCard title="Shipped" value={1} href="https://example.com/flow" onClick={() => undefined} />
 )
 
 export const oneItemMenu: ReactElement = (
-  // @ts-expect-error a menu has at least two actions; one is a plain button
-  <StatCard title="Shipped" value={1} menu={[{ id: 'open', label: 'Open', href: '/flow' }]} />
+  <StatCard
+    title="Shipped"
+    value={1}
+    // @ts-expect-error a menu has at least two actions; one is a plain button
+    menu={[{ id: 'open', label: 'Open', href: 'https://example.com/flow' }]}
+  />
 )

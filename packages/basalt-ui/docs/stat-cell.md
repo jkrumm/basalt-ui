@@ -22,7 +22,7 @@ in a 28 px box.
 ```ts
 StatCell(props: StatCellProps): ReactElement
   // either href, onClick or neither
-  href?: string | NavTarget
+  href?: LinkHref
   onClick?: () => void
   phase?: Phase | QueryStateLike
   empty?: Empty | null
@@ -45,7 +45,7 @@ StatCell(props: StatCellProps): ReactElement
 
 `Delta`, `Empty`, `Phase`, `QueryStateLike`, `StatCellProps`, `StatRow`, `Verdict` import from `basalt-ui/cards`: `import type { Delta, Empty, Phase, QueryStateLike, StatCellProps, StatRow, Verdict } from 'basalt-ui/cards'`.
 
-`BoxSlot`, `IconComponent`, `NavTarget` import from `basalt-ui`: `import type { BoxSlot, IconComponent, NavTarget } from 'basalt-ui'`.
+`BoxSlot`, `IconComponent`, `LinkHref` import from `basalt-ui`: `import type { BoxSlot, IconComponent, LinkHref } from 'basalt-ui'`.
 
 ## Example
 

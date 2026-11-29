@@ -7,7 +7,7 @@ import { LeaveGuardContext, createLeaveGuard } from '../core/leave-guard'
 import type { LeaveGuard } from '../core/leave-guard'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
-import type { IconComponent, NavTarget, RecordSequence } from '../core/ports'
+import type { IconComponent, RecordSequence, LinkHref } from '../core/ports'
 import type { AvatarEntry } from '../ui/avatar'
 import { Button } from '../ui/button'
 import {
@@ -74,7 +74,7 @@ export type PeekProps = {
    */
   defaultPresent?: 'peek' | 'window' | 'page' | 'drawer' | 'corner'
   /** The record's own page. Draws an `Open full page` link in the header; a plain click leaves the peek. */
-  fullPage?: string | NavTarget
+  fullPage?: LinkHref
   /** Draws a star in the header that adds the record to the shell rail's Favorites; nothing outside an `AppShell` or on a phone, where the rail is not drawn. */
   favorite?: FavoriteInput
   /** Escape, the close button and Back: the caller decides how the address changes (`usePeek().close`). */

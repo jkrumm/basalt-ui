@@ -53,9 +53,9 @@ describe('Peek: standalone', () => {
   })
 
   test('the full-page link sits inside data-peek="off" so the click handler leaves it alone', () => {
-    render(<Peek title="Issue 12" fullPage="/issues/12" onClose={() => {}} />)
+    render(<Peek title="Issue 12" fullPage="https://example.com/issues/12" onClose={() => {}} />)
     const anchor = screen.getByRole('link', { name: 'Open full page' })
-    expect(anchor.getAttribute('href')).toBe('/issues/12')
+    expect(anchor.getAttribute('href')).toBe('https://example.com/issues/12')
     expect(anchor.closest('[data-peek="off"]')).not.toBeNull()
   })
 

@@ -40,8 +40,15 @@ describe('EmptyState', () => {
   })
 
   test('a link action is an anchor', () => {
-    render(<EmptyState cause="No runs." action={{ label: 'Open docs', href: '/docs' }} />)
-    expect(screen.getByRole('link', { name: 'Open docs' }).getAttribute('href')).toBe('/docs')
+    render(
+      <EmptyState
+        cause="No runs."
+        action={{ label: 'Open docs', href: 'https://example.com/docs' }}
+      />,
+    )
+    expect(screen.getByRole('link', { name: 'Open docs' }).getAttribute('href')).toBe(
+      'https://example.com/docs',
+    )
   })
 
   test('the filtered variant renders Clear filters and calls reset', () => {
@@ -89,7 +96,9 @@ describe('EmptyState', () => {
   })
 
   test('server markup carries the slots', () => {
-    const html = renderToString(<EmptyState cause="x" action={{ label: 'Go', href: '/' }} />)
+    const html = renderToString(
+      <EmptyState cause="x" action={{ label: 'Go', href: 'https://example.com/' }} />,
+    )
     expect(html).toContain('data-slot="empty-state-why"')
     expect(html).toContain('data-slot="empty-state-action"')
   })

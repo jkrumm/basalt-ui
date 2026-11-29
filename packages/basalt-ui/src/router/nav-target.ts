@@ -1,6 +1,6 @@
 /**
  * `navTarget` and the link adapter. A `NavTarget` is the opaque product of `navTarget(linkOptions)`:
- * router-free subpaths (`PageBar parent`, `InnerNav`, `StatCard href`) take `string | NavTarget` and
+ * router-free subpaths (`PageBar parent`, `InnerNav`, `StatCard href`) take `LinkHref` and
  * hand it to a `LinkComponent`; only the adapter `routerDefaults` returns opens it. The options sit
  * in a private `WeakMap`, so the type says nothing about what a target holds and a target never
  * outlives its last reference.
@@ -35,12 +35,12 @@ class OpaqueTarget {
 const opened = new WeakMap<object, object>()
 
 /**
- * Wraps `linkOptions({ ... })` as an opaque target for any prop typed `string | NavTarget`. The
+ * Wraps `linkOptions({ ... })` as an opaque target for any prop typed `LinkHref`. The
  * options stay validated against the registered router (a typo in `to` is a compile error); the
  * target itself carries nothing a caller can read or build by hand.
  *
  * @useWhen a prop that takes a link (a breadcrumb parent, a card `href`, an inner-nav entry) must open a typed route
- * @neverWhen the destination is an external URL or a plain path string (pass the string)
+ * @neverWhen the destination is an external URL (a literal, or `externalHref(url)`)
  *
  * @example
  * <PageBar title="Run 12" parent={{ label: 'Runs', href: navTarget(linkOptions({ to: '/runs' })) }} />
@@ -110,11 +110,12 @@ function InAppLink({ href, onClick, ...rest }: LinkProps & { href: string }): Re
  * external URL, a mailto, a hash) stays a plain anchor. The one cast to `ElementType` lives here: `Link` is generic over the registered route
  * tree, and a runtime `to` cannot be checked against it, because `navTarget` already did.
  */
-export function RouterLinkAdapter({ href, ...rest }: LinkProps): ReactNode {
+export function RouterLinkAdapter({ href, match, ...rest }: LinkProps): ReactNode {
   if (isNavTarget(href)) {
     // Current means this exact page: a parent's path and search are always inside the current URL's.
+    // `match: 'path'` (a route `InnerNav` item) ignores the search a filter on the layout writes.
     return createElement(Link as ElementType, {
-      activeOptions: { exact: true, includeSearch: true },
+      activeOptions: { exact: true, includeSearch: match !== 'path' },
       ...opened.get(href),
       ...rest,
     })

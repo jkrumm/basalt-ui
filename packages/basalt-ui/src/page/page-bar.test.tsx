@@ -238,10 +238,12 @@ describe('PageBar without a shell', () => {
   test('a string parent is a link before the leaf; a NavTarget parent is plain text', () => {
     const { rerender } = render(
       <Page>
-        <PageBar title="Run 7" parent={{ label: 'Runs', href: '/runs' }} />
+        <PageBar title="Run 7" parent={{ label: 'Runs', href: 'https://example.com/runs' }} />
       </Page>,
     )
-    expect(screen.getByRole('link', { name: 'Runs' }).getAttribute('href')).toBe('/runs')
+    expect(screen.getByRole('link', { name: 'Runs' }).getAttribute('href')).toBe(
+      'https://example.com/runs',
+    )
     rerender(
       <Page>
         <PageBar
@@ -694,13 +696,16 @@ describe('PageBar in a shell (PageHost)', () => {
 
   test('title claims the breadcrumb leaf, with its parent, and the title region', () => {
     const shell = fakeHost()
-    inShell(shell.host, <PageBar title="Run 7" parent={{ label: 'Runs', href: '/runs' }} />)
+    inShell(
+      shell.host,
+      <PageBar title="Run 7" parent={{ label: 'Runs', href: 'https://example.com/runs' }} />,
+    )
     const [crumb] = shell.of('breadcrumb')
     expect(crumb).toBeDefined()
     const element = crumb!.node as React.ReactElement<{ title: string; parent: unknown }>
     expect(element.type).toBe(PageCrumb)
     expect(element.props.title).toBe('Run 7')
-    expect(element.props.parent).toEqual({ label: 'Runs', href: '/runs' })
+    expect(element.props.parent).toEqual({ label: 'Runs', href: 'https://example.com/runs' })
     expect(shell.of('title').map((c) => c.node)).toEqual(['Run 7'])
   })
 
@@ -789,10 +794,10 @@ describe('PageBar in a shell (PageHost)', () => {
 describe('PageCrumb', () => {
   test('rendered as is it is a plain trail of parent and leaf', () => {
     const { container } = render(
-      <PageCrumb title="Run 7" parent={{ label: 'Runs', href: '/runs' }} />,
+      <PageCrumb title="Run 7" parent={{ label: 'Runs', href: 'https://example.com/runs' }} />,
     )
     expect(container.textContent).toBe('RunsRun 7')
-    expect(container.querySelector('a')?.getAttribute('href')).toBe('/runs')
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/runs')
   })
 })
 

@@ -26,7 +26,7 @@ export const delta: Delta = { value: '+12%', polarity: 'up-good' }
 export const empty: Empty = { cause: 'No runs yet' }
 export const footer: FootFacts = [{ label: 'Open', value: 1 }, null]
 export const entry: Action = { id: 'a', label: 'A', run: () => {} }
-export const menu: CardMenu = [entry, { id: 'b', label: 'B', href: '/b' }]
+export const menu: CardMenu = [entry, { id: 'b', label: 'B', href: 'https://example.com/b' }]
 export const query: QueryStateLike = { isPending: false, isError: false, error: null }
 export const phase: Phase = query as unknown as Phase
 export const frame: FrameState = { phase: query, empty }

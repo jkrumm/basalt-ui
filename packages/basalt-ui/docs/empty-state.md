@@ -44,5 +44,5 @@ EmptyState(props: EmptyStateProps): ReactElement
 ## Example
 
 ```tsx
-<EmptyState title="No runs yet" cause="Start one from the CLI." action={{ label: 'Open docs', href: '/docs' }} />
+<EmptyState title="No runs yet" cause="Start one from the CLI." action={{ label: 'Open docs', href: 'https://basalt-ui.com/docs' }} />
 ```

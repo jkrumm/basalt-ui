@@ -9,7 +9,7 @@
  * `account`). Every assertion keeps its 2.x meaning.
  */
 import { describe, expect, spyOn, test } from 'bun:test'
-import type { Account, SettingsConfig } from '../contract'
+import type { Account, SettingsConfig, WorkspaceSwitcher } from '../contract'
 import {
   MOBILE_MORE_ID,
   PINNED_GROUP_ID,
@@ -433,14 +433,14 @@ describe('block More rows', () => {
 
 describe('projector-owned rows and badges', () => {
   test('workspace rows: a heading, one option per workspace with the current marked, then manage', () => {
-    const workspace = {
+    const workspace: WorkspaceSwitcher = {
       current: { id: 'acme', label: 'Acme' },
       options: [
         { id: 'acme', label: 'Acme' },
         { id: 'globex', label: 'Globex' },
       ],
       onSwitch: () => {},
-      manage: { label: 'Manage', href: '/workspaces' },
+      manage: { label: 'Manage', href: 'https://example.com/workspaces' },
     }
     const rows = phoneExtraRows({ workspace })
     expect(rows.map((r) => r.id)).toEqual([

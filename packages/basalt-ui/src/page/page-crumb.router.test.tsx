@@ -68,8 +68,11 @@ async function mount(parent: React.ComponentProps<typeof PageCrumb>['parent'], u
 const click = (element: Element): boolean => fireEvent.click(element, { button: 0 })
 
 describe('PageCrumb through the installed link', () => {
-  test('a path string is a link that navigates in the router and keeps the document', async () => {
-    const router = await mount({ label: 'Services', href: '/services' }, '/services?service=a')
+  test('a route is a link that navigates in the router and keeps the document', async () => {
+    const router = await mount(
+      { label: 'Services', href: navTarget(linkOptions({ to: '/services' })) },
+      '/services?service=a',
+    )
     const parent = await screen.findByText('Services')
     expect(parent.getAttribute('href')).toBe('/services')
     expect(await act(async () => click(parent))).toBe(false)
@@ -103,7 +106,7 @@ describe('PageCrumb through the installed link', () => {
 
   test('is the way up, never the current page, on the URL its target is part of', async () => {
     for (const href of [
-      '/services',
+      navTarget(linkOptions({ to: '/services' })),
       navTarget(linkOptions({ to: '/services', ...services.field.service.link('') })),
     ]) {
       cleanup()

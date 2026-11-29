@@ -13,6 +13,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  linkOptions,
 } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -35,7 +36,7 @@ import type {
   SettingsConfig,
 } from '../../../../../src/shell/contract'
 import type { AnyNavItem, AnyNavSection, NavBadges } from '../../../../../src/router/nav/types'
-import { defineNav } from '../../../../support/router-nav'
+import { defineNav, navTarget } from '../../../../support/router-nav'
 import type { FixtureSpec, ItemSpec, SectionSpec } from '../../spec'
 import type { ShellChromeSpec } from './shell-chrome'
 
@@ -211,6 +212,17 @@ const HEADER_GLOBALS = globalControls([
   ),
 ])
 
+/** The spec names a crumb parent as a path; the fixture routes it as a target of its own router. */
+function parentTarget({ label, href }: { label: string; href: string }) {
+  const url = new URL(href, 'https://fixture.invalid')
+  return {
+    label,
+    href: navTarget(
+      linkOptions({ to: url.pathname, search: Object.fromEntries(url.searchParams) }),
+    ),
+  }
+}
+
 /** The router's location, for a test that cannot read a memory history from the address bar. */
 function LocationProbe(): ReactElement {
   const href = useLocation({ select: (location) => location.href })
@@ -234,7 +246,7 @@ function Body({ spec }: { spec: FixtureSpec }): ReactElement {
       {bar !== undefined && (
         <PageBar
           {...(bar.title !== undefined && { title: bar.title })}
-          {...(bar.parent !== undefined && { parent: bar.parent })}
+          {...(bar.parent !== undefined && { parent: parentTarget(bar.parent) })}
           {...(bar.pills !== undefined && bar.pills > 0 && { controls: controls(bar.pills) })}
           {...(actions !== undefined && {
             actions: actions as unknown as NonNullable<

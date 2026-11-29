@@ -38,6 +38,16 @@ afterEach(cleanup)
 
 const { link } = routerDefaults()
 
+/** The adapter takes an in-app path: `LinkComponent` is wider than a link prop, as the framework hands it one. */
+function Direct({ href }: { href: string }): ReactNode {
+  const Link = link
+  return (
+    <Link href={href} aria-label="Orders">
+      Orders
+    </Link>
+  )
+}
+
 function mount(element: () => ReactNode, { installed = true } = {}) {
   const root = createRootRoute({
     component: () => (
@@ -71,7 +81,9 @@ const clicked = (element: Element, init: MouseEventInit = {}): boolean =>
 
 describe('the installed link', () => {
   test('a linked StatCard click navigates in the router and keeps the document', async () => {
-    const router = mount(() => <StatCard title="Orders" value={12} href="/orders" />)
+    const router = mount(() => (
+      <StatCard title="Orders" value={12} href={navTarget(linkOptions({ to: '/orders' }))} />
+    ))
     const target = await screen.findByLabelText('Orders')
     const followed = await act(async () => clicked(target))
     expect(followed).toBe(false)
@@ -94,7 +106,7 @@ describe('the installed link', () => {
   })
 
   test('an in-app string keeps its query and hash', async () => {
-    const router = mount(() => <StatCard title="Orders" value={1} href="/orders?q=open#top" />)
+    const router = mount(() => <Direct href="/orders?q=open#top" />)
     await act(async () => clicked(await screen.findByLabelText('Orders')))
     await waitFor(() => expect(router.state.location.pathname).toBe('/orders'))
     expect(router.state.location.search).toEqual({ q: 'open' })
@@ -102,11 +114,19 @@ describe('the installed link', () => {
   })
 
   test('a CardAction (EmptyArm of a StatCard) and an entity cell link through the router', async () => {
-    const action: CardAction = { label: 'Open orders', href: '/orders' }
+    const action: CardAction = {
+      label: 'Open orders',
+      href: navTarget(linkOptions({ to: '/orders' })),
+    }
     const router = mount(() => (
       <>
         <StatCard title="Empty" value={null} empty={{ cause: 'None yet', action }} />
-        <EntityCell value="Acme" href="/runs/1" icon={undefined} sub={undefined} />
+        <EntityCell
+          value="Acme"
+          href={navTarget(linkOptions({ to: '/runs/$id', params: { id: '1' } }))}
+          icon={undefined}
+          sub={undefined}
+        />
       </>
     ))
     await act(async () => clicked(await screen.findByText('Acme')))
@@ -116,7 +136,7 @@ describe('the installed link', () => {
   test('a modifier click, another button and an external URL are left to the browser', async () => {
     const router = mount(() => (
       <>
-        <StatCard title="Orders" value={1} href="/orders" />
+        <StatCard title="Orders" value={1} href={navTarget(linkOptions({ to: '/orders' }))} />
         <StatCard title="Docs" value={1} href="https://example.com/docs" />
       </>
     ))
@@ -132,16 +152,18 @@ describe('the installed link', () => {
 
 describe('without a router', () => {
   test('the same props render a plain anchor', () => {
-    render(<StatCard title="Orders" value={12} href="/orders" />)
+    render(<StatCard title="Orders" value={12} href="https://example.com/orders" />)
     const target = screen.getByLabelText('Orders')
     expect(target.tagName).toBe('A')
-    expect(target.getAttribute('href')).toBe('/orders')
+    expect(target.getAttribute('href')).toBe('https://example.com/orders')
   })
 
   test('a provider with no link renders a plain anchor, and a click is not intercepted', async () => {
-    mount(() => <StatCard title="Orders" value={12} href="/orders" />, { installed: false })
+    mount(() => <StatCard title="Orders" value={12} href="https://example.com/orders" />, {
+      installed: false,
+    })
     const target = await screen.findByLabelText('Orders')
-    expect(target.getAttribute('href')).toBe('/orders')
+    expect(target.getAttribute('href')).toBe('https://example.com/orders')
     expect(await act(async () => clicked(target))).toBe(true)
   })
 })
@@ -172,7 +194,10 @@ describe('every renderer of a link prop goes through the router', () => {
       <StatCard
         title="Empty"
         value={null}
-        empty={{ cause: 'None yet', action: { label: 'Open orders', href: '/orders' } }}
+        empty={{
+          cause: 'None yet',
+          action: { label: 'Open orders', href: navTarget(linkOptions({ to: '/orders' })) },
+        }}
       />
     ))
     await lands(await screen.findByText('Open orders'), router, '/orders')
@@ -180,7 +205,10 @@ describe('every renderer of a link prop goes through the router', () => {
 
   test('the page EmptyState action', async () => {
     const router = mount(() => (
-      <EmptyState cause="No runs yet." action={{ label: 'Open orders', href: '/orders' }} />
+      <EmptyState
+        cause="No runs yet."
+        action={{ label: 'Open orders', href: navTarget(linkOptions({ to: '/orders' })) }}
+      />
     ))
     await lands(await screen.findByText('Open orders'), router, '/orders')
   })
@@ -190,7 +218,10 @@ describe('every renderer of a link prop goes through the router', () => {
       <ChartCard
         title="Requests"
         chart={() => null}
-        empty={{ cause: 'No data', action: { label: 'Open orders', href: '/orders' } }}
+        empty={{
+          cause: 'No data',
+          action: { label: 'Open orders', href: navTarget(linkOptions({ to: '/orders' })) },
+        }}
       />
     ))
     await lands(await screen.findByText('Open orders'), router, '/orders')
@@ -198,13 +229,23 @@ describe('every renderer of a link prop goes through the router', () => {
 
   test('a BarList row', async () => {
     const router = mount(() => (
-      <BarList title="Top" items={[{ label: 'argo', value: 3, href: '/orders' }]} />
+      <BarList
+        title="Top"
+        items={[{ label: 'argo', value: 3, href: navTarget(linkOptions({ to: '/orders' })) }]}
+      />
     ))
     await lands(await screen.findByText('argo'), router, '/orders')
   })
 
   test('a KanbanCard', async () => {
-    const router = mount(() => <KanbanCard id="c1" title="Fix it" href="/orders" move="static" />)
+    const router = mount(() => (
+      <KanbanCard
+        id="c1"
+        title="Fix it"
+        href={navTarget(linkOptions({ to: '/orders' }))}
+        move="static"
+      />
+    ))
     await lands(await screen.findByLabelText('Fix it'), router, '/orders')
   })
 
@@ -214,7 +255,13 @@ describe('every renderer of a link prop goes through the router', () => {
       <InnerNav
         label="Settings"
         state={state}
-        groups={[{ id: 'g', label: 'G', items: [{ id: 'a', label: 'Orders', href: '/orders' }] }]}
+        groups={[
+          {
+            id: 'g',
+            label: 'G',
+            items: [{ id: 'a', label: 'Orders', href: navTarget(linkOptions({ to: '/orders' })) }],
+          },
+        ]}
       />
     ))
     await lands(await screen.findByText('Orders'), router, '/orders')

@@ -6,10 +6,11 @@
 import type { ReactElement } from 'react'
 import type { ListFocus, ListFocusItem } from '../core/ports'
 import { BarList } from './bar-list'
+import type { BarListItem } from './bar-list'
 import { EventList } from './event-list'
 
-const items = [
-  { label: 'argo', value: 1840, href: '/argo' },
+const items: readonly BarListItem[] = [
+  { label: 'argo', value: 1840, href: 'https://example.com/argo' },
   { label: 'rb', value: 920, onClick: () => undefined },
   { label: 'shutterflow', value: 400 },
 ]
@@ -54,7 +55,7 @@ export const barRowLinkAndButton: ReactElement = (
     title="Top projects"
     items={[
       // @ts-expect-error a row is a link or a button, never both
-      { label: 'argo', value: 1, href: '/argo', onClick: () => undefined },
+      { label: 'argo', value: 1, href: 'https://example.com/argo', onClick: () => undefined },
     ]}
   />
 )

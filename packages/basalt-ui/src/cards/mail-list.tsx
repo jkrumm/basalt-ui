@@ -13,7 +13,7 @@ import { lists } from '../core/messages/lists'
 import { useMessages } from '../core/messages/use-messages'
 import type { FrameState } from '../core/phase'
 import { useIntl } from '../core/provider-props'
-import type { IconComponent, NavTarget, VirtualLike } from '../core/ports'
+import type { IconComponent, VirtualLike, LinkHref } from '../core/ports'
 import { Avatar } from '../ui/avatar'
 import type { AvatarEntry } from '../ui/avatar'
 import { Button } from '../ui/button'
@@ -56,7 +56,7 @@ export type MailItem = {
   /** Draws a paperclip after the snippet. */
   attachments?: boolean | undefined
   /** The record the mail is about, as a chip on a fourth line: a purchase order, a supplier. */
-  entity?: { label: string; href?: string | NavTarget; avatar?: EntityAvatar } | undefined
+  entity?: { label: string; href?: LinkHref; avatar?: EntityAvatar } | undefined
 }
 
 /** A row action, shown as an icon button in a small cluster on the row while it is hovered or holds focus. */

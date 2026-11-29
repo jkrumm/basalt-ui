@@ -21,7 +21,7 @@ figure row.
 ```ts
 StatCard(props: StatCardProps): ReactElement
   // either href, onClick or neither
-  href?: string | NavTarget
+  href?: LinkHref
   onClick?: () => void
   title: string
   subtitle?: string
@@ -48,7 +48,7 @@ StatCard(props: StatCardProps): ReactElement
 
 `ControlsSlot` import from `basalt-ui/controls`: `import type { ControlsSlot } from 'basalt-ui/controls'`.
 
-`BoxSlot`, `IconComponent`, `NavTarget` import from `basalt-ui`: `import type { BoxSlot, IconComponent, NavTarget } from 'basalt-ui'`.
+`BoxSlot`, `IconComponent`, `LinkHref` import from `basalt-ui`: `import type { BoxSlot, IconComponent, LinkHref } from 'basalt-ui'`.
 
 ## Example
 

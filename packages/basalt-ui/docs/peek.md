@@ -25,7 +25,7 @@ Peek(props: PeekProps): ReactElement | null
   avatar?: AvatarEntry  // A face before the title, for a person or an object; wins over `icon`
   kind?: string  // The record kind (`issue`): its presentation, its side width and its window's size are remembered on the device per kind
   defaultPresent?: "page" | "peek" | "window" | "drawer" | "corner"  // How a kind opens until the reader picks another in `Open as`: a form that is written in one go (a mail composer) opens as a `window`, a record read beside a table as a `drawer`, a short one as a `corner` panel
-  fullPage?: string | NavTarget  // The record's own page
+  fullPage?: LinkHref  // The record's own page
   favorite?: FavoriteInput  // Draws a star in the header that adds the record to the shell rail's Favorites; nothing outside an `AppShell` or on a phone, where the rail is not drawn
   onClose: () => void  // Escape, the close button and Back: the caller decides how the address changes (`usePeek().close`)
   onPin?: () => void  // Draws a button that moves the record into the shell's `Dock` (`usePeek().pin`)
@@ -39,7 +39,7 @@ Peek(props: PeekProps): ReactElement | null
 
 `FavoriteInput`, `PeekProps` import from `basalt-ui/page`: `import type { FavoriteInput, PeekProps } from 'basalt-ui/page'`.
 
-`IconComponent`, `NavTarget`, `RecordSequence` import from `basalt-ui`: `import type { IconComponent, NavTarget, RecordSequence } from 'basalt-ui'`.
+`IconComponent`, `LinkHref`, `RecordSequence` import from `basalt-ui`: `import type { IconComponent, LinkHref, RecordSequence } from 'basalt-ui'`.
 
 ## Example
 

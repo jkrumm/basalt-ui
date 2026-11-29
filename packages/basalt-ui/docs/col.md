@@ -52,7 +52,7 @@ col<T>(): Col<T>
     sortable?: false  // `false` turns sorting off for this column
     headerIcon?: false | IconComponent  // The icon drawn before the header text (any component with the `IconComponent` shape), where header icons are on (the grid look, or `headerIcons: true`)
     help?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
-    href?: (row: T) => string | NavTarget
+    href?: (row: T) => LinkHref
     icon?: (row: T) => IconComponent
     image?: (row: T) => string | null  // A logo or photo URL drawn as a 16 px face before the name (initials while it loads or when absent); wins over `icon`
     imageShape?: "object" | "person"  // `'object'` (default) is a rounded square for a company or logo; `'person'` a circle
@@ -72,7 +72,7 @@ col<T>(): Col<T>
     sortable?: false  // `false` turns sorting off for this column
     headerIcon?: false | IconComponent  // The icon drawn before the header text (any component with the `IconComponent` shape), where header icons are on (the grid look, or `headerIcons: true`)
     help?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
-    href?: (row: T) => string | NavTarget
+    href?: (row: T) => LinkHref
     imageShape?: "object" | "person"  // `'object'` (default) is a rounded square for a company or logo; `'person'` a circle
     ref?: (row: T) => string | null  // A short reference (`INV-0042`) in muted mono beside the name
     sub?: (row: T) => string | null
@@ -92,7 +92,7 @@ col<T>(): Col<T>
     help?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
     avatar?: (row: T) => string | null  // The face's image URL; initials show while it loads or when absent
     role?: (row: T) => string | null  // Muted text after the name: a job title, a team
-    href?: (row: T) => string | NavTarget
+    href?: (row: T) => LinkHref
     filter?: "multi"  // `'multi'` filters by a checklist of the names the rows hold
 
   PeopleOptions<T>:
@@ -143,7 +143,7 @@ col<T>(): Col<T>
     sortable?: false  // `false` turns sorting off for this column
     headerIcon?: false | IconComponent  // The icon drawn before the header text (any component with the `IconComponent` shape), where header icons are on (the grid look, or `headerIcons: true`)
     help?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
-    href?: (row: T) => string | NavTarget  // A record link or in-app path; without it the value's own URL or address is the destination
+    href?: (row: T) => LinkHref  // A record link or in-app path; without it the value's own URL or address is the destination
     label?: (row: T) => string | null  // What is printed for the row; without it the value minus its scheme
     icon?: (row: T) => IconComponent
     filter?: "text"
@@ -336,7 +336,7 @@ col<T>(): Col<T>
 
 `Action`, `Aggregate`, `CardSlot`, `CodecKind`, `CodecOptions`, `DateRangeLike`, `KindColumn`, `Priority`, `TableRequest`, `TableSchema` import from `basalt-ui/table`: `import type { Action, Aggregate, CardSlot, CodecKind, CodecOptions, DateRangeLike, KindColumn, Priority, TableRequest, TableSchema } from 'basalt-ui/table'`.
 
-`Box`, `IconComponent`, `NavTarget` import from `basalt-ui`: `import type { Box, IconComponent, NavTarget } from 'basalt-ui'`.
+`Box`, `IconComponent`, `LinkHref` import from `basalt-ui`: `import type { Box, IconComponent, LinkHref } from 'basalt-ui'`.
 
 ## Example
 

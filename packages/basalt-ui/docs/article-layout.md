@@ -39,7 +39,7 @@ ArticleLayout({ children, meta, toc, tocItems, readingProgress, prev, next, rend
 <ArticleLayout
   meta={{ title: 'Reading dashboards', description: '…', date: '2026-07-16', readingTime: 6 }}
   readingProgress
-  next={{ label: 'Chart guide', href: '/guides/charts' }}
+  next={{ label: 'Chart guide', href: navTarget(linkOptions({ to: '/guides/charts' })) }}
 >
   <h2 id="setup">Setup</h2>
   <p>…</p>

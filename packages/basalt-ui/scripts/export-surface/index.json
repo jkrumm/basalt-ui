@@ -3,6 +3,7 @@
   "IntlScope",
   "createFormat",
   "externalField",
+  "externalHref",
   "notify",
   "persisted",
   "setAppearance",

@@ -48,9 +48,11 @@ describe('EntityTitle', () => {
   })
 
   test('href makes the title a link through the installed link', () => {
-    const { container } = render(<EntityTitle title="Acme" href="/companies/acme" />)
+    const { container } = render(
+      <EntityTitle title="Acme" href="https://example.com/companies/acme" />,
+    )
     const a = container.querySelector('a') as HTMLAnchorElement
-    expect(a.getAttribute('href')).toBe('/companies/acme')
+    expect(a.getAttribute('href')).toBe('https://example.com/companies/acme')
     expect(a.textContent).toBe('Acme')
   })
 
@@ -63,10 +65,10 @@ describe('EntityTitle', () => {
           return <span data-custom="">{p.children}</span>
         }}
       >
-        <EntityTitle title="Acme" href="/c/1" />
+        <EntityTitle title="Acme" href="https://example.com/c/1" />
       </LinkContext.Provider>,
     )
-    expect(seen).toEqual(['/c/1'])
+    expect(seen).toEqual(['https://example.com/c/1'])
     expect(container.querySelector('[data-custom]')).not.toBeNull()
   })
 })
@@ -83,17 +85,17 @@ describe('EntityChip', () => {
 
   test('href makes the label a link and a face sits before it', () => {
     const { container } = render(
-      <EntityChip label="Acme" href="/c/acme" avatar={{ shape: 'object' }} />,
+      <EntityChip label="Acme" href="https://example.com/c/acme" avatar={{ shape: 'object' }} />,
     )
     const a = container.querySelector('a') as HTMLAnchorElement
-    expect(a.getAttribute('href')).toBe('/c/acme')
+    expect(a.getAttribute('href')).toBe('https://example.com/c/acme')
     expect(a.querySelector('[data-slot="avatar"]')).not.toBeNull()
   })
 
   test('the remove button is a sibling of the link, named, and fires onRemove', () => {
     const onRemove = mock(() => undefined)
     const { container, getByRole } = render(
-      <EntityChip label="Acme" href="/c/acme" onRemove={onRemove} />,
+      <EntityChip label="Acme" href="https://example.com/c/acme" onRemove={onRemove} />,
     )
     const button = getByRole('button', { name: 'Remove Acme' })
     expect(container.querySelector('a')?.contains(button)).toBe(false)
@@ -113,8 +115,8 @@ describe('EntityChip', () => {
   test('entityParts lists every slot the module renders', () => {
     const { container } = render(
       <>
-        <EntityTitle title="A" href="/a" avatar={{}} />
-        <EntityChip label="B" href="/b" onRemove={() => undefined} />
+        <EntityTitle title="A" href="https://example.com/a" avatar={{}} />
+        <EntityChip label="B" href="https://example.com/b" onRemove={() => undefined} />
       </>,
     )
     const slots = new Set(

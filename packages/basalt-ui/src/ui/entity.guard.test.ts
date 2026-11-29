@@ -34,6 +34,6 @@ describe('entity guard', () => {
       size: 'lg',
       level: 1,
     })
-    expect(requiresChip({ label: 'Acme', href: '/c/acme' }).label).toBe('Acme')
+    expect(requiresChip({ label: 'Acme', href: 'https://example.com/c/acme' }).label).toBe('Acme')
   })
 })

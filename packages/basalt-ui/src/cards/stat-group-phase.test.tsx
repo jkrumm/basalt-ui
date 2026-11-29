@@ -174,7 +174,7 @@ describe('StatCell phase matrix', () => {
   })
 
   test('a cell is a link, a button or inert', () => {
-    const link = render(<StatCell title="Recovery" href="/r" />)
+    const link = render(<StatCell title="Recovery" href="https://example.com/r" />)
     expect(link.container.querySelectorAll('a[data-slot="stat-target"]')).toHaveLength(1)
     expect(link.container.querySelectorAll('button[data-slot="stat-target"]')).toHaveLength(0)
     cleanup()
@@ -352,14 +352,14 @@ describe('DataPanel phase matrix', () => {
         title="Open pull requests"
         bodySize={{ rows: 3 }}
         menu={[
-          { id: 'open', label: 'Open board', href: '/board' },
+          { id: 'open', label: 'Open board', href: 'https://example.com/board' },
           { id: 'export', label: 'Export', run: () => undefined },
         ]}
         body={() => <p>rows</p>}
       />,
     )
     const menu = container.querySelector('[data-slot="data-panel-menu"]')
-    expect(menu?.querySelector('a')?.getAttribute('href')).toBe('/board')
+    expect(menu?.querySelector('a')?.getAttribute('href')).toBe('https://example.com/board')
     expect(menu?.querySelectorAll('button')).toHaveLength(2)
   })
 

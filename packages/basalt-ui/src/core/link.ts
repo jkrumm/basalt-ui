@@ -1,7 +1,7 @@
 /**
  * The installed link: the one `LinkComponent` every link prop renders through. `BasaltProvider
  * link={routerDefaults().link}` installs the router's; without it (no provider, no `link`) a target
- * is a plain `<a>`. A leaf renders `<AppLink href={target}>` for a `string | NavTarget` prop and
+ * is a plain `<a>`. A leaf renders `<AppLink href={target}>` for a `LinkHref` prop and
  * never builds an anchor of its own.
  *
  * Kept apart from `provider.tsx` so a leaf reads it without the provider, and so the provider
@@ -12,7 +12,7 @@ import type { ReactNode } from 'react'
 import type { LinkComponent } from './ports'
 
 /** A string is an anchor; a `NavTarget` has no plain form, so it renders without a destination. */
-const PlainLink: LinkComponent = ({ href, ...rest }) =>
+const PlainLink: LinkComponent = ({ href, match: _match, ...rest }) =>
   typeof href === 'string' ? createElement('a', { href, ...rest }) : createElement('a', rest)
 
 export const LinkContext = createContext<LinkComponent>(PlainLink)

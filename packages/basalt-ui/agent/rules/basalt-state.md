@@ -34,7 +34,7 @@ State a control reads or writes is a field handle; the URL wins over device stor
 
 - Read search state through the store's hook; never `useSearch({ from: '<literal>' })`, and link a store-backed route by reference. [lint:router-search]
 - Never wrap the route outlet in a view transition; a route validator is pure. [lint:router-search]
-- Open a route with `navTarget(...)`, never a bare path string. [type:NavTarget]
+- A link prop takes a `LinkHref`: a route is `navTarget(...)` and an outside URL a literal or `externalHref(url)`; a bare path does not compile. [type:LinkHref]
 
 not guarded:
 

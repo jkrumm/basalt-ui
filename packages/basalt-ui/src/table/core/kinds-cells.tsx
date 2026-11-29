@@ -11,7 +11,7 @@ import type { CalendarDate, DateStyle, Format } from '../../core/format'
 import { AppLink } from '../../core/link'
 import { table } from '../../core/messages/table'
 import { useMessages } from '../../core/messages/use-messages'
-import type { Delta, IconComponent, NavTarget, Tone } from '../../core/ports'
+import type { Delta, IconComponent, Tone, LinkHref } from '../../core/ports'
 import { TRUE_MINUS } from '../../format/shared'
 import { Avatar, AvatarStack } from '../../ui/avatar'
 import type { AvatarEntry } from '../../ui/avatar'
@@ -175,7 +175,7 @@ export function EntityCell({
   id,
 }: {
   value: string
-  href: string | NavTarget | undefined
+  href: LinkHref | undefined
   icon: IconComponent | undefined
   sub: string | undefined
   /** A logo or photo: a 16 px face before the name; `src` is absent for a row with none (initials show). */
@@ -413,7 +413,7 @@ export function PersonCell({
   name: string
   src: string | undefined
   role: string | undefined
-  href: string | NavTarget | undefined
+  href: LinkHref | undefined
 }): ReactNode {
   const label = href === undefined ? name : <AppLink href={href}>{name}</AppLink>
   return (
@@ -690,7 +690,7 @@ export function LinkCell({
   /** What is printed, when the row names it; else the value without its scheme. */
   label: string | undefined
   /** A record link or in-app path the row names; it wins over the value's own destination. */
-  href: string | NavTarget | undefined
+  href: LinkHref | undefined
   icon: IconComponent | undefined
 }): ReactNode {
   const own = href === undefined ? linkTarget(text) : null

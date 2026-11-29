@@ -6,7 +6,7 @@ import type { AnyRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { persisted } from '../../core/persisted'
 import type { Action } from '../../core/action'
-import type { IconComponent, NavTarget } from '../../core/ports'
+import type { IconComponent, LinkHref, NavTarget } from '../../core/ports'
 import { isInAppPath, safeUrl } from '../../core/url'
 import { targetHref } from '../../router/nav-target'
 
@@ -20,11 +20,17 @@ export type PaletteResult = {
   /** One muted line after the title. */
   detail?: string
   icon?: IconComponent
-  /** Where choosing the row goes: a path or a `navTarget(...)`. */
-  to: string | NavTarget
+  /** Where choosing the row goes: a `navTarget(...)`, or a URL that leaves the app. */
+  to: LinkHref
   /** Secondary actions: a trailing button each, and `Mod+Enter` runs the first. */
   actions?: readonly Action[]
 }
+
+/**
+ * A row as the palette draws it: a source's result, or a remembered one, whose `to` is the path the
+ * router built when it was opened (stored as text, so it comes back as one).
+ */
+export type ShownResult = Omit<PaletteResult, 'to'> & { to: string | NavTarget }
 
 /** A place the palette searches records in. */
 export type PaletteSource = {
@@ -74,7 +80,7 @@ function isRecent(value: unknown): value is Recent {
 }
 
 /** The opened results a source remembers, most recent first. */
-export function readRecents(source: PaletteSource): readonly PaletteResult[] {
+export function readRecents(source: PaletteSource): readonly ShownResult[] {
   const limit = source.recents ?? DEFAULT_RECENTS
   if (limit <= 0) return []
   return recentsStore(source).get().filter(isRecent).slice(0, limit)
@@ -84,7 +90,7 @@ export function readRecents(source: PaletteSource): readonly PaletteResult[] {
 export function rememberRecent(
   router: AnyRouter,
   source: PaletteSource,
-  result: PaletteResult,
+  result: ShownResult,
 ): void {
   const limit = source.recents ?? DEFAULT_RECENTS
   if (limit <= 0) return
@@ -124,9 +130,9 @@ export function openResult(router: AnyRouter, to: string | NavTarget): void {
   window.location.assign(href)
 }
 
-export type SourceRows = { source: PaletteSource; results: readonly PaletteResult[] }
+export type SourceRows = { source: PaletteSource; results: readonly ShownResult[] }
 
-const NO_ANSWERS: Readonly<Record<string, readonly PaletteResult[]>> = {}
+const NO_ANSWERS: Readonly<Record<string, readonly ShownResult[]>> = {}
 
 /**
  * The rows of every source for a query: its recents while the query is empty, else what `search`
@@ -157,7 +163,7 @@ export function useSourceRows(
   useEffect(() => {
     if (!open || text === '') return
     const controller = new AbortController()
-    const answer = (id: string, results: readonly PaletteResult[]): void => {
+    const answer = (id: string, results: readonly ShownResult[]): void => {
       if (controller.signal.aborted) return
       setAnswers((before) => ({ ...before, [id]: results }))
     }

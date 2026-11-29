@@ -28,7 +28,7 @@ import type {
   PageSettings,
   PageTextAction,
 } from './contract'
-import type { NavTarget } from '../core/ports'
+import type { LinkHref } from '../core/ports'
 import { PageContext, PageHostContext } from './page'
 import { isEmptyTabs, renderTabs } from './page-tabs'
 import { RefreshButton } from './refresh-button'
@@ -146,7 +146,7 @@ function RecordNav({
   close,
 }: {
   records: PageRecords
-  close: string | NavTarget | undefined
+  close: LinkHref | undefined
 }): ReactElement {
   const t = useMessages(page)
   return (
@@ -438,7 +438,7 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * @example
  * <PageBar
  *   title={run.name}
- *   parent={{ label: 'Runs', href: '/runs' }}
+ *   parent={{ label: 'Runs', href: navTarget(linkOptions({ to: '/runs' })) }}
  *   controls={filterSlot([rangeSpec, envSpec])}
  *   refresh={{ scope: 'page', ...freshness.button }}
  * />
@@ -448,7 +448,7 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * <PageBar
  *   title={supplier.name}
  *   identity={{ avatar: { shape: 'object', icon: Factory }, subtitle: 'Hamburg, DE', tags: <Lozenge tone="good">Preferred</Lozenge> }}
- *   parent={{ label: 'Suppliers', href: '/suppliers' }}
+ *   parent={{ label: 'Suppliers', href: navTarget(linkOptions({ to: '/suppliers' })) }}
  *   tabs={{ state: store.field.tab, label: 'Supplier' }}
  * />
  *

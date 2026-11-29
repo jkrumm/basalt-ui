@@ -5,10 +5,12 @@
  */
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { linkOptions } from '@tanstack/react-router'
 import { FavoriteToggle, FavoritesContext, persistedFavorites } from '../../page/favorites'
 import { useFavoritesApi } from '../favorites-host'
 import { RailFavorites } from './rail-favorites'
 import { renderInRouter } from './rail-test-kit'
+import { navTarget } from '../../../tests/support/router-nav'
 
 /** Mounts under the memory router and waits for the first match to paint. */
 async function mount(ui: React.ReactElement, collapsed = false): Promise<void> {
@@ -25,8 +27,12 @@ function Host(): React.ReactElement {
   const api = useFavoritesApi(undefined, 'argo-sidebar')
   return (
     <FavoritesContext value={api}>
-      <FavoriteToggle id="run-12" label="Run 12" target="/runs/12" />
-      <FavoriteToggle id="run-7" label="Run 7" target="/runs/7" />
+      <FavoriteToggle
+        id="run-12"
+        label="Run 12"
+        target={navTarget(linkOptions({ to: '/runs/12' }))}
+      />
+      <FavoriteToggle id="run-7" label="Run 7" target={navTarget(linkOptions({ to: '/runs/7' }))} />
       <RailFavorites />
     </FavoritesContext>
   )
@@ -133,7 +139,9 @@ describe('the default store', () => {
   })
 
   test('the toggle draws nothing outside an AppShell', async () => {
-    await renderInRouter(<FavoriteToggle id="x" label="X" target="/x" />)
+    await renderInRouter(
+      <FavoriteToggle id="x" label="X" target={navTarget(linkOptions({ to: '/x' }))} />,
+    )
     expect(screen.queryByRole('button')).toBeNull()
   })
 })

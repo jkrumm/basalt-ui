@@ -176,7 +176,7 @@ function BarSkeleton({ rows }: { rows: number }): ReactElement {
  * <BarList
  *   title="Top projects"
  *   subtitle="by tokens"
- *   items={[{ label: 'argo', value: 1840, href: '/argo' }, { label: 'rb', value: 920 }]}
+ *   items={[{ label: 'argo', value: 1840, href: navTarget(linkOptions({ to: '/services/argo' })) }, { label: 'rb', value: 920 }]}
  *   phase={query}
  * />
  */

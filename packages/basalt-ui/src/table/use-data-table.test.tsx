@@ -173,12 +173,14 @@ describe('client filter and paging', () => {
           data: [],
           empty: {
             cause: 'No orders this week.',
-            action: { label: 'All orders', href: '/orders' },
+            action: { label: 'All orders', href: 'https://example.com/orders' },
           },
         }}
       />,
     )
-    expect(screen.getByRole('link', { name: 'All orders' }).getAttribute('href')).toBe('/orders')
+    expect(screen.getByRole('link', { name: 'All orders' }).getAttribute('href')).toBe(
+      'https://example.com/orders',
+    )
   })
 
   test('a filtered-empty table keeps the no-matches sentence and Clear filters over `empty`', () => {

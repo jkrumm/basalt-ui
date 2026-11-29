@@ -35,7 +35,7 @@ export type {
   AppearanceFrame,
 } from './core/appearance'
 
-// The ports every subpath's props name: a router-free part takes `string | NavTarget`, an icon, a
+// The ports every subpath's props name: a router-free part takes a `LinkHref`, an icon, a
 // field another store owns, a detail host and a drag source through these, never through `core/*`.
 export type {
   Box,
@@ -47,10 +47,14 @@ export type {
   DragLike,
   FieldLike,
   IconComponent,
+  ExternalHref,
+  ExternalUrl,
   LinkComponent,
+  LinkHref,
   NavTarget,
   RecordSequence,
 } from './core/ports'
+export { externalHref } from './core/href'
 
 // The one action shape: a row's menu, a card's menu, the bulk bar, the palette and a chord.
 export type { Action } from './core/action'

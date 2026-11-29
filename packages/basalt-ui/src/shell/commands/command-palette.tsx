@@ -23,7 +23,7 @@ import { useChordBindings, usePaletteKeys } from './bindings'
 import { SHELL_PALETTE } from './define-commands'
 import type { CommandSet } from './define-commands'
 import { openResult, rememberRecent, useSourceRows } from './palette-sources'
-import type { PaletteResult, PaletteSource } from './palette-sources'
+import type { PaletteSource, ShownResult } from './palette-sources'
 import { defaultRank } from './rank'
 import type { PaletteItem, RankFn } from './rank'
 import { useRunnable } from './runnable'
@@ -38,7 +38,7 @@ const LazyPaletteSheet = lazy(async () => ({
 const NO_SOURCES: readonly PaletteSource[] = []
 
 /** A source row's result with the source it came from. */
-type SourceHit = { source: PaletteSource; result: PaletteResult }
+type SourceHit = { source: PaletteSource; result: ShownResult }
 
 export type CommandPaletteProps = {
   commands: CommandSet
@@ -315,7 +315,7 @@ function ResultTrailing({
   result,
   onAction,
 }: {
-  result: PaletteResult
+  result: ShownResult
   onAction: (action: Action) => void
 }): ReactElement | null {
   const { kind, actions } = result

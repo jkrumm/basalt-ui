@@ -9,6 +9,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  linkOptions,
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
@@ -17,6 +18,9 @@ import { defineControls, resetControlsOwnersForTests } from '../router/controls/
 import { field } from '../router/controls/field'
 import { usePeek } from '../router/peek'
 import type { PeekState } from '../router/peek'
+import { BasaltProvider } from '../core/provider'
+import { routerDefaults } from '../router/defaults'
+import { navTarget } from '../../tests/support/router-nav'
 import { RelationshipCard } from './relationship-card'
 
 type Loose = {
@@ -46,7 +50,10 @@ async function mount(): Promise<Loose> {
         'div',
         null,
         createElement(Probe),
-        createElement(RelationshipCard, { title: 'Hex bolt M8', href: '/ref/part/hb-m8' }),
+        createElement(RelationshipCard, {
+          title: 'Hex bolt M8',
+          href: navTarget(linkOptions({ to: '/ref/part/$id', params: { id: 'hb-m8' } })),
+        }),
         createElement(Outlet),
       ),
   })
@@ -57,7 +64,13 @@ async function mount(): Promise<Loose> {
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
   await router.load()
-  render(createElement(RouterProvider as never, { router }))
+  render(
+    createElement(
+      BasaltProvider,
+      { link: routerDefaults().link },
+      createElement(RouterProvider as never, { router }),
+    ),
+  )
   return router
 }
 
@@ -79,6 +92,6 @@ test('a click on the card opens its record in the peek and stays on the page', a
     await Promise.resolve()
   })
   expect(peek?.open).toEqual({ kind: 'part', id: 'hb-m8' })
-  expect(peek?.fullPage).toBe('/ref/part/hb-m8')
+  expect(peek?.fullPageHref).toBe('/ref/part/hb-m8')
   expect(router.state.location.pathname).toBe('/')
 })

@@ -270,8 +270,10 @@ describe('kind cells', () => {
   })
 
   test('entity links through href; spark and custom draw their own content', () => {
-    const link = cell(c.entity('name', { href: (r) => `/p/${r.id}` })).querySelector('a')
-    expect(link?.getAttribute('href')).toBe('/p/r1')
+    const link = cell(
+      c.entity('name', { href: (r) => `https://example.com/p/${r.id}` }),
+    ).querySelector('a')
+    expect(link?.getAttribute('href')).toBe('https://example.com/p/r1')
     expect(
       cell(c.spark('trend', { label: 'Trend', render: (_r, box) => `h${box.height}` })).textContent,
     ).toBe('h24')

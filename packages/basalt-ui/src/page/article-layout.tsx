@@ -4,7 +4,7 @@ import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
-import type { NavTarget } from '../core/ports'
+import type { LinkHref } from '../core/ports'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { ArticleProgress } from './article-progress'
 import { formatArticleDate } from './core/article-date'
@@ -25,7 +25,7 @@ export type ArticleLayoutMeta = {
 export type ArticleNavTarget = {
   label: string
   /** A route target or a URL; the installed link renders it (`BasaltProvider link`). */
-  href: string | NavTarget
+  href: LinkHref
   description?: string
 }
 
@@ -98,7 +98,7 @@ function NavCell({
  * <ArticleLayout
  *   meta={{ title: 'Reading dashboards', description: '…', date: '2026-07-16', readingTime: 6 }}
  *   readingProgress
- *   next={{ label: 'Chart guide', href: '/guides/charts' }}
+ *   next={{ label: 'Chart guide', href: navTarget(linkOptions({ to: '/guides/charts' })) }}
  * >
  *   <h2 id="setup">Setup</h2>
  *   <p>…</p>

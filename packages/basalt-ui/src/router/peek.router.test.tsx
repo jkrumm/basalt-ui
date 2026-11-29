@@ -158,19 +158,21 @@ describe('usePeek: the address', () => {
   test('?peek=issue/12 opens the record and names its own page', async () => {
     await mount('/?peek=issue/12')
     expect(peek?.open).toEqual({ kind: 'issue', id: '12' })
-    expect(peek?.fullPage).toBe('/issues/12')
+    expect(peek?.fullPageHref).toBe('/issues/12')
+    expect(peek?.fullPage).not.toBeNull()
   })
 
   test('an empty address and an unknown kind are closed', async () => {
     await mount('/?peek=ticket/12')
     expect(peek?.open).toBeNull()
     expect(peek?.fullPage).toBeNull()
+    expect(peek?.fullPageHref).toBeNull()
   })
 
   test('an id is encoded in the full page path', async () => {
     await mount('/?peek=artifact/a%20b')
     expect(peek?.open).toEqual({ kind: 'artifact', id: 'a b' })
-    expect(peek?.fullPage).toBe('/artifacts/a%20b')
+    expect(peek?.fullPageHref).toBe('/artifacts/a%20b')
   })
 })
 
@@ -361,7 +363,8 @@ describe('usePeek: the dock', () => {
   test('?dock=issue/12 opens the docked record and names its own page', async () => {
     await mount('/?dock=issue/12')
     expect(peek?.dock.open).toEqual({ kind: 'issue', id: '12' })
-    expect(peek?.dock.fullPage).toBe('/issues/12')
+    expect(peek?.dock.fullPageHref).toBe('/issues/12')
+    expect(peek?.dock.fullPage).not.toBeNull()
     expect(peek?.open).toBeNull()
   })
 
