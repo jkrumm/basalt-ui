@@ -145,6 +145,22 @@ if (typeof document.fonts === 'undefined') {
   })
 }
 
+/**
+ * A DOM node in a failed matcher prints as its opening markup, not as an object graph. Bun formats `received`
+ * field by field, and one happy-dom element reaches its window and the whole document: 10 MB for a two-element
+ * body. A `waitFor` builds that message again on every failed poll, so one
+ * `waitFor(() => expect(overlay).toBeNull())` took 38 of its file's 41 s (60 s on the CI runner).
+ * `tests/dom-inspect.test.ts` holds it.
+ */
+const NODE_PRINT_CHARS = 300
+Object.defineProperty(window.Node.prototype, Symbol.for('nodejs.util.inspect.custom'), {
+  configurable: true,
+  value(this: Node & { outerHTML?: string }): string {
+    const markup = this.outerHTML ?? `${this.nodeName} ${this.textContent ?? ''}`
+    return markup.length > NODE_PRINT_CHARS ? `${markup.slice(0, NODE_PRINT_CHARS)}…` : markup
+  },
+})
+
 const { cleanup, configure } = await import('@testing-library/react')
 
 // `waitFor`/`findBy*` default to 1000ms, which the full suite crosses under load (a Menu
