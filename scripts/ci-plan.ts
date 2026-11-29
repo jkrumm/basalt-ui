@@ -9,7 +9,7 @@
  * its merge base, by the selectors `make check-fast` uses (scripts/layout-select.ts, scripts/matrix-select.ts, and `scripts/unit-test.ts
  * --changed` for the unit suite). `full` is master's push run and a dispatch: every file and every cell. The number of jobs follows the
  * selection: a suite with nothing selected starts no job, a small one starts one, and a suite the selector answers `all` for runs sharded
- * as a full run does. The static jobs (checks, gate, node-cli, site) do not read the plan.
+ * as a full run does. The static jobs (checks, gate, node-cli, site) run on every run, whatever the plan selected.
  *
  * The layout suite is planned by measured seconds (scripts/ci-weights.json: the median over full runs of each file's elapsed time in the
  * layout job logs, written by `weights`), packed longest first onto the least loaded shard, so the shards of a full run end
@@ -284,28 +284,78 @@ export function summarize(plan: Plan): string {
   return lines.join('\n') + '\n'
 }
 
-/** The job outputs of a plan: JSON the workflow's matrices read with fromJSON, counts its `if` lines read, and the whole plan. */
+/** One entry of the workflow's job matrix: `kind` picks the steps, `name` is what the run shows. */
+export interface CiJob {
+  name: string
+  kind:
+    | 'checks'
+    | 'unit'
+    | 'node-cli'
+    | 'site'
+    | 'gate'
+    | 'layout'
+    | 'quality-matrix'
+    | 'astro-matrix'
+  /** the checkout's fetch-depth: '0', the whole history, or '1' */
+  history: '0' | '1'
+  n?: number
+  of?: number
+  /** a layout shard's files, space-separated */
+  files?: string
+  /** a quality-matrix shard's BASALT_MATRIX_ROUTES */
+  routes?: string
+}
+
+/**
+ * Every job of a run after `plan`, the static ones first. They are one matrix in the workflow so that `fail-fast` can stop a red pull
+ * request's other jobs; a suite with nothing selected has no entry.
+ */
+export function planJobs(plan: Plan): CiJob[] {
+  const jobs: CiJob[] = [
+    // commitlint reads the pushed range
+    { name: 'checks', kind: 'checks', history: '0' },
+    // a selected run reads the merge base (scripts/unit-test.ts --changed)
+    { name: 'unit', kind: 'unit', history: plan.unit === 'changed' ? '0' : '1' },
+    { name: 'node-cli', kind: 'node-cli', history: '1' },
+    // doctor's budget ratchet compares .basalt/budget.json with origin/master
+    { name: 'site', kind: 'site', history: '0' },
+    // check-contract-frozen diffs against origin/master
+    { name: 'gate', kind: 'gate', history: '0' },
+  ]
+  for (const { n, of, files } of plan.layout.shards)
+    jobs.push({
+      name: `layout (${n}/${of})`,
+      kind: 'layout',
+      history: '1',
+      n,
+      of,
+      files: files.map((f) => `./${f}`).join(' '),
+    })
+  for (const { n, of, routes } of plan.quality.shards)
+    jobs.push({
+      name: `quality-matrix (${n}/${of})`,
+      kind: 'quality-matrix',
+      history: '1',
+      n,
+      of,
+      routes,
+    })
+  if (plan.astro.mode !== 'skip')
+    jobs.push({ name: 'astro-matrix', kind: 'astro-matrix', history: '1' })
+  return jobs
+}
+
+/** The job outputs of a plan: the job list the workflow's matrix reads with fromJSON, and what its steps and `ci` job read. */
 export function outputs(plan: Plan): Record<string, string> {
   return {
     mode: plan.mode,
-    unit: plan.unit,
-    layout_shards: JSON.stringify(
-      plan.layout.shards.map((s) => ({
-        n: s.n,
-        of: s.of,
-        files: s.files.map((f) => `./${f}`).join(' '),
-        count: s.files.length,
-      })),
-    ),
+    jobs: JSON.stringify(planJobs(plan)),
     layout_jobs: String(plan.layout.shards.length),
     layout_planned: plan.layout.shards.map((s) => s.files.length).join(','),
     layout_whole: String(plan.layout.whole),
-    quality_shards: JSON.stringify(plan.quality.shards),
     quality_jobs: String(plan.quality.shards.length),
     quality_cells: plan.quality.cells === null ? '' : String(plan.quality.cells),
-    astro_jobs: plan.astro.mode === 'skip' ? '0' : '1',
     astro_parts: plan.astro.parts.join(','),
-    plan: JSON.stringify(plan),
   }
 }
 
