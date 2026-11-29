@@ -85,7 +85,7 @@ describe('gen-llms signatures', () => {
 
   test('the glossary spells out a named literal union, in declaration order (row 78 a)', () => {
     expect(text).toMatch(
-      /^Type: ChartZone = \{ from: number; to: number; fill: string; axis\?: 'left' \| 'right'; \} \| \{ axis: 'x'; from: number \| Date \| string;/m,
+      /^Type: ChartZone = \{ from: number; to: number; fill: string; axis\?: 'left' \| 'right'; legend\?: string; edge\?: \{ side: 'top' \| 'bottom' \| 'both';.*\} \| \{ axis: 'x'; from: number \| Date \| string;/m,
     )
   })
 
@@ -320,7 +320,7 @@ describe('option types (row 187)', () => {
     )!
 
   test('llms.txt expands the shapes an agent had to grep dist for', () => {
-    expect(text).toMatch(/^Type: ChartLegendConfig = .*placement\?: 'top' \| 'bottom' \| 'header'/m)
+    expect(text).toMatch(/^Type: ChartTooltipConfig<D> = \{\s+formatHeader\?:/m)
     expect(text).toMatch(/^Type: ResponsiveChartHeight = \{ base: number, regular\?/m)
   })
 
