@@ -41,6 +41,12 @@ export default {
       lumenEmbed: { light: '#adadad', dark: '#737373' },
       lumenLite: { light: '#d6d6d6', dark: '#4a4a4a' },
     },
+    /** The chart-series recipes (`/recipes/chart-series`): the measure in the hue, its comparison and a forecast in ink steps, the breach in the status red. */
+    reach: {
+      measure: { light: '#2871c7', dark: '#5190f7' },
+      compare: { light: '#7a7a7a', dark: '#9c9c9c' },
+      breach: { light: '#af293e', dark: '#e46360' },
+    },
     /** Fleet deploys (route /cycle/shell-6): the status red is a failed deploy, the one outcome that needs a hand; a rolled-back deploy takes the amber, a succeeded one an ink step. */
     fleet6: {
       succeeded: { light: '#6b6b6b', dark: '#a8a8a8' },

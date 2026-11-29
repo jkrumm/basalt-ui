@@ -19,6 +19,9 @@
   --basalt-served-novaCode: #858585;
   --basalt-served-lumenEmbed: #adadad;
   --basalt-served-lumenLite: #d6d6d6;
+  --basalt-reach-measure: #2871c7;
+  --basalt-reach-compare: #7a7a7a;
+  --basalt-reach-breach: #af293e;
   --basalt-fleet6-succeeded: #6b6b6b;
   --basalt-fleet6-rolledBack: #c07e3c;
   --basalt-fleet6-failed: #af293e;
@@ -42,6 +45,9 @@
     --basalt-served-novaCode: #9a9a9a;
     --basalt-served-lumenEmbed: #737373;
     --basalt-served-lumenLite: #4a4a4a;
+    --basalt-reach-measure: #5190f7;
+    --basalt-reach-compare: #9c9c9c;
+    --basalt-reach-breach: #e46360;
     --basalt-fleet6-succeeded: #a8a8a8;
     --basalt-fleet6-rolledBack: #f9a13d;
     --basalt-fleet6-failed: #e46360;
@@ -67,6 +73,9 @@
       --basalt-served-novaCode: #9a9a9a;
       --basalt-served-lumenEmbed: #737373;
       --basalt-served-lumenLite: #4a4a4a;
+      --basalt-reach-measure: #5190f7;
+      --basalt-reach-compare: #9c9c9c;
+      --basalt-reach-breach: #e46360;
       --basalt-fleet6-succeeded: #a8a8a8;
       --basalt-fleet6-rolledBack: #f9a13d;
       --basalt-fleet6-failed: #e46360;

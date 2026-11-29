@@ -350,6 +350,13 @@ export const NAV = defineNav({
           mobile: 'more',
           link: linkOptions({ to: '/recipes/saved-views' }),
         },
+        {
+          id: 'recipe-chart-series',
+          label: 'Chart series',
+          icon: ChartLine,
+          mobile: 'more',
+          link: linkOptions({ to: '/recipes/chart-series' }),
+        },
       ],
     },
   ],
