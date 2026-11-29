@@ -1,0 +1,7 @@
+/*
+ * The `drag-auto-scroll` fixture's Tailwind v4 entry, compiled WITH preflight.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './drag-auto-scroll-fixture.tsx';
+@source '../../../src/ui';
+@source '../../../src/cards';
