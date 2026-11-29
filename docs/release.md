@@ -1,20 +1,45 @@
 # Release process
 
 ```bash
-make release-dry   # preview only — prints last-tag → next-version and the bump type
+make release-dry   # preview only — prints last-tag → next-version, the bump type and the notes
 make release       # dry run, show the bump, confirm, publish, wait for npm
 ```
 
 One channel: `master` publishes to npm `latest`. The `v2` branch is a read-only reference with no
 release config.
 
+## Release notes
+
+The notes are written before the release, committed and reviewed like code. No model runs in CI: a
+free endpoint is rate limited, a key in a public repo's workflow is one more secret, and text
+published to npm and GitHub should have been read first.
+
+1. Run the `release-notes` skill (`.claude/skills/release-notes/SKILL.md`): it writes
+   `packages/basalt-ui/releases/next.md` in plain language, grouped by area, with a
+   `<!-- covers: <sha> -->` line naming the newest package commit it read. Ship it through a PR.
+2. `make release` and `make release-dry` refuse a missing or empty next.md, and one that a later
+   `feat`, `fix`, `perf` or `revert` commit on the package has outdated; they list those commits.
+3. semantic-release publishes next.md as the CHANGELOG.md entry and the GitHub release body, followed
+   by the package's commit list in a collapsed block (cut at 60,000 characters).
+4. Its release commit moves the text to `releases/<version>.md` and leaves next.md empty.
+
+`scripts/release-plugin.ts` does 3 and 4. It also path-filters the version: only commits touching
+`packages/basalt-ui` bump it or appear in the list.
+
+## Breaking changes after 3.0.0
+
+Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat:` with a
+`migrations/` row, and no further major is planned while the only consumers are his own apps.
+
+## The wrapper
+
 `scripts/release.sh` is the front door to two workflows, and replaces neither. **Make Release**
 (`workflow_dispatch`) runs semantic-release — it computes the version from the commits, tags, and
 creates the GitHub release, using a PAT that bypasses branch protection. **Publish to npm** fires on `release: published` and is the one holding
 the OIDC identity that pushes to the registry **with provenance**.
 
-The wrapper adds what a bare dispatch can't: a preflight (on `master`, clean tree, in sync, and
-`release-migrating.ts --check`), a dry run **always** first with the computed version read back
+The wrapper adds what a bare dispatch can't: a preflight (on `master`, clean tree, in sync, the
+release notes, and `release-migrating.ts --check`), a dry run **always** first with the computed version and notes read back
 before the real one is offered, one confirmation on the number itself, a follow-through to the
 _publish_ run, and then a POLL of the registry until it actually serves that version — so a green
 exit means "on npm", not "the release job finished". That last step is load-bearing and was added

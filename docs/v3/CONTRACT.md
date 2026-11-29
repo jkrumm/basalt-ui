@@ -1,7 +1,9 @@
 # Basalt UI 3.0: the contract
 
-What 3.0.0 freezes, as of 2026-11-24. After 3.0.0 a change to anything this file states needs a major release; an
-addition does not. Everything else in the repo can move in a minor. `docs/v3/ARCHITECTURE.md` and
+What 3.0.0 freezes, as of 2026-11-24. After 3.0.0 a change to anything this file states breaks a consumer and needs a
+migration row; an addition does not. The owner, 2026-11-29: such breaks still ship in 3.x, as `feat:` with a row in
+`packages/basalt-ui/migrations/`, and no further major is planned while the only consumers are his own apps.
+Everything else in the repo can move without a row. `docs/v3/ARCHITECTURE.md` and
 `docs/v3/DIRECTION.md` are the history of how this was decided and bind nothing: where they differ from this file,
 this file wins and the history is wrong.
 
@@ -92,7 +94,7 @@ coupled to internals (`@base-ui/react`, `@tanstack/react-table`, `@tanstack/char
 
 Every token is `--basalt-<name>`; nothing else carries the prefix, and no name from the 2.x token layer survives. Spelling is
 American in every identifier, rule id, file name and shipped word. The palette is derived, never authored. Names are
-added in a minor and never renamed or removed without a major.
+added in a minor and never renamed or removed without a migration row.
 
 <!-- generated:tokens -->
 292 names in 58 families, each `--basalt-<family>-…` (name count):
@@ -191,7 +193,7 @@ Also managed: the `.basalt/` files of section 5 and the committed token sheets l
 
 ## 8. What 3.0 does not freeze
 
-Free to change in a minor:
+Free to change in a minor, with no migration row:
 
 - **Rendering.** How a part looks (color, spacing, density, motion, chart marks) is not frozen. A defect fix is a patch.
 - **Skill and rule text.** The words of `agent/skills` and `agent/rules`, and the AGENTS block, are rewritten as agents
