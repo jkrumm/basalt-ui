@@ -116,7 +116,7 @@ const cellState = (x: CacheCell): CellState | undefined =>
 const SHARE_DOMAIN = [0, 100] as const
 const percent = (v: number): string => `${fmt.number(v)} %`
 const CELL_STATES = [
-  { key: 'down', label: NOT_LOGGED, color: BASALT.hairline },
+  { key: 'down', label: NOT_LOGGED, color: { light: BASALT.hairline, dark: BASALT.hairline } },
   { key: 'zero', label: 'No hits', tone: 'bad' },
 ] as const
 
@@ -358,17 +358,14 @@ export function ExprN64Scenario({ shotState, fixture }: ScenarioProps) {
                 label="Hit share for each caller and day"
                 data={cells}
                 focus={cellFocus}
-                matchHeight
-                getRow={cellRow}
-                getCol={cellCol}
-                getValue={cellShare}
-                rows={CALLERS}
-                cols={labels}
-                color={BASALT.ink}
+                height="fill"
+                y={{ value: cellRow, order: CALLERS }}
+                x={{ value: cellCol, order: labels, ticks }}
+                value={cellShare}
+                color={{ light: BASALT.ink, dark: BASALT.ink }}
                 domain={SHARE_DOMAIN}
-                tickCols={ticks}
-                formatValue={percent}
-                formatLegend={percent}
+                format={percent}
+                legend={{ format: percent }}
                 getState={cellState}
                 states={CELL_STATES}
               />

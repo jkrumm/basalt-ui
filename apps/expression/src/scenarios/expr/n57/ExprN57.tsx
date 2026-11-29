@@ -37,8 +37,16 @@ const ROWS = NIGHTS.map((n) => n.id)
 const COLS = SITES.map((s) => s.id)
 const SITE_NAME = new Map<string, string>(SITES.map((s) => [s.id, s.name]))
 const STATES = [
-  { key: 'moon', label: 'Clear, moon up', color: alpha(BASALT.inkMuted, 0.7) },
-  { key: 'none', label: 'No forecast', color: alpha(BASALT.line, 0.25) },
+  {
+    key: 'moon',
+    label: 'Clear, moon up',
+    color: { light: alpha(BASALT.inkMuted, 0.7), dark: alpha(BASALT.inkMuted, 0.7) },
+  },
+  {
+    key: 'none',
+    label: 'No forecast',
+    color: { light: alpha(BASALT.line, 0.25), dark: alpha(BASALT.line, 0.25) },
+  },
 ] as const
 
 const NO_FORECAST =
@@ -141,24 +149,24 @@ export function ExprN57Scenario({ shotState, fixture }: ScenarioProps) {
               <Heatmap
                 label="Hours of clear moonless darkness, by night and place"
                 data={cells}
-                rows={ROWS}
-                cols={COLS}
-                getRow={(c) => c.night.id}
-                getCol={(c) => c.site.id}
-                getValue={(c) => (c.forecast ? c.usable : null)}
+                y={{ order: ROWS, value: (c) => c.night.id, format: nightLabel }}
+                x={{
+                  order: COLS,
+                  value: (c) => c.site.id,
+                  format: (id) => SITE_NAME.get(id) ?? id,
+                  ticks: COLS,
+                }}
+                value={(c) => (c.forecast ? c.usable : null)}
                 getState={stateOf}
                 states={STATES}
-                formatRow={nightLabel}
-                formatCol={(id) => SITE_NAME.get(id) ?? id}
-                tickCols={COLS}
-                color={BASALT.brand}
+                color={{ light: BASALT.brand, dark: BASALT.brand }}
                 domain={[0, SCALE_MAX]}
-                formatValue={(v) => `${hoursText(v)} h`}
-                formatLegend={(v) => `${hoursText(v)} h`}
+                format={(v) => `${hoursText(v)} h`}
                 annotate={data.annotate}
                 focus={focus}
                 tooltip={false}
-                matchHeight
+                height="fill"
+                legend={{ format: (v) => `${hoursText(v)} h` }}
               />
             )}
           />

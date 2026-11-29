@@ -46,11 +46,15 @@ const stateOf: Record<Measure, (c: Cell) => 'none' | 'unpriced' | undefined> = {
   cost: (c) => (c.records === 0 ? 'none' : c.priced === 0 ? 'unpriced' : undefined),
   tokens: (c) => (c.records === 0 ? 'none' : undefined),
 }
-const NONE = { key: 'none', label: 'No record', color: BASALT.hairline } as const
+const NONE = {
+  key: 'none',
+  label: 'No record',
+  color: { light: BASALT.hairline, dark: BASALT.hairline },
+} as const
 const UNPRICED = {
   key: 'unpriced',
   label: 'No cost',
-  color: BASALT.inkFaint,
+  color: { light: BASALT.inkFaint, dark: BASALT.inkFaint },
   glyph: '–',
 } as const
 const getRow = (c: Cell): string => c.weekday
@@ -234,24 +238,22 @@ export function ExprN83Scenario({ shotState, fixture }: ScenarioProps) {
               <Heatmap
                 label={`${word === 'cost' ? 'Cost' : 'Tokens'} in each of 168 cells`}
                 data={cells}
-                rows={WEEKDAYS}
-                cols={HOURS}
-                getRow={getRow}
-                getCol={getCol}
-                getValue={valueOf[measure]}
+                y={{ order: WEEKDAYS, value: getRow }}
+                x={{ order: HOURS, value: getCol, format: formatCol, ticks: TICKS }}
+                value={valueOf[measure]}
                 getState={stateOf[measure]}
                 states={view.states}
-                color={BASALT.ink}
+                color={{ light: BASALT.ink, dark: BASALT.ink }}
                 domain={view.domain}
-                formatCol={formatCol}
-                tickCols={TICKS}
-                formatValue={view.formatValue}
-                formatLegend={view.formatLegend}
-                legend={{ label: measure === 'cost' ? 'US$ per cell' : 'Tokens per cell' }}
+                format={view.formatValue}
+                legend={{
+                  label: measure === 'cost' ? 'US$ per cell' : 'Tokens per cell',
+                  format: view.formatLegend,
+                }}
                 annotate={view.annotate}
                 tooltip={false}
                 focus={focus}
-                matchHeight
+                height="fill"
               />
             )}
           />

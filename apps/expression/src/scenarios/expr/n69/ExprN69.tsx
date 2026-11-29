@@ -141,7 +141,12 @@ const COLUMNS = [
 
 const HEAT_STATES: readonly HeatmapState<'full' | 'none'>[] = [
   { key: 'full', label: 'Will fill', tone: 'warn', glyph: '' },
-  { key: 'none', label: 'No forecast', color: BASALT.hairline, glyph: '–' },
+  {
+    key: 'none',
+    label: 'No forecast',
+    color: { light: BASALT.hairline, dark: BASALT.hairline },
+    glyph: '–',
+  },
 ]
 
 /** The ramp tops out here; a reset that left more reads as the darkest step and carries its true value. */
@@ -432,25 +437,19 @@ export function ExprN69Scenario({ shotState, fixture }: ScenarioProps) {
           <Heatmap
             label="Allowance left, one row for each of the accounts"
             data={v.cells}
-            getRow={getRow}
-            getCol={getCol}
-            getValue={getValue}
+            y={{ value: getRow, order: v.rowIds, format: v.rowName }}
+            x={{ value: getCol, order: COLS, format: colText, ticks: TICK_COLS }}
+            value={getValue}
             getState={getState}
             states={HEAT_STATES}
-            rows={v.rowIds}
-            cols={COLS}
-            color={BASALT.ink}
+            color={{ light: BASALT.ink, dark: BASALT.ink }}
             domain={HEAT_DOMAIN}
-            formatRow={v.rowName}
-            formatCol={colText}
-            formatValue={formatPercent}
-            formatLegend={formatLegend}
-            tickCols={TICK_COLS}
+            format={formatPercent}
             annotate={annotate}
-            legend={HEAT_LEGEND}
+            legend={{ ...HEAT_LEGEND, format: formatLegend }}
             tooltip={false}
             focus={focus}
-            matchHeight
+            height="fill"
           />
         )}
       />
