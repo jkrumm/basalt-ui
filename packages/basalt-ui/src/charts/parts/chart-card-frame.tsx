@@ -34,7 +34,7 @@ export const SURFACE =
 const identOf = (id: string): string => id.replace(/[^\w-]/g, '')
 
 const ACTION =
-  'relative inline-flex h-6 cursor-pointer items-center rounded-ctrl bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'
+  'relative inline-flex h-6 items-center rounded-ctrl bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'
 
 /** The definition glyph: a button that opens a native popover, so no overlay library is needed. */
 function Info({ title, children }: { title: string; children: string }): ReactElement {
@@ -48,7 +48,7 @@ function Info({ title, children }: { title: string; children: string }): ReactEl
         data-slot="card-info"
         popoverTarget={id}
         style={{ anchorName: anchor }}
-        className="relative z-10 -my-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-muted-foreground hover:bg-accent hover:text-foreground focus-ring after:absolute after:inset-0 pointer-coarse:after:-inset-2.5"
+        className="relative z-10 -my-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-muted-foreground hover:bg-accent hover:text-foreground focus-ring after:absolute after:inset-0 pointer-coarse:after:-inset-2.5"
       >
         <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
           <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.5" />

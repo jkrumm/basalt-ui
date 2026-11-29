@@ -12,7 +12,7 @@ import type { Account } from '../contract'
 
 const COLLAPSED = '@max-[120px]'
 const ROW =
-  'flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-ctrl px-2.5 text-start text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
+  'flex h-8 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-start text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
 
 /** First letter of the first and last name parts, uppercased. */
 function initialsOf(name: string): string {

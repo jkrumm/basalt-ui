@@ -51,9 +51,9 @@ const TONE_DOT: Record<BlockTone, string> = {
 const LABEL = 'min-w-0 flex-1 truncate text-micro font-medium uppercase tracking-wide text-faint'
 const ROW =
   'flex h-7 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-start text-sm text-muted-foreground'
-const ROW_BUTTON = 'cursor-pointer hover:bg-accent hover:text-foreground focus-ring'
+const ROW_BUTTON = 'hover:bg-accent hover:text-foreground focus-ring'
 const RAIL_ICON_BUTTON =
-  'relative size-8 cursor-pointer place-items-center rounded-ctrl text-muted-foreground hover:bg-accent hover:text-foreground'
+  'relative size-8 place-items-center rounded-ctrl text-muted-foreground hover:bg-accent hover:text-foreground'
 /** The collapsed-rail trigger: absent expanded, a centred 32 px icon button collapsed. */
 const RAIL_TRIGGER = cn('hidden', `${COLLAPSED}:grid`, RAIL_ICON_BUTTON)
 
@@ -226,7 +226,7 @@ function ProgressBlock({
       {block.onClick !== undefined ? (
         <button
           type="button"
-          className={cn(frame, 'cursor-pointer hover:bg-accent focus-ring')}
+          className={cn(frame, 'hover:bg-accent focus-ring')}
           onClick={block.onClick}
         >
           {inner}

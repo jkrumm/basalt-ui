@@ -196,7 +196,7 @@ export function Stepper({
                   onClick={() => {
                     onStepChange(index)
                   }}
-                  className="-m-1 flex min-w-0 cursor-pointer items-start gap-2 rounded-ctrl p-1 focus-ring hover:bg-accent"
+                  className="-m-1 flex min-w-0 items-start gap-2 rounded-ctrl p-1 focus-ring hover:bg-accent"
                 >
                   {body}
                 </button>

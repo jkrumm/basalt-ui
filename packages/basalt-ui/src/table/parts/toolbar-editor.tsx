@@ -117,7 +117,7 @@ function OptionsEditor<T>({ model, spec }: FilterEditorProps<T>): ReactElement {
               <label
                 key={value}
                 data-slot="table-filter-option"
-                className="flex min-h-7 cursor-pointer items-center gap-2 rounded-ctrl px-1.5 hover:bg-accent pointer-coarse:min-h-11"
+                className="flex min-h-7 items-center gap-2 rounded-ctrl px-1.5 hover:bg-accent pointer-coarse:min-h-11"
               >
                 <Checkbox value={value} />
                 {spec.tone === undefined ? (

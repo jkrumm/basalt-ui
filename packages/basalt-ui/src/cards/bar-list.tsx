@@ -133,7 +133,7 @@ const ROW =
   'flex min-h-10 w-full min-w-0 flex-1 flex-col justify-center gap-1.5 rounded-ctrl px-2 -mx-2'
 
 const TARGET =
-  'cursor-pointer border-0 bg-transparent text-left text-foreground no-underline hover:bg-accent focus-ring focus-visible:-outline-offset-2'
+  'border-0 bg-transparent text-left text-foreground no-underline hover:bg-accent focus-ring focus-visible:-outline-offset-2'
 
 const isWhole = (items: readonly BarListItem[], max: number | undefined): boolean => {
   if (max === undefined || max <= 0) return false

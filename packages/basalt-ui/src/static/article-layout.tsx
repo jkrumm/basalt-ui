@@ -32,7 +32,7 @@ export type SiteArticleProps = {
 function Disclosure({ label, children }: { label: string; children: Slot }): ReactElement {
   return (
     <details className="group/disc rounded-inset border border-border bg-card text-sm">
-      <summary className="focus-ring flex cursor-pointer list-none items-center gap-2 rounded-inset px-3 py-2 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+      <summary className="focus-ring flex list-none items-center gap-2 rounded-inset px-3 py-2 font-medium text-foreground [&::-webkit-details-marker]:hidden">
         <Glyph
           name="chevron"
           className="size-4 shrink-0 text-muted-foreground transition-transform group-open/disc:rotate-90 rtl:-scale-x-100"

@@ -86,14 +86,14 @@ function useClientClock(): number | null {
 const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
 
 const FOLD =
-  'relative shrink-0 cursor-pointer border-0 bg-transparent p-0 text-micro font-medium text-muted-foreground hover:text-foreground focus-ring after:absolute after:-inset-2 pointer-coarse:after:-inset-3'
+  'relative shrink-0 border-0 bg-transparent p-0 text-micro font-medium text-muted-foreground hover:text-foreground focus-ring after:absolute after:-inset-2 pointer-coarse:after:-inset-3'
 
 /** The face an actor draws: an object is a name with a face, a string is a name alone. */
 const faceOf = (actor: EventListItem['actor']): EventActor | undefined =>
   typeof actor === 'object' ? actor : undefined
 
 const MORE =
-  'relative inline-flex h-6 cursor-pointer items-center rounded-ctrl border-0 bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'
+  'relative inline-flex h-6 items-center rounded-ctrl border-0 bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'
 
 function EventSkeleton({ rows }: { rows: number }): ReactElement {
   return (

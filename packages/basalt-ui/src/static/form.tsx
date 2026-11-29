@@ -150,7 +150,7 @@ export function SiteSubmit({
       type="submit"
       data-slot="button"
       className={cn(
-        'inline-flex h-ctl shrink-0 cursor-pointer items-center justify-center gap-1.5 self-start rounded-ctrl bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground select-none focus-ring transition-colors hover:bg-primary/90',
+        'inline-flex h-ctl shrink-0 items-center justify-center gap-1.5 self-start rounded-ctrl bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground select-none focus-ring transition-colors hover:bg-primary/90',
         className,
       )}
     >

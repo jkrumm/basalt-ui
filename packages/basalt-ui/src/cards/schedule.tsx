@@ -611,7 +611,7 @@ function TimeGrid<E extends ScheduleEvent>({
                       tabIndex={-1}
                       data-slot="schedule-slot"
                       aria-label={t('schedule.slot', zonedInstant(day, timeZone, h * 60))}
-                      className="absolute inset-x-0 top-(--y) h-16 cursor-pointer border-t border-border first:border-t-0 hover:bg-accent"
+                      className="absolute inset-x-0 top-(--y) h-16 border-t border-border first:border-t-0 hover:bg-accent"
                       style={vars({ '--y': `${(h - h0) * HOUR_PX}px` })}
                       onClick={() => onSlot(zonedInstant(day, timeZone, h * 60))}
                     />
@@ -775,7 +775,7 @@ function WeekStrip<E extends ScheduleEvent>({
             {...(d === today && { 'aria-current': 'date' as const })}
             onClick={() => onPick(d)}
             className={cn(
-              'flex min-h-11 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-ctrl text-xs focus-ring',
+              'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-ctrl text-xs focus-ring',
               picked
                 ? 'bg-primary text-primary-foreground'
                 : 'text-muted-foreground hover:bg-accent',
@@ -877,7 +877,7 @@ function MonthGrid<E extends ScheduleEvent>({
                 {...(d === today && { 'aria-current': 'date' as const })}
                 onClick={() => onDay(d)}
                 className={cn(
-                  'inline-flex size-6 cursor-pointer items-center justify-center self-start rounded-full text-xs tabular-nums focus-ring pointer-coarse:size-11',
+                  'inline-flex size-6 items-center justify-center self-start rounded-full text-xs tabular-nums focus-ring pointer-coarse:size-11',
                   d === today
                     ? 'bg-primary font-semibold text-primary-foreground'
                     : 'hover:bg-accent',
@@ -899,7 +899,7 @@ function MonthGrid<E extends ScheduleEvent>({
                         : `${e.title}, ${f.time(msOf(e.start))}`
                     }
                     className={cn(
-                      'flex h-6 min-w-0 cursor-pointer items-center gap-1.5 rounded-chip px-1 text-xs text-foreground hover:bg-accent focus-ring pointer-coarse:h-11',
+                      'flex h-6 min-w-0 items-center gap-1.5 rounded-chip px-1 text-xs text-foreground hover:bg-accent focus-ring pointer-coarse:h-11',
                       isPast(e, now) && 'opacity-60',
                     )}
                   >
@@ -917,7 +917,7 @@ function MonthGrid<E extends ScheduleEvent>({
                     type="button"
                     data-slot="schedule-more"
                     onClick={() => onDay(d)}
-                    className="h-6 cursor-pointer self-start rounded-chip px-1 text-xs text-muted-foreground hover:bg-accent focus-ring pointer-coarse:h-11"
+                    className="h-6 self-start rounded-chip px-1 text-xs text-muted-foreground hover:bg-accent focus-ring pointer-coarse:h-11"
                   >
                     {t('schedule.more', more)}
                   </button>

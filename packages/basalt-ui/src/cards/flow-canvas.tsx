@@ -209,7 +209,7 @@ function GroupView({
           aria-expanded={!folded}
           aria-controls={`${id}-body`}
           onClick={onFold}
-          className="flex h-9 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-inset pointer-coarse:h-11 border-0 bg-transparent px-2.5 text-left text-foreground hover:bg-accent focus-ring focus-visible:-outline-offset-2"
+          className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-inset pointer-coarse:h-11 border-0 bg-transparent px-2.5 text-left text-foreground hover:bg-accent focus-ring focus-visible:-outline-offset-2"
         >
           <Glyph
             d={GLYPH.chevron}
@@ -272,7 +272,7 @@ const TOOL_BUTTON = cn(
   'aria-pressed:bg-selected aria-pressed:text-foreground',
 )
 const MENU_ITEM =
-  'flex h-8 w-full cursor-pointer items-center justify-between gap-6 rounded-ctrl border-0 bg-transparent px-2 text-left text-sm text-foreground hover:bg-accent focus-ring pointer-coarse:min-h-11'
+  'flex h-8 w-full items-center justify-between gap-6 rounded-ctrl border-0 bg-transparent px-2 text-left text-sm text-foreground hover:bg-accent focus-ring pointer-coarse:min-h-11'
 
 function Tools({
   tool,

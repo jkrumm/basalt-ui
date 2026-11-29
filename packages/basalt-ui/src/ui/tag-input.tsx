@@ -202,7 +202,7 @@ export function TagInput({
               <BaseButton
                 disabled={disabled}
                 aria-label={t('base.tags.remove', tag)}
-                className="relative inline-flex size-4 cursor-pointer items-center justify-center rounded-chip text-muted-foreground hover:bg-selected after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11"
+                className="relative inline-flex size-4 items-center justify-center rounded-chip text-muted-foreground hover:bg-selected after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11"
                 onClick={() => remove(index)}
               >
                 <svg viewBox="0 0 16 16" className="size-3" fill="none" aria-hidden="true">

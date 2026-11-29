@@ -435,13 +435,14 @@ export function ChartLegend<T>(props: ChartLegendProps<T>): ReactElement | null 
             </>
           )
           const itemStyle: CSSProperties = { ...buttonStyle, opacity: off ? 0.4 : 1 }
+          // A legend that cannot toggle is a key, not a control: nothing a click changes shows a pointer.
           if (!props.toggle)
             return (
               <span
                 key={s.key}
                 data-legend-key={s.key}
                 data-legend-role={s.role ?? 'series'}
-                style={itemStyle}
+                style={{ ...itemStyle, cursor: 'default' }}
                 onMouseEnter={() => props.onHighlight(s.key)}
                 onMouseLeave={() => props.onHighlight(null)}
               >

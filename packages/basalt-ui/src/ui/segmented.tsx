@@ -180,6 +180,7 @@ export function Segmented(props: SegmentedProps): ReactElement {
         {...groupProps}
         data-slot="segmented"
         data-fill={fill}
+        data-multiple={multiple ? '' : undefined}
         className={cn(segmentedVariants({ size, fill }), scopeClass(scope), className)}
         onKeyDownCapture={(event: KeyboardEvent) => {
           viaArrow.current = ARROWS.has(event.key)
