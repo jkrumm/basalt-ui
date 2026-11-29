@@ -1,7 +1,7 @@
 /**
  * What `lint --stats` and `doctor` count, the one counter (guardrails section 9): reasoned waivers
  * (the `oxlint-` and `eslint-` spellings both),
- * the four `.custom` escapes and the ejects. A directive counts once, except a file-level one in a
+ * the three `.custom` escapes, the own cells (`c.cell`, through oxlint's AST: `./cells`) and the ejects. A directive counts once, except a file-level one in a
  * `deepRender` file, which counts as the findings it suppresses: oxlint 1.93 has no switch to
  * ignore inline directives, so the directive is blanked in a sibling copy and the copy is re-linted.
  */
@@ -10,14 +10,15 @@ import { dirname, extname, basename, join, resolve } from 'node:path'
 
 import { isManagedRuleId } from '../../lint/preset'
 import { countRows, rowsOfRoot } from '../eject/ledger'
+import { countCells } from './cells'
 import { JS_FILE, runOxlint, STYLE_FILE } from './engine'
 import type { Finding, Project } from './engine'
 
 const DIRECTIVE =
   /(?:\/\/|\/\*)\s*(oxlint|eslint|stylelint)-disable(-next-line|-line)?(?=\s)([^\n]*)/g
-const ESCAPE = /\b(?:col|chart|field|filterSlot)\.custom\b/g
+const ESCAPE = /\b(?:chart|field|filterSlot)\.custom\b/g
 
-export type Counts = { waivers: number; escapes: number; ejects: number }
+export type Counts = { waivers: number; escapes: number; cells: number; ejects: number }
 export type Tally = Record<string, number>
 
 export type Stats = {
@@ -70,11 +71,11 @@ function suppressedBy(project: Project, rel: string, text: string, blank: Direct
   }
 }
 
-/** Reasoned waivers and escapes over `files`, with the per-rule split. */
+/** Reasoned waivers, escapes and own cells over `files`, with the per-rule split. */
 export function countSource(
   project: Project,
   files: readonly string[],
-): { waivers: number; escapes: number; perWaiver: Tally; perEscape: Tally } {
+): { waivers: number; escapes: number; cells: number; perWaiver: Tally; perEscape: Tally } {
   const deepRender = new Set(project.manifest?.deepRender ?? [])
   const perWaiver: Tally = {}
   const perEscape: Tally = {}
@@ -98,7 +99,7 @@ export function countSource(
       for (const id of ids) bump(perWaiver, id, fileLevel ? weight : 1)
     }
   }
-  return { waivers, escapes, perWaiver, perEscape }
+  return { waivers, escapes, cells: countCells(project, files), perWaiver, perEscape }
 }
 
 /** The largest per-root eject count: the ceiling is per root, like `doctor` check 11. */
@@ -137,6 +138,7 @@ export function formatStats(
     `findings: ${stats.findings.length}${detail(stats.perFinding)}`,
     `waivers: ${stats.counts.waivers}${of('waivers')}${detail(stats.perWaiver)}`,
     `escapes: ${stats.counts.escapes}${of('escapes')}${detail(stats.perEscape)}`,
+    `cells: ${stats.counts.cells}${of('cells')}`,
     `ejects: ${stats.counts.ejects}${of('ejects')}`,
   ]
 }

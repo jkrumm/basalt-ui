@@ -70,7 +70,8 @@ export const rows: readonly RowDef[] = [
     order: 110,
     label: 'CLI non-test lines (src/cli/**)',
     // 13338 -> 13400 (Issue 3206): `init` places the viewport meta in an app's index.html and seeds the phone shot viewports (cli/init/steps.ts, cli/init/index.ts).
-    ceiling: 13717,
+    // 13717 -> 13830 (Issue 3613): `lint --stats` counts own cells through oxlint's AST (cli/lint/cells.ts) against a `cells` ceiling the budget holds and `lint --raise cells` lifts.
+    ceiling: 13830,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -243,6 +244,13 @@ export const raises: Raises = {
       to: 13717,
       consumer:
         '`init --profile site` leaves a building Astro site with its own agent set and no hand edit; doctor checks basaltAstro() is wired; the class rules reach `.astro` pages (Issue 3230)',
+      repo: 'basalt-ui',
+    },
+    {
+      from: 13717,
+      to: 13830,
+      consumer:
+        'every own cell of an app is counted: `lint --stats` and doctor read `c.cell` on any `col<T>()` binding through the AST, and the `cells` ceiling of .basalt/budget.json holds it (Issue 3613)',
       repo: 'basalt-ui',
     },
   ],

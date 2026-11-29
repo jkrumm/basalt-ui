@@ -73,7 +73,8 @@ describe('check 11: budgets, ejects, weakened config, DESIGN.md', () => {
   })
 
   it('fails when escapes pass the ceiling', async () => {
-    const source = 'export const a = [col.custom, col.custom, chart.custom, field.custom]\n'
+    const source =
+      'export const a = [chart.custom, filterSlot.custom, chart.custom, field.custom]\n'
     const r = await runCheck(healthy('app', { 'src/page.tsx': source }), 11)
     expect(r.status).toBe('fail')
     expect(r.detail).toContain('4 escapes are above the ceiling 3')

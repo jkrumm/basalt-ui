@@ -120,8 +120,15 @@ type OxlintDiagnostic = {
   labels?: { span?: { line?: number } }[]
 }
 
-/** oxlint over `files` (or directories) from the install root; errors, managed ids and dead directives. */
-export function runOxlint(project: Project, targets: readonly string[]): Finding[] {
+/**
+ * oxlint over `files` (or directories) from the install root; errors, managed ids and dead directives.
+ * `config` runs one config file in place of the install's (the `cells` counter's own plugin).
+ */
+export function runOxlint(
+  project: Project,
+  targets: readonly string[],
+  config?: string,
+): Finding[] {
   if (targets.length === 0) return []
   const bin = findBin(project, 'oxlint')
   if (bin === null)
@@ -132,7 +139,9 @@ export function runOxlint(project: Project, targets: readonly string[]): Finding
   const diagnostics = batches(targets).flatMap((batch) => {
     const run = spawn(
       bin,
-      ['--format', 'json', '--report-unused-disable-directives', ...ignore, ...batch],
+      config === undefined
+        ? ['--format', 'json', '--report-unused-disable-directives', ...ignore, ...batch]
+        : ['--format', 'json', '-c', config, ...ignore, ...batch],
       project.root,
     )
     if (/No files found/.test(`${run.stdout}${run.stderr}`)) return []

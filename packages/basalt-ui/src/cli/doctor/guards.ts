@@ -123,7 +123,7 @@ const check11 = (name: string): Check => ({
             `${countedFigure('waivers', counted.waivers)} counted, ${BUDGET_PATH} records ${recorded}: run \`basalt-ui lint\` to record the count and commit the file`,
           ]
         : []),
-      ...countBreaches(budget.budget, { escapes: counted.escapes }).map(
+      ...countBreaches(budget.budget, { escapes: counted.escapes, cells: counted.cells }).map(
         (b) =>
           `${countedFigure(b.name, b.count)} above the ceiling ${b.ceiling} in ${BUDGET_PATH}: ${raiseCommand(b.name)}`,
       ),

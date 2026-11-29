@@ -107,7 +107,7 @@ export const USAGE =
   'Usage: basalt-ui <--version | init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--no-install] |\n' +
   '                  sync [--check] [--force] |\n' +
   '                  doctor | migrate --from <x.y.z> --profile <p> [--json] [--check] |\n' +
-  '                  lint [--file <p>… | --changed | --stats | --raise escapes --consumer <who>] | tokens:css | fonts:css |\n' +
+  '                  lint [--file <p>… | --changed | --stats | --raise <escapes|cells> --consumer <who>] | tokens:css | fonts:css |\n' +
   '                  eject <name | --all | --adopt <path>> --reason <why> (experimental) | add <block>… [--dir <path>] | add --list |\n' +
   '                  shot <route…> | shot detect | help>\n\n' +
   'tokens:css [--accent <#hex>] [--neutral <zinc|neutral|stone|slate>] [--vibrancy <-4..5>]\n' +
@@ -170,15 +170,15 @@ export const USAGE =
   '  detect takes --out <dir>, never a positional.\n' +
   '  A component can declare a rest anchor absent in a URL state with data-shot-absent="empty error": that\n' +
   '  cell is recorded `absent`, not `error`.\n\n' +
-  'lint [--file <path>… | --changed | --stats [--write-budget] | --raise escapes --consumer "<who>"] [--agent]\n' +
+  'lint [--file <path>… | --changed | --stats [--write-budget] | --raise <escapes|cells> --consumer "<who>"] [--agent]\n' +
   '  oxlint, stylelint and the --basalt-* name check over the declared roots, then the ceilings of\n' +
   '  .basalt/budget.json. A finding is "<file>:<line> <rule>: <message and fix>"; exit 1 on a finding or\n' +
   '  a ceiling breach, and on a scan of zero files. A full scan records the waiver count in\n' +
   '  .basalt/budget.json (waivers follow the count, so a new one shows in the diff). --file lints the named files, --changed what git\n' +
   '  reports changed (nothing changed is clean). --agent is terse and exits 2 on a finding so a hook\n' +
-  '  blocks. --stats prints findings, waivers and escapes per rule against the ceilings;\n' +
-  '  --stats --write-budget lands the counted waivers and escapes in .basalt/budget.json (never\n' +
-  '  above the base ref for escapes; consumers never hand-edit it). --raise escapes --consumer "<who>" lifts\n' +
+  '  blocks. --stats prints findings, waivers, escapes and own cells (c.cell, start 12) against the\n' +
+  '  ceilings; --stats --write-budget lands the counted waivers, escapes and cells in .basalt/budget.json\n' +
+  '  (never above the base ref for escapes and cells; consumers never hand-edit it). --raise escapes|cells --consumer "<who>" lifts\n' +
   '  that ceiling to the counted figure and appends a raises row naming the consumer (ejects: eject --raise).\n' +
   '  --hook <post-edit|stop|pre-edit> reads the event\n' +
   '  JSON on stdin and is called only by .basalt/hook.mjs; it is exempt from the unknown-flag exit 1\n' +
