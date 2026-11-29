@@ -41,6 +41,7 @@
     "examples/**",
     "tests/fixtures/**",
     "packages/basalt-ui/test/fixtures/**",
+    "packages/basalt-ui/tests/fixtures/stock/**",
     "**/*.module.css.d.ts"
   ],
   "overrides": [

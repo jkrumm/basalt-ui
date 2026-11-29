@@ -21,6 +21,8 @@ packages/basalt-ui/src/css/static.css
 
 # Package fixture trees are byte-exact (deliberate offenders, golden files); never formatted.
 packages/basalt-ui/test/fixtures/**
+# create-vite and create-astro files kept verbatim: init recognises a stock file by the hash of its text.
+packages/basalt-ui/tests/fixtures/stock/**
 
 # Golden emit sheets are byte-exact (src/tokens/emit-fallback.test.ts); oxfmt would rewrite the pinned bytes.
 packages/basalt-ui/src/tokens/golden/**
