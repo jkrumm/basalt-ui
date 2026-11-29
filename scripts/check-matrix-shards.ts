@@ -8,7 +8,7 @@
  *   - the `matrix-shard <i>/<n> ran=K total=T` lines (printed by matrix.test.ts) name each of the n shards once, agree on
  *     T, the cells the matrix has, and their K add up to T.
  *
- * Usage: bun scripts/check-matrix-shards.ts <log-dir> [--shards <n>]   (default 8)
+ * Usage: bun scripts/check-matrix-shards.ts <log-dir> [--shards <n>] [--cells <n>]   (default 8 shards; --cells: a selection of routes)
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -44,8 +44,17 @@ export interface ShardCheck {
   message: string
 }
 
-/** One log per shard; they must be shards 1..n of n, run every matrix file, and run T cells between them. */
-export function checkShards(logs: readonly string[], shards: number, files: number): ShardCheck {
+/**
+ * One log per shard; they must be shards 1..n of n, run every matrix file, and run T cells between them. `cells` is the count the plan
+ * named for a selection of routes (scripts/ci-plan.ts, from the selector's cost): the T the shards agree on must be that many, so a
+ * route filter that kept fewer or more cells than the selector counted fails.
+ */
+export function checkShards(
+  logs: readonly string[],
+  shards: number,
+  files: number,
+  cells?: number,
+): ShardCheck {
   if (logs.length !== shards)
     return { ok: false, message: `${logs.length} shard logs, expected ${shards}` }
   const reports = logs.map(parseShardLog)
@@ -73,6 +82,11 @@ export function checkShards(logs: readonly string[], shards: number, files: numb
       ok: false,
       message: `shards disagree on the cell count: ${found.map((r) => r.total).join(', ')}`,
     }
+  if (cells !== undefined && total !== cells)
+    return {
+      ok: false,
+      message: `the matrix has ${total} cells for the routes the plan selected, the plan counted ${cells}`,
+    }
   const sum = found.reduce((a, r) => a + r.ran, 0)
   const counts = found.map((r) => r.ran).join(' + ')
   return sum === total
@@ -86,7 +100,9 @@ export function checkShards(logs: readonly string[], shards: number, files: numb
 if (import.meta.main) {
   const dir = process.argv[2]
   if (!dir) {
-    console.error('usage: bun scripts/check-matrix-shards.ts <log-dir> [--shards <n>]')
+    console.error(
+      'usage: bun scripts/check-matrix-shards.ts <log-dir> [--shards <n>] [--cells <n>]',
+    )
     process.exit(2)
   }
   const flag = process.argv.indexOf('--shards')
@@ -96,7 +112,9 @@ if (import.meta.main) {
     .toSorted()
     .map((f) => readFileSync(join(dir, f), 'utf8'))
   const files = readdirSync(MATRIX).filter((f) => f.endsWith('.test.ts')).length
-  const result = checkShards(logs, shards, files)
+  const cellsFlag = process.argv.indexOf('--cells')
+  const cells = cellsFlag > -1 ? Number(process.argv[cellsFlag + 1]) : undefined
+  const result = checkShards(logs, shards, files, cells)
   console.log(`check-matrix-shards: ${result.message}`)
   process.exit(result.ok ? 0 : 1)
 }
