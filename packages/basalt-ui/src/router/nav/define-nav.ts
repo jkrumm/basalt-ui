@@ -19,6 +19,9 @@ import type {
 
 /**
  * Declares the whole navigation (sections, pinned items, mobile tuning) as one typed, pure config.
+ * Every item's `link` is checked against the registered route tree, whether it is written as
+ * `linkOptions({ ... })` or a plain object: an unknown `to`, a missing param or a search value the
+ * route does not accept is a compile error at the item.
  *
  * @useWhen an app declares its rail, tab bar, breadcrumb and palette destinations once, at module scope
  * @neverWhen the destinations are one-off links with no shared nav (use a plain Link)

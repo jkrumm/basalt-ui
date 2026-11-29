@@ -1,8 +1,9 @@
 /**
  * Authoring and inference types of the nav declaration. TYPE-ONLY: never add a value export here.
  *
- * `link` is plain TanStack `linkOptions` (`to` / `search` / `params`), and nav metadata rides
- * OUTSIDE the validated object in a sibling `link:` key.
+ * `link` is TanStack link options (`to` / `search` / `params`), checked per item by
+ * `ValidateLinkOptions` against the registered tree, so a plain object and `linkOptions(...)` are
+ * held alike; nav metadata rides OUTSIDE the validated object in a sibling `link:` key.
  *
  * Why not flat (`{ id, label, to, search }`) via a carrier over `ValidateLinkOptions`:
  * `Constrain<T, C> = (T extends C ? T : never) | C` is an ASSIGNABILITY check, and assignability
@@ -10,7 +11,7 @@
  * silently. Compile-verified. A config whose selling point is "typos are compile errors" cannot
  * have a hole exactly where metadata typos live.
  */
-import type { RegisteredRouter } from '@tanstack/react-router'
+import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
 import type { IconComponent } from '../../core/ports'
 
 // ── authoring shapes ─────────────────────────────────────────────────────────────────────────────
@@ -97,7 +98,9 @@ export type NavBadges<N> = Partial<Record<NavItemId<N>, NavBadge>>
 export type Exact<T, Shape> = T & { readonly [K in Exclude<keyof T, keyof Shape>]: never }
 
 /**
- * `Exact` for ONE item, recursing into `children`.
+ * `Exact` for ONE item, recursing into `children`, with its `link` run through
+ * `ValidateLinkOptions`: without that the `AnyNavLink` constraint (`to: string`) is all a plain
+ * link object meets, and `{ to: '/nope' }`, a missing param or a wrong search compile.
  *
  * The recursion is the whole point: `AnyNavItem['children']` is a plain
  * `ReadonlyArray<AnyNavItem>` constraint, and a constraint is an assignability check, so a
@@ -109,11 +112,14 @@ export type Exact<T, Shape> = T & { readonly [K in Exclude<keyof T, keyof Shape>
  * becomes required), and the intersection with `Exact<T, AnyNavItem>` keeps `T` in a naked
  * inference position so the caller's literal types still flow out of `defineNav`'s `const` generics.
  */
-export type ExactNavItem<T> = Exact<T, AnyNavItem> & {
-  readonly [K in Extract<keyof T, 'children'>]: T[K] extends ReadonlyArray<AnyNavItem>
-    ? NavItemsInput<T[K]>
-    : T[K]
-}
+export type ExactNavItem<T> = Exact<T, AnyNavItem> &
+  (T extends { link: infer L }
+    ? { readonly link: ValidateLinkOptions<RegisteredRouter, L> }
+    : unknown) & {
+    readonly [K in Extract<keyof T, 'children'>]: T[K] extends ReadonlyArray<AnyNavItem>
+      ? NavItemsInput<T[K]>
+      : T[K]
+  }
 
 /** Per-element `Exact` over a tuple of items, so an unknown key errors at the item that owns it. */
 export type NavItemsInput<T extends ReadonlyArray<AnyNavItem>> = {
