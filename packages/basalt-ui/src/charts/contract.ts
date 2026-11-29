@@ -19,6 +19,7 @@ import type {
 import type { BoxSlot, Phase, QueryStateLike, Tone, Verdict } from '../core/ports'
 import type { KeyboardEvent, PointerEvent, ReactElement } from 'react'
 import type { ChartMarks } from './types'
+import type { FocusScope, FocusSource } from '../core/focus-store'
 
 // ---- Frame types ---------------------------------------------------------------------------
 
@@ -249,13 +250,13 @@ export type ChartFocusTarget = {
 }
 
 /**
- * What a hand-drawn mark spreads: pointing focuses its datum; the data attributes style it, and the
- * kit dims a `data-dimmed` mark itself. `ref` lets a keyboard step scroll the focused mark into view.
+ * What a hand-drawn mark spreads: pointing focuses its datum; the focus writes `data-focused` and
+ * `data-dimmed` on the element it registers, the attributes style it, and the kit dims a `data-dimmed`
+ * mark itself. `ref` lets a keyboard step scroll the focused mark into view.
  */
 export type ChartFocusItem = {
   'data-chart-mark': ''
-  'data-focused'?: ''
-  'data-dimmed'?: ''
+  /** Registers the mark: the focus writes its `data-focused` and `data-dimmed` on the element. */
   ref: (element: Element | null) => void
   onPointerEnter: () => void
   onPointerDown: () => void
@@ -310,6 +311,8 @@ export type ChartFocusOptions<D> = {
  * the polite live region. Made by `useChartFocus`; passed to a host as `focus`.
  */
 export type ChartFocus<D> = {
+  /** The scope the handle reads: hand it to a part, or to `useChartFocus(scope)` in a child. */
+  readonly scope: FocusScope<D>
   readonly items: readonly D[]
   readonly index: number | null
   readonly datum: D | null
@@ -345,7 +348,7 @@ export type ChartFocus<D> = {
    * The props of a list row that stands for one series of the chart (a key of its `series`):
    * pointing at it emphasises that series, and it is marked while the series is emphasised, from the
    * row, the chart's legend or a table row. Not a tab stop; the list's own pointer leave calls
-   * `setSeries(null)`, as `DataTable focusSeries` does.
+   * `setSeries(null)`, as `DataTable focus={{ focus, series }}` does.
    */
   readonly seriesItem: (key: string) => ChartFocusGroupItem
   /** The index a key moves the focus to (`null` clears, `undefined` is not ours); hosts step with it. */
@@ -536,7 +539,7 @@ export type CartesianChartBase<D> = {
   selection?: ChartSelection<D>
   marks?: CustomMarks<D>
   /** Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows. */
-  focus?: ChartFocus<D>
+  focus?: FocusSource<D>
   /**
    * Which axes the chart draws. `'x'`: the x axis alone, no y labels, grid or legend (a tile chart
    * with a time scale). `'none'`: no axes, grid or margin, the plot is the whole box (a 24 px cell, a 72 px

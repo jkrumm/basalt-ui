@@ -4,6 +4,7 @@
  * `check-contract-frozen`; a change needs a `chore: contract amendment` commit.
  */
 import type { FC, ReactElement, ReactNode } from 'react'
+import type { FocusSource } from './focus-store'
 
 /** Closed tone vocabulary shared by `Status`, `MeterZone` and the composites. */
 export type Tone = 'good' | 'warn' | 'bad' | 'info' | 'accent' | 'neutral'
@@ -88,27 +89,11 @@ export type ListFocusItem = {
 }
 
 /**
- * The part of a chart's focus handle a kit list reads. `useChartFocus` from `basalt-ui/charts`
- * returns one; this structural copy keeps the list contracts free of `./charts`.
+ * The focus a kit list takes: the page's scope (`useFocusScope` from `basalt-ui/charts`) or a handle
+ * (`useChartFocus`) that carries one. The store behind it is index-based, so the list contracts stay
+ * free of `./charts`.
  */
-export type ListFocus<T> = {
-  readonly items: readonly T[]
-  readonly index: number | null
-  readonly set: (index: number | null) => void
-  /** The index of the pinned item, `null` or absent when none is. */
-  readonly pinned?: number | null
-  readonly item: (index: number) => ListFocusItem
-  /** The index a key moves the focus to (`null` clears, `undefined` is not ours). */
-  readonly step: (key: string) => number | null | undefined
-  /**
-   * Focuses several items at once, as a pointer does: a list row that stands for a run or a set of
-   * them (a window of hours, a probe under its finding). The first in item order becomes `index`;
-   * one index is `set` of it, none clears.
-   */
-  readonly hold: (indexes: readonly number[]) => void
-  /** The focused items in item order: the one at `index`, every item `hold` set, or none. */
-  readonly span: readonly T[]
-}
+export type ListFocus<T> = FocusSource<T>
 
 // ---- Icons and links ----------------------------------------------------------------------
 
