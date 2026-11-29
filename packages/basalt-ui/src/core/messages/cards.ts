@@ -15,7 +15,8 @@ export type CardsMessages = Record<
   | 'cards.errorDefault'
   | 'cards.errorForbidden'
   | 'cards.errorNotFound'
-  | 'cards.unavailable',
+  | 'cards.unavailable'
+  | 'cards.status',
   string
 > &
   Record<'cards.about', (f: Format, label: string) => string>
@@ -29,5 +30,6 @@ export const cards = {
   'cards.errorForbidden': 'You do not have access to this.',
   'cards.errorNotFound': 'This no longer exists.',
   'cards.unavailable': 'unavailable',
+  'cards.status': 'Status',
   'cards.about': (_f, label) => `About ${label}`,
 } satisfies Partial<BasaltMessages>

@@ -268,17 +268,22 @@ function ChecksTool({ action }: { action: HeadChecks }): ReactElement {
 }
 
 /** Dev only: a head with a second toggle, a second check menu or a second primary is told once. */
+const warnedHeads = new Set<string>()
+
+/** Dev only, once per head title: a head holds at most one toggle, one check menu and one primary. */
 function useActionAssertions(title: string | undefined, actions: readonly HeadAction[]): void {
   useEffect(() => {
-    if (process.env.NODE_ENV === 'production') return
+    if (process.env.NODE_ENV === 'production' || warnedHeads.has(title ?? '')) return
     const count = (test: (a: HeadAction) => boolean): number => actions.filter(test).length
     const toggles = count((a) => a.kind === 'toggle')
     const checks = count((a) => a.kind === 'checks')
     const primaries = count((a) => a.kind !== 'toggle' && a.kind !== 'checks' && a.primary === true)
-    if (toggles > 1 || checks > 1 || primaries > 1)
+    if (toggles > 1 || checks > 1 || primaries > 1) {
+      warnedHeads.add(title ?? '')
       console.warn(
         `The head of "${title ?? ''}" has ${toggles} toggles, ${checks} check menus and ${primaries} primary actions; a head holds at most one of each.`,
       )
+    }
   })
 }
 
