@@ -79,12 +79,12 @@ const LAST_DEPLOY_MENU: CardMenu = [
   {
     id: 'steps',
     label: 'Open in a sheet',
-    onClick: () => OVERLAYS.open('deploy:steps', { deploy: latest }),
+    run: () => OVERLAYS.open('deploy:steps', { deploy: latest }),
   },
   {
     id: 'rollback',
     label: 'Roll back',
-    onClick: () => OVERLAYS.open('deploy:rollback', { deploy: latest }),
+    run: () => OVERLAYS.open('deploy:rollback', { deploy: latest }),
   },
 ]
 
@@ -113,13 +113,13 @@ function StatesRoute(): ReactElement {
         {
           id: 'steps',
           label: 'Show steps',
-          onClick: (d) => OVERLAYS.open('deploy:steps', { deploy: d }),
+          run: (d) => OVERLAYS.open('deploy:steps', { deploy: d }),
         },
         {
           id: 'rollback',
           label: 'Roll back',
-          disabled: (d) => d.state !== 'Live',
-          onClick: (d) => OVERLAYS.open('deploy:rollback', { deploy: d }),
+          enabled: (d) => d.state === 'Live',
+          run: (d) => OVERLAYS.open('deploy:rollback', { deploy: d }),
         },
       ]),
     ],

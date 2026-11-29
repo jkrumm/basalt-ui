@@ -103,7 +103,7 @@ const SHIPPED = {
   chart: (box: { height: number | 'fill' }) => <ShippedTrend height={box.height} />,
   menu: [
     { id: 'report', label: 'Open report', href: '#shipped' },
-    { id: 'export', label: 'Export CSV', onClick: () => undefined },
+    { id: 'export', label: 'Export CSV', run: () => undefined },
   ],
 } as const
 

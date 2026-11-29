@@ -41,8 +41,8 @@ type FlowIssue = NonNullable<FlowCanvasProps['issues']>[number]
 
 const groupMenu = (name: string) =>
   [
-    { id: 'rename', label: `Rename ${name}`, onClick: () => undefined },
-    { id: 'remove', label: `Remove ${name}`, onClick: () => undefined },
+    { id: 'rename', label: `Rename ${name}`, run: () => undefined },
+    { id: 'remove', label: `Remove ${name}`, run: () => undefined },
   ] as const
 
 /** The reorder workflow of the parts inventory, one stage a column: a trigger, its conditions, an approval and the purchase order. */

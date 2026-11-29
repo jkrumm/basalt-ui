@@ -152,7 +152,7 @@ function LayoutsRoute(): ReactElement {
     mode: { kind: 'client' },
     layouts: ['table', 'list', 'board', 'gallery', BY_YEAR],
     selection: {
-      bulk: [{ id: 'archive', label: 'Archive', onClick: (rows) => setArchived(rows.length) }],
+      bulk: [{ id: 'archive', label: 'Archive', run: ({ rows }) => setArchived(rows.length) }],
     },
   })
   const views = useTableViews(t)
