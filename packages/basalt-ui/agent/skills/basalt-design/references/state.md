@@ -4,14 +4,12 @@ Where a value lives, decided in this order. Props are in the generated docs: [de
 
 ## Where the value lives
 
-One home per kind of state; the first row that fits wins.
+One home per kind of state; the first line that fits wins.
 
-| The value                               | Home                         | Shared with   |
-| --------------------------------------- | ---------------------------- | ------------- |
-| A link reproduces it: a filter, a tab   | a `defineControls` URL field | the link      |
-| This device keeps it: the rail, a draft | `persisted`                  | other tabs    |
-| The person keeps it: a unit, a language | `createSyncedState`          | tabs, devices |
-| Records the server owns                 | a `liveQuery` and a mutation | every reader  |
+- A link reproduces it (a filter, a tab): a `defineControls` URL field; the link carries it.
+- This device keeps it (the rail, a draft): `persisted`; other tabs follow.
+- The person keeps it (a unit, a language): `createSyncedState`; other tabs and devices follow.
+- Records the server owns: a `liveQuery` and a mutation; every reader refetches.
 
 - Live client state another module owns (a timer, a selection) binds through `externalField`; the recipe is [memory-state](node_modules/basalt-ui/docs/recipes/memory-state.md). A save shown before the server answers is [optimistic](node_modules/basalt-ui/docs/recipes/optimistic.md).
 - Server data and a draft of it stay separate.
