@@ -13,7 +13,7 @@ import {
 import { createSyncedState } from 'basalt-ui/data'
 import { useAppForm } from 'basalt-ui/form'
 import { InnerNav, Page, PageBar, SettingsLayout, SplitPage } from 'basalt-ui/page'
-import { defineControls, field } from 'basalt-ui/router'
+import { defineControls, field, navTarget } from 'basalt-ui/router'
 import { Lozenge } from 'basalt-ui/ui/badge'
 import { Button } from 'basalt-ui/ui/button'
 import { Input } from 'basalt-ui/ui/input'
@@ -369,7 +369,7 @@ function groupsFor(q: string): Groups {
       items: hits.map((hit) => ({
         id: hit.id,
         label: `${hit.label} · ${COPY[hit.section].title}`,
-        href: `/settings?section=${hit.section}#${hit.id}`,
+        href: navTarget({ to: '/settings', ...section.link(hit.section), hash: hit.id }),
       })),
     },
     ...GROUPS,

@@ -1,7 +1,7 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { filterSlot, spec } from 'basalt-ui/controls'
 import { Page, PageBar, Section } from 'basalt-ui/page'
-import { defineControls, field } from 'basalt-ui/router'
+import { defineControls, field, navTarget } from 'basalt-ui/router'
 import { col, DataTable, TableToolbar, tableCodec, useDataTable } from 'basalt-ui/table'
 import type { ReactElement } from 'react'
 import { filterPhotos } from '../../demo/kit-filter'
@@ -66,7 +66,8 @@ function Photos(): ReactElement {
     columns: [
       c.entity('title', {
         header: 'Photo',
-        href: (photo) => `/kit/photos/${photo.id}`,
+        href: (photo) =>
+          navTarget(linkOptions({ to: '/kit/photos/$id', params: { id: photo.id } })),
         sub: (photo) => COLLECTION_LABELS[photo.collection],
       }),
       c.status('verdict', {

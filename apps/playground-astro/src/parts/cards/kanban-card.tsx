@@ -7,7 +7,7 @@ export function Demo(): ReactElement {
       <KanbanCard
         id="EP-412"
         title="Dual-write window for the event tables"
-        href="/issues/EP-412"
+        href="https://example.com/issues/EP-412"
         age="2 h"
         meta={['EP-412']}
         chips={[{ label: 'api' }]}
@@ -17,7 +17,7 @@ export function Demo(): ReactElement {
       <KanbanCard
         id="EP-418"
         title="Point the search service at the cluster"
-        href="/issues/EP-418"
+        href="https://example.com/issues/EP-418"
         age="1 d"
         meta={['EP-418']}
         move="static"
@@ -25,7 +25,7 @@ export function Demo(): ReactElement {
       <KanbanCard
         id="EP-421"
         title="Validate row counts"
-        href="/issues/EP-421"
+        href="https://example.com/issues/EP-421"
         age="3 d"
         meta={['EP-421']}
         chips={[{ label: 'data' }]}

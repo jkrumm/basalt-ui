@@ -6,7 +6,7 @@ export function Demo(): ReactElement {
     <EmptyState
       title="No runs yet"
       cause="Start one from the CLI."
-      action={{ label: 'Open docs', href: '/docs' }}
+      action={{ label: 'Open docs', href: 'https://example.com/docs' }}
     />
   )
 }
