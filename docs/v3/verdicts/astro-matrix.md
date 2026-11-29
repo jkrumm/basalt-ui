@@ -61,7 +61,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 194.3 kB | 123.1 kB | 37.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 123.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 37.8 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 188.2 kB | 117.0 kB | 37.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 117.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 347.7 kB | 276.5 kB | 35.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 276.5 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 348.8 kB | 277.6 kB | 35.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 277.6 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 35.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 293.9 kB | 222.6 kB | 35.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 222.6 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 337.5 kB | 266.3 kB | 35.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 266.3 kB further (client:idle above the fold). |
@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | ui | 27 | 0 | 133.1 kB | 251.0 kB | 251.0 kB | 251.0 kB |
 | cards | 9 | 0 | 130.4 kB | 142.7 kB | 142.6 kB | 142.6 kB |
 | charts | 8 | 0 | 211.6 kB | 229.5 kB | 229.4 kB | 229.4 kB |
-| table | 4 | 0 | 348.0 kB | 361.5 kB | 361.4 kB | 361.4 kB |
+| table | 4 | 0 | 349.1 kB | 362.5 kB | 362.5 kB | 362.5 kB |
 | content | 9 | 0 | 274.7 kB | 281.4 kB | 281.3 kB | 281.3 kB |
 | page | 19 | 0 | 205.0 kB | 299.2 kB | 299.1 kB | 390.5 kB |
 | forms | 18 | 0 | 187.3 kB | 253.4 kB | 253.3 kB | 253.3 kB |
@@ -187,7 +187,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: the rich chart tooltip, the log right axis, colorBy lines, events, extremes and floating bars (Issue 3300): the chart core every chart island carries
 - sparkline: the mobile overlays (Issue 3207): Select, Menu, Combobox, Popover, DatePicker, the palette and the Dock present as a bottom sheet on a phone; the presenter hooks ship in every overlay island, and the Dock carries the sheet frame
 - band-strip: the rich chart tooltip, the log right axis, colorBy lines, events, extremes and floating bars (Issue 3300): the chart core every chart island carries
-- data-table: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
+- data-table: Issue 3613: c.cell, the own-cell seam (its sort, filter, reduce, group and export text), and the CellStack and CellMeta parts
 - static-table: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - table-toolbar: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - data-table-body: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
@@ -237,7 +237,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family ui: the mobile overlays (Issue 3207): Select, Menu, Combobox, Popover, DatePicker, the palette and the Dock present as a bottom sheet on a phone; the sheet is one lazy chunk and the presenter hooks ship in every ui island
 - family cards: phase.ts gains the settled-empty rule (settledEmpty, resolveFrame) every frame page imports; a few bytes on the form, cards and page families
 - family charts: the rich chart tooltip, the log right axis, colorBy lines, events, extremes and floating bars (Issue 3300): the chart core every chart island carries
-- family table: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
+- family table: Issue 3613: c.cell, the own-cell seam (its sort, filter, reduce, group and export text), and the CellStack and CellMeta parts
 - family content: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - family page: Issue 3616: the section column with its typed footer and the top layout's nav row and tools, on the declared @tanstack/react-hotkeys 0.27.4
 - family forms: the mobile overlays (Issue 3207): Select, Menu, Combobox, Popover, DatePicker, the palette and the Dock present as a bottom sheet on a phone; the sheet is one lazy chunk and the presenter hooks ship in every ui island
