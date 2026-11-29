@@ -176,7 +176,7 @@ export function ExprN90Scenario({ shotState, fixture }: ScenarioProps) {
           mono
           bodyRows={8}
           series={LEGEND}
-          focusItems={{
+          focus={{
             focus,
             holds: (row, d: Sample) => d.roomSteps.includes(row.key ?? ''),
           }}

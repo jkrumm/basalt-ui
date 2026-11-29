@@ -285,7 +285,7 @@ export function ExprN71Scenario({ shotState, fixture }: ScenarioProps) {
                       }))
                     : NO_ITEMS
                 }
-                focusItems={{
+                focus={{
                   focus: ratingFocus,
                   holds: (row, d) =>
                     row.key === 'final' ? d.kept : row.key === 'staging' ? !d.kept : false,
@@ -300,7 +300,7 @@ export function ExprN71Scenario({ shotState, fixture }: ScenarioProps) {
               subtitle="Photos, then the keeper share"
               phase={gearPhase}
               bodyRows={10}
-              focus={bodyFocus}
+              focus={{ focus: bodyFocus, id: (row) => row.key }}
               format={(n) => format.number(n)}
               items={gearReady ? gearItems(format, library.bodies) : NO_ITEMS}
             />
@@ -311,7 +311,7 @@ export function ExprN71Scenario({ shotState, fixture }: ScenarioProps) {
               bodyRows={10}
               format={(n) => format.number(n)}
               items={gearReady ? gearItems(format, library.lenses) : NO_ITEMS}
-              focusItems={{
+              focus={{
                 focus: bodyFocus,
                 holds: (row, body) => body.with.includes(row.label),
               }}

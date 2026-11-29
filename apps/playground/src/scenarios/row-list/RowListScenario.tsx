@@ -131,7 +131,7 @@ export function RowListScenario({ shotState }: ScenarioProps): ReactElement {
           lines={2}
           mono
           bodyRows={5}
-          focus={focus}
+          focus={{ focus, id: (item) => item.key ?? item.label }}
           phase={phase}
         />
         <RowList title="Ride windows" items={WINDOWS} mono bodyRows={5} phase={phase} />

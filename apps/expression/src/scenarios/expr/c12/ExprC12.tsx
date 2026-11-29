@@ -199,7 +199,7 @@ export function ExprC12Scenario({ shotState, fixture }: ScenarioProps) {
               value: m.week,
               parts: { [m.id]: m.week },
             }))}
-            focusSeries={{ focus, key: (row) => row.key ?? row.label }}
+            focus={{ focus, series: (row) => row.key ?? row.label }}
           />
         </div>
       </div>

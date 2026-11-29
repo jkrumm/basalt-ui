@@ -252,7 +252,7 @@ export function ExprN48Scenario({ shotState, fixture }: ScenarioProps) {
             items={months}
             bodyRows={10}
             format={(h) => `${f.number(h, { maximumFractionDigits: 1 })} h`}
-            focusItems={{ focus, holds: (row, s) => String(s.month) === row.key }}
+            focus={{ focus, holds: (row, s) => String(s.month) === row.key }}
           />
           <DataPanel
             title="Sessions"
@@ -265,7 +265,7 @@ export function ExprN48Scenario({ shotState, fixture }: ScenarioProps) {
                 table={table}
                 height="fill"
                 virtual={VirtualList}
-                focusItems={{ focus, holds: (row, s) => s.id === row.id }}
+                focus={{ focus, holds: (row, s) => s.id === row.id }}
               />
             )}
           />

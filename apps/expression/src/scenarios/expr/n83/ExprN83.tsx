@@ -267,7 +267,7 @@ export function ExprN83Scenario({ shotState, fixture }: ScenarioProps) {
             empty={none ? { cause: 'No day of the week to rank until usage lands.' } : null}
             items={dayItems}
             format={(v) => (priced ? text(f, measure, v) : '—')}
-            focusItems={{ focus, holds: (row, c) => c.weekday === row.label }}
+            focus={{ focus, holds: (row, c) => c.weekday === row.label }}
           />
           <BarList
             bodyRows={4}
@@ -278,7 +278,7 @@ export function ExprN83Scenario({ shotState, fixture }: ScenarioProps) {
             empty={none ? { cause: 'No time of day to rank without a first run.' } : null}
             items={partItems}
             format={(v) => (priced ? text(f, measure, v) : '—')}
-            focusItems={{
+            focus={{
               focus,
               holds: (row, c) =>
                 PARTS.some((p) => p.label === row.label && within(c, p.from, p.to)),

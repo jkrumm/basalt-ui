@@ -273,7 +273,7 @@ export function ExprN52Scenario({ shotState, fixture }: ScenarioProps) {
             empty={billsEmpty(shotState, month.bills.length)}
             bodySize={{ rows: 6 }}
             body={() => (
-              <DataTable table={table} focusItems={{ focus, holds: (b, d) => d.day === b.day }} />
+              <DataTable table={table} focus={{ focus, holds: (b, d) => d.day === b.day }} />
             )}
           />
           <ChartCard

@@ -237,7 +237,7 @@ export function ExprN49Scenario({ shotState, fixture }: ScenarioProps) {
             items={owners}
             series={OWNER_SERIES}
             bodyRows={OWNER_ROWS}
-            focusItems={{
+            focus={{
               focus,
               holds: (row, p: WikiPage) => p.stale && p.ownerName === row.label,
             }}

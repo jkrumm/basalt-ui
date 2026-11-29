@@ -191,7 +191,7 @@ export function ExprN54Scenario({ shotState, fixture }: ScenarioProps) {
           bodyRows={8}
           format={f.number}
           series={SERIES}
-          focusItems={{ focus, holds: (row, c) => c.source === row.key }}
+          focus={{ focus, holds: (row, c) => c.source === row.key }}
           items={s.rows.map((r) => ({
             key: r.id,
             label: r.name,

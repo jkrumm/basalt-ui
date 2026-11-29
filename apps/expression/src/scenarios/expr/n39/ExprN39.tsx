@@ -188,7 +188,7 @@ export function ExprN39Scenario({ shotState, fixture }: ScenarioProps) {
         <Inset>
           <DataTable
             table={table}
-            focusItems={{
+            focus={{
               focus,
               holds: (n, h) =>
                 h.at.getTime() >= n.from.getTime() && h.at.getTime() < n.to.getTime(),

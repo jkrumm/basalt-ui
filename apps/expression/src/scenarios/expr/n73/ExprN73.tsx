@@ -242,7 +242,7 @@ export function ExprN73Scenario({ shotState, fixture }: ScenarioProps) {
               <DataTable
                 table={table}
                 height="fill"
-                focusItems={{ focus, holds: (row, s) => row.step === s.step }}
+                focus={{ focus, holds: (row, s) => row.step === s.step }}
               />
             )}
           />

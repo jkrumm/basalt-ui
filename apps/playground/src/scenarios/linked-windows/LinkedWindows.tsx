@@ -1,6 +1,6 @@
 /**
  * A table of windows beside an hourly chart (contract (a) of expression cycle 9): each window row holds the
- * run of hours it spans through `DataTable focusItems`, so pointing at a row or stepping onto it
+ * run of hours it spans through `DataTable focus={{ focus, holds }}`, so pointing at a row or stepping onto it
  * holds the run, the chart draws it as one x band and the live region says the window.
  */
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
@@ -101,7 +101,7 @@ export function LinkedWindowsScenario({ shotState }: ScenarioProps) {
         <div data-shot="windows">
           <DataTable
             table={table}
-            focusItems={{ focus, holds: (w, d) => d.h >= w.from && d.h <= w.to }}
+            focus={{ focus, holds: (w, d) => d.h >= w.from && d.h <= w.to }}
           />
         </div>
       </Section>

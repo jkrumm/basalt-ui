@@ -231,7 +231,7 @@ export function ExprN88Scenario({ shotState, fixture }: ScenarioProps) {
             phase={phase}
             empty={empty}
             bodySize={{ rows: 3 }}
-            body={() => <DataTable table={table} focusSeries={{ focus, key: (r) => r.key }} />}
+            body={() => <DataTable table={table} focus={{ focus, series: (r) => r.key }} />}
           />
         </div>
         <BarList
@@ -252,7 +252,7 @@ export function ExprN88Scenario({ shotState, fixture }: ScenarioProps) {
               : []
           }
           format={(v) => f.money(v, 'USD')}
-          focusItems={{ focus, holds: (row, d) => idDay.get(row.key ?? '') === d.day }}
+          focus={{ focus, holds: (row, d) => idDay.get(row.key ?? '') === d.day }}
         />
       </div>
     </Page>

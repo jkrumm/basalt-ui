@@ -182,7 +182,7 @@ export function ExprN79Scenario({ shotState, fixture }: ScenarioProps) {
             phase={phase()}
             empty={!empty ? null : { cause: 'Nothing to compare until two weeks have closed.' }}
             bodySize={{ rows: CLASS_KEYS.length + 1 }}
-            body={() => <DataTable table={table} focusSeries={{ focus, key: (r) => r.id }} />}
+            body={() => <DataTable table={table} focus={{ focus, series: (r) => r.id }} />}
           />
           <ChartCard
             title="Totals"

@@ -161,7 +161,7 @@ export function ExprN98Scenario({ shotState, fixture }: ScenarioProps) {
             subtitle="In the chart's order"
             phase={phase}
             empty={idle ? { cause: '\u2014' } : null}
-            focus={focus}
+            focus={{ focus, id: (m) => m.name }}
             bodyRows={5}
             format={(v) => f.money(v, 'USD')}
             items={models.map((m) => ({

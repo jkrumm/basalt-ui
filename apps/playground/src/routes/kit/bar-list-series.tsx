@@ -35,7 +35,7 @@ const MODEL_OF = new Map<string, string>(Object.entries(FIRST_TRY))
 /**
  * A router week (demo/router-week) through the shipped join: a `BarList` of request kinds
  * beside hourly bars stacked by the model tried first. Each kind stands for its first-try model,
- * so `focusSeries` joins the list to the chart with no adapter, and the chart takes the phone
+ * so `focus={{ focus, series }}` joins the list to the chart with no adapter, and the chart takes the phone
  * height that keeps its axis readable at 390 (`height="tall"`).
  */
 function BarListSeriesRoute(): ReactElement {
@@ -108,7 +108,7 @@ function BarListSeriesRoute(): ReactElement {
         subtitle="Requests by kind; a kind stands for the model tried first"
         phase={phase}
         bodyRows={4}
-        focusSeries={{ focus, key: (row) => MODEL_OF.get(row.key ?? '') ?? '' }}
+        focus={{ focus, series: (row) => MODEL_OF.get(row.key ?? '') ?? '' }}
         series={MODELS.map((model) => ({
           key: model,
           label: MODEL_NAMES[model],
