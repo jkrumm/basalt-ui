@@ -29,3 +29,5 @@ export function shardLine(shard: Shard | null, ran: number, total: number): stri
   const label = shard === null ? '1/1' : `${shard.index}/${shard.count}`
   return `matrix-shard ${label} ran=${ran} total=${total}`
 }
+
+// ci-3609 throwaway: matrix harness changed
