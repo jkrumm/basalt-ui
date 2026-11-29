@@ -317,6 +317,9 @@ export function usePeek<const K extends PeekKinds>({
     return () => document.removeEventListener('click', onClick, true)
   }, [router])
 
+  // Escape dismisses a layer, not a command, so it is not a chord of the one binding path
+  // (`shell/commands/bindings.ts`, on `@tanstack/react-hotkeys`, a peer `./router` does not take):
+  // it must yield to an open popup and leave a field first, which a chord registry does not order.
   useEffect(() => {
     if (!live) return undefined
     const onKey = (event: KeyboardEvent): void => {
