@@ -11,5 +11,6 @@
   "Waterfall",
   "chartCursor",
   "chartLabels",
-  "useChartFocus"
+  "useChartFocus",
+  "useFocusScope"
 ]
