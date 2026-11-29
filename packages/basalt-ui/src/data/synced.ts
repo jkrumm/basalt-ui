@@ -71,7 +71,8 @@ export type SyncedState<T extends object> = {
   field<K extends keyof T>(k: K): SyncedField<T[K]>
   /**
    * Loads the server value into `client` for the current owner: a route loader awaits it, so a
-   * device with no mirror paints the server value, never `initial`.
+   * device with no mirror paints the server value, never `initial`. It never rejects, and offline
+   * it returns at once: the page then shows the mirror or `initial` until the hook's load lands.
    */
   preload(client: QueryClient): Promise<void>
 }
@@ -196,11 +197,20 @@ export function createSyncedState<T extends object>(o: SyncedStateOptions<T>): S
   async function preload(client: QueryClient): Promise<void> {
     const owner = o.owner()
     if (owner === null) return
+    // Offline, a query pauses until the network returns: the loader would hold the route that long.
+    if (!onlineManager.isOnline()) return
     const session = sessionFor(client, owner)
-    // The freshness class's staleTime holds: a loader that runs again inside it fetches nothing.
-    await client.query(
-      liveQuery({ queryKey: queryKeyOf(owner), queryFn: () => session.load() }, freshnessOf(owner)),
-    )
+    try {
+      // The freshness class's staleTime holds: a loader that runs again inside it fetches nothing.
+      await client.query(
+        liveQuery(
+          { queryKey: queryKeyOf(owner), queryFn: () => session.load() },
+          freshnessOf(owner),
+        ),
+      )
+    } catch {
+      // A failed load never fails the route: the page shows the mirror or `initial`, the hook retries.
+    }
   }
 
   const fields = new Map<keyof T, unknown>()
