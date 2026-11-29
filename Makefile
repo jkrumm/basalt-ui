@@ -14,7 +14,8 @@ SLOT_PROJECT = basalt-ui
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "$(SLOT_PROJECT) $(1)" --,)
 # A browser step that has failed once is a slot minute spent for nothing: where the steps run in a slot (`factory`
 # installed) they stop at the first failing test, as the unit suite stops at its first failing process
-# (scripts/unit-test.ts). CI has no `factory`, runs the same files through its own steps and reports every failure.
+# (scripts/unit-test.ts). CI has no `factory` and runs the same files through its own steps: a master run reports every job's failures,
+# a pull-request run cancels its other jobs at the first red one.
 bail = $(if $(shell command -v factory 2>/dev/null),--bail,)
 
 # The local gate: the validation CI runs (.github/workflows/ci.yml), all in one target. Builds FIRST

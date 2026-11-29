@@ -48,7 +48,7 @@ test. A failed run therefore shows the first failure, not all of them: fix it an
 `quality-matrix-fast` also remember what failed (`scripts/failed-first.ts`, `node_modules/.cache/failed-<step>.json`): the
 next run puts the failed test files first, or runs the failed routes alone before the rest, so a fix that is not whole fails
 in seconds instead of at the late test that took minutes to reach; a green run forgets. CI runs its own steps, never
-passes `--bail` and reports every failure. A passing run runs the same files either way.
+passes `--bail`: within a job it reports every failure, and a master or dispatch run reports every job's, while a pull-request run cancels its other jobs at the first red one, so its list may be incomplete. A passing run runs the same files either way.
 
 The step may run off the mini (`project.yaml` `steps.unit`): the factory's step host builds `tools/step-image/Dockerfile`
 (Ubuntu 24.04, bun, the `.nvmrc` Node, Chrome) and runs `make test` in it with the build output carried in. There the
