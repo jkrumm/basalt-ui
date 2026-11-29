@@ -41,12 +41,20 @@ const STEP_DAYS: readonly string[] = DAYS.filter((_, i) => i % 3 === 0)
 const stepCol = (day: string): string => (STEP_DAYS.includes(day) ? formatCol(day) : '')
 
 const STATES: readonly HeatmapState<CellState>[] = [
-  { key: 'clean', label: 'Clean', color: alpha(BASALT.inkMuted, 0.32) },
-  { key: 'idle', label: 'No deploy', color: alpha(BASALT.inkFaint, 0.07) },
+  {
+    key: 'clean',
+    label: 'Clean',
+    color: { light: alpha(BASALT.inkMuted, 0.32), dark: alpha(BASALT.inkMuted, 0.32) },
+  },
+  {
+    key: 'idle',
+    label: 'No deploy',
+    color: { light: alpha(BASALT.inkFaint, 0.07), dark: alpha(BASALT.inkFaint, 0.07) },
+  },
   {
     key: 'unseen',
     label: 'Past the cap',
-    color: alpha(BASALT.inkMuted, 0.16),
+    color: { light: alpha(BASALT.inkMuted, 0.16), dark: alpha(BASALT.inkMuted, 0.16) },
     note: 'web before 10 Nov',
   },
 ]
@@ -221,22 +229,21 @@ export function ExprN77Scenario({ shotState, fixture }: ScenarioProps) {
               label="Count by app and day, one cell each"
               data={cells}
               height={box.height}
-              rows={heatRows}
-              cols={DAYS}
-              getRow={getRow}
-              getCol={getCol}
-              getValue={getValue}
+              y={{ order: heatRows, value: getRow, format: appName }}
+              x={{
+                order: DAYS,
+                value: getCol,
+                format: narrow ? stepCol : formatCol,
+                ticks: narrow ? STEP_DAYS : DAYS,
+              }}
+              value={getValue}
               getState={getState}
               states={STATES}
               annotate={annotate}
-              color={BASALT.bad}
+              color={{ light: BASALT.bad, dark: BASALT.bad }}
               domain={DOMAIN}
-              formatRow={appName}
-              formatCol={narrow ? stepCol : formatCol}
-              formatValue={formatCount}
-              formatLegend={formatCount}
-              tickCols={narrow ? STEP_DAYS : DAYS}
-              legend={{ label: 'Jobs per cell, the top color from 4' }}
+              format={formatCount}
+              legend={{ label: 'Jobs per cell, the top color from 4', format: formatCount }}
               tooltip={false}
               focus={focus}
             />

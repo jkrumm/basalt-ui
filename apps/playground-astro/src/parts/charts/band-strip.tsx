@@ -16,12 +16,27 @@ export function Demo(): ReactElement {
       <BandStrip
         label="Uptime per day"
         data={DAYS}
-        x={(d) => d.t}
+        x={{ value: (d) => d.t }}
         height={64}
         states={[
-          { key: 'up', label: 'Up', color: BASALT.good, tone: 'good' },
-          { key: 'degraded', label: 'Degraded', color: BASALT.warn, tone: 'warn' },
-          { key: 'down', label: 'Down', color: BASALT.bad, tone: 'bad' },
+          {
+            key: 'up',
+            label: 'Up',
+            color: { light: BASALT.good, dark: BASALT.good },
+            tone: 'good',
+          },
+          {
+            key: 'degraded',
+            label: 'Degraded',
+            color: { light: BASALT.warn, dark: BASALT.warn },
+            tone: 'warn',
+          },
+          {
+            key: 'down',
+            label: 'Down',
+            color: { light: BASALT.bad, dark: BASALT.bad },
+            tone: 'bad',
+          },
         ]}
         getBand={(d) => ({ state: d.up })}
       />

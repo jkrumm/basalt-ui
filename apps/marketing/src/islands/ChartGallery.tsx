@@ -163,16 +163,12 @@ export function ChartGallery(): ReactElement {
           <Heatmap<Cell>
             label="Deploy failure rate by weekday and hour"
             data={FAILURES}
-            getRow={(d) => d.day}
-            getCol={(d) => d.hour}
-            getValue={(d) => d.rate}
-            rows={WEEKDAYS}
-            cols={HOURS}
-            color="var(--basalt-bad)"
-            formatValue={(v) => `${v.toFixed(1)}%`}
-            formatLegend={(v) => `${v.toFixed(0)}%`}
-            legend={{ label: "Failure rate" }}
-            tickCols={["00", "06", "12", "18"]}
+            y={{ value: (d) => d.day, order: WEEKDAYS }}
+            x={{ value: (d) => d.hour, order: HOURS, ticks: ["00", "06", "12", "18"] }}
+            value={(d) => d.rate}
+            color={{ light: "var(--basalt-bad)", dark: "var(--basalt-bad)" }}
+            format={(v) => `${v.toFixed(1)}%`}
+            legend={{ label: "Failure rate", format: (v) => `${v.toFixed(0)}%` }}
             height={box.height}
           />
         )}

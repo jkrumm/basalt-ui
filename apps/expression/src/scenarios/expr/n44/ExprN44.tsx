@@ -268,22 +268,16 @@ export function ExprN44Scenario({ shotState, fixture }: ScenarioProps) {
                 <Heatmap
                   label="Rain rate in each 2 km cell around your spot"
                   data={frame.cells}
-                  getRow={cellRow}
-                  getCol={cellCol}
-                  getValue={cellRate}
-                  rows={ROW_KEYS}
-                  cols={COL_KEYS}
-                  color={BASALT.brand}
+                  y={{ value: cellRow, order: ROW_KEYS, format: rowLabel }}
+                  x={{ value: cellCol, order: COL_KEYS, format: colLabel, ticks: TICK_COLS }}
+                  value={cellRate}
+                  color={{ light: BASALT.brand, dark: BASALT.brand }}
                   domain={[0, MAP_TOP]}
-                  formatValue={(v) => `${rate(v)} mm/h`}
-                  formatLegend={(v) => (v >= MAP_TOP ? `${v}+` : String(v))}
-                  formatRow={rowLabel}
-                  formatCol={colLabel}
-                  tickCols={TICK_COLS}
-                  legend={{ label: 'mm/h' }}
+                  format={(v) => `${rate(v)} mm/h`}
+                  legend={{ label: 'mm/h', format: (v) => (v >= MAP_TOP ? `${v}+` : String(v)) }}
                   annotate={cellMark}
                   tooltip={{ valueLabel: 'Rain' }}
-                  matchHeight
+                  height="fill"
                 />
               )}
             />

@@ -164,15 +164,16 @@ export function ExprN54Scenario({ shotState, fixture }: ScenarioProps) {
               height={box.height}
               focus={focus}
               tooltip={false}
-              getRow={(c) => c.name}
-              getCol={(c) => c.day}
-              getValue={(c) => c.count}
-              rows={s.rows.map((r) => r.name)}
-              cols={s.cells.filter((c) => c.source === s.rows[0]?.id).map((c) => c.day)}
-              color={BASALT.ink}
+              y={{ value: (c) => c.name, order: s.rows.map((r) => r.name) }}
+              x={{
+                value: (c) => c.day,
+                order: s.cells.filter((c) => c.source === s.rows[0]?.id).map((c) => c.day),
+                format: (day) => dayName(Date.parse(day)),
+                ticks: TICK_DAYS,
+              }}
+              value={(c) => c.count}
+              color={{ light: BASALT.ink, dark: BASALT.ink }}
               domain={[0, Math.max(s.max, 1)]}
-              formatCol={(day) => dayName(Date.parse(day))}
-              tickCols={TICK_DAYS}
               annotate={(c) =>
                 c.usual > 0 && c.count >= 10 && c.count >= 2.5 * c.usual
                   ? `${Math.round(c.count / c.usual)}x`

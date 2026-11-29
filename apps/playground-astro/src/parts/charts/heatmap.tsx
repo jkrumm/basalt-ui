@@ -20,12 +20,10 @@ export function Demo(): ReactElement {
       <Heatmap
         label="Kilometres per route and weekday"
         data={CELLS}
-        getRow={getRow}
-        getCol={getCol}
-        getValue={getValue}
-        rows={ROUTES}
-        cols={DAYS}
-        color={BASALT.brand}
+        y={{ value: getRow, order: ROUTES }}
+        x={{ value: getCol, order: DAYS }}
+        value={getValue}
+        color={{ light: BASALT.brand, dark: BASALT.brand }}
         domain={[0, 12]}
         height={220}
       />

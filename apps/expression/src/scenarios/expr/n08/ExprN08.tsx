@@ -49,7 +49,7 @@ const FILL: Record<Verdict, string> = {
 const STATES: readonly HeatmapState<Verdict>[] = VERDICTS.map((key) => ({
   key,
   label: WORD[key],
-  color: FILL[key],
+  color: { light: FILL[key], dark: FILL[key] },
   glyph: '',
 }))
 
@@ -157,20 +157,20 @@ export function ExprN08Scenario({ shotState, fixture }: ScenarioProps): ReactEle
           <Heatmap
             label="Verdict for each pairing of recovery and planned load, with the past days behind it"
             data={plan.pairings}
-            rows={RECOVERIES}
-            cols={LOADS}
-            getRow={(p) => p.recovery}
-            getCol={(p) => p.load}
-            getValue={(p) => p.days}
+            y={{
+              order: RECOVERIES,
+              value: (p) => p.recovery,
+              format: (r) => `${capital(r)} recovery`,
+            }}
+            x={{ order: LOADS, value: (p) => p.load, format: capital }}
+            value={(p) => p.days}
             getState={(p) => p.verdict}
             states={STATES}
-            formatRow={(r) => `${capital(r)} recovery`}
-            formatCol={capital}
             tooltip={false}
             legend={false}
             annotate={(p) => cellText(p, p === today)}
             focus={focus}
-            matchHeight
+            height="fill"
           />
         )}
       />

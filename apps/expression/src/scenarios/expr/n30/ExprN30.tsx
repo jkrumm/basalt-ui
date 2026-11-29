@@ -116,20 +116,17 @@ function DirectionCard(props: {
         <Heatmap
           label={DIRECTIONS[dir].label}
           data={cells}
-          matchHeight
-          getRow={(d) => d.day}
-          getCol={(d) => d.hour}
-          getValue={(d) => pctOf(d, dir)}
-          rows={DAYS}
-          cols={HOURS}
+          height="fill"
+          y={{ value: (d) => d.day, order: DAYS }}
+          x={{ value: (d) => d.hour, order: HOURS }}
+          value={(d) => pctOf(d, dir)}
           domain={[0, 100]}
-          color={BASALT.brand}
-          formatValue={(v) => f.percent(v / 100)}
-          formatLegend={(v) => f.percent(v / 100)}
+          color={{ light: BASALT.brand, dark: BASALT.brand }}
+          format={(v) => f.percent(v / 100)}
           getState={(d) => cellState(d, dir)}
           states={CELL_STATES}
           annotate={(d) => (d === peak ? '▲' : pctOf(d, dir) === 0 ? '0' : null)}
-          legend={{ label: 'Share of the contracted rate' }}
+          legend={{ label: 'Share of the contracted rate', format: (v) => f.percent(v / 100) }}
           tooltip={false}
           focus={focus}
         />
