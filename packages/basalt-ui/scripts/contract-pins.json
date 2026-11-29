@@ -6,7 +6,7 @@
   "packages/basalt-ui/scripts/export-surface/data.json": "3a3a4b4278e15458c6d86f1957fbe303da3738368e65cb5e4975262c5fee3440",
   "packages/basalt-ui/scripts/export-surface/page.json": "8c2f1315da9ec00a6fb48686e92da816b040c8cb9f8d52253e2c8a11a3b408dd",
   "packages/basalt-ui/scripts/export-surface/router.json": "ef955c20de48b1f8b74b092232edfdb152c3e160a921fc261ccbda0ba2cb217f",
-  "packages/basalt-ui/scripts/export-surface/table.json": "52ace5f46478e6b0c00039eeec9ca027630006da844a4a555b1c0a3323eb1b73",
+  "packages/basalt-ui/scripts/export-surface/table.json": "eabd3cd654954a7dd9e6f4567224923c3fcad4ef78db4bfb7eed80e37c91f035",
   "packages/basalt-ui/src/ai/contract.ts": "0b5edbbf9cefa4ac9e6f88ae72df3ed75a1af1e7ce19fc4e7460100f639d669c",
   "packages/basalt-ui/src/cards/contract.ts": "5db83ac70e2d30902deedfca6179653223596895233eaef3fa1494074811110c",
   "packages/basalt-ui/src/charts/contract.ts": "c7a974552bc37eabff833e62fa96b369cd59eeb9bf83a9d1a1e9ccc4d7f35035",
@@ -17,6 +17,6 @@
   "packages/basalt-ui/src/router/index.ts": "a441a2ae0789dbf1a8962d3cafe5fa0424c5e75c630cc8ab3f04c3dcae2b83b3",
   "packages/basalt-ui/src/shell/contract.ts": "add0abdce9da6d5590682b4229cdf41c97b32cb865378a73d9854160ee8763f1",
   "packages/basalt-ui/src/shell/index.ts": "af671bb98186e03cf3f2838d79bbb0b3d44d575ca9530ee31a1d24730de1b811",
-  "packages/basalt-ui/src/table/contract.ts": "5cb7e61ea369a066e13b4c1a539d725d3ceee8f3a9890ee00c0baabceb44c728",
+  "packages/basalt-ui/src/table/contract.ts": "fc932053875c18b5f79c52ddd3daa3e9b33921001973df2900e5eceae0c7b6f2",
   "packages/basalt-ui/src/ui/slots.ts": "a3dd65a540b42bed802cd92bed66c3c4d6aad27b1e61c5981315105a46814561"
 }

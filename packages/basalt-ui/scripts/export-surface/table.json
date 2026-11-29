@@ -1,5 +1,7 @@
 [
   "BulkBar",
+  "CellMeta",
+  "CellStack",
   "DataTable",
   "DataTableBody",
   "TablePager",
