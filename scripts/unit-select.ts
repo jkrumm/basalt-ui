@@ -2,8 +2,8 @@
 /**
  * Which unit tests a branch has to run locally ('make test-fast', the unit step of 'make check-fast').
  *
- * The unit suite is ~590 files; CI runs all of it on every pull request head, and 'make merge-guard' refuses a head
- * without that green run. So the local step only has to answer "did what this branch touched break the tests that
+ * The unit suite is ~590 files; master's CI run runs all of it, a pull request's CI run runs this selection ('scripts/unit-test.ts
+ * --changed'), and 'make merge-guard' refuses a head without that green run. So the step only has to answer "did what this branch touched break the tests that
  * reach it", and it answers with two sets:
  *
  *   - the files 'bun test --changed=<merge base>' picks: bun's own module graph, the tests that import (directly or
@@ -22,8 +22,8 @@
  * they spawn are not imports.
  *
  * A change the graph cannot place (a dependency bump, the compiler config, the test preload, the unit scripts)
- * selects the whole suite. A test that covers code the branch did not touch fails in CI, not here: that is the price
- * of the speed and the reason CI keeps the full suite.
+ * selects the whole suite. A test that covers code the branch did not touch fails in master's next full CI run, not here: that is
+ * the price of the speed and the reason master keeps the full suite.
  *
  * Usage: 'bun scripts/unit-select.ts [--base <ref>]' prints the always-on files one per line on stdout, or 'all',
  * and the reasons on stderr. 'scripts/unit-test.ts --changed' is the caller.

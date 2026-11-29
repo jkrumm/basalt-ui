@@ -17,7 +17,8 @@
  *
  * 'bun scripts/unit-test.ts --changed [--base <ref>]' (`make test-fast`, the unit step of `make check-fast`) runs the
  * files the branch's changes reach instead of the suite: the always-on files of scripts/unit-select.ts whole, every
- * other file through `bun test --changed=<merge base>`, bun's module graph. CI and `make check` run the whole suite.
+ * other file through `bun test --changed=<merge base>`, bun's module graph. A pull request's CI run does the same; master's CI run and
+ * `make check` run the whole suite.
  *
  * The file list is bun's own rule (`*.test.*`, `*_test.*`, `*.spec.*`, `*_spec.*`, no dot directories, no
  * node_modules) minus the bunfig's `pathIgnorePatterns`, so a new test file is picked up without a list to edit.
@@ -96,7 +97,7 @@ if (changedFlag > -1) {
     mergeBase = since.mergeBase
     always = new Set(selection.always)
     console.log(
-      `unit-select: ${always.size} of ${all.length} files run whole, the rest through bun test --changed (CI runs the full suite)`,
+      `unit-select: ${always.size} of ${all.length} files run whole, the rest through bun test --changed (master's CI run runs the full suite)`,
     )
   }
 }
