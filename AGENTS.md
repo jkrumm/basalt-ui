@@ -162,7 +162,7 @@ fails a mixed staging set.
 
 ## Release Process
 
-One channel: `master` publishes to npm `latest`. Release only through `make release`, never by dispatching the release workflow by hand, and never queue a release unasked. Before a release, Read `docs/release.md`: the dry run, the version gate and the registry poll.
+One channel: `master` publishes to npm `latest`. Release only through `make release`, never by dispatching the release workflow by hand, and never queue a release unasked. Before a release, write its notes with the `release-notes` skill and Read `docs/release.md`: the notes check, the dry run, the version gate and the registry poll.
 
 ```bash
 make release-dry   # preview only
