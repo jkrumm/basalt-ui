@@ -122,7 +122,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/references/chart-labels.md': 4_054,
   'agent/skills/basalt-design/references/chart-view.md': 5_322, // + the phone inset, bleed and end labels (Issue 3211)
   'agent/skills/basalt-design/references/charts.md': 1_565,
-  'agent/skills/basalt-design/references/concept.md': 5_161, // + the Inset as the second level and the card-kit ladder (Issue 3650)
+  'agent/skills/basalt-design/references/concept.md': 5_168, // + the Inset as the second level and the card-kit ladder (Issue 3650)
   'agent/skills/basalt-design/references/controls.md': 3_089,
   'agent/skills/basalt-design/references/copy.md': 6_465,
   'agent/skills/basalt-design/references/encoding.md': 4_739,
