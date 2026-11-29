@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
-import type { NavTarget, Tone } from '../core/ports'
+import type { Tone, LinkHref } from '../core/ports'
 import { Lozenge } from '../ui/badge'
 import { Card } from '../ui/card'
 import { EntityTitle } from '../ui/entity'
@@ -39,7 +39,7 @@ type RelationshipBase = {
   /** The record's face; `{}` draws its initials. */
   avatar?: EntityAvatar
   /** The record's page. A plain click opens the record surface when the app's `usePeek` declares the kind, else it navigates. */
-  href: string | NavTarget
+  href: LinkHref
   /** Names the link for assistive technology. Default `Open <title>`. */
   linkLabel?: string
   facts?: RelationshipFacts
@@ -75,7 +75,7 @@ export type RelationshipCardProps = RelationshipBase &
  *     avatar={{ shape: 'object' }}
  *     relation="Fasteners"
  *     facts={[{ label: 'On hand', value: '1,200' }, { label: 'Next delivery', value: 'Dec 4' }]}
- *     href="/parts/m8-bolt"
+ *     href={navTarget(linkOptions({ to: '/parts/$id', params: { id: 'm8-bolt' } }))}
  *   />
  * </CardGrid>
  */

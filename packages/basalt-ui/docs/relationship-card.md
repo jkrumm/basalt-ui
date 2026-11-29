@@ -22,7 +22,7 @@ RelationshipCard({ title, subtitle, avatar, href, linkLabel, facts, relation, st
   title: string  // The linked record's name
   subtitle?: string  // One muted line under the name: a type, a domain
   avatar?: EntityAvatar  // The record's face; `{}` draws its initials
-  href: string | NavTarget  // The record's page
+  href: LinkHref  // The record's page
   linkLabel?: string  // Names the link for assistive technology
   facts?: RelationshipFacts
   relation?: string  // What the linked record is to this one: `Signer`, `Sole source`
@@ -31,7 +31,7 @@ RelationshipCard({ title, subtitle, avatar, href, linkLabel, facts, relation, st
 
 `RelationshipCardProps` import from `basalt-ui/cards`: `import type { RelationshipCardProps } from 'basalt-ui/cards'`.
 
-`NavTarget` import from `basalt-ui`: `import type { NavTarget } from 'basalt-ui'`.
+`LinkHref` import from `basalt-ui`: `import type { LinkHref } from 'basalt-ui'`.
 
 ## Example
 
@@ -42,7 +42,7 @@ RelationshipCard({ title, subtitle, avatar, href, linkLabel, facts, relation, st
     avatar={{ shape: 'object' }}
     relation="Fasteners"
     facts={[{ label: 'On hand', value: '1,200' }, { label: 'Next delivery', value: 'Dec 4' }]}
-    href="/parts/m8-bolt"
+    href={navTarget(linkOptions({ to: '/parts/$id', params: { id: 'm8-bolt' } }))}
   />
 </CardGrid>
 ```

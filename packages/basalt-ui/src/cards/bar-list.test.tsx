@@ -152,13 +152,13 @@ describe('BarList rows as targets', () => {
     const onClick = mock(() => undefined)
     const { container, getAllByRole, queryAllByRole } = draw({
       items: [
-        { label: 'argo', value: 3, href: '/argo' },
+        { label: 'argo', value: 3, href: 'https://example.com/argo' },
         { label: 'rb', value: 2, onClick },
         { label: 'plain', value: 1 },
       ],
     })
     expect(getAllByRole('link')).toHaveLength(1)
-    expect(getAllByRole('link')[0]?.getAttribute('href')).toBe('/argo')
+    expect(getAllByRole('link')[0]?.getAttribute('href')).toBe('https://example.com/argo')
     expect(getAllByRole('button')).toHaveLength(1)
     fireEvent.click(getAllByRole('button')[0]!)
     expect(onClick).toHaveBeenCalledTimes(1)

@@ -19,7 +19,17 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+} from '@tanstack/react-router'
 import { seedPlan } from '../../src/cli/init/router-seeds'
+import { BasaltProvider } from '../../src/core/provider'
+import { routerDefaults } from '../../src/router/defaults'
+import { navTarget } from '../support/router-nav'
 import { cleanupTrees, makeTree, runCheck } from '../../src/cli/doctor/fixture.test'
 
 afterEach(cleanupTrees)
@@ -232,10 +242,10 @@ describe('router templates', () => {
   })
 
   test('the missing screen takes its message and link from notFound data, else links home', async () => {
-    const src = filled('_app-missing.tpl').replace(
-      "'basalt-ui/page'",
-      JSON.stringify(join(pkgRoot, 'src/page/index')),
-    )
+    // The scaffold's targets and the adapter that opens them come from the same source build.
+    const src = filled('_app-missing.tpl')
+      .replace("'basalt-ui/page'", JSON.stringify(join(pkgRoot, 'src/page/index')))
+      .replace("'basalt-ui/router'", JSON.stringify(join(pkgRoot, 'src/router/index')))
     const dir = mkdtempSync(join(pkgRoot, 'tests/agent/.missing-'))
     try {
       const file = join(dir, 'route-missing.tsx')
@@ -243,8 +253,26 @@ describe('router templates', () => {
       const { RouteMissing } = (await import(file)) as {
         RouteMissing: (props: Record<string, unknown>) => ReactElement
       }
-      const { render, cleanup } = await import('@testing-library/react')
-      const shown = render(createElement(RouteMissing, {}))
+      const { render, cleanup, findByText } = await import('@testing-library/react')
+      // The links are route targets: they draw an href under the router's link, as in an app.
+      const inRouter = async (props: Record<string, unknown>) => {
+        const root = createRootRoute({ component: () => createElement(RouteMissing, props) })
+        const leaf = (path: string) => createRoute({ getParentRoute: () => root, path })
+        const router = createRouter({
+          routeTree: root.addChildren([leaf('/'), leaf('/runs')]),
+          history: createMemoryHistory({ initialEntries: ['/'] }),
+        })
+        const view = render(
+          createElement(
+            BasaltProvider,
+            { link: routerDefaults().link },
+            createElement(RouterProvider, { router }),
+          ),
+        )
+        await findByText(view.container, 'Not found')
+        return view
+      }
+      const shown = await inRouter({})
       expect(shown.container.textContent).toContain('This address does not match any page.')
       expect(shown.container.querySelector('a')?.getAttribute('href')).toBe('/')
       // The screen names itself once, like every page: one h1.
@@ -252,10 +280,11 @@ describe('router templates', () => {
         'Not found',
       ])
       cleanup()
-      const data = { message: 'No run "r9".', link: { to: '/runs', label: 'All runs' } }
-      const named = render(
-        createElement(RouteMissing, { data, isNotFound: true, routeId: '__root__' }),
-      )
+      const data = {
+        message: 'No run "r9".',
+        link: { to: navTarget({ to: '/runs' }), label: 'All runs' },
+      }
+      const named = await inRouter({ data, isNotFound: true, routeId: '__root__' })
       expect(named.container.textContent).toContain('No run "r9".')
       const link = named.container.querySelector('a')
       expect(link?.getAttribute('href')).toBe('/runs')
@@ -270,8 +299,8 @@ describe('router templates', () => {
     const src = filled('_app-error.tpl')
       .replace("'basalt-ui/page'", JSON.stringify(join(pkgRoot, 'src/page/index')))
       .replace(
-        "import { useRouter } from '@tanstack/react-router'",
-        'const useRouter = () => ({ invalidate: async () => {} })',
+        "import { linkOptions, useRouter } from '@tanstack/react-router'",
+        "import { linkOptions } from '@tanstack/react-router'\nconst useRouter = () => ({ invalidate: async () => {} })",
       )
     const dir = mkdtempSync(join(pkgRoot, 'tests/agent/.error-'))
     try {

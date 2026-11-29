@@ -1,4 +1,4 @@
-import type { IconComponent, NavTarget } from './ports'
+import type { IconComponent, LinkHref } from './ports'
 
 type ActionBase<R> = {
   /** Stable within its list: the menu key and, under its source, the palette row. */
@@ -42,10 +42,7 @@ type ActionBase<R> = {
  * }
  */
 export type Action<R = void> = ActionBase<R> &
-  (
-    | { run: (record: R) => void | Promise<void>; href?: never }
-    | { href: string | NavTarget; run?: never }
-  )
+  ({ run: (record: R) => void | Promise<void>; href?: never } | { href: LinkHref; run?: never })
 
 /** Whether an action is live for a record: no `enabled` reads as yes, `loading` reads as no. */
 export function actionEnabled<R>(action: Action<R>, record: R): boolean {

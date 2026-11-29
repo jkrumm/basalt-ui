@@ -116,11 +116,15 @@ describe('Schedule week', () => {
   test('an event with href is a link and still reports onOpen', () => {
     const opened: string[] = []
     const { getByLabelText } = render(
-      <Harness now={NOW} href={(e) => `/deliveries/${e.id}`} onOpen={(id) => opened.push(id)} />,
+      <Harness
+        now={NOW}
+        href={(e) => `https://example.com/deliveries/${e.id}`}
+        onOpen={(id) => opened.push(id)}
+      />,
     )
     const link = getByLabelText(/^Bearing delivery/)
     expect(link.tagName).toBe('A')
-    expect(link.getAttribute('href')).toBe('/deliveries/a')
+    expect(link.getAttribute('href')).toBe('https://example.com/deliveries/a')
     link.addEventListener('click', (e) => e.preventDefault())
     fireEvent.click(link)
     expect(opened).toEqual(['a'])

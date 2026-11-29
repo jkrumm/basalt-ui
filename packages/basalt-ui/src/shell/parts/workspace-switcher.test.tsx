@@ -8,6 +8,10 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import type { WorkspaceSwitcher } from '../contract'
 import { BrandZone } from './header'
+import { linkOptions } from '@tanstack/react-router'
+import { BasaltProvider } from '../../core/provider'
+import { routerDefaults } from '../../router/defaults'
+import { navTarget } from '../../../tests/support/router-nav'
 import { renderInRouter } from './rail-test-kit'
 
 afterEach(cleanup)
@@ -73,10 +77,17 @@ describe('the workspace switcher', () => {
 
   test("the manage row is a link to the app's own settings", async () => {
     await renderInRouter(
-      <BrandZone
-        brand={{ name: 'Argo' }}
-        workspace={workspace({ manage: { label: 'Manage workspaces', href: '/workspaces' } })}
-      />,
+      <BasaltProvider link={routerDefaults().link}>
+        <BrandZone
+          brand={{ name: 'Argo' }}
+          workspace={workspace({
+            manage: {
+              label: 'Manage workspaces',
+              href: navTarget(linkOptions({ to: '/workspaces' })),
+            },
+          })}
+        />
+      </BasaltProvider>,
     )
     await act(async () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Switch workspace: Acme' }))

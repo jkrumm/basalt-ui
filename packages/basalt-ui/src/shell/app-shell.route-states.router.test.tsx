@@ -13,6 +13,7 @@ import {
   createRouter,
   notFound,
   useSearch,
+  linkOptions,
 } from '@tanstack/react-router'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { requestMainFocus } from '../common/focus'
@@ -21,7 +22,7 @@ import { routerDefaults } from '../router/defaults'
 import { Page } from '../page/page'
 import { PageBar } from '../page/page-bar'
 import { AppShell } from './app-shell'
-import { defineNav } from '../../tests/support/router-nav'
+import { defineNav, navTarget } from '../../tests/support/router-nav'
 
 const NAV = defineNav({
   sections: [
@@ -73,7 +74,10 @@ function mount(entry: string) {
     },
     component: () => (
       <Page>
-        <PageBar title="Services" parent={{ label: 'All services', href: '/f' }} />
+        <PageBar
+          title="Services"
+          parent={{ label: 'All services', href: navTarget(linkOptions({ to: '/f' })) }}
+        />
       </Page>
     ),
   })
@@ -94,7 +98,9 @@ function mount(entry: string) {
         <Page>
           <PageBar
             title={selected ? 'Job 7' : 'Queue'}
-            {...(selected && { parent: { label: 'Queue', href: '/f/queue' } })}
+            {...(selected && {
+              parent: { label: 'Queue', href: navTarget(linkOptions({ to: '/f/queue' })) },
+            })}
           />
           <input aria-label="Filter" data-testid="filter" />
         </Page>

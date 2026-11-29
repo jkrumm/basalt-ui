@@ -19,7 +19,7 @@ meta lines, up to four chips, a reason line and a verdict. Two tab stops: the li
 KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement
   id: string
   title: string
-  href?: string | NavTarget
+  href?: LinkHref
   age?: string
   meta?: readonly [string, string] | readonly [string]
   chips?: readonly [CardChip?, CardChip?, CardChip?, CardChip?]
@@ -32,7 +32,7 @@ KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement
 
 `Action`, `CardChip`, `ColumnRef`, `KanbanCardProps`, `Move`, `Verdict` import from `basalt-ui/cards`: `import type { Action, CardChip, ColumnRef, KanbanCardProps, Move, Verdict } from 'basalt-ui/cards'`.
 
-`IconComponent`, `NavTarget` import from `basalt-ui`: `import type { IconComponent, NavTarget } from 'basalt-ui'`.
+`IconComponent`, `LinkHref` import from `basalt-ui`: `import type { IconComponent, LinkHref } from 'basalt-ui'`.
 
 ## Example
 

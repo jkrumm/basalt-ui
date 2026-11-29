@@ -19,11 +19,11 @@ assert<Same<NonNullable<InnerNavItem['menu']>, CardMenu>>()
 /** A kanban card's own entries follow the move rows it always offers, so one entry is enough. */
 assert<Same<NonNullable<KanbanCardProps<string>['menu']>[number], Action>>()
 
-export const link: Action = { id: 'open', label: 'Open', href: '/flow' }
+export const link: Action = { id: 'open', label: 'Open', href: 'https://example.com/flow' }
 export const handler: Action = { id: 'export', label: 'Export', run: () => undefined }
 
 // @ts-expect-error an entry has an `id`
-export const noId: Action = { label: 'Open', href: '/flow' }
+export const noId: Action = { label: 'Open', href: 'https://example.com/flow' }
 
 // @ts-expect-error an entry is a link or a handler
 export const neither: Action = { id: 'x', label: 'X' }

@@ -18,13 +18,13 @@ The glyph is remembered while the record is a favorite, so the rail row wears it
 useFavorite(input: FavoriteInput): { on: boolean; toggle: () => void; } | null
   id: string
   label: string
-  target: string | NavTarget
+  target: LinkHref
   icon?: IconComponent  // Drawn on the rail row for this session; a stored favorite keeps no glyph
 ```
 
 `FavoriteInput` import from `basalt-ui/page`: `import type { FavoriteInput } from 'basalt-ui/page'`.
 
-`IconComponent`, `NavTarget` import from `basalt-ui`: `import type { IconComponent, NavTarget } from 'basalt-ui'`.
+`IconComponent`, `LinkHref` import from `basalt-ui`: `import type { IconComponent, LinkHref } from 'basalt-ui'`.
 
 ## Example
 

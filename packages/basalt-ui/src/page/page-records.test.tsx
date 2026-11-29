@@ -52,7 +52,7 @@ function DealPage(): ReactElement {
     <Page area="deal">
       <PageBar
         title={`Deal ${id}`}
-        parent={{ label: 'Deals', href: '/' }}
+        parent={{ label: 'Deals', href: 'https://example.com/' }}
         records={{ ids: IDS, id, onStep: setId }}
       />
       <output data-testid="shown">{id}</output>
@@ -111,7 +111,7 @@ describe('PageBar records', () => {
   test('close goes back to the list, the parent when records name no close', async () => {
     await mount()
     const close = await screen.findByRole('link', { name: 'Close record' })
-    expect(close.getAttribute('href')).toBe('/')
+    expect(close.getAttribute('href')).toBe('https://example.com/')
   })
 })
 

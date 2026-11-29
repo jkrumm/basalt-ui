@@ -1,11 +1,8 @@
 import type { Action } from './action'
-import type { IconComponent, NavTarget, Phase, QueryStateLike } from './ports'
+import type { IconComponent, LinkHref, Phase, QueryStateLike } from './ports'
 
 /** A card action: a link or a handler, never both (`CardTarget` in the cards contract). */
-export type CardAction = { label: string } & (
-  | { href: string | NavTarget }
-  | { onClick: () => void }
-)
+export type CardAction = { label: string } & ({ href: LinkHref } | { onClick: () => void })
 
 /** The `menu` prop: action data the frame draws as its menu, one `Action` per entry. Min 2 entries; one action is a plain button. */
 export type CardMenu = readonly [Action, Action, ...Action[]]

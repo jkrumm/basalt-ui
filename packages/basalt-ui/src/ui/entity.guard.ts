@@ -1,3 +1,4 @@
+import type { LinkHref } from '../core/ports'
 import type { EntityChipProps, EntityTitleProps } from './entity'
 
 /**
@@ -15,7 +16,7 @@ type CalledTitle = {
 
 type CalledChip = {
   label: string
-  href?: string
+  href?: LinkHref
   onRemove?: () => void
 }
 

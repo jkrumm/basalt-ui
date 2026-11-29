@@ -26,7 +26,7 @@ EntityTitle({ title, subtitle, avatar, tags, level, href, size, className, ...pr
   avatar?: EntityAvatar  // A face before the title
   tags?: ReactNode  // Trailing tags: Lozenges, a Status
   level?: 1 | 2 | 3 | 4 | 5 | 6  // Draws the title as a heading of this level
-  href?: string | NavTarget  // Makes the title a link through the installed `LinkComponent`
+  href?: LinkHref  // Makes the title a link through the installed `LinkComponent`
 ```
 
 ### `EntityChip`
@@ -39,7 +39,7 @@ EntityChip({ label, avatar, href, onRemove, removeLabel, className, ...props }: 
   className?: string  // Layout only (`max-w-48`)
   label: string  // The record's name
   avatar?: EntityAvatar
-  href?: string | NavTarget  // Makes the chip a link to the record, through the installed `LinkComponent`
+  href?: LinkHref  // Makes the chip a link to the record, through the installed `LinkComponent`
   onRemove?: () => void  // Adds a remove button, revealed on hover and on focus inside; always shown on touch
   removeLabel?: string  // Names the remove button
 ```

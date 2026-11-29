@@ -30,7 +30,7 @@ export const validGroup: ReactElement = (
       meter={{ label: 'Recovery', value: 82, max: 100 }}
       chart={(box) => <svg height={box.height} />}
       rows={[row, row, row, row]}
-      href="/recovery"
+      href="https://example.com/recovery"
     />
     <StatCell title="Sleep" value={null} onClick={() => undefined} />
   </StatGroup>
@@ -81,7 +81,7 @@ export const cellMappedRows: ReactElement = (
 
 export const cellLinkAndButton: ReactElement = (
   // @ts-expect-error a cell is a link or a button, never both
-  <StatCell title="Recovery" href="/recovery" onClick={() => undefined} />
+  <StatCell title="Recovery" href="https://example.com/recovery" onClick={() => undefined} />
 )
 
 export const cellStatusWithoutWord: ReactElement = (

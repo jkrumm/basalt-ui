@@ -19,7 +19,7 @@ import { CommandPalette } from './command-palette'
 import { defineCommands } from './define-commands'
 import { openResult } from './palette-sources'
 import type { PaletteResult, PaletteSource } from './palette-sources'
-import { defineNav } from '../../../tests/support/router-nav'
+import { defineNav, navTarget } from '../../../tests/support/router-nav'
 
 const NAV = defineNav({
   sections: [
@@ -95,7 +95,7 @@ const run12 = (extra: Partial<PaletteResult> = {}): PaletteResult => ({
   title: 'Run 12',
   kind: 'Run',
   detail: 'Finished',
-  to: '/jobs',
+  to: navTarget({ to: '/jobs' }),
   ...extra,
 })
 

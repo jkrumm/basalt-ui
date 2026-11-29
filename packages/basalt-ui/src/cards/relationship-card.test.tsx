@@ -13,10 +13,14 @@ const FACTS = [
 describe('RelationshipCard', () => {
   test('is one link over the card to the record, named for assistive technology', () => {
     const { getByRole, container } = render(
-      <RelationshipCard title="Hex bolt M8" href="/ref/part/hb-m8" facts={FACTS} />,
+      <RelationshipCard
+        title="Hex bolt M8"
+        href="https://example.com/ref/part/hb-m8"
+        facts={FACTS}
+      />,
     )
     const link = getByRole('link', { name: 'Open Hex bolt M8' })
-    expect(link.getAttribute('href')).toBe('/ref/part/hb-m8')
+    expect(link.getAttribute('href')).toBe('https://example.com/ref/part/hb-m8')
     expect(link.className).toContain('absolute inset-0')
     expect(container.querySelectorAll('a')).toHaveLength(1)
     expect(container.querySelector('[data-slot="relationship-card"]')).not.toBeNull()
@@ -24,7 +28,11 @@ describe('RelationshipCard', () => {
 
   test('linkLabel names the link instead of Open <title>', () => {
     const { getByRole } = render(
-      <RelationshipCard title="Hex bolt M8" href="/p" linkLabel="Hex bolt M8, part" />,
+      <RelationshipCard
+        title="Hex bolt M8"
+        href="https://example.com/p"
+        linkLabel="Hex bolt M8, part"
+      />,
     )
     expect(getByRole('link', { name: 'Hex bolt M8, part' })).toBeDefined()
   })
@@ -35,7 +43,7 @@ describe('RelationshipCard', () => {
         title="Katrin Brenner"
         subtitle="Key account manager"
         avatar={{}}
-        href="/p"
+        href="https://example.com/p"
       />,
     )
     const entity = container.querySelector('[data-slot="entity-title"]')!
@@ -47,7 +55,9 @@ describe('RelationshipCard', () => {
   })
 
   test('a relation is a line under the name', () => {
-    const { container } = render(<RelationshipCard title="A" href="/p" relation="Signer" />)
+    const { container } = render(
+      <RelationshipCard title="A" href="https://example.com/p" relation="Signer" />,
+    )
     expect(container.querySelector('[data-slot="relationship-relation"]')?.textContent).toBe(
       'Signer',
     )
@@ -58,7 +68,7 @@ describe('RelationshipCard', () => {
     const { container } = render(
       <RelationshipCard
         title="A"
-        href="/p"
+        href="https://example.com/p"
         strength={{ label: 'Strong', tone: 'good', score: 82 }}
       />,
     )
@@ -69,7 +79,9 @@ describe('RelationshipCard', () => {
   })
 
   test('facts are a definition list; a mono fact keeps the mono face', () => {
-    const { container } = render(<RelationshipCard title="A" href="/p" facts={FACTS} />)
+    const { container } = render(
+      <RelationshipCard title="A" href="https://example.com/p" facts={FACTS} />,
+    )
     const terms = [...container.querySelectorAll('dt')].map((el) => el.textContent)
     const values = [...container.querySelectorAll('dd')]
     expect(terms).toEqual(['On hand', 'Next delivery'])
@@ -79,15 +91,15 @@ describe('RelationshipCard', () => {
   })
 
   test('no facts draw no list', () => {
-    const { container } = render(<RelationshipCard title="A" href="/p" />)
+    const { container } = render(<RelationshipCard title="A" href="https://example.com/p" />)
     expect(container.querySelector('dl')).toBeNull()
   })
 
   test('renders on the server with no provider', () => {
     const html = renderToString(
-      <RelationshipCard title="A" href="/p" facts={FACTS} relation="Signer" />,
+      <RelationshipCard title="A" href="https://example.com/p" facts={FACTS} relation="Signer" />,
     )
-    expect(html).toContain('href="/p"')
+    expect(html).toContain('href="https://example.com/p"')
     expect(html).toContain('On hand')
   })
 })

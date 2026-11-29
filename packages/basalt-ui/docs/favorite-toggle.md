@@ -21,14 +21,14 @@ for a star of your own. `PageAside` takes no `favorite` prop.
 FavoriteToggle({ className, ...input }: FavoriteToggleProps): ReactElement | null
   id: string
   label: string
-  target: string | NavTarget
+  target: LinkHref
   icon?: IconComponent  // Drawn on the rail row for this session; a stored favorite keeps no glyph
   className?: string  // Layout only
 ```
 
 `FavoriteToggleProps` import from `basalt-ui/page`: `import type { FavoriteToggleProps } from 'basalt-ui/page'`.
 
-`IconComponent`, `NavTarget` import from `basalt-ui`: `import type { IconComponent, NavTarget } from 'basalt-ui'`.
+`IconComponent`, `LinkHref` import from `basalt-ui`: `import type { IconComponent, LinkHref } from 'basalt-ui'`.
 
 ## Example
 

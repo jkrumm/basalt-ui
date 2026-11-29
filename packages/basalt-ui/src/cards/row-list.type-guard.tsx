@@ -6,7 +6,13 @@ import type { ReactElement } from 'react'
 import { RowList } from './row-list'
 
 const items = [
-  { label: 'issue_1', meta: 'building', detail: 'Lists', value: '3 d', href: '/issue_1' },
+  {
+    label: 'issue_1',
+    meta: 'building',
+    detail: 'Lists',
+    value: '3 d',
+    href: 'https://example.com/issue_1',
+  },
   { label: 'issue_2', status: { tone: 'good', label: 'Healthy' }, onClick: () => undefined },
   { label: 'issue_3', indent: 2 },
 ] as const

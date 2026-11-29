@@ -32,7 +32,7 @@ function Fixture(): ReactElement {
         <KanbanCard
           id="solo"
           title={SOLO_TITLE}
-          href="/issues/solo"
+          href="https://example.com/issues/solo"
           age="2 h"
           meta={['EP-412', 'Ada Lovelace']}
           chips={[{ label: 'api' }, { label: 'p1' }, { label: 'infra' }, { label: 'retry' }]}

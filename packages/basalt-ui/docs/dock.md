@@ -27,7 +27,7 @@ owns the `?dock=` address, the click that swaps its record and the pin from a `P
 Dock({ title, tag, fullPage, favorite, onClose, icon, avatar, actions, records, footer, present, children, }: DockProps): ReactElement | null
   title: string  // The accessible name and the visible heading: what is shown (`Issue 12`)
   tag?: string  // A short mono tag before the title (`#12`), for what the heading does not say
-  fullPage?: string | NavTarget  // The record's own page
+  fullPage?: LinkHref  // The record's own page
   favorite?: FavoriteInput  // Draws a star in the header that adds the record to the shell rail's Favorites; nothing outside an `AppShell` or on a phone, where the rail is not drawn
   onClose: () => void  // The close button and Escape inside the panel: the caller decides how the address changes (`usePeek().dock.close`)
   icon?: IconComponent  // A glyph before the title, for what kind of record it is
@@ -41,7 +41,7 @@ Dock({ title, tag, fullPage, favorite, onClose, icon, avatar, actions, records, 
 
 `DockProps`, `FavoriteInput` import from `basalt-ui/page`: `import type { DockProps, FavoriteInput } from 'basalt-ui/page'`.
 
-`IconComponent`, `NavTarget`, `RecordSequence` import from `basalt-ui`: `import type { IconComponent, NavTarget, RecordSequence } from 'basalt-ui'`.
+`IconComponent`, `LinkHref`, `RecordSequence` import from `basalt-ui`: `import type { IconComponent, LinkHref, RecordSequence } from 'basalt-ui'`.
 
 ## Example
 

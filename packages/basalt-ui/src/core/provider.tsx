@@ -46,7 +46,7 @@ export type BasaltProviderProps = {
   lang?: string
   /**
    * The link every link prop renders through: `routerDefaults().link` for an app on TanStack Router,
-   * so a `string | NavTarget` target navigates without a document load. Omitted: a plain `<a>`.
+   * so a `LinkHref` target navigates without a document load. Omitted: a plain `<a>`.
    */
   link?: LinkComponent
   /**

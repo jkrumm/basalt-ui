@@ -7,7 +7,7 @@ import { useSheetPresent } from '../ui/overlay-presenter'
 import type { OverlayPresent } from '../ui/overlay-presenter'
 import { Sheet, SheetContent } from '../ui/sheet'
 import { cn } from '../core/cn'
-import type { IconComponent, NavTarget, RecordSequence } from '../core/ports'
+import type { IconComponent, RecordSequence, LinkHref } from '../core/ports'
 import type { AvatarEntry } from '../ui/avatar'
 import { DOCK_WIDTH } from './core/docking'
 import type { FavoriteInput } from './contract'
@@ -36,7 +36,7 @@ export type DockProps = {
   /** A short mono tag before the title (`#12`), for what the heading does not say. */
   tag?: string
   /** The record's own page. Draws an `Open full page` link in the header. */
-  fullPage?: string | NavTarget
+  fullPage?: LinkHref
   /** Draws a star in the header that adds the record to the shell rail's Favorites; nothing outside an `AppShell` or on a phone, where the rail is not drawn. */
   favorite?: FavoriteInput
   /** The close button and Escape inside the panel: the caller decides how the address changes (`usePeek().dock.close`). */

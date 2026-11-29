@@ -25,7 +25,7 @@ Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): ReactElement
   phase?: Phase | QueryStateLike  // The load state, as on every frame: a `Phase` or a query result
   view: FieldOf<ScheduleView>  // `field.enum(['week', 'month', 'day'], 'week')`: the view lives in the URL
   date: FieldOf<string>  // `field.string('')`: the shown day as `YYYY-MM-DD`, empty for today
-  href?: ((event: E) => string | NavTarget)  // The event's record page: each event is a link, so `usePeek` opens it and the URL holds it
+  href?: ((event: E) => LinkHref)  // The event's record page: each event is a link, so `usePeek` opens it and the URL holds it
   onOpen?: ((id: string) => void)  // Called with the event's id when it is activated (with `href` too, before the link runs)
   onSlot?: ((start: number) => void)  // Called with the start of an empty hour the user clicks; creating the event is the app's
   hours?: readonly [number, number]  // The hours the time grid spans, `[from, to)`
@@ -37,7 +37,7 @@ Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): ReactElement
 
 `MiniMonthLike`, `Phase`, `QueryStateLike`, `ScheduleEvent`, `ScheduleProps` import from `basalt-ui/cards`: `import type { MiniMonthLike, Phase, QueryStateLike, ScheduleEvent, ScheduleProps } from 'basalt-ui/cards'`.
 
-`NavTarget` import from `basalt-ui`: `import type { NavTarget } from 'basalt-ui'`.
+`LinkHref` import from `basalt-ui`: `import type { LinkHref } from 'basalt-ui'`.
 
 ## Example
 

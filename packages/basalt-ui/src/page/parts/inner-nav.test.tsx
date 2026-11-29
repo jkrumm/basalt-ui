@@ -217,7 +217,7 @@ describe('InnerNav parts', () => {
             id: 'billing',
             label: 'Billing',
             menu: [
-              { id: 'invoices', label: 'Invoices', href: '/invoices' },
+              { id: 'invoices', label: 'Invoices', href: 'https://billing.example.com/invoices' },
               { id: 'reset', label: 'Reset', run: () => undefined },
             ],
           },
@@ -229,7 +229,7 @@ describe('InnerNav parts', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Actions for Billing' }))
     })
     const row = await screen.findByRole('menuitem', { name: 'Invoices' })
-    expect(row.getAttribute('href')).toBe('/invoices')
+    expect(row.getAttribute('href')).toBe('https://billing.example.com/invoices')
   })
 
   test('an item without a menu has no trigger', () => {

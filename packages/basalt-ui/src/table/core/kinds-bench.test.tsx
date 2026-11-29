@@ -183,9 +183,13 @@ describe('link', () => {
 
   test('a row can name the destination, the label and an icon', () => {
     const td = cell(
-      c.link('name', { href: () => '/notes/1', label: () => 'Plan', icon: () => Glyph }),
+      c.link('name', {
+        href: () => 'https://example.com/notes/1',
+        label: () => 'Plan',
+        icon: () => Glyph,
+      }),
     )
-    expect(td.querySelector('a')?.getAttribute('href')).toBe('/notes/1')
+    expect(td.querySelector('a')?.getAttribute('href')).toBe('https://example.com/notes/1')
     expect(td.querySelector('a')?.textContent).toBe('Plan')
     expect(td.querySelector('[data-glyph]')).not.toBeNull()
   })

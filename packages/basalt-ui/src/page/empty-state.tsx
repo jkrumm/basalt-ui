@@ -44,7 +44,7 @@ const ACTION = buttonVariants({ variant: 'secondary', size: 'sm' })
  * />
  *
  * @example
- * <EmptyState title="No runs yet" cause="Start one from the CLI." action={{ label: 'Open docs', href: '/docs' }} />
+ * <EmptyState title="No runs yet" cause="Start one from the CLI." action={{ label: 'Open docs', href: 'https://basalt-ui.com/docs' }} />
  */
 export function EmptyState(props: EmptyStateProps): ReactElement {
   const { cause, title, icon: Icon, tier = 'page', action, filtered } = props

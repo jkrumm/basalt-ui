@@ -15,6 +15,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { LinkContext } from '../core/link'
 import type { LinkComponent } from '../core/ports'
 import { ArticleLayout } from './article-layout'
+import type { ArticleNavTarget } from './article-layout'
 
 afterEach(cleanup)
 
@@ -176,15 +177,19 @@ describe('ArticleLayout: reading progress and footer', () => {
   })
 
   test('prev/next render as plain links by default and go through renderLink when given', () => {
-    const prev = { label: 'Intro', href: '/intro' }
-    const next = { label: 'Charts', href: '/charts' }
+    const prev: ArticleNavTarget = { label: 'Intro', href: 'https://example.com/intro' }
+    const next: ArticleNavTarget = { label: 'Charts', href: 'https://example.com/charts' }
     const { container, rerender } = render(
       <ArticleLayout prev={prev} next={next}>
         {ARTICLE_BODY}
       </ArticleLayout>,
     )
-    expect(container.querySelector('a[href="/intro"]')?.textContent).toContain('Intro')
-    expect(container.querySelector('a[href="/charts"]')?.textContent).toContain('Charts')
+    expect(container.querySelector('a[href="https://example.com/intro"]')?.textContent).toContain(
+      'Intro',
+    )
+    expect(container.querySelector('a[href="https://example.com/charts"]')?.textContent).toContain(
+      'Charts',
+    )
 
     rerender(
       <ArticleLayout
@@ -194,7 +199,7 @@ describe('ArticleLayout: reading progress and footer', () => {
         {ARTICLE_BODY}
       </ArticleLayout>,
     )
-    expect(container.querySelector('button[data-to="/intro"]')).not.toBeNull()
+    expect(container.querySelector('button[data-to="https://example.com/intro"]')).not.toBeNull()
     expect(container.querySelector('footer a')).toBeNull()
   })
 

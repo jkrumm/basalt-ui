@@ -6,7 +6,8 @@
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
-import type { ControlHandle } from '../core/ports'
+import type { ControlHandle, NavTarget } from '../core/ports'
+import { navTarget } from './nav-target'
 
 /** A record kind's page, with one `$id` segment: `/issues/$id`. */
 export type PeekPattern = `/${string}$id${string}`
@@ -42,8 +43,10 @@ export type DockedState<K extends string = string> = {
   open: PeekTarget<K> | null
   /** Clears the dock field in place. */
   close: () => void
-  /** The open record's own page, to pass to `Dock fullPage`. */
-  fullPage: string | null
+  /** The open record's own page as a route target, to pass to `Dock fullPage`. */
+  fullPage: NavTarget | null
+  /** The same page as a path (`/issues/12`), for text that copies it: a link prop takes `fullPage`. */
+  fullPageHref: string | null
 }
 
 export type PeekState<K extends string = string> = {
@@ -51,8 +54,10 @@ export type PeekState<K extends string = string> = {
   open: PeekTarget<K> | null
   /** Closes it: one step back when this hook pushed the entry, else the field cleared in place. */
   close: () => void
-  /** The open record's own page, to pass to `Peek fullPage`. */
-  fullPage: string | null
+  /** The open record's own page as a route target, to pass to `Peek fullPage`. */
+  fullPage: NavTarget | null
+  /** The same page as a path (`/issues/12`), for text that copies it: a link prop takes `fullPage`. */
+  fullPageHref: string | null
   /** Moves the open peek's record into the dock and closes the peek, in one replace. Nothing while no peek is open or there is no `dockField`. */
   pin: () => void
   /**
@@ -347,15 +352,28 @@ export function usePeek<const K extends PeekKinds>({
   return {
     open: open as PeekTarget<keyof K & string> | null,
     close,
-    fullPage: pageOf(kinds, open),
+    fullPage: targetOf(kinds, open),
+    fullPageHref: pageOf(kinds, open),
     pin,
     go,
     dock: {
       open: dockTarget as PeekTarget<keyof K & string> | null,
       close: () => writeDock(null),
-      fullPage: pageOf(kinds, dockTarget),
+      fullPage: targetOf(kinds, dockTarget),
+      fullPageHref: pageOf(kinds, dockTarget),
     },
   }
+}
+
+/**
+ * The record's own page as a target: its kind's route with the id as `$id`. The pattern is the
+ * app's own route path (`/issues/$id`), so the router builds and checks the link; the cast is the
+ * one place a runtime pattern meets `navTarget`'s compile-time check.
+ */
+function targetOf(kinds: PeekKinds, target: PeekTarget | null): NavTarget | null {
+  const path = target === null ? undefined : kinds[target.kind]
+  if (path === undefined || target === null) return null
+  return navTarget({ to: path, params: { id: target.id } } as never)
 }
 
 /** The record's own page, `/issues/12` for `issue/12`; `null` for no record. */

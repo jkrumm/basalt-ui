@@ -27,14 +27,7 @@ import { AppLink } from '../core/link'
 import { schedule as scheduleMessages } from '../core/messages/schedule'
 import { useMessages } from '../core/messages/use-messages'
 import { resolvePhase } from '../core/phase'
-import type {
-  ControlHandle,
-  ListFocus,
-  NavTarget,
-  Phase,
-  QueryStateLike,
-  Tone,
-} from '../core/ports'
+import type { ControlHandle, ListFocus, Phase, QueryStateLike, Tone, LinkHref } from '../core/ports'
 import { useNow } from '../core/use-now'
 import {
   addDays,
@@ -98,7 +91,7 @@ export type ScheduleProps<E extends ScheduleEvent = ScheduleEvent> = {
   /** `field.string('')`: the shown day as `YYYY-MM-DD`, empty for today. */
   date: FieldOf<string>
   /** The event's record page: each event is a link, so `usePeek` opens it and the URL holds it. */
-  href?: ((event: E) => string | NavTarget) | undefined
+  href?: ((event: E) => LinkHref) | undefined
   /** Called with the event's id when it is activated (with `href` too, before the link runs). */
   onOpen?: ((id: string) => void) | undefined
   /** Called with the start of an empty hour the user clicks; creating the event is the app's. */
@@ -234,7 +227,7 @@ function Chevron({ side }: { side: 'left' | 'right' }): ReactElement {
 }
 
 type Activate<E extends ScheduleEvent> = {
-  href: ((event: E) => string | NavTarget) | undefined
+  href: ((event: E) => LinkHref) | undefined
   onOpen: ((id: string) => void) | undefined
   /** The event's share of the `focus`, or `undefined` without one. */
   mark: ((id: string) => EventMark) | undefined

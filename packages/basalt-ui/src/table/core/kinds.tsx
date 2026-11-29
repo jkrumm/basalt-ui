@@ -10,7 +10,7 @@
  */
 import type { ReactNode } from 'react'
 import type { DateStyle, Format } from '../../core/format'
-import type { Box, Delta, IconComponent, NavTarget, Tone } from '../../core/ports'
+import type { Box, Delta, IconComponent, LinkHref, Tone } from '../../core/ports'
 import type { Action } from '../../core/action'
 import type { CheckedChords } from '../../core/chord'
 import type { CardSlot, DateRangeLike, KindColumn, Priority } from '../contract'
@@ -115,7 +115,7 @@ type CellIconOption<T> = {
 }
 
 export type EntityOptions<T> = CommonOptions & {
-  href?: (row: T) => string | NavTarget | undefined
+  href?: (row: T) => LinkHref | undefined
   icon?: (row: T) => IconComponent | undefined
   /** A logo or photo URL drawn as a 16 px face before the name (initials while it loads or when absent); wins over `icon`. */
   image?: (row: T) => string | null | undefined
@@ -153,7 +153,7 @@ export type PersonOptions<T> = CommonOptions & {
   avatar?: (row: T) => string | null | undefined
   /** Muted text after the name: a job title, a team. */
   role?: (row: T) => string | null | undefined
-  href?: (row: T) => string | NavTarget | undefined
+  href?: (row: T) => LinkHref | undefined
   /** `'multi'` filters by a checklist of the names the rows hold. */
   filter?: 'multi'
 }
@@ -183,7 +183,7 @@ export type CountdownOptions = CommonOptions &
   DateFilterOptions & { bad?: number; warn?: number; horizon?: number }
 export type LinkOptions<T> = CommonOptions & {
   /** A record link or in-app path; without it the value's own URL or address is the destination. */
-  href?: (row: T) => string | NavTarget | undefined
+  href?: (row: T) => LinkHref | undefined
   /** What is printed for the row; without it the value minus its scheme. */
   label?: (row: T) => string | null | undefined
   icon?: (row: T) => IconComponent | undefined

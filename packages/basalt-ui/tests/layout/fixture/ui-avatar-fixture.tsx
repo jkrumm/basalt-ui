@@ -72,7 +72,7 @@ function Fixture() {
         <span data-testid="chip">
           <EntityChip
             label="Acme"
-            href="/companies/acme"
+            href="https://example.com/companies/acme"
             avatar={{ shape: 'object' }}
             onRemove={() => undefined}
           />

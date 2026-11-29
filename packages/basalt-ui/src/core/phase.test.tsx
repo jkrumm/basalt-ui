@@ -223,12 +223,19 @@ describe('CardPhase', () => {
   test('the empty arm names its cause; a filtered empty offers Clear filters', () => {
     let reset = 0
     const { rerender } = render(
-      <CardPhase empty={{ cause: 'No merges yet', action: { label: 'Open board', href: '/b' } }}>
+      <CardPhase
+        empty={{
+          cause: 'No merges yet',
+          action: { label: 'Open board', href: 'https://example.com/b' },
+        }}
+      >
         {() => 'x'}
       </CardPhase>,
     )
     expect(screen.getByText('No merges yet')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Open board' }).getAttribute('href')).toBe('/b')
+    expect(screen.getByRole('link', { name: 'Open board' }).getAttribute('href')).toBe(
+      'https://example.com/b',
+    )
 
     rerender(
       <CardPhase empty={{ cause: 'No results', filtered: { reset: () => ++reset } }}>

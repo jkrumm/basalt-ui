@@ -3,7 +3,7 @@ import type { VariantProps } from 'class-variance-authority'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
-import type { IconComponent, NavTarget } from '../core/ports'
+import type { IconComponent, LinkHref } from '../core/ports'
 import { Avatar } from './avatar'
 import { buttonVariants, pressableVariants } from './button'
 
@@ -69,7 +69,7 @@ export type EntityTitleProps = Omit<ComponentProps<'div'>, 'className' | 'childr
     /** Draws the title as a heading of this level. Absent, the title is inline text. */
     level?: 1 | 2 | 3 | 4 | 5 | 6
     /** Makes the title a link through the installed `LinkComponent`. */
-    href?: string | NavTarget
+    href?: LinkHref
   }
 
 /**
@@ -144,7 +144,7 @@ export type EntityChipProps = Omit<ComponentProps<'span'>, 'className' | 'childr
     label: string
     avatar?: EntityAvatar
     /** Makes the chip a link to the record, through the installed `LinkComponent`. */
-    href?: string | NavTarget
+    href?: LinkHref
     /** Adds a remove button, revealed on hover and on focus inside; always shown on touch. */
     onRemove?: () => void
     /** Names the remove button. Default `Remove <label>`. */

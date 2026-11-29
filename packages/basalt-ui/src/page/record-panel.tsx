@@ -22,7 +22,7 @@ import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
-import type { IconComponent, NavTarget, RecordSequence } from '../core/ports'
+import type { IconComponent, RecordSequence, LinkHref } from '../core/ports'
 import { Avatar } from '../ui/avatar'
 import type { AvatarEntry } from '../ui/avatar'
 import { Button, buttonVariants } from '../ui/button'
@@ -76,7 +76,7 @@ export type PanelHeaderProps = {
   /** The opener's records: draws previous and next. */
   records?: RecordSequence | undefined
   actions?: PanelActions | undefined
-  fullPage?: string | NavTarget | undefined
+  fullPage?: LinkHref | undefined
   /** Draws the favorite star, before the full-page link; nothing outside an `AppShell`. */
   favorite?: FavoriteInput | undefined
   /** Draws the pin button. */
@@ -96,7 +96,7 @@ const OUT = 'M6 3H3v10h10v-3M9 3h4v4M13 3L7 9'
 const PIN = 'M10 2l4 4-2 .5-2.5 2.5.5 3-1 1-2.5-2.5L3 14l-1-1 3.5-3.5L3 7l1-1 3 .5L9.5 4 10 2z'
 
 /** The link to the record's own page; a plain click leaves the panel. */
-export function FullPageLink({ href }: { href: string | NavTarget }): ReactElement {
+export function FullPageLink({ href }: { href: LinkHref }): ReactElement {
   const t = useMessages(page)
   return (
     <AppLink

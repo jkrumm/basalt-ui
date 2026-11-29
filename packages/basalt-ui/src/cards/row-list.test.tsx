@@ -117,7 +117,11 @@ describe('RowList', () => {
   test('a row is a link, a button or plain text', () => {
     const onClick = mock(() => undefined)
     const { container } = draw({
-      items: [{ label: 'a', href: '/a' }, { label: 'b', onClick }, { label: 'c' }],
+      items: [
+        { label: 'a', href: 'https://example.com/a' },
+        { label: 'b', onClick },
+        { label: 'c' },
+      ],
     })
     const targets = container.querySelectorAll('[data-slot="row-list-target"]')
     expect(targets).toHaveLength(2)

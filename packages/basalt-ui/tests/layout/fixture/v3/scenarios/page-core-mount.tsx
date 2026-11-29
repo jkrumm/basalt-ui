@@ -95,7 +95,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
       {bar && (
         <PageBar
           title="Runs"
-          parent={{ label: 'Projects', href: '/projects' }}
+          parent={{ label: 'Projects', href: 'https://example.com/projects' }}
           controls={controls}
           {...(connection && {
             connection: { state: 'live', stream: 'live', online: true, reachable: true },
