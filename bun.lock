@@ -42,7 +42,7 @@
         "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
         "@base-ui/react": "~1.9.0",
         "@tanstack/charts": "1.5.0",
-        "@tanstack/react-hotkeys": "0.27.1",
+        "@tanstack/react-hotkeys": "0.27.4",
         "@tanstack/react-router": "1.170.38",
         "basalt-ui": "workspace:*",
         "d3-scale": "4.0.2",
@@ -113,7 +113,7 @@
         "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
         "@base-ui/react": "~1.9.0",
         "@tanstack/charts": "1.5.0",
-        "@tanstack/react-hotkeys": "0.27.1",
+        "@tanstack/react-hotkeys": "0.27.4",
         "@tanstack/react-router": "1.170.38",
         "basalt-ui": "workspace:*",
         "d3-scale": "4.0.2",
@@ -216,7 +216,7 @@
         "@tailwindcss/vite": "4.3.5",
         "@tanstack/charts": "1.5.0",
         "@tanstack/react-form": "1.33.5",
-        "@tanstack/react-hotkeys": "0.27.1",
+        "@tanstack/react-hotkeys": "0.27.4",
         "@tanstack/react-query": "5.107.1",
         "@tanstack/react-router-devtools": "^1.167.2",
         "@tanstack/react-table": "9.3.1",
@@ -262,7 +262,7 @@
         "@tailwindcss/vite": "^4.3.5",
         "@tanstack/charts": "~1.5.0",
         "@tanstack/react-form": "^1.33.0",
-        "@tanstack/react-hotkeys": "0.27.1",
+        "@tanstack/react-hotkeys": "0.27.4",
         "@tanstack/react-query": "^5.104.0",
         "@tanstack/react-router": "^1.170.0",
         "@tanstack/react-router-devtools": "^1.166.13",
@@ -1355,7 +1355,7 @@
 
     "@tanstack/history": ["@tanstack/history@1.162.4", "", {}, "sha512-utTS5L2OkeYUzXGohL1Z8sefu1GLNOJcxe8Hd6iIdc/Xo1K1nDB2JEp4iSFhvYh33xKC9V91TxrS8qfrpoKobQ=="],
 
-    "@tanstack/hotkeys": ["@tanstack/hotkeys@0.33.0", "", {}, "sha512-xZ7A28qJ2YUq+bxhclEquxvM6LpwGMLUK0daiNC2hJ5frXHeGFdyjgG+Onz77ZwQw2XWHK5hLnWhQQ1vCZUkQQ=="],
+    "@tanstack/hotkeys": ["@tanstack/hotkeys@0.35.0", "", {}, "sha512-yq2xzNTwC+liu4G8wewOO61VrBDeRsJzg8dMO+ql5y4ENFSmekctzsRkWDuUwwBSESUJ1CeWjyWc9+z3wXiyYg=="],
 
     "@tanstack/pacer-lite": ["@tanstack/pacer-lite@0.1.1", "", {}, "sha512-y/xtNPNt/YeyoVxE/JCx+T7yjEzpezmbb+toK8DDD1P4m7Kzs5YR956+7OKexG3f8aXgC3rLZl7b1V+yNUSy5w=="],
 
@@ -1363,7 +1363,7 @@
 
     "@tanstack/react-form": ["@tanstack/react-form@1.33.5", "", { "dependencies": { "@tanstack/form-core": "1.33.5", "@tanstack/react-store": "^0.11.0" }, "peerDependencies": { "@tanstack/react-start": "*", "react": "^17.0.0 || ^18.0.0 || ^19.0.0" }, "optionalPeers": ["@tanstack/react-start"] }, "sha512-LlRB28qJwO/QCGaHvWnbdh4haBgTFiZVmzA2uzxSBS3YA7/IqrQ6HOBK70CkFQ+DbflZ7NawsmSln13h5iIdTA=="],
 
-    "@tanstack/react-hotkeys": ["@tanstack/react-hotkeys@0.27.1", "", { "dependencies": { "@tanstack/hotkeys": "0.33.0" }, "peerDependencies": { "react": ">=18.0.0", "react-dom": ">=18.0.0" } }, "sha512-HFs7zakSgaO3FqOPp2HHJpeixKdWL+LLG0l2oMloyY24xbVfsOKD/8YN8QCD4sseujG0/muXVrB8v5io3f0tDw=="],
+    "@tanstack/react-hotkeys": ["@tanstack/react-hotkeys@0.27.4", "", { "dependencies": { "@tanstack/hotkeys": "0.35.0" }, "peerDependencies": { "react": ">=18.0.0", "react-dom": ">=18.0.0" } }, "sha512-ZNhXRUqAC+O74rMXJW1BzQt2kIqk1XUb5ObxgpQXtBK7rxRGXWp6p20Bnua/ada1NRY1bDrOpWSzjGD0Hf4lCA=="],
 
     "@tanstack/react-query": ["@tanstack/react-query@5.107.1", "", { "dependencies": { "@tanstack/query-core": "5.107.1" }, "peerDependencies": { "@types/react": "^18 || ^19", "react": "^18 || ^19" }, "optionalPeers": ["@types/react"] }, "sha512-udCOOLp3ZAheUrIHLCe+ZZge6nr2ZUrGMSWcCuXsjY1Bf2JeeE09oxst97PILiCY6N8xo/7bIo3Hvz13zh06FA=="],
 
