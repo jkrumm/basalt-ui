@@ -1,9 +1,11 @@
 #!/usr/bin/env bun
 /**
  * Which quality-matrix cells and which Astro-matrix parts a branch runs locally: `make quality-matrix-fast` and
- * `make astro-matrix-fast`, the two matrix steps of `make check-fast`. CI runs every cell and every part, sharded, on every
- * head, and `make merge-guard` refuses a head without that green run, so the local step only asks "did this branch break
- * the pages it reaches". A lead never runs the whole quality matrix locally; `make quality-matrix` and `make check` do.
+ * `make astro-matrix-fast`, the two matrix steps of `make check-fast`, and what a pull request's CI run runs: the planner
+ * (scripts/ci-plan.ts) asks this selector for the pull request head against its merge base, so the run and `check-fast` run the
+ * same cells and parts. `make merge-guard` refuses a head without that green run. Master's CI run (a push, or a dispatch) runs
+ * every cell and every part, sharded, for the newest head only, and finds what this selection missed. A lead never runs the whole
+ * quality matrix locally; `make quality-matrix` and `make check` do.
  *
  * Quality matrix (default), per changed file:
  *
@@ -27,8 +29,9 @@
  * is the smoke set: the matrix measures the build.
  *
  * Usage: `bun scripts/matrix-select.ts [--astro] [--base <ref>]` prints `skip`, `all`, `routes <comma list>` (quality) or
- * `parts <comma list>` (--astro) on stdout and the reasons on stderr. The changed set is the merge base with `<ref>` (default
- * `origin/master`) through the working tree, untracked files included. No merge base: `all`.
+ * `parts <comma list>` (--astro) on stdout and the reasons on stderr; `--json` prints `{mode, pages, cost, reasons}` instead. The
+ * changed set is the merge base with `<ref>` (default `origin/master`) through the working tree, untracked files included.
+ * No merge base: `all`.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -541,15 +544,29 @@ if (import.meta.main) {
       selection = selectMatrix({ ...input, model: qualityModel(root) })
     }
   }
+  // --json: the answer as one object (CI's planner, scripts/ci-plan.ts, reads it); the text form below is what the Makefile reads
+  if (process.argv.includes('--json')) {
+    console.log(
+      JSON.stringify({
+        mode: selection.mode,
+        pages: selection.mode === 'pages' ? selection.pages : [],
+        cost: selection.mode === 'pages' ? selection.cost : 0,
+        reasons: selection.reasons,
+      }),
+    )
+    process.exit(0)
+  }
   for (const reason of selection.reasons) console.error(`${name}: ${reason}`)
   if (selection.mode === 'pages') {
     console.error(
-      `${name}: ${astro ? `${selection.cost} parts` : `${selection.pages.length} routes, ${selection.cost} cells`}; CI runs every one`,
+      `${name}: ${astro ? `${selection.cost} parts` : `${selection.pages.length} routes, ${selection.cost} cells`}; a pull request's CI run runs the same`,
     )
     for (const page of selection.pages) console.error(`  ${page}`)
     console.log(`${astro ? 'parts' : 'routes'} ${selection.pages.join(',')}`)
   } else {
-    console.error(`${name}: ${selection.mode}; CI runs every ${astro ? 'part' : 'cell'}`)
+    console.error(
+      `${name}: ${selection.mode}; ${selection.mode === 'all' ? "a pull request's CI run runs every" : 'master runs every'} ${astro ? 'part' : 'cell'}`,
+    )
     console.log(selection.mode)
   }
 }

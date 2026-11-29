@@ -7,10 +7,17 @@ ship:
 # No repo cap (NL32): the factory's memory fit, load rule and test slots, the `browser` lane and the `after` edges
 # decide how many leads really run.
 # A lead runs `make check-fast` (the whole of `make check` but the layout and unit suites, which run only the files the
-# branch's changes reach: scripts/layout-select.ts, scripts/unit-select.ts). CI covers the whole of `make check` on the pull
-# request head as parallel jobs (checks, unit, the layout suite sharded four ways, the quality matrix, and `make check CI_SPLIT=1` for the steps no other
-# job runs; docs/validation.md), each step once, and `make merge-guard` demands that run green.
+# branch's changes reach: scripts/layout-select.ts, scripts/unit-select.ts). CI runs on the pull request head what the change can reach:
+# the static jobs (checks, gate, node-cli, site) whole, and the unit, layout, quality-matrix and Astro-matrix jobs on the selection the same
+# selectors give `make check-fast` (scripts/ci-plan.ts; docs/validation.md). `make merge-guard` demands that run green on the exact head.
+# Master runs the whole suite for the newest head only, and a red run there is a signal (below) the factory files the same hour.
 checks: { fast: make check-fast, full: make check, ci: true }
+# A red full run of CI on master (the selection a pull request ran missed a regression) is filed as a signal, so the fix starts the same hour.
+signals:
+  github:
+    checks: true
+    author: jkrumm
+    since: 2026-11-29
 # 30m: `make check-fast` runs only the cells and Astro parts a branch reaches (scripts/matrix-select.ts), and its p90 read
 # 13 min over 168 h on 2026-11-29. It was 60m while the whole sampled matrix ran (394 cells, ~30 min under host load, 2026-11-21).
 slots: { run: 30m }
