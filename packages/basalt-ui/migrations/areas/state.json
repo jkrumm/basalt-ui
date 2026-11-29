@@ -87,10 +87,10 @@
       "id": "st-storage-patch",
       "kind": "replace",
       "from": "Storage.prototype (a patched localStorage) and mantine-* preference keys",
-      "to": "persisted.setStorage(adapter), once, before the first read",
+      "to": "createSyncedState for a preference that follows the person; persisted for one that stays on the device",
       "profiles": ["app"],
       "manual": true,
-      "note": "the server whitelist keeps the basalt: prefix; mantine-* keys are read once (storage row mantine-color-scheme-value belongs to tokens)",
+      "note": "the storage-adapter recipe (persisted.setStorage to a server, last write wins) is removed: a server copy has one home, createSyncedState, with a rev, a rollback and a retry; mantine-* keys are read once (storage row mantine-color-scheme-value belongs to tokens)",
       "verify": "a preference written on one device reads on another"
     },
     {
@@ -192,6 +192,26 @@
       "manual": true,
       "note": "test and guard modules ship in the tarball for eject and sync but no longer resolve as primitives",
       "verify": "node: import.meta.resolve(\"basalt-ui/ui/button.guard\") throws"
+    },
+    {
+      "id": "st-storage-adapter-recipe",
+      "kind": "removed",
+      "from": "docs/recipes/storage-adapter.md (persisted.setStorage(adapter) writing a server)",
+      "to": "createSyncedState from basalt-ui/data, one definition per preference object",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "one way per kind of state: a setting the person keeps across devices is createSyncedState; persisted.setStorage stays, for a device backend (an extension or desktop store) preloaded before the first render",
+      "verify": "the preference saves, survives a reload and shows in a second tab"
+    },
+    {
+      "id": "st-synced-failed-save",
+      "kind": "manual",
+      "from": "createSyncedState: a failed save kept the value on screen and resent it with the next set",
+      "to": "a refused save rolls the fields back to the server value and waits for use().retry(); an offline save keeps the value and resends on reconnect",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "a page that shows status 'error' offers a Retry action bound to retry(); the next set drops the refused patch",
+      "verify": "a refused save shows the server value and Retry sends it again"
     }
   ],
   "tokens": {

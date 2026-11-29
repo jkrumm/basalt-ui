@@ -4,10 +4,21 @@ Where a value lives, decided in this order. Props are in the generated docs: [ex
 
 ## Where the value lives
 
-- A link should reproduce it (a filter, a range, a tab, a selection): a URL field of the page's `defineControls` store. A shared link opens the same view.
-- Only this device should remember it (a rail state, a density, an unfinished draft): `persisted`, one keyed store with a frozen envelope. Read [persisted](node_modules/basalt-ui/docs/persisted.md) before defining a key.
-- Live client state another module owns (a timer, a Zustand slice, a selection): [externalField](node_modules/basalt-ui/docs/external-field.md) binds it as a handle; the recipe is [memory-state](node_modules/basalt-ui/docs/recipes/memory-state.md).
+One home per kind of state; take the first row that fits.
+
+| The value                                                                      | Home                                                                                                                                                       | Survives                                              | Shared with                                            |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
+| A link should reproduce it: a filter, a range, a tab, a selection              | a URL field of the page's `defineControls` store ([define-controls](node_modules/basalt-ui/docs/define-controls.md))                                       | the URL, Back, a shared link                          | whoever opens the link                                 |
+| Only this device keeps it: a rail state, a density, an unfinished draft        | `persisted(key, { version, initial, schema, migrate })` ([persisted](node_modules/basalt-ui/docs/persisted.md))                                            | a reload, on this device                              | other tabs, through the storage event                  |
+| The person keeps it on every device: a unit, a language, a notification switch | `createSyncedState` with a transport ([create-synced-state](node_modules/basalt-ui/docs/create-synced-state.md))                                           | a reload, a new device, offline edits until reconnect | other tabs at once, other devices on focus or a ticker |
+| Records the server owns: runs, invoices, a list                                | a `liveQuery` read and a mutation; `optimistic` to show a save before the server answers ([optimistic](node_modules/basalt-ui/docs/recipes/optimistic.md)) | the Query cache, refetched                            | every client that reads the key                        |
+
+- Live client state another module owns (a timer, a Zustand slice, a selection) is none of these: [externalField](node_modules/basalt-ui/docs/external-field.md) binds it as a handle; the recipe is [memory-state](node_modules/basalt-ui/docs/recipes/memory-state.md).
 - A server value is a query, not state. Server data and a draft of it stay separate.
+- A synced page shows its `status`: `saving`, `saved`, `offline`, and `error` with a Retry action bound to `retry()`; a refused save has already rolled the fields back to the server value.
+- Sign-out sets `owner()` to `null`, calls `persisted.clearOwner(id)` (the synced mirror is `basalt:<owner>:<key>`) and `queryClient.clear()`.
+- A changed stored shape bumps `version` and passes `migrate`, for `persisted` and `createSyncedState` alike; without `migrate` the old value is dropped.
+- `persisted.setStorage` swaps the device backend (an extension or desktop store, preloaded); it never writes a server.
 
 ## Page state against global memory
 
