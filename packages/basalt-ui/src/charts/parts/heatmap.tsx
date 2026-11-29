@@ -358,11 +358,10 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
     height,
     phase,
     empty,
-    focus: focusSource,
     annotate,
   } = props
   // The host reads the focus itself, so the page that holds the scope never renders for a hover.
-  const focus = useFocusHandle(focusSource)
+  const focus = useFocusHandle(props.focus)
   const { value: getRow, order: rowOrder, format: formatRow = identityLabel } = props.y
   const {
     value: getCol,
