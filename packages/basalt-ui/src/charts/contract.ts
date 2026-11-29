@@ -4,11 +4,20 @@
  * `chore: contract amendment` commit. Sketched in docs/v3/concepts/charts-cards-kanban.md
  * section 4 (the `src/charts/contract.ts` block, plus the frame types it names).
  */
-import type { FootFacts, FrameHead, FrameState, CardMenu, LegendEntry } from '../core/phase'
+import type {
+  CardMenu,
+  FrameFigure,
+  FrameFooter,
+  FrameHead,
+  FrameState,
+  FrameStrip,
+  FrameTabs,
+  HeadActions,
+  HeadControls,
+  LegendEntry,
+} from '../core/phase'
 import type {
   BoxSlot,
-  ControlsSlot,
-  Delta,
   Phase,
   QueryStateLike,
   Tone,
@@ -601,14 +610,19 @@ export type ChartPane = {
 // ---- ChartCard ----------------------------------------------------------------------------
 
 /** An `undefined` field is an absent one, so a maybe-value passes straight. */
-export type ChartFigure = {
-  value: number | string | null
-  unit?: string | undefined
-  delta?: Delta | undefined
-  period?: string | undefined
-  /** The period is a time or an id: drawn in the mono face with tabular numerals. */
-  periodMono?: boolean | undefined
-  status?: Verdict | undefined
+export type ChartFigure = FrameFigure
+
+/**
+ * A chart card's CSV download: the columns the plot draws, the x column first, each a header and one
+ * value per datum. A date writes as ISO, a number as written, a missing value as an empty field.
+ */
+export type ChartCsv = {
+  /** The file name the download takes, `.csv` added when missing. */
+  readonly filename: string
+  readonly columns: readonly {
+    readonly label: string
+    readonly values: readonly (string | number | Date | null | undefined)[]
+  }[]
 }
 
 /** An `undefined` field is an absent one, so a maybe-value passes straight. */
@@ -627,9 +641,23 @@ export type ChartCardProps = Omit<FrameState, 'phase'> & {
    * double click or a modifier click isolates it, as a chart's own legend does.
    */
   legend?: readonly LegendEntry[] | undefined
-  footer?: FootFacts | undefined
-  controls?: ControlsSlot<'widget'> | undefined
+  /** Where the legend sits: under the figure (`head`, default) or in the footer (`foot`). */
+  legendAt?: 'head' | 'foot' | undefined
+  /** Two facts, or a status line with one fact at its end. */
+  footer?: FrameFooter | undefined
+  /** One or two controls; a third does not compile. */
+  controls?: HeadControls | undefined
+  /** One to three header buttons, toggles or a check menu; a fourth does not compile. */
+  actions?: HeadActions | undefined
   menu?: CardMenu | undefined
+  /** Counted tabs over the figure, bound to an enum handle (`frameTabs`). */
+  tabs?: FrameTabs | undefined
+  /** A stat strip under the plot, inside the inset. */
+  strip?: FrameStrip | undefined
+  /** An expand button in the head: the same chart in a dialog at the window's height. */
+  expand?: boolean | undefined
+  /** A `Download CSV` entry in the menu: the columns the plot draws, x first. */
+  csv?: ChartCsv | undefined
   /** Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer. Default true; the browser's menu stays with false. */
   contextMenu?: boolean | undefined
   /**

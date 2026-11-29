@@ -7,7 +7,20 @@
  * `./cards` never imports `./charts`; the frame types both contracts name (`Fact`, `FootFacts`,
  * `FrameHead`, `LegendEntry`) are declared once in `core/phase.ts`.
  */
-import type { Fact, FootFacts, FrameHead, FrameState, CardMenu, LegendEntry } from '../core/phase'
+import type {
+  CardMenu,
+  Fact,
+  FootFacts,
+  FrameFooter,
+  FrameHead,
+  FramePane,
+  FrameState,
+  FrameStrip,
+  FrameTabs,
+  HeadActions,
+  HeadControls,
+  LegendEntry,
+} from '../core/phase'
 import type { Action } from '../core/action'
 import type {
   BoxSlot,
@@ -54,8 +67,12 @@ export type StatCardProps = CardTarget &
     height?: number | undefined
     /** The three labels under the chart (start, middle, end), drawn in the 16 px row so the slot draws the plot alone. */
     axisLabels?: readonly [string, string, string] | undefined
-    footer?: FootFacts | undefined
-    controls?: ControlsSlot<'widget'> | undefined
+    /** Two facts, or a status line with one fact at its end. */
+    footer?: FrameFooter | undefined
+    /** One or two controls; a third does not compile. */
+    controls?: HeadControls | undefined
+    /** One to three header buttons, toggles or a check menu; a fourth does not compile. */
+    actions?: HeadActions | undefined
     menu?: CardMenu | undefined
     /** Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer. Default true; the browser's menu stays with false. */
     contextMenu?: boolean | undefined
@@ -96,8 +113,22 @@ export type StatCellProps = CardTarget &
 
 export type DataPanelProps = FrameHead &
   FrameState & {
-    controls?: ControlsSlot<'widget'>
+    /** One or two controls; a third does not compile. The toolbar takes the rest. */
+    controls?: HeadControls
+    /** One to three header buttons, toggles or a check menu; a fourth does not compile. */
+    actions?: HeadActions
+    /** The filters row inside the inset, under the tabs and the strip; uncapped. */
     toolbar?: ControlsSlot<'widget'>
+    /** Counted tabs at the top of the inset, bound to an enum handle (`frameTabs`). */
+    tabs?: FrameTabs
+    /** A stat strip inside the inset, under the tabs. */
+    strip?: FrameStrip
+    /** A chart pane beside the body from the wide class, under it below; it shares the panel's phase. */
+    pane?: FramePane
+    /** Two facts, or a status line with one fact at its end. */
+    footer?: FrameFooter
+    /** Where the legend sits: under the head (`head`, default) or in the footer (`foot`). */
+    legendAt?: 'head' | 'foot'
     menu?: CardMenu
     /** Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer. Default true; the browser's menu stays with false. */
     contextMenu?: boolean
