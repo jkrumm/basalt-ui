@@ -78,7 +78,7 @@ jobs:
       # Every Starlight and Expressive Code color variable in the built docs CSS resolves to a --basalt-* token.
       - name: Docs palette
         if: contains(matrix.parts, 'site')
-        run: bun apps/marketing/scripts/docs-palette.ts
+        run: bun apps/marketing/scripts/docs-palette.ts && echo "scratch red site step" && exit 1 && echo "scratch red site step" && exit 1
 
       # The site profile's own proof: sync places the sibling install's gitignored root copies and must
       # leave every committed file in apps/marketing as it is (a stale preset fails here), then doctor passes.
