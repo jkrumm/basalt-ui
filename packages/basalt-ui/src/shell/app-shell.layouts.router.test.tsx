@@ -16,6 +16,8 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { BasaltProvider } from '../core/provider'
 import { routerDefaults } from '../router/defaults'
 import { Page } from '../page/page'
+import { FavoriteToggle } from '../page/favorites'
+import { externalHref } from '../core/href'
 import { AppShell } from './app-shell'
 import type { ShellLayout } from './contract'
 import { defineNav } from '../../tests/support/router-nav'
@@ -54,13 +56,23 @@ const NAV = defineNav({
   pinned: [{ id: 'help', label: 'Help', link: { to: '/help' } }],
 })
 
-function mount(entry: string, layout: ShellLayout = 'rail') {
+const WORKSPACE = {
+  current: { id: 'acme', label: 'Acme Corp' },
+  options: [
+    { id: 'acme', label: 'Acme Corp' },
+    { id: 'globex', label: 'Globex' },
+  ],
+  onSwitch: () => {},
+}
+
+function mount(entry: string, layout: ShellLayout = 'rail', workspace = false) {
   const rootRoute = createRootRoute({
     component: () => (
       <AppShell
         nav={NAV}
         brand={{ name: 'Basalt' }}
         layout={layout}
+        {...(workspace && { workspace: WORKSPACE })}
         columnFooter={{
           files: { kind: 'progress', label: 'Storage', value: 0.62, detail: '6.2 of 10 GB' },
         }}
@@ -70,7 +82,16 @@ function mount(entry: string, layout: ShellLayout = 'rail') {
     ),
   })
   const leaf = (path: string) =>
-    createRoute({ getParentRoute: () => rootRoute, path, component: () => <Page>{path}</Page> })
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path,
+      component: () => (
+        <Page>
+          {path}
+          <FavoriteToggle id={path} label={path} target={externalHref('https://basalt-ui.com')} />
+        </Page>
+      ),
+    })
   const router = createRouter({
     routeTree: rootRoute.addChildren(
       ['/', '/files', '/files/recent', '/files/shared', '/ops', '/ops/runs', '/help'].map(leaf),
@@ -135,6 +156,13 @@ describe('the section column', () => {
   })
 })
 
+describe('favorites', () => {
+  test('the rail layout draws the star a page offers', async () => {
+    const { container } = mount('/ops')
+    await waitFor(() => expect(container.querySelector('[aria-pressed]')).not.toBeNull())
+  })
+})
+
 describe('the top layout', () => {
   test('draws the nav in the header and no rail or brand zone', async () => {
     const { container } = mount('/ops/runs', 'top')
@@ -153,6 +181,17 @@ describe('the top layout', () => {
     )
     expect(ops?.hasAttribute('data-ancestor')).toBe(true)
     expect(q(container, '[data-slot=shell-top-brand]')?.textContent).toContain('Basalt')
+  })
+
+  test('draws the workspace switcher in the brand and no favorite star', async () => {
+    const { container } = mount('/ops', 'top', true)
+    await waitFor(() => expect(q(container, '[data-slot=shell-top-brand]')).not.toBeNull())
+    const brand = q(container, '[data-slot=shell-top-brand]') as HTMLElement
+    expect(brand.querySelector('[aria-haspopup=menu]')?.getAttribute('aria-label')).toBe(
+      'Switch workspace: Acme Corp',
+    )
+    expect(q(container, '[data-slot=shell]')?.hasAttribute('data-rail')).toBe(false)
+    expect(container.querySelector('[aria-pressed]')).toBeNull()
   })
 
   test('keeps the section column at the start edge', async () => {

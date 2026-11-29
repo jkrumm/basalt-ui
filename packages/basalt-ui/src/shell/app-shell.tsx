@@ -336,7 +336,7 @@ export function AppShell<N extends DefinedNav>({
     <ChromeHost chrome={chrome} host={shellHost.host}>
       <RailControlProvider value={rail}>
         <RailWidthProvider value={railWidth}>
-          <FavoritesContext value={favoritesApi}>
+          <FavoritesContext value={top ? null : favoritesApi}>
             <ShellOverlayContext value={overlaySlot}>
               <ShellDockContext value={dock}>
                 <ShellGrid

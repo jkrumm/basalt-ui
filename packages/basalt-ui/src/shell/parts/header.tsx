@@ -169,8 +169,21 @@ function Brand({
 }
 
 /** The top layout's brand: logo and name at the strip's lead edge from `md` up, with no rail to toggle. */
-function TopBrand({ brand }: { brand: ShellBrand }): ReactElement {
+function TopBrand({
+  brand,
+  workspace,
+}: {
+  brand: ShellBrand
+  workspace: WorkspaceSwitcher | undefined
+}): ReactElement {
   const Logo = brand.logo
+  if (workspace !== undefined) {
+    return (
+      <span data-slot="shell-top-brand" className="hidden shrink-0 items-center ps-3 md:flex">
+        <WorkspaceMenu workspace={workspace} className="min-w-0" />
+      </span>
+    )
+  }
   return (
     <span data-slot="shell-top-brand" className="hidden shrink-0 items-center gap-2 ps-4 md:flex">
       {Logo !== undefined ? (
@@ -356,7 +369,7 @@ export function Header({
           ) : (
             <BrandMark brand={brand} />
           )}
-          {top && <TopBrand brand={brand} />}
+          {top && <TopBrand brand={brand} workspace={workspace} />}
           {topNav}
           <div
             data-slot="shell-breadcrumb"
