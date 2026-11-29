@@ -3,7 +3,8 @@
  * another record, switching how it opens. A form inside the panel holds the guard while it is dirty
  * (`useUnsaved`), the panel asks it before it proceeds, and the confirm dialog answers.
  */
-import { createContext, useContext, useEffect } from 'react'
+import { createContext, createElement, useContext, useEffect, useMemo } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 
 export type LeaveGuard = {
   /** Marks unsaved edits inside; call the result once they are saved, discarded or gone. */
@@ -63,6 +64,19 @@ export function createLeaveGuard(): LeaveGuard {
   }
 }
 
+/** A hold on `guard` also holds `outer`, the guard of the panel around it, so either one asks. */
+function linked(guard: LeaveGuard, outer: LeaveGuard): LeaveGuard {
+  return {
+    ...guard,
+    hold() {
+      const releases = [guard.hold(), outer.hold()]
+      return () => {
+        for (const release of releases) release()
+      }
+    },
+  }
+}
+
 /** The guard of the record panel around a part; `null` outside one. */
 export const LeaveGuardContext = createContext<LeaveGuard | null>(null)
 
@@ -70,4 +84,23 @@ export const LeaveGuardContext = createContext<LeaveGuard | null>(null)
 export function useUnsaved(dirty: boolean): void {
   const guard = useContext(LeaveGuardContext)
   useEffect(() => (dirty && guard !== null ? guard.hold() : undefined), [dirty, guard])
+}
+
+/**
+ * Hands a record's body its opener's `guard` (a table's, which asks before a row switch) wherever
+ * a host draws it, keeping the host's own: a `PageAside` still asks before its close.
+ */
+export function LeaveScope({
+  guard,
+  children,
+}: {
+  guard: LeaveGuard
+  children?: ReactNode
+}): ReactElement {
+  const outer = useContext(LeaveGuardContext)
+  const value = useMemo(
+    () => (outer === null || outer === guard ? guard : linked(guard, outer)),
+    [guard, outer],
+  )
+  return createElement(LeaveGuardContext, { value }, children)
 }

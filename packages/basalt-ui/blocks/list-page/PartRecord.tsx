@@ -34,14 +34,14 @@ function PartForm({
     },
     onSubmit: ({ value }) => {
       const onHand = value.onHand ?? part.onHand
-      // The stock value follows the count at the part's unit cost.
-      const unit = part.onHand > 0 ? part.value / part.onHand : 0
       onSave({
         ...part,
         name: value.name.trim(),
         plan: value.plan,
         onHand,
-        value: unit > 0 ? Math.round(onHand * unit) : part.value,
+        // The stock state and its value follow the count.
+        stock: onHand === 0 ? 'out' : onHand < part.reorderAt ? 'low' : 'in-stock',
+        value: Math.round(onHand * part.unitCost * 100) / 100,
       })
       onDone()
     },
