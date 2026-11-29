@@ -9,18 +9,15 @@ import { createQueryClient } from 'basalt-ui/data'
 import { BasaltProvider, routerDefaults } from 'basalt-ui/router'
 import { act } from 'react'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ReactNode } from 'react'
 
 afterEach(cleanup)
 
 const PLAYGROUND = join(import.meta.dir, '..', '..')
-if (!existsSync(join(PLAYGROUND, 'src', 'routeTree.gen.ts'))) {
-  const generated = Bun.spawnSync(['bunx', 'tsr', 'generate'], { cwd: PLAYGROUND })
-  if (generated.exitCode !== 0)
-    throw new Error(`tsr generate failed: ${generated.stderr.toString()}`)
-}
+// Generated (gitignored), and a leftover one may be another commit's: every run writes it again.
+const generated = Bun.spawnSync(['bunx', 'tsr', 'generate'], { cwd: PLAYGROUND })
+if (generated.exitCode !== 0) throw new Error(`tsr generate failed: ${generated.stderr.toString()}`)
 const { routeTree } = await import('../routeTree.gen')
 
 function makeRouter(url: string) {
