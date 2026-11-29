@@ -660,5 +660,31 @@ export function scopeOf<D>(source: FocusSource<D>): FocusScope<D> {
 
 export const storeOf = (source: FocusSource<unknown>): FocusStore => scopeOf(source)[FOCUS_STORE]
 
-/** The empty store an absent focus subscribes to, so a part's hooks run the same with or without one. */
-export const NO_STORE: FocusStore = createFocusStore(NO_ITEMS, {})
+const NO_STATE: FocusState = { held: null, series: null, pin: null }
+const noop = (): void => undefined
+
+/**
+ * The inert store an absent focus subscribes to, so a part's hooks run the same with or without one. A
+ * plain object, so a chart kind that never gets a focus carries no store.
+ */
+export const NO_STORE: FocusStore = {
+  subscribe: () => noop,
+  getState: () => NO_STATE,
+  items: () => NO_ITEMS,
+  options: () => ({}),
+  read: () => NO_READING,
+  commit: noop,
+  dispose: noop,
+  set: noop,
+  point: noop,
+  hold: noop,
+  pin: noop,
+  click: noop,
+  setSeries: noop,
+  fromChart: noop,
+  step: () => undefined,
+  release: (clear) => clear(),
+  mark: () => noop,
+  groupRow: () => noop,
+  claims: { ids: [], listeners: new Set() },
+}

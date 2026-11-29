@@ -10,7 +10,7 @@
  */
 import { createContext, useContext } from 'react'
 import type { FocusEvent, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react'
-import { useFocusHandle } from '../../charts/focus'
+import { useFocusHandle } from '../../core/focus-handle'
 import { releaseOf } from '../../core/focus-release'
 import { scopeOf, storeOf } from '../../core/focus-store'
 import {

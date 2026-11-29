@@ -16,12 +16,12 @@ and one polite live region. Two forms:
 
 ```ts
 useChartFocus<D>(scope: FocusSource<D>): ChartFocus<D>
-  // either items + item + target + live + __@FOCUS_STORE@1488 or scope
+  // either items + item + target + live + __@FOCUS_STORE@1490 or scope
   items?: readonly D[]
   item?: (index: number) => FocusMarkProps
   target?: FocusTargetProps
   live?: ReactElement<unknown, string | JSXElementConstructor<any>>
-  __@FOCUS_STORE@1488: FocusStore
+  __@FOCUS_STORE@1490: FocusStore
   scope?: FocusScope<D>
 ```
 
