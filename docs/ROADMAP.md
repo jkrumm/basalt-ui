@@ -1,0 +1,61 @@
+# Roadmap
+
+What basalt-ui does not ship yet and why. An item moves into `docs/plan.yaml` when an app names it: a public part
+needs a named consumer (`docs/repo-reference.md`). None of these needs a break in 3.0.0's foundation; each note says
+what it builds on.
+
+## Charts
+
+| Part                              | Builds on                                                                                                                                                   |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pie, donut and radial gauge kinds | A second chart host beside the cartesian one; the engine's `polar` entry joins the import allowlist. The card body and the focus seam already take any host |
+| Sankey, ridgeline, slope          | The same second host, one engine entry each                                                                                                                 |
+| PNG export                        | The engine's export entry. CSV export ships with the chart card                                                                                             |
+| Zoom and brush inside a plot      | `RangeNavigator` owns the window today                                                                                                                      |
+
+## Tables
+
+| Part                                                     | Builds on                                                                           |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Spreadsheet editing: range selection, fill handle, paste | A cell selection model on the table engine                                          |
+| A filter rule builder with and/or groups                 | A filter model stored in a saved view. One URL field per control cannot hold a tree |
+| Row drag in the table layout                             | The board layout's drag                                                             |
+
+## Planning surfaces
+
+| Part                        | Builds on                            |
+| --------------------------- | ------------------------------------ |
+| Gantt and resource timeline | The time grid and drag of `Schedule` |
+| Board swimlanes             | `Board`                              |
+| Whiteboard                  | Not planned                          |
+
+## Controls
+
+Sixteen component categories of the ReUI benchmark have no basalt part: gantt, listed above, and the fifteen here.
+Each has a fallback today.
+
+| Part                                                                                                                            | Until then                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Tree                                                                                                                            | Nested rows in a table                                                                 |
+| Cascader                                                                                                                        | Two dependent selects                                                                  |
+| Time picker                                                                                                                     | `Input type="time"`, `NumberField` for a duration                                      |
+| Rating                                                                                                                          | A radio group                                                                          |
+| Colour picker                                                                                                                   | `SwatchPicker`; a free colour is a non-goal                                            |
+| Phone input, emoji picker, signature pad, carousel, menubar, navigation menu, icon stack, file-type icons, aspect ratio, marker | Composition from shipped parts, or an app-local part through `basalt-ui eject --adopt` |
+
+## Blocks
+
+| Part                                      | Builds on                                                   |
+| ----------------------------------------- | ----------------------------------------------------------- |
+| A dashboard archetype for `basalt-ui add` | The frame regions and the reference pages of the reach wave |
+
+## Site and consumers
+
+- The landing page of basalt-ui.com gets its own effort after 3.0.0.
+- The owner files the first port of a 2.x app, rb, after the release. argo follows once rb runs on 3.x.
+
+## Not planned
+
+- An MCP server. `basalt-ui docs <name>` and `basalt-ui parts --json` serve the same docs.
+- A public registry or a block library of hundreds of screens.
+- `className`, `style` or node slots on heads, footers, legends and nav.

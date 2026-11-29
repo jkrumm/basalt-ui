@@ -1,24 +1,11 @@
-# The v3 plan, run by the factory (docs/plan.md in software-factory). The rows of the release candidate wave: what every
-# row needs is docs/v3/issues/rc/README.md, a row's facts are the path of its file in that directory, the single source on
-# master. Done rows are pruned (the server remembers a filed row by key); the freeze wave's ga-* rows closed on 2026-11-25.
-# Not in this file: consumer migrations (the owner files the first port himself after 3.0.0).
+# The v3 plan, run by the factory (docs/plan.md in software-factory). Two waves before 3.0.0: the release candidate
+# rows (rc-*, what every row needs is docs/v3/issues/rc/README.md) and the reach rows (reach-*, from the ReUI benchmark,
+# docs/v3/issues/reach/README.md). A row's facts are the path of its file in that directory, the single source on master.
+# Done rows are pruned (the server remembers a filed row by key); eight rc rows closed on 2026-11-29.
+# Not in this file: consumer migrations (the owner files the first port himself after 3.0.0) and docs/ROADMAP.md.
 # A row's seat: opus high with its reason where the design has to hold; `{ role: lead, moveUp: true }` otherwise.
 version: 1
 rows:
-  - key: rc-control-fills
-    title: 'No control fill darker than its card: choice cards, the matrix, the appearance form, held by a rendered check'
-    repo: basalt-ui
-    kind: bug
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    facts: { 'brief': 'docs/v3/issues/rc/rc-control-fills.json' }
-  - key: rc-cursor-truth
-    title: 'A pointer only where a click acts: not on the selected tab, the current page or a text field label'
-    repo: basalt-ui
-    kind: bug
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    facts: { 'brief': 'docs/v3/issues/rc/rc-cursor-truth.json' }
   - key: rc-detail-corner
     title: 'A small detail panel at the bottom right, a glyph per panel position, and editing a record inside a host'
     repo: basalt-ui
@@ -33,48 +20,6 @@ rows:
     seat: { role: lead, moveUp: true }
     lane: browser
     facts: { 'brief': 'docs/v3/issues/rc/rc-schedule.json' }
-  - key: rc-flow-canvas
-    title: 'The flow canvas pans and zooms like a canvas tool; sortable lists and boards scroll while dragging'
-    repo: basalt-ui
-    kind: feature
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    facts: { 'brief': 'docs/v3/issues/rc/rc-flow-canvas.json' }
-  - key: rc-mention-click
-    title: 'A mention in the assistant composer can be picked with the mouse'
-    repo: basalt-ui
-    kind: bug
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    facts: { 'brief': 'docs/v3/issues/rc/rc-mention-click.json' }
-  - key: rc-site-polish
-    title: 'Docs header icons in quiet ink; the /charts page renders right and shows the chart kinds'
-    repo: basalt-ui
-    kind: bug
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    facts: { 'brief': 'docs/v3/issues/rc/rc-site-polish.json' }
-  - key: rc-foundation-state
-    title: 'State review: one way per kind of state, settings synced through Query, proven on the playground settings'
-    repo: basalt-ui
-    kind: feature
-    seat:
-      {
-        tier: opus,
-        effort: high,
-        why: 'the state contract every app builds on, reviewed before 3.0.0',
-      }
-    lane: browser
-    checkpoint: spec
-    facts: { 'brief': 'docs/v3/issues/rc/rc-foundation-state.json' }
-  - key: rc-foundation-router
-    title: 'Router and shell review against current TanStack Router: typed nav by fixture, defaults, init seeds, shell props'
-    repo: basalt-ui
-    kind: feature
-    seat:
-      { tier: opus, effort: high, why: 'type-level design of nav and shell, reviewed before 3.0.0' }
-    checkpoint: spec
-    facts: { 'brief': 'docs/v3/issues/rc/rc-foundation-router.json' }
   - key: rc-actions
     title: 'One action shape for row menu, card menu, right-click, palette and chord; hotkeys on current TanStack Hotkeys'
     repo: basalt-ui
@@ -99,12 +44,121 @@ rows:
     seat: { tier: opus, effort: high, why: 'reshapes the CLI and migration contract before 3.0.0' }
     checkpoint: spec
     facts: { 'brief': 'docs/v3/issues/rc/rc-agent-first.json' }
-  - key: rc-release-notes
-    title: 'Release notes a person can read: written before the release, library changes only, 3.0.0 notes drafted'
+  - key: reach-cell-seam
+    title: 'A typed cell seam: an own cell keeps filter, sort, aggregate, export and the phone card; c.custom goes'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      { tier: opus, effort: high, why: 'the table extension contract every dense app builds on' }
+    lane: browser
+    checkpoint: spec
+    facts: { 'brief': 'docs/v3/issues/reach/reach-cell-seam.json' }
+  - key: reach-marks
+    title: 'Small marks take data: tracker, bullet bar, tick strip, segmented status and mini bars in cells and tiles'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    facts: { 'brief': 'docs/v3/issues/reach/reach-marks.json' }
+  - key: reach-series
+    title: 'Chart series open up: a band, one typed custom series, colour per datum, an axes switch, recipes'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'the chart series contract and what the adapter exposes of the engine',
+      }
+    lane: browser
+    facts: { 'brief': 'docs/v3/issues/reach/reach-series.json' }
+  - key: reach-frame
+    title: 'One card head and typed regions: badge, actions, counted tabs, a stat strip, a footer legend, a chart pane'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'the card anatomy every dashboard is built from, a look the owner has not seen',
+      }
+    lane: browser
+    checkpoint: spec
+    after: [rc-actions]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-frame.json' }
+  - key: reach-controls
+    title: 'A typed control binding, declared control kinds, tiles and tabs that filter, a date stepper, numbered pages'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      { tier: opus, effort: high, why: 'the binding contract between every control and its home' }
+    lane: browser
+    checkpoint: spec
+    after: [reach-frame, rc-detail-corner]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-controls.json' }
+  - key: reach-table-types
+    title: 'Column ids in the type; two-line headers, generated column groups, cell tone and row state'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'type-level design across the table contract, with a compile-time cost to hold',
+      }
+    lane: browser
+    after: [reach-cell-seam]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-table-types.json' }
+  - key: reach-focus
+    title: 'A focus scope on a store: a hover re-renders two things, lists map by id, a benchmark at 2,000 rows'
+    repo: basalt-ui
+    kind: feature
+    seat: { tier: opus, effort: high, why: 'the linking seam every chart, table and list reads' }
+    lane: browser
+    after: [rc-schedule]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-focus.json' }
+  - key: reach-shell
+    title: 'A section nav column and a top layout from one defineNav; route-backed inner nav; no bare path in a link'
+    repo: basalt-ui
+    kind: feature
+    seat: { tier: opus, effort: high, why: 'shell structure and nav types, the frame of every app' }
+    lane: browser
+    facts: { 'brief': 'docs/v3/issues/reach/reach-shell.json' }
+  - key: reach-guidance
+    title: 'The ladder replaces "report the gap": part, seam, hand-built frame, report; docs lookup by name in the CLI'
     repo: basalt-ui
     kind: chore
     seat: { role: lead, moveUp: true }
-    facts: { 'brief': 'docs/v3/issues/rc/rc-release-notes.json' }
+    after: [reach-cell-seam, reach-marks, reach-series, reach-frame, reach-controls, rc-agent-first]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-guidance.json' }
+  - key: reach-reference-pages
+    title: 'The ten ReUI references rebuilt in the playground from public exports, every workaround a finding'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'judges ten dense pages against references and re-plans what they expose',
+      }
+    lane: browser
+    after:
+      [
+        reach-cell-seam,
+        reach-marks,
+        reach-series,
+        reach-frame,
+        reach-controls,
+        reach-table-types,
+        reach-guidance,
+      ]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-reference-pages.json' }
   - key: rc-final-review
     title: 'The last look before 3.0.0: every page shot and reviewed, both owner reviews walked point by point'
     repo: basalt-ui
@@ -116,18 +170,7 @@ rows:
         why: 'judgment by eye across every page, the last round before the release',
       }
     lane: browser
-    after:
-      [
-        rc-control-fills,
-        rc-cursor-truth,
-        rc-detail-corner,
-        rc-flow-canvas,
-        rc-mention-click,
-        rc-site-polish,
-        rc-context-menus,
-        rc-foundation-state,
-        rc-foundation-router,
-      ]
+    after: [rc-detail-corner, rc-context-menus, reach-reference-pages, reach-focus, reach-shell]
     facts: { 'brief': 'docs/v3/issues/rc/rc-final-review.json' }
   - key: rc-trial-kit
     title: 'Pack master into the trial 3 repo'
@@ -188,6 +231,6 @@ rows:
     kind: chore
     seat: { tier: opus, effort: high, why: 'the first publish of the major, owner-gated' }
     checkpoint: gate
-    after: [rc-trial-verdict, rc-release-notes]
+    after: [rc-trial-verdict]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/rc/rc-release.json' }
