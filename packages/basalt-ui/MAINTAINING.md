@@ -173,7 +173,7 @@ bun run build   # tsup && tsc --emitDeclarationOnly && copy-assets && fix-esm-ex
 | `@tailwindcss/vite`                 | stable  | `^4.3.5`      | public plugin API                                                                         |
 | `@tanstack/charts`                  | coupled | `~1.5.0`      | engine marks and scale internals under the chart kinds                                    |
 | `@tanstack/react-form`              | stable  | `^1.33.0`     | public API                                                                                |
-| `@tanstack/react-hotkeys`           | pinned  | `0.27.1`      | 0.x API, no stability promise                                                             |
+| `@tanstack/react-hotkeys`           | pinned  | `0.27.4`      | 0.x API, no stability promise                                                             |
 | `@tanstack/react-query`             | stable  | `^5.104.0`    | public API                                                                                |
 | `@tanstack/react-router`            | stable  | `^1.170.0`    | public API                                                                                |
 | `@tanstack/react-router-devtools`   | stable  | `^1.166.13`   | dev panel, public API                                                                     |
