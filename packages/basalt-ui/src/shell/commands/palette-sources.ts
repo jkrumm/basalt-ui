@@ -5,12 +5,10 @@
 import type { AnyRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { persisted } from '../../core/persisted'
+import type { Action } from '../../core/action'
 import type { IconComponent, NavTarget } from '../../core/ports'
 import { isInAppPath, safeUrl } from '../../core/url'
 import { targetHref } from '../../router/nav-target'
-
-/** A secondary action of a result: a trailing button, and `Mod+Enter` for the first one. */
-export type PaletteResultAction = { id: string; label: string; run(): void | Promise<void> }
 
 /** One record a source found. */
 export type PaletteResult = {
@@ -24,7 +22,8 @@ export type PaletteResult = {
   icon?: IconComponent
   /** Where choosing the row goes: a path or a `navTarget(...)`. */
   to: string | NavTarget
-  actions?: readonly PaletteResultAction[]
+  /** Secondary actions: a trailing button each, and `Mod+Enter` runs the first. */
+  actions?: readonly Action[]
 }
 
 /** A place the palette searches records in. */

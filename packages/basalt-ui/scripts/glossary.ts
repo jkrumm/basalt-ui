@@ -56,6 +56,11 @@ export const GLOSSARY: readonly Concept[] = [
   { concept: 'a bound control handle', name: 'state', rejected: ['handle'] },
   { concept: 'the record a part stars', name: 'favorite', rejected: ['favourite', 'favourites'] },
   { concept: 'a series or state color', name: 'color', rejected: ['colour', 'colours'] },
+  {
+    concept: 'an action that deletes or cannot be undone',
+    name: 'destructive',
+    rejected: ['danger', 'dangerous', 'irreversible'],
+  },
 ]
 
 /** One part's props, as its generated doc lists them. */

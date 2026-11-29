@@ -25,12 +25,12 @@ KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement
   chips?: readonly [CardChip?, CardChip?, CardChip?, CardChip?]
   reason?: { icon?: IconComponent; text: string; }
   status?: Verdict
-  menu?: readonly MenuEntry[]  // Entries after the move rows the card always offers, so one entry is enough
+  menu?: readonly Action[]  // Entries after the move rows the card always offers, so one entry is enough
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens the card's menu where the pointer is, the same entries as its "..." button; default true
   move: "static" | { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; onMove: (m: Move<C>) => void; dragging?: boolean; }  // Required: no card exists without the non-drag path
 ```
 
-`CardChip`, `ColumnRef`, `KanbanCardProps`, `MenuEntry`, `Move`, `Verdict` import from `basalt-ui/cards`: `import type { CardChip, ColumnRef, KanbanCardProps, MenuEntry, Move, Verdict } from 'basalt-ui/cards'`.
+`Action`, `CardChip`, `ColumnRef`, `KanbanCardProps`, `Move`, `Verdict` import from `basalt-ui/cards`: `import type { Action, CardChip, ColumnRef, KanbanCardProps, Move, Verdict } from 'basalt-ui/cards'`.
 
 `IconComponent`, `NavTarget` import from `basalt-ui`: `import type { IconComponent, NavTarget } from 'basalt-ui'`.
 

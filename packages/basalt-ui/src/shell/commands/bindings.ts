@@ -3,34 +3,37 @@
  * and nothing else in `src/` imports it. A retreat from the library, or a bump that breaks it, is
  * this file. `defineCommands` has already checked the chords at define time; this only fires them.
  */
-import { useHotkeys } from '@tanstack/react-hotkeys'
+import { getHotkeyManager, useHotkeys } from '@tanstack/react-hotkeys'
 import type { UseHotkeyDefinition } from '@tanstack/react-hotkeys'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
+import { chordHotkey, sequenceId, yieldsToControls } from '../../core/chord'
+import type { Chord } from '../../core/chord'
 import { currentArea } from './area'
-import { chordHotkey, sequenceId, yieldsToControls } from './chord'
-import type { Chord } from './chord'
 
 /** How long a sequence waits for its next step. */
 const SEQUENCE_MS = 1000
+
+/** The hotkey scope an open palette owns: while it is active no other registration fires. */
+const PALETTE_SCOPE = 'basalt.palette'
 
 /** What a binding needs of a command: its steps, where it fires and what it runs. */
 export type Bindable = {
   readonly steps: readonly Chord[]
   readonly area?: string | undefined
   readonly enabled?: (() => boolean) | undefined
+  /** An action on the record the reader is on (a table's row): it beats an area or a global command. */
+  readonly bound?: boolean | undefined
   readonly run: () => unknown
 }
 
 /**
- * Binds every item that has a chord. A command fires when `allowed` holds, `enabled()` holds (read at
- * the key press) and focus is inside its `area` (or it has none); an area command beats a global one
- * on the same chord, whichever was declared first. A chord with no command modifier never fires in a
- * text field or on a control that uses the key itself, and a held key does not repeat.
+ * Binds every item that has a chord. A command fires when `enabled()` holds (read at the key press)
+ * and focus is inside its `area` (or it has none). On one chord an action bound to the reader's
+ * record beats an area command, and an area command beats a global one, whichever was declared
+ * first. A chord with no command modifier never fires in a text field or on a control that uses the
+ * key itself, and a held key does not repeat.
  */
-export function useChordBindings<T extends Bindable>(
-  items: readonly T[],
-  allowed: (item: T) => boolean,
-): void {
+export function useChordBindings<T extends Bindable>(items: readonly T[]): void {
   const groups = useMemo(() => {
     const byChord = new Map<string, T[]>()
     for (const item of items) {
@@ -47,14 +50,15 @@ export function useChordBindings<T extends Bindable>(
     const callback = (event: KeyboardEvent): void => {
       const scope = currentArea()
       const hits = group.filter(
-        (item) =>
-          allowed(item) &&
-          (item.area === undefined || item.area === scope) &&
-          item.enabled?.() !== false,
+        (item) => (item.area === undefined || item.area === scope) && item.enabled?.() !== false,
       )
       if (hits.length === 0) return
       event.preventDefault()
-      void (hits.find((item) => item.area !== undefined) ?? hits[0])?.run()
+      const hit =
+        hits.find((item) => item.bound === true) ??
+        hits.find((item) => item.area !== undefined) ??
+        hits[0]
+      void hit?.run()
     }
     const common = {
       ignoreInputs: yieldsToControls(first),
@@ -77,4 +81,54 @@ export function useChordBindings<T extends Bindable>(
   })
 
   useHotkeys(definitions)
+}
+
+/**
+ * The keyboard while the palette is open. An exclusive hotkey scope suspends every other
+ * registration: the app's commands and its own `useHotkey` keys alike. Escape closes the palette
+ * from a window capture listener, so a dialog the palette was opened over never sees the key and
+ * stays open; `toggle` (the palette's own chord) closes it too.
+ */
+export function usePaletteKeys(options: {
+  open: boolean
+  close: () => void
+  toggle: readonly Chord[]
+}): void {
+  const { open, close, toggle } = options
+  useEffect(() => {
+    if (!open) return undefined
+    return getHotkeyManager().activateScope(PALETTE_SCOPE, { exclusive: true })
+  }, [open])
+
+  const target = typeof window === 'undefined' ? undefined : window
+  useHotkeys([
+    {
+      hotkey: 'Escape',
+      callback: (event: KeyboardEvent) => {
+        event.stopImmediatePropagation()
+        event.preventDefault()
+        close()
+      },
+      options: {
+        scope: PALETTE_SCOPE,
+        target,
+        capture: true,
+        enabled: open,
+        ignoreInputs: false,
+        preventDefault: false,
+        stopPropagation: false,
+      },
+    } as UseHotkeyDefinition,
+    ...toggle.slice(0, 1).map(
+      (step): UseHotkeyDefinition =>
+        ({
+          hotkey: chordHotkey(step),
+          callback: (event: KeyboardEvent) => {
+            event.preventDefault()
+            close()
+          },
+          options: { scope: PALETTE_SCOPE, enabled: open, ignoreInputs: false, requireReset: true },
+        }) as UseHotkeyDefinition,
+    ),
+  ])
 }

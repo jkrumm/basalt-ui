@@ -4,6 +4,8 @@
  * windowed by the `VirtualList` the app passes, with a selection the caller owns and a floating bulk bar at its foot.
  */
 import { useEffect, useId, useRef, useState } from 'react'
+import { actionEnabled } from '../core/action'
+import type { Action } from '../core/action'
 import type { ComponentType, FocusEvent, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
@@ -57,13 +59,8 @@ export type MailItem = {
   entity?: { label: string; href?: string | NavTarget; avatar?: EntityAvatar } | undefined
 }
 
-/** A row action, shown in a small cluster on the row while it is hovered or holds focus. */
-export type MailRowAction = {
-  id: string
-  label: string
-  icon: IconComponent
-  onClick: (item: MailItem) => void
-}
+/** A row action, shown as an icon button in a small cluster on the row while it is hovered or holds focus. */
+type MailRowAction = Extract<Action<MailItem>, { run: unknown }> & { icon: IconComponent }
 
 export type MailListProps = FrameState & {
   /** Names the list for assistive tech: the folder (`Inbox`). */
@@ -303,7 +300,8 @@ function MailRow({
                 size="sm"
                 shape="icon"
                 aria-label={action.label}
-                onClick={() => action.onClick(item)}
+                disabled={!actionEnabled(action, item)}
+                onClick={() => void action.run(item)}
               >
                 <Icon aria-hidden="true" className="size-icon" />
               </Button>

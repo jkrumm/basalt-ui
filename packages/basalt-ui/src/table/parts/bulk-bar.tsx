@@ -8,27 +8,19 @@
 import type { ReactElement } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
-import type { IconComponent } from '../../core/ports'
+import { actionEnabled } from '../../core/action'
+import type { Action } from '../../core/action'
+import { AppLink } from '../../core/link'
 import { Button } from '../../ui/button'
 import type { DataTableInstance } from '../contract'
 import { modelOf } from '../use-data-table'
-
-/** One action of a list's bulk bar: typed data, like a page action. */
-export type BulkBarAction = {
-  id: string
-  label: string
-  icon?: IconComponent | undefined
-  /** `danger` for an action that deletes or cannot be undone. */
-  tone?: 'danger' | undefined
-  onClick: () => void
-}
 
 /** A bulk bar over a list that is not a table: the list owns its selection and hands over its size. */
 export type ListBulkBarProps = {
   /** How many items are selected; the bar renders nothing at 0. */
   count: number
-  /** What the selection can do, in the bar's order. */
-  actions: readonly BulkBarAction[]
+  /** What the selection can do, in the bar's order; `destructive` draws the danger tone. */
+  actions: readonly Action[]
   /** Empties the selection. */
   onClear: () => void
 }
@@ -72,15 +64,34 @@ function ListBulkBar({ count, actions, onClear }: ListBulkBarProps): ReactElemen
       </output>
       {actions.map((action) => {
         const Icon = action.icon
-        return (
+        const variant = action.destructive === true ? 'danger' : 'ghost'
+        const content = (
+          <>
+            {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
+            {action.label}
+          </>
+        )
+        const disabled = !actionEnabled(action, undefined)
+        return action.href !== undefined ? (
           <Button
             key={action.id}
             size="sm"
-            variant={action.tone === 'danger' ? 'danger' : 'ghost'}
-            onClick={action.onClick}
+            variant={variant}
+            disabled={disabled}
+            render={<AppLink href={action.href} />}
+            nativeButton={false}
           >
-            {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
-            {action.label}
+            {content}
+          </Button>
+        ) : (
+          <Button
+            key={action.id}
+            size="sm"
+            variant={variant}
+            disabled={disabled}
+            onClick={() => action.run?.()}
+          >
+            {content}
           </Button>
         )
       })}
@@ -101,6 +112,7 @@ function TableBulkBar<T>({
   const { selection, bulk } = model
   if (selection === undefined || bulk === undefined || selection.count === 0) return null
 
+  const target = { rows: selection.rows(bulk.data), selection: selection.selection }
   const allMatching = selection.selection.kind === 'all-matching'
   const pageIds = model.rows.map((row) => row.id)
   const pageTicked = pageIds.length > 0 && pageIds.every((id) => selection.isSelected(id))
@@ -128,13 +140,25 @@ function TableBulkBar<T>({
       )}
       {bulk.actions.map((action) => {
         const Icon = action.icon
-        return (
-          <Button
-            key={action.id}
-            onClick={() => action.onClick(selection.rows(bulk.data), selection.selection)}
-          >
+        const content = (
+          <>
             {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
             {action.label}
+          </>
+        )
+        const disabled = !actionEnabled(action, target)
+        return action.href !== undefined ? (
+          <Button
+            key={action.id}
+            disabled={disabled}
+            render={<AppLink href={action.href} />}
+            nativeButton={false}
+          >
+            {content}
+          </Button>
+        ) : (
+          <Button key={action.id} disabled={disabled} onClick={() => action.run?.(target)}>
+            {content}
           </Button>
         )
       })}

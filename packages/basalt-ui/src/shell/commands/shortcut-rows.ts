@@ -1,11 +1,9 @@
 /**
- * The shortcut list as data: every command with a chord that works where focus is now, grouped.
- * Pure, so the overlay and its test read the same function. The source is the set's entries plus the
- * nav's chords, the same two the palette's key listener binds, so a chord that fires is a chord listed.
+ * The shortcut list as data: every runnable item with a chord that works where focus is now,
+ * grouped. Pure, so the overlay and its test read the same function. Its source is `useRunnable`,
+ * the list the palette lists and binds, so a chord that fires is a chord listed.
  */
-import type { Chord } from './chord'
-import { parseChordSequence } from './chord'
-import type { NavCommand } from './nav-commands'
+import type { Chord } from '../../core/chord'
 import type { PaletteItem } from './rank'
 
 export type ShortcutRow = {
@@ -17,19 +15,18 @@ export type ShortcutGroup = { readonly name: string; readonly rows: readonly Sho
 
 type Source = Pick<PaletteItem, 'id' | 'label' | 'group' | 'steps' | 'area' | 'enabled'>
 
-/** The nav's chorded destinations as shortcut sources. */
-export function navShortcutSources(navItems: readonly NavCommand[]): Source[] {
-  return navItems.flatMap((cmd) =>
-    cmd.chord === undefined
-      ? []
-      : [{ id: cmd.id, label: cmd.label, group: cmd.group, steps: parseChordSequence(cmd.chord) }],
-  )
+/**
+ * The section an item sits under, in the palette and the shortcut list alike: its `group`, else
+ * its `area`; `undefined` is the palette's loose run and the list's `General`.
+ */
+export function groupOf(item: Pick<PaletteItem, 'group' | 'area'>): string | undefined {
+  return item.group ?? item.area
 }
 
 /**
  * Groups the sources that have a chord, are enabled and fire in `area` (global ones and the area's
- * own). A group is the command's `group`, else its `area`, else `General`; groups and rows keep
- * declaration order. A `listed: false` command is still here: the palette hides it, the key works.
+ * own). Groups and rows keep declaration order. A `listed: false` command is still here: the
+ * palette hides it, the key works.
  */
 export function shortcutGroups(
   sources: readonly Source[],
@@ -40,7 +37,7 @@ export function shortcutGroups(
     if (source.steps.length === 0) continue
     if (source.area !== undefined && source.area !== area) continue
     if (source.enabled?.() === false) continue
-    const name = source.group ?? source.area ?? 'General'
+    const name = groupOf(source) ?? 'General'
     const rows = groups.get(name) ?? []
     rows.push({ id: source.id, label: source.label, steps: source.steps })
     groups.set(name, rows)

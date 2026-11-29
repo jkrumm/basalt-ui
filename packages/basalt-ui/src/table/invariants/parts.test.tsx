@@ -11,7 +11,7 @@
  *   I14  a table contains itself (min-width 0 toolbar, no page overflow)        t2
  *   I20  error with no data is a row inside tbody; refetch error keeps rows     t2
  *   I21  footer: page size always an option, no range for an out-of-range page   t2
- *   I23  row actions: a stable array, state via disabled(row)/loading(row)       t2
+ *   I23  row actions: a stable array, state via enabled(row)/loading(row)       t2
  */
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
@@ -30,7 +30,7 @@ describe('parts invariants', () => {
     const { container } = renderTable({
       onRowActivate,
       selection: { bulk: [] },
-      columns: [c.text('name'), c.actions([{ id: 'go', label: 'Go', onClick: () => undefined }])],
+      columns: [c.text('name'), c.actions([{ id: 'go', label: 'Go', run: () => undefined }])],
     })
     fireEvent.click(container.querySelector('tbody input[type="checkbox"]') as HTMLElement)
     fireEvent.click(
@@ -132,19 +132,19 @@ describe('parts invariants', () => {
   })
 
   // 2.x: data-table.tsx:828-838
-  test('I23 row actions render per row and honour disabled(row)', async () => {
+  test('I23 row actions render per row and honour enabled(row)', async () => {
     const c = api.col<Row>()
     const { container } = renderTable({
       columns: [
         c.text('name'),
-        // `api.ts` types the narrow action shape; `disabled(row)` is part of the contract's RowAction.
+        // `api.ts` types the narrow action shape; `enabled(row)` is part of the contract's Action.
         c.actions([
           {
             id: 'go',
             label: 'Go',
-            onClick: () => undefined,
-            disabled: (row: Row) => row.id === 'a',
-          } as { id: string; label: string; onClick(row: Row): void },
+            run: () => undefined,
+            enabled: (row: Row) => row.id !== 'a',
+          } as { id: string; label: string; run(row: Row): void },
         ]),
       ],
       data: ROWS,

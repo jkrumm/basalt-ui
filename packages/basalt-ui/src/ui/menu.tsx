@@ -31,12 +31,18 @@ export const menuContentVariants = cva(
 /**
  * The `MenuItem` cva table: one row, shared by the plain, checkbox, radio and submenu items. The
  * highlighted row (keyboard or pointer) is filled; a coarse pointer lifts it to the 44 px floor.
+ * `destructive` draws a delete or an irreversible action in the destructive ink (the `danger` Button tone).
  *
  * @example
- * menuItemVariants()
+ * menuItemVariants({ destructive: true })
  */
 export const menuItemVariants = cva(
   'relative flex w-full items-center justify-between gap-2 rounded-chip px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-accent active:bg-accent data-popup-open:bg-accent data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11',
+  {
+    variants: {
+      destructive: { true: 'text-bad data-highlighted:bg-bad-tint' },
+    },
+  },
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
@@ -76,7 +82,10 @@ export type MenuContentProps = Layout<Omit<BaseMenu.Popup.Props, 'ref'>> &
     /** Where the popup renders. Default `document.body`. */
     container?: BaseMenu.Portal.Props['container']
   }
-export type MenuItemProps = Layout<BaseMenu.Item.Props>
+export type MenuItemProps = Layout<BaseMenu.Item.Props> & {
+  /** Deletes or cannot be undone: drawn in the destructive ink. */
+  destructive?: boolean | undefined
+}
 export type MenuGroupProps = Layout<BaseMenu.Group.Props> & {
   /** The group heading; it names the group for assistive tech. */
   label: ReactNode
@@ -259,9 +268,13 @@ export function MenuContent({
  * @example
  * <MenuItem onClick={rename}>Rename</MenuItem>
  */
-export function MenuItem({ className, ...props }: MenuItemProps): ReactElement {
+export function MenuItem({ className, destructive, ...props }: MenuItemProps): ReactElement {
   return (
-    <BaseMenu.Item {...props} data-slot="menu-item" className={cn(menuItemVariants(), className)} />
+    <BaseMenu.Item
+      {...props}
+      data-slot="menu-item"
+      className={cn(menuItemVariants({ destructive }), className)}
+    />
   )
 }
 

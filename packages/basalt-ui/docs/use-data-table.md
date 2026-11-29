@@ -47,7 +47,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly any[]>(options: Us
   rowNumbers?: boolean  // A row-number column after the tick: the row's place in the request (it runs on across groups and pages)
   group?: { by: string; summary?: (rows: readonly T[], box: Box) => ReactNode; fold?: boolean; }  // The rows grouped by a column, until a reader picks another column or none in a view
   nested?: { parentOf: (row: T) => string | null | undefined; }  // Nested rows (client mode only, never with `group`): each row is drawn under the row `parentOf` names, one level deeper, with the indent and the expander the table draws in its first column; a row whose parent is absent, itself or below it is a root
-  selection?: { bulk: BulkAction<T>[]; selectAll?: boolean; }
+  selection?: { bulk: Action<BulkTarget<T>>[]; selectAll?: boolean; }
   views?: { store?: ViewStore; }
   layouts?: readonly (BuiltinLayout | TableLayoutSpec<T>)[]  // The layouts a reader may pick in the view row, in toggle order; the view saves the pick's id; default ['table']
   detailTitle?: (row: T) => string  [with detail]  // The title of a row's detail entry (the aside or sheet header); the table label when absent
@@ -64,7 +64,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly any[]>(options: Us
 
 `ControlHandle` import from `basalt-ui/router`: `import type { ControlHandle } from 'basalt-ui/router'`.
 
-`BuiltinLayout`, `BulkAction`, `DataTableInstance`, `KindColumn`, `Mode`, `PageFilters`, `RowHeight`, `StateHandle`, `TableLayoutSpec`, `TableState`, `UseDataTable`, `ViewStore` import from `basalt-ui/table`: `import type { BuiltinLayout, BulkAction, DataTableInstance, KindColumn, Mode, PageFilters, RowHeight, StateHandle, TableLayoutSpec, TableState, UseDataTable, ViewStore } from 'basalt-ui/table'`.
+`Action`, `BuiltinLayout`, `BulkTarget`, `DataTableInstance`, `KindColumn`, `Mode`, `PageFilters`, `RowHeight`, `StateHandle`, `TableLayoutSpec`, `TableState`, `UseDataTable`, `ViewStore` import from `basalt-ui/table`: `import type { Action, BuiltinLayout, BulkTarget, DataTableInstance, KindColumn, Mode, PageFilters, RowHeight, StateHandle, TableLayoutSpec, TableState, UseDataTable, ViewStore } from 'basalt-ui/table'`.
 
 `Box` import from `basalt-ui`: `import type { Box } from 'basalt-ui'`.
 

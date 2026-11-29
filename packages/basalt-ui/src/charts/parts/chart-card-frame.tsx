@@ -13,7 +13,8 @@ import { couldNotLoad } from '../../core/could-not-load'
 import { cn } from '../../core/cn'
 import { AppLink } from '../../core/link'
 import { OfflineLine } from '../../core/offline-line'
-import type { Empty, Fact, FootFacts, MenuEntry, ResolvedPhase } from '../../core/phase'
+import type { Action } from '../../core/action'
+import type { Empty, Fact, FootFacts, ResolvedPhase } from '../../core/phase'
 import { PhaseBoundary } from '../../core/phase-boundary'
 import { useRetryLabel } from '../../core/retry-label'
 import type { BoxSlot, ControlsSlot, IconComponent } from '../../core/ports'
@@ -77,7 +78,7 @@ export type HeadProps = {
   icon: IconComponent | undefined
   info: string | undefined
   controls: ControlsSlot | undefined
-  menu: readonly MenuEntry[] | undefined
+  menu: readonly Action[] | undefined
   contextMenu: boolean | undefined
 }
 

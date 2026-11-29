@@ -76,7 +76,7 @@
       "id": "tb-selection",
       "kind": "replace",
       "from": "basalt-ui/table#BasaltDataTable enableRowSelection + bulkActions(rows)",
-      "to": "selection: { bulk: [{ key, label, onClick(rows, selection) }], selectAll } on useDataTable, getRowId required",
+      "to": "selection: { bulk: [{ id, label, run({ rows, selection }) }], selectAll } on useDataTable, getRowId required",
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "the bulk bar shows only while a row is ticked; a selection survives page and sort and clears when the request changes",
@@ -136,6 +136,86 @@
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "additive: no edit. The open record now re-renders with the rows' latest values, and a basalt form in it holds the record while it has unsaved edits: another row or a close asks first"
+    },
+    {
+      "id": "tb-Action",
+      "kind": "replace",
+      "from": "basalt-ui/table#RowAction",
+      "to": "Action from basalt-ui/table: one type for a row action, a bulk action, a menu item and a card action",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "RowAction is removed; the row menu, the right-click menu, the bulk bar and the palette read the same Action<T>",
+      "verify": "tsc: a row action with onClick is an excess-property error"
+    },
+    {
+      "id": "tb-Action-run",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/table#RowAction.onClick",
+      "to": "run(row)",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the handler takes the row; an action with an href opens a link instead and has no run",
+      "verify": "tsc: an action with onClick and no run does not compile"
+    },
+    {
+      "id": "tb-Action-enabled",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/table#RowAction.disabled",
+      "to": "enabled(row)",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "inverted: enabled(row) returns true where disabled(row) returned false; a disabled row keeps its menu item, drawn disabled",
+      "verify": "tsc: a disabled prop on an action is an excess-property error"
+    },
+    {
+      "id": "tb-BulkAction",
+      "kind": "replace",
+      "from": "basalt-ui/table#BulkAction",
+      "to": "Action<BulkTarget<T>> from basalt-ui/table",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a bulk action is the same Action as a row action; its record is the ticked rows and the selection",
+      "verify": "tsc: a bulk action typed Action<T> without BulkTarget does not compile"
+    },
+    {
+      "id": "tb-BulkAction-run",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/table#BulkAction.onClick",
+      "to": "run({ rows, selection })",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "onClick(rows, selection) took two arguments; run takes one target object",
+      "verify": "tsc: run((rows, selection) => …) is a parameter mismatch"
+    },
+    {
+      "id": "tb-BulkBarAction",
+      "kind": "replace",
+      "from": "basalt-ui/table#BulkBarAction",
+      "to": "Action from basalt-ui/table (ListBulkBar actions: readonly Action[])",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a list's bulk bar takes the same Action as every other menu; BulkBarAction is removed",
+      "verify": "tsc: BulkBarAction is no longer exported from basalt-ui/table"
+    },
+    {
+      "id": "tb-BulkBarAction-run",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/table#BulkBarAction.onClick",
+      "to": "run",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the handler is run; a link action takes href",
+      "verify": "tsc: a bulk bar action with onClick is an excess-property error"
+    },
+    {
+      "id": "tb-BulkBarAction-tone",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/table#BulkBarAction.tone",
+      "to": "destructive",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "tone: 'danger' becomes destructive: true; the bar still draws the danger button",
+      "verify": "tsc: tone on a bulk bar action is an excess-property error"
     }
   ],
   "tokens": {

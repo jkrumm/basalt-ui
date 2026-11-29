@@ -140,8 +140,8 @@ export function CardsExemplarFixture(): ReactElement {
           {...FULL}
           href="#shipped"
           menu={[
-            { id: 'export', label: 'Export', onClick: () => undefined },
-            { id: 'share', label: 'Share', onClick: () => undefined },
+            { id: 'export', label: 'Export', run: () => undefined },
+            { id: 'share', label: 'Share', run: () => undefined },
           ]}
         />
       </div>

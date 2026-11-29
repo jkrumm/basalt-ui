@@ -1,6 +1,7 @@
 import { useContext, useEffect, useId, useRef } from 'react'
 import type { MouseEvent, MouseEventHandler, ReactElement } from 'react'
 import { scrollParentOf } from '../../common/scroll-parent'
+import { actionMenuItems } from '../../common/action-menu-items'
 import { cn } from '../../core/cn'
 import { AppLink } from '../../core/link'
 import { page } from '../../core/messages/page'
@@ -8,7 +9,7 @@ import { resolvePhase } from '../../core/phase'
 import { useMessages } from '../../core/messages/use-messages'
 import { Button } from '../../ui/button'
 import { CountBadge } from '../../ui/badge'
-import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../ui/menu'
+import { Menu, MenuContent, MenuTrigger } from '../../ui/menu'
 import { Skeleton } from '../../ui/skeleton'
 import type { InnerNavGroup, InnerNavItem, InnerNavProps, PushField } from '../contract'
 import { SplitListContext } from './split-page'
@@ -103,20 +104,7 @@ function ItemMenu({ item }: { item: InnerNavItem }): ReactElement | null {
           <circle cx="13" cy="8" r="1.25" />
         </svg>
       </MenuTrigger>
-      <MenuContent>
-        {item.menu.map((entry) =>
-          'href' in entry ? (
-            // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- MenuItem passes its children into the link
-            <MenuItem key={entry.id} render={<AppLink href={entry.href} />}>
-              {entry.label}
-            </MenuItem>
-          ) : (
-            <MenuItem key={entry.id} onClick={entry.onClick}>
-              {entry.label}
-            </MenuItem>
-          ),
-        )}
-      </MenuContent>
+      <MenuContent>{actionMenuItems(item.menu, undefined)}</MenuContent>
     </Menu>
   )
 }

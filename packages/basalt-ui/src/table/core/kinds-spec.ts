@@ -7,14 +7,8 @@
 import type { ReactNode } from 'react'
 import type { Format } from '../../core/format'
 import type { Box, IconComponent, Tone } from '../../core/ports'
-import type {
-  Aggregate,
-  CardSlot,
-  DateRangeLike,
-  KindColumn,
-  Priority,
-  RowAction,
-} from '../contract'
+import type { Aggregate, CardSlot, DateRangeLike, KindColumn, Priority } from '../contract'
+import type { Action } from '../../core/action'
 import type { SortFnName } from './features'
 
 export type KindName =
@@ -147,7 +141,7 @@ export type KindSpec<T> = {
   /** `status`, `tags`: the tone of an option's dot or chip, drawn in its filter list and its order list too. */
   tone?: (value: string) => Tone
   /** `actions`: the typed row actions. */
-  actions?: readonly RowAction<T>[]
+  actions?: readonly Action<T>[]
   /** `select`: the in-place edit. */
   edit?: SelectEdit<T>
   /** `money`: the currency code, which the card tier prints after the value (the header is hidden there). */

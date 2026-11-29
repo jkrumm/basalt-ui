@@ -125,6 +125,7 @@ describe('the record commands', () => {
   })
 
   test("an app's global j collides with them; one in an area does not", () => {
+    // @ts-expect-error -- a global j is refused by the type as well
     expect(() => defineCommands({ down: { label: 'Down', chord: 'j', run } })).toThrow(
       /record\.next/,
     )

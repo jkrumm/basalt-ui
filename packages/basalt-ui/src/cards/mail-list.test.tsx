@@ -80,7 +80,7 @@ function Harness(props: Partial<MailListProps>): ReactElement {
         <BulkBar
           count={selected.length}
           onClear={() => setSelected([])}
-          actions={[{ id: 'archive', label: 'Archive', onClick: () => undefined }]}
+          actions={[{ id: 'archive', label: 'Archive', run: () => undefined }]}
         />
       }
       {...props}
@@ -178,7 +178,7 @@ describe('BulkBar list form', () => {
       <BulkBar
         count={0}
         onClear={() => undefined}
-        actions={[{ id: 'a', label: 'Archive', onClick }]}
+        actions={[{ id: 'a', label: 'Archive', run: onClick }]}
       />,
     )
     expect(container.firstChild).toBeNull()
@@ -186,7 +186,7 @@ describe('BulkBar list form', () => {
       <BulkBar
         count={2}
         onClear={() => undefined}
-        actions={[{ id: 'a', label: 'Archive', onClick }]}
+        actions={[{ id: 'a', label: 'Archive', run: onClick }]}
       />,
     )
     expect(screen.getByRole('toolbar', { name: 'Bulk actions' }).textContent).toContain(

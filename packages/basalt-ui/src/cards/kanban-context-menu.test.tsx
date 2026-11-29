@@ -12,7 +12,7 @@ const COLUMNS: ColumnRef<Col>[] = [
 const card = (extra: Partial<KanbanCardProps<Col>> = {}): KanbanCardProps<Col> => ({
   id: 'c1',
   title: 'Fix the cache key',
-  menu: [{ id: 'open', label: 'Open', onClick: () => undefined }],
+  menu: [{ id: 'open', label: 'Open', run: () => undefined }],
   move: { column: COLUMNS[0]!, index: 1, columns: COLUMNS, onMove: () => undefined },
   ...extra,
 })

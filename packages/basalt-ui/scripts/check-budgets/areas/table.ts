@@ -123,13 +123,21 @@ export const rows: readonly RowDef[] = [
     // 234400 -> 236400 (Issue 3295): 236107 B measured; a right click, a long press and Shift+F10 on a row open its "..." actions (ui/context-menu and the shared trigger).
     // 236400 -> 237700 (Issue 3297): 237368 B measured; the detail host opens a record drawer (a modeless snapped sheet, or Peek's drawer) and the sheet's fit before paint.
     // 237700 -> 239900 (Issue 3484): 239742 B measured; the corner panel and the unsaved-edits guard (its confirm, the row switch) in the detail host, and the live record body, a PageAside host included.
-    ceiling: 239900,
+    // 239900 -> 242000 (Issue 3491): 241782 B measured; row actions register for the palette and their chords (`core/live-actions`), and the row menus print the chord per platform (`ChordKeys`).
+    ceiling: 242000,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 239900,
+      to: 242000,
+      consumer:
+        'plan row rc-actions (Issue 3491, Spec artifact_01a2275f): one Action shape for the row menu, the card menu, the bulk bar, the palette and the chord; a table row action shows in its "..." and right-click menus with its chord and runs from the palette and the chord on the row the reader is on',
+      repo: 'basalt-ui',
+    },
     {
       from: 237700,
       to: 239900,

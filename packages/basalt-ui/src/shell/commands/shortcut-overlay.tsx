@@ -1,25 +1,22 @@
-import { useRouter } from '@tanstack/react-router'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
-import { navFor } from '../../router/nav/registry'
 import { Dialog, DialogContent } from '../../ui/dialog'
 import { currentArea } from './area'
-import { ChordKeys } from './chord-keys'
+import { ChordKeys } from '../../core/chord-keys'
 import type { CommandSet } from './define-commands'
-import { navCommands } from './nav-commands'
-import { navShortcutSources, shortcutGroups } from './shortcut-rows'
+import { useRunnable } from './runnable'
+import { shortcutGroups } from './shortcut-rows'
 
 /**
- * The keyboard-shortcut list `CommandPalette` renders: the same `defineCommands` set its key listener
- * binds (every command with a chord, a sequence as `g` then `n`), the nav's `Mod+1`..`Mod+9` and the
- * shell's own, grouped by the command's `group` (else its `area`). It lists what fires where focus is:
+ * The keyboard-shortcut list `CommandPalette` renders: the same `useRunnable` list its key listener
+ * binds (every command with a chord, a sequence as `g` then `n`, the nav's `Mod+1`..`Mod+9`, the
+ * shell's own and the live actions of the page), grouped like the palette: `group`, else `area`. It lists what fires where focus is:
  * the global commands plus those of the `Page area` focus is in. The built-in `shell.shortcuts`
  * (`?`, never in a text field) toggles it. Internal: it is not a public export, so an app cannot
  * mount the palette and forget the list.
  */
 export function ShortcutOverlay({ commands }: { commands: CommandSet }): ReactElement {
-  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [area, setArea] = useState<string | undefined>(undefined)
 
@@ -30,11 +27,8 @@ export function ShortcutOverlay({ commands }: { commands: CommandSet }): ReactEl
 
   useEffect(() => commands.bind({ toggleShortcuts: () => setOpen((was) => !was) }), [commands])
 
-  const nav = navFor(router)
-  const navItems = useMemo(() => (nav === undefined ? [] : navCommands(nav)), [nav])
-  const groups = open
-    ? shortcutGroups([...commands.entries, ...navShortcutSources(navItems)], area)
-    : []
+  const runnable = useRunnable(commands)
+  const groups = open ? shortcutGroups(runnable, area) : []
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

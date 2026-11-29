@@ -52,6 +52,9 @@ export type {
   RecordSequence,
 } from './core/ports'
 
+// The one action shape: a row's menu, a card's menu, the bulk bar, the palette and a chord.
+export type { Action } from './core/action'
+
 export type {
   Channel,
   ChannelOptions,

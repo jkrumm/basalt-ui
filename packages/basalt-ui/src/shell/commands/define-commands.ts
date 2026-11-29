@@ -3,21 +3,19 @@
  * It is pure data plus a check: it registers nothing and binds no key. `CommandPalette` reads the
  * set and binds its chords through `bindings.ts`; `toMenuTemplate` reads the same set for the host menu.
  */
-import type { IconComponent } from '../../core/ports'
+import type { Action } from '../../core/action'
 import { canStepRecord, stepRecord } from '../../core/record-steps'
-import { chordId, parseChord, parseChordSequence, sequenceId } from './chord'
-import type { Chord } from './chord'
+import { chordId, parseChord, parseChordSequence, sequenceId } from '../../core/chord'
+import type { Chord, ReservedChord } from '../../core/chord'
 
-/** What a command is. Everything but `label` and `run` is optional. */
-export type Command = {
-  /** The palette row and the menu item. */
-  label: string
-  /**
-   * `Mod+Shift+P`. `Mod` is the platform's command key. A sequence is chords separated by a space,
-   * pressed one after the other (`g n`); a step must follow within a second. Reserved: `Mod+K`,
-   * `Mod+B`, `?`, `Mod+1`..`Mod+9`, and no sequence may begin with one of them.
-   */
-  chord?: string
+/**
+ * What a command is: an `Action` on no record, keyed by its id in the map, plus where the palette
+ * lists it. Everything but `label` and `run` is optional. `chord` is `Mod+Shift+P` (`Mod` is the
+ * platform's command key) or a sequence of chords separated by a space, pressed one after the other
+ * (`g n`, each step within a second). Reserved: `Mod+K`, `Mod+B`, `?`, `Mod+1`..`Mod+9`, and for a
+ * global command `j` and `k`; no sequence may begin with one of them.
+ */
+export type Command = Omit<Extract<Action, { run: unknown }>, 'id' | 'href' | 'loading'> & {
   /**
    * The focus scope: the command fires only while focus is inside a `<Page area="…">` of this name,
    * and the palette lists it only there. Without it the command is global.
@@ -25,14 +23,10 @@ export type Command = {
   area?: string
   /** The palette section it sits under. */
   group?: string
-  icon?: IconComponent
   /** Words the palette also matches besides the label. */
   keywords?: readonly string[]
-  /** Read when a key is pressed and when the palette opens; `false` makes the command inert and unlisted. */
-  enabled?: () => boolean
   /** `false` keeps the command out of the palette; the chord still works. Default `true`. */
   listed?: boolean
-  run: () => void | Promise<void>
 }
 
 export type CommandMap = Record<string, Command>
@@ -123,6 +117,55 @@ function overlaps(a: readonly Chord[], b: readonly Chord[]): boolean {
   return short.every((step, i) => chordId(step) === chordId(long[i] as Chord))
 }
 
+type ChordOf<C> = C extends { chord: infer S extends string } ? S : never
+type AreaOf<C> = C extends { area: infer A extends string } ? A : undefined
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
+type Literal<S> = [S] extends [never] ? false : string extends S ? false : true
+
+/** The other key of `T` whose literal chord and area equal `K`'s, or `never`. */
+type ClashOf<T, K extends keyof T> = {
+  [J in Exclude<keyof T, K>]: Literal<ChordOf<T[J]>> extends true
+    ? Same<ChordOf<T[J]>, ChordOf<T[K]>> extends true
+      ? Same<AreaOf<T[J]>, AreaOf<T[K]>> extends true
+        ? J
+        : never
+      : never
+    : never
+}[Exclude<keyof T, K>]
+
+/** The chord's own type with the reason beside it, so the error names why (`"Mod+K" & { refused: "…" }`). */
+type Refused<C, Why extends string> = Omit<C, 'chord'> & { chord: ChordOf<C> & { refused: Why } }
+
+/**
+ * The checks `defineCommands` can make on written chords: a reserved chord (`j`/`k` only for a
+ * global command), and two commands of one scope on one chord, each refused by its key with the
+ * reason as the expected type. Another spelling of the same chord (`mod+k`, `Shift+Mod+P`)
+ * passes the types and throws at define time.
+ */
+export type CheckedCommands<T> = {
+  [K in keyof T]: Literal<ChordOf<T[K]>> extends false
+    ? T[K]
+    : ChordOf<T[K]> extends ReservedChord
+      ? Refused<T[K], `${ChordOf<T[K]>} is reserved by the shell`>
+      : AreaOf<T[K]> extends undefined
+        ? ChordOf<T[K]> extends 'j' | 'k'
+          ? Refused<
+              T[K],
+              `${ChordOf<T[K]>} steps records on a record page; give the command an area`
+            >
+          : [ClashOf<T, K>] extends [never]
+            ? T[K]
+            : Refused<T[K], `${ChordOf<T[K]>} is taken by "${ClashOf<T, K> & string}"`>
+        : [ClashOf<T, K>] extends [never]
+          ? T[K]
+          : Refused<T[K], `${ChordOf<T[K]>} is taken by "${ClashOf<T, K> & string}"`>
+}
+
+/** The id of what owns a chord the shell reserves, or `undefined` when it is free to take. */
+export function reservedOwner(first: Chord): string | undefined {
+  return reservedChords().get(chordId(first))
+}
+
 /** Chords the shell owns; a declared command may not take one. */
 function reservedChords(): Map<string, string> {
   const reserved = new Map<string, string>()
@@ -155,7 +198,9 @@ function reservedChords(): Map<string, string> {
  * })
  * // __root.tsx, inside <AppShell>:  <CommandPalette commands={COMMANDS} />
  */
-export function defineCommands<const T extends CommandMap>(spec: T): CommandSet<T> {
+export function defineCommands<const T extends CommandMap>(
+  spec: T & CheckedCommands<T>,
+): CommandSet<T> {
   const reserved = reservedChords()
   /** The chords taken per scope (the area, or `''` for global), as steps. */
   const taken = new Map<string, { id: string; chord: string; steps: readonly Chord[] }[]>()
@@ -195,7 +240,7 @@ export function defineCommands<const T extends CommandMap>(spec: T): CommandSet<
     })
   }
 
-  for (const [id, command] of Object.entries(spec)) {
+  for (const [id, command] of Object.entries(spec as CommandMap)) {
     let steps: readonly Chord[] = []
     if (command.chord !== undefined) {
       steps = parseChordSequence(command.chord)

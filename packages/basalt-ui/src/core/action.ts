@@ -1,0 +1,53 @@
+import type { IconComponent, NavTarget } from './ports'
+
+type ActionBase<R> = {
+  /** Stable within its list: the menu key and, under its source, the palette row. */
+  id: string
+  label: string
+  icon?: IconComponent | undefined
+  /**
+   * `Mod+Shift+A`, or a sequence (`g a`): the grammar of `defineCommands`. Bound where a part hands
+   * its actions to the palette, today a table's row actions: there the chord runs the action on the
+   * reader's row and the row menus print it, while a `CommandPalette` is mounted (it is the one
+   * key listener). A part that binds no chord draws none.
+   */
+  chord?: string | undefined
+  /** Deletes or cannot be undone: the item is drawn in the destructive ink. */
+  destructive?: boolean | undefined
+  /**
+   * `false` leaves the action inert: a menu draws it disabled, the palette leaves it out and its
+   * chord does nothing. Read when a menu or the palette opens and at the key press.
+   */
+  enabled?: ((record: R) => boolean) | undefined
+  /** True while the action runs on this record: the menu item is busy and inert. */
+  loading?: ((record: R) => boolean) | undefined
+}
+
+/**
+ * One action, declared once and drawn wherever it applies: a table's "..." menu and right-click
+ * menu, a card's menu, the bulk bar, the command palette and a chord. `R` is the record it acts on
+ * (a row, the selection); an action on a card closes over its own record and takes none.
+ *
+ * It runs a handler or opens a link, never both: a link keeps the anchor's middle click and new
+ * tab in a menu, and the palette and a chord navigate to it.
+ *
+ * @useWhen a row, a card, a selection or a palette result offers something to do
+ * @neverWhen the action is a button in a bar (`PageBar actions`, `FormAction`, `GlobalAction`) or an app-wide command (`defineCommands`)
+ *
+ * @example
+ * const archive: Action<Invoice> = {
+ *   id: 'archive', label: 'Archive', icon: Archive, chord: 'Mod+Backspace', destructive: true,
+ *   enabled: (invoice) => invoice.status !== 'archived',
+ *   run: (invoice) => archiveInvoice(invoice.id),
+ * }
+ */
+export type Action<R = void> = ActionBase<R> &
+  (
+    | { run: (record: R) => void | Promise<void>; href?: never }
+    | { href: string | NavTarget; run?: never }
+  )
+
+/** Whether an action is live for a record: no `enabled` reads as yes, `loading` reads as no. */
+export function actionEnabled<R>(action: Action<R>, record: R): boolean {
+  return action.enabled?.(record) !== false && action.loading?.(record) !== true
+}

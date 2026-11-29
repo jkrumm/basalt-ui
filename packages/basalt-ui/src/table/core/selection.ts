@@ -84,7 +84,7 @@ export function reconcile(selection: Selection, request: TableRequest): Selectio
 }
 
 /**
- * The loaded rows the selection covers, in data order, for `onClick(rows, selection)`. Rows of a
+ * The loaded rows the selection covers, in data order, for a bulk action's `run({ rows, selection })`. Rows of a
  * selected id that are not loaded are not here; the `Selection` argument carries them.
  */
 export function selectedRows<T>(

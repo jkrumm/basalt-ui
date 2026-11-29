@@ -7,7 +7,8 @@
 export { AppShell } from './app-shell'
 export { defineCommands } from './commands/define-commands'
 export { CommandPalette } from './commands/command-palette'
-export type { PaletteResult, PaletteResultAction, PaletteSource } from './commands/palette-sources'
+export type { PaletteResult, PaletteSource } from './commands/palette-sources'
+export type { Action } from '../core/action'
 export { toMenuTemplate } from './menu-template'
 export { useWindowChrome } from './chrome'
 export type {

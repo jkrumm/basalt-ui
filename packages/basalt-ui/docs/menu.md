@@ -50,8 +50,9 @@ MenuContent({ anchor, side, align, sideOffset, alignOffset, container, className
 One action. `onClick` runs it and the menu closes; `closeOnClick={false}` keeps the menu open.
 
 ```ts
-MenuItem({ className, ...props }: MenuItemProps): ReactElement
+MenuItem({ className, destructive, ...props }: MenuItemProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
+  destructive?: boolean  // Deletes or cannot be undone: drawn in the destructive ink
 ```
 
 ### `MenuGroup`
@@ -124,7 +125,7 @@ No variant axes.
 
 Part `menu-item`.
 
-No variant axes.
+- `destructive`: `true` (default none)
 
 ## Slots
 

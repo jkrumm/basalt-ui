@@ -29,12 +29,15 @@ describe('defineCommands', () => {
   })
 
   test('the chords the shell owns are reserved', () => {
+    // @ts-expect-error -- a reserved chord is refused by the type as well
     expect(() => defineCommands({ x: { label: 'X', chord: 'Mod+K', run } })).toThrow(
       'shell.palette',
     )
+    // @ts-expect-error -- a reserved chord is refused by the type as well
     expect(() => defineCommands({ x: { label: 'X', chord: 'Mod+B', run } })).toThrow(
       'shell.toggle-rail',
     )
+    // @ts-expect-error -- a reserved chord is refused by the type as well
     expect(() => defineCommands({ x: { label: 'X', chord: 'Mod+3', run } })).toThrow(
       'nav item at position 3',
     )
@@ -126,6 +129,7 @@ describe('defineCommands', () => {
     expect(() => defineCommands({ x: { label: 'X', chord: 'Mod+K s', run } })).toThrow(
       'shell.palette',
     )
+    // @ts-expect-error -- a reserved chord is refused by the type as well
     expect(() => defineCommands({ x: { label: 'X', chord: '?', run } })).toThrow('shell.shortcuts')
   })
 })

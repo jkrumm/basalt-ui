@@ -13,9 +13,12 @@ import { PhaseBoundary } from '../../core/phase-boundary'
 import type { DetailHost } from '../../core/ports'
 import { Button } from '../../ui/button'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '../../ui/context-menu'
-import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../ui/menu'
+import { Menu, MenuContent, MenuTrigger } from '../../ui/menu'
 import { TableBody, TableCell, TableRow } from '../../ui/table'
-import type { DataTableInstance, RowAction } from '../contract'
+import { actionMenuItems } from '../../common/action-menu-items'
+import { useRowTag } from './live-row-actions'
+import type { Action } from '../../core/action'
+import type { DataTableInstance } from '../contract'
 import { cellAttributes } from '../core/kinds-cells'
 import type { CellEnv, KindSpec } from '../core/kinds-spec'
 import type { PlannedColumn } from '../core/plan'
@@ -53,22 +56,8 @@ export function bodyDensity<T>(model: TableModel<T>): { 'data-density'?: string 
 }
 
 /** The menu rows of a row's actions: the "..." button and the right-click menu draw the same ones. */
-function actionItems<T>(row: T, actions: readonly RowAction<T>[]): ReactNode {
-  return actions.map((action) => {
-    const Icon = action.icon
-    const loading = action.loading?.(row) === true
-    return (
-      <MenuItem
-        key={action.id}
-        disabled={loading || action.disabled?.(row) === true}
-        aria-busy={loading || undefined}
-        onClick={() => action.onClick(row)}
-      >
-        {action.label}
-        {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
-      </MenuItem>
-    )
-  })
+function actionItems<T>(row: T, actions: readonly Action<T>[]): ReactNode {
+  return actionMenuItems(actions, row, { chords: true })
 }
 
 function RowActions<T>({
@@ -77,7 +66,7 @@ function RowActions<T>({
   tabbable,
 }: {
   row: T
-  actions: readonly RowAction<T>[]
+  actions: readonly Action<T>[]
   tabbable: boolean
 }): ReactElement {
   const label = useActionsLabel()
@@ -264,6 +253,7 @@ export function DataRow<T>({
   // Controls in a row are tab stops only in the roving stop; a table without one leaves them all. A
   // grid roves its cells, so a control is reached through its cell (Enter or F2), never by Tab.
   const grid = model.look === 'grid'
+  const rowTag = useRowTag(model.id, row.original, rowProps.ref)
   const tabbable = !grid && rowProps.tabIndex !== -1
   const lead = model.lead.cols
   const menu = model.rowMenu
@@ -288,6 +278,7 @@ export function DataRow<T>({
         ...(tree.context && { 'data-context': '' }),
       })}
       {...rowProps}
+      ref={rowTag}
     >
       {selection !== undefined && (
         <TickCell

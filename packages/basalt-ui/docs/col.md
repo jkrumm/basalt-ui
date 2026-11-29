@@ -40,7 +40,7 @@ col<T>(): Col<T>
     boolean(key: KeysOf<T, boolean>, o?: BooleanOptions<T> | undefined): KindColumn<T>
     spark(id: string, o: SparkOptions<T>): KindColumn<T>
     select(key: KeysOf<T, string>, o: SelectOptions<T>): KindColumn<T>
-    actions(actions: readonly RowAction<T>[], o?: { header?: string; }): KindColumn<T>
+    actions<const A extends readonly Action<T>[]>(actions: A & CheckedChords<A>, o?: { header?: string; }): KindColumn<T>
     custom(id: string, o: CustomOptions<T>): KindColumn<T>
     codec<const M extends Readonly<Record<string, CodecKind>>>(kinds: M, o?: CodecOptions): TableSchema<M>
 
@@ -334,7 +334,7 @@ col<T>(): Col<T>
 
 `Tone` import from `basalt-ui/cards`: `import type { Tone } from 'basalt-ui/cards'`.
 
-`Aggregate`, `CardSlot`, `CodecKind`, `CodecOptions`, `DateRangeLike`, `KindColumn`, `Priority`, `RowAction`, `TableRequest`, `TableSchema` import from `basalt-ui/table`: `import type { Aggregate, CardSlot, CodecKind, CodecOptions, DateRangeLike, KindColumn, Priority, RowAction, TableRequest, TableSchema } from 'basalt-ui/table'`.
+`Action`, `Aggregate`, `CardSlot`, `CodecKind`, `CodecOptions`, `DateRangeLike`, `KindColumn`, `Priority`, `TableRequest`, `TableSchema` import from `basalt-ui/table`: `import type { Action, Aggregate, CardSlot, CodecKind, CodecOptions, DateRangeLike, KindColumn, Priority, TableRequest, TableSchema } from 'basalt-ui/table'`.
 
 `Box`, `IconComponent`, `NavTarget` import from `basalt-ui`: `import type { Box, IconComponent, NavTarget } from 'basalt-ui'`.
 

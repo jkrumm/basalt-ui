@@ -3,12 +3,14 @@ import type { ReactElement } from 'react'
 import { bindContextTrigger, contextHandlers } from './context-trigger'
 import type { ContextPoint } from './context-trigger'
 import { AppLink } from './link'
-import type { MenuEntry } from './phase'
+import type { Action } from './action'
+import { actionEnabled } from './action'
+import { cn } from './cn'
 
 const identOf = (id: string): string => id.replace(/[^\w-]/g, '')
 
 const ITEM =
-  'flex h-8 w-full items-center rounded-ctrl border-0 bg-transparent px-2 text-left text-sm text-foreground no-underline hover:bg-accent focus-ring pointer-coarse:min-h-11'
+  'flex h-8 w-full items-center gap-2 rounded-ctrl border-0 bg-transparent px-2 text-left text-sm text-foreground no-underline hover:bg-accent focus-ring pointer-coarse:min-h-11 disabled:pointer-events-none disabled:opacity-50'
 
 /** The card the menu belongs to: a right click anywhere on it opens the menu. */
 const HOST = '[data-surface="card"], [data-slot="flow-group"]'
@@ -47,7 +49,7 @@ export function CardMenu({
   label,
   contextMenu = true,
 }: {
-  menu: readonly MenuEntry[]
+  menu: readonly Action[]
   label: string
   contextMenu?: boolean
 }): ReactElement {
@@ -109,25 +111,41 @@ export function CardMenu({
         style={{ positionAnchor: anchor }}
         className="m-0 min-w-40 rounded-inset border-0 bg-popover p-1 text-foreground shadow-overlay supports-[position-area:bottom]:m-2 supports-[position-area:bottom]:[position-area:bottom_span-left] supports-[position-area:bottom]:[position-try-fallbacks:flip-block]"
       >
-        {menu.map((entry) =>
-          'href' in entry ? (
-            <AppLink key={entry.id} href={entry.href} className={ITEM}>
+        {menu.map((entry) => {
+          const live = actionEnabled(entry, undefined)
+          const className = cn(ITEM, entry.destructive === true && 'text-bad hover:bg-bad-tint')
+          const content = (
+            <>
               {entry.label}
-            </AppLink>
-          ) : (
+              {entry.icon !== undefined && <entry.icon aria-hidden="true" size={16} />}
+            </>
+          )
+          if (entry.href !== undefined)
+            return (
+              <AppLink
+                key={entry.id}
+                href={entry.href}
+                className={className}
+                aria-disabled={live ? undefined : true}
+              >
+                {content}
+              </AppLink>
+            )
+          return (
             <button
               key={entry.id}
               type="button"
-              className={ITEM}
+              className={className}
+              disabled={!live}
               onClick={() => {
                 close()
-                entry.onClick()
+                entry.run?.()
               }}
             >
-              {entry.label}
+              {content}
             </button>
-          ),
-        )}
+          )
+        })}
       </div>
     </>
   )

@@ -41,13 +41,21 @@ export const rows: readonly RowDef[] = [
     // 140500 -> 147300 (Issue 3207): 146833 B measured; the Dock and the pickers in the barrel present as a sheet on a phone.
     // 147300 -> 148400 (Issue 3297): 148307 B measured; Peek's drawer presentation, the drawer height store and the sheet's fit before paint.
     // 148400 -> 149600 (Issue 3484): 149428 B measured; the corner panel, the Open as glyphs and the unsaved-edits guard with its confirm, a PageAside host included.
-    ceiling: 149600,
+    // 149600 -> 150500 (Issue 3491): 150275 B measured; inner-nav menus draw the one `Action` through the shared menu rows (`core/action-menu-items`).
+    ceiling: 150500,
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]
 
 export const raises: Raises = {
   'page-subpath': [
+    {
+      from: 149600,
+      to: 150500,
+      consumer:
+        'plan row rc-actions (Issue 3491, Spec artifact_01a2275f): one Action shape for the row menu, the card menu, the bulk bar, the palette and the chord; a table row action shows in its "..." and right-click menus with its chord and runs from the palette and the chord on the row the reader is on',
+      repo: 'basalt-ui',
+    },
     {
       from: 148400,
       to: 149600,

@@ -4,10 +4,9 @@
  * first intent, so the card's initial graph stays inside its size ceiling (concept E6, S6).
  */
 import type { ReactElement, RefObject } from 'react'
-import { AppLink } from '../core/link'
-import type { NavTarget } from '../core/ports'
-import { Menu, MenuContent, MenuItem, MenuSeparator } from '../ui/menu'
-import type { KanbanAction } from './kanban-actions'
+import { actionMenuItems } from '../common/action-menu-items'
+import type { Action } from '../core/action'
+import { Menu, MenuContent, MenuSeparator } from '../ui/menu'
 
 export type KanbanMenuPopupProps = {
   /** The card's own menu button, or the point of a right click: the popup's anchor. */
@@ -16,32 +15,9 @@ export type KanbanMenuPopupProps = {
   pointer: boolean
   open: boolean
   onOpenChange: (open: boolean) => void
-  moves: readonly KanbanAction[]
-  extras: readonly KanbanAction[]
+  moves: readonly Action[]
+  extras: readonly Action[]
 }
-
-/** A menu row that is a link: the installed `LinkComponent` is the row's element. */
-function LinkRow({ label, href }: { label: string; href: string | NavTarget }): ReactElement {
-  return (
-    // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- MenuItem passes its children into the link
-    <MenuItem render={<AppLink href={href} />}>{label}</MenuItem>
-  )
-}
-
-const rowOf = (action: KanbanAction, close: () => void): ReactElement =>
-  'href' in action ? (
-    <LinkRow key={action.key} label={action.label} href={action.href} />
-  ) : (
-    <MenuItem
-      key={action.key}
-      onClick={() => {
-        close()
-        action.run()
-      }}
-    >
-      {action.label}
-    </MenuItem>
-  )
 
 export function KanbanMenuPopup({
   anchor,
@@ -59,9 +35,9 @@ export function KanbanMenuPopup({
         align={pointer ? 'start' : 'end'}
         {...(!pointer && { finalFocus: anchor as RefObject<HTMLButtonElement | null> })}
       >
-        {moves.map((a) => rowOf(a, close))}
+        {actionMenuItems(moves, undefined, { after: close })}
         {moves.length > 0 && extras.length > 0 && <MenuSeparator />}
-        {extras.map((a) => rowOf(a, close))}
+        {actionMenuItems(extras, undefined, { after: close })}
       </MenuContent>
     </Menu>
   )

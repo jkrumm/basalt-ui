@@ -1,13 +1,56 @@
 /**
  * The chord grammar: one pure parser, one canonical form for the duplicate check, the display keys
- * and the spelling the hotkey library takes. Key events are not matched here: `bindings.ts`
- * hands every chord to `@tanstack/react-hotkeys` and nothing else binds keys.
+ * and the spelling the hotkey library takes. Key events are not matched here: the shell's
+ * `bindings.ts` hands every chord to `@tanstack/react-hotkeys` and nothing else binds keys. It
+ * lives in core because a menu in a table or a card prints an action's chord, and those subpaths
+ * never load the hotkey library (an optional peer only the shell needs).
  *
  * A chord is `Mod+Shift+P`: modifiers `Mod` (the platform's command key), `Ctrl`, `Meta`, `Alt` and
  * `Shift` in any order, then one key. Named keys are `Enter`, `Space`, `Escape`, `Tab`, the arrows,
  * `Backspace`, `Delete`, `Home`, `End`, `PageUp`, `PageDown` and `F1`..`F12`. A sequence is chords
  * separated by a space, pressed one after the other: `g n`, `Mod+K Mod+S`.
  */
+
+/** The chords the shell reserves, as written; a literal one is a type error in `defineCommands` and `c.actions`. */
+export type ReservedChord = 'Mod+K' | 'Mod+B' | '?' | `Mod+${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`
+
+type RefuseReserved<C> = C extends { chord: infer S extends string }
+  ? string extends S
+    ? C
+    : S extends ReservedChord
+      ? Omit<C, 'chord'> & { chord: S & { refused: `${S} is reserved by the shell` } }
+      : C
+  : C
+
+type LiteralChordOf<C> = C extends { chord: infer S extends string }
+  ? string extends S
+    ? never
+    : S
+  : never
+
+/** The other index of `A` whose literal chord equals `I`'s, or `never`. */
+type ClashIn<A extends readonly unknown[], I extends keyof A> = {
+  [J in Exclude<keyof A, I | keyof unknown[]>]: [LiteralChordOf<A[J]>] extends [never]
+    ? never
+    : LiteralChordOf<A[J]> extends LiteralChordOf<A[I]>
+      ? J
+      : never
+}[Exclude<keyof A, I | keyof unknown[]>]
+
+type RefuseClash<A extends readonly unknown[], I extends keyof A> = [ClashIn<A, I>] extends [never]
+  ? RefuseReserved<A[I]>
+  : Omit<A[I], 'chord'> & {
+      chord: LiteralChordOf<A[I]> & {
+        refused: `${LiteralChordOf<A[I]>} is taken by another action of this list`
+      }
+    }
+
+/**
+ * A list of actions with every written chord the shell reserves, and every chord two actions of the
+ * list share, refused by the type: the chord's own literal with the reason beside it. Another
+ * spelling (`mod+k`, `Shift+Mod+E` against `Mod+Shift+E`) passes; the shell then binds the first.
+ */
+export type CheckedChords<A extends readonly unknown[]> = { [I in keyof A]: RefuseClash<A, I> }
 
 export type Chord = {
   readonly mod: boolean
@@ -67,7 +110,23 @@ export function sequenceId(steps: readonly Chord[]): string {
   return steps.map(chordId).join(' ')
 }
 
-const GLYPHS: Readonly<Record<string, string>> = {
+/** The platform a chord is drawn for: Apple's symbols, or the text labels of Windows and Linux. */
+export type KeyPlatform = 'apple' | 'other'
+
+const APPLE_KEYS: Readonly<Record<string, string>> = {
+  ' ': 'Space',
+  escape: 'Esc',
+  enter: '↩',
+  tab: '⇥',
+  backspace: '⌫',
+  delete: '⌦',
+  arrowup: '↑',
+  arrowdown: '↓',
+  arrowleft: '←',
+  arrowright: '→',
+}
+
+const OTHER_KEYS: Readonly<Record<string, string>> = {
   ' ': 'Space',
   escape: 'Esc',
   arrowup: '↑',
@@ -77,17 +136,21 @@ const GLYPHS: Readonly<Record<string, string>> = {
 }
 
 /**
- * The keys of a chord for display, one entry per `Kbd` (`Mod` stays `Mod`: `Kbd` draws it as `⌘`
- * or `Ctrl`).
+ * The keys of a chord for display, one entry per `Kbd`, in the platform's order: `⌃ ⌥ ⇧ ⌘` and
+ * symbols on Apple (`Mod` and `Meta` are `⌘`), `Ctrl Alt Shift Win` as words elsewhere (`Mod` is
+ * `Ctrl`, `Meta` is `Win`).
  */
-export function chordKeys(chord: Chord): string[] {
+export function chordKeys(chord: Chord, platform: KeyPlatform): string[] {
+  const apple = platform === 'apple'
+  const ctrl = chord.ctrl || (chord.mod && !apple)
+  const command = chord.meta || (chord.mod && apple)
   const keys: string[] = []
-  if (chord.mod) keys.push('Mod')
-  if (chord.ctrl) keys.push('Ctrl')
-  if (chord.meta) keys.push('Meta')
-  if (chord.alt) keys.push('Alt')
-  if (chord.shift) keys.push('Shift')
-  keys.push(GLYPHS[chord.key] ?? chord.key.charAt(0).toUpperCase() + chord.key.slice(1))
+  if (ctrl) keys.push(apple ? '⌃' : 'Ctrl')
+  if (chord.alt) keys.push(apple ? '⌥' : 'Alt')
+  if (chord.shift) keys.push(apple ? '⇧' : 'Shift')
+  if (command) keys.push(apple ? '⌘' : 'Win')
+  const named = (apple ? APPLE_KEYS : OTHER_KEYS)[chord.key]
+  keys.push(named ?? chord.key.charAt(0).toUpperCase() + chord.key.slice(1))
   return keys
 }
 

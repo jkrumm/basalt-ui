@@ -317,8 +317,8 @@ describe('anatomy', () => {
         info="Requests served."
         controls={controls}
         menu={[
-          { id: 'more', label: 'More', onClick: () => undefined },
-          { id: 'less', label: 'Less', onClick: () => undefined },
+          { id: 'more', label: 'More', run: () => undefined },
+          { id: 'less', label: 'Less', run: () => undefined },
         ]}
         chart={() => null}
       />,

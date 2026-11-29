@@ -6,8 +6,8 @@ import { SURFACE } from '../charts/parts/chart-card-frame'
 import { cardVariants } from '../ui/card'
 
 const menu = [
-  { id: 'a', label: 'Export', onClick: () => undefined },
-  { id: 'b', label: 'Share', onClick: () => undefined },
+  { id: 'a', label: 'Export', run: () => undefined },
+  { id: 'b', label: 'Share', run: () => undefined },
 ] as const
 
 let shown: HTMLElement[]

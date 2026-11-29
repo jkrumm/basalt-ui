@@ -91,7 +91,7 @@ export function Bookings({ rows }: { rows: readonly Booking[] }) {
 
 ## Selection
 
-- `selection: { bulk }` adds the tick column and a bar that shows only while a row is ticked. A bulk action is `{ id, label, onClick(rows, selection), icon? }` ([BulkBar](node_modules/basalt-ui/docs/bulk-bar.md)). `getRowId` is required.
+- `selection: { bulk }` adds the tick column and a bar that shows only while a row is ticked. A bulk action is `{ id, label, run({ rows, selection }), icon? }` ([BulkBar](node_modules/basalt-ui/docs/bulk-bar.md)). `getRowId` is required.
 - A selection of every matching row (`selectAll`) is a snapshot of the request: it clears when the request changes.
 
 ```tsx
@@ -109,7 +109,7 @@ export function Orders({ rows, total }: { rows: readonly Order[]; total: number 
     data: rows,
     getRowId: (row) => row.id,
     mode: { kind: 'server', rowCount: total },
-    selection: { bulk: [{ id: 'archive', label: 'Archive', onClick: (picked) => picked.length }] },
+    selection: { bulk: [{ id: 'archive', label: 'Archive', run: ({ rows }) => void rows.length }] },
     onRowActivate: (row) => row.id,
   })
   return <DataTable table={t} />
