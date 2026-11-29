@@ -62,8 +62,8 @@ describe('textarea module', () => {
     const { getByLabelText } = render(<Textarea aria-label="Note" readOnly defaultValue="kept" />)
     const el = getByLabelText('Note')
     expect(el.hasAttribute('readonly')).toBe(true)
-    expect(el.className).toContain('[&[readonly]]:bg-inset')
-    expect(el.className).toContain('[&[readonly]]:border-transparent')
+    expect(el.className).toContain('[&[readonly]]:bg-transparent')
+    expect(el.className).toContain('[&[readonly]]:border-border')
   })
 })
 

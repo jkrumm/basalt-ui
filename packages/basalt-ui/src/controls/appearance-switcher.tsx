@@ -1,4 +1,4 @@
-import { useId, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import {
   DENSITIES,
@@ -21,9 +21,11 @@ import { useMessages } from '../core/messages/use-messages'
 import { setScheme } from '../core/scheme'
 import type { Scheme } from '../core/scheme'
 import { Button } from '../ui/button'
-import { RadioGroup } from '../ui/radio-group'
+import { Segmented } from '../ui/segmented'
 import { SwatchPicker } from '../ui/swatch-picker'
 import type { SwatchToken } from '../ui/swatch-picker'
+import { FormField } from './form-field'
+import type { ControlSource } from './form-field'
 
 /**
  * What `<html>` wears now: the scheme (`auto` when none is chosen) and the density, frame and accent
@@ -60,6 +62,12 @@ export type AppearanceSwitcherProps = {
 const ROWS: readonly AppearanceRow[] = ['scheme', 'accent', 'density', 'frame']
 
 /** Each option's message keys, written out so every key is one literal reference. */
+const SCHEME_COPY = {
+  light: 'controls.appearance.light',
+  dark: 'controls.appearance.dark',
+  auto: 'controls.appearance.system',
+} as const satisfies Record<Scheme, string>
+
 const DENSITY_COPY = {
   dense: ['controls.appearance.dense', 'controls.appearance.denseHelp'],
   normal: ['controls.appearance.normal', 'controls.appearance.normalHelp'],
@@ -72,83 +80,30 @@ const FRAME_COPY = {
 } as const satisfies Record<AppearanceFrame, readonly [string, string]>
 const SCHEMES: readonly Scheme[] = ['light', 'dark', 'auto']
 
-/** A frame's miniature: the rail on the frame's ground and the work surface, inset or flush. */
-function FramePreview({ frame }: { frame: AppearanceFrame }): ReactElement {
-  return (
-    <span className="flex aspect-[120/56] w-full bg-background">
-      <span className="flex w-1/5 flex-col gap-1 p-1.5">
-        <span className="h-1 rounded-full bg-muted-foreground/40" />
-        <span className="h-1 rounded-full bg-muted-foreground/25" />
-        <span className="h-1 rounded-full bg-muted-foreground/25" />
-      </span>
-      <span
-        className={cn(
-          'flex flex-1 flex-col gap-1 bg-card p-2',
-          frame === 'panel'
-            ? 'my-1.5 me-1.5 rounded-ctrl ring-1 ring-border'
-            : 'border-s border-border',
-        )}
-      >
-        <span className="h-1.5 w-1/2 rounded-full bg-muted-foreground/40" />
-        <span className="h-1 w-full rounded-full bg-muted-foreground/20" />
-        <span className="h-1 w-full rounded-full bg-muted-foreground/20" />
-      </span>
-    </span>
-  )
+/** A row's value and setter as the source a `FormField` binds its control to. */
+function source<T>(value: T, set: (next: T) => void): ControlSource<T> {
+  return { use: () => [value, set] }
 }
 
-const DENSITY_LINES: Record<AppearanceDensity, string> = {
-  dense: 'gap-0.5 [&>span]:h-1.5',
-  normal: 'gap-1 [&>span]:h-2',
-  comfortable: 'gap-1.5 [&>span]:h-2.5',
-}
-
-/** A density's miniature: four rows at its height and gap. */
-function DensityPreview({ density }: { density: AppearanceDensity }): ReactElement {
-  return (
-    <span
-      className={cn(
-        'flex aspect-[120/56] w-full flex-col justify-center bg-background px-3',
-        DENSITY_LINES[density],
-      )}
-    >
-      <span className="rounded-chip bg-muted-foreground/25" />
-      <span className="rounded-chip bg-muted-foreground/25" />
-      <span className="rounded-chip bg-muted-foreground/25" />
-      <span className="rounded-chip bg-muted-foreground/25" />
-    </span>
-  )
-}
-
-function Row({
-  label,
-  children,
-}: {
-  label: string
-  children: (id: string) => ReactNode
-}): ReactElement {
-  const id = useId()
-  return (
-    <div className="flex flex-col gap-2">
-      <span id={id} className="text-sm font-medium text-foreground">
-        {label}
-      </span>
-      {children(id)}
-    </div>
-  )
-}
+// As a direct child of a `FormSection` box the switcher draws no row of its own: each of its rows
+// takes the section's inset and hairline, so they read as the section's rows.
+const IN_SECTION =
+  '[[data-slot=form-section-body]>&]:w-full [[data-slot=form-section-body]>&]:gap-0 [[data-slot=form-section-body]>&]:p-0 [[data-slot=form-section-body]>&]:*:border-b [[data-slot=form-section-body]>&]:*:border-border [[data-slot=form-section-body]>&]:*:px-5 [[data-slot=form-section-body]>&]:*:py-3.5 [[data-slot=form-section-body]>&]:*:last:border-b-0'
 
 /**
  * The reader's appearance in one part: theme, accent color, density and layout, each applied to
  * `<html>` the moment it is picked and kept across reloads (`setScheme`, `setAppearance`), with a
- * reset that returns every row to the app's default. Theme, density and layout are choice tiles,
- * the accent a swatch row. It keys on its container, so it fits a settings row and a popover alike:
- * 18 rem wide where its parent sizes to its content (a menu submenu), never wider than its parent.
+ * reset that returns every row to the app's default. Each row is a `FormField`: theme, density and
+ * layout are segmented controls with the picked option's help line, the accent a swatch row. Placed
+ * directly in a `FormSection` its rows are the section's rows (label at the start, control at the
+ * end); elsewhere each label stands over its control, 18 rem wide where its parent sizes to its
+ * content (a menu submenu), never wider than its parent.
  *
  * @useWhen a settings page or a header popover lets the reader pick theme, accent, density or layout
  * @neverWhen the app offers only light and dark (a three-way switch is enough), or on a content site (`ThemeSwitch`)
+ *
  * @example
- * <AppearanceSwitcher accents={['blue', 'violet', 'teal']} />
+ * <FormSection title="Display"><AppearanceSwitcher accents={['blue', 'violet', 'teal']} /></FormSection>
  */
 export function AppearanceSwitcher({
   accents = [],
@@ -159,6 +114,8 @@ export function AppearanceSwitcher({
   const t = useMessages(controlsMessages)
   const state = useAppearance()
   const base = accents[0]
+  const density = state.density ?? 'dense'
+  const frame = state.frame ?? defaultFrame
   const chosen =
     state.scheme !== 'auto' ||
     state.density !== undefined ||
@@ -169,87 +126,69 @@ export function AppearanceSwitcher({
     switch (name) {
       case 'scheme':
         return (
-          <Row key={name} label={t('controls.appearance.scheme')}>
-            {(id) => (
-              <RadioGroup<Scheme>
-                aria-labelledby={id}
-                variant="tile"
-                value={state.scheme}
-                onValueChange={(value) => setScheme(value)}
-                options={SCHEMES.map((scheme) => ({
-                  value: scheme,
-                  label: t(
-                    scheme === 'auto'
-                      ? 'controls.appearance.system'
-                      : scheme === 'light'
-                        ? 'controls.appearance.light'
-                        : 'controls.appearance.dark',
-                  ),
-                }))}
-              />
-            )}
-          </Row>
+          <FormField
+            key={name}
+            label={t('controls.appearance.scheme')}
+            control={source<string>(state.scheme, (next) => setScheme(next as Scheme))}
+          >
+            <Segmented
+              options={SCHEMES.map((scheme) => ({ value: scheme, label: t(SCHEME_COPY[scheme]) }))}
+            />
+          </FormField>
         )
       case 'accent':
         if (base === undefined || accents.length < 2) return null
         return (
-          <Row key={name} label={t('controls.appearance.accent')}>
-            {(id) => (
-              <SwatchPicker
-                aria-labelledby={id}
-                className="grid-cols-6"
-                value={`accent-${state.accent ?? base}` as SwatchToken}
-                onValueChange={(value) => {
-                  const accent = value.slice('accent-'.length) as AccentName
-                  setAppearance({ accent: accent === base ? null : accent })
-                }}
-                options={accents.map((accent) => ({
-                  value: `accent-${accent}` as SwatchToken,
-                  label: t('controls.appearance.accentName', accent),
-                }))}
-              />
+          <FormField
+            key={name}
+            label={t('controls.appearance.accent')}
+            control={source<SwatchToken>(
+              `accent-${state.accent ?? base}` as SwatchToken,
+              (next) => {
+                const accent = next.slice('accent-'.length) as AccentName
+                setAppearance({ accent: accent === base ? null : accent })
+              },
             )}
-          </Row>
+          >
+            <SwatchPicker
+              // The field stretches its control; the swatches stay packed at its start.
+              className="grid-cols-[repeat(6,auto)] justify-start"
+              options={accents.map((accent) => ({
+                value: `accent-${accent}` as SwatchToken,
+                label: t('controls.appearance.accentName', accent),
+              }))}
+            />
+          </FormField>
         )
       case 'density':
         return (
-          <Row key={name} label={t('controls.appearance.density')}>
-            {(id) => (
-              <RadioGroup<AppearanceDensity>
-                aria-labelledby={id}
-                variant="tile"
-                value={state.density ?? 'dense'}
-                onValueChange={(density) =>
-                  setAppearance({ density: density === 'dense' ? null : density })
-                }
-                options={DENSITIES.map((density) => ({
-                  value: density,
-                  label: t(DENSITY_COPY[density][0]),
-                  description: t(DENSITY_COPY[density][1]),
-                  preview: <DensityPreview density={density} />,
-                }))}
-              />
+          <FormField
+            key={name}
+            label={t('controls.appearance.density')}
+            description={t(DENSITY_COPY[density][1])}
+            control={source<string>(density, (next) =>
+              setAppearance({ density: next === 'dense' ? null : (next as AppearanceDensity) }),
             )}
-          </Row>
+          >
+            <Segmented
+              options={DENSITIES.map((value) => ({ value, label: t(DENSITY_COPY[value][0]) }))}
+            />
+          </FormField>
         )
       case 'frame':
         return (
-          <Row key={name} label={t('controls.appearance.frame')}>
-            {(id) => (
-              <RadioGroup<AppearanceFrame>
-                aria-labelledby={id}
-                variant="tile"
-                value={state.frame ?? defaultFrame}
-                onValueChange={(frame) => setAppearance({ frame })}
-                options={FRAMES.map((frame) => ({
-                  value: frame,
-                  label: t(FRAME_COPY[frame][0]),
-                  description: t(FRAME_COPY[frame][1]),
-                  preview: <FramePreview frame={frame} />,
-                }))}
-              />
+          <FormField
+            key={name}
+            label={t('controls.appearance.frame')}
+            description={t(FRAME_COPY[frame][1])}
+            control={source<string>(frame, (next) =>
+              setAppearance({ frame: next as AppearanceFrame }),
             )}
-          </Row>
+          >
+            <Segmented
+              options={FRAMES.map((value) => ({ value, label: t(FRAME_COPY[value][0]) }))}
+            />
+          </FormField>
         )
     }
   }
@@ -257,7 +196,11 @@ export function AppearanceSwitcher({
   return (
     <div
       data-slot="appearance-switcher"
-      className={cn('@container flex w-72 min-w-0 max-w-full flex-col gap-5', className)}
+      className={cn(
+        '@container flex w-72 min-w-0 max-w-full flex-col gap-5',
+        IN_SECTION,
+        className,
+      )}
     >
       {rows.map(row)}
       <div>

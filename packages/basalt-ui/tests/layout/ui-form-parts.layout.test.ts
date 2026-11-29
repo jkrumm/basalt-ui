@@ -296,7 +296,8 @@ layout('form parts', () => {
           near(disc.height, 28, 'swatch height')
         }
         const picked = '[role="radio"][data-checked]'
-        expect(await styleOf(page, 'swatch', picked, 'box-shadow')).not.toBe('none')
+        // An outline, so the gap around the disc shows whatever surface the picker stands on.
+        expect(await styleOf(page, 'swatch', picked, 'outline-style')).toBe('solid')
         expect(
           await styleOf(page, 'swatch', '[role="radio"]:not([data-checked])', 'box-shadow'),
         ).toBe('none')

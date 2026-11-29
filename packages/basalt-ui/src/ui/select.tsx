@@ -55,7 +55,7 @@ export const selectVariants = cva('relative block w-full min-w-0')
  * selectTriggerVariants({ size: 'sm' })
  */
 export const selectTriggerVariants = cva(
-  'relative flex w-full min-w-0 items-center justify-between gap-2 rounded-ctrl border border-input bg-field text-left text-foreground after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11 focus-ring transition-colors data-placeholder:text-faint data-readonly:cursor-default data-readonly:border-transparent data-readonly:bg-inset data-invalid:border-bad data-disabled:opacity-50',
+  'relative flex w-full min-w-0 items-center justify-between gap-2 rounded-ctrl border border-input bg-field text-left text-foreground after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11 focus-ring transition-colors data-placeholder:text-faint data-readonly:cursor-default data-readonly:border-border data-readonly:bg-transparent data-invalid:border-bad data-disabled:opacity-50',
   {
     variants: {
       size: {
