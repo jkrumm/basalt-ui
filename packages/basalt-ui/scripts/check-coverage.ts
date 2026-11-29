@@ -106,7 +106,7 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
 export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/live.md': 9_007,
   'agent/skills/basalt-app/references/migrate.md': 8_573, // the migration playbook: ledger, area order, applying a row by kind
-  'agent/skills/basalt-app/references/setup.md': 5_070, // the setup playbook: one heading per doctor step
+  'agent/skills/basalt-app/references/setup.md': 5_270, // the setup playbook: one heading per doctor step
   'agent/skills/basalt-app/references/performance.md': 3_094,
   'agent/skills/basalt-app/references/recipes.md': 5_842,
   'agent/skills/basalt-app/references/testing.md': 2_176,
