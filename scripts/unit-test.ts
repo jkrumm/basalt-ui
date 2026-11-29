@@ -30,15 +30,15 @@ import { changedSince, selectUnit } from './unit-select'
 
 /**
  * Files whose own process peaked above 700 MiB, each with that peak in MiB rounded up (measured alone, 2026-11-21; gen-llms, gen-llms-assert and
- * tests/agent-doc-drift re-measured 2026-11-22 after the shared llms program; two of them in one chunk stacked to 2.4 GiB). The cost lets a parallel run keep the sum of what runs under its budget
+ * tests/agent-doc-drift re-measured 2026-11-22 after the shared llms program; gen-docs, gen-llms and gen-ui 2026-11-29, gen-ui after its tests shared one parse of the real tree; two of them in one chunk stacked to 2.4 GiB). The cost lets a parallel run keep the sum of what runs under its budget
  * (scripts/unit-parallelism.ts). A rename fails loudly rather than going unnoticed.
  */
 const HEAVY_MIB: Record<string, number> = {
   'packages/basalt-ui/scripts/check-agent-doc-drift.test.ts': 1100,
-  'packages/basalt-ui/scripts/gen-docs.test.ts': 900,
+  'packages/basalt-ui/scripts/gen-docs.test.ts': 1100,
   'packages/basalt-ui/scripts/gen-llms-assert.test.ts': 1050,
-  'packages/basalt-ui/scripts/gen-llms.test.ts': 1400,
-  'packages/basalt-ui/scripts/gen-ui.test.ts': 1450,
+  'packages/basalt-ui/scripts/gen-llms.test.ts': 1750,
+  'packages/basalt-ui/scripts/gen-ui.test.ts': 1200,
   'packages/basalt-ui/scripts/migrating-imports.test.ts': 750,
   'packages/basalt-ui/src/page/define-overlays.test.tsx': 900,
   'tests/agent-doc-drift.test.ts': 1100,

@@ -168,8 +168,10 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 # `unit`: project.yaml lets the `unit` step run on the step host, whose copy of the tree has no git diff of the working
 # tree, so `--changed` would see no change there and skip tests; `unit-fast` is declared nowhere and runs on the mini.
 # The scheduler's ceiling is 1792 MiB, not the step's 2048 MiB peak budget: the estimates it sums sit under the measured
-# RSS of parallel chunks (2026-11-23: p90 2141 MiB over 560 unit-fast runs at 2048), so the same budget is kept with ~12%
-# headroom for that overshoot.
+# RSS of parallel chunks, so the same budget is kept with ~12% headroom for that overshoot. On the mini no grant is set, so
+# the run is serial and the ceiling never applies: its peak is the largest single process. That was gen-ui.test.ts at
+# 2.3 GiB (2026-11-29: p90 2280 MiB), which parsed the real tree eight times; it parses it twice now and holds 1.2 GiB.
+# The largest process now is gen-llms.test.ts at 1.75 GiB.
 UNIT_FAST_PEAK_MIB = 1792
 test-fast: ## Run only the unit tests the branch's changes reach (BASE=<ref>, default origin/master)
 	@$(call slot,unit-fast) env UNIT_PEAK_MIB=$(UNIT_FAST_PEAK_MIB) bun scripts/unit-test.ts --changed --base $(or $(BASE),origin/master)
