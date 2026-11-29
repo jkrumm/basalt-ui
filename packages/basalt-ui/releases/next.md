@@ -1,27 +1,29 @@
-<!-- covers: e2784afed264c32f1da5ae0ca586fc1939be52cc -->
+<!-- covers: 4810a56214a32709b3002780d058aef9628fe60c -->
 
-basalt-ui 3 is a rewrite. The same package now draws its own components on Base UI and Tailwind 4 instead of Mantine: shadcn-style primitives, an app shell, tables, cards, charts, forms and AI chat parts, over a token layer and lint rules that keep an app on them.
+basalt-ui 3 is a rewrite. The same package now draws its own components on Base UI and Tailwind 4 instead of Mantine. It ships shadcn-style primitives, an app shell, tables, cards, charts, forms and AI chat parts. A token layer and lint rules keep your app consistent with them.
 
 Nothing upgrades by itself. 2.x stays on npm as published, receives no further releases, and a pin keeps working.
 
 ### Moving a 2.x app
 
-- Pick the shape first: one PR on a branch for a small app, a sibling app next to the old one for a large app. The shipped `basalt-app` skill walks an agent through either.
-- Run `basalt-ui migrate --from <your version> --profile <profile>` for the worklist; `--check` exits 1 while a removed import or a legacy key is left. Every renamed or removed name has a row in [MIGRATING.md](MIGRATING.md).
+- Pick the shape first: one PR on a branch for a small app, a sibling app next to the old one for a large app. If a coding agent does the move, the shipped `basalt-app` skill is its procedure for either shape.
+- Run `basalt-ui migrate --from <your version> --profile <profile>` for your worklist.
+- Add `--check` to it as a gate: it exits 1 while a removed import or a legacy key is left.
+- Every renamed or removed name has a row in [MIGRATING.md](MIGRATING.md).
 - Charts, tables and shell wiring are rewritten by hand against the new docs.
-- Size names shifted: 2.x `lg` (16 px) is `base` now, so map sizes by pixels. `sm:` and `lg:` classes emit nothing; lay out by container with `@narrow:`, `@regular:` and `@wide:`.
+- Size names shifted: 2.x `lg` (16 px) is `base` now, so map sizes by pixels. The `sm:` and `lg:` breakpoint prefixes produce no CSS; lay out by container with `@narrow:`, `@regular:` and `@wide:`.
 - A color scheme a user stored under 2.x is lost once: the first visit on 3 follows the system.
 - You need React 19.3, Tailwind 4.3 and, for the CLI, Node 22.18 or newer.
 
 ### Setup and install
 
 - Five profiles say how much you take: `tokens` (CSS only, no React), `site` (static pages on Astro), `bridge` (your components, basalt's tokens and lint), `parts` (shipped components) and `app` (the whole frame with a router).
-- No peer is required. You install the peers of the subpaths you import, and `basalt()` and `doctor` name a missing one.
+- Every peer is optional in `package.json`: you install the ones your imported subpaths need, and `basalt()` and `doctor` name a missing one.
 
 ### Shell and pages
 
 - One `defineNav` declaration drives the rail, the phone tab bar, the breadcrumb and the command palette.
-- Pages, split views, settings layouts, a side aside, a resizable record dock and peek panels ship as parts, each with its loading, empty and error state.
+- Pages, split views, settings layouts, a page aside, a resizable record dock and peek panels ship as parts, each with its loading, empty and error state.
 - Commands and shortcuts are declared once with `defineCommands`.
 
 ### Tables
@@ -47,8 +49,11 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 
 ### CLI
 
-- `init`, `sync`, `doctor`, `migrate`, `lint`, `add`, `eject`, `shot`, `tokens:css` and `fonts:css`.
+- `init` sets a repo up, `sync` refreshes what it wrote, `doctor` checks it.
+- `migrate` lists what a move needs and `lint` reports off-system code.
 - `add` copies a whole page into your app: list page, record page, create flow, settings, mailbox, notes or assistant.
+- `eject` hands you a primitive's file and `shot` screenshots your routes.
+- `tokens:css` and `fonts:css` write plain CSS for pages without React.
 
 ### Agent layer
 
@@ -62,4 +67,4 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 - The format `eject` writes.
 - How parts look: color, spacing, density and motion. Pin a visual baseline if that matters to you.
 
-A later 3.x release can still rename or remove something. It then ships with a migration row, and no further major is planned.
+Beyond that list, a later 3.x release can still rename or remove something. It then ships with a migration row, and no further major is planned.
