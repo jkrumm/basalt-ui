@@ -296,7 +296,7 @@ describe('axes', () => {
       Number(l.getAttribute('data-ts-key')?.split(':').at(-1)),
     )
     expect(values).toContain(50)
-    expect(values.filter((v) => v !== 50).every((v) => Number.isInteger(Math.log10(v)))).toBe(true)
+    expect(values.filter((v) => v !== 50)).toEqual([1, 10, 100, 1000])
   })
 
   test('a listed y keeps every tick it lists beside a strong one near its end', () => {
