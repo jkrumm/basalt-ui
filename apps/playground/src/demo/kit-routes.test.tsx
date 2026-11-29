@@ -57,13 +57,14 @@ declare module '@tanstack/react-router' {
   }
 }
 
-function mount(url: string): void {
+function mount(url: string): ReturnType<typeof makeRouter>['router'] {
   const { router, link } = makeRouter(url)
   render(
     <BasaltProvider link={link}>
       <RouterProvider router={router} />
     </BasaltProvider>,
   )
+  return router
 }
 
 /** Every nav destination's path, by section id. */
@@ -371,6 +372,23 @@ describe('the reference pages', () => {
     cleanup()
     mount('/ref/events/e-197')
     expect((await screen.findAllByText('Delivery')).length).toBeGreaterThan(0)
+  })
+
+  test('schedule: a reload keeps the view and the date', async () => {
+    const router = mount('/ref/schedule')
+    const month = (): Element | null => document.querySelector('[data-slot="schedule-month"]')
+    const range = (): string | null | undefined =>
+      document.querySelector('[data-slot="schedule-range"]')?.textContent
+    // The header's switch is drawn once per size tier; either one writes the field.
+    fireEvent.click((await screen.findAllByText('Month'))[0]!)
+    await waitFor(() => expect(month()).not.toBeNull())
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await waitFor(() => expect(range()).toBe('December 2026'))
+    const address = router.state.location.href
+    cleanup()
+    mount(address)
+    await waitFor(() => expect(range()).toBe('December 2026'))
+    expect(month()).not.toBeNull()
   })
 
   test('settings: the matrix and the danger row sit in their sections', async () => {
