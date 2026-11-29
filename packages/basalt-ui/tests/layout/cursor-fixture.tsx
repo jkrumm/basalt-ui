@@ -124,6 +124,9 @@ function Fixture(): ReactElement {
         <Field label="Compact rows">
           <Switch aria-label="Compact rows" />
         </Field>
+        <Field label="Token" data-testid="field-held">
+          <Input aria-label="Token" end={<Button disabled aria-label="Copy" />} />
+        </Field>
         <Field label="Locked rows" disabled data-testid="field-disabled">
           <Switch aria-label="Locked rows" />
         </Field>
