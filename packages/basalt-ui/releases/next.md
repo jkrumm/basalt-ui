@@ -31,7 +31,7 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 
 ### Cards and charts
 
-- Stat cards, lists, boards, kanban cards, timelines, schedules and flow views are in `basalt-ui/cards`.
+- Stat cards, lists, boards, kanban cards, event feeds, schedules and flow views are in `basalt-ui/cards`.
 - Charts run on TanStack Charts: lines, bars, heatmaps, sparklines, waterfalls, interval and band strips, with focus shared between a chart and its table.
 
 ### Forms and controls
