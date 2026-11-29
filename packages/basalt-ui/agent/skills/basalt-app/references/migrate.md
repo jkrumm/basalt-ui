@@ -1,6 +1,6 @@
 # Migrate a 2.x app to 3.x
 
-Procedure for moving an app that imports basalt-ui 2.x to 3.x (shadcn, Base UI, Tailwind 4). Pick the shape first; the `migrate` verb then keeps the list of what is left. The law stays in `.claude/rules/basalt-*.md`; each prohibition below carries its guard tag, and what nothing guards sits under `not guarded:`.
+The playbook for moving an app that imports basalt-ui 2.x to 3.x (shadcn, Base UI, Tailwind 4). You make every edit. The `migrate` verb lists the rows, which are the data, and the gates verify the result. The law stays in `.claude/rules/basalt-*.md`; each prohibition below carries its guard tag, and what nothing guards sits under `not guarded:`.
 
 ## The four shapes
 
@@ -9,7 +9,7 @@ Choose by how many files import basalt and whether the old app must stay deploya
 | Shape                             | Fits                                                                             | How                                                                                                                                                 | Cost                                                                                                                   |
 | --------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | In-place PR                       | An app with no JS from basalt: static pages, tokens only                         | Swap the token and CSS files; `tokens:css` and `fonts:css` replace the 2.x sheets                                                                   | None at runtime; one small PR                                                                                          |
-| One-PR cutover on a branch        | An app with roughly 6 to 27 basalt importers                                     | The codemod commit first, then manual commits that clear its worklist, one merge                                                                    | The PR is larger than the usual size limit by design; baselines regenerate in it; two runtimes never ship              |
+| One-PR cutover on a branch        | An app with roughly 6 to 27 basalt importers                                     | One commit per area of rows, one merge                                                                                                              | The PR is larger than the usual size limit by design; baselines regenerate in it; two runtimes never ship              |
 | Sibling app on the default branch | An app with about 100 or more importers, or one that must stay fixable meanwhile | `<app>-v3` beside the old app, each with its own `basalt-ui` install, manifest and bin; routes move one Issue at a time; the old app stays deployed | Two installs and two gates until cutover; the cutover Issue deletes the old app and renames the new one                |
 | In-document coexistence           | Nobody by default; refused unless every condition below holds                    | Both layers render in one document                                                                                                                  | About 27 KB more JS, one Escape closes two layers, `aria-hidden` over the other layer's portals, no shared query cache |
 
@@ -17,13 +17,30 @@ In-document is refused unless all six are in place before the first page moves: 
 
 In a sibling app, import nothing from the old app into the new one; the new app's preset holds the boundary at the import line. The old app reads the scheme it always read; the new one reads the same key, and the cutover PR is where the boot script changes.
 
-## The workflow
+## The playbook
 
-1. `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile>` prints the rows this app needs, selected by its own imports, and what changes for each. Add `--json` for the machine report (`schema: 1`: `from`, `profile`, `scanned`, `sources`, `rows`, `tokens`, `storage`, `urls`, `attrs`, `rules`, `unmapped`, `unknownKeys`, `failures`). It reads the tree and never writes.
-2. Work the report in this order: specifier moves first (they cascade into every later error), wiring, removed exports, then components, charts and tables, one file at a time.
-3. `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile> --check` exits 1 while a removed symbol is still imported, a legacy scheme-attribute selector remains, or a legacy storage or URL key has no row. Run it before every push.
-4. Read the version rows of `node_modules/basalt-ui/MIGRATING.md` since `<version>` once per bump; `migrate --from <version> --profile <profile>` is the worklist they become.
-5. Run `sync`, `doctor` and the repo gate; the preset retires 2.x rule ids, so a leftover `theme-allow` waiver becomes `// oxlint-disable-next-line basalt/<id> -- <why>`.
+1. Choose the shape, then put the app on the last 2.x release with its gate green.
+2. Set up the 3.x install (the sibling app, or the branch) with [setup](setup.md): run `init`, then the doctor loop.
+3. List the rows: `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile>`. It reads the tree and never writes. `--json` gives the same report as data (`schema: 1`: `rows`, `tokens`, `storage`, `urls`, `attrs`, `rules`, `unmapped`, `unknownKeys`, `failures`). Each row carries `at`, the `file:line` sites the census found.
+4. Keep a ledger in the app, `MIGRATION.md` at its root. It has one line per row id: `<id>  done`, `<id>  waived: <why>` or `<id>  n/a: <why>`. Commit it with each area and delete it in the cutover PR.
+5. Work the areas in this order, because an earlier area's errors cascade into every later one: specifier moves and renames, tokens, wiring (vite, router, shell), removed exports, then components, controls and forms, charts, tables, content and state.
+6. After each area, run `tsc`, `basalt-ui lint`, `basalt-ui doctor` and `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile> --check`, then commit the area. Run that check before every push: it exits 1 while a removed symbol is still imported, a legacy scheme selector remains, or a legacy storage or URL key has no row.
+7. Done means `migrate --check` exits 0, `doctor` passes, lint and `tsc` are clean and the ledger has no open line. Regenerate each visual baseline once, in the cutover PR.
+
+## Applying a row
+
+| Kind                                            | What you do at each `at` site                                                                                      |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `moved`, `renamed`                              | Change the import specifier or the name; `tsc` proves it                                                           |
+| `renamed-prop`, `removed-prop`, `required-prop` | Edit the attribute on the component's own tag                                                                      |
+| `replace`                                       | Swap in `to` and read `note`, which is the one-to-one map                                                          |
+| `rewrite`                                       | Read `to`, `note` and `example` (before and after), apply the same change to the site, then run the row's `verify` |
+| `removed`, `manual`                             | Read `note`, decide the site, and write it against the generated doc of the export                                 |
+| `map`, `merged`, `valueShifts`                  | A value changed: map it as the row says and expect the visual change                                               |
+
+The token rows (`areas/tokens.json`, 315 rows of 2.x token names) are mostly a name map: a `renamed` or `merged` row is a `from` and a `to`. Write a one-off replace from `migrate --json` (the rows whose `source` is `areas/tokens.json` and whose kind is `renamed` or `merged`), matching the longest name first and whole names only. Run it once over the app's source and do not commit it. The rows of other kinds in that area are applied one by one, like any other row.
+
+A row that does not fit a site is never forced. Write the site by hand against `node_modules/basalt-ui/docs/<name>.md`; if a rule refuses the result, waive it on that line with a reason, and note the site in the ledger. A row that is wrong for every site is a defect in basalt-ui: report it, and keep the ledger line open until it is fixed.
 
 ## What compiles clean and behaves differently
 
@@ -33,14 +50,9 @@ In a sibling app, import nothing from the old app into the new one; the new app'
 - Storage and URL rows: a `storage` row names the legacy key and what reads it (`read-legacy` keeps an old value alive); a key with no row fails `--check`. Migrate the key in the cutover PR itself.
 - Margin and padding in app code become `Inset`, `Section` and `Card` slots, because the app-spacing rule denies a margin outside a primitive.
 
-## The codemod report is a worklist
-
-The codemod rewrites imports, renames, the layout primitives (`Stack`, `Group`, `Flex`, `Center`, `Box`, `Text`, `SimpleGrid`) and the scheme selector, and lists every site it cannot decide: style props on a composite, a component tag with no mapping, a chart, a table. Each listed site ends in one of two states: fixed in a manual commit, or carrying a waiver with a reason under the per-rule ceiling. An unresolved site is a red PR, because the tool that produced a change cannot excuse its own output.
-
-- A codemod report is a worklist, never an exemption: a site it flags is resolved or waived with a reason; it is never left, and the report is never committed as proof. [lint:waiver-needs-reason]
+- A row you cannot apply ends fixed by hand or waived with a reason on its line; it is never left open, and the ledger is never an exemption. [lint:waiver-needs-reason]
 
 not guarded:
 
 - Choose the shape before the first edit; a cutover that starts as imports-only edits ends as a sibling app by accident.
 - Regenerate each visual baseline once, in the cutover PR, with the commit body naming every image and its `valueShifts` reason.
-- Charts, tables and shell wiring are written by hand against the generated docs; the codemod does not map them.

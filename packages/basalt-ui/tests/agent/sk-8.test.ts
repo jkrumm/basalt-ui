@@ -7,7 +7,7 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 import { COMMAND_OPTIONS, unknownFlag } from '../../src/cli/help'
 import { run } from '../../src/cli/index'
@@ -18,10 +18,12 @@ const read = (p: string): string => readFileSync(p, 'utf8')
 const skill = read(join(skillDir, 'SKILL.md'))
 const migrateRef = read(join(skillDir, 'references/migrate.md'))
 const recipesRef = read(join(skillDir, 'references/recipes.md'))
+const setupRef = read(join(skillDir, 'references/setup.md'))
 const owned = {
   'SKILL.md': skill,
   'references/migrate.md': migrateRef,
   'references/recipes.md': recipesRef,
+  'references/setup.md': setupRef,
 }
 
 /** The recipe files `index` fails to link, as `node_modules/basalt-ui/docs/recipes/<name>.md`. */
@@ -46,18 +48,25 @@ describe('sk-8 SKILL.md shape', () => {
         const target = link.split('#')[0] as string
         // An installed app reads the package docs from `node_modules/basalt-ui/`, which is `pkgRoot` here.
         const inPackage = join(pkgRoot, target.replace(/^node_modules\/basalt-ui\//, ''))
-        const found = [join(skillDir, target), inPackage].some((p) => existsSync(p))
+        const found = [join(skillDir, dirname(name), target), inPackage].some((p) => existsSync(p))
         expect({ name, link, found }).toEqual({ name, link, found: true })
       }
     }
   })
 
   test('links the references that exist and none that do not', () => {
-    for (const ref of ['migrate', 'recipes', 'live', 'testing', 'performance']) {
+    for (const ref of ['migrate', 'setup', 'recipes', 'live', 'testing', 'performance']) {
       expect(skill).toContain(`](references/${ref}.md)`)
     }
     const files = readdirSync(join(skillDir, 'references')).toSorted()
-    expect(files).toEqual(['live.md', 'migrate.md', 'performance.md', 'recipes.md', 'testing.md'])
+    expect(files).toEqual([
+      'live.md',
+      'migrate.md',
+      'performance.md',
+      'recipes.md',
+      'setup.md',
+      'testing.md',
+    ])
   })
 
   test('no download-and-run form of the bin is taught', () => {
@@ -76,7 +85,7 @@ describe('sk-8 migrate reference', () => {
       expect(migrateRef).toContain(shape)
     }
     expect(migrateRef).toMatch(/basalt-ui migrate --from <version> --profile <profile> --check/)
-    expect(migrateRef).toMatch(/worklist, never an exemption/)
+    expect(migrateRef).toMatch(/the ledger is never an exemption/)
     expect(migrateRef).toContain('valueShifts')
     expect(migrateRef).toMatch(/storage/i)
   })

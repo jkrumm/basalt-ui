@@ -16,7 +16,7 @@ Run the local bin, `./node_modules/.bin/basalt-ui` or a package script; in a wor
 | `doctor`                  | Check this project; read to the last line. `SKIPPED` exits non-zero. Every failure names the command that fixes it.                                                                    |
 | `sync`                    | Refresh every managed file; `--check` writes nothing and exits 1 on a difference (the CI gate); `--force` overwrites a file you edited.                                                |
 | `tokens:css`, `fonts:css` | Emit the `--basalt-*` sheet and the font stacks as plain CSS; `--check` is the CI gate.                                                                                                |
-| `migrate`                 | Select the migration rows an app needs from a version; see [migrate](references/migrate.md).                                                                                           |
+| `migrate`                 | List the migration rows an app needs from a version, read-only (`--json` for data); see [migrate](references/migrate.md).                                                              |
 | `eject`                   | Take ownership of one primitive, with `--reason`; see [eject](node_modules/basalt-ui/docs/eject.md).                                                                                   |
 | `shot`                    | Render routes to an out dir for the reviewer; see `/basalt-design`.                                                                                                                    |
 
@@ -34,24 +34,7 @@ The profile is declared in `.basalt/manifest.json` and never inferred. Choose th
 
 ## Set up a new app
 
-1. `bun add basalt-ui`, then `./node_modules/.bin/basalt-ui init --profile <profile>` at the repo root (install `basalt-ui` first, then run `init` once from the local bin, never `bunx`, `init` included). `init` installs the profile's peers at the pins it prints (`app`: Tailwind, Base UI, the router, query, hotkeys and drag-and-drop the shell imports, plus the lint tools and `oxfmt`). Install the peers of each further subpath you import: the generated doc of the export names its `peers`, and `llms.txt` lists them per subpath. A submit form is `basalt-ui/form`, which takes `@tanstack/react-form`.
-2. Confirm `profile` in `.basalt/manifest.json`, then run `doctor` and fix every finding it prints until it is clean.
-3. Tokens: `init` generates `tokens.css` (`tokens:css --out`, in the first `--root`), the app's own file, committed. A `tokens` app imports it and stops here. Re-run `tokens:css` with `--accent` or `--neutral` to retune; `fonts:css --out` beside it to change the stacks, imported after `tokens.css`.
-4. Vite apps (`bridge` and above): one stylesheet entry and one plugin order, both written by `init` into a stock `index.css` and `vite.config.ts` ([vite](node_modules/basalt-ui/docs/vite.md), [basalt](node_modules/basalt-ui/docs/basalt.md)). `plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), basalt()]` (`tanstackRouter` first, only at `app`; below it the list is `[react(), tailwindcss(), basalt()]`), and the entry:
-
-   ```css
-   @import 'basalt-ui/tailwind.css';
-   @import './tokens.css';
-   @import './basalt.tokens.css';
-   @import '../.basalt/sources.css';
-   ```
-
-   `tailwind.css` already brings `tailwindcss`, the shipped tokens and fonts; import none again. Edit a config `init` printed; never patch to match. Outside Vite, list your own Tailwind sources.
-
-5. `app` profile: the entry `init` writes mounts `BasaltProvider` from `basalt-ui/router` once ([basalt-provider](node_modules/basalt-ui/docs/basalt-provider.md)); mount the frame once in the `_app` layout route ([app-shell recipe](references/recipes.md)), declare `NAV` once with [defineNav](node_modules/basalt-ui/docs/define-nav.md), and gate an authenticated app in the `_app` layout route's `beforeLoad`, never the root's (`login` sits outside `_app`) (the shell has no auth seam and loaders fire before any gate component renders).
-   A TanStack Start host is `init --profile app --start`: it puts `tanstackStart()` before the React plugin, writes `src/router.tsx` (`getRouter()`), a root route whose `shellComponent` is the document and runs `themeScript()` through `ScriptOnce`, and no `main.tsx`; the app owns `@tanstack/react-start` (`bun add` it) and reads `window` and storage only in effects or behind `ClientOnly`.
-6. Fill in `DESIGN.md` (identity, series dictionary, deviations); `/basalt-design` reads it before every page.
-7. Run the repo gate (`make check` or the package's own), which runs lint and typecheck. Fix findings at their source.
+`init` places files and checks; you make every edit it leaves. Follow [setup](references/setup.md): `bun add basalt-ui`, then `./node_modules/.bin/basalt-ui init --profile <profile>` once at the repo root (never `bunx`), then the doctor loop until `doctor` prints that every check passed. A failing doctor line ends in `(basalt-app setup: <step>)`, a heading in that file. Then fill in `DESIGN.md` and run the repo gate.
 
 ## Add what the app needs
 
@@ -77,10 +60,7 @@ A 3.x release never removes a public shape without a migration row and never cha
 
 ## Migrate from 2.x
 
-1. Pick the coexistence shape first: [migrate](references/migrate.md) holds the four shapes, their cost and who each fits. The default for an app with more than a few dozen importers is a sibling app; for a small app it is one cutover PR on a branch.
-2. Be on the last 2.x release with its gate green, then run `migrate --from <version> --profile <profile>` and read the report: rows, token renames, `valueShifts`, storage and URL keys.
-3. Work the report as a worklist until `migrate --from <version> --profile <profile> --check` exits 0. A codemod report is never an exemption: every flagged site is fixed in a commit or carries a waiver with a reason.
-4. Regenerate the visual baselines in the same PR and name each image and its `valueShifts` reason in the commit body.
+Follow [migrate](references/migrate.md): pick the coexistence shape, set the 3.x install up with the setup playbook, then apply the rows `migrate --from <version> --profile <profile>` lists, area by area, until `migrate --check` exits 0. You apply each row; no tool rewrites the app.
 
 ## Not a React app
 
@@ -88,14 +68,15 @@ A 3.x release never removes a public shape without a migration row and never cha
 
 ## Where things live
 
-| Question                                                         | File                                     |
-| ---------------------------------------------------------------- | ---------------------------------------- |
-| Which coexistence shape, what each costs, the `migrate` workflow | [migrate](references/migrate.md)         |
-| A page, board, timeline, state, transport or markdown recipe     | [recipes](references/recipes.md)         |
-| Live queries, channels, invalidation, the connection             | [live](references/live.md)               |
-| Test kit and browser-only assertions                             | [testing](references/testing.md)         |
-| Bars per route, the compiler check                               | [performance](references/performance.md) |
-| Props and usage of one export                                    | `node_modules/basalt-ui/docs/<name>.md`  |
+| Question                                                     | File                                     |
+| ------------------------------------------------------------ | ---------------------------------------- |
+| Which coexistence shape, the migration playbook              | [migrate](references/migrate.md)         |
+| Setup steps and the doctor loop                              | [setup](references/setup.md)             |
+| A page, board, timeline, state, transport or markdown recipe | [recipes](references/recipes.md)         |
+| Live queries, channels, invalidation, the connection         | [live](references/live.md)               |
+| Test kit and browser-only assertions                         | [testing](references/testing.md)         |
+| Bars per route, the compiler check                           | [performance](references/performance.md) |
+| Props and usage of one export                                | `node_modules/basalt-ui/docs/<name>.md`  |
 
 not guarded:
 
