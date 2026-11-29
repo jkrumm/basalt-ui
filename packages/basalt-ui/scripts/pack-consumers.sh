@@ -3,8 +3,11 @@
 # The install path a consumer takes, from the packed tarball in an empty directory (pack-test.sh runs
 # it; on its own: scripts/pack-consumers.sh <absolute path to basalt-ui-*.tgz>):
 #
-# 1. app: a create-vite React app, then `init --profile app`, then `bun run build` with NO further
+# 1. app: create-vite 9.4's react-ts files (tests/fixtures/stock), then `init --profile app`, which
+#    replaces the stock files whole, then `doctor` passes and `bun run build` runs with NO further
 #    install, then a server render of the start page the router seeds write.
+# 1b. non-stock: the same app with its own vite.config option: `init` leaves the file byte for byte,
+#    `doctor` exits non-zero naming the setup step, and after the agent's edit the line is gone.
 # 2. eject: the same app ejects `button`, edits it, builds (the edit reaches the bundle through the
 #    alias `basalt()` sets) and passes `doctor`.
 # 3. a missing peer: with a shell peer removed, `doctor` fails naming it and the build fails in
@@ -33,9 +36,11 @@ PLUGIN_REACT=$(pin "$REPO/apps/playground/package.json" devDependencies @vitejs/
 ASTRO=$(pin "$REPO/apps/playground-astro/package.json" dependencies astro)
 ASTRO_REACT=$(pin "$REPO/apps/playground-astro/package.json" dependencies @astrojs/react)
 
+STOCK="$PKG/tests/fixtures/stock/create-vite-react-ts"
 APP=$(mktemp -d)
+ODD=$(mktemp -d)
 SITE=$(mktemp -d)
-trap 'rm -rf "$APP" "$SITE"' EXIT
+trap 'rm -rf "$APP" "$ODD" "$SITE"' EXIT
 
 # Quiet on success, the whole log on failure: a silent red step says nothing about the artifact.
 quiet() {
@@ -59,31 +64,11 @@ cat >package.json <<'JSON'
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc -b && vite build" }
+  "scripts": { "dev": "vite", "build": "tsc -b && vite build", "lint": "oxlint" }
 }
 JSON
-cat >index.html <<'HTML'
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pack-app</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
-HTML
-cat >vite.config.ts <<'TS'
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-
-export default defineConfig({
-  plugins: [react()],
-})
-TS
+# create-vite 9.4's react-ts files, verbatim (tests/fixtures/stock): the stock form init recognises.
+cp -R "$STOCK/." .
 cat >tsconfig.json <<'JSON'
 { "files": [], "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }] }
 JSON
@@ -126,34 +111,16 @@ cat >tsconfig.node.json <<'JSON'
   "include": ["vite.config.ts"]
 }
 JSON
-mkdir -p src
-cat >src/main.tsx <<'TSX'
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
-TSX
-cat >src/App.tsx <<'TSX'
-import './App.css'
-
-export default function App() {
-  return <h1>Vite + React</h1>
-}
-TSX
-echo '.logo-spin { animation: none; }' >src/App.css
-printf ':root {\n  color-scheme: light dark;\n  --code-bg: #1f2028;\n}\n' >src/index.css
 quiet bun add "react@$REACT" "react-dom@$REACT"
 quiet bun add --dev "vite@$VITE" "@vitejs/plugin-react@$PLUGIN_REACT" "typescript@$TS" \
   "@types/react@$TYPES_REACT" "@types/react-dom@$TYPES_REACT"
 quiet bun add "$TGZ"
 quiet ./node_modules/.bin/basalt-ui init --profile app --root src
 [ -f src/routes/_app/index.tsx ] || { echo "FAILED: init wrote no start page"; exit 1; }
+for gone in src/App.tsx src/App.css; do [ ! -e "$gone" ] || { echo "FAILED: init kept create-vite's $gone"; exit 1; }; done
+grep -qF 'viewport-fit=cover' index.html || { echo "FAILED: init did not set the viewport meta"; exit 1; }
+# The doctor loop on a stock app: init made every edit, so doctor passes with nothing left to do.
+quiet ./node_modules/.bin/basalt-ui doctor
 # The build `init` wired, with nothing installed after it: a peer it missed fails basalt()'s gate here.
 quiet bun run build
 [ -f dist/index.html ] || { echo "FAILED: no dist/index.html"; exit 1; }
@@ -236,6 +203,45 @@ case "$fix" in *--exact*) echo "FAILED: the gate's line saves a range with --exa
 quiet bash -c "$fix"
 quiet bun run build
 echo "missing peer: doctor and the gate name it; the gate's line ($fix) restores the build"
+
+echo "==> app: a vite config that is not stock is left alone, and doctor names the step"
+cd "$ODD"
+git init -q
+cp -R "$STOCK/." .
+cp "$APP/tsconfig.json" "$APP/tsconfig.app.json" "$APP/tsconfig.node.json" .
+echo '{ "name": "pack-odd", "private": true, "type": "module", "scripts": { "build": "tsc -b && vite build" } }' >package.json
+cat >vite.config.ts <<'TS'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react()],
+  server: { port: 5199 },
+})
+TS
+cp vite.config.ts vite.config.before
+quiet bun add "$TGZ"
+quiet ./node_modules/.bin/basalt-ui init --profile app --root src --no-install
+cmp -s vite.config.ts vite.config.before || { echo "FAILED: init edited a vite config that is not stock"; diff vite.config.before vite.config.ts; exit 1; }
+if out=$(./node_modules/.bin/basalt-ui doctor 2>&1); then echo "FAILED: doctor passed with the plugins missing"; exit 1; fi
+grep -qF 'vite.config.ts: the plugins must be' <<<"$out" && grep -qF '(basalt-app setup: Vite plugins)' <<<"$out" \
+  || { echo "FAILED: doctor did not name the Vite plugins step"; echo "$out"; exit 1; }
+# The agent's edit, from the setup step, keeps the app's own option; the line goes.
+cat >vite.config.ts <<'TS'
+import tailwindcss from '@tailwindcss/vite'
+import { tanstackRouter } from '@tanstack/router-plugin/vite'
+import react from '@vitejs/plugin-react'
+import { basalt } from 'basalt-ui/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), basalt()],
+  server: { port: 5199 },
+})
+TS
+out=$(./node_modules/.bin/basalt-ui doctor 2>&1 || true)
+if grep -qF '(basalt-app setup: Vite plugins)' <<<"$out"; then echo "FAILED: doctor still names the Vite plugins step"; echo "$out"; exit 1; fi
+echo "non-stock: init left vite.config.ts byte for byte, doctor named the step and dropped it after the fix"
 
 echo "==> site: Astro project, init --profile site, astro build"
 cd "$SITE"

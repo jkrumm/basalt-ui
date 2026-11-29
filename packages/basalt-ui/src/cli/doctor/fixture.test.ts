@@ -100,6 +100,17 @@ declare module '@tanstack/react-router' {
 }
 `
 
+/** A Vite config with the plugins in the order `basalt-app` gives. */
+export const VITE_CONFIG = `import tailwindcss from '@tailwindcss/vite'
+import { tanstackRouter } from '@tanstack/router-plugin/vite'
+import react from '@vitejs/plugin-react'
+import { basalt } from 'basalt-ui/vite'
+
+export default { plugins: [tanstackRouter({ autoCodeSplitting: true }), react(), tailwindcss(), basalt()] }
+`
+
+const VIEWPORT =
+  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />'
 const BOOT = `<script>document.documentElement.setAttribute('data-theme', localStorage.getItem('basalt:scheme') ?? 'light')</script>`
 const DESIGN =
   '# App — Design\n\n## Identity\n\nThe defaults, unchanged.\n\n## Deviations\n\n- _none yet_\n'
@@ -163,7 +174,11 @@ export function makeTree(profile: Profile = 'app', files: Patch = {}): string {
     }),
   )
 
-  put(dir, 'src/styles.css', '.page { color: var(--basalt-ink); }\n')
+  put(
+    dir,
+    'src/styles.css',
+    "@import 'basalt-ui/tailwind.css';\n.page { color: var(--basalt-ink); }\n",
+  )
   if (profile === 'site') {
     put(
       dir,
@@ -175,7 +190,7 @@ export function makeTree(profile: Profile = 'app', files: Patch = {}): string {
   put(
     dir,
     'index.html',
-    `<!doctype html>\n<html lang="en">\n<head>${BOOT}</head>\n<body></body>\n</html>\n`,
+    `<!doctype html>\n<html lang="en">\n<head>${VIEWPORT}${BOOT}</head>\n<body></body>\n</html>\n`,
   )
   put(
     dir,
@@ -184,11 +199,7 @@ export function makeTree(profile: Profile = 'app', files: Patch = {}): string {
   )
   if (app) {
     put(dir, 'src/router.tsx', ROUTER)
-    put(
-      dir,
-      'vite.config.ts',
-      'export default { plugins: [tanstackRouter({ autoCodeSplitting: true })] }\n',
-    )
+    put(dir, 'vite.config.ts', VITE_CONFIG)
   }
   if (lint) put(dir, 'DESIGN.md', DESIGN)
 

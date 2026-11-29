@@ -215,6 +215,9 @@ export async function init(
   } else {
     await (deps.doctor ?? ((dir) => doctor(dir)))(root)
   }
+  console.log(
+    'next: the agent continues with the basalt-app skill (references/setup.md): fix each line doctor printed, then run doctor again until it passes.',
+  )
   const note = sessionNote(before, bases)
   if (note !== null) console.log(`\n${note}`)
   if (ctx.problems.length === 0) return 0

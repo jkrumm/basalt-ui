@@ -22,37 +22,14 @@ import {
 } from '../router-wiring'
 import type { RouterSeedSkip } from '../router-wiring'
 import { routePatterns } from '../route-tree'
-import { hasDependency, readIfExists, tokenize } from '../source-text'
+import { hasDependency, readIfExists } from '../source-text'
 import type { Ctx } from './steps'
 import { appName, CSS_ENTRIES, say, writeText } from './steps'
-
-/** What create-vite's `src/main.tsx` is: renders `App`, mounts no router. */
-export function isStockViteMain(text: string): boolean {
-  const { code } = tokenize(text)
-  return (
-    /\bimport\s+App\s+from\s*['"]\.\/App(?:\.[jt]sx?)?['"]/.test(code) &&
-    /<App\s*\/>/.test(code) &&
-    !/Router/.test(code)
-  )
-}
-
-/** What create-vite's `src/App.tsx` is: the Vite + React demo page (every template version names one of these). */
-export function isStockViteApp(text: string): boolean {
-  return (
-    /from\s*['"]\.\/assets\/react\.svg['"]/.test(text) ||
-    /Vite\s*\+\s*React/.test(text) ||
-    /test\s+HMR/i.test(text)
-  )
-}
-
-/** What create-vite's `src/App.css` is: the demo page's logo spin, or the newer hero and counter. */
-export function isStockViteAppCss(text: string): boolean {
-  return /logo-spin/.test(text) || (/\.counter\b/.test(text) && /\.hero\b|#center\b/.test(text))
-}
+import { isStock } from './stock'
 
 /**
  * After the stock entry is replaced, `App.tsx` and `App.css` are imported by nothing. Each one that
- * is provably create-vite's is deleted; one that is not is named as dead, never touched.
+ * is create-vite's untouched file is deleted; one that is not is named as dead, never touched.
  */
 function dropStockApp(ctx: Ctx, mainDest: string): void {
   const dir = dirname(mainDest)
@@ -66,11 +43,11 @@ function dropStockApp(ctx: Ctx, mainDest: string): void {
     say(`removed ${rel}: create-vite's demo page, nothing imports it now`)
   }
   let appGone = app === null
-  if (app !== null && isStockViteApp(app)) {
+  if (app !== null && isStock('App.tsx', app)) {
     remove(tsx)
     appGone = true
   } else if (app !== null) dead.push(tsx)
-  if (style !== null && appGone && isStockViteAppCss(style)) remove(css)
+  if (style !== null && appGone && isStock('App.css', style)) remove(css)
   else if (style !== null) dead.push(css)
   if (dead.length > 0)
     say(
@@ -153,7 +130,7 @@ function startTodos(ctx: Ctx, app: { dir: string; rel: string }): void {
 
 /**
  * Writes the router seeds of an `app` install and records on `ctx.routerPlugin` whether the app is
- * file-routed (the Vite plugin step reads it). Runs before the Vite patch: that patch registers
+ * file-routed (the Vite plugin step reads it). Runs before the Vite config step: that step writes
  * the router plugin, which would turn a code-routed app into a file-routed one.
  */
 export function placeRouterSeeds(ctx: Ctx): void {
@@ -211,7 +188,7 @@ export function placeRouterSeeds(ctx: Ctx): void {
     } else if (existing === null) {
       writeText(ctx.root, dest, text)
       say(`wrote ${dest}`)
-    } else if (seed === 'main' && isStockViteMain(existing)) {
+    } else if (seed === 'main' && isStock('main.tsx', existing)) {
       writeText(ctx.root, dest, text)
       say(`${dest}: replaced create-vite's entry with the router entry`)
       dropStockApp(ctx, dest)

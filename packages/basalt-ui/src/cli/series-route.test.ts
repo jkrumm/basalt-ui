@@ -25,19 +25,17 @@ const put = (dir: string, path: string, content: string): void => {
 }
 const read = (dir: string, path: string): string => readFileSync(join(dir, path), 'utf8')
 
-/** The fixture app: a repo with the stock Vite config and stylesheet, then `init --profile app`. */
+/** The fixture app: a repo with create-vite's stock Vite config and stylesheet, then `init --profile app`. */
+const STOCK = resolve(import.meta.dir, '../../tests/fixtures/stock/create-vite-react-ts')
+
 async function fixtureApp(): Promise<string> {
   const dir = mkdtempSync(resolve(tmpdir(), 'basalt-series-route-'))
   dirs.push(dir)
   mkdirSync(join(dir, '.git'))
   put(dir, 'package.json', JSON.stringify({ name: 'fixture', devDependencies: {} }))
   put(dir, 'bun.lock', '')
-  put(
-    dir,
-    'vite.config.ts',
-    "import react from '@vitejs/plugin-react'\nexport default { plugins: [react()] }\n",
-  )
-  put(dir, 'src/index.css', "@import 'tailwindcss';\n")
+  put(dir, 'vite.config.ts', read(STOCK, 'vite.config.ts'))
+  put(dir, 'src/index.css', read(STOCK, 'src/index.css'))
   const saved = { log: console.log, error: console.error }
   console.log = console.error = () => {}
   try {
