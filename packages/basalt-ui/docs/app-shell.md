@@ -31,9 +31,10 @@ shows its nav label, and a path no route matches shows `Not found`, in the crumb
 
 ```ts
 AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, chrome, frame, layout, columnFooter, children, }: AppShellProps<N>): ReactElement
-  // either blocks or layout
+  // either blocks + favorites or layout
   layout?: "rail" | "top"
   blocks?: readonly SidebarBlock[]  [with layout="rail"]
+  favorites?: FavoritesStore  [with layout="rail"]  // Where the rail's Favorites section keeps its entries
   nav: N
   brand: ShellBrand
   badges?: NoInfer<Partial<Record<Extract<keyof NavIndex<N>, string>, NavBadge>>>
@@ -44,7 +45,6 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, glo
   account?: Account
   search?: { onOpen: () => void; }
   workspace?: WorkspaceSwitcher  // A workspace switcher in the brand zone; on a phone its options are rows of the More surface
-  favorites?: FavoritesStore  // Where the rail's Favorites section keeps its entries
   storageKey?: string  // The key the rail's collapse is stored under; the width the reader dragged it to lives beside it under `<storageKey>-width`
   chrome?: ShellChrome
   frame?: ShellFrame  // Default `panel`

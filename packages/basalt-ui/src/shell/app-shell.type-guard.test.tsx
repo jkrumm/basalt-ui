@@ -135,6 +135,18 @@ export const topBlocks = () => (
   />
 )
 
+// ── 7. the top layout lists no favorites, so it takes no favorites store ───────────────────────────
+
+export const topFavorites = () => (
+  // @ts-expect-error a top layout has no rail to list favorites in
+  <AppShell
+    nav={NAV}
+    brand={brand}
+    layout="top"
+    favorites={{ get: () => [], set: () => {}, subscribe: () => () => {} }}
+  />
+)
+
 test('the fixtures are plain values (the checks are tsc)', () => {
   expect(PHONE.sections[0].items[0].mobile).toBe(true)
   expect(goodTarget).toBeDefined()

@@ -300,7 +300,7 @@ export function ShellGrid({
       ref={rootRef}
       data-slot="shell"
       data-dock-shift={shifting ? '' : undefined}
-      data-rail={rail}
+      data-rail={top ? undefined : rail}
       data-frame={frame}
       data-titlebar={titlebar ? '' : undefined}
       data-compact-header={compactHeader}
