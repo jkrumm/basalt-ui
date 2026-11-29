@@ -11,23 +11,19 @@ Every chart, table and list that shows the page's items takes the one `useChartF
 
 ## Which arm joins
 
-- The focus is built over the whole array the chart draws (`data`): a row the focus lacks matches nothing. A list that shows a subset maps its rows to that focus by id. Pass the list in the focus's order; a row with no entry clears the focus.
-- Draw the chart at the list's grain where you can (one bar per ticket), so a row and a mark are one item.
-- A table of the chart's items is `DataTable focus={focus}` (it maps a row by `getRowId` and keeps the link through its own sort and filter), never a plain `Table`. A `BarList` or `RowList` of the chart's records takes `focus={{ focus, id: (item) => … }}`, `id` naming a row's `key ?? label`, so a sort keeps the link; hand-drawn rows spread `focus.item(i)`.
-- A table whose rows are not the chart's items still joins: `DataTable focus={{ focus, holds: (row, item) => … }}` names every item a row stands for. A window of hours holds its run (`holds: (w, h) => h.at >= w.from && h.at <= w.to`), never an equality on one minute; a row under a parent holds its parent (`holds: (f, p) => p.id === f.probe`).
-- `BarList` rows that stand for the chart's series take `focus={{ focus, series: (row) => … }}`; rows of another grain take `focus={{ focus, holds }}`. Each arm makes the list one tab stop; never hand-write a list adapter over `setSeries`.
+- The focus is built over the whole array the chart draws (`data`): a row the focus lacks matches nothing. A list of a subset maps its rows to it by id; a row with no entry clears the focus.
+- Draw the chart at the list's grain where you can, so a row and a mark are one item.
+- A table of the chart's items is `DataTable focus={focus}` (by `getRowId`, through its own sort and filter), never a plain `Table`. A `BarList` or `RowList` takes `focus={{ focus, id }}`, `id(item)` naming a row's `key ?? label`; hand-drawn rows spread `focus.item(i)`.
+- A table of another grain joins through `focus={{ focus, holds: (row, item) => … }}`: a window holds its run of hours (`h.at >= w.from && h.at <= w.to`), never one minute; a row under a parent holds the parent.
+- `BarList` rows that stand for the chart's series take `focus={{ focus, series: (row) => … }}`. Each arm makes the list one tab stop; never hand-write a list adapter over `setSeries`.
 - A list of groups beside samples of those groups spreads `focus.groupItem(name)` on each row, a list of series `focus.seriesItem(key)` ([seam-linked](node_modules/basalt-ui/docs/recipes/seam-linked.md)). Stacked panes on one x each take the one `focus`.
 - A chart of a parent's children joins the parent's focus through `focus.hold(indexes)`, so one cursor lights the week and its days.
 - A card sparkline drawn on the chart's x joins its focus or is folded into the chart: a `Sparkline` draws its own points and leaves the chart's focus untouched.
-- A part at a grain no arm reaches is folded into a part that joins (`focus.hold`, a `BarList` on `{ focus, holds }`) or dropped, never drawn without `focus`. `DataTable` takes one `focus`: the focus itself, `{ focus, id }`, `{ focus, holds }` or `{ focus, series }`.
+- A part at a grain no arm reaches is folded into one that joins (`focus.hold`, `{ focus, holds }`) or dropped, never drawn without `focus`. `DataTable` takes one `focus`, bare or `{ focus, id | holds | series }`.
 - Never bridge two `useChartFocus` handles with an effect, and never redraw the chart per row so the grains match.
-- A grid of another grain that draws the focused item's frame (a map of places beside five-minute bars) follows the focus one way: it reads `focus.datum` to pick its frame and names the step in its figure `period`, with its own `useChartFocus` over its cells for the cell focus. A grid whose cells are the chart's items shares the one focus through `Heatmap focus`.
-- A page with no chart still has one focus: a `DataTable` or `BarList` of the page's items takes it, and the page renders `{focus.live}` once. `CartesianChart` renders `focus.live` itself, so a second one repeats every announcement. A hover tint with no focus is not a link.
-
-## A page with a long table
-
-- A page with a table longer than a screen, or with several lists, holds the focus in `useFocusScope(items, options)` and hands the scope to every part as `focus`. The card that reads the readout calls `useChartFocus(scope)` in its own component, so a hover renders that card and its chart, never the page or the table (2,000 rows: no row renders, `src/charts/focus-bench.test.tsx`). `useChartFocus(items, options)` in the page renders the page, and every part it draws, on every hover.
-- A part of the page's own joins through the scope without subscribing: a table cell's `render` spreads `scope.item(i)` on its marks, a hand-drawn strip spreads `scope.target` on its container and `scope.item(i)` on each mark, and the page renders `scope.live` once (`/kit/linked-focus` in the playground). The focus writes `data-focused` and `data-dimmed` on each mark itself.
+- A grid of another grain that draws the focused item's frame follows the focus one way: it reads `focus.datum` to pick its frame and names the step in its figure `period`, with its own `useChartFocus` over its cells for the cell focus. A grid whose cells are the chart's items shares the one focus through `Heatmap focus`.
+- A page with no chart still has one focus: a `DataTable` or `BarList` of the page's items takes it, and the page renders `{focus.live}` once. `CartesianChart` renders `focus.live` itself, so a second one repeats every announcement. A hover tint is not a link.
+- Beside a long table the page holds `useFocusScope(items, options)` and passes the scope as `focus`; the card calls `useChartFocus(scope)` for its readout, so a hover skips page and table. An own cell or mark spreads `scope.item(i)`, its container `scope.target` (`/kit/linked-focus`).
 
 ## What the readout says
 

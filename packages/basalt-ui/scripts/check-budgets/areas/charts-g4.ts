@@ -43,9 +43,7 @@ export const rows: readonly RowDef[] = [
     // obstacles and the line-hue dim, which the heat grid's closure carries through `core/compile`.
     // 4250 -> 4500 (Issue 2468): 4405 B measured, +~155 B gz over the cap for the cell label ink chosen on the
     // fill the cell draws and the caption and label placement of `core/compile`, which the heat grid's closure carries.
-    // 4500 -> 4600 (Issue 3632): 4505 B measured, +~100 B gz over master for the heat grid subscribing to the
-    // focus scope itself.
-    ceiling: 4600,
+    ceiling: 4500,
     measure: () => marginal(HEATMAP),
   },
   {
@@ -89,13 +87,6 @@ export const raises: Raises = {
       to: 4500,
       consumer:
         "the chart kit fixes of expression cycle 13 (Issue 2468): n57's white cell labels went grey on grey when the rest dimmed and its focus dot sat on the '6 best' annotation, so the label ink follows the fill it is drawn on and the engine's dot gives way to the cell ring",
-      repo: 'basalt-ui',
-    },
-    {
-      from: 4500,
-      to: 4600,
-      consumer:
-        "plan row reach-focus (Issue 3632): benchmark finding 6 of 2026-11-29, a hover on a chart linked to a 600-row table rendered every row (1,533 ms a step); a host and a table subscribe to the page's focus scope themselves, so a hover renders neither the page nor the table (src/charts/focus-bench.test.tsx)",
       repo: 'basalt-ui',
     },
   ],
