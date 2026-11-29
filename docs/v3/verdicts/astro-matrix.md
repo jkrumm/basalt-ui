@@ -123,7 +123,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | charts | 8 | 0 | 211.6 kB | 229.5 kB | 229.4 kB | 229.4 kB |
 | table | 4 | 0 | 344.0 kB | 357.5 kB | 357.4 kB | 357.4 kB |
 | content | 9 | 0 | 274.7 kB | 281.4 kB | 281.3 kB | 281.3 kB |
-| page | 19 | 0 | 205.0 kB | 296.1 kB | 296.0 kB | 384.5 kB |
+| page | 19 | 0 | 205.0 kB | 296.1 kB | 296.0 kB | 385.6 kB |
 | forms | 18 | 0 | 187.3 kB | 253.4 kB | 253.3 kB | 253.3 kB |
 
 ## Charts: is the static picture correct?
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family charts: the rich chart tooltip, the log right axis, colorBy lines, events, extremes and floating bars (Issue 3300): the chart core every chart island carries
 - family table: the corner panel, the Open as glyphs and the unsaved-edits guard (its confirm dialog) join Peek, the table's detail host and FormFooter (Issue 3484)
 - family content: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
-- family page: the corner panel, the Open as glyphs and the unsaved-edits guard (its confirm dialog) join Peek, the table's detail host and FormFooter (Issue 3484)
+- family page: the unsaved-edits guard in Peek and PageAside, measured on master's tree (Issue 3484)
 - family forms: the mobile overlays (Issue 3207): Select, Menu, Combobox, Popover, DatePicker, the palette and the Dock present as a bottom sheet on a phone; the sheet is one lazy chunk and the presenter hooks ship in every ui island
 
 ## Findings
