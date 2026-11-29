@@ -1,82 +1,193 @@
-# The v3 plan, run by the factory (docs/plan.md in software-factory). Adopted rows (key + issue) are the Issues already filed by hand;
-# the others are filed by the server when their `after` rows are done. docs/v3/issues/ is the design record; this file wins on conflict.
-# Not in this file: held rows (consumer migrations; re-cut and added after 3.0.0 is published), owner-run rows (v3-ga and the held
-# verdict/cutover rows), v3-flags-delete-g2 (conditional on a spike verdict) and v3-marketing-docs-site with its dependents
-# v3-marketing-recipes and v3-marketing-migration (owner-filed after 3.0.0). See docs/v3/PLAN-REVISION.md.
-# A row's facts are the path of its file under docs/v3/issues/, the single source on master (the server caps this file at 1 MiB).
-# A row's seat: opus high where index.json names an `opus` reason, sonnet medium for size s; no seat is the lead row (sonnet high).
+# The v3 plan, run by the factory (docs/plan.md in software-factory). The rows of the release candidate wave: what every
+# row needs is docs/v3/issues/rc/README.md, a row's facts are the path of its file in that directory, the single source on
+# master. Done rows are pruned (the server remembers a filed row by key); the freeze wave's ga-* rows closed on 2026-11-25.
+# Not in this file: consumer migrations (the owner files the first port himself after 3.0.0).
+# A row's seat: opus high with its reason where the design has to hold; `{ role: lead, moveUp: true }` otherwise.
 version: 1
 rows:
-  - key: ga-exports
-    issue: 3163
-  - key: ga-install-path
-    title: 'The playground is a real init install on basalt(), the 2.x preset is gone, CI takes the tarball through init and build'
+  - key: rc-control-fills
+    title: 'No control fill darker than its card: choice cards, the matrix, the appearance form, held by a rendered check'
     repo: basalt-ui
-    kind: chore
-    seat: { tier: opus, effort: high, why: 'first real run of the install path, defects unknown' }
-    facts: { 'brief': 'docs/v3/issues/ga/ga-install-path.json' }
-  - key: ga-cli-formats
-    issue: 3165
-  - key: ga-peers
-    issue: 3166
-  - key: ga-agent-layer
-    issue: 3167
-  - key: ga-names
-    title: 'One name per concept, American spelling, no deprecated alias, held by a glossary test'
+    kind: bug
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    facts: { 'brief': 'docs/v3/issues/rc/rc-control-fills.json' }
+  - key: rc-cursor-truth
+    title: 'A pointer only where a click acts: not on the selected tab, the current page or a text field label'
     repo: basalt-ui
-    kind: chore
-    seat: { tier: opus, effort: high, why: 'a package-wide rename with codemods' }
-    after: [ga-exports]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/ga/ga-names.json' }
-  - key: ga-typed-nav
-    title: 'AppShell typed by defineNav, a guarded navTarget, a page entry without the router, one series seam'
-    repo: basalt-ui
-    kind: chore
-    seat: { tier: opus, effort: high, why: 'type-level design that cannot be narrowed after 3.0' }
-    after: [ga-exports]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/ga/ga-typed-nav.json' }
-  - key: ga-site-path
-    title: 'init --profile site leaves a building Astro site with its own agent set; a dead island fails the build'
-    repo: basalt-ui
-    kind: feature
-    seat: { tier: opus, effort: high, why: 'a new guard and a new agent set for the site profile' }
-    after: [ga-cli-formats, ga-agent-layer, ga-install-path]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/ga/ga-site-path.json' }
-  - key: ga-site-pages
-    title: 'Guide, article, post list and changelog as recipes on shipped site parts, used by the marketing site'
+    kind: bug
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    facts: { 'brief': 'docs/v3/issues/rc/rc-cursor-truth.json' }
+  - key: rc-detail-corner
+    title: 'A small detail panel at the bottom right, a glyph per panel position, and editing a record inside a host'
     repo: basalt-ui
     kind: feature
     seat: { role: lead, moveUp: true }
     lane: browser
-    after: [ga-site-path]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/ga/ga-site-pages.json' }
-  - key: ga-playground-tour
-    title: 'The playground opens on a tour of twelve pages on current patterns; superseded pages are gone'
-    repo: basalt-ui
-    kind: chore
-    seat: { tier: opus, effort: high, why: 'curation and rebuilds the owner judges by eye' }
-    lane: browser
-    after: [ga-install-path]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/ga/ga-playground-tour.json' }
-  - key: ga-seams
-    title: 'Typed seams: table layout specs, palette sources, record steps on a page, three column kinds, a typed chart mark'
+    facts: { 'brief': 'docs/v3/issues/rc/rc-detail-corner.json' }
+  - key: rc-schedule
+    title: 'The schedule opens on its events, shares hover and selection with lists, and keeps its view in the URL'
     repo: basalt-ui
     kind: feature
-    seat: { tier: opus, effort: high, why: 'extension contracts that freeze' }
-    lane: browser
-    after: [ga-names]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/ga/ga-seams.json' }
-  - key: ga-contract
-    title: 'docs/v3/CONTRACT.md states what 3.0 freezes, under 25 KB, checked from the tree'
-    repo: basalt-ui
-    kind: docs
     seat: { role: lead, moveUp: true }
-    after: [ga-exports, ga-names, ga-typed-nav, ga-cli-formats, ga-peers, ga-site-path, ga-seams]
+    lane: browser
+    facts: { 'brief': 'docs/v3/issues/rc/rc-schedule.json' }
+  - key: rc-flow-canvas
+    title: 'The flow canvas pans and zooms like a canvas tool; sortable lists and boards scroll while dragging'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    facts: { 'brief': 'docs/v3/issues/rc/rc-flow-canvas.json' }
+  - key: rc-mention-click
+    title: 'A mention in the assistant composer can be picked with the mouse'
+    repo: basalt-ui
+    kind: bug
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    facts: { 'brief': 'docs/v3/issues/rc/rc-mention-click.json' }
+  - key: rc-site-polish
+    title: 'Docs header icons in quiet ink; the /charts page renders right and shows the chart kinds'
+    repo: basalt-ui
+    kind: bug
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    facts: { 'brief': 'docs/v3/issues/rc/rc-site-polish.json' }
+  - key: rc-foundation-state
+    title: 'State review: one way per kind of state, settings synced through Query, proven on the playground settings'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'the state contract every app builds on, reviewed before 3.0.0',
+      }
+    lane: browser
+    checkpoint: spec
+    facts: { 'brief': 'docs/v3/issues/rc/rc-foundation-state.json' }
+  - key: rc-foundation-router
+    title: 'Router and shell review against current TanStack Router: typed nav by fixture, defaults, init seeds, shell props'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      { tier: opus, effort: high, why: 'type-level design of nav and shell, reviewed before 3.0.0' }
+    checkpoint: spec
+    facts: { 'brief': 'docs/v3/issues/rc/rc-foundation-router.json' }
+  - key: rc-actions
+    title: 'One action shape for row menu, card menu, right-click, palette and chord; hotkeys on current TanStack Hotkeys'
+    repo: basalt-ui
+    kind: feature
+    seat: { tier: opus, effort: high, why: 'one action contract across table, cards and shell' }
+    lane: browser
+    checkpoint: spec
+    facts: { 'brief': 'docs/v3/issues/rc/rc-actions.json' }
+  - key: rc-context-menus
+    title: 'Right-click opens our menu on every object of the app; text and fields keep the browser menu'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    after: [rc-actions, rc-schedule]
     after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/ga/ga-contract.json' }
+    facts: { 'brief': 'docs/v3/issues/rc/rc-context-menus.json' }
+  - key: rc-agent-first
+    title: 'The agent edits, the CLI places and verifies: codemods deleted, migration and setup as skill playbooks'
+    repo: basalt-ui
+    kind: chore
+    seat: { tier: opus, effort: high, why: 'reshapes the CLI and migration contract before 3.0.0' }
+    checkpoint: spec
+    facts: { 'brief': 'docs/v3/issues/rc/rc-agent-first.json' }
+  - key: rc-release-notes
+    title: 'Release notes a person can read: written before the release, library changes only, 3.0.0 notes drafted'
+    repo: basalt-ui
+    kind: chore
+    seat: { role: lead, moveUp: true }
+    facts: { 'brief': 'docs/v3/issues/rc/rc-release-notes.json' }
+  - key: rc-final-review
+    title: 'The last look before 3.0.0: every page shot and reviewed, both owner reviews walked point by point'
+    repo: basalt-ui
+    kind: chore
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'judgment by eye across every page, the last round before the release',
+      }
+    lane: browser
+    after:
+      [
+        rc-control-fills,
+        rc-cursor-truth,
+        rc-detail-corner,
+        rc-flow-canvas,
+        rc-mention-click,
+        rc-site-polish,
+        rc-context-menus,
+        rc-foundation-state,
+        rc-foundation-router,
+      ]
+    facts: { 'brief': 'docs/v3/issues/rc/rc-final-review.json' }
+  - key: rc-trial-kit
+    title: 'Pack master into the trial 3 repo'
+    repo: basalt-ui
+    kind: chore
+    after: [rc-final-review, rc-agent-first]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-trial-kit.json' }
+  - key: rc-trial-init
+    title: 'Set the app up from the packed basalt-ui package'
+    repo: basalt-trial-cbbi-3
+    kind: feature
+    seat: { role: lead }
+    after: [rc-trial-kit]
+    after_needs: shipped
+    facts:
+      why: |-
+        This repo is trial 3 of basalt-ui 3: an app built from the packed package alone, to learn what a consumer gets. This row sets the project up. The next row builds the app in a new session, so that whatever agent files the setup places are loaded from its start.
+      what: |-
+        The whole repo. It holds TRIAL-BRIEF.md, project.yaml, a README and the packed package in vendor/ (vendor/SOURCE says what it is).
+      change: |-
+        Read TRIAL-BRIEF.md, section "What is fixed": it binds this row too. Then create the app at the repo root with bun: a Vite, React and TypeScript project, basalt-ui installed from the tarball in vendor/ as a file dependency, and the setup the package README describes for an app (its CLI). Follow what the CLI and its checks print until the package's own health check passes and bun run build is green. Start FRICTION.md with every surprise of the setup and the minutes each cost; note also what just worked. Build no pages beyond what the setup itself creates. Commit and push to master.
+      acceptance: |-
+        The package's health check passes, bun run build is green, FRICTION.md exists with the setup entries, and the work is on origin/master.
+  - key: rc-trial-build
+    title: 'Build the Bitcoin cycle dashboard of the trial brief'
+    repo: basalt-trial-cbbi-3
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    after: [rc-trial-init]
+    after_needs: shipped
+    facts:
+      why: |-
+        Trial 3 of basalt-ui 3. The setup row before this one left a building app. This row builds the product from the brief, with the package and what its setup placed as the only guide.
+      what: |-
+        The whole repo; the product brief is TRIAL-BRIEF.md.
+      change: |-
+        Read TRIAL-BRIEF.md and build what it asks for, both sections. Use what the package set up for you (its rules, skills, docs and CLI) the way they tell you to; where they leave you guessing, write the FRICTION.md entry first, then decide. Fetch the data the way a real app would (a committed snapshot read through a query is fine; say which in the README). Before you call it done: the package's lint and health check pass with no waiver you cannot justify in one line, the build is green, and you have looked at every page yourself at a desktop width and at a phone width, in light and dark, with the screenshot command the package ships, and fixed what looked wrong. Commit the last set of screenshots under shots/. Commit and push to master.
+      acceptance: |-
+        Every bullet of "What I want to see" in TRIAL-BRIEF.md is met or named as not met in the README with the reason; lint, the health check and the build pass; shots/ holds the final screenshots; FRICTION.md was written along the way; the work is on origin/master.
+  - key: rc-trial-verdict
+    title: 'Judge trial 3 and feed every defect back as a fix or a plan row'
+    repo: basalt-ui
+    kind: chore
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'judges an app and the agent layer from outside and re-plans the release',
+      }
+    lane: browser
+    after: [rc-trial-build]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-trial-verdict.json' }
+  - key: rc-release
+    title: "Release basalt-ui 3.0.0: the readiness page, the owner's go, make release, verify"
+    repo: basalt-ui
+    kind: chore
+    seat: { tier: opus, effort: high, why: 'the first publish of the major, owner-gated' }
+    checkpoint: gate
+    after: [rc-trial-verdict, rc-release-notes]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-release.json' }

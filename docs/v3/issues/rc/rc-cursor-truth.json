@@ -1,0 +1,12 @@
+{
+  "why": "The owner, 2026-11-29, in a voice note (transcribed) after reviewing the playground, basalt-ui.com and the path to 3.0.0: \"Not always the pointer cursor is correctly configured. It is maybe sometimes a pointer where there is not even an onClick event possible.\" Issue 3293 added one cursor law (packages/basalt-ui/src/css/cursor.css); its selector list is wider than the set of things that act.",
+  "what": "packages/basalt-ui/src/css/cursor.css, the explicit cursor-pointer classes in src (static/tabs.tsx:66, static/question-list.tsx:64, static/article-layout.tsx:35 and the rest rg finds), the cursor test of Issue 3293, the layout suite.",
+  "change": "Decided: a pointer means \"a click here changes something now\". From the code read, these get a pointer and do nothing on click: the selected tab (role tab with aria-selected true), the checked radio and the pressed item of a single-choice segmented control, a link or nav row that is the current page (aria-current page), a label of a text field (label[for] and label:has(input) match text inputs too; a label keeps the pointer only for a checkbox, radio, switch or file input), a summary that cannot toggle. Sweep for the reverse as well: an element with a click handler and no pointer. Build the guard as a rendered sweep over every tour page and every /kit page: each element whose computed cursor is pointer must be an activatable element that is not the current selection, and each element the browser reports a click listener for (through the debugging protocol the suite already drives, if it gives that) has pointer or not-allowed. Fix every finding in the law, not per component; delete explicit cursor classes the law makes redundant.",
+  "acceptance": [
+    "The sweep runs over the tour and kit pages and fails on a seeded offender (a selected tab with a pointer)",
+    "No explicit cursor-pointer class remains where the law already gives it",
+    "make check passes"
+  ],
+  "out_of_scope": "Grab, resize and text cursors beyond what the sweep finds wrong.",
+  "commits": "Conventional, empty scope, header at most 80 characters, packages/basalt-ui/** in its own commits. Never feat!: and no BREAKING CHANGE footer (docs/release.md). A changed or removed export, prop, rule id or CLI flag gets its row in migrations/areas and regenerates the docs in the same PR. Never edit CHANGELOG.md."
+}

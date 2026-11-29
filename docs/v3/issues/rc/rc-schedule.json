@@ -1,0 +1,14 @@
+{
+  "why": "The owner, 2026-11-29, in a voice note (transcribed) after reviewing the playground, basalt-ui.com and the path to 3.0.0: \"With the calendar, the default scroll is a bit weird. Not optimal to see all the calendar items at the point in time. Shared hovering could also be nice on the calendar. Could persist that.\"",
+  "what": "packages/basalt-ui/src/cards/schedule.tsx and schedule-model.ts, cards/event-list.tsx, the shared focus (src/charts/focus.tsx and its core port), apps/playground/src/routes/ref/schedule.tsx, the generated docs.",
+  "change": "Found by a code read: the time grid scrolls once on mount to the scrollTo prop, default hour 8 (schedule.tsx:513-518), whatever the events are; events have no hover state and no link to any other part. Decided: (1) The first scroll shows the events: with no scrollTo given, the grid opens so that the earliest event of the visible range sits near the top with one hour of air, and when all events of the range fit in the viewport they are all visible; when the range holds today and the current time is inside the events span, the now line is in view. scrollTo stays as the override. (2) Hover and selection use the same focus the charts and tables share (the pattern of apps/playground/src/routes/kit/interval-track.tsx: one focus for a track and a DataTable): hovering an event highlights the same record in a list or table beside it and the reverse; a click pins it until the next click or Escape. (3) The view the reader chose (day, week, month and the date) is URL state through defineControls so a reload and a shared link keep it. (4) The Schedule tour page shows the linked list beside the grid. What the code decides: the focus key shape and the exact scroll rule.",
+  "acceptance": [
+    "A test mounts a week whose events run 13:00 to 18:00 and asserts the first event is inside the viewport without a scrollTo prop",
+    "Hovering an event marks the matching row of the linked list and the reverse; a click pins (test)",
+    "A reload keeps view and date (test)",
+    "Frames at 1800x1200 and 390x844, light and dark, of every page the change touches, before and after, in the PR",
+    "make check passes"
+  ],
+  "out_of_scope": "Drag to create or move events. Recurrence.",
+  "commits": "Conventional, empty scope, header at most 80 characters, packages/basalt-ui/** in its own commits. Never feat!: and no BREAKING CHANGE footer (docs/release.md). A changed or removed export, prop, rule id or CLI flag gets its row in migrations/areas and regenerates the docs in the same PR. Never edit CHANGELOG.md."
+}
