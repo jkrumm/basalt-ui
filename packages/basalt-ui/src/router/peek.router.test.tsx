@@ -29,6 +29,7 @@ type Loose = {
 const KINDS = { issue: '/issues/$id', artifact: '/artifacts/$id' } as const
 
 let peek: PeekState | undefined
+let reacted = 0
 let dockOn = true
 
 function Probe(): null {
@@ -55,6 +56,14 @@ const makeGlobals = () =>
 const LINKS = (
   <nav>
     <a href="/issues/12">issue 12</a>
+    <a
+      href="/issues/13"
+      onClick={() => {
+        reacted += 1
+      }}
+    >
+      react issue 13
+    </a>
     <a href="/issues/13">issue 13</a>
     <a href="/artifacts/a-1">artifact</a>
     <a href="/other">other page</a>
@@ -140,6 +149,7 @@ beforeEach(() => {
   resetControlsOwnersForTests()
   globals = makeGlobals()
   peek = undefined
+  reacted = 0
   dockOn = true
 })
 afterEach(cleanup)
@@ -165,6 +175,13 @@ describe('usePeek: the address', () => {
 })
 
 describe('usePeek: the click handler', () => {
+  test('a React onClick on a record link runs, and the peek still opens', async () => {
+    const router = await mount('/')
+    expect(await click('react issue 13')).toBe(false)
+    expect(reacted).toBe(1)
+    expect(peekParam(router)).toBe('issue/13')
+  })
+
   test('a plain click on a record link opens the peek and keeps the page', async () => {
     const router = await mount('/')
     const allowed = await click('issue 12')
