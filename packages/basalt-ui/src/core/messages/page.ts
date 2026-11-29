@@ -5,7 +5,7 @@ import type { BasaltMessages } from './index'
  * The strings `./page` prints itself. `page.toc` titles the table of contents, `page.tocTrigger` is
  * the button that opens it below 1200px, and
  * `page.kind*` name a title-less callout's kind for assistive tech, and `page.moreActions`
- * `page.closeAside` and `page.backToList` name the page bar's overflow button, `page.recordActions` a panel header's, the aside's close button, `page.closePeek` a `Peek`'s or `Dock`'s, `page.pinPanel` a `Peek`'s dock button, `page.resizePeek` the label of its width handle, `page.resizeList` a split page's list handle, and a split page's way back to its list, `page.openFullPage` names a `Peek`'s link to the record's own page, `page.previousRecord` and `page.nextRecord` a panel's steps through its opener's records, `page.closeRecord` a routed record page's close back to its list, `page.openAs` and `page.present*` the presentation menu, `page.minimise` and `page.restore` a window's, and `page.itemAttention` and `page.itemActions` name an `InnerNav` item's dot
+ * `page.closeAside` and `page.backToList` name the page bar's overflow button, `page.recordActions` a panel header's, the aside's close button, `page.closePeek` a `Peek`'s or `Dock`'s, `page.pinPanel` a `Peek`'s dock button, `page.resizePeek` the label of its width handle, `page.resizeList` a split page's list handle, and a split page's way back to its list, `page.openFullPage` names a `Peek`'s link to the record's own page, `page.previousRecord` and `page.nextRecord` a panel's steps through its opener's records, `page.closeRecord` a routed record page's close back to its list, `page.openAs` and `page.present*` the presentation menu, `page.discard*` and `page.keepEditing` the question a panel asks before it drops unsaved edits, `page.minimise` and `page.restore` a window's, and `page.itemAttention` and `page.itemActions` name an `InnerNav` item's dot
  * and its actions menu, `page.favorite` and `page.unfavorite` the favorite star's action, and `page.propertyEdit`, `page.propertyEmpty`, `page.propertyInvalid` and `page.propertyRange` name
  * a `PropertyList` row's edit button, its unset value and its two validation errors.
  */
@@ -36,6 +36,11 @@ export type PageMessages = Record<
   | 'page.presentWindow'
   | 'page.presentPage'
   | 'page.presentDrawer'
+  | 'page.presentCorner'
+  | 'page.discardTitle'
+  | 'page.discardDescription'
+  | 'page.keepEditing'
+  | 'page.discard'
   | 'page.presentSheet'
   | 'page.resizeDrawer'
   | 'page.minimise'
@@ -77,6 +82,11 @@ export const page = {
   'page.presentWindow': 'Window',
   'page.presentPage': 'Full page',
   'page.presentDrawer': 'Drawer',
+  'page.presentCorner': 'Corner panel',
+  'page.discardTitle': 'Discard unsaved changes?',
+  'page.discardDescription': 'Your edits to this record are not saved yet.',
+  'page.keepEditing': 'Keep editing',
+  'page.discard': 'Discard',
   'page.presentSheet': 'Sheet',
   'page.resizeDrawer': 'Resize drawer',
   'page.minimise': 'Minimise',

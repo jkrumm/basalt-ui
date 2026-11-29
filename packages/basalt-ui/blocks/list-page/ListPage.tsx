@@ -19,6 +19,7 @@ import {
   TAG_TONE,
 } from './model'
 import type { Part, Plan } from './model'
+import { PartRecord } from './PartRecord'
 
 const c = col<Part>()
 
@@ -110,12 +111,15 @@ export type ListPageProps = {
   supplierHref: (supplierId: string) => NavTarget
   /** Called with the part ids and the new plan on a replan edit or a bulk hold. */
   onReplan: (ids: ReadonlySet<string>, plan: Plan) => void
+  /** Called with the edited part when its record's form is saved. */
+  onSave: (part: Part) => void
 }
 
 /**
  * The reference list page: one view row (saved views with counts; the table's search, filters, layout,
  * view settings and the one primary), a summary strip, and one grid of parts edge to edge on the work
- * surface; the same set as a board by replenishment and as a gallery.
+ * surface; the same set as a board by replenishment and as a gallery. A row opens its part in the corner
+ * panel (`Open as` switches it), where Edit swaps the facts for a form.
  */
 export function ListPage({
   parts: query,
@@ -124,6 +128,7 @@ export function ListPage({
   baseline,
   supplierHref,
   onReplan,
+  onSave,
 }: ListPageProps): ReactElement {
   const f = useFormat()
   const parts = query.data
@@ -172,6 +177,9 @@ export function ListPage({
     now,
     look: 'grid',
     phone: 'cards',
+    detail: (p) => <PartRecord key={p.id} part={p} onSave={onSave} />,
+    detailTitle: (p) => p.name,
+    detailPresent: 'corner',
     empty: { cause: 'No part matches this view. Clear its filters or open All rows.' },
     layouts: ['table', 'board', 'gallery'],
     views: { store: viewStore },

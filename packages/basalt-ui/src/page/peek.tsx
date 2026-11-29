@@ -3,6 +3,8 @@ import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement, ReactNod
 import { createPortal } from 'react-dom'
 import { PANEL_MAX, PanelHandle, usePanelWidth } from '../core/panel'
 import { cn } from '../core/cn'
+import { LeaveGuardContext, createLeaveGuard } from '../core/leave-guard'
+import type { LeaveGuard } from '../core/leave-guard'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
 import type { IconComponent, NavTarget, RecordSequence } from '../core/ports'
@@ -22,9 +24,11 @@ import { Sheet, SheetContent } from '../ui/sheet'
 import { PRESENTATIONS, drawerStore, presentationStore, widthStore } from './core/panel-store'
 import type { Presentation } from './core/panel-store'
 import type { FavoriteInput } from './contract'
+import { LeaveConfirm } from './leave-confirm'
 import { PageHostContext, ShellOverlayContext } from './page'
 import { PeekChip, PeekWindow } from './peek-window'
 import type { WindowRect } from './peek-window'
+import { PresentGlyph } from './present-glyph'
 import {
   PanelBody,
   PanelFooter,
@@ -46,6 +50,8 @@ export const PEEK_MIN = 384
 const DRAWER_MIN = 160
 /** A drawer rests at a third of the viewport until the reader drags it. */
 const DRAWER_REST = 'calc(100dvh / 3)'
+/** The room a corner panel keeps from the main area's end and bottom edges. */
+const CORNER_GAP = 12
 
 export type PeekProps = {
   /** The accessible name and the visible heading: what is shown (`Issue 12`). Required. */
@@ -63,10 +69,10 @@ export type PeekProps = {
   kind?: string
   /**
    * How a kind opens until the reader picks another in `Open as`: a form that is written in one go
-   * (a mail composer) opens as a `window`, a record read beside a table as a `drawer`. Default
-   * `peek`. The first `Peek` of a kind sets it.
+   * (a mail composer) opens as a `window`, a record read beside a table as a `drawer`, a short one
+   * as a `corner` panel. Default `peek`. The first `Peek` of a kind sets it.
    */
-  defaultPresent?: 'peek' | 'window' | 'page' | 'drawer'
+  defaultPresent?: 'peek' | 'window' | 'page' | 'drawer' | 'corner'
   /** The record's own page. Draws an `Open full page` link in the header; a plain click leaves the peek. */
   fullPage?: string | NavTarget
   /** Draws a star in the header that adds the record to the shell rail's Favorites; nothing outside an `AppShell` or on a phone, where the rail is not drawn. */
@@ -128,7 +134,11 @@ function PresentMenu({
     window: t('page.presentWindow'),
     page: t('page.presentPage'),
     drawer: t('page.presentDrawer'),
+    corner: t('page.presentCorner'),
   }
+  const glyph = (p: Presentation): ReactElement => (
+    <PresentGlyph of={sheet && p === 'peek' ? 'sheet' : p} />
+  )
   return (
     <Menu>
       <MenuTrigger
@@ -142,14 +152,7 @@ function PresentMenu({
           />
         }
       >
-        <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
-          <path
-            d="M2.5 3.5h11v9h-11zM9.5 3.5v9"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-        </svg>
+        {glyph(value)}
       </MenuTrigger>
       <MenuContent align="end">
         <MenuGroup label={t('page.openAs')}>
@@ -161,7 +164,8 @@ function PresentMenu({
           >
             {options.map((p) => (
               <MenuRadioItem key={p} value={p} data-present={p}>
-                {label[p]}
+                {glyph(p)}
+                <span className="me-auto">{label[p]}</span>
               </MenuRadioItem>
             ))}
           </MenuRadioGroup>
@@ -186,18 +190,26 @@ function PresentMenu({
  * when it opens and back to the opener when it closes; Escape inside it closes it (in a field the
  * first Escape only leaves the field).
  *
- * Under an `AppShell` it opens in one of four presentations, which the reader switches from the
+ * Under an `AppShell` it opens in one of five presentations, which the reader switches from the
  * header's `Open as` menu and the device remembers per `kind`: `peek`, a side panel at the end
  * edge between the header and the footer that does not scroll with the page, resized by a handle on
  * its start edge (pointer, or ArrowLeft and ArrowRight on the focused handle; Home and End for the
  * narrowest and the widest, Enter or a double click to reset), the width remembered per kind;
  * `window`, a floating window above every shell panel, dragged by its header and resized from its
  * edges and corners, which minimises to a chip in the corner; `page`, which covers main and
- * the aside; and `drawer`, a short panel at the foot of main, a third of it tall, whose top edge drags
+ * the aside; `drawer`, a short panel at the foot of main, a third of it tall, whose top edge drags
  * (or ArrowUp and ArrowDown on the focused handle) up to the whole of main, the rows above stay live and
- * scroll clear of it. Without a shell it is a block in flow. On a phone it is a bottom `Sheet`: the
- * scrim and one rest at its content's height, or, as a `drawer`, no scrim, a first rest at a third of
- * the screen and a drag to full for a record taller than that.
+ * scroll clear of it; and `corner`, a small panel 26rem wide at the bottom end corner of main, as tall
+ * as its record up to 60% of main and never over the page bar, the page behind live. A page that
+ * scrolls gets room to scroll its last rows clear of the drawer or the corner panel; a `fill` page keeps
+ * its geometry under a corner panel. Without a shell it is a block in flow. On a phone it is a bottom
+ * `Sheet`: the scrim and one rest at its content's height, or, as a `drawer` or a `corner`, no scrim, a
+ * first rest at a third of the screen and a drag to full for a record taller than that.
+ *
+ * Unsaved edits are guarded: while a basalt form in the body (`useAppForm`, `FormFooter`) differs
+ * from its defaults, close, Escape, previous and next, the pin, `Open as` and minimise first ask
+ * `Discard unsaved changes?`. A link or Back that changes the record or the page is the router's to
+ * block (the form guard recipe).
  *
  * The header is the one panel anatomy `Dock`, `PageAside` and a right `Sheet` share: `icon` or
  * `avatar`, `tag` and `title`, previous and next from `records`, the record's typed `actions`,
@@ -226,13 +238,38 @@ function PresentMenu({
 export function Peek(props: PeekProps): ReactElement | null {
   const host = useContext(PageHostContext)
   const sizeClass = useSizeClass()
-  if (host !== null && sizeClass === 'compact') return <PeekSheet {...props} />
-  return <PeekPanel {...props} shelled={host !== null} />
+  // A table that asks before its row switches hands its guard down, so one question covers both.
+  const inherited = useContext(LeaveGuardContext)
+  const [own] = useState(createLeaveGuard)
+  const guard = inherited ?? own
+  const { onClose, onPin, records } = props
+  const guarded: PeekProps = {
+    ...props,
+    onClose: () => guard.request(onClose),
+    ...(onPin !== undefined && { onPin: () => guard.request(onPin) }),
+    ...(records !== undefined && {
+      records: {
+        ids: records.ids,
+        id: records.id,
+        onStep: (id: string) => guard.request(() => records.onStep(id)),
+      },
+    }),
+  }
+  return (
+    <LeaveGuardContext value={guard}>
+      {host !== null && sizeClass === 'compact' ? (
+        <PeekSheet {...guarded} guard={guard} />
+      ) : (
+        <PeekPanel {...guarded} guard={guard} shelled={host !== null} />
+      )}
+      <LeaveConfirm guard={guard} />
+    </LeaveGuardContext>
+  )
 }
 
 /**
  * The phone's presentation: a bottom sheet, closing it is the peek's close. A kind the reader opens
- * as a `drawer` is a drawer instead: no scrim, the page behind stays live, it rests at a third of the
+ * as a `drawer` or a `corner` panel is a drawer instead: no scrim, the page behind stays live, it rests at a third of the
  * screen when its record is taller than that and drags to full.
  */
 function PeekSheet({
@@ -246,9 +283,10 @@ function PeekSheet({
   footer,
   onClose,
   children,
-}: PeekProps): ReactElement {
+  guard,
+}: PeekProps & { guard: LeaveGuard }): ReactElement {
   const [stored, setPresent] = presentationStore(kind, defaultPresent).use()
-  const drawer = stored === 'drawer'
+  const drawer = stored === 'drawer' || stored === 'corner'
   return (
     <Sheet
       open
@@ -272,7 +310,9 @@ function PeekSheet({
               sheet
               options={['peek', 'drawer']}
               value={drawer ? 'drawer' : 'peek'}
-              onChange={setPresent}
+              onChange={(next) => {
+                if (next !== (drawer ? 'drawer' : 'peek')) guard.request(() => setPresent(next))
+              }}
             />
           </>
         }
@@ -284,20 +324,24 @@ function PeekSheet({
 }
 
 /**
- * Keeps the foot of main clear of a drawer lying over it: the drawer's height as `--shell-drawer-h` on
- * the surface, which `ShellMain` pads its scrollport by, so the last row scrolls above the drawer.
+ * Keeps the foot of main clear of a panel lying over it: its height (plus `gap`, the room it floats
+ * above the edge) as `--shell-drawer-h` on the surface, which `ShellMain` pads its scrollport by, so
+ * the last row scrolls above the panel.
  */
 function DrawerReserve({
   surface,
   panel,
+  gap = 0,
 }: {
   surface: HTMLElement
   panel: { current: HTMLElement | null }
+  gap?: number
 }): null {
   useEffect(() => {
     const el = panel.current
     if (el === null) return undefined
-    const write = (): void => surface.style.setProperty('--shell-drawer-h', `${el.offsetHeight}px`)
+    const write = (): void =>
+      surface.style.setProperty('--shell-drawer-h', `${el.offsetHeight + gap}px`)
     write()
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(write)
     observer?.observe(el)
@@ -305,7 +349,7 @@ function DrawerReserve({
       observer?.disconnect()
       surface.style.removeProperty('--shell-drawer-h')
     }
-  }, [surface, panel])
+  }, [surface, panel, gap])
   return null
 }
 
@@ -335,7 +379,8 @@ function PeekPanel({
   onWidthChange,
   children,
   shelled,
-}: PeekProps & { shelled: boolean }): ReactElement | null {
+  guard,
+}: PeekProps & { shelled: boolean; guard: LeaveGuard }): ReactElement | null {
   const labels = usePanelLabels()
   const t = useMessages(page)
   const slot = useContext(ShellOverlayContext)
@@ -362,7 +407,7 @@ function PeekPanel({
   const surface = slot?.closest<HTMLElement>('[data-slot="shell-surface"]') ?? null
   const present: Presentation = !shelled
     ? 'peek'
-    : (stored === 'page' || stored === 'drawer') && surface === null
+    : (stored === 'page' || stored === 'drawer' || stored === 'corner') && surface === null
       ? 'peek'
       : stored
   const shown = present === 'window' && minimised ? 'chip' : present
@@ -377,10 +422,14 @@ function PeekPanel({
     <PresentMenu
       value={present}
       onChange={(next) => {
-        setMinimised(false)
-        setPresent(next)
+        const pick = (): void => {
+          setMinimised(false)
+          setPresent(next)
+        }
+        if (next === present) pick()
+        else guard.request(pick)
       }}
-      onMinimise={present === 'window' ? () => setMinimised(true) : undefined}
+      onMinimise={present === 'window' ? () => guard.request(() => setMinimised(true)) : undefined}
     />
   ) : undefined
   const header = (extra?: { onPointerDown?: (event: PointerEvent<HTMLElement>) => void }) => (
@@ -497,6 +546,35 @@ function PeekPanel({
           onCommit={height.commit}
         />
         <DrawerReserve surface={surface} panel={node} />
+        {header()}
+        {body}
+      </dialog>,
+      surface,
+    )
+  }
+
+  if (present === 'corner' && surface !== null) {
+    return createPortal(
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape and the step keys bubble from the controls inside; the panel itself takes no input
+      <dialog
+        ref={attach}
+        open
+        aria-label={title}
+        tabIndex={-1}
+        data-slot="peek"
+        data-present="corner"
+        onKeyDown={keys}
+        // Placed against main's track: the bottom end corner of the content area, clear of the aside.
+        style={{ gridColumn: 'main-start / main-end', gridRow: 'main' }}
+        className={cn(
+          'absolute start-auto end-3 top-auto bottom-3 z-30 m-0 flex h-auto max-h-[min(60%,calc(100%-6rem))] w-104 max-w-[calc(100%-1.5rem)] min-w-0 flex-col overflow-hidden rounded-card border border-border bg-popover p-0 text-popover-foreground shadow-overlay outline-none',
+          'transition-[translate,opacity] duration-slow ease-standard starting:translate-y-4 starting:opacity-0 motion-reduce:transition-none',
+        )}
+      >
+        {/* A fill page's table keeps its height: the panel floats over its corner. */}
+        {surface.querySelector('[data-slot="page"][data-fill]') === null && (
+          <DrawerReserve surface={surface} panel={node} gap={CORNER_GAP} />
+        )}
         {header()}
         {body}
       </dialog>,

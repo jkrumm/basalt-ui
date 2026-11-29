@@ -3,13 +3,16 @@
  * that shows the entry a row activation hands it. A caller's own `DetailHost` wins, then the
  * enclosing `Page`'s (its `PageAside`, no wiring); without either, the body of the table brings
  * its own, so a row tap always lands somewhere and a column a tier hides is reachable. Under an
- * `AppShell` it is a `Peek` (non-modal, presented as a side panel, a window, the page or a short
- * drawer, with previous and next through the table's rows, remembered per table; `detailPresent`
- * picks the first); on a phone and without a shell it is a sheet, a short drawer for `detailPresent: 'drawer'`.
+ * `AppShell` it is a `Peek` (non-modal, presented as a side panel, a window, the page, a short drawer
+ * or a corner panel, with previous and next through the table's rows, remembered per table;
+ * `detailPresent` picks the first); on a phone and without a shell it is a sheet, a short drawer for
+ * `detailPresent` `drawer` or `corner`. Both ask before they drop unsaved edits in the record.
  */
 import { useContext, useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
+import { LeaveGuardContext } from '../../core/leave-guard'
 import type { DetailEntry, DetailHost } from '../../core/ports'
+import { LeaveConfirm } from '../../page/leave-confirm'
 import { DetailHostContext, PageHostContext } from '../../page/page'
 import { Peek } from '../../page/peek'
 import { PanelSteps } from '../../page/record-panel'
@@ -73,6 +76,7 @@ export function useDetailHost<T>(
       model.closeDetail(true)
     }
   })
+  const guard = model.leaveGuard
   // The table re-renders when the reader sorts or filters: the steps read its order of now.
   const records =
     entry?.records === undefined
@@ -83,38 +87,51 @@ export function useDetailHost<T>(
     return entry === null ? (
       <></>
     ) : (
-      <Peek
-        kind={model.id}
-        {...(model.detailPresent !== undefined && { defaultPresent: model.detailPresent })}
-        title={entry.title}
-        {...(records !== undefined && { records })}
-        onClose={close}
-      >
-        {entry.body(BOX)}
-      </Peek>
+      <LeaveGuardContext value={guard}>
+        <Peek
+          kind={model.id}
+          {...(model.detailPresent !== undefined && { defaultPresent: model.detailPresent })}
+          title={model.titleOf(entry)}
+          {...(records !== undefined && { records })}
+          onClose={close}
+        >
+          {model.bodyOf(entry, BOX)}
+        </Peek>
+      </LeaveGuardContext>
     )
   }
-  const drawer = model.detailPresent === 'drawer'
+  const drawer = model.detailPresent === 'drawer' || model.detailPresent === 'corner'
+  const steps =
+    records === undefined
+      ? undefined
+      : {
+          ids: records.ids,
+          id: records.id,
+          onStep: (id: string) => guard.request(() => records.onStep(id)),
+        }
   return (
-    <Sheet
-      key={generation}
-      open={entry !== null}
-      {...(drawer && {
-        placement: 'bottom',
-        modeless: true,
-        snapPoints: ['third', 'full'] as const,
-      })}
-      onOpenChange={(open) => !open && close()}
-      onOpenChangeComplete={(open) => {
-        painted.current = open
-      }}
-    >
-      <SheetContent
-        title={entry?.title ?? ''}
-        actions={records === undefined ? undefined : <PanelSteps records={records} />}
+    <LeaveGuardContext value={guard}>
+      <Sheet
+        key={generation}
+        open={entry !== null}
+        {...(drawer && {
+          placement: 'bottom',
+          modeless: true,
+          snapPoints: ['third', 'full'] as const,
+        })}
+        onOpenChange={(open) => !open && guard.request(close)}
+        onOpenChangeComplete={(open) => {
+          painted.current = open
+        }}
       >
-        {entry?.body(BOX)}
-      </SheetContent>
-    </Sheet>
+        <SheetContent
+          title={entry === null ? '' : model.titleOf(entry)}
+          actions={steps === undefined ? undefined : <PanelSteps records={steps} />}
+        >
+          {entry === null ? null : model.bodyOf(entry, BOX)}
+        </SheetContent>
+      </Sheet>
+      {entry !== null && <LeaveConfirm guard={guard} />}
+    </LeaveGuardContext>
   )
 }

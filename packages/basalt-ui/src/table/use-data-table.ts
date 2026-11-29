@@ -9,13 +9,15 @@
 import { createElement, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useFormat } from '../core/format'
+import { createLeaveGuard } from '../core/leave-guard'
+import type { LeaveGuard } from '../core/leave-guard'
 import { useIntl } from '../core/provider-props'
 import type { Format } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
 import { table } from '../core/messages/table'
 import { resolvePhase } from '../core/phase'
 import type { Empty, ResolvedPhase } from '../core/phase'
-import type { Box, DetailHost, RecordSequence } from '../core/ports'
+import type { Box, DetailEntry, DetailHost, RecordSequence } from '../core/ports'
 import { resolveLayouts } from './layouts/specs'
 import type { LayoutEntry } from './layouts/specs'
 import { clearTogether } from '../core/write-batch'
@@ -191,7 +193,13 @@ export type TableModel<T> = {
    */
   setHost(host: DetailHost | undefined, kind: string): void
   /** How a record opens until the reader picks another (`detailPresent`). */
-  detailPresent: 'peek' | 'window' | 'page' | 'drawer' | undefined
+  detailPresent: 'peek' | 'window' | 'page' | 'drawer' | 'corner' | undefined
+  /** Asks before a row switch or a close drops unsaved edits in the table's own record panel. */
+  leaveGuard: LeaveGuard
+  /** The body of a shown entry over the rows of now, so an edit saved in it shows in place. */
+  bodyOf(entry: DetailEntry, box: Box): ReactNode
+  /** The entry's title over the rows of now. */
+  titleOf(entry: DetailEntry): string
   /** Opens the sheet derived from the row's columns (the `table-expand` door). */
   openDetails(id: string): void
   /**
@@ -702,6 +710,9 @@ export function useDataTable<
     empty,
   })
 
+  const [leaveGuard] = useState(createLeaveGuard)
+  // The row each shown detail entry came from.
+  const [shownRows] = useState(() => new WeakMap<DetailEntry, string>())
   const host = useRef<DetailHost | undefined>(undefined)
   const hostKind = useRef<string | null>(null)
   const byId = new Map(rows.map((row) => [row.id, row.original] as const))
@@ -746,11 +757,13 @@ export function useDataTable<
     if (activation.kind !== 'detail') return
     const { render } = activation
     const records = recordsAt(getRowId(row))
-    host.current?.show({
+    const entry: DetailEntry = {
       title: options.detailTitle?.(row) ?? options.label,
       body: (box) => render(row, box),
       ...(records !== undefined && { records }),
-    })
+    }
+    shownRows.set(entry, getRowId(row))
+    host.current?.show(entry)
   }
   // The `detailState` field: the id of the open row. `NO_DETAIL_STATE` keeps the hook order fixed.
   const detailState = options.detailState
@@ -780,9 +793,13 @@ export function useDataTable<
     if (activation.kind === 'row') activation.run(row)
     else if (activation.kind === 'auto') showAuto(id)
     else if (activation.kind === 'detail') {
-      if (detailState !== undefined) shownFor.current = id
-      setOpenId(id)
-      showDetail(row)
+      const open = (): void => {
+        if (detailState !== undefined) shownFor.current = id
+        setOpenId(id)
+        showDetail(row)
+      }
+      if (id === openId) open()
+      else leaveGuard.request(open)
     }
   }
   // Shows the record a field names: its loaded row, else `detailById`'s body.
@@ -872,6 +889,19 @@ export function useDataTable<
     rowIds: rowOrder,
     label: options.label,
     detailPresent: options.detailPresent,
+    leaveGuard,
+    bodyOf(entry, box) {
+      const id = shownRows.get(entry)
+      const row = id === undefined ? undefined : byId.get(id)
+      return row !== undefined && activation.kind === 'detail'
+        ? activation.render(row, box)
+        : entry.body(box)
+    },
+    titleOf(entry) {
+      const id = shownRows.get(entry)
+      const row = id === undefined ? undefined : byId.get(id)
+      return row === undefined ? entry.title : (options.detailTitle?.(row) ?? options.label)
+    },
     specs: arranged.specs,
     plan: arranged.plan,
     movable: arranged.movable,

@@ -4,11 +4,14 @@
  * always answers: a submit with errors shows them and moves focus to the first invalid control. It
  * is disabled only while the form submits, when the footer reads `aria-busy`. The form-level error
  * shows in an always-mounted live region; `sticky` keeps the row in view at the bottom of the
- * scrollport and says when the form has unsaved changes.
+ * scrollport and says when the form has unsaved changes. Inside a record panel (`Peek`, a table's
+ * detail) a form that differs from its defaults makes the panel ask before it drops the edits.
  */
 import { useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { isPristine } from '../core/form-dirty'
+import { useUnsaved } from '../core/leave-guard'
 import type { FormLike } from '../core/ports'
 import { Button } from '../ui/button'
 import type { FormAction } from './contract'
@@ -123,6 +126,8 @@ export function FormFooter<const A extends readonly FormAction[]>({
   )
   const error = firstError(state.errors)
   const dirty = state.isDirty === true
+  // A record panel around the form asks before it drops edits; a value typed back is not one.
+  useUnsaved(state.isDirty !== false && !isPristine(form))
   const open = !floating || dirty || state.isSubmitting || error !== undefined
   const status = sticky || floating
   return (

@@ -367,11 +367,13 @@ type DetailDoor<T> = {
    * How the record opens until the reader picks another from the panel's `Open as` menu, as
    * `Peek`'s `defaultPresent`: `peek` is the side panel, `window` a floating window, `page` the main
    * area, `drawer` a short panel at the foot of the main area, a third of it tall, that drags up to
-   * the whole area while the rows above stay live. Without a shell, or on a phone, `drawer` is a
-   * bottom sheet that rests at a third of the screen and drags to full; the other values are the sheet.
-   * Default `peek`.
+   * the whole area while the rows above stay live, `corner` a small panel at the bottom end corner of
+   * the main area, as tall as the record up to 60% of it. Without a shell, or on a phone, `drawer`
+   * and `corner` are a bottom sheet that rests at a third of the screen and drags to full; the other
+   * values are the sheet. Default `peek`. A basalt form in the record asks before a close or another
+   * row drops its unsaved edits.
    */
-  detailPresent?: 'peek' | 'window' | 'page' | 'drawer'
+  detailPresent?: 'peek' | 'window' | 'page' | 'drawer' | 'corner'
   onRowActivate?: never
   activeRowId?: never
 }

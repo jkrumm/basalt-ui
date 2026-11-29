@@ -8,7 +8,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 - `basalt-ui add assistant`: An assistant thread: user bubbles, answers with a folded reasoning trace and actions, and a composer with mentions, attachments and a model picker.
 - `basalt-ui add create-flow`: A new purchase order: a three-step wizard dialog with a live preview, a review and a draft kept on reload.
-- `basalt-ui add list-page`: The parts list page: saved views with counts, a stock summary strip and a parts grid with bulk actions.
+- `basalt-ui add list-page`: The parts list page: saved views with counts, a stock summary strip, a parts grid with bulk actions and a record panel that edits a part.
 - `basalt-ui add mailbox`: A mailbox: folders as counted tabs, a list of mail under day groups beside a reader the user can widen, a thread, and a composer that opens under the thread, as a panel, a window or the page.
 - `basalt-ui add notes-list`: The notes list: type-icon titles, quiet previews, linked records and a detail panel with previous and next.
 - `basalt-ui add record-page`: A supplier record: identity band, tabs with counts, editable properties, related tables and an activity feed.

@@ -158,24 +158,29 @@ function boundRecordState(initial: string): ControlHandle<string> {
 
 type Run = { id: string; name: string; seconds: number }
 
-const RUNS: readonly Run[] = Array.from({ length: 6 }, (_, i) => ({
-  id: `run-${i}`,
-  name: `Run ${i}`,
-  seconds: i,
-}))
+const runsOf = (length: number): readonly Run[] =>
+  Array.from({ length }, (_, i) => ({ id: `run-${i}`, name: `Run ${i}`, seconds: i }))
 
 /** A table whose `detail` and `detailTitle` are all the wiring: no host, no URL field. */
-function DetailTable(): ReactElement {
+function DetailTable({
+  runs = 6,
+  present,
+}: {
+  runs?: number
+  present?: NonNullable<ShellFrameSpec['shellFrame']>['present']
+}): ReactElement {
   const c = col<Run>()
+  const [data] = useState(() => runsOf(runs))
   const table = useDataTable<Run>({
     id: 'shell-frame-runs',
     label: 'Runs',
     columns: [c.text('name', { header: 'Name' }), c.number('seconds', { header: 'Seconds' })],
-    data: RUNS,
+    data,
     getRowId: (row) => row.id,
     mode: { kind: 'client' },
     detail: (row) => <p data-testid="detail-body">{row.name} facts</p>,
     detailTitle: (row) => `${row.name} details`,
+    ...(present !== undefined && { detailPresent: present }),
   })
   return <DataTable table={table} />
 }
@@ -279,7 +284,10 @@ function Body({ options }: { options: NonNullable<ShellFrameSpec['shellFrame']> 
       )}
       <Section title="Latency">
         {detailTable ? (
-          <DetailTable />
+          <DetailTable
+            {...(options.runs !== undefined && { runs: options.runs })}
+            {...(options.present !== undefined && { present: options.present })}
+          />
         ) : (
           <table data-testid="table" className="w-full text-sm">
             <tbody>
@@ -340,10 +348,13 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
   // These frames pin the tab bar's own geometry (the opt-out); the section bar is `shell-phone-nav.layout.test.ts`.
   document.documentElement.setAttribute('data-phone-nav', 'tabs')
   if (options.present !== undefined) {
-    localStorage.setItem(
-      'basalt:panel:record:present',
-      JSON.stringify({ v: 1, value: options.present }),
-    )
+    // A bare `Peek`'s kind and the detail table's own.
+    for (const kind of ['record', 'shell-frame-runs']) {
+      localStorage.setItem(
+        `basalt:panel:${kind}:present`,
+        JSON.stringify({ v: 1, value: options.present }),
+      )
+    }
   }
   if (options.rail !== undefined) {
     localStorage.setItem(

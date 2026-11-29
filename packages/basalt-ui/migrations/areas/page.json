@@ -167,6 +167,15 @@
       "manual": true,
       "note": "`basalt-ui/page` no longer imports the router: `InnerNav` reads each href from the handle's `useHref()`, and a plain click writes the field",
       "verify": "tsc"
+    },
+    {
+      "id": "page-present-corner",
+      "kind": "kept",
+      "from": "basalt-ui/page#Peek.defaultPresent 'peek' | 'window' | 'page' | 'drawer'",
+      "to": "the same, plus 'corner'",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "additive: no edit. `corner` is a small panel at the bottom end corner of the content area; a phone shows the drawer. While a basalt form in a panel differs from its defaults, close, steps and `Open as` ask before they drop the edits"
     }
   ],
   "tokens": { "renamed": [], "valueShifts": [] },

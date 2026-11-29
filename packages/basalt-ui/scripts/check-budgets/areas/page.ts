@@ -40,13 +40,21 @@ export const rows: readonly RowDef[] = [
     // 137000 -> 140500 (Issue 3206): 140222 B measured; the Sheet behind Peek and the aside carries Base UI's VirtualKeyboardProvider, a grabber and snap points.
     // 140500 -> 147300 (Issue 3207): 146833 B measured; the Dock and the pickers in the barrel present as a sheet on a phone.
     // 147300 -> 148400 (Issue 3297): 148307 B measured; Peek's drawer presentation, the drawer height store and the sheet's fit before paint.
-    ceiling: 148400,
+    // 148400 -> 149400 (Issue 3484): 149312 B measured; the corner panel, the Open as glyphs and the unsaved-edits guard with its confirm.
+    ceiling: 149400,
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]
 
 export const raises: Raises = {
   'page-subpath': [
+    {
+      from: 148400,
+      to: 149400,
+      consumer:
+        'The list-page block (blocks/list-page): its part record opens as a corner panel and edits in place, with the unsaved-edits guard',
+      repo: 'basalt-ui',
+    },
     {
       from: 147300,
       to: 148400,

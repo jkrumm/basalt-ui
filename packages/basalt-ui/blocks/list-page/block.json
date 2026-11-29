@@ -1,13 +1,18 @@
 {
   "name": "list-page",
   "archetype": "list page",
-  "summary": "The parts list page: saved views with counts, a stock summary strip and a parts grid with bulk actions.",
-  "files": ["ListPage.tsx", "model.ts"],
+  "summary": "The parts list page: saved views with counts, a stock summary strip, a parts grid with bulk actions and a record panel that edits a part.",
+  "files": ["ListPage.tsx", "PartRecord.tsx", "model.ts"],
   "imports": [
     "basalt-ui",
     "basalt-ui/cards",
+    "basalt-ui/form",
     "basalt-ui/page",
     "basalt-ui/table",
+    "basalt-ui/ui/button",
+    "basalt-ui/ui/input",
+    "basalt-ui/ui/number-field",
+    "basalt-ui/ui/select",
     "basalt-ui/ui/sortable-list",
     "lucide-react",
     "react"
@@ -19,6 +24,7 @@
     "baseline: last month's stock value and deliveries, for the summary strip deltas",
     "supplierHref: (supplierId) => NavTarget, the supplier link in the supplier column",
     "onReplan: (ids: ReadonlySet<string>, plan: Plan) => void, called on a replan edit or a bulk hold",
+    "onSave: (part: Part) => void, called when the record panel's edit form is saved",
     "export createPartViews(parts): the in-memory ViewStore the route passes as viewStore"
   ]
 }

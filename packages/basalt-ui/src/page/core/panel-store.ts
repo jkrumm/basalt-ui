@@ -6,10 +6,13 @@
 import { persisted } from '../../core/persisted'
 import type { Persisted, PersistedSchema } from '../../core/persisted'
 
-/** How a record opens: a side panel, a floating window, the whole main area or a short drawer at its foot. */
-export type Presentation = 'peek' | 'window' | 'page' | 'drawer'
+/**
+ * How a record opens: a side panel, a floating window, the whole main area, a short drawer at its
+ * foot or a small panel in its bottom corner.
+ */
+export type Presentation = 'peek' | 'window' | 'page' | 'drawer' | 'corner'
 
-export const PRESENTATIONS: readonly Presentation[] = ['peek', 'window', 'page', 'drawer']
+export const PRESENTATIONS: readonly Presentation[] = ['peek', 'window', 'page', 'drawer', 'corner']
 
 /** A window's size in px. */
 export type WindowSize = { w: number; h: number }
