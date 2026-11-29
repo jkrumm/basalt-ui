@@ -9,6 +9,7 @@
     "basalt-ui/page",
     "basalt-ui/router",
     "basalt-ui/tokens",
+    "basalt-ui/ui/badge",
     "basalt-ui/ui/button",
     "basalt-ui/ui/checkbox",
     "basalt-ui/ui/checkbox-matrix",
