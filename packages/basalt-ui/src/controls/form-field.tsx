@@ -270,7 +270,7 @@ function Frame({
       <div
         data-slot="field-control"
         className={cn(
-          'min-w-0 *:not-data-[slot=switch]:not-data-[slot=checkbox]:w-full',
+          'min-w-0 *:not-data-[slot=switch]:not-data-[slot=checkbox]:not-data-[slot=swatch-picker]:w-full',
           row && toggle && 'flex min-h-5 items-center',
         )}
       >

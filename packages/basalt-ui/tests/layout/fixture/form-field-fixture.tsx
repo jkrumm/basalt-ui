@@ -6,7 +6,8 @@
  * - `ff-wide`: a 44 rem frame with a two-field `FormRow` (side by side from the `regular` tier);
  * - `ff-narrow`: a 17 rem frame holding the same row (stacked);
  * - `ff-kinds`: one `FormField` of every control kind, a long label, description and error each;
- * - `ff-clean`: a field with no error yet, the empty live region.
+ * - `ff-clean`: a field with no error yet, the empty live region;
+ * - `ff-swatch`: a `SwatchPicker` in a field: packed to its own four columns, not the field's width.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -19,6 +20,8 @@ import { Input } from '../../../src/ui/input'
 import { NumberField } from '../../../src/ui/number-field'
 import { Select } from '../../../src/ui/select'
 import { Slider } from '../../../src/ui/slider'
+import { SwatchPicker } from '../../../src/ui/swatch-picker'
+import type { SwatchOption } from '../../../src/ui/swatch-picker'
 import { Switch } from '../../../src/ui/switch'
 
 const LONG_LABEL = 'A deliberately long label that has to wrap inside a narrow field'
@@ -33,6 +36,15 @@ function fieldLike<T>(value: T, error?: string): FieldLike<T> {
     handleBlur() {},
   }
 }
+
+const SWATCHES: SwatchOption[] = [
+  { value: 'neutral', label: 'Neutral' },
+  { value: 'brand', label: 'Brand' },
+  { value: 'good', label: 'Green' },
+  { value: 'warn', label: 'Amber' },
+  { value: 'bad', label: 'Red' },
+  { value: 'info', label: 'Blue' },
+]
 
 const OPTIONS = [
   { value: 'a', label: 'Alpha, with a name long enough to need truncating in a narrow frame' },
@@ -84,6 +96,11 @@ function Fixture(): ReactElement {
       <Frame testid="ff-clean" width="w-[24rem]">
         <FormField label="Email" description={LONG_HELP} field={fieldLike('')}>
           <Input />
+        </FormField>
+      </Frame>
+      <Frame testid="ff-swatch" width="w-[24rem]">
+        <FormField label="Stage color" field={fieldLike('good')}>
+          <SwatchPicker aria-label="Stage color" options={SWATCHES} />
         </FormField>
       </Frame>
       <Frame testid="ff-kinds" width="w-[24rem]">
