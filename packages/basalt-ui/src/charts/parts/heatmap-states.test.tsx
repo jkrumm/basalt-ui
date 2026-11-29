@@ -1,6 +1,6 @@
 /**
  * `Heatmap` with `states` (expression cycle 6, n08): the ramp legend only when a cell draws the ramp,
- * the legend row inside a `matchHeight` box, a dimmed stated cell whose label stays readable, and
+ * the legend row inside a `height="fill"` box, a dimmed stated cell whose label stays readable, and
  * cell text at the body step. Through the rendered DOM; geometry is a layout concern (happy-dom has none).
  */
 import { afterEach, describe, expect, test } from 'bun:test'
@@ -53,19 +53,19 @@ const getState = (d: Cell) => d.s
 
 const ramp = (el: HTMLElement) => el.querySelector('.ts-chart__legend--gradient')
 
-function Plain(props: { data: Cell[]; legend?: false; matchHeight?: boolean }): ReactElement {
+function Plain(props: { data: Cell[]; legend?: false; fill?: boolean }): ReactElement {
   return (
     <Heatmap
       label="Grid"
       data={props.data}
-      getRow={getRow}
-      getCol={getCol}
-      getValue={getValue}
+      y={{ value: getRow }}
+      x={{ value: getCol }}
+      value={getValue}
       getState={getState}
       states={STATES}
       annotate={() => '7'}
       {...(props.legend === false && { legend: false as const })}
-      {...(props.matchHeight && { matchHeight: true })}
+      {...(props.fill && { height: 'fill' as const })}
     />
   )
 }
@@ -91,9 +91,9 @@ describe('the ramp legend', () => {
   })
 })
 
-describe('matchHeight', () => {
+describe('height fill', () => {
   test('the root is a column so the box shrinks to leave the legend row inside the parent height', async () => {
-    const el = await mount(<Plain data={MIXED} matchHeight />)
+    const el = await mount(<Plain data={MIXED} fill />)
     const rootEl = el.querySelector('[data-basalt-chart]') as HTMLElement
     expect(rootEl.style.display).toBe('flex')
     expect(rootEl.style.flexDirection).toBe('column')
@@ -121,9 +121,9 @@ function Focused(): ReactElement {
     <Heatmap
       label="Grid"
       data={MIXED}
-      getRow={getRow}
-      getCol={getCol}
-      getValue={getValue}
+      y={{ value: getRow }}
+      x={{ value: getCol }}
+      value={getValue}
       getState={getState}
       states={STATES}
       annotate={() => '7'}

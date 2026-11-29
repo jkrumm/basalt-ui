@@ -191,9 +191,9 @@ function Grid() {
       <Heatmap
         label="A grid"
         data={cells}
-        getRow={(d) => d.row}
-        getCol={(d) => d.col}
-        getValue={(d) => d.v}
+        y={{ value: (d) => d.row }}
+        x={{ value: (d) => d.col }}
+        value={(d) => d.v}
         tooltip={{
           rows: (d) => {
             const peers = cells.filter((c) => c.row === d.row).map((c) => c.v)

@@ -33,9 +33,9 @@ function Inline(): ReactElement {
     <Heatmap
       label="Cells"
       data={CELLS}
-      getRow={(c) => c.row}
-      getCol={(c) => c.col}
-      getValue={(c) => c.v}
+      y={{ value: (c) => c.row }}
+      x={{ value: (c) => c.col }}
+      value={(c) => c.v}
       getState={(c) => (c.v === null ? undefined : undefined)}
       annotate={(c) => (c.v === null ? null : String(c.v))}
       focus={focus}

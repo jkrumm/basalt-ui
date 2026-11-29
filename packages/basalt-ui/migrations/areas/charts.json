@@ -369,6 +369,292 @@
       "verify": "tsc"
     },
     {
+      "id": "charts-bandstrip-x",
+      "kind": "replace",
+      "from": "basalt-ui/charts#BandStrip.x",
+      "to": "x: { value, format?, tickFormat?, domain?, title?, scale?, ticks? } (XConfig)",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the slot accessor moved to `x.value`; the axis options that were separate props now sit in the same object",
+      "verify": "tsc: a function is not assignable to XConfig"
+    },
+    {
+      "id": "charts-bandstrip-xTicks",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#BandStrip.xTicks",
+      "to": "x.ticks",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-xDomain",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#BandStrip.xDomain",
+      "to": "x.domain",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-formatX",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#BandStrip.formatX",
+      "to": "x.format",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-formatXTick",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#BandStrip.formatXTick",
+      "to": "x.tickFormat",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-xTitle",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#BandStrip.xTitle",
+      "to": "x.title",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-state",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#BandStrip.state",
+      "to": "phase",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "takes a Phase ('loading', 'error', 'empty', 'ready') or the query state; the { pending } / { error } / { empty } object is gone",
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-xRefLines",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#BandStrip.xRefLines",
+      "to": "refLines",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "takes ChartRefLine rules with axis 'x' and a { light, dark } colour",
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-events",
+      "kind": "replace",
+      "from": "basalt-ui/charts#BandStrip.events",
+      "to": "events: ChartEvent[] ({ at, label, note? })",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the same prop name; the event rule is drawn from the contract's ChartEvent",
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-tooltip",
+      "kind": "replace",
+      "from": "basalt-ui/charts#BandStrip.tooltip",
+      "to": "tooltip: ChartTooltipConfig<T> | false (rows(d) returns { label, value, color?: SeriesColor })",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the engine's rows(d, ctx) becomes the contract's rows(d); a row colour is a { light, dark } pair",
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-cursorGroup",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#BandStrip.cursorGroup",
+      "to": "cursor",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-cursorResolution",
+      "kind": "removed-prop",
+      "from": "basalt-ui/charts#BandStrip.cursorResolution",
+      "to": "(none; the strip keeps the leading slot)",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-height",
+      "kind": "replace",
+      "from": "basalt-ui/charts#BandStrip.height",
+      "to": "height: number | 'fill'",
+      "profiles": ["parts", "app"],
+      "note": "the responsive height object is gone; use a pixel height or 'fill'",
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-legend",
+      "kind": "replace",
+      "from": "basalt-ui/charts#BandStrip.legend",
+      "to": "legend={false}",
+      "profiles": ["parts", "app"],
+      "note": "the legend config (groups, toggle, placement) is gone; the legend names every state when there are two or more, and `false` hides it",
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-className",
+      "kind": "removed-prop",
+      "from": "basalt-ui/charts#BandStrip.className",
+      "to": "(none; wrap the chart in a div)",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-style",
+      "kind": "removed-prop",
+      "from": "basalt-ui/charts#BandStrip.style",
+      "to": "(none; wrap the chart in a div)",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-state-color",
+      "kind": "replace",
+      "from": "basalt-ui/charts#BandStrip.states[].color",
+      "to": "color: { light, dark } (SeriesColor)",
+      "profiles": ["parts", "app"],
+      "note": "a state's flat fill is a series pair, authored once in the series file",
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-bandstrip-state-formatValue",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#BandStrip.states[].formatValue",
+      "to": "states[].format",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-getRow",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#Heatmap.getRow",
+      "to": "y.value",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-rows",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#Heatmap.rows",
+      "to": "y.order",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-formatRow",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#Heatmap.formatRow",
+      "to": "y.format",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-getCol",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#Heatmap.getCol",
+      "to": "x.value",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-cols",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#Heatmap.cols",
+      "to": "x.order",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-formatCol",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#Heatmap.formatCol",
+      "to": "x.format",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-tickCols",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#Heatmap.tickCols",
+      "to": "x.ticks",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-getValue",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#Heatmap.getValue",
+      "to": "value",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-formatValue",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#Heatmap.formatValue",
+      "to": "format",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-formatLegend",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#Heatmap.formatLegend",
+      "to": "legend.format",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-color",
+      "kind": "replace",
+      "from": "basalt-ui/charts#Heatmap.color",
+      "to": "color: { light, dark } (SeriesColor)",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-state-color",
+      "kind": "replace",
+      "from": "basalt-ui/charts#Heatmap.states[].color",
+      "to": "color: { light, dark } (SeriesColor)",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-matchHeight",
+      "kind": "removed-prop",
+      "from": "basalt-ui/charts#Heatmap.matchHeight",
+      "to": "height=\"fill\"",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-height",
+      "kind": "replace",
+      "from": "basalt-ui/charts#Heatmap.height",
+      "to": "height: number | 'fill'",
+      "profiles": ["parts", "app"],
+      "note": "the responsive height object is gone; use a pixel height or 'fill'",
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-className",
+      "kind": "removed-prop",
+      "from": "basalt-ui/charts#Heatmap.className",
+      "to": "(none; wrap the chart in a div)",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-heatmap-style",
+      "kind": "removed-prop",
+      "from": "basalt-ui/charts#Heatmap.style",
+      "to": "(none; wrap the chart in a div)",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
       "id": "charts-marker-color",
       "kind": "replace",
       "from": "basalt-ui/charts#Marker.color",

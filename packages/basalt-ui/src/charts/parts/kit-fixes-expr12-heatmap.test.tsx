@@ -33,9 +33,9 @@ function Harness(): ReactElement {
     <Heatmap
       label="Messages"
       data={CELLS}
-      getRow={(d) => d.row}
-      getCol={(d) => d.col}
-      getValue={(d) => d.v}
+      y={{ value: (d) => d.row }}
+      x={{ value: (d) => d.col }}
+      value={(d) => d.v}
       focus={focus}
     />
   )

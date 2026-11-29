@@ -77,9 +77,9 @@ describe('a Heatmap state key', () => {
       <Heatmap
         label="Grid"
         data={CELLS}
-        getRow={(d: Cell) => d.row}
-        getCol={(d: Cell) => d.col}
-        getValue={(d: Cell) => d.v}
+        y={{ value: (d: Cell) => d.row }}
+        x={{ value: (d: Cell) => d.col }}
+        value={(d: Cell) => d.v}
         getState={(d: Cell) => d.s}
         states={STATES}
       />,

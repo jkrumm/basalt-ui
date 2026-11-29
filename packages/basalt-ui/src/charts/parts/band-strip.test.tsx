@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { alpha, BASALT } from '../../tokens'
 import { CV } from '../core/theme'
+import { cssColor } from './cartesian-adapt'
 import { BandStrip } from './band-strip'
 import type { BandSpan, BandStripProps, BandStripSeries } from './band-strip'
 
@@ -15,17 +16,21 @@ type Slot = { t: string; s: string; loss?: number; a?: number }
 const slots = (n: number, state: (i: number) => string = () => 'up'): Slot[] =>
   Array.from({ length: n }, (_, i) => ({ t: `s${String(i).padStart(3, '0')}`, s: state(i) }))
 
-const up: BandStripSeries<Slot> = { key: 'up', label: 'Up', color: 'var(--basalt-good)' }
+const up: BandStripSeries<Slot> = {
+  key: 'up',
+  label: 'Up',
+  color: { light: 'var(--basalt-good)', dark: 'var(--basalt-good)' },
+}
 const down: BandStripSeries<Slot> = {
   key: 'down',
   label: 'Down',
-  color: 'var(--basalt-bad)',
-  formatValue: (d) => (d.loss === undefined ? null : `${d.loss}% loss`),
+  color: { light: 'var(--basalt-bad)', dark: 'var(--basalt-bad)' },
+  format: (d) => (d.loss === undefined ? null : `${d.loss}% loss`),
 }
 const none: BandStripSeries<Slot> = {
   key: 'none',
   label: 'Not measured',
-  color: 'var(--basalt-line)',
+  color: { light: 'var(--basalt-line)', dark: 'var(--basalt-line)' },
 }
 
 const getBand = (d: Slot): BandSpan => ({ state: d.s })
@@ -35,7 +40,7 @@ const props = (
 ): BandStripProps<Slot, string> => ({
   label: 'Availability',
   data: slots(10, (i) => (i % 3 === 0 ? 'down' : 'up')),
-  x: (d) => d.t,
+  x: { value: (d) => d.t },
   states: [up, down],
   getBand,
   ...over,
@@ -88,12 +93,13 @@ const layerFills = (root: ParentNode): (string | null | undefined)[] =>
     g.querySelector('rect')?.getAttribute('fill'),
   )
 
-const NEUTRAL = alpha(CV.neutral, 1)
-const GOOD = alpha(BASALT.good, 1)
+const NEUTRAL = alpha(cssColor({ light: CV.neutral, dark: CV.neutral }), 1)
+const GOOD_INK = cssColor({ light: BASALT.good, dark: BASALT.good })
+const GOOD = alpha(GOOD_INK, 1)
 const width = (r: Element): number => Number(r.getAttribute('width'))
 const sumWidth = (rs: Element[]): number => rs.reduce((n, r) => n + width(r), 0)
 const isMeasured = (r: Element): boolean => r.getAttribute('fill') === GOOD
-const isMarker = (r: Element): boolean => r.getAttribute('fill') === BASALT.good
+const isMarker = (r: Element): boolean => r.getAttribute('fill') === GOOD_INK
 const partial = (fraction: number | undefined): BandStripProps<Slot, string> =>
   props({
     states: [up, none],
@@ -142,8 +148,8 @@ describe('BandStrip', () => {
       ).toBeCloseTo(0, 3)
     expect(fills(doc)).toEqual(
       new Set([
-        'color-mix(in srgb, var(--basalt-good) 100%, transparent)',
-        'color-mix(in srgb, var(--basalt-bad) 100%, transparent)',
+        'color-mix(in srgb, light-dark(var(--basalt-good), var(--basalt-good)) 100%, transparent)',
+        'color-mix(in srgb, light-dark(var(--basalt-bad), var(--basalt-bad)) 100%, transparent)',
       ]),
     )
   })
@@ -156,7 +162,7 @@ describe('BandStrip', () => {
           getBand: (d) => ({
             state: d.s,
             ...(d.s === 'down' && {
-              fill: 'color-mix(in srgb, var(--basalt-bad) 30%, transparent)',
+              fill: 'color-mix(in srgb, light-dark(var(--basalt-bad), var(--basalt-bad)) 30%, transparent)',
             }),
           }),
         })}
@@ -164,8 +170,8 @@ describe('BandStrip', () => {
     )
     expect(fills(doc)).toEqual(
       new Set([
-        'color-mix(in srgb, var(--basalt-good) 50%, transparent)',
-        'color-mix(in srgb, var(--basalt-bad) 30%, transparent)',
+        'color-mix(in srgb, light-dark(var(--basalt-good), var(--basalt-good)) 50%, transparent)',
+        'color-mix(in srgb, light-dark(var(--basalt-bad), var(--basalt-bad)) 30%, transparent)',
       ]),
     )
   })
@@ -397,8 +403,10 @@ describe('BandStrip', () => {
         })}
       />,
     )
-    const inset = bands(doc).filter((r) => r.getAttribute('fill') === 'var(--basalt-bad)')
-    const full = bands(doc).filter((r) => r.getAttribute('fill')?.includes('--basalt-bad) 100%'))
+    const inset = bands(doc).filter(
+      (r) => r.getAttribute('fill') === 'light-dark(var(--basalt-bad), var(--basalt-bad))',
+    )
+    const full = bands(doc).filter((r) => r.getAttribute('fill')?.includes('--basalt-bad)) 100%'))
     expect(inset.length).toBe(4)
     expect(full.length).toBe(4)
     expect(Number(inset[0]?.getAttribute('y'))).toBeGreaterThan(Number(full[0]?.getAttribute('y')))
@@ -464,7 +472,11 @@ describe('BandStrip', () => {
     if (!(toggle instanceof HTMLButtonElement)) throw new Error('no toggleable legend entry')
     await act(async () => toggle.click())
     expect(bands(el).length).toBe(6)
-    expect(fills(el)).toEqual(new Set(['color-mix(in srgb, var(--basalt-good) 100%, transparent)']))
+    expect(fills(el)).toEqual(
+      new Set([
+        'color-mix(in srgb, light-dark(var(--basalt-good), var(--basalt-good)) 100%, transparent)',
+      ]),
+    )
   })
 
   test('a state outside `states` throws in development', () => {
@@ -506,7 +518,7 @@ describe('BandStrip', () => {
       />,
     )
     const order = layerFills(doc)
-    expect(order.at(-1)).toBe('var(--basalt-bad)')
+    expect(order.at(-1)).toBe('light-dark(var(--basalt-bad), var(--basalt-bad))')
     expect(order.slice(0, -1).every((f) => f?.startsWith('color-mix'))).toBe(true)
     expect(order.length).toBe(3)
   })

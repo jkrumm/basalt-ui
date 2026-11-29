@@ -129,9 +129,9 @@ function HeatmapProbe() {
       <Heatmap
         label="Events per weekday and hour"
         data={cells}
-        getRow={(c) => c.row}
-        getCol={(c) => c.col}
-        getValue={(c) => c.v}
+        y={{ value: (c) => c.row }}
+        x={{ value: (c) => c.col }}
+        value={(c) => c.v}
         focus={focus}
       />
     </section>
@@ -143,8 +143,16 @@ const SLOTS: Slot[] = Array.from({ length: 24 }, (_, i) => ({
   t: `s${String(i).padStart(2, '0')}`,
   s: i % 5 === 3 ? 'down' : 'up',
 }))
-const up: BandStripSeries<Slot> = { key: 'up', label: 'Up', color: 'var(--basalt-good)' }
-const down: BandStripSeries<Slot> = { key: 'down', label: 'Down', color: 'var(--basalt-bad)' }
+const up: BandStripSeries<Slot> = {
+  key: 'up',
+  label: 'Up',
+  color: { light: 'var(--basalt-good)', dark: 'var(--basalt-good)' },
+}
+const down: BandStripSeries<Slot> = {
+  key: 'down',
+  label: 'Down',
+  color: { light: 'var(--basalt-bad)', dark: 'var(--basalt-bad)' },
+}
 const getBand = (d: Slot): BandSpan => ({ state: d.s })
 
 function BandStripProbe() {
@@ -154,7 +162,7 @@ function BandStripProbe() {
       <BandStrip
         label="Availability"
         data={SLOTS}
-        x={(d) => d.t}
+        x={{ value: (d) => d.t }}
         states={[up, down]}
         getBand={getBand}
       />

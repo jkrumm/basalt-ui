@@ -21,7 +21,6 @@ import { oneOf, requiredProp } from '../../common/errors'
 import { NON_FINITE } from '../../format/shared'
 import { BASALT, alpha } from '../../tokens'
 import { CV } from '../core/theme'
-import { useInChartCard } from '../card-context'
 import { compileCartesian } from '../core/compile'
 import { samePlots } from '../core/plot-context'
 import type { PlotSizes } from '../core/plot-context'
@@ -38,27 +37,42 @@ import {
   toneOf,
 } from './band-fold'
 import type { Group, NamedChartState } from './band-fold'
-import type { ChartName } from '../contract'
+import type {
+  ChartEvent,
+  ChartName,
+  ChartRefLine,
+  ChartTooltipConfig,
+  SeriesColor,
+  XConfig,
+} from '../contract'
+import type { Phase, QueryStateLike } from '../../core/ports'
+import {
+  cssColor,
+  eventRule,
+  toChartState,
+  toEngineEvent,
+  toEngineTooltip,
+  toEngineXRefLine,
+} from './cartesian-adapt'
 import { emphasis } from '../marks'
 import { rowX } from '../types'
-import type {
-  AxisConfig,
-  CartesianChartProps,
-  ChartMarks,
-  ChartSeries,
-  ChartX,
-  PlotContext,
-  PlotRow,
-} from '../types'
+import type { AxisConfig, ChartMarks, ChartSeries, ChartX, PlotContext, PlotRow } from '../types'
 
-/** A state a strip can draw. A band has no number to plot, so `formatValue` reads the datum. */
-export type BandStripSeries<T> = NamedChartState & {
+/**
+ * A state a strip can draw. A band has no number to plot, so `format` reads the datum. `color` is the
+ * state's flat fill, a `{ light, dark }` pair that `cssColor` resolves at the boundary.
+ */
+export type BandStripSeries<T> = Omit<NamedChartState, 'color'> & {
   /**
    * The tooltip row's value for a band in this state. `null` is an ABSENT reading and renders an
    * em dash; omit the function when the state's name is the whole reading ("Not measured").
    */
-  formatValue?: ((d: T) => string | null) | undefined
+  format?: ((d: T) => string | null) | undefined
+  color: SeriesColor
 }
+
+/** A state as the paint reads it: its color resolved to one CSS value. */
+type PaintedState<T> = Omit<BandStripSeries<T>, 'color'> & { color: string }
 
 /** One band: its state, and the two ways to qualify it. */
 export type BandSpan = {
@@ -98,32 +112,37 @@ export type BandFold<T> = {
   merge: (group: T[]) => T
 }
 
-export type BandStripProps<T, X extends ChartX = ChartX, K extends string = string> = Omit<
-  CartesianChartProps<T, X>,
-  | 'ariaLabel'
-  | 'marks'
-  | 'series'
-  | 'y'
-  | 'y2'
-  | 'zones'
-  | 'xZones'
-  | 'refLines'
-  | 'focus'
-  | 'xScale'
-> &
-  ChartName & {
-    states: readonly (BandStripSeries<T> & { key: K })[]
-    /** Which state, fill and marker each datum has. Memoize it: a new function recompiles the chart. */
-    getBand: (d: T) => BandSpan
-    fold?: BandFold<T> | undefined
-    /**
-     * The `states` key that means "not measured". A band in it is flat-filled like any state; a
-     * band in another state paints its `absentFraction` share in this state's color, and the
-     * tooltip adds this state's row. Absent stays a legended, flat state, never a
-     * hatch: it reads as "no data" by hue and by sitting at the band's right edge, not as zero.
-     */
-    absentState?: K | undefined
-  }
+/** The strip's props: the v3 chart vocabulary of `contract.ts` over the band model. */
+export type BandStripProps<T, K extends string = string> = ChartName & {
+  data: readonly T[]
+  /** The shared x axis: a slot's value, and its format, domain, ticks and title. */
+  x: XConfig<T>
+  /** A pixel height, or `'fill'` for the parent's height. */
+  height?: number | 'fill' | undefined
+  /** The load state: a `Phase`, or the query result a frame reads. */
+  phase?: Phase | QueryStateLike | undefined
+  /** `false` hides the legend, which otherwise names every state when there are two or more. */
+  legend?: false | undefined
+  /** Charts with the same cursor name share one hover; a chart that must not share omits it. */
+  cursor?: string | undefined
+  /** `false` hides the tooltip; `rows` adds data rows beside the band's state. */
+  tooltip?: ChartTooltipConfig<T> | false | undefined
+  /** Dated events, drawn as dashed rules on the x axis with their label. */
+  events?: readonly ChartEvent[] | undefined
+  /** Vertical rules on the x axis (`axis: 'x'`), in the given color. */
+  refLines?: readonly Extract<ChartRefLine, { axis: 'x' }>[] | undefined
+  states: readonly (BandStripSeries<T> & { key: K })[]
+  /** Which state, fill and marker each datum has. Memoize it: a new function recompiles the chart. */
+  getBand: (d: T) => BandSpan
+  fold?: BandFold<T> | undefined
+  /**
+   * The `states` key that means "not measured". A band in it is flat-filled like any state; a
+   * band in another state paints its `absentFraction` share in this state's color, and the
+   * tooltip adds this state's row. Absent stays a legended, flat state, never a
+   * hatch: it reads as "no data" by hue and by sitting at the band's right edge, not as zero.
+   */
+  absentState?: K | undefined
+}
 
 /** The previous object while every field is `Object.is`-equal: a one-dependency memo key. */
 function useShallowStable<V extends Record<string, unknown>>(next: V): V {
@@ -147,9 +166,6 @@ const rootStyle: CSSProperties = {
   minWidth: 0,
   containerType: 'inline-size',
 }
-// A `placement: 'header'` legend inside a `ChartCard` sits where the header's legend row did.
-const headerLegendStyle: CSSProperties = { marginTop: 8 }
-
 const DEFAULT_MIN_BAND_PX = 3
 const DEFAULT_MARKER_INSET = 6
 
@@ -187,7 +203,7 @@ type LayoutInput<T> = {
   getBand: (d: T) => BandSpan
   fold: BandFold<T> | undefined
   absentState: string | undefined
-  states: ReadonlyMap<string, BandStripSeries<T>>
+  states: ReadonlyMap<string, PaintedState<T>>
   /** State keys the legend has not toggled off. */
   visible: ReadonlySet<string>
   width: number
@@ -226,8 +242,8 @@ function resolveAbsent(
 }
 
 /** A state's tooltip value: its own reading, an em dash for `null`, empty when the name says it all. */
-const stateValue = <T,>(s: BandStripSeries<T>, d: T): string =>
-  s.formatValue ? (s.formatValue(d) ?? NON_FINITE) : ''
+const stateValue = <T,>(s: PaintedState<T>, d: T): string =>
+  s.format ? (s.format(d) ?? NON_FINITE) : ''
 
 const unknownState = (prop: string, got: string, known: Iterable<string>): Error =>
   new Error(oneOf('BandStrip', prop, [...known], got))
@@ -235,7 +251,7 @@ const unknownState = (prop: string, got: string, known: Iterable<string>): Error
 type PaintCtx<T> = {
   base: Map<string, Layer>
   markers: Map<string, Layer>
-  states: ReadonlyMap<string, BandStripSeries<T>>
+  states: ReadonlyMap<string, PaintedState<T>>
   visible: ReadonlySet<string>
   height: number
   emphasis: (key: string) => number
@@ -390,20 +406,27 @@ function layoutBands<T>(input: LayoutInput<T>): {
  * @useWhen a single row of states over time is the figure (up, degraded, down; running, failed, idle)
  * @neverWhen there is a value axis (use Lines or Bars), or two categories cross (use Heatmap)
  */
-export function BandStrip<T, X extends ChartX = ChartX, K extends string = string>(
-  props: BandStripProps<T, X, K>,
-): ReactElement {
+export function BandStrip<T, K extends string = string>(props: BandStripProps<T, K>): ReactElement {
   const {
-    states,
     getBand,
     fold,
     absentState,
-    cursorResolution = 'leading',
-    tooltip,
     data,
     x,
-    ...rest
+    height,
+    phase,
+    legend,
+    cursor,
+    tooltip,
+    events,
+    refLines,
+    label,
   } = props
+  // The engine reads CSS colors: a `{ light, dark }` pair resolves here, once per `states` change.
+  const states = useMemo(
+    () => props.states.map((s) => ({ ...s, color: cssColor(s.color) })),
+    [props.states],
+  )
   // Resolved once: a misconfigured absent state degrades to primary-only paint, hits and rows.
   const absentKey = resolveNamedState(
     'BandStrip',
@@ -435,7 +458,7 @@ export function BandStrip<T, X extends ChartX = ChartX, K extends string = strin
   )
 
   const marks = useCallback(
-    (plot: PlotContext<T, X>): ChartMarks => {
+    (plot: PlotContext<T, ChartX>): ChartMarks => {
       const { base, markers, hits, glyphs, notches } = layoutBands({
         data,
         getBand,
@@ -447,9 +470,9 @@ export function BandStrip<T, X extends ChartX = ChartX, K extends string = strin
         height: plot.height,
         emphasis: (key) => emphasis(plot.highlighted, { key }),
       })
-      const rowKeys = new Map<PlotRow<T, X>, string>()
-      const rows: PlotRow<T, X>[] = hits.map((h) => {
-        const row = { x: x(h.source), y: 1, series: h.state, datum: h.datum }
+      const rowKeys = new Map<PlotRow<T, ChartX>, string>()
+      const rows: PlotRow<T, ChartX>[] = hits.map((h) => {
+        const row = { x: x.value(h.source), y: 1, series: h.state, datum: h.datum }
         rowKeys.set(row, `${h.slot}|${h.state}`)
         return row
       })
@@ -522,10 +545,14 @@ export function BandStrip<T, X extends ChartX = ChartX, K extends string = strin
   // `getValue` cannot see the legend, so a fully absent band has no primary row. When the absent
   // state is hidden the strip paints the primary fill instead, and its row is added back here by
   // the same `resolveAbsent` that paints it.
-  const tooltipWithPrimary = useMemo<BandStripProps<T, X>['tooltip']>(() => {
-    if (tooltip === false || absentKey === undefined) return tooltip
+  const engineTip = useMemo(
+    () => (tooltip === undefined || tooltip === false ? tooltip : toEngineTooltip(tooltip)),
+    [tooltip],
+  )
+  const tooltipWithPrimary = useMemo<typeof engineTip>(() => {
+    if (engineTip === false || absentKey === undefined) return engineTip
     return {
-      ...tooltip,
+      ...engineTip,
       rows: (d, ctx) => {
         const span = getBand(d)
         const primary = states.find((s) => s.key === span.state)
@@ -550,26 +577,46 @@ export function BandStrip<T, X extends ChartX = ChartX, K extends string = strin
                 },
               ]
             : []),
-          ...(tooltip?.rows?.(d, ctx) ?? []),
+          ...(engineTip?.rows?.(d, ctx) ?? []),
         ]
       },
     }
-  }, [tooltip, absentKey, getBand, states])
+  }, [engineTip, absentKey, getBand, states])
 
-  const { label, legend, height, state: chartState, className, style, ...spec } = rest
-  const ariaLabel = label
+  const engineEvents = useMemo(
+    () => (events === undefined || events.length === 0 ? undefined : events.map(toEngineEvent)),
+    [events],
+  )
+  const xRules = useMemo(
+    () => [...(refLines ?? []).map(toEngineXRefLine), ...(events ?? []).map(eventRule)],
+    [refLines, events],
+  )
+  const engineX = useMemo(
+    () => ({
+      x: x.value,
+      ...(x.domain !== undefined && { xDomain: x.domain }),
+      ...(x.format !== undefined && { formatX: x.format }),
+      ...(x.tickFormat !== undefined && { formatXTick: x.tickFormat }),
+      ...(x.title !== undefined && { xTitle: x.title }),
+      ...(x.scale !== undefined && { xScale: x.scale }),
+      ...(x.ticks !== undefined && { xTicks: x.ticks as number | readonly ChartX[] }),
+    }),
+    [x],
+  )
+  const chartState = toChartState(phase)
   const stable = useShallowStable({
-    ...spec,
+    ...engineX,
     data,
-    x,
     series,
     marks,
-    cursorResolution,
+    cursorResolution: 'leading' as const,
     tooltip: tooltipWithPrimary,
+    ...(cursor !== undefined && { cursorGroup: cursor }),
+    ...(engineEvents !== undefined && { events: engineEvents }),
+    ...(xRules.length > 0 && { xRefLines: xRules }),
   })
 
   const chartId = useId()
-  const inCard = useInChartCard()
   const { ref, coarse } = useChartSize()
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
   const [highlighted, setHighlighted] = useState<string | null>(null)
@@ -580,7 +627,7 @@ export function BandStrip<T, X extends ChartX = ChartX, K extends string = strin
   }, [])
   const definition = useMemo(
     () =>
-      compileCartesian<T, X>({
+      compileCartesian<T, ChartX>({
         ...stable,
         chartId,
         hidden,
@@ -597,8 +644,7 @@ export function BandStrip<T, X extends ChartX = ChartX, K extends string = strin
 
   // The legend names every state: a single entry names nothing the axis and tooltip do not.
   const entryCount = legendEntries(series, false)[0]?.length ?? 0
-  const config = legend === false ? null : (legend ?? (entryCount > 1 ? {} : null))
-  const toggle = config?.toggle ?? entryCount >= 2
+  const showLegend = legend !== false && entryCount > 1
   const onToggle = useCallback((key: string) => {
     setHidden((prev) => {
       const next = new Set(prev)
@@ -607,39 +653,25 @@ export function BandStrip<T, X extends ChartX = ChartX, K extends string = strin
     })
   }, [])
   const resolved = resolveChartState(chartState)
-  const legendNode =
-    config !== null && entryCount > 0 ? (
-      <ChartLegend
-        series={series}
-        hidden={hidden}
-        mode="auto"
-        groups={config.groups === true}
-        toggle={toggle}
-        onToggle={onToggle}
-        onHighlight={setHighlighted}
-        concealed={resolved !== null}
-      />
-    ) : null
-  // `header` is the enclosing card's header row (`top` outside a card).
-  const atTop = config?.placement === 'top' || config?.placement === 'header'
+  const legendNode = showLegend ? (
+    <ChartLegend
+      series={series}
+      hidden={hidden}
+      mode="auto"
+      groups={false}
+      toggle
+      onToggle={onToggle}
+      onHighlight={setHighlighted}
+      concealed={resolved !== null}
+    />
+  ) : null
 
   return (
-    <div
-      ref={ref}
-      data-basalt-chart=""
-      {...(className !== undefined && { className })}
-      style={style ? { ...rootStyle, ...style } : rootStyle}
-    >
-      {atTop &&
-        (config?.placement === 'header' && inCard ? (
-          <div style={headerLegendStyle}>{legendNode}</div>
-        ) : (
-          legendNode
-        ))}
+    <div ref={ref} data-basalt-chart="" style={rootStyle}>
       {resolved === null ? (
         <ChartEngine
           definition={definition}
-          ariaLabel={ariaLabel}
+          ariaLabel={label}
           height={height}
           idPrefix={idPrefixOf(chartId)}
           coarse={coarse}
@@ -648,7 +680,7 @@ export function BandStrip<T, X extends ChartX = ChartX, K extends string = strin
       ) : (
         <ChartPlaceholder state={chartState} height={height} />
       )}
-      {!atTop && legendNode}
+      {legendNode}
     </div>
   )
 }

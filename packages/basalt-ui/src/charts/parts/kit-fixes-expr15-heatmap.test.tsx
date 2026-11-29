@@ -67,9 +67,9 @@ describe('a Heatmap note keeps its own cell', () => {
       <Heatmap
         label="Week"
         data={ROW}
-        getRow={getRow}
-        getCol={getCol}
-        getValue={getValue}
+        y={{ value: getRow }}
+        x={{ value: getCol }}
+        value={getValue}
         annotate={(d) => (d.col === '0' ? 'Fri 14:00' : String(d.v))}
       />,
     )
@@ -85,9 +85,9 @@ function Focused(): ReactElement {
     <Heatmap
       label="Grid"
       data={STATED}
-      getRow={getRow}
-      getCol={getCol}
-      getValue={getValue}
+      y={{ value: getRow }}
+      x={{ value: getCol }}
+      value={getValue}
       getState={getState}
       states={STATES}
       focus={focus}
