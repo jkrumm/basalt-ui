@@ -1,9 +1,13 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { describe, expect, it } from 'bun:test'
 
 import {
   LAYOUT_SHARDS,
   MATRIX_SHARDS,
   buildPlan,
+  planJobs,
   layoutJobs,
   medianWeights,
   outputs,
@@ -12,7 +16,7 @@ import {
   summarize,
   weightOf,
 } from './ci-plan'
-import type { MatrixAnswer, PlanInput } from './ci-plan'
+import type { CiJob, MatrixAnswer, PlanInput } from './ci-plan'
 
 const SUITE = Array.from(
   { length: 40 },
@@ -158,7 +162,14 @@ describe('buildPlan', () => {
     expect(plan.layout.shards).toEqual([])
     expect(plan.quality.shards).toEqual([])
     const out = outputs(plan)
-    expect([out['layout_jobs'], out['quality_jobs'], out['astro_jobs']]).toEqual(['0', '0', '0'])
+    expect([out['layout_jobs'], out['quality_jobs']]).toEqual(['0', '0'])
+    expect(planJobs(plan).map((job) => job.name)).toEqual([
+      'checks',
+      'unit',
+      'node-cli',
+      'site',
+      'gate',
+    ])
   })
 
   it('a harness change (the selectors answer all) runs the suites sharded as a full run does', () => {
@@ -184,15 +195,77 @@ describe('buildPlan', () => {
   })
 })
 
+describe('planJobs', () => {
+  it('names a full run as the run shows it: the static jobs, then every shard and the Astro matrix', () => {
+    const jobs = planJobs(buildPlan(input({ mode: 'full' })))
+    expect(jobs.map((job) => job.name)).toEqual([
+      'checks',
+      'unit',
+      'node-cli',
+      'site',
+      'gate',
+      ...Array.from({ length: LAYOUT_SHARDS }, (_, i) => `layout (${i + 1}/${LAYOUT_SHARDS})`),
+      ...Array.from(
+        { length: MATRIX_SHARDS },
+        (_, i) => `quality-matrix (${i + 1}/${MATRIX_SHARDS})`,
+      ),
+      'astro-matrix',
+    ])
+  })
+
+  it('gives the whole history to the jobs that read it, and the unit job only on a selected run', () => {
+    const whole = (mode: 'selected' | 'full') =>
+      planJobs(buildPlan(input({ mode })))
+        .filter((job) => job.history === '0')
+        .map((job) => job.kind)
+    expect(whole('selected')).toEqual(['checks', 'unit', 'site', 'gate'])
+    expect(whole('full')).toEqual(['checks', 'site', 'gate'])
+  })
+})
+
+describe('the workflow and the job list', () => {
+  // A step whose `if` names a kind no job has is skipped in every job, and a job whose kind no step names runs nothing: both are green.
+  const workflow = readFileSync(join(import.meta.dir, '../.github/workflows/ci.yml'), 'utf8')
+  const steps = workflow.slice(workflow.indexOf('\n  parts:\n'), workflow.indexOf('\n  ci:\n'))
+  const kinds = [
+    ...new Set(planJobs(buildPlan(input({ mode: 'full' }))).map((job): string => job.kind)),
+  ].toSorted()
+
+  it('has steps for every kind of job, and names no other', () => {
+    const named = [...steps.matchAll(/matrix\.kind == '([^']+)'/g)].map((m) => m[1] as string)
+    expect([...new Set(named)].toSorted()).toEqual(kinds)
+    const listed = [...steps.matchAll(/fromJSON\('(\[[^\]]*\])'\), matrix\.kind\)/g)].flatMap(
+      (m) => JSON.parse(m[1] as string) as string[],
+    )
+    expect(listed.filter((kind) => !kinds.includes(kind))).toEqual([])
+  })
+
+  it('conditions every step after the setup on a kind', () => {
+    const unconditional = steps
+      .split(/^      - name: /m)
+      .slice(1)
+      .filter((step) => !/^        if: .*matrix\.kind/m.test(step))
+      .map((step) => step.split('\n')[0])
+    expect(unconditional).toEqual(['Checkout', 'Setup'])
+  })
+})
+
 describe('outputs', () => {
   it('gives each layout job its files as one ./-prefixed line and the planned counts', () => {
     const plan = buildPlan(input({ layoutSelected: [SUITE[10] as string, SUITE[11] as string] }))
     const out = outputs(plan)
-    expect(JSON.parse(out['layout_shards'] as string)).toEqual([
-      { n: 1, of: 1, files: `./${SUITE[10]} ./${SUITE[11]}`, count: 2 },
+    const jobs = JSON.parse(out['jobs'] as string) as CiJob[]
+    expect(jobs.filter((job) => job.kind === 'layout')).toEqual([
+      {
+        name: 'layout (1/1)',
+        kind: 'layout',
+        history: '1',
+        n: 1,
+        of: 1,
+        files: `./${SUITE[10]} ./${SUITE[11]}`,
+      },
     ])
     expect(out['layout_planned']).toBe('2')
-    expect(JSON.parse(out['plan'] as string).mode).toBe('selected')
   })
 })
 
