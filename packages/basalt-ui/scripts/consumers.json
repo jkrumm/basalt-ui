@@ -135,6 +135,7 @@
   "toSubmitErrors": "shutterflow:apps/desktop/src/features/settings/CamerasSection.tsx",
   "unwrap": "argo:apps/dashboard/src/routes/reading.tsx",
   "useChartFocus": "weatherorb:apps/web/src/map/point/meteogram.tsx",
+  "useFocusScope": "basalt-ui:apps/playground/src/routes/kit/linked-focus.tsx (the page holds the scope; its card, its own table cell and its strip join it)",
   "useConnection": "software-factory:apps/console/src/lib/connection.ts",
   "useDataTable": "linewatch:web/src/components/outage-table.tsx",
   "useFlow": "basalt-ui:apps/playground/src/routes/ref/flow.tsx (the handle the canvas and the checklist share)",
