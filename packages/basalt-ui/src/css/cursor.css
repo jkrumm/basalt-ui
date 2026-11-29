@@ -104,10 +104,10 @@
 }
 
 /* A label of a disabled control is as dead as the control: a label that wraps one, and the label of a disabled
-   `Field` (the Field's own state, never a disabled button its input holds). A row or card that holds one
+   `Field` (its own state or a control it holds directly, never a disabled button an input holds in its slot). A row or card that holds one
    disabled button still opens on click. */
 label:has(:disabled, [data-disabled]),
-[data-slot='field'][data-disabled] > label {
+[data-slot='field']:is([data-disabled], :has(> :disabled, > [data-disabled])) > label {
   cursor: not-allowed;
 }
 
