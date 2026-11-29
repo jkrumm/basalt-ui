@@ -138,7 +138,11 @@ describe('the nav', () => {
       ],
       ['forms-pages', ['/kit/account']],
     ])
-    expect(navPaths('recipes')).toEqual(['/recipes/view-switch', '/recipes/saved-views'])
+    expect(navPaths('recipes')).toEqual([
+      '/recipes/view-switch',
+      '/recipes/saved-views',
+      '/recipes/chart-series',
+    ])
   })
 })
 

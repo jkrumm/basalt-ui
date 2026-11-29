@@ -12,3 +12,4 @@ export const CALENDAR_SERIES = tokens.series.calendar
 export const BAR_SERIES = tokens.series.bar
 export const SERVED_SERIES = tokens.series.served
 export const FLEET6_SERIES = tokens.series.fleet6
+export const REACH_SERIES = tokens.series.reach
