@@ -325,7 +325,7 @@ function DashboardRoute(): ReactElement {
           <DataTable
             table={table}
             height="fill"
-            focusItems={{ focus, holds: (row: Cycle, d: Day) => d.t >= row.from && d.t <= row.to }}
+            focus={{ focus, holds: (row: Cycle, d: Day) => d.t >= row.from && d.t <= row.to }}
           />
         )}
       />
