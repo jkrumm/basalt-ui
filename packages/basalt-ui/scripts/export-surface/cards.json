@@ -1,6 +1,10 @@
 [
   "BarList",
   "Board",
+  "CardFigure",
+  "CardFooter",
+  "CardStrip",
+  "CardTabs",
   "ChainView",
   "DataPanel",
   "EventList",
@@ -17,6 +21,7 @@
   "StatGroup",
   "StepRail",
   "applyMove",
+  "frameTabs",
   "periodOf",
   "useFlow"
 ]
