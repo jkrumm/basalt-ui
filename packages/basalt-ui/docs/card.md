@@ -43,32 +43,24 @@ IconTile({ className, ...props }: PartProps<"span">): ReactElement
   className?: string  // Layout only (`w-full`, `col-span-2`, `mt-4`)
 ```
 
-### `CardInfo`
-
-The definition glyph: a button that opens a native popover (`popover` + `popovertarget`), so the
-browser owns Escape, light dismiss and focus return, and no overlay library enters the closure.
-Click opens it, never hover.
-
-```ts
-CardInfo({ label, children, className, ...props }: CardInfoProps): ReactElement
-  className?: string  // Layout only
-  label: string  // Names the glyph button for assistive tech (`About Shipped`)
-  children: ReactNode  // The definition: one sentence on what the card measures
-```
-
 ### `CardBand`
 
-The header row every frame shares: `icon`, `title`, `subtitle`, `info` and `end` on the card's
-left edge.
+The head every frame shares, for a hand-built card: the icon tile, the title with its definition
+glyph and badge, a subtitle of facts, up to three actions, up to two controls and the menu, on the
+card's left edge. `StatCard`, `ChartCard` and `DataPanel` draw this same part, so a hand-built frame
+reads as a shipped one. Data only: no node, no class.
 
 ```ts
-CardBand({ icon: Icon, title, subtitle, info, end, className, ...props }: CardBandProps): ReactElement
-  className?: string  // Layout only (`w-full`, `col-span-2`, `mt-4`)
+CardBand(props: CardBandProps): ReactElement
+  info?: string
   icon?: IconComponent
+  subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
+  badge?: FrameBadge  // The chip beside the title
   title: string
-  subtitle?: string
-  info?: string  // The definition behind the glyph: one sentence on what the card measures
-  end?: ReactNode  // Trailing controls; a menu or a filter slot
+  actions?: HeadActions  // One to three header buttons, toggles or a check menu; a fourth does not compile
+  controls?: HeadControls  // One or two controls; a third does not compile
+  menu?: CardMenuEntries  // The card's menu: two or more actions
+  contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer
 ```
 
 ### `CardPhase`
