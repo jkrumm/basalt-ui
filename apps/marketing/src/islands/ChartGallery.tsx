@@ -80,7 +80,7 @@ export function ChartGalleryFallback(): ReactElement {
   return (
     <>
       {[
-        { title: "Deploys per week", period: "week of 22 Sep" },
+        { title: "Deploys per week", period: "week of 21 Sep" },
         { title: "Build time per day", period: "median, last 28 days" },
         { title: "When do deploys fail?", period: "highest failure rate" },
         { title: "Where did the build time go?", period: "vs last week" },
@@ -110,7 +110,7 @@ export function ChartGallery(): ReactElement {
     <>
       <ChartCard
         title="Deploys per week"
-        figure={{ value: `${last?.deploys ?? 0}`, period: "week of 22 Sep" }}
+        figure={{ value: `${last?.deploys ?? 0}`, period: "week of 21 Sep" }}
         height="tall"
         flat
         chart={() => (
