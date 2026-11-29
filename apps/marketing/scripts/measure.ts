@@ -4,7 +4,7 @@
  * JavaScript it loads (gzip, with its static imports), its islands, the inline head scripts and its
  * stylesheets (gzip); the cost of the React runtime the first island brings and of each further
  * island's own chunk; with `--browser`, LCP and CLS on three page types in a headless Chrome, and the
- * layout shift of every guide at 1440 and 390 px (`guideCls`, held at 0).
+ * layout shift of every guide and of /charts at 1440 and 390 px (`guideCls`, held at 0).
  *
  *   bun apps/marketing/scripts/measure.ts            # print the numbers
  *   bun apps/marketing/scripts/measure.ts --check    # exit 1 when a number breaks site-budgets.json
@@ -165,7 +165,7 @@ async function browserNumbers(): Promise<Record<string, { lcpMs: number; cls: nu
 }
 
 /**
- * The layout shift of every guide: each is loaded in a viewport as tall as the page (so every shift is in
+ * The layout shift of every guide and of /charts: each is loaded in a viewport as tall as the page (so every shift is in
  * view and every island hydrates at once) at 1440 and 390 px, with its scripts held back so the static
  * picture paints first, and the shift is read once the islands are in, counting from the moment the faces are loaded. A guide is held at 0.
  */
@@ -298,7 +298,9 @@ if (args.has("--browser")) {
   numbers.lcpMs = Math.max(...Object.values(vitals).map((v) => v.lcpMs));
   numbers.cls = Math.max(...Object.values(vitals).map((v) => v.cls));
   const shifts = await guideShift(
-    measured.map((p) => p.route).filter((r) => r.startsWith("/guides/") && r !== "/guides/"),
+    measured
+      .map((p) => p.route)
+      .filter((r) => (r.startsWith("/guides/") && r !== "/guides/") || r === "/charts/"),
   );
   for (const [path, value] of Object.entries(shifts)) console.log(`${path}\tguide CLS ${value}`);
   numbers.guideCls = Math.max(0, ...Object.values(shifts));

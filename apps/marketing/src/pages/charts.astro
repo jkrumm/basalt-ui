@@ -1,33 +1,39 @@
 ---
 import { SiteArticle, SiteCallout } from 'basalt-ui/static'
 import Layout from '../layouts/Layout.astro'
-import { DeploysChart, DeploysChartFallback } from '../islands/DeploysChart'
+import { ChartsStatic } from '../components/ChartsStatic'
+import { ChartGallery, ChartGalleryFallback } from '../islands/ChartGallery'
 import { LABELS } from '../lib/site'
 
 const toc = [
-  { id: 'an-island', label: 'A chart is an island', level: 2 },
-  { id: 'the-ladder', label: 'The hydration ladder', level: 2 },
+  { id: 'on-the-server', label: 'Drawn on the server', level: 2 },
+  { id: 'in-the-browser', label: 'Drawn in the browser', level: 2 },
+  { id: 'the-rule', label: 'Which one a page takes', level: 2 },
 ]
 ---
 
-<Layout title="Charts | Basalt UI" description="A basalt chart on a static page: one island, rendered on the client because a chart measures its box.">
-  <SiteArticle title="Charts" description="The one island on this site. Every other part on it is static HTML." toc={toc} tocLabel={LABELS.toc}>
-    <DeploysChart client:only="react">
-      <DeploysChartFallback slot="fallback" />
-    </DeploysChart>
-    <h2 id="an-island">A chart is an island</h2>
+<Layout title="Charts | Basalt UI" description="The basalt chart kinds on a content page: sparklines and a ranked list drawn as HTML, lines, bars, a heat grid and a waterfall in one island.">
+  <SiteArticle title="Charts" description="Six chart kinds on a static page. Two are HTML, four measure their box and draw in one island." toc={toc} tocLabel={LABELS.toc}>
+    <h2 id="on-the-server">Drawn on the server</h2>
     <p>
-      A chart measures the box it draws in, so it renders in the browser: <code>client:only="react"</code>, with a fallback of the same height so nothing moves when it arrives. The React runtime ships once per page, however many islands share it.
+      A sparkline and a ranked list need no measuring, so they render to HTML at build time with no client directive. The page ships no script for them, and what you see before hydration is what you see after.
     </p>
-    <SiteCallout tone="info" title="One provider per island">
-      A leaf like this chart needs no provider. An island that needs one wraps its own <code>BasaltProvider</code>; parts that must share state sit in the same island.
-    </SiteCallout>
-    <h2 id="the-ladder">The hydration ladder</h2>
+    <ChartsStatic />
+    <h2 id="in-the-browser">Drawn in the browser</h2>
+    <p>
+      Lines, bars, a heat grid and a waterfall measure the box they draw in: the axis, the labels and the plot inset follow its width. All four share one island, so the React runtime ships once.
+    </p>
+    <ChartGallery client:only="react">
+      <ChartGalleryFallback slot="fallback" />
+    </ChartGallery>
+    <h2 id="the-rule">Which one a page takes</h2>
     <ul>
-      <li><code>client:visible</code> for a part below the fold.</li>
-      <li><code>client:idle</code> for a part above the fold that the reader does not need at once.</li>
-      <li><code>client:load</code> only for a part that must answer the first tap.</li>
-      <li><code>client:only="react"</code> only for a part that measures its box, such as a chart.</li>
+      <li>A part with no directive when the server picture matches the browser's: <code>Sparkline</code>, <code>StatCard</code>, <code>StatGroup</code>, <code>BarList</code>.</li>
+      <li><code>client:only="react"</code> for a chart kind (<code>Lines</code>, <code>Bars</code>, <code>CartesianChart</code>, <code>Heatmap</code>, <code>Waterfall</code>), because its server picture differs from the browser's below its declared width. The fallback is the same cards loading, as tall as the finished ones, so nothing moves when they arrive.</li>
+      <li>The <code>Chart</code> MDX tag for one line or bar chart inside an article; an island of your own for anything with custom marks or linked readouts.</li>
     </ul>
+    <SiteCallout tone="info" title="One provider per island">
+      A leaf like this gallery needs no provider. An island that needs one wraps its own <code>BasaltProvider</code>; parts that must share state sit in the same island.
+    </SiteCallout>
   </SiteArticle>
 </Layout>
