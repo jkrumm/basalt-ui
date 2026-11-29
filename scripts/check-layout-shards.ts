@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * The layout shards must sum to the whole suite (.github/workflows/ci.yml, job `layout`). Each shard job saves
+ * The layout shards must sum to the whole suite (.github/workflows/ci.yml, the `layout` jobs of the matrix). Each shard job saves
  * the output of `bun test --shard=i/N` to `layout-shard-<i>.log`; bun ends it with "Ran X tests across Y files".
  * The Y of the shards must add up to the number of `*.layout.test.ts` files, or a shard silently ran less than
  * its share (a crashed shard, a changed pattern) and the suite no longer runs once per head.

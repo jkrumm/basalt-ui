@@ -17,21 +17,119 @@ concurrency:
 # The workflow stays ci.yml and its run-level conclusion stays the single result `make merge-guard` reads
 # (`gh run list --workflow ci.yml`): the parallel jobs below only cut wall time, and the final `ci` job
 # fails unless every one of them passed.
+#
+# One matrix, fail-fast on a pull request: the first job that goes red cancels the ones still queued or running, and the
+# run ends `failure` (the final `ci` job fails on the matrix's result). A red `site` is known after a minute, a red unit
+# suite after five, while the shards take six to nine. `gh run cancel` from a step would do the same but ends the run
+# `cancelled`, which `make merge-guard` passes over as superseded, so a red head would not show as red. A run on master runs
+# whole. Each entry's `parts` names the work its job does, a space-separated list the step conditions read; `history` is
+# 'true' where a step diffs against origin/master or lints the pushed range (a string, because the number 0 is falsy in an
+# expression). Three small jobs ride on a job that already builds the package: `gate` on `unit`, `node-cli` on `checks`,
+# `site` on the quality-matrix shard with the least work. A part's steps keep their names from when it was a job of its own.
 jobs:
-  # Static gates, build, typecheck, theme/coverage/budget gates and the pack test.
-  checks:
+  parts:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include:
+          # Starts first: a red site is known before the long shards, and a queued job starts in matrix order.
+          - { name: 'quality-matrix (6/8), site', parts: 'matrix site', shard: 6, history: 'true' }
+          # Static gates, build, typecheck, theme/coverage/budget gates and the pack test; then the CLI under Node.
+          - { name: 'checks, node-cli', parts: 'checks node-cli', history: 'true' }
+          # The unit suite (happy-dom) and `make check CI_SPLIT=1`.
+          - { name: 'unit, gate', parts: 'unit gate', history: 'true' }
+          - { name: 'layout (1/4)', parts: 'layout', shard: 1 }
+          - { name: 'layout (2/4)', parts: 'layout', shard: 2 }
+          - { name: 'layout (3/4)', parts: 'layout', shard: 3 }
+          - { name: 'layout (4/4)', parts: 'layout', shard: 4 }
+          - { name: 'quality-matrix (1/8)', parts: 'matrix', shard: 1 }
+          - { name: 'quality-matrix (2/8)', parts: 'matrix', shard: 2 }
+          - { name: 'quality-matrix (3/8)', parts: 'matrix', shard: 3 }
+          - { name: 'quality-matrix (4/8)', parts: 'matrix', shard: 4 }
+          - { name: 'quality-matrix (5/8)', parts: 'matrix', shard: 5 }
+          - { name: 'quality-matrix (7/8)', parts: 'matrix', shard: 7 }
+          - { name: 'quality-matrix (8/8)', parts: 'matrix', shard: 8 }
+          - { name: 'astro-matrix', parts: 'astro' }
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # commitlint reads the pushed range
+          # checks: commitlint reads the pushed range; gate: check-contract-frozen diffs against origin/master;
+          # site: doctor's budget ratchet compares .basalt/budget.json with origin/master
+          fetch-depth: ${{ matrix.history == 'true' && '0' || '1' }}
 
       - name: Setup
         uses: ./.github/actions/setup
 
+      - name: Build package
+        run: bun --filter basalt-ui build
+
+      # ---- site: the site profile's proof (apps/marketing, basalt-ui.com) ----
+      # Build the site on the built package and hold its measured numbers to apps/marketing/site-budgets.json: zero module
+      # JavaScript on a page without an island, the React runtime and island cost, CSS per page, LCP and CLS in a headless
+      # shell. First in its job, so a red site is known before the shard's browser work starts.
+      - name: Build the marketing site
+        if: contains(matrix.parts, 'site')
+        run: bun --filter marketing build
+
+      # Every Starlight and Expressive Code color variable in the built docs CSS resolves to a --basalt-* token.
+      - name: Docs palette
+        if: contains(matrix.parts, 'site')
+        run: bun apps/marketing/scripts/docs-palette.ts
+
+      # The site profile's own proof: sync places the sibling install's gitignored root copies and must
+      # leave every committed file in apps/marketing as it is (a stale preset fails here), then doctor passes.
+      - name: basalt-ui doctor on apps/marketing
+        if: contains(matrix.parts, 'site')
+        working-directory: apps/marketing
+        run: ./node_modules/.bin/basalt-ui sync && git diff --exit-code -- . && ./node_modules/.bin/basalt-ui doctor
+
+      # The Playwright cache: the site, the layout shards, the quality-matrix shards and the Astro matrix read the headless shell, and `gate` restored it.
+      # The cache key is the lockfile, which pins playwright-core and so the browser revision.
+      - name: Cache Playwright browsers
+        if: contains(matrix.parts, 'site') || contains(matrix.parts, 'layout') || contains(matrix.parts, 'matrix') || contains(matrix.parts, 'astro') || contains(matrix.parts, 'gate')
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-shell-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
+      # `make browser-shell` is the one install step (a no-op on a hit) and fails here, readably, rather than as an opaque
+      # launch error 40 lines down. The layout suite and the quality matrix run on Playwright's chromium-headless-shell
+      # (BASALT_TEST_BROWSER defaults to shell), not the runner's Chrome: measured identical results at about half the
+      # memory (AGENTS.md Gotchas).
+      - name: Install the headless shell
+        if: contains(matrix.parts, 'site') || contains(matrix.parts, 'layout') || contains(matrix.parts, 'astro')
+        run: make browser-shell
+
+      - name: Site budgets (apps/marketing/site-budgets.json)
+        if: contains(matrix.parts, 'site')
+        run: bun apps/marketing/scripts/measure.ts --check --browser
+
+      # ---- gate: what no other job runs ----
+      # `make check CI_SPLIT=1`, which is `make ci-gate` (generated-file gates, the literal, recipe, README and playground-lint
+      # checks, the guard-completeness gate and the test ledger). Every other step of `make check` runs in `checks`, `unit` or
+      # a `layout` shard, so the whole of `check` runs once per head. There is no `factory` on a hosted runner, so the slot
+      # wrapper is bare. Before the unit suite, which leaves the tree as it found it but is the longer step.
+      - name: Gate steps no other job runs (make check CI_SPLIT=1)
+        if: contains(matrix.parts, 'gate')
+        run: make check CI_SPLIT=1
+
+      # ---- unit: the unit suite (happy-dom). Builds first, as the sequential job did. ----
+      - name: Tests
+        if: contains(matrix.parts, 'unit')
+        # The factory's step host runs this suite at width 4 (scripts/unit-parallelism.ts); the hosted runner has the same 4 vCPUs.
+        env:
+          FACTORY_STEP_CORES: 4
+          FACTORY_STEP_MEM_MIB: 16384
+          UNIT_PEAK_MIB: 16384
+        run: bun scripts/unit-test.ts
+
+      # ---- checks: static gates, build, typecheck, theme/coverage/budget gates and the pack test ----
       - name: Commitlint (pushed range)
+        if: contains(matrix.parts, 'checks')
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -49,308 +147,127 @@ jobs:
           fi
 
       - name: oxlint config sync check
+        if: contains(matrix.parts, 'checks')
         run: bun packages/basalt-ui/scripts/gen-oxlint.ts --check
 
       - name: Format check (oxfmt)
+        if: contains(matrix.parts, 'checks')
         run: bun run fmt:check
-
-      - name: Build package
-        run: bun --filter basalt-ui build
 
       # After the build: the playground's preset loads `basalt-ui/lint`, which resolves through dist.
       - name: Lint (oxlint)
+        if: contains(matrix.parts, 'checks')
         run: bun run lint
 
       - name: Typecheck
+        if: contains(matrix.parts, 'checks')
         run: bun run typecheck
 
       - name: Build playground (the review shots and the layout harness serve this build)
+        if: contains(matrix.parts, 'checks')
         run: bun --filter @basalt-ui/playground build
 
       - name: Build the expression app (the layout harness and the matrix serve this build)
+        if: contains(matrix.parts, 'checks')
         run: bun --filter @basalt-ui/expression build
 
       # The app profile's own proof on the repo's apps: the playground and the expression app are `init --profile app` installs.
       - name: basalt-ui doctor on apps/playground and apps/expression
+        if: contains(matrix.parts, 'checks')
         run: make playground-doctor expression-doctor
 
       - name: Coverage check (SURFACES projection gate)
+        if: contains(matrix.parts, 'checks')
         run: bun packages/basalt-ui/scripts/check-coverage.ts --check
 
       # The tarball half runs inside pack-test below.
       - name: Legacy names (the 2.x names, outside scripts/legacy-names.ts)
+        if: contains(matrix.parts, 'checks')
         run: bun scripts/check-legacy-names.ts
 
       - name: Agent doc drift check (removed-API guard on agent/**)
+        if: contains(matrix.parts, 'checks')
         run: bun packages/basalt-ui/scripts/check-agent-doc-drift.ts
 
       - name: Contract frozen check (pinned contract files)
+        if: contains(matrix.parts, 'checks')
         run: bun packages/basalt-ui/scripts/check-contract-frozen.ts
 
       - name: Budgets gate (symbols, subpaths, rule lines, spec prose, routes, CLI lines)
+        if: contains(matrix.parts, 'checks')
         run: bun packages/basalt-ui/scripts/check-budgets.ts
 
       - name: Pack test (dist resolution gate)
+        if: contains(matrix.parts, 'checks')
         run: bun --filter basalt-ui pack-test
 
-  # The unit suite (happy-dom). Builds first, as the sequential job did.
-  unit:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup
-        uses: ./.github/actions/setup
-
-      - name: Build package
-        run: bun --filter basalt-ui build
-
-      - name: Tests
-        # The factory's step host runs this suite at width 4 (scripts/unit-parallelism.ts); the hosted runner has the same 4 vCPUs.
-        env:
-          FACTORY_STEP_CORES: 4
-          FACTORY_STEP_MEM_MIB: 16384
-          UNIT_PEAK_MIB: 16384
-        run: bun scripts/unit-test.ts
-
-  # The CLI under Node with no Bun on PATH, at the engines.node floor (22.18, the first with type stripping on): Bun builds and packs the tarball, then a
-  # scratch npm app runs init, sync, doctor and lint through the local bin, ages the install the way an
-  # upgrade finds it, and proves sync heals it (packages/basalt-ui/scripts/node-cli-smoke.sh).
-  node-cli:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup
-        uses: ./.github/actions/setup
-
-      - name: Build and pack the package
-        working-directory: packages/basalt-ui
-        run: bun run build && bun pm pack
-
-      - name: Setup Node.js 22.18.0 (the engines floor)
-        uses: actions/setup-node@v7
-        with:
-          node-version: '22.18.0'
-
-      - name: init, sync, doctor and lint with no Bun on PATH
-        working-directory: packages/basalt-ui
-        run: |
-          NODE_ONLY="$(mktemp -d)"
-          for tool in node npm npx; do ln -s "$(command -v "$tool")" "$NODE_ONLY/$tool"; done
-          env PATH="$NODE_ONLY:/usr/bin:/bin" bash scripts/node-cli-smoke.sh "$(ls basalt-ui-*.tgz)"
-
-  # The site profile's proof (apps/marketing, basalt-ui.com): build the site on the built package and
-  # hold its measured numbers to apps/marketing/site-budgets.json — zero module JavaScript on a page
-  # without an island, the React runtime and island cost, CSS per page, LCP and CLS in a headless shell.
-  site:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # doctor's budget ratchet compares .basalt/budget.json with origin/master
-
-      - name: Setup
-        uses: ./.github/actions/setup
-
-      - name: Build package
-        run: bun --filter basalt-ui build
-
-      - name: Build the marketing site
-        run: bun --filter marketing build
-
-      # Every Starlight and Expressive Code color variable in the built docs CSS resolves to a --basalt-* token.
-      - name: Docs palette
-        run: bun apps/marketing/scripts/docs-palette.ts
-
-      # The site profile's own proof: sync places the sibling install's gitignored root copies and must
-      # leave every committed file in apps/marketing as it is (a stale preset fails here), then doctor passes.
-      - name: basalt-ui doctor on apps/marketing
-        working-directory: apps/marketing
-        run: ./node_modules/.bin/basalt-ui sync && git diff --exit-code -- . && ./node_modules/.bin/basalt-ui doctor
-
-      - name: Cache Playwright browsers
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-shell-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-
-      - name: Install the headless shell
-        run: make browser-shell
-
-      - name: Site budgets (apps/marketing/site-budgets.json)
-        run: bun apps/marketing/scripts/measure.ts --check --browser
-
-  # The layout suite (real browser geometry), split by file across four jobs. `bun test --shard=i/N`
-  # partitions the test files, so the shards together run exactly the files one run would; each prints
-  # "Ran X tests across Y files", and Y must sum to the suite's file count (the `ci` job asserts it from the shard logs).
-  layout:
-    name: layout (${{ matrix.shard }}/4)
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup
-        uses: ./.github/actions/setup
-
-      - name: Build package
-        run: bun --filter basalt-ui build
-
-      # The suite runs on Playwright's chromium-headless-shell (BASALT_TEST_BROWSER defaults to shell), not the
-      # runner's Chrome: measured identical results at about half the memory (AGENTS.md Gotchas). The cache key is the
-      # lockfile, which pins playwright-core and so the browser revision; `make browser-shell` is the one install
-      # step (a no-op on a hit) and fails here, readably, rather than as an opaque launch error 40 lines down.
-      - name: Cache Playwright browsers
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-shell-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-
-      - name: Install the headless shell
-        run: make browser-shell
-
+      # ---- layout: the layout suite (real browser geometry), split by file across four jobs ----
+      # `bun test --shard=i/N` partitions the test files, so the shards together run exactly the files one run would; each prints
+      # "Ran X tests across Y files", and Y must sum to the suite's file count (the `ci` job asserts it from the shard logs).
       - name: Layout tests (headless shell geometry)
+        if: contains(matrix.parts, 'layout')
         env:
           SHARD: ${{ matrix.shard }}/4
         # pipefail: the tee must not hide a failing run
         shell: bash
         run: bun run test:layout --shard="$SHARD" 2>&1 | tee "layout-shard-${{ matrix.shard }}.log"
 
-      # Run even when the tests failed or this is not needed: the `ci` job reads the logs only when every shard passed.
+      # Run when the tests failed, not when the matrix cancelled the job: the `ci` job reads the logs only when every job passed.
       - name: Keep the shard log
-        if: always()
+        if: ${{ !cancelled() && contains(matrix.parts, 'layout') }}
         uses: actions/upload-artifact@v7
         with:
           name: layout-shard-${{ matrix.shard }}
           path: layout-shard-${{ matrix.shard }}.log
           if-no-files-found: ignore
-          overwrite: true # a re-run of one failed shard uploads its log again
+          overwrite: true # a re-run of one failed job uploads its log again
 
       - name: Layout harness self-test
         # One small file, not shardable: run it on the first shard only.
-        if: matrix.shard == 1
+        if: contains(matrix.parts, 'layout') && matrix.shard == 1
         run: bun run test:layout:harness
 
-  # What no other job runs: `make check CI_SPLIT=1`, which is `make ci-gate` (generated-file gates, the literal, recipe, README and playground-lint
-  # checks, the guard-completeness gate and the test ledger). Every other step of `make check`
-  # runs in `checks`, `unit` or a `layout` shard, so the whole of `check` runs once per head. There is no `factory`
-  # on a hosted runner, so the slot wrapper is bare.
-  gate:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # check-contract-frozen diffs against origin/master
-
-      - name: Setup
-        uses: ./.github/actions/setup
-
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-shell-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-
-      - name: Gate steps no other job runs (make check CI_SPLIT=1)
-        run: make check CI_SPLIT=1
-
-  # The quality matrix (sampled, every playground route in real browser geometry), split across eight jobs: it is one file of
-  # `test.each` cells, so `BASALT_MATRIX_SHARD=<i>/8` (tests/quality/matrix/shard.ts) keeps every eighth cell, not a file.
-  # Each shard prints "matrix-shard <i>/8 ran=K total=T"; the `ci` job asserts the shards ran every cell of every matrix file.
-  # It reads dist and the playground build, as `make check` does, and `make quality-matrix` installs the headless shell
-  # itself (a no-op on a cache hit). There is no `factory` on a hosted runner, so the slot wrapper is bare.
-  quality-matrix:
-    name: quality-matrix (${{ matrix.shard }}/8)
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup
-        uses: ./.github/actions/setup
-
-      - name: Build package
-        run: bun --filter basalt-ui build
-
+      # ---- quality-matrix: sampled, every playground route in real browser geometry, split across eight jobs ----
+      # It is one file of `test.each` cells, so `BASALT_MATRIX_SHARD=<i>/8` (tests/quality/matrix/shard.ts) keeps every eighth
+      # cell, not a file. Each shard prints "matrix-shard <i>/8 ran=K total=T"; the `ci` job asserts the shards ran every cell
+      # of every matrix file. It reads dist and the playground build, as `make check` does, and `make quality-matrix` installs
+      # the headless shell itself (a no-op on a cache hit). There is no `factory` on a hosted runner, so the slot wrapper is bare.
       - name: Build playground (the matrix serves this build)
+        if: contains(matrix.parts, 'matrix')
         run: bun --filter @basalt-ui/playground build
 
       - name: Build the expression app (the matrix serves this build)
+        if: contains(matrix.parts, 'matrix')
         run: bun --filter @basalt-ui/expression build
 
-      - name: Cache Playwright browsers
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-shell-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-
       - name: Quality matrix (make quality-matrix, sampled, one shard)
+        if: contains(matrix.parts, 'matrix')
         env:
           BASALT_MATRIX_SHARD: ${{ matrix.shard }}/8
         # pipefail: the tee must not hide a failing run
         shell: bash
         run: make quality-matrix 2>&1 | tee "quality-matrix-shard-${{ matrix.shard }}.log"
 
-      # Run even when the tests failed: the `ci` job reads the logs only when every shard passed.
-      - name: Keep the shard log
-        if: always()
+      - name: Keep the quality-matrix shard log
+        if: ${{ !cancelled() && contains(matrix.parts, 'matrix') }}
         uses: actions/upload-artifact@v7
         with:
           name: quality-matrix-shard-${{ matrix.shard }}
           path: quality-matrix-shard-${{ matrix.shard }}.log
           if-no-files-found: ignore
-          overwrite: true # a re-run of one failed shard uploads its log again
+          overwrite: true # a re-run of one failed job uploads its log again
 
-  # The Astro matrix (docs/validation.md § Astro matrix): apps/playground-astro on the built package, every part in every
-  # render mode measured in the headless shell and judged against docs/v3/verdicts/astro-matrix.json. It fails when a part
-  # that was static-clean is not, a page passes its byte budget, or a page without an island loads a script.
-  astro-matrix:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup
-        uses: ./.github/actions/setup
-
-      - name: Build package
-        run: bun --filter basalt-ui build
-
-      - name: Cache Playwright browsers
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-shell-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-
-      - name: Install the headless shell
-        run: make browser-shell
-
+      # ---- astro-matrix (docs/validation.md § Astro matrix) ----
+      # apps/playground-astro on the built package, every part in every render mode measured in the headless shell and judged
+      # against docs/v3/verdicts/astro-matrix.json. It fails when a part that was static-clean is not, a page passes its byte
+      # budget, or a page without an island loads a script.
       - name: Astro matrix (build the Astro playground, measure, check against the record)
+        if: contains(matrix.parts, 'astro')
         run: make astro-matrix-run
 
       # The raw results, the measured table (matrix.md) and the pictures, to compare a run with the record's budgets.
       - name: Keep the measurements
-        if: always()
+        if: ${{ !cancelled() && contains(matrix.parts, 'astro') }}
         uses: actions/upload-artifact@v7
         with:
           name: astro-matrix
@@ -358,25 +275,50 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
 
-  # The one result: needs every job above and fails unless each succeeded (a skipped or cancelled need is a
-  # failure too), so a green ci.yml run still means everything passed.
+      # ---- node-cli: the CLI under Node with no Bun on PATH, at the engines.node floor ----
+      # (22.18, the first with type stripping on): Bun packs the tarball, then a scratch npm app runs init, sync, doctor and
+      # lint through the local bin, ages the install the way an upgrade finds it, and proves sync heals it
+      # (packages/basalt-ui/scripts/node-cli-smoke.sh). Last in its job: the Node 22.18 setup replaces the Node every earlier
+      # step ran on.
+      - name: Build and pack the package
+        if: contains(matrix.parts, 'node-cli')
+        working-directory: packages/basalt-ui
+        run: bun run build && bun pm pack
+
+      - name: Setup Node.js 22.18.0 (the engines floor)
+        if: contains(matrix.parts, 'node-cli')
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.18.0'
+
+      - name: init, sync, doctor and lint with no Bun on PATH
+        if: contains(matrix.parts, 'node-cli')
+        working-directory: packages/basalt-ui
+        run: |
+          NODE_ONLY="$(mktemp -d)"
+          for tool in node npm npx; do ln -s "$(command -v "$tool")" "$NODE_ONLY/$tool"; done
+          env PATH="$NODE_ONLY:/usr/bin:/bin" bash scripts/node-cli-smoke.sh "$(ls basalt-ui-*.tgz)"
+
+  # The one result: needs the matrix and fails unless every one of its jobs succeeded (a cancelled job is no success: the
+  # matrix's result is `failure` when one job failed and the rest were cancelled by fail-fast, so a red pull request still
+  # ends the run `failure`), so a green ci.yml run still means everything passed.
   ci:
     if: always()
-    needs: [checks, unit, node-cli, site, layout, gate, quality-matrix, astro-matrix]
+    needs: [parts]
     runs-on: ubuntu-latest
 
     steps:
       # The shards must sum to the whole suite: a shard that ran less than its share is a green run that skipped files.
       - name: Checkout
-        if: needs.layout.result == 'success' || needs.quality-matrix.result == 'success'
+        if: needs.parts.result == 'success'
         uses: actions/checkout@v7
 
       - name: Setup Bun (the scripts have no dependencies)
-        if: needs.layout.result == 'success' || needs.quality-matrix.result == 'success'
+        if: needs.parts.result == 'success'
         uses: oven-sh/setup-bun@v2
 
       - name: Download the shard logs
-        if: needs.layout.result == 'success'
+        if: needs.parts.result == 'success'
         uses: actions/download-artifact@v8
         with:
           pattern: layout-shard-*
@@ -384,11 +326,11 @@ jobs:
           merge-multiple: true
 
       - name: Layout shards sum to the suite
-        if: needs.layout.result == 'success'
+        if: needs.parts.result == 'success'
         run: bun scripts/check-layout-shards.ts layout-logs --shards 4
 
       - name: Download the quality-matrix shard logs
-        if: needs.quality-matrix.result == 'success'
+        if: needs.parts.result == 'success'
         uses: actions/download-artifact@v8
         with:
           pattern: quality-matrix-shard-*
@@ -396,13 +338,13 @@ jobs:
           merge-multiple: true
 
       - name: Quality-matrix shards run every cell
-        if: needs.quality-matrix.result == 'success'
+        if: needs.parts.result == 'success'
         run: bun scripts/check-matrix-shards.ts quality-matrix-logs --shards 8
 
       - name: Fail unless every job succeeded
-        if: needs.checks.result != 'success' || needs.unit.result != 'success' || needs.node-cli.result != 'success' || needs.site.result != 'success' || needs.layout.result != 'success' || needs.gate.result != 'success' || needs.quality-matrix.result != 'success' || needs.astro-matrix.result != 'success'
+        if: needs.parts.result != 'success'
         run: |
-          echo "checks=${{ needs.checks.result }} unit=${{ needs.unit.result }} node-cli=${{ needs.node-cli.result }} site=${{ needs.site.result }} layout=${{ needs.layout.result }} gate=${{ needs.gate.result }} quality-matrix=${{ needs.quality-matrix.result }} astro-matrix=${{ needs.astro-matrix.result }}"
+          echo "the matrix of checks, unit, the CLI under Node, the site budgets, the layout shards, the gate, the quality-matrix shards and the Astro matrix ended: ${{ needs.parts.result }}"
           exit 1
 
       - name: Every job succeeded

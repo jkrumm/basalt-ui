@@ -25,7 +25,7 @@ bail = $(if $(shell command -v factory 2>/dev/null),--bail,)
 # `check` and `check-fast` differ in TWO steps: the layout suite (`check` runs all of it, `check-fast` the files the
 # branch's changes reach, scripts/layout-select.ts) and the unit suite (the tests the changes reach, scripts/unit-select.ts).
 # CI runs both in full on every pull request head.
-# `CI_SPLIT=1` is CI's `gate` job: `make check CI_SPLIT=1` runs only the steps of `check` that no other CI job runs
+# `CI_SPLIT=1` is CI's `gate` part (it rides on the `unit` job): `make check CI_SPLIT=1` runs only the steps of `check` that no other CI job runs
 # (`ci-gate`), because the `checks`, `unit` and `layout` jobs run the rest. The step stays `make check`, the target
 # project.yaml `checks.full` names, so the one gate has one name; locally `check` is unchanged.
 check: ## Local CI gate: gen sync checks + build + pre + playground build + layout + coverage/doc-drift + pack-test (CI_SPLIT=1: only the steps no other CI job runs)

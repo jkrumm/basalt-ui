@@ -8,8 +8,8 @@ ship:
 # decide how many leads really run.
 # A lead runs `make check-fast` (the whole of `make check` but the layout and unit suites, which run only the files the
 # branch's changes reach: scripts/layout-select.ts, scripts/unit-select.ts). CI covers the whole of `make check` on the pull
-# request head as parallel jobs (checks, unit, the layout suite sharded four ways, the quality matrix, and `make check CI_SPLIT=1` for the steps no other
-# job runs; docs/validation.md), each step once, and `make merge-guard` demands that run green.
+# request head as the 15 jobs of one fail-fast matrix on a pull request (checks with the CLI under Node, unit with `make check CI_SPLIT=1` for the steps no other
+# job runs, the layout suite sharded four ways, the quality matrix with the site budgets, the Astro matrix; docs/validation.md), each step once, and `make merge-guard` demands that run green.
 checks: { fast: make check-fast, full: make check, ci: true }
 # 30m: `make check-fast` runs only the cells and Astro parts a branch reaches (scripts/matrix-select.ts), and its p90 read
 # 13 min over 168 h on 2026-11-29. It was 60m while the whole sampled matrix ran (394 cells, ~30 min under host load, 2026-11-21).

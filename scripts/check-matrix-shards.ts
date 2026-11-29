@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * The quality-matrix shards must run the whole matrix (.github/workflows/ci.yml, job `quality-matrix`). Each shard
+ * The quality-matrix shards must run the whole matrix (.github/workflows/ci.yml, the `quality-matrix` jobs of the matrix). Each shard
  * job saves the output of `make quality-matrix BASALT_MATRIX_SHARD=<i>/<n>` to `quality-matrix-shard-<i>.log`. Two
  * things must hold, or a shard silently ran less than its share:
  *   - every shard's bun summary ("Ran X tests across Y files") counts as many files as the matrix directory has
