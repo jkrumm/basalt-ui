@@ -9,7 +9,7 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 - Pick the shape first: one PR on a branch for a small app, a sibling app next to the old one for a large app. If a coding agent does the move, the shipped `basalt-app` skill is its procedure for either shape.
 - Run `basalt-ui migrate --from <your version> --profile <profile>` for your worklist.
 - Add `--check` to it as a gate: it exits 1 while a removed import or a legacy key is left.
-- Every renamed or removed name has a row in [MIGRATING.md](MIGRATING.md).
+- Every renamed or removed name has a row in [MIGRATING.md](../MIGRATING.md).
 - Charts, tables and shell wiring are rewritten by hand against the new docs.
 - Size names shifted: 2.x `lg` (16 px) is `base` now, so map sizes by pixels. The `sm:` and `lg:` breakpoint prefixes produce no CSS; lay out by container with `@narrow:`, `@regular:` and `@wide:`.
 - A color scheme a user stored under 2.x is lost once: the first visit on 3 follows the system.
