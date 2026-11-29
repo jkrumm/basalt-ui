@@ -21,7 +21,7 @@ export const rows: readonly RowDef[] = [
     order: 20,
     label: 'public value symbols, ./charts (export-surface shards)',
     // 2.0 target 48.
-    ceiling: 13, // v3 teardown-views: the rung, five kinds, `ChartCard`, `chartCursor`, `useChartFocus`, `chartLabels`; Issue 2306: `IntervalTrack`; Issue 3300: `Waterfall`, `RangeNavigator`
+    ceiling: 14, // v3 teardown-views: the rung, five kinds, `ChartCard`, `chartCursor`, `useChartFocus`, `chartLabels`; Issue 2306: `IntervalTrack`; Issue 3300: `Waterfall`, `RangeNavigator`; Issue 3632: `useFocusScope`
     measure: () => readSurface()[CHART_SUBPATH]?.length ?? 0,
   },
   {
@@ -104,6 +104,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'chart-symbols': [
+    {
+      from: 13,
+      to: 14,
+      consumer:
+        "`useFocusScope` (Issue 3632, plan row reach-focus): the playground's /kit/linked-focus holds the focus in the page without subscribing it, so a hover renders the card and its chart, never the page or its table",
+      repo: 'basalt-ui',
+    },
     {
       from: 11,
       to: 13,
