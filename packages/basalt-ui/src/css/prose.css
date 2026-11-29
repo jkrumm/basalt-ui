@@ -206,4 +206,9 @@
       break-after: avoid;
     }
   }
+  /* A card in a reading column is a part, not prose: the element rules above stop at its surface, so a
+     part's own paragraph, list and svg keep the classes the part wrote. Last in the layer so it wins by order. */
+  :where(.basalt-prose [data-surface] *) {
+    all: revert-layer;
+  }
 }
