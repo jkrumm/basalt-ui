@@ -3,9 +3,9 @@
  * Which layout tests a branch has to run locally (`make layout-fast`, the browser step of `make check-fast`).
  *
  * The layout suite is 127 files and ~2300 tests, each opening its own Chrome context: 17 minutes on a loaded
- * host, and about half of the host's test-slot minutes. CI runs all of it, sharded four ways, on every pull
- * request head, and `make merge-guard` refuses a head without that green run. So the local step only has to
- * answer "did the files this branch touched break THEIR layout tests", and this script picks those:
+ * host, and about half of the host's test-slot minutes. Master's CI run runs all of it, sharded four ways by measured seconds
+ * (scripts/ci-plan.ts); a pull request's CI run runs what this script picks, and `make merge-guard` refuses a head without that green
+ * run. So the step only has to answer "did the files this branch touched break THEIR layout tests", and this script picks those:
  *
  *   - a changed `*.layout.test.ts` runs itself;
  *   - a changed fixture runs the tests named for it (`fixture/ui-choice-fixture.tsx` -> `ui-choice`), and the
@@ -17,7 +17,8 @@
  *   - a change no page can see (docs, scripts, unit tests, the CLI, the linter) runs nothing.
  *
  * The match is by NAME, and a name is a heuristic: it can miss a test that guards a component indirectly. That
- * is the price of the speed, and the reason CI keeps the full suite. Every pick prints its reason on stderr.
+ * is the price of the speed, and the reason master keeps the full suite: a test the pick missed fails in master's next full run.
+ * Every pick prints its reason on stderr.
  *
  * Usage: `bun scripts/layout-select.ts [--base <ref>]` prints the selected test files, one per line, on stdout
  * (nothing when no layout input changed). The changed set is the merge base with `<ref>` (default
@@ -256,8 +257,8 @@ if (import.meta.main) {
   const { files, reasons } = selectLayout({ changed: [...changed], tests, fixtureSources })
   console.error(
     files.length === 0
-      ? `layout-select: ${changed.size} changed files, none reaches a layout test; CI runs the full suite`
-      : `layout-select: ${files.length} of ${tests.length} layout files; CI runs the full suite\n${reasons.map((r) => `  ${r}`).join('\n')}`,
+      ? `layout-select: ${changed.size} changed files, none reaches a layout test; master's CI run runs the full suite`
+      : `layout-select: ${files.length} of ${tests.length} layout files; master's CI run runs the full suite\n${reasons.map((r) => `  ${r}`).join('\n')}`,
   )
   if (files.length > 0) console.log(files.join('\n'))
 }

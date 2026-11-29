@@ -24,7 +24,8 @@ bail = $(if $(shell command -v factory 2>/dev/null),--bail,)
 # dist"). `pack-test` rebuilds anyway; the point of the first build is what `pre` reads.
 # `check` and `check-fast` differ in TWO steps: the layout suite (`check` runs all of it, `check-fast` the files the
 # branch's changes reach, scripts/layout-select.ts) and the unit suite (the tests the changes reach, scripts/unit-select.ts).
-# CI runs both in full on every pull request head.
+# A pull request's CI run runs the same two on the selection its head reaches (scripts/ci-plan.ts, over the same selectors), and master's
+# CI run runs both in full for the newest head only.
 # `CI_SPLIT=1` is CI's `gate` job: `make check CI_SPLIT=1` runs only the steps of `check` that no other CI job runs
 # (`ci-gate`), because the `checks`, `unit` and `layout` jobs run the rest. The step stays `make check`, the target
 # project.yaml `checks.full` names, so the one gate has one name; locally `check` is unchanged.
@@ -38,8 +39,9 @@ else
 endif
 
 # The lead's local check (project.yaml `checks.fast`): everything of `check` but the layout and unit suites is the same;
-# those run only the files the branch's changes reach, and CI (checks.ci) runs the rest.
-check-fast: ## Local check for a lead: `check` with only the layout and unit files the branch's changes reach (CI runs both in full)
+# those run only the files the branch's changes reach, and CI (checks.ci) runs the rest: the same selection on the pull request head, and the whole
+# suite on master.
+check-fast: ## Local check for a lead: `check` with only the layout, unit, matrix cells and Astro parts the branch's changes reach (a pull request's CI runs the same selection; master's CI runs everything)
 	@$(MAKE) --no-print-directory check-pre-fast
 	@$(MAKE) --no-print-directory layout-fast
 	@$(MAKE) --no-print-directory check-post QUALITY_STEP=quality-matrix-fast ASTRO_STEP=astro-matrix-fast
@@ -164,7 +166,7 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 	$(call slot,layout-fast) bun scripts/failed-first.ts run layout-fast file -- sh -c '$(LAYOUT_BUN) '"$$(echo $$files)"' && bun run test:layout:harness $(bail)'
 
 # The unit tests the branch's changes reach (scripts/unit-select.ts): bun's module graph through `bun test --changed`
-# plus the always-on set of tests that read files. CI and `make check` run the whole suite. Its slot is `unit-fast`, not
+# plus the always-on set of tests that read files. A pull request's CI run runs the same selection; master's CI run and `make check` run the whole suite. Its slot is `unit-fast`, not
 # `unit`: project.yaml lets the `unit` step run on the step host, whose copy of the tree has no git diff of the working
 # tree, so `--changed` would see no change there and skip tests; `unit-fast` is declared nowhere and runs on the mini.
 # The scheduler's ceiling is 1792 MiB, not the step's 2048 MiB peak budget: the estimates it sums sit under the measured
@@ -199,7 +201,8 @@ evidence: ## Measure bundle/screens/lighthouse/...: make evidence LABEL=<label> 
 # check` runs (1800 light en + 390 dark pseudo-locale per route); `make evidence` runs `full` (x both
 # schemes) unless LANES excludes `quality`. Needs the built package and playground deps, like `check`.
 QUALITY_MATRIX ?= sampled
-# BASALT_MATRIX_SHARD=<i>/<n> runs one share of the cells (tests/quality/matrix/shard.ts; CI runs the sampled matrix as eight shards).
+# BASALT_MATRIX_SHARD=<i>/<n> runs one share of the cells (tests/quality/matrix/shard.ts; master's CI run runs the sampled matrix as eight shards,
+# a pull request's the routes its changes reach as one job).
 # BASALT_MATRIX_ROUTES=<route,route> keeps only those routes' cells, before the shard divides them (tests/quality/matrix/routes.ts).
 BASALT_MATRIX_SHARD ?=
 BASALT_MATRIX_ROUTES ?=
@@ -207,8 +210,8 @@ quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-
 	@$(call slot,quality-matrix) sh -c 'BASALT_MATRIX=$(QUALITY_MATRIX) BASALT_MATRIX_SHARD=$(BASALT_MATRIX_SHARD) BASALT_MATRIX_ROUTES=$(BASALT_MATRIX_ROUTES) bun --config=./packages/basalt-ui/tests/quality/matrix/bunfig.toml test --timeout 180000 $(bail) packages/basalt-ui/tests/quality/matrix'
 
 # The sampled matrix is 426 cells (2026-11-22: 55 routes at two cells, 158 pages at two hover cells) and 4.8 s a cell under
-# host load (measured 2026-11-21: 318 cells in 1515 s), so over 30 minutes whole. CI runs it as eight shards on every head;
-# a lead never runs it whole. `check-fast` asks scripts/matrix-select.ts (merge base with BASE, default origin/master,
+# host load (measured 2026-11-21: 318 cells in 1515 s), so over 30 minutes whole. Master's CI run runs it whole as eight shards, for the
+# newest head only; a pull request's CI run runs what `check-fast` runs; a lead never runs it whole. `check-fast` asks scripts/matrix-select.ts (merge base with BASE, default origin/master,
 # through the working tree, untracked files included), which reads the playground's import graph (scripts/import-graph.ts):
 # the routes whose render imports a changed file run (BASALT_MATRIX_ROUTES, the log names them and why), up to 48 cells; a
 # module of the shell, a token sheet, a manifest or a file the graph cannot place runs the 24-cell smoke set; the matrix's
@@ -264,7 +267,7 @@ astro-matrix-run:
 # The Astro matrix for the parts the branch's changes reach (BASE=<ref>, default origin/master; scripts/matrix-select.ts
 # --astro, the quality matrix's rule over the parts' demo modules, up to 24 parts): the package's build config, a token
 # sheet or the layout runs the 7-part smoke set, one part per family; the matrix's scripts, registry or record run it
-# whole; no part reached, nothing. CI runs every part on every head.
+# whole; no part reached, nothing. A pull request's CI run runs the same parts; master's CI run runs every part.
 astro-matrix-fast:
 	@sel="$$(bun scripts/matrix-select.ts --astro --base $(or $(BASE),origin/master))" || exit $$?; \
 	case "$$sel" in \
