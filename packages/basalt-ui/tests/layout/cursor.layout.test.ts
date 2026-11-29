@@ -93,6 +93,7 @@ layout('the cursor law', () => {
     ['an unchecked radio', '[data-testid="radios"] [role="radio"][aria-checked="false"]'],
     ['an unpressed segmented item', '[data-testid="segmented"] [aria-pressed="false"]'],
     ['the label of a checkbox', '[data-testid="labels"] label:has([role="checkbox"])'],
+    ['the label of a Field around a switch', '[data-testid="labels"] [data-slot="field"] > label'],
     ['a select trigger', '[data-testid="select"] [data-slot="select-trigger"]'],
     ['a clickable table row', '[data-testid="table"] tbody tr[data-activatable]'],
     ['a clickable stat card', '[data-testid="stat"] [data-slot="stat-target"]'],
