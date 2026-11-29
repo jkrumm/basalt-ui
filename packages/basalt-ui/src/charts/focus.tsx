@@ -630,6 +630,7 @@ export function useChartFocus<D>(
   useEffect(() => {
     if (!isPinned) return undefined
     const listen = (event: globalThis.KeyboardEvent): void => releasePin(event)
+    // key-listener: Escape lets go of a held pin (a dismissal, deferring to an open overlay), no command
     document.addEventListener('keydown', listen)
     return () => document.removeEventListener('keydown', listen)
   }, [isPinned])
