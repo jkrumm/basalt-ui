@@ -109,6 +109,30 @@ export const VISITS: readonly Visit[] = [
   ...STOCKTAKES,
 ]
 
+/**
+ * The visits the schedule draws for a view and a day, in start order: that day, its week from
+ * Monday, or its month, in UTC (the playground's zone). An empty or unreadable day is today.
+ */
+export function visitsShown(
+  visits: readonly Visit[],
+  view: 'week' | 'month' | 'day',
+  date: string,
+): readonly Visit[] {
+  const parsed = Date.parse(`${date}T00:00:00Z`)
+  const day = new Date(Number.isNaN(parsed) ? MIDNIGHT : parsed)
+  const monday = day.getTime() - ((day.getUTCDay() + 6) % 7) * DAY
+  const [from, to] =
+    view === 'day'
+      ? [day.getTime(), day.getTime() + DAY]
+      : view === 'week'
+        ? [monday, monday + 7 * DAY]
+        : [
+            Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 1),
+            Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 1),
+          ]
+  return visits.filter((v) => v.start < to && v.end > from).toSorted((a, b) => a.start - b.start)
+}
+
 export const visitOf = (id: string): Visit | undefined => VISITS.find((v) => v.id === id)
 
 /** The schedule as the app reads it: a query, so the page shows its loading and error frames. */

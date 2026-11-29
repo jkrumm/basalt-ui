@@ -1,6 +1,8 @@
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Schedule } from 'basalt-ui/cards'
+import { useFormat } from 'basalt-ui'
+import { EventList, Schedule } from 'basalt-ui/cards'
+import { useChartFocus } from 'basalt-ui/charts'
 import { shotState } from 'basalt-ui/data'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field, navTarget } from 'basalt-ui/router'
@@ -8,7 +10,7 @@ import { Calendar } from 'basalt-ui/ui/calendar'
 import { Truck } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { TODAY } from '../../demo/ref-inventory'
-import { visitsQuery } from '../../demo/ref-schedule'
+import { VISIT_LABELS, visitsQuery, visitsShown } from '../../demo/ref-schedule'
 import type { Visit } from '../../demo/ref-schedule'
 
 /** The view and the shown day live in the address: a shared link opens the same week. */
@@ -23,16 +25,27 @@ const store = defineControls({
   },
 })
 
+const LIST_TITLE = { day: 'This day', week: 'This week', month: 'This month' } as const
+
 const visitLink = (v: Visit) =>
   navTarget(linkOptions({ to: '/ref/events/$id', params: { id: v.id } }))
 
 /**
  * The reference schedule: the inventory's deliveries and supplier calls by the week, the month or
- * the day, the mini month and the next entries in the rail. An entry is a record link, so the
- * app's peek opens it beside the schedule and the address holds it.
+ * the day, with the mini month and the shown entries as a list in the rail beside the grid. The two share
+ * one focus: pointing at an entry marks it in both and a click pins it until the next click or
+ * Escape. An entry is a record link, so the app's peek opens it and the address holds it.
  */
 function ScheduleRoute(): ReactElement {
   const query = shotState(useQuery(visitsQuery))
+  const f = useFormat()
+  const [view] = store.field.view.use()
+  const [date] = store.field.date.use()
+  const shown = visitsShown(query.data ?? [], view, date)
+  const focus = useChartFocus(query.data, {
+    announce: (v) => `${v.title}, ${f.date(v.start, 'weekday')} ${f.time(v.start)}`,
+    pinBy: (v) => v.id,
+  })
   return (
     <Page area="ref-schedule" fill>
       <PageBar
@@ -55,9 +68,30 @@ function ScheduleRoute(): ReactElement {
           date={store.field.date}
           href={visitLink}
           onSlot={() => undefined}
-          rail={{ month: Calendar }}
+          focus={focus}
+          rail={{
+            month: Calendar,
+            upNext: 0,
+            content: (
+              <EventList
+                title={LIST_TITLE[view]}
+                items={shown.map((v) => ({
+                  id: v.id,
+                  at: v.start,
+                  title: v.title,
+                  chips: [VISIT_LABELS[v.kind]],
+                }))}
+                phase={query}
+                focus={focus}
+                pageSize={150}
+                bodyRows={10}
+                now={TODAY}
+              />
+            ),
+          }}
           now={TODAY}
         />
+        {focus.live}
       </div>
     </Page>
   )
