@@ -167,6 +167,7 @@ export function useRouteFocus(pathname: string): void {
       event.preventDefault()
       focusMain()
     }
+    // key-listener: focus management during a route change (a Tab held until main has focus), no command
     document.addEventListener('keydown', holdTab, true)
     const stopDone = r?.subscribe('onResolved', () => {
       jumping = false

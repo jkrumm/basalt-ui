@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 
 const SHELL = join(import.meta.dir, '..')
 const OWNED = [
@@ -24,6 +24,29 @@ describe('the commands and chrome sources', () => {
   test('bindings.ts is the only file that imports the hotkeys library', () => {
     const importers = OWNED.filter((file) => HOTKEYS.test(readFileSync(file, 'utf8')))
     expect(importers.map((file) => file.slice(import.meta.dir.length + 1))).toEqual(['bindings.ts'])
+  })
+
+  test('every other keydown listener in src names why it is not a command', () => {
+    const SRC = join(SHELL, '..')
+    const ADDS = /addEventListener\(\s*['"]keydown|\[[^\]]*['"]keydown['"]/
+    const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' }).filter(
+      (file) =>
+        /\.tsx?$/.test(file) &&
+        !/\.(test|type-guard|type-test)\.tsx?$/.test(file) &&
+        !file.endsWith(join('commands', 'bindings.ts')),
+    )
+    const unexplained: string[] = []
+    for (const file of files) {
+      const lines = readFileSync(join(SRC, file), 'utf8').split('\n')
+      lines.forEach((line, index) => {
+        if (!ADDS.test(line) || line.includes('removeEventListener')) return
+        const above = lines.slice(Math.max(0, index - 3), index).join('\n')
+        if (!above.includes('key-listener:'))
+          unexplained.push(`${relative(SRC, join(SRC, file))}:${index + 1}`)
+      })
+    }
+    expect(files.length).toBeGreaterThan(100)
+    expect(unexplained).toEqual([])
   })
 
   test('the shell barrel exports AppShell and this surface only', () => {

@@ -164,6 +164,7 @@ export function contextHandlers(read: () => ContextOptions): ContextHandlers {
 export function bindContextTrigger(host: HTMLElement, h: ContextHandlers): () => void {
   const listeners: [string, (e: never) => void, AddEventListenerOptions][] = [
     ['contextmenu', h.contextmenu, {}],
+    // key-listener: on the part itself, the context-menu key and Shift+F10 open its menu, as a right click does
     ['keydown', h.keydown, {}],
     ['touchstart', h.touchstart, { passive: true }],
     ['touchmove', h.touchmove, { passive: true }],

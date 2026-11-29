@@ -88,6 +88,7 @@ export function PhoneSidebar({
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') onOpenChange(false)
     }
+    // key-listener: the phone sidebar's own dismissal while it is open, not a command
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [open, onOpenChange])

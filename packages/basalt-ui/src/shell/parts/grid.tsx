@@ -227,6 +227,7 @@ export type ShellGridProps = {
 const DOCK_SHIFT_MS = MOTION_DURATION_MS.slow + 50
 
 /** What arms the dock's easing: a reader's own input. A dock present at load never eases. */
+// key-listener: any key arms the dock's easing as reader input; no key is read, so no command
 const INPUT_EVENTS = ['pointerdown', 'keydown', 'click'] as const
 
 /**

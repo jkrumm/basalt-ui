@@ -332,6 +332,8 @@ export function usePeek<const K extends PeekKinds>({
       if (document.querySelector(OTHER_POPUP) !== null) return
       latest.current.close()
     }
+    // key-listener: the open panel's own dismissal, not a command: a field keeps its first Escape
+    // and an open popup its own, and the palette's capture listener closes the palette first
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [live])
