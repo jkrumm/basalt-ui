@@ -130,14 +130,17 @@ type ViewStore = {
   share?: boolean
   count?(table: string, view: View): Promise<number | undefined>
 }
-type RowAction<T> = {
-  key: string
+// The one action shape (core/action.ts): a row action is Action<T>, a bulk action Action<BulkTarget<T>>.
+type Action<R = void> = {
+  id: string
   label: string
-  onClick(row: T): void
   icon?: IconComponent
-  disabled?(row: T): boolean
-  loading?(row: T): boolean
-}
+  chord?: string // bound while a CommandPalette is mounted: runs on the reader's row, listed in the palette
+  destructive?: boolean
+  enabled?(record: R): boolean
+  loading?(record: R): boolean
+} & ({ run(record: R): void | Promise<void> } | { href: string | NavTarget })
+type BulkTarget<T> = { rows: readonly T[]; selection: Selection }
 
 type Scrollport = 'fill' | { maxRows: number }
 type DataTableProps<T> = { table: DataTableInstance<T>; detail?: DetailHost } & (
@@ -166,7 +169,7 @@ type UseDataTable<T> = {
     summary?: (rows: readonly T[], box: Box) => ReactNode
     fold?: boolean // the grouped column draws in the group rows only while grouped by it, until a reader shows or hides it
   } /* type error unless mode.kind is 'client' */
-  selection?: { bulk: BulkAction<T>[]; selectAll?: boolean }
+  selection?: { bulk: Action<BulkTarget<T>>[]; selectAll?: boolean }
   views?: { store?: ViewStore }
 } & (
   | { detail: (row: T, box: Box) => ReactNode; onRowActivate?: never }
@@ -240,7 +243,7 @@ Parts: `<TableToolbar table={t} />`, `<DataTableBody table={t} />`, `<TablePager
 | `boolean`      | boolean                                   | center, word + icon            | 8ch                                           | basic                                 | anyOf (opt-in)       | meta                 | 3            |
 | `spark`        | `(row, box) => ReactNode` + `label`       | start                          | 22ch (S3)                                     | no                                    | none                 | detail               | 2            |
 | `select`       | row value + `options`, `label`, `commit`  | start                          | 16ch                                          | no                                    | anyOf (opt-in)       | edit                 | 2            |
-| `actions`      | typed `RowAction[]`                       | end, pinned                    | icon                                          | no                                    | no                   | kebab                | never hidden |
+| `actions`      | typed `Action<T>[]`                       | end, pinned                    | icon                                          | no                                    | no                   | kebab                | never hidden |
 | `custom`       | any, must declare 3                       | declared                       | declared                                      | `sortValue`                           | none unless declared | declared             | declared     |
 
 **Header icons and widths** (bench-table-rest): the grid look draws a 16 px icon before each header label of every kind but `custom` and `actions` (`core/kind-icons.tsx`), the reading look none (Issue 3162: a right-aligned label ends where its figures end, and a help mark sits on the outer side of the label); a column names another with `headerIcon` or drops it with `false`, and `headerIcons` sets either look. The Width column is a floor. The text-like kinds (`entity`, `text`, `link`, `person`, `tags`) share the free width of their container (Issue 3162): the reading look has no cap (a column sized to its content keeps one), so the table ends at the container's edge, and the grid look grows them up to their `capCh` (40, 80 for a title with `sub`; 48; 36; 28; 32); figures, dates and marks keep their width; a filler column takes what is left, so the head surface, the row lines, a group row and the footer reach the scroller's edge on every table. The grid look draws each kind at its `gridCh` (`entity` and `text` 30, `link` and `tags` 26, `person` 24, `select` 20, `status` and `meter` 18, figures and dates 14 to 16, `spark` 24, `boolean` 10), never below its floor or its content, and scrolls sideways under its pinned columns instead of shrinking one to its content; the pinned identity keeps its floor (or its content), since the room it holds over the scroll is room every other column loses, and a pinned column keeps its px, so the pinned offsets stay sums of known widths.
