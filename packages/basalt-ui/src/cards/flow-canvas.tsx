@@ -513,7 +513,8 @@ export function FlowCanvas({
     floor: Math.max(zoom.min, FIT_FLOOR),
     grabs: (target) =>
       flow.tool === 'hand' || space || target.closest('[data-slot="flow-group"]') === null,
-    centred: true,
+    centredFrom: REGULAR,
+    altZooms: true,
   }
   const { frame, ...view } = useViewport(stageSize, options)
   const narrow = view.width > 0 && view.width < REGULAR

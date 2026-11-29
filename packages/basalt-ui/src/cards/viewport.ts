@@ -1,7 +1,7 @@
 /**
  * A viewport over a drawing at a scale, shared by `ChainView` and `FlowCanvas`: a native scroller (pan by wheel, trackpad, one finger, the arrow keys and a
  * mouse drag where `grabs` allows it) over content drawn at a scale. It opens fitted to the frame's
- * width, never below the floor, and follows the width until the reader zooms. Ctrl, Cmd or Alt with the wheel
+ * width, never below the floor, and follows the width until the reader zooms. Ctrl or Cmd with the wheel (Alt too where `altZooms`)
  * (a trackpad pinch arrives as Ctrl), a two-finger pinch and the zoom steps keep the point under the
  * pointer (or the centre) where it was. The frame is never taller than the page's visible scroll
  * area, so its scrollbars and controls are on screen whenever its top is.
@@ -23,8 +23,10 @@ export type ViewportOptions = {
   floor: number
   /** Whether a mouse drag that starts on `target` pans. */
   grabs: (target: Element) => boolean
-  /** The drawing sits in the middle of a frame larger than it, so a zoom keeps that offset out of the anchor. */
-  centred?: boolean
+  /** The drawing sits in the middle of a frame larger than it, from this frame width up, so a zoom keeps that offset out of the anchor. */
+  centredFrom?: number
+  /** Alt with the wheel zooms like Ctrl and Cmd. */
+  altZooms?: boolean
 }
 /** Wheel delta to zoom: a mouse notch (100) is about one step, a trackpad pinch a smooth ramp. */
 const WHEEL_RATE = 0.0022
@@ -70,7 +72,7 @@ export function useViewport(
   graph: { width: number; height: number },
   options: ViewportOptions,
 ): Viewport {
-  const { min, max, floor, grabs, centred = false } = options
+  const { min, max, floor, grabs, centredFrom, altZooms = false } = options
   // The element for writes (a ref: the compiler forbids writing through state), the state for effects.
   const el = useRef<HTMLDivElement | null>(null)
   const [frame, setFrame] = useState<HTMLDivElement | null>(null)
@@ -121,14 +123,14 @@ export function useViewport(
   const sizeRef = useRef(size)
   const gapAt = useCallback(
     (at: number): { x: number; y: number } => {
-      if (!centred) return { x: 0, y: 0 }
       const now = sizeRef.current
+      if (centredFrom === undefined || now.width < centredFrom) return { x: 0, y: 0 }
       return {
         x: Math.max(0, (now.width - graph.width * at) / 2),
         y: Math.max(0, (now.height - graph.height * at) / 2),
       }
     },
-    [centred, graph.width, graph.height],
+    [centredFrom, graph.width, graph.height],
   )
 
   // A new scale is drawn first, then the scroll moves the anchor back under the pointer.
@@ -206,12 +208,12 @@ export function useViewport(
     [frame, size.room, scrollTo, min, max, gapAt],
   )
 
-  // Ctrl, Cmd or Alt with the wheel zooms; the plain wheel is the frame's own scroll, which hands over to
+  // Ctrl or Cmd (and Alt where `altZooms`) with the wheel zooms; the plain wheel is the frame's own scroll, which hands over to
   // the page where the frame has nothing left to pan.
   useEffect(() => {
     if (frame === null) return
     const onWheel = (event: WheelEvent): void => {
-      if (!event.ctrlKey && !event.metaKey && !event.altKey) return
+      if (!event.ctrlKey && !event.metaKey && !(altZooms && event.altKey)) return
       event.preventDefault()
       const rect = frame.getBoundingClientRect()
       const delta = Math.max(-100, Math.min(100, event.deltaY))
@@ -259,7 +261,7 @@ export function useViewport(
       frame.removeEventListener('touchmove', onTouchMove)
       frame.removeEventListener('touchend', onTouchEnd)
     }
-  }, [frame, zoomBy])
+  }, [frame, zoomBy, altZooms])
 
   const pans =
     size.width > 0 &&
