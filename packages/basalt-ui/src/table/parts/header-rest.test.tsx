@@ -242,14 +242,13 @@ describe('icons', () => {
     ).toBeNull()
   })
 
-  test('a custom kind has no default header icon', () => {
-    const custom = c.custom('code', {
+  test('an own cell has no default header icon', () => {
+    const own = c.cell('code', {
       header: 'Code',
+      value: (r) => r.amount,
+      text: String,
       render: () => 'x',
-      sortValue: (r) => r.amount,
-      card: 'meta',
-      priority: 3,
     })
-    expect(specOf(custom).headerIcon).toBeUndefined()
+    expect(specOf(own).headerIcon).toBeUndefined()
   })
 })

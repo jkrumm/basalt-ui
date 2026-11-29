@@ -104,7 +104,13 @@ const ALL = () => [
   }),
   c.actions([{ id: 'edit', label: 'Edit', run: () => {} }]),
   c.progress('count'),
-  c.custom('score', { render: () => 'x', sortValue: (r) => r.count, card: 'meta', priority: 3 }),
+  c.cell('score', {
+    value: (r) => r.count,
+    text: (v) => String(v),
+    render: () => 'x',
+    card: 'meta',
+    priority: 3,
+  }),
 ]
 
 const kindSpec = (kind: KindName) => {
@@ -119,7 +125,7 @@ describe('kind table', () => {
     expect(kinds.toSorted()).toEqual((Object.keys(KIND_DEFAULTS) as KindName[]).toSorted())
     for (const column of ALL()) {
       const spec = specOf(column)
-      if (spec.kind === 'custom') continue
+      if (spec.kind === 'cell') continue
       const d = KIND_DEFAULTS[spec.kind]
       expect([spec.kind, spec.align, spec.numerals, spec.wrap]).toEqual([
         spec.kind,
@@ -269,7 +275,7 @@ describe('kind cells', () => {
     expect(specOf(labelled).value({ ...ROW, state: 'Open' })).toBe('Open')
   })
 
-  test('entity links through href; spark and custom draw their own content', () => {
+  test('entity links through href; spark and cell draw their own content', () => {
     const link = cell(
       c.entity('name', { href: (r) => `https://example.com/p/${r.id}` }),
     ).querySelector('a')
@@ -277,14 +283,13 @@ describe('kind cells', () => {
     expect(
       cell(c.spark('trend', { label: 'Trend', render: (_r, box) => `h${box.height}` })).textContent,
     ).toBe('h24')
-    const custom = c.custom('score', {
-      render: (r) => `#${r.count}`,
-      sortValue: (r) => r.count,
-      card: 'meta',
-      priority: 3,
+    const own = c.cell('score', {
+      value: (r) => r.count,
+      text: (v) => `#${v}`,
+      render: (v) => `#${v}`,
     })
-    expect(cell(custom).textContent).toBe('#42')
-    expect(specOf(custom).value(ROW)).toBe(42)
+    expect(cell(own).textContent).toBe('#42')
+    expect(specOf(own).value(ROW)).toBe(42)
   })
 
   test('the default header is the id in sentence case', () => {
@@ -312,11 +317,26 @@ describe('dev validation (I16)', () => {
     expect(() => c.status('state', filter)).toThrow(/c\.status\('state'\).*filter/)
   })
 
-  test('custom must declare sortValue, card and priority', () => {
-    const partial = { render: () => 'x', card: 'meta', priority: 3 } as unknown as Parameters<
-      typeof c.custom
-    >[1]
-    expect(() => c.custom('score', partial)).toThrow(/c\.custom\('score'\).*"sortValue"/)
+  test('cell must declare value, text and render', () => {
+    const partial = {
+      value: (r: { count: number }) => r.count,
+      render: () => 'x',
+    } as unknown as Parameters<typeof c.cell>[1]
+    expect(() => c.cell('score', partial)).toThrow(/c\.cell\('score'\).*"text"/)
+  })
+
+  test('cell refuses bounds without a range and a picker beside bounds', () => {
+    const bounds = { value: () => 1, text: String, render: () => 'x', bounds: [0, 9] } as never
+    expect(() => c.cell('score', bounds)).toThrow(/needs filter: "range"/)
+    const both = {
+      value: () => 1,
+      text: String,
+      render: () => 'x',
+      filter: 'range',
+      bounds: [0, 9],
+      picker: () => null,
+    } as never
+    expect(() => c.cell('score', both)).toThrow(/never both/)
   })
 
   test('production skips validation', () => {
@@ -424,11 +444,11 @@ describe('progress', () => {
   })
 })
 
-describe('custom with search', () => {
-  const LABEL = p.custom('label', {
-    render: (row) => row.name,
-    sortValue: (row) => row.done,
-    search: (row) => `ref ${row.name}`,
+describe('cell with a text filter', () => {
+  const LABEL = p.cell('label', {
+    value: (row) => row.done,
+    text: (v) => `ref ${PLAN.name} ${v}`,
+    render: (v) => String(v),
     filter: 'text',
     card: 'meta',
     priority: 3,
@@ -436,34 +456,26 @@ describe('custom with search', () => {
 
   test('the table search reads the search text, and the sort stays on the value', () => {
     const spec = specOf(LABEL)
-    expect(spec.search?.(PLAN, ENV.format, ENV.now)).toBe('ref Launch')
+    expect(spec.search?.(PLAN, ENV.format, ENV.now)).toBe('ref Launch 0.62')
     expect(spec.value(PLAN)).toBe(0.62)
   })
 
   test("filter 'text' reads the search text, and the accessor keeps the sort value", () => {
     const spec = specOf(LABEL)
     expect(spec.filter).toBe('contains')
-    expect(spec.filterText?.(PLAN)).toBe('ref Launch')
+    expect(spec.filterText?.(PLAN)).toBe('ref Launch 0.62')
     const def = engineColumn(spec) as { accessorFn?: (row: Plan, index: number) => unknown }
     expect(def.accessorFn?.(PLAN, 0)).toBe(0.62)
     expect(matchesFilter('contains', 'ref Launch', ['LAUNCH'])).toBe(true)
     expect(
-      specOf(
-        p.custom('x', { render: () => null, sortValue: (r) => r.name, card: 'meta', priority: 3 }),
-      ).filter,
+      specOf(p.cell('x', { value: (r) => r.name, text: (v) => v, render: () => null })).filter,
     ).toBeNull()
   })
 
-  test("filter 'text' without search throws in development", () => {
+  test('an unknown filter throws in development', () => {
     expect(() =>
-      p.custom('x', {
-        render: () => null,
-        sortValue: () => 0,
-        card: 'meta',
-        priority: 3,
-        filter: 'text',
-      } as never),
-    ).toThrow(/needs the option "search"/)
+      p.cell('x', { value: () => 0, text: String, render: () => null, filter: 'any' } as never),
+    ).toThrow(/c\.cell\('x'\).*filter/)
   })
 })
 

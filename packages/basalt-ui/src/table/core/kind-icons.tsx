@@ -108,5 +108,5 @@ export const KIND_ICONS: Readonly<Record<KindName, IconComponent | null>> = {
   spark: SPARK,
   select: SELECT,
   actions: null,
-  custom: null,
+  cell: null,
 }

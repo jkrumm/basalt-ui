@@ -88,7 +88,7 @@ describe('shipped blocks', () => {
           used.add(spec)
         }
         expect(text, `${file} carries a waiver`).not.toContain('oxlint-disable')
-        expect(text, `${file} has a custom column`).not.toContain('c.custom(')
+        expect(text, `${file} has an own cell`).not.toContain('.cell(')
       }
       expect([...used].toSorted()).toEqual([...block.imports].toSorted())
       const peers = new Set(['react', ...APP_DEPS, ...Object.keys(pkg.peerDependencies ?? {})])

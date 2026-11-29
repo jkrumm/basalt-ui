@@ -73,9 +73,14 @@ export function GroupRow<T>({
   // Count, reduce and summary read every matching row of the group, not only this page.
   const { members } = item
   const first = members[0]
+  // An own cell groups under its words (a day cell under its day), and its render may read row facts the
+  // group does not share, so its heading is the group's value; a kind draws its own render.
+  const ownWords = group?.spec.kind === 'cell'
   const drawn =
     item.value === '' || first === undefined ? (
       <Absent />
+    ) : ownWords ? (
+      item.value
     ) : (
       (group?.spec.render?.(first, env) ?? item.value)
     )

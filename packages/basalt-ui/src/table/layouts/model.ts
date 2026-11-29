@@ -11,6 +11,7 @@
  * - A board column's total is the first visible column the view reduces, over that column's rows.
  */
 import { aggregate } from '../parts/footer-model'
+import { shownText } from '../core/kinds-spec'
 import type { KindSpec } from '../core/kinds-spec'
 import type { ModelRow, TableModel } from '../use-data-table'
 import type { CardSlot } from '../contract'
@@ -29,17 +30,13 @@ export type CardFace<T> = {
 
 const MAX_BADGES = 4
 
-/** The text a cell shows: the first line of the search text (shown, then stored), the name of an entity. */
+/** The text a cell shows: an own cell's `text`, an entity's name, else the first line of its search text. */
 export function textOf<T>(
   spec: KindSpec<T>,
   row: T,
   model: Pick<TableModel<T>, 'format' | 'now'>,
 ): string {
-  const raw = spec.value(row)
-  // An entity's search leads with its sub line, a select's with the control's name: both show the value.
-  if (spec.kind === 'entity' || spec.kind === 'select')
-    return raw === null || raw === undefined ? '' : String(raw)
-  return (spec.search?.(row, model.format, model.now) ?? '').split('\n')[0] ?? ''
+  return shownText(spec, row, model.format, model.now)
 }
 
 /** The header a card value names its column by; a gallery fact drawn by its cell keeps the unit there. */

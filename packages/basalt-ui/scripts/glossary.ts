@@ -61,6 +61,11 @@ export const GLOSSARY: readonly Concept[] = [
     name: 'destructive',
     rejected: ['danger', 'dangerous', 'irreversible'],
   },
+  {
+    concept: 'the muted second line of a cell or an entity, under or after its value',
+    name: 'sub',
+    rejected: ['subline', 'subText', 'secondLine'],
+  },
 ]
 
 /** One part's props, as its generated doc lists them. */

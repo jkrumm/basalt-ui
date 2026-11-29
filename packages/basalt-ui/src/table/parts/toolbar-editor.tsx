@@ -27,7 +27,7 @@ import { ScrollArea } from '../../ui/scroll-area'
 import { Segmented } from '../../ui/segmented'
 import { Status } from '../../ui/status'
 import { isUsable } from '../core/filters'
-import { isDayKind } from '../core/kinds-spec'
+import { isDaySpec } from '../core/kinds-spec'
 import type { KindSpec } from '../core/kinds-spec'
 import { useSearchDraft } from '../core/state'
 import type { TableModel } from '../use-data-table'
@@ -183,7 +183,7 @@ export function FilterEditor<T>(props: FilterEditorProps<T>): ReactElement {
   const t = useMessages(table)
   const { filters } = model.state.request
   const active = filters.some((f) => f.id === spec.id && isUsable(f.op, f.values))
-  const day = isDayKind(spec.kind)
+  const day = isDaySpec(spec)
   const boolean = spec.kind === 'boolean'
   const editor =
     spec.filter === 'contains' ? (
