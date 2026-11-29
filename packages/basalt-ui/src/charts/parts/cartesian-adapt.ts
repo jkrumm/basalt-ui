@@ -15,6 +15,7 @@ import type {
   YConfig,
 } from '../contract'
 import { resolvePhase } from '../../core/phase'
+import type { Tone } from '../../core/ports'
 import type { Empty } from '../../core/phase'
 import type {
   AxisConfig,
@@ -30,7 +31,7 @@ import type {
   XZoneSpec,
   ZoneSpec,
 } from '../types'
-import { CV } from '../core/theme'
+import { CV, CV_STATUS } from '../core/theme'
 import { plotScales } from '../seams/plot-scales'
 
 /** The closed stroke scale: `weight` is the only way to thicken or soften a line. */
@@ -39,15 +40,38 @@ export const WEIGHT_WIDTH = { quiet: 1.25, strong: 2.5 } as const
 /** A `{ light, dark }` pair as one CSS color: `light-dark()` follows the page's `color-scheme`. */
 export const cssColor = (c: SeriesColor): string => `light-dark(${c.light}, ${c.dark})`
 
+/** The value a series reads at a datum: its `y`, a band's upper edge. */
+export const seriesValue = <D>(s: Series<D>): ((d: D) => number | null) =>
+  s.mark === 'band' ? s.high : s.y
+
+/** The legend swatch of a series' mark: a band and a custom `'band'` swatch are an area. */
+function swatchOf<D>(s: Series<D>): NonNullable<ChartSeries<D>['mark']> {
+  const mark = s.mark === 'custom' ? s.swatch : s.mark
+  return mark === 'band' ? 'area' : mark
+}
+
+/** A status tone as the plot's ink: the status inks, the brand for `accent`, the line ink for `neutral`. */
+const TONE_INK: Record<Tone, string> = {
+  good: CV_STATUS.good,
+  warn: CV_STATUS.warn,
+  bad: CV_STATUS.bad,
+  info: 'var(--basalt-info)',
+  accent: CV.brand,
+  neutral: CV_STATUS.neutral,
+}
+
+export const toneInk = (tone: Tone): string => TONE_INK[tone]
+
 /** The flat series the compiler, legend and tooltip read. */
 export function toEngineSeries<D>(s: Series<D>): ChartSeries<D> {
+  const color = cssColor(s.color)
   const base: ChartSeries<D> = {
     key: s.key,
     label: s.label,
-    color: cssColor(s.color),
+    color,
     // A failed series is drawn as nothing: its legend entry stays and reads as unavailable.
-    getValue: s.failed === true ? () => null : s.y,
-    mark: s.mark === 'bar' ? 'bar' : s.mark === 'dot' ? 'dot' : 'line',
+    getValue: s.failed === true ? () => null : seriesValue(s),
+    mark: swatchOf(s),
     ...(s.axis !== undefined && { axis: s.axis }),
     ...(s.role !== undefined && { role: s.role }),
     ...(s.legend === false && { legend: false }),
@@ -57,7 +81,13 @@ export function toEngineSeries<D>(s: Series<D>): ChartSeries<D> {
     ...(s.getMarker !== undefined && {
       getMarker: (d: D) => {
         const m = s.getMarker?.(d)
-        return m?.color === undefined ? (m ? {} : null) : { color: m.color }
+        if (!m) return null
+        return {
+          ...(m.tone !== undefined && { color: toneInk(m.tone) }),
+          ...(m.r !== undefined && { r: m.r }),
+          ...(m.ring !== undefined && { ring: m.ring }),
+          ...(m.opacity !== undefined && { fillOpacity: m.opacity }),
+        }
       },
     }),
     ...(s.compare !== undefined && {
@@ -66,19 +96,34 @@ export function toEngineSeries<D>(s: Series<D>): ChartSeries<D> {
     ...(s.status !== undefined && { status: s.status }),
   }
   if (s.failed === true) return { ...base, note: s.note ?? 'unavailable' }
-  if (s.mark === 'bar')
+  if (s.mark === 'band')
+    return {
+      ...base,
+      getLow: s.low,
+      ...(s.curve !== undefined && { curve: s.curve }),
+    }
+  if (s.mark === 'bar') {
+    const { paint } = s
     return {
       ...base,
       ...(s.values !== undefined && { values: s.values }),
       ...(s.valuesAt !== undefined && { valuesAt: s.valuesAt }),
       ...(s.highlight !== undefined && { highlight: s.highlight }),
+      ...(paint !== undefined && {
+        fillOf: (d: D) => {
+          const v = paint(d)
+          return v === undefined ? color : toneInk(v.tone)
+        },
+      }),
     }
+  }
   if (s.mark !== 'line') return base
   return {
     ...base,
     ...(s.curve !== undefined && { curve: s.curve }),
     ...(s.dash === true && { dash: 'dashed' as const }),
     ...(s.area === 'fade' && { area: true }),
+    ...(s.area === 'zones' && { area: 'zones' as const }),
     ...(s.weight !== undefined && { strokeWidth: WEIGHT_WIDTH[s.weight] }),
     ...(s.gaps === 'connect' && { gaps: 'connect' as const }),
     ...(s.parent !== undefined && { parent: s.parent }),
@@ -108,6 +153,14 @@ export function toEngineZone(z: YZone): ZoneSpec {
     to: z.to,
     fill: z.fill,
     ...(z.axis !== undefined && { axisSide: z.axis }),
+    ...(z.legend !== undefined && { legend: { label: z.legend } }),
+    ...(z.edge !== undefined && {
+      edge: {
+        side: z.edge.side,
+        color: cssColor(z.edge.color),
+        ...(z.edge.dashed === true && { dashed: true }),
+      },
+    }),
   }
 }
 
@@ -138,6 +191,8 @@ export function toEngineRefLine(r: YRefLine): RefLine {
     ...(r.dashed !== undefined && { dashed: r.dashed }),
     ...(r.label !== undefined && { label: r.label }),
     ...(r.axis !== undefined && { axis: r.axis }),
+    ...(r.labelAt !== undefined && { labelPosition: r.labelAt }),
+    ...(r.onAxis === true && { onAxis: true }),
   }
 }
 
@@ -219,7 +274,9 @@ export type EngineSpec<D> = {
 }
 
 /** `YConfig` as the engine axis: a tuple fixes the domain (the object and function forms are the `y.domain` seam's, which writes a tuple). */
-function toEngineY<D>(y: YConfig | undefined): EngineSpec<D>['y'] {
+function toEngineY<D>(
+  y: (Omit<YConfig, 'gutter' | 'side'> & Pick<YConfig, 'side'>) | undefined,
+): EngineSpec<D>['y'] {
   if (y === undefined) return undefined
   const { domain } = y
   const axis: AxisConfig<D> = {
@@ -227,6 +284,8 @@ function toEngineY<D>(y: YConfig | undefined): EngineSpec<D>['y'] {
     ...(y.format !== undefined && { format: y.format }),
     ...(y.scale === 'log' && { scale: 'log' as const }),
     ...(Array.isArray(domain) && { domain: domain as [number, number] }),
+    ...(y.ticks !== undefined && { ticks: y.ticks }),
+    ...('side' in y && y.side === 'right' && { side: 'right' as const }),
   }
   return Object.keys(axis).length === 0 ? undefined : (axis as EngineSpec<D>['y'])
 }

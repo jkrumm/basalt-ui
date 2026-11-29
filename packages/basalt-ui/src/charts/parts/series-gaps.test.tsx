@@ -11,13 +11,16 @@ import { toEngineSeries } from './cartesian-adapt'
 import { Lines } from './lines'
 import type { LineSeries } from './lines'
 
+/** The line members of `Lines`' series (a band is the other). */
+type Line<D> = Extract<LineSeries<D>, { mark: 'line' }>
+
 type Row = { t: Date; squat: number | null; bench: number | null }
 const data: Row[] = Array.from({ length: 8 }, (_, i) => ({
   t: new Date(Date.UTC(2026, 8, i + 1)),
   squat: i % 2 === 0 ? 100 + i : null,
   bench: i % 2 === 1 ? 60 + i : null,
 }))
-const lift = (key: 'squat' | 'bench', gaps?: 'break' | 'connect'): LineSeries<Row> => {
+const lift = (key: 'squat' | 'bench', gaps?: 'break' | 'connect'): Line<Row> => {
   const v = key === 'squat' ? 'line' : 'accent'
   const color: SeriesColor = { light: `var(--basalt-${v})`, dark: `var(--basalt-${v})` }
   return {
@@ -81,7 +84,7 @@ describe('series gaps', () => {
   describe('a lone point (ledger row 107)', () => {
     const loneRows = (values: (number | null)[]): Row[] =>
       values.map((v, i) => ({ t: new Date(Date.UTC(2026, 8, i + 1)), squat: v, bench: null }))
-    const render = (rows: Row[], extra: Partial<LineSeries<Row>> = {}): Document => {
+    const render = (rows: Row[], extra: Partial<Line<Row>> = {}): Document => {
       const doc = document.implementation.createHTMLDocument('')
       doc.body.innerHTML = renderToString(
         <Lines
@@ -113,10 +116,10 @@ describe('series gaps', () => {
       expect(dots(render(loneRows([null, 100, null]), { gaps: 'connect' }))).toBe(1)
     })
 
-    test('getMarker returning null leaves the point to the lone dot; a marker color takes it over', () => {
+    test('getMarker returning null leaves the point to the lone dot; a marker tone takes it over', () => {
       expect(dots(render(loneRows([null, 100, null]), { getMarker: () => null }))).toBe(1)
       expect(
-        dots(render(loneRows([null, 100, null]), { getMarker: () => ({ color: 'red' }) })),
+        dots(render(loneRows([null, 100, null]), { getMarker: () => ({ tone: 'bad' }) })),
       ).toBe(0)
     })
 

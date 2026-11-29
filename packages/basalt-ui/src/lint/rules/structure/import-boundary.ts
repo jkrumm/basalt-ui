@@ -45,7 +45,7 @@ export const OPTIONS_SCHEMA = [
   },
 ] as const
 
-/** Exact `@tanstack/charts` subpaths a consumer may import: 17 modules plus two families. */
+/** Exact `@tanstack/charts` subpaths a consumer may import: 18 modules plus two families. */
 export const ENGINE_SUBPATHS: ReadonlySet<string> = new Set([
   'line',
   'area',
@@ -60,6 +60,7 @@ export const ENGINE_SUBPATHS: ReadonlySet<string> = new Set([
   'link',
   'arrow',
   'difference',
+  'regression',
   'stack',
   'mark/decorative',
   'd3/shape',

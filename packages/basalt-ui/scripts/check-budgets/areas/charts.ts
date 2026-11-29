@@ -92,7 +92,10 @@ export const rows: readonly RowDef[] = [
     // body, the change since the start or the day before, the reference reading, the status word, the followed
     // readout), the line colored by a second value with its gradient and ramp key, the log right axis, the dated
     // events with their rules, dots and tooltip rows (captions dropped on a phone), the named extremes kept inside the plot and the floating bar a waterfall stands on.
-    ceiling: 145600,
+    // 145600 -> 146800 (Issue 3615, reach-series): 146730 B measured, +~1.2 KB gz over master (145508) for the band
+    // series (its area, low edge in the domain, "low to high" row), the custom series' draw with its focus ink, the
+    // per-datum paint of dots and bars with its state keys, the axes switch, the right y axis and the strong axis tick.
+    ceiling: 146800,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -122,6 +125,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 145600,
+      to: 146800,
+      consumer:
+        "the owner's note of 2026-11-29 on the ReUI benchmark (reach-series): a band between two lines, a trend, lollipop stems and a forecast need a series of their own with legend, toggle and tooltip row, dots and bars take a status per datum, and a tile or cell chart drops its axes; /recipes/chart-series draws each",
+      repo: 'basalt-ui',
+    },
     {
       from: 141300,
       to: 145600,

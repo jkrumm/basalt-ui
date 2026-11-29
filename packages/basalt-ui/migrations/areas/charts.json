@@ -367,6 +367,38 @@
       "manual": true,
       "note": "the slot typed no chart: `key`, `plot.rows(key)` and `focusSeries` take the data's own string; delete any `interface BasaltRegister { series: … }` augmentation",
       "verify": "tsc"
+    },
+    {
+      "id": "charts-marker-color",
+      "kind": "replace",
+      "from": "basalt-ui/charts#Marker.color",
+      "to": "tone: 'good' | 'warn' | 'bad' | 'info' | 'accent' | 'neutral'",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a marker is closed to the tone set: a free colour string no longer compiles; drop the key for the series colour",
+      "verify": "tsc: color does not exist in type Marker",
+      "example": {
+        "before": "getMarker: (d) => (d.late ? { color: BASALT.bad } : null)",
+        "after": "getMarker: (d) => (d.late ? { tone: 'bad' } : null)"
+      }
+    },
+    {
+      "id": "charts-marker-label",
+      "kind": "removed-prop",
+      "from": "basalt-ui/charts#Marker.label",
+      "to": "nothing: it was never drawn; name a point with a custom series that draws a text mark (docs/recipes/end-marker.md)",
+      "profiles": ["parts", "app"],
+      "verify": "tsc"
+    },
+    {
+      "id": "charts-series-band-y",
+      "kind": "manual",
+      "from": "basalt-ui/charts#Series.y",
+      "to": "narrow on mark before reading y: a mark: 'band' series reads low and high",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "Series, LineSeries and ChartPlot.visible now include the band series, which has no y; code that reads s.y off any series narrows first (if (s.mark === 'band') continue)",
+      "verify": "tsc: Property 'y' does not exist on type Series"
     }
   ],
   "tokens": { "renamed": [], "valueShifts": [] },

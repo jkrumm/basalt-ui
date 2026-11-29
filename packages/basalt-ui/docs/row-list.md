@@ -30,7 +30,7 @@ RowList(props: RowListProps): ReactElement
   bodyRows?: number  // The body holds this many rows of height at every phase; more rows scroll
   lines?: 2 | 1  // Lines per row, 1 or 2 (a row with a `detail` or `valueDetail` is two)
   mono?: boolean  // Draw every label in the mono face with tabular figures: ids, hashes, paths
-  separator?: "hairline" | "none"  // What sits between rows
+  separator?: "none" | "hairline"  // What sits between rows
   focus?: ListFocus<unknown>  // A chart's focus (`useChartFocus(items, …)`): row i is `focus.items[i]`, so pass the rows in the same order as the chart's items
 ```
 

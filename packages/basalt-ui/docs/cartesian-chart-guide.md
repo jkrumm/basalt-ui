@@ -8,7 +8,7 @@ slots: []
 
 # CartesianChart guide
 
-The one cartesian chart. `series` is a union by `mark` (`line`, `bar`, `dot`) and the single source of
+The one cartesian chart. `series` is a union by `mark` (`line`, `bar`, `dot`, `band`, `custom`) and the single source of
 color, legend entry and tooltip row. `Lines` and `Bars` are this component with the series narrowed
 to lines, or to bars plus line overlays. Source: `src/charts/parts/`. The props, the signature and
 the example are in `cartesian-chart.md`.
@@ -16,14 +16,32 @@ the example are in `cartesian-chart.md`.
 ## Series
 
 Every series carries `key`, `label`, `color: { light, dark }` and `y: (d) => number | null` (`null` is
-an absence: a gap, no tooltip row). Shared: `format`, `axis`, `note`, `role`, `legend: false`,
-`tooltip: false`, `failed`, `getMarker`.
+an absence: a gap, no tooltip row); a `band` carries `low` and `high` in its place. Shared: `format`, `axis`, `note`,
+`role`, `legend: false`, `tooltip: false`, `failed`, `getMarker`. `getMarker` puts a dot on each datum it returns a
+marker for (`() => ({})` marks every point of a line): `tone` paints it in a status, `r` sizes it, `ring: false` drops
+its surface ring and `opacity` fades it.
 
-| mark   | extra fields                                                                                                            |
-| ------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `line` | `curve`, `dash`, `area: 'fade'`, `weight: 'quiet' or 'strong'`, `gaps: 'connect'`, `parent`                             |
-| `bar`  | `stack`, `opacity: (d) => number`, `values: true or (v, d) => text`, `valuesAt: 'segment'`, `highlight: (d) => boolean` |
-| `dot`  | `r: (d) => number`                                                                                                      |
+| mark     | extra fields                                                                                                                     |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `line`   | `curve`, `dash`, `area: 'fade' or 'zones'`, `weight: 'quiet' or 'strong'`, `gaps: 'connect'`, `parent`                           |
+| `bar`    | `stack`, `opacity: (d) => number`, `values: true or (v, d) => text`, `valuesAt: 'segment'`, `highlight: (d) => boolean`, `paint` |
+| `dot`    | `r: (d) => number`, `spread`, `paint`                                                                                            |
+| `band`   | `low: (d) => number or null`, `high: (d) => number or null`, `curve` (no `y`)                                                    |
+| `custom` | `y`, `swatch: 'line', 'dot' or 'band'`, `draw: CartesianChart.draw(({ rows, ink, plot }) => marks)`                              |
+
+A `band` fills the range between `low` and `high`: one legend key, one toggle, one tooltip row reading "low to high", and
+the y domain holds both edges. A `custom` series is a mark the page draws (a trend, stems, a forecast) that keeps its legend
+entry, toggle, color pair and a tooltip row from `y`: `draw` gets the series' rows with a value (it is not called while
+the series is hidden) and `ink(d?)`, its color already dimmed for the focus. `lint --stats` counts every
+`CartesianChart.draw`. `paint: (d) => Verdict | undefined` gives a dot or a bar a status tone per datum, and the legend
+names each state once; `undefined` keeps the series color, the quiet common state. Recipes: `band`, `trend-line`,
+`lollipop`, `threshold-recolor`, `forecast-segment`, `end-marker`.
+
+`axes: 'x'` drops the y axis and its grid (a 72 px tile with a time scale); `axes: 'none'` drops every axis, the grid, the
+margin and the legend, so the plot is the box (a 24 px table cell). `y.side: 'right'` stands a chart's one y axis on the
+right, `y.ticks` is a count or a list, and a `refLines` entry with `onAxis` writes its value on the y axis in the strong
+weight; `labelAt` picks the spot its caption is tried at first. A y zone takes `legend` (its name in the legend) and `edge`
+(a rule along its top, bottom or both).
 
 There is no `tone`, no free color and no numeric stroke width: each is a type error. `weight` is the
 closed stroke scale.
@@ -155,5 +173,4 @@ and ticks land on `63.1K`; the scale does it right.
 
 ## Not yet applied
 
-A bar series' `stack` key and `Marker.label` are in the
-type and not read: every bar of a chart stacks by the chart's `layout`, and a marker draws its dot only.
+A bar series' `stack` key is in the type and not read: every bar of a chart stacks by the chart's `layout`.

@@ -66,12 +66,12 @@ function resolveLogDomain<T>(
   let min = Infinity
   let max = -Infinity
   for (const d of data)
-    for (const s of series) {
-      const v = s.getValue(d)
-      if (!positive(v)) continue
-      if (v < min) min = v
-      if (v > max) max = v
-    }
+    for (const s of series)
+      for (const v of [s.getValue(d), s.getLow?.(d) ?? null]) {
+        if (!positive(v)) continue
+        if (v < min) min = v
+        if (v > max) max = v
+      }
   for (const v of extraBounds) {
     if (!positive(v)) continue
     if (v < min) min = v
@@ -108,7 +108,12 @@ export function resolveYDomain<T>(
     if (v < min) min = v
     if (v > max) max = v
   }
-  for (const d of data) for (const s of series) take(s.getValue(d))
+  // A band's lower edge is drawn too: the domain holds it.
+  for (const d of data)
+    for (const s of series) {
+      take(s.getValue(d))
+      if (s.getLow !== undefined) take(s.getLow(d))
+    }
   for (const v of extraBounds) take(v)
 
   const pad = cfg?.autoPad ?? DEFAULT_AUTO_PAD
