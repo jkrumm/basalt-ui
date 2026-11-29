@@ -58,7 +58,7 @@ function Table({
       phase="ready"
       bodySize={{ rows }}
       body={() => (
-        <DataTable table={table} focusItems={{ focus, holds: (row, item) => item.at === row.at }} />
+        <DataTable table={table} focus={{ focus, holds: (row, item) => item.at === row.at }} />
       )}
     />
   )
@@ -86,7 +86,7 @@ function Fixture(): ReactElement {
             label: `Bar ${h.at}`,
             value: h.at + 1,
           }))}
-          focusItems={{ focus, holds: (row, item) => row.key === `bar${item.at}` }}
+          focus={{ focus, holds: (row, item) => row.key === `bar${item.at}` }}
         />
       </div>
     </main>

@@ -11,6 +11,8 @@ import { ScrollArea } from '../ui/scroll-area'
 import { Status } from '../ui/status'
 import { CHAIN_SIZE, chainLayout } from './chain-layout'
 import { listFocus, rowFocus } from './list-focus'
+import { useFocusHandle } from '../charts/focus'
+import { storeOf } from '../core/focus-store'
 import type { ViewportBox, ViewportOptions } from './viewport'
 import { FIT_FLOOR, useViewport, ZOOM_STEP } from './viewport'
 
@@ -193,8 +195,10 @@ export function ChainView<T>({
   waitsOn,
   face,
   onActivate,
-  focus,
+  focus: focusSource,
 }: ChainViewProps<T>): ReactElement {
+  // The trace follows the shared focus, so the chain reads it: it renders when the focused node moves.
+  const focus = useFocusHandle(focusSource)
   const t = useMessages(chain)
   const marker = useId().replace(/[^\w-]/g, '')
   const ids = new Set(nodes.map(getId))
@@ -276,11 +280,11 @@ export function ChainView<T>({
   const share = (id: string): ReturnType<typeof rowFocus> | undefined => {
     const i = focusIndex.get(id)
     if (focus === undefined || i === undefined) return undefined
-    return rowFocus(focus as ListFocus<unknown>, i)
+    return rowFocus(storeOf(focus), i)
   }
   // With a shared focus the graph is one tab stop whose arrows step the focus; Enter activates the
   // focused node, as a click on it does.
-  const shared = focus === undefined ? undefined : listFocus(focus as ListFocus<unknown>)
+  const shared = focus === undefined ? undefined : listFocus(storeOf(focus))
   // Zoom and focus keys work from the frame, a node and the controls; never from a field.
   const zoomKeys = (event: KeyboardEvent<HTMLDivElement>): boolean => {
     if (event.altKey || event.ctrlKey || event.metaKey) return false

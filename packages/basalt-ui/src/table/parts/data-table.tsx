@@ -27,7 +27,7 @@ import { VirtualTable } from './virtual'
 import { DataTableHead, visibleColumns } from './head'
 import { LayoutPhase } from '../layouts/layout-phase'
 import { FrameArmRow } from './phases'
-import { RowFocusProvider, clearOnBlur, rowLinkOf } from './row-focus'
+import { RowFocusProvider, clearOnBlur, useRowLink } from './row-focus'
 import { TablePager } from './pager'
 import {
   markScrolled,
@@ -311,8 +311,6 @@ export function DataTable<T, I = unknown>({
   height = 'auto',
   virtual,
   focus,
-  focusSeries,
-  focusItems,
   drag,
 }: DataTableProps<T, I>): ReactElement {
   const frame = useContext(FrameArmContext)
@@ -332,7 +330,7 @@ export function DataTable<T, I = unknown>({
   const footerShown = hasFooter(model) && phase.tag === 'ready'
   const rowsShown = useRowsShown()
   const clipped = clippedRows(model, height)
-  const link = rowLinkOf({ focus, focusSeries, focusItems }, model.getRowId)
+  const link = useRowLink(focus, model.getRowId)
   const onBlur = clearOnBlur(link)
   const windowed = virtual !== undefined && (phase.tag === 'ready' || phase.tag === 'stale')
 

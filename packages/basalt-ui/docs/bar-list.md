@@ -20,7 +20,6 @@ them in the colors of `series`, and the name stays on its own line above the bar
 
 ```ts
 BarList<I = unknown>(props: BarListProps<I>): ReactElement
-  // either focus, focusSeries or focusItems
   title: string
   subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
@@ -28,9 +27,7 @@ BarList<I = unknown>(props: BarListProps<I>): ReactElement
   badge?: FrameBadge  // The chip beside the title
   phase?: Phase | QueryStateLike
   empty?: Empty | null
-  focus?: ListFocus<unknown>  // A chart's focus (`useChartFocus(items, …)`): row i is `focus.items[i]`, so pass the list in the same order as the chart's items
-  focusSeries?: { focus: { readonly setSeries: (key: string | null) => void; readonly seriesItem: (key: string) => ListFocusItem; }; key: (row: BarListItem) => string; }  // A chart's focus whose series the rows stand for (a row per request kind beside bars stacked by the model that served it): `key` maps a row to its series key
-  focusItems?: { focus: ListFocus<I>; holds: (row: BarListItem, item: I) => boolean; }  // A chart's focus over items of another grain: `holds(row, item)` is true for every item the row stands for (the hours of a window, the probes under a service), never by position
+  focus?: FocusLink<BarListItem, I>
   items: readonly BarListItem[]  // Rows in display order: sort them yourself, the list does not reorder
   max?: number  // The scale end every bar fills against
   bodyRows?: number  // The body holds this many rows of height at every phase; more rows scroll

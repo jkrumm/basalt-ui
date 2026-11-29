@@ -685,6 +685,16 @@
       "manual": true,
       "note": "Series, LineSeries and ChartPlot.visible now include the band series, which has no y; code that reads s.y off any series narrows first (if (s.mark === 'band') continue)",
       "verify": "tsc: Property 'y' does not exist on type Series"
+    },
+    {
+      "id": "charts-focus-item-attrs",
+      "kind": "replace",
+      "from": "basalt-ui/charts#ChartFocusItem['data-focused'] and ['data-dimmed']",
+      "to": "the attributes on the element the item ref registers",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the focus writes `data-focused` and `data-dimmed` on each registered mark, so a hover renders no row; read the attribute on the element, never off the props",
+      "verify": "tsc: indexing a ChartFocusItem by data-focused is an error"
     }
   ],
   "tokens": { "renamed": [], "valueShifts": [] },

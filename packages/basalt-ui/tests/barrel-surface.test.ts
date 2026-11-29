@@ -46,6 +46,7 @@ const CHART_VALUES = [
   'chartCursor',
   'chartLabels',
   'useChartFocus',
+  'useFocusScope',
 ] as const
 
 describe('barrel surface', () => {

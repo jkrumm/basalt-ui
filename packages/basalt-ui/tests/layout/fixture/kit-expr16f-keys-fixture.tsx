@@ -105,7 +105,7 @@ function Fixture(): ReactElement {
       />
       <div data-testid="k16f-room" style={{ minHeight: 500 }} />
       <div data-testid="k16f-table" className="min-w-0">
-        <DataTable table={table} focusItems={{ focus, holds: (row, item) => item.at === row.at }} />
+        <DataTable table={table} focus={{ focus, holds: (row, item) => item.at === row.at }} />
       </div>
     </main>
   )

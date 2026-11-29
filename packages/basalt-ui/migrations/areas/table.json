@@ -226,6 +226,26 @@
       "manual": true,
       "note": "tone: 'danger' becomes destructive: true; the bar still draws the danger button",
       "verify": "tsc: tone on a bulk bar action is an excess-property error"
+    },
+    {
+      "id": "table-focus-items",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/table#DataTable.focusItems",
+      "to": "focus: { focus, holds }",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "one `focus` prop takes the focus, `{ focus, id }`, `{ focus, holds }` or `{ focus, series }`",
+      "verify": "tsc: focusItems on DataTable is an excess-property error"
+    },
+    {
+      "id": "table-focus-series",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/table#DataTable.focusSeries",
+      "to": "focus: { focus, series }",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "one `focus` prop takes the focus, `{ focus, id }`, `{ focus, holds }` or `{ focus, series }`; `key` is `series`, and the focus is the handle or the page's scope, never a hand-written `{ setSeries, seriesItem }`",
+      "verify": "tsc: focusSeries on DataTable is an excess-property error"
     }
   ],
   "tokens": {

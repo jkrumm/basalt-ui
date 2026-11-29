@@ -9,17 +9,23 @@ slots: []
 
 # useChartFocus
 
-The focus handle for `items`, in reading order (the order arrow keys step). With
-`options.pinBy` (the record's id) a click on a marked record pins it (`focus.pinned`,
-`focus.pin`) until the next click or Escape.
+The focus handle: one focused datum the marks dim the rest against, a readout a card fact binds to,
+and one polite live region. Two forms:
 
 ## Signature
 
 ```ts
-useChartFocus<D>(settled: readonly D[] | undefined, options: ChartFocusOptions<D>): ChartFocus<D>
+useChartFocus<D>(scope: FocusSource<D>): ChartFocus<D>
+  // either items + item + target + live + __@FOCUS_STORE@1488 or scope
+  items?: readonly D[]
+  item?: (index: number) => FocusMarkProps
+  target?: FocusTargetProps
+  live?: ReactElement<unknown, string | JSXElementConstructor<any>>
+  __@FOCUS_STORE@1488: FocusStore
+  scope?: FocusScope<D>
 ```
 
-`ChartFocus`, `ChartFocusOptions` import from `basalt-ui/charts`: `import type { ChartFocus, ChartFocusOptions } from 'basalt-ui/charts'`.
+`ChartFocus`, `FocusScope`, `FocusSource` import from `basalt-ui/charts`: `import type { ChartFocus, FocusScope, FocusSource } from 'basalt-ui/charts'`.
 
 ## Example
 

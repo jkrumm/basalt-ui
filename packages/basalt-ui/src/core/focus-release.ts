@@ -6,17 +6,21 @@
  * clear runs after `RELEASE_MS` unless something sets the focus first (a row of any list, the
  * chart's own pointer, a key). The window is the measured crossing of a card gap by the lead's
  * pointer sweep (60 ms at the gap, then 340 ms before the next card); a blur, an Escape and a tap
- * still clear at once. `useChartFocus` installs the release on its handle.
+ * still clear at once. The focus store (`core/focus-store`) owns the timer.
  */
 export const RELEASE_MS = 500
 
-/** The key a focus handle carries its release under (the hook that owns the timer sets it). */
-export const FOCUS_RELEASE = Symbol.for('basalt.focusRelease')
+/** The key a focus scope carries its store under (`core/focus-store` `FOCUS_STORE`, one registry symbol). */
+const STORE = Symbol.for('basalt.focusStore')
 
 type Release = (clear: () => void) => void
-export type ReleaseSide = { [FOCUS_RELEASE]?: Release }
+type Releasing = { readonly [STORE]?: { readonly release: Release } }
 
-/** The release of a focus handle: runs `clear` after the grace, or at once for a handle with none. */
+/**
+ * The release of a focus scope or of a handle that carries one: runs `clear` after the grace, or at once
+ * for a focus with no store (a series link a page wrote by hand).
+ */
 export function releaseOf(focus: object): Release {
-  return (focus as ReleaseSide)[FOCUS_RELEASE] ?? ((clear) => clear())
+  const own = (focus as Releasing)[STORE] ?? (focus as { scope?: Releasing }).scope?.[STORE]
+  return own === undefined ? (clear) => clear() : own.release
 }

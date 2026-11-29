@@ -2,7 +2,7 @@
  * The `lists-focus-reveal` fixture: two charts' worth of focus, each a set of buttons that call `focus.set(i)`
  * (the path a chart's pointer takes), over a `DataTable` in a bounded `fill` region. A: one row per item
  * (`focus`), with chart marks spread on the same indexes after the table (`fr-marks`). B: each row holds a
- * run of items (`focusItems`). `data-testid` names each part. Entry of `lists-focus-reveal.layout.test.ts`,
+ * run of items (`{ focus, holds }`). `data-testid` names each part. Entry of `lists-focus-reveal.layout.test.ts`,
  * which bundles it in memory.
  */
 import { createRoot } from 'react-dom/client'
@@ -81,7 +81,7 @@ function Fixture(): ReactElement {
         <DataTable
           table={runs}
           height="fill"
-          focusItems={{
+          focus={{
             focus: focusB,
             holds: (row, item) => item.at >= row.from && item.at <= row.to,
           }}

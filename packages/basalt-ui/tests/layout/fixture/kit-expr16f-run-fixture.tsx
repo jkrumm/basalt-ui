@@ -1,7 +1,7 @@
 /**
  * Expression cycle 16, a held run in a fill table (`v3-expr-16-kit-fixes` 10d, n61): a `BarList` of
  * states whose rows hold every Issue in that state, over a `DataPanel` whose `DataTable` shares the
- * focus by id (`focus`, not `focusItems`), so a table row and a list row stand on one index.
+ * focus by id (`focus`, not `{ focus, holds }`), so a table row and a list row stand on one index.
  * Entry of `kit-expr16f-run.layout.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
@@ -53,7 +53,7 @@ function Fixture(): ReactElement {
             label: s,
             value: ISSUES.filter((r) => r.state === s).length,
           }))}
-          focusItems={{ focus, holds: (row, r) => r.state === row.key }}
+          focus={{ focus, holds: (row, r) => r.state === row.key }}
         />
       </div>
       <div data-testid="k16f-table" className="min-w-0">

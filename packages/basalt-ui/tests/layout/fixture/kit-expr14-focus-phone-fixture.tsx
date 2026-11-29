@@ -111,10 +111,7 @@ function Fixture(): ReactElement {
           phase="ready"
           bodySize={{ rows: 6 }}
           body={() => (
-            <DataTable
-              table={table}
-              focusItems={{ focus, holds: (row, item) => item.at === row.at }}
-            />
+            <DataTable table={table} focus={{ focus, holds: (row, item) => item.at === row.at }} />
           )}
         />
       </div>

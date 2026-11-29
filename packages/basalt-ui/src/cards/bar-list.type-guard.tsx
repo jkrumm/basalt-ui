@@ -4,7 +4,7 @@
  * the top prove the guards fail for the stated reason and not because the props are wrong everywhere.
  */
 import type { ReactElement } from 'react'
-import type { ListFocus, ListFocusItem } from '../core/ports'
+import type { ListFocus } from '../core/ports'
 import { BarList } from './bar-list'
 import type { BarListItem } from './bar-list'
 import { EventList } from './event-list'
@@ -67,30 +67,23 @@ export const barRowsNotACount: ReactElement = (
   <BarList title="Top projects" items={items} bodyRows="h-56" />
 )
 
-declare const focus: ListFocus<unknown>
-declare const series: {
-  readonly setSeries: (key: string | null) => void
-  readonly seriesItem: (key: string) => ListFocusItem
-}
+declare const focus: ListFocus<{ readonly label: string }>
 
 export const validSeriesBars: ReactElement = (
-  <BarList
-    title="Requests"
-    items={items}
-    focusSeries={{ focus: series, key: (row) => row.label }}
-    mono
-  />
+  <BarList title="Requests" items={items} focus={{ focus, series: (row) => row.label }} mono />
 )
 
 export const validItemBars: ReactElement = (
-  <BarList title="Windows" items={items} focusItems={{ focus, holds: (row) => row.value > 0 }} />
+  <BarList title="Windows" items={items} focus={{ focus, holds: (row) => row.value > 0 }} />
 )
 
-const byLabel = { focus: series, key: (row: { label: string }): string => row.label }
+export const validIdBars: ReactElement = (
+  <BarList title="Regions" items={items} focus={{ focus, id: (item) => item.label }} />
+)
 
-export const barTwoFocusArms: ReactElement = (
-  // @ts-expect-error a list joins a chart's focus by one arm at most
-  <BarList title="R" items={items} focus={focus} focusSeries={byLabel} />
+export const barByPosition: ReactElement = (
+  // @ts-expect-error a list maps its rows by id, never by position: a bare focus is no link
+  <BarList title="R" items={items} focus={focus} />
 )
 
 export const eventNoClassName: ReactElement = (

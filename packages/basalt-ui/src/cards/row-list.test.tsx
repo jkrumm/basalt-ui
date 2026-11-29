@@ -160,7 +160,7 @@ function Linked({ items }: { items: RowListItem[] }): ReturnType<typeof RowList>
   return (
     <>
       <output data-testid="index">{String(focus.index)}</output>
-      <RowList title="Open Issues" items={items} focus={focus} />
+      <RowList title="Open Issues" items={items} focus={{ focus, id: (d) => d.key ?? d.label }} />
     </>
   )
 }

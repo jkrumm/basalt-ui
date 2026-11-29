@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import { AppLink } from '../core/link'
 import { cn } from '../core/cn'
 import { HostTitleContext } from '../core/could-not-load'
 import { resolvePhase } from '../core/phase'
 import type { FrameState } from '../core/phase'
-import type { ListFocus, Tone } from '../core/ports'
+import type { Tone } from '../core/ports'
+import type { IdLink } from '../core/list-link'
 import { useRowsShown } from '../core/rows-shown'
 import { useMessages } from '../core/messages/use-messages'
 import { lists } from '../core/messages/lists'
@@ -14,7 +16,7 @@ import { Status } from '../ui/status'
 import { bodyHeight, listRows, ScrollRegion } from './bar-list-scroll'
 import type { ListRows } from './bar-list-scroll'
 import type { CardTarget, FrameHead } from './contract'
-import { listFocus, rowFocus } from './list-focus'
+import { linkedList, linkedRow, useRowsLink } from './list-focus'
 
 /**
  * One row. A row is a link, a button or inert; never a link and a button at once. The type is
@@ -39,7 +41,7 @@ export type RowListItem = CardTarget & {
   indent?: number
 }
 
-export type RowListProps = FrameHead &
+export type RowListProps<I = unknown> = FrameHead &
   FrameState & {
     /** Rows in display order: the list never re-sorts. */
     items: readonly RowListItem[]
@@ -55,13 +57,19 @@ export type RowListProps = FrameHead &
      */
     separator?: 'none' | 'hairline'
     /**
-     * A chart's focus (`useChartFocus(items, …)`): row i is `focus.items[i]`, so pass the rows in the
-     * same order as the chart's items. Pointing at a row focuses its item, an item focused elsewhere
-     * marks its row, and the list becomes one tab stop whose arrow keys, Home, End and Escape step
-     * the shared focus.
+     * A chart's focus over the same records (`useFocusScope` or `useChartFocus`), mapped by id:
+     * `id(item)` names a row's `key ?? label`, so a sort keeps the link. Pointing at a row focuses its
+     * item, an item focused elsewhere marks its row, and the list becomes one tab stop whose arrow keys,
+     * Home and End step its rows and focus their items; Escape clears.
+     *
+     * @example
+     * <RowList title="Open Issues" items={rows} focus={{ focus, id: (issue) => issue.key }} />
      */
-    focus?: ListFocus<unknown>
+    focus?: IdLink<I> | undefined
   }
+
+/** A row's identity: the key a focus link's `id` names. */
+const keyOf = (item: RowListItem): string => item.key ?? item.label
 
 const ROW_BASE = 'flex w-full min-w-0 items-center justify-between gap-3 rounded-ctrl px-2 -mx-2'
 const ROW_HEIGHT = { 1: 'min-h-10', 2: 'min-h-12' } as const
@@ -196,8 +204,14 @@ function Row({ item, mono, lines }: RowProps): ReactElement {
  *   phase={query}
  * />
  */
-export function RowList(props: RowListProps): ReactElement {
+export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const { items, phase, empty, focus, title, subtitle, icon, info } = props
+  const link = useRowsLink(focus, items, keyOf)
+  const [at, setAt] = useState<number | null>(null)
+  const enter = (row: number): void => {
+    setAt(row)
+    link?.enter(row)
+  }
   const rows = listRows(props.bodyRows)
   const lines = props.lines ?? 1
   const mono = props.mono ?? false
@@ -243,15 +257,15 @@ export function RowList(props: RowListProps): ReactElement {
                     aria-label={title}
                     className="m-0 list-none p-0"
                     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
-                    {...(focus !== undefined && listFocus(focus))}
+                    {...(link !== undefined && linkedList(link, at, setAt))}
                   >
                     {items.map((item, i) => (
                       <li
                         key={item.key ?? `${item.label}-${i}`}
                         data-slot="row-list-row"
-                        {...(focus !== undefined && rowFocus(focus, i))}
+                        {...(link !== undefined && linkedRow(link, i, enter))}
                         className={cn(
-                          focus !== undefined && '[&[data-focused]>*]:bg-accent',
+                          link !== undefined && '[&[data-focused]>*]:bg-accent',
                           hairline && 'border-b border-grid last:border-b-0',
                         )}
                       >

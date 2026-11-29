@@ -65,7 +65,7 @@ function Fixture(): ReactElement {
         <BarList
           title="Top projects"
           items={ROWS.map((r) => ({ label: r.name, value: r.value }))}
-          focus={focus}
+          focus={{ focus, id: (r) => r.name }}
         />
       </div>
     </main>

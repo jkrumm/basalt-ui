@@ -63,7 +63,7 @@ import { barMarks, floorIsZero, shadeBars } from './bars-marks'
 import { cursorDots, dimmedPaint, emphasis, focusedPaint, linePaint } from '../marks'
 import { chartCurve } from '../core/curves'
 import { CV } from '../core/theme'
-import { FocusWrap, useCursorFocus } from '../focus'
+import { FocusWrap, useCursorFocus, useFocusHandle } from '../focus'
 import type { BarLayout } from './bars-marks'
 import { AUTO_END_LABELS, lastIsPlaceable, lineMarks } from './lines-marks'
 import { phoneNamesFit } from '../labels'
@@ -302,7 +302,9 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     setPlot((prev) => (samePlots(prev, next) ? prev : next))
   }, [])
 
-  const { data, x, series, refLines, cursor, tooltip, selection, focus, y2, events } = props
+  const { data, x, series, refLines, cursor, tooltip, selection, y2, events } = props
+  // The host reads the focus itself, so the page that holds the scope never renders for a hover.
+  const focus = useFocusHandle(props.focus)
   // Panes of one card share the widest y gutter unless the page fixed its own (`y.gutter`).
   const pane = useContext(PaneGutterContext)
   const ownGutter = props.y?.gutter !== undefined

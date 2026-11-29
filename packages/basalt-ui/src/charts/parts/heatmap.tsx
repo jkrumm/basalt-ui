@@ -35,8 +35,9 @@ import { useCoarsePointer } from '../../common/use-media-query'
 import { HEIGHT_MAX, HEIGHT_MIN } from '../box'
 import { ChartPlaceholder, resolveChartState } from '../state'
 import { AXIS_LINE, CHART_THEME, CV, CV_STATUS, DIMMED } from '../core/theme'
-import type { ChartFocus, ChartName, SeriesColor } from '../contract'
-import { engineFocusHandler, hostFocusProps } from '../focus'
+import type { ChartName, SeriesColor } from '../contract'
+import type { FocusSource } from '../../core/focus-store'
+import { engineFocusHandler, hostFocusProps, useFocusHandle } from '../focus'
 import type { ChartSeries, ChartTooltipRow } from '../types'
 import type { Empty } from '../../core/phase'
 import type { Phase, QueryStateLike } from '../../core/ports'
@@ -144,10 +145,10 @@ type HeatmapBase<T, K extends string> = {
   /**
    * `useChartFocus(data, …)`: pointing at a cell or stepping with the arrow keys focuses its datum,
    * every other cell dims, and `focus.readout` drives a card fact. The grid stays one tab stop. A
-   * list row that holds a run of cells (`focus.hold`, a `BarList` row on `focusItems`) focuses every
+   * list row that holds a run of cells (`focus.hold`, a `BarList` row on `{ focus, holds }`) focuses every
    * cell of the run.
    */
-  focus?: ChartFocus<T> | undefined
+  focus?: FocusSource<T> | undefined
   /**
    * A short mark in the cell (an onset glyph, a two-digit hour), `null` for none. Drawn centred in
    * the cell's contrast ink, and skipped where the cell is too narrow to hold it. It is decoration:
@@ -357,9 +358,11 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
     height,
     phase,
     empty,
-    focus,
+    focus: focusSource,
     annotate,
   } = props
+  // The host reads the focus itself, so the page that holds the scope never renders for a hover.
+  const focus = useFocusHandle(focusSource)
   const { value: getRow, order: rowOrder, format: formatRow = identityLabel } = props.y
   const {
     value: getCol,

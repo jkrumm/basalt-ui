@@ -52,7 +52,7 @@ function DimPanel(): ReactElement {
         body={() => (
           <DataTable
             table={table}
-            focusItems={{ focus, holds: (row, item) => item.at >= row.from && item.at <= row.to }}
+            focus={{ focus, holds: (row, item) => item.at >= row.from && item.at <= row.to }}
           />
         )}
       />
@@ -85,7 +85,7 @@ function RunPanel(): ReactElement {
         body={() => (
           <DataTable
             table={table}
-            focusItems={{ focus, holds: (row, item) => item.at >= row.from && item.at <= row.to }}
+            focus={{ focus, holds: (row, item) => item.at >= row.from && item.at <= row.to }}
             height="fill"
           />
         )}
