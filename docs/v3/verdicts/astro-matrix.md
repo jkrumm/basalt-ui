@@ -64,7 +64,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | data-table | DataTable | clean | client:visible | 347.7 kB | 276.5 kB | 35.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 276.5 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 35.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 293.9 kB | 222.6 kB | 35.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 222.6 kB further (client:idle above the fold). |
-| data-table-body | DataTableBody | clean | client:visible | 333.7 kB | 262.5 kB | 35.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 262.5 kB further (client:idle above the fold). |
+| data-table-body | DataTableBody | clean | client:visible | 337.5 kB | 266.3 kB | 35.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 266.3 kB further (client:idle above the fold). |
 | markdown | Markdown | clean | client:visible | 215.4 kB | 144.2 kB | 35.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 144.2 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 171.6 kB | 100.3 kB | 35.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 100.3 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 137.2 kB | 65.9 kB | 36.3 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 65.9 kB further (client:idle above the fold). |
@@ -80,7 +80,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | facts | Facts | clean | no directive | 73.1 kB | 1.9 kB | 36.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a definition list is drawn at rest. |
 | inner-nav | InnerNav | fails | none works | 170.4 kB | 99.3 kB | 36.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | page-aside | PageAside | clean | client:visible | 191.2 kB | 120.0 kB | 36.3 kB | Static picture first, the island adds behaviour: the docked panel is the picture; its open, close and sheet states need JS. client:visible, up to 120.0 kB further (client:idle above the fold). |
-| split-page | SplitPage | fails | none works | 179.0 kB | 107.9 kB | 36.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| split-page | SplitPage | fails | none works | 181.7 kB | 110.6 kB | 36.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | dock | Dock | clean | client:visible | 187.2 kB | 115.9 kB | 36.3 kB | Static picture first, the island adds behaviour: the open record panel is the picture; close and focus hand-off need JS. client:visible, up to 115.9 kB further (client:idle above the fold). |
 | peek | Peek | clean | client:visible | 193.3 kB | 122.1 kB | 36.3 kB | Static picture first, the island adds behaviour: the open panel is the picture; Escape, close and the width drag need JS. client:visible, up to 122.1 kB further (client:idle above the fold). |
 | query-state | QueryState | clean | no directive | 89.9 kB | 18.7 kB | 36.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ready branch is drawn at rest; loading and error arms are not shown. |
@@ -89,7 +89,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | overlay-host | OverlayHost | clean | client:visible | 137.4 kB | 66.2 kB | 36.3 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 66.2 kB further. |
 | toast-host | ToastHost | clean | client:visible | 108.9 kB | 37.7 kB | 36.3 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 37.7 kB further (client:idle above the fold). |
 | app-shell | AppShell | fails | none works | 245.1 kB | 173.9 kB | 36.3 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
-| command-palette | CommandPalette | clean | client:visible | 187.8 kB | 116.6 kB | 35.8 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 116.6 kB further. |
+| command-palette | CommandPalette | clean | client:visible | 190.1 kB | 118.9 kB | 35.8 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 118.9 kB further. |
 | controls | FilterSet, ViewTabs | fails | none works | 254.4 kB | 183.3 kB | 35.8 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | control-home | ControlHome, ControlView | fails | none works | 216.3 kB | 145.2 kB | 35.8 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | basalt-provider | BasaltProvider | clean | no directive | 83.4 kB | 12.2 kB | 35.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the provider only sets locale and scheme; a Button inside it is the whole picture. |
@@ -190,7 +190,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - data-table: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
 - static-table: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - table-toolbar: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
-- data-table-body: the corner panel, the Open as glyphs and the unsaved-edits guard (its confirm dialog) join Peek, the table's detail host and FormFooter (Issue 3484)
+- data-table-body: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
 - markdown: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - code-block: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - article-layout: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
@@ -203,7 +203,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - facts: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - inner-nav: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
 - page-aside: PageAside holds the unsaved-edits guard and its confirm dialog (Issue 3484)
-- split-page: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
+- split-page: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
 - dock: Sheet fits its content before paint and keeps its height on the way out, which Dock and PageAside carry as a bottom sheet (Issue 3297)
 - peek: the corner panel, the Open as glyphs and the unsaved-edits guard (its confirm dialog) join Peek, the table's detail host and FormFooter (Issue 3484)
 - query-state: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
@@ -212,7 +212,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - overlay-host: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - toast-host: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - app-shell: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
-- command-palette: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
+- command-palette: rc-actions (Issue 3491): a table registers its row actions for the palette and their chords (core/live-actions), and the table, card and inner-nav menus draw the one Action through shared menu rows with per-platform chord keys
 - controls: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - control-home: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - basalt-provider: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
