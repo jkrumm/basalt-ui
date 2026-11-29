@@ -85,7 +85,8 @@ export const rows: readonly RowDef[] = [
     // 188000 -> 188800 (Issue 3297): 188624 B measured; the sheet's fit before paint and the Peek drawer presentation the shell's pickers reach.
     // 188800 -> 189300 (Issue 3486): 189102 B measured; the drag auto-scroll loop every drag engine registration starts, which the shell's Favorites list reaches.
     // 189300 -> 190900 (Issue 3491): 190651 B measured; the live row actions in the palette and the shortcut list, the palette's exclusive hotkey scope and per-platform key glyphs.
-    ceiling: 190900,
+    // 190900 -> 193300 (Issue 3616): 192839 B measured on the declared @tanstack/react-hotkeys 0.27.4; the section column with its typed footer, the top layout's nav row and tools, and the crumb's built path for a route-target parent.
+    ceiling: 193300,
     measure: () => measureSource(reExportAll({ shell: 'shell/index' })),
   },
   {
@@ -128,6 +129,13 @@ export const raises: Raises = {
     },
   ],
   'shell-subpath': [
+    {
+      from: 190900,
+      to: 193300,
+      consumer:
+        'plan row reach-shell (Issue 3616): a nav item with `sections` opens a second nav column beside the rail with a typed footer, and `layout="top"` draws the same `defineNav` in the header; the playground Forms stop and the /kit/top-layout page use them',
+      repo: 'basalt-ui',
+    },
     {
       from: 189300,
       to: 190900,
