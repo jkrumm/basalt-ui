@@ -44,17 +44,17 @@ function Inline(): ReactElement {
 }
 
 describe('the Heatmap doc names the stable-identity requirement', () => {
-  test('beside getState and tickCols it lists getRow, getCol and getValue', () => {
+  test('beside getState and x.ticks it lists y.value, x.value and value', () => {
     const doc = readFileSync(join(import.meta.dirname, '../../../docs/heatmap.md'), 'utf8')
     const line = doc.split('\n').find((l) => l.includes('need a stable identity')) ?? ''
-    for (const name of ['getRow', 'getCol', 'getValue', 'getState', 'tickCols']) {
+    for (const name of ['y.value', 'x.value', 'value', 'getState', 'x.ticks']) {
       expect(line.includes(name) || doc.includes(`\`${name}\``), name).toBe(true)
     }
     const para = doc.slice(
       doc.indexOf('need a stable identity') - 160,
       doc.indexOf('need a stable identity') + 40,
     )
-    for (const name of ['getRow', 'getCol', 'getValue', 'getState', 'tickCols'])
+    for (const name of ['y.value', 'x.value', 'value', 'getState', 'x.ticks'])
       expect(para, name).toContain(name)
   })
 })
