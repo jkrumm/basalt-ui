@@ -113,7 +113,7 @@ const link = (text: string): HTMLElement => {
 }
 
 /**
- * Clicks a link and says whether the browser would have followed it: the handler under test stops
+ * Clicks a link and says whether the browser would have followed it: the handler under test cancels
  * a click it took, so one that reaches the window unprevented is one it left alone. The window
  * listener then cancels it, so happy-dom does not try to fetch the link.
  */
