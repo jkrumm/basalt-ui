@@ -1,8 +1,9 @@
 /**
  * The assistant composer's lists in real Chrome, mounted as /ref/assistant mounts them (the block over
- * its demo data, under StrictMode as the playground runs): a mention row is picked by a mouse click
- * and by a touch tap and lands in the draft, the `@` button opens the same list, and a model row
- * toggles by click and by tap.
+ * its demo data): a mention row is picked by a mouse click and by a touch tap and lands in the draft,
+ * the `@` button opens the same list, and a model row toggles by click and by tap. The command palette
+ * shares the list engine and was probed by hand in the playground build; it needs the shell's router,
+ * which this fixture does not mount.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { buildComposerMentionDocument } from './composer-mention-build'
