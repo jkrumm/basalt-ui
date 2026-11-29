@@ -89,7 +89,10 @@ layout('the cursor law', () => {
   const POINTER: [string, string][] = [
     ['an enabled button', '[data-testid="button"] button'],
     ['a menu item', '[role="menuitem"]'],
-    ['a tab', '[data-testid="tabs"] [role="tab"]'],
+    ['an unselected tab', '[data-testid="tabs"] [role="tab"][aria-selected="false"]'],
+    ['an unchecked radio', '[data-testid="radios"] [role="radio"][aria-checked="false"]'],
+    ['an unpressed segmented item', '[data-testid="segmented"] [aria-pressed="false"]'],
+    ['the label of a checkbox', '[data-testid="labels"] label:has([role="checkbox"])'],
     ['a select trigger', '[data-testid="select"] [data-slot="select-trigger"]'],
     ['a clickable table row', '[data-testid="table"] tbody tr[data-activatable]'],
     ['a clickable stat card', '[data-testid="stat"] [data-slot="stat-target"]'],
@@ -98,6 +101,22 @@ layout('the cursor law', () => {
     test(`${name} shows a pointer`, async () => {
       const page = await open()
       expect(await cursorOf(page, selector)).toBe('pointer')
+    })
+
+  // A click here changes nothing: the arrow, not the pointer the widget role would give.
+  const ARROW: [string, string][] = [
+    ['the selected tab', '[data-testid="tabs"] [role="tab"][aria-selected="true"]'],
+    ['the checked radio', '[data-testid="radios"] [role="radio"][aria-checked="true"]'],
+    [
+      'the pressed item of a single-choice segmented control',
+      '[data-testid="segmented"] [aria-pressed="true"]',
+    ],
+    ['the label of a text field', '[data-testid="labels"] label[for="cursor-name"]'],
+  ]
+  for (const [name, selector] of ARROW)
+    test(`${name} shows the arrow`, async () => {
+      const page = await open()
+      expect(await cursorOf(page, selector)).toBe('default')
     })
 
   test('a disabled button shows not-allowed', async () => {
