@@ -418,7 +418,7 @@ export function ExprN67Scenario({ shotState, fixture }: ScenarioProps) {
             <DataTable
               table={table}
               height="fill"
-              focusItems={{
+              focus={{
                 focus,
                 holds: (w, d) => d.week === weeks.findIndex((x) => x.id === w.id),
               }}

@@ -142,7 +142,7 @@ export function ExprN04Scenario({ shotState, fixture }: ScenarioProps): ReactEle
             <DataTable
               table={table}
               height="fill"
-              focusItems={{
+              focus={{
                 focus,
                 holds: (row: Row, item: Hour) => item.h >= row.from && item.h <= row.to,
               }}

@@ -58,10 +58,7 @@ export function SitesPanel({
       // cycle-expression-13: DataPanel sizes phone cards at 92 px and a meter card is 108 px, so the body is sized a row past the four the table needs, which leaves a blank band at 1800
       bodySize={{ rows: SITES.length + 2 }}
       body={() => (
-        <DataTable
-          table={table}
-          focusItems={{ focus, holds: (row, cell) => cell.site.id === row.id }}
-        />
+        <DataTable table={table} focus={{ focus, holds: (row, cell) => cell.site.id === row.id }} />
       )}
     />
   )

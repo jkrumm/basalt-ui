@@ -261,7 +261,7 @@ export function ExprN42Scenario({ shotState, fixture }: ScenarioProps) {
           body={() => (
             <DataTable
               table={table}
-              focusItems={{ focus, holds: (row, item) => item.at.getTime() === row.at.getTime() }}
+              focus={{ focus, holds: (row, item) => item.at.getTime() === row.at.getTime() }}
             />
           )}
         />

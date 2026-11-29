@@ -289,7 +289,7 @@ export function ExprN82Scenario({ shotState, fixture }: ScenarioProps) {
                   <DataTable
                     table={figureTable}
                     height="fill"
-                    focusSeries={{ focus, key: (r) => r.key }}
+                    focus={{ focus, series: (r) => r.key }}
                   />
                 )}
               />
@@ -337,7 +337,7 @@ export function ExprN82Scenario({ shotState, fixture }: ScenarioProps) {
               <DataTable
                 table={table}
                 height="fill"
-                focusItems={{ focus, holds: (row, item) => row.key === item.key }}
+                focus={{ focus, holds: (row, item) => row.key === item.key }}
               />
             )}
           />

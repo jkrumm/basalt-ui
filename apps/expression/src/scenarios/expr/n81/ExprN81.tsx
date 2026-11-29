@@ -406,7 +406,7 @@ export function ExprN81Scenario({ shotState, fixture }: ScenarioProps) {
               <DataTable
                 table={table}
                 height="fill"
-                focusItems={{
+                focus={{
                   focus: confidenceFocus,
                   holds: (row, level) => row.level === level.key,
                 }}

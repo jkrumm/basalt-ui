@@ -244,7 +244,7 @@ export function ExprN55Scenario({ shotState, fixture }: ScenarioProps) {
         <TablePanel title="Annotations" subtitle="Unanswered first">
           <DataTable
             table={annotationTable}
-            focusItems={{ focus, holds: (a, r) => a.revision === r.n }}
+            focus={{ focus, holds: (a, r) => a.revision === r.n }}
           />
         </TablePanel>
       </div>

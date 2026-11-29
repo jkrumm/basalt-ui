@@ -199,7 +199,7 @@ export function ExprN38Scenario({ shotState, fixture }: ScenarioProps) {
           empty={items.length === 0 ? EMPTY_LIST : null}
           items={rows}
           bodyRows={BODY_ROWS.find((n) => n >= rows.length) ?? 10}
-          focus={focus}
+          focus={{ focus, id: itemName }}
         />
       </CardGrid>
       {focus.live}

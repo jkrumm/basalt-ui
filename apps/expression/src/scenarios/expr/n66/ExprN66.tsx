@@ -275,7 +275,7 @@ export function ExprN66Scenario({ shotState, fixture }: ScenarioProps) {
             items={rows}
             lines={2}
             bodyRows={17}
-            focus={focus}
+            focus={{ focus, id: (b) => b.id }}
           />
         </div>
       </div>

@@ -7,7 +7,7 @@
  */
 import { useFormat } from 'basalt-ui'
 import { BarList, DataPanel } from 'basalt-ui/cards'
-import type { BarListProps, Delta, Empty, Phase } from 'basalt-ui/cards'
+import type { Delta, Empty, Phase } from 'basalt-ui/cards'
 import { Bars, ChartCard, useChartFocus } from 'basalt-ui/charts'
 import type { BarsSeries, ChartRefLine } from 'basalt-ui/charts'
 import { CardGrid, Page, PageBar } from 'basalt-ui/page'
@@ -96,33 +96,9 @@ export function ExprN41Scenario({ shotState, fixture }: ScenarioProps) {
     },
   })
 
-  // cycle-expression-10: BarList takes an item-grain focus, and its rows (kinds) are the chart's series (first-try models), so this adapter maps a row to the series focus and marks a row whose model fell back in the focused hour.
+  // The kinds are the chart's series (first-try models): a row emphasises its model's line.
   const kindModels = s.kinds.map((row) => FIRST_TRY[row.kind])
   const kindAt = kindModels.findIndex((model) => model === hourFocus.series)
-  const kindFocus: NonNullable<BarListProps['focus']> = {
-    items: s.kinds,
-    index: kindAt === -1 ? null : kindAt,
-    set: (i) => hourFocus.setSeries(i === null ? null : (kindModels[i] ?? null)),
-    item: (i) => {
-      const model = kindModels[i]
-      const base = hourFocus.seriesItem(model ?? '')
-      const fellThisHour =
-        model !== undefined && hourFocus.datum !== null && hourFocus.datum.from[model] > 0
-      return fellThisHour ? { ...base, 'data-focused': '' } : base
-    },
-    step: (key) => {
-      const last = kindModels.length - 1
-      const at = kindAt === -1 ? null : kindAt
-      if (key === 'ArrowDown') return at === null ? 0 : Math.min(last, at + 1)
-      if (key === 'ArrowUp') return at === null ? last : Math.max(0, at - 1)
-      if (key === 'Home') return 0
-      if (key === 'End') return last
-      if (key === 'Escape') return null
-      return undefined
-    },
-    hold: () => undefined,
-    span: [],
-  }
   const kindFocused = s.kinds[kindAt]
 
   const table = useDataTable({
@@ -269,7 +245,10 @@ export function ExprN41Scenario({ shotState, fixture }: ScenarioProps) {
           phase={phase}
           empty={quiet ? EMPTY_KINDS : null}
           bodyRows={4}
-          focus={kindFocus}
+          focus={{
+            focus: hourFocus,
+            series: (row) => FIRST_TRY[row.key as keyof typeof FIRST_TRY],
+          }}
           series={MODELS.map((model) => ({
             key: model,
             label: MODEL_NAMES[model],
@@ -293,7 +272,7 @@ export function ExprN41Scenario({ shotState, fixture }: ScenarioProps) {
             <DataTable
               table={table}
               height="fill"
-              focusSeries={{ focus: hourFocus, key: (row) => row.model }}
+              focus={{ focus: hourFocus, series: (row) => row.model }}
             />
           )}
         />

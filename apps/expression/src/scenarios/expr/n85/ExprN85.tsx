@@ -213,7 +213,7 @@ export function ExprN85Scenario({ shotState, fixture }: ScenarioProps) {
             subtitle="Split by how each ended"
             phase={phase}
             empty={barEmpty}
-            focus={focus}
+            focus={{ focus, id: (r) => r.id }}
             items={items}
             series={LEGEND}
             bodyRows={8}
@@ -237,7 +237,7 @@ export function ExprN85Scenario({ shotState, fixture }: ScenarioProps) {
             body={() => (
               <DataTable
                 table={issueTable}
-                focusItems={{
+                focus={{
                   focus,
                   holds: (issue, row) =>
                     issue.loopId === row.loopId &&

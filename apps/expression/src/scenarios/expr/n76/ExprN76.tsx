@@ -233,7 +233,7 @@ export function ExprN76Scenario({ shotState, fixture }: ScenarioProps) {
                 : null
             }
             bodyRows={4}
-            focus={typeFocus}
+            focus={{ focus: typeFocus, id: (t) => t.type }}
             series={STATES}
             items={snap.types.map((t) => ({
               key: t.type,
@@ -257,7 +257,7 @@ export function ExprN76Scenario({ shotState, fixture }: ScenarioProps) {
               <DataTable
                 table={table}
                 height="fill"
-                focusItems={{ focus: typeFocus, holds: (row, t) => row.type === t.type }}
+                focus={{ focus: typeFocus, holds: (row, t) => row.type === t.type }}
               />
             )}
           />

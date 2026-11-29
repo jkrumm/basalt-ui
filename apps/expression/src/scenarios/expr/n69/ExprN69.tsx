@@ -396,7 +396,7 @@ export function ExprN69Scenario({ shotState, fixture }: ScenarioProps) {
           <DataTable
             table={table}
             height="fill"
-            focusItems={{ focus, holds: (row, cell) => cell.id === row.id }}
+            focus={{ focus, holds: (row, cell) => cell.id === row.id }}
           />
         )}
       />

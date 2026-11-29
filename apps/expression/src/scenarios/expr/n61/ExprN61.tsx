@@ -137,7 +137,7 @@ export function ExprN61Scenario({ shotState, fixture }: ScenarioProps) {
                   value: rows.filter((r) => r.state === s).length,
                 }))
           }
-          focusItems={{ focus, holds: (row, r) => r.state === row.key }}
+          focus={{ focus, holds: (row, r) => r.state === row.key }}
         />
       </CardGrid>
       <DataPanel

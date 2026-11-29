@@ -268,7 +268,7 @@ export function ExprN77Scenario({ shotState, fixture }: ScenarioProps) {
               <DataTable
                 table={table}
                 height="fill"
-                focusItems={{ focus, holds: (row, cell) => cell.app === row.app }}
+                focus={{ focus, holds: (row, cell) => cell.app === row.app }}
               />
             )}
           />
@@ -283,7 +283,7 @@ export function ExprN77Scenario({ shotState, fixture }: ScenarioProps) {
               <DataTable
                 table={flightTable}
                 height="fill"
-                focusItems={{
+                focus={{
                   focus,
                   holds: (job, cell) =>
                     cell.app === job.app && cell.day === job.startedAt.slice(0, 10),

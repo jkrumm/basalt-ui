@@ -206,7 +206,7 @@ export function ExprN29Scenario({ shotState, fixture }: ScenarioProps) {
             series={[{ key: 'untagged', label: 'Untagged spend', color: UNTAGGED }]}
             bodyRows={6}
             format={money}
-            focus={focus}
+            focus={{ focus, id: (m) => m.name }}
           />
         </div>
       </div>

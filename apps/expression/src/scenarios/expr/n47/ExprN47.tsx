@@ -200,7 +200,7 @@ export function ExprN47Scenario({ shotState, fixture }: ScenarioProps) {
             phase={phase}
             empty={emptyState}
             bodyRows={4}
-            focusItems={{ focus, holds: (row, item) => item.group === row.key }}
+            focus={{ focus, holds: (row, item) => item.group === row.key }}
             series={PART_SERIES}
             format={(minutes) => span(minutes * MINUTE_MS)}
             items={timeByGroup.map((g) => ({

@@ -210,7 +210,7 @@ export function ExprN23Scenario({ shotState, fixture }: ScenarioProps): ReactEle
             items={flakyItems}
             format={(value) => `${f.number(value)} min`}
             bodyRows={ROW_TIERS.find((n) => n >= flakyItems.length) ?? 10}
-            focus={focus}
+            focus={{ focus, id: (row) => row.name }}
             phase={phase}
             empty={
               shotState === 'empty'

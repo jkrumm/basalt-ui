@@ -528,7 +528,7 @@ export function ExprN59Scenario({ shotState, fixture }: ScenarioProps) {
             }
             bodySize={{ rows: MACHINE_IDS.length + 1 }}
             body={() => (
-              <DataTable table={table} height="fill" focusSeries={{ focus, key: (r) => r.id }} />
+              <DataTable table={table} height="fill" focus={{ focus, series: (r) => r.id }} />
             )}
           />
         </div>

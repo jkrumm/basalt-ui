@@ -156,7 +156,7 @@ export function ExprN43Scenario({ shotState, fixture }: ScenarioProps) {
               phase={phase}
               bodyRows={7}
               series={LEGEND}
-              focus={focus}
+              focus={{ focus, id: (p) => p.name }}
               items={model.projects.map((p) => ({
                 key: p.name,
                 label: p.name,
@@ -177,7 +177,7 @@ export function ExprN43Scenario({ shotState, fixture }: ScenarioProps) {
               <DataTable
                 table={table}
                 height="fill"
-                focusItems={{ focus, holds: (d, p) => d.project === p.name }}
+                focus={{ focus, holds: (d, p) => d.project === p.name }}
               />
             )}
           />

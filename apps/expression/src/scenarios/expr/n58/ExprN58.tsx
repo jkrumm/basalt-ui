@@ -363,7 +363,7 @@ export function ExprN58Scenario({ shotState, fixture }: ScenarioProps) {
                 <DataTable
                   table={poolTable}
                   height="fill"
-                  focusSeries={{ focus: poolFocus, key: (r) => r.id }}
+                  focus={{ focus: poolFocus, series: (r) => r.id }}
                 />
               )}
             />
@@ -433,9 +433,9 @@ export function ExprN58Scenario({ shotState, fixture }: ScenarioProps) {
                 <DataTable
                   table={sourceTable}
                   height="fill"
-                  focusSeries={{
+                  focus={{
                     focus: sourceFocus,
-                    key: (r) => (r.id === 'review' ? 'review' : 'others'),
+                    series: (r) => (r.id === 'review' ? 'review' : 'others'),
                   }}
                 />
               )}

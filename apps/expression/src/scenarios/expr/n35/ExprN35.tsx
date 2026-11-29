@@ -120,7 +120,7 @@ export function ExprN35Scenario({ shotState, fixture }: ScenarioProps) {
             title="Booked by day"
             subtitle="Accepted events inside working hours"
             phase={phase}
-            focusItems={{ focus, holds: (row, s) => s.day === row.key }}
+            focus={{ focus, holds: (row, s) => s.day === row.key }}
             items={a.days.map((d) => ({
               key: d.key,
               label: d.label,

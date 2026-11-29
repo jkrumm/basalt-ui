@@ -211,7 +211,7 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
           phase={phase}
           empty={empty}
           bodyRows={10}
-          focus={focus}
+          focus={{ focus, id: (c) => c.name }}
           max={grandTotal}
           format={eur}
           items={rows.map((c) =>

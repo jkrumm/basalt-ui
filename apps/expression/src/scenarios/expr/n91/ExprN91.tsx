@@ -306,7 +306,7 @@ export function ExprN91Scenario({ shotState, fixture }: ScenarioProps) {
               { key: 'model', label: KIND_LABEL.model, color: N91_SERIES.model },
               { key: 'unreachable', label: 'Unreachable', color: N91_SERIES.unreachable },
             ]}
-            focusItems={{ focus: entryFocus, holds: (row, e) => e.reason === row.key }}
+            focus={{ focus: entryFocus, holds: (row, e) => e.reason === row.key }}
           />
           <BarList
             title="Bill by cause"
@@ -323,7 +323,7 @@ export function ExprN91Scenario({ shotState, fixture }: ScenarioProps) {
               parts: { [r.key]: r.value },
             }))}
             series={billRows.map((r) => ({ key: r.key, label: r.label, color: r.color }))}
-            focusItems={{ focus: entryFocus, holds: (row, e) => BILL_OF[e.kind] === row.key }}
+            focus={{ focus: entryFocus, holds: (row, e) => BILL_OF[e.kind] === row.key }}
           />
         </div>
         <ChartCard

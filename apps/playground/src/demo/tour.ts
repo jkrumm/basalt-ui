@@ -35,7 +35,7 @@ export const TOUR: Readonly<Record<string, TourStop>> = {
   },
   dashboard: {
     line: 'Bitcoin on a log axis colored by the CBBI, its metrics and cycles on one hover.',
-    parts: 'CartesianChart, RangeNavigator, ChartCard, DataTable focusItems, useChartFocus',
+    parts: 'CartesianChart, RangeNavigator, ChartCard, DataTable focus holds, useChartFocus',
   },
   charts: {
     line: 'A price cycle on a log axis with a window, two charts on one readout, a waterfall, a heat grid.',

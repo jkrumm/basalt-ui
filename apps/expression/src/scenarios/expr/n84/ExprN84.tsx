@@ -310,7 +310,7 @@ export function ExprN84Scenario({ shotState, fixture }: ScenarioProps) {
             body={() => (
               <DataTable
                 table={table}
-                focusItems={{ focus, holds: (row, d) => row.billedOn.includes(d.day) }}
+                focus={{ focus, holds: (row, d) => row.billedOn.includes(d.day) }}
               />
             )}
           />

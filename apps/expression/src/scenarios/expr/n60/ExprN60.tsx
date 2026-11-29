@@ -265,7 +265,7 @@ export function ExprN60Scenario({ shotState, fixture }: ScenarioProps) {
             <DataTable
               table={outageTable}
               height="fill"
-              focusItems={{ focus, holds: (o, s) => s.outageId === o.id }}
+              focus={{ focus, holds: (o, s) => s.outageId === o.id }}
             />
           )}
         />
@@ -280,7 +280,7 @@ export function ExprN60Scenario({ shotState, fixture }: ScenarioProps) {
             <DataTable
               table={dayTable}
               height="fill"
-              focusItems={{ focus, holds: (d, s) => s.dayIndex === Number(d.id.slice(1)) }}
+              focus={{ focus, holds: (d, s) => s.dayIndex === Number(d.id.slice(1)) }}
             />
           )}
         />
