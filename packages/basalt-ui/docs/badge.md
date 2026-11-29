@@ -16,10 +16,12 @@ A tinted word chip for a state: `Draft`, `Overdue`.
 ### `Lozenge`
 
 ```ts
-Lozenge({ tone, className, ...props }: LozengeProps): ReactElement
+Lozenge({ tone, dot, icon: Icon, children, className, ...props }: LozengeProps): ReactElement
   className?: string  // Layout only (`ml-auto`, `absolute -top-1 -right-1`)
   tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null
   children: string  // The word
+  dot?: boolean  // A leading dot in the tone's ink: a state (`● Contacted`)
+  icon?: IconComponent  // A leading glyph at 12 px (`Bell` before `Alert 2.30 ETH`); with `dot` the icon wins
 ```
 
 ### `CountBadge`
