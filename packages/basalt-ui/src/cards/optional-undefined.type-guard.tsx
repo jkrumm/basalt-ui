@@ -4,8 +4,8 @@
  * maybe-value straight, with no conditional spread, and `undefined` means the same as an absent key.
  */
 import type { ReactElement } from 'react'
-import type { CardMenu, Fact, FootFacts } from '../core/phase'
-import type { BoxSlot, ControlsSlot, Delta, IconComponent, MeterSpec, Verdict } from '../core/ports'
+import type { CardMenu, Fact, FootFacts, HeadControls } from '../core/phase'
+import type { BoxSlot, Delta, IconComponent, MeterSpec, Verdict } from '../core/ports'
 import type { StatRow } from './contract'
 import { BarList } from './bar-list'
 import { StatCard } from './stat-card'
@@ -23,7 +23,7 @@ declare const chart: BoxSlot | undefined
 declare const rows: readonly [StatRow, StatRow] | undefined
 declare const axisLabels: readonly [string, string, string] | undefined
 declare const footer: FootFacts | undefined
-declare const controls: ControlsSlot<'widget'> | undefined
+declare const controls: HeadControls | undefined
 declare const menu: CardMenu | undefined
 declare const icon: IconComponent | undefined
 declare const fact: Fact | undefined

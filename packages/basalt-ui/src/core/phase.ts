@@ -1,5 +1,16 @@
 import type { Action } from './action'
-import type { IconComponent, LinkHref, Phase, QueryStateLike } from './ports'
+import type {
+  BoxSlot,
+  ControlHandle,
+  ControlsSlot,
+  Delta,
+  IconComponent,
+  LinkHref,
+  Phase,
+  QueryStateLike,
+  Tone,
+  Verdict,
+} from './ports'
 
 /** A card action: a link or a handler, never both (`CardTarget` in the cards contract). */
 export type CardAction = { label: string } & ({ href: LinkHref } | { onClick: () => void })
@@ -75,14 +86,170 @@ export type LegendEntry = {
    */
   swatch?: 'solid' | 'dashed' | 'dot' | 'ring' | 'bar' | 'hollow'
   failed?: boolean
+  /** The entry's reading, drawn after its label in tabular figures: a count (`Healthy 10`) or a total. */
+  value?: string | number | undefined
+}
+
+/**
+ * A line of facts: one string, or two or more facts the frame joins with the separator dot
+ * (`18 SLOs · 5 exhausted`). The dot is the frame's, never typed into a string.
+ */
+export type FrameFacts = string | readonly [string, ...string[]]
+
+/**
+ * The chip beside a frame's title: a word in a tone, with a leading dot or icon. Data, never a node.
+ *
+ * @example
+ * badge={{ label: 'Alert 2.30 ETH', icon: Bell }}
+ */
+export type FrameBadge = {
+  label: string
+  tone?: Tone | undefined
+  icon?: IconComponent | undefined
+  dot?: boolean | undefined
+}
+
+/**
+ * A frame's headline figure: the value with its unit and delta, the readout line (status and period),
+ * a label above it and a line of small facts under it. `ChartCard`'s `figure` and `CardFigure`.
+ */
+export type FrameFigure = {
+  value: number | string | null
+  unit?: string | undefined
+  delta?: Delta | undefined
+  period?: string | undefined
+  /** The period is a time or an id: drawn in the mono face with tabular numerals. */
+  periodMono?: boolean | undefined
+  status?: Verdict | undefined
+  /** What the value is, above it (`Lowest ask`): a label, never the card's title again. */
+  label?: string | undefined
+  /** Small facts under the figure, joined by the separator dot (`$7,854.63 · Top bid 2.355 ETH`). */
+  facts?: FrameFacts | undefined
 }
 
 /** The header every frame shares. An `undefined` field is an absent one. */
 export type FrameHead = {
   title: string
-  subtitle?: string | undefined
+  /** A context line under the title: a string, or facts joined by the separator dot. */
+  subtitle?: FrameFacts | undefined
   icon?: IconComponent | undefined
   info?: string | undefined
+  /** The chip beside the title. */
+  badge?: FrameBadge | undefined
+}
+
+/** A boolean field handle, the state a header toggle or check reads and writes. */
+export type BooleanHandle = Pick<ControlHandle<boolean>, 'key' | 'use'>
+
+/**
+ * A header button: one `Action` (a handler or a link), drawn with its label, or as an icon alone with
+ * `display: 'icon'` (the label is then its accessible name). One action of a head may be `primary`.
+ */
+export type HeadButton = Action & {
+  kind?: 'button' | undefined
+  display?: 'label' | 'icon' | undefined
+  primary?: boolean | undefined
+}
+
+/** A pressed-state button bound to a boolean handle (`Trend line`, `Compare`). */
+export type HeadToggle = {
+  kind: 'toggle'
+  id: string
+  label: string
+  icon?: IconComponent | undefined
+  handle: BooleanHandle
+}
+
+/** One row of a check menu. */
+export type HeadCheck = { label: string; handle: BooleanHandle }
+
+/** A button that opens a menu of checks, each bound to a boolean handle (a `Display` menu). */
+export type HeadChecks = {
+  kind: 'checks'
+  id: string
+  label: string
+  icon?: IconComponent | undefined
+  items: readonly [HeadCheck, ...HeadCheck[]]
+}
+
+export type HeadAction = HeadButton | HeadToggle | HeadChecks
+
+/**
+ * The header's buttons: one to three. A fourth does not compile. At most one is a toggle and one a
+ * check menu; the dev build asserts both.
+ *
+ * @useWhen a card offers a verb beside its title: Export, New, Alert, a Display menu
+ * @neverWhen the verb acts on a row (a row action) or there are more than three (the rest go in `menu`)
+ * @example
+ * actions={[{ id: 'export', label: 'Export', icon: Download, run: exportRows }, { id: 'new', label: 'New SLO', icon: Plus, primary: true, href: '/slos/new' }]}
+ */
+export type HeadActions = readonly [HeadAction, HeadAction?, HeadAction?]
+
+/**
+ * The header's controls: a card slot of one or two controls. A third does not compile; more filters go
+ * in the toolbar, which is uncapped.
+ */
+export type HeadControls = ControlsSlot<'widget'> & { readonly count: 1 | 2 }
+
+/**
+ * A footer status line: facts joined by the separator dot on the start side, and one fact at the end
+ * (`Showing 18 of 18 · 2 muted` ... `Evaluated 14:20`).
+ */
+export type FootLine = { line: FrameFacts; end?: Fact | undefined }
+
+/** A frame footer: at most two facts, or one status line. */
+export type FrameFooter = FootFacts | FootLine
+
+/**
+ * One stat of a frame's strip: a label, the figure with its unit, a delta and one sub line. It shares
+ * the frame's phase, so it has none of its own.
+ *
+ * @example
+ * { label: 'Spend', value: '$643.6K', sub: '76% of $846K budget' }
+ */
+export type StripStat = {
+  label: string
+  /** `null` prints a muted dash: absent, never zero. */
+  value: number | string | null
+  unit?: string | undefined
+  delta?: Delta | undefined
+  sub?: string | undefined
+  /** The sub line is a time or an id: the mono face with tabular numerals. */
+  subMono?: boolean | undefined
+}
+
+/** A frame's stat strip: two or more stats in one row, hairline-divided, inside the inset. */
+export type FrameStrip = readonly [StripStat, StripStat, ...StripStat[]]
+
+/**
+ * Counted tabs, built by `frameTabs(handle, …)`: the handle's options as line tabs, each with its count.
+ * Opaque, so a handle of any option type fits one frame prop.
+ */
+export type FrameTabs = {
+  readonly kind: 'frame-tabs'
+  readonly label: string
+  readonly options: readonly {
+    readonly value: string
+    readonly label: string
+    readonly count?: number | undefined
+  }[]
+  use(): readonly [string, (value: string) => void]
+}
+
+/**
+ * A chart pane beside a frame's body: its own small head with one button, a legend and a chart box.
+ * From the wide class it sits right of the body; narrower, under it. The page links it to the body's
+ * focus with one `useChartFocus`.
+ *
+ * @example
+ * pane={{ title: 'Budget index', subtitle: ['Ledger write', '-82.3%'], chart: (box) => <CartesianChart … /> }}
+ */
+export type FramePane = {
+  title: string
+  subtitle?: FrameFacts | undefined
+  action?: HeadButton | undefined
+  legend?: readonly LegendEntry[] | undefined
+  chart: BoxSlot
 }
 
 /** The six states `data-phase` prints. */

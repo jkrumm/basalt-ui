@@ -10,7 +10,8 @@ import { dirname, join, resolve } from 'node:path'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
-import type { BoxSlot, ControlsSlot } from '../../core/ports'
+import type { BoxSlot } from '../../core/ports'
+import type { HeadControls } from '../../core/phase'
 import { IntlScope } from '../../core/provider-props'
 import { ChartPlaceholder } from '../state'
 import { useInChartCard } from '../card-context'
@@ -203,7 +204,7 @@ describe('Suspense arm', () => {
 })
 
 describe('anatomy', () => {
-  const controls: ControlsSlot = {
+  const controls: HeadControls = {
     kind: 'controls-slot',
     count: 1,
     render: () => <button>Range</button>,

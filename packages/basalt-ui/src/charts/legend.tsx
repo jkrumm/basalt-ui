@@ -123,6 +123,12 @@ const buttonStyle: CSSProperties = {
   borderRadius: BASALT.radiusCtrl,
 }
 const noteStyle: CSSProperties = { color: CV.axis, flex: 'none' }
+const legendValueStyle: CSSProperties = {
+  color: CV.ink,
+  fontWeight: 600,
+  fontVariantNumeric: 'tabular-nums',
+  flex: 'none',
+}
 const labelStyle: CSSProperties = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }
 
 /**
@@ -431,6 +437,11 @@ export function ChartLegend<T>(props: ChartLegendProps<T>): ReactElement | null 
                 {s.label}
               </span>
               {s.note !== undefined && <span style={noteStyle}>{s.note}</span>}
+              {s.legendValue !== undefined && (
+                <span data-legend-value="" style={legendValueStyle}>
+                  {s.legendValue}
+                </span>
+              )}
               <RampKey s={s} />
             </>
           )

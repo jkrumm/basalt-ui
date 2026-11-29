@@ -1,16 +1,28 @@
 import { useRender } from '@base-ui/react/use-render'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import { isValidElement, useContext, useId } from 'react'
+import { isValidElement, useContext } from 'react'
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from 'react'
 import { HostTitleContext, couldNotLoad } from '../core/could-not-load'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { resolvePhase } from '../core/phase'
-import type { Empty, ErrorKind, FrameState } from '../core/phase'
+import type {
+  CardMenu as CardMenuEntries,
+  Empty,
+  ErrorKind,
+  FrameHead,
+  FrameState,
+  HeadActions,
+  HeadControls,
+} from '../core/phase'
+import { FrameHeadBand } from '../core/frame-head'
+
+export { CardInfo } from '../core/card-info'
+export type { CardInfoProps } from '../core/card-info'
 import { PhaseBoundary } from '../core/phase-boundary'
 import { useRetryOwner } from '../core/retry-owner'
-import type { Box, BoxSlot, IconComponent } from '../core/ports'
+import type { Box, BoxSlot } from '../core/ports'
 
 /**
  * The `Card` cva table: the ringed card surface. `flush` drops the padding so a band sits on the
@@ -21,7 +33,7 @@ import type { Box, BoxSlot, IconComponent } from '../core/ports'
  * cardVariants({ flush: true }) // class string for a non-`Card` element
  */
 export const cardVariants = cva(
-  'flex flex-col overflow-clip rounded-card bg-card text-foreground shadow-card data-popup-open:bg-accent [--card-edge:1rem] @max-regular:[--card-edge:0.75rem] [--card-gutter:calc(var(--radius-card)_-_var(--radius-inset))]',
+  'flex flex-col overflow-clip rounded-card bg-card text-foreground shadow-card data-popup-open:bg-accent [--card-edge:1rem] @max-regular:[--card-edge:0.75rem] [--card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--inset-x:calc(var(--card-edge)_-_var(--card-gutter))] [--region-x:var(--inset-x)]',
   {
     variants: {
       flush: {
@@ -123,111 +135,29 @@ export function IconTile({ className, ...props }: PartProps<'span'>): ReactEleme
   )
 }
 
-/** The CSS-ident-safe form of a `useId` value, for the popover's anchor name. */
-const identOf = (id: string): string => id.replace(/[^\w-]/g, '')
-
-export type CardInfoProps = Omit<ComponentProps<'button'>, 'className' | 'children' | 'type'> & {
-  /** Layout only. */
-  className?: string
-  /** Names the glyph button for assistive tech (`About Shipped`). */
-  label: string
-  /** The definition: one sentence on what the card measures. */
-  children: ReactNode
-}
-
-/**
- * The definition glyph: a button that opens a native popover (`popover` + `popovertarget`), so the
- * browser owns Escape, light dismiss and focus return, and no overlay library enters the closure.
- * Click opens it, never hover.
- *
- * @example
- * <CardInfo label="About Shipped">Merged pull requests in the range.</CardInfo>
- */
-export function CardInfo({ label, children, className, ...props }: CardInfoProps): ReactElement {
-  const id = useId()
-  const anchor = `--card-info-${identOf(id)}`
-  return (
-    <>
-      <button
-        type="button"
-        aria-label={label}
-        {...props}
-        data-slot="card-info"
-        popoverTarget={id}
-        style={{ anchorName: anchor }}
-        className={cn(
-          'relative z-10 inline-flex border-0 bg-transparent p-0 size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-ring after:absolute after:inset-0 pointer-coarse:after:-inset-2.5',
-          className,
-        )}
-      >
-        <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
-          <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M8 7.25v3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          <circle cx="8" cy="5" r="0.9" fill="currentColor" />
-        </svg>
-      </button>
-      <div
-        id={id}
-        popover="auto"
-        tabIndex={-1}
-        style={{ positionAnchor: anchor }}
-        className="w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-inset border-0 outline-none bg-popover p-3 text-xs text-foreground shadow-overlay supports-[position-area:bottom]:m-2 supports-[position-area:bottom]:[position-area:bottom_span-right] supports-[position-area:bottom]:[position-try-fallbacks:flip-inline,flip-block]"
-      >
-        {children}
-      </div>
-    </>
-  )
-}
-
-export type CardBandProps = Omit<PartProps<'div'>, 'title' | 'children'> & {
-  icon?: IconComponent
+export type CardBandProps = Omit<FrameHead, 'title'> & {
   title: string
-  subtitle?: string
-  /** The definition behind the glyph: one sentence on what the card measures. */
-  info?: string
-  /** Trailing controls; a menu or a filter slot. */
-  end?: ReactNode
+  /** One to three header buttons, toggles or a check menu; a fourth does not compile. */
+  actions?: HeadActions | undefined
+  /** One or two controls; a third does not compile. */
+  controls?: HeadControls | undefined
+  /** The card's menu: two or more actions. */
+  menu?: CardMenuEntries | undefined
+  /** Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer. Default true. */
+  contextMenu?: boolean | undefined
 }
 
 /**
- * The header row every frame shares: `icon`, `title`, `subtitle`, `info` and `end` on the card's
- * left edge.
+ * The head every frame shares, for a hand-built card: the icon tile, the title with its definition
+ * glyph and badge, a subtitle of facts, up to three actions, up to two controls and the menu, on the
+ * card's left edge. `StatCard`, `ChartCard` and `DataPanel` draw this same part, so a hand-built frame
+ * reads as a shipped one. Data only: no node, no class.
  *
  * @example
- * <CardBand icon={GitMerge} title="Shipped" subtitle="vs last week" info="Merged pull requests." />
+ * <CardBand icon={GitMerge} title="Shipped" subtitle={['vs last week', '12 repos']} badge={{ label: 'Live', tone: 'good', dot: true }} />
  */
-export function CardBand({
-  icon: Icon,
-  title,
-  subtitle,
-  info,
-  end,
-  className,
-  ...props
-}: CardBandProps): ReactElement {
-  return (
-    <div
-      {...props}
-      data-slot="card-band"
-      className={cn('flex min-w-0 items-center gap-2 px-(--card-edge) py-3', className)}
-    >
-      {Icon !== undefined && (
-        <IconTile>
-          <Icon className="size-icon" aria-hidden="true" />
-        </IconTile>
-      )}
-      <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-center gap-1">
-          <p className="truncate text-sm font-medium text-foreground">{title}</p>
-          {info !== undefined && <CardInfo label={`About ${title}`}>{info}</CardInfo>}
-        </div>
-        {subtitle !== undefined && (
-          <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
-        )}
-      </div>
-      {end !== undefined && <div className="ml-auto flex shrink-0 items-center gap-2">{end}</div>}
-    </div>
-  )
+export function CardBand(props: CardBandProps): ReactElement {
+  return <FrameHeadBand slot="card" {...props} />
 }
 
 // ── Phase ────────────────────────────────────────────────────────────────────────────────────────

@@ -1,22 +1,69 @@
-import { useContext, useLayoutEffect, useRef, useState } from 'react'
+import { useContext, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
 import { HostTitleContext } from '../core/could-not-load'
 import { FrameArmContext } from '../core/frame-arm'
 import { PhaseBoundary } from '../core/phase-boundary'
 import { resolvePhase } from '../core/phase'
 import { cn } from '../core/cn'
-import { useMessages } from '../core/messages/use-messages'
-import { cards } from '../core/messages/cards'
-import { CardMenu } from '../core/card-menu'
-import { Card, CardInfo, CardPhase, IconTile, Inset } from '../ui/card'
-import type { DataPanelProps, LegendEntry } from './contract'
-import {
-  FrameDepthContext,
-  MAX_DEPTH,
-  MAX_INLINE_CONTROLS,
-  useAboutLabel,
-  warnOnce,
-} from './stat-group-shared'
+import { Facts, FrameHeadBand, HeadTool } from '../core/frame-head'
+import { FrameFooterRow, FrameLegend, FrameStripRow, FrameTabsRow } from '../core/frame-regions'
+import type { RegionPhase } from '../core/frame-regions'
+import type { FramePane, FrameState } from '../core/phase'
+import { Card, CardPhase, Inset } from '../ui/card'
+import type { DataPanelProps } from './contract'
+import { FrameDepthContext, MAX_DEPTH, MAX_INLINE_CONTROLS, warnOnce } from './stat-group-shared'
+
+/** The legend row of a card, under its head; `BarList` draws it too. */
+export { FrameLegend as Legend }
+
+/**
+ * The chart pane beside a panel's body: a small head (title, facts, one button), the chart box and
+ * its legend. It shares the panel's phase, so a loading panel draws a loading pane. From the wide
+ * class it fills the body's height right of it, behind a hairline; narrower it sits under the body,
+ * 240 px tall.
+ */
+function Pane({
+  pane,
+  state,
+  phase,
+}: {
+  pane: FramePane
+  state: FrameState
+  phase: RegionPhase
+}): ReactElement {
+  return (
+    <section
+      data-slot="data-panel-pane"
+      aria-label={pane.title}
+      className="-mx-(--region-x) -mb-3 mt-3 flex min-w-0 flex-col gap-2 border-t border-border px-(--region-x) py-3 @wide:my-[calc(var(--spacing)*-3)] @wide:mr-[calc(var(--region-x)*-1)] @wide:ml-0 @wide:border-t-0 @wide:border-l"
+    >
+      <div className="flex min-h-7 min-w-0 items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="m-0 truncate text-sm font-medium text-foreground">{pane.title}</p>
+          {pane.subtitle !== undefined && (
+            <p className="m-0 flex min-w-0 text-xs text-muted-foreground">
+              <Facts facts={pane.subtitle} />
+            </p>
+          )}
+        </div>
+        {pane.action !== undefined && <HeadTool action={pane.action} />}
+      </div>
+      <CardPhase
+        phase={state.phase}
+        empty={state.empty}
+        height="fill"
+        className="@max-wide:h-60 @max-wide:flex-none"
+      >
+        {(box) => (
+          <div className="h-full min-h-0 [&>[data-basalt-chart]]:h-full">{pane.chart(box)}</div>
+        )}
+      </CardPhase>
+      {pane.legend !== undefined && pane.legend.length > 0 && (
+        <FrameLegend entries={pane.legend} phase={phase} inline />
+      )}
+    </section>
+  )
+}
 
 /** The row height a `{ rows }` body is declared in until the table's row token is read: the `:root` default (dense) density, 2rem. */
 const DEFAULT_ROW = 32
@@ -222,114 +269,6 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
   )
 }
 
-const FILL = 'bg-(--swatch-light) dark:bg-(--swatch-dark)'
-const EDGE = 'border-[1.5px] border-(color:--swatch-light) dark:border-(color:--swatch-dark)'
-
-/** The swatch per entry shape, the chart legend's: a line key, a dot, a ring, a square or an open square. */
-const SWATCH: Readonly<Record<NonNullable<LegendEntry['swatch']>, string>> = {
-  solid: cn('size-2 rounded-xs', FILL),
-  dashed:
-    'h-0 w-3 border-t-2 border-dashed border-(color:--swatch-light) dark:border-(color:--swatch-dark)',
-  dot: cn('size-2 rounded-full', FILL),
-  ring: cn('size-2 rounded-full', EDGE),
-  bar: cn('size-2 rounded-xs', FILL),
-  hollow: cn('size-2 rounded-xs', EDGE),
-}
-
-/** The legend row of a card: one swatch and label per entry, under the header. `BarList` draws it too. */
-export function Legend({ entries }: { entries: readonly LegendEntry[] }): ReactElement {
-  const t = useMessages(cards)
-  return (
-    <ul
-      data-slot="data-panel-legend"
-      // The explicit role is deliberate: `list-style: none` makes Safari drop the implicit one.
-      // oxlint-disable-next-line jsx-a11y/no-redundant-roles
-      role="list"
-      className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1 px-(--card-edge) pb-2 text-xs text-muted-foreground"
-    >
-      {entries.map((entry) => (
-        <li key={entry.key} className="flex min-w-0 items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            style={
-              {
-                '--swatch-light': entry.color.light,
-                '--swatch-dark': entry.color.dark,
-              } as CSSProperties
-            }
-            data-swatch={entry.swatch ?? 'solid'}
-            className={cn(
-              'shrink-0',
-              SWATCH[entry.swatch ?? 'solid'],
-              entry.failed === true && 'opacity-40',
-            )}
-          />
-          <span className="truncate">
-            {entry.failed === true ? `${entry.label} (${t('cards.unavailable')})` : entry.label}
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/**
- * The panel header: an icon tile, the title and its definition glyph, a subtitle, the inline controls
- * and the menu, on the card's left edge. Below `@regular` the controls wrap to a second row; they are
- * rendered once, so a bound control is never a CSS twin of itself.
- */
-function PanelHead(
-  props: Pick<
-    DataPanelProps,
-    'title' | 'subtitle' | 'icon' | 'info' | 'controls' | 'menu' | 'contextMenu'
-  >,
-): ReactElement {
-  const { title, subtitle, icon: Icon, info, controls, menu, contextMenu } = props
-  const about = useAboutLabel()
-  return (
-    <div
-      data-slot="card-band"
-      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-(--card-edge) pt-3 pb-2"
-    >
-      {Icon !== undefined && (
-        <IconTile>
-          <Icon className="size-icon" aria-hidden="true" />
-        </IconTile>
-      )}
-      <div className="min-w-0 flex-1">
-        <div className="flex h-5 min-w-0 items-center gap-1">
-          <p className="truncate text-md font-semibold tracking-tight text-foreground">{title}</p>
-          {info !== undefined && (
-            <CardInfo label={about(title)} className="-my-0.5">
-              {info}
-            </CardInfo>
-          )}
-        </div>
-        {subtitle !== undefined && (
-          <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
-        )}
-      </div>
-      {controls !== undefined && (
-        <div
-          data-slot="data-panel-controls"
-          className="order-1 flex w-full flex-wrap items-center gap-2 @regular:order-none @regular:w-auto @regular:shrink-0"
-        >
-          {controls.render()}
-        </div>
-      )}
-      {menu !== undefined && (
-        <div data-slot="data-panel-menu" className="flex shrink-0 items-center">
-          <CardMenu
-            menu={menu}
-            label={`Actions for ${title}`}
-            contextMenu={contextMenu !== false}
-          />
-        </div>
-      )}
-    </div>
-  )
-}
-
 /**
  * The frame for a body that is not a chart: the same header and phase handling as the other cards,
  * around a table, a list or a board. The body is one box slot at the height the required `bodySize`
@@ -368,8 +307,9 @@ function PanelHead(
  * />
  */
 export function DataPanel(props: DataPanelProps): ReactElement {
-  const { title, controls, toolbar, legend } = props
-  const { phase, empty, bodySize, body } = props
+  const { title, controls, toolbar, legend, tabs, strip, pane, footer } = props
+  const { phase, empty, bodySize, body, legendAt = 'head' } = props
+  const bodyId = useId()
   const depth = useContext(FrameDepthContext)
   if (controls !== undefined && controls.count > MAX_INLINE_CONTROLS) {
     warnOnce(
@@ -401,6 +341,15 @@ export function DataPanel(props: DataPanelProps): ReactElement {
   // until a table has been measured (the phases of one panel stay one height). A CSS floor on the frame,
   // not a measured width: the server render and the browser draw the same height.
   const cardsFloor = 'rows' in bodySize && !measured
+  const regionPhase: RegionPhase =
+    resolved.tag === 'loading' || resolved.tag === 'error' || resolved.tag === 'empty'
+      ? resolved.tag
+      : 'other'
+  const hasRegions = tabs !== undefined || strip !== undefined || toolbar !== undefined
+  const legendRow =
+    legend !== undefined && legend.length > 0 ? (
+      <FrameLegend entries={legend} phase={regionPhase} inline={legendAt === 'foot'} />
+    ) : undefined
   const arm = resolved.tag === 'empty' || resolved.tag === 'error' ? resolved : undefined
   const claimed = arm !== undefined && claims > 0
   return (
@@ -417,70 +366,116 @@ export function DataPanel(props: DataPanelProps): ReactElement {
       }
     >
       <Card flush className="h-full">
-        <PanelHead {...props} />
-        {toolbar !== undefined && (
-          <div
-            data-slot="data-panel-toolbar"
-            className="flex flex-wrap items-center gap-2 px-(--card-edge) pb-2"
-          >
-            {toolbar.render()}
-          </div>
-        )}
-        {legend !== undefined && legend.length > 0 && <Legend entries={legend} />}
+        <FrameHeadBand
+          slot="data-panel"
+          title={title}
+          subtitle={props.subtitle}
+          icon={props.icon}
+          info={props.info}
+          badge={props.badge}
+          actions={props.actions}
+          controls={controls}
+          menu={props.menu}
+          contextMenu={props.contextMenu}
+        />
+        {legendAt === 'head' && legendRow}
         <Inset ref={insetRef} className="flex grow flex-col">
-          <HostTitleContext.Provider value={title}>
-            <FrameDepthContext.Provider value={depth + 1}>
-              {!claimed && (
-                <CardPhase
-                  phase={phase}
-                  empty={empty}
-                  height={boxHeight}
-                  style={
-                    fit === undefined && 'rows' in bodySize
-                      ? { height: rowsHeightCss(bodySize.rows) }
-                      : undefined
-                  }
-                  className={cn(
-                    'grow',
-                    fit === undefined && 'rows' in bodySize && 'min-h-24',
-                    cardsFloor && '@max-regular:min-h-(--panel-cards)',
-                  )}
-                  skeleton={<PanelSkeleton size={bodySize} />}
-                >
-                  {(box) => (
-                    <div
-                      data-slot="data-panel-rows"
-                      className="h-full overflow-clip [&[data-fill]_[data-slot=table-root]]:h-full [&[data-fill]_[data-slot=table-scroller]]:h-full [&[data-fill]_table]:h-full"
-                      style={fit === undefined || fills ? undefined : { height: fit }}
-                    >
-                      {body(box)}
-                    </div>
-                  )}
-                </CardPhase>
-              )}
-              {arm !== undefined && (
-                // A table in the body draws the arm itself under its column header row (claim); the
-                // body is no table when nothing claims, and stays hidden behind the frame's own arm.
-                <div
-                  hidden={!claimed}
-                  data-slot={claimed ? 'card-phase' : undefined}
-                  data-phase={claimed ? arm.tag : undefined}
-                  style={claimed ? { height: boxHeight } : undefined}
-                  className={cn(
-                    'relative min-w-0 shrink-0 overflow-clip',
-                    cardsFloor && '@max-regular:min-h-(--panel-cards)',
-                  )}
-                >
-                  <FrameArmContext.Provider value={{ arm, height: boxHeight, claim }}>
-                    <PhaseBoundary fallback={() => null}>
-                      <ArmBody body={body} height={boxHeight} />
-                    </PhaseBoundary>
-                  </FrameArmContext.Provider>
+          {hasRegions && (
+            <div className="-mx-(--region-x) -mt-3 mb-3 flex flex-col">
+              {tabs !== undefined && (
+                <div className="border-b border-border">
+                  <FrameTabsRow tabs={tabs} phase={regionPhase} controls={bodyId} />
                 </div>
               )}
-            </FrameDepthContext.Provider>
-          </HostTitleContext.Provider>
+              {strip !== undefined && (
+                <div className="border-b border-border">
+                  <FrameStripRow stats={strip} phase={regionPhase} />
+                </div>
+              )}
+              {toolbar !== undefined && (
+                <div
+                  data-slot="data-panel-toolbar"
+                  className="flex flex-wrap items-center gap-2 border-b border-border px-(--region-x) py-2"
+                >
+                  {toolbar.render()}
+                </div>
+              )}
+            </div>
+          )}
+          <div
+            id={bodyId}
+            data-slot={pane === undefined ? undefined : 'data-panel-split'}
+            className={cn(
+              'flex min-w-0 grow flex-col',
+              pane !== undefined &&
+                '@wide:grid @wide:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @wide:gap-x-(--region-x)',
+            )}
+          >
+            <div className="flex min-w-0 grow flex-col">
+              <HostTitleContext.Provider value={title}>
+                <FrameDepthContext.Provider value={depth + 1}>
+                  {!claimed && (
+                    <CardPhase
+                      phase={phase}
+                      empty={empty}
+                      height={boxHeight}
+                      style={
+                        fit === undefined && 'rows' in bodySize
+                          ? { height: rowsHeightCss(bodySize.rows) }
+                          : undefined
+                      }
+                      className={cn(
+                        'grow',
+                        fit === undefined && 'rows' in bodySize && 'min-h-24',
+                        cardsFloor && '@max-regular:min-h-(--panel-cards)',
+                      )}
+                      skeleton={<PanelSkeleton size={bodySize} />}
+                    >
+                      {(box) => (
+                        <div
+                          data-slot="data-panel-rows"
+                          className="h-full overflow-clip [&[data-fill]_[data-slot=table-root]]:h-full [&[data-fill]_[data-slot=table-scroller]]:h-full [&[data-fill]_table]:h-full"
+                          style={fit === undefined || fills ? undefined : { height: fit }}
+                        >
+                          {body(box)}
+                        </div>
+                      )}
+                    </CardPhase>
+                  )}
+                  {arm !== undefined && (
+                    // A table in the body draws the arm itself under its column header row (claim); the
+                    // body is no table when nothing claims, and stays hidden behind the frame's own arm.
+                    <div
+                      hidden={!claimed}
+                      data-slot={claimed ? 'card-phase' : undefined}
+                      data-phase={claimed ? arm.tag : undefined}
+                      style={claimed ? { height: boxHeight } : undefined}
+                      className={cn(
+                        'relative min-w-0 shrink-0 overflow-clip',
+                        cardsFloor && '@max-regular:min-h-(--panel-cards)',
+                      )}
+                    >
+                      <FrameArmContext.Provider value={{ arm, height: boxHeight, claim }}>
+                        <PhaseBoundary fallback={() => null}>
+                          <ArmBody body={body} height={boxHeight} />
+                        </PhaseBoundary>
+                      </FrameArmContext.Provider>
+                    </div>
+                  )}
+                </FrameDepthContext.Provider>
+              </HostTitleContext.Provider>
+            </div>
+            {pane !== undefined && (
+              <Pane pane={pane} state={{ phase, empty }} phase={regionPhase} />
+            )}
+          </div>
         </Inset>
+        <FrameFooterRow
+          slot="data-panel"
+          footer={footer}
+          phase={regionPhase}
+          legend={legendAt === 'foot' ? legendRow : undefined}
+        />
       </Card>
     </div>
   )

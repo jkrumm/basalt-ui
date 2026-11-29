@@ -29,6 +29,7 @@ export const FILTER_SLOT_CUSTOM = 'filterSlot.custom'
 
 /** A slot made by `filterSlot.custom`: a `ControlsSlot` that says it is an escape. */
 export type CustomControlsSlot = ControlsSlot & {
+  readonly count: 1
   readonly escape: typeof FILTER_SLOT_CUSTOM
   readonly handles: readonly { readonly key: string }[]
 }
@@ -187,11 +188,19 @@ export type FilterSlotOptions = {
  * @example
  * <PageBar controls={filterSlot([spec(overview.field.q, 'Search')])} />
  */
-export function filterSlot<Scope extends FilterScope>(
+export function filterSlot<
+  Scope extends FilterScope,
   // oxlint-disable-next-line typescript/no-explicit-any -- the concept's `FilterSpec<any>[]`: handles of different `T` share one list
-  specs: readonly FilterSpec<any, Scope>[],
+  const S extends readonly FilterSpec<any, Scope>[],
+>(
+  // oxlint-disable-next-line typescript/no-explicit-any -- as above; the intersection lets the specs name the scope
+  specs: S & readonly FilterSpec<any, Scope>[],
   options: FilterSlotOptions = {},
-): ControlsSlot<Scope> & { readonly handles: readonly { readonly key: string }[] } {
+): ControlsSlot<Scope> & {
+  /** The number of specs, typed as the list's length, so a card head can hold one or two. */
+  readonly count: S['length']
+  readonly handles: readonly { readonly key: string }[]
+} {
   return {
     kind: 'controls-slot',
     count: specs.length,

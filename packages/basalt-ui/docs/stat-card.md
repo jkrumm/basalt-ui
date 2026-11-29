@@ -24,9 +24,10 @@ StatCard(props: StatCardProps): ReactElement
   href?: LinkHref
   onClick?: () => void
   title: string
-  subtitle?: string
+  subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
   info?: string
+  badge?: FrameBadge  // The chip beside the title
   phase?: Phase | QueryStateLike
   empty?: Empty | null
   value: string | number | null  // `null` renders a muted dash: absent, never zero
@@ -38,15 +39,14 @@ StatCard(props: StatCardProps): ReactElement
   chart?: BoxSlot  // Called only in `ready` and `stale`, in a fixed clipping box of `height` (72 px: plot 56 + label row 16)
   height?: number  // The chart box's height in px, default 72
   axisLabels?: readonly [string, string, string]  // The three labels under the chart (start, middle, end), drawn in the 16 px row so the slot draws the plot alone
-  footer?: FootFacts
-  controls?: ControlsSlot<"widget">
+  footer?: FrameFooter  // Two facts, or a status line with one fact at its end
+  controls?: HeadControls  // One or two controls; a third does not compile
+  actions?: HeadActions  // One to three header buttons, toggles or a check menu; a fourth does not compile
   menu?: CardMenu
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer
 ```
 
-`CardMenu`, `Delta`, `Empty`, `FootFacts`, `Phase`, `QueryStateLike`, `StatCardProps`, `Verdict` import from `basalt-ui/cards`: `import type { CardMenu, Delta, Empty, FootFacts, Phase, QueryStateLike, StatCardProps, Verdict } from 'basalt-ui/cards'`.
-
-`ControlsSlot` import from `basalt-ui/controls`: `import type { ControlsSlot } from 'basalt-ui/controls'`.
+`CardMenu`, `Delta`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFooter`, `HeadActions`, `HeadControls`, `Phase`, `QueryStateLike`, `StatCardProps`, `Verdict` import from `basalt-ui/cards`: `import type { CardMenu, Delta, Empty, FrameBadge, FrameFacts, FrameFooter, HeadActions, HeadControls, Phase, QueryStateLike, StatCardProps, Verdict } from 'basalt-ui/cards'`.
 
 `BoxSlot`, `IconComponent`, `LinkHref` import from `basalt-ui`: `import type { BoxSlot, IconComponent, LinkHref } from 'basalt-ui'`.
 

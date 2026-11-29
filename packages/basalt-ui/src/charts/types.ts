@@ -70,6 +70,8 @@ export type ChartSeries<T> = {
   parent?: string | undefined
   /** A short qualifier after the label in the legend and the tooltip row, in muted text. */
   note?: string | undefined
+  /** A legend-only reading after the label (a count or a total), in the ink with tabular figures. */
+  legendValue?: string | undefined
   /** Per-series tooltip value format; receives the datum so a row can read more than the value. */
   formatValue?: ((v: number, d: T) => string) | undefined
   /** Bars: a value label per bar (`true` writes `formatValue`, else the y axis format), see `Series.values`. */

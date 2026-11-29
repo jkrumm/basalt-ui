@@ -19,7 +19,7 @@ several specs adds `Reset all`. No specs, nothing drawn. The slot keeps its spec
 ## Signature
 
 ```ts
-filterSlot<Scope extends FilterScope>(specs: readonly FilterSpec<any, Scope>[], options?: FilterSlotOptions): ControlsSlot<Scope> & { readonly handles: readonly { readonly key: string; }[]; }
+filterSlot<Scope extends FilterScope, const S extends readonly FilterSpec<any, Scope>[]>(specs: S & readonly FilterSpec<any, Scope>[], options?: FilterSlotOptions): ControlsSlot<Scope> & { readonly count: S["length"]; readonly handles: readonly { readonly key: string; }[]; }
 ```
 
 `ControlsSlot`, `FilterScope`, `FilterSpec` import from `basalt-ui/controls`: `import type { ControlsSlot, FilterScope, FilterSpec } from 'basalt-ui/controls'`.

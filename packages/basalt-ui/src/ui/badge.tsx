@@ -2,7 +2,7 @@ import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import type { ComponentProps, ReactElement } from 'react'
 import { cn } from '../core/cn'
-import type { Delta } from '../core/ports'
+import type { Delta, IconComponent, Tone } from '../core/ports'
 
 /**
  * The `Lozenge` cva table: a tinted word chip. `tone` is the closed verdict vocabulary; the tint is
@@ -82,7 +82,20 @@ export type LozengeProps = BadgeProps<'span'> &
   VariantProps<typeof lozengeVariants> & {
     /** The word. A lozenge never carries color alone. */
     children: string
+    /** A leading dot in the tone's ink: a state (`● Contacted`). */
+    dot?: boolean | undefined
+    /** A leading glyph at 12 px (`Bell` before `Alert 2.30 ETH`); with `dot` the icon wins. */
+    icon?: IconComponent | undefined
   }
+
+const LOZENGE_DOT: Record<Tone, string> = {
+  neutral: 'bg-muted-foreground',
+  accent: 'bg-brand',
+  good: 'bg-good',
+  warn: 'bg-warn',
+  bad: 'bg-bad',
+  info: 'bg-info',
+}
 
 /**
  * A tinted word chip for a state: `Draft`, `Overdue`.
@@ -92,10 +105,31 @@ export type LozengeProps = BadgeProps<'span'> &
  *
  * @example
  * <Lozenge tone="warn">Overdue</Lozenge>
+ * <Lozenge tone="good" dot>Contacted</Lozenge>
+ * <Lozenge icon={Bell}>Alert 2.30 ETH</Lozenge>
  */
-export function Lozenge({ tone, className, ...props }: LozengeProps): ReactElement {
+export function Lozenge({
+  tone,
+  dot,
+  icon: Icon,
+  children,
+  className,
+  ...props
+}: LozengeProps): ReactElement {
   return (
-    <span {...props} data-slot="lozenge" className={cn(lozengeVariants({ tone }), className)} />
+    <span {...props} data-slot="lozenge" className={cn(lozengeVariants({ tone }), className)}>
+      {Icon !== undefined ? (
+        <Icon className="size-3 shrink-0" aria-hidden="true" />
+      ) : (
+        dot === true && (
+          <span
+            aria-hidden="true"
+            className={cn('size-1.5 shrink-0 rounded-full', LOZENGE_DOT[tone ?? 'neutral'])}
+          />
+        )
+      )}
+      {children}
+    </span>
   )
 }
 

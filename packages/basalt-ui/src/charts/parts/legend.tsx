@@ -15,6 +15,7 @@ import type { ChartSeries } from '../types'
 import { cssColor } from './cartesian-adapt'
 
 const none = (): void => {}
+const NUMBER = new Intl.NumberFormat('en')
 const empty: ReadonlySet<string> = new Set()
 
 export type LegendProps = {
@@ -50,6 +51,10 @@ function asSeries(entry: LegendEntry, unavailable: string): ChartSeries<never> {
     mark: SWATCH_MARK[entry.swatch ?? 'solid'],
     ...(entry.swatch === 'dashed' && { dash: 'dashed' as const }),
     ...(entry.failed === true && { note: unavailable }),
+    ...(entry.value !== undefined &&
+      entry.failed !== true && {
+        legendValue: typeof entry.value === 'number' ? NUMBER.format(entry.value) : entry.value,
+      }),
   }
 }
 

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { StatCard } from '../../../src/cards/stat-card'
 import type { StatCardProps } from '../../../src/cards/contract'
-import type { ControlsSlot } from '../../../src/core/ports'
+import type { HeadControls } from '../../../src/core/phase'
 
 const GLYPH = (props: { className?: string }): ReactElement => (
   <svg viewBox="0 0 16 16" className={props.className} fill="none" aria-hidden="true">
@@ -11,7 +11,7 @@ const GLYPH = (props: { className?: string }): ReactElement => (
   </svg>
 )
 
-const RANGE: ControlsSlot = {
+const RANGE: HeadControls = {
   kind: 'controls-slot',
   count: 1,
   render: () => (

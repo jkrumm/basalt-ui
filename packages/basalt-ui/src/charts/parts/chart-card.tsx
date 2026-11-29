@@ -1,20 +1,25 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import type { Action } from '../../core/action'
 import { cn } from '../../core/cn'
+import { FigureRow } from '../../core/frame-figure'
+import { FrameHeadBand } from '../../core/frame-head'
+import { FrameFooterRow, FrameStripRow, FrameTabsRow } from '../../core/frame-regions'
+import type { RegionPhase } from '../../core/frame-regions'
+import { charts as chartsMessages } from '../../core/messages/charts'
+import { useMessages } from '../../core/messages/use-messages'
 import { resolveFrame } from '../../core/phase'
-import type { Fact, FootFacts, ResolvedPhase } from '../../core/phase'
-import type { Box, Verdict } from '../../core/ports'
-import { DeltaBadge } from '../../ui/badge'
+import type { Fact, FootFacts, FrameFooter, ResolvedPhase } from '../../core/phase'
+import type { Box, BoxSlot } from '../../core/ports'
 import { CardHiddenContext, ChartCardContext } from '../card-context'
+import { downloadCsv } from '../csv'
 import { isolatedKeys, toggledKeys } from '../legend'
 import type { ChartCardProps, ChartFigure } from '../contract'
 import { INITIAL_WIDTH, ServerFrameContext } from '../sizing'
 import type { ServerFrame } from '../sizing'
-import { Footer, formatValue, Head, PhaseBox, SURFACE } from './chart-card-frame'
+import { PhaseBox, SURFACE } from './chart-card-frame'
 import { ChartPanes, panesFloorPx } from './chart-panes'
 import { Legend } from './legend'
-
-const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
 
 /**
  * The chart box height, a CSS class by the card's own width, so the server HTML, the first paint
@@ -49,155 +54,13 @@ export const SERVER_FRAME: Record<keyof typeof BOX, ServerFrame> = {
   fill: { width: INITIAL_WIDTH - 2 * CARD_EDGE_PX },
 }
 
-const DOT: Record<Verdict['tone'], string> = {
-  good: 'bg-good',
-  warn: 'bg-warn',
-  bad: 'bg-bad',
-  info: 'bg-info',
-  accent: 'bg-brand',
-  neutral: 'bg-muted-foreground',
-}
-
-/** A time or an id: the mono face with tabular numerals (`data-monospace` drops its ligatures). */
-const MONO = 'font-mono tabular-nums'
-/** A figure longer than this steps down a size where the card is narrower than `regular`. */
-const LONG_FIGURE = 10
-/**
- * The readout line: the status and the period, the one place in the figure row a hover may change.
- * Its box takes the rest of the row from `regular` up and a line of its own, one line tall even while
- * empty, below it, so the text inside changes and never the box: owner review 2 saw a headline that
- * followed the focus resize the whole card on every datum. The headline (value, unit, delta) is the
- * answer and stays; a readout that follows focus goes here or in the tooltip.
- */
-const READOUT_BOX =
-  'flex min-w-0 flex-1 items-center gap-2 text-xs leading-4 tabular-nums @max-regular:h-4 @max-regular:basis-full'
-/** The period inside the readout line: one line that truncates. */
-const PERIOD_TEXT = 'min-w-0 truncate'
-
-/**
- * The period's place while the card loads, is empty or failed. With the text declared (a static
- * period, or the ready frame's last one) it holds that text, drawn through `content: attr()` so it is
- * neither read nor selectable; with none (`''`) the readout line's own box holds the line. A loading
- * card draws it as a bar, the others blank.
- */
-function PeriodHold({
-  period,
-  mono,
-  loading,
-}: {
-  period: string
-  mono: boolean
-  loading: boolean
-}): ReactElement | null {
-  if (period === '')
-    return loading ? <div className={cn(BAR, 'hidden h-3 w-32 @max-regular:block')} /> : null
-  return (
-    <span
-      data-slot="chart-period-hold"
-      data-hold={period}
-      className={cn(
-        PERIOD_TEXT,
-        'select-none after:content-[attr(data-hold)]',
-        mono && MONO,
-        loading ? cn(BAR, 'w-fit text-transparent') : 'invisible',
-      )}
-    />
-  )
-}
-
-function FigureRow({
-  figure,
-  loading,
-  failed,
-  blank = failed,
-}: {
-  figure: ChartFigure
-  loading: boolean
-  failed: boolean
-  /** An empty or failed card has no figure to stand behind: the row holds its ready height and says nothing. */
-  blank?: boolean
-}): ReactElement {
-  const { value, unit, delta, period, periodMono, status } = figure
-  const text = failed ? null : formatValue(value)
-  const held = loading || blank
-  return (
-    <div
-      data-slot="chart-figure"
-      className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-0.5 @regular:flex-nowrap"
-    >
-      {/* The figure line has one height in every phase; the readout line joins it from `regular` up and takes the line under it below. */}
-      <div className="flex h-9 max-w-full min-w-0 items-center gap-2">
-        {loading ? (
-          <>
-            <div aria-hidden="true" className={cn(BAR, 'h-7 w-24')} />
-            <div aria-hidden="true" className={cn(BAR, 'h-6 w-14 rounded-full')} />
-          </>
-        ) : blank ? null : (
-          <>
-            <span
-              className={cn(
-                'min-w-0 truncate text-display font-semibold tabular-nums',
-                (text?.length ?? 0) + (unit?.length ?? 0) > LONG_FIGURE && '@max-regular:text-lg',
-                text === null && 'text-muted-foreground',
-              )}
-            >
-              {text ?? '–'}
-              {text !== null && unit !== undefined && (
-                <span className="ml-1 text-xs font-normal text-muted-foreground">{unit}</span>
-              )}
-            </span>
-            {!failed && delta !== undefined && (
-              <DeltaBadge
-                value={delta.value}
-                polarity={delta.polarity}
-                {...(delta.label !== undefined && { label: delta.label })}
-              />
-            )}
-          </>
-        )}
-      </div>
-      {period !== undefined && (
-        <div
-          data-slot="chart-readout"
-          aria-hidden={held ? 'true' : undefined}
-          className={READOUT_BOX}
-        >
-          {held ? (
-            <PeriodHold period={period} mono={periodMono === true} loading={loading} />
-          ) : (
-            <>
-              {status !== undefined && (
-                <span
-                  data-slot="chart-status"
-                  data-tone={status.tone}
-                  className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn('size-1.5 rounded-full', DOT[status.tone])}
-                  />
-                  {status.label}
-                </span>
-              )}
-              <span
-                data-monospace={periodMono === true ? '' : undefined}
-                className={cn(PERIOD_TEXT, 'text-muted-foreground', periodMono === true && MONO)}
-              >
-                {period}
-              </span>
-            </>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
 /** The slots a ready frame declared, without their values: what a loading, empty or failed frame holds. */
-type DeclaredSlots = { figure: ChartFigure | undefined; footer: FootFacts | undefined }
+type DeclaredSlots = { figure: ChartFigure | undefined; footer: FrameFooter | undefined }
 
-const factsOf = (facts: FootFacts | undefined): Fact[] =>
-  (facts ?? []).flatMap((fact) => (fact ? [fact] : []))
+const isFacts = (footer: FrameFooter | undefined): footer is FootFacts => Array.isArray(footer)
+
+const factsOf = (facts: FrameFooter | undefined): Fact[] =>
+  isFacts(facts) ? facts.flatMap((fact) => (fact ? [fact] : [])) : []
 
 function declaredSlots({
   figure,
@@ -212,8 +75,19 @@ function declaredSlots({
             value: null,
             ...(figure.period !== undefined && { period: figure.period }),
             ...(figure.periodMono === true && { periodMono: true }),
+            ...(figure.label !== undefined && { label: figure.label }),
+            ...(figure.facts !== undefined && { facts: figure.facts }),
           },
-    footer: labels.length === 0 ? undefined : (labels as unknown as FootFacts),
+    footer: isFacts(footer)
+      ? labels.length === 0
+        ? undefined
+        : (labels as unknown as FootFacts)
+      : footer === undefined
+        ? undefined
+        : {
+            line: '',
+            ...(footer.end !== undefined && { end: { label: footer.end.label, value: '' } }),
+          },
   }
 }
 
@@ -222,6 +96,9 @@ const sameSlots = (a: DeclaredSlots | undefined, b: DeclaredSlots): boolean =>
   (a.figure === undefined) === (b.figure === undefined) &&
   a.figure?.period === b.figure?.period &&
   a.figure?.periodMono === b.figure?.periodMono &&
+  a.figure?.label === b.figure?.label &&
+  (a.figure?.facts === undefined) === (b.figure?.facts === undefined) &&
+  isFacts(a.footer) === isFacts(b.footer) &&
   factsOf(a.footer)
     .map((f) => f.label)
     .join('\n') ===
@@ -248,6 +125,79 @@ function withPeriodHold(
     period: kept,
     ...(held?.figure?.periodMono === true && { periodMono: true }),
   }
+}
+
+const EXPAND_GLYPH = 'M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9'
+
+/**
+ * The expand button and its dialog: the same chart slot, called again in a native `dialog` at the
+ * window's height (charts reach no Base UI; the browser owns the focus trap, Escape and the return of
+ * focus). It is live only while the card can draw its chart.
+ */
+function ChartExpand({
+  title,
+  chart,
+  phase,
+}: {
+  title: string | undefined
+  chart: BoxSlot | undefined
+  phase: 'ready' | 'stale' | undefined
+}): ReactElement {
+  const t = useMessages(chartsMessages)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [open, setOpen] = useState(false)
+  const label = `${t('charts.expand')}${title === undefined ? '' : ` ${title}`}`
+  return (
+    <>
+      <button
+        type="button"
+        data-slot="chart-expand"
+        aria-label={label}
+        title={label}
+        disabled={phase === undefined || chart === undefined}
+        onClick={() => {
+          setOpen(true)
+          dialog.current?.showModal()
+        }}
+        className="relative inline-flex size-7 shrink-0 items-center justify-center rounded-ctrl border-0 bg-secondary p-0 text-muted-foreground shadow-raised hover:text-foreground focus-ring forced-colors:border forced-colors:border-current after:absolute after:inset-0 pointer-coarse:after:-inset-2 disabled:pointer-events-none disabled:opacity-50"
+      >
+        <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
+          <path
+            d={EXPAND_GLYPH}
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+      <dialog
+        ref={dialog}
+        data-slot="chart-expand-dialog"
+        aria-label={title}
+        onClose={() => setOpen(false)}
+        className="m-auto w-[min(72rem,calc(100vw-2rem))] max-w-none rounded-card border-0 bg-card p-0 text-foreground shadow-overlay backdrop:bg-foreground/40"
+      >
+        <div className="@container flex h-[min(48rem,calc(100dvh-4rem))] flex-col">
+          <div className="flex items-center gap-2 px-(--card-edge) pt-3 pb-2 [--card-edge:1rem]">
+            <p className="m-0 min-w-0 flex-1 truncate text-md font-semibold tracking-tight">
+              {title}
+            </p>
+            <button
+              type="button"
+              onClick={() => dialog.current?.close()}
+              className="relative inline-flex h-7 shrink-0 items-center rounded-ctrl border-0 bg-secondary px-2.5 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring"
+            >
+              {t('charts.close')}
+            </button>
+          </div>
+          <div className="mx-1 mb-1 flex min-h-0 flex-1 flex-col rounded-inset bg-inset p-3 [&>[data-basalt-chart]]:h-full">
+            {open && chart !== undefined && phase !== undefined && chart({ height: 'fill', phase })}
+          </div>
+        </div>
+      </dialog>
+    </>
+  )
 }
 
 /**
@@ -318,7 +268,14 @@ export function ChartCard(props: ChartCardProps): ReactElement {
     panes,
     bleed = false,
     flat = false,
+    actions,
+    tabs,
+    strip,
+    legendAt = 'head',
+    expand = false,
+    csv,
   } = props
+  const t = useMessages(chartsMessages)
   const chart =
     panes === undefined
       ? props.chart
@@ -349,6 +306,33 @@ export function ChartCard(props: ChartCardProps): ReactElement {
   const entries = legend ?? []
   const interactive = entries.length >= 2
   const legendKeys = entries.map((e) => e.key)
+  const legendRow =
+    entries.length === 0 ? null : (
+      <Legend
+        entries={entries}
+        hidden={hidden}
+        {...(interactive && {
+          onToggle: (key: string) => setHidden((prev) => toggledKeys(prev, key)),
+          onIsolate: (key: string) => setHidden((prev) => isolatedKeys(prev, key, legendKeys)),
+        })}
+      />
+    )
+  const regionPhase: RegionPhase =
+    effective.tag === 'loading' || effective.tag === 'error' || effective.tag === 'empty'
+      ? effective.tag
+      : 'other'
+  // The CSV entry joins the card's menu; it is live only while the card draws its data.
+  const csvEntry: Action | undefined =
+    csv === undefined
+      ? undefined
+      : {
+          id: 'chart-csv',
+          label: t('charts.csv'),
+          enabled: () => effective.body,
+          run: () => downloadCsv(csv),
+        }
+  const menuWith: readonly Action[] | undefined =
+    csvEntry === undefined ? menu : [...(menu ?? []), csvEntry]
   return (
     <ChartCardContext value={true}>
       <CardHiddenContext value={hidden}>
@@ -364,14 +348,28 @@ export function ChartCard(props: ChartCardProps): ReactElement {
             data-phase={effective.tag}
             className={cn(SURFACE, 'relative h-full')}
           >
-            <Head
+            <FrameHeadBand
+              slot="chart"
               title={props.title}
               subtitle={props.subtitle}
               icon={props.icon}
               info={props.info}
+              badge={props.badge}
+              actions={actions}
               controls={controls}
-              menu={menu}
+              menu={menuWith}
               contextMenu={contextMenu}
+              tools={
+                expand ? (
+                  <ChartExpand
+                    title={props.title}
+                    chart={chart}
+                    phase={
+                      effective.body ? (effective.tag === 'stale' ? 'stale' : 'ready') : undefined
+                    }
+                  />
+                ) : undefined
+              }
             />
             <div
               data-slot="inset"
@@ -387,8 +385,14 @@ export function ChartCard(props: ChartCardProps): ReactElement {
                   ? 'px-(--card-edge)'
                   : 'mx-(--card-gutter) rounded-inset px-[calc(var(--card-edge)_-_var(--card-gutter))]',
                 height === 'fill' ? 'flex-1' : 'grow',
+                (flat || bleed) && '[--region-x:var(--card-edge)]',
               )}
             >
+              {tabs !== undefined && (
+                <div className="-mx-(--region-x) -mt-3 mb-3 border-b border-border">
+                  <FrameTabsRow tabs={tabs} phase={regionPhase} />
+                </div>
+              )}
               {shownFigure !== undefined && (
                 <FigureRow
                   figure={shownFigure}
@@ -397,20 +401,12 @@ export function ChartCard(props: ChartCardProps): ReactElement {
                   blank={effective.tag === 'error' || effective.tag === 'empty'}
                 />
               )}
-              {legend !== undefined && legend.length > 0 && (
+              {legendAt === 'head' && legendRow !== null && (
                 <div
                   data-slot="chart-legend"
                   className={cn('shrink-0', shownFigure !== undefined && 'mt-2')}
                 >
-                  <Legend
-                    entries={legend}
-                    hidden={hidden}
-                    {...(interactive && {
-                      onToggle: (key: string) => setHidden((prev) => toggledKeys(prev, key)),
-                      onIsolate: (key: string) =>
-                        setHidden((prev) => isolatedKeys(prev, key, legendKeys)),
-                    })}
-                  />
+                  {legendRow}
                 </div>
               )}
               <ServerFrameContext
@@ -423,7 +419,7 @@ export function ChartCard(props: ChartCardProps): ReactElement {
                   resolved={effective}
                   chart={chart}
                   className={cn(
-                    (shownFigure !== undefined || (legend !== undefined && legend.length > 0)) &&
+                    (shownFigure !== undefined || (legendAt === 'head' && legendRow !== null)) &&
                       'mt-2',
                     BOX[height],
                     bleed && '-mx-(--card-edge) [--chart-legend-inset:var(--card-edge)]',
@@ -433,16 +429,17 @@ export function ChartCard(props: ChartCardProps): ReactElement {
                   }
                 />
               </ServerFrameContext>
+              {strip !== undefined && (
+                <div className="-mx-(--region-x) mt-3 -mb-3 border-t border-border">
+                  <FrameStripRow stats={strip} phase={regionPhase} />
+                </div>
+              )}
             </div>
-            <Footer
-              facts={shownFooter}
-              phase={
-                effective.tag === 'loading'
-                  ? 'loading'
-                  : effective.tag === 'error' || effective.tag === 'empty'
-                    ? effective.tag
-                    : 'other'
-              }
+            <FrameFooterRow
+              slot="chart"
+              footer={shownFooter}
+              phase={regionPhase}
+              legend={legendAt === 'foot' && legendRow !== null ? legendRow : undefined}
             />
           </div>
         </div>

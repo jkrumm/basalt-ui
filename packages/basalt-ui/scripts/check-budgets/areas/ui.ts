@@ -49,7 +49,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   alert: 6000, // 5300 B
   badge: 6000, // 5625 B
   button: 9500, // 8574 B
-  card: 10100, // 10004 B
+  card: 15500, // 10004 B; 10100 -> 15500 (Issue 3650): 15220 B measured, CardBand is the one frame head (badge, facts, actions, menu)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
   combobox: 96900, // 96900 B with the record drawer and the one-motion sheet (Issue 3297); 58535 B; 68024 B with the list engine (Issue 3102); 95909 B with the sheet chunk (Issue 3207)
@@ -110,7 +110,8 @@ export const rows: readonly RowDef[] = [
     // 104300 -> 129500 (Issue 3207): 129084 B measured; Select and Dialog present as a sheet on a phone, the sheet a lazy chunk this row counts.
     // 129500 -> 129900 (Issue 3297): 129828 B measured; the sheet's fit before paint, its modeless drawer and the drawer snap.
     // 129900 -> 129950 (Issue 3734): 129919 B measured; clearOwner's registry of a synced state's own storage.
-    ceiling: 129950,
+    // 129950 -> 133550 (Issue 3650): 133199 B measured before Issue 3734; the page's Card draws CardBand, the one frame head with its badge, actions and menu.
+    ceiling: 133550,
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -125,7 +126,8 @@ export const rows: readonly RowDef[] = [
     // 167300 -> 170500 (Issue 3206): 170340 B measured; the Sheet carries Base UI's VirtualKeyboardProvider, a grabber and snap points.
     // 170500 -> 176800 (Issue 3207): 176353 B measured; the list overlays present as a sheet on a phone, the sheet a lazy chunk this row counts.
     // 176800 -> 177300 (Issue 3297): 177122 B measured; the sheet's fit before paint, its modeless drawer and the drawer snap.
-    ceiling: 177300,
+    // 177300 -> 181000 (Issue 3650): 180800 B measured; the page's Card draws CardBand, the one frame head with its badge, actions and menu.
+    ceiling: 181000,
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -220,6 +222,13 @@ export const raises: Raises = {
       repo: 'basalt-ui',
     },
     {
+      from: 129950,
+      to: 133550,
+      consumer:
+        'plan row reach-frame (Issue 3650, Spec artifact_01a22956): one head and typed regions under StatCard, ChartCard, DataPanel and the hand-built CardBand (a badge, subtitle facts, up to three actions with a toggle and a check menu, counted tabs, a stat strip, a chart pane, a status footer that may carry the legend), so a dashboard card is built from the shipped frame instead of a hand-written header',
+      repo: 'basalt-ui',
+    },
+    {
       from: 129500,
       to: 129900,
       consumer:
@@ -303,6 +312,13 @@ export const raises: Raises = {
   ],
   'ui-page-25': [
     {
+      from: 177300,
+      to: 181000,
+      consumer:
+        'plan row reach-frame (Issue 3650, Spec artifact_01a22956): one head and typed regions under StatCard, ChartCard, DataPanel and the hand-built CardBand (a badge, subtitle facts, up to three actions with a toggle and a check menu, counted tabs, a stat strip, a chart pane, a status footer that may carry the legend), so a dashboard card is built from the shipped frame instead of a hand-written header',
+      repo: 'basalt-ui',
+    },
+    {
       from: 176800,
       to: 177300,
       consumer:
@@ -362,6 +378,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-card': [
+    {
+      from: 10100,
+      to: 15500,
+      consumer:
+        'plan row reach-frame (Issue 3650, Spec artifact_01a22956): one head and typed regions under StatCard, ChartCard, DataPanel and the hand-built CardBand (a badge, subtitle facts, up to three actions with a toggle and a check menu, counted tabs, a stat strip, a chart pane, a status footer that may carry the legend), so a dashboard card is built from the shipped frame instead of a hand-written header',
+      repo: 'basalt-ui',
+    },
     {
       from: 10000,
       to: 10100,
