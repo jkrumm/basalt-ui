@@ -18,13 +18,21 @@ export const rows: readonly RowDef[] = [
     // 14200 -> 14250 (Issue 3088): 14202 B measured, +~2 B gz for the default error line that says a cause.
     // 14250 -> 15600 (Issue 3295): ~15520 B measured, +~1270 B gz for the shared context-menu trigger (right click, long press, Shift+F10) the card menu now binds.
     // 15600 -> 15800 (Issue 3491): 15718 B measured; the card menu draws the one `Action` (icon, destructive ink, enabled and loading read through `actionEnabled`).
-    ceiling: 15800,
+    // 15800 -> 17800 (Issue 3650): 17634 B measured; the one frame head (badge, subtitle facts, actions with a toggle and a check menu) and the footer that takes a status line.
+    ceiling: 17800,
     measure: () => measureSource(reExportNamed('cards/stat-card', ['StatCard'])),
   },
 ]
 
 export const raises: Raises = {
   'cards-stat-card': [
+    {
+      from: 15800,
+      to: 17800,
+      consumer:
+        'plan row reach-frame (Issue 3650, Spec artifact_01a22956): one head and typed regions under StatCard, ChartCard, DataPanel and the hand-built CardBand (a badge, subtitle facts, up to three actions with a toggle and a check menu, counted tabs, a stat strip, a chart pane, a status footer that may carry the legend), so a dashboard card is built from the shipped frame instead of a hand-written header',
+      repo: 'basalt-ui',
+    },
     {
       from: 15600,
       to: 15800,

@@ -21,9 +21,10 @@ loading skeleton draws the rows it will become.
 ```ts
 RowList(props: RowListProps): ReactElement
   title: string
-  subtitle?: string
+  subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
   info?: string
+  badge?: FrameBadge  // The chip beside the title
   phase?: Phase | QueryStateLike
   empty?: Empty | null
   items: readonly RowListItem[]  // Rows in display order: the list never re-sorts
@@ -34,7 +35,7 @@ RowList(props: RowListProps): ReactElement
   focus?: ListFocus<unknown>  // A chart's focus (`useChartFocus(items, …)`): row i is `focus.items[i]`, so pass the rows in the same order as the chart's items
 ```
 
-`Empty`, `Phase`, `QueryStateLike`, `RowListProps` import from `basalt-ui/cards`: `import type { Empty, Phase, QueryStateLike, RowListProps } from 'basalt-ui/cards'`.
+`Empty`, `FrameBadge`, `FrameFacts`, `Phase`, `QueryStateLike`, `RowListProps` import from `basalt-ui/cards`: `import type { Empty, FrameBadge, FrameFacts, Phase, QueryStateLike, RowListProps } from 'basalt-ui/cards'`.
 
 `IconComponent` import from `basalt-ui`: `import type { IconComponent } from 'basalt-ui'`.
 

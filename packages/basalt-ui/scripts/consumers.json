@@ -1,4 +1,9 @@
 {
+  "CardFigure": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
+  "CardFooter": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
+  "CardStrip": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
+  "CardTabs": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
+  "frameTabs": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the reliability frame's status tabs and the quota frame's region tabs, each bound to an enum field)",
   "alpha": "argo:apps/dashboard/src/features/strength-tracker/components/recent-records.tsx",
   "applyMove": "software-factory:apps/console/src/components/flow/board.tsx (the pure move applied to the column cache under an optimistic update)",
   "AppearanceSwitcher": "basalt-ui:packages/basalt-ui/blocks/settings-page/SettingsPage.tsx (the Appearance pane of the settings block; the playground header popover in apps/playground/src/routes/__root.tsx)",

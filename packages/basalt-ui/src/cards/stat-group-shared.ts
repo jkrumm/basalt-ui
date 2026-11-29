@@ -1,6 +1,4 @@
 import { createContext } from 'react'
-import { cards } from '../core/messages/cards'
-import { useMessages } from '../core/messages/use-messages'
 
 /** Which layout the surrounding `StatGroup` draws; `null` outside a group (a lone `StatCell`). */
 export type StatGroupVariant = 'strip' | 'cards'
@@ -13,11 +11,8 @@ export const StatGroupCollapsedContext = createContext(false)
 /** How many frames (`DataPanel`, `StatGroup`) enclose the reader. */
 export const FrameDepthContext = createContext(0)
 
-/** The name of a card's definition glyph (`About Shipped`); the one place that reads `cards.about`. */
-export function useAboutLabel(): (title: string) => string {
-  const t = useMessages(cards)
-  return (title) => t('cards.about', title)
-}
+/** The name of a card's definition glyph (`About Shipped`), read in the frame head. */
+export { useAboutLabel } from '../core/frame-head'
 
 /** Controls that fit in a header before it stops being a header. */
 export const MAX_INLINE_CONTROLS = 2

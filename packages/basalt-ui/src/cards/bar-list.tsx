@@ -10,7 +10,8 @@ import { useFormat } from '../core/format'
 import { useRowsShown } from '../core/rows-shown'
 import { useMessages } from '../core/messages/use-messages'
 import { lists } from '../core/messages/lists'
-import { Card, CardBand, CardPhase, Inset } from '../ui/card'
+import { FrameHeadBand } from '../core/frame-head'
+import { Card, CardPhase, Inset } from '../ui/card'
 import { bodyHeight, listRows, ScrollRegion } from './bar-list-scroll'
 import type { ListRows } from './bar-list-scroll'
 import type { CardTarget, FrameHead, LegendEntry } from './contract'
@@ -226,21 +227,22 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
       className="@container h-full min-w-0 in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
     >
       <Card flush className="h-full">
-        <CardBand
+        <FrameHeadBand
+          slot="card"
           title={title}
-          {...(subtitle !== undefined && { subtitle })}
-          {...(icon !== undefined && { icon })}
-          {...(info !== undefined && { info })}
-          {...(scrolls && {
-            end: (
+          subtitle={subtitle}
+          icon={icon}
+          info={info}
+          tools={
+            scrolls ? (
               <span
                 data-slot="bar-list-scroll-cue"
                 className="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
               >
                 {rowsShown(rows, items.length)}
               </span>
-            ),
-          })}
+            ) : undefined
+          }
         />
         {props.legend !== false && series !== undefined && series.length > 0 && (
           <Legend entries={series} />

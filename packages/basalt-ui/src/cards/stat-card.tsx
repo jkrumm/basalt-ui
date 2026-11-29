@@ -7,14 +7,9 @@ import { markStatCard } from '../core/stat-row'
 import { DeltaBadge } from '../ui/badge'
 import { Card, CardPhase, Inset } from '../ui/card'
 import type { StatCardProps } from './contract'
-import {
-  StatFooter,
-  StatHead,
-  StatSkeleton,
-  StatusMark,
-  formatValue,
-  useStaleText,
-} from './stat-card-parts'
+import { FrameHeadBand } from '../core/frame-head'
+import { FrameFooterRow } from '../core/frame-regions'
+import { StatSkeleton, StatusMark, formatValue, useStaleText } from './stat-card-parts'
 
 /** The chart box: plot 56 plus the 16 px label row. The slot draws inside it and cannot grow it. */
 const CHART_HEIGHT = 72
@@ -100,7 +95,7 @@ export function StatCard(props: StatCardProps): ReactElement {
     onClick,
   } = props
   const chartHeight = props.height ?? CHART_HEIGHT
-  const { phase, empty, subtitle, icon, info, controls, menu, contextMenu } = props
+  const { phase, empty, subtitle, icon, info, badge, controls, actions, menu, contextMenu } = props
   const figure = formatValue(value)
   const resolved = resolvePhase({ phase, empty })
   const stale = resolved.tag === 'stale' ? resolved : null
@@ -114,11 +109,15 @@ export function StatCard(props: StatCardProps): ReactElement {
       <Card flush className="relative isolate h-full">
         {href !== undefined && <Target label={title} href={href} />}
         {onClick !== undefined && <Target label={title} onClick={onClick} />}
-        <StatHead
+        <FrameHeadBand
+          slot="stat"
+          raised
           title={title}
           subtitle={subtitle}
           icon={icon}
           info={info}
+          badge={badge}
+          actions={actions}
           controls={controls}
           menu={menu}
           contextMenu={contextMenu}
@@ -199,8 +198,9 @@ export function StatCard(props: StatCardProps): ReactElement {
             )}
           </CardPhase>
         </Inset>
-        <StatFooter
-          facts={footer}
+        <FrameFooterRow
+          slot="stat"
+          footer={footer}
           phase={
             resolved.tag === 'loading' || resolved.tag === 'error' || resolved.tag === 'empty'
               ? resolved.tag

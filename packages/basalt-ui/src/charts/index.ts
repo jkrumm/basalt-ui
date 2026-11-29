@@ -66,6 +66,7 @@ export type {
 export type {
   CartesianChartProps,
   ChartCardProps,
+  ChartCsv,
   ChartEvent,
   ChartFigure,
   ChartPane,

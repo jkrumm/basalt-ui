@@ -4,8 +4,8 @@
  * spread, and `undefined` means the same as an absent key.
  */
 import type { ReactElement } from 'react'
-import type { CardMenu, FootFacts } from '../core/phase'
-import type { ControlsSlot, Delta, IconComponent, Phase, Verdict } from '../core/ports'
+import type { CardMenu, FootFacts, HeadControls } from '../core/phase'
+import type { Delta, IconComponent, Phase, Verdict } from '../core/ports'
 import type { ChartFigure, LegendEntry } from './contract'
 import { ChartCard } from './parts/chart-card'
 
@@ -16,7 +16,7 @@ declare const status: Verdict | undefined
 declare const phase: Phase | undefined
 declare const legend: readonly LegendEntry[] | undefined
 declare const footer: FootFacts | undefined
-declare const controls: ControlsSlot<'widget'> | undefined
+declare const controls: HeadControls | undefined
 declare const menu: CardMenu | undefined
 declare const height: 'auto' | 'tall' | 'short' | 'fill' | undefined
 declare const icon: IconComponent | undefined

@@ -337,6 +337,26 @@
       "manual": true,
       "note": "a mail row action is the one Action shape (icon required, it draws as an icon button); `enabled(item)` false draws it disabled",
       "verify": "tsc: an action with onClick and no run does not compile"
+    },
+    {
+      "id": "cards-cardband-end",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/card#CardBand.end",
+      "to": "actions (one to three header buttons, a toggle or a check menu), controls (one or two) and menu: typed data the head draws",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "CardBand is the one frame head StatCard, ChartCard and DataPanel draw, so it takes data, never a node; a count or a cue that sat in end goes in the subtitle facts or the badge, and its title is now the frames' semibold title",
+      "verify": "tsc: CardBand with end does not compile"
+    },
+    {
+      "id": "cards-head-controls-count",
+      "kind": "replace",
+      "from": "basalt-ui/cards#StatCard.controls",
+      "to": "controls: filterSlot([spec, spec?]) written as a list literal; a third control goes in the toolbar",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "also DataPanel.controls and ChartCard.controls: a head takes HeadControls, a slot whose count is typed 1 or 2 from the list filterSlot was given, so a slot built from an array of unknown length or of three specs is a type error; DataPanel.toolbar stays uncapped and now draws inside the inset, under the tabs and the strip",
+      "verify": "tsc: a head slot of three specs does not compile"
     }
   ],
   "tokens": {

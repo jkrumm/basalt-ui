@@ -22,9 +22,10 @@ them in the colors of `series`, and the name stays on its own line above the bar
 BarList<I = unknown>(props: BarListProps<I>): ReactElement
   // either focus, focusSeries or focusItems
   title: string
-  subtitle?: string
+  subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
   info?: string
+  badge?: FrameBadge  // The chip beside the title
   phase?: Phase | QueryStateLike
   empty?: Empty | null
   focus?: ListFocus<unknown>  // A chart's focus (`useChartFocus(items, …)`): row i is `focus.items[i]`, so pass the list in the same order as the chart's items
@@ -39,7 +40,7 @@ BarList<I = unknown>(props: BarListProps<I>): ReactElement
   mono?: boolean  // Draw every label in the mono face with tabular figures: ids, hashes, paths
 ```
 
-`BarListProps`, `Empty`, `LegendEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { BarListProps, Empty, LegendEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`BarListProps`, `Empty`, `FrameBadge`, `FrameFacts`, `LegendEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { BarListProps, Empty, FrameBadge, FrameFacts, LegendEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
 `IconComponent` import from `basalt-ui`: `import type { IconComponent } from 'basalt-ui'`.
 

@@ -12,8 +12,12 @@ const MAX_LINE = 170
 const MAX_PARAM_TYPE = 70
 export const MAX_PROP_TYPE = 60
 export const MAX_PROPS = 40
-/** Named option types printed under one subpath: a prop or parameter type read by name, expanded one level. */
-export const MAX_OPTION_TYPES = 30
+/**
+ * Named option types printed under one subpath: a prop or parameter type read by name, expanded one
+ * level. 30 -> 38 (Issue 3650): the frame head and region types every card frame takes (badge, facts,
+ * actions, controls, tabs, strip, footer) pushed `XConfig` and the cards' own shapes past the cut.
+ */
+export const MAX_OPTION_TYPES = 38
 /** An option type body prints on one line up to this width, else one member per line. */
 const MAX_OPTION_LINE = 150
 /** Members an expanded option type prints before `… +n more`. */

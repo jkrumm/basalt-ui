@@ -68,15 +68,23 @@ describe('card module', () => {
     expect(el?.className).toContain('bg-card')
   })
 
-  test('the band renders icon, title, subtitle and end on one row', () => {
+  test('the band renders icon, title, badge, subtitle facts and actions on one row', () => {
     const Icon = (): string => 'ic'
-    const { container, getByText } = render(
-      <CardBand icon={Icon} title="Shipped" subtitle="vs last week" end={<i>menu</i>} />,
+    const { container, getByText, getByRole } = render(
+      <CardBand
+        icon={Icon}
+        title="Shipped"
+        badge={{ label: 'Live', tone: 'good', dot: true }}
+        subtitle={['vs last week', '12 repos']}
+        actions={[{ id: 'export', label: 'Export', run: () => undefined }]}
+      />,
     )
     expect(container.querySelector('[data-slot="icon-tile"]')?.textContent).toBe('ic')
     expect(getByText('Shipped')).toBeTruthy()
+    expect(container.querySelector('[data-slot="lozenge"]')?.textContent).toBe('Live')
     expect(getByText('vs last week')).toBeTruthy()
-    expect(getByText('menu')).toBeTruthy()
+    expect(getByText('12 repos')).toBeTruthy()
+    expect(getByRole('button', { name: 'Export' })).toBeTruthy()
   })
 
   test('info is a native popover: the trigger targets it, no overlay library', () => {

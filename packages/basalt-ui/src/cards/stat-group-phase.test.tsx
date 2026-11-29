@@ -312,7 +312,7 @@ describe('DataPanel phase matrix', () => {
   test('controls, toolbar, menu and legend render once, in their own slots', () => {
     const slot = (
       text: string,
-    ): { kind: 'controls-slot'; count: number; render: () => ReactElement } => ({
+    ): { kind: 'controls-slot'; count: 1; render: () => ReactElement } => ({
       kind: 'controls-slot',
       count: 1,
       render: () => <button type="button">{text}</button>,

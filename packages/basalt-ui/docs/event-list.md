@@ -21,9 +21,10 @@ and a "Show more" control, and warns once in development above 200 rows.
 ```ts
 EventList(props: EventListProps): ReactElement
   title: string
-  subtitle?: string
+  subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
   info?: string
+  badge?: FrameBadge  // The chip beside the title
   phase?: Phase | QueryStateLike
   empty?: Empty | null
   items: readonly EventListItem[]  // Events in display order: the list never re-sorts
@@ -35,7 +36,7 @@ EventList(props: EventListProps): ReactElement
   focus?: ListFocus<{ readonly id: string; }>  // The focus the rows share with a `Schedule`, a table or a chart beside them: `useChartFocus` from `basalt-ui/charts` over the same records, matched by `id`
 ```
 
-`Empty`, `EventListProps`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, EventListProps, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`Empty`, `EventListProps`, `FrameBadge`, `FrameFacts`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, EventListProps, FrameBadge, FrameFacts, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
 `IconComponent` import from `basalt-ui`: `import type { IconComponent } from 'basalt-ui'`.
 

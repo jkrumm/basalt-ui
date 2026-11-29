@@ -8,7 +8,8 @@ import type { ListFocus, Tone } from '../core/ports'
 import { useRowsShown } from '../core/rows-shown'
 import { useMessages } from '../core/messages/use-messages'
 import { lists } from '../core/messages/lists'
-import { Card, CardBand, CardPhase, Inset } from '../ui/card'
+import { FrameHeadBand } from '../core/frame-head'
+import { Card, CardPhase, Inset } from '../ui/card'
 import { Status } from '../ui/status'
 import { bodyHeight, listRows, ScrollRegion } from './bar-list-scroll'
 import type { ListRows } from './bar-list-scroll'
@@ -208,21 +209,22 @@ export function RowList(props: RowListProps): ReactElement {
   return (
     <div data-slot="row-list" className="@container min-w-0">
       <Card flush>
-        <CardBand
+        <FrameHeadBand
+          slot="card"
           title={title}
-          {...(subtitle !== undefined && { subtitle })}
-          {...(icon !== undefined && { icon })}
-          {...(info !== undefined && { info })}
-          {...(scrolls && {
-            end: (
+          subtitle={subtitle}
+          icon={icon}
+          info={info}
+          tools={
+            scrolls ? (
               <span
                 data-slot="row-list-scroll-cue"
                 className="text-xs whitespace-nowrap text-muted-foreground tabular-nums"
               >
                 {rowsShown(rows, items.length)}
               </span>
-            ),
-          })}
+            ) : undefined
+          }
         />
         <Inset className="flex grow flex-col" style={bodyHeight(rows, ROW_STEPS[lines])}>
           <HostTitleContext.Provider value={title}>

@@ -26,28 +26,33 @@ ChartCard(props: ChartCardProps): ReactElement
   // either title + chart, title + panes or phase
   empty?: Empty | null
   phase?: Phase | QueryStateLike  // A `Phase` or the query itself
-  figure?: ChartFigure
+  figure?: FrameFigure
   legend?: readonly LegendEntry[]  // The legend row for marks the page draws through the seam, drawn in every phase
-  footer?: FootFacts
-  controls?: ControlsSlot<"widget">
+  legendAt?: "head" | "foot"  // Where the legend sits: under the figure (`head`, default) or in the footer (`foot`)
+  footer?: FrameFooter  // Two facts, or a status line with one fact at its end
+  controls?: HeadControls  // One or two controls; a third does not compile
+  actions?: HeadActions  // One to three header buttons, toggles or a check menu; a fourth does not compile
   menu?: CardMenu
+  tabs?: FrameTabs  // Counted tabs over the figure, bound to an enum handle (`frameTabs`)
+  strip?: FrameStrip  // A stat strip under the plot, inside the inset
+  expand?: boolean  // An expand button in the head: the same chart in a dialog at the window's height
+  csv?: ChartCsv  // A `Download CSV` entry in the menu: the columns the plot draws, x first
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer
   height?: "auto" | "fill" | "tall" | "short"  // The chart box: `auto` (default) half the card width between 192 and 420 px; `tall` the same with a 288 px floor, for the chart that answers the page and needs its axis at 390; `short` 160 px; `fill` the card's remainder in a parent that sets the height
   bleed?: boolean  // Runs the plot to the card's edges on any size: the chart box leaves the inset's side padding, so it is as wide as the card, and the inset drops its gutter and rounded sides to stay one surface under it; default false
   flat?: boolean  // One surface: the figure and the chart sit on the card itself, under the title, with no inset behind them; default false
   title?: string
-  subtitle?: string
+  subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
   info?: string
+  badge?: FrameBadge  // The chip beside the title
   chart?: BoxSlot
   panes?: readonly ChartPane[]
 ```
 
-`CardMenu`, `Empty`, `FootFacts`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { CardMenu, Empty, FootFacts, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`CardMenu`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFigure`, `FrameFooter`, `FrameStrip`, `FrameTabs`, `HeadActions`, `HeadControls`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { CardMenu, Empty, FrameBadge, FrameFacts, FrameFigure, FrameFooter, FrameStrip, FrameTabs, HeadActions, HeadControls, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ChartCardProps`, `ChartFigure`, `ChartPane`, `LegendEntry` import from `basalt-ui/charts`: `import type { ChartCardProps, ChartFigure, ChartPane, LegendEntry } from 'basalt-ui/charts'`.
-
-`ControlsSlot` import from `basalt-ui/controls`: `import type { ControlsSlot } from 'basalt-ui/controls'`.
+`ChartCardProps`, `ChartCsv`, `ChartPane`, `LegendEntry` import from `basalt-ui/charts`: `import type { ChartCardProps, ChartCsv, ChartPane, LegendEntry } from 'basalt-ui/charts'`.
 
 `BoxSlot`, `IconComponent` import from `basalt-ui`: `import type { BoxSlot, IconComponent } from 'basalt-ui'`.
 

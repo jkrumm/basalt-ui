@@ -1,0 +1,9 @@
+/*
+ * The `frame-regions` fixture's Tailwind v4 entry, compiled like a Tailwind consumer.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './frame-regions-fixture.tsx';
+@source '../../../src/ui';
+@source '../../../src/core';
+@source '../../../src/cards';
+@source '../../../src/charts/parts';

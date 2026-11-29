@@ -1,21 +1,19 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import type { ReactElement } from 'react'
-import type { ControlsSlot } from '../core/ports'
+import type { HeadControls } from '../core/phase'
 import { DataPanel } from './data-panel'
 import { StatCell } from './stat-cell'
 import { StatGroup } from './stat-group'
 import { resetCardWarnings } from './stat-group-shared'
 
-const slot = (count: number): ControlsSlot => ({
-  kind: 'controls-slot',
-  count,
-  render: () => null,
-})
+// A slot over the cap does not compile in a page; the dev warning still holds one a cast lets through.
+const slot = (count: number): HeadControls =>
+  ({ kind: 'controls-slot', count, render: () => null }) as unknown as HeadControls
 
 const row = (label: string): { label: string; value: number } => ({ label, value: 1 })
 
-const panel = (children: ReactElement | null = null, controls?: ControlsSlot): ReactElement => (
+const panel = (children: ReactElement | null = null, controls?: HeadControls): ReactElement => (
   <DataPanel
     title="Open"
     bodySize={{ rows: 3 }}

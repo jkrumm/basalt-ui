@@ -102,7 +102,8 @@ export const rows: readonly RowDef[] = [
     // 39200 -> 43500 (Issue 3205): 43289 B measured; the palette opens as a bottom sheet on a phone under a trial nav, a lazy chunk this row counts (inline it cost 13 KB more in every page's palette island, astro-matrix.json).
     // 43500 -> 43800 (Issue 3246): 43736 B measured; the shell it is measured over lost the tray variant, so the palette's phone sheet is a larger share of the difference.
     // 43800 -> 43900 (Issue 3491): 43855 B measured; the palette and the shortcut list read one runnable list with the live row actions.
-    ceiling: 43900,
+    // 43900 -> 44000 (Issue 3650): 43954 B measured; the message catalog the palette reads grew by the chart card's expand, close and CSV strings.
+    ceiling: 44000,
     measure: async () =>
       (await measureSource(`${SHELL_WITHOUT_PALETTE}\n${PALETTE}`)) -
       (await measureSource(SHELL_WITHOUT_PALETTE)),
@@ -243,6 +244,13 @@ export const raises: Raises = {
     },
   ],
   'shell-palette-marginal': [
+    {
+      from: 43900,
+      to: 44000,
+      consumer:
+        'plan row reach-frame (Issue 3650, Spec artifact_01a22956): one head and typed regions under StatCard, ChartCard, DataPanel and the hand-built CardBand (a badge, subtitle facts, up to three actions with a toggle and a check menu, counted tabs, a stat strip, a chart pane, a status footer that may carry the legend), so a dashboard card is built from the shipped frame instead of a hand-written header',
+      repo: 'basalt-ui',
+    },
     {
       from: 43800,
       to: 43900,
