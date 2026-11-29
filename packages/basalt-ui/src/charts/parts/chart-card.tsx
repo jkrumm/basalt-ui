@@ -4,7 +4,7 @@ import type { Action } from '../../core/action'
 import { cn } from '../../core/cn'
 import { FigureRow } from '../../core/frame-figure'
 import { FrameHeadBand } from '../../core/frame-head'
-import { FrameFooterRow, FrameStripRow, FrameTabsRow } from '../../core/frame-regions'
+import { factsIn, FrameFooterRow, FrameStripRow, FrameTabsRow } from '../../core/frame-regions'
 import type { RegionPhase } from '../../core/frame-regions'
 import { charts as chartsMessages } from '../../core/messages/charts'
 import { useMessages } from '../../core/messages/use-messages'
@@ -59,8 +59,7 @@ type DeclaredSlots = { figure: ChartFigure | undefined; footer: FrameFooter | un
 
 const isFacts = (footer: FrameFooter | undefined): footer is FootFacts => Array.isArray(footer)
 
-const factsOf = (facts: FrameFooter | undefined): Fact[] =>
-  isFacts(facts) ? facts.flatMap((fact) => (fact ? [fact] : [])) : []
+const factsOf = (facts: FrameFooter | undefined): Fact[] => (isFacts(facts) ? factsIn(facts) : [])
 
 function declaredSlots({
   figure,

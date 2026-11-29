@@ -11,6 +11,7 @@ import { useId, useRef } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { DeltaBadge } from '../ui/badge'
 import { cn } from './cn'
+import { formatValue } from './frame-figure'
 import { Facts } from './frame-head'
 import { cards } from './messages/cards'
 import { useMessages } from './messages/use-messages'
@@ -21,10 +22,7 @@ import type { ControlHandle } from './ports'
 export type RegionPhase = 'loading' | 'error' | 'empty' | 'other'
 
 const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
-const NUMBER = new Intl.NumberFormat('en')
-
-const show = (value: string | number): string =>
-  typeof value === 'number' ? (Number.isFinite(value) ? NUMBER.format(value) : '–') : value
+const show = (value: string | number): string => formatValue(value) ?? '–'
 
 /** A value in a region: a bar while loading, a muted dash once failed or empty, else the value. */
 function Value({
@@ -123,12 +121,13 @@ export function FrameLegend({
 const isLine = (footer: FrameFooter): footer is Extract<FrameFooter, { line: unknown }> =>
   !Array.isArray(footer) && typeof footer === 'object' && footer !== null && 'line' in footer
 
-const factsIn = (facts: FootFacts): Fact[] => facts.flatMap((fact) => (fact ? [fact] : []))
+/** The facts a footer draws: its holes (`undefined`, `false`) dropped. */
+export const factsIn = (facts: FootFacts): Fact[] => facts.flatMap((fact) => (fact ? [fact] : []))
 
 function FactItem({ fact, phase }: { fact: Fact; phase: RegionPhase }): ReactElement {
   const dashed = phase === 'error' || phase === 'empty'
   return (
-    <div className="flex min-w-0 items-baseline gap-2">
+    <dl className="m-0 flex min-w-0 items-baseline gap-2">
       <dt className="truncate text-muted-foreground">{fact.label}</dt>
       <dd
         data-state={phase === 'other' ? undefined : phase}
@@ -147,7 +146,7 @@ function FactItem({ fact, phase }: { fact: Fact; phase: RegionPhase }): ReactEle
           show(fact.value)
         )}
       </dd>
-    </div>
+    </dl>
   )
 }
 
@@ -170,16 +169,18 @@ export function FrameFooterRow({
   phase?: RegionPhase
   slot: string
 }): ReactElement | null {
+  const t = useMessages(cards)
   const line = footer !== undefined && isLine(footer) ? footer : undefined
   const facts = footer !== undefined && line === undefined ? factsIn(footer as FootFacts) : []
   if (line === undefined && facts.length === 0 && legend === undefined) return null
   const end = line?.end
   const stacked = legend !== undefined || line !== undefined
+  // Each fact and the status line is its own `dl`, so the legend beside them sits outside any list.
   return (
-    <dl
+    <div
       data-slot={`${slot}-footer`}
       className={cn(
-        'm-0 mt-auto flex h-10 items-center justify-between gap-x-4 px-(--card-edge) text-xs',
+        'mt-auto flex h-10 items-center justify-between gap-x-4 px-(--card-edge) text-xs',
         // Below `regular` a legend or a status line stacks its parts in rows of one height, so no
         // phase (a bar for a value, a held line) wraps differently from the ready frame.
         stacked &&
@@ -188,11 +189,11 @@ export function FrameFooterRow({
     >
       {legend !== undefined && <div className="flex min-h-6 min-w-0 items-center">{legend}</div>}
       {line !== undefined && (
-        <div
+        <dl
           data-slot="footer-line"
-          className="flex min-h-6 min-w-0 flex-1 items-center text-muted-foreground"
+          className="m-0 flex min-h-6 min-w-0 flex-1 items-center text-muted-foreground"
         >
-          <dt className="sr-only">Status</dt>
+          <dt className="sr-only">{t('cards.status')}</dt>
           <dd className="m-0 flex min-w-0">
             {phase === 'loading' ? (
               <span aria-hidden="true" className={cn(BAR, 'block h-3 w-40')} />
@@ -200,7 +201,7 @@ export function FrameFooterRow({
               <Facts facts={line.line} />
             )}
           </dd>
-        </div>
+        </dl>
       )}
       {end !== undefined && (
         <div className="flex min-h-6 min-w-0 items-center">
@@ -216,7 +217,7 @@ export function FrameFooterRow({
               ))}
             </div>
           )}
-    </dl>
+    </div>
   )
 }
 
