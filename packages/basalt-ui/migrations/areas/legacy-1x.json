@@ -557,8 +557,7 @@
       "kind": "removed-prop",
       "from": "basalt-ui/charts#Bars.getX",
       "to": "x, series: [{ mark: \"bar\" }] and cursor where shared",
-      "codemod": "charts",
-      "note": "getX, getValue, positiveBars, chartId and xTicks all go the same way; the codemod rewrites them in one pass",
+      "note": "getX, getValue, positiveBars, chartId and xTicks all go the same way, in one pass",
       "verify": "migrate --check: no Bars is left with a getX prop"
     },
     {

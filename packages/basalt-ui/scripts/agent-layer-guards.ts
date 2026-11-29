@@ -54,7 +54,7 @@ export const NON_EXPORT_NAMES: ReadonlyMap<string, string> = new Map<string, str
   ]),
   ...['Stack', 'Group', 'Flex', 'Center', 'Text', 'SimpleGrid'].map((name): [string, string] => [
     name,
-    'a 2.x layout name the migrate codemod rewrites',
+    'a 2.x layout name a migration row rewrites',
   ]),
 ])
 

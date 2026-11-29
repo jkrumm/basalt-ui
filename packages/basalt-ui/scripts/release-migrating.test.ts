@@ -27,6 +27,7 @@ import {
   loadAreas,
   mergeAreas,
   renderMigrating,
+  validateArea,
 } from './release-migrating'
 import type { AreaFile, Row } from './release-migrating'
 
@@ -130,6 +131,36 @@ describe('area files', () => {
     expect(AREAS).toHaveLength(18)
     const areas = loadAreas(REAL_ROOT)
     expect(areas.map((a) => a.area)).toEqual([...AREAS])
+  })
+
+  test('every rewrite row carries a before and after example and a verify line', () => {
+    const rewrites = loadAreas(REAL_ROOT).flatMap((a) => a.rows.filter((r) => r.kind === 'rewrite'))
+    expect(rewrites.length).toBeGreaterThan(0)
+    for (const row of rewrites) {
+      expect([
+        row.id,
+        row.example?.before && row.example.after && row.verify ? 'ok' : 'missing',
+      ]).toEqual([row.id, 'ok'])
+    }
+  })
+
+  test('no row names a codemod: the agent applies a row, no tool does', () => {
+    const named = loadAreas(REAL_ROOT).flatMap((a) =>
+      a.rows.filter((r) => /codemod/i.test(JSON.stringify(r))).map((r) => r.id),
+    )
+    expect(named).toEqual([])
+  })
+
+  test('a rewrite row without an example or a verify line is refused', () => {
+    const area = (row: Record<string, unknown>) => ({ ...seed('ui'), rows: [row] })
+    const base = { id: 'r', kind: 'rewrite', from: 'basalt-ui#A', to: 'B' }
+    expect(() => validateArea('ui.json', 'ui', area({ ...base, verify: 'tsc' }))).toThrow(/example/)
+    expect(() =>
+      validateArea('ui.json', 'ui', area({ ...base, example: { before: 'a', after: 'b' } })),
+    ).toThrow(/verify/)
+    expect(() =>
+      validateArea('ui.json', 'ui', area({ ...base, codemod: 'x', verify: 'tsc' })),
+    ).toThrow()
   })
 })
 
@@ -380,7 +411,6 @@ describe('MIGRATING.md', () => {
             kind: 'rename',
             from: 'basalt-ui#A',
             to: 'basalt-ui#B',
-            codemod: 'c',
             manual: true,
           },
         ],
@@ -395,7 +425,7 @@ describe('MIGRATING.md', () => {
       },
       'd',
     )
-    expect(md).toContain('- `a` (rename): `basalt-ui#A` → `basalt-ui#B` — codemod: c — manual')
+    expect(md).toContain('- `a` (rename): `basalt-ui#A` → `basalt-ui#B` — manual')
     expect(md).not.toContain('_None._')
   })
 })

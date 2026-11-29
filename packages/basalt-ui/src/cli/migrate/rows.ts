@@ -18,7 +18,8 @@ export interface MigrationRow {
   from: string
   to?: string
   profiles?: string[]
-  codemod?: string
+  /** Present on a `rewrite` row: the change shown on one site, before and after. */
+  example?: { before: string; after: string }
   verify?: string
   manual?: boolean
   note?: string

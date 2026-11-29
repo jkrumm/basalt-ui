@@ -152,7 +152,7 @@ export const renamedId: AstForm = {
       }
     },
   }),
-  fix: 'Name the rule by its 3.x id: basalt/colour-literal is basalt/color-literal, basalt/fixed-colour is basalt/fixed-color, basalt/app-colour is basalt/app-color; `bun tools/migrate-v3/run.ts names <app>` rewrites them',
+  fix: 'Name the rule by its 3.x id: basalt/colour-literal is basalt/color-literal, basalt/fixed-colour is basalt/fixed-color, basalt/app-colour is basalt/app-color; a one-off replace over the app rewrites them',
   next: 'Fix the finding at its source instead of waiving it',
   fixture: 'structure-rest/waiver-needs-reason-renamed-id.tsx',
 }

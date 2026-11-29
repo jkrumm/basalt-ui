@@ -18,9 +18,8 @@
       "from": "basalt-ui/state#createLocalStore",
       "to": "persisted(key, { version, initial }).use(), for a store with no URL field",
       "profiles": ["parts", "app"],
-      "codemod": "controls: flags each createLocalStore site (reason create-local-store) and says which row applies: this one when no field has a URL lane, ctl-createLocalStore when one has",
       "manual": true,
-      "note": "decided: a persisted-only store is persisted(), not defineControls; no codemod rewrites it. Storage keys are unchanged",
+      "note": "decided: a persisted-only store is persisted(), not defineControls; Storage keys are unchanged; this row applies when no field has a URL lane, ctl-createLocalStore when one has",
       "verify": "tsc, then migrate --check"
     },
     {

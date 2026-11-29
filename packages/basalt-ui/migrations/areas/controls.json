@@ -8,9 +8,8 @@
       "from": "basalt-ui/state#createSearchStore",
       "to": "defineControls({ id, scope, fields }) from basalt-ui/router; `key` becomes `id`",
       "profiles": ["parts", "app"],
-      "codemod": "controls: flags every site in the worklist (reason create-search-store) and, where a field has a URL-field persist mirror, emits the remembered-values recipe stub (reason url-persist); it rewrites nothing",
       "manual": true,
-      "note": "each field kind keeps its name under `field` from basalt-ui/router; the 2.x default for a URL field was persist, so read each site for the mirror",
+      "note": "each field kind keeps its name under `field` from basalt-ui/router; the 2.x default for a URL field was persist, so read each site for the mirror; rewrite each site by hand; where a field has a URL-field persist mirror, use the remembered-values recipe",
       "verify": "tsc, then migrate --check: no basalt-ui/state import is left"
     },
     {
@@ -19,9 +18,8 @@
       "from": "basalt-ui/state#createLocalStore",
       "to": "defineControls({ id, scope, fields }) from basalt-ui/router, where a field has a URL lane",
       "profiles": ["parts", "app"],
-      "codemod": "controls: flags the site (reason create-local-store); a store with no URL field is the state row st-createLocalStore and is flagged as such",
       "manual": true,
-      "note": "persisted-only stores go to persisted(key, opts).use(); a store mixing both lanes splits in two",
+      "note": "persisted-only stores go to persisted(key, opts).use(); a store mixing both lanes splits in two; a store with no URL field is the state row st-createLocalStore",
       "verify": "tsc, then migrate --check"
     },
     {
@@ -70,9 +68,8 @@
       "from": "basalt-ui/state#field.persist",
       "to": "the remembered-values recipe (docs/recipes/remembered-values.md), or nothing",
       "profiles": ["parts", "app"],
-      "codemod": "controls: flags each URL-field persist site and emits the recipe stub (reason url-persist); a site is never deleted silently",
       "manual": true,
-      "note": "2.x mirrored every URL field into one basalt:<key> record per store ({ fieldName: value }) and read it as a resolution layer; v3 has no such layer. The recipe reads that record as it stands. Without the recipe a sidebar click opens the default window instead of the remembered one, and nothing else changes",
+      "note": "2.x mirrored every URL field into one basalt:<key> record per store ({ fieldName: value }) and read it as a resolution layer; v3 has no such layer. The recipe reads that record as it stands. Without the recipe a sidebar click opens the default window instead of the remembered one, and nothing else changes; each URL-field persist site becomes the remembered-values recipe; never delete a site silently",
       "verify": "the four recipe cases pass on the page's store: adopt, deep link wins, write-through, explicit default beats remembered"
     },
     {
@@ -81,8 +78,8 @@
       "from": "basalt-ui/controls#FilterSet.children",
       "to": "FilterSet specs={[spec(handle, label, { options, clearable, placeholder })]}",
       "profiles": ["parts", "app"],
-      "codemod": "controls: <FilterSet><SelectFilter field label options clearable placeholder /></FilterSet> becomes specs; a FilterSet with any other child or prop stays and is listed (reasons filterset-child, filter-prop)",
-      "verify": "tsc, then migrate --check"
+      "verify": "tsc, then migrate --check",
+      "note": "`<FilterSet><SelectFilter field label options clearable placeholder /></FilterSet>` becomes specs; a FilterSet with any other child or prop is rewritten by hand"
     },
     {
       "id": "ctl-SelectFilter",
@@ -90,8 +87,8 @@
       "from": "basalt-ui/controls#SelectFilter",
       "to": "spec(handle, label, { options, clearable, placeholder }) in FilterSet specs",
       "profiles": ["parts", "app"],
-      "codemod": "controls: rewrites the element inside a FilterSet; a standalone filter is listed (reason standalone-filter)",
-      "verify": "tsc, then migrate --check"
+      "verify": "tsc, then migrate --check",
+      "note": "inside a FilterSet the element becomes a spec; a standalone filter is rewritten by hand"
     },
     {
       "id": "ctl-MultiSelectFilter",
@@ -99,8 +96,8 @@
       "from": "basalt-ui/controls#MultiSelectFilter",
       "to": "spec(handle, label, { options, clearable, placeholder }) in FilterSet specs",
       "profiles": ["parts", "app"],
-      "codemod": "controls: rewrites the element inside a FilterSet; a standalone filter is listed (reason standalone-filter)",
-      "verify": "tsc, then migrate --check"
+      "verify": "tsc, then migrate --check",
+      "note": "inside a FilterSet the element becomes a spec; a standalone filter is rewritten by hand"
     },
     {
       "id": "ctl-ToggleFilter",
@@ -108,8 +105,8 @@
       "from": "basalt-ui/controls#ToggleFilter",
       "to": "spec(handle, label, { clearable }) in FilterSet specs",
       "profiles": ["parts", "app"],
-      "codemod": "controls: rewrites the element inside a FilterSet; a standalone filter is listed (reason standalone-filter)",
-      "verify": "tsc, then migrate --check"
+      "verify": "tsc, then migrate --check",
+      "note": "inside a FilterSet the element becomes a spec; a standalone filter is rewritten by hand"
     },
     {
       "id": "ctl-SearchFilter",
@@ -117,8 +114,8 @@
       "from": "basalt-ui/controls#SearchFilter",
       "to": "spec(handle, label, { placeholder, clearable }) in FilterSet specs",
       "profiles": ["parts", "app"],
-      "codemod": "controls: rewrites the element inside a FilterSet; a standalone filter is listed (reason standalone-filter)",
-      "verify": "tsc, then migrate --check"
+      "verify": "tsc, then migrate --check",
+      "note": "inside a FilterSet the element becomes a spec; a standalone filter is rewritten by hand"
     },
     {
       "id": "ctl-NumberFilter",
@@ -126,8 +123,8 @@
       "from": "basalt-ui/controls#NumberFilter",
       "to": "spec(handle, label, { placeholder, clearable }) in FilterSet specs",
       "profiles": ["parts", "app"],
-      "codemod": "controls: rewrites the element inside a FilterSet; min, max and step belong to the field and are listed when set on the element (reason filter-prop)",
-      "verify": "tsc, then migrate --check"
+      "verify": "tsc, then migrate --check",
+      "note": "inside a FilterSet the element becomes a spec; min, max and step belong to the field"
     },
     {
       "id": "ctl-RangeFilter",
@@ -135,8 +132,8 @@
       "from": "basalt-ui/controls#RangeFilter",
       "to": "spec(handle, label, { clearable }) in FilterSet specs",
       "profiles": ["parts", "app"],
-      "codemod": "controls: rewrites the element inside a FilterSet; a custom panel or any other prop is listed (reason filter-prop)",
-      "verify": "tsc, then migrate --check"
+      "verify": "tsc, then migrate --check",
+      "note": "inside a FilterSet the element becomes a spec; a custom panel or any other prop is rewritten by hand"
     },
     {
       "id": "ctl-SyncButton",
@@ -174,8 +171,7 @@
       "from": "basalt-ui/controls#FormSection",
       "to": "basalt-ui/page#Section",
       "profiles": ["parts", "app"],
-      "codemod": "controls: renames the import and every tag; title, subtitle, icon and info carry over, anything else is listed (reason form-section-prop)",
-      "note": "Section is a card; a form already inside one takes a fieldset or a plain heading instead",
+      "note": "Section is a card; a form already inside one takes a fieldset or a plain heading instead; rename the import and every tag; title, subtitle, icon and info carry over, any other prop is rewritten by hand",
       "verify": "tsc, then migrate --check"
     },
     {
@@ -184,8 +180,7 @@
       "from": "basalt-ui/controls#FormActions",
       "to": "basalt-ui/controls#FormFooter",
       "profiles": ["parts", "app"],
-      "codemod": "controls: renames the import and every tag, and lists each site (reason form-footer-props): FormFooter takes `form` and `actions` as BarAction data, max five, one primary",
-      "note": "the submit button is the primary action; disabled and aria-busy follow the form's own state, so the FormStateProvider wiring goes",
+      "note": "the submit button is the primary action; disabled and aria-busy follow the form's own state, so the FormStateProvider wiring goes; FormFooter takes `form` and `actions` as BarAction data, at most five, one primary",
       "verify": "tsc, then migrate --check"
     },
     {
@@ -234,7 +229,7 @@
       "to": "useForm from TanStack Form, with FormField around each field",
       "profiles": ["app"],
       "manual": true,
-      "note": "TanStack Form stays the consumer's dependency; there is no codemod",
+      "note": "TanStack Form stays the consumer's dependency; each form is rewritten by hand",
       "verify": "tsc, then migrate --check"
     },
     {
@@ -262,8 +257,7 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/controls#ViewTabs.handle",
       "to": "state",
-      "note": "a bound `ControlHandle` is `state` on every part that takes one; the old name is gone in 3.0",
-      "codemod": "props"
+      "note": "a bound `ControlHandle` is `state` on every part that takes one; the old name is gone in 3.0"
     },
     {
       "id": "controls-slot-types",

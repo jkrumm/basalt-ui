@@ -5,65 +5,86 @@
     {
       "profiles": ["parts", "app"],
       "id": "mantine-Text",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#Text",
       "to": "<p> or <span> with a type-step class (text-xs .. text-lg, mapped by px), weight and ink token classes",
-      "codemod": "layout: tools/migrate-v3/layout rewrites the tag and its style props to classes",
-      "verify": "tsc, then the codemod worklist: anything it cannot convert is listed by reason, never dropped"
+      "verify": "tsc, then lint: no @mantine/core import is left",
+      "example": {
+        "before": "<Text>body</Text>\n<Text size=\"sm\" c=\"dimmed\" fw={500}>Updated</Text>\n<Text size=\"lg\">lead</Text>",
+        "after": "<p className=\"text-md\">body</p>\n<p className=\"text-sm font-medium text-muted-foreground\">Updated</p>\n<p className=\"text-base\">lead</p>"
+      }
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-Stack",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#Stack",
       "to": "<div className=\"flex flex-col gap-*\">",
-      "codemod": "layout: tools/migrate-v3/layout rewrites the tag and its style props to classes",
-      "verify": "tsc, then the codemod worklist: anything it cannot convert is listed by reason, never dropped"
+      "verify": "tsc, then lint: no @mantine/core import is left",
+      "example": {
+        "before": "<Stack gap=\"md\">…</Stack>",
+        "after": "<div className=\"flex flex-col gap-4\">…</div>"
+      }
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-Group",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#Group",
       "to": "<div className=\"flex items-center gap-*\"> (wrap, justify and align props map to classes)",
-      "codemod": "layout: tools/migrate-v3/layout rewrites the tag and its style props to classes",
-      "verify": "tsc, then the codemod worklist: anything it cannot convert is listed by reason, never dropped"
+      "verify": "tsc, then lint: no @mantine/core import is left",
+      "example": {
+        "before": "<Group gap=\"xs\" justify=\"space-between\">…</Group>",
+        "after": "<div className=\"flex items-center gap-2 justify-between\">…</div>"
+      }
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-Box",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#Box",
       "to": "<div> (or the `component=` element via `render`) with the style props as classes",
-      "codemod": "layout: tools/migrate-v3/layout rewrites the tag and its style props to classes",
-      "verify": "tsc, then the codemod worklist: anything it cannot convert is listed by reason, never dropped"
+      "verify": "tsc, then lint: no @mantine/core import is left",
+      "example": {
+        "before": "<Box component=\"section\" mx=\"auto\" maw={320} />",
+        "after": "<section className=\"mx-auto max-w-80\" />"
+      }
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-SimpleGrid",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#SimpleGrid",
       "to": "<div className=\"grid grid-cols-* gap-*\"> (responsive cols map to container variants)",
-      "codemod": "layout: tools/migrate-v3/layout rewrites the tag and its style props to classes",
-      "verify": "tsc, then the codemod worklist: anything it cannot convert is listed by reason, never dropped"
+      "verify": "tsc, then lint: viewport-keyed finds no viewport prefix",
+      "example": {
+        "before": "<SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }}>…</SimpleGrid>",
+        "after": "<div className=\"grid grid-cols-1 gap-4 @regular:grid-cols-2 @wide:grid-cols-4\">…</div>"
+      }
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-Center",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#Center",
       "to": "<div className=\"flex items-center justify-center\">",
-      "codemod": "layout: tools/migrate-v3/layout rewrites the tag and its style props to classes",
-      "verify": "tsc, then the codemod worklist: anything it cannot convert is listed by reason, never dropped"
+      "verify": "tsc, then lint: no @mantine/core import is left",
+      "example": {
+        "before": "<Center h={40}>…</Center>",
+        "after": "<div className=\"flex items-center justify-center h-10\">…</div>"
+      }
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-Flex",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#Flex",
       "to": "<div className=\"flex ...\"> (direction, align, justify, gap, wrap map to classes)",
-      "codemod": "layout: tools/migrate-v3/layout rewrites the tag and its style props to classes",
-      "verify": "tsc, then the codemod worklist: anything it cannot convert is listed by reason, never dropped"
+      "verify": "tsc, then lint: no @mantine/core import is left",
+      "example": {
+        "before": "<Flex direction=\"column\" gap=\"md\" w=\"100%\">…</Flex>",
+        "after": "<div className=\"flex flex-col gap-4 w-full\">…</div>"
+      }
     },
     {
       "profiles": ["parts", "app"],
@@ -312,20 +333,27 @@
     {
       "profiles": ["parts", "app"],
       "id": "mantine-Select",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#Select",
       "to": "basalt-ui/ui/select#Select",
-      "codemod": "options: `data=` becomes `options=`, value expression untouched; `allowDeselect={false}` is deleted (the new default); `onChange` becomes `onValueChange`",
-      "verify": "tsc: `data` is not a prop of Select"
+      "verify": "tsc: `data` is not a prop of Select",
+      "note": "`allowDeselect={false}` is deleted (the new default); the value expression is untouched",
+      "example": {
+        "before": "<Select data={OPTIONS} value={v} onChange={setV} allowDeselect={false} />",
+        "after": "<Select aria-label=\"Range\" options={OPTIONS} value={v} onValueChange={setV} />"
+      }
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-NativeSelect",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#NativeSelect",
       "to": "basalt-ui/ui/select#NativeSelect",
-      "codemod": "options: `data=` becomes `options=`, value expression untouched",
-      "verify": "tsc: `data` is not a prop of NativeSelect"
+      "verify": "tsc: `data` is not a prop of NativeSelect",
+      "example": {
+        "before": "<NativeSelect data={OPTIONS} value={v} onChange={(e) => setV(e.currentTarget.value)} />",
+        "after": "<NativeSelect options={OPTIONS} value={v} onValueChange={setV} />"
+      }
     },
     {
       "profiles": ["parts", "app"],
@@ -432,11 +460,14 @@
     {
       "profiles": ["parts", "app"],
       "id": "mantine-SegmentedControl",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#SegmentedControl",
       "to": "basalt-ui/ui/segmented#Segmented",
-      "codemod": "options: `data=` becomes `options=`, value expression untouched; `onChange` becomes `onValueChange`",
-      "verify": "tsc: `data` is not a prop of Segmented"
+      "verify": "tsc: `data` is not a prop of Segmented",
+      "example": {
+        "before": "<SegmentedControl data={VIEWS} value={view} onChange={setView} />",
+        "after": "<Segmented options={VIEWS} value={view} onValueChange={setView} />"
+      }
     },
     {
       "profiles": ["parts", "app"],
@@ -592,7 +623,7 @@
       "from": "@mantine/form#useForm",
       "to": "the consumer's TanStack Form via FieldLike, per field",
       "manual": true,
-      "note": "no codemod: a form is rewritten per field (sizing in state-persistence-forms)"
+      "note": "a form is rewritten per field (sizing in state-persistence-forms)"
     },
     {
       "profiles": ["parts", "app"],
@@ -601,7 +632,7 @@
       "from": "@mantine/form#schemaResolver",
       "to": "the consumer's TanStack Form validators",
       "manual": true,
-      "note": "goes with useForm; no codemod"
+      "note": "goes with useForm"
     },
     {
       "profiles": ["parts", "app"],
@@ -610,7 +641,7 @@
       "from": "@mantine/form",
       "to": "the consumer's TanStack Form via FieldLike",
       "manual": true,
-      "note": "the package leaves with useForm and schemaResolver; no codemod"
+      "note": "the package leaves with useForm and schemaResolver"
     },
     {
       "profiles": ["parts", "app"],
@@ -866,35 +897,52 @@
     {
       "profiles": ["parts", "app"],
       "id": "mantine-prop-component",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#*.component",
       "to": "`render={<el />}` on the part",
-      "codemod": "render: `component=\"a\"` becomes `render={<a />}`, the other props stay on the part"
+      "example": {
+        "before": "<Button component=\"a\" href=\"/runs\">Runs</Button>",
+        "after": "<Button render={<a href=\"/runs\" />}>Runs</Button>"
+      },
+      "verify": "tsc"
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-prop-size",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#Button.size | ActionIcon.size",
       "to": "size md | sm, shape default | icon",
-      "codemod": "size: Button xs/sm/md and ActionIcon sizes map onto the primitives-distribution section 4 ladder; `mih={24}` becomes size=\"sm\""
+      "note": "Button xs and sm become size=\"sm\", md stays md; ActionIcon becomes Button shape=\"icon\" with an aria-label; `mih={24}` becomes size=\"sm\"",
+      "example": {
+        "before": "<Button size=\"xs\">Save</Button>\n<ActionIcon size=\"sm\" onClick={close}><X /></ActionIcon>",
+        "after": "<Button size=\"sm\">Save</Button>\n<Button size=\"sm\" shape=\"icon\" aria-label=\"Close\" onClick={close}><X /></Button>"
+      },
+      "verify": "tsc"
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-prop-data",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#*.data",
       "to": "`options=` on Select, NativeSelect, Segmented",
-      "codemod": "options: `data=` becomes `options=`, value expression untouched; `allowDeselect={false}` is deleted; `onChange` becomes `onValueChange`"
+      "example": {
+        "before": "<Select data={OPTIONS} onChange={setV} />",
+        "after": "<Select aria-label=\"Range\" options={OPTIONS} onValueChange={setV} />"
+      },
+      "verify": "tsc: `data` is not a prop of Select, NativeSelect or Segmented"
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-prop-style",
-      "kind": "codemod",
+      "kind": "rewrite",
       "from": "@mantine/core#*.styleProps",
       "to": "Tailwind classes on the element",
-      "codemod": "layout: padding and margin props are denied in app code; the rest map to classes",
-      "note": "argo carries roughly 1,500 style props"
+      "note": "argo carries roughly 1,500 style props; padding and margin props are denied in app code (app-spacing): move them to a Section, Card or Inset slot; the rest map to classes. argo carries roughly 1,500 style props",
+      "example": {
+        "before": "<Flex direction=\"column\" gap=\"md\" p={16} w=\"100%\">…</Flex>",
+        "after": "<Inset><div className=\"flex flex-col gap-4 w-full\">…</div></Inset>"
+      },
+      "verify": "tsc, then lint: app-spacing and tw-off-law are clean"
     },
     {
       "profiles": ["parts", "app"],
@@ -949,7 +997,6 @@
       "from": "basalt-ui/ui/date-picker#DatePicker.onChange",
       "to": "onValueChange",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "a value callback is `onValueChange` on every primitive; the picker no longer takes both"
     },
@@ -959,7 +1006,6 @@
       "from": "basalt-ui/ui/date-picker#DateRangePicker.onChange",
       "to": "onValueChange",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "a value callback is `onValueChange` on every primitive; the picker no longer takes both"
     },
@@ -969,7 +1015,6 @@
       "from": "basalt-ui/ui/calendar#Calendar.onChange",
       "to": "onValueChange",
       "profiles": ["parts", "app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "a value callback is `onValueChange` on every primitive; a `Schedule` `miniMonth` takes it too"
     }

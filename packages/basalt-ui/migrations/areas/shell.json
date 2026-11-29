@@ -8,9 +8,8 @@
       "from": "basalt-ui#BasaltShell",
       "to": "basalt-ui/shell#AppShell",
       "profiles": ["parts", "app"],
-      "codemod": "imports",
       "manual": false,
-      "note": "the `BasaltShell` + `useNav(NAV)` spread becomes `<AppShell nav={NAV}>`; the codemod moves and renames the import, the spread is edited by hand"
+      "note": "the `BasaltShell` + `useNav(NAV)` spread becomes `<AppShell nav={NAV}>`; move and rename the import, then edit the spread by hand"
     },
     {
       "id": "shell-r02",
@@ -19,7 +18,7 @@
       "to": "AppShell blocks, settings",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "a prop rename, which the imports codemod cannot express (concept 8 lists it as C); deviation recorded in the PR"
+      "note": "a prop rename on the shell (concept 8 lists it as C)"
     },
     {
       "id": "shell-r03",
@@ -142,7 +141,6 @@
       "from": "basalt-ui/shell#AppShell.favourites",
       "to": "favorites",
       "profiles": ["app"],
-      "codemod": "props",
       "verify": "tsc",
       "note": "American spelling in every identifier; the British spelling is gone in 3.0"
     },
