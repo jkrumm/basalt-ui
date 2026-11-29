@@ -12,11 +12,13 @@
  * commands of `demo/commands.ts`, searches the suppliers (`demo/palette-sources.ts`), takes `Mod+K`,
  * and the rail's search row opens it.
  */
+import { navTarget } from 'basalt-ui/router'
 import {
   Outlet,
   createRootRouteWithContext,
   useNavigate,
   useRouterState,
+  linkOptions,
 } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
 import { AppearanceSwitcher } from 'basalt-ui/controls'
@@ -44,6 +46,20 @@ type Blocks = NonNullable<ShellProps['blocks']>
  * new identity into the shell on every commit. A real app memoizes its query result.
  */
 const BADGES = { 'ref-mail': { count: 3 } }
+
+/** The fixture page that draws the shell's top layout (`routes/kit/top-layout.tsx`), reached by URL. */
+const TOP_LAYOUT_PATH = '/kit/top-layout'
+
+/** The foot of the Forms section column: two facts, keyed by the item that opens it. */
+const COLUMN_FOOTER = {
+  forms: {
+    kind: 'facts',
+    facts: [
+      { label: 'Controls', value: 5 },
+      { label: 'Whole forms', value: 3 },
+    ],
+  },
+} as const
 
 /** Rail blocks, declared once: a progress row pinned at the bottom of the rail. */
 const BLOCKS: Blocks = [
@@ -95,6 +111,8 @@ function RootLayout() {
   const navigate = useNavigate()
   const session = useSession()
   const bare = useRouterState({ select: (s) => AUTH_PATHS.includes(s.location.pathname) })
+  // The top-layout fixture: the same nav drawn in the header, for as long as its page is open.
+  const top = useRouterState({ select: (s) => s.location.pathname === TOP_LAYOUT_PATH })
   const [paletteOpen, setPaletteOpen] = useState(false)
   // a page that shows how the palette presents itself asks the one palette to open
   useEffect(() => onPaletteRequest(() => setPaletteOpen(true)), [])
@@ -121,7 +139,8 @@ function RootLayout() {
       nav={NAV}
       brand={{ name: 'Basalt' }}
       badges={BADGES}
-      blocks={BLOCKS}
+      {...(top ? { layout: 'top' as const } : { blocks: BLOCKS })}
+      columnFooter={COLUMN_FOOTER}
       search={{ onOpen: () => setPaletteOpen(true) }}
       globalActions={GLOBAL_ACTIONS}
       settings={{
@@ -144,7 +163,7 @@ function RootLayout() {
         current,
         options: WORKSPACES,
         onSwitch: setWorkspaceId,
-        manage: { label: 'Manage workspaces', href: '/settings' },
+        manage: { label: 'Manage workspaces', href: navTarget(linkOptions({ to: '/settings' })) },
       }}
       chrome={CHROME}
     >

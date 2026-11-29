@@ -8,8 +8,9 @@
  * `routes/` and either side can read it without a cycle.
  *
  * Destinations: the Tour first (the landing page and its stops, in order; `demo/tour.ts` holds each stop's line),
- * then the Reference pages, the Kit (one page per capability), its Forms group and the routed recipes,
- * each folded until opened. Trial builds and test fixtures have no entry (apps/playground/src/AGENTS.md);
+ * then the Reference pages, the Kit (one page per capability) and the routed recipes, each folded
+ * until opened. The Forms stop opens a section column: the controls in their states and the
+ * route-backed account settings. Trial builds and test fixtures have no entry (apps/playground/src/AGENTS.md);
  * /kit/avatars has none either, to hold the 40-entry cap, and is reached by URL. /sign-in and /register
  * are drawn outside the shell (`auth/stub.ts` lists them) and are linked from the landing page.
  * Settings is the shell's `settings` menu, not a nav item.
@@ -94,12 +95,58 @@ export const NAV = defineNav({
           mobile: 'tab',
           link: linkOptions({ to: '/ref/settings' }),
         },
+        // A section column: the whole forms are the item's page, the controls and the routed
+        // settings its column, with a typed footer from `AppShell columnFooter`.
         {
           id: 'forms',
           label: 'Forms',
           icon: Form,
           mobile: 'more',
           link: linkOptions({ to: '/kit/forms/whole' }),
+          sections: [
+            {
+              id: 'forms-controls',
+              label: 'Controls',
+              items: [
+                {
+                  id: 'kit-forms-inputs',
+                  label: 'Inputs and states',
+                  link: linkOptions({ to: '/kit/forms/inputs' }),
+                },
+                {
+                  id: 'kit-forms-choices',
+                  label: 'Choices',
+                  link: linkOptions({ to: '/kit/forms/choices' }),
+                },
+                {
+                  id: 'kit-forms-lists',
+                  label: 'Option lists',
+                  link: linkOptions({ to: '/kit/forms/lists' }),
+                },
+                {
+                  id: 'kit-forms-dates',
+                  label: 'Dates and numbers',
+                  link: linkOptions({ to: '/kit/forms/dates' }),
+                },
+                {
+                  id: 'kit-forms-buttons',
+                  label: 'Buttons',
+                  link: linkOptions({ to: '/kit/forms/buttons' }),
+                },
+              ],
+            },
+            {
+              id: 'forms-pages',
+              label: 'Pages',
+              items: [
+                {
+                  id: 'kit-account',
+                  label: 'Account settings',
+                  link: linkOptions({ to: '/kit/account' }),
+                },
+              ],
+            },
+          ],
         },
         {
           id: 'dashboard',
@@ -279,50 +326,6 @@ export const NAV = defineNav({
           icon: Layout,
           mobile: 'more',
           link: linkOptions({ to: '/kit/overlays' }),
-        },
-      ],
-    },
-    // The kit's forms: every shipped control in its states, then three whole forms on TanStack Form.
-    {
-      id: 'kit-forms',
-      label: 'Kit: Forms',
-      collapsible: true,
-      defaultCollapsed: true,
-      items: [
-        {
-          id: 'kit-forms-inputs',
-          label: 'Inputs and states',
-          icon: Form,
-          mobile: 'more',
-          link: linkOptions({ to: '/kit/forms/inputs' }),
-        },
-        {
-          id: 'kit-forms-choices',
-          label: 'Choices',
-          icon: Form,
-          mobile: 'more',
-          link: linkOptions({ to: '/kit/forms/choices' }),
-        },
-        {
-          id: 'kit-forms-lists',
-          label: 'Option lists',
-          icon: Form,
-          mobile: 'more',
-          link: linkOptions({ to: '/kit/forms/lists' }),
-        },
-        {
-          id: 'kit-forms-dates',
-          label: 'Dates and numbers',
-          icon: Form,
-          mobile: 'more',
-          link: linkOptions({ to: '/kit/forms/dates' }),
-        },
-        {
-          id: 'kit-forms-buttons',
-          label: 'Buttons',
-          icon: Form,
-          mobile: 'more',
-          link: linkOptions({ to: '/kit/forms/buttons' }),
         },
       ],
     },

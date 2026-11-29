@@ -86,13 +86,7 @@ describe('the nav', () => {
       '/kit/content',
       '/kit/states',
     ])
-    expect(NAV.sections.map((s) => s.id)).toEqual([
-      'tour',
-      'reference',
-      'kit',
-      'kit-forms',
-      'recipes',
-    ])
+    expect(NAV.sections.map((s) => s.id)).toEqual(['tour', 'reference', 'kit', 'recipes'])
     for (const section of NAV.sections.slice(1)) {
       expect('defaultCollapsed' in section && section.defaultCollapsed).toBe(true)
     }
@@ -116,12 +110,25 @@ describe('the nav', () => {
       '/kit/motion',
       '/kit/overlays',
     ])
-    expect(navPaths('kit-forms')).toEqual([
-      '/kit/forms/inputs',
-      '/kit/forms/choices',
-      '/kit/forms/lists',
-      '/kit/forms/dates',
-      '/kit/forms/buttons',
+    // The Forms stop's section column: the controls in their states, then the routed settings.
+    const forms = NAV.sections[0].items.find((item) => item.id === 'forms')
+    expect(
+      (forms && 'sections' in forms ? forms.sections : []).map((group) => [
+        group.id,
+        group.items.map((item) => String(item.link.to)),
+      ]),
+    ).toEqual([
+      [
+        'forms-controls',
+        [
+          '/kit/forms/inputs',
+          '/kit/forms/choices',
+          '/kit/forms/lists',
+          '/kit/forms/dates',
+          '/kit/forms/buttons',
+        ],
+      ],
+      ['forms-pages', ['/kit/account']],
     ])
     expect(navPaths('recipes')).toEqual(['/recipes/view-switch', '/recipes/saved-views'])
   })
@@ -157,6 +164,19 @@ describe('the Kit pages', () => {
     mount(`/kit/split?photo=${first.id}`)
     expect(await screen.findByRole('navigation', { name: 'Photos' })).toBeDefined()
     expect(screen.getAllByText('Exposure').length).toBeGreaterThan(0)
+  })
+
+  test('account settings: each section is a child route the inner nav marks', async () => {
+    mount('/kit/account/notifications')
+    const nav = await screen.findByRole('navigation', { name: 'Account settings' })
+    await waitFor(() =>
+      expect(nav.querySelector('[aria-current="page"]')?.textContent).toContain('Notifications'),
+    )
+    expect(
+      within(nav)
+        .getByRole('link', { name: /Billing/ })
+        .getAttribute('href'),
+    ).toBe('/kit/account/billing')
   })
 
   test('dependency chain: one dataset as the chain, the nested table and the flat table', async () => {
