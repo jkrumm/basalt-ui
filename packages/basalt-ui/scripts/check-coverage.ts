@@ -70,7 +70,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/rules/basalt-page.md': 60,
   'agent/rules/basalt-state.md': 45,
   'agent/rules/basalt-charts.md': 40,
-  'agent/skills/basalt-app/SKILL.md': 102,
+  'agent/skills/basalt-app/SKILL.md': 83,
   'agent/skills/basalt-design/SKILL.md': 49, // a map of short lines; AGENT_BYTE_BUDGETS is the bar that binds
   'agent/skills/basalt-charts/SKILL.md': 25,
   'agent/templates/AGENTS-block.md.tpl': 50, // imports nothing; names every skill
@@ -89,7 +89,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
  * sits at its landed value until it is split.
  */
 export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
-  'agent/skills/basalt-app/SKILL.md': 12_886,
+  'agent/skills/basalt-app/SKILL.md': 9_851, // setup and migration moved to references/setup.md and references/migrate.md
   'agent/skills/basalt-design/SKILL.md': 6_951,
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
   'agent/templates/AGENTS-block.md.tpl': 4_618,
@@ -105,7 +105,8 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
  */
 export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/live.md': 9_007,
-  'agent/skills/basalt-app/references/migrate.md': 6_691,
+  'agent/skills/basalt-app/references/migrate.md': 8_573, // the migration playbook: ledger, area order, applying a row by kind
+  'agent/skills/basalt-app/references/setup.md': 5_070, // the setup playbook: one heading per doctor step
   'agent/skills/basalt-app/references/performance.md': 3_094,
   'agent/skills/basalt-app/references/recipes.md': 5_842,
   'agent/skills/basalt-app/references/testing.md': 2_176,
