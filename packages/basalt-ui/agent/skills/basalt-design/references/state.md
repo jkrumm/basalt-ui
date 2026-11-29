@@ -18,7 +18,7 @@ One home per kind of state; take the first row that fits.
 - A synced page shows its `status`: `saving`, `saved`, `offline`, and `error` with a Retry action bound to `retry()`; a refused save has already rolled the fields back to the server value.
 - Sign-out sets `owner()` to `null`, calls `persisted.clearOwner(id)` (the synced mirror is `basalt:<owner>:<key>`) and `queryClient.clear()`.
 - A changed stored shape bumps `version` and passes `migrate`, for `persisted` and `createSyncedState` alike; without `migrate` the old value is dropped.
-- `persisted.setStorage` swaps the device backend (an extension or desktop store, preloaded); it never writes a server.
+- `persisted.setStorage` swaps the backend of every `persisted` store, basalt's own included (a file, a desktop or extension store, preloaded before the first render). It has no rev, status or retry, so last write wins: a setting the person keeps across devices is `createSyncedState`.
 
 ## Page state against global memory
 
