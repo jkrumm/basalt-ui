@@ -188,6 +188,27 @@ describe('paint', () => {
     expect(fills()).toContain('var(--basalt-warn)')
   })
 
+  test('the series-colored dots draw first, so a state dot sits on top', () => {
+    const first = (r: Row) =>
+      r.t.getUTCDate() === 1 ? ({ tone: 'bad', label: 'Exhausted' } as const) : undefined
+    const d = doc(
+      renderToString(
+        <CartesianChart<Row>
+          label="Dots"
+          data={data}
+          x={x}
+          series={[
+            { mark: 'dot', key: 'v', label: 'Value', color: pair, y: (r) => r.hi, paint: first },
+          ]}
+        />,
+      ),
+    )
+    const fills = [...d.querySelectorAll('g[data-ts-key^="v"] circle')].map((c) =>
+      c.getAttribute('fill'),
+    )
+    expect(fills.at(-1)).toBe('var(--basalt-bad)')
+  })
+
   test('a bar takes its state tone', () => {
     const html = renderToString(
       <Bars<Row>
@@ -255,6 +276,27 @@ describe('axes', () => {
     )
     const tick = d.querySelector('[data-ts-key="y-tick-label:number:4.5"]')
     expect(tick?.getAttribute('font-weight')).toBe('600')
+  })
+
+  test('a log y with a tick count keeps its decades beside a strong tick', () => {
+    const wide = [1, 10, 100, 1000].map((v, i) => ({ ...data[0]!, t: day(i + 1), hi: v }))
+    const d = doc(
+      renderToString(
+        <Lines
+          label="Log"
+          data={wide}
+          x={x}
+          y={{ scale: 'log', ticks: 5 }}
+          refLines={[{ value: 50, color: pair, onAxis: true }]}
+          series={[line]}
+        />,
+      ),
+    )
+    const values = [...d.querySelectorAll('[data-ts-key^="y-tick-label"]')].map((l) =>
+      Number(l.getAttribute('data-ts-key')?.split(':').at(-1)),
+    )
+    expect(values).toContain(50)
+    expect(values.filter((v) => v !== 50).every((v) => Number.isInteger(Math.log10(v)))).toBe(true)
   })
 
   test('a listed y keeps every tick it lists beside a strong one near its end', () => {

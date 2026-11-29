@@ -557,6 +557,10 @@ function withEdgeTicks(
   return { values: [...kept, ...inside].toSorted((a, b) => a - b) }
 }
 
+/** Listed tick values with the strong ones joined, ascending and once each. */
+const withStrong = (values: readonly number[], strong: readonly number[]): number[] =>
+  [...new Set([...values, ...strong])].toSorted((a, b) => a - b)
+
 export function yGuide<T>(opts: {
   cfg: AxisConfig<T> | undefined
   axis: YAxis
@@ -611,8 +615,10 @@ export function yGuide<T>(opts: {
     strong.length === 0
       ? ticks
       : (typeof cfg?.ticks === 'object' || cfg?.scale === 'log') && 'values' in ticks
-        ? { ...ticks, values: [...new Set([...ticks.values, ...strong])].toSorted((a, b) => a - b) }
-        : withEdgeTicks(axis, ticks, strong)
+        ? { ...ticks, values: withStrong(ticks.values, strong) }
+        : cfg?.scale === 'log' && 'count' in ticks
+          ? { values: withStrong(logYTicks(domLo, domHi, ticks.count), strong) }
+          : withEdgeTicks(axis, ticks, strong)
   // Labels sit in a gutter OUTSIDE the plot, against its edge: a line never runs through one. A narrow chart
   // takes no gutter: each label stands inside the plot on its grid line (the top one under its line, where the
   // plot ends), the way the y title does, so the plot takes the whole frame.
