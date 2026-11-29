@@ -2,6 +2,8 @@
 
 Date 2026-11-09. Binding contract: `ARCHITECTURE.md` (sections 3, 4.4, 8-12). Evidence: `gap-repo`, `gap-migration`, `self-process-lessons`, `ext-factory`, `gap-dist`, `consumer-*`, `epos`. Tags: **F** run or read, **J** judgement, **U** unverified. Paths repo-root relative; `pkg/` = `packages/basalt-ui/`. Re-measured for this document (F): repo state on `docs/v3-planning`, the gap-migration spike output re-classified against the v3 class vocabulary, the test classifier re-run per area, argo's real tracked tree with a second `basalt-ui` under Bun 1.4.3 (section 6.1), `commit-analyzer` 13.0.1 on this repo's config, the friction ledger re-partitioned. This document authorises no release.
 
+**Superseded in part (`rc-agent-first`, 2026-11-29):** no codemod ships. The agent applies the rows by the `basalt-app` migrate playbook, and a `rewrite` row carries its before, after and verify line. Where this record still names a codemod, read it as history.
+
 ## 0. Decision summary
 
 1. **Same name, `basalt-ui`; 3.0 is sanctioned by changing the doctrine and the gate on purpose** (DPO 2; alt: new package name). No routing around: `version_gate` is rewritten and the doctrine commits land before the first breaking commit.
@@ -44,7 +46,7 @@ Scope note: the argo ledger's 13 Mantine rows are already closed or fixed in 2.x
 | A frozen layer breaks                           | `check-contract-frozen`, budget ratchet                                                                             | A migration row and a named reason before the breaking PR merges (section 4.4)                                                                                                                       | Pin change and budget ratchet in `make check`                                                                                                      | Rule in `pkg/AGENTS.md`                                       | Which breaks are worth it (reason required)                                                 |
 | Two runtimes in one page                        | `gap-migration` 1.5: five conditions                                                                                | Refused by default; sibling app or one PR cutover (section 6)                                                                                                                                        | `doctor` flags `@mantine/*` beside `basalt-ui@3` in one package                                                                                    | Cost table in `basalt-app/references/migrate.md`              | Route-by-route with the kit (DPO 8 alt)                                                     |
 | Two installs in one repo                        | `basalt.app` on the 2.x root; declared `basalt.sibling` on the v3 app                                               | App-scoped v3 manifest and presets, root-visible rules and skills under `basalt-v3-*` names (section 6.1)                                                                                            | Root and app `sync --check` both exit 0 (F, argo copy); undeclared second install still refused                                                    | Section 6.1 mirrored in `basalt-app/references/migrate.md`    | Which app goes first inside a repo                                                          |
-| 4,310 Mantine JSX tags; reviewing a big cutover | ts-morph 28.0.0, `tools/migrate-v3`; lint preset, `no-unknown-classes`, `lint --stats`                              | Layout codemod retargeted to v3 vocabulary; component mapping table for 1,755 tags; the report is a worklist, never an exemption (section 7)                                                         | Bench re-run; per consumer, dead-class check and `lint` clean at head; waivers need a reason and stay under the per-rule ceiling; `verify` per row | Rows name the codemod and its residual                        | Which composites an app adopts vs keeps as local code; waiver ceilings per app (contract 9) |
+| 4,310 Mantine JSX tags; reviewing a big cutover | `rewrite` rows with before and after; lint preset, `no-unknown-classes`, `lint --stats`                             | The agent applies the layout rows by the v3 vocabulary; component mapping table for 1,755 tags; the ledger is a worklist, never an exemption (section 7)                                             | Bench re-run; per consumer, dead-class check and `lint` clean at head; waivers need a reason and stay under the per-rule ceiling; `verify` per row | Rows name the codemod and its residual                        | Which composites an app adopts vs keeps as local code; waiver ceilings per app (contract 9) |
 | Tests lost in rewrite                           | `bun test`, Chrome layout suite, axe-core 4.14.0                                                                    | One test ledger per area (section 8)                                                                                                                                                                 | `check-test-ledger`: every 2.x test file has a row, `retire` must cite a kill-list item or a migration row, `port` target must exist               | Failing-first in Issue acceptance                             | Consumer runner, e2e framework                                                              |
 | Growth after the rewrite                        | `check-budgets` ceilings                                                                                            | Ratchet in budget file (section 10)                                                                                                                                                                  | Base-branch diff refuses a raise without a named non-argo consumer                                                                                 | Stop rule in MAINTAINING                                      | Line targets stay reporting-only (contract section 3)                                       |
 
@@ -81,9 +83,19 @@ version_gate <bump> <version> <ga_tag_exists 0|1> <ga_flag 0|1>   # ga_flag = th
       "from": "basalt-ui#BasaltShell",
       "to": "basalt-ui/shell#AppShell",
       "profiles": ["app"],
-      "codemod": "imports",
-      "verify": "ast",
+      "verify": "tsc",
       "manual": false
+    },
+    {
+      "id": "cc-pending-loading",
+      "kind": "rewrite",
+      "from": "basalt-ui/charts#ChartCard.state",
+      "to": "<ChartCard phase=\"loading\" />",
+      "example": {
+        "before": "<ChartCard state={{ pending: true }} />",
+        "after": "<ChartCard phase=\"loading\" />"
+      },
+      "verify": "tsc"
     }
   ],
   "tokens": {
@@ -104,16 +116,16 @@ Values illustrative. `from` keeps a 1.x floor for shutterflow (root, desktop, ga
 
 **Census follow-ups (F1 PASS 2026-11-11, `spikes/census.md`).** The six argo names the census found unmapped (0.0033 of 1,838 items; 7.4% by signature alone) get rows, none a new symbol (adding all six would make the sum 101 and break the ceiling of 100). The targets are the reversible defaults of this pass; `mig-rows-1x` and the argo wave confirm or replace them.
 
-| Argo name                    | Kind    | Target                                                                                            |
-| ---------------------------- | ------- | ------------------------------------------------------------------------------------------------- |
-| `CONTAINER_GRID_BREAKPOINTS` | replace | Container variants `@narrow:`, `@regular:`, `@wide:` (`tokens-visual` 3.5); codemod flags the use |
-| `groupTokens`                | replace | `tokens:css --format json` and the generated `BASALT` type                                        |
-| `basaltViteConfig`           | replace | `basalt()` from `basalt-ui/vite`, which absorbs `basaltAppPlugin`                                 |
-| `ShortcutsHelp`              | drop    | App composite on `defineOverlays` and `Kbd`; argo already registers it as an overlay              |
-| `SettingsSection`            | drop    | App code on `Section` in `./page` and `FormField`/`FormRow` in `./controls`                       |
-| `defineNotifications`        | drop    | `notify` (queue only) and `ToastHost`; the typed 9-kind registry is app code                      |
-| `StatusDot`                  | rename  | `ui/status` (was mapped on a judgement cite)                                                      |
-| `setColorScheme`             | rename  | `setScheme` from `.` (was mapped on a judgement cite)                                             |
+| Argo name                    | Kind    | Target                                                                                                 |
+| ---------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
+| `CONTAINER_GRID_BREAKPOINTS` | replace | Container variants `@narrow:`, `@regular:`, `@wide:` (`tokens-visual` 3.5); each use rewritten by hand |
+| `groupTokens`                | replace | `tokens:css --format json` and the generated `BASALT` type                                             |
+| `basaltViteConfig`           | replace | `basalt()` from `basalt-ui/vite`, which absorbs `basaltAppPlugin`                                      |
+| `ShortcutsHelp`              | drop    | App composite on `defineOverlays` and `Kbd`; argo already registers it as an overlay                   |
+| `SettingsSection`            | drop    | App code on `Section` in `./page` and `FormField`/`FormRow` in `./controls`                            |
+| `defineNotifications`        | drop    | `notify` (queue only) and `ToastHost`; the typed 9-kind registry is app code                           |
+| `StatusDot`                  | rename  | `ui/status` (was mapped on a judgement cite)                                                           |
+| `setColorScheme`             | rename  | `setScheme` from `.` (was mapped on a judgement cite)                                                  |
 
 `ThemeToggle` already has its rewrite row in `tokens-visual`. `WeekView` and `MonthView` keep their section 9 answer "No answer in basalt" (DPO 10). Re-run `bun tools/spikes/census/run.ts` after any change to the surface, the consumers or section 9.
 
