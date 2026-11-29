@@ -77,6 +77,12 @@ describe('checkbox module', () => {
     expect(getByRole('checkbox').getAttribute('aria-checked')).toBe('mixed')
   })
 
+  test('the 16 px box is a rounded square: the chip radius, never the control radius', () => {
+    const box = render(<Checkbox aria-label="Agree" />).getByRole('checkbox')
+    expect(box.className).toContain('rounded-chip')
+    expect(box.className).not.toContain('rounded-ctrl')
+  })
+
   test('a disabled checkbox ignores a click', () => {
     const seen: boolean[] = []
     const { getByRole } = render(
