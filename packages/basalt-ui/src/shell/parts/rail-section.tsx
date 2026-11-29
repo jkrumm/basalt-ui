@@ -72,7 +72,7 @@ function Header({
       data-slot="shell-rail-section-label"
       aria-controls={rowsId}
       {...(cue && { 'data-contains-active': '' })}
-      className={cn(LABEL, 'cursor-pointer text-start hover:text-muted-foreground')}
+      className={cn(LABEL, 'text-start hover:text-muted-foreground')}
     >
       <span className="truncate">{section.label}</span>
       {cue && (

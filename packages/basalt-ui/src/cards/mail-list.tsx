@@ -184,7 +184,7 @@ function MailRow({
         aria-label={name}
         aria-current={current ? 'true' : undefined}
         onClick={() => onOpen(item.id)}
-        className="absolute inset-0 cursor-pointer border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2"
+        className="absolute inset-0 border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2"
       />
       {unread && (
         <span

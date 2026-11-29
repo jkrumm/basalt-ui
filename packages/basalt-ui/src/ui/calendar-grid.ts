@@ -43,9 +43,9 @@ const CALENDAR_CLASSES: Partial<ClassNames> = {
   caption_label: 'text-sm font-medium',
   nav: 'absolute inset-x-0 top-0 flex h-(--cell) items-center justify-between',
   button_previous:
-    'inline-flex size-(--cell) cursor-pointer items-center justify-center rounded-ctrl text-muted-foreground hover:bg-accent focus-ring aria-disabled:pointer-events-none aria-disabled:opacity-50',
+    'inline-flex size-(--cell) items-center justify-center rounded-ctrl text-muted-foreground hover:bg-accent focus-ring aria-disabled:pointer-events-none aria-disabled:opacity-50',
   button_next:
-    'inline-flex size-(--cell) cursor-pointer items-center justify-center rounded-ctrl text-muted-foreground hover:bg-accent focus-ring aria-disabled:pointer-events-none aria-disabled:opacity-50',
+    'inline-flex size-(--cell) items-center justify-center rounded-ctrl text-muted-foreground hover:bg-accent focus-ring aria-disabled:pointer-events-none aria-disabled:opacity-50',
   chevron: 'size-icon fill-current',
   month_grid: 'border-collapse',
   weekdays: '',
@@ -53,7 +53,7 @@ const CALENDAR_CLASSES: Partial<ClassNames> = {
   week: '',
   day: 'group/day size-(--cell) p-0 text-center',
   day_button:
-    'relative inline-flex size-(--cell) cursor-pointer items-center justify-center rounded-ctrl tabular-nums focus-ring hover:bg-accent group-data-today/day:font-semibold group-data-today/day:inset-ring group-data-today/day:inset-ring-input group-data-outside/day:text-faint group-data-disabled/day:pointer-events-none group-data-disabled/day:opacity-50 data-picked:bg-primary data-picked:text-primary-foreground data-picked:hover:bg-primary/90',
+    'relative inline-flex size-(--cell) items-center justify-center rounded-ctrl tabular-nums focus-ring hover:bg-accent group-data-today/day:font-semibold group-data-today/day:inset-ring group-data-today/day:inset-ring-input group-data-outside/day:text-faint group-data-disabled/day:pointer-events-none group-data-disabled/day:opacity-50 data-picked:bg-primary data-picked:text-primary-foreground data-picked:hover:bg-primary/90',
   range_middle: 'bg-selected',
   range_start: 'rounded-l-ctrl bg-selected',
   range_end: 'rounded-r-ctrl bg-selected',

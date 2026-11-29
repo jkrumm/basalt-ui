@@ -61,7 +61,7 @@ export function SiteQuestionList({
               id={q.id}
               className="group/q border-b border-border last:border-b-0"
             >
-              <summary className="focus-ring flex cursor-pointer list-none items-start justify-between gap-4 rounded-ctrl py-4 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+              <summary className="focus-ring flex list-none items-start justify-between gap-4 rounded-ctrl py-4 font-medium text-foreground [&::-webkit-details-marker]:hidden">
                 <span>{q.question}</span>
                 <span className="mt-0.5 shrink-0 text-muted-foreground transition-transform duration-fast ease-standard group-open/q:rotate-90 rtl:-scale-x-100">
                   <Glyph name="chevron" />

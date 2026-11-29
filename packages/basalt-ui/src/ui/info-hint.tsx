@@ -56,7 +56,7 @@ function Hint({
         aria-label={t('base.infoHint.label', title)}
         data-slot="info-hint"
         className={cn(
-          'relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-muted-foreground hover:bg-accent hover:text-foreground focus-ring data-popup-open:text-foreground after:absolute after:inset-0 pointer-coarse:after:-inset-2.5',
+          'relative inline-flex size-6 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-muted-foreground hover:bg-accent hover:text-foreground focus-ring data-popup-open:text-foreground after:absolute after:inset-0 pointer-coarse:after:-inset-2.5',
           className,
         )}
       >

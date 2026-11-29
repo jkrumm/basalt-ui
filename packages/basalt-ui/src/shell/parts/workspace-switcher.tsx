@@ -53,7 +53,7 @@ export function WorkspaceMenu({
         aria-label={`${RAIL_TEXT.switchWorkspace}: ${current.label}`}
         data-slot="shell-workspace"
         className={cn(
-          'flex h-8 min-w-0 cursor-pointer items-center gap-2 rounded-ctrl px-1.5 text-start text-sm font-semibold text-foreground hover:bg-accent',
+          'flex h-8 min-w-0 items-center gap-2 rounded-ctrl px-1.5 text-start text-sm font-semibold text-foreground hover:bg-accent',
           'group-data-[rail=collapsed]/shell:md:justify-center group-data-[rail=auto]/shell:md:max-xl:justify-center',
           className,
         )}

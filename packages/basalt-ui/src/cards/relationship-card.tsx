@@ -96,7 +96,7 @@ export function RelationshipCard({
           data-slot="relationship-link"
           href={href}
           aria-label={linkLabel ?? `Open ${title}`}
-          className="absolute inset-0 z-10 cursor-pointer rounded-card border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2"
+          className="absolute inset-0 z-10 rounded-card border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2"
         />
         <EntityTitle
           title={title}

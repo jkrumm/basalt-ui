@@ -34,7 +34,7 @@ type Census = { count: number; reset(): void }
 export type MenuLabels = { title: string; name: string; reset: string }
 
 const CHIP =
-  'relative inline-flex h-6 cursor-pointer items-center rounded-ctrl border px-2 text-xs whitespace-nowrap focus-ring transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11 motion-reduce:transition-none'
+  'relative inline-flex h-6 items-center rounded-ctrl border px-2 text-xs whitespace-nowrap focus-ring transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11 motion-reduce:transition-none'
 
 /** The section name over a chip set or a checkbox list: small, uppercase, muted. */
 function SectionLabel({ id, children }: { id: string; children: string }): ReactElement {
@@ -99,7 +99,7 @@ function MultiChecks({ spec }: { spec: AnySpec }): ReactElement {
         {catalogueOf(spec).map((option) => (
           <label
             key={String(option.value)}
-            className="flex min-h-7 cursor-pointer items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11"
+            className="flex min-h-7 items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11"
           >
             <Checkbox value={String(option.value)} />
             {option.label}

@@ -14,7 +14,7 @@ import { cn } from '../core/cn'
  * fileUploadVariants({ compact: true }) // class string for a hand-built drop zone
  */
 export const fileUploadVariants = cva(
-  'group flex w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-ctrl border border-dashed border-input bg-field px-4 text-center text-foreground focus-ring transition-colors data-invalid:border-bad data-dragging:border-brand data-dragging:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-50',
+  'group flex w-full flex-col items-center justify-center gap-1 rounded-ctrl border border-dashed border-input bg-field px-4 text-center text-foreground focus-ring transition-colors data-invalid:border-bad data-dragging:border-brand data-dragging:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-50',
   {
     variants: {
       compact: {
@@ -400,7 +400,7 @@ export function FileUpload({
                 aria-label={`Remove ${file.name}`}
                 disabled={disabled}
                 onClick={() => remove(file)}
-                className="relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-ctrl text-muted-foreground focus-ring transition-colors after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                className="relative inline-flex size-4 shrink-0 items-center justify-center rounded-ctrl text-muted-foreground focus-ring transition-colors after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <CloseIcon />
               </button>

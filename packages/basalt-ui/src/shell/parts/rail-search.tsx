@@ -19,7 +19,7 @@ export function RailSearch({ onOpen }: { onOpen: () => void }): ReactElement {
           data-slot="shell-rail-search"
           aria-label={RAIL_TEXT.search}
           onClick={onOpen}
-          className="flex h-8 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-ctrl px-2.5 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring"
+          className="flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring"
         >
           <span
             data-slot="shell-rail-row-icon"

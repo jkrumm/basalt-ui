@@ -37,7 +37,7 @@ const LINK =
  * outside and leaving close it. A panel that opens as another closes leaves toward it.
  */
 const TRIGGER = cn(
-  'focus-ring inline-flex cursor-pointer items-center gap-1 rounded-ctrl px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground',
+  'focus-ring inline-flex items-center gap-1 rounded-ctrl px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground',
   'has-[+:popover-open]:bg-accent has-[+:popover-open]:text-foreground data-current:font-medium data-current:text-foreground',
   // Intent delay: 120 ms before a panel opens, none while another one is open, 200 ms before it closes.
   '[interest-delay:120ms_200ms] [ul:has(:popover-open)_&]:[interest-delay-start:0s]',

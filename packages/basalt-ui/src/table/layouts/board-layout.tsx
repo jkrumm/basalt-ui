@@ -176,7 +176,7 @@ export function BoardLayout<T>({
               data-slot="table-board-card"
               data-activatable=""
               data-selected={ticked ? '' : undefined}
-              className="relative h-full cursor-pointer rounded-inset data-selected:ring-2 data-selected:ring-brand"
+              className="relative h-full rounded-inset data-selected:ring-2 data-selected:ring-brand"
               onClick={open(item.id)}
             >
               <KanbanCard

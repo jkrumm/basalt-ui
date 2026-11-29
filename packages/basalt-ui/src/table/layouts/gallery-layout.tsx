@@ -48,7 +48,7 @@ function GalleryCard<T>({
               <button
                 type="button"
                 data-slot="table-gallery-open"
-                className="min-h-6 min-w-0 cursor-pointer line-clamp-2 text-start text-sm wrap-anywhere font-medium text-foreground after:absolute after:inset-0 after:rounded-card focus-ring focus-visible:after:outline-2"
+                className="min-h-6 min-w-0 line-clamp-2 text-start text-sm wrap-anywhere font-medium text-foreground after:absolute after:inset-0 after:rounded-card focus-ring focus-visible:after:outline-2"
                 onClick={() => model.activate(row.id)}
               >
                 {face.title}

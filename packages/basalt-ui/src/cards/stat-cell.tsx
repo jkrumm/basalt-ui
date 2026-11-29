@@ -67,7 +67,7 @@ const STRIP_CELL =
 const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
 
 const ACTION =
-  'relative z-10 inline-flex h-6 shrink-0 cursor-pointer items-center rounded-ctrl border-0 bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring pointer-coarse:min-h-11'
+  'relative z-10 inline-flex h-6 shrink-0 items-center rounded-ctrl border-0 bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring pointer-coarse:min-h-11'
 
 /**
  * How a meter in a cell prints its numbers when it names no `format` of its own: with the figure's
@@ -538,7 +538,7 @@ type TargetProps = { label: string } & Exclude<CardTarget, { href?: never; onCli
  */
 function Target(props: TargetProps): ReactElement {
   const className =
-    'absolute inset-0 z-0 cursor-pointer rounded-ctrl border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2'
+    'absolute inset-0 z-0 rounded-ctrl border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2'
   if ('href' in props) {
     return (
       <AppLink

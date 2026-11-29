@@ -691,7 +691,7 @@ export function ComboboxInput({ size, className, ...props }: ComboboxInputProps)
         aria-label={label}
         className={cn(
           comboboxInputVariants({ size: size ?? scope?.size }),
-          'cursor-pointer justify-between text-left focus-ring data-placeholder:text-faint',
+          'justify-between text-left focus-ring data-placeholder:text-faint',
           className,
         )}
       >
@@ -904,7 +904,7 @@ export function ComboboxChip({ className, label = '', ...props }: ComboboxChipPr
       <span className="truncate">{label}</span>
       <BaseCombobox.ChipRemove
         aria-label={t('combobox.remove', label)}
-        className="relative inline-flex size-4 cursor-pointer items-center justify-center rounded-chip text-muted-foreground hover:bg-selected after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11"
+        className="relative inline-flex size-4 items-center justify-center rounded-chip text-muted-foreground hover:bg-selected after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11"
       >
         <svg viewBox="0 0 16 16" className="size-3" fill="none" aria-hidden="true">
           <path

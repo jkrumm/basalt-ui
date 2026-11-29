@@ -47,7 +47,7 @@ export function RailSettings({ settings, ring }: RailSettingsProps): ReactElemen
         <MenuTrigger
           aria-label="Settings"
           className={cn(
-            'flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-ctrl px-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground',
+            'flex h-8 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground',
             `${COLLAPSED}:justify-center`,
           )}
         >

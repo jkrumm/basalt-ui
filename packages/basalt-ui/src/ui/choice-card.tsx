@@ -13,7 +13,7 @@ import { cn } from '../core/cn'
  * choiceCardVariants() // class string for a hand-built card
  */
 export const choiceCardVariants = cva(
-  'relative flex min-h-16 min-w-0 cursor-pointer flex-col gap-3 rounded-card border border-input bg-background p-3 transition-colors has-data-checked:border-foreground has-data-checked:ring-1 has-data-checked:ring-foreground has-data-checked:ring-inset has-data-invalid:border-bad has-data-invalid:has-data-checked:ring-bad has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50 not-has-data-disabled:hover:bg-accent pointer-coarse:min-h-11',
+  'relative flex min-h-16 min-w-0 flex-col gap-3 rounded-card border border-input bg-background p-3 transition-colors has-data-checked:border-foreground has-data-checked:ring-1 has-data-checked:ring-foreground has-data-checked:ring-inset has-data-invalid:border-bad has-data-invalid:has-data-checked:ring-bad has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50 not-has-data-disabled:hover:bg-accent pointer-coarse:min-h-11',
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
