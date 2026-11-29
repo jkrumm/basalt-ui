@@ -2,13 +2,17 @@
 /**
  * The merge guard (`make merge-guard`): what a lead runs just before it merges its pull request, so the exact tree
  * that lands has passed CI. It refuses, with the reason, when
- *   - the PR CI run for HEAD is missing, still running or not green,
+ *   - the PR CI run for HEAD is missing, still running or not green (that run is the selected one: the static jobs whole and the unit,
+ *     layout and matrix jobs on what the head's changes reach, scripts/ci-plan.ts; it is still CI green on the exact head. A regression
+ *     the selection missed turns master's next full run red, which "master's last finished CI run" below reads),
  *   - a generated file is stale (the generation sync checks `make check` runs),
  *   - the branch is behind `origin/master` and either master's new commits touch a file this branch touches or
  *     master's last finished CI run is not green (rebase, push, let PR CI run again).
- * A head that contains origin/master and is green in PR CI proves master plus this change is green, so a red master
- * alone does not refuse it: the PR that fixes master must be able to land (2026-11-10, master was red for 4 hours
- * after a merge that never waited for its own CI, and the guard then refused the fix). A branch behind a green master
+ * A head that contains origin/master and is green in PR CI proves the static gates and the tests the change reaches on
+ * top of master, not the whole suite; a red master alone still does not refuse it, because the PR that fixes master
+ * must be able to land (2026-11-10, master was red for 4 hours after a merge that never waited for its own CI, and the
+ * guard then refused the fix). A test outside the selection that is red on master stays with master's full run and the
+ * signal it files. A branch behind a green master
  * by commits on other files merges without another 17 min CI round; requiring a rebase there made every lead re-run
  * CI after each landing.
  * `--wait` first polls the head's PR CI until its newest non-cancelled run has finished (`--wait-minutes <n>`, default
