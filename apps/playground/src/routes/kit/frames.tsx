@@ -480,7 +480,8 @@ type Quota = {
   region: 'eu' | 'us'
   used: number
   max: number
-  unit: string
+  /** The words after the value: the scale it sits on. */
+  caption: string
 }
 
 const QUOTAS: readonly Quota[] = [
