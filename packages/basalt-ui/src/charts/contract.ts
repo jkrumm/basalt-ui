@@ -5,7 +5,15 @@
  * section 4 (the `src/charts/contract.ts` block, plus the frame types it names).
  */
 import type { FootFacts, FrameHead, FrameState, CardMenu, LegendEntry } from '../core/phase'
-import type { BoxSlot, ControlsSlot, Delta, Phase, QueryStateLike, Verdict } from '../core/ports'
+import type {
+  BoxSlot,
+  ControlsSlot,
+  Delta,
+  Phase,
+  QueryStateLike,
+  Tone,
+  Verdict,
+} from '../core/ports'
 import type { KeyboardEvent, PointerEvent, ReactElement } from 'react'
 import type { ChartMarks } from './types'
 
@@ -21,8 +29,20 @@ export type SeriesColor = { light: string; dark: string }
 // minimal; concept elides it
 export type CurveName = 'monotone' | 'linear' | 'step' | 'stepAfter' | 'stepBefore'
 
-// minimal; concept elides it
-export type Marker = { color?: string; label?: string }
+/**
+ * A point marker (`getMarker`): a dot on the datum, in the series color unless `tone` names a
+ * status. Closed to the tone set: a marker takes no free color.
+ */
+export type Marker = {
+  /** The marker in a status tone; default the series color. */
+  tone?: Tone
+  /** The radius in px. Default the kit's dot radius. */
+  r?: number
+  /** A ring in the surface color round the dot, so it stands off the line under it. Default `true`. */
+  ring?: boolean
+  /** The fill's opacity, 0 to 1 (a faint dot behind the line). Default 1. */
+  opacity?: number
+}
 
 // minimal; concept elides it
 export type Extent = readonly [number, number]
@@ -81,22 +101,83 @@ export type ChartEvent = {
 
 export type Y<D> = { y: (d: D) => number | null }
 
+/**
+ * A status per datum on a dot or bar series: the datum draws in its tone, and the legend names each
+ * state once after the series. `undefined` draws the series color, the quiet common state: give
+ * the tone to the few data that need a hand.
+ */
+export type Paint<D> = (d: D) => Verdict | undefined
+
+/** What a custom series' `draw` reads. */
+export type SeriesDrawContext<D> = {
+  /** This series' data with a value, in data order; `draw` is not called while the series is hidden. */
+  rows: readonly D[]
+  /**
+   * The series color as one CSS color. With a datum: that datum's color under the chart's focus,
+   * dimmed while another datum is focused, so the custom marks dim as the kit's do.
+   */
+  ink: (d?: D) => string
+  plot: ChartPlot<D>
+}
+
+/**
+ * The marks of a custom series. `CartesianChart.draw` is the only way to build it; `lint --stats`
+ * counts it.
+ */
+export type SeriesDraw<D> = {
+  readonly kind: 'series-draw'
+  readonly build: (ctx: SeriesDrawContext<D>) => ChartMarks
+}
+
+/**
+ * A filled range between two values per datum (a percentile band, a bid to ask spread): one legend
+ * swatch, one toggle, one tooltip row reading "low to high". A datum with either value `null` is a
+ * gap. The y domain holds both edges.
+ *
+ * @example
+ * { key: 'spread', label: 'Spread', color: SERIES.spread, mark: 'band', low: (d) => d.bid, high: (d) => d.ask }
+ */
+export type BandSeries<D> = {
+  mark: 'band'
+  low: (d: D) => number | null
+  high: (d: D) => number | null
+  curve?: CurveName
+}
+
+/**
+ * A series the page draws itself from engine marks (a trend, stems, a forecast segment): it keeps
+ * its legend entry, its toggle, its color pair, the focus dim (through `ink`) and a tooltip row
+ * that reads `y`. `swatch` is its legend mark; a bar is a `bar` series (the band scale and the stack are the host's),
+ * a status per bar its `paint`.
+ *
+ * @example
+ * { key: 'trend', label: 'Trend', color: SERIES.trend, mark: 'custom', swatch: 'line', y: (d) => fit(d),
+ *   draw: CartesianChart.draw(({ rows, ink }) => [lineY(rows, { x: (d) => d.at, y: fit, stroke: ink() })]) }
+ */
+export type CustomSeries<D> = {
+  mark: 'custom'
+  swatch: 'line' | 'dot' | 'band'
+  draw: SeriesDraw<D>
+}
+
 export type Series<D> = SeriesBase<D> &
-  Y<D> &
   (
-    | {
+    | BandSeries<D>
+    | (Y<D> & CustomSeries<D>)
+    | (Y<D> & {
         mark: 'line'
         curve?: CurveName
         dash?: boolean
-        area?: 'fade'
+        /** `'fade'`: a soft gradient under the line in its color; `'zones'`: the gradient takes each y zone's fill where the line runs through it. */
+        area?: 'fade' | 'zones'
         weight?: 'quiet' | 'strong'
         gaps?: 'connect'
         parent?: string
         colorBy?: ColorBy<D>
         /** Names the highest and the lowest drawn point of the line on the plot, with their values. */
         extremes?: boolean
-      }
-    | {
+      })
+    | (Y<D> & {
         mark: 'bar'
         stack?: string
         opacity?: (d: D) => number
@@ -126,10 +207,14 @@ export type Series<D> = SeriesBase<D> &
          * legend entry.
          */
         highlight?: (d: D) => boolean
-      }
-    | {
+        /** A status per bar, see {@link Paint}; `highlight` wins on a bar both name. */
+        paint?: Paint<D>
+      })
+    | (Y<D> & {
         mark: 'dot'
         r?: (d: D) => number
+        /** A status per dot, see {@link Paint}. */
+        paint?: Paint<D>
         /**
          * Coincident dots move apart along this axis: a dot that would overlap one drawn before it
          * (in data order) moves the least distance, either way, to the nearest free spot inside the
@@ -142,7 +227,7 @@ export type Series<D> = SeriesBase<D> &
          * { key: 'containers', label: 'Containers', color, mark: 'dot', y: (c) => c.peak, spread: 'x' }
          */
         spread?: 'x' | 'y'
-      }
+      })
   )
 
 /** No fake series for legends: declared once in `core/phase.ts`, shared with `./cards`. */
@@ -315,6 +400,10 @@ export type YConfig = {
    * throws in a dev build and draws linear in production). Default `linear`.
    */
   scale?: 'linear' | 'log'
+  /** The side the axis stands on. `'right'` puts the one y axis on the right (a price beside its last point); with `y2` the left axis stays left. Default `'left'`. */
+  side?: 'left' | 'right'
+  /** A number is the most tick labels; a list labels exactly those values. Default: by the chart's width class. */
+  ticks?: number | readonly number[]
 }
 
 // minimal; concept elides it
@@ -337,7 +426,16 @@ export type ChartTooltipConfig<D> = {
 
 // minimal; concept elides it
 export type ChartZone =
-  | { from: number; to: number; fill: string; axis?: 'left' | 'right' }
+  | {
+      from: number
+      to: number
+      fill: string
+      axis?: 'left' | 'right'
+      /** Names the band in the legend, its fill as the swatch, so a zone needs no always-`null` series. */
+      legend?: string
+      /** A rule along the band's top (the larger bound), bottom, or both. */
+      edge?: { side: 'top' | 'bottom' | 'both'; color: SeriesColor; dashed?: boolean }
+    }
   /**
    * A band between two x values: numbers (a log axis too), `Date`s, or band keys (both bands
    * covered whole). `y` bounds it on the left axis (default: the plot's height). `label` is a muted
@@ -359,7 +457,14 @@ export type ChartRefLine = {
   dashed?: boolean
   label?: string
 } & (
-  | { value: number; axis?: 'left' | 'right' }
+  | {
+      value: number
+      axis?: 'left' | 'right'
+      /** The spot tried first for `label`: the plot's end or start, above or below the line. Default: the first clear spot from `'end-above'`. */
+      labelAt?: 'end-above' | 'end-below' | 'start-above' | 'start-below'
+      /** Writes the line's value on its y axis as a tick in the strong weight, kept when the ticks thin. */
+      onAxis?: boolean
+    }
   /**
    * A vertical rule at an x: a band key, a number or a Date. On a band axis `at` puts it on the
    * band's leading or trailing edge, between two bars; default `centre`. A continuous x ignores it.
@@ -413,7 +518,7 @@ export type CartesianChartBase<D> = {
    * format, title and `scale: 'log'` (a price over years beside a 0 to 100 score). The gutter is the
    * left axis' alone.
    */
-  y2?: Omit<YConfig, 'gutter'> | undefined
+  y2?: Omit<YConfig, 'gutter' | 'side'> | undefined
   /** Dated events on the x axis, see {@link ChartEvent}. */
   events?: readonly ChartEvent[] | undefined
   series: readonly Series<D>[]
@@ -429,6 +534,12 @@ export type CartesianChartBase<D> = {
   marks?: CustomMarks<D>
   /** Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows. */
   focus?: ChartFocus<D>
+  /**
+   * Which axes the chart draws. `'x'`: the x axis alone, no y labels or grid (a tile chart with a
+   * time scale). `'none'`: no axes, grid or margin, the plot is the whole box (a 24 px cell, a 72 px
+   * stat tile); the tooltip opens below. Default `'all'`.
+   */
+  axes?: 'all' | 'x' | 'none'
 }
 
 export type CartesianChartProps<D> = CartesianChartBase<D> & ChartName
