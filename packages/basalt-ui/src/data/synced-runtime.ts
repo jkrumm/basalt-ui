@@ -218,7 +218,17 @@ export function createSyncedSession<T extends object>(
       storage.setItem(mirrorKey, raw)
     } catch {
       // Full or blocked storage: memory still holds the value.
+      return
     }
+    // The first write under the owner key retires a legacy mirror, whichever path wrote it.
+    if (adopt === 'legacy') {
+      try {
+        storage.removeItem(legacyKey)
+      } catch {
+        // A blocked storage keeps the legacy key; the owner's mirror now wins over it.
+      }
+    }
+    adopt = null
   }
   // The mirror is written only when the value changes: a poll that brings nothing new stays silent.
   function commit(next: T): void {
@@ -421,17 +431,7 @@ export function createSyncedSession<T extends object>(
   function connect(): () => void {
     if (mirrorKey === null) return () => {}
     const offs: (() => void)[] = []
-    if (adopt !== null) {
-      writeMirror()
-      if (adopt === 'legacy') {
-        try {
-          storage?.removeItem(legacyKey)
-        } catch {
-          // A blocked storage keeps the legacy key; the owner's mirror now wins over it.
-        }
-      }
-      adopt = null
-    }
+    if (adopt !== null) writeMirror()
     if (env.reconnect) {
       offs.push(
         env.reconnect(() => {
@@ -439,6 +439,8 @@ export function createSyncedSession<T extends object>(
         }),
       )
     }
+    // A reconnect that came while no hook listened: the offline edit goes out on the next mount.
+    if (failed === 'offline' && online()) retry()
     if (storage?.subscribe) {
       offs.push(
         storage.subscribe((key) => {

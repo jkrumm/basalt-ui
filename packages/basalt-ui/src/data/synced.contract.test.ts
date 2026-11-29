@@ -346,6 +346,25 @@ describe('synced contract: null server seeds from the mirror once', () => {
     expect(JSON.parse(store.data.get('basalt:u1:gym') ?? '{}').value.unit).toBe('lb')
   })
 
+  test('a load that writes the owner mirror before any mount retires the legacy one too', async () => {
+    const store = sharedStorage()
+    store.data.set('basalt:gym', mirror({ ...GYM, unit: 'lb' }))
+    const s = createSyncedSession(
+      {
+        key: 'gym',
+        version: 1,
+        schema: accept<Gym>(),
+        initial: GYM,
+        transport: argoGymTransport(argoServer({ ...GYM, rest: 45 }).http),
+      },
+      { owner: 'u1', storage: store.tab(), scheduler: virtualClock(), online: () => true },
+    )
+    open.push(s as SyncedSession<unknown>)
+    await s.load() // a route loader's preload: no listener yet
+    expect(store.data.has('basalt:gym')).toBe(false)
+    expect(JSON.parse(store.data.get('basalt:u1:gym') ?? '{}').value.rest).toBe(45)
+  })
+
   test('a seeded row is never overwritten by the seed', async () => {
     const server = argoServer({ ...GYM, rest: 60 })
     const clock = virtualClock()
@@ -789,6 +808,42 @@ describe('synced contract: failed writes', () => {
       status: 'saved',
       value: { theme: 'light', level: 'expert' },
     })
+  })
+
+  test('an offline edit left while unmounted goes out on the next mount', async () => {
+    let online = false
+    const channel = fakeChannel((req) => {
+      if (!online) throw new TypeError('Failed to fetch')
+      return { status: 200, body: req.method === 'GET' ? { ...SETTINGS } : {} }
+    })
+    const clock = virtualClock()
+    const s = createSyncedSession(
+      {
+        key: 'settings',
+        version: 1,
+        schema: accept<Settings>(),
+        initial: SETTINGS,
+        transport: eposSettingsTransport(channel.http),
+      },
+      {
+        owner: 'u1',
+        storage: sharedStorage().tab(),
+        scheduler: clock,
+        online: () => online,
+        reconnect: () => () => {},
+      },
+    )
+    open.push(s as SyncedSession<unknown>)
+    const off = s.subscribe(() => {})
+    s.set({ theme: 'dark' })
+    await clock.advance(600 + 7000)
+    expect(s.snapshot().status).toBe('offline')
+    off() // the page is left; the network returns with no hook listening
+    online = true
+    s.subscribe(() => {})
+    await clock.advance(0)
+    expect(channel.of('PUT')[4]?.body).toEqual({ theme: 'dark' })
+    expect(s.snapshot().status).toBe('saved')
   })
 
   test('an offline edit stays on screen and goes out when the network returns', async () => {
