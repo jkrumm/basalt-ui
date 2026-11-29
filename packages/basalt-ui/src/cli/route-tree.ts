@@ -2,7 +2,7 @@
  * The route tree and the scripts that read it. `src/routeTree.gen.ts` is written by TanStack
  * Router's generator, which the router plugin runs on the first `vite` run and on every route file
  * after it; a `tsc` that runs before that reads a missing or stale tree and fails on the nav and the
- * pages, not on the tree. `init` writes the first tree and swaps create-vite's `tsc -b && vite
+ * pages, not on the tree. `init` writes the first tree and swaps create-vite's exact `tsc -b && vite
  * build`; `doctor` check 12 flags a script that still type-checks first.
  */
 import { createRequire } from 'node:module'
@@ -51,16 +51,6 @@ export function typechecksBeforeTree(script: string): boolean {
     if (TSC.test(command)) return true
   }
   return false
-}
-
-/** create-vite's `tsc -b && vite build`, with whatever flags each side carries. */
-const STOCK_BUILD = /^(tsc(?:\s+[^&|;]*)?)\s*&&\s*(vite\s+build(?:\s+[^&|;]*)?)$/
-
-/** The stock build script with the Vite run first, or null when the script is not that shape. */
-export function swapStockBuild(script: string): string | null {
-  const match = STOCK_BUILD.exec(script.trim())
-  if (match === null) return null
-  return `${match[2]?.trim()} && ${match[1]?.trim()}`
 }
 
 /**

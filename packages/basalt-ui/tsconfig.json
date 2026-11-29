@@ -23,6 +23,8 @@
     "src/router/nav/nav.type-guard*.test.ts",
     "src/router/nav/nav.type-guard*.test.tsx",
     "src/shell/app-shell.type-guard.test.tsx",
-    "tests/types/*.type-test.ts"
+    "tests/types/*.type-test.ts",
+    // create-vite and create-astro files kept verbatim for init: they import what this package lacks
+    "tests/fixtures/stock"
   ]
 }

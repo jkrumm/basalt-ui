@@ -9,7 +9,7 @@ Usage (vite.config.ts):
   import { basalt } from 'basalt-ui/vite'
   export default { plugins: [react(), tailwindcss(), basalt()] }
 
-  /* src/index.css: the one stylesheet entry, in this order. `init` writes it. */
+  /* src/index.css: the one stylesheet entry, in this order. `init` writes it in a stock app. */
   @import 'basalt-ui/tailwind.css';
   @import './tokens.css';
   @import './basalt.tokens.css';

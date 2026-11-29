@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { cleanupTrees, editManifest, makeTree, runCheck } from './fixture.test'
+import { cleanupTrees, editManifest, makeTree, runCheck, VITE_CONFIG } from './fixture.test'
 
 afterEach(cleanupTrees)
 
@@ -79,6 +79,55 @@ describe('check 12: app wiring', () => {
     expect(r.detail).toContain('autoCodeSplitting')
   })
 
+  describe('the Vite plugins, the stylesheet entry and the viewport meta', () => {
+    it('fails a config without tailwindcss() and basalt(), naming the list and the setup step', async () => {
+      const config =
+        "import react from '@vitejs/plugin-react'\nexport default { plugins: [tanstackRouter({ autoCodeSplitting: true }), react()] }\n"
+      const r = await runCheck(makeTree('app', { 'vite.config.ts': config }), 12)
+      expect(r.status).toBe('fail')
+      expect(r.detail).toContain(
+        'vite.config.ts: the plugins must be [tanstackRouter(), react(), tailwindcss(), basalt()] with basalt from basalt-ui/vite (basalt-app setup: Vite plugins)',
+      )
+    })
+
+    it('asks a bridge config for [react(), tailwindcss(), basalt()]', async () => {
+      const config = 'export default { plugins: [react()] }\n'
+      const r = await runCheck(makeTree('bridge', { 'vite.config.ts': config }), 12)
+      expect(r.detail).toContain('the plugins must be [react(), tailwindcss(), basalt()]')
+    })
+
+    it('fails the router plugin after react()', async () => {
+      const config = VITE_CONFIG.replace(
+        'tanstackRouter({ autoCodeSplitting: true }), react()',
+        'react(), tanstackRouter({ autoCodeSplitting: true })',
+      )
+      const r = await runCheck(makeTree('app', { 'vite.config.ts': config }), 12)
+      expect(r.detail).toContain(
+        'vite.config.ts: tanstackRouter() must come before react() (basalt-app setup: Vite plugins)',
+      )
+    })
+
+    it('fails when no stylesheet imports basalt-ui/tailwind.css', async () => {
+      const r = await runCheck(makeTree('app', { 'src/styles.css': '.page { color: red }\n' }), 12)
+      expect(r.status).toBe('fail')
+      expect(r.detail).toContain(
+        'no stylesheet entry imports basalt-ui/tailwind.css; make the entry exactly:',
+      )
+      expect(r.detail).toContain('(basalt-app setup: Stylesheet entry)')
+    })
+
+    it.each(['<meta name="viewport" content="width=device-width, initial-scale=1.0" />', ''])(
+      'fails an index.html whose viewport meta is %j',
+      async (meta) => {
+        const html = `<!doctype html>\n<html lang="en" data-theme="dark">\n<head>${meta}</head>\n<body></body>\n</html>\n`
+        const r = await runCheck(makeTree('app', { 'index.html': html }), 12)
+        expect(r.status).toBe('fail')
+        expect(r.detail).toContain('index.html: the viewport meta must be <meta name="viewport"')
+        expect(r.detail).toContain('(basalt-app setup: Viewport)')
+      },
+    )
+  })
+
   it('fails notify without a ToastHost, and passes with one', async () => {
     const notifying = "import { notify } from 'basalt-ui'\nnotify({ message: 'x' })\n"
     const r = await runCheck(makeTree('app', { 'src/toast.tsx': notifying }), 12)
@@ -103,11 +152,20 @@ describe('check 12: app wiring', () => {
   })
 
   describe('the boot script', () => {
+    const VIEWPORT =
+      '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />'
     const page = (tag: string, head = ''): string =>
-      `<!doctype html>\n${tag}\n<head>${head}</head>\n<body></body>\n</html>\n`
+      `<!doctype html>\n${tag}\n<head>${VIEWPORT}${head}</head>\n<body></body>\n</html>\n`
+
+    const config = (options: string): string =>
+      VITE_CONFIG.replace('basalt()', `basalt(${options})`)
 
     it('fails when <html> has no literal data-theme and nothing boots the scheme', async () => {
-      const r = await runCheck(makeTree('app', { 'index.html': page('<html lang="en">') }), 12)
+      const files = {
+        'index.html': page('<html lang="en">'),
+        'vite.config.ts': config('{ themeScript: false }'),
+      }
+      const r = await runCheck(makeTree('app', files), 12)
       expect(r.status).toBe('fail')
       expect(r.detail).toContain('no boot script')
     })
@@ -121,8 +179,6 @@ describe('check 12: app wiring', () => {
     })
 
     it('passes when basalt() from basalt-ui/vite injects the boot script', async () => {
-      const config = (options: string): string =>
-        `import { basalt } from 'basalt-ui/vite'\nexport default { plugins: [basalt(${options}), tanstackRouter({ autoCodeSplitting: true })] }\n`
       const html = page('<html lang="en">')
       const on = await runCheck(
         makeTree('app', { 'index.html': html, 'vite.config.ts': config('{}') }),
@@ -207,8 +263,7 @@ export const NAV = defineNav({ sections: [{ id: 'm', label: 'M', items: [${to
   })
 
   describe('a generated .basalt/sources.css', () => {
-    const config =
-      "import { basalt } from 'basalt-ui/vite'\nexport default { plugins: [tanstackRouter({ autoCodeSplitting: true }), basalt()] }\n"
+    const config = VITE_CONFIG
 
     /** A tree on a real git repo, with the generated file added to the index. */
     function tracked(): string {

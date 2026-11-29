@@ -9,8 +9,9 @@ import { dirname } from 'node:path'
 import { SOURCES_PATH } from '../../vite/sources'
 import { resolveAppDir } from '../index'
 import { routePatterns, typechecksBeforeTree } from '../route-tree'
-import { need, readJson, readText, rootFiles, rootsOf, verdictOf } from './types'
+import { filesUnder, need, readJson, readText, rootFiles, rootsOf, verdictOf } from './types'
 import type { Check, Ctx } from './types'
+import type { Manifest } from '../manifest'
 
 const SOURCE = /\.[cm]?[jt]sx?$/
 const HTML_HOSTS = /\.(?:html|[jt]sx)$/
@@ -44,8 +45,10 @@ function astroConfigs(ctx: Ctx, roots: readonly string[]): Source[] {
 function siteFindings(ctx: Ctx, roots: readonly string[]): string[] {
   const configs = astroConfigs(ctx, roots)
   if (configs.length === 0)
-    return ['site: no astro.config.* at the install root or a declared root']
-  const fix = 'integrations: [react(), basaltAstro()] (basalt-ui init --profile site writes it)'
+    return [
+      'site: no astro.config.* at the install root or a declared root (basalt-app setup: Astro integration)',
+    ]
+  const fix = 'integrations: [react(), basaltAstro()] (basalt-app setup: Astro integration)'
   return configs.flatMap((c) => {
     const at = c.text.search(/\bbasaltAstro\s*\(/)
     if (at === -1 || !/['"]basalt-ui\/astro['"]/.test(c.text)) {
@@ -68,6 +71,49 @@ function viteConfigs(ctx: Ctx, roots: readonly string[]): Source[] {
     ),
   )
   return load(ctx, candidates).filter((s) => s.text !== '')
+}
+
+const ROUTER_PLUGINS = ['tanstackRouter', 'tanstackStart'] as const
+const VIEWPORT_TAG =
+  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />'
+
+/** The Vite plugin list: basalt, tailwind and the React plugin in the order `basalt-app` gives. */
+function viteFindings(ctx: Ctx, manifest: Manifest, roots: readonly string[]): string[] {
+  const configs = viteConfigs(ctx, roots)
+  if (configs.length === 0) return []
+  const findings = configs.flatMap(({ file, text }) => {
+    const router = ROUTER_PLUGINS.find((name) => new RegExp(`\\b${name}\\s*\\(`).test(text))
+    const out: string[] = []
+    const wired =
+      /['"]basalt-ui\/vite['"]/.test(text) &&
+      /\bbasalt\s*\(/.test(text) &&
+      /\btailwindcss\s*\(/.test(text)
+    if (!wired) {
+      const list = [...(manifest.profile === 'app' && router ? [`${router}()`] : []), 'react()']
+      out.push(
+        `${file}: the plugins must be [${[...list, 'tailwindcss()', 'basalt()'].join(', ')}] with basalt from basalt-ui/vite (basalt-app setup: Vite plugins)`,
+      )
+    }
+    const react = text.search(/\breact\s*\(/)
+    const at = router === undefined ? -1 : text.search(new RegExp(`\\b${router}\\s*\\(`))
+    if (react !== -1 && at > react) {
+      out.push(`${file}: ${router}() must come before react() (basalt-app setup: Vite plugins)`)
+    }
+    return out
+  })
+  const dirs = new Set(configs.map((c) => dirname(c.file)))
+  const sheets = new Set([
+    ...rootFiles(ctx, manifest, /\.css$/),
+    ...[...dirs].flatMap((dir) =>
+      filesUnder(ctx.root, dir === '.' ? 'src' : `${dir}/src`, /\.css$/),
+    ),
+  ])
+  if (![...sheets].some((f) => /basalt-ui\/tailwind\.css/.test(readText(ctx.root, f) ?? ''))) {
+    findings.push(
+      "no stylesheet entry imports basalt-ui/tailwind.css; make the entry exactly: @import 'basalt-ui/tailwind.css'; @import '<path to>/tokens.css'; @import '<path to>/.basalt/sources.css'; (basalt-app setup: Stylesheet entry)",
+    )
+  }
+  return findings
 }
 
 /** `<html>` hosts: an `index.html` at the root or beside a declared root, and any JSX with an `<html` tag. */
@@ -135,7 +181,7 @@ function treeFirstFindings(ctx: Ctx): string[] {
       if (typeof script !== 'string' || !typechecksBeforeTree(script)) return []
       return [
         `app: ${file} script "${name}" is \`${script}\`: tsc reads src/routeTree.gen.ts before the router plugin writes it, ` +
-          'so it fails on a new route; run `vite build` first (`vite build && tsc -b`) or `tsr generate` before tsc',
+          'so it fails on a new route; run `vite build` first (`vite build && tsc -b`) or `tsr generate` before tsc (basalt-app setup: Build order)',
       ]
     })
   })
@@ -200,6 +246,9 @@ const check12 = (name: string): Check => ({
       }
     }
 
+    if (['bridge', 'parts', 'app'].includes(manifest.profile)) {
+      findings.push(...viteFindings(ctx, manifest, roots))
+    }
     if (manifest.profile === 'site') findings.push(...siteFindings(ctx, roots))
 
     const notifies = sources.some((s) =>
@@ -230,6 +279,14 @@ const check12 = (name: string): Check => ({
         // A Start root route has no index.html for the plugin to inject into: it runs the shipped script itself.
         /<ScriptOnce\b[^>]*>\s*\{\s*themeScript\s*\(/.test(host.text) ||
         bootInjected
+      if (manifest.profile === 'app' && host.file.endsWith('index.html')) {
+        const meta = /<meta\s[^>]*name=["']viewport["'][^>]*>/i.exec(host.text)?.[0] ?? ''
+        if (!/viewport-fit\s*=\s*cover/.test(meta)) {
+          findings.push(
+            `${host.file}: the viewport meta must be ${VIEWPORT_TAG} (basalt-app setup: Viewport)`,
+          )
+        }
+      }
       if (!hardCoded && !booted) {
         findings.push(
           `${host.file}: no boot script sets data-theme before paint (or hard-code data-theme on <html>)`,

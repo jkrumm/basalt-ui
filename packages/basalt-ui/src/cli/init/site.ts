@@ -16,41 +16,20 @@ export const ASTRO_CONFIGS = [
 export const SITE_LAYOUT_TEMPLATE = 'agent/templates/site-layout.astro.tpl'
 export const SITE_LAYOUT = 'src/layouts/Layout.astro'
 
-const BASALT_ASTRO_IMPORT = "import { basaltAstro } from 'basalt-ui/astro'"
-const REACT_IMPORT = "import react from '@astrojs/react'"
-/** A whole import statement with a `from`, one line or wrapped: through its `from '…'` and `;`. */
-const IMPORT_STATEMENT = /^import\b(?:[^'"]*?\bfrom\s*)?['"][^'"\n]+['"];?[ \t]*\n/gm
+/** The config `init` writes over create-astro's untouched one. */
+export const renderAstroConfig = (): string => `import react from '@astrojs/react'
+import { defineConfig } from 'astro/config'
+import { basaltAstro } from 'basalt-ui/astro'
 
-function withImport(text: string, line: string): string {
-  const last = [...text.matchAll(IMPORT_STATEMENT)].at(-1)
-  if (last === undefined) return `${line}\n${text}`
-  const at = (last.index ?? 0) + last[0].length
-  return `${text.slice(0, at)}${line}\n${text.slice(at)}`
-}
+// https://astro.build/config
+export default defineConfig({
+  integrations: [react(), basaltAstro()],
+})
+`
 
-/**
- * The config with `basaltAstro()` right after `react()`, or null when the shape is not stock: a
- * config that already has it comes back as it is; one with `integrations` but no `react()`, or no
- * `defineConfig({`, is left to a printed to-do.
- */
-export function patchAstroConfig(text: string): string | null {
-  if (/\bbasaltAstro\s*\(/.test(text)) return text
-  const react = /\breact\(\s*(?:\{[^()]*\})?\s*\)/.exec(text)
-  if (react !== null) {
-    const at = react.index + react[0].length
-    return withImport(`${text.slice(0, at)}, basaltAstro()${text.slice(at)}`, BASALT_ASTRO_IMPORT)
-  }
-  if (/\bintegrations\s*:/.test(text)) return null
-  const config = /defineConfig\(\s*\{/.exec(text)
-  if (config === null) return null
-  const at = config.index + config[0].length
-  const entry = '\n  integrations: [react(), basaltAstro()],'
-  const rest = text.slice(at)
-  const empty = /^\s*\}/.exec(rest)
-  const patched =
-    empty === null
-      ? `${text.slice(0, at)}${entry}${rest}`
-      : `${text.slice(0, at)}${entry}\n}${rest.slice(empty[0].length)}`
-  const imported = text.includes("from '@astrojs/react'") || text.includes('from "@astrojs/react"')
-  return withImport(imported ? patched : withImport(patched, REACT_IMPORT), BASALT_ASTRO_IMPORT)
+/** True when the config already adds `basaltAstro()` after `react()`: it is left as it is. */
+export function hasBasaltAstro(text: string): boolean {
+  const react = text.search(/\breact\s*\(/)
+  const basalt = text.search(/\bbasaltAstro\s*\(/)
+  return react !== -1 && basalt > react
 }

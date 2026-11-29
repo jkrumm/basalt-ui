@@ -20,16 +20,22 @@ import {
 import { addCommand } from '../package-manager'
 import { BUILD_PEERS, RUNTIME_PEERS, satisfiesRange } from '../peers'
 import { INVOKERS, LINT_INVOCATION } from '../doctor/wiring'
-import { registersRouterPlugin } from '../router-wiring'
 import { parseJsonc, readIfExists } from '../source-text'
 import { findRepoRoot, resolveAppDir } from '../index'
-import { ROUTER_PLUGIN_OPTIONS, swapStockBuild, typechecksBeforeTree } from '../route-tree'
+import { ROUTER_PLUGIN_OPTIONS } from '../route-tree'
 import { isSiblingApp } from '../resolver'
 import { sync } from '../sync'
 import { claimPrefix } from '../sync/sibling'
 import { tokensCss } from '../tokens-css'
 import { DEFAULT_VIEWPORTS } from '../shot/types'
-import { ASTRO_CONFIGS, patchAstroConfig, SITE_LAYOUT, SITE_LAYOUT_TEMPLATE } from './site'
+import {
+  ASTRO_CONFIGS,
+  hasBasaltAstro,
+  renderAstroConfig,
+  SITE_LAYOUT,
+  SITE_LAYOUT_TEMPLATE,
+} from './site'
+import { isStock, normalise } from './stock'
 
 export type Runner = (argv: string[], dir: string) => boolean
 
@@ -479,8 +485,9 @@ export function wireFormatterAndLint(ctx: Ctx): void {
 }
 
 /**
- * Something must run `basalt-ui lint` (doctor check 5). When nothing does, the `lint` script of the
- * root `package.json` gains it after whatever it already runs; no `package.json` is a to-do line.
+ * Something must run `basalt-ui lint` (doctor check 5). With nothing running it, a `package.json`
+ * with no `lint` script gets one, and create-vite's own `oxlint` (or `eslint .`) gains it after it;
+ * any other script is the app's own and left for doctor to name.
  */
 export function wireLintScript(ctx: Ctx): void {
   if (ctx.args.profile === 'tokens') return
@@ -491,6 +498,7 @@ export function wireLintScript(ctx: Ctx): void {
     return void ctx.todo.push('run `basalt-ui lint` from a package script, lefthook or make check')
   }
   const lint = pkg.scripts?.['lint']
+  if (lint !== undefined && lint !== 'oxlint' && lint !== 'eslint .') return
   const scripts = {
     ...pkg.scripts,
     lint: lint === undefined ? 'basalt-ui lint' : `${lint} && basalt-ui lint`,
@@ -501,9 +509,9 @@ export function wireLintScript(ctx: Ctx): void {
 }
 
 /**
- * A file-routed app's `build` script: create-vite's `tsc -b && vite build` type-checks before the
- * router plugin has written the route tree, so it becomes `vite build && tsc -b`. Any other script
- * that type-checks first is named, never rewritten.
+ * A file-routed app's `build` script: create-vite's exact `tsc -b && vite build` type-checks before
+ * the router plugin has written the route tree, so it becomes `vite build && tsc -b`. Any other
+ * script is the app's own; doctor check 12 names one that type-checks first.
  */
 export function wireBuildScript(ctx: Ctx): void {
   if (ctx.args.profile !== 'app' || ctx.routerPlugin !== true) return
@@ -512,14 +520,8 @@ export function wireBuildScript(ctx: Ctx): void {
   const rel = join(app.rel, 'package.json')
   const text = readText(ctx.root, rel)
   const pkg = readPackage(app.dir) as (PackageJson & { scripts?: Record<string, string> }) | null
-  const build = pkg?.scripts?.['build']
-  if (text === null || pkg === null || build === undefined || !typechecksBeforeTree(build)) return
-  const swapped = swapStockBuild(build)
-  if (swapped === null) {
-    return void ctx.todo.push(
-      `${rel}: the build script "${build}" type-checks before the route tree exists; run \`vite build\` (or \`tsr generate\`) before \`tsc\``,
-    )
-  }
+  const swapped = 'vite build && tsc -b'
+  if (text === null || pkg === null || pkg.scripts?.['build'] !== 'tsc -b && vite build') return
   const indent = /^(\s+)"/m.exec(text)?.[1] ?? '  '
   const scripts = { ...pkg.scripts, build: swapped }
   writeText(ctx.root, rel, `${JSON.stringify({ ...pkg, scripts }, null, indent)}\n`)
@@ -549,22 +551,28 @@ export function seedDesign(ctx: Ctx): void {
 }
 
 /** The phone contract: `viewport-fit=cover` for the safe-area insets, and no zoom lock. */
-const VIEWPORT_META = /<meta\s[^>]*name=["']viewport["']/i
 const VIEWPORT_TAG =
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />'
+const STOCK_VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1.0" />'
 
-/** Adds the viewport meta as the first tag of an app's index.html that has none; a viewport meta already there is kept. */
+/** Swaps the viewport meta of create-vite's untouched index.html; any other page is the app's own, named by doctor. */
 export function placeViewportMeta(ctx: Ctx): void {
   if (ctx.args.profile !== 'app') return
   const app = resolveAppDir(ctx.root)
   if ('error' in app) return
   const rel = app.rel === '' ? 'index.html' : `${app.rel}/index.html`
   const html = readText(ctx.root, rel)
-  if (html === null || VIEWPORT_META.test(html)) return
-  const head = /<head\b[^>]*>/i.exec(html)
-  if (head === null) return void ctx.todo.push(`add ${VIEWPORT_TAG} to the <head> of ${rel}`)
-  const at = head.index + head[0].length
-  writeText(ctx.root, rel, `${html.slice(0, at)}\n    ${VIEWPORT_TAG}${html.slice(at)}`)
+  if (html === null || html.includes('viewport-fit=cover')) return
+  if (!isStock('index.html', html)) {
+    return say(
+      `kept ${rel}: not the stock create-vite page; doctor names the viewport meta it needs`,
+    )
+  }
+  writeText(
+    ctx.root,
+    rel,
+    html.replace(STOCK_VIEWPORT, () => VIEWPORT_TAG),
+  )
 }
 
 export function appName(root: string): string {
@@ -583,17 +591,9 @@ const START_IMPORT = "import { tanstackStart } from '@tanstack/react-start/plugi
 const START_PLUGIN = 'tanstackStart({ router: { autoCodeSplitting: true } })'
 
 /** The plugin that goes first in the list: the router plugin of a file-routed SPA, or Start's. */
-type FirstPlugin = { import: string; call: string; present: (text: string) => boolean }
-const ROUTER_FIRST: FirstPlugin = {
-  import: ROUTER_IMPORT,
-  call: ROUTER_PLUGIN,
-  present: registersRouterPlugin,
-}
-const START_FIRST: FirstPlugin = {
-  import: START_IMPORT,
-  call: START_PLUGIN,
-  present: (text) => /\btanstackStart\s*\(/.test(text),
-}
+type FirstPlugin = { import: string; call: string }
+const ROUTER_FIRST: FirstPlugin = { import: ROUTER_IMPORT, call: ROUTER_PLUGIN }
+const START_FIRST: FirstPlugin = { import: START_IMPORT, call: START_PLUGIN }
 
 /** The directories an app's build config or stylesheet entry sits in, nearest the declared roots. */
 function appDirs(ctx: Ctx): string[] {
@@ -603,94 +603,34 @@ function appDirs(ctx: Ctx): string[] {
 
 const TAILWIND_IMPORT = "import tailwindcss from '@tailwindcss/vite'"
 
-/** The `[` of `plugins: [` and its matching `]`, or null when there is not exactly one list. */
-function pluginList(text: string): { open: number; close: number } | null {
-  const found = [...text.matchAll(/plugins:\s*\[/g)]
-  if (found.length !== 1) return null
-  const open = (found[0]?.index ?? 0) + (found[0]?.[0].length ?? 0) - 1
-  let depth = 0
-  for (let at = open; at < text.length; at++) {
-    if (text[at] === '[') depth++
-    else if (text[at] === ']' && --depth === 0) return { open, close: at }
-  }
-  return null
-}
-
-/** The index just past the last `name(...)` call inside `[from, to)`, or -1. */
-function callEnd(text: string, name: string, from: number, to: number): number {
-  let end = -1
-  for (const match of text.slice(from, to).matchAll(new RegExp(`\\b${name}\\(`, 'g'))) {
-    let depth = 0
-    for (let at = from + match.index + match[0].length - 1; at < to; at++) {
-      if (text[at] === '(') depth++
-      else if (text[at] === ')' && --depth === 0) {
-        end = at + 1
-        break
-      }
-    }
-  }
-  return end
-}
-
 /**
- * Patches `plugins: [` of a stock Vite config to the order `docs/vite.md` gives: the router plugin
- * (or `tanstackStart()`) first (it must see the routes before the React transform does), then
- * `react()`, `tailwindcss()`, `basalt()`. Any other shape returns null.
+ * The Vite config `init` writes: the plugins in the order `docs/vite.md` gives, the router plugin
+ * (or `tanstackStart()`) first because it must see the routes before the React transform does.
+ * Its imports sit in module-name order, as a formatter leaves them.
  */
-function patchVite(text: string, first: FirstPlugin | null): string | null {
-  const needBasalt = !text.includes('basalt(')
-  const needTailwind = !/\btailwindcss\(/.test(text)
-  const missing = first !== null && !first.present(text) ? first : null
-  const needRouter = missing !== null
-  if (!needBasalt && !needTailwind && !needRouter) return text
-  const list = pluginList(text)
-  if (list === null) return null
-  const lines = text.split('\n')
-  // The end of the last import statement: the line closing `from '...'`, or a bare side-effect import.
-  const lastImport = lines.findLastIndex((l) =>
-    /^import\s+['"]|\bfrom\s+['"][^'"]+['"];?\s*$/.test(l),
-  )
-  if (lastImport === -1) return null
+function renderViteConfig(first: FirstPlugin | null): string {
+  const imports = [
+    TAILWIND_IMPORT,
+    ...(first === null ? [] : [first.import]),
+    "import react from '@vitejs/plugin-react'",
+    BASALT_IMPORT,
+    "import { defineConfig } from 'vite'",
+  ]
+  const plugins = [...(first === null ? [] : [first.call]), 'react()', 'tailwindcss()', 'basalt()']
+  return `${imports.join('\n')}
 
-  let out = text
-  const tail = [...(needTailwind ? ['tailwindcss()'] : []), ...(needBasalt ? ['basalt()'] : [])]
-  if (tail.length > 0) {
-    const at = out.indexOf('basalt(', list.open)
-    if (!needBasalt && at !== -1) {
-      // basalt() already sits in the list: tailwindcss() goes right before it.
-      out = `${out.slice(0, at)}tailwindcss(), ${out.slice(at)}`
-    } else {
-      const anchor = Math.max(
-        callEnd(out, 'react', list.open, list.close),
-        callEnd(out, 'viteReact', list.open, list.close),
-        callEnd(out, 'tailwindcss', list.open, list.close),
-      )
-      if (anchor !== -1) {
-        out = `${out.slice(0, anchor)}, ${tail.join(', ')}${out.slice(anchor)}`
-      } else {
-        const body = out.slice(list.open + 1, list.close).trimEnd()
-        const sep = body.trim() === '' ? '' : body.endsWith(',') ? ' ' : ', '
-        out = `${out.slice(0, list.open + 1)}${body}${sep}${tail.join(', ')}${out.slice(list.close)}`
-      }
-    }
-  }
-  if (missing !== null) {
-    const empty = out
-      .slice(list.open + 1)
-      .trimStart()
-      .startsWith(']')
-    out = `${out.slice(0, list.open + 1)}${missing.call}${empty ? '' : ', '}${out.slice(list.open + 1)}`
-  }
-  const spliced = out.split('\n')
-  spliced.splice(
-    lastImport + 1,
-    0,
-    ...(missing === null ? [] : [missing.import]),
-    ...(needTailwind ? [TAILWIND_IMPORT] : []),
-    ...(needBasalt ? [BASALT_IMPORT] : []),
-  )
-  return spliced.join('\n')
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [${plugins.join(', ')}],
+})
+`
 }
+
+/** True when `text` is, but for blanks, a config `renderViteConfig` writes in any of its variants. */
+const isRenderedVite = (text: string): boolean =>
+  [null, ROUTER_FIRST, START_FIRST].some(
+    (first) => normalise(renderViteConfig(first), 'vite.config') === normalise(text, 'vite.config'),
+  )
 
 /**
  * The one stylesheet entry (`docs/vite.md`, `/basalt-app`): `tailwind.css` brings in `tailwindcss`,
@@ -710,60 +650,8 @@ export function stylesheetEntry(
   ].join('\n')
 }
 
-/**
- * What create-vite's `src/index.css` is: no `@import`, `color-scheme: light dark` and one of the
- * template's own variables (`--code-bg`, `--social-bg`). Anything else
- * is the app's own sheet and is never overwritten.
- */
-export function isStockViteCss(text: string): boolean {
-  return (
-    !/@import|@tailwind/.test(text) &&
-    /color-scheme:\s*light dark/.test(text) &&
-    /--code-bg|--social-bg/.test(text)
-  )
-}
-
 const extraOutAbs = (ctx: Ctx): string | null =>
   ctx.args.extra === undefined ? null : resolve(ctx.root, extraCssOut(ctx.args))
-
-/**
- * An entry that is already the one entry (it names tailwind.css) gains the series sheet on a re-run:
- * the import goes in front of the sources import. An entry with no sources line comes back null, so
- * the exact entry is printed instead of guessed at.
- */
-function withExtraImport(
-  text: string,
-  extraAbs: string | null,
-  rel: (abs: string) => string,
-): string | null {
-  if (extraAbs === null || !existsSync(extraAbs)) return text
-  const sheet = rel(extraAbs)
-  if (text.includes(sheet)) return text
-  const sources = /^@import\s+(['"])[^'"]*\.basalt\/sources\.css\1;?[ \t]*$/m
-  if (!sources.test(text)) return null
-  return text.replace(sources, (line) => `@import '${sheet}';\n${line}`)
-}
-
-/** `viteRoot` is where `basalt()` writes `.basalt/sources.css`: the directory of the Vite config. */
-function patchCss(
-  text: string,
-  cssDir: string,
-  viteRoot: string,
-  tokensAbs: string,
-  extraAbs: string | null,
-): string | null {
-  const rel = (abs: string): string => {
-    const path = relative(cssDir, abs).replaceAll('\\', '/')
-    return path.startsWith('.') ? path : `./${path}`
-  }
-  if (text.includes('basalt-ui/tailwind.css')) return withExtraImport(text, extraAbs, rel)
-  const stock = /^@import\s+(['"])tailwindcss\1;?[ \t]*$/m
-  if (!stock.test(text) && !isStockViteCss(text)) return null
-  const tokens = existsSync(tokensAbs) ? rel(tokensAbs) : null
-  const extra = extraAbs !== null && existsSync(extraAbs) ? rel(extraAbs) : null
-  const entry = stylesheetEntry(tokens, rel(resolve(viteRoot, '.basalt/sources.css')), extra)
-  return stock.test(text) ? text.replace(stock, () => entry) : `${entry}\n`
-}
 
 /** What `basalt-ui shot --out shots-<n>` writes: a fresh directory per round, never tracked. */
 export const SHOTS_IGNORE = 'shots-*/'
@@ -809,22 +697,27 @@ function seedStartCss(ctx: Ctx, vite: string): void {
 }
 
 /**
- * A `site` is an Astro project: `basaltAstro()` after `react()` in a stock `astro.config.*`, the
- * layout when the site has none, and `.basalt/sources.css` ignored. The integration's sheet imports
- * the token outputs the manifest records, so no stylesheet is written or edited by hand.
+ * A `site` is an Astro project: `basaltAstro()` after `react()` in a stock `astro.config.*` (written
+ * whole), the layout when the site has none, and `.basalt/sources.css` ignored. The integration's
+ * sheet imports the token outputs the manifest records, so no stylesheet is written or edited by hand.
+ * Any other config is the app's own: kept, and doctor names the integration it needs.
  */
 function wireSite(ctx: Ctx): void {
   const dirs = appDirs(ctx)
   const config = dirs
     .flatMap((d) => ASTRO_CONFIGS.map((f) => join(d, f)))
     .find((f) => existsSync(resolve(ctx.root, f)))
-  const patched = config === undefined ? null : patchAstroConfig(readText(ctx.root, config) ?? '')
-  if (config !== undefined && patched !== null) {
-    if (writeText(ctx.root, config, patched)) say(`${config}: added basaltAstro() after react()`)
-  } else {
-    ctx.todo.push(
-      'add basaltAstro() from "basalt-ui/astro" after react() in astro.config: integrations: [react(), basaltAstro()]',
-    )
+  if (config !== undefined) {
+    const text = readText(ctx.root, config) ?? ''
+    if (isStock('astro.config', text)) {
+      if (writeText(ctx.root, config, renderAstroConfig())) {
+        say(`${config}: added basaltAstro() after react()`)
+      }
+    } else if (!hasBasaltAstro(text)) {
+      say(
+        `kept ${config}: not the stock create-astro config; doctor names the integration it needs`,
+      )
+    }
   }
   const site = config === undefined ? '.' : dirname(config)
   ignoreGenerated(ctx, site, [SOURCES_PATH])
@@ -837,7 +730,30 @@ function wireSite(ctx: Ctx): void {
     say(`wrote ${layout}: the page layout (fonts, lang, title)`)
 }
 
-/** Above `tokens`: the Vite plugin and the Tailwind entry, patched only when the shape is stock; a `site` is wired by `wireSite`. */
+/**
+ * The stylesheet entry as `init` writes it for the sheet at `css`: `tailwind.css`, the token output,
+ * the series sheet when it exists, then the generated sources. The first of the two is the entry
+ * before the series sheet exists, the second the one to write.
+ */
+function entriesFor(ctx: Ctx, css: string, vite: string): [string, string] {
+  const dir = dirname(resolve(ctx.root, css))
+  const rel = (abs: string): string => {
+    const path = relative(dir, abs).replaceAll('\\', '/')
+    return path.startsWith('.') ? path : `./${path}`
+  }
+  const tokensAbs = resolve(ctx.root, ctx.args.tokensOut)
+  const tokens = existsSync(tokensAbs) ? rel(tokensAbs) : null
+  const sources = rel(resolve(ctx.root, dirname(vite), SOURCES_PATH))
+  const extraAbs = extraOutAbs(ctx)
+  const extra = extraAbs !== null && existsSync(extraAbs) ? rel(extraAbs) : null
+  return [stylesheetEntry(tokens, sources), stylesheetEntry(tokens, sources, extra)]
+}
+
+/**
+ * Above `tokens`: the Vite config and the stylesheet entry, each written whole and only when it is
+ * create-vite's untouched file or one `init` wrote itself. Any other file is the app's own: kept as
+ * it is, and doctor check 12 names what it needs. A `site` is wired by `wireSite`.
+ */
 export function wireApp(ctx: Ctx): void {
   if (ctx.args.profile === 'tokens') {
     return void ctx.todo.push(`import ${ctx.args.tokensOut} in your stylesheet entry`)
@@ -848,49 +764,30 @@ export function wireApp(ctx: Ctx): void {
   const vite = dirs
     .flatMap((d) => VITE_CONFIGS.map((f) => join(d, f)))
     .find((f) => existsSync(resolve(ctx.root, f)))
-  const patched = vite === undefined ? null : patchVite(readText(ctx.root, vite) ?? '', first)
-  if (vite !== undefined) ignoreGenerated(ctx, dirname(vite))
-  if (vite !== undefined && patched !== null) {
-    if (writeText(ctx.root, vite, patched)) say(`${vite}: added the Vite plugins`)
-  } else {
-    ctx.todo.push(
-      `${BASALT_IMPORT} and ${TAILWIND_IMPORT}, then make the plugins of your Vite config [react(), tailwindcss(), basalt()] (docs/vite.md)`,
-    )
-    if (ctx.args.start) {
-      ctx.todo.push(
-        `${START_IMPORT}, then add ${START_PLUGIN} first in those plugins, before the React plugin (Start generates the route tree)`,
-      )
-    } else if (ctx.routerPlugin === true) {
-      ctx.todo.push(
-        `${ROUTER_IMPORT}, then add ${ROUTER_PLUGIN} first in those plugins (a file-routed entry imports the routeTree.gen file it writes)`,
-      )
+  if (vite !== undefined) {
+    ignoreGenerated(ctx, dirname(vite))
+    const text = readText(ctx.root, vite) ?? ''
+    if (isStock('vite.config', text) || isRenderedVite(text)) {
+      if (writeText(ctx.root, vite, renderViteConfig(first))) say(`${vite}: added the Vite plugins`)
+    } else {
+      say(`kept ${vite}: not the stock create-vite config; doctor names the plugins it needs`)
     }
   }
   const css = dirs
     .flatMap((d) => ['src', '.'].flatMap((s) => CSS_ENTRIES.map((f) => join(d, s, f))))
-    .map((f) => join(f))
     .find((f) => existsSync(resolve(ctx.root, f)))
   if (css === undefined && vite !== undefined && ctx.args.start) return seedStartCss(ctx, vite)
-  const cssPatched =
-    css === undefined || vite === undefined
-      ? null
-      : patchCss(
-          readText(ctx.root, css) ?? '',
-          dirname(resolve(ctx.root, css)),
-          dirname(resolve(ctx.root, vite)),
-          resolve(ctx.root, ctx.args.tokensOut),
-          extraOutAbs(ctx),
-        )
-  if (css !== undefined && cssPatched !== null) {
-    if (writeText(ctx.root, css, cssPatched))
+  if (css === undefined || vite === undefined) return
+  const text = readText(ctx.root, css) ?? ''
+  const entries = entriesFor(ctx, css, vite)
+  if (
+    isStock('index.css', text) ||
+    entries.some((e) => normalise(e, 'index.css') === normalise(text, 'index.css'))
+  ) {
+    if (writeText(ctx.root, css, `${entries[1]}\n`)) {
       say(`${css}: is the one stylesheet entry (tailwind.css, tokens, sources)`)
+    }
   } else {
-    ctx.todo.push(
-      `make your stylesheet entry exactly:\n${stylesheetEntry(
-        `<path to>/${basename(ctx.args.tokensOut)}`,
-        '<path to>/.basalt/sources.css',
-        ctx.args.extra === undefined ? null : `<path to>/${basename(extraCssOut(ctx.args))}`,
-      )}`,
-    )
+    say(`kept ${css}: not the stock create-vite stylesheet; doctor names the entry it needs`)
   }
 }

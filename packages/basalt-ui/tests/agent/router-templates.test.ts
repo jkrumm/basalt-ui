@@ -38,8 +38,12 @@ const SEEDS = {
   '_app-index.tpl': 'src/routes/_app/index.tsx',
 } as const
 
-const START_VITE =
-  'export default { plugins: [tanstackStart({ router: { autoCodeSplitting: true } })] }\n'
+// The Start root route runs the scheme script itself, so the plugin's own is off.
+const START_VITE = `import { basalt } from 'basalt-ui/vite'
+export default {
+  plugins: [tanstackStart({ router: { autoCodeSplitting: true } }), react(), tailwindcss(), basalt({ themeScript: false })],
+}
+`
 
 const filled = (tpl: string): string =>
   readFileSync(join(pkgRoot, 'agent/templates', tpl), 'utf8')

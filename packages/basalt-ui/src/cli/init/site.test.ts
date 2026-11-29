@@ -10,48 +10,20 @@ import { dirname, join, resolve } from 'node:path'
 import { loadProject, runTemplateClasses } from '../lint/engine'
 import { templateClassFindings } from '../lint/template-classes'
 import { init } from './index'
-import { patchAstroConfig } from './site'
+import { renderAstroConfig } from './site'
 
-const STOCK =
-  "// @ts-check\nimport { defineConfig } from 'astro/config';\n\n// https://astro.build/config\nexport default defineConfig({});\n"
-
-describe('patchAstroConfig', () => {
-  it('wires the stock create-astro config: react() then basaltAstro(), both imported', () => {
-    const out = patchAstroConfig(STOCK) ?? ''
-    expect(out).toContain("import react from '@astrojs/react'")
-    expect(out).toContain("import { basaltAstro } from 'basalt-ui/astro'")
-    expect(out).toContain('defineConfig({\n  integrations: [react(), basaltAstro()],\n});')
-    expect(out.indexOf("from 'astro/config'")).toBeLessThan(out.indexOf("from '@astrojs/react'"))
-  })
-
-  it('puts basaltAstro() after an existing react(), options included, and keeps a wired config as it is', () => {
-    const text =
-      "import react from '@astrojs/react'\nexport default defineConfig({ integrations: [react({ include: ['**/*.tsx'] }), mdx()] })\n"
-    const out = patchAstroConfig(text) ?? ''
-    expect(out).toContain("react({ include: ['**/*.tsx'] }), basaltAstro(), mdx()")
-    expect(patchAstroConfig(out)).toBe(out)
-  })
-
-  it('puts the import after a wrapped last import, never inside it', () => {
-    const text =
-      "import react from '@astrojs/react'\nimport {\n  defineConfig,\n  envField,\n} from 'astro/config'\n\nexport default defineConfig({ integrations: [react()] })\n"
-    const out = patchAstroConfig(text) ?? ''
-    expect(out).toContain("} from 'astro/config'\nimport { basaltAstro } from 'basalt-ui/astro'\n")
-    expect(out).toContain('[react(), basaltAstro()]')
-  })
-
-  it('leaves integrations without react() and a config without defineConfig to a to-do', () => {
-    expect(patchAstroConfig('export default defineConfig({ integrations: [mdx()] })\n')).toBeNull()
-    expect(patchAstroConfig('export default {}\n')).toBeNull()
-  })
-})
+const STOCK_DIR = resolve(import.meta.dirname, '../../../tests/fixtures/stock/create-astro')
+const STOCK_CONFIGS = ['minimal.astro.config.mjs', 'framework-react.astro.config.mjs']
+const stockConfig = (name: string): string => readFileSync(join(STOCK_DIR, name), 'utf8')
+const STOCK = stockConfig(STOCK_CONFIGS[0] ?? '')
+const WIRED = renderAstroConfig()
 
 const dirs: string[] = []
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 
-async function siteRepo(): Promise<{ dir: string; log: string }> {
+async function siteRepo(config = STOCK): Promise<{ dir: string; log: string }> {
   const dir = mkdtempSync(resolve(tmpdir(), 'basalt-site-'))
   dirs.push(dir)
   mkdirSync(join(dir, '.git'))
@@ -59,7 +31,7 @@ async function siteRepo(): Promise<{ dir: string; log: string }> {
     join(dir, 'package.json'),
     '{ "name": "site", "private": true, "type": "module" }\n',
   )
-  writeFileSync(join(dir, 'astro.config.mjs'), STOCK)
+  writeFileSync(join(dir, 'astro.config.mjs'), config)
   const lines: string[] = []
   const saved = { log: console.log, error: console.error }
   console.log = console.error = (...args: unknown[]) => void lines.push(args.join(' '))
@@ -87,6 +59,24 @@ describe('init --profile site', () => {
     expect(existsSync(join(dir, '.claude/skills/basalt-design'))).toBe(false)
     expect(read('AGENTS.md')).toContain('/basalt-site')
     expect(log).not.toContain('add basaltAstro()')
+  })
+
+  it.each(STOCK_CONFIGS)("writes the rendered config over create-astro's %s", async (name) => {
+    const { dir } = await siteRepo(stockConfig(name))
+    expect(readFileSync(join(dir, 'astro.config.mjs'), 'utf8')).toBe(WIRED)
+  })
+
+  it('leaves a wired config as it is, and any other config byte-identical with a kept line', async () => {
+    const wired = await siteRepo(WIRED)
+    expect(readFileSync(join(wired.dir, 'astro.config.mjs'), 'utf8')).toBe(WIRED)
+    expect(wired.log).not.toContain('kept astro.config.mjs')
+
+    const own = "import mdx from '@astrojs/mdx'\nexport default { integrations: [mdx()] }\n"
+    const kept = await siteRepo(own)
+    expect(readFileSync(join(kept.dir, 'astro.config.mjs'), 'utf8')).toBe(own)
+    expect(kept.log).toContain(
+      'kept astro.config.mjs: not the stock create-astro config; doctor names the integration it needs',
+    )
   })
 
   it('keeps a layout the site already has', async () => {

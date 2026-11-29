@@ -73,10 +73,10 @@ plugin, no marketplace and no second version to track. `init` writes at the git 
 - the profile's peers within their declared ranges, saved exactly (stylelint and postcss-html; `site` and above add oxlint and `@shadcn/lint`), installed with the lockfile's package manager (`--no-install` prints the command instead)
 - above `tokens`: `.claude/rules/basalt-*.md`, `.claude/skills/basalt-*`, the managed `<!-- basalt:begin/end -->` block in `AGENTS.md`, and a thin `DESIGN.md` seed when no declared root has one
 - `.basalt/budget.json` (the seeded ceilings) and the formatter ignore for the managed paths
-- `site` (static pages on Astro) writes no router scaffold and no Vite patch: `init` prints the `basaltAstro()` line for `astro.config` from `basalt-ui/astro` and the tokens stylesheet import
-- with `app`, the router scaffold (the files in the tree below), each written once and never touched by `sync`; a `main.tsx` that is create-vite's stock entry is replaced, any other entry gets the template's lines printed
+- `site` (static pages on Astro) writes no router scaffold: an untouched create-astro `astro.config` becomes one with `integrations: [react(), basaltAstro()]`; any other config is left and `doctor` names the step
+- with `app`, the router scaffold (the files in the tree below), each written once and never touched by `sync`; a `main.tsx` that is create-vite's untouched entry is replaced and its demo `App.tsx` and `App.css` deleted; any other entry is left and `doctor` names it
 - `.basalt/sources.css` and `shots-*/` in the `.gitignore` beside the Vite config (once each; `basalt()` regenerates the sources file on every run, and `doctor` reports it when git tracks it; `shots-*/` holds the `shot` rounds). `init` does not install Playwright, which `shot` needs and which downloads a browser: `doctor` prints a note with the install line until the app declares it
-- in a stock Vite config, `tanstackRouter(...)` and `basalt()` in `plugins`; in a stock stylesheet entry (`index.css`), the `tailwindcss` import becomes `@import 'basalt-ui/tailwind.css'`, the app's `tokens.css` when the `tokens:css` output exists, and `.basalt/sources.css`; any other shape gets the exact lines printed
+- an untouched create-vite (9.x `react-ts`) `vite.config.ts`, `src/index.css` and `index.html` are replaced whole by wired ones: the plugins in their order, the one stylesheet entry, the viewport meta. `init` recognises a stock file by the hash of its text, so a file you changed is left byte for byte, with a `kept` line, and `doctor` names the step of the `basalt-app` skill's setup playbook that wires it
 
 ```text
 src/
@@ -89,7 +89,7 @@ src/
   components/route-pending.tsx, route-error.tsx, route-missing.tsx
 ```
 
-It ends in `basalt-ui doctor`, which reports, then prints the session note when its run wrote agent-read files. Running `init` twice changes nothing; `sync` refreshes
+It ends in `basalt-ui doctor`, which reports, then prints the session note when its run wrote agent-read files, and a last line: the agent goes on with the `basalt-app` skill until `doctor` passes. Running `init` twice changes nothing; `sync` refreshes
 what `init` placed and never creates an install.
 
 The editor hook runs `basalt-ui lint` after each edit. Claude Code labels a finding it prints "PostToolUse:Write hook blocking error": the file was written, and the finding blocks the turn until you fix it.

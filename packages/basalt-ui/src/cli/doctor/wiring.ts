@@ -116,7 +116,7 @@ const check5 = (name: string): Check => ({
     }
     if (!INVOKERS.some((f) => LINT_INVOCATION.test(readText(ctx.root, f) ?? ''))) {
       findings.push(
-        'nothing invokes `basalt-ui lint` (add it to lefthook, a package script or make check)',
+        'nothing invokes `basalt-ui lint` (add it to lefthook, a package script or make check) (basalt-app setup: Lint script)',
       )
     }
     return verdictOf(findings, 'lint scans the declared roots and something invokes it')

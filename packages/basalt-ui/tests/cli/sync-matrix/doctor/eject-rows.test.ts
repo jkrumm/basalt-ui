@@ -31,7 +31,7 @@ const KEY = 'src#button'
 function ejectedTree(): string {
   const dir = makeTree('parts', {
     'vite.config.ts':
-      "import { basalt } from 'basalt-ui/vite'\nexport default { plugins: [basalt()] }\n",
+      "import tailwindcss from '@tailwindcss/vite'\nimport { basalt } from 'basalt-ui/vite'\nexport default { plugins: [react(), tailwindcss(), basalt()] }\n",
     'tsconfig.json': '{\n  "compilerOptions": {\n    "strict": true\n  }\n}\n',
   })
   const code = quiet(() => eject(['button', '--reason', 'dense rows'], dir))

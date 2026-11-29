@@ -94,6 +94,37 @@ const manifestOf = (dir: string): Manifest => {
 
 const PROFILES: Profile[] = ['tokens', 'site', 'bridge', 'parts', 'app']
 
+const STOCK_DIR = resolve(import.meta.dirname, '../../../tests/fixtures/stock')
+const stockFile = (path: string): string => readFileSync(join(STOCK_DIR, path), 'utf8')
+const VITE_TEMPLATE = 'create-vite-react-ts'
+
+/** The untouched create-vite 9.4.0 files `init` looks at, at the paths create-vite writes them. */
+const stockVite = (): Record<string, string> =>
+  Object.fromEntries(
+    [
+      'vite.config.ts',
+      'index.html',
+      'src/main.tsx',
+      'src/App.tsx',
+      'src/App.css',
+      'src/index.css',
+    ].map((path) => [path, stockFile(`${VITE_TEMPLATE}/${path}`)]),
+  )
+
+const ENTRY =
+  "@import 'basalt-ui/tailwind.css';\n@import './tokens.css';\n@import './basalt.tokens.css';\n@import '../.basalt/sources.css';\n"
+const ROUTER_VITE = `import tailwindcss from '@tailwindcss/vite'
+import { tanstackRouter } from '@tanstack/router-plugin/vite'
+import react from '@vitejs/plugin-react'
+import { basalt } from 'basalt-ui/vite'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), basalt()],
+})
+`
+
 describe('init: the declaration', () => {
   it('exits 1 without --profile or with an unknown one, and writes nothing', async () => {
     const dir = repo()
@@ -585,30 +616,44 @@ describe('init: the budget, the install and the seeds', () => {
     expect(existsSync(join(dir, '.oxfmtrc.json'))).toBe(false)
   })
 
-  it('patches a stock vite.config and Tailwind entry, and prints the lines for any other shape', async () => {
-    const stock = repo({
-      'vite.config.ts':
-        "import react from '@vitejs/plugin-react'\n\nexport default { plugins: [react()] }\n",
-      'src/index.css': "@import 'tailwindcss';\n",
-    })
-    await runInit(['--profile', 'app', '--root', 'src'], stock)
-    expect(read(stock, 'vite.config.ts')).toContain("import { basalt } from 'basalt-ui/vite'")
-    expect(read(stock, 'vite.config.ts')).toContain(
-      "plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), basalt()]",
-    )
-    expect(read(stock, 'vite.config.ts')).toContain("import tailwindcss from '@tailwindcss/vite'")
-    expect(read(stock, 'vite.config.ts')).toContain(
-      "import { tanstackRouter } from '@tanstack/router-plugin/vite'",
-    )
-    expect(read(stock, 'src/index.css')).toBe(
-      "@import 'basalt-ui/tailwind.css';\n@import './tokens.css';\n@import './basalt.tokens.css';\n@import '../.basalt/sources.css';\n",
-    )
+  it('replaces the stock vite.config and index.css whole, and the rendered ones again on a re-run', async () => {
+    const dir = repo(stockVite())
+    const { log } = await runInit(['--profile', 'app', '--root', 'src'], dir)
+    expect(read(dir, 'vite.config.ts')).toBe(ROUTER_VITE)
+    expect(read(dir, 'src/index.css')).toBe(ENTRY)
+    expect(log).toContain('vite.config.ts: added the Vite plugins')
+    const once = snapshot(dir)
+    await runInit(['--profile', 'app', '--root', 'src'], dir)
+    expect(snapshot(dir)).toEqual(once)
+  })
 
-    const odd = repo({ 'vite.config.ts': 'export default defineConfig(() => ({}))\n' })
-    const { log } = await runInit(['--profile', 'app', '--root', 'src'], odd)
-    expect(read(odd, 'vite.config.ts')).toBe('export default defineConfig(() => ({}))\n')
-    expect(log).toContain('to do: import { basalt }')
-    expect(log).toContain("@import 'basalt-ui/tailwind.css'")
+  it('renders the plain list for a code-routed app and the Start list for --start', async () => {
+    const plain = repo({
+      ...stockVite(),
+      'src/main.tsx': 'const router = createBasaltRouter({})\n',
+    })
+    await runInit(['--profile', 'app', '--root', 'src'], plain)
+    expect(read(plain, 'vite.config.ts')).toContain('plugins: [react(), tailwindcss(), basalt()]')
+    const start = repo(stockVite())
+    await runInit(['--profile', 'app', '--start', '--root', 'src'], start)
+    expect(read(start, 'vite.config.ts')).toContain(
+      "import { tanstackStart } from '@tanstack/react-start/plugin/vite'",
+    )
+  })
+
+  it('leaves a vite.config and a stylesheet it does not recognise byte-identical, and says so', async () => {
+    const config =
+      "import react from '@vitejs/plugin-react'\nexport default { plugins: [react()] }\n"
+    const sheet = ':root { --gap: 4px; color-scheme: light dark }\n.sidebar { width: 12rem }\n'
+    const dir = repo({ 'vite.config.ts': config, 'src/index.css': sheet })
+    const { log } = await runInit(['--profile', 'app', '--root', 'src'], dir)
+    expect(read(dir, 'vite.config.ts')).toBe(config)
+    expect(read(dir, 'src/index.css')).toBe(sheet)
+    expect(log).toContain(
+      'kept vite.config.ts: not the stock create-vite config; doctor names the plugins it needs',
+    )
+    expect(log).toContain('kept src/index.css: not the stock create-vite stylesheet')
+    expect(log).not.toContain('to do: import { basalt }')
   })
 
   it('ignores .basalt/sources.css beside the Vite config, once', async () => {
@@ -639,92 +684,28 @@ describe('init: the budget, the install and the seeds', () => {
     expect(read(below, 'apps/web/.gitignore')).toBe('.basalt/sources.css\nshots-*/\n')
   })
 
-  it('splices the import after a multi-line last import, not inside it', async () => {
-    const dir = repo({
-      'vite.config.ts':
-        "import {\n  defineConfig,\n  loadEnv,\n} from 'vite'\n\nexport default defineConfig({ plugins: [] })\n",
-    })
-    await runInit(['--profile', 'app', '--root', 'src'], dir)
-    expect(read(dir, 'vite.config.ts')).toBe(
-      "import {\n  defineConfig,\n  loadEnv,\n} from 'vite'\nimport { tanstackRouter } from '@tanstack/router-plugin/vite'\nimport tailwindcss from '@tailwindcss/vite'\nimport { basalt } from 'basalt-ui/vite'\n\nexport default defineConfig({ plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), tailwindcss(), basalt()] })\n",
-    )
-  })
-
   it('points the css at the .basalt/sources.css next to the Vite config, below the repo root', async () => {
     const dir = repo({
-      'apps/web/vite.config.ts':
-        "import react from '@vitejs/plugin-react'\nexport default { plugins: [react()] }\n",
-      'apps/web/src/index.css': "@import 'tailwindcss';\n",
+      'apps/web/vite.config.ts': stockFile(`${VITE_TEMPLATE}/vite.config.ts`),
+      'apps/web/src/index.css': stockFile(`${VITE_TEMPLATE}/src/index.css`),
     })
     await runInit(['--profile', 'app', '--root', 'apps/web/src'], dir)
-    expect(read(dir, 'apps/web/src/index.css')).toBe(
-      "@import 'basalt-ui/tailwind.css';\n@import './tokens.css';\n@import './basalt.tokens.css';\n@import '../.basalt/sources.css';\n",
-    )
+    expect(read(dir, 'apps/web/src/index.css')).toBe(ENTRY)
   })
 
   it('leaves the css alone when no Vite config says where sources.css lands', async () => {
-    const dir = repo({ 'src/index.css': "@import 'tailwindcss';\n" })
-    const { log } = await runInit(['--profile', 'app', '--root', 'src'], dir)
-    expect(read(dir, 'src/index.css')).toBe("@import 'tailwindcss';\n")
-    expect(log).toContain(
-      "to do: make your stylesheet entry exactly:\n@import 'basalt-ui/tailwind.css'",
-    )
-  })
-
-  it("rewrites create-vite's own index.css to the one entry, and keeps a sheet it does not know", async () => {
-    const stockCss =
-      ':root {\n  --code-bg: transparent;\n  font-synthesis: none;\n  color-scheme: light dark;\n}\n\n#root {\n  width: 1126px;\n}\n'
-    const vite = {
-      'vite.config.ts':
-        "import { defineConfig } from 'vite'\nimport react from '@vitejs/plugin-react'\n\nexport default defineConfig({\n  plugins: [react()],\n})\n",
-    }
-    const stock = repo({ ...vite, 'src/index.css': stockCss })
-    await runInit(['--profile', 'app', '--root', 'src'], stock)
-    expect(read(stock, 'src/index.css')).toBe(
-      "@import 'basalt-ui/tailwind.css';\n@import './tokens.css';\n@import './basalt.tokens.css';\n@import '../.basalt/sources.css';\n",
-    )
-    expect(read(stock, 'vite.config.ts')).toContain(
-      "plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), basalt()]",
-    )
-
-    const handWritten =
-      ':root { --gap: 4px; color-scheme: light dark }\n#root { display: grid }\n.sidebar { width: 12rem }\n'
-    const kept = repo({ ...vite, 'src/index.css': handWritten })
-    await runInit(['--profile', 'app', '--root', 'src'], kept)
-    expect(read(kept, 'src/index.css')).toBe(handWritten)
-
-    const own = repo({ ...vite, 'src/index.css': '@import "./reset.css";\n.card { margin: 0 }\n' })
-    const { log } = await runInit(['--profile', 'app', '--root', 'src'], own)
-    expect(read(own, 'src/index.css')).toBe('@import "./reset.css";\n.card { margin: 0 }\n')
-    expect(log).toContain(
-      "to do: make your stylesheet entry exactly:\n@import 'basalt-ui/tailwind.css';",
-    )
-  })
-
-  it('puts tailwindcss() between react() and basalt(), and adds only what is missing', async () => {
-    const dir = repo({
-      'vite.config.ts':
-        "import react from '@vitejs/plugin-react'\nimport { basalt } from 'basalt-ui/vite'\n\nexport default { plugins: [react({ jsxRuntime: 'automatic' }), basalt()] }\n",
-    })
-    await runInit(['--profile', 'parts', '--root', 'src'], dir)
-    expect(read(dir, 'vite.config.ts')).toContain(
-      "plugins: [react({ jsxRuntime: 'automatic' }), tailwindcss(), basalt()]",
-    )
-    const first = read(dir, 'vite.config.ts')
-    await runInit(['--profile', 'parts', '--root', 'src'], dir)
-    expect(read(dir, 'vite.config.ts')).toBe(first)
+    const css = stockFile(`${VITE_TEMPLATE}/src/index.css`)
+    const dir = repo({ 'src/index.css': css })
+    await runInit(['--profile', 'app', '--root', 'src'], dir)
+    expect(read(dir, 'src/index.css')).toBe(css)
   })
 
   it('names one stylesheet entry in init, docs/vite.md and the basalt-app skill', async () => {
-    const dir = repo({
-      'vite.config.ts':
-        "import react from '@vitejs/plugin-react'\nexport default { plugins: [react()] }\n",
-      'src/index.css': "@import 'tailwindcss';\n",
-    })
+    const dir = repo(stockVite())
     await runInit(['--profile', 'app', '--root', 'src'], dir)
     const entry = read(dir, 'src/index.css').trimEnd()
     const pkg = join(import.meta.dirname, '../../..')
-    for (const file of ['docs/vite.md', 'agent/skills/basalt-app/SKILL.md']) {
+    for (const file of ['docs/vite.md', 'agent/skills/basalt-app/references/setup.md']) {
       const text = readFileSync(join(pkg, file), 'utf8')
       const lines = entry.split('\n')
       expect(lines.every((line) => text.includes(line))).toBe(true)
@@ -734,18 +715,29 @@ describe('init: the budget, the install and the seeds', () => {
     }
   })
 
-  it('has the lint script run basalt-ui lint once, and leaves a repo that already runs it', async () => {
-    const dir = repo()
-    put(
-      dir,
-      'package.json',
-      JSON.stringify({ name: 'fixture', scripts: { lint: 'oxlint' } }, null, 2),
-    )
-    await runInit(['--profile', 'app', '--root', 'src'], dir)
-    const scripts = JSON.parse(read(dir, 'package.json')).scripts
-    expect(scripts.lint).toBe('oxlint && basalt-ui lint')
+  it('has the lint script run basalt-ui lint once, and names no script it does not know', async () => {
+    const withLint = (lint: string | undefined): string => {
+      const dir = repo()
+      put(dir, 'package.json', JSON.stringify({ name: 'fixture', scripts: lint ? { lint } : {} }))
+      return dir
+    }
+    const dir = withLint('oxlint')
     await runInit(['--profile', 'app', '--root', 'src'], dir)
     expect(JSON.parse(read(dir, 'package.json')).scripts.lint).toBe('oxlint && basalt-ui lint')
+    await runInit(['--profile', 'app', '--root', 'src'], dir)
+    expect(JSON.parse(read(dir, 'package.json')).scripts.lint).toBe('oxlint && basalt-ui lint')
+
+    const eslint = withLint('eslint .')
+    await runInit(['--profile', 'app', '--root', 'src'], eslint)
+    expect(JSON.parse(read(eslint, 'package.json')).scripts.lint).toBe('eslint . && basalt-ui lint')
+
+    const fresh = withLint(undefined)
+    await runInit(['--profile', 'app', '--root', 'src'], fresh)
+    expect(JSON.parse(read(fresh, 'package.json')).scripts.lint).toBe('basalt-ui lint')
+
+    const own = withLint('oxlint --fix')
+    await runInit(['--profile', 'app', '--root', 'src'], own)
+    expect(JSON.parse(read(own, 'package.json')).scripts.lint).toBe('oxlint --fix')
 
     const made = repo({ Makefile: 'check:\n\tbasalt-ui lint\n' })
     await runInit(['--profile', 'app', '--root', 'src'], made)
@@ -774,11 +766,14 @@ describe('init: the budget, the install and the seeds', () => {
   it('ends in doctor, and exits 0 on a doctor that reports', async () => {
     const dir = repo()
     const ran: string[] = []
-    const { code } = await runInit(['--profile', 'tokens'], dir, {
+    const { code, log } = await runInit(['--profile', 'tokens'], dir, {
       doctor: async (root) => (ran.push(root), 1),
     })
     expect(ran).toEqual([dir])
     expect(code).toBe(0)
+    expect(log).toContain(
+      'next: the agent continues with the basalt-app skill (references/setup.md)',
+    )
   })
 })
 
@@ -804,14 +799,14 @@ describe('init: the viewport meta and the seeded viewports', () => {
     '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="UTF-8" />\n    <title>app</title>\n  </head>\n  <body>\n    <div id="root"></div>\n  </body>\n</html>\n'
   const argv = ['--profile', 'app', '--root', 'src']
 
-  it('adds the viewport meta to an index.html that has none, once, in the head, and no zoom lock anywhere', async () => {
+  it("replaces the stock line of create-vite's index.html, once, and puts no zoom lock anywhere", async () => {
     const dir = createVite()
-    put(dir, 'index.html', PAGE)
     expect((await runInit(argv, dir)).code).toBe(0)
     const html = read(dir, 'index.html')
     expect(html.split(META).length - 1).toBe(1)
-    expect(html.indexOf(META)).toBeGreaterThan(html.indexOf('<head>'))
-    expect(html.indexOf(META)).toBeLessThan(html.indexOf('</head>'))
+    expect(html).toBe(
+      stockFile(`${VITE_TEMPLATE}/index.html`).replace(/<meta name="viewport"[^>]*>/, META),
+    )
     // The agent files name the lock to forbid it; only the app's own files must not carry one.
     for (const [path, text] of Object.entries(snapshot(dir))) {
       if (path.startsWith('.claude/')) continue
@@ -820,15 +815,21 @@ describe('init: the viewport meta and the seeded viewports', () => {
     }
   })
 
-  it('keeps an index.html that already has a viewport meta, unchanged', async () => {
-    const dir = createVite()
-    const own = PAGE.replace(
-      '<title>',
-      '<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n    <title>',
-    )
-    put(dir, 'index.html', own)
-    expect((await runInit(argv, dir)).code).toBe(0)
-    expect(read(dir, 'index.html')).toBe(own)
+  it('keeps an index.html that is not the stock page byte-identical and says so', async () => {
+    for (const page of [
+      PAGE,
+      PAGE.replace(
+        '<title>',
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n    <title>',
+      ),
+    ]) {
+      const dir = createVite()
+      put(dir, 'index.html', page)
+      const { code, log } = await runInit(argv, dir)
+      expect(code).toBe(0)
+      expect(read(dir, 'index.html')).toBe(page)
+      expect(log).toContain('kept index.html: not the stock create-vite page')
+    }
   })
 
   it('seeds the manifest viewports, and keeps an owner-edited list on a second init', async () => {
@@ -844,11 +845,7 @@ describe('init: the viewport meta and the seeded viewports', () => {
 
 describe('init: twice produces no diff', () => {
   it.each(PROFILES)('%s', async (profile) => {
-    const dir = repo({
-      'vite.config.ts':
-        "import react from '@vitejs/plugin-react'\nexport default { plugins: [react()] }\n",
-      'src/index.css': "@import 'tailwindcss';\n",
-    })
+    const dir = repo(stockVite())
     const argv = ['--profile', profile, '--root', 'src', '--tokens-out', 'src/tokens.css']
     expect((await runInit(argv, dir)).code).toBe(0)
     const once = snapshot(dir)
@@ -857,28 +854,8 @@ describe('init: twice produces no diff', () => {
   })
 })
 
-const VITE_STOCK_MAIN = `import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
-`
-
 /** What `bun create vite --template react-ts` leaves, to the files `init` looks at. */
-const createVite = (): string =>
-  repo({
-    'vite.config.ts':
-      "import { defineConfig } from 'vite'\nimport react from '@vitejs/plugin-react'\n\nexport default defineConfig({\n  plugins: [react()],\n})\n",
-    'index.html': '<script type="module" src="/src/main.tsx"></script>\n',
-    'src/main.tsx': VITE_STOCK_MAIN,
-    'src/App.tsx': 'export default function App() { return null }\n',
-    'src/index.css': "@import 'tailwindcss';\n",
-  })
+const createVite = (): string => repo(stockVite())
 
 const SEEDED = [
   'src/main.tsx',
@@ -912,7 +889,7 @@ describe('init: the router scaffold', () => {
     expect(read(dir, 'src/routes/_app/index.tsx')).toBe(template('_app-index.tpl'))
     expect(log).toContain("src/main.tsx: replaced create-vite's entry")
     expect(log).toContain('wrote src/routes/_app.tsx')
-    expect(read(dir, 'src/App.tsx')).toContain('export default function App')
+    expect(existsSync(join(dir, 'src/App.tsx'))).toBe(false)
   })
 
   it('writes the start page under the _app layout once, and a second run keeps what the app made of it', async () => {
@@ -1003,47 +980,35 @@ describe('init: the router scaffold', () => {
     expect(JSON.parse(read(dir, 'package.json')).scripts.build).toBe('vite build && tsc -b')
   })
 
-  it('prints the line to change for a build script it cannot swap, and when the tree cannot be written', async () => {
+  it("leaves a build script that is not exactly create-vite's, and prints when the tree cannot be written", async () => {
     const dir = createVite()
     put(
       dir,
       'package.json',
-      JSON.stringify({ name: 'fixture', scripts: { build: 'tsc --noEmit; vite build --mode x' } }),
+      JSON.stringify({ name: 'fixture', scripts: { build: 'tsc -b --force && vite build' } }),
     )
     const { log } = await runInit(['--profile', 'app', '--root', 'src'], dir, {
       routeTree: async () => 'router-plugin is not installed',
     })
-    expect(JSON.parse(read(dir, 'package.json')).scripts.build).toBe(
-      'tsc --noEmit; vite build --mode x',
-    )
-    expect(log).toContain('type-checks before the route tree exists')
+    expect(JSON.parse(read(dir, 'package.json')).scripts.build).toBe('tsc -b --force && vite build')
     expect(log).toContain('run `vite build` once to write src/routeTree.gen.ts')
   })
 
-  it("deletes create-vite's demo App.tsx and App.css it can prove are stock", async () => {
+  it("deletes create-vite's untouched App.tsx and App.css, and names an edited one as dead", async () => {
     const dir = createVite()
-    put(
-      dir,
-      'src/App.tsx',
-      "import reactLogo from './assets/react.svg'\nimport './App.css'\nexport default () => <h1>Vite + React</h1>\n",
-    )
-    put(
-      dir,
-      'src/App.css',
-      '.logo { height: 6em }\n@keyframes logo-spin { to { rotate: 1turn } }\n',
-    )
     const { log } = await runInit(['--profile', 'app', '--root', 'src'], dir)
     expect(existsSync(join(dir, 'src/App.tsx'))).toBe(false)
     expect(existsSync(join(dir, 'src/App.css'))).toBe(false)
     expect(log).toContain('removed src/App.tsx')
     expect(log).toContain('removed src/App.css')
-  })
 
-  it('names an App.tsx it cannot prove stock as dead and leaves it', async () => {
-    const dir = createVite()
-    const { log } = await runInit(['--profile', 'app', '--root', 'src'], dir)
-    expect(read(dir, 'src/App.tsx')).toContain('export default function App')
-    expect(log).toContain('src/App.tsx is no longer imported by the entry')
+    const edited = createVite()
+    const app = `${read(edited, 'src/App.tsx')}// mine\n`
+    put(edited, 'src/App.tsx', app)
+    const kept = await runInit(['--profile', 'app', '--root', 'src'], edited)
+    expect(read(edited, 'src/App.tsx')).toBe(app)
+    expect(existsSync(join(edited, 'src/App.css'))).toBe(true)
+    expect(kept.log).toContain('src/App.tsx and src/App.css are no longer imported by the entry')
   })
 
   it('writes the seeds into an empty src/', async () => {
@@ -1117,11 +1082,12 @@ describe('init: the router scaffold', () => {
     expect(first).toContain('react(), tailwindcss(), basalt()')
   })
 
-  it('names the router plugin in the to-do when the vite config is not stock', async () => {
-    const dir = repo({ 'vite.config.ts': 'export default defineConfig(() => ({}))\n' })
+  it('keeps a vite.config that is not stock, named by doctor and not by a to-do', async () => {
+    const config = 'export default defineConfig(() => ({}))\n'
+    const dir = repo({ 'vite.config.ts': config })
     const { log } = await runInit(['--profile', 'app', '--root', 'src'], dir)
-    expect(log).toContain('to do: import { tanstackRouter }')
-    expect(log).toContain('routeTree.gen')
+    expect(read(dir, 'vite.config.ts')).toBe(config)
+    expect(log).toContain('kept vite.config.ts: not the stock create-vite config')
   })
 
   it('writes the seeds in a directory without a package.json', async () => {
@@ -1147,8 +1113,7 @@ describe('init --start: the TanStack Start host', () => {
         name: 'fixture',
         dependencies: { '@tanstack/react-start': '1.169.7' },
       }),
-      'vite.config.ts':
-        "import { defineConfig } from 'vite'\nimport viteReact from '@vitejs/plugin-react'\n\nexport default defineConfig({\n  plugins: [viteReact()],\n})\n",
+      'vite.config.ts': stockFile(`${VITE_TEMPLATE}/vite.config.ts`),
       ...extra,
     })
 
@@ -1173,7 +1138,7 @@ describe('init --start: the TanStack Start host', () => {
     const vite = read(dir, 'vite.config.ts')
     expect(vite).toContain("import { tanstackStart } from '@tanstack/react-start/plugin/vite'")
     expect(vite).toContain(
-      'tanstackStart({ router: { autoCodeSplitting: true } }), viteReact(), tailwindcss(), basalt()',
+      'tanstackStart({ router: { autoCodeSplitting: true } }), react(), tailwindcss(), basalt()',
     )
     expect(vite).not.toContain('tanstackRouter')
   })
@@ -1212,7 +1177,7 @@ describe('init --start: the TanStack Start host', () => {
     expect(code).toBe(0)
     expect(log).toContain('to do: add @tanstack/react-start')
     expect(log).toContain('to do: delete index.html and src/main.tsx')
-    expect(log).toContain('to do: import { tanstackStart }')
+    expect(log).toContain('kept vite.config.ts: not the stock create-vite config')
     expect(log).toContain('vite build')
     expect(read(dir, 'src/main.tsx')).toBe('import "./x"\n')
   })
