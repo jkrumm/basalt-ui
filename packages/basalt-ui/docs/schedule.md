@@ -30,7 +30,8 @@ Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): ReactElement
   onSlot?: ((start: number) => void)  // Called with the start of an empty hour the user clicks; creating the event is the app's
   hours?: readonly [number, number]  // The hours the time grid spans, `[from, to)`
   scrollTo?: number  // The hour at the top of the time grid when it first draws
-  rail?: false | { month?: MiniMonthLike | undefined; upNext?: number | undefined; }  // The rail beside the grid, from the wide container tier: `month` is the mini month (`Calendar` from `basalt-ui/ui/calendar`), `upNext` the count of next events (default 3)
+  focus?: ListFocus<{ readonly id: string; }>  // The focus the events share with a list, a table or a chart beside them: `useChartFocus` from `basalt-ui/charts` over the same records, matched by `id`
+  rail?: false | { month?: MiniMonthLike | undefined; upNext?: number | undefined; content?: ReactNode | undefined; }  // The rail beside the grid, from the wide container tier: `month` is the mini month (`Calendar` from `basalt-ui/ui/calendar`), `upNext` the count of next events (default 3, 0 for none)
   now?: number  // A fixed clock (a screenshot, a story)
 ```
 

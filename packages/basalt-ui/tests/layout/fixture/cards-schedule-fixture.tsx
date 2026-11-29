@@ -2,6 +2,8 @@
  * The `cards-schedule` fixture: `Schedule` from the cards entry, on its own markup with no shell and
  * no provider. The view comes from the URL (`?view=week`, the default, `day` or `month`); the shown
  * day is empty, so today is 2026-11-23. `now` is fixed, so the now line and the past events are stable.
+ * `?events=afternoon` draws a week of events from 13:00 to 18:00 with no `scrollTo`, arriving after
+ * the mount as a query's do (`?now=<hour>` moves the clock).
  *
  * Probes:
  * - 2026-11-23: a cluster of four that overlaps (10:00-11:00, 10:15-10:45, 10:30-12:00, 10:40-10:55),
@@ -10,7 +12,7 @@
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Schedule } from '../../../src/cards/schedule'
 import type { ScheduleEvent, ScheduleView } from '../../../src/cards/schedule'
 
@@ -43,8 +45,20 @@ const EVENTS: ScheduleEvent[] = [
   { id: 'visit', title: 'Customer visit', start: at(25, 9, 20), end: at(25, 11), tone: 'accent' },
 ]
 
+const AFTERNOON: ScheduleEvent[] = [
+  { id: 'first', title: 'Afternoon intake', start: at(23, 13), end: at(23, 14) },
+  { id: 'last', title: 'Last dispatch', start: at(23, 17), end: at(23, 18) },
+]
+
 function Fixture(): ReactElement {
-  const requested = new URLSearchParams(window.location.search).get('view')
+  const params = new URLSearchParams(window.location.search)
+  const afternoon = params.get('events') === 'afternoon'
+  const [loaded, setLoaded] = useState(!afternoon)
+  useEffect(() => {
+    const arrive = setTimeout(() => setLoaded(true), 0)
+    return () => clearTimeout(arrive)
+  }, [])
+  const requested = params.get('view')
   const initialView: ScheduleView =
     requested === 'day' || requested === 'month' ? requested : 'week'
   const [view, setView] = useState<ScheduleView>(initialView)
@@ -54,11 +68,12 @@ function Fixture(): ReactElement {
       <div className="h-[900px] w-full">
         <Schedule
           label="Deliveries"
-          events={EVENTS}
-          now={NOW}
+          events={loaded ? (afternoon ? AFTERNOON : EVENTS) : undefined}
+          phase={loaded ? 'ready' : 'loading'}
+          now={afternoon ? at(23, Number(params.get('now') ?? 9)) : NOW}
           view={{ use: () => [view, setView] }}
           date={{ use: () => [date, setDate] }}
-          scrollTo={7}
+          {...(!afternoon && { scrollTo: 7 })}
         />
       </div>
     </main>

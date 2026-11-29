@@ -21,6 +21,7 @@ import {
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement } from 'react'
 import type {
   ChartFocus,
+  ChartFocusClick,
   ChartFocusGroupItem,
   ChartFocusItem,
   ChartFocusOptions,
@@ -32,6 +33,7 @@ import { chartCursor } from './core/cursor'
 
 export type {
   ChartFocus,
+  ChartFocusClick,
   ChartFocusGroupItem,
   ChartFocusItem,
   ChartFocusOptions,
@@ -176,6 +178,21 @@ function stepInX<D>(
 }
 
 const noRef = (): void => undefined
+
+/** What an Escape closes before it lets go of a pin. */
+const OVERLAYS =
+  '[data-slot="peek"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"]'
+
+/** A control inside a marked row (a link, a checkbox, a menu in a portal) keeps its click to itself. */
+const CONTROLS =
+  'a[href],button,input,select,textarea,label,summary,[role="button"],[role="checkbox"],[role="menuitem"],[role="switch"]'
+
+function isOwnClick({ target, currentTarget }: ChartFocusClick): boolean {
+  if (!(target instanceof Element) || !(currentTarget instanceof Element)) return true
+  if (!currentTarget.contains(target)) return false
+  const control = target.closest(CONTROLS)
+  return control === null || control === currentTarget || !currentTarget.contains(control)
+}
 
 /**
  * A mark's ref: the element joins its index's set while mounted. A chart mark and a list row can stand
@@ -377,7 +394,9 @@ function scrollNodeIntoView(node: Element | undefined): void {
 const NO_ITEMS: readonly never[] = []
 
 /**
- * The focus handle for `items`, in reading order (the order arrow keys step).
+ * The focus handle for `items`, in reading order (the order arrow keys step). With
+ * `options.pinBy` (the record's id) a click on a marked record pins it (`focus.pinned`,
+ * `focus.pin`) until the next click or Escape.
  *
  * ```tsx
  * const focus = useChartFocus(rows, { announce: (d) => `${d.stage}: ${duration(d.ms)}` })
@@ -401,6 +420,10 @@ const NO_ITEMS: readonly never[] = []
  * keeps its group focused, so crossing the gap to the next row or to the chart never flickers; leaving
  * the chart's container or a blur clears it.
  *
+ * While a record is pinned (a mark, a table row, a list row or a `Schedule` event was clicked) no
+ * pointer or key moves the focus; a second click on it lets go, and an open dialog, menu or peek
+ * takes Escape first.
+ *
  * @useWhen a chart, a heat grid, a meter or hand-drawn marks should dim the rest around one datum and drive a readout
  * @neverWhen only a tooltip is wanted (the hosts draw one already)
  */
@@ -409,7 +432,7 @@ export function useChartFocus<D>(
   options: ChartFocusOptions<D>,
 ): ChartFocus<D> {
   const items: readonly D[] = settled ?? (NO_ITEMS as readonly D[])
-  const { announce, announceSpan, columns, group } = options
+  const { announce, announceSpan, columns, group, pinBy } = options
   // `entered`: the focus came into its group from outside it, so the announcement names the group.
   // `span`: every index `hold` set, in item order, when it held more than one.
   const [held, setHeld] = useState<{
@@ -444,17 +467,27 @@ export function useChartFocus<D>(
     cancel()
     setSeries(key)
   }
-  // An index past the end (the items shrank) is no focus, without an effect to clear it.
-  const index = held !== null && held.index < items.length ? held.index : null
+  // The pinned record's id (`pinBy`): it outlasts a new items array, and while the items lack it nothing
+  // is pinned.
+  const [pin, setPin] = useState<string | null>(null)
+  const found = pin === null || pinBy === undefined ? -1 : items.findIndex((d) => pinBy(d) === pin)
+  const pinned = found < 0 ? null : found
+  // An index past the end (the items shrank) is no focus, without an effect to clear it. A pin leads.
+  const index = pinned ?? (held !== null && held.index < items.length ? held.index : null)
   // The index the state will show once the sets queued so far have rendered, for an engine echo to compare against.
   const shown = useRef<number | null>(null)
   const datum = index === null ? null : (items[index] as D)
   // One identity while the hold and the items stand, so a host can key its drawing on it.
   const { inSpan, span } = useMemo(() => {
-    const at = held === null || held.index >= items.length ? null : held.index
-    const indexes = at === null ? [] : (held?.span?.filter((i) => i < items.length) ?? [at])
+    const at = pinned ?? (held === null || held.index >= items.length ? null : held.index)
+    const indexes =
+      at === null
+        ? []
+        : pinned === null
+          ? (held?.span?.filter((i) => i < items.length) ?? [at])
+          : [at]
     return { inSpan: new Set(indexes), span: indexes.map((i) => items[i] as D) }
-  }, [held, items])
+  }, [held, items, pinned])
   const groupAt = (i: number | null): string | undefined => {
     const d = i === null ? undefined : items[i]
     return group === undefined || d === undefined ? undefined : group(d)
@@ -516,19 +549,23 @@ export function useChartFocus<D>(
   }
   // `pointed`: the index a mark or row set by pointer entry, held against a chart's own clear.
   const pointed = useRef<number | null>(null)
+  // While a record is pinned, pointers, keys, blurs and leaves move nothing.
   const set = (next: number | null): void => {
     cancel()
+    if (pinned !== null) return
     pointed.current = null
     apply(next, true)
   }
   const point = (next: number): void => {
     cancel()
+    if (pinned !== null) return
     pointed.current = next >= 0 ? next : null
     apply(next, false)
   }
   // Several items at once, as a pointer holds them: the first leads, and a chart's clear keeps them.
   const hold = (indexes: readonly number[]): void => {
     cancel()
+    if (pinned !== null) return
     const valid = [...new Set(indexes)]
       .filter((i) => Number.isInteger(i) && i >= 0 && i < items.length)
       .toSorted((a, b) => a - b)
@@ -558,6 +595,44 @@ export function useChartFocus<D>(
       }
     })
   }
+  const unpin = (): void => {
+    cancel()
+    setPin(null)
+    setHeld(null)
+    shown.current = null
+    pointed.current = null
+  }
+  const pinAt = (next: number | null): void => {
+    if (pinBy === undefined) return
+    const d = next === null ? undefined : items[next]
+    if (next === null || d === undefined) return unpin()
+    cancel()
+    pointed.current = null
+    shown.current = next
+    setPin(pinBy(d))
+    setHeld({ index: next, entered: false })
+    // A click on one list brings the record into view in the others (a time grid, a long table).
+    revealInRegion(next)
+  }
+  const click = (i: number, event: ChartFocusClick | undefined): void => {
+    if (event !== undefined && !isOwnClick(event)) return
+    if (pinned !== i) return pinAt(i)
+    // The second click lets go and keeps the item under the pointer focused.
+    setPin(null)
+  }
+  // Escape lets go wherever the document focus is: a mouse click on a row leaves it on the page. While
+  // a dialog, a menu or a peek is open the key is its own, and the next one lets go.
+  const isPinned = pinned !== null
+  const releasePin = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    if (document.querySelector(OVERLAYS) === null) unpin()
+  })
+  useEffect(() => {
+    if (!isPinned) return undefined
+    const listen = (event: globalThis.KeyboardEvent): void => releasePin(event)
+    document.addEventListener('keydown', listen)
+    return () => document.removeEventListener('keydown', listen)
+  }, [isPinned])
   const fromChart = (next: number | null): void => {
     if (next === null && pointed.current !== null) return
     // An engine echoes its focused datum back on every definition it rebuilds, and an app without the React
@@ -572,7 +647,7 @@ export function useChartFocus<D>(
       key === 'PageUp' || key === 'PageDown'
         ? stepGroup(key, index, items, group)
         : stepFocus(key, index, items.length, columns)
-    if (next !== undefined && next !== null && next !== index) reveal(next)
+    if (next !== undefined && next !== null && next !== index && pinned === null) reveal(next)
     return next
   }
   const target: ChartFocusTarget = {
@@ -604,6 +679,7 @@ export function useChartFocus<D>(
     ref: markRef(marks.current, i),
     onPointerEnter: () => point(i),
     onPointerDown: () => point(i),
+    ...(pinBy !== undefined && { onClick: (event?: ChartFocusClick) => click(i, event) }),
   })
   const groupItem = (name: string): ChartFocusGroupItem => {
     const first = group === undefined ? -1 : items.findIndex((d) => group(d) === name)
@@ -634,7 +710,7 @@ export function useChartFocus<D>(
   // Entering a group at a later item names the group by its first item's announcement, never by its
   // key (a key is an id as often as a name); entering at the first item says only that datum.
   const lead =
-    held?.entered === true && index !== null && group !== undefined
+    pinned === null && held?.entered === true && index !== null && group !== undefined
       ? items.findIndex((d) => group(d) === groupAt(index))
       : -1
   const name = lead < 0 || lead === index ? undefined : announce(items[lead] as D)
@@ -649,6 +725,8 @@ export function useChartFocus<D>(
     index,
     datum,
     set,
+    pinned,
+    pin: pinAt,
     hold,
     span,
     // `read` also takes the held span (`[datum]` for one item) as a second argument.

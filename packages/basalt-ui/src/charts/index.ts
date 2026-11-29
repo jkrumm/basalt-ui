@@ -38,6 +38,7 @@ export {
   useChartFocus,
   type ChartFocus,
   type ChartFocusGroupItem,
+  type ChartFocusClick,
   type ChartFocusItem,
   type ChartFocusOptions,
   type ChartFocusTarget,

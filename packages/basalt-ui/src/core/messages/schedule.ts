@@ -14,7 +14,8 @@ export type ScheduleMessages = Record<
   | 'schedule.upNext'
   | 'schedule.nothingNext'
   | 'schedule.days'
-  | 'schedule.failed',
+  | 'schedule.failed'
+  | 'schedule.railContent',
   string
 > &
   Record<'schedule.more', (f: Format, n: number) => string> &
@@ -22,6 +23,7 @@ export type ScheduleMessages = Record<
 
 export const schedule = {
   'schedule.today': 'Today',
+  'schedule.railContent': 'Beside the schedule',
   'schedule.previous': 'Previous',
   'schedule.next': 'Next',
   'schedule.view': 'View',

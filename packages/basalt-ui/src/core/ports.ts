@@ -80,6 +80,11 @@ export type ListFocusItem = {
   ref: (element: Element | null) => void
   onPointerEnter: () => void
   onPointerDown: () => void
+  /** Present on a focus that pins (`useChartFocus` with `pinBy`): a row spreads it as its click. */
+  onClick?: (event?: {
+    readonly target: EventTarget | null
+    readonly currentTarget: EventTarget | null
+  }) => void
 }
 
 /**
@@ -90,6 +95,8 @@ export type ListFocus<T> = {
   readonly items: readonly T[]
   readonly index: number | null
   readonly set: (index: number | null) => void
+  /** The index of the pinned item, `null` or absent when none is. */
+  readonly pinned?: number | null
   readonly item: (index: number) => ListFocusItem
   /** The index a key moves the focus to (`null` clears, `undefined` is not ours). */
   readonly step: (key: string) => number | null | undefined

@@ -5,19 +5,36 @@
  * A header holds Today, previous and next, the range and the view switch; a rail beside it (from the
  * wide container tier) holds the mini month and the next events. Below the regular tier the week is
  * its anchor day under a week strip. The view and the day are URL fields; an event is a record link
- * (`href`, which `usePeek` opens) or calls `onOpen`.
+ * (`href`, which `usePeek` opens) or calls `onOpen`. With `focus`, an event shares hover and pin
+ * with the lists beside it.
  */
-import { useEffect, useRef } from 'react'
-import type { ComponentType, CSSProperties, ReactElement, ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
+import type {
+  ComponentType,
+  CSSProperties,
+  FocusEvent,
+  PointerEvent,
+  ReactElement,
+  ReactNode,
+  RefObject,
+} from 'react'
 import { useCoarsePointer } from '../common/use-media-query'
 import { cn } from '../core/cn'
 import type { CalendarDate } from '../core/format'
 import { useFormat } from '../core/format'
+import { releaseOf } from '../core/focus-release'
 import { AppLink } from '../core/link'
 import { schedule as scheduleMessages } from '../core/messages/schedule'
 import { useMessages } from '../core/messages/use-messages'
 import { resolvePhase } from '../core/phase'
-import type { ControlHandle, NavTarget, Phase, QueryStateLike, Tone } from '../core/ports'
+import type {
+  ControlHandle,
+  ListFocus,
+  NavTarget,
+  Phase,
+  QueryStateLike,
+  Tone,
+} from '../core/ports'
 import { useNow } from '../core/use-now'
 import {
   addDays,
@@ -35,7 +52,15 @@ import type { Weekday } from '../core/zoned'
 import { Button } from '../ui/button'
 import { ScrollArea } from '../ui/scroll-area'
 import { Segmented } from '../ui/segmented'
-import { allDayOn, eventsOn, isPast, msOf, placeDay, upNext as nextEvents } from './schedule-model'
+import {
+  allDayOn,
+  eventsOn,
+  firstMinute,
+  isPast,
+  msOf,
+  placeDay,
+  upNext as nextEvents,
+} from './schedule-model'
 import type { PlacedEvent, ScheduleEvent, ScheduleView } from './schedule-model'
 
 export type { ScheduleEvent, ScheduleInstant, ScheduleView } from './schedule-model'
@@ -80,14 +105,32 @@ export type ScheduleProps<E extends ScheduleEvent = ScheduleEvent> = {
   onSlot?: ((start: number) => void) | undefined
   /** The hours the time grid spans, `[from, to)`. Default the whole day, `[0, 24]`. */
   hours?: readonly [number, number] | undefined
-  /** The hour at the top of the time grid when it first draws. Default 8. */
+  /**
+   * The hour at the top of the time grid when it first draws. Without it the grid opens on the
+   * shown days' events: the earliest one an hour below the top, all of them when they fit, and the
+   * now line when today's current time falls among them (8:00 on days with no timed event).
+   */
   scrollTo?: number | undefined
   /**
-   * The rail beside the grid, from the wide container tier: `month` is the mini month
-   * (`Calendar` from `basalt-ui/ui/calendar`), `upNext` the count of next events (default 3).
-   * `false` draws no rail.
+   * The focus the events share with a list, a table or a chart beside them: `useChartFocus` from
+   * `basalt-ui/charts` over the same records, matched by `id`. Pointing at an event marks the
+   * record there and the reverse; with the focus' `pinBy`, a click pins it.
    */
-  rail?: { month?: MiniMonthLike | undefined; upNext?: number | undefined } | false | undefined
+  focus?: ListFocus<{ readonly id: string }> | undefined
+  /**
+   * The rail beside the grid, from the wide container tier: `month` is the mini month
+   * (`Calendar` from `basalt-ui/ui/calendar`), `upNext` the count of next events (default 3, 0 for
+   * none). `content` is drawn under them: a list that shares the `focus` (with `upNext: 0` it takes
+   * the next events' place). `false` draws no rail.
+   */
+  rail?:
+    | {
+        month?: MiniMonthLike | undefined
+        upNext?: number | undefined
+        content?: ReactNode | undefined
+      }
+    | false
+    | undefined
   /** A fixed clock (a screenshot, a story). Default the live minute from `useNow`. */
   now?: number | undefined
 }
@@ -193,7 +236,91 @@ function Chevron({ side }: { side: 'left' | 'right' }): ReactElement {
 type Activate<E extends ScheduleEvent> = {
   href: ((event: E) => string | NavTarget) | undefined
   onOpen: ((id: string) => void) | undefined
+  /** The event's share of the `focus`, or `undefined` without one. */
+  mark: ((id: string) => EventMark) | undefined
 }
+
+/**
+ * What an event's wrapper takes from the shared focus. The wrapper draws no box (the link port
+ * forwards no such props), so the event styles itself from it and the ref hands over the event.
+ */
+type EventMark = {
+  'data-chart-mark': ''
+  'data-focused'?: ''
+  'data-dimmed'?: ''
+  ref: (element: HTMLSpanElement | null) => void
+  onPointerEnter: () => void
+  onPointerOver: () => void
+  onPointerLeave: (event: PointerEvent) => void
+  onFocus: () => void
+  onBlur: (event: FocusEvent) => void
+  /** The record a click on the event pins (the schedule's one click listener reads it). */
+  'data-schedule-record': string
+}
+
+/** Each event's mark by id: a record the focus holds none of dims with the rest. */
+function eventMarks(focus: ListFocus<{ readonly id: string }>): (id: string) => EventMark {
+  const indexes = new Map(focus.items.map((item, i) => [item.id, i]))
+  const release = (): void => releaseOf(focus)(() => focus.set(null))
+  return (id) => {
+    const index = indexes.get(id)
+    const item = index === undefined ? undefined : focus.item(index)
+    const focused = item?.['data-focused'] !== undefined
+    return {
+      'data-schedule-record': id,
+      'data-chart-mark': '',
+      ...(focused && { 'data-focused': '' as const }),
+      ...(!focused && focus.span.length > 0 && { 'data-dimmed': '' as const }),
+      ref: (element) => item?.ref(element?.firstElementChild ?? null),
+      // `set`, not the item's own enter: the lists beside scroll the record into view.
+      onPointerEnter: () => focus.set(index ?? null),
+      // `pointerover` too: a node leaving the DOM under the pointer makes React drop the enter.
+      onPointerOver: () => focus.set(index ?? null),
+      onPointerLeave: (event) => {
+        if (event.pointerType !== 'touch') release()
+      },
+      onFocus: () => focus.set(index ?? null),
+      onBlur: (event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) release()
+      },
+    }
+  }
+}
+
+/**
+ * Pins the clicked event's record. A window listener in the capture phase: an app's peek takes a
+ * plain link click at the document and stops it, so no handler on the event itself would run.
+ */
+function usePinClicks(
+  focus: ListFocus<{ readonly id: string }> | undefined,
+): RefObject<HTMLElement | null> {
+  const root = useRef<HTMLElement>(null)
+  const onClick = useEffectEvent((event: MouseEvent) => {
+    const { target, button, metaKey, ctrlKey, shiftKey, altKey } = event
+    // A modified click opens the record elsewhere: it pins nothing here.
+    if (focus === undefined || button !== 0 || metaKey || ctrlKey || shiftKey || altKey) return
+    if (!(target instanceof Element) || root.current?.contains(target) !== true) return
+    // Not `data-event-id`: an `EventList` in the rail carries that, and its row pins itself.
+    const id = target.closest('[data-schedule-record]')?.getAttribute('data-schedule-record')
+    const index = focus.items.findIndex((item) => item.id === id)
+    if (index >= 0) focus.item(index).onClick?.()
+  })
+  useEffect(() => {
+    const listen = (event: MouseEvent): void => onClick(event)
+    window.addEventListener('click', listen, true)
+    return () => window.removeEventListener('click', listen, true)
+  }, [])
+  return root
+}
+
+/**
+ * How an event draws while its record is focused, and while another one is. The hairline stays off an
+ * event that holds the keyboard: the focus ring is the outline there.
+ */
+const FOCUSED =
+  '[[data-focused]>&]:not-focus-visible:outline-1 [[data-focused]>&]:not-focus-visible:-outline-offset-1 [[data-focused]>&]:not-focus-visible:outline-foreground/50 [[data-focused]>&]:not-focus-visible:outline-solid [[data-focused]>&]:opacity-100'
+const dimmedClass = (past: boolean): string =>
+  past ? 'opacity-60 [[data-dimmed]>&]:opacity-40' : '[[data-dimmed]>&]:opacity-70'
 
 /** An event's target: a record link when `href` is given, else a button that calls `onOpen`. */
 function EventTarget<E extends ScheduleEvent>({
@@ -215,10 +342,11 @@ function EventTarget<E extends ScheduleEvent>({
 }): ReactElement {
   const open = (): void => activate.onOpen?.(event.id)
   // The ring sits inside the event: an event meets its column's edge, where an outer ring is clipped.
-  const ringed = cn(className, 'focus-visible:-outline-offset-2')
+  const ringed = cn(className, FOCUSED, 'focus-visible:-outline-offset-2')
+  const mark = activate.mark?.(event.id)
   if (activate.href !== undefined) {
     return (
-      <span className={cn('contents')} style={style}>
+      <span className={cn('contents')} style={style} {...mark}>
         <AppLink
           href={activate.href(event)}
           data-slot={slot}
@@ -231,7 +359,7 @@ function EventTarget<E extends ScheduleEvent>({
       </span>
     )
   }
-  return (
+  const button = (
     <button
       type="button"
       data-slot={slot}
@@ -242,6 +370,13 @@ function EventTarget<E extends ScheduleEvent>({
     >
       {children}
     </button>
+  )
+  return mark === undefined ? (
+    button
+  ) : (
+    <span className={cn('contents')} {...mark}>
+      {button}
+    </span>
   )
 }
 
@@ -290,7 +425,9 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
   const anchor = anchorOf(dateValue, today)
   const resolved = resolvePhase({ phase, empty: null })
   const shown = resolved.body ? (events ?? []) : []
-  const activate: Activate<E> = { href, onOpen }
+  const root = usePinClicks(props.focus)
+  const mark = props.focus === undefined ? undefined : eventMarks(props.focus)
+  const activate: Activate<E> = { href, onOpen, mark }
 
   const days = view === 'day' ? [anchor] : weekOf(anchor, weekStart)
   const step = (dir: 1 | -1): void => {
@@ -307,6 +444,7 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
 
   return (
     <section
+      ref={root}
       data-slot="schedule"
       aria-label={label}
       aria-busy={resolved.tag === 'loading' ? true : undefined}
@@ -407,7 +545,8 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
                 events={shown}
                 now={now}
                 hours={[h0, h1]}
-                scrollTo={props.scrollTo ?? 8}
+                scrollTo={props.scrollTo}
+                ready={resolved.body && events !== undefined}
                 activate={activate}
                 onSlot={onSlot}
                 label={label}
@@ -420,6 +559,7 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
           <Rail
             month={rail.month}
             count={rail.upNext ?? 3}
+            content={rail.content}
             anchor={anchor}
             today={today}
             weekStart={weekStart}
@@ -480,6 +620,7 @@ function TimeGrid<E extends ScheduleEvent>({
   now,
   hours,
   scrollTo,
+  ready,
   activate,
   onSlot,
   label,
@@ -491,7 +632,9 @@ function TimeGrid<E extends ScheduleEvent>({
   events: readonly E[]
   now: number
   hours: readonly [number, number]
-  scrollTo: number
+  scrollTo: number | undefined
+  /** The events are loaded: the first scroll reads them. */
+  ready: boolean
   activate: Activate<E>
   onSlot: ((start: number) => void) | undefined
   label: string
@@ -510,12 +653,47 @@ function TimeGrid<E extends ScheduleEvent>({
   const shownOn = (day: CalendarDate): boolean => days.length === 1 || day === anchor
   const nowAt = zonedDay(now, timeZone)
 
-  // The first draw's scroll offset only: after that the reader's own scroll is theirs.
-  const firstTop = useRef(Math.max(0, (scrollTo - h0) * HOUR_PX - LABEL_CLEAR))
-  useEffect(() => {
+  // The first scroll only: after that the reader's own scroll is theirs. While the events load the
+  // grid waits at its default hour, and moves to them once unless the reader moved it first.
+  const placed = useRef<{ done: boolean; waitingAt: number | null }>({
+    done: false,
+    waitingAt: null,
+  })
+  const placeFirst = useEffectEvent((loaded: boolean) => {
     const scroller = root.current?.querySelector<HTMLElement>('[data-slot="scroll-area"]')
-    if (scroller) scroller.scrollTop = firstTop.current
-  }, [])
+    if (!scroller || placed.current.done) return
+    const offset = (minute: number): number => Math.max(0, px(minute - h0 * 60) - LABEL_CLEAR)
+    const fallback = offset((scrollTo ?? 8) * 60)
+    const { waitingAt } = placed.current
+    if (waitingAt !== null && Math.abs(scroller.scrollTop - waitingAt) > 1) {
+      placed.current.done = true
+      return
+    }
+    if (!loaded) {
+      scroller.scrollTop = fallback
+      placed.current.waitingAt = scroller.scrollTop
+      return
+    }
+    placed.current.done = true
+    if (scrollTo !== undefined) {
+      scroller.scrollTop = fallback
+      return
+    }
+    // The drawn columns: below the regular tier a week shows its anchor day alone.
+    const columns = [...(root.current?.querySelectorAll('[data-slot="schedule-day"]') ?? [])]
+    const drawn = columns
+      .filter((column) => column.getClientRects().length > 0)
+      .map((column) => column.getAttribute('data-day'))
+    const shownDays = drawn.length > 0 ? days.filter((d) => drawn.includes(d)) : days
+    const minute = firstMinute({
+      spans: shownDays.flatMap((d) => placeDay(events, d, timeZone, minMinutes)),
+      viewport: (Math.max(0, scroller.clientHeight - LABEL_CLEAR) * 60) / HOUR_PX,
+      window: [h0 * 60, h1 * 60],
+      now: shownDays.includes(nowAt.day) ? nowAt.minutes : null,
+    })
+    scroller.scrollTop = minute === null ? fallback : offset(minute)
+  })
+  useEffect(() => placeFirst(ready), [ready])
 
   return (
     <div ref={root} data-slot="schedule-time-grid" className="flex min-h-0 flex-1 flex-col">
@@ -555,7 +733,7 @@ function TimeGrid<E extends ScheduleEvent>({
                     'relative flex h-6 min-w-0 items-center gap-1.5 rounded-ctrl px-2 text-xs text-foreground focus-ring pointer-coarse:h-11',
                     FILL_BASE,
                     TONE_FILL[e.tone ?? 'neutral'],
-                    isPast(e, now) && 'opacity-60',
+                    dimmedClass(isPast(e, now)),
                   )}
                 >
                   <ToneDot tone={e.tone ?? 'neutral'} />
@@ -697,7 +875,7 @@ function TimedEvent<E extends ScheduleEvent>({
         compact ? 'items-center gap-1.5' : cn('flex-col gap-0.5', shared ? 'py-0.5' : 'py-1'),
         FILL_BASE,
         TONE_FILL[tone],
-        isPast(event, now) && 'opacity-60',
+        dimmedClass(isPast(event, now)),
       )}
     >
       <span className={cn('flex min-w-0 gap-1.5', compact ? 'items-center' : 'items-start')}>
@@ -899,8 +1077,8 @@ function MonthGrid<E extends ScheduleEvent>({
                         : `${e.title}, ${f.time(msOf(e.start))}`
                     }
                     className={cn(
-                      'flex h-6 min-w-0 items-center gap-1.5 rounded-chip px-1 text-xs text-foreground hover:bg-accent focus-ring pointer-coarse:h-11',
-                      isPast(e, now) && 'opacity-60',
+                      'flex h-6 min-w-0 items-center gap-1.5 rounded-chip px-1 text-xs text-foreground hover:bg-accent focus-ring pointer-coarse:h-11 [[data-focused]>&]:bg-accent',
+                      dimmedClass(isPast(e, now)),
                     )}
                   >
                     <ToneDot tone={e.tone ?? 'neutral'} />
@@ -964,6 +1142,7 @@ function busyMarks(events: readonly ScheduleEvent[], timeZone: string): Schedule
 function Rail<E extends ScheduleEvent>({
   month: MiniMonth,
   count,
+  content,
   anchor,
   today,
   weekStart,
@@ -976,6 +1155,7 @@ function Rail<E extends ScheduleEvent>({
 }: {
   month: MiniMonthLike | undefined
   count: number
+  content: ReactNode
   anchor: CalendarDate
   today: CalendarDate
   weekStart: Weekday
@@ -999,7 +1179,7 @@ function Rail<E extends ScheduleEvent>({
     <aside
       data-slot="schedule-rail"
       aria-label={label}
-      className="hidden w-70 shrink-0 flex-col gap-4 border-l border-border p-3 @wide:flex"
+      className="hidden min-h-0 w-70 shrink-0 flex-col gap-4 overflow-hidden border-l border-border p-3 @wide:flex"
     >
       {MiniMonth !== undefined && (
         <MiniMonth
@@ -1014,41 +1194,52 @@ function Rail<E extends ScheduleEvent>({
           weekStart={weekStart}
         />
       )}
-      <section aria-label={t('schedule.upNext')} className="flex min-w-0 flex-col gap-2">
-        <h3 className="m-0 text-xs font-medium text-muted-foreground">{t('schedule.upNext')}</h3>
-        {next.length === 0 ? (
-          <p className="m-0 text-xs text-muted-foreground">{t('schedule.nothingNext')}</p>
-        ) : (
-          next.map((e) => {
-            const at = msOf(e.start)
-            const when =
-              e.allDay === true
-                ? `${dayName(at)} · ${t('schedule.allDay')}`
-                : `${dayName(at)} · ${f.time(at)}`
-            return (
-              <EventTarget
-                key={e.id}
-                event={e}
-                activate={activate}
-                slot="schedule-next"
-                label={`${e.title}, ${when}`}
-                className="flex min-w-0 animate-enter-item flex-col gap-1 rounded-card border border-border p-3 text-left text-foreground hover:bg-accent focus-ring"
-              >
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <ToneDot tone={e.tone ?? 'neutral'} />
-                  <span className="truncate text-sm font-medium">{e.title}</span>
-                </span>
-                <span className="text-xs text-muted-foreground tabular-nums">{when}</span>
-                {e.attendees !== undefined && e.attendees.length > 0 && (
-                  <span className="truncate text-xs text-muted-foreground">
-                    {e.attendees.join(', ')}
+      {count > 0 && (
+        <section aria-label={t('schedule.upNext')} className="flex min-w-0 flex-col gap-2">
+          <h3 className="m-0 text-xs font-medium text-muted-foreground">{t('schedule.upNext')}</h3>
+          {next.length === 0 ? (
+            <p className="m-0 text-xs text-muted-foreground">{t('schedule.nothingNext')}</p>
+          ) : (
+            next.map((e) => {
+              const at = msOf(e.start)
+              const when =
+                e.allDay === true
+                  ? `${dayName(at)} · ${t('schedule.allDay')}`
+                  : `${dayName(at)} · ${f.time(at)}`
+              return (
+                <EventTarget
+                  key={e.id}
+                  event={e}
+                  activate={activate}
+                  slot="schedule-next"
+                  label={`${e.title}, ${when}`}
+                  className={cn(
+                    'flex min-w-0 animate-enter-item flex-col gap-1 rounded-card border border-border p-3 text-left text-foreground hover:bg-accent focus-ring [[data-focused]>&]:bg-accent',
+                    dimmedClass(false),
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <ToneDot tone={e.tone ?? 'neutral'} />
+                    <span className="truncate text-sm font-medium">{e.title}</span>
                   </span>
-                )}
-              </EventTarget>
-            )
-          })
-        )}
-      </section>
+                  <span className="text-xs text-muted-foreground tabular-nums">{when}</span>
+                  {e.attendees !== undefined && e.attendees.length > 0 && (
+                    <span className="truncate text-xs text-muted-foreground">
+                      {e.attendees.join(', ')}
+                    </span>
+                  )}
+                </EventTarget>
+              )
+            })
+          )}
+        </section>
+      )}
+      {content !== undefined && (
+        <ScrollArea aria-label={t('schedule.railContent')} className="min-h-0 flex-1">
+          {/* A card's hairline sits outside its box: the pixel keeps the scroller from cutting it. */}
+          <div className="p-px">{content}</div>
+        </ScrollArea>
+      )}
     </aside>
   )
 }

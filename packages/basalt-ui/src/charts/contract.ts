@@ -171,6 +171,14 @@ export type ChartFocusItem = {
   ref: (element: Element | null) => void
   onPointerEnter: () => void
   onPointerDown: () => void
+  /** Only on a focus with `pinBy`: pins this item, or lets go of it when it is the pinned one. */
+  onClick?: (event?: ChartFocusClick) => void
+}
+
+/** What a pinning click reads of its event, so a control inside a marked row keeps its own click. */
+export type ChartFocusClick = {
+  readonly target: EventTarget | null
+  readonly currentTarget: EventTarget | null
 }
 
 /**
@@ -200,6 +208,13 @@ export type ChartFocusOptions<D> = {
    * joined by "to".
    */
   announceSpan?: (items: readonly D[]) => string
+  /**
+   * Turns on pinning, keyed by the id this returns: a click on a marked item (a table row, a list
+   * row, a `Schedule` event, a hand-drawn mark) holds the focus on that record until the next click
+   * on an item or Escape. Pointer and key moves change nothing while it holds. The pin follows the
+   * id, so it survives a refetch, a sort or a filter of the items.
+   */
+  pinBy?: (d: D) => string
 }
 
 /**
@@ -211,6 +226,10 @@ export type ChartFocus<D> = {
   readonly index: number | null
   readonly datum: D | null
   readonly set: (index: number | null) => void
+  /** The index of the pinned item, or `null`. Only a focus with `pinBy` pins. */
+  readonly pinned: number | null
+  /** Pins one item by index, over any earlier pin; `null` lets go. Without `pinBy` it does nothing. */
+  readonly pin: (index: number | null) => void
   /**
    * Focuses several items at once, as a pointer does (a list row that stands for a window of them):
    * every one is marked, only the rest dim, and a cartesian host draws the run as one x band. The

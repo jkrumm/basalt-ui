@@ -17,6 +17,7 @@ export function rowFocus(
     onPointerEnter: item.onPointerEnter,
     onPointerOver: item.onPointerEnter,
     onPointerDown: item.onPointerDown,
+    ...(item.onClick !== undefined && { onClick: item.onClick }),
     onFocus: () => focus.set(i),
     ...((item as MarkedItem)['data-chart-mark'] !== undefined && { 'data-chart-mark': '' }),
     ...((item as MarkedItem)['data-dimmed'] !== undefined && { 'data-dimmed': '' }),

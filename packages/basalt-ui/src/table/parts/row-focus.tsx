@@ -6,7 +6,7 @@
  * rest and clears the focus when pointed at.
  */
 import { createContext, useContext } from 'react'
-import type { FocusEvent, PointerEvent, ReactElement, ReactNode } from 'react'
+import type { FocusEvent, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react'
 import { releaseOf } from '../../core/focus-release'
 import { heldBy, heldItem } from '../../core/list-link'
 import type { MarkedItem } from '../../core/list-link'
@@ -132,6 +132,12 @@ export function useRowFocusProps(id: string, row: unknown, base: RowProps): Focu
     // names the arrival and React drops the row's `pointerenter` (its related target is still a React node).
     onPointerOver: item.onPointerEnter,
     onPointerDown: item.onPointerDown,
+    ...(item.onClick !== undefined && {
+      onClick: (event: MouseEvent<HTMLElement>) => {
+        base.onClick?.(event)
+        item.onClick?.(event)
+      },
+    }),
     onFocus: (event: FocusEvent<HTMLElement>) => {
       base.onFocus?.(event)
       // The row itself, or one of its cells in a grid (a cell is the stop there), focuses its item.
