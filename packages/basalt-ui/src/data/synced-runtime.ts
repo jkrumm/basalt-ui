@@ -132,8 +132,9 @@ export function createSyncedSession<T extends object>(
     } catch {
       return null
     }
-    if (!isRecord(m) || typeof m['v'] !== 'number') return null
-    const older = m['v'] !== def.version
+    // A newer envelope (written by a newer build) is never migrated down or rewritten.
+    if (!isRecord(m) || typeof m['v'] !== 'number' || m['v'] > def.version) return null
+    const older = m['v'] < def.version
     let carried: unknown = m['value']
     if (older) {
       if (!def.migrate) return null

@@ -172,6 +172,24 @@ describe('createSyncedState — Query binding', () => {
     expect(seen).not.toContain('light')
   })
 
+  test('preload never fails the loader: a rejected load leaves initial on screen', async () => {
+    const prefs = createSyncedState({
+      key: 'preload-fail',
+      version: 1,
+      schema: accept,
+      initial: INITIAL,
+      owner: () => 'u1',
+      transport: {
+        load: () => Promise.reject(Object.assign(new Error('down'), { status: 503 })),
+        save: () => Promise.reject(new Error('unused')),
+      },
+    })
+    const client = createQueryClient({ defaultOptions: { queries: { retry: false } } })
+    await prefs.preload(client)
+    const { container } = mount(client, () => <span>{prefs.use().value.theme}</span>)
+    expect(container.textContent).toBe('light')
+  })
+
   test('sign-out: clearOwner removes the mirror, the next owner starts from its own', async () => {
     const { transport } = fakeTransport({ theme: 'dark', rest: 60 })
     let owner: string | null = 'u1'
