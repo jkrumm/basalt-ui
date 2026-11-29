@@ -53,7 +53,6 @@ const SLOW: readonly RegExp[] = [
   /^tests\/oxlint-preset-smoke\.test\.ts$/,
   /^packages\/basalt-ui\/tests\/cli\//,
   /^packages\/basalt-ui\/scripts\/(gen-docs|gen-ui|check-agent-doc-drift|release-migrating)\.test\.ts$/,
-  /^tools\/migrate-v3\/bench\//,
   /^commitlint\.config\.test\.ts$/,
 ]
 

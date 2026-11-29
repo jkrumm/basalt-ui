@@ -1,2 +1,0 @@
-/* oxlint-disable basalt/color-literal -- overlay draws on a photograph */
-export const a = 'rgba(0,0,0,0.4)'

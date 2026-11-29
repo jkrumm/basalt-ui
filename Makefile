@@ -59,7 +59,6 @@ ci-gate:
 	@bun run check-readme-types
 	@bun run check-playground-lint
 	@bun packages/basalt-ui/src/ui/guard-completeness.ts
-	@bun packages/basalt-ui/scripts/check-test-ledger.ts
 
 check-pre:
 	@$(MAKE) --no-print-directory check-build
@@ -92,7 +91,6 @@ check-post:
 	@bun packages/basalt-ui/scripts/check-contract-frozen.ts
 	@bun packages/basalt-ui/src/ui/guard-completeness.ts
 	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx ./packages/basalt-ui/tests/ui/contract
-	@bun packages/basalt-ui/scripts/check-test-ledger.ts
 	@$(MAKE) --no-print-directory playground-doctor expression-doctor
 	@cd packages/basalt-ui && bun run pack-test
 

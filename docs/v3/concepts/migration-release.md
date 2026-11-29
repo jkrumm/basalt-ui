@@ -122,8 +122,9 @@ Values illustrative. `from` keeps a 1.x floor for shutterflow (root, desktop, ga
 ```bash
 basalt-ui migrate --from 2.29.0 --profile app [--json]   # rows selected by this app's import census; prints what changes
 basalt-ui migrate --from 1.40.3 --profile app --check    # exit 1 on a removed symbol still imported, legacy selector, or unknown key
-bun tools/migrate-v3/run.ts layout <app-dir> --report <file>   # unpublished; rewrites JSX, writes a worklist keyed by reason
 ```
+
+The agent applies the rows (the `basalt-app` skill's migrate playbook); the codemods this section once listed were deleted by `rc-agent-first`.
 
 No fleet manifest: which repo migrates when is the held rows' business after 3.0.0 is published (section 5). `verify` is `make verify` on the repos that have it (argo, shutterflow and the rest own that in their own re-cut rows).
 

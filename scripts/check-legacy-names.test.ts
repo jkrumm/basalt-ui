@@ -54,7 +54,7 @@ describe('scan', () => {
   })
 
   test('an allowlisted path keeps both spellings', () => {
-    expect(scan('tools/migrate-v3/x.ts', "'--vx-ink' // mantine")).toEqual([])
+    expect(scan('packages/basalt-ui/MIGRATING.md', "'--vx-ink' // mantine")).toEqual([])
     expect(scan('packages/basalt-ui/migrations/areas/tokens.json', '"from": "--vx-x"')).toEqual([])
   })
 
