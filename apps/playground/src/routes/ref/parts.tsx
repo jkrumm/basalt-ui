@@ -29,6 +29,11 @@ function PartsRoute(): ReactElement {
           prev?.map((x) => (ids.has(x.id) ? { ...x, plan } : x)),
         )
       }}
+      onSave={(part) => {
+        qc.setQueryData(partsQuery.queryKey, (prev) =>
+          prev?.map((x) => (x.id === part.id ? { ...x, ...part } : x)),
+        )
+      }}
     />
   )
 }
