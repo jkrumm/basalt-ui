@@ -4,6 +4,7 @@ none: [docs/**, bun.lock, packages/basalt-ui/CHANGELOG.md]
 sensitive:
   [
     scripts/release.sh,
+    scripts/release-plugin.ts,
     scripts/release.test.ts,
     .github/**,
     .releaserc.json,

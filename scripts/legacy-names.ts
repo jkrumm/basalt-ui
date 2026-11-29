@@ -48,6 +48,11 @@ const ALLOWED: readonly Allow[] = [
     reason: 'the migration guide names what it migrates from',
   },
   { path: 'packages/basalt-ui/CHANGELOG.md', reason: HISTORY },
+  {
+    path: 'packages/basalt-ui/releases/',
+    kinds: ['mantine', 'vx'],
+    reason: 'release notes tell a 2.x app which names are gone',
+  },
   { path: 'docs/archive/', reason: HISTORY },
   { path: 'docs/waves/', reason: HISTORY },
   // Historical v3 records: filed briefs, cycle reports, evidence, spikes, panels and verdicts, as written then.

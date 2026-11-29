@@ -13,8 +13,10 @@
 #     `prepare` step, which a dry run SKIPS, so nothing else in the pipeline can catch a bad
 #     migration row or an unmapped removal;
 #   • a CI-green preflight (`ci_green`: the newest non-release commit's CI run must be completed/success);
-#   • a dry run first, ALWAYS, with the computed version read back before the real one is offered,
-#     and a refusal when no commit since the last tag touches the package (`package_commit_present`);
+#   • a release-notes preflight (`notes_fresh`): releases/next.md is written and covers every
+#     version-bumping package commit;
+#   • a dry run first, ALWAYS, with the computed version and the notes it would publish read back
+#     before the real one is offered (only commits touching the package count: scripts/release-plugin.ts);
 #   • the version gate (`version_gate`, tested in scripts/release.test.ts): before GA only the
 #     owner-flagged first 3.0.0 is releasable (`GA=1`), after it only non-major 3.x —
 #     packages/basalt-ui/MAINTAINING.md § Major lines;
@@ -127,21 +129,40 @@ ci_green() {
   fi
 }
 
-# package_commit_present <last_tag> <branch> <package_path>
-# A release needs at least one commit touching the package since the last tag: semantic-release no
-# longer path-filters, so a root-only `feat:` would otherwise cut a version with no package change.
-# It does not judge whether that commit is bump-eligible (a package `docs:` commit plus a root-only
-# `feat:` still passes); the dry run's computed version stays the human's check.
-# Returns 1 with the reason on stderr when `git log <last_tag>..origin/<branch> -- <package_path>`
-# is empty (or cannot be read).
-package_commit_present() {
-  local last_tag="${1:-}" branch="${2:-}" package_path="${3:-}" log
-  if ! log=$(git log --format=%h "${last_tag:+$last_tag..}origin/$branch" -- "$package_path" 2>/dev/null); then
-    echo "no-package-commit check: cannot read the history of $package_path since ${last_tag:-the beginning}." >&2
+# notes_fresh <branch> <package_path>
+# The release publishes <package_path>/releases/next.md (scripts/release-plugin.ts), written by hand
+# before it. Its `<!-- covers: <sha> -->` line names the newest package commit its writer read.
+# Returns 1 with the reason on stderr when the file on origin/<branch> is missing, has no text under
+# its headings, names no commit of the branch, or a feat, fix, perf or revert commit on the package
+# came after that commit (each is listed).
+notes_fresh() {
+  local branch="${1:-}" package_path="${2:-}" notes content covered log uncovered
+  local hint='Write them with the release-notes skill (.claude/skills/release-notes/SKILL.md), through a PR.'
+  notes="$package_path/releases/next.md"
+  if ! content=$(git show "origin/$branch:$notes" 2>/dev/null); then
+    echo "release notes: $notes is missing on origin/$branch. $hint" >&2
     return 1
   fi
-  if [ -z "$log" ]; then
-    echo "no commit touches $package_path since ${last_tag:-the beginning}: a release needs a package commit." >&2
+  if ! grep -qvE '^[[:space:]]*(#.*)?$' <<<"$(sed 's/<!--.*-->//' <<<"$content")"; then
+    echo "release notes: $notes is empty. $hint" >&2
+    return 1
+  fi
+  covered=$(sed -nE 's/^<!-- covers: ([0-9a-f]{7,40}) -->$/\1/p' <<<"$content" | head -n1)
+  if [ -z "$covered" ] || ! git merge-base --is-ancestor "$covered" "origin/$branch" 2>/dev/null; then
+    echo "release notes: $notes needs a '<!-- covers: <sha> -->' line naming a commit of $branch. $hint" >&2
+    return 1
+  fi
+  if ! log=$(git log --format='%h %s' "$covered..origin/$branch" -- "$package_path" 2>/dev/null); then
+    echo "release notes: cannot read the history of $package_path since $covered." >&2
+    return 1
+  fi
+  uncovered=$(grep -E '^[0-9a-f]+ ((feat|fix|perf|revert)(\([^)]*\))?!?:|Revert ")' <<<"$log" || true)
+  if [ -n "$uncovered" ]; then
+    {
+      echo "release notes: $notes is older than these commits to $package_path:"
+      sed 's/^/  /' <<<"$uncovered"
+      echo "$hint"
+    } >&2
     return 1
   fi
 }
@@ -199,6 +220,8 @@ git fetch origin --quiet
 
 # 2.8.0 shipped on a red master: the head being released must have a green CI run (`ci_green`).
 ci_green "$BRANCH" || die "CI is not green on the head being released (reason above) — fix master, then release."
+
+notes_fresh "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
 
 # MIGRATING.md is generated at release time: `prepareCmd` merges `migrations/areas/*.json` into
 # `migrations/<version>.json` and renders the file, and semantic-release SKIPS `prepare` in a dry
@@ -305,12 +328,7 @@ release_run() {
   echo "$id"
 }
 
-# ── What is in it (local, exact, free) ───────────────────────────────────────
 last_tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo '')
-range="${last_tag:+$last_tag..}HEAD"
-echo "── Since ${last_tag:-the beginning}, touching $PACKAGE_PATH ──"
-git log "$range" --format='  %h %s' -- "$PACKAGE_PATH"
-echo
 
 # ── Dry run ──────────────────────────────────────────────────────────────────
 echo "▸ dry run…" >&2
@@ -321,10 +339,6 @@ if grep -q "no new version is released" <<<"$log"; then
   exit 0
 fi
 
-# semantic-release no longer path-filters to the package, so a root-only `feat:` computes a version
-# on its own; refuse unless a commit since the last tag actually touches the package.
-package_commit_present "$last_tag" "$BRANCH" "$PACKAGE_PATH" || die "nothing to release (reason above)."
-
 version=$(grep -oE 'The next release version is [0-9]+\.[0-9]+\.[0-9]+[^ ]*' <<<"$log" |
   head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+[^ ]*')
 bump=$(grep -oE 'Analysis of [0-9]+ commits complete: [a-z]+ release' <<<"$log" |
@@ -333,6 +347,13 @@ bump=$(grep -oE 'Analysis of [0-9]+ commits complete: [a-z]+ release' <<<"$log" 
 
 echo
 echo "  ${last_tag:-none} → v$version  (${bump:-unknown})"
+
+# The text that would be published, rendered here from the same commit the dry run read.
+echo
+echo "── Release notes of v$version ──"
+bun scripts/release-plugin.ts notes "$version" "$last_tag" || die "cannot render the release notes (reason above)."
+echo "── end of the notes ──"
+echo
 
 ga_tag=$(ga_tag_exists) || die "cannot tell whether v${CURRENT_MAJOR}.0.0 shipped (reason above)."
 ga_flag=0
