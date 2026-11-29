@@ -134,3 +134,45 @@ export function upNext<E extends ScheduleEvent>(
 /** Whether an event is over at `now`: a past event draws dimmed. */
 export const isPast = (e: ScheduleEvent, now: number): boolean =>
   Math.max(msOf(e.start), msOf(e.end)) <= now
+
+/** The air above the earliest event when the grid first draws, minutes. */
+const FIRST_AIR = 60
+
+/**
+ * The minute at the top of the time grid when it first draws, from the shown days' events:
+ *
+ * - the earliest event sits one hour below the top;
+ * - when every event fits the viewport, the air shrinks as far as it must to show them all;
+ * - when `now` (set only on a shown today) falls inside the events' span and would be below the
+ *   fold, the grid moves down until the now line has an hour of air under it.
+ *
+ * An event that began on an earlier day starts at midnight on this one, so it counts only when
+ * nothing starts on the shown days. `viewport` is the grid's visible height in minutes, `window`
+ * the minutes the grid spans. `null` when no timed event is inside the window.
+ */
+export function firstMinute({
+  spans,
+  viewport,
+  window: [lo, hi],
+  now,
+}: {
+  spans: readonly { from: number; to: number; continues: { before: boolean } }[]
+  viewport: number
+  window: readonly [number, number]
+  now: number | null
+}): number | null {
+  const inside = spans.filter((s) => s.from < hi && Math.max(s.to, s.from + 1) > lo)
+  if (inside.length === 0) return null
+  const starting = inside.filter((s) => !s.continues.before)
+  const earliest = Math.max(
+    lo,
+    Math.min(...(starting.length > 0 ? starting : inside).map((s) => s.from)),
+  )
+  const latest = Math.min(hi, Math.max(...inside.map((s) => Math.max(s.to, s.from))))
+  let top = earliest - FIRST_AIR
+  if (latest - earliest <= viewport) top = Math.max(top, latest - viewport)
+  if (now !== null && now >= earliest && now <= latest) {
+    top = Math.max(top, now + Math.min(FIRST_AIR, viewport / 2) - viewport)
+  }
+  return Math.min(Math.max(lo, top), Math.max(lo, hi - viewport))
+}

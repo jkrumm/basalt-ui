@@ -9,7 +9,9 @@ slots: []
 
 # useChartFocus
 
-The focus handle for `items`, in reading order (the order arrow keys step).
+The focus handle for `items`, in reading order (the order arrow keys step). With
+`options.pinBy` (the record's id) a click on a marked record pins it (`focus.pinned`,
+`focus.pin`) until the next click or Escape.
 
 ## Signature
 

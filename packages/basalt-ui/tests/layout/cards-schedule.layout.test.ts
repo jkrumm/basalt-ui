@@ -241,6 +241,58 @@ layout('Schedule', () => {
     })
   })
 
+  describe('the first scroll', () => {
+    /** The grid's viewport and the boxes of the events and the now line, in one read. */
+    const gridOf = (page: LayoutPage) =>
+      page.raw.evaluate(() => {
+        const scroller = document.querySelector<HTMLElement>(
+          '[data-slot="schedule-time-grid"] [data-slot="scroll-area"]',
+        )!
+        const view = scroller.getBoundingClientRect()
+        const boxOf = (el: Element) => {
+          const r = el.getBoundingClientRect()
+          return { top: r.top - view.top, bottom: r.bottom - view.top }
+        }
+        const line = document.querySelector('[data-slot="schedule-now"]')
+        return {
+          height: scroller.clientHeight,
+          scrollTop: scroller.scrollTop,
+          atEnd: scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - 1,
+          events: [...document.querySelectorAll('[data-slot="schedule-event"]')]
+            .filter((el) => el.getClientRects().length > 0)
+            .map(boxOf),
+          now: line === null ? null : boxOf(line),
+        }
+      })
+
+    for (const viewport of [DESKTOP, PHONE]) {
+      test(`${viewport.name}: events from 13:00 to 18:00 are in the viewport without scrollTo`, async () => {
+        const page = await open(viewport, '?events=afternoon')
+        const grid = await gridOf(page)
+        expect(grid.scrollTop, 'the grid scrolled to the events').toBeGreaterThan(0)
+        expect(grid.events).toHaveLength(2)
+        const first = grid.events[0]!
+        expect(first.top).toBeGreaterThanOrEqual(-TOLERANCE)
+        // One hour of air, unless the grid already scrolled to its end.
+        if (!grid.atEnd) expect(first.top).toBeLessThanOrEqual(HOUR_PX + 16)
+        expect(first.bottom).toBeLessThanOrEqual(grid.height + TOLERANCE)
+        // The whole span fits the tall desktop grid.
+        if (viewport === DESKTOP) {
+          for (const ev of grid.events)
+            expect(ev.bottom).toBeLessThanOrEqual(grid.height + TOLERANCE)
+        }
+      })
+    }
+
+    test('the now line is in view when the time falls inside the events', async () => {
+      const page = await open(PHONE, '?events=afternoon&now=16')
+      const grid = await gridOf(page)
+      expect(grid.now, 'the now line is drawn').not.toBeNull()
+      expect(grid.now!.top).toBeGreaterThanOrEqual(0)
+      expect(grid.now!.top).toBeLessThan(grid.height)
+    })
+  })
+
   describe(`${DESKTOP.name}, month`, () => {
     test('the month is 42 day cells in seven columns, with no overflow', async () => {
       const page = await open(DESKTOP, '?view=month')

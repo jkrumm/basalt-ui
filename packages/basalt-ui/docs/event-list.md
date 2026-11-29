@@ -32,6 +32,7 @@ EventList(props: EventListProps): ReactElement
   group?: "day" | "period"  // How the feed is headed: `day` (default) is one header per day, Today and Yesterday first; `period` is This week, Earlier this month, then each month by name and each earlier year
   weekStartsOn?: 0 | 2 | 3 | 1 | 4 | 5 | 6  // The first day of the week for `group="period"`, 0 for Sunday
   now?: number | Date  // The instant "Today" is measured from
+  focus?: ListFocus<{ readonly id: string; }>  // The focus the rows share with a `Schedule`, a table or a chart beside them: `useChartFocus` from `basalt-ui/charts` over the same records, matched by `id`
 ```
 
 `Empty`, `EventListProps`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, EventListProps, Phase, QueryStateLike } from 'basalt-ui/cards'`.

@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
-import type { ReactElement } from 'react'
+import type { LiHTMLAttributes, MouseEvent, PointerEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { releaseOf } from '../core/focus-release'
 import { useFormat } from '../core/format'
 import { useIntl } from '../core/provider-props'
 import { lists } from '../core/messages/lists'
 import { useMessages } from '../core/messages/use-messages'
 import type { FrameState } from '../core/phase'
-import type { IconComponent } from '../core/ports'
+import type { IconComponent, ListFocus } from '../core/ports'
 import { Avatar } from '../ui/avatar'
 import { Card, CardBand, CardPhase, Inset } from '../ui/card'
 import { bodyHeight, listRows, ScrollRegion } from './bar-list-scroll'
@@ -67,6 +68,12 @@ export type EventListProps = FrameHead &
      * then days read as dates, so the server markup and the hydrating paint match.
      */
     now?: Date | number
+    /**
+     * The focus the rows share with a `Schedule`, a table or a chart beside them: `useChartFocus`
+     * from `basalt-ui/charts` over the same records, matched by `id`. Pointing at a row or focusing
+     * it marks the record there and the reverse; with the focus' `pinBy`, a click pins it.
+     */
+    focus?: ListFocus<{ readonly id: string }>
   }
 
 const DEFAULT_PAGE = 25
@@ -91,6 +98,53 @@ const FOLD =
 /** The face an actor draws: an object is a name with a face, a string is a name alone. */
 const faceOf = (actor: EventListItem['actor']): EventActor | undefined =>
   typeof actor === 'object' ? actor : undefined
+
+/** The row's share of the `focus`, and the button that makes a pinning row reachable by key. */
+type RowLink = {
+  props: LiHTMLAttributes<HTMLLIElement> & { ref: (element: Element | null) => void }
+  pin: { pinned: boolean; enter: () => void; leave: () => void } | undefined
+}
+
+function rowLinks(focus: ListFocus<{ readonly id: string }>): (id: string) => RowLink {
+  const indexes = new Map(focus.items.map((item, i) => [item.id, i]))
+  const release = (): void => releaseOf(focus)(() => focus.set(null))
+  return (id) => {
+    const index = indexes.get(id)
+    const item = index === undefined ? undefined : focus.item(index)
+    const focused = item?.['data-focused'] !== undefined
+    const enter = (): void => item?.onPointerEnter()
+    const click = item?.onClick
+    return {
+      props: {
+        'data-chart-mark': '',
+        ...(focused && { 'data-focused': '' }),
+        // A row the focus holds no record for dims with the rest.
+        ...(!focused && focus.span.length > 0 && { 'data-dimmed': '' }),
+        ref: (element: Element | null) => item?.ref(element),
+        onPointerEnter: item === undefined ? () => focus.set(null) : enter,
+        // `pointerover` too: a node leaving the DOM under the pointer makes React drop the enter.
+        onPointerOver: item === undefined ? () => focus.set(null) : enter,
+        onPointerDown: () => item?.onPointerDown(),
+        onPointerLeave: (event: PointerEvent) => {
+          if (event.pointerType !== 'touch') release()
+        },
+        ...(click !== undefined && {
+          // The row is the control: its title button and its bare space pin alike, the fold does not.
+          onClick: (event: MouseEvent) => {
+            const fold =
+              event.target instanceof Element &&
+              event.target.closest('[data-slot="event-list-fold"]') !== null
+            if (!fold) click()
+          },
+        }),
+      } as RowLink['props'],
+      pin:
+        click === undefined || index === undefined
+          ? undefined
+          : { pinned: focus.pinned === index, enter: () => focus.set(index), leave: release },
+    }
+  }
+}
 
 const MORE =
   'relative inline-flex h-6 items-center rounded-ctrl border-0 bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'
@@ -167,6 +221,7 @@ export function EventList(props: EventListProps): ReactElement {
     return `${f.date(day, 'weekday')}, ${f.date(day, 'short')}`
   }
   const emptyState = empty ?? (items.length === 0 ? { cause: t('lists.noEvents') } : null)
+  const linkOf = props.focus === undefined ? undefined : rowLinks(props.focus)
 
   return (
     <div data-slot="event-list" className="@container min-w-0">
@@ -212,6 +267,7 @@ export function EventList(props: EventListProps): ReactElement {
                         {g.items.map((item, i) => (
                           <Row
                             key={item.id}
+                            link={linkOf?.(item.id)}
                             item={item}
                             lead={lead}
                             first={i === 0}
@@ -250,7 +306,9 @@ function Row({
   first,
   last,
   dated,
+  link,
 }: {
+  link: RowLink | undefined
   item: EventListItem
   lead: boolean
   first: boolean
@@ -272,7 +330,12 @@ function Row({
     <li
       data-slot="event-list-row"
       data-event-id={item.id}
-      className="relative flex min-h-14 items-start gap-3 py-1.5"
+      {...link?.props}
+      className={cn(
+        'relative flex min-h-14 items-start gap-3 py-1.5',
+        link !== undefined && 'rounded-ctrl data-focused:bg-accent',
+        link?.pin !== undefined && 'cursor-pointer',
+      )}
     >
       {lead && (
         <>
@@ -308,9 +371,29 @@ function Row({
         </>
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span data-slot="event-list-line" className="truncate text-sm">
-          {name !== undefined && <span className="font-medium">{name} </span>}
-          {item.title}
+        <span
+          data-slot="event-list-line"
+          // The pinning button truncates itself: a clipping line would cut its focus ring.
+          className={cn('text-sm', link?.pin === undefined ? 'truncate' : 'flex min-w-0')}
+        >
+          {link?.pin === undefined ? (
+            <>
+              {name !== undefined && <span className="font-medium">{name} </span>}
+              {item.title}
+            </>
+          ) : (
+            <button
+              type="button"
+              data-slot="event-list-pin"
+              aria-pressed={link.pin.pinned}
+              className="m-0 min-h-6 max-w-full cursor-pointer truncate rounded-chip border-0 bg-transparent p-0 text-left text-sm text-foreground focus-ring focus-visible:-outline-offset-2"
+              onFocus={link.pin.enter}
+              onBlur={link.pin.leave}
+            >
+              {name !== undefined && <span className="font-medium">{name} </span>}
+              {item.title}
+            </button>
+          )}
         </span>
         <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
           <time
