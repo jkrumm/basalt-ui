@@ -99,8 +99,8 @@ export function useLive(): void {
 
 - Settle: a synced value adopts the server's copy only after its own write window (2 s) has passed; `createSyncedState` owns the gate, `pauseWhileMutating` covers just the PUT in flight.
 - Reload: `channel.frames()` throws on a `reset` (`name` `'ChannelReset'`); a loop catches it and reloads the list once. A page that cannot trust its list reloads on `reset: 'gap'` too.
-- Persist: device preferences follow the person through `persisted.setStorage(adapter)`; the recipe is `node_modules/basalt-ui/docs/recipes/storage-adapter.md`. Cache snapshots are an app concern, and a persister needs `shouldDehydrateQuery`.
-- Multi-tab: each tab owns its channel (the hub closes 1 s after the last subscriber, so StrictMode and route swaps do not churn the socket). There is no leader election; cross-tab preference changes ride `persisted`'s storage event.
+- Persist: a preference that follows the person is `createSyncedState` (`node_modules/basalt-ui/docs/create-synced-state.md`); `persisted.setStorage` swaps the device backend only and never writes a server. Cache snapshots are an app concern, and a persister needs `shouldDehydrateQuery`.
+- Multi-tab: each tab owns its channel (the hub closes 1 s after the last subscriber, so StrictMode and route swaps do not churn the socket). There is no leader election; cross-tab preference changes ride the storage event of `persisted` and of the `createSyncedState` mirror.
 
 not guarded:
 
