@@ -4,7 +4,7 @@
  * the first `use()` (per router, per request, per test). Reads come through a `liveQuery`, writes
  * through one mutation scope per key; the logic sits in `synced-runtime.ts`.
  */
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { MutationKey, QueryClient, QueryKey } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import type { PersistedSchema } from '../core/persisted'
@@ -34,9 +34,14 @@ export type SyncedStateOptions<T extends object> = {
   key: string
   /** Mirror envelope version. Increment when the stored shape changes. */
   version: number
-  /** Validates the mirror. Async results count as invalid. The transport parses server data. */
+  /**
+   * Validates the mirror and types the value: `T` is inferred from it alone. Async results count as
+   * invalid. The transport parses server data.
+   */
   schema: PersistedSchema<T>
-  initial: T
+  /** Carries an older mirror envelope's value to this `version`; without it the older mirror is dropped. */
+  migrate?: (old: unknown, from: number) => unknown
+  initial: NoInfer<T>
   /** The signed-in person. `null`: memory only, no load, no save. A switch drops unsent edits. */
   owner: () => string | null
   transport: SyncedTransport<T>
@@ -54,6 +59,8 @@ export type SyncedUse<T> = {
   set(patch: Partial<T>): void
   status: SyncStatus
   rev: SyncedRev
+  /** Sends a refused or offline patch again; a refused one is shown again first. */
+  retry(): void
 }
 
 /** One field as `[value, setValue]`, the shape a `SettingsRow` control takes. */
@@ -62,6 +69,11 @@ export type SyncedField<V> = { use(): readonly [V, (next: V) => void] }
 export type SyncedState<T extends object> = {
   use(): SyncedUse<T>
   field<K extends keyof T>(k: K): SyncedField<T[K]>
+  /**
+   * Loads the server value into `client` for the current owner: a route loader awaits it, so a
+   * device with no mirror paints the server value, never `initial`.
+   */
+  preload(client: QueryClient): Promise<void>
 }
 
 const clock: Scheduler = {
@@ -80,17 +92,22 @@ function deviceStorage(): StorageLike | null {
 }
 
 /**
- * A preference object the server stores per person and every device edits. `set` shows the value
- * at once, writes a local mirror and saves after `debounceMs` through one serial writer; a 409 or
- * 412 loads, re-applies the unsent patch and retries once; a failed save retries three times, then
- * `status` is `'error'` (`'offline'` without a network) with the patch kept for the next `set`. A
- * hidden tab flushes with `keepalive` when the value fits 64 KiB. A remote value replaces a field
+ * A preference object the server stores per person and every device edits: the one home for a
+ * setting that follows the person. `set` shows the value at once, writes a local mirror and saves
+ * after `debounceMs` through one serial writer; a 409 or 412 loads, re-applies the unsent patch and
+ * retries once; a failed save retries three times. Then, offline, `status` is `'offline'`, the
+ * value stays and goes out when the network returns; online, `status` is `'error'`, the fields
+ * roll back to the server's value and `retry()` sends them again until the next `set` drops them.
+ * A hidden tab flushes with `keepalive` when the value fits 64 KiB. A remote value replaces a field
  * only when nothing is pending, `editing()` is false and 2 s passed since that field's last edit.
- * An un-seeded server (`load` answers `value: null`) is seeded once from the mirror. An edit not
- * yet sent when the page crashes or reloads is lost. Needs a client from `createQueryClient`.
+ * An un-seeded server (`load` answers `value: null`) is seeded once from the mirror. An older
+ * mirror envelope is carried by `migrate` or dropped. The mirror key starts `basalt:<owner>:`, so
+ * `persisted.clearOwner` removes it at sign-out. A device with no mirror shows `initial` until the
+ * load lands, unless a loader awaits `preload`. An edit not yet sent when the page crashes or
+ * reloads is lost. Needs a client from `createQueryClient`.
  *
  * @useWhen a preference object follows the person across devices and the server stores it whole or per field
- * @neverWhen the value is device-local (`persisted`), a form draft, or a record list (`optimistic` on a mutation)
+ * @neverWhen the value is device-local (`persisted`), in the URL (`defineControls`), a form draft, or a record list (`optimistic` on a mutation)
  *
  * @example
  * ```ts
@@ -146,6 +163,10 @@ export function createSyncedState<T extends object>(o: SyncedStateOptions<T>): S
           })
           .execute(undefined),
       onRemote: (remote) => client.setQueryData(queryKey, remote),
+      reconnect: (cb) =>
+        onlineManager.subscribe((online) => {
+          if (online) cb()
+        }),
     })
     sessions.set(client, next)
     return next
@@ -163,7 +184,23 @@ export function createSyncedState<T extends object>(o: SyncedStateOptions<T>): S
       notifyOnChangeProps: [],
     })
     const snap = useSyncExternalStore(session.subscribe, session.snapshot, session.serverSnapshot)
-    return { value: snap.value, status: snap.status, rev: snap.rev, set: session.set }
+    return {
+      value: snap.value,
+      status: snap.status,
+      rev: snap.rev,
+      set: session.set,
+      retry: session.retry,
+    }
+  }
+
+  async function preload(client: QueryClient): Promise<void> {
+    const owner = o.owner()
+    if (owner === null) return
+    const session = sessionFor(client, owner)
+    // The freshness class's staleTime holds: a loader that runs again inside it fetches nothing.
+    await client.query(
+      liveQuery({ queryKey: queryKeyOf(owner), queryFn: () => session.load() }, freshnessOf(owner)),
+    )
   }
 
   const fields = new Map<keyof T, unknown>()
@@ -180,5 +217,5 @@ export function createSyncedState<T extends object>(o: SyncedStateOptions<T>): S
     return made
   }
 
-  return { use, field }
+  return { use, field, preload }
 }

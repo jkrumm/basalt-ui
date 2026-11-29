@@ -7,6 +7,7 @@ import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { QueryClientProvider } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
+import { persisted } from '../core/persisted'
 import { isMutationPaused } from './live/live-query-runtime'
 import { createQueryClient } from './query-client'
 import { createSyncedState } from './synced'
@@ -147,6 +148,58 @@ describe('createSyncedState — Query binding', () => {
     await new Promise((r) => setTimeout(r, 100))
     expect(saves).toHaveLength(0)
     expect(container.textContent).toBe('')
+  })
+
+  test('preload: a loader awaits it, so the first render is the server value, never initial', async () => {
+    const { transport } = fakeTransport({ theme: 'server', rest: 15 })
+    const prefs = createSyncedState({
+      key: 'preload',
+      version: 1,
+      schema: accept,
+      initial: INITIAL,
+      owner: () => 'u1',
+      transport,
+    })
+    const client = createQueryClient()
+    await prefs.preload(client)
+    const seen: string[] = []
+    mount(client, () => {
+      const { value } = prefs.use()
+      seen.push(value.theme)
+      return <span>{value.theme}</span>
+    })
+    expect(seen[0]).toBe('server')
+    expect(seen).not.toContain('light')
+  })
+
+  test('sign-out: clearOwner removes the mirror, the next owner starts from its own', async () => {
+    const { transport } = fakeTransport({ theme: 'dark', rest: 60 })
+    let owner: string | null = 'u1'
+    const prefs = createSyncedState({
+      key: 'signout',
+      version: 1,
+      schema: accept,
+      initial: INITIAL,
+      owner: () => owner,
+      transport,
+      debounceMs: 10_000,
+    })
+    const client = createQueryClient()
+    let api: ReturnType<typeof prefs.use> | null = null
+    const first = mount(client, () => {
+      api = prefs.use()
+      return <span>{api.value.theme}</span>
+    })
+    act(() => api?.set({ theme: 'u1 private' }))
+    expect(localStorage.getItem('basalt:u1:signout')).not.toBeNull()
+    first.unmount()
+    owner = null
+    persisted.clearOwner('u1')
+    client.clear()
+    expect(localStorage.getItem('basalt:u1:signout')).toBeNull()
+    owner = 'u1'
+    const again = mount(createQueryClient(), () => <span>{prefs.use().value.theme}</span>)
+    expect(again.container.textContent).toBe('light')
   })
 
   test('field(k) is [value, set] for one key and stable per key', async () => {

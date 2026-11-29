@@ -264,6 +264,8 @@ function session<T extends object>(o: {
   owner?: string | null
   editing?: () => boolean
   online?: () => boolean
+  migrate?: (old: unknown, from: number) => unknown
+  reconnect?: (cb: () => void) => () => void
 }): SyncedSession<T> {
   const def: SyncedDefinition<T> = {
     key: o.key,
@@ -272,12 +274,14 @@ function session<T extends object>(o: {
     initial: o.initial,
     transport: o.transport,
     ...(o.editing && { editing: o.editing }),
+    ...(o.migrate && { migrate: o.migrate }),
   }
   const s = createSyncedSession(def, {
     owner: o.owner === undefined ? 'u1' : o.owner,
     storage: o.storage,
     scheduler: o.clock,
     online: o.online ?? (() => true),
+    ...(o.reconnect && { reconnect: o.reconnect }),
   })
   s.subscribe(() => {})
   open.push(s as SyncedSession<unknown>)
@@ -332,6 +336,14 @@ describe('synced contract: null server seeds from the mirror once', () => {
     await s.load()
     await clock.advance(0)
     expect(server.of('PUT')[0]?.body).toEqual({ state: { ...GYM, unit: 'lb' } })
+  })
+
+  test('the legacy mirror is adopted once: rewritten under the owner key, then removed', () => {
+    const store = sharedStorage()
+    store.data.set('basalt:gym', mirror({ ...GYM, unit: 'lb' }))
+    gymTab(argoServer(null), virtualClock(), store.tab())
+    expect(store.data.has('basalt:gym')).toBe(false)
+    expect(JSON.parse(store.data.get('basalt:u1:gym') ?? '{}').value.unit).toBe('lb')
   })
 
   test('a seeded row is never overwritten by the seed', async () => {
@@ -416,8 +428,9 @@ describe('synced contract: 409 rebase', () => {
     expect(s.snapshot()).toEqual({ value: server.db.value, status: 'saved', rev: '3' })
   })
 
-  test('a second conflict ends in error with the patch kept for the next set', async () => {
-    const server = versionedServer({ alwaysConflict: true })
+  test('a second conflict rolls back to the server value; retry() sends the patch again', async () => {
+    const opts = { alwaysConflict: true }
+    const server = versionedServer(opts)
     const clock = virtualClock()
     const s = session({
       key: 'pair',
@@ -432,9 +445,13 @@ describe('synced contract: 409 rebase', () => {
     await clock.advance(600)
     expect(server.of('PATCH')).toHaveLength(2)
     expect(s.snapshot().status).toBe('error')
-    s.set({ a: 'next' })
-    await clock.advance(600)
-    expect(server.of('PATCH')[2]?.body).toMatchObject({ patch: { b: 'mine', a: 'next' } })
+    expect(s.snapshot().value.b).toBe('b0')
+    opts.alwaysConflict = false
+    s.retry()
+    expect(s.snapshot().value.b).toBe('mine')
+    await clock.advance(0)
+    expect(server.of('PATCH')[2]?.body).toMatchObject({ patch: { b: 'mine' } })
+    expect(s.snapshot()).toMatchObject({ value: { b: 'mine' }, status: 'saved' })
   })
 })
 
@@ -716,20 +733,29 @@ describe('synced contract: base before the first load', () => {
   })
 })
 
+/** An epos server whose PUTs answer 503 while `fail.on` is true. */
+function failing() {
+  const fail = { on: true }
+  const channel = fakeChannel((req) => {
+    if (req.method === 'GET') return { status: 200, body: { ...SETTINGS } }
+    return fail.on ? { status: 503, body: null } : { status: 200, body: {} }
+  })
+  const clock = virtualClock()
+  const store = sharedStorage()
+  const s = session({
+    key: 'settings',
+    initial: SETTINGS,
+    transport: eposSettingsTransport(channel.http),
+    clock,
+    storage: store.tab(),
+  })
+  return { fail, channel, clock, store, s }
+}
+
 describe('synced contract: failed writes', () => {
-  test('a failed write retries 3 times with backoff, then error; the next set sends both', async () => {
-    let fail = true
-    const channel = fakeChannel((req) =>
-      req.method === 'PUT' && fail ? { status: 503, body: null } : { status: 200, body: {} },
-    )
-    const clock = virtualClock()
-    const s = session({
-      key: 'settings',
-      initial: SETTINGS,
-      transport: eposSettingsTransport(channel.http),
-      clock,
-      storage: sharedStorage().tab(),
-    })
+  test('a refused write retries 3 times with backoff, rolls back, and retry() resends it', async () => {
+    const { fail, channel, clock, store, s } = failing()
+    await s.load()
     s.set({ theme: 'dark' })
     await clock.advance(600)
     expect(channel.of('PUT')).toHaveLength(1)
@@ -738,12 +764,62 @@ describe('synced contract: failed writes', () => {
     expect(s.snapshot().status).toBe('saving')
     await clock.advance(4000)
     expect(channel.of('PUT')).toHaveLength(4)
+    // Rolled back: the screen and the mirror show what the server holds.
+    expect(s.snapshot()).toMatchObject({ status: 'error', value: { theme: 'light' } })
+    expect(JSON.parse(store.data.get('basalt:u1:settings') ?? '{}').value.theme).toBe('light')
+    fail.on = false
+    s.retry()
+    expect(s.snapshot().value.theme).toBe('dark')
+    await clock.advance(0)
+    expect(channel.of('PUT')[4]?.body).toEqual({ theme: 'dark' })
+    expect(s.snapshot()).toMatchObject({ status: 'saved', value: { theme: 'dark' } })
+  })
+
+  test('the next set drops a refused patch: only the new field is sent', async () => {
+    const { fail, channel, clock, s } = failing()
+    await s.load()
+    s.set({ theme: 'dark' })
+    await clock.advance(600 + 7000)
     expect(s.snapshot().status).toBe('error')
-    fail = false
+    fail.on = false
     s.set({ level: 'expert' })
     await clock.advance(600)
-    expect(channel.of('PUT')[4]?.body).toEqual({ theme: 'dark', level: 'expert' })
-    expect(s.snapshot().status).toBe('saved')
+    expect(channel.of('PUT')[4]?.body).toEqual({ level: 'expert' })
+    expect(s.snapshot()).toMatchObject({
+      status: 'saved',
+      value: { theme: 'light', level: 'expert' },
+    })
+  })
+
+  test('an offline edit stays on screen and goes out when the network returns', async () => {
+    let online = false
+    const wake = new Set<() => void>()
+    const channel = fakeChannel((req) => {
+      if (!online) throw new TypeError('Failed to fetch')
+      return { status: 200, body: req.method === 'GET' ? { ...SETTINGS } : {} }
+    })
+    const clock = virtualClock()
+    const s = session({
+      key: 'settings',
+      initial: SETTINGS,
+      transport: eposSettingsTransport(channel.http),
+      clock,
+      storage: sharedStorage().tab(),
+      online: () => online,
+      reconnect: (cb) => {
+        wake.add(cb)
+        return () => wake.delete(cb)
+      },
+    })
+    s.set({ theme: 'dark' })
+    await clock.advance(600 + 7000)
+    expect(channel.of('PUT')).toHaveLength(4)
+    expect(s.snapshot()).toMatchObject({ status: 'offline', value: { theme: 'dark' } })
+    online = true
+    for (const cb of wake) cb()
+    await clock.advance(0)
+    expect(channel.of('PUT')[4]?.body).toEqual({ theme: 'dark' })
+    expect(s.snapshot()).toMatchObject({ status: 'saved', value: { theme: 'dark' } })
   })
 
   test('a 4xx is not retried; without a network the status is offline', async () => {
@@ -761,6 +837,38 @@ describe('synced contract: failed writes', () => {
     await clock.advance(600 + 10_000)
     expect(channel.of('PUT')).toHaveLength(1)
     expect(s.snapshot().status).toBe('offline')
+  })
+})
+
+describe('synced contract: a mirror of an older version', () => {
+  const OLD = JSON.stringify({ v: 0, value: { dark: true }, rev: 'old' })
+
+  test('migrate carries it forward, without its rev, and the mirror is rewritten at v1', () => {
+    const store = sharedStorage()
+    store.data.set('basalt:u1:settings', OLD)
+    const s = session({
+      key: 'settings',
+      initial: SETTINGS,
+      transport: eposSettingsTransport(eposServer().http),
+      clock: virtualClock(),
+      storage: store.tab(),
+      migrate: (old, from) =>
+        from === 0 && (old as { dark?: boolean }).dark ? { theme: 'dark' } : {},
+    })
+    expect(s.snapshot()).toMatchObject({ value: { ...SETTINGS, theme: 'dark' }, rev: null })
+    const stored = JSON.parse(store.data.get('basalt:u1:settings') ?? '{}')
+    expect(stored).toMatchObject({ v: 1, value: { theme: 'dark' } })
+  })
+
+  test('without migrate it is dropped: initial shows, then the server value loads', async () => {
+    const store = sharedStorage()
+    store.data.set('basalt:u1:settings', OLD)
+    const server = eposServer({ ...SETTINGS, theme: 'sepia' })
+    const clock = virtualClock()
+    const s = eposTab(server, clock, store.tab())
+    expect(s.snapshot().value).toEqual(SETTINGS)
+    await s.load()
+    expect(s.snapshot().value.theme).toBe('sepia')
   })
 })
 
