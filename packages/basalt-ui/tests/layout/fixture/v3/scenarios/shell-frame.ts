@@ -60,6 +60,11 @@ export type ShellFrameSpec = FixtureSpec & {
     fill?: boolean
     /** A `Card` on a padded page, above the section. */
     card?: boolean
+    /**
+     * `column`: the page is a column item (`/files/recent`), so the item's section column opens
+     * beside the rail, with a progress footer. `top`: `layout="top"`, the nav in the header.
+     */
+    nav?: 'column' | 'top'
   }
 }
 
@@ -81,6 +86,8 @@ export const shellFrameScenario: Scenario = {
     'dock',
     'shell-tab-bar',
     'shell-surface',
+    'shell-column',
+    'shell-top-nav',
   ],
   matches: (spec) => (spec as ShellFrameSpec).shellFrame !== undefined,
   async mount(spec, container) {

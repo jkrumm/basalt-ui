@@ -12,7 +12,7 @@ A page is composed from the shipped frame; each bullet names what holds it.
 ## Shell and nav
 
 - Declare the whole navigation once with `defineNav` and pass it to `AppShell`; a link to an unregistered route, an unknown badge key or a second badge on a row does not compile. [type:NavConfig] [type:NavBadges]
-- Shell extensions are typed data (`GlobalAction`, `SidebarBlock`), never a node. [type:GlobalAction] [type:SidebarBlock]
+- Shell extensions are typed data (`GlobalAction`, `SidebarBlock`, `ColumnFooter`), never a node; a second nav column is an item's `sections`, a top nav is `layout="top"`, both from the one `defineNav`. [type:GlobalAction] [type:SidebarBlock] [type:ColumnFooter]
 - A route's page returns `Page` as its root, or `SplitPage` with `list` and `detail` as render functions; never a `div`, a fragment or a wrapper: `Page` owns the gutter and the top inset, so a page sets no padding or gap of its own. [lint:page-root] [type:SplitPageProps]
 - A page is named once: by its nav label, or by `PageBar` `title` where there is no shell; never a raw heading, an in-body `h1` included. A record page gives `PageBar` an `identity` (face, subtitle, tags) and never repeats its name in an `EntityTitle` below; its properties are `PropertyList` when edited in place, `Facts` when none is. [lint:primitive-bypass] [type:PageBarProps]
 - A nav or link `search` keeps the keys its route owns; never a literal search object or a store's link search. [lint:router-search]
@@ -28,7 +28,7 @@ A page is composed from the shipped frame; each bullet names what holds it.
 
 - A frame takes its phase from the query: pass `QueryStateLike` or `Phase`, never `data ?? []`; a figure derived from rows is computed in the ready phase only. [type:QueryStateLike] [type:Phase]
 - Page code keys on its container, never a viewport class, and scrolls through the scroll primitive, never a raw overflow box. [lint:viewport-keyed] [lint:raw-scroll]
-- `InnerNav` state is a push field: a `ControlHandle` with `history: 'push'`; a replace handle does not compile, and a `menu` needs two entries. [type:PushField] [type:InnerNavProps]
+- `InnerNav` keeps its section in a push field (`history: 'push'`) or, without `state`, in child routes whose items are `navTarget`s; a replace handle does not compile, and a `menu` needs two entries. [type:PushField] [type:InnerNavProps]
 - A card is a link, a button or inert, never both; its footer holds at most two facts, each data, never a node. [type:CardTarget] [type:FootFacts]
 
 ## Tables

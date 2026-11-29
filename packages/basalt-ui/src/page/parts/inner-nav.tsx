@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useRef } from 'react'
-import type { MouseEvent, MouseEventHandler, ReactElement } from 'react'
+import type { MouseEvent, MouseEventHandler, ReactElement, RefObject } from 'react'
 import { scrollParentOf } from '../../common/scroll-parent'
 import { actionMenuItems } from '../../core/action-menu-items'
 import { cn } from '../../core/cn'
@@ -11,11 +11,19 @@ import { Button } from '../../ui/button'
 import { CountBadge } from '../../ui/badge'
 import { Menu, MenuContent, MenuTrigger } from '../../ui/menu'
 import { Skeleton } from '../../ui/skeleton'
-import type { InnerNavGroup, InnerNavItem, InnerNavProps, PushField } from '../contract'
+import type {
+  InnerNavGroup,
+  InnerNavItem,
+  InnerNavProps,
+  InnerNavRouteGroup,
+  PushField,
+} from '../contract'
 import { SplitListContext } from './split-page'
 
-/** An anchor's own props. */
-type AnchorLink = { href: string; onClick?: MouseEventHandler<HTMLAnchorElement> }
+/** An anchor's own props: a field entry's href and click, or a route item's target. */
+type AnchorLink = Pick<Parameters<typeof AppLink>[0], 'href' | 'match'> & {
+  onClick?: MouseEventHandler<HTMLAnchorElement>
+}
 
 /**
  * What `InnerNav` reads off its `state` beyond the frozen `PushField`: `useHref()`, a hook that
@@ -109,16 +117,17 @@ function ItemMenu({ item }: { item: InnerNavItem }): ReactElement | null {
   )
 }
 
-function Group<K extends string>({
+function Group({
   group,
   active,
-  anchor,
+  linkOf,
   strip,
   loading,
 }: {
-  group: InnerNavGroup
-  active: K
-  anchor: (value: K) => AnchorLink
+  group: InnerNavGroup | InnerNavRouteGroup
+  /** The field's current entry; `undefined` for a route nav, where the router marks the current link. */
+  active: string | undefined
+  linkOf: (item: InnerNavItem | InnerNavRouteGroup['items'][number]) => AnchorLink
   strip: boolean
   loading: boolean
 }): ReactElement {
@@ -161,8 +170,9 @@ function Group<K extends string>({
           return (
             <li key={item.id} data-slot="inner-nav-item" className="flex shrink-0 items-center">
               <AppLink
-                {...(item.href === undefined ? anchor(item.id as K) : { href: item.href })}
-                {...(item.id === active && { 'aria-current': 'page' as const })}
+                {...linkOf(item)}
+                {...(active !== undefined &&
+                  item.id === active && { 'aria-current': 'page' as const })}
                 className={LINK}
               >
                 {Icon !== undefined && <Icon className="size-icon shrink-0" aria-hidden="true" />}
@@ -191,10 +201,20 @@ function Group<K extends string>({
  * groups keep their labels and each item draws a placeholder row with no link, so the column holds
  * its width and height until the data lands.
  *
+ * Without `state`, every item carries `href: navTarget(...)` to a child route of the page's layout
+ * route: the section is the URL's path, so reload, Back and a copied link keep it, and the router
+ * marks the current item on its path whatever the search a `filter` writes. Put the `InnerNav` in
+ * the layout route's `SplitPage` list and an `<Outlet />` in its detail.
+ *
  * @useWhen a page has named sections or panes the URL should remember (settings, the sections of a record)
  * @neverWhen the state is a `replace` field (it is a type error) or the choices are views of one dataset (use `ViewTabs`) or an inspector for a row (use `PageAside`)
  *
  * @example
+ * // A route-backed inner sidebar: each section is a child route of `/settings`.
+ * <InnerNav label="Settings" groups={[{ id: 'account', label: 'Account', items: [
+ *   { id: 'profile', label: 'Profile', href: navTarget(linkOptions({ to: '/settings/profile' })) },
+ * ] }]} />
+ * // A push field holds the section:
  * <InnerNav
  *   label="Settings"
  *   state={store.field.section}
@@ -205,21 +225,54 @@ function Group<K extends string>({
  *   ] }]}
  * />
  */
-export function InnerNav<K extends string = string>({
+export function InnerNav<K extends string = string>(props: InnerNavProps<K>): ReactElement {
+  if (props.state === undefined) return <RouteInnerNav {...props} />
+  return <FieldInnerNav {...props} state={props.state} />
+}
+
+/** A route item opens its target; the router marks the current one on the path, whatever the search. */
+const routeLink = (item: { href?: InnerNavItem['href'] }): AnchorLink =>
+  item.href === undefined ? { href: '#' } : { href: item.href, match: 'path' }
+
+/** The route form: every item is a child route, so the router owns the section, its reload and Back. */
+function RouteInnerNav({
+  label,
+  filter,
+  groups,
+  phase,
+}: Omit<InnerNavProps, 'state' | 'groups'> & {
+  groups: readonly (InnerNavGroup | InnerNavRouteGroup)[]
+}): ReactElement {
+  return (
+    <NavFrame
+      label={label}
+      filter={filter}
+      groups={groups}
+      active={undefined}
+      linkOf={routeLink}
+      loading={resolvePhase({ phase }).tag === 'loading'}
+    />
+  )
+}
+
+/** The field form: a push field holds the section, and each item writes it. */
+function FieldInnerNav<K extends string>({
   label,
   state,
   filter,
   groups,
   phase,
-}: InnerNavProps<K>): ReactElement {
+}: Omit<InnerNavProps<K>, 'state' | 'groups'> & {
+  state: PushField<K>
+  groups: readonly (InnerNavGroup | InnerNavRouteGroup)[]
+}): ReactElement {
   const loading = resolvePhase({ phase }).tag === 'loading'
   const handle = handleOf(state)
   const [active, set] = state.use()
   const href = handle.useHref()
   const pick = (value: K): void => (handle.choose === undefined ? set(value) : handle.choose(value))
-  const anchor = (value: K): AnchorLink => anchorOf(href, pick, value)
-  const inSplit = useContext(SplitListContext)
-  const strip = !inSplit
+  const linkOf = (item: { id: string; href?: InnerNavItem['href'] }): AnchorLink =>
+    item.href === undefined ? anchorOf(href, pick, item.id as K) : { href: item.href }
   const nav = useRef<HTMLElement>(null)
   const previous = useRef(active)
 
@@ -235,8 +288,40 @@ export function InnerNav<K extends string = string>({
   }, [active])
 
   return (
+    <NavFrame
+      navRef={nav}
+      label={label}
+      filter={filter}
+      groups={groups}
+      active={active}
+      linkOf={linkOf}
+      loading={loading}
+    />
+  )
+}
+
+function NavFrame({
+  navRef,
+  label,
+  filter,
+  groups,
+  active,
+  linkOf,
+  loading,
+}: {
+  navRef?: RefObject<HTMLElement | null>
+  label: string
+  filter: InnerNavProps['filter']
+  groups: readonly (InnerNavGroup | InnerNavRouteGroup)[]
+  active: string | undefined
+  linkOf: (item: InnerNavItem | InnerNavRouteGroup['items'][number]) => AnchorLink
+  loading: boolean
+}): ReactElement {
+  const inSplit = useContext(SplitListContext)
+  const strip = !inSplit
+  return (
     <nav
-      ref={nav}
+      ref={navRef}
       data-slot="inner-nav"
       aria-label={label}
       {...(loading && { 'aria-busy': true, 'data-phase': 'loading' })}
@@ -257,7 +342,7 @@ export function InnerNav<K extends string = string>({
           key={group.id}
           group={group}
           active={active}
-          anchor={anchor}
+          linkOf={linkOf}
           strip={strip}
           loading={loading}
         />

@@ -1,6 +1,6 @@
 ---
 name: AppShell
-use when: 'an app has more than one destination and wants one rail, header and tab bar from a single `defineNav`'
+use when: 'an app has more than one destination and wants one rail (or a top nav row), header and tab bar from a single `defineNav`'
 never when: 'the app is one screen or keeps its own frame (use Page, PageBar and Section inside your own main)'
 subpath: basalt-ui/shell
 peers: ['@atlaskit/pragmatic-drag-and-drop', '@base-ui/react', '@tanstack/react-hotkeys', '@tanstack/react-router']
@@ -21,8 +21,7 @@ section, the active item's nav ancestors, every path prefix a nav item or a matc
 every ancestor is a link, joined by `/`. A selection such as
 `/services?service=checkout` is `Fleet / Services / checkout` from
 `<PageBar title={service.name} parent={{ label: 'Services', href: navTarget({ to: '/services', ...services.field.service.link('') }) }} />`.
-The parent is a link through the provider's `link`, a path string or a `NavTarget` alike, so a
-click keeps the document; the `NavTarget` form shown clears the selection and keeps the params the
+The parent is a link through the provider's `link` (a `LinkHref`), so a click keeps the document; the `NavTarget` form shown clears the selection and keeps the params the
 page's store `retain`s (`services` is that store). A phone keeps the nearest ancestor and the
 title, so the way up stays one tap away. The parent is the way up, never the
 current page: it carries no `aria-current`, and a click hands focus to main. A page with no bar
@@ -31,11 +30,14 @@ shows its nav label, and a path no route matches shows `Not found`, in the crumb
 ## Signature
 
 ```ts
-AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, chrome, frame, children, }: AppShellProps<N>): ReactElement
+AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, chrome, frame, layout, columnFooter, children, }: AppShellProps<N>): ReactElement
+  // either blocks or layout
+  layout?: "rail" | "top"
+  blocks?: readonly SidebarBlock[]  [with layout="rail"]
   nav: N
   brand: ShellBrand
   badges?: NoInfer<Partial<Record<Extract<keyof NavIndex<N>, string>, NavBadge>>>
-  blocks?: readonly SidebarBlock[]
+  columnFooter?: NoInfer<Partial<Record<NavColumnId<N>, ColumnFooter>>>  // The foot of each section column, keyed by the id of the item that opens it
   globalControls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(): ReactNode; }
   globalActions?: readonly GlobalAction[]
   settings?: SettingsConfig
@@ -52,9 +54,9 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, glo
 
 `FavoritesStore` import from `basalt-ui/page`: `import type { FavoritesStore } from 'basalt-ui/page'`.
 
-`NavBadge` import from `basalt-ui/router`: `import type { NavBadge } from 'basalt-ui/router'`.
+`NavBadge`, `NavColumnId` import from `basalt-ui/router`: `import type { NavBadge, NavColumnId } from 'basalt-ui/router'`.
 
-`Account`, `AppShellProps`, `GlobalAction`, `SettingsConfig`, `ShellBrand`, `ShellChrome`, `ShellFrame`, `SidebarBlock`, `WorkspaceSwitcher` import from `basalt-ui/shell`: `import type { Account, AppShellProps, GlobalAction, SettingsConfig, ShellBrand, ShellChrome, ShellFrame, SidebarBlock, WorkspaceSwitcher } from 'basalt-ui/shell'`.
+`Account`, `AppShellProps`, `ColumnFooter`, `GlobalAction`, `SettingsConfig`, `ShellBrand`, `ShellChrome`, `ShellFrame`, `SidebarBlock`, `WorkspaceSwitcher` import from `basalt-ui/shell`: `import type { Account, AppShellProps, ColumnFooter, GlobalAction, SettingsConfig, ShellBrand, ShellChrome, ShellFrame, SidebarBlock, WorkspaceSwitcher } from 'basalt-ui/shell'`.
 
 ## Example
 

@@ -78,7 +78,18 @@ export type NavMobileConfig<T extends ReadonlyArray<unknown> = ReadonlyArray<unk
 
 /** Widened read shapes. The framework reads through these; a consumer never writes them. */
 export type AnyNavLink = { to: string; search?: unknown; params?: unknown }
-export type AnyNavItem = NavItemMeta & { link: AnyNavLink; children?: ReadonlyArray<AnyNavItem> }
+export type AnyNavItem = NavItemMeta & {
+  link: AnyNavLink
+  children?: ReadonlyArray<AnyNavItem>
+  /**
+   * The item's section column: while it or one of these items is active, the shell draws them as a
+   * second nav column beside the rail. Its items are the item's descendants everywhere else (the
+   * active item, the crumbs, the palette, the phone). An item takes `children` or `sections`.
+   */
+  sections?: ReadonlyArray<AnyNavColumnSection>
+}
+/** One titled group of a section column. */
+export type AnyNavColumnSection = { id: string; label: string; items: ReadonlyArray<AnyNavItem> }
 export type AnyNavSection = NavSectionMeta & { items: ReadonlyArray<AnyNavItem> }
 export type AnyNavConfig = {
   sections: ReadonlyArray<AnyNavSection>
@@ -133,7 +144,35 @@ export type ExactNavItem<T> = Exact<T, AnyNavItem> &
     readonly [K in Extract<keyof T, 'children'>]: T[K] extends ReadonlyArray<AnyNavItem>
       ? NavItemsInput<T[K]>
       : T[K]
-  }
+  } & {
+    readonly [K in Extract<keyof T, 'sections'>]: T[K] extends ReadonlyArray<AnyNavColumnSection>
+      ? NavColumnSectionsInput<T[K]>
+      : T[K]
+  } & (T extends { children: unknown; sections: unknown }
+    ? { readonly sections: 'basalt: a nav item takes children or sections, not both' }
+    : unknown)
+
+/** A column item is a nav item that opens no column of its own. */
+type ExactColumnItem<T> = ExactNavItem<T> &
+  (T extends { sections: unknown }
+    ? { readonly sections: 'basalt: a section column item takes no sections' }
+    : unknown)
+
+/** `Exact` for one column group, and for every item in it. */
+export type ExactNavColumnSection<T> = Exact<T, AnyNavColumnSection> & {
+  readonly [K in Extract<keyof T, 'items'>]: T[K] extends ReadonlyArray<AnyNavItem>
+    ? ColumnItemsInput<T[K]>
+    : T[K]
+}
+
+/** Per-element `ExactColumnItem` over a tuple, so an error lands at the item that owns it. */
+type ColumnItemsInput<T extends ReadonlyArray<AnyNavItem>> = {
+  readonly [K in keyof T]: ExactColumnItem<T[K]>
+}
+
+export type NavColumnSectionsInput<T extends ReadonlyArray<AnyNavColumnSection>> = {
+  readonly [K in keyof T]: ExactNavColumnSection<T[K]>
+}
 
 /** Per-element `Exact` over a tuple of items, so an unknown key errors at the item that owns it. */
 export type NavItemsInput<T extends ReadonlyArray<AnyNavItem>> = {
@@ -156,10 +195,13 @@ type SectionItemsOf<N> = N extends { sections: ReadonlyArray<{ items: ReadonlyAr
   : never
 type PinnedItemsOf<N> = N extends { pinned?: ReadonlyArray<infer I> } ? I : never
 
-/** One item plus every descendant, at arbitrary depth. */
+/** One item plus every descendant, at arbitrary depth, its section column's items included. */
 type WithDescendants<I> =
   | I
   | (I extends { children: ReadonlyArray<infer C> } ? WithDescendants<C> : never)
+  | (I extends { sections: ReadonlyArray<{ items: ReadonlyArray<infer C> }> }
+      ? WithDescendants<C>
+      : never)
 
 type AllItemsOf<N> = WithDescendants<SectionItemsOf<N> | PinnedItemsOf<N>>
 
@@ -185,6 +227,14 @@ export type NavIndex<N> = {
 export type NavItemId<N> = Extract<keyof NavIndex<N>, string>
 export type NavSectionId<N> = N extends { sections: ReadonlyArray<{ id: infer I }> } ? I : never
 export type NavTabId<N> = NavItemId<N> | NavSectionId<N>
+
+/** The ids of the items that open a section column: the keys of `AppShell columnFooter`. */
+export type NavColumnId<N> =
+  AllItemsOf<N> extends infer I
+    ? I extends { id: infer K extends string; sections: ReadonlyArray<unknown> }
+      ? K
+      : never
+    : never
 
 /**
  * The resolved definition `defineNav` returns, branded as a `DefinedNav`. Call `defineNav` at module

@@ -92,12 +92,16 @@ export type RailProjectionInput = Pick<
   folds?: Readonly<Partial<Record<string, boolean>>>
 }
 
-type RowContext = { state: NavState; badges: BadgeMap | undefined }
+export type RowContext = { state: NavState; badges: BadgeMap | undefined }
 
-function toRailRow(item: CoreNavItem, depth: number, ctx: RowContext): RailRow {
+export function toRailRow(item: CoreNavItem, depth: number, ctx: RowContext): RailRow {
   const children = (item.children ?? []).map((child) => toRailRow(child, depth + 1, ctx))
   const badge = ctx.badges?.[item.id] ?? null
-  const rollup = rollupBadges([badge, ...children.map((child) => child.rollup)])
+  // A section column's rows are not drawn in the rail, but the rail row still carries their badges.
+  const column = (item.sections ?? []).flatMap((group) =>
+    group.items.map((child) => toRailRow(child, depth + 1, ctx)),
+  )
+  const rollup = rollupBadges([badge, ...[...children, ...column].map((child) => child.rollup)])
   return {
     id: item.id,
     item,
