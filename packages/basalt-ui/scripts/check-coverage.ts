@@ -108,7 +108,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/migrate.md': 8_573, // the migration playbook: ledger, area order, applying a row by kind
   'agent/skills/basalt-app/references/setup.md': 5_270, // the setup playbook: one heading per doctor step
   'agent/skills/basalt-app/references/performance.md': 3_094,
-  'agent/skills/basalt-app/references/recipes.md': 5_842,
+  'agent/skills/basalt-app/references/recipes.md': 6_545, // + the six chart-series recipes (Issue 3615)
   'agent/skills/basalt-app/references/testing.md': 2_176,
   'agent/skills/basalt-charts/references/advanced.md': 3_181, // y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300)
   'agent/skills/basalt-charts/references/custom-marks.md': 3_881, // + the custom series (Issue 3615)
