@@ -29,7 +29,7 @@ A page is composed from the shipped frame; each bullet names what holds it.
 - A frame takes its phase from the query: pass `QueryStateLike` or `Phase`, never `data ?? []`; a figure derived from rows is computed in the ready phase only. [type:QueryStateLike] [type:Phase]
 - Page code keys on its container, never a viewport class, and scrolls through the scroll primitive, never a raw overflow box. [lint:viewport-keyed] [lint:raw-scroll]
 - `InnerNav` keeps its section in a push field (`history: 'push'`) or, without `state`, in child routes whose items are `navTarget`s; a replace handle does not compile, and a `menu` needs two entries. [type:PushField] [type:InnerNavProps]
-- A card is a link, a button or inert, never both; its footer holds at most two facts, each data, never a node. [type:CardTarget] [type:FootFacts]
+- A card is a link, a button or inert, never both; its head holds at most three actions and two controls, its footer two facts or one status line that may carry the legend; head, strip and footer are data, never a node or a class. [type:CardTarget] [type:HeadActions] [type:HeadControls] [type:FrameFooter]
 
 ## Tables
 
