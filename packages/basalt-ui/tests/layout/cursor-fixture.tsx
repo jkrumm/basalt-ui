@@ -4,6 +4,8 @@
  * - `button` and `button-disabled`: the Button primitive, enabled and disabled;
  * - `menu`: an open Menu, its items;
  * - `tabs`: a Tabs list; `select`: a Select trigger; `input`: a text input;
+ * - `radios`: a RadioGroup with one option checked; `segmented`: a single-choice Segmented with one option pressed;
+ * - `labels`: the label of a text field and the label of a checkbox;
  * - `table`: a DataTable whose rows open on click;
  * - `stat`: a StatCard that takes a click;
  * - `board`: a Board on the shipped drag engine, so each card is a draggable item;
@@ -18,7 +20,10 @@ import { col } from '../../src/table/core/kinds'
 import { DataTable } from '../../src/table/parts/data-table'
 import { useDataTable } from '../../src/table/use-data-table'
 import { Button } from '../../src/ui/button'
+import { Checkbox } from '../../src/ui/checkbox'
 import { Input } from '../../src/ui/input'
+import { RadioGroup } from '../../src/ui/radio-group'
+import { Segmented } from '../../src/ui/segmented'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../src/ui/menu'
 import { Select } from '../../src/ui/select'
 import { SortableList, drag } from '../../src/ui/sortable-list'
@@ -43,6 +48,14 @@ const CARDS = {
   todo: [{ id: 't1', title: 'Fix the cache key', age: '1 h' }],
   done: [{ id: 'd1', title: 'Ship the export', age: '2 h' }],
 }
+const PLANS = [
+  { value: 'free', label: 'Free' },
+  { value: 'pro', label: 'Pro' },
+]
+const RANGES = [
+  { value: '7d', label: '7 days' },
+  { value: '30d', label: '30 days' },
+]
 const NO_ROWS: readonly { id: string; label: string }[] = [
   { id: 's1', label: 'First' },
   { id: 's2', label: 'Second' },
@@ -96,6 +109,21 @@ function Fixture(): ReactElement {
       </div>
       <div data-testid="input">
         <Input aria-label="Name" placeholder="Name" />
+      </div>
+      <div data-testid="radios">
+        <RadioGroup aria-label="Plan" defaultValue="free" options={PLANS} />
+      </div>
+      <div data-testid="segmented">
+        <Segmented aria-label="Range" defaultValue="7d" options={RANGES} />
+      </div>
+      <div data-testid="labels" className="flex flex-col gap-2">
+        <label htmlFor="cursor-name">Name</label>
+        <Input id="cursor-name" placeholder="Name" />
+        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the wrapped control is a custom component the rule cannot see */}
+        <label className="flex items-center gap-2">
+          <Checkbox value="x" />
+          Tick
+        </label>
       </div>
       <div data-testid="table">
         <Table />
