@@ -22,7 +22,7 @@ Before any form is picked, write the surface as a few lines: the parts it needs,
 ## Datasets
 
 - One row per dataset: source, shape, the form that answers it, the export, and the reason. The form comes from the question-to-form table in the AGENTS block.
-- A shape without a shipped form climbs a ladder before it is a gap: a shipped frame and its typed regions first (head badge and actions, counted tabs, a stat strip, a chart pane, a footer line), then a seam recipe for a mark, then a frame built by hand from the card kit: `Card flush`, `CardBand` (the frames' own head), `Inset` and `CardPhase` from `basalt-ui/ui/card`, and the regions `CardTabs`, `CardStrip`, `CardFigure` and `CardFooter` (which carries the legend) from `basalt-ui/cards`; the head's actions and menu are `CardBand`'s. Only what none of them draws is reported to the user as a gap and left out of the page.
+- A shape without a shipped form climbs a ladder: a shipped frame's typed regions, a seam recipe, then a frame from the card kit (`CardBand`, `Inset`, `CardPhase` in `basalt-ui/ui/card`; `CardTabs`, `CardStrip`, `CardFigure`, `CardFooter` in `basalt-ui/cards`). Only what none draws is reported to the user as a gap and left out of the page.
 - Pick each part from [parts](parts.md), and open the doc of every export in the table before its props are written: [StatCard](node_modules/basalt-ui/docs/stat-card.md), [ChartCard](node_modules/basalt-ui/docs/chart-card.md), [DataTable](node_modules/basalt-ui/docs/data-table.md), [BarList](node_modules/basalt-ui/docs/bar-list.md), [Section](node_modules/basalt-ui/docs/section.md).
 
 ## Layout
