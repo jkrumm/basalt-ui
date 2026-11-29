@@ -41,6 +41,8 @@ export type SyncedDefinition<T> = {
   key: string
   version: number
   schema: PersistedSchema<T>
+  /** Carries an older mirror envelope's value forward; without it an older mirror is dropped. */
+  migrate?: (old: unknown, from: number) => unknown
   initial: T
   transport: SyncedTransport<T>
   editing?: () => boolean
@@ -58,6 +60,8 @@ export type SessionEnv<T> = {
   /** Every remote the session accepts; Query: `setQueryData`. */
   onRemote?: (remote: SyncedRemote<T>) => void
   online?: () => boolean
+  /** Calls back when the network returns; Query: `onlineManager`. Attached with the first listener. */
+  reconnect?: (cb: () => void) => () => void
 }
 
 export type SyncedSession<T> = {
@@ -68,6 +72,8 @@ export type SyncedSession<T> = {
   /** The first listener attaches the cross-tab and hide listeners, the last detaches them. */
   subscribe(cb: () => void): () => void
   set(patch: Partial<T>): void
+  /** Sends what failed again: a refused patch is shown and resent, an offline one resent. */
+  retry(): void
   /** The Query `queryFn`: no request while a save is pending or in flight. */
   load(): Promise<SyncedRemote<T>>
   flushHidden(): void
@@ -117,7 +123,8 @@ export function createSyncedSession<T extends object>(
       return null
     }
   }
-  function envelope(raw: string | null): { value: T; rev: SyncedRev } | null {
+  /** `older`: the envelope is of an earlier version, carried forward by `migrate`. */
+  function envelope(raw: string | null): { value: T; rev: SyncedRev; older: boolean } | null {
     if (!raw) return null
     let m: unknown
     try {
@@ -125,27 +132,50 @@ export function createSyncedSession<T extends object>(
     } catch {
       return null
     }
-    if (!isRecord(m) || m['v'] !== def.version || !isRecord(m['value'])) return null
-    const checked = def.schema['~standard'].validate({ ...def.initial, ...m['value'] })
+    if (!isRecord(m) || typeof m['v'] !== 'number') return null
+    const older = m['v'] !== def.version
+    let carried: unknown = m['value']
+    if (older) {
+      if (!def.migrate) return null
+      try {
+        carried = def.migrate(m['value'], m['v'])
+      } catch {
+        return null
+      }
+    }
+    if (!isRecord(carried)) return null
+    const checked = def.schema['~standard'].validate({ ...def.initial, ...carried })
     // An async schema counts as invalid, as in `persisted`.
     if (checked instanceof Promise || checked.issues !== undefined) return null
-    return { value: checked.value, rev: typeof m['rev'] === 'string' ? m['rev'] : null }
+    // A migrated value has no rev the server would recognise: the next load supplies one.
+    const rev = !older && typeof m['rev'] === 'string' ? m['rev'] : null
+    return { value: checked.value, rev, older }
   }
 
   // Resolution: pending patch, Query value, mirror (legacy `basalt:<key>` adopted), initial.
-  const stored =
-    mirrorKey === null ? null : (envelope(read(mirrorKey)) ?? envelope(read(`basalt:${def.key}`)))
+  const legacyKey = `basalt:${def.key}`
+  const own = mirrorKey === null ? null : envelope(read(mirrorKey))
+  const legacy = mirrorKey === null || own !== null ? null : envelope(read(legacyKey))
+  const stored = own ?? legacy
+  // An older or legacy mirror is rewritten as the current envelope when the first listener attaches.
+  let adopt: 'legacy' | 'older' | null = legacy !== null ? 'legacy' : own?.older ? 'older' : null
   let remote: SyncedRemote<T> = env.remote ?? { value: null, rev: null }
   let value: T = { ...def.initial, ...(remote.value ?? stored?.value) }
-  const server: SyncedSnapshot<T> = {
-    value: { ...def.initial, ...remote.value },
-    status: 'saved',
-    rev: remote.rev,
+  // What the server rendered: the remote the cache held, which a loader's `preload` may set later.
+  let server: SyncedSnapshot<T> | null = null
+  let serverOf: SyncedRemote<T> | null = null
+  const serverSnapshot = (): SyncedSnapshot<T> => {
+    if (server !== null && serverOf === remote) return server
+    serverOf = remote
+    server = { value: { ...def.initial, ...remote.value }, status: 'saved', rev: remote.rev }
+    return server
   }
 
   let pending: Partial<T> = {}
   let flight: Partial<T> | null = null
   let failed: 'error' | 'offline' | null = null
+  /** The patch a refused save rolled back, kept for `retry()` until the next `set`. */
+  let held: Partial<T> | null = null
   const touch: Record<string, number> = {} // per-field edit count: a load begun before an edit cannot undo it
   const editedAt: Record<string, number> = {}
   let seeded = false
@@ -158,8 +188,9 @@ export function createSyncedSession<T extends object>(
   const wakers = new Set<() => void>()
   let detach: (() => void) | null = null
 
+  // A held patch reads as an error until it is retried or the next `set` drops it.
   const status = (): SyncStatus =>
-    failed ?? (flight !== null || hasKeys(pending) ? 'saving' : 'saved')
+    failed ?? (flight !== null || hasKeys(pending) ? 'saving' : held !== null ? 'error' : 'saved')
   function emit(): void {
     snap = null
     for (const cb of listeners) cb()
@@ -253,10 +284,20 @@ export function createSyncedSession<T extends object>(
       res = await write(() => attempt(patch, base, keepalive))
     } catch {
       if (dead) return
-      pending = { ...flight, ...pending }
+      const lost = flight ?? {}
       flight = null
-      failed = online() ? 'error' : 'offline'
-      emit()
+      if (!online()) {
+        // Offline: the value stays on screen and goes out when the network returns.
+        pending = { ...lost, ...pending }
+        failed = 'offline'
+        emit()
+        return
+      }
+      // Refused: the fields go back to the server's value, the patch waits for `retry()`.
+      failed = 'error'
+      held = { ...held, ...lost }
+      rollBack(lost)
+      if (debounce === null) flush()
       return
     }
     if (dead) return
@@ -271,6 +312,40 @@ export function createSyncedSession<T extends object>(
     }
     commit(next as T)
     if (debounce === null) flush()
+  }
+
+  // Each field of a refused patch shows the server's value again, unless edited since.
+  function rollBack(patch: Partial<T>): void {
+    const known = remote.value
+    if (known === null) {
+      emit()
+      return
+    }
+    const next = { ...value } as Bag
+    const server = known as Bag
+    for (const k of Object.keys(patch)) {
+      if (k in pending || !(k in server)) continue
+      next[k] = server[k]
+    }
+    commit(next as T)
+  }
+
+  function retry(): void {
+    if (dead) return
+    if (held !== null) {
+      const again = held
+      held = null
+      const now = clock.now()
+      for (const k of Object.keys(again)) bump(k, now)
+      value = { ...value, ...again }
+      pending = { ...again, ...pending }
+      writeMirror()
+    }
+    failed = null
+    if (debounce !== null) clock.clearTimeout(debounce)
+    debounce = null
+    emit()
+    flush()
   }
 
   // First device wins: once per session the mirror (else initial), with any edit, is saved whole.
@@ -331,6 +406,24 @@ export function createSyncedSession<T extends object>(
   function connect(): () => void {
     if (mirrorKey === null) return () => {}
     const offs: (() => void)[] = []
+    if (adopt !== null) {
+      writeMirror()
+      if (adopt === 'legacy') {
+        try {
+          storage?.removeItem(legacyKey)
+        } catch {
+          // A blocked storage keeps the legacy key; the owner's mirror now wins over it.
+        }
+      }
+      adopt = null
+    }
+    if (env.reconnect) {
+      offs.push(
+        env.reconnect(() => {
+          if (failed === 'offline') retry()
+        }),
+      )
+    }
     if (storage?.subscribe) {
       offs.push(
         storage.subscribe((key) => {
@@ -364,7 +457,7 @@ export function createSyncedSession<T extends object>(
   return {
     owner,
     snapshot: () => (snap ??= { value, status: status(), rev: remote.rev }),
-    serverSnapshot: () => server,
+    serverSnapshot,
     subscribe(cb) {
       listeners.add(cb)
       if (listeners.size === 1 && !dead) detach = connect()
@@ -377,6 +470,7 @@ export function createSyncedSession<T extends object>(
     },
     set(patch) {
       if (dead) return
+      held = null
       value = { ...value, ...patch }
       if (mirrorKey !== null) {
         const now = clock.now()
@@ -389,6 +483,7 @@ export function createSyncedSession<T extends object>(
       }
       emit()
     },
+    retry,
     load,
     flushHidden,
     dispose() {
