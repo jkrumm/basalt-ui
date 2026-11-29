@@ -36,6 +36,14 @@ export const TAG_TONE = {
   hazmat: 'warn',
 } as const
 
+/** The stock state a count means: out at zero, low below the reorder point. */
+export const stockOf = (onHand: number, reorderAt: number): Stock =>
+  onHand === 0 ? 'out' : onHand < reorderAt ? 'low' : 'in-stock'
+
+/** Stock value in EUR, to the cent. */
+export const stockValueOf = (onHand: number, unitCost: number): number =>
+  Math.round(onHand * unitCost * 100) / 100
+
 export type Part = {
   id: string
   sku: string
