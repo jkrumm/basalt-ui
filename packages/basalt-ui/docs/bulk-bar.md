@@ -31,5 +31,5 @@ BulkBar<T>(props: BulkBarProps<T>): ReactElement | null
 
 ```tsx
 <BulkBar table={t} />
-<BulkBar count={ids.length} onClear={clear} actions={[{ id: 'archive', label: 'Archive', icon: Archive, onClick: archive }]} />
+<BulkBar count={ids.length} onClear={clear} actions={[{ id: 'archive', label: 'Archive', icon: Archive, run: archive }]} />
 ```
