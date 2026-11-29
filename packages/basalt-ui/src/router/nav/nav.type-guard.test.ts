@@ -18,7 +18,8 @@
 //   12/13 navTarget unknown id / redirect, 14 Link spread -> navTarget lands with the nav-target
 //   Issue; the `<Link {...link}>` spread is covered in nav.type-guard-link.test.tsx.
 // New rows: 15 unsatisfiable Register, 16 unknown badge key, 17 two badges on a row, 18 a plain
-// link object checked by `defineNav` itself (unregistered route, missing param, wrong search).
+// link object checked by `defineNav` itself (unregistered route, missing param, wrong search),
+// 19 a `staticData` key the shell does not read.
 //
 // src/register.type-guard.test.ts rows concern AsyncState/Slot, not nav: nothing to mirror.
 import { describe, expect, test } from 'bun:test'
@@ -408,6 +409,20 @@ export const plainBadSearch = defineNav({
       ],
     },
   ],
+})
+
+// ── 19. `staticData` is typed: `title` is the one key the shell reads ──────────────────────────────
+
+export const titled = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/titled',
+  staticData: { title: 'Titled' },
+})
+export const mistitled = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/mistitled',
+  // @ts-expect-error 'titel' is not a `StaticDataRouteOption` key
+  staticData: { titel: 'Titled' },
 })
 
 // ── 9. a bar tab naming an id that does not exist ────────────────────────────────────────────────
