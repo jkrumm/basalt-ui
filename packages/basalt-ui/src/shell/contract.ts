@@ -117,14 +117,26 @@ export type ColumnFooter =
 
 /**
  * Where the nav sits from `md` up: `rail` at the start edge, or `top`, a link row in the header with
- * no rail. Both draw the same `defineNav`, an item's section column and the same phone nav.
+ * no rail. Both draw the same `defineNav`, an item's section column, the workspace switcher and the
+ * same phone nav; only the rail lists favorites.
  */
 export type ShellLayout = 'rail' | 'top'
 
-/** The rail layout holds sidebar blocks; the top layout has no sidebar, so a block there does not compile. */
+/**
+ * The rail layout holds sidebar blocks and the Favorites list; the top layout has no sidebar, so a
+ * block or a favorites store there does not compile, and a favorite star draws nothing.
+ */
 type ShellLayoutProps =
-  | { layout?: 'rail'; blocks?: readonly SidebarBlock[] }
-  | { layout: 'top'; blocks?: never }
+  | {
+      layout?: 'rail'
+      blocks?: readonly SidebarBlock[]
+      /**
+       * Where the rail's Favorites section keeps its entries. Default: `persisted` under
+       * `basalt:<storageKey>-favorites`.
+       */
+      favorites?: FavoritesStore
+    }
+  | { layout: 'top'; blocks?: never; favorites?: never }
 
 /** `N` is the `defineNav` result passed as `nav`; `badges` is keyed by its item ids. */
 export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps & {
@@ -140,11 +152,6 @@ export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps 
   search?: { onOpen: () => void }
   /** A workspace switcher in the brand zone; on a phone its options are rows of the More surface. */
   workspace?: WorkspaceSwitcher
-  /**
-   * Where the rail's Favorites section keeps its entries. Default: `persisted` under
-   * `basalt:<storageKey>-favorites`.
-   */
-  favorites?: FavoritesStore
   /**
    * The key the rail's collapse is stored under; the width the reader dragged it to lives beside it
    * under `<storageKey>-width`.
