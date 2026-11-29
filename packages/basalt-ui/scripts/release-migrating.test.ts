@@ -357,8 +357,8 @@ describe('MIGRATING.md', () => {
     expect(renderMigrating(merged, digest)).toBe(renderMigrating(merged, digest))
     expect(committed).toContain(
       '3.0 is a rewrite of the styling and component layer, and 2.x consumers migrate when they choose: 2.x\n' +
-        'stays on npm as published and a pin keeps working. The rows (renames, removals, token and storage\n' +
-        'changes) land here with the 3.0 commits; until they do, stay on your 2.x pin.',
+        'stays on npm as published and a pin keeps working. Each row names a 2.x name, token or storage key that\n' +
+        '3.0 renamed, removed or changed, with its replacement. Every public name 3.0 removed or renamed has a row.',
     )
   })
 
