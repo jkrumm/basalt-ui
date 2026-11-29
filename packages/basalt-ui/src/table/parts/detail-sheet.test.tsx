@@ -6,7 +6,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import type { ReactElement } from 'react'
+import { useAppForm } from '../../form'
 import { settled } from '../../testing/settled'
+import { Input } from '../../ui/input'
 import { col } from '../core/kinds'
 import { useDataTable } from '../use-data-table'
 import type { UseDataTable } from '../contract'
@@ -97,17 +99,72 @@ describe('detail', () => {
 })
 
 describe('detailPresent without a shell', () => {
-  test('drawer is a sheet that leaves the page live: no scrim, nothing inert', async () => {
-    render(
-      <Subject
-        options={{ detailPresent: 'drawer', detail: (r: Row) => <p>Box of {r.name}</p> } as never}
-      />,
+  for (const detailPresent of ['drawer', 'corner'] as const) {
+    test(`${detailPresent} is a sheet that leaves the page live: no scrim, nothing inert`, async () => {
+      render(
+        <Subject
+          options={{ detailPresent, detail: (r: Row) => <p>Box of {r.name}</p> } as never}
+        />,
+      )
+      fireEvent.click(row(0))
+      await settled()
+      expect(sheet()?.textContent).toContain('Box of Alpha')
+      expect(document.querySelector('.bg-scrim')).toBeNull()
+      expect(document.querySelector('[inert]')).toBeNull()
+    })
+  }
+})
+
+describe('an editable record', () => {
+  function Edit({ name }: { name: string }): ReactElement {
+    const form = useAppForm({ defaultValues: { name } })
+    return (
+      <form.AppForm>
+        <form.Form>
+          <form.AppField name="name">
+            {(f) => (
+              <f.FormField label="Name">
+                <Input />
+              </f.FormField>
+            )}
+          </form.AppField>
+          <form.Footer actions={[{ label: 'Save', primary: true }]} />
+        </form.Form>
+      </form.AppForm>
     )
+  }
+  const detail = (r: Row): ReactElement => <Edit key={r.id} name={r.name} />
+  const title = (): string | null | undefined =>
+    sheet()?.querySelector('[data-slot="sheet-title"]')?.textContent
+  const input = (): HTMLInputElement => screen.getByRole('textbox', { name: 'Name' })
+
+  test('another row waits until the reader discards the edits', async () => {
+    render(<Subject options={{ detailPresent: 'drawer', detail } as never} />)
     fireEvent.click(row(0))
     await settled()
-    expect(sheet()?.textContent).toContain('Box of Alpha')
-    expect(document.querySelector('.bg-scrim')).toBeNull()
-    expect(document.querySelector('[inert]')).toBeNull()
+    fireEvent.change(input(), { target: { value: 'Alpha 2' } })
+    await settled()
+    fireEvent.click(row(1))
+    await settled()
+    expect(title()).toBe('Orders')
+    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }))
+    await settled()
+    expect(input().value).toBe('Alpha 2')
+    fireEvent.click(row(1))
+    await settled()
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+    await settled()
+    expect(input().value).toBe('Beta')
+  })
+
+  test('the open record reads the rows of now, so a saved value shows without reopening', async () => {
+    const options = { detail: (r: Row) => <p>Box of {r.name}</p> }
+    const { rerender } = render(<Subject options={options} />)
+    fireEvent.click(row(0))
+    await settled()
+    rerender(<Subject options={{ ...options, data: [{ ...ROWS[0]!, name: 'Saved' }, ROWS[1]!] }} />)
+    await settled()
+    expect(sheet()?.textContent).toContain('Box of Saved')
   })
 })
 

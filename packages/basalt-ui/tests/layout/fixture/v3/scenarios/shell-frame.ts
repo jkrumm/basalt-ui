@@ -15,6 +15,8 @@ export type ShellFrameSpec = FixtureSpec & {
     rows?: number
     /** Replaces the plain table with a `DataTable` whose rows carry a `detail`, no host passed. */
     detailTable?: boolean
+    /** The `DataTable`'s rows (default 6); enough of them make the page scroll. */
+    runs?: number
     /** Mounts a `PageAside` (default false). */
     aside?:
       | boolean
@@ -29,7 +31,7 @@ export type ShellFrameSpec = FixtureSpec & {
     /** Mounts an open `Peek` beside the page (a long body, so its own scroll shows); closing it sets `data-peek-closed` on the document. */
     peek?: boolean
     /** The presentation the peek's kind starts in, as the device would remember it (default `peek`). */
-    present?: 'peek' | 'window' | 'page' | 'drawer'
+    present?: 'peek' | 'window' | 'page' | 'drawer' | 'corner'
     /** Mounts an open `Sheet` (`placement="auto"`: the right edge from 840 px). */
     sheet?:
       | boolean

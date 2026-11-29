@@ -313,3 +313,103 @@ layout('every presentation is a bottom sheet at 390', () => {
     })
   }
 })
+
+const PRESENTS = ['peek', 'window', 'page', 'drawer', 'corner'] as const
+const SURFACE = '[data-slot="shell-surface"]'
+const BAR = '[data-slot="page-bar"]'
+/** The first cell of the nth body row, 1-based. */
+const rowCell = (n: number): string => `tbody tr:nth-of-type(${n}) td`
+const rowsSpec = (present: (typeof PRESENTS)[number]): ShellFrameSpec =>
+  specOf({ detailTable: true, runs: 80, present })
+
+/** Scrolls main by 300 and reports how far it went. */
+const scrollMain = (page: Awaited<ReturnType<typeof openFixture>>): Promise<number> =>
+  page.raw.evaluate((sel) => {
+    const main = document.querySelector(sel) as HTMLElement
+    main.scrollTop = 300
+    return main.scrollTop
+  }, MAIN)
+
+layout('a row opens in every presentation at 1800', () => {
+  for (const present of PRESENTS) {
+    test(present, async () => {
+      const page = await openFixture(rowsSpec(present), WIDE)
+      await page.tap(rowCell(3))
+      await page.raw.waitForSelector(`${PEEK}[data-present="${present}"]`)
+      await page.settle()
+      expect(await page.raw.evaluate(() => document.querySelector('[inert]') !== null)).toBe(false)
+      if (present !== 'page') expect(await scrollMain(page)).toBeGreaterThan(0)
+    })
+  }
+
+  test('the corner panel sits inside the content area, bottom right, and the rows scroll clear of it', async () => {
+    const page = await openFixture(rowsSpec('corner'), WIDE)
+    await page.tap(rowCell(3))
+    await page.raw.waitForSelector(`${PEEK}[data-present="corner"]`)
+    await page.settle()
+    const box = (await page.box('corner', `${PEEK}[data-present="corner"]`)).box
+    const main = (await page.box('main', MAIN)).box
+    const surface = (await page.box('surface', SURFACE)).box
+    const bar = (await page.box('bar', BAR)).box
+    expect(Math.abs(box.width - 26 * 16)).toBeLessThanOrEqual(1)
+    expect(Math.abs(main.right - box.right - 12)).toBeLessThanOrEqual(1)
+    expect(Math.abs(surface.bottom - box.bottom - 12)).toBeLessThanOrEqual(2)
+    expect(box.left).toBeGreaterThan(main.left)
+    expect(box.top).toBeGreaterThan(bar.bottom)
+    expect(box.height).toBeLessThanOrEqual(main.height * 0.6 + 1)
+    // as tall as its content, header and body both drawn
+    expect(box.height).toBeGreaterThan(60)
+    expect(await page.count(`${PEEK}[data-present="corner"] [data-testid="detail-body"]`)).toBe(1)
+    // the page behind: live, scrolls, and padded by the panel and its gap
+    expect(await probe(page, { x: box.left - 40, y: box.top + 10 })).toEqual({
+      inMain: true,
+      inert: false,
+      scrim: false,
+    })
+    const padding = await page.raw.evaluate(
+      (sel) => Number.parseFloat(getComputedStyle(document.querySelector(sel)!).paddingBottom),
+      MAIN,
+    )
+    expect(Math.abs(padding - box.height - 12)).toBeLessThanOrEqual(1)
+    expect(await scrollMain(page)).toBeGreaterThan(0)
+    // another row swaps the record in the same panel
+    await page.tap(rowCell(9))
+    await page.raw.waitForFunction(
+      () => document.querySelector('[data-slot="peek"] h2')?.textContent === 'Run 8 details',
+    )
+    expect(await page.count(PEEK)).toBe(1)
+  })
+
+  test('a record taller than 60% scrolls inside the corner panel', async () => {
+    const page = await openFixture(specOf({ peek: true, present: 'corner' }), WIDE)
+    const box = (await page.box('corner', `${PEEK}[data-present="corner"]`)).box
+    const main = (await page.box('main', MAIN)).box
+    expect(box.height).toBeLessThanOrEqual(main.height * 0.6 + 1)
+    expect(box.height).toBeGreaterThan(main.height * 0.4)
+    const scrolled = await page.raw.evaluate((sel) => {
+      const body = document.querySelector(sel) as HTMLElement
+      body.scrollTop = 200
+      return body.scrollTop
+    }, `${PEEK} [data-slot="scroll-area"]`)
+    expect(scrolled).toBeGreaterThan(0)
+  })
+})
+
+layout('a row opens in every presentation at 390', () => {
+  // A table's record on a phone is its own sheet: `drawer` and `corner` are the drawer over a live
+  // page, every other presentation the sheet over a scrim.
+  for (const present of PRESENTS) {
+    test(present, async () => {
+      const page = await openFixture(rowsSpec(present), PHONE)
+      await page.tap('tbody tr:nth-of-type(2)')
+      await page.raw.waitForSelector(`${SHEET} [data-testid="detail-body"]`)
+      await page.settle()
+      const drawer = present === 'drawer' || present === 'corner'
+      expect(await page.count(PEEK)).toBe(0)
+      expect(await page.count('.bg-scrim')).toBe(drawer ? 0 : 1)
+      const sheet = (await page.box('sheet', SHEET)).box
+      expect(Math.abs(sheet.width - PHONE.width)).toBeLessThanOrEqual(1)
+      if (drawer) expect(await scrollMain(page)).toBeGreaterThan(0)
+    })
+  }
+})

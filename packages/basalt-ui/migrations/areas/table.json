@@ -129,6 +129,15 @@
       "codemod": "values",
       "verify": "tsc",
       "note": "a row height takes the density words `dense`, `normal`, `comfortable`. A saved view that still holds the old word draws at the app density"
+    },
+    {
+      "id": "table-detailpresent-corner",
+      "kind": "kept",
+      "from": "basalt-ui/table#useDataTable detailPresent 'peek' | 'window' | 'page' | 'drawer'",
+      "to": "the same, plus 'corner'",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "additive: no edit. The open record now re-renders with the rows' latest values, and a basalt form in it holds the record while it has unsaved edits: another row or a close asks first"
     }
   ],
   "tokens": {
