@@ -25,6 +25,12 @@ import { LeadsTrend } from '../../recipes/trend-line'
 
 type Collection = { id: string; name: string; days: readonly FloorDay[] }
 
+/** A price's own extent with a tenth of its span each side: no zero baseline flattens it in a tile. */
+const around = ([lo, hi]: readonly [number, number]): readonly [number, number] => [
+  lo - (hi - lo) / 10,
+  hi + (hi - lo) / 10,
+]
+
 /** Three collections, each a slice of the floor fixture: a 24 px cell chart per row. */
 const COLLECTIONS: readonly Collection[] = [
   { id: 'lumen', name: 'Lumen Keys', days: FLOOR.slice(0, 30) },
@@ -45,6 +51,7 @@ const COLUMNS = [
         data={row.days}
         x={{ value: (d) => d.at }}
         axes="none"
+        y={{ domain: around }}
         height={Math.min(24, typeof box.height === 'number' ? box.height : 24)}
         series={[
           {
@@ -126,6 +133,7 @@ function Compact(): ReactElement {
               data={FLOOR}
               x={{ value: (d) => d.at }}
               axes="none"
+              y={{ domain: around }}
               height={box.height}
               series={[
                 {

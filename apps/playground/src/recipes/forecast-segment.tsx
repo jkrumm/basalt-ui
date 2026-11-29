@@ -69,7 +69,7 @@ export function GridPrice(props: {
           label="Grid price per hour today, measured to now and forecast after, with the cheap hours"
           data={hours}
           x={{ value: (h) => h.hour, ticks: [0, 6, 12, 18, 24], format: hh }}
-          y={{ format: (v) => v.toFixed(2) }}
+          y={{ side: 'right', format: (v) => v.toFixed(2) }}
           zones={parts.zones}
           refLines={[...parts.refLines, average]}
           series={parts.series}

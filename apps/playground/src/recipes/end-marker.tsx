@@ -35,7 +35,8 @@ export function endMarked(steps: readonly Step[], color: SeriesColor): Series<St
           x: (s) => s.at,
           y: (s) => s.level,
           text: (s) => `${s.level} %`,
-          dy: -12,
+          dx: -6,
+          dy: 14,
           anchor: 'end',
           fill: ink(),
           fontSize: BASALT.text.micro,
@@ -65,7 +66,7 @@ export function ChargePlan({
           label="Battery level planned tonight, charging from midnight to three, full by seven"
           data={steps}
           x={{ value: (s) => s.at }}
-          y={{ domain: [0, 100], ticks: [0, 62, 100] }}
+          y={{ side: 'right', domain: [0, 100], ticks: [0, 62, 100] }}
           series={endMarked(steps, color)}
           height={box.height}
         />
