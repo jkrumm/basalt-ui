@@ -37,6 +37,13 @@ Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat
   say `next`; `npm publish` refuses a package that still says `next` (`prepublishOnly`).
 - `basalt-ui migrate --from <version>` selects by `since`: a break whose row is missing never reaches
   an app.
+- A row's `from` is one thing `migrate` can match: one `module#Symbol[.member]` (one row per symbol) or
+  a module, `basalt-ui <verb> [--flag [value]]` for a CLI call, `peer:<package>` for a declared
+  dependency (a peer pin, or a preset change that reaches whoever runs the tool), or one word searched in
+  the app's sources. `release-migrating.ts --check` refuses anything else (`parseFrom`,
+  `src/cli/migrate/rows.ts`); the words about the break go in `note`.
+- A `removed`, `renamed` or `moved` row on a bare symbol fails `migrate --check` while it is imported. A
+  name that stays importable is a `replace` row.
 - A release that breaks leads its notes with a `### Breaking` group. Each bullet says what changed and
   carries its `basalt-ui migrate --from <previous version> --profile <profile>` line.
 
