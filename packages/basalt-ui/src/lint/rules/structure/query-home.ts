@@ -7,13 +7,14 @@
  *
  * - `inline-query`: a TanStack Query hook (`useQuery`, `useSuspenseQuery`, the infinite and
  *   prefetch twins, `useQueries`, `useSuspenseQueries`) given an object literal that writes a
- *   `queryKey`, in place or through a same-file name bound to one. A spread of a definition with
+ *   `queryKey`, in place or, for the single-query hooks, through a same-file name bound to one. A spread of a definition with
  *   call-site options (`useQuery({ ...runsQuery, select })`) writes no key and passes.
  * - `query-definition`: a call of `queryOptions` or `infiniteQueryOptions` from TanStack Query, or of
  *   `liveQuery` from `basalt-ui/data`, aliased or through a namespace import. Read by import source,
  *   so another library's `liveQuery` and a generated client's `api.runs.queryOptions()` pass.
  *
- * Syntactic and one file deep. Known limits: a definition re-exported through the app's own module
+ * Syntactic and one file deep. Known limits: a `useQueries` list or options object held in a name
+ * (`useQueries({ queries })`) is not followed; a definition re-exported through the app's own module
  * and called under that import is not read; a `queryClient.query({ queryKey, … })` literal in a
  * loader or a handler is not read; a key built by a same-file function is not followed.
  */

@@ -45,6 +45,7 @@ type ShotStateOptions = {
  * import { col, DataTable, useDataTable } from 'basalt-ui/table'
  *
  * type Run = { id: string; name: string; km: number }
+ * // an app defines this under src/queries/ and imports it
  * const runsQuery = queryOptions({ queryKey: ['runs'], queryFn: async (): Promise<Run[]> => [] })
  * const c = col<Run>()
  *
