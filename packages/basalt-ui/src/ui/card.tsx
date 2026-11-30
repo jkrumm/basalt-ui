@@ -16,7 +16,7 @@ import type {
   HeadActions,
   HeadControls,
 } from '../core/phase'
-import { FrameHeadBand } from '../core/frame-head'
+import { FrameHeadBand, ICON_TILE } from '../core/frame-head'
 
 export { CardInfo } from '../core/card-info'
 export type { CardInfoProps } from '../core/card-info'
@@ -127,10 +127,7 @@ export function IconTile({ className, ...props }: PartProps<'span'>): ReactEleme
       aria-hidden="true"
       {...props}
       data-slot="icon-tile"
-      className={cn(
-        'inline-flex size-8 shrink-0 items-center justify-center rounded-ctrl bg-selected text-muted-foreground',
-        className,
-      )}
+      className={cn(ICON_TILE, className)}
     />
   )
 }

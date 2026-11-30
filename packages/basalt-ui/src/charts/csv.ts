@@ -11,7 +11,9 @@ function field(value: string | number | Date | null | undefined): string {
           ? String(value)
           : ''
         : value
-  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
+  // A text cell a spreadsheet would read as a formula (=, +, -, @, tab, CR) is written as text.
+  const safe = typeof value === 'string' && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text
+  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
 }
 
 /** The file's text: the header row, then one row per datum, as long as the longest column. */
@@ -28,6 +30,10 @@ export function downloadCsv(csv: ChartCsv): void {
   const link = document.createElement('a')
   link.href = url
   link.download = csv.filename.endsWith('.csv') ? csv.filename : `${csv.filename}.csv`
+  link.hidden = true
+  // Safari and older Firefox download only from an attached link, and read the blob after the click returns.
+  document.body.append(link)
   link.click()
-  URL.revokeObjectURL(url)
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 0)
 }

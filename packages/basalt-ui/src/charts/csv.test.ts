@@ -11,6 +11,12 @@ describe('csvText', () => {
         { label: 'Top "bid"', values: [null, 2.4] },
       ],
     })
+    expect(
+      csvText({
+        filename: 'x',
+        columns: [{ label: 'Name', values: ['=SUM(A1)', '-3', 'ok'] }],
+      }).split('\r\n'),
+    ).toEqual(['Name', "'=SUM(A1)", "'-3", 'ok'])
     expect(text.split('\r\n')).toEqual([
       'Date,"Floor, ETH","Top ""bid"""',
       '2026-10-01T00:00:00.000Z,2.41,',
