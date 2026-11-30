@@ -9,7 +9,7 @@
   "managed": {
     "repo:.claude/rules/basalt-v3-site.md": "0063434b28689ded709db1fa2e26b8e1668eb0b52996e600a64c7422d3c11b6d",
     "repo:.claude/rules/basalt-v3-tokens.md": "4d4d82cb12f18a0f8b41c3097c910d0d16614508199093f48b787480956cbd06",
-    "repo:.claude/skills/basalt-v3-site/SKILL.md": "fd0ec8574111fe54ada06a99086f3df4422b6e5153e55872af8888d91ac42c8c"
+    "repo:.claude/skills/basalt-v3-site/SKILL.md": "05c99705cec2688c15c8204e43883143460110934555ff3eeee10e17dfdecc17"
   },
   "deepRender": [],
   "authoredContent": [],
