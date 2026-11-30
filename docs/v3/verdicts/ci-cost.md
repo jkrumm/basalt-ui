@@ -6,25 +6,31 @@ files, Astro parts and typecheck programs run, and both shard proofs read the sa
 
 ## Job-minutes of a full run
 
-The last two columns are the same tree: `1d1d266a1` on master, and this change on top of it.
+Runs 46341137777 and 46343676322 are one tree: `1d1d266a1` on master, and this change on top of it. The last column is
+the push run on master after the merge.
 
-| Job            | Before, run 46304089412 (`dca5616d6`) | Before, run 46316514164 (`65a561dc7`) | Before, run 46341137777 (`1d1d266a1`) | After, run 46343676322 (`583a16633`) |
-| -------------- | ------------------------------------- | ------------------------------------- | ------------------------------------- | ------------------------------------ |
-| quality matrix | 45.6 in 8                             | 44.1 in 8                             | 47.8 in 8                             | 21.8 in 4                            |
-| layout         | 28.3 in 4                             | 29.3 in 4                             | 32.6 in 4                             | 16.2 in 4                            |
-| Astro matrix   | 8.1                                   | 7.4                                   | 7.5                                   | 7.9                                  |
-| unit           | 4.4                                   | 5.3                                   | 5.4                                   | 3.2                                  |
-| checks         | 3.5                                   | 2.5                                   | 2.8                                   | 2.4                                  |
-| gate           | 2.2                                   | 2.4                                   | 3.0                                   | 3.0                                  |
-| site           | 1.6                                   | 1.6                                   | 1.4                                   | 1.6                                  |
-| node-cli       | 1.6                                   | 1.2                                   | 1.4                                   | 1.7                                  |
-| plan + ci      | 0.3                                   | 0.4                                   | 0.5                                   | 0.4                                  |
-| **total**      | **95.7**                              | **94.2**                              | **102.2**                             | **58.1**                             |
+| Job            | Before, run 46304089412 (`dca5616d6`) | Before, run 46316514164 (`65a561dc7`) | Before, run 46341137777 (`1d1d266a1`) | After, run 46343676322 (`583a16633`) | After, run 46365782168 (`5eb7083e7`, master) |
+| -------------- | ------------------------------------- | ------------------------------------- | ------------------------------------- | ------------------------------------ | -------------------------------------------- |
+| quality matrix | 45.6 in 8                             | 44.1 in 8                             | 47.8 in 8                             | 21.8 in 4                            | 20.9 in 4                                    |
+| layout         | 28.3 in 4                             | 29.3 in 4                             | 32.6 in 4                             | 16.2 in 4                            | 15.5 in 4                                    |
+| Astro matrix   | 8.1                                   | 7.4                                   | 7.5                                   | 7.9                                  | 8.0                                          |
+| unit           | 4.4                                   | 5.3                                   | 5.4                                   | 3.2                                  | 3.3                                          |
+| checks         | 3.5                                   | 2.5                                   | 2.8                                   | 2.4                                  | 2.2                                          |
+| gate           | 2.2                                   | 2.4                                   | 3.0                                   | 3.0                                  | 2.9                                          |
+| site           | 1.6                                   | 1.6                                   | 1.4                                   | 1.6                                  | 1.6                                          |
+| node-cli       | 1.6                                   | 1.2                                   | 1.4                                   | 1.7                                  | 1.6                                          |
+| plan + ci      | 0.3                                   | 0.4                                   | 0.5                                   | 0.4                                  | 0.4                                          |
+| **total**      | **95.7**                              | **94.2**                              | **102.2**                             | **58.1**                             | **56.4**                                     |
 
-A pull request that selects every shard starts the same jobs: 14 after `plan` instead of 18. Run 46343676322 ran every
-file and cell, green, in 8.4 minutes wall, queue included, against 8.9 to 13.5 before (9.2 for 46341137777). Both targets
-are met on that run of the branch, a dispatch that runs what a push to master runs: under 60 job-minutes, under 10 minutes
-wall.
+A pull request that selects every shard starts the same jobs: 14 after `plan` instead of 18.
+
+| Target                                      | Reached                                                                                                                                                                                                                             |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| master's whole run under 60 job-minutes     | yes: 56.4 on master (46365782168), 58.1 on the branch dispatch (46343676322)                                                                                                                                                        |
+| every shard selected: under 10 minutes wall | with free runners: 8.4 minutes, queue included (46343676322; 8.9 to 13.5 before). Not on 46365782168: 12.9 minutes, its jobs waited up to 4.3 minutes for a runner while another pull request's run (46364986186) held part of them |
+
+Both full runs after the change ran every file and cell and were green. What stands in the way of the wall target is the
+runner queue and, behind it, the Astro matrix: one job of 8 minutes, the longest of the run.
 
 Two earlier runs of the change cost 55.0 (46333364226) and 57.2 job-minutes (46335463265). Each ran everything and was
 red on one cell, `/kit/top-layout` 1800 `ringWalk`, which was red on master itself (run 46329965717) and is fixed there
