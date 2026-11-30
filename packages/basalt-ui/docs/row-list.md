@@ -4,7 +4,7 @@ use when: 'the rows are things of one kind, each with a name, an optional second
 never when: 'the rows have several columns to compare (use a table), rank by one number with a bar (use a bar list) or are a stream of things that happened (use an event list)'
 subpath: basalt-ui/cards
 peers: ['@base-ui/react', react-day-picker]
-slots: [row-list, row-list-row, row-list-scroll-cue]
+slots: [row-list, row-list-detail, row-list-label, row-list-main, row-list-meta, row-list-row, row-list-scroll-cue, row-list-target, row-list-value, row-list-value-detail]
 ---
 
 # RowList

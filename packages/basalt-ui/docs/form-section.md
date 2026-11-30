@@ -4,7 +4,7 @@ use when: 'a settings or edit page groups more than a few fields under names a r
 never when: 'the form is a short dialog (FormFields alone), or the group is a repeated line of an array (FormRow)'
 subpath: basalt-ui/controls
 peers: ['@base-ui/react', react-day-picker]
-slots: [form-section, form-section-action, form-section-body, form-section-box, form-section-footer, form-section-header, form-section-locked, form-section-title]
+slots: [form-section, form-section-action, form-section-body, form-section-box, form-section-footer, form-section-header, form-section-loading-row, form-section-locked, form-section-title]
 ---
 
 # FormSection

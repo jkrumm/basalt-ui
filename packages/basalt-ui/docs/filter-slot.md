@@ -4,7 +4,7 @@ use when: 'you give a composite (`PageBar`, `Section`, a card) its controls'
 never when: 'the control needs an input the kinds do not draw: use `filterSlot.custom`, a recorded seam'
 subpath: basalt-ui/controls
 peers: ['@base-ui/react', react-day-picker]
-slots: []
+slots: [filter-reset]
 ---
 
 # filterSlot

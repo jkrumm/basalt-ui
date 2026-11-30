@@ -4,7 +4,7 @@ use when: 'work items move between states and the user moves them: a pipeline, a
 never when: 'the items are rows to compare (use DataTable) or the states are read-only and few (a grouped list)'
 subpath: basalt-ui/cards
 peers: ['@base-ui/react', react-day-picker]
-slots: [board]
+slots: [board, board-column, board-count, board-empty, board-item]
 ---
 
 # Board
