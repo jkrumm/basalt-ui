@@ -793,7 +793,7 @@
               "grid",
               "inline-flex"
             ],
-            "message": "DialogContent owns its height and display: use size (sm, md, lg, wide, split), or eject it (basalt-ui eject dialog)."
+            "message": "DialogContent owns its height and display: use size (sm, md, lg, wide), or eject it (basalt-ui eject dialog)."
           },
           {
             "pattern": "^AlertDialogContent$",
