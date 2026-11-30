@@ -22,10 +22,41 @@ In a sibling app, import nothing from the old app into the new one; the new app'
 1. Choose the shape, then put the app on the last 2.x release with its gate green.
 2. Set up the 3.x install (the sibling app, or the branch) with [setup](setup.md): run `init`, then the doctor loop.
 3. List the rows: `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile>`. It reads the tree and never writes. `--json` gives the same report as data (`schema: 1`: `rows`, `tokens`, `storage`, `urls`, `attrs`, `rules`, `unmapped`, `unknownKeys`, `failures`). Each row carries `at`, the `file:line` sites the census found.
-4. Keep a ledger in the app, `MIGRATION.md` at its root. It has one line per row id: `<id>  done`, `<id>  waived: <why>` or `<id>  n/a: <why>`. Commit it with each area and delete it in the cutover PR.
+4. Keep a ledger in the app, `MIGRATION.md` at its root. It has one line per row id: `<id>  done`, `<id>  waived: <why>` or `<id>  n/a: <why>`. Commit it with each area and delete it in the cutover PR; a port that a basalt-ui verdict will judge keeps it until the verdict has read it.
 5. Work the areas in this order, because an earlier area's errors cascade into every later one: specifier moves and renames, tokens, wiring (vite, router, shell), removed exports, then components, controls and forms, charts, tables, content and state.
 6. After each area, run `tsc`, `basalt-ui lint`, `basalt-ui doctor` and `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile> --check`, then commit the area. Run that check before every push: it exits 1 while a removed symbol is still imported, a legacy scheme selector remains, or a legacy storage or URL key has no row.
 7. Done means `migrate --check` exits 0, `doctor` passes, lint and `tsc` are clean and the ledger has no open line. Regenerate each visual baseline once, in the cutover PR.
+
+## The sibling app
+
+For an app too large for one step. The old app keeps its path and install; the new one is built in `<app>-v3` beside it, and both ship from the default branch.
+
+**Declare both installs before `init`.**
+
+| File                         | Key                                 | Effect                                                                                                                                 |
+| ---------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Root `package.json`          | `"basalt": { "app": "apps/<app>" }` | Names the old app as the root-owned install, for the 2.x CLI and the 3.x one. Without it the root `sync --check` refuses two Vite apps |
+| `apps/<app>-v3/package.json` | `"basalt": { "sibling": true }`     | Makes it an install of its own. An undeclared second install is refused                                                                |
+
+Then run `init` in the new app with its own bin. Its manifest, presets and AGENTS block stay in its directory; its rules and skills go to the repo root as `basalt-v3-*`, so the old app's `basalt-*` files are untouched. It registers no hook, lefthook or CI file: add its `sync --check`, `doctor`, lint, `tsc`, build and test to the repo's own gate. In the root `AGENTS.md`, add one line above `<!-- basalt:begin -->` that scopes the managed block to the old app; a line inside the block counts as drift.
+
+**Serve it under a path of the same origin**, such as `/v3/`: Vite `base: '/v3/'` and the router's `basepath: '/v3'`, so the API and the sign-in keep working.
+
+**The old app's service worker must not answer that path.** Its scope is `/` and it answers every navigation there with the old `index.html`. Add the new path to the old app's `serviceWorker` option and deploy that before the new app is served. The list replaces the default, so keep the API entry:
+
+```ts
+serviceWorker: {
+  workbox: {
+    navigateFallbackDenylist: [/^\/api/, /^\/v3([/?]|$)/]
+  }
+}
+```
+
+A new app with a worker of its own also sets `workbox: { navigateFallback: '/v3/index.html' }`, because the default does not follow `base`. Prove both in a browser that already runs the old worker.
+
+**A ported route's old copy is deleted in the step that ports it.** That step builds the route in the new app, removes it from the old one, and points the old nav, links and URL at the new path with a full document load (an anchor or a redirect: the two routers share nothing). No route lives twice, so a fix has one home. Logic with no framework import that both apps need moves to a workspace package in a step of its own.
+
+**Cutover** is the last step: the new app takes the old one's directory and `/`; delete the old app, the `basalt-v3-*` files and the root line, remove both keys, and run `init --profile app` at the repo root so the canonical names return. Keep a redirect from `/v3/`.
 
 ## Applying a row
 
@@ -40,7 +71,7 @@ In a sibling app, import nothing from the old app into the new one; the new app'
 
 The token rows (`areas/tokens.json`, 315 rows of 2.x token names) are mostly a name map: a `renamed` or `merged` row is a `from` and a `to`. Write a one-off replace from `migrate --json` (the rows whose `source` is `areas/tokens.json` and whose kind is `renamed` or `merged`), matching the longest name first and whole names only. Run it once over the app's source and do not commit it. The rows of other kinds in that area are applied one by one, like any other row.
 
-A row that does not fit a site is never forced. Write the site by hand against `node_modules/basalt-ui/docs/<name>.md`; if a rule refuses the result, waive it on that line with a reason, and note the site in the ledger. A row that is wrong for every site is a defect in basalt-ui: report it, and keep the ledger line open until it is fixed.
+A row that does not fit a site is never forced. Write the site by hand against `node_modules/basalt-ui/docs/<name>.md`; if a rule refuses the result, waive it on that line with a reason, and note the site in the ledger. A row that is wrong for every site is a defect in basalt-ui: log it where basalt-ui will read it (a port's `FRICTION.md`, else a report), work around it and close its line as `waived: <why>`. Do not wait for a release.
 
 ## What compiles clean and behaves differently
 
