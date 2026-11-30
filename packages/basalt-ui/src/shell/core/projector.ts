@@ -1,7 +1,7 @@
 /**
- * The projector: rail, tab bar and header are projections of ONE declaration (concept section 1,
+ * The projector: rail, section bar and header are projections of ONE declaration (concept section 1,
  * decision 5). This module owns the rail rows, the section fold keyed by section `id`, the block
- * rows and the badge rollups; the phone rows come from `projectMobileNav`, the header tiers from
+ * rows and the badge rollups; the phone rows come from `phone-groups.ts`, the header tiers from
  * `header-tiers.ts`. Headless: no React, no DOM, no class strings. The parts paint the result.
  *
  * Every row holds the declared item object in `item`, so a part keys anchor identity on it
@@ -11,15 +11,13 @@ import { badgeTone, devAssertOnce, litAttentionIds, rollupBadges } from './badge
 import type { BadgeTone } from './badges'
 import {
   blockFoldKey,
-  blockMobile,
   blockPlacement,
   blockRail,
   blockVisibleCount,
   sectionFoldKey,
 } from './block-model'
 import type { CoreBlock } from './block-model'
-import { projectMobileNav } from './mobile-projection'
-import type { PhoneModel, PhoneProjectionInput } from './mobile-projection'
+import type { PhoneProjectionInput } from './phone-groups'
 import type { NavState } from './nav-runtime'
 import type { IconComponent } from '../../core/ports'
 import type { BadgeMap, CoreNavItem, CoreNavSection, NavBadge } from './types'
@@ -67,7 +65,6 @@ export type RailBlockRow<B extends CoreBlock = CoreBlock> = {
   readonly placement: 'nav' | 'bottom'
   /** The collapsed-rail form. */
   readonly rail: 'dot' | 'ring' | 'icon' | 'hidden'
-  readonly mobile: 'more' | 'hidden'
   /** Unnamespaced persisted key, `sidebar-block:<id>`. */
   readonly foldKey: string
   /** A list's rows before "Show more"; `undefined` for other kinds. */
@@ -84,10 +81,8 @@ export type RailModel = {
   }
 }
 
-export type RailProjectionInput = Pick<
-  PhoneProjectionInput,
-  'nav' | 'state' | 'badges' | 'blocks'
-> & {
+export type RailProjectionInput = PhoneProjectionInput & {
+  blocks?: readonly CoreBlock[]
   /** Persisted section folds keyed by section `id`. A missing id falls back to `defaultCollapsed`. */
   folds?: Readonly<Partial<Record<string, boolean>>>
 }
@@ -149,7 +144,6 @@ function toBlockRow<B extends CoreBlock>(block: B): RailBlockRow<B> {
     block,
     placement: blockPlacement(block),
     rail: blockRail(block),
-    mobile: blockMobile(block),
     foldKey: blockFoldKey(block.id),
     visibleCount:
       block.kind === 'list' ? blockVisibleCount(block.items.length, block.max) : undefined,
@@ -169,10 +163,6 @@ export function projectRail(input: RailProjectionInput): RailModel {
   }
 }
 
-export type ProjectorInput = PhoneProjectionInput & RailProjectionInput
-
-export type ShellProjection = { readonly rail: RailModel; readonly phone: PhoneModel }
-
 export type ProjectorOptions = {
   /** Called on each projection while two or more attention badges are lit. The default warns once per projector. */
   onAttentionConflict?: (ids: readonly string[]) => void
@@ -187,22 +177,8 @@ function attentionAssertion(options: ProjectorOptions): (badges: BadgeMap | unde
 }
 
 /**
- * One projector per mounted shell. It holds the one dev assertion (two attention badges lit), so a
- * re-render projects again without repeating the warning.
- */
-export function createProjector(
-  options: ProjectorOptions = {},
-): (input: ProjectorInput) => ShellProjection {
-  const assert = attentionAssertion(options)
-  return (input) => {
-    assert(input.badges)
-    return { rail: projectRail(input), phone: projectMobileNav(input) }
-  }
-}
-
-/**
- * The rail-only projector a mounted rail or top nav holds: the same one assertion, and no phone
- * rows, so a desktop shell never runs the phone projection's own warnings.
+ * The projector a mounted rail or top nav holds: the one dev assertion (two attention badges lit),
+ * so a re-render projects again without repeating the warning.
  */
 export function createRailProjector(
   options: ProjectorOptions = {},

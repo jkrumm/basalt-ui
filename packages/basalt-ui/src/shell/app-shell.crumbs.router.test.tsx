@@ -27,7 +27,7 @@ const NAV = defineNav({
     {
       id: 'runs',
       label: 'Runs',
-      items: [{ id: 'run', label: 'Run', link: { to: '/r/$id' }, mobile: 'tab' }],
+      items: [{ id: 'run', label: 'Run', link: { to: '/r/$id' } }],
     },
   ],
 })

@@ -10,7 +10,7 @@ slots: []
 # OverlayHost
 
 Renders the overlays a registry has open, newest on top: a `dialog` or a `sheet` by the spec's
-`as`. Mount it once, beside the router, as an explicit child: it is the only part of the overlay
+`present`. Mount it once, beside the router, as an explicit child: it is the only part of the overlay
 system that loads `ui/dialog` and `ui/sheet`. It renders nothing on the server and during
 hydration, so a stack never mismatches.
 

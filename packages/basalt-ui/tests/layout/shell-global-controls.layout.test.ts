@@ -31,7 +31,7 @@ const SPEC: ShellChromeSpec = {
   sections: [
     {
       label: 'Library',
-      items: [{ key: 'sessions', label: 'Sessions', mobile: 'tab', active: true }],
+      items: [{ key: 'sessions', label: 'Sessions', active: true }],
     },
   ],
   globals: 2,

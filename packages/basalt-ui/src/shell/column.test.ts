@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { flattenNavEntries, resolveActive } from '../router/nav/resolve-active'
 import type { AnyNavConfig } from '../router/nav/types'
 import { columnItem, projectColumn } from './core/column'
-import { projectMobileNav } from './core/mobile-projection'
+import { phoneGroups } from './core/phone-groups'
 import { projectRail } from './core/projector'
 
 const NAV: AnyNavConfig = {
@@ -11,12 +11,11 @@ const NAV: AnyNavConfig = {
       id: 'main',
       label: 'Main',
       items: [
-        { id: 'home', label: 'Home', link: { to: '/' }, mobile: 'tab' },
+        { id: 'home', label: 'Home', link: { to: '/' } },
         {
           id: 'files',
           label: 'Files',
           link: { to: '/files' },
-          mobile: 'tab',
           sections: [
             {
               id: 'library',
@@ -80,11 +79,7 @@ describe('a section column', () => {
 
   test('on the phone the column’s items are the item’s rows', () => {
     const state = resolveActive(NAV, '/files/trash')
-    const phone = projectMobileNav({ nav: NAV, state })
-    // A tab reaches its own destination; the column's items wait under it in More, tree intact.
-    const more = phone.slots.find((slot) => slot.kind !== 'link' && slot.isMore)
-    expect(more?.active).toBe(true)
-    const rows = more?.kind === 'link' ? [] : (more?.groups.flatMap((g) => g.rows) ?? [])
+    const rows = phoneGroups({ nav: NAV, state }).flatMap((group) => group.rows)
     const files = rows.find((row) => row.id === 'files')
     expect(files?.children.map((row) => row.id)).toEqual(['recent', 'shared', 'trash'])
     expect(files?.children.find((row) => row.id === 'trash')?.active).toBe(true)

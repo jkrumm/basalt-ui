@@ -21,7 +21,7 @@ What basalt does on a phone by itself, and what an app must not add. The touch r
 
 ## Keyboard
 
-- While a text field has focus on a phone, the bottom tab bar leaves and nothing else moves: the browser scrolls the field into view and the shell reserves no keyboard space.
+- While a text field has focus on a phone, the bottom section bar leaves and nothing else moves: the browser scrolls the field into view and the shell reserves no keyboard space.
 - `Sheet` forms are keyboard-aware: the field stays above the keyboard.
 - An app writes no `visualViewport` code, keyboard offset or resize listener.
 

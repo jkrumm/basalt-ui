@@ -1,7 +1,7 @@
 /**
  * The section bar: full width at the bottom, one slot per nav section (its icon, its name, the
  * summed badge of its items), then More. A section of one destination is a link; any other opens that
- * section's short drawer. The bar is the shell's footer row, so main ends where it begins; a focused
+ * section's tray. The bar is the shell's footer row, so main ends where it begins; a focused
  * text field takes it out of the way of the keyboard.
  */
 import type { ReactElement } from 'react'

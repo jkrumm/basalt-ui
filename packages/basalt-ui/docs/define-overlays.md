@@ -26,7 +26,7 @@ defineOverlays<const T extends OverlayMap>(specs: T): OverlayRegistry<T>
 ```tsx
 export const OVERLAYS = defineOverlays({
   'user:edit': { title: 'Edit user', render: (p: { id: string }) => <UserForm id={p.id} /> },
-  'logs:filter': { title: 'Filter logs', as: 'sheet', render: () => <LogFilters /> },
+  'logs:filter': { title: 'Filter logs', present: 'sheet', render: () => <LogFilters /> },
 })
 OVERLAYS.open('user:edit', { id: '42' })
 OVERLAYS.open('user:delete', { id: '42' }) // compile error: unknown key

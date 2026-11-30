@@ -1,11 +1,11 @@
 /**
- * The phone's section drawer: tapping a section raises a short bottom drawer over the bar, its foot on
+ * The phone's section tray: tapping a section raises a short bottom tray over the bar, its foot on
  * the bar, with a grabber and the section's destinations (icon, name, badge). It rests at a short snap
  * (the whole list, at most down to the middle of the screen) and a tall one (the whole list, at most
  * 85 % of the screen): a drag up grows it, a drag down shrinks it and then closes it, and at the tall
- * snap the list scrolls inside, handing the gesture back to the drawer when it is scrolled to its top.
+ * snap the list scrolls inside, handing the gesture back to the tray when it is scrolled to its top.
  * A tap navigates and closes; a tap on the dimmed page, the section again or Escape closes; another
- * section swaps the rows (a cross-fade) while the drawer eases to the new height. The bar stays in
+ * section swaps the rows (a cross-fade) while the tray eases to the new height. The bar stays in
  * view and in reach. Every move is on the kit's motion tokens and a transition, so a tap mid-motion
  * reverses it from where it is.
  */
@@ -15,17 +15,17 @@ import type { ReactElement } from 'react'
 import { cn } from '../../../../core/cn'
 import { ControlScopeProvider } from '../../../../core/control-scope'
 import { MOTION_DURATION_MS } from '../../../../tokens/motion'
-import { destinationRows } from '../more-surface'
 import { useKeyboardUp } from './chrome-state'
 import { projectionInput, useNavState } from './host'
-import type { VariantProps } from './host'
+import type { PhoneNavProps } from './host'
 import { useMeasuredHeight } from './measure'
 import { barModel } from './model'
 import type { BarSection } from './model'
+import { destinationRows } from './rows'
 import { SearchGlyph, VARIANT_TEXT } from './parts'
 import { SAFE } from './safe'
 import { SectionBar } from './section-bar'
-import { PhoneSidebar } from './sidebar'
+import { PhoneRail } from './phone-rail'
 import { drawerSizes } from './snaps'
 
 /** Which rest the reader last chose: it carries over a section switch. */
@@ -92,7 +92,7 @@ function SectionRows({
   )
 }
 
-export function PhoneDrawer(props: VariantProps): ReactElement {
+export function PhoneDrawer(props: PhoneNavProps): ReactElement {
   const state = useNavState(props)
   const model = barModel(projectionInput(props, state), props.runtime.nav.sections)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -244,7 +244,7 @@ export function PhoneDrawer(props: VariantProps): ReactElement {
           </BaseDrawer.Portal>
         </ControlScopeProvider>
       </BaseDrawer.Root>
-      <PhoneSidebar open={moreOpen} onOpenChange={setMoreOpen} anchor={anchor} props={props} />
+      <PhoneRail open={moreOpen} onOpenChange={setMoreOpen} anchor={anchor} props={props} />
     </div>
   )
 }

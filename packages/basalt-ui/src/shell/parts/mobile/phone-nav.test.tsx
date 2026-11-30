@@ -1,6 +1,5 @@
 /**
- * The phone nav seam, through behaviour and DOM: the default renders the section bar, `tabs` the tab
- * bar; the section bar shows SECTIONS with summed badges, opens a section's short drawer, makes a
+ * The phone nav through behaviour and DOM: the section bar shows SECTIONS with summed badges, opens a section's short drawer, makes a
  * one-item section a link, reveals the rail behind More (search pinned at its foot) and steps out of
  * the keyboard's way. Geometry (44 px, the home indicator, the bottom half, the field)
  * is `tests/layout/shell-phone-nav.layout.test.ts`.
@@ -19,10 +18,8 @@ import { createNavRuntimeDouble } from '../../core/nav-runtime'
 import { RailControlProvider } from '../grid'
 import { control } from '../rail-test-kit'
 import type { CoreNavConfig, CoreNavItem, CoreNavSection } from '../../core/types'
-import { PhoneNav } from './phone-nav'
-import type { PhoneNavProps } from './phone-nav'
-import { PHONE_NAV_ATTRIBUTE, readPhoneNav } from './variant'
 import { raisesKeyboard } from './section-nav/chrome-state'
+import { PhoneDrawer } from './section-nav/drawer'
 import { barModel } from './section-nav/model'
 import { drawerSizes } from './section-nav/snaps'
 
@@ -73,16 +70,15 @@ type Happy = { happyDOM: { setViewport(size: { width: number; height: number }):
 /** The router of the last mount: what a tap navigated to is read off it. */
 let mounted: { state: { location: { pathname: string } } } | null = null
 
-async function mount(variant: PhoneNavProps['variant']): Promise<void> {
-  // A phone: the More sidebar is drawn only below 840 px, where the rail is not on screen.
+async function mount(): Promise<void> {
+  // A phone: the More rail is drawn only below 840 px, where the rail is not on screen.
   ;(window as unknown as Happy).happyDOM.setViewport({ width: 390, height: 844 })
   const runtime = createNavRuntimeDouble(NAV, 'home')
   const rootRoute = createRootRoute({
     component: () => (
       <RailControlProvider value={control(false)}>
         <div data-slot="shell">
-          <PhoneNav
-            variant={variant}
+          <PhoneDrawer
             brand={{ name: 'Basalt' }}
             runtime={runtime}
             badges={BADGES}
@@ -121,23 +117,6 @@ async function found(name: string): Promise<HTMLElement> {
 afterEach(() => {
   cleanup()
   ;(window as unknown as Happy).happyDOM.setViewport({ width: 1024, height: 768 })
-  document.documentElement.removeAttribute(PHONE_NAV_ATTRIBUTE)
-})
-
-describe('the phone nav pick', () => {
-  test('the section bar is the default; only "tabs" on <html> opts into the tab bar', () => {
-    expect(readPhoneNav()).toBe('drawer')
-    document.documentElement.setAttribute(PHONE_NAV_ATTRIBUTE, 'tabs')
-    expect(readPhoneNav()).toBe('tabs')
-    document.documentElement.setAttribute(PHONE_NAV_ATTRIBUTE, 'tray')
-    expect(readPhoneNav()).toBe('drawer')
-  })
-
-  test('the tab bar renders on its own, with nothing of the section bar', async () => {
-    await mount('tabs')
-    await found('shell-tab-bar')
-    expect(slot('shell-phone-bar')).toBeNull()
-  })
 })
 
 describe('the drawer sizes', () => {
@@ -217,9 +196,11 @@ describe('the keyboard signal', () => {
   })
 })
 
-describe.each([['drawer', 'shell-phone-sheet']] as const)('section bar (%s)', (variant, list) => {
+describe('the section bar', () => {
+  const list = 'shell-phone-sheet'
+
   test('the bar carries the summed count, and the name says it', async () => {
-    await mount(variant)
+    await mount()
     const bar = await found('shell-phone-bar')
     const badge = bar.querySelector('[data-slot="count-badge"]')
     expect(badge?.textContent).toBe('6')
@@ -227,7 +208,7 @@ describe.each([['drawer', 'shell-phone-sheet']] as const)('section bar (%s)', (v
   })
 
   test('a section opens its list of destinations with their badges; a second tap closes it', async () => {
-    await mount(variant)
+    await mount()
     await found('shell-phone-bar')
     const main = screen.getByRole('button', { name: 'Main, 6' })
     fireEvent.click(main)
@@ -240,34 +221,34 @@ describe.each([['drawer', 'shell-phone-sheet']] as const)('section bar (%s)', (v
   })
 
   test('a one-item section is a link to it, not a list', async () => {
-    await mount(variant)
+    await mount()
     const bar = await found('shell-phone-bar')
     const users = bar.querySelector('a[aria-label="Admin"]')
     expect(users?.getAttribute('href')).toBe('/users')
   })
 
   test('More reveals the rail, the sections behind the bar and the account included', async () => {
-    await mount(variant)
+    await mount()
     await found('shell-phone-bar')
-    const sidebar = await found('shell-phone-sidebar')
-    expect(sidebar.hasAttribute('inert')).toBe(true)
+    const rail = await found('shell-phone-rail')
+    expect(rail.hasAttribute('inert')).toBe(true)
     fireEvent.click(await found('shell-phone-more'))
-    await waitFor(() => expect(sidebar.hasAttribute('inert')).toBe(false))
-    expect(sidebar.textContent).toContain('Older')
-    expect(slot('shell')?.hasAttribute('data-phone-sidebar')).toBe(true)
+    await waitFor(() => expect(rail.hasAttribute('inert')).toBe(false))
+    expect(rail.textContent).toContain('Older')
+    expect(slot('shell')?.hasAttribute('data-phone-rail')).toBe(true)
     fireEvent.keyDown(document, { key: 'Escape' })
-    await waitFor(() => expect(sidebar.hasAttribute('inert')).toBe(true))
-    expect(slot('shell')?.hasAttribute('data-phone-sidebar')).toBe(false)
+    await waitFor(() => expect(rail.hasAttribute('inert')).toBe(true))
+    expect(slot('shell')?.hasAttribute('data-phone-rail')).toBe(false)
   })
 
   test('a tap on a link in More navigates and closes it, the current route included', async () => {
-    await mount(variant)
+    await mount()
     await found('shell-phone-bar')
-    const sidebar = await found('shell-phone-sidebar')
+    const rail = await found('shell-phone-rail')
     const more = await found('shell-phone-more')
-    const isOpen = (): boolean => !sidebar.hasAttribute('inert')
+    const isOpen = (): boolean => !rail.hasAttribute('inert')
     const link = (): HTMLAnchorElement => {
-      const el = sidebar.querySelector<HTMLAnchorElement>('a[href="/older"]')
+      const el = rail.querySelector<HTMLAnchorElement>('a[href="/older"]')
       if (el === null) throw new Error('no link to /older in More')
       return el
     }
@@ -283,19 +264,19 @@ describe.each([['drawer', 'shell-phone-sheet']] as const)('section bar (%s)', (v
   })
 
   test('the back gesture closes More', async () => {
-    await mount(variant)
+    await mount()
     await found('shell-phone-bar')
-    const sidebar = await found('shell-phone-sidebar')
+    const rail = await found('shell-phone-rail')
     fireEvent.click(await found('shell-phone-more'))
-    await waitFor(() => expect(sidebar.hasAttribute('inert')).toBe(false))
+    await waitFor(() => expect(rail.hasAttribute('inert')).toBe(false))
     act(() => {
       window.dispatchEvent(new PopStateEvent('popstate'))
     })
-    await waitFor(() => expect(sidebar.hasAttribute('inert')).toBe(true))
+    await waitFor(() => expect(rail.hasAttribute('inert')).toBe(true))
   })
 
   test('a focused text field moves the bar out of the way, and blur brings it back', async () => {
-    await mount(variant)
+    await mount()
     const host = await found('shell-phone-bar-host')
     const field = document.createElement('input')
     document.body.append(field)
@@ -307,7 +288,7 @@ describe.each([['drawer', 'shell-phone-sheet']] as const)('section bar (%s)', (v
   })
 
   test("another section cross-fades the drawer's rows in place", async () => {
-    await mount(variant)
+    await mount()
     await found('shell-phone-bar')
     fireEvent.click(screen.getByRole('button', { name: 'Main, 6' }))
     await waitFor(() => expect(slot(list)?.textContent ?? '').toContain('Reports'))

@@ -1,6 +1,6 @@
 ---
 name: AppShell
-use when: 'an app has more than one destination and wants one rail (or a top nav row), header and tab bar from a single `defineNav`'
+use when: 'an app has more than one destination and wants one rail (or a top nav row), header and phone section bar from a single `defineNav`'
 never when: 'the app is one screen or keeps its own frame (use Page, PageBar and Section inside your own main)'
 subpath: basalt-ui/shell
 peers: ['@atlaskit/pragmatic-drag-and-drop', '@base-ui/react', '@tanstack/react-hotkeys', '@tanstack/react-router']
@@ -10,7 +10,7 @@ slots: []
 # AppShell
 
 The application frame: a header, a rail, the one scrollport, an aside region and, on a phone, a
-tab bar, all projections of one `nav` declaration. Two planes: the frame carries the top row (the
+section bar, all projections of one `nav` declaration. Two planes: the frame carries the top row (the
 brand zone over the rail, the breadcrumb strip beside it with the global controls and the global
 actions at its end) and the rail; one work surface under the strip carries the page, its `PageBar`
 band as its first line, with the aside and the dock inside it. `frame="panel"` (the default)
@@ -36,7 +36,7 @@ inside the top layout's open dropdown is a plain link and keeps the browser menu
 AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, chrome, frame, layout, columnFooter, children, }: AppShellProps<N>): ReactElement
   // either blocks + favorites or layout
   layout?: "rail" | "top"
-  blocks?: readonly SidebarBlock[]  [with layout="rail"]
+  blocks?: readonly RailBlock[]  [with layout="rail"]
   favorites?: FavoritesStore  [with layout="rail"]  // Where the rail's Favorites section keeps its entries
   nav: N
   brand: ShellBrand
@@ -59,7 +59,7 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, glo
 
 `NavBadge`, `NavColumnId` import from `basalt-ui/router`: `import type { NavBadge, NavColumnId } from 'basalt-ui/router'`.
 
-`Account`, `AppShellProps`, `ColumnFooter`, `GlobalAction`, `SettingsConfig`, `ShellBrand`, `ShellChrome`, `ShellFrame`, `SidebarBlock`, `WorkspaceSwitcher` import from `basalt-ui/shell`: `import type { Account, AppShellProps, ColumnFooter, GlobalAction, SettingsConfig, ShellBrand, ShellChrome, ShellFrame, SidebarBlock, WorkspaceSwitcher } from 'basalt-ui/shell'`.
+`Account`, `AppShellProps`, `ColumnFooter`, `GlobalAction`, `RailBlock`, `SettingsConfig`, `ShellBrand`, `ShellChrome`, `ShellFrame`, `WorkspaceSwitcher` import from `basalt-ui/shell`: `import type { Account, AppShellProps, ColumnFooter, GlobalAction, RailBlock, SettingsConfig, ShellBrand, ShellChrome, ShellFrame, WorkspaceSwitcher } from 'basalt-ui/shell'`.
 
 ## Example
 

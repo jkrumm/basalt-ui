@@ -36,9 +36,7 @@ const LAST_ROW: Record<(typeof ANATOMIES)[number], string> = {
 }
 
 const specOf = (colorScheme: 'light' | 'dark'): FixtureSpec => ({
-  sections: [
-    { label: 'Main', items: [{ key: 'a', label: 'Overview', mobile: 'tab', active: true }] },
-  ],
+  sections: [{ label: 'Main', items: [{ key: 'a', label: 'Overview', active: true }] }],
   colorScheme,
   cardsExemplar: true,
 })

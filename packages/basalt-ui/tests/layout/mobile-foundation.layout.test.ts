@@ -2,7 +2,7 @@
  * The mobile foundation in a real browser, on the shell-frame scenario (`fixture/v3/scenarios`):
  *
  * - safe areas: with non-zero insets emulated on all four sides (`Emulation.setSafeAreaInsetsOverride`)
- *   the shell pads top, left and right, the tab bar owns the bottom inset on a phone and the root owns
+ *   the shell pads top, left and right, the section bar owns the bottom inset on a phone and the root owns
  *   it from `md`, and a bottom Sheet keeps its content clear of the home indicator and the notch;
  * - the keyboard: while a text field has focus under a coarse pointer the bottom bar is gone and nothing
  *   else is added (no padding by the keyboard's height: iOS leaves the layout viewport alone), a field
@@ -30,7 +30,7 @@ afterAll(closeLayoutSuite)
 const runnable =
   ready &&
   LAYOUT_TARGET === 'v3' &&
-  ['shell-header', 'shell-main', 'shell-tab-bar'].every((name) => providedSlots().has(name))
+  ['shell-header', 'shell-main', 'shell-phone-bar'].every((name) => providedSlots().has(name))
 const layout = runnable ? describe : describe.skip
 
 const specOf = (shellFrame: NonNullable<ShellFrameSpec['shellFrame']> = {}): ShellFrameSpec => ({
@@ -40,8 +40,8 @@ const specOf = (shellFrame: NonNullable<ShellFrameSpec['shellFrame']> = {}): She
 
 const ROOT = slot('shell')
 const HEADER = S('shell-header')
-const BAR = slot('shell-tab-bar')
-const FOOTER = slot('shell-footer')
+const BAR = slot('shell-phone-bar')
+const FOOTER = slot('shell-phone-bar-host')
 const SHEET = slot('sheet-content')
 const GRABBER = '[data-panel="grabber"]'
 
@@ -74,7 +74,7 @@ const boxOf = (p: LayoutPage, selector: string) =>
   }, selector)
 
 layout('Mobile foundation — safe areas', () => {
-  test('on a phone the shell pads top, left and right and the tab bar owns the bottom inset', async () => {
+  test('on a phone the shell pads top, left and right and the section bar owns the bottom inset', async () => {
     const p = await openFixture(specOf({ pageField: true }), PHONE)
     await emulateInsets(p)
     const pad = await p.raw.evaluate((sel) => {

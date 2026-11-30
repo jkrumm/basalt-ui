@@ -1,6 +1,5 @@
 /**
- * What the section bar paints, projected from the same `projectMobileNav` the tab bar reads, so a
- * destination's row, badge and active state mean one thing in every form.
+ * What the section bar paints, from the projector's phone groups (`core/phone-groups.ts`).
  *
  * The bar's slots are the nav's SECTIONS in declared order, at most `BAR_SECTIONS`: each with the
  * section's icon (else its first destination's), the summed badge of its items (a dot when only dots
@@ -9,30 +8,12 @@
  */
 import type { IconComponent } from '../../../../core/ports'
 import { rollupBadges } from '../../../core/badges'
-import { projectMobileNav } from '../../../core/mobile-projection'
-import type { PhoneGroup, PhoneProjectionInput, PhoneRow } from '../../../core/mobile-projection'
+import { phoneGroups } from '../../../core/phone-groups'
+import type { PhoneProjectionInput, PhoneRow } from '../../../core/phone-groups'
 import type { CoreNavSection, NavBadge } from '../../../core/types'
 
 /** Section slots before More: five in a 360 px bar. */
 export const BAR_SECTIONS = 4
-
-/**
- * Every group of the nav, as the projector builds it. An empty explicit `tabs` list puts the whole
- * nav behind its More slot, which is then every group; a nav of one destination comes back as that
- * link slot and is wrapped in its group here.
- */
-export function navGroups(input: PhoneProjectionInput): readonly PhoneGroup[] {
-  const nav = { ...input.nav, mobile: { ...input.nav.mobile, tabs: [], maxTabs: 1 } }
-  // No extras (blocks, settings, account): they live in the rail behind More, not in a section.
-  const slot = projectMobileNav({
-    nav,
-    state: input.state,
-    ...(input.badges !== undefined && { badges: input.badges }),
-  }).slots[0]
-  if (slot === undefined) return []
-  if (slot.kind === 'link') return [{ id: slot.id, rows: [slot.row] }]
-  return slot.groups
-}
 
 function flatten(rows: readonly PhoneRow[], out: PhoneRow[] = []): PhoneRow[] {
   for (const row of rows) {
@@ -72,7 +53,7 @@ export function barModel(
 ): BarModel {
   const picked: BarSection[] = []
   const rest: PhoneRow[] = []
-  for (const group of navGroups(input)) {
+  for (const group of phoneGroups(input)) {
     const section = sections.find((candidate) => candidate.id === group.id)
     if (picked.length >= max || section === undefined) {
       rest.push(...group.rows)

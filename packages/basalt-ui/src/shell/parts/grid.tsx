@@ -34,7 +34,7 @@
  *   to `Page` as `--basalt-page-gutter`, and the header strip starts its breadcrumb on it.
  *
  * Size classes are the Tailwind `md` (840) and `xl` (1200) breakpoints, which are the chrome axis
- * of `SIZE_CLASSES`. Rail and tab bar both render on the server and CSS picks one (decision 7).
+ * of `SIZE_CLASSES`. Rail and section bar both render on the server and CSS picks one (decision 7).
  */
 import {
   createContext,
@@ -56,7 +56,6 @@ import type { AsideDock, AsideSheetState } from '../../page/core/docking'
 import type { ShellFrame, ShellLayout, SizeClass } from '../contract'
 import { MOTION_DURATION_MS } from '../../tokens/motion'
 import { SHELL_MAIN_ID } from './a11y'
-import type { PhoneNavVariant } from './mobile/variant'
 import { SAFE } from './mobile/section-nav/safe'
 import { PRINT_FRAME, PRINT_MAIN, PRINT_OFF, PRINT_SURFACE } from './print'
 
@@ -226,8 +225,6 @@ export type ShellGridProps = {
   dockWidth: number
   /** The width of the open rail, in px: the default unless the reader dragged it. */
   railOpenWidth?: number
-  /** The phone nav: `drawer`, the section bar, is the default; `tabs`, the tab bar, adds nothing to the root. */
-  phoneNav?: PhoneNavVariant
   /** `top`: the nav is the header's link row, and the rail column is 0 at every width. */
   layout?: ShellLayout
   /** An item's section column is open: its column is `COLUMN_PX` from `md` up. */
@@ -287,7 +284,6 @@ export function ShellGrid({
   asideWidth,
   dockWidth,
   railOpenWidth = RAIL_EXPANDED_PX,
-  phoneNav = 'drawer',
   layout = 'rail',
   column = false,
   children,
@@ -309,14 +305,13 @@ export function ShellGrid({
       data-frame={frame}
       data-titlebar={titlebar ? '' : undefined}
       data-compact-header={compactHeader}
-      data-phone-nav={phoneNav === 'tabs' ? undefined : phoneNav}
       data-layout={layout}
       data-column={column ? '' : undefined}
       style={style}
       className={cn(
         'group/shell grid h-dvh w-full grid-cols-[var(--basalt-shell-rail-w)_var(--basalt-shell-column-w)_minmax(0,1fr)] grid-rows-[var(--basalt-shell-top-h)_minmax(0,1fr)_auto] bg-background font-sans text-foreground',
         // The device's safe areas (`viewport-fit=cover`): the frame pads top, left and right. The bottom is the
-        // tab bar's on a phone and the root's from `md`.
+        // section bar's on a phone and the root's from `md`.
         'pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-(--basalt-shell-safe-b) pl-[env(safe-area-inset-left)] [--basalt-shell-safe-b:0px] md:[--basalt-shell-safe-b:env(safe-area-inset-bottom)]',
         // One top row at every width: the brand zone over the rail and the header strip beside it (a
         // title bar or the top layout spans both). Compact has no rail column, so the strip is the
@@ -338,14 +333,12 @@ export function ShellGrid({
         '[@media(max-height:30rem)_and_(orientation:landscape)]:max-md:[--basalt-shell-header-h:clamp(2.25rem,9dvh,3rem)]',
         'data-[compact-header=hidden]:max-md:[--basalt-shell-header-h:0px]',
         // The section bar is the footer row, so main ends above it; the frame keeps off all four
-        // safe-area insets; More slides the whole root right (`--basalt-phone-sidebar-x`) over the rail it
+        // safe-area insets; More slides the whole root right (`--basalt-phone-rail-x`) over the rail it
         // reveals, on the kit's spring.
-        phoneNav !== 'tabs' && [
-          SAFE,
-          'max-md:pt-(--basalt-phone-safe-t) max-md:ps-(--basalt-phone-safe-l) max-md:pe-(--basalt-phone-safe-r)',
-          'max-md:relative max-md:z-1 max-md:translate-x-[var(--basalt-phone-sidebar-x,0px)] max-md:[transition:translate_var(--basalt-spring),box-shadow_var(--basalt-dur-base)_var(--basalt-ease)]',
-          'data-phone-sidebar:shadow-overlay data-phone-dragging:[transition:none] motion-reduce:[transition:none]',
-        ],
+        SAFE,
+        'max-md:pt-(--basalt-phone-safe-t) max-md:ps-(--basalt-phone-safe-l) max-md:pe-(--basalt-phone-safe-r)',
+        'max-md:relative max-md:z-1 max-md:translate-x-[var(--basalt-phone-rail-x,0px)] max-md:[transition:translate_var(--basalt-spring),box-shadow_var(--basalt-dur-base)_var(--basalt-ease)]',
+        'data-phone-rail:shadow-overlay data-phone-dragging:[transition:none] motion-reduce:[transition:none]',
         PRINT_FRAME,
       )}
     >

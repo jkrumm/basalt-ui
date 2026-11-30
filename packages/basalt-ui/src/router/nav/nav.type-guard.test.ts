@@ -37,8 +37,8 @@ import type {
   NavIndex,
   NavColumnId,
   NavItemId,
+  NavSectionMobile,
   NavSectionId,
-  NavTabId,
   RegisteredOr,
 } from './types'
 
@@ -77,12 +77,12 @@ export const NAV = defineNav({
       id: 'main',
       label: 'Main',
       items: [
-        { id: 'home', label: 'Home', mobile: 'tab', link: linkOptions({ to: '/' }) },
+        { id: 'home', label: 'Home', link: linkOptions({ to: '/' }) },
         {
           id: 'gal',
           label: 'Gallery',
           short: 'Gal',
-          mobile: 'tab',
+          mobile: false,
           link: linkOptions({ to: '/gallery' }),
           children: [
             {
@@ -102,14 +102,11 @@ export const NAV = defineNav({
       id: 'lab',
       label: 'Lab',
       collapsible: true,
-      mobile: { tab: true },
+      mobile: { label: 'Bench' },
       items: [{ id: 'shell', label: 'Shell', link: linkOptions({ to: '/shell' }) }],
     },
   ],
-  pinned: [
-    { id: 'settings', label: 'Settings', mobile: 'more', link: linkOptions({ to: '/shell' }) },
-  ],
-  mobile: { tabs: ['gal', 'lab', 'settings'], maxTabs: 4 },
+  pinned: [{ id: 'settings', label: 'Settings', link: linkOptions({ to: '/shell' }) }],
 })
 
 // ── 1. per-index literal precision, through two nesting levels and pinned ────────────────────────
@@ -426,24 +423,34 @@ export const mistitled = createRoute({
   staticData: { titel: 'Titled' },
 })
 
-// ── 9. a bar tab naming an id that does not exist ────────────────────────────────────────────────
-// `tabs` validates against the item-id union UNIONED with the section-id union.
+// ── 9. the tab-bar words are gone ────────────────────────────────────────────────────────────────
 
-export const badTabId = defineNav({
+export const tabPlacement = defineNav({
   sections: [
-    { id: 'g', label: 'G', items: [{ id: 'x', label: 'X', link: linkOptions({ to: '/' }) }] },
+    {
+      id: 'g',
+      label: 'G',
+      // @ts-expect-error an item names no bar placement: `mobile: false` hides it, nothing else
+      items: [{ id: 'x', label: 'X', mobile: 'tab', link: linkOptions({ to: '/' }) }],
+    },
   ],
-  // @ts-expect-error 'zzz' is neither an item id nor a section id
-  mobile: { tabs: ['zzz'] },
 })
 
-// ── 10. `mobile.tabs` omitted ────────────────────────────────────────────────────────────────────
+export const tabSection: NavSectionMobile = {
+  // @ts-expect-error a section takes no `tab`: it is a slot of the section bar already
+  tab: true,
+}
 
-export const noTabs = defineNav({
+// ── 10. no nav-wide phone tuning ─────────────────────────────────────────────────────────────────
+
+export const hiddenItem = defineNav({
   sections: [
-    { id: 'g', label: 'G', items: [{ id: 'x', label: 'X', link: linkOptions({ to: '/' }) }] },
+    {
+      id: 'g',
+      label: 'G',
+      items: [{ id: 'x', label: 'X', mobile: false, link: linkOptions({ to: '/' }) }],
+    },
   ],
-  mobile: { maxTabs: 3 },
 })
 
 // ── 11. the id unions and the index keep per-id precision ────────────────────────────────────────
@@ -460,7 +467,6 @@ export const allIds: NavItemId<typeof NAV> extends infer U
 export const grandchildId: NavItemId<typeof NAV> = 'table-detail'
 export const pinnedId: NavItemId<typeof NAV> = 'settings'
 export const sectionIdOf: NavSectionId<typeof NAV> = 'lab'
-export const tabId: NavTabId<typeof NAV> = 'lab'
 export const galIndex: { readonly to: '/gallery' } = null as unknown as NavIndex<typeof NAV>['gal']
 export const detailIndex: { readonly to: '/table' } = null as unknown as NavIndex<
   typeof NAV
@@ -656,6 +662,6 @@ describe('nav type guard (runtime half)', () => {
   test('the guarded definition is a plain, pure object', () => {
     expect(NAV.sections.map((s) => s.id)).toEqual(['main', 'lab'])
     expect(NAV.pinned[0].id).toBe('settings')
-    expect(Object.keys(NAV).toSorted()).toEqual(['mobile', 'pinned', 'sections'])
+    expect(Object.keys(NAV).toSorted()).toEqual(['pinned', 'sections'])
   })
 })

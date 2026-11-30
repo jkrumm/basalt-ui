@@ -58,7 +58,7 @@ export const unregisteredTarget: NavTargetOptions<{ to: '/gallery' }, any> =
 // oxlint-disable-next-line typescript/no-explicit-any
 export const unregisteredRejects: NavTargetOptions<{ to: '/gallery' }, any> = { to: '/gallery' }
 
-// ── 4. the documented `mobile: true` item reaches the shell unchanged ────────────────────────────────
+// ── 4. an item hidden from the phone reaches the shell unchanged ────────────────────────────────────
 
 const PHONE = defineNav({
   sections: [
@@ -66,13 +66,13 @@ const PHONE = defineNav({
       id: 'main',
       label: 'Main',
       items: [
-        { id: 'gal', label: 'Gallery', link: linkOptions({ to: '/gallery' }), mobile: true },
+        { id: 'gal', label: 'Gallery', link: linkOptions({ to: '/gallery' }) },
         { id: 'cards', label: 'Cards', link: linkOptions({ to: '/cards' }), mobile: false },
       ],
     },
   ],
 })
-export const mobileTrue = () => (
+export const mobileHidden = () => (
   <AppShell nav={PHONE} brand={brand} badges={{ gal: { dot: true } }} />
 )
 
@@ -115,7 +115,7 @@ export const threeFacts = () => (
   />
 )
 
-// ── 6. the top layout has no sidebar, so it takes no blocks ────────────────────────────────────────
+// ── 6. the top layout has no rail, so it takes no blocks ────────────────────────────────────────
 
 export const topLayout = () => <AppShell nav={NAV} brand={brand} layout="top" />
 export const railBlocks = () => (
@@ -130,7 +130,7 @@ export const topBlocks = () => (
     nav={NAV}
     brand={brand}
     layout="top"
-    // @ts-expect-error a top layout has no sidebar to hold a block
+    // @ts-expect-error a top layout has no rail to hold a block
     blocks={[{ kind: 'progress', id: 'q', label: 'Quota', value: 0.4 }]}
   />
 )
@@ -148,6 +148,6 @@ export const topFavorites = () => (
 )
 
 test('the fixtures are plain values (the checks are tsc)', () => {
-  expect(PHONE.sections[0].items[0].mobile).toBe(true)
+  expect(PHONE.sections[0].items[1].mobile).toBe(false)
   expect(goodTarget).toBeDefined()
 })

@@ -306,7 +306,7 @@ const SPACE_ANCHORS_BASE = {
   controlHeight: CONTROL_HEIGHT_BASE,
   /** The `size="icon"` count-tag height (`docs/CONTROLS-SPEC.md` §5) — inline chip / table-cell
    * count badge. Floored at 18px in {@link deriveSpacing} (same "negative level can't collapse a
-   * real control below a legible/tappable minimum" reasoning as `sidebarSearchTriggerHeight`'s WCAG
+   * real control below a legible/tappable minimum" reasoning as `railSearchTriggerHeight`'s WCAG
    * floor, one notch tighter since a count tag is a badge, not a primary interactive target). */
   controlHeightTag: 20,
   /** The `size="icon"` ActionIcon height (`docs/CONTROLS-SPEC.md` §5) — `WidgetHeader
@@ -317,8 +317,8 @@ const SPACE_ANCHORS_BASE = {
    * {@link deriveSpacing}.
    *
    * 32, up from 30. At 30 this tier was the ONLY chrome number in the shell that did not agree with
-   * its neighbours: the sidebar search trigger is 32 (`sidebarSearchTriggerHeight`), a sidebar block
-   * row is 32 (`sidebarBlockRowHeight`), and a NavLink row resolves to ~32 (`2 * rowInsetY +
+   * its neighbours: the sidebar search trigger is 32 (`railSearchTriggerHeight`), a sidebar block
+   * row is 32 (`railBlockRowHeight`), and a NavLink row resolves to ~32 (`2 * rowInsetY +
    * rowLineHeight * text.sm`, 12 + 1.54 * 13 = 32.02) — so a `size="ctl"` button sitting beside any of them read 2px short
    * and the whole band looked unresolved. 32 lands the entire chrome tier on ONE number, which is
    * also the smallest square that still holds a 16px icon with a 8px surround. */
@@ -394,10 +394,10 @@ const SPACE_STEP_BASE = {
    *
    * 12, up from 10. This is the ONE gap the sidebar spends at all three of its seams (brand → search,
    * search → nav, nav → account), so it is what separates the column's regions from each other; at 10
-   * it was indistinguishable from the gaps WITHIN a region (`sidebarSectionLabelGap`, the child-list
+   * it was indistinguishable from the gaps WITHIN a region (`railSectionLabelGap`, the child-list
    * margins), and the column read as one undifferentiated list of rows. 12 is the first step that
    * reads as a region break without opening a hole. */
-  sidebarRegionGap: 12,
+  railRegionGap: 12,
 
   // ── content/prose.module.css ──────────────────────────────────────────────────────────────────
   /** Blockquote rail's own vertical inset. */
@@ -540,11 +540,11 @@ const SPACE_STEP_BASE = {
 
   // ── shell/sidebar-search.module.css ───────────────────────────────────────────────────────────
   /** Trigger's icon-to-label gap. */
-  sidebarSearchGap: 7,
+  railSearchGap: 7,
   /** Trigger's height — floored at 24px in {@link deriveSpacing} (WCAG 2.5.8 minimum target size);
    * the collapsed rail's `ActionIcon` variant reads the SAME resolved value (`shell/sidebar-
    * search.module.css`'s `.railBtn`), so both states of the control stay consistent at every level. */
-  sidebarSearchTriggerHeight: 32,
+  railSearchTriggerHeight: 32,
 
   // ── dashboard/settings-section.module.css ─────────────────────────────────────────────────────
   /** Row's vertical inset. */
@@ -558,34 +558,34 @@ const SPACE_STEP_BASE = {
 
   // ── shell/app-sidebar.module.css (beyond the shared/reused anchors above) ────────────────────
   /** Brand row's horizontal inset. */
-  sidebarBrandInsetX: 7,
-  /** Gap between nav sections. Paired with `sidebarSectionLabelGap` below: together they are the
+  railBrandInsetX: 7,
+  /** Gap between nav sections. Paired with `railSectionLabelGap` below: together they are the
    * section's proximity law — MORE space above a section label than below it, so the label reads as
    * belonging to the list it heads. 16/6, up from 12/2: at 12 above and 2 below the pair was
    * INVERTED, gluing each label to the last row of the section before it. */
-  sidebarSectionGap: 16,
+  railSectionGap: 16,
   /** Account row's top inset. */
-  sidebarAccountInsetTop: 9,
+  railAccountInsetTop: 9,
   /** Account row's horizontal inset. */
-  sidebarAccountInsetX: 7,
+  railAccountInsetX: 7,
   /** Account row's bottom inset. */
-  sidebarAccountInsetBottom: 2,
+  railAccountInsetBottom: 2,
   /** Identity-initials avatar block's fixed size (width and height). */
-  sidebarAvatarSize: 28,
+  railAvatarSize: 28,
   /** Section-label row's bottom gap (before the first nav row) — the smaller half of the
-   * proximity pair documented on `sidebarSectionGap` above. 6, up from 2: 2 was hairline enough that
+   * proximity pair documented on `railSectionGap` above. 6, up from 2: 2 was hairline enough that
    * the label looked welded to the first row rather than titling the list. */
-  sidebarSectionLabelGap: 6,
+  railSectionLabelGap: 6,
   /** Collapsible child-list wrapper's top margin. */
-  sidebarChildListGapTop: 2,
+  railChildListGapTop: 2,
   /** Collapsible child-list wrapper's bottom margin. */
-  sidebarChildListGapBottom: 3,
+  railChildListGapBottom: 3,
   /** Collapsible child-list wrapper's left indent. */
-  sidebarChildListIndent: 15,
+  railChildListIndent: 15,
   /** Child NavLink row's vertical inset. */
-  sidebarChildRowInsetY: 4,
+  railChildRowInsetY: 4,
   /** Child NavLink row's extra left indent (past the rail guide). */
-  sidebarChildRowIndent: 12,
+  railChildRowIndent: 12,
 
   // ── shell/app-sidebar.tsx & app-sidebar-account.tsx (menu `width` props) ────────
   // Both are FIXED dropdown widths (a JSX number prop, not CSS — same "JS-consumed, no --basalt-* var"
@@ -597,9 +597,9 @@ const SPACE_STEP_BASE = {
   // squeezing the label text — the same rationale `articleTocRailWidth` documents for its own
   // fixed-width track.
   /** Account-menu `<Menu width={…}>` (`app-sidebar-account.tsx`). */
-  sidebarAccountMenuWidth: 220,
+  railAccountMenuWidth: 220,
   /** Settings-menu `<Menu width={…}>` (`app-sidebar.tsx`). */
-  sidebarSettingsMenuWidth: 200,
+  railSettingsMenuWidth: 200,
 
   // ── shell/index.tsx (AppShell dimensions) ──────────────────────────────────────────────
   /** AppShell desktop header bar height — sized to hold one row of `size="md"` controls, so it
@@ -628,7 +628,7 @@ const SPACE_STEP_BASE = {
    *  and the sidebar carries more than nav rows: a block row is `label · meta`, an account row is
    *  `avatar · name · plan`, and a `Recents` entry is a sentence. Every one of them was ellipsizing
    *  in the second word. 256 is also the width the shell's own dropdowns already assume
-   *  (`sidebarAccountMenuWidth` 220 + the row inset), so the menu no longer overhangs the column it
+   *  (`railAccountMenuWidth` 220 + the row inset), so the menu no longer overhangs the column it
    *  belongs to. */
   appShellNavbarWidth: 256,
   /** AppShell navbar width, collapsed icon rail. Separate from `appShellHeaderHeight` above, which
@@ -706,7 +706,7 @@ const SPACE_STEP_BASE = {
    *  pointer tier's `--basalt-hit` is the same number under `(pointer: coarse)`). */
   mobileNavRowHeight: 44,
   /** More/group `<Menu width={…}>`. JS-consumed, no var — same rationale as
-   *  `sidebarSettingsMenuWidth` directly above. */
+   *  `railSettingsMenuWidth` directly above. */
   mobileNavMenuWidth: 232,
 
   // ── charts (tokens/index.ts's `BASALT` object — structural, tracks density) ──────────────────────
@@ -725,7 +725,7 @@ const SPACE_STEP_BASE = {
   chartMarginLeft: 44,
   /** Data-point marker radius (`BASALT.dotR`) — a discrete visual footprint, not a stroke weight, so
    * (unlike `lineWidth`/`line2Width`) it tracks density: a judgment call, made this way because it
-   * reads as a "size" (closer to `sidebarAvatarSize` above) rather than a line thickness. */
+   * reads as a "size" (closer to `railAvatarSize` above) rather than a line thickness. */
   chartDotR: 5,
 
   // ── theme/index.ts's Progress `defaultProps.size` (previously an untokenized literal `6`) ──────
@@ -792,7 +792,7 @@ const SPACE_STEP_BASE = {
   cardInsetX: 16,
   /** `dashboard/section.module.css`'s header→body and body-child gap — a page-level GROUPING
    *  rhythm, which is why it reads the stack scale rather than the card-inset one. Steps to
-   *  `SPACE.stackSm` below `sm`. Distinct from `sidebarSectionGap` above, which is the gap between
+   *  `SPACE.stackSm` below `sm`. Distinct from `railSectionGap` above, which is the gap between
    *  two NAV sections inside the sidebar column. */
   sectionGap: 12,
 
@@ -812,7 +812,7 @@ const SPACE_STEP_BASE = {
   /** `WidgetHeader tier="widget"` row height. */
   widgetHeaderHeight: 28,
   /** Sidebar block list-item row height. */
-  sidebarBlockRowHeight: 32,
+  railBlockRowHeight: 32,
   /** Gap between adjacent controls inside a home (filter pills, action buttons). */
   controlGap: 6,
   /** Mobile bottom-sheet row height (the `Filters (n)` drawer, a block's More-sheet row) — Apple
@@ -962,7 +962,7 @@ const ROW_LINE_HEIGHT_STEP = 1 / 30
  *    `xs`/`sm`/`md`/`lg`/`xl` stops do NOT get this treatment — that group's `sm`:`xl` 1:2 coincidence
  *    is documented as incidental (a past density pass landed there), not a law like the stack rhythm's,
  *    so it keeps the plain per-value multiplier.
- *  - `step.sidebarSearchTriggerHeight` is floored at 24px after scaling — WCAG 2.5.8's minimum
+ *  - `step.railSearchTriggerHeight` is floored at 24px after scaling — WCAG 2.5.8's minimum
  *    interactive-target size. Without the floor, a negative level shrinks the sidebar search trigger
  *    (and, transitively, the collapsed rail's `ActionIcon` variant, which reads this same resolved
  *    value) below the accessible floor (22px at level -3) while also crowding out its fixed-size icon
@@ -1050,7 +1050,7 @@ export function deriveSpacing(level: number): SpaceValues {
   anchors.stackLg = stackUnit * 4
   anchors.stackXl = stackUnit * 6
   // Control-tier floors (`docs/CONTROLS-SPEC.md` §5, C15) — same "negative level can't collapse a
-  // real control below its accessible/legible minimum" guardrail as `sidebarSearchTriggerHeight`'s
+  // real control below its accessible/legible minimum" guardrail as `railSearchTriggerHeight`'s
   // WCAG 2.5.8 floor and the mobile-nav Apple HIG floors below.
   anchors.controlHeightTag = Math.max(18, anchors.controlHeightTag)
   anchors.controlHeightWidget = Math.max(22, anchors.controlHeightWidget)
@@ -1060,7 +1060,7 @@ export function deriveSpacing(level: number): SpaceValues {
   const mappedStep = mapSpaceGroup(SPACE_STEP_BASE, level, multiplier)
   // WCAG 2.5.8 minimum interactive-target size — see this function's doc for why the trigger's
   // density-tracking height alone can't be trusted to stay accessible at a negative level.
-  mappedStep.sidebarSearchTriggerHeight = Math.max(24, mappedStep.sidebarSearchTriggerHeight)
+  mappedStep.railSearchTriggerHeight = Math.max(24, mappedStep.railSearchTriggerHeight)
   // Touch targets: the 1 + 0.1*level multiplier would take 56 -> 39 and 44 -> 31 at level -3,
   // silently breaking the minimum interactive-target size. Same guardrail, same reason, as the
   // sidebar search trigger's 24px floor directly above.

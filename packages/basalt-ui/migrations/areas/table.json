@@ -500,6 +500,15 @@
       "manual": true,
       "note": "without `view` it read and wrote `?view=` through `window.history.replaceState`; unbound, the applied id stays in memory: the address is neither read nor written, a reload returns to the default view or All rows, and Copy link is not offered. The URL has one writer, the router",
       "verify": "apply a view and reload: the address carries ?view= only where view is bound"
+    },
+    {
+      "id": "table-detail-default-present",
+      "kind": "renamed-prop",
+      "from": "useDataTable detailPresent",
+      "to": "useDataTable detailDefaultPresent",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the values are unchanged (peek, window, page, drawer, corner), and so is the choice a reader stored per table under basalt:panel:<kind>:present: nothing migrates and nothing resets"
     }
   ],
   "tokens": {

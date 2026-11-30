@@ -63,7 +63,8 @@ export const rows: readonly RowDef[] = [
     id: 'shell-symbols',
     order: 460,
     label: 'public value symbols, ./shell (exact, src/shell/index.ts)',
-    ceiling: 5,
+    // 5 -> 6 (Issue 3754): `useHotkey`, the door an app binds its own keys through.
+    ceiling: 6,
     measure: shellSymbols,
   },
   {
@@ -122,6 +123,15 @@ export const rows: readonly RowDef[] = [
 ]
 
 export const raises: Raises = {
+  'shell-symbols': [
+    {
+      from: 5,
+      to: 6,
+      consumer:
+        'plan row rc-panels (Issue 3754): apps import useHotkey from basalt-ui/shell and import-boundary refuses the engine; apps/playground/src/routes/kit/overlays.tsx binds it',
+      repo: 'basalt-ui',
+    },
+  ],
   'g2-largest-file-lines': [
     {
       from: 790,

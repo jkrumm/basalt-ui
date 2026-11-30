@@ -1,6 +1,6 @@
 /**
  * Expression cycle 18 (`v3-expr-18-kit-fixes` 4, n87 .10): an empty or failed `DataPanel` over a table keeps its
- * column header across the panel and its cause in view: at 390 above the fold's tab bar (the panel is
+ * column header across the panel and its cause in view: at 390 above the fold's section bar (the panel is
  * 19 rows tall, so a centred cause falls below it), and at 1800 centred in the panel, not in the packed
  * columns. Fixture: `fixture/kit-expr18-empty-fixture.tsx`.
  */
@@ -19,7 +19,7 @@ afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const PHONE: Viewport = { name: 'phone 390', width: 390, height: 844 }
-/** The phone tab bar's height: the cause ends above this much of the fold. */
+/** The phone section bar's height: the cause ends above this much of the fold. */
 const TAB_BAR = 64
 
 let doc: Expr12Document | undefined
@@ -84,7 +84,7 @@ layout('an empty DataPanel table keeps its columns and its cause in view', () =>
         -1,
       )
     })
-    test(`phone 390, ${name}: the cause is above the tab bar`, async () => {
+    test(`phone 390, ${name}: the cause is above the section bar`, async () => {
       const m = await read(await open(PHONE, query))
       expect(m.cause[2]).toBeLessThanOrEqual(m.fold - TAB_BAR)
     })

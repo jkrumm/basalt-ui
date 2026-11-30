@@ -2,7 +2,7 @@
  * More: the whole app slides to the right and reveals the rail behind it, as the desktop shows it
  * (the workspace switcher, favorites, every section, the blocks, settings and account), with search
  * pinned at its foot in thumb reach instead of at the rail's top. The
- * slide is the shell root's `translate`, a CSS transition on `--basalt-phone-sidebar-x`, so a tap that lands
+ * slide is the shell root's `translate`, a CSS transition on `--basalt-phone-rail-x`, so a tap that lands
  * mid-motion reverses it from where it is. The shifted app is one target: a tap returns it, and a
  * drag to the left follows the finger and returns it once it passes a quarter of the rail's width.
  *
@@ -17,7 +17,7 @@ import { cn } from '../../../../core/cn'
 import { useSizeClass } from '../../../../page/use-size-class'
 import { Rail } from '../../rail'
 import { WorkspaceMenu } from '../../workspace-switcher'
-import type { VariantProps } from './host'
+import type { PhoneNavProps } from './host'
 import { SearchGlyph, VARIANT_TEXT } from './parts'
 import { SAFE } from './safe'
 
@@ -42,7 +42,7 @@ const useClient = (): boolean =>
 const shellOf = (el: Element | null): HTMLElement | null =>
   el?.closest<HTMLElement>('[data-slot="shell"]') ?? null
 
-export function PhoneSidebar({
+export function PhoneRail({
   open,
   onOpenChange,
   anchor,
@@ -52,7 +52,7 @@ export function PhoneSidebar({
   onOpenChange: (open: boolean) => void
   /** Any element inside the shell root: the root is what slides. */
   anchor: HTMLElement | null
-  props: VariantProps
+  props: PhoneNavProps
 }): ReactElement | null {
   const panel = useRef<HTMLElement | null>(null)
   const drag = useRef<{ x: number; dx: number } | null>(null)
@@ -76,9 +76,9 @@ export function PhoneSidebar({
     const shell = shellOf(anchor)
     if (shell === null) return undefined
     const width = panel.current?.offsetWidth ?? 0
-    shell.style.setProperty('--basalt-phone-sidebar-x', open ? `${width}px` : '0px')
-    if (open) shell.setAttribute('data-phone-sidebar', '')
-    else shell.removeAttribute('data-phone-sidebar')
+    shell.style.setProperty('--basalt-phone-rail-x', open ? `${width}px` : '0px')
+    if (open) shell.setAttribute('data-phone-rail', '')
+    else shell.removeAttribute('data-phone-rail')
     if (open) panel.current?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true })
     return undefined
   }, [open, anchor])
@@ -88,7 +88,7 @@ export function PhoneSidebar({
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') onOpenChange(false)
     }
-    // key-listener: the phone sidebar's own dismissal while it is open, not a command
+    // key-listener: the More rail's own dismissal while it is open, not a command
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [open, onOpenChange])
@@ -123,7 +123,7 @@ export function PhoneSidebar({
     const state = drag.current
     if (state === null) return
     state.dx = Math.min(0, event.clientX - state.x)
-    shellOf(anchor)?.style.setProperty('--basalt-phone-sidebar-x', `${width() + state.dx}px`)
+    shellOf(anchor)?.style.setProperty('--basalt-phone-rail-x', `${width() + state.dx}px`)
   }
   const onPointerUp = (): void => {
     const state = drag.current
@@ -136,7 +136,7 @@ export function PhoneSidebar({
       onOpenChange(false)
       return
     }
-    shell?.style.setProperty('--basalt-phone-sidebar-x', `${width()}px`)
+    shell?.style.setProperty('--basalt-phone-rail-x', `${width()}px`)
   }
 
   const search = props.search
@@ -150,7 +150,7 @@ export function PhoneSidebar({
         // The shifted app: one target that returns it. Inside the shell root, so it slides with it.
         <div
           aria-hidden="true"
-          data-slot="shell-phone-sidebar-scrim"
+          data-slot="shell-phone-rail-scrim"
           className="fixed inset-0 z-overlay touch-none"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -161,7 +161,7 @@ export function PhoneSidebar({
       {createPortal(
         <aside
           ref={panel}
-          data-slot="shell-phone-sidebar"
+          data-slot="shell-phone-rail"
           aria-label={VARIANT_TEXT.more}
           inert={!open}
           className={cn(

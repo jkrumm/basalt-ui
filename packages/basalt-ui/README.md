@@ -197,13 +197,13 @@ export const NAV = defineNav({
     {
       id: 'main',
       label: 'Main',
-      items: [{ id: 'home', label: 'Home', link: linkOptions({ to: '/' }), mobile: 'tab' }],
+      items: [{ id: 'home', label: 'Home', link: linkOptions({ to: '/' }) }],
     },
   ],
 })
 ```
 
-`AppShell` derives the rail, the phone tab bar and the breadcrumb from `NAV`. A route outside `_app`
+`AppShell` derives the rail, the phone section bar and the breadcrumb from `NAV`. A route outside `_app`
 (a sign-in page) renders with no shell. Pages compose `basalt-ui/page`, `basalt-ui/cards`,
 `basalt-ui/table` and `basalt-ui/controls`; read `node_modules/basalt-ui/docs/<name>.md` before
 guessing an import or a prop.

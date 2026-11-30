@@ -139,7 +139,7 @@ function Fixture(): ReactElement {
         </Dialog>
         <Dialog>
           <DialogTrigger render={<Button data-testid="ud-open-wizard" />}>New</DialogTrigger>
-          <DialogContent title="New record" description="Two steps and a review." size="split">
+          <DialogContent title="New record" description="Two steps and a review." split>
             <Wizard />
           </DialogContent>
         </Dialog>

@@ -20,7 +20,7 @@ const CONCEPT_SLOTS = [
   'page',
   'page-bar',
   'shell-aside',
-  'shell-tab-bar',
+  'shell-phone-bar',
 ] as const
 
 describe('SHELL_SLOTS', () => {

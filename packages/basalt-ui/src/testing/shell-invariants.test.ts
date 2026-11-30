@@ -20,7 +20,7 @@ function healthy(): ShellGeometry {
       { name: 'Settings', box: box(1125, 1157) },
       { name: 'Account menu', box: box(1158, 1190) },
     ],
-    tabBar: null,
+    phoneBar: null,
     clipped: [],
     native: null,
   }

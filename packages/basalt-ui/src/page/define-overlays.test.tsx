@@ -32,11 +32,11 @@ function make() {
     },
     'logs:filter': {
       title: 'Filter logs',
-      as: 'sheet',
+      present: 'sheet',
       render: () => <p data-testid="logs">filters</p>,
     },
     'viewer:wide': { title: 'Viewer', size: 'wide', render: () => <p>doc</p> },
-    'wizard:split': { title: 'Wizard', size: 'split', render: () => <p>steps</p> },
+    'wizard:split': { title: 'Wizard', split: true, render: () => <p>steps</p> },
     'confirm:wide': {
       title: 'Wide',
       size: 'lg',
@@ -74,7 +74,7 @@ describe('defineOverlays + OverlayHost', () => {
     expect(document.querySelector('[data-slot="dialog-content"]')?.className).toContain('max-w-2xl')
   })
 
-  test('the wide and split sizes reach the dialog panel', () => {
+  test('the wide size and the split panel reach the dialog', () => {
     const overlays = make()
     render(<OverlayHost overlays={overlays} />)
     act(() => overlays.open('viewer:wide'))

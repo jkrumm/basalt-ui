@@ -354,7 +354,7 @@ function frameworkPrimitives(side: Side, data: PaletteData): string {
  * the radii.
  *
  * The nine controls-tier anchors/one-offs (`controlHeightTag`/`Widget`/`Ctl`,
- * `pageBarRowHeight`, `sectionHeaderHeight`, `widgetHeaderHeight`, `sidebarBlockRowHeight`,
+ * `pageBarRowHeight`, `sectionHeaderHeight`, `widgetHeaderHeight`, `railBlockRowHeight`,
  * `controlGap`, `sheetRowHeight` — `docs/CONTROLS-SPEC.md` §5) are a DELIBERATE exception to the
  * "has at least one real consumer today" rule below: `theme/ctl-theme.tsx`'s `CTL_THEME` and the
  * `cssVariablesResolver`'s `-ctl`/`-icon` var sets consume the four control-height anchors this
@@ -371,7 +371,7 @@ function frameworkPrimitives(side: Side, data: PaletteData): string {
  * the framework or its tests beyond the CSS-emission test itself. Each is read straight off the
  * resolved `SpaceValues` as a JS NUMBER instead, in one of three ways:
  * `{timelineBullet,progressBarSize}` are numeric component props (Timeline/Progress);
- * `{sidebarAccountMenuWidth,sidebarSettingsMenuWidth,mobileNavMenuWidth,
+ * `{railAccountMenuWidth,railSettingsMenuWidth,mobileNavMenuWidth,
  * appShellHeaderHeight,appShellNavbarWidth,appShellNavbarRailWidth,appShellAsideWidth,
  * appShellAsideRailWidth,
  * mobileNavBarHeight}` are numeric component props (menu width, shell regions); and `{chartLegendGap,chartMarginTop,chartMarginRight,
@@ -416,7 +416,7 @@ function spaceDecls(space: SpaceValues): string[] {
     // responsive pair is gone.
     decl('space-sticky-header-clearance', `${space.step.stickyHeaderClearance}px`),
     decl('space-nav-icon-gap', `${space.step.navIconGap}px`),
-    decl('space-sidebar-region-gap', `${space.step.sidebarRegionGap}px`),
+    decl('space-rail-region-gap', `${space.step.railRegionGap}px`),
     decl('space-prose-quote-inset-y', `${space.step.proseQuoteInsetY}px`),
     decl('space-prose-quote-indent', `${space.step.proseQuoteIndent}px`),
     decl('space-prose-inline-code-inset-y', `${space.step.proseInlineCodeInsetY}px`),
@@ -473,23 +473,23 @@ function spaceDecls(space: SpaceValues): string[] {
     decl('space-guide-body-gap-bottom', `${space.step.guideBodyGapBottom}px`),
     decl('space-guide-footer-gap-top', `${space.step.guideFooterGapTop}px`),
     decl('space-guide-footer-inset-top', `${space.step.guideFooterInsetTop}px`),
-    decl('space-sidebar-search-gap', `${space.step.sidebarSearchGap}px`),
-    decl('space-sidebar-search-trigger-height', `${space.step.sidebarSearchTriggerHeight}px`),
+    decl('space-rail-search-gap', `${space.step.railSearchGap}px`),
+    decl('space-rail-search-trigger-height', `${space.step.railSearchTriggerHeight}px`),
     decl('space-settings-row-inset-y', `${space.step.settingsRowInsetY}px`),
     decl('space-settings-row-gap', `${space.step.settingsRowGap}px`),
     decl('space-mermaid-container-inset', `${space.step.mermaidContainerInset}px`),
-    decl('space-sidebar-brand-inset-x', `${space.step.sidebarBrandInsetX}px`),
-    decl('space-sidebar-section-gap', `${space.step.sidebarSectionGap}px`),
-    decl('space-sidebar-account-inset-top', `${space.step.sidebarAccountInsetTop}px`),
-    decl('space-sidebar-account-inset-x', `${space.step.sidebarAccountInsetX}px`),
-    decl('space-sidebar-account-inset-bottom', `${space.step.sidebarAccountInsetBottom}px`),
-    decl('space-sidebar-avatar-size', `${space.step.sidebarAvatarSize}px`),
-    decl('space-sidebar-section-label-gap', `${space.step.sidebarSectionLabelGap}px`),
-    decl('space-sidebar-child-list-gap-top', `${space.step.sidebarChildListGapTop}px`),
-    decl('space-sidebar-child-list-gap-bottom', `${space.step.sidebarChildListGapBottom}px`),
-    decl('space-sidebar-child-list-indent', `${space.step.sidebarChildListIndent}px`),
-    decl('space-sidebar-child-row-inset-y', `${space.step.sidebarChildRowInsetY}px`),
-    decl('space-sidebar-child-row-indent', `${space.step.sidebarChildRowIndent}px`),
+    decl('space-rail-brand-inset-x', `${space.step.railBrandInsetX}px`),
+    decl('space-rail-section-gap', `${space.step.railSectionGap}px`),
+    decl('space-rail-account-inset-top', `${space.step.railAccountInsetTop}px`),
+    decl('space-rail-account-inset-x', `${space.step.railAccountInsetX}px`),
+    decl('space-rail-account-inset-bottom', `${space.step.railAccountInsetBottom}px`),
+    decl('space-rail-avatar-size', `${space.step.railAvatarSize}px`),
+    decl('space-rail-section-label-gap', `${space.step.railSectionLabelGap}px`),
+    decl('space-rail-child-list-gap-top', `${space.step.railChildListGapTop}px`),
+    decl('space-rail-child-list-gap-bottom', `${space.step.railChildListGapBottom}px`),
+    decl('space-rail-child-list-indent', `${space.step.railChildListIndent}px`),
+    decl('space-rail-child-row-inset-y', `${space.step.railChildRowInsetY}px`),
+    decl('space-rail-child-row-indent', `${space.step.railChildRowIndent}px`),
     // The page gutter — the ONE `appShell*` dimension that IS emitted, against the JS-number-only
     // rule its five neighbours follow (see the note at the bottom of this list). It earns the
     // exception because it is the most visible spacing number the framework ships — every page's
@@ -537,7 +537,7 @@ function spaceDecls(space: SpaceValues): string[] {
     decl('space-page-bar-row-height', pxRem(space.step.pageBarRowHeight)),
     decl('space-section-header-height', pxRem(space.step.sectionHeaderHeight)),
     decl('space-widget-header-height', pxRem(space.step.widgetHeaderHeight)),
-    decl('space-sidebar-block-row-height', pxRem(space.step.sidebarBlockRowHeight)),
+    decl('space-rail-block-row-height', pxRem(space.step.railBlockRowHeight)),
     decl('space-control-gap', `${space.step.controlGap}px`),
     decl('space-sheet-row-height', pxRem(space.step.sheetRowHeight)),
     // `chartLegendGap`/`chartMarginTop`/`chartMarginRight`/`chartMarginBottom`/`chartMarginLeft`/
@@ -549,8 +549,8 @@ function spaceDecls(space: SpaceValues): string[] {
     // `shell/index.tsx` reads all five as JS numbers via `useBasaltSpacing()` (the shell
     // regions take numbers, not `var()` strings), so a `--basalt-space-app-shell-*`
     // decl here would have had zero consumers, framework-wide, the same dead-weight shape this function's
-    // doc already calls out for the chart/Progress/Timeline group. `sidebarAccountMenuWidth`/
-    // `sidebarSettingsMenuWidth` join it too — `app-sidebar-account.tsx`/`app-sidebar.tsx` read both
+    // doc already calls out for the chart/Progress/Timeline group. `railAccountMenuWidth`/
+    // `railSettingsMenuWidth` join it too — `app-sidebar-account.tsx`/`app-sidebar.tsx` read both
     // as JS numbers via `useBasaltSpacing()` (a menu `width` also takes a number).
   ]
 }

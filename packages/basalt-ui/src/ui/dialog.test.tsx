@@ -94,7 +94,7 @@ describe('dialog module', () => {
     cleanup()
     render(
       <Dialog defaultOpen>
-        <DialogContent title="New contract" description="Five steps." size="split">
+        <DialogContent title="New contract" description="Five steps." split>
           Body
         </DialogContent>
       </Dialog>,

@@ -707,7 +707,7 @@ export function ViewPanel<T>({ c }: { c: ViewsController<T> }): ReactElement | n
     return (
       <Sheet
         open={c.door.open}
-        placement="bottom"
+        present="bottom"
         onOpenChange={(open) => {
           if (!open) c.close()
         }}

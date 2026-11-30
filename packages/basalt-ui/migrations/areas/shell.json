@@ -401,6 +401,43 @@
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
       "since": "next"
+    },
+    {
+      "id": "shell-phone-tab-bar",
+      "kind": "removed",
+      "from": "the phone tab bar: defineNav mobile (tabs, maxTabs, menuMax, moreLabel), a section mobile.tab, an item mobile true | 'tab' | 'more' | 'hidden', <html data-phone-nav>",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "the section bar is the one phone nav: delete the nav-wide mobile object, section tab: true, item mobile 'tab' | 'more' | true and the data-phone-nav attribute; write item mobile false for 'hidden' or false; a section keeps mobile: false | { label, icon }",
+      "verify": "tsc on the defineNav call; grep for data-phone-nav"
+    },
+    {
+      "id": "shell-rail-block",
+      "kind": "renamed",
+      "from": "basalt-ui/shell#SidebarBlock",
+      "to": "basalt-ui/shell#RailBlock",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "the region is the rail"
+    },
+    {
+      "id": "shell-rail-block-collapsed",
+      "kind": "renamed-prop",
+      "from": "a custom rail block mobile: { label, icon }",
+      "to": "collapsed: { label, icon }",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "it names the block on the collapsed rail; the phone draws the whole rail behind More"
+    },
+    {
+      "id": "shell-use-hotkey",
+      "kind": "renamed",
+      "from": "@tanstack/react-hotkeys#useHotkey",
+      "to": "basalt-ui/shell#useHotkey",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "import-boundary refuses the engine import in app code; the signature is the same, and every other key is a defineCommands entry",
+      "verify": "lint"
     }
   ],
   "tokens": {

@@ -40,7 +40,7 @@ function Overlay({
   const onOpenChangeComplete = (open: boolean): void => {
     if (!open) store.remove(entry.id)
   }
-  if (spec.as === 'sheet') {
+  if (spec.present === 'sheet') {
     return (
       <Sheet
         open={entry.open}
@@ -63,6 +63,7 @@ function Overlay({
           description: spec.description,
         })}
         {...(spec.size !== undefined && { size: spec.size })}
+        {...(spec.split === true && { split: true })}
       >
         {body}
       </DialogContent>
@@ -72,7 +73,7 @@ function Overlay({
 
 /**
  * Renders the overlays a registry has open, newest on top: a `dialog` or a `sheet` by the spec's
- * `as`. Mount it once, beside the router, as an explicit child: it is the only part of the overlay
+ * `present`. Mount it once, beside the router, as an explicit child: it is the only part of the overlay
  * system that loads `ui/dialog` and `ui/sheet`. It renders nothing on the server and during
  * hydration, so a stack never mismatches.
  *

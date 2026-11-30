@@ -12,7 +12,7 @@ A page is composed from the shipped frame; each bullet names what holds it.
 ## Shell and nav
 
 - Declare the whole navigation once with `defineNav` and pass it to `AppShell`; a link to an unregistered route, an unknown badge key or a second badge on a row does not compile. [type:NavConfig] [type:NavBadges]
-- Shell extensions are typed data (`GlobalAction`, `SidebarBlock`, `ColumnFooter`), never a node; a second nav column is an item's `sections`, a top nav is `layout="top"`, both from the one `defineNav`. [type:GlobalAction] [type:SidebarBlock] [type:ColumnFooter]
+- Shell extensions are typed data (`GlobalAction`, `RailBlock`, `ColumnFooter`), never a node; a second nav column is an item's `sections`, a top nav is `layout="top"`, both from the one `defineNav`. [type:GlobalAction] [type:RailBlock] [type:ColumnFooter]
 - A route's page returns `Page` as its root, or `SplitPage` with `list` and `detail` as render functions; never a `div`, a fragment or a wrapper: `Page` owns the gutter and the top inset, so a page sets no padding or gap of its own. [lint:page-root] [type:SplitPageProps]
 - A page is named once: by its nav label, or by `PageBar` `title` where there is no shell; never a raw heading, an in-body `h1` included. A record page gives `PageBar` an `identity` (face, subtitle, tags) and never repeats its name in an `EntityTitle` below; its properties are `PropertyList` when edited in place, `Facts` when none is. [lint:primitive-bypass] [type:PageBarProps]
 - A nav or link `search` keeps the keys its route owns; never a literal search object or a store's link search. [lint:router-search]
@@ -55,6 +55,6 @@ not guarded:
 - A section, card or table title is its frame's `title`; never an in-body heading. A page of rows leads with a card of figure, context line and footer; every headline names its base as a signed delta.
 - Date range navigation sits in the `controls` slot, not in `actions`; count and reset active filters with the store.
 - `CardGrid` takes a `min` tier (`narrow`, `regular`, `wide`), never a column count or a width.
-- One `PageBar` per `Page`, one lit attention badge: the dev build asserts both. A shortcut that runs an action is a `defineCommands` entry, one chord per command in an area (`defineCommands` throws on a second; `listed: false` keeps it out of the palette); a key that is no command is `useHotkey` from `@tanstack/react-hotkeys` (optional peer, pinned exact, `target` a ref); never a hand-written `window` `keydown`.
+- One `PageBar` per `Page`, one lit attention badge: the dev build asserts both. A shortcut that runs an action is a `defineCommands` entry, one chord per command in an area (`defineCommands` throws on a second; `listed: false` keeps it out of the palette); a key that is no command is `useHotkey` from `basalt-ui/shell` (`target` a ref); never a hand-written `window` `keydown`.
 - App CSS never targets `data-slot` or a shell class; stylelint `selector-disallowed-list` holds it where configured.
 - Build the router from `routerDefaults` and the template's `_app` layout, never a router factory of your own.

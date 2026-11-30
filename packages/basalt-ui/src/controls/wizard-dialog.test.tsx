@@ -80,7 +80,7 @@ function mount(form: Fake, draft = false) {
   const steps = STEPS(form)
   return render(
     <Dialog defaultOpen>
-      <DialogContent title="New contract" size="split">
+      <DialogContent title="New contract" split>
         <WizardDialog
           form={form}
           steps={steps}

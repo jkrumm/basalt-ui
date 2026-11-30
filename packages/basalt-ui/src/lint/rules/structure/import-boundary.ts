@@ -3,7 +3,7 @@
  * the owned entries. 2.x had these as one hand-copied ban that an `extends` silently replaced; here
  * each route is a form with its own fix token and fixture.
  *
- * Sixteen forms: ten package bans (`scheme-library` reads next-themes, whose `.dark` class no
+ * Seventeen forms: eleven package bans (`scheme-library` reads next-themes, whose `.dark` class no
  * basalt token reads; BasaltProvider owns the scheme), the engine allowlist, direct `useReactTable` (an import, or a
  * re-export of it from a module; `export *` is not read, it names no hook) or a table engine
  * (`@tanstack/table-core`, AG Grid, react-data-grid, MUI X Data Grid, Material React Table), the
@@ -608,6 +608,12 @@ const PACKAGE_BANS: readonly PackageBan[] = [
     fix: 'Use Board from basalt-ui/cards (drag from basalt-ui/ui/sortable-list) or SortableList from basalt-ui/ui/sortable-list',
     next: 'Eject the primitive with basalt-ui eject, then edit the copy',
     allowInEjected: true,
+  },
+  {
+    id: 'hotkeys',
+    packages: ['@tanstack/react-hotkeys', '@tanstack/hotkeys'],
+    fix: "Import useHotkey from basalt-ui/shell; the engine is basalt's, and one copy of its manager lets the open palette hold app keys",
+    next: 'A key that runs an action is a defineCommands entry',
   },
   {
     id: 'cmdk',

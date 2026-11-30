@@ -7,11 +7,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import type { ReactNode } from 'react'
-import type { SidebarBlock } from '../contract'
+import type { RailBlock } from '../contract'
 import type { CoreBlock } from '../core/block-model'
 import { projectRail } from '../core/projector'
 import type { RailBlockRow } from '../core/projector'
-import { RailBlock } from './blocks'
+import { RailBlockView } from './blocks'
 
 afterEach(cleanup)
 beforeEach(() => localStorage.clear())
@@ -19,7 +19,7 @@ beforeEach(() => localStorage.clear())
 const NO_STATE = { activeId: undefined, ancestorIds: new Set<string>() }
 
 /** The projected row for one declared block, exactly as the rail receives it. */
-function rowOf(block: CoreBlock | SidebarBlock): RailBlockRow {
+function rowOf(block: CoreBlock | RailBlock): RailBlockRow {
   const model = projectRail({
     nav: { sections: [] },
     state: NO_STATE,
@@ -31,8 +31,8 @@ function rowOf(block: CoreBlock | SidebarBlock): RailBlockRow {
   return row
 }
 
-const mount = (block: CoreBlock | SidebarBlock): ReturnType<typeof render> =>
-  render(<RailBlock row={rowOf(block)} />)
+const mount = (block: CoreBlock | RailBlock): ReturnType<typeof render> =>
+  render(<RailBlockView row={rowOf(block)} />)
 
 const Glyph = ({ className }: { className?: string }): ReactNode => (
   <svg data-testid="glyph" className={className} />
@@ -157,9 +157,9 @@ describe('rail blocks: rendering per kind', () => {
 
   test('a custom block without a render function renders nothing and warns in dev', () => {
     const warn = spyOn(console, 'warn').mockImplementation(() => {})
-    const { container } = mount({ kind: 'custom', id: 'broken' } as unknown as SidebarBlock)
+    const { container } = mount({ kind: 'custom', id: 'broken' } as unknown as RailBlock)
     expect(container.firstChild).toBeNull()
-    expect(warn.mock.calls[0]?.[0]).toContain('[basalt] RailBlock: custom block "broken"')
+    expect(warn.mock.calls[0]?.[0]).toContain('[basalt] AppShell: custom block "broken"')
     warn.mockRestore()
   })
 })
@@ -300,7 +300,7 @@ describe('rail blocks: rail projection', () => {
     const { container } = mount({
       kind: 'custom',
       id: 'tree',
-      mobile: { label: 'Albums', icon: Glyph },
+      collapsed: { label: 'Albums', icon: Glyph },
       render: () => <span data-testid="node">tree</span>,
     })
     expect(railOf(container)).toBe('icon')
@@ -312,7 +312,7 @@ describe('rail blocks: rail projection', () => {
     mount({
       kind: 'custom',
       id: 'tree',
-      mobile: { label: 'Albums', icon: Glyph },
+      collapsed: { label: 'Albums', icon: Glyph },
       render: () => <span data-testid="node">tree</span>,
     })
     fireEvent.click(screen.getByRole('button', { name: 'Albums' }))
@@ -323,7 +323,7 @@ describe('rail blocks: rail projection', () => {
     const { container } = mount({
       kind: 'custom',
       id: 'tree',
-      mobile: { label: 'Albums', icon: Glyph },
+      collapsed: { label: 'Albums', icon: Glyph },
       rail: 'hidden',
       render: () => <span>tree</span>,
     })

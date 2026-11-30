@@ -366,7 +366,7 @@ export const SURFACES = {
     kind: 'tooling',
     layer: 'ui',
     description:
-      'App shell — AppShell, the CSS-grid frame: header, rail, one scrollport, aside and phone tab bar from one defineNav; defineCommands chords run on TanStack Hotkeys',
+      'App shell — AppShell, the CSS-grid frame: header, rail, one scrollport, aside and phone section bar from one defineNav; defineCommands chords run on TanStack Hotkeys, useHotkey binds a key of the app',
     optionalPeers: [
       '@base-ui/react',
       '@tanstack/react-router',

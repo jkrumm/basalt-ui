@@ -91,7 +91,7 @@ export const emptyWithOnSelect: ReactElement = (
 
 const OVERLAYS = defineOverlays({
   'user:edit': { title: 'Edit', render: (p: { id: string }) => <p>{p.id}</p> },
-  'logs:filter': { title: 'Filter', as: 'sheet', render: () => <p>f</p> },
+  'logs:filter': { title: 'Filter', present: 'sheet', render: () => <p>f</p> },
 })
 
 OVERLAYS.open('user:edit', { id: '1' })

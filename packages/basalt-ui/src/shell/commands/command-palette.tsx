@@ -14,7 +14,6 @@ import { OptionListBody, useListHighlight, useOptionList } from '../../core/list
 import type { ListGroup, ListItems, ListOption } from '../../core/list/options'
 import { PopupFrame } from '../../core/list/popup'
 import { RailControlProvider } from '../parts/grid'
-import { usePhoneNav } from '../parts/mobile/variant'
 import { currentArea } from './area'
 import type { Action } from '../../core/action'
 import { isApplePlatform } from '../../core/chord'
@@ -224,12 +223,10 @@ export function CommandPalette({
   }
   const list = useOptionList({ source: [...toListItems(rows), ...sourceGroups], query: '', open })
   const highlight = useListHighlight()
-  const phoneNav = usePhoneNav()
   const sizeClass = useSizeClass()
   const sheetPresent = useSheetPresent(present)
-  // `present="popup"` keeps the dialog even under a trial phone nav
-  const phoneSheet =
-    present !== 'popup' && (sheetPresent || (phoneNav !== 'tabs' && sizeClass === 'compact'))
+  // The section bar opens search as a sheet on any compact screen; `present="popup"` keeps the dialog.
+  const phoneSheet = present !== 'popup' && (sheetPresent || sizeClass === 'compact')
 
   const body = (
     <div data-slot="command-palette" onKeyDownCapture={onKeyDownCapture}>

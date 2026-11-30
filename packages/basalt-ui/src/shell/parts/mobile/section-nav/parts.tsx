@@ -1,5 +1,5 @@
 /**
- * The small pieces the section bar and its drawer draw: the More glyph the shell owns, a section's glyph with a
+ * The small pieces the section bar and its tray draw: the More glyph the shell owns, a section's glyph with a
  * monogram fallback, and the count badge on an icon.
  */
 import type { ReactElement } from 'react'
@@ -10,7 +10,7 @@ import { isLit } from '../../../core/badges'
 import type { NavBadge } from '../../../core/types'
 import { RAIL_TEXT, monogramOf } from '../../rail-text'
 
-/** The section bar's own strings, English until the shell's message keys land (see `MOBILE_TEXT`). */
+/** The section bar's own strings, English until the shell's message keys land. */
 export const VARIANT_TEXT = {
   more: 'More',
   search: RAIL_TEXT.search,

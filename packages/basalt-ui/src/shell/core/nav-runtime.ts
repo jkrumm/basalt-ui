@@ -3,7 +3,7 @@
  * `basalt-ui/shell`.
  *
  * The projector never reads a router. It reads the declared nav and the active state through this
- * interface, so the rail, the tab bar and the header are unit-testable with no router, no React
+ * interface, so the rail, the section bar and the header are unit-testable with no router, no React
  * and no DOM. The frame (`AppShell`) builds the production runtime from the router's location and
  * the active resolver of `src/router/nav`, injected as `resolve`; a test builds the double and sets
  * the active item by hand.

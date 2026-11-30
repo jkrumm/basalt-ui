@@ -238,9 +238,9 @@ function ProgressBlock({
   )
 }
 
-/** What a custom block carries at runtime: the frozen `SidebarBlock` has it, `CoreBlock` omits it. */
+/** What a custom block carries at runtime: the frozen `RailBlock` has it, `CoreBlock` omits it. */
 type CustomBlockShape = {
-  mobile?: { label: string; icon: IconComponent }
+  collapsed?: { label: string; icon: IconComponent }
   render?: (box: ShellBox) => ReactNode
 }
 
@@ -255,13 +255,13 @@ function CustomBlock({ row }: { row: RailBlockRow }): ReactElement | null {
   if (block.render === undefined) {
     if (process.env.NODE_ENV !== 'production') {
       // eslint-disable-next-line no-console -- dev-only diagnostic
-      console.warn(`[basalt] RailBlock: custom block "${row.id}" has no render function.`)
+      console.warn(`[basalt] AppShell: custom block "${row.id}" has no render function.`)
     }
     return null
   }
   const box: ShellBox = { height: BLOCK_BOX_HEIGHT, sizeClass }
-  const Icon = row.rail === 'icon' ? block.mobile?.icon : undefined
-  const label = block.mobile?.label
+  const Icon = row.rail === 'icon' ? block.collapsed?.icon : undefined
+  const label = block.collapsed?.label
   const named = Icon !== undefined && label !== undefined
   return (
     <div
@@ -285,7 +285,7 @@ function CustomBlock({ row }: { row: RailBlockRow }): ReactElement | null {
 }
 
 /** One block, whichever kind it is. The rail places it; this decides only the paint. */
-export function RailBlock({ row }: { row: RailBlockRow }): ReactElement | null {
+export function RailBlockView({ row }: { row: RailBlockRow }): ReactElement | null {
   const { block } = row
   if (block.kind === 'list') return <ListBlock row={row} block={block} />
   if (block.kind === 'progress') return <ProgressBlock row={row} block={block} />

@@ -64,7 +64,7 @@ export type ShellGeometry = {
   railState: 'expanded' | 'collapsed' | null
   navRows: { box: Box }[]
   footerRows: { name: string; box: Box }[]
-  tabBar: Box | null
+  phoneBar: Box | null
   /** Elements whose content is clipped inside the header or the rail, or that leave the viewport. */
   clipped: { slot: string; text: string; reason: string }[]
   native: NativeGeometry | null
@@ -105,7 +105,7 @@ export function measureShell(): ShellGeometry {
     header !== null && surface !== null && surface.contains(header)
       ? surface.getBoundingClientRect().top + surface.clientTop
       : 0
-  const tabBar = slotOf('shell-tab-bar')
+  const phoneBar = slotOf('shell-phone-bar')
   const footer = slotOf('shell-rail-footer')
   const viewport = { width: document.documentElement.clientWidth, height: window.innerHeight }
 
@@ -131,7 +131,7 @@ export function measureShell(): ShellGeometry {
   const clipped: ShellGeometry['clipped'] = []
   const describe = (el: Element): string =>
     el.closest('[data-slot]')?.getAttribute('data-slot') ?? el.tagName.toLowerCase()
-  for (const scope of [header, rail, tabBar]) {
+  for (const scope of [header, rail, phoneBar]) {
     if (scope === null || !shown(scope)) continue
     for (const el of [scope, ...scope.querySelectorAll('*')]) {
       if (el instanceof SVGElement || !shown(el)) continue
@@ -214,7 +214,7 @@ export function measureShell(): ShellGeometry {
           : 'collapsed',
     navRows,
     footerRows,
-    tabBar: tabBar === null || !shown(tabBar) ? null : box(tabBar),
+    phoneBar: phoneBar === null || !shown(phoneBar) ? null : box(phoneBar),
     clipped,
     native,
   }
@@ -261,8 +261,10 @@ export function judgeShell(g: ShellGeometry, tolerance = 1): string[] {
     broken.push(`${item.slot} "${item.text}" clipped: ${item.reason}`)
   }
 
-  if (g.tabBar !== null && g.tabBar.bottom > g.viewport.height + tolerance) {
-    broken.push(`tab bar bottom ${round(g.tabBar.bottom)} is below the window ${g.viewport.height}`)
+  if (g.phoneBar !== null && g.phoneBar.bottom > g.viewport.height + tolerance) {
+    broken.push(
+      `section bar bottom ${round(g.phoneBar.bottom)} is below the window ${g.viewport.height}`,
+    )
   }
 
   const { rail } = g
@@ -404,7 +406,7 @@ async function stableReading(page: ShellInvariantsPage): Promise<ShellGeometry> 
  * Asserts the frame's geometry rules in each requested rail state at the page's current viewport:
  * footer rows inside the rail with a bottom inset of at least its horizontal padding, on the nav's
  * row height and pitch; nav rows evenly spaced within a section; one header height equal to `--basalt-shell-header-h`; nothing clipped or past the window;
- * the document never scrolling. On a phone the rail is absent and the tab bar stands in. The `native`
+ * the document never scrolling. On a phone the rail is absent and the section bar stands in. The `native`
  * state also holds the window chrome: a 52 px header whose first 80 px stay free, one deep drag
  * region on the header alone and every control in it `no-drag`. Throws one error listing every
  * broken rule.

@@ -3,11 +3,10 @@
  * Ported from 2.x `src/shell/sidebar-block-model.ts`.
  *
  * Pure for the same reason the projector is: the rail decides where a block renders and what the
- * collapsed rail keeps, and the phone projection turns blocks into More rows that pick `menu`
- * against `sheet`. A default re-derived per call site is how a count and a renderer drift apart.
+ * collapsed rail keeps. A default re-derived per call site is how a count and a renderer drift apart.
  *
  * Blocks are declared data, never a `ReactNode` slot (law C13). `CoreBlock` is a superset of the
- * frozen `SidebarBlock` of `src/shell/contract.ts`: it adds the `list` kind the concept names
+ * frozen `RailBlock` of `src/shell/contract.ts`: it adds the `list` kind the concept names
  * (section 1 row "Rail and blocks") and the optional defaults below, and every contract block is a
  * valid `CoreBlock` (pinned in `types.type-guard.test.ts`).
  */
@@ -47,8 +46,6 @@ export type CoreListBlock = {
   collapsible?: boolean
   /** @default 'dot' when `count` and `icon` are set, `'hidden'` otherwise */
   rail?: 'dot' | 'hidden'
-  /** @default 'more' */
-  mobile?: 'more' | 'hidden'
 }
 
 /** A pinned status row ("Quota 70 %"). `value` is a fraction, 0 to 1. */
@@ -62,23 +59,20 @@ export type CoreProgressBlock = {
   placement?: 'bottom'
   /** A ring on the rail footer. @default 'ring' */
   rail?: 'ring' | 'hidden'
-  /** @default 'hidden' */
-  mobile?: 'more' | 'hidden'
 }
 
 /**
  * Arbitrary content no set of rows expresses (a tree, a filter panel), rendered into a box. Its
- * `mobile` pair is what names it wherever it shrinks to one control: a More row on the phone and
- * an icon (opening the content in a popover) on the collapsed rail. Without it the block is
- * desktop-only and leaves the collapsed rail.
+ * `collapsed` pair names it where the rail is too narrow to draw it: an icon that opens the content
+ * in a popover. Without it the block leaves the collapsed rail.
  */
 export type CoreCustomBlock = {
   kind: 'custom'
   id: string
-  mobile?: { label: string; icon: IconComponent }
+  collapsed?: { label: string; icon: IconComponent }
   /** @default 'nav' */
   placement?: 'nav' | 'bottom'
-  /** @default 'icon' when `mobile` is set, `'hidden'` otherwise */
+  /** @default 'icon' when `collapsed` is set, `'hidden'` otherwise */
   rail?: 'icon' | 'hidden'
 }
 
@@ -98,36 +92,12 @@ export function blockPlacement(block: CoreBlock): 'nav' | 'bottom' {
  */
 export function blockRail(block: CoreBlock): 'dot' | 'ring' | 'icon' | 'hidden' {
   if (block.kind === 'custom') {
-    if (block.mobile === undefined) return 'hidden'
+    if (block.collapsed === undefined) return 'hidden'
     return block.rail ?? 'icon'
   }
   if (block.kind === 'progress') return block.rail ?? 'ring'
   if (block.icon === undefined || block.count === undefined) return 'hidden'
   return block.rail ?? 'dot'
-}
-
-/**
- * The phone form. A list is reachable from More by default: below `medium` there is no rail, so a
- * hidden list is unreachable, not merely unshown. Progress is ambient status and stays hidden
- * unless asked; a custom block projects to the phone when it is named.
- */
-export function blockMobile(block: CoreBlock): 'more' | 'hidden' {
-  if (block.kind === 'custom') return block.mobile === undefined ? 'hidden' : 'more'
-  if (block.kind === 'progress') return block.mobile ?? 'hidden'
-  return block.mobile ?? 'more'
-}
-
-/**
- * The blocks that become a More row, in declaration order. ONE row per block, never one per item:
- * a list projects to a single row that opens its items. An empty list is no row (it would open a
- * sheet with nothing in it).
- */
-export function blockMoreRows<B extends CoreBlock>(blocks: readonly B[] | undefined): B[] {
-  if (blocks === undefined) return []
-  return blocks.filter((block) => {
-    if (blockMobile(block) !== 'more') return false
-    return block.kind !== 'list' || block.items.length > 0
-  })
 }
 
 /** Rows a list block paints, honouring `max`; "Show more" reveals the rest. */

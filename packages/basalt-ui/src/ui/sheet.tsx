@@ -25,13 +25,16 @@ import { ControlScopeProvider } from '../core/control-scope'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
 import { persisted } from '../core/persisted'
+import { SheetToolsContext } from '../core/sheet-tools'
 import type { ControlHandle } from '../core/ports'
 import { buttonVariants } from './button'
+import type { DialogAction } from './dialog'
+import { headerActions } from './header-actions'
 
 /** A layout effect where there is a layout (the browser), a plain effect on the server: a primitive imports nothing from `common/`, so `eject` can seed it alone. */
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-type Placement = 'bottom' | 'right' | 'auto'
+type Present = 'bottom' | 'right' | 'auto'
 type Swipe = 'down' | 'right'
 
 /**
@@ -55,7 +58,7 @@ type Fit = 'unknown' | 'fits' | 'taller'
  * page live, and where the content reports whether it is taller than that first snap.
  */
 type SheetFrame = {
-  placement: Placement
+  present: Present
   snapped: boolean
   first: number | null
   modeless: boolean
@@ -63,7 +66,7 @@ type SheetFrame = {
 }
 
 const FrameContext = createContext<SheetFrame>({
-  placement: 'auto',
+  present: 'auto',
   snapped: false,
   first: null,
   modeless: false,
@@ -112,19 +115,19 @@ const BOTTOM = `mt-auto max-h-[90dvh] w-full rounded-t-card ${BOTTOM_INSET} tran
  * the result. The axis is set on `Sheet`, not on the content.
  *
  * @example
- * sheetContentVariants({ placement: 'right' }) // class string for a hand-built popup
+ * sheetContentVariants({ present: 'right' }) // class string for a hand-built popup
  */
 export const sheetContentVariants = cva(
   'relative flex flex-col overflow-hidden bg-popover text-foreground shadow-overlay outline-none transition-transform duration-slow ease-standard data-swiping:transition-none motion-reduce:transition-none',
   {
     variants: {
-      placement: {
+      present: {
         bottom: BOTTOM,
         right: `ml-auto h-full w-90 max-w-full ${RIGHT_INSET} translate-x-[var(--drawer-swipe-movement-x,0px)] data-starting-style:translate-x-full data-ending-style:translate-x-full`,
         auto: BOTTOM,
       },
     },
-    defaultVariants: { placement: 'auto' },
+    defaultVariants: { present: 'auto' },
   },
 )
 
@@ -152,7 +155,7 @@ type SheetBase = Omit<
   'swipeDirection' | 'snapPoints' | 'snapPoint' | 'defaultSnapPoint' | 'onSnapPointChange'
 > & {
   /** The edge it opens from. `auto` is the bottom on a phone and the right edge from 840 px. */
-  placement?: Placement
+  present?: Present
   /**
    * Where a bottom sheet rests besides its content height, smallest first: `['half', 'full']` opens
    * at half the viewport and drags to 90 %; a drag down from the lowest point dismisses. Content that
@@ -186,8 +189,8 @@ export type SheetContentProps = Layout<Omit<BaseDrawer.Popup.Props, 'title'>> & 
   title: ReactNode
   /** A short mono tag before the title (`#12`). */
   tag?: string | undefined
-  /** Controls drawn in the header before the close button: a record's previous and next, a link. */
-  actions?: ReactNode
+  /** Icon actions in the header between the title and the close, at most four. Not rendered with `plain`. */
+  actions?: readonly DialogAction[]
   /** A band under the scrolling body for a form's actions. */
   footer?: ReactNode
   /**
@@ -216,7 +219,7 @@ const readWide = (): boolean => window.matchMedia(WIDE).matches
 const serverWide = (): boolean => false
 
 /**
- * A panel beside the page on Base UI Drawer: edit a record without leaving it. `placement="auto"`
+ * A panel beside the page on Base UI Drawer: edit a record without leaving it. `present="auto"`
  * moves it with the width: one media query read picks the edge and the swipe-to-dismiss axis, and
  * it reads as narrow on the server and during hydration, so server and client markup never differ.
  * Open state stays with the caller or the trigger, or binds to a handle: `state` is a boolean field
@@ -284,14 +287,14 @@ function useOpensFromClosed(open: boolean | undefined): boolean | undefined {
 }
 
 function PlainSheet({
-  placement = 'auto',
+  present = 'auto',
   snapPoints,
   modeless = false,
   open,
   ...props
 }: SheetBase): ReactElement {
   const wide = useSyncExternalStore(subscribeWide, readWide, serverWide)
-  const resolved: Placement = placement === 'auto' ? (wide ? 'right' : 'bottom') : placement
+  const resolved: Present = present === 'auto' ? (wide ? 'right' : 'bottom') : present
   const swipe: Swipe = resolved === 'right' ? 'right' : 'down'
   const wanted = resolved !== 'right' && snapPoints !== undefined && snapPoints.length > 0
   const shown = useOpensFromClosed(open)
@@ -299,7 +302,7 @@ function PlainSheet({
   // Snap points come only with content taller than the first one: content that fits opens at its own height.
   const snapped = wanted && fit === 'taller'
   const frame: SheetFrame = {
-    placement: resolved,
+    present: resolved,
     snapped,
     first: wanted ? SNAP_FRACTION[snapPoints[0]!] : null,
     modeless,
@@ -388,8 +391,8 @@ function SheetFrame({
   children,
   ...props
 }: SheetFrameProps): ReactElement {
-  const { placement, snapped, first, modeless, report } = useContext(FrameContext)
-  const right = placement === 'right'
+  const { present, snapped, first, modeless, report } = useContext(FrameContext)
+  const right = present === 'right'
   return (
     <ControlScopeProvider value={null}>
       <BaseDrawer.VirtualKeyboardProvider>
@@ -413,7 +416,7 @@ function SheetFrame({
               data-slot="sheet-content"
               style={style}
               className={cn(
-                sheetContentVariants({ placement }),
+                sheetContentVariants({ present }),
                 snapped &&
                   'h-[90dvh] max-h-none pb-[calc(env(safe-area-inset-bottom)+var(--drawer-snap-point-offset,0px))] translate-y-[calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))]',
                 modeless && 'pointer-events-auto',
@@ -455,11 +458,14 @@ export function SheetContent({
   children,
   ...props
 }: SheetContentProps): ReactElement {
-  const { placement } = useContext(FrameContext)
+  const { present } = useContext(FrameContext)
+  const tools = useContext(SheetToolsContext)
   const t = useMessages(dialogs)
   const popup = useRef<HTMLDivElement | null>(null)
   const width = usePanelWidth({ store: sheetWidth(), name: 'sheet', min: SHEET_MIN })
-  const right = placement === 'right'
+  const right = present === 'right'
+  const typed = actions === undefined || actions.length === 0 ? null : headerActions(actions)
+  const extras = tools !== null && tools !== undefined && tools !== false
   const sized: CSSProperties | undefined = right
     ? { maxWidth: SHEET_MAX, ...(width.width !== null && { width: `${width.width}px` }) }
     : undefined
@@ -485,40 +491,44 @@ export function SheetContent({
         )
       }
     >
-      <BaseDrawer.Content className="flex min-h-0 flex-1 flex-col">
-        {plain === true ? (
-          <>
-            <SheetTitle className="sr-only">{title}</SheetTitle>
-            {children}
-          </>
-        ) : (
-          <>
-            <header data-panel="header" className={PANEL_HEADER}>
-              {tag !== undefined && <span className={PANEL_TAG}>{tag}</span>}
-              <SheetTitle className={PANEL_TITLE}>{title}</SheetTitle>
-              <div className="flex shrink-0 items-center gap-1">
-                {actions}
-                {actions !== undefined && actions !== null && (
-                  <span aria-hidden="true" className={PANEL_DIVIDER} />
-                )}
-                <SheetClose data-panel="close" />
-              </div>
-            </header>
-            {/* A native scroll, so the sheet renders only its own slots. */}
-            <div
-              data-panel="body"
-              className={cn(PANEL_BODY, 'flex flex-col gap-4 overflow-y-auto')}
-            >
+      {/* The tools are this sheet's alone: a sheet or a menu inside it starts with none. */}
+      <SheetToolsContext value={null}>
+        <BaseDrawer.Content className="flex min-h-0 flex-1 flex-col">
+          {plain === true ? (
+            <>
+              <SheetTitle className="sr-only">{title}</SheetTitle>
               {children}
-            </div>
-            {footer !== undefined && footer !== null && footer !== false && (
-              <div data-panel="footer" className={PANEL_FOOTER}>
-                {footer}
+            </>
+          ) : (
+            <>
+              <header data-panel="header" className={PANEL_HEADER}>
+                {tag !== undefined && <span className={PANEL_TAG}>{tag}</span>}
+                <SheetTitle className={PANEL_TITLE}>{title}</SheetTitle>
+                <div className="flex shrink-0 items-center gap-1">
+                  {tools}
+                  {typed}
+                  {(extras || typed !== null) && (
+                    <span aria-hidden="true" className={PANEL_DIVIDER} />
+                  )}
+                  <SheetClose data-panel="close" />
+                </div>
+              </header>
+              {/* A native scroll, so the sheet renders only its own slots. */}
+              <div
+                data-panel="body"
+                className={cn(PANEL_BODY, 'flex flex-col gap-4 overflow-y-auto')}
+              >
+                {children}
               </div>
-            )}
-          </>
-        )}
-      </BaseDrawer.Content>
+              {footer !== undefined && footer !== null && footer !== false && (
+                <div data-panel="footer" className={PANEL_FOOTER}>
+                  {footer}
+                </div>
+              )}
+            </>
+          )}
+        </BaseDrawer.Content>
+      </SheetToolsContext>
     </SheetFrame>
   )
 }

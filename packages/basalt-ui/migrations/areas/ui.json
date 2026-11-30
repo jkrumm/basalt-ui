@@ -1479,6 +1479,40 @@
       "kind": "map",
       "from": "--mantine-color-body",
       "to": "var(--basalt-canvas), or the bg-background class"
+    },
+    {
+      "id": "ui-sheet-actions-typed",
+      "kind": "rewrite",
+      "from": "SheetContent actions as a ReactNode",
+      "to": "SheetContent actions: readonly DialogAction[]",
+      "profiles": ["parts", "app"],
+      "verify": "tsc: a node is not assignable to readonly DialogAction[]",
+      "example": {
+        "before": "<SheetContent title=\"Run\" actions={<Button aria-label=\"Delete\" onClick={remove}><Trash2 /></Button>}>…</SheetContent>",
+        "after": "<SheetContent title=\"Run\" actions={[{ label: 'Delete', icon: Trash2, tone: 'danger', onClick: remove }]}>…</SheetContent>"
+      },
+      "note": "at most four icon actions, as DialogContent; a control that is no icon button moves into the body or the footer"
+    },
+    {
+      "id": "ui-dialog-split",
+      "kind": "rewrite",
+      "from": "DialogContent size=\"split\", dialogContentVariants({ size: 'split' })",
+      "to": "DialogContent split",
+      "profiles": ["parts", "app"],
+      "verify": "tsc: 'split' is not assignable to a dialog size",
+      "example": {
+        "before": "<DialogContent title=\"New contract\" size=\"split\">…</DialogContent>",
+        "after": "<DialogContent title=\"New contract\" split>…</DialogContent>"
+      }
+    },
+    {
+      "id": "ui-sheet-present",
+      "kind": "renamed-prop",
+      "from": "Sheet placement, sheetContentVariants({ placement })",
+      "to": "Sheet present, sheetContentVariants({ present })",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the values are unchanged (auto, bottom, right); one word for how a panel presents"
     }
   ],
   "tokens": {

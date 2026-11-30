@@ -5,12 +5,13 @@
  * its own, so a row tap always lands somewhere and a column a tier hides is reachable. Under an
  * `AppShell` it is a `Peek` (non-modal, presented as a side panel, a window, the page, a short drawer
  * or a corner panel, with previous and next through the table's rows, remembered per table;
- * `detailPresent` picks the first); on a phone and without a shell it is a sheet, a short drawer for
- * `detailPresent` `drawer` or `corner`. Both ask before they drop unsaved edits in the record.
+ * `detailDefaultPresent` picks the first); on a phone and without a shell it is a sheet, a short drawer for
+ * `detailDefaultPresent` `drawer` or `corner`. Both ask before they drop unsaved edits in the record.
  */
 import { useContext, useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { LeaveGuardContext } from '../../core/leave-guard'
+import { SheetToolsContext } from '../../core/sheet-tools'
 import type { DetailEntry, DetailHost } from '../../core/ports'
 import { LeaveConfirm } from '../../page/leave-confirm'
 import { DetailHostContext, PageHostContext } from '../../page/page'
@@ -91,7 +92,9 @@ export function useDetailHost<T>(
       <LeaveGuardContext value={guard}>
         <Peek
           kind={model.id}
-          {...(model.detailPresent !== undefined && { defaultPresent: model.detailPresent })}
+          {...(model.detailDefaultPresent !== undefined && {
+            defaultPresent: model.detailDefaultPresent,
+          })}
           title={model.titleOf(entry)}
           {...(records !== undefined && { records })}
           onClose={close}
@@ -101,7 +104,7 @@ export function useDetailHost<T>(
       </LeaveGuardContext>
     )
   }
-  const drawer = model.detailPresent === 'drawer' || model.detailPresent === 'corner'
+  const drawer = model.detailDefaultPresent === 'drawer' || model.detailDefaultPresent === 'corner'
   const steps =
     records === undefined
       ? undefined
@@ -116,7 +119,7 @@ export function useDetailHost<T>(
         key={generation}
         open={entry !== null}
         {...(drawer && {
-          placement: 'bottom',
+          present: 'bottom',
           modeless: true,
           snapPoints: ['third', 'full'] as const,
         })}
@@ -125,12 +128,11 @@ export function useDetailHost<T>(
           painted.current = open
         }}
       >
-        <SheetContent
-          title={entry === null ? '' : model.titleOf(entry)}
-          actions={steps === undefined ? undefined : <PanelSteps records={steps} />}
-        >
-          {entry === null ? null : model.bodyOf(entry, BOX)}
-        </SheetContent>
+        <SheetToolsContext value={steps === undefined ? null : <PanelSteps records={steps} />}>
+          <SheetContent title={entry === null ? '' : model.titleOf(entry)}>
+            {entry === null ? null : model.bodyOf(entry, BOX)}
+          </SheetContent>
+        </SheetToolsContext>
       </Sheet>
       {(entry !== null || kind !== 'own') && <LeaveConfirm guard={guard} />}
     </LeaveGuardContext>

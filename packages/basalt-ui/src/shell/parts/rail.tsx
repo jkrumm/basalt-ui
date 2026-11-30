@@ -13,13 +13,7 @@
  */
 import { useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
-import type {
-  Account,
-  SettingsConfig,
-  ShellBrand,
-  SidebarBlock,
-  WorkspaceSwitcher,
-} from '../contract'
+import type { Account, SettingsConfig, ShellBrand, RailBlock, WorkspaceSwitcher } from '../contract'
 import type { NavRuntime } from '../core/nav-runtime'
 import { createRailProjector } from '../core/projector'
 import type { RailBlockRow } from '../core/projector'
@@ -27,7 +21,7 @@ import type { BadgeMap, CoreNavConfig } from '../core/types'
 import type { CoreBlock } from '../core/block-model'
 import { SHELL_TEXT } from './a11y'
 import { RailAccount } from './account'
-import { RailBlock } from './blocks'
+import { RailBlockView } from './blocks'
 import { Button } from '../../ui/button'
 import { Tooltip } from '../../ui/tooltip'
 import { useRailControl } from './grid'
@@ -44,7 +38,7 @@ export type RailProps = {
   runtime: NavRuntime
   brand: ShellBrand
   badges: BadgeMap | undefined
-  blocks: readonly SidebarBlock[]
+  blocks: readonly RailBlock[]
   settings: SettingsConfig | undefined
   account: Account | undefined
   search: { onOpen: () => void } | undefined
@@ -140,13 +134,13 @@ export function Rail({
           <RailSectionView key={section.id} section={section} first={index === 0} />
         ))}
         {model.blocks.nav.map((row) => (
-          <RailBlock key={row.id} row={row} />
+          <RailBlockView key={row.id} row={row} />
         ))}
       </div>
       {hasFooter && (
         <div data-slot="shell-rail-footer" className="flex flex-col gap-px px-1.5 pt-3 pb-2.5">
           {model.blocks.bottom.map((row) => (
-            <RailBlock key={row.id} row={row} />
+            <RailBlockView key={row.id} row={row} />
           ))}
           {model.pinned.map((row) => (
             <RailRowView key={row.id} row={row} />
