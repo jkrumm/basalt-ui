@@ -3,7 +3,7 @@
  *
  * The whole navigation is ONE typed definition (`demo/nav-model.tsx`), handed to `AppShell nav={NAV}`.
  * The shell matches every destination against the live router for `active` and projects the one
- * declaration onto the rail, the phone tab bar, the breadcrumb and the document title.
+ * declaration onto the rail, the phone section bar, the breadcrumb and the document title.
  *
  * `/sign-in` and `/register` (`auth/stub.ts`) render bare, outside the shell.
  *

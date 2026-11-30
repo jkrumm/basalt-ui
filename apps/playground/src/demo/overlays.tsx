@@ -12,7 +12,7 @@ import type { Deploy } from './deploys'
 export const OVERLAYS = defineOverlays({
   'deploy:steps': {
     title: 'Deploy steps',
-    as: 'sheet',
+    present: 'sheet',
     render: ({ deploy }: { deploy: Deploy }) => (
       <StepRail label={`Steps of ${deploy.service} ${deploy.version}`} steps={stepsOf(deploy)} />
     ),

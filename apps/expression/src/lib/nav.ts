@@ -19,7 +19,6 @@ export const NAV = defineNav({
           id: 'home',
           label: 'Scenarios',
           icon: ListTree,
-          mobile: 'tab',
           link: linkOptions({ to: '/scenarios' }),
         },
       ],
