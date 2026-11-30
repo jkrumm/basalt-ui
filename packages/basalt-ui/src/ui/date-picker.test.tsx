@@ -7,12 +7,31 @@
  * today a neutral ring, never the brand.
  */
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  setSystemTime,
+  test,
+} from 'bun:test'
 import { DatePicker, DateRangePicker, datePickerParts } from './date-picker'
 import type { CalendarRange } from './date-picker'
 import type { CalendarDate } from '../core/format'
 
 const ZONES = ['America/Los_Angeles', 'Asia/Tokyo', 'UTC'] as const
+
+// A picker without a value opens on the current month, and no prop sets it: pin the clock, or the
+// November days these tests click are gone once any zone reaches December. Noon UTC is the same day
+// in all three zones.
+beforeAll(() => {
+  setSystemTime(new Date('2026-11-12T12:00:00Z'))
+})
+afterAll(() => {
+  setSystemTime()
+})
 
 const original = process.env.TZ
 afterEach(() => {
