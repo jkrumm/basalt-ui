@@ -1146,6 +1146,7 @@
     },
     {
       "id": "ui-meter-sentence",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/ui/meter#Meter.label",
       "to": "sentence",
@@ -1155,6 +1156,7 @@
     },
     {
       "id": "ui-ring-sentence",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/ui/progress#Ring.aria-label",
       "to": "sentence",
