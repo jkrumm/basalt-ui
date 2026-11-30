@@ -32,9 +32,12 @@ function memory(o: { enumerable?: boolean } = {}): Memory {
   return store
 }
 
-/** There is no "unset"; delegating to the live `window.localStorage` per call is the default again. */
+/**
+ * There is no "unset"; delegating to the live `window.localStorage` per call is the default again. It
+ * enumerates like the default, or `clearOwner` in a later test file of the same process finds no keys.
+ */
 function restoreDefault(): void {
-  persisted.setStorage({
+  const live: StorageLike = {
     getItem: (k) => window.localStorage.getItem(k),
     setItem: (k, v) => window.localStorage.setItem(k, v),
     removeItem: (k) => window.localStorage.removeItem(k),
@@ -43,7 +46,10 @@ function restoreDefault(): void {
       window.addEventListener('storage', handler)
       return () => window.removeEventListener('storage', handler)
     },
-  })
+  }
+  Object.defineProperty(live, 'length', { get: () => window.localStorage.length })
+  Object.assign(live, { key: (i: number) => window.localStorage.key(i) })
+  persisted.setStorage(live)
 }
 
 beforeEach(() => localStorage.clear())
