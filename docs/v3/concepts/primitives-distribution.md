@@ -133,12 +133,11 @@ interface Manifest {
     }
   >
 }
-// .basalt/budget.json. `eject` writes it only through --raise; `migrate` sets adopted and profileFloor once
+// .basalt/budget.json. `eject` writes it only through --raise; `migrate` sets adopted and profileFloor once.
+// Waivers and seams have no ceiling: `lint --stats` writes them to .basalt/record.txt
 interface Budget {
   ejects: number
   adopted: number
-  waivers: number
-  escapes: number
   profileFloor: Profile
   raises: { field: string; from: unknown; to: unknown; consumer: string }[]
 }
