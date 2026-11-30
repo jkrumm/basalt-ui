@@ -52,29 +52,29 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   card: 16750, // 16593 B with the one InfoHint (Issue 3755); 15956 B (Issue 3649): the frame head's card menu takes the standard items; 15500 B before: 10004 B; 10100 -> 15500 (Issue 3650): 15220 B measured, CardBand is the one frame head (badge, facts, actions, menu)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
-  combobox: 97400, // 97400 B with the sheet's typed header actions drawn by Button (Issue 3754); 96900 B with the record drawer and the one-motion sheet (Issue 3297); 58535 B; 68024 B with the list engine (Issue 3102); 95909 B with the sheet chunk (Issue 3207)
+  combobox: 99800, // 99681 B with the dirty-form guard (Issue 3745); 97400 B with the sheet's typed header actions drawn by Button (Issue 3754); 96900 B with the record drawer and the one-motion sheet (Issue 3297); 58535 B; 68024 B with the list engine (Issue 3102); 95909 B with the sheet chunk (Issue 3207)
   'control-group': 6000, // 5672 B
   'copy-button': 12000, // 10982 B, the message catalog for its name
-  'date-picker': 98300, // 98300 B with the sheet's typed header actions drawn by Button (Issue 3754); 98116 B with the Issue 3734 sign-out registry; 98100 B with the record drawer and the one-motion sheet (Issue 3297); 69556 B; 97325 B with the sheet chunk (Issue 3207)
-  dialog: 32200, // 30378 B; 32119 B with the sheet chunk (Issue 3207)
+  'date-picker': 100600, // 100539 B with the dirty-form guard (Issue 3745); 98300 B with the sheet's typed header actions drawn by Button (Issue 3754); 98116 B with the Issue 3734 sign-out registry; 98100 B with the record drawer and the one-motion sheet (Issue 3297); 69556 B; 97325 B with the sheet chunk (Issue 3207)
+  dialog: 33500, // 33359 B with the dirty-form guard (Issue 3745); 30378 B; 32119 B with the sheet chunk (Issue 3207)
   field: 15000, // 13972 B
   input: 10000, // 9326 B
   kbd: 5500, // 5000 B
-  menu: 89000, // 89000 B with the sheet's typed header actions drawn by Button (Issue 3754); 88400 B with the record drawer and the one-motion sheet (Issue 3297); 59304 B; 87416 B with the sheet chunk (Issue 3207)
+  menu: 91400, // 91284 B with the dirty-form guard (Issue 3745); 89000 B with the sheet's typed header actions drawn by Button (Issue 3754); 88400 B with the record drawer and the one-motion sheet (Issue 3297); 59304 B; 87416 B with the sheet chunk (Issue 3207)
   // 10500 -> 12100 (Issue 3614): 12026 B measured, +~1.5 KB gz: the target tick, the segments and parts forms and their share of the focus store.
   meter: 12100, // 12026 B
   num: 7000, // 6236 B
   'number-field': 18000, // 16912 B
   'password-input': 14000, // 12984 B, the message catalog for the reveal button's name
-  popover: 73700, // 73700 B with the sheet's typed header actions drawn by Button (Issue 3754); 73000 B with the record drawer and the one-motion sheet (Issue 3297); 44567 B; 72062 B with the sheet chunk (Issue 3207)
+  popover: 76100, // 75956 B with the dirty-form guard (Issue 3745); 73700 B with the sheet's typed header actions drawn by Button (Issue 3754); 73000 B with the record drawer and the one-motion sheet (Issue 3297); 44567 B; 72062 B with the sheet chunk (Issue 3207)
   progress: 10500, // 9676 B
   'radio-group': 18500, // 17153 B
   resizable: 23500, // 22370 B, react-resizable-panels bundled
   'scroll-area': 6000, // 5254 B
   segmented: 15000, // 14087 B
-  select: 100900, // 100900 B with the sheet's typed header actions drawn by Button (Issue 3754); 100319 B with the Issue 3734 sign-out registry; 100300 B with the record drawer and the one-motion sheet (Issue 3297); 51614 B; 71719 B with the list engine and the searchable list on Base UI Combobox (Issue 3102); 99459 B with the sheet chunk (Issue 3207)
+  select: 103200, // 103149 B with the dirty-form guard (Issue 3745); 100900 B with the sheet's typed header actions drawn by Button (Issue 3754); 100319 B with the Issue 3734 sign-out registry; 100300 B with the record drawer and the one-motion sheet (Issue 3297); 51614 B; 71719 B with the list engine and the searchable list on Base UI Combobox (Issue 3102); 99459 B with the sheet chunk (Issue 3207)
   separator: 7500, // 6767 B
-  sheet: 49200, // 49200 B with the sheet's typed header actions drawn by Button (Issue 3754); 48500 B with the record drawer and the one-motion sheet (Issue 3297); 47748 B with Base UI's VirtualKeyboardProvider, a grabber and snap points (Issue 3206); 45300 B before; 41473 B; 45114 B with the panel header, the scrolling body, the footer band and the width handle (Issue 2939)
+  sheet: 51600, // 51503 B with the dirty-form guard (Issue 3745); 49200 B with the sheet's typed header actions drawn by Button (Issue 3754); 48500 B with the record drawer and the one-motion sheet (Issue 3297); 47748 B with Base UI's VirtualKeyboardProvider, a grabber and snap points (Issue 3206); 45300 B before; 41473 B; 45114 B with the panel header, the scrolling body, the footer band and the width handle (Issue 2939)
   skeleton: 7000, // 6522 B
   slider: 21000, // 19636 B
   'sortable-list': 18000, // 16970 B with the drag engine it loads on first registration
@@ -114,7 +114,8 @@ export const rows: readonly RowDef[] = [
     // 129950 -> 133550 (Issue 3650): 133199 B measured before Issue 3734; the page's Card draws CardBand, the one frame head with its badge, actions and menu.
     // 133550 -> 135600 (Issue 3649): 135459 B measured; a tab's and a card's own menu.
     // 135600 -> 136300 (Issue 3755): 136087 B measured; CardBand draws the one InfoHint, which also opens on hover and focus.
-    ceiling: 136300,
+    // 136300 -> 137600 (Issue 3745): 137502 B measured; the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts.
+    ceiling: 137600,
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -133,7 +134,8 @@ export const rows: readonly RowDef[] = [
     // 181000 -> 181200 (Issue 3614): 181049 B measured; the page's Ring takes the words beside it.
     // 181200 -> 183200 (Issue 3649): 183077 B measured; a tab's and a card's own menu.
     // 183200 -> 183700 (Issue 3755): 183502 B measured; CardBand draws the one InfoHint, which also opens on hover and focus.
-    ceiling: 183700,
+    // 183700 -> 184700 (Issue 3745): 184650 B measured; the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts.
+    ceiling: 184700,
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -175,6 +177,13 @@ export const raises: Raises = {
   ],
   'ui-prim-popover': [
     {
+      from: 73700,
+      to: 76100,
+      consumer:
+        'the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts',
+      repo: 'basalt-ui',
+    },
+    {
       from: 73000,
       to: 73700,
       consumer:
@@ -197,6 +206,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-menu': [
+    {
+      from: 89000,
+      to: 91400,
+      consumer:
+        'the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts',
+      repo: 'basalt-ui',
+    },
     {
       from: 88400,
       to: 89000,
@@ -221,6 +237,13 @@ export const raises: Raises = {
   ],
   'ui-prim-dialog': [
     {
+      from: 32200,
+      to: 33500,
+      consumer:
+        'the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts',
+      repo: 'basalt-ui',
+    },
+    {
       from: 32000,
       to: 32200,
       consumer:
@@ -229,6 +252,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-date-picker': [
+    {
+      from: 98300,
+      to: 100600,
+      consumer:
+        'the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts',
+      repo: 'basalt-ui',
+    },
     {
       from: 98200,
       to: 98300,
@@ -259,6 +289,13 @@ export const raises: Raises = {
     },
   ],
   'ui-page-ten': [
+    {
+      from: 136300,
+      to: 137600,
+      consumer:
+        'the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts',
+      repo: 'basalt-ui',
+    },
     {
       from: 135600,
       to: 136300,
@@ -318,6 +355,13 @@ export const raises: Raises = {
   ],
   'ui-prim-combobox': [
     {
+      from: 97400,
+      to: 99800,
+      consumer:
+        'the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts',
+      repo: 'basalt-ui',
+    },
+    {
       from: 96900,
       to: 97400,
       consumer:
@@ -347,6 +391,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-select': [
+    {
+      from: 100900,
+      to: 103200,
+      consumer:
+        'the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts',
+      repo: 'basalt-ui',
+    },
     {
       from: 100400,
       to: 100900,
@@ -384,6 +435,13 @@ export const raises: Raises = {
     },
   ],
   'ui-page-25': [
+    {
+      from: 183700,
+      to: 184700,
+      consumer:
+        'the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts',
+      repo: 'basalt-ui',
+    },
     {
       from: 183200,
       to: 183700,
@@ -502,6 +560,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-sheet': [
+    {
+      from: 49200,
+      to: 51600,
+      consumer:
+        'the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts',
+      repo: 'basalt-ui',
+    },
     {
       from: 48500,
       to: 49200,
