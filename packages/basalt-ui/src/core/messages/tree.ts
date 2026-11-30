@@ -42,16 +42,16 @@ export type TreeMessages = Record<
   Record<'tree.moved', (f: Format, names: string, into: string) => string> &
   Record<'tree.colorName', (f: Format, token: string) => string>
 
-const COLOR_NAMES: Readonly<Record<string, string>> = {
-  neutral: 'Gray',
-  brand: 'Brand',
-  good: 'Green',
-  warn: 'Amber',
-  bad: 'Red',
-  info: 'Blue',
-  'chart-3': 'Teal',
-  'chart-4': 'Violet',
-}
+const COLOR_NAMES: ReadonlyMap<string, string> = new Map([
+  ['neutral', 'Gray'],
+  ['brand', 'Brand'],
+  ['good', 'Green'],
+  ['warn', 'Amber'],
+  ['bad', 'Red'],
+  ['info', 'Blue'],
+  ['chart-3', 'Teal'],
+  ['chart-4', 'Violet'],
+])
 
 export const tree = {
   'tree.newFile': 'New file',
@@ -89,5 +89,5 @@ export const tree = {
   'tree.actions': (_f, name) => `Actions for ${name}`,
   'tree.noMatch': (_f, query) => `Nothing matches “${query}”`,
   'tree.moved': (_f, names, into) => `${names} moved to ${into}`,
-  'tree.colorName': (_f, token) => COLOR_NAMES[token] ?? token,
+  'tree.colorName': (_f, token) => COLOR_NAMES.get(token) ?? token,
 } satisfies Partial<BasaltMessages>
