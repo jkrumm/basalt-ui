@@ -255,7 +255,7 @@ export function DataRow<T>({
   const rowProps = useRowFocusProps(row.id, row.original, keyboard.rowProps(row.id))
   // Controls in a row are tab stops only in the roving stop; a table without one leaves them all. A
   // grid roves its cells, so a control is reached through its cell (Enter or F2), never by Tab.
-  const grid = model.look === 'grid'
+  const grid = model.variant === 'grid'
   const rowTag = useRowTag(model.id, row.original, rowProps.ref)
   const tabbable = !grid && rowProps.tabIndex !== -1
   const lead = model.lead.cols

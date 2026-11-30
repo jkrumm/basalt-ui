@@ -36,7 +36,7 @@ function Fill(): ReactElement {
       c.entity('name', { header: 'Entry' }),
       c.text('note', { header: 'Note' }),
       c.text('id', { header: 'Reference' }),
-      c.money('amount', { header: 'Amount', currency: 'EUR', help: 'The booked amount.' }),
+      c.money('amount', { header: 'Amount', currency: 'EUR', info: 'The booked amount.' }),
       c.number('paid', { header: 'Paid' }),
     ],
     data: ROWS,

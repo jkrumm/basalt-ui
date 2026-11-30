@@ -66,7 +66,7 @@ function headerName(spec: Pick<KindSpec<never>, 'header' | 'headerSub' | 'group'
  */
 function GroupRow<T>({ model }: { model: TableModel<T> }): ReactElement | null {
   const columns = visibleColumns(model.specs, model.plan.columns)
-  if (model.look !== 'grid' || !columns.some(({ spec }) => spec.group !== undefined)) return null
+  if (model.variant !== 'grid' || !columns.some(({ spec }) => spec.group !== undefined)) return null
   const cells: ReactElement[] = []
   for (let index = 0; index < columns.length;) {
     const { spec, planned } = columns[index] as (typeof columns)[number]
@@ -336,8 +336,8 @@ const TRAIL_INSET: Readonly<Record<NonNullable<KindSpec<never>['trail']>, string
   age: 'pe-16.5',
   both: 'pe-21.5',
 }
-/** The same inset with a help mark (24 px) in it, after the label, over the slots. */
-const TRAIL_INSET_HELP: Readonly<Record<NonNullable<KindSpec<never>['trail']>, string>> = {
+/** The same inset with an info mark (24 px) in it, after the label, over the slots. */
+const TRAIL_INSET_INFO: Readonly<Record<NonNullable<KindSpec<never>['trail']>, string>> = {
   trend: 'pe-0',
   age: 'pe-10.5',
   both: 'pe-15.5',
@@ -442,7 +442,7 @@ function HeaderContent<T>({
         numeric && 'justify-end',
         numeric &&
           spec.trail !== undefined &&
-          (spec.help === undefined ? TRAIL_INSET : TRAIL_INSET_HELP)[spec.trail],
+          (spec.info === undefined ? TRAIL_INSET : TRAIL_INSET_INFO)[spec.trail],
         spec.align === 'center' && 'justify-center',
       )}
     >
@@ -470,7 +470,7 @@ function HeaderContent<T>({
         {direction !== 'none' && <SortArrow direction={direction} />}
         {active !== undefined && <FilterMark />}
       </ColumnActionsMenu>
-      {spec.help !== undefined && (
+      {spec.info !== undefined && (
         // The mark follows the label counted from the aligned edge: after it on the left, on the outer (left) side of a
         // right-aligned label, whose edge stays on the figures' edge. Over a figure's slots it sits in the inset.
         // Its ring is inset: the head's row has no room for an offset ring at the scroller's top edge.
@@ -481,7 +481,7 @@ function HeaderContent<T>({
             numeric && spec.trail === undefined && '-order-1',
           )}
         >
-          {spec.help}
+          {spec.info}
         </InfoHint>
       )}
       <Popover

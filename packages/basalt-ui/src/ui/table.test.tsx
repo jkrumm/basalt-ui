@@ -71,7 +71,7 @@ describe('table module', () => {
 
   test('the grid look rules both axes in the row rule color, compact and tabular', () => {
     const { getByLabelText } = render(
-      <Table look="grid" aria-label="Orders">
+      <Table variant="grid" aria-label="Orders">
         <TableBody>
           <TableRow>
             <TableCell>#4821</TableCell>
@@ -80,7 +80,7 @@ describe('table module', () => {
       </Table>,
     )
     const table = getByLabelText('Orders')
-    expect(table.getAttribute('data-look')).toBe('grid')
+    expect(table.getAttribute('data-variant')).toBe('grid')
     expect(table.className).toContain('[&_:is(th,td)]:border-e')
     expect(table.className).toContain('[&_:is(th,td)]:border-border')
     expect(table.className).toContain('[&_:is(th,td):last-child]:border-e-0')
@@ -92,7 +92,7 @@ describe('table module', () => {
 
   test('the reading look is the default and draws no column rules', () => {
     const { getByLabelText } = render(<Sample />)
-    expect(getByLabelText('Orders').hasAttribute('data-look')).toBe(false)
+    expect(getByLabelText('Orders').hasAttribute('data-variant')).toBe(false)
     expect(getByLabelText('Orders').className).not.toContain('border-e')
   })
 

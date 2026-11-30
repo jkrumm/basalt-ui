@@ -56,7 +56,7 @@ function scrolled<T>(
   model: TableModel<T>,
   column: TableModel<T>['plan']['columns'][number],
 ): boolean {
-  return column.visible && (model.look === 'grid' || column.priority !== 3)
+  return column.visible && (model.variant === 'grid' || column.priority !== 3)
 }
 
 /** The width of the scrolled columns pinned to one edge. */

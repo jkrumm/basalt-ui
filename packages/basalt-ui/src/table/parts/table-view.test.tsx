@@ -441,7 +441,10 @@ describe('the grid look', () => {
 
   test('row numbers run on across groups, and the identity column carries the pinned edge', () => {
     const { container } = render(
-      <Subject id="grid" options={{ look: 'grid', rowNumbers: true, group: { by: 'status' } }} />,
+      <Subject
+        id="grid"
+        options={{ variant: 'grid', rowNumbers: true, group: { by: 'status' } }}
+      />,
     )
     const numbers = [...container.querySelectorAll('tbody [data-kind="row-number"]')]
       .map((cell) => cell.textContent)
@@ -456,7 +459,7 @@ describe('the grid look', () => {
   })
 
   test('a sideways scroll marks the root, and scrolling back clears it', () => {
-    const { container } = render(<Subject id="scroll" options={{ look: 'grid' }} />)
+    const { container } = render(<Subject id="scroll" options={{ variant: 'grid' }} />)
     const root = container.querySelector('[data-slot="table-root"]') as HTMLElement
     const scroller = container.querySelector('[data-slot="table-scroller"]') as HTMLElement
     scroller.scrollLeft = 40

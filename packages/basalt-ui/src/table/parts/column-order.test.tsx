@@ -40,10 +40,10 @@ const model = (): TableModel<Row> => {
 }
 
 function Subject({
-  look,
+  variant,
   onOpen,
 }: {
-  look?: 'reading' | 'grid'
+  variant?: 'reading' | 'grid'
   onOpen?: (row: Row) => void
 }): ReactElement {
   const c = col<Row>()
@@ -60,7 +60,7 @@ function Subject({
     data: ROWS,
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
-    ...(look !== undefined && { look }),
+    ...(variant !== undefined && { variant }),
     ...(onOpen !== undefined && { onRowActivate: onOpen }),
   } as UseDataTable<Row>)
   const built = modelOf(t)
@@ -218,7 +218,7 @@ describe('moving a column', () => {
 
 describe('order and pins in a saved view', () => {
   test('a view saves the order and the pins, differs while they do, and restores them', async () => {
-    const { container } = render(<Subject look="grid" />)
+    const { container } = render(<Subject variant="grid" />)
     act(() => model().moveColumn('note', 0))
     act(() => model().setPinned('state', true))
     const { views } = saveView([], 'Mine', model().state.state)
@@ -237,9 +237,9 @@ describe('order and pins in a saved view', () => {
 
 describe('the grid look', () => {
   test('is a grid of grid cells, every visible column kept', () => {
-    const { container } = render(<Subject look="grid" />)
+    const { container } = render(<Subject variant="grid" />)
     expect(container.querySelector('[data-slot="table"]')?.getAttribute('role')).toBe('grid')
-    expect(container.querySelector('[data-slot="table-root"]')?.getAttribute('data-look')).toBe(
+    expect(container.querySelector('[data-slot="table-root"]')?.getAttribute('data-variant')).toBe(
       'grid',
     )
     expect(container.querySelector('[data-slot="table-root"]')?.hasAttribute('data-full-at')).toBe(
@@ -249,7 +249,7 @@ describe('the grid look', () => {
   })
 
   test('a pin from the menu draws the column pinned, after the name, at its offset', async () => {
-    const { container } = render(<Subject look="grid" />)
+    const { container } = render(<Subject variant="grid" />)
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Note' }))
     })
@@ -273,7 +273,7 @@ describe('the grid look', () => {
   })
 
   test('arrow keys move one cell; Home, End and Ctrl+End jump; one cell is the tab stop', () => {
-    const { container } = render(<Subject look="grid" />)
+    const { container } = render(<Subject variant="grid" />)
     const cell = (row: number, col: number): HTMLElement =>
       container.querySelectorAll<HTMLElement>('tbody tr')[row]!.querySelectorAll<HTMLElement>('td')[
         col
@@ -298,7 +298,7 @@ describe('the grid look', () => {
 
   test('Enter on a working cell activates its row; Enter on the menu cell goes in, Escape comes back', () => {
     const opened: string[] = []
-    const { container } = render(<Subject look="grid" onOpen={(row) => opened.push(row.id)} />)
+    const { container } = render(<Subject variant="grid" onOpen={(row) => opened.push(row.id)} />)
     const cells = container.querySelectorAll<HTMLElement>('tbody tr:first-child td')
     const name = cells[0]!
     const menu = cells[4]!
@@ -317,7 +317,7 @@ describe('the grid look', () => {
 
   test('a click on a working cell focuses it without opening the row; a click on the name opens it', () => {
     const opened: string[] = []
-    const { container } = render(<Subject look="grid" onOpen={(row) => opened.push(row.id)} />)
+    const { container } = render(<Subject variant="grid" onOpen={(row) => opened.push(row.id)} />)
     const cells = container.querySelectorAll<HTMLElement>('tbody tr:nth-child(2) td')
     fireEvent.click(cells[1]!)
     expect(opened).toEqual([])

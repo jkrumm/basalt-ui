@@ -19,10 +19,10 @@
  */
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- explicit roles keep the table a table under CSS projection (concept section 6, Roselli) */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { ComponentProps, ComponentType, KeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../../core/cn'
 import { useDetailHost } from './detail-sheet'
-import type { DetailHost, VirtualItem, VirtualLike } from '../../core/ports'
+import type { DetailHost, TableVirtualLike, VirtualItem } from '../../core/ports'
 import { TableCaption, tableVariants } from '../../ui/table'
 import type { TableModel } from '../use-data-table'
 import { BodyItemRow, bodyDensity, cellEnvOf } from './body'
@@ -30,29 +30,6 @@ import { useRowFocusLeave } from './row-focus'
 
 /** The row height until the first row is measured: `--basalt-row-h` at the default density. */
 export const FALLBACK_ROW_PX = 40
-
-/** The attributes the table puts on the port's `<table>` and `<tbody>`. */
-type HostElementProps<E extends 'table' | 'tbody'> = Omit<
-  ComponentProps<E>,
-  'className' | 'ref'
-> & {
-  [name: `data-${string}`]: string | undefined
-  className?: string
-}
-
-/** What the table passes the port beyond `VirtualLike`; `VirtualList` reads it, a stub ignores it. */
-type HostProps = Parameters<VirtualLike>[0] & {
-  spacer: 'tr'
-  columns: number
-  head: ReactNode
-  tableProps: HostElementProps<'table'>
-  bodyProps: HostElementProps<'tbody'>
-  className: string
-  role: 'region'
-  'aria-label': string
-  tabIndex?: 0
-  onKeyDown(event: KeyboardEvent<HTMLElement>): void
-}
 
 /** The item index the port must keep mounted: the roving stop's row. */
 export function keptIndex<T>(model: TableModel<T>): number | undefined {
@@ -87,7 +64,7 @@ export function VirtualTable<T>({
   tabStop,
 }: {
   model: TableModel<T>
-  virtual: VirtualLike
+  virtual: TableVirtualLike
   /** Where a `detail` activation shows its entry. */
   detail: DetailHost | undefined
   /** The `<colgroup>` and `<thead>`; the caption is added here. */
@@ -99,7 +76,7 @@ export function VirtualTable<T>({
   /** The scroller is a tab stop (no focusable row inside). */
   tabStop: boolean
 }): ReactElement {
-  const Host = virtual as unknown as ComponentType<HostProps>
+  const Host = virtual
   const caption = useRef<HTMLTableCaptionElement | null>(null)
   const [rowPx, setRowPx] = useState(FALLBACK_ROW_PX)
   const scroller = (): HTMLElement | null =>
@@ -151,12 +128,12 @@ export function VirtualTable<T>({
         columns={colcount}
         tableProps={{
           'data-slot': 'table',
-          role: model.nested ? 'treegrid' : model.look === 'grid' ? 'grid' : 'table',
+          role: model.nested ? 'treegrid' : model.variant === 'grid' ? 'grid' : 'table',
           'aria-rowcount': rowcount,
           'aria-colcount': colcount,
           'aria-busy': busy || undefined,
-          'data-look': model.look === 'grid' ? 'grid' : undefined,
-          className: cn(tableVariants({ look: model.look }), 'table-fixed'),
+          'data-variant': model.variant === 'grid' ? 'grid' : undefined,
+          className: cn(tableVariants({ variant: model.variant }), 'table-fixed'),
         }}
         bodyProps={{
           'data-slot': 'table-body',

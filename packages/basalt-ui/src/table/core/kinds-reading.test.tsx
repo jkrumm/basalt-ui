@@ -1,7 +1,7 @@
 /**
  * The reading look a monitoring table needs (docs/v3/issues/bench/bench-table-reading.json): a
  * stacked meter, a meter fraction, a duration with a trend, a number fraction, an age beside the
- * first value, a status lamp, a spark total and a header help mark. Cells go through `spec.render`
+ * first value, a status lamp, a spark total and a header info mark. Cells go through `spec.render`
  * with a fixed env; sorting goes through a real table, by each column's value and never its text.
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
@@ -122,7 +122,7 @@ const COLUMNS = {
     header: 'Cycle',
     duration: 'ms',
     trend: { before: (r) => r.cycleBeforeMs, better: 'lower', against: 'the 7 days before' },
-    help: 'Median filed to closed over 7 days, against the 7 before.',
+    info: 'Median filed to closed over 7 days, against the 7 before.',
   }),
   production: c.status('production', {
     header: 'Production',
@@ -503,7 +503,7 @@ const WALKED = [
   }),
 ]
 
-function Walked({ look }: { look: 'reading' | 'grid' }): ReactElement {
+function Walked({ variant }: { variant: 'reading' | 'grid' }): ReactElement {
   const t = useDataTable<Project>({
     id: 'walked',
     label: 'Projects',
@@ -511,7 +511,7 @@ function Walked({ look }: { look: 'reading' | 'grid' }): ReactElement {
     data: ROWS,
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
-    look,
+    variant,
     onRowActivate: () => undefined,
   })
   return <DataTable table={t} />
@@ -524,7 +524,7 @@ const stripStops = (): (string | null)[] => strips().map((s) => s.getAttribute('
 
 describe('a walked strip in a table', () => {
   test('in the reading look only the strip of the roving row is a Tab stop', () => {
-    render(<Walked look="reading" />)
+    render(<Walked variant="reading" />)
     expect(stripStops()).toEqual(['0', '-1', '-1'])
     const first = strips()[0]!.closest('tr') as HTMLElement
     act(() => first.focus())
@@ -533,7 +533,7 @@ describe('a walked strip in a table', () => {
   })
 
   test('in the grid look no strip is a Tab stop, and Enter and F2 go from the cell into it', () => {
-    render(<Walked look="grid" />)
+    render(<Walked variant="grid" />)
     expect(stripStops()).toEqual(['-1', '-1', '-1'])
     const strip = strips()[0]!
     const td = strip.closest('td') as HTMLElement
@@ -546,20 +546,20 @@ describe('a walked strip in a table', () => {
   })
 })
 
-describe('header help', () => {
+describe('header info', () => {
   test('every kind carries it, an own cell too', () => {
     const plain = specOf(c.cell('note', { value: () => 0, text: String, render: () => null }))
     const helped = specOf(
       c.cell('note', {
-        help: 'What the note says',
+        info: 'What the note says',
         value: () => 0,
         text: String,
         render: () => null,
       }),
     )
-    expect(helped.help).toBe('What the note says')
-    expect(plain.help).toBeUndefined()
-    expect(specOf(c.number('cycleMs', { help: 'Median cycle' })).help).toBe('Median cycle')
+    expect(helped.info).toBe('What the note says')
+    expect(plain.info).toBeUndefined()
+    expect(specOf(c.number('cycleMs', { info: 'Median cycle' })).info).toBe('Median cycle')
   })
 })
 
@@ -648,7 +648,7 @@ const order = (): string[] =>
     .filter((name) => name !== '')
 
 describe('in a table', () => {
-  test('a header with help carries one mark that names the column', () => {
+  test('a header with info carries one mark that names the column', () => {
     render(<Subject />)
     const cycle = screen.getByRole('columnheader', { name: 'Cycle' })
     const marks = cycle.querySelectorAll('[data-slot="info-hint"]')

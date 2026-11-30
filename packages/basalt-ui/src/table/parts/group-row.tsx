@@ -67,7 +67,7 @@ export function GroupRow<T>({
   const t = useMessages(table)
   const aggregateLabel = useAggregateLabel()
   const group = model.group
-  const quiet = model.look === 'reading'
+  const quiet = model.variant === 'reading'
   const columns = visibleColumns(model.specs, model.plan.columns)
   const offset = model.lead.cols + 1
   // Count, reduce and summary read every matching row of the group, not only this page.

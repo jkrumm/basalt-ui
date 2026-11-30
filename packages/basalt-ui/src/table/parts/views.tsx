@@ -7,12 +7,13 @@
  * list as it was and says so, and the store's capabilities decide what the strip and the panel offer
  * (`reorder`, `share`, `count`).
  *
- * `?view=<id>` names the applied view. An edit keeps it and the view reads modified, with Save and
- * Discard, until one of them runs. A default view is applied once per mount when the address names
- * none; the declared table is then `?view=all`, so a reload stays on it. An address whose table
- * request is explicit (a search, a filter) wins over the view it names: the view is not re-applied
- * over it. The id is read and written on the address bar (`replace`, never a push) unless the caller
- * binds it to its own route search through `view`.
+ * The applied view's id lives in the table's memory. The table writes no address: the URL has one
+ * writer, the router, so a caller binds the id to its own route search through `view` for an address
+ * (and Copy link) to carry it. An edit keeps the id and the view reads modified, with Save and
+ * Discard, until one of them runs. A default view is applied once per mount when no id is held; the
+ * declared table is then `all`, so a bound address stays on it through a reload. A table request
+ * that is explicit (a search, a filter) wins over the view named beside it: the view is not
+ * re-applied over it.
  */
 import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ComponentType, MouseEvent, ReactElement, ReactNode } from 'react'
@@ -60,28 +61,6 @@ import {
 
 /** The applied view's id, and the write that changes it. */
 export type ViewParam = { id: string | undefined; set(id: string | undefined): void }
-
-const PARAM = 'view'
-
-function readParam(): string | undefined {
-  if (typeof window === 'undefined') return undefined
-  return new URLSearchParams(window.location.search).get(PARAM) ?? undefined
-}
-
-/** `?view=` on the address bar, replaced in place so the back button is not spent on it. */
-function useAddressParam(): ViewParam {
-  const [id, setId] = useState<string | undefined>(readParam)
-  return {
-    id,
-    set(next) {
-      const url = new URL(window.location.href)
-      if (next === undefined) url.searchParams.delete(PARAM)
-      else url.searchParams.set(PARAM, next)
-      window.history.replaceState(window.history.state, '', url)
-      setId(next)
-    },
-  }
-}
 
 function warnPruned(table: string, view: string, dropped: readonly string[]): void {
   if (dropped.length === 0 || process.env.NODE_ENV === 'production') return
@@ -287,13 +266,16 @@ export type ViewsController<T> = {
   setDefault(id: string | undefined): Promise<void>
   share(id: string, sharing: NonNullable<View['sharing']>): Promise<void>
   remove(id: string): Promise<void>
-  /** The address of the active view, for Copy link. */
-  link(): string
+  /** The address that carries the active view, for Copy link; absent while `view` is unbound. */
+  link: (() => string) | undefined
   onExport: (() => void) | undefined
 }
 
 export type TableViewsOptions = {
-  /** Binds the applied view's id to the route's own search; the address bar's `?view=` when omitted. */
+  /**
+   * Binds the applied view's id to the route's own search. Omitted, the table keeps it in memory,
+   * writes no address and offers no Copy link.
+   */
   view?: ViewParam
   /** Draws Export in the tab menu and the panel; the app writes the file (`docs/recipes/csv-export.md`). */
   onExport?: () => void
@@ -304,8 +286,7 @@ function useViewsController<T>(
   options: TableViewsOptions,
 ): ViewsController<T> {
   const t = useMessages(table)
-  const own = useAddressParam()
-  const param = options.view ?? own
+  const param = options.view ?? model.viewMemory
   const list = useViews(model)
   const door = useDoor(model.id)
   useMountDoor(model.id)
@@ -428,13 +409,8 @@ function useViewsController<T>(
         param.set(undefined)
       }
     },
-    link() {
-      if (typeof window === 'undefined') return ''
-      const url = new URL(window.location.href)
-      if (active === undefined) url.searchParams.delete(PARAM)
-      else url.searchParams.set(PARAM, active.id)
-      return url.toString()
-    },
+    // A bound id is in the address the router wrote: the link is the address, whatever its key is.
+    link: options.view === undefined ? undefined : () => window.location.href,
     onExport: options.onExport,
   }
 }
@@ -796,7 +772,7 @@ export function ViewsBar<T>({
 
 /**
  * The saved views of a table in a bespoke toolbar: the tabs, Edit view and the panel. `view` binds
- * the applied id to the route's own search; omitted, it is `?view=` on the address bar.
+ * the applied id to the route's own search; omitted, the table keeps it in memory.
  *
  * @useWhen a bespoke toolbar offers personal saved views of the table itself
  * @neverWhen `TableToolbar` fits (it already renders the views), or the views belong in `PageBar` (`useTableViews`)

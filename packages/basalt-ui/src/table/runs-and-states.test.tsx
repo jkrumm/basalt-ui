@@ -52,15 +52,15 @@ const STATE: Record<string, RowState | undefined> = {
   closed: { state: 'muted', text: 'Closed' },
 }
 
-function Subject({ look = 'grid' }: { look?: 'grid' | 'reading' }): ReactElement {
+function Subject({ variant = 'grid' }: { variant?: 'grid' | 'reading' }): ReactElement {
   const t = useDataTable({
-    id: `runs-${look}`,
+    id: `runs-${variant}`,
     label: 'Visits',
     columns,
     data: ROWS,
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
-    look,
+    variant,
     rowState: (r) => STATE[r.state],
   })
   return <DataTable table={t} />
@@ -92,7 +92,7 @@ describe('a run of generated columns', () => {
   })
 
   test('the reading look draws no group row', () => {
-    render(<Subject look="reading" />)
+    render(<Subject variant="reading" />)
     expect(document.querySelector('[data-group-row]')).toBeNull()
   })
 

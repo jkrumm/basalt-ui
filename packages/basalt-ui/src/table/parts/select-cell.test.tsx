@@ -26,12 +26,12 @@ function Subject({
   commit,
   onRowActivate,
   options = CATEGORIES,
-  look = 'reading',
+  variant = 'reading',
 }: {
   commit: (row: Row, next: string) => unknown
   onRowActivate?: (row: Row) => void
   options?: readonly string[]
-  look?: 'reading' | 'grid'
+  variant?: 'reading' | 'grid'
 }): ReactElement {
   const c = col<Row>()
   const t = useDataTable<Row>({
@@ -44,7 +44,7 @@ function Subject({
     data: ROWS,
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
-    look,
+    variant,
     ...(onRowActivate !== undefined && { onRowActivate }),
   } as UseDataTable<Row>)
   return <DataTable table={t} />
@@ -218,7 +218,7 @@ describe('SelectCell', () => {
   test.each(['Enter', 'F2'])(
     'in a grid-look table %s on the select cell focuses and opens its control',
     async (key) => {
-      render(<Subject commit={() => undefined} look="grid" />)
+      render(<Subject commit={() => undefined} variant="grid" />)
       const cell = trigger('Category of Rent').closest('td')
       if (cell === null) throw new Error('no cell')
       fireEvent.keyDown(cell, { key })

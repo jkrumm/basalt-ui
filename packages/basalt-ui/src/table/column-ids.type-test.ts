@@ -145,4 +145,37 @@ export function Invalid(): void {
 }
 
 const loose: readonly KindColumn<Booking>[] = columns
+
+// ── A status or select option is a value of its field ──────────────────────────────────────
+
+type Deal = { stage: 'lead' | 'won'; paused: 'yes' | null; owner: string }
+const d = col<Deal>()
+const label = (deal: Deal): string => deal.owner
+const commit = (): undefined => undefined
+const STAGES = ['lead', 'won'] as const
+const OUTSIDE = ['lead', 'lost'] as const
+
+export function Options(): void {
+  d.status('stage', { options: STAGES })
+  d.status('stage', { options: ['won'] })
+  d.status('paused', { options: ['yes'] })
+  d.status('owner', { options: ['anyone'] })
+  d.status('stage', { id: 'second', options: ['won'], labels: { won: 'Won' } })
+  d.select('stage', {
+    label,
+    options: STAGES,
+    // The committed value is one of the options, not any string.
+    commit: (_deal, value) => value satisfies Deal['stage'],
+  })
+  // @ts-expect-error 'lost' is no value of `stage`
+  d.status('stage', { options: ['lead', 'lost'] })
+  // @ts-expect-error a list declared elsewhere is checked too
+  d.status('stage', { options: OUTSIDE })
+  // @ts-expect-error a wider `string[]` does not say its options are values of the field
+  d.status('stage', { options: [] as string[] })
+  // @ts-expect-error 'no' is no value of `paused`
+  d.status('paused', { options: ['no'] })
+  // @ts-expect-error 'lost' is no value of `stage`
+  d.select('stage', { label, options: ['lost'], commit })
+}
 export { ids, byKey, actions, codecOf, good, badSort, badFilter, badValue, badRank, loose }

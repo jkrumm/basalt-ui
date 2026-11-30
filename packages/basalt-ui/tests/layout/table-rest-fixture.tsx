@@ -122,7 +122,7 @@ function Grid(): ReactElement {
     data: ROWS,
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
-    look: 'grid',
+    variant: 'grid',
   })
   return <DataTable table={t} />
 }

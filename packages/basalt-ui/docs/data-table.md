@@ -22,7 +22,7 @@ DataTable<T, I = unknown>({ table, detail, height, virtual, focus, drag, }: Data
   detail?: DetailHost
   focus?: ListFocus<T> | FocusLink<T, I>  // A chart's focus (`useFocusScope(rows, …)` or `useChartFocus`), one of four forms
   height?: "auto" | Scrollport
-  virtual?: VirtualLike
+  virtual?: TableVirtualLike
   drag?: DragLike  // The drag engine of the board layout: `drag` from `basalt-ui/ui/sortable-list`
 ```
 

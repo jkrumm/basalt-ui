@@ -11,7 +11,7 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- explicit roles keep the table a table under CSS projection (concept section 6, Roselli) */
 import { Suspense, lazy, useContext, useLayoutEffect } from 'react'
 import type { ComponentType, CSSProperties, ReactElement } from 'react'
-import type { DetailHost, DragLike, VirtualLike } from '../../core/ports'
+import type { DetailHost, DragLike, TableVirtualLike } from '../../core/ports'
 import { useDetailHost } from './detail-sheet'
 import { cn } from '../../core/cn'
 import { FrameArmContext } from '../../core/frame-arm'
@@ -43,7 +43,7 @@ import type { TableModel } from '../use-data-table'
 type BoardProps = {
   model: TableModel<unknown>
   drag: DragLike | undefined
-  virtual: VirtualLike | undefined
+  virtual: TableVirtualLike | undefined
 }
 
 /** The board and the gallery load on first use: a table-only page never fetches `./cards`' board. */
@@ -101,7 +101,7 @@ function CardLayout<T>({
   table: DataTableProps<T>['table']
   detail: DetailHost | undefined
   drag: DragLike | undefined
-  virtual: VirtualLike | undefined
+  virtual: TableVirtualLike | undefined
 }): ReactElement {
   const model = modelOf(table)
   const sheet = useDetailHost(model, detail)
@@ -149,7 +149,7 @@ function weight(kind: string): number {
  */
 function Columns<T>({ model }: { model: TableModel<T> }): ReactElement {
   const visible = visibleColumns(model.specs, model.plan.columns)
-  const grid = model.look === 'grid'
+  const grid = model.variant === 'grid'
   // A reading table hides priority 3 below `data-full-at` (always, with none): those floors leave the
   // free width only from the full tier up, a step the clamp draws on the scroller's width, and those
   // columns keep their floor rather than take a share that a narrower tier would hide.
@@ -247,8 +247,8 @@ function FramedArm<T>({
       data-phase={frame.arm.tag}
       data-contained=""
       data-fill=""
-      data-look={model.look === 'grid' ? 'grid' : undefined}
-      data-full-at={model.look === 'grid' ? undefined : (model.plan.fullAt ?? undefined)}
+      data-variant={model.variant === 'grid' ? 'grid' : undefined}
+      data-full-at={model.variant === 'grid' ? undefined : (model.plan.fullAt ?? undefined)}
       {...tierAttributesOf(model)}
       // A windowed ready table keeps one row size and scrolls sideways when narrow, so its head stays.
       {...(windowed && { 'data-phone': 'scroll' as const })}
@@ -262,7 +262,12 @@ function FramedArm<T>({
         aria-label={model.label}
         style={scrollMinWidth(model)}
       >
-        <Table role="table" aria-colcount={colcount} look={model.look} className="table-fixed">
+        <Table
+          role="table"
+          aria-colcount={colcount}
+          variant={model.variant}
+          className="table-fixed"
+        >
           <TableCaption className="sr-only p-0">{model.label}</TableCaption>
           <Columns model={model} />
           <DataTableHead table={table} />
@@ -363,8 +368,8 @@ export function DataTable<T, I = unknown>({
           data-contained=""
           data-virtual=""
           data-fill=""
-          data-look={model.look === 'grid' ? 'grid' : undefined}
-          data-full-at={model.look === 'grid' ? undefined : (model.plan.fullAt ?? undefined)}
+          data-variant={model.variant === 'grid' ? 'grid' : undefined}
+          data-full-at={model.variant === 'grid' ? undefined : (model.plan.fullAt ?? undefined)}
           {...tierAttributesOf(model)}
           {...(list && { 'data-layout': 'list' })}
           onFocus={revealFocus}
@@ -417,8 +422,8 @@ export function DataTable<T, I = unknown>({
         data-phase={phase.tag}
         data-contained=""
         data-fill=""
-        data-look={model.look === 'grid' ? 'grid' : undefined}
-        data-full-at={model.look === 'grid' ? undefined : (model.plan.fullAt ?? undefined)}
+        data-variant={model.variant === 'grid' ? 'grid' : undefined}
+        data-full-at={model.variant === 'grid' ? undefined : (model.plan.fullAt ?? undefined)}
         {...tierAttributesOf(model)}
         {...listTier}
         onFocus={revealFocus}
@@ -449,10 +454,10 @@ export function DataTable<T, I = unknown>({
         >
           <Table
             // Nested rows make the table a tree grid: its rows carry a level and open or close.
-            role={model.nested ? 'treegrid' : model.look === 'grid' ? 'grid' : 'table'}
+            role={model.nested ? 'treegrid' : model.variant === 'grid' ? 'grid' : 'table'}
             aria-colcount={colcount}
             aria-busy={phase.tag === 'loading' || undefined}
-            look={model.look}
+            variant={model.variant}
             className="table-fixed"
           >
             <TableCaption className="sr-only p-0">{model.label}</TableCaption>

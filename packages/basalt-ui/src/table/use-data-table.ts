@@ -172,7 +172,7 @@ export type TableModel<T> = {
   count: number | undefined
   pager: 'pages' | 'more' | 'none'
   /** How the table draws its rules; `grid` keeps every column and scrolls sideways. */
-  look: 'reading' | 'grid'
+  variant: 'reading' | 'grid'
   /** The actions of the row menu, also opened by a right click, a long press and Shift+F10; `undefined` without an actions column or with `contextMenu: false`. */
   rowMenu: readonly Action<T>[] | undefined
   /** `false` after `contextMenu: false`: no row, card or cell opens a menu of ours. */
@@ -253,6 +253,11 @@ export type TableModel<T> = {
    * so the URL and a saved view carry one only while it differs.
    */
   setRank(id: string, order: readonly string[]): void
+  /**
+   * The applied saved view's id while no route holds it (`ViewParam`). It lives with the table, so
+   * every views strip of it agrees and one that remounts keeps it; it is never written to the URL.
+   */
+  viewMemory: { id: string | undefined; set(id: string | undefined): void }
 }
 
 type Built<T> = DataTableInstance<T> & { readonly [MODEL]: TableModel<T> }
@@ -285,9 +290,9 @@ const NO_DETAIL_STATE = {
 // oxlint-disable-next-line typescript/no-explicit-any -- entries of different value types share one list; `UseDataTable` types each pair
 function usePageFilters<T>(filters: readonly PageFilter<T, any>[] = []) {
   // oxlint-disable-next-line react/rules-of-hooks -- one `use()` per entry, the list is fixed for the table's life
-  const values = filters.map((filter) => filter.field.use()[0])
+  const values = filters.map((filter) => filter.state.use()[0])
   const live = filters.flatMap((filter, i) =>
-    isActive({ handle: filter.field } as unknown as AnySpec, values[i])
+    isActive({ handle: filter.state } as unknown as AnySpec, values[i])
       ? [{ filter, value: values[i] }]
       : [],
   )
@@ -297,7 +302,7 @@ function usePageFilters<T>(filters: readonly PageFilter<T, any>[] = []) {
       live.length === 0
         ? rows
         : rows.filter((row) => live.every(({ filter, value }) => filter.match(row, value))),
-    clear: () => clearTogether(filters.map((filter) => filter.field)),
+    clear: () => clearTogether(filters.map((filter) => filter.state)),
   }
 }
 
@@ -529,6 +534,7 @@ export function useDataTable<
   const paged = pager !== 'none' && !(server && 'cursor' in mode)
 
   // A fixed clock wins; otherwise the minute, floored so server and client agree, ticking once a minute.
+  const [viewId, setViewId] = useState<string | undefined>(undefined)
   const [minute, setMinute] = useState(() => Math.floor(Date.now() / MINUTE))
   useEffect(() => {
     if (options.now !== undefined) return
@@ -592,15 +598,15 @@ export function useDataTable<
       JSON.stringify(contentCh) +
       JSON.stringify(widths) +
       (preview === null ? '' : '|preview') +
-      (options.look ?? 'reading'),
+      (options.variant ?? 'reading'),
     visibility,
     contentCh,
     widths,
     preview !== null,
-    options.look ?? 'reading',
+    options.variant ?? 'reading',
   )
-  const look = options.look ?? 'reading'
-  const phone = options.phone ?? (look === 'grid' ? 'scroll' : 'cards')
+  const variant = options.variant ?? 'reading'
+  const phone = options.phone ?? (variant === 'grid' ? 'scroll' : 'cards')
   const tick = options.selection !== undefined
   const numbers = options.rowNumbers === true
   // The number column fits the largest number it can print, as it prints it: every row of a client
@@ -621,7 +627,7 @@ export function useDataTable<
   const arranged = arrangeColumns(
     specs,
     plan,
-    { order: display.order, pinned: look === 'grid' ? display.pinned : undefined },
+    { order: display.order, pinned: variant === 'grid' ? display.pinned : undefined },
     lead.px,
   )
   const pinnedIds = display.pinned ?? []
@@ -890,7 +896,7 @@ export function useDataTable<
     onClear: options.selection === undefined ? undefined : selection.clear,
     // The grid look roves cells: the tick (on a selectable table) and every drawn column.
     cells:
-      look === 'grid'
+      variant === 'grid'
         ? lead.cols + arranged.plan.columns.filter((column) => column.visible).length
         : undefined,
     treeCell: lead.cols,
@@ -1036,11 +1042,11 @@ export function useDataTable<
       ),
     count: server ? countOf(mode) : matching,
     pager,
-    look,
+    variant,
     rowMenu: options.contextMenu === false ? undefined : rowActions,
     contextMenu: options.contextMenu !== false,
     rowActions: rowActions ?? NO_ACTIONS,
-    headerIcons: options.headerIcons ?? look === 'grid',
+    headerIcons: options.headerIcons ?? variant === 'grid',
     rowState: options.rowState,
     phone,
     cardsBelow: options.cardsBelow ?? 'regular',
@@ -1160,6 +1166,7 @@ export function useDataTable<
       const spec = specs.find((s) => s.id === id)
       return rankedOptions(spec?.options ?? [], request.ranks?.[id])
     },
+    viewMemory: { id: viewId, set: setViewId },
     setRank(id, order) {
       const declared = specs.find((s) => s.id === id)?.options ?? []
       const { [id]: _previous, ...others } = request.ranks ?? {}
@@ -1275,10 +1282,11 @@ function usePlan<T>(
   contentCh: Record<string, number>,
   widths: Readonly<Record<string, number>>,
   previewing: boolean,
-  look: 'reading' | 'grid',
+  variant: 'reading' | 'grid',
 ): TablePlan {
   // A drag re-plans on every pointer move: its dev warnings wait for the width it writes on release.
   const quiet = previewing ? { warn: () => {} } : {}
+  const input = { visibility, contentCh, widths, variant, ...quiet }
   // oxlint-disable-next-line react/exhaustive-deps -- `key` IS the shape of `columns`, `visibility`, `contentCh` and `widths`
-  return useMemo(() => planTable(columns, { visibility, contentCh, widths, look, ...quiet }), [key])
+  return useMemo(() => planTable(columns, input), [key])
 }

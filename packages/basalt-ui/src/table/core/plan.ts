@@ -128,7 +128,7 @@ export type PlanOptions = {
    * The grid look draws each column at its kind's roomier `gridCh`, never below its floor or its
    * content, and scrolls sideways instead of shrinking it.
    */
-  look?: 'reading' | 'grid'
+  variant?: 'reading' | 'grid'
   /** Dev warnings; default `console.warn` outside production. */
   warn?: (message: string) => void
 }
@@ -306,7 +306,7 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
   // A width the reader set wins; a resized flexible column is fixed at it, the filler takes the rest.
   const resized = inputs.map((c) => resizedWidth(c, options.widths?.[c.id]))
   const content = inputs.map((c) => contentWidth(c, options.contentCh?.[c.id]))
-  const grid = options.look === 'grid'
+  const grid = options.variant === 'grid'
   // The pinned identity keeps its floor: the room it holds over the sideways scroll is room every other
   // column loses (at 390 a 30 ch title left a scrolled column 46 px).
   const widths = inputs.map(
