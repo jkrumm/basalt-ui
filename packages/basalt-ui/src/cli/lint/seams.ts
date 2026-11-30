@@ -180,6 +180,17 @@ const rule = {
       const made = memo ? functionsOf(call.arguments[0], seen) : callee.type === 'Identifier' ? functionsOf(callee, seen) : []
       return made.flatMap((fn) => returned(fn).map((value) => ({ value, seen: next })))
     }
+    /** One node per control a \`controls\` value registers: each own key, and once each value the file hides. */
+    const controlLines = (node, seen) => {
+      const value = unwrap(node)
+      if (value == null) return []
+      if (value.type === 'ObjectExpression') return value.properties.flatMap((p) => (p.type === 'SpreadElement' ? controlLines(p.argument, seen) : [p]))
+      if (value.type === 'Identifier' && !seen.has(value.name) && (objects.get(value.name) ?? []).length > 0) {
+        const next = new Set([...seen, value.name])
+        return objects.get(value.name).flatMap((init) => controlLines(init, next))
+      }
+      return [value]
+    }
     const judge = (element) => {
       const name = element.name?.type === 'JSXMemberExpression' ? element.name.property?.name : element.name?.name
       // Every value a prop can take. Which one wins at run time is not worked out, so a record
@@ -277,12 +288,12 @@ const rule = {
         for (const [name, node] of calls) {
           if (is('defineControlKind', name)) report(node, 'control-kind')
           if (!is('createAppForm', name)) continue
-          // Each registered control is one line; a controls object the file does not spell out counts once.
-          for (const p of spreadOf(node.arguments?.[0], new Set()).filter((p) => keyOf(p) === 'controls')) {
-            const keys = spreadOf(p.value, new Set()).filter((c) => keyOf(c) !== undefined)
-            if (keys.length === 0) report(p.value ?? node, 'form-control')
-            for (const key of keys) report(key, 'form-control')
-          }
+          // Each registered control is one line; a value the file does not spell out (a controls
+          // object, a spread inside it, the whole options) counts once, so the record never reads low.
+          const options = unwrap(node.arguments?.[0])
+          const held = spreadOf(options, new Set()).filter((p) => keyOf(p) === 'controls')
+          if (held.length === 0 && options != null && options.type !== 'ObjectExpression') report(options, 'form-control')
+          for (const p of held) for (const line of controlLines(p.value, new Set())) report(line, 'form-control')
         }
         for (const [name, local, node] of composites) {
           if (!is(name, local)) continue
