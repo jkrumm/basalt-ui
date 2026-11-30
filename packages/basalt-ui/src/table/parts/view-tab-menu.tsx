@@ -6,6 +6,7 @@
 import type { ReactElement } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
+import { writeClipboard } from '../../ui/copy-button'
 import { Menu, MenuContent, MenuItem, MenuSeparator } from '../../ui/menu'
 import type { View } from '../contract'
 import type { ViewsController } from './views'
@@ -39,9 +40,7 @@ export function TabMenu({ c, view, anchor, onClose }: TabMenuProps): ReactElemen
         )}
         <MenuItem onClick={() => c.show('root')}>{t('table.viewMenuEdit')}</MenuItem>
         <MenuItem onClick={() => c.show('name')}>{t('table.viewRename')}</MenuItem>
-        <MenuItem onClick={() => void navigator.clipboard?.writeText(c.link())}>
-          {t('table.viewCopyLink')}
-        </MenuItem>
+        <MenuItem onClick={() => void writeClipboard(c.link())}>{t('table.viewCopyLink')}</MenuItem>
         <MenuItem onClick={() => void c.duplicate(view.id)}>{t('table.viewDuplicate')}</MenuItem>
         <MenuItem onClick={() => void c.setDefault(view.default === true ? undefined : view.id)}>
           {view.default === true ? t('table.viewUnsetDefault') : t('table.viewSetDefault')}

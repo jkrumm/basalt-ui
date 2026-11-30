@@ -16,6 +16,7 @@ import { table } from '../../core/messages/table'
 import { Dock } from '../../page/dock'
 import { useSizeClass } from '../../page/use-size-class'
 import { Button, Pressable } from '../../ui/button'
+import { writeClipboard } from '../../ui/copy-button'
 import { Checkbox } from '../../ui/checkbox'
 import { Input } from '../../ui/input'
 import { RadioGroup } from '../../ui/radio-group'
@@ -200,7 +201,7 @@ function Root<T>({
   const groupable = model.specs.filter((spec) => model.groupable(spec.id))
   const groupSpec = model.specs.find((spec) => spec.id === model.groupBy)
   const copy = (): void => {
-    void navigator.clipboard?.writeText(c.link())
+    void writeClipboard(c.link())
   }
   return (
     <div className="flex flex-col gap-3">

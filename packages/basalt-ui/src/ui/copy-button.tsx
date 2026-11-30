@@ -31,7 +31,7 @@ export type CopyButtonProps = Omit<
   }
 
 /** Writes `text` to the clipboard; outside a secure context (plain http) through a hidden textarea. */
-async function writeClipboard(text: string): Promise<boolean> {
+export async function writeClipboard(text: string): Promise<boolean> {
   if (window.isSecureContext && navigator.clipboard !== undefined) {
     return navigator.clipboard.writeText(text).then(
       () => true,
