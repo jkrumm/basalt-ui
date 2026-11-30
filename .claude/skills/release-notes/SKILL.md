@@ -31,6 +31,7 @@ One or two sentences: what this release is.
 ```
 
 - The reader uses the package and has never seen this repo. Write what they notice: what is new, what behaves differently and what they do about it, fixes worth knowing.
+- A release that breaks leads with `### Breaking`, before every area. It breaks when a row marked `"since": "next"` (`rg -n -A3 '"since": "next"' packages/basalt-ui/migrations/areas`) makes an app edit something or look different: a rename, a removal, a rewrite, a newly required prop, a moved value, key or attribute. One bullet per break, on one line: what changed, what to do, and its command with the last tag's version, `` `basalt-ui migrate --from <x.y.z> --profile <profile>` ``. Do not repeat a break under its area. The first 3.0.0 is the story instead.
 - Group by area, only the areas with something to say: Shell and pages, Tables, Cards and charts, Forms and controls, Tokens and styling, CLI, Agent layer, Setup and install.
 - A changed behavior says how to adapt. A renamed or removed name links its row: `[MIGRATING.md](MIGRATING.md)` (the link is made absolute at release).
 - No commit hashes, Issue or PR numbers, internal file paths or test and tooling changes.

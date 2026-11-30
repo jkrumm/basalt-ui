@@ -235,12 +235,12 @@ ci_green "$BRANCH" || die "CI is not green on the head being released (reason ab
 
 notes_fresh "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
 
-# MIGRATING.md is generated at release time: `prepareCmd` merges `migrations/areas/*.json` into
-# `migrations/<version>.json` and renders the file, and semantic-release SKIPS `prepare` in a dry
-# run — so the dry run below cannot exercise it and a bad row would only surface in the published
+# The release step is `prepareCmd`: it writes the version over every `"since": "next"` in
+# `migrations/areas/*.json` and renders MIGRATING.md from them, and semantic-release SKIPS `prepare` in
+# a dry run — so the dry run below cannot exercise it and a bad row would only surface in the published
 # tarball. `--check` runs the same validation here, before anything is dispatched: every area file
-# parses strictly, and the surface-diff gate finds no removed or renamed public symbol, subpath or
-# `--basalt-*` name that no row names.
+# parses strictly, no `since` names an unreleased version, and the surface-diff gate finds no removed or
+# renamed public symbol, subpath or `--basalt-*` name that no row names.
 bun "$PACKAGE_PATH/scripts/release-migrating.ts" --check ||
   die "migration ledger check failed (reason above) — fix migrations/areas/*.json (add the row for the removed or renamed name), then release."
 
