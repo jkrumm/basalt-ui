@@ -10,7 +10,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
-import { managedSettings } from '../../lint/preset'
+import { holdsReactRules, managedSettings } from '../../lint/preset'
 import { weakeningDenial } from '../../lint/weakening-edit'
 import { BUDGET_PATH, LINT_RAISABLE, raiseCommand } from '../budget'
 import { CLI_OWNED_KEYS, MANIFEST_PATH, parseManifest } from '../manifest'
@@ -131,7 +131,7 @@ function after(current: string | null, input: NonNullable<HookInput['tool_input'
 }
 
 /** Managed rule ids set by hand in `rules` or any `overrides[].rules` of an oxlint config text. */
-function managedIds(text: string): Set<string> {
+function managedIds(text: string, react: boolean): Set<string> {
   const config = parseJsonc(text)
   const tables = [
     config?.['rules'],
@@ -139,7 +139,7 @@ function managedIds(text: string): Set<string> {
       ? config['overrides'].map((o: { rules?: unknown }) => o?.rules)
       : []),
   ]
-  return new Set(tables.flatMap(managedSettings))
+  return new Set(tables.flatMap((t) => managedSettings(t, react)))
 }
 
 const count = (text: string, needle: string): number => text.split(needle).length - 1
@@ -198,8 +198,9 @@ function denial(
     return `this edit removes a basalt hook entry from ${SETTINGS_PATH}; keep it, or run \`basalt-ui sync\` to restore it.`
   }
   if (/^\.oxlintrc\.jsonc?$/.test(rel) && next !== null) {
-    const before = current === null ? new Set<string>() : managedIds(current)
-    const added = [...managedIds(next)].filter((id) => !before.has(id))
+    const react = holdsReactRules(project.manifest)
+    const before = current === null ? new Set<string>() : managedIds(current, react)
+    const added = [...managedIds(next, react)].filter((id) => !before.has(id))
     if (added.length > 0) {
       return `${rel} would set the managed rule ${added.join(', ')} by hand; waive with \`// oxlint-disable-next-line <id> -- <why>\` on the line.`
     }

@@ -13,6 +13,7 @@ import { tableOf } from '../src/lint/factory'
 import {
   a11yComponents,
   buildPreset,
+  holdsReactRules,
   isManagedRuleId,
   isManagedRuleSetting,
   pascal,
@@ -165,13 +166,35 @@ describe('React rules', () => {
     for (const rule of REACT_RULES) expect(isManagedRuleId(rule)).toBe(true)
     expect(isManagedRuleId('react-hooks/rules-of-hooks')).toBe(true)
     expect(isManagedRuleId('eslint/no-constant-binary-expression')).toBe(true)
+    expect(isManagedRuleId('react-hooks/set-state-in-effect')).toBe(true)
     expect(isManagedRuleId('react-hooks/exhaustive-deps')).toBe(false)
+  })
+
+  it('are managed only where a file lints at parts or app', () => {
+    for (const profile of ['tokens', 'bridge', 'site']) {
+      expect(holdsReactRules({ profile })).toBe(false)
+      expect(holdsReactRules({ profile, roots: { 'apps/new': 'app' } })).toBe(true)
+    }
+    expect(holdsReactRules(null)).toBe(true)
+    for (const rule of REACT_RULES) {
+      expect(isManagedRuleId(rule, false)).toBe(false)
+      expect(isManagedRuleSetting(rule, 'off', false)).toBe(false)
+    }
+    // The rest of the managed ids do not depend on the profile.
+    expect(isManagedRuleId('no-use-before-define', false)).toBe(true)
+    expect(isManagedRuleId('basalt/color-literal', false)).toBe(true)
   })
 
   it('a hand-set error is no weakening; any other setting is', () => {
     expect(isManagedRuleSetting('react/rules-of-hooks', 'error')).toBe(false)
     expect(isManagedRuleSetting('react-hooks/rules-of-hooks', ['error'])).toBe(false)
-    for (const setting of ['off', 'warn', 0, ['warn']]) {
+    for (const setting of [
+      'off',
+      'warn',
+      0,
+      ['warn'],
+      ['error', { checkFragmentShorthand: false }],
+    ]) {
       expect(isManagedRuleSetting('react/rules-of-hooks', setting)).toBe(true)
     }
     // Every other managed id is the preset's to set, at any level.

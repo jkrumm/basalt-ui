@@ -8,7 +8,7 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, extname, basename, join, resolve } from 'node:path'
 
-import { isManagedRuleId } from '../../lint/preset'
+import { holdsReactRules, isManagedRuleId } from '../../lint/preset'
 import { countRows, rowsOfRoot } from '../eject/ledger'
 import { countCells } from './cells'
 import { JS_FILE, runOxlint, STYLE_FILE } from './engine'
@@ -77,6 +77,7 @@ export function countSource(
   files: readonly string[],
 ): { waivers: number; escapes: number; cells: number; perWaiver: Tally; perEscape: Tally } {
   const deepRender = new Set(project.manifest?.deepRender ?? [])
+  const react = holdsReactRules(project.manifest)
   const perWaiver: Tally = {}
   const perEscape: Tally = {}
   let waivers = 0
@@ -90,7 +91,7 @@ export function countSource(
     const tool = JS_FILE.test(rel) ? 'oxlint' : STYLE_FILE.test(rel) ? 'stylelint' : null
     if (tool === null) continue
     for (const d of directivesOf(text)) {
-      const ids = d.ids.filter((id) => (tool === 'oxlint' ? isManagedRuleId(id) : id !== ''))
+      const ids = d.ids.filter((id) => (tool === 'oxlint' ? isManagedRuleId(id, react) : id !== ''))
       // oxlint honours the `eslint-disable` spelling, so it is a waiver like its own.
       if ((d.tool === 'eslint' ? 'oxlint' : d.tool) !== tool || ids.length === 0) continue
       const fileLevel = tool === 'oxlint' && d.kind === '' && deepRender.has(rel)

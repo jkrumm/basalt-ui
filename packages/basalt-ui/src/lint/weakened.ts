@@ -14,11 +14,12 @@ import { BUDGET_PATH, CEILINGS, parseBudget, raiseCommand } from '../cli/budget'
 import type { Budget } from '../cli/budget'
 import { filesUnder, rootsOf } from '../cli/doctor/types'
 import { MANIFEST_PATH, parseManifest } from '../cli/manifest'
+import type { Manifest } from '../cli/manifest'
 import { generatedRouteTreeOption } from '../cli/router-wiring'
 import { parseJsonc } from '../cli/source-text'
 import { findBin } from './bin'
 import { findBlanketDisables } from './blanket-disable'
-import { managedSettings } from './preset'
+import { holdsReactRules, managedSettings } from './preset'
 
 export type WeakenedStatus = 'passed' | 'failed' | 'skipped'
 
@@ -387,7 +388,7 @@ function nestedConfigsWithoutPreset(dir: string, roots: readonly string[]): stri
 }
 
 /** The managed ids a config's rules and overrides set; `file` names the config when it is nested. */
-function managedHits(config: Config, file: string | null): string[] {
+function managedHits(config: Config, file: string | null, react: boolean): string[] {
   const at = (table: string) => (file === null ? table : `${file} ${table}`)
   const tables: [string, unknown][] = [[at('rules'), config['rules']]]
   const overrides = config['overrides']
@@ -396,17 +397,26 @@ function managedHits(config: Config, file: string | null): string[] {
       tables.push([at(`overrides[${i}].rules`), isRecord(o) ? o['rules'] : undefined]),
     )
   }
-  return tables.flatMap(([where, rules]) => managedSettings(rules).map((id) => `${id} in ${where}`))
+  return tables.flatMap(([where, rules]) =>
+    managedSettings(rules, react).map((id) => `${id} in ${where}`),
+  )
 }
 
 /** The managed ids a nested config sets; a file that does not parse is reported by its own check. */
-function nestedManagedHits(dir: string, file: string): string[] {
+function nestedManagedHits(dir: string, file: string, react: boolean): string[] {
   try {
     const config = parseJsonc(readFileSync(resolve(dir, file), 'utf8'))
-    return config === null ? [] : managedHits(config, file)
+    return config === null ? [] : managedHits(config, file, react)
   } catch {
     return []
   }
+}
+
+/** The install's manifest, or null when none reads; its own check reports why. */
+function manifestOf(dir: string): Manifest | null {
+  const path = resolve(dir, MANIFEST_PATH)
+  const read = existsSync(path) ? parseManifest(readFileSync(path, 'utf8')) : null
+  return read === null || 'error' in read ? null : read.manifest
 }
 
 function managedIds(
@@ -416,9 +426,10 @@ function managedIds(
 ): WeakenedResult {
   const result = verdict(3, 'managed-ids')
   if (typeof config === 'string') return result('failed', config)
+  const react = holdsReactRules(manifestOf(dir))
   const hits = [
-    ...managedHits(config, null),
-    ...nestedConfigFiles(dir, roots).flatMap((file) => nestedManagedHits(dir, file)),
+    ...managedHits(config, null, react),
+    ...nestedConfigFiles(dir, roots).flatMap((file) => nestedManagedHits(dir, file, react)),
   ]
   const blanket = blanketDisables(dir, roots, config)
   const nested = nestedConfigsWithoutPreset(dir, roots)

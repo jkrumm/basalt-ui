@@ -117,6 +117,19 @@ describe('checkWeakenedConfig', () => {
     expect(status(await run(fixture('override-off')), 1)).toBe('failed')
   })
 
+  it.each([
+    ['app', 'failed'],
+    ['bridge', 'passed'],
+  ] as const)('a React rule switched off by hand at %s: check 3 %s', async (profile, expected) => {
+    const dir = fixture('healthy')
+    mkdirSync(join(dir, '.basalt'), { recursive: true })
+    writeFileSync(join(dir, '.basalt/manifest.json'), JSON.stringify({ profile, version: '3.0.0' }))
+    const path = join(dir, '.oxlintrc.json')
+    const config = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>
+    writeFileSync(path, JSON.stringify({ ...config, rules: { 'react/jsx-key': 'off' } }))
+    expect(status(await run(dir), 3)).toBe(expected)
+  })
+
   describe('a guard switched off for a subtree (check 1 seeds every directory)', () => {
     /** A healthy install with `src/features/screen.tsx`, so the subtree is a directory with a source file. */
     function withFeatures(): string {
