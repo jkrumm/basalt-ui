@@ -167,6 +167,22 @@ describe('Tree', () => {
     await waitFor(() => expect(itemOf('untitled.ts').querySelector('input')).not.toBeNull())
   })
 
+  test('New file while filtering clears the filter, so the new row shows and renames', async () => {
+    render(<Files create />)
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Filter by name' })))
+    await act(async () =>
+      fireEvent.change(screen.getByRole('textbox', { name: 'Filter by name' }), {
+        target: { value: 'alert' },
+      }),
+    )
+    await waitFor(() => expect(names()).toContain('alert.tsx'))
+    await act(async () => fireEvent.click(itemOf('ui')))
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'New file' })))
+    await waitFor(() => expect(names()).toContain('untitled.ts'))
+    await waitFor(() => expect(itemOf('untitled.ts').querySelector('input')).not.toBeNull())
+    expect(names()).toContain('README.md')
+  })
+
   test('the filter keeps matches and opens their parents', async () => {
     render(<Files />)
     await act(async () =>

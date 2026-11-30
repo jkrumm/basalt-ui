@@ -624,8 +624,14 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   const startCreate = async (at: T | null, kind: 'file' | 'folder'): Promise<void> => {
     const parent =
       at === null ? null : isFolder(at.id) ? at : (node(index.parent.get(at.id) ?? '') ?? null)
+    // A new node matches no filter yet: the filter clears so its row, and its rename box, show.
+    if (filtering) {
+      setQuery('')
+      setFilterExpanded(null)
+    }
     const id = await edit?.create?.({ parent, kind })
-    if (parent !== null) setExpanded(union(engineExpanded, [parent.id]))
+    // The whole path opens: under a filter the parent's own parents may be closed in the base view.
+    if (parent !== null) setBaseExpanded(union(baseExpanded, pathOf(index, parent.id)))
     if (typeof id === 'string') setPendingRename(id)
   }
 
