@@ -6,14 +6,10 @@
  */
 import { useBlocker } from '@tanstack/react-router'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { isPristine } from '../core/form-dirty'
+import { isUnsaved } from '../core/form-dirty'
 import { createLeaveGuard } from '../core/leave-guard'
 import type { LeaveGuard } from '../core/leave-guard'
 import type { FormLike } from '../core/ports'
-
-/** TanStack's own flag first: after `reset(values)` the wrapper form's `options` still hold its first defaults. */
-const unsaved = (form: FormLike<unknown>): boolean =>
-  form.state.isDirty !== false && !isPristine(form)
 
 /**
  * Blocks leaving the route and closing the tab while `form` differs from its default values, and
@@ -46,7 +42,7 @@ export function useUnsavedGuard(form: FormLike<unknown>): LeaveGuard {
       const subscription = form.store.subscribe(notify)
       return () => subscription.unsubscribe()
     },
-    () => unsaved(form),
+    () => isUnsaved(form),
     () => false,
   )
   const [guard] = useState(createLeaveGuard)
@@ -54,7 +50,7 @@ export function useUnsavedGuard(form: FormLike<unknown>): LeaveGuard {
   useBlocker({
     // Blocked while the question is open; Discard lets the navigation through, Keep editing stops it.
     shouldBlockFn: () =>
-      unsaved(form)
+      isUnsaved(form)
         ? new Promise<boolean>((settle) =>
             guard.request(
               () => settle(false),
@@ -62,7 +58,7 @@ export function useUnsavedGuard(form: FormLike<unknown>): LeaveGuard {
             ),
           )
         : false,
-    enableBeforeUnload: () => unsaved(form),
+    enableBeforeUnload: () => isUnsaved(form),
   })
   return guard
 }

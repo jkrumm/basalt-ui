@@ -108,8 +108,8 @@ function Padlock(): ReactElement {
  *
  * @example
  * <FormSection title="Deploys" description="How a merge reaches production.">
- *   <form.AppField name="autoDeploy">{(f) => <f.FormField label="Deploy main on push"><Switch /></f.FormField>}</form.AppField>
- *   <form.AppField name="parallel">{(f) => <f.FormField label="Parallel deploys"><NumberField /></f.FormField>}</form.AppField>
+ *   <form.AppField name="autoDeploy">{(f) => <f.FormField label="Deploy main on push">{(bind) => <Switch {...bind} />}</f.FormField>}</form.AppField>
+ *   <form.AppField name="parallel">{(f) => <f.FormField label="Parallel deploys">{(bind) => <NumberField {...bind} />}</f.FormField>}</form.AppField>
  * </FormSection>
  *
  * @example

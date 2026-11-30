@@ -28,7 +28,7 @@ FormRow({ legend, disabled, className, children }: FormRowProps): ReactElement
 
 ```tsx
 <FormRow legend="Line 1">
-  <FormField label="Item" field={item}><Input /></FormField>
-  <FormField label="Quantity" field={qty}><NumberField /></FormField>
+  <FormField label="Item" field={item}>{(bind) => <Input {...bind} />}</FormField>
+  <FormField label="Quantity" field={qty}>{(bind) => <NumberField {...bind} />}</FormField>
 </FormRow>
 ```
