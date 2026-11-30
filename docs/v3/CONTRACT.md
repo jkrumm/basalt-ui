@@ -53,12 +53,12 @@ home for a consumer's type. One import path per symbol. The generated docs under
 | `basalt-ui/vite` | build-tooling | `vite`, `vite-plugin-pwa` |
 | `basalt-ui/table` | ui | `@tanstack/react-table`, `@base-ui/react` |
 | `basalt-ui/content` | ui | `@base-ui/react`, `shiki`, `@shikijs/langs`, `@shikijs/themes`, `pele`, `react-markdown`, `remark-gfm`, `rehype-sanitize`, `remend` |
-| `basalt-ui/controls` | ui | `@base-ui/react` |
+| `basalt-ui/controls` | ui | `@base-ui/react`, `react-day-picker` |
 | `basalt-ui/router` | headless | `@tanstack/react-router` |
 | `basalt-ui/data` | headless | `@tanstack/react-query` |
 | `basalt-ui/form` | ui | `@base-ui/react`, `@tanstack/react-form` |
 | `basalt-ui/page` | ui | `@base-ui/react` |
-| `basalt-ui/cards` | ui | `@base-ui/react` |
+| `basalt-ui/cards` | ui | `@base-ui/react`, `react-day-picker` |
 | `basalt-ui/motion` | ui | `motion` |
 | `basalt-ui/ai` | ui | `@base-ui/react`, `shiki`, `@shikijs/langs`, `@shikijs/themes`, `pele`, `react-markdown`, `remark-gfm`, `rehype-sanitize`, `remend` |
 | `basalt-ui/ui/*` | ui | `@base-ui/react`, `@atlaskit/pragmatic-drag-and-drop`, `@tanstack/react-virtual`, `react-day-picker`, `react-resizable-panels` |
@@ -145,7 +145,7 @@ edit of them; every other key is the consumer's.
 |-|-|-|
 | `.basalt/manifest.json` | 1 | CLI-owned: `format`, `version`, `managed`, `ejected`, `sibling`; profiles: `tokens`, `site`, `bridge`, `parts`, `app` |
 | `.basalt/budget.json` | 2 | `format`, `ejects`, `adopted`, `profileFloor`, `raises` |
-| `.basalt/record.txt` | - | text, one line each: `waiver <rule> <file> -- <why>` and `seam <kind> <file>`, the kinds `cell`, `custom-marks`, `custom-series`, `custom-field`, `filter-slot`, `frame-body`, `frame-region`, `shell-custom`; written by `lint --stats`, no ceiling |
+| `.basalt/record.txt` | - | text, one line each: `waiver <rule> <file> -- <why>` and `seam <kind> <file>`, the kinds `cell`, `control-kind`, `custom-marks`, `custom-series`, `custom-field`, `filter-slot`, `form-control`, `frame-body`, `frame-region`, `shell-custom`; written by `lint --stats`, no ceiling |
 <!-- /generated -->
 
 ## 6. CLI
