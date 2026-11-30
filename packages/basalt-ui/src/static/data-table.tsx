@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { createFormat } from '../core/format'
 import type { CalendarDate } from '../core/format'
+import { DEFAULT_LOCALE } from '../format/locale'
 import {
   Table,
   TableBody,
@@ -52,7 +53,7 @@ export function SiteDataTable({
   label,
   columns,
   rows,
-  locale = 'en',
+  locale = DEFAULT_LOCALE,
   className,
 }: SiteDataTableProps): ReactElement {
   const format = createFormat({ locale })

@@ -1,9 +1,10 @@
 /**
- * Shared low-level pieces of the formatters: the {@link NON_FINITE} sentinel, the default
- * locale / time zone ({@link setFormatDefaults}), the memoized `Intl` caches and the number-input
- * guard every formatter in this module reuses. The subpath is the single implementation; the chart
- * layer imports it directly (`docs/V2-SPEC.md` § 9).
+ * Shared low-level pieces of the formatters: the {@link NON_FINITE} sentinel, the memoized `Intl`
+ * caches and the number-input guard. A call that names no locale formats in {@link DEFAULT_LOCALE},
+ * never the runtime's: the chart layer passes the provider's. The subpath is the single
+ * implementation; the chart layer imports it directly (`docs/V2-SPEC.md` § 9).
  */
+import { DEFAULT_LOCALE } from './locale'
 
 /**
  * What EVERY formatter in this module prints for input it cannot represent — `NaN`, `±Infinity`,
@@ -19,52 +20,17 @@ export const NON_FINITE = '—'
 export const TRUE_MINUS = '\u2212'
 
 /** Options every number/measure formatter accepts. */
+/** Every digit a double holds, so two values never print as one: `0.1 + 0.2` still reads `0.3`. */
+export const EXACT_DIGITS: Intl.NumberFormatOptions = { maximumSignificantDigits: 15 }
+
 export type LocaleOption = {
-  /** BCP-47 tag. Default: the {@link setFormatDefaults} default, else the runtime's own locale. */
+  /** BCP-47 tag. Default `en`. */
   locale?: string | undefined
 }
 
-export type FormatDefaults = {
-  /** BCP-47 tag every formatter uses when a call passes none. */
-  locale?: string | undefined
-  /** IANA time zone every date formatter uses when a call passes none. */
-  timeZone?: string | undefined
-}
-
-/**
- * `Intl` construction is the expensive half of formatting, so instances are memoized per RESOLVED
- * locale (call locale, else the default) — a changed default can never serve a stale instance.
- */
+/** `Intl` construction is the expensive half of formatting, so instances are memoized per locale. */
 const numberCaches = new Map<string, Map<string, Intl.NumberFormat>>()
 const dateCaches = new Map<string, Map<string, Intl.DateTimeFormat>>()
-
-let defaults: FormatDefaults = {}
-
-/**
- * Sets the locale / time zone every formatter, and the chart layer's date labels, fall back to when a call
- * passes none. Merges: only DEFINED fields are applied, `undefined` leaves the earlier value.
- *
- * The default is ONE module-global per process (formatters are plain functions, not hooks), so it
- * is an app-wide setting, not a per-request one. Internal: an app names the chart locale on
- * `BasaltProvider` and the `useFormat` locale and zone on `IntlScope`.
- */
-export function setFormatDefaults(next: FormatDefaults = {}): void {
-  const merged: FormatDefaults = {
-    locale: next.locale ?? defaults.locale,
-    timeZone: next.timeZone ?? defaults.timeZone,
-  }
-  if (merged.locale === defaults.locale && merged.timeZone === defaults.timeZone) return
-  defaults = merged
-  numberCaches.clear()
-  dateCaches.clear()
-}
-
-/** Clears the {@link setFormatDefaults} defaults back to the runtime's own locale and zone. */
-export function resetFormatDefaults(): void {
-  defaults = {}
-  numberCaches.clear()
-  dateCaches.clear()
-}
 
 /**
  * Cache key: the options' own entries, sorted, joined — no serialization of the whole object per
@@ -80,15 +46,14 @@ function optionsKey(options: object): string {
 
 function memoize<T>(
   caches: Map<string, Map<string, T>>,
-  locale: string | undefined,
+  locale: string,
   options: object,
   create: () => T,
 ): T {
-  const localeKey = locale ?? ''
-  let cache = caches.get(localeKey)
+  let cache = caches.get(locale)
   if (cache === undefined) {
     cache = new Map()
-    caches.set(localeKey, cache)
+    caches.set(locale, cache)
   }
   const key = optionsKey(options)
   const cached = cache.get(key)
@@ -98,34 +63,19 @@ function memoize<T>(
   return created
 }
 
-/**
- * The ONE locale resolution every formatter shares: the call's own tag, else the
- * {@link setFormatDefaults} default, else `undefined` (the runtime's own locale). Internal — not
- * re-exported from the public barrel.
- */
-export function resolveLocale(locale?: string): string | undefined {
-  return locale ?? defaults.locale
-}
-
 export function numberFormat(
-  locale: string | undefined,
+  locale: string = DEFAULT_LOCALE,
   options: Intl.NumberFormatOptions,
 ): Intl.NumberFormat {
-  const resolved = resolveLocale(locale)
-  return memoize(numberCaches, resolved, options, () => new Intl.NumberFormat(resolved, options))
+  return memoize(numberCaches, locale, options, () => new Intl.NumberFormat(locale, options))
 }
 
 export function dateFormat(
-  locale: string | undefined,
+  locale: string = DEFAULT_LOCALE,
   options: Intl.DateTimeFormatOptions,
 ): Intl.DateTimeFormat {
-  const resolved = resolveLocale(locale)
-  const withZone =
-    options.timeZone === undefined && defaults.timeZone !== undefined
-      ? { ...options, timeZone: defaults.timeZone }
-      : options
-  return memoize(dateCaches, resolved, withZone, () =>
-    shortSeptember(new Intl.DateTimeFormat(resolved, withZone)),
+  return memoize(dateCaches, locale, options, () =>
+    shortSeptember(new Intl.DateTimeFormat(locale, options)),
   )
 }
 
@@ -163,35 +113,4 @@ export type Numeric = number | null | undefined
  * number/measure formatter answers with {@link NON_FINITE}. */
 export function isFiniteNumber(value: Numeric): value is number {
   return typeof value === 'number' && Number.isFinite(value)
-}
-
-/**
- * Scales `value` down by 1000 per step (up to `maxUnit`) and returns the step. Rounds FIRST, then
- * promotes when the rounded magnitude reaches 1000 — `999.6` at step 0 is `1000` and belongs to
- * the next unit, not `1,000 B`. Step 0 is whole numbers; higher steps round to `digits`.
- */
-export function scaleThousands(
-  value: number,
-  digits: number,
-  maxUnit: number,
-): { scaled: number; unit: number } {
-  let scaled = value
-  let unit = 0
-  while (unit < maxUnit) {
-    const factor = 10 ** (unit === 0 ? 0 : digits)
-    if (Math.round(Math.abs(scaled) * factor) / factor < 1000) break
-    scaled /= 1000
-    unit += 1
-  }
-  return { scaled, unit }
-}
-
-/** Coerces the flexible `Date | number | string` inputs this module's date formatters accept into
- * a `Date`. A `number` is treated as epoch milliseconds (matching `Date`'s own constructor and
- * `agent-chat/relative-time.ts`'s prior contract) — a caller with epoch seconds multiplies by
- * 1000 first. Returns `null` for a non-finite/unparseable input so every caller can share one
- * {@link NON_FINITE} guard instead of re-deriving one. */
-export function toDate(value: Date | number | string): Date | null {
-  const date = value instanceof Date ? value : new Date(value)
-  return Number.isNaN(date.getTime()) ? null : date
 }

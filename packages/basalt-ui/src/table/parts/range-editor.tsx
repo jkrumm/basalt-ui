@@ -10,7 +10,6 @@ import { useFormat } from '../../core/format'
 import type { CalendarDate } from '../../core/format'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
-import { useIntl } from '../../core/provider-props'
 import { Button } from '../../ui/button'
 import { NumberField } from '../../ui/number-field'
 import { Slider } from '../../ui/slider'
@@ -33,7 +32,6 @@ const snap = (value: number, step: number): number =>
 /** The min and max of a numeric column, with a two-thumb slider over its declared `bounds`. */
 export function NumberRangeEditor<T>({ model, spec }: Props<T>): ReactElement {
   const t = useMessages(table)
-  const locale = useIntl().locale ?? 'en'
   const numbers = useFormat()
   const minId = useId()
   const maxId = useId()
@@ -74,7 +72,6 @@ export function NumberRangeEditor<T>({ model, spec }: Props<T>): ReactElement {
       </span>
       <NumberField
         aria-labelledby={id}
-        locale={locale}
         {...(format !== undefined && { format })}
         {...(bounds !== undefined && { min: bounds[0], max: bounds[1] })}
         {...(step !== undefined && { step })}

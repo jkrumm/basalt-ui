@@ -3,6 +3,8 @@ import { cva } from 'class-variance-authority'
 import { useId, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { useFormat } from '../core/format'
+import type { Format } from '../core/format'
 
 /**
  * The `FileUpload` drop-zone cva table: a dashed, bordered box that centres its icon, text and
@@ -64,17 +66,24 @@ export type FileUploadProps = {
   className?: string
 }
 
-const UNITS = ['B', 'KB', 'MB', 'GB'] as const
+const UNITS = ['kilobyte', 'megabyte', 'gigabyte'] as const
 
-/** A byte count as `12 KB` or `5 MB`: one decimal at most, none when whole. */
-function formatSize(bytes: number): string {
-  let value = bytes
+/** A byte count as `512 B`, `12 kB` or `5 MB` in the locale: one decimal at most, none when whole. */
+function formatSize(format: Format, bytes: number): string {
+  // Intl spells the byte unit out (`512 byte`), so below a kilobyte the symbol is written here.
+  if (bytes < 1024) return `${format.number(bytes)} B`
+  let value = bytes / 1024
   let unit = 0
   while (value >= 1024 && unit < UNITS.length - 1) {
     value /= 1024
     unit += 1
   }
-  return `${Math.round(value * 10) / 10} ${UNITS[unit]}`
+  return format.number(value, {
+    style: 'unit',
+    unit: UNITS[unit],
+    unitDisplay: 'short',
+    maximumFractionDigits: 1,
+  })
 }
 
 const acceptTokens = (accept: string | undefined): string[] =>
@@ -150,8 +159,14 @@ function sort(
   return { accepted, rejected }
 }
 
-function describeRejection({ file, reason }: FileRejection, limits: Limits): string {
-  if (reason === 'size') return `${file.name} is over ${formatSize(limits.maxSize ?? 0)}.`
+function describeRejection(
+  { file, reason }: FileRejection,
+  limits: Limits,
+  format: Format,
+): string {
+  if (reason === 'size') {
+    return `${file.name} is over ${formatSize(format, limits.maxSize ?? 0)}.`
+  }
   if (reason === 'count') {
     return `Only ${plural(limits.multiple ? (limits.maxFiles ?? 1) : 1)} can be added.`
   }
@@ -159,9 +174,11 @@ function describeRejection({ file, reason }: FileRejection, limits: Limits): str
   return `${file.name} is not an accepted type${label === '' ? '' : ` (${label})`}.`
 }
 
-function derivedHint({ tokens, multiple, maxSize, maxFiles }: Limits): string {
+function derivedHint({ tokens, multiple, maxSize, maxFiles }: Limits, format: Format): string {
   const parts = [typeLabel(tokens)]
-  if (maxSize !== undefined) parts.push(`up to ${formatSize(maxSize)}${multiple ? ' each' : ''}`)
+  if (maxSize !== undefined) {
+    parts.push(`up to ${formatSize(format, maxSize)}${multiple ? ' each' : ''}`)
+  }
   if (multiple && maxFiles !== undefined) parts.push(`${plural(maxFiles)} at most`)
   return parts.filter((part) => part !== '').join(', ')
 }
@@ -259,6 +276,7 @@ export function FileUpload({
   const [rejections, setRejections] = useState<readonly FileRejection[]>([])
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const format = useFormat()
   const hintId = useId()
   const errorsId = useId()
   const files = value ?? inner
@@ -313,8 +331,10 @@ export function FileUpload({
     add(Array.from(event.currentTarget.files ?? []))
   }
 
-  const shownHint = hint === undefined ? derivedHint(limits) : hint
-  const messages = [...new Set(rejections.map((rejection) => describeRejection(rejection, limits)))]
+  const shownHint = hint === undefined ? derivedHint(limits, format) : hint
+  const messages = [
+    ...new Set(rejections.map((rejection) => describeRejection(rejection, limits, format))),
+  ]
   const invalid = ariaInvalid === true || messages.length > 0
   const replacing = !multiple && files.length > 0
   const describedBy =
@@ -393,7 +413,7 @@ export function FileUpload({
                 {file.name}
               </span>
               <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                {formatSize(file.size)}
+                {formatSize(format, file.size)}
               </span>
               <button
                 type="button"

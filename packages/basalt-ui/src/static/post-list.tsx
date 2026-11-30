@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { DEFAULT_LOCALE } from '../format/locale'
 import { formatDay, isoDay } from './dates'
 
 /** One entry of a post list: what a content collection yields for a guide, article or post. */
@@ -40,7 +41,7 @@ export type SitePostListProps = {
 export function SitePostList({
   posts,
   label,
-  locale,
+  locale = DEFAULT_LOCALE,
   headingLevel = 2,
   className,
 }: SitePostListProps): ReactElement {

@@ -10,6 +10,7 @@
 import { createContext, use } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { useFormat } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
 import { controls } from '../core/messages/controls'
 import { Lozenge } from '../ui/badge'
@@ -75,7 +76,8 @@ export function ControlView({ spec, className }: ControlViewProps): ReactElement
   // oxlint-disable-next-line react/rules-of-hooks -- a handle's hooks are fixed for its lifetime; one spec per mount
   const { source, inherited } = spec.handle.useSource()
   const overrides = source === 'override'
-  const title = t('controls.overridesGlobal', describeValue(spec, inherited))
+  const format = useFormat()
+  const title = t('controls.overridesGlobal', describeValue(spec, inherited, format))
   const row = presentation === 'row'
 
   const input = (

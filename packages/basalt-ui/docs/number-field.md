@@ -18,10 +18,10 @@ no provider and joins a Base UI `Field` when wrapped in one.
 ### `NumberField`
 
 ```ts
-NumberField({ size, locale, className, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, placeholder, ...props }: NumberFieldProps): ReactElement
+NumberField({ size, locale: ownLocale, className, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, placeholder, ...props }: NumberFieldProps): ReactElement
   format?: Intl.NumberFormatOptions  // Options to format the input value
   size?: "sm" | "md" | null
-  locale?: string  // BCP 47 tag for the digits and separators, default `en`
+  locale?: string  // BCP 47 tag for the digits and separators
   aria-label?: string
   aria-labelledby?: string
   aria-describedby?: string

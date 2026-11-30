@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
+import { useFormat } from '../core/format'
 import { TargetMenu } from '../core/card-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { elementTarget } from '../core/standard-actions'
@@ -102,7 +103,8 @@ export function StatCard(props: StatCardProps): ReactElement {
   } = props
   const chartHeight = props.height ?? CHART_HEIGHT
   const { phase, empty, subtitle, icon, info, badge, controls, actions, menu, contextMenu } = props
-  const figure = formatValue(value)
+  const numbers = useFormat()
+  const figure = formatValue(value, numbers)
   const standardOf = useStandardActions()
   const linked = href !== undefined || onClick !== undefined
   /** Open, the link items and Copy value for the figure the card shows. */

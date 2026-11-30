@@ -12,6 +12,7 @@ import { AppLink } from '../../core/link'
 import { table } from '../../core/messages/table'
 import { useMessages } from '../../core/messages/use-messages'
 import type { Delta, IconComponent, Tone, LinkHref } from '../../core/ports'
+import { DEFAULT_LOCALE } from '../../format/locale'
 import { TRUE_MINUS } from '../../format/shared'
 import { Avatar, AvatarStack } from '../../ui/avatar'
 import type { AvatarEntry } from '../../ui/avatar'
@@ -76,7 +77,7 @@ export function currencyDigits(currency: string): number {
   const cached = minorDigits.get(currency)
   if (cached !== undefined) return cached
   const digits =
-    new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions()
+    new Intl.NumberFormat(DEFAULT_LOCALE, { style: 'currency', currency }).resolvedOptions()
       .maximumFractionDigits ?? 2
   minorDigits.set(currency, digits)
   return digits
@@ -341,12 +342,12 @@ export function deltaLabel(
 }
 
 /**
- * `DeltaBadge` reads the direction back off its text with `parseFloat`. A locale whose output
- * does not parse to the value's sign (`-0,5` in `de` reads as -0, Arabic-Indic digits as NaN)
- * would get the wrong direction and verdict, so the cell then shows the plain signed number instead.
+ * `DeltaBadge` reads the direction back off its text with `parseFloat`, past every comma, so a
+ * `de` `-0,5` keeps its sign. Digits it cannot read (Arabic-Indic) would get the wrong direction and
+ * verdict, so the cell then shows the plain signed number instead.
  */
 export function deltaText(formatted: string, value: number): string {
-  const parsed = Number.parseFloat(formatted.replace('−', '-').replaceAll(/[^\d.,+-]/g, ''))
+  const parsed = Number.parseFloat(formatted.replace('−', '-').replaceAll(/[^\d.+-]/g, ''))
   if (Math.sign(parsed) === Math.sign(value)) return formatted
   // A rise keeps its plus: a figure with no sign draws no arrow.
   return value > 0 ? `+${value}` : String(value)

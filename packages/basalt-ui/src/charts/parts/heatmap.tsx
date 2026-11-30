@@ -14,8 +14,10 @@ import { text } from '@tanstack/charts/text'
 import { scaleBand } from '@tanstack/charts/scales/band'
 import type { ChartBuildContext, ChartPoint, StoredChartSpec } from '@tanstack/charts/types/core'
 import { scaleQuantize } from 'd3-scale'
-import { useId, useMemo } from 'react'
+import { useCallback, useId, useMemo } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
+import { useFormat } from '../../core/format'
+import { EXACT_DIGITS } from '../../format/shared'
 import { alpha, BASALT } from '../../tokens'
 import { resolveContainerClass } from '../../tokens/size-classes'
 import type { ContainerClass } from '../../tokens/size-classes'
@@ -101,7 +103,7 @@ type HeatmapBase<T, K extends string> = {
   color?: SeriesColor | undefined
   /** The value range the color scale spans. Default `[0, max]` of the data. */
   domain?: readonly [number, number] | undefined
-  /** The tooltip's value format, and the legend's end labels unless `legend.format` says otherwise. Default: the number as-is. */
+  /** The tooltip's value format, and the legend's end labels unless `legend.format` says otherwise. Default: every digit, as the provider's locale writes it. */
   format?: ((v: number) => string) | undefined
   /**
    * The state a datum is in, a `states` key, or `undefined` for the plain value ramp. A stated cell
@@ -350,7 +352,7 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
     value: getValue,
     color: colorProp,
     domain,
-    format: formatValue = String,
+    format: ownFormat,
     getState,
     states = noStates,
     legend,
@@ -369,6 +371,9 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
     format: formatCol = identityLabel,
     ticks: tickCols,
   } = props.x
+  const numbers = useFormat()
+  const exact = useCallback((v: number) => numbers.number(v, EXACT_DIGITS), [numbers])
+  const formatValue = ownFormat ?? exact
   // The ink at full intensity: a series pair, resolved to the one CSS value the ramp mixes.
   const color = colorProp === undefined ? BASALT.line : cssColor(colorProp)
   const formatLegend = (legend === false ? undefined : legend?.format) ?? formatValue

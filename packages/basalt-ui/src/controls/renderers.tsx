@@ -15,6 +15,7 @@
  */
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import type { Format } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
 import { controls } from '../core/messages/controls'
 import type { ControlHandle } from '../core/ports'
@@ -30,6 +31,7 @@ import { Switch } from '../ui/switch'
 import { bindingOf } from '../core/binding'
 import type { ControlKind, ControlSize, FilterSpec } from './contract'
 import { DateStepper } from '../core/date-stepper'
+import { EXACT_DIGITS } from '../format/shared'
 import { useCommittedField } from './use-committed-field'
 import type { CommittedField } from './use-committed-field'
 
@@ -471,10 +473,16 @@ function DeclaredRenderer<T>({
 }
 
 /** A short text for a value, for the cue's title: the option's label, a range as its preset. */
-export function describeValue<T>(spec: FilterSpec<T>, value: T | undefined): string {
+export function describeValue<T>(
+  spec: FilterSpec<T>,
+  value: T | undefined,
+  format: Format,
+): string {
   if (value === undefined || value === null) return ''
   const options = optionsOf(spec)
-  const label = (v: unknown): string => options.find((o) => o.value === v)?.label ?? String(v)
+  const written = (v: unknown): string =>
+    typeof v === 'number' ? format.number(v, EXACT_DIGITS) : String(v)
+  const label = (v: unknown): string => options.find((o) => o.value === v)?.label ?? written(v)
   if (Array.isArray(value)) return value.length === 0 ? '' : value.map(label).join(', ')
   if (typeof value === 'object') {
     const range = value as unknown as RangeValue

@@ -4,6 +4,7 @@ import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
+import { useIntl } from '../core/provider-props'
 import type { LinkHref } from '../core/ports'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { ArticleProgress } from './article-progress'
@@ -16,7 +17,7 @@ import { Toc } from './toc'
 export type ArticleLayoutMeta = {
   title: string
   description?: string
-  /** ISO 8601, rendered through `formatArticleDate` (en-US and UTC unless `locale` says otherwise). */
+  /** ISO 8601, rendered through `formatArticleDate` in `locale` and UTC. */
   date?: string
   /** Minutes; rendered as `"N min read"`. */
   readingTime?: number
@@ -49,7 +50,7 @@ export type ArticleLayoutProps = {
   renderLink?: (target: ArticleNavTarget, node: ReactNode) => ReactNode
   /** `Prose` density. Default `'article'`. */
   density?: ProseDensity
-  /** Locale for `meta.date`. Default `'en-US'`, pinned so server and client print the same string. */
+  /** Locale for `meta.date`. Default: the provider's, else `en`; never the runtime's, so server and client print the same string. */
   locale?: string
   /** Layout only (`mt-8`). */
   className?: string
@@ -114,10 +115,12 @@ export function ArticleLayout({
   next,
   renderLink = defaultRenderLink,
   density = 'article',
-  locale = 'en-US',
+  locale: ownLocale,
   className,
 }: ArticleLayoutProps): ReactElement {
   const t = useMessages(page)
+  const { locale: appLocale } = useIntl()
+  const locale = ownLocale ?? appLocale
   const tocLabel = t('page.tocTrigger')
   const articleRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLDivElement>(null)

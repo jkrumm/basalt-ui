@@ -1,6 +1,5 @@
 /** The default Date x labels follow the tick step and never repeat on one axis (ledger row 137). */
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { resetFormatDefaults, setFormatDefaults } from '../../format/shared'
+import { describe, expect, test } from 'bun:test'
 import { compileCartesian, dateTicks } from './compile'
 import { dateTickFormat } from '../date-tick-format'
 import type { ChartSeries } from '../types'
@@ -28,6 +27,7 @@ function labels(
   }))
   const spec = compileCartesian({
     chartId: 'date-ticks',
+    locale: 'en-GB',
     data,
     x: (d) => d.t,
     series: [v],
@@ -42,10 +42,6 @@ function labels(
 const unique = (xs: string[]): boolean => new Set(xs).size === xs.length
 const noAdjacentRepeat = (xs: string[]): boolean => xs.every((x, i) => x !== xs[i - 1])
 
-// The day labels read the page locale: pin one, or the runtime's decides the expected strings.
-beforeEach(() => setFormatDefaults({ locale: 'en-GB' }))
-afterEach(resetFormatDefaults)
-
 /** The en-GB day label of October `d`, as this runtime's ICU spells it. */
 const oct = (d: number): string =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
@@ -56,7 +52,7 @@ const jan = (d: number): string =>
     Date.UTC(2026, 0, d),
   )
 const at = (d: number, h = 0): Date => new Date(Date.UTC(2026, 9, d, h))
-const read = (ticks: Date[]): string[] => ticks.map(dateTickFormat(ticks))
+const read = (ticks: Date[]): string[] => ticks.map(dateTickFormat(ticks, 'en-GB'))
 
 describe('dateTickFormat', () => {
   test('48 h at 6 h steps: HH:MM, the day on the midnight tick; a recurring clock is fine', () => {
@@ -153,7 +149,7 @@ describe('dateTickFormat', () => {
 
   test('a Date outside the tick set reads as plain day', () => {
     const ticks = [at(17), at(18)]
-    expect(dateTickFormat(ticks)(at(20, 5))).toBe(oct(20))
+    expect(dateTickFormat(ticks, 'en-GB')(at(20, 5))).toBe(oct(20))
   })
 })
 

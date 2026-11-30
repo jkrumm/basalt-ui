@@ -3,12 +3,11 @@
  * say, never the engine's internals. Ported from the 2.x `kinds.test.tsx`; the assertions are the
  * 2.x ones, the props are the v3 vocabulary (`Series` by `mark`, `{ light, dark }` colors, `phase`).
  */
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
 import type { ChartPoint, StoredChartSpec } from '@tanstack/charts/types/core'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
-import { resetFormatDefaults, setFormatDefaults } from '../../format/shared'
 import { compileCartesian } from '../core/compile'
 import type { Series, SeriesColor } from '../contract'
 import { Bars } from './bars'
@@ -16,10 +15,6 @@ import type { BarsSeries } from './bars'
 import { cssColor, toEngineSpec } from './cartesian-adapt'
 import { Lines } from './lines'
 import type { LineSeries } from './lines'
-
-// The tooltip header reads the page locale: pin one, or the runtime's decides the expected strings.
-beforeEach(() => setFormatDefaults({ locale: 'en-GB' }))
-afterEach(resetFormatDefaults)
 
 const pair = (v: string): SeriesColor => ({
   light: `var(--basalt-${v})`,
@@ -69,6 +64,7 @@ function yDomainOf(spec: StoredChartSpec): number[] {
 
 const specOf = (series: readonly Series<Row>[], extra: object = {}) => ({
   chartId: 'k',
+  locale: 'en-GB',
   ...toEngineSpec({ label: 'K', data, x, series }),
   marks: () => [],
   ...extra,

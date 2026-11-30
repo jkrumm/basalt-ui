@@ -69,7 +69,7 @@ describe('core model invariants', () => {
     function Subject(): ReactNode {
       const c = api.col<Row>()
       const table = tableEngine.useAppTable({
-        columns: [engineColumn(specOf(c.text('name', { header: 'Name' })))],
+        columns: [engineColumn(specOf(c.text('name', { header: 'Name' })), createFormat())],
         data: ROWS as Row[],
         getRowId: (r) => r.id,
       })

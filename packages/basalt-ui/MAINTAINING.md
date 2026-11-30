@@ -413,8 +413,8 @@ impossible, land a one-release `releaseRules` override (`{"breaking":true,"relea
   Starlight-only part): `docs/astro.md` § Starlight states it for consumers.
 - **One verb per role.** `define` declares a value that is data (`defineNav`, `defineControls`);
   `create` builds an instance that holds state or a connection (`createQueryClient`,
-  `createSyncedState`, `createChannel`); `set` writes a process-wide setting and returns nothing
-  (`setScheme`). `make` is not a verb of this
+  `createSyncedState`, `createChannel`); `set` writes an app-wide choice and returns nothing
+  (`setScheme`, `setAppearance`). `make` is not a verb of this
   surface. An activation callback is `onClick` on every action, card target and menu item; the
   empty sentence is `cause`; a frame's pending node is `skeleton`, and `loading` is a boolean.
   An action's identity is `id`; every data part takes `phase`; a width has one word (`compact` is

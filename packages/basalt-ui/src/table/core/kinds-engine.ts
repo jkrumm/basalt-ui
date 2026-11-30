@@ -5,30 +5,45 @@
  */
 import { createColumnHelper } from '@tanstack/react-table'
 import type { ColumnDef, RowData } from '@tanstack/react-table'
-import type { TableEngineFeatures } from './features'
+import type { SortFnName, TableEngineFeatures } from './features'
 import { isAbsent } from './kinds-cells'
-import type { KindSpec } from './kinds-spec'
+import type { KindSpec, SortRule } from './kinds-spec'
+import type { Format } from '../../core/format'
 
 export type EngineColumn<T extends RowData> = ColumnDef<TableEngineFeatures, T, unknown>
 
 /** Absent is `undefined` for the engine, so `sortUndefined: 'last'` applies to `null` too. */
 const normalise = (value: unknown): unknown => (isAbsent(value) ? undefined : value)
 
-export function engineColumn<T extends RowData>(spec: KindSpec<T>): EngineColumn<T> {
+/** A kind's text sort: the engine's own `alphanumeric` compares code units, so `ä` lands after `z`. */
+const compareText = (a: unknown, b: unknown, format: Format): number =>
+  format.compare(String(a), String(b))
+
+/** The comparator a rule needs from us, or `undefined` where the engine's registered function stands. */
+function comparatorOf(sort: NonNullable<SortRule>) {
+  if ('compare' in sort) return sort.compare
+  return sort.fn === 'alphanumeric' ? compareText : undefined
+}
+
+export function engineColumn<T extends RowData>(
+  spec: KindSpec<T>,
+  format: Format,
+): EngineColumn<T> {
   const helper = createColumnHelper<TableEngineFeatures, T>()
   const sort = spec.sort
+  const compare = sort === null ? undefined : comparatorOf(sort)
   const sortFn =
     sort === null
       ? {}
-      : 'compare' in sort
+      : compare !== undefined
         ? {
             sortFn: (
               a: { getValue(id: string): unknown },
               b: { getValue(id: string): unknown },
               id: string,
-            ) => sort.compare(a.getValue(id), b.getValue(id)),
+            ) => compare(a.getValue(id), b.getValue(id), format),
           }
-        : { sortFn: sort.fn }
+        : { sortFn: (sort as { fn: SortFnName }).fn }
   return helper.accessor((row) => normalise(spec.value(row)), {
     id: spec.id,
     header: spec.header,

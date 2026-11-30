@@ -283,8 +283,8 @@ export function bucketDay(d: Date): Date {
 }
 
 /**
- * The tooltip's date: weekday, day, month and year in the chart's `locale` (the provider's; else the
- * one `setFormatDefaults` set, else the runtime's), read in UTC like the time scale; a non-midnight instant adds `HH:MM`. With
+ * The tooltip's date: weekday, day, month and year in the chart's `locale` (the provider's, else
+ * `en`), read in UTC like the time scale; a non-midnight instant adds `HH:MM`. With
  * `dayOnly` (a day-granular series) the instant is its bucket's DAY, never a clock time: see
  * {@link bucketDay}.
  */
@@ -2066,7 +2066,7 @@ function rowDetail<T, X extends ChartX>(
   }
   return (s, v, d) => {
     const base = mode === undefined ? undefined : baseOf(s, d)
-    const change = base === undefined ? undefined : changeOf(v, base)
+    const change = base === undefined ? undefined : changeOf(v, base, input.locale)
     const compared = s.compare?.getValue(d) ?? null
     const format = (n: number): string =>
       s.formatValue

@@ -18,6 +18,7 @@ import { text } from '@tanstack/charts/text'
 import { useCallback, useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import { oneOf, requiredProp } from '../../common/errors'
+import { useIntl } from '../../core/provider-props'
 import { NON_FINITE } from '../../format/shared'
 import { BASALT, alpha } from '../../tokens'
 import { CV } from '../core/theme'
@@ -617,6 +618,7 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
   })
 
   const chartId = useId()
+  const { locale } = useIntl()
   const { ref, coarse } = useChartSize()
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
   const [highlighted, setHighlighted] = useState<string | null>(null)
@@ -630,6 +632,7 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
       compileCartesian<T, ChartX>({
         ...stable,
         chartId,
+        locale,
         hidden,
         highlighted,
         coarse,
@@ -639,7 +642,7 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
         y: STRIP_AXIS,
         xZones: ZX_ANCHOR,
       }),
-    [stable, chartId, hidden, highlighted, coarse, plot],
+    [stable, chartId, locale, hidden, highlighted, coarse, plot],
   )
 
   // The legend names every state: a single entry names nothing the axis and tooltip do not.

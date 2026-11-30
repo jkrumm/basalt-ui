@@ -4,7 +4,8 @@ import { bindingOf } from '../core/binding'
 import type { ControlKind } from '../core/ports'
 import { commitsDraft } from '../core/commit-key'
 import { useFormat } from '../core/format'
-import type { CalendarDate } from '../core/format'
+import type { CalendarDate, Format } from '../core/format'
+import { parseNumber } from '../core/parse-number'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
 import { Avatar } from '../ui/avatar'
@@ -391,6 +392,14 @@ function ControlEditor({ row, close }: { row: ControlProperty; close: () => void
   )
 }
 
+/** A stored number as the editor's text: the locale's decimal mark, no grouping, every digit. */
+const draftOf = (value: number, format: Format): string =>
+  format.number(value, {
+    useGrouping: false,
+    maximumFractionDigits: 20,
+    numberingSystem: 'latn',
+  } as Intl.NumberFormatOptions)
+
 function Row({ row }: { row: PropertyRow }): ReactElement {
   const t = useMessages(page)
   const f = useFormat()
@@ -432,15 +441,12 @@ function Row({ row }: { row: PropertyRow }): ReactElement {
           type="text"
           inputMode="decimal"
           autoComplete="off"
-          initial={row.value === null ? '' : String(row.value)}
+          initial={row.value === null ? '' : draftOf(row.value, f)}
           unit={row.unit}
           parse={(draft) => {
-            const next = Number(draft.trim().replace(',', '.'))
+            const next = parseNumber(draft, f.locale)
             const inRange =
-              Number.isFinite(next) &&
-              draft.trim() !== '' &&
-              next >= (row.min ?? -Infinity) &&
-              next <= (row.max ?? Infinity)
+              next !== null && next >= (row.min ?? -Infinity) && next <= (row.max ?? Infinity)
             if (inRange) return row.onCommit(next)
             return row.min !== undefined && row.max !== undefined
               ? t('page.propertyRange', row.min, row.max)

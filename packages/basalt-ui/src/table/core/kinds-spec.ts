@@ -69,7 +69,11 @@ export type CellEnv = {
 }
 
 /** How a column sorts: a registered engine function, a comparator of two values, or not at all. */
-export type SortRule = { fn: SortFnName } | { compare: (a: unknown, b: unknown) => number } | null
+export type SortRule =
+  | { fn: SortFnName }
+  /** `format` is the provider's: text compares through `format.compare`. */
+  | { compare: (a: unknown, b: unknown, format: Format) => number }
+  | null
 
 /** The edit of `c.select`: the cell editor itself lands with the parts (concept section 3). */
 export type SelectEdit<T> = {

@@ -4,6 +4,7 @@ import type { VariantProps } from 'class-variance-authority'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { scopeClass, useControlScope } from '../core/control-scope'
+import { useLocale } from '../core/use-locale'
 
 /**
  * The `NumberField` cva table: a bordered row of decrement, text input and increment. The
@@ -60,8 +61,8 @@ export type NumberFieldProps = Omit<
 > &
   VariantProps<typeof numberFieldVariants> & {
     /**
-     * BCP 47 tag for the digits and separators, default `en`. Pass the same tag on server and client
-     * so the text hydrates unchanged.
+     * BCP 47 tag for the digits and separators. Default: the provider's `locale`, else `en`; pass the
+     * same tag on server and client so the text hydrates unchanged.
      */
     locale?: string
     /** Intl options for the displayed text (`{ style: 'currency', currency: 'EUR' }`). */
@@ -98,7 +99,7 @@ const STEP_ICON = {
  */
 export function NumberField({
   size,
-  locale = 'en',
+  locale: ownLocale,
   className,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
@@ -107,6 +108,8 @@ export function NumberField({
   ...props
 }: NumberFieldProps): ReactElement {
   const scope = useControlScope()
+  const appLocale = useLocale()
+  const locale = ownLocale ?? appLocale
   const step = size ?? scope?.size
   return (
     <BaseNumberField.Root
