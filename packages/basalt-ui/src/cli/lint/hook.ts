@@ -2,8 +2,8 @@
  * `lint --hook <post-edit|stop|pre-edit>`: what the managed shim runs (skills-agent-layer 4.2,
  * guardrails section 8). The event JSON arrives on stdin; the answer is the exit code. Exit 2 blocks
  * and its stderr reaches the model: a finding list for `post-edit` and `stop`, a denial for
- * `pre-edit`. A thrown error here is caught by the caller and exits 2 too; only a bin that cannot
- * start, or exits with anything else, lets the shim allow the edit with one line.
+ * `pre-edit`. A thrown error here is caught by the caller and exits 2 too; a manifest the shim cannot
+ * read, a bin that cannot start or one that exits otherwise lets it allow the edit with one line.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
