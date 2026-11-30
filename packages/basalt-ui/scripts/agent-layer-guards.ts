@@ -219,7 +219,7 @@ function logicalCode(lines: readonly Line[]): Snippet[] {
 
 // ─── Guard 1: one bullet per shipped skill ───────────────────────────────────
 
-/** Each skill has a "- /<name>:" bullet with 20+ characters of text, and the block names the lint and Claude Code. */
+/** Each skill has a "- /<name>:" bullet with 20+ characters of text, and the block lists the rules and says which harness lints an edit. */
 export function skillLines(blockText: string, skillNames: readonly string[]): string[] {
   const bullets = skillNames.flatMap((name) => {
     const bullet = new RegExp('^- `/' + escapeRegExp(name) + '`:(.*)$', 'm')
@@ -227,7 +227,7 @@ export function skillLines(blockText: string, skillNames: readonly string[]): st
     if (text.length >= 20) return []
     return [`skill /${name}: no bullet "- /${name}:" with 20 characters of text`]
   })
-  const literals = ['basalt-ui lint --changed', 'Claude Code']
+  const literals = ['{{RULES}}', '{{HOOK}}']
     .filter((literal) => !blockText.includes(literal))
     .map((literal) => `block: missing "${literal}"`)
   return [...bullets, ...literals]

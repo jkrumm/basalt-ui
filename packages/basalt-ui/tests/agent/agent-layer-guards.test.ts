@@ -24,12 +24,12 @@ describe('agent layer guard: skill bullets', () => {
     const block = [
       '- `/basalt-design`: Design and build a page in a basalt-ui app.',
       '- `/basalt-charts`: Short.',
-      'Run `basalt-ui lint --changed` before you report.',
+      '{{RULES}}',
     ].join('\n')
     expect(skillLines(block, ['basalt-design', 'basalt-charts', 'basalt-state'])).toEqual([
       'skill /basalt-charts: no bullet "- /basalt-charts:" with 20 characters of text',
       'skill /basalt-state: no bullet "- /basalt-state:" with 20 characters of text',
-      'block: missing "Claude Code"',
+      'block: missing "{{HOOK}}"',
     ])
   })
 })
