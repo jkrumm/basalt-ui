@@ -5,11 +5,13 @@ import type { VariantProps } from 'class-variance-authority'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
+import { LeaveGuardContext, useGuardedOpen, useLeaveGuard } from '../core/leave-guard'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
 import type { IconComponent } from '../core/ports'
-import { buttonVariants } from './button'
+import { Button, buttonVariants } from './button'
 import { headerActions } from './header-actions'
+import { LeaveConfirm } from './leave-confirm'
 import { useSheetPresent } from './overlay-presenter'
 import type { OverlayPresent } from './overlay-presenter'
 
@@ -136,6 +138,11 @@ export type AlertDialogContentProps = Layout<Omit<BaseAlertDialog.Popup.Props, '
  * always portalled above the page. Open state stays with the caller (`open`/`onOpenChange`) or the
  * trigger. Works with no provider.
  *
+ * Unsaved edits are guarded: while a basalt form inside (`useAppForm`, `FormFooter`) differs from its
+ * defaults, Escape, an outside press and every close button first ask `Discard unsaved changes?`,
+ * and the caller's `onOpenChange(false)` runs only once the reader discards. A dialog with no dirty
+ * form closes at once.
+ *
  * @useWhen a modal decision or a short form interrupts the page; a destructive confirm is `AlertDialog` (modal decision: `Dialog`, edit beside the page: `Sheet`, name an icon: `Tooltip`, anywhere else: `Popover`)
  * @neverWhen the content is a long edit beside the page (use `Sheet`) or a hint on a trigger (use `Popover` or `Tooltip`)
  *
@@ -147,8 +154,15 @@ export type AlertDialogContentProps = Layout<Omit<BaseAlertDialog.Popup.Props, '
  *   </DialogContent>
  * </Dialog>
  */
-export function Dialog(props: DialogProps): ReactElement {
-  return <BaseDialog.Root {...props} />
+export function Dialog({ open, defaultOpen, onOpenChange, ...props }: DialogProps): ReactElement {
+  const { guard, owned } = useLeaveGuard()
+  const guarded = useGuardedOpen({ guard, open, defaultOpen, onOpenChange })
+  return (
+    <LeaveGuardContext value={guard}>
+      <BaseDialog.Root {...props} open={guarded.open} onOpenChange={guarded.onOpenChange} />
+      {owned && <LeaveConfirm guard={guard} />}
+    </LeaveGuardContext>
+  )
 }
 
 /**

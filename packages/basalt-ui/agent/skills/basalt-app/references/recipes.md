@@ -18,7 +18,6 @@ A recipe is the shipped answer to a pattern basalt composes but does not export:
 - [file-drop](node_modules/basalt-ui/docs/recipes/file-drop.md): a form takes a file from the person, by a picker first and by dropping onto the page as an enhancement
 - [field-array](node_modules/basalt-ui/docs/recipes/field-array.md): a form repeats a row of fields (lines, cameras, splits) that the person adds and removes
 - [inner-nav](node_modules/basalt-ui/docs/recipes/inner-nav.md): a page of sibling sections or records with a list beside the one open pane (settings)
-- [form-guard](node_modules/basalt-ui/docs/recipes/form-guard.md): a form with a Save action must not be left with unsaved edits, by a link, Back or a closed tab
 - [markdown](node_modules/basalt-ui/docs/recipes/markdown.md): render model or author text with code, diagrams and headings, on an article page
 - [mdx](node_modules/basalt-ui/docs/recipes/mdx.md): render authored MDX with the same look as `Prose`, and block unsafe links
 - [memory-state](node_modules/basalt-ui/docs/recipes/memory-state.md): live client state across routes (a timer, a selection) that a basalt control must read and write

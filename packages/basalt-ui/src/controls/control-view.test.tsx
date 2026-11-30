@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { ControlPresentationContext, ControlView } from './control-view'
 import type { ControlPresentation } from './contract'
+import { defineControlKind } from './control-kind'
 import { memoryHandle, widgetHandle } from './control-view.handles'
 import { spec } from './spec'
 
@@ -230,6 +231,46 @@ describe('one renderer per kind', () => {
     const open = memoryHandle('n', 5, { kind: 'number' })
     const b = show(<ControlView spec={spec(open, 'Count', { as: 'slider' })} />)
     expect(b.container.querySelector('[data-slot="number-field"]')).not.toBeNull()
+  })
+
+  test('string: a date stepper with as, its next step written and today unset', () => {
+    const handle = memoryHandle('day', '2026-03-31', { kind: 'string' })
+    const { getByRole } = show(
+      <ControlView spec={spec(handle, 'Day', { as: 'date-stepper', unit: 'month' })} />,
+    )
+    expect(getByRole('group', { name: 'Day' })).toBeTruthy()
+    fireEvent.click(getByRole('button', { name: 'Next' }))
+    expect(handle.writes).toEqual(['2026-04-30'])
+  })
+
+  test('a declared kind draws from the binding the home hands it', () => {
+    const handle = memoryHandle('tone', 'calm', {
+      kind: 'enum',
+      options: [
+        { value: 'calm', label: 'Calm' },
+        { value: 'loud', label: 'Loud' },
+      ],
+    })
+    const tone = defineControlKind<string>({
+      id: 'tone',
+      render: (bind, { options }) => (
+        <button
+          type="button"
+          aria-label={bind['aria-label']}
+          onClick={() => {
+            bind.onValueChange(options[1]?.value ?? null)
+          }}
+        >
+          {bind.value}
+        </button>
+      ),
+    })
+    const { getByRole, container } = show(<ControlView spec={spec(handle, 'Tone', { as: tone })} />)
+    expect(container.querySelector('[data-kind="tone"]')).not.toBeNull()
+    const button = getByRole('button', { name: 'Tone' })
+    expect(button.textContent).toBe('calm')
+    fireEvent.click(button)
+    expect(handle.writes).toEqual(['loud'])
   })
 
   test('string: search type with as', () => {

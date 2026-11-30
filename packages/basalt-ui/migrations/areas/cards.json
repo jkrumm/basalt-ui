@@ -563,6 +563,16 @@
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
       "since": "next"
+    },
+    {
+      "id": "cards-frametabs-spec",
+      "kind": "replace",
+      "from": "basalt-ui/cards#frameTabs(handle, { label, counts })",
+      "to": "frameTabs(spec(handle, label, { facets })), the counts from facetCounts over the rows the other filters keep",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "TabsHandle is gone; frameTiles(spec, { tones, notes }) is the pressed-tile form of the same spec on DataPanel.tiles",
+      "verify": "tsc"
     }
   ],
   "tokens": {

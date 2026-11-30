@@ -5,6 +5,7 @@
 import type { ReactElement } from 'react'
 import { filterSlot } from '../controls/filter-slot'
 import type { FilterSpec } from '../controls/contract'
+import { frameTabs, frameTiles } from '../core/frame-regions'
 import type { FrameFooter, HeadAction, HeadActions, HeadControls } from '../core/phase'
 import { DataPanel } from './data-panel'
 import { StatCard } from './stat-card'
@@ -58,4 +59,36 @@ export const panelThreeControls = (): ReactElement => (
 export const cardFourActions = (): ReactElement => (
   // @ts-expect-error a StatCard head with four actions does not compile
   <StatCard title="Spend" value={1} actions={[action, action, action, action]} />
+)
+
+declare const statusSpec: FilterSpec<'new' | 'won'>
+declare const tagsSpec: FilterSpec<readonly ('hot' | 'cold')[]>
+declare const countSpec: FilterSpec<number>
+
+export const enumTabs = frameTabs(statusSpec)
+// @ts-expect-error tabs take an enum handle, never a multi
+export const multiTabs = frameTabs(tagsSpec)
+// @ts-expect-error tabs take a string enum, never a number handle
+export const numberTabs = frameTabs(countSpec)
+
+export const enumTiles = frameTiles(statusSpec, {
+  tones: { won: 'good' },
+  notes: { new: '1 open' },
+})
+export const multiTiles = frameTiles(tagsSpec, { tones: { hot: 'bad' } })
+// @ts-expect-error tiles take an enum or multi of strings, never a number handle
+export const numberTiles = frameTiles(countSpec)
+// @ts-expect-error a tone names an option of the spec
+export const strayTone = frameTiles(statusSpec, { tones: { lost: 'good' } })
+// @ts-expect-error a tone is one of the closed set
+export const looseTone = frameTiles(statusSpec, { tones: { won: 'purple' } })
+
+export const tiledPanel = (): ReactElement => (
+  <DataPanel
+    title="Leads"
+    tiles={enumTiles}
+    tabs={enumTabs}
+    bodySize={{ rows: 4 }}
+    body={() => null}
+  />
 )

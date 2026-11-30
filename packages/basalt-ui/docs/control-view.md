@@ -3,7 +3,7 @@ name: ControlView
 use when: 'a home draws one `FilterSpec` and must show when a card overrides its global'
 never when: 'you are laying out a page: put a `spec` in a `filterSlot` and let the home render it'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react']
+peers: ['@base-ui/react', react-day-picker]
 slots: [control-view, override-badge, override-note, override-reset]
 ---
 

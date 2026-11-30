@@ -3,8 +3,8 @@ name: Schedule
 use when: 'dated events with a start and an end are read by the day and the hour: deliveries, calls, shifts, bookings'
 never when: 'the events are a feed in time order with no grid (use EventList), or spans on rows over one axis are compared (use IntervalTrack)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
-slots: [schedule, schedule-all-day, schedule-day, schedule-day-head, schedule-error, schedule-gutter, schedule-head-row, schedule-header, schedule-month, schedule-month-day, schedule-more, schedule-now, schedule-rail, schedule-range, schedule-slot, schedule-time-grid, schedule-week-strip]
+peers: ['@base-ui/react', react-day-picker]
+slots: [schedule, schedule-error, schedule-header, schedule-range]
 ---
 
 # Schedule

@@ -11,9 +11,10 @@
  * A control is in a home when an ancestor (or the control itself) is
  *
  * - `FormField` (a form hook's `f.FormField` included), `FilterSet`, `ViewTabs` or `ControlHome`;
- * - a render passed to `filterSlot.custom(...)` that keeps no state of its own (`useState` or
- *   `useReducer` in that function, or a control value prop reading such state from an enclosing
- *   function, is a value with no handle, so the custom render is not a home);
+ * - a render passed to `filterSlot.custom(...)`, the `render` of a `defineControlKind({ … })` or a
+ *   control written inline in `createAppForm({ controls })`, that keeps no state of its own (`useState` or `useReducer` in that function, or a control value
+ *   prop reading such state from an enclosing function, is a value with no handle, so the render
+ *   is not a home);
  * - a handle-taking composite: a JSX element with an attribute named `handle`, `control` or
  *   `field` whose value is a `.field.<name>` member chain, or an identifier hoisted from one
  *   (`const range = store.field.range`), resolved at `Program:exit` so the order of the
@@ -159,6 +160,32 @@ const isCustomSlot = (callee: Node | undefined): boolean =>
 const isFunction = (node: Node | undefined): node is Node =>
   node?.type === 'ArrowFunctionExpression' || node?.type === 'FunctionExpression'
 
+const propertiesOf = (node: Node | undefined): Node[] =>
+  node?.type === 'ObjectExpression' ? children(node, 'properties') : []
+
+/**
+ * Functions drawn from a home's binding: the `render` of a `defineControlKind({ render })` and each
+ * control of a `createAppForm({ controls: { … } })`, written inline.
+ */
+function bindingRenders(call: Node): Node[] {
+  const callee = nameOf(child(call, 'callee'))
+  const [arg] = children(call, 'arguments')
+  if (callee === 'defineControlKind') {
+    return propertiesOf(arg)
+      .filter((prop) => nameOf(child(prop, 'key')) === 'render')
+      .map((prop) => child(prop, 'value'))
+      .filter(isFunction)
+  }
+  if (callee === 'createAppForm') {
+    return propertiesOf(arg)
+      .filter((prop) => nameOf(child(prop, 'key')) === 'controls')
+      .flatMap((prop) => propertiesOf(child(prop, 'value')))
+      .map((prop) => child(prop, 'value'))
+      .filter(isFunction)
+  }
+  return []
+}
+
 /** Depth-first walk of a subtree, skipping the `parent` back-reference. */
 function someDescendant(root: Node, test: (node: Node) => boolean): boolean {
   const stack: Node[] = [root]
@@ -275,6 +302,8 @@ const outsideHome: AstForm = {
         const callee = child(node, 'callee')
         if (isCustomSlot(callee)) {
           for (const arg of children(node, 'arguments')) if (isFunction(arg)) customRenders.add(arg)
+        } else if (nameOf(callee) === 'defineControlKind' || nameOf(callee) === 'createAppForm') {
+          for (const render of bindingRenders(node)) customRenders.add(render)
         } else if (STATE_HOOKS.has(nameOf(callee) ?? '')) {
           const owner = functions.at(-1)
           if (owner) stateful.add(owner)

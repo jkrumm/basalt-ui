@@ -8,7 +8,8 @@ import { page } from '../core/messages/page'
 import { SlotHomeContext } from '../core/slot-home'
 import { useMessages } from '../core/messages/use-messages'
 import { Button, buttonVariants } from '../ui/button'
-import { ButtonGroup } from '../ui/control-group'
+import { ButtonGroup, InputGroup } from '../ui/control-group'
+import { Kbd } from '../ui/kbd'
 import { EntityTitle } from '../ui/entity'
 import { Input } from '../ui/input'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu'
@@ -32,6 +33,7 @@ import type { LinkHref } from '../core/ports'
 import { PageContext, PageHostContext } from './page'
 import { isEmptyTabs, renderTabs } from './page-tabs'
 import { RefreshButton } from './refresh-button'
+import { useSearchHint } from './search-hint'
 
 type Parent = NonNullable<PageBarProps['parent']>
 
@@ -301,6 +303,21 @@ function SlidersGlyph({ className }: { className?: string }): ReactElement {
   )
 }
 
+/** The button joined to a search box's end edge: a label, an optional icon, and `pressed` when it toggles. */
+function AttachedButton({
+  attached,
+}: {
+  attached: NonNullable<PageSearch['attached']>
+}): ReactElement {
+  const Icon = attached.icon
+  return (
+    <Button aria-pressed={attached.pressed} onClick={attached.onClick}>
+      {Icon !== undefined && <Icon className="size-icon" aria-hidden="true" />}
+      {attached.label}
+    </Button>
+  )
+}
+
 /**
  * The view row's search box, bound to a string field and written as the reader types: an empty box
  * unsets the field. An IME composition writes once, at its end, so a half-built word is never a
@@ -309,6 +326,8 @@ function SlidersGlyph({ className }: { className?: string }): ReactElement {
  */
 function SearchBox({ search, className }: { search: PageSearch; className: string }): ReactElement {
   const [value, set] = search.state.use()
+  const box = useRef<HTMLDivElement>(null)
+  useSearchHint(search.hint, box)
   const [text, setText] = useState(value)
   const [seen, setSeen] = useState(value)
   // Writes not yet reported back by the field, oldest first.
@@ -326,23 +345,35 @@ function SearchBox({ search, className }: { search: PageSearch; className: strin
     if (next === '') search.state.clear()
     else set(next)
   }
+  const field = (
+    <Input
+      type="search"
+      aria-label={search.label}
+      aria-keyshortcuts={search.hint}
+      placeholder={search.placeholder ?? search.label}
+      start={SearchGlyph}
+      end={search.hint === undefined ? undefined : <Kbd>{search.hint}</Kbd>}
+      value={text}
+      onChange={(event: ChangeEvent<HTMLInputElement>) => {
+        const next = event.currentTarget.value
+        setText(next)
+        if (!(event.nativeEvent as InputEvent).isComposing) commit(next)
+      }}
+      onCompositionEnd={(event) => {
+        commit(event.currentTarget.value)
+      }}
+    />
+  )
   return (
-    <div data-slot="page-bar-search" className={className}>
-      <Input
-        type="search"
-        aria-label={search.label}
-        placeholder={search.placeholder ?? search.label}
-        start={SearchGlyph}
-        value={text}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          const next = event.currentTarget.value
-          setText(next)
-          if (!(event.nativeEvent as InputEvent).isComposing) commit(next)
-        }}
-        onCompositionEnd={(event) => {
-          commit(event.currentTarget.value)
-        }}
-      />
+    <div ref={box} data-slot="page-bar-search" className={className}>
+      {search.attached === undefined ? (
+        field
+      ) : (
+        <InputGroup>
+          {field}
+          <AttachedButton attached={search.attached} />
+        </InputGroup>
+      )}
     </div>
   )
 }

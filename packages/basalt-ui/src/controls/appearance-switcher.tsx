@@ -132,9 +132,15 @@ export function AppearanceSwitcher({
             label={t('controls.appearance.scheme')}
             control={source<string>(state.scheme, (next) => setScheme(next as Scheme))}
           >
-            <Segmented
-              options={SCHEMES.map((scheme) => ({ value: scheme, label: t(SCHEME_COPY[scheme]) }))}
-            />
+            {(bind) => (
+              <Segmented
+                {...bind}
+                options={SCHEMES.map((scheme) => ({
+                  value: scheme,
+                  label: t(SCHEME_COPY[scheme]),
+                }))}
+              />
+            )}
           </FormField>
         )
       case 'accent':
@@ -151,14 +157,17 @@ export function AppearanceSwitcher({
               },
             )}
           >
-            <SwatchPicker
-              // The field stretches its control; the swatches stay packed at its start.
-              className="grid-cols-[repeat(6,auto)] justify-start"
-              options={accents.map((accent) => ({
-                value: `accent-${accent}` as SwatchToken,
-                label: t('controls.appearance.accentName', accent),
-              }))}
-            />
+            {(bind) => (
+              <SwatchPicker
+                {...bind}
+                // The field stretches its control; the swatches stay packed at its start.
+                className="grid-cols-[repeat(6,auto)] justify-start"
+                options={accents.map((accent) => ({
+                  value: `accent-${accent}` as SwatchToken,
+                  label: t('controls.appearance.accentName', accent),
+                }))}
+              />
+            )}
           </FormField>
         )
       case 'density':
@@ -171,9 +180,12 @@ export function AppearanceSwitcher({
               setAppearance({ density: next === 'dense' ? null : (next as AppearanceDensity) }),
             )}
           >
-            <Segmented
-              options={DENSITIES.map((value) => ({ value, label: t(DENSITY_COPY[value][0]) }))}
-            />
+            {(bind) => (
+              <Segmented
+                {...bind}
+                options={DENSITIES.map((value) => ({ value, label: t(DENSITY_COPY[value][0]) }))}
+              />
+            )}
           </FormField>
         )
       case 'frame':
@@ -186,9 +198,12 @@ export function AppearanceSwitcher({
               setAppearance({ frame: next as AppearanceFrame }),
             )}
           >
-            <Segmented
-              options={FRAMES.map((value) => ({ value, label: t(FRAME_COPY[value][0]) }))}
-            />
+            {(bind) => (
+              <Segmented
+                {...bind}
+                options={FRAMES.map((value) => ({ value, label: t(FRAME_COPY[value][0]) }))}
+              />
+            )}
           </FormField>
         )
     }

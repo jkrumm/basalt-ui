@@ -3,7 +3,7 @@ name: Delta
 use when: 'a figure carries its change against a period, passed as `delta` on a stat card or a chart figure'
 never when: 'the change is not a number the reader can act on (state it in `sub`) or no base exists'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
+peers: ['@base-ui/react', react-day-picker]
 slots: []
 ---
 

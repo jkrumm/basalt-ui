@@ -3,8 +3,8 @@ name: BarList
 use when: 'a card ranks a handful of named things by one number, or splits a total into its parts (a top-N list, a breakdown that replaces a donut), or ranks long names by a total stacked by kind (horizontal stacked bars)'
 never when: 'the rows have several columns to compare (use a table) or the list is a stream of things that happened (use an event list)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
-slots: [bar-list, bar-list-fill, bar-list-label, bar-list-live, bar-list-row, bar-list-scroll-cue, bar-list-secondary, bar-list-segment, bar-list-target, bar-list-track, bar-list-value]
+peers: ['@base-ui/react', react-day-picker]
+slots: [bar-list, bar-list-live, bar-list-row, bar-list-scroll-cue]
 ---
 
 # BarList

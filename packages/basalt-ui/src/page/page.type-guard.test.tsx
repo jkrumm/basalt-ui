@@ -7,7 +7,7 @@
  */
 import { describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
-import type { PageAction } from './contract'
+import type { PageAction, PageSearch } from './contract'
 import { PageAside } from './page-aside'
 import { PageBar } from './page-bar'
 import { Section } from './section'
@@ -50,6 +50,29 @@ export const sectionWithClassName: ReactElement = (
   // @ts-expect-error a section takes no styling channel
   <Section title="Latency" className="p-4" />
 )
+
+const noQuery = undefined as never
+
+export const searchWithHint: PageSearch = {
+  state: noQuery,
+  label: 'Search products',
+  hint: '/',
+  attached: { label: 'Filter', onClick: () => {} },
+}
+
+export const searchHintTwoKeys: PageSearch = {
+  state: noQuery,
+  label: 'Search products',
+  // @ts-expect-error a search hint is one printable key, not a string of keys
+  hint: 'ab',
+}
+
+export const searchAttachedWithoutClick: PageSearch = {
+  state: noQuery,
+  label: 'Search products',
+  // @ts-expect-error an attached button names its click
+  attached: { label: 'Filter' },
+}
 
 describe('page core type guard', () => {
   test('compiles (the assertions are the @ts-expect-error lines)', () => {

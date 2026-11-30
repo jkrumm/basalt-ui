@@ -4,7 +4,7 @@ use when: 'a record chosen from a list should stay open beside the screen while 
 never when: 'the record is a page''s own inspector (`PageAside`), the choice is a quick look that should vanish (`Peek`), or the form must block the page (`Sheet`)'
 subpath: basalt-ui/page
 peers: ['@base-ui/react']
-slots: [dock]
+slots: []
 ---
 
 # Dock
@@ -24,7 +24,7 @@ owns the `?dock=` address, the click that swaps its record and the pin from a `P
 ## Signature
 
 ```ts
-Dock({ title, tag, fullPage, favorite, onClose, icon, avatar, actions, records, footer, present, children, }: DockProps): ReactElement | null
+Dock(props: DockProps): ReactElement
   title: string  // The accessible name and the visible heading: what is shown (`Issue 12`)
   tag?: string  // A short mono tag before the title (`#12`), for what the heading does not say
   fullPage?: LinkHref  // The record's own page

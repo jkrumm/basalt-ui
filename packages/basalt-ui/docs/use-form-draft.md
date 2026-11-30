@@ -3,7 +3,7 @@ name: useFormDraft
 use when: 'a submit-and-leave form with a textarea or more than three fields can be lost to a reload'
 never when: 'the form is an instant-apply preference (`persisted`) or a settings form with a Save action'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react']
+peers: ['@base-ui/react', react-day-picker]
 slots: []
 ---
 

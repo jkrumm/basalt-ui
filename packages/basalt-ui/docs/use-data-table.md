@@ -42,6 +42,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   headerIcons?: boolean  // Whether a header draws its column icon (each kind's default or the `headerIcon` a column names); default false in the reading look, true in the grid look
   cardsBelow?: "regular" | "wide" | "always"  // The width below which the table becomes cards (`regular` is 480 px, `wide` 800 px, `always` never a table); default 'regular'
   pager?: "none" | "pages" | "more"  // The pager: `pages` steps through numbered pages, `more` is a Load more button, `none` shows every row; default 'none' on a client table, 'more' on a cursor table, 'pages' on any other server table
+  pageSizes?: readonly number[]  // The page sizes the `pages` pager offers, as whole numbers; the current size is always offered too, in ascending order; default [10, 25, 50, 100]
   rowHeight?: RowHeight  // The body's row height until a reader picks one in a view: the density row of `dense` (2rem), `normal` (2.5rem) or `comfortable` (3rem); the head keeps its height
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on a row, gallery card or board card opens its menu where the pointer is; default true
   rowNumbers?: boolean  // A row-number column after the tick: the row's place in the request (it runs on across groups and pages)

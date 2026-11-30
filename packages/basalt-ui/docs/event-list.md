@@ -3,8 +3,8 @@ name: EventList
 use when: 'a card lists activity, history or an audit trail in the order it happened'
 never when: 'the rows are compared by columns (use a table) or ranked by one number (use a bar list)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
-slots: [event-list, event-list-body, event-list-chip, event-list-connector, event-list-day, event-list-fold, event-list-header, event-list-line, event-list-more, event-list-pin, event-list-row, event-list-time]
+peers: ['@base-ui/react', react-day-picker]
+slots: [event-list, event-list-day, event-list-header, event-list-more]
 ---
 
 # EventList

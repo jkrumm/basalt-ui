@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
 import { DataPanel } from '../../../src/cards/data-panel'
 import { ChartCard } from '../../../src/charts/parts/chart-card'
+import type { FilterSpec } from '../../../src/controls/contract'
 import { frameTabs } from '../../../src/core/frame-regions'
 import type { FrameStrip } from '../../../src/core/phase'
 import type { Phase } from '../../../src/core/ports'
@@ -15,18 +16,29 @@ import type { Phase } from '../../../src/core/ports'
 const PHASES = ['ready', 'loading', 'empty', 'error'] as const
 type Shown = (typeof PHASES)[number]
 
-const TABS = frameTabs(
-  {
+const STATUS: FilterSpec<string> = {
+  handle: {
     key: 'status',
+    kind: 'enum',
     use: () => ['all', () => undefined],
+    useSource: () => ({ source: 'own', inherited: undefined }),
+    clear: () => undefined,
+    isDefault: true,
     options: [
       { value: 'all', label: 'All' },
       { value: 'exhausted', label: 'Exhausted' },
       { value: 'healthy', label: 'Healthy' },
     ],
   },
-  { label: 'Status', counts: { all: 18, exhausted: 5, healthy: 10 } },
-)
+  label: 'Status',
+  scope: 'page',
+  facets: [
+    { value: 'all', count: 18 },
+    { value: 'exhausted', count: 5 },
+    { value: 'healthy', count: 10 },
+  ],
+}
+const TABS = frameTabs(STATUS)
 
 const STRIP: FrameStrip = [
   { label: 'Spend', value: '$643.6K', sub: '76% of budget' },

@@ -222,8 +222,8 @@ export type StripStat = {
 export type FrameStrip = readonly [StripStat, StripStat, ...StripStat[]]
 
 /**
- * Counted tabs, built by `frameTabs(handle, …)`: the handle's options as line tabs, each with its count.
- * Opaque, so a handle of any option type fits one frame prop.
+ * Counted tabs, built by `frameTabs(spec(handle, label, { facets }))`: the spec's options as line tabs,
+ * each with its facet count. Opaque, so a handle of any option type fits one frame prop.
  */
 export type FrameTabs = {
   readonly kind: 'frame-tabs'
@@ -234,6 +234,26 @@ export type FrameTabs = {
     readonly count?: number | undefined
   }[]
   use(): readonly [string, (value: string) => void]
+}
+
+/**
+ * Counted tiles, built by `frameTiles(spec(handle, label, { facets }), …)`: one pressable tile per option of
+ * an enum or multi handle, with its tone, count, share of the total and note. Opaque, so a handle of any
+ * option type fits one frame prop. `use` is a hook: the pressed values and a toggle that presses a tile or,
+ * on the pressed one, clears the handle (a multi keeps the other members).
+ */
+export type FrameTiles = {
+  readonly kind: 'frame-tiles'
+  readonly label: string
+  readonly options: readonly {
+    readonly value: string
+    readonly label: string
+    readonly tone: Tone
+    /** `undefined` when the spec carries no facets: the tile draws a dash and no share. */
+    readonly count: number | undefined
+    readonly note?: string | undefined
+  }[]
+  use(): readonly [readonly string[], (value: string) => void]
 }
 
 /**

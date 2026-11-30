@@ -3,7 +3,7 @@ name: CardFigure
 use when: 'a hand-built frame leads with one figure the way a ChartCard does'
 never when: 'the frame is a ChartCard (pass `figure`) or a StatCard (its own figure)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
+peers: ['@base-ui/react', react-day-picker]
 slots: []
 ---
 

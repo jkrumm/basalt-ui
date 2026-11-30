@@ -56,21 +56,23 @@ function PartForm({
           <form.AppField name="name" validators={{ onDynamic: required }}>
             {(f) => (
               <f.FormField label="Name" required>
-                <Input autoComplete="off" />
+                {(bind) => <Input {...bind} autoComplete="off" />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="onHand">
             {(f) => (
               <f.FormField label="On hand">
-                <NumberField min={0} inputMode="numeric" />
+                {(bind) => <NumberField {...bind} min={0} inputMode="numeric" />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="plan">
             {(f) => (
               <f.FormField label="Replenishment">
-                <Select<Plan> aria-label="Replenishment" options={PLAN_OPTIONS} />
+                {(bind) => (
+                  <Select<Plan> {...bind} aria-label="Replenishment" options={PLAN_OPTIONS} />
+                )}
               </f.FormField>
             )}
           </form.AppField>

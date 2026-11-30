@@ -28,7 +28,7 @@ describe('FormSection heading row', () => {
         action={<Button>See plans</Button>}
       >
         <FormField label="Retention" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -50,7 +50,7 @@ describe('FormSection heading row', () => {
         action={<Button>See plans</Button>}
       >
         <FormField label="Provider" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -71,7 +71,7 @@ describe('FormSection heading row', () => {
     const { container } = render(
       <FormSection title="Open">
         <FormField label="A" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -85,7 +85,7 @@ describe('FormField row', () => {
   test('id lands on the row, the control keeps its own', () => {
     const { container, getByRole } = render(
       <FormField label="Digest" id="row-digest" layout="row" control={flag}>
-        <Switch />
+        {(bind) => <Switch {...bind} />}
       </FormField>,
     )
     const row = container.querySelector('#row-digest')!
@@ -96,7 +96,7 @@ describe('FormField row', () => {
   test('an icon draws a tile at the start of a row', () => {
     const { container } = render(
       <FormField label="Digest" icon={Glyph} layout="row" control={flag}>
-        <Switch />
+        {(bind) => <Switch {...bind} />}
       </FormField>,
     )
     const row = container.querySelector('[data-slot="form-field-row"]')!
@@ -107,7 +107,7 @@ describe('FormField row', () => {
   test('the control column is fixed and the grid stacks below the regular tier', () => {
     const { container } = render(
       <FormField label="Name" layout="row" control={text}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     const field = container.querySelector('[data-slot="field"]')!
@@ -120,7 +120,7 @@ describe('FormField row', () => {
     const synced = { use: (): [string, (v: string) => void] => [value, (v) => void (value = v)] }
     const { getByRole } = render(
       <FormField label="Language" control={synced}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     fireEvent.change(getByRole('textbox', { name: 'Language' }), { target: { value: 'de' } })
@@ -131,10 +131,10 @@ describe('FormField row', () => {
     const { getByRole } = render(
       <FormSection title="Prefs">
         <FormField label="Name" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
         <FormField label="Weekly digest" description="One email." control={flag}>
-          <Switch />
+          {(bind) => <Switch {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -229,7 +229,7 @@ describe('FormGroupRow', () => {
     const { getByRole, container } = render(
       <FormGroupRow label="Deploys" summary="1 of 2 on" icon={Glyph} id="row-deploys">
         <FormField label="Succeeded" control={flag}>
-          <Switch />
+          {(bind) => <Switch {...bind} />}
         </FormField>
       </FormGroupRow>,
     )

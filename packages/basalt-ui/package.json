@@ -127,6 +127,11 @@
       "import": "./dist/core/info-hint.js",
       "default": "./dist/core/info-hint.js"
     },
+    "./core/leave-guard": {
+      "types": "./dist/core/leave-guard.d.ts",
+      "import": "./dist/core/leave-guard.js",
+      "default": "./dist/core/leave-guard.js"
+    },
     "./core/link": {
       "types": "./dist/core/link.d.ts",
       "import": "./dist/core/link.js",
@@ -181,6 +186,11 @@
       "types": "./dist/core/messages/dialogs.d.ts",
       "import": "./dist/core/messages/dialogs.js",
       "default": "./dist/core/messages/dialogs.js"
+    },
+    "./core/messages/page": {
+      "types": "./dist/core/messages/page.d.ts",
+      "import": "./dist/core/messages/page.js",
+      "default": "./dist/core/messages/page.js"
     },
     "./core/messages/select": {
       "types": "./dist/core/messages/select.d.ts",

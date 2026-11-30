@@ -3,7 +3,7 @@ name: CardFooter
 use when: 'a hand-built frame closes with its source, its time or a count of what it shows'
 never when: 'the frame is shipped (pass `footer`) or the text is the frame''s headline'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
+peers: ['@base-ui/react', react-day-picker]
 slots: []
 ---
 

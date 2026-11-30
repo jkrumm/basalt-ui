@@ -1,13 +1,14 @@
 /**
  * One renderer per `handle.kind`. A renderer draws the input only: the label, the override cue and
- * the reset belong to `ControlView`, so a renderer cannot forget them. The `as` hint of a spec picks
- * a sibling form of the same kind; an unknown hint falls back to the kind's default.
+ * the reset belong to `ControlView`, so a renderer cannot forget them. The `as` of a spec picks a
+ * built-in form of the value (a closed union, so an unknown name does not compile) or a kind the app
+ * declared with `defineControlKind`, which draws from the binding before the built-ins' switch.
  *
  * | kind | default | `as` |
  * |-|-|-|
  * | enum | `select` | `segmented` |
  * | multi | `combobox` | `segmented` |
- * | string | `input` | `search` |
+ * | string | `input` | `search`, `date-stepper` (`unit`: day, week, month) |
  * | number | `number` | `slider` (needs `min` and `max`) |
  * | boolean | `switch` | `checkbox` |
  * | range | `select` | `segmented` |
@@ -26,11 +27,13 @@ import { Segmented } from '../ui/segmented'
 import { Select } from '../ui/select'
 import { Slider } from '../ui/slider'
 import { Switch } from '../ui/switch'
-import type { FilterSpec } from './contract'
+import { bindingOf } from '../core/binding'
+import type { ControlKind, ControlSize, FilterSpec } from './contract'
+import { DateStepper } from '../core/date-stepper'
 import { useCommittedField } from './use-committed-field'
 import type { CommittedField } from './use-committed-field'
 
-export type ControlSize = 'sm' | 'md'
+export type { ControlSize }
 
 export type RendererProps<T> = {
   spec: FilterSpec<T>
@@ -183,7 +186,35 @@ function MultiRenderer({
 
 // ---- string ------------------------------------------------------------------------------
 
-function StringRenderer({
+function StringRenderer(props: RendererProps<string>): ReactElement {
+  if (props.spec.as === 'date-stepper') return <DateStepRenderer {...props} />
+  return <TextRenderer {...props} />
+}
+
+function DateStepRenderer({
+  spec,
+  value,
+  onChange,
+  onClear,
+  size,
+  className,
+}: RendererProps<string>): ReactElement {
+  return (
+    <DateStepper
+      label={spec.label}
+      unit={spec.unit ?? 'day'}
+      size={size}
+      className={className}
+      value={value}
+      onValueChange={(next) => {
+        if (next === '') onClear()
+        else onChange(next)
+      }}
+    />
+  )
+}
+
+function TextRenderer({
   spec,
   value,
   onChange,
@@ -388,6 +419,8 @@ function RangeRenderer({
  * range a preset plus optional days), so the casts here restate what the router half guarantees.
  */
 export function KindRenderer<T>(props: RendererProps<T>): ReactElement {
+  const as = props.spec.as
+  if (typeof as === 'object') return <DeclaredRenderer {...props} kind={as} />
   switch (props.spec.handle.kind) {
     case 'enum':
       return <EnumRenderer {...(props as unknown as RendererProps<string>)} />
@@ -404,6 +437,37 @@ export function KindRenderer<T>(props: RendererProps<T>): ReactElement {
     default:
       return props.spec.handle.kind satisfies never
   }
+}
+
+/** A kind the app declared: drawn from the home's binding, in a box that names it. */
+function DeclaredRenderer<T>({
+  spec,
+  value,
+  onChange,
+  onClear,
+  size,
+  className,
+  kind,
+}: RendererProps<T> & { kind: ControlKind<T> }): ReactElement {
+  const bind = bindingOf(
+    value,
+    (next: T | null) => {
+      if (next === null) onClear()
+      else onChange(next)
+    },
+    { label: spec.label },
+  )
+  return (
+    <div data-kind={kind.id} className="contents">
+      {kind.render(bind, {
+        label: spec.label,
+        size,
+        className,
+        options: optionsOf(spec) as unknown as readonly { value: T; label: string }[],
+        clear: onClear,
+      })}
+    </div>
+  )
 }
 
 /** A short text for a value, for the cue's title: the option's label, a range as its preset. */

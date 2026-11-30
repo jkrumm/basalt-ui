@@ -108,6 +108,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `AppearanceSwitcher` (`basalt-ui/controls`): a settings page or a header popover lets the reader pick theme, accent, density or layout
 - `ControlHome` (`basalt-ui/controls`): you place controls in a surface that is not a slot of a composite (an aside, a sheet, a toolbar)
 - `ControlView` (`basalt-ui/controls`): a home draws one `FilterSpec` and must show when a card overrides its global
+- `DateStepper` (`basalt-ui/controls`): a view steps through time by day, week or month: a schedule, a day log, a period report
 - `FilterSet` (`basalt-ui/controls`): a page has two or more filters for the same data and they must fit a phone without scrolling or wrapping
 - `FormActionRow` (`basalt-ui/controls`): a settings row runs a command (export, revoke, reset) and holds no value
 - `FormConfirmRow` (`basalt-ui/controls`): an action deletes or transfers something that cannot be restored (a workspace, an account)

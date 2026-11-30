@@ -1,6 +1,7 @@
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { frameTabs } from '../core/frame-regions'
+import { enumSpec } from '../core/frame-spec.test-support'
 import { CardFigure, CardFooter, CardStrip, CardTabs, frameKitParts } from './frame-kit'
 
 afterEach(cleanup)
@@ -11,16 +12,7 @@ describe('frame kit', () => {
   test('every part renders its slot; frameKitParts lists them', () => {
     const { container } = render(
       <>
-        <CardTabs
-          tabs={frameTabs(
-            {
-              key: 'tab',
-              use: () => ['all', () => undefined],
-              options: [{ value: 'all', label: 'All' }],
-            },
-            { label: 'Status', counts: { all: 3 } },
-          )}
-        />
+        <CardTabs tabs={frameTabs(enumSpec([{ value: 'high', count: 3 }]).spec)} />
         <CardStrip
           stats={[
             { label: 'Spend', value: 1 },
@@ -70,22 +62,29 @@ describe('frame kit', () => {
   })
 
   test('tabs select on arrow keys and show their counts', () => {
-    let value = 'all'
-    const tabs = frameTabs(
-      {
-        key: 'tab',
-        use: () => [value as 'all' | 'risk', (next) => (value = next)],
-        options: [
-          { value: 'all', label: 'All' },
-          { value: 'risk', label: 'At risk' },
-        ],
-      },
-      { label: 'Status', counts: { all: 18, risk: 3 } },
+    const { spec, probe } = enumSpec(
+      [
+        { value: 'high', count: 18 },
+        { value: 'mid', count: 3 },
+      ],
+      'high',
     )
-    const { getByRole } = render(<CardTabs tabs={tabs} />)
-    const all = getByRole('tab', { name: 'All 18' })
-    expect(all.getAttribute('aria-selected')).toBe('true')
-    all.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
-    expect(value).toBe('risk')
+    const { getByRole } = render(<CardTabs tabs={frameTabs(spec)} />)
+    const high = getByRole('tab', { name: 'High Intent 18' })
+    expect(high.getAttribute('aria-selected')).toBe('true')
+    fireEvent.keyDown(high, { key: 'ArrowRight' })
+    expect(probe.state.value).toBe('mid')
+  })
+
+  test('tabs read their label and counts from the spec, and an option the facets omit counts 0', () => {
+    const { spec } = enumSpec([{ value: 'high', count: 5 }])
+    const { getByRole } = render(<CardTabs tabs={frameTabs(spec)} />)
+    expect(getByRole('tablist').getAttribute('aria-label')).toBe('Intent')
+    expect(getByRole('tab', { name: 'Low Intent 0' })).toBeTruthy()
+  })
+
+  test('tabs of a spec without facets draw no counts', () => {
+    const { container } = render(<CardTabs tabs={frameTabs(enumSpec().spec)} />)
+    expect(container.querySelector('[data-slot="tab-count"]')).toBeNull()
   })
 })

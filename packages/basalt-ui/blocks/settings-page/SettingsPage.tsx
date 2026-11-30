@@ -68,7 +68,14 @@ function ReorderingPane(): ReactElement {
             <form.AppField name="policy">
               {(f) => (
                 <f.FormField id="row-policy" label="Reorder policy" layout="stack">
-                  <RadioGroup variant="card" aria-label="Reorder policy" options={POLICIES} />
+                  {(bind) => (
+                    <RadioGroup
+                      {...bind}
+                      variant="card"
+                      aria-label="Reorder policy"
+                      options={POLICIES}
+                    />
+                  )}
                 </f.FormField>
               )}
             </form.AppField>
@@ -80,11 +87,14 @@ function ReorderingPane(): ReactElement {
                   description="Usage kept on top of the lead time."
                   required
                 >
-                  <NumberField
-                    min={0}
-                    max={60}
-                    format={{ style: 'unit', unit: 'day', unitDisplay: 'long' }}
-                  />
+                  {(bind) => (
+                    <NumberField
+                      {...bind}
+                      min={0}
+                      max={60}
+                      format={{ style: 'unit', unit: 'day', unitDisplay: 'long' }}
+                    />
+                  )}
                 </f.FormField>
               )}
             </form.AppField>
@@ -95,7 +105,7 @@ function ReorderingPane(): ReactElement {
                   label="Round up to the pack size"
                   description="A suggested quantity becomes whole packs."
                 >
-                  <Checkbox />
+                  {(bind) => <Checkbox {...bind} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -111,7 +121,9 @@ function ReorderingPane(): ReactElement {
                   label="Default warehouse"
                   description="A new order delivers here unless it says otherwise."
                 >
-                  <Select aria-label="Default warehouse" options={WAREHOUSES} />
+                  {(bind) => (
+                    <Select {...bind} aria-label="Default warehouse" options={WAREHOUSES} />
+                  )}
                 </f.FormField>
               )}
             </form.AppField>
@@ -123,15 +135,18 @@ function ReorderingPane(): ReactElement {
                   description="Order confirmations from these domains match their order on their own."
                   layout="stack"
                 >
-                  <TagInput
-                    aria-label="Confirmation domains"
-                    placeholder="supplier.example"
-                    inputMode="url"
-                    autoComplete="off"
-                    validate={(tag) =>
-                      DOMAIN.test(tag) ? undefined : 'Enter a domain, like supplier.example.'
-                    }
-                  />
+                  {(bind) => (
+                    <TagInput
+                      {...bind}
+                      aria-label="Confirmation domains"
+                      placeholder="supplier.example"
+                      inputMode="url"
+                      autoComplete="off"
+                      validate={(tag) =>
+                        DOMAIN.test(tag) ? undefined : 'Enter a domain, like supplier.example.'
+                      }
+                    />
+                  )}
                 </f.FormField>
               )}
             </form.AppField>
@@ -177,16 +192,19 @@ function NotificationsPane(): ReactElement {
                 description="Per event, the channels that reach the buyer who owns the part."
                 layout="stack"
               >
-                <CheckboxMatrix
-                  aria-label="Events and channels"
-                  rows={EVENTS}
-                  columns={CHANNELS}
-                  rowsLabel="Event"
-                  columnToggles
-                  cellState={(row, column) =>
-                    row.id === 'out' && column.id === 'app' ? 'locked' : undefined
-                  }
-                />
+                {(bind) => (
+                  <CheckboxMatrix
+                    {...bind}
+                    aria-label="Events and channels"
+                    rows={EVENTS}
+                    columns={CHANNELS}
+                    rowsLabel="Event"
+                    columnToggles
+                    cellState={(row, column) =>
+                      row.id === 'out' && column.id === 'app' ? 'locked' : undefined
+                    }
+                  />
+                )}
               </f.FormField>
             )}
           </form.AppField>

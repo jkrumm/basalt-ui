@@ -3,7 +3,7 @@ name: toSubmitErrors
 use when: 'a submit saves to a server whose errors must land on the fields and the form'
 never when: 'the schema alone validates the form'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react']
+peers: ['@base-ui/react', react-day-picker]
 slots: []
 ---
 

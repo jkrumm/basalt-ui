@@ -10,14 +10,15 @@ Every control has a home; the home draws it and the handle holds its state. Prop
 
 ## Handles and cues
 
-- A control takes a `handle` and nothing else: `value`, `onChange` and `size` are type errors. The kind of the handle picks the renderer, and the closed `as` hint on `spec()` picks among a few.
+- A control takes a `handle` and nothing else: `value`, `onChange` and `size` are type errors. The kind of the handle picks the renderer; `as` on `spec()` picks a built-in form of the value (`segmented`, `search`, `date-stepper`, `slider`, `checkbox`) or a kind the app declared once with `defineControlKind`, and an unknown name does not compile.
 - A card that overrides a global shows [ControlView](node_modules/basalt-ui/docs/control-view.md)'s neutral "Local" cue and a way back to the global. Declare the binding on the widget field; the card never renders the global's control.
 - Saved views are a pointer to a snapshot of the page's keys, kept in a store; the URL stays the one owner of state.
 
 ## Waivers
 
 - A raw selection control outside a home is a waiver with a reason, on the line: `oxlint-disable-next-line basalt/control-home -- <why>`. The record lists each; a handle-bound composite is clean without one.
-- A custom control that has no handle (a `useState` closure) goes through `filterSlot.custom`, which is where its waiver is read.
+- A one-off control draws from the binding `filterSlot.custom(handle, label, (bind) => …)` hands it, a seam the record lists; one that recurs is a `defineControlKind`, recorded once as a seam.
+- A status split over a card's rows is `frameTabs(spec)` or `frameTiles(spec)` in the frame's region, the spec's `facets` from `facetCounts` over the rows the other filters keep; a view that steps through days, weeks or months is `DateStepper`, or `as: 'date-stepper'` in a slot.
 
 not guarded:
 

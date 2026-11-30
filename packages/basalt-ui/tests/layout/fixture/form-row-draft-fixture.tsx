@@ -115,14 +115,16 @@ function EditForm(): ReactElement {
         </output>
         <FormRow>
           <FormField label="Status" field={fieldOf(form, values, 'status')}>
-            <Select aria-label="Status" options={OPTIONS} />
+            {(bind) => <Select {...bind} aria-label="Status" options={OPTIONS} />}
           </FormField>
           <FormField
             label="Amount (EUR)"
             description="Above 50,000 needs approval."
             field={fieldOf(form, values, 'amount')}
           >
-            <NumberField min={0} format={{ style: 'currency', currency: 'EUR' }} />
+            {(bind) => (
+              <NumberField {...bind} min={0} format={{ style: 'currency', currency: 'EUR' }} />
+            )}
           </FormField>
         </FormRow>
       </Fieldset>

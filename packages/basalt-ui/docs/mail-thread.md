@@ -3,8 +3,8 @@ name: MailThread
 use when: 'a reader shows one mail conversation, or any thread of long messages where one is read at a time'
 never when: 'short chat messages that are all read at once (use the chat parts'' Message), or a feed of events (use EventList)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
-slots: [mail-attachment, mail-message, mail-thread, mail-thread-reply]
+peers: ['@base-ui/react', react-day-picker]
+slots: [mail-message, mail-thread, mail-thread-reply]
 ---
 
 # MailThread

@@ -3,7 +3,7 @@ name: RelationshipCard
 use when: 'a record page lists the records it is linked to (suppliers, signers, people who know this one) and each needs a face, how it relates and a few figures'
 never when: 'the linked records are compared by columns (use a table) or are only names (use EntityChip)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
+peers: ['@base-ui/react', react-day-picker]
 slots: [relationship-card, relationship-facts, relationship-link, relationship-relation, relationship-strength]
 ---
 

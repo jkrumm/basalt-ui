@@ -53,7 +53,17 @@ export const GLOSSARY: readonly Concept[] = [
       NativeSelect: "the native select's DOM change event; its value callback is onValueChange",
     },
   },
-  { concept: 'a bound control handle', name: 'state', rejected: ['handle'] },
+  {
+    concept: 'a bound control handle',
+    name: 'state',
+    rejected: ['handle'],
+    except: {
+      frameTabs:
+        "the field of the FilterSpec it takes (`spec.handle`), as every spec names it; the part's own argument is the spec",
+      frameTiles:
+        "the field of the FilterSpec it takes (`spec.handle`), as every spec names it; the part's own argument is the spec",
+    },
+  },
   { concept: 'the record a part stars', name: 'favorite', rejected: ['favourite', 'favourites'] },
   { concept: 'a series or state color', name: 'color', rejected: ['colour', 'colours'] },
   {

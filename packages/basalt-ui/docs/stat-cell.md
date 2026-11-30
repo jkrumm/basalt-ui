@@ -3,8 +3,8 @@ name: StatCell
 use when: 'a status bar or KPI row shows one figure with its subtitle, meter, trend and a few rows'
 never when: 'the figure stands alone as a card (use a stat card) or the rows are the content (use a list)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
-slots: [stat-base, stat-caption, stat-cell, stat-chart, stat-empty, stat-figure, stat-foot, stat-meter, stat-row, stat-swatch, stat-target]
+peers: ['@base-ui/react', react-day-picker]
+slots: [stat-base, stat-caption, stat-cell, stat-chart, stat-empty, stat-foot, stat-meter, stat-row, stat-swatch]
 ---
 
 # StatCell

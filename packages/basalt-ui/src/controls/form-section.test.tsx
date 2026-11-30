@@ -19,7 +19,7 @@ describe('FormSection', () => {
     const { getByRole } = render(
       <FormSection title="Deploys" description="How a merge reaches production.">
         <FormField label="Branch" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -35,10 +35,10 @@ describe('FormSection', () => {
     const { container } = render(
       <FormSection title="General">
         <FormField label="Name" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
         <FormField label="Stacked" layout="stack" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -49,7 +49,7 @@ describe('FormSection', () => {
     const stacked = render(
       <FormSection title="A" layout="stack">
         <FormField label="Name" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -59,10 +59,10 @@ describe('FormSection', () => {
       <FormSection title="B">
         <FormRow>
           <FormField label="From" control={text}>
-            <Input />
+            {(bind) => <Input {...bind} />}
           </FormField>
           <FormField label="To" control={text}>
-            <Input />
+            {(bind) => <Input {...bind} />}
           </FormField>
         </FormRow>
       </FormSection>,
@@ -74,10 +74,10 @@ describe('FormSection', () => {
     const { getByRole } = render(
       <FormSection title="Locked" disabled>
         <FormField label="Name" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
         <FormField label="On" control={flag}>
-          <Switch />
+          {(bind) => <Switch {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -92,7 +92,7 @@ describe('FormSection', () => {
     const without = render(
       <FormSection title="A">
         <FormField label="Name" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -101,7 +101,7 @@ describe('FormSection', () => {
     const withFooter = render(
       <FormSection title="A" footer={<span>Saved</span>}>
         <FormField label="Name" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -114,7 +114,7 @@ describe('FormSection', () => {
     const html = renderToString(
       <FormSection title="General" description="About">
         <FormField label="Name" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -142,7 +142,7 @@ describe('FormSection phase', () => {
       {...(phase !== undefined && { phase })}
     >
       <FormField label="Name" control={text}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>
     </FormSection>
   )
@@ -159,7 +159,7 @@ describe('FormSection phase', () => {
     const pending = render(
       <FormSection title="A" phase={{ isPending: true, isError: false, error: null }}>
         <FormField label="Name" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormSection>,
     )
@@ -187,7 +187,7 @@ describe('FormField layout="row"', () => {
   test('the row wraps the field in a size container keyed on its own width', () => {
     const { container } = render(
       <FormField label="Name" layout="row" control={text}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     const row = container.querySelector('[data-slot="form-field-row"]')!
@@ -200,7 +200,7 @@ describe('FormField layout="row"', () => {
   test('a toggle keeps its end column at every width', () => {
     const { container } = render(
       <FormField label="On" layout="row" control={flag}>
-        <Switch />
+        {(bind) => <Switch {...bind} />}
       </FormField>,
     )
     const field = container.querySelector('[data-slot="field"]')!
@@ -211,7 +211,7 @@ describe('FormField layout="row"', () => {
   test('the label still names the control and the description describes it', () => {
     const { getByRole } = render(
       <FormField label="Name" description="Shown in the header." layout="row" control={text}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     const box = getByRole('textbox', { name: 'Name' })

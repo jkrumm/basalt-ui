@@ -17,7 +17,7 @@ import type { FrameFigure, FrameFooter, FrameStrip, FrameTabs, LegendEntry } fro
  * @useWhen a hand-built frame's body is one list split by a status the reader switches between
  * @neverWhen the frame is a DataPanel or a ChartCard (pass `tabs`) or the tabs switch the page (`ViewTabs`)
  * @example
- * <Inset><CardTabs tabs={frameTabs(store.field.status, { label: 'Status', counts })} />…</Inset>
+ * <Inset><CardTabs tabs={frameTabs(spec(store.field.status, 'Status', { facets }))} />…</Inset>
  */
 export function CardTabs({ tabs, phase }: { tabs: FrameTabs; phase?: RegionPhase }): ReactElement {
   return (
@@ -108,6 +108,9 @@ export function CardFooter({
 
 /** Every `data-slot` the kit renders. */
 export const frameKitParts = [
+  'card-tiles',
+  'card-tile',
+  'tile-count',
   'card-tabs',
   'tab-count',
   'card-strip',

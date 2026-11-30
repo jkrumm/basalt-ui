@@ -1,33 +1,38 @@
 /**
- * Widget scope: a card's own state on a page store. A widget field is BOUND to a scalar handle (a
- * global, or a page field) and inherits its value, or OWNS its choice: a scalar `field.*` spec with
- * its own fallback and nothing inherited. Setting it writes only the page's own
- * `w.<widget>.<field>` URL key, so a widget can never change a global. The effective value follows
+ * Widget scope: a card's own state on a page store. A widget field is BOUND to a handle (a global,
+ * or a page field) and inherits its value, or OWNS its choice: a `field.*` spec with its own
+ * fallback and nothing inherited. Setting it writes only the page's own `w.<widget>.<field>` URL
+ * key, so a widget can never change a global. The effective value follows
  * `override > inherited > fallback` (`./precedence`), an override equal to the inherited value still
- * pins, and `clear()` unsets the key (explicit `undefined`, never a delete). Widget keys are
- * scalar kinds only (`enum`, `string`, `number`, `boolean`), at most two fields per widget, and the
- * `w.` prefix is reserved.
+ * pins, and `clear()` unsets the key (explicit `undefined`, never a delete). A widget field is any
+ * URL kind (`enum`, `multi`, `string`, `number`, `boolean`, `range`); a range adds
+ * `w.<widget>.<field>.from` and `.to` for a custom window, and a multi keeps its own selection
+ * whole (an override never merges with the inherited one). At most two fields per widget: a card
+ * head shows two controls, the rest of a card's fields go to its toolbar. The `w.` prefix is
+ * reserved.
  */
 import type { ControlHandle } from '../../core/ports'
 import { BRAND, brandedValidator, extendValidator } from './brand'
 import type { ControlsValidator, Scope } from './brand'
-import type { Codec, Raw } from './codec'
+import { rangeCodec, writableRange } from './codec'
+import type { Codec, Raw, RangeValue } from './codec'
 import { optionsOf } from './field'
 import type { FieldOption, FieldSpec } from './field'
 import type { LinkWrite, LooseRouter, UnionToIntersection } from './define'
 import { resolveWidget } from './precedence'
 
-export type ScalarKind = 'enum' | 'string' | 'number' | 'boolean'
+/** The kinds a widget field may have: every handle kind a URL field makes. */
+export type WidgetKind = 'enum' | 'multi' | 'string' | 'number' | 'boolean' | 'range'
 
-/** What a widget field binds to: any scalar URL handle. A multi or range handle is a type error. */
+/** What a widget field binds to: any URL handle of a widget kind. */
 export type WidgetSource = {
-  readonly kind: ScalarKind
+  readonly kind: WidgetKind
   readonly key: string
   readonly use: () => readonly [unknown, (value: never) => void]
 }
 
-/** A widget field that owns its choice: a scalar URL field spec, its fallback the only default. */
-export type OwnWidgetField = FieldSpec<unknown, ScalarKind, true>
+/** A widget field that owns its choice: a URL field spec of a widget kind, its fallback the only default. */
+export type OwnWidgetField = FieldSpec<unknown, WidgetKind, true>
 
 /** What `widgets` takes per field: a handle to inherit from, or a spec the card owns. */
 export type WidgetField = WidgetSource | OwnWidgetField
@@ -36,9 +41,12 @@ export type WidgetsInput = Readonly<Record<string, Readonly<Record<string, Widge
 
 type ValueOf<H extends WidgetField> = H extends WidgetSource
   ? ReturnType<H['use']>[0]
-  : H extends FieldSpec<infer V, ScalarKind, true>
+  : H extends FieldSpec<infer V, WidgetKind, true>
     ? V
     : never
+
+/** What `options` list: a multi's members, a range's presets, a closed scalar's values. */
+type Member<V> = V extends readonly (infer M)[] ? M : V extends RangeValue<infer P> ? P : V & string
 
 type LastOf<U> =
   UnionToIntersection<U extends unknown ? (arg: U) => void : never> extends (arg: infer L) => void
@@ -55,20 +63,27 @@ export type ValidWidgets<W> = {
   [I in keyof W]: AtMostTwo<keyof W[I]> extends true ? unknown : never
 }
 
-type WidgetLink<I extends string, F extends string, V> = { [k in `w.${I}.${F}`]: V }
+/**
+ * The URL params of one widget field under `Key`: the value itself, or for a range the preset under
+ * `Key` and a custom window under `${Key}.from` and `${Key}.to`.
+ */
+type WidgetParams<Key extends string, V> = [V] extends [RangeValue<infer P>]
+  ? { [k in Key]: P } & { [k in `${Key}.from` | `${Key}.to`]?: string | undefined }
+  : { [k in Key]: V }
 
 /**
  * A widget field's handle: the frozen `ControlHandle` over the effective value, where `key` is the
  * URL key `w.<widget>.<field>` and `isDefault` means "no override". `scope: 'widget'` keeps a
- * global handle from standing in for one.
+ * global handle from standing in for one. `options` list members, as a field handle's do, so
+ * `spec(handle, label, options)` takes a multi's or a range's handle in a card slot.
  */
-export type WidgetHandle<V, K extends ScalarKind = ScalarKind, S = Raw> = Omit<
+export type WidgetHandle<V, K extends WidgetKind = WidgetKind, S = Raw> = Omit<
   ControlHandle<V>,
   'kind' | 'options'
 > & {
   readonly scope: 'widget'
   readonly kind: K
-  readonly options: readonly FieldOption<V & string>[]
+  readonly options: readonly FieldOption<Member<V>>[]
   readonly widget: string
   readonly field: string
   readonly codec: Codec<V>
@@ -76,14 +91,19 @@ export type WidgetHandle<V, K extends ScalarKind = ScalarKind, S = Raw> = Omit<
   readonly fallback: V
   readonly history: 'replace'
   readonly url: true
-  readonly params: readonly [string]
+  /** Every URL param the field owns: its key, and for a range `.from` and `.to`. */
+  readonly params: readonly string[]
   link(value: V): LinkWrite<S>
 }
 
 export type WidgetHandles<W> = {
   readonly [I in keyof W & string]: {
     readonly [F in keyof W[I] & string]: W[I][F] extends WidgetField
-      ? WidgetHandle<ValueOf<W[I][F]>, W[I][F]['kind'], WidgetLink<I, F, ValueOf<W[I][F]>>>
+      ? WidgetHandle<
+          ValueOf<W[I][F]>,
+          W[I][F]['kind'],
+          WidgetParams<`w.${I}.${F}`, ValueOf<W[I][F]>>
+        >
       : never
   }
 }
@@ -93,7 +113,7 @@ export type WidgetSearch<W> = UnionToIntersection<
   {
     [I in keyof W & string]: {
       [F in keyof W[I] & string]: W[I][F] extends WidgetField
-        ? { [k in `w.${I}.${F}`]?: ValueOf<W[I][F]> }
+        ? Partial<WidgetParams<`w.${I}.${F}`, ValueOf<W[I][F]>>>
         : never
     }[keyof W[I] & string]
   }[keyof W & string]
@@ -150,10 +170,14 @@ type Binding = {
   readonly field: string
   readonly key: string
   readonly source: RuntimeSource
+  /** The source's codec keyed to `w.<widget>.<field>`: a range gets its own `.from` and `.to` params. */
+  readonly codec: Codec<unknown>
+  /** Every URL param the binding owns. */
+  readonly params: readonly string[]
 }
 
 const SEGMENT_RE = /^[A-Za-z0-9_-]+$/
-const SCALARS: readonly string[] = ['enum', 'string', 'number', 'boolean']
+const WIDGET_KINDS: readonly string[] = ['enum', 'multi', 'string', 'number', 'boolean', 'range']
 const MAX_FIELDS = 2
 
 /**
@@ -205,6 +229,21 @@ function runtimeSource(declared: WidgetField, key: string): RuntimeSource | unde
   }
 }
 
+/**
+ * The codec a binding reads and writes. A single-param kind shares its source's codec (it takes the
+ * key per call); a range is rebuilt from the source's presets, with its three params under the widget
+ * key, so a bound global's own `from` and `to` never leak into the card.
+ */
+function codecFor(source: RuntimeSource, key: string): Codec<unknown> {
+  if (source.kind !== 'range') return source.codec
+  const values = (source.options ?? []).map((option) => String(option.value))
+  return rangeCodec({
+    presets: values.filter((value) => value !== 'custom'),
+    custom: values.includes('custom'),
+    params: { preset: key, from: `${key}.from`, to: `${key}.to` },
+  }) as Codec<unknown>
+}
+
 function bindingsOf(ctx: WidgetContext): Binding[] {
   const out: Binding[] = []
   const fail = (message: string): never => {
@@ -222,12 +261,12 @@ function bindingsOf(ctx: WidgetContext): Binding[] {
         fail(`widget field "${widget}.${field}" is not a plain identifier`)
       const key = `w.${widget}.${field}`
       const source = declared === undefined ? undefined : runtimeSource(declared, key)
-      if (source === undefined || !SCALARS.includes(source.kind) || source.url === false) {
-        fail(
-          `widget field "${widget}.${field}" must bind a scalar URL handle or own a scalar URL field`,
-        )
+      if (source === undefined || !WIDGET_KINDS.includes(source.kind) || source.url === false) {
+        fail(`widget field "${widget}.${field}" must bind a URL handle or own a URL field`)
       }
-      out.push({ widget, field, key, source: source as RuntimeSource })
+      const runtime = source as RuntimeSource
+      const codec = codecFor(runtime, key)
+      out.push({ widget, field, key, source: runtime, codec, params: codec.params(key) })
     }
   }
   // A redefinition under the same id (HMR, a test) replaces its own claims.
@@ -245,16 +284,12 @@ function bindingsOf(ctx: WidgetContext): Binding[] {
 
 /** The decoded override of one binding from a raw or validated search; `undefined` when absent or invalid. */
 function overrideOf(binding: Binding, search: Raw): unknown {
-  const raw = search[binding.key]
-  if (raw === undefined) return undefined
-  const { source } = binding
-  return source.codec.decode(source.key, { [source.key]: raw })
+  return binding.codec.decode(binding.key, search)
 }
 
 function widgetHandle(binding: Binding, io: StoreIo): WidgetHandle<unknown> {
-  const { source, key, widget, field } = binding
-  const { codec } = source
-  const encode = (value: unknown): Raw => ({ [key]: codec.encode(source.key, value)[source.key] })
+  const { source, key, widget, field, codec, params } = binding
+  const encode = (value: unknown): Raw => codec.encode(key, value)
   const use = (): [unknown, (value: unknown) => void] => {
     const router = io.useRouter()
     const override = io.useSelect((search) => overrideOf(binding, search), true)
@@ -262,6 +297,7 @@ function widgetHandle(binding: Binding, io: StoreIo): WidgetHandle<unknown> {
     return [
       resolveWidget(override, inherited, source.fallback).value,
       (next) => {
+        if (source.kind === 'range' && !writableRange(next as RangeValue)) return
         const live = overrideOf(binding, io.liveSearch(router))
         if (live !== undefined && codec.equals(live, next)) return
         io.write(router, encode(next))
@@ -281,7 +317,7 @@ function widgetHandle(binding: Binding, io: StoreIo): WidgetHandle<unknown> {
     },
     history: 'replace',
     url: true,
-    params: [key],
+    params,
     use,
     useSource: () => {
       io.useRouter()
@@ -290,7 +326,7 @@ function widgetHandle(binding: Binding, io: StoreIo): WidgetHandle<unknown> {
       const resolved = resolveWidget(override, inherited, source.fallback)
       return { source: resolved.source, inherited: resolved.inherited }
     },
-    clear: () => io.unset([key]),
+    clear: () => io.unset(params),
     get isDefault() {
       return overrideOf(binding, io.currentSearch()) === undefined
     },
@@ -300,7 +336,7 @@ function widgetHandle(binding: Binding, io: StoreIo): WidgetHandle<unknown> {
 
 /** `useOverrides()` over the store's bindings. */
 function overridesFor(bindings: readonly Binding[], io: StoreIo): () => Overrides {
-  const allKeys = bindings.map((binding) => binding.key)
+  const allKeys = bindings.flatMap((binding) => binding.params)
   const widgetOf = new Map(bindings.map((binding) => [binding.key, binding.widget]))
   const clearAll = (): void => io.unset(allKeys)
   const none: Overrides = { keys: [], widgets: [], clearAll }
@@ -325,10 +361,9 @@ function withWidgetKeys(store: WidgetStore, bindings: readonly Binding[]): void 
     const out: Raw = {}
     for (const binding of bindings) {
       const value = overrideOf(binding, raw)
-      if (value !== undefined) {
-        out[binding.key] = binding.source.codec.encode(binding.source.key, value)[
-          binding.source.key
-        ]
+      if (value === undefined) continue
+      for (const [param, written] of Object.entries(binding.codec.encode(binding.key, value))) {
+        if (written !== undefined) out[param] = written
       }
     }
     return out
