@@ -203,8 +203,17 @@ const fixOf = (form: Form): string => form.fix.replace(/[.\s]+$/, '')
 const needsOwnProject = (block: Block): boolean =>
   block.options !== undefined || block.filename !== undefined
 
+/** A form the preset switches off at a profile through the rule's `formsOff` option. */
+const formOffAt = (block: Block, profile: Shipped): boolean => {
+  const own = INPUT.options[profile][`basalt/${block.ruleId}`]?.[0] as
+    | { formsOff?: readonly string[] }
+    | undefined
+  return own?.formsOff?.includes(block.form.id) === true
+}
+
 const runsAt = (block: Block, profile: Shipped): boolean =>
   INPUT.profiles[profile].includes(`basalt/${block.ruleId}`) &&
+  !formOffAt(block, profile) &&
   !(profile === 'bridge' && block.ruleId === 'tw-off-law' && PARTS_ONLY.includes(block.form.id))
 
 type Outcome = { block: Block; found: Diagnostic[] }
