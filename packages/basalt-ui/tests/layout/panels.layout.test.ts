@@ -167,6 +167,15 @@ layout('one panel anatomy at 1800', () => {
   })
 })
 
+/** How many scrims are drawn: the closed section tray keeps its own in the page, hidden. */
+async function drawnScrims(page: Awaited<ReturnType<typeof openFixture>>): Promise<number> {
+  return page.raw.evaluate(
+    () =>
+      [...document.querySelectorAll('.bg-scrim')].filter((el) => el.getClientRects().length > 0)
+        .length,
+  )
+}
+
 /** No scrim, nothing inert, and a point at `x`, `y` hits the page behind. */
 async function probe(
   page: Awaited<ReturnType<typeof openFixture>>,
@@ -176,7 +185,10 @@ async function probe(
     ({ point, main }) => ({
       inMain: point === null || document.elementFromPoint(point.x, point.y)?.closest(main) !== null,
       inert: document.querySelector('[inert]') !== null,
-      scrim: document.querySelector('.bg-scrim, [data-slot="sheet-content"]') !== null,
+      // drawn only: the closed section tray keeps a hidden scrim in the page
+      scrim: [...document.querySelectorAll('.bg-scrim, [data-slot="sheet-content"]')].some(
+        (el) => el.getClientRects().length > 0,
+      ),
     }),
     { point: at, main: MAIN },
   )
@@ -289,12 +301,20 @@ layout('drawer at 390: a bottom sheet without the scrim, at a third of the scree
     const sheet = (await page.box('sheet', SHEET)).box
     // 90dvh tall, resting with its top at two thirds of the screen: a third is showing
     expect(Math.abs(sheet.top - PHONE.height * (2 / 3))).toBeLessThanOrEqual(2)
-    expect(await page.count('.bg-scrim')).toBe(0)
-    expect(await page.raw.evaluate(() => document.querySelector('[inert]') !== null)).toBe(false)
+    expect(await drawnScrims(page)).toBe(0)
+    // the one inert element is the closed rail behind More, which the app covers
+    expect(
+      await page.raw.evaluate(() =>
+        [...document.querySelectorAll('[inert]')]
+          .map((el) => el.getAttribute('data-slot'))
+          .filter((slot) => slot !== 'shell-phone-rail'),
+      ),
+    ).toEqual([])
     // a tap above the drawer lands on the page, not on a backdrop
     expect(
       await page.raw.evaluate(
-        () => document.elementFromPoint(100, 100)?.closest('[data-slot="sheet-content"]') === null,
+        (main) => Boolean(document.elementFromPoint(100, 100)?.closest(main)),
+        MAIN,
       ),
     ).toBe(true)
   })
@@ -308,7 +328,7 @@ layout('every presentation is a bottom sheet at 390', () => {
       const sheet = (await page.box('sheet', SHEET)).box
       expect(Math.abs(sheet.bottom - PHONE.height)).toBeLessThanOrEqual(1)
       expect(Math.abs(sheet.width - PHONE.width)).toBeLessThanOrEqual(1)
-      expect(await page.count('.bg-scrim')).toBe(1)
+      expect(await drawnScrims(page)).toBe(1)
       expect(await page.count(`${PEEK}`)).toBe(0)
     })
   }
@@ -406,7 +426,7 @@ layout('a row opens in every presentation at 390', () => {
       await page.settle()
       const drawer = present === 'drawer' || present === 'corner'
       expect(await page.count(PEEK)).toBe(0)
-      expect(await page.count('.bg-scrim')).toBe(drawer ? 0 : 1)
+      expect(await drawnScrims(page)).toBe(drawer ? 0 : 1)
       const sheet = (await page.box('sheet', SHEET)).box
       expect(Math.abs(sheet.width - PHONE.width)).toBeLessThanOrEqual(1)
       if (drawer) expect(await scrollMain(page)).toBeGreaterThan(0)
