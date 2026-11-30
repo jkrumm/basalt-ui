@@ -155,7 +155,7 @@
   "useMotionPreset": "free-planning-poker:the v9 room table and landing page (docs/v9/ENGINEERING.md, 'Working with basalt-ui', Issue 2529)",
   "useFavorite": "basalt-ui:packages/basalt-ui/src/page/favorites.tsx (`FavoriteToggle` reads it; an app with its own favorite control calls it)",
   "useNow": "software-factory:apps/console/src/lib/now.ts",
-  "useResolvedTokens": "basalt-ui:packages/basalt-ui/src/charts/canvas.ts (the chart's canvas path resolves its paints through the same snapshot; a canvas, WebGL or map renderer in an app reads it through the hook)",
+  "useResolvedTokens": "basalt-ui:packages/basalt-ui/src/charts/canvas.ts (reads the snapshot under the hook, not the hook: it subscribes only while a chart paints on canvas; an app's own canvas, WebGL or map renderer calls the hook)",
   "usePeek": "software-factory:apps/console/src/components/peek/host.tsx",
   "useSizeClass": "argo:apps/dashboard/src/routes/strength-tracker.tsx",
   "useUnsavedGuard": "basalt-ui:apps/playground/src/routes/settings.tsx (the settings form asks before a link, Back or a closed tab drops its edits)",
