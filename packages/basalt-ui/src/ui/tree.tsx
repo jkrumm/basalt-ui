@@ -1,0 +1,1671 @@
+import {
+  createTree,
+  dragAndDropFeature,
+  expandAllFeature,
+  hotkeysCoreFeature,
+  isOrderedDragTarget,
+  keyboardDragAndDropFeature,
+  renamingFeature,
+  selectionFeature,
+  syncDataLoaderFeature,
+} from '@headless-tree/core'
+import type {
+  DragTarget,
+  ItemInstance,
+  TreeConfig,
+  TreeInstance,
+  TreeState,
+} from '@headless-tree/core'
+import { cva } from 'class-variance-authority'
+import {
+  createElement,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import type { CSSProperties, KeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { Action } from '../core/action'
+import { actionMenuItems } from '../core/action-menu-items'
+import { writeClipboard } from '../core/clipboard'
+import { cn } from '../core/cn'
+import { tree as treeMessages } from '../core/messages/tree'
+import { useMessages } from '../core/messages/use-messages'
+import type { Translate } from '../core/messages/use-messages'
+import { useObjectMenu } from '../core/object-menu'
+import type { ObjectMenuGroups } from '../core/object-menu'
+import { persisted } from '../core/persisted'
+import type { Persisted } from '../core/persisted'
+import type { IconComponent, StorageLike, Tone } from '../core/ports'
+import { bindActions } from '../core/standard-actions'
+import { TREE_ROOT, byLabel, indexTree, isLoadingId, pathOf, viewOf } from '../core/tree-model'
+import type { TreeChildren, TreeIndex, TreeView } from '../core/tree-model'
+import { CountBadge, Lozenge } from './badge'
+import { Button } from './button'
+import { Dialog, DialogContent } from './dialog'
+import { Input } from './input'
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from './menu'
+import { SwatchPicker } from './swatch-picker'
+import type { SwatchToken } from './swatch-picker'
+import { VirtualList } from './virtual-list'
+
+/** Indent per level in px: Obsidian's 12, the guide sits under the parent's chevron. */
+const INDENT = 12
+
+/**
+ * The `Tree` cva table: the frame (a column the caller bounds in height), and a row: the hover
+ * surface, the selected surface with the brand ink, a hidden node at half strength and the one focus
+ * ring. No side stripe marks the selected row.
+ *
+ * @example
+ * treeVariants() // the frame's class string
+ */
+export const treeVariants = cva('flex h-full min-h-0 min-w-0 flex-col')
+
+const ROW = cva(
+  'group/row relative flex w-full min-w-0 cursor-default items-center gap-1.5 rounded-ctrl pe-1 text-sm text-foreground outline-none select-none hover:bg-(--basalt-surface-row-hover) focus-visible:focus-ring data-selected:bg-accent data-active:font-medium data-hidden:opacity-50 data-drop:bg-accent data-drop:ring-1 data-drop:ring-brand data-dragging:opacity-40',
+  { variants: { compact: { true: 'h-6', false: 'h-ctl' } }, defaultVariants: { compact: false } },
+)
+
+/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
+export const treeParts = [
+  'tree',
+  'tree-header',
+  'tree-favorites',
+  'tree-item',
+  'tree-sticky',
+  'tree-drop-line',
+] as const
+
+// ---- Types --------------------------------------------------------------------------------------
+
+/** The node or nodes an action runs on: the one hit, every selected one when it is among them, and its path from the root. */
+export type TreeTarget<T> = { item: T; items: readonly T[]; path: readonly T[] }
+
+/** A row's badge: a count, or a word in a tone (a status letter, a state). */
+export type TreeBadge = { count: number; attention?: boolean } | { label: string; tone: Tone }
+
+/** A finished move: the nodes, the new parent (`null` for the top level) and their index in it. */
+export type TreeMove = { ids: readonly string[]; parent: string | null; index: number }
+
+/**
+ * What the app lets the user change. Each handler present switches on its default action and its
+ * key: `rename` F2, `remove` Delete, `move` pointer drag and Move to... (keyboard). `create` may
+ * return the new node's id: the tree opens its parent and starts renaming it.
+ */
+export type TreeEdit<T> = {
+  rename?: ((item: T, name: string) => void) | undefined
+  create?:
+    | ((input: {
+        parent: T | null
+        kind: 'file' | 'folder'
+      }) => string | void | Promise<string | void>)
+    | undefined
+  duplicate?: ((items: readonly T[]) => void) | undefined
+  remove?: ((items: readonly T[]) => void) | undefined
+  move?: ((move: TreeMove) => void) | undefined
+}
+
+/** The built-in menu entries, in their default order; `separator` splits groups. */
+export const TREE_DEFAULTS = [
+  'new-file',
+  'new-folder',
+  'separator',
+  'rename',
+  'duplicate',
+  'move',
+  'delete',
+  'separator',
+  'copy-path',
+  'reveal',
+  'separator',
+  'expand-below',
+  'collapse-below',
+  'separator',
+  'favorite',
+  'hide',
+  'customize',
+] as const
+
+export type TreeDefault = (typeof TREE_DEFAULTS)[number]
+
+/** One entry of a node's menu: an app action, a built-in by name, or `separator`. */
+export type TreeMenuEntry<T> = Action<TreeTarget<T>> | TreeDefault
+
+/** The colors a node can wear: named tokens, so a color follows the scheme. */
+export const TREE_COLORS = [
+  'brand',
+  'good',
+  'warn',
+  'bad',
+  'info',
+  'chart-3',
+  'chart-4',
+  'neutral',
+] as const
+
+export type TreeColor = (typeof TREE_COLORS)[number]
+
+/** A tree's remembered state: what the user pinned, hid, recolored, the sort and the open folders. */
+export type TreePrefsState = {
+  readonly favorites: readonly string[]
+  readonly hidden: readonly string[]
+  readonly showHidden: boolean
+  /** Node id to a key of the tree's `icons`. */
+  readonly icons: Readonly<Record<string, string>>
+  readonly colors: Readonly<Record<string, TreeColor>>
+  /** `manual`, `name`, `name-desc` or a key of the tree's `sorts`. */
+  readonly sort: string
+  /** `null` until the user opens or closes a folder: `defaultExpanded` holds until then. */
+  readonly expanded: readonly string[] | null
+}
+
+/** A tree's state on the store port: `treePrefs(key, { storage })`. */
+export type TreePrefs = Persisted<TreePrefsState>
+
+const EMPTY_PREFS: TreePrefsState = {
+  favorites: [],
+  hidden: [],
+  showHidden: false,
+  icons: {},
+  colors: {},
+  sort: 'manual',
+  expanded: null,
+}
+
+/**
+ * One tree's remembered state, kept on the `StorageLike` port: the device's `localStorage` by
+ * default, or the app's own backend (an account) through `storage`. Favorites, hidden nodes, a
+ * custom icon and color per node, the sort and the open folders survive a reload. Call it once per
+ * tree at module level, like `persisted`; the key is stored as `basalt:tree:<key>`.
+ *
+ * @example
+ * const filePrefs = treePrefs('files')
+ * <Tree prefs={filePrefs} ... />
+ */
+export function treePrefs(key: string, options: { storage?: StorageLike } = {}): TreePrefs {
+  return persisted<TreePrefsState>(`tree:${key}`, {
+    version: 1,
+    initial: EMPTY_PREFS,
+    ...(options.storage !== undefined && { storage: options.storage }),
+  })
+}
+
+export type TreeSort<T> = { label: string; compare: (a: T, b: T) => number }
+
+export type TreeProps<T extends { id: string }> = {
+  /** The tree's accessible name and the header's title. */
+  label: string
+  /** The top-level nodes, in order. Their type is the tree's: every callback gets your node back. */
+  items: readonly T[]
+  /** The node's name: its row, rename, typeahead, the filter and its accessible name. */
+  itemLabel: (item: T) => string
+  /** A folder's children, `'load'` for children `loadChildren` fetches on first open, `undefined` for a leaf. Read with `items`: a new array of nodes is new data. */
+  itemChildren: (item: T) => TreeChildren<NoInfer<T>>
+  /** Fetches a `'load'` folder's children the first time it opens; a loading row shows meanwhile. */
+  loadChildren?: ((item: T) => Promise<readonly NoInfer<T>[]>) | undefined
+  /** What Copy path writes; defaults to the labels from the root, joined by `/`. */
+  itemPath?: ((item: T) => string) | undefined
+  /** A seam (counted in the record): the row's glyph; the default is a folder or a file. */
+  icon?:
+    | ((item: T, state: { expanded: boolean; folder: boolean }) => IconComponent | undefined)
+    | undefined
+  /** A seam (counted in the record): a count or a toned word at the row's end. */
+  badge?: ((item: T) => TreeBadge | undefined) | undefined
+  /** A seam (counted in the record): content before the row's menu button, Blueprint's `secondaryLabel`. */
+  trailing?: ((item: T) => ReactNode) | undefined
+  /** The node's menu, in order: your actions and the built-ins by name (`[...TREE_DEFAULTS, archive]`). Default `TREE_DEFAULTS`; a built-in the tree cannot do here is left out. */
+  actions?: ((target: TreeTarget<T>) => readonly TreeMenuEntry<T>[]) | undefined
+  edit?: TreeEdit<T> | undefined
+  /** `multiple` adds Ctrl or Cmd click, Shift click and Shift with the arrows. */
+  selection?: 'single' | 'multiple' | undefined
+  selected?: readonly string[] | undefined
+  defaultSelected?: readonly string[] | undefined
+  onSelectedChange?: ((ids: readonly string[]) => void) | undefined
+  expanded?: readonly string[] | undefined
+  defaultExpanded?: readonly string[] | undefined
+  onExpandedChange?: ((ids: readonly string[]) => void) | undefined
+  /** The open node (the record beside the tree): Enter or a click makes a node active. */
+  active?: string | undefined
+  onActiveChange?: ((id: string) => void) | undefined
+  /** Remembered state from `treePrefs`; without it nothing survives a reload and Favorite, Hide and Icon and color are off. */
+  prefs?: TreePrefs | undefined
+  /** The glyphs Icon and color offers, by key. */
+  icons?: Readonly<Record<string, IconComponent>> | undefined
+  /** Orders the header's Sort offers beside As arranged and by name. */
+  sorts?: Readonly<Record<string, TreeSort<T>>> | undefined
+  /** The header row: title, New, Collapse all, Sort, Filter, Reveal. Default `true`. */
+  header?: boolean | undefined
+  /** 24 px rows, Blueprint's compact mode; the default follows the density. */
+  compact?: boolean | undefined
+  /** Layout only: the bound that makes it scroll (`h-96`, `flex-1`). */
+  className?: string | undefined
+}
+
+// ---- Engine adapter -------------------------------------------------------------------------------
+
+type Node<T> = T | undefined
+type Engine<T> = TreeInstance<Node<T>>
+type Item<T> = ItemInstance<Node<T>>
+
+/**
+ * The engine behind React state: created once, its config set each render, its state in React. Not
+ * memoized (`use no memo`): the instance is one object whose methods read state, so a compiler cache
+ * keyed on it would freeze focus and rename (the spike in the Spec).
+ */
+function useEngine<T>(config: TreeConfig<Node<T>>): Engine<T> {
+  'use no memo'
+  const [engine] = useState(() => createTree<Node<T>>(config))
+  const [state, setState] = useState<Partial<TreeState<Node<T>>>>(() => engine.getState())
+  useEffect(() => {
+    engine.setMounted(true)
+    engine.rebuildTree()
+    return () => engine.setMounted(false)
+  }, [engine])
+  engine.setConfig((prev) => ({
+    ...prev,
+    ...config,
+    state: { ...state, ...config.state },
+    setState: (next) => setState(next),
+  }))
+  return engine
+}
+
+const apply = <V,>(updater: V | ((old: V) => V), old: V): V =>
+  typeof updater === 'function' ? (updater as (old: V) => V)(old) : updater
+
+const NONE: readonly string[] = []
+
+const NOOP_SUBSCRIBE = (): (() => void) => () => undefined
+
+/** The prefs value, or a local copy when the tree has no store; the server and hydration read the empty state. */
+function usePrefs(
+  prefs: TreePrefs | undefined,
+): [TreePrefsState, (next: (old: TreePrefsState) => TreePrefsState) => void] {
+  const [local, setLocal] = useState(EMPTY_PREFS)
+  const stored = useSyncExternalStore(
+    prefs?.subscribe ?? NOOP_SUBSCRIBE,
+    () => prefs?.get() ?? EMPTY_PREFS,
+    () => EMPTY_PREFS,
+  )
+  if (prefs === undefined) return [local, setLocal]
+  return [stored, (next) => prefs.set(next)]
+}
+
+const toggle = (list: readonly string[], id: string): string[] =>
+  list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
+
+const union = (a: readonly string[], b: readonly string[]): string[] => [...new Set([...a, ...b])]
+
+const COLOR_INK: Record<TreeColor, string> = {
+  brand: 'text-brand',
+  good: 'text-good',
+  warn: 'text-warn',
+  bad: 'text-bad',
+  info: 'text-info',
+  'chart-3': 'text-chart-3',
+  'chart-4': 'text-chart-4',
+  neutral: 'text-muted-foreground',
+}
+
+// ---- The component --------------------------------------------------------------------------------
+
+/**
+ * A tree of the app's own nodes: files and folders, an outline, records in groups. Windowed (10,000
+ * nodes keep about 40 rows in the DOM), keyboard as the ARIA tree pattern (arrows, Home, End,
+ * typeahead, Enter, F2, Delete, Shift+F10), single or multiple selection, an active node, rename in
+ * place, drag and keyboard move, a filter that opens the parents of a match, and sticky parent rows
+ * while a folder scrolls. Every node opens one menu (right click, long press, Shift+F10, the "..."
+ * button) of your actions and the built-ins. With `prefs` the user pins favorites above the tree,
+ * hides nodes, picks an icon and a color per node and the tree remembers its sort and open folders.
+ *
+ * @useWhen nesting the user walks and edits: files and folders, an outline, records in groups of unknown depth
+ * @neverWhen records compared by columns (use DataTable, grouped), or the app's own sections (use the rail)
+ *
+ * @example
+ * <Tree label="Files" items={roots} itemLabel={(f) => f.name} itemChildren={(f) => f.children}
+ *   active={open} onActiveChange={setOpen} prefs={filePrefs} edit={{ rename, move }} />
+ */
+export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElement {
+  'use no memo'
+  const {
+    label,
+    items,
+    itemLabel,
+    itemChildren,
+    loadChildren,
+    itemPath,
+    icon,
+    badge,
+    trailing,
+    actions,
+    edit,
+    selection = 'single',
+    selected,
+    defaultSelected,
+    onSelectedChange,
+    expanded,
+    defaultExpanded,
+    onExpandedChange,
+    active,
+    onActiveChange,
+    prefs,
+    icons,
+    sorts,
+    header = true,
+    compact = false,
+    className,
+  } = props
+  const t = useMessages(treeMessages)
+  const [pref, setPref] = usePrefs(prefs)
+  const [loaded, setLoaded] = useState<ReadonlyMap<string, readonly T[]>>(() => new Map())
+  const [loading, setLoading] = useState<ReadonlySet<string>>(() => new Set())
+  const [query, setQuery] = useState('')
+  const [filterExpanded, setFilterExpanded] = useState<readonly string[] | null>(null)
+  const [ownExpanded, setOwnExpanded] = useState<readonly string[]>(defaultExpanded ?? [])
+  const [ownSelected, setOwnSelected] = useState<readonly string[]>(defaultSelected ?? [])
+  const [said, setSaid] = useState('')
+  const [customizing, setCustomizing] = useState<string | null>(null)
+  const [rowHeight, setRowHeight] = useState(compact ? 24 : 28)
+  const pendingRename = useRef<string | null>(null)
+  const frame = useRef<HTMLDivElement>(null)
+  const probe = useRef<HTMLDivElement>(null)
+
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- the accessors are read with the nodes they describe: a new inline function is not new data
+  const index = useMemo(() => indexTree(items, itemChildren, loaded), [items, loaded])
+  const compare = sortOf(pref.sort, itemLabel, sorts)
+  const hidden = useMemo(() => new Set(pref.hidden), [pref.hidden])
+  const view = useMemo(
+    () =>
+      viewOf(index, {
+        label: itemLabel,
+        hidden,
+        showHidden: pref.showHidden,
+        query,
+        compare,
+        loading,
+      }),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `itemLabel` and `compare` follow `index` and `pref.sort`
+    [index, hidden, pref.showHidden, query, pref.sort, loading],
+  )
+  const filtering = view.matches !== null
+
+  const baseExpanded =
+    expanded ?? (prefs === undefined ? ownExpanded : (pref.expanded ?? defaultExpanded ?? NONE))
+  const shownExpanded = filtering ? filterExpanded : null
+  // The engine rebuilds on every new expanded array, so it gets one per change, never one per render.
+  const engineExpanded = useMemo(
+    () =>
+      filtering ? [...(shownExpanded ?? union(baseExpanded, view.opened))] : [...baseExpanded],
+    [filtering, shownExpanded, baseExpanded, view.opened],
+  )
+  const selectedIds = selected ?? ownSelected
+  const engineSelected = useMemo(() => [...selectedIds], [selectedIds])
+
+  const setExpanded = (next: readonly string[]): void => {
+    if (filtering) {
+      setFilterExpanded(next)
+      return
+    }
+    onExpandedChange?.(next)
+    if (expanded !== undefined) return
+    if (prefs === undefined) setOwnExpanded(next)
+    else setPref((old) => ({ ...old, expanded: next }))
+  }
+  const setSelected = (next: readonly string[]): void => {
+    const prev = engineSelected
+    const one = next.filter((id) => !prev.includes(id)).at(-1) ?? next.at(-1)
+    const value = selection === 'single' ? (one === undefined ? [] : [one]) : next
+    onSelectedChange?.(value)
+    if (selected === undefined) setOwnSelected(value)
+  }
+
+  const node = (id: string): T | undefined => index.byId.get(id)
+  const nameOf = (id: string): string => {
+    const found = node(id)
+    return found === undefined ? '' : itemLabel(found)
+  }
+  const isFolder = (id: string): boolean => index.kids.has(id) || index.lazy.has(id)
+  const manual = pref.sort === 'manual' && !filtering
+
+  const engine = useEngine<T>({
+    rootItemId: TREE_ROOT,
+    getItemName: (item) => nameOf(item.getId()),
+    isItemFolder: (item) => isFolder(item.getId()),
+    dataLoader: { getItem: (id) => index.byId.get(id), getChildren: (id) => [...view.kids(id)] },
+    state: { expandedItems: engineExpanded, selectedItems: engineSelected },
+    setExpandedItems: (u) => setExpanded(apply(u, engineExpanded)),
+    setSelectedItems: (u) => setSelected(apply(u, engineSelected)),
+    onPrimaryAction: (item) => {
+      if (!isLoadingId(item.getId())) onActiveChange?.(item.getId())
+    },
+    indent: INDENT,
+    canReorder: manual,
+    canDrag: (dragged) => edit?.move !== undefined && dragged.every((d) => !isLoadingId(d.getId())),
+    canDrop: (_dragged, target) => !isLoadingId(target.item.getId()),
+    onDrop: (dragged, target) => drop(dragged, target),
+    openOnDropDelay: 600,
+    canRename: (item) => edit?.rename !== undefined && !isLoadingId(item.getId()),
+    onRename: (item, value) => {
+      const name = value.trim()
+      const found = node(item.getId())
+      if (found !== undefined && name !== '' && name !== itemLabel(found))
+        edit?.rename?.(found, name)
+    },
+    hotkeys: {
+      ...(selection === 'single' && {
+        selectAll: { isEnabled: () => false },
+        selectUpwards: { isEnabled: () => false },
+        selectDownwards: { isEnabled: () => false },
+        toggleSelectedItem: { isEnabled: () => false },
+      }),
+      // Enter opens the focused node (the active one), Space selects it: the ARIA tree pattern.
+      customActivate: {
+        hotkey: 'Enter',
+        preventDefault: true,
+        isEnabled: (tree) => !tree.isRenamingItem() && !tree.getState().dnd,
+        handler: (_event, tree) => {
+          const item = tree.getFocusedItem()
+          if (isLoadingId(item.getId())) return
+          setSelected(selection === 'single' ? [item.getId()] : engineSelected)
+          item.primaryAction()
+        },
+      },
+      customSelect: {
+        hotkey: 'space',
+        preventDefault: true,
+        isEnabled: (tree) => !tree.isRenamingItem() && !tree.getState().dnd,
+        handler: (_event, tree) => {
+          const id = tree.getFocusedItem().getId()
+          if (isLoadingId(id)) return
+          if (selection === 'single') setSelected([id])
+          else
+            setSelected(
+              engineSelected.includes(id)
+                ? engineSelected.filter((x) => x !== id)
+                : [...engineSelected, id],
+            )
+        },
+      },
+      customRemove: {
+        hotkey: 'Delete',
+        isEnabled: () => edit?.remove !== undefined,
+        handler: () => {
+          const target = targetOf(engine.getFocusedItem().getId())
+          if (target !== null) edit?.remove?.(target.items)
+        },
+      },
+    },
+    features: [
+      syncDataLoaderFeature,
+      selectionFeature,
+      hotkeysCoreFeature,
+      dragAndDropFeature,
+      keyboardDragAndDropFeature,
+      renamingFeature,
+      expandAllFeature,
+    ],
+  })
+
+  // A change of nodes, filter, hidden set or sort is a new view: the engine walks it on the next read.
+  const [walked, setWalked] = useState<TreeView | null>(null)
+  if (walked !== view) {
+    setWalked(view)
+    engine.scheduleRebuildTree()
+  }
+  const rows = engine.getItems()
+
+  function drop(dragged: readonly Item<T>[], target: DragTarget<Node<T>>): void {
+    const parentId = target.item.getId()
+    const parent = parentId === TREE_ROOT ? null : parentId
+    const index = isOrderedDragTarget(target) ? target.insertionIndex : view.kids(parentId).length
+    const ids = dragged.map((d) => d.getId())
+    edit?.move?.({ ids, parent, index })
+    setSaid(t('tree.moved', ids.map(nameOf).join(', '), parent === null ? label : nameOf(parent)))
+  }
+
+  function targetOf(id: string): TreeTarget<T> | null {
+    const item = node(id)
+    if (item === undefined) return null
+    const chosen = engineSelected.includes(id) ? engineSelected : [id]
+    const nodes = chosen.flatMap((x) => {
+      const found = node(x)
+      return found === undefined ? [] : [found]
+    })
+    const path = pathOf(index, id).flatMap((x) => {
+      const found = node(x)
+      return found === undefined ? [] : [found]
+    })
+    return { item, items: nodes, path }
+  }
+
+  // A 'load' folder fetches its children the first time it opens.
+  useEffect(() => {
+    if (loadChildren === undefined) return
+    for (const id of engineExpanded) {
+      const item = index.byId.get(id)
+      if (item === undefined || !index.lazy.has(id) || loading.has(id)) continue
+      // oxlint-disable-next-line react/set-state-in-effect -- the fetch is the outside system this effect starts; the loading row is its state
+      setLoading((old) => new Set(old).add(id))
+      void loadChildren(item)
+        .then(
+          (kids) => setLoaded((old) => new Map(old).set(id, kids)),
+          () => undefined,
+        )
+        .finally(() =>
+          setLoading((old) => {
+            const next = new Set(old)
+            next.delete(id)
+            return next
+          }),
+        )
+    }
+  }, [engineExpanded, index, loading, loadChildren])
+
+  // A node `create` named starts renaming once it arrives.
+  useEffect(() => {
+    const id = pendingRename.current
+    if (id === null || !index.byId.has(id)) return
+    pendingRename.current = null
+    const item = engine.getItemInstance(id)
+    item.setFocused()
+    item.startRenaming()
+  }, [index, engine])
+
+  // Rows follow the density: measured once and on every resize of a probe row.
+  useLayoutEffect(() => {
+    const element = probe.current
+    if (element === null) return
+    const measure = (): void => {
+      const height = element.getBoundingClientRect().height
+      if (height > 0) setRowHeight(height)
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [compact])
+
+  const reveal = (id: string): void => {
+    setQuery('')
+    setFilterExpanded(null)
+    const ancestors = pathOf(index, id).slice(0, -1)
+    setExpanded(union(baseExpanded, ancestors))
+    setSelected([id])
+    const item = engine.getItemInstance(id)
+    item.setFocused()
+    engine.updateDomFocus()
+  }
+
+  const startCreate = async (target: TreeTarget<T>, kind: 'file' | 'folder'): Promise<void> => {
+    const at = target.item
+    const parent = isFolder(at.id) ? at : (node(index.parent.get(at.id) ?? '') ?? null)
+    const id = await edit?.create?.({ parent, kind })
+    if (parent !== null) setExpanded(union(baseExpanded, [parent.id]))
+    if (typeof id === 'string') pendingRename.current = id
+  }
+
+  const builtIn = (
+    name: Exclude<TreeDefault, 'separator'>,
+    target: TreeTarget<T>,
+  ): Action<TreeTarget<T>> | null => {
+    const id = target.item.id
+    const folder = isFolder(id)
+    const one = target.items.length === 1
+    switch (name) {
+      case 'new-file':
+      case 'new-folder':
+        if (edit?.create === undefined) return null
+        return {
+          id: `tree:${name}`,
+          label: t(name === 'new-file' ? 'tree.newFile' : 'tree.newFolder'),
+          run: (tg) => startCreate(tg, name === 'new-file' ? 'file' : 'folder'),
+        }
+      case 'rename':
+        if (edit?.rename === undefined || !one) return null
+        return {
+          id: 'tree:rename',
+          label: t('tree.rename'),
+          chord: 'F2',
+          run: () => {
+            const item = engine.getItemInstance(id)
+            item.setFocused()
+            item.startRenaming()
+          },
+        }
+      case 'duplicate':
+        if (edit?.duplicate === undefined) return null
+        return {
+          id: 'tree:duplicate',
+          label: t('tree.duplicate'),
+          run: (tg) => edit.duplicate?.(tg.items),
+        }
+      case 'move':
+        if (edit?.move === undefined) return null
+        return {
+          id: 'tree:move',
+          label: t('tree.move'),
+          run: (tg) => {
+            engine.startKeyboardDrag(tg.items.map((x) => engine.getItemInstance(x.id)))
+            setSaid(t('tree.moveHint'))
+          },
+        }
+      case 'delete':
+        if (edit?.remove === undefined) return null
+        return {
+          id: 'tree:delete',
+          label: t('tree.delete'),
+          chord: 'Delete',
+          destructive: true,
+          run: (tg) => edit.remove?.(tg.items),
+        }
+      case 'copy-path':
+        return {
+          id: 'tree:copy-path',
+          label: t('tree.copyPath'),
+          run: (tg) => void writeClipboard(itemPath?.(tg.item) ?? tg.path.map(itemLabel).join('/')),
+        }
+      case 'reveal':
+        if (!filtering || !one) return null
+        return { id: 'tree:reveal', label: t('tree.reveal'), run: () => reveal(id) }
+      case 'expand-below':
+        if (!folder) return null
+        return {
+          id: 'tree:expand-below',
+          label: t('tree.expandBelow'),
+          run: () => void engine.getItemInstance(id).expandAll(),
+        }
+      case 'collapse-below':
+        if (!folder) return null
+        return {
+          id: 'tree:collapse-below',
+          label: t('tree.collapseBelow'),
+          run: () => engine.getItemInstance(id).collapseAll(),
+        }
+      case 'favorite':
+        if (prefs === undefined || !one) return null
+        return {
+          id: 'tree:favorite',
+          label: t(pref.favorites.includes(id) ? 'tree.unfavorite' : 'tree.favorite'),
+          run: () => setPref((old) => ({ ...old, favorites: toggle(old.favorites, id) })),
+        }
+      case 'hide':
+        if (prefs === undefined) return null
+        return {
+          id: 'tree:hide',
+          label: t(target.items.every((x) => hidden.has(x.id)) ? 'tree.unhide' : 'tree.hide'),
+          run: (tg) =>
+            setPref((old) => {
+              const ids = tg.items.map((x) => x.id)
+              const all = ids.every((x) => old.hidden.includes(x))
+              return {
+                ...old,
+                hidden: all ? old.hidden.filter((x) => !ids.includes(x)) : union(old.hidden, ids),
+              }
+            }),
+        }
+      case 'customize':
+        if (prefs === undefined || !one) return null
+        return { id: 'tree:customize', label: t('tree.customize'), run: () => setCustomizing(id) }
+    }
+  }
+
+  /** The menu of node `id`, in groups: read when a menu opens. */
+  const groupsOf = (id: string): ObjectMenuGroups => {
+    const target = targetOf(id)
+    if (target === null) return []
+    const entries = actions?.(target) ?? TREE_DEFAULTS
+    const groups: Action[][] = [[]]
+    for (const entry of entries) {
+      if (entry === 'separator') {
+        groups.push([])
+        continue
+      }
+      const action = typeof entry === 'string' ? builtIn(entry, target) : entry
+      if (action !== null) groups.at(-1)?.push(...bindActions([action], target))
+    }
+    return groups.filter((group) => group.length > 0)
+  }
+
+  // Typeahead: printable keys gather for half a second and focus the next row whose name starts with them.
+  const typed = useRef({ text: '', at: 0 })
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
+    if (event.target instanceof HTMLInputElement) return
+    if (
+      event.key.length !== 1 ||
+      event.key === ' ' ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey
+    )
+      return
+    const now = event.timeStamp
+    const buffer = now - typed.current.at < 500 ? typed.current.text + event.key : event.key
+    typed.current = { text: buffer, at: now }
+    const needle = buffer.toLocaleLowerCase()
+    const focused = engine.getFocusedItem().getItemMeta().index
+    const order = [
+      ...rows.slice(focused + (buffer.length === 1 ? 1 : 0)),
+      ...rows.slice(0, focused + 1),
+    ]
+    const hit = order.find((row) => row.getItemName().toLocaleLowerCase().startsWith(needle))
+    if (hit === undefined) return
+    event.preventDefault()
+    hit.setFocused()
+    engine.updateDomFocus()
+  }
+
+  const focusedIndex = rows.length === 0 ? -1 : engine.getFocusedItem().getItemMeta().index
+  const containerProps = engine.getContainerProps(label)
+  const dropLine = engine.getDragLineData()
+  const favorites = prefs === undefined ? [] : pref.favorites.filter((id) => index.byId.has(id))
+
+  const ctx: RowContext<T> = {
+    t,
+    node,
+    itemLabel,
+    icon,
+    badge,
+    trailing,
+    icons,
+    pref,
+    hidden,
+    active,
+    compact,
+    groupsOf,
+    matches: view.matches,
+  }
+
+  return (
+    <div data-slot="tree" className={cn(treeVariants(), className)}>
+      {header && (
+        <TreeHeader
+          label={label}
+          t={t}
+          creates={edit?.create !== undefined}
+          onCreate={(kind) => {
+            const at = active ?? engineSelected[0]
+            const target = at === undefined ? null : targetOf(at)
+            void (async () => {
+              const id = await edit?.create?.({
+                parent:
+                  target === null
+                    ? null
+                    : isFolder(target.item.id)
+                      ? target.item
+                      : (node(index.parent.get(target.item.id) ?? '') ?? null),
+                kind,
+              })
+              if (typeof id === 'string') pendingRename.current = id
+            })()
+          }}
+          onCollapseAll={() => setExpanded([])}
+          sort={pref.sort}
+          sorts={sorts}
+          onSort={(sort) => setPref((old) => ({ ...old, sort }))}
+          showHidden={pref.showHidden}
+          canHide={prefs !== undefined}
+          onShowHidden={(showHidden) => setPref((old) => ({ ...old, showHidden }))}
+          query={query}
+          onQuery={(next) => {
+            setQuery(next)
+            setFilterExpanded(null)
+          }}
+          onReveal={
+            active === undefined || !index.byId.has(active) ? undefined : () => reveal(active)
+          }
+        />
+      )}
+      {favorites.length > 0 && (
+        <section
+          data-slot="tree-favorites"
+          aria-label={t('tree.favorites')}
+          className="flex flex-col pb-1"
+        >
+          <h3 className="m-0 px-2 py-1 text-xs font-medium text-muted-foreground">
+            {t('tree.favorites')}
+          </h3>
+          <ul className="m-0 flex list-none flex-col p-0">
+            {favorites.map((id) => {
+              const item = node(id)
+              if (item === undefined) return null
+              const Glyph = glyphOf({ pref, icons, icon }, item, false, isFolder(id))
+              return (
+                <li key={id}>
+                  <button
+                    type="button"
+                    data-active={active === id ? '' : undefined}
+                    onClick={() => {
+                      reveal(id)
+                      onActiveChange?.(id)
+                    }}
+                    className={cn(ROW({ compact }), 'ps-2 text-start data-active:font-medium')}
+                  >
+                    <span className={cn('inline-flex shrink-0', inkOf(pref, id))}>
+                      {createElement(Glyph, { 'aria-hidden': true, size: 16 })}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{itemLabel(item)}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+      <div
+        {...containerProps}
+        role="presentation"
+        aria-label={undefined}
+        ref={(element) => {
+          frame.current = element
+          engine.registerElement(element)
+        }}
+        onKeyDown={onKeyDown}
+        className="relative flex min-h-0 flex-1 flex-col"
+      >
+        <div
+          ref={probe}
+          aria-hidden="true"
+          className={cn(ROW({ compact }), 'pointer-events-none invisible absolute')}
+        />
+        {rows.length === 0 ? (
+          <p className="m-0 px-2 py-2 text-sm text-muted-foreground">
+            {filtering ? t('tree.noMatch', query.trim()) : t('tree.empty')}
+          </p>
+        ) : (
+          <VirtualList
+            role="tree"
+            aria-label={label}
+            aria-multiselectable={selection === 'multiple' ? true : undefined}
+            count={rows.length}
+            estimateSize={() => rowHeight}
+            getItemKey={(i) => rows[i]?.getId() ?? i}
+            keepIndex={focusedIndex}
+            revealIndex={focusedIndex}
+            overscan={8}
+            className="min-h-0 flex-1 [scrollbar-gutter:stable_both-edges]"
+          >
+            {([virtual]) => {
+              const row = virtual === undefined ? undefined : rows[virtual.index]
+              if (row === undefined) return null
+              return isLoadingId(row.getId()) ? (
+                <LoadingRow item={row} t={t} compact={compact} />
+              ) : (
+                <TreeRow item={row} ctx={ctx} />
+              )
+            }}
+          </VirtualList>
+        )}
+        <StickyParents frame={frame} rows={rows} rowHeight={rowHeight} ctx={ctx} engine={engine} />
+        {dropLine !== null && (
+          <div
+            data-slot="tree-drop-line"
+            aria-hidden="true"
+            style={
+              {
+                '--drop-top': `${dropLine.top - 1}px`,
+                '--drop-left': `${dropLine.left}px`,
+                '--drop-width': `${dropLine.width}px`,
+              } as CSSProperties
+            }
+            className="pointer-events-none absolute top-(--drop-top) left-(--drop-left) z-2 h-0.5 w-(--drop-width) rounded-full bg-brand"
+          />
+        )}
+      </div>
+      <output className="sr-only">{said}</output>
+      {customizing !== null && prefs !== undefined && (
+        <Customize
+          t={t}
+          name={nameOf(customizing)}
+          icons={icons}
+          icon={pref.icons[customizing]}
+          color={pref.colors[customizing]}
+          onClose={() => setCustomizing(null)}
+          onIcon={(key) =>
+            setPref((old) => ({ ...old, icons: withKey(old.icons, customizing, key) }))
+          }
+          onColor={(color) =>
+            setPref((old) => ({ ...old, colors: withKey(old.colors, customizing, color) }))
+          }
+        />
+      )}
+    </div>
+  )
+}
+
+/** A record with `key` set to `value`, or without it for `undefined`. */
+function withKey<V>(
+  record: Readonly<Record<string, V>>,
+  key: string,
+  value: V | undefined,
+): Record<string, V> {
+  const next = { ...record }
+  if (value === undefined) delete next[key]
+  else next[key] = value
+  return next
+}
+
+function sortOf<T>(
+  sort: string,
+  label: (item: T) => string,
+  sorts: Readonly<Record<string, TreeSort<T>>> | undefined,
+): ((a: T, b: T) => number) | undefined {
+  if (sort === 'name') return byLabel(label)
+  if (sort === 'name-desc') {
+    const asc = byLabel(label)
+    return (a, b) => asc(b, a)
+  }
+  return sorts?.[sort]?.compare
+}
+
+// ---- Rows -----------------------------------------------------------------------------------------
+
+type RowContext<T> = {
+  t: Translate<typeof treeMessages>
+  node: (id: string) => T | undefined
+  itemLabel: (item: T) => string
+  icon: TreeProps<{ id: string } & T>['icon']
+  badge: TreeProps<{ id: string } & T>['badge']
+  trailing: TreeProps<{ id: string } & T>['trailing']
+  icons: Readonly<Record<string, IconComponent>> | undefined
+  pref: TreePrefsState
+  hidden: ReadonlySet<string>
+  active: string | undefined
+  compact: boolean
+  groupsOf: (id: string) => ObjectMenuGroups
+  matches: ReadonlySet<string> | null
+}
+
+const FolderGlyph: IconComponent = ({ className, size = 16 }) => (
+  <svg
+    viewBox="0 0 16 16"
+    width={size}
+    height={size}
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M1.75 4.25c0-.55.45-1 1-1h3.1l1.4 1.5h6c.55 0 1 .45 1 1v6.5c0 .55-.45 1-1 1H2.75c-.55 0-1-.45-1-1z" />
+  </svg>
+)
+
+const FolderOpenGlyph: IconComponent = ({ className, size = 16 }) => (
+  <svg
+    viewBox="0 0 16 16"
+    width={size}
+    height={size}
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M1.75 12.25V4.25c0-.55.45-1 1-1h3.1l1.4 1.5h5c.55 0 1 .45 1 1v1M1.75 12.25l1.6-4.6c.14-.4.52-.65.94-.65h9.96c.69 0 1.17.68.95 1.33l-1.3 3.6c-.14.4-.52.67-.95.67H2.75c-.55 0-1-.45-1-1z" />
+  </svg>
+)
+
+const FileGlyph: IconComponent = ({ className, size = 16 }) => (
+  <svg
+    viewBox="0 0 16 16"
+    width={size}
+    height={size}
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.5}
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3.75 2.25c0-.28.22-.5.5-.5h5l3 3v8.5c0 .28-.22.5-.5.5h-7.5a.5.5 0 0 1-.5-.5zM9.25 1.75v3h3" />
+  </svg>
+)
+
+function Chevron({ open }: { open: boolean }): ReactElement {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className={cn('size-3 transition-transform duration-fast ease-standard', open && 'rotate-90')}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 4 4 4-4 4" />
+    </svg>
+  )
+}
+
+function Star(): ReactElement {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className="size-3 shrink-0 text-muted-foreground"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="m8 1.9 1.8 3.7 4 .6-2.9 2.8.7 4L8 11.1 4.4 13l.7-4L2.2 6.2l4-.6z" />
+    </svg>
+  )
+}
+
+type Look<T> = Pick<RowContext<T>, 'pref' | 'icons' | 'icon'>
+
+function glyphOf<T>(
+  ctx: Look<T>,
+  item: T & { id: string },
+  expanded: boolean,
+  folder: boolean,
+): IconComponent {
+  const key = ctx.pref.icons[item.id]
+  const custom = key === undefined ? undefined : ctx.icons?.[key]
+  if (custom !== undefined) return custom
+  const own = ctx.icon?.(item, { expanded, folder })
+  if (own !== undefined) return own
+  if (!folder) return FileGlyph
+  return expanded ? FolderOpenGlyph : FolderGlyph
+}
+
+const inkOf = (pref: TreePrefsState, id: string): string => {
+  const color = pref.colors[id]
+  return color === undefined ? 'text-muted-foreground' : COLOR_INK[color]
+}
+
+/** The indent guides of a row at `level`: one hairline per ancestor, under its chevron. */
+function Guides({ level }: { level: number }): ReactElement | null {
+  if (level === 0) return null
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-0 flex">
+      {Array.from({ length: level }, (_, i) => (
+        <span
+          key={i}
+          className="relative w-3 shrink-0 first:ms-2 after:absolute after:inset-y-0 after:start-1.5 after:w-px after:bg-(--basalt-line)"
+        />
+      ))}
+    </span>
+  )
+}
+
+/** Handlers of two prop sets chained, so the engine's and the menu's both run. */
+function merge(a: Record<string, unknown>, b: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...a, ...b }
+  for (const key of Object.keys(b)) {
+    const first = a[key]
+    const second = b[key]
+    if (typeof first === 'function' && typeof second === 'function' && key.startsWith('on')) {
+      out[key] = (...args: unknown[]) => {
+        ;(first as (...x: unknown[]) => void)(...args)
+        ;(second as (...x: unknown[]) => void)(...args)
+      }
+    }
+  }
+  return out
+}
+
+function TreeRow<T extends { id: string }>({
+  item,
+  ctx,
+}: {
+  item: Item<T>
+  ctx: RowContext<T>
+}): ReactElement | null {
+  'use no memo'
+  const id = item.getId()
+  const meta = item.getItemMeta()
+  const menu = useObjectMenu({ enabled: true, groups: () => ctx.groupsOf(id) })
+  const data = ctx.node(id)
+  if (data === undefined) return null
+  const folder = item.isFolder()
+  const expanded = folder && item.isExpanded()
+  const Glyph = glyphOf(ctx, data, expanded, folder)
+  const name = ctx.itemLabel(data)
+  const badge = ctx.badge?.(data)
+  const favorite = ctx.pref.favorites.includes(id)
+  const renaming = item.isRenaming()
+  const engineProps = item.getProps()
+  const props = merge(engineProps, menu.trigger as unknown as Record<string, unknown>)
+  const tree = item.getTree()
+  const dnd = tree.getState().dnd
+  return (
+    <>
+      <div
+        {...props}
+        aria-selected={item.isSelected()}
+        data-slot="tree-item"
+        data-selected={item.isSelected() ? '' : undefined}
+        data-active={ctx.active === id ? '' : undefined}
+        data-hidden={ctx.hidden.has(id) ? '' : undefined}
+        data-match={ctx.matches?.has(id) === true ? '' : undefined}
+        data-drop={item.isUnorderedDragTarget() ? '' : undefined}
+        data-dragging={dnd?.draggedItems?.some((d) => d.getId() === id) === true ? '' : undefined}
+        style={{ '--tree-depth': meta.level } as CSSProperties}
+        className={cn(ROW({ compact: ctx.compact }), 'ps-[calc(var(--tree-depth)*0.75rem+0.5rem)]')}
+      >
+        <Guides level={meta.level} />
+        <span
+          aria-hidden="true"
+          className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground"
+          // A click on the chevron opens or closes and never makes the node active; the keyboard has the arrows.
+          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a pointer target inside a treeitem the arrows already open and close
+          onClick={(event) => {
+            if (!folder) return
+            event.stopPropagation()
+            if (expanded) item.collapse()
+            else item.expand()
+          }}
+        >
+          {folder && <Chevron open={expanded} />}
+        </span>
+        <span className={cn('inline-flex shrink-0', inkOf(ctx.pref, id))}>
+          {createElement(Glyph, { 'aria-hidden': true, size: 16 })}
+        </span>
+        {renaming ? (
+          <RenameInput item={item} label={name} />
+        ) : (
+          <span className="min-w-0 flex-1 truncate">{name}</span>
+        )}
+        {favorite && <Star />}
+        {badge !== undefined &&
+          ('count' in badge ? (
+            <CountBadge
+              count={badge.count}
+              attention={badge.attention ?? false}
+              className="shrink-0"
+            />
+          ) : (
+            <Lozenge tone={badge.tone} className="shrink-0">
+              {badge.label}
+            </Lozenge>
+          ))}
+        {ctx.trailing?.(data)}
+        <RowMenu name={name} groups={() => ctx.groupsOf(id)} t={ctx.t} />
+      </div>
+      {menu.popup}
+    </>
+  )
+}
+
+function RenameInput<T>({ item, label }: { item: Item<T>; label: string }): ReactElement {
+  const props = item.getRenameInputProps() as {
+    ref: (element: HTMLInputElement | null) => void
+    value: string
+    onBlur: () => void
+    onChange: (event: { target: { value: string } }) => void
+  }
+  return (
+    <input
+      ref={(element) => {
+        props.ref(element)
+        element?.select()
+      }}
+      value={props.value}
+      onChange={props.onChange}
+      onBlur={() => item.getTree().completeRenaming()}
+      aria-label={label}
+      onClick={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        // An IME composition's Enter confirms the composition, never the name.
+        if (event.nativeEvent.isComposing || event.keyCode === 229) event.stopPropagation()
+      }}
+      className="h-6 min-w-0 flex-1 rounded-inset border border-brand bg-background px-1 text-sm text-foreground outline-none"
+    />
+  )
+}
+
+function LoadingRow<T>({
+  item,
+  t,
+  compact,
+}: {
+  item: Item<T>
+  t: Translate<typeof treeMessages>
+  compact: boolean
+}): ReactElement {
+  const meta = item.getItemMeta()
+  const props = item.getProps()
+  return (
+    <div
+      {...props}
+      aria-busy="true"
+      aria-disabled="true"
+      aria-label={t('tree.loading')}
+      data-slot="tree-item"
+      style={{ '--tree-depth': meta.level } as CSSProperties}
+      className={cn(
+        ROW({ compact }),
+        'ps-[calc(var(--tree-depth)*0.75rem+1.875rem)] text-muted-foreground',
+      )}
+    >
+      <Guides level={meta.level} />
+      <span className="min-w-0 flex-1 truncate italic">{t('tree.loading')}</span>
+    </div>
+  )
+}
+
+function RowMenu({
+  name,
+  groups,
+  t,
+}: {
+  name: string
+  groups: () => ObjectMenuGroups
+  t: Translate<typeof treeMessages>
+}): ReactElement {
+  const [open, setOpen] = useState(false)
+  const shown = open ? groups() : []
+  return (
+    // The menu is portaled, but React bubbles its clicks through here to the row: they stop here.
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stops propagation only; the button inside carries the interaction
+    <span className="ms-auto inline-flex shrink-0" onClick={(event) => event.stopPropagation()}>
+      <Menu open={open} onOpenChange={setOpen}>
+        <MenuTrigger
+          render={
+            <Button
+              size="sm"
+              shape="icon"
+              variant="ghost"
+              aria-label={t('tree.actions', name)}
+              tabIndex={-1}
+              className="size-5 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-selected/row:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
+            />
+          }
+        >
+          <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">
+            <circle cx="3" cy="8" r="1.3" />
+            <circle cx="8" cy="8" r="1.3" />
+            <circle cx="13" cy="8" r="1.3" />
+          </svg>
+        </MenuTrigger>
+        <MenuContent align="end">
+          {shown.map((group, i) => (
+            <MenuGroupItems key={i} first={i === 0} actions={group} />
+          ))}
+        </MenuContent>
+      </Menu>
+    </span>
+  )
+}
+
+function MenuGroupItems({
+  first,
+  actions,
+}: {
+  first: boolean
+  actions: readonly Action[]
+}): ReactElement {
+  return (
+    <>
+      {!first && <MenuSeparator />}
+      {actionMenuItems(actions, undefined)}
+    </>
+  )
+}
+
+// ---- Sticky parents -------------------------------------------------------------------------------
+
+const STICKY_MAX = 3
+
+/**
+ * The open ancestors of the first visible row, pinned over the top while their children scroll (VS
+ * Code's sticky scroll). It owns its scroll state, so a scroll renders it alone. A click scrolls back
+ * to that ancestor; the rows are a pointer aid, the tree keeps every one for the keyboard.
+ */
+function StickyParents<T extends { id: string }>({
+  frame,
+  rows,
+  rowHeight,
+  ctx,
+  engine,
+}: {
+  frame: { current: HTMLDivElement | null }
+  rows: readonly Item<T>[]
+  rowHeight: number
+  ctx: RowContext<T>
+  engine: Engine<T>
+}): ReactElement | null {
+  'use no memo'
+  const [top, setTop] = useState(0)
+  useEffect(() => {
+    const scroller = frame.current?.querySelector<HTMLElement>('[data-slot="virtual-list"]')
+    if (scroller === null || scroller === undefined) return
+    const onScroll = (): void => setTop(scroller.scrollTop)
+    scroller.addEventListener('scroll', onScroll, { passive: true })
+    return () => scroller.removeEventListener('scroll', onScroll)
+  }, [frame, rows.length])
+  if (top <= 0 || rows.length === 0) return null
+  const first = Math.floor(top / rowHeight)
+  const ancestorsOf = (at: number): number[] => {
+    const out: number[] = []
+    let parent = rows[at]?.getItemMeta().parentId
+    while (parent !== undefined && parent !== null && parent !== TREE_ROOT) {
+      const meta = engine.getItemInstance(parent).getItemMeta()
+      out.push(meta.index)
+      parent = meta.parentId
+    }
+    return out.toReversed()
+  }
+  const stuck: number[] = []
+  while (stuck.length < STICKY_MAX) {
+    const next = ancestorsOf(first + stuck.length)[stuck.length]
+    if (next === undefined) break
+    stuck.push(next)
+  }
+  if (stuck.length === 0) return null
+  return (
+    <div
+      data-slot="tree-sticky"
+      aria-hidden="true"
+      className="absolute inset-x-0 top-0 z-sticky flex flex-col bg-card shadow-raised"
+    >
+      {stuck.map((at) => {
+        const row = rows[at]
+        const data = row === undefined ? undefined : ctx.node(row.getId())
+        if (row === undefined || data === undefined) return null
+        const Glyph = glyphOf(ctx, data, true, true)
+        return (
+          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a pointer shortcut to a row the tree already holds for the keyboard
+          <div
+            key={row.getId()}
+            onClick={() => {
+              const scroller = frame.current?.querySelector<HTMLElement>(
+                '[data-slot="virtual-list"]',
+              )
+              scroller?.scrollTo({ top: at * rowHeight })
+              row.setFocused()
+              engine.updateDomFocus()
+            }}
+            style={{ '--tree-depth': row.getItemMeta().level } as CSSProperties}
+            className={cn(
+              ROW({ compact: ctx.compact }),
+              'ps-[calc(var(--tree-depth)*0.75rem+0.5rem)]',
+            )}
+          >
+            <Guides level={row.getItemMeta().level} />
+            <span className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+              <Chevron open />
+            </span>
+            <span className={cn('inline-flex shrink-0', inkOf(ctx.pref, row.getId()))}>
+              {createElement(Glyph, { 'aria-hidden': true, size: 16 })}
+            </span>
+            <span className="min-w-0 flex-1 truncate">{ctx.itemLabel(data)}</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// ---- Header ---------------------------------------------------------------------------------------
+
+function TreeHeader<T>({
+  label,
+  t,
+  creates,
+  onCreate,
+  onCollapseAll,
+  sort,
+  sorts,
+  onSort,
+  showHidden,
+  canHide,
+  onShowHidden,
+  query,
+  onQuery,
+  onReveal,
+}: {
+  label: string
+  t: Translate<typeof treeMessages>
+  creates: boolean
+  onCreate: (kind: 'file' | 'folder') => void
+  onCollapseAll: () => void
+  sort: string
+  sorts: Readonly<Record<string, TreeSort<T>>> | undefined
+  onSort: (sort: string) => void
+  showHidden: boolean
+  canHide: boolean
+  onShowHidden: (show: boolean) => void
+  query: string
+  onQuery: (query: string) => void
+  onReveal: (() => void) | undefined
+}): ReactElement {
+  const [filtering, setFiltering] = useState(query !== '')
+  return (
+    <div data-slot="tree-header" className="flex flex-col gap-1 pb-1">
+      <div className="flex min-h-ctl items-center gap-0.5 ps-2">
+        <span className="min-w-0 flex-1 truncate text-xs font-medium text-muted-foreground">
+          {label}
+        </span>
+        {creates && (
+          <>
+            <HeaderButton label={t('tree.newFile')} onClick={() => onCreate('file')}>
+              <path d="M3.75 2.25c0-.28.22-.5.5-.5h5l3 3v8.5c0 .28-.22.5-.5.5h-7.5a.5.5 0 0 1-.5-.5zM8 7.5v4M6 9.5h4" />
+            </HeaderButton>
+            <HeaderButton label={t('tree.newFolder')} onClick={() => onCreate('folder')}>
+              <path d="M1.75 4.25c0-.55.45-1 1-1h3.1l1.4 1.5h6c.55 0 1 .45 1 1v6.5c0 .55-.45 1-1 1H2.75c-.55 0-1-.45-1-1zM8 7v4M6 9h4" />
+            </HeaderButton>
+          </>
+        )}
+        {onReveal !== undefined && (
+          <HeaderButton label={t('tree.revealActive')} onClick={onReveal}>
+            <circle cx="8" cy="8" r="2.25" />
+            <path d="M8 1.75v2M8 12.25v2M1.75 8h2M12.25 8h2" />
+          </HeaderButton>
+        )}
+        <Menu>
+          <MenuTrigger
+            render={
+              <Button
+                size="sm"
+                shape="icon"
+                variant="ghost"
+                aria-label={t('tree.sort')}
+                className="size-6"
+              />
+            }
+          >
+            <svg
+              viewBox="0 0 16 16"
+              className="size-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M2.75 4.25h10.5M4.75 8h6.5M6.75 11.75h2.5" />
+            </svg>
+          </MenuTrigger>
+          <MenuContent align="end">
+            <MenuRadioGroup value={sort} onValueChange={(value: string) => onSort(value)}>
+              <MenuRadioItem value="manual">{t('tree.sortManual')}</MenuRadioItem>
+              <MenuRadioItem value="name">{t('tree.sortName')}</MenuRadioItem>
+              <MenuRadioItem value="name-desc">{t('tree.sortNameDesc')}</MenuRadioItem>
+              {Object.entries(sorts ?? {}).map(([key, own]) => (
+                <MenuRadioItem key={key} value={key}>
+                  {own.label}
+                </MenuRadioItem>
+              ))}
+            </MenuRadioGroup>
+            {canHide && (
+              <>
+                <MenuSeparator />
+                <MenuCheckboxItem
+                  checked={showHidden}
+                  onCheckedChange={(checked: boolean) => onShowHidden(checked)}
+                >
+                  {t('tree.showHidden')}
+                </MenuCheckboxItem>
+              </>
+            )}
+          </MenuContent>
+        </Menu>
+        <HeaderButton label={t('tree.collapseAll')} onClick={onCollapseAll}>
+          <path d="M4.75 6.5 8 3.25l3.25 3.25M4.75 12.75 8 9.5l3.25 3.25" />
+        </HeaderButton>
+        <HeaderButton
+          label={t('tree.filter')}
+          pressed={filtering}
+          onClick={() => {
+            if (filtering) onQuery('')
+            setFiltering(!filtering)
+          }}
+        >
+          <path d="M2.25 3.25h11.5l-4.5 5.25v4.25l-2.5 1v-5.25z" />
+        </HeaderButton>
+      </div>
+      {filtering && (
+        <Input
+          size="sm"
+          aria-label={t('tree.filter')}
+          placeholder={t('tree.filter')}
+          autoComplete="off"
+          ref={(element) => element?.focus()}
+          value={query}
+          onChange={(event) => onQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') return
+            onQuery('')
+            setFiltering(false)
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+function HeaderButton({
+  label,
+  onClick,
+  pressed,
+  children,
+}: {
+  label: string
+  onClick: () => void
+  pressed?: boolean
+  children: ReactNode
+}): ReactElement {
+  return (
+    <Button
+      size="sm"
+      shape="icon"
+      variant="ghost"
+      aria-label={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className="size-6"
+    >
+      <svg
+        viewBox="0 0 16 16"
+        className="size-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {children}
+      </svg>
+    </Button>
+  )
+}
+
+// ---- Icon and color -------------------------------------------------------------------------------
+
+function Customize({
+  t,
+  name,
+  icons,
+  icon,
+  color,
+  onClose,
+  onIcon,
+  onColor,
+}: {
+  t: Translate<typeof treeMessages>
+  name: string
+  icons: Readonly<Record<string, IconComponent>> | undefined
+  icon: string | undefined
+  color: TreeColor | undefined
+  onClose: () => void
+  onIcon: (key: string | undefined) => void
+  onColor: (color: TreeColor | undefined) => void
+}): ReactElement {
+  const choices = Object.entries(icons ?? {})
+  return (
+    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
+      <DialogContent title={t('tree.customize')} description={name} size="sm">
+        {choices.length > 0 && (
+          <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+            <legend className="mb-2 p-0 text-sm font-medium">{t('tree.icon')}</legend>
+            <div className="flex flex-wrap gap-1">
+              <Button
+                size="sm"
+                variant={icon === undefined ? 'secondary' : 'ghost'}
+                aria-pressed={icon === undefined}
+                onClick={() => onIcon(undefined)}
+              >
+                {t('tree.defaultIcon')}
+              </Button>
+              {choices.map(([key, Glyph]) => (
+                <Button
+                  key={key}
+                  size="sm"
+                  shape="icon"
+                  variant={icon === key ? 'secondary' : 'ghost'}
+                  aria-label={key}
+                  aria-pressed={icon === key}
+                  onClick={() => onIcon(key)}
+                >
+                  {createElement(Glyph, { 'aria-hidden': true, size: 16 })}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <legend className="mb-2 p-0 text-sm font-medium">{t('tree.color')}</legend>
+          <SwatchPicker
+            aria-label={t('tree.color')}
+            value={color as SwatchToken | undefined}
+            onValueChange={(token) => onColor(token as TreeColor)}
+            options={TREE_COLORS.map((value) => ({ value, label: t('tree.colorName', value) }))}
+          />
+        </fieldset>
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="ghost"
+            onClick={() => {
+              onIcon(undefined)
+              onColor(undefined)
+            }}
+          >
+            {t('tree.reset')}
+          </Button>
+          <Button variant="primary" onClick={onClose}>
+            {t('tree.done')}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+export type { TreeChildren } from '../core/tree-model'
+export type { TreeIndex }

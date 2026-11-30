@@ -141,6 +141,12 @@
         "ToolbarGroup": "div",
         "ToolbarSeparator": "div",
         "Tooltip": "div",
+        "Tree": "div",
+        "TreeDropLine": "div",
+        "TreeFavorites": "div",
+        "TreeHeader": "div",
+        "TreeItem": "div",
+        "TreeSticky": "div",
         "VirtualList": "div"
       }
     },
@@ -742,6 +748,12 @@
             "allow": ["layout"],
             "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
             "message": "Tooltip owns its height and display: eject it (basalt-ui eject tooltip) to change them."
+          },
+          {
+            "pattern": "^Tree$",
+            "allow": ["layout"],
+            "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+            "message": "Tree owns its height and display: eject it (basalt-ui eject tree) to change them."
           },
           {
             "pattern": "^VirtualList$",

@@ -195,4 +195,5 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/toast` (`Toast`): a result needs a short, passing note the user can ignore (toast vs inline vs inbox)
 - `basalt-ui/ui/toolbar` (`Toolbar`): a row of related controls should be one tab stop with arrow-key movement (a viewer, an editor)
 - `basalt-ui/ui/tooltip` (`Tooltip`): an icon or a clipped value needs a one-line name on hover, focus or a long press
+- `basalt-ui/ui/tree` (`Tree`): nesting the user walks and edits: files and folders, an outline, records in groups of unknown depth
 - `basalt-ui/ui/virtual-list` (`VirtualList`): a list is long enough (hundreds of rows) that mounting every row costs more than the user sees

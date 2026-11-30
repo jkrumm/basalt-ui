@@ -250,6 +250,7 @@ const NO_TEXT = new Set([
   'table-row',
   'tooltip',
   'sortable-list',
+  'tree',
 ])
 
 /** Wrappers that give a table part the native elements HTML requires around it. */
@@ -294,6 +295,12 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
   'swatch-picker': { options: [], 'aria-label': 'x' },
   'quick-picks': { options: [], 'aria-label': 'x' },
   'virtual-list': { count: 0, estimateSize: () => 32, getItemKey: (i: number) => i },
+  tree: {
+    label: 'x',
+    items: [],
+    itemLabel: (item: { id: string }) => item.id,
+    itemChildren: () => undefined,
+  },
   'sortable-list': {
     label: 'x',
     items: [],

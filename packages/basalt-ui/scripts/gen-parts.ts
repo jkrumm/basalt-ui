@@ -101,6 +101,7 @@ export const SUBPATH_QUESTIONS: Record<string, string> = {
   'basalt-ui/ui/toast': PRIMITIVE,
   'basalt-ui/ui/toolbar': PRIMITIVE,
   'basalt-ui/ui/tooltip': PRIMITIVE,
+  'basalt-ui/ui/tree': PRIMITIVE,
   'basalt-ui/ui/virtual-list': PRIMITIVE,
 }
 

@@ -1,0 +1,7 @@
+/*
+ * The `tree` fixture's Tailwind v4 entry, compiled WITH preflight.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './tree-fixture.tsx';
+@source '../../../src/ui';
+@source '../../../src/core/{action-menu-items,object-menu-popup,chord-keys}.tsx';

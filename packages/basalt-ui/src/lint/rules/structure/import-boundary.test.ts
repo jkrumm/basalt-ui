@@ -78,11 +78,12 @@ describe('oxlint plugins-dev RuleTester', () => {
 })
 
 describe('import-boundary forms', () => {
-  it('has the seventeen forms the contract row names, all live', () => {
+  it('has the eighteen forms the contract row names, all live', () => {
     expect(IMPORT_BOUNDARY.forms.map((form) => form.id)).toEqual([
       'base-ui',
       'radix',
       'drag',
+      'tree',
       'hotkeys',
       'cmdk',
       'sonner',

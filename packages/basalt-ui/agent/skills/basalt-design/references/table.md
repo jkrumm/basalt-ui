@@ -37,7 +37,11 @@ export function Bookings({ rows }: { rows: readonly Booking[] }) {
 }
 ```
 
-## Reading or grid
+## Tree, grouped table or rail
+
+- A [Tree](node_modules/basalt-ui/docs/tree.md) (`basalt-ui/ui/tree`) when the nesting is the thing the user works on: folders and files, regions and accounts, a hierarchy they open, rename, drag and pick one node of to show beside it. Each row is one name with an icon and at most one badge; it windows 10,000 nodes and keeps its parents sticky.
+- A grouped or nested table when the rows are compared by their columns: two or more figures a row, sorted or summed, with the hierarchy only as a context. `group: { by }` for a shared value, `nested: { parentOf }` for a parent row.
+- The rail when the entries are the app's places: a handful of pages the user moves between, never data. A tree inside the rail is the defect; a tree in a page beside its record is a split page.
 
 - Keep the reading look for a list a reader scans, summarises and opens; pass `variant: 'grid'` when the reader works the data, comparing cells across columns and down rows.
 - A grid draws a rule between every two cells, compact rows and tabular figures, keeps every visible column and scrolls sideways inside its scroller with the name column pinned, so `priority` hides nothing there. Give it `height: 'fill'` or `{ maxRows }` when it holds more rows than a screen: a sideways scroller cannot stick its head to the page. The reader moves through it cell by cell with the arrow keys; a click on the name opens the row.

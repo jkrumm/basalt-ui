@@ -86,6 +86,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   toast: 18000, // 16709 B
   toolbar: 14000, // 12982 B
   tooltip: 39000, // 37123 B
+  tree: 137000, // 136655 B: the engine, VirtualList, Menu with its sheet, the customize Dialog and SwatchPicker, the object menu
   'virtual-list': 15000, // 13886 B
 }
 
@@ -151,7 +152,7 @@ export const rows: readonly RowDef[] = [
     label: 'ui value exports, every src/ui .tsx module (exact; SLOTS is pinned)',
     // 283 measured. Exact: a new value export is a row here and a consumer named for it; a lower
     // number ratchets the ceiling down in the same commit.
-    ceiling: 283,
+    ceiling: 285,
     measure: valueExports,
   },
 ]
@@ -597,6 +598,13 @@ export const raises: Raises = {
     },
   ],
   'ui-value-exports': [
+    {
+      from: 283,
+      to: 285,
+      consumer:
+        '`Tree`, `treeVariants`, `treeParts`, `TREE_DEFAULTS`, `TREE_COLORS` and `treePrefs` from `basalt-ui/ui/tree` (plan row reach-tree, Issue 3826): files, folders and records with rename, drag, filter and badges; apps/playground/src/routes/kit/tree.tsx and kit/tree-record.tsx draw them',
+      repo: 'basalt-ui',
+    },
     {
       from: 279,
       to: 283,

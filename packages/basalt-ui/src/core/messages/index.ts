@@ -50,6 +50,8 @@ import { sortable } from './sortable'
 import type { SortableMessages } from './sortable'
 import { table } from './table'
 import type { TableMessages } from './table'
+import { tree } from './tree'
+import type { TreeMessages } from './tree'
 
 export type BasaltMessages = SelectMessages &
   MenuMessages &
@@ -62,6 +64,7 @@ export type BasaltMessages = SelectMessages &
   FlowMessages &
   KanbanMessages &
   SortableMessages &
+  TreeMessages &
   ControlsMessages &
   HomeMessages &
   FiltersMessages &
@@ -84,6 +87,7 @@ export const en: BasaltMessages = {
   ...flow,
   ...kanban,
   ...sortable,
+  ...tree,
   ...controls,
   ...home,
   ...filters,
