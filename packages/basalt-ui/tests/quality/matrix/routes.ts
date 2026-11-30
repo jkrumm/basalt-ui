@@ -54,8 +54,8 @@ export function appOf(route: string): MatrixApp {
 }
 
 /**
- * `BASALT_MATRIX_ROUTES=/scenarios/expr-n87,/table` keeps only those routes' cells (`make quality-matrix-fast`, through
- * scripts/matrix-select.ts, when a branch touched only scenarios), whichever app serves them. Unset or empty: every route (null). A path that is no
+ * `BASALT_MATRIX_ROUTES=/scenarios/expr-n87,/table` keeps only those routes' cells (a pull request's CI run, through
+ * scripts/matrix-select.ts), whichever app serves them. Unset or empty: every route (null). A path that is no
  * route or scenario throws: a typo must not run an empty matrix and pass.
  */
 export function parseRoutes(value: string | undefined): ReadonlySet<string> | null {
