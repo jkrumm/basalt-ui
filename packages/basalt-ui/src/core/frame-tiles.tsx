@@ -81,7 +81,7 @@ export function FrameTilesRow({
               </span>
             ) : (
               <Meter
-                label={option.label}
+                sentence={option.label}
                 value={ready ? share : null}
                 max={1}
                 tone={option.tone}
