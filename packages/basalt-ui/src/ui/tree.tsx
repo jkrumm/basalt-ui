@@ -42,7 +42,8 @@ import type { IconComponent, StorageLike, Tone } from '../core/ports'
 import { bindActions } from '../core/standard-actions'
 import { TREE_ROOT, byLabel, indexTree, isLoadingId, pathOf, viewOf } from '../core/tree-model'
 import type { TreeChildren, TreeIndex, TreeView } from '../core/tree-model'
-import { CountBadge, Lozenge } from './badge'
+import { CountBadge } from './badge'
+import { Status } from './status'
 import { Button } from './button'
 import { Dialog, DialogContent } from './dialog'
 import { Input } from './input'
@@ -86,7 +87,11 @@ export const treeParts = ['tree'] as const
 export type TreeTarget<T> = { item: T; items: readonly T[]; path: readonly T[] }
 
 /** A row's badge: a count, or a word in a tone (a status letter, a state). */
-export type TreeBadge = { count: number; attention?: boolean } | { label: string; tone: Tone }
+export type TreeBadge =
+  /** A count; `label` says what it counts (`34 changed files`): the chip's title and accessible name. */
+  | { count: number; attention?: boolean; label?: string }
+  /** A state: a toned dot and the word, as a table's status column draws it. */
+  | { label: string; tone: Tone }
 
 /** A finished move: the nodes, the new parent (`null` for the top level) and their index in it. */
 export type TreeMove = { ids: readonly string[]; parent: string | null; index: number }
@@ -1090,7 +1095,7 @@ function Guides({ level }: { level: number }): ReactElement | null {
       {Array.from({ length: level }, (_, i) => (
         <span
           key={i}
-          className="relative w-3 shrink-0 first:ms-2 after:absolute after:inset-y-0 after:start-1.5 after:w-px after:bg-(--basalt-line)"
+          className="relative w-3 shrink-0 first:ms-2 after:absolute after:inset-y-0 after:start-1.5 after:w-px after:bg-border"
         />
       ))}
     </span>
@@ -1180,12 +1185,14 @@ function TreeRow<T extends { id: string }>({
             <CountBadge
               count={badge.count}
               attention={badge.attention ?? false}
+              title={badge.label}
+              aria-label={badge.label}
               className="shrink-0"
             />
           ) : (
-            <Lozenge tone={badge.tone} className="shrink-0">
+            <Status tone={badge.tone} className="shrink-0">
               {badge.label}
-            </Lozenge>
+            </Status>
           ))}
         {ctx.trailing?.(data)}
         <RowMenu name={name} groups={() => ctx.groupsOf(id)} t={ctx.t} />
@@ -1441,8 +1448,8 @@ function TreeHeader<T>({
   const [filtering, setFiltering] = useState(query !== '')
   return (
     <div data-tree="header" className="flex flex-col gap-1 pb-1">
-      <div className="flex min-h-ctl items-center gap-0.5 ps-2">
-        <span className="min-w-0 flex-1 truncate text-xs font-medium text-muted-foreground">
+      <div className="flex min-h-ctl items-center gap-0.5 ps-2 pe-1">
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-muted-foreground">
           {label}
         </span>
         {creates && (
