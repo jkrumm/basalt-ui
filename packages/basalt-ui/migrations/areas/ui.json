@@ -1017,6 +1017,24 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "note": "a value callback is `onValueChange` on every primitive; a `Schedule` `miniMonth` takes it too"
+    },
+    {
+      "id": "ui-meter-sentence",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/ui/meter#Meter.label",
+      "to": "sentence",
+      "profiles": ["parts", "app"],
+      "verify": "tsc: a Meter without sentence does not compile",
+      "note": "also MeterSpec.label (a StatCell meter): one sentence saying what the meter shows (\"ROAS 4.3x against a 2.5x target\")"
+    },
+    {
+      "id": "ui-ring-sentence",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/ui/progress#Ring.aria-label",
+      "to": "sentence",
+      "profiles": ["parts", "app"],
+      "verify": "tsc: a Ring without sentence does not compile",
+      "note": "aria-labelledby goes too: the ring takes its one sentence as a string; Progress keeps aria-label and aria-labelledby"
     }
   ],
   "tokens": {

@@ -12,11 +12,12 @@ Which form answers the question, and what it must draw. Start from the question'
 - Where the items carry a structure the question asks about, the form draws it: hops as a path, two scores per item as a scatter or paired marks, the stages of a run as segments. A ranked list or a total-only stack is the fallback, and the page says it is one.
 - Spans over time (a wait, an outage, a hold) are an [IntervalTrack](node_modules/basalt-ui/docs/interval-track.md), where a table with a meter hides the overlap. Every measure the question names is drawn, as a mark or a second pane on the shared axis.
 - The items the question names go on the chart's axis in their own order (path order, time), linked to their rows.
-- An ordinal (a level, a rank, a difficulty) is a mark: pips or a segmented [Meter](node_modules/basalt-ui/docs/meter.md), because a word in a column is read and a mark is seen.
+- An ordinal (a level, a rank, a difficulty) is a mark: pips (a [MiniBars](node_modules/basalt-ui/docs/mini-bars.md) tick strip) or a segmented [Meter](node_modules/basalt-ui/docs/meter.md), because a word in a column is read and a mark is seen.
+- One state per run, host or day is [MiniBars](node_modules/basalt-ui/docs/mini-bars.md): `capsules` for a run history whose height is the duration, `ticks` for a fleet. A few goals met or missed are Meter `segments` under their count.
 
 ## Part to whole
 
-- A few named parts of a whole are one stacked [BarList](node_modules/basalt-ui/docs/bar-list.md) row (`series` names the parts, the row's `parts` carries their values), or a Meter for one value on named zones: both draw the colors, the focus and the labels a bar of hand-sized `div`s lacks.
+- A few named parts of a whole are one stacked [BarList](node_modules/basalt-ui/docs/bar-list.md) row (`series` names the parts, the row's `parts` carries their values), a [Meter](node_modules/basalt-ui/docs/meter.md) with `parts` in a tile or a cell, or a Meter for one value on named zones: both draw the colors, the focus and the labels a bar of hand-sized `div`s lacks.
 - A count of a whole draws its share beside the figure: a Meter or a row `bar` (a [StatCell](node_modules/basalt-ui/docs/stat-cell.md) `meter`, a `rows` entry's `bar`). A figure alone leaves the whole unmarked.
 - The parts take their colors from the series file in the order `series` lists them, so the bar, its legend rows and every other list of the same parts show one color per part.
 - The part that answers carries its value on its segment (`chartLabels.fits` places it where it fits), so segments are read by name rather than by legend order.

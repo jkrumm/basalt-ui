@@ -40,7 +40,7 @@ How a stat card and its neighbours read. The slots and props are in [StatCard](n
 - The pill names its measure as well as its base where they differ from the hero's ("−88 pts rated vs 93 % usual", through `delta.label`), and keeps the base at 390: shorten the words around the base and keep the base.
 - A count over a total is a figure with its share ("13", pill "68% of 19"); a share shows its whole beside it ("9 / 18" next to the bar). A share of the whole ("53 % of all") is a `sub`: a delta pill would sign a change the data lacks.
 - A change inside the noise takes a neutral pill or none, and a saturated figure stands against its limit. A pill whose base the data lacks is dropped or neutral.
-- A duration or an age is a footer fact or a meter; a delta pill is for a signed change. A cadence beside a last-run age is an overdue state: the row or cell carries a status word ("Overdue 83 days"), because `c.meter` cannot flag a state.
+- A duration or an age is a footer fact or a meter; a delta pill is for a signed change. A cadence beside a last-run age is an overdue state: the row or cell carries a status word ("Overdue 83 days"): a `c.meter` `tone` is color only.
 - Sign every compared figure the data holds a base for: a footer pair of a total and a previous total is a `figure.delta` with its base named.
 
 ## When a page leads with figures

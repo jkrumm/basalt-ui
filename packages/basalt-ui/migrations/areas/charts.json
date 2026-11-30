@@ -292,8 +292,8 @@
       "id": "charts-label-Sparkline",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Sparkline.ariaLabel",
-      "to": "label",
-      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0"
+      "to": "sentence",
+      "note": "the accessible name of a small mark is `sentence`, what it shows in one line; the old name is gone in 3.0"
     },
     {
       "profiles": ["parts", "app"],
@@ -301,8 +301,8 @@
       "id": "charts-label-MiniBars",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#MiniBars.ariaLabel",
-      "to": "label",
-      "note": "the accessible name is `label` on every part that takes one; the old name is gone in 3.0"
+      "to": "sentence",
+      "note": "the accessible name of a small mark is `sentence`, what it shows in one line; the old name is gone in 3.0"
     },
     {
       "profiles": ["parts", "app"],
@@ -695,9 +695,21 @@
       "manual": true,
       "note": "the focus writes `data-focused` and `data-dimmed` on each registered mark, so a hover renders no row; read the attribute on the element, never off the props",
       "verify": "tsc: indexing a ChartFocusItem by data-focused is an error"
+    },
+    {
+      "id": "charts-sentence-Sparkline",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/charts#Sparkline.label",
+      "to": "sentence",
+      "profiles": ["parts", "app"],
+      "verify": "tsc: a Sparkline without sentence does not compile",
+      "note": "write what the line shows in one sentence (\"Success rate 99.1%, below the objective in 7 of 24 hours\"), not the title again; MiniBars takes the same prop"
     }
   ],
-  "tokens": { "renamed": [], "valueShifts": [] },
+  "tokens": {
+    "renamed": [],
+    "valueShifts": []
+  },
   "storage": [],
   "urls": [],
   "attrs": [],

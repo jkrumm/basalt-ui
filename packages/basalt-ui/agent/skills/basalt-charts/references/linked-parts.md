@@ -18,7 +18,7 @@ Every chart, table and list that shows the page's items takes the one `useChartF
 - `BarList` rows that stand for the chart's series take `focus={{ focus, series: (row) => … }}`. Each arm makes the list one tab stop; never hand-write a list adapter over `setSeries`.
 - A list of groups beside samples of those groups spreads `focus.groupItem(name)` on each row, a list of series `focus.seriesItem(key)` ([seam-linked](node_modules/basalt-ui/docs/recipes/seam-linked.md)). Stacked panes on one x each take the one `focus`.
 - A chart of a parent's children joins the parent's focus through `focus.hold(indexes)`, so one cursor lights the week and its days.
-- A card sparkline drawn on the chart's x joins its focus or is folded into the chart: a `Sparkline` draws its own points and leaves the chart's focus untouched.
+- A card sparkline drawn on the chart's x joins its focus (`Sparkline focus`, `MiniBars focus`, a `Meter`'s `segments` or `parts` with `focus`, over the same array) or is folded into the chart: without `focus` a mark leaves the chart's untouched.
 - A part at a grain no arm reaches is folded into one that joins (`focus.hold`, `{ focus, holds }`) or dropped, never drawn without `focus`. `DataTable` takes one `focus`, bare or `{ focus, id | holds | series }`.
 - Never bridge two `useChartFocus` handles with an effect, and never redraw the chart per row so the grains match.
 - A grid of another grain that draws the focused item's frame follows the focus one way: it reads `focus.datum` to pick its frame and names the step in its figure `period`, with its own `useChartFocus` over its cells for the cell focus. A grid whose cells are the chart's items shares the one focus through `Heatmap focus`.

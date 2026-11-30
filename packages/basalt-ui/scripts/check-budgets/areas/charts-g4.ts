@@ -12,7 +12,7 @@ import { reExportNamed, measureSource } from '../ui-bundle'
 import type { Raises, RowDef } from '../lib'
 
 const THREE_KIND = [
-  reExportNamed('charts/parts/sparkline', ['Sparkline']),
+  reExportNamed('core/spark/sparkline', ['Sparkline']),
   reExportNamed('charts/parts/lines', ['Lines']),
   reExportNamed('charts/parts/bars', ['Bars']),
 ].join('\n')
