@@ -131,6 +131,8 @@ Values illustrative. `from` keeps a 1.x floor for shutterflow (root, desktop, ga
 
 **Amended 2026-11-30 (`rc-migrate-since`).** Rows carry no release-wide range: every entry carries `since`, the version that introduced it (`next` until the release step writes it), and `migrate --from` selects the entries newer than it. The package ships `migrations/areas/*.json` as they are; there is no merged `migrations/<version>.json`. Only `legacy-1x` keeps a file-level `from` range. `docs/release.md` holds the rule.
 
+**Amended 2026-11-30 (Issue 3818).** A row's `from` is a closed set of forms the matcher and `release-migrating` share (`parseFrom`); `docs/release.md` lists them.
+
 ### 3.3 CLI and scripts
 
 ```bash
