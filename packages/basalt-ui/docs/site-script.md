@@ -11,7 +11,7 @@ slots: []
 
 The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `SiteCodeBlock`
 copies its block. `basaltAstro()` inlines it after `themeScript()` with the same scheme options.
-About 1.4 kB gzip; a unit test holds it and `themeScript()` under 2 kB together.
+A unit test holds it and `themeScript()` under 2 kB gzip together.
 A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
 
 ## Signature

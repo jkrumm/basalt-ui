@@ -543,6 +543,36 @@ describe('siteScript', () => {
     expect(document.querySelector('[data-basalt-copy]')?.hasAttribute('data-copied')).toBe(true)
     expect(document.querySelector('[data-basalt-copy-status]')?.textContent).toBe('Copied')
   })
+
+  for (const works of [true, false]) {
+    test(`with no navigator.clipboard (plain http), a copy that ${works ? 'works' : 'fails'} ${works ? 'is' : 'is not'} announced`, () => {
+      const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+      const exec = Object.getOwnPropertyDescriptor(document, 'execCommand')
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+      const written: string[] = []
+      Object.defineProperty(document, 'execCommand', {
+        configurable: true,
+        value: (command: string): boolean => {
+          const area = document.querySelector('textarea')
+          if (command === 'copy' && works && area !== null) written.push(area.value)
+          return works
+        },
+      })
+      try {
+        const button = document.querySelector<HTMLElement>('[data-basalt-copy]')
+        button?.focus()
+        click('[data-basalt-copy]')
+        if (works) expect(written.at(-1)).toContain('bun add basalt-ui')
+        expect(button?.hasAttribute('data-copied')).toBe(works)
+        expect(document.querySelector('textarea')).toBeNull()
+        expect(document.activeElement).toBe(button)
+      } finally {
+        if (clipboard !== undefined) Object.defineProperty(navigator, 'clipboard', clipboard)
+        if (exec === undefined) Reflect.deleteProperty(document, 'execCommand')
+        else Object.defineProperty(document, 'execCommand', exec)
+      }
+    })
+  }
 })
 
 describe('SiteQuestionList: the questions are data', () => {

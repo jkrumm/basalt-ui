@@ -21,7 +21,7 @@ const COOKIE_MAX_AGE = 31536000
 /**
  * The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `SiteCodeBlock`
  * copies its block. `basaltAstro()` inlines it after `themeScript()` with the same scheme options.
- * About 1.4 kB gzip; a unit test holds it and `themeScript()` under 2 kB together.
+ * A unit test holds it and `themeScript()` under 2 kB gzip together.
  * A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
  *
  * @useWhen a content site outside Astro (TanStack Start, Vite) needs the theme switch, the copy button and the tabs without the astro integration
@@ -52,9 +52,15 @@ export function siteScript(options: SiteScriptOptions = {}): string {
     `try{localStorage.setItem(k,v)}catch(x){}`,
     `if(n)try{d.cookie=n+"="+v+"; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax"}catch(x){}sync();return}`,
     `var c=t.closest("[data-basalt-copy]");if(!c)return;var f=c.closest("[data-basalt-code]"),p=f&&f.querySelector("pre");`,
-    `if(!p||!navigator.clipboard)return;navigator.clipboard.writeText(p.innerText).then(function(){`,
+    `if(!p)return;var x=p.innerText,done=function(){`,
     `var o=f.querySelector("[data-basalt-copy-status]");c.setAttribute("data-copied","");if(o)o.textContent=c.getAttribute("data-copied-label")||"";`,
-    `setTimeout(function(){c.removeAttribute("data-copied");if(o)o.textContent=""},1500)},function(){})});`,
+    `setTimeout(function(){c.removeAttribute("data-copied");if(o)o.textContent=""},1500)};`,
+    // `String` as the reject handler: a refused write stays quiet, in six bytes of the budget
+    `if(navigator.clipboard)return navigator.clipboard.writeText(x).then(done,String);`,
+    // plain http has no clipboard API, and the string cannot import writeClipboard: its textarea copy,
+    // gone before a paint (fixed, so select() scrolls nothing), then the focus back
+    `var h=d.activeElement,o=d.createElement("textarea");o.value=x;o.style="position:fixed";f.append(o);o.select();`,
+    `var y=d.execCommand("copy");o.remove();h.focus({preventScroll:!0});y&&done()});`,
     `function pp(b){return d.getElementById(b.getAttribute("popovertarget"))}`,
     // key-listener: a static page has no React and no hotkey library; the site nav's arrow keys
     `d.addEventListener("keydown",function(e){var t=e.target instanceof Element?e.target.closest("[data-basalt-top]"):null;if(!t)return;`,
