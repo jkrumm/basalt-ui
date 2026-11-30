@@ -88,6 +88,7 @@ const rule = {
     const bindings = new Set()
     const aliases = []
     const bare = new Set()
+    const objects = new Map()
     const members = []
     const calls = []
     const composites = []
@@ -131,6 +132,18 @@ const rule = {
       else if (value.type === 'ObjectExpression') slot(propertyOf(value, 'chart')?.value, kind)
       else report(value, kind)
     }
+    /** Every property a JSX spread can give: both branches, and an object the same file names. */
+    const spreadOf = (node, seen) => {
+      const value = unwrap(node)
+      if (value?.type === 'LogicalExpression') return spreadOf(value.right, seen)
+      if (value?.type === 'ConditionalExpression') return [...spreadOf(value.consequent, seen), ...spreadOf(value.alternate, seen)]
+      if (value?.type === 'Identifier') {
+        if (seen.has(value.name)) return []
+        return spreadOf(objects.get(value.name), new Set([...seen, value.name]))
+      }
+      if (value?.type !== 'ObjectExpression') return []
+      return value.properties.flatMap((p) => (p.type === 'SpreadElement' ? spreadOf(p.argument, seen) : [p]))
+    }
     const judge = (element) => {
       const name = element.name?.type === 'JSXMemberExpression' ? element.name.property?.name : element.name?.name
       const attributes = new Map()
@@ -138,11 +151,10 @@ const rule = {
         if (a.type === 'JSXAttribute') {
           attributes.set(a.name?.name, a.value?.type === 'JSXExpressionContainer' ? a.value.expression : a.value)
         } else if (a.type === 'JSXSpreadAttribute') {
-          let spread = unwrap(a.argument)
-          if (spread?.type === 'LogicalExpression') spread = unwrap(spread.right)
-          if (spread?.type === 'ConditionalExpression') spread = unwrap(spread.consequent)
-          for (const p of spread?.type === 'ObjectExpression' ? spread.properties : []) {
-            if (keyOf(p) !== undefined) attributes.set(keyOf(p), p.value)
+          for (const p of spreadOf(a.argument, new Set())) {
+            const key = keyOf(p)
+            // A branch that sets nothing never hides the branch that does.
+            if (key !== undefined && !(attributes.has(key) && isNothing(unwrap(p.value)))) attributes.set(key, p.value)
           }
         }
       }
@@ -175,6 +187,7 @@ const rule = {
         const init = unwrap(node.init)
         if (init == null) return
         if (node.id?.type === 'Identifier') {
+          if (init.type === 'ObjectExpression') objects.set(node.id.name, init)
           if (init.type === 'Identifier') aliases.push([node.id.name, init.name])
           else if (init.type === 'CallExpression') aliases.push([node.id.name, init])
           return
