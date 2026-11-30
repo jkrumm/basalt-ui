@@ -47,7 +47,7 @@ const EM_DASH = /\s[\u2013\u2014]\s/
 const REASON_SEPARATOR = /(?:^|\s)--+(?:\s|$)/
 
 /** A reason that is only a placeholder tag, `TODO` or `fixme:` and the like. */
-const PLACEHOLDER_REASON = /^(?:todo|fixme|tbd|xxx)[\s.:!?,;-]*$/i
+export const PLACEHOLDER_REASON = /^(?:todo|fixme|tbd|xxx)[\s.:!?,;-]*$/i
 
 type Directive = {
   readonly kind: 'disable-next-line' | 'disable-line' | 'disable'
