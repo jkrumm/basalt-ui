@@ -135,11 +135,11 @@
       "id": "router-form-guard-recipe",
       "since": "next",
       "kind": "replace",
-      "from": "docs/recipes/form-guard.md (app code)",
+      "from": "useBlocker(",
       "to": "useUnsavedGuard(form) from basalt-ui/router",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "the recipe's own `useUnsavedGuard` returned a dialog element; the shipped one returns a guard and the app mounts `<LeaveConfirm guard={guard} />` from `basalt-ui/ui/leave-confirm` beside the form, since the router subpath imports no UI; delete the recipe copy and its `useBlocker` wiring",
+      "note": "matched by the `useBlocker(` call of the docs/recipes/form-guard.md copy; the recipe's own `useUnsavedGuard` returned a dialog element; the shipped one returns a guard and the app mounts `<LeaveConfirm guard={guard} />` from `basalt-ui/ui/leave-confirm` beside the form, since the router subpath imports no UI; delete the recipe copy and its `useBlocker` wiring",
       "verify": "tsc"
     }
   ],

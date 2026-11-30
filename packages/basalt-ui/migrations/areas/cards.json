@@ -568,11 +568,11 @@
       "id": "cards-frametabs-spec",
       "since": "next",
       "kind": "replace",
-      "from": "basalt-ui/cards#frameTabs(handle, { label, counts })",
+      "from": "basalt-ui/cards#frameTabs",
       "to": "frameTabs(spec(handle, label, { facets })), the counts from facetCounts over the rows the other filters keep",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "TabsHandle is gone; frameTiles(spec, { tones, notes }) is the pressed-tile form of the same spec on DataPanel.tiles",
+      "note": "frameTabs(handle, { label, counts }) becomes frameTabs(spec); TabsHandle is gone; frameTiles(spec, { tones, notes }) is the pressed-tile form of the same spec on DataPanel.tiles",
       "verify": "tsc"
     }
   ],
