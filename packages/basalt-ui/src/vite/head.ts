@@ -248,7 +248,9 @@ const SERVICE_WORKER_DEFAULTS: Record<string, unknown> = {
   manifest: false,
   workbox: {
     globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-    navigateFallback: '/index.html',
+    // Relative, like the precache entry: the worker resolves it against its own URL, so it follows
+    // Vite's `base` and vite-plugin-pwa's own `base` override.
+    navigateFallback: 'index.html',
     navigateFallbackDenylist: [/^\/api/],
     cleanupOutdatedCaches: true,
     clientsClaim: true,

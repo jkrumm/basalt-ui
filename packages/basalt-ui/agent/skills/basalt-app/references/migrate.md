@@ -52,7 +52,7 @@ serviceWorker: {
 }
 ```
 
-A new app with a worker of its own also sets `workbox: { navigateFallback: '/v3/index.html' }`, because the default does not follow `base`. Prove both in a browser that already runs the old worker.
+A new app may run a worker of its own: its navigation fallback follows `base`. Prove it and the old app's list in a browser that already runs the old worker.
 
 **A ported route's old copy is deleted in the step that ports it.** That step builds the route in the new app, removes it from the old one, and points the old nav, links and URL at the new path with a full document load (an anchor or a redirect: the two routers share nothing). No route lives twice, so a fix has one home. Logic with no framework import that both apps need moves to a workspace package in a step of its own.
 
