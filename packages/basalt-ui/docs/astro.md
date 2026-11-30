@@ -150,7 +150,7 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
 |-|-|
 | module JavaScript on a page with no island | 0 B |
 | basalt's head scripts (scheme + parts), gzip | 2,048 B (unit test) |
-| inline JavaScript on any page, Astro's island loader included, gzip | 3,750 B |
+| inline JavaScript on any page, Astro's island loader included, gzip | 3,850 B |
 | the React runtime the first island brings, gzip | 72,000 B |
 | a further island's cost (the chart island on `/charts`), gzip | 147,700 B |
 | the two MDX islands together (`/guides/islands-in-mdx`), gzip | 369,000 B |
