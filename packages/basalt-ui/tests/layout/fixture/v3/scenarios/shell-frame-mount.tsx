@@ -316,7 +316,7 @@ function GuardHarness({
   const [overlays] = useState(() =>
     defineOverlays({
       'part:dialog': { title: 'Edit part', render: () => <GuardForm /> },
-      'part:sheet': { title: 'Edit part', as: 'sheet', render: () => <GuardForm /> },
+      'part:sheet': { title: 'Edit part', present: 'sheet', render: () => <GuardForm /> },
     }),
   )
   useEffect(() => {
