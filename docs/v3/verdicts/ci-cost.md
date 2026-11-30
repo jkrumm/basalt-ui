@@ -23,7 +23,8 @@ The last two columns are the same tree: `1d1d266a1` on master, and this change o
 
 A pull request that selects every shard starts the same jobs: 14 after `plan` instead of 18. Run 46343676322 ran every
 file and cell, green, in 8.4 minutes wall, queue included, against 8.9 to 13.5 before (9.2 for 46341137777). Both targets
-are met: under 60 job-minutes on master, under 10 minutes wall.
+are met on that run of the branch, a dispatch that runs what a push to master runs: under 60 job-minutes, under 10 minutes
+wall.
 
 Two earlier runs of the change cost 55.0 (46333364226) and 57.2 job-minutes (46335463265). Each ran everything and was
 red on one cell, `/kit/top-layout` 1800 `ringWalk`, which was red on master itself (run 46329965717) and is fixed there
