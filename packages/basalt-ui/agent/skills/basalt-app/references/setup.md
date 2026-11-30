@@ -44,6 +44,10 @@ The app has one entry, which its main module imports. It begins exactly like thi
 
 Something runs `basalt-ui lint`, for example `"lint": "<what it ran> && basalt-ui lint"` in `package.json`, lefthook or `make check`.
 
+### Gate
+
+`package.json` needs a `check` script. `init` writes lint, then build, and keeps yours; `"check": "make check"` calls another gate.
+
 ### Build order
 
 A file-routed app's `build` runs Vite before `tsc`: `vite build && tsc -b`. `tsc` reads the route tree that the router plugin writes, so a `tsc` that runs first fails on every new route.
@@ -86,4 +90,4 @@ It holds the app's deltas on the shipped rules: at most 150 lines, no color valu
 
 ## 3. After doctor passes
 
-Fill in `DESIGN.md` (identity, series dictionary, deviations), then run the repo gate, which runs lint, typecheck and the build, and fix each finding at its source. In CI, `sync --check`, `doctor` and `tokens:css --out <file> --check` each fail on a stale file.
+Fill in `DESIGN.md` (identity, series dictionary, deviations), then run `bun run check` and fix each finding at its source. In CI, `sync --check`, `doctor` and `tokens:css --out <file> --check` each fail on a stale file.

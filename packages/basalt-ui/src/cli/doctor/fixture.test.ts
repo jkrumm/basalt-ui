@@ -144,7 +144,11 @@ export function makeTree(profile: Profile = 'app', files: Patch = {}): string {
   put(
     dir,
     'package.json',
-    JSON.stringify({ name: 'app', dependencies: { 'basalt-ui': version, ...deps } }),
+    JSON.stringify({
+      name: 'app',
+      dependencies: { 'basalt-ui': version, ...deps },
+      ...(lint ? { scripts: { check: 'bun run lint && bun run build' } } : {}),
+    }),
   )
   put(
     dir,
