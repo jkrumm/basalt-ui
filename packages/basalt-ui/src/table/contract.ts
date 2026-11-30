@@ -37,28 +37,41 @@ export type CardSlot =
   | 'hidden'
 
 /**
+ * A table's column ids and, per id, the values its filter holds: a status column's options, a
+ * string for any other column. `ColumnKeysOf<typeof columns>` reads it off a column list, so the
+ * request, the state and the codec of that table name only its columns; the default is loose.
+ */
+export type ColumnKeys = { readonly [id: string]: string }
+
+/** The id of a column of `K`. */
+export type ColumnId<K extends ColumnKeys = ColumnKeys> = keyof K & string
+
+/**
  * One column's filter. `contains` and `anyOf` hold the values the cell may contain or equal;
  * `range` holds `[from, to]`, both inclusive, `''` for an open end: decimal text on a numeric
- * column, `YYYY-MM-DD` days on a date column. A server table maps each model to its query.
+ * column, `YYYY-MM-DD` days on a date column. A server table maps each model to its query. Over
+ * typed columns `id` is one of them and a status column's `values` are its options.
  */
-export type FilterModel = {
-  id: string
-  op: 'contains' | 'anyOf' | 'range'
-  values: readonly string[]
-}
+export type FilterModel<K extends ColumnKeys = ColumnKeys> = {
+  [Id in ColumnId<K>]: {
+    id: Id
+    op: 'contains' | 'anyOf' | 'range'
+    values: readonly K[Id][]
+  }
+}[ColumnId<K>]
 
 /** Everything that changes the rows a server returns; display toggles never touch it. */
-export type TableRequest = {
+export type TableRequest<K extends ColumnKeys = ColumnKeys> = {
   q: string
-  filters: FilterModel[]
-  sort: { id: string; desc: boolean }[]
+  filters: FilterModel<K>[]
+  sort: { id: ColumnId<K>; desc: boolean }[]
   page: number
   pageSize: number
   /**
    * The order the user gave a status column's categories, by column id: the column sorts by it and
    * its filter lists the options in it. Absent, the declared `options` order holds.
    */
-  ranks?: Readonly<Record<string, readonly string[]>>
+  ranks?: { readonly [Id in ColumnId<K>]?: readonly K[Id][] }
 }
 
 /**
@@ -67,7 +80,7 @@ export type TableRequest = {
  * and `actions` last); `pinned` lists the ids a reader pinned to the start of a grid. Absent or
  * empty, the declared order holds and nothing is pinned.
  */
-export type TableDisplay = {
+export type TableDisplay<K extends ColumnKeys = ColumnKeys> = {
   visibility: Record<string, boolean>
   collapsed?: readonly string[]
   order?: readonly string[]
@@ -80,7 +93,7 @@ export type TableDisplay = {
    * The column a reader grouped the rows by (client mode), `null` for none; absent, the declared
    * `group.by` holds.
    */
-  groupBy?: string | null
+  groupBy?: ColumnId<K> | null
   /** The footer reduce a reader picked per column id, `'none'` for none; absent, the declared `footer`. */
   aggregates?: Readonly<Record<string, Aggregate | 'none'>>
   /**
@@ -144,7 +157,11 @@ export type RowHeight = 'dense' | 'normal' | 'comfortable'
 /** A footer or group reduce: `count` counts the rows with a value, the rest read a numeric column. */
 export type Aggregate = 'sum' | 'mean' | 'min' | 'max' | 'count'
 
-export type TableState = { v: 1; request: TableRequest; display: TableDisplay }
+export type TableState<K extends ColumnKeys = ColumnKeys> = {
+  v: 1
+  request: TableRequest<K>
+  display: TableDisplay<K>
+}
 
 // ---- Pieces the sketch names but does not spell out ---------------------------------------
 
@@ -165,12 +182,34 @@ export type Facets = Record<string, readonly { value: string; count: number }[]>
 /** Server-computed footer values by column id. */
 export type Totals = Record<string, number | string | null>
 
-/** A column built by a kind constructor of `col<T>()`; a raw column or free `cell` is not one. */
-export type KindColumn<T> = {
+/**
+ * A column built by a kind constructor of `col<T>()`; a raw column or free `cell` is not one. `Id`
+ * is its id as the constructor wrote it (the key, or the `id` option); `V` the values its filter
+ * holds (a status column's options). The row-actions column has no id a state may name (`never`).
+ */
+export type KindColumn<T, Id extends string = string, V extends string = string> = {
   readonly __brand: 'KindColumn'
-  readonly id: string
+  readonly id: Id
   readonly __row?: (row: T) => void
+  /** Type only: the values the column's filter holds. */
+  readonly __values?: V
 }
+
+/** The id union of a column list. */
+export type ColumnIdOf<C extends readonly KindColumn<never, string, string>[]> = C[number]['id']
+
+/** The `ColumnKeys` of a column list: each id with the values its filter holds. */
+export type ColumnKeysOf<C extends readonly KindColumn<never, string, string>[]> = {
+  [Col in C[number] as Col['id']]: Exclude<Col['__values'], undefined>
+}
+
+/**
+ * How a row draws apart from the rest, which the table CSS reads: `muted` draws its ink as secondary
+ * (a paused, closed or empty record), `error` grounds its cells in the bad tint. With `text` each
+ * value cell shows that one text in place of its value (`No sales`); the name and actions stay.
+ * The common row has none.
+ */
+export type RowState = 'muted' | 'error' | { state: 'muted' | 'error'; text: string }
 
 /** Structural state handle (a `ControlHandle` of `table: field.composite(...)` satisfies it). */
 export type StateHandle<S> = { use(): [S, (next: S) => void] }
@@ -354,17 +393,22 @@ export type PageFilters<T, F extends readonly unknown[]> = { [K in keyof F]: Pag
 
 export type UseDataTable<
   T,
-  // oxlint-disable-next-line typescript/no-explicit-any -- the default of an unnamed tuple: each field's own `V` is inferred per entry, an explicit `<Row>` call keeps them loose
-  F extends readonly unknown[] = readonly any[],
+  F extends readonly unknown[] = readonly [],
+  C extends readonly KindColumn<T, string, string>[] = readonly KindColumn<T>[],
 > = {
   id: string
   label: string
-  columns: readonly KindColumn<T>[]
+  /**
+   * The kind columns, in declared order. Their ids type the rest: `group.by`, the state handle's
+   * sort, filter and rank ids, and a status column's filter values, so a stale id does not compile.
+   */
+  columns: C
   /** Optional while `phase` is a pending query: the table shows its loading phase until rows arrive. */
   data?: readonly T[] | undefined
   getRowId: (row: T) => string
   mode: Mode
-  state?: StateHandle<TableState>
+  /** The table state's handle: `field.composite(tableCodec(c.codec(columns)))` over the same columns. */
+  state?: StateHandle<TableState<ColumnKeysOf<C>>>
   phase?: Phase | QueryStateLike
   /**
    * The rows the page expects: a table that mounts loading draws this many skeleton rows, so the
@@ -468,7 +512,7 @@ export type UseDataTable<
    * error unless `mode.kind` is `'client'` (enforced in `useDataTable` at the call site).
    */
   group?: {
-    by: string
+    by: ColumnIdOf<C>
     summary?: (rows: readonly T[], box: Box) => ReactNode
     /**
      * While the rows are grouped by `by`, its column folds into the group rows: drawn there, not in
@@ -490,6 +534,15 @@ export type UseDataTable<
    * nested: { parentOf: (issue) => issue.waitsOn[0] }
    */
   nested?: { parentOf: (row: T) => string | null | undefined }
+  /**
+   * A row that draws apart from the rest, closed to the tone set: `muted` or `error`, with an
+   * optional `text` that replaces its value cells. Return `undefined` for the common row, which
+   * stays plain.
+   *
+   * @example
+   * rowState: (p) => (p.sales === 0 ? { state: 'muted', text: 'No sales' } : undefined)
+   */
+  rowState?: (row: T) => RowState | undefined
   selection?: { bulk: Action<BulkTarget<T>>[]; selectAll?: boolean }
   views?: { store?: ViewStore }
   /**
