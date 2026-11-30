@@ -3,4 +3,4 @@
 # (`bun test -c` parses as a test-name filter). Paths are relative to the repo root, like the root
 # bunfig's own preload.
 [test]
-preload = ["./packages/basalt-ui/tests/quality/ssr/jsdom-env.ts"]
+preload = ["./tests/setup/memory-ceiling.ts", "./packages/basalt-ui/tests/quality/ssr/jsdom-env.ts"]
