@@ -60,7 +60,7 @@ const FIGURES = [
       { label: 'Paused', tone: 'warn', value: (p) => p.paused },
       { label: 'Ready', tone: 'neutral', value: (p) => p.ready },
     ],
-    help: 'Open Issues now, on one scale for every project: running in blue, paused in amber, ready in grey.',
+    info: 'Open Issues now, on one scale for every project: running in blue, paused in amber, ready in grey.',
     priority: 1,
     headerIcon: false,
     card: 'meta',
@@ -70,7 +70,7 @@ const FIGURES = [
     sentence: (p) => `${p.name}: shipped per 6 hours, last 7 days`,
     points: (p) => p.shipped,
     value: (p) => p.shippedTotal,
-    help: 'Issues closed done, per 6 hours over the last 7 days, and their count.',
+    info: 'Issues closed done, per 6 hours over the last 7 days, and their count.',
     priority: 2,
     headerIcon: false,
     card: 'meta',
@@ -87,7 +87,7 @@ const FIGURES = [
     duration: 'ms',
     trend: { before: (p) => p.cycleBeforeMs, better: 'lower', against: AGAINST },
     card: 'meta',
-    help: 'Median time from filed to closed over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare.',
+    info: 'Median time from filed to closed over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare.',
     priority: 2,
     headerIcon: false,
   }),
@@ -95,7 +95,7 @@ const FIGURES = [
     header: 'Queue wait',
     duration: 'ms',
     trend: { before: (p) => p.waitBeforeMs, better: 'lower', against: AGAINST },
-    help: 'Median time from filed to a lead started over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare.',
+    info: 'Median time from filed to a lead started over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare.',
     priority: 3,
     headerIcon: false,
   }),
@@ -107,7 +107,7 @@ const FIGURES = [
     lamp: true,
     age: { at: (p) => p.productionAt, label: 'since' },
     card: 'badge',
-    help: 'Red: an incident is open. Amber: a regression in the last 7 days. Lit: shipped, its watch is on.',
+    info: 'Red: an incident is open. Amber: a regression in the last 7 days. Lit: shipped, its watch is on.',
     priority: 2,
     headerIcon: false,
   }),
@@ -117,7 +117,7 @@ const FIGURES = [
     warnBelow: 1,
     card: 'meta',
     age: { at: (p) => p.findingAt, label: 'oldest finding raised' },
-    help: 'Probes clean of those run in the newest pass, and how long the oldest finding has stood.',
+    info: 'Probes clean of those run in the newest pass, and how long the oldest finding has stood.',
     priority: 2,
     headerIcon: false,
   }),
@@ -125,7 +125,7 @@ const FIGURES = [
     header: 'Plan',
     max: (p) => p.planTotal,
     fraction: true,
-    help: "Plan rows done, of all the rows in the project's plan.",
+    info: "Plan rows done, of all the rows in the project's plan.",
     priority: 3,
     headerIcon: false,
     card: 'meta',
@@ -134,7 +134,7 @@ const FIGURES = [
     header: 'Leads',
     max: (p) => p.seats,
     fraction: true,
-    help: 'Leads running in the project, of the seats the host admits now.',
+    info: 'Leads running in the project, of the seats the host admits now.',
     priority: 3,
     headerIcon: false,
     card: 'meta',
@@ -144,7 +144,7 @@ const FIGURES = [
 /**
  * A monitoring table in the reading look, rebuilt from the factory console's Projects page with
  * shipped kinds only: a stacked meter, a spark with its total, durations with a trend, a lamp with
- * an age, a fraction with an age, two meter fractions, header help, and quiet group rows. The quick
+ * an age, a fraction with an age, two meter fractions, header info, and quiet group rows. The quick
  * filter is the view row's counted tabs; Groups or Flat and the row height sit beside the search.
  */
 function ProjectsRoute(): ReactElement {
