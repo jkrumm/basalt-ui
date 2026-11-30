@@ -43,7 +43,9 @@ export const rows: readonly RowDef[] = [
     // obstacles and the line-hue dim, which the heat grid's closure carries through `core/compile`.
     // 4250 -> 4500 (Issue 2468): 4405 B measured, +~155 B gz over the cap for the cell label ink chosen on the
     // fill the cell draws and the caption and label placement of `core/compile`, which the heat grid's closure carries.
-    ceiling: 4500,
+    // 4500 -> 4600 (Issue 3760): 4560 B measured; the cell's default format is the provider's formatter, where it
+    // was `String`.
+    ceiling: 4600,
     measure: () => marginal(HEATMAP),
   },
   {
@@ -68,6 +70,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'charts-heatmap-marginal': [
+    {
+      from: 4500,
+      to: 4600,
+      consumer:
+        "plan row rc-locale (Issue 3760, the owner's note of 2026-11-30 that many apps need German, Spanish and Chinese): every figure, parser and sort follows the provider's locale",
+      repo: 'basalt-ui',
+    },
     {
       from: 4000,
       to: 4150,
