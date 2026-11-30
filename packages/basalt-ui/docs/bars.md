@@ -19,6 +19,7 @@ normalised by `layout`.
 Bars<D>(props: BarsProps<D>): ReactElement
   x: XConfig<D, string | number | Date>
   y2?: Omit<YConfig, "gutter" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
+  renderer?: "auto" | "svg" | "canvas"  // Where the marks that are one node per datum paint: dots, bar bodies and a custom series' marks
   data: readonly D[]
   events?: readonly ChartEvent[]  // Dated events on the x axis, see {@link ChartEvent}
   summary?: string

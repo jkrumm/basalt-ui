@@ -34,7 +34,8 @@ export const MAX_PROSE_LINES = 15
 // 44: reach-guidance, six wiring recipes an agent otherwise guesses: a cursor table, an optimistic
 // list with undo, a loader with Suspense, card regions, dashboard cells and an app's own real-time client.
 // 45: localise-app (reach-i18n-labels), the catalogue an app binds itself: basalt binds none.
-export const MAX_RECIPES = 45
+// 46: reach-canvas's candlestick, a custom series instead of a kind (no public name for a form one page draws).
+export const MAX_RECIPES = 46
 const REGION_START = /^\s*\/\/ #region recipe:([\w-]+)\s*$/
 const ANY_REGION_START = /^\s*\/\/ #region\b/
 const REGION_END = /^\s*\/\/ #endregion\b/

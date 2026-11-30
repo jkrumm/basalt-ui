@@ -36,6 +36,7 @@ CartesianChart<D, X extends number | Date | string = string | number | Date>(pro
   marks?: CustomMarks<D>
   focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
   axes?: "x" | "all" | "none"  // Which axes the chart draws
+  renderer?: "auto" | "svg" | "canvas"  // Where the marks that are one node per datum paint: dots, bar bodies and a custom series' marks
   label: string
 ```
 

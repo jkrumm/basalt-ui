@@ -36,3 +36,7 @@ const view = RangeNavigator.window(rows, (d) => d.t, range, SPANS)
 ```
 
 The navigator draws the presets row (labelled by the field's `.labels()`) and the brush; a brush commit writes `custom` with two ISO days, so the URL, the presets and the brush are one state. Pass `presets={false}` when the presets already sit in a control home.
+
+## Dense data
+
+Decide the representation before the renderer: the question names how many marks a reader can tell apart. A line past 4 points per pixel draws its envelope by itself (each pixel's high and low, the tooltip says so). Dots, bars and custom-series marks paint on a canvas past 2,000 without a prop; leave `renderer` unset. Past about 20,000 dots bin them (a `Heatmap` of counts), past 5,000 bars aggregate the categories, and a long history takes a `RangeNavigator` window: the canvas removes the DOM, not the scene, so 50,000 dots still take seconds to draw. The measured numbers are the Dense data section of [cartesian-chart-guide](node_modules/basalt-ui/docs/cartesian-chart-guide.md). A renderer of the page's own (a canvas, WebGL, a map) takes its colors from `useResolvedTokens()`, never a literal.

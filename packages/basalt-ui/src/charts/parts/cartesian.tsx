@@ -53,7 +53,10 @@ import {
 } from './cartesian-adapt'
 import { chartSelection, indexMap } from './cartesian-selection'
 import { barMarks, floorIsZero, shadeBars } from './bars-marks'
-import { cursorDots, dimmedPaint, emphasis, focusedPaint, linePaint } from '../marks'
+import { cursorDots, dimmedPaint, emphasis, focusedPaint, isReduced, linePaint } from '../marks'
+import { onCanvas, useCanvasPaint, wantsCanvas } from '../canvas'
+import { useMessages } from '../../core/messages/use-messages'
+import { charts as chartsMessages } from '../../core/messages/charts'
 import { chartCurve } from '../core/curves'
 import { CV } from '../core/theme'
 import { FocusWrap, useCursorFocus, useFocusHandle } from '../focus'
@@ -348,6 +351,17 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   })
 
   const hasBars = stable.series.some((s) => s.mark === 'bar')
+  // ── the canvas path: the one-node-per-datum marks paint on a canvas past the threshold (`../canvas`) ──
+  const denseCount = useMemo(() => {
+    let count = 0
+    for (const s of stable.series) {
+      if (s.mark !== 'dot' && s.mark !== 'bar' && s.mark !== 'custom') continue
+      const value = seriesValue(s)
+      for (const d of stable.data) if (value(d) !== null) count += 1
+    }
+    return count
+  }, [stable.series, stable.data])
+  const canvas = useCanvasPaint(wantsCanvas(props.renderer ?? 'auto', denseCount))
   const base = useMemo(
     () =>
       applySeams(toEngineSpec({ ...stable, label: ariaLabel } as CartesianChartProps<D>), stable),
@@ -454,6 +468,8 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
 
   const marks = useCallback(
     (ctx: PlotContext<D, ChartX>): ChartMarks => {
+      const paintOn = (mark: ChartMarks[number]): ChartMarks[number] =>
+        canvas === undefined ? mark : onCanvas(mark, canvas)
       const byMark = (mark: Series<D>['mark']): ReadonlySet<string> =>
         new Set(stable.series.filter((s) => s.mark === mark).map((s) => s.key))
       const out: ChartMarks[number][] = []
@@ -468,6 +484,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
               opacityOf: (d: D, key: string) => opacityOf.get(key)?.(d),
             }),
             emptyTicks: stable.bare && floorIsZero(spec.y?.domain),
+            ...(canvas !== undefined && { bodies: paintOn }),
           }),
         )
       }
@@ -548,13 +565,16 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
           const group = rows.filter((row) => inkOf(row.datum) === ink)
           const id = i === 0 ? s.key : `${s.key}:${i}`
           // A `focus` holding a datum dims every other dot; the focused one is its own mark, on top.
-          if (resting) out.push(dotsOf(group, id, ink))
+          // The focused dot stays SVG on the canvas path: it is one node, drawn over the canvas layer.
+          if (resting) out.push(paintOn(dotsOf(group, id, ink)))
           else
             out.push(
-              dotsOf(
-                group.filter((row) => !lit(row.datum)),
-                id,
-                dimmedPaint(ink),
+              paintOn(
+                dotsOf(
+                  group.filter((row) => !lit(row.datum)),
+                  id,
+                  dimmedPaint(ink),
+                ),
               ),
               dotsOf(
                 group.filter((row) => lit(row.datum)),
@@ -587,7 +607,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
               ink,
               plot: customPlot(ctx, byKey),
             }),
-          ),
+          ).map(paintOn),
           ...cursorDots(engine, rows, yScaleFor(s)),
         )
       }
@@ -624,7 +644,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       }
       return out
     },
-    [stable, spec, effective, controller, indexOf, opacityOf, held],
+    [stable, spec, effective, controller, indexOf, opacityOf, held, canvas],
   )
 
   // The largest radius each dot series draws: the plot keeps that much room at its edge.
@@ -647,9 +667,27 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     return out
   }, [stable.series])
   const width = measured || serverFrame.width
+  // A line drawn as its envelope (`thinLine`) says so in the tooltip: what the picture keeps of the data.
+  const reduced =
+    stable.series.some((s) => s.mark === 'line') && isReduced(stable.data.length, width)
+  const t = useMessages(chartsMessages)
+  const pointCount = stable.data.length
+  const tooltipConfig = useMemo(() => {
+    const own = spec.tooltip
+    if (!reduced || own === false) return own
+    const note = { label: t('charts.drawn'), value: t('charts.reduced', pointCount) }
+    return {
+      ...own,
+      rows: (d: D, ctx: Parameters<NonNullable<NonNullable<typeof own>['rows']>>[1]) => [
+        ...(own?.rows?.(d, ctx) ?? []),
+        note,
+      ],
+    }
+  }, [spec.tooltip, reduced, t, pointCount])
   const definition = useMemo(() => {
     const compiled = compileCartesian<D, ChartX>({
       ...spec,
+      tooltip: tooltipConfig,
       marks,
       chartId,
       locale,
@@ -689,6 +727,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     return withSelection(compiled, controller)
   }, [
     spec,
+    tooltipConfig,
     marks,
     chartId,
     locale,
@@ -778,6 +817,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         data-basalt-chart=""
         data-chart-id={chartId}
         data-in-card={inCard ? '' : undefined}
+        data-renderer={canvas === undefined ? 'svg' : 'canvas'}
         style={inCard ? cardRootStyle : rootStyle}
       >
         {resolved === null ? (

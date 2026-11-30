@@ -173,6 +173,32 @@ they do not take it: `Bars` does not type `scale`, and `CartesianChart` and `Lin
 a dev build and draw linear in production. A right-axis series and its rules stay linear. Plot `log10(v)` yourself
 and ticks land on `63.1K`; the scale does it right.
 
+## Dense data
+
+A chart decides how much it draws before it decides how to paint it. Measured on the perf lane
+(`BASALT_PERF=1`, `tests/quality/frames/chart-frames.test.ts`: headless Chrome, a 1200 x 360 chart, a
+40-step pointer sweep; one frame is about 16 ms, so a hover of 16 to 20 ms is one frame):
+
+| Marks  | Dots, SVG: mount / hover p50 | Dots, canvas | Bars, SVG   | Bars, canvas | Line (envelope) |
+| ------ | ---------------------------- | ------------ | ----------- | ------------ | --------------- |
+| 1,000  | 133 ms / 17 ms               | 147 / 17     | 114 / 17    | 165 / 16     | 64 / 17         |
+| 5,000  | 454 / 28                     | 450 / 16     | 299 / 36    | 385 / 20     | 96 / 17         |
+| 50,000 | 4,540 / 415                  | 5,614 / 56   | 3,234 / 536 | 3,970 / 283  | 199 / 16        |
+
+- **A line reduces itself.** Past 4 points per pixel of the chart's width it draws each pixel column's
+  first, last, lowest and highest point (and the focused one): the silhouette and every extreme stay, the
+  path stops growing, and the tooltip adds a `Drawn` row saying so. Hover lands on a drawn point.
+- **Dots, bars and custom-series marks move to a canvas past 2,000** (`renderer: 'auto'`, the default):
+  SVG holds one frame at 1,000 and needs two at 5,000, while the canvas costs a little more to mount at
+  1,000. `renderer: 'svg'` or `'canvas'` forces a path. Axes, labels, the focused mark, the cursor,
+  linked focus, the keyboard and the tooltip are the same on both; the painter loads on first use, so
+  the server and the first frame draw SVG.
+- **Past about 20,000 dots, bin them** (a `Heatmap` of counts, or bins the page computes): the canvas
+  removes the DOM, not the scene, so 50,000 dots still take seconds to mount and three frames to hover.
+  Past 5,000 bars, aggregate the categories. The page owns that choice; the kit does not bin for it.
+- **A canvas, WebGL or map renderer of the page's own** reads its colors from `useResolvedTokens()`
+  (`basalt-ui`), which re-renders on a scheme or accent switch.
+
 ## Not yet applied
 
 A bar series' `stack` key is in the type and not read: every bar of a chart stacks by the chart's `layout`.
