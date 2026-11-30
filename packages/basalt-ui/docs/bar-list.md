@@ -4,7 +4,7 @@ use when: 'a card ranks a handful of named things by one number, or splits a tot
 never when: 'the rows have several columns to compare (use a table) or the list is a stream of things that happened (use an event list)'
 subpath: basalt-ui/cards
 peers: ['@base-ui/react']
-slots: [bar-list, bar-list-live, bar-list-row, bar-list-scroll-cue]
+slots: [bar-list, bar-list-fill, bar-list-label, bar-list-live, bar-list-row, bar-list-scroll-cue, bar-list-secondary, bar-list-segment, bar-list-target, bar-list-track, bar-list-value]
 ---
 
 # BarList

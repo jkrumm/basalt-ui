@@ -43,8 +43,8 @@ const CAPSULE_FLOOR = 'min-h-2'
  * exception stands out of the texture. Untoned bars are dim ink with the `highlight` item (default
  * the last) lit; the lit bar reads `--spark-now`, which the frame sets from its delta or status. No
  * `color`. `sentence` says what the strip shows and is its name; the marks are hidden from it.
- * Past 120 `bars` each bar stands for a run of items (an exception one first), so a count belongs
- * in the sentence; `ticks` and `capsules` draw every item.
+ * Past 120 `bars` each bar stands for a run of items (the `highlight` one first, then an exception
+ * one), so a count belongs in the sentence; `ticks` and `capsules` draw every item.
  * With `axisLabels` the arrow keys and a pointer walk the items into the middle label; with a
  * `focus` (`useChartFocus` over the same items) they walk the page's one focus, and the page reads
  * `focus.readout`. A `StatCard` or a `StatCell` chart slot draws it as it is.
@@ -76,14 +76,22 @@ export function MiniBarsView(
   const common = props.common ?? MARK_COMMON
   const { f, fmt } = useSparkFormat(format)
   const all = toRows(points)
+  // A numeric highlight indexes the points as given, so it names an item by its 1-based `n`.
+  const picked = typeof props.highlight === 'number' ? props.highlight + 1 : undefined
   // Only bars pool: a tick or a capsule is an item. A shared focus indexes the points as given.
   const rows =
     form === 'bars' && focus === undefined
-      ? pool(all, BAR_CAP, 'bar', (r) => r.tone !== undefined && !isQuietTone(r.tone, common))
+      ? pool(
+          all,
+          BAR_CAP,
+          'bar',
+          (r) => r.tone !== undefined && !isQuietTone(r.tone, common),
+          picked,
+        )
       : all
   const toned = form !== 'bars' || rows.some((r) => r.tone !== undefined)
   const highlight = props.highlight ?? (toned ? -1 : 'last')
-  const lit = highlight === 'last' ? rows.length - 1 : highlight
+  const lit = highlight === 'last' ? rows.length - 1 : rows.findIndex((r) => r.n === highlight + 1)
   const { values, over } = capValues(
     rows.map((r) => r.v),
     cap,

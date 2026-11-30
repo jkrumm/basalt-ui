@@ -4,7 +4,7 @@ use when: 'a content site (articles, docs, a landing page) needs its top navigat
 never when: 'the page lives inside `AppShell` (the shell owns the header)'
 subpath: basalt-ui/static
 peers: [react]
-slots: [site-header, site-menu]
+slots: [site-header, site-menu, site-menu-panel]
 ---
 
 # SiteHeader

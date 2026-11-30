@@ -424,22 +424,6 @@ describe('the small marks as cell data', () => {
     expect(reading()).toBe(total)
   })
 
-  test('a walked strip leaves the Tab order outside the roving stop', () => {
-    const column = marks.spark('shipped', {
-      form: 'ticks',
-      points: (r) => r.shipped,
-      sentence: () => 'Runs',
-    })
-    const spec = specOf(column)
-    const stop = (tabbable: boolean | undefined): string | null | undefined => {
-      const { container } = render(<>{spec.render?.(BASALT, { ...ENV, tabbable })}</>)
-      const at = container.querySelector('[data-slot="mini-bars"]')?.getAttribute('tabindex')
-      cleanup()
-      return at
-    }
-    expect([stop(undefined), stop(true), stop(false)]).toEqual(['0', '0', '-1'])
-  })
-
   test('a reading held on a walked tracker follows the row data', () => {
     const column = marks.spark('shipped', {
       form: 'capsules',
@@ -473,6 +457,26 @@ describe('the small marks as cell data', () => {
     expect(td.querySelector('[data-slot="table-spark-total"]')?.textContent).toContain('+5%')
   })
 
+  test('the name of a segment meter says its verdict, which is drawn hidden', () => {
+    const named = (verdict?: (r: Project) => string | undefined): string | null | undefined => {
+      const td = cell(
+        marks.meter('open', {
+          header: 'Goals',
+          segments: () => [{ label: 'Running', tone: 'good' }],
+          caption: () => '1/1 met',
+          ...(verdict !== undefined && { verdict }),
+        }),
+        ARGO,
+      )
+      const name = td.querySelector('[data-slot="meter"]')?.getAttribute('aria-label')
+      cleanup()
+      return name
+    }
+    expect(named(() => 'On track')).toBe('Goals: On track, 1/1 met')
+    expect(named(() => undefined)).toBe('Goals: 1/1 met')
+    expect(named()).toBe('Goals: 1/1 met')
+  })
+
   test('two meter forms, and a line option on a strip, throw naming the column', () => {
     expect(() =>
       marks.meter('open', { parts: [], segments: () => [] } as unknown as { parts: [] }),
@@ -485,6 +489,60 @@ describe('the small marks as cell data', () => {
         compare: () => [],
       } as never),
     ).toThrow(`c.spark('x') has "compare"`)
+  })
+})
+
+const walked = col<Project>()
+const WALKED = [
+  walked.entity('name', { header: 'Project' }),
+  walked.spark('shipped', {
+    header: 'Runs',
+    form: 'ticks',
+    points: (r) => r.shipped,
+    sentence: () => 'Runs',
+  }),
+]
+
+function Walked({ look }: { look: 'reading' | 'grid' }): ReactElement {
+  const t = useDataTable<Project>({
+    id: 'walked',
+    label: 'Projects',
+    columns: WALKED,
+    data: ROWS,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    look,
+    onRowActivate: () => undefined,
+  })
+  return <DataTable table={t} />
+}
+
+const strips = (): HTMLElement[] => [
+  ...document.querySelectorAll<HTMLElement>('tbody [data-slot="mini-bars"]'),
+]
+const stripStops = (): (string | null)[] => strips().map((s) => s.getAttribute('tabindex'))
+
+describe('a walked strip in a table', () => {
+  test('in the reading look only the strip of the roving row is a Tab stop', () => {
+    render(<Walked look="reading" />)
+    expect(stripStops()).toEqual(['0', '-1', '-1'])
+    const first = strips()[0]!.closest('tr') as HTMLElement
+    act(() => first.focus())
+    act(() => void fireEvent.keyDown(first, { key: 'ArrowDown' }))
+    expect(stripStops()).toEqual(['-1', '0', '-1'])
+  })
+
+  test('in the grid look no strip is a Tab stop, and Enter and F2 go from the cell into it', () => {
+    render(<Walked look="grid" />)
+    expect(stripStops()).toEqual(['-1', '-1', '-1'])
+    const strip = strips()[0]!
+    const td = strip.closest('td') as HTMLElement
+    for (const key of ['Enter', 'F2']) {
+      act(() => td.focus())
+      expect(document.activeElement).toBe(td)
+      act(() => void fireEvent.keyDown(td, { key }))
+      expect(document.activeElement).toBe(strip)
+    }
   })
 })
 

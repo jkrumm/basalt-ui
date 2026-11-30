@@ -4,7 +4,7 @@ use when: 'a live surface shows whether its data is streaming, polling or cut of
 never when: 'the verdict is about a record, not the connection (use `Status`)'
 subpath: basalt-ui/page
 peers: ['@base-ui/react']
-slots: [connection-indicator]
+slots: [connection-indicator, connection-indicator-detail]
 ---
 
 # ConnectionIndicator

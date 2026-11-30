@@ -4,7 +4,7 @@ use when: 'a bespoke layout places a table''s bulk bar itself, or a list that is
 never when: 'the full `DataTable` fits (it already renders the bar)'
 subpath: basalt-ui/table
 peers: ['@base-ui/react', '@tanstack/react-table']
-slots: []
+slots: [table-bulk]
 ---
 
 # BulkBar

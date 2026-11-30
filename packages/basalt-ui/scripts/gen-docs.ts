@@ -143,24 +143,38 @@ function literal(n: ts.Node | undefined): string | undefined {
   return ts.isStringLiteralLike(n) ? n.text : undefined
 }
 
-/** The declaration of `<XView>` rendered by a part `X` that delegates its drawing to it. */
-function viewOf(checker: ts.TypeChecker, n: ts.Node, part: string): ts.Declaration | undefined {
-  if (!ts.isJsxOpeningLikeElement(n) || n.tagName.getText() !== `${part}View`) return undefined
+/**
+ * The declaration a rendered tag draws as part of `part`: `<XView>` a part `X` delegates its drawing
+ * to, or a helper component its own file declares and does not export.
+ */
+function drawnBy(checker: ts.TypeChecker, n: ts.Node, part: string): ts.Declaration | undefined {
+  if (!ts.isJsxOpeningLikeElement(n)) return undefined
   const local = checker.getSymbolAtLocation(n.tagName)
   if (local === undefined) return undefined
   const symbol = local.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(local) : local
-  return symbol.valueDeclaration
+  const decl = symbol.valueDeclaration
+  if (n.tagName.getText() === `${part}View`) return decl
+  const isHelper =
+    decl !== undefined &&
+    ts.isFunctionDeclaration(decl) &&
+    decl.getSourceFile() === n.getSourceFile() &&
+    (ts.getCombinedModifierFlags(decl) & ts.ModifierFlags.Export) === 0
+  return isHelper ? decl : undefined
 }
 
 /**
- * `data-slot` string literals written inside one declaration, and inside the `View` it delegates to,
- * sorted and unique.
+ * `data-slot` string literals written inside one declaration, and inside what it draws through (see
+ * `drawnBy`), sorted and unique.
  */
 function slotsIn(checker: ts.TypeChecker, node: ts.Node, part: string): string[] {
   const slots = new Set<string>()
+  const seen = new Set<ts.Node>()
   const visit = (n: ts.Node): void => {
-    const view = viewOf(checker, n, part)
-    if (view !== undefined) visit(view)
+    const drawn = drawnBy(checker, n, part)
+    if (drawn !== undefined && !seen.has(drawn)) {
+      seen.add(drawn)
+      visit(drawn)
+    }
     if (ts.isJsxAttribute(n) && ts.isIdentifier(n.name) && n.name.text === 'data-slot') {
       const value = literal(n.initializer)
       if (value !== undefined) slots.add(value)

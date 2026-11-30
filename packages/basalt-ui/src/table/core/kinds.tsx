@@ -310,7 +310,8 @@ export type MeterPartOption<T> = {
  * track with the value beside it (a bullet bar), `tone` colors one row's fill and `format` writes
  * the values. `fraction` writes the readout as `455/472`. In parts and segments the `common` tone
  * (default `good`) and `neutral` are quiet. `sentence` is the cell mark's accessible name; the
- * default names the column, the value and the target. A per-row `max` sorts and range-filters by
+ * default names the column, the value and the target, and with `segments` the column, the row's
+ * `verdict` (when it has one) and the caption. A per-row `max` sorts and range-filters by
  * the share (0 to 1); `filter: 'range'` otherwise filters over the meter's own scale, 0 to `max`.
  */
 export type MeterOptions<T = unknown> = CommonOptions & {
@@ -1769,12 +1770,15 @@ export function col<T>(): Col<T> {
           if (o?.segments !== undefined) {
             const segments = o.segments(row)
             const caption = o.caption?.(row) ?? meterFraction(env.format, v, segments.length)
+            const verdict = o.verdict?.(row)
+            // The verdict is drawn hidden from assistive tech, so the name says it.
+            const said = verdict ? `${verdict}, ${caption}` : caption
             return (
               <Meter
-                sentence={o.sentence?.(row) ?? `${label}: ${caption}`}
+                sentence={o.sentence?.(row) ?? `${label}: ${said}`}
                 segments={segments}
                 caption={caption}
-                {...(o.verdict !== undefined && { verdict: o.verdict(row) })}
+                {...(verdict !== undefined && { verdict })}
                 {...(o.common !== undefined && { common: o.common })}
               />
             )

@@ -4,7 +4,7 @@ use when: 'a record''s own properties are listed as label and value and the read
 never when: 'nothing on the list is editable (use Facts) or the change is a multi-field form with one Save (use a form)'
 subpath: basalt-ui/page
 peers: ['@base-ui/react']
-slots: [property-list]
+slots: [property-editor, property-list, property-row, property-value]
 ---
 
 # PropertyList
