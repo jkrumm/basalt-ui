@@ -11,6 +11,7 @@ import { navAnchor } from '../../../../router/nav/anchor'
 import { isLit } from '../../../core/badges'
 import type { PhoneRow } from '../../../core/phone-groups'
 import type { NavBadge } from '../../../core/types'
+import { NavRowMenu } from '../../nav-row-menu'
 import { retap } from '../retap'
 
 /** A destination's own row height: above the 44 px touch floor, below nothing. */
@@ -66,15 +67,17 @@ function DestinationRow({ row, depth, close }: DestinationProps): ReactElement {
     close()
   }
   return (
-    // oxlint-disable-next-line react/static-components -- `navAnchor` is cached per item object: one stable component type
-    <Anchor
-      data-slot="shell-sheet-rows"
-      aria-current={row.active ? 'page' : undefined}
-      className={className}
-      onClick={onClick}
-    >
-      <RowBody row={row} />
-    </Anchor>
+    <NavRowMenu row={row} pinnable={false}>
+      {/* oxlint-disable-next-line react/static-components -- `navAnchor` is cached per item object: one stable component type */}
+      <Anchor
+        data-slot="shell-sheet-rows"
+        aria-current={row.active ? 'page' : undefined}
+        className={className}
+        onClick={onClick}
+      >
+        <RowBody row={row} />
+      </Anchor>
+    </NavRowMenu>
   )
 }
 

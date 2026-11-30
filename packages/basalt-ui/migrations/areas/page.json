@@ -227,6 +227,7 @@
     },
     {
       "id": "page-overlay-present",
+      "since": "next",
       "kind": "rewrite",
       "from": "defineOverlays spec as: 'dialog' | 'sheet', size: 'split'",
       "to": "present: 'dialog' | 'sheet', split: true",
@@ -239,6 +240,7 @@
     },
     {
       "id": "page-aside-mobile",
+      "since": "next",
       "kind": "removed-prop",
       "from": "PageAside mobile",
       "profiles": ["parts", "app"],

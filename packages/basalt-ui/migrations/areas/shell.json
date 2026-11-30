@@ -404,6 +404,7 @@
     },
     {
       "id": "shell-phone-tab-bar",
+      "since": "next",
       "kind": "removed",
       "from": "the phone tab bar: defineNav mobile (tabs, maxTabs, menuMax, moreLabel), a section mobile.tab, an item mobile true | 'tab' | 'more' | 'hidden', <html data-phone-nav>",
       "profiles": ["app"],
@@ -413,6 +414,7 @@
     },
     {
       "id": "shell-rail-block",
+      "since": "next",
       "kind": "renamed",
       "from": "basalt-ui/shell#SidebarBlock",
       "to": "basalt-ui/shell#RailBlock",
@@ -422,6 +424,7 @@
     },
     {
       "id": "shell-rail-block-collapsed",
+      "since": "next",
       "kind": "renamed-prop",
       "from": "a custom rail block mobile: { label, icon }",
       "to": "collapsed: { label, icon }",
@@ -431,6 +434,7 @@
     },
     {
       "id": "shell-use-hotkey",
+      "since": "next",
       "kind": "renamed",
       "from": "@tanstack/react-hotkeys#useHotkey",
       "to": "basalt-ui/shell#useHotkey",

@@ -503,6 +503,7 @@
     },
     {
       "id": "table-detail-default-present",
+      "since": "next",
       "kind": "renamed-prop",
       "from": "useDataTable detailPresent",
       "to": "useDataTable detailDefaultPresent",

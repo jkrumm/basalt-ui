@@ -1482,6 +1482,7 @@
     },
     {
       "id": "ui-sheet-actions-typed",
+      "since": "next",
       "kind": "rewrite",
       "from": "SheetContent actions as a ReactNode",
       "to": "SheetContent actions: readonly DialogAction[]",
@@ -1495,6 +1496,7 @@
     },
     {
       "id": "ui-dialog-split",
+      "since": "next",
       "kind": "rewrite",
       "from": "DialogContent size=\"split\", dialogContentVariants({ size: 'split' })",
       "to": "DialogContent split",
@@ -1507,6 +1509,7 @@
     },
     {
       "id": "ui-sheet-present",
+      "since": "next",
       "kind": "renamed-prop",
       "from": "Sheet placement, sheetContentVariants({ placement })",
       "to": "Sheet present, sheetContentVariants({ present })",
