@@ -14,7 +14,9 @@ import { join, resolve } from 'node:path'
 import { ADD_HELP } from '../src/cli/add/help'
 import { BUDGET_FORMAT, BUDGET_PATH, seedBudget } from '../src/cli/budget'
 import { COMMAND_OPTIONS } from '../src/cli/help'
+import { HARNESSES } from '../src/cli/harness'
 import { RECORD_PATH } from '../src/cli/lint/record'
+import { HOOK_ARGS } from '../src/cli/lint/settings'
 import { SEAMS } from '../src/cli/lint/seams'
 import { CLI_OWNED_KEYS, MANIFEST_FORMAT, MANIFEST_PATH, PROFILES } from '../src/cli/manifest'
 import { EJECT_HELP } from '../src/cli/eject/help'
@@ -131,16 +133,17 @@ const shippedNames = (dir: string): string[] =>
 
 function managed(): string {
   return table(
-    ['Shipped', 'Placed by init and sync at', 'Names'],
+    ['Shipped', 'Frozen names'],
     [
-      ['`agent/rules`', '`.claude/rules/`', list(shippedNames('agent/rules'))],
-      ['`agent/skills`', '`.claude/skills/`', list(shippedNames('agent/skills'))],
-      ['`agent/reviewer`', '`.claude/agents/`', list(shippedNames('agent/reviewer'))],
+      ['`agent/rules` (rule file stems)', list(shippedNames('agent/rules'))],
+      ['`agent/skills` (skill names)', list(shippedNames('agent/skills'))],
+      ['`agent/reviewer` (the subagent)', list(shippedNames('agent/reviewer'))],
       [
-        '`agent/templates`',
-        'the AGENTS.md block, `.basalt/hook.mjs`, the hook entries of `.claude/settings.json`',
-        '-',
+        'the AGENTS.md block markers',
+        list(['<!-- basalt:begin <version> -->', '<!-- basalt:end -->']),
       ],
+      ['the harnesses `harnesses` takes', list([...HARNESSES])],
+      ['the hook shim and its events', list(['.basalt/hook.mjs', ...HOOK_ARGS])],
     ],
   )
 }

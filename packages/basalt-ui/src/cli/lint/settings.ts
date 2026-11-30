@@ -1,44 +1,79 @@
 /**
- * The hook entries basalt registers in `.claude/settings.json` and the merge that adds them
- * (skills-agent-layer 4.2). The file is consumer-owned JSON: a basalt entry is the one whose command
- * names `.basalt/hook.mjs`, it is added or replaced in place, and every other byte stays as written,
+ * The hook entries basalt registers in a harness's hook file (`.claude/settings.json`,
+ * `.codex/hooks.json`: the same `hooks` shape) and the merge that adds them (skills-agent-layer
+ * 4.2). The file is consumer-owned JSON: a basalt entry is the one whose command names
+ * `.basalt/hook.mjs`, it is added or replaced in place, and every other byte stays as written,
  * which is why the merge splices text instead of re-serialising. Unparseable JSON is never written.
+ *
+ * The hook protocol is frozen (docs/v3/CONTRACT.md section 7): `node .basalt/hook.mjs
+ * <pre-edit|post-edit|stop>`, the event JSON on stdin, exit 0 allows, 2 blocks with stderr to the
+ * model, anything else allows. The command around it fails open: a shim that does not run allows
+ * the edit and prints one line, so a broken release never stops an agent's every edit.
  */
+import type { HookTarget } from '../harness'
 import { isGuardHookCommand } from '../legacy-2x'
 
 export const SHIM = '.basalt/hook.mjs'
 export const SETTINGS_PATH = '.claude/settings.json'
+export const CODEX_HOOKS_PATH = '.codex/hooks.json'
+export const HOOK_ARGS = ['post-edit', 'stop', 'pre-edit'] as const
 
-/** The settings event each shim argument is registered under, and the tool matcher it carries. */
+/** The event each shim argument is registered under, and the tool matcher it carries per harness. */
 const EVENTS = [
-  ['PostToolUse', 'post-edit', 'Edit|Write|MultiEdit'],
-  ['Stop', 'stop', undefined],
-  ['PreToolUse', 'pre-edit', 'Edit|Write|MultiEdit'],
+  ['PostToolUse', 'post-edit'],
+  ['Stop', 'stop'],
+  ['PreToolUse', 'pre-edit'],
 ] as const
+const MATCHER: Record<HookTarget['harness'], string> = {
+  'claude-code': 'Edit|Write|MultiEdit',
+  // Codex reports a file edit as apply_patch and lets a matcher name it Edit or Write too.
+  codex: 'apply_patch|Edit|Write',
+}
 
-/** A missing or failing shim exits 2 and says so: the bare `node` form fails open. */
-export const hookCommand = (arg: string): string =>
-  `node "$CLAUDE_PROJECT_DIR/${SHIM}" ${arg}; s=$?; case $s in 0|2) exit $s;; esac; ` +
-  "echo 'basalt hook: the shim did not run (exit '$s'). Install the dependencies, then run basalt-ui doctor.' >&2; exit 2"
+/**
+ * Runs the shim with its output held, so a node that cannot start prints its own trace nowhere: 0 and
+ * 2 pass the shim's lines on, anything else is one line and an allowed edit.
+ */
+const run = (shim: string, arg: string): string =>
+  `e=$(node "${shim}" ${arg} 2>&1); s=$?; case $s in 0|2) [ -z "$e" ] || printf '%s\\n' "$e" >&2; exit $s;; esac; ` +
+  "echo 'basalt hook: the shim did not run (exit '$s'), so the edit is allowed. Install the dependencies, then run basalt-ui doctor.' >&2; exit 0"
+
+/** Claude Code sets `CLAUDE_PROJECT_DIR`; a shim that does not run allows the edit and says so. */
+export const hookCommand = (arg: string): string => run(`$CLAUDE_PROJECT_DIR/${SHIM}`, arg)
+
+/** Codex runs a hook in the session cwd, which may sit below the install: walk up to the shim. */
+export const codexHookCommand = (arg: string): string =>
+  `d="$PWD"; while [ ! -f "$d/${SHIM}" ] && [ "$d" != / ]; do d="$(dirname "$d")"; done; ` +
+  run(`$d/${SHIM}`, arg)
+
+/** The command a harness's hook file registers for one shim argument. */
+export const commandFor = (harness: HookTarget['harness'], arg: string): string =>
+  harness === 'codex' ? codexHookCommand(arg) : hookCommand(arg)
 
 type Entry = { matcher?: string; hooks: { type: 'command'; command: string }[] }
 
 /** Event name to the one entry basalt registers under it. */
-export function basaltEntries(): Record<string, Entry> {
+export function basaltEntries(
+  harness: HookTarget['harness'] = 'claude-code',
+): Record<string, Entry> {
   return Object.fromEntries(
-    EVENTS.map(([event, arg, matcher]) => [
+    EVENTS.map(([event, arg]) => [
       event,
       {
-        ...(matcher === undefined ? {} : { matcher }),
-        hooks: [{ type: 'command', command: hookCommand(arg) }],
+        ...(event === 'Stop' ? {} : { matcher: MATCHER[harness] }),
+        hooks: [{ type: 'command', command: commandFor(harness, arg) }],
       },
     ]),
   )
 }
 
-/** The `hooks` object of a settings file holding only the basalt entries. */
-export const hooksObject = (): Record<string, Entry[]> =>
-  Object.fromEntries(Object.entries(basaltEntries()).map(([event, entry]) => [event, [entry]]))
+/** The `hooks` object of a hook file holding only the basalt entries. */
+export const hooksObject = (
+  harness: HookTarget['harness'] = 'claude-code',
+): Record<string, Entry[]> =>
+  Object.fromEntries(
+    Object.entries(basaltEntries(harness)).map(([event, entry]) => [event, [entry]]),
+  )
 
 export type MergeResult = { text: string } | { error: string }
 
@@ -144,8 +179,8 @@ function without(t: string, open: number, index: number): string {
   return t.slice(0, open + 1) + t.slice(valueEnd(t, open) - 1)
 }
 
-/** `t` without its first 2.x guard hook, and every container that hook leaves empty; null when there is none. */
-function dropOneGuardHook(t: string): string | null {
+/** `t` without its first hook command `match` accepts, and every container it leaves empty; null when there is none. */
+function dropOneHook(t: string, match: (command: string) => boolean): string | null {
   const root = skipSpace(t, 0)
   const top = children(t, root)
   const hooksAt = top.findIndex((m) => m.key === 'hooks')
@@ -162,7 +197,7 @@ function dropOneGuardHook(t: string): string | null {
       const commands = children(t, list.valueStart)
       const j = commands.findIndex((el) => {
         const hook = JSON.parse(t.slice(el.start, el.end)) as { command?: unknown } | null
-        return typeof hook?.command === 'string' && isGuardHookCommand(hook.command)
+        return typeof hook?.command === 'string' && match(hook.command)
       })
       if (j === -1) continue
       if (commands.length > 1) return without(t, list.valueStart, j)
@@ -185,9 +220,32 @@ export function dropGuardHook(existing: string): string | null {
   } catch {
     return null
   }
+  return dropHooks(existing, isGuardHookCommand)
+}
+
+function dropHooks(existing: string, match: (command: string) => boolean): string | null {
   let t = existing
-  for (let next = dropOneGuardHook(t); next !== null; next = dropOneGuardHook(t)) t = next
+  for (let next = dropOneHook(t, match); next !== null; next = dropOneHook(t, match)) t = next
   return t === existing ? null : t
+}
+
+/**
+ * `existing` without every command that names the shim, and the containers that leaves empty;
+ * `''` when nothing else is left (the file was basalt's alone), null when there is nothing to drop
+ * or the file is not JSON. What `hook: false`, a harness leaving the list and `remove` write.
+ */
+export function stripHookEntries(existing: string): string | null {
+  try {
+    if (typeof JSON.parse(existing) !== 'object') return null
+  } catch {
+    return null
+  }
+  const t = dropHooks(existing, (command) => command.includes(SHIM))
+  if (t === null) return null
+  const left = JSON.parse(t) as Record<string, unknown>
+  const empty = (v: unknown): boolean =>
+    typeof v === 'object' && v !== null && Object.keys(v).length === 0
+  return Object.keys(left).every((key) => key === 'hooks' && empty(left[key])) ? '' : t
 }
 
 const mixed = (entry: unknown): boolean => {
@@ -203,19 +261,22 @@ const mixed = (entry: unknown): boolean => {
  * unchanged. A hand-merged entry that holds a basalt command beside a foreign one is left whole and
  * ours is appended, so no foreign command is ever dropped.
  */
-export function mergeSettings(existing: string | null): MergeResult {
-  const entries = basaltEntries()
+export function mergeSettings(
+  existing: string | null,
+  target: HookTarget = { path: SETTINGS_PATH, harness: 'claude-code' },
+): MergeResult {
+  const entries = basaltEntries(target.harness)
   if (existing === null || existing.trim() === '') {
-    return { text: `${JSON.stringify({ hooks: hooksObject() }, null, 2)}\n` }
+    return { text: `${JSON.stringify({ hooks: hooksObject(target.harness) }, null, 2)}\n` }
   }
   let parsed: unknown
   try {
     parsed = JSON.parse(existing)
   } catch {
-    return { error: `${SETTINGS_PATH} is not valid JSON` }
+    return { error: `${target.path} is not valid JSON` }
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    return { error: `${SETTINGS_PATH} is not a JSON object` }
+    return { error: `${target.path} is not a JSON object` }
   }
   const unit = unitOf(existing)
   let t = existing
@@ -226,14 +287,14 @@ export function mergeSettings(existing: string | null): MergeResult {
       t = append(t, root, `"hooks": ${render({ [event]: [entry] }, unit, 1)}`, unit, 0)
       continue
     }
-    if (t[hooks.valueStart] !== '{') return { error: `${SETTINGS_PATH} "hooks" is not an object` }
+    if (t[hooks.valueStart] !== '{') return { error: `${target.path} "hooks" is not an object` }
     const list = children(t, hooks.valueStart).find((m) => m.key === event)
     if (list === undefined) {
       t = append(t, hooks.valueStart, `"${event}": ${render([entry], unit, 2)}`, unit, 1)
       continue
     }
     if (t[list.valueStart] !== '[')
-      return { error: `${SETTINGS_PATH} hooks.${event} is not an array` }
+      return { error: `${target.path} hooks.${event} is not an array` }
     const own = children(t, list.valueStart).find((el) => {
       const text = t.slice(el.start, el.end)
       return text.includes(SHIM) && !mixed(JSON.parse(text))

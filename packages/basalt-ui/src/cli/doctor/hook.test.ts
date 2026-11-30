@@ -77,14 +77,35 @@ describe('check 8: the hook, run black-box from a subdirectory', () => {
     expect(r.detail).toContain('PostToolUse registers no .basalt/hook.mjs post-edit hook')
   })
 
-  it('fails when the shim is registered bare, because the bare form fails open', async () => {
+  it('fails when the shim is registered bare or by an older release: sync rewrites it', async () => {
     const bare = (event: string): string => `node "$CLAUDE_PROJECT_DIR/.basalt/hook.mjs" ${event}`
     const r = await runCheck(makeTree('app', { '.claude/settings.json': settingsJson(bare) }), 8)
     expect(r.status).toBe('fail')
-    expect(r.detail).toContain('fails open')
+    expect(r.detail).toContain('older or hand-edited shim command')
   })
 
-  it('fails loud when the shim file is missing, and says the shim did not run', async () => {
+  it('passes with hook: false only when no shim and no entry is left', async () => {
+    const dir = makeTree('app')
+    const manifest = JSON.parse(
+      readFileSync(resolve(dir, '.basalt/manifest.json'), 'utf8'),
+    ) as object
+    writeFileSync(
+      resolve(dir, '.basalt/manifest.json'),
+      JSON.stringify({ ...manifest, hook: false }),
+    )
+    const left = await runCheck(dir, 8)
+    expect(left.status).toBe('fail')
+    expect(left.detail).toContain(
+      'hook: false, yet .basalt/hook.mjs, .claude/settings.json still hold',
+    )
+    rmSync(resolve(dir, '.basalt/hook.mjs'))
+    rmSync(resolve(dir, '.claude/settings.json'))
+    const clean = await runCheck(dir, 8)
+    expect(clean.status).toBe('pass')
+    expect(clean.detail).toContain('hook: false in .basalt/manifest.json')
+  })
+
+  it('fails when the shim file is missing, and says the shim did not run', async () => {
     const r = await runCheck(makeTree('app', { '.basalt/hook.mjs': null }), 8)
     expect(r.status).toBe('fail')
     expect(r.detail).toContain('the shim did not run')
@@ -107,7 +128,7 @@ describe('check 8: the hook, run black-box from a subdirectory', () => {
   })
 })
 
-describe('the wrapped command fails loud, never open', () => {
+describe('the wrapped command fails open with one line', () => {
   const run = (
     dir: string,
     env: Record<string, string | undefined>,
@@ -121,30 +142,31 @@ describe('the wrapped command fails loud, never open', () => {
     return { status: out.status, err: out.stderr }
   }
 
-  it('a missing shim file exits 2 with the fix', () => {
+  const allowed = (out: { status: number | null; err: string }): void => {
+    expect(out.status).toBe(0)
+    expect(out.err.trim().split('\n')).toHaveLength(1)
+    expect(out.err).toContain('basalt hook: the shim did not run')
+    expect(out.err).toContain('the edit is allowed')
+  }
+
+  it('a missing shim file allows the edit with the fix', () => {
     const dir = makeTree('app', { '.basalt/hook.mjs': null })
-    const out = run(dir, { PATH: process.env['PATH'], CLAUDE_PROJECT_DIR: dir })
-    expect(out.status).toBe(2)
-    expect(out.err).toContain('basalt hook: the shim did not run')
+    allowed(run(dir, { PATH: process.env['PATH'], CLAUDE_PROJECT_DIR: dir }))
   })
 
-  it('a missing node exits 2 with the fix', () => {
+  it('a missing node allows the edit with the fix', () => {
     const dir = makeTree('app')
-    const out = run(dir, { PATH: '/nonexistent', CLAUDE_PROJECT_DIR: dir })
-    expect(out.status).toBe(2)
-    expect(out.err).toContain('basalt hook: the shim did not run')
+    allowed(run(dir, { PATH: '/nonexistent', CLAUDE_PROJECT_DIR: dir }))
   })
 
-  it('an unset CLAUDE_PROJECT_DIR exits 2 with the fix', () => {
+  it('an unset CLAUDE_PROJECT_DIR allows the edit with the fix', () => {
     const dir = makeTree('app')
-    const out = run(dir, { PATH: process.env['PATH'] })
-    expect(out.status).toBe(2)
-    expect(out.err).toContain('basalt hook: the shim did not run')
+    allowed(run(dir, { PATH: process.env['PATH'] }))
   })
 })
 
 describe('check 9: the formatter fence', () => {
-  it('passes when oxfmt skips .basalt/, the presets and the managed .claude paths', async () => {
+  it('passes when oxfmt skips .basalt/, the presets and the managed agent paths', async () => {
     const dir = makeTree('app')
     const r = await runCheck(dir, 9)
     expect(r.status).toBe('pass')

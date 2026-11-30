@@ -19,12 +19,16 @@ import { parseJsonc } from '../source-text'
 import { changedFiles, isScanned, scan } from './engine'
 import type { Finding, Project } from './engine'
 import { RECORD_COMMAND, RECORD_PATH } from './record'
-import { SETTINGS_PATH, SHIM } from './settings'
+import { HOOK_TARGETS, MANAGED_DIRS } from '../harness'
+import { SHIM } from './settings'
 
 export const HOOK_EVENTS = ['post-edit', 'stop', 'pre-edit'] as const
 export type HookEventName = (typeof HOOK_EVENTS)[number]
 
-/** The fields of the Claude Code event this verb reads. */
+/**
+ * The fields of the event this verb reads: Claude Code's edit tools name `file_path`; Codex's
+ * apply_patch carries the patch in `command`, whose file headers name the files it touches.
+ */
 export type HookInput = {
   cwd?: unknown
   session_id?: unknown
@@ -34,6 +38,7 @@ export type HookInput = {
     content?: unknown
     old_string?: unknown
     new_string?: unknown
+    command?: unknown
   } & {
     replace_all?: unknown
     edits?: unknown
@@ -74,20 +79,76 @@ function real(path: string): string {
   }
 }
 
-/** The edited file as an install-relative path, or null when the event names none inside the project. */
-function editedFile(project: Project, input: HookInput): { abs: string; rel: string } | null {
-  const file = input.tool_input?.file_path
-  if (typeof file !== 'string' || file === '') return null
+/** One file an apply_patch body touches, with its hunks: `add` holds the whole new text. */
+type PatchFile = { path: string; op: 'add' | 'update' | 'delete'; lines: string[] }
+
+/** The files of an apply_patch body (`*** Add File:`, `*** Update File:` and its `*** Move to:`, `*** Delete File:`). */
+export function patchFiles(patch: string): PatchFile[] {
+  const files: PatchFile[] = []
+  for (const line of patch.split('\n')) {
+    const header = /^\*\*\* (Add|Update|Delete) File: (.+)$/.exec(line)
+    const move = /^\*\*\* Move to: (.+)$/.exec(line)
+    if (header !== null) {
+      const op = (header[1] ?? '').toLowerCase() as PatchFile['op']
+      files.push({ path: (header[2] ?? '').trim(), op, lines: [] })
+    } else if (move !== null) files.push({ path: (move[1] ?? '').trim(), op: 'update', lines: [] })
+    else if (!line.startsWith('*** ')) files.at(-1)?.lines.push(line)
+  }
+  return files
+}
+
+/** The text after a patch file applies, or null when it cannot be told. */
+function patched(current: string | null, file: PatchFile): string | null {
+  if (file.op === 'delete') return null
+  if (file.op === 'add') {
+    return `${file.lines
+      .filter((l) => l.startsWith('+'))
+      .map((l) => l.slice(1))
+      .join('\n')}\n`
+  }
+  if (current === null || file.lines.length === 0) return null
+  let text = current
+  const chunks = file.lines.join('\n').split(/^@@.*$/m)
+  for (const chunk of chunks) {
+    const rows = chunk.split('\n').filter((l) => /^[ +-]/.test(l))
+    if (rows.length === 0) continue
+    const from = rows
+      .filter((l) => !l.startsWith('+'))
+      .map((l) => l.slice(1))
+      .join('\n')
+    const to = rows
+      .filter((l) => !l.startsWith('-'))
+      .map((l) => l.slice(1))
+      .join('\n')
+    if (!text.includes(from)) return null
+    text = text.replace(from, () => to)
+  }
+  return text
+}
+
+type Edited = { abs: string; rel: string; patch?: PatchFile }
+
+/** The edited files as install-relative paths; none when the event names no file inside the project. */
+function editedFiles(project: Project, input: HookInput): Edited[] {
   const base = typeof input.cwd === 'string' && input.cwd !== '' ? input.cwd : project.root
-  const abs = real(isAbsolute(file) ? file : resolve(base, file))
-  const rel = posix(relative(real(project.root), abs))
-  return rel === '' || rel.startsWith('..') || isAbsolute(rel) ? null : { abs, rel }
+  const inside = (file: string, patch?: PatchFile): Edited[] => {
+    const abs = real(isAbsolute(file) ? file : resolve(base, file))
+    const rel = posix(relative(real(project.root), abs))
+    if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) return []
+    return [{ abs, rel, ...(patch === undefined ? {} : { patch }) }]
+  }
+  const file = input.tool_input?.file_path
+  if (typeof file === 'string' && file !== '') return inside(file)
+  const command = input.tool_input?.command
+  if (typeof command !== 'string' || !command.includes('*** Begin Patch')) return []
+  return patchFiles(command).flatMap((p) => inside(p.path, p))
 }
 
 function postEdit(project: Project, input: HookInput): number {
-  const edited = editedFile(project, input)
-  if (edited === null || !existsSync(edited.abs) || !isScanned(project, edited.rel)) return 0
-  return report(scan(project, [edited.rel]))
+  const scanned = editedFiles(project, input)
+    .filter((e) => existsSync(e.abs) && isScanned(project, e.rel))
+    .map((e) => e.rel)
+  return scanned.length === 0 ? 0 : report(scan(project, [...new Set(scanned)]))
 }
 
 /** The Stop counter: one block per session, kept beside the temp files the OS clears. */
@@ -165,9 +226,13 @@ function manifestDenial(current: string | null, next: string | null): string | n
     (key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]),
   )
   if (changed.length === 0) return null
-  return `${MANIFEST_PATH} keys ${changed.join(', ')} are written by basalt-ui (\`init\`, \`sync\`, \`eject <name> --reason\`); edit only the consumer keys (profile, roots, bespoke, deepRender, authoredContent, viewports, classPrefixes, tokens, extra), then run \`basalt-ui sync\`.`
+  return `${MANIFEST_PATH} keys ${changed.join(', ')} are written by basalt-ui (\`init\`, \`sync\`, \`eject <name> --reason\`); edit only the consumer keys (profile, roots, bespoke, deepRender, authoredContent, viewports, classPrefixes, harnesses, hook, tokens, extra), then run \`basalt-ui sync\`.`
 }
-const MANAGED_CLAUDE = /^\.claude\/(?:rules|skills|agents)\/basalt-/
+/** Every directory a placement writes a `basalt-` file into, whatever the manifest lists today. */
+const MANAGED_AGENT_FILE = new RegExp(
+  `^(?:${MANAGED_DIRS.map((d) => d.replaceAll('.', '\\.')).join('|')})/basalt-`,
+)
+const HOOK_FILES: ReadonlySet<string> = new Set(HOOK_TARGETS.map((t) => t.path))
 
 /** The reason an edit of `rel` is denied, or null: the paths and entries the guard cannot do without. */
 function denial(
@@ -187,19 +252,16 @@ function denial(
   if (rel === '.basalt' || rel.startsWith('.basalt/')) {
     return ".basalt/** is basalt-ui's ledger and shim; `basalt-ui init`, `sync` and `eject <name> --reason` write it, never edit it by hand. The consumer keys of .basalt/manifest.json are the one exception."
   }
-  if (MANAGED_CLAUDE.test(rel) || Object.hasOwn(project.manifest?.managed ?? {}, rel)) {
+  if (MANAGED_AGENT_FILE.test(rel) || Object.hasOwn(project.manifest?.managed ?? {}, rel)) {
     return `${rel} is managed by basalt-ui; \`basalt-ui sync\` rewrites it. Eject the part (\`basalt-ui eject <name> --reason\`) to change it.`
   }
   if (rel === OXLINT_PRESET_FILE || rel === STYLELINT_PRESET_FILE) {
     return `${rel} is generated by \`basalt-ui sync\`. Waive one finding with a reasoned directive instead.`
   }
-  if (
-    rel === SETTINGS_PATH &&
-    current !== null &&
-    next !== null &&
-    count(next, SHIM) < count(current, SHIM)
-  ) {
-    return `this edit removes a basalt hook entry from ${SETTINGS_PATH}; keep it, or run \`basalt-ui sync\` to restore it.`
+  if (HOOK_FILES.has(rel) && current !== null && next !== null) {
+    if (count(next, SHIM) < count(current, SHIM)) {
+      return `this edit removes a basalt hook entry from ${rel}; keep it, or set \`"hook": false\` in ${MANIFEST_PATH} and run \`basalt-ui sync\`.`
+    }
   }
   if (/^\.oxlintrc\.jsonc?$/.test(rel) && next !== null) {
     const react = holdsReactRules(project.manifest)
@@ -213,14 +275,18 @@ function denial(
 }
 
 function preEdit(project: Project, input: HookInput): number {
-  const edited = editedFile(project, input)
-  if (edited === null) return 0
-  const current = existsSync(edited.abs) ? readFileSync(edited.abs, 'utf8') : null
-  const next = after(current, input.tool_input ?? {})
-  const why = denial(project, edited.rel, next, current)
-  if (why === null) return 0
-  console.error(`basalt hook: denied. ${why}`)
-  return 2
+  for (const edited of editedFiles(project, input)) {
+    const current = existsSync(edited.abs) ? readFileSync(edited.abs, 'utf8') : null
+    const next =
+      edited.patch === undefined
+        ? after(current, input.tool_input ?? {})
+        : patched(current, edited.patch)
+    const why = denial(project, edited.rel, next, current)
+    if (why === null) continue
+    console.error(`basalt hook: denied. ${why}`)
+    return 2
+  }
+  return 0
 }
 
 /** Runs one hook event; the caller turns a throw into exit 2. */

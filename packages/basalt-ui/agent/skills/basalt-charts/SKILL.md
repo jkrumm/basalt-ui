@@ -4,7 +4,7 @@ description: Draw a chart in a basalt-ui app: pick the shipped kind or compose C
 when_to_use: Whenever a page draws a chart, a sparkline, a heat grid or any data mark; when a chart is restyled, a metric gets a color, or a table or list should follow a chart's hover. Use it together with basalt-design.
 ---
 
-Procedure only. The contract is `.claude/rules/basalt-charts.md`; the design rules are [basalt-design charts](../basalt-design/references/charts.md); props are in `node_modules/basalt-ui/docs/<kebab-name>.md`. Read [cartesian-chart-guide](node_modules/basalt-ui/docs/cartesian-chart-guide.md) before a custom mark and [use-chart-focus](node_modules/basalt-ui/docs/use-chart-focus.md) before any focus wiring: both carry code that compiles.
+Procedure only. The contract is the `basalt-charts` rule (the AGENTS.md block names its file); the design rules are [basalt-design charts](../basalt-design/references/charts.md); props are in `node_modules/basalt-ui/docs/<kebab-name>.md`. Read [cartesian-chart-guide](node_modules/basalt-ui/docs/cartesian-chart-guide.md) before a custom mark and [use-chart-focus](node_modules/basalt-ui/docs/use-chart-focus.md) before any focus wiring: both carry code that compiles.
 
 ## Steps
 

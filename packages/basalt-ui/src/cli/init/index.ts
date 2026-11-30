@@ -20,6 +20,8 @@ import { findRepoRoot, packageRoot, readBasaltConfig, resolveAppDir } from '../i
 import { agentFiles, sessionNote } from '../agent-note'
 import { generateRouteTree } from '../route-tree'
 import { parseLegacyLedger } from '../legacy-2x'
+import { HARNESSES, isHarness } from '../harness'
+import type { Harness } from '../harness'
 import { MANIFEST_PATH, PROFILES, readManifest } from '../manifest'
 import { isSiblingApp } from '../resolver'
 import { readIfExists } from '../source-text'
@@ -80,6 +82,7 @@ export const FLAGS = {
   selector: { type: 'string' },
   'no-install': { type: 'boolean' },
   start: { type: 'boolean' },
+  harness: { type: 'string' },
 } as const
 
 /** A path inside the repo: relative, no `..`, no line breaks. */
@@ -110,6 +113,16 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
   }
   if (values.start === true && profile !== 'app') {
     return { error: `--start needs --profile app (got '${profile}')` }
+  }
+  const harnesses = values.harness
+    ?.split(',')
+    .map((h) => h.trim())
+    .filter((h) => h !== '')
+  const unknown = harnesses?.find((h) => !isHarness(h))
+  if (unknown !== undefined || harnesses?.length === 0) {
+    return {
+      error: `--harness takes a comma list of ${HARNESSES.join(', ')} (got '${unknown ?? ''}')`,
+    }
   }
   const roots = [...new Set((values.root ?? ['.']).map(clean))]
   const tokensOut = clean(
@@ -144,6 +157,7 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
       identity,
       noInstall: values['no-install'] === true,
       start: values.start === true,
+      ...(harnesses === undefined ? {} : { harnesses: [...new Set(harnesses)] as Harness[] }),
     },
   }
 }

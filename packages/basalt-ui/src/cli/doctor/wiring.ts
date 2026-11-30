@@ -13,7 +13,8 @@ import { readFrameworkVersion } from '../index'
 import { scanBlock } from '../sync/block'
 import { AGENTS_FILE, differences, planSync } from '../sync/engine'
 import { siblingOf, siblingName, unitPath } from '../sync/sibling'
-import { renderBlock, renderManaged } from '../sync/render'
+import { harnessesOf } from '../harness'
+import { placesBlock, renderBlock, renderManaged } from '../sync/render'
 import type { Unit } from '../sync/render'
 import {
   lintRoots,
@@ -37,8 +38,11 @@ const check4 = (name: string): Check => ({
   run: (ctx) => {
     const manifest = need(ctx)
     const sibling = siblingOf(ctx.root, manifest)
-    const block = renderBlock(ctx.pkgRoot, manifest, readFrameworkVersion(ctx.pkgRoot), sibling)
-    if (block === null) throw new Skip(`${ctx.pkgRoot} ships no AGENTS block template`)
+    const block = placesBlock(manifest)
+      ? renderBlock(ctx.pkgRoot, manifest, readFrameworkVersion(ctx.pkgRoot), sibling)
+      : null
+    if (block === null && placesBlock(manifest))
+      throw new Skip(`${ctx.pkgRoot} ships no AGENTS block template`)
     const preset: Unit = {
       path: STYLELINT_PRESET,
       content: renderStylelintPreset(manifest),
@@ -145,7 +149,8 @@ const check6 = (name: string): Check => ({
   id: 6,
   name,
   run: (ctx) => {
-    need(ctx)
+    const manifest = need(ctx)
+    if (!placesBlock(manifest)) return pass('no block: `harnesses` is empty (`basalt-ui remove`)')
     const findings: string[] = []
     const agents = readText(ctx.root, AGENTS_FILE)
     if (agents === null) findings.push(`${AGENTS_FILE} is missing: run \`basalt-ui sync\``)
@@ -155,7 +160,9 @@ const check6 = (name: string): Check => ({
         findings.push(`${AGENTS_FILE} has no basalt block: run \`basalt-ui sync\``)
       else if ('error' in scan) findings.push(scan.error)
     }
-    for (const file of claudeMdAbove(ctx.root)) {
+    // Only Claude Code lets a CLAUDE.md shadow AGENTS.md; OpenCode prefers AGENTS.md, Codex never reads it.
+    const shadows = harnessesOf(manifest).includes('claude-code') ? claudeMdAbove(ctx.root) : []
+    for (const file of shadows) {
       findings.push(
         `${file} exists and shadows ${AGENTS_FILE}; move its content into ${AGENTS_FILE}`,
       )
@@ -174,7 +181,13 @@ const check7 = (name: string): Check => ({
     const manifest = need(ctx)
     const sibling = siblingOf(ctx.root, manifest)
     const units = renderManaged(ctx.pkgRoot, manifest, sibling)
-    if (units.length === 0) return pass('no agent layer for profile tokens')
+    if (units.length === 0) {
+      return pass(
+        placesBlock(manifest)
+          ? 'no agent layer for profile tokens'
+          : 'no agent layer: `harnesses` is empty (`basalt-ui remove`)',
+      )
+    }
     const findings = units
       .filter((u) => !existsSync(unitPath(ctx.root, sibling?.repoRoot ?? ctx.root, u.path)))
       .map((u) => `${u.path} is missing at the install root: run \`basalt-ui sync\``)
@@ -183,7 +196,9 @@ const check7 = (name: string): Check => ({
     const block =
       typeof scan === 'object' && 'start' in scan ? agents.slice(scan.start, scan.end) : ''
     const placed = new Set(
-      units.flatMap((u) => /^(?:repo:)?\.claude\/skills\/([^/]+)\//.exec(u.path)?.[1] ?? []),
+      units.flatMap(
+        (u) => /^(?:repo:)?\.(?:claude|agents)\/skills\/([^/]+)\//.exec(u.path)?.[1] ?? [],
+      ),
     )
     const entry = ENTRY_SKILLS.map((s) => (sibling === null ? s : siblingName(s, sibling.prefix)))
     for (const skill of entry.filter((s) => placed.has(s))) {

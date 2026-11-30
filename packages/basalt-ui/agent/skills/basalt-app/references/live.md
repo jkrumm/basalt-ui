@@ -1,6 +1,6 @@
 # Live data: freshness, streams and the connection
 
-Procedure for making a page live. The law is `.claude/rules/basalt-state.md`; each prohibition below carries its guard tag, and what nothing guards sits under `not guarded:`.
+Procedure for making a page live. The law is the `basalt-state` rule (the AGENTS.md block names its file); each prohibition below carries its guard tag, and what nothing guards sits under `not guarded:`.
 
 ## Where queries live
 

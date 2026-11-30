@@ -9,6 +9,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
+import { isHarness } from './harness'
+import type { Harness } from './harness'
 import { parseLegacyLedger } from './legacy-2x'
 
 export const MANIFEST_PATH = '.basalt/manifest.json'
@@ -36,6 +38,10 @@ export type Manifest = {
    * seating plan: `primitive-bypass` lets positioned geometry and hand-drawn marks through there.
    */
   bespoke?: string[]
+  /** The agent harnesses the layer is placed for; absent reads as Claude Code alone, `[]` places none. */
+  harnesses?: Harness[]
+  /** `false` wires no edit hook in any harness; absent is true. */
+  hook?: boolean
   tokens: TokenOutput[]
   /** The `--extra` file `tokens:css` reads. */
   extra?: string
@@ -59,7 +65,8 @@ export type ManifestRead = { manifest: Manifest; format: number } | { error: str
 /**
  * The keys the CLI writes: `init`, `sync` and `eject` own them, and the pre-edit guard refuses a
  * hand edit that changes one. Every other key is the consumer's to edit: `profile`, `roots`,
- * `bespoke`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `tokens`, `extra`.
+ * `bespoke`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `harnesses`, `hook`,
+ * `tokens`, `extra`.
  */
 export const CLI_OWNED_KEYS = ['format', 'version', 'managed', 'ejected', 'sibling'] as const
 
@@ -74,6 +81,8 @@ const KNOWN = [
   'tokens',
   'extra',
   'sibling',
+  'harnesses',
+  'hook',
   ...LISTS,
 ]
 
@@ -128,6 +137,8 @@ export function parseManifest(text: string): ManifestRead {
     tokens = [],
     extra,
     sibling,
+    harnesses,
+    hook,
   } = raw
   if (!isProfile(profile)) {
     const door = `run \`basalt-ui init --profile <${PROFILES.join('|')}>\``
@@ -160,6 +171,10 @@ export function parseManifest(text: string): ManifestRead {
   ) {
     return bad('`sibling` must be a name prefix starting `basalt-v3-`')
   }
+  if (harnesses !== undefined && !(Array.isArray(harnesses) && harnesses.every(isHarness))) {
+    return bad('`harnesses` must list claude-code, codex, opencode or pi')
+  }
+  if (hook !== undefined && typeof hook !== 'boolean') return bad('`hook` must be true or false')
   const lists = LISTS.map((key) => raw[key] ?? [])
   if (!lists.every(isStrings)) return bad(`${LISTS.join(', ')} must be arrays of strings`)
   if (!(lists[4] as string[]).every(isBespokeDir)) {
@@ -179,6 +194,8 @@ export function parseManifest(text: string): ManifestRead {
       viewports: lists[2] as string[],
       ...((lists[3] as string[]).length > 0 ? { classPrefixes: lists[3] as string[] } : {}),
       ...((lists[4] as string[]).length > 0 ? { bespoke: lists[4] as string[] } : {}),
+      ...(harnesses === undefined ? {} : { harnesses: [...new Set(harnesses as Harness[])] }),
+      ...(hook === undefined ? {} : { hook }),
       tokens,
       ...(extra === undefined ? {} : { extra }),
       ...(typeof sibling === 'string' ? { sibling } : {}),
@@ -206,6 +223,8 @@ export function serializeManifest(m: Manifest): string {
     viewports,
     ...(m.classPrefixes?.length ? { classPrefixes: m.classPrefixes } : {}),
     ...(m.bespoke?.length ? { bespoke: m.bespoke } : {}),
+    ...(m.harnesses === undefined ? {} : { harnesses: m.harnesses }),
+    ...(m.hook === undefined ? {} : { hook: m.hook }),
     tokens,
     ...(extra === undefined ? {} : { extra }),
     ...(sibling === undefined ? {} : { sibling }),
