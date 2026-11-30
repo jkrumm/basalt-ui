@@ -166,10 +166,10 @@ const cases: Record<string, (mods: Registry) => void> = {
         data={data}
         x={x}
         series={[{ ...a, failed: true }]}
-        marks={CartesianChart.custom<Row>((plot) => {
+        marks={(plot) => {
           seen = plot.data
           return []
-        })}
+        }}
       />,
     )
     // every datum, raw, though the only series draws nothing

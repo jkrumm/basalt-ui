@@ -82,10 +82,10 @@ describe('custom series', () => {
             color: pair,
             swatch: 'line',
             y: (r) => r.v,
-            draw: CartesianChart.draw(({ rows, ink }) => {
+            draw: ({ rows, ink }) => {
               seen.push({ rows: rows.length, ink: ink() })
               return []
-            }),
+            },
           },
         ]}
       />,
@@ -116,10 +116,10 @@ describe('custom series', () => {
               color: pair,
               swatch: 'line',
               y: (r) => r.v,
-              draw: CartesianChart.draw(() => {
+              draw: () => {
                 calls += 1
                 return []
-              }),
+              },
             },
           ]}
         />,

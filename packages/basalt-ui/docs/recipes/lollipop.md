@@ -8,8 +8,7 @@ The dots are a `dot` series with `paint`: a status per datum, closed to the tone
 The stems are a custom series with `legend: false` and `tooltip: false`: `ruleX` from zero to each value, in `ink(d)`, so a held focus dims them with the dots. A zero reference line is the baseline.
 
 ```tsx
-import { link } from '@tanstack/charts/link'
-import { CartesianChart } from 'basalt-ui/charts'
+import { link } from 'basalt-ui/charts'
 import type { Series, SeriesColor } from 'basalt-ui/charts'
 
 export type Objective = { name: string; left: number }
@@ -26,7 +25,7 @@ export const lollipop = (dots: SeriesColor, stems: SeriesColor): Series<Objectiv
     legend: false,
     tooltip: false,
     y: (o) => o.left,
-    draw: CartesianChart.draw(({ rows, ink }) => [
+    draw: ({ rows, ink }) => [
       link(rows, {
         x1: (o) => o.name,
         x2: (o) => o.name,
@@ -34,7 +33,7 @@ export const lollipop = (dots: SeriesColor, stems: SeriesColor): Series<Objectiv
         y2: (o) => o.left,
         stroke: (o) => ink(o),
       }),
-    ]),
+    ],
   },
   {
     mark: 'dot',

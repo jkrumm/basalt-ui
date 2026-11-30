@@ -40,10 +40,10 @@ function probe<D, R = undefined>(
   const seen: Seen<D, R>[] = []
   return {
     seen,
-    marks: CartesianChart.custom<D>((plot) => {
+    marks: (plot) => {
       seen.push({ plot, obstacles: [...hostObstacles()], result: inside?.(plot) as R })
       return []
-    }),
+    },
   }
 }
 

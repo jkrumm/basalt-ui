@@ -8,8 +8,7 @@ use-when: a ringed marker on the last point with its value written beside it
 The value beside it is a custom series whose `y` is the last value and `null` elsewhere, with `legend: false` and `tooltip: false`: its `draw` writes a `text` mark in `ink()`. Write the unit with the number.
 
 ```tsx
-import { text } from '@tanstack/charts/text'
-import { CartesianChart } from 'basalt-ui/charts'
+import { text } from 'basalt-ui/charts'
 import type { Series, SeriesColor } from 'basalt-ui/charts'
 import { BASALT } from 'basalt-ui/tokens'
 
@@ -37,7 +36,7 @@ export function endMarked(steps: readonly Step[], color: SeriesColor): Series<St
       legend: false,
       tooltip: false,
       y: (s) => (isLast(s) ? s.level : null),
-      draw: CartesianChart.draw(({ rows, ink }) => [
+      draw: ({ rows, ink }) => [
         text(rows, {
           x: (s) => s.at,
           y: (s) => s.level,
@@ -48,7 +47,7 @@ export function endMarked(steps: readonly Step[], color: SeriesColor): Series<St
           fill: ink(),
           fontSize: BASALT.text.micro,
         }),
-      ]),
+      ],
     },
   ]
 }

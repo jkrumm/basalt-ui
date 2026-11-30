@@ -132,7 +132,7 @@ describe('a custom rect beside bars', () => {
         data={hours}
         x={{ value: (d) => d.at }}
         series={[{ mark, key: 'v', label: 'V', color: COLOR, y: (d) => d.v }]}
-        marks={CartesianChart.custom<Hour>(() => [
+        marks={() => [
           rect([1], {
             id: 'window',
             x1: () => hour(1.5),
@@ -141,7 +141,7 @@ describe('a custom rect beside bars', () => {
             y2: () => 5,
             fill: '#f00',
           }),
-        ])}
+        ]}
       />,
     )
     return host

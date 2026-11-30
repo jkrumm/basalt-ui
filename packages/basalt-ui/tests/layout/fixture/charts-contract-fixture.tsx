@@ -55,7 +55,7 @@ function Labels() {
             x={{ value: (s) => s.perWeek, domain: [0, 6] }}
             y={{ domain: [0, 50] }}
             series={[{ mark: 'dot', key: 'd', label: 'Sender', color: blue, y: (s) => s.openPct }]}
-            marks={CartesianChart.custom<Sender>((plot) => {
+            marks={(plot) => {
               const byKey = new Map(named.map((s) => [s.id, s]))
               const dots = plot.rows('d').flatMap((s) => {
                 const px = plot.x(s.perWeek)
@@ -86,7 +86,7 @@ function Labels() {
                   fontSize: BASALT.text.micro,
                 }),
               ]
-            })}
+            }}
           />
         )}
       />

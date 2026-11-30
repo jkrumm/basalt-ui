@@ -61,7 +61,7 @@ function Top({ id, items }: { id: string; items: Item[] }) {
                 label: `Reviews go ahead at ${LIMIT} h`,
               },
             ]}
-            marks={CartesianChart.custom<Item>((plot) => {
+            marks={(plot) => {
               const r = BASALT.dotR + 1
               const dots = plot.data.flatMap((d) => {
                 const px = plot.x(d.age)
@@ -99,7 +99,7 @@ function Top({ id, items }: { id: string; items: Item[] }) {
                   fontSize: BASALT.text.micro,
                 }),
               ]
-            })}
+            }}
           />
         )}
       />

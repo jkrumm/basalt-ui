@@ -21,7 +21,8 @@ export const rows: readonly RowDef[] = [
     order: 20,
     label: 'public value symbols, ./charts (export-surface shards)',
     // 2.0 target 48.
-    ceiling: 15, // v3 teardown-views: the rung, five kinds, `ChartCard`, `chartCursor`, `useChartFocus`, `chartLabels`; Issue 2306: `IntervalTrack`; Issue 3300: `Waterfall`, `RangeNavigator`; Issue 3632: `useFocusScope`; Issue 3614: `MiniBars`
+    // 15 -> 21 (Issue 3753): the mark constructors a custom series and `marks` return, so an own mark needs no engine import.
+    ceiling: 21, // v3 teardown-views: the rung, five kinds, `ChartCard`, `chartCursor`, `useChartFocus`, `chartLabels`; Issue 2306: `IntervalTrack`; Issue 3300: `Waterfall`, `RangeNavigator`; Issue 3632: `useFocusScope`; Issue 3614: `MiniBars`
     measure: () => readSurface()[CHART_SUBPATH]?.length ?? 0,
   },
   {
@@ -105,6 +106,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'chart-symbols': [
+    {
+      from: 15,
+      to: 21,
+      consumer:
+        "`areaY`, `dot`, `lineY`, `link`, `rect`, `text` (Issue 3753, plan row rc-escapes): the playground's trend-line, lollipop and end-marker recipes draw a custom series from `basalt-ui/charts` alone, with no engine subpath",
+      repo: 'basalt-ui',
+    },
     {
       from: 14,
       to: 15,

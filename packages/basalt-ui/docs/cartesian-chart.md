@@ -10,7 +10,7 @@ slots: []
 # CartesianChart
 
 The cartesian chart. `series` is the single source of color, legend entry and tooltip row; custom
-engine marks come from `CartesianChart.custom` and are drawn after the series' own. The series
+engine marks come from the `marks` function and are drawn after the series' own. The series
 fields, selection, custom marks, axis titles and y capping are in `cartesian-chart-guide.md`.
 
 ## Signature
@@ -34,7 +34,7 @@ CartesianChart<D>(props: CartesianChartProps<D>): ReactElement
   selection?: ChartSelection<D>
   marks?: CustomMarks<D>
   focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
-  axes?: "all" | "x" | "none"  // Which axes the chart draws
+  axes?: "x" | "all" | "none"  // Which axes the chart draws
   label: string
 ```
 

@@ -17,9 +17,9 @@ lines, and names at the line ends or in the legend (`naming`).
 ```ts
 Lines<D>(props: LinesProps<D>): ReactElement
   x: XConfig<D>
-  data: readonly D[]
   y?: YConfig
   y2?: Omit<YConfig, "gutter" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
+  data: readonly D[]
   events?: readonly ChartEvent[]  // Dated events on the x axis, see {@link ChartEvent}
   summary?: string
   table?: boolean
@@ -31,7 +31,7 @@ Lines<D>(props: LinesProps<D>): ReactElement
   cursor?: string
   selection?: ChartSelection<D>
   focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
-  axes?: "all" | "x" | "none"  // Which axes the chart draws
+  axes?: "x" | "all" | "none"  // Which axes the chart draws
   label: string
   series: readonly LineSeries<D>[]
   naming?: "auto" | "legend" | "endLabels"  // Who names the lines: `'auto'` (end labels from the wide class, the legend below it), `'legend'` or `'endLabels'`

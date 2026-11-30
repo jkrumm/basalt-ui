@@ -1,6 +1,6 @@
 /**
  * The closed parts of the open series (reach-series): a band has no single `y`, a custom series draws
- * only through `CartesianChart.draw`, paint and markers take a tone and never a free color, and the
+ * through a function that returns engine marks, paint and markers take a tone and never a free color, and the
  * axes switch is closed. Compile-time facts only; the function is never called.
  */
 import { expect, test } from 'bun:test'
@@ -27,8 +27,8 @@ export function rejected(): void {
     data: [],
     x,
     series: [
-      // @ts-expect-error a custom series draws through `CartesianChart.draw`, never a bare function
-      { mark: 'custom', key: 'c', label: 'C', color, y, swatch: 'line', draw: () => [] },
+      // @ts-expect-error `draw` returns engine marks, never a bare string
+      { mark: 'custom', key: 'c', label: 'C', color, y, swatch: 'line', draw: () => ['line'] },
     ],
   })
   CartesianChart<Row>({
@@ -44,7 +44,7 @@ export function rejected(): void {
         y,
         // @ts-expect-error a bar is a `bar` series: the band scale and the stack are the host's
         swatch: 'bar',
-        draw: CartesianChart.draw(() => []),
+        draw: () => [],
       },
     ],
   })
@@ -103,9 +103,8 @@ test('the accepted shapes compile', () => {
       color,
       y,
       swatch: 'line',
-      draw: CartesianChart.draw<Row>(({ rows, ink }) =>
+      draw: ({ rows, ink }: { rows: readonly Row[]; ink: () => string }) =>
         rows.length > 0 && ink() !== '' ? [] : [],
-      ),
     },
     {
       mark: 'dot',
@@ -118,5 +117,4 @@ test('the accepted shapes compile', () => {
     { mark: 'line', key: 'l', label: 'L', color, y, getMarker: () => ({ tone: 'good', r: 6 }) },
   ] as const
   expect(series).toHaveLength(4)
-  expect(typeof CartesianChart.draw).toBe('function')
 })

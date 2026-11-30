@@ -1,6 +1,6 @@
 # Custom marks: labels in pixels, an x-range zone
 
-A mark that stands for data (a trend, lollipop stems, a forecast, a last-value label) is a `custom` series: `y` gives its tooltip row, `swatch` its legend mark, and `draw: CartesianChart.draw(({ rows, ink }) => marks)` draws its rows painted with `ink()`, so a legend hover or a focus dims it with the rest. The `trend-line`, `lollipop` and `end-marker` recipes in `node_modules/basalt-ui/docs/recipes/` carry compiling code; `CartesianChart.custom` is for marks of no series.
+A mark that stands for data (a trend, lollipop stems, a forecast, a last-value label) is a `custom` series: `y` gives its tooltip row, `swatch` its legend mark, and `draw: ({ rows, ink }) => marks` draws its rows painted with `ink()`, so a legend hover or a focus dims it with the rest. The `trend-line`, `lollipop` and `end-marker` recipes in `node_modules/basalt-ui/docs/recipes/` carry compiling code; `marks` is for marks of no series. Neither takes a type argument; `basalt-ui/charts` exports the mark constructors.
 
 A direct label on a custom mark is placed in plot pixels, never in data space with guessed `dx`/`dy`: `plot.x(value)` and `plot.y(value)` give a datum's px on the axis' own scale (time, log, a band key's centre), `chartLabels.place` puts each label on a free spot inside `{ width: plot.plotWidth, height: plot.plotHeight }` clear of the dots you pass as `obstacles`, and the engine `text` mark draws it at its datum with the placed `dx`/`dy`. Its `gap` clears the anchor's own dot, which is one of the obstacles. A label with no clear spot is dropped: the `summary` names what the chart could not.
 
@@ -11,9 +11,8 @@ A region the question asks about (a ride window, the senders to mute) is a zone,
 
 ```tsx
 // @check
-import { CartesianChart, chartLabels } from 'basalt-ui/charts'
+import { CartesianChart, chartLabels, text } from 'basalt-ui/charts'
 import { BASALT, alpha } from 'basalt-ui/tokens'
-import { text } from '@tanstack/charts/text'
 
 type Sender = { id: string; name: string; perWeek: number; openPct: number }
 
@@ -44,7 +43,7 @@ export function MuteCandidates({
           label: 'Mute',
         },
       ]}
-      marks={CartesianChart.custom<Sender>((plot) => {
+      marks={(plot) => {
         const r = BASALT.dotR + 1
         const dots = plot.rows('d').flatMap((s) => {
           const px = plot.x(s.perWeek)
@@ -74,7 +73,7 @@ export function MuteCandidates({
             fontSize: BASALT.text.micro,
           }),
         ]
-      })}
+      }}
     />
   )
 }

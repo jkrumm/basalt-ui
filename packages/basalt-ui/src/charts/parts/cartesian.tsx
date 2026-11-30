@@ -39,14 +39,7 @@ import { useChartSize, useServerFrame } from '../sizing'
 import { ChartPlaceholder, resolveChartState } from '../state'
 import { rowX } from '../types'
 import type { ChartMarks, ChartSeries, ChartX, PlotContext } from '../types'
-import type {
-  CartesianChartProps,
-  ChartZone,
-  CustomMarks,
-  Paint,
-  Series,
-  SeriesDraw,
-} from '../contract'
+import type { CartesianChartProps, ChartZone, Paint, Series } from '../contract'
 import { takeLabelTies } from '../label-obstacles'
 import { PaneGutterContext } from '../pane-gutter'
 import { applySeams } from '../seams'
@@ -226,19 +219,9 @@ function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
   )
 }
 
-/** `CartesianChart.custom`: the only way to build the `marks` prop. */
-function custom<D>(build: CustomMarks<D>['build']): CustomMarks<D> {
-  return { kind: 'custom-marks', build }
-}
-
-/** `CartesianChart.draw`: the only way to build a custom series' `draw`. */
-function draw<D>(build: SeriesDraw<D>['build']): SeriesDraw<D> {
-  return { kind: 'series-draw', build }
-}
-
 /**
  * The cartesian chart. `series` is the single source of color, legend entry and tooltip row; custom
- * engine marks come from `CartesianChart.custom` and are drawn after the series' own. The series
+ * engine marks come from the `marks` function and are drawn after the series' own. The series
  * fields, selection, custom marks, axis titles and y capping are in `cartesian-chart-guide.md`.
  *
  * @useWhen a metric needs a time or category chart, or a mix of lines, bars and dots
@@ -255,8 +238,6 @@ function draw<D>(build: SeriesDraw<D>['build']): SeriesDraw<D> {
 export function CartesianChart<D>(props: CartesianChartProps<D>): ReactElement {
   return <CartesianPlot {...props} />
 }
-CartesianChart.custom = custom
-CartesianChart.draw = draw
 
 /**
  * Where the item at `last` ends on a time axis: one typical step (the median gap between the
@@ -597,7 +578,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         }
         out.push(
           ...asMarks(
-            s.draw.build({
+            s.draw({
               rows: rows.map((row) => row.datum),
               ink,
               plot: customPlot(ctx, byKey),
@@ -607,7 +588,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         )
       }
       if (stable.custom !== undefined) {
-        const built = asMarks(stable.custom.build(customPlot(ctx, byKey)))
+        const built = asMarks(stable.custom(customPlot(ctx, byKey)))
         // The hairlines and plates its label pass asked for go under its text, over the series' marks.
         out.push(
           ...labelTieMarks({

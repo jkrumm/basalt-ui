@@ -334,7 +334,7 @@ export function toEngineSpec<D>(
 export function customPlot<D>(
   plot: PlotContext<D, ChartX>,
   byKey: ReadonlyMap<string, Series<D>>,
-): Parameters<NonNullable<CartesianChartProps<D>['marks']>['build']>[0] {
+): Parameters<NonNullable<CartesianChartProps<D>['marks']>>[0] {
   return {
     data: plot.data,
     rows: (key) => plot.rows(key).map((r) => r.datum),

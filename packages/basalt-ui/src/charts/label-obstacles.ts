@@ -1,5 +1,5 @@
 /**
- * What a host chart lays under the marks a page draws through `CartesianChart.custom`, as boxes in
+ * What a host chart lays under the marks a page draws through a chart's `marks`, as boxes in
  * the plot's own px (from its top left, the space `ChartPlot.x` and `ChartPlot.y` answer in): the
  * end labels, the line paths, the rules and the bodies of the bars; the zone and rule captions are
  * placed after the page's labels and give way to them. While the

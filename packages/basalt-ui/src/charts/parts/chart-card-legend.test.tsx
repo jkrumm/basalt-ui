@@ -7,7 +7,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { useCardHidden } from '../card-context'
-import type { LegendEntry, Series, SeriesColor } from '../contract'
+import type { CustomMarks, LegendEntry, Series, SeriesColor } from '../contract'
 import { isolatedKeys, toggledKeys } from '../legend'
 import { CartesianChart } from './cartesian'
 import { ChartCard } from './chart-card'
@@ -107,10 +107,10 @@ describe('ChartCard legend', () => {
   test('a CartesianChart in the box draws without the series the card legend hid', async () => {
     const rows: Row[] = Array.from({ length: 4 }, (_, i) => ({ t: i, a: i, b: 2 * i, c: 3 * i }))
     const seen: string[][] = []
-    const marks = CartesianChart.custom<Row>((plot) => {
+    const marks: CustomMarks<Row> = (plot) => {
       seen.push(plot.visible.map((s) => s.key))
       return []
-    })
+    }
     render(
       <ChartCard
         title="Lines"

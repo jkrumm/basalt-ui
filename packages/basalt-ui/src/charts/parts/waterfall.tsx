@@ -16,7 +16,7 @@ import { BASALT } from '../../tokens'
 import { CV } from '../core/theme'
 import { defaultNumberFormat } from '../core/compile'
 import { asMarks } from './cartesian-adapt'
-import { CartesianChart, CartesianPlot } from './cartesian'
+import { CartesianPlot } from './cartesian'
 
 /** One bar of a waterfall: a step of the input, or the closing total. */
 export type WaterfallStep<D> = {
@@ -158,7 +158,7 @@ export function Waterfall<D>(props: WaterfallProps<D>): ReactElement {
       tooltip={{
         rows: (s) => (s.kind === 'total' ? [] : [{ label: 'Running total', value: format(s.end) }]),
       }}
-      marks={CartesianChart.custom<WaterfallStep<D>>((plot) =>
+      marks={(plot) =>
         asMarks([
           decorative(
             text(plot.rows('step'), {
@@ -172,8 +172,8 @@ export function Waterfall<D>(props: WaterfallProps<D>): ReactElement {
               dy: LABEL_DY,
             }),
           ),
-        ]),
-      )}
+        ])
+      }
       floating={{ base: (s) => s.start, fill }}
       {...(props.phase !== undefined && { phase: props.phase })}
       {...(props.summary !== undefined && { summary: props.summary })}

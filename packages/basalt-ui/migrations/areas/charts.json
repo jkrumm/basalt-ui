@@ -96,12 +96,43 @@
       "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/charts#ChartMarks",
-      "to": "CartesianChart.custom, wrapping the marks",
+      "to": "the marks function of CartesianChart: marks={(plot) => [...]}",
       "profiles": ["parts", "app"],
       "verify": "tsc, then a screenshot of the chart",
+      "manual": true,
       "example": {
-        "before": "<CartesianChart label=\"A\" data={rows} series={series} marks={(plot) => [lineY(plot.rows('a'))]} />",
-        "after": "<CartesianChart label=\"A\" data={rows} series={series} marks={CartesianChart.custom((plot) => [lineY(plot.rows('a'))])} />"
+        "before": "const marks: ChartMarks = (plot) => [lineY(plot.rows('a'))]",
+        "after": "const marks: CustomMarks<Row> = (plot) => [lineY(plot.rows('a'))]"
+      }
+    },
+    {
+      "id": "charts-custom-wrapper",
+      "since": "3.0.0",
+      "kind": "rewrite",
+      "from": "basalt-ui/charts#CartesianChart.custom",
+      "to": "marks={(plot) => [...]}",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the wrapper is gone and the type argument with it: the datum is typed from `data`. A hoisted function annotates itself, `const marks: CustomMarks<Row> = (plot) => [...]`. The mark constructors are also exported from basalt-ui/charts",
+      "verify": "tsc: Property custom does not exist on CartesianChart",
+      "example": {
+        "before": "marks={CartesianChart.custom<Row>((plot) => [text(plot.rows('a'), options)])}",
+        "after": "marks={(plot) => [text(plot.rows('a'), options)]}"
+      }
+    },
+    {
+      "id": "charts-draw-wrapper",
+      "since": "3.0.0",
+      "kind": "rewrite",
+      "from": "basalt-ui/charts#CartesianChart.draw",
+      "to": "a custom series' draw: ({ rows, ink, plot }) => [...]",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the wrapper is gone: `draw` is a plain function typed from the chart `data`",
+      "verify": "tsc: Property draw does not exist on CartesianChart",
+      "example": {
+        "before": "draw: CartesianChart.draw(({ rows, ink }) => [lineY(rows, { stroke: ink() })])",
+        "after": "draw: ({ rows, ink }) => [lineY(rows, { stroke: ink() })]"
       }
     },
     {

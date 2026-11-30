@@ -5,14 +5,13 @@ use-when: a dashed linear trend through a series, with its slope as a footer fac
 
 A trend is a custom series, not a prop: it keeps a legend entry, its toggle, the series color and a tooltip row, and the page owns the fit. `linearRegressionRowsY` from `@tanstack/charts/regression` returns the least-squares line; two samples are its ends, and the slope per step is their difference over the steps between.
 
-`CartesianChart.draw` builds the series' marks from its visible rows, and `ink()` is the series color dimmed with the rest while a focus is held. Name the slope in the card's `footer`, never on the plot.
+The series' `draw` builds its marks from its visible rows, and `ink()` is the series color dimmed with the rest while a focus is held. Name the slope in the card's `footer`, never on the plot.
 
 `getMarker: () => ({})` marks every point of a line; a smaller `r` keeps the comparison quiet.
 
 ```tsx
-import { lineY } from '@tanstack/charts/line'
 import { linearRegressionRowsY } from '@tanstack/charts/regression'
-import { CartesianChart } from 'basalt-ui/charts'
+import { lineY } from 'basalt-ui/charts'
 import type { Series, SeriesColor } from 'basalt-ui/charts'
 
 export type Month = { at: Date; leads: number }
@@ -36,9 +35,9 @@ export function trendSeries<M extends Month>(at: (m: M) => number, color: Series
     color,
     swatch: 'line',
     y: at,
-    draw: CartesianChart.draw(({ rows, ink }) => [
+    draw: ({ rows, ink }) => [
       lineY(rows, { x: (m) => m.at, y: at, stroke: ink(), strokeDasharray: '4 4' }),
-    ]),
+    ],
   }
 }
 ```

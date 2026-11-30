@@ -17,8 +17,8 @@ normalised by `layout`.
 ```ts
 Bars<D>(props: BarsProps<D>): ReactElement
   x: XConfig<D>
-  data: readonly D[]
   y2?: Omit<YConfig, "gutter" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
+  data: readonly D[]
   events?: readonly ChartEvent[]  // Dated events on the x axis, see {@link ChartEvent}
   summary?: string
   table?: boolean
@@ -30,7 +30,7 @@ Bars<D>(props: BarsProps<D>): ReactElement
   cursor?: string
   selection?: ChartSelection<D>
   focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
-  axes?: "all" | "x" | "none"  // Which axes the chart draws
+  axes?: "x" | "all" | "none"  // Which axes the chart draws
   label: string
   series: readonly BarsSeries<D>[]
   y?: Omit<YConfig, "scale">  // A bar stands on zero, so `y` takes no `scale`: a log y is a type error here

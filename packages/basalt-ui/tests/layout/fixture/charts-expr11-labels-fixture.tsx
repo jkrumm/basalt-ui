@@ -140,7 +140,7 @@ function RulesProbe() {
                 y: (d) => d.restarts,
               },
             ]}
-            marks={CartesianChart.custom<Box>((plot) => {
+            marks={(plot) => {
               const placed = chartLabels.place(
                 BOXES.filter((d) => d.peak > 80 || d.restarts > 4).map((d) => ({
                   key: d.name,
@@ -164,7 +164,7 @@ function RulesProbe() {
                   fontSize: 11,
                 }),
               ]
-            })}
+            }}
           />
         )}
       />
@@ -264,7 +264,7 @@ function WikiProbe() {
                 y: (p) => p.views,
               },
             ]}
-            marks={CartesianChart.custom<Page>((plot) => {
+            marks={(plot) => {
               const named = PAGES.filter((p) => p.read)
               const placed = chartLabels.place(
                 named.map((p) => ({
@@ -289,7 +289,7 @@ function WikiProbe() {
                   fontSize: 11,
                 }),
               ]
-            })}
+            }}
           />
         )}
       />
