@@ -66,6 +66,9 @@ function Pane({
   )
 }
 
+/** The focus ring's reach past a control (outline width plus offset): a paged body ends this far under its pager's controls, and the pager is inset this far on each side (`px-1`), since the box and the card phase clip at the table's edges. */
+const RING_ROOM_PX = 4
+
 /** The row height a `{ rows }` body is declared in until the table's row token is read: the `:root` default (dense) density, 2rem. */
 const DEFAULT_ROW = 32
 
@@ -145,6 +148,7 @@ function useRowPx(ref: RefObject<HTMLElement | null>, enabled: boolean): number 
  * rows less the head row): every one of them is whole, none is left behind the box, and a shorter
  * list ends at its last card. The measure reads the rows against the declared height, or the taller
  * box a stretched grid row gives the panel, so it holds under a resize and a refetch. Bodies that draw no table rows get no cut.
+ * A table with its own pager is not cut: its page size decides its rows, and the box ends under the pager.
  */
 function useWholeRows(
   size: DataPanelProps['bodySize'],
@@ -183,6 +187,23 @@ function useWholeRows(
       // A row's place in the box is its place in the table's own scroll: a focus that scrolls the table to a row must not move where the rows end.
       const scroller = box.querySelector('[data-slot="table-scroller"]')
       const top = box.getBoundingClientRect().top - (scroller?.scrollTop ?? 0)
+      // A table that pages itself shows its page whole: the box ends under its pager, which a cut at the rows would hide,
+      // with ring room under its lowest control, so a focused page button is not clipped by the box.
+      const pager = box.querySelector('[data-slot="table-pager"]')
+      if (pager !== null) {
+        let lowest = pager.getBoundingClientRect().bottom
+        for (const control of pager.querySelectorAll('button, select, input')) {
+          lowest = Math.max(lowest, control.getBoundingClientRect().bottom + RING_ROOM_PX)
+        }
+        const bottom = Math.ceil(lowest - box.getBoundingClientRect().top)
+        const cards = getComputedStyle(first).display === 'grid'
+        setSnapped((was) =>
+          was.cards === cards && was.fit === bottom && was.measured && !was.fills
+            ? was
+            : { fit: bottom, cards, measured: true, fills: false },
+        )
+        return
+      }
       if (getComputedStyle(first).display === 'grid') {
         const last = rows[Math.min(dataRows, rows.length) - 1]!
         const bottom = Math.ceil(last.getBoundingClientRect().bottom - top)
@@ -442,7 +463,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
                       {(box) => (
                         <div
                           data-slot="data-panel-rows"
-                          className="h-full overflow-clip [&[data-fill]_[data-slot=table-root]]:h-full [&[data-fill]_[data-slot=table-scroller]]:h-full [&[data-fill]_table]:h-full"
+                          className="h-full overflow-clip [&_[data-slot=table-pager]]:px-1 [&[data-fill]_[data-slot=table-root]]:h-full [&[data-fill]_[data-slot=table-scroller]]:h-full [&[data-fill]_table]:h-full"
                           style={fit === undefined || fills ? undefined : { height: fit }}
                         >
                           {body(box)}
