@@ -187,6 +187,14 @@ describe('contract rows', () => {
     ).toEqual(['cmdk'])
   })
 
+  it('the form a preset switches off is quiet, and every other form still fires', () => {
+    const options = [{ formsOff: ['hotkeys'] }]
+    const engine = "import { useHotkey } from '@tanstack/react-hotkeys'"
+    expect(lint(engine).map((m) => m.messageId)).toEqual(['hotkeys'])
+    expect(lint(engine, options)).toEqual([])
+    expect(lint("import x from 'cmdk'", options).map((m) => m.messageId)).toEqual(['cmdk'])
+  })
+
   it('@/components/ui/button fires unless the ejected option lists it', () => {
     const code = "import { Button } from '@/components/ui/button'"
     expect(lint(code).map((m) => m.messageId)).toEqual(['ui-path'])

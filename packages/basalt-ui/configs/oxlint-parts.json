@@ -162,7 +162,12 @@
     "basalt/app-spacing": "error",
     "basalt/motion-off-scale": "error",
     "basalt/logical-properties": "off",
-    "basalt/import-boundary": "error",
+    "basalt/import-boundary": [
+      "error",
+      {
+        "formsOff": ["hotkeys"]
+      }
+    ],
     "basalt/primitive-bypass": "error",
     "basalt/color-literal": "error",
     "basalt/motion-literal": "error",

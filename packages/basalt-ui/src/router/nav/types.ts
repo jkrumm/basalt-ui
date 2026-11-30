@@ -30,7 +30,7 @@ declare module '@tanstack/react-router' {
 
 // ── authoring shapes ─────────────────────────────────────────────────────────────────────────────
 
-/** A section's phone bar slot. `mobile: false` on the section hides it from the phone. */
+/** A section's phone bar slot. `mobile: false` on the section takes it off the section bar; the rail behind More still draws it. */
 export type NavSectionMobile = {
   /** Slot label override; falls back to the section `label`. */
   label?: string
@@ -45,7 +45,7 @@ export type NavItemMeta = {
   short?: string
   icon?: IconComponent
   disabled?: boolean
-  /** `false` hides the item from the phone nav; its children stay. */
+  /** `false` takes the item off the section bar and its tray (its children stay); the rail behind More still draws it. */
   mobile?: false
   /** Active on an exact path match only. Default: prefix. `'/'` is always exact. */
   exact?: boolean

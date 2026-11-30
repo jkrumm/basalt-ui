@@ -1,5 +1,5 @@
 /**
- * `NavBadge` rollup: the one place a section header, a collapsed rail row, a tab and the More slot
+ * `NavBadge` rollup: the one place a section header, a collapsed rail row, a section slot and the More slot
  * learn what their subtree carries (concept section 1 row "Nav badges").
  *
  * A badge is a count, a dot or nothing. It is neutral unless `attention: true`, which maps to ONE

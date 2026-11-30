@@ -409,7 +409,7 @@
       "from": "the phone tab bar: defineNav mobile (tabs, maxTabs, menuMax, moreLabel), a section mobile.tab, an item mobile true | 'tab' | 'more' | 'hidden', <html data-phone-nav>",
       "profiles": ["app"],
       "manual": true,
-      "note": "the section bar is the one phone nav: delete the nav-wide mobile object, section tab: true, item mobile 'tab' | 'more' | true and the data-phone-nav attribute; write item mobile false for 'hidden' or false; a section keeps mobile: false | { label, icon }",
+      "note": "the section bar is the one phone nav: delete the nav-wide mobile object, section tab: true, item mobile 'tab' | 'more' | true and the data-phone-nav attribute; write item mobile false for 'hidden' or false (it takes the item off the section bar and tray; the rail behind More draws the whole nav); a section keeps mobile: false | { label, icon }",
       "verify": "tsc on the defineNav call; grep for data-phone-nav"
     },
     {
@@ -438,9 +438,9 @@
       "kind": "renamed",
       "from": "@tanstack/react-hotkeys#useHotkey",
       "to": "basalt-ui/shell#useHotkey",
-      "profiles": ["parts", "app"],
+      "profiles": ["app"],
       "manual": true,
-      "note": "import-boundary refuses the engine import in app code at parts and app; basalt-ui/shell needs its peers (@tanstack/react-router among them); the signature is the same, and every other key is a defineCommands entry",
+      "note": "import-boundary refuses the engine import at app; a parts root, which has no shell, keeps the engine import; the signature is the same, and every other key is a defineCommands entry",
       "verify": "lint"
     }
   ],

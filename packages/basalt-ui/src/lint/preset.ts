@@ -500,11 +500,14 @@ function ejectedZones(ejected: readonly string[], inputs: PresetInputs): Overrid
     const profile = profileOfPath(path, inputs)
     return profile === 'parts' || profile === 'app'
   })
-  if (boundary.length > 0) {
-    zones.push({
-      files: boundary,
-      rules: { [`${PLUGIN_NAME}/import-boundary`]: ['error', { ejected: boundary }] },
-    })
+  const name = `${PLUGIN_NAME}/import-boundary`
+  const input = presetInput(inputs.table)
+  // One block per profile: an override replaces the rule's options, so it keeps the profile's own.
+  for (const profile of ['parts', 'app'] as const) {
+    const files = boundary.filter((path) => profileOfPath(path, inputs) === profile)
+    if (files.length === 0) continue
+    const own = input.options[profile][name]?.[0] as object | undefined
+    zones.push({ files, rules: { [name]: ['error', { ...own, ejected: files }] } })
   }
   return zones
 }
