@@ -7,7 +7,11 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "rootDir": "src",
-    "noEmit": false
+    "noEmit": false,
+    // Declarations are emitted by tsc6, the TypeScript 6 compiler: 7.0 writes them differently
+    // (quote style, union order, `typeof alias` for a re-typed const, namespace members as
+    // re-exports), and the docs generators read this output. This orders types as 7.0 does.
+    "stableTypeOrdering": true
   },
   "exclude": [
     "node_modules",

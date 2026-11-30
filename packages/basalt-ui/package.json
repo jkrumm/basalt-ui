@@ -368,7 +368,7 @@
     "provenance": true
   },
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json --emitDeclarationOnly --declarationMap && bun scripts/gen-chart-css.ts --check && bun scripts/copy-assets.mjs && bun scripts/rewrite-ui-specifiers.mjs && bun scripts/fix-esm-extensions.mjs && bun scripts/gen-llms.ts",
+    "build": "tsup && tsc6 -p tsconfig.build.json --emitDeclarationOnly --declarationMap && bun scripts/gen-chart-css.ts --check && bun scripts/copy-assets.mjs && bun scripts/rewrite-ui-specifiers.mjs && bun scripts/fix-esm-extensions.mjs && bun scripts/gen-llms.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.nav-guard.json && tsc --noEmit -p tsconfig.rule-tags.json",
     "check-budgets": "bun scripts/check-budgets.ts",
     "test": "cd ../.. && bun test packages/basalt-ui",
@@ -409,6 +409,7 @@
     "@types/hast": "^3.0.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@7.0.2",
     "ai": "7.0.166",
     "d3-scale": "4.0.2",
     "eslint": "10.14.0",
@@ -427,7 +428,7 @@
     "stylelint": "18.0.0",
     "tailwindcss": "4.3.5",
     "tsup": "^8.5.1",
-    "typescript": "^6.0.3",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "^8.3.0",
     "vite-plugin-pwa": "^2.0.0",
     "zod": "4.6.7"

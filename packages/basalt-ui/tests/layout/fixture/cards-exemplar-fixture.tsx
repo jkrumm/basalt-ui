@@ -61,7 +61,7 @@ const ANATOMIES = {
   both: FULL,
 } satisfies Record<string, StatCardProps>
 
-const PHASED: Record<string, Partial<StatCardProps>> = {
+const PHASED: Record<string, Pick<StatCardProps, 'phase' | 'empty'>> = {
   ready: {},
   loading: { phase: 'loading' },
   // A failed refetch: the data stays, with the long "Could not refresh" line.
