@@ -181,10 +181,10 @@ export const USAGE =
   '  JSON on stdin and is called only by .basalt/hook.mjs; it is exempt from the unknown-flag exit 1\n' +
   '  because every hook failure exits 2.\n\n' +
   'doctor\n' +
-  '  Twelve checks on THIS install: manifest, version drift, peers, presets, lint scan, AGENTS block,\n' +
+  '  Thirteen checks on THIS install: manifest, version drift, peers, presets, lint scan, AGENTS block,\n' +
   '  skills and rules, the hook (run from a subdirectory on a seeded offender), the formatter fence,\n' +
-  '  token sheets, the eject ceiling with the record, and app wiring. Each is pass, fail or SKIPPED; SKIPPED exits non-zero.\n' +
-  '  Every failure names the command that fixes it.\n\n' +
+  '  token sheets, the eject ceiling with the record, app wiring and what a 2.x install left. Each is pass,\n' +
+  '  fail or SKIPPED; SKIPPED exits non-zero. Every failure names the command or setup step that fixes it.\n\n' +
   'migrate --from <x.y.z> --profile <tokens|site|bridge|parts|app> [--json] [--check]\n' +
   "  The upgrade worklist: reads the app's imports and prints each migration row newer than --from that\n" +
   '  touches them (renames, removals, token and storage keys), with file:line. Writes nothing. --check\n' +
@@ -193,7 +193,7 @@ export const USAGE =
   '     [--extra <file>] [--accent <#hex>] [--neutral <name>] [--vibrancy <n>] [--selector <sel>] [--no-install]\n' +
   '     [--start]\n' +
   '  The one door into an install. The profile is declared, never inferred (exit 1 without it); each --root\n' +
-  '  (default .) is declared with it. Paths are relative to the repo root. Writes .basalt/manifest.json and the\n' +
+  '  (default: the roots already recorded at that profile, else .) is declared with it. Paths are relative to the repo root. Writes .basalt/manifest.json and the\n' +
   "  token outputs, installs the profile's peers within their declared ranges, saved exactly, with the lockfile's package manager, places the\n" +
   '  managed files and presets through sync, seeds .basalt/budget.json and DESIGN.md, at app writes the router scaffold (main.tsx, routes, nav) once, writes the formatter\n' +
   '  ignore, and ends in doctor, then the session note when its run wrote agent-read files. --no-install prints the install command instead of running it. Running it\n' +
@@ -202,7 +202,10 @@ export const USAGE =
   '  --start (with --profile app) makes the app a TanStack Start host: tanstackStart() before the React plugin,\n' +
   '  src/router.tsx (getRouter), a root route with the document shell and the pre-paint scheme script, no main.tsx.\n' +
   '  The app owns @tanstack/react-start; init installs nothing for it.\n' +
-  '  A site (static pages on Astro) writes no router scaffold; a stock astro.config is rewritten with basaltAstro(), any other is kept.\n\n' +
+  '  A site (static pages on Astro) writes no router scaffold; a stock astro.config is rewritten with basaltAstro(), any other is kept.\n' +
+  '  On a 2.x install it reads the old manifest: removes each agent file 2.x placed that nobody edited,\n' +
+  '  the .oxlintrc.json it seeded and its guard-hook entry, then writes the 3.x manifest (--root\n' +
+  '  defaults to the 2.x basalt.roots). It leaves anything else, and doctor names it.\n\n' +
   'sync [--check] [--force]\n' +
   '  Renders every managed file (.claude/{rules,skills,agents}/basalt-*, the AGENTS.md block, the\n' +
   '  preset files, the hook shim .basalt/hook.mjs and its entries in .claude/settings.json, every token\n' +

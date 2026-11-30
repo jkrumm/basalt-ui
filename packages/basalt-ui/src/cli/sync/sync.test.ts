@@ -432,7 +432,7 @@ describe('the manifest', () => {
     const before = snapshot(dir)
     const out = run(dir)
     expect(out.code).toBe(1)
-    expect(out.log).toContain('migrate')
+    expect(out.log).toContain('basalt-ui init --profile')
     expect(snapshot(dir)).toEqual(before)
   })
 })

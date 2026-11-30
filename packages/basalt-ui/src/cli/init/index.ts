@@ -7,19 +7,24 @@
  * writes the router scaffold at `app` (`./router-seeds`; with `--start` the TanStack Start host
  * scaffold instead) and ends in `doctor`, which reports, then the session note when the run changed an
  * agent-read file (`../agent-note`); `init` exits 0 when every step ran, 1 when one could not.
- * Running it twice changes nothing. The steps live in `./steps`.
+ * Running it twice changes nothing. Over a 2.x install it first retires what 2.x placed (`./upgrade`). The
+ * steps live in `./steps`.
  */
 import { spawnSync } from 'node:child_process'
-import { isAbsolute } from 'node:path'
+import { existsSync } from 'node:fs'
+import { isAbsolute, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { doctor } from '../doctor'
-import { findRepoRoot, packageRoot, resolveAppDir } from '../index'
+import { findRepoRoot, packageRoot, readBasaltConfig, resolveAppDir } from '../index'
 import { agentFiles, sessionNote } from '../agent-note'
 import { generateRouteTree } from '../route-tree'
-import { PROFILES, readManifest } from '../manifest'
+import { parseLegacyLedger } from '../legacy-2x'
+import { MANIFEST_PATH, PROFILES, readManifest } from '../manifest'
 import { isSiblingApp } from '../resolver'
-import type { Profile } from '../manifest'
+import { readIfExists } from '../source-text'
+import { retireLegacy } from './upgrade'
+import type { Manifest, Profile } from '../manifest'
 import {
   declareManifest,
   generateTokens,
@@ -143,21 +148,63 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
   }
 }
 
+/**
+ * The roots the 3.x manifest already records at this profile, so the same command run twice declares
+ * the same tree. The one that holds the token sheet comes first: new sheets go beside it.
+ */
+function recordedRoots(manifest: Manifest, profile: Profile): string[] {
+  const holdsSheet = (root: string): boolean =>
+    manifest.tokens.some((t) => t.out === (root === '.' ? 'tokens.css' : `${root}/tokens.css`))
+  return Object.entries(manifest.roots)
+    .filter(([, declared]) => declared === profile)
+    .map(([root]) => root)
+    .toSorted((a, b) => Number(holdsSheet(b)) - Number(holdsSheet(a)))
+}
+
+/** The roots a 2.x install declared in `package.json` that still exist. */
+function legacyRoots(root: string): string[] {
+  const declared: unknown = readBasaltConfig(root).roots
+  return Array.isArray(declared)
+    ? declared.filter(
+        (r): r is string =>
+          typeof r === 'string' && isInside(clean(r)) && existsSync(resolve(root, r)),
+      )
+    : []
+}
+
 export async function init(
   argv: readonly string[],
   cwd: string,
   deps: InitDeps = {},
 ): Promise<number> {
   const fail = (why: string): number => (console.error(`✖ basalt-ui init: ${why}`), 1)
-  const parsed = parseInit(argv)
+  let parsed = parseInit(argv)
   if ('error' in parsed) return fail(parsed.error)
   const root = installRoot(cwd)
-  // No --extra: the file the manifest already records, else the profile's conventional one.
   const recorded = readManifest(root)
-  const kept = recorded !== null && !('error' in recorded) ? recorded.manifest.extra : undefined
+  const text = readIfExists(resolve(root, MANIFEST_PATH))
+  const ledger = text === null ? null : parseLegacyLedger(text)
+  // A manifest neither version reads stops the run before anything is written.
+  if (recorded !== null && 'error' in recorded && ledger === null) return fail(recorded.error)
+  const current = recorded !== null && !('error' in recorded) ? recorded.manifest : undefined
+  // No --root: the roots the 3.x manifest records; with no such manifest (a 2.x one, or `.basalt/`
+  // gone) the ones `package.json` declared for 2.x; else the root.
+  if (!argv.some((arg) => /^--root(=|$)/.test(arg))) {
+    const roots =
+      current === undefined ? legacyRoots(root) : recordedRoots(current, parsed.args.profile)
+    if (current === undefined && roots.length > 0) {
+      say(`roots from package.json basalt.roots: ${roots.join(', ')}`)
+    }
+    if (roots.length > 0) {
+      parsed = parseInit([...argv, ...roots.flatMap((r) => ['--root', r])])
+      if ('error' in parsed) return fail(parsed.error)
+    }
+  }
+  // No --extra: the file the manifest already records, else the profile's conventional one.
   const args: Args = {
     ...parsed.args,
-    extra: parsed.args.extra ?? kept ?? defaultExtra(parsed.args.profile, parsed.args.roots),
+    extra:
+      parsed.args.extra ?? current?.extra ?? defaultExtra(parsed.args.profile, parsed.args.roots),
   }
   const ctx: Ctx = {
     root,
@@ -170,13 +217,20 @@ export async function init(
   seedSeries(ctx)
 
   if (!generateTokens(ctx)) return fail('a token output could not be generated (see above)')
-  const declared = declareManifest(ctx)
-  if (declared !== null) return fail(declared.error)
-
   // A sibling install registers no hook at the repo root: its `check-v3` holds the line.
   const sibling = isSiblingApp(root)
   const bases = sibling ? [root, findRepoRoot(root)] : [root]
   const before = agentFiles(bases)
+  // Before the manifest is written over the 2.x ledger it reads.
+  try {
+    retireLegacy(ctx, ledger, current?.managed ?? {})
+  } catch (error) {
+    return fail((error as Error).message)
+  }
+  const declared = declareManifest(ctx, ledger !== null)
+  if (declared !== null) return fail(declared.error)
+  if (ledger !== null) say(`${MANIFEST_PATH}: the 2.x manifest is now the 3.x one`)
+
   for (const step of [
     installPeers,
     placeManaged,

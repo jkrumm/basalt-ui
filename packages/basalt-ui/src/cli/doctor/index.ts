@@ -1,8 +1,8 @@
 /**
- * `doctor` (v3): twelve checks, each pass, fail or SKIPPED, and SKIPPED exits non-zero. A check that
+ * `doctor` (v3): thirteen checks, each pass, fail or SKIPPED, and SKIPPED exits non-zero. A check that
  * cannot run is not a check that passed (invariant 2); `doctor` reports, and the gates that enforce
  * are `lint`, `sync --check` and `make check`. The checks are grouped by what they read:
- * `install` 1-3, `wiring` 4-7, `hook` 8-9, `guards` 10-11, `app` 12.
+ * `install` 1-3, `wiring` 4-7, `hook` 8-9, `guards` 10-11, `app` 12, `legacy` 13.
  */
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -15,6 +15,7 @@ import { appChecks } from './app'
 import { guardChecks } from './guards'
 import { hookChecks } from './hook'
 import { installChecks } from './install'
+import { legacyChecks } from './legacy'
 import { Skip } from './types'
 import type { Check, Ctx, DoctorOptions, Result } from './types'
 import { wiringChecks } from './wiring'
@@ -27,6 +28,7 @@ export const CHECKS: readonly Check[] = [
   ...hookChecks,
   ...guardChecks,
   ...appChecks,
+  ...legacyChecks,
 ]
 
 /** The install root for `dir`: where the manifest is, or the nearest ancestor that holds one. */

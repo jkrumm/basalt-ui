@@ -63,7 +63,8 @@ bunx basalt-ui tokens:css --out src/tokens.css
 ```
 
 `--profile` is required and never inferred: `tokens`, `site`, `bridge`, `parts` or `app`. Each `--root`
-(default `.`, paths relative to the repo root) is declared with it. Step 1 installed the package, so
+(paths relative to the repo root) is declared with it; with none, `init` takes the roots already recorded
+at that profile (before there is a 3.x manifest, `package.json` `basalt.roots`), else `.`. Step 1 installed the package, so
 `init` runs from the local bin like every later command, never `bunx`. There is no
 plugin, no marketplace and no second version to track. `init` writes at the git root:
 

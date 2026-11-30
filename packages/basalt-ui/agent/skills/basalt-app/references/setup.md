@@ -4,6 +4,8 @@ The CLI places files and checks; you make the edits. `init` writes what does not
 
 ## 1. Install and init
 
+On a 2.x repo, start at [migrate](migrate.md#from-a-2x-install-to-a-3x-one).
+
 1. `bun add basalt-ui`, then `./node_modules/.bin/basalt-ui init --profile <profile> [--root src]` once, at the git or workspace root. Never run it through `bunx`, `init` included. In a workspace, use the app package's own `node_modules/.bin/basalt-ui`. `--no-install` writes the files and prints the install commands instead of running them.
 2. `init` installs the profile's peers at the pins it prints. Install the peers of each further subpath you import: the generated doc of the export names its `peers`, and `llms.txt` lists them per subpath. A submit form is `basalt-ui/form`, which takes `@tanstack/react-form`.
 3. `init` writes `tokens.css` (`tokens:css --out`, in the first `--root`) and the series file `src/basalt.tokens.ts`. Both belong to the app and are committed. A `tokens` app imports `tokens.css` and stops here. To retune, run `tokens:css` again with `--accent` or `--neutral`. To change the font stacks, write `fonts:css --out` beside it, imported after `tokens.css`.
@@ -15,7 +17,7 @@ Run `./node_modules/.bin/basalt-ui doctor` and read every line. Each failing lin
 
 ### Vite plugins
 
-`plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), basalt()]`, with `tanstackRouter` from `@tanstack/router-plugin/vite`, `tailwindcss` from `@tailwindcss/vite` and `basalt` from `basalt-ui/vite`. The router plugin goes first, and only at `app` with file routes. Below `app` the list is `[react(), tailwindcss(), basalt()]`. A TanStack Start host puts `tanstackStart({ router: { autoCodeSplitting: true } })` first instead. Keep every other plugin and option the config has. The reasons are in [vite](node_modules/basalt-ui/docs/vite.md).
+`plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), basalt()]`, with `tanstackRouter` from `@tanstack/router-plugin/vite`, `tailwindcss` from `@tailwindcss/vite` and `basalt` from `basalt-ui/vite`. The router plugin goes first, and only at `app` with file routes. Below `app`, and at `app` with a route tree built in code (`addChildren`), the list is `[react(), tailwindcss(), basalt()]`. A TanStack Start host puts `tanstackStart({ router: { autoCodeSplitting: true } })` first instead. Keep every other plugin and option the config has. The reasons are in [vite](node_modules/basalt-ui/docs/vite.md).
 
 ### Stylesheet entry
 
@@ -36,7 +38,7 @@ The app has one entry, which its main module imports. It begins exactly like thi
 
 ### Router entry
 
-`app` profile. The entry mounts `BasaltProvider` from `basalt-ui/router` once, with the router built from `routerDefaults` and the `Register` interface declared ([basalt-provider](node_modules/basalt-ui/docs/basalt-provider.md)). The seeds are in `node_modules/basalt-ui/agent/templates/`: `main.tpl` for the entry, `__root.tpl` and `_app.tpl` for the routes. Mount the frame once in the `_app` layout route ([app-shell recipe](recipes.md)) and declare `NAV` once with [defineNav](node_modules/basalt-ui/docs/define-nav.md). Gate an authenticated app in the `beforeLoad` of the `_app` layout route, never in the root's, since `login` sits outside `_app` and loaders fire before any gate component renders. A TanStack Start host is `init --profile app --start`. The app owns `@tanstack/react-start` (`bun add` it) and reads `window` and storage only in effects or behind `ClientOnly`.
+`app` profile. An app that builds its route tree in code keeps it. Under a declared root it needs one `createRouter` call that spreads `routerDefaults().options` and sets `defaultPendingComponent`, `defaultErrorComponent` and `defaultNotFoundComponent` (the shapes are in the `route-pending`, `route-error` and `route-missing` seeds of `node_modules/basalt-ui/agent/templates/`), and the `Register` interface. A file-routed app's entry mounts `BasaltProvider` from `basalt-ui/router` once, with the router built from `routerDefaults` and the `Register` interface declared ([basalt-provider](node_modules/basalt-ui/docs/basalt-provider.md)). The seeds are in `node_modules/basalt-ui/agent/templates/`: `main.tpl` for the entry, `__root.tpl` and `_app.tpl` for the routes. Mount the frame once in the `_app` layout route ([app-shell recipe](recipes.md)) and declare `NAV` once with [defineNav](node_modules/basalt-ui/docs/define-nav.md). Gate an authenticated app in the `beforeLoad` of the `_app` layout route, never in the root's, since `login` sits outside `_app` and loaders fire before any gate component renders. A TanStack Start host is `init --profile app --start`. The app owns `@tanstack/react-start` (`bun add` it) and reads `window` and storage only in effects or behind `ClientOnly`.
 
 ### Lint script
 
@@ -49,6 +51,38 @@ A file-routed app's `build` runs Vite before `tsc`: `vite build && tsc -b`. `tsc
 ### Astro integration
 
 `integrations: [react(), basaltAstro()]`, with `basaltAstro` from `basalt-ui/astro` placed after `react()`. It owns Tailwind, the sources sheet and the head scripts, so a site adds none of them by hand.
+
+### 2.x install
+
+Every `package.json` that declares `basalt-ui`, a workspace root included, takes the same 3.x version, or drops the entry: one 2.x copy at the root loads the presets from there. `init --profile <profile>` replaces a 2.x manifest.
+
+### 2.x file
+
+`init` removed every 2.x agent file nobody edited, so this one holds your edit. Move what still applies into `AGENTS.md` outside the basalt block, or a rule of yours without a `basalt-` name. Then delete the file; where 3.x places one at that path, run `sync --force`, which overwrites every edited managed file.
+
+### 2.x hook
+
+Delete the hook that runs the `guard-hook` verb from `.claude/settings.json` or `settings.local.json`; where it does more, cut only the call. `init` drops one that only calls the guard.
+
+### 2.x command
+
+`check-theme` is gone. In each file named, call `basalt-ui lint` through the same bin, delete a lefthook `check-theme` command and a script that only ran it.
+
+### 2.x lint config
+
+Delete the named `basalt-ui/configs/…` entry from `extends` (`./.oxlintrc.basalt.json` replaces it) and any rule setting for a 2.x rule id.
+
+### 2.x config
+
+Delete the named keys of `basalt` in `package.json`: only the 2.x guard read them. An exemption still needed is a line waiver, or a `bespoke` directory in `.basalt/manifest.json`.
+
+### Scheme selectors
+
+3.x sets `data-theme` on `<html>`; `auto` is no attribute. `[data-mantine-color-scheme='dark']` becomes `[data-theme='dark']`; delete a rule that only set `color-scheme`, which the tokens set.
+
+### DESIGN.md
+
+It holds the app's deltas on the shipped rules: at most 150 lines, no color value, no 2.x library. Rewrite a 2.x one from `node_modules/basalt-ui/agent/templates/DESIGN.md.tpl`, keeping identity, series dictionary and reasoned deviations. `init` seeds it only where the file is gone.
 
 ## 3. After doctor passes
 

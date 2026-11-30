@@ -9,6 +9,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
+import { parseLegacyLedger } from './legacy-2x'
+
 export const MANIFEST_PATH = '.basalt/manifest.json'
 export const PROFILES = ['tokens', 'site', 'bridge', 'parts', 'app'] as const
 export type Profile = (typeof PROFILES)[number]
@@ -128,9 +130,11 @@ export function parseManifest(text: string): ManifestRead {
     sibling,
   } = raw
   if (!isProfile(profile)) {
+    const door = `run \`basalt-ui init --profile <${PROFILES.join('|')}>\``
     return bad(
-      `declares no profile (${PROFILES.join(' | ')}); a 2.x manifest has none — ` +
-        'run `basalt-ui migrate --from <x.y.z> --profile <profile>`',
+      parseLegacyLedger(text) === null
+        ? `declares no profile (${PROFILES.join(' | ')}); ${door}`
+        : `is a 2.x manifest; ${door}, which reads it and writes the 3.x one (basalt-app setup: 2.x install)`,
     )
   }
   if (typeof version !== 'string') return bad('`version` must be a string')

@@ -151,13 +151,16 @@ export function generateTokens(ctx: Ctx): boolean {
   return true
 }
 
-/** Writes the manifest: the declared profile, roots and token rows over whatever is already there. */
-export function declareManifest(ctx: Ctx): { error: string } | null {
+/**
+ * Writes the manifest: the declared profile, roots and token rows over whatever is already there.
+ * A 2.x manifest (`legacy`) holds none of the three, so it is replaced.
+ */
+export function declareManifest(ctx: Ctx, legacy = false): { error: string } | null {
   const read = readManifest(ctx.root)
-  if (read !== null && 'error' in read) return { error: read.error }
+  if (read !== null && 'error' in read && !legacy) return { error: read.error }
   const { profile, roots, extra } = ctx.args
   const base: Manifest =
-    read?.manifest ??
+    (read === null || 'error' in read ? undefined : read.manifest) ??
     ({
       profile,
       version: '',

@@ -1,6 +1,6 @@
 /**
  * Test trees for the doctor checks: a temp dir holding a manifest and the files one profile's install
- * would hold, built by hand and by `sync` (never `init`). `makeTree(profile)` is green on all twelve
+ * would hold, built by hand and by `sync` (never `init`). `makeTree(profile)` is green on all thirteen
  * checks; a test patches one file and asserts the one check that must notice.
  */
 import { execFileSync } from 'node:child_process'

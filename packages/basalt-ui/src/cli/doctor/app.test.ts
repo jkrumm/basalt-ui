@@ -79,6 +79,19 @@ describe('check 12: app wiring', () => {
     expect(r.detail).toContain('autoCodeSplitting')
   })
 
+  it('asks no autoCodeSplitting of a route tree built in code', async () => {
+    const r = await runCheck(
+      makeTree('app', {
+        'vite.config.ts': 'export default { plugins: [] }\n',
+        'index.html': null,
+        'src/main.tsx':
+          'export const router = createRouter({ routeTree: root.addChildren([home]) })\n',
+      }),
+      12,
+    )
+    expect(r.detail).not.toContain('autoCodeSplitting')
+  })
+
   describe('the Vite plugins, the stylesheet entry and the viewport meta', () => {
     it('fails a config without tailwindcss() and basalt(), naming the list and the setup step', async () => {
       const config =
