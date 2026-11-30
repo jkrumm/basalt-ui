@@ -19,7 +19,7 @@ loading skeleton draws the rows it will become.
 ## Signature
 
 ```ts
-RowList(props: RowListProps): ReactElement
+RowList<I = unknown>(props: RowListProps<I>): ReactElement
   title: string
   subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
@@ -32,7 +32,7 @@ RowList(props: RowListProps): ReactElement
   lines?: 2 | 1  // Lines per row, 1 or 2 (a row with a `detail` or `valueDetail` is two)
   mono?: boolean  // Draw every label in the mono face with tabular figures: ids, hashes, paths
   separator?: "none" | "hairline"  // What sits between rows
-  focus?: ListFocus<unknown>  // A chart's focus (`useChartFocus(items, …)`): row i is `focus.items[i]`, so pass the rows in the same order as the chart's items
+  focus?: IdLink<I>  // A chart's focus over the same records (`useFocusScope` or `useChartFocus`), mapped by id: `id(item)` names a row's `key ?? label`, so a sort keeps the link
 ```
 
 `Empty`, `FrameBadge`, `FrameFacts`, `Phase`, `QueryStateLike`, `RowListProps` import from `basalt-ui/cards`: `import type { Empty, FrameBadge, FrameFacts, Phase, QueryStateLike, RowListProps } from 'basalt-ui/cards'`.
