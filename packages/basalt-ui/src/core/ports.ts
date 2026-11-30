@@ -3,7 +3,7 @@
  * (docs/v3/ARCHITECTURE.md section 1). Types only, no value symbols. Pinned by
  * `check-contract-frozen`; a change needs a `chore: contract amendment` commit.
  */
-import type { FC, ReactElement, ReactNode } from 'react'
+import type { ComponentProps, FC, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import type { FocusSource } from './focus-store'
 
 /** Closed tone vocabulary shared by `Status`, `MeterZone` and the composites. */
@@ -274,6 +274,36 @@ export type VirtualLike = (props: {
   overscan?: number
   children(items: readonly VirtualItem[], totalSize: number): ReactNode
 }) => ReactElement | null
+
+/** Attributes the table puts on the `<table>` or `<tbody>` its virtual port renders. */
+export type TableVirtualElementProps<E extends 'table' | 'tbody'> = Omit<
+  ComponentProps<E>,
+  'className' | 'ref' | 'children'
+> & {
+  [name: `data-${string}`]: string | undefined
+  className?: string
+}
+
+/**
+ * What `DataTable virtual` calls: the table as its rows' scroller (`spacer: 'tr'` with the head and
+ * the element attributes), and a board column as a plain list, which passes none of those. A
+ * component that renders rows only drops the table's head, so pass `VirtualList` or a wrapper that
+ * forwards every prop to it.
+ */
+export type TableVirtualLike = (
+  props: Parameters<VirtualLike>[0] & {
+    className?: string
+    spacer?: 'tr'
+    columns?: number
+    head?: ReactNode
+    tableProps?: TableVirtualElementProps<'table'>
+    bodyProps?: TableVirtualElementProps<'tbody'>
+    role?: 'region'
+    'aria-label'?: string
+    tabIndex?: 0
+    onKeyDown?(event: KeyboardEvent<HTMLElement>): void
+  },
+) => ReactElement | null
 
 /** The data a drag carries and a drop target names: flat, so it survives any engine. */
 export type DragData = Readonly<Record<string, string | number>>
