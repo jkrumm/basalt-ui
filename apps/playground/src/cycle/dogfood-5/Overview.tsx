@@ -85,7 +85,7 @@ function StatRow({ phase }: { phase: Phase }): ReactElement {
             phase={phase}
             chart={(box) => (
               <Sparkline
-                label={`${stat.title}, ${values.length} samples, latest ${values.at(-1) ?? 0}`}
+                sentence={`${stat.title}, ${values.length} samples, latest ${values.at(-1) ?? 0}`}
                 points={values}
                 height={box.height}
                 form="area"

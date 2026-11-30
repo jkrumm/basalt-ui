@@ -46,7 +46,7 @@ export function FrictionPanel({
         render: (_v, r) => (
           <span className="flex items-center gap-2">
             <Meter
-              label={`${r.name} change`}
+              sentence={`${r.name} change`}
               value={Math.abs(r.change)}
               max={rise}
               tone={meterTone(r, data?.reasons[0]?.id)}

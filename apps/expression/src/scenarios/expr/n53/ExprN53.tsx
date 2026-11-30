@@ -93,7 +93,7 @@ export function ExprN53Scenario({ shotState, fixture }: ScenarioProps) {
           value={hasRows ? s.done : null}
           unit={`of ${s.total}`}
           meter={{
-            label: 'Done',
+            sentence: 'Done',
             value: hasRows ? s.done : null,
             max: Math.max(1, s.total),
             format: (v) => f.percent(v / Math.max(1, s.total), { maximumFractionDigits: 0 }),

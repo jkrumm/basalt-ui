@@ -266,7 +266,7 @@ function FleetTrend({
       points={series}
       height={height}
       format={formatPercent}
-      label="Fleet mean, oldest first"
+      sentence="Fleet mean, oldest first"
     />
   )
 }
@@ -328,7 +328,7 @@ export function ExprN69Scenario({ shotState, fixture }: ScenarioProps) {
             label: !ready ? '' : next === undefined ? 'None open' : MODE_LABEL[next.mode],
           }}
           meter={{
-            label: 'Seats open',
+            sentence: 'Seats open',
             value: next === undefined ? null : next.seatCap - next.seatsTaken,
             max: SEAT_CAP,
             format: (n) => `${n} free`,
@@ -343,7 +343,7 @@ export function ExprN69Scenario({ shotState, fixture }: ScenarioProps) {
           sub={fills === undefined ? '' : stamp(fills.fullAt ?? NOW)}
           subMono
           meter={{
-            label: 'Projected use',
+            sentence: 'Projected use',
             value: fills === undefined ? null : (fills.projectedAtReset ?? 100),
             max: 120,
             zones: [

@@ -99,14 +99,8 @@ export function ExprN13Scenario({ shotState, fixture }: ScenarioProps) {
       c.spark('trend', {
         header: '12 months',
         priority: 3,
-        label: 'Cost per month, December to November',
-        render: (r, box) => (
-          <Sparkline
-            points={r.monthly}
-            height={box.height}
-            label={`${r.payee}, cost per month, December to November`}
-          />
-        ),
+        points: (r) => r.monthly,
+        sentence: (r) => `${r.payee}, cost per month, December to November`,
       }),
     ],
     data: rows,
@@ -144,7 +138,7 @@ export function ExprN13Scenario({ shotState, fixture }: ScenarioProps) {
                 <Sparkline
                   points={totals}
                   height={box.height}
-                  label="Total cost per month, December to November"
+                  sentence="Total cost per month, December to November"
                   axisLabels={[MONTHS[0], MONTHS[6], MONTHS[11]]}
                   format={(v) => money(v, 0)}
                 />

@@ -147,7 +147,7 @@ export function ExprN98Scenario({ shotState, fixture }: ScenarioProps) {
               height={40}
               chart={() => (
                 <Meter
-                  label="Unpriced spend against planned spend"
+                  sentence="Unpriced spend against planned spend"
                   value={summary.hidden}
                   max={summary.estimated}
                   format={(v) => f.percent(v / summary.estimated)}

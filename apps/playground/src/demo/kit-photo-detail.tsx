@@ -36,7 +36,7 @@ export function PhotoDetail({ photo }: { photo: Photo }): ReactElement {
             points={photo.perDay}
             height={box.height}
             axisLabels={VIEW_DAYS}
-            label={`Views per day of ${photo.title}, 14 days`}
+            sentence={`Views per day of ${photo.title}, 14 days`}
           />
         )}
       />

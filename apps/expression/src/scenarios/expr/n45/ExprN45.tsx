@@ -3,7 +3,7 @@ import { useFormat } from 'basalt-ui'
 import { DataPanel } from 'basalt-ui/cards'
 import type { Empty, Phase, Verdict } from 'basalt-ui/cards'
 import type { LegendEntry } from 'basalt-ui/charts'
-import { CartesianChart, ChartCard, Sparkline, chartLabels, useChartFocus } from 'basalt-ui/charts'
+import { CartesianChart, ChartCard, chartLabels, useChartFocus } from 'basalt-ui/charts'
 import { CardGrid, Page, PageBar } from 'basalt-ui/page'
 import { DataTable, col, useDataTable } from 'basalt-ui/table'
 import { BASALT, alpha } from 'basalt-ui/tokens'
@@ -35,30 +35,18 @@ const COLUMNS = [
   c.number('restarts', { header: 'Restarts, 7 days', priority: 1 }),
   c.spark('perDay', {
     header: 'Per day',
-    label: 'Restarts per day, last 7 days',
     priority: 3,
-    render: (r, box) => (
-      <Sparkline label={`${r.name}: restarts per day`} points={r.perDay} height={box.height} />
-    ),
+    points: (r) => r.perDay,
+    sentence: (r) => `${r.name}: restarts per day, last 7 days`,
   }),
   c.meter('peakPct', { header: 'Peak memory, % of limit', max: 100, priority: 1 }),
   c.spark('memory', {
     header: 'Memory, 24 h',
-    label: 'Memory in use over the last 24 hours',
     priority: 3,
-    render: (r, box) =>
-      r.limitMiB === null ? (
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {Math.round(r.usedMiB)} MiB, no limit
-        </span>
-      ) : (
-        <Sparkline
-          label={`${r.name}: memory in percent of its limit`}
-          points={r.pct}
-          height={box.height}
-          reference={{ min: NEAR, max: 100 }}
-        />
-      ),
+    // a container with no limit has no share of one, so its cell is the dash
+    points: (r) => (r.limitMiB === null ? [] : r.pct),
+    reference: { min: NEAR, max: 100 },
+    sentence: (r) => `${r.name}: memory in percent of its limit over the last 24 hours`,
   }),
   c.relativeTime('lastRestart', { header: 'Last restart', priority: 3 }),
 ]

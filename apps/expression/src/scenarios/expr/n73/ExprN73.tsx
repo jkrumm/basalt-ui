@@ -150,7 +150,7 @@ export function ExprN73Scenario({ shotState, fixture }: ScenarioProps) {
                   { label: 'Limit', value: slipCap },
                 ]}
                 meter={{
-                  label: 'Share of learned',
+                  sentence: 'Share of learned',
                   value: share,
                   max: 40,
                   zones: [
@@ -175,7 +175,7 @@ export function ExprN73Scenario({ shotState, fixture }: ScenarioProps) {
                 // cycle-expression-15: the lint does not know StatCell's 28 px chart slot (StatCard's is allowed)
                 <Sparkline
                   height={box.height}
-                  label="Sessions per day, last eight weeks"
+                  sentence="Sessions per day, last eight weeks"
                   points={daily}
                 />
               )}

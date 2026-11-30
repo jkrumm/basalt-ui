@@ -105,7 +105,7 @@ export function ExprN84Scenario({ shotState, fixture }: ScenarioProps) {
   const meterFor = (label: string, total: number) => {
     const max = Math.max(CAP * 1.2, total * 1.1)
     return {
-      label,
+      sentence: label,
       value: ready ? total : null,
       max,
       zones: [

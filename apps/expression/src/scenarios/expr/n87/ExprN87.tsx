@@ -140,7 +140,7 @@ export function ExprN87Scenario({ shotState, fixture }: ScenarioProps): ReactEle
               : { tone: 'warn', label: 'Not safe to wipe' }
           }
           meter={{
-            label: 'Backed up',
+            sentence: 'Backed up',
             value: lib.finals - unsynced,
             max: Math.max(lib.finals, 1),
             format: (v) => `${f.number(v)} of ${f.number(lib.finals)} backed up`,
@@ -184,7 +184,7 @@ export function ExprN87Scenario({ shotState, fixture }: ScenarioProps): ReactEle
               : { tone: 'warn', label: 'Need repair' }
           }
           meter={{
-            label: 'Listed',
+            sentence: 'Listed',
             value: listed,
             max: Math.max(lib.unreadable, 1),
             format: (v) => `${f.number(v)} of ${f.number(lib.unreadable)} listed`,

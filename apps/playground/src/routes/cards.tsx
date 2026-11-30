@@ -34,7 +34,7 @@ const fleet = (
           points={HEALTHY}
           height={box.height}
           reference={6}
-          label="Healthy services per day"
+          sentence="Healthy services per day"
         />
       )}
     />
@@ -43,7 +43,7 @@ const fleet = (
       title="Deploys"
       value={164}
       delta={{ value: '+12%', polarity: 'up-good', label: BASE }}
-      chart={(box) => <Sparkline points={DEPLOYS} height={box.height} label="Deploys per day" />}
+      chart={(box) => <Sparkline points={DEPLOYS} height={box.height} sentence="Deploys per day" />}
     />
     <StatCell
       icon={AlertGlyph}
@@ -56,7 +56,7 @@ const fleet = (
           points={FAILURE}
           height={box.height}
           reference={10}
-          label="Failure rate per day, target 10 %"
+          sentence="Failure rate per day, target 10 %"
         />
       )}
     />
@@ -67,7 +67,7 @@ const fleet = (
       unit="s"
       delta={{ value: '-14 s', polarity: 'up-bad', label: BASE }}
       chart={(box) => (
-        <Sparkline points={MEDIAN} height={box.height} label="Median deploy duration per day" />
+        <Sparkline points={MEDIAN} height={box.height} sentence="Median deploy duration per day" />
       )}
     />
   </StatGroup>
@@ -90,7 +90,7 @@ function ShippedTrend({ height }: { height: number | 'fill' }): ReactElement {
       points={PER_DAY}
       height={height}
       axisLabels={X_LABELS}
-      label={`Shipped per day, ${PER_DAY.length} days`}
+      sentence={`Shipped per day, ${PER_DAY.length} days`}
     />
   )
 }

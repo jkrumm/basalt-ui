@@ -84,7 +84,7 @@ function PairRow({ pair }: { pair: Pair }): ReactElement {
         <p className="m-0 min-h-7 text-xs text-muted-foreground">{pair.gap}</p>
       ) : (
         <Meter
-          label={pair.name}
+          sentence={pair.name}
           value={pair.ratio}
           min={min}
           max={max}

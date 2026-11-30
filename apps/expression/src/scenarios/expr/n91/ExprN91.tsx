@@ -210,7 +210,11 @@ export function ExprN91Scenario({ shotState, fixture }: ScenarioProps) {
               : HELD
           }
           chart={(box) => (
-            <Sparkline points={spark} height={box.height} label="Running total enriched each day" />
+            <Sparkline
+              points={spark}
+              height={box.height}
+              sentence="Running total enriched each day"
+            />
           )}
           rows={[
             { label: KIND_LABEL.waiting, value: ready ? lib.waiting : '' },
@@ -237,7 +241,7 @@ export function ExprN91Scenario({ shotState, fixture }: ScenarioProps) {
               points={failedPerDay}
               cap={failureCap(failedPerDay)}
               height={box.height}
-              label="Failures each day"
+              sentence="Failures each day"
             />
           )}
           rows={[
@@ -261,7 +265,7 @@ export function ExprN91Scenario({ shotState, fixture }: ScenarioProps) {
               : HELD
           }
           meter={{
-            label: 'Pass progress by cost',
+            sentence: 'Pass progress by cost',
             value: ready && billed !== null ? lib.spent : null,
             max: ready && billed !== null ? lib.spent + billed : 1,
             format: usd,

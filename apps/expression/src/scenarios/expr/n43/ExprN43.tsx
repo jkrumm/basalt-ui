@@ -143,7 +143,7 @@ export function ExprN43Scenario({ shotState, fixture }: ScenarioProps) {
                   <Sparkline
                     height={box.height}
                     points={perDay}
-                    label="Specs and Reports that came in per day over 14 days"
+                    sentence="Specs and Reports that came in per day over 14 days"
                   />
                 )}
                 axisLabels={['14 days ago', '7 days ago', 'Today']}

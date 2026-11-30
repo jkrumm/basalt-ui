@@ -15,7 +15,7 @@ export function Demo(): ReactElement {
             points={WEEK}
             height={box.height}
             reference={6}
-            label="Healthy services per day"
+            sentence="Healthy services per day"
           />
         )}
       />

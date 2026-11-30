@@ -82,7 +82,7 @@ export function ExprC12Scenario({ shotState, fixture }: ScenarioProps) {
             sub={ready && share > 0 ? `${models[0]?.name} is ${f.percent(share)} of it` : undefined}
             chart={() => (
               <Meter
-                label="Spend this week against the weekly budget"
+                sentence="Spend this week against the weekly budget"
                 value={spend.weekTotal}
                 max={meterMax}
                 format={usd}

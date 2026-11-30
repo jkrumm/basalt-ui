@@ -49,7 +49,7 @@ function StatStatesRoute(): ReactElement {
           title="Downstream"
           value={first === undefined ? null : Math.round(first.down * 10) / 10}
           unit="Mbit/s"
-          meter={{ label: 'Downstream', value: first?.down ?? null, max: 100 }}
+          meter={{ sentence: 'Downstream', value: first?.down ?? null, max: 100 }}
           phase={readings}
           empty={NONE}
         />

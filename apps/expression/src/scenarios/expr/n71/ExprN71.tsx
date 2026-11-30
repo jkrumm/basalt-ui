@@ -190,7 +190,7 @@ export function ExprN71Scenario({ shotState, fixture }: ScenarioProps) {
                 height={17}
                 chart={() => (
                   <Meter
-                    label="Progress to target"
+                    sentence="Progress to target"
                     value={view.rate}
                     max={meterMax}
                     // cycle-expression-15: Meter always prints its value beside the verdict word, and the figure above already says it

@@ -13,7 +13,7 @@ export function Demo(): ReactElement {
         delta={{ value: '-1', polarity: 'up-good' }}
         status={{ tone: 'warn', label: '1 degraded' }}
         chart={(box) => (
-          <Sparkline points={WEEK} height={box.height} label="Healthy services per day" />
+          <Sparkline points={WEEK} height={box.height} sentence="Healthy services per day" />
         )}
         axisLabels={['Fri', 'Mon', 'Thu']}
         footer={[

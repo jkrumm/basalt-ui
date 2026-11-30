@@ -6,7 +6,7 @@ export function Demo(): ReactElement {
     <div className="flex max-w-xs flex-col gap-4">
       <Progress aria-label="Import progress" value={64} />
       <Progress aria-label="Upload in progress" value={null} />
-      <Ring aria-label="Weekly goal" value={42.5} />
+      <Ring sentence="Weekly goal" value={42.5} />
     </div>
   )
 }

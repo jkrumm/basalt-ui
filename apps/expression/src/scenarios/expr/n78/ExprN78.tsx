@@ -131,7 +131,7 @@ export function ExprN78Scenario({ shotState, fixture }: ScenarioProps) {
                 }
           }
           chart={(box) => (
-            <Sparkline points={perDay} height={box.height} label="Trend, all addresses" />
+            <Sparkline points={perDay} height={box.height} sentence="Trend, all addresses" />
           )}
           rows={[
             { label: 'In', value: f.number(sum(rows, (r) => r.in30)) },
