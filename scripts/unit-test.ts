@@ -13,7 +13,8 @@
  * A failed run stops: no further process starts and the running ones end (a slot minute spent on a run that already
  * failed is lost either way), and the files of the failed process are remembered in node_modules/.cache, so the next
  * run starts with them, a fix is proven in seconds before the rest runs, and a green run clears the memory. The
- * passing run is unchanged: every file runs in the same processes.
+ * passing run is unchanged: every file runs in the same processes. '--keep-going' runs every process whatever
+ * fails and still exits 1: the newest-peers job, whose red run is the report, so it names every break at once.
  *
  * 'bun scripts/unit-test.ts --changed [--base <ref>]' (`make test-fast`, the unit step of `make check-fast`) runs the
  * files the branch's changes reach instead of the suite: the always-on files of scripts/unit-select.ts whole, every
@@ -156,6 +157,8 @@ const killed = new Set<ReturnType<typeof Bun.spawn>>()
 const failedFiles: string[] = []
 let stopped = false
 
+const keepGoing = process.argv.includes('--keep-going')
+
 /** The first failure ends the run: the processes still running are killed, none starts. */
 function stop(): void {
   stopped = true
@@ -229,7 +232,7 @@ await new Promise<void>((done) => {
         if (!ok) {
           failed++
           failedFiles.push(...entry.group)
-          stop()
+          if (!keepGoing) stop()
         }
         fill()
       })
@@ -242,8 +245,9 @@ await new Promise<void>((done) => {
 if (failed > 0) {
   mkdirSync('node_modules/.cache', { recursive: true })
   writeFileSync(MEMORY, JSON.stringify(failedFiles))
+  const reach = keepGoing ? 'every process ran' : 'the run stopped there'
   console.error(
-    `\nunit-test: ${failed} of ${groups.length} processes failed; the run stopped there, and the next one starts with these files`,
+    `\nunit-test: ${failed} of ${groups.length} processes failed; ${reach}, and the next one starts with these files`,
   )
   process.exit(1)
 }
