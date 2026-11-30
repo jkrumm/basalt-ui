@@ -283,6 +283,35 @@ describe('views as tabs', () => {
     expect(search().get('view')).toBeNull()
   })
 
+  test('Copy link writes on plain http, from the tab menu and the view panel', async () => {
+    const copied: string[] = []
+    const secure = Object.getOwnPropertyDescriptor(window, 'isSecureContext')
+    const exec = Object.getOwnPropertyDescriptor(document, 'execCommand')
+    Object.defineProperty(window, 'isSecureContext', { value: false, configurable: true })
+    Object.defineProperty(document, 'execCommand', {
+      value: () => {
+        copied.push(document.querySelector<HTMLTextAreaElement>('body > textarea')?.value ?? '')
+        return true
+      },
+      configurable: true,
+    })
+    try {
+      viewsStore('v').set(saveView([], 'Open', state({ filters: [OPEN] })).views)
+      render(<Subject />)
+      await click(tab(/^Open/))
+      await menu('Open', 'Copy link')
+      await click(screen.getByRole('button', { name: 'Edit view' }))
+      await click(within(panel()).getByRole('button', { name: 'Copy link' }))
+      expect(copied).toHaveLength(2)
+      for (const link of copied) expect(link).toContain('view=open')
+    } finally {
+      if (secure === undefined) Reflect.deleteProperty(window, 'isSecureContext')
+      else Object.defineProperty(window, 'isSecureContext', secure)
+      if (exec === undefined) Reflect.deleteProperty(document, 'execCommand')
+      else Object.defineProperty(document, 'execCommand', exec)
+    }
+  })
+
   test('rename, duplicate, reorder and delete from the tab menu, each kept on the device', async () => {
     viewsStore('v').set(
       saveView(saveView([], 'Open', state({ filters: [OPEN] })).views, 'Done', state({})).views,
