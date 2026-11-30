@@ -16,13 +16,7 @@ import type {
   HeadControls,
   LegendEntry,
 } from '../core/phase'
-import type {
-  BoxSlot,
-  Phase,
-  QueryStateLike,
-  Tone,
-  Verdict,
-} from '../core/ports'
+import type { BoxSlot, Phase, QueryStateLike, Tone, Verdict } from '../core/ports'
 import type { KeyboardEvent, PointerEvent, ReactElement } from 'react'
 import type { ChartMarks } from './types'
 
