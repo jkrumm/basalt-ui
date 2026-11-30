@@ -3,7 +3,6 @@ import './index.css'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { createQueryClient } from 'basalt-ui/data'
-import { IntlScope } from 'basalt-ui'
 import { BasaltProvider, routerDefaults } from 'basalt-ui/router'
 import { LucideProvider } from 'lucide-react'
 import { StrictMode } from 'react'
@@ -42,12 +41,10 @@ if (!root) throw new Error('root element not found')
 
 createRoot(root).render(
   <StrictMode>
-    <BasaltProvider link={defaults.link} locale={PAGE_FORMAT.locale}>
-      <IntlScope {...PAGE_FORMAT}>
-        <LucideProvider size={16} strokeWidth={1.5} absoluteStrokeWidth>
-          <RouterProvider router={router} />
-        </LucideProvider>
-      </IntlScope>
+    <BasaltProvider link={defaults.link} {...PAGE_FORMAT}>
+      <LucideProvider size={16} strokeWidth={1.5} absoluteStrokeWidth>
+        <RouterProvider router={router} />
+      </LucideProvider>
     </BasaltProvider>
   </StrictMode>,
 )
