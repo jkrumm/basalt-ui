@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { EmptyState, Facts, Page, PageBar, PropertyList, Section, SplitPage } from 'basalt-ui/page'
+import { Facts, Page, PageBar, PropertyList, Section, SplitPage } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
+import { DataPanel } from 'basalt-ui/cards'
+import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { TREE_DEFAULTS, Tree, treePrefs } from 'basalt-ui/ui/tree'
 import type { TreeMenuEntry } from 'basalt-ui/ui/tree'
 import { Archive, Building2, Globe, MapPin } from 'lucide-react'
@@ -100,6 +102,48 @@ function find(nodes: readonly Node[], id: string): Node | undefined {
   return undefined
 }
 
+/** Every group id: the record page opens the whole tree. */
+const groupIds = (nodes: readonly Node[]): string[] =>
+  nodes.flatMap((node) => (node.kind === 'account' ? [] : [node.id, ...groupIds(node.children)]))
+
+type Attention = Account & { country: string }
+
+/** The accounts due for renewal or at risk, with the country they sit in. */
+const needingAttention = (nodes: readonly Node[], country = ''): Attention[] =>
+  nodes.flatMap((node) => {
+    if (node.kind !== 'account')
+      return needingAttention(node.children, node.kind === 'country' ? node.name : country)
+    return node.health === 'healthy' ? [] : [{ ...node, country }]
+  })
+
+const c = col<Attention>()
+
+/** The answer at rest: who needs a call this week. */
+function Attention({ accounts }: { accounts: readonly Node[] }): ReactElement {
+  const t = useDataTable({
+    id: 'kit-tree-record-attention',
+    label: 'Accounts needing attention',
+    columns: [
+      c.entity('name', { header: 'Account', sub: (row) => row.country }),
+      c.text('plan', { header: 'Plan' }),
+      c.text('owner', { header: 'Owner' }),
+      c.number('seats', { header: 'Seats' }),
+    ],
+    data: needingAttention(accounts),
+    getRowId: (row) => row.id,
+    mode: { kind: 'client' },
+  })
+  const rows = needingAttention(accounts)
+  return (
+    <DataPanel
+      title="Needs attention"
+      subtitle="Accounts due for renewal or at risk, with who owns the call"
+      bodySize={{ rows: rows.length + 1 }}
+      body={() => <DataTable table={t} />}
+    />
+  )
+}
+
 const update = (nodes: readonly Node[], id: string, patch: Partial<Account>): Node[] =>
   nodes.map((node) => {
     if (node.kind === 'account') return node.id === id ? { ...node, ...patch } : node
@@ -145,31 +189,37 @@ function TreeRecordRoute(): ReactElement {
         backLabel="Accounts"
         resize={{ id: 'kit-tree-record', initial: 320 }}
         list={() => (
-          <Tree
-            label="Accounts by region"
-            items={accounts}
-            itemLabel={(a) => a.name}
-            itemChildren={(a) => (a.kind === 'account' ? undefined : a.children)}
-            icon={(a) => (a.kind === 'region' ? Globe : a.kind === 'country' ? MapPin : Building2)}
-            badge={(a) =>
-              a.kind === 'account'
-                ? archived.has(a.id)
-                  ? { label: 'Archived', tone: 'neutral' }
-                  : HEALTH_BADGE[a.health]
-                : { count: accountsIn(a) }
-            }
-            actions={actions}
-            active={open === '' ? undefined : open}
-            onActiveChange={setOpen}
-            defaultExpanded={['europe', 'germany']}
-            prefs={accountPrefs}
-            icons={{ building: Building2, globe: Globe, pin: MapPin, archive: Archive }}
-            edit={{ rename: (a, name) => setAccounts((all) => update(all, a.id, { name })) }}
-          />
+          <div data-shot="accounts-tree" className="h-full min-h-0">
+            <Tree
+              label="Accounts by region"
+              items={accounts}
+              itemLabel={(a) => a.name}
+              itemChildren={(a) => (a.kind === 'account' ? undefined : a.children)}
+              icon={(a) =>
+                a.kind === 'region' ? Globe : a.kind === 'country' ? MapPin : Building2
+              }
+              badge={(a) =>
+                a.kind === 'account'
+                  ? archived.has(a.id)
+                    ? { label: 'Archived', tone: 'neutral' }
+                    : HEALTH_BADGE[a.health]
+                  : { count: accountsIn(a) }
+              }
+              actions={actions}
+              active={open === '' ? undefined : open}
+              onActiveChange={setOpen}
+              defaultExpanded={groupIds(SEED)}
+              prefs={accountPrefs}
+              icons={{ building: Building2, globe: Globe, pin: MapPin, archive: Archive }}
+              edit={{ rename: (a, name) => setAccounts((all) => update(all, a.id, { name })) }}
+            />
+          </div>
         )}
         detail={() =>
           account === undefined ? (
-            <EmptyState cause="Open an account to see and edit its record." tier="section" />
+            <div data-shot="attention" data-shot-absent="rest">
+              <Attention accounts={accounts} />
+            </div>
           ) : (
             <Section title={account.name}>
               <PropertyList

@@ -96,10 +96,10 @@ export const countNodes = (nodes: readonly FileNode[]): number =>
 const LETTER: Readonly<
   Record<FileStatus, { label: string; tone: 'warn' | 'good' | 'info' | 'bad' }>
 > = {
-  modified: { label: 'M', tone: 'warn' },
-  added: { label: 'A', tone: 'good' },
-  untracked: { label: 'U', tone: 'info' },
-  deleted: { label: 'D', tone: 'bad' },
+  modified: { label: 'Modified', tone: 'warn' },
+  added: { label: 'Added', tone: 'good' },
+  untracked: { label: 'Untracked', tone: 'info' },
+  deleted: { label: 'Deleted', tone: 'bad' },
 }
 
 /** Changed files below each folder, counted once per edit of the tree. */
@@ -115,14 +115,15 @@ export function changeCounts(nodes: readonly FileNode[]): ReadonlyMap<string, nu
   return counts
 }
 
-/** A file's status letter, or a folder's count of changed files below it. */
+/** A file's status word, or a folder's count of changed files below it, named for the reader. */
 export function badgeOf(
   node: FileNode,
   counts: ReadonlyMap<string, number>,
 ): TreeBadge | undefined {
   if (node.status !== undefined) return LETTER[node.status]
   const count = counts.get(node.id)
-  return count === undefined ? undefined : { count }
+  if (count === undefined) return undefined
+  return { count, label: count === 1 ? '1 changed file' : `${count} changed files` }
 }
 
 const mapTree = (nodes: readonly FileNode[], fn: (node: FileNode) => FileNode | null): FileNode[] =>
