@@ -28,7 +28,7 @@ function Group({ variant, state }: { variant: 'strip' | 'cards'; state: string }
           value={none ? null : 17}
           sub="of 40"
           meter={{
-            label: 'Done',
+            sentence: 'Done',
             value: none ? null : 17,
             max: 40,
             format: (v) => `${Math.round((v / 40) * 100)}%`,

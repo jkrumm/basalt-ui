@@ -4,7 +4,7 @@
  * polarity (concept section 5); alignment, numerals and wrapping are attributes the parts put on
  * the cell (`cellAttributes`), so a renderer draws content only.
  */
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../core/cn'
 import type { CalendarDate, DateStyle, Format } from '../../core/format'
@@ -17,6 +17,7 @@ import { Avatar, AvatarStack } from '../../ui/avatar'
 import type { AvatarEntry } from '../../ui/avatar'
 import { DeltaBadge } from '../../ui/badge'
 import { Meter } from '../../ui/meter'
+import type { MeterPart } from '../../ui/meter'
 import { Status } from '../../ui/status'
 import { dayOf } from './filters'
 import type { Align, KindSpec, Numerals } from './kinds-spec'
@@ -357,27 +358,41 @@ export function MeterCell({
   max,
   write,
   tone,
+  target,
+  sentence,
+  fixed = false,
 }: {
   label: string
   value: number
   max: number
   /** How the readout writes the value: a fraction column writes `455/472`. */
-  write?: ((value: number) => string) | undefined
+  write: (value: number) => string
   /** The fill's tone; the meter's neutral when absent. */
   tone?: Tone | undefined
+  /** The row's target, a tick on the track. */
+  target?: number | undefined
+  /** The mark's name; default the column and the value, and the target where there is one. */
+  sentence?: string | undefined
+  /** The readout keeps one width down the column, so every track ends at one x. */
+  fixed?: boolean
 }): ReactNode {
-  // A table cell holds one text line: the bar and its value sit side by side on that line, not stacked.
-  // A written readout (a fraction) keeps one width down the column, so every track ends at one x.
+  const named =
+    target === undefined
+      ? `${label}: ${write(value)}`
+      : `${label}: ${write(value)} against a target of ${write(target)}`
+  // A table cell holds one text line: the bar and its value sit side by side on that line.
   return (
     <Meter
-      label={label}
+      sentence={sentence ?? named}
       value={value}
       max={max}
-      {...(write !== undefined && { format: write })}
+      layout="inline"
+      format={write}
+      {...(target !== undefined && { target })}
       {...(tone !== undefined && { tone })}
       className={cn(
-        'flex-row items-center gap-2 [&>div:first-child]:min-w-6 [&>div:first-child]:flex-1 [&_[data-readout]]:contents [&_[data-readout]>span:empty]:hidden [&_[data-readout]>span:last-child]:shrink-0 [&_[data-readout]>span:last-child]:whitespace-nowrap',
-        write !== undefined && '[&_[data-readout]>span:last-child]:min-w-12',
+        'flex-nowrap',
+        fixed && '[&_[data-readout]]:min-w-12 [&_[data-readout]]:justify-end',
       )}
     />
   )
@@ -797,59 +812,45 @@ const TONE_DOT: Readonly<Record<Tone, string>> = {
   neutral: 'border-[1.5px] border-muted-foreground',
 }
 
-const share = (part: number, whole: number): string =>
-  `${Math.min(100, Math.max(0, (part / whole) * 100))}%`
-
-/** One toned part of a stacked meter, as the cell draws it. */
-export type MeterPart = { label: string; value: number; tone: Tone }
-
 /**
- * Several toned parts on one track and their total beside it, all on the track's scale (`max`,
- * or the total when it is larger). The parts are named in order with their counts for assistive
- * tech and on hover; a part of zero draws nothing.
+ * Several toned parts on one track and their total beside it, all on the track's scale (`max`, or
+ * the total when it is larger). The parts are named in order with their counts in the mark's name;
+ * a part of zero draws nothing.
  */
-export function StackedMeterCell({
+export function PartsCell({
   label,
   parts,
   total,
   max,
   format,
+  sentence,
+  common,
 }: {
   label: string
   parts: readonly MeterPart[]
   total: number
   max: number
-  format: Format
+  format: (value: number) => string
+  sentence?: string | undefined
+  common?: Tone | undefined
 }): ReactNode {
   const drawn = parts.filter((part) => part.value > 0)
-  const scale = Math.max(max, total, 1)
-  const named = drawn.map((part) => `${part.label} ${format.number(part.value)}`).join(', ')
-  const head = `${label}: ${format.number(total)}`
-  const said = named === '' ? head : `${head}; ${named}`
+  const named = drawn.map((part) => `${part.label} ${format(part.value)}`).join(', ')
+  const head = `${label}: ${format(total)}`
   return (
-    <span data-slot="table-meter-stack" title={said} className="flex min-w-0 items-center gap-2">
-      <span
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the track of toned parts is one image to assistive tech, and an <img> holds no children
-        role="img"
-        aria-label={head}
-        className="flex h-2 min-w-0 flex-1 gap-px overflow-hidden rounded-full bg-selected"
-      >
-        {drawn.map((part) => (
-          <span
-            key={part.label}
-            data-part={part.label}
-            data-tone={part.tone}
-            style={{ '--part': share(part.value, scale) } as CSSProperties}
-            className={cn('h-full w-(--part) shrink-0', TONE_FILL[part.tone])}
-          />
-        ))}
-      </span>
-      <span aria-hidden="true" className="min-w-6 shrink-0 text-end tabular-nums">
-        {format.number(total)}
-      </span>
-      {/* the parts in words: heard after the total, and read on the phone card beside the track */}
+    <span data-slot="table-meter-stack" className="flex min-w-0 items-center gap-2">
+      <Meter
+        sentence={sentence ?? (named === '' ? head : `${head}; ${named}`)}
+        parts={drawn}
+        max={Math.max(max, total, 1)}
+        format={format}
+        caption={format(total)}
+        layout="inline"
+        {...(common !== undefined && { common })}
+      />
+      {/* the parts in words, which the mark's name already says: read on the phone field beside it */}
       {named !== '' && (
-        <span data-slot="table-meter-parts" className="sr-only">
+        <span data-slot="table-meter-parts" aria-hidden="true" className="sr-only">
           {named}
         </span>
       )}
@@ -1085,18 +1086,47 @@ export function WithAge({
   )
 }
 
-/** A spark and its total beside it: the line takes the room, the figure keeps its own. */
-export function SparkTotalCell({
-  spark,
+/** The figure beside a spark: its total, its change, or both. */
+export function SparkBeside({
   total,
+  delta,
 }: {
-  spark: ReactNode
   total: ReactNode
+  delta: Delta | undefined
 }): ReactNode {
   return (
+    <span className="inline-flex items-center justify-end gap-1.5">
+      {total}
+      {delta !== undefined && <DeltaBadge value={delta.value} polarity={delta.polarity} />}
+    </span>
+  )
+}
+
+/**
+ * A row's spark with a figure beside it: the mark takes the room, the figure keeps its own. A walked
+ * strip keeps a fixed column for its reading, so a step never moves the marks.
+ */
+export function SparkCell({
+  walks,
+  beside,
+  mark,
+}: {
+  walks: boolean
+  beside: ReactNode | undefined
+  mark: (onRead: ((reading: string | null) => void) | undefined) => ReactNode
+}): ReactNode {
+  const [reading, setReading] = useState<string | null>(null)
+  const drawn = mark(walks ? setReading : undefined)
+  if (!walks && beside === undefined) return drawn
+  return (
     <span data-slot="table-spark-total" className="flex min-w-0 items-center gap-2">
-      <span className="min-w-0 flex-1">{spark}</span>
-      <span className="min-w-6 shrink-0 text-end tabular-nums">{total}</span>
+      <span className="min-w-0 flex-1">{drawn}</span>
+      <span
+        data-slot="table-spark-reading"
+        className={cn('shrink-0 text-end tabular-nums', walks ? 'w-28 truncate' : 'min-w-6')}
+      >
+        {reading ?? beside}
+      </span>
     </span>
   )
 }

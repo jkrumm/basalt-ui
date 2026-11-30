@@ -64,6 +64,8 @@ export type CellEnv = {
   zone?: string | undefined
   /** The box a `spark` draws in; the table owns its geometry. */
   box: Box
+  /** `false` outside the roving tab stop (every grid cell): a walked strip then leaves the Tab order. */
+  tabbable?: boolean | undefined
 }
 
 /** How a column sorts: a registered engine function, a comparator of two values, or not at all. */

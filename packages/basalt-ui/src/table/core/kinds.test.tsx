@@ -96,7 +96,7 @@ const ALL = () => [
   c.delta('change', { polarity: 'up-good' }),
   c.meter('load'),
   c.boolean('active'),
-  c.spark('trend', { label: 'Trend', render: () => 'spark' }),
+  c.spark('trend', { sentence: () => 'Trend', points: () => [1, 2] }),
   c.select('category', {
     label: (r) => `Category of ${r.name}`,
     options: ['Food'],
@@ -275,14 +275,16 @@ describe('kind cells', () => {
     expect(specOf(labelled).value({ ...ROW, state: 'Open' })).toBe('Open')
   })
 
-  test('entity links through href; spark and cell draw their own content', () => {
+  test('entity links through href; spark draws its data and cell its own content', () => {
     const link = cell(
       c.entity('name', { href: (r) => `https://example.com/p/${r.id}` }),
     ).querySelector('a')
     expect(link?.getAttribute('href')).toBe('https://example.com/p/r1')
-    expect(
-      cell(c.spark('trend', { label: 'Trend', render: (_r, box) => `h${box.height}` })).textContent,
-    ).toBe('h24')
+    const spark = cell(c.spark('trend', { sentence: () => 'Trend up', points: () => [1, 2] }))
+    expect(spark.querySelector('[data-slot="sparkline"]')?.getAttribute('aria-label')).toBe(
+      'Trend up',
+    )
+    expect(spark.querySelector<HTMLElement>('[data-slot="sparkline"]')?.style.height).toBe('24px')
     const own = c.cell('score', {
       value: (r) => r.count,
       text: (v) => `#${v}`,

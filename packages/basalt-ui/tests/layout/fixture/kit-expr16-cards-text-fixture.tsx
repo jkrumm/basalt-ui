@@ -24,7 +24,7 @@ function Fixture(): ReactElement {
           <StatCell
             title="Mailboxes syncing"
             value={4}
-            meter={{ label: 'Share', value: 4, max: 6 }}
+            meter={{ sentence: 'Share', value: 4, max: 6 }}
             rows={rows}
             phase={{ tag: 'error', message: 'Gateway timed out', retry }}
           />
