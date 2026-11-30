@@ -1,4 +1,4 @@
-import { Lozenge } from "basalt-ui/ui/badge";
+import { Badge } from "basalt-ui/ui/badge";
 import type { ReactElement } from "react";
 
 const MODE = {
@@ -11,8 +11,8 @@ const MODE = {
 export function ModeTag({ mode }: { mode: keyof typeof MODE }): ReactElement {
   const { tone, word, hint } = MODE[mode];
   return (
-    <Lozenge tone={tone} title={hint}>
+    <Badge tone={tone} title={hint}>
       {word}
-    </Lozenge>
+    </Badge>
   );
 }

@@ -2,7 +2,7 @@ import { navTarget } from 'basalt-ui/router'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { Page, Section } from 'basalt-ui/page'
 import { Avatar, AvatarStack } from 'basalt-ui/ui/avatar'
-import { Lozenge } from 'basalt-ui/ui/badge'
+import { Badge } from 'basalt-ui/ui/badge'
 import { Card } from 'basalt-ui/ui/card'
 import { EntityChip, EntityTitle } from 'basalt-ui/ui/entity'
 import { Building2, Users } from 'lucide-react'
@@ -109,8 +109,8 @@ function AvatarsRoute(): ReactElement {
               avatar={{ shape: 'object', icon: Building2 }}
               tags={
                 <>
-                  <Lozenge tone="good">Customer</Lozenge>
-                  <Lozenge tone="info">EMEA</Lozenge>
+                  <Badge tone="good">Customer</Badge>
+                  <Badge tone="info">EMEA</Badge>
                 </>
               }
             />
@@ -128,7 +128,7 @@ function AvatarsRoute(): ReactElement {
                 title="A company name too long for its column"
                 subtitle="a-very-long-domain-name.example.com"
                 avatar={{ shape: 'object' }}
-                tags={<Lozenge tone="warn">Lead</Lozenge>}
+                tags={<Badge tone="warn">Lead</Badge>}
               />
             </div>
           </div>

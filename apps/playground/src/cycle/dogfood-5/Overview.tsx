@@ -158,7 +158,7 @@ type IssueRow = OverviewIssue & { ref: string }
 const refOf = (issue: OverviewIssue): string => (issue.number === null ? '' : `#${issue.number}`)
 const ROWS: readonly IssueRow[] = OVERVIEW_ISSUES.map((i) => ({ ...i, ref: refOf(i) }))
 
-/** `LOZENGE_TONES`: decided here, never derived from the word. */
+/** `BADGE_TONES`: decided here, never derived from the word. */
 const STATE_TONE: Record<WorkState, 'warn' | 'accent' | 'neutral'> = {
   running: 'accent',
   paused: 'warn',

@@ -1,6 +1,6 @@
 import { BarList, StatCard } from 'basalt-ui/cards'
 import { Sparkline } from 'basalt-ui/charts'
-import { Lozenge } from 'basalt-ui/ui/badge'
+import { Badge } from 'basalt-ui/ui/badge'
 import { Meter } from 'basalt-ui/ui/meter'
 import type { ReactElement } from 'react'
 
@@ -17,9 +17,9 @@ const MODE = {
 export function ModeTag({ mode }: { mode: Mode }): ReactElement {
   const { tone, word, hint } = MODE[mode]
   return (
-    <Lozenge tone={tone} title={hint}>
+    <Badge tone={tone} title={hint}>
       {word}
-    </Lozenge>
+    </Badge>
   )
 }
 
