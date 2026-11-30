@@ -27,7 +27,7 @@ const BUILD_BUDGET_MS = 360_000
 let server: ReturnType<typeof Bun.serve> | undefined
 
 beforeAll(() => {
-  // `make check` builds the playground before the layout suite; a CI layout shard builds only the package.
+  // `make check` and a CI layout job build the playground before the layout suite; a run of this file alone may not have.
   if (!existsSync(join(DIST, 'index.html'))) {
     const build = Bun.spawnSync(['bun', '--filter', '@basalt-ui/playground', 'build'], {
       cwd: resolve(DIST, '../../..'),

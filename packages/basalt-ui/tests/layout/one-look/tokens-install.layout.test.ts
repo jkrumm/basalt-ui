@@ -86,10 +86,15 @@ afterAll(() => {
   for (const dir of scratch) rmSync(dir, { recursive: true, force: true })
 })
 
-/** Packs the working tree. `bun pm pack` runs `prepack` (the build), so the tarball is never stale. */
+/**
+ * Packs the working tree. `bun pm pack` runs `prepack` (the build), so the tarball is never stale. Not where
+ * shards run side by side (`BASALT_LAYOUT_PREPARED`, scripts/ci-lanes.ts): the build empties `dist` while another
+ * shard bundles from it, and the job built the package from this head just before.
+ */
 function pack(): string {
   const dir = mkTmp('pack')
-  must(['bun', 'pm', 'pack', '--destination', dir], PACKAGE_DIR)
+  const prepared = process.env['BASALT_LAYOUT_PREPARED'] === '1' ? ['--ignore-scripts'] : []
+  must(['bun', 'pm', 'pack', ...prepared, '--destination', dir], PACKAGE_DIR)
   const tgz = readdirSync(dir).find((f) => f.endsWith('.tgz'))
   if (!tgz) throw new Error('bun pm pack wrote no tarball')
   return join(dir, tgz)
