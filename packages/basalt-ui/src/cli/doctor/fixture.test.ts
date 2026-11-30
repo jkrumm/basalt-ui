@@ -73,9 +73,9 @@ const PEERS: Record<string, string> = {
   'react-dom': '19.3.0',
   tailwindcss: '4.3.5',
   '@base-ui/react': '1.9.0',
-  '@tanstack/react-router': '1.170.0',
+  '@tanstack/react-router': '1.170.19',
   '@tanstack/react-query': '5.104.0',
-  '@tanstack/react-hotkeys': '0.27.4',
+  '@tanstack/react-hotkeys': '0.27.5',
   '@atlaskit/pragmatic-drag-and-drop': '4.0.0',
   '@tailwindcss/vite': '4.3.5',
   '@tanstack/router-plugin': '1.168.40',
@@ -229,7 +229,7 @@ export function makeTree(profile: Profile = 'app', files: Patch = {}): string {
         jsPlugins: ['basalt-ui/lint', '@shadcn/lint'],
         settings: {
           'jsx-a11y': { components: a11yComponents(SLOTS) },
-          basalt: { pins: { oxlint: '1.93.0' } },
+          basalt: { pins: { oxlint: '1.95.0' } },
         },
       }),
     )
@@ -281,7 +281,7 @@ export function commitTree(dir: string): void {
 /** The doctor options a healthy tree needs: a lint runner that fires, oxlint at the pin, a base ref. */
 export const HEALTHY: DoctorOptions = {
   runLint: () => ['basalt/color-literal'],
-  installedOxlint: '1.93.0',
+  installedOxlint: '1.95.0',
   baseRef: 'HEAD',
 }
 

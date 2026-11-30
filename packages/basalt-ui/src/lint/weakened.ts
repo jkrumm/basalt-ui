@@ -18,7 +18,7 @@ import { generatedRouteTreeOption } from '../cli/router-wiring'
 import { parseJsonc } from '../cli/source-text'
 import { findBin } from './bin'
 import { findBlanketDisables } from './blanket-disable'
-import { isManagedRuleId } from './preset'
+import { managedSettings } from './preset'
 
 export type WeakenedStatus = 'passed' | 'failed' | 'skipped'
 
@@ -396,13 +396,7 @@ function managedHits(config: Config, file: string | null): string[] {
       tables.push([at(`overrides[${i}].rules`), isRecord(o) ? o['rules'] : undefined]),
     )
   }
-  return tables.flatMap(([where, rules]) =>
-    isRecord(rules)
-      ? Object.keys(rules)
-          .filter(isManagedRuleId)
-          .map((id) => `${id} in ${where}`)
-      : [],
-  )
+  return tables.flatMap(([where, rules]) => managedSettings(rules).map((id) => `${id} in ${where}`))
 }
 
 /** The managed ids a nested config sets; a file that does not parse is reported by its own check. */

@@ -163,44 +163,44 @@ bun run build   # tsup && tsc --emitDeclarationOnly && copy-assets && fix-esm-ex
 
 <!-- peers:begin -->
 
-| Peer                                | Class   | Range         | Reason                                                                                    |
-| ----------------------------------- | ------- | ------------- | ----------------------------------------------------------------------------------------- |
-| `@astrojs/react`                    | stable  | `^7.0.1`      | Astro integration used by the site profile; basalt reads no internals                     |
-| `@atlaskit/pragmatic-drag-and-drop` | stable  | `^4.0.0`      | public drag API only                                                                      |
-| `@axe-core/playwright`              | stable  | `^4.14.0`     | public test helper API                                                                    |
-| `@base-ui/react`                    | coupled | `~1.9.0`      | data attributes and slot structure that the primitives style                              |
-| `@shadcn/lint`                      | pinned  | `0.2.5`       | 0.x; a patch can add findings, and the preset names the rules                             |
-| `@shikijs/langs`                    | stable  | `^4.5.0`      | public grammar bundle                                                                     |
-| `@shikijs/themes`                   | stable  | `^4.5.0`      | public theme bundle                                                                       |
-| `@tailwindcss/vite`                 | stable  | `^4.3.5`      | public plugin API                                                                         |
-| `@tanstack/charts`                  | coupled | `~1.5.0`      | engine marks and scale internals under the chart kinds                                    |
-| `@tanstack/react-form`              | stable  | `^1.33.0`     | public API                                                                                |
-| `@tanstack/react-hotkeys`           | pinned  | `0.27.4`      | 0.x API, no stability promise                                                             |
-| `@tanstack/react-query`             | stable  | `^5.104.0`    | public API                                                                                |
-| `@tanstack/react-router`            | stable  | `^1.170.0`    | public API                                                                                |
-| `@tanstack/react-router-devtools`   | stable  | `^1.166.13`   | dev panel, public API                                                                     |
-| `@tanstack/react-table`             | coupled | `~9.3.1`      | row model and column internals under `DataTable`                                          |
-| `@tanstack/react-virtual`           | stable  | `>=3.14.0 <4` | public API; the range excludes the next major                                             |
-| `ai`                                | stable  | `^7.0.137`    | public chat API                                                                           |
-| `astro`                             | stable  | `^7.3.8`      | integration hook and `astro:assets` only                                                  |
-| `d3-scale`                          | stable  | `^4.0.2`      | public scale API                                                                          |
-| `motion`                            | stable  | `^14.1.0`     | public animation API                                                                      |
-| `oxlint`                            | pinned  | `1.93.0`      | JS plugin API is alpha and outside semver, so the preset and its rules sit on one version |
-| `pele`                              | stable  | `^1.13.0`     | public API                                                                                |
-| `postcss-html`                      | stable  | `^2.0.0`      | public stylelint syntax                                                                   |
-| `react`                             | stable  | `^19.3.0`     | React 19 public API                                                                       |
-| `react-day-picker`                  | stable  | `^10.0.2`     | public API                                                                                |
-| `react-dom`                         | stable  | `^19.3.0`     | React 19 public API                                                                       |
-| `react-markdown`                    | stable  | `^10.1.0`     | public API                                                                                |
-| `react-resizable-panels`            | stable  | `^4.22.1`     | public API                                                                                |
-| `rehype-sanitize`                   | stable  | `^6.0.0`      | public API                                                                                |
-| `remark-gfm`                        | stable  | `^4.0.1`      | public API                                                                                |
-| `remend`                            | stable  | `^1.4.0`      | public API                                                                                |
-| `shiki`                             | stable  | `^4.5.0`      | public highlighter API                                                                    |
-| `stylelint`                         | stable  | `^18.0.0`     | public config and plugin API                                                              |
-| `tailwindcss`                       | stable  | `^4.3.5`      | public theme and utility API                                                              |
-| `vite`                              | stable  | `^7 \|\| ^8`  | public plugin API; two majors are tested                                                  |
-| `vite-plugin-pwa`                   | stable  | `^1.3.0`      | public plugin API                                                                         |
+| Peer                                | Class   | Range                | Reason                                                                                                        |
+| ----------------------------------- | ------- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `@astrojs/react`                    | stable  | `^7.0.1`             | Astro integration used by the site profile; basalt reads no internals                                         |
+| `@atlaskit/pragmatic-drag-and-drop` | stable  | `^4.0.0`             | public drag API only                                                                                          |
+| `@axe-core/playwright`              | stable  | `^4.14.0`            | public test helper API                                                                                        |
+| `@base-ui/react`                    | coupled | `~1.9.0`             | data attributes and slot structure that the primitives style                                                  |
+| `@shadcn/lint`                      | pinned  | `0.2.5`              | 0.x; a patch can add findings, and the preset names the rules                                                 |
+| `@shikijs/langs`                    | stable  | `^4.5.0`             | public grammar bundle                                                                                         |
+| `@shikijs/themes`                   | stable  | `^4.5.0`             | public theme bundle                                                                                           |
+| `@tailwindcss/vite`                 | stable  | `^4.3.5`             | public plugin API                                                                                             |
+| `@tanstack/charts`                  | coupled | `~1.5.0`             | engine marks and scale internals under the chart kinds                                                        |
+| `@tanstack/react-form`              | stable  | `^1.33.0`            | public API                                                                                                    |
+| `@tanstack/react-hotkeys`           | pinned  | `0.27.5`             | 0.x API, no stability promise                                                                                 |
+| `@tanstack/react-query`             | stable  | `^5.104.0`           | public API                                                                                                    |
+| `@tanstack/react-router`            | stable  | `^1.170.19`          | public API; the floor is the first release without `state.isTransitioning`, which `settled()` no longer reads |
+| `@tanstack/react-router-devtools`   | stable  | `^1.166.13`          | dev panel, public API                                                                                         |
+| `@tanstack/react-table`             | coupled | `~9.3.1`             | row model and column internals under `DataTable`                                                              |
+| `@tanstack/react-virtual`           | stable  | `>=3.14.0 <4`        | public API; the range excludes the next major                                                                 |
+| `ai`                                | stable  | `^7.0.137`           | public chat API                                                                                               |
+| `astro`                             | stable  | `^7.3.8`             | integration hook and `astro:assets` only                                                                      |
+| `d3-scale`                          | stable  | `^4.0.2`             | public scale API                                                                                              |
+| `motion`                            | stable  | `^14.1.0`            | public animation API                                                                                          |
+| `oxlint`                            | pinned  | `1.95.0`             | JS plugin API is alpha and outside semver, so the preset and its rules sit on one version                     |
+| `pele`                              | stable  | `^1.13.0`            | public API                                                                                                    |
+| `postcss-html`                      | stable  | `^2.0.0`             | public stylelint syntax                                                                                       |
+| `react`                             | stable  | `^19.3.0`            | React 19 public API                                                                                           |
+| `react-day-picker`                  | stable  | `^10.0.2`            | public API                                                                                                    |
+| `react-dom`                         | stable  | `^19.3.0`            | React 19 public API                                                                                           |
+| `react-markdown`                    | stable  | `^10.1.0`            | public API                                                                                                    |
+| `react-resizable-panels`            | stable  | `^4.22.1`            | public API                                                                                                    |
+| `rehype-sanitize`                   | stable  | `^6.0.0`             | public API                                                                                                    |
+| `remark-gfm`                        | stable  | `^4.0.1`             | public API                                                                                                    |
+| `remend`                            | stable  | `^1.4.0`             | public API                                                                                                    |
+| `shiki`                             | stable  | `^4.5.0`             | public highlighter API                                                                                        |
+| `stylelint`                         | stable  | `^18.0.0`            | public config and plugin API                                                                                  |
+| `tailwindcss`                       | stable  | `^4.3.5`             | public theme and utility API                                                                                  |
+| `vite`                              | stable  | `^8`                 | public plugin API; Vite 8 is what the tests run and what the `@vitejs/plugin-react` that `init` writes peers  |
+| `vite-plugin-pwa`                   | stable  | `^1.3.0 \|\| ^2.0.0` | public plugin API; 2.0.0 changes nothing in a config (Node 20.19 floor, assets-generator 2 allowed)           |
 
 <!-- peers:end -->
 

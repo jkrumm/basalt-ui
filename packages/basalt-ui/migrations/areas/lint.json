@@ -13,9 +13,22 @@
       "kind": "removed",
       "from": "basalt-ui/configs/oxlint-basalt.json",
       "note": "the 2.x guards-only preset is deleted in 3.0 with the plugin it loaded; instead: the `bridge` profile, the lightest of the three generated presets (`configs/oxlint-{bridge,parts,app}.json`), for a repo with history to take first"
+    },
+    {
+      "id": "lint-preset-react-rules",
+      "kind": "manual",
+      "from": "the parts and app lint presets without the React rules",
+      "to": "react/globals, react/immutability, react/incompatible-library, react/preserve-manual-memoization, react/refs, react/set-state-in-effect, react/rules-of-hooks, react/jsx-key and no-constant-binary-expression at error",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "new lint errors in an app. Fix each, or waive the line with // oxlint-disable-next-line <rule> -- <why> (counted with the other waivers). The nine are managed ids: your .oxlintrc.json may repeat one at error, as create-vite does, but doctor refuses off or warn in rules and overrides",
+      "verify": "basalt-ui lint and basalt-ui doctor pass"
     }
   ],
-  "tokens": { "renamed": [], "valueShifts": [] },
+  "tokens": {
+    "renamed": [],
+    "valueShifts": []
+  },
   "storage": [],
   "urls": [],
   "attrs": [],

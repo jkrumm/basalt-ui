@@ -34,7 +34,7 @@ import { OXLINT_PRESET_FILE, renderOxlintPreset } from '../packages/basalt-ui/sr
 import plugin from '../packages/basalt-ui/src/lint'
 import { findBlanketDisables } from '../packages/basalt-ui/src/lint/blanket-disable'
 import { tableOf } from '../packages/basalt-ui/src/lint/factory'
-import { buildPreset } from '../packages/basalt-ui/src/lint/preset'
+import { buildPreset, REACT_RULES } from '../packages/basalt-ui/src/lint/preset'
 import type { Form, Profile } from '../packages/basalt-ui/src/lint/rule-table'
 import { isEnabled, presetInput } from '../packages/basalt-ui/src/lint/rule-table'
 
@@ -362,12 +362,95 @@ describe('the bought rules fire through the preset', () => {
   }
 })
 
+// One seeded offender per React rule the `parts` and `app` presets carry (`REACT_RULES`).
+const REACT_OFFENDERS: Readonly<Record<(typeof REACT_RULES)[number], string>> = {
+  'react/globals': `let renders = 0
+export function A() {
+  renders += 1
+  return <div />
+}`,
+  'react/immutability': `export function A(props: { item: { seen: boolean } }) {
+  props.item.seen = true
+  return <div />
+}`,
+  'react/incompatible-library': `import { useVirtualizer } from '@tanstack/react-virtual'
+export function A() {
+  const list = useVirtualizer({ count: 1, getScrollElement: () => null, estimateSize: () => 1 })
+  return <div>{list.getTotalSize()}</div>
+}`,
+  'react/preserve-manual-memoization': `import { useMemo } from 'react'
+declare const focus: { read: (n: number) => string }
+declare function build(name: string): number[]
+declare function split(a: number[], b: number[]): string
+export function A({ name, cut }: { name: string; cut: number }) {
+  const rows = useMemo(() => build(name), [name])
+  const kept = rows.filter((row) => row >= cut)
+  const total = kept.length
+  const text = useMemo(
+    () => split(kept.map((row) => row), rows.filter((row) => row < cut)),
+    [rows, kept, cut],
+  )
+  return <div title={focus.read(total)}>{text}</div>
+}`,
+  'react/refs': `import { useRef } from 'react'
+export function A() {
+  const seen = useRef(0)
+  return <div>{seen.current}</div>
+}`,
+  'react/set-state-in-effect': `import { useEffect, useState } from 'react'
+export function A() {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    setReady(true)
+  }, [])
+  return <div>{String(ready)}</div>
+}`,
+  'no-constant-binary-expression': `export const a = (name: string) => ({ name }) ?? name`,
+  'react/rules-of-hooks': `import { useState } from 'react'
+export function A({ on }: { on: boolean }) {
+  if (on) useState(0)
+  return <div />
+}`,
+  'react/jsx-key': `export const A = ({ items }: { items: string[] }) => (
+  <ul>
+    {items.map((item) => (
+      <li>{item}</li>
+    ))}
+  </ul>
+)`,
+}
+
+describe('the React rules fire through the parts and app presets', () => {
+  const fileOf = (rule: string): string => `src/${rule.replace('/', '-')}.tsx`
+  // oxlint prints the hooks rule under its `react-hooks` plugin name.
+  const idOf = (rule: string): string => {
+    if (rule === 'react/rules-of-hooks') return 'react-hooks(rules-of-hooks)'
+    return rule.includes('/') ? rule.replace(/^(.+)\/(.+)$/, '$1($2)') : `eslint(${rule})`
+  }
+
+  for (const profile of ['parts', 'app'] as const) {
+    it(`${profile}: each seeded offender fails with its rule`, () => {
+      const dir = join(tmp, `react-${profile}`)
+      write(
+        join(dir, '.oxlintrc.json'),
+        JSON.stringify({ extends: [`../${extend(profile).slice(2)}`] }),
+      )
+      for (const rule of REACT_RULES) write(join(dir, fileOf(rule)), REACT_OFFENDERS[rule])
+      const found = lint(dir)
+      for (const rule of REACT_RULES) {
+        const hit = found.find((d) => d.filename === fileOf(rule) && d.code === idOf(rule))
+        expect({ rule, severity: hit?.severity }).toEqual({ rule, severity: 'error' })
+      }
+    })
+  }
+})
+
 describe('zones and roots', () => {
   const generated = (inputs: Parameters<typeof buildPreset>[0]): object | undefined =>
     buildPreset(inputs) as object | undefined
   const base = {
     table: RULES,
-    pins: { oxlint: '1.93.0', shadcnLint: '0.2.5' },
+    pins: { oxlint: '1.95.0', shadcnLint: '0.2.5' },
     contracts: [],
     uiSlots: {},
   }

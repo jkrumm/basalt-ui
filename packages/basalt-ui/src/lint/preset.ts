@@ -31,29 +31,51 @@ export const SHADCN_TOKEN_RULES = [
 export const SHADCN_RESTYLE = 'no-restyle'
 
 /**
+ * The React Compiler rules, its sibling `no-constant-binary-expression`, and the two React rules
+ * every component depends on. `parts` and `app` run them at `error` (`CORE_RULES`), and the repo's
+ * own oxlint config runs the same list.
+ */
+export const REACT_RULES = [
+  'react/globals',
+  'react/immutability',
+  'react/incompatible-library',
+  'react/preserve-manual-memoization',
+  'react/refs',
+  'react/set-state-in-effect',
+  'no-constant-binary-expression',
+  'react/rules-of-hooks',
+  'react/jsx-key',
+] as const
+
+/**
  * Core oxlint rules a profile runs (not the plugin's): `no-use-before-define` at `parts` and `app`
  * flags a binding read before its declaration, a closure above a later `const` included (n18's
  * `announce` read a `const` three lines below it and threw on the first focus). Functions, classes
  * and types hoist, so they stay allowed. A closure that provably runs later (a submit handler
  * clearing a draft built below it) is the one shape it reports falsely: waive that line with a
- * reason. They are managed ids like the plugin's (`isManagedRuleId`).
+ * reason. `REACT_RULES` run beside it. All are managed ids like the plugin's (`isManagedRuleId`).
  */
 export const CORE_RULES: Readonly<Record<string, readonly [string, ...unknown[]]>> = {
   'no-use-before-define': [
     'error',
     { functions: false, classes: false, typedefs: false, variables: true },
   ],
+  ...Object.fromEntries(REACT_RULES.map((rule) => [rule, ['error'] as const])),
 }
 
 /**
  * The preset's whole rule list: the plugin's (`basalt/*`), shadcn's (`shadcn/*`) and `CORE_RULES`,
- * which oxlint also spells `eslint/<id>`. `doctor` check 11 refuses one set by hand in
+ * which oxlint also spells `eslint/<id>` (and `react-hooks/<id>` for a hooks rule). `doctor` check 11 refuses one set by hand in
  * `.oxlintrc.json`, and the waiver budget counts a reasoned waiver of one.
  */
 export function isManagedRuleId(id: string): boolean {
   if (id.startsWith('basalt/') || id.startsWith('shadcn/')) return true
-  return Object.hasOwn(CORE_RULES, id.replace(/^eslint\//, ''))
+  return Object.hasOwn(CORE_RULES, coreRuleName(id))
 }
+
+/** An id as `CORE_RULES` keys it: no `eslint/` prefix, the hooks rule under `react/`. */
+const coreRuleName = (id: string): string =>
+  id.replace(/^eslint\//, '').replace(/^react-hooks\/(?=rules-of-hooks$)/, 'react/')
 const CORE_PROFILES: readonly PresetProfile[] = ['parts', 'app']
 const SHADCN_RULES = [...SHADCN_TOKEN_RULES, SHADCN_RESTYLE] as const
 
@@ -243,6 +265,28 @@ export type PresetConfig = {
 
 const qualified = (rule: string): string => `shadcn/${rule}`
 
+const ERROR_LEVELS: ReadonlySet<unknown> = new Set(['error', 'deny', 2])
+
+/**
+ * True when a consumer config that sets `id` to `setting` changes what the preset holds: any
+ * setting of a managed id. A `REACT_RULES` id at `error` is the one exception, since the app's own
+ * config may already run it (create-vite writes `react/rules-of-hooks`) and `error` weakens nothing.
+ */
+export function isManagedRuleSetting(id: string, setting: unknown): boolean {
+  if (!isManagedRuleId(id)) return false
+  const name = coreRuleName(id)
+  const level: unknown = Array.isArray(setting) ? setting[0] : setting
+  return !((REACT_RULES as readonly string[]).includes(name) && ERROR_LEVELS.has(level))
+}
+
+/** The ids a `rules` table sets that the preset holds (`isManagedRuleSetting`). */
+export function managedSettings(rules: unknown): string[] {
+  if (typeof rules !== 'object' || rules === null || Array.isArray(rules)) return []
+  return Object.entries(rules).flatMap(([id, setting]) =>
+    isManagedRuleSetting(id, setting) ? [id] : [],
+  )
+}
+
 // ── jsx-a11y component map ───────────────────────────────────────────────────────────────────────
 
 /** `toggle-group` → `ToggleGroup`: the export name of a part, as the no-restyle contracts name it. */
@@ -325,20 +369,28 @@ function shadcnRule(profile: PresetProfile, rule: string, inputs: PresetInputs):
   return on(Object.keys(options).length > 0 ? [options] : undefined)
 }
 
-/** Every rule the preset can set, each `off`: the base a profile's rules are written over. */
-function allOff(table: RuleTable): Rules {
+/**
+ * Every rule the preset can set, each `off`: the base a profile's rules are written over. A
+ * `REACT_RULES` entry is written `off` only where another part of the manifest switches it on (a
+ * `bridge` root in an `app` repo): oxlint runs some of them by default, and a preset with no
+ * `parts` or `app` file leaves them as they are.
+ */
+function allOff(inputs: PresetInputs): Rules {
+  const profiles = [inputs.profile, ...Object.values(inputs.roots ?? {})]
+  const standDown = profiles.some((profile) => CORE_PROFILES.includes(profile))
+  const react: ReadonlySet<string> = new Set(REACT_RULES)
   return Object.fromEntries(
     [
-      ...Object.keys(table).map((id) => `${PLUGIN_NAME}/${id}`),
+      ...Object.keys(inputs.table).map((id) => `${PLUGIN_NAME}/${id}`),
       ...SHADCN_RULES.map(qualified),
-      ...Object.keys(CORE_RULES),
+      ...Object.keys(CORE_RULES).filter((name) => standDown || !react.has(name)),
     ].map((name) => [name, 'off']),
   )
 }
 
 /** The rules a profile switches on, written over the all-off base so a root can stand any down. */
 export function rulesFor(profile: PresetProfile, inputs: PresetInputs): Rules {
-  const rules = allOff(inputs.table)
+  const rules = allOff(inputs)
   if (profile === 'tokens') return rules
   const input = presetInput(inputs.table)
   for (const name of input.profiles[profile]) rules[name] = on(input.options[profile][name])
@@ -509,7 +561,7 @@ export const SORTED_FUNCTIONS = ['cn', 'clsx', 'cx', 'cva'] as const
 /** The oxfmt options the package's formatter preset starts from. */
 export type OxfmtBase = Readonly<Record<string, unknown>>
 
-/** The oxfmt 0.78.0 preset: the base options plus `sortTailwindcss` on the class helpers. */
+/** The oxfmt preset: the base options plus `sortTailwindcss` on the class helpers. */
 export const oxfmtPreset = (base: OxfmtBase): Record<string, unknown> => ({
   ...base,
   sortTailwindcss: { functions: [...SORTED_FUNCTIONS] },

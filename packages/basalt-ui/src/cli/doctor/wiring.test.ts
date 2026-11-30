@@ -40,7 +40,7 @@ describe('check 4: preset applied', () => {
     delete components['Button']
     const preset = {
       jsPlugins: ['basalt-ui/lint'],
-      settings: { 'jsx-a11y': { components }, basalt: { pins: { oxlint: '1.93.0' } } },
+      settings: { 'jsx-a11y': { components }, basalt: { pins: { oxlint: '1.95.0' } } },
     }
     const r = await runCheck(
       makeTree('app', { '.oxlintrc.basalt.json': JSON.stringify(preset) }),

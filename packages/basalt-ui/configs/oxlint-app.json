@@ -149,7 +149,7 @@
     },
     "basalt": {
       "pins": {
-        "oxlint": "1.93.0",
+        "oxlint": "1.95.0",
         "@shadcn/lint": "0.2.5"
       }
     }
@@ -757,7 +757,16 @@
         "typedefs": false,
         "variables": true
       }
-    ]
+    ],
+    "react/globals": ["error"],
+    "react/immutability": ["error"],
+    "react/incompatible-library": ["error"],
+    "react/preserve-manual-memoization": ["error"],
+    "react/refs": ["error"],
+    "react/set-state-in-effect": ["error"],
+    "no-constant-binary-expression": ["error"],
+    "react/rules-of-hooks": ["error"],
+    "react/jsx-key": ["error"]
   },
   "overrides": [
     {

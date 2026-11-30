@@ -10,7 +10,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
-import { isManagedRuleId } from '../../lint/preset'
+import { managedSettings } from '../../lint/preset'
 import { weakeningDenial } from '../../lint/weakening-edit'
 import { BUDGET_PATH, LINT_RAISABLE, raiseCommand } from '../budget'
 import { CLI_OWNED_KEYS, MANIFEST_PATH, parseManifest } from '../manifest'
@@ -139,11 +139,7 @@ function managedIds(text: string): Set<string> {
       ? config['overrides'].map((o: { rules?: unknown }) => o?.rules)
       : []),
   ]
-  return new Set(
-    tables.flatMap((t) =>
-      typeof t === 'object' && t !== null ? Object.keys(t).filter(isManagedRuleId) : [],
-    ),
-  )
+  return new Set(tables.flatMap(managedSettings))
 }
 
 const count = (text: string, needle: string): number => text.split(needle).length - 1

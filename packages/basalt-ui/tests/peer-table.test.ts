@@ -58,6 +58,22 @@ describe('lint tool pins', () => {
   })
 })
 
+describe('one oxfmt version', () => {
+  it('hands a new app the oxfmt every workspace here runs', () => {
+    const pinned = ['../../package.json', 'package.json', '../../apps/playground/package.json']
+      .concat(['../../apps/expression/package.json', '../../apps/marketing/package.json'])
+      .map((path) => {
+        const manifest = JSON.parse(readFileSync(join(pkgRoot, path), 'utf8')) as {
+          devDependencies: Record<string, string>
+        }
+        return manifest.devDependencies['oxfmt']
+      })
+    // `init` installs the package's own dev pin (`peerPlan`), so that pin is the one to match.
+    expect(pinned[1]).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(new Set(pinned).size).toBe(1)
+  })
+})
+
 describe('peer table (MAINTAINING.md)', () => {
   const rows = tableRows()
 
