@@ -5,6 +5,13 @@
  * with `tests/quality/ssr/bunfig.toml`. Each test is also a worked example of a rule `docs/testing.md`
  * teaches: popups need `findBy*`, Tooltip needs `delay={0}`, an open modal hides the rest.
  */
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
 import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test'
 
@@ -141,18 +148,48 @@ describe('testing.kit', () => {
 
 describe('settled', () => {
   test('waits for a router and a query client to go idle, then ends on a quiet tick', async () => {
-    const router = { state: { isLoading: true, isTransitioning: false } }
+    const router = { state: { status: 'pending' as 'idle' | 'pending' } }
     let fetching = 2
     const queryClient = { isFetching: () => fetching, isMutating: () => 0 }
     setTimeout(() => {
-      router.state.isLoading = false
+      router.state.status = 'idle'
     }, 20)
     setTimeout(() => {
       fetching = 0
     }, 40)
     await settled({ router, queryClient })
-    expect(router.state.isLoading).toBe(false)
+    expect(router.state.status).toBe('idle')
     expect(fetching).toBe(0)
+  })
+
+  test('a real Router mid-navigation holds it, and it resolves once the new page is rendered', async () => {
+    const loader = Promise.withResolvers<void>()
+    const rootRoute = createRootRoute()
+    const routeTree = rootRoute.addChildren([
+      createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => <p>Home</p> }),
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: '/orders',
+        loader: () => loader.promise,
+        component: () => <p>Orders</p>,
+      }),
+    ])
+    const router = createRouter({
+      routeTree,
+      history: createMemoryHistory({ initialEntries: ['/'] }),
+    })
+    renderApp(<RouterProvider router={router} />)
+    await settled({ router })
+    expect(screen.getByText('Home')).toBeTruthy()
+
+    const navigation = router.navigate({ to: '/orders' as never })
+    await expect(settled({ router, timeoutMs: 60 })).rejects.toThrow('router transitioning')
+    expect(screen.queryByText('Orders')).toBeNull()
+
+    loader.resolve()
+    await settled({ router })
+    expect(screen.getByText('Orders')).toBeTruthy()
+    await navigation
   })
 
   test('times out with the pending work named', async () => {

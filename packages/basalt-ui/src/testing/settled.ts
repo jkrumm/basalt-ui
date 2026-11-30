@@ -13,9 +13,12 @@
  */
 import { act } from 'react'
 
-/** The part of a TanStack Router `router` that `settled` reads. */
+/**
+ * The part of a TanStack Router `router` that `settled` reads. `status` is `'pending'` from the start
+ * of a navigation until the new page has rendered, loaders included.
+ */
 export type SettledRouter = {
-  readonly state: { readonly isLoading: boolean; readonly isTransitioning?: boolean }
+  readonly state: { readonly status: 'idle' | 'pending' }
 }
 
 /** The part of a TanStack Query `QueryClient` that `settled` reads. */
@@ -25,7 +28,7 @@ export type SettledQueryClient = {
 }
 
 export type SettledOptions = {
-  /** Also wait for this router to finish loading and transitioning. */
+  /** Also wait for this router to finish a navigation, its loaders and its render. */
   router?: SettledRouter
   /** Also wait for this client to have no fetch or mutation in flight. */
   queryClient?: SettledQueryClient
@@ -49,8 +52,7 @@ function tick(): Promise<void> {
 function pending(options: SettledOptions): string[] {
   const list: string[] = []
   const { router, queryClient } = options
-  if (router?.state.isLoading === true) list.push('router loading')
-  if (router?.state.isTransitioning === true) list.push('router transitioning')
+  if (router?.state.status === 'pending') list.push('router transitioning')
   if (queryClient !== undefined) {
     const fetching = queryClient.isFetching()
     const mutating = queryClient.isMutating()
