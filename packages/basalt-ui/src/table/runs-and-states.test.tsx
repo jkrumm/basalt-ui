@@ -87,7 +87,8 @@ describe('a run of generated columns', () => {
       ['October', '1'],
       ['November', '2'],
     ])
-    expect(groups[1]?.getAttribute('aria-colspan')).toBe('2')
+    // A visual row: the group is read in each header's name.
+    expect(document.querySelector('[data-group-row]')?.getAttribute('aria-hidden')).toBe('true')
   })
 
   test('the reading look draws no group row', () => {

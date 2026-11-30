@@ -2058,10 +2058,11 @@
   }
 
   /* status grounds: a cell's tint, a header's tone and an error row take the tone's tint mix, opaque over
-     the surface so a hovered row never compounds it; the common value and row stay plain */
+     the surface, with the row's hover or selection over it; the common value and row stay plain */
   :is([data-slot='table-cell'], [data-slot='table-head']):is([data-tint], [data-tone]),
   [data-row-state='error'] > [data-slot='table-cell'] {
     background:
+      linear-gradient(var(--row-tint, transparent), var(--row-tint, transparent)),
       linear-gradient(var(--table-ground), var(--table-ground)),
       var(--basalt-surface, var(--basalt-canvas));
   }

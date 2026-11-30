@@ -61,12 +61,11 @@ function headerName(spec: Pick<KindSpec<never>, 'header' | 'headerSub' | 'group'
  * The group row over the header row (`c.run`'s `group`), drawn in the grid look, which keeps every
  * column so a span never outgrows the columns under it. Neighbours that share a group are one cell
  * spanning them; every other column, a pinned one and the lead columns keep an empty cell of their
- * own, so a pinned column's cell stays pinned.
+ * own, so a pinned column's cell stays pinned. A visual row: the group is read in each header's name.
  */
 function GroupRow<T>({ model }: { model: TableModel<T> }): ReactElement | null {
   const columns = visibleColumns(model.specs, model.plan.columns)
   if (model.look !== 'grid' || !columns.some(({ spec }) => spec.group !== undefined)) return null
-  const offset = model.lead.cols + 1
   const cells: ReactElement[] = []
   for (let index = 0; index < columns.length;) {
     const { spec, planned } = columns[index] as (typeof columns)[number]
@@ -81,21 +80,13 @@ function GroupRow<T>({ model }: { model: TableModel<T> }): ReactElement | null {
       group === undefined ? (
         <TableHead
           key={spec.id}
-          role="presentation"
           data-pin={planned.pin ?? undefined}
           data-identity={planned.identity ? '' : undefined}
           {...pinEdge(planned)}
           style={pinStyle(planned)}
         />
       ) : (
-        <TableHead
-          key={spec.id}
-          role="columnheader"
-          data-group-head=""
-          aria-colindex={index + offset}
-          aria-colspan={span}
-          colSpan={span}
-        >
+        <TableHead key={spec.id} data-group-head="" colSpan={span}>
           <span className="block truncate">{group}</span>
         </TableHead>
       ),
@@ -103,9 +94,11 @@ function GroupRow<T>({ model }: { model: TableModel<T> }): ReactElement | null {
     index += span
   }
   return (
-    <TableRow role="row" data-group-row="">
-      {model.lead.tick && <TableHead role="presentation" data-kind="tick" />}
-      {model.lead.numbers && <TableHead role="presentation" data-kind="row-number" />}
+    // Hidden from assistive tech: each column header's name already carries its group (`November 2 Mo`),
+    // so the row indexes of the head, the body and the footer stay as they are.
+    <TableRow data-group-row="" aria-hidden="true">
+      {model.lead.tick && <TableHead data-kind="tick" />}
+      {model.lead.numbers && <TableHead data-kind="row-number" />}
       {cells}
     </TableRow>
   )
