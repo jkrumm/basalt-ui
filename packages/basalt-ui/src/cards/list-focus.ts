@@ -116,7 +116,7 @@ export function seriesRows<T>(
 
 /**
  * The link of a list's `focus`, or `undefined` without one. Only a series link reads the focus in
- * render (the list renders when the emphasised series changes, never per datum).
+ * render, so a list on `{ focus, series }` renders on every focus move, the datum included.
  */
 export function useRowsLink<T, I>(
   focus: FocusLink<T, I> | undefined,
@@ -228,6 +228,8 @@ export function linkedRow(
     // names the arrival and React drops the row's `pointerenter` (its related target is still a React node).
     onPointerOver: item.onPointerEnter,
     onPointerDown: item.onPointerDown,
+    // Only an id row of a focus with `pinBy` carries a click: it pins the record the row stands for.
+    ...(item.onClick !== undefined && { onClick: item.onClick }),
     // A link or a button row takes focus itself: entering it is the row's step.
     onFocus: (event) => {
       if (event.target !== event.currentTarget) enter(i)

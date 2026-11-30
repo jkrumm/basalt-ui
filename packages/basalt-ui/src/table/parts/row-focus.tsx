@@ -5,8 +5,8 @@
  * (`{ focus, series }`), never by position, so a sort or a filter keeps the link.
  *
  * An item row registers with the focus store, which writes its `data-focused` and `data-dimmed`: a
- * hover renders no row and not the table. Only a series link reads the focus in render (the series
- * emphasis changes on a legend or a row, never per datum).
+ * hover renders no row and not the table. Only a series link reads the focus in render, so a table on
+ * `{ focus, series }` renders on every focus move, the datum included.
  */
 import { createContext, useContext } from 'react'
 import type { FocusEvent, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react'

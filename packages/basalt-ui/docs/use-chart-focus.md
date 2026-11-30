@@ -15,17 +15,10 @@ and one polite live region. Two forms:
 ## Signature
 
 ```ts
-useChartFocus<D>(scope: FocusSource<D>): ChartFocus<D>
-  // either items + item + target + live + __@FOCUS_STORE@1490 or scope
-  items?: readonly D[]
-  item?: (index: number) => FocusMarkProps
-  target?: FocusTargetProps
-  live?: ReactElement<unknown, string | JSXElementConstructor<any>>
-  __@FOCUS_STORE@1490: FocusStore
-  scope?: FocusScope<D>
+useChartFocus<D>(settled: readonly D[] | undefined, options: ChartFocusOptions<D>): ChartFocus<D>
 ```
 
-`ChartFocus`, `FocusScope`, `FocusSource` import from `basalt-ui/charts`: `import type { ChartFocus, FocusScope, FocusSource } from 'basalt-ui/charts'`.
+`ChartFocus`, `ChartFocusOptions` import from `basalt-ui/charts`: `import type { ChartFocus, ChartFocusOptions } from 'basalt-ui/charts'`.
 
 ## Example
 

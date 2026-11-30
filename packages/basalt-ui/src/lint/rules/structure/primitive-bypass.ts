@@ -89,6 +89,7 @@ import type { Node, Visitor } from '../../factory'
 import { isTestFile, mergeVisitors } from '../../factory'
 import type { AstForm, RuleEntry } from '../../rule-table'
 import { defineRules } from '../../rule-table'
+import { FOCUS_HOOKS } from '../class/detect'
 
 /** Chart kinds that are a chart as a whole: never the root of a `DataPanel` body. */
 export const CHART_KINDS: ReadonlySet<string> = new Set([
@@ -166,9 +167,6 @@ const children = (node: Node, key: string): Node[] => {
 
 const stringValue = (node: Node | undefined): string | undefined =>
   node?.type === 'Literal' && typeof node['value'] === 'string' ? node['value'] : undefined
-
-/** The hooks whose result is a focus a mark spreads `.item(i)` of: the handle, and the page's scope. */
-const FOCUS_HOOKS: ReadonlySet<string> = new Set(['useChartFocus', 'useFocusScope'])
 
 const nameOf = (node: Node | undefined): string | undefined =>
   node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
