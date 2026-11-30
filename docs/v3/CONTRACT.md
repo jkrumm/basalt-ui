@@ -144,7 +144,8 @@ edit of them; every other key is the consumer's.
 | File | Format | Keys |
 |-|-|-|
 | `.basalt/manifest.json` | 1 | CLI-owned: `format`, `version`, `managed`, `ejected`, `sibling`; profiles: `tokens`, `site`, `bridge`, `parts`, `app` |
-| `.basalt/budget.json` | 1 | `format`, `ejects`, `adopted`, `waivers`, `escapes`, `cells`, `profileFloor`, `raises` |
+| `.basalt/budget.json` | 2 | `format`, `ejects`, `adopted`, `profileFloor`, `raises` |
+| `.basalt/record.txt` | - | text, one line each: `waiver <rule> <file> -- <why>` and `seam <kind> <file>`, the kinds `cell`, `custom-marks`, `custom-series`, `custom-field`, `filter-slot`, `frame-body`, `frame-region`, `shell-custom`; written by `lint --stats`, no ceiling |
 <!-- /generated -->
 
 ## 6. CLI
@@ -158,7 +159,7 @@ verb, from `COMMAND_OPTIONS` and the two help texts:
 - `sync`: `--force`, `--check`
 - `doctor`: no flags
 - `migrate`: `--from`, `--profile`, `--json`, `--check`
-- `lint`: `--file`, `--agent`, `--changed`, `--stats`, `--write-budget`, `--raise`, `--consumer`, `--hook`
+- `lint`: `--file`, `--agent`, `--changed`, `--stats`, `--hook`
 - `tokens:css`: `--out`, `--check`, `--accent`, `--neutral`, `--vibrancy`, `--selector`, `--accents`, `--extra`, `--format`, `--only`, `--selector-attribute`, `--selector-class`, `--light-class`, `--dark-value`, `--light-value`, `--default-scheme`, `--media-fallback`
 - `fonts:css`: `--out`, `--check`
 - `shot`: `--base`, `--dist`, `--out`, `--states`, `--local-storage`, `--api`, `--header`, `--wait`, `--auto-anchors`, `--api-allow-writes`, `--lint`
