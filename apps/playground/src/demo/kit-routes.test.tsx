@@ -111,7 +111,6 @@ describe('the nav', () => {
       '/kit/split',
       '/kit/interval-track',
       '/kit/bar-list-series',
-      '/kit/linked-focus',
       '/kit/stat-states',
       '/kit/layouts',
       '/kit/chain',
