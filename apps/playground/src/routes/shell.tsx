@@ -31,7 +31,7 @@ function ShellRoute(): ReactElement {
           rows={[
             { label: 'Declared', value: 'Once, with defineNav in demo/nav-model.tsx' },
             { label: 'Sections', value: 'Tour open; Reference, Kit, Forms and Recipes folded' },
-            { label: 'Phone tabs', value: 'Start, Parts, Settings, Dashboard; the rest in More' },
+            { label: 'Phone bar', value: 'One slot per section; More slides in the rail' },
             { label: 'Badge', value: 'Mail shows 3, its folded section carries the sum' },
             { label: 'Palette', value: 'Mod K, or the search row of the rail' },
           ]}
