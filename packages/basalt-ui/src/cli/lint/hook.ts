@@ -19,7 +19,7 @@ import { parseJsonc } from '../source-text'
 import { changedFiles, isScanned, scan } from './engine'
 import type { Finding, Project } from './engine'
 import { RECORD_COMMAND, RECORD_PATH } from './record'
-import { HOOK_TARGETS, MANAGED_DIRS } from '../harness'
+import { HOOK_ADAPTERS, HOOK_TARGETS, MANAGED_DIRS } from '../harness'
 import { SHIM } from './settings'
 
 export const HOOK_EVENTS = ['post-edit', 'stop', 'pre-edit'] as const
@@ -233,6 +233,7 @@ const MANAGED_AGENT_FILE = new RegExp(
   `^(?:${MANAGED_DIRS.map((d) => d.replaceAll('.', '\\.')).join('|')})/basalt-`,
 )
 const HOOK_FILES: ReadonlySet<string> = new Set(HOOK_TARGETS.map((t) => t.path))
+const HOOK_PLUGINS: ReadonlySet<string> = new Set(HOOK_ADAPTERS.map((a) => a.path))
 
 /** The reason an edit of `rel` is denied, or null: the paths and entries the guard cannot do without. */
 function denial(
@@ -251,6 +252,9 @@ function denial(
   if (rel === MANIFEST_PATH) return manifestDenial(current, next)
   if (rel === '.basalt' || rel.startsWith('.basalt/')) {
     return ".basalt/** is basalt-ui's ledger and shim; `basalt-ui init`, `sync` and `eject <name> --reason` write it, never edit it by hand. The consumer keys of .basalt/manifest.json are the one exception."
+  }
+  if (HOOK_PLUGINS.has(rel)) {
+    return `${rel} is the basalt edit hook; \`basalt-ui sync\` writes it. To turn the hook off, set \`"hook": false\` in ${MANIFEST_PATH} and run \`basalt-ui sync\`.`
   }
   if (MANAGED_AGENT_FILE.test(rel) || Object.hasOwn(project.manifest?.managed ?? {}, rel)) {
     return `${rel} is managed by basalt-ui; \`basalt-ui sync\` rewrites it. Eject the part (\`basalt-ui eject <name> --reason\`) to change it.`
