@@ -295,8 +295,8 @@ belongs here is the properties that are easy to break:
    holds that. **Promotion rule:** a block that two consumers run unchanged is promoted to a
    composite on an npm subpath, and the block is retired.
 6. **What `init` writes, `sync` refreshes and `doctor` checks.** Beside the agent files, `sync`
-   renders the hook shim, the basalt entries of `.claude/settings.json` (spliced in, every other
-   byte kept) and each token sheet the manifest records (`renderInstallUnits`), so a fix to any of
+   renders the hook shim, the basalt entries of each harness's hook file (`.claude/settings.json`,
+   `.codex/hooks.json`; spliced in, every other byte kept; `src/cli/harness.ts` holds the placement) and each token sheet the manifest records (`renderInstallUnits`), so a fix to any of
    them reaches every install on its next `sync`. `manifest.json` and `budget.json` carry
    `format`; a change to a key's shape bumps it and adds a step to `MIGRATIONS` in `manifest.ts`
    (or the budget's reader), and `sync` rewrites the older file. The pre-edit guard refuses a hand
