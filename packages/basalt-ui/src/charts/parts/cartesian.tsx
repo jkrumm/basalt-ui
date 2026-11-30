@@ -687,7 +687,8 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const tooltipConfig = useMemo(() => {
     const own = spec.tooltip
     if (!reduced || own === false) return own
-    const note = { label: t('charts.drawn'), value: t('charts.reduced', pointCount) }
+    // A row with no value is a note: the rich body spans it, the plain one gives it the whole row.
+    const note = { label: t('charts.reduced', pointCount), value: '' }
     return {
       ...own,
       rows: (d: D, ctx: Parameters<NonNullable<NonNullable<typeof own>['rows']>>[1]) => [

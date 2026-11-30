@@ -38,6 +38,15 @@ function Swatch({ color }: { color: string | undefined }): ReactElement {
 
 function Row({ row }: { row: RichRow }): ReactElement {
   const { change, reference, status } = row.detail ?? {}
+  // A row with no value is a note (a dense line's `charts.reduced`): its words span the row and
+  // never widen the label or value column the series rows share.
+  if (row.value === '')
+    return (
+      <div className="ts-chart-tooltip__row basalt-tip-row" data-note="">
+        <Swatch color={row.color} />
+        <span className="basalt-tip-note">{row.label}</span>
+      </div>
+    )
   return (
     <div className="ts-chart-tooltip__row basalt-tip-row" data-active={String(row.active === true)}>
       <Swatch color={row.color} />

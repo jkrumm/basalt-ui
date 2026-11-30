@@ -187,7 +187,7 @@ A chart decides how much it draws before it decides how to paint it. Measured on
 
 - **A line reduces itself.** Past 4 points per pixel of the chart's width it draws each pixel column's
   first, last, lowest and highest point (and the focused one): the silhouette and every extreme stay, the
-  path stops growing, and the tooltip adds a `Drawn` row saying so. Hover lands on a drawn point.
+  path stops growing, and the tooltip ends in a note saying so (`charts.reduced`). Hover lands on a drawn point.
 - **Dots, bars and custom-series marks move to a canvas past 2,000** (`renderer: 'auto'`, the default):
   SVG holds one frame at 1,000 and needs two at 5,000, while the canvas costs a little more to mount at
   1,000. `renderer: 'svg'` or `'canvas'` forces a path. Axes, labels, the focused mark, the cursor,
