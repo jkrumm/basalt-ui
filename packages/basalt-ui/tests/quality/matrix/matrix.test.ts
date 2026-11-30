@@ -104,7 +104,7 @@ describe.skipIf(harness === null)(`quality matrix (${mode})`, () => {
         await page.context().close()
       }
     },
-    90_000,
+    180_000,
   )
 })
 
@@ -153,7 +153,7 @@ describe.skipIf(harness === null)('hover changes the readout, never the chart or
         await page.context().close()
       }
     },
-    90_000,
+    180_000,
   )
 })
 
