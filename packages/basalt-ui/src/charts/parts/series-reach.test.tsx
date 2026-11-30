@@ -237,12 +237,13 @@ describe('axes', () => {
     expect(html).not.toContain('data-basalt-chart-legend')
   })
 
-  test("'x' keeps the x labels and drops the y axis at 72 px", () => {
+  test("'x' keeps the x labels and drops the y axis and the legend at 72 px", () => {
     const html = renderToString(
-      <Lines label="Tile" data={data} x={x} height={72} axes="x" series={[line]} />,
+      <Lines label="Tile" data={data} x={x} height={72} axes="x" series={[line, band]} />,
     )
     expect(ticks(html, 'x')).toBeGreaterThan(0)
     expect(ticks(html, 'y')).toBe(0)
+    expect(html).not.toContain('data-basalt-chart-legend')
   })
 
   test("y on the right writes its labels from the plot's right edge, and `ticks` lists them", () => {
