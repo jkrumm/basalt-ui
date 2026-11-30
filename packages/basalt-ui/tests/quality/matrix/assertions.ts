@@ -324,8 +324,8 @@ function cellSteps(page: Page, options: CellOptions): Step[] {
     { name: 'hitOverlap', run: () => hitOverlap(page) },
     // Last, because it resizes the viewport. After its sweep, headless Chrome can deadlock the renderer's main
     // thread in a later hit test: `focusNotObscured`'s first `elementFromPoint` never returned and the cell ran
-    // into its timeout (about 1 in 200 runs of one route on a hosted runner, none in 3300 with no sweep before
-    // the walks). The same stall left the ring walk reading a focus ring still at the start of its fade.
+    // into its timeout (on a hosted runner 16 hangs in 7208 cells of two routes with the sweep first, none in 8435
+    // with it last). The same stall left the ring walk reading a focus ring still at the start of its fade.
     { name: 'overflow', run: () => quality.overflow(like) },
   ]
 }

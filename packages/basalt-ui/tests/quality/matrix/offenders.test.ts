@@ -200,7 +200,6 @@ describe.skipIf(harness === null)('seeded offenders', () => {
       const page_like = like(page)
       await quality.setScheme(page_like, 'light')
       await quality.axe(page_like)
-      await quality.overflow(page_like)
       await quality.ringWalk(page_like)
       await quality.focusNotObscured(page_like)
       await quality.textSpacing(page_like)
@@ -210,6 +209,8 @@ describe.skipIf(harness === null)('seeded offenders', () => {
       await hitFloor(page, 'fine')
       await hitOverlap(page)
       await hoverChips(page)
+      // Last, as in a matrix cell: a hit test after its resizes can hang headless Chrome (assertions.ts).
+      await quality.overflow(page_like)
     } finally {
       await page.context().close()
     }
