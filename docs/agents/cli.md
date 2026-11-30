@@ -7,9 +7,10 @@ them **and only while basalt is not installed here** — once it is, they run th
 like everything else. `init` always runs from the local bin: install `basalt-ui` first. See the note below.
 
 ```bash
-./node_modules/.bin/basalt-ui init   # FIRST STEP, after `bun add basalt-ui`: scaffold .claude/rules/ + .claude/skills/, managed AGENTS.md block, DESIGN.md seed, toolchain seeds
+./node_modules/.bin/basalt-ui init   # FIRST STEP, after `bun add basalt-ui`: the agent layer per harness (--harness), managed AGENTS.md block, DESIGN.md seed, toolchain seeds
 basalt-ui --version         # one bare line, exit 0 — which CLI is actually running (also -v / version)
-basalt-ui sync              # reconcile managed files (.claude/rules/, .claude/skills/, AGENTS.md block) + delete the ones this version retired
+basalt-ui sync              # reconcile managed files (each harness's rules, skills, reviewer, hook entries, AGENTS.md block) + delete the ones this version or a moved placement retired
+basalt-ui remove            # take the agent layer out: the ledger run backwards, block and hook entries included
 basalt-ui sync --check      # CI freshness gate — exits non-zero if any managed file drifted or a retired one is still present
 basalt-ui add <block>       # copy a block (a whole reference page, as source) into src/blocks/<block>/; add --list names them
 basalt-ui doctor            # integration health — SKIPPED is a third outcome and exits non-zero
