@@ -5,8 +5,8 @@
  */
 import { queryOptions } from '@tanstack/react-query'
 import { liveQuery } from 'basalt-ui/data'
-import { server } from './server'
-import type { Dial } from './server'
+import { server } from '../cycle/shell-6/server'
+import type { Dial } from '../cycle/shell-6/server'
 
 export const ROOT = 'fleet6'
 

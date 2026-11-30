@@ -21,11 +21,11 @@ import {
   NO_SNAPSHOT,
   TOP,
   buildDays,
-  cbbiQuery,
   cyclesOf,
   verdictOf,
 } from '../../demo/cbbi'
 import type { Cycle, Day, MetricKey } from '../../demo/cbbi'
+import { cbbiQuery } from '../../queries/cbbi'
 
 const pair = (n: number): { light: string; dark: string } => ({
   light: `var(--basalt-chart-${n})`,

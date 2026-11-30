@@ -19,7 +19,8 @@ import { Select } from 'basalt-ui/ui/select'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
-import { fixtureKey, useFixture } from '../../../demo/fixture'
+import { useFixture } from '../../../demo/fixture'
+import { fixtureKey } from '../../../queries/fixture'
 import { LABELS, Link, Plus, TEAMS, TIME_ZONES, later } from './-specimen'
 
 export type Service = {

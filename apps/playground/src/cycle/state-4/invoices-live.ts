@@ -1,14 +1,12 @@
 /**
  * State cycle 4: the invoices page's live wiring, the way a v3 entry holds it (docs/bind-invalidation.md):
  * one module-level client from `createQueryClient`, one push channel, and the binding
- * `bindInvalidation(queryClient, channel, o)` handed to `BasaltProvider live`. Plus the freshness
- * class of every query: the list and the invoice are pushed, the receivables figure is a ticker.
+ * `bindInvalidation(queryClient, channel, o)` handed to `BasaltProvider live`. The queries and their
+ * freshness classes are in `../../queries/invoices.ts`.
  */
-import { queryOptions } from '@tanstack/react-query'
-import { bindInvalidation, createChannel, createQueryClient, liveQuery } from 'basalt-ui/data'
+import { bindInvalidation, createChannel, createQueryClient } from 'basalt-ui/data'
 import type { Transport, Wire } from 'basalt-ui/data'
 import { invoicesApi } from './invoices-api'
-import type { InvoiceQuery } from './invoices-api'
 
 const idle = (): void => {}
 
@@ -65,24 +63,3 @@ export const live = bindInvalidation(queryClient, invoicesChannel, {
   greeting: 'hello',
   map: () => 'invoices',
 })
-
-/** The list: pushed, so a frame refetches it; polled every 15 s while the stream is down. */
-export const invoicesQuery = (query: InvoiceQuery) =>
-  liveQuery(
-    queryOptions({ queryKey: ['invoices', 'list', query], queryFn: () => invoicesApi.list(query) }),
-    { class: 'pushed', fallback: 15_000, safety: 120_000 },
-  )
-
-export const invoiceQuery = (id: string) =>
-  liveQuery(
-    queryOptions({ queryKey: ['invoices', 'one', id], queryFn: () => invoicesApi.get(id) }),
-    { class: 'pushed', fallback: 15_000, safety: 120_000 },
-  )
-
-/** The receivables figure: nothing pushes it, so it ticks every 5 s. */
-const RECEIVABLES_MS = 5_000
-export const receivablesQuery = () =>
-  liveQuery(
-    queryOptions({ queryKey: ['invoices', 'receivables'], queryFn: () => invoicesApi.stats() }),
-    { class: 'ticker', every: RECEIVABLES_MS },
-  )

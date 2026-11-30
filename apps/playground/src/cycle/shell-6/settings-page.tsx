@@ -14,7 +14,7 @@ import { Switch } from 'basalt-ui/ui/switch'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
 import { useUnsavedGuard } from '../../recipes/form-guard'
-import { ROOT } from './queries'
+import { ROOT } from '../../queries/shell-6'
 import { server } from './server'
 import type { Settings } from './server'
 

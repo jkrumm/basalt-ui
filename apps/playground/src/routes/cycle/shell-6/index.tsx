@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 import { DAYS, OverviewPage, overview } from '../../../cycle/shell-6/overview-page'
-import { overviewQuery } from '../../../cycle/shell-6/queries'
+import { overviewQuery } from '../../../queries/shell-6'
 import { OverviewPending } from '../../../cycle/shell-6/pending'
 
 const SHOT = z.object({ 'shot-state': z.enum(['empty', 'loading', 'error']).optional() })

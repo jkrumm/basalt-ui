@@ -7,7 +7,8 @@ import {
   NotesList,
   notesControls,
 } from '../../../../../packages/basalt-ui/blocks/notes-list/NotesList'
-import { TODAY, notesQuery } from '../../demo/ref-inventory'
+import { TODAY } from '../../demo/ref-inventory'
+import { notesQuery } from '../../queries/ref-inventory'
 
 function NotesRoute(): ReactElement {
   const query = shotState(useQuery(notesQuery))

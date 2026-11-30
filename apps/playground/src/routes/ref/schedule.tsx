@@ -10,7 +10,8 @@ import { Calendar } from 'basalt-ui/ui/calendar'
 import { Truck } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { TODAY } from '../../demo/ref-inventory'
-import { VISIT_LABELS, visitsQuery, visitsShown } from '../../demo/ref-schedule'
+import { VISIT_LABELS, visitsShown } from '../../demo/ref-schedule'
+import { visitsQuery } from '../../queries/ref-schedule'
 import type { Visit } from '../../demo/ref-schedule'
 
 /** The view and the shown day live in the address: a shared link opens the same week. */

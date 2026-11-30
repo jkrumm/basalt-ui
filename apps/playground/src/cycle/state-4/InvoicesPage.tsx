@@ -33,7 +33,7 @@ import { z } from 'zod'
 import { DEMO_SERIES } from '../../demo/series'
 import { STATUSES, STATUS_LABELS, invoicesApi } from './invoices-api'
 import type { Invoice, InvoiceQuery, InvoiceStatus, InvoiceValues } from './invoices-api'
-import { invoiceQuery, invoicesQuery, receivablesQuery } from './invoices-live'
+import { invoiceQuery, invoicesQuery, receivablesQuery } from '../../queries/invoices'
 import { invoices } from './invoices-store'
 
 const field = invoices.field

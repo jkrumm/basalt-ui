@@ -7,7 +7,8 @@ import {
   ListPage,
   createPartViews,
 } from '../../../../../packages/basalt-ui/blocks/list-page/ListPage'
-import { BASELINE, PARTS, TODAY, partsQuery } from '../../demo/ref-inventory'
+import { BASELINE, PARTS, TODAY } from '../../demo/ref-inventory'
+import { partsQuery } from '../../queries/ref-inventory'
 
 /** The saved views, counted over the fixture's parts: an in-memory stand-in for the server. */
 const views = createPartViews(PARTS)
