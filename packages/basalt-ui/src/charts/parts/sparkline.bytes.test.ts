@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { describe, expect, test } from 'bun:test'
 import { build } from 'vite'
+import { NEWEST_PEERS } from '../../../scripts/check-budgets/peer-set'
 
 const KB = 1024
 const PROBE_DIR = join(import.meta.dir, 'sparkline-probe')
@@ -49,20 +50,24 @@ async function gzOf(entry: string): Promise<number> {
 }
 
 describe('Sparkline and MiniBars bytes', () => {
-  test('gz over base0 is inside the S2 ceilings and the parts ceilings', async () => {
-    const base0 = await gzOf(BASE0)
-    const got = {
-      sparkline: (await gzOf(join(PROBE_DIR, 'sparkline.tsx'))) - base0,
-      miniBars: (await gzOf(join(PROBE_DIR, 'mini-bars.tsx'))) - base0,
-      both: (await gzOf(join(PROBE_DIR, 'both.tsx'))) - base0,
-    }
-    console.log(JSON.stringify({ base0, ...got }))
-    expect(got.sparkline).toBeLessThanOrEqual(ceilingOf(S2.sparkline))
-    expect(got.miniBars).toBeLessThanOrEqual(ceilingOf(S2.bar))
-    for (const k of ['sparkline', 'miniBars', 'both'] as const) {
-      expect(got[k]).toBeLessThanOrEqual(CEILING_KB[k] * KB)
-      // The recorded value tracks the build: a ceiling far above it is stale.
-      expect(Math.abs(got[k] - MEASURED[k])).toBeLessThanOrEqual(400)
-    }
-  }, 120_000)
+  test.skipIf(NEWEST_PEERS)(
+    'gz over base0 is inside the S2 ceilings and the parts ceilings',
+    async () => {
+      const base0 = await gzOf(BASE0)
+      const got = {
+        sparkline: (await gzOf(join(PROBE_DIR, 'sparkline.tsx'))) - base0,
+        miniBars: (await gzOf(join(PROBE_DIR, 'mini-bars.tsx'))) - base0,
+        both: (await gzOf(join(PROBE_DIR, 'both.tsx'))) - base0,
+      }
+      console.log(JSON.stringify({ base0, ...got }))
+      expect(got.sparkline).toBeLessThanOrEqual(ceilingOf(S2.sparkline))
+      expect(got.miniBars).toBeLessThanOrEqual(ceilingOf(S2.bar))
+      for (const k of ['sparkline', 'miniBars', 'both'] as const) {
+        expect(got[k]).toBeLessThanOrEqual(CEILING_KB[k] * KB)
+        // The recorded value tracks the build: a ceiling far above it is stale.
+        expect(Math.abs(got[k] - MEASURED[k])).toBeLessThanOrEqual(400)
+      }
+    },
+    120_000,
+  )
 })

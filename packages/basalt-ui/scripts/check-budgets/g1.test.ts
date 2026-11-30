@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path'
 import { main, PINS_PATH } from '../check-contract-frozen'
 import { PKG_ROOT, REPO_ROOT } from './lib'
 import type { AreaModule } from './lib'
+import { NEWEST_PEERS } from './peer-set'
 import { seedCeiling } from './ui-bundle'
 
 const AREAS = ['ui', 'cards', 'charts', 'data', 'router', 'table'] as const
@@ -33,17 +34,23 @@ describe('G1 area files', () => {
     for (const row of area.rows) expect(row.ceiling).toBeGreaterThan(0)
   })
 
-  test('a seeded byte row measures under its ceiling, within the 5 percent plus 0.5 KB rounding', async () => {
-    const { rows } = (await import('./areas/router')) as AreaModule
-    const row = rows[0]
-    if (row === undefined) throw new Error('router area has no row')
-    const measured = await row.measure({
-      once: (_key, build) => build(),
-    })
-    const value = typeof measured === 'number' ? measured : measured.value
-    expect(value).toBeLessThanOrEqual(row.ceiling)
-    expect(value).toBeGreaterThan((row.ceiling - 500) / 1.05)
-  }, 60_000)
+  const seeded =
+    'a seeded byte row measures under its ceiling, within the 5 percent plus 0.5 KB rounding'
+  test.skipIf(NEWEST_PEERS)(
+    seeded,
+    async () => {
+      const { rows } = (await import('./areas/router')) as AreaModule
+      const row = rows[0]
+      if (row === undefined) throw new Error('router area has no row')
+      const measured = await row.measure({
+        once: (_key, build) => build(),
+      })
+      const value = typeof measured === 'number' ? measured : measured.value
+      expect(value).toBeLessThanOrEqual(row.ceiling)
+      expect(value).toBeGreaterThan((row.ceiling - 500) / 1.05)
+    },
+    60_000,
+  )
 })
 
 describe('G1 pins', () => {
