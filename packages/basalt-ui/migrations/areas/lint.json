@@ -29,6 +29,7 @@
     },
     {
       "id": "lint-query-home",
+      "since": "next",
       "kind": "manual",
       "from": "a query defined in a component or in any module outside src/queries/",
       "to": "basalt/query-home at error at parts and app: queryOptions(), infiniteQueryOptions() and liveQuery() calls, and query hooks that write a queryKey, belong under src/queries/",
