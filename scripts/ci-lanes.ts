@@ -80,7 +80,8 @@ async function runLane(lane: Lane): Promise<LaneResult> {
       '60000',
       ...lane.files,
     ],
-    { env: { ...process.env, BASALT_TAILWIND_READY: '1' }, stdout: 'pipe' },
+    // the checkout's build outputs are ready and shared: no shard rewrites one (the tailwind preload, tokens-install's pack)
+    { env: { ...process.env, BASALT_LAYOUT_PREPARED: '1' }, stdout: 'pipe' },
   )
   const lines: Stamped[] = []
   let rest = ''
