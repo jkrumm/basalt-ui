@@ -1,10 +1,10 @@
 /**
  * Migration rows (docs/v3/concepts/migration-release.md 3.2): reading the files a package ships and
- * folding them into the chain a given `--from` version walks. No network, no dependencies.
+ * selecting the entries newer than a `--from` version. No network, no dependencies.
  *
- * Two sources, both read from the package dir the CLI runs from: `migrations/areas/*.json` (the
- * source tree) and the merged `migrations/<version>.json` a published package ships. A row id in
- * both resolves to the areas file.
+ * One source, read from the package dir the CLI runs from: `migrations/areas/*.json`. Every entry
+ * carries `since`, the version that introduced it. A change not yet released says `"since": "next"`;
+ * the release step writes the published version over it, so no author guesses a version number.
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,7 +12,16 @@ import { join } from 'node:path'
 export const PROFILES = ['tokens', 'site', 'bridge', 'parts', 'app'] as const
 export type Profile = (typeof PROFILES)[number]
 
-export interface MigrationRow {
+/** The `since` of a change no release carries yet: newer than every version. */
+export const UNRELEASED = 'next'
+
+/** What every entry of every list carries. */
+export interface Dated {
+  /** The version that introduced the change (`x.y.z`), or `next` before its release. */
+  since: string
+}
+
+export interface MigrationRow extends Dated {
   id: string
   kind: string
   from: string
@@ -25,41 +34,39 @@ export interface MigrationRow {
   note?: string
 }
 
-export interface TokenShift {
+export interface TokenShift extends Dated {
   token: string
   from: string
   to: string
 }
-export interface TokenRename {
+export interface TokenRename extends Dated {
   from: string
   to: string
 }
-export interface StorageRow {
+export interface StorageRow extends Dated {
   key: string
   action: string
   to?: string
 }
-export interface UrlRow {
+export interface UrlRow extends Dated {
   store: string
   golden?: string
 }
-export interface AttrRow {
+export interface AttrRow extends Dated {
   from: string
   to?: string
 }
-export interface RuleRow {
+export interface RuleRow extends Dated {
   old: string
   new?: string
   severity?: string
 }
 
 export interface MigrationFile {
-  /** `areas/<name>.json` or `<version>.json`, relative to `migrations/`. */
+  /** `areas/<name>.json`, relative to `migrations/`. */
   source: string
-  /** Semver range of the versions this file migrates from; absent = any version. */
+  /** Semver range of the versions this file migrates from (the 1.x floor); absent = any version. */
   from?: string
-  /** The version this file lands on; the next file in a chain starts here. */
-  to?: string
   profiles?: string[]
   rows: MigrationRow[]
   tokens: { renamed: TokenRename[]; valueShifts: TokenShift[] }
@@ -163,7 +170,7 @@ function list<T>(value: unknown, source: string, field: string, ok: (x: Item) =>
   return value as T[]
 }
 
-type Field = 'id' | 'kind' | 'from' | 'to' | 'token' | 'key' | 'action' | 'store' | 'old'
+type Field = 'id' | 'kind' | 'from' | 'to' | 'token' | 'key' | 'action' | 'store' | 'old' | 'since'
 type Item = Partial<Record<Field, unknown>>
 interface RawFile {
   schema?: unknown
@@ -180,6 +187,21 @@ interface RawFile {
 
 const isStr = (x: unknown): x is string => typeof x === 'string' && x.length > 0
 
+/** Whether `since` is a stable `x.y.z` or the unreleased placeholder. */
+export function isSince(since: unknown): since is string {
+  return since === UNRELEASED || (isStr(since) && parseVersion(since)?.pre === null)
+}
+
+/** Whether the change `since` names came after the version `from`. */
+export function newerThan(since: string, from: string): boolean {
+  if (since === UNRELEASED) return true
+  const a = parseVersion(since)
+  const b = parseVersion(from)
+  if (a === null || b === null)
+    throw new Error(`unparseable version '${a === null ? since : from}'`)
+  return compare(a, b) > 0
+}
+
 /** Parse and validate one rows file. Throws an `Error` naming the file on a shape it cannot use. */
 export function parseMigrationFile(source: string, text: string): MigrationFile {
   let raw: unknown
@@ -191,41 +213,33 @@ export function parseMigrationFile(source: string, text: string): MigrationFile 
   if (typeof raw !== 'object' || raw === null) return fail(source, 'not a JSON object')
   const o = raw as RawFile
   if (o.schema !== 1) return fail(source, `schema must be 1, got ${JSON.stringify(o.schema)}`)
-  for (const key of ['from', 'to'] as const) {
-    if (o[key] !== undefined && !isStr(o[key])) fail(source, `'${key}' must be a string`)
-  }
-  if (isStr(o.from)) {
+  if (o.from !== undefined) {
+    if (!isStr(o.from)) fail(source, `'from' must be a string`)
     try {
       satisfies('0.0.0', o.from)
     } catch {
       fail(source, `'from' is not a version range: '${o.from}'`)
     }
   }
-  if (isStr(o.to) && parseVersion(o.to) === null) fail(source, `'to' is not a version: '${o.to}'`)
 
-  const rows = list<MigrationRow>(
-    o.rows,
-    source,
-    'rows',
-    (r) => isStr(r.id) && isStr(r.kind) && isStr(r.from),
-  )
+  const dated = <T>(value: unknown, field: string, ok: (x: Item) => boolean): T[] =>
+    list<T>(value, source, field, (x) => ok(x) && isSince(x.since))
   const tokens = o.tokens ?? {}
   return {
     source,
     ...(isStr(o.from) ? { from: o.from } : {}),
-    ...(isStr(o.to) ? { to: o.to } : {}),
     ...(Array.isArray(o.profiles) ? { profiles: o.profiles.filter(isStr) } : {}),
-    rows,
+    rows: dated<MigrationRow>(o.rows, 'rows', (r) => isStr(r.id) && isStr(r.kind) && isStr(r.from)),
     tokens: {
-      renamed: list<TokenRename>(tokens.renamed, source, 'tokens.renamed', (r) => isStr(r.from)),
-      valueShifts: list<TokenShift>(tokens.valueShifts, source, 'tokens.valueShifts', (r) =>
+      renamed: dated<TokenRename>(tokens.renamed, 'tokens.renamed', (r) => isStr(r.from)),
+      valueShifts: dated<TokenShift>(tokens.valueShifts, 'tokens.valueShifts', (r) =>
         isStr(r.token),
       ),
     },
-    storage: list<StorageRow>(o.storage, source, 'storage', (r) => isStr(r.key) && isStr(r.action)),
-    urls: list<UrlRow>(o.urls, source, 'urls', (r) => isStr(r.store)),
-    attrs: list<AttrRow>(o.attrs, source, 'attrs', (r) => isStr(r.from)),
-    rules: list<RuleRow>(o.rules, source, 'rules', (r) => isStr(r.old)),
+    storage: dated<StorageRow>(o.storage, 'storage', (r) => isStr(r.key) && isStr(r.action)),
+    urls: dated<UrlRow>(o.urls, 'urls', (r) => isStr(r.store)),
+    attrs: dated<AttrRow>(o.attrs, 'attrs', (r) => isStr(r.from)),
+    rules: dated<RuleRow>(o.rules, 'rules', (r) => isStr(r.old)),
   }
 }
 
@@ -240,41 +254,44 @@ function jsonFiles(dir: string): string[] {
   }
 }
 
-/**
- * Every rows file the package carries: `areas/*.json` first, then the merged `<version>.json` files,
- * with a row id already seen in an earlier file dropped from the later one (the areas file wins).
- */
+/** Every rows file the package carries: `migrations/areas/*.json`. */
 export function loadMigrationFiles(pkgRoot: string): MigrationFile[] {
   const base = join(pkgRoot, 'migrations')
-  const sources = [...jsonFiles(join(base, 'areas')).map((n) => `areas/${n}`), ...jsonFiles(base)]
-  const seen = new Set<string>()
-  return sources.map((source) => {
-    const file = parseMigrationFile(source, readFileSync(join(base, source), 'utf8'))
-    const rows = file.rows.filter((r) => !seen.has(r.id))
-    for (const r of file.rows) seen.add(r.id)
-    return { ...file, rows }
-  })
+  return jsonFiles(join(base, 'areas')).map((name) =>
+    parseMigrationFile(`areas/${name}`, readFileSync(join(base, 'areas', name), 'utf8')),
+  )
+}
+
+/** Every entry of a file, across its lists. */
+export function entriesOf(file: MigrationFile): Dated[] {
+  return [
+    ...file.rows,
+    ...file.tokens.renamed,
+    ...file.tokens.valueShifts,
+    ...file.storage,
+    ...file.urls,
+    ...file.attrs,
+    ...file.rules,
+  ]
 }
 
 /**
- * The files `--from` walks: those whose `from` range holds the version (no range = any version),
- * then, transitively, those whose range holds the `to` of a file already selected. Rows A to B and
- * B to C therefore resolve to A to C, and 1.40.3 sees the 2.0 and 3.0 rows at once.
+ * What `--from` selects: of the files whose own `from` range holds the version (no range = any
+ * version), the entries newer than it and no older one. A file left with none drops out.
  */
-export function foldChain(files: readonly MigrationFile[], from: string): MigrationFile[] {
-  const reachable = [from]
-  const selected = new Set<MigrationFile>()
-  let grew = true
-  while (grew) {
-    grew = false
-    for (const file of files) {
-      if (selected.has(file)) continue
-      if (file.from !== undefined && !reachable.some((v) => satisfies(v, file.from as string)))
-        continue
-      selected.add(file)
-      grew = true
-      if (file.to !== undefined && !reachable.includes(file.to)) reachable.push(file.to)
-    }
-  }
-  return files.filter((f) => selected.has(f))
+export function newerFiles(files: readonly MigrationFile[], from: string): MigrationFile[] {
+  const newer = <T extends Dated>(items: readonly T[]): T[] =>
+    items.filter((item) => newerThan(item.since, from))
+  return files
+    .filter((f) => f.from === undefined || satisfies(from, f.from))
+    .map((f) => ({
+      ...f,
+      rows: newer(f.rows),
+      tokens: { renamed: newer(f.tokens.renamed), valueShifts: newer(f.tokens.valueShifts) },
+      storage: newer(f.storage),
+      urls: newer(f.urls),
+      attrs: newer(f.attrs),
+      rules: newer(f.rules),
+    }))
+    .filter((f) => entriesOf(f).length > 0)
 }

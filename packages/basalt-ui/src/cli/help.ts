@@ -189,7 +189,7 @@ export const USAGE =
   '  token sheets, budgets and app wiring. Each is pass, fail or SKIPPED; SKIPPED exits non-zero.\n' +
   '  Every failure names the command that fixes it.\n\n' +
   'migrate --from <x.y.z> --profile <tokens|site|bridge|parts|app> [--json] [--check]\n' +
-  "  The upgrade worklist: reads the app's imports and prints each migration row since --from that\n" +
+  "  The upgrade worklist: reads the app's imports and prints each migration row newer than --from that\n" +
   '  touches them (renames, removals, token and storage keys), with file:line. Writes nothing. --check\n' +
   '  exits 1 while a removed symbol is still imported; --json prints the report. Read MIGRATING.md beside it.\n\n' +
   'init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--tokens-out <css>] [--tokens-json-out <json>]\n' +

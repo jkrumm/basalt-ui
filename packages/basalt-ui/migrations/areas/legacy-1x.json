@@ -7,6 +7,7 @@
   "rows": [
     {
       "id": "legacy-1x-root-BasaltProvider",
+      "since": "3.0.0",
       "kind": "kept",
       "from": "basalt-ui#BasaltProvider",
       "to": "basalt-ui#BasaltProvider",
@@ -15,6 +16,7 @@
     },
     {
       "id": "legacy-1x-root-BasaltShell",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui#BasaltShell",
       "to": "basalt-ui/shell#AppShell",
@@ -24,6 +26,7 @@
     },
     {
       "id": "legacy-1x-root-BasaltAccountProps",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#BasaltAccountProps",
       "to": "AppShell account prop: a { status } union",
@@ -32,6 +35,7 @@
     },
     {
       "id": "legacy-1x-root-createBasaltTheme",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#createBasaltTheme",
       "to": "basalt() from basalt-ui/vite; radius, density and fonts are its configuration",
@@ -40,6 +44,7 @@
     },
     {
       "id": "legacy-1x-root-createBasaltQueryClient",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui#createBasaltQueryClient",
       "to": "basalt-ui/data#createQueryClient",
@@ -48,6 +53,7 @@
     },
     {
       "id": "legacy-1x-root-createPersistedState",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui#createPersistedState",
       "to": "persisted(key, opts).use() from basalt-ui",
@@ -56,6 +62,7 @@
     },
     {
       "id": "legacy-1x-root-EmptyState",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#EmptyState",
       "to": "basalt-ui/page#EmptyState",
@@ -64,6 +71,7 @@
     },
     {
       "id": "legacy-1x-root-ErrorState",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#ErrorState",
       "to": "basalt-ui/page#QueryState, which takes the phase from the query",
@@ -71,6 +79,7 @@
     },
     {
       "id": "legacy-1x-root-LoadingState",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#LoadingState",
       "to": "basalt-ui/page#QueryState, which takes the phase from the query",
@@ -78,6 +87,7 @@
     },
     {
       "id": "legacy-1x-root-PageBar",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#PageBar",
       "to": "basalt-ui/page#PageBar",
@@ -87,6 +97,7 @@
     },
     {
       "id": "legacy-1x-root-PageTitle",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#PageTitle",
       "to": "PageBar title in basalt-ui/page, or the nav label",
@@ -94,6 +105,7 @@
     },
     {
       "id": "legacy-1x-root-QueryState",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#QueryState",
       "to": "basalt-ui/page#QueryState",
@@ -102,6 +114,7 @@
     },
     {
       "id": "legacy-1x-root-Section",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#Section",
       "to": "basalt-ui/page#Section",
@@ -110,6 +123,7 @@
     },
     {
       "id": "legacy-1x-root-SettingsRow",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#SettingsRow",
       "to": "FormField and FormRow from basalt-ui/controls",
@@ -117,6 +131,7 @@
     },
     {
       "id": "legacy-1x-root-SettingsSection",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#SettingsSection",
       "to": "Section from basalt-ui/page with FormField and FormRow from basalt-ui/controls",
@@ -124,6 +139,7 @@
     },
     {
       "id": "legacy-1x-root-StatCard",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#StatCard",
       "to": "basalt-ui/cards#StatCard",
@@ -133,6 +149,7 @@
     },
     {
       "id": "legacy-1x-root-StatCardBreakdownRow",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#StatCardBreakdownRow",
       "to": "the StatCard footer in basalt-ui/cards (at most two facts)",
@@ -141,6 +158,7 @@
     },
     {
       "id": "legacy-1x-root-StatGroup",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#StatGroup",
       "to": "basalt-ui/cards#StatGroup",
@@ -149,6 +167,7 @@
     },
     {
       "id": "legacy-1x-root-toErrorMessage",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#toErrorMessage",
       "to": "app code: error instanceof Error ? error.message : fallback",
@@ -157,6 +176,7 @@
     },
     {
       "id": "legacy-1x-root-useCoarsePointer",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#useCoarsePointer",
       "to": "useSizeClass() from basalt-ui/page for chrome, or the Tailwind pointer-coarse: variant for styling",
@@ -164,6 +184,7 @@
     },
     {
       "id": "legacy-1x-root-useSizeClass",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#useSizeClass",
       "to": "basalt-ui/page#useSizeClass",
@@ -172,6 +193,7 @@
     },
     {
       "id": "legacy-1x-charts-Bars",
+      "since": "3.0.0",
       "kind": "kept",
       "from": "basalt-ui/charts#Bars",
       "to": "basalt-ui/charts#Bars",
@@ -180,6 +202,7 @@
     },
     {
       "id": "legacy-1x-charts-ChartCard",
+      "since": "3.0.0",
       "kind": "kept",
       "from": "basalt-ui/charts#ChartCard",
       "to": "basalt-ui/charts#ChartCard",
@@ -188,6 +211,7 @@
     },
     {
       "id": "legacy-1x-charts-BarSparkline",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/charts#BarSparkline",
       "to": "MiniBars from basalt-ui/charts",
@@ -195,6 +219,7 @@
     },
     {
       "id": "legacy-1x-charts-Donut",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/charts#Donut",
       "to": "BarList from basalt-ui/cards, max = the total",
@@ -203,6 +228,7 @@
     },
     {
       "id": "legacy-1x-charts-TooltipRow",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/charts#TooltipRow",
       "to": "the tooltip.rows data on the chart",
@@ -211,6 +237,7 @@
     },
     {
       "id": "legacy-1x-charts-VX",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/charts#VX",
       "to": "basalt-ui#BASALT",
@@ -219,6 +246,7 @@
     },
     {
       "id": "legacy-1x-commands-BasaltOverlays",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/commands#BasaltOverlays",
       "to": "OverlayHost from basalt-ui/page: <OverlayHost overlays={OVERLAYS} />",
@@ -226,6 +254,7 @@
     },
     {
       "id": "legacy-1x-commands-Command",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/commands#Command",
       "to": "an entry of defineCommands from basalt-ui/shell",
@@ -234,6 +263,7 @@
     },
     {
       "id": "legacy-1x-commands-defineCommands",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/commands#defineCommands",
       "to": "basalt-ui/shell#defineCommands",
@@ -243,6 +273,7 @@
     },
     {
       "id": "legacy-1x-commands-defineOverlays",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/commands#defineOverlays",
       "to": "basalt-ui/page#defineOverlays",
@@ -251,6 +282,7 @@
     },
     {
       "id": "legacy-1x-commands-detectMac",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/commands#detectMac",
       "to": "Kbd from basalt-ui/ui/kbd, which renders the chord for the platform",
@@ -259,6 +291,7 @@
     },
     {
       "id": "legacy-1x-commands-formatShortcutDisplay",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/commands#formatShortcutDisplay",
       "to": "Kbd from basalt-ui/ui/kbd",
@@ -267,6 +300,7 @@
     },
     {
       "id": "legacy-1x-commands-overlays",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/commands#overlays",
       "to": "the overlay opener beside defineOverlays and OverlayHost in basalt-ui/page",
@@ -275,6 +309,7 @@
     },
     {
       "id": "legacy-1x-commands-runCommand",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/commands#runCommand",
       "to": "call the handler the defineCommands entry holds, or dispatch its chord",
@@ -283,6 +318,7 @@
     },
     {
       "id": "legacy-1x-commands-ShortcutEntry",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/commands#ShortcutEntry",
       "to": "app code over defineCommands entries and Kbd",
@@ -291,6 +327,7 @@
     },
     {
       "id": "legacy-1x-commands-ShortcutsHelp",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/commands#ShortcutsHelp",
       "to": "an app composite on defineOverlays and Kbd",
@@ -299,6 +336,7 @@
     },
     {
       "id": "legacy-1x-commands-toggleSidebar",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/commands#toggleSidebar",
       "to": "the built-in command shell.toggle-rail",
@@ -306,6 +344,7 @@
     },
     {
       "id": "legacy-1x-commands-toShortcutList",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/commands#toShortcutList",
       "to": "app code over defineCommands entries and Kbd",
@@ -313,6 +352,7 @@
     },
     {
       "id": "legacy-1x-controls-FormActions",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#FormActions",
       "to": "FormFooter with actions, from basalt-ui/controls",
@@ -320,6 +360,7 @@
     },
     {
       "id": "legacy-1x-controls-FormGroup",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#FormGroup",
       "to": "FormField (label, control, error) from basalt-ui/controls",
@@ -327,6 +368,7 @@
     },
     {
       "id": "legacy-1x-controls-FormRow",
+      "since": "3.0.0",
       "kind": "kept",
       "from": "basalt-ui/controls#FormRow",
       "to": "basalt-ui/controls#FormRow",
@@ -335,6 +377,7 @@
     },
     {
       "id": "legacy-1x-controls-FormSection",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#FormSection",
       "to": "Section from basalt-ui/page",
@@ -342,6 +385,7 @@
     },
     {
       "id": "legacy-1x-controls-ViewTabs",
+      "since": "3.0.0",
       "kind": "kept",
       "from": "basalt-ui/controls#ViewTabs",
       "to": "basalt-ui/controls#ViewTabs",
@@ -350,6 +394,7 @@
     },
     {
       "id": "legacy-1x-format-money",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/format#money",
       "to": "useFormat() or createFormat() from basalt-ui",
@@ -358,6 +403,7 @@
     },
     {
       "id": "legacy-1x-format-relativeTime",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/format#relativeTime",
       "to": "useFormat() or createFormat() from basalt-ui",
@@ -366,6 +412,7 @@
     },
     {
       "id": "legacy-1x-forms-fieldKey",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/forms#fieldKey",
       "to": "TanStack Form useForm with FormField from basalt-ui/controls",
@@ -374,6 +421,7 @@
     },
     {
       "id": "legacy-1x-forms-FormErrorSummary",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/forms#FormErrorSummary",
       "to": "the form-level error of FormFooter in basalt-ui/controls",
@@ -381,6 +429,7 @@
     },
     {
       "id": "legacy-1x-forms-FormStateProvider",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/forms#FormStateProvider",
       "to": "a fieldset disabled around FormField and FormRow",
@@ -388,6 +437,7 @@
     },
     {
       "id": "legacy-1x-forms-inputProps",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/forms#inputProps",
       "to": "TanStack Form useForm with FormField from basalt-ui/controls",
@@ -395,6 +445,7 @@
     },
     {
       "id": "legacy-1x-forms-useFieldArray",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/forms#useFieldArray",
       "to": "TanStack Form form.Field mode=\"array\", per docs/recipes/field-array.md",
@@ -403,6 +454,7 @@
     },
     {
       "id": "legacy-1x-forms-useFormSubmit",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/forms#useFormSubmit",
       "to": "toSubmitErrors from basalt-ui/controls",
@@ -411,6 +463,7 @@
     },
     {
       "id": "legacy-1x-notifications-notifyError",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/notifications#notifyError",
       "to": "notify('error', { message, ...opts }) from basalt-ui",
@@ -419,6 +472,7 @@
     },
     {
       "id": "legacy-1x-notifications-notifyInfo",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/notifications#notifyInfo",
       "to": "notify('info', { message, ...opts }) from basalt-ui",
@@ -427,6 +481,7 @@
     },
     {
       "id": "legacy-1x-notifications-notifySuccess",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/notifications#notifySuccess",
       "to": "notify('success', { message, ...opts }) from basalt-ui",
@@ -435,6 +490,7 @@
     },
     {
       "id": "legacy-1x-notifications-notifyWarning",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/notifications#notifyWarning",
       "to": "notify('warning', { message, ...opts }) from basalt-ui",
@@ -443,6 +499,7 @@
     },
     {
       "id": "legacy-1x-notifications-notifyUndo",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/notifications#notifyUndo",
       "to": "notify(kind, { message, undo: { revert, windowMs } }) from basalt-ui",
@@ -451,6 +508,7 @@
     },
     {
       "id": "legacy-1x-query-createBasaltQueryClient",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/query#createBasaltQueryClient",
       "to": "basalt-ui/data#createQueryClient",
@@ -459,6 +517,7 @@
     },
     {
       "id": "legacy-1x-router-tanstack-createSearchStore",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/router-tanstack#createSearchStore",
       "to": "defineControls from basalt-ui/router",
@@ -467,6 +526,7 @@
     },
     {
       "id": "legacy-1x-router-tanstack-defineNav",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/router-tanstack#defineNav",
       "to": "basalt-ui/router#defineNav",
@@ -475,6 +535,7 @@
     },
     {
       "id": "legacy-1x-router-tanstack-field",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/router-tanstack#field",
       "to": "basalt-ui/router#field",
@@ -483,6 +544,7 @@
     },
     {
       "id": "legacy-1x-router-tanstack-NavAnchor",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/router-tanstack#NavAnchor",
       "to": "a pinned nav item in defineNav, or a plain Link",
@@ -491,6 +553,7 @@
     },
     {
       "id": "legacy-1x-router-tanstack-navGroup",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/router-tanstack#navGroup",
       "to": "plain objects in defineNav",
@@ -499,6 +562,7 @@
     },
     {
       "id": "legacy-1x-router-tanstack-NavItemId",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/router-tanstack#NavItemId",
       "to": "the item ids inferred from the defineNav declaration",
@@ -507,6 +571,7 @@
     },
     {
       "id": "legacy-1x-router-tanstack-navTarget",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/router-tanstack#navTarget",
       "to": "basalt-ui/router#navTarget",
@@ -515,6 +580,7 @@
     },
     {
       "id": "legacy-1x-router-tanstack-useNav",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/router-tanstack#useNav",
       "to": "AppShell nav={NAV} from basalt-ui/shell",
@@ -522,6 +588,7 @@
     },
     {
       "id": "legacy-1x-tokens-alpha",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/tokens#alpha",
       "to": "basalt-ui#alpha",
@@ -530,6 +597,7 @@
     },
     {
       "id": "legacy-1x-tokens-CONTAINER-KEYS",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/tokens#CONTAINER_KEYS",
       "to": "the container variants @narrow:, @regular: and @wide: (tokens-visual 3.5)",
@@ -538,6 +606,7 @@
     },
     {
       "id": "legacy-1x-tokens-VX",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/tokens#VX",
       "to": "basalt-ui#BASALT",
@@ -547,6 +616,7 @@
     },
     {
       "id": "legacy-1x-vite-basaltViteConfig",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/vite#basaltViteConfig",
       "to": "basalt() from basalt-ui/vite, which absorbs basaltAppPlugin",
@@ -554,6 +624,7 @@
     },
     {
       "id": "bars-1x",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/charts#Bars.getX",
       "to": "x, series: [{ mark: \"bar\" }] and cursor where shared",
@@ -562,6 +633,7 @@
     },
     {
       "id": "tooltip-rows-1x",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/charts#TooltipRow",
       "to": "the tooltip.rows data on the chart",
@@ -571,6 +643,7 @@
     },
     {
       "id": "donut-1x",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/charts#Donut",
       "to": "BarList from basalt-ui/cards, with max = the total",

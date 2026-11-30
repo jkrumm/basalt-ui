@@ -2,8 +2,8 @@
  * `basalt-ui migrate --from <version> --profile <p> [--json] [--check]`
  * (docs/v3/concepts/migration-release.md 3.3).
  *
- * Reads the app's imports (the census), selects the migration rows that apply from `--from` and
- * whose symbol the app imports, and prints what changes. Never writes, never touches the network.
+ * Reads the app's imports (the census), selects the migration rows newer than `--from` whose symbol
+ * the app imports, and prints what changes. Never writes, never touches the network.
  * `--check` exits 1 while a removed symbol is still imported, a legacy scheme-attribute
  * selector remains, or a legacy-namespace storage or url key has no row.
  *
@@ -13,7 +13,7 @@ import { parseArgs } from 'node:util'
 
 import { findText, takeCensus } from './census'
 import type { Census } from './census'
-import { PROFILES, foldChain, loadMigrationFiles, parseVersion } from './rows'
+import { PROFILES, loadMigrationFiles, newerFiles, parseVersion } from './rows'
 import type {
   AttrRow,
   MigrationFile,
@@ -48,6 +48,9 @@ export interface ReportRow extends MigrationRow {
   at: string[]
 }
 
+/** An `attrs` row, or the built-in selector, which carries no `since`: it is a finding at every version. */
+export type LegacySelector = Omit<AttrRow, 'since'> & { since?: string }
+
 export interface Failure {
   reason: 'removed-symbol' | 'legacy-selector' | 'unknown-storage-key' | 'unknown-url-key'
   detail: string
@@ -60,7 +63,7 @@ export interface MigrateReport {
   profile: Profile
   /** Number of ts, tsx, astro and css files scanned (never 0: that is an error). */
   scanned: number
-  /** Rows files the `--from` chain selected. */
+  /** Rows files holding at least one entry newer than `--from`. */
   sources: string[]
   /** Rows whose symbol the app imports (or, for a non-basalt-ui `from`, whose text it contains). */
   rows: ReportRow[]
@@ -71,10 +74,10 @@ export interface MigrateReport {
   storage: (StorageRow & { at: string[] })[]
   /** Passed through: a url store has no import to census. */
   urls: UrlRow[]
-  attrs: (AttrRow & { at: string[] })[]
+  attrs: (LegacySelector & { at: string[] })[]
   /** Passed through: a lint rule row has no import to census. */
   rules: RuleRow[]
-  /** Imported basalt-ui symbols (`module#name`) that no row mentions. */
+  /** Imported basalt-ui symbols (`module#name`) that no row of any version mentions. */
   unmapped: { symbol: string; at: string[] }[]
   /** Legacy-namespace keys (the 2.x and `basalt-*` prefixes) the app uses that no row maps. */
   unknownKeys: { store: 'storage' | 'url'; key: string; at: string[] }[]
@@ -144,10 +147,12 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
       `scanned 0 files under ${cwd} (looked for ts, tsx, astro and css); run it in the app directory.`,
     )
   }
-  const files: MigrationFile[] = foldChain(loadMigrationFiles(pkgRoot), input.from).filter((f) =>
-    rowApplies(input.profile, f.profiles),
-  )
+  // What the package knows (every version) decides which keys and symbols are mapped; what is newer
+  // than `--from` is the worklist.
+  const known = loadMigrationFiles(pkgRoot).filter((f) => rowApplies(input.profile, f.profiles))
+  const files: MigrationFile[] = newerFiles(known, input.from)
   const allRows = files.flatMap((f) => f.rows.map((r) => ({ ...r, source: f.source })))
+  const knownRows = known.flatMap((f) => f.rows)
   const failures: Failure[] = []
 
   const rows: ReportRow[] = []
@@ -172,7 +177,7 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
     })
 
   const attrs = present(
-    [...files.flatMap((f) => f.attrs), { from: BUILTIN_SELECTOR }].map((a) => ({
+    [...files.flatMap((f): LegacySelector[] => f.attrs), { from: BUILTIN_SELECTOR }].map((a) => ({
       ...a,
       from: a.from.endsWith(']') ? a.from.slice(0, -1) : a.from,
     })),
@@ -192,16 +197,17 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
     files.flatMap((f) => f.storage),
     (s) => s.key,
   )
-  const known = new Set(
-    files.flatMap((f) => f.storage.flatMap((s) => [s.key, ...(s.to === undefined ? [] : [s.to])])),
+  const knownKeys = new Set(
+    known.flatMap((f) => f.storage.flatMap((s) => [s.key, ...(s.to === undefined ? [] : [s.to])])),
   )
-  const urlStores = files.flatMap((f) => f.urls)
+  const knownUrlStores = known.flatMap((f) => f.urls)
   const unknownKeys: MigrateReport['unknownKeys'] = []
   for (const [key, at] of census.storageKeys) {
-    if (!known.has(key)) unknownKeys.push({ store: 'storage', key, at })
+    if (!knownKeys.has(key)) unknownKeys.push({ store: 'storage', key, at })
   }
   for (const [key, at] of census.urlKeys) {
-    if (!urlStores.some((u) => u.store.includes(key))) unknownKeys.push({ store: 'url', key, at })
+    if (!knownUrlStores.some((u) => u.store.includes(key)))
+      unknownKeys.push({ store: 'url', key, at })
   }
   for (const u of unknownKeys) {
     failures.push({
@@ -212,7 +218,7 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
   }
 
   const unmapped = [...census.symbols]
-    .filter(([key]) => !mapped(key, allRows))
+    .filter(([key]) => !mapped(key, knownRows))
     .map(([symbol, at]) => ({ symbol, at }))
     .toSorted((a, b) => a.symbol.localeCompare(b.symbol))
 
@@ -234,7 +240,7 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
       ),
     },
     storage,
-    urls: urlStores,
+    urls: files.flatMap((f) => f.urls),
     attrs: legacy,
     rules: files.flatMap((f) => f.rules),
     unmapped,
@@ -249,7 +255,7 @@ function formatReport(report: MigrateReport): string {
   ]
   for (const row of report.rows) {
     lines.push(
-      `  ${row.id}  ${row.kind}  ${row.from}${row.to === undefined ? '' : ` -> ${row.to}`}${row.manual === true ? '  [manual]' : ''}`,
+      `  ${row.id}  ${row.since}  ${row.kind}  ${row.from}${row.to === undefined ? '' : ` -> ${row.to}`}${row.manual === true ? '  [manual]' : ''}`,
     )
     if (row.note !== undefined) lines.push(`    ${row.note}`)
     if (row.example !== undefined) {

@@ -4,6 +4,7 @@
   "rows": [
     {
       "id": "router-control-handle",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#ControlHandle",
       "to": "basalt-ui/router#ControlHandle",
@@ -13,6 +14,7 @@
     },
     {
       "id": "router-provider-root",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/core/provider#BasaltProvider",
       "to": "basalt-ui#BasaltProvider",
@@ -23,6 +25,7 @@
     },
     {
       "id": "router-navtarget-register",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/router#navTarget without the Register augmentation",
       "to": "declare module '@tanstack/react-router' { interface Register { router: typeof router } }",
@@ -33,6 +36,7 @@
     },
     {
       "id": "router-nav-link-checked",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/router#defineNav item link checked only through linkOptions(...)",
       "to": "basalt-ui/router#defineNav checks every item link against the registered route tree",
@@ -43,6 +47,7 @@
     },
     {
       "id": "router-static-data-title",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "staticData typed by an empty StaticDataRouteOption (any key compiles)",
       "to": "declare module '@tanstack/react-router' { interface StaticDataRouteOption { title?: string } } (shipped by basalt-ui/router)",
@@ -53,6 +58,7 @@
     },
     {
       "id": "router-link-href",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "string link props (PageBar parent.href, StatCard href, c.entity href, InnerNav item href, Peek fullPage, WorkspaceSwitcher manage.href)",
       "to": "LinkHref: navTarget(linkOptions({ to })) for a route, a literal or externalHref(url) for an outside URL",

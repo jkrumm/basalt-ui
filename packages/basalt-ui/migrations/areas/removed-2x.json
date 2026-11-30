@@ -4,348 +4,406 @@
   "rows": [
     {
       "id": "removed-2x-root-BarList",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#BarList",
       "note": "the 2.x view layer is deleted in 3.0; instead: BarList from basalt-ui/cards"
     },
     {
       "id": "removed-2x-root-BasaltShell",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#BasaltShell",
       "note": "the 2.x view layer is deleted in 3.0; instead: AppShell from basalt-ui/shell, with defineNav"
     },
     {
       "id": "removed-2x-root-Board",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#Board",
       "note": "the 2.x view layer is deleted in 3.0; instead: no replacement; a grouped grid is KanbanCard with onMove (docs/v3/DIRECTION.md section 6)"
     },
     {
       "id": "removed-2x-root-DangerZone",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#DangerZone",
       "note": "the 2.x view layer is deleted in 3.0; instead: app code on Section from basalt-ui/page; a destructive action is a Button with the destructive variant"
     },
     {
       "id": "removed-2x-root-DeltaBadge",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#DeltaBadge",
       "note": "the 2.x view layer is deleted in 3.0; instead: DeltaBadge from ui/badge, or the figure of a ChartCard or StatCard"
     },
     {
       "id": "removed-2x-root-EmptyState",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#EmptyState",
       "note": "the 2.x view layer is deleted in 3.0; instead: EmptyState from basalt-ui/page"
     },
     {
       "id": "removed-2x-root-EventList",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#EventList",
       "note": "the 2.x view layer is deleted in 3.0; instead: EventList from basalt-ui/cards"
     },
     {
       "id": "removed-2x-root-Meter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#Meter",
       "note": "the 2.x view layer is deleted in 3.0; instead: Meter from basalt-ui/ui/meter"
     },
     {
       "id": "removed-2x-root-PageAside",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#PageAside",
       "note": "the 2.x view layer is deleted in 3.0; instead: PageAside from basalt-ui/page"
     },
     {
       "id": "removed-2x-root-PageBar",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#PageBar",
       "note": "the 2.x view layer is deleted in 3.0; instead: PageBar from basalt-ui/page"
     },
     {
       "id": "removed-2x-root-PageSummary",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#PageSummary",
       "note": "the 2.x view layer is deleted in 3.0; instead: PageSummary from basalt-ui/page"
     },
     {
       "id": "removed-2x-root-PageTitle",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#PageTitle",
       "note": "the 2.x view layer is deleted in 3.0; instead: PageBar title in basalt-ui/page, or the nav label"
     },
     {
       "id": "removed-2x-root-Section",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#Section",
       "note": "the 2.x view layer is deleted in 3.0; instead: Section from basalt-ui/page"
     },
     {
       "id": "removed-2x-root-SettingsRow",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#SettingsRow",
       "note": "the 2.x view layer is deleted in 3.0; instead: FormField and FormRow from basalt-ui/controls"
     },
     {
       "id": "removed-2x-root-SettingsSection",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#SettingsSection",
       "note": "the 2.x view layer is deleted in 3.0; instead: Section from basalt-ui/page with FormField and FormRow from basalt-ui/controls"
     },
     {
       "id": "removed-2x-root-StatCard",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#StatCard",
       "note": "the 2.x view layer is deleted in 3.0; instead: StatCard from basalt-ui/cards"
     },
     {
       "id": "removed-2x-root-StatGroup",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#StatGroup",
       "note": "the 2.x view layer is deleted in 3.0; instead: StatGroup from basalt-ui/cards"
     },
     {
       "id": "removed-2x-root-WidgetHeader",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#WidgetHeader",
       "note": "the 2.x view layer is deleted in 3.0; instead: the title and controls slot of Section, ChartCard or DataPanel"
     },
     {
       "id": "removed-2x-root-useSizeClass",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#useSizeClass",
       "note": "the 2.x view layer is deleted in 3.0; instead: useSizeClass from basalt-ui/page"
     },
     {
       "id": "removed-2x-charts-Donut",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/charts#Donut",
       "note": "the 2.x view layer is deleted in 3.0; instead: BarList from basalt-ui/cards, with max = the total"
     },
     {
       "id": "removed-2x-charts-DualPanel",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/charts#DualPanel",
       "note": "the 2.x view layer is deleted in 3.0; instead: the two-pane recipe in docs/recipes"
     },
     {
       "id": "removed-2x-charts-MirroredBars",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/charts#MirroredBars",
       "note": "the 2.x view layer is deleted in 3.0; instead: the two-pane recipe in docs/recipes"
     },
     {
       "id": "removed-2x-charts-StackedArea",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/charts#StackedArea",
       "note": "the 2.x view layer is deleted in 3.0; instead: Lines with stack and area: \"fade\""
     },
     {
       "id": "removed-2x-charts-chartCurve",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/charts#chartCurve",
       "note": "the 2.x view layer is deleted in 3.0; instead: series.curve; plot.curve inside custom marks"
     },
     {
       "id": "removed-2x-charts-foldBands",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/charts#foldBands",
       "note": "the 2.x view layer is deleted in 3.0; instead: BandStrip, which folds its own bands"
     },
     {
       "id": "removed-2x-controls-FormGroup",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#FormGroup",
       "note": "the 2.x view layer is deleted in 3.0; instead: FormField rows inside a fieldset or a Section"
     },
     {
       "id": "removed-2x-controls-MultiSelectFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#MultiSelectFilter",
       "note": "the 2.x view layer is deleted in 3.0; instead: spec(handle, label, { options }) in FilterSet specs"
     },
     {
       "id": "removed-2x-controls-NumberFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#NumberFilter",
       "note": "the 2.x view layer is deleted in 3.0; instead: spec(handle, label, { placeholder }) in FilterSet specs"
     },
     {
       "id": "removed-2x-controls-RangeFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#RangeFilter",
       "note": "the 2.x view layer is deleted in 3.0; instead: spec(handle, label) in FilterSet specs"
     },
     {
       "id": "removed-2x-controls-SearchFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#SearchFilter",
       "note": "the 2.x view layer is deleted in 3.0; instead: spec(handle, label, { placeholder }) in FilterSet specs"
     },
     {
       "id": "removed-2x-controls-SelectFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#SelectFilter",
       "note": "the 2.x view layer is deleted in 3.0; instead: spec(handle, label, { options }) in FilterSet specs"
     },
     {
       "id": "removed-2x-controls-SyncButton",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#SyncButton",
       "note": "the 2.x view layer is deleted in 3.0; instead: RefreshButton from basalt-ui/page"
     },
     {
       "id": "removed-2x-controls-ToggleFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#ToggleFilter",
       "note": "the 2.x view layer is deleted in 3.0; instead: spec(handle, label) in FilterSet specs"
     },
     {
       "id": "removed-2x-controls-dates-DateRangePicker",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls-dates#DateRangePicker",
       "note": "the 2.x view layer is deleted in 3.0; instead: DatePicker from ui/date-picker, bound through spec(handle, label) in FilterSet specs"
     },
     {
       "id": "removed-2x-table-BasaltDataTable",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/table#BasaltDataTable",
       "note": "the 2.x view layer is deleted in 3.0; instead: useDataTable({ id, label, columns, data, getRowId, mode }) and <DataTable table={t} /> from basalt-ui/table"
     },
     {
       "id": "removed-2x-table-createColumnHelper",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/table#createColumnHelper",
       "note": "the 2.x view layer is deleted in 3.0; instead: col from basalt-ui/table (the kind column factory)"
     },
     {
       "id": "removed-2x-root-BasaltProvider",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#BasaltProvider",
       "note": "the 2.x runtime is deleted in 3.0; instead: BasaltProvider from basalt-ui/router, with routerDefaults().link on its link prop; scheme, locale, lang and live are its props"
     },
     {
       "id": "removed-2x-root-basaltRouterOptions",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#basaltRouterOptions",
       "note": "the 2.x runtime is deleted in 3.0; instead: routerDefaults().options spread into createRouter, with createQueryClient from basalt-ui/data"
     },
     {
       "id": "removed-2x-root-createBasaltRouter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#createBasaltRouter",
       "note": "the 2.x runtime is deleted in 3.0; instead: createRouter from @tanstack/react-router with routerDefaults().options, and your own pending, error and not-found components"
     },
     {
       "id": "removed-2x-root-defineNav",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#defineNav",
       "note": "the 2.x runtime is deleted in 3.0; instead: defineNav from basalt-ui/router"
     },
     {
       "id": "removed-2x-root-flattenNav",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#flattenNav",
       "note": "the 2.x runtime is deleted in 3.0; instead: no replacement; AppShell derives rail, tab bar, breadcrumb and palette from the one defineNav declaration"
     },
     {
       "id": "removed-2x-root-navGroup",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#navGroup",
       "note": "the 2.x runtime is deleted in 3.0; instead: group objects in the defineNav declaration from basalt-ui/router"
     },
     {
       "id": "removed-2x-root-navTarget",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#navTarget",
       "note": "the 2.x runtime is deleted in 3.0; instead: navTarget from basalt-ui/router"
     },
     {
       "id": "removed-2x-root-unwrap",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#unwrap",
       "note": "the 2.x runtime is deleted in 3.0; instead: unwrap from basalt-ui/data"
     },
     {
       "id": "removed-2x-root-useBasaltNav",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#useBasaltNav",
       "note": "the 2.x runtime is deleted in 3.0; instead: useActiveNav through AppShell; no hook of its own is published"
     },
     {
       "id": "removed-2x-agent",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/agent",
       "note": "the 2.x runtime is deleted in 3.0; instead: the chat runtime of basalt-ui/ai (defineCatalog, defineBlock, partView) and the chat recipes in docs/recipes"
     },
     {
       "id": "removed-2x-commands",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/commands",
       "note": "the 2.x runtime is deleted in 3.0; instead: defineCommands and CommandPalette from basalt-ui/shell; notify from basalt-ui; setScheme from basalt-ui"
     },
     {
       "id": "removed-2x-forms",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/forms",
       "note": "the 2.x runtime is deleted in 3.0; instead: @tanstack/react-form with FormField, FormRow and FormFooter from basalt-ui/controls"
     },
     {
       "id": "removed-2x-state",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/state",
       "note": "the 2.x runtime is deleted in 3.0; instead: defineControls and field from basalt-ui/router for URL state; persisted and createSyncedState from basalt-ui and basalt-ui/data"
     },
     {
       "id": "removed-2x-root-StatusDot",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#StatusDot",
       "note": "the 2.x theme is deleted in 3.0; instead: Status from basalt-ui/ui/status"
     },
     {
       "id": "removed-2x-root-StatusVerdict",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#StatusVerdict",
       "note": "the 2.x theme is deleted in 3.0; instead: Status from basalt-ui/ui/status with the verdict word as its label"
     },
     {
       "id": "removed-2x-root-ThemeToggle",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#ThemeToggle",
       "note": "the 2.x theme is deleted in 3.0; instead: a Button or Segmented from basalt-ui/ui calling setScheme from basalt-ui"
     },
     {
       "id": "removed-2x-root-scrollParentOf",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#scrollParentOf",
       "note": "the 2.x helpers are deleted in 3.0; instead: no replacement is published; the page owns the scroll, and ScrollArea from basalt-ui/ui is the scroll primitive"
     },
     {
       "id": "removed-2x-root-Tone",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#Tone",
       "note": "the 2.x theme is deleted in 3.0; instead: the six-member Tone type (good, warn, bad, info, accent, neutral) from basalt-ui/cards"
     },
     {
       "id": "removed-2x-root-StatusDotProps",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#StatusDotProps",
       "note": "the 2.x theme is deleted in 3.0; instead: the props of Status from basalt-ui/ui/status"
     },
     {
       "id": "removed-2x-root-StatusVerdictProps",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#StatusVerdictProps",
       "note": "the 2.x theme is deleted in 3.0; instead: the props of Status from basalt-ui/ui/status"
     },
     {
       "id": "removed-2x-format",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/format",
       "note": "the 2.x subpath is deleted in 3.0; instead: useFormat or createFormat from basalt-ui, and the column kinds of basalt-ui/table"
     },
     {
       "id": "removed-2x-global-APP_VERSION",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#__APP_VERSION__",
       "note": "the ambient global went with basaltViteConfig, the one thing that defined it; an app that reads it puts `define: { __APP_VERSION__: ... }` in its vite.config and declares it in its own src"

@@ -4,6 +4,7 @@
   "rows": [
     {
       "id": "data-createQueryClient",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/data#makeQueryClient",
       "to": "createQueryClient",
@@ -13,6 +14,7 @@
     },
     {
       "id": "data-setFormatDefaults",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/format#defineFormat",
       "to": "setFormatDefaults from basalt-ui",
@@ -26,6 +28,7 @@
       "manual": true,
       "verify": "tsc",
       "id": "data-createchannel-root",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#createChannel",
       "to": "basalt-ui/data#createChannel",
@@ -33,6 +36,7 @@
     },
     {
       "id": "data-live-views",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/core/ports#ChannelStatus, ConnectionView, FreshnessView",
       "to": "basalt-ui/data#ChannelStatus, ConnectionView, FreshnessView",

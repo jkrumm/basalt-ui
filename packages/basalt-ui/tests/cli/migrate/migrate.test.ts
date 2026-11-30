@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path'
 import { run } from '../../../src/cli'
 import { migrate } from '../../../src/cli/migrate'
 import type { MigrateReport } from '../../../src/cli/migrate'
-import { foldChain, parseMigrationFile, satisfies } from '../../../src/cli/migrate/rows'
+import { newerThan, satisfies } from '../../../src/cli/migrate/rows'
 
 const dirs: string[] = []
 afterEach(() => {
@@ -33,8 +33,21 @@ function tree(root: string, files: Record<string, unknown>): string {
   return root
 }
 
+type Entry = Record<string, unknown>
+
+/** A rows file; an entry that names no `since` is a 3.0.0 one. */
 function rowsFile(extra: Record<string, unknown> = {}): Record<string, unknown> {
-  return { schema: 1, rows: [], ...extra }
+  const dated = (items: Entry[]): Entry[] => items.map((item) => ({ since: '3.0.0', ...item }))
+  const lists = ['rows', 'storage', 'urls', 'attrs', 'rules'] as const
+  const file: Record<string, unknown> = { schema: 1, rows: [], ...extra }
+  for (const key of lists) {
+    if (key in file) file[key] = dated(file[key] as Entry[])
+  }
+  const tokens = extra['tokens'] as Record<string, Entry[]> | undefined
+  if (tokens !== undefined) {
+    file['tokens'] = Object.fromEntries(Object.entries(tokens).map(([k, v]) => [k, dated(v)]))
+  }
+  return file
 }
 
 const REMOVED = {
@@ -254,62 +267,110 @@ describe('--check', () => {
   })
 })
 
-describe('chains', () => {
-  const chain = () =>
+describe('--from selects by since', () => {
+  const rename = (id: string, since: string, name: string) => ({
+    id,
+    since,
+    kind: 'renamed-prop',
+    from: `basalt-ui/ui#Card.${name}`,
+    to: `${name}2`,
+  })
+  const pkg = () =>
     pkgWith({
-      '1.0.0-to-2.0.0.json': rowsFile({
-        from: '>=1.0 <2',
-        to: '2.0.0',
-        rows: [{ id: 'ab', kind: 'removed', from: 'basalt-ui#A' }],
-      }),
-      '2.0.0-to-3.0.0.json': rowsFile({
-        from: '>=2.0 <3',
-        to: '3.0.0',
-        rows: [{ id: 'bc', kind: 'removed', from: 'basalt-ui#B' }],
-      }),
-    })
-  const app = () => tree(tmp(), { 'a.ts': "import { A, B } from 'basalt-ui'\n" })
-
-  it('--from A sees both A to B and B to C', () => {
-    const { report } = json(app(), chain(), ['--from', '1.4.0', '--profile', 'app'])
-    expect(report.rows.map((r) => r.id)).toEqual(['ab', 'bc'])
-  })
-
-  it('--from B sees only B to C, and --from C sees none', () => {
-    expect(
-      json(app(), chain(), ['--from', '2.5.0', '--profile', 'app']).report.rows.map((r) => r.id),
-    ).toEqual(['bc'])
-    expect(json(app(), chain(), ['--from', '3.0.0', '--profile', 'app']).report.rows).toEqual([])
-  })
-
-  it('a row id in both areas and the merged file resolves to the areas file', () => {
-    const p = pkgWith({
       'areas/ui.json': rowsFile({
-        rows: [{ id: 'same', kind: 'removed', from: 'basalt-ui#A', to: 'areas' }],
-      }),
-      '3.0.0.json': rowsFile({
-        rows: [{ id: 'same', kind: 'removed', from: 'basalt-ui#A', to: 'merged' }],
+        rows: [
+          rename('ga', '3.0.0', 'a'),
+          rename('minor', '3.1.0', 'b'),
+          rename('later', '3.10.0', 'c'),
+          rename('unreleased', 'next', 'd'),
+        ],
+        tokens: {
+          renamed: [
+            { since: '3.0.0', from: '--basalt-old', to: '--basalt-new' },
+            { since: '3.1.0', from: '--basalt-older', to: '--basalt-newer' },
+          ],
+          valueShifts: [],
+        },
+        attrs: [{ from: '[data-old]', to: '[data-new]' }],
+        rules: [{ old: 'o', new: 'n', severity: 'error' }],
       }),
     })
-    const { report } = json(app(), p, FLAGS)
-    expect(report.rows).toHaveLength(1)
-    expect(report.rows[0]?.to).toBe('areas')
-    expect(report.rows[0]?.source).toBe('areas/ui.json')
+  const app = () =>
+    tree(tmp(), {
+      'a.tsx': "import { Card } from 'basalt-ui/ui'\n",
+      'a.css': '[data-old] { color: var(--basalt-old, var(--basalt-older)) }\n',
+    })
+  const ids = (from: string) =>
+    json(app(), pkg(), ['--from', from, '--profile', 'app']).report.rows.map((r) => r.id)
+
+  it('prints the rows newer than --from and no older one', () => {
+    expect(ids('2.29.0')).toEqual(['ga', 'minor', 'later', 'unreleased'])
+    expect(ids('3.0.0')).toEqual(['minor', 'later', 'unreleased'])
+    expect(ids('3.1.0')).toEqual(['later', 'unreleased'])
+    expect(ids('3.9.9')).toEqual(['later', 'unreleased'])
+    expect(ids('3.10.0')).toEqual(['unreleased'])
   })
 
-  it('foldChain follows `to` transitively and satisfies reads partial ranges', () => {
-    const f = (from: string | undefined, to: string): ReturnType<typeof parseMigrationFile> =>
-      parseMigrationFile(
-        `${to}.json`,
-        JSON.stringify(rowsFile({ ...(from === undefined ? {} : { from }), to })),
-      )
-    const files = [f('>=2.0 <3', '3.0.0'), f('>=1.40 <2', '2.0.0')]
-    expect(foldChain(files, '1.40.3')).toHaveLength(2)
-    expect(foldChain(files, '2.29.0')).toHaveLength(1)
+  it('selects every other list the same way and keeps since in --json', () => {
+    const old = json(app(), pkg(), FLAGS).report
+    expect(old.tokens.renamed.map((t) => t.since)).toEqual(['3.0.0', '3.1.0'])
+    expect(old.attrs.map((a) => a.from)).toEqual(['[data-old'])
+    expect(old.rules).toHaveLength(1)
+    expect(old.rows[0]?.since).toBe('3.0.0')
+    const minor = json(app(), pkg(), ['--from', '3.0.0', '--profile', 'app']).report
+    expect(minor.tokens.renamed.map((t) => t.from)).toEqual(['--basalt-older'])
+    expect(minor.attrs).toEqual([])
+    expect(minor.rules).toEqual([])
+  })
+
+  it('still knows what older rows map: no unmapped symbol, no unknown key', () => {
+    const p = pkgWith({
+      'areas/a.json': rowsFile({
+        rows: [{ id: 'old', kind: 'kept', from: 'basalt-ui#Kept', to: 'basalt-ui#Kept' }],
+        storage: [{ key: 'basalt-legacy', action: 'read-legacy', to: 'basalt:scheme' }],
+      }),
+    })
+    const a = tree(tmp(), {
+      'a.ts': "import { Kept } from 'basalt-ui'\nlocalStorage.getItem('basalt-legacy')\n",
+    })
+    const { code, report } = json(a, p, ['--from', '3.0.0', '--profile', 'app', '--check'])
+    expect(code).toBe(0)
+    expect(report.rows).toEqual([])
+    expect(report.storage).toEqual([])
+    expect(report.sources).toEqual([])
+    expect(report.unmapped).toEqual([])
+    expect(report.unknownKeys).toEqual([])
+  })
+
+  it('a file with its own from range applies only inside it', () => {
+    const p = pkgWith({
+      'areas/legacy.json': rowsFile({
+        from: '>=1.40 <2',
+        rows: [{ id: 'floor', kind: 'removed', from: 'basalt-ui#A' }],
+      }),
+    })
+    const a = tree(tmp(), { 'a.ts': "import { A } from 'basalt-ui'\n" })
+    const from = (v: string) => json(a, p, ['--from', v, '--profile', 'app']).report.rows.length
+    expect(from('1.40.3')).toBe(1)
+    expect(from('2.29.0')).toBe(0)
+  })
+
+  it('newerThan counts a prerelease of the release as older; satisfies reads partial ranges', () => {
+    expect(newerThan('3.0.0', '3.0.0-rc.1')).toBe(true)
+    expect(newerThan('3.0.0', '3.0.0')).toBe(false)
     expect(satisfies('1.40.0', '>=1.40 <3')).toBe(true)
     expect(satisfies('1.39.9', '>=1.40 <3')).toBe(false)
     expect(satisfies('2.1.0', '2')).toBe(true)
     expect(satisfies('3.0.0', '<=2 || 3.0.0')).toBe(true)
+  })
+
+  it('a rows file with an entry that has no since is refused, naming the file', () => {
+    const p = pkgWith({
+      'areas/a.json': { schema: 1, rows: [{ id: 'x', kind: 'removed', from: 'basalt-ui#A' }] },
+    })
+    const r = capture(() => migrate(FLAGS, tree(tmp(), { 'a.ts': 'export {}\n' }), p))
+    expect(r.code).toBe(1)
+    expect(r.err).toContain('areas/a.json')
   })
 })
 

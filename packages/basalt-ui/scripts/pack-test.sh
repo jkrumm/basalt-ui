@@ -759,4 +759,6 @@ echo "blocks: $(echo $BLOCKS | wc -w | tr -d ' ') added; tsc and oxlint (app pre
 echo "==> consumers: the tarball through init, build and render, app and site (scripts/pack-consumers.sh)"
 bash "$PWD_PKG/scripts/pack-consumers.sh" "$ABS_TGZ"
 
+bun "$PWD_PKG/scripts/pack-upgrade.ts" "$ABS_TGZ"
+
 echo "PACK TEST PASSED"

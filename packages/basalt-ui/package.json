@@ -44,7 +44,7 @@
     "README.md",
     "CHANGELOG.md",
     "MIGRATING.md",
-    "migrations/*.json",
+    "migrations/areas/*.json",
     "docs/"
   ],
   "type": "module",
@@ -374,6 +374,7 @@
     "test": "cd ../.. && bun test packages/basalt-ui",
     "pack-test": "bash scripts/pack-test.sh",
     "prepack": "bun run build",
+    "prepublishOnly": "bun scripts/release-migrating.ts --packed .",
     "clean": "rm -rf dist"
   },
   "dependencies": {

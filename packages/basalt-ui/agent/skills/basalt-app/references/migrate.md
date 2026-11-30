@@ -2,6 +2,17 @@
 
 The playbook for moving an app that imports basalt-ui 2.x to 3.x (shadcn, Base UI, Tailwind 4). You make every edit. The `migrate` verb lists the rows, which are the data, and the gates verify the result. The law stays in `.claude/rules/basalt-*.md`; each prohibition below carries its guard tag, and what nothing guards sits under `not guarded:`.
 
+## Take a 3.x minor
+
+For an app already on 3.x; the rest of this file is the move from 2.x. A minor can break, and its row names the version in `since`.
+
+1. Pin `basalt-ui` exact. The installed version is your `--from`.
+2. Read the "Breaking" group of each newer version's release notes, up to the target (`CHANGELOG.md`).
+3. Install the target exact, then `basalt-ui sync`.
+4. Run `./node_modules/.bin/basalt-ui migrate --from <old version> --profile <profile>`: only newer rows your app uses. A prop row's `at` is the import; the prop is on that component's tags there.
+5. Apply each row ([Applying a row](#applying-a-row)).
+6. Verify: `tsc`, `lint`, `doctor` and that command with `--check` pass. Commit the bump with its edits.
+
 ## The four shapes
 
 Choose by how many files import basalt and whether the old app must stay deployable and fixable while the new one is built.

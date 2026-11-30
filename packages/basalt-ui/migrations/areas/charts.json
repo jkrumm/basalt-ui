@@ -4,6 +4,7 @@
   "rows": [
     {
       "id": "charts-chartcard-menu-data",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#ChartCard.menu",
       "to": "menu: [{ id, label, href | run }, ...] (at least two entries; the one Action shape)",
@@ -14,6 +15,7 @@
     },
     {
       "id": "sf-format",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Series.formatValue",
       "to": "format",
@@ -22,6 +24,7 @@
     },
     {
       "id": "sf-weight",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/charts#Series.strokeWidth",
       "to": "weight=\"quiet\" | \"strong\" (strokeWidth and strokeOpacity: under 1.5 is quiet, over 2 is strong)",
@@ -35,6 +38,7 @@
     },
     {
       "id": "sf-dash",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/charts#Series.dashed",
       "to": "dash",
@@ -47,6 +51,7 @@
     },
     {
       "id": "sf-axis",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Series.axisSide",
       "to": "axis",
@@ -55,6 +60,7 @@
     },
     {
       "id": "sf-opacity",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Series.fillOpacity",
       "to": "opacity",
@@ -63,6 +69,7 @@
     },
     {
       "id": "sf-auto-domain",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#Series.autoMaxFloor",
       "to": "the axis domain of the chart kind",
@@ -73,6 +80,7 @@
     },
     {
       "id": "stacked-area",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/charts#StackedArea",
       "to": "Lines with stack and area: 'fade'",
@@ -85,6 +93,7 @@
     },
     {
       "id": "chart-marks",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/charts#ChartMarks",
       "to": "CartesianChart.custom, wrapping the marks",
@@ -97,6 +106,7 @@
     },
     {
       "id": "meter-zones",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/ui#Meter.zones",
       "to": "MeterSpec.zones as { to } entries, with tone for color",
@@ -110,6 +120,7 @@
     },
     {
       "id": "donut",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#Donut",
       "to": "BarList from basalt-ui/cards, with max = the total",
@@ -120,6 +131,7 @@
     },
     {
       "id": "mirrored-bars",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#MirroredBars",
       "to": "the two-pane recipe in docs/recipes",
@@ -130,6 +142,7 @@
     },
     {
       "id": "dual-panel",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#DualPanel",
       "to": "the two-pane recipe in docs/recipes",
@@ -140,6 +153,7 @@
     },
     {
       "id": "chart-curve",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#chartCurve",
       "to": "series.curve; plot.curve inside custom marks",
@@ -150,6 +164,7 @@
     },
     {
       "id": "fold-bands",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#foldBands",
       "to": "BandStrip, which folds its own bands",
@@ -160,6 +175,7 @@
     },
     {
       "id": "chart-card-legacy",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/charts#ChartCard (the 2.x card: state, facts, children)",
       "to": "basalt-ui/charts#ChartCard (the v3 card: phase, figure, chart)",
@@ -170,6 +186,7 @@
     },
     {
       "id": "charts-onclick",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#ChartCard.action.onSelect",
       "to": "onClick",
@@ -179,6 +196,7 @@
     },
     {
       "id": "charts-heatmap-state",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/charts#Heatmap.state",
       "to": "phase, empty",
@@ -189,6 +207,7 @@
     },
     {
       "id": "charts-frame-types-CardAction",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/charts#CardAction",
       "to": "basalt-ui/cards#CardAction",
@@ -198,6 +217,7 @@
     },
     {
       "id": "charts-frame-types-Empty",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/charts#Empty",
       "to": "basalt-ui/cards#Empty",
@@ -207,6 +227,7 @@
     },
     {
       "id": "charts-frame-types-Fact",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/charts#Fact",
       "to": "basalt-ui/cards#Fact",
@@ -216,6 +237,7 @@
     },
     {
       "id": "charts-frame-types-FootFacts",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/charts#FootFacts",
       "to": "basalt-ui/cards#FootFacts",
@@ -225,6 +247,7 @@
     },
     {
       "id": "charts-frame-types-FrameHead",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/charts#FrameHead",
       "to": "basalt-ui/cards#FrameHead",
@@ -234,6 +257,7 @@
     },
     {
       "id": "charts-frame-types-FrameState",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/charts#FrameState",
       "to": "basalt-ui/cards#FrameState",
@@ -243,6 +267,7 @@
     },
     {
       "id": "charts-frame-types-Menu",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/charts#Menu",
       "to": "basalt-ui/cards#CardMenu",
@@ -252,6 +277,7 @@
     },
     {
       "id": "charts-frame-types-MenuEntry",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/charts#MenuEntry",
       "to": "basalt-ui/cards#Action",
@@ -263,6 +289,7 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "id": "charts-label-CartesianChart",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#CartesianChart.ariaLabel",
       "to": "label",
@@ -272,6 +299,7 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "id": "charts-label-Lines",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Lines.ariaLabel",
       "to": "label",
@@ -281,6 +309,7 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "id": "charts-label-Bars",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Bars.ariaLabel",
       "to": "label",
@@ -290,6 +319,7 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "id": "charts-label-Sparkline",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Sparkline.ariaLabel",
       "to": "sentence",
@@ -299,6 +329,7 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "id": "charts-label-MiniBars",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#MiniBars.ariaLabel",
       "to": "sentence",
@@ -308,6 +339,7 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "id": "charts-label-Heatmap",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.ariaLabel",
       "to": "label",
@@ -317,6 +349,7 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "id": "charts-label-BandStrip",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#BandStrip.ariaLabel",
       "to": "label",
@@ -324,6 +357,7 @@
     },
     {
       "id": "charts-label-IntervalTrack",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#IntervalTrack.ariaLabel",
       "to": "label",
@@ -333,6 +367,7 @@
     },
     {
       "id": "charts-intervaltrack-state",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/charts#IntervalTrack.state",
       "to": "phase, empty",
@@ -343,6 +378,7 @@
     },
     {
       "id": "charts-sparkline-points",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Sparkline.series",
       "to": "points",
@@ -352,6 +388,7 @@
     },
     {
       "id": "charts-minibars-points",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#MiniBars.series",
       "to": "points",
@@ -361,6 +398,7 @@
     },
     {
       "id": "charts-series-key",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#SeriesKey and the `series` slot of BasaltRegister",
       "profiles": ["parts", "app"],
@@ -370,6 +408,7 @@
     },
     {
       "id": "charts-bandstrip-x",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#BandStrip.x",
       "to": "x: { value, format?, tickFormat?, domain?, title?, scale?, ticks? } (XConfig)",
@@ -380,6 +419,7 @@
     },
     {
       "id": "charts-bandstrip-xTicks",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#BandStrip.xTicks",
       "to": "x.ticks",
@@ -388,6 +428,7 @@
     },
     {
       "id": "charts-bandstrip-xDomain",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#BandStrip.xDomain",
       "to": "x.domain",
@@ -396,6 +437,7 @@
     },
     {
       "id": "charts-bandstrip-formatX",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#BandStrip.formatX",
       "to": "x.format",
@@ -404,6 +446,7 @@
     },
     {
       "id": "charts-bandstrip-formatXTick",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#BandStrip.formatXTick",
       "to": "x.tickFormat",
@@ -412,6 +455,7 @@
     },
     {
       "id": "charts-bandstrip-xTitle",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#BandStrip.xTitle",
       "to": "x.title",
@@ -420,6 +464,7 @@
     },
     {
       "id": "charts-bandstrip-state",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#BandStrip.state",
       "to": "phase",
@@ -430,6 +475,7 @@
     },
     {
       "id": "charts-bandstrip-xRefLines",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#BandStrip.xRefLines",
       "to": "refLines",
@@ -440,6 +486,7 @@
     },
     {
       "id": "charts-bandstrip-events",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#BandStrip.events",
       "to": "events: ChartEvent[] ({ at, label, note? })",
@@ -450,6 +497,7 @@
     },
     {
       "id": "charts-bandstrip-tooltip",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#BandStrip.tooltip",
       "to": "tooltip: ChartTooltipConfig<T> | false (rows(d) returns { label, value, color?: SeriesColor })",
@@ -460,6 +508,7 @@
     },
     {
       "id": "charts-bandstrip-cursorGroup",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#BandStrip.cursorGroup",
       "to": "cursor",
@@ -468,6 +517,7 @@
     },
     {
       "id": "charts-bandstrip-cursorResolution",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/charts#BandStrip.cursorResolution",
       "to": "(none; the strip keeps the leading slot)",
@@ -476,6 +526,7 @@
     },
     {
       "id": "charts-bandstrip-height",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#BandStrip.height",
       "to": "height: number | 'fill'",
@@ -485,6 +536,7 @@
     },
     {
       "id": "charts-bandstrip-legend",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#BandStrip.legend",
       "to": "legend={false}",
@@ -494,6 +546,7 @@
     },
     {
       "id": "charts-bandstrip-className",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/charts#BandStrip.className",
       "to": "(none; wrap the chart in a div)",
@@ -502,6 +555,7 @@
     },
     {
       "id": "charts-bandstrip-style",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/charts#BandStrip.style",
       "to": "(none; wrap the chart in a div)",
@@ -510,6 +564,7 @@
     },
     {
       "id": "charts-bandstrip-state-color",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#BandStrip.states[].color",
       "to": "color: { light, dark } (SeriesColor)",
@@ -519,6 +574,7 @@
     },
     {
       "id": "charts-bandstrip-state-formatValue",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#BandStrip.states[].formatValue",
       "to": "states[].format",
@@ -527,6 +583,7 @@
     },
     {
       "id": "charts-heatmap-getRow",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.getRow",
       "to": "y.value",
@@ -535,6 +592,7 @@
     },
     {
       "id": "charts-heatmap-rows",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.rows",
       "to": "y.order",
@@ -543,6 +601,7 @@
     },
     {
       "id": "charts-heatmap-formatRow",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.formatRow",
       "to": "y.format",
@@ -551,6 +610,7 @@
     },
     {
       "id": "charts-heatmap-getCol",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.getCol",
       "to": "x.value",
@@ -559,6 +619,7 @@
     },
     {
       "id": "charts-heatmap-cols",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.cols",
       "to": "x.order",
@@ -567,6 +628,7 @@
     },
     {
       "id": "charts-heatmap-formatCol",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.formatCol",
       "to": "x.format",
@@ -575,6 +637,7 @@
     },
     {
       "id": "charts-heatmap-tickCols",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.tickCols",
       "to": "x.ticks",
@@ -583,6 +646,7 @@
     },
     {
       "id": "charts-heatmap-getValue",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.getValue",
       "to": "value",
@@ -591,6 +655,7 @@
     },
     {
       "id": "charts-heatmap-formatValue",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.formatValue",
       "to": "format",
@@ -599,6 +664,7 @@
     },
     {
       "id": "charts-heatmap-formatLegend",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Heatmap.formatLegend",
       "to": "legend.format",
@@ -607,6 +673,7 @@
     },
     {
       "id": "charts-heatmap-color",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#Heatmap.color",
       "to": "color: { light, dark } (SeriesColor)",
@@ -615,6 +682,7 @@
     },
     {
       "id": "charts-heatmap-state-color",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#Heatmap.states[].color",
       "to": "color: { light, dark } (SeriesColor)",
@@ -623,6 +691,7 @@
     },
     {
       "id": "charts-heatmap-matchHeight",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/charts#Heatmap.matchHeight",
       "to": "height=\"fill\"",
@@ -631,6 +700,7 @@
     },
     {
       "id": "charts-heatmap-height",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#Heatmap.height",
       "to": "height: number | 'fill'",
@@ -640,6 +710,7 @@
     },
     {
       "id": "charts-heatmap-className",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/charts#Heatmap.className",
       "to": "(none; wrap the chart in a div)",
@@ -648,6 +719,7 @@
     },
     {
       "id": "charts-heatmap-style",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/charts#Heatmap.style",
       "to": "(none; wrap the chart in a div)",
@@ -656,6 +728,7 @@
     },
     {
       "id": "charts-marker-color",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#Marker.color",
       "to": "tone: 'good' | 'warn' | 'bad' | 'info' | 'accent' | 'neutral'",
@@ -670,6 +743,7 @@
     },
     {
       "id": "charts-marker-label",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/charts#Marker.label",
       "to": "nothing: it was never drawn; name a point with a custom series that draws a text mark (docs/recipes/end-marker.md)",
@@ -678,6 +752,7 @@
     },
     {
       "id": "charts-series-band-y",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#Series.y",
       "to": "narrow on mark before reading y: a mark: 'band' series reads low and high",
@@ -688,6 +763,7 @@
     },
     {
       "id": "charts-focus-item-attrs",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/charts#ChartFocusItem['data-focused'] and ['data-dimmed']",
       "to": "the attributes on the element the item ref registers",

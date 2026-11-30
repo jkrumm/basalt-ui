@@ -4,6 +4,7 @@
   "rows": [
     {
       "id": "st-createPersistedState",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/state#createPersistedState",
       "to": "persisted(key, { version, initial, schema }).use() from basalt-ui",
@@ -14,6 +15,7 @@
     },
     {
       "id": "st-createLocalStore",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/state#createLocalStore",
       "to": "persisted(key, { version, initial }).use(), for a store with no URL field",
@@ -24,6 +26,7 @@
     },
     {
       "id": "st-usePersistedOrLocal",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/state#usePersistedOrLocal",
       "to": "persisted(key, opts).use()",
@@ -34,6 +37,7 @@
     },
     {
       "id": "st-argo-raw-keys",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "argo:* and walkingpad-* (raw localStorage keys)",
       "to": "persisted(...) with the storage action adopt-unenveloped",
@@ -44,6 +48,7 @@
     },
     {
       "id": "st-zustand-persist",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "zustand/middleware#persist",
       "to": "stays; an import-boundary waiver with a reason",
@@ -54,6 +59,7 @@
     },
     {
       "id": "st-notify",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/notifications#notifyError",
       "to": "notify('error', { message, ...opts }) from basalt-ui",
@@ -64,6 +70,7 @@
     },
     {
       "id": "st-notifyUndo",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/notifications#notifyUndo",
       "to": "notify(kind, { message, undo: { revert, windowMs } })",
@@ -74,6 +81,7 @@
     },
     {
       "id": "st-emit",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "argo emit(kind, payload, { title, autoClose })",
       "to": "notify(kind, { ...payload, title, autoClose }); NotificationBell becomes a recipe over onShow",
@@ -84,6 +92,7 @@
     },
     {
       "id": "st-storage-patch",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "Storage.prototype (a patched localStorage) and mantine-* preference keys",
       "to": "createSyncedState for a preference that follows the person; persisted for one that stays on the device",
@@ -94,6 +103,7 @@
     },
     {
       "id": "st-gym-state",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "argo gym.ts and gym-profile.ts (hand-rolled synced state)",
       "to": "createSyncedState with a last-write-wins transport",
@@ -104,6 +114,7 @@
     },
     {
       "id": "st-epos-state",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "epos settings.ts and frame.ts (hand-rolled synced state)",
       "to": "createSyncedState with a per-field transport",
@@ -114,6 +125,7 @@
     },
     {
       "id": "st-workout-draft",
+      "since": "3.0.0",
       "kind": "kept",
       "from": "argo workout draft",
       "to": "stays app code",
@@ -124,6 +136,7 @@
     },
     {
       "id": "state-core-explicit-list",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/core/*",
       "to": "basalt-ui/core/<module> for the modules an ejected primitive imports (cn, control-scope, format, link, list/*, messages/*, panel, persisted, phase, phase-boundary, ports, retry-owner, zoned and the rest the exports map lists)",
@@ -134,6 +147,7 @@
     },
     {
       "id": "state-core-ports-root",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/core/ports#NavTarget, LinkComponent, IconComponent, FieldLike, DetailHost, DetailEntry, RecordSequence, DragLike, DragData, DragEdge, Box, BoxSlot",
       "to": "basalt-ui#NavTarget, LinkComponent, IconComponent, FieldLike, DetailHost, DetailEntry, RecordSequence, DragLike, DragData, DragEdge, Box, BoxSlot",
@@ -144,6 +158,7 @@
     },
     {
       "id": "state-core-scheme-root",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/core/scheme#setScheme",
       "to": "basalt-ui#setScheme",
@@ -154,6 +169,7 @@
     },
     {
       "id": "state-core-appearance-root",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/core/appearance#setAppearance",
       "to": "basalt-ui#setAppearance",
@@ -164,6 +180,7 @@
     },
     {
       "id": "state-core-intl-root",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/core/provider-props#IntlScope",
       "to": "basalt-ui#IntlScope",
@@ -174,6 +191,7 @@
     },
     {
       "id": "state-index-stub",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/ui/index",
       "to": "basalt-ui/ui/<name>",
@@ -184,6 +202,7 @@
     },
     {
       "id": "state-guard-modules-unpublished",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/ui/<name>.guard, basalt-ui/ui/primitive.contract, basalt-ui/ui/guard-completeness, basalt-ui/ui/slots",
       "to": "basalt-ui/testing#SLOTS for the slot table; the guards travel with `basalt-ui eject`",
@@ -194,6 +213,7 @@
     },
     {
       "id": "st-storage-adapter-recipe",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "docs/recipes/storage-adapter.md (persisted.setStorage(adapter) writing a server)",
       "to": "createSyncedState from basalt-ui/data, one definition per preference object",
@@ -204,6 +224,7 @@
     },
     {
       "id": "st-synced-failed-save",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "createSyncedState: a failed save kept the value on screen and resent it with the next set",
       "to": "a refused save rolls the fields back to the server value and waits for use().retry(); an offline save keeps the value and resends on reconnect",
@@ -220,11 +241,13 @@
   "storage": [
     {
       "key": "argo:* and walkingpad-* (bare values)",
+      "since": "3.0.0",
       "action": "adopt-unenveloped",
       "to": "persisted(key): read raw, schema-validated, written as a basalt envelope"
     },
     {
       "key": "basalt:gym-profiles",
+      "since": "3.0.0",
       "action": "read-legacy",
       "to": "createSyncedState, once, when the server holds no value"
     }
