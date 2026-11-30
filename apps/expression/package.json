@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsr generate && tsc -p tsconfig.json && tsc -p tsconfig.test.json",
-    "lint": "basalt-ui lint"
+    "lint": "basalt-ui lint",
+    "check": "bun run lint && bun run build"
   },
   "dependencies": {
     "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
