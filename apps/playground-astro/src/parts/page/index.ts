@@ -120,7 +120,7 @@ export const PARTS: readonly PartEntry[] = [
     module: 'page/app-shell',
     covers: ['AppShell'],
     interaction: 'enhance',
-    why: 'rail, tab bar and palette are client behaviour; no router is built here, so the active item may fail',
+    why: 'rail, section bar and palette are client behaviour; no router is built here, so the active item may fail',
   },
   {
     id: 'command-palette',
