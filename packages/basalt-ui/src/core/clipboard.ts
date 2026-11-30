@@ -6,6 +6,7 @@ export async function writeClipboard(text: string): Promise<boolean> {
       () => false,
     )
   }
+  const focused = document.activeElement
   const area = document.createElement('textarea')
   area.value = text
   area.setAttribute('readonly', '')
@@ -20,5 +21,7 @@ export async function writeClipboard(text: string): Promise<boolean> {
     return false
   } finally {
     area.remove()
+    // select() took the focus, and removing the textarea would leave it on the body.
+    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true })
   }
 }

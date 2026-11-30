@@ -75,6 +75,14 @@ describe('CodeBlock — the plain block', () => {
 })
 
 describe('CodeBlock — the copy button', () => {
+  // The clipboard API is the secure context's; happy-dom's default is not one.
+  const secure = (value: boolean): void => {
+    Object.defineProperty(window, 'isSecureContext', { value, configurable: true })
+  }
+  const initial = window.isSecureContext
+  beforeEach(() => secure(true))
+  afterEach(() => secure(initial))
+
   test('is named ai.copy and copies the source', async () => {
     const written: string[] = []
     Object.defineProperty(navigator, 'clipboard', {
@@ -105,6 +113,44 @@ describe('CodeBlock — the copy button', () => {
     fireEvent.click(button)
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(button.hasAttribute('data-copied')).toBe(false)
+  })
+
+  test('copies over plain http, where there is no clipboard API, and keeps the focus', async () => {
+    secure(false)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+    const written: (string | undefined)[] = []
+    const exec = document.execCommand
+    document.execCommand = (command: string): boolean => {
+      if (command === 'copy') written.push(document.querySelector('textarea')?.value)
+      return true
+    }
+    try {
+      const { getByRole } = render(<CodeBlock code="bun add basalt-ui" />)
+      const button = getByRole('button', { name: 'Copy' })
+      button.focus()
+      fireEvent.click(button)
+      await waitFor(() => expect(button.hasAttribute('data-copied')).toBe(true))
+      expect(written).toEqual(['bun add basalt-ui'])
+      expect(document.querySelector('textarea')).toBeNull()
+      expect(document.activeElement).toBe(button)
+    } finally {
+      document.execCommand = exec
+    }
+  })
+
+  test('shows no confirmation when the plain http copy is refused', async () => {
+    secure(false)
+    const exec = document.execCommand
+    document.execCommand = (): boolean => false
+    try {
+      const { getByRole } = render(<CodeBlock code="x" />)
+      const button = getByRole('button', { name: 'Copy' })
+      fireEvent.click(button)
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(button.hasAttribute('data-copied')).toBe(false)
+    } finally {
+      document.execCommand = exec
+    }
   })
 
   test('is absent while the block is streaming and present once settled', () => {
