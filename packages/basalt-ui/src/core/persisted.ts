@@ -73,6 +73,17 @@ const entries = new Map<string, Entry>()
  */
 const unpersisted = new Map<string, { value: unknown }>()
 
+/**
+ * Mirror backends of `createSyncedState` that are not the default, by backend: the `basalt:<owner>:<key>`
+ * keys it writes there. A synced state is not a `persisted` entry, so `clearOwner` removes them by key.
+ */
+const ownedMirrors: [StorageLike, string][] = []
+
+/** Internal seam for `createSyncedState`: its mirror lives on `backend`, so sign-out clears it there. */
+export function registerOwnedMirror(backend: StorageLike, key: string): void {
+  ownedMirrors.push([backend, key])
+}
+
 /** Namespaced keys whose listeners are being notified of a storage-origin change right now. */
 const inbound = new Set<string>()
 
@@ -370,7 +381,8 @@ function isEnumerable(backend: StorageLike): backend is StorageLike & Enumerable
 /**
  * Removes every key of one owner: `basalt:<owner>:*` and `basalt:form:<owner>:*`. Keys that only
  * contain the owner elsewhere (or share a prefix, like `basalt:ab:x` for owner `a`) stay. It visits
- * `localStorage`, the `setStorage` backend and each `persisted` store's own `storage`.
+ * `localStorage`, the `setStorage` backend, each `persisted` store's own `storage`, and the mirror of each
+ * `createSyncedState` with its own `storage`.
  *
  * Enumeration limit: `StorageLike` has no way to list keys. A backend that also exposes the
  * Storage-style `length` and `key(i)` is enumerated in full. Any other backend can only be cleared
@@ -405,6 +417,14 @@ persisted.clearOwner = function clearOwner(owner: string): void {
       } catch {
         // Blocked storage: nothing to remove.
       }
+    }
+  }
+
+  for (const [backend, key] of ownedMirrors) {
+    try {
+      backend.removeItem(`basalt:${owner}:${key}`)
+    } catch {
+      // Blocked storage: nothing to remove.
     }
   }
 
