@@ -88,8 +88,8 @@ export const rows: readonly RowDef[] = [
     // 189300 -> 190900 (Issue 3491): 190651 B measured; the live row actions in the palette and the shortcut list, the palette's exclusive hotkey scope and per-platform key glyphs.
     // 190900 -> 193300 (Issue 3616): 192839 B measured on the declared @tanstack/react-hotkeys 0.27.4; the section column with its typed footer, the top layout's nav row and tools, and the crumb's built path for a route-target parent.
     // 193300 -> 201200 (Issue 3649): 201070 B measured; nav items, favorites and the header kebab open a menu, its popup a lazy chunk this row counts.
-    // 201200 -> 201500 (Issue 3804): 201360 B measured; the mounted rail and top nav assert two lit attention badges through createRailProjector, so the assertion reaches the bundle.
-    ceiling: 201500,
+    // 201200 -> 201300 (Issue 3745): 201245 B measured; the shell mounts Sheet and Dialog, which own the dirty-form leave guard with its AlertDialog confirm.
+    ceiling: 201300,
     measure: () => measureSource(reExportAll({ shell: 'shell/index' })),
   },
   {
@@ -144,9 +144,9 @@ export const raises: Raises = {
   'shell-subpath': [
     {
       from: 201200,
-      to: 201500,
+      to: 201300,
       consumer:
-        'Issue 3804: the mounted rail and top nav assert one lit attention badge in the dev build (the assertion the shipped page rule names), through the projector they already draw',
+        'Issue 3745 (reach-controls): the shell mounts Sheet and Dialog, which own the dirty-form leave guard with its AlertDialog confirm',
       repo: 'basalt-ui',
     },
     {
