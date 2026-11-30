@@ -232,6 +232,17 @@ describe('head', () => {
     expect(manifest['icons']).toEqual([{ src: '/favicon.svg', sizes: 'any' }])
   })
 
+  it('under a base, the service worker falls back to the shell it precached there', async () => {
+    const app = makeApp('parts')
+    await build(config(app, { base: '/v3/' }, { app: { name: 'Fixture', serviceWorker: true } }))
+    const sw = read(app.dir, 'dist/sw.js')
+    const fallback = /createHandlerBoundToURL\("([^"]+)"\)/.exec(sw)?.[1] ?? ''
+    const inWorker = (url: string): string => new URL(url, 'https://app.test/v3/sw.js').pathname
+    expect(inWorker(fallback)).toBe('/v3/index.html')
+    // workbox throws on a fallback it did not precache, and the worker never installs.
+    expect(sw).toContain(`"url": ${JSON.stringify(fallback)}`)
+  }, 60_000)
+
   it('injects the viewport meta with viewport-fit=cover and no zoom lock of its own; the boot script adds the iOS clause', async () => {
     const app = makeApp('parts')
     await build(config(app))
