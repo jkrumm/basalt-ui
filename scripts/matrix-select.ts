@@ -93,15 +93,18 @@ export const BUILD_SHAPE: readonly string[] = [
 ]
 
 /**
- * One route per part family, at the matrix's two sampled cells and its two hover cells each (28 cells): the controls kit
+ * One route per part family, at the matrix's two sampled cells and its two hover cells each (32 cells): the controls kit
  * (the primitives), the cards, the charts, the data table, the whole form, the authored MDX page and the expression app's
- * index (the only page of the second shell). Every other page renders a shell, so it needs no route of its own.
+ * index (the only page of the second shell). The top layout's fixture page (`/kit/top-layout`) is the only page that draws
+ * `AppShell layout="top"`, so a shell change must reach it before master does. Every other page renders a shell, so it
+ * needs no route of its own.
  */
 export const SMOKE_ROUTES: readonly string[] = [
   '/cards',
   '/charts',
   '/kit/controls',
   '/kit/forms/whole',
+  '/kit/top-layout',
   '/scenarios',
   '/scenarios/mdx',
   '/table',
