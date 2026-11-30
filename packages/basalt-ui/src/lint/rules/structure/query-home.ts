@@ -74,23 +74,40 @@ const writesQueryKey = (node: Node | undefined): boolean =>
   node?.type === 'ObjectExpression' &&
   children(node, 'properties').some((property) => keyName(property) === 'queryKey')
 
-/** Every object literal under `root` that writes a `queryKey`, skipping the `parent` back-reference. */
-function keyedObjects(root: Node): Node[] {
-  const found: Node[] = []
-  const stack: Node[] = [root]
-  while (stack.length > 0) {
-    const node = stack.pop() as Node
-    if (writesQueryKey(node)) {
-      found.push(node)
-      continue
-    }
-    for (const [key, value] of Object.entries(node)) {
-      if (key === 'parent' || key === 'loc' || key === 'range') continue
-      if (Array.isArray(value)) stack.push(...value.filter(isNode))
-      else if (isNode(value)) stack.push(value)
-    }
+/** What a function returns: its expression body, or every `return` of its block. */
+const returnsOf = (fn: Node | undefined): Node[] => {
+  if (fn?.type !== 'ArrowFunctionExpression' && fn?.type !== 'FunctionExpression') return []
+  const body = child(fn, 'body')
+  if (body?.type !== 'BlockStatement') return body ? [body] : []
+  return children(body, 'body').flatMap((statement) => {
+    const value = statement.type === 'ReturnStatement' ? child(statement, 'argument') : undefined
+    return value ? [value] : []
+  })
+}
+
+const MAPPERS: ReadonlySet<string> = new Set(['map', 'flatMap'])
+
+/**
+ * The object literals a `useQueries` list holds in query-options position that write a `queryKey`:
+ * array elements and spreads, what a `map` callback returns and both arms of a condition. A
+ * property value or another call's argument (`client.isFetching({ queryKey })`) is no query.
+ */
+function keyedEntries(node: Node | undefined): Node[] {
+  const at = unwrapped(node)
+  if (!at) return []
+  if (writesQueryKey(at)) return [at]
+  if (at.type === 'ArrayExpression') return children(at, 'elements').flatMap(keyedEntries)
+  if (at.type === 'SpreadElement') return keyedEntries(child(at, 'argument'))
+  if (at.type === 'ConditionalExpression') {
+    return [child(at, 'consequent'), child(at, 'alternate')].flatMap(keyedEntries)
   }
-  return found
+  if (at.type === 'LogicalExpression') {
+    return [child(at, 'left'), child(at, 'right')].flatMap(keyedEntries)
+  }
+  const callee = at.type === 'CallExpression' ? child(at, 'callee') : undefined
+  if (callee?.type !== 'MemberExpression') return []
+  if (!MAPPERS.has(nameOf(child(callee, 'property')) ?? '')) return []
+  return returnsOf(children(at, 'arguments')[0]).flatMap(keyedEntries)
 }
 
 const SINGLE_HOOKS: ReadonlySet<string> = new Set([
@@ -133,10 +150,9 @@ export const inlineQuery: AstForm = {
         }
         if (!LIST_HOOKS.has(hook) || options.type !== 'ObjectExpression') return
         const queries = children(options, 'properties').find((p) => keyName(p) === 'queries')
-        const list = child(queries, 'value')
-        if (!list) return
-        for (const found of keyedObjects(list))
+        for (const found of keyedEntries(child(queries, 'value'))) {
           report(found, `${hook}({ queries: [{ queryKey }] })`)
+        }
       },
       'Program:exit'() {
         for (const { node, hook, name } of passed) {
