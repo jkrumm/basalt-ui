@@ -76,6 +76,11 @@ export const e = later.cell('e', {})
 const later = c
 export const f = <Chart marks={hoisted} />
 export const g = <Chart {...(on && { marks: hoisted })} />
+const shared = { marks: hoisted }
+const nested = { ...shared }
+export const i = <Chart {...nested} />
+export const j = <Chart {...(off ? {} : { marks: hoisted })} />
+export const k = <Chart {...(on ? { marks: hoisted } : { marks: undefined })} />
 export const h = slots.custom(handle, 'H', render)
 export const s = { mark: 'custom' as const, key: 's' }
 `
@@ -85,6 +90,9 @@ export const s = { mark: 'custom' as const, key: 's' }
       'cell',
       'cell',
       'cell',
+      'custom-marks',
+      'custom-marks',
+      'custom-marks',
       'custom-marks',
       'custom-marks',
       'custom-series',

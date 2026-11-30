@@ -45,7 +45,9 @@ cat >src/brand.ts <<'EOF'
 export const BRAND_MARK = '#ff0000'
 EOF
 "$BIN" lint
-grep -q '"waivers": 1' .basalt/budget.json
+step "lint --stats records it"
+"$BIN" lint --stats
+grep -q '^waiver basalt/color-literal src/brand.ts -- ' .basalt/record.txt
 
 step "age the install: an older shim, older hook entries, a stale token sheet"
 printf '// Managed by basalt-ui: `basalt-ui init` rewrites this file.\nprocess.exit(0)\n' >.basalt/hook.mjs
