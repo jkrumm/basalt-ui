@@ -9,6 +9,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import { BUDGET_PATH, seedBudget, writeBudget } from '../budget'
+import { detectHarnesses, placedDirs, placementFor } from '../harness'
+import type { Harness } from '../harness'
 import { readManifest, writeManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import {
@@ -51,6 +53,8 @@ export type Args = {
   noInstall: boolean
   /** `--start`: the app is a TanStack Start host (`init --profile app --start`). */
   start: boolean
+  /** `--harness`: the agent harnesses to place for; absent keeps the manifest's, else detects. */
+  harnesses?: Harness[]
 }
 
 export type Ctx = {
@@ -180,6 +184,8 @@ export function declareManifest(ctx: Ctx, legacy = false): { error: string } | n
     profile,
     roots: { ...base.roots, ...Object.fromEntries(roots.map((r) => [r, profile])) },
     tokens: [...base.tokens.filter((t) => !declared.has(t.out)), ...rows],
+    harnesses:
+      ctx.args.harnesses ?? base.harnesses ?? detectHarnesses(ctx.root, findRepoRoot(ctx.root)),
     ...(extra === undefined ? {} : { extra }),
     ...(isSiblingApp(ctx.root) ? { sibling: base.sibling ?? claimPrefix(ctx.root) } : {}),
   }
@@ -381,13 +387,18 @@ export function skipPlacements(): void {
 
 // ── formatter ignore ────────────────────────────────────────────────────────────────────────────
 
-/** What a formatter must not touch; read at call time, since `presets` is on an import cycle back here. */
-const formatterIgnore = (): readonly string[] => [
-  '.basalt/**',
-  '.claude/**',
-  OXLINT_PRESET_FILE,
-  STYLELINT_PRESET_FILE,
-]
+/**
+ * What a formatter must not touch: `.basalt/`, each top directory the manifest's placement writes
+ * into, the presets. Read at call time, since `presets` is on an import cycle back here.
+ */
+const formatterIgnore = (root: string): readonly string[] => {
+  const read = readManifest(root)
+  const placement = placementFor(read === null || 'error' in read ? {} : read.manifest)
+  const tops = [...placedDirs(placement), ...placement.hooks.map((h) => h.path)].map(
+    (path) => `${path.split('/')[0]}/**`,
+  )
+  return ['.basalt/**', ...new Set(tops), OXLINT_PRESET_FILE, STYLELINT_PRESET_FILE]
+}
 
 /**
  * The router plugin's generated tree under each declared root of an `app`: TanStack writes it with
@@ -407,7 +418,7 @@ function rootFormatterSettings(ctx: Ctx): Record<string, unknown> | null {
 }
 
 function ignoreFile(ctx: Ctx): void {
-  const ignored = [...formatterIgnore(), ...generatedTreeIgnores(ctx.args)]
+  const ignored = [...formatterIgnore(ctx.root), ...generatedTreeIgnores(ctx.args)]
   const missing = (text: string): string[] =>
     ignored.filter((p) => !text.split('\n').some((line) => line.trim() === p))
   const prettier = readText(ctx.root, '.prettierignore')

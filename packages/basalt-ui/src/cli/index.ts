@@ -420,6 +420,8 @@ export function run(argv: string[], cwd: string = process.cwd()): number | Promi
       return init(flags, cwd)
     case 'sync':
       return sync({ force: flags.includes('--force'), check: flags.includes('--check') }, cwd)
+    case 'remove':
+      return sync({ remove: true, force: flags.includes('--force') }, cwd)
     case 'doctor':
       return doctor(cwd, flags)
     case 'tokens:css':

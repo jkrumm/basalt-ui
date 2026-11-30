@@ -14,6 +14,7 @@ import { seedBudget, writeBudget } from '../budget'
 import { packageRoot, readFrameworkVersion } from '../index'
 import { readManifest, writeManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
+import { hookCommand } from '../lint/settings'
 import { renderStylelintPreset } from '../presets'
 import { sync } from '../sync'
 import { tokensCss } from '../tokens-css'
@@ -28,10 +29,8 @@ export const cleanupTrees = (): void => {
   for (const dir of trees.splice(0)) rmSync(dir, { recursive: true, force: true })
 }
 
-/** The command `settings.json` registers: a missing or failing shim exits 2 and says so. */
-export const wrappedHook = (event: string): string =>
-  `node "$CLAUDE_PROJECT_DIR/.basalt/hook.mjs" ${event}; s=$?; case $s in 0|2) exit $s;; esac; ` +
-  "echo 'basalt hook: the shim did not run (exit '$s'). Install the dependencies, then run basalt-ui doctor.' >&2; exit 2"
+/** The command `settings.json` registers: a shim that does not run allows the edit and says so. */
+export const wrappedHook = hookCommand
 
 export const settingsJson = (wrap: (event: string) => string = wrappedHook): string =>
   `${JSON.stringify(

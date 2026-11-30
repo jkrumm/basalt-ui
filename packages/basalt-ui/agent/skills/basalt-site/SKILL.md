@@ -4,7 +4,7 @@ description: Build a content site on Astro with basalt-ui: set it up with `init 
 when_to_use: User is adding basalt-ui to an Astro site, writing a landing page, guide, article, blog post or docs page, putting a chart, table, dialog or other interactive part on a content page, wiring Starlight, or a site build fails naming a part outside an island.
 ---
 
-Procedure only. The law is `.claude/rules/basalt-site.md` and `.claude/rules/basalt-tokens.md`; every part and prop is in `node_modules/basalt-ui/docs/astro.md` and `node_modules/basalt-ui/docs/<name>.md`.
+Procedure only. The law is the `basalt-site` and `basalt-tokens` rules (the AGENTS.md block names their files); every part and prop is in `node_modules/basalt-ui/docs/astro.md` and `node_modules/basalt-ui/docs/<name>.md`.
 
 ## Set up
 

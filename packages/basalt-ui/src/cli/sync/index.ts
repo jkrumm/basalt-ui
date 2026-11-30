@@ -18,7 +18,7 @@ import type { Manifest } from '../manifest'
 import { applySync, differences, planSync } from './engine'
 import { presetFilesFor } from '../presets'
 import { coveredByRoots, undeclaredInstall } from '../resolver'
-import { renderBlock, renderInstallUnits, renderManaged } from './render'
+import { placesBlock, renderBlock, renderInstallUnits, renderManaged } from './render'
 import type { PresetFiles } from './render'
 import { siblingOf } from './sibling'
 import { planBlocks } from './blocks'
@@ -33,6 +33,8 @@ export type SyncOptions = {
   presetFiles?: PresetFiles
   /** The session note when this run changed an agent-read file; `init` turns it off and prints its own. */
   note?: boolean
+  /** `basalt-ui remove`: run the ledger backwards (agent files, block, hook entries, shim). */
+  remove?: boolean
 }
 
 const MAKE_ONE = 'run `basalt-ui init --profile <tokens|site|bridge|parts|app>`'
@@ -83,7 +85,9 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
 
   const found = locate(project.dir)
   if ('error' in found) return fail(found.error)
-  const { root, manifest } = found
+  const { root } = found
+  if (opts.remove === true) return removeLayer(root, { ...found.manifest, harnesses: [] }, opts)
+  const { manifest } = found
   const formats = olderFormats(root, found.format)
   const pkgRoot = opts.pkgRoot ?? packageRoot()
   const version = readFrameworkVersion(pkgRoot)
@@ -91,8 +95,9 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
   if (refused !== null) return fail(refused)
   const sibling = siblingOf(root, manifest)
   const repo = sibling?.repoRoot ?? root
-  const block = renderBlock(pkgRoot, manifest, version, sibling)
-  if (block === null) return fail(`${pkgRoot} ships no agent/templates/AGENTS-block.md.tpl.`)
+  const block = placesBlock(manifest) ? renderBlock(pkgRoot, manifest, version, sibling) : null
+  if (block === null && placesBlock(manifest))
+    return fail(`${pkgRoot} ships no agent/templates/AGENTS-block.md.tpl.`)
 
   const install = renderInstallUnits({ root, pkgRoot, manifest, sibling, version })
   let plan
@@ -105,7 +110,7 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
         generated: true,
       })),
     ]
-    plan = planSync(root, manifest, units, block, repo)
+    plan = planSync(root, manifest, units, block, repo, install.drops)
   } catch (error) {
     return fail((error as Error).message)
   }
@@ -152,4 +157,35 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
   const note = opts.note === false ? null : sessionNote(before, bases)
   if (note !== null) console.log(`\n${note}`)
   return ejects.conflicts.length + ejects.errors.length + install.problems.length === 0 ? 0 : 1
+}
+
+/**
+ * `remove [--force]`: the ledger run backwards through the same engine. With `harnesses: []` the
+ * render holds no agent file and no block, so every ledger file is retired (an edited one stays
+ * without `--force`), the block leaves AGENTS.md, every hook entry leaves its file and the shim goes.
+ * The manifest keeps `harnesses: []`, so a later `sync` places nothing back.
+ */
+function removeLayer(root: string, manifest: Manifest, opts: SyncOptions): number {
+  const pkgRoot = opts.pkgRoot ?? packageRoot()
+  const version = readFrameworkVersion(pkgRoot)
+  const sibling = siblingOf(root, manifest)
+  const repo = sibling?.repoRoot ?? root
+  const install = renderInstallUnits({ root, pkgRoot, manifest, sibling, version, tokens: false })
+  let plan
+  try {
+    plan = planSync(root, manifest, install.units, null, repo, install.drops)
+  } catch (error) {
+    return (console.error(`✖ basalt-ui remove: ${(error as Error).message}`), 1)
+  }
+  if ('error' in plan.block) return (console.error(`✖ basalt-ui remove: ${plan.block.error}`), 1)
+  const applied = applySync(root, manifest, plan, opts.force === true, repo)
+  writeManifest(root, applied.manifest)
+  console.log(
+    `basalt-ui remove: ${applied.removed} removed, ${applied.written} rewritten, ${applied.left.length} left (edited).`,
+  )
+  for (const path of applied.left) console.log(`  ${path}: edited locally; --force removes it`)
+  console.log(
+    'The app code still imports basalt-ui: .basalt/ (manifest, budget, record), the token sheets and the lint presets stay; delete them with the dependency. Set `harnesses` in .basalt/manifest.json and run `basalt-ui sync` to place the layer again.',
+  )
+  return applied.left.length === 0 ? 0 : 1
 }

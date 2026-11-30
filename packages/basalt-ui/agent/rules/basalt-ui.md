@@ -1,6 +1,8 @@
 ---
 source: basalt-ui
 description: Imports, primitives and layout — the laws every basalt-ui file obeys.
+paths:
+  - '**/src/**'
 ---
 
 # Basalt UI

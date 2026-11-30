@@ -72,7 +72,7 @@ describe('mergeSettings', () => {
     const text = merged(null)
     expect(Object.keys(entries(text))).toEqual(['PostToolUse', 'Stop', 'PreToolUse'])
     for (const event of Object.keys(basaltEntries())) expect(basaltOf(text, event)).toHaveLength(1)
-    expect(basaltOf(text, 'Stop')[0]?.hooks[0]?.command).toContain('case $s in 0|2) exit $s;; esac')
+    expect(basaltOf(text, 'Stop')[0]?.hooks[0]?.command).toContain('case $s in 0|2)')
   })
 
   it('keeps a live-library guard byte-identical and adds the basalt events around it', () => {
@@ -123,8 +123,8 @@ describe('mergeSettings', () => {
     )
     const after = merged(stale)
     const stop = entries(after)['Stop'] ?? []
-    expect(stop.map((e) => e.hooks[0]?.command.split(' ')[0])).toEqual(['make', 'node', 'make'])
-    expect(stop[1]?.hooks[0]?.command).toContain('exit 2')
+    expect(stop.map((e) => e.hooks[0]?.command.split(' ')[0])).toEqual(['make', 'e=$(node', 'make'])
+    expect(stop[1]?.hooks[0]?.command).toContain('the edit is allowed')
   })
 
   it('never drops a foreign command that shares an entry with a basalt one', () => {

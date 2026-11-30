@@ -61,7 +61,8 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 
 ### Agent layer
 
-- `init` writes the rules, four skills, a design reviewer and an editor hook into your repo, and `sync` keeps them current.
+- `init` writes the rules, four skills, a design reviewer and an editor hook for each coding agent the repo uses (Claude Code, Codex, OpenCode, Pi), `sync` keeps them current and `remove` takes them out.
+- The editor hook lets an edit through, with one line, when basalt-ui cannot run. `"hook": false` in `.basalt/manifest.json` turns it off.
 - The `basalt/*` lint rules report off-system code as it is written. A waiver needs a reason.
 - Each export has a doc file under `node_modules/basalt-ui/docs/` that says when to use it and when not.
 
@@ -69,6 +70,7 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 
 - `basalt-ui/ai`: the message parts and blocks follow the model APIs they wrap.
 - The format `eject` writes.
+- Which directory each agent reads the rules, skills and hook from. The names stay; the directories follow each agent's own docs.
 - How parts look: color, spacing, density and motion. Pin a visual baseline if that matters to you.
 
 Beyond that list, a later 3.x release can still rename or remove something. It then ships with a migration row, and no further major is planned.

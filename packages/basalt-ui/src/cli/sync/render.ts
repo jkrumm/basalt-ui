@@ -2,22 +2,25 @@
  * Renders what `sync` places, in memory, as bytes the engine compares with the tree: the managed
  * agent files, the AGENTS block and (through the `presetFiles` seam) generated preset files.
  *
- * Shipped layout, relative to the package root (which file a root receives: `AGENT_SETS`):
- *   agent/rules/basalt-*.md                              -> .claude/rules/
- *   agent/skills/basalt-<name>/ (every file)             -> .claude/skills/
- *   agent/agents/basalt-*.md, agent/reviewer/basalt-*.md -> .claude/agents/
+ * One source, a placement per harness (`../harness`, which file a root receives: `AGENT_SETS`):
+ *   agent/rules/basalt-*.md                              -> the rules directory (.claude/rules or .agents/rules)
+ *   agent/skills/basalt-<name>/ (every file)             -> each skills directory (.claude/skills, .agents/skills)
+ *   agent/agents/basalt-*.md, agent/reviewer/basalt-*.md -> each subagent directory, in its harness's form
  *   agent/templates/AGENTS-block.md.tpl                  -> the block in AGENTS.md
  *   agent/templates/hook.mjs.tpl                         -> .basalt/hook.mjs (generated)
- * and, from the install itself, the merged hook entries of .claude/settings.json and every token
+ * and, from the install itself, the merged hook entries of each harness's hook file and every token
  * sheet the manifest records (`renderInstallUnits`), so a later release reaches each of them.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 
 import { renderRulePaths } from '../index'
-import { hooksObject, mergeSettings, SETTINGS_PATH, SHIM } from '../lint/settings'
+import { HARNESS_NAMES, HOOK_TARGETS, harnessesOf, placementFor } from '../harness'
+import type { Harness } from '../harness'
+import { hooksObject, mergeSettings, SHIM, stripHookEntries } from '../lint/settings'
 import type { Manifest, Profile } from '../manifest'
 import { renderTokens } from '../tokens-css'
+import { portableSkill, rulePaths, subagentFor } from './formats'
 import { REPO, renameRefs, siblingName } from './sibling'
 import type { Sibling } from './sibling'
 
@@ -137,7 +140,8 @@ function skillNames(pkgRoot: string): string[] {
 }
 
 /**
- * The managed agent files, in path order. Empty when every root is `tokens`: no agent layer. A
+ * The managed agent files, in path order. Empty when every root is `tokens` or no harness is listed:
+ * no agent layer. Each file goes to every directory of the placement that takes its kind. A
  * `sibling` install places its rules and skills at the repo root under its prefix (`repo:` paths),
  * with the rules' `paths:` keyed on the app directory; its subagents stay in the app.
  */
@@ -147,6 +151,7 @@ export function renderManaged(
   sibling: Sibling | null = null,
 ): Unit[] {
   if (tokensOnly(manifest)) return []
+  const placement = placementFor(manifest)
   const declared = profiledRoots(manifest)
   const placed = (root: string): string =>
     sibling === null || sibling.appRel === ''
@@ -161,36 +166,53 @@ export function renderManaged(
     const site = receivers.every(([, profile]) => profile === 'site')
     return renderRulePaths(site ? withoutOffTags(text, siteOff) : text, roots)
   }
-  const place = (from: string, dest: string, nested: boolean, rules = false): Unit[] =>
+  type Kind = 'rules' | 'skills' | 'agents'
+  const place = (from: string, kind: Kind, nested: boolean): Unit[] =>
     basaltFiles(resolve(pkgRoot, from), nested).flatMap((rel) => {
       const stem = (rel.split('/')[0] ?? '').replace(/\.md$/, '')
       const receivers = declared.filter(([, profile]) => placesAgentFile(profile, stem))
       if (receivers.length === 0) return []
       const text = readFileSync(resolve(pkgRoot, from, rel), 'utf8')
       const source = `${from}/${rel}`
-      if (sibling === null || dest === 'agents') {
-        return {
-          path: `.claude/${dest}/${rel}`,
-          content: rules ? ruleText(text, receivers) : text,
-          source,
+      if (kind === 'agents') {
+        return placement.agents.map(({ dir, format }) => {
+          const agent = subagentFor(text, format)
+          return { path: `${dir}/${rel.replace(/\.md$/, agent.ext)}`, content: agent.text, source }
+        })
+      }
+      const dirs =
+        kind === 'rules' ? (placement.rules === null ? [] : [placement.rules]) : placement.skills
+      return dirs.map((dir) => {
+        const portable = (body: string): string =>
+          kind === 'skills' && !dir.startsWith('.claude/') && rel.endsWith('/SKILL.md')
+            ? portableSkill(body)
+            : body
+        if (sibling === null) {
+          return {
+            path: `${dir}/${rel}`,
+            content: kind === 'rules' ? ruleText(text, receivers) : portable(text),
+            source,
+          }
         }
-      }
-      const [head = '', ...tail] = rel.split('/')
-      const renamed = [siblingName(head.replace(/\.md$/, ''), sibling.prefix), ...tail].join('/')
-      const content = rules
-        ? ruleText(text, receivers)
-        : renameRefs(text, sibling.prefix, skillNames(pkgRoot))
-      return {
-        source,
-        path: `${REPO}.claude/${dest}/${renamed}${rules ? '.md' : ''}`,
-        content:
-          rules || tail.join('/') !== 'SKILL.md'
-            ? content
-            : content.replace(/^name: .*$/m, `name: ${siblingName(head, sibling.prefix)}`),
-      }
+        const [head = '', ...tail] = rel.split('/')
+        const rules = kind === 'rules'
+        const renamed = [siblingName(head.replace(/\.md$/, ''), sibling.prefix), ...tail].join('/')
+        const content = rules
+          ? ruleText(text, receivers)
+          : renameRefs(text, sibling.prefix, skillNames(pkgRoot))
+        return {
+          source,
+          path: `${REPO}${dir}/${renamed}${rules ? '.md' : ''}`,
+          content: portable(
+            rules || tail.join('/') !== 'SKILL.md'
+              ? content
+              : content.replace(/^name: .*$/m, `name: ${siblingName(head, sibling.prefix)}`),
+          ),
+        }
+      })
     })
   return [
-    ...place('agent/rules', 'rules', false, true),
+    ...place('agent/rules', 'rules', false),
     ...place('agent/skills', 'skills', true),
     ...place('agent/agents', 'agents', false),
     ...place('agent/reviewer', 'agents', false),
@@ -208,14 +230,95 @@ export function renderBlock(
   const site = profiles.every((profile) => profile === 'site')
   const template = resolve(pkgRoot, site ? SITE_BLOCK_TEMPLATE : BLOCK_TEMPLATE)
   if (!existsSync(template)) return null
-  const vars: Record<string, string> = { BASALT_VERSION: version, PROFILE: manifest.profile }
+  const vars: Record<string, string> = {
+    BASALT_VERSION: version,
+    PROFILE: manifest.profile,
+    ...layerVars(renderManaged(pkgRoot, manifest, sibling), manifest),
+  }
   const fill = (_: string, key: string): string => vars[key] ?? `{{${key}}}`
   let block = readFileSync(template, 'utf8')
     .replace(/\{\{(\w+)\}\}/g, fill)
+    .replace(/\n{3,}/g, '\n\n')
     .trim()
   // A mixed install places the site skill for its site roots: the app block names it beside the app skills.
   if (!site && profiles.includes('site')) block = withSiteSkill(block, pkgRoot)
   return sibling === null ? block : renameRefs(block, sibling.prefix, skillNames(pkgRoot))
+}
+
+/** Whether the install places a block at all: not once `harnesses` is empty (what `remove` writes). */
+export const placesBlock = (manifest: Manifest): boolean => harnessesOf(manifest).length > 0
+
+const names = (harnesses: readonly Harness[]): string => {
+  const list = harnesses.map((h) => HARNESS_NAMES[h])
+  return list.length <= 1 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`
+}
+const code = (s: string): string => `\`${s}\``
+const posixRepo = (path: string): string => path.replace(REPO, '')
+
+/** Which listed harness reads a skills directory. */
+const SKILL_READERS: Record<string, readonly Harness[]> = {
+  '.claude/skills': ['claude-code', 'opencode'],
+  '.agents/skills': ['codex', 'opencode', 'pi'],
+}
+
+/**
+ * The block's placement-dependent text: each rule with the paths it applies to (only Claude Code
+ * scopes a rule by path, so the block carries the scope for every other harness), where the skills
+ * and the reviewer are, and which harness lints an edit as it is written.
+ */
+function layerVars(units: readonly Unit[], manifest: Manifest): Record<string, string> {
+  const harnesses = harnessesOf(manifest)
+  const placement = placementFor(manifest)
+  const rules = units
+    .filter((u) => u.source?.startsWith('agent/rules/') === true)
+    .map((u) => {
+      const scope = rulePaths(u.content)
+      const stem = posixRepo(u.path).split('/').at(-1)?.replace(/\.md$/, '') ?? ''
+      return `- ${code(stem)} (${scope.length === 0 ? 'every file' : scope.map(code).join(', ')}): ${code(posixRepo(u.path))}`
+    })
+  const skillDirs = placement.skills.map((dir) => {
+    const readers = (SKILL_READERS[dir] ?? []).filter((h) => harnesses.includes(h))
+    // OpenCode reads both: it is named beside the one placed for it alone.
+    const shown =
+      placement.skills.length > 1
+        ? readers.filter((h) => h !== 'opencode' || dir === '.claude/skills')
+        : readers
+    return `${code(`${dir}/`)} (${names(shown)})`
+  })
+  const reviewer = units
+    .filter((u) => u.source?.startsWith('agent/reviewer/') === true)
+    .map((u) => code(posixRepo(u.path)))
+  const hooked: Harness[] = placement.hooks.map((t) => t.harness)
+  const unhooked = harnesses.filter((h) => !hooked.includes(h))
+  const lintFirst = 'run `basalt-ui lint --changed` before reporting done'
+  const hook =
+    manifest.hook === false
+      ? `Off (\`hook: false\` in \`.basalt/manifest.json\`): ${lintFirst}; the repo gate runs lint.`
+      : [
+          hooked.length === 0
+            ? ''
+            : `\`.basalt/hook.mjs\` lints each edit in ${names(hooked)} as it is written and refuses an edit of a managed file.`,
+          hooked.includes('codex') ? 'Codex runs it once you trust it in `/hooks`.' : '',
+          unhooked.length === 0
+            ? ''
+            : `${names(unhooked)} ${unhooked.length === 1 ? 'runs' : 'run'} no edit hook here: ${lintFirst}.`,
+          'The repo gate runs lint either way.',
+        ]
+          .filter((s) => s !== '')
+          .join(' ')
+  const load = harnesses.includes('claude-code')
+    ? 'Claude Code loads each by its paths; any other agent reads the rule whose paths match a file before it edits that file'
+    : 'read the rule whose paths match a file before you edit that file'
+  return {
+    RULES: rules.length === 0 ? '' : `**Rules** (one file each; ${load}):\n\n${rules.join('\n')}`,
+    SKILLS_AT: skillDirs.join(' and '),
+    SKILL_DIR: placement.skills[0] ?? '.agents/skills',
+    REVIEWER_AT:
+      reviewer.length === 0
+        ? 'no subagent in Pi: hand `node_modules/basalt-ui/agent/reviewer/basalt-design-reviewer.md` to a fresh session'
+        : reviewer.join(', '),
+    HOOK: hook,
+  }
 }
 
 /** The app block with the site block's skill bullet after the last skill bullet. */
@@ -238,10 +341,12 @@ const SITE_BLOCK_TEMPLATE = 'agent/templates/AGENTS-block.site.md.tpl'
 
 /**
  * What `init` places beside the agent files, rendered for `sync` so a later release reaches it: the
- * hook shim, the basalt entries merged into `.claude/settings.json` (every other byte as written)
- * and each token sheet the manifest records, rendered from its flags. All generated. A sibling
- * install registers no hook (its `check-v3` holds the line); an install that runs no lint neither.
- * `problems` names what could not be rendered: an unparseable settings file, a failing flag set.
+ * hook shim, the basalt entries merged into each listed harness's hook file (every other byte as
+ * written) and each token sheet the manifest records, rendered from its flags. All generated. A
+ * sibling install registers no hook (its `check-v3` holds the line); an install that runs no lint
+ * neither. A hook file no longer wanted (`hook: false`, its harness gone from the list) loses the
+ * basalt entries, and `drops` names the files to delete: the shim once nothing runs it, a hook
+ * file that held only basalt's entries. `problems` names what could not be rendered.
  */
 export function renderInstallUnits({
   root,
@@ -249,16 +354,25 @@ export function renderInstallUnits({
   manifest,
   sibling,
   version,
+  tokens = true,
 }: {
   root: string
   pkgRoot: string
   manifest: Manifest
   sibling: Sibling | null
   version: string
-}): { units: Unit[]; problems: string[] } {
+  /** `remove` renders the hook half alone. */
+  tokens?: boolean
+}): { units: Unit[]; problems: string[]; drops: string[] } {
   const units: Unit[] = []
   const problems: string[] = []
-  if (sibling === null && !tokensOnly(manifest)) {
+  const drops: string[] = []
+  const wanted = sibling === null && !tokensOnly(manifest) ? placementFor(manifest).hooks : []
+  const read = (path: string): string | null => {
+    const abs = resolve(root, path)
+    return existsSync(abs) ? readFileSync(abs, 'utf8') : null
+  }
+  if (wanted.length > 0) {
     const shim = resolve(pkgRoot, HOOK_TEMPLATE)
     if (existsSync(shim)) {
       units.push({
@@ -268,15 +382,24 @@ export function renderInstallUnits({
         source: HOOK_TEMPLATE,
       })
     } else problems.push(`${pkgRoot} ships no ${HOOK_TEMPLATE}`)
-    const settings = resolve(root, SETTINGS_PATH)
-    const merged = mergeSettings(existsSync(settings) ? readFileSync(settings, 'utf8') : null)
-    if ('text' in merged) units.push({ path: SETTINGS_PATH, content: merged.text, generated: true })
-    else {
-      const entries = JSON.stringify({ hooks: hooksObject() }, null, 2)
-      problems.push(`${merged.error}; merge these hook entries into it by hand:\n${entries}`)
+  } else if (sibling === null && read(SHIM) !== null) drops.push(SHIM)
+  for (const target of HOOK_TARGETS) {
+    const existing = read(target.path)
+    if (wanted.includes(target)) {
+      const merged = mergeSettings(existing, target)
+      if ('text' in merged) units.push({ path: target.path, content: merged.text, generated: true })
+      else {
+        const entries = JSON.stringify({ hooks: hooksObject(target.harness) }, null, 2)
+        problems.push(`${merged.error}; merge these hook entries into it by hand:\n${entries}`)
+      }
+      continue
     }
+    const stripped = existing === null || sibling !== null ? null : stripHookEntries(existing)
+    if (stripped === '') drops.push(target.path)
+    else if (stripped !== null)
+      units.push({ path: target.path, content: stripped, generated: true })
   }
-  for (const entry of manifest.tokens) {
+  for (const entry of tokens ? manifest.tokens : []) {
     const emitted = renderTokens([...entry.flags, '--out', entry.out], root, version)
     if ('error' in emitted) problems.push(`${entry.out}: ${emitted.error}`)
     else if ('files' in emitted) {
@@ -284,7 +407,7 @@ export function renderInstallUnits({
         units.push({ path: out, content, generated: true })
     }
   }
-  return { units, problems }
+  return { units, problems, drops }
 }
 
 /**

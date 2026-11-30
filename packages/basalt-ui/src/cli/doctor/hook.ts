@@ -1,7 +1,9 @@
 /**
- * Checks 8-9: the edit-time loop and its formatter fence. Check 8 is black-box: it reads the command
- * `settings.json` registers, runs it the way Claude Code does (from a subdirectory, with
- * `CLAUDE_PROJECT_DIR` set) on a seeded offender, and expects a finding back. Check 9 asks `oxfmt`
+ * Checks 8-9: the edit-time loop and its formatter fence. Check 8 is black-box: for each harness
+ * with a shell hook (`.claude/settings.json`, `.codex/hooks.json`) it reads the command the file
+ * registers, runs it the way the harness does (from a subdirectory, with `CLAUDE_PROJECT_DIR` set
+ * for Claude Code, an apply_patch event for Codex) on a seeded offender, and expects a finding back.
+ * `hook: false` passes only with no shim and no entry left. Check 9 asks `oxfmt`
  * whether it would touch a managed path, because `oxfmt` reads no ignore file of its own.
  */
 import { spawnSync } from 'node:child_process'
@@ -23,6 +25,12 @@ import { dirname, resolve } from 'node:path'
 import { DEFAULT_OFFENDER, SEEDED_FILE } from '../../lint/weakened'
 import { findBasaltInstall } from '../index'
 import { installAllCommand } from '../package-manager'
+import { commandFor } from '../lint/settings'
+import { HARNESS_NAMES, harnessesOf, HOOK_TARGETS, placedDirs, placementFor } from '../harness'
+import type { HookTarget } from '../harness'
+import { readIfExists } from '../source-text'
+
+const readText = (root: string, path: string): string | null => readIfExists(resolve(root, path))
 import { renderManaged } from '../sync/render'
 import { siblingOf } from '../sync/sibling'
 import { OXLINT_PRESET, STYLELINT_PRESET } from './wiring'
@@ -32,15 +40,12 @@ import type { Check } from './types'
 export const SETTINGS_PATH = '.claude/settings.json'
 const SHIM = '.basalt/hook.mjs'
 
-/** The settings event each shim argument is registered under. */
+/** The hook event each shim argument is registered under. */
 const EVENTS = [
   ['PostToolUse', 'post-edit'],
   ['Stop', 'stop'],
   ['PreToolUse', 'pre-edit'],
 ] as const
-
-/** The tail of the wrapped command: a failed shim exits 2 and says so, never fails open. */
-const WRAPPED_TAIL = /;\s*s=\$\?;\s*case \$s in 0\|2\) exit \$s;; esac;/
 
 /** Every command registered under `event` whose text names the shim. */
 function shimCommands(settings: Record<string, unknown>, event: string): string[] {
@@ -72,6 +77,20 @@ function binResolves(root: string): string | null {
     : `the basalt-ui bin does not exist in ${install.dir}: run \`${installAllCommand(root)}\``
 }
 
+/** The event a harness sends for a write of `file`: Claude Code names the file, Codex sends a patch. */
+const writeEvent = (target: HookTarget, file: string, cwd: string): string =>
+  JSON.stringify({
+    hook_event_name: 'PostToolUse',
+    ...(target.harness === 'codex'
+      ? {
+          tool_name: 'apply_patch',
+          tool_input: { command: `*** Begin Patch\n*** Update File: ${file}\n*** End Patch\n` },
+        }
+      : { tool_name: 'Write', tool_input: { file_path: file } }),
+    cwd,
+    session_id: 'basalt-doctor',
+  })
+
 const check8 = (name: string): Check => ({
   id: 8,
   name,
@@ -81,25 +100,52 @@ const check8 = (name: string): Check => ({
       return pass('a sibling install registers no hook: the root install and `check-v3` hold it')
     if (lintRoots(manifest).length === 0)
       return pass('no declared root runs lint, so no hook is required')
-    const settings = readJson(ctx.root, SETTINGS_PATH)
-    if (settings === null)
-      return fail(`${SETTINGS_PATH} is missing or not JSON: run \`basalt-ui sync\``)
+    const placement = placementFor(manifest)
     const findings: string[] = []
-    let probe: string | null = null
-    for (const [event, arg] of EVENTS) {
-      const commands = shimCommands(settings, event)
-      const wrapped = commands.find((c) => c.includes(`${SHIM}" ${arg}`) && WRAPPED_TAIL.test(c))
-      if (wrapped === undefined) {
-        findings.push(
-          commands.length === 0
-            ? `${event} registers no ${SHIM} ${arg} hook: run \`basalt-ui sync\``
-            : `${event} registers the shim bare, so it fails open when the shim does not run: run \`basalt-ui sync\``,
-        )
-      } else if (arg === 'post-edit') probe = wrapped
+    if (manifest.hook === false) {
+      const left = [SHIM, ...HOOK_TARGETS.map((t) => t.path)].filter((path) => {
+        const text = readText(ctx.root, path)
+        return text !== null && (path === SHIM || text.includes(SHIM))
+      })
+      return left.length > 0
+        ? fail(
+            `hook: false, yet ${left.join(', ')} still ${left.length === 1 ? 'holds' : 'hold'} the basalt hook: run \`basalt-ui sync\``,
+          )
+        : pass(
+            'hook: false in .basalt/manifest.json: no edit hook runs; `basalt-ui lint` at the repo gate carries the check',
+          )
+    }
+    if (placement.hooks.length === 0) {
+      const names =
+        harnessesOf(manifest)
+          .map((h) => HARNESS_NAMES[h])
+          .join(', ') || 'no harness'
+      return pass(
+        `${names}: no shell edit hook to register; \`basalt-ui lint --changed\` and the repo gate carry the check`,
+      )
+    }
+    const probes: [HookTarget, string][] = []
+    for (const target of placement.hooks) {
+      const settings = readJson(ctx.root, target.path)
+      if (settings === null) {
+        findings.push(`${target.path} is missing or not JSON: run \`basalt-ui sync\``)
+        continue
+      }
+      for (const [event, arg] of EVENTS) {
+        const commands = shimCommands(settings, event)
+        const current = commands.find((c) => c === commandFor(target.harness, arg))
+        if (current === undefined) {
+          findings.push(
+            commands.length === 0
+              ? `${target.path}: ${event} registers no ${SHIM} ${arg} hook: run \`basalt-ui sync\``
+              : `${target.path}: ${event} registers an older or hand-edited shim command: run \`basalt-ui sync\``,
+          )
+        } else if (arg === 'post-edit') probes.push([target, current])
+      }
     }
     const bin = binResolves(ctx.root)
     if (bin !== null) findings.push(bin)
-    if (findings.length > 0 || probe === null) return verdictOf(findings, '')
+    if (findings.length > 0 || probes.length === 0) return verdictOf(findings, '')
 
     const [root = '.'] = lintRoots(manifest)
     const subRel = rootsOf(manifest).find(([r]) => r !== '.')?.[0] ?? '.basalt'
@@ -112,30 +158,31 @@ const check8 = (name: string): Check => ({
     try {
       mkdirSync(sub, { recursive: true })
       writeFileSync(seeded, DEFAULT_OFFENDER.content, 'utf8')
-      const event = JSON.stringify({
-        hook_event_name: 'PostToolUse',
-        tool_name: 'Write',
-        tool_input: { file_path: seeded },
-        cwd: sub,
-        session_id: 'basalt-doctor',
-      })
-      const run = spawnSync('/bin/sh', ['-c', probe], {
-        cwd: sub,
-        env: { ...process.env, CLAUDE_PROJECT_DIR: shadow },
-        input: event,
-        encoding: 'utf8',
-        timeout: 120_000,
-      })
-      if (run.error !== undefined)
-        throw new Skip(`could not run the registered command: ${run.error.message}`)
-      const out = `${run.stdout}${run.stderr}`.trim()
-      if (run.status === 2 && FINDING.test(out)) {
-        return pass(`the seeded offender returned a finding from ${subRel}`)
+      const passed: string[] = []
+      for (const [target, probe] of probes) {
+        const run = spawnSync('/bin/sh', ['-c', probe], {
+          cwd: sub,
+          env: { ...process.env, CLAUDE_PROJECT_DIR: shadow },
+          input: writeEvent(target, seeded, sub),
+          encoding: 'utf8',
+          timeout: 120_000,
+        })
+        if (run.error !== undefined)
+          throw new Skip(`could not run the command ${target.path} registers: ${run.error.message}`)
+        const out = `${run.stdout}${run.stderr}`.trim()
+        if (run.status === 2 && FINDING.test(out)) {
+          passed.push(target.path)
+          continue
+        }
+        findings.push(
+          run.status === 0
+            ? `${target.path}: the seeded offender passed the hook (exit 0): the guard is off${out === '' ? '' : ` (${out.split('\n')[0]})`}`
+            : `${target.path}: the hook exited ${run.status} with no finding: ${out.split('\n').find((l) => l.startsWith('basalt hook:')) ?? (out.slice(-200) || '(no output)')}`,
+        )
       }
-      return fail(
-        run.status === 0
-          ? 'the seeded offender passed the hook (exit 0): the guard is off'
-          : `the hook exited ${run.status} with no finding: ${out.split('\n').find((l) => l.startsWith('basalt hook:')) ?? (out.slice(-200) || '(no output)')}`,
+      return verdictOf(
+        findings,
+        `the seeded offender returned a finding from ${subRel} through ${passed.join(' and ')}`,
       )
     } finally {
       rmSync(shadow, { recursive: true, force: true })
@@ -189,8 +236,7 @@ function findBin(dir: string, name: string): string | null {
   }
 }
 
-/** Paths the formatter must not touch, each as a probe file that is unformatted on purpose. */
-const PROBE_DIRS = ['.basalt', '.claude/rules', '.claude/skills', '.claude/agents'] as const
+/** A probe file in a path the formatter must not touch, unformatted on purpose. */
 const UNFORMATTED = '{"a":1,\n"b":   2}\n'
 
 const check9 = (name: string): Check => ({
@@ -211,9 +257,11 @@ const check9 = (name: string): Check => ({
     const findings: string[] = []
     const sibling = siblingOf(ctx.root, manifest)
     const layer = renderManaged(ctx.pkgRoot, manifest, sibling).length > 0
+    const placement = placementFor(manifest)
     // A sibling's rules and skills sit at the repo root, which the root install's formatter owns.
-    const local = sibling === null ? PROBE_DIRS : PROBE_DIRS.filter((d) => !/rules|skills/.test(d))
-    for (const dir of local.filter((d) => layer || d === '.basalt')) {
+    const placed =
+      sibling === null ? placedDirs(placement) : placement.agents.map((agent) => agent.dir)
+    for (const dir of ['.basalt', ...(layer ? placed : [])]) {
       const probe = `${dir}/basalt-doctor-probe.json`
       const made: string[] = []
       for (let at = resolve(ctx.root, dir); !existsSync(at); at = dirname(at)) made.push(at)
@@ -239,7 +287,7 @@ const check9 = (name: string): Check => ({
     }
     return verdictOf(
       findings.map((f) => `${f}: add it to ignorePatterns in .oxfmtrc.json (or .prettierignore)`),
-      'oxfmt skips .basalt/, the presets and the managed .claude paths',
+      'oxfmt skips .basalt/, the presets and the managed agent paths',
     )
   },
 })

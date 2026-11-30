@@ -28,10 +28,14 @@ export const COMMAND_OPTIONS: Record<
     selector: { type: 'string' },
     'no-install': { type: 'boolean' },
     start: { type: 'boolean' },
+    harness: { type: 'string' },
   },
   sync: {
     force: { type: 'boolean' },
     check: { type: 'boolean' },
+  },
+  remove: {
+    force: { type: 'boolean' },
   },
   doctor: {},
   migrate: {
@@ -102,7 +106,7 @@ export function unknownFlag(cmd: string, flags: readonly string[]): string | nul
 /** The one usage string — printed by `basalt help` / `--help` / `-h` AND the unknown-command fallback. */
 export const USAGE =
   'Usage: basalt-ui <--version | init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--no-install] |\n' +
-  '                  sync [--check] [--force] |\n' +
+  '                  sync [--check] [--force] | remove [--force] |\n' +
   '                  doctor | migrate --from <x.y.z> --profile <p> [--json] [--check] |\n' +
   '                  lint [--file <p>… | --changed | --stats] | tokens:css | fonts:css |\n' +
   '                  eject <name | --all | --adopt <path>> --reason <why> (experimental) | add <block>… [--dir <path>] | add --list |\n' +
@@ -191,7 +195,7 @@ export const USAGE =
   '  exits 1 while a removed symbol is still imported; --json prints the report. Read MIGRATING.md beside it.\n\n' +
   'init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--tokens-out <css>] [--tokens-json-out <json>]\n' +
   '     [--extra <file>] [--accent <#hex>] [--neutral <name>] [--vibrancy <n>] [--selector <sel>] [--no-install]\n' +
-  '     [--start]\n' +
+  '     [--start] [--harness <claude-code,codex,opencode,pi>]\n' +
   '  The one door into an install. The profile is declared, never inferred (exit 1 without it); each --root\n' +
   '  (default: the roots already recorded at that profile, else .) is declared with it. Paths are relative to the repo root. Writes .basalt/manifest.json and the\n' +
   "  token outputs, installs the profile's peers within their declared ranges, saved exactly, with the lockfile's package manager, places the\n" +
@@ -206,15 +210,22 @@ export const USAGE =
   '  On a 2.x install it reads the old manifest: removes each agent file 2.x placed that nobody edited,\n' +
   '  the .oxlintrc.json it seeded and its guard-hook entry, then writes the 3.x manifest (--root\n' +
   '  defaults to the 2.x basalt.roots). It leaves anything else, and doctor names it.\n\n' +
+  '  --harness names the agent harnesses the layer is placed for (default: the ones whose directory\n' +
+  '  is in the repo, else claude-code); it writes `harnesses` in .basalt/manifest.json, which sync reads.\n\n' +
   'sync [--check] [--force]\n' +
-  '  Renders every managed file (.claude/{rules,skills,agents}/basalt-*, the AGENTS.md block, the\n' +
-  '  preset files, the hook shim .basalt/hook.mjs and its entries in .claude/settings.json, every token\n' +
+  '  Renders every managed file (the basalt-* rules, skills and reviewer for each harness in `harnesses`,\n' +
+  '  the AGENTS.md block, the preset files, the hook shim .basalt/hook.mjs and its entries in each\n' +
+  "  harness's hook file (none with `hook: false`), every token\n" +
   '  sheet the manifest records) and compares bytes; it rewrites a ledger file of an older format; it refreshes an EXISTING install and never creates one (that\n' +
   '  is init). --check writes nothing and exits 1 on any difference. A managed file you edited is\n' +
   '  left and reported; --force overwrites it. A retired file is deleted if untouched, else left.\n' +
   '  An ejected primitive is three-way merged with the new seed (adopted: base advanced, file kept);\n' +
   '  a conflict leaves diff3 markers, advances the base and exits 1. An added block (add) is merged\n' +
   '  the same way, file by file.\n\n' +
+  'remove [--force]\n' +
+  '  Takes the agent layer out: every file of the ledger, the AGENTS.md block, the hook entries and the\n' +
+  '  shim, and writes `harnesses: []` so sync places nothing back. A file you edited stays (exit 1)\n' +
+  '  unless --force. .basalt/, the token sheets and the presets stay: the app still imports basalt-ui.\n\n' +
   'doctor / sync / lint all resolve their project the same way: BASALT_CWD, else the\n' +
   'invocation cwd — nothing inferred, nothing descended into (sync alone looks UP for the manifest\n' +
   'that declares the directory).\n' +

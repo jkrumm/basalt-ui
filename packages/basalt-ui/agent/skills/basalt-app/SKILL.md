@@ -4,7 +4,7 @@ description: Set up, verify, upgrade or migrate a basalt-ui app: pick the profil
 when_to_use: User is adding basalt-ui to an app, wiring the shell, router or the vite plugin, upgrading basalt-ui, refreshing the shipped rules, wiring a freshness check in CI, migrating a 2.x app, or asking how a page, a live query, a test or a recipe is done. Also when /basalt-design reports no DESIGN.md.
 ---
 
-Procedure only. The law is `.claude/rules/basalt-*.md`; props live in `node_modules/basalt-ui/docs/<name>.md` and the shipped `.d.ts`. This file restates neither.
+Procedure only. The law is the `basalt-*` rules the AGENTS.md block lists; props live in `node_modules/basalt-ui/docs/<name>.md` and the shipped `.d.ts`. This file restates neither.
 
 ## The bin
 

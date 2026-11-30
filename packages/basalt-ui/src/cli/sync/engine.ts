@@ -30,6 +30,9 @@ export type Retired = { path: string; state: 'untouched' | 'edited' | 'gone' }
 export type Plan = {
   items: Item[]
   retired: Retired[]
+  /** Generated files no longer placed that are still on disk (the shim, a hook file basalt alone filled). */
+  drops: string[]
+  /** `text` is the whole host after the splice; `''` deletes a host the block alone filled. */
   block: { state: Exclude<State, 'edited'>; text: string } | { error: string }
 }
 
@@ -47,13 +50,14 @@ function stateOf(unit: Unit, current: string | null, digest: string | undefined)
   return unit.generated === true || digest === sha256(current) ? 'stale' : 'edited'
 }
 
-/** Reads the tree under `root`; writes nothing. */
+/** Reads the tree under `root`; writes nothing. A `null` block takes an existing one out. */
 export function planSync(
   root: string,
   manifest: Manifest,
   units: Unit[],
-  block: string,
+  block: string | null,
   repo: string = root,
+  drops: readonly string[] = [],
 ): Plan {
   const items = units.map((unit) => ({
     ...unit,
@@ -69,12 +73,35 @@ export function planSync(
       return { path, state }
     })
 
+  const dropped = drops.filter((path) => readText(root, path, repo) !== null)
   const host = readText(root, AGENTS_FILE, repo) ?? ''
   const scan = scanBlock(host, AGENTS_FILE)
-  if (typeof scan === 'object' && 'error' in scan) return { items, retired, block: scan }
+  if (typeof scan === 'object' && 'error' in scan) {
+    return { items, retired, drops: dropped, block: scan }
+  }
+  if (block === null) {
+    const text = scan === 'absent' ? host : cutBlock(host, scan)
+    return {
+      items,
+      retired,
+      drops: dropped,
+      block: { state: text === host ? 'current' : 'stale', text },
+    }
+  }
   const text = spliceBlock(host, scan, block)
   const state = scan === 'absent' ? 'missing' : text === host ? 'current' : 'stale'
-  return { items, retired, block: { state, text } }
+  return { items, retired, drops: dropped, block: { state, text } }
+}
+
+/** The host without the block and the blank lines around it; `''` when nothing else is left. */
+function cutBlock(host: string, scan: { start: number; end: number }): string {
+  const before = host.slice(0, scan.start).trimEnd()
+  const after = host
+    .slice(scan.end)
+    .replace(/^\s*\n/, '')
+    .trimEnd()
+  const text = [before, after].filter((part) => part !== '').join('\n\n')
+  return text === '' ? '' : `${text}\n`
 }
 
 /** Every path a plan would change; `--check` is red on any, a locally edited file included. */
@@ -87,6 +114,7 @@ export function differences(plan: Plan): string[] {
     if (r.state !== 'gone')
       lines.push(`${r.path}: retired${r.state === 'edited' ? ' (edited locally)' : ''}`)
   }
+  for (const path of plan.drops) lines.push(`${path}: no longer placed`)
   if ('state' in plan.block && plan.block.state !== 'current') {
     lines.push(`${AGENTS_FILE}: basalt block ${how[plan.block.state]}`)
   }
@@ -148,8 +176,13 @@ export function applySync(
       delete next.managed[path]
     }
   }
+  for (const path of plan.drops) {
+    remove(root, path, repo)
+    applied.removed++
+  }
   if ('state' in plan.block && plan.block.state !== 'current') {
-    put(root, AGENTS_FILE, plan.block.text, repo)
+    if (plan.block.text === '') remove(root, AGENTS_FILE, repo)
+    else put(root, AGENTS_FILE, plan.block.text, repo)
     applied.written++
   }
   return applied

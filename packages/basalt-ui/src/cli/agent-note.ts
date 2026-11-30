@@ -1,6 +1,6 @@
 /**
  * The session note `init` and `sync` print when their run changed a file a coding agent reads:
- * `.claude/`, the hook shim and the managed AGENTS.md. It says what already reaches a running session
+ * a placed agent directory (`.claude/`, `.agents/`, `.codex/`, `.opencode/`), the hook shim and the managed AGENTS.md. It says what already reaches a running session
  * (the path-scoped rules, the edit hook) and what does not (skills, the reviewer agent), and how an
  * agent that cannot start a new session works without them. It names no agent product and no
  * terminal, because the CLI detects neither. A run that changes none of them prints nothing.
@@ -34,16 +34,19 @@ function placed(bases: readonly string[]): { skills: string[]; agents: string[] 
   const skills = new Set<string>()
   const agents = new Set<string>()
   for (const base of new Set(bases)) {
-    for (const p of under(base, '.claude/skills', (n) => join(n, 'SKILL.md'))) skills.add(p)
-    for (const p of under(base, '.claude/agents', (n) => (n.endsWith('.md') ? n : null)))
-      agents.add(p)
+    for (const dir of ['.claude/skills', '.agents/skills']) {
+      for (const p of under(base, dir, (n) => join(n, 'SKILL.md'))) skills.add(p)
+    }
+    for (const dir of ['.claude/agents', '.codex/agents', '.opencode/agents']) {
+      for (const p of under(base, dir, (n) => (/\.(?:md|toml)$/.test(n) ? n : null))) agents.add(p)
+    }
   }
   return { skills: [...skills], agents: [...agents] }
 }
 
 /** The note's first line: what a running session already has and what it lacks. */
 export const SESSION_NOTE =
-  'Agent sessions: a running session, the one that ran this command included, already has the path-scoped rules (.claude/rules, read when a file under a root is opened) and the edit hook (.basalt/hook.mjs). Skills and the reviewer agent load only when a session starts.'
+  'Agent sessions: a running session, the one that ran this command included, already has the rules the AGENTS.md block lists and, where its harness runs one, the edit hook (.basalt/hook.mjs). Skills and the reviewer agent load only when a session starts.'
 
 /** The note: what is live now, what loads only at session start, and the way on without a restart. */
 export function sessionNoteText(bases: readonly string[]): string {
@@ -113,7 +116,9 @@ function walk(dir: string, skip: string, seen: Set<string>, out: AgentFiles): vo
 export function agentFiles(bases: readonly string[]): AgentFiles {
   const out: AgentFiles = new Map()
   for (const base of new Set(bases)) {
-    walk(join(base, '.claude'), join(base, WORKTREES), new Set(), out)
+    for (const dir of ['.claude', '.agents', '.codex', '.opencode']) {
+      walk(join(base, dir), join(base, WORKTREES), new Set(), out)
+    }
     for (const rel of [SHIM, AGENTS_FILE]) {
       const path = join(base, rel)
       const info = statOf(path)

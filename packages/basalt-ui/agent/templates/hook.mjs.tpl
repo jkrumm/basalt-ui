@@ -1,20 +1,19 @@
-// Managed by basalt-ui: `basalt-ui sync` rewrites this file. Settings call it as `node hook.mjs <event>`.
+// Managed by basalt-ui: `basalt-ui sync` rewrites this file. A harness hook calls it as `node hook.mjs <event>`.
+// The protocol is frozen: the event JSON on stdin, exit 0 allows, 2 blocks with stderr to the model, anything else allows.
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
-import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const event = process.argv[2] ?? ''
-let [project, roots, file] = [null, [], null]
-const real = (p) =>
-  existsSync(p) ? realpathSync(p) : dirname(p) === p ? p : join(real(dirname(p)), basename(p))
+// The install is the directory above this file's .basalt/, whichever harness ran it from wherever.
+const project = dirname(dirname(fileURLToPath(import.meta.url)))
+let roots = []
 
-/** A guard that cannot run blocks only what it guards: an edit under a declared root, .basalt/ or .claude/. */
-function stop(why) {
-  process.stderr.write(`basalt hook: ${why}. Install the dependencies, then run basalt-ui doctor.\n`)
-  const rel = project && file ? relative(real(project), real(file)).split('\\').join('/') : '..'
-  const under = (root) => root === '.' || rel === root || rel.startsWith(`${root}/`)
-  const guarded = rel !== '' && !rel.startsWith('..') && ['.basalt', '.claude', ...roots].some(under)
-  process.exit(event !== 'stop' && (project === null || guarded) ? 2 : 0)
+/** A guard that cannot run allows the edit and says so once: a broken release never stops every edit. */
+function allow(why) {
+  process.stderr.write(`basalt hook: ${why}, so the edit is allowed. Install the dependencies, then run basalt-ui doctor.\n`)
+  process.exit(0)
 }
 
 /** The local bin: beside each declared root's package (the isolated linker), then at the root. */
@@ -28,22 +27,19 @@ function findBin() {
   return null
 }
 
+let raw = ''
 try {
-  const raw = readFileSync(0, 'utf8')
-  const input = JSON.parse(raw)
-  project = process.env.CLAUDE_PROJECT_DIR || input.cwd
-  const path = input.tool_input?.file_path
-  if (typeof path === 'string' && path !== '') file = resolve(input.cwd || project, path)
+  raw = readFileSync(0, 'utf8')
   const manifest = JSON.parse(readFileSync(join(project, '.basalt/manifest.json'), 'utf8'))
   roots = Object.keys(manifest.roots ?? {}).map((r) => r.replace(/^(?:\.\/)+|\/+$/g, '') || '.')
-  const bin = findBin()
-  if (bin === null) stop('basalt-ui is not installed')
-  const run = spawnSync(bin, ['lint', '--hook', event], { input: raw, cwd: project, encoding: 'utf8' })
-  if (run.error || ![0, 2].includes(run.status)) {
-    stop(`basalt-ui lint did not run (${run.error?.code ?? `exit ${run.status}`})`)
-  }
-  process.stderr.write(run.stderr)
-  process.exit(run.status)
 } catch (error) {
-  stop(error instanceof Error ? error.message : String(error))
+  allow(`the manifest could not be read (${error instanceof Error ? error.message : String(error)})`)
 }
+const bin = findBin()
+if (bin === null) allow('basalt-ui is not installed')
+const run = spawnSync(bin, ['lint', '--hook', event], { input: raw, cwd: project, encoding: 'utf8' })
+if (run.error || ![0, 2].includes(run.status)) {
+  allow(`basalt-ui lint did not run (${run.error?.code ?? `exit ${run.status}`})`)
+}
+process.stderr.write(run.stderr)
+process.exit(run.status)
