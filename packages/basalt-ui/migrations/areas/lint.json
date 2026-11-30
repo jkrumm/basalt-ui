@@ -18,6 +18,7 @@
     },
     {
       "id": "lint-preset-react-rules",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "the parts and app lint presets without the React rules",
       "to": "react/globals, react/immutability, react/incompatible-library, react/preserve-manual-memoization, react/refs, react/set-state-in-effect, react/rules-of-hooks, react/jsx-key and no-constant-binary-expression at error",
