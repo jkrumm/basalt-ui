@@ -7,11 +7,11 @@
  * into a width; the rail never reads it. JS reads the collapse only where CSS cannot (tooltips,
  * the popover of a parent row), through `useRailControl()`.
  *
- * It projects the declared nav (`projectRail`) and paints the model: the search row, the sections,
+ * It projects the declared nav (`createRailProjector`) and paints the model: the search row, the sections,
  * the nav-placed blocks in the one scroll region, then a pinned footer of bottom blocks, pinned
  * rows, settings and the account. The blocks, settings and account are their own parts.
  */
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
 import type {
   Account,
@@ -21,7 +21,7 @@ import type {
   WorkspaceSwitcher,
 } from '../contract'
 import type { NavRuntime } from '../core/nav-runtime'
-import { projectRail } from '../core/projector'
+import { createRailProjector } from '../core/projector'
 import type { RailBlockRow } from '../core/projector'
 import type { BadgeMap, CoreNavConfig } from '../core/types'
 import type { CoreBlock } from '../core/block-model'
@@ -108,7 +108,8 @@ export function Rail({
   const folds = useSectionFolds(
     nav.sections.filter((section) => section.collapsible === true).map((section) => section.id),
   )
-  const model = projectRail({
+  const [project] = useState(createRailProjector)
+  const model = project({
     nav,
     state,
     ...(badges !== undefined && { badges: badges as BadgeMap }),

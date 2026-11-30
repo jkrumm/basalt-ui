@@ -174,8 +174,16 @@ export type ProjectorInput = PhoneProjectionInput & RailProjectionInput
 export type ShellProjection = { readonly rail: RailModel; readonly phone: PhoneModel }
 
 export type ProjectorOptions = {
-  /** Called once per projector when two or more attention badges are lit at the same time. */
+  /** Called on each projection while two or more attention badges are lit. The default warns once per projector. */
   onAttentionConflict?: (ids: readonly string[]) => void
+}
+
+function attentionAssertion(options: ProjectorOptions): (badges: BadgeMap | undefined) => void {
+  const onConflict = options.onAttentionConflict ?? devAssertOnce(attentionMessage)
+  return (badges) => {
+    const lit = litAttentionIds(badges)
+    if (lit.length > 1) onConflict(lit)
+  }
 }
 
 /**
@@ -185,11 +193,24 @@ export type ProjectorOptions = {
 export function createProjector(
   options: ProjectorOptions = {},
 ): (input: ProjectorInput) => ShellProjection {
-  const onConflict = options.onAttentionConflict ?? devAssertOnce(attentionMessage)
+  const assert = attentionAssertion(options)
   return (input) => {
-    const lit = litAttentionIds(input.badges)
-    if (lit.length > 1) onConflict(lit)
+    assert(input.badges)
     return { rail: projectRail(input), phone: projectMobileNav(input) }
+  }
+}
+
+/**
+ * The rail-only projector a mounted rail or top nav holds: the same one assertion, and no phone
+ * rows, so a desktop shell never runs the phone projection's own warnings.
+ */
+export function createRailProjector(
+  options: ProjectorOptions = {},
+): (input: RailProjectionInput) => RailModel {
+  const assert = attentionAssertion(options)
+  return (input) => {
+    assert(input.badges)
+    return projectRail(input)
   }
 }
 
