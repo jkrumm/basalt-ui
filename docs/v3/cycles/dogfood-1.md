@@ -95,6 +95,6 @@ Rated against the console's code and, for the stat cards, the inspo. "Shot" mean
 
 Rows that share files wait on each other: `api` after `filtered-empty` and `entity-sub` (the table contract and kinds), `state` after `api` (the StatCard parts, the table contract), `visual` after `card-grid` (`card-grid.tsx`). Two edges reach wiring cycle 1, which filed in the meantime: `filtered-empty` after `v3-wiring-1-api`, which adds the table's `empty` with its cause (wiring-1.12), and `visual` after `v3-wiring-1-statcard-target`, which reworks the StatCard target the matrix item sits on.
 
-Not a finding of this slice, and already `v3-lint-1-dogfood`'s (the playground lints through the app preset in the repo gate): the root `.oxlintrc.json` does not enable `basalt/colour-literal` or `basalt/fixed-colour`, which the shipped `basalt-tokens.md` names, so a probe file with a hex colour and `text-white` lints clean in this repo.
+Not a finding of this slice, and already `v3-lint-1-dogfood`'s (the playground lints through the app preset in `make check`): the root `.oxlintrc.json` does not enable `basalt/colour-literal` or `basalt/fixed-colour`, which the shipped `basalt-tokens.md` names, so a probe file with a hex colour and `text-white` lints clean in this repo.
 
 owner:

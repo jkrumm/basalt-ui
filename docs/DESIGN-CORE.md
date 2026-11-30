@@ -141,8 +141,8 @@ Worked rule: a multi-toggle bar chart colours bars `isMulti ? series.x : BASALT.
   surface's own colour, so it reads by that ring and never by a grey ground behind it; inside a
   card a sub-panel is `inset`. Never add a `border` beside `shadow-card`: two edges.
 
-- **Tight radii.** Small radii read precise, not soft; nested surfaces step by at least 3 px. Owned in
-  the theme (the `radius` knob shifts all). Values: § Scales.
+- **Tight radii.** Small radii read precise, not soft; nested surfaces step by at least 3 px. Fixed values with no
+  knob. Values: § Scales.
 - **Type carried by size + weight.** A three-font system, not a single system-sans: body
   (`'Nunito Sans Variable'`), head (`'Hubot Sans Variable'`, headings/brand/card titles at
   `font-stretch: 88%`), and mono (`'JetBrains Mono Variable'`) for captions, times and code only.
@@ -183,10 +183,9 @@ custom accent: a colour outside the set is a retune of the app's base (`tokens:c
 
 ## Scales (decided values)
 
-Every change goes through the derive config and `src/tokens/` constants, never a hand-edited value;
-level 0 of `density`/`radius`/`fonts` is the verbatim baseline. These values changed the 1.x law on
-purpose; the old → new table and the `density`/`radius` knobs that restore the old feel are in
-`packages/basalt-ui/MIGRATING.md`.
+Every change goes through the derive config and `src/tokens/` constants, never a hand-edited value.
+The derive config an app sets is one accent seed, a neutral preset and vibrancy; radius has no knob,
+and density is the `data-density` attribute (§ Runtime attributes).
 
 | Scale         | Value                                                                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |

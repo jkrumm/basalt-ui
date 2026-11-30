@@ -52,6 +52,14 @@ Each has a fallback today.
 | ----------------------------------------- | ----------------------------------------------------------- | -------- |
 | A dashboard archetype for `basalt-ui add` | The frame regions and the reference pages of the reach wave | —        |
 
+## Router
+
+TanStack Router is the router ([the contract](v3/CONTRACT.md) § 2): the shell, every routed field and Peek need it.
+
+| Part                                                     | Builds on                                                                                           | Asked by                                           |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| A router port: shell, routed fields, Peek on another one | The internal seam between the router and the shell core (`NavRuntime`) and the `LinkComponent` port | — (rollhook's dashboard is the app that would ask) |
+
 ## Site and consumers
 
 - The landing page of basalt-ui.com gets its own effort after 3.0.0.
