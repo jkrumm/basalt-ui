@@ -1,7 +1,7 @@
 /**
  * The playground's navigation: ONE typed `defineNav` declaration, and the only place a destination
- * is stated. `AppShell nav={NAV}` in `routes/__root.tsx` projects it onto the rail, the phone tab
- * bar, the breadcrumb and the document title.
+ * is stated. `AppShell nav={NAV}` in `routes/__root.tsx` projects it onto the rail, the phone
+ * section bar, the breadcrumb and the document title.
  *
  * `defineNav` wraps TanStack's `linkOptions`, so every `to` rides the router's validator against the
  * generated route tree. It is PURE (no registration, no global), so this file imports nothing from
