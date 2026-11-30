@@ -176,7 +176,7 @@ function ListRoute(): ReactElement {
           value={views}
           sub="Across the shown photos"
           chart={(box) => (
-            <Sparkline points={viewsPerDay(rows)} height={box.height} label="Views per day" />
+            <Sparkline points={viewsPerDay(rows)} height={box.height} sentence="Views per day" />
           )}
         />
         <StatCell title="Views per photo" value={medianViews} sub="Median over 14 days" />

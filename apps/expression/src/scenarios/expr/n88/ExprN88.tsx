@@ -192,7 +192,7 @@ export function ExprN88Scenario({ shotState, fixture }: ScenarioProps) {
             height={120}
             chart={(box) => (
               <Sparkline
-                label="Cost by day, the lead as the line"
+                sentence="Cost by day, the lead as the line"
                 points={data.days.map((d) => d.lightCost)}
                 height={box.height}
                 reference={lead.costUsd ?? 'mean'}
@@ -214,7 +214,7 @@ export function ExprN88Scenario({ shotState, fixture }: ScenarioProps) {
             height={96}
             chart={(box) => (
               <Sparkline
-                label="Moved-up share by day"
+                sentence="Moved-up share by day"
                 points={data.days.map((d) => d.lightMoved)}
                 height={box.height}
                 format={(v) => f.percent(v / 100)}

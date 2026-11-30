@@ -101,7 +101,7 @@ export function ExprN90Scenario({ shotState, fixture }: ScenarioProps) {
             <Sparkline
               points={share}
               height={box.height}
-              label="Daily share kept"
+              sentence="Daily share kept"
               format={(v) => pct(v / 100)}
             />
           )}
@@ -139,7 +139,9 @@ export function ExprN90Scenario({ shotState, fixture }: ScenarioProps) {
           ]}
           phase={runsPhase}
           empty={empty}
-          chart={(box) => <Sparkline points={backDaily} height={box.height} label="Daily count" />}
+          chart={(box) => (
+            <Sparkline points={backDaily} height={box.height} sentence="Daily count" />
+          )}
         />
         <StatCell
           icon={Pause}
@@ -154,7 +156,7 @@ export function ExprN90Scenario({ shotState, fixture }: ScenarioProps) {
               : { tone: 'neutral', label: '' }
           }
           meter={{
-            label: 'Time on hold',
+            sentence: 'Time on hold',
             value: ready ? (hold?.minutes ?? 0) : null,
             max: hold?.limit ?? 60,
             format: () => `of ${limitText(hold?.limit ?? 60)} limit`,

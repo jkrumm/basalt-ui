@@ -37,7 +37,7 @@ export function StatCards(): ReactElement {
           value={34}
           delta={{ value: '+17%', polarity: 'up-good' }}
           chart={(box) => (
-            <Sparkline points={DEPLOYS} height={box.height} label="Deploys per week" />
+            <Sparkline points={DEPLOYS} height={box.height} sentence="Deploys per week" />
           )}
           axisLabels={['Jul', 'Aug', 'Sep']}
           footer={[
@@ -52,7 +52,7 @@ export function StatCards(): ReactElement {
           unit="s"
           delta={{ value: '-4 s', polarity: 'up-bad' }}
           chart={(box) => (
-            <Sparkline points={BUILD} height={box.height} label="Median build per week" />
+            <Sparkline points={BUILD} height={box.height} sentence="Median build per week" />
           )}
           axisLabels={['Jul', 'Aug', 'Sep']}
           footer={[
@@ -85,7 +85,7 @@ export function ServiceBars(): ReactElement {
 export function CacheMeter(): ReactElement {
   return (
     <Meter
-      label="Cache hit rate"
+      sentence="Cache hit rate"
       value={92}
       max={100}
       caption="%"

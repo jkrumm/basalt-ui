@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 export function Demo(): ReactElement {
   return (
     <Meter
-      label="Training load"
+      sentence="Training load"
       value={58}
       min={0}
       max={100}

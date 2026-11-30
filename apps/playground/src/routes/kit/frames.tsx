@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { CardFigure, CardFooter, CardStrip, CardTabs, DataPanel, frameTabs } from 'basalt-ui/cards'
 import type { LegendEntry, Phase, StripStat } from 'basalt-ui/cards'
-import { CartesianChart, ChartCard, Sparkline, useChartFocus } from 'basalt-ui/charts'
+import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
 import { filterSlot, spec } from 'basalt-ui/controls'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -323,14 +323,9 @@ function Campaigns({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }
       k.number('conversions', { header: 'Conversions' }),
       k.delta('cpa', { header: 'CPA change', polarity: 'up-bad', unit: '%' }),
       k.spark('trend', {
-        label: 'Trend, 14 days',
-        render: (c, box) => (
-          <Sparkline
-            points={c.trend}
-            height={box.height}
-            label={`${c.name}, conversions per day`}
-          />
-        ),
+        header: 'Trend, 14 days',
+        points: (c) => c.trend,
+        sentence: (c) => `${c.name}, conversions per day`,
       }),
       k.progress('newBuyers', { header: 'New buyers' }),
     ],
@@ -565,7 +560,7 @@ function Quotas({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }): 
             {rows.map((q) => (
               <Meter
                 key={q.id}
-                label={`${q.name}, ${q.region.toUpperCase()}`}
+                sentence={`${q.name}, ${q.region.toUpperCase()}`}
                 value={q.used}
                 max={q.max}
                 tone={nearLimit(q) ? 'warn' : 'neutral'}

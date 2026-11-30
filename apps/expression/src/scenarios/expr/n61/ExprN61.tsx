@@ -107,7 +107,7 @@ export function ExprN61Scenario({ shotState, fixture }: ScenarioProps) {
           chart={(box) => (
             <Sparkline
               height={box.height}
-              label="Time waited by each Issue, oldest first"
+              sentence="Time waited by each Issue, oldest first"
               points={rows.map((r) => ({ value: r.days }))}
               reference={LATE_HOURS / 24}
               cap={CAP_DAYS}

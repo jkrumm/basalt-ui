@@ -41,18 +41,19 @@ const COLLECTIONS: readonly Collection[] = [
 const c = col<Collection>()
 const COLUMNS = [
   c.entity('name', { header: 'Collection', priority: 1 }),
-  c.spark('floor', {
+  c.cell('floor', {
     header: 'Floor 30 d',
-    label: 'Floor price and spread, last 30 days',
+    value: (row) => row.days.at(-1)?.floor ?? null,
+    text: (floor) => (floor === null ? '' : `${floor} ETH`),
     priority: 1,
-    render: (row, box) => (
+    render: (_floor, row, env) => (
       <Lines<FloorDay>
         label={`${row.name}: floor price and spread, last 30 days`}
         data={row.days}
         x={{ value: (d) => d.at }}
         axes="none"
         y={{ domain: around }}
-        height={Math.min(24, typeof box.height === 'number' ? box.height : 24)}
+        height={Math.min(24, typeof env.box.height === 'number' ? env.box.height : 24)}
         series={[
           {
             mark: 'band',

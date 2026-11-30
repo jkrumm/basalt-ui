@@ -95,15 +95,9 @@ export function ExprN27Scenario({ shotState, fixture }: ScenarioProps): ReactEle
       c.spark('trend', {
         header: 'Last 12 weeks',
         priority: 2,
-        label: 'Weekly value',
-        render: (row, box) => (
-          <Sparkline
-            points={row.trend}
-            height={box.height}
-            cap={row.cap}
-            label={`${row.name}, weekly value`}
-          />
-        ),
+        points: (row) => row.trend,
+        cap: (row) => row.cap,
+        sentence: (row) => `${row.name}, weekly value`,
       }),
     ],
     data: rows,
@@ -168,7 +162,7 @@ export function ExprN27Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                 <Sparkline
                   points={fx.slid.byWeek}
                   height={56}
-                  label="Measures that slid each week"
+                  sentence="Measures that slid each week"
                 />
               ) : null
             }
@@ -199,7 +193,7 @@ export function ExprN27Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                 <Sparkline
                   points={fx.better.byWeek}
                   height={56}
-                  label="Measures that got better each week"
+                  sentence="Measures that got better each week"
                 />
               ) : null
             }

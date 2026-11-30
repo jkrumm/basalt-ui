@@ -1,7 +1,7 @@
 import { useFormat } from 'basalt-ui'
 import { DataPanel } from 'basalt-ui/cards'
 import type { Empty, Fact, Phase } from 'basalt-ui/cards'
-import { Bars, ChartCard, Sparkline, useChartFocus } from 'basalt-ui/charts'
+import { Bars, ChartCard, useChartFocus } from 'basalt-ui/charts'
 import { CardGrid, Page, PageBar } from 'basalt-ui/page'
 import { DataTable, col, useDataTable } from 'basalt-ui/table'
 import { PROJECTS_SERIES } from '../../../demo/series'
@@ -63,15 +63,9 @@ export function ExprN50Scenario({ shotState, fixture }: ScenarioProps) {
       }),
       c.spark('daily', {
         header: 'Per day',
-        label: 'Issues shipped per day',
         priority: 3,
-        render: (p, box) => (
-          <Sparkline
-            points={p.daily}
-            height={box.height}
-            label={`${p.name}, Issues shipped per day`}
-          />
-        ),
+        points: (p) => p.daily,
+        sentence: (p) => `${p.name}, Issues shipped per day`,
       }),
       c.number('open', { header: 'Open', priority: 2 }),
       c.money('perIssue', { header: 'Cost per Issue', currency: 'USD', priority: 2 }),

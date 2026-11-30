@@ -17,7 +17,9 @@ export function HeroConsole(): ReactElement {
         subtitle="this week"
         value={34}
         delta={{ value: "+17%", polarity: "up-good" }}
-        chart={(box) => <Sparkline points={DEPLOYS} height={box.height} label="Deploys per week" />}
+        chart={(box) => (
+          <Sparkline points={DEPLOYS} height={box.height} sentence="Deploys per week" />
+        )}
         axisLabels={["Jul", "Aug", "Sep"]}
         footer={[
           { label: "Rollbacks", value: 1 },
@@ -31,7 +33,7 @@ export function HeroConsole(): ReactElement {
         unit="s"
         delta={{ value: "-4 s", polarity: "up-bad" }}
         chart={(box) => (
-          <Sparkline points={BUILD} height={box.height} label="Median build per week" />
+          <Sparkline points={BUILD} height={box.height} sentence="Median build per week" />
         )}
         axisLabels={["Jul", "Aug", "Sep"]}
         footer={[
@@ -56,7 +58,7 @@ export function FleetStrip(): ReactElement {
             points={[5, 6, 6, 5, 6, 6, 6]}
             height={box.height}
             reference={6}
-            label="Healthy services per day"
+            sentence="Healthy services per day"
           />
         )}
       />

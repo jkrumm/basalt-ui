@@ -26,7 +26,7 @@ export function ChartsStatic(): ReactElement {
             <Sparkline
               points={[14, 18, 17, 22, 19, 25, 24, 28, 26, 31, 29, 34]}
               height={box.height}
-              label="Deploys per week"
+              sentence="Deploys per week"
             />
           )}
         />
@@ -39,7 +39,7 @@ export function ChartsStatic(): ReactElement {
             <Sparkline
               points={[212, 205, 198, 201, 190, 186, 181, 184, 179, 176, 178, 174]}
               height={box.height}
-              label="Median build per week"
+              sentence="Median build per week"
             />
           )}
         />
@@ -52,7 +52,7 @@ export function ChartsStatic(): ReactElement {
               points={[5, 6, 6, 5, 6, 6, 6]}
               height={box.height}
               reference={6}
-              label="Healthy services per day"
+              sentence="Healthy services per day"
             />
           )}
         />

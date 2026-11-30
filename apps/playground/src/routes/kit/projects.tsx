@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Sparkline } from 'basalt-ui/charts'
 import { filterSlot, spec } from 'basalt-ui/controls'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -56,7 +55,7 @@ const FIGURES = [
   c.meter('open', {
     header: 'Now',
     max: OPEN_SCALE,
-    segments: [
+    parts: [
       { label: 'Running', tone: 'accent', value: (p) => p.running },
       { label: 'Paused', tone: 'warn', value: (p) => p.paused },
       { label: 'Ready', tone: 'neutral', value: (p) => p.ready },
@@ -68,19 +67,13 @@ const FIGURES = [
   }),
   c.spark('shipped', {
     header: 'Shipped 7 d',
-    label: 'Shipped per 6 hours, last 7 days',
+    sentence: (p) => `${p.name}: shipped per 6 hours, last 7 days`,
+    points: (p) => p.shipped,
     value: (p) => p.shippedTotal,
     help: 'Issues closed done, per 6 hours over the last 7 days, and their count.',
     priority: 2,
     headerIcon: false,
     card: 'meta',
-    render: (p, box) => (
-      <Sparkline
-        points={p.shipped}
-        height={box.height}
-        label={`${p.name}: shipped per 6 hours, last 7 days`}
-      />
-    ),
   }),
   c.relativeTime('lastShipAt', {
     header: 'Last ship',
