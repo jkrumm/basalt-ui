@@ -43,7 +43,11 @@ Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat
   the app's sources. `release-migrating.ts --check` refuses anything else (`parseFrom`,
   `src/cli/migrate/rows.ts`); the words about the break go in `note`.
 - A `removed`, `renamed` or `moved` row on a bare symbol fails `migrate --check` while it is imported. A
-  name that stays importable is a `replace` row.
+  name that stays importable is a `replace` row. A `removed-prop` or `renamed-prop` row fails it only on
+  a JSX attribute, so it names `Component.attribute`; an object option, a nested path or a type member is a
+  `replace` row, unless its module is gone. `release-migrating.ts --check` refuses a removing row on an
+  exported name and any row of another kind on a basalt-ui module the exports map does not list;
+  `migrating-imports.test.ts` adds what the export surface does not hold (`./core/*` and types).
 - A release that breaks leads its notes with a `### Breaking` group. Each bullet says what changed and
   carries its `basalt-ui migrate --from <previous version> --profile <profile>` line.
 
