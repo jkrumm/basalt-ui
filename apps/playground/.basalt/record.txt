@@ -7,6 +7,7 @@ seam cell src/routes/kit/cells.tsx
 seam cell src/routes/kit/day-matrix.tsx
 seam cell src/routes/kit/layouts.tsx
 seam cell src/routes/kit/linked-focus.tsx
+seam cell src/routes/recipes/chart-series.tsx
 seam custom-series src/recipes/end-marker.tsx
 seam custom-series src/recipes/lollipop.tsx
 seam custom-series src/recipes/trend-line.tsx
@@ -21,6 +22,7 @@ seam frame-region src/routes/cards.tsx
 seam frame-region src/routes/cards.tsx
 seam frame-region src/routes/cards.tsx
 seam frame-region src/routes/cards.tsx
+seam frame-region src/routes/kit/marks.tsx
 seam shell-custom src/routes/__root.tsx
 waiver basalt/control-home src/routes/kit/forms/inputs.tsx -- FormField binds one control and cannot reach into a group; this specimen shows the group's geometry, with no value to bind
 waiver basalt/control-home src/routes/kit/forms/inputs.tsx -- FormField binds one control and cannot reach into a group; this specimen shows the group's geometry, with no value to bind
