@@ -131,13 +131,21 @@ export const rows: readonly RowDef[] = [
     // 245500 -> 253000 (Issue 3614): 252869 B measured, +~7.4 KB gz: c.spark draws its data itself, so the Sparkline and MiniBars parts join the table's closure, with the cell's walked reading and the meter's target, segments and parts.
     // 253000 -> 256500 (Issue 3649): 256336 B measured; rows, gallery and board cards, header cells and view tabs open a menu with the standard items.
     // 256500 -> 256700 (Issue 3754): 256501 B measured; the detail sheet's SheetContent draws typed header actions with Button.
-    ceiling: 256700,
+    // 256700 -> 257300 (Issue 3745): 257214 B measured; the pager draws numbered pages, a page window and its `pageSizes`, and the detail sheet owns its leave guard.
+    ceiling: 257300,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 256700,
+      to: 257300,
+      consumer:
+        'Issue 3745 (reach-controls): the pager draws numbered pages, a page window and its `pageSizes`, and the detail sheet owns its leave guard',
+      repo: 'basalt-ui',
+    },
     {
       from: 256500,
       to: 256700,
