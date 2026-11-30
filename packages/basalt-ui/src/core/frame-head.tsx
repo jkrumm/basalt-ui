@@ -399,7 +399,11 @@ export function FrameHeadBand({
         </div>
       )}
       {menu !== undefined && title !== undefined && (
-        <div data-slot={`${slot}-menu`} className={cn('relative flex shrink-0 items-center', z)}>
+        <div
+          // The menu trigger itself is `stat-menu`; a StatCard head names no wrapper over it.
+          data-slot={slot === 'stat' ? undefined : `${slot}-menu`}
+          className={cn('relative flex shrink-0 items-center', z)}
+        >
           <CardMenu
             menu={menu}
             label={`Actions for ${title}`}
