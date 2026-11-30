@@ -24,7 +24,7 @@ EntityTitle({ title, subtitle, avatar, tags, level, href, size, className, ...pr
   title: string
   subtitle?: string  // One muted line under the title: a role, a domain, a type
   avatar?: EntityAvatar  // A face before the title
-  tags?: ReactNode  // Trailing tags: Lozenges, a Status
+  tags?: ReactNode  // Trailing tags: Badges, a Status
   level?: 1 | 2 | 3 | 4 | 5 | 6  // Draws the title as a heading of this level
   href?: LinkHref  // Makes the title a link through the installed `LinkComponent`
 ```

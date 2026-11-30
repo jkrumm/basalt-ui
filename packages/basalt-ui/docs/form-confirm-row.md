@@ -10,25 +10,25 @@ slots: [form-confirm-row]
 # FormConfirmRow
 
 A destructive row that asks for its name: an input labelled with the text to type, and a button
-that stays disabled until the typed text matches `confirmText`. Danger tone by default. The input
+that stays disabled until the typed text matches `confirmText`. Destructive by default. The input
 is a plain field, so it has the label, the control height and the one focus ring of every row.
 
 ## Signature
 
 ```ts
-FormConfirmRow({ label, description, icon, id, tone, confirmText, actionLabel, onConfirm, className, }: FormConfirmRowProps): ReactElement
+FormConfirmRow({ label, description, icon, id, destructive, confirmText, actionLabel, onConfirm, className, }: FormConfirmRowProps): ReactElement
   label: NonNullable<ReactNode>  // The row's name
   description?: ReactNode  // Help text under the label
   icon?: IconComponent  // An icon tile at the start of the row
   id?: string  // A stable id for the row, a target for a link (`#row-delete`): `SettingsLayout` scrolls to it and marks it once
-  tone?: SettingsRowTone  // `danger` reads in the verdict color
+  destructive?: boolean  // Deletes or cannot be undone: the row's name is drawn in the destructive ink
   className?: string  // Layout only (`w-full`)
   confirmText: string  // The text the person types to arm the button: the workspace's name, `delete`
   actionLabel: string  // The button's text, naming the act: `Delete workspace`
   onConfirm: () => void | Promise<void>  // Runs once the typed text matches and the button is pressed; the field clears when it resolves
 ```
 
-`FormConfirmRowProps`, `SettingsRowTone` import from `basalt-ui/controls`: `import type { FormConfirmRowProps, SettingsRowTone } from 'basalt-ui/controls'`.
+`FormConfirmRowProps` import from `basalt-ui/controls`: `import type { FormConfirmRowProps } from 'basalt-ui/controls'`.
 
 `IconComponent` import from `basalt-ui`: `import type { IconComponent } from 'basalt-ui'`.
 

@@ -21,7 +21,7 @@ export type StepperProps = {
   /** The steps in order; three or more (a two-step form needs no stepper). */
   steps: readonly StepperStep[]
   /** The index of the current step, from 0. */
-  current: number
+  step: number
   /** Makes each done step a button that goes back to it. Without it the list only shows progress; the `bar` variant ignores it. */
   onStepChange?: (index: number) => void
   /** Names the list for assistive technology. Default `Progress`. */
@@ -95,11 +95,11 @@ function Marker({ index, status }: { index: number; status: Status }): ReactElem
  * @neverWhen the steps can be taken in any order (Tabs or sections), or the count changes as the user answers
  *
  * @example
- * <Stepper steps={[{ label: 'Basics' }, { label: 'Schedule' }, { label: 'Review' }]} current={step} onStepChange={setStep} />
+ * <Stepper steps={[{ label: 'Basics' }, { label: 'Schedule' }, { label: 'Review' }]} step={step} onStepChange={setStep} />
  */
 export function Stepper({
   steps,
-  current,
+  step: current,
   onStepChange,
   'aria-label': ariaLabel = 'Progress',
   variant = 'list',

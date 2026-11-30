@@ -3,14 +3,14 @@
  * `tone` or `polarity` value composites call fails, one that adds a value passes.
  */
 import { describe, expect, test } from 'bun:test'
-import type { CountBadgeProps, DeltaBadgeProps, LozengeProps } from './badge'
-import { countBadgeVariants, deltaBadgeVariants, lozengeVariants } from './badge'
+import type { CountBadgeProps, DeltaBadgeProps, BadgeProps } from './badge'
+import { countBadgeVariants, deltaBadgeVariants, badgeVariants } from './badge'
 import { requires } from './badge.guard'
 
 type Called = Parameters<typeof requires>[0]
 type Accepts<P> = (c: Called) => P
 
-type Tone = NonNullable<LozengeProps['tone']>
+type Tone = NonNullable<BadgeProps['tone']>
 type WithoutWarn = { tone?: Exclude<Tone, 'warn'> | null | undefined }
 type WithPurple = { tone?: Tone | 'purple' | null | undefined }
 type WithoutNeutralPolarity = { polarity: Exclude<DeltaBadgeProps['polarity'], 'neutral'> }
@@ -28,10 +28,10 @@ export const attention: Accepts<Pick<CountBadgeProps, 'attention'>> = requires
 describe('badge guard', () => {
   test('every called value resolves to classes in its cva table', () => {
     for (const tone of ['neutral', 'accent', 'good', 'warn', 'bad', 'info'] as const) {
-      expect(lozengeVariants({ tone })).toBeString()
+      expect(badgeVariants({ tone })).toBeString()
     }
-    expect(lozengeVariants({ tone: 'good' })).toContain('bg-good-tint')
-    expect(lozengeVariants({})).toBe(lozengeVariants({ tone: 'neutral' }))
+    expect(badgeVariants({ tone: 'good' })).toContain('bg-good-tint')
+    expect(badgeVariants({})).toBe(badgeVariants({ tone: 'neutral' }))
     expect(countBadgeVariants({ attention: true })).toContain('bg-brand-fill')
     expect(countBadgeVariants({})).toBe(countBadgeVariants({ attention: false }))
     expect(deltaBadgeVariants({ tone: 'bad' })).toContain('bg-bad-tint')

@@ -26,11 +26,11 @@
     },
     {
       "module": "badge",
-      "part": "lozenge",
-      "pattern": "^Lozenge$",
+      "part": "badge",
+      "pattern": "^Badge$",
       "allow": ["layout"],
       "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
-      "message": "Lozenge owns its height and display: eject it (basalt-ui eject badge) to change them."
+      "message": "Badge owns its height and display: eject it (basalt-ui eject badge) to change them."
     },
     {
       "module": "badge",

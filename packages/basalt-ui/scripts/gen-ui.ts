@@ -250,7 +250,7 @@ function readModule(pkgRoot: string, file: string): UiModule {
   const primary = pascal(name)
   let parts: string[] | undefined
   let jsdoc: ExportJsdoc | null = null
-  // A module with no component named after it (`badge`: Lozenge, CountBadge, DeltaBadge) speaks
+  // A module with no component named after it (`entity`) speaks
   // through its first documented component.
   let fallback: ExportJsdoc | null = null
   const tables: Table[] = []

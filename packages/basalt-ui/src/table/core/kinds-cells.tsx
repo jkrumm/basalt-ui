@@ -481,8 +481,8 @@ export function PeopleCell({
 
 /**
  * The chip's ink and ground per tone. Neutral and accent are a hairline with no ground, so a chip in
- * the active or selected row never sits on its own tint (a `Lozenge` there fails contrast); the
- * verdict tones are the tinted lozenge.
+ * the active or selected row never sits on its own tint (a `Badge` there fails contrast); the
+ * verdict tones are the tinted badge.
  */
 const TAG_TONE: Readonly<Record<Tone, string>> = {
   neutral: 'border border-border text-muted-foreground',

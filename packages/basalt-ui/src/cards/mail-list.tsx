@@ -76,9 +76,9 @@ export type MailListProps = FrameState & {
   /** The first day of the week for the This week header, 0 for Sunday. Default 1, Monday. */
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
   /** The id shown in the reader: its row is marked current. */
-  open?: string | null | undefined
+  active?: string | null | undefined
   /** A click, Enter or Space on a row. */
-  onOpen: (id: string) => void
+  onActiveChange: (id: string) => void
   /** The selected ids. While any is selected every row shows its checkbox. */
   selected: readonly string[]
   onSelectedChange: (ids: readonly string[]) => void
@@ -372,8 +372,8 @@ function MailSkeleton(): ReactElement {
  *   label="Inbox"
  *   items={mail}
  *   now={now}
- *   open={values.mail}
- *   onOpen={store.field.mail.set}
+ *   active={values.mail}
+ *   onActiveChange={store.field.mail.set}
  *   selected={ids}
  *   onSelectedChange={setIds}
  *   virtual={VirtualList}
@@ -385,8 +385,8 @@ export function MailList({
   items,
   now,
   weekStartsOn,
-  open,
-  onOpen,
+  active,
+  onActiveChange,
   selected,
   onSelectedChange,
   onStar,
@@ -541,10 +541,10 @@ export function MailList({
                         <MailRow
                           menu={menu}
                           item={e.item}
-                          current={open === e.item.id}
+                          current={active === e.item.id}
                           checked={picked.has(e.item.id)}
                           time={stamp(e.item.at)}
-                          onOpen={onOpen}
+                          onOpen={onActiveChange}
                           onToggle={toggle}
                           onStar={onStar}
                           actions={actions}

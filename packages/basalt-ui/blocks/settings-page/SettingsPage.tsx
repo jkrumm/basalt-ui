@@ -8,7 +8,7 @@ import {
 import { useAppForm } from 'basalt-ui/form'
 import { InnerNav, Page, PageBar, SettingsLayout, SplitPage } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
-import { Lozenge } from 'basalt-ui/ui/badge'
+import { Badge } from 'basalt-ui/ui/badge'
 import { Button } from 'basalt-ui/ui/button'
 import { Checkbox } from 'basalt-ui/ui/checkbox'
 import { CheckboxMatrix } from 'basalt-ui/ui/checkbox-matrix'
@@ -232,7 +232,7 @@ function AppearancePane({ accents }: { accents: readonly AccentName[] }): ReactE
       <FormSection
         title="Display"
         description="Kept in this browser, separate from the account."
-        badge={changed && <Lozenge>Customized</Lozenge>}
+        badge={changed && <Badge>Customized</Badge>}
       >
         <AppearanceSwitcher accents={accents} />
       </FormSection>

@@ -17,7 +17,7 @@ import { useMessages } from '../core/messages/use-messages'
 import { home as homeMessages } from '../core/messages/home'
 import type { ControlHandle, ControlsSlot } from '../core/ports'
 import { SlotHomeContext } from '../core/slot-home'
-import { Lozenge } from '../ui/badge'
+import { Badge } from '../ui/badge'
 import { buttonVariants } from '../ui/button'
 import { bindingOf } from '../core/binding'
 import type {
@@ -140,7 +140,7 @@ function CustomView<T>({
   const input = render(bind, { clear, size: SIZE[presentation] })
   const badge = overrides && (
     <span data-slot="override-badge" title={title} className="inline-flex shrink-0">
-      <Lozenge>{t('home.local')}</Lozenge>
+      <Badge>{t('home.local')}</Badge>
     </span>
   )
   const reset = (

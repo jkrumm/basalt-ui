@@ -22,15 +22,15 @@ Context menu: a right click or a long press on a row lists its `actions`, then O
 ## Signature
 
 ```ts
-MailList({ label, items, now, weekStartsOn, open, onOpen, selected, onSelectedChange, onStar, actions, virtual, bulk, phase, empty, }: MailListProps): ReactElement
+MailList({ label, items, now, weekStartsOn, active, onActiveChange, selected, onSelectedChange, onStar, actions, virtual, bulk, phase, empty, }: MailListProps): ReactElement
   phase?: Phase | QueryStateLike
   empty?: Empty | null
   label: string  // Names the list for assistive tech: the folder (`Inbox`)
   items: readonly MailItem[]  // Newest first, as the caller sorts them: the list never re-sorts, it groups runs by period
   now: number | Date  // The reading time the period headers are read against; the caller's, so server and client agree
   weekStartsOn?: 0 | 2 | 3 | 1 | 4 | 5 | 6  // The first day of the week for the This week header, 0 for Sunday
-  open?: string | null  // The id shown in the reader: its row is marked current
-  onOpen: (id: string) => void  // A click, Enter or Space on a row
+  active?: string | null  // The id shown in the reader: its row is marked current
+  onActiveChange: (id: string) => void  // A click, Enter or Space on a row
   selected: readonly string[]  // The selected ids
   onSelectedChange: (ids: readonly string[]) => void
   onStar?: ((item: MailItem, starred: boolean) => void)  // Draws the star as a button
@@ -48,8 +48,8 @@ MailList({ label, items, now, weekStartsOn, open, onOpen, selected, onSelectedCh
   label="Inbox"
   items={mail}
   now={now}
-  open={values.mail}
-  onOpen={store.field.mail.set}
+  active={values.mail}
+  onActiveChange={store.field.mail.set}
   selected={ids}
   onSelectedChange={setIds}
   virtual={VirtualList}

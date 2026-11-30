@@ -146,7 +146,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/accordion` (`Accordion`): several sections belong together and the reader opens the ones they need
 - `basalt-ui/ui/alert` (`Alert`): the page must say something about its own state next to the content it concerns: a failed sync, a warning
 - `basalt-ui/ui/avatar` (`Avatar`): a person or a company needs a face in a table cell, a record header, a row or a card: round for a person, a rounded square for an object
-- `basalt-ui/ui/badge` (`CountBadge`, `DeltaBadge`, `Lozenge`): a state, a count or a change needs a small chip beside a label: `Lozenge` for a word, `CountBadge` for a number, `DeltaBadge` for a change against a period
+- `basalt-ui/ui/badge` (`Badge`, `CountBadge`, `DeltaBadge`): a state, a count or a change needs a small chip beside a label: `Badge` for a word, `CountBadge` for a number, `DeltaBadge` for a change against a period
 - `basalt-ui/ui/button` (`Button`, `Pressable`): an action the user takes: save, delete, open
 - `basalt-ui/ui/calendar` (`Calendar`): a month is shown inline: a mini month beside a schedule, or a page's day picker with no field
 - `basalt-ui/ui/card` (`Card`, `IconTile`, `Inset`): a group of content needs a surface of its own in a hand-built layout

@@ -9,12 +9,12 @@ import type { DialogAction } from './dialog'
  * that is no primitive.
  */
 export function headerActions(actions: readonly DialogAction[]): ReactElement[] {
-  return actions.map(({ label, icon: Icon, onClick, tone }) =>
+  return actions.map(({ label, icon: Icon, onClick, destructive }) =>
     createElement(
       Button,
       {
         key: label,
-        variant: tone === 'danger' ? 'danger' : 'ghost',
+        variant: destructive === true ? 'danger' : 'ghost',
         size: 'sm',
         shape: 'icon',
         'aria-label': label,

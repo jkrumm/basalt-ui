@@ -521,8 +521,8 @@ export function Mailbox({
                         filtered: { reset: () => mailControls.field.search.clear() },
                       },
                     }))}
-              open={open?.id ?? null}
-              onOpen={(id) => {
+              active={open?.id ?? null}
+              onActiveChange={(id) => {
                 patch([id], { unread: false })
                 if (id !== open?.id) composeField.clear()
                 mail.choose(id)

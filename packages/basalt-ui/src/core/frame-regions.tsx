@@ -360,7 +360,7 @@ type TileOptions<V extends string> = {
 }
 
 /**
- * Counted tiles for a frame's `tiles` region: one tile per option of the spec, each a toned lozenge
+ * Counted tiles for a frame's `tiles` region: one tile per option of the spec, each a toned badge
  * with its count, its share of the counted total (a number and a meter) and an optional note at the
  * top end. A tile is a toggle bound to the spec's handle: pressing it filters to that option, pressing
  * the pressed tile clears the handle. An enum handle presses one tile; a multi presses several and

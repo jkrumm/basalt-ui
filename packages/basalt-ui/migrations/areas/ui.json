@@ -249,8 +249,8 @@
       "since": "3.0.0",
       "kind": "map",
       "from": "@mantine/core#Badge",
-      "to": "basalt-ui/ui/badge#Lozenge | CountBadge | DeltaBadge",
-      "note": "a status label is Lozenge, a number CountBadge, a signed change DeltaBadge (polarity required)"
+      "to": "basalt-ui/ui/badge#Badge | CountBadge | DeltaBadge",
+      "note": "a status label is Badge, a number CountBadge, a signed change DeltaBadge (polarity required)"
     },
     {
       "profiles": ["parts", "app"],
@@ -275,7 +275,7 @@
       "since": "3.0.0",
       "kind": "map",
       "from": "@mantine/core#Pill",
-      "to": "basalt-ui/ui/badge#Lozenge"
+      "to": "basalt-ui/ui/badge#Badge"
     },
     {
       "profiles": ["parts", "app"],
@@ -1490,7 +1490,7 @@
       "verify": "tsc: a node is not assignable to readonly DialogAction[]",
       "example": {
         "before": "<SheetContent title=\"Run\" actions={<Button aria-label=\"Delete\" onClick={remove}><Trash2 /></Button>}>…</SheetContent>",
-        "after": "<SheetContent title=\"Run\" actions={[{ label: 'Delete', icon: Trash2, tone: 'danger', onClick: remove }]}>…</SheetContent>"
+        "after": "<SheetContent title=\"Run\" actions={[{ label: 'Delete', icon: Trash2, destructive: true, onClick: remove }]}>…</SheetContent>"
       },
       "note": "at most four icon actions, as DialogContent; a control that is no icon button moves into the body or the footer"
     },
@@ -1537,6 +1537,66 @@
       "profiles": ["parts", "app"],
       "verify": "tsc: 'split' is not assignable to a dialog size",
       "note": "'split' is no size any more: a hand-built popup that wants the wizard panel uses DialogContent split"
+    },
+    {
+      "id": "ui-badge-name",
+      "since": "next",
+      "kind": "renamed",
+      "from": "basalt-ui/ui/badge#Lozenge",
+      "to": "basalt-ui/ui/badge#Badge",
+      "profiles": ["parts", "app"],
+      "note": "the module's main part is named like the module; the data-slot is `badge` too; CountBadge and DeltaBadge keep their names",
+      "verify": "tsc: basalt-ui/ui/badge has no export Lozenge"
+    },
+    {
+      "id": "ui-badge-props-name",
+      "since": "next",
+      "kind": "renamed",
+      "from": "basalt-ui/ui/badge#LozengeProps",
+      "to": "basalt-ui/ui/badge#BadgeProps",
+      "profiles": ["parts", "app"],
+      "note": "follows Badge",
+      "verify": "tsc: basalt-ui/ui/badge has no export LozengeProps"
+    },
+    {
+      "id": "ui-badge-variants-name",
+      "since": "next",
+      "kind": "renamed",
+      "from": "basalt-ui/ui/badge#lozengeVariants",
+      "to": "basalt-ui/ui/badge#badgeVariants",
+      "profiles": ["parts", "app"],
+      "note": "follows Badge; the variants are unchanged",
+      "verify": "tsc: basalt-ui/ui/badge has no export lozengeVariants"
+    },
+    {
+      "id": "ui-dialog-action-destructive",
+      "since": "next",
+      "kind": "replace",
+      "from": "basalt-ui/ui/dialog#DialogAction.tone",
+      "to": "destructive",
+      "profiles": ["parts", "app"],
+      "note": "tone: 'danger' becomes destructive: true, as on Action and MenuItem, and tone: 'default' is dropped; also on SheetContent actions. tone now means the six colors everywhere",
+      "verify": "tsc: tone on a dialog action is an excess-property error"
+    },
+    {
+      "id": "ui-dialog-actions-destructive",
+      "since": "next",
+      "kind": "replace",
+      "from": "basalt-ui/ui/dialog#DialogContent.actions",
+      "to": "destructive: true on each action that deletes",
+      "profiles": ["parts", "app"],
+      "note": "an action's tone: 'danger' becomes destructive: true; check an array held in a variable by hand, because tsc accepts the extra tone there and the button then draws as ghost",
+      "verify": "search the actions you pass for tone"
+    },
+    {
+      "id": "ui-sheet-actions-destructive",
+      "since": "next",
+      "kind": "replace",
+      "from": "basalt-ui/ui/sheet#SheetContent.actions",
+      "to": "destructive: true on each action that deletes",
+      "profiles": ["parts", "app"],
+      "note": "an action's tone: 'danger' becomes destructive: true; check an array held in a variable by hand, because tsc accepts the extra tone there and the button then draws as ghost",
+      "verify": "search the actions you pass for tone"
     }
   ],
   "tokens": {
@@ -1571,6 +1631,11 @@
   "storage": [],
   "urls": [],
   "attrs": [
+    {
+      "from": "[data-slot=\"lozenge\"]",
+      "since": "next",
+      "to": "[data-slot=\"badge\"]"
+    },
     {
       "from": ".mantine-Popover-dropdown",
       "since": "3.0.0",

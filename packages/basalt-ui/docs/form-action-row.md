@@ -16,17 +16,17 @@ A destructive action that cannot be undone asks for the name first: `FormConfirm
 ## Signature
 
 ```ts
-FormActionRow({ label, description, icon, id, tone, action, className, }: FormActionRowProps): ReactElement
+FormActionRow({ label, description, icon, id, destructive, action, className, }: FormActionRowProps): ReactElement
   label: NonNullable<ReactNode>  // The row's name
   description?: ReactNode  // Help text under the label
   icon?: IconComponent  // An icon tile at the start of the row
   id?: string  // A stable id for the row, a target for a link (`#row-delete`): `SettingsLayout` scrolls to it and marks it once
-  tone?: SettingsRowTone  // `danger` reads in the verdict color
+  destructive?: boolean  // Deletes or cannot be undone: the row's name is drawn in the destructive ink
   className?: string  // Layout only (`w-full`)
   action: ReactNode  // The control at the end of the row: a `Button` (`variant="danger"` for a destructive one)
 ```
 
-`FormActionRowProps`, `SettingsRowTone` import from `basalt-ui/controls`: `import type { FormActionRowProps, SettingsRowTone } from 'basalt-ui/controls'`.
+`FormActionRowProps` import from `basalt-ui/controls`: `import type { FormActionRowProps } from 'basalt-ui/controls'`.
 
 `IconComponent` import from `basalt-ui`: `import type { IconComponent } from 'basalt-ui'`.
 

@@ -20,7 +20,7 @@ export type FormSectionProps = {
   title: NonNullable<ReactNode>
   /** One line under the title saying what the group controls; wired as the group's description. */
   description?: ReactNode
-  /** A chip beside the title (a plan, `Beta`): a `Lozenge`. */
+  /** A chip beside the title (a plan, `Beta`): a `Badge`. */
   badge?: ReactNode
   /**
    * A button at the end of the heading row (`New field`). It sits outside the box's fieldset, so a
@@ -113,7 +113,7 @@ function Padlock(): ReactElement {
  * </FormSection>
  *
  * @example
- * <FormSection title="Audit log" badge={<Lozenge tone="accent">Enterprise</Lozenge>} locked="Part of the Enterprise plan." action={<Button>See plans</Button>}>…</FormSection>
+ * <FormSection title="Audit log" badge={<Badge tone="accent">Enterprise</Badge>} locked="Part of the Enterprise plan." action={<Button>See plans</Button>}>…</FormSection>
  */
 export function FormSection({
   title,

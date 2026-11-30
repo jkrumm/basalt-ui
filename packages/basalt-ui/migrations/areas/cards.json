@@ -574,6 +574,39 @@
       "manual": true,
       "note": "frameTabs(handle, { label, counts }) becomes frameTabs(spec); TabsHandle is gone; frameTiles(spec, { tones, notes }) is the pressed-tile form of the same spec on DataPanel.tiles",
       "verify": "tsc"
+    },
+    {
+      "id": "cards-maillist-active",
+      "since": "next",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/cards#MailList.open",
+      "to": "active",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "as Board; open stays a boolean on the parts that open",
+      "verify": "tsc: open is an excess property on MailList"
+    },
+    {
+      "id": "cards-maillist-active-change",
+      "since": "next",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/cards#MailList.onOpen",
+      "to": "onActiveChange",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "as Board; it still receives the row's id on a click, Enter or Space",
+      "verify": "tsc: onOpen is an excess property on MailList"
+    },
+    {
+      "id": "cards-mailthread-default-active",
+      "since": "next",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/cards#MailThread.defaultOpen",
+      "to": "defaultActive",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "follows MailList active",
+      "verify": "tsc: defaultOpen is an excess property on MailThread"
     }
   ],
   "tokens": {

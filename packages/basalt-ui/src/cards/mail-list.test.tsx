@@ -72,7 +72,7 @@ function Harness(props: Partial<MailListProps>): ReactElement {
       label="Inbox"
       items={ITEMS}
       now={NOW}
-      onOpen={() => undefined}
+      onActiveChange={() => undefined}
       selected={selected}
       onSelectedChange={setSelected}
       virtual={VirtualList}
@@ -113,10 +113,10 @@ describe('MailList', () => {
   })
 
   test('opens a row on click and marks the open one current', () => {
-    const onOpen = mock((id: string) => id)
-    render(<Harness onOpen={onOpen} open="m2" />)
+    const onActive = mock((id: string) => id)
+    render(<Harness onActiveChange={onActive} active="m2" />)
     fireEvent.click(screen.getByRole('button', { name: 'Unread, Lena Brandt, PO-1042 confirmed' }))
-    expect(onOpen).toHaveBeenCalledWith('m1')
+    expect(onActive).toHaveBeenCalledWith('m1')
     expect(
       screen
         .getByRole('button', { name: 'Karim Haddad, Revised lead time' })

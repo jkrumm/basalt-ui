@@ -231,7 +231,7 @@ describe('messages', () => {
     expect(utility[0]?.text).not.toContain('@@')
     const theme = (await lint('offenders/theme.css')).get('offenders/theme.css') ?? []
     expect(theme[0]?.text).toContain('`@theme`')
-    expect(theme[0]?.text).toContain('Status, Lozenge, DeltaBadge')
+    expect(theme[0]?.text).toContain('Status, Badge, DeltaBadge')
   })
 
   it('a @variant dark fork and a @plugin name their fix', async () => {
@@ -301,16 +301,16 @@ describe('messages', () => {
       return valueListMessage(finding?.text.replace(/\s*\([\w-]+\)$/, '') ?? '')
     }
     const status = await text('background-tint.css')
-    expect(status).toContain('Status, Lozenge, DeltaBadge or a Num tone')
+    expect(status).toContain('Status, Badge, DeltaBadge or a Num tone')
     expect(status).not.toContain('--basalt-selected')
-    expect(await text('outline-status.css')).toContain('Status, Lozenge, DeltaBadge')
+    expect(await text('outline-status.css')).toContain('Status, Badge, DeltaBadge')
     const chart = await text('shadow-chart.css')
     expect(chart).toContain('chart kind')
     expect(chart).not.toContain('--basalt-selected')
     expect(await text('border-left-brand.css')).toContain('var(--basalt-selected)')
     expect(
       valueListMessage('Disallowed `background: var(--color-warn-tint)`. By property: x.'),
-    ).toContain('Status, Lozenge, DeltaBadge')
+    ).toContain('Status, Badge, DeltaBadge')
   })
 
   it('leaves another rule and an unparsed report as it is', () => {

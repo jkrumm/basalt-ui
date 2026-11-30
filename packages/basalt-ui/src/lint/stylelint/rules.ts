@@ -141,11 +141,11 @@ const VALUE_GROUPS: readonly ValueGroup[] = [
   {
     properties: DECORATION_PROPERTIES,
     values: [`/${DECORATIVE_ROLE}/i`],
-    clause: `${DECORATION_LEAD}, never a status, chart or brand color: a status color or tint is Status, Lozenge, DeltaBadge or a Num tone, a chart color belongs to a chart kind, and only a brand tint is var(--basalt-selected) or a surface token`,
+    clause: `${DECORATION_LEAD}, never a status, chart or brand color: a status color or tint is Status, Badge, DeltaBadge or a Num tone, a chart color belongs to a chart kind, and only a brand tint is var(--basalt-selected) or a surface token`,
     roles: [
       {
         value: `/${STATUS_ROLE}/i`,
-        clause: `${DECORATION_LEAD}, never a status color or tint: Status, Lozenge, DeltaBadge or a Num tone own status color in app code`,
+        clause: `${DECORATION_LEAD}, never a status color or tint: Status, Badge, DeltaBadge or a Num tone own status color in app code`,
       },
       {
         value: `/${CHART_ROLE}/i`,
@@ -342,7 +342,7 @@ export const STYLELINT_RULES = {
     {
       // `%s` is the at-rule with its `@` already (stylelint passes `@utility`)
       message:
-        "`%s` adds to or rebuilds what the package owns: a utility class, a theme color, a variant, the classes of a plugin, a class list the class rules check or a tailwind.config file that declares them. Take color from Status, Lozenge, DeltaBadge or a Num tone (the palette is derived, never declared per app); tokens switch per scheme, so a `@variant dark` fork is a `--basalt-*` token instead (add the token instead of forking); long-form text is `Prose` from basalt-ui/page, never a typography plugin; compose the shipped component and its variants, or a `--basalt-*` token in a module stylesheet. A `@custom-media` names a viewport query: key on the container, `@container` with a named size (`@narrow`, `@regular`, `@wide`). `@tailwind` is Tailwind v3's layer directive: the package owns the layers, so the one basalt stylesheet import is all a module needs, and no layer is written.",
+        "`%s` adds to or rebuilds what the package owns: a utility class, a theme color, a variant, the classes of a plugin, a class list the class rules check or a tailwind.config file that declares them. Take color from Status, Badge, DeltaBadge or a Num tone (the palette is derived, never declared per app); tokens switch per scheme, so a `@variant dark` fork is a `--basalt-*` token instead (add the token instead of forking); long-form text is `Prose` from basalt-ui/page, never a typography plugin; compose the shipped component and its variants, or a `--basalt-*` token in a module stylesheet. A `@custom-media` names a viewport query: key on the container, `@container` with a named size (`@narrow`, `@regular`, `@wide`). `@tailwind` is Tailwind v3's layer directive: the package owns the layers, so the one basalt stylesheet import is all a module needs, and no layer is written.",
     },
   ],
 } as const

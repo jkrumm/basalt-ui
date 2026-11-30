@@ -478,7 +478,7 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * // A record page: the band carries the record's face, type line and tag, so the body never repeats its name.
  * <PageBar
  *   title={supplier.name}
- *   identity={{ avatar: { shape: 'object', icon: Factory }, subtitle: 'Hamburg, DE', tags: <Lozenge tone="good">Preferred</Lozenge> }}
+ *   identity={{ avatar: { shape: 'object', icon: Factory }, subtitle: 'Hamburg, DE', tags: <Badge tone="good">Preferred</Badge> }}
  *   parent={{ label: 'Suppliers', href: navTarget(linkOptions({ to: '/suppliers' })) }}
  *   tabs={{ state: store.field.tab, label: 'Supplier' }}
  * />

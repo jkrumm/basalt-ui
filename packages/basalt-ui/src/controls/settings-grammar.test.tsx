@@ -149,7 +149,7 @@ describe('FormActionRow', () => {
       <FormActionRow
         label="Revoke key"
         description="Stops every script using it."
-        tone="danger"
+        destructive
         id="row-revoke"
         action={<Button variant="danger">Revoke</Button>}
       />,

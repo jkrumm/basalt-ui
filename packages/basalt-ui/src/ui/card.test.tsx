@@ -83,7 +83,7 @@ describe('card module', () => {
     )
     expect(container.querySelector('[data-slot="icon-tile"]')?.textContent).toBe('ic')
     expect(getByText('Shipped')).toBeTruthy()
-    expect(container.querySelector('[data-slot="lozenge"]')?.textContent).toBe('Live')
+    expect(container.querySelector('[data-slot="badge"]')?.textContent).toBe('Live')
     expect(getByText('vs last week')).toBeTruthy()
     expect(getByText('12 repos')).toBeTruthy()
     expect(getByRole('button', { name: 'Export' })).toBeTruthy()

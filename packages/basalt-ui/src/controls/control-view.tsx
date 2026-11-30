@@ -13,7 +13,7 @@ import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
 import { controls } from '../core/messages/controls'
-import { Lozenge } from '../ui/badge'
+import { Badge } from '../ui/badge'
 import { buttonVariants } from '../ui/button'
 import type { ControlPresentation, FilterSpec } from './contract'
 import { KindRenderer, describeValue } from './renderers'
@@ -95,7 +95,7 @@ export function ControlView({ spec, className }: ControlViewProps): ReactElement
 
   const badge = overrides && (
     <span data-slot="override-badge" title={title} className="inline-flex shrink-0">
-      <Lozenge>{t('controls.local')}</Lozenge>
+      <Badge>{t('controls.local')}</Badge>
     </span>
   )
 

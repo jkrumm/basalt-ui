@@ -233,7 +233,7 @@ export function WizardDialog<F extends WizardForm>({
           <Stepper
             variant="bar"
             steps={[...steps.map((s) => ({ label: s.label })), { label: t('controls.review') }]}
-            current={step}
+            step={step}
             className="flex-1"
           />
           <span

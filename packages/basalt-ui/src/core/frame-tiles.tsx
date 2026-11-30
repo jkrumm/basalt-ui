@@ -1,5 +1,5 @@
 /**
- * The tiles region of a frame: one pressable tile per option of a filter, each a toned lozenge, its count,
+ * The tiles region of a frame: one pressable tile per option of a filter, each a toned badge, its count,
  * the share of the total as a number and the shipped meter, and a note at the top end. Kept apart from
  * `frame-regions.tsx` because the meter is a Base UI part and `./charts` draws the regions of that file.
  *
@@ -7,7 +7,7 @@
  * it failed or came back empty they are dashes, and the label stays, so the frame never moves between phases.
  */
 import type { ReactElement } from 'react'
-import { Lozenge } from '../ui/badge'
+import { Badge } from '../ui/badge'
 import { Meter } from '../ui/meter'
 import { cn } from './cn'
 import { useFormat } from './format'
@@ -56,9 +56,9 @@ export function FrameTilesRow({
             )}
           >
             <span className="flex min-h-5 min-w-0 items-center justify-between gap-2">
-              <Lozenge tone={option.tone} dot>
+              <Badge tone={option.tone} dot>
                 {option.label}
-              </Lozenge>
+              </Badge>
               {ready && option.note !== undefined && (
                 <span data-slot="tile-note" className="truncate text-xs text-muted-foreground">
                   {option.note}

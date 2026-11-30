@@ -74,7 +74,7 @@ describe('RelationshipCard', () => {
     )
     const strength = container.querySelector('[data-slot="relationship-strength"]')!
     expect(strength.textContent).toBe('Strong82')
-    expect(strength.querySelector('[data-slot="lozenge"]')?.className).toContain('good')
+    expect(strength.querySelector('[data-slot="badge"]')?.className).toContain('good')
     expect(container.querySelector('[data-slot="relationship-relation"]')).toBeNull()
   })
 

@@ -50,7 +50,7 @@ export type MailThreadProps = {
   /** Oldest first. */
   messages: readonly MailMessage[]
   /** The message open at first. Default the latest. */
-  defaultOpen?: string | undefined
+  defaultActive?: string | undefined
   /** The reply under the thread's card: the reply buttons, or an open composer. */
   reply?: ReactNode
 }
@@ -131,11 +131,16 @@ function FileCard({ file }: { file: MailAttachment }): ReactElement {
  * @example
  * <MailThread label={thread.subject} messages={thread.messages} reply={<ReplyBar />} />
  */
-export function MailThread({ label, messages, defaultOpen, reply }: MailThreadProps): ReactElement {
+export function MailThread({
+  label,
+  messages,
+  defaultActive,
+  reply,
+}: MailThreadProps): ReactElement {
   const f = useFormat()
   const latest = messages.at(-1)?.id
   const [open, setOpen] = useState<string[]>(() => {
-    const first = defaultOpen ?? latest
+    const first = defaultActive ?? latest
     return first === undefined ? [] : [first]
   })
   return (

@@ -39,12 +39,7 @@ export { FormSection } from './form-section'
 export type { FormSectionProps } from './form-section'
 // Settings rows that hold no value: an action, a destructive action that asks for its name, an expandable list of rows.
 export { FormActionRow, FormConfirmRow, FormGroupRow } from './settings-rows'
-export type {
-  FormActionRowProps,
-  FormConfirmRowProps,
-  FormGroupRowProps,
-  SettingsRowTone,
-} from './settings-rows'
+export type { FormActionRowProps, FormConfirmRowProps, FormGroupRowProps } from './settings-rows'
 export type { FormFieldLayout } from './form-field'
 
 // The reader's theme, accent, density and layout on <html>, applied at once and kept across reloads.

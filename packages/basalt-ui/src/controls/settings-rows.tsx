@@ -24,9 +24,6 @@ export const settingsRowParts = [
   'form-group-row-panel',
 ] as const
 
-/** `danger` is a destructive row: its name reads in the verdict color and its button is `danger`. */
-export type SettingsRowTone = 'default' | 'danger'
-
 /** A row's own target: the flash `SettingsLayout` sets when a link points at it. */
 const ROW_FLASH = 'transition-colors duration-slow data-flash:bg-selected'
 
@@ -38,16 +35,22 @@ type RowTextProps = {
   descriptionId: string
   label: ReactNode
   description: ReactNode
-  tone: SettingsRowTone
+  destructive: boolean
 }
 
 /** The label and the description of a row that has no field to name them. */
-function RowText({ labelId, descriptionId, label, description, tone }: RowTextProps): ReactElement {
+function RowText({
+  labelId,
+  descriptionId,
+  label,
+  description,
+  destructive,
+}: RowTextProps): ReactElement {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <span
         id={labelId}
-        className={cn('text-sm font-medium', tone === 'danger' ? 'text-bad' : 'text-foreground')}
+        className={cn('text-sm font-medium', destructive ? 'text-bad' : 'text-foreground')}
       >
         {label}
       </span>
@@ -73,8 +76,8 @@ type CommonRowProps = {
   icon?: IconComponent
   /** A stable id for the row, a target for a link (`#row-delete`): `SettingsLayout` scrolls to it and marks it once. */
   id?: string
-  /** `danger` reads in the verdict color. Default `default`. */
-  tone?: SettingsRowTone
+  /** Deletes or cannot be undone: the row's name is drawn in the destructive ink. */
+  destructive?: boolean | undefined
   /** Layout only (`w-full`). */
   className?: string
 }
@@ -100,7 +103,7 @@ export function FormActionRow({
   description,
   icon,
   id,
-  tone = 'default',
+  destructive = false,
   action,
   className,
 }: FormActionRowProps): ReactElement {
@@ -122,7 +125,7 @@ export function FormActionRow({
             descriptionId={descriptionId}
             label={label}
             description={description}
-            tone={tone}
+            destructive={destructive}
           />
           <div className="shrink-0">{action}</div>
         </div>
@@ -142,7 +145,7 @@ export type FormConfirmRowProps = CommonRowProps & {
 
 /**
  * A destructive row that asks for its name: an input labelled with the text to type, and a button
- * that stays disabled until the typed text matches `confirmText`. Danger tone by default. The input
+ * that stays disabled until the typed text matches `confirmText`. Destructive by default. The input
  * is a plain field, so it has the label, the control height and the one focus ring of every row.
  *
  * @useWhen an action deletes or transfers something that cannot be restored (a workspace, an account)
@@ -156,7 +159,7 @@ export function FormConfirmRow({
   description,
   icon,
   id,
-  tone = 'danger',
+  destructive = true,
   confirmText,
   actionLabel,
   onConfirm,
@@ -194,7 +197,7 @@ export function FormConfirmRow({
               descriptionId={descriptionId}
               label={label}
               description={description}
-              tone={tone}
+              destructive={destructive}
             />
           </div>
           <div className="flex min-w-0 flex-col gap-2 @regular:flex-row @regular:items-end">
@@ -211,7 +214,7 @@ export function FormConfirmRow({
               />
             </Field>
             <Button
-              variant={tone === 'danger' ? 'danger' : 'secondary'}
+              variant={destructive ? 'danger' : 'secondary'}
               disabled={!armed}
               loading={busy}
               onClick={() => void run().catch(() => {})}
@@ -225,7 +228,7 @@ export function FormConfirmRow({
   )
 }
 
-export type FormGroupRowProps = Omit<CommonRowProps, 'tone'> & {
+export type FormGroupRowProps = Omit<CommonRowProps, 'destructive'> & {
   /** A muted word or two at the end of the closed row (`3 of 5 on`). */
   summary?: ReactNode
   /** Opens the row at first. Default closed. */
