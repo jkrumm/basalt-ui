@@ -38,7 +38,7 @@ export function FrameTilesRow({
       aria-label={tiles.label}
       data-slot="card-tiles"
       data-phase={ready ? undefined : phase}
-      className="grid grid-cols-2 gap-2 px-(--region-x) py-3 @regular:auto-cols-fr @regular:grid-flow-col @regular:grid-cols-none"
+      className="grid grid-cols-2 gap-2 px-(--basalt-card-region-x) py-3 @regular:auto-cols-fr @regular:grid-flow-col @regular:grid-cols-none"
     >
       {tiles.options.map((option) => {
         const share = option.count === undefined ? null : total > 0 ? option.count / total : 0
