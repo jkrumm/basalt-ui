@@ -909,12 +909,12 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
             aria-hidden="true"
             style={
               {
-                '--drop-top': `${dropLine.top - 1}px`,
-                '--drop-left': `${dropLine.left}px`,
-                '--drop-width': `${dropLine.width}px`,
+                '--tree-drop-top': `${dropLine.top - 1}px`,
+                '--tree-drop-left': `${dropLine.left}px`,
+                '--tree-drop-width': `${dropLine.width}px`,
               } as CSSProperties
             }
-            className="pointer-events-none absolute top-(--drop-top) left-(--drop-left) z-2 h-0.5 w-(--drop-width) rounded-full bg-brand"
+            className="pointer-events-none absolute top-(--tree-drop-top) left-(--tree-drop-left) z-2 h-0.5 w-(--tree-drop-width) rounded-full bg-brand"
           />
         )}
       </div>
