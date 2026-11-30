@@ -26,7 +26,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
-import { failedFirst, parseFailedFiles } from './unit-order'
+import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
 import { parallelism, peakBudgetMib, pickNext } from './unit-parallelism'
 import { changedSince, selectUnit } from './unit-select'
 
@@ -86,9 +86,18 @@ for (const file of HEAVY) {
     throw new Error(`unit-test.ts: HEAVY lists ${file}, which is not a unit test file`)
 }
 
-/** --changed: the always-on files run whole, the others through `bun test --changed`; otherwise every file runs whole. */
 const changedFlag = process.argv.indexOf('--changed')
 const baseFlag = process.argv.indexOf('--base')
+
+/** Positional arguments narrow the run to the files under them (`bun run test packages/basalt-ui`). */
+const paths = process.argv
+  .slice(2)
+  .filter((arg, i, args) => !arg.startsWith('--') && args[i - 1] !== '--base')
+const wanted = underPaths(all, paths)
+all.length = 0
+all.push(...wanted)
+
+/** --changed: the always-on files run whole, the others through `bun test --changed`; otherwise every file runs whole. */
 const base = baseFlag > -1 ? (process.argv[baseFlag + 1] ?? 'origin/master') : 'origin/master'
 let mergeBase: string | null = null
 let always: ReadonlySet<string> = new Set(all)
@@ -129,8 +138,8 @@ partition(
   true,
 )
 
-// a --changed run has its own memory: its green run must not clear what a whole-suite run remembers
-const MEMORY = `node_modules/.cache/unit-test-failed${mergeBase ? '-changed' : ''}.json`
+// a narrowed run has its own memory: its green run must not clear what a whole-suite run remembers
+const MEMORY = `node_modules/.cache/unit-test-failed${mergeBase ? '-changed' : ''}${paths.length ? '-paths' : ''}.json`
 const groups = failedFirst(
   ordered,
   parseFailedFiles(existsSync(MEMORY) ? readFileSync(MEMORY, 'utf8') : ''),

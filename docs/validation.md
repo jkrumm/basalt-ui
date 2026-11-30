@@ -106,7 +106,8 @@ render; the run printed nothing, `--timeout` never fired (it is a timer on the s
 60 GiB of footprint on the 32 GiB mini before the ten-minute command timeout and a manual stop ended it. Replayed
 2026-11-30: about 150 MiB a second, 6.1 GiB after 37 s. To find such a test, run the file one test at a time with `-t`.
 
-A whole suite in one process is past the ceiling too, so `bun run test` runs `scripts/unit-test.ts`. A failed
+A whole suite in one process is past the ceiling too, so `bun run test` runs `scripts/unit-test.ts`, which takes
+paths to narrow it (`bun run test apps/playground`). A failed
 `toEqual` on a DOM node is the one matcher the short node printer of `tests/setup/dom.ts` does not reach (262 MB of
 message for a dialog with an input): compare an element with `toBe` or `toBeNull`.
 
