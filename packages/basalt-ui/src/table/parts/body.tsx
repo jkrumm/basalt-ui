@@ -201,7 +201,8 @@ function content<T>(
       />
     )
   }
-  return spec.render?.(row, env) ?? null
+  // A walked strip is a control: it follows the roving stop as the cell editor does.
+  return spec.render?.(row, spec.kind === 'spark' ? { ...env, tabbable } : env) ?? null
 }
 
 /**

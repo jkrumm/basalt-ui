@@ -73,7 +73,7 @@ function Pairs(): ReactElement {
             <span className="text-sm font-medium">{pair.name}</span>
             <Meter
               {...focus.item(i)}
-              label={pair.name}
+              sentence={pair.name}
               value={pair.ratio}
               {...zonesOf(pair.range)}
               ticks={pair.range}
@@ -94,14 +94,14 @@ function Cells(): ReactElement {
       <StatCell
         title="Sidecar errors"
         value={150}
-        meter={{ label: 'Listed', value: 100, max: 150, caption: 'of 150 listed' }}
+        meter={{ sentence: 'Listed', value: 100, max: 150, caption: 'of 150 listed' }}
         phase="ready"
       />
       <StatCell
         title="Still to bill"
         value="US$7.01"
         meter={{
-          label: 'Pass progress by cost',
+          sentence: 'Pass progress by cost',
           value: 13.89,
           max: 20.9,
           format: (v) => `US$${v.toFixed(2)}`,

@@ -10,10 +10,20 @@
  * draws, so that list sits at module scope.
  */
 import type { ReactNode } from 'react'
+import type {
+  MiniBarPoint,
+  SparklineProps,
+  SparkPoint,
+  SparkThreshold,
+} from '../../core/mark-types'
+import { MiniBarsView } from '../../core/spark/mini-bars'
+import { SparklineView } from '../../core/spark/sparkline'
 import type { DateStyle, Format } from '../../core/format'
-import type { Box, Delta, IconComponent, LinkHref, Tone } from '../../core/ports'
+import type { Delta, IconComponent, LinkHref, Tone } from '../../core/ports'
 import type { Action } from '../../core/action'
 import type { CheckedChords } from '../../core/chord'
+import { Meter } from '../../ui/meter'
+import type { MeterSegment } from '../../ui/meter'
 import type { CardSlot, ColumnKeysOf, DateRangeLike, KindColumn, Priority } from '../contract'
 import { codec } from './kinds-codec'
 import type { CodecOptions, TableSchema } from './kinds-codec'
@@ -28,8 +38,9 @@ import {
   LampCell,
   LinkCell,
   MeterCell,
-  SparkTotalCell,
-  StackedMeterCell,
+  PartsCell,
+  SparkBeside,
+  SparkCell,
   WithAge,
   linkLabel,
   PeopleCell,
@@ -285,24 +296,60 @@ export type DeltaOptions = CommonOptions &
     /** A money change: `+€50.00` in the currency's own digits, like `c.money`; wins over `unit`. */
     currency?: string
   }
-/** One toned part of a stacked meter: its name (heard and shown on hover with its count) and its count. */
-export type MeterSegment<T> = {
+/** One toned part of a stacked meter: its name, its tone (one for the column or one per row) and its count. */
+export type MeterPartOption<T> = {
   label: string
-  tone: Tone
+  tone: Tone | ((row: T) => Tone)
   value: (row: T) => number | null | undefined
 }
 /**
  * `max` is the scale, the same for every row or one per row (a plan's rows, a host's seats). With
- * `segments` the key is the total, drawn beside one track of toned parts. `fraction` writes the
- * readout as `455/472`. A per-row `max` sorts and range-filters by the share (0 to 1);
- * `filter: 'range'` otherwise filters over the meter's own scale, 0 to `max`.
+ * `parts` the key is the total, drawn beside one track of toned parts. With `segments` the key is
+ * the count of states that are met and the cell draws one segment per state under that count
+ * (`caption`, default `2/3`) and an optional `verdict` word. `target` marks one row's target on the
+ * track with the value beside it (a bullet bar), `tone` colors one row's fill and `format` writes
+ * the values. `fraction` writes the readout as `455/472`. In parts and segments the `common` tone
+ * (default `good`) and `neutral` are quiet. `sentence` is the cell mark's accessible name; the
+ * default names the column, the value and the target. A per-row `max` sorts and range-filters by
+ * the share (0 to 1); `filter: 'range'` otherwise filters over the meter's own scale, 0 to `max`.
  */
 export type MeterOptions<T = unknown> = CommonOptions & {
   max?: number | ((row: T) => number | null | undefined)
-  segments?: readonly MeterSegment<T>[]
-  fraction?: boolean
+  format?: (value: number) => string
+  sentence?: (row: T) => string
   filter?: 'range'
-}
+} & (
+    | {
+        target?: (row: T) => number | null | undefined
+        tone?: (value: number, row: T) => Tone
+        fraction?: boolean
+        parts?: never
+        segments?: never
+        caption?: never
+        verdict?: never
+        common?: never
+      }
+    | {
+        parts: readonly MeterPartOption<T>[]
+        common?: Tone
+        target?: never
+        tone?: never
+        fraction?: never
+        segments?: never
+        caption?: never
+        verdict?: never
+      }
+    | {
+        segments: (row: T) => readonly MeterSegment[]
+        caption?: (row: T) => string
+        verdict?: (row: T) => string | undefined
+        common?: Tone
+        target?: never
+        tone?: never
+        fraction?: never
+        parts?: never
+      }
+  )
 /**
  * A share from 0 to 1 drawn as a thin bar with its percent label. `footer` reduces the shares of the
  * filtered rows (`mean` is the usual one); `filter: 'range'` filters in percent, 0 to 100.
@@ -319,12 +366,42 @@ export type BooleanOptions<T = unknown> = CommonOptions &
     labels?: readonly [string, string]
     filter?: 'multi'
   }
+/**
+ * A small chart per row, typed as data: `form` is `line` (default) or `area` (a `Sparkline`, with
+ * `compare` and `threshold`), or `bars`, `ticks` or `capsules` (`MiniBars`: a tracker or mini bars,
+ * a tone per point). `ticks` and `capsules` are walkable: arrow keys step the items and the figure
+ * beside reads the focused one. `value` is the total beside the mark (the column then sorts by it),
+ * `delta` a change beside it. `sentence` is each cell mark's accessible name.
+ */
 export type SparkOptions<T> = Omit<CommonOptions, 'id' | 'sortable'> & {
-  label: string
-  render: (row: T, box: Box) => ReactNode
-  /** The line's total, drawn beside it: the column then sorts by it. */
+  sentence: (row: T) => string
+  /** The total, drawn beside the mark: the column then sorts by it. */
   value?: (row: T) => number | null | undefined
-}
+  /** The change beside the mark, with its polarity. */
+  delta?: (row: T) => Delta | null | undefined
+  /** How a point is written in a walked reading, default the compact number. */
+  format?: (value: number) => string
+  /** The highest value the mark scales to: one for the column, or one per row. */
+  cap?: number | ((row: T) => number | undefined)
+} & (
+    | {
+        form?: 'line' | 'area'
+        points: (row: T) => readonly SparkPoint[]
+        compare?: (row: T) => readonly SparkPoint[] | undefined
+        threshold?: SparkThreshold
+        /** A value, the `'mean'`, or a target range drawn behind every row's line. */
+        reference?: SparklineProps['reference']
+        common?: never
+      }
+    | {
+        form: 'bars' | 'ticks' | 'capsules'
+        points: (row: T) => readonly MiniBarPoint[]
+        common?: Tone
+        compare?: never
+        threshold?: never
+        reference?: never
+      }
+  )
 export type SelectOptions<T> = CommonOptions & SelectEdit<T> & { filter?: 'multi' }
 /** A named sort of an own cell: figures and instants by value, words by their text. */
 export type CellSortName = 'basic' | 'alphanumeric' | 'datetime'
@@ -683,12 +760,46 @@ const OPTION_KEYS: Readonly<
     allowed: [...COMMON, 'polarity', 'unit', 'currency', 'filter', 'bounds'],
     required: ['polarity'],
   },
-  meter: { allowed: [...COMMON, 'max', 'segments', 'fraction', 'filter'], required: [] },
+  meter: {
+    allowed: [
+      ...COMMON,
+      'max',
+      'format',
+      'sentence',
+      'filter',
+      'target',
+      'tone',
+      'fraction',
+      'parts',
+      'segments',
+      'caption',
+      'verdict',
+      'common',
+    ],
+    required: [],
+  },
   progress: { allowed: [...COMMON, 'tone', 'footer', 'filter'], required: [] },
   boolean: { allowed: [...COMMON, 'labels', 'filter', 'icon'], required: [] },
   spark: {
-    allowed: ['header', 'priority', 'card', 'label', 'render', 'headerIcon', 'help', 'value'],
-    required: ['label', 'render'],
+    allowed: [
+      'header',
+      'headerIcon',
+      'help',
+      'priority',
+      'card',
+      'form',
+      'points',
+      'sentence',
+      'compare',
+      'threshold',
+      'reference',
+      'common',
+      'value',
+      'delta',
+      'format',
+      'cap',
+    ],
+    required: ['points', 'sentence'],
   },
   select: {
     allowed: [...COMMON, 'label', 'options', 'commit', 'filter'],
@@ -738,6 +849,7 @@ const OPTION_VALUES: Readonly<Record<string, readonly unknown[]>> = {
   polarity: ['up-good', 'up-bad', 'neutral'],
   align: ['start', 'end', 'center'],
   style: ['short', 'long', 'month', 'weekday', 'day'],
+  form: ['line', 'area', 'bars', 'ticks', 'capsules'],
   footer: ['sum', 'mean', 'min', 'max', 'count'],
   imageShape: ['person', 'object'],
   duration: ['ms', 's'],
@@ -824,8 +936,25 @@ function validate(kind: KindName, id: string, options: object | undefined): void
     )
   }
   if (kind === 'cell') validateCell(id, given)
-  if (given['segments'] !== undefined && given['fraction'] === true)
-    fail(kind, id, 'has "segments" and "fraction": a stacked meter writes its total')
+  if (kind === 'meter') {
+    const forms = ['parts', 'segments'].filter((key) => given[key] !== undefined)
+    if (forms.length > 1) fail(kind, id, 'has "parts" and "segments": a meter takes one form')
+    const [form] = forms
+    const scaleOnly = ['target', 'tone', 'fraction'].find((key) => given[key] !== undefined)
+    if (form !== undefined && scaleOnly !== undefined)
+      fail(kind, id, `has "${form}" and "${scaleOnly}": a "${form}" meter takes no "${scaleOnly}"`)
+    const stripOnly = ['caption', 'verdict'].find((key) => given[key] !== undefined)
+    if (form !== 'segments' && stripOnly !== undefined)
+      fail(kind, id, `has "${stripOnly}" and needs "segments"`)
+    if (form === 'segments' && given['filter'] === 'range' && typeof given['max'] !== 'number')
+      fail(kind, id, 'has "segments" and filter: "range", which needs a numeric "max" (the states)')
+  }
+  if (kind === 'spark') {
+    const bars = ['bars', 'ticks', 'capsules'].includes(given['form'] as string)
+    const lineOnly = ['compare', 'threshold', 'reference'].find((key) => given[key] !== undefined)
+    if (bars && lineOnly !== undefined)
+      fail(kind, id, `has "${lineOnly}": only a line or an area takes it`)
+  }
   const bounds = given['bounds']
   if (bounds !== undefined) {
     const ok =
@@ -1607,25 +1736,40 @@ export function col<T>(): Col<T> {
         const of = maxOf(row)
         return typeof value === 'number' && of !== null ? value / of : null
       }
-      const segments = o?.segments
+      const strip = o?.parts !== undefined || o?.segments !== undefined
       return keyed<T>(
         'meter',
         key,
         o,
         (v, row, env) => {
           if (typeof v !== 'number') return String(v)
-          if (segments !== undefined) {
+          if (o?.segments !== undefined) {
+            const segments = o.segments(row)
+            const caption = o.caption?.(row) ?? meterFraction(env.format, v, segments.length)
             return (
-              <StackedMeterCell
+              <Meter
+                sentence={o.sentence?.(row) ?? `${label}: ${caption}`}
+                segments={segments}
+                caption={caption}
+                {...(o.verdict !== undefined && { verdict: o.verdict(row) })}
+                {...(o.common !== undefined && { common: o.common })}
+              />
+            )
+          }
+          if (o?.parts !== undefined) {
+            return (
+              <PartsCell
                 label={label}
                 total={v}
                 max={maxOf(row) ?? v}
-                format={env.format}
-                parts={segments.map((segment) => {
-                  const value = segment.value(row)
+                format={o.format ?? env.format.number}
+                sentence={o.sentence?.(row)}
+                common={o.common}
+                parts={o.parts.map((part) => {
+                  const value = part.value(row)
                   return {
-                    label: segment.label,
-                    tone: segment.tone,
+                    label: part.label,
+                    tone: typeof part.tone === 'function' ? part.tone(row) : part.tone,
                     value: typeof value === 'number' && Number.isFinite(value) ? value : 0,
                   }
                 })}
@@ -1634,12 +1778,22 @@ export function col<T>(): Col<T> {
           }
           const of = maxOf(row)
           if (of === null) return <Absent />
+          const target = o?.target?.(row)
+          const write =
+            o?.fraction === true
+              ? (n: number) => meterFraction(env.format, n, of)
+              : (o?.format ?? env.format.number)
           return (
             <MeterCell
               label={label}
               value={v}
               max={of}
-              write={o?.fraction === true ? (n) => meterFraction(env.format, n, of) : undefined}
+              tone={o?.tone?.(v, row)}
+              target={typeof target === 'number' && Number.isFinite(target) ? target : undefined}
+              sentence={o?.sentence?.(row)}
+              write={write}
+              // per column, so a row without a target keeps the track's end where the others have it
+              fixed={o?.fraction === true || o?.target !== undefined}
             />
           )
         },
@@ -1653,8 +1807,8 @@ export function col<T>(): Col<T> {
           spec: {
             ...(perRow && { value: shareOf }),
             // a track keeps room beside a readout of one figure (a total) or of two (a fraction)
-            ...((segments !== undefined || o?.fraction === true) && {
-              width: floorOf({ ch: segments === undefined ? 13 : 14, flex: false }, label),
+            ...((strip || o?.fraction === true || o?.target !== undefined) && {
+              width: floorOf({ ch: o?.parts === undefined ? 13 : 14, flex: false }, label),
             }),
             ...(o?.filter === 'range' &&
               rangeFilter<T>({
@@ -1687,6 +1841,7 @@ export function col<T>(): Col<T> {
               max={1}
               tone={o?.tone?.(v, row)}
               write={() => text}
+              fixed
             />
           )
         },
@@ -1721,7 +1876,9 @@ export function col<T>(): Col<T> {
     spark: (id, o) => {
       validate('spark', id, o)
       const total = o.value
-      const header = labelOf(o?.header) ?? o.label
+      const header = labelOf(o.header) ?? humanize(id)
+      const walks = o.form === 'ticks' || o.form === 'capsules'
+      const beside = total !== undefined || o.delta !== undefined
       return build<T>({
         kind: 'spark',
         id,
@@ -1730,25 +1887,71 @@ export function col<T>(): Col<T> {
         common: o,
         always: true,
         draw: (_v, row, env) => {
-          const line = o.render(row, env.box)
-          if (total === undefined) return line
-          const value = total(row)
+          const points = o.points(row)
+          if (points.length === 0 && !beside) return <Absent />
+          const value = total?.(row)
+          const delta = o.delta?.(row)
           return (
-            <SparkTotalCell
-              spark={line}
-              total={
-                typeof value === 'number' && Number.isFinite(value) ? (
-                  env.format.number(value)
-                ) : (
-                  <Absent />
-                )
+            <SparkCell
+              walks={walks}
+              beside={
+                beside ? (
+                  <SparkBeside
+                    total={
+                      total === undefined ? undefined : typeof value === 'number' &&
+                        Number.isFinite(value) ? (
+                        env.format.number(value)
+                      ) : (
+                        <Absent />
+                      )
+                    }
+                    delta={delta ?? undefined}
+                  />
+                ) : undefined
               }
+              mark={(onRead) => {
+                // A row with nothing to draw still shows its figure beside.
+                if (points.length === 0) return <Absent />
+                const cap = typeof o.cap === 'function' ? o.cap(row) : o.cap
+                const shared = {
+                  sentence: o.sentence(row),
+                  height: env.box.height,
+                  ...(o.format !== undefined && { format: o.format }),
+                  ...(cap !== undefined && { cap }),
+                }
+                if (o.form === undefined || o.form === 'line' || o.form === 'area') {
+                  return (
+                    <SparklineView
+                      {...shared}
+                      form={o.form ?? 'line'}
+                      points={o.points(row)}
+                      compare={o.compare?.(row)}
+                      threshold={o.threshold}
+                      {...(o.reference !== undefined && { reference: o.reference })}
+                      onRead={onRead}
+                    />
+                  )
+                }
+                return (
+                  <MiniBarsView
+                    {...shared}
+                    form={o.form}
+                    points={o.points(row)}
+                    {...(o.common !== undefined && { common: o.common })}
+                    onRead={onRead}
+                    tabStop={env.tabbable !== false}
+                  />
+                )
+              }}
             />
           )
         },
-        // the total is the line's figure: the column sorts by it
-        ...(total !== undefined && {
-          extra: { sort: { fn: 'basic' }, width: floorOf({ ch: 20, flex: false }, header) },
+        // the total is the mark's figure: the column sorts by it. A walked strip keeps its reading's room.
+        ...((beside || walks) && {
+          extra: {
+            ...(total !== undefined && { sort: { fn: 'basic' as const } }),
+            width: floorOf({ ch: walks ? 40 : 24, flex: false }, header),
+          },
         }),
       })
     },

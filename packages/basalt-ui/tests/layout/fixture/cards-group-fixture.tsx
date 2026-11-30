@@ -137,7 +137,7 @@ const cells = (probe: Probe): StatCellElement[] => {
       unit="%"
       status={{ tone: 'good', label: 'Optimal' }}
       meter={{
-        label: 'Recovery',
+        sentence: 'Recovery',
         value: 82,
         max: 100,
         zones: [

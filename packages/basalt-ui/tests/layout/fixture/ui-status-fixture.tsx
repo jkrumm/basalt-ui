@@ -71,21 +71,27 @@ function Fixture() {
             className="max-w-xs"
           />
           <div className="flex items-center gap-4">
-            <Ring value={42.5} aria-label="Storage used" data-testid="ui-ring" />
-            <Ring value={100} tone="good" aria-label="Done" data-testid="ui-ring-full" />
+            <Ring value={42.5} sentence="Storage used" data-testid="ui-ring" />
+            <Ring value={100} tone="good" sentence="Done" data-testid="ui-ring-full" />
           </div>
         </section>
         <section aria-label="Meters" className="flex max-w-xs flex-col gap-4">
-          <Meter label="Load" value={1.1} max={2} zones={ZONES} data-testid="ui-meter-zones" />
-          <Meter label="Load, high" value={1.7} max={2} zones={ZONES} data-testid="ui-meter-hot" />
+          <Meter sentence="Load" value={1.1} max={2} zones={ZONES} data-testid="ui-meter-zones" />
           <Meter
-            label="Load, no data"
+            sentence="Load, high"
+            value={1.7}
+            max={2}
+            zones={ZONES}
+            data-testid="ui-meter-hot"
+          />
+          <Meter
+            sentence="Load, no data"
             value={null}
             max={2}
             zones={ZONES}
             data-testid="ui-meter-null"
           />
-          <Meter label="Disk" value={30} max={100} tone="warn" data-testid="ui-meter-plain" />
+          <Meter sentence="Disk" value={30} max={100} tone="warn" data-testid="ui-meter-plain" />
         </section>
       </main>
     </IntlScope>

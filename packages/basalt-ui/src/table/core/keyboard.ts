@@ -116,7 +116,7 @@ const NON_TEXT_INPUTS = new Set([
 ])
 
 /** The kinds whose cell holds one control: Enter goes into it rather than activating the row. */
-const CONTROL_KINDS = new Set(['tick', 'select', 'actions'])
+const CONTROL_KINDS = new Set(['tick', 'select', 'actions', 'spark'])
 
 /** The control of an inline edit cell (`c.select`), which F2 and Enter open rather than only focus. */
 const EDIT_CONTROL =
@@ -131,7 +131,7 @@ function enter(control: HTMLElement): void {
 /** The first control in a cell, or `null`. */
 function controlOf(cell: HTMLElement): HTMLElement | null {
   return cell.querySelector<HTMLElement>(
-    'button:not(:disabled), a[href], input:not(:disabled), select, textarea, [role="checkbox"], [role="combobox"]',
+    'button:not(:disabled), a[href], input:not(:disabled), select, textarea, [role="checkbox"], [role="combobox"], [data-slot="mini-bars"][aria-roledescription="chart"]',
   )
 }
 
