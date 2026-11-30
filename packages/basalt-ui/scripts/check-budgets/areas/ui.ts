@@ -55,7 +55,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   combobox: 96900, // 96900 B with the record drawer and the one-motion sheet (Issue 3297); 58535 B; 68024 B with the list engine (Issue 3102); 95909 B with the sheet chunk (Issue 3207)
   'control-group': 6000, // 5672 B
   'copy-button': 12000, // 10982 B, the message catalog for its name
-  'date-picker': 98100, // 98100 B with the record drawer and the one-motion sheet (Issue 3297); 69556 B; 97325 B with the sheet chunk (Issue 3207)
+  'date-picker': 98200, // 98116 B with the Issue 3734 sign-out registry; 98100 B with the record drawer and the one-motion sheet (Issue 3297); 69556 B; 97325 B with the sheet chunk (Issue 3207)
   dialog: 32200, // 30378 B; 32119 B with the sheet chunk (Issue 3207)
   field: 15000, // 13972 B
   input: 10000, // 9326 B
@@ -71,7 +71,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   resizable: 23500, // 22370 B, react-resizable-panels bundled
   'scroll-area': 6000, // 5254 B
   segmented: 15000, // 14087 B
-  select: 100300, // 100300 B with the record drawer and the one-motion sheet (Issue 3297); 51614 B; 71719 B with the list engine and the searchable list on Base UI Combobox (Issue 3102); 99459 B with the sheet chunk (Issue 3207)
+  select: 100400, // 100319 B with the Issue 3734 sign-out registry; 100300 B with the record drawer and the one-motion sheet (Issue 3297); 51614 B; 71719 B with the list engine and the searchable list on Base UI Combobox (Issue 3102); 99459 B with the sheet chunk (Issue 3207)
   separator: 7500, // 6767 B
   sheet: 48500, // 48500 B with the record drawer and the one-motion sheet (Issue 3297); 47748 B with Base UI's VirtualKeyboardProvider, a grabber and snap points (Issue 3206); 45300 B before; 41473 B; 45114 B with the panel header, the scrolling body, the footer band and the width handle (Issue 2939)
   skeleton: 7000, // 6522 B
@@ -109,7 +109,8 @@ export const rows: readonly RowDef[] = [
     // 104100 -> 104300 (Issue 3206): 104193 B measured; the Sheet carries Base UI's VirtualKeyboardProvider, a grabber and snap points.
     // 104300 -> 129500 (Issue 3207): 129084 B measured; Select and Dialog present as a sheet on a phone, the sheet a lazy chunk this row counts.
     // 129500 -> 129900 (Issue 3297): 129828 B measured; the sheet's fit before paint, its modeless drawer and the drawer snap.
-    ceiling: 129900,
+    // 129900 -> 129950 (Issue 3734): 129919 B measured; clearOwner's registry of a synced state's own storage.
+    ceiling: 129950,
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -189,6 +190,13 @@ export const raises: Raises = {
   ],
   'ui-prim-date-picker': [
     {
+      from: 98100,
+      to: 98200,
+      consumer:
+        'the sign-out fix (Issue 3734): clearOwner removes the mirror of a createSyncedState with its own storage; the registry is in persisted.ts, which every ui row bundles',
+      repo: 'basalt-ui',
+    },
+    {
       from: 97700,
       to: 98100,
       consumer:
@@ -204,6 +212,13 @@ export const raises: Raises = {
     },
   ],
   'ui-page-ten': [
+    {
+      from: 129900,
+      to: 129950,
+      consumer:
+        'the sign-out fix (Issue 3734): clearOwner removes the mirror of a createSyncedState with its own storage; the registry is in persisted.ts, which every ui row bundles',
+      repo: 'basalt-ui',
+    },
     {
       from: 129500,
       to: 129900,
@@ -257,6 +272,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-select': [
+    {
+      from: 100300,
+      to: 100400,
+      consumer:
+        'the sign-out fix (Issue 3734): clearOwner removes the mirror of a createSyncedState with its own storage; the registry is in persisted.ts, which every ui row bundles',
+      repo: 'basalt-ui',
+    },
     {
       from: 99900,
       to: 100300,

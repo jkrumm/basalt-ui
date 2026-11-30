@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { persisted } from '../core/persisted'
+import type { StorageLike } from '../core/ports'
 import { isMutationPaused } from './live/live-query-runtime'
 import { createQueryClient } from './query-client'
 import { createSyncedState } from './synced'
@@ -243,6 +244,44 @@ describe('createSyncedState — Query binding', () => {
     owner = 'u1'
     const again = mount(createQueryClient(), () => <span>{prefs.use().value.theme}</span>)
     expect(again.container.textContent).toBe('light')
+  })
+
+  test('sign-out: clearOwner removes the mirror on the own storage of the state', () => {
+    const { transport } = fakeTransport({ theme: 'dark', rest: 60 })
+    const data = new Map<string, string>()
+    const own: StorageLike = {
+      getItem: (k) => data.get(k) ?? null,
+      setItem: (k, v) => {
+        data.set(k, v)
+      },
+      removeItem: (k) => {
+        data.delete(k)
+      },
+    }
+    let owner: string | null = 'u2'
+    const prefs = createSyncedState({
+      key: 'ownstore',
+      version: 1,
+      schema: accept,
+      initial: INITIAL,
+      owner: () => owner,
+      transport,
+      storage: own,
+      debounceMs: 10_000,
+    })
+    const client = createQueryClient()
+    let api: ReturnType<typeof prefs.use> | null = null
+    const first = mount(client, () => {
+      api = prefs.use()
+      return <span>{api.value.theme}</span>
+    })
+    act(() => api?.set({ theme: 'u2 private' }))
+    expect(data.has('basalt:u2:ownstore')).toBe(true)
+    first.unmount()
+    owner = null
+    persisted.clearOwner('u2')
+    client.clear()
+    expect(data.has('basalt:u2:ownstore')).toBe(false)
   })
 
   test('field(k) is [value, set] for one key and stable per key', async () => {

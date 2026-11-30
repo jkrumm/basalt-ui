@@ -48,7 +48,7 @@ A `StorageLike` is synchronous. If it has `subscribe(cb)`, `cb(key)` wakes the s
 
 ## clearOwner
 
-`persisted.clearOwner(owner)` removes `basalt:<owner>:*` and `basalt:form:<owner>:*`. Other keys stay, including `basalt:ab:x` for owner `a`. Subscribers re-render with `initial`. It visits `window.localStorage` even after `setStorage`, because `createSyncedState` mirrors there.
+`persisted.clearOwner(owner)` removes `basalt:<owner>:*` and `basalt:form:<owner>:*`. Other keys stay, including `basalt:ab:x` for owner `a`. Subscribers re-render with `initial`. It visits `window.localStorage` even after `setStorage`, because `createSyncedState` mirrors there, and the mirror of each `createSyncedState` with its own `storage`.
 
 It can only remove keys it can list. A backend with the Storage-style `length` and `key(i)` is listed in full. Any other backend is cleared for the stores defined in this process, so keys from an earlier session that nothing has defined yet survive.
 

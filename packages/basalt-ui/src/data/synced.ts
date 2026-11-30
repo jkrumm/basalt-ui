@@ -7,6 +7,7 @@
 import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { MutationKey, QueryClient, QueryKey } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
+import { registerOwnedMirror } from '../core/persisted'
 import type { PersistedSchema } from '../core/persisted'
 import type { StorageLike } from '../core/ports'
 import { liveQuery } from './live/live-query'
@@ -129,6 +130,7 @@ function deviceStorage(): StorageLike | null {
  * ```
  */
 export function createSyncedState<T extends object>(o: SyncedStateOptions<T>): SyncedState<T> {
+  if (o.storage !== undefined) registerOwnedMirror(o.storage, o.key)
   const sessions = new WeakMap<QueryClient, SyncedSession<T>>()
   const queryKeyOf = (owner: string | null): QueryKey => ['basalt', 'synced', o.key, owner]
   const mutationKeyOf = (owner: string | null): MutationKey => ['basalt', 'synced', o.key, owner]
