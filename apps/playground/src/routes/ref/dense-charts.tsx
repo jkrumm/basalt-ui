@@ -225,7 +225,7 @@ function RequestsCard({ scope }: { scope: FocusScope<RequestRow> }): ReactElemen
           label="Error rate against latency for 5,000 requests"
           data={REQUESTS}
           x={{ value: (r) => r.latency, title: 'Latency, ms' }}
-          y={{ title: 'Error rate, %' }}
+          y={{ format: (v) => `${v}%` }}
           series={[
             {
               mark: 'dot',
