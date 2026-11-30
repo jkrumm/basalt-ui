@@ -25,17 +25,6 @@ if (!existsSync(cli)) {
   )
 }
 
-const result = Bun.spawnSync([cli, '--input', input, '--output', output], {
-  cwd: repoRoot,
-  stdout: 'pipe',
-  stderr: 'pipe',
-})
-if (result.exitCode !== 0) {
-  throw new Error(
-    `LAYOUT: compiling the fixture's Tailwind entry failed (exit ${result.exitCode}):\n${result.stderr.toString()}`,
-  )
-}
-
 // What the compiled sheet must NOT carry, because this fixture renders a tree whose reset is its own, and
 // measures it against what that tree looked like before Tailwind joined the page:
 //
@@ -62,6 +51,22 @@ function dropLayerBlocks(css: string, layer: string): string {
   return out
 }
 
-const compiled = await Bun.file(output).text()
-const trimmed = dropLayerBlocks(compiled.replaceAll(/@font-face\s*\{[^}]*\}\s*/g, ''), 'base')
-if (trimmed !== compiled) await Bun.write(output, trimmed)
+async function precompile(): Promise<void> {
+  const result = Bun.spawnSync([cli, '--input', input, '--output', output], {
+    cwd: repoRoot,
+    stdout: 'pipe',
+    stderr: 'pipe',
+  })
+  if (result.exitCode !== 0) {
+    throw new Error(
+      `LAYOUT: compiling the fixture's Tailwind entry failed (exit ${result.exitCode}):\n${result.stderr.toString()}`,
+    )
+  }
+  const compiled = await Bun.file(output).text()
+  const trimmed = dropLayerBlocks(compiled.replaceAll(/@font-face\s*\{[^}]*\}\s*/g, ''), 'base')
+  if (trimmed !== compiled) await Bun.write(output, trimmed)
+}
+
+// A CI layout job runs several `bun test` processes side by side (scripts/ci-lanes.ts): it compiles the sheet once, before
+// the first of them starts, and says so here. Compiled by each process, one could bundle the sheet while another wrote it.
+if (process.env['BASALT_TAILWIND_READY'] !== '1') await precompile()

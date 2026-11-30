@@ -7,6 +7,10 @@
  *   BASALT_MATRIX=full     routes x {1800x1200, 390x844} x {light, dark} + pseudo   (make evidence)
  *
  * Unset (the root `bun test`), the file does nothing: it needs Chrome and no happy-dom preload.
+ *
+ *   BASALT_MATRIX_CONCURRENCY=<n>  n cells at once in this process, with `bun test --max-concurrency=<n>` (`make
+ *   quality-matrix` passes both). Unset: one at a time, the memory the mini's budget counts. CI runs three: a cell mostly
+ *   waits for its page (docs/v3/verdicts/ci-cost.md).
  */
 import { afterAll, describe, expect, test } from 'bun:test'
 import { runCell } from './assertions'
@@ -27,6 +31,9 @@ const only = parseRoutes(process.env['BASALT_MATRIX_ROUTES'])
 const wanted = (route: string): boolean => only === null || only.has(route)
 let ran = 0
 let total = 0
+// Each cell has its own browser context, so cells share the browser and the builds and nothing else.
+const cellTest =
+  Number(process.env['BASALT_MATRIX_CONCURRENCY'] ?? '1') > 1 ? test.concurrent : test
 
 type Cell = {
   route: string
@@ -73,7 +80,7 @@ afterAll(async () => {
 describe.skipIf(harness === null)(`quality matrix (${mode})`, () => {
   const all = enabled ? cells() : []
   total += all.length
-  test.each(inShard(all, shard))(
+  cellTest.each(inShard(all, shard))(
     '$route $width x $height $scheme pseudo=$pseudo',
     async (cell) => {
       if (harness === null) return
@@ -109,7 +116,7 @@ describe.skipIf(harness === null)('hover changes the readout, never the chart or
   const sizes = [DESKTOP, PHONE] as const
   const all = enabled ? pages.flatMap((route) => sizes.map((size) => ({ route, ...size }))) : []
   total += all.length
-  test.each(inShard(all, shard))(
+  cellTest.each(inShard(all, shard))(
     '$route $width x $height',
     async (cell) => {
       if (harness === null) return
