@@ -1,8 +1,9 @@
 /**
  * `basalt/color-literal` (guardrails section 4, row 14): a hex or color function written as a
  * string in TS. The regex guard it replaces had an escape hatch, which is why shutterflow carried
- * 11 canvas waivers; an AST rule reads strings and template quasis and nothing else. Deep-rendering
- * files take one file-level waiver on a path in `manifest.deepRender` (`waiver-needs-reason`).
+ * 11 canvas waivers; an AST rule reads strings and template quasis and nothing else. A canvas,
+ * WebGL or map renderer reads its colors from `useResolvedTokens()`, which is no literal; a deep-rendering
+ * file keeps one file-level waiver on a path in `manifest.deepRender` only for what that hook cannot reach.
  *
  * `color(display-p3 0.1 0.5 0.9)` (a `color()` over a color space) reads as `oklch(` does.
  *
@@ -215,8 +216,8 @@ export const colorLiteralForm: AstForm = {
             if (found) report(node, found)
           },
         },
-  fix: 'A BASALT.* token, alpha(BASALT.x, n) or the series file (src/basalt.tokens.ts); a deep-rendering file takes a reasoned file waiver',
-  next: 'A canvas renderer lists its file in manifest.deepRender and waives color-literal once with -- <why>; a series color goes in basalt.tokens.ts, never a waiver',
+  fix: 'A BASALT.* token, alpha(BASALT.x, n) or the series file (src/basalt.tokens.ts); a canvas, WebGL or map renderer takes useResolvedTokens() from basalt-ui',
+  next: 'A canvas, WebGL or map renderer reads tokens.roles and tokens.series from useResolvedTokens(); only what the hook cannot reach waives color-literal once in manifest.deepRender with -- <why>; a series color goes in basalt.tokens.ts, never a waiver',
   fixture: 'structure-rest/color-literal.tsx',
 }
 
