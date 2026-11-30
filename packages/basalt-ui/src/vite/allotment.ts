@@ -145,6 +145,7 @@ export const ALLOTMENT: Allotment = {
     'resizable',
     'virtual-list',
     'sortable-list',
+    'tree',
   ],
   primitivePeers: {
     calendar: ['react-day-picker'],
@@ -152,5 +153,6 @@ export const ALLOTMENT: Allotment = {
     resizable: ['react-resizable-panels'],
     'virtual-list': ['@tanstack/react-virtual'],
     'sortable-list': ['@atlaskit/pragmatic-drag-and-drop'],
+    tree: ['@headless-tree/core', '@tanstack/react-virtual'],
   },
 }

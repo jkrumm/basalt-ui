@@ -29,12 +29,12 @@ describe('qa-i6 perf lane', () => {
     )
   })
 
-  test('budget.json holds a whole-commit ceiling of measured + 5 % for both fixtures', () => {
+  test('budget.json holds a whole-commit ceiling of measured + 5 % for every fixture', () => {
     const budget = JSON.parse(read(join(pkg, 'tests/quality/perf/budget.json'))) as Record<
       string,
       { measured: number; ceiling: number }
     >
-    expect(Object.keys(budget).toSorted()).toEqual(['route-switch', 'ticker'])
+    expect(Object.keys(budget).toSorted()).toEqual(['route-switch', 'ticker', 'tree-scroll'])
     for (const { measured, ceiling } of Object.values(budget)) {
       expect(Number.isInteger(measured) && measured > 0).toBe(true)
       expect(ceiling).toBe(Math.ceil(measured * 1.05))

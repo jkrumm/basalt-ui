@@ -108,7 +108,7 @@ export const SLOTS = {
   toast: ['toast-viewport', 'toast', 'toast-title', 'toast-description', 'toast-close'],
   toolbar: ['toolbar', 'toolbar-group', 'toolbar-button', 'toolbar-separator'],
   tooltip: ['tooltip'],
-  tree: ['tree', 'tree-header', 'tree-favorites', 'tree-item', 'tree-sticky', 'tree-drop-line'],
+  tree: ['tree'],
   'virtual-list': ['virtual-list'],
 } as const
 

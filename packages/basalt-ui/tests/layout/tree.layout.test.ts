@@ -214,7 +214,7 @@ layout('tree', () => {
     await page.raw.getByRole('button', { name: 'Done' }).click()
     await page.settle()
     const check = async (): Promise<void> => {
-      expect(await page.raw.locator('[data-slot="tree-favorites"]').textContent()).toContain('docs')
+      expect(await page.raw.locator('[data-tree="favorites"]').textContent()).toContain('docs')
       expect(await names(page)).not.toContain('package.json')
       expect(await item(page, 'README.md').locator('svg[data-icon="star"]').count()).toBe(1)
     }
@@ -235,7 +235,7 @@ layout('tree', () => {
     const rows = await page.raw.locator('[role="treeitem"]').count()
     expect(rows).toBeLessThan(100)
     expect(rows).toBeGreaterThan(10)
-    const sticky = await page.raw.locator('[data-slot="tree-sticky"]').textContent()
+    const sticky = await page.raw.locator('[data-tree="sticky"]').textContent()
     expect(sticky).toContain('package-0')
     await scroller.evaluate((el) => el.scrollTo({ top: el.scrollHeight }))
     await page.settle()

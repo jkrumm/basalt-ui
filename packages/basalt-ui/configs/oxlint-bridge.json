@@ -142,11 +142,6 @@
         "ToolbarSeparator": "div",
         "Tooltip": "div",
         "Tree": "div",
-        "TreeDropLine": "div",
-        "TreeFavorites": "div",
-        "TreeHeader": "div",
-        "TreeItem": "div",
-        "TreeSticky": "div",
         "VirtualList": "div"
       }
     },

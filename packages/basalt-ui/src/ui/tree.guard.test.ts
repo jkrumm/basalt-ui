@@ -30,7 +30,7 @@ describe('tree guard', () => {
       active: 'a',
     }
     expect(requiresTree(props)).toBe(props)
-    expect(treeParts).toContain('tree-item')
+    expect(treeParts).toEqual(['tree'])
     expect(TREE_DEFAULTS).toContain('rename')
   })
 })

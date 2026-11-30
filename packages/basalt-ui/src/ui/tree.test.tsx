@@ -154,7 +154,7 @@ describe('Tree', () => {
     prefs.reset()
     prefs.set((old) => ({ ...old, favorites: ['readme'] }))
     render(<Files prefsKey="unit-favorites" />)
-    const section = document.querySelector('[data-slot="tree-favorites"]')
+    const section = document.querySelector('[data-tree="favorites"]')
     expect(section?.textContent).toContain('README.md')
     expect(localStorage.getItem('basalt:tree:unit-favorites')).toContain('readme')
     prefs.reset()

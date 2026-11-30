@@ -45,15 +45,16 @@ describe('allotment', () => {
     expect([...own].toSorted()).toEqual([...registry].toSorted())
   })
 
-  it('reads the fourteen runtime subpaths, 40 primitives and the five primitive peers', () => {
+  it('reads the fourteen runtime subpaths, 41 primitives and the six primitive peers', () => {
     expect(Object.keys(ALLOTMENT.subpaths)).toHaveLength(14)
-    expect(ALLOTMENT.primitives).toHaveLength(40)
+    expect(ALLOTMENT.primitives).toHaveLength(41)
     expect(ALLOTMENT.primitivePeers).toEqual({
       calendar: ['react-day-picker'],
       'date-picker': ['react-day-picker'],
       resizable: ['react-resizable-panels'],
       'virtual-list': ['@tanstack/react-virtual'],
       'sortable-list': ['@atlaskit/pragmatic-drag-and-drop'],
+      tree: ['@headless-tree/core', '@tanstack/react-virtual'],
     })
     expect(ALLOTMENT.subpaths['content']?.lazy).toEqual(['shiki', 'pele'])
     expect(ALLOTMENT.subpaths['ai']?.reaches).toEqual(['.', 'content'])
