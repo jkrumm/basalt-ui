@@ -33,7 +33,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 
 import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
 import { parallelism, peakBudgetMib, pickNext } from './unit-parallelism'
-import { changedSince, parsePick, pickArgs, selectUnit } from './unit-select'
+import { changedSince, parsePick, pathArgs, pickArgs, selectUnit } from './unit-select'
 import type { UnitPick } from './unit-select'
 
 /**
@@ -96,9 +96,7 @@ const changedFlag = process.argv.indexOf('--changed')
 const baseFlag = process.argv.indexOf('--base')
 
 /** Positional arguments narrow the run to the files under them (`bun run test packages/basalt-ui`). */
-const paths = process.argv
-  .slice(2)
-  .filter((arg, i, args) => !arg.startsWith('--') && args[i - 1] !== '--base')
+const paths = pathArgs(process.argv.slice(2))
 const wanted = underPaths(all, paths)
 all.length = 0
 all.push(...wanted)

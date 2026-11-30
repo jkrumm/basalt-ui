@@ -162,6 +162,16 @@ export function parsePick(argv: readonly string[]): UnitPick | null {
   return { mergeBase, always: next === -1 ? rest : rest.slice(0, next) }
 }
 
+/**
+ * The run's path arguments (`scripts/unit-order.ts` `underPaths`): the words that are neither a flag, nor the ref of
+ * `--base`, nor part of a carried pick, whose commit and files would otherwise narrow the run to those files.
+ */
+export function pathArgs(argv: readonly string[]): string[] {
+  const own = pickArgs(parsePick(argv))
+  const rest = own.length > 0 ? argv.toSpliced(argv.indexOf(SINCE), own.length) : argv
+  return rest.filter((arg, i) => !arg.startsWith('--') && rest[i - 1] !== '--base')
+}
+
 // ── CLI ───────────────────────────────────────────────────────────────────────────────────────────
 
 function git(args: string[]): string | null {

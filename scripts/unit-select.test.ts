@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { isAlwaysOn, parsePick, pickArgs, selectUnit } from './unit-select'
+import { isAlwaysOn, parsePick, pathArgs, pickArgs, selectUnit } from './unit-select'
 import { spawnSync } from 'node:child_process'
 
 const S = 'packages/basalt-ui/src'
@@ -140,6 +140,16 @@ describe('the pick carried into the slot', () => {
     expect(parsePick([])).toBeNull()
   })
 
+  test('a carried pick names no path, so it narrows no run', () => {
+    const carried = pickArgs({ mergeBase: 'abc123', always: ['tests/a.test.ts'] })
+    expect(pathArgs(carried)).toEqual([])
+    expect(pathArgs(['--keep-going', ...carried])).toEqual([])
+    expect(pathArgs(['packages/basalt-ui', '--changed', '--base', 'origin/master'])).toEqual([
+      'packages/basalt-ui',
+    ])
+    expect(pathArgs(['scripts', ...carried, '--keep-going'])).toEqual(['scripts'])
+  })
+
   test('--since without a commit is refused', () => {
     expect(() => parsePick(['--since'])).toThrow('needs a commit')
     expect(() => parsePick(['--since', '--keep-going'])).toThrow('needs a commit')
@@ -159,4 +169,18 @@ test("--pick prints the run's arguments and starts no test process", () => {
   const words = (lines[0] ?? '').split(' ').filter(Boolean)
   // a tree whose uncommitted change reaches every test picks the whole suite: no argument
   expect(pickArgs(parsePick(words))).toEqual(words)
+})
+
+test('the run in the slot takes the carried pick and runs it', () => {
+  const root = new URL('..', import.meta.url).pathname
+  // the path narrows the run to one file that is not this one, so the run never starts itself
+  const file = 'scripts/unit-order.test.ts'
+  const out = spawnSync(
+    process.execPath,
+    ['scripts/unit-test.ts', file, ...pickArgs({ mergeBase: 'HEAD', always: [file] })],
+    { cwd: root, encoding: 'utf8', timeout: 25_000 },
+  )
+  expect(out.stderr).not.toContain('no unit test file under')
+  expect(out.status).toBe(0)
+  expect(out.stdout).toContain('1 files in 1 bun test processes')
 })
