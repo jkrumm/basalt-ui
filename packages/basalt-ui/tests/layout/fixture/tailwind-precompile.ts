@@ -68,5 +68,6 @@ async function precompile(): Promise<void> {
 }
 
 // A CI layout job runs several `bun test` processes side by side (scripts/ci-lanes.ts): it compiles the sheet once, before
-// the first of them starts, and says so here. Compiled by each process, one could bundle the sheet while another wrote it.
-if (process.env['BASALT_TAILWIND_READY'] !== '1') await precompile()
+// the first of them starts, and says so with BASALT_LAYOUT_PREPARED: no shard may write a file of the checkout that
+// another reads. Compiled by each process, one could bundle the sheet while another wrote it.
+if (process.env['BASALT_LAYOUT_PREPARED'] !== '1') await precompile()

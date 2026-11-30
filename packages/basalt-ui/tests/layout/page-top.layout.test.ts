@@ -38,7 +38,7 @@ const BUILD_BUDGET_MS = 360_000
 beforeAll(() => {
   for (const app of APPS) {
     const root = dist(app)
-    // `make check` builds both apps before the layout suite; a CI layout shard builds only the package.
+    // `make check` and a CI layout job build both apps before the layout suite; a run of this file alone may not have.
     if (!existsSync(join(root, 'index.html'))) {
       const build = Bun.spawnSync(['bun', '--filter', `@basalt-ui/${app}`, 'build'], {
         cwd: resolve(root, '../../..'),
