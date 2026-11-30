@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { frameTabs } from '../core/frame-regions'
+import { frameTabs, frameTiles } from '../core/frame-regions'
+import { FrameTilesRow } from '../core/frame-tiles'
 import { enumSpec } from '../core/frame-spec.test-support'
 import { CardFigure, CardFooter, CardStrip, CardTabs, frameKitParts } from './frame-kit'
 
@@ -12,6 +13,7 @@ describe('frame kit', () => {
   test('every part renders its slot; frameKitParts lists them', () => {
     const { container } = render(
       <>
+        <FrameTilesRow tiles={frameTiles(enumSpec([{ value: 'high', count: 3 }]).spec)} />
         <CardTabs tabs={frameTabs(enumSpec([{ value: 'high', count: 3 }]).spec)} />
         <CardStrip
           stats={[
