@@ -26,7 +26,7 @@ export function AiCard({ api, prompt }: { api: string; prompt: string }) {
           <div
             data-state={isLoading ? 'streaming' : 'settled'}
             aria-busy={isLoading}
-            className="px-(--card-edge)"
+            className="px-(--basalt-card-edge)"
           >
             <Markdown contentTrust="untrusted" streaming={isLoading}>
               {completion}

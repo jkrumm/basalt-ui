@@ -25,7 +25,7 @@ export function Timeline({ bars, now }: { bars: Bar[]; now: number }) {
       body={() => (
         <ScrollArea aria-label="Deploys by hour" orientation="horizontal">
           <div
-            className="grid min-w-6xl auto-rows-8 grid-cols-[auto_repeat(24,minmax(0,1fr))] gap-y-2 px-(--card-edge)"
+            className="grid min-w-6xl auto-rows-8 grid-cols-[auto_repeat(24,minmax(0,1fr))] gap-y-2 px-(--basalt-card-edge)"
             style={{ '--bar': 'var(--color-info-tint)' } as React.CSSProperties}
           >
             <div className="col-span-full grid grid-cols-subgrid text-xs text-muted-foreground">
