@@ -109,7 +109,7 @@ The ids `basalt-ui/lint` reports, and the profiles that enable each. A waiver is
 waiver exists only for the deep-render paths the manifest declares. An id is never reused for another law.
 
 <!-- generated:rules -->
-19 ids, reported as `basalt/<id>`:
+20 ids, reported as `basalt/<id>`:
 
 | Id | Family | Profiles |
 |-|-|-|
@@ -132,6 +132,7 @@ waiver exists only for the deep-render paths the manifest declares. An id is nev
 | `control-home` | structure | parts, app |
 | `untrusted-markdown` | structure | parts, app |
 | `page-root` | structure | app |
+| `query-home` | structure | parts, app |
 <!-- /generated -->
 
 ## 5. Manifest and budget
