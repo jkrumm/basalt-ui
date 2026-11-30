@@ -143,6 +143,11 @@ peer_array() {
 }
 
 PWD_PKG="$PWD"
+# The TypeScript a consumer compiles with: the repo's 7 (the version `init` installs) and the newest
+# 5.x, which apps that have not moved still use. The repo's `typescript` is the 6.0 API alias, never
+# a consumer's compiler.
+TS7_VERSION=$(node -p "require('$PWD_PKG/package.json').devDependencies['@typescript/native'].split('@').pop()")
+TS5_VERSION=5.9.3
 echo "==> scratch-consumer resolution test (with optional peers)"
 # Every declared peer at its declared range, except vite (pinned below).
 peer_array ALL_PEERS $(node -p "Object.keys(require('$PWD/package.json').peerDependencies).filter((n) => n !== 'vite').join(' ')")
@@ -162,7 +167,7 @@ echo '{ "name": "scratch", "private": true, "type": "module" }' >package.json
 # 2026-09-02 because rolldown 1.2.7 was live while its linux-x64 binding was still at 1.2.6. The
 # gate proves the ARTIFACT resolves; vite compatibility is the playground's and `make check`'s job.
 scratch_install "$ABS_TGZ" \
-  "vite@8.0.16" typescript \
+  "vite@8.0.16" "typescript@$TS7_VERSION" \
   "${ALL_PEERS[@]}"
 cat >test.mjs <<'JS'
 import { readFileSync } from 'node:fs'
@@ -722,7 +727,7 @@ JS
 node light.mjs
 echo "tokens-only install is light OK"
 
-echo "==> blocks: basalt-ui add installs every block into a fresh app that typechecks and lints at error"
+echo "==> blocks and types: every block and every typed subpath of the tarball compile on TypeScript $TS7_VERSION and $TS5_VERSION"
 # The block tier's promise (docs/v3/BENCHMARK-ACCORDEE-BLUEPRINT.md section 6): a block copied out of
 # the TARBALL compiles where it lands, with no import rewrite and no waiver. A fresh app with a bare
 # manifest, the peers, the recommended icon set and zod; then add, tsc and oxlint on the app preset.
@@ -730,10 +735,11 @@ SCRATCH6=$(mktemp -d)
 cd "$SCRATCH6"
 echo '{ "name": "scratch-blocks", "private": true, "type": "module" }' >package.json
 OXLINT_VERSION=$(node -p "require('$PWD_PKG/../../package.json').devDependencies.oxlint")
-TS_VERSION=$(node -p "require('$PWD_PKG/package.json').devDependencies.typescript")
 TYPES_REACT=$(node -p "require('$PWD_PKG/package.json').devDependencies['@types/react']")
-scratch_install "$ABS_TGZ" "${ALL_PEERS[@]}" "vite@8.0.16" "typescript@$TS_VERSION" "oxlint@$OXLINT_VERSION" \
-  "@types/react@$TYPES_REACT" "@types/react-dom@$TYPES_REACT" lucide-react zod
+# vite's declarations import Node's types, which skipLibCheck: false checks.
+scratch_install "$ABS_TGZ" "${ALL_PEERS[@]}" "vite@8.0.16" "typescript@$TS7_VERSION" \
+  "typescript5@npm:typescript@$TS5_VERSION" "oxlint@$OXLINT_VERSION" \
+  "@types/react@$TYPES_REACT" "@types/react-dom@$TYPES_REACT" "@types/node@^24" lucide-react zod
 mkdir -p .basalt src
 echo '{ "profile": "app", "version": "", "roots": { "src": "app" } }' >.basalt/manifest.json
 cat >tsconfig.json <<'JSON'
@@ -752,7 +758,39 @@ for block in $BLOCKS; do
   [ -f ".basalt/base/src/blocks/$block/block.json" ] && { echo "FAILED: block.json was installed"; exit 1; }
   [ -d "src/blocks/$block" ] || { echo "FAILED: $block was not installed"; exit 1; }
 done
-./node_modules/.bin/tsc -p tsconfig.json
+# The whole published surface under the strictest consumer flags. skipLibCheck: false is the point:
+# with it on, a declaration a compiler cannot resolve silently becomes `any`.
+node "$PWD_PKG/scripts/consumer-surface.mjs"
+cat >tsconfig.surface.json <<'JSON'
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "jsx": "react-jsx",
+    "skipLibCheck": false,
+    "noEmit": true
+  },
+  "include": ["surface.tsx"]
+}
+JSON
+# Run by path: both packages ship a `tsc` bin, so .bin/tsc names only one of them.
+for pair in "typescript:$TS7_VERSION" "typescript5:$TS5_VERSION"; do
+  compiler="node_modules/${pair%%:*}/bin/tsc"
+  version=${pair##*:}
+  [ "$(node "$compiler" -v)" = "Version $version" ] || { echo "FAILED: $compiler is not TypeScript $version"; exit 1; }
+  node "$compiler" -p tsconfig.json
+  node "$compiler" -p tsconfig.surface.json
+  echo "types: TypeScript $version compiles the blocks and the published surface"
+done
 ./node_modules/.bin/oxlint -c .oxlintrc.json --deny-warnings src
 echo "blocks: $(echo $BLOCKS | wc -w | tr -d ' ') added; tsc and oxlint (app preset, deny warnings) clean"
 

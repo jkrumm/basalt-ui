@@ -29,7 +29,9 @@ pin() { node -p "require('$1').$2['$3']"; }
 # The versions this repo builds and tests with, so the gate grades the artifact and not a registry
 # release of minutes ago (vite as in pack-test.sh).
 VITE=8.0.16
-TS=$(pin "$PKG/package.json" devDependencies typescript)
+# The TypeScript `init` installs for a new app that declares none.
+TS=$(pin "$PKG/package.json" devDependencies @typescript/native)
+TS=${TS##*@}
 TYPES_REACT=$(pin "$PKG/package.json" devDependencies @types/react)
 REACT=$(pin "$REPO/apps/playground/package.json" dependencies react)
 PLUGIN_REACT=$(pin "$REPO/apps/playground/package.json" devDependencies @vitejs/plugin-react)
@@ -112,10 +114,12 @@ cat >tsconfig.node.json <<'JSON'
 }
 JSON
 quiet bun add "react@$REACT" "react-dom@$REACT"
-quiet bun add --dev "vite@$VITE" "@vitejs/plugin-react@$PLUGIN_REACT" "typescript@$TS" \
+# No typescript here: `init` installs it, and the build below compiles with that one.
+quiet bun add --dev "vite@$VITE" "@vitejs/plugin-react@$PLUGIN_REACT" \
   "@types/react@$TYPES_REACT" "@types/react-dom@$TYPES_REACT"
 quiet bun add "$TGZ"
 quiet ./node_modules/.bin/basalt-ui init --profile app --root src
+[ "$(./node_modules/.bin/tsc -v)" = "Version $TS" ] || { echo "FAILED: init did not install TypeScript $TS"; ./node_modules/.bin/tsc -v; exit 1; }
 [ -f src/routes/_app/index.tsx ] || { echo "FAILED: init wrote no start page"; exit 1; }
 for gone in src/App.tsx src/App.css; do [ ! -e "$gone" ] || { echo "FAILED: init kept create-vite's $gone"; exit 1; }; done
 grep -qF 'viewport-fit=cover' index.html || { echo "FAILED: init did not set the viewport meta"; exit 1; }

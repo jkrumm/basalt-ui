@@ -527,7 +527,7 @@ you've upgraded away from. That includes `init`: install the package first.
 - **Lint**: oxlint (NOT ESLint / Biome)
 - **Format**: oxfmt (NOT Prettier / Biome)
 - **Runtime**: Bun
-- **TypeScript**: strict mode throughout
+- **TypeScript**: strict mode throughout; the types compile on 5.9 and 7, and `init` gives a new app 7
 - **Tarball ships `src/`** alongside `dist/` — go-to-definition lands in real source, not compiled output
 
 The `./configs/*` export gives consumer apps raw presets to `extends` or copy by hand. The oxlint
