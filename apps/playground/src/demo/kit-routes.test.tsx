@@ -252,7 +252,10 @@ describe('the Kit forms', () => {
   test('buttons: variants, icons, states and the menu button', async () => {
     mount('/kit/forms/buttons')
     expect((await screen.findAllByRole('button', { name: 'Deploy' })).length).toBeGreaterThan(1)
-    expect(screen.getByRole('button', { name: 'More actions' })).toBeDefined()
+    // The header's kebab carries the same name: the query stays inside the page.
+    expect(
+      within(screen.getByRole('main')).getByRole('button', { name: 'More actions' }),
+    ).toBeDefined()
   })
 
   test('whole forms: the create dialog, the settings form and the steps, each on TanStack Form', async () => {

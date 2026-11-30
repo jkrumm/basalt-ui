@@ -67,6 +67,13 @@ function ScheduleRoute(): ReactElement {
           view={store.field.view}
           date={store.field.date}
           href={visitLink}
+          actions={[
+            {
+              id: 'copy-title',
+              label: 'Copy summary',
+              run: (visit) => void navigator.clipboard?.writeText(visit.title),
+            },
+          ]}
           onSlot={() => undefined}
           focus={focus}
           rail={{
@@ -83,6 +90,13 @@ function ScheduleRoute(): ReactElement {
                 }))}
                 phase={query}
                 focus={focus}
+                actions={[
+                  {
+                    id: 'copy-title',
+                    label: 'Copy summary',
+                    run: (entry) => void navigator.clipboard?.writeText(entry.title),
+                  },
+                ]}
                 pageSize={150}
                 bodyRows={10}
                 now={TODAY}

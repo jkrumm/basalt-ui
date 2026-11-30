@@ -15,6 +15,7 @@ import { Rocket } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { DEPLOY_STATES, DEPLOYS, DEPLOYS_NOW, stepsOf } from '../../demo/deploys'
 import type { Deploy } from '../../demo/deploys'
+import { DeployLists, ServiceNotes } from '../../demo/deploy-menus'
 import { useFixture } from '../../demo/fixture'
 import { OVERLAYS } from '../../demo/overlays'
 
@@ -166,8 +167,24 @@ function StatesRoute(): ReactElement {
               : null
           }
           items={incidents.data ?? []}
+          actions={[
+            {
+              id: 'steps',
+              label: 'Show the deploy',
+              run: () => OVERLAYS.open('deploy:steps', { deploy: latest }),
+            },
+            {
+              id: 'copy-title',
+              label: 'Copy summary',
+              run: (incident) => void navigator.clipboard?.writeText(incident.title),
+            },
+          ]}
         />
       </CardGrid>
+      <CardGrid min="regular">
+        <DeployLists />
+      </CardGrid>
+      <ServiceNotes />
     </Page>
   )
 }

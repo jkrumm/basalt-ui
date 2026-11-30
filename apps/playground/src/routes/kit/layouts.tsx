@@ -146,6 +146,13 @@ function LayoutsRoute(): ReactElement {
         card: 'meta',
         priority: 3,
       }),
+      c.actions([
+        {
+          id: 'copy-name',
+          label: 'Copy account name',
+          run: (a) => void navigator.clipboard?.writeText(a.name),
+        },
+      ]),
     ],
     data: accounts,
     getRowId: (a) => a.id,

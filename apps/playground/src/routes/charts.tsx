@@ -2,7 +2,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { CardGrid, Page } from 'basalt-ui/page'
 import { CartesianChart, ChartCard, Heatmap, RangeNavigator, Waterfall } from 'basalt-ui/charts'
 import type { ChartFigure, ChartWindowSpans, Series } from 'basalt-ui/charts'
-import { defineControls, field } from 'basalt-ui/router'
+import { defineControls, field, navTarget } from 'basalt-ui/router'
+import { linkOptions } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { BASALT } from 'basalt-ui/tokens'
 import { createFormat } from 'basalt-ui'
@@ -133,6 +134,18 @@ function PriceCycle(): ReactElement {
       subtitle="price on a log scale, colored by its cycle score"
       info="The score places the price against its long-run trend: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
       figure={figure}
+      menu={[
+        {
+          id: 'copy-headline',
+          label: 'Copy the headline',
+          run: () => void navigator.clipboard?.writeText(last === undefined ? '' : usd(last.price)),
+        },
+        {
+          id: 'dashboard',
+          label: 'Open the dashboard',
+          href: navTarget(linkOptions({ to: '/kit/dashboard' })),
+        },
+      ]}
       height="tall"
       panes={[
         {

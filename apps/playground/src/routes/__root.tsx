@@ -88,6 +88,8 @@ const GLOBAL_ACTIONS: NonNullable<ShellProps['globalActions']> = [
     kind: 'popover',
     label: 'Appearance',
     icon: Palette,
+    // Yields to the header's kebab where the row runs out of room.
+    priority: 2,
     mobile: 'more',
     content: () => <AppearanceSwitcher accents={ACCENTS} />,
   },
