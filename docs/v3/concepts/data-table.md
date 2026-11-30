@@ -217,7 +217,7 @@ const t = useDataTable({
 return <DataTable table={t} detail={asideHost} /> // virtual={VirtualList} height="fill" for 10k rows
 ```
 
-Parts: `<TableToolbar table={t} />`, `<DataTableBody table={t} />`, `<TablePager table={t} />`, `<BulkBar table={t} />` are what `DataTable` composes (<=80 lines). Composites take no `className`, `style`, `color` or padding (contract 7.2). `c.codec` takes ids and kinds only, so it can sit at module scope while options arrive at render; an id absent from `columns` throws in dev.
+Parts: `<TableToolbar table={t} />`, `<DataTableBody table={t} />`, `<TablePager table={t} />`, `<BulkBar table={t} />` are what `DataTable` composes (<=80 lines). Composites take no `className`, `style`, `color` or padding (contract 7.2). `c.codec(columns)` reads ids, kinds and status options off the column list the table draws, so that list sits at module scope; an id absent from the columns does not compile.
 
 **Anatomy, `data-slot` (frozen per major):** `table-root`, `table-toolbar`, `table-search`, `table-filter-add`, `table-chips`, `table-chip`, `table-display`, `table-views`, `table-scroller`, `table`, `table-head`, `table-header`, `table-kind-icon`, `table-sort-mark`, `table-filter-mark` (the header's one menu trigger carries `data-column-menu`), `table-body`, `table-row`, `table-cell`, `table-select`, `table-edit`, `table-expand`, `table-actions`, `table-card`, `table-foot`, `table-pager`, `table-bulk`, `table-empty`, `table-error`. **Phases:** `data-phase` on `table-root`: `ready`, `loading`, `error`, `empty`, `stale`.
 
