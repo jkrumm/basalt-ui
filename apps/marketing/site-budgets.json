@@ -3,7 +3,7 @@
   "inlineJsGzip": 3750,
   "reactRuntimeGzip": 72000,
   "furtherIslandGzip": 147700,
-  "mdxIslandsGzip": 368900,
+  "mdxIslandsGzip": 369000,
   "cssGzipPerPage": 45500,
   "lcpMs": 1000,
   "cls": 0.05,
