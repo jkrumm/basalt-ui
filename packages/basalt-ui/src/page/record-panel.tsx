@@ -306,6 +306,8 @@ export function panelKeys(
       target.blur()
       return
     }
+    // The close may open `Discard unsaved changes?`: the same key must not reach the question and dismiss it.
+    event.stopPropagation()
     onClose()
     return
   }
