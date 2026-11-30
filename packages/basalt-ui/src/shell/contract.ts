@@ -24,7 +24,7 @@ export type ShellBox = { height: number; sizeClass: SizeClass }
 // (`DefinedNav`) and `badges` is `NavBadges` of that same declaration, so a badge key that names no
 // item and a hand-written nav object do not compile.
 
-// ---- Header actions, sidebar blocks, settings, account (3.1) ------------------------------
+// ---- Header actions, rail blocks, settings, account (3.1) ---------------------------------
 
 type GlobalActionBase = {
   id: string
@@ -45,12 +45,13 @@ export type GlobalAction =
   /** Counted escape; re-renders alone. */
   | (GlobalActionBase & { kind: 'custom'; render: (box: ShellBox) => ReactNode })
 
-export type SidebarBlock =
+export type RailBlock =
   | { kind: 'progress'; id: string; label: string; value: number }
   | {
       kind: 'custom'
       id: string
-      mobile?: { label: string; icon: IconComponent }
+      /** What names it on the collapsed rail: an icon that opens it in a popover. Without it the block leaves the collapsed rail. */
+      collapsed?: { label: string; icon: IconComponent }
       render: (box: ShellBox) => ReactNode
     }
 
@@ -123,13 +124,13 @@ export type ColumnFooter =
 export type ShellLayout = 'rail' | 'top'
 
 /**
- * The rail layout holds sidebar blocks and the Favorites list; the top layout has no sidebar, so a
+ * The rail layout holds rail blocks and the Favorites list; the top layout has no rail, so a
  * block or a favorites store there does not compile, and a favorite star draws nothing.
  */
 type ShellLayoutProps =
   | {
       layout?: 'rail'
-      blocks?: readonly SidebarBlock[]
+      blocks?: readonly RailBlock[]
       /**
        * Where the rail's Favorites section keeps its entries. Default: `persisted` under
        * `basalt:<storageKey>-favorites`.

@@ -1,6 +1,6 @@
 /**
  * `basalt-ui/shell`: `AppShell`, the application frame. A CSS grid of header, rail, one scrollport,
- * aside and (on a phone) tab bar, driven by one `defineNav` declaration. Peers: react,
+ * aside and (on a phone) section bar, driven by one `defineNav` declaration. Peers: react,
  * `@tanstack/react-router`, `@base-ui/react`.
  */
 
@@ -9,6 +9,7 @@ export { defineCommands } from './commands/define-commands'
 export { CommandPalette } from './commands/command-palette'
 export type { PaletteResult, PaletteSource } from './commands/palette-sources'
 export type { Action } from '../core/action'
+export { useHotkey } from './commands/bindings'
 export { toMenuTemplate } from './menu-template'
 export { useWindowChrome } from './chrome'
 export type {
@@ -24,7 +25,7 @@ export type {
   ShellChrome,
   ShellFrame,
   ShellLayout,
-  SidebarBlock,
+  RailBlock,
   WindowChrome,
   Workspace,
   WorkspaceSwitcher,

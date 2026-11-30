@@ -377,7 +377,7 @@ type DetailDoor<T> = {
    * values are the sheet. Default `peek`. A basalt form in the record asks before a close or another
    * row drops its unsaved edits.
    */
-  detailPresent?: 'peek' | 'window' | 'page' | 'drawer' | 'corner'
+  detailDefaultPresent?: 'peek' | 'window' | 'page' | 'drawer' | 'corner'
   onRowActivate?: never
   activeRowId?: never
 }
@@ -575,6 +575,6 @@ export type UseDataTable<
       detailTitleById?: never
       detailState?: never
       detailById?: never
-      detailPresent?: never
+      detailDefaultPresent?: never
     }
 )
