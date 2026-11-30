@@ -49,14 +49,16 @@ describe('table module', () => {
 
   test('md follows the density row height and is the default', () => {
     const { getByLabelText } = render(<Sample />)
-    expect(getByLabelText('Orders').className).toContain('[--table-row-h:var(--basalt-row-h)]')
-    expect(getByLabelText('Orders').className).not.toContain('[--table-row-h:1.75rem]')
+    expect(getByLabelText('Orders').className).toContain(
+      '[--basalt-table-row-h:var(--basalt-row-h)]',
+    )
+    expect(getByLabelText('Orders').className).not.toContain('[--basalt-table-row-h:1.75rem]')
   })
 
   test('sm sets the fixed row height on every pointer', () => {
     const { getByLabelText } = render(<Sample size="sm" />)
     const { className } = getByLabelText('Orders')
-    expect(className).toContain('[--table-row-h:1.75rem]')
+    expect(className).toContain('[--basalt-table-row-h:1.75rem]')
     expect(className).not.toContain('pointer-coarse')
   })
 
@@ -83,7 +85,7 @@ describe('table module', () => {
     expect(table.className).toContain('[&_:is(th,td)]:border-border')
     expect(table.className).toContain('[&_:is(th,td):last-child]:border-e-0')
     expect(table.className).toContain('tabular-nums')
-    expect(table.className).toContain('[--table-row-h:1.75rem]')
+    expect(table.className).toContain('[--basalt-table-row-h:1.75rem]')
     // the row rule the cells already draw is the same token: both axes share one color
     expect(table.querySelector('td')?.className).toContain('border-border')
   })

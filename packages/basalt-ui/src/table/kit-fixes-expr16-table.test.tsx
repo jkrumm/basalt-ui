@@ -49,7 +49,7 @@ describe('a group row', () => {
   test('in the grid look hands its tint to the opaque pinned cell, so the band runs the whole row', () => {
     const { container } = render(<Grouped look="grid" />)
     const row = container.querySelector('tbody tr[data-group]')
-    expect(row?.className).toContain('--row-tint:')
+    expect(row?.className).toContain('--basalt-table-row-wash:')
     expect(row?.className).toContain('bg-muted/40')
   })
 

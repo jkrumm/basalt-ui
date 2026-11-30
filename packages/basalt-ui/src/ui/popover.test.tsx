@@ -19,7 +19,7 @@ describe('popover module', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
 
-  test('open, the panel is portalled to the body, named, and on the z-50 positioner', () => {
+  test('open, the panel is portalled to the body, named, and on the z-overlay positioner', () => {
     const { container } = render(
       <Popover defaultOpen>
         <PopoverTrigger>Filters</PopoverTrigger>
@@ -29,7 +29,7 @@ describe('popover module', () => {
     expect(container.querySelector('[data-slot="popover-content"]')).toBeNull()
     const panel = document.querySelector('[data-slot="popover-content"]')
     expect(panel?.getAttribute('aria-label')).toBe('Filters')
-    expect(panel?.parentElement?.className).toContain('z-50')
+    expect(panel?.parentElement?.className).toContain('z-overlay')
     for (const slot of slots()) expect(popoverParts as readonly string[]).toContain(slot)
   })
 

@@ -20,9 +20,13 @@ const MARK = 3
 
 describe('table status grounds', () => {
   test("the ground is opaque over the surface, the row's tint layered over it", () => {
+    // The formatter wraps a long declaration, so the match reads it on one line.
     const sheet = readFileSync(new URL('./table.css', import.meta.url), 'utf8')
+      .replace(/\s+/g, ' ')
+      .replace(/\(\s+/g, '(')
+      .replace(/\s+\)/g, ')')
     const layers =
-      /background:\s+linear-gradient\(var\(--row-tint, transparent\), var\(--row-tint, transparent\)\),\s+linear-gradient\(var\(--table-ground\), var\(--table-ground\)\),\s+var\(--basalt-surface, var\(--basalt-canvas\)\);/
+      /background:\s+linear-gradient\(var\(--basalt-table-row-wash, transparent\), var\(--basalt-table-row-wash, transparent\)\),\s+linear-gradient\(var\(--basalt-table-ground\), var\(--basalt-table-ground\)\),\s+var\(--basalt-surface, var\(--basalt-canvas\)\);/
     expect(layers.test(sheet)).toBe(true)
   })
 

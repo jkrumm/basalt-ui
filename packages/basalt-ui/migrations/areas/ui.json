@@ -1092,7 +1092,7 @@
       "since": "3.0.0",
       "kind": "map",
       "from": "@mantine/core#*.withinPortal | zIndex",
-      "to": "always portalled; popups `z-50`, toast above, order by portal; no `z-*` prop"
+      "to": "always portalled; popups sit on `z-overlay` and the toast on `z-toast`, order by portal; no `z-*` prop"
     },
     {
       "id": "ui-table-size-sm",

@@ -16,16 +16,16 @@ import { cn } from '../core/cn'
  * tableVariants({ size: 'sm' }) // class string for a non-`Table` element
  */
 export const tableVariants = cva(
-  'w-full caption-bottom border-separate border-spacing-0 text-sm text-foreground [--table-row-h:var(--basalt-row-h)]',
+  'w-full caption-bottom border-separate border-spacing-0 text-sm text-foreground [--basalt-table-row-h:var(--basalt-row-h)]',
   {
     variants: {
       size: {
         md: '',
-        sm: '[--table-row-h:1.75rem]',
+        sm: '[--basalt-table-row-h:1.75rem]',
       },
       look: {
         reading: '',
-        grid: 'tabular-nums [--table-row-h:1.75rem] [&_:is(th,td)]:border-e [&_:is(th,td)]:border-border [&_:is(th,td):last-child]:border-e-0',
+        grid: 'tabular-nums [--basalt-table-row-h:1.75rem] [&_:is(th,td)]:border-e [&_:is(th,td)]:border-border [&_:is(th,td):last-child]:border-e-0',
       },
     },
     defaultVariants: { size: 'md', look: 'reading' },
@@ -91,7 +91,7 @@ export function TableHeader({ className, ...props }: PartProps<'thead'>): ReactE
       {...props}
       data-slot="table-header"
       className={cn(
-        '[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-(--basalt-surface) print:[&_th]:static',
+        '[&_th]:sticky [&_th]:top-0 [&_th]:z-sticky [&_th]:bg-(--basalt-surface) print:[&_th]:static',
         className,
       )}
     />
@@ -126,7 +126,7 @@ export function TableRow({ className, ...props }: PartProps<'tr'>): ReactElement
       {...props}
       data-slot="table-row"
       className={cn(
-        'h-(--table-row-h) print:break-inside-avoid [tbody>&]:hover:bg-accent',
+        'h-(--basalt-table-row-h) print:break-inside-avoid [tbody>&]:hover:bg-accent',
         className,
       )}
     />

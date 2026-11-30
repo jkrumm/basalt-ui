@@ -9,7 +9,7 @@
  *
  * The brand zone and the header are cells of one grid row, so they share its height and baseline at
  * every width. Under `chrome="native-overlay"` the header is the window's title bar, a full row above
- * the rail and the surface. `frame="panel"` insets the surface from `md` up (`--shell-inset`, on its
+ * the rail and the surface. `frame="panel"` insets the surface from `md` up (`--basalt-shell-inset`, on its
  * end and bottom: the rail side meets the rail and the top meets the strip), rounds it and draws its hairline; `flush` and every compact screen draw it
  * edge to edge with one hairline on the rail side. The prop is the app's default: `data-frame` on
  * `<html>` (the reader's choice, `setAppearance`) wins, in CSS, so server HTML paints it before hydration.
@@ -18,20 +18,20 @@
  * `<main>` landmark. These custom properties are the frame's whole public geometry, set on the root
  * and read by the parts and by a page:
  *
- * - `--shell-header-h`: one height at every width (48), shorter on a landscape phone.
- * - `--shell-inset`: the surface's margin from the window on its end and bottom; 6 for a panel from
+ * - `--basalt-shell-header-h`: one height at every width (48), shorter on a landscape phone.
+ * - `--basalt-shell-inset`: the surface's margin from the window on its end and bottom; 6 for a panel from
  *   `md` up, else 0.
- * - `--shell-rail-w`: 0 compact, 64 medium, 240 expanded; `data-rail` overrides it once the user
+ * - `--basalt-shell-rail-w`: 0 compact, 64 medium, 240 expanded; `data-rail` overrides it once the user
  *   toggled the rail (`auto` is the CSS default, so server HTML is right for anyone who never did).
  *   The top layout (`data-layout="top"`) has no rail: 0 at every width, and the header row spans it.
- * - `--shell-column-w`: 0 unless an item on the active path has `sections`; then 224 from `md` up
+ * - `--basalt-shell-column-w`: 0 unless an item on the active path has `sections`; then 224 from `md` up
  *   (the section column, between the rail and the surface, under the strip).
- * - `--shell-aside-w`: 0 while no `PageAside` is mounted, no 1 px ghost.
- * - `--shell-dock-w`: 0 while no `Dock` docks beside main (an overlaid one reserves nothing). It
+ * - `--basalt-shell-aside-w`: 0 while no `PageAside` is mounted, no 1 px ghost.
+ * - `--basalt-shell-dock-w`: 0 while no `Dock` docks beside main (an overlaid one reserves nothing). It
  *   eases from 0 to the dock's width and back, and only while it changes: the rail and the aside
  *   keep their instant reflow.
- * - `--shell-gutter`: the page's inset on all four sides, 8, 12, 16 by size class; `Main` hands it
- *   to `Page` as `--page-gutter`, and the header strip starts its breadcrumb on it.
+ * - `--basalt-shell-gutter`: the page's inset on all four sides, 8, 12, 16 by size class; `Main` hands it
+ *   to `Page` as `--basalt-page-gutter`, and the header strip starts its breadcrumb on it.
  *
  * Size classes are the Tailwind `md` (840) and `xl` (1200) breakpoints, which are the chrome axis
  * of `SIZE_CLASSES`. Rail and tab bar both render on the server and CSS picks one (decision 7).
@@ -208,9 +208,9 @@ export function useDocumentFrame(): void {
 // ---- The root -----------------------------------------------------------------------------------
 
 type RootStyle = CSSProperties & {
-  '--shell-aside-w': string
-  '--shell-dock-w': string
-  '--shell-rail-open-w': string
+  '--basalt-shell-aside-w': string
+  '--basalt-shell-dock-w': string
+  '--basalt-shell-rail-open-w': string
 }
 
 export type ShellGridProps = {
@@ -296,9 +296,9 @@ export function ShellGrid({
   const shifting = useDockShift(dockWidth)
   useKeyboardInset()
   const style: RootStyle = {
-    '--shell-rail-open-w': `${railOpenWidth}px`,
-    '--shell-aside-w': `${asideWidth}px`,
-    '--shell-dock-w': `${dockWidth}px`,
+    '--basalt-shell-rail-open-w': `${railOpenWidth}px`,
+    '--basalt-shell-aside-w': `${asideWidth}px`,
+    '--basalt-shell-dock-w': `${dockWidth}px`,
   }
   return (
     <div
@@ -314,36 +314,36 @@ export function ShellGrid({
       data-column={column ? '' : undefined}
       style={style}
       className={cn(
-        'group/shell grid h-dvh w-full grid-cols-[var(--shell-rail-w)_var(--shell-column-w)_minmax(0,1fr)] grid-rows-[var(--shell-top-h)_minmax(0,1fr)_auto] bg-background font-sans text-foreground',
+        'group/shell grid h-dvh w-full grid-cols-[var(--basalt-shell-rail-w)_var(--basalt-shell-column-w)_minmax(0,1fr)] grid-rows-[var(--basalt-shell-top-h)_minmax(0,1fr)_auto] bg-background font-sans text-foreground',
         // The device's safe areas (`viewport-fit=cover`): the frame pads top, left and right. The bottom is the
         // tab bar's on a phone and the root's from `md`.
-        'pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-(--shell-safe-b) pl-[env(safe-area-inset-left)] [--shell-safe-b:0px] md:[--shell-safe-b:env(safe-area-inset-bottom)]',
+        'pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-(--basalt-shell-safe-b) pl-[env(safe-area-inset-left)] [--basalt-shell-safe-b:0px] md:[--basalt-shell-safe-b:env(safe-area-inset-bottom)]',
         // One top row at every width: the brand zone over the rail and the header strip beside it (a
         // title bar or the top layout spans both). Compact has no rail column, so the strip is the
         // whole row there. The section column sits between the rail and the surface, under the strip.
         titlebar || top
           ? '[grid-template-areas:"header_header_header"_"rail_column_surface"_"footer_footer_footer"]'
           : '[grid-template-areas:"brand_header_header"_"rail_column_surface"_"footer_footer_footer"]',
-        '[--shell-top-h:var(--shell-header-h)]',
-        '[--shell-header-h:--spacing(12)] [--shell-rail-open-w:--spacing(60)] [--shell-rail-w:0px] [--shell-column-w:0px] [--shell-gutter:--spacing(2)] [--shell-inset:0px]',
-        column && 'md:[--shell-column-w:--spacing(56)]',
+        '[--basalt-shell-top-h:var(--basalt-shell-header-h)]',
+        '[--basalt-shell-header-h:--spacing(12)] [--basalt-shell-rail-open-w:--spacing(60)] [--basalt-shell-rail-w:0px] [--basalt-shell-column-w:0px] [--basalt-shell-gutter:--spacing(2)] [--basalt-shell-inset:0px]',
+        column && 'md:[--basalt-shell-column-w:--spacing(56)]',
         // The frame: `data-frame` on <html> (`setAppearance`, the boot script) wins over the prop on this root.
-        '[:root:not([data-frame])_&[data-frame=panel]]:md:[--shell-inset:--spacing(1.5)] [:root[data-frame=panel]_&]:md:[--shell-inset:--spacing(1.5)]',
-        'md:[--shell-gutter:--spacing(3)] xl:[--shell-gutter:--spacing(4)]',
+        '[:root:not([data-frame])_&[data-frame=panel]]:md:[--basalt-shell-inset:--spacing(1.5)] [:root[data-frame=panel]_&]:md:[--basalt-shell-inset:--spacing(1.5)]',
+        'md:[--basalt-shell-gutter:--spacing(3)] xl:[--basalt-shell-gutter:--spacing(4)]',
         // The top layout has no rail: its column stays 0 at every width.
         !top && [
-          'md:[--shell-rail-w:--spacing(16)] xl:[--shell-rail-w:var(--shell-rail-open-w)]',
-          'data-[rail=expanded]:md:[--shell-rail-w:var(--shell-rail-open-w)] data-[rail=collapsed]:md:[--shell-rail-w:--spacing(16)] data-[rail=collapsed]:xl:[--shell-rail-w:--spacing(16)]',
+          'md:[--basalt-shell-rail-w:--spacing(16)] xl:[--basalt-shell-rail-w:var(--basalt-shell-rail-open-w)]',
+          'data-[rail=expanded]:md:[--basalt-shell-rail-w:var(--basalt-shell-rail-open-w)] data-[rail=collapsed]:md:[--basalt-shell-rail-w:--spacing(16)] data-[rail=collapsed]:xl:[--basalt-shell-rail-w:--spacing(16)]',
         ],
-        '[@media(max-height:30rem)_and_(orientation:landscape)]:max-md:[--shell-header-h:clamp(2.25rem,9dvh,3rem)]',
-        'data-[compact-header=hidden]:max-md:[--shell-header-h:0px]',
+        '[@media(max-height:30rem)_and_(orientation:landscape)]:max-md:[--basalt-shell-header-h:clamp(2.25rem,9dvh,3rem)]',
+        'data-[compact-header=hidden]:max-md:[--basalt-shell-header-h:0px]',
         // The section bar is the footer row, so main ends above it; the frame keeps off all four
-        // safe-area insets; More slides the whole root right (`--phone-sidebar-x`) over the rail it
+        // safe-area insets; More slides the whole root right (`--basalt-phone-sidebar-x`) over the rail it
         // reveals, on the kit's spring.
         phoneNav !== 'tabs' && [
           SAFE,
-          'max-md:pt-(--phone-safe-t) max-md:ps-(--phone-safe-l) max-md:pe-(--phone-safe-r)',
-          'max-md:relative max-md:z-10 max-md:translate-x-[var(--phone-sidebar-x,0px)] max-md:[transition:translate_var(--basalt-spring),box-shadow_var(--basalt-dur-base)_var(--basalt-ease)]',
+          'max-md:pt-(--basalt-phone-safe-t) max-md:ps-(--basalt-phone-safe-l) max-md:pe-(--basalt-phone-safe-r)',
+          'max-md:relative max-md:z-1 max-md:translate-x-[var(--basalt-phone-sidebar-x,0px)] max-md:[transition:translate_var(--basalt-spring),box-shadow_var(--basalt-dur-base)_var(--basalt-ease)]',
           'data-phone-sidebar:shadow-overlay data-phone-dragging:[transition:none] motion-reduce:[transition:none]',
         ],
         PRINT_FRAME,
@@ -373,13 +373,13 @@ export function ShellSurface({
       data-surface="card"
       className={cn(
         'relative grid min-h-0 min-w-0 bg-card [grid-area:surface]',
-        'grid-cols-[minmax(0,1fr)_var(--shell-aside-w)_var(--shell-dock-w)]',
+        'grid-cols-[minmax(0,1fr)_var(--basalt-shell-aside-w)_var(--basalt-shell-dock-w)]',
         'grid-rows-[minmax(0,1fr)] [grid-template-areas:"main_aside_dock"]',
         'motion-safe:group-data-dock-shift/shell:transition-[grid-template-columns] motion-safe:group-data-dock-shift/shell:duration-slow motion-safe:group-data-dock-shift/shell:ease-standard',
         // Panel: inset on its end and bottom, rounded, one hairline drawn as an outset ring in the
         // inset, so the edge costs the rows inside no pixel. Flush: one hairline on the rail side and
         // one under the strip, where the frame's color meets the surface's.
-        'border-border ring-border md:me-(--shell-inset) md:mb-(--shell-inset)',
+        'border-border ring-border md:me-(--basalt-shell-inset) md:mb-(--basalt-shell-inset)',
         // Only a rounded panel clips: its corners cut what runs to them (a fill table, an aside, a dock).
         '[:root:not([data-frame])_[data-frame=panel]_&]:md:overflow-clip [:root:not([data-frame])_[data-frame=panel]_&]:md:rounded-card [:root:not([data-frame])_[data-frame=panel]_&]:md:ring-1',
         '[:root[data-frame=panel]_&]:md:overflow-clip [:root[data-frame=panel]_&]:md:rounded-card [:root[data-frame=panel]_&]:md:ring-1',
@@ -459,18 +459,18 @@ export function ShellMain({
       data-pending={pending ? '' : undefined}
       className={cn(
         // The busy bar: a sticky hairline that takes no room, so the page under it does not move.
-        'data-pending:before:sticky data-pending:before:top-0 data-pending:before:z-10 data-pending:before:-mb-0.5 data-pending:before:block data-pending:before:h-0.5 data-pending:before:animate-pulse data-pending:before:bg-primary data-pending:before:content-[""] motion-reduce:data-pending:before:animate-none',
+        'data-pending:before:sticky data-pending:before:top-0 data-pending:before:z-sticky data-pending:before:-mb-0.5 data-pending:before:block data-pending:before:h-0.5 data-pending:before:animate-pulse data-pending:before:bg-primary data-pending:before:content-[""] motion-reduce:data-pending:before:animate-none',
         'min-h-0 min-w-0 overflow-auto overscroll-contain [grid-area:main]',
         // A record drawer lies over the foot of main (`Peek`, present as `drawer`): its height is room the rows can scroll into.
-        'pb-(--shell-drawer-h,0px)',
+        'pb-(--basalt-shell-drawer-h,0px)',
         // A sticky page bar covers the top of the scrollport: focus scrolled into view lands below it.
-        'has-[[data-slot=page-bar][data-sticky]]:scroll-pt-(--page-bar-h)',
+        'has-[[data-slot=page-bar][data-sticky]]:scroll-pt-(--basalt-page-bar-h)',
         // The ring is inset: a panel surface clips at its corners, so an outset ring would be cut off.
         scrolls
           ? 'outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand focus-visible:outline-solid'
           : 'outline-none',
         // Under a shell the gutter is the shell's: `Page` declares its own default for use without one.
-        '[&_[data-slot=page]]:[--page-gutter:var(--shell-gutter)]',
+        '[&_[data-slot=page]]:[--basalt-page-gutter:var(--basalt-shell-gutter)]',
         PRINT_MAIN,
       )}
     >
@@ -633,8 +633,8 @@ export function AsideRegion({
           className={cn(
             // The panel is `h-dvh` for use without a shell; in the region it is as tall as the row,
             // and its header meets the page-bar band's bottom edge.
-            '[&>[data-slot=page-aside]]:h-full [&>[data-slot=page-aside]]:bg-surface [&>[data-slot=page-aside]>header]:min-h-[var(--page-bar-h,0px)]',
-            model.docks ? 'h-full' : 'absolute inset-y-0 end-0 z-20 shadow-overlay',
+            '[&>[data-slot=page-aside]]:h-full [&>[data-slot=page-aside]]:bg-surface [&>[data-slot=page-aside]>header]:min-h-[var(--basalt-page-bar-h,0px)]',
+            model.docks ? 'h-full' : 'absolute inset-y-0 end-0 z-bar shadow-overlay',
           )}
         >
           {claim.node}

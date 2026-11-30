@@ -77,7 +77,7 @@
   --color-muted: var(--basalt-card);
 }
 @theme {
-  --spacing: 0.25rem;
+  --spacing: var(--basalt-space);
   --breakpoint-md: 840px;
   --breakpoint-xl: 1200px;
   --container-narrow: 15rem;
@@ -98,6 +98,8 @@
   --font-weight-normal: var(--basalt-weight-body);
   --font-weight-medium: var(--basalt-weight-medium);
   --font-weight-semibold: var(--basalt-weight-strong);
+  --tracking-head: var(--basalt-tracking-head);
+  --tracking-label: var(--basalt-tracking-label);
   --text-micro: var(--basalt-text-micro);
   --text-micro--line-height: var(--basalt-text-micro-lh);
   --text-xs: var(--basalt-text-xs);
@@ -118,6 +120,12 @@
   --ease-standard: var(--basalt-ease);
   --ease-enter: var(--basalt-ease-enter);
   --ease-exit: var(--basalt-ease-exit);
+  --z-index-sticky: var(--basalt-z-sticky);
+  --z-index-bar: var(--basalt-z-bar);
+  --z-index-panel: var(--basalt-z-panel);
+  --z-index-chrome: var(--basalt-z-chrome);
+  --z-index-overlay: var(--basalt-z-overlay);
+  --z-index-toast: var(--basalt-z-toast);
 }
 @theme inline {
   --animate-enter-overlay: basalt-enter-overlay var(--basalt-dur-fast) var(--basalt-ease-enter) both;

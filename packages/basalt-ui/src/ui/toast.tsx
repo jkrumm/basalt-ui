@@ -9,13 +9,13 @@ import { buttonVariants } from './button'
 
 /**
  * The `ToastViewport` cva table: the fixed stack in the bottom-right corner (full width on a
- * phone), portalled and above every popup (`z-60`; popups are `z-50`). No axes.
+ * phone), portalled and above every popup (`z-toast`; popups are `z-overlay`). No axes.
  *
  * @example
  * toastViewportVariants()
  */
 export const toastViewportVariants = cva(
-  'fixed right-4 bottom-4 z-60 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2 outline-none',
+  'fixed right-4 bottom-4 z-toast flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2 outline-none',
 )
 
 /**

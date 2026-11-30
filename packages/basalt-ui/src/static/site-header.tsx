@@ -300,7 +300,7 @@ export function SiteHeader({
     <header
       data-slot="site-header"
       className={cn(
-        '@container sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur',
+        '@container sticky top-0 z-bar border-b border-border bg-background/90 backdrop-blur',
         className,
       )}
     >

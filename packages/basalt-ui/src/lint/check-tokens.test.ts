@@ -56,7 +56,7 @@ describe('checkTokens', () => {
     const known = packageTokenNames()
     // a color role is never a type size, a spacing name gets a spacing token
     expect(nearestToken('--basalt-text-muted', known)).toBe('--basalt-ink-muted')
-    expect(nearestToken('--basalt-space-1', known)).toBe('--basalt-rhythm-1')
+    expect(nearestToken('--basalt-space-1', known)).toBe('--basalt-space')
     expect(nearestToken('--basalt-brand-500', known)).toBe('--basalt-brand')
     expect(nearestToken('--basalt-text-mdd', known)).toBe('--basalt-text-md')
     expect(nearestToken('--basalt-warning', known)).toBe('--basalt-warn')

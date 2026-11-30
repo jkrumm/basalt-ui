@@ -1,5 +1,5 @@
 /**
- * The class-rule family: nine ids, thirty-three enabled forms and one built-but-off form, all data
+ * The class-rule family: nine ids, thirty-five enabled forms and one built-but-off form, all data
  * (guardrails section 4, rows 1-7). The factory turns each entry into an oxlint/ESLint rule; this
  * module holds the patterns, the fix each message names and the next rung of the bending ladder.
  *
@@ -7,7 +7,14 @@
  * source of the earned names, the pre-mixed alpha roles, the fill-only roles and the utilities
  * denied outright.
  */
-import { deniedCurrent, zoneAFillOnly, zoneANames, zoneAPremixed } from '../../generated/zone-a'
+import {
+  deniedCurrent,
+  zoneAFillOnly,
+  zoneANames,
+  zoneAPremixed,
+  zoneASurfaces,
+  zoneASurfaceTokens,
+} from '../../generated/zone-a'
 import type { Profile, Zone } from '../../rule-table'
 import { defineRules } from '../../rule-table'
 import {
@@ -340,6 +347,26 @@ export const CLASS_RULES = defineRules({
         fix: 'Use the pre-mixed token as it is: it already carries its alpha',
         next: 'A new token in the table',
         fixture: 'class/tw-off-law/alpha-on-premixed.tsx',
+      },
+      {
+        id: 'raw-layer',
+        // A layer number above 3, bare or arbitrary (`z-50`, `-z-10`, `z-[999]`, `[z-index:50]`); 0
+        // to 3 is the order inside one part, and `z-(--x)` or a variable reads a name.
+        pattern:
+          /(?:^|:)!?(?:-?z-(?:(?:[4-9]|[1-9]\d+)|\[-?(?:[4-9]|[1-9]\d+)\])|\[z-index:-?(?:[4-9]|[1-9]\d+)\])!?$/,
+        fix: 'Name the layer: z-sticky, z-bar, z-panel, z-chrome, z-overlay or z-toast (lowest first); z-0 to z-3 is the order inside one part',
+        next: 'A reasoned waiver where a third party owns the number',
+        fixture: 'class/tw-off-law/raw-layer.tsx',
+      },
+      {
+        id: 'surface-as-text',
+        // The named utility, or a surface token's variable as an arbitrary value (`text-(--basalt-card)`).
+        pattern: new RegExp(
+          `${HEAD}text-(?:${alt(zoneASurfaces)}|${basaltArbitrary(zoneASurfaceTokens)})${TAIL}`,
+        ),
+        fix: 'A surface role paints text in a surface color: secondary text is text-muted-foreground, primary text text-foreground',
+        next: 'A reasoned waiver for text knocked out of an ink fill',
+        fixture: 'class/tw-off-law/surface-as-text.tsx',
       },
       {
         id: 'numeric-container',

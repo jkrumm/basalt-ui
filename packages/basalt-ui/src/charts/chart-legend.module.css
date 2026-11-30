@@ -18,15 +18,15 @@
   .auto {
     flex-wrap: wrap;
     display: flex;
-    column-gap: var(--bc-dots-gap);
-    --basalt-hit-gap: var(--bc-dots-gap);
+    column-gap: var(--basalt-chart-dots-gap);
+    --basalt-hit-gap: var(--basalt-chart-dots-gap);
   }
 }
 
 @container (min-width: 480px) {
   .auto {
-    column-gap: var(--bc-legend-gap);
-    --basalt-hit-gap: var(--bc-legend-gap);
+    column-gap: var(--basalt-chart-legend-gap);
+    --basalt-hit-gap: var(--basalt-chart-legend-gap);
   }
 
   .auto .dot {
@@ -58,7 +58,7 @@
  */
 @media (pointer: coarse) {
   :global([data-basalt-chart-legend]) {
-    --bc-legend-row-gap: 20px;
+    --basalt-chart-legend-row-gap: 20px;
   }
 }
 
@@ -79,6 +79,7 @@
  * inset in both schemes; the offset is negative because the legend row is a clip box.
  */
 .toggle:focus-visible {
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the focus ring, the one brand outline, drawn by the part that owns the control */
   outline: 2px solid var(--basalt-brand) !important;
   outline-offset: -2px !important;
 }

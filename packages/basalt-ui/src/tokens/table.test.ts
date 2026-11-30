@@ -1,7 +1,7 @@
 /**
  * The v3 table (tokens-visual 3.2): the emitted public `--basalt-*` name set is the 74 booked names
  * plus `--basalt-input`, the one name the S3 spike added (docs/v3/spikes/token-surfaces.md), and stays
- * under the 90 ceiling. Values come from the derivation; this file pins the shape, not a hex.
+ * under the 92 ceiling. Values come from the derivation; this file pins the shape, not a hex.
  */
 import { describe, expect, test } from 'bun:test'
 import { deriveV3 } from './derive'
@@ -95,20 +95,35 @@ const WASH_ADDED = ['scrim-wash'].map((name) => `--basalt-${name}`)
 /** The form-field fill: never darker than the card it sits on, white in light. */
 const FIELD_ADDED = ['field'].map((name) => `--basalt-${name}`)
 
+/** Plain CSS and stacking (Issue 3658): the spacing unit, the two tracking tokens, the layer scale. */
+const SCALES_ADDED = [
+  'space',
+  'tracking-head',
+  'tracking-label',
+  ...['sticky', 'bar', 'panel', 'chrome', 'overlay', 'toast'].map((name) => `z-${name}`),
+].map((name) => `--basalt-${name}`)
+
 describe('public names', () => {
   test('the 3.2 list is 74 names', () => {
     expect(BOOKED_74).toHaveLength(74)
     expect(new Set(BOOKED_74).size).toBe(74)
   })
 
-  test('the emitted --basalt-* name set equals the 74 names of 3.2, --basalt-input, the motion scale, the scrim wash and the field fill, and is at most 90', () => {
+  test('the emitted --basalt-* name set equals the 74 names of 3.2, --basalt-input, the motion scale, the scrim wash, the field fill and the spacing, tracking and layer scales, and is at most 92', () => {
     const css = emitTokensCss({ version: '3.0.0' })
     const emitted = new Set([...css.matchAll(/(--basalt-[a-z0-9-]+)\s*:/g)].map((m) => m[1]!))
     expect([...emitted].sort()).toEqual(
-      [...BOOKED_74, '--basalt-input', ...MOTION_ADDED, ...WASH_ADDED, ...FIELD_ADDED].sort(),
+      [
+        ...BOOKED_74,
+        '--basalt-input',
+        ...MOTION_ADDED,
+        ...WASH_ADDED,
+        ...FIELD_ADDED,
+        ...SCALES_ADDED,
+      ].sort(),
     )
-    expect(emitted.size).toBe(83)
-    expect(emitted.size).toBeLessThanOrEqual(90)
+    expect(emitted.size).toBe(92)
+    expect(emitted.size).toBeLessThanOrEqual(92)
     expect([...tokenNames()].sort()).toEqual([...emitted].sort())
   })
 

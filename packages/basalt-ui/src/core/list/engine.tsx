@@ -437,7 +437,7 @@ function Probes({
     <div
       ref={probe}
       aria-hidden="true"
-      className="pointer-events-none invisible absolute inset-x-0 top-0 -z-10"
+      className="pointer-events-none invisible absolute inset-x-0 top-0 -z-1"
     >
       <div className={optionRowVariants({ size })}>
         <OptionRowBody option={{ label: 'M' }} size={size} />

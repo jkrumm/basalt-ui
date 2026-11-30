@@ -57,7 +57,7 @@ describe('menu module', () => {
     for (const slot of found) expect(menuParts as readonly string[]).toContain(slot)
     expect(
       document.querySelector('[data-slot="menu-content"]')?.parentElement?.className,
-    ).toContain('z-50')
+    ).toContain('z-overlay')
   })
 
   test('a checkbox item keeps the menu open by default and the check follows its state', () => {

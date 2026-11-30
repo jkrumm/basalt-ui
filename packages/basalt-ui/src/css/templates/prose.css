@@ -2,6 +2,7 @@
   :where(.basalt-prose) {
     max-inline-size: var(--basalt-measure);
     font-size: var(--basalt-text-base);
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- this text's own leading, which no type rung carries */
     line-height: 1.7;
     text-wrap: pretty;
     overflow-wrap: break-word;
@@ -18,12 +19,16 @@
     scroll-margin-block-start: var(--basalt-rhythm-3);
   }
   :where(.basalt-prose h2) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a prose heading step between the type rungs */
     font-size: 1.625rem;
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- this text's own leading, which no type rung carries */
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--basalt-tracking-head);
   }
   :where(.basalt-prose h3) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a prose heading step between the type rungs */
     font-size: 1.3125rem;
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- this text's own leading, which no type rung carries */
     line-height: 1.25;
   }
   :where(.basalt-prose h4) {
@@ -47,6 +52,7 @@
     font-weight: var(--basalt-weight-strong);
   }
   :where(.basalt-prose :is(ul, ol)) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- an em inset scales with the text it sits in */
     padding-inline-start: 1.5em;
   }
   :where(.basalt-prose ul) {
@@ -69,11 +75,13 @@
     margin-block-start: var(--basalt-rhythm-1);
   }
   :where(.basalt-prose dd) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- an em inset scales with the text it sits in */
     margin-inline-start: 1.5em;
     color: var(--basalt-ink-muted);
   }
   :where(.basalt-prose blockquote) {
     margin-inline: 0;
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- an em inset scales with the text it sits in */
     padding-inline-start: 1em;
     border-inline-start: 2px solid var(--basalt-hairline);
     color: var(--basalt-ink-muted);
@@ -93,6 +101,7 @@
     line-height: var(--basalt-text-sm-lh);
   }
   :where(.basalt-prose :is(th, td)) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- an em inset scales with the text it sits in */
     padding: 0.5em 0.75em;
     text-align: start;
     border-block-end: 1px solid var(--basalt-hairline);
@@ -103,19 +112,25 @@
     background-color: var(--basalt-card);
   }
   :where(.basalt-prose :is(code, kbd, samp)) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- sized against the text around it */
     font-size: 0.875em;
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- an em inset scales with the text it sits in */
     padding: 0.125em 0.375em;
     border-radius: var(--basalt-radius-chip);
     background-color: var(--basalt-card);
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
     box-shadow: inset 0 0 0 1px var(--basalt-hairline);
   }
   :where(.basalt-prose pre) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- this element is the scroll container itself */
     overflow-x: auto;
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- an em inset scales with the text it sits in */
     padding: 1em;
     font-size: var(--basalt-text-sm);
     line-height: var(--basalt-text-sm-lh);
     border-radius: var(--basalt-radius-inset);
     background-color: var(--basalt-inset);
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
     box-shadow: inset 0 0 0 1px var(--basalt-hairline);
     tab-size: 2;
   }
@@ -167,10 +182,13 @@
   :where(.basalt-prose .astro-code, .basalt-prose .astro-code span) {
     color: var(--shiki-light);
   }
+  /* stylelint-disable-next-line selector-disallowed-list -- this sheet is where a color scheme is switched for a library's own palette */
   :where([data-theme='dark'] .astro-code, [data-theme='dark'] .astro-code span) {
     color: var(--shiki-dark);
   }
+  /* stylelint-disable-next-line media-feature-name-disallowed-list -- Shiki ships two palettes, and the system scheme picks one until the page sets a theme */
   @media (prefers-color-scheme: dark) {
+    /* stylelint-disable-next-line selector-disallowed-list -- this sheet is where a color scheme is switched for a library's own palette */
     :where(:root:not([data-theme]) .astro-code, :root:not([data-theme]) .astro-code span) {
       color: var(--shiki-dark);
     }

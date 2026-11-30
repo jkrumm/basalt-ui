@@ -176,7 +176,11 @@ export function Dock({
   const compact = sizeClass === 'compact'
   const style: DockStyle = {
     '--dock-w':
-      compact && shelled ? 'calc(100vw - var(--shell-rail-w, 0px))' : shelled ? `${px}px` : '100%',
+      compact && shelled
+        ? 'calc(100vw - var(--basalt-shell-rail-w, 0px))'
+        : shelled
+          ? `${px}px`
+          : '100%',
     ...(shelled && !compact && { maxWidth: PANEL_MAX }),
   }
   // Escape inside the panel closes it; a control that used the key itself has already prevented it.
@@ -196,7 +200,7 @@ export function Dock({
         'transition-[translate,opacity] duration-slow ease-standard starting:translate-x-8 starting:opacity-0 motion-reduce:transition-none',
         // The panel is pinned to the end edge in both states: while the region grows, the panel is
         // revealed from the edge rather than squeezed. Its header meets the page-bar band's bottom edge.
-        shelled ? 'absolute inset-y-0 end-0 z-30 w-(--dock-w)' : 'w-full',
+        shelled ? 'absolute inset-y-0 end-0 z-panel w-(--dock-w)' : 'w-full',
         docked ? 'border-s border-border' : 'border-s border-border shadow-overlay',
       )}
     >

@@ -49,7 +49,7 @@ describe('Section', () => {
 
   test('the scroll margin is the page sticky offset, so an anchor lands below the band', () => {
     render(<Section title="Latency" />)
-    expect(section().className).toContain('scroll-mt-(--page-sticky-top)')
+    expect(section().className).toContain('scroll-mt-(--basalt-page-sticky-top)')
   })
 
   test('controls render on the heading row through their slot', () => {

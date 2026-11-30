@@ -208,7 +208,7 @@ describe('Sparkline drawing', () => {
     const el = dom(<Sparkline points={[1, 2, null]} sentence="S" height={30} />)
     const dot = el.querySelector<HTMLElement>('[data-slot="spark-now"]')
     expect(dot?.style.left).toBe('50%')
-    expect(dot?.getAttribute('style')).toContain('var(--spark-now, var(--color-foreground))')
+    expect(dot?.getAttribute('style')).toContain('var(--basalt-spark-now, var(--color-foreground))')
   })
 
   test('a null is a gap, never a zero', () => {

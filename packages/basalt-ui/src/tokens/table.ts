@@ -2,7 +2,7 @@
  * The v3 token table: the ONE authored list (docs/v3/concepts/tokens-visual.md 3.2). `emit.ts`
  * generates `tokens.css`, the `BASALT` type, the `check-tokens` name list and the zone A denial from it;
  * `gates.ts` proves its colors. A name is public once it is a row here, so adding one is a
- * deliberate edit with a count test behind it (`table.test.ts`: 74 booked + `input`, ceiling 90).
+ * deliberate edit with a count test behind it (`table.test.ts`: 74 booked + `input`, the motion scale and the plain-CSS scales, ceiling 92).
  *
  * Color values come from `deriveV3` (HCT, hex out): the table never carries a hex. A value is a
  * `{ light, dark }` pair, or a scalar string for a scheme-free role. Pre-mixed alpha roles
@@ -39,9 +39,11 @@ export type TokenFamily =
   | 'size'
   | 'font'
   | 'weight'
+  | 'tracking'
   | 'type'
   | 'motion'
   | 'rhythm'
+  | 'layer'
   | 'contract'
 
 export type TokenDef = {
@@ -91,6 +93,16 @@ const TEXT_RUNGS = [
   ['base', '1rem', '1.5rem'],
   ['lg', '1.125rem', '1.5rem'],
   ['display', '1.875rem', '1'],
+] as const
+
+/** The stacking scale, lowest first (`--basalt-z-<name>`, the `z-<name>` class). */
+export const LAYERS = [
+  ['sticky', 10, 'Pinned inside scrolling content: a table head, a sticky form footer'],
+  ['bar', 20, 'The sticky page bar, and a panel docked beside the page'],
+  ['panel', 30, 'A panel over the page: peek, dock, the phone drawer and its backdrop'],
+  ['chrome', 40, 'Chrome that stays over panels: the phone section bar, a floating window'],
+  ['overlay', 50, 'Dialog, sheet, popover, menu, the skip link'],
+  ['toast', 60, 'Toasts, over every popup'],
 ] as const
 
 const SANS_FALLBACK =
@@ -458,6 +470,20 @@ export const TOKENS: readonly TokenDef[] = [
     value: scalar('600'),
     tw: ['--font-weight-semibold'],
   },
+  {
+    name: 'tracking-head',
+    family: 'tracking',
+    role: 'Letter spacing of a large heading in the head face',
+    value: scalar('-0.01em'),
+    tw: ['--tracking-head'],
+  },
+  {
+    name: 'tracking-label',
+    family: 'tracking',
+    role: 'Letter spacing of an uppercase label',
+    value: scalar('0.06em'),
+    tw: ['--tracking-label'],
+  },
   // ── Type: seven rem rungs, each with its line height ──────────────────────────────────────────
   ...TEXT_RUNGS.flatMap(([rung, size, lineHeight]): TokenDef[] => [
     {
@@ -537,10 +563,24 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Delay between two items of a staggered list',
     value: scalar(`${MOTION_STAGGER * 1000}ms`),
   },
+  {
+    name: 'space',
+    family: 'rhythm',
+    role: 'The spacing unit: `calc(var(--basalt-space) * n)` in CSS, and the `--spacing` the classes read',
+    value: scalar('0.25rem'),
+  },
   { name: 'measure', family: 'rhythm', role: '`.basalt-prose` line length', value: scalar('72ch') },
   { name: 'rhythm-1', family: 'rhythm', role: 'Tight block gap', value: scalar('0.75em') },
   { name: 'rhythm-2', family: 'rhythm', role: 'Block gap', value: scalar('1.25em') },
   { name: 'rhythm-3', family: 'rhythm', role: 'Section gap', value: scalar('2em') },
+  // ── Layers: what the package stacks, in order. 0 to 3 stays a number: local order inside one part. ──
+  ...LAYERS.map(([name, z, role]): TokenDef => ({
+    name: `z-${name}`,
+    family: 'layer',
+    role,
+    value: scalar(String(z)),
+    tw: [`--z-index-${name}`],
+  })),
   {
     name: 'contract',
     family: 'contract',

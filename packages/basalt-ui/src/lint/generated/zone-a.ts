@@ -44,6 +44,19 @@ export const zoneAFillOnly = [
   'seq-5',
 ] as const
 
+export const zoneASurfaces = [
+  'background',
+  'inset',
+  'field',
+  'card',
+  'popover',
+  'surface',
+  'secondary',
+  'muted',
+] as const
+
+export const zoneASurfaceTokens = ['canvas', 'inset', 'field', 'card', 'raised', 'surface'] as const
+
 export const deniedCurrent = [
   'bg-current',
   'border-current',

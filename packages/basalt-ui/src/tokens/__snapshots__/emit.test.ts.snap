@@ -150,6 +150,8 @@ exports[`emitTokensCss snapshot: the whole default sheet 1`] = `
   --basalt-weight-body: 400;
   --basalt-weight-medium: 500;
   --basalt-weight-strong: 600;
+  --basalt-tracking-head: -0.01em;
+  --basalt-tracking-label: 0.06em;
   --basalt-text-micro: 0.6875rem;
   --basalt-text-micro-lh: 1rem;
   --basalt-text-xs: 0.75rem;
@@ -173,10 +175,17 @@ exports[`emitTokensCss snapshot: the whole default sheet 1`] = `
   --basalt-spring: 500ms linear(0, 0.1402, 0.3764, 0.584, 0.7361, 0.838, 0.9029, 0.9428, 0.9668, 0.9809, 0.9892, 0.9939, 0.9966, 0.9981, 0.9989, 0.9994, 1);
   --basalt-spring-bouncy: 700ms linear(0, 0.0702, 0.226, 0.4079, 0.5805, 0.7263, 0.8392, 0.92, 0.9735, 1.0055, 1.0219, 1.0279, 1.0276, 1.0239, 1.0189, 1.0138, 1.0093, 1.0057, 1.0031, 1.0013, 1.0001, 0.9995, 1);
   --basalt-stagger: 30ms;
+  --basalt-space: 0.25rem;
   --basalt-measure: 72ch;
   --basalt-rhythm-1: 0.75em;
   --basalt-rhythm-2: 1.25em;
   --basalt-rhythm-3: 2em;
+  --basalt-z-sticky: 10;
+  --basalt-z-bar: 20;
+  --basalt-z-panel: 30;
+  --basalt-z-chrome: 40;
+  --basalt-z-overlay: 50;
+  --basalt-z-toast: 60;
   --basalt-contract: 3;
   --basalt-hit: 1.5rem;
 }
@@ -270,6 +279,8 @@ export const BASALT = {
   weightBody: 'var(--basalt-weight-body)',
   weightMedium: 'var(--basalt-weight-medium)',
   weightStrong: 'var(--basalt-weight-strong)',
+  trackingHead: 'var(--basalt-tracking-head)',
+  trackingLabel: 'var(--basalt-tracking-label)',
   textMicro: 'var(--basalt-text-micro)',
   textMicroLh: 'var(--basalt-text-micro-lh)',
   textXs: 'var(--basalt-text-xs)',
@@ -293,10 +304,17 @@ export const BASALT = {
   spring: 'var(--basalt-spring)',
   springBouncy: 'var(--basalt-spring-bouncy)',
   stagger: 'var(--basalt-stagger)',
+  space: 'var(--basalt-space)',
   measure: 'var(--basalt-measure)',
   rhythm1: 'var(--basalt-rhythm-1)',
   rhythm2: 'var(--basalt-rhythm-2)',
   rhythm3: 'var(--basalt-rhythm-3)',
+  zSticky: 'var(--basalt-z-sticky)',
+  zBar: 'var(--basalt-z-bar)',
+  zPanel: 'var(--basalt-z-panel)',
+  zChrome: 'var(--basalt-z-chrome)',
+  zOverlay: 'var(--basalt-z-overlay)',
+  zToast: 'var(--basalt-z-toast)',
   contract: 'var(--basalt-contract)',
 } as const
 
@@ -358,6 +376,8 @@ export type BasaltVar =
   | '--basalt-weight-body'
   | '--basalt-weight-medium'
   | '--basalt-weight-strong'
+  | '--basalt-tracking-head'
+  | '--basalt-tracking-label'
   | '--basalt-text-micro'
   | '--basalt-text-micro-lh'
   | '--basalt-text-xs'
@@ -381,10 +401,17 @@ export type BasaltVar =
   | '--basalt-spring'
   | '--basalt-spring-bouncy'
   | '--basalt-stagger'
+  | '--basalt-space'
   | '--basalt-measure'
   | '--basalt-rhythm-1'
   | '--basalt-rhythm-2'
   | '--basalt-rhythm-3'
+  | '--basalt-z-sticky'
+  | '--basalt-z-bar'
+  | '--basalt-z-panel'
+  | '--basalt-z-chrome'
+  | '--basalt-z-overlay'
+  | '--basalt-z-toast'
   | '--basalt-contract'
 "
 `;

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A plain page on the tokens</title>
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./page.css" />
+    <style>
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: var(--basalt-z-sticky);
+        padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
+        background: var(--basalt-canvas);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar" style="color: var(--basalt-ink)">Plain HTML</div>
+    <main class="page">
+      <p class="note">Spacing, stacking and color come from --basalt-* names alone.</p>
+    </main>
+  </body>
+</html>

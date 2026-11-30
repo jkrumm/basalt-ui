@@ -117,7 +117,7 @@ const rootStyle: CSSProperties = {
 }
 
 // In a card the plot sits on the inset: the hover's axis labels wear its color as their halo.
-const cardRootStyle = { ...rootStyle, '--bc-guide-halo': CV.inset } as CSSProperties
+const cardRootStyle = { ...rootStyle, '--basalt-chart-guide-halo': CV.inset } as CSSProperties
 
 // Visually hidden, still in the accessibility tree: the summary and the data table.
 const srOnly: CSSProperties = {

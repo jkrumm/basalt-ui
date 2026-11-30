@@ -53,7 +53,7 @@ export function SkipLink(): ReactElement {
       data-slot="shell-skip"
       href={`#${SHELL_MAIN_ID}`}
       onClick={jump}
-      className="sr-only rounded-ctrl bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-50 focus-ring"
+      className="sr-only rounded-ctrl bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-overlay focus-ring"
     >
       {SHELL_TEXT.skip}
     </a>

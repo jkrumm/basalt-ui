@@ -2,6 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
+import { PART_VARS } from './part-vars'
+
 /**
  * A shipped stylesheet that reads `var(--x)` with no fallback paints nothing when `--x` is never set:
  * the 2.x name `--basalt-surface-row-selected` left a selected table row transparent for a whole
@@ -9,8 +11,8 @@ import { join, relative } from 'node:path'
  * `BASALT` refs to the v3 sheet; this holds the CSS files.
  *
  * A name resolves when something ships that sets it: a declaration in any shipped stylesheet outside
- * an `@theme` block, or a quoted `--name` in a source file (an inline style key; basalt names are
- * excluded, they come from the sheet alone). `@theme` names do NOT count: Tailwind emits one only
+ * an `@theme` block, or a quoted `--name` in a source file (an inline style key; a basalt name counts
+ * only as a part's own, `PART_VARS`: a token comes from the sheet alone). `@theme` names do NOT count: Tailwind emits one only
  * while a utility or a `var()` in a processed file uses it, which is how `--color-selected` stayed
  * unset. A `var(--x, fallback)` is an optional knob the consumer may set, so it is skipped.
  */
@@ -47,9 +49,11 @@ const DECLARED = new Set<string>([
   ...sources.flatMap((f) =>
     [
       ...readFileSync(f, 'utf8').matchAll(
-        /['"`](--(?!basalt-|color-|font-|radius-|shadow-|text-|breakpoint-|container-)[a-z0-9-]+)['"`]/g,
+        /['"`](--(?!color-|font-|radius-|shadow-|text-|breakpoint-|container-)[a-z0-9-]+)['"`]/g,
       ),
-    ].map((m) => m[1]!),
+    ]
+      .map((m) => m[1]!)
+      .filter((name) => !name.startsWith('--basalt-') || PART_VARS.includes(name)),
   ),
 ])
 

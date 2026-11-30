@@ -56,7 +56,7 @@ export function ArticleProgress({ target }: ArticleProgressProps = {}): ReactEle
     <div
       ref={rootRef}
       aria-hidden
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden h-0.5 supports-[animation-timeline:auto]:block"
+      className="pointer-events-none fixed inset-x-0 top-0 z-overlay hidden h-0.5 supports-[animation-timeline:auto]:block"
     >
       <div
         className="h-full origin-left bg-brand will-change-transform"

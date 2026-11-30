@@ -82,7 +82,7 @@ export function FrameLegend({
       role="list"
       className={cn(
         'm-0 flex min-w-0 list-none flex-wrap items-center gap-x-4 gap-y-1 p-0 text-xs text-muted-foreground',
-        !inline && 'px-(--card-edge) pb-2',
+        !inline && 'px-(--basalt-card-edge) pb-2',
       )}
     >
       {entries.map((entry) => (
@@ -180,7 +180,7 @@ export function FrameFooterRow({
     <div
       data-slot={`${slot}-footer`}
       className={cn(
-        'mt-auto flex h-10 items-center justify-between gap-x-4 px-(--card-edge) text-xs',
+        'mt-auto flex h-10 items-center justify-between gap-x-4 px-(--basalt-card-edge) text-xs',
         // Below `regular` a legend or a status line stacks its parts in rows of one height, so no
         // phase (a bar for a value, a held line) wraps differently from the ready frame.
         stacked &&
@@ -248,7 +248,7 @@ export function FrameStripRow({
           key={`${stat.label}-${i}`}
           data-slot="card-strip-stat"
           className={cn(
-            'flex min-w-0 flex-col px-(--region-x) py-2.5',
+            'flex min-w-0 flex-col px-(--basalt-card-region-x) py-2.5',
             'border-border @regular:not-first:border-l @max-regular:even:border-l @max-regular:nth-[n+3]:border-t',
           )}
         >
@@ -381,7 +381,7 @@ export function FrameTabsRow({
       aria-label={tabs.label}
       data-slot="card-tabs"
       onKeyDown={move}
-      className="flex h-10 min-w-0 items-stretch gap-4 overflow-x-auto px-(--region-x) [scrollbar-width:none]"
+      className="flex h-10 min-w-0 items-stretch gap-4 overflow-x-auto px-(--basalt-card-region-x) [scrollbar-width:none]"
     >
       {tabs.options.map((option) => {
         const selected = option.value === value

@@ -10,7 +10,7 @@ import { isEmptyTabs, renderTabs } from './page-tabs'
 /**
  * A titled part of a page: an `h2`, an optional controls slot on the same row and the body. The
  * section is a named region and a scroll anchor: its `id` is the slug of `title`, and its scroll
- * margin is `--page-sticky-top`, so a `#hash` jump, a skip link or `scrollIntoView` lands the
+ * margin is `--basalt-page-sticky-top`, so a `#hash` jump, a skip link or `scrollIntoView` lands the
  * heading just below the page band instead of under it. Outside a `Page` the offset is zero.
  *
  * `tabs` is the section's view switch: `{ state, label }` of an enum field draws a tab strip
@@ -127,7 +127,7 @@ function SectionFrame<K extends string>({
       id={anchor === '' ? undefined : anchor}
       data-slot="section"
       aria-labelledby={headingId}
-      className="flex min-w-0 scroll-mt-(--page-sticky-top) flex-col gap-3"
+      className="flex min-w-0 scroll-mt-(--basalt-page-sticky-top) flex-col gap-3"
     >
       {collapse === undefined ? (
         <>

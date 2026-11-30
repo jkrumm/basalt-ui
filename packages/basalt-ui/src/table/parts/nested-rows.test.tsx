@@ -106,7 +106,7 @@ describe('nested rows', () => {
 
   test('the table draws the indent and the expander; the page draws neither', () => {
     const { container } = render(<Subject />)
-    const levels = rows(container).map((tr) => tr.style.getPropertyValue('--table-level'))
+    const levels = rows(container).map((tr) => tr.style.getPropertyValue('--basalt-table-level'))
     expect(levels).toEqual(['1', '2', '3', '3', '2', '1'])
     const leads = container.querySelectorAll('[data-slot="table-tree-lead"]')
     expect(leads).toHaveLength(6)

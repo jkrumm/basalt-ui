@@ -69,7 +69,7 @@ function SectionRows({
         key={section?.id}
         ref={rowsRef}
         className={cn(
-          'ps-(--phone-safe-l) pe-(--phone-safe-r) pb-1',
+          'ps-(--basalt-phone-safe-l) pe-(--basalt-phone-safe-r) pb-1',
           leaving !== undefined && 'animate-enter-item',
         )}
       >
@@ -80,7 +80,7 @@ function SectionRows({
           inert
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute inset-x-0 top-0 ps-(--phone-safe-l) pe-(--phone-safe-r) pb-1',
+            'pointer-events-none absolute inset-x-0 top-0 ps-(--basalt-phone-safe-l) pe-(--basalt-phone-safe-r) pb-1',
             '[transition:opacity_var(--basalt-dur-base)_var(--basalt-ease)]',
             fading && 'opacity-0',
           )}
@@ -141,7 +141,7 @@ export function PhoneDrawer(props: VariantProps): ReactElement {
         }}
       />
       {/* Not modal: the bar under it stays live, so its section slots switch or close the drawer.
-          The dimmed page behind is the backdrop's, which spares the bar (z-30 under its z-40). */}
+          The dimmed page behind is the backdrop's, which spares the bar (z-panel under its z-chrome). */}
       <BaseDrawer.Root
         open={open}
         modal={false}
@@ -164,7 +164,7 @@ export function PhoneDrawer(props: VariantProps): ReactElement {
         }}
       >
         <ControlScopeProvider value={null}>
-          {/* Outside the portal, so it sits in the shell's stacking context: under the bar (z-40), over the page. */}
+          {/* Outside the portal, so it sits in the shell's stacking context: under the bar (z-chrome), over the page. */}
           <BaseDrawer.Backdrop
             data-slot="shell-phone-list-scrim"
             onPointerDown={(event) => {
@@ -172,7 +172,7 @@ export function PhoneDrawer(props: VariantProps): ReactElement {
               close()
             }}
             className={cn(
-              'fixed inset-0 z-30 bg-scrim',
+              'fixed inset-0 z-panel bg-scrim',
               '[transition:opacity_var(--basalt-dur-base)_var(--basalt-ease)] data-starting-style:opacity-0 data-ending-style:opacity-0',
             )}
           />
@@ -181,7 +181,7 @@ export function PhoneDrawer(props: VariantProps): ReactElement {
               ref={areaRef}
               className={cn(
                 SAFE,
-                'pointer-events-none fixed inset-x-0 top-0 bottom-[calc(--spacing(16)+1px+var(--phone-safe-b))] z-30 flex flex-col justify-end overflow-hidden md:hidden',
+                'pointer-events-none fixed inset-x-0 top-0 bottom-[calc(--spacing(16)+1px+var(--basalt-phone-safe-b))] z-panel flex flex-col justify-end overflow-hidden md:hidden',
               )}
             >
               <BaseDrawer.Popup

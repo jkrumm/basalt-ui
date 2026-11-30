@@ -38,7 +38,7 @@ export const BOX = {
   fill: 'min-h-40 flex-1',
 } as const
 
-/** The card's `--card-edge` from the regular class up: 1rem at the default root size. */
+/** The card's `--basalt-card-edge` from the regular class up: 1rem at the default root size. */
 const CARD_EDGE_PX = 16
 const halfWidth = (floor: number): number => Math.min(420, Math.max(floor, INITIAL_WIDTH / 2))
 
@@ -178,7 +178,7 @@ function ChartExpand({
         className="m-auto w-[min(72rem,calc(100vw-2rem))] max-w-none rounded-card border-0 bg-card p-0 text-foreground shadow-overlay backdrop:bg-foreground/40"
       >
         <div className="@container flex h-[min(48rem,calc(100dvh-4rem))] flex-col">
-          <div className="flex items-center gap-2 px-(--card-edge) pt-3 pb-2 [--card-edge:1rem]">
+          <div className="flex items-center gap-2 px-(--basalt-card-edge) pt-3 pb-2 [--basalt-card-edge:1rem]">
             <p className="m-0 min-w-0 flex-1 truncate text-md font-semibold tracking-tight">
               {title}
             </p>
@@ -379,18 +379,18 @@ export function ChartCard(props: ChartCardProps): ReactElement {
                 'flex min-h-0 flex-col',
                 flat
                   ? // One surface: the figure and the plot sit on the card, under its title.
-                    'px-(--card-edge) pt-1 pb-(--card-edge)'
-                  : 'bg-inset py-3 first:mt-(--card-gutter) last:mb-(--card-gutter)',
+                    'px-(--basalt-card-edge) pt-1 pb-(--basalt-card-edge)'
+                  : 'bg-inset py-3 first:mt-(--basalt-card-gutter) last:mb-(--basalt-card-gutter)',
                 // A bleeding plot runs under the inset's sides, so the inset keeps no gutter and no rounded sides.
                 flat || bleed
-                  ? 'px-(--card-edge)'
-                  : 'mx-(--card-gutter) rounded-inset px-[calc(var(--card-edge)_-_var(--card-gutter))]',
+                  ? 'px-(--basalt-card-edge)'
+                  : 'mx-(--basalt-card-gutter) rounded-inset px-[calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))]',
                 height === 'fill' ? 'flex-1' : 'grow',
-                (flat || bleed) && '[--region-x:var(--card-edge)]',
+                (flat || bleed) && '[--basalt-card-region-x:var(--basalt-card-edge)]',
               )}
             >
               {tabs !== undefined && (
-                <div className="-mx-(--region-x) -mt-3 mb-3 border-b border-border">
+                <div className="-mx-(--basalt-card-region-x) -mt-3 mb-3 border-b border-border">
                   <FrameTabsRow tabs={tabs} phase={regionPhase} />
                 </div>
               )}
@@ -423,7 +423,8 @@ export function ChartCard(props: ChartCardProps): ReactElement {
                     (shownFigure !== undefined || (legendAt === 'head' && legendRow !== null)) &&
                       'mt-2',
                     BOX[height],
-                    bleed && '-mx-(--card-edge) [--chart-legend-inset:var(--card-edge)]',
+                    bleed &&
+                      '-mx-(--basalt-card-edge) [--basalt-chart-legend-inset:var(--basalt-card-edge)]',
                   )}
                   minHeight={
                     panes === undefined ? undefined : `${panesFloorPx(panes.length) / 16}rem`
@@ -431,7 +432,7 @@ export function ChartCard(props: ChartCardProps): ReactElement {
                 />
               </ServerFrameContext>
               {strip !== undefined && (
-                <div className="-mx-(--region-x) mt-3 -mb-3 border-t border-border">
+                <div className="-mx-(--basalt-card-region-x) mt-3 -mb-3 border-t border-border">
                   <FrameStripRow stats={strip} phase={regionPhase} />
                 </div>
               )}

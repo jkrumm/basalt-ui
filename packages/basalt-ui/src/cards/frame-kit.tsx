@@ -21,7 +21,7 @@ import type { FrameFigure, FrameFooter, FrameStrip, FrameTabs, LegendEntry } fro
  */
 export function CardTabs({ tabs, phase }: { tabs: FrameTabs; phase?: RegionPhase }): ReactElement {
   return (
-    <div className="-mx-(--region-x) -mt-3 mb-3 border-b border-border">
+    <div className="-mx-(--basalt-card-region-x) -mt-3 mb-3 border-b border-border">
       <FrameTabsRow tabs={tabs} {...(phase !== undefined && { phase })} />
     </div>
   )
@@ -43,7 +43,7 @@ export function CardStrip({
   phase?: RegionPhase
 }): ReactElement {
   return (
-    <div className="-mx-(--region-x) border-y border-border first:-mt-3 first:border-t-0 last:-mb-3 last:border-b-0">
+    <div className="-mx-(--basalt-card-region-x) border-y border-border first:-mt-3 first:border-t-0 last:-mb-3 last:border-b-0">
       <FrameStripRow stats={stats} {...(phase !== undefined && { phase })} />
     </div>
   )

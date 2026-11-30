@@ -327,7 +327,7 @@ function Tools({
       data-slot="flow-tools"
       role="toolbar"
       aria-label={t('flow.tools')}
-      className="absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-1 rounded-card border bg-popover p-1.5 shadow-raised @regular:flex"
+      className="absolute bottom-5 left-1/2 z-1 hidden -translate-x-1/2 items-center gap-1 rounded-card border bg-popover p-1.5 shadow-raised @regular:flex"
     >
       {(
         [

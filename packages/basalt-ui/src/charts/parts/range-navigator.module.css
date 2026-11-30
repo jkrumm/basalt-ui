@@ -4,10 +4,11 @@
 .presets {
   display: inline-flex;
   align-self: flex-start;
-  gap: 2px;
+  gap: calc(var(--basalt-space) * 0.5);
   margin: 0;
   min-inline-size: 0;
   /* Room for the focus ring inside the pane's clip; the row itself is no surface. */
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- an optical offset between two ladder steps */
   padding: 3px;
   border: 0;
 }
@@ -22,10 +23,11 @@
   justify-content: center;
   min-block-size: var(--basalt-hit, 24px);
   min-inline-size: var(--basalt-hit, 24px);
-  padding: 0 8px;
+  padding: 0 calc(var(--basalt-space) * 2);
   border-radius: var(--basalt-radius-chip);
   color: var(--basalt-ink-muted);
-  font-size: 12px;
+  font-size: var(--basalt-text-xs);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- this text's own leading, which no type rung carries */
   line-height: 18px;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
@@ -36,11 +38,13 @@
 }
 
 .preset[aria-pressed='true'] {
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the selected span and the dragged edge are marked in the brand by the part that draws them */
   background: color-mix(in oklab, var(--basalt-brand) 14%, transparent);
   color: var(--basalt-ink);
 }
 
 .preset:focus-visible {
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the focus ring, the one brand outline, drawn by the part that owns the control */
   outline: 2px solid var(--basalt-brand);
   outline-offset: 1px;
 }

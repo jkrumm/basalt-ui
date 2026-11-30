@@ -118,7 +118,7 @@ function CardMenu({
           data-slot="kanban-menu"
           href={only.href}
           aria-label={name}
-          className={cn(BUTTON, 'z-10')}
+          className={cn(BUTTON, 'z-1')}
         >
           <Glyph kind="arrow" />
         </AppLink>
@@ -130,7 +130,7 @@ function CardMenu({
         data-slot="kanban-menu"
         aria-label={name}
         onClick={() => only.run?.()}
-        className={cn(BUTTON, 'z-10')}
+        className={cn(BUTTON, 'z-1')}
       >
         <Glyph kind="arrow" />
       </button>
@@ -150,7 +150,7 @@ function CardMenu({
         onFocus={warm}
         onTouchStart={warm}
         onClick={toggle}
-        className={cn(BUTTON, 'z-10')}
+        className={cn(BUTTON, 'z-1')}
       >
         <Glyph kind="dots" />
       </button>

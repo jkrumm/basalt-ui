@@ -184,6 +184,36 @@
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "additive: no edit. `corner` is a small panel at the bottom end corner of the content area; a phone shows the drawer. While a basalt form in a panel differs from its defaults, close, steps and `Open as` ask before they drop the edits"
+    },
+    {
+      "id": "page-var-page-gutter",
+      "kind": "renamed",
+      "from": "--page-gutter",
+      "to": "--basalt-page-gutter",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "page-var-page-bar-h",
+      "kind": "renamed",
+      "from": "--page-bar-h",
+      "to": "--basalt-page-bar-h",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "page-var-page-sticky-top",
+      "kind": "renamed",
+      "from": "--page-sticky-top",
+      "to": "--basalt-page-sticky-top",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
     }
   ],
   "tokens": {

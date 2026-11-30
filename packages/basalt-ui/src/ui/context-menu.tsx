@@ -185,7 +185,7 @@ export function ContextMenuContent({
             align={align}
             sideOffset={sideOffset}
             alignOffset={alignOffset}
-            className="z-50 outline-none"
+            className="z-overlay outline-none"
           >
             <BaseMenu.Popup
               {...props}

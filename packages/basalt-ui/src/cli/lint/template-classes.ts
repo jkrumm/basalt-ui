@@ -1,5 +1,5 @@
 /**
- * The class rules over `.astro` and `.mdx` templates. oxlint parses neither, so a `class="ml-4"` in a
+ * The class rules over `.astro`, `.mdx` and `.html` templates. oxlint parses none of them, so a `class="ml-4"` in a
  * site's page would pass every class rule it fails in a `.tsx` file. This scanner reads the class
  * attributes of a template (`class`, `className`, and the string literals of `class:list`) and runs
  * the same token patterns (`CLASS_RULES`), plus a hex or color function in a class (`color-literal`),
@@ -16,7 +16,7 @@ import { CLASS_RULES } from '../../lint/rules/class/table'
 
 export type TemplateFinding = { line: number; id: string; message: string }
 
-export const TEMPLATE_FILE = /\.(?:astro|mdx)$/
+export const TEMPLATE_FILE = /\.(?:astro|mdx|html)$/
 
 const ATTRIBUTE = /\b(?:class|className)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*`([^`]*)`\s*\})/g
 const CLASS_LIST = /\bclass:list\s*=\s*\{([^}]*)\}/g

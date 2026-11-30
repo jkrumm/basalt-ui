@@ -78,14 +78,14 @@ export function scrollMinWidth<T>(model: TableModel<T>): CSSProperties {
     // The column widths share the scroller's width (`100cqw`): the scroller is that container even
     // where the tier sheet, which also names it `table`, is missing.
     containerType: 'inline-size',
-    ['--table-min-scroll' as string]: `${px}px`,
+    ['--basalt-table-min-scroll' as string]: `${px}px`,
     // A start-pinned column rides beside the tick column when there is one.
-    ['--table-pin-start' as string]: `${selectPx}px`,
+    ['--basalt-table-pin-start' as string]: `${selectPx}px`,
     // The row-number column rides beside the tick column when there is one.
-    ['--table-number-at' as string]: `${model.lead.tick ? TICK_COL_PX : 0}px`,
+    ['--basalt-table-number-at' as string]: `${model.lead.tick ? TICK_COL_PX : 0}px`,
     // Focus scrolls clear of the pinned columns, which are opaque and sit over the scrolled cells.
-    ['--table-scroll-pad-start' as string]: `${selectPx + pinnedPx(model, 'start')}px`,
-    ['--table-scroll-pad-end' as string]: `${pinnedPx(model, 'end')}px`,
+    ['--basalt-table-scroll-pad-start' as string]: `${selectPx + pinnedPx(model, 'start')}px`,
+    ['--basalt-table-scroll-pad-end' as string]: `${pinnedPx(model, 'end')}px`,
   }
 }
 

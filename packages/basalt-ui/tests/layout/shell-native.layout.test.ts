@@ -75,7 +75,7 @@ layout('chrome native-overlay', () => {
             ?.nextElementSibling?.getBoundingClientRect().left,
       )
       expect(Math.round(next ?? 0)).toBeGreaterThanOrEqual(80)
-      expect(await p.computed(slot('shell'), '--chrome-lead-inset')).toBe('80px')
+      expect(await p.computed(slot('shell'), '--basalt-chrome-lead-inset')).toBe('80px')
     })
 
     test(`the rail still starts under the header at ${viewport.width}`, async () => {

@@ -72,9 +72,9 @@ export function SectionBar({
       ref={hostRef}
       data-slot="shell-phone-bar-host"
       data-hidden={hidden ? '' : undefined}
-      className={cn('relative z-40 flex flex-col data-hidden:hidden')}
+      className={cn('relative z-chrome flex flex-col data-hidden:hidden')}
     >
-      <div className="border-t border-border bg-card pb-(--phone-safe-b) ps-(--phone-safe-l) pe-(--phone-safe-r)">
+      <div className="border-t border-border bg-card pb-(--basalt-phone-safe-b) ps-(--basalt-phone-safe-l) pe-(--basalt-phone-safe-r)">
         <nav
           data-slot="shell-phone-bar"
           aria-label={SHELL_TEXT.primary}

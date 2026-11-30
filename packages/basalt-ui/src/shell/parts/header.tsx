@@ -92,7 +92,7 @@ function Brand({
     <div
       data-slot="shell-brand-zone"
       className={cn(
-        'flex shrink-0 items-center gap-2 ps-4 pe-2 md:w-(--shell-rail-w) md:overflow-hidden',
+        'flex shrink-0 items-center gap-2 ps-4 pe-2 md:w-(--basalt-shell-rail-w) md:overflow-hidden',
         // On the web the zone is a frame cell: hidden with the rail, in one row with the strip.
         !native && 'hidden min-w-0 [grid-area:brand] md:flex',
         !native && PRINT_OFF,
@@ -360,7 +360,7 @@ export function Header({
           data-slot="shell-lead"
           className={cn(
             'flex flex-1 items-center',
-            native ? 'min-w-[calc(var(--shell-rail-w)+6rem)]' : 'min-w-24',
+            native ? 'min-w-[calc(var(--basalt-shell-rail-w)+6rem)]' : 'min-w-24',
           )}
         >
           {native && <Titlebar />}
@@ -375,7 +375,7 @@ export function Header({
             data-slot="shell-breadcrumb"
             className={cn(
               top && 'md:hidden',
-              'ms-(--shell-gutter) flex min-w-0 items-center gap-2 text-sm text-muted-foreground [&>*]:min-w-0 [&>*]:truncate [&>[data-slot=page-breadcrumb-leaf]]:font-medium [&>[data-slot=page-breadcrumb-leaf]]:text-foreground [&>[data-slot=page-breadcrumb-separator]]:shrink-0 [&>[data-slot=page-breadcrumb-separator]]:overflow-visible',
+              'ms-(--basalt-shell-gutter) flex min-w-0 items-center gap-2 text-sm text-muted-foreground [&>*]:min-w-0 [&>*]:truncate [&>[data-slot=page-breadcrumb-leaf]]:font-medium [&>[data-slot=page-breadcrumb-leaf]]:text-foreground [&>[data-slot=page-breadcrumb-separator]]:shrink-0 [&>[data-slot=page-breadcrumb-separator]]:overflow-visible',
             )}
           >
             {breadcrumb}

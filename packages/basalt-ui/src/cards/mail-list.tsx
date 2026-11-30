@@ -213,7 +213,7 @@ function MailRow({
             />
           )}
         </span>
-        <span className="invisible absolute inset-0 z-10 flex items-center justify-center group-focus-within/row:visible group-hover/row:visible group-data-selecting/mail:visible">
+        <span className="invisible absolute inset-0 z-1 flex items-center justify-center group-focus-within/row:visible group-hover/row:visible group-data-selecting/mail:visible">
           <Checkbox
             checked={checked}
             onCheckedChange={() => onToggle(item.id)}
@@ -246,7 +246,7 @@ function MailRow({
               aria-pressed={starred}
               onClick={() => onStar(item, !starred)}
               className={cn(
-                'pointer-events-auto relative z-10 -my-1 text-muted-foreground',
+                'pointer-events-auto relative z-1 -my-1 text-muted-foreground',
                 !starred &&
                   'opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100',
               )}
@@ -279,7 +279,7 @@ function MailRow({
           {item.attachments === true && <ClipGlyph label={t('lists.mailAttachment')} />}
         </span>
         {item.entity !== undefined && (
-          <span className="pointer-events-auto relative z-10 mt-1 flex min-w-0 shrink-0">
+          <span className="pointer-events-auto relative z-1 mt-1 flex min-w-0 shrink-0">
             <EntityChip
               label={item.entity.label}
               {...(item.entity.href !== undefined && { href: item.entity.href })}
@@ -295,7 +295,7 @@ function MailRow({
           role="group"
           aria-label={t('lists.mailActions')}
           data-slot="mail-row-actions"
-          className="invisible absolute end-3 top-2 z-10 flex gap-0.5 rounded-ctrl border border-border bg-popover p-0.5 shadow-raised group-focus-within/row:visible group-hover/row:visible"
+          className="invisible absolute end-3 top-2 z-1 flex gap-0.5 rounded-ctrl border border-border bg-popover p-0.5 shadow-raised group-focus-within/row:visible group-hover/row:visible"
         >
           {actions.slice(0, 3).map((action) => {
             const Icon = action.icon
@@ -522,7 +522,7 @@ export function MailList({
                       <div
                         role="presentation"
                         data-slot="mail-list-header"
-                        className="sticky top-0 z-20 flex h-8 items-center gap-1 border-b border-border bg-card px-4 text-xs font-medium text-muted-foreground"
+                        className="sticky top-0 z-2 flex h-8 items-center gap-1 border-b border-border bg-card px-4 text-xs font-medium text-muted-foreground"
                       >
                         {e.label}
                         <span className="font-normal tabular-nums">· {f.number(e.count)}</span>
@@ -564,7 +564,7 @@ export function MailList({
       {selecting && bulk !== undefined && (
         <div
           data-slot="mail-list-bulk"
-          className="pointer-events-none absolute inset-x-3 bottom-3 z-30 flex justify-center *:pointer-events-auto"
+          className="pointer-events-none absolute inset-x-3 bottom-3 z-3 flex justify-center *:pointer-events-auto"
         >
           {bulk}
         </div>

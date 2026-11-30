@@ -8,7 +8,8 @@ import { BarList } from './bar-list'
 import type { BarListProps } from './bar-list'
 
 /** A bar list's body: its rows at the row step (10, 11 on a touch pointer) plus the inset's padding. */
-const barHeight = (rows: number): string => `calc(var(--spacing) * (${rows} * var(--bar-row) + 6))`
+const barHeight = (rows: number): string =>
+  `calc(var(--spacing) * (${rows} * var(--basalt-card-bar-row) + 6))`
 
 afterEach(cleanup)
 

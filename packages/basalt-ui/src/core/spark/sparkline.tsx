@@ -51,7 +51,7 @@ const isFinite = (v: number | null): v is number => v !== null && Number.isFinit
  * off-scale caret. `compare` draws a second series in muted ink on the same scale; `threshold` draws a
  * dashed rule, names it where the plot is 40 px or taller and dots every breach. With a `focus`
  * (`useChartFocus` over the same items) the points walk the page's one focus. No `tone`, no `color`
- * for the line: the dot reads `--spark-now`, which the frame sets from its delta or status and is
+ * for the line: the dot reads `--basalt-spark-now`, which the frame sets from its delta or status and is
  * neutral outside a frame. `sentence` says what the line shows and is its name; the drawing is hidden
  * from it.
  *
@@ -350,7 +350,7 @@ export function SparklineView(
                 style={{
                   left: `${(now.x / plotW) * 100}%`,
                   top: `${(now.y / plotH) * 100}%`,
-                  background: 'var(--spark-now, var(--color-foreground))',
+                  background: 'var(--basalt-spark-now, var(--color-foreground))',
                 }}
               />
             )}

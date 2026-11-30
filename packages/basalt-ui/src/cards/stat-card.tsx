@@ -60,7 +60,7 @@ const bodyHeight = (hasSub: boolean, hasChart: boolean): string =>
 /**
  * The signature stat card: one shell holding a header and a footer of at most two facts, and an
  * inset one surface step down inside a 4 px gutter with the figure, its delta pill and verdict, a
- * sub line and a chart box, all on one left edge (`--card-edge`). The inset is as tall as the rows
+ * sub line and a chart box, all on one left edge (`--basalt-card-edge`). The inset is as tall as the rows
  * the card declares, the same at every phase, and its loading skeleton draws those rows; `chart`
  * is called only in `ready` and `stale`, in a fixed box. A stale card says so at the end of the
  * figure row.
@@ -125,7 +125,7 @@ export function StatCard(props: StatCardProps): ReactElement {
       data-slot="stat-card"
       className="@container h-full min-w-0 in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
     >
-      {/* `isolate`: the raised parts (`z-10`, `z-20`) stack inside the card, never over a sticky page bar. */}
+      {/* `isolate`: the raised parts (`z-1`, `z-2`) stack inside the card, never over a sticky page bar. */}
       <Card
         flush
         className="relative isolate h-full"
@@ -187,7 +187,7 @@ export function StatCard(props: StatCardProps): ReactElement {
                     <output
                       data-slot="stat-stale"
                       title={staleText}
-                      className="relative z-20 ml-auto min-w-0 shrink-[4] truncate text-xs text-muted-foreground"
+                      className="relative z-2 ml-auto min-w-0 shrink-[4] truncate text-xs text-muted-foreground"
                     >
                       {staleText}
                     </output>
@@ -208,7 +208,7 @@ export function StatCard(props: StatCardProps): ReactElement {
                 {chart !== undefined && (
                   <div
                     data-slot="stat-chart"
-                    className="relative z-20 mt-2 h-(--chart-h) shrink-0 overflow-clip"
+                    className="relative z-2 mt-2 h-(--chart-h) shrink-0 overflow-clip"
                   >
                     {chart({
                       height:
@@ -248,12 +248,12 @@ type TargetProps = { label: string } & ({ href: LinkHref } | { onClick: () => vo
 /**
  * The stretched target: one transparent link or button over the whole card, the header band and the
  * inset included, so a click on the figure, the sub line or the blank inset takes it. The info
- * glyph, the controls, the menu and the chart box (it owns focus and a tooltip) sit above it (`z-20`) and keep their own hit areas. Its focus
+ * glyph, the controls, the menu and the chart box (it owns focus and a tooltip) sit above it (`z-2`) and keep their own hit areas. Its focus
  * ring is drawn inside the card, because the card clips its own overflow.
  */
 function Target(props: TargetProps): ReactElement {
   const className =
-    'absolute inset-0 z-10 rounded-card border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2'
+    'absolute inset-0 z-1 rounded-card border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2'
   if ('href' in props) {
     return (
       <AppLink

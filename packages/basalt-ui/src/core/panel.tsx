@@ -9,12 +9,12 @@ import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, ReactElement, RefObject } from 'react'
 
 /**
- * The header row: under a shell with a page bar band the band's height (`--page-bar-h`, unset while
+ * The header row: under a shell with a page bar band the band's height (`--basalt-page-bar-h`, unset while
  * no band is mounted), so a side panel's hairline meets the band's, else 48px; the title's lead
  * inset, the controls' tighter end inset.
  */
 export const PANEL_HEADER =
-  'flex h-[var(--page-bar-h,3rem)] shrink-0 items-center gap-1 border-b border-border ps-4 pe-2 outline-none'
+  'flex h-[var(--basalt-page-bar-h,3rem)] shrink-0 items-center gap-1 border-b border-border ps-4 pe-2 outline-none'
 
 /** The record's heading in the header. */
 export const PANEL_TITLE =
@@ -37,7 +37,7 @@ export const PANEL_FOOTER =
 export const PANEL_DIVIDER = 'mx-1 h-4 w-px shrink-0 bg-border'
 
 /** The widest a side panel goes under a shell: never closer than 3rem to the rail. */
-export const PANEL_MAX = 'calc(100vw - var(--shell-rail-w, 0px) - 3rem)'
+export const PANEL_MAX = 'calc(100vw - var(--basalt-shell-rail-w, 0px) - 3rem)'
 
 const STEP = 16
 const STEP_BIG = 64
@@ -46,14 +46,14 @@ const ROOM = 48
 
 /** The handle's box and hairline; `EDGE_CLASS` puts it on the panel's start or end edge, `TOP_CLASS` on a drawer's top. */
 const HANDLE_CLASS =
-  'absolute inset-y-0 z-10 w-2 cursor-col-resize touch-none select-none focus-ring focus-visible:-outline-offset-2 after:absolute after:inset-y-0 after:w-px after:bg-transparent after:transition-colors hover:after:bg-border data-dragging:after:w-0.5 data-dragging:after:bg-brand motion-reduce:after:transition-none'
+  'absolute inset-y-0 z-sticky w-2 cursor-col-resize touch-none select-none focus-ring focus-visible:-outline-offset-2 after:absolute after:inset-y-0 after:w-px after:bg-transparent after:transition-colors hover:after:bg-border data-dragging:after:w-0.5 data-dragging:after:bg-brand motion-reduce:after:transition-none'
 
 const EDGE_CLASS = {
   start: `${HANDLE_CLASS} start-0 after:start-0`,
   // Centred on the column's hairline, so the list's own scrollbar stays clear of the hit area.
   end: `${HANDLE_CLASS} -end-1 after:start-1`,
   // A drawer's top edge: the same hairline turned a quarter, on a bar 8px tall that rows are never under.
-  top: 'absolute inset-x-0 top-0 z-10 h-2 cursor-row-resize touch-none select-none focus-ring focus-visible:-outline-offset-2 after:absolute after:inset-x-0 after:top-0 after:h-px after:bg-transparent after:transition-colors hover:after:bg-border data-dragging:after:h-0.5 data-dragging:after:bg-brand motion-reduce:after:transition-none',
+  top: 'absolute inset-x-0 top-0 z-sticky h-2 cursor-row-resize touch-none select-none focus-ring focus-visible:-outline-offset-2 after:absolute after:inset-x-0 after:top-0 after:h-px after:bg-transparent after:transition-colors hover:after:bg-border data-dragging:after:h-0.5 data-dragging:after:bg-brand motion-reduce:after:transition-none',
 } as const
 
 export type PanelHandleProps = {

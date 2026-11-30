@@ -105,7 +105,9 @@
   input:-webkit-autofill:focus {
     -webkit-text-fill-color: var(--basalt-ink);
     caret-color: var(--basalt-ink);
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
     box-shadow: 0 0 0 100vmax var(--basalt-field) inset;
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- holds the autofill paint for the life of the page, not a motion */
     transition: background-color 600000s 0s;
   }
 
@@ -140,8 +142,7 @@
      ONE thumb treatment drives every bar, so a page and a sidebar never read as two different
      scrollbar languages. Defined as ink %-mixes (the same idiom as the ink-6% hover tints) rather than a
      surface token: ink inverts across schemes, so one expression stays visible on both pages.
-     `--basalt-surface-hairline` is NOT usable here — it's the card-ring token (`#e5e5e5` on light),
-     which all but vanishes against the light page. */
+     The card-ring token is NOT usable here: it all but vanishes against the light page. */
   :root {
     --basalt-scrollbar-thumb: color-mix(in srgb, var(--basalt-ink) 25%, transparent);
     --basalt-scrollbar-thumb-hover: color-mix(in srgb, var(--basalt-ink) 40%, transparent);
@@ -241,9 +242,11 @@
         animation: none;
       }
       &::view-transition-old(basalt-main) {
+        /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the route swap's own timing, outside the motion scale */
         animation: basalt-route-out 120ms ease-out both;
       }
       &::view-transition-new(basalt-main) {
+        /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the route swap's own timing, outside the motion scale */
         animation: basalt-route-in 180ms ease-out both;
       }
     }
@@ -307,6 +310,7 @@
 /* One step under the box, snapped onto the scale like the SegmentedControl indicator: 2 when the box
  * leaves a 3 px step, else square. */
 :root:root .maplibregl-ctrl-attrib-button {
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- a mark's corner, below the smallest radius token */
   border-radius: round(down, min(2px, max(0px, var(--basalt-radius-ctrl) - 3px)), 2px);
 }
 

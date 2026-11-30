@@ -319,6 +319,66 @@
       "manual": true,
       "note": "the stacked track of parts is `parts` (a part's `tone` may be per row); `segments` is now the status form, one toned segment per state under a count",
       "verify": "tsc: an array is not assignable to segments"
+    },
+    {
+      "id": "table-var-table-app-row-h",
+      "kind": "renamed",
+      "from": "--table-app-row-h",
+      "to": "--basalt-table-app-row-h",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "table-var-table-app-ctl-h",
+      "kind": "renamed",
+      "from": "--table-app-ctl-h",
+      "to": "--basalt-table-app-ctl-h",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "table-var-table-row-h",
+      "kind": "renamed",
+      "from": "--table-row-h",
+      "to": "--basalt-table-row-h",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "table-var-table-row-inset",
+      "kind": "renamed",
+      "from": "--table-row-inset",
+      "to": "--basalt-table-row-inset",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "table-var-table-edge-x",
+      "kind": "renamed",
+      "from": "--table-edge-x",
+      "to": "--basalt-table-edge-x",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "table-var-row-tint",
+      "kind": "renamed",
+      "from": "--row-tint",
+      "to": "--basalt-table-row-wash",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
     }
   ],
   "tokens": {

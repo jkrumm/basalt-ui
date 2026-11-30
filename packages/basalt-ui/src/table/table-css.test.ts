@@ -65,8 +65,8 @@ describe('table.css', () => {
       expect(block).toContain("[data-phone-meta='1']")
       expect(block).toContain("[data-phone-meta='2']")
       expect(block).toContain('[data-phone-value]')
-      expect(block).toContain('var(--table-row-inset, calc(var(--spacing) * 4))')
-      expect(block).toContain('min-height: calc(var(--spacing) * 14)')
+      expect(block).toContain('var(--basalt-table-row-inset, calc(var(--basalt-space) * 4))')
+      expect(block).toContain('min-height: calc(var(--basalt-space) * 14)')
     }
   })
 
@@ -93,7 +93,9 @@ describe('table.css', () => {
   // rows and the gallery card's skipped paint (bench-view-layouts); 6,866 with the unclipped message row of an
   // empty or failed grid (Issue 3088); 6,931 with a grid table's cards at the container's width, one rule in
   // each of the four card tiers (Issue 3091); 6,959 with the three hover rules behind (hover: hover) (Issue 3206); 7,919 with the phone list row beside the fields grid; 8,005 with the inset ring of its Details door and the touch floor of a footer pick; 8,098 with the layer order stated first, so a chunk linked before the app's stylesheet keeps `basalt` above Tailwind's `base` (Issue 3231); 8,189 with an own cell's second line on one line in a virtual window (Issue 3613); 8,651 with the status grounds of a tinted cell, a toned header and an error row, a muted row, the current column and a run's group row (reach-table-types).
-  test('stays small: under 8,700 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(8700)
+  // 9,347 with every property under `--basalt-*`, spacing written on `--basalt-space` and a reason on each
+  // line the stylelint preset is waived on (Issue 3658); the waiver lines are 471 of those bytes, which a minifier drops.
+  test('stays small: under 9,400 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(9400)
   })
 })

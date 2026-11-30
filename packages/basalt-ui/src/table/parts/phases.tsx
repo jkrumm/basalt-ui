@@ -116,7 +116,7 @@ function MessageRow<T>({
         style={
           fit === undefined
             ? undefined
-            : { height: `calc(${fit}px - var(--table-row-h, var(--basalt-row-h)))` }
+            : { height: `calc(${fit}px - var(--basalt-table-row-h, var(--basalt-row-h)))` }
         }
         // A frame's body is tall (its rows' worth), so the message sits near the head, in view, not at the
         // middle of a box that can fall under the fold; a table of its own centres in its short row.

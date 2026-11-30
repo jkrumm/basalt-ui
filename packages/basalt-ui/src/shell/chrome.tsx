@@ -48,19 +48,19 @@ export function ChromeHost({
 }
 
 /**
- * Writes the two geometry properties onto the shell root: `--shell-header-h` (the grid's header
- * row) and `--chrome-lead-inset`. Inline, because the root's own classes declare `--shell-header-h`
+ * Writes the two geometry properties onto the shell root: `--basalt-shell-header-h` (the grid's header
+ * row) and `--basalt-chrome-lead-inset`. Inline, because the root's own classes declare `--basalt-shell-header-h`
  * and an inline value is the one that wins whatever layer those classes sit in. `web` removes both.
  */
 function applyChrome(root: HTMLElement | null, chrome: ShellChrome): void {
   if (root === null) return
   if (chrome === 'native-overlay') {
-    root.style.setProperty('--shell-header-h', `${NATIVE_HEADER_PX}px`)
-    root.style.setProperty('--chrome-lead-inset', `${NATIVE_LEAD_INSET_PX}px`)
+    root.style.setProperty('--basalt-shell-header-h', `${NATIVE_HEADER_PX}px`)
+    root.style.setProperty('--basalt-chrome-lead-inset', `${NATIVE_LEAD_INSET_PX}px`)
     return
   }
-  root.style.removeProperty('--shell-header-h')
-  root.style.removeProperty('--chrome-lead-inset')
+  root.style.removeProperty('--basalt-shell-header-h')
+  root.style.removeProperty('--basalt-chrome-lead-inset')
 }
 
 /** The shell root's ref callback with the chrome geometry applied after the host's own attach. */
@@ -87,7 +87,7 @@ export const NATIVE_HEADER =
 
 /** The brand zone gives the window buttons' strip its width back, keeping room for the rail toggle when collapsed. */
 export const NATIVE_BRAND =
-  'md:w-[max(calc(var(--shell-rail-w)-var(--chrome-lead-inset)),--spacing(10))]'
+  'md:w-[max(calc(var(--basalt-shell-rail-w)-var(--basalt-chrome-lead-inset)),--spacing(10))]'
 
 /** The strip at the header's lead edge that the window's own buttons cover. */
 export function Titlebar(): ReactElement {
@@ -95,7 +95,7 @@ export function Titlebar(): ReactElement {
     <span
       data-slot="shell-titlebar"
       aria-hidden="true"
-      className="h-full w-(--chrome-lead-inset) shrink-0"
+      className="h-full w-(--basalt-chrome-lead-inset) shrink-0"
     />
   )
 }
@@ -106,7 +106,7 @@ export function Titlebar(): ReactElement {
  * header content out of that strip. Outside an `AppShell` it reads `web`.
  *
  * @useWhen a component placed in the header or over its corner must clear the native window buttons
- * @neverWhen the layout can use `var(--chrome-lead-inset)` in CSS instead
+ * @neverWhen the layout can use `var(--basalt-chrome-lead-inset)` in CSS instead
  *
  * @example
  * const { leadInset } = useWindowChrome()

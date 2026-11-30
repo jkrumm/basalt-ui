@@ -60,6 +60,8 @@ export const BASALT_FAMILIES: readonly string[] = [
   'text',
   'tint',
   'tooltip',
+  'tracking',
   'warn',
   'weight',
+  'z',
 ]

@@ -205,7 +205,7 @@ layout('Table exemplar at the phone widths', () => {
         }
       })
 
-      // A fields row is as tall as its stacked cells: the row's `h-(--table-row-h)` utility sits above
+      // A fields row is as tall as its stacked cells: the row's `h-(--basalt-table-row-h)` utility sits above
       // the tier sheet, so the sheet's `height: auto` is `!important`.
       test(`${FIELDS}: every cell of a card sits inside its card`, async () => {
         const page = await open(viewport)

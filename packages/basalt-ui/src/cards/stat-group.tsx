@@ -277,7 +277,7 @@ function GroupMessage({
   return variant === 'strip' ? (
     <div
       data-slot="stat-group-message"
-      className="absolute inset-x-0 top-7 mt-px flex h-8 min-w-0 items-center px-(--card-edge) @regular:h-9"
+      className="absolute inset-x-0 top-7 mt-px flex h-8 min-w-0 items-center px-(--basalt-card-edge) @regular:h-9"
     >
       {line}
     </div>
@@ -287,7 +287,7 @@ function GroupMessage({
       className={cn(
         cardVariants({ flush: true }),
         // The cells are `mb-3` above the group's own bottom: the banner stops where their cards do.
-        'absolute inset-x-1 top-1 bottom-4 justify-center px-(--card-edge)',
+        'absolute inset-x-1 top-1 bottom-4 justify-center px-(--basalt-card-edge)',
       )}
     >
       {line}
@@ -325,7 +325,7 @@ function FlushGroup({ label, message, children }: BodyProps): ReactElement {
     <div
       data-slot="stat-group"
       data-variant="flush"
-      className="@container min-w-0 overflow-clip border-b border-border [--card-edge:var(--page-gutter,--spacing(4))]"
+      className="@container min-w-0 overflow-clip border-b border-border [--basalt-card-edge:var(--basalt-page-gutter,--spacing(4))]"
     >
       {/* The explicit role is deliberate: a `fieldset` carries form semantics and a UA border. */}
       {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}

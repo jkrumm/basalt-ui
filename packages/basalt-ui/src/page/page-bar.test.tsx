@@ -1,7 +1,7 @@
 /**
  * `PageBar`: the sticky band, in a shell and not. Ported from the 2.x suite
  * (`src/shell/page-bar.test.tsx`, 28 executed on master) to the v3 contract: one bar per `Page`, the
- * title as `h1` or breadcrumb leaf, the measured `--page-bar-h`, typed actions. Geometry is
+ * title as `h1` or breadcrumb leaf, the measured `--basalt-page-bar-h`, typed actions. Geometry is
  * `tests/layout/page-core.layout.test.ts`'s.
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
@@ -46,7 +46,7 @@ afterEach(() => {
   rect.mockRestore()
   restoreLayoutDoubles()
   document.title = ''
-  document.documentElement.style.removeProperty('--page-bar-h')
+  document.documentElement.style.removeProperty('--basalt-page-bar-h')
 })
 
 const band = (): HTMLElement | null => document.querySelector('[data-slot="page-bar"]')
@@ -73,7 +73,7 @@ describe('PageBar without a shell', () => {
       </Page>,
     )
     expect(band()?.classList.contains('sticky')).toBe(true)
-    expect(band()?.classList.contains('z-30')).toBe(true)
+    expect(band()?.classList.contains('z-bar')).toBe(true)
     expect(band()?.classList.contains('top-0')).toBe(true)
     expect(band()?.hasAttribute('data-sticky')).toBe(true)
   })
@@ -269,7 +269,9 @@ describe('PageBar without a shell', () => {
   test('renders standalone outside a Page', () => {
     render(<PageBar title="Loose" />)
     expect(screen.getByRole('heading', { level: 1, name: 'Loose' })).toBeDefined()
-    expect(document.documentElement.style.getPropertyValue('--page-bar-h')).toBe(`${HEIGHT}px`)
+    expect(document.documentElement.style.getPropertyValue('--basalt-page-bar-h')).toBe(
+      `${HEIGHT}px`,
+    )
   })
 })
 
@@ -472,13 +474,13 @@ describe('PageBar actions', () => {
 })
 
 describe('PageBar measures its height', () => {
-  test('publishes --page-bar-h on the Page element', () => {
+  test('publishes --basalt-page-bar-h on the Page element', () => {
     render(
       <Page>
         <PageBar title="Runs" />
       </Page>,
     )
-    expect(pageEl().style.getPropertyValue('--page-bar-h')).toBe(`${HEIGHT}px`)
+    expect(pageEl().style.getPropertyValue('--basalt-page-bar-h')).toBe(`${HEIGHT}px`)
   })
 
   test('a zero reading is refused', () => {
@@ -490,7 +492,7 @@ describe('PageBar measures its height', () => {
         <PageBar title="Runs" />
       </Page>,
     )
-    expect(pageEl().style.getPropertyValue('--page-bar-h')).toBe('')
+    expect(pageEl().style.getPropertyValue('--basalt-page-bar-h')).toBe('')
   })
 
   test('unmounting removes the property so the next route does not inherit it', () => {
@@ -500,14 +502,14 @@ describe('PageBar measures its height', () => {
       </Page>,
     )
     rerender(<Page />)
-    expect(pageEl().style.getPropertyValue('--page-bar-h')).toBe('')
+    expect(pageEl().style.getPropertyValue('--basalt-page-bar-h')).toBe('')
   })
 
   test('a passive effect already sees the property: it is published before first paint', () => {
     let seen = 'unset'
     function Probe() {
       useLayoutEffect(() => {
-        seen = pageEl().style.getPropertyValue('--page-bar-h')
+        seen = pageEl().style.getPropertyValue('--basalt-page-bar-h')
       }, [])
       return null
     }
@@ -530,7 +532,7 @@ describe('PageBar measures its height', () => {
           <PageBar title="Runs" controls={slotOf('Range')} />
         </Page>,
       )
-      expect(pageEl().style.getPropertyValue('--page-bar-h')).toBe(`${HEIGHT}px`)
+      expect(pageEl().style.getPropertyValue('--basalt-page-bar-h')).toBe(`${HEIGHT}px`)
     } finally {
       globalThis.ResizeObserver = saved
     }

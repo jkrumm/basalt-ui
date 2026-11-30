@@ -25,7 +25,7 @@ describe('toast guard', () => {
       toastVariants({ tone }),
     )
     expect(new Set(tones).size).toBe(5)
-    expect(toastViewportVariants()).toContain('z-60')
+    expect(toastViewportVariants()).toContain('z-toast')
     expect(requiresToast({ tone: 'bad' })).toEqual({ tone: 'bad' })
   })
 })

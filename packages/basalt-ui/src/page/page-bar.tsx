@@ -41,7 +41,7 @@ function handOffOnPlainClick(event: MouseEvent<HTMLAnchorElement>): void {
   requestMainFocus()
 }
 
-/** `Page`'s element, where `--page-bar-h` is written; the document without one. */
+/** `Page`'s element, where `--basalt-page-bar-h` is written; the document without one. */
 function publishTarget(node: HTMLElement): HTMLElement {
   return node.closest<HTMLElement>('[data-slot="page"]') ?? document.documentElement
 }
@@ -415,7 +415,7 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * path string and a `NavTarget` alike, so a click keeps the document), names the in-flow screen-reader `h1` and
  * `document.title`; the band is the work surface's first line, the controls line under the strip,
  * and `actions` end it. Without a shell `title` is the visible `h1`. A band that holds a control
- * or an action is sticky at the nearest scrollport; a band of a title alone scrolls away. It publishes its measured height as `--page-bar-h`; an empty band renders nothing. `tabs`
+ * or an action is sticky at the nearest scrollport; a band of a title alone scrolls away. It publishes its measured height as `--basalt-page-bar-h`; an empty band renders nothing. `tabs`
  * is `{ state, label, badges }` of an enum field (a tab strip bound to it; `badges` keyed by value
  * give a tab its count, `attention` and tone) or a `ControlsSlot` for custom content.
  * `actions` holds at most five entries and at most one `primary`. An `identity` (avatar, subtitle,
@@ -636,10 +636,10 @@ export function PageBar<K extends string = string, L extends string = string>({
           'flex flex-col gap-2 border-b border-border bg-surface py-2',
           // Flush with the chrome above (the page's top gutter is pulled back) and full bleed; the
           // gutter below the rule is kept, so content starts one gutter under it as on a bandless page.
-          '-mx-(--page-gutter) -mt-(--page-gutter) mb-[calc(var(--page-gutter,--spacing(4))_-_--spacing(4))] px-[max(var(--page-gutter,0px),--spacing(1))]',
-          // `Page` is an isolated stacking context, so z-30 clears the page body's z-10 and z-20 layers
+          '-mx-(--basalt-page-gutter) -mt-(--basalt-page-gutter) mb-[calc(var(--basalt-page-gutter,--spacing(4))_-_--spacing(4))] px-[max(var(--basalt-page-gutter,0px),--spacing(1))]',
+          // `Page` is an isolated stacking context, so z-bar clears the page body's z-sticky and local layers
           // (table head, event-list day rows, card menus) without reaching the shell's aside overlay.
-          sticky && 'sticky top-0 z-30',
+          sticky && 'sticky top-0 z-bar',
         )}
       >
         {/* One line at every tier: what does not fit scrolls (the tabs) or folds (filters, actions). */}
@@ -692,7 +692,7 @@ export function PageBar<K extends string = string, L extends string = string>({
         // Below the sticky band, so the band stays one line tall and the search scrolls away with the page.
         <div
           data-slot="page-bar-search-line"
-          className="@wide:hidden in-data-fill:px-[max(var(--page-gutter,0px),--spacing(1))] in-data-fill:pt-2"
+          className="@wide:hidden in-data-fill:px-[max(var(--basalt-page-gutter,0px),--spacing(1))] in-data-fill:pt-2"
         >
           <SearchBox search={search} className="w-full" />
         </div>

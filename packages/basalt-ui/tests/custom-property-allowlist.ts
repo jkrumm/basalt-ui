@@ -1,0 +1,74 @@
+/**
+ * Every custom property the package may declare or read outside `--basalt-*`: the ONE list
+ * `custom-properties.test.ts` holds the source to. A new name of the package's own takes the
+ * `--basalt-` prefix (and a `PART_VARS` row); it joins this list only as one of the three below.
+ */
+import { ARCHIFY_VARS } from '../src/css/generate'
+
+/** Tailwind theme variables and namespaces: the generated `@theme` blocks declare them. */
+export const TAILWIND_THEME: readonly RegExp[] = [
+  /^--(?:color|radius|shadow|font|text|animate|ease|transition-duration|breakpoint|container|z-index|tracking)-[a-z0-9*-]*$/,
+  /^--spacing$/,
+]
+
+/** Another library's contract: its names, which the package reads or has to set. */
+export const FOREIGN: readonly RegExp[] = [
+  // Base UI popups, accordion, collapsible and drawer.
+  /^--(?:anchor|available)-(?:width|height)$/,
+  /^--transform-origin$/,
+  /^--(?:accordion|collapsible)-panel-height$/,
+  /^--drawer-(?:snap-point-offset|swipe-movement-[xy])$/,
+  // Starlight, Expressive Code, TanStack Charts, Shiki and the Mermaid renderer.
+  /^--(?:sl|ec|ts-chart|shiki|pele)-/,
+]
+
+/** archify's `classic` theme variables: its sheet and the generator that writes it. */
+export const ARCHIFY_FILES: readonly string[] = ['src/css/archify.css', 'src/css/generate.ts']
+export const ARCHIFY_NAMES: ReadonlySet<string> = new Set(Object.keys(ARCHIFY_VARS))
+
+/**
+ * A per-instance input: one part computes it and sets it on its own element for its own classes
+ * (`--i`, the stagger index, is also the page's to set). A name a second part reads, or an app
+ * may set, is not one.
+ */
+export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
+  '--board-row',
+  '--cell',
+  '--chart-h',
+  '--dock-w',
+  '--facts-gap',
+  '--flow-h',
+  '--flow-scale',
+  '--flow-w',
+  '--flow-x',
+  '--flow-y',
+  '--grid-h',
+  '--h',
+  '--i',
+  '--page-aside-w',
+  '--page-fill-min',
+  '--panel-cards',
+  '--part',
+  '--peek-drawer-h',
+  '--peek-w',
+  '--sheet-rest-h',
+  '--site-dir',
+  '--split-max',
+  '--split-min',
+  '--split-w',
+  '--swatch',
+  '--swatch-dark',
+  '--swatch-fill',
+  '--swatch-light',
+  '--tabs-h',
+  '--textarea-pad',
+  '--textarea-rows',
+  '--tick',
+  '--w',
+  '--win-h',
+  '--win-w',
+  '--win-x',
+  '--win-y',
+  '--x',
+  '--y',
+])

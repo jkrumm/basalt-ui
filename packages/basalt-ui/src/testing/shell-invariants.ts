@@ -39,7 +39,7 @@ export type NativeGeometry = {
   dragRegions: { slot: string; value: string }[]
   /** The header's computed `app-region`. */
   headerAppRegion: string
-  /** Resolved `--chrome-lead-inset` on the root, or NaN. */
+  /** Resolved `--basalt-chrome-lead-inset` on the root, or NaN. */
   leadInset: number
   /** The strip reserved for the window's own buttons. */
   titlebar: Box | null
@@ -53,7 +53,7 @@ export type NativeGeometry = {
 export type ShellGeometry = {
   viewport: { width: number; height: number }
   document: { scrollWidth: number; scrollHeight: number; clientHeight: number }
-  /** Resolved `--shell-header-h`, or NaN where the root does not carry it. */
+  /** Resolved `--basalt-shell-header-h`, or NaN where the root does not carry it. */
   headerToken: number
   header: Box | null
   /** Where the header's row starts: the work surface's inner top when the header is its first row, else 0. */
@@ -91,7 +91,7 @@ export function measureShell(): ShellGeometry {
   let headerToken = NaN
   if (root !== null) {
     const probe = document.createElement('div')
-    probe.style.cssText = 'position:absolute;visibility:hidden;height:var(--shell-header-h)'
+    probe.style.cssText = 'position:absolute;visibility:hidden;height:var(--basalt-shell-header-h)'
     root.append(probe)
     headerToken = probe.getBoundingClientRect().height
     probe.remove()
@@ -181,7 +181,7 @@ export function measureShell(): ShellGeometry {
       leadInset:
         root === null
           ? NaN
-          : parseFloat(getComputedStyle(root).getPropertyValue('--chrome-lead-inset')),
+          : parseFloat(getComputedStyle(root).getPropertyValue('--basalt-chrome-lead-inset')),
       titlebar: box(titlebar),
       leadContentLeft: next === null ? null : next.getBoundingClientRect().left,
       interactive: [...header.querySelectorAll('button, a[href], input, select, textarea')]
@@ -237,7 +237,7 @@ export function judgeShell(g: ShellGeometry, tolerance = 1): string[] {
     const height = g.header.bottom - g.header.top
     if (!near(height, g.headerToken)) {
       broken.push(
-        `header height ${round(height)} is not the --shell-header-h token ${g.headerToken}`,
+        `header height ${round(height)} is not the --basalt-shell-header-h token ${g.headerToken}`,
       )
     }
     if (!near(g.header.top, g.headerHome)) {
@@ -338,7 +338,7 @@ export function judgeNative(g: ShellGeometry, tolerance = 1): string[] {
     broken.push(`native header height ${round(height)} is not ${NATIVE_HEADER_PX}`)
   }
   if (!(native.leadInset >= NATIVE_LEAD_INSET_PX - tolerance)) {
-    broken.push(`--chrome-lead-inset ${native.leadInset} is under ${NATIVE_LEAD_INSET_PX}`)
+    broken.push(`--basalt-chrome-lead-inset ${native.leadInset} is under ${NATIVE_LEAD_INSET_PX}`)
   }
   const strip = native.titlebar
   if (strip !== null && strip.right - header.left < NATIVE_LEAD_INSET_PX - tolerance) {
@@ -403,7 +403,7 @@ async function stableReading(page: ShellInvariantsPage): Promise<ShellGeometry> 
 /**
  * Asserts the frame's geometry rules in each requested rail state at the page's current viewport:
  * footer rows inside the rail with a bottom inset of at least its horizontal padding, on the nav's
- * row height and pitch; nav rows evenly spaced within a section; one header height equal to `--shell-header-h`; nothing clipped or past the window;
+ * row height and pitch; nav rows evenly spaced within a section; one header height equal to `--basalt-shell-header-h`; nothing clipped or past the window;
  * the document never scrolling. On a phone the rail is absent and the tab bar stands in. The `native`
  * state also holds the window chrome: a 52 px header whose first 80 px stay free, one deep drag
  * region on the header alone and every control in it `no-drag`. Throws one error listing every

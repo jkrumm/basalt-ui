@@ -40,9 +40,9 @@ describe('Legend', () => {
       '[data-basalt-chart-legend]',
     )
     expect(row?.style.getPropertyValue('--basalt-hit-gap-block')).toBe(
-      'var(--bc-legend-row-gap, 4px)',
+      'var(--basalt-chart-legend-row-gap, 4px)',
     )
-    expect(row?.style.rowGap).toBe('var(--bc-legend-row-gap, 4px)')
+    expect(row?.style.rowGap).toBe('var(--basalt-chart-legend-row-gap, 4px)')
   })
 
   test('a failed entry reads unavailable, a healthy one reads nothing extra', () => {

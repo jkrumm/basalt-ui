@@ -203,8 +203,8 @@ describe('GroupRow', () => {
     const { container } = render(<Subject />)
     const group = groupRows(container)[0]
     const row = container.querySelector('tbody tr:not([data-group])')
-    expect(group?.className).toContain('h-(--table-row-h)')
-    expect(row?.className).toContain('h-(--table-row-h)')
+    expect(group?.className).toContain('h-(--basalt-table-row-h)')
+    expect(row?.className).toContain('h-(--basalt-table-row-h)')
     expect(group?.querySelector('[data-slot="table-group"]')?.className).toContain(
       'whitespace-nowrap',
     )

@@ -325,7 +325,7 @@ function PeekSheet({
 
 /**
  * Keeps the foot of main clear of a panel lying over it: its height (plus `gap`, the room it floats
- * above the edge) as `--shell-drawer-h` on the surface, which `ShellMain` pads its scrollport by, so
+ * above the edge) as `--basalt-shell-drawer-h` on the surface, which `ShellMain` pads its scrollport by, so
  * the last row scrolls above the panel.
  */
 function DrawerReserve({
@@ -341,13 +341,13 @@ function DrawerReserve({
     const el = panel.current
     if (el === null) return undefined
     const write = (): void =>
-      surface.style.setProperty('--shell-drawer-h', `${el.offsetHeight + gap}px`)
+      surface.style.setProperty('--basalt-shell-drawer-h', `${el.offsetHeight + gap}px`)
     write()
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(write)
     observer?.observe(el)
     return () => {
       observer?.disconnect()
-      surface.style.removeProperty('--shell-drawer-h')
+      surface.style.removeProperty('--basalt-shell-drawer-h')
     }
   }, [surface, panel, gap])
   return null
@@ -501,7 +501,7 @@ function PeekPanel({
         // The surface is a grid: an absolute child placed on its main and aside tracks is sized by them.
         style={{ gridColumn: 'main-start / aside-end', gridRow: 'main' }}
         className={cn(
-          'absolute inset-0 z-30 m-0 flex h-auto max-h-none w-auto max-w-none flex-col border-0 bg-card p-0 text-foreground outline-none',
+          'absolute inset-0 z-panel m-0 flex h-auto max-h-none w-auto max-w-none flex-col border-0 bg-card p-0 text-foreground outline-none',
           'transition-opacity duration-slow ease-standard starting:opacity-0 motion-reduce:transition-none',
         )}
       >
@@ -531,7 +531,7 @@ function PeekPanel({
         onKeyDown={keys}
         style={drawerStyle}
         className={cn(
-          'absolute inset-x-0 bottom-0 z-30 m-0 flex h-(--peek-drawer-h) max-h-full w-auto max-w-none min-w-0 flex-col border-0 border-t border-border bg-popover p-0 text-popover-foreground shadow-overlay outline-none',
+          'absolute inset-x-0 bottom-0 z-panel m-0 flex h-(--peek-drawer-h) max-h-full w-auto max-w-none min-w-0 flex-col border-0 border-t border-border bg-popover p-0 text-popover-foreground shadow-overlay outline-none',
           'transition-[translate,opacity] duration-slow ease-standard starting:translate-y-8 starting:opacity-0 motion-reduce:transition-none',
         )}
       >
@@ -567,7 +567,7 @@ function PeekPanel({
         // Placed against main's track: the bottom end corner of the content area, clear of the aside.
         style={{ gridColumn: 'main-start / main-end', gridRow: 'main' }}
         className={cn(
-          'absolute start-auto end-3 top-auto bottom-3 z-30 m-0 flex h-auto max-h-[min(60%,calc(100%-6rem))] w-104 max-w-[calc(100%-1.5rem)] min-w-0 flex-col overflow-hidden rounded-card border border-border bg-popover p-0 text-popover-foreground shadow-overlay outline-none',
+          'absolute start-auto end-3 top-auto bottom-3 z-panel m-0 flex h-auto max-h-[min(60%,calc(100%-6rem))] w-104 max-w-[calc(100%-1.5rem)] min-w-0 flex-col overflow-hidden rounded-card border border-border bg-popover p-0 text-popover-foreground shadow-overlay outline-none',
           'transition-[translate,opacity] duration-slow ease-standard starting:translate-y-4 starting:opacity-0 motion-reduce:transition-none',
         )}
       >
@@ -604,7 +604,7 @@ function PeekPanel({
         // dialog's own `inset-inline-start: 0` must give way to the end edge. It meets the surface's end
         // edge, whose corners clip it, and draws a hairline and a shadow on its free side.
         shelled
-          ? 'absolute inset-y-0 start-auto end-0 z-30 border-s border-border shadow-overlay'
+          ? 'absolute inset-y-0 start-auto end-0 z-panel border-s border-border shadow-overlay'
           : 'max-w-full',
       )}
     >

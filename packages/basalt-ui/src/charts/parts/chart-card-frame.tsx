@@ -20,7 +20,7 @@ export { formatValue } from '../../core/frame-figure'
 
 /** The card surface (`cardVariants({ flush: true })` of `ui/card`, which this closure cannot import). */
 export const SURFACE =
-  'flex flex-col overflow-clip rounded-card bg-card p-0 text-foreground shadow-card data-popup-open:bg-accent [--card-edge:1rem] @max-regular:[--card-edge:0.75rem] [--card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--inset-x:calc(var(--card-edge)_-_var(--card-gutter))] [--region-x:var(--inset-x)]'
+  'flex flex-col overflow-clip rounded-card bg-card p-0 text-foreground shadow-card data-popup-open:bg-accent [--basalt-card-edge:1rem] @max-regular:[--basalt-card-edge:0.75rem] [--basalt-card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--basalt-card-inset-x:calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] [--basalt-card-region-x:var(--basalt-card-inset-x)]'
 
 const ACTION =
   'relative inline-flex h-6 items-center rounded-ctrl bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'
@@ -55,7 +55,7 @@ function ErrorArm({
     <div
       role="alert"
       data-phase={caught ? 'error' : undefined}
-      className="flex h-full min-h-24 flex-col items-center justify-center gap-2 px-(--card-edge) py-3 text-center"
+      className="flex h-full min-h-24 flex-col items-center justify-center gap-2 px-(--basalt-card-edge) py-3 text-center"
     >
       <p className="text-sm text-foreground">
         {kind === undefined && title?.trim()
@@ -78,7 +78,7 @@ function OfflineArm(): ReactElement {
   return (
     <output
       data-slot="chart-offline"
-      className="flex h-full min-h-24 flex-col items-center justify-center px-(--card-edge) py-3 text-center"
+      className="flex h-full min-h-24 flex-col items-center justify-center px-(--basalt-card-edge) py-3 text-center"
     >
       <OfflineLine />
     </output>
@@ -88,7 +88,7 @@ function OfflineArm(): ReactElement {
 function EmptyArm({ empty }: { empty: Empty }): ReactElement {
   const { cause, action, filtered } = empty
   return (
-    <div className="flex h-full min-h-24 flex-col items-center justify-center gap-2 px-(--card-edge) py-3 text-center">
+    <div className="flex h-full min-h-24 flex-col items-center justify-center gap-2 px-(--basalt-card-edge) py-3 text-center">
       <p className="text-sm text-muted-foreground">{cause}</p>
       {filtered !== undefined ? (
         <button type="button" className={ACTION} onClick={filtered.reset}>

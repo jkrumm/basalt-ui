@@ -288,7 +288,7 @@ export function DataRow<T>({
         'aria-posinset': tree.posInSet,
         ...(tree.parent && { 'aria-expanded': tree.open }),
         'data-level': String(tree.level),
-        style: { '--table-level': tree.level } as CSSProperties,
+        style: { '--basalt-table-level': tree.level } as CSSProperties,
         ...(tree.context && { 'data-context': '' }),
       })}
       {...rowProps}

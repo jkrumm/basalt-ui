@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { BASALT } from '../../tokens'
+import { PART_VARS } from '../../tokens/part-vars'
 import { CHART_ENGINE_VARS, CHART_THEME, CV, CV_STATUS } from './theme'
 
 /** The chart layer paints with the v3 sheet alone: every `--basalt-*` it reads is one `tokens.css` defines. */
@@ -10,6 +11,9 @@ const SHEET = readFileSync(join(CHARTS, '..', 'css', 'tokens.css'), 'utf8')
 const DEFINED = new Set(SHEET.match(/--basalt-[a-z0-9-]+(?=\s*:)/g))
 /** Set by a chart file itself on the element that reads it (`legend.tsx`), with a fallback at the read. */
 const LOCAL = new Set([
+  // A part's own names and override hooks, and `--basalt-chart-` where a comment names the family.
+  ...PART_VARS,
+  '--basalt-chart-',
   '--basalt-hit-gap',
   '--basalt-hit-gap-block',
   // Override hooks that were `--basalt-*` before the token rename: a host sets them, every read carries

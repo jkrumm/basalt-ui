@@ -259,7 +259,7 @@ describe('the grid look', () => {
     expect(headers(container)).toEqual(['Payee', 'Note', 'Amount (EUR)', 'State'])
     const note = container.querySelector<HTMLElement>('tbody tr:first-child td:nth-child(2)')
     expect(note?.getAttribute('data-pin')).toBe('start')
-    expect(note?.style.getPropertyValue('--table-pin-at')).toMatch(/^\d+px$/)
+    expect(note?.style.getPropertyValue('--basalt-table-pin-at')).toMatch(/^\d+px$/)
     expect(model().pinnedOf('note')).toBe(true)
   })
 
