@@ -1173,6 +1173,266 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "note": "the values stay 'reading' | 'grid'; tableVariants takes variant too"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-package",
+      "since": "next",
+      "kind": "rewrite",
+      "from": "@tabler/icons-react",
+      "to": "lucide-react",
+      "example": {
+        "before": "import { IconHeart } from '@tabler/icons-react'\n<IconHeart size={18} stroke={2} />",
+        "after": "import { Heart } from 'lucide-react'\n<Heart size={18} strokeWidth={2} />"
+      },
+      "verify": "tsc, then no @tabler/icons-react import is left",
+      "note": "basalt-ui 3.x draws lucide-react, and an icon prop takes the component (`icon={Heart}`). Rename each name by its icon-<name> row; a name with no row is looked up on lucide.dev. Props differ: tabler `stroke` is the line width and is `strokeWidth` here (lucide reads `stroke` as the colour). Mount `<LucideProvider size={16} strokeWidth={1.5} absoluteStrokeWidth>` once at the React root and drop the size and width the app repeats. The tabler `Icon` type is `LucideIcon`. Remove @tabler/icons-react once nothing imports it"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconAlertTriangle",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconAlertTriangle",
+      "to": "lucide-react#TriangleAlert"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconBook2",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconBook2",
+      "to": "lucide-react#Book"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconBookmark",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconBookmark",
+      "to": "lucide-react#Bookmark"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconBookmarkFilled",
+      "since": "next",
+      "kind": "replace",
+      "from": "@tabler/icons-react#IconBookmarkFilled",
+      "to": "lucide-react#Bookmark",
+      "note": "lucide ships outline glyphs only: draw <Bookmark fill=\"currentColor\" /> for the filled form"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconChartBar",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconChartBar",
+      "to": "lucide-react#ChartColumn"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconCheck",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconCheck",
+      "to": "lucide-react#Check"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconChevronLeft",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconChevronLeft",
+      "to": "lucide-react#ChevronLeft"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconChevronRight",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconChevronRight",
+      "to": "lucide-react#ChevronRight"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconCloudDownload",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconCloudDownload",
+      "to": "lucide-react#CloudDownload"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconHeart",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconHeart",
+      "to": "lucide-react#Heart"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconHeartFilled",
+      "since": "next",
+      "kind": "replace",
+      "from": "@tabler/icons-react#IconHeartFilled",
+      "to": "lucide-react#Heart",
+      "note": "lucide ships outline glyphs only: draw <Heart fill=\"currentColor\" /> for the filled form"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconHome2",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconHome2",
+      "to": "lucide-react#House"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconInfoCircle",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconInfoCircle",
+      "to": "lucide-react#Info"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconLock",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconLock",
+      "to": "lucide-react#Lock"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconNotebook",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconNotebook",
+      "to": "lucide-react#Notebook"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconPlayerPause",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconPlayerPause",
+      "to": "lucide-react#Pause"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconPlayerPlay",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconPlayerPlay",
+      "to": "lucide-react#Play"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconRepeat",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconRepeat",
+      "to": "lucide-react#Repeat"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconSchool",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconSchool",
+      "to": "lucide-react#School"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconSettings",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconSettings",
+      "to": "lucide-react#Settings"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "icon-IconX",
+      "since": "next",
+      "kind": "renamed",
+      "from": "@tabler/icons-react#IconX",
+      "to": "lucide-react#X"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "mantine-var-any",
+      "since": "next",
+      "kind": "map",
+      "from": "--mantine-",
+      "to": "a --basalt-* token or a Tailwind class",
+      "note": "no --mantine-* variable exists in 3.x: a leftover one resolves to nothing, with no error anywhere. The common names have their own row; map any other by what it draws, against the generated tokens.css"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "mantine-var-font-family-monospace",
+      "since": "next",
+      "kind": "map",
+      "from": "--mantine-font-family-monospace",
+      "to": "var(--basalt-font-mono), or the font-mono class"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "mantine-var-spacing-xs",
+      "since": "next",
+      "kind": "map",
+      "from": "--mantine-spacing-xs",
+      "to": "calc(var(--basalt-space) * 2)",
+      "note": "8 px on both sides; in a class it is the step 2 (gap-2, p-2)"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "mantine-var-radius-sm",
+      "since": "next",
+      "kind": "map",
+      "from": "--mantine-radius-sm",
+      "to": "var(--basalt-radius-chip), or the rounded-chip class",
+      "note": "4 px becomes 5 px"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "mantine-var-font-size-xl",
+      "since": "next",
+      "kind": "map",
+      "from": "--mantine-font-size-xl",
+      "to": "var(--basalt-text-lg), or the text-lg class",
+      "note": "18 px on both sides: map by pixels, not by name"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "mantine-var-color-yellow-5",
+      "since": "next",
+      "kind": "map",
+      "from": "--mantine-color-yellow-5",
+      "to": "var(--basalt-warn) where it marks a state; a data color is a `{ hue: 'yellow' }` series entry in basalt.tokens.ts"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "mantine-var-color-text",
+      "since": "next",
+      "kind": "map",
+      "from": "--mantine-color-text",
+      "to": "var(--basalt-ink), or the text-foreground class"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "mantine-var-color-dimmed",
+      "since": "next",
+      "kind": "map",
+      "from": "--mantine-color-dimmed",
+      "to": "var(--basalt-ink-muted), or the text-muted-foreground class"
+    },
+    {
+      "profiles": ["bridge", "parts", "app"],
+      "id": "mantine-var-color-body",
+      "since": "next",
+      "kind": "map",
+      "from": "--mantine-color-body",
+      "to": "var(--basalt-canvas), or the bg-background class"
     }
   ],
   "tokens": {

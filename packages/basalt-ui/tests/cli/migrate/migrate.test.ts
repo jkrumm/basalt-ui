@@ -164,6 +164,46 @@ describe('row selection by import census', () => {
   })
 })
 
+describe('the 2.x libraries a row names', () => {
+  const rows = [
+    { id: 'm-text', kind: 'rewrite', from: '@mantine/core#Text' },
+    { id: 'i-pack', kind: 'rewrite', from: '@tabler/icons-react' },
+    { id: 'i-heart', kind: 'renamed', from: '@tabler/icons-react#IconHeart' },
+    { id: 'i-x', kind: 'renamed', from: '@tabler/icons-react#IconX' },
+  ]
+  const app = (): string =>
+    tree(tmp(), {
+      'a.tsx':
+        "import { Text } from '@mantine/core'\nimport { IconHeart, IconNoRow } from '@tabler/icons-react'\n",
+    })
+
+  it('prints a row for the imported name, and none for a name the app does not take', () => {
+    const { report } = json(app(), pkgWith({ 'areas/ui.json': rowsFile({ rows }) }), FLAGS)
+    expect(report.rows.map((r) => r.id)).toEqual(['m-text', 'i-pack', 'i-heart'])
+    // Another library's name with no row is its own business.
+    expect(report.unmapped).toEqual([])
+  })
+
+  it('prints an any-component row for every import, and an either-or row for either name', () => {
+    const shared = [
+      { id: 'any', kind: 'rewrite', from: '@mantine/core#*.data' },
+      { id: 'any-either', kind: 'map', from: '@mantine/core#*.fullWidth | w' },
+      { id: 'either', kind: 'rewrite', from: '@mantine/core#Button.size | ActionIcon.size' },
+      { id: 'neither', kind: 'rewrite', from: '@mantine/core#Select.size | Chip.size' },
+      { id: 'other-module', kind: 'map', from: '@mantine/dates#*.data' },
+    ]
+    const tree2 = tree(tmp(), { 'a.tsx': "import { ActionIcon, Text } from '@mantine/core'\n" })
+    const { report } = json(tree2, pkgWith({ 'areas/ui.json': rowsFile({ rows: shared }) }), FLAGS)
+    expect(report.rows.map((r) => r.id)).toEqual(['any', 'any-either', 'either'])
+    expect(report.rows[2]?.at).toEqual(['a.tsx:1'])
+  })
+
+  it('never fails --check on them: their own types gate the port', () => {
+    const pkg = pkgWith({ 'areas/ui.json': rowsFile({ rows }) })
+    expect(capture(() => migrate([...FLAGS, '--check'], app(), pkg)).code).toBe(0)
+  })
+})
+
 describe('unmapped', () => {
   it('lists an imported symbol with no row under unmapped in --json', () => {
     const pkg = pkgWith({ 'areas/ui.json': rowsFile({ rows: [REMOVED] }) })

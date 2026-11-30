@@ -11,7 +11,7 @@
  */
 import { parseArgs } from 'node:util'
 
-import { findText, takeCensus } from './census'
+import { CENSUSED_MODULE, findText, takeCensus } from './census'
 import type { Census } from './census'
 import { PROFILES, inRange, loadMigrationFiles, newerFiles, parseVersion } from './rows'
 import type {
@@ -85,6 +85,8 @@ export interface MigrateReport {
   failures: Failure[]
 }
 
+const isBasalt = (key: string): boolean => /^basalt-ui(?:[/#]|$)/.test(key)
+
 function rowApplies(profile: Profile, profiles: readonly string[] | undefined): boolean {
   return profiles === undefined || profiles.includes(profile)
 }
@@ -108,19 +110,30 @@ function memberStillUsed(census: Census, key: string, member: string, kind: stri
   return false
 }
 
+/**
+ * Where an app takes what another library's row names: `A`, `A.prop`, `A.p | B.p` (either one), or
+ * `*.prop` (any import of the module, since the census cannot say which component takes the prop).
+ */
+function subjectPlaces(census: Census, module: string, symbol: string): string[] {
+  const names = symbol.split(' | ').map((subject) => subject.split('.')[0] ?? '')
+  if (names.includes('*')) return census.modules.get(module) ?? []
+  return [...new Set(names.flatMap((name) => census.symbols.get(`${module}#${name}`) ?? []))]
+}
+
 /** Where the app uses the row's symbol, and whether that is a removed thing still in use. */
 function matchRow(row: MigrationRow, census: Census): { at: string[]; removed: boolean } {
   const hash = row.from.indexOf('#')
   const module = hash < 0 ? row.from : row.from.slice(0, hash)
-  if (module !== 'basalt-ui' && !module.startsWith('basalt-ui/')) {
-    return { at: findText(census, row.from), removed: false }
-  }
+  if (!CENSUSED_MODULE.test(module)) return { at: findText(census, row.from), removed: false }
+  // Only a basalt-ui name still imported fails `--check`: another library's own types gate it.
+  const basalt = isBasalt(module)
   if (hash < 0) {
     const at = census.modules.get(module) ?? []
-    return { at, removed: REMOVING.has(row.kind) && at.length > 0 }
+    return { at, removed: basalt && REMOVING.has(row.kind) && at.length > 0 }
   }
   const symbol = row.from.slice(hash + 1)
   const dot = symbol.indexOf('.')
+  if (!basalt) return { at: subjectPlaces(census, module, symbol), removed: false }
   const key = `${module}#${dot < 0 ? symbol : symbol.slice(0, dot)}`
   const at = census.symbols.get(key) ?? []
   if (at.length === 0) return { at, removed: false }
@@ -219,7 +232,7 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
   }
 
   const unmapped = [...census.symbols]
-    .filter(([key]) => !mapped(key, knownRows))
+    .filter(([key]) => isBasalt(key) && !mapped(key, knownRows))
     .map(([symbol, at]) => ({ symbol, at }))
     .toSorted((a, b) => a.symbol.localeCompare(b.symbol))
 
