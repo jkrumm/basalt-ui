@@ -31,10 +31,14 @@ believing it was on 1.22.0. `init` and `sync` render every seeded script, CI ste
 resolved local bin for this reason (`BASALT_BIN` overrides it). `basalt-ui --version` is the
 one-second check.
 
-The editor hook is `.basalt/hook.mjs` (`basalt-ui lint --hook`), placed and registered in
-`.claude/settings.json` by `sync` (which `init` runs), so the agent's off-law edits are caught as it
-writes. When the bin cannot run, the shim blocks only an edit under a declared root, `.basalt/` or
-`.claude/`. The CLI runs under Node 22.18+ (type stripping loads the `.ts` series file) and Bun; keep every CLI path on `node:` built-ins (the
+The agent layer is placed per harness (`src/cli/harness.ts`, manifest key `harnesses`): one source,
+a directory per harness that reads it, every placed file in the digest ledger; `remove` runs the ledger
+backwards. Frozen are the names, the block markers and the hook protocol (`docs/v3/CONTRACT.md` section 7),
+never a directory. The editor hook is `.basalt/hook.mjs` (`basalt-ui lint --hook`), registered by `sync` in
+each harness that runs a shell hook (`.claude/settings.json`, `.codex/hooks.json`; none with `"hook": false`),
+so the agent's off-law edits are caught as it writes. It fails open: a shim or bin that cannot run allows the
+edit and prints one line, so a broken release never stops every edit; the gate (`lint`, `sync --check`)
+still holds. `scripts/pack-agents.sh` runs a frozen copy of the 3.0 shim against every new bin. The CLI runs under Node 22.18+ (type stripping loads the `.ts` series file) and Bun; keep every CLI path on `node:` built-ins (the
 Node-only CI job runs `init`, `sync`, `doctor` and `lint` with no Bun on PATH).
 
 **The escape hatch is `// oxlint-disable-next-line basalt/<rule-id> -- <why>`**, scoped to that one rule
