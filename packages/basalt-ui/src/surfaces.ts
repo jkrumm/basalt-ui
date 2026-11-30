@@ -254,7 +254,8 @@ export const SURFACES = {
     ],
     description:
       'The control tier (docs/v3/concepts/controls-url-state.md). Exports: `FilterSet` (a list of `spec(...)`s as one nowrap row of pills, a measured +N fold and the mobile Filters (n) sheet), `ViewTabs` bound to a control handle, `ControlView`, `ControlHome`, `filterSlot`, `spec`, and the v3 forms `FormField`/`FormRow`/`FormFooter`/`useFormDraft`/`toSubmitErrors`. The home picks the presentation (pill, row, inline), never a prop. Every control owns its own desktop/mobile swap in CSS and resolves with only its own peers.',
-    optionalPeers: ['@base-ui/react'],
+    // react-day-picker: DateStepper's calendar, loaded on the first open but resolved by the bundler.
+    optionalPeers: ['@base-ui/react', 'react-day-picker'],
     globs: {
       shipped: [],
       repo: ['packages/basalt-ui/src/controls/**'],
@@ -308,7 +309,8 @@ export const SURFACES = {
     layer: 'ui',
     description:
       'v3 card composites — StatCard, StatGroup, BarList, EventList, RowList, RelationshipCard, StepRail, ChainView, Board, FlowCanvas, FlowChecklist, useFlow',
-    optionalPeers: ['@base-ui/react'],
+    // react-day-picker: Schedule's DateStepper calendar, loaded on the first open.
+    optionalPeers: ['@base-ui/react', 'react-day-picker'],
     globs: { shipped: [], repo: ['packages/basalt-ui/src/cards/**'] },
     forbiddenImports: [],
   },

@@ -33,7 +33,7 @@ function NameForm({
         <form.AppField name="name" validators={{ onDynamic: required }}>
           {(f) => (
             <f.FormField label="Name" required>
-              <Input />
+              {(bind) => <Input {...bind} />}
             </f.FormField>
           )}
         </form.AppField>

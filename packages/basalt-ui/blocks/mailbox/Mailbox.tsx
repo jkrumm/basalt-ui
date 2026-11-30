@@ -186,14 +186,14 @@ function ComposeForm({
             <form.AppField name="to" validators={{ onBlur: Values.shape.to }}>
               {(f) => (
                 <f.FormField label="To" required>
-                  <Input type="email" multiple autoComplete="email" />
+                  {(bind) => <Input {...bind} type="email" multiple autoComplete="email" />}
                 </f.FormField>
               )}
             </form.AppField>
             <form.AppField name="cc">
               {(f) => (
                 <f.FormField label="Cc">
-                  <Input type="email" multiple autoComplete="email" />
+                  {(bind) => <Input {...bind} type="email" multiple autoComplete="email" />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -201,7 +201,7 @@ function ComposeForm({
           <form.AppField name="subject" validators={{ onBlur: Values.shape.subject }}>
             {(f) => (
               <f.FormField label="Subject" required>
-                <Input autoComplete="off" />
+                {(bind) => <Input {...bind} autoComplete="off" />}
               </f.FormField>
             )}
           </form.AppField>

@@ -1,6 +1,8 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
+import { LeaveGuardContext, createLeaveGuard } from '../core/leave-guard'
 import { Dialog, DialogContent } from '../ui/dialog'
+import { LeaveConfirm } from '../ui/leave-confirm'
 import { Sheet, SheetContent } from '../ui/sheet'
 import { overlayStoreOf } from './define-overlays'
 import type {
@@ -27,9 +29,10 @@ function Overlay({
   entry: OverlayEntry
   store: OverlayStore
 }): ReactElement | null {
+  const [guard] = useState(createLeaveGuard)
   const spec = store.specs[entry.key]
   if (spec === undefined) return null
-  const api = { close: () => store.dismiss(entry.id) }
+  const api = { close: () => guard.request(() => store.dismiss(entry.id)) }
   const body = (spec.render as (props: unknown, api: { close: () => void }) => ReactElement)(
     entry.props,
     api,
@@ -40,34 +43,37 @@ function Overlay({
   const onOpenChangeComplete = (open: boolean): void => {
     if (!open) store.remove(entry.id)
   }
-  if (spec.present === 'sheet') {
-    return (
-      <Sheet
-        open={entry.open}
-        onOpenChange={onOpenChange}
-        onOpenChangeComplete={onOpenChangeComplete}
-      >
-        <SheetContent title={spec.title}>{body}</SheetContent>
-      </Sheet>
-    )
-  }
+  // The entry owns the guard its body's forms hold, so `api.close()` asks like Escape does.
   return (
-    <Dialog
-      open={entry.open}
-      onOpenChange={onOpenChange}
-      onOpenChangeComplete={onOpenChangeComplete}
-    >
-      <DialogContent
-        title={spec.title}
-        {...(spec.description !== undefined && {
-          description: spec.description,
-        })}
-        {...(spec.size !== undefined && { size: spec.size })}
-        {...(spec.split === true && { split: true })}
-      >
-        {body}
-      </DialogContent>
-    </Dialog>
+    <LeaveGuardContext value={guard}>
+      {spec.present === 'sheet' ? (
+        <Sheet
+          open={entry.open}
+          onOpenChange={onOpenChange}
+          onOpenChangeComplete={onOpenChangeComplete}
+        >
+          <SheetContent title={spec.title}>{body}</SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog
+          open={entry.open}
+          onOpenChange={onOpenChange}
+          onOpenChangeComplete={onOpenChangeComplete}
+        >
+          <DialogContent
+            title={spec.title}
+            {...(spec.description !== undefined && {
+              description: spec.description,
+            })}
+            {...(spec.size !== undefined && { size: spec.size })}
+            {...(spec.split === true && { split: true })}
+          >
+            {body}
+          </DialogContent>
+        </Dialog>
+      )}
+      <LeaveConfirm guard={guard} />
+    </LeaveGuardContext>
   )
 }
 

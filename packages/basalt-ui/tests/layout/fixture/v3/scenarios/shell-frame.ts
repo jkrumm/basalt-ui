@@ -41,6 +41,12 @@ export type ShellFrameSpec = FixtureSpec & {
           /** The sheet's `snapPoints`. */
           snapPoints?: readonly ('half' | 'full')[]
         }
+    /**
+     * Mounts one open panel around a basalt form (`field-guard`, a Save footer) that closing must ask
+     * about: `peek` (in the `present` presentation), `sheet`, `dock`, `dialog`, or an `OverlayHost`
+     * entry as a `dialog` or a `sheet`. Closing it unmounts the panel.
+     */
+    guard?: 'peek' | 'sheet' | 'dock' | 'dialog' | 'overlay-dialog' | 'overlay-sheet'
     /** A text field (`field-page`) in the page body, under the table. */
     pageField?: boolean
     /**

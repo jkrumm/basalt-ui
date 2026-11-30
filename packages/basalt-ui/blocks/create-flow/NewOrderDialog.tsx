@@ -1,4 +1,5 @@
 import { useFormat } from 'basalt-ui'
+import type { CalendarDate } from 'basalt-ui'
 import { WizardDialog } from 'basalt-ui/controls'
 import { useAppForm } from 'basalt-ui/form'
 import { Facts } from 'basalt-ui/page'
@@ -17,13 +18,21 @@ import type { Part, Supplier } from './model'
 
 const DAY = 86_400_000
 
+/** A calendar day as `YYYY-MM-DD`: the value `DatePicker` binds. */
+const DAY_TEXT = /^\d{4}-\d{2}-\d{2}$/
+
 const Values = z.object({
   supplierId: z.string().min(1, 'Pick a supplier.'),
   reference: z.string().trim().max(40, 'Keep the reference under 40 characters.'),
   part: z.string().min(1, 'Pick the part to order.'),
   quantity: z.number().int().min(1, 'Order at least one.').nullable(),
   warehouse: z.enum(['main', 'line-2', 'quarantine']),
-  due: z.string().min(1, 'Pick the day it is due.').nullable(),
+  due: z
+    .custom<CalendarDate>(
+      (v) => typeof v === 'string' && DAY_TEXT.test(v),
+      'Pick the day it is due.',
+    )
+    .nullable(),
 })
 type Values = z.infer<typeof Values>
 
@@ -39,8 +48,8 @@ const lineStep = (parts: readonly Part[]) =>
   )
 const DELIVERY_STEP = Values.pick({ warehouse: true, due: true }).refine((v) => v.due !== null)
 
-const dayAfter = (now: number, days: number): string =>
-  new Date(now + days * DAY).toISOString().slice(0, 10)
+const dayAfter = (now: number, days: number): CalendarDate =>
+  new Date(now + days * DAY).toISOString().slice(0, 10) as CalendarDate
 
 /** The order as it takes shape: every line follows the form. */
 function OrderPreview({
@@ -144,17 +153,20 @@ export function NewOrderDialog({
           <form.AppField name="supplierId" validators={{ onBlur: Values.shape.supplierId }}>
             {(f) => (
               <f.FormField label="Supplier" required>
-                <Select
-                  aria-label="Supplier"
-                  options={suppliers.map((s) => ({ value: s.id, label: s.name }))}
-                />
+                {(bind) => (
+                  <Select
+                    {...bind}
+                    aria-label="Supplier"
+                    options={suppliers.map((s) => ({ value: s.id, label: s.name }))}
+                  />
+                )}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="reference" validators={{ onBlur: Values.shape.reference }}>
             {(f) => (
               <f.FormField label="Reference" description="Optional, up to 40 characters.">
-                <Input autoComplete="off" />
+                {(bind) => <Input {...bind} autoComplete="off" />}
               </f.FormField>
             )}
           </form.AppField>
@@ -177,22 +189,25 @@ export function NewOrderDialog({
               <form.AppField name="part" validators={{ onBlur: Values.shape.part }}>
                 {(f) => (
                   <f.FormField label="Part" description="Parts this supplier delivers." required>
-                    <Select
-                      aria-label="Part"
-                      options={parts
-                        .filter((p) => p.supplierId === supplierId)
-                        .map((p) => ({
-                          value: p.id,
-                          label: `${p.sku}, ${p.name}`,
-                        }))}
-                    />
+                    {(bind) => (
+                      <Select
+                        {...bind}
+                        aria-label="Part"
+                        options={parts
+                          .filter((p) => p.supplierId === supplierId)
+                          .map((p) => ({
+                            value: p.id,
+                            label: `${p.sku}, ${p.name}`,
+                          }))}
+                      />
+                    )}
                   </f.FormField>
                 )}
               </form.AppField>
               <form.AppField name="quantity" validators={{ onBlur: Values.shape.quantity }}>
                 {(f) => (
                   <f.FormField label="Quantity" description="In pieces." required>
-                    <NumberField min={1} max={100_000} />
+                    {(bind) => <NumberField {...bind} min={1} max={100_000} />}
                   </f.FormField>
                 )}
               </form.AppField>
@@ -218,14 +233,21 @@ export function NewOrderDialog({
           <form.AppField name="warehouse">
             {(f) => (
               <f.FormField label="Deliver to">
-                <RadioGroup variant="card" aria-label="Deliver to" options={WAREHOUSES} />
+                {(bind) => (
+                  <RadioGroup
+                    {...bind}
+                    variant="card"
+                    aria-label="Deliver to"
+                    options={WAREHOUSES}
+                  />
+                )}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="due" validators={{ onBlur: Values.shape.due }}>
             {(f) => (
               <f.FormField label="Due" required>
-                <DatePicker aria-label="Due" />
+                {(bind) => <DatePicker {...bind} aria-label="Due" />}
               </f.FormField>
             )}
           </form.AppField>

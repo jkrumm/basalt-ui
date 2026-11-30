@@ -3,8 +3,8 @@ name: MailList
 use when: 'a list of conversations or notifications read newest first, opened into a reader beside it (a mailbox, an inbox, a support queue)'
 never when: 'the rows are compared by columns (use DataTable), or a feed of events that are not opened (use EventList)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
-slots: [mail-list, mail-list-bulk, mail-list-header, mail-row, mail-row-actions, mail-sender, mail-subject, mail-unread]
+peers: ['@base-ui/react', react-day-picker]
+slots: [mail-list, mail-list-bulk, mail-list-header]
 ---
 
 # MailList

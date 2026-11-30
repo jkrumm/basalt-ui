@@ -53,22 +53,28 @@ export function spec<T>(
 export function spec<T, M>(
   handle: WidgetMemberHandle<T, M>,
   label: string,
-  options?: SpecOptions<NoInfer<M>>,
+  options?: SpecOptions<NoInfer<M>, NoInfer<T>>,
 ): FilterSpec<T, 'widget'>
 export function spec<T, M>(
   handle: MemberHandle<T, M>,
   label: string,
-  options?: SpecOptions<NoInfer<M>>,
+  options?: SpecOptions<NoInfer<M>, NoInfer<T>>,
 ): FilterSpec<T, StoreScope>
 export function spec(
   handle: Omit<ControlHandle<unknown>, 'options'> & {
     readonly options?: readonly FilterOption<unknown>[]
   },
   label: string,
-  options: SpecOptions<unknown> = {},
+  // Each overload types `as` by its own value; the implementation passes it through.
+  options: Omit<SpecOptions<unknown>, 'as'> & { as?: unknown } = {},
 ): FilterSpec<unknown> {
   const scope = (handle as { scope?: unknown }).scope === 'widget' ? 'widget' : 'page'
   // A member handle's `options` hold members where `ControlHandle` types whole values; a renderer
   // reads them as `{ value, label }` either way (`controls/renderers.tsx` `optionsOf`).
-  return { handle: handle as ControlHandle<unknown>, label, scope, ...options }
+  return {
+    handle: handle as ControlHandle<unknown>,
+    label,
+    scope,
+    ...options,
+  } as FilterSpec<unknown>
 }

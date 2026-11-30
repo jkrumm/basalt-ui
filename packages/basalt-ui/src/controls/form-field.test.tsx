@@ -49,7 +49,7 @@ describe('label, description, accessible name', () => {
     const f = fieldLike('a@b.c')
     const { getByLabelText, getByText } = render(
       <FormField label="Email" description="We never share it." field={f}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     const input = getByLabelText('Email')
@@ -62,7 +62,7 @@ describe('label, description, accessible name', () => {
     const f = fieldLike('x')
     const { getByLabelText } = render(
       <FormField label="Name" field={f}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     const input = getByLabelText('Name') as HTMLInputElement
@@ -77,7 +77,7 @@ describe('label, description, accessible name', () => {
     const handle = memoryHandle('ff.q', 'a', { kind: 'string' })
     const { getByLabelText } = render(
       <FormField label="Search" control={handle}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     const input = getByLabelText('Search') as HTMLInputElement
@@ -90,7 +90,7 @@ describe('label, description, accessible name', () => {
     const f = fieldLike('x')
     const { getByLabelText } = render(
       <FormField label="Name" field={f}>
-        <Input value="mine" onValueChange={() => {}} />
+        {(bind) => <Input {...bind} value="mine" onValueChange={() => {}} />}
       </FormField>,
     )
     expect((getByLabelText('Name') as HTMLInputElement).value).toBe('mine')
@@ -100,13 +100,16 @@ describe('label, description, accessible name', () => {
     const f = fieldLike('a')
     const { getByRole } = render(
       <FormField label="Kind" field={f}>
-        <Select
-          aria-label="x"
-          options={[
-            { value: 'a', label: 'A' },
-            { value: 'b', label: 'B' },
-          ]}
-        />
+        {(bind) => (
+          <Select
+            {...bind}
+            aria-label="x"
+            options={[
+              { value: 'a', label: 'A' },
+              { value: 'b', label: 'B' },
+            ]}
+          />
+        )}
       </FormField>,
     )
     expect(getByRole('combobox').getAttribute('aria-label')).toBe('x')
@@ -115,7 +118,7 @@ describe('label, description, accessible name', () => {
   test('server render keeps the label and the empty error region', () => {
     const html = renderToString(
       <FormField label="Email" field={fieldLike('')}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     expect(html).toContain('Email')
@@ -127,7 +130,7 @@ describe('the error', () => {
   test('the live region exists before any error', () => {
     const { container } = render(
       <FormField label="Email" field={fieldLike('')}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     const live = region(container)
@@ -140,7 +143,7 @@ describe('the error', () => {
     const f = fieldLike('')
     const view = () => (
       <FormField label="Email" field={f}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>
     )
     const { container, rerender, getByLabelText } = render(view())
@@ -162,7 +165,7 @@ describe('the error', () => {
   test('the error is text, one per field', () => {
     const { container } = render(
       <FormField label="Email" field={fieldLike('', ['one', 'two'])}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     expect(region(container).textContent).toBe('one')
@@ -203,7 +206,7 @@ describe('required', () => {
   test('a visible * glyph, aria-hidden, and the control is aria-required', () => {
     const { container, getByRole } = render(
       <FormField label="Email" required field={fieldLike('')}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     const mark = container.querySelector<HTMLElement>('[data-slot="field-required"]')!
@@ -215,7 +218,7 @@ describe('required', () => {
   test('the mark is not part of the accessible name', () => {
     const { getByRole } = render(
       <FormField label="Email" required field={fieldLike('')}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     expect(getByRole('textbox', { name: 'Email' })).toBeTruthy()
@@ -225,7 +228,7 @@ describe('required', () => {
     const handle = memoryHandle('ff.on', false, { kind: 'boolean' })
     const { getByRole } = render(
       <FormField label="Alerts" required control={handle}>
-        <Switch />
+        {(bind) => <Switch {...bind} />}
       </FormField>,
     )
     expect(getByRole('switch').getAttribute('aria-required')).toBe('true')
@@ -234,7 +237,7 @@ describe('required', () => {
   test('not required: no mark', () => {
     const { container } = render(
       <FormField label="Email" field={fieldLike('')}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     expect(container.querySelector('[data-slot="field-required"]')).toBeNull()
@@ -248,7 +251,7 @@ describe('the dirty dot', () => {
     const handle = memoryHandle('ff.d', 'a', { kind: 'string' })
     const { container, getByLabelText } = render(
       <FormField label="Name" control={handle}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     expect(dot(container)).toBeNull()
@@ -264,7 +267,7 @@ describe('the dirty dot', () => {
     const f = fieldLike('a')
     const { container, getByLabelText } = render(
       <FormField label="Name" field={f}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>,
     )
     fireEvent.change(getByLabelText('Name'), { target: { value: 'b' } })
@@ -313,7 +316,7 @@ describe('disabled', () => {
       const { getAllByRole } = render(
         <Fieldset disabled>
           <FormField label="Row" field={f}>
-            {c.control}
+            {() => c.control}
           </FormField>
         </Fieldset>,
       )
@@ -325,7 +328,7 @@ describe('disabled', () => {
       const { getAllByRole } = render(
         <fieldset disabled>
           <FormField label="Row" field={f}>
-            {c.control}
+            {() => c.control}
           </FormField>
         </fieldset>,
       )
@@ -336,7 +339,7 @@ describe('disabled', () => {
   test('enabled stays enabled', () => {
     const { getByRole } = render(
       <FormField label="Row" field={fieldLike(false)}>
-        <Switch />
+        {(bind) => <Switch {...bind} />}
       </FormField>,
     )
     expect(disabledOf(getByRole('switch'))).toBe(false)
@@ -345,7 +348,7 @@ describe('disabled', () => {
   test('`disabled` on the field disables its control', () => {
     const { getByRole } = render(
       <FormField label="Row" disabled field={fieldLike(false)}>
-        <Switch />
+        {(bind) => <Switch {...bind} />}
       </FormField>,
     )
     expect(disabledOf(getByRole('switch'))).toBe(true)

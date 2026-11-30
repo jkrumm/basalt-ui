@@ -1,7 +1,8 @@
 /**
  * Widget scope against a memory-history router: the seven precedence cases, history, render
- * isolation, `useOverrides`, `retain` on a layout route (S8) and the definition guards. Type-level
- * negatives live in `tests/controls/golden/ctl3-widgets-types.check.tsx`.
+ * isolation, `useOverrides`, `retain` on a layout route (S8), the definition guards, and a range
+ * or a multi as a widget field (owned or bound). Type-level negatives live in
+ * `tests/controls/golden/ctl3-widgets-types.check.tsx`.
  */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { createElement, memo } from 'react'
@@ -424,7 +425,7 @@ describe('definition guards', () => {
         fields: {},
         widgets: { w: { density: device.field.density } },
       }),
-    ).toThrow('scalar URL handle')
+    ).toThrow('must bind a URL handle')
   })
 })
 
@@ -506,7 +507,7 @@ describe('a widget field that owns its choice', () => {
         // @ts-expect-error a device field is not a URL field
         widgets: { w: { c: field.enum(COUNTS, 'working', { url: false }) } },
       }),
-    ).toThrow('scalar URL')
+    ).toThrow('must bind a URL handle')
   })
 })
 
@@ -582,5 +583,315 @@ describe('a widget id shared by two page stores', () => {
       url: '/a/b',
     })
     expect(seen.some((m) => m.includes('"page-a"') && m.includes('"page-b"'))).toBe(true)
+  })
+})
+
+// ------------------------------------------------------------------ range and multi widget fields
+
+type Probe = {
+  use(): readonly [unknown, (value: never) => void]
+  useSource(): { source: string; inherited: unknown }
+}
+
+const setters: Record<string, (value: never) => void> = {}
+
+function kindStores() {
+  const globals = defineControls({
+    id: 'globals',
+    scope: 'global',
+    fields: {
+      window: field.range({ presets: ['7d', '30d'], fallback: '7d', custom: true }),
+      regions: field.multi(['eu', 'us', 'ap'], []),
+    },
+  })
+  const overview = defineControls({
+    id: 'overview',
+    scope: 'page',
+    fields: { tab: field.enum(['all', 'errors'], 'all') },
+    widgets: {
+      trend: {
+        window: field.range({ presets: ['24h', '7d'], fallback: '24h', custom: true }),
+        regions: field.multi(['eu', 'us'], ['eu']),
+      },
+      latency: { window: globals.field.window, regions: globals.field.regions },
+    },
+  })
+  return { globals, overview }
+}
+
+const json = (id: string): unknown => JSON.parse(text(id) ?? 'null')
+const sourceOf = (id: string): string | null =>
+  document.querySelector(`[data-testid="${id}"]`)?.getAttribute('data-source') ?? null
+
+async function kindApp(url: string) {
+  const s = kindStores()
+  const Card = ({ id, handle }: { id: string; handle: Probe }) => {
+    const [value, set] = handle.use()
+    setters[id] = set
+    return createElement(
+      'div',
+      { 'data-testid': id, 'data-source': handle.useSource().source },
+      JSON.stringify(value),
+    )
+  }
+  const Cue = () => {
+    const overrides = s.overview.useOverrides()
+    return createElement(
+      'button',
+      { 'data-testid': 'reset', onClick: overrides.clearAll },
+      overrides.keys.join(','),
+    )
+  }
+  const w = s.overview.widget
+  const Page = () =>
+    createElement(
+      'main',
+      null,
+      createElement(Card, { id: 'trend-window', handle: w.trend.window as never }),
+      createElement(Card, { id: 'trend-regions', handle: w.trend.regions as never }),
+      createElement(Card, { id: 'latency-window', handle: w.latency.window as never }),
+      createElement(Card, { id: 'latency-regions', handle: w.latency.regions as never }),
+      createElement(Cue),
+    )
+  const app = await mount({
+    root: s.globals,
+    tree: [{ path: '/overview', store: s.overview, component: Page as never }],
+    url,
+  })
+  return { s, ...app }
+}
+
+const set = async (router: Loose, id: string, value: unknown): Promise<void> => {
+  await act(async () => {
+    setters[id]?.(value as never)
+    await router.load()
+  })
+}
+
+describe('a range owned by the card', () => {
+  test('reads its fallback, a preset and a custom window from its own URL keys', async () => {
+    await kindApp('/overview')
+    expect(json('trend-window')).toEqual({ preset: '24h' })
+    expect(sourceOf('trend-window')).toBe('inherited')
+    cleanup()
+    await kindApp('/overview?w.trend.window=7d')
+    expect(json('trend-window')).toEqual({ preset: '7d' })
+    expect(sourceOf('trend-window')).toBe('override')
+    cleanup()
+    await kindApp(
+      '/overview?w.trend.window=custom&w.trend.window.from=2026-01-01&w.trend.window.to=2026-01-31',
+    )
+    expect(json('trend-window')).toEqual({
+      preset: 'custom',
+      from: '2026-01-01',
+      to: '2026-01-31',
+    })
+  })
+
+  test('an incomplete or reversed custom window falls back', async () => {
+    await kindApp('/overview?w.trend.window=custom&w.trend.window.from=2026-02-01')
+    expect(json('trend-window')).toEqual({ preset: '24h' })
+    cleanup()
+    await kindApp(
+      '/overview?w.trend.window=custom&w.trend.window.from=2026-02-01&w.trend.window.to=2026-01-01',
+    )
+    expect(json('trend-window')).toEqual({ preset: '24h' })
+  })
+
+  test('round-trips a preset and a custom window through the URL, never writing a global key', async () => {
+    const { router, entries } = await kindApp('/overview')
+    await set(router, 'trend-window', { preset: '7d' })
+    expect(router.state.location.search).toMatchObject({ 'w.trend.window': '7d' })
+    expect(json('trend-window')).toEqual({ preset: '7d' })
+    await set(router, 'trend-window', { preset: 'custom', from: '2026-01-01', to: '2026-01-31' })
+    expect(router.state.location.search).toMatchObject({
+      'w.trend.window': 'custom',
+      'w.trend.window.from': '2026-01-01',
+      'w.trend.window.to': '2026-01-31',
+    })
+    expect(router.state.location.search).not.toHaveProperty('window')
+    expect(router.state.location.search).not.toHaveProperty('from')
+    expect(json('trend-window')).toEqual({
+      preset: 'custom',
+      from: '2026-01-01',
+      to: '2026-01-31',
+    })
+    await set(router, 'trend-window', { preset: '24h' })
+    const search = router.state.location.search
+    expect(search).toMatchObject({ 'w.trend.window': '24h' })
+    expect(search['w.trend.window.from']).toBeUndefined()
+    expect(search['w.trend.window.to']).toBeUndefined()
+    expect(entries()).toBe(1)
+  })
+
+  test('a custom write without both days is refused', async () => {
+    const { router } = await kindApp('/overview')
+    await set(router, 'trend-window', { preset: 'custom', from: '2026-01-01' })
+    expect(router.state.location.search).not.toHaveProperty('w.trend.window')
+  })
+
+  test('clear() unsets the preset and both days; link() carries the three keys', async () => {
+    const { s, router } = await kindApp(
+      '/overview?w.trend.window=custom&w.trend.window.from=2026-01-01&w.trend.window.to=2026-01-31',
+    )
+    expect(s.overview.widget.trend.window.params).toEqual([
+      'w.trend.window',
+      'w.trend.window.from',
+      'w.trend.window.to',
+    ])
+    expect(s.overview.widget.trend.window.link({ preset: '7d' })).toEqual({
+      search: { 'w.trend.window': '7d' },
+      replace: true,
+      resetScroll: false,
+    })
+    await act(async () => {
+      s.overview.widget.trend.window.clear()
+      await router.load()
+    })
+    const search = router.state.location.search
+    expect(search['w.trend.window']).toBeUndefined()
+    expect(search['w.trend.window.from']).toBeUndefined()
+    expect(search['w.trend.window.to']).toBeUndefined()
+    expect(json('trend-window')).toEqual({ preset: '24h' })
+    expect(s.overview.widget.trend.window.isDefault).toBe(true)
+  })
+})
+
+describe('a range bound to a global', () => {
+  test('inherits the global, an override pins, a global change leaves it, clear() unsets', async () => {
+    const { s, router } = await kindApp('/overview?window=30d')
+    expect(json('latency-window')).toEqual({ preset: '30d' })
+    expect(sourceOf('latency-window')).toBe('inherited')
+    await set(router, 'latency-window', { preset: '30d' })
+    expect(router.state.location.search).toMatchObject({
+      window: '30d',
+      'w.latency.window': '30d',
+    })
+    expect(sourceOf('latency-window')).toBe('override')
+    await act(async () => {
+      await router.navigate({ to: '.', search: (prev: object) => ({ ...prev, window: '7d' }) })
+    })
+    expect(json('latency-window')).toEqual({ preset: '30d' })
+    await set(router, 'latency-window', {
+      preset: 'custom',
+      from: '2026-03-01',
+      to: '2026-03-31',
+    })
+    expect(router.state.location.search).toMatchObject({
+      'w.latency.window': 'custom',
+      'w.latency.window.from': '2026-03-01',
+      'w.latency.window.to': '2026-03-31',
+    })
+    expect(router.state.location.search).not.toHaveProperty('from')
+    await act(async () => {
+      s.overview.widget.latency.window.clear()
+      await router.load()
+    })
+    const search = router.state.location.search
+    expect(search['w.latency.window']).toBeUndefined()
+    expect(search['w.latency.window.from']).toBeUndefined()
+    expect(search['w.latency.window.to']).toBeUndefined()
+    expect(json('latency-window')).toEqual({ preset: '7d' })
+    expect(sourceOf('latency-window')).toBe('inherited')
+  })
+
+  test("the global's own custom days never reach the card", async () => {
+    await kindApp('/overview?window=custom&from=2026-01-01&to=2026-01-31')
+    expect(json('latency-window')).toEqual({
+      preset: 'custom',
+      from: '2026-01-01',
+      to: '2026-01-31',
+    })
+    expect(sourceOf('latency-window')).toBe('inherited')
+  })
+
+  test('Reset overrides reports one key per range and clears its three params', async () => {
+    const { router } = await kindApp(
+      '/overview?w.latency.window=custom&w.latency.window.from=2026-01-01&w.latency.window.to=2026-01-31&w.trend.window=7d',
+    )
+    expect(text('reset')).toBe('w.trend.window,w.latency.window')
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>('[data-testid="reset"]')?.click()
+      await router.load()
+    })
+    const search = router.state.location.search
+    expect(search['w.latency.window']).toBeUndefined()
+    expect(search['w.latency.window.from']).toBeUndefined()
+    expect(search['w.latency.window.to']).toBeUndefined()
+    expect(search['w.trend.window']).toBeUndefined()
+    expect(text('reset')).toBe('')
+  })
+})
+
+describe('a multi owned by the card', () => {
+  test('reads its fallback, a selection and an explicit empty selection', async () => {
+    await kindApp('/overview')
+    expect(json('trend-regions')).toEqual(['eu'])
+    expect(sourceOf('trend-regions')).toBe('inherited')
+    cleanup()
+    await kindApp('/overview?w.trend.regions=us')
+    expect(json('trend-regions')).toEqual(['us'])
+    expect(sourceOf('trend-regions')).toBe('override')
+    cleanup()
+    await kindApp('/overview?w.trend.regions=')
+    expect(json('trend-regions')).toEqual([])
+    expect(sourceOf('trend-regions')).toBe('override')
+  })
+
+  test('round-trips a selection through its own key, then clear() unsets it', async () => {
+    const { s, router, entries } = await kindApp('/overview')
+    await set(router, 'trend-regions', ['us', 'eu'])
+    expect(router.state.location.search['w.trend.regions']).toEqual(['eu', 'us'])
+    expect(json('trend-regions')).toEqual(['eu', 'us'])
+    expect(router.state.location.search).not.toHaveProperty('regions')
+    await set(router, 'trend-regions', [])
+    expect(json('trend-regions')).toEqual([])
+    expect(sourceOf('trend-regions')).toBe('override')
+    await act(async () => {
+      s.overview.widget.trend.regions.clear()
+      await router.load()
+    })
+    expect(router.state.location.search['w.trend.regions']).toBeUndefined()
+    expect(json('trend-regions')).toEqual(['eu'])
+    expect(entries()).toBe(1)
+  })
+
+  test('link() writes the selection under its key', async () => {
+    const { s } = await kindApp('/overview')
+    expect(s.overview.widget.trend.regions.link(['us'])).toEqual({
+      search: { 'w.trend.regions': ['us'] },
+      replace: true,
+      resetScroll: false,
+    })
+  })
+})
+
+describe('a multi bound to a global', () => {
+  test('inherits the global, an override replaces it whole, clear() returns to it', async () => {
+    const { s, router } = await kindApp('/overview?regions=eu,us')
+    expect(json('latency-regions')).toEqual(['eu', 'us'])
+    expect(sourceOf('latency-regions')).toBe('inherited')
+    await set(router, 'latency-regions', ['ap'])
+    expect(router.state.location.search).toMatchObject({ 'w.latency.regions': ['ap'] })
+    expect(json('latency-regions')).toEqual(['ap'])
+    expect(sourceOf('latency-regions')).toBe('override')
+    await act(async () => {
+      await router.navigate({ to: '.', search: (prev: object) => ({ ...prev, regions: 'us' }) })
+    })
+    expect(json('latency-regions')).toEqual(['ap'])
+    await act(async () => {
+      s.overview.widget.latency.regions.clear()
+      await router.load()
+    })
+    expect(router.state.location.search['w.latency.regions']).toBeUndefined()
+    expect(json('latency-regions')).toEqual(['us'])
+    expect(sourceOf('latency-regions')).toBe('inherited')
+  })
+
+  test('an override equal to the global still pins', async () => {
+    const { router } = await kindApp('/overview?regions=eu')
+    await set(router, 'latency-regions', ['eu'])
+    expect(router.state.location.search).toMatchObject({ 'w.latency.regions': ['eu'] })
+    expect(sourceOf('latency-regions')).toBe('override')
   })
 })

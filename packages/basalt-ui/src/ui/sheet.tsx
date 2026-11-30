@@ -22,6 +22,7 @@ import {
 } from '../core/panel'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
+import { LeaveGuardContext, useGuardedOpen, useLeaveGuard } from '../core/leave-guard'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
 import { persisted } from '../core/persisted'
@@ -30,6 +31,7 @@ import type { ControlHandle } from '../core/ports'
 import { buttonVariants } from './button'
 import type { DialogAction } from './dialog'
 import { headerActions } from './header-actions'
+import { LeaveConfirm } from './leave-confirm'
 
 /** A layout effect where there is a layout (the browser), a plain effect on the server: a primitive imports nothing from `common/`, so `eject` can seed it alone. */
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
@@ -227,6 +229,11 @@ const serverWide = (): boolean => false
  * calls its `clear()`, as `PageAside`'s `state` does. A string-bound sheet opens by writing the
  * field (a `SheetTrigger` cannot name a record), a boolean-bound one also by its trigger. Works with no provider.
  *
+ * Unsaved edits are guarded: while a basalt form inside (`useAppForm`, `FormFooter`) differs from its
+ * defaults, Escape, an outside press, a swipe and every close button first ask `Discard unsaved
+ * changes?`, and the caller's `onOpenChange(false)` (or the bound handle's `clear()`) runs only once the
+ * reader discards. A sheet with no dirty form closes at once.
+ *
  * A bottom sheet opens in one motion from the edge, at its content's height, and leaves at the same
  * height: nothing resizes after it is on screen. `snapPoints` (`third`, `half`, `full`) apply only to
  * content taller than the first point; shorter content has no drag stops. `modeless` makes it a
@@ -291,13 +298,17 @@ function PlainSheet({
   snapPoints,
   modeless = false,
   open,
+  defaultOpen,
+  onOpenChange,
   ...props
 }: SheetBase): ReactElement {
+  const { guard, owned } = useLeaveGuard()
+  const guarded = useGuardedOpen({ guard, open, defaultOpen, onOpenChange })
   const wide = useSyncExternalStore(subscribeWide, readWide, serverWide)
   const resolved: Present = present === 'auto' ? (wide ? 'right' : 'bottom') : present
   const swipe: Swipe = resolved === 'right' ? 'right' : 'down'
   const wanted = resolved !== 'right' && snapPoints !== undefined && snapPoints.length > 0
-  const shown = useOpensFromClosed(open)
+  const shown = useOpensFromClosed(guarded.open)
   const [fit, setFit] = useState<Fit>('unknown')
   // Snap points come only with content taller than the first one: content that fits opens at its own height.
   const snapped = wanted && fit === 'taller'
@@ -309,18 +320,22 @@ function PlainSheet({
     report: setFit,
   }
   return (
-    <FrameContext value={frame}>
-      <BaseDrawer.Root
-        {...props}
-        open={shown}
-        swipeDirection={swipe}
-        {...(modeless && { modal: false, disablePointerDismissal: true })}
-        {...(snapped && {
-          snapPoints: snapPoints.map((snap) => SNAP_FRACTION[snap]),
-          defaultSnapPoint: SNAP_FRACTION[snapPoints[0]!],
-        })}
-      />
-    </FrameContext>
+    <LeaveGuardContext value={guard}>
+      <FrameContext value={frame}>
+        <BaseDrawer.Root
+          {...props}
+          open={shown}
+          onOpenChange={guarded.onOpenChange}
+          swipeDirection={swipe}
+          {...(modeless && { modal: false, disablePointerDismissal: true })}
+          {...(snapped && {
+            snapPoints: snapPoints.map((snap) => SNAP_FRACTION[snap]),
+            defaultSnapPoint: SNAP_FRACTION[snapPoints[0]!],
+          })}
+        />
+      </FrameContext>
+      {owned && <LeaveConfirm guard={guard} />}
+    </LeaveGuardContext>
   )
 }
 

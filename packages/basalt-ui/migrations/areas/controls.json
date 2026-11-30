@@ -307,6 +307,46 @@
       "manual": true,
       "note": "the type `filterSlot` fills and the structural form `useFormDraft` takes import from the controls subpath",
       "verify": "tsc"
+    },
+    {
+      "id": "ctl-formfield-binding",
+      "kind": "replace",
+      "from": "basalt-ui/controls#FormField.children",
+      "to": "children: (bind: ControlBinding<T>) => ReactNode, the control spread from the binding: `{(bind) => <Input {...bind} />}`",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "also f.FormField from basalt-ui/form; the element child that FormField cloned is gone, so a control whose value type is not the field's is a type error; in an InputGroup or a ControlGroup spread the binding on the input that holds the value; a NumberField or a Select that can empty writes null, so give its field a nullable type",
+      "verify": "tsc: a FormField with an element child does not compile"
+    },
+    {
+      "id": "ctl-bound-formfield-props",
+      "kind": "replace",
+      "from": "basalt-ui/form#BoundFormFieldProps",
+      "to": "BoundFormFieldProps<T>, T the field's value",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "useAppForm's AppField now types f.FormField by its field's value; an app's own field control registers with createAppForm({ controls }) and is f.<Name> on fields of its value",
+      "verify": "tsc"
+    },
+    {
+      "id": "ctl-spec-as",
+      "kind": "replace",
+      "from": "basalt-ui/controls#SpecOptions.as",
+      "to": "as: a built-in form of the handle's value (BuiltInForm<T>) or a kind from defineControlKind",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a free string no longer compiles: an unknown hint fell back to the default before; a misspelled form is now a type error",
+      "verify": "tsc"
+    },
+    {
+      "id": "ctl-filterslot-custom-binding",
+      "kind": "replace",
+      "from": "basalt-ui/controls#filterSlot.custom render({ value, set, clear, label, size })",
+      "to": "filterSlot.custom(handle, label, (bind, { clear, size }) => …): the control spread from bind",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "CustomControlState is gone; bind carries the value, onValueChange (checked and onCheckedChange for a boolean) and aria-label; a custom control used on several slots is a defineControlKind, counted once",
+      "verify": "tsc"
     }
   ],
   "tokens": {

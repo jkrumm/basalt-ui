@@ -3,8 +3,8 @@ name: DataPanel
 use when: 'a page needs the card frame around a table, a row list or a board, with a header, controls and a legend'
 never when: 'the body is a chart (use a chart card) or a single figure (use a stat card or a stat cell)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
-slots: [data-panel, data-panel-pane, data-panel-rows, data-panel-toolbar]
+peers: ['@base-ui/react', react-day-picker]
+slots: [data-panel, data-panel-rows, data-panel-toolbar]
 ---
 
 # DataPanel
@@ -47,7 +47,8 @@ DataPanel(props: DataPanelProps): ReactElement
   controls?: HeadControls  // One or two controls; a third does not compile
   actions?: HeadActions  // One to three header buttons, toggles or a check menu; a fourth does not compile
   toolbar?: ControlsSlot<"widget">  // The filters row inside the inset, under the tabs and the strip; uncapped
-  tabs?: FrameTabs  // Counted tabs at the top of the inset, bound to an enum handle (`frameTabs`)
+  tiles?: FrameTiles  // Counted tiles at the very top of the inset, each an option of an enum or multi filter (`frameTiles`)
+  tabs?: FrameTabs  // Counted tabs under the tiles, bound to an enum handle (`frameTabs`)
   strip?: FrameStrip  // A stat strip inside the inset, under the tabs
   pane?: FramePane  // A chart pane beside the body from the wide class, under it below; it shares the panel's phase
   footer?: FrameFooter  // Two facts, or a status line with one fact at its end
@@ -59,7 +60,7 @@ DataPanel(props: DataPanelProps): ReactElement
   body: BoxSlot  // Tables, lists and boards
 ```
 
-`CardMenu`, `DataPanelProps`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFooter`, `FramePane`, `FrameStrip`, `FrameTabs`, `HeadActions`, `HeadControls`, `LegendEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { CardMenu, DataPanelProps, Empty, FrameBadge, FrameFacts, FrameFooter, FramePane, FrameStrip, FrameTabs, HeadActions, HeadControls, LegendEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`CardMenu`, `DataPanelProps`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFooter`, `FramePane`, `FrameStrip`, `FrameTabs`, `FrameTiles`, `HeadActions`, `HeadControls`, `LegendEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { CardMenu, DataPanelProps, Empty, FrameBadge, FrameFacts, FrameFooter, FramePane, FrameStrip, FrameTabs, FrameTiles, HeadActions, HeadControls, LegendEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
 `ControlsSlot` import from `basalt-ui/controls`: `import type { ControlsSlot } from 'basalt-ui/controls'`.
 

@@ -192,16 +192,16 @@ describe('filterSlot.custom', () => {
 
   test('draws only the input; the slot keeps the label, the cue and the reset', () => {
     const handle = widget('7d')
-    const slot = filterSlot.custom(handle, 'Range', ({ value, set, label }) => (
+    const slot = filterSlot.custom(handle, 'Range', (bind) => (
       <button
         type="button"
         data-testid="mine"
-        aria-label={label}
+        aria-label={bind['aria-label']}
         onClick={() => {
-          set('24h')
+          bind.onValueChange('24h')
         }}
       >
-        {value}
+        {bind.value}
       </button>
     ))
     const { container, getByTestId, getByRole } = render(

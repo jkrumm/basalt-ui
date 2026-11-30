@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { PropertyList } from './property-list'
+import { defineControlKind } from '../controls/control-kind'
+import { PropertyList, controlProperty } from './property-list'
 import type { PropertyRow } from './property-list'
 
 afterEach(cleanup)
@@ -308,5 +309,62 @@ describe('PropertyList select and person rows', () => {
       />,
     )
     expect(editButton('Buyer').textContent).toBe('Not set')
+  })
+})
+
+describe('a row a declared kind edits', () => {
+  const tone = defineControlKind<string>({
+    id: 'tone',
+    render: (bind) => (
+      <button
+        type="button"
+        aria-label={`${bind['aria-label'] ?? ''}: loud`}
+        onClick={() => {
+          bind.onValueChange('loud')
+        }}
+      >
+        {bind.value}
+      </button>
+    ),
+  })
+
+  test('opens the kind from its binding and commits its pick', async () => {
+    const commits: string[] = []
+    render(
+      <PropertyList
+        rows={[
+          controlProperty({
+            id: 'tone',
+            label: 'Tone',
+            control: tone,
+            value: 'calm',
+            display: 'Calm',
+            onCommit: (next) => {
+              commits.push(next)
+            },
+          }),
+        ]}
+      />,
+    )
+    fireEvent.click(editButton('Tone'))
+    fireEvent.click(screen.getByRole('button', { name: 'Tone: loud' }))
+    await waitFor(() => {
+      expect(commits).toEqual(['loud'])
+    })
+  })
+
+  test('a kind of another value type does not compile', () => {
+    const count = defineControlKind<number>({ id: 'count', render: () => null })
+    const row = {
+      id: 'x',
+      label: 'X',
+      control: count,
+      value: 'a',
+      display: 'a',
+      onCommit: () => {},
+    }
+    // @ts-expect-error a number kind does not edit a string value
+    controlProperty(row)
+    expect(row.value).toBe('a')
   })
 })

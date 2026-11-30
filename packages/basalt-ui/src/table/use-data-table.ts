@@ -171,6 +171,8 @@ export type TableModel<T> = {
   /** Rows matching the request, `undefined` while unknown. */
   count: number | undefined
   pager: 'pages' | 'more' | 'none'
+  /** The page sizes the pager offers (`pageSizes`); `undefined` takes the pager's default list. */
+  pageSizes: readonly number[] | undefined
   /** How the table draws its rules; `grid` keeps every column and scrolls sideways. */
   variant: 'reading' | 'grid'
   /** The actions of the row menu, also opened by a right click, a long press and Shift+F10; `undefined` without an actions column or with `contextMenu: false`. */
@@ -1042,6 +1044,7 @@ export function useDataTable<
       ),
     count: server ? countOf(mode) : matching,
     pager,
+    pageSizes: options.pageSizes,
     variant,
     rowMenu: options.contextMenu === false ? undefined : rowActions,
     contextMenu: options.contextMenu !== false,

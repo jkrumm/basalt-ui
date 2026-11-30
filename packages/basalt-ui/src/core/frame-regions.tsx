@@ -1,5 +1,6 @@
 /**
- * The typed regions of a frame, under its head: counted tabs, a stat strip, a footer of two facts or a
+ * The typed regions of a frame, under its head: counted tabs (and the builders of counted tiles, drawn by
+ * `frame-tiles.tsx`, which needs the meter), a stat strip, a footer of two facts or a
  * status line (that may carry the legend), and the legend row itself. Base-UI-free, so `./charts`
  * draws them too, and data only: no region takes a class, a style or a node from the page.
  *
@@ -15,17 +16,26 @@ import { formatValue } from './frame-figure'
 import { Facts } from './frame-head'
 import { cards } from './messages/cards'
 import { useMessages } from './messages/use-messages'
-import type { Fact, FootFacts, FrameFooter, FrameStrip, FrameTabs, LegendEntry } from './phase'
-import type { ControlHandle } from './ports'
+import type { FilterSpec } from '../controls/contract'
+import type {
+  Fact,
+  FootFacts,
+  FrameFooter,
+  FrameStrip,
+  FrameTabs,
+  FrameTiles,
+  LegendEntry,
+} from './phase'
+import type { Tone } from './ports'
 
 /** What a region draws in place of its values. `other` is ready or stale. */
 export type RegionPhase = 'loading' | 'error' | 'empty' | 'other'
 
-const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
+export const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
 const show = (value: string | number): string => formatValue(value) ?? '–'
 
 /** A value in a region: a bar while loading, a muted dash once failed or empty, else the value. */
-function Value({
+export function Value({
   value,
   phase,
   bar = 'h-3 w-10',
@@ -297,36 +307,116 @@ export function FrameStripRow({
 
 // ── Tabs ────────────────────────────────────────────────────────────────────────────────────────
 
-/** A handle whose options name the tabs: an enum field (`field.enum`), page or widget scope. */
-export type TabsHandle<T extends string> = Pick<ControlHandle<T>, 'key' | 'use'> & {
-  readonly options: readonly { readonly value: T; readonly label: string }[]
+/** The options a spec offers: its own `options`, else the handle's. */
+const optionsOf = <T,>(spec: FilterSpec<T>): readonly { value: T; label: string }[] =>
+  spec.options ?? spec.handle.options ?? []
+
+/**
+ * The count per option from a spec's `facets`: an option the facets do not name has no row, so it
+ * counts 0; a spec without facets has no counts at all.
+ */
+function countsOf(
+  facets: readonly { value: string; count: number }[] | undefined,
+): (value: string) => number | undefined {
+  if (facets === undefined) return () => undefined
+  const counts = new Map(facets.map((facet) => [facet.value, facet.count]))
+  return (value) => counts.get(value) ?? 0
 }
 
 /**
- * Counted tabs for a frame's `tabs` region: the handle's options as line tabs, each with its count.
- * The handle keeps the state (URL first, as every control); `counts` is read per option, absent for
- * an option it does not name.
+ * Counted tabs for a frame's `tabs` region: the spec's options as line tabs, each with its count from
+ * the spec's `facets` (`facetCounts` over the rows the other filters keep, so a count follows the
+ * filtered rows). The spec's handle keeps the state (URL first, as every control) and its label names
+ * the tab list; the handle is an enum, never a multi.
  *
  * @useWhen a card's body is one list split by a status the reader switches between (All, Exhausted, At risk)
- * @neverWhen the tabs switch the page (`ViewTabs`) or filter by several fields (the toolbar)
+ * @neverWhen the tabs switch the page (`ViewTabs`), filter by several fields (the toolbar) or the options are tiles with a share (`frameTiles`)
  * @example
- * tabs={frameTabs(slos.field.status, { label: 'Status', counts: { all: 18, exhausted: 5 } })}
+ * tabs={frameTabs(spec(slos.field.status, 'Status', { facets: facetCounts(rows, (row) => row.status) }))}
  */
-export function frameTabs<T extends string>(
-  handle: TabsHandle<T>,
-  { label, counts }: { label: string; counts?: Partial<Record<T, number>> | undefined },
-): FrameTabs {
+export function frameTabs<T extends string>(spec: FilterSpec<T>): FrameTabs {
+  const count = countsOf(spec.facets)
   return {
     kind: 'frame-tabs',
-    label,
-    options: handle.options.map((option) => ({
+    label: spec.label,
+    options: optionsOf(spec).map((option) => ({
       value: option.value,
       label: option.label,
-      count: counts?.[option.value],
+      count: count(option.value),
+    })),
+    use: () => {
+      const [value, set] = spec.handle.use()
+      return [value, (next: string) => set(next as T)] as const
+    },
+  }
+}
+
+/** The tone and the note per option of a tile row; an option without a tone is neutral. */
+type TileOptions<V extends string> = {
+  tones?: Partial<Record<V, Tone>>
+  notes?: Partial<Record<V, string>>
+}
+
+/**
+ * Counted tiles for a frame's `tiles` region: one tile per option of the spec, each a toned lozenge
+ * with its count, its share of the counted total (a number and a meter) and an optional note at the
+ * top end. A tile is a toggle bound to the spec's handle: pressing it filters to that option, pressing
+ * the pressed tile clears the handle. An enum handle presses one tile; a multi presses several and
+ * toggles membership. Counts come from the spec's `facets` (`facetCounts` over the rows the other
+ * filters keep), so tiles follow the filtered rows.
+ *
+ * @useWhen a table's rows split by a status or stage and the reader should see the split, its share and filter by it (Hot, Warm, Cold leads)
+ * @neverWhen the options are only a switch with counts (`frameTabs`), the figures are not the options of one filter (`strip`) or the page needs a chart of the split
+ * @example
+ * tiles={frameTiles(spec(leads.field.intent, 'Intent', { facets }), { tones: { high: 'good', low: 'neutral' }, notes: { high: '1 unassigned' } })}
+ */
+export function frameTiles<V extends string>(
+  spec: FilterSpec<V>,
+  options?: TileOptions<V>,
+): FrameTiles
+export function frameTiles<V extends string>(
+  spec: FilterSpec<readonly V[]>,
+  options?: TileOptions<V>,
+): FrameTiles
+export function frameTiles(
+  spec: FilterSpec<string> | FilterSpec<readonly string[]>,
+  { tones, notes }: TileOptions<string> = {},
+): FrameTiles {
+  const count = countsOf(spec.facets as readonly { value: string; count: number }[] | undefined)
+  const handle = spec.handle as {
+    options?: readonly { value: string; label: string }[]
+    use(): [unknown, (value: unknown) => void]
+    clear(): void
+  }
+  const options: readonly { value: string; label: string }[] =
+    (spec.options as readonly { value: string; label: string }[] | undefined) ??
+    handle.options ??
+    []
+  return {
+    kind: 'frame-tiles',
+    label: spec.label,
+    options: options.map((option) => ({
+      value: option.value,
+      label: option.label,
+      tone: tones?.[option.value] ?? 'neutral',
+      count: count(option.value),
+      note: notes?.[option.value],
     })),
     use: () => {
       const [value, set] = handle.use()
-      return [value, (next: string) => set(next as T)] as const
+      const multi = Array.isArray(value)
+      const pressed: readonly string[] = multi
+        ? (value as readonly string[])
+        : typeof value === 'string' && value !== ''
+          ? [value]
+          : []
+      const toggle = (next: string): void => {
+        if (!pressed.includes(next)) return set(multi ? [...pressed, next] : next)
+        const rest = pressed.filter((member) => member !== next)
+        if (multi && rest.length > 0) return set(rest)
+        handle.clear()
+      }
+      return [pressed, toggle] as const
     },
   }
 }

@@ -216,6 +216,7 @@ export type TableMessages = Record<
     (f: Format, before: string) => string
   > &
   Record<'table.fraction', (f: Format, part: number, whole: number) => string> &
+  Record<'table.pageNumber', (f: Format, page: number) => string> &
   Record<'table.countdownLate' | 'table.countdownIn', (f: Format, days: number) => string> &
   Record<'table.displayHidden', (f: Format, hidden: number) => string> &
   Record<'table.panelHidden' | 'table.panelActive', (f: Format, count: number) => string> &
@@ -238,6 +239,7 @@ export const table = {
   'table.pagePrev': 'Previous page',
   'table.pageNext': 'Next page',
   'table.pageSize': 'Rows per page',
+  'table.pageNumber': (f, page) => `Page ${f.number(page)}`,
   'table.loadMore': 'Load more',
   'table.rowRangeNone': 'No rows on this page',
   'table.rowRangeUnknown': 'Rows shown',

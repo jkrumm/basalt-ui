@@ -136,7 +136,7 @@ export const Views = () => (
 // @valid
 import { Slider } from 'basalt-ui/ui/slider'
 export const slot = (handle) =>
-  filterSlot.custom(handle, 'Opacity', ({ value, set }) => <Slider value={value} onValueChange={set} />)
+  filterSlot.custom(handle, 'Opacity', (bind) => <Slider {...bind} />)
 
 // @valid
 import { Switch } from 'basalt-ui/ui/switch'
@@ -169,8 +169,8 @@ import { useState } from 'react'
 import { Slider } from 'basalt-ui/ui/slider'
 export function Panel(handle) {
   const [open, setOpen] = useState(false)
-  return filterSlot.custom(handle, 'Opacity', ({ value, set }) => (
-    <Slider value={value} onValueChange={set} onPointerDown={() => setOpen(true)} />
+  return filterSlot.custom(handle, 'Opacity', (bind) => (
+    <Slider {...bind} onPointerDown={() => setOpen(true)} />
   ))
 }
 
@@ -182,9 +182,7 @@ export function Other() {
   return value + setValue
 }
 export function Panel(handle) {
-  return filterSlot.custom(handle, 'Opacity', ({ value, set }) => (
-    <Slider value={value} onValueChange={set} />
-  ))
+  return filterSlot.custom(handle, 'Opacity', (bind) => <Slider {...bind} />)
 }
 
 // @valid
@@ -243,3 +241,21 @@ export function Field() {
     </FormField>
   )
 }
+
+// @valid
+import { Segmented } from 'basalt-ui/ui/segmented'
+export const tone = defineControlKind({
+  id: 'tone',
+  render: (bind, { label, options }) => <Segmented {...bind} aria-label={label} options={options} />,
+})
+
+// @invalid
+import { useState } from 'react'
+import { Segmented } from 'basalt-ui/ui/segmented'
+export const tone = defineControlKind({
+  id: 'tone',
+  render: () => {
+    const [value, setValue] = useState('a')
+    return <Segmented value={value} onValueChange={setValue} options={[]} />
+  },
+})

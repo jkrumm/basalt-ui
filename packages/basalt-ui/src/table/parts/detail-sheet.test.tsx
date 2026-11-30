@@ -122,11 +122,7 @@ describe('an editable record', () => {
       <form.AppForm>
         <form.Form>
           <form.AppField name="name">
-            {(f) => (
-              <f.FormField label="Name">
-                <Input />
-              </f.FormField>
-            )}
+            {(f) => <f.FormField label="Name">{(bind) => <Input {...bind} />}</f.FormField>}
           </form.AppField>
           <form.Footer actions={[{ label: 'Save', primary: true }]} />
         </form.Form>

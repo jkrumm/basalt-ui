@@ -21,7 +21,7 @@ import { NumberField } from '../../../src/ui/number-field'
 import { Select } from '../../../src/ui/select'
 import { Slider } from '../../../src/ui/slider'
 import { SwatchPicker } from '../../../src/ui/swatch-picker'
-import type { SwatchOption } from '../../../src/ui/swatch-picker'
+import type { SwatchOption, SwatchToken } from '../../../src/ui/swatch-picker'
 import { Switch } from '../../../src/ui/switch'
 
 const LONG_LABEL = 'A deliberately long label that has to wrap inside a narrow field'
@@ -74,10 +74,10 @@ function Row(): ReactElement {
   return (
     <FormRow legend="Line 1">
       <FormField label="Item" required field={fieldLike('Widget')}>
-        <Input />
+        {(bind) => <Input {...bind} />}
       </FormField>
       <FormField label="Quantity" field={fieldLike(3, 'Too many')}>
-        <NumberField />
+        {(bind) => <NumberField {...bind} />}
       </FormField>
     </FormRow>
   )
@@ -95,12 +95,12 @@ function Fixture(): ReactElement {
       </Frame>
       <Frame testid="ff-clean" width="w-[24rem]">
         <FormField label="Email" description={LONG_HELP} field={fieldLike('')}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </Frame>
       <Frame testid="ff-swatch" width="w-[24rem]">
-        <FormField label="Stage color" field={fieldLike('good')}>
-          <SwatchPicker aria-label="Stage color" options={SWATCHES} />
+        <FormField label="Stage color" field={fieldLike<SwatchToken>('good')}>
+          {(bind) => <SwatchPicker {...bind} aria-label="Stage color" options={SWATCHES} />}
         </FormField>
       </Frame>
       <Frame testid="ff-kinds" width="w-[24rem]">
@@ -110,25 +110,25 @@ function Fixture(): ReactElement {
           required
           field={fieldLike('', LONG_ERROR)}
         >
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
         <FormField label={LONG_LABEL} field={fieldLike('a', LONG_ERROR)}>
-          <Select aria-label="Kind" options={OPTIONS} />
+          {(bind) => <Select {...bind} aria-label="Kind" options={OPTIONS} />}
         </FormField>
         <FormField label={LONG_LABEL} field={fieldLike(2, LONG_ERROR)}>
-          <NumberField />
+          {(bind) => <NumberField {...bind} />}
         </FormField>
         <FormField label={LONG_LABEL} field={fieldLike(false, LONG_ERROR)}>
-          <Switch />
+          {(bind) => <Switch {...bind} />}
         </FormField>
         <FormField label={LONG_LABEL} field={fieldLike(true, LONG_ERROR)}>
-          <Checkbox />
+          {(bind) => <Checkbox {...bind} />}
         </FormField>
         <FormField label={LONG_LABEL} field={fieldLike(30, LONG_ERROR)}>
-          <Slider min={0} max={100} aria-label="Level" />
+          {(bind) => <Slider {...bind} min={0} max={100} aria-label="Level" />}
         </FormField>
         <FormField label={LONG_LABEL} control={pref}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </Frame>
     </main>

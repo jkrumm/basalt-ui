@@ -19,20 +19,20 @@ shows the selection with no script. Works with no provider.
 ### `Segmented`
 
 ```ts
-Segmented(props: SegmentedProps): ReactElement
-  // either options, options + multiple, children or children + multiple
+Segmented<V extends string = string>(props: SegmentedProps<V>): ReactElement
+  // either children, children + multiple, options or options + multiple
   size?: "sm" | "md" | null
   fill?: boolean  // The track takes its box's width and every option an equal share of it (a phone's full-width switch)
   disabled?: boolean
   className?: string  // Layout only (`w-full`, `mt-2`)
   aria-label?: string
   aria-labelledby?: string
-  options?: readonly SegmentedOption[]  // The options as data; use `children` with `SegmentedItem` when an option has its own layout
+  options?: readonly SegmentedOption<V>[]  // The options as data; use `children` with `SegmentedItem` when an option has its own layout
   children?: ReactNode
   multiple?: false | true
-  value?: string | readonly string[]
-  defaultValue?: string | readonly string[]
-  onValueChange?: (value: string) => void | (value: string[]) => void  // Fires with the new value
+  value?: V | readonly V[]
+  defaultValue?: V | readonly V[]
+  onValueChange?: (value: V) => void | (value: V[]) => void  // Fires with the new value
 ```
 
 ### `SegmentedItem`

@@ -130,6 +130,16 @@
       "manual": true,
       "note": "a bare in-app path no longer compiles in a link prop: a route is `navTarget(linkOptions({ to }))` from `basalt-ui/router`, an outside URL a literal (`https:`, `mailto:`, `#id`) or `externalHref(url)` for a runtime string; the `LinkComponent` port still takes a string",
       "verify": "tsc"
+    },
+    {
+      "id": "router-form-guard-recipe",
+      "kind": "replace",
+      "from": "docs/recipes/form-guard.md (app code)",
+      "to": "useUnsavedGuard(form) from basalt-ui/router",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the recipe's own `useUnsavedGuard` returned a dialog element; the shipped one returns a guard and the app mounts `<LeaveConfirm guard={guard} />` from `basalt-ui/ui/leave-confirm` beside the form, since the router subpath imports no UI; delete the recipe copy and its `useBlocker` wiring",
+      "verify": "tsc"
     }
   ],
   "tokens": {

@@ -6,8 +6,10 @@ import { PANEL_MAX, PanelHandle, usePanelWidth } from '../core/panel'
 import { SheetToolsContext } from '../core/sheet-tools'
 import { useSheetPresent } from '../ui/overlay-presenter'
 import type { OverlayPresent } from '../ui/overlay-presenter'
+import { LeaveConfirm } from '../ui/leave-confirm'
 import { Sheet, SheetContent } from '../ui/sheet'
 import { cn } from '../core/cn'
+import { LeaveGuardContext, useLeaveGuard } from '../core/leave-guard'
 import type { IconComponent, RecordSequence, LinkHref } from '../core/ports'
 import type { AvatarEntry } from '../ui/avatar'
 import { DOCK_WIDTH } from './core/docking'
@@ -119,6 +121,9 @@ function DockSheet({
  * width. It draws the one panel anatomy `Peek` and `PageAside` share. Without a shell it is a block in flow. `usePeek({ dockField })` from `basalt-ui/router`
  * owns the `?dock=` address, the click that swaps its record and the pin from a `Peek`.
  *
+ * Unsaved edits are guarded: while a basalt form in the body (`useAppForm`, `FormFooter`) differs
+ * from its defaults, close, Escape and previous and next first ask `Discard unsaved changes?`.
+ *
  * @useWhen a record chosen from a list should stay open beside the screen while the reader keeps working in it, on any page
  * @neverWhen the record is a page's own inspector (`PageAside`), the choice is a quick look that should vanish (`Peek`), or the form must block the page (`Sheet`)
  *
@@ -130,7 +135,29 @@ function DockSheet({
  *   </Dock>
  * )}
  */
-export function Dock({
+export function Dock(props: DockProps): ReactElement {
+  const { guard, owned } = useLeaveGuard()
+  const { onClose, records } = props
+  const guarded: DockProps = {
+    ...props,
+    onClose: () => guard.request(onClose),
+    ...(records !== undefined && {
+      records: {
+        ids: records.ids,
+        id: records.id,
+        onStep: (id: string) => guard.request(() => records.onStep(id)),
+      },
+    }),
+  }
+  return (
+    <LeaveGuardContext value={guard}>
+      <DockPanel {...guarded} />
+      {owned && <LeaveConfirm guard={guard} />}
+    </LeaveGuardContext>
+  )
+}
+
+function DockPanel({
   title,
   tag,
   fullPage,

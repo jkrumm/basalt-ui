@@ -4,5 +4,14 @@
  * `basalt-ui/controls` by hand.
  */
 
-export { useAppForm, withForm } from './hook'
+export { createAppForm, useAppForm, withForm } from './hook'
+export type {
+  AppField,
+  AppFormApi,
+  FieldControl,
+  FieldParts,
+  SectionForm,
+  UseAppForm,
+  WithForm,
+} from './hook'
 export type { BoundFormFieldProps, FooterProps, FormProps } from './parts'

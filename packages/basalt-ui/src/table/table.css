@@ -1675,6 +1675,13 @@
       display: none;
     }
   }
+  /* numbered pages and the size label take a wide row: under 480px previous and next carry the pager */
+  @container table-root (max-width: 479.9px) {
+    [data-slot='table-pager-pages'],
+    [data-slot='table-pager-size-label'] {
+      display: none;
+    }
+  }
 
   /* the grid look (data-variant='grid', working data): no tier drops a column, so the scroller scrolls
      sideways at every width with the identity column (and the tick) pinned and opaque; the last real

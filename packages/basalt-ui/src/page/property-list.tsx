@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import { bindingOf } from '../core/binding'
+import type { ControlKind } from '../core/ports'
 import { commitsDraft } from '../core/commit-key'
 import { useFormat } from '../core/format'
 import type { CalendarDate } from '../core/format'
@@ -82,7 +84,56 @@ export type PersonProperty = RowBase & {
   onCommit(next: string): Saved
 }
 
+/** A row a declared control kind edits; build it with `controlProperty`, which checks the kind against the value. */
+export type ControlProperty = RowBase & {
+  kind: 'control'
+  /** The kind's editor, drawn from the row's binding; a pick commits. */
+  editor(home: { save(attempt: () => Saved): void; cancel(): void; label: string }): ReactNode
+  /** The value as the row prints it at rest. */
+  display: ReactNode
+}
+
+/**
+ * A property row edited by a kind the app declared (`defineControlKind`): the kind draws from the
+ * row's binding and a pick commits through `onCommit`. A kind of another value type does not compile.
+ *
+ * @useWhen a record's property is edited by the app's own control (a swatch, a rating) that a filter slot also draws
+ * @neverWhen a text, number, select, date or person row fits: use that `kind`
+ *
+ * @example
+ * controlProperty({ id: 'color', label: 'Color', control: swatch, value: part.color, display: part.color, onCommit: save })
+ */
+export function controlProperty<T>(row: {
+  id: string
+  label: string
+  control: ControlKind<T>
+  value: T
+  /** The value as the row prints it at rest. */
+  display: ReactNode
+  onCommit(next: T): Saved
+}): ControlProperty {
+  return {
+    id: row.id,
+    label: row.label,
+    kind: 'control',
+    display: row.display,
+    editor: ({ save, cancel, label }) =>
+      row.control.render(
+        bindingOf(
+          row.value,
+          (next: T | null) => {
+            if (next !== null) save(() => row.onCommit(next))
+          },
+          // Leaving the kind without a pick drops the edit, as a select row does.
+          { label, blur: cancel },
+        ),
+        { label, size: 'md', className: 'w-full', options: [], clear: () => undefined },
+      ),
+  }
+}
+
 export type PropertyRow =
+  | ControlProperty
   | ReadOnlyProperty
   | TextProperty
   | NumberProperty
@@ -317,6 +368,29 @@ function SelectEditor({
   )
 }
 
+/** The editor of a declared kind: the kind drawn from the row's binding, written on a pick, dropped when it is left without one. */
+function ControlEditor({ row, close }: { row: ControlProperty; close: () => void }): ReactElement {
+  const editor = useEditor(close)
+  return (
+    <div data-slot="property-editor" data-row={row.id} className="min-w-0">
+      {row.editor({
+        label: row.label,
+        save: (attempt) => editor.save(attempt),
+        // A blur that moves focus inside the kind (an arrow key between options) is no leave.
+        cancel: () => {
+          queueMicrotask(() => {
+            const inside =
+              (document.activeElement?.closest(`[data-row="${CSS.escape(row.id)}"]`) ?? null) !==
+              null
+            if (!inside && !editor.busy && editor.error === undefined) editor.cancel()
+          })
+        },
+      })}
+      <ErrorLine id={`${row.id}-error`} error={editor.error} />
+    </div>
+  )
+}
+
 function Row({ row }: { row: PropertyRow }): ReactElement {
   const t = useMessages(page)
   const f = useFormat()
@@ -414,6 +488,15 @@ function Row({ row }: { row: PropertyRow }): ReactElement {
       ) : (
         <ValueButton label={row.label} onOpen={open}>
           {row.value === null ? <Unset /> : f.date(row.value)}
+        </ValueButton>
+      )
+      break
+    case 'control':
+      value = editing ? (
+        <ControlEditor row={row} close={close} />
+      ) : (
+        <ValueButton label={row.label} onOpen={open}>
+          {row.display ?? <Unset />}
         </ValueButton>
       )
       break

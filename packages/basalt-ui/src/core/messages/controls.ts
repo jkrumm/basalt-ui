@@ -15,6 +15,7 @@ import type { BasaltMessages } from './index'
  * - `controls.review`, `controls.reviewHelp`: the last step of a wizard and its help line;
  * - `controls.edit`, `controls.editField(label)`: a review row's jump back, its word and its name;
  * - `controls.preview`: the name of a wizard's preview pane;
+ * - `controls.stepper.*`: the previous, Today, next and calendar buttons of `DateStepper`;
  * - `controls.appearance.*`: the rows, options and reset of `AppearanceSwitcher`, and
  *   `controls.appearance.accentName(name)` an accent swatch's name.
  */
@@ -29,6 +30,10 @@ export type ControlsMessages = Record<
   | 'controls.reviewHelp'
   | 'controls.edit'
   | 'controls.preview'
+  | 'controls.stepper.previous'
+  | 'controls.stepper.today'
+  | 'controls.stepper.next'
+  | 'controls.stepper.pick'
   | 'controls.appearance.scheme'
   | 'controls.appearance.light'
   | 'controls.appearance.dark'
@@ -64,6 +69,10 @@ export const controls = {
   'controls.reviewHelp': 'Check every answer, or go back to change one.',
   'controls.edit': 'Edit',
   'controls.preview': 'Preview',
+  'controls.stepper.previous': 'Previous',
+  'controls.stepper.today': 'Today',
+  'controls.stepper.next': 'Next',
+  'controls.stepper.pick': 'Pick a date',
   'controls.editField': (_f, label) => `Edit ${label}`,
   'controls.overridesGlobal': (_f, value) => `Overrides global: ${value}`,
   'controls.resetToGlobal': (_f, label) => `Reset ${label} to global`,

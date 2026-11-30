@@ -5,6 +5,11 @@
 import { defineControls } from '../../../src/router/controls/define'
 import { field } from '../../../src/router/controls/field'
 import type { WidgetHandle } from '../../../src/router/controls/widgets'
+import { filterSlot } from '../../../src/controls/filter-slot'
+import { spec } from '../../../src/controls/spec'
+import type { ControlsSlot } from '../../../src/core/ports'
+import type { ChartCardProps } from '../../../src/charts/contract'
+import type { StatCardProps } from '../../../src/cards/contract'
 
 const globals = defineControls({
   id: 'ctl3-types-globals',
@@ -12,7 +17,7 @@ const globals = defineControls({
   fields: {
     range: field.enum(['1h', '24h', '7d'], '24h'),
     regions: field.multi(['eu', 'us'], []),
-    window: field.range({ presets: ['24h', '7d'], fallback: '24h' }),
+    window: field.range({ presets: ['24h', '7d'], fallback: '24h', custom: true }),
     n: field.number({ fallback: 1 }),
   },
 })
@@ -52,21 +57,30 @@ takesWidget(ok.widget.latency.range)
 // @ts-expect-error a global handle cannot stand in for a widget handle
 takesWidget(globals.field.range)
 
-// A multi or range field cannot be a widget field.
-defineControls({
-  id: 'ctl3-types-multi',
+// A multi or range field binds as a widget field, and its handle is typed by its members.
+const bound = defineControls({
+  id: 'ctl3-types-bound',
   scope: 'page',
   fields: {},
-  // @ts-expect-error multi is not a scalar kind
-  widgets: { w: { regions: globals.field.regions } },
+  widgets: { w: { regions: globals.field.regions, window: globals.field.window } },
 })
-defineControls({
-  id: 'ctl3-types-range',
-  scope: 'page',
-  fields: {},
-  // @ts-expect-error range is not a scalar kind
-  widgets: { w: { window: globals.field.window } },
-})
+const regionsHandle: WidgetHandle<readonly ('eu' | 'us')[], 'multi'> = bound.widget.w.regions
+bound.widget.w.regions.link(['eu'])
+// @ts-expect-error 'ap' is not a member of the bound multi
+bound.widget.w.regions.link(['ap'])
+bound.widget.w.window.link({ preset: 'custom', from: '2026-01-01', to: '2026-01-31' })
+// @ts-expect-error 'bogus' is not a preset of the bound range
+bound.widget.w.window.link({ preset: 'bogus' })
+type BoundInput = (typeof bound.validateSearch)['~standard']['types']['input']
+const boundInput: BoundInput = {
+  'w.w.regions': ['eu'],
+  'w.w.window': 'custom',
+  'w.w.window.from': '2026-01-01',
+  'w.w.window.to': '2026-01-31',
+}
+// @ts-expect-error a range override key takes the presets
+const boundBad: BoundInput = { 'w.w.window': 'bogus' }
+void [regionsHandle, boundInput, boundBad]
 
 // At most two fields per widget.
 defineControls({
@@ -112,14 +126,23 @@ const ownedInput: OwnedInput = { 'w.trend.count': 'queued', 'w.trend.top': 3 }
 const ownedBad: OwnedInput = { 'w.trend.count': 'bogus' }
 void [ownedHandle, ownedInput, ownedBad]
 
-// An owned field is scalar and on the URL: multi and device specs do not fit.
-defineControls({
-  id: 'ctl3-types-owned-multi',
+// An owned field may be a multi or a range; a composite and a device spec do not fit.
+const ownedKinds = defineControls({
+  id: 'ctl3-types-owned-kinds',
   scope: 'page',
   fields: {},
-  // @ts-expect-error multi is not a scalar kind
-  widgets: { w: { regions: field.multi(['eu', 'us'], []) } },
+  widgets: {
+    w: {
+      regions: field.multi(['eu', 'us'], []),
+      window: field.range({ presets: ['7d', '30d'], fallback: '7d', custom: true }),
+    },
+  },
 })
+const ownedRegions: WidgetHandle<readonly ('eu' | 'us')[], 'multi'> = ownedKinds.widget.w.regions
+ownedKinds.widget.w.window.link({ preset: '30d' })
+// @ts-expect-error 'ap' is not a member of the owned multi
+ownedKinds.widget.w.regions.link(['ap'])
+void ownedRegions
 defineControls({
   id: 'ctl3-types-owned-device',
   scope: 'page',
@@ -135,3 +158,24 @@ defineControls({
   // @ts-expect-error a widget with three fields
   widgets: { w: { a: field.enum(['a', 'b'], 'a'), b: globals.field.n, c: field.boolean(false) } },
 })
+
+// A multi's or a range's widget handle is a card-slot spec, in the head or the toolbar, with options by member.
+const inStat = (controls: StatCardProps['controls']) => controls
+const inChart = (controls: ChartCardProps['controls']) => controls
+export const rangeInCard = inChart(filterSlot([spec(ownedKinds.widget.w.window, 'Range')]))
+export const multiInCard = inStat(filterSlot([spec(ownedKinds.widget.w.regions, 'Regions')]))
+export const boundRangeInCard = inChart(filterSlot([spec(bound.widget.w.window, 'Window')]))
+const inToolbar = (toolbar: ControlsSlot<'widget'>) => toolbar
+export const rangeInToolbar = inToolbar(filterSlot([spec(ownedKinds.widget.w.window, 'Range')]))
+export const withMembers = inChart(
+  filterSlot([
+    spec(ownedKinds.widget.w.window, 'Range', { options: [{ value: '7d', label: '7 days' }] }),
+    spec(ownedKinds.widget.w.regions, 'Regions', { options: [{ value: 'eu', label: 'EU' }] }),
+  ]),
+)
+// @ts-expect-error 'nope' is not a preset of the widget range
+spec(ownedKinds.widget.w.window, 'Range', { options: [{ value: 'nope', label: 'Nope' }] })
+// @ts-expect-error 'nope' is not a member of the widget multi
+spec(ownedKinds.widget.w.regions, 'Regions', { options: [{ value: 'nope', label: 'Nope' }] })
+// @ts-expect-error a global range is not a card-slot spec
+inChart(filterSlot([spec(globals.field.window, 'Window')]))

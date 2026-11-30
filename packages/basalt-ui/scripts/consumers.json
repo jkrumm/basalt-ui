@@ -3,7 +3,9 @@
   "CardFooter": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
   "CardStrip": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
   "CardTabs": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
-  "frameTabs": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the reliability frame's status tabs and the quota frame's region tabs, each bound to an enum field)",
+  "frameTabs": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the reliability frame's status tabs and the quota frame's region tabs, each a spec of an enum field with its facets)",
+  "frameTiles": "basalt-ui:apps/playground/src/routes/kit/prospects.tsx (the prospects frame's intent tiles over its table: a toned lozenge, count, share and note per intent, pressing filters the rows)",
+  "facetCounts": "basalt-ui:apps/playground/src/routes/kit/prospects.tsx (the intent tiles and owner tabs, counted over the rows the other filters keep)",
   "alpha": "argo:apps/dashboard/src/features/strength-tracker/components/recent-records.tsx",
   "applyMove": "software-factory:apps/console/src/components/flow/board.tsx (the pure move applied to the column cache under an optimistic update)",
   "AppearanceSwitcher": "basalt-ui:packages/basalt-ui/blocks/settings-page/SettingsPage.tsx (the Appearance pane of the settings block; the playground header popover in apps/playground/src/routes/__root.tsx)",
@@ -154,6 +156,7 @@
   "useNow": "software-factory:apps/console/src/lib/now.ts",
   "usePeek": "software-factory:apps/console/src/components/peek/host.tsx",
   "useSizeClass": "argo:apps/dashboard/src/routes/strength-tracker.tsx",
+  "useUnsavedGuard": "basalt-ui:apps/playground/src/routes/settings.tsx (the settings form asks before a link, Back or a closed tab drops its edits)",
   "ViewTabs": "argo:apps/dashboard/src/routes/strength-tracker.tsx",
   "BASALT": "argo:apps/dashboard/src/lib/error-boundary.tsx",
   "shotState": "basalt-ui:apps/playground/src/recipes/shot-state.tsx",
@@ -192,9 +195,13 @@
   "siteMdxComponents": "basalt-ui:apps/marketing/src/pages/guides/[...slug].astro",
   "siteScript": "basalt-ui:packages/basalt-ui/src/astro/index.ts (basaltAstro() inlines it; a TanStack Start or Vite content site inlines it the same way after themeScript())",
   "Schedule": "basalt-ui:apps/playground/src/routes/ref/schedule.tsx (the reference schedule of deliveries and supplier calls, Issue 3103)",
+  "DateStepper": "basalt-ui:packages/basalt-ui/src/cards/schedule.tsx (the schedule header over the day field); the date-stepper form of a string spec in apps/playground/src/routes/kit/prospects.tsx (the page bar and the visits card head)",
   "Composer": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (the assistant's prompt box with mentions and a model picker); bench-inbox-mail's mail composer reuses it",
   "Message": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (each turn of the thread: the user bubble and the assistant's full-width answer)",
   "MessageActions": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (copy, regenerate, feedback and edit under each answer, through Message)",
   "ModelPicker": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (the composer footer's model choice, several to compare)",
-  "ReasoningTrace": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (the folded reasoning and tool steps above an answer, through partView)"
+  "ReasoningTrace": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (the folded reasoning and tool steps above an answer, through partView)",
+  "defineControlKind": "basalt-ui:packages/basalt-ui/blocks/record-page/RecordPage.tsx (the supplier rating edited in place); apps/playground/src/routes/kit/prospects.tsx (the swatch kind in the visits card)",
+  "controlProperty": "basalt-ui:packages/basalt-ui/blocks/record-page/RecordPage.tsx (the supplier rating row, edited by the declared rating kind)",
+  "createAppForm": "basalt-ui:apps/playground/src/routes/kit/forms/-app-form.tsx (the kit forms' hook with a shared Count control, f.Count on the create-service replicas)"
 }

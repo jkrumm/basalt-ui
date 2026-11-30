@@ -61,7 +61,7 @@ function Wizard(): ReactElement {
             <form.AppField name="name">
               {(f) => (
                 <f.FormField label="Name" required>
-                  <Input autoComplete="off" />
+                  {(bind) => <Input {...bind} autoComplete="off" />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -76,7 +76,7 @@ function Wizard(): ReactElement {
             <form.AppField name="plan">
               {(f) => (
                 <f.FormField label="Plan">
-                  <Input autoComplete="off" />
+                  {(bind) => <Input {...bind} autoComplete="off" />}
                 </f.FormField>
               )}
             </form.AppField>

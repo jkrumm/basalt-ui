@@ -122,15 +122,7 @@ const SHARED_HOME: Record<keyof typeof SHARED, HomeName> = {
 }
 
 const customHandle = memoryHandle('ch.custom', 'abc', { kind: 'string' })
-const customSlot = filterSlot.custom(customHandle, 'Free text', ({ value, set, label }) => (
-  <Input
-    aria-label={label}
-    value={value}
-    onChange={(e) => {
-      set(e.currentTarget.value)
-    }}
-  />
-))
+const customSlot = filterSlot.custom(customHandle, 'Free text', (bind) => <Input {...bind} />)
 const plainSlot = filterSlot([eight('plain')[0]!])
 ;(window as unknown as { basaltEscapes: number }).basaltEscapes = countEscapes([
   customSlot,

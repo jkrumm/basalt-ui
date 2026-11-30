@@ -13,11 +13,14 @@ import {
   createRouter,
   linkOptions,
 } from '@tanstack/react-router'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
+import { useAppForm } from '../../../../../src/form'
+import { defineOverlays } from '../../../../../src/page/define-overlays'
 import { Dock } from '../../../../../src/page/dock'
+import { OverlayHost } from '../../../../../src/page/overlay-host'
 import { Page } from '../../../../../src/page/page'
 import { PageAside } from '../../../../../src/page/page-aside'
 import { Peek } from '../../../../../src/page/peek'
@@ -29,6 +32,7 @@ import { DataTable } from '../../../../../src/table/parts/data-table'
 import { useDataTable } from '../../../../../src/table/use-data-table'
 import { AppShell } from '../../../../../src/shell/app-shell'
 import { Button } from '../../../../../src/ui/button'
+import { Dialog, DialogContent } from '../../../../../src/ui/dialog'
 import { Input } from '../../../../../src/ui/input'
 import { Sheet, SheetContent } from '../../../../../src/ui/sheet'
 import { Card } from '../../../../../src/ui/card'
@@ -280,6 +284,78 @@ function SheetHarness({
   )
 }
 
+/** A basalt form: a field and a Save footer. Typing into it holds the enclosing panel's guard. */
+function GuardForm(): ReactElement {
+  const form = useAppForm({ defaultValues: { name: 'Hex bolt' }, onSubmit: () => {} })
+  return (
+    <form.AppForm>
+      <form.Form>
+        <form.Field name="name">
+          {(f) => (
+            <Input
+              aria-label="Part name"
+              data-testid="field-guard"
+              value={f.state.value}
+              onChange={(event) => f.handleChange(event.target.value)}
+            />
+          )}
+        </form.Field>
+        <form.Footer actions={[{ label: 'Save', primary: true }]} />
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+/** One open panel kind around `GuardForm`; its close unmounts it, so the test reads "closed" off the DOM. */
+function GuardHarness({
+  kind,
+}: {
+  kind: NonNullable<NonNullable<ShellFrameSpec['shellFrame']>['guard']>
+}): ReactElement | null {
+  const [open, setOpen] = useState(true)
+  const [overlays] = useState(() =>
+    defineOverlays({
+      'part:dialog': { title: 'Edit part', render: () => <GuardForm /> },
+      'part:sheet': { title: 'Edit part', as: 'sheet', render: () => <GuardForm /> },
+    }),
+  )
+  useEffect(() => {
+    if (kind === 'overlay-dialog') overlays.open('part:dialog')
+    if (kind === 'overlay-sheet') overlays.open('part:sheet')
+  }, [kind, overlays])
+  const close = (): void => setOpen(false)
+  if (kind === 'overlay-dialog' || kind === 'overlay-sheet')
+    return <OverlayHost overlays={overlays} />
+  if (!open) return null
+  if (kind === 'peek')
+    return (
+      <Peek title="Issue 12" tag="#12" onClose={close}>
+        <GuardForm />
+      </Peek>
+    )
+  if (kind === 'dock')
+    return (
+      <Dock title="Issue 12" tag="#12" present="popup" onClose={close}>
+        <GuardForm />
+      </Dock>
+    )
+  if (kind === 'sheet')
+    return (
+      <Sheet defaultOpen onOpenChange={(next) => !next && close()}>
+        <SheetContent title="Edit part" tag="#12">
+          <GuardForm />
+        </SheetContent>
+      </Sheet>
+    )
+  return (
+    <Dialog defaultOpen onOpenChange={(next) => !next && close()}>
+      <DialogContent title="Edit part">
+        <GuardForm />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 function Body({ options }: { options: NonNullable<ShellFrameSpec['shellFrame']> }): ReactElement {
   const { rows = 12, aside = false, bar = true, detailTable = false } = options
   const { state, record, ...asideProps } = typeof aside === 'object' ? aside : {}
@@ -346,6 +422,7 @@ function Body({ options }: { options: NonNullable<ShellFrameSpec['shellFrame']> 
         </Peek>
       )}
       {options.dock !== undefined && options.dock !== false && <DockHarness mode={options.dock} />}
+      {options.guard !== undefined && <GuardHarness kind={options.guard} />}
       {options.pageField === true && (
         <Input aria-label="Search runs" data-testid="field-page" placeholder="Search runs" />
       )}

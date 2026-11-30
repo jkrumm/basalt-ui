@@ -12,7 +12,7 @@ import { DataTable } from '../table/parts/data-table'
 import { useDataTable } from '../table/use-data-table'
 import { settled } from '../testing/settled'
 import { Input } from '../ui/input'
-import { LeaveConfirm } from './leave-confirm'
+import { LeaveConfirm } from '../ui/leave-confirm'
 import { Page } from './page'
 import { PageAside } from './page-aside'
 
@@ -31,11 +31,7 @@ function Edit({ name }: { name: string }): ReactElement {
     <form.AppForm>
       <form.Form>
         <form.AppField name="name">
-          {(f) => (
-            <f.FormField label="Name">
-              <Input />
-            </f.FormField>
-          )}
+          {(f) => <f.FormField label="Name">{(bind) => <Input {...bind} />}</f.FormField>}
         </form.AppField>
         <form.Footer actions={[{ label: 'Save', primary: true }]} />
       </form.Form>

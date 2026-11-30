@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { PANEL_MAX, PanelHandle, usePanelWidth } from '../core/panel'
 import { SheetToolsContext } from '../core/sheet-tools'
 import { cn } from '../core/cn'
-import { LeaveGuardContext, createLeaveGuard } from '../core/leave-guard'
+import { LeaveGuardContext, useLeaveGuard } from '../core/leave-guard'
 import type { LeaveGuard } from '../core/leave-guard'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
@@ -21,11 +21,11 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from '../ui/menu'
+import { LeaveConfirm } from '../ui/leave-confirm'
 import { Sheet, SheetContent } from '../ui/sheet'
 import { PRESENTATIONS, drawerStore, presentationStore, widthStore } from './core/panel-store'
 import type { Presentation } from './core/panel-store'
 import type { FavoriteInput } from './contract'
-import { LeaveConfirm } from './leave-confirm'
 import { PageHostContext, ShellOverlayContext } from './page'
 import { PeekChip, PeekWindow } from './peek-window'
 import type { WindowRect } from './peek-window'
@@ -210,7 +210,7 @@ function PresentMenu({
  * Unsaved edits are guarded: while a basalt form in the body (`useAppForm`, `FormFooter`) differs
  * from its defaults, close, Escape, previous and next, the pin, `Open as` and minimise first ask
  * `Discard unsaved changes?`. A link or Back that changes the record or the page is the router's to
- * block (the form guard recipe).
+ * block (`useUnsavedGuard` from `basalt-ui/router`).
  *
  * The header is the one panel anatomy `Dock`, `PageAside` and a right `Sheet` share: `icon` or
  * `avatar`, `tag` and `title`, previous and next from `records`, the record's typed `actions`,
@@ -240,9 +240,7 @@ export function Peek(props: PeekProps): ReactElement | null {
   const host = useContext(PageHostContext)
   const sizeClass = useSizeClass()
   // A table that asks before its row switches hands its guard down, so one question covers both.
-  const inherited = useContext(LeaveGuardContext)
-  const [own] = useState(createLeaveGuard)
-  const guard = inherited ?? own
+  const { guard } = useLeaveGuard({ share: true })
   const { onClose, onPin, records } = props
   const guarded: PeekProps = {
     ...props,

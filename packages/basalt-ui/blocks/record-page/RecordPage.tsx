@@ -2,12 +2,22 @@ import { useFormat } from 'basalt-ui'
 import type { Format, NavTarget } from 'basalt-ui'
 import { EventList, RelationshipCard } from 'basalt-ui/cards'
 import type { QueryStateLike } from 'basalt-ui/cards'
-import { CardGrid, EmptyState, Page, PageBar, PropertyList, Section } from 'basalt-ui/page'
+import { defineControlKind } from 'basalt-ui/controls'
+import {
+  CardGrid,
+  EmptyState,
+  Page,
+  PageBar,
+  PropertyList,
+  Section,
+  controlProperty,
+} from 'basalt-ui/page'
 import type { PageRecords } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { Lozenge } from 'basalt-ui/ui/badge'
 import { Card } from 'basalt-ui/ui/card'
+import { Segmented } from 'basalt-ui/ui/segmented'
 import {
   Factory,
   Mail,
@@ -34,7 +44,20 @@ import {
   STOCK_LABELS,
   STOCK_TONE,
 } from './model'
-import type { Note, NoteType, Order, Part, Supplier, SupplierRecords } from './model'
+import type { Note, NoteType, Order, Part, Rating, Supplier, SupplierRecords } from './model'
+
+const RATING_OPTIONS = (Object.keys(RATING_LABELS) as Rating[]).map((value) => ({
+  value,
+  label: RATING_LABELS[value],
+}))
+
+/** A supplier's rating, edited as one of three in place: a kind the app declares once. */
+const ratingKind = defineControlKind<Rating>({
+  id: 'rating',
+  render: (bind, { label }) => (
+    <Segmented {...bind} size="sm" aria-label={label} options={RATING_OPTIONS} />
+  ),
+})
 
 const TABS = ['overview', 'activity', 'orders', 'parts', 'notes'] as const
 
@@ -327,6 +350,20 @@ function Overview({
                   edit({ terms })
                 },
               },
+              controlProperty({
+                id: 'rating',
+                label: 'Rating',
+                control: ratingKind,
+                value: supplier.rating,
+                display: (
+                  <Lozenge tone={RATING_TONE[supplier.rating]}>
+                    {RATING_LABELS[supplier.rating]}
+                  </Lozenge>
+                ),
+                onCommit: (rating) => {
+                  edit({ rating })
+                },
+              }),
               { id: 'since', label: 'Supplier since', value: f.date(Date.parse(supplier.since)) },
               { id: 'currency', label: 'Quoted currency', value: 'EUR' },
             ]}

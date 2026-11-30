@@ -5,25 +5,20 @@
  * disabled fieldset around it disables every control kind inside.
  *
  * The value comes from one of two sources, never both: `field` (a `FieldLike`, the submit forms'
- * TanStack Form field) or `control` (a `ControlHandle`, an instant-apply preference). The child is
- * the bare control: `FormField` hands it the value, the change handler and `required`.
+ * TanStack Form field) or `control` (a `ControlHandle`, an instant-apply preference). The child is a
+ * function of the field's `ControlBinding`: `(bind) => <Input {...bind} />`, so a control whose value
+ * type is not the field's does not compile, and a group binds the input inside it.
  *
  * `layout="row"` is the settings row: the label and the description at the start, the control at
  * the end, stacked once the field's own width is under the `regular` size. A switch or a checkbox
  * stays at the end at every width. Inside a `FormSection` the section's `layout` is the default.
  */
-import {
-  cloneElement,
-  createContext,
-  isValidElement,
-  use,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { createContext, use, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import type { FieldLike, IconComponent } from '../core/ports'
+import { bindingOf } from '../core/binding'
+import type { ControlBinding } from './contract'
 import { RowIcon } from './row-icon'
 import { Field, FieldDescription, FieldError } from '../ui/field'
 
@@ -44,8 +39,11 @@ export type ControlSource<T> = {
 
 type Source<T> =
   | {
-      /** A TanStack Form field, or any `FieldLike`: submit forms. Shows its first error. */
-      field: FieldLike<T>
+      /**
+       * A TanStack Form field, or any `FieldLike`: submit forms. Shows its first error. `T` is read
+       * from the field's value, never from its change handler, which takes an updater too.
+       */
+      field: Omit<FieldLike<T>, 'handleChange'> & { handleChange(next: NoInfer<T>): void }
       control?: never
     }
   | {
@@ -81,8 +79,11 @@ export type FormFieldProps<T = unknown> = Source<T> & {
   icon?: IconComponent
   /** Layout only (`w-full`, `max-w-sm`). */
   className?: string
-  /** The bare control: an `Input`, a `Select`, a `Switch`, a `Checkbox`, a `NumberField`, a `Slider`. */
-  children: ReactElement
+  /**
+   * The control, drawn from the field's binding: `(bind) => <Input {...bind} />`. Spread it first, so a
+   * prop the control sets itself wins; inside a group, spread it on the input that holds the value.
+   */
+  children: (bind: ControlBinding<T>) => ReactNode
 }
 
 /** `stack`: label over control. `row`: label and description at the start, control at the end. */
@@ -117,45 +118,6 @@ function read(entry: unknown): string | undefined {
     return firstError(Object.values(fieldErrors))
   }
   return undefined
-}
-
-type Bind = {
-  value: unknown
-  onChange(next: never): void
-  onBlur?: () => void
-}
-
-/** Hands the child what it did not set itself; a prop the child sets wins. */
-function bindChild(
-  child: ReactElement,
-  bind: Bind,
-  required: boolean | undefined,
-  label: ReactNode,
-  state: { invalid: boolean; disabled: boolean | undefined } = {
-    invalid: false,
-    disabled: undefined,
-  },
-): ReactElement {
-  if (!isValidElement<Record<string, unknown>>(child)) return child
-  const own = child.props
-  const next: Record<string, unknown> = {}
-  const give = (name: string, value: unknown): void => {
-    if (own[name] === undefined) next[name] = value
-  }
-  if (typeof bind.value === 'boolean') {
-    give('checked', bind.value)
-    give('onCheckedChange', bind.onChange)
-  } else {
-    give('value', bind.value)
-    give('onValueChange', bind.onChange)
-  }
-  if (bind.onBlur !== undefined && own['onBlur'] === undefined) next['onBlur'] = bind.onBlur
-  if (required === true) give('required', true)
-  if (typeof label === 'string' && own['aria-labelledby'] === undefined) give('aria-label', label)
-  // A Base UI control reads both from `Field`; a platform one (`NativeSelect`) only from its props.
-  if (state.invalid) give('aria-invalid', true)
-  if (state.disabled === true) give('disabled', true)
-  return cloneElement(child, next)
 }
 
 /**
@@ -315,20 +277,20 @@ function SubmitField<T>({
   children,
 }: FormFieldProps<T> & { field: FieldLike<T> }): ReactElement {
   const error = firstError(field.state.meta.errors)
-  const bound = bindChild(
-    children,
+  const bind = bindingOf(
+    field.state.value,
+    (next) => {
+      field.handleChange(next)
+    },
     {
-      value: field.state.value,
-      onChange: (next: never) => {
-        field.handleChange(next as T)
-      },
-      onBlur: () => {
+      blur: () => {
         field.handleBlur()
       },
+      required,
+      label,
+      invalid: error !== undefined,
+      disabled,
     },
-    required,
-    label,
-    { invalid: error !== undefined, disabled },
   )
   return (
     <Frame
@@ -344,7 +306,7 @@ function SubmitField<T>({
       error={error}
       className={className}
     >
-      {bound}
+      {children(bind)}
     </Frame>
   )
 }
@@ -362,13 +324,7 @@ function PreferenceField<T>({
   children,
 }: FormFieldProps<T> & { control: ControlSource<T> }): ReactElement {
   const [value, set] = control.use()
-  const bound = bindChild(
-    children,
-    { value, onChange: (next: never) => set(next as T) },
-    required,
-    label,
-    { invalid: false, disabled },
-  )
+  const bind = bindingOf(value, set, { required, label, invalid: false, disabled })
   return (
     <Frame
       id={id}
@@ -383,7 +339,7 @@ function PreferenceField<T>({
       error={undefined}
       className={className}
     >
-      {bound}
+      {children(bind)}
     </Frame>
   )
 }
@@ -399,12 +355,12 @@ function PreferenceField<T>({
  * @example
  * <form.Field name="title" children={(f) => (
  *   <FormField label="Title" description="Shown in the list." required field={f}>
- *     <Input />
+ *     {(bind) => <Input {...bind} />}
  *   </FormField>
  * )} />
  *
  * @example
- * <FormField label="Compact rows" control={prefs.compact}><Switch /></FormField>
+ * <FormField label="Compact rows" control={prefs.compact}>{(bind) => <Switch {...bind} />}</FormField>
  */
 export function FormField<T>(props: FormFieldProps<T>): ReactElement {
   if (props.field !== undefined) return <SubmitField {...props} field={props.field} />

@@ -7,6 +7,7 @@ import { resolvePhase } from '../core/phase'
 import { cn } from '../core/cn'
 import { Facts, FrameHeadBand, HeadTool } from '../core/frame-head'
 import { FrameFooterRow, FrameLegend, FrameStripRow, FrameTabsRow } from '../core/frame-regions'
+import { FrameTilesRow } from '../core/frame-tiles'
 import type { RegionPhase } from '../core/frame-regions'
 import type { FramePane, FrameState } from '../core/phase'
 import { Card, CardPhase, Inset } from '../ui/card'
@@ -308,7 +309,7 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
  * />
  */
 export function DataPanel(props: DataPanelProps): ReactElement {
-  const { title, controls, toolbar, legend, tabs, strip, pane, footer } = props
+  const { title, controls, toolbar, legend, tiles, tabs, strip, pane, footer } = props
   const { phase, empty, bodySize, body, legendAt = 'head' } = props
   const bodyId = useId()
   const depth = useContext(FrameDepthContext)
@@ -346,7 +347,8 @@ export function DataPanel(props: DataPanelProps): ReactElement {
     resolved.tag === 'loading' || resolved.tag === 'error' || resolved.tag === 'empty'
       ? resolved.tag
       : 'other'
-  const hasRegions = tabs !== undefined || strip !== undefined || toolbar !== undefined
+  const hasRegions =
+    tiles !== undefined || tabs !== undefined || strip !== undefined || toolbar !== undefined
   const legendRow =
     legend !== undefined && legend.length > 0 ? (
       <FrameLegend entries={legend} phase={regionPhase} inline={legendAt === 'foot'} />
@@ -383,6 +385,11 @@ export function DataPanel(props: DataPanelProps): ReactElement {
         <Inset ref={insetRef} className="flex grow flex-col">
           {hasRegions && (
             <div className="-mx-(--basalt-card-region-x) -mt-3 mb-3 flex flex-col">
+              {tiles !== undefined && (
+                <div className="border-b border-border">
+                  <FrameTilesRow tiles={tiles} phase={regionPhase} />
+                </div>
+              )}
               {tabs !== undefined && (
                 <div className="border-b border-border">
                   <FrameTabsRow tabs={tabs} phase={regionPhase} controls={bodyId} />

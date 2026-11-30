@@ -3,8 +3,8 @@ name: FlowCanvas
 use when: 'a workflow or a pipeline is a few stages of configured steps with connectors between them (a builder), edited in place, with a workflow-level panel'
 never when: 'the records wait on each other in a graph the layout should place (use `ChainView`), or the nodes are free to move (a whiteboard, out of scope)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react']
-slots: [flow-canvas, flow-column, flow-edge, flow-edges, flow-fit, flow-ground, flow-group, flow-group-chip, flow-group-header, flow-row, flow-row-issue, flow-stage, flow-tools, flow-zoom, flow-zoom-menu]
+peers: ['@base-ui/react', react-day-picker]
+slots: [flow-canvas, flow-column, flow-edge, flow-edges, flow-ground, flow-stage]
 ---
 
 # FlowCanvas

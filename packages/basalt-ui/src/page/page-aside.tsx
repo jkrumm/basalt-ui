@@ -15,7 +15,7 @@ import type { PageAsideProps } from './contract'
 import type { ClaimHandle } from './core/claims'
 import type { AsideSheetState } from './core/docking'
 import { widthStore } from './core/panel-store'
-import { LeaveConfirm } from './leave-confirm'
+import { LeaveConfirm } from '../ui/leave-confirm'
 import { PageContext, PageHostContext } from './page'
 import { PanelBody, PanelHeader, PanelSteps, panelKeys, usePanelLabels } from './record-panel'
 

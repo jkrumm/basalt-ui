@@ -18,7 +18,7 @@ trigger. Works with no provider.
 ### `Dialog`
 
 ```ts
-Dialog(props: DialogProps): ReactElement
+Dialog({ open, defaultOpen, onOpenChange, ...props }: DialogProps): ReactElement
 ```
 
 ### `DialogTrigger`

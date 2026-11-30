@@ -3,8 +3,8 @@ name: FormField
 use when: 'a form control needs a label, a description or an error'
 never when: 'the control is a filter: `spec` and a `ControlHome` draw it'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react']
-slots: [field-control, field-dirty, field-error-region, field-required, form-field-row]
+peers: ['@base-ui/react', react-day-picker]
+slots: []
 ---
 
 # FormField
@@ -18,7 +18,7 @@ an instant-apply preference; passing both, or no `label`, is a type error.
 ```ts
 FormField<T>(props: FormFieldProps<T>): ReactElement
   // either field or control
-  field?: FieldLike<T>  // A TanStack Form field, or any `FieldLike`: submit forms
+  field?: Omit<FieldLike<T>, "handleChange"> & { handleChange(next: NoInfer<T>): void; }  // A TanStack Form field, or any `FieldLike`: submit forms
   control?: ControlSource<T>  // A store `ControlHandle` (instant-apply preferences, a dot while it is not the default) or any handle with `use()`, such as a synced state's `field(key)`: the row applies at once
   label: NonNullable<ReactNode>  // The visible name of the control
   description?: ReactNode  // Help text under the control, wired to it through `aria-describedby`
@@ -28,10 +28,10 @@ FormField<T>(props: FormFieldProps<T>): ReactElement
   id?: string  // A stable id for the row, a target for a link (`#row-digest`): `SettingsLayout` scrolls to it and marks it once
   icon?: IconComponent  // An icon tile at the start of the row, `layout="row"` only
   className?: string  // Layout only (`w-full`, `max-w-sm`)
-  children: ReactElement<unknown, string | JSXElementConstructor<any>>  // The bare control: an `Input`, a `Select`, a `Switch`, a `Checkbox`, a `NumberField`, a `Slider`
+  children: (bind: ControlBinding<T>) => ReactNode  // The control, drawn from the field's binding: `(bind) => <Input {...bind} />`
 ```
 
-`FormFieldLayout`, `FormFieldProps` import from `basalt-ui/controls`: `import type { FormFieldLayout, FormFieldProps } from 'basalt-ui/controls'`.
+`ControlBinding`, `FormFieldLayout`, `FormFieldProps` import from `basalt-ui/controls`: `import type { ControlBinding, FormFieldLayout, FormFieldProps } from 'basalt-ui/controls'`.
 
 `FieldLike`, `IconComponent` import from `basalt-ui`: `import type { FieldLike, IconComponent } from 'basalt-ui'`.
 
@@ -40,7 +40,7 @@ FormField<T>(props: FormFieldProps<T>): ReactElement
 ```tsx
 <form.Field name="title" children={(f) => (
   <FormField label="Title" description="Shown in the list." required field={f}>
-    <Input />
+    {(bind) => <Input {...bind} />}
   </FormField>
 )} />
 ```
@@ -48,5 +48,5 @@ FormField<T>(props: FormFieldProps<T>): ReactElement
 ## Example
 
 ```tsx
-<FormField label="Compact rows" control={prefs.compact}><Switch /></FormField>
+<FormField label="Compact rows" control={prefs.compact}>{(bind) => <Switch {...bind} />}</FormField>
 ```

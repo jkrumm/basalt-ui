@@ -77,8 +77,8 @@ const GroupContext = createContext<Group>({
   viaArrow: undefined,
 })
 
-export type SegmentedOption = {
-  value: string
+export type SegmentedOption<V extends string = string> = {
+  value: V
   label: ReactNode
   disabled?: boolean
   /** Names an option whose label is an icon. */
@@ -96,31 +96,34 @@ type Shared = Omit<VariantProps<typeof segmentedVariants>, 'fill'> & {
   'aria-labelledby'?: string
 }
 
-type Items =
+type Items<V extends string> =
   | {
       /** The options as data; use `children` with `SegmentedItem` when an option has its own layout. */
-      options: readonly SegmentedOption[]
+      options: readonly SegmentedOption<V>[]
       children?: never
     }
   | { options?: never; children: ReactNode }
 
-type Single = {
+type Single<V extends string> = {
   multiple?: false
-  value?: string
-  defaultValue?: string
+  value?: V
+  defaultValue?: V
   /** Fires with the new value. Picking the selected option again keeps it: there is no empty state. */
-  onValueChange?: (value: string) => void
+  onValueChange?: (value: V) => void
 }
 
-type Multiple = {
+type Multiple<V extends string> = {
   /** Several options can be on at once; each is drawn raised. */
   multiple: true
-  value?: readonly string[]
-  defaultValue?: readonly string[]
-  onValueChange?: (value: string[]) => void
+  value?: readonly V[]
+  defaultValue?: readonly V[]
+  onValueChange?: (value: V[]) => void
 }
 
-export type SegmentedProps = Shared & Items & (Single | Multiple)
+/** `V` is the options' value union, so a bound field of that union takes the writer as it is. */
+export type SegmentedProps<V extends string = string> = Shared &
+  Items<V> &
+  (Single<V> | Multiple<V>)
 
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
 
@@ -139,8 +142,16 @@ const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home
  *   <SegmentedItem value="a">A</SegmentedItem><SegmentedItem value="b">B</SegmentedItem>
  * </Segmented>
  */
-export function Segmented(props: SegmentedProps): ReactElement {
-  const { size: ownSize, fill = false, className, options, children, ...rest } = props
+export function Segmented<V extends string = string>(props: SegmentedProps<V>): ReactElement {
+  // The toggle group speaks plain strings; every string it reports is one of the options' values.
+  const {
+    size: ownSize,
+    fill = false,
+    className,
+    options,
+    children,
+    ...rest
+  } = props as unknown as SegmentedProps
   const scope = useControlScope()
   const size = ownSize ?? scope?.size
   const multiple = rest.multiple === true

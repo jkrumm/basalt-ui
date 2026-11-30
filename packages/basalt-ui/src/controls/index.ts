@@ -10,7 +10,13 @@ export { FilterSet } from './filter-set'
 export { ViewTabs } from './view-tabs'
 export type { ViewTabsOption, ViewTabsProps } from './view-tabs'
 export type {
+  BuiltInForm,
+  ControlBinding,
+  ControlForm,
   ControlHomeProps,
+  ControlKind,
+  ControlKindContext,
+  ControlSize,
   FilterOption,
   FilterScope,
   FilterSetProps,
@@ -66,3 +72,14 @@ export type { FilterSpec } from './contract'
 // v3 control-home: the home decides the presentation; `filterSlot` is the typed channel into it.
 export { ControlHome } from './control-home'
 export { filterSlot } from './filter-slot'
+export type { CustomControlHome } from './filter-slot'
+
+// A control kind an app declares once, drawn by every home from its binding (`spec(..., { as: kind })`).
+export { defineControlKind } from './control-kind'
+
+// Counts per option over the rows the other filters keep: the facets of a spec, its tabs and its tiles.
+export { facetCounts } from './facets'
+
+// Previous, Today, next and a calendar: a view that steps through time by day, week or month.
+export { DateStepper } from '../core/date-stepper'
+export type { DateStepperProps, DateStepperUnit } from '../core/date-stepper'

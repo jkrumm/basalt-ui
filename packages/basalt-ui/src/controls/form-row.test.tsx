@@ -21,10 +21,10 @@ describe('FormRow', () => {
     const { getByRole } = render(
       <FormRow legend="Line 2">
         <FormField label="Item" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
         <FormField label="Quantity" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormRow>,
     )
@@ -37,7 +37,7 @@ describe('FormRow', () => {
     const { container } = render(
       <FormRow>
         <FormField label="A" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormRow>,
     )
@@ -55,10 +55,10 @@ describe('FormRow', () => {
     const { getAllByRole } = render(
       <FormRow disabled>
         <FormField label="A" control={flag}>
-          <Switch />
+          {(bind) => <Switch {...bind} />}
         </FormField>
         <FormField label="B" control={flag}>
-          <Switch />
+          {(bind) => <Switch {...bind} />}
         </FormField>
       </FormRow>,
     )
@@ -71,7 +71,7 @@ describe('FormRow', () => {
         {['a', 'b', 'c'].map((id, i) => (
           <FormRow key={id} legend={`Line ${i + 1}`}>
             <FormField label="Item" control={text}>
-              <Input />
+              {(bind) => <Input {...bind} />}
             </FormField>
           </FormRow>
         ))}
@@ -84,7 +84,7 @@ describe('FormRow', () => {
     const html = renderToString(
       <FormRow legend="Line">
         <FormField label="Item" control={text}>
-          <Input />
+          {(bind) => <Input {...bind} />}
         </FormField>
       </FormRow>,
     )

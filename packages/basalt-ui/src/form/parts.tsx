@@ -14,18 +14,18 @@ import type { ValidActions } from '../controls/form-footer'
 import { Fieldset } from '../ui/field'
 import { useFieldContext, useFormContext } from './contexts'
 
-/** `FormField` without its source: the field comes from the enclosing `form.AppField`. */
-export type BoundFormFieldProps = Omit<FormFieldProps<unknown>, 'field' | 'control'>
+/** `FormField` without its source: the field comes from the enclosing `form.AppField`, `T` its value. */
+export type BoundFormFieldProps<T> = Omit<FormFieldProps<T>, 'field' | 'control'>
 
 /**
  * The label, the description and the first error of the enclosing `form.AppField`'s field.
  *
  * @example
- * <form.AppField name="name">{(f) => <f.FormField label="Name" required><Input /></f.FormField>}</form.AppField>
+ * <form.AppField name="name">{(f) => <f.FormField label="Name" required>{(bind) => <Input {...bind} />}</f.FormField>}</form.AppField>
  */
-export function BoundFormField(props: BoundFormFieldProps): ReactElement {
-  const field = useFieldContext<unknown>()
-  return <FormField {...props} field={field} />
+export function BoundFormField<T>(props: BoundFormFieldProps<T>): ReactElement {
+  const field = useFieldContext<T>()
+  return <FormField<T> {...props} field={field} />
 }
 
 export type FormProps = {

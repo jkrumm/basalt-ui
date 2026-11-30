@@ -49,6 +49,7 @@ export type {
   FrameState,
   FrameStrip,
   FrameTabs,
+  FrameTiles,
   HeadAction,
   HeadActions,
   HeadButton,
@@ -60,9 +61,8 @@ export type {
 } from '../core/phase'
 // The frame kit for a hand-built frame: the regions every shipped frame draws (the head, its actions and menu are `CardBand` in `basalt-ui/ui/card`; the legend rides on `CardFooter`).
 export { CardFigure, CardFooter, CardStrip, CardTabs } from './frame-kit'
-// Counted tabs for a frame's `tabs` region (`DataPanel`, `ChartCard`, `CardTabs`), bound to an enum handle.
-export { frameTabs } from '../core/frame-regions'
-export type { TabsHandle } from '../core/frame-regions'
+// Counted tabs and pressed tiles from a filter's spec and its facets: a frame's `tabs` and `tiles` regions.
+export { frameTabs, frameTiles } from '../core/frame-regions'
 export type { Action } from '../core/action'
 export type { Delta, Phase, QueryStateLike, Tone, Verdict } from '../core/ports'
 export type { StatGroupProps } from './stat-group'

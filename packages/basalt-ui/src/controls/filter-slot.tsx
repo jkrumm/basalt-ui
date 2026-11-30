@@ -5,9 +5,9 @@
  * each spec with `ControlView`, which reads its presentation from the home around it; a pill home
  * folds several filters into a `FilterSet` and draws a lone enum filter as its input.
  *
- * `filterSlot.custom(handle, label, render)` is the one escape: the author draws the input, the slot
- * keeps the label, the override cue and the reset. It is a seam: `lint --stats` records each use in
- * the app's `.basalt/record.txt`.
+ * `filterSlot.custom(handle, label, render)` is the one escape: the author draws the input from the
+ * slot's `ControlBinding`, the slot keeps the label, the override cue and the reset. It is a seam:
+ * `lint --stats` records each use in the app's `.basalt/record.txt`.
  */
 import { use } from 'react'
 import type { ReactElement, ReactNode } from 'react'
@@ -18,7 +18,14 @@ import type { ControlHandle, ControlsSlot } from '../core/ports'
 import { SlotHomeContext } from '../core/slot-home'
 import { Lozenge } from '../ui/badge'
 import { buttonVariants } from '../ui/button'
-import type { ControlPresentation, FilterScope, FilterSetProps, FilterSpec } from './contract'
+import { bindingOf } from '../core/binding'
+import type {
+  ControlBinding,
+  ControlPresentation,
+  FilterScope,
+  FilterSetProps,
+  FilterSpec,
+} from './contract'
 import { ControlPresentationContext, ControlView } from './control-view'
 import { SpecFilterSet } from './filter-set-spec'
 import { describeValue } from './renderers'
@@ -34,14 +41,10 @@ export type CustomControlsSlot = ControlsSlot & {
   readonly handles: readonly { readonly key: string }[]
 }
 
-/** What `filterSlot.custom` hands its `render`: the bound value and the way to change it. */
-export type CustomControlState<T> = {
-  value: T
-  set(next: T): void
+/** What `filterSlot.custom` hands its `render` beside the binding. */
+export type CustomControlHome = {
   /** Unsets the field (`handle.clear()`). */
   clear(): void
-  /** Name the input with it (`aria-label`). */
-  label: string
   /** The control height the home asks for. */
   size: ControlSize
 }
@@ -86,8 +89,10 @@ function SlotView({
   // A pill home (`page-bar`, `section-header`) draws the folding `FilterSet`, except for one enum:
   // its input is drawn as it is, so the choice is two interactions where a pill and its popover
   // make three.
-  const loneEnum = specs.length === 1 && specs[0]?.handle.kind === 'enum'
-  if (home !== undefined && presentation === 'pill' && !loneEnum)
+  // A date stepper is the same: folded into a pill it would take a popover to step a day.
+  const lone =
+    specs.length === 1 && (specs[0]?.handle.kind === 'enum' || specs[0]?.as === 'date-stepper')
+  if (home !== undefined && presentation === 'pill' && !lone)
     return <SpecFilterSet specs={specs} match={match} />
   return (
     <>
@@ -106,7 +111,7 @@ function CustomView<T>({
 }: {
   handle: ControlHandle<T>
   label: string
-  render: (state: CustomControlState<T>) => ReactNode
+  render: (bind: ControlBinding<T>, home: CustomControlHome) => ReactNode
 }): ReactElement {
   const presentation = use(ControlPresentationContext)
   const t = useMessages(homeMessages)
@@ -119,15 +124,18 @@ function CustomView<T>({
     'home.overridesGlobal',
     describeValue({ handle, label, scope: 'page' } satisfies FilterSpec<T>, inherited),
   )
-  const input = render({
+  const clear = (): void => {
+    handle.clear()
+  }
+  const bind = bindingOf(
     value,
-    set,
-    clear: () => {
-      handle.clear()
+    (next: T | null) => {
+      if (next === null) clear()
+      else set(next)
     },
-    label,
-    size: SIZE[presentation],
-  })
+    { label },
+  )
+  const input = render(bind, { clear, size: SIZE[presentation] })
   const badge = overrides && (
     <span data-slot="override-badge" title={title} className="inline-flex shrink-0">
       <Lozenge>{t('home.local')}</Lozenge>
@@ -218,12 +226,12 @@ export function filterSlot<
  * @neverWhen a kind or an `as` hint draws it: use `filterSlot` with a `spec`
  *
  * @example
- * filterSlot.custom(globals.field.range, 'Range', ({ value, set, label }) => <MyPicker aria-label={label} value={value} onChange={set} />)
+ * filterSlot.custom(globals.field.range, 'Range', (bind) => <MyPicker {...bind} />)
  */
 filterSlot.custom = function custom<T>(
   handle: ControlHandle<T>,
   label: string,
-  render: (state: CustomControlState<T>) => ReactNode,
+  render: (bind: ControlBinding<T>, home: CustomControlHome) => ReactNode,
 ): CustomControlsSlot {
   return {
     kind: 'controls-slot',

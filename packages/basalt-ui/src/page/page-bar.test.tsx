@@ -1160,3 +1160,106 @@ describe('PageBar identity', () => {
     expect(band()).toBeNull()
   })
 })
+
+describe('PageBar search hint and attached button', () => {
+  test('the hint draws as a key cap at the end of the field', () => {
+    const q = memoryHandle<string>('q', '', { kind: 'string' })
+    render(
+      <Page>
+        <PageBar search={{ state: q, label: 'Search products', hint: '/' }} />
+      </Page>,
+    )
+    const [box] = screen.getAllByRole('searchbox', { name: 'Search products' })
+    expect(box!.getAttribute('aria-keyshortcuts')).toBe('/')
+    expect(
+      box!.closest('[data-input-group]')!.querySelector('[data-slot="kbd"]')?.textContent,
+    ).toBe('/')
+  })
+
+  test('the hint key focuses the field from anywhere on the page', () => {
+    const q = memoryHandle<string>('q', '', { kind: 'string' })
+    render(
+      <Page>
+        <button type="button">Elsewhere</button>
+        <PageBar search={{ state: q, label: 'Search products', hint: '/' }} />
+      </Page>,
+    )
+    const [box] = screen.getAllByRole('searchbox', { name: 'Search products' })
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Elsewhere' }), { key: '/' })
+    expect(document.activeElement).toBe(box!)
+  })
+
+  test('the hint key typed into another text field is text, not a shortcut', () => {
+    const q = memoryHandle<string>('q', '', { kind: 'string' })
+    render(
+      <Page>
+        <input aria-label="Note" />
+        <PageBar search={{ state: q, label: 'Search products', hint: '/' }} />
+      </Page>,
+    )
+    const note = screen.getByRole('textbox', { name: 'Note' })
+    note.focus()
+    fireEvent.keyDown(note, { key: '/' })
+    expect(document.activeElement).toBe(note)
+  })
+
+  test('a modifier or an IME composition does not take the hint key', () => {
+    const q = memoryHandle<string>('q', '', { kind: 'string' })
+    render(
+      <Page>
+        <PageBar search={{ state: q, label: 'Search products', hint: '/' }} />
+      </Page>,
+    )
+    const [box] = screen.getAllByRole('searchbox', { name: 'Search products' })
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: '/', ctrlKey: true, bubbles: true }),
+    )
+    expect(document.activeElement).not.toBe(box)
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: '/', isComposing: true, bubbles: true }),
+    )
+    expect(document.activeElement).not.toBe(box)
+  })
+
+  test('without a hint no key focuses the field', () => {
+    const q = memoryHandle<string>('q', '', { kind: 'string' })
+    render(
+      <Page>
+        <PageBar search={{ state: q, label: 'Search products' }} />
+      </Page>,
+    )
+    const [box] = screen.getAllByRole('searchbox', { name: 'Search products' })
+    fireEvent.keyDown(document.body, { key: '/' })
+    expect(document.activeElement).not.toBe(box)
+  })
+
+  test('the attached button fires its click, is pressed when it says so, and draws joined to the field', () => {
+    const q = memoryHandle<string>('q', '', { kind: 'string' })
+    let clicks = 0
+    render(
+      <Page>
+        <PageBar
+          search={{
+            state: q,
+            label: 'Search products',
+            attached: {
+              label: 'Filter',
+              onClick: () => {
+                clicks += 1
+              },
+              pressed: true,
+            },
+          }}
+        />
+      </Page>,
+    )
+    const [button] = screen.getAllByRole('button', { name: 'Filter' })
+    fireEvent.click(button!)
+    expect(clicks).toBe(1)
+    expect(button!.getAttribute('aria-pressed')).toBe('true')
+    const group = button!.closest('[data-slot="input-group"]')
+    expect(group).not.toBeNull()
+    expect(group!.querySelector('[data-slot="input"]')).not.toBeNull()
+    expect(group!.contains(button!)).toBe(true)
+  })
+})

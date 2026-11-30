@@ -19,34 +19,30 @@ const control = memoryHandle('tg.ff', 'x', { kind: 'string' })
 
 export const withField: ReactElement = (
   <FormField label="Name" field={field}>
-    <Input />
+    {(bind) => <Input {...bind} />}
   </FormField>
 )
 export const withControl: ReactElement = (
   <FormField label="Name" control={control}>
-    <Input />
+    {(bind) => <Input {...bind} />}
   </FormField>
 )
 
 export const noLabel: ReactElement = (
   // @ts-expect-error a field without a label has no accessible name
-  <FormField field={field}>
-    <Input />
-  </FormField>
+  <FormField field={field}>{(bind) => <Input {...bind} />}</FormField>
 )
 
 export const both: ReactElement = (
   // @ts-expect-error `field` and `control` are one source each, never both
   <FormField label="Name" field={field} control={control}>
-    <Input />
+    {(bind) => <Input {...bind} />}
   </FormField>
 )
 
 export const neither: ReactElement = (
   // @ts-expect-error a field needs a `field` or a `control`
-  <FormField label="Name">
-    <Input />
-  </FormField>
+  <FormField label="Name">{(bind) => <Input {...bind} />}</FormField>
 )
 
 test('the guards compile', () => {

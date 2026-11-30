@@ -2,7 +2,7 @@
  * `Schedule`: events on a calendar in three views. Week and day are a time grid (an hour gutter,
  * an all-day row, events placed by start and end, overlapping events side by side, the now line on
  * today's column); month is a 7 by 6 grid of days with one row per event and "+N more" past three.
- * A header holds Today, previous and next, the range and the view switch; a rail beside it (from the
+ * A header holds the date stepper (`DateStepper`: previous, Today, next, a calendar), the range and the view switch; a rail beside it (from the
  * wide container tier) holds the mini month and the next events. Below the regular tier the week is
  * its anchor day under a week strip. The view and the day are URL fields; an event is a record link
  * (`href`, which `usePeek` opens) or calls `onOpen`. With `focus`, an event shares hover and pin
@@ -19,6 +19,7 @@ import type {
   RefObject,
 } from 'react'
 import { useCoarsePointer } from '../common/use-media-query'
+import { DateStepper } from '../core/date-stepper'
 import { cn } from '../core/cn'
 import type { CalendarDate } from '../core/format'
 import { useFormat } from '../core/format'
@@ -36,7 +37,6 @@ import type { ControlHandle, ListFocus, Phase, QueryStateLike, Tone, LinkHref } 
 import { useNow } from '../core/use-now'
 import {
   addDays,
-  addMonths,
   isCalendarDate,
   monthGridOf,
   startOfMonth,
@@ -47,7 +47,6 @@ import {
   zonedInstant,
 } from '../core/zoned'
 import type { Weekday } from '../core/zoned'
-import { Button } from '../ui/button'
 import { ScrollArea } from '../ui/scroll-area'
 import { Segmented } from '../ui/segmented'
 import {
@@ -222,19 +221,6 @@ function rangeTitle(
     year: 'numeric',
     timeZone: 'UTC',
   }).formatRange(utcDay(first), utcDay(last))
-}
-
-function Chevron({ side }: { side: 'left' | 'right' }): ReactElement {
-  return (
-    <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
-      <path
-        d={side === 'right' ? 'M6 4l4 4-4 4' : 'M10 4L6 8l4 4'}
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
 }
 
 type Activate<E extends ScheduleEvent> = {
@@ -452,11 +438,6 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
   const activate: Activate<E> = { actions: props.actions ?? [], href, onOpen, mark }
 
   const days = view === 'day' ? [anchor] : weekOf(anchor, weekStart)
-  const step = (dir: 1 | -1): void => {
-    const next =
-      view === 'month' ? addMonths(anchor, dir) : addDays(anchor, view === 'day' ? dir : 7 * dir)
-    setDate(next === today ? '' : next)
-  }
   const goTo = (day: CalendarDate): void => setDate(day === today ? '' : day)
   const viewOptions = [
     { value: 'day', label: t('schedule.day') },
@@ -473,29 +454,15 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
       className="@container flex h-full min-h-0 min-w-0 flex-col"
     >
       <div data-slot="schedule-header" className="flex flex-wrap items-center gap-2 px-3 py-2">
-        <Button size="sm" onClick={() => goTo(today)}>
-          {t('schedule.today')}
-        </Button>
-        <div className="flex items-center">
-          <Button
-            size="sm"
-            variant="ghost"
-            shape="icon"
-            aria-label={t('schedule.previous')}
-            onClick={() => step(-1)}
-          >
-            <Chevron side="left" />
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            shape="icon"
-            aria-label={t('schedule.next')}
-            onClick={() => step(1)}
-          >
-            <Chevron side="right" />
-          </Button>
-        </div>
+        <DateStepper
+          size="sm"
+          label={t('schedule.period')}
+          unit={view}
+          value={dateValue}
+          onValueChange={setDate}
+          timeZone={timeZone}
+          now={now}
+        />
         <h2
           data-slot="schedule-range"
           aria-live="polite"

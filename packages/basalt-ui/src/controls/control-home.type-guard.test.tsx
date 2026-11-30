@@ -26,9 +26,9 @@ export const slot = filterSlot([spec(text, 'Search')])
 // @ts-expect-error a slot takes specs, not bare handles
 export const bare = filterSlot([text])
 
-export const custom = filterSlot.custom(text, 'Search', ({ value }) => value.toUpperCase())
+export const custom = filterSlot.custom(text, 'Search', (bind) => bind.value.toUpperCase())
 // @ts-expect-error the value is the handle's `string`, not a number
-export const wrongValue = filterSlot.custom(text, 'Search', ({ value }) => value.toFixed(0))
+export const wrongValue = filterSlot.custom(text, 'Search', (bind) => bind.value.toFixed(0))
 
 test('the guards compile', () => {
   expect(slot.count).toBe(1)

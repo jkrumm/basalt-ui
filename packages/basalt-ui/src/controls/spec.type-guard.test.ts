@@ -8,6 +8,7 @@ import type { StatCardProps } from '../cards/contract'
 import type { ChartCardProps } from '../charts/contract'
 import { defineControls, field } from '../router'
 import type { FilterSpec } from './contract'
+import { defineControlKind } from './control-kind'
 import { filterSlot } from './filter-slot'
 import { spec } from './spec'
 
@@ -98,6 +99,21 @@ spec(kinds.field.tags, 'Tags', { options: [{ value: 'nope', label: 'Nope' }] })
 spec(kinds.field.window, 'Window', { options: [{ value: 'nope', label: 'Nope' }] })
 // @ts-expect-error an array is not a member of a multi
 spec(kinds.field.tags, 'Tags', { options: [{ value: ['a'], label: 'A' }] })
+
+// `as` is closed: a built-in form of the value or a declared kind of it, never a free name.
+const tone = defineControlKind<string>({ id: 'tone', render: () => null })
+const count = defineControlKind<number>({ id: 'count', render: () => null })
+export const declared = spec(kinds.field.text, 'Tone', { as: tone })
+export const stepper = spec(kinds.field.text, 'Day', { as: 'date-stepper', unit: 'week' })
+export const multiForm = spec(kinds.field.tags, 'Tags', { as: 'segmented' })
+// @ts-expect-error an undeclared name is not a form
+spec(kinds.field.text, 'Tone', { as: 'tone' })
+// @ts-expect-error a kind declared for a number does not draw a string
+spec(kinds.field.text, 'Tone', { as: count })
+// @ts-expect-error a slider is a number's form, not a string's
+spec(kinds.field.text, 'Search', { as: 'slider' })
+// @ts-expect-error a multi's forms are combobox and segmented
+spec(kinds.field.tags, 'Tags', { as: 'search' })
 
 test('every field kind makes a spec', () => {
   expect(everyKind.map((s) => s.handle.kind)).toEqual([
