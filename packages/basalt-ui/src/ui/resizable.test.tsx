@@ -65,8 +65,13 @@ describe('resizable', () => {
   test('server render carries the saved layout as flex-grow ratios and no window', () => {
     const html = renderToString(<Split />)
     expect(html).toContain('data-slot="resizable-panel-group"')
-    expect(html).toContain('flex-grow:70')
-    expect(html).toContain('flex-grow:30')
+    const host = document.createElement('div')
+    host.innerHTML = html
+    // the library scales the two weights (4.27 writes 0.7007 for 70), so only the share is the contract
+    const [list = 0, detail = 0] = [
+      ...host.querySelectorAll<HTMLElement>('[data-slot="resizable-panel"]'),
+    ].map((panel) => Number(panel.style.flexGrow))
+    expect(list / (list + detail)).toBeCloseTo(0.7, 4)
     expect(html).toContain('role="separator"')
     expect(html).toContain('data-slot="resizable-handle"')
   })
