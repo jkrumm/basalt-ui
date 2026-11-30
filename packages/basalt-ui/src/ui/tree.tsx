@@ -78,14 +78,7 @@ const ROW = cva(
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const treeParts = [
-  'tree',
-  'tree-header',
-  'tree-favorites',
-  'tree-item',
-  'tree-sticky',
-  'tree-drop-line',
-] as const
+export const treeParts = ['tree'] as const
 
 // ---- Types --------------------------------------------------------------------------------------
 
@@ -831,7 +824,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
       )}
       {favorites.length > 0 && (
         <section
-          data-slot="tree-favorites"
+          data-tree="favorites"
           aria-label={t('tree.favorites')}
           className="flex flex-col pb-1"
         >
@@ -912,7 +905,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         <StickyParents frame={frame} rows={rows} rowHeight={rowHeight} ctx={ctx} engine={engine} />
         {dropLine !== null && (
           <div
-            data-slot="tree-drop-line"
+            data-tree="drop-line"
             aria-hidden="true"
             style={
               {
@@ -1149,7 +1142,7 @@ function TreeRow<T extends { id: string }>({
       <div
         {...props}
         aria-selected={item.isSelected()}
-        data-slot="tree-item"
+        data-tree="item"
         data-selected={item.isSelected() ? '' : undefined}
         data-active={ctx.active === id ? '' : undefined}
         data-hidden={ctx.hidden.has(id) ? '' : undefined}
@@ -1246,7 +1239,7 @@ function LoadingRow<T>({
       aria-busy="true"
       aria-disabled="true"
       aria-label={t('tree.loading')}
-      data-slot="tree-item"
+      data-tree="item"
       style={{ '--tree-depth': meta.level } as CSSProperties}
       className={cn(
         ROW({ compact }),
@@ -1370,7 +1363,7 @@ function StickyParents<T extends { id: string }>({
   if (stuck.length === 0) return null
   return (
     <div
-      data-slot="tree-sticky"
+      data-tree="sticky"
       aria-hidden="true"
       className="absolute inset-x-0 top-0 z-sticky flex flex-col bg-card shadow-raised"
     >
@@ -1447,7 +1440,7 @@ function TreeHeader<T>({
 }): ReactElement {
   const [filtering, setFiltering] = useState(query !== '')
   return (
-    <div data-slot="tree-header" className="flex flex-col gap-1 pb-1">
+    <div data-tree="header" className="flex flex-col gap-1 pb-1">
       <div className="flex min-h-ctl items-center gap-0.5 ps-2">
         <span className="min-w-0 flex-1 truncate text-xs font-medium text-muted-foreground">
           {label}

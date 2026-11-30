@@ -87,6 +87,12 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
   'swatch-picker': { options: [], 'aria-label': 'x' },
   'quick-picks': { options: [], 'aria-label': 'x' },
   'virtual-list': { count: 0, estimateSize: () => 20, getItemKey: (index: number) => index },
+  tree: {
+    label: 'x',
+    items: [],
+    itemLabel: (item: { id: string }) => item.id,
+    itemChildren: () => undefined,
+  },
   'sortable-list': {
     label: 'x',
     items: [],
@@ -117,6 +123,7 @@ function renderPart(Part: Part, name: string): RenderResult {
  * Only the module's own parts must match its list.
  */
 const COMPOSED: Record<string, readonly string[]> = {
+  tree: ['button'],
   'checkbox-matrix': [
     'table',
     'table-header',

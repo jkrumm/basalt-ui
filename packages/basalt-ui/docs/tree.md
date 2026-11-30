@@ -4,7 +4,7 @@ use when: 'nesting the user walks and edits: files and folders, an outline, reco
 never when: 'records compared by columns (use DataTable, grouped), or the app''s own sections (use the rail)'
 subpath: basalt-ui/ui/tree
 peers: ['@base-ui/react', '@headless-tree/core', '@tanstack/react-virtual']
-slots: [tree, tree-header, tree-favorites, tree-item, tree-sticky, tree-drop-line]
+slots: [tree]
 ---
 
 # Tree
@@ -60,8 +60,3 @@ No variant axes.
 ## Slots
 
 - `tree`
-- `tree-header`
-- `tree-favorites`
-- `tree-item`
-- `tree-sticky`
-- `tree-drop-line`
