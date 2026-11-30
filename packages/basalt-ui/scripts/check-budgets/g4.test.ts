@@ -17,8 +17,8 @@ const G4_AREA = join(import.meta.dir, 'areas/charts-g4.ts')
 const g4 = (await import('./areas/charts-g4')) as AreaModule
 
 describe('charts-api', () => {
-  test('the frozen set is sixteen names (Issue 3632 adds useFocusScope)', () => {
-    expect(new Set(ALLOWED).size).toBe(16)
+  test('the frozen set is 22 names (Issue 3753 adds the six mark constructors)', () => {
+    expect(new Set(ALLOWED).size).toBe(22)
     expect(ALLOWED.filter((name) => LEGACY.includes(name))).toEqual([])
   })
 

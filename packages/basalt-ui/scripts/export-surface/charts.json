@@ -10,8 +10,14 @@
   "RangeNavigator",
   "Sparkline",
   "Waterfall",
+  "areaY",
   "chartCursor",
   "chartLabels",
+  "dot",
+  "lineY",
+  "link",
+  "rect",
+  "text",
   "useChartFocus",
   "useFocusScope"
 ]
