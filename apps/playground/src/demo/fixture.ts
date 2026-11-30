@@ -5,18 +5,8 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { shotState } from 'basalt-ui/data'
-
-/** The query key a fixture lives under, for a page that writes to it (`setQueryData`). */
-export const fixtureKey = (key: readonly unknown[]): unknown[] => ['fixture', ...key]
+import { fixtureQuery } from '../queries/fixture'
 
 export function useFixture<T>(key: readonly unknown[], data: T, empty?: T) {
-  return shotState(
-    useQuery({
-      queryKey: fixtureKey(key),
-      queryFn: async (): Promise<T> => data,
-      initialData: data,
-      staleTime: Number.POSITIVE_INFINITY,
-    }),
-    empty === undefined ? {} : { empty },
-  )
+  return shotState(useQuery(fixtureQuery(key, data)), empty === undefined ? {} : { empty })
 }

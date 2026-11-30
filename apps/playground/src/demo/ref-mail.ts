@@ -2,7 +2,6 @@
  * The reference mailbox: supplier correspondence about purchase orders, on the parts-inventory domain
  * and its fixed today. Each conversation is the buyer's thread with one supplier contact.
  */
-import { queryOptions } from '@tanstack/react-query'
 import type {
   Conversation,
   MailFolder,
@@ -262,10 +261,4 @@ export const CONVERSATIONS: readonly Conversation[] = [...SEEDS, ...OLDER].map((
       attachments: (files ?? []).map(([name, kind, size]) => ({ name, kind, size })),
     })),
   }
-})
-
-/** The mailbox as the app reads it: a query, so the page shows its loading, empty and error frames. */
-export const mailQuery = queryOptions({
-  queryKey: ['ref', 'mail'],
-  queryFn: async (): Promise<readonly Conversation[]> => CONVERSATIONS,
 })

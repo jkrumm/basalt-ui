@@ -5,7 +5,7 @@ import { navTarget } from 'basalt-ui/router'
 import type { ReactElement } from 'react'
 import { Mailbox, mailControls } from '../../../../../packages/basalt-ui/blocks/mailbox/Mailbox'
 import { TODAY } from '../../demo/ref-inventory'
-import { mailQuery } from '../../demo/ref-mail'
+import { mailQuery } from '../../queries/ref-mail'
 
 function MailRoute(): ReactElement {
   const query = shotState(useQuery(mailQuery))

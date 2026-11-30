@@ -9,7 +9,7 @@ import { defineControls, field } from 'basalt-ui/router'
 import { notify } from 'basalt-ui'
 import type { ReactElement } from 'react'
 import { FLEET6_SERIES } from '../../demo/series'
-import { ROOT } from './queries'
+import { ROOT } from '../../queries/shell-6'
 import { server } from './server'
 import type { Overview } from './server'
 

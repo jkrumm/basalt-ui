@@ -1,11 +1,9 @@
 /**
  * The data the dashboard draws: the public CBBI daily data (price, confidence and nine metrics since
- * 2011), committed as `cbbi.snapshot.json` and read through a query like any live source, so a
- * live endpoint replaces it with no change to the page. `scripts/cbbi-snapshot.ts` regenerates it.
+ * 2011), committed as `cbbi.snapshot.json` and read through a query like any live source
+ * (`../queries/cbbi.ts`), so a live endpoint replaces it with no change to the page. `scripts/cbbi-snapshot.ts` regenerates it.
  */
-import { queryOptions } from '@tanstack/react-query'
 import type { Verdict } from 'basalt-ui/cards'
-import { liveQuery } from 'basalt-ui/data'
 
 export const METRICS = [
   {
@@ -87,15 +85,6 @@ export const NO_SNAPSHOT: Snapshot = {
     METRICS.map(({ key }) => [key, { plain: [], dr: [] }]),
   ) as unknown as Snapshot['metrics'],
 }
-
-/** The snapshot is a lazy chunk, so the page's route stays small and the read has a loading phase. */
-export const cbbiQuery = liveQuery(
-  queryOptions({
-    queryKey: ['dashboard', 'cbbi'],
-    queryFn: async (): Promise<Snapshot> => (await import('./cbbi.snapshot.json')).default,
-  }),
-  'static',
-)
 
 const DAY_MS = 86_400_000
 

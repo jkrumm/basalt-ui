@@ -3,7 +3,7 @@
  * the age of its data in the page bar, and the overlays a row opens by key. `?phase=` picks a phase;
  * `basalt-ui shot` forces the same ones through `shotState`.
  */
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { DataPanel, EventList, StepRail } from 'basalt-ui/cards'
 import type { CardMenu, FrameHead, Phase, QueryStateLike } from 'basalt-ui/cards'
@@ -18,6 +18,7 @@ import type { Deploy } from '../../demo/deploys'
 import { DeployLists, ServiceNotes } from '../../demo/deploy-menus'
 import { useFixture } from '../../demo/fixture'
 import { OVERLAYS } from '../../demo/overlays'
+import { deploysQuery } from '../../queries/kit-states'
 
 const store = defineControls({
   id: 'kit-states',
@@ -27,11 +28,6 @@ const store = defineControls({
       .enum(['live', 'loading', 'empty', 'error'], 'live', { history: 'push' })
       .labels({ live: 'Loaded', loading: 'Loading', empty: 'Empty', error: 'Failed' }),
   },
-})
-
-const deploysQuery = queryOptions({
-  queryKey: ['kit-states', 'deploys'],
-  queryFn: async (): Promise<readonly Deploy[]> => DEPLOYS,
 })
 
 /** The phase a tab stands for; `live` is the query's own. */

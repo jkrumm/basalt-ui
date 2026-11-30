@@ -8,7 +8,8 @@ import {
   RecordPage,
   recordControls,
 } from '../../../../../packages/basalt-ui/blocks/record-page/RecordPage'
-import { PARTS, SUPPLIERS, TODAY, supplierOf, supplierRecordsQuery } from '../../demo/ref-inventory'
+import { PARTS, SUPPLIERS, TODAY, supplierOf } from '../../demo/ref-inventory'
+import { supplierRecordsQuery } from '../../queries/ref-inventory'
 
 /** The supplier list's order: the record page steps through it with `k` and `j`. */
 const SUPPLIER_IDS = SUPPLIERS.map((supplier) => supplier.id)

@@ -183,6 +183,7 @@
     "basalt/control-home": "error",
     "basalt/untrusted-markdown": "error",
     "basalt/page-root": "error",
+    "basalt/query-home": "error",
     "shadcn/no-raw-colors": [
       "error",
       {

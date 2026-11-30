@@ -1,4 +1,3 @@
-import { queryOptions } from '@tanstack/react-query'
 import type { ScheduleEvent } from 'basalt-ui/cards'
 import { BUYERS, ORDERS, SUPPLIERS, TODAY } from './ref-inventory'
 
@@ -134,9 +133,3 @@ export function visitsShown(
 }
 
 export const visitOf = (id: string): Visit | undefined => VISITS.find((v) => v.id === id)
-
-/** The schedule as the app reads it: a query, so the page shows its loading and error frames. */
-export const visitsQuery = queryOptions({
-  queryKey: ['ref', 'visits'],
-  queryFn: async (): Promise<readonly Visit[]> => VISITS,
-})

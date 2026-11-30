@@ -2,7 +2,7 @@ import { navTarget } from 'basalt-ui/router'
 import { createFileRoute, notFound, linkOptions } from '@tanstack/react-router'
 import { z } from 'zod'
 import { ServicesPending } from '../../../cycle/shell-6/pending'
-import { deploysQuery, servicesQuery } from '../../../cycle/shell-6/queries'
+import { deploysQuery, servicesQuery } from '../../../queries/shell-6'
 import { ServicesPage, services } from '../../../cycle/shell-6/services-page'
 
 const SHOT = z.object({ 'shot-state': z.enum(['empty', 'loading', 'error']).optional() })
