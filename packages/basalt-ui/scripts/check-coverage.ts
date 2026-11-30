@@ -123,10 +123,10 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/references/chart-view.md': 5_322, // + the phone inset, bleed and end labels (Issue 3211)
   'agent/skills/basalt-design/references/charts.md': 1_565,
   'agent/skills/basalt-design/references/concept.md': 5_168, // + the Inset as the second level and the card-kit ladder (Issue 3650)
-  'agent/skills/basalt-design/references/controls.md': 3_089,
+  'agent/skills/basalt-design/references/controls.md': 3_600, // + declared kinds, the one-off binding, counted tabs and tiles and the date stepper (Issue 3745)
   'agent/skills/basalt-design/references/copy.md': 6_465,
   'agent/skills/basalt-design/references/encoding.md': 4_798, // + small marks (Issue 3614)
-  'agent/skills/basalt-design/references/forms.md': 10_807,
+  'agent/skills/basalt-design/references/forms.md': 11_000, // + the field binding and createAppForm (Issue 3745)
   'agent/skills/basalt-design/references/motion.md': 5_834,
   'agent/skills/basalt-design/references/phone.md': 2_934,
   'agent/skills/basalt-design/references/state.md': 2_856, // + the decision list of the four homes and the synced status, sign-out and migrate lines (Issue 3489)
