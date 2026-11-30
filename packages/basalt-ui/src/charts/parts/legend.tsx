@@ -9,6 +9,8 @@
 import type { ReactElement } from 'react'
 import { charts } from '../../core/messages/charts'
 import { useMessages } from '../../core/messages/use-messages'
+import { useFormat } from '../../core/format'
+import type { Format } from '../../core/format'
 import { formatValue } from '../../core/frame-figure'
 import type { LegendEntry } from '../contract'
 import { ChartLegend } from '../legend'
@@ -42,7 +44,7 @@ const SWATCH_MARK = {
 } as const satisfies Record<NonNullable<LegendEntry['swatch']>, ChartSeries<never>['mark']>
 
 /** A legend entry as the flat series the row reads: legend-only, so its value is always absent. */
-function asSeries(entry: LegendEntry, unavailable: string): ChartSeries<never> {
+function asSeries(entry: LegendEntry, unavailable: string, format: Format): ChartSeries<never> {
   return {
     key: entry.key,
     label: entry.label,
@@ -53,7 +55,7 @@ function asSeries(entry: LegendEntry, unavailable: string): ChartSeries<never> {
     ...(entry.failed === true && { note: unavailable }),
     ...(entry.value !== undefined &&
       entry.failed !== true && {
-        legendValue: formatValue(entry.value) ?? '–',
+        legendValue: formatValue(entry.value, format) ?? '–',
       }),
   }
 }
@@ -76,7 +78,8 @@ export function Legend({
   concealed = false,
 }: LegendProps): ReactElement | null {
   const t = useMessages(charts)
-  const series = entries.map((e) => asSeries(e, t('charts.unavailable')))
+  const format = useFormat()
+  const series = entries.map((e) => asSeries(e, t('charts.unavailable'), format))
   return (
     <ChartLegend
       series={series}

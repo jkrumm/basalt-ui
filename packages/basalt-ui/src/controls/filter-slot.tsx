@@ -12,6 +12,7 @@
 import { use } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { useFormat } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
 import { home as homeMessages } from '../core/messages/home'
 import type { ControlHandle, ControlsSlot } from '../core/ports'
@@ -115,6 +116,7 @@ function CustomView<T>({
 }): ReactElement {
   const presentation = use(ControlPresentationContext)
   const t = useMessages(homeMessages)
+  const format = useFormat()
   const [value, set] = handle.use()
   // oxlint-disable-next-line react/rules-of-hooks -- a handle's hooks are fixed for its lifetime
   const { source, inherited } = handle.useSource()
@@ -122,7 +124,7 @@ function CustomView<T>({
   const row = presentation === 'row'
   const title = t(
     'home.overridesGlobal',
-    describeValue({ handle, label, scope: 'page' } satisfies FilterSpec<T>, inherited),
+    describeValue({ handle, label, scope: 'page' } satisfies FilterSpec<T>, inherited, format),
   )
   const clear = (): void => {
     handle.clear()

@@ -11,8 +11,8 @@
  * lazily, so a provider that never formats never loads this module.
  */
 import { useMemo } from 'react'
-import { useProviderContext } from './provider'
 import { useIntl } from './provider-props'
+import { DEFAULT_LOCALE } from '../format/locale'
 import { TRUE_MINUS } from '../format/shared'
 
 export type { BasaltMessages } from './messages'
@@ -33,6 +33,10 @@ export type DateStyle = 'short' | 'long' | 'month' | 'weekday' | 'day'
 export type DurationStyle = 'clock' | 'words'
 
 export interface Format {
+  /** The BCP 47 tag this formatter prints in. */
+  readonly locale: string
+  /** The locale's text order, digit runs read as numbers (`Item 2` before `Item 10`): for `toSorted`. */
+  compare(a: string, b: string): number
   /** Grouped number in the locale. Non-finite prints an em dash. */
   number(n: number, o?: Intl.NumberFormatOptions): string
   /** A fraction as a percentage: `0.42` is `42%`. */
@@ -60,7 +64,6 @@ export type FormatOptions = {
   timeZone?: string | undefined
 }
 
-const DEFAULT_LOCALE = 'en'
 const DEFAULT_ZONE = 'UTC'
 const DEFAULT_STYLE = 'short'
 const SIGN: Intl.NumberFormatOptions = { signDisplay: 'negative' }
@@ -171,6 +174,7 @@ export function createFormat(o: FormatOptions = {}): Format {
   const dates = new Map<string, Intl.DateTimeFormat>()
   let relatives: Intl.RelativeTimeFormat | undefined
   let plurals: Intl.PluralRules | undefined
+  let collator: Intl.Collator | undefined
 
   const numberFormat = (options: Intl.NumberFormatOptions): Intl.NumberFormat => {
     const key = JSON.stringify(options)
@@ -198,6 +202,13 @@ export function createFormat(o: FormatOptions = {}): Format {
   }
 
   return {
+    locale,
+
+    compare: (a, b) => {
+      collator ??= new Intl.Collator(locale, { numeric: true })
+      return collator.compare(a, b)
+    },
+
     number: (n, options) =>
       Number.isFinite(n) ? numberFormat({ ...SIGN, ...options }).format(n) : NON_FINITE,
 
@@ -304,9 +315,6 @@ function sharedFormat(locale: string | undefined, timeZone: string | undefined):
  * f.date(day) // 'Nov 12, 2026'
  */
 export function useFormat(): Format {
-  const intl = useIntl()
-  const providerLocale = useProviderContext().locale
-  const locale = intl.locale ?? providerLocale
-  const timeZone = intl.timeZone
+  const { locale, timeZone } = useIntl()
   return useMemo(() => sharedFormat(locale, timeZone), [locale, timeZone])
 }

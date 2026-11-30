@@ -141,14 +141,16 @@ provider and inside a provider with no `link`; `primitive.contract.test.tsx` run
 
 Wrap an island in `<BasaltProvider locale="de-DE">` only for what it changes:
 
-| Prop     | Read by                                                                                                     | Without it                                |
-| -------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `locale` | the numbers and dates of `Num`, `Meter`, `Progress`, `Slider` and `DatePicker`, and counts in built-in text | English                                   |
-| `scheme` | the page: `data-theme` on `<html>` and the stored choice                                                    | the head script's choice, else the system |
-| `link`   | `Card`'s `href` and the composites' link props                                                              | a plain `<a>`                             |
+| Prop       | Read by                                                                                        | Without it                                |
+| ---------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `locale`   | the locale figures and dates print in, typed numbers are read in and option text is matched in | English                                   |
+| `timeZone` | the zone `useFormat` prints instants in                                                        | `UTC`                                     |
+| `messages` | the built-in words a part says                                                                 | the English ones                          |
+| `scheme`   | the page: `data-theme` on `<html>` and the stored choice                                       | the head script's choice, else the system |
+| `link`     | `Card`'s `href` and the composites' link props                                                 | a plain `<a>`                             |
 
 Omit `scheme` in an island: the head script owns the first paint, and two islands that each set it
-would write the stored choice twice. The provider costs about 0.4 KB gzip on top of React, and the
+would write the stored choice twice. The provider costs about 0.5 KB gzip on top of React, and the
 smallest island (a provider and one `Button`) about 9 KB, nearly all of it the button's class table;
 `check-budgets` holds both (rows `provider-v3` and `island-button`).
 

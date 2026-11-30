@@ -12,6 +12,7 @@ import { useId, useRef } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { DeltaBadge } from '../ui/badge'
 import { cn } from './cn'
+import { useFormat } from './format'
 import { formatValue } from './frame-figure'
 import { Facts } from './frame-head'
 import { cards } from './messages/cards'
@@ -32,7 +33,6 @@ import type { Tone } from './ports'
 export type RegionPhase = 'loading' | 'error' | 'empty' | 'other'
 
 export const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
-const show = (value: string | number): string => formatValue(value) ?? '–'
 
 /** A value in a region: a bar while loading, a muted dash once failed or empty, else the value. */
 export function Value({
@@ -44,10 +44,11 @@ export function Value({
   phase: RegionPhase
   bar?: string
 }): ReactNode {
+  const format = useFormat()
   if (phase === 'loading')
     return <span aria-hidden="true" className={cn(BAR, 'inline-block align-middle', bar)} />
   if (phase === 'error' || phase === 'empty') return '–'
-  return show(value)
+  return formatValue(value, format) ?? '–'
 }
 
 // ── Legend ──────────────────────────────────────────────────────────────────────────────────────
@@ -135,6 +136,7 @@ const isLine = (footer: FrameFooter): footer is Extract<FrameFooter, { line: unk
 export const factsIn = (facts: FootFacts): Fact[] => facts.flatMap((fact) => (fact ? [fact] : []))
 
 function FactItem({ fact, phase }: { fact: Fact; phase: RegionPhase }): ReactElement {
+  const format = useFormat()
   const dashed = phase === 'error' || phase === 'empty'
   return (
     <dl className="m-0 flex min-w-0 items-baseline gap-2">
@@ -153,7 +155,7 @@ function FactItem({ fact, phase }: { fact: Fact; phase: RegionPhase }): ReactEle
         ) : dashed ? (
           '–'
         ) : (
-          show(fact.value)
+          (formatValue(fact.value, format) ?? '–')
         )}
       </dd>
     </dl>

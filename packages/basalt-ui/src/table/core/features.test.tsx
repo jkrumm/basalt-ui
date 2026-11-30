@@ -2,6 +2,7 @@
  * The engine composition: one closed 10-feature set, built once at module scope, imported by name,
  * acyclic. Natural sort through a kind column is the engine half of I19.
  */
+import { createFormat } from '../../core/format'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
@@ -55,7 +56,7 @@ const ROWS: readonly Row[] = [
 function Sorted({ column }: { column: 'name' | 'amount' }): ReactNode {
   const c = col<Row>()
   const columns = [c.text('name'), c.money('amount', { currency: 'EUR' })].map((k) =>
-    engineColumn(specOf(k)),
+    engineColumn(specOf(k), createFormat()),
   )
   const table = tableEngine.useAppTable({
     columns,

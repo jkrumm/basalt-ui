@@ -164,7 +164,7 @@ describe('kind table', () => {
     expect([sort('spark'), sort('select'), sort('actions')]).toEqual([null, null, null])
     const status = specOf(c.status('state', { options: ['Open', 'Done'] })).sort
     expect(
-      status !== null && 'compare' in status && status.compare('Done', 'Open'),
+      status !== null && 'compare' in status && status.compare('Done', 'Open', createFormat()),
     ).toBeGreaterThan(0)
     expect(specOf(c.text('note', { sortable: false })).sort).toBeNull()
   })
@@ -225,7 +225,8 @@ describe('kind cells', () => {
 
   test('delta keeps its direction and verdict in a locale whose figures do not parse back', () => {
     expect(deltaText('+3', 3)).toBe('+3')
-    expect(deltaText('-0,5', -0.5)).toBe('-0.5')
+    // A German figure keeps its decimal comma: the badge reads the sign past it.
+    expect(deltaText('-0,5', -0.5)).toBe('-0,5')
     expect(deltaText('؜-٠٫٥', -0.5)).toBe('-0.5')
     expect(deltaText('؜+٠٫٥', 0.5)).toBe('+0.5')
     const de = createFormat({ locale: 'de' })
@@ -235,6 +236,7 @@ describe('kind cells', () => {
     const chip = container.querySelector('[data-slot="delta-badge"]')
     expect(chip?.getAttribute('data-direction')).toBe('down')
     expect(chip?.getAttribute('data-tone')).toBe('bad')
+    expect(chip?.textContent).toContain('-0,5')
   })
 
   test('status is dot plus word; delta carries its sign; boolean a word', () => {
@@ -455,7 +457,9 @@ describe('cell with a text filter', () => {
     const spec = specOf(LABEL)
     expect(spec.filter).toBe('contains')
     expect(spec.filterText?.(PLAN)).toBe('ref Launch 0.62')
-    const def = engineColumn(spec) as { accessorFn?: (row: Plan, index: number) => unknown }
+    const def = engineColumn(spec, createFormat()) as {
+      accessorFn?: (row: Plan, index: number) => unknown
+    }
     expect(def.accessorFn?.(PLAN, 0)).toBe(0.62)
     expect(matchesFilter('contains', 'ref Launch', ['LAUNCH'])).toBe(true)
     expect(

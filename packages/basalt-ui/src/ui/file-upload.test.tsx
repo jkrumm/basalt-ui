@@ -185,7 +185,7 @@ describe('file-upload module', () => {
       <FileUpload
         aria-label="Docs"
         multiple
-        defaultValue={[pdf('a.pdf', 1536), pdf('b.pdf', 2 * MB)]}
+        defaultValue={[pdf('a.pdf', 1536), pdf('b.pdf', 2 * MB), pdf('c.pdf', 512)]}
         onValueChange={(f) => seen.push(f)}
       />,
     )
@@ -196,11 +196,12 @@ describe('file-upload module', () => {
         .getByText('a.pdf')
         .getAttribute('title'),
     ).toBe('a.pdf')
-    expect(first.textContent).toContain('1.5 KB')
+    expect(first.textContent).toContain('1.5 kB')
     expect(container.textContent).toContain('2 MB')
+    expect(container.textContent).toContain('512 B')
     fireEvent.click(getByRole('button', { name: 'Remove a.pdf' }))
-    expect(seen.at(-1)?.map((f) => f.name)).toEqual(['b.pdf'])
-    expect(container.querySelectorAll('[data-file-upload="item"]').length).toBe(1)
+    expect(seen.at(-1)?.map((f) => f.name)).toEqual(['b.pdf', 'c.pdf'])
+    expect(container.querySelectorAll('[data-file-upload="item"]').length).toBe(2)
   })
 
   test('is controlled by value: the list follows the prop, not the choice', () => {

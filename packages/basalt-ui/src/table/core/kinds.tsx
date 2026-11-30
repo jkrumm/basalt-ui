@@ -1042,8 +1042,8 @@ function dateFilter<T>(o: DateFilterOptions | undefined): Partial<KindSpec<T>> {
 
 /**
  * The sort of an own cell: a comparator over its values, so a value of any shape sorts. Default: a
- * number or a `Date` by value, anything else by its `text` with numeric collation (`Item 2` before
- * `Item 10`). The engine puts an absent value last before the comparator sees it.
+ * number or a `Date` by value, anything else by its `text` in the locale's order with numeric
+ * collation (`Item 2` before `Item 10`). The engine puts an absent value last before the comparator sees it.
  */
 function cellSort<T, V>(
   sort: CellSortName | ((a: V, b: V) => number) | false | undefined,
@@ -1053,10 +1053,10 @@ function cellSort<T, V>(
   if (typeof sort === 'function') return { compare: (a, b) => sort(a as V, b as V) }
   if (sort !== undefined) return { fn: sort }
   return {
-    compare: (a, b) => {
+    compare: (a, b, format) => {
       if (typeof a === 'number' && typeof b === 'number') return a - b
       if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime()
-      return text(a as V).localeCompare(text(b as V), undefined, { numeric: true })
+      return format.compare(text(a as V), text(b as V))
     },
   }
 }
@@ -1221,8 +1221,8 @@ const meterFraction = (format: Format, value: number, of: number): string =>
 const hold = (value: string | null | undefined): string | undefined => value ?? undefined
 
 /** Two list cells by their entries read as one line, so the first name decides. */
-function compareLists(a: unknown, b: unknown): number {
-  return listLine(a).localeCompare(listLine(b))
+function compareLists(a: unknown, b: unknown, format: Format): number {
+  return format.compare(listLine(a), listLine(b))
 }
 
 const listLine = (v: unknown): string => (Array.isArray(v) ? v.join(', ') : String(v ?? ''))

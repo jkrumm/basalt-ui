@@ -1,5 +1,6 @@
 /**
- * The provider's formatting props as plain data: `locale`, `timeZone` and `messages`.
+ * The one locale context: `locale`, `timeZone` and `messages`. Every part that formats, parses,
+ * sorts or prints a message reads it through `useIntl()`; nothing else carries a locale.
  *
  * This module holds a context and nothing that formats. It imports no `Intl` cache, no message table
  * and no catalog (the messages type is erased), so the provider chunk can carry it inside its 5 KB
@@ -9,30 +10,32 @@
  */
 import { createContext, useContext, useMemo } from 'react'
 import type { ReactNode } from 'react'
+import { DEFAULT_LOCALE } from '../format/locale'
 import type { BasaltMessages } from './messages'
 
 export type BasaltIntlProps = {
-  /** BCP 47 tag the formatters and plural rules read. Default `en`. */
-  locale?: string
+  /** BCP 47 tag the formatters, parsers, sorts and plural rules read. Default `en`. */
+  locale?: string | undefined
   /** IANA zone dates print in. Default `UTC`; `'host'` is the runtime's zone. */
-  timeZone?: string
+  timeZone?: string | undefined
   /** Overrides over the English defaults, by key. A missing key keeps its English text. */
-  messages?: Partial<BasaltMessages>
+  messages?: Partial<BasaltMessages> | undefined
 }
 
-export type IntlContextValue = BasaltIntlProps
+/** What a part reads: `locale` is always resolved; an unset zone reads UTC. */
+export type IntlContextValue = BasaltIntlProps & { locale: string }
 
-const IntlContext = createContext<IntlContextValue>({})
+const IntlContext = createContext<IntlContextValue>({ locale: DEFAULT_LOCALE })
 
-/** The provider's formatting props; all unset outside a provider, which means English and UTC. Internal. */
+/** The locale, zone and message overrides in force; `en` and UTC outside a provider. Internal. */
 export function useIntl(): IntlContextValue {
   return useContext(IntlContext)
 }
 
 /**
- * A subtree that formats under its own `locale`, `timeZone` or `messages`: every `useFormat` and
- * `useMessages` below it reads these instead of the provider's. `BasaltProvider` renders one for the
- * whole app.
+ * A subtree that formats under its own `locale`, `timeZone` or `messages`: every figure, parser,
+ * sort and message below it reads these instead of the provider's. A prop left out keeps the outer
+ * value, and `messages` merge key by key. `BasaltProvider` renders one for the whole app.
  *
  * @useWhen one region (a preview, a print view, a fixed-locale page) must format differently from the app
  * @neverWhen the whole app takes one locale and zone (pass them to `BasaltProvider`), or one call needs another zone (pass it to that format call)
@@ -48,13 +51,14 @@ export function IntlScope({
   messages,
   children,
 }: BasaltIntlProps & { children?: ReactNode }): ReactNode {
+  const outer = useIntl()
   const value = useMemo<IntlContextValue>(
     () => ({
-      ...(locale !== undefined && { locale }),
-      ...(timeZone !== undefined && { timeZone }),
-      ...(messages !== undefined && { messages }),
+      locale: locale ?? outer.locale,
+      timeZone: timeZone ?? outer.timeZone,
+      messages: { ...outer.messages, ...messages },
     }),
-    [locale, timeZone, messages],
+    [outer, locale, timeZone, messages],
   )
   return <IntlContext value={value}>{children}</IntlContext>
 }

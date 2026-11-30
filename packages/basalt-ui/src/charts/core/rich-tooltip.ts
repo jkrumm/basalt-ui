@@ -7,6 +7,7 @@
  */
 import type { ChartTooltipRow as EngineTooltipRow } from '@tanstack/charts/types/core'
 import type { Verdict } from '../../core/ports'
+import { numberFormat } from '../../format/shared'
 import { CV } from './theme'
 
 /** Which way a value moved, for the arrow and the ink of its change. */
@@ -33,27 +34,29 @@ export function markRich<D extends object>(definition: D): D {
 
 export const isRich = (definition: object): boolean => definitions.has(definition)
 
-const PERCENT = new Intl.NumberFormat('en', {
+const PERCENT: Intl.NumberFormatOptions = {
+  style: 'percent',
   maximumFractionDigits: 1,
   minimumFractionDigits: 1,
   signDisplay: 'exceptZero',
-})
+}
 
-const MULTIPLE = new Intl.NumberFormat('en', { maximumSignificantDigits: 3 })
+const MULTIPLE: Intl.NumberFormatOptions = { maximumSignificantDigits: 3 }
 
 /**
  * The signed percent change from `base` to `value` (`+12.4%`, `−3.0%`, `0.0%`), a multiple past
- * tenfold (`×4,640`); `undefined` when the base is zero or not finite, where a percent says nothing.
+ * tenfold (`×4,640`), written in `locale`; `undefined` when the base is zero or not finite, where a
+ * percent says nothing.
  */
-export function changeOf(value: number, base: number): RowDetail['change'] {
+export function changeOf(value: number, base: number, locale?: string): RowDetail['change'] {
   if (!Number.isFinite(base) || !Number.isFinite(value) || base === 0) return undefined
   const ratio = (value - base) / Math.abs(base)
   const direction: ChangeDirection = ratio > 0.0005 ? 'up' : ratio < -0.0005 ? 'down' : 'flat'
   // Past tenfold a percent stops reading (`+464,272%`): the change is a multiple of the base.
   if (base > 0 && value / base >= 10)
-    return { text: `\u00D7${MULTIPLE.format(value / base)}`, direction }
-  const text = PERCENT.format(ratio * 100).replace('-', '\u2212')
-  return { text: `${text}%`, direction }
+    return { text: `\u00D7${numberFormat(locale, MULTIPLE).format(value / base)}`, direction }
+  const text = numberFormat(locale, PERCENT).format(ratio).replace('-', '\u2212')
+  return { text, direction }
 }
 
 /** Steps of the ramp: a line takes one of these per point, so its gradient holds few stops. */

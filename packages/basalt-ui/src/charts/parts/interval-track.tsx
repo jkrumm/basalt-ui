@@ -22,10 +22,13 @@ import type { CSSProperties, ReactElement } from 'react'
 import type { BasaltProps } from '../../common/props'
 import { useCoarsePointer } from '../../common/use-media-query'
 import type { Empty } from '../../core/phase'
+import { useIntl } from '../../core/provider-props'
+import { EXACT_DIGITS, numberFormat } from '../../format/shared'
 import type { Phase, QueryStateLike } from '../../core/ports'
 import { BASALT, alpha } from '../../tokens'
 import { resolveContainerClass } from '../../tokens/size-classes'
 import { HEIGHT_MIN } from '../box'
+import { exactClock, headerDay } from '../chart-dates'
 import { chartLabels } from '../chart-labels'
 import type { ChartName, SeriesColor } from '../contract'
 import type { FocusSource } from '../../core/focus-store'
@@ -37,6 +40,7 @@ import { xScaleFor } from '../core/scales'
 import { CHART_THEME, CV, GRID_LINE } from '../core/theme'
 import { engineFocusHandler, hostFocusProps, useFocusHandle } from '../focus'
 import { ChartEngine, idPrefixOf } from '../host'
+import { dateTickFormat } from '../date-tick-format'
 import { ChartLegend } from '../legend'
 import { ChartPlaceholder, resolveChartState } from '../state'
 import type { ChartSeries, ChartTooltipRow, ResponsiveChartHeight } from '../types'
@@ -160,6 +164,8 @@ const mixCard = (color: string, share: number): string =>
   `color-mix(in srgb, ${color} ${Math.round(share * 100)}%, ${CV.surface})`
 /** Round x ticks per container class. */
 const TICKS = { micro: 2, narrow: 3, regular: 5, wide: 8 } as const
+
+const DAY_MS = 86_400_000
 
 type Item<T> = {
   i: number
@@ -286,6 +292,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
   const focus = useFocusHandle(focusSource)
   const state = toChartState(phase, empty)
   const chartId = useId()
+  const { locale } = useIntl()
   const coarse = useCoarsePointer()
   const focused = focus?.datum ?? null
   // A boolean, not the handle: the handle is a new object every render and would rebuild the chart.
@@ -339,7 +346,14 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     const [lo, hi] = xModel.extent ?? [0, 1]
     const span = hi > lo ? hi - lo : 1
     const asX = (v: number): X => (isDate ? new Date(v) : v) as X
-    const fmt = (v: number): string => (formatX ? formatX(asX(v)) : String(v))
+    // An instant in full: the date with its clock time, or the number with every digit.
+    const instantText = (v: number): string => {
+      if (formatX) return formatX(asX(v))
+      if (!isDate) return numberFormat(locale, EXACT_DIGITS).format(v)
+      const at = new Date(v)
+      const day = headerDay(at, locale)
+      return v % DAY_MS === 0 ? day : `${day} ${exactClock(at, locale)}`
+    }
     const laneTop = (it: Item<T>): number => (tops[it.row] ?? 0) + ROW_PAD + Math.max(0, it.lane)
     const rowBand = (r: number): [number, number] => [
       (tops[r] ?? 0) + ROW_PAD * 0.5,
@@ -356,7 +370,9 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
             const it = (points[0]?.datum as Box<T> | undefined)?.item
             if (!it) return { rows: [] }
             const s = seriesByKey.get(it.series)
-            const when = it.point ? fmt(it.start) : `${fmt(it.start)} to ${fmt(it.end)}`
+            const when = it.point
+              ? instantText(it.start)
+              : `${instantText(it.start)} to ${instantText(it.end)}`
             const head: ChartTooltipRow = {
               label: s?.label ?? it.series,
               value: when,
@@ -373,6 +389,25 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     return {
       chart: ({ width, height: boxPx }: ChartBuildContext): StoredChartSpec => {
         const cls = resolveContainerClass(width)
+        // Round ticks over the domain (whole hours on a time axis), as many as the class holds.
+        const count = typeof xTicks === 'number' ? xTicks : TICKS[cls]
+        const tickValues = Array.isArray(xTicks)
+          ? xTicks.map(toNum)
+          : isDate
+            ? scaleUtc()
+                .domain([new Date(lo), new Date(hi)])
+                .ticks(count)
+                .map((d) => d.getTime())
+            : scaleLinear().domain([lo, hi]).ticks(count)
+        // Tick text goes by the tick step (a day, a clock time); the default never abbreviates.
+        const dateTick =
+          formatX === undefined && isDate
+            ? dateTickFormat(
+                tickValues.map((v) => new Date(v)),
+                locale,
+              )
+            : undefined
+        const tickText = (v: number): string => (dateTick ? dateTick(new Date(v)) : instantText(v))
         // Row labels: as wide as the widest needs, at most a share of the chart, cut to fit; measured
         // with the lane pass's slack, so a wider face than the width table still fits its gutter.
         const measure = (t: string): number =>
@@ -384,7 +419,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
         })
         const widest = Math.max(0, ...rowText.map(measure))
         const left = Math.ceil(widest) + ROW_LABEL_AIR
-        const right = Math.ceil(measure(fmt(hi)) / 2) + 2
+        const right = Math.ceil(measure(tickText(hi)) / 2) + 2
         const bottom = X_AXIS_PX + (xTitle ? X_TITLE_PX : 0)
         const plotW = Math.max(1, width - left - right)
         const plotH = Math.max(1, boxPx - MARGIN_TOP - bottom)
@@ -419,17 +454,6 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
         }
         const isFocused = (it: Item<T>): boolean => focused !== null && it.d === focused
         const single = isOneSeries(series)
-
-        // Round ticks over the domain (whole hours on a time axis), as many as the class holds.
-        const count = typeof xTicks === 'number' ? xTicks : TICKS[cls]
-        const tickValues = Array.isArray(xTicks)
-          ? xTicks.map(toNum)
-          : isDate
-            ? scaleUtc()
-                .domain([new Date(lo), new Date(hi)])
-                .ticks(count)
-                .map((d) => d.getTime())
-            : scaleLinear().domain([lo, hi]).ticks(count)
 
         const marks = []
         marks.push(
@@ -551,7 +575,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
         const guide = xGuide({
           model: xModel,
           xTicks: tickValues,
-          format: (v) => fmt(+v),
+          format: (v) => tickText(+v),
           title: xTitle,
           cls,
           width,
@@ -613,6 +637,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     showTooltip,
     tooltipRows,
     ownsKeys,
+    locale,
   ])
 
   const legendSeries = useMemo<ChartSeries<T>[]>(

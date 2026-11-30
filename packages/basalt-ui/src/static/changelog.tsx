@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { DEFAULT_LOCALE } from '../format/locale'
 import { formatDay, isoDay } from './dates'
 import type { Slot } from './types'
 
@@ -49,7 +50,7 @@ function releaseId(version: string): string {
  */
 export function SiteChangelog({
   releases,
-  locale,
+  locale = DEFAULT_LOCALE,
   headingLevel = 2,
   className,
 }: SiteChangelogProps): ReactElement {

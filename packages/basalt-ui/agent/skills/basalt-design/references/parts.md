@@ -123,7 +123,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 ## Move the reader between pages and links
 
-- `BasaltProvider` (`basalt-ui/router`): an app mounts its tree once at the entry, so the color scheme, the locale, the link every link prop renders through and the push binding are set in one place
+- `BasaltProvider` (`basalt-ui/router`): an app mounts its tree once at the entry, so the color scheme, the locale and time zone, the link every link prop renders through and the push binding are set in one place
 
 ## Render prose, markdown or code
 

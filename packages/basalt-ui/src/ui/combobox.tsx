@@ -7,6 +7,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { scopeClass, useControlScope } from '../core/control-scope'
 import { select } from '../core/messages/select'
+import { useLocale } from '../core/use-locale'
 import { useMessages } from '../core/messages/use-messages'
 import { OptionListBody, useListRoot } from '../core/list/engine'
 import { AnchorContext, PopupFrame, useDismissRef } from '../core/list/popup'
@@ -365,10 +366,12 @@ function CreatableRoot({
   itemToStringLabel,
   filter,
   autoHighlight,
-  locale,
+  locale: ownLocale,
   children,
   ...props
 }: CreatableRootProps): ReactElement {
+  const appLocale = useLocale()
+  const locale = ownLocale ?? appLocale
   const matcher = BaseCombobox.useFilter({ locale })
   const [created, setCreated] = useState<readonly unknown[]>([])
   const [inner, setInner] = useState<unknown>(defaultValue ?? (multiple === true ? [] : null))
@@ -414,7 +417,7 @@ function CreatableRoot({
   return (
     <BaseCombobox.Root<unknown, boolean | undefined>
       {...props}
-      {...(locale !== undefined && { locale })}
+      locale={locale}
       multiple={multiple}
       items={showCreate ? [...known, CREATE_ITEM] : known}
       value={current}
@@ -461,6 +464,7 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
   props: ComboboxProps<Value, Multiple>,
 ): ReactElement {
   const { present, open, defaultOpen, onOpenChange } = props
+  const appLocale = useLocale()
   const presenter = useOverlayRoot<
     Parameters<
       NonNullable<BaseCombobox.Root.Props<unknown, boolean | undefined>['onOpenChange']>
@@ -479,6 +483,7 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
       <Field slot="combobox" table={comboboxVariants()} className={className}>
         <OverlayProvider value={presenter.overlay}>
           <OptionsCombobox
+            locale={appLocale}
             {...(rest as unknown as OptionsComboboxProps)}
             {...opened}
             options={props.options as ListSource<unknown>}
@@ -508,7 +513,7 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
             {children}
           </CreatableRoot>
         ) : (
-          <BaseCombobox.Root<Value, Multiple> {...parts} {...opened}>
+          <BaseCombobox.Root<Value, Multiple> locale={appLocale} {...parts} {...opened}>
             {children}
           </BaseCombobox.Root>
         )}
@@ -946,9 +951,14 @@ export function Autocomplete<Item = string>({
   items,
   ...props
 }: AutocompleteProps<Item>): ReactElement {
+  const locale = useLocale()
   return (
     <Field slot="autocomplete" table={autocompleteVariants()} className={className}>
-      <BaseAutocomplete.Root<Item> {...props} {...(items !== undefined && { items })}>
+      <BaseAutocomplete.Root<Item>
+        locale={locale}
+        {...props}
+        {...(items !== undefined && { items })}
+      >
         {children}
       </BaseAutocomplete.Root>
     </Field>

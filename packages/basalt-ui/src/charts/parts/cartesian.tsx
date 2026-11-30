@@ -18,7 +18,7 @@ import { dot } from '@tanstack/charts/dot'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { useCallback, useContext, useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
-import { useProviderContext } from '../../core/provider'
+import { useIntl } from '../../core/provider-props'
 import type { Verdict } from '../../core/ports'
 import { BASALT } from '../../tokens'
 import { useCardHidden, useInChartCard } from '../card-context'
@@ -172,7 +172,7 @@ const xLabel = (v: ChartX): string => (v instanceof Date ? v.toISOString().slice
 function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
   const { data, series, x } = props
   const ariaLabel = props.label
-  const { locale } = useProviderContext()
+  const { locale } = useIntl()
   if (data.length > TABLE_MAX_POINTS) return null
   const shown = series.filter((s) => s.failed !== true)
   return (
@@ -261,7 +261,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const { summary, table, phase, layout = 'stacked', naming = 'auto', floating, controls } = props
   const ariaLabel = props.label
   const chartId = useId()
-  const { locale } = useProviderContext()
+  const { locale } = useIntl()
   const inCard = useInChartCard()
   // A chart in a card takes the card's box, whatever the slot passed: its own height law is taller
   // than the card's at 390 and the box would clip the x axis and the legend.

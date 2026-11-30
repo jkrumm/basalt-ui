@@ -6,6 +6,7 @@
  */
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { IntlScope } from '../core/provider-props'
 import { ControlHome } from './control-home'
 import { memoryHandle } from './control-view.handles'
 import { catalogueOf, isActive, withCurrentValue } from './filter-set-census'
@@ -49,6 +50,16 @@ const count = (container: HTMLElement) =>
   container.querySelector('[data-slot="filter-count"]')?.textContent
 
 describe('FilterSet specs', () => {
+  test("a number filter's pill writes the number as the locale does", () => {
+    const share = spec(memoryHandle('share', 1.5, { kind: 'number' }), 'Share')
+    const { container } = render(
+      <IntlScope locale="de">
+        <FilterSet specs={[share]} />
+      </IntlScope>,
+    )
+    expect(pills(container)).toEqual([{ text: 'Share: 1,5', name: 'Share: 1,5' }])
+  })
+
   test('a pill names its filter beside the value at its default', () => {
     const { container } = render(<FilterSet specs={[env()]} />)
     expect(pills(container)).toEqual([

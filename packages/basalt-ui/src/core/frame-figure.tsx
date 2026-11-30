@@ -7,18 +7,18 @@
 import type { ReactElement } from 'react'
 import { DeltaBadge } from '../ui/badge'
 import { cn } from './cn'
+import { useFormat } from './format'
+import type { Format } from './format'
 import { Facts } from './frame-head'
 import type { FrameFigure } from './phase'
 import type { Verdict } from './ports'
 
 const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
-const NUMBER = new Intl.NumberFormat('en')
-
-/** Numbers print in one locale and one grouping; a non-finite number is absent, never `NaN`. */
-export function formatValue(value: number | string | null): string | null {
+/** Numbers print in the provider's locale and grouping; a non-finite number is absent, never `NaN`. */
+export function formatValue(value: number | string | null, format: Format): string | null {
   if (value === null) return null
   if (typeof value === 'string') return value
-  return Number.isFinite(value) ? NUMBER.format(value) : null
+  return Number.isFinite(value) ? format.number(value) : null
 }
 
 const DOT: Record<Verdict['tone'], string> = {
@@ -90,7 +90,8 @@ export function FigureRow({
   blank?: boolean
 }): ReactElement {
   const { value, unit, delta, period, periodMono, status, label, facts } = figure
-  const text = failed ? null : formatValue(value)
+  const numbers = useFormat()
+  const text = failed ? null : formatValue(value, numbers)
   const held = loading || blank
   return (
     <>

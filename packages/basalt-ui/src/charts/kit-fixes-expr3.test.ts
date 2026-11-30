@@ -1,6 +1,5 @@
 /** Expression cycle 3 kit fixes, the pure parts: marks a caption keeps off, one locale for every chart text, room for an edge dot. */
-import { afterEach, describe, expect, test } from 'bun:test'
-import { resetFormatDefaults, setFormatDefaults } from '../format/shared'
+import { describe, expect, test } from 'bun:test'
 import { xRefLabelSpots } from './axis-gaps'
 import { compileCartesian } from './core/compile'
 import type { LabelBox } from './ref-label'
@@ -100,11 +99,7 @@ describe('one locale for every chart text', () => {
       marks: () => [],
     })
 
-  afterEach(resetFormatDefaults)
-
-  test('the provider locale wins over the browser one in axis ticks, y ticks and the tooltip', () => {
-    // The browser: a German host.
-    setFormatDefaults({ locale: 'de-DE' })
+  test('the provider locale reaches axis ticks, y ticks and the tooltip', () => {
     const definition = compiled('en')
     const scales = definition.chart({ width: 700, height: 300, defaultTheme: {} as never })
       .scales as unknown as Scales

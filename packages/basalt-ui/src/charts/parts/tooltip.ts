@@ -7,6 +7,7 @@
  * Every swatch is the engine row's `color`, a CSS `background` shorthand, so no shape needs markup.
  */
 import type { ChartTooltipRow as EngineTooltipRow } from '@tanstack/charts/types/core'
+import { dateFormat } from '../../format/shared'
 import type { ChartSelection, SeriesColor } from '../contract'
 import { cssColor } from './cartesian-adapt'
 
@@ -53,16 +54,16 @@ export function engineRows(rows: readonly TooltipRow[]): EngineTooltipRow[] {
   }))
 }
 
-const SHORT_DATE = new Intl.DateTimeFormat('en', {
+const SHORT_DATE: Intl.DateTimeFormatOptions = {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
   timeZone: 'UTC',
-})
+}
 
 /** The one date form a tooltip header uses (`Sep 14, 2026`), read in UTC like the time axis. */
-export function shortDate(date: Date): string {
-  return Number.isFinite(date.getTime()) ? SHORT_DATE.format(date) : '–'
+export function shortDate(date: Date, locale?: string): string {
+  return Number.isFinite(date.getTime()) ? dateFormat(locale, SHORT_DATE).format(date) : '–'
 }
 
 export type TooltipBehaviour = {

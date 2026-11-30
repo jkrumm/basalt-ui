@@ -13,6 +13,8 @@
 import { use, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { useFormat } from '../core/format'
+import type { Format } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
 import { SlotHomeContext } from '../core/slot-home'
 import { filters } from '../core/messages/filters'
@@ -36,7 +38,7 @@ type T = Translate<typeof filters>
  * The text a pill prints for `value`: the value itself, the filter's name when there is none. The
  * caller prefixes the filter's name (`Project: pearl`) unless the text already holds it.
  */
-function pillText(spec: AnySpec, value: unknown, t: T): string {
+function pillText(spec: AnySpec, value: unknown, t: T, format: Format): string {
   const empty = spec.placeholder ?? spec.label
   switch (spec.handle.kind) {
     case 'boolean':
@@ -44,14 +46,18 @@ function pillText(spec: AnySpec, value: unknown, t: T): string {
     case 'multi': {
       if (isUnrestricted(spec, value)) return empty
       const held = value as readonly unknown[]
-      return held.length === 1 ? describeValue(spec, held) : t('filters.selected', held.length)
+      return held.length === 1
+        ? describeValue(spec, held, format)
+        : t('filters.selected', held.length)
     }
     case 'number':
-      return typeof value === 'number' && Number.isFinite(value) ? String(value) : empty
+      return typeof value === 'number' && Number.isFinite(value)
+        ? describeValue(spec, value, format)
+        : empty
     case 'string':
       return typeof value === 'string' && value !== '' ? value : empty
     default:
-      return describeValue(spec, value) || empty
+      return describeValue(spec, value, format) || empty
   }
 }
 
@@ -98,7 +104,8 @@ function pickKey(kind: AnySpec['handle']['kind'], value: unknown): unknown {
 function Pill({ spec, size }: { spec: AnySpec; size: 'sm' | 'md' }): ReactElement {
   const t = useMessages(filters)
   const [value] = spec.handle.use()
-  const text = pillText(spec, value, t)
+  const format = useFormat()
+  const text = pillText(spec, value, t, format)
   const named = text.includes(spec.label)
   const name = named ? text : `${spec.label}: ${text}`
   const active = isActive(spec, value)

@@ -15,6 +15,7 @@ import { controlledSignal } from '@tanstack/charts/interaction/signal'
 import { useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import type { RangeValue } from '../../router/controls/codec'
+import { useIntl } from '../../core/provider-props'
 import { alpha } from '../../tokens'
 import type { ChartName, SeriesColor } from '../contract'
 import { CV } from '../core/theme'
@@ -126,7 +127,8 @@ export function RangeNavigator<D, P extends string>(
   const chosen = chartWindow(data, x, value, spans).domain
   const range = preview ?? { start: chosen[0], end: chosen[1] }
   const values = useMemo(() => data.map(x), [data, x])
-  const format = props.format ?? shortDate
+  const { locale } = useIntl()
+  const format = props.format ?? ((day: Date) => shortDate(day, locale))
   const controls = [
     brushX<Date>({
       range: controlledSignal<BrushRange<Date>, BrushXChange<Date>>(range, (next, { reason }) => {

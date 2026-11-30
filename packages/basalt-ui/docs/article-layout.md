@@ -19,7 +19,7 @@ final layout and a page in static HTML shifts nothing on hydrate. The meta row r
 ## Signature
 
 ```ts
-ArticleLayout({ children, meta, toc, tocItems, readingProgress, prev, next, renderLink, density, locale, className, }: ArticleLayoutProps): ReactElement
+ArticleLayout({ children, meta, toc, tocItems, readingProgress, prev, next, renderLink, density, locale: ownLocale, className, }: ArticleLayoutProps): ReactElement
   children: ReactNode  // The article body, typically `Markdown` output or plain HTML
   meta?: ArticleLayoutMeta
   toc?: boolean  // Scroll-spy TOC collected from the body: a sticky rail in a container of `@wide` (50rem) or more, a popover below

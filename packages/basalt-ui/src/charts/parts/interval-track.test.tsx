@@ -291,3 +291,68 @@ describe('stepTrack', () => {
     expect(stepTrack(items, 'Tab', 'a', at)).toBeUndefined()
   })
 })
+
+describe('IntervalTrack default x text', () => {
+  const axisText = (el: HTMLElement) =>
+    [...el.querySelectorAll('svg text')].map((n) => n.textContent ?? '')
+
+  test('a numeric axis prints every digit, never a compact figure', async () => {
+    const el = await mount(<Week />)
+    const ticks = axisText(el).filter((t) => /^\d[\d,.]*[km]?$/.test(t))
+    expect(ticks).toContain('600')
+    expect(ticks).toContain('1,000')
+    expect(ticks.filter((t) => /[km]$/.test(t))).toEqual([])
+  })
+
+  test('hourly dates on one day read as clock times, not one repeated day', async () => {
+    const at = (h: number) => new Date(Date.UTC(2026, 10, 13, h))
+    const el = await mount(
+      <IntervalTrack
+        label="Deploys"
+        data={[{ host: 'api', start: at(8), end: at(10) }]}
+        getRow={(s) => s.host}
+        getStart={(s) => s.start}
+        getEnd={(s) => s.end}
+        series={[SERIES[0] as IntervalSeries]}
+        getSeries={() => 'meeting'}
+        xDomain={[at(7), at(18)]}
+      />,
+    )
+    const clocks = axisText(el).filter((t) => /^\d\d:\d\d$/.test(t))
+    expect(clocks.length).toBeGreaterThan(2)
+    expect(new Set(clocks).size).toBe(clocks.length)
+  })
+
+  const tooltipOf = async (
+    start: number | Date,
+    end: number | Date,
+    domain: readonly [number, number] | readonly [Date, Date],
+  ) => {
+    const el = await mount(
+      <IntervalTrack
+        label="One span"
+        data={[{ host: 'api', start, end }]}
+        getRow={(s) => s.host}
+        getStart={(s) => s.start}
+        getEnd={(s) => s.end}
+        series={[SERIES[0] as IntervalSeries]}
+        getSeries={() => 'meeting'}
+        xDomain={domain as readonly [number, number]}
+      />,
+    )
+    await pointAt(el, 120)
+    return document.querySelector('.ts-chart-tooltip')?.textContent ?? ''
+  }
+
+  test('without formatX a tooltip keeps the seconds', async () => {
+    const at = (s: number) => new Date(Date.UTC(2026, 10, 13, 8, 0, s))
+    const text = await tooltipOf(at(5), at(55), [at(0), at(60)])
+    expect(text).toContain('08:00:05 to')
+    expect(text).toContain('08:00:55')
+  })
+
+  test('without formatX a tooltip keeps every digit of a number', async () => {
+    const text = await tooltipOf(0.00042, 0.00098, [0.0004, 0.001])
+    expect(text).toContain('0.00042 to 0.00098')
+  })
+})

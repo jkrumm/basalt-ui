@@ -89,7 +89,9 @@ describe('person', () => {
   test('a list sorts by its names and an empty list is absent', () => {
     const spec = specOf(c.people('team'))
     const sort = spec.sort
-    expect(sort !== null && 'compare' in sort ? sort.compare(['A'], ['B']) : 0).toBeLessThan(0)
+    expect(
+      sort !== null && 'compare' in sort ? sort.compare(['A'], ['B'], createFormat()) : 0,
+    ).toBeLessThan(0)
     expect(isAbsent([])).toBe(true)
   })
 

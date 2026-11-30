@@ -77,11 +77,14 @@ function OptionsEditor<T>({ model, spec }: FilterEditorProps<T>): ReactElement {
   const selected = filterValues(filters, spec.id)
   const counts = model.facetsOf(spec.id)
   // A closed list is declared; an open one (`person`, `tags`) lists what the rows hold, and what is picked.
+  const labelOf = (value: string): string => spec.labels?.[value] ?? value
   const options =
     spec.kind === 'status'
       ? model.rankOf(spec.id)
-      : (spec.options ?? [...new Set([...(counts?.keys() ?? []), ...selected])].toSorted())
-  const labelOf = (value: string): string => spec.labels?.[value] ?? value
+      : (spec.options ??
+        [...new Set([...(counts?.keys() ?? []), ...selected])].toSorted((a, b) =>
+          format.compare(labelOf(a), labelOf(b)),
+        ))
   const needle = query.trim().toLowerCase()
   const shown =
     needle === '' ? options : options.filter((v) => labelOf(v).toLowerCase().includes(needle))

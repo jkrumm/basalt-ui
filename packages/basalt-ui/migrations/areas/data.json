@@ -24,6 +24,17 @@
       "verify": "tsc: the object member does not compile"
     },
     {
+      "id": "data-locale-context",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui#BasaltProvider",
+      "to": "pass locale, timeZone and messages to BasaltProvider; every figure, parser, sort and chart label follows them",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "default output changes: nothing reads the browser's locale and nothing is fixed to English, so with no locale prop the page prints en, and a chart that printed the browser's date order now prints the provider's. A typed number is read as the locale writes it (1,5 is one and a half in de; a PropertyList number row also refuses a misplaced group mark); URLs keep ISO days and plain numbers. NumberField and the Combobox filter default to the provider's locale, FileUpload prints sizes through the formatter (12 kB, not 12 KB), and an IntlScope prop left out keeps the outer value",
+      "verify": "load a page under the app's locale and read one stat card, one chart tooltip, one number field and one sorted text column"
+    },
+    {
       "id": "data-createQueryClient",
       "since": "3.0.0",
       "kind": "renamed",
@@ -49,10 +60,10 @@
       "since": "next",
       "kind": "removed",
       "from": "basalt-ui#setFormatDefaults",
-      "to": "BasaltProvider locale (charts), IntlScope locale and timeZone (useFormat)",
+      "to": "locale and timeZone on BasaltProvider; outside React, createFormat({ locale, timeZone })",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "no process-wide default is public. Charts read the locale on BasaltProvider and print dates in UTC; useFormat reads locale and timeZone from IntlScope, which BasaltProvider does not render yet; a call outside React takes createFormat",
+      "note": "there is no process-wide format default: one locale context carries the locale to every part, chart dates print in UTC, and a call outside React takes createFormat",
       "verify": "tsc: setFormatDefaults is not exported"
     },
     {
@@ -60,10 +71,10 @@
       "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/format#defineFormat",
-      "to": "BasaltProvider locale (charts), IntlScope locale and timeZone (useFormat)",
+      "to": "locale and timeZone on BasaltProvider; outside React, createFormat({ locale, timeZone })",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "defineFormat set a process-wide default; no process-wide default is public. Charts read the locale on BasaltProvider and print dates in UTC; useFormat reads locale and timeZone from IntlScope, which BasaltProvider does not render yet; a call outside React takes createFormat",
+      "note": "defineFormat set a process-wide default; there is no process-wide format default: one locale context carries the locale to every part, chart dates print in UTC, and a call outside React takes createFormat",
       "verify": "tsc: defineFormat does not exist; basalt-ui/format is gone"
     },
     {

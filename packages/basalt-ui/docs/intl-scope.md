@@ -9,15 +9,15 @@ slots: []
 
 # IntlScope
 
-A subtree that formats under its own `locale`, `timeZone` or `messages`: every `useFormat` and
-`useMessages` below it reads these instead of the provider's. `BasaltProvider` renders one for the
-whole app.
+A subtree that formats under its own `locale`, `timeZone` or `messages`: every figure, parser,
+sort and message below it reads these instead of the provider's. A prop left out keeps the outer
+value, and `messages` merge key by key. `BasaltProvider` renders one for the whole app.
 
 ## Signature
 
 ```ts
 IntlScope({ locale, timeZone, messages, children, }: BasaltIntlProps & { children?: ReactNode; }): ReactNode
-  locale?: string  // BCP 47 tag the formatters and plural rules read
+  locale?: string  // BCP 47 tag the formatters, parsers, sorts and plural rules read
   timeZone?: string  // IANA zone dates print in
   messages?: Partial<BasaltMessages>  // Overrides over the English defaults, by key
   children?: ReactNode

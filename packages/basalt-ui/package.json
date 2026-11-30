@@ -247,6 +247,11 @@
       "import": "./dist/core/standard-actions.js",
       "default": "./dist/core/standard-actions.js"
     },
+    "./core/use-locale": {
+      "types": "./dist/core/use-locale.d.ts",
+      "import": "./dist/core/use-locale.js",
+      "default": "./dist/core/use-locale.js"
+    },
     "./core/use-standard-actions": {
       "types": "./dist/core/use-standard-actions.d.ts",
       "import": "./dist/core/use-standard-actions.js",

@@ -2,6 +2,8 @@ import { useContext } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
+import { useFormat } from '../core/format'
+import type { Format } from '../core/format'
 import { TargetMenu } from '../core/card-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { OfflineLine } from '../core/offline-line'
@@ -80,14 +82,16 @@ const ACTION =
 const meterFormatOf = (
   value: StatCellProps['value'],
   unit: string | undefined,
+  format: Format,
 ): ((v: number) => string) => {
-  const shown = typeof value === 'number' ? formatValue(value) : null
-  const digits = shown === null ? undefined : (/\.(\d+)/.exec(shown)?.[1]?.length ?? 0)
-  const numbers = new Intl.NumberFormat('en', {
-    minimumFractionDigits: digits ?? 0,
-    maximumFractionDigits: digits ?? 2,
-  })
-  return (v) => (unit === undefined ? numbers.format(v) : `${numbers.format(v)} ${unit}`)
+  // The digits the figure shows, counted on the number: its text has the locale's decimal mark.
+  const digits =
+    typeof value === 'number' && Number.isFinite(value)
+      ? (String(Math.round(value * 1000) / 1000).split('.')[1]?.length ?? 0)
+      : undefined
+  const options = { minimumFractionDigits: digits ?? 0, maximumFractionDigits: digits ?? 2 }
+  return (v) =>
+    unit === undefined ? format.number(v, options) : `${format.number(v, options)} ${unit}`
 }
 
 const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
@@ -154,7 +158,8 @@ export function StatCell(props: StatCellProps): ReactElement {
   const resolved = resolveFrame({ phase, empty })
   const staleText = useStaleText(resolved.tag === 'stale' && resolved.refreshFailed)
   const rows = rowsOf(props.rows)
-  const figure = formatValue(value ?? null)
+  const numbers = useFormat()
+  const figure = formatValue(value ?? null, numbers)
   const standard = useStandardActions()
   const hidden = srText === undefined ? undefined : true
   const spans = meter !== undefined || chart !== undefined || rows.length > 0
@@ -239,7 +244,9 @@ export function StatCell(props: StatCellProps): ReactElement {
           {resolved.tag === 'loading' ? (
             <MeterSkeleton />
           ) : (
-            body && <Meter {...meter} format={meter.format ?? meterFormatOf(value, unit)} />
+            body && (
+              <Meter {...meter} format={meter.format ?? meterFormatOf(value, unit, numbers)} />
+            )
           )}
         </div>
       )}
@@ -427,7 +434,8 @@ function ChartSlot({ slot, box }: { slot: BoxSlot; box: Box }): ReactNode {
 }
 
 function Row({ row }: { row: StatRow }): ReactElement {
-  const value = typeof row.value === 'number' ? formatValue(row.value) : row.value
+  const numbers = useFormat()
+  const value = typeof row.value === 'number' ? formatValue(row.value, numbers) : row.value
   return (
     <div className="flex h-full min-w-0 items-center gap-2 text-xs">
       <span className="min-w-0 flex-1 truncate text-muted-foreground">{row.label}</span>

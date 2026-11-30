@@ -5,10 +5,9 @@
  * from `Intl.DateTimeFormat`, so no date library is needed. `useCalendarDefaults` reads the zone,
  * the locale and the week start the app's `BasaltProvider` sets.
  *
- * Runtime imports: `react` and the provider only.
+ * Runtime imports: `react` and the locale context only.
  */
 import type { CalendarDate } from './format'
-import { useProviderContext } from './provider'
 import { useIntl } from './provider-props'
 
 const DAY_MS = 86_400_000
@@ -179,10 +178,7 @@ export type CalendarDefaults = {
  * else English, UTC and the locale's week start: the defaults `useFormat` prints with.
  */
 export function useCalendarDefaults(): CalendarDefaults {
-  const intl = useIntl()
-  const providerLocale = useProviderContext().locale
-  const locale = intl.locale ?? providerLocale ?? 'en'
-  const zone = intl.timeZone
+  const { locale, timeZone: zone } = useIntl()
   const timeZone =
     zone === undefined
       ? 'UTC'

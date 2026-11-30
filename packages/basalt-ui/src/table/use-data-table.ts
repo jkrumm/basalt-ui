@@ -372,10 +372,10 @@ function domainOf(
 function searchFnOf<T>(specs: readonly KindSpec<T>[], format: Format, now: number) {
   const byId = new Map(specs.map((spec) => [spec.id, spec]))
   return (row: { original: T }, columnId: string, phrase: unknown): boolean => {
-    const needle = String(phrase).trim().toLocaleLowerCase()
+    const needle = String(phrase).trim().toLocaleLowerCase(format.locale)
     if (needle === '') return true
     const text = byId.get(columnId)?.search?.(row.original, format, now)
-    return text !== undefined && text.toLocaleLowerCase().includes(needle)
+    return text !== undefined && text.toLocaleLowerCase(format.locale).includes(needle)
   }
 }
 
@@ -636,9 +636,14 @@ export function useDataTable<
 
   const pageFilters = usePageFilters<T>(server ? undefined : options.filters)
   const data = pageFilters.keep((options.data ?? NO_ROWS) as T[])
+  // The engine keeps its sorted rows until the sort state changes identity: a new locale is a new order.
+  const sorting = useMemo(
+    () => ({ locale: format.locale, by: [...request.sort] }),
+    [request.sort, format.locale],
+  ).by
   const engine = tableEngine.useAppTable({
     columns: specs.map((spec) => ({
-      ...engineColumn(spec as KindSpec<unknown>),
+      ...engineColumn(spec as KindSpec<unknown>, format),
       ...filterFnOf(spec as KindSpec<never>, zone),
       ...rankSortOf(spec as KindSpec<never>, request.ranks),
     })) as never,
@@ -646,7 +651,7 @@ export function useDataTable<
     getRowId,
     globalFilterFn: searchFnOf(specs, format, now),
     state: {
-      sorting: request.sort,
+      sorting,
       columnFilters: toColumnFilters(request.filters, known),
       globalFilter: request.q,
       pagination: { pageIndex: Math.max(0, request.page - 1), pageSize: request.pageSize },
