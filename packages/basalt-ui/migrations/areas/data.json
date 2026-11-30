@@ -15,7 +15,7 @@
     {
       "id": "data-freshness-standard-object",
       "since": "next",
-      "kind": "removed",
+      "kind": "replace",
       "from": "basalt-ui/data#liveQuery.onFocus",
       "to": "'standard'",
       "profiles": ["parts", "app"],

@@ -257,9 +257,10 @@
     {
       "id": "removed-2x-root-BasaltProvider",
       "since": "3.0.0",
-      "kind": "removed",
+      "kind": "replace",
       "from": "basalt-ui#BasaltProvider",
-      "note": "the 2.x runtime is deleted in 3.0; instead: BasaltProvider from basalt-ui/router, with routerDefaults().link on its link prop; scheme, locale, lang and live are its props"
+      "to": "BasaltProvider from basalt-ui/router, with routerDefaults().link on its link prop",
+      "note": "the name stays importable from basalt-ui, the 2.x runtime behind it is deleted in 3.0; scheme, locale, lang and live are its props"
     },
     {
       "id": "removed-2x-root-basaltRouterOptions",

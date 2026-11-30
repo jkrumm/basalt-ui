@@ -16,7 +16,7 @@
     {
       "id": "sf-format",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/charts#Series.formatValue",
       "to": "format",
       "profiles": ["parts", "app"],
@@ -52,7 +52,7 @@
     {
       "id": "sf-axis",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/charts#Series.axisSide",
       "to": "axis",
       "profiles": ["parts", "app"],
@@ -61,7 +61,7 @@
     {
       "id": "sf-opacity",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/charts#Series.fillOpacity",
       "to": "opacity",
       "profiles": ["parts", "app"],
@@ -139,7 +139,7 @@
       "id": "meter-zones",
       "since": "3.0.0",
       "kind": "rewrite",
-      "from": "basalt-ui/ui#Meter.zones",
+      "from": "basalt-ui/ui/meter#Meter.zones",
       "to": "MeterSpec.zones as { to } entries, with tone for color",
       "profiles": ["parts", "app"],
       "note": "a zone whose bounds do not chain is flagged",
@@ -218,7 +218,7 @@
     {
       "id": "charts-onclick",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/charts#ChartCard.action.onSelect",
       "to": "onClick",
       "profiles": ["parts", "app"],
@@ -617,7 +617,7 @@
     {
       "id": "charts-bandstrip-state-formatValue",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/charts#BandStrip.states[].formatValue",
       "to": "states[].format",
       "profiles": ["parts", "app"],
@@ -786,7 +786,7 @@
     {
       "id": "charts-marker-label",
       "since": "3.0.0",
-      "kind": "removed-prop",
+      "kind": "replace",
       "from": "basalt-ui/charts#Marker.label",
       "to": "nothing: it was never drawn; name a point with a custom series that draws a text mark (docs/recipes/end-marker.md)",
       "profiles": ["parts", "app"],

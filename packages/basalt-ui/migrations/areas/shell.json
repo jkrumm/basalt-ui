@@ -164,7 +164,7 @@
     {
       "id": "shell-r12-toggleSidebar",
       "since": "3.0.0",
-      "kind": "replace",
+      "kind": "removed",
       "from": "basalt-ui/commands#toggleSidebar",
       "to": "command shell.toggle-rail",
       "profiles": ["parts", "app"],
@@ -436,7 +436,7 @@
     {
       "id": "shell-rail-block-collapsed",
       "since": "next",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/shell#SidebarBlock.mobile",
       "to": "collapsed: { label, icon }",
       "profiles": ["app"],

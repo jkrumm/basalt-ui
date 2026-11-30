@@ -37,8 +37,8 @@ const OPTIONS = {
 } as const
 
 /** A symbol the migration removes from the old name: importing it still is a failure under `--check`. */
-const REMOVING = new Set(['removed', 'renamed', 'moved'])
-const REMOVING_PROP = new Set(['removed-prop', 'renamed-prop'])
+export const REMOVING = new Set(['removed', 'renamed', 'moved'])
+export const REMOVING_PROP = new Set(['removed-prop', 'renamed-prop'])
 /** Always a legacy selector, rows or not (the 2.x scheme attribute). */
 const BUILTIN_SELECTOR = '[data-mantine-color-scheme'
 

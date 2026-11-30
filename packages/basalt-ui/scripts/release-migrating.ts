@@ -10,7 +10,9 @@
  * FAILS CLOSED. Unknown keys, wrong types, a missing `since` or one naming a version that is not
  * released, a wrong `area`, a missing or extra file all throw with the file and path named. The
  * surface-diff gate throws when a release removes or renames a public symbol, subpath or
- * `--basalt-*` name that no row newer than the previous tag names.
+ * `--basalt-*` name that no row newer than the previous tag names. The name gate throws the other way:
+ * on a removing row whose bare symbol or module is still importable, and on any other row whose
+ * basalt-ui module the exports map does not list.
  *
  * Usage: bun packages/basalt-ui/scripts/release-migrating.ts <version>   (the release step)
  *        … --check          validate + gate, writes nothing
@@ -21,6 +23,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { REMOVING, REMOVING_PROP } from '../src/cli/migrate'
 import {
   UNRELEASED,
   entriesOf,
@@ -117,6 +120,8 @@ export type AreaFile = Content & {
   profiles?: string[]
 }
 export type Surface = Record<string, string[]>
+/** `package.json#exports`: a `null` target blocks a subpath. */
+export type Exports = Record<string, unknown>
 
 // ── strict validation ─────────────────────────────────────────────────────────
 
@@ -191,6 +196,12 @@ const ITEM_KEYS: Record<string, Record<string, boolean>> = {
 const FROM_HINT =
   'write one module#Symbol[.member] (one row per symbol), a module, "basalt-ui <verb> [--flag]", "peer:<package>" or one word; the rest goes in note'
 
+/** One JSX attribute of a component: all `--check` can read for a prop row. */
+const COMPONENT = /^[A-Z][\w$]*$/
+const ATTRIBUTE = /^[A-Za-z_$][\w$-]*$/
+const PROP_HINT =
+  'a removed-prop or renamed-prop row names Component.attribute; migrate cannot gate an object option, a nested path or a type member: write "replace"'
+
 const SINCE_HINT = `the published x.y.z, or "${UNRELEASED}" for a change no release carries yet`
 
 function requireStrings(file: string, at: string, item: Obj) {
@@ -232,12 +243,23 @@ export function validateArea(file: string, area: string, value: unknown): AreaFi
         `unknown kind '${String(row.kind)}', expected one of ${KINDS.join(', ')}`,
       )
     }
-    if (parseFrom(row.from as string) === null) {
+    const from = parseFrom(row.from as string)
+    if (from === null) {
       fail(
         file,
         `${at}.from`,
         `migrate cannot match '${String(row.from)}' (row '${String(row.id)}'): ${FROM_HINT}`,
       )
+    }
+    if (
+      REMOVING_PROP.has(row.kind as string) &&
+      !(
+        from.form === 'import' &&
+        COMPONENT.test(from.symbol ?? '') &&
+        ATTRIBUTE.test(from.member ?? '')
+      )
+    ) {
+      fail(file, `${at}.from`, `'${String(row.from)}' (row '${String(row.id)}'): ${PROP_HINT}`)
     }
     if (!TO_OPTIONAL.has(row.kind as string)) str(file, `${at}.to`, row.to, true)
     for (const key of ['to', 'verify', 'note']) optStr(file, at, row, key)
@@ -735,6 +757,77 @@ function runGate(rootDir: string, tag: string, merged: Content): void {
   }
 }
 
+// ── name gate ─────────────────────────────────────────────────────────────────
+
+/**
+ * Whether the exports map lists `module`: an exact key decides (`null` blocks it), else a pattern;
+ * `*` in either stands for any text.
+ */
+function isListed(module: string, exportsMap: Exports): boolean {
+  const exact = Object.entries(exportsMap).find(([key]) => specifierOf(key) === module)
+  if (exact !== undefined) return exact[1] !== null
+  const matches = (pattern: string, value: string): boolean => {
+    const escaped = pattern.split('*').map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+    return new RegExp(`^${escaped.join('.*')}$`).test(value)
+  }
+  return Object.entries(exportsMap).some(([key, target]) => {
+    const listed = specifierOf(key)
+    return target !== null && (matches(listed, module) || matches(module, listed))
+  })
+}
+
+/** Whether a bare module still imports. A pattern like `./ui/*` proves nothing: the surface does. */
+function moduleStays(module: string, surface: Surface, exportsMap: Exports): boolean {
+  if (module.includes('*')) return false
+  const published = Object.keys(surface).some((key) => specifierOf(key) === module)
+  return (
+    published ||
+    Object.entries(exportsMap).some(([k, v]) => v !== null && specifierOf(k) === module)
+  )
+}
+
+/**
+ * The rows that name the wrong thing. A removing row on a bare symbol or module fails
+ * `migrate --check` while it is imported, so the name must be gone; every other row must name a
+ * basalt-ui module an app can import, or it never reaches one.
+ */
+export function findMisnamed(
+  rows: readonly Row[],
+  surface: Surface,
+  exportsMap: Exports,
+): string[] {
+  const names = new Set(surfaceIds(surface))
+  return rows.flatMap((row): string[] => {
+    const from = parseFrom(row.from)
+    if (from?.form !== 'import' || !/^basalt-ui(?=$|\/)/.test(from.module)) return []
+    if (!REMOVING.has(row.kind) && !REMOVING_PROP.has(row.kind)) {
+      return isListed(from.module, exportsMap)
+        ? []
+        : [
+            `${row.id}: '${from.module}' is not in the exports map: fix from, or the kind is removing`,
+          ]
+    }
+    if (!REMOVING.has(row.kind) || from.member !== undefined || from.symbol === '*') return []
+    const stays =
+      from.symbol === undefined
+        ? moduleStays(from.module, surface, exportsMap)
+        : names.has(`${from.module}#${from.symbol}`)
+    return stays ? [`${row.id}: '${row.from}' is still importable: write "replace"`] : []
+  })
+}
+
+function runNameGate(rootDir: string, merged: Content): void {
+  const manifest = readFileSync(join(rootDir, 'packages/basalt-ui/package.json'), 'utf8')
+  const { exports } = JSON.parse(manifest) as { exports: Exports }
+  const surface = readShards(join(rootDir, SURFACE_DIR))
+  const misnamed = findMisnamed(merged.rows, surface, exports)
+  if (misnamed.length > 0) {
+    throw new Error(
+      `release-migrating: ${misnamed.length} row(s) name the wrong thing:\n${misnamed.join('\n')}`,
+    )
+  }
+}
+
 // ── CLI ───────────────────────────────────────────────────────────────────────
 
 const USAGE =
@@ -771,6 +864,7 @@ function main(): void {
   const tag = previousTag(root, check ? '' : (first as string))
 
   if (check) {
+    runNameGate(root, merged)
     if (tag === undefined)
       console.warn('⚠ no previous v* tag; since check and surface diff skipped')
     else {
@@ -792,6 +886,7 @@ function main(): void {
   const shipped = shippedAtTag(root, tag)
   if (shipped !== null) checkNewEntries(areas, shipped, version)
   runGate(root, tag, merged)
+  runNameGate(root, merged)
 
   resolveSince(join(root, 'packages/basalt-ui'), version)
   writeMigrating(loadAreas(root))

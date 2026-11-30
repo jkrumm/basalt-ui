@@ -38,7 +38,7 @@
     {
       "id": "ctl-externalField",
       "since": "3.0.0",
-      "kind": "replace",
+      "kind": "moved",
       "from": "basalt-ui/state#externalField",
       "to": "externalField(store, { key, kind, fallback, options }) from basalt-ui",
       "profiles": ["parts", "app"],
@@ -60,7 +60,7 @@
     {
       "id": "ctl-validateSearch",
       "since": "3.0.0",
-      "kind": "replace",
+      "kind": "removed",
       "from": "basalt-ui/state#createSearchStore.validateSearch",
       "to": "controls.extend(schema) on the route that adds its own keys; a wrapper that migrates owned values becomes `aliases` on the field",
       "profiles": ["app"],
@@ -71,7 +71,7 @@
     {
       "id": "ctl-url-persist",
       "since": "3.0.0",
-      "kind": "removed-prop",
+      "kind": "removed",
       "from": "basalt-ui/state#field.persist",
       "to": "the remembered-values recipe (docs/recipes/remembered-values.md), or nothing",
       "profiles": ["parts", "app"],
@@ -185,7 +185,7 @@
     {
       "id": "ctl-FormSection",
       "since": "3.0.0",
-      "kind": "renamed",
+      "kind": "replace",
       "from": "basalt-ui/controls#FormSection",
       "to": "basalt-ui/page#Section",
       "profiles": ["parts", "app"],
@@ -216,7 +216,7 @@
     {
       "id": "ctl-useFormSubmit",
       "since": "3.0.0",
-      "kind": "replace",
+      "kind": "removed",
       "from": "basalt-ui/forms#useFormSubmit",
       "to": "toSubmitErrors(save) on the form's onSubmitAsync validator",
       "profiles": ["app"],

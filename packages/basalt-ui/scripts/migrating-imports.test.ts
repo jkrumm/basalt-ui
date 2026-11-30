@@ -26,7 +26,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
 
+import { REMOVING } from '../src/cli/migrate'
 import { isEjectPath } from './export-keys'
+import { loadAreas } from './release-migrating'
 
 const PKG = join(import.meta.dir, '..')
 const OLDEST_CHECKED_PROSE_SECTION = '## 1.30.0'
@@ -37,13 +39,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function subpathEntries(): Map<string, string> {
+function subpathEntries({ eject = false } = {}): Map<string, string> {
   const pkg: unknown = JSON.parse(readFileSync(join(PKG, 'package.json'), 'utf8'))
   const exportsMap = isRecord(pkg) ? pkg.exports : undefined
   if (!isRecord(exportsMap)) throw new Error('package.json#exports is missing or not an object')
   const entries = new Map<string, string>()
   for (const [key, value] of Object.entries(exportsMap)) {
-    if (typeof value === 'string' || value === null || isEjectPath(key)) continue
+    if (typeof value === 'string' || value === null || (!eject && isEjectPath(key))) continue
     if (!isRecord(value))
       throw new Error(`package.json#exports["${key}"] is neither a string nor an object`)
     if (value.types === undefined) continue
@@ -58,7 +60,8 @@ function subpathEntries(): Map<string, string> {
   return entries
 }
 
-function exportedNames(entries: Map<string, string>): Map<string, Set<string>> {
+/** Per specifier, each exported name and whether it is a value (a type-only export is not). */
+function exportedNames(entries: Map<string, string>): Map<string, Map<string, boolean>> {
   const config = ts.getParsedCommandLineOfConfigFile(
     join(PKG, 'tsconfig.json'),
     {},
@@ -72,12 +75,17 @@ function exportedNames(entries: Map<string, string>): Map<string, Set<string>> {
   if (!config) throw new Error('tsconfig.json did not parse')
   const program = ts.createProgram([...entries.values()], config.options)
   const checker = program.getTypeChecker()
-  const names = new Map<string, Set<string>>()
+  const names = new Map<string, Map<string, boolean>>()
+  const isValue = (symbol: ts.Symbol): boolean => {
+    const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+    return (target.flags & ts.SymbolFlags.Value) !== 0
+  }
   for (const [specifier, file] of entries) {
     const source = program.getSourceFile(file)
     const moduleSymbol = source && checker.getSymbolAtLocation(source)
     if (!moduleSymbol) throw new Error(`${specifier}: ${file} has no module symbol`)
-    names.set(specifier, new Set(checker.getExportsOfModule(moduleSymbol).map((s) => s.name)))
+    const exported = checker.getExportsOfModule(moduleSymbol)
+    names.set(specifier, new Map(exported.map((s) => [s.name, isValue(s)])))
   }
   return names
 }
@@ -129,6 +137,33 @@ function migratingClaims(): Claim[] {
 describe('documented imports resolve', () => {
   const names = exportedNames(subpathEntries())
   const claims = migratingClaims()
+
+  // The attribute gate reads `<Name attr=`: a type there is never written as a tag.
+  test('no removed-prop or renamed-prop row names an exported type', () => {
+    const typed = loadAreas()
+      .flatMap((a) => a.rows)
+      .filter((r) => r.kind === 'removed-prop' || r.kind === 'renamed-prop')
+      .filter((r) => {
+        const [module = '', path = ''] = r.from.split('#')
+        return names.get(module)?.get(path.split('.')[0] ?? '') === false
+      })
+      .map((r) => `${r.id}: ${r.from}`)
+    expect(typed).toEqual([])
+  })
+
+  // `export-surface` holds no `./core/*` eject path and no type: the checker sees both.
+  test('no removing row names a bare symbol or type an app can still import', () => {
+    const importable = exportedNames(subpathEntries({ eject: true }))
+    const stays = loadAreas()
+      .flatMap((a) => a.rows)
+      .filter((r) => REMOVING.has(r.kind))
+      .filter((r) => {
+        const [module = '', symbol = ''] = r.from.split('#')
+        return importable.get(module)?.has(symbol) === true
+      })
+      .map((r) => `${r.id}: ${r.from}`)
+    expect(stays).toEqual([])
+  })
 
   test('the prose extractor finds the claim it exists for', () => {
     const sample = 'export `CONTAINER_CLASSES` (`basalt-ui/tokens`) from the root'
