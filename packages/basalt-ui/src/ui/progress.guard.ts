@@ -33,5 +33,8 @@ export const closedTone: Pick<ProgressProps, 'tone'> = { tone: 'purple' }
 // @ts-expect-error a progress bar needs a name
 export const unnamedProgress: ProgressProps = { value: 40 }
 
-// @ts-expect-error a ring needs a name
+// @ts-expect-error a ring needs its sentence
 export const unnamedRing: RingProps = { value: 40 }
+
+// @ts-expect-error a label is not the ring's sentence
+export const labelledRing: RingProps = { value: 40, 'aria-label': 'Storage' }

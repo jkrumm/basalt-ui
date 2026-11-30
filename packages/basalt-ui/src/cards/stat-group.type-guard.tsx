@@ -27,7 +27,7 @@ export const validGroup: ReactElement = (
       status={{ tone: 'good', label: 'Optimal' }}
       sub="Updated 6:40"
       srText="Recovery 82 percent, optimal"
-      meter={{ label: 'Recovery', value: 82, max: 100 }}
+      meter={{ sentence: 'Recovery', value: 82, max: 100 }}
       chart={(box) => <svg height={box.height} />}
       rows={[row, row, row, row]}
       href="https://example.com/recovery"

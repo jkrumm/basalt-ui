@@ -56,7 +56,7 @@ export function RailSettings({ settings, ring }: RailSettingsProps): ReactElemen
             {ring !== undefined && (
               <Ring
                 value={Math.min(1, Math.max(0, ring.value)) * 100}
-                aria-label={ring.label}
+                sentence={ring.label}
                 className={cn(
                   'absolute inset-0 size-6 [&>span]:hidden',
                   'hidden',

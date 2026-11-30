@@ -11,7 +11,7 @@ describe('progress module', () => {
     const { container } = render(
       <>
         <Progress value={10} aria-label="Upload" />
-        <Ring value={10} aria-label="Disk" />
+        <Ring value={10} sentence="Disk" />
       </>,
     )
     const slots = [...container.querySelectorAll('[data-slot]')].map((el) =>
@@ -21,7 +21,7 @@ describe('progress module', () => {
   })
 
   test('server render keeps the slots', () => {
-    const html = renderToString(<Ring value={50} aria-label="Disk" />)
+    const html = renderToString(<Ring value={50} sentence="Disk" />)
     expect(html).toContain('data-slot="ring"')
   })
 })
@@ -66,7 +66,7 @@ describe('Progress', () => {
 
 describe('Ring', () => {
   test('prints the percentage in the middle and exposes it as value text', () => {
-    const { getByRole, getByText } = render(<Ring value={42} aria-label="Disk" />)
+    const { getByRole, getByText } = render(<Ring value={42} sentence="Disk" />)
     expect(getByText('42%')).toBeTruthy()
     const ring = getByRole('progressbar')
     expect(ring.getAttribute('aria-label')).toBe('Disk')
@@ -77,19 +77,19 @@ describe('Ring', () => {
   test('de-DE prints the percent with a comma', () => {
     const { getByRole } = render(
       <IntlScope locale="de-DE">
-        <Ring value={42.5} aria-label="Speicher" />
+        <Ring value={42.5} sentence="Speicher" />
       </IntlScope>,
     )
     expect(getByRole('progressbar').getAttribute('aria-valuetext')).toBe('42,5\u00a0%')
   })
 
   test('digits sets the decimals and min/max rescale', () => {
-    const { getByRole } = render(<Ring value={5} min={0} max={8} digits={0} aria-label="x" />)
+    const { getByRole } = render(<Ring value={5} min={0} max={8} digits={0} sentence="x" />)
     expect(getByRole('progressbar').getAttribute('aria-valuetext')).toBe('63%')
   })
 
   test('the arc is clamped to the scale', () => {
-    const { container } = render(<Ring value={250} aria-label="x" />)
+    const { container } = render(<Ring value={250} sentence="x" />)
     const arc = container.querySelectorAll('circle')[1]
     expect(arc?.getAttribute('stroke-dasharray')).toBe('100 100')
   })

@@ -12,7 +12,7 @@ type Called = Parameters<typeof requires>[0]
 type Accepts<P> = (c: Called) => P
 
 type Tone = NonNullable<MeterProps['tone']>
-type Rest = { label: string; value: number | null; min?: number | undefined; max: number }
+type Rest = { sentence: string; value: number | null; min?: number | undefined; max: number }
 type WithoutWarn = Rest & { tone?: Exclude<Tone, 'warn'> | null | undefined }
 type WithPurple = Rest & { tone?: Tone | 'purple' | null | undefined }
 
@@ -28,8 +28,8 @@ describe('meter guard', () => {
     }
     expect(meterVariants({ tone: 'good' })).toContain('bg-good')
     expect(meterVariants({})).toBe(meterVariants({ tone: 'neutral' }))
-    expect(requires({ label: 'Load', value: 1, max: 2 })).toEqual({
-      label: 'Load',
+    expect(requires({ sentence: 'Load', value: 1, max: 2 })).toEqual({
+      sentence: 'Load',
       value: 1,
       max: 2,
     })
