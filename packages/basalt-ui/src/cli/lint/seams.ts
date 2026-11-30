@@ -121,6 +121,8 @@ const rule = {
     const slot = (node, kind) => {
       if (node != null && drawsOwn(node)) report(node, kind)
     }
+    /** The values a logical expression gives: \`a && b\` gives \`b\`; \`a || b\` and \`a ?? b\` either. */
+    const sides = (node) => (node.operator === '&&' ? [node.right] : [node.left, node.right])
     /** \`chart\` of an object literal slot (\`pane\`, one of \`panes\`); a value the file hides counts. */
     const holder = (node, kind) => {
       const value = unwrap(node)
@@ -128,7 +130,7 @@ const rule = {
       if (value.type === 'ConditionalExpression') {
         holder(value.consequent, kind)
         holder(value.alternate, kind)
-      } else if (value.type === 'LogicalExpression') holder(value.right, kind)
+      } else if (value.type === 'LogicalExpression') for (const side of sides(value)) holder(side, kind)
       else if (value.type === 'ArrayExpression') for (const item of value.elements) holder(item, kind)
       else if (value.type === 'ObjectExpression') slot(propertyOf(value, 'chart')?.value, kind)
       else report(value, kind)
@@ -136,7 +138,7 @@ const rule = {
     /** Every property a JSX spread can give: both branches, and an object the same file names. */
     const spreadOf = (node, seen) => {
       const value = unwrap(node)
-      if (value?.type === 'LogicalExpression') return spreadOf(value.right, seen)
+      if (value?.type === 'LogicalExpression') return sides(value).flatMap((side) => spreadOf(side, seen))
       if (value?.type === 'ConditionalExpression') return [...spreadOf(value.consequent, seen), ...spreadOf(value.alternate, seen)]
       if (value?.type === 'Identifier') {
         if (seen.has(value.name)) return []

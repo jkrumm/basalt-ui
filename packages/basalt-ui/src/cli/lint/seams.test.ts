@@ -83,6 +83,8 @@ export const j = <Chart {...(off ? {} : { marks: hoisted })} />
 export const k = <Chart {...(on ? { marks: hoisted } : { marks: undefined })} />
 const picked = on ? { marks: hoisted } : {}
 export const l = <Chart {...picked} />
+export const m = <Chart {...(picked ?? {})} />
+export const n = <Chart {...({ marks: hoisted } || other)} />
 function A() { const props = { marks: hoisted }; return <Chart {...props} /> }
 function B() { const props = {}; return <Chart {...props} /> }
 export const h = slots.custom(handle, 'H', render)
@@ -94,6 +96,8 @@ export const s = { mark: 'custom' as const, key: 's' }
       'cell',
       'cell',
       'cell',
+      'custom-marks',
+      'custom-marks',
       'custom-marks',
       'custom-marks',
       'custom-marks',

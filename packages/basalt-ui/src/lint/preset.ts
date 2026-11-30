@@ -78,8 +78,8 @@ export function holdsReactRules(
 
 /**
  * The preset's whole rule list: the plugin's (`basalt/*`), shadcn's (`shadcn/*`) and `CORE_RULES`,
- * which oxlint also spells `eslint/<id>` (and `react-hooks/<id>` for a hooks rule). `doctor` check 11 refuses one set by hand in
- * `.oxlintrc.json`, and the waiver budget counts a reasoned waiver of one.
+ * which oxlint also spells `eslint/<id>` (and `react-hooks/<id>` for a hooks rule). `doctor` check 11
+ * refuses one set by hand in `.oxlintrc.json`, and the record lists a reasoned waiver of one.
  */
 export function isManagedRuleId(id: string, react = true): boolean {
   if (id.startsWith('basalt/') || id.startsWith('shadcn/')) return true
