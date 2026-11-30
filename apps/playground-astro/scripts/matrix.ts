@@ -421,7 +421,7 @@ const RAISE = 'raise it on purpose: make astro-matrix-run ASTRO_PARTS=<id> UPDAT
 
 /**
  * What the fresh run does worse than the record allows: `failures` fail the check, `notes` only report. `partial`
- * (a `--parts` run, `make astro-matrix-fast`) checks the parts and families it measured and leaves the rest to CI.
+ * (a `--parts` run, `ASTRO_PARTS`) checks the parts and families it measured and leaves the rest to CI.
  */
 export function compare(
   recorded: MatrixRecord,

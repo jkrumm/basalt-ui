@@ -6,8 +6,8 @@
  *   bun scripts/ci-plan.ts weights <run-id>...
  *
  * `selected` is a pull request head: the unit, layout, quality-matrix and Astro-matrix jobs run what the head's changes reach against
- * its merge base, by the selectors `make check-fast` uses (scripts/layout-select.ts, scripts/matrix-select.ts, and `scripts/unit-test.ts
- * --changed` for the unit suite). `full` is master's push run and a dispatch: every file and every cell. The number of jobs follows the
+ * its merge base (scripts/layout-select.ts, scripts/matrix-select.ts, and `scripts/unit-test.ts --changed` for the unit
+ * suite, the unit step of `make check-fast`). `full` is master's push run and a dispatch: every file and every cell. The number of jobs follows the
  * selection: a suite with nothing selected starts no job, a small one starts one, and a suite the selector answers `all` for runs sharded
  * as a full run does. The static jobs (checks, gate, node-cli, site) run on every run, whatever the plan selected.
  *

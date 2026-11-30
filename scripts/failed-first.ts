@@ -1,36 +1,30 @@
 #!/usr/bin/env bun
 /**
  * A step that failed is proven fixed before the rest of it runs again. The unit suite does this for its processes
- * (scripts/unit-order.ts); this does it for the two browser steps a lead reruns after every red one: `make layout-fast`
- * (the files of the failed tests run first) and `make quality-matrix-fast` (the failed routes run alone, before the rest).
- * A slot minute spent on a run that fails is lost, and a fix that is not whole fails again at the same late test: this
- * moves that test to the front, so the second red costs seconds, not the minutes the first one took to reach it.
+ * (scripts/unit-order.ts); this does it for `make layout-fast`: the files of the failed tests run first. A slot minute
+ * spent on a run that fails is lost, and a fix that is not whole fails again at the same late test: this moves that test
+ * to the front, so the second red costs seconds, not the minutes the first one took to reach it.
  *
- * The order is the only thing it changes: every file and route still runs in the same run, and a green run clears the
- * memory. The memory is node_modules/.cache/failed-<name>.json of this checkout. It fails open: an unreadable memory
- * is none, and a run that printed no failure leaves none.
+ * The order is the only thing it changes: every file still runs in the same run, and a green run clears the memory.
+ * The memory is node_modules/.cache/failed-<name>.json of this checkout. It fails open: an unreadable memory is none,
+ * and a run that printed no failure leaves none.
  *
  * Usage:
  *   bun scripts/failed-first.ts order <name> <item...>        every item, the remembered ones first (space separated)
- *   bun scripts/failed-first.ts first <name> <a,b,c>          the remembered items of a comma list (comma list)
- *   bun scripts/failed-first.ts rest <name> <a,b,c>           the others of a comma list (comma list)
- *   bun scripts/failed-first.ts run <name> <file|route> -- <cmd...>
- *       runs the command with its output passed through; on exit 0 forgets, on a failure remembers what `bun test` printed
- *       as failed: the files (`<file>:` header, then `(fail)`) or the matrix routes (`(fail) <route> <w> x <h> ...`)
+ *   bun scripts/failed-first.ts run <name> -- <cmd...>
+ *       runs the command with its output passed through; on exit 0 forgets, on a failure remembers the files `bun test`
+ *       printed as failed (a `<file>:` header, then `(fail)`)
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 import { parseFailedFiles } from './unit-order'
 
-export type Kind = 'file' | 'route'
-
 // eslint-disable-next-line no-control-regex -- bun colors its output on a terminal
 const ANSI = /\u001b\[[0-9;]*m/g
 const HEADER = /^(\S+\.(?:test|spec)\.[cm]?[jt]sx?):\s*$/
-const ROUTE = /(?:^|> )(\/\S*) \d+ x \d+/
 
-/** What a `bun test` output says failed: the files (the header printed before a failing test), or the matrix routes. */
-export function parseFailures(output: string, kind: Kind): string[] {
+/** The files a `bun test` output says failed: the header printed before a failing test. */
+export function parseFailures(output: string): string[] {
   const failed = new Set<string>()
   let current: string | null = null
   for (const raw of output.split('\n')) {
@@ -40,13 +34,7 @@ export function parseFailures(output: string, kind: Kind): string[] {
       current = header[1] ?? null
       continue
     }
-    if (!line.startsWith('(fail) ')) continue
-    if (kind === 'file') {
-      if (current !== null) failed.add(current)
-      continue
-    }
-    const route = ROUTE.exec(line.slice('(fail) '.length))
-    if (route?.[1]) failed.add(route[1])
+    if (line.startsWith('(fail) ') && current !== null) failed.add(current)
   }
   return [...failed]
 }
@@ -101,25 +89,16 @@ function usage(text: string): never {
 if (import.meta.main) {
   process.chdir(new URL('..', import.meta.url).pathname)
   const [verb, name, ...args] = process.argv.slice(2)
-  if (!name) usage('order|first|rest|run <name> ...')
+  if (!name) usage('order|run <name> ...')
   if (verb === 'order') {
     process.stdout.write(`${failedItemsFirst(args, recall(name)).join(' ')}\n`)
-  } else if (verb === 'first' || verb === 'rest') {
-    const items = (args[0] ?? '').split(',').filter(Boolean)
-    const failed = recall(name)
-    const hit = items.filter((item) => failed.has(item))
-    process.stdout.write(
-      `${(verb === 'first' ? hit : items.filter((item) => !failed.has(item))).join(',')}\n`,
-    )
   } else if (verb === 'run') {
-    const [kind, separator, ...cmd] = args
-    if ((kind !== 'file' && kind !== 'route') || separator !== '--' || cmd.length === 0) {
-      usage('run <name> <file|route> -- <cmd...>')
-    }
+    const [separator, ...cmd] = args
+    if (separator !== '--' || cmd.length === 0) usage('run <name> -- <cmd...>')
     const { code, output } = await tee(cmd)
-    remember(name, code === 0 ? [] : parseFailures(output, kind))
+    remember(name, code === 0 ? [] : parseFailures(output))
     process.exit(code)
   } else {
-    usage('order|first|rest|run <name> ...')
+    usage('order|run <name> ...')
   }
 }

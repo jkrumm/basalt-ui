@@ -19,28 +19,18 @@ const layout = [
 
 describe('parseFailures', () => {
   test('a failing test belongs to the file header printed before it', () => {
-    expect(parseFailures(layout, 'file')).toEqual([
+    expect(parseFailures(layout)).toEqual([
       'packages/basalt-ui/src/b.layout.test.ts',
       'packages/basalt-ui/src/c.layout.test.ts',
     ])
   })
 
   test('a fail line before any header names no file', () => {
-    expect(parseFailures('(fail) alone [1ms]', 'file')).toEqual([])
-  })
-
-  test('a matrix cell names its route, a describe chain before it is skipped', () => {
-    const matrix = [
-      '(fail) /table 1800 x 1200 light pseudo=false [4000ms]',
-      '(fail) quality matrix (sampled) > /scenarios/expr-n87 390 x 844 dark pseudo=true [9ms]',
-      '(fail) hover changes the readout, never the chart or its card > / 390 x 844 [9ms]',
-      '(fail) known findings > every entry still matches a failing item [1ms]',
-    ].join('\n')
-    expect(parseFailures(matrix, 'route')).toEqual(['/table', '/scenarios/expr-n87', '/'])
+    expect(parseFailures('(fail) alone [1ms]')).toEqual([])
   })
 
   test('a green output remembers nothing', () => {
-    expect(parseFailures('(pass) a [1ms]\n 3 pass\n 0 fail', 'file')).toEqual([])
+    expect(parseFailures('(pass) a [1ms]\n 3 pass\n 0 fail')).toEqual([])
   })
 })
 
