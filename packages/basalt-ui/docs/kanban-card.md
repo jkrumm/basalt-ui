@@ -4,7 +4,7 @@ use when: 'a board column lists work items that move between states'
 never when: 'the items are rows to compare (use a table) or a headline figure (use a stat card)'
 subpath: basalt-ui/cards
 peers: ['@base-ui/react', react-day-picker]
-slots: [kanban-age, kanban-card, kanban-chips, kanban-meta, kanban-target, kanban-title]
+slots: [kanban-age, kanban-card, kanban-chips, kanban-menu, kanban-meta, kanban-target, kanban-title]
 ---
 
 # KanbanCard

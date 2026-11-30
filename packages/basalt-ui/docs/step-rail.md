@@ -4,7 +4,7 @@ use when: 'a pipeline, deploy, job run or trace summary shows its steps and thei
 never when: 'the rows only happen at a time with no duration (use an event list) or are compared by several columns (use a table)'
 subpath: basalt-ui/cards
 peers: ['@base-ui/react', react-day-picker]
-slots: [step-rail]
+slots: [step-rail, step-rail-bar, step-rail-detail, step-rail-fill, step-rail-label, step-rail-row, step-rail-table, step-rail-time]
 ---
 
 # StepRail

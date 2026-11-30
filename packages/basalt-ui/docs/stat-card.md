@@ -4,7 +4,7 @@ use when: 'a page shows one headline figure with its change, verdict and trend a
 never when: 'the content is a list of rows (use a row list) or a chart with a legend (use a chart card)'
 subpath: basalt-ui/cards
 peers: ['@base-ui/react', react-day-picker]
-slots: [stat-card, stat-chart, stat-figure, stat-stale, stat-sub]
+slots: [stat-card, stat-chart, stat-figure, stat-stale, stat-sub, stat-target, stat-x-labels]
 ---
 
 # StatCard
