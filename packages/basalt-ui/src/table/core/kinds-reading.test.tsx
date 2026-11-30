@@ -13,6 +13,7 @@ import { DataTable } from '../parts/data-table'
 import { modelOf, useDataTable } from '../use-data-table'
 import type { TableModel } from '../use-data-table'
 import { col, specOf } from './kinds'
+import type { KindColumn } from '../contract'
 import { cellAttributes, durationText } from './kinds-cells'
 import type { CellEnv } from './kinds-spec'
 
@@ -146,7 +147,7 @@ const COLUMNS = {
   }),
 }
 
-function cell(column: (typeof COLUMNS)[keyof typeof COLUMNS], row: Project): HTMLElement {
+function cell(column: KindColumn<Project>, row: Project): HTMLElement {
   const spec = specOf(column)
   function Cell(): ReactNode {
     return (
@@ -336,7 +337,7 @@ describe('the small marks as cell data', () => {
         max: 500,
         target: () => 480,
         tone: (v) => (v < 480 ? 'warn' : 'good'),
-      }) as (typeof COLUMNS)['plan'],
+      }),
       BASALT,
     )
     const meter = within(td).getByRole('meter')
@@ -355,7 +356,7 @@ describe('the small marks as cell data', () => {
         ],
         verdict: () => 'On track',
         caption: () => '2/2 met',
-      }) as (typeof COLUMNS)['plan'],
+      }),
       ARGO,
     )
     expect(status.querySelectorAll('[data-segment]')).toHaveLength(2)
@@ -370,7 +371,7 @@ describe('the small marks as cell data', () => {
             value: (r) => r.running,
           },
         ],
-      }) as (typeof COLUMNS)['plan'],
+      }),
       ARGO,
     )
     expect(stacked.querySelector('[data-part]')?.getAttribute('data-tone')).toBe('bad')
@@ -382,7 +383,7 @@ describe('the small marks as cell data', () => {
         sentence: () => 'No runs yet',
         points: () => [],
         value: () => 0,
-      }) as (typeof COLUMNS)['plan'],
+      }),
       ARGO,
     )
     expect(empty.querySelector('[data-slot="table-spark-reading"]')?.textContent).toBe('0')
@@ -392,10 +393,10 @@ describe('the small marks as cell data', () => {
   test('progress and target meters keep one readout width down the column', () => {
     const fixed = (td: HTMLElement): boolean =>
       (within(td).getByRole('meter').className ?? '').includes('min-w-12')
-    expect(fixed(cell(marks.progress('open') as (typeof COLUMNS)['plan'], ARGO))).toBe(true)
+    expect(fixed(cell(marks.progress('open'), ARGO))).toBe(true)
     cleanup()
     const untargeted = marks.meter('planDone', { max: 500, target: () => undefined })
-    expect(fixed(cell(untargeted as (typeof COLUMNS)['plan'], BASALT))).toBe(true)
+    expect(fixed(cell(untargeted, BASALT))).toBe(true)
   })
 
   test('a walked tracker writes the focused run in the figure beside it', () => {
@@ -407,7 +408,7 @@ describe('the small marks as cell data', () => {
           r.shipped.map((v, i) => ({ value: v, label: `#${i + 1}`, text: `${v} shipped` })),
         value: (r) => r.shipped.length,
         sentence: () => 'Runs, oldest first',
-      }) as (typeof COLUMNS)['plan'],
+      }),
       BASALT,
     )
     const reading = (): string =>
@@ -428,7 +429,7 @@ describe('the small marks as cell data', () => {
       form: 'ticks',
       points: (r) => r.shipped,
       sentence: () => 'Runs',
-    }) as (typeof COLUMNS)['plan']
+    })
     const spec = specOf(column)
     const stop = (tabbable: boolean | undefined): string | null | undefined => {
       const { container } = render(<>{spec.render?.(BASALT, { ...ENV, tabbable })}</>)
@@ -444,7 +445,7 @@ describe('the small marks as cell data', () => {
       form: 'capsules',
       points: (r) => r.shipped.map((v) => ({ value: v, text: `${v} shipped`, label: 'run' })),
       sentence: () => 'Runs, oldest first',
-    }) as (typeof COLUMNS)['plan']
+    })
     const spec = specOf(column)
     function Cell(props: { row: Project }): ReactNode {
       return <>{spec.render?.(props.row, ENV)}</>
@@ -465,7 +466,7 @@ describe('the small marks as cell data', () => {
         compare: (r) => r.shipped.map((v) => v + 1),
         delta: () => ({ value: '+5%', polarity: 'up-good' }),
         sentence: () => 'Shipped against the week before, up 5%',
-      }) as (typeof COLUMNS)['plan'],
+      }),
       BASALT,
     )
     expect(td.querySelector('[data-slot="spark-compare"]')).not.toBeNull()
