@@ -758,7 +758,8 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const resolved = resolveChartState(state)
   // A `colorBy` line keeps its legend alone too: the ramp key says what its colors mean.
   const ramped = spec.series.some((s) => s.colorBy !== undefined)
-  const shown = !bare && !labelsOnly && (entryCount > 1 || ramped)
+  // A tile ('x') or a cell ('none') has no room for a legend: its toggles would sit clipped in the slot.
+  const shown = axes === 'all' && !labelsOnly && (entryCount > 1 || ramped)
   const toggle = entryCount >= 2
   const onToggle = useCallback((key: string) => setOwnHidden((prev) => toggledKeys(prev, key)), [])
   const isolatable = useMemo(() => isolatableKeys(legendSeries), [legendSeries])

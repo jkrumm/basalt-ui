@@ -37,7 +37,7 @@ the series is hidden) and `ink(d?)`, its color already dimmed for the focus. `li
 names each state once; `undefined` keeps the series color, the quiet common state. Recipes: `band`, `trend-line`,
 `lollipop`, `threshold-recolor`, `forecast-segment`, `end-marker`.
 
-`axes: 'x'` drops the y axis and its grid (a 72 px tile with a time scale); `axes: 'none'` drops every axis, the grid, the
+`axes: 'x'` drops the y axis, its grid and the legend (a 72 px tile with a time scale); `axes: 'none'` drops every axis, the grid, the
 margin and the legend, so the plot is the box (a 24 px table cell). `y.side: 'right'` stands a chart's one y axis on the
 right, `y.ticks` is a count or a list, and a `refLines` entry with `onAxis` writes its value on the y axis in the strong
 weight; `labelAt` picks the spot its caption is tried at first. A y zone takes `legend` (its name in the legend) and `edge`
