@@ -122,7 +122,8 @@ const columns = [
         render: (visit) => {
           const Icon = VISIT[visit].icon
           return (
-            <span className="inline-flex justify-center" title={VISIT[visit].label}>
+            // `relative` holds the sr-only label inside the cell; positioned from the shell, it would widen the document.
+            <span className="relative inline-flex justify-center" title={VISIT[visit].label}>
               <Icon aria-hidden="true" size={16} />
               <span className="sr-only">{VISIT[visit].label}</span>
             </span>
