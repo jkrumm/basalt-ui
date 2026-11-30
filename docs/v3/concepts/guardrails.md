@@ -2,6 +2,8 @@
 
 Date 2026-11-09. Binding contract: `ARCHITECTURE.md` (sections 3, 4, 7.3, 9, DPO 15). Evidence by slug as in the digest. Tags: **F** run or read, **J** judgement, **U** unverified. Sources re-read in the adversarial review are named; every open spike is in section 13. Review outcomes: section 16.
 
+> **No lint id ceiling, 2026-11-30.** The owner removed it ("an unnecessary cap"). What this page says about a ceiling on ids, its counts and its free slots is history; the rule table takes a new id with no limit, and each still needs a recorded defect, a form per fix and a fixture per form.
+
 ## 1. Decision summary
 
 1. **The ceiling holds and now has slack: 18 own lint ids, 16 used.** 15 consumer ids + 1 repo-only; `important-modifier` folded into `tw-off-law`, the unbuilt `compound-structure` reservation released (E5). A wider census than digest row 4 finds **60** proposed names, not 31 (section 3). Disposition: 27 forms of a contract id, 5 bought, 12 types or absent props, 7 dev assertions, gates or `doctor`, 9 skill text, deferred or consumer. DPO 15, DEFAULT-PENDING-OWNER; alternative: lift the ceiling and split `primitive-bypass`, `data-primitive`.
