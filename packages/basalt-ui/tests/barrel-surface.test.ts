@@ -40,6 +40,7 @@ const CHART_VALUES = [
   'Heatmap',
   'IntervalTrack',
   'Lines',
+  'MiniBars',
   'RangeNavigator',
   'Sparkline',
   'Waterfall',

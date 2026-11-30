@@ -18,7 +18,7 @@ import { Heatmap } from '../../../src/charts/parts/heatmap'
 import { IntervalTrack } from '../../../src/charts/parts/interval-track'
 import type { IntervalSeries } from '../../../src/charts/parts/interval-track'
 import { Lines } from '../../../src/charts/parts/lines'
-import { Sparkline } from '../../../src/charts/parts/sparkline'
+import { Sparkline } from '../../../src/core/spark/sparkline'
 
 const BOX = 'flex min-w-0 flex-col gap-2'
 const blue = { light: '#0b6bcb', dark: '#5aa9f0' }
@@ -234,7 +234,7 @@ function SparklineProbe() {
   return (
     <section className={BOX} data-testid="cf-sparkline">
       <h2 className="text-sm">Sparkline</h2>
-      <Sparkline points={DAYS} height={56} axisLabels={LABELS} label="Shipped per day" />
+      <Sparkline points={DAYS} height={56} axisLabels={LABELS} sentence="Shipped per day" />
     </section>
   )
 }

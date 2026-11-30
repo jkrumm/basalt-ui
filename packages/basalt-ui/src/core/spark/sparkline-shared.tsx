@@ -1,15 +1,17 @@
 /**
  * What `Sparkline` and `MiniBars` share (docs/v3/concepts/charts-cards-kanban.md sections 3, 4): the
  * point rows, the pooling, the text alternative and the one frame that is a plain image with a name
- * until `axisLabels` makes it able to answer. Hand SVG and HTML on `core/compile-spark.ts`; no
+ * until `axisLabels` makes it able to answer. Hand SVG and HTML on `./compile-spark.ts`; no
  * engine, no tooltip (S2, `docs/v3/spikes/charts-s2.md`).
  */
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react'
-import { cn } from '../../core/cn'
-import { NON_FINITE, useFormat } from '../../core/format'
-import type { Format } from '../../core/format'
-import type { SparkPoint } from '../contract'
+import { cn } from '../cn'
+import { NON_FINITE, useFormat } from '../format'
+import type { Format } from '../format'
+import { markTarget, pointMark, useMarkIndex } from '../mark-focus'
+import type { ListFocus, Tone } from '../ports'
+import type { MiniBarPoint, SparkPoint } from '../mark-types'
 
 /** The label row under the plot, px. A box of height 72 is a 56 plot and this row. */
 export const LABEL_ROW = 16
@@ -21,8 +23,18 @@ export const BAR_CAP = 120
 /** The glyph `offScaleMarks` draws past a bounded axis; a capped spark point takes the same. */
 export const OFF_SCALE_CARET = '▲'
 
-/** A point: its value, date and name, and `n`, its 1-based place in the series the page gave. */
-export type Row = { v: number | null; at: Date | null; label: string | null; n: number }
+/**
+ * A point: its value, date and name, and `n`, its 1-based place in the series the page gave. A
+ * toned item carries its tone and, optionally, the words its readout says in place of the value.
+ */
+export type Row = {
+  v: number | null
+  at: Date | null
+  label: string | null
+  n: number
+  tone?: Tone | undefined
+  text?: string | undefined
+}
 
 const finite = (v: number | null): v is number => v !== null && Number.isFinite(v)
 
@@ -32,14 +44,17 @@ const toDate = (at: Date | number): Date | null => {
 }
 
 /** A non-finite value is a gap (`null`), never a zero. */
-export function toRows(series: readonly SparkPoint[]): Row[] {
+export function toRows(series: readonly (SparkPoint | MiniBarPoint)[]): Row[] {
   return series.map((p, i) => {
     if (typeof p === 'object' && p !== null) {
+      const item = p as Exclude<MiniBarPoint, number | null>
       return {
-        v: finite(p.value) ? p.value : null,
-        at: p.at === undefined ? null : toDate(p.at),
-        label: p.label === undefined || p.label === '' ? null : p.label,
+        v: finite(item.value ?? null) ? (item.value as number) : null,
+        at: item.at === undefined ? null : toDate(item.at),
+        label: item.label === undefined || item.label === '' ? null : item.label,
         n: i + 1,
+        tone: item.tone,
+        text: item.text === undefined || item.text === '' ? undefined : item.text,
       }
     }
     return { v: finite(p) ? p : null, at: null, label: null, n: i + 1 }
@@ -70,20 +85,36 @@ function peaks(run: readonly Row[]): Row[] {
  * value furthest from zero of a bar) and every gap, so a spike survives and a gap is never closed.
  * A series within its cap comes back untouched.
  */
-export function pool(rows: readonly Row[], cap: number, kind: 'line' | 'bar'): readonly Row[] {
+export function pool(
+  rows: readonly Row[],
+  cap: number,
+  kind: 'line' | 'bar',
+  /** A bar that must survive its bucket (an exception tone), whatever its size. */
+  stands: (row: Row) => boolean = () => false,
+): readonly Row[] {
   if (rows.length <= cap) return rows
-  const buckets = kind === 'line' ? Math.floor(cap / 2) : cap
+  // A line keeps one place of its cap for the series' own last point, which the now dot sits on.
+  const buckets = kind === 'line' ? Math.floor((cap - 1) / 2) : cap
   const size = rows.length / buckets
   const out: Row[] = []
   const push = (r: Row): void => {
     if (r.v === null && out.at(-1)?.v === null) return
     out.push(r)
   }
+  // A line's contract: it keeps the series' own last value, which the now dot sits on, whatever
+  // follows it. The row ends its run, so keeping it after the run's peaks keeps the order.
+  const tail = rows.findLast((r) => finite(r.v))
+  const flush = (run: readonly Row[]): void => {
+    const kept = peaks(run)
+    if (tail !== undefined && run.at(-1) === tail && kept.at(-1) !== tail) kept.push(tail)
+    for (const p of kept) push(p)
+  }
   for (let b = 0; b < buckets; b++) {
     const slice = rows.slice(Math.floor(b * size), Math.floor((b + 1) * size))
     if (kind === 'bar') {
+      const excepted = slice.filter((r) => finite(r.v) && stands(r))
       let best: Row | undefined
-      for (const r of slice)
+      for (const r of excepted.length > 0 ? excepted : slice)
         if (finite(r.v) && (!best || Math.abs(r.v) > Math.abs(best.v!))) best = r
       push(best ?? GAP(slice[0]))
       continue
@@ -94,11 +125,11 @@ export function pool(rows: readonly Row[], cap: number, kind: 'line' | 'bar'): r
         run.push(r)
         continue
       }
-      for (const p of peaks(run)) push(p)
+      flush(run)
       run = []
       push(GAP(r))
     }
-    for (const p of peaks(run)) push(p)
+    flush(run)
   }
   return out
 }
@@ -131,9 +162,10 @@ export function pointName(row: Row | undefined, f: Format): string | null {
 
 /** `42 · W41` for a named point, `42 · 12 Oct` for a dated one, `42 · #8` for a plain one, an em dash for a gap. */
 export function readoutOf(row: Row | undefined, format: (v: number) => string, f: Format): string {
-  if (row === undefined || !finite(row.v)) return NON_FINITE
+  const value = row?.text ?? (row !== undefined && finite(row.v) ? format(row.v) : undefined)
+  if (row === undefined || value === undefined) return NON_FINITE
   const name = pointName(row, f)
-  return name === null ? format(row.v) : `${format(row.v)} · ${name}`
+  return name === null ? value : `${value} · ${name}`
 }
 
 /**
@@ -142,7 +174,7 @@ export function readoutOf(row: Row | undefined, format: (v: number) => string, f
  */
 export function announceOf(row: Row | undefined, format: (v: number) => string, f: Format): string {
   const name = pointName(row, f)
-  const value = row === undefined || !finite(row.v) ? 'no data' : format(row.v)
+  const value = row?.text ?? (row === undefined || !finite(row.v) ? 'no data' : format(row.v))
   return name === null ? value : `${name}: ${value}`
 }
 
@@ -164,7 +196,8 @@ export function summaryOf(rows: readonly Row[], format: (v: number) => string): 
 export type SparkFrameProps = {
   slot: 'sparkline' | 'mini-bars'
   ariaLabel: string
-  summary: string
+  /** The sentence behind the name; none for items that carry no numbers to sum up. */
+  summary: string | undefined
   height: number | 'fill'
   width: number | undefined
   axisLabels: readonly [string, string, string] | undefined
@@ -174,6 +207,12 @@ export type SparkFrameProps = {
   announce: (row: Row | undefined) => string
   /** The row under a pointer, from its x and the plot element. */
   indexAt: (clientX: number, plot: HTMLElement) => number
+  /** The page's shared focus over the rows: it replaces the frame's own active row. */
+  focus?: ListFocus<unknown> | undefined
+  /** Walks without a label row, the reading handed out (a table cell's figure beside the mark). */
+  onRead?: ((reading: string | null) => void) | undefined
+  /** `false`: focusable but out of the Tab order (a table's roving stop elsewhere). */
+  tabStop?: boolean | undefined
   children: (active: number | null) => ReactNode
 }
 
@@ -186,11 +225,23 @@ export type SparkFrameProps = {
 export function SparkFrame(props: SparkFrameProps): ReactElement {
   const { slot, ariaLabel, summary, height, width, axisLabels, rows, readout, announce, indexAt } =
     props
+  const { focus, onRead, tabStop } = props
   const summaryId = useId()
-  const [active, setActive] = useState<number | null>(null)
-  const interactive = axisLabels !== undefined && rows.length > 0
+  const [own, setOwn] = useState<number | null>(null)
   const last = rows.length - 1
+  const shared = useMarkIndex(focus)
+  const active = focus === undefined ? own : shared !== null && shared <= last ? shared : null
+  const interactive =
+    (axisLabels !== undefined || focus !== undefined || onRead !== undefined) && rows.length > 0
   const current = active ?? last
+  const setActive = (next: number | null): void => {
+    // Under a shared focus only the pointer arrives here: its keys are the mark target's.
+    if (focus !== undefined) return pointMark(focus, next)
+    setOwn(next)
+  }
+  // Read from the rows of this render, so a reading held while the data changes follows it.
+  const reading = own === null ? null : readout(rows[own])
+  useEffect(() => onRead?.(reading), [onRead, reading])
   const sized = typeof height === 'number' ? { height } : undefined
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>): void => {
@@ -206,29 +257,34 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
               : null
     if (step === null) return
     e.preventDefault()
+    e.stopPropagation()
     setActive(Math.min(last, Math.max(0, step)))
   }
   const onPointer = (e: PointerEvent<HTMLElement>): void => {
     setActive(indexAt(e.clientX, e.currentTarget))
   }
 
-  const a11y = interactive
-    ? ({
-        role: 'group',
-        'aria-roledescription': 'chart',
-        tabIndex: 0,
-        'data-active-index': active ?? undefined,
-        onKeyDown,
-        onFocus: () => setActive((a) => a ?? last),
-        onBlur: () => setActive(null),
-      } as const)
-    : ({ role: 'img', tabIndex: -1 } as const)
+  const a11y = !interactive
+    ? ({ role: 'img', tabIndex: -1 } as const)
+    : focus !== undefined
+      ? { ...markTarget(focus), 'data-active-index': active ?? undefined }
+      : ({
+          role: 'group',
+          'aria-roledescription': 'chart',
+          tabIndex: tabStop === false ? -1 : 0,
+          'data-active-index': active ?? undefined,
+          onKeyDown,
+          onFocus: () => {
+            if (active === null) setActive(last)
+          },
+          onBlur: () => setActive(null),
+        } as const)
 
   return (
     <div
       data-slot={slot}
       aria-label={ariaLabel}
-      aria-describedby={summaryId}
+      aria-describedby={summary === undefined ? undefined : summaryId}
       style={{ ...sized, width }}
       className={cn(
         'relative flex min-w-0 flex-col outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand',
@@ -239,25 +295,31 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
       )}
       {...a11y}
     >
-      <span id={summaryId} className="sr-only">
-        {summary}
-      </span>
-      {interactive && (
+      {summary !== undefined && (
+        <span id={summaryId} className="sr-only">
+          {summary}
+        </span>
+      )}
+      {/* With a shared focus the page's `focus.live` says each step. */}
+      {interactive && focus === undefined && (
         <span data-slot="spark-live" aria-live="polite" className="sr-only">
           {active === null ? '' : announce(rows[active])}
         </span>
       )}
       <div
         data-slot="spark-plot"
+        aria-hidden="true"
         className="relative mx-0.75 min-h-0 flex-1"
         {...(interactive
           ? {
               onPointerMove: onPointer,
               onPointerDown: onPointer,
-              onPointerLeave: (e: PointerEvent<HTMLElement>) => {
-                if (!e.currentTarget.parentElement?.contains(document.activeElement))
-                  setActive(null)
-              },
+              ...(focus === undefined && {
+                onPointerLeave: (e: PointerEvent<HTMLElement>) => {
+                  if (!e.currentTarget.parentElement?.contains(document.activeElement))
+                    setActive(null)
+                },
+              }),
             }
           : {})}
       >

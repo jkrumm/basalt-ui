@@ -9,7 +9,8 @@
 export { CartesianChart } from './parts/cartesian'
 export { Lines, type LinesProps, type LineSeries } from './parts/lines'
 export { Bars, type BarsProps, type BarsSeries } from './parts/bars'
-export { Sparkline } from './parts/sparkline'
+export { Sparkline } from '../core/spark/sparkline'
+export { MiniBars } from '../core/spark/mini-bars'
 export {
   BandStrip,
   type BandStripProps,
@@ -95,6 +96,10 @@ export type {
   SeriesDrawContext,
   SparklineProps,
   SparkPoint,
+  SparkThreshold,
+  MiniBarsProps,
+  MiniBarPoint,
+  MarkName,
   XConfig,
   YConfig,
 } from './contract'

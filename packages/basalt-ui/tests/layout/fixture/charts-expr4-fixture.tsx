@@ -8,7 +8,7 @@ import { CartesianChart } from '../../../src/charts/parts/cartesian'
 import { ChartCard } from '../../../src/charts/parts/chart-card'
 import { useChartFocus } from '../../../src/charts/focus'
 import { StatCard } from '../../../src/cards/stat-card'
-import { Sparkline } from '../../../src/charts/parts/sparkline'
+import { Sparkline } from '../../../src/core/spark/sparkline'
 import { col } from '../../../src/table/core/kinds'
 import { DataTable } from '../../../src/table/parts/data-table'
 import { useDataTable } from '../../../src/table/use-data-table'
@@ -70,7 +70,7 @@ function Stat(props: { id: string; phase: 'loading' | 'ready' }) {
         value={1234}
         delta={{ value: '+5%', polarity: 'up-good' }}
         sub="vs last month"
-        chart={(box) => <Sparkline points={SPARK} height={box.height} label="Value" />}
+        chart={(box) => <Sparkline points={SPARK} height={box.height} sentence="Value" />}
         footer={[
           { label: 'Open', value: 12 },
           { label: 'Done', value: 4 },
