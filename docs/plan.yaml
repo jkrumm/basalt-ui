@@ -312,6 +312,35 @@ rows:
     after: [reach-focus]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-canvas.json' }
+  - key: rc-locale
+    title: 'One locale context: every figure, parser and sort follows the provider, in German and Chinese too'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    facts: { 'brief': 'docs/v3/issues/rc/rc-locale.json' }
+  - key: reach-i18n-labels
+    title: 'Labels an app writes may be lazy, so a language switches without a reload; a recipe to localise an app'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'a widening across every typed declaration that must stay additive and compiler-safe',
+      }
+    lane: browser
+    after: [rc-use, rc-locale]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-i18n-labels.json' }
+  - key: reach-i18n-packs
+    title: 'The built-in strings in German, Spanish and Chinese, shipped by the package; type and sites ready for them'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    after: [rc-locale, rc-fixes]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-i18n-packs.json' }
   - key: rc-final-review
     title: 'The last look before 3.0.0: every page shot and reviewed, both owner reviews walked point by point'
     repo: basalt-ui
@@ -341,6 +370,8 @@ rows:
         rc-port-procedure,
         reach-tree,
         reach-canvas,
+        reach-i18n-labels,
+        reach-i18n-packs,
       ]
     facts: { 'brief': 'docs/v3/issues/rc/rc-final-review.json' }
   - key: rc-trial-kit
