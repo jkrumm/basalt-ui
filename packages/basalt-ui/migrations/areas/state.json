@@ -93,7 +93,7 @@
     {
       "id": "st-emit",
       "since": "3.0.0",
-      "kind": "replace",
+      "kind": "removed",
       "from": "basalt-ui/commands#emit",
       "to": "notify(kind, { ...payload, title, autoClose }); NotificationBell becomes a recipe over onShow",
       "profiles": ["app"],
@@ -302,7 +302,7 @@
     {
       "id": "state-core-appearance-root",
       "since": "3.0.0",
-      "kind": "moved",
+      "kind": "replace",
       "from": "basalt-ui/core/appearance#setAppearance",
       "to": "basalt-ui#setAppearance",
       "profiles": ["parts", "app"],

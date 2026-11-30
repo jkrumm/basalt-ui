@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { run } from '../../../src/cli'
-import { migrate } from '../../../src/cli/migrate'
+import { buildReport, migrate } from '../../../src/cli/migrate'
 import type { MigrateReport } from '../../../src/cli/migrate'
 import { newerThan, parseFrom, satisfies } from '../../../src/cli/migrate/rows'
 
@@ -439,6 +439,26 @@ describe('--check', () => {
     expect((JSON.parse(r.out) as MigrateReport).failures[0]?.reason).toBe('unknown-url-key')
     const own = tree(tmp(), { 'a.ts': "localStorage.getItem('my-app-key')\n" })
     expect(capture(() => migrate([...FLAGS, '--check'], own, p)).code).toBe(0)
+  })
+})
+
+describe('the shipped rows name what an app imports', () => {
+  const PKG_ROOT = join(import.meta.dir, '../../..')
+  const report = (files: Record<string, string>): MigrateReport =>
+    buildReport({ from: '2.29.0', profile: 'app' }, tree(tmp(), files), PKG_ROOT)
+
+  it('an app importing BasaltProvider from basalt-ui passes --check', () => {
+    const app = tree(tmp(), {
+      'a.tsx':
+        "import { BasaltProvider } from 'basalt-ui'\nconst x = <BasaltProvider>y</BasaltProvider>\n",
+    })
+    const flags = ['--from', '2.29.0', '--profile', 'app', '--check']
+    expect(capture(() => migrate(flags, app, PKG_ROOT)).code).toBe(0)
+  })
+
+  it('meter-zones is selected for an app importing Meter from basalt-ui/ui/meter', () => {
+    const rows = report({ 'a.tsx': "import { Meter } from 'basalt-ui/ui/meter'\n" }).rows
+    expect(rows.map((r) => r.id)).toContain('meter-zones')
   })
 })
 

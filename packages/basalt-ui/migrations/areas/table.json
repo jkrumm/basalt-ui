@@ -5,7 +5,7 @@
     {
       "id": "tb-action-id",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#RowAction.key",
       "to": "id",
       "profiles": ["parts", "app"],
@@ -60,7 +60,7 @@
     {
       "id": "tb-initial-state",
       "since": "3.0.0",
-      "kind": "removed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#BasaltDataTable",
       "to": "state: a field.composite handle from defineControls (omit it for a table that keeps its own memory state)",
       "profiles": ["parts", "app"],
@@ -176,7 +176,7 @@
     {
       "id": "tb-Action-run",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#RowAction.onClick",
       "to": "run(row)",
       "profiles": ["parts", "app"],
@@ -187,7 +187,7 @@
     {
       "id": "tb-Action-enabled",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#RowAction.disabled",
       "to": "enabled(row)",
       "profiles": ["parts", "app"],
@@ -209,7 +209,7 @@
     {
       "id": "tb-BulkAction-run",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#BulkAction.onClick",
       "to": "run({ rows, selection })",
       "profiles": ["parts", "app"],
@@ -231,7 +231,7 @@
     {
       "id": "tb-BulkBarAction-run",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#BulkBarAction.onClick",
       "to": "run",
       "profiles": ["parts", "app"],
@@ -242,7 +242,7 @@
     {
       "id": "tb-BulkBarAction-tone",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#BulkBarAction.tone",
       "to": "destructive",
       "profiles": ["parts", "app"],
@@ -345,7 +345,7 @@
     {
       "id": "tb-meter-parts",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#col.meter.segments",
       "to": "parts",
       "profiles": ["parts", "app"],
@@ -416,7 +416,7 @@
     {
       "id": "table-variant",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#useDataTable.look",
       "to": "variant",
       "profiles": ["parts", "app"],
@@ -427,7 +427,7 @@
     {
       "id": "table-column-info",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#col.help",
       "to": "info",
       "profiles": ["parts", "app"],
@@ -438,7 +438,7 @@
     {
       "id": "table-page-filter-state",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#PageFilter.field",
       "to": "state",
       "profiles": ["parts", "app"],
@@ -504,7 +504,7 @@
     {
       "id": "table-detail-default-present",
       "since": "next",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/table#useDataTable.detailPresent",
       "to": "useDataTable detailDefaultPresent",
       "profiles": ["parts", "app"],

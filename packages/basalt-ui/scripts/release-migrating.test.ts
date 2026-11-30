@@ -22,6 +22,7 @@ import {
   assertPublishable,
   DIGEST_RE,
   digestOf,
+  findMisnamed,
   findUncovered,
   LEGACY_BASALT_PATHS,
   loadAreas,
@@ -85,6 +86,7 @@ function scratch(legacySurface = false): string {
     )
   }
   cpSync(join(PKG, 'MIGRATING.md'), join(pkg, 'MIGRATING.md'))
+  writeFileSync(join(pkg, 'package.json'), JSON.stringify({ exports: { '.': {}, './charts': {} } }))
   const taggedSurface = { '.': ['Keep', 'Gone'], './charts': ['Chart'] }
   if (legacySurface) {
     // A tag from before the shard split carries the single-file snapshot.
@@ -125,7 +127,10 @@ const readArea = (dir: string, area: string) =>
 const writeArea = (dir: string, area: string, value: unknown) =>
   writeFileSync(areaPath(dir, area), `${JSON.stringify(value, null, 2)}\n`)
 
-const ROW: Row = { id: 'gone', since: 'next', kind: 'removed', from: 'basalt-ui#Gone' }
+/** A name the scratch surface never had, so no gate speaks about it. */
+const ROW: Row = { id: 'never', since: 'next', kind: 'removed', from: 'basalt-ui#Never' }
+/** The name the release step tests take off the surface. */
+const GONE: Row = { id: 'gone', since: 'next', kind: 'removed', from: 'basalt-ui#Gone' }
 
 describe('area files', () => {
   test('18 area files, in order, each valid', () => {
@@ -246,7 +251,7 @@ describe('since', () => {
 
     // A shipped row turned into another break is a new entry; its words may be corrected.
     writeArea(dir, 'ui', { ...ui, rows: [{ ...shipped, kind: 'manual' }] })
-    expect(run(dir, '--check').out).toContain('gone: not in the previous release')
+    expect(run(dir, '--check').out).toContain('never: not in the previous release')
     writeArea(dir, 'ui', { ...ui, rows: [{ ...shipped, note: 'a clearer note' }] })
     expect(run(dir, '--check').code).toBe(0)
 
@@ -264,11 +269,11 @@ describe('since', () => {
     const dir = scratch()
     sh(dir, 'git', 'tag', 'v3.0.0')
     writeSurface(join(dir, 'packages/basalt-ui'), { '.': ['Keep'], './charts': ['Chart'] })
-    writeArea(dir, 'ui', { ...readArea(dir, 'ui'), rows: [{ ...ROW, since: '3.0.0' }] })
+    writeArea(dir, 'ui', { ...readArea(dir, 'ui'), rows: [{ ...GONE, since: '3.0.0' }] })
     const blocked = run(dir, '3.1.0')
     expect(blocked.code).not.toBe(0)
     expect(blocked.out).toContain('basalt-ui#Gone')
-    writeArea(dir, 'ui', { ...readArea(dir, 'ui'), rows: [ROW] })
+    writeArea(dir, 'ui', { ...readArea(dir, 'ui'), rows: [GONE] })
     expect(run(dir, '3.1.0').code).toBe(0)
   })
 
@@ -389,7 +394,7 @@ describe('--check', () => {
       from: '>=1.40 <2',
       to: '3.0.0',
       profiles: ['app'],
-      rows: [{ id: 'floor', since: '3.0.0', kind: 'removed', from: 'basalt-ui#Gone' }],
+      rows: [{ id: 'floor', since: '3.0.0', kind: 'removed', from: 'basalt-ui#Never' }],
     })
     expect(run(dir, '--check').code).toBe(0)
     const merged = mergeAreas(loadAreas(dir))
@@ -418,6 +423,17 @@ describe('--check', () => {
     expect(run(dir, '--check').code).not.toBe(0)
   })
 
+  test('a removing row on a symbol the package still exports is refused', () => {
+    const dir = scratch()
+    const row = { ...ROW, id: 'keep', from: 'basalt-ui#Keep' }
+    writeArea(dir, 'ui', { ...readArea(dir, 'ui'), rows: [row] })
+    const r = run(dir, '--check')
+    expect(r.code).not.toBe(0)
+    expect(r.out).toContain(`keep: 'basalt-ui#Keep' is still importable: write "replace"`)
+    writeArea(dir, 'ui', { ...readArea(dir, 'ui'), rows: [{ ...row, kind: 'replace', to: 'x' }] })
+    expect(run(dir, '--check').code).toBe(0)
+  })
+
   test('without a tag it warns and passes', () => {
     const dir = scratch()
     sh(dir, 'git', 'tag', '-d', 'v2.29.0')
@@ -428,6 +444,60 @@ describe('--check', () => {
 
   test('a bad version is a usage error', () => {
     expect(run(scratch(), 'nope').code).toBe(2)
+  })
+})
+
+describe('findMisnamed', () => {
+  const surface = { '.': ['Kept'], './ui/meter': ['Meter'] }
+  const exportsMap = {
+    '.': {},
+    './ui/*': {},
+    './ui/index': null,
+    './configs/*': './configs/*',
+  }
+  const misnamed = (kind: string, from: string): number =>
+    findMisnamed([{ id: 'r', since: 'next', kind, from }], surface, exportsMap).length
+
+  test('a removing row on a bare symbol or module that still imports is named', () => {
+    for (const kind of ['removed', 'renamed', 'moved']) {
+      expect(misnamed(kind, 'basalt-ui#Kept')).toBe(1)
+    }
+    expect(misnamed('removed', 'basalt-ui/ui/meter')).toBe(1)
+    expect(misnamed('removed', 'basalt-ui#Gone')).toBe(0)
+  })
+
+  test('a member, an any-import glob and a module only a pattern matches may be removed', () => {
+    expect(misnamed('removed', 'basalt-ui#Kept.member')).toBe(0)
+    expect(misnamed('removed-prop', 'basalt-ui#Kept.member')).toBe(0)
+    expect(misnamed('removed', 'basalt-ui#*')).toBe(0)
+    expect(misnamed('removed', 'basalt-ui/ui/preview-card')).toBe(0)
+    expect(misnamed('removed', 'basalt-ui/configs/oxlint.json')).toBe(0)
+  })
+
+  test('any other row names a module the exports map lists', () => {
+    expect(misnamed('rewrite', 'basalt-ui/ui#Meter.zones')).toBe(1)
+    expect(misnamed('replace', 'basalt-ui/ui/index')).toBe(1)
+    expect(misnamed('rewrite', 'basalt-ui/ui/meter#Meter.zones')).toBe(0)
+    expect(misnamed('replace', 'basalt-ui#Kept')).toBe(0)
+    expect(misnamed('rewrite', 'recharts')).toBe(0)
+  })
+
+  test('a prop row names one attribute of a component', () => {
+    const area = (from: string) => ({
+      ...seed('ui'),
+      rows: [{ id: 'r', since: 'next', kind: 'removed-prop', from }],
+    })
+    for (const from of [
+      'basalt-ui/table#col.meter.segments',
+      'basalt-ui/cards#MailList.actions[].onClick',
+      'basalt-ui/table#useDataTable.look',
+      'basalt-ui/table#BasaltDataTable',
+    ]) {
+      expect(() => validateArea('ui.json', 'ui', area(from))).toThrow(/Component\.attribute/)
+    }
+    expect(() =>
+      validateArea('ui.json', 'ui', area('basalt-ui/ui/progress#Ring.aria-label')),
+    ).not.toThrow()
   })
 })
 
@@ -518,10 +588,10 @@ describe('release step', () => {
     expect(readArea(dir, 'ui').rows).toEqual([])
     expect(readFileSync(join(pkg, 'MIGRATING.md'), 'utf8')).toBe(before)
 
-    writeArea(dir, 'ui', { ...readArea(dir, 'ui'), rows: [ROW] })
+    writeArea(dir, 'ui', { ...readArea(dir, 'ui'), rows: [GONE] })
     const ok = run(dir, '3.0.0')
     expect(ok.code).toBe(0)
-    expect(readArea(dir, 'ui').rows).toEqual([{ ...ROW, since: '3.0.0' }])
+    expect(readArea(dir, 'ui').rows).toEqual([{ ...GONE, since: '3.0.0' }])
     const rendered = readFileSync(join(pkg, 'MIGRATING.md'), 'utf8')
     expect(rendered).toContain('## 3.0.0\n\n### ui')
     expect(rendered).not.toContain('## Unreleased')

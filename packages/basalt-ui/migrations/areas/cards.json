@@ -428,7 +428,7 @@
     {
       "id": "cards-Action-run",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/cards#MenuEntry.onClick",
       "to": "run",
       "profiles": ["parts", "app"],
@@ -439,7 +439,7 @@
     {
       "id": "cards-MailList-actions-run",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/cards#MailList.actions[].onClick",
       "to": "run(item)",
       "profiles": ["parts", "app"],

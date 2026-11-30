@@ -301,7 +301,7 @@
     {
       "id": "legacy-1x-commands-overlays",
       "since": "3.0.0",
-      "kind": "manual",
+      "kind": "removed",
       "from": "basalt-ui/commands#overlays",
       "to": "the overlay opener beside defineOverlays and OverlayHost in basalt-ui/page",
       "manual": true,
@@ -378,7 +378,7 @@
     {
       "id": "legacy-1x-controls-FormSection",
       "since": "3.0.0",
-      "kind": "removed",
+      "kind": "replace",
       "from": "basalt-ui/controls#FormSection",
       "to": "Section from basalt-ui/page",
       "manual": true
@@ -395,7 +395,7 @@
     {
       "id": "legacy-1x-format-money",
       "since": "3.0.0",
-      "kind": "replace",
+      "kind": "removed",
       "from": "basalt-ui/format#money",
       "to": "useFormat() or createFormat() from basalt-ui",
       "manual": true,
@@ -404,7 +404,7 @@
     {
       "id": "legacy-1x-format-relativeTime",
       "since": "3.0.0",
-      "kind": "replace",
+      "kind": "removed",
       "from": "basalt-ui/format#relativeTime",
       "to": "useFormat() or createFormat() from basalt-ui",
       "manual": true,
@@ -589,7 +589,7 @@
     {
       "id": "legacy-1x-tokens-alpha",
       "since": "3.0.0",
-      "kind": "moved",
+      "kind": "replace",
       "from": "basalt-ui/tokens#alpha",
       "to": "basalt-ui#alpha",
       "verify": "ast",

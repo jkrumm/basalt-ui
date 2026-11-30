@@ -36,7 +36,7 @@
     {
       "id": "page-onclick",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/page#EmptyState.action.onSelect",
       "to": "onClick",
       "profiles": ["parts", "app"],
@@ -69,7 +69,7 @@
       "verify": "tsc",
       "id": "page-pagebar-tabs-state",
       "since": "3.0.0",
-      "kind": "renamed-prop",
+      "kind": "replace",
       "from": "basalt-ui/page#PageBar.tabs.handle",
       "to": "tabs.state",
       "note": "`tabs` is `{ state, label }`; the old name is gone in 3.0 (also `Section tabs`)"
