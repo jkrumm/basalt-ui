@@ -4,6 +4,7 @@ seam cell src/routes/kit/cells.tsx
 seam cell src/routes/kit/cells.tsx
 seam cell src/routes/kit/cells.tsx
 seam cell src/routes/kit/cells.tsx
+seam cell src/routes/kit/day-matrix.tsx
 seam cell src/routes/kit/layouts.tsx
 seam cell src/routes/kit/linked-focus.tsx
 seam custom-series src/recipes/end-marker.tsx
