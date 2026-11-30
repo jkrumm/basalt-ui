@@ -17,6 +17,7 @@ seam cell src/routes/kit/reach/product-kpis.tsx
 seam cell src/routes/kit/reach/service-visits.tsx
 seam cell src/routes/recipes/chart-series.tsx
 seam control-kind src/routes/kit/prospects.tsx
+seam custom-series src/recipes/candlestick.tsx
 seam custom-series src/recipes/end-marker.tsx
 seam custom-series src/recipes/lollipop.tsx
 seam custom-series src/recipes/trend-line.tsx
