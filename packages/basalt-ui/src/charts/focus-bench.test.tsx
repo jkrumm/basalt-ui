@@ -44,13 +44,14 @@ let tableRenders = 0
 const c = col<Row>()
 const COLUMNS = [
   c.text('name', { header: 'Name' }),
-  c.custom('v', {
+  c.cell('v', {
     header: 'Value',
-    render: (row) => {
+    value: (row) => row.v,
+    text: (v) => String(v),
+    render: (v) => {
       cells += 1
-      return String(row.v)
+      return String(v)
     },
-    sortValue: (row) => row.v,
     card: 'meta',
     priority: 1,
   }),
