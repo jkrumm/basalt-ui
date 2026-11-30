@@ -6,7 +6,7 @@
  */
 
 type FormLike = {
-  state: { values: unknown }
+  state: { values: unknown; isDirty?: boolean }
   options: { defaultValues?: unknown }
 }
 
@@ -35,4 +35,13 @@ function equal(a: unknown, b: unknown): boolean {
 
 export function isPristine(form: FormLike): boolean {
   return equal(form.state.values, form.options.defaultValues ?? {})
+}
+
+/**
+ * The one dirty test a guard asks before a form is dropped: TanStack's own flag first (after
+ * `reset(values)` a wrapper form's `options` still hold its first defaults), then the structural
+ * compare, so a value typed back to its default is not an unsaved edit.
+ */
+export function isUnsaved(form: FormLike): boolean {
+  return form.state.isDirty !== false && !isPristine(form)
 }

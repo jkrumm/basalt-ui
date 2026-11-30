@@ -37,7 +37,7 @@ FormGroupRow({ label, description, icon, id, summary, defaultOpen, className, ch
 
 ```tsx
 <FormGroupRow label="Deploys" description="Pipeline results." summary="2 of 3 on">
-  <FormField label="Succeeded" control={a}><Switch /></FormField>
-  <FormField label="Failed" control={b}><Switch /></FormField>
+  <FormField label="Succeeded" control={a}>{(bind) => <Switch {...bind} />}</FormField>
+  <FormField label="Failed" control={b}>{(bind) => <Switch {...bind} />}</FormField>
 </FormGroupRow>
 ```

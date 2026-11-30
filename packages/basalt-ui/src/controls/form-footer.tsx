@@ -10,7 +10,7 @@
 import { useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
-import { isPristine } from '../core/form-dirty'
+import { isUnsaved } from '../core/form-dirty'
 import { useUnsaved } from '../core/leave-guard'
 import type { FormLike } from '../core/ports'
 import { Button } from '../ui/button'
@@ -127,7 +127,7 @@ export function FormFooter<const A extends readonly FormAction[]>({
   const error = firstError(state.errors)
   const dirty = state.isDirty === true
   // A record panel around the form asks before it drops edits; a value typed back is not one.
-  useUnsaved(state.isDirty !== false && !isPristine(form))
+  useUnsaved(isUnsaved(form))
   const open = !floating || dirty || state.isSubmitting || error !== undefined
   const status = sticky || floating
   return (
