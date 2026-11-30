@@ -26,7 +26,7 @@ import { retap } from '../retap'
  * - `runtime`: the nav declaration and the active state; the bar never reads a router for either.
  * - `badges`: counts and dots by item id; a section slot shows their sum.
  * - `blocks`, `settings`, `account`, `workspace`: drawn by the rail behind More.
- * - `globalActions`: accepted for the frame's contract; the header owns them on the phone.
+ * - `globalActions`: the header owns them on the phone; the rail behind More draws the `mobile: 'more'` ones.
  */
 export type PhoneNavProps = {
   runtime: NavRuntime

@@ -1,8 +1,8 @@
 /**
  * More: the whole app slides to the right and reveals the rail behind it, as the desktop shows it
- * (the workspace switcher, favorites, every section, the blocks, settings and account), with search
- * pinned at its foot in thumb reach instead of at the rail's top. The
- * slide is the shell root's `translate`, a CSS transition on `--basalt-phone-rail-x`, so a tap that lands
+ * (the workspace switcher, favorites, every section, the blocks, settings and account), then the
+ * `mobile: 'more'` global actions, with search pinned at its foot in thumb reach instead of at the
+ * rail's top. The slide is the shell root's `translate`, a CSS transition on `--basalt-phone-rail-x`, so a tap that lands
  * mid-motion reverses it from where it is. The shifted app is one target: a tap returns it, and a
  * drag to the left follows the finger and returns it once it passes a quarter of the rail's width.
  *
@@ -18,6 +18,7 @@ import { useSizeClass } from '../../../../page/use-size-class'
 import { Rail } from '../../rail'
 import { WorkspaceMenu } from '../../workspace-switcher'
 import type { PhoneNavProps } from './host'
+import { PhoneActions } from './phone-actions'
 import { SearchGlyph, VARIANT_TEXT } from './parts'
 import { SAFE } from './safe'
 
@@ -28,6 +29,8 @@ const SLIDE_MS = 600
 const RETURN_SHARE = 0.25
 /** Movement under this many px is a tap. */
 const TAP_SLOP = 6
+/** On `<html>` and `<body>` while the app is slid aside: either alone leaves the page zoomable. */
+const CLIP = 'overflow-x-hidden'
 
 const never = (): (() => void) => () => {}
 
@@ -70,6 +73,23 @@ export function PhoneRail({
     return () => clearTimeout(timer)
   }, [lingering])
   const drawn = open || lingering
+
+  const client = useClient()
+  const compact = useSizeClass() === 'compact'
+
+  // The slid app reaches past the screen's edge: unclipped, a phone zooms the whole page out to fit
+  // it as soon as something in the rail takes focus (a menu, a popover). Classes, not inline styles:
+  // a modal's scroll lock saves and restores those.
+  useEffect(() => {
+    if (!drawn || !compact) return undefined
+    const added = [document.documentElement, document.body].filter(
+      (el) => !el.classList.contains(CLIP),
+    )
+    for (const el of added) el.classList.add(CLIP)
+    return () => {
+      for (const el of added) el.classList.remove(CLIP)
+    }
+  }, [drawn, compact])
 
   // The shell root is outside React's reach from here: its slide is set on the element itself.
   useEffect(() => {
@@ -140,8 +160,6 @@ export function PhoneRail({
   }
 
   const search = props.search
-  const client = useClient()
-  const compact = useSizeClass() === 'compact'
   // The rail is on screen beside the page from `md`: no second copy of it behind the app there.
   if (!client || !compact) return null
   return (
@@ -189,6 +207,7 @@ export function PhoneRail({
                   workspace={props.workspace}
                 />
               </div>
+              <PhoneActions actions={props.globalActions} close={() => onOpenChange(false)} />
               {/* Search sits at the foot, where the thumb is: the rail's own row is at the top of a tall screen. */}
               {search !== undefined && (
                 <div className="shrink-0 px-1.5 pb-1">
