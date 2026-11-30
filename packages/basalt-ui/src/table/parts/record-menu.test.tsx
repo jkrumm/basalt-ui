@@ -69,6 +69,7 @@ function Layout({
 
 async function rightClick(target: HTMLElement): Promise<void> {
   fireEvent.contextMenu(target, { clientX: 10, clientY: 10 })
+  await waitFor(() => expect(screen.queryAllByRole('menuitem').length).toBeGreaterThan(0))
   await settled()
 }
 
