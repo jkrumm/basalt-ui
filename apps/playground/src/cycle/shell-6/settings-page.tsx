@@ -13,7 +13,8 @@ import { Skeleton } from 'basalt-ui/ui/skeleton'
 import { Switch } from 'basalt-ui/ui/switch'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
-import { useUnsavedGuard } from '../../recipes/form-guard'
+import { useUnsavedGuard } from 'basalt-ui/router'
+import { LeaveConfirm } from 'basalt-ui/ui/leave-confirm'
 import { ROOT } from '../../queries/shell-6'
 import { server } from './server'
 import type { Settings } from './server'
@@ -125,26 +126,26 @@ function GeneralForm({ settings }: { settings: Settings }): ReactElement {
               required
               field={f}
             >
-              <Input autoComplete="organization" />
+              {(bind) => <Input {...bind} autoComplete="organization" />}
             </FormField>
           )}
         </form.Field>
         <form.Field name="slug" validators={{ onDynamic: SLUG }}>
           {(f) => (
             <FormField label="URL slug" description="example.com/platform" required field={f}>
-              <Input autoComplete="off" spellCheck={false} />
+              {(bind) => <Input {...bind} autoComplete="off" spellCheck={false} />}
             </FormField>
           )}
         </form.Field>
         <form.Field name="zone">
           {(f) => (
             <FormField label="Time zone" description="Schedules and digests run in it." field={f}>
-              <Select aria-label="Time zone" options={ZONES} />
+              {(bind) => <Select {...bind} aria-label="Time zone" options={ZONES} />}
             </FormField>
           )}
         </form.Field>
       </FormSection>
-      {guard}
+      <LeaveConfirm guard={guard} />
     </form>
   )
 }
@@ -173,7 +174,7 @@ function DeploysForm({ settings }: { settings: Settings }): ReactElement {
         <form.Field name="autoDeploy">
           {(f) => (
             <FormField label="Deploy main on push" description="Applies when saved." field={f}>
-              <Switch />
+              {(bind) => <Switch {...bind} />}
             </FormField>
           )}
         </form.Field>
@@ -184,7 +185,7 @@ function DeploysForm({ settings }: { settings: Settings }): ReactElement {
               description="How a deploy replaces the running version."
               field={f}
             >
-              <RadioGroup options={ROLLOUTS} />
+              {(bind) => <RadioGroup {...bind} options={ROLLOUTS} />}
             </FormField>
           )}
         </form.Field>
@@ -196,18 +197,18 @@ function DeploysForm({ settings }: { settings: Settings }): ReactElement {
               required
               field={f}
             >
-              <NumberField min={1} max={10} />
+              {(bind) => <NumberField {...bind} min={1} max={10} />}
             </FormField>
           )}
         </form.Field>
       </FormSection>
-      {guard}
+      <LeaveConfirm guard={guard} />
     </form>
   )
 }
 
 function NotificationsForm({ settings }: { settings: Settings }): ReactElement {
-  const { form, guard } = useSectionForm({ events: settings.events, email: settings.email })
+  const { form, guard } = useSectionForm({ events: [...settings.events], email: settings.email })
   return (
     <form noValidate className="max-w-3xl" onSubmit={submit(form)}>
       <FormSection
@@ -226,7 +227,7 @@ function NotificationsForm({ settings }: { settings: Settings }): ReactElement {
         <form.Field name="events">
           {(f) => (
             <FormField label="Notify when" description="Sent to the alert address." field={f}>
-              <CheckboxGroup options={EVENTS} />
+              {(bind) => <CheckboxGroup {...bind} options={EVENTS} />}
             </FormField>
           )}
         </form.Field>
@@ -238,12 +239,12 @@ function NotificationsForm({ settings }: { settings: Settings }): ReactElement {
               required
               field={f}
             >
-              <Input type="email" autoComplete="email" />
+              {(bind) => <Input {...bind} type="email" autoComplete="email" />}
             </FormField>
           )}
         </form.Field>
       </FormSection>
-      {guard}
+      <LeaveConfirm guard={guard} />
     </form>
   )
 }

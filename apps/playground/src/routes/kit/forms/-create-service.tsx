@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { externalHref } from 'basalt-ui'
 import { FormRow, toSubmitErrors } from 'basalt-ui/controls'
-import { useAppForm } from 'basalt-ui/form'
 import { Section } from 'basalt-ui/page'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { Button } from 'basalt-ui/ui/button'
@@ -14,13 +13,13 @@ import {
 } from 'basalt-ui/ui/combobox'
 import { Dialog, DialogContent, DialogTrigger } from 'basalt-ui/ui/dialog'
 import { Input } from 'basalt-ui/ui/input'
-import { NumberField } from 'basalt-ui/ui/number-field'
 import { Select } from 'basalt-ui/ui/select'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
 import { useFixture } from '../../../demo/fixture'
 import { fixtureKey } from '../../../queries/fixture'
+import { useAppForm } from './-app-form'
 import { LABELS, Link, Plus, TEAMS, TIME_ZONES, later } from './-specimen'
 
 export type Service = {
@@ -116,7 +115,7 @@ function CreateServiceForm({
               description="Lowercase, as it appears in URLs. Try checkout to see a server error."
               required
             >
-              <Input autoComplete="off" spellCheck={false} />
+              {(bind) => <Input {...bind} autoComplete="off" spellCheck={false} />}
             </f.FormField>
           )}
         </form.AppField>
@@ -124,60 +123,68 @@ function CreateServiceForm({
           <form.AppField name="team">
             {(f) => (
               <f.FormField label="Team">
-                <Select aria-label="Team" options={TEAMS} />
+                {(bind) => <Select {...bind} aria-label="Team" options={TEAMS} />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="replicas" validators={{ onDynamic: REPLICAS }}>
-            {(f) => (
-              <f.FormField label="Replicas" required>
-                <NumberField min={1} max={20} />
-              </f.FormField>
-            )}
+            {(f) => <f.Count label="Replicas" required min={1} max={20} />}
           </form.AppField>
         </FormRow>
         <form.AppField name="repo" validators={{ onDynamic: REPO }}>
           {(f) => (
             <f.FormField label="Repository" required>
-              <Input
-                type="url"
-                inputMode="url"
-                autoComplete="url"
-                placeholder="https://"
-                start={Link}
-              />
+              {(bind) => (
+                <Input
+                  {...bind}
+                  type="url"
+                  inputMode="url"
+                  autoComplete="url"
+                  placeholder="https://"
+                  start={Link}
+                />
+              )}
             </f.FormField>
           )}
         </form.AppField>
         <form.AppField name="zone" validators={{ onDynamic: ZONE }}>
           {(f) => (
             <f.FormField label="Time zone" description="Where its schedules run." required>
-              <Combobox items={TIME_ZONES}>
-                <ComboboxInput aria-label="Time zone" placeholder="Search zones" />
-                <ComboboxContent empty="No zone matches.">
-                  {(zone: string) => (
-                    <ComboboxItem key={zone} value={zone}>
-                      {zone}
-                    </ComboboxItem>
-                  )}
-                </ComboboxContent>
-              </Combobox>
+              {(bind) => (
+                <Combobox {...bind} items={TIME_ZONES}>
+                  <ComboboxInput aria-label="Time zone" placeholder="Search zones" />
+                  <ComboboxContent empty="No zone matches.">
+                    {(zone: string) => (
+                      <ComboboxItem key={zone} value={zone}>
+                        {zone}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxContent>
+                </Combobox>
+              )}
             </f.FormField>
           )}
         </form.AppField>
         <form.AppField name="labels">
           {(f) => (
             <f.FormField label="Labels" description="Pick one or type a new one.">
-              <Combobox multiple items={LABELS} onCreate={(text) => text.trim().toLowerCase()}>
-                <ComboboxChips aria-label="Labels" placeholder="Add a label" />
-                <ComboboxContent empty="No label matches.">
-                  {(label: string) => (
-                    <ComboboxItem key={label} value={label}>
-                      {label}
-                    </ComboboxItem>
-                  )}
-                </ComboboxContent>
-              </Combobox>
+              {(bind) => (
+                <Combobox
+                  {...bind}
+                  multiple
+                  items={LABELS}
+                  onCreate={(text) => text.trim().toLowerCase()}
+                >
+                  <ComboboxChips aria-label="Labels" placeholder="Add a label" />
+                  <ComboboxContent empty="No label matches.">
+                    {(label: string) => (
+                      <ComboboxItem key={label} value={label}>
+                        {label}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxContent>
+                </Combobox>
+              )}
             </f.FormField>
           )}
         </form.AppField>

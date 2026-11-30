@@ -18,7 +18,7 @@ import { NumberField } from 'basalt-ui/ui/number-field'
 import { NativeSelect, Select } from 'basalt-ui/ui/select'
 import { Switch } from 'basalt-ui/ui/switch'
 import { Textarea } from 'basalt-ui/ui/textarea'
-import type { FieldLike } from 'basalt-ui'
+import type { CalendarDate, FieldLike } from 'basalt-ui'
 import type { ReactElement } from 'react'
 import { ENVIRONMENTS, Search, STATES, TEAM_VALUES, teamLabel, useSpecimen } from './-specimen'
 import type { State } from './-specimen'
@@ -60,12 +60,15 @@ function EmailCell({ cell }: { cell: Cell<string> }): ReactElement {
   const c = useCell(cell)
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
-      <Input
-        type="email"
-        autoComplete="email"
-        placeholder="name@company.com"
-        readOnly={c.readOnly}
-      />
+      {(bind) => (
+        <Input
+          {...bind}
+          type="email"
+          autoComplete="email"
+          placeholder="name@company.com"
+          readOnly={c.readOnly}
+        />
+      )}
     </FormField>
   )
 }
@@ -80,7 +83,15 @@ function NoteCell({ cell }: { cell: Cell<string> }): ReactElement {
   const c = useCell(cell)
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
-      <Textarea rows={3} autoComplete="off" placeholder="What happened?" readOnly={c.readOnly} />
+      {(bind) => (
+        <Textarea
+          {...bind}
+          rows={3}
+          autoComplete="off"
+          placeholder="What happened?"
+          readOnly={c.readOnly}
+        />
+      )}
     </FormField>
   )
 }
@@ -95,12 +106,15 @@ function EnvironmentCell({ cell }: { cell: Cell<string | null> }): ReactElement 
   const c = useCell(cell)
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
-      <Select
-        aria-label={c.label}
-        options={ENVIRONMENTS}
-        placeholder="Choose one"
-        readOnly={c.readOnly}
-      />
+      {(bind) => (
+        <Select
+          {...bind}
+          aria-label={c.label}
+          options={ENVIRONMENTS}
+          placeholder="Choose one"
+          readOnly={c.readOnly}
+        />
+      )}
     </FormField>
   )
 }
@@ -121,7 +135,7 @@ function RegionCell({ cell }: { cell: Cell<string> }): ReactElement {
   const c = useCell(cell)
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
-      <NativeSelect options={REGIONS} />
+      {(bind) => <NativeSelect {...bind} options={REGIONS} />}
     </FormField>
   )
 }
@@ -136,7 +150,7 @@ function TermsCell({ cell }: { cell: Cell<boolean> }): ReactElement {
   const c = useCell(cell)
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
-      <Checkbox readOnly={c.readOnly} />
+      {(bind) => <Checkbox {...bind} readOnly={c.readOnly} />}
     </FormField>
   )
 }
@@ -151,16 +165,18 @@ function TeamCell({ cell }: { cell: Cell<string | null> }): ReactElement {
   const c = useCell(cell)
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
-      <Combobox items={TEAM_VALUES} itemToStringLabel={teamLabel} readOnly={c.readOnly}>
-        <ComboboxInput aria-label={c.label} placeholder="Search teams" />
-        <ComboboxContent empty="No team matches.">
-          {(team: string) => (
-            <ComboboxItem key={team} value={team}>
-              {teamLabel(team)}
-            </ComboboxItem>
-          )}
-        </ComboboxContent>
-      </Combobox>
+      {(bind) => (
+        <Combobox {...bind} items={TEAM_VALUES} itemToStringLabel={teamLabel} readOnly={c.readOnly}>
+          <ComboboxInput aria-label={c.label} placeholder="Search teams" />
+          <ComboboxContent empty="No team matches.">
+            {(team: string) => (
+              <ComboboxItem key={team} value={team}>
+                {teamLabel(team)}
+              </ComboboxItem>
+            )}
+          </ComboboxContent>
+        </Combobox>
+      )}
     </FormField>
   )
 }
@@ -175,7 +191,7 @@ function ReplicasCell({ cell }: { cell: Cell<number | null> }): ReactElement {
   const c = useCell(cell)
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
-      <NumberField min={1} max={20} readOnly={c.readOnly} />
+      {(bind) => <NumberField {...bind} min={1} max={20} readOnly={c.readOnly} />}
     </FormField>
   )
 }
@@ -190,7 +206,7 @@ function SwitchCell({ cell }: { cell: Cell<boolean> }): ReactElement {
   const c = useCell(cell)
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
-      <Switch readOnly={c.readOnly} />
+      {(bind) => <Switch {...bind} readOnly={c.readOnly} />}
     </FormField>
   )
 }
@@ -203,11 +219,14 @@ function UploadCell({ state }: { state: (typeof UPLOAD_STATES)[number] }): React
   )
   return (
     <FormField label={state} field={field} disabled={state === 'Disabled'}>
-      <FileUpload
-        accept="image/png,image/svg+xml"
-        maxSize={1_000_000}
-        hint="PNG or SVG, up to 1 MB."
-      />
+      {(bind) => (
+        <FileUpload
+          {...bind}
+          accept="image/png,image/svg+xml"
+          maxSize={1_000_000}
+          hint="PNG or SVG, up to 1 MB."
+        />
+      )}
     </FormField>
   )
 }
@@ -223,14 +242,18 @@ function Affixes(): ReactElement {
         description="A leading icon, drawn inside the field."
         field={query}
       >
-        <Input autoComplete="off" placeholder="Service or message" start={Search} />
+        {(bind) => (
+          <Input {...bind} autoComplete="off" placeholder="Service or message" start={Search} />
+        )}
       </FormField>
       <FormField
         label="Timeout"
         description="A trailing unit, drawn inside the field."
         field={timeout}
       >
-        <Input inputMode="numeric" autoComplete="off" placeholder="5000" end="ms" />
+        {(bind) => (
+          <Input {...bind} inputMode="numeric" autoComplete="off" placeholder="5000" end="ms" />
+        )}
       </FormField>
     </div>
   )
@@ -249,14 +272,17 @@ function OwnButtons(): ReactElement {
         description="The button in the field reveals this field only."
         field={password}
       >
-        <PasswordInput autoComplete="new-password" />
+        {(bind) => <PasswordInput {...bind} autoComplete="new-password" />}
       </FormField>
       <FormField label="API key" description="Copied with the button at its end." field={key}>
-        <Input
-          readOnly
-          autoComplete="off"
-          end={<CopyButton value={API_KEY} label="API key" size="sm" />}
-        />
+        {(bind) => (
+          <Input
+            {...bind}
+            readOnly
+            autoComplete="off"
+            end={<CopyButton value={API_KEY} label="API key" size="sm" />}
+          />
+        )}
       </FormField>
     </div>
   )
@@ -267,41 +293,55 @@ const FIELDS = [
   { value: 'message', label: 'Message' },
 ]
 
-/** Controls that make one request, and a field with addons outside its edge. */
+/** Controls that make one request, and a field with addons outside its edge: each binds through its inner input. */
 function Groups(): ReactElement {
+  const scope = useSpecimen('service')
+  const text = useSpecimen('')
+  const site = useSpecimen('')
+  const budget = useSpecimen('')
+  const period = useSpecimen('month')
   return (
     <div className="flex max-w-2xl flex-col gap-4">
-      <ControlGroup fill aria-label="Find in the logs">
-        {/* oxlint-disable-next-line basalt/control-home -- FormField binds one control and cannot reach into a group; this specimen shows the group's geometry, with no value to bind */}
-        <NativeSelect aria-label="Field to search" options={FIELDS} className="grow-0" />
-        <Input aria-label="Search text" autoComplete="off" placeholder="Find in the logs" />
-        <Button variant="primary">Search</Button>
-      </ControlGroup>
-      <InputGroup aria-label="Website">
-        <InputAddon>https://</InputAddon>
-        <Input
-          aria-label="Website, without https://"
-          autoComplete="url"
-          placeholder="example.com"
-        />
-      </InputGroup>
-      <InputGroup aria-label="Budget">
-        <InputAddon>EUR</InputAddon>
-        <Input
-          aria-label="Budget in EUR"
-          inputMode="decimal"
-          autoComplete="off"
-          placeholder="1200"
-        />
-        {/* oxlint-disable-next-line basalt/control-home -- FormField binds one control and cannot reach into a group; this specimen shows the group's geometry, with no value to bind */}
-        <NativeSelect
-          aria-label="Budget period"
-          options={[
-            { value: 'month', label: 'per month' },
-            { value: 'year', label: 'per year' },
-          ]}
-        />
-      </InputGroup>
+      <FormField label="Find in the logs" field={text}>
+        {(bind) => (
+          <ControlGroup fill aria-label="Find in the logs">
+            <NativeSelect
+              aria-label="Field to search"
+              options={FIELDS}
+              className="grow-0"
+              value={scope.state.value}
+              onValueChange={scope.handleChange}
+            />
+            <Input {...bind} autoComplete="off" placeholder="Find in the logs" />
+            <Button variant="primary">Search</Button>
+          </ControlGroup>
+        )}
+      </FormField>
+      <FormField label="Website" field={site}>
+        {(bind) => (
+          <InputGroup aria-label="Website">
+            <InputAddon>https://</InputAddon>
+            <Input {...bind} autoComplete="url" placeholder="example.com" />
+          </InputGroup>
+        )}
+      </FormField>
+      <FormField label="Budget" field={budget}>
+        {(bind) => (
+          <InputGroup aria-label="Budget">
+            <InputAddon>EUR</InputAddon>
+            <Input {...bind} inputMode="decimal" autoComplete="off" placeholder="1200" />
+            <NativeSelect
+              aria-label="Budget period"
+              options={[
+                { value: 'month', label: 'per month' },
+                { value: 'year', label: 'per year' },
+              ]}
+              value={period.state.value}
+              onValueChange={period.handleChange}
+            />
+          </InputGroup>
+        )}
+      </FormField>
     </div>
   )
 }
@@ -312,34 +352,47 @@ function SizeRow({ size }: { size: 'md' | 'sm' }): ReactElement {
   const region = useSpecimen('eu-central')
   const environment = useSpecimen<string | null>('staging')
   const replicas = useSpecimen<number | null>(3)
-  const due = useSpecimen<string | null>(null)
+  const due = useSpecimen<CalendarDate | null>(null)
   const range = useSpecimen('7d')
   return (
     <div className="flex flex-wrap items-end gap-3">
       <Button size={size}>{size === 'md' ? 'Medium' : 'Small'}</Button>
       <FormField label="Name" field={name}>
-        <Input size={size} autoComplete="off" placeholder="Name" className="w-40" />
+        {(bind) => (
+          <Input {...bind} size={size} autoComplete="off" placeholder="Name" className="w-40" />
+        )}
       </FormField>
       <FormField label="Region" field={region}>
-        <NativeSelect size={size} options={REGIONS} className="w-44" />
+        {(bind) => <NativeSelect {...bind} size={size} options={REGIONS} className="w-44" />}
       </FormField>
       <FormField label="Environment" field={environment}>
-        <Select size={size} aria-label="Environment" options={ENVIRONMENTS} className="w-44" />
+        {(bind) => (
+          <Select
+            {...bind}
+            size={size}
+            aria-label="Environment"
+            options={ENVIRONMENTS}
+            className="w-44"
+          />
+        )}
       </FormField>
       <FormField label="Replicas" field={replicas}>
-        <NumberField size={size} className="w-32" />
+        {(bind) => <NumberField {...bind} size={size} className="w-32" />}
       </FormField>
       <FormField label="Due" field={due}>
-        <DatePicker size={size} aria-label="Due" className="w-40" />
+        {(bind) => <DatePicker {...bind} size={size} aria-label="Due" className="w-40" />}
       </FormField>
       <FormField label="Range" field={range}>
-        <Segmented
-          size={size}
-          options={[
-            { value: '7d', label: '7 days' },
-            { value: '30d', label: '30 days' },
-          ]}
-        />
+        {(bind) => (
+          <Segmented
+            {...bind}
+            size={size}
+            options={[
+              { value: '7d', label: '7 days' },
+              { value: '30d', label: '30 days' },
+            ]}
+          />
+        )}
       </FormField>
     </div>
   )
@@ -388,46 +441,51 @@ function TagsAndCodes(): ReactElement {
         description="Type, or paste a list: commas, semicolons and line breaks split it."
         field={invitees}
       >
-        <TagInput
-          aria-label="Invite by email"
-          validate={isEmail}
-          inputMode="email"
-          placeholder="name@company.com"
-        />
+        {(bind) => (
+          <TagInput
+            {...bind}
+            aria-label="Invite by email"
+            validate={isEmail}
+            inputMode="email"
+            placeholder="name@company.com"
+          />
+        )}
       </FormField>
       <FormField
         label="Due date"
         description="The pills write the date; typing another one clears the pick."
         field={due}
       >
-        <div className="flex flex-col gap-2">
-          <QuickPicks
-            aria-label="Due date shortcuts"
-            options={DUE}
-            value={due.state.value}
-            onValueChange={due.handleChange}
-          />
-          <Input
-            type="date"
-            aria-label="Due date"
-            value={due.state.value}
-            onValueChange={due.handleChange}
-          />
-        </div>
+        {(bind) => (
+          <div {...bind} className="flex flex-col gap-2">
+            <QuickPicks
+              aria-label="Due date shortcuts"
+              options={DUE}
+              value={due.state.value}
+              onValueChange={due.handleChange}
+            />
+            <Input
+              type="date"
+              aria-label="Due date"
+              value={due.state.value}
+              onValueChange={due.handleChange}
+            />
+          </div>
+        )}
       </FormField>
       <FormField
         label="Verification code"
         description="Six digits; a pasted code fills every box."
         field={code}
       >
-        <OneTimeCode aria-label="Verification code" />
+        {(bind) => <OneTimeCode {...bind} aria-label="Verification code" />}
       </FormField>
       <FormField
         label="Verification code, wrong"
         description="Every box turns red and the message follows."
         field={wrong}
       >
-        <OneTimeCode aria-label="Verification code, wrong" />
+        {(bind) => <OneTimeCode {...bind} aria-label="Verification code, wrong" />}
       </FormField>
     </div>
   )

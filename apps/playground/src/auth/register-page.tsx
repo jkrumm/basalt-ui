@@ -32,7 +32,7 @@ function RegisterForm(): ReactElement {
         <form.AppField name="name" validators={{ onDynamic: NAME }}>
           {(f) => (
             <f.FormField label="Name" required>
-              <Input autoComplete="name" />
+              {(bind) => <Input {...bind} autoComplete="name" />}
             </f.FormField>
           )}
         </form.AppField>
@@ -43,14 +43,22 @@ function RegisterForm(): ReactElement {
               description="Try demo@example.com to see a server error."
               required
             >
-              <Input type="email" inputMode="email" autoComplete="email" spellCheck={false} />
+              {(bind) => (
+                <Input
+                  {...bind}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  spellCheck={false}
+                />
+              )}
             </f.FormField>
           )}
         </form.AppField>
         <form.AppField name="password" validators={{ onDynamic: PASSWORD }}>
           {(f) => (
             <f.FormField label="Password" description="At least 8 characters." required>
-              <PasswordInput autoComplete="new-password" />
+              {(bind) => <PasswordInput {...bind} autoComplete="new-password" />}
             </f.FormField>
           )}
         </form.AppField>
