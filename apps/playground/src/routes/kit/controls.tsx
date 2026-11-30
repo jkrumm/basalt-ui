@@ -3,6 +3,7 @@ import { filterSlot, spec } from 'basalt-ui/controls'
 import { Page, PageBar, Section } from 'basalt-ui/page'
 import { defineControls, field, navTarget } from 'basalt-ui/router'
 import { col, DataTable, TableToolbar, tableCodec, useDataTable } from 'basalt-ui/table'
+import type { LinkHref } from 'basalt-ui'
 import type { ReactElement } from 'react'
 import { filterPhotos } from '../../demo/kit-filter'
 import {
@@ -17,13 +18,27 @@ import type { Photo } from '../../demo/kit-photos'
 
 const c = col<Photo>()
 
-const schema = c.codec({
-  title: 'entity',
-  verdict: 'status',
-  camera: 'text',
-  taken: 'date',
-  views: 'number',
-})
+/** The photo columns: the table draws them and the codec reads its ids and kinds off them. */
+const columns = [
+  c.entity('title', {
+    header: 'Photo',
+    // Annotated: the route tree this link reads includes this file's own route.
+    href: (photo): LinkHref =>
+      navTarget(linkOptions({ to: '/kit/photos/$id', params: { id: photo.id } })),
+    sub: (photo) => COLLECTION_LABELS[photo.collection],
+  }),
+  c.status('verdict', {
+    header: 'Verdict',
+    options: [...VERDICTS],
+    labels: VERDICT_LABELS,
+    tone: (value) => VERDICT_TONE[value],
+  }),
+  c.text('camera', { header: 'Camera', priority: 2 }),
+  c.date('taken', { header: 'Taken', priority: 2 }),
+  c.number('views', { header: 'Views', footer: 'sum' }),
+]
+
+const schema = c.codec(columns)
 
 /**
  * Every control of the page in one store: the view the tabs switch, the four filters of the page bar and the
@@ -63,23 +78,7 @@ function Photos(): ReactElement {
   const t = useDataTable({
     id: 'kit-controls-photos',
     label: 'Photos',
-    columns: [
-      c.entity('title', {
-        header: 'Photo',
-        href: (photo) =>
-          navTarget(linkOptions({ to: '/kit/photos/$id', params: { id: photo.id } })),
-        sub: (photo) => COLLECTION_LABELS[photo.collection],
-      }),
-      c.status('verdict', {
-        header: 'Verdict',
-        options: [...VERDICTS],
-        labels: VERDICT_LABELS,
-        tone: (value) => VERDICT_TONE[value],
-      }),
-      c.text('camera', { header: 'Camera', priority: 2 }),
-      c.date('taken', { header: 'Taken', priority: 2 }),
-      c.number('views', { header: 'Views', footer: 'sum' }),
-    ],
+    columns,
     data: rows,
     getRowId: (photo) => photo.id,
     mode: { kind: 'client' },
