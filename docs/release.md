@@ -32,9 +32,9 @@ Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat
 `migrations/` row, and no further major is planned while the only consumers are his own apps.
 
 - A row says `"since": "next"`. The release step writes the version it publishes over every `next`,
-  renders `MIGRATING.md` and commits both, so nobody guesses a version; a hand-written version that is
-  not released fails `release-migrating.ts --check`, and `npm publish` refuses a package that still says
-  `next` (`prepublishOnly`).
+  renders `MIGRATING.md` and commits both, so nobody guesses a version. `release-migrating.ts --check`
+  fails a version that is not released and, once a release ships dated rows, any new entry that does not
+  say `next`; `npm publish` refuses a package that still says `next` (`prepublishOnly`).
 - `basalt-ui migrate --from <version>` selects by `since`: a break whose row is missing never reaches
   an app.
 - A release that breaks leads its notes with a `### Breaking` group. Each bullet says what changed and

@@ -21,7 +21,7 @@ Stack, structure, consolidation doctrine and principles. Read it when a change t
   `./query`'s exports move to `.`/`./state`, `./connectivity` folds into `./provider`, `./data`
   folds into `./data` (table + virtual-list) staying but the barrel narrows. `./controls-dates`
   was deleted with the 2.x view layer (`removed-2x` rows). Full symbol-level
-  mapping: `packages/basalt-ui/MIGRATING.md` § 2.x to 3.0.
+  mapping: `packages/basalt-ui/MIGRATING.md` § 3.0.0.
 
 ## Tech Stack
 
