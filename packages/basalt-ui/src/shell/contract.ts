@@ -151,7 +151,7 @@ export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps 
   settings?: SettingsConfig
   account?: Account
   search?: { onOpen: () => void }
-  /** A workspace switcher in the brand zone; on a phone its options are rows of the More surface. */
+  /** A workspace switcher in the brand zone; on a phone the rail behind More draws it at its head. */
   workspace?: WorkspaceSwitcher
   /**
    * The key the rail's collapse is stored under; the width the reader dragged it to lives beside it
