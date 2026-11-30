@@ -202,6 +202,35 @@ describe('since', () => {
     expect(run(dir, '--check').code).toBe(0)
   })
 
+  test('after a dated release, a new entry that copies a released version is refused', () => {
+    const dir = scratch()
+    const shipped = { ...ROW, since: '3.0.0' }
+    const ui = readArea(dir, 'ui')
+    writeArea(dir, 'ui', { ...ui, rows: [shipped] })
+    sh(dir, 'git', 'add', '-A')
+    sh(dir, 'git', 'commit', '-q', '-m', 'release')
+    sh(dir, 'git', 'tag', 'v3.0.0')
+    expect(run(dir, '--check').code).toBe(0)
+
+    const copied = { ...shipped, id: 'copied' }
+    writeArea(dir, 'ui', { ...ui, rows: [shipped, copied] })
+    const refused = run(dir, '--check')
+    expect(refused.code).not.toBe(0)
+    expect(refused.out).toContain('copied: not in the previous release')
+    expect(run(dir, '3.1.0').code).not.toBe(0)
+
+    const shift = { since: '3.0.0', token: '--basalt-a', from: '1', to: '2' }
+    writeArea(dir, 'ui', {
+      ...ui,
+      rows: [shipped],
+      tokens: { renamed: [], valueShifts: [shift] },
+    })
+    expect(run(dir, '--check').out).toContain('--basalt-a: not in the previous release')
+
+    writeArea(dir, 'ui', { ...ui, rows: [shipped, { ...copied, since: 'next' }] })
+    expect(run(dir, '--check').code).toBe(0)
+  })
+
   test('the release step refuses a row past the version it cuts', () => {
     const dir = scratch()
     writeArea(dir, 'ui', { ...readArea(dir, 'ui'), rows: [{ ...ROW, since: '3.1.0' }] })

@@ -342,6 +342,17 @@ describe('--from selects by since', () => {
     expect(report.unknownKeys).toEqual([])
   })
 
+  it('a file out of range maps nothing either', () => {
+    const p = pkgWith({
+      'areas/legacy.json': rowsFile({
+        from: '>=1.40 <2',
+        rows: [{ id: 'floor', kind: 'removed', from: 'basalt-ui#A' }],
+      }),
+    })
+    const a = tree(tmp(), { 'a.ts': "import { A } from 'basalt-ui'\n" })
+    expect(json(a, p, FLAGS).report.unmapped.map((u) => u.symbol)).toEqual(['basalt-ui#A'])
+  })
+
   it('a file with its own from range applies only inside it', () => {
     const p = pkgWith({
       'areas/legacy.json': rowsFile({
