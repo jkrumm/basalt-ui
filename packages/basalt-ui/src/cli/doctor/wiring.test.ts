@@ -86,9 +86,21 @@ describe('check 5: lint scans files and something invokes it', () => {
   it('accepts a package script as the invoker', async () => {
     const dir = makeTree('bridge', {
       'lefthook.yml': null,
-      'package.json': JSON.stringify({ name: 'a', scripts: { lint: 'basalt-ui lint --changed' } }),
+      'package.json': JSON.stringify({
+        name: 'a',
+        scripts: { lint: 'basalt-ui lint --changed', check: 'make check' },
+      }),
     })
     expect((await runCheck(dir, 5)).status).toBe('pass')
+  })
+
+  it('fails when no package.json has a check script, naming the Gate step', async () => {
+    const dir = makeTree('bridge', {
+      'package.json': JSON.stringify({ name: 'a', scripts: { lint: 'basalt-ui lint' } }),
+    })
+    const r = await runCheck(dir, 5)
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('(basalt-app setup: Gate)')
   })
 })
 

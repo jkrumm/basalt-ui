@@ -772,6 +772,27 @@ describe('init: the budget, the install and the seeds', () => {
     expect(JSON.parse(read(made, 'package.json')).scripts).toBeUndefined()
   })
 
+  it('names the gate `check`, keeps one the app has, and writes none it cannot run', async () => {
+    const withScripts = async (
+      scripts: Record<string, string>,
+      lockfile = 'bun.lock',
+    ): Promise<Record<string, string>> => {
+      const dir = repo()
+      rmSync(join(dir, 'bun.lock'))
+      put(dir, lockfile, '')
+      put(dir, 'package.json', JSON.stringify({ name: 'fixture', scripts }))
+      await runInit(['--profile', 'app', '--root', 'src'], dir)
+      return JSON.parse(read(dir, 'package.json')).scripts
+    }
+    const stock = { lint: 'oxlint', build: 'vite build' }
+    expect((await withScripts(stock))['check']).toBe('bun run lint && bun run build')
+    expect((await withScripts(stock, 'package-lock.json'))['check']).toBe(
+      'npm run lint && npm run build',
+    )
+    expect((await withScripts({ ...stock, check: 'make check' }))['check']).toBe('make check')
+    expect((await withScripts({ lint: 'oxlint' }))['check']).toBeUndefined()
+  })
+
   it('declares the same flags to the dispatcher and to its own parser', () => {
     expect(Object.keys(FLAGS).toSorted()).toEqual(
       Object.keys(COMMAND_OPTIONS['init'] ?? {}).toSorted(),

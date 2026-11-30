@@ -42,6 +42,7 @@ import {
   seedSeries,
   wireApp,
   wireBuildScript,
+  wireCheckScript,
   wireFormatterAndLint,
   wireLintScript,
 } from './steps'
@@ -256,6 +257,7 @@ export async function init(
     wireApp,
     wireBuildScript,
     wireLintScript,
+    wireCheckScript,
   ]) {
     try {
       step(ctx)

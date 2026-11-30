@@ -130,8 +130,10 @@ for gone in src/App.tsx src/App.css; do [ ! -e "$gone" ] || { echo "FAILED: init
 grep -qF 'viewport-fit=cover' index.html || { echo "FAILED: init did not set the viewport meta"; exit 1; }
 # The doctor loop on a stock app: init made every edit, so doctor passes with nothing left to do.
 quiet ./node_modules/.bin/basalt-ui doctor
-# The build `init` wired, with nothing installed after it: a peer it missed fails basalt()'s gate here.
-quiet bun run build
+# The gate `init` named `check` (lint, then the build it wired), with nothing installed after it: a peer
+# it missed fails basalt()'s gate here.
+grep -qF '"check": "bun run lint && bun run build"' package.json || { echo "FAILED: init wrote no check script"; exit 1; }
+quiet bun run check
 [ -f dist/index.html ] || { echo "FAILED: no dist/index.html"; exit 1; }
 
 echo "==> app: server render of the start page"
@@ -320,6 +322,7 @@ node -e "
 grep -qE '^@source "[^"]*/dist/ui";$' .basalt/sources.css && ! grep -qF 'ui/button.*' .basalt/sources.css \
   && grep -qF '@source not' .basalt/sources.css || { echo "FAILED: the island's button is not a source"; cat .basalt/sources.css; exit 1; }
 quiet ./node_modules/.bin/basalt-ui doctor
+grep -qF '"check": "bun run lint && bun run build"' package.json || { echo "FAILED: init wrote no check script on a site"; exit 1; }
 echo "site: init wired it with no hand edit and doctor passes"
 
 echo "==> site: a Dialog outside an island fails the build, naming the part and the fix"

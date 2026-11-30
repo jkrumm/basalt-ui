@@ -3,13 +3,13 @@
  * invoked by something, the AGENTS block, and the agent skills and rules at the install root.
  */
 import { existsSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
 import { a11yComponents } from '../../lint/preset'
 import { PRESET_FILE } from '../../lint/weakened'
 import { SLOTS } from '../../ui/slots'
 import { renderStylelintPreset } from '../presets'
-import { readFrameworkVersion } from '../index'
+import { readFrameworkVersion, resolveAppDir } from '../index'
 import { scanBlock } from '../sync/block'
 import { AGENTS_FILE, differences, planSync } from '../sync/engine'
 import { siblingOf, siblingName, unitPath } from '../sync/sibling'
@@ -27,7 +27,7 @@ import {
   pass,
   verdictOf,
 } from './types'
-import type { Check } from './types'
+import type { Check, Ctx } from './types'
 
 export const OXLINT_PRESET = PRESET_FILE
 export const STYLELINT_PRESET = '.stylelintrc.basalt.json'
@@ -123,9 +123,22 @@ const check5 = (name: string): Check => ({
         'nothing invokes `basalt-ui lint` (add it to lefthook, a package script or make check) (basalt-app setup: Lint script)',
       )
     }
-    return verdictOf(findings, 'lint scans the declared roots and something invokes it')
+    if (lintRoots(manifest).length > 0 && !hasCheckScript(ctx)) {
+      findings.push('no package.json has a `check` script, the gate (basalt-app setup: Gate)')
+    }
+    return verdictOf(findings, 'lint scans the declared roots, something invokes it, check exists')
   },
 })
+
+/** Whether the install root or the app has a `check` script, the name the shipped files run as the gate. */
+function hasCheckScript(ctx: Ctx): boolean {
+  const app = resolveAppDir(ctx.root)
+  const files = ['package.json', ...('error' in app ? [] : [join(app.rel, 'package.json')])]
+  return files.some((file) => {
+    const scripts = readJson(ctx.root, file)?.['scripts'] as Record<string, unknown> | undefined
+    return typeof scripts?.['check'] === 'string'
+  })
+}
 
 /** CLAUDE.md in `dir` or above, up to the git root (or the install root when there is none). */
 function claudeMdAbove(root: string): string[] {

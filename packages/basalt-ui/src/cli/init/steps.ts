@@ -19,7 +19,7 @@ import {
   readShippedPreset,
   STYLELINT_PRESET_FILE,
 } from '../presets'
-import { addCommand } from '../package-manager'
+import { addCommand, packageManager } from '../package-manager'
 import { BUILD_PEERS, RUNTIME_PEERS, satisfiesRange } from '../peers'
 import { INVOKERS, LINT_INVOCATION } from '../doctor/wiring'
 import { parseJsonc, readIfExists } from '../source-text'
@@ -565,6 +565,23 @@ export function wireBuildScript(ctx: Ctx): void {
   const scripts = { ...pkg.scripts, build: swapped }
   writeText(ctx.root, rel, `${JSON.stringify({ ...pkg, scripts }, null, indent)}\n`)
   say(`${rel}: build runs \`${swapped}\` (the route tree is written before tsc reads it)`)
+}
+
+/**
+ * The app's gate has one name, `check`, which the shipped rules and skills run and doctor check 5
+ * reads. A `package.json` that lints and builds gains it; an app's own `check` script stays.
+ */
+export function wireCheckScript(ctx: Ctx): void {
+  if (ctx.args.profile === 'tokens') return
+  const text = readText(ctx.root, 'package.json')
+  const pkg = readPackage(ctx.root) as (PackageJson & { scripts?: Record<string, string> }) | null
+  const { check, lint, build } = pkg?.scripts ?? {}
+  if (text === null || check !== undefined || lint === undefined || build === undefined) return
+  const run = `${packageManager(ctx.root)} run`
+  const scripts = { ...pkg?.scripts, check: `${run} lint && ${run} build` }
+  const indent = /^(\s+)"/m.exec(text)?.[1] ?? '  '
+  writeText(ctx.root, 'package.json', `${JSON.stringify({ ...pkg, scripts }, null, indent)}\n`)
+  say(`package.json: the check script is the app's gate (\`${scripts.check}\`)`)
 }
 
 // ── DESIGN.md ───────────────────────────────────────────────────────────────────────────────────

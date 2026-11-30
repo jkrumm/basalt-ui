@@ -34,7 +34,7 @@ The profile is declared in `.basalt/manifest.json` and never inferred. Choose th
 
 ## Set up a new app
 
-`init` places files and checks; you make every edit it leaves. Follow [setup](references/setup.md): `bun add basalt-ui`, then `./node_modules/.bin/basalt-ui init --profile <profile>` once at the repo root (never `bunx`), then the doctor loop until `doctor` prints that every check passed. A failing doctor line ends in `(basalt-app setup: <step>)`, a heading in that file. Then fill in `DESIGN.md` and run the repo gate.
+`init` places files and checks; you make every edit it leaves. Follow [setup](references/setup.md): `bun add basalt-ui`, then `./node_modules/.bin/basalt-ui init --profile <profile>` once at the repo root (never `bunx`), then the doctor loop until `doctor` prints that every check passed. A failing doctor line ends in `(basalt-app setup: <step>)`, a heading in that file. Then fill in `DESIGN.md` and run `bun run check`.
 
 ## Add what the app needs
 

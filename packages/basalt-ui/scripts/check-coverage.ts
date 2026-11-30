@@ -106,7 +106,7 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
 export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/live.md': 9_007,
   'agent/skills/basalt-app/references/migrate.md': 13_977, // + the order for a 2.x install (Issue 3756)
-  'agent/skills/basalt-app/references/setup.md': 7_654, // the setup playbook: one heading per doctor step, the 2.x leftovers included (Issue 3756)
+  'agent/skills/basalt-app/references/setup.md': 7_740, // the setup playbook: one heading per doctor step, the 2.x leftovers included (Issue 3756), the `check` script step (Issue 3883)
   'agent/skills/basalt-app/references/performance.md': 3_094,
   'agent/skills/basalt-app/references/recipes.md': 6_655, // + the six chart-series recipes (Issue 3615); + window-key, the removed export as a recipe
   'agent/skills/basalt-app/references/testing.md': 2_176,
