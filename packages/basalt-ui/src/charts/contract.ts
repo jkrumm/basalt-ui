@@ -125,13 +125,10 @@ export type SeriesDrawContext<D> = {
 }
 
 /**
- * The marks of a custom series. `CartesianChart.draw` is the only way to build it; `lint --stats`
- * counts it.
+ * The marks of a custom series: a plain function, so its context is typed from the chart's `data`
+ * with no type argument. `lint --stats` records each custom series.
  */
-export type SeriesDraw<D> = {
-  readonly kind: 'series-draw'
-  readonly build: (ctx: SeriesDrawContext<D>) => ChartMarks
-}
+export type SeriesDraw<D> = (ctx: SeriesDrawContext<D>) => ChartMarks
 
 /**
  * A filled range between two values per datum (a percentile band, a bid to ask spread): one legend
@@ -156,7 +153,7 @@ export type BandSeries<D> = {
  *
  * @example
  * { key: 'trend', label: 'Trend', color: SERIES.trend, mark: 'custom', swatch: 'line', y: (d) => fit(d),
- *   draw: CartesianChart.draw(({ rows, ink }) => [lineY(rows, { x: (d) => d.at, y: fit, stroke: ink() })]) }
+ *   draw: ({ rows, ink }) => [lineY(rows, { x: (d) => d.at, y: fit, stroke: ink() })] }
  */
 export type CustomSeries<D> = {
   mark: 'custom'
@@ -481,7 +478,7 @@ export type ChartRefLine = {
 // minimal; concept elides it
 export type ChartSelection<D> = { selected: D | null; onSelect: (d: D | null) => void }
 
-// minimal; concept elides it (the argument of `CartesianChart.custom`)
+// minimal; concept elides it (the argument of `CustomMarks`)
 export type ChartPlot<D> = {
   data: readonly D[]
   rows: (key: string) => readonly D[]
@@ -498,14 +495,12 @@ export type ChartPlot<D> = {
 }
 
 /**
- * Engine marks drawn after the series' own. `CartesianChart.custom` is the only way to build it;
- * `lint --stats` counts it. `build` returns the engine's mark type (a type-only import, erased in
- * the build), so a value that is no mark fails to compile instead of at draw time.
+ * Engine marks drawn after the series' own: the `marks` prop, a plain function of the plot, so the
+ * datum is typed from the chart's `data` with no type argument. It returns the engine's mark type (a
+ * type-only import, erased in the build), so a value that is no mark fails to compile instead of at
+ * draw time. `lint --stats` records each use.
  */
-export type CustomMarks<D> = {
-  readonly kind: 'custom-marks'
-  readonly build: (plot: ChartPlot<D>) => ChartMarks
-}
+export type CustomMarks<D> = (plot: ChartPlot<D>) => ChartMarks
 
 export type { ChartMarks }
 
