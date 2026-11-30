@@ -5,7 +5,8 @@
  * the fixture of `seams.test.ts`, which fails when a row and a detector part. The plugin is written
  * to a temporary directory and run in one oxlint pass with a config that turns everything else off:
  * it is no lint id and never reports in `lint`. It reads copies with the disable comments spaced
- * out, so no `oxlint-disable` hides a use.
+ * out, so no `oxlint-disable` hides a use. It reads one file: a JSX spread of props that an
+ * imported value, a member of an object or a computed key gives is outside it.
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -152,6 +153,15 @@ const rule = {
       if (value?.type !== 'ObjectExpression') return []
       return value.properties.flatMap((p) => (p.type === 'SpreadElement' ? spreadOf(p.argument, seen) : [p]))
     }
+    /** The functions a value stands for: itself, a same-file name's, or the one \`useCallback\` wraps. */
+    const functionsOf = (node, seen) => {
+      const value = unwrap(node)
+      if (FUNCTIONS.has(value?.type)) return [value]
+      if (value?.type === 'CallExpression' && (value.callee?.name ?? value.callee?.property?.name) === 'useCallback') return functionsOf(value.arguments[0], seen)
+      if (value?.type !== 'Identifier' || seen.has(value.name)) return []
+      const next = new Set([...seen, value.name])
+      return (objects.get(value.name) ?? []).flatMap((init) => functionsOf(init, next))
+    }
     /** The values a call returns: \`useMemo\`'s callback, or a function the same file declares. */
     const calledBy = (call, seen) => {
       const callee = unwrap(call.callee)
@@ -159,8 +169,8 @@ const rule = {
       if (name === undefined || seen.has(name)) return []
       const memo = name === 'useMemo'
       const next = memo ? seen : new Set([...seen, name])
-      const made = memo ? [call.arguments[0]] : callee.type === 'Identifier' ? (objects.get(name) ?? []) : []
-      return made.map(unwrap).filter((fn) => FUNCTIONS.has(fn?.type)).flatMap((fn) => returned(fn).map((value) => ({ value, seen: next })))
+      const made = memo ? functionsOf(call.arguments[0], seen) : callee.type === 'Identifier' ? functionsOf(callee, seen) : []
+      return made.flatMap((fn) => returned(fn).map((value) => ({ value, seen: next })))
     }
     const judge = (element) => {
       const name = element.name?.type === 'JSXMemberExpression' ? element.name.property?.name : element.name?.name

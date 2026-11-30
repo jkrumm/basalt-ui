@@ -89,6 +89,10 @@ function helper() { return { marks: hoisted } }
 export const o = <Chart {...helper()} />
 const memo = useMemo(() => ({ marks: hoisted }), [])
 export const p = <Chart {...memo} />
+const named = useMemo(helper, [])
+export const r = <Chart {...named} />
+const build = useCallback(() => ({ marks: hoisted }), [])
+export const s2 = <Chart {...build()} />
 function loops() { return { ...loops() } }
 export const q = <Chart {...loops()} />
 function A() { const props = { marks: hoisted }; return <Chart {...props} /> }
@@ -102,6 +106,8 @@ export const s = { mark: 'custom' as const, key: 's' }
       'cell',
       'cell',
       'cell',
+      'custom-marks',
+      'custom-marks',
       'custom-marks',
       'custom-marks',
       'custom-marks',
