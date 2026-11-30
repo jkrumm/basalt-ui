@@ -405,12 +405,23 @@
     {
       "id": "shell-phone-tab-bar",
       "since": "next",
-      "kind": "removed",
-      "from": "the phone tab bar: defineNav mobile (tabs, maxTabs, menuMax, moreLabel), a section mobile.tab, an item mobile true | 'tab' | 'more' | 'hidden', <html data-phone-nav>",
+      "kind": "replace",
+      "to": "the section bar, the one phone nav",
+      "from": "basalt-ui/router#defineNav",
       "profiles": ["app"],
       "manual": true,
-      "note": "the section bar is the one phone nav: delete the nav-wide mobile object, section tab: true, item mobile 'tab' | 'more' | true and the data-phone-nav attribute; write item mobile false for 'hidden' or false (it takes the item off the section bar and tray; the rail behind More draws the whole nav); a section keeps mobile: false | { label, icon }",
+      "note": "the phone tab bar is gone and the section bar is the one phone nav: delete the nav-wide mobile object (tabs, maxTabs, menuMax, moreLabel), section tab: true and mobile.tab, item mobile 'tab' | 'more' | true and the data-phone-nav attribute; write item mobile false for 'hidden' or false (it takes the item off the section bar and tray; the rail behind More draws the whole nav); a section keeps mobile: false | { label, icon }",
       "verify": "tsc on the defineNav call; grep for data-phone-nav"
+    },
+    {
+      "id": "shell-phone-nav-attr",
+      "since": "next",
+      "kind": "removed",
+      "from": "data-phone-nav",
+      "to": "nothing: the section bar needs no attribute",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "the attribute on <html> opted into the tab bar; no code reads it, so delete it"
     },
     {
       "id": "shell-rail-block",
@@ -426,7 +437,7 @@
       "id": "shell-rail-block-collapsed",
       "since": "next",
       "kind": "renamed-prop",
-      "from": "a custom rail block mobile: { label, icon }",
+      "from": "basalt-ui/shell#SidebarBlock.mobile",
       "to": "collapsed: { label, icon }",
       "profiles": ["app"],
       "manual": true,
@@ -435,7 +446,7 @@
     {
       "id": "shell-use-hotkey",
       "since": "next",
-      "kind": "renamed",
+      "kind": "replace",
       "from": "@tanstack/react-hotkeys#useHotkey",
       "to": "basalt-ui/shell#useHotkey",
       "profiles": ["app"],

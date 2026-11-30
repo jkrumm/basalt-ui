@@ -1484,7 +1484,7 @@
       "id": "ui-sheet-actions-typed",
       "since": "next",
       "kind": "rewrite",
-      "from": "SheetContent actions as a ReactNode",
+      "from": "basalt-ui/ui/sheet#SheetContent.actions",
       "to": "SheetContent actions: readonly DialogAction[]",
       "profiles": ["parts", "app"],
       "verify": "tsc: a node is not assignable to readonly DialogAction[]",
@@ -1498,9 +1498,10 @@
       "id": "ui-dialog-split",
       "since": "next",
       "kind": "rewrite",
-      "from": "DialogContent size=\"split\", dialogContentVariants({ size: 'split' })",
+      "from": "basalt-ui/ui/dialog#DialogContent.size",
       "to": "DialogContent split",
       "profiles": ["parts", "app"],
+      "note": "only the value 'split' moves; the other sizes stay. dialogContentVariants takes no size 'split' either",
       "verify": "tsc: 'split' is not assignable to a dialog size",
       "example": {
         "before": "<DialogContent title=\"New contract\" size=\"split\">…</DialogContent>",
@@ -1511,11 +1512,11 @@
       "id": "ui-sheet-present",
       "since": "next",
       "kind": "renamed-prop",
-      "from": "Sheet placement, sheetContentVariants({ placement })",
+      "from": "basalt-ui/ui/sheet#Sheet.placement",
       "to": "Sheet present, sheetContentVariants({ present })",
       "profiles": ["parts", "app"],
       "verify": "tsc: placement is an excess property on Sheet",
-      "note": "the values are unchanged (auto, bottom, right); one word for how a panel presents"
+      "note": "sheetContentVariants takes present too; the values are unchanged (auto, bottom, right); one word for how a panel presents"
     }
   ],
   "tokens": {
