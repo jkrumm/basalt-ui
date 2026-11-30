@@ -4,7 +4,7 @@
  * `chore: contract amendment` commit. Sketched in docs/v3/concepts/data-table.md section 4.
  *
  * Edge: `table -> controls` only. No composite `.d.ts` names `ui/*`, so the virtual list arrives
- * as `VirtualLike` from `core/ports`.
+ * as `TableVirtualLike` from `core/ports`.
  */
 import type { ReactNode } from 'react'
 import type { Action } from '../core/action'
@@ -17,7 +17,7 @@ import type {
   ListFocus,
   Phase,
   QueryStateLike,
-  VirtualLike,
+  TableVirtualLike,
 } from '../core/ports'
 import type { CalendarDate } from '../core/format'
 import type { Empty } from '../core/phase'
@@ -329,7 +329,7 @@ export type DataTableProps<T, I = unknown> = {
   focus?: ListFocus<T> | FocusLink<T, I> | undefined
 } & (
   | { height?: 'auto' | Scrollport; virtual?: never }
-  | { height: Scrollport; virtual: VirtualLike }
+  | { height: Scrollport; virtual: TableVirtualLike }
 ) & {
     /**
      * The drag engine of the board layout: `drag` from `basalt-ui/ui/sortable-list`. Without it a
@@ -384,7 +384,7 @@ type DetailDoor<T> = {
 
 /** One page field the table filters by: a row stays while `match(row, value)` holds. */
 export type PageFilter<T, V = unknown> = {
-  field: ControlHandle<V>
+  state: ControlHandle<V>
   match: (row: T, value: V) => boolean
 }
 
@@ -436,13 +436,13 @@ export type UseDataTable<
   empty?: Empty | null
   /**
    * Page fields that narrow a client table's rows (a Section's filters over it): each is a field
-   * handle with a row predicate, `match(row, value)` typed by that field's value. A field off its
+   * handle (`state`) with a row predicate, `match(row, value)` typed by that field's value. A field off its
    * default keeps only the rows its predicate accepts; with none left the empty arm offers Clear
    * filters, which clears exactly these fields (and the table's own search and filters). Ignored on
    * a server table, whose rows are the server's to filter.
    *
    * @example
-   * filters: [{ field: store.field.project, match: (row, project) => row.project === project }]
+   * filters: [{ state: store.field.project, match: (row, project) => row.project === project }]
    */
   filters?: PageFilters<T, F>
   resetOn?: readonly unknown[]
@@ -468,7 +468,7 @@ export type UseDataTable<
    *
    * @default 'reading'
    */
-  look?: 'reading' | 'grid'
+  variant?: 'reading' | 'grid'
   /**
    * Whether a header draws its column icon (each kind's default or the `headerIcon` a column names). The
    * reading look keeps a header to its label, so a right-aligned label ends where its figures end; the
