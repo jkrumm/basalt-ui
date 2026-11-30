@@ -84,6 +84,8 @@ afterAll(() => {
 
 async function open(viewport: Viewport): Promise<LayoutPage> {
   const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+  // The range picker has no value, so it opens on the current month: pin the month the tests click.
+  await page.raw.clock.setFixedTime(new Date('2026-11-12T12:00:00Z'))
   await page.raw.waitForSelector('#ud-day')
   await page.settle()
   return page
