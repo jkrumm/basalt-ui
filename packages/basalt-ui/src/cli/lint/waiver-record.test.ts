@@ -77,6 +77,23 @@ describe('a waiver in an app', () => {
     )
   })
 
+  it('records each template waiver the class scanner honours', async () => {
+    const dir = app({
+      'src/a.astro':
+        '<div>\n  {/* oxlint-disable-next-line basalt/tw-off-law -- the JSX comment */}\n  <p class="ml-4"></p>\n  <!-- oxlint-disable-next-line basalt/app-spacing -->\n  <p></p>\n  <!--\n    oxlint-disable-next-line basalt/color-literal -- a comment over lines -->\n  <p></p>\n</div>\n',
+      'src/b.mdx':
+        '```html\n<!-- oxlint-disable-next-line basalt/tw-off-law -- an example in a fence -->\n```\n',
+    })
+    const out = await lint(dir, '--stats')
+    expect(out.code, out.log).toBe(0)
+    const record = readFileSync(join(dir, '.basalt/record.txt'), 'utf8')
+    expect(record.split('\n').filter((line) => line.startsWith('waiver '))).toEqual([
+      'waiver basalt/app-spacing src/a.astro -- (no reason)',
+      'waiver basalt/color-literal src/a.astro -- a comment over lines',
+      'waiver basalt/tw-off-law src/a.astro -- the JSX comment',
+    ])
+  })
+
   it('fails an unreasoned waiver', async () => {
     const dir = app({
       'src/bare.ts':

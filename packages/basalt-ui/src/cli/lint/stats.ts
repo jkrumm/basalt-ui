@@ -13,6 +13,7 @@ import { countRows, rowsOfRoot } from '../eject/ledger'
 import { JS_FILE, runOxlint, STYLE_FILE } from './engine'
 import type { Finding, Project } from './engine'
 import { countSeams } from './seams'
+import { TEMPLATE_FILE, templateWaivers } from './template-classes'
 import type { SeamUse } from './seams'
 
 const DIRECTIVE =
@@ -47,7 +48,7 @@ function directiveIds(tail: string): string[] {
 
 /** The words after `--`, on one line. */
 function directiveReason(tail: string): string {
-  const closed = tail.split('*/')[0] ?? ''
+  const closed = tail.split(/\*\/|-->/)[0] ?? ''
   const at = closed.indexOf('--')
   return at === -1
     ? ''
@@ -96,18 +97,40 @@ function suppressedBy(project: Project, rel: string, text: string, blank: Direct
   }
 }
 
+/** oxlint honours the `eslint-disable` spelling, so it is a waiver like its own. */
+const toolOf = (d: Directive): string => (d.tool === 'eslint' ? 'oxlint' : d.tool)
+
+/**
+ * The directives of one file that some engine honours: oxlint in scripts, stylelint in styles, and
+ * both in a template, whose next-line waivers the class scanner reads (`templateWaivers`).
+ */
+function honouredIn(rel: string, text: string): Directive[] {
+  if (JS_FILE.test(rel)) return directivesOf(text).filter((d) => toolOf(d) === 'oxlint')
+  if (!TEMPLATE_FILE.test(rel)) {
+    return STYLE_FILE.test(rel) ? directivesOf(text).filter((d) => d.tool === 'stylelint') : []
+  }
+  const scanned = templateWaivers(text).map(({ ids, reason }): Directive => ({
+    tool: 'oxlint',
+    kind: '-next-line',
+    text: '',
+    at: 0,
+    ids,
+    reason,
+  }))
+  const rest = directivesOf(text).filter((d) => !(d.tool === 'oxlint' && d.kind === '-next-line'))
+  return [...rest, ...scanned]
+}
+
 /** The waived rules of one file's directives. */
 function waiversOf(
   project: Project,
   rel: string,
   { deepRender, react }: { deepRender: boolean; react: boolean },
 ): Waiver[] {
-  const tool = JS_FILE.test(rel) ? 'oxlint' : STYLE_FILE.test(rel) ? 'stylelint' : null
-  if (tool === null) return []
+  if (!JS_FILE.test(rel) && !STYLE_FILE.test(rel)) return []
   const text = readFileSync(resolve(project.root, rel), 'utf8')
-  return directivesOf(text).flatMap((d) => {
-    // oxlint honours the `eslint-disable` spelling, so it is a waiver like its own.
-    if ((d.tool === 'eslint' ? 'oxlint' : d.tool) !== tool) return []
+  return honouredIn(rel, text).flatMap((d) => {
+    const tool = toolOf(d)
     // A directive that names no rule silences them all; a generator's header is nobody's waiver.
     const every = GENERATED.test(rel) ? [] : ['*']
     const ids =

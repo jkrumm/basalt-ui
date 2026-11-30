@@ -73,8 +73,8 @@ export const rows: readonly RowDef[] = [
     // 13717 -> 13830 (Issue 3613): `lint --stats` counts own cells through oxlint's AST (cli/lint/cells.ts) against a `cells` ceiling the budget holds and `lint --raise cells` lifts.
     // 13830 -> 13853 (rc-migrate-since, Issue 3750): every migration row carries `since` and `--from` selects by it (cli/migrate/rows.ts +17, index.ts +5, +1 on master beside it; the chain fold and the merged-file reader go). Consumer: every 3.x app that takes a breaking minor.
     // 13853 -> 13874 (Issue 3758): `init --profile app` installs TypeScript 7 where none is declared.
-    // 13874 -> 13996 (Issue 3753): one AST counter for every named seam (cli/lint/seams.ts) and the committed waiver and seam record (cli/lint/record.ts); the escapes and cells ceilings and their raise verbs are gone (cli/budget, cli/lint).
-    ceiling: 13996,
+    // 13874 -> 14036 (Issue 3753): one AST counter for every named seam (cli/lint/seams.ts) and the committed waiver and seam record (cli/lint/record.ts); the escapes and cells ceilings and their raise verbs are gone (cli/budget, cli/lint).
+    ceiling: 14036,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -272,7 +272,7 @@ export const raises: Raises = {
     },
     {
       from: 13874,
-      to: 13996,
+      to: 14036,
       consumer:
         'the owner reads every seam and waiver of an app in one committed file, .basalt/record.txt, which `lint --stats` writes and `sync --check` and doctor hold fresh (Issue 3753)',
       repo: 'basalt-ui',
