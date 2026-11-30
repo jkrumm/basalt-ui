@@ -568,10 +568,10 @@ export function wireBuildScript(ctx: Ctx): void {
 }
 
 /**
- * The app's gate has one name, `check`, which the shipped rules and skills run and doctor check 5
- * reads. The first of the install root's and the app's `package.json` that builds gains it, else the
- * root's: its `lint` script, else `basalt-ui lint` (a hook or CI already runs it), then the build
- * where there is one. An app's own `check` script stays.
+ * The app's gate is `check` (the shipped rules run it, doctor check 5 reads it), composed from one
+ * `package.json`: the root's or app's that builds, else the root's. `lint` (or `basalt-ui lint`), then
+ * `build` if any. With neither script the gate lives elsewhere, so init asks and writes no half gate.
+ * An app's own `check` stays.
  */
 export function wireCheckScript(ctx: Ctx): void {
   if (ctx.args.profile === 'tokens') return
