@@ -32,7 +32,7 @@ const specOf = (bar?: NonNullable<FixtureSpec['bar']>): FixtureSpec => ({
   sections: [
     {
       label: 'Main',
-      items: [{ key: 'fleet', label: 'Fleet overview', mobile: 'tab', active: true }],
+      items: [{ key: 'fleet', label: 'Fleet overview', active: true }],
     },
   ],
   // `sidebar` routes the spec to the shell-chrome scenario, which mounts the page body with or

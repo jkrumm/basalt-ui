@@ -219,8 +219,8 @@ describe('buildDensityCss', () => {
       'space-progress-bar-size', // Progress defaultProps.size
       'space-table-header-height', // Table.extend styles.th height
       'space-table-row-height', // Table.extend styles.td height
-      'space-sidebar-account-menu-width', // Menu width prop
-      'space-sidebar-settings-menu-width', // Menu width prop
+      'space-rail-account-menu-width', // Menu width prop
+      'space-rail-settings-menu-width', // Menu width prop
       'space-app-shell-header-height', // AppShell header/navbar props
       'space-app-shell-navbar-width',
       'space-app-shell-navbar-rail-width',

@@ -139,7 +139,7 @@ function BackGlyph(): ReactElement {
 
 /**
  * The body of a split wizard dialog: a live preview beside a stepped form, ending on a review of
- * every answer. Put it in `DialogContent size="split"`; it draws the close itself. The form is the
+ * every answer. Put it in `DialogContent split`; it draws the close itself. The form is the
  * app's (`useAppForm`), the steps are data, and the primary is disabled until the step's `valid`
  * says yes. With `draft` the answers survive a reload.
  *
@@ -148,7 +148,7 @@ function BackGlyph(): ReactElement {
  *
  * @example
  * <Dialog open={open} onOpenChange={setOpen}>
- *   <DialogContent title="New contract" size="split">
+ *   <DialogContent title="New contract" split>
  *     <WizardDialog form={form} steps={STEPS} preview={(v) => <ContractCard {...v} />} submitLabel="Create contract" />
  *   </DialogContent>
  * </Dialog>

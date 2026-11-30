@@ -82,8 +82,10 @@ layout('Dock over the shell at 1440', () => {
       ({ x, y, main }) => ({
         inMain: document.elementFromPoint(x, y)?.closest(main) !== null,
         inert: document.querySelector('[inert]') !== null,
-        scrim:
-          document.querySelector('[data-slot="sheet-content"], [role="presentation"]') !== null,
+        // Drawn ones only: the section bar keeps its closed tray's backdrop in the DOM, `hidden`.
+        scrim: [
+          ...document.querySelectorAll('[data-slot="sheet-content"], [role="presentation"]'),
+        ].some((el) => el.getClientRects().length > 0),
       }),
       { x: dock.left - 20, y: dock.top + 200, main: MAIN },
     )
@@ -163,7 +165,7 @@ layout('Dock with no room', () => {
 })
 
 layout('Dock on a phone', () => {
-  test('fills the content area, between the header and the tab bar', async () => {
+  test('fills the content area, between the header and the section bar', async () => {
     const page = await openFixture(specOf({ dock: true }), PHONE)
     const dock = (await page.box('dock', DOCK)).box
     const main = (await page.box('main', MAIN)).box

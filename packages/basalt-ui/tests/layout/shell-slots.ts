@@ -37,7 +37,6 @@ const HEADER_ROW = `${HEADER} > ${moduleClass('bar')}`
 const HEADER_ZONE = `${HEADER_ROW} > ${moduleClass('zone')}`
 const NAVBAR = '.mantine-AppShell-navbar'
 const NAV_VIEWPORT = `${NAVBAR} .mantine-ScrollArea-viewport`
-const SHEET = '.mantine-Drawer-content'
 
 export const SHELL_SLOTS = {
   // The concept's pinned set (docs/v3/concepts/shell-nav-router.md § 3.5).
@@ -55,7 +54,7 @@ export const SHELL_SLOTS = {
   page: entry('page', null),
   'page-bar': entry('page-bar', '[data-basalt-page-bar="shell"]'),
   'shell-aside': entry('shell-aside', 'aside.mantine-AppShell-aside'),
-  'shell-tab-bar': entry('shell-tab-bar', 'nav[aria-label="Primary"]'),
+  'shell-phone-bar': entry('shell-phone-bar', 'nav[aria-label="Primary"]'),
 
   // Provisional v3 names not pinned by concept 3.5: later Issues confirm them.
   'shell-kebab': entry('shell-kebab', null),
@@ -69,14 +68,6 @@ export const SHELL_SLOTS = {
   'shell-rail-row-icon': entry('shell-rail-row-icon', '.mantine-NavLink-section'),
   'shell-rail-dot': entry('shell-rail-dot', '[data-basalt-rail-dot]'),
   'shell-band': entry('shell-band', `.mantine-AppShell-root > ${moduleClass('band')}`),
-  'shell-footer': entry('shell-footer', '.mantine-AppShell-footer'),
-  'shell-sheet': entry('shell-sheet', SHEET),
-  // SCOPED to the sheet on purpose: the desktop rail is still mounted (hidden) below `sm`, and an
-  // unscoped row query would silently measure its rows and go vacuous.
-  'shell-sheet-rows': entry('shell-sheet-rows', `${SHEET} .mantine-NavLink-root`),
-  'shell-sheet-body': entry('shell-sheet-body', `${SHEET} .mantine-ScrollArea-viewport`),
-  'shell-sheet-track': entry('shell-sheet-track', `${SHEET} [data-orientation="vertical"]`),
-  'shell-menu': entry('shell-menu', '.mantine-Menu-dropdown'),
   'page-aside': entry('page-aside', '[data-basalt-page-aside]'),
   'page-aside-header': entry('page-aside-header', '[data-basalt-page-aside-header]'),
   'page-aside-fold': entry('page-aside-fold', '[data-basalt-page-aside-header] button'),

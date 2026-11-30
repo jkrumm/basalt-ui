@@ -30,13 +30,8 @@ declare module '@tanstack/react-router' {
 
 // ── authoring shapes ─────────────────────────────────────────────────────────────────────────────
 
-/** Where a destination appears on the mobile bar. `true` ≡ `'tab'`, `false` ≡ `'hidden'`. */
-export type NavMobilePlacement = 'tab' | 'more' | 'hidden'
-
-/** Per-section mobile behaviour. `false` hides the whole section from mobile. */
+/** A section's phone bar slot. `mobile: false` on the section hides it from the phone. */
 export type NavSectionMobile = {
-  /** Give this SECTION a bar slot. */
-  tab?: true
   /** Slot label override; falls back to the section `label`. */
   label?: string
   /** Slot icon override; falls back to the section `icon`. */
@@ -46,12 +41,12 @@ export type NavSectionMobile = {
 export type NavItemMeta = {
   id: string
   label: string
-  /** Bar/menu label. Falls back to `label`. */
+  /** The collapsed rail's glyph letters. Falls back to `label`. */
   short?: string
   icon?: IconComponent
   disabled?: boolean
-  /** Mobile placement. `true` ≡ `'tab'`, `false` ≡ `'hidden'`. @default 'more' */
-  mobile?: boolean | NavMobilePlacement
+  /** `false` hides the item from the phone nav; its children stay. */
+  mobile?: false
   /** Active on an exact path match only. Default: prefix. `'/'` is always exact. */
   exact?: boolean
   /** Replaces path matching for this item. */
@@ -65,15 +60,6 @@ export type NavSectionMeta = {
   collapsible?: boolean
   defaultCollapsed?: boolean
   mobile?: false | NavSectionMobile
-}
-
-/** Phone tuning of the whole nav. `tabs` is typed by the item and section ids in `defineNav`. */
-export type NavMobileConfig<T extends ReadonlyArray<unknown> = ReadonlyArray<unknown>> = {
-  /** Explicit bar order by item/section id. Omit to let each item's `mobile` field decide. */
-  tabs?: T
-  /** @default 5 */ maxTabs?: number
-  /** @default 12 */ menuMax?: number
-  /** @default 'More' */ moreLabel?: string
 }
 
 /** Widened read shapes. The framework reads through these; a consumer never writes them. */
@@ -94,7 +80,6 @@ export type AnyNavSection = NavSectionMeta & { items: ReadonlyArray<AnyNavItem> 
 export type AnyNavConfig = {
   sections: ReadonlyArray<AnyNavSection>
   pinned?: ReadonlyArray<AnyNavItem>
-  mobile?: NavMobileConfig
 }
 
 /**
@@ -226,7 +211,6 @@ export type NavIndex<N> = {
  */
 export type NavItemId<N> = Extract<keyof NavIndex<N>, string>
 export type NavSectionId<N> = N extends { sections: ReadonlyArray<{ id: infer I }> } ? I : never
-export type NavTabId<N> = NavItemId<N> | NavSectionId<N>
 
 /** The ids of the items that open a section column: the keys of `AppShell columnFooter`. */
 export type NavColumnId<N> =
@@ -244,10 +228,8 @@ export type NavColumnId<N> =
 export type NavConfig<
   S extends ReadonlyArray<AnyNavSection>,
   P extends ReadonlyArray<AnyNavItem>,
-  T extends ReadonlyArray<unknown>,
 > = {
   sections: S
-  mobile?: NavMobileConfig<T>
 } & ([P] extends [readonly []] ? unknown : { pinned: P }) & {
     readonly [builtByDefineNav]: true
   }
@@ -256,11 +238,9 @@ export type NavConfig<
 export type NavConfigInput<
   S extends ReadonlyArray<AnyNavSection>,
   P extends ReadonlyArray<AnyNavItem>,
-  T extends ReadonlyArray<unknown>,
 > = {
   sections: NavSectionsInput<S>
   pinned?: NavItemsInput<P>
-  mobile?: NavConfig<S, P, T>['mobile']
 }
 
 /**

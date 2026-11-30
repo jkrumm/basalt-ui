@@ -26,9 +26,7 @@ const specOf = (rail: 'collapsed' | 'expanded'): ShellChromeSpec => ({
   sections: [
     {
       label: 'Library',
-      items: [
-        { key: 'sessions', label: 'Alpine trip, batch 2026-11', mobile: 'tab', active: true },
-      ],
+      items: [{ key: 'sessions', label: 'Alpine trip, batch 2026-11', active: true }],
     },
   ],
   cluster: true,

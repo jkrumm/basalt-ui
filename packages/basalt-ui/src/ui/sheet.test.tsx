@@ -23,7 +23,7 @@ describe('sheet module', () => {
 
   test('open, the panel is named by its title and every slot is listed', () => {
     render(
-      <Sheet defaultOpen placement="right">
+      <Sheet defaultOpen present="right">
         <SheetContent title="Edit record">Form</SheetContent>
       </Sheet>,
     )
@@ -42,7 +42,7 @@ describe('sheet module', () => {
 
   test('placement picks the table: bottom caps the height, auto follows the width', () => {
     render(
-      <Sheet defaultOpen placement="bottom">
+      <Sheet defaultOpen present="bottom">
         <SheetContent title="Edit">Form</SheetContent>
       </Sheet>,
     )
@@ -105,10 +105,10 @@ describe('sheet module', () => {
         removeEventListener: () => {},
       })) as unknown as typeof window.matchMedia
     }
-    const swipeOf = (placement: 'bottom' | 'right' | 'auto'): string | null => {
+    const swipeOf = (present: 'bottom' | 'right' | 'auto'): string | null => {
       cleanup()
       render(
-        <Sheet defaultOpen placement={placement}>
+        <Sheet defaultOpen present={present}>
           <SheetContent title="Edit">Form</SheetContent>
         </Sheet>,
       )
@@ -133,8 +133,8 @@ describe('sheet module', () => {
 
 describe('Sheet placement flip', () => {
   test('crossing the width breakpoint keeps the form mounted: no remount, so typed text and focus survive', () => {
-    const tree = (placement: 'bottom' | 'right') => (
-      <Sheet defaultOpen placement={placement}>
+    const tree = (present: 'bottom' | 'right') => (
+      <Sheet defaultOpen present={present}>
         <SheetContent title="Edit">
           <input aria-label="Name" />
         </SheetContent>
@@ -151,7 +151,7 @@ describe('Sheet placement flip', () => {
 describe('Sheet state', () => {
   const panel = () => document.querySelector('[data-slot="sheet-content"]')
   const sheetOf = (state: Parameters<typeof Sheet>[0]['state']) => (
-    <Sheet state={state} placement="right">
+    <Sheet state={state} present="right">
       <SheetContent title="Edit order">Form</SheetContent>
     </Sheet>
   )

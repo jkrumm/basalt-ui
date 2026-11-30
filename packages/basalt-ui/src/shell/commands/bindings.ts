@@ -2,13 +2,28 @@
  * The one place a key reaches a command: `@tanstack/react-hotkeys` registers every chord of the set
  * and nothing else in `src/` imports it. A retreat from the library, or a bump that breaks it, is
  * this file. `defineCommands` has already checked the chords at define time; this only fires them.
+ * The one hook an app binds its own keys with (`useHotkey`) leaves the engine from here too.
  */
-import { getHotkeyManager, useHotkeys } from '@tanstack/react-hotkeys'
+import { getHotkeyManager, useHotkey as engineUseHotkey, useHotkeys } from '@tanstack/react-hotkeys'
 import type { UseHotkeyDefinition } from '@tanstack/react-hotkeys'
 import { useEffect, useMemo } from 'react'
 import { chordHotkey, sequenceId, yieldsToControls } from '../../core/chord'
 import type { Chord } from '../../core/chord'
 import { currentArea } from './area'
+
+/**
+ * A key of the app's own that is no command: `useHotkey(key, handler, options)`, the engine's hook.
+ * App code imports it from `basalt-ui/shell`, never from the engine (`basalt/import-boundary`), so the
+ * app and the palette share one key manager and an open palette suspends the app's keys. A key that
+ * runs an action is a `defineCommands` entry instead.
+ *
+ * @useWhen a key does something no command lists: moving within a view, opening a local panel
+ * @neverWhen the key runs an action a reader should find in the palette (use `defineCommands`)
+ *
+ * @example
+ * useHotkey('D', () => setOpen(true), { target: ref })
+ */
+export const useHotkey: typeof engineUseHotkey = engineUseHotkey
 
 /** How long a sequence waits for its next step. */
 const SEQUENCE_MS = 1000

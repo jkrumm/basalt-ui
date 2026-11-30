@@ -1,3 +1,4 @@
+import { SheetToolsContext } from '../core/sheet-tools'
 import { useContext, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -286,14 +287,11 @@ function AsideView({
           <SheetTrigger render={<Button variant="secondary" data-aside-trigger="" />}>
             {title}
           </SheetTrigger>
-          <SheetContent
-            title={shownTitle}
-            actions={
-              detail?.records === undefined ? undefined : <PanelSteps records={detail.records} />
-            }
+          <SheetToolsContext
+            value={detail?.records === undefined ? null : <PanelSteps records={detail.records} />}
           >
-            {body}
-          </SheetContent>
+            <SheetContent title={shownTitle}>{body}</SheetContent>
+          </SheetToolsContext>
         </Sheet>
         {confirm}
       </>

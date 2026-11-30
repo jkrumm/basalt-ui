@@ -9,7 +9,7 @@ slots: [sheet-trigger, sheet-content, sheet-title, sheet-close]
 
 # Sheet
 
-A panel beside the page on Base UI Drawer: edit a record without leaving it. `placement="auto"`
+A panel beside the page on Base UI Drawer: edit a record without leaving it. `present="auto"`
 moves it with the width: one media query read picks the edge and the swipe-to-dismiss axis, and
 it reads as narrow on the server and during hydration, so server and client markup never differ.
 Open state stays with the caller or the trigger, or binds to a handle: `state` is a boolean field
@@ -24,7 +24,7 @@ field (a `SheetTrigger` cannot name a record), a boolean-bound one also by its t
 ```ts
 Sheet(props: SheetProps): ReactElement
   // either state or neither
-  placement?: Placement  // The edge it opens from
+  present?: Present  // The edge it opens from
   snapPoints?: readonly SheetSnap[]  // Where a bottom sheet rests besides its content height, smallest first: `['half', 'full']` opens at half the viewport and drags to 90 %; a drag down from the lowest point dismisses
   modeless?: boolean  // A drawer over a page that stays live: no scrim, nothing inert, a tap on the page behind passes through, and only Escape or the close button dismisses it
   state?: SheetState  // Open while the handle is `true` (boolean) or non-empty (string); closing calls `clear()`
@@ -56,7 +56,7 @@ SheetContent({ title, tag, actions, footer, plain, className, style, ref, childr
   className?: string  // Layout only (`w-120`, `mt-2`)
   title: ReactNode  // The accessible name and the visible heading
   tag?: string  // A short mono tag before the title (`#12`)
-  actions?: ReactNode  // Controls drawn in the header before the close button: a record's previous and next, a link
+  actions?: readonly DialogAction[]  // Icon actions in the header between the title and the close, at most four
   footer?: ReactNode  // A band under the scrolling body for a form's actions
   plain?: boolean  // No header and no close button: the children fill the sheet, and `title` only names it for assistive tech
 ```
@@ -84,7 +84,7 @@ SheetClose({ className, children, ...props }: SheetCloseProps): ReactElement
 
 Part `sheet-content`.
 
-- `placement`: `bottom`, `right`, `auto` (default `auto`); not a prop of `SheetContent`, which resolves it itself
+- `present`: `bottom`, `right`, `auto` (default `auto`); not a prop of `SheetContent`, which resolves it itself
 
 ## Slots
 

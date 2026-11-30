@@ -13,18 +13,16 @@ export type ItemSpec = {
   key: string
   label: string
   short?: string
-  mobile?: 'tab' | 'more' | 'hidden'
+  mobile?: false
   active?: boolean
   disabled?: boolean
   count?: number
   children?: ItemSpec[]
 }
 
-/** `tab: true` gives the whole SECTION one bar slot — the menu/sheet cardinality-inference path. */
 export type SectionSpec = {
   label: string
   items: ItemSpec[]
-  tab?: true
   /** A foldable section; `defaultCollapsed` seeds it folded — argo's "Other" shape. */
   collapsible?: true
   defaultCollapsed?: true
@@ -325,7 +323,6 @@ export type FixtureSpec = {
    * sparkline node in the visual slot (bleed, and right).
    */
   dash?: true
-  nav?: { maxTabs?: number; menuMax?: number; moreLabel?: string }
   /** −3..+3 density knob. Every touch-target floor must hold at every level. */
   density?: number
   /**
@@ -339,11 +336,6 @@ export type FixtureSpec = {
   colorScheme?: 'light' | 'dark'
   /** Filler height in px above the `[data-testid="content-end"]` sentinel. */
   bodyHeight?: number
-  /**
-   * The phone nav: `drawer` sets `data-phone-nav="drawer"`, `default` leaves the attribute off (what an app
-   * gets, the section bar), `tabs` opts into the tab bar. Omitted: `tabs`, which the tab-bar specs rely on.
-   */
-  phoneNav?: 'default' | 'drawer' | 'tabs'
   /** `--basalt-shell-safe-bottom` on `<html>` in px: the home indicator a headless browser never has. */
   safeBottom?: number
   /** A text field (`data-testid="field"`) after the filler, for the keyboard checks. */

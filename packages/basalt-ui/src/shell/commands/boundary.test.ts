@@ -62,6 +62,7 @@ describe('the commands and chrome sources', () => {
       'CommandPalette',
       'defineCommands',
       'toMenuTemplate',
+      'useHotkey',
       'useWindowChrome',
     ])
   })

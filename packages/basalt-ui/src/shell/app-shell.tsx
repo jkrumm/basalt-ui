@@ -1,3 +1,4 @@
+import { SheetToolsContext } from '../core/sheet-tools'
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import type { StaticDataRouteOption } from '@tanstack/react-router'
 import { useMemo, useState, useSyncExternalStore } from 'react'
@@ -58,8 +59,7 @@ import { buildCrumbs } from './core/crumbs'
 import type { CrumbClaim, CrumbRoute } from './core/crumbs'
 import { Crumbs } from './parts/crumbs'
 import { BrandZone, Header } from './parts/header'
-import { usePhoneNav } from './parts/mobile'
-import { ColumnMount, RailMount, TabBarMount } from './parts/mounts'
+import { ColumnMount, PhoneNavMount, RailMount } from './parts/mounts'
 import { TopNav, TopTools } from './parts/top-nav'
 import { columnItem } from './core/column'
 import { usePrintScheme } from './parts/print'
@@ -113,19 +113,18 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button variant="secondary" size="sm" />}>{claim.title}</SheetTrigger>
-      <SheetContent
-        title={claim.title}
-        actions={claim.records === undefined ? undefined : <PanelSteps records={claim.records} />}
+      <SheetToolsContext
+        value={claim.records === undefined ? null : <PanelSteps records={claim.records} />}
       >
-        {claim.body}
-      </SheetContent>
+        <SheetContent title={claim.title}>{claim.body}</SheetContent>
+      </SheetToolsContext>
     </Sheet>
   )
 }
 
 /**
  * The application frame: a header, a rail, the one scrollport, an aside region and, on a phone, a
- * tab bar, all projections of one `nav` declaration. Two planes: the frame carries the top row (the
+ * section bar, all projections of one `nav` declaration. Two planes: the frame carries the top row (the
  * brand zone over the rail, the breadcrumb strip beside it with the global controls and the global
  * actions at its end) and the rail; one work surface under the strip carries the page, its `PageBar`
  * band as its first line, with the aside and the dock inside it. `frame="panel"` (the default)
@@ -162,7 +161,7 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * descendants for the active state, the crumbs, the palette and the phone, where they are the item's
  * rows. `layout="top"` draws the same declaration as a link row in the header (an item's children in
  * a menu beside it, pinned items at the end, search, settings and account as icons) with no rail
- * and no sidebar blocks; a section column still opens at the start edge, and the phone is unchanged.
+ * and no rail blocks; a section column still opens at the start edge, and the phone is unchanged.
  *
  * Needs TanStack Router; another router or none uses `./page` with its own frame.
  *
@@ -170,7 +169,7 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * item. While the shell is mounted `BasaltProvider` mounts no Spotlight, so `Mod+K` has one
  * listener. `search={{ onOpen }}` draws the rail's search row; point it at the palette's open state.
  *
- * @useWhen an app has more than one destination and wants one rail (or a top nav row), header and tab bar from a single `defineNav`
+ * @useWhen an app has more than one destination and wants one rail (or a top nav row), header and phone section bar from a single `defineNav`
  * @neverWhen the app is one screen or keeps its own frame (use Page, PageBar and Section inside your own main)
  *
  * @example
@@ -259,8 +258,6 @@ export function AppShell<N extends DefinedNav>({
   useRouteFocus(pathname)
 
   const sizeClass = useSizeClass()
-  // The phone nav: the section bar, unless the app opted into the tab bar (`data-phone-nav="tabs"`).
-  const phoneNav = usePhoneNav()
   const rail = useRailState(storageKey, sizeClass)
   const railWidth = useRailWidthState(storageKey)
   const favoritesApi = useFavoritesApi(favorites, storageKey)
@@ -351,7 +348,6 @@ export function AppShell<N extends DefinedNav>({
                   asideWidth={model.width}
                   dockWidth={dockModel.width}
                   railOpenWidth={railWidth.width}
-                  phoneNav={phoneNav}
                   layout={layout}
                   column={columnOpen}
                 >
@@ -377,7 +373,7 @@ export function AppShell<N extends DefinedNav>({
                     <AsideRegion claim={regionClaim} model={model} regionRef={setOverlaySlot} />
                     <DockRegion model={dockModel} regionRef={setDockSlot} />
                   </ShellSurface>
-                  <TabBarMount {...phoneProps} variant={phoneNav} brand={brand} search={search} />
+                  <PhoneNavMount {...phoneProps} brand={brand} search={search} />
                 </ShellGrid>
               </ShellDockContext>
             </ShellOverlayContext>

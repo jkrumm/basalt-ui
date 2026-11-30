@@ -15,7 +15,8 @@ type CalledDialog = {
 type CalledContent = {
   title: string
   description?: string
-  size?: 'sm' | 'md' | 'lg' | 'wide' | 'split'
+  size?: 'sm' | 'md' | 'lg' | 'wide'
+  split?: boolean
 }
 type CalledAlert = { title: string; description?: string }
 
@@ -24,7 +25,7 @@ export const requiresDialog = (
 ): Pick<DialogProps, 'open' | 'defaultOpen' | 'onOpenChange' | 'modal'> => c
 export const requiresContent = (
   c: CalledContent,
-): Pick<DialogContentProps, 'title' | 'description' | 'size'> => c
+): Pick<DialogContentProps, 'title' | 'description' | 'size' | 'split'> => c
 export const requiresAlertContent = (
   c: CalledAlert,
 ): Pick<AlertDialogContentProps, 'title' | 'description'> => c
@@ -36,3 +37,5 @@ export const untitled: DialogContentProps = {}
 export const untitledAlert: AlertDialogContentProps = {}
 // @ts-expect-error a size outside the union is a type error
 export const closedSize: Pick<DialogContentProps, 'size'> = { size: 'xl' }
+// @ts-expect-error the wizard panel is `split`, not a size
+export const splitIsNoSize: Pick<DialogContentProps, 'size'> = { size: 'split' }

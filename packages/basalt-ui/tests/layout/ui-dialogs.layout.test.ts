@@ -4,7 +4,7 @@
  * here because happy-dom has no geometry, no stacking and no real focus: each overlay opens inside
  * the viewport, axe finds nothing serious or critical with it open, Escape closes it and gives
  * focus back, a closed overlay is no longer hit-testable (the page answers at its former rect), a
- * `Sheet` sits on the edge `placement="auto"` picks for the width, and the toast viewport stacks
+ * `Sheet` sits on the edge `present="auto"` picks for the width, and the toast viewport stacks
  * above an open dialog.
  *
  * The page is self-contained: `fixture/ui-dialogs.css` is compiled with the Tailwind CLI into a
@@ -40,7 +40,7 @@ const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const VIEWPORTS: Viewport[] = [DESKTOP_1440, TABLET_768, PHONE, PHONE_SMALL]
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
 
-/** The `md` breakpoint: a `placement="auto"` sheet is the bottom sheet below it, the right one from it. */
+/** The `md` breakpoint: a `present="auto"` sheet is the bottom sheet below it, the right one from it. */
 const MD = 840
 
 type Overlay = { name: string; trigger: string; popup: string; close: string }
@@ -234,7 +234,7 @@ layout('Dialog, AlertDialog, Sheet and Toast', () => {
         })
       }
 
-      test('the sheet sits on the edge placement="auto" picks for this width', async () => {
+      test('the sheet sits on the edge present="auto" picks for this width', async () => {
         const page = await open(viewport)
         await show(
           page,

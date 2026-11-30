@@ -8,16 +8,16 @@ import { ControlScopeProvider } from '../core/control-scope'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
 import type { IconComponent } from '../core/ports'
-import { Button, buttonVariants } from './button'
+import { buttonVariants } from './button'
+import { headerActions } from './header-actions'
 import { useSheetPresent } from './overlay-presenter'
 import type { OverlayPresent } from './overlay-presenter'
 
 /**
  * The `DialogContent` cva table: a centered panel on the popup surface, always above the page
  * (`z-overlay` is on the viewport that holds it). `size` sets the width; the height follows the content
- * and scrolls past the viewport. `wide` (64 rem) holds a wide form or a document viewer; `split` is
- * the wizard panel: 68.75 rem by 43.75 rem, no padding, its panes fill it. Every size is capped by
- * the viewport.
+ * and scrolls past the viewport. `wide` (64 rem) holds a wide form or a document viewer. Every size
+ * is capped by the viewport.
  *
  * @example
  * dialogContentVariants({ size: 'lg' }) // class string for a hand-built popup
@@ -31,7 +31,6 @@ export const dialogContentVariants = cva(
         md: 'max-w-lg',
         lg: 'max-w-2xl',
         wide: 'max-w-5xl',
-        split: 'h-175 max-w-275 gap-0 overflow-hidden p-0',
       },
     },
     defaultVariants: { size: 'md' },
@@ -74,6 +73,9 @@ const SHEET_VIEWPORT =
 const SHEET_POPUP =
   'relative flex h-[calc(100dvh-env(safe-area-inset-top)-0.5rem)] w-full max-w-none flex-col gap-4 overflow-y-auto rounded-t-card bg-popover p-4 pr-[calc(1rem+env(safe-area-inset-right))] pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] text-foreground shadow-overlay outline-none transition-transform duration-slow ease-standard data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none'
 
+/** The wizard panel (`split`): 68.75 rem by 43.75 rem, no padding, its two panes fill it. */
+const SPLIT = 'h-175 max-w-275 gap-0 overflow-hidden p-0'
+
 type Layout<P> = Omit<P, 'className'> & {
   /** Layout only (`w-full`, `mt-2`). Display and height belong to the part. */
   className?: string
@@ -103,12 +105,18 @@ export type DialogAction = {
 export type DialogContentProps = Layout<Omit<BaseDialog.Popup.Props, 'title'>> &
   Heading &
   VariantProps<typeof dialogContentVariants> & {
-    /** A muted line under the title, such as a file's size and date. Not rendered at `size="split"`. */
+    /**
+     * The wizard panel, for a `WizardDialog` body: no header and no padding, `title` and
+     * `description` read by assistive tech only, and the children draw their own top bar with a
+     * `DialogClose`. It sets its own width, so `size` has no effect.
+     */
+    split?: boolean
+    /** A muted line under the title, such as a file's size and date. Not rendered with `split`. */
     meta?: ReactNode
-    /** Icon actions between the title and the close, at most four. Not rendered at `size="split"`. */
+    /** Icon actions between the title and the close, at most four. Not rendered with `split`. */
     actions?: readonly DialogAction[]
     /**
-     * The panel holds a form (or, at `size="split"`, the wizard): on a phone (compact width,
+     * The panel holds a form (or, with `split`, the wizard): on a phone (compact width,
      * coarse pointer) it opens as a full-height sheet from the bottom instead of centred. A confirm
      * stays centred. `present` overrides.
      */
@@ -163,7 +171,7 @@ export function DialogTrigger({ className, ...props }: DialogTriggerProps): Reac
  * The dialog panel with its backdrop, a light wash of the canvas so the page stays readable behind
  * it. `title` is required and names the dialog; `description` is optional. The corner close button
  * is part of the panel and named by the `dialog.close` message. A viewer adds `meta` (a muted line)
- * and `actions` (icon buttons) to the header. `size="split"` is the wizard panel: no header and no
+ * and `actions` (icon buttons) to the header. `split` is the wizard panel: no header and no
  * padding, the title and description are read by assistive tech only, and the children (a
  * `WizardDialog`) draw their own top bar with a `DialogClose`.
  *
@@ -176,13 +184,13 @@ export function DialogContent({
   meta,
   actions,
   size,
+  split = false,
   form,
   present,
   className,
   children,
   ...props
 }: DialogContentProps): ReactElement {
-  const split = size === 'split'
   const sheet = useSheetPresent(present ?? (form === true || split ? 'auto' : 'popup'))
   return (
     <ControlScopeProvider value={null}>
@@ -196,7 +204,7 @@ export function DialogContent({
             className={cn(
               sheet
                 ? cn(SHEET_POPUP, split && 'gap-0 overflow-hidden p-0')
-                : dialogContentVariants({ size }),
+                : cn(dialogContentVariants({ size }), split && SPLIT),
               className,
             )}
           >
@@ -219,11 +227,7 @@ export function DialogContent({
                   )}
                 </div>
                 {actions === undefined ? null : (
-                  <div className="flex shrink-0 items-center gap-1">
-                    {actions.map((action) => (
-                      <HeaderAction key={action.label} action={action} />
-                    ))}
-                  </div>
+                  <div className="flex shrink-0 items-center gap-1">{headerActions(actions)}</div>
                 )}
                 <DialogClose />
               </header>
@@ -233,22 +237,6 @@ export function DialogContent({
         </BaseDialog.Viewport>
       </BaseDialog.Portal>
     </ControlScopeProvider>
-  )
-}
-
-function HeaderAction({ action }: { action: DialogAction }): ReactElement {
-  const Icon = action.icon
-  return (
-    <Button
-      variant={action.tone === 'danger' ? 'danger' : 'ghost'}
-      size="sm"
-      shape="icon"
-      aria-label={action.label}
-      title={action.label}
-      onClick={action.onClick}
-    >
-      <Icon className="size-icon" aria-hidden="true" />
-    </Button>
   )
 }
 

@@ -10,9 +10,9 @@ import { requiresContent, requiresSheet } from './sheet.guard'
 type CalledSheet = Parameters<typeof requiresSheet>[0]
 type Accepts<P> = (c: CalledSheet) => P
 
-type Placement = NonNullable<SheetProps['placement']>
-type WithoutRight = { placement?: Exclude<Placement, 'right'> | undefined }
-type WithLeft = { placement?: Placement | 'left' | undefined }
+type Placement = NonNullable<SheetProps['present']>
+type WithoutRight = { present?: Exclude<Placement, 'right'> | undefined }
+type WithLeft = { present?: Placement | 'left' | undefined }
 
 // @ts-expect-error `right` is called but no longer accepted
 export const removed: Accepts<WithoutRight> = requiresSheet
@@ -22,12 +22,12 @@ export const added: Accepts<WithLeft> = requiresSheet
 describe('sheet guard', () => {
   test('every called placement resolves to classes in the cva table, `auto` as the bottom edge', () => {
     const tables = (['bottom', 'right', 'auto'] as const).map((placement) =>
-      sheetContentVariants({ placement }),
+      sheetContentVariants({ present: placement }),
     )
     expect(new Set(tables).size).toBe(2)
     expect(tables[2]).toBe(tables[0])
-    expect(sheetContentVariants({ placement: 'bottom' })).toContain('max-h-[90dvh]')
-    expect(requiresSheet({ placement: 'auto' })).toEqual({ placement: 'auto' })
+    expect(sheetContentVariants({ present: 'bottom' })).toContain('max-h-[90dvh]')
+    expect(requiresSheet({ present: 'auto' })).toEqual({ present: 'auto' })
     expect(requiresContent({ title: 'T' })).toEqual({ title: 'T' })
   })
 })

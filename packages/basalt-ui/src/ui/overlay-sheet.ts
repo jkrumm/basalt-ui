@@ -41,7 +41,7 @@ export function ListSheetBody({
   }
   return createElement(
     Sheet,
-    { open: overlay.open, onOpenChange: overlay.setOpen, placement: 'bottom' },
+    { open: overlay.open, onOpenChange: overlay.setOpen, present: 'bottom' },
     createElement(SheetContent, content, inner),
   )
 }

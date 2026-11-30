@@ -65,9 +65,7 @@ const PANEL_PILL = S('page-bar-pills-button')
 const ASIDE_TITLE = 'Composition'
 
 const ASIDE_SPEC: FixtureSpec = {
-  sections: [
-    { label: 'Main', items: [{ key: 'home', label: 'Home', mobile: 'tab', active: true }] },
-  ],
+  sections: [{ label: 'Main', items: [{ key: 'home', label: 'Home', active: true }] }],
   aside: { title: ASIDE_TITLE },
 }
 

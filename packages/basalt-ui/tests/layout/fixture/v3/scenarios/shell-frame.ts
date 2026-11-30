@@ -2,7 +2,7 @@
  * The shell-frame scenario's declaration: pure data, so the test process can import the registry.
  *
  * It mounts `AppShell` under a memory router with a `Page` inside, and provides the slots the frame
- * stamps. The rail and the tab bar are stubs until their Issues land, so the rail's inner slots
+ * stamps. The rail and the section bar are stubs until their Issues land, so the rail's inner slots
  * (`shell-rail-row`, `shell-rail-footer`) are NOT declared and the 2.x chrome cases stay skipped.
  * The render lives in `shell-frame-mount.tsx`, loaded on mount.
  */
@@ -32,7 +32,7 @@ export type ShellFrameSpec = FixtureSpec & {
     peek?: boolean
     /** The presentation the peek's kind starts in, as the device would remember it (default `peek`). */
     present?: 'peek' | 'window' | 'page' | 'drawer' | 'corner'
-    /** Mounts an open `Sheet` (`placement="auto"`: the right edge from 840 px). */
+    /** Mounts an open `Sheet` (`present="auto"`: the right edge from 840 px). */
     sheet?:
       | boolean
       | {
@@ -84,7 +84,7 @@ export const shellFrameScenario: Scenario = {
     'peek',
     'shell-dock',
     'dock',
-    'shell-tab-bar',
+    'shell-phone-bar',
     'shell-surface',
     'shell-column',
     'shell-top-nav',

@@ -3,6 +3,7 @@ import type { CSSProperties, KeyboardEvent, ReactElement, ReactNode } from 'reac
 import { createPortal } from 'react-dom'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { PANEL_MAX, PanelHandle, usePanelWidth } from '../core/panel'
+import { SheetToolsContext } from '../core/sheet-tools'
 import { useSheetPresent } from '../ui/overlay-presenter'
 import type { OverlayPresent } from '../ui/overlay-presenter'
 import { Sheet, SheetContent } from '../ui/sheet'
@@ -80,19 +81,15 @@ function DockSheet({
   return (
     <Sheet
       open
-      placement="bottom"
+      present="bottom"
       snapPoints={['half', 'full']}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
     >
-      <SheetContent
-        title={title}
-        tag={tag}
-        footer={footer}
-        data-present="sheet"
-        actions={
-          records === undefined && fullPage === undefined && actions === undefined ? undefined : (
+      <SheetToolsContext
+        value={
+          records === undefined && fullPage === undefined && actions === undefined ? null : (
             <>
               {records !== undefined && <PanelSteps records={records} />}
               {actions !== undefined && <PanelActionBar actions={actions} />}
@@ -101,8 +98,10 @@ function DockSheet({
           )
         }
       >
-        {children}
-      </SheetContent>
+        <SheetContent title={title} tag={tag} footer={footer} data-present="sheet">
+          {children}
+        </SheetContent>
+      </SheetToolsContext>
     </Sheet>
   )
 }

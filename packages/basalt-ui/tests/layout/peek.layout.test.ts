@@ -71,8 +71,10 @@ layout('Peek over the shell at 1440', () => {
         return {
           inMain: hit?.closest(main) !== null,
           inert: document.querySelector('[inert]') !== null,
-          scrim:
-            document.querySelector('[data-slot="sheet-content"], [role="presentation"]') !== null,
+          // Drawn ones only: the section bar keeps its closed tray's backdrop in the DOM, `hidden`.
+          scrim: [
+            ...document.querySelectorAll('[data-slot="sheet-content"], [role="presentation"]'),
+          ].some((el) => el.getClientRects().length > 0),
         }
       },
       { x: peek.left - 20, y: peek.top + 200, main: MAIN },

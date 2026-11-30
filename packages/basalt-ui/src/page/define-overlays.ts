@@ -13,9 +13,11 @@ export type OverlaySpec<P> = {
   /** One sentence under the title (a dialog only). */
   description?: string
   /** `dialog` centres a panel, `sheet` slides in from the edge (the bottom on a phone). Default `dialog`. */
-  as?: 'dialog' | 'sheet'
-  /** Dialog width: `wide` for a wide form or a viewer, `split` for a `WizardDialog` body. Default `md`. */
-  size?: 'sm' | 'md' | 'lg' | 'wide' | 'split'
+  present?: 'dialog' | 'sheet'
+  /** Dialog width: `wide` for a wide form or a viewer. Default `md`. */
+  size?: 'sm' | 'md' | 'lg' | 'wide'
+  /** The dialog is the wizard panel for a `WizardDialog` body, as `DialogContent split` (a dialog only). */
+  split?: boolean
   render: (props: P, api: OverlayApi) => ReactNode
 }
 
@@ -92,7 +94,7 @@ export function overlayStoreOf(registry: object): OverlayStore {
  * @example
  * export const OVERLAYS = defineOverlays({
  *   'user:edit': { title: 'Edit user', render: (p: { id: string }) => <UserForm id={p.id} /> },
- *   'logs:filter': { title: 'Filter logs', as: 'sheet', render: () => <LogFilters /> },
+ *   'logs:filter': { title: 'Filter logs', present: 'sheet', render: () => <LogFilters /> },
  * })
  * OVERLAYS.open('user:edit', { id: '42' })
  * OVERLAYS.open('user:delete', { id: '42' }) // compile error: unknown key

@@ -5,7 +5,6 @@
 import { describe, expect, test } from 'bun:test'
 import {
   blockFoldKey,
-  blockMobile,
   blockPlacement,
   blockRail,
   blockVisibleCount,
@@ -38,20 +37,11 @@ describe('block defaults', () => {
     expect(blockRail(progressBlock)).toBe('ring')
     expect(blockRail({ ...progressBlock, rail: 'hidden' })).toBe('hidden')
     expect(blockRail(customBlock)).toBe('hidden')
-    // v3: the custom block's mobile pair names it on the collapsed rail too.
-    expect(blockRail({ ...customBlock, mobile: { label: 'Tree', icon } })).toBe('icon')
-    expect(blockRail({ ...customBlock, mobile: { label: 'Tree', icon }, rail: 'hidden' })).toBe(
+    // The custom block's `collapsed` pair names it on the collapsed rail.
+    expect(blockRail({ ...customBlock, collapsed: { label: 'Tree', icon } })).toBe('icon')
+    expect(blockRail({ ...customBlock, collapsed: { label: 'Tree', icon }, rail: 'hidden' })).toBe(
       'hidden',
     )
-  })
-
-  test('mobile: a list is reachable from More by default, progress and custom are not', () => {
-    expect(blockMobile(listBlock)).toBe('more')
-    expect(blockMobile({ ...listBlock, mobile: 'hidden' })).toBe('hidden')
-    expect(blockMobile(progressBlock)).toBe('hidden')
-    expect(blockMobile({ ...progressBlock, mobile: 'more' })).toBe('more')
-    expect(blockMobile(customBlock)).toBe('hidden')
-    expect(blockMobile({ ...customBlock, mobile: { label: 'Tree', icon } })).toBe('more')
   })
 
   test('visible count honours max, and a max past the count changes nothing', () => {

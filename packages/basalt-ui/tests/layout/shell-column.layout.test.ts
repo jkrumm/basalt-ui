@@ -2,10 +2,10 @@
  * The section column and the top layout in a real browser, on the shell-frame scenario:
  *
  * - a column item's page opens its item's column between the rail and the surface: 224 wide from
- *   `md` up, beside a 240 / 64 rail, and 0 on a phone, where the tab bar holds the nav;
+ *   `md` up, beside a 240 / 64 rail, and 0 on a phone, where the section bar holds the nav;
  * - the column's footer sits at its foot, and nothing overflows sideways;
  * - the top layout has no rail column: the surface starts at the window's edge (less the panel
- *   inset), the header carries the nav row from `md` up and the phone keeps its tab bar.
+ *   inset), the header carries the nav row from `md` up and the phone keeps its section bar.
  */
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
@@ -55,7 +55,7 @@ async function boxesOf(p: LayoutPage) {
       surface: box('[data-slot="shell-surface"]'),
       header: box('[data-slot="shell-header"]'),
       topNav: box('[data-slot="shell-top-nav"]'),
-      tabBar: box('[data-slot="shell-tab-bar"]'),
+      phoneBar: box('[data-slot="shell-phone-bar"]'),
       docX: document.documentElement.scrollWidth - window.innerWidth,
       viewport: window.innerWidth,
       height: window.innerHeight,
@@ -85,7 +85,7 @@ layout('section column — real layout', () => {
         // The column sits under the header strip, as the surface does.
         expect(b.column?.top ?? 0).toBeCloseTo(b.header?.bottom ?? -1, 0)
       } else {
-        expect(b.tabBar).not.toBeNull()
+        expect(b.phoneBar).not.toBeNull()
       }
     })
   }
@@ -107,11 +107,11 @@ layout('top layout — real layout', () => {
     })
   }
 
-  test('phone: the tab bar holds the nav and the header row has none', async () => {
+  test('phone: the section bar holds the nav and the header row has none', async () => {
     const p = await openFixture(specOf('top'), PHONE)
     const b = await boxesOf(p)
     expect(b.docX).toBe(0)
     expect(b.topNav).toBeNull()
-    expect(b.tabBar).not.toBeNull()
+    expect(b.phoneBar).not.toBeNull()
   })
 })

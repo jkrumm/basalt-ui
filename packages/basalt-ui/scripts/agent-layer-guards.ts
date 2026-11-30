@@ -43,7 +43,6 @@ export const NON_EXPORT_NAMES: ReadonlyMap<string, string> = new Map<string, str
   ...['createRouter', 'ScriptOnce', 'ClientOnly', 'RouterContext', 'Register'].map(
     (name): [string, string] => [name, '@tanstack/react-router'],
   ),
-  ['useHotkey', '@tanstack/react-hotkeys (optional peer)'],
   ['useChat', '@ai-sdk/react (the AI SDK hook the import-boundary form constrains)'],
   ['useReducedMotionConfig', 'motion/react (src/motion/index.ts imports it)'],
   ['useReducedMotion', 'motion/react (re-exported from framer-motion)'],

@@ -3,7 +3,7 @@
  * ones happy-dom cannot see: every target a thumb can hit is at least 44x44, the drawer rests at a
  * short snap in the bottom half of the screen and a tall one at most 85 % of it, a drag moves it
  * between them and closes it, its list scrolls at the tall snap and hands the gesture back at the top,
- * nothing a reader must reach sits under a home indicator, More's sidebar uses the desktop rail's row
+ * nothing a reader must reach sits under a home indicator, More's moreRail uses the desktop rail's row
  * height and a tap on any of its links navigates and closes it, search
  * is in thumb reach and a focused text field is never under the bar. Each at 390x844 and 430x932.
  *
@@ -34,8 +34,7 @@ const items = (prefix: string, n: number) =>
   Array.from({ length: n }, (_, i) => ({ key: `${prefix}${i}`, label: `${prefix} page ${i + 1}` }))
 
 /** Five sections: four bar slots (one holding a single page) and one behind More. */
-const spec = (phoneNav: 'drawer' | 'default', extra: Partial<FixtureSpec> = {}): FixtureSpec => ({
-  nav: { maxTabs: 5 },
+const spec = (extra: Partial<FixtureSpec> = {}): FixtureSpec => ({
   sections: [
     {
       label: 'Overview',
@@ -55,7 +54,6 @@ const spec = (phoneNav: 'drawer' | 'default', extra: Partial<FixtureSpec> = {}):
     { label: 'Reference', items: items('ref', 16) },
     { label: 'Trials', collapsible: true, items: items('trial', 3) },
   ],
-  phoneNav,
   safeBottom: INSET,
   search: true,
   ...extra,
@@ -124,8 +122,8 @@ async function open(p: LayoutPage, section: string): Promise<void> {
 
 for (const viewport of [PHONE, PHONE_430] as const) {
   suite(`phone nav at ${viewport.width}x${viewport.height}`, () => {
-    test('a nav with no pick is the section bar; every bar target is at least 44x44 and clears the home indicator', async () => {
-      const p = await openFixture(spec('default'), viewport)
+    test('every bar target is at least 44x44 and clears the home indicator', async () => {
+      const p = await openFixture(spec(), viewport)
       await p.waitFor(MORE)
       const found = await targets(p, BAR)
       expect(found.length).toBe(5)
@@ -135,7 +133,7 @@ for (const viewport of [PHONE, PHONE_430] as const) {
 
     for (const section of ['Kit', 'Reference'] as const) {
       test(`opening the ${section} drawer is one motion: the popup never resizes and only rises, and closing only sinks`, async () => {
-        const p = await openFixture(spec('drawer'), viewport, undefined, 'no-preference')
+        const p = await openFixture(spec(), viewport, undefined, 'no-preference')
         await p.waitFor(MORE)
         const opening = await recordFrames(p, SHEET, async () => {
           await p.tap(`${BAR} button[aria-label^="${section}"]`)
@@ -155,7 +153,7 @@ for (const viewport of [PHONE, PHONE_430] as const) {
     }
 
     test("the short snap: the drawer's foot is on the bar, its top in the bottom half, its rows 44 high", async () => {
-      const p = await openFixture(spec('drawer'), viewport)
+      const p = await openFixture(spec(), viewport)
       await open(p, 'Overview')
       const bar = await p.box('bar', BAR)
       const sheet = await p.box('sheet', SHEET)
@@ -179,7 +177,7 @@ for (const viewport of [PHONE, PHONE_430] as const) {
     })
 
     test('a drag up grows the drawer to its tall snap, at most 85 % of the screen, and a drag down shrinks it', async () => {
-      const p = await openFixture(spec('drawer'), viewport)
+      const p = await openFixture(spec(), viewport)
       await open(p, 'Reference')
       const shortTop = await top(p, SHEET)
       const grab = await p.box('grabber', GRABBER)
@@ -195,7 +193,7 @@ for (const viewport of [PHONE, PHONE_430] as const) {
     })
 
     test('at the tall snap the list scrolls inside, its last row ends above the bar, and the top of the list hands the drag back', async () => {
-      const p = await openFixture(spec('drawer'), viewport)
+      const p = await openFixture(spec(), viewport)
       await open(p, 'Reference')
       const grab = await p.box('grabber', GRABBER)
       const x = grab.box.left + grab.box.width / 2
@@ -228,7 +226,7 @@ for (const viewport of [PHONE, PHONE_430] as const) {
     })
 
     test('a drag down from the short snap closes the drawer', async () => {
-      const p = await openFixture(spec('drawer'), viewport)
+      const p = await openFixture(spec(), viewport)
       await open(p, 'Overview')
       const grab = await p.box('grabber', GRABBER)
       await touchDrag(
@@ -242,7 +240,7 @@ for (const viewport of [PHONE, PHONE_430] as const) {
     })
 
     test("another section swaps the drawer's rows and it stays open at the rest the reader chose", async () => {
-      const p = await openFixture(spec('drawer'), viewport)
+      const p = await openFixture(spec(), viewport)
       await open(p, 'Overview')
       await p.tap(`${BAR} button[aria-label^="Kit"]`)
       await p.raw.waitForTimeout(800)
@@ -259,36 +257,36 @@ for (const viewport of [PHONE, PHONE_430] as const) {
     })
 
     test('search is in thumb reach: in the drawer head and at the foot of More, 44 px, over the indicator', async () => {
-      const p = await openFixture(spec('drawer'), viewport)
+      const p = await openFixture(spec(), viewport)
       await open(p, 'Overview')
       const inDrawer = await p.box('search', SEARCH)
       expect(inDrawer.box.top).toBeGreaterThanOrEqual(viewport.height / 2 - 1)
       expect(Math.min(inDrawer.box.width, inDrawer.box.height)).toBeGreaterThanOrEqual(FLOOR - 0.5)
       await p.tap(MORE)
       await p.settle()
-      const inMore = await p.box('search', `${slot('shell-phone-sidebar')} ${SEARCH}`)
+      const inMore = await p.box('search', `${slot('shell-phone-rail')} ${SEARCH}`)
       // A phone zooms out to fit the shifted app's width, so the screen is what the page reports now.
       const screen = await p.raw.evaluate(() => window.innerHeight)
       expect(inMore.box.top).toBeGreaterThanOrEqual(screen / 2)
       expect(inMore.box.bottom).toBeLessThanOrEqual(screen - INSET + 0.5)
       expect(inMore.box.height).toBeGreaterThanOrEqual(FLOOR - 0.5)
-      // The rail's own search row, at the top of the sidebar, is not drawn.
+      // The rail's own search row, at the top of the moreRail, is not drawn.
       const rail = await p.raw.evaluate(
         (sel) => document.querySelector(`${sel} [data-slot="shell-rail-search"]`) !== null,
-        slot('shell-phone-sidebar'),
+        slot('shell-phone-rail'),
       )
       expect(rail).toBe(false)
     })
 
-    test("More: the app slides aside, the sidebar's rows are the desktop rail's and clear the indicator", async () => {
-      const p = await openFixture(spec('drawer'), viewport)
+    test("More: the app slides aside, the moreRail's rows are the desktop rail's and clear the indicator", async () => {
+      const p = await openFixture(spec(), viewport)
       await p.waitFor(MORE)
       await p.tap(MORE)
       await p.settle()
-      const sidebar = await p.box('sidebar', slot('shell-phone-sidebar'))
+      const moreRail = await p.box('moreRail', slot('shell-phone-rail'))
       const shell = await p.box('shell', slot('shell'))
-      expect(shell.box.left).toBeGreaterThanOrEqual(sidebar.box.right - 0.5)
-      const found = await targets(p, slot('shell-phone-sidebar'))
+      expect(shell.box.left).toBeGreaterThanOrEqual(moreRail.box.right - 0.5)
+      const found = await targets(p, slot('shell-phone-rail'))
       expect(found.length).toBeGreaterThan(10)
       // The rail's own row height (32 px), not the touch floor; the search at its foot keeps the floor.
       const rows = found.filter((t) => t.name !== 'Search')
@@ -296,26 +294,25 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       expect(small(found.filter((t) => t.name === 'Search'))).toEqual([])
       // The rail ends (its footer of settings and account last) above the indicator; what is
       // past its scroll viewport's fold is scrolled to, not covered.
-      const rail = await p.box('rail', `${slot('shell-phone-sidebar')} ${slot('shell-rail')}`)
+      const rail = await p.box('rail', `${slot('shell-phone-rail')} ${slot('shell-rail')}`)
       expect(rail.box.bottom).toBeLessThanOrEqual(viewport.height - INSET + 0.5)
     })
 
     test('a tap on a link in More navigates and closes it, the current route included', async () => {
-      const p = await openFixture(spec('drawer'), viewport)
-      const sidebar = slot('shell-phone-sidebar')
+      const p = await openFixture(spec(), viewport)
+      const moreRail = slot('shell-phone-rail')
       const isOpen = (): Promise<boolean> =>
         p.raw.evaluate(
           (sel) =>
             document.querySelector(sel)?.hasAttribute('inert') === false &&
-            document.querySelector('[data-slot="shell"]')?.hasAttribute('data-phone-sidebar') ===
-              true,
-          sidebar,
+            document.querySelector('[data-slot="shell"]')?.hasAttribute('data-phone-rail') === true,
+          moreRail,
         )
       await p.waitFor(MORE)
       await p.tap(MORE)
       await p.settle()
       expect(await isOpen()).toBe(true)
-      await p.tap(`${sidebar} a[href$="/cards"]`)
+      await p.tap(`${moreRail} a[href$="/cards"]`)
       await p.raw.waitForTimeout(800)
       expect((await p.navigations()).at(-1)).toBe('/cards')
       expect(await isOpen()).toBe(false)
@@ -323,13 +320,13 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       await p.tap(MORE)
       await p.settle()
       expect(await isOpen()).toBe(true)
-      await p.tap(`${sidebar} a[href$="/cards"]`)
+      await p.tap(`${moreRail} a[href$="/cards"]`)
       await p.raw.waitForTimeout(800)
       expect(await isOpen()).toBe(false)
     })
 
     test('a focused text field is never under the bar', async () => {
-      const p = await openFixture(spec('drawer', { bodyHeight: 1600, field: true }), viewport)
+      const p = await openFixture(spec({ bodyHeight: 1600, field: true }), viewport)
       await p.waitFor(MORE)
       // The worst place: the field at the very bottom of the scrollport.
       const covered = await p.raw.evaluate(async () => {
@@ -356,8 +353,28 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       expect(covered).toEqual([])
     })
 
+    /** A tap on a destination closes the drawer and the slot it came from takes no focus back: main does. */
+    test('a jump from the drawer hands focus to main, not back to its bar slot', async () => {
+      const p = await openFixture(spec(), viewport)
+      await open(p, 'Kit')
+      await p.tap(`${LIST} a[href$="/kit1"]`)
+      await p.raw.waitForTimeout(800)
+      const focused = await p.raw.evaluate(
+        () => document.activeElement?.closest('[data-slot="shell-main"]') !== null,
+      )
+      expect(focused).toBe(true)
+    })
+
+    test('the bar keeps the 44 px floor at every density', async () => {
+      for (const density of [-3, 0, 3]) {
+        const p = await openFixture(spec({ density }), viewport)
+        await p.waitFor(MORE)
+        expect({ density, small: small(await targets(p, BAR)) }).toEqual({ density, small: [] })
+      }
+    })
+
     test('scrolled to the end, the last content pixel sits above the bar', async () => {
-      const p = await openFixture(spec('drawer', { bodyHeight: 2400 }), viewport)
+      const p = await openFixture(spec({ bodyHeight: 2400 }), viewport)
       await p.waitFor(MORE)
       await p.scrollToEnd()
       await p.settle()

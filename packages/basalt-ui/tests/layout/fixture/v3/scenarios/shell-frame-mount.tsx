@@ -62,8 +62,8 @@ const NAV = defineNav({
       id: 'main',
       label: 'Main',
       items: [
-        { id: 'home', label: 'Overview', link: { to: '/' }, mobile: 'tab' },
-        { id: 'runs', label: 'Runs', link: { to: '/runs' }, mobile: 'tab' },
+        { id: 'home', label: 'Overview', link: { to: '/' } },
+        { id: 'runs', label: 'Runs', link: { to: '/runs' } },
       ],
     },
   ],
@@ -75,12 +75,11 @@ const COLUMN_NAV = defineNav({
       id: 'main',
       label: 'Main',
       items: [
-        { id: 'home', label: 'Overview', link: { to: '/' }, mobile: 'tab' },
+        { id: 'home', label: 'Overview', link: { to: '/' } },
         {
           id: 'files',
           label: 'Files',
           link: { to: '/files/recent' },
-          mobile: 'tab',
           sections: [
             {
               id: 'library',
@@ -209,7 +208,7 @@ function DetailTable({
     mode: { kind: 'client' },
     detail: (row) => <p data-testid="detail-body">{row.name} facts</p>,
     detailTitle: (row) => `${row.name} details`,
-    ...(present !== undefined && { detailPresent: present }),
+    ...(present !== undefined && { detailDefaultPresent: present }),
   })
   return <DataTable table={table} />
 }
@@ -374,8 +373,6 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
   if (!RESET.isConnected) document.head.append(RESET)
   const options = (spec as ShellFrameSpec).shellFrame ?? {}
   localStorage.clear()
-  // These frames pin the tab bar's own geometry (the opt-out); the section bar is `shell-phone-nav.layout.test.ts`.
-  document.documentElement.setAttribute('data-phone-nav', 'tabs')
   if (options.present !== undefined) {
     // A bare `Peek`'s kind and the detail table's own.
     for (const kind of ['record', 'shell-frame-runs']) {

@@ -179,7 +179,7 @@ export function ListPage({
     phone: 'cards',
     detail: (p) => <PartRecord key={p.id} part={p} onSave={onSave} />,
     detailTitle: (p) => p.name,
-    detailPresent: 'corner',
+    detailDefaultPresent: 'corner',
     empty: { cause: 'No part matches this view. Clear its filters or open All rows.' },
     layouts: ['table', 'board', 'gallery'],
     views: { store: viewStore },

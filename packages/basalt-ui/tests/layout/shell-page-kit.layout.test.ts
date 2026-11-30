@@ -16,9 +16,7 @@ const ready = await initLayoutSuite()
 afterAll(closeLayoutSuite)
 
 const specOf = (w37: NonNullable<FixtureSpec['w37']>): FixtureSpec => ({
-  sections: [
-    { label: 'Main', items: [{ key: 'a', label: 'Overview', mobile: 'tab', active: true }] },
-  ],
+  sections: [{ label: 'Main', items: [{ key: 'a', label: 'Overview', active: true }] }],
   w37,
 })
 

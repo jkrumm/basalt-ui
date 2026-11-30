@@ -20,7 +20,7 @@ export function PaletteSheet({
   children: ReactNode
 }): ReactElement {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} placement="bottom">
+    <Sheet open={open} onOpenChange={onOpenChange} present="bottom">
       <SheetContent
         title={PALETTE_TEXT.search}
         initialFocus={() =>

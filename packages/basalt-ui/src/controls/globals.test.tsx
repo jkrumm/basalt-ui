@@ -33,7 +33,7 @@ const NAV = defineNav({
     {
       id: 'main',
       label: 'Main',
-      items: [{ id: 'home', label: 'Overview', link: { to: '/p' }, mobile: 'tab' }],
+      items: [{ id: 'home', label: 'Overview', link: { to: '/p' } }],
     },
   ],
 })

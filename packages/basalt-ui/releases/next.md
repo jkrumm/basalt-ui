@@ -25,7 +25,7 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 
 ### Shell and pages
 
-- One `defineNav` declaration drives the rail, the phone tab bar, the breadcrumb and the command palette.
+- One `defineNav` declaration drives the rail, the phone section bar, the breadcrumb and the command palette.
 - Pages, split views, settings layouts, a page aside, a resizable record dock and peek panels ship as parts, each with its loading, empty and error state.
 - Commands and shortcuts are declared once with `defineCommands`.
 

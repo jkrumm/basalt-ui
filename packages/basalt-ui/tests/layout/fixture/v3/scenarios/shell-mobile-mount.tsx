@@ -1,6 +1,6 @@
 /**
  * The shell-mobile scenario's browser half: `AppShell` under a memory router, its nav built from a
- * `FixtureSpec` (`sections`, `nav`, `icons`, `density`, `bodyHeight`). `shell-mobile.ts` loads it on
+ * `FixtureSpec` (`sections`, `icons`, `density`, `bodyHeight`). `shell-mobile.ts` loads it on
  * mount. The spec describes a nav SHAPE; the rendering is `AppShell`'s, unmodified.
  */
 import '../../tailwind-layers.css'
@@ -114,9 +114,6 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
   if (!RESET.isConnected) document.head.append(RESET)
   localStorage.clear()
   const html = document.documentElement
-  const phoneNav = spec.phoneNav ?? 'tabs'
-  if (phoneNav === 'default') html.removeAttribute('data-phone-nav')
-  else html.setAttribute('data-phone-nav', phoneNav)
   if (spec.safeBottom === undefined) html.style.removeProperty('--basalt-shell-safe-bottom')
   else html.style.setProperty('--basalt-shell-safe-bottom', `${spec.safeBottom}px`)
   const step = densityStep(spec.density)
@@ -128,11 +125,8 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
     sections: spec.sections.map((section) => ({
       id: slug(section.label),
       label: section.label,
-      ...(icons && section.tab === true && { icon: Glyph }),
-      ...(section.tab === true && { mobile: { tab: true } }),
       items: section.items.map((item) => toItem(item, icons)),
     })),
-    mobile: { ...spec.nav },
   })
 
   const badges: Record<string, { count: number }> = {}

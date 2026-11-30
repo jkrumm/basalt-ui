@@ -237,7 +237,7 @@ export function NewOrderDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         data-shot="new-order"
-        size="split"
+        split
         title="New purchase order"
         description="Three steps: supplier, line and delivery, then a review."
       >

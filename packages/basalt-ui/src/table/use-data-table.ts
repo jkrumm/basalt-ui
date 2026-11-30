@@ -204,8 +204,8 @@ export type TableModel<T> = {
    * replaces the one the entry was shown in, so the entry is hidden there and shown again here.
    */
   setHost(host: DetailHost | undefined, kind: string): void
-  /** How a record opens until the reader picks another (`detailPresent`). */
-  detailPresent: 'peek' | 'window' | 'page' | 'drawer' | 'corner' | undefined
+  /** How a record opens until the reader picks another (`detailDefaultPresent`). */
+  detailDefaultPresent: 'peek' | 'window' | 'page' | 'drawer' | 'corner' | undefined
   /** Asks before a row switch or a close drops unsaved edits in the table's own record panel. */
   leaveGuard: LeaveGuard
   /** The body of a shown entry over the rows of now, so an edit saved in it shows in place. */
@@ -921,7 +921,7 @@ export function useDataTable<
     id: options.id,
     rowIds: rowOrder,
     label: options.label,
-    detailPresent: options.detailPresent,
+    detailDefaultPresent: options.detailDefaultPresent,
     leaveGuard,
     bodyOf(entry, box) {
       const id = shownRows.get(entry)

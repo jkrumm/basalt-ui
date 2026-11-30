@@ -224,6 +224,26 @@
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
       "since": "next"
+    },
+    {
+      "id": "page-overlay-present",
+      "kind": "rewrite",
+      "from": "defineOverlays spec as: 'dialog' | 'sheet', size: 'split'",
+      "to": "present: 'dialog' | 'sheet', split: true",
+      "profiles": ["parts", "app"],
+      "verify": "tsc on the registry",
+      "example": {
+        "before": "'logs:filter': { title: 'Filter', as: 'sheet', render }\n'order:new': { title: 'New order', size: 'split', render }",
+        "after": "'logs:filter': { title: 'Filter', present: 'sheet', render }\n'order:new': { title: 'New order', split: true, render }"
+      }
+    },
+    {
+      "id": "page-aside-mobile",
+      "kind": "removed-prop",
+      "from": "PageAside mobile",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "delete it: no code read it, and a phone always gets the sheet"
     }
   ],
   "tokens": {

@@ -77,7 +77,6 @@ function toItem(item: ItemSpec, icons: boolean): AnyNavItem {
     ...(item.short !== undefined && { short: item.short }),
     ...(icons && { icon: Glyph }),
     link: { to: `/${item.key}` },
-    mobile: item.mobile ?? 'more',
     ...(item.children !== undefined && {
       children: item.children.map((child) => ({
         id: child.key,
@@ -120,9 +119,8 @@ function globalActions(count: number): GlobalAction[] {
     icon: Glyph,
     onClick: noop,
     // A consumer's cluster: the first action never yields, the rest yield by tier and leave the
-    // phone bar for the tab bar's More.
+    // phone bar for the section bar's More.
     priority: Math.min(i + 1, 3),
-    ...(i > 0 && { mobile: 'more' as const }),
   }))
 }
 

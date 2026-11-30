@@ -6,10 +6,10 @@ import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import type { Mock } from 'bun:test'
 import { badgeTone, isLit, rollupBadges } from './badges'
 import type { CoreBlock } from './block-model'
-import { projectMobileNav } from './mobile-projection'
-import type { PhoneRow } from './mobile-projection'
+import { phoneGroups } from './phone-groups'
+import type { PhoneRow } from './phone-groups'
 import { createNavRuntimeDouble } from './nav-runtime'
-import { createProjector, projectRail } from './projector'
+import { createRailProjector, projectRail } from './projector'
 import type { RailRow } from './projector'
 import type { BadgeMap, CoreNavConfig, CoreNavItem, CoreNavSection } from './types'
 
@@ -121,12 +121,12 @@ describe('projectRail', () => {
         ],
       },
       { kind: 'progress', id: 'quota', label: 'Quota', value: 0.7 },
-      { kind: 'custom', id: 'tree', mobile: { label: 'Library', icon: () => null } },
+      { kind: 'custom', id: 'tree', collapsed: { label: 'Library', icon: () => null } },
     ]
     const rail = projectRail({ nav: NAV, state: NO_STATE, blocks })
-    expect(rail.blocks.nav.map((b) => [b.id, b.rail, b.mobile, b.visibleCount])).toEqual([
-      ['awaiting', 'dot', 'more', 1],
-      ['tree', 'icon', 'more', undefined],
+    expect(rail.blocks.nav.map((b) => [b.id, b.rail, b.visibleCount])).toEqual([
+      ['awaiting', 'dot', 1],
+      ['tree', 'icon', undefined],
     ])
     expect(rail.blocks.bottom.map((b) => [b.id, b.rail, b.foldKey])).toEqual([
       ['quota', 'ring', 'sidebar-block:quota'],
@@ -134,7 +134,7 @@ describe('projectRail', () => {
   })
 })
 
-describe('createProjector: the attention assertion', () => {
+describe('createRailProjector: the attention assertion', () => {
   let warn: Mock<typeof console.warn>
   const warnings = (): string[] => warn.mock.calls.map((args) => args.map(String).join(' '))
   beforeEach(() => {
@@ -151,22 +151,20 @@ describe('createProjector: the attention assertion', () => {
   }
 
   test('two attention badges lit raise the dev assertion once; the rollup shows one warn color', () => {
-    const project = createProjector()
+    const project = createRailProjector()
     const first = project({ nav: NAV, state: NO_STATE, badges: twoLit })
     project({ nav: NAV, state: NO_STATE, badges: twoLit })
     project({ nav: NAV, state: NO_STATE, badges: { ...twoLit } })
     expect(warnings()).toHaveLength(1)
     expect(warnings()[0]).toContain('"finance", "jobs"')
-    expect(first.rail.sections[0]?.rollup).toEqual({ count: 3, attention: true })
-    expect(first.rail.sections[0]?.tone).toBe('warn')
-    const tones = new Set(
-      first.rail.sections.flatMap((s) => [s.tone, ...s.rows.map((r) => r.tone)]),
-    )
+    expect(first.sections[0]?.rollup).toEqual({ count: 3, attention: true })
+    expect(first.sections[0]?.tone).toBe('warn')
+    const tones = new Set(first.sections.flatMap((s) => [s.tone, ...s.rows.map((r) => r.tone)]))
     expect([...tones].toSorted()).toEqual(['neutral', 'warn'])
   })
 
   test('one lit attention badge, or two where one is unlit, raises nothing', () => {
-    const project = createProjector()
+    const project = createRailProjector()
     project({ nav: NAV, state: NO_STATE, badges: { finance: { count: 3, attention: true } } })
     project({
       nav: NAV,
@@ -178,7 +176,7 @@ describe('createProjector: the attention assertion', () => {
 
   test('each projector asserts on its own, and production is silent', () => {
     const calls: string[][] = []
-    createProjector({ onAttentionConflict: (ids) => calls.push([...ids]) })({
+    createRailProjector({ onAttentionConflict: (ids) => calls.push([...ids]) })({
       nav: NAV,
       state: NO_STATE,
       badges: twoLit,
@@ -188,7 +186,7 @@ describe('createProjector: the attention assertion', () => {
     const env = process.env.NODE_ENV
     process.env.NODE_ENV = 'production'
     try {
-      createProjector()({ nav: NAV, state: NO_STATE, badges: twoLit })
+      createRailProjector()({ nav: NAV, state: NO_STATE, badges: twoLit })
     } finally {
       if (env === undefined) delete process.env.NODE_ENV
       else process.env.NODE_ENV = env
@@ -196,11 +194,12 @@ describe('createProjector: the attention assertion', () => {
     expect(warnings()).toHaveLength(0)
   })
 
-  test('the projection is the rail and the phone of one input', () => {
+  test('the rail and the phone agree on the one active destination', () => {
     const runtime = createNavRuntimeDouble(NAV, 'jobs')
-    const { rail, phone } = createProjector()({ nav: runtime.nav, state: runtime.getState() })
-    expect(rail.sections[0]?.rows[2]?.active).toBe(true)
-    expect(phone.slots.filter((s) => s.active)).toHaveLength(1)
+    const input = { nav: runtime.nav, state: runtime.getState() }
+    expect(createRailProjector()(input).sections[0]?.rows[2]?.active).toBe(true)
+    const rows = phoneGroups(input).flatMap((group) => [...walkRows(group.rows)])
+    expect(rows.filter((row) => row.active).map((row) => row.id)).toEqual(['jobs'])
   })
 })
 
@@ -218,8 +217,6 @@ function mulberry32(seed: number): () => number {
 }
 
 type Rng = () => number
-const pick = <T>(rng: Rng, xs: readonly T[]): T => xs[Math.floor(rng() * xs.length)]!
-const MOBILE = ['tab', 'tab', 'more', 'hidden', true, false] as const
 
 function genNav(rng: Rng): { nav: CoreNavConfig; ids: string[] } {
   let counter = 0
@@ -234,7 +231,7 @@ function genNav(rng: Rng): { nav: CoreNavConfig; ids: string[] } {
     return {
       id,
       label: id,
-      ...(rng() < 0.6 && { mobile: pick(rng, MOBILE) }),
+      ...(rng() < 0.2 && { mobile: false as const }),
       ...(rng() < 0.1 && { disabled: true }),
       ...(children && { children }),
     }
@@ -243,7 +240,7 @@ function genNav(rng: Rng): { nav: CoreNavConfig; ids: string[] } {
     Array.from({ length: 1 + Math.floor(rng() * 5) }, () => genItem(0))
   const sections: CoreNavSection[] = Array.from({ length: 1 + Math.floor(rng() * 4) }, (_, i) => {
     const roll = rng()
-    const mobile = roll < 0.15 ? false : roll < 0.4 ? { tab: true as const } : undefined
+    const mobile = roll < 0.15 ? false : roll < 0.4 ? { label: `Slot ${i}` } : undefined
     return {
       id: `s${i}`,
       label: `S${i}`,
@@ -254,15 +251,6 @@ function genNav(rng: Rng): { nav: CoreNavConfig; ids: string[] } {
   const nav: CoreNavConfig = {
     sections,
     ...(rng() < 0.4 && { pinned: genItems() }),
-    ...(rng() < 0.5 && {
-      mobile: { maxTabs: 1 + Math.floor(rng() * 6), menuMax: 1 + Math.floor(rng() * 14) },
-    }),
-  }
-  if (rng() < 0.2) {
-    const tabs = Array.from({ length: Math.floor(rng() * 6) }, () =>
-      rng() < 0.7 ? pick(rng, ids) : pick(rng, sections).id,
-    )
-    nav.mobile = { ...nav.mobile, tabs }
   }
   return { nav, ids }
 }
@@ -282,82 +270,49 @@ function* walkRail(rows: readonly RailRow[]): Generator<RailRow> {
 }
 
 describe('property: generated nav and coverage', () => {
-  test('at most one phone slot and at most one phone row is current; never two aria-current', () => {
-    const warn = spyOn(console, 'warn').mockImplementation(() => {})
-    try {
-      for (let seed = 1; seed <= 400; seed++) {
-        const rng = mulberry32(seed)
-        const { nav, ids } = genNav(rng)
-        for (const activeId of [undefined, ...ids]) {
-          const phone = projectMobileNav({ nav, state: { activeId, ancestorIds: new Set() } })
-          const activeSlots = phone.slots.filter((slot) => slot.active)
-          expect({ seed, activeId, slots: activeSlots.length <= 1 }).toEqual({
-            seed,
-            activeId,
-            slots: true,
-          })
+  test('at most one phone row and exactly the active rail row is current; never two aria-current', () => {
+    for (let seed = 1; seed <= 400; seed++) {
+      const rng = mulberry32(seed)
+      const { nav, ids } = genNav(rng)
+      for (const activeId of [undefined, ...ids]) {
+        const state = { activeId, ancestorIds: new Set<string>() }
+        const current = phoneGroups({ nav, state })
+          .flatMap((group) => [...walkRows(group.rows)])
+          .filter((row) => row.active)
+          .map((row) => row.id)
+        expect({ seed, activeId, current: current.length <= 1 }).toEqual({
+          seed,
+          activeId,
+          current: true,
+        })
+        if (current.length === 1) expect(current[0]).toBe(activeId)
 
-          // Rows are what carry aria-current inside a surface; a link slot's row is the slot itself.
-          const currentRows = phone.slots.flatMap((slot) =>
-            slot.kind === 'link'
-              ? slot.active
-                ? [slot.row.id]
-                : []
-              : slot.groups
-                  .flatMap((g) => [...walkRows(g.rows)])
-                  .filter((row) => row.active)
-                  .map((row) => row.id),
-          )
-          expect({ seed, activeId, currentRows: currentRows.length <= 1 }).toEqual({
-            seed,
-            activeId,
-            currentRows: true,
-          })
-          // The current row, if any, is the active item, and only a slot covering it is lit.
-          if (currentRows.length === 1) {
-            expect(currentRows[0]).toBe(activeId)
-            expect(activeSlots).toHaveLength(1)
-          }
-
-          const rail = projectRail({ nav, state: { activeId, ancestorIds: new Set() } })
-          const railActive = [
-            ...rail.sections.flatMap((s) => [...walkRail(s.rows)]),
-            ...walkRail(rail.pinned),
-          ].filter((r) => r.active)
-          expect(railActive.length).toBe(activeId === undefined ? 0 : 1)
-        }
+        const rail = projectRail({ nav, state })
+        const railActive = [
+          ...rail.sections.flatMap((s) => [...walkRail(s.rows)]),
+          ...walkRail(rail.pinned),
+        ].filter((r) => r.active)
+        expect(railActive.length).toBe(activeId === undefined ? 0 : 1)
       }
-    } finally {
-      warn.mockRestore()
     }
   })
 
-  test('every visible destination stays reachable: a slot or a More row covers it', () => {
-    const warn = spyOn(console, 'warn').mockImplementation(() => {})
-    try {
-      for (let seed = 1; seed <= 200; seed++) {
-        const { nav } = genNav(mulberry32(seed))
-        if (nav.mobile?.tabs !== undefined) continue // `tabs` may name nothing and push everything to More
-        const phone = projectMobileNav({ nav, state: NO_STATE })
-        const reached = new Set<string>()
-        for (const slot of phone.slots) {
-          if (slot.kind === 'link') reached.add(slot.row.id)
-          else for (const g of slot.groups) for (const row of walkRows(g.rows)) reached.add(row.id)
+  test('every visible destination is a phone row exactly once, a hidden one never', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const { nav } = genNav(mulberry32(seed))
+      const reached = phoneGroups({ nav, state: NO_STATE })
+        .flatMap((group) => [...walkRows(group.rows)])
+        .map((row) => row.id)
+      const visible: string[] = []
+      const visit = (items: readonly CoreNavItem[]): void => {
+        for (const it of items) {
+          if (it.mobile !== false) visible.push(it.id)
+          visit(it.children ?? [])
         }
-        const visible: string[] = []
-        const visit = (items: readonly CoreNavItem[]): void => {
-          for (const it of items) {
-            if (it.mobile !== 'hidden' && it.mobile !== false) visible.push(it.id)
-            visit(it.children ?? [])
-          }
-        }
-        for (const s of nav.sections) if (s.mobile !== false) visit(s.items)
-        visit(nav.pinned ?? [])
-        for (const id of visible)
-          expect({ seed, id, reached: reached.has(id) }).toEqual({ seed, id, reached: true })
       }
-    } finally {
-      warn.mockRestore()
+      for (const s of nav.sections) if (s.mobile !== false) visit(s.items)
+      visit(nav.pinned ?? [])
+      expect({ seed, ids: reached.toSorted() }).toEqual({ seed, ids: visible.toSorted() })
     }
   })
 })

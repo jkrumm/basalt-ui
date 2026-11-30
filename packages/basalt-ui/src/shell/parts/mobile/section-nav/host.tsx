@@ -1,27 +1,47 @@
 /**
- * What the section bar's parts share: their props (the tab bar's plus the shell's brand and search, which
- * the rail behind More draws), the projection input read from the runtime, and the link a one-item
- * section slot renders.
+ * What the section bar's parts share: their props, the projection input read from the runtime, and
+ * the link a one-item section slot renders.
  */
 import { NavRowMenu } from '../../nav-row-menu'
 import { useRouter } from '@tanstack/react-router'
 import { useSyncExternalStore } from 'react'
 import type { MouseEvent, ReactElement, ReactNode } from 'react'
 import { navAnchor } from '../../../../router/nav/anchor'
-import type { ShellBrand } from '../../../contract'
-import type { PhoneProjectionInput, PhoneRow } from '../../../core/mobile-projection'
-import type { NavState } from '../../../core/nav-runtime'
+import type {
+  Account,
+  GlobalAction,
+  RailBlock,
+  SettingsConfig,
+  ShellBrand,
+  WorkspaceSwitcher,
+} from '../../../contract'
+import type { PhoneProjectionInput, PhoneRow } from '../../../core/phone-groups'
+import type { NavRuntime, NavState } from '../../../core/nav-runtime'
 import type { BadgeMap } from '../../../core/types'
 import { retap } from '../retap'
-import type { TabBarProps } from '../tab-bar'
 
-export type VariantProps = TabBarProps & {
+/**
+ * The props the frame mounts the phone nav with.
+ *
+ * - `runtime`: the nav declaration and the active state; the bar never reads a router for either.
+ * - `badges`: counts and dots by item id; a section slot shows their sum.
+ * - `blocks`, `settings`, `account`, `workspace`: drawn by the rail behind More.
+ * - `globalActions`: accepted for the frame's contract; the header owns them on the phone.
+ */
+export type PhoneNavProps = {
+  runtime: NavRuntime
+  badges: BadgeMap | undefined
+  blocks: readonly RailBlock[]
+  globalActions: readonly GlobalAction[]
+  settings: SettingsConfig | undefined
+  account: Account | undefined
+  workspace?: WorkspaceSwitcher | undefined
   brand: ShellBrand
   /** The shell's search: the rail behind More draws its search row from it. */
   search?: { onOpen: () => void } | undefined
 }
 
-export function useNavState(props: VariantProps): NavState {
+export function useNavState(props: PhoneNavProps): NavState {
   return useSyncExternalStore(
     props.runtime.subscribe,
     props.runtime.getState,
@@ -29,7 +49,7 @@ export function useNavState(props: VariantProps): NavState {
   )
 }
 
-export function projectionInput(props: VariantProps, state: NavState): PhoneProjectionInput {
+export function projectionInput(props: PhoneNavProps, state: NavState): PhoneProjectionInput {
   return {
     nav: props.runtime.nav,
     state,
@@ -37,7 +57,7 @@ export function projectionInput(props: VariantProps, state: NavState): PhoneProj
   }
 }
 
-/** A destination slot: the item's own router anchor, with the retap law of the tab bar. */
+/** A destination slot: the item's own router anchor, under the retap law. */
 export function SlotLink({
   row,
   label,

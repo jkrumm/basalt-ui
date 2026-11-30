@@ -38,7 +38,7 @@ afterAll(closeLayoutSuite)
 const runnable =
   ready &&
   LAYOUT_TARGET === 'v3' &&
-  ['shell-header', 'shell-main', 'shell-aside', 'shell-rail', 'shell-tab-bar'].every((name) =>
+  ['shell-header', 'shell-main', 'shell-aside', 'shell-rail', 'shell-phone-bar'].every((name) =>
     providedSlots().has(name),
   )
 const layout = runnable ? describe : describe.skip

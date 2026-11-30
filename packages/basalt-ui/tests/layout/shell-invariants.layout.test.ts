@@ -39,10 +39,10 @@ const SPEC: ShellChromeSpec = {
     {
       label: '',
       items: [
-        { key: 'home', label: 'Home', mobile: 'tab' },
-        { key: 'runs', label: 'Runs', mobile: 'tab' },
-        { key: 'jobs', label: 'Jobs', mobile: 'tab' },
-        { key: 'reports', label: 'Reports', mobile: 'more' },
+        { key: 'home', label: 'Home' },
+        { key: 'runs', label: 'Runs' },
+        { key: 'jobs', label: 'Jobs' },
+        { key: 'reports', label: 'Reports' },
       ],
     },
   ],

@@ -84,7 +84,7 @@ export function HeaderKebab({
     const nodes = rowRef.current?.querySelectorAll<HTMLElement>('[data-item]') ?? []
     const hidden = [...nodes].filter((node) => {
       if (getComputedStyle(node).display !== 'none') return false
-      // Phone-only omissions belong to the tab bar's More, not to this menu.
+      // Phone-only omissions belong to the section bar's More, not to this menu.
       return !(sizeClass === 'compact' && node.dataset['phoneOff'] !== undefined)
     })
     setYielded(hidden.map((node) => node.dataset['item'] ?? ''))

@@ -80,9 +80,9 @@ const HEADER_PAGE: FixtureSpec = {
     {
       label: 'Main',
       items: [
-        { key: 'progress', label: 'Study progress overview', mobile: 'tab', active: true },
-        { key: 'reports', label: 'Reports', mobile: 'tab' },
-        { key: 'settings', label: 'Settings', mobile: 'more' },
+        { key: 'progress', label: 'Study progress overview', active: true },
+        { key: 'reports', label: 'Reports' },
+        { key: 'settings', label: 'Settings' },
       ],
     },
   ],
@@ -508,7 +508,7 @@ describeShell(
      *
      * The footer's rows used to stack FLUSH on the scroll region above them and on each other — the
      * `Stack` wrapping them is `gap={0}`, so with no rule of its own the region had no rhythm at all.
-     * What landed is SPACE, not a seam: `.footer` opens with one `sidebarRegionGap`, and the rows
+     * What landed is SPACE, not a seam: `.footer` opens with one `railRegionGap`, and the rows
      * inside it run on the NAV's own 1px pitch (owner feedback, shutterflow round 3: the sidebar bottom
      * must read as one list — an earlier `stack-sm` gap between Settings and the account row put the
      * footer on a 42px pitch against the nav's 33). A `--basalt-divider` hairline on `.footer` was the obvious alternative and
@@ -546,7 +546,7 @@ describeShell(
         footer,
         { name: 'first footer row', box: first },
         'top',
-        SPACE_STEP.sidebarRegionGap - 0.5,
+        SPACE_STEP.railRegionGap - 0.5,
         'the footer must open with a full region gap — it is the seam between the scrolling nav and ' +
           'the pinned cluster, and with `gap: 0` on the Stack around it there is nothing else to draw it',
         p.viewport,
@@ -568,7 +568,7 @@ describeShell(
      * An overflowing nav column with only the inline inset cut its last row flush against the
      * viewport's bottom edge, which reads as a list that is CLIPPED rather than one that scrolls —
      * the reader has no signal that scrolling would help. `.navViewport`'s `padding-block-end` is the
-     * scroll END-STOP that fixes it, and it is one `sidebarRegionGap`, the same number the column
+     * scroll END-STOP that fixes it, and it is one `railRegionGap`, the same number the column
      * opens with at its other end — and the same height as the mask that fades the viewport's bottom
      * edge, which is why the last row lands FULLY OPAQUE: at the scroll end the end-stop's empty air
      * is what sits in the fade band. This measures that pairing; a mask taller than the end-stop
@@ -631,7 +631,7 @@ describeShell(
         viewport,
         lastRow,
         'bottom',
-        SPACE_STEP.sidebarRegionGap - 0.5,
+        SPACE_STEP.railRegionGap - 0.5,
         'the scroll END-STOP is a full region gap of air under the last row — the same number the ' +
           "column opens with at the other end, so both of the nav region's edges read the same",
         p.viewport,
@@ -671,7 +671,7 @@ describeShell(
      * THE FIRST NAV ROW SITS AT THE SAME y EXPANDED AND IN THE RAIL.
      *
      * Expanded, an unlabelled first section's band is zero-height and contributes only its
-     * `margin-bottom` (`sidebarSectionLabelGap`); the rail's rule zeroed that margin, so the first
+     * `margin-bottom` (`railSectionLabelGap`); the rail's rule zeroed that margin, so the first
      * icon landed flush on the navbar top, a gap higher than the same row expanded. The rail now
      * keeps the FIRST band's margin only — the equal-offset contract, and the non-vacuous half: the
      * offset is asserted to be the token, not merely "the same".
@@ -728,13 +728,13 @@ describeShell(
 
       if (
         Math.abs(expanded - rail) <= 0.5 &&
-        Math.abs(rail - SPACE_STEP.sidebarSectionLabelGap) <= 0.5
+        Math.abs(rail - SPACE_STEP.railSectionLabelGap) <= 0.5
       )
         return
       throw new Error(
         '\nLAYOUT INVARIANT VIOLATED — the first nav row moved when the sidebar collapsed\n\n' +
           `  first row top offset expanded = ${expanded.toFixed(1)}px, rail = ${rail.toFixed(1)}px\n` +
-          `  expected: both = ${SPACE_STEP.sidebarSectionLabelGap}px (sidebarSectionLabelGap)\n`,
+          `  expected: both = ${SPACE_STEP.railSectionLabelGap}px (railSectionLabelGap)\n`,
       )
     })
 
@@ -761,10 +761,10 @@ describeShell(
       const [one, two] = await p.boxes(S('shell-rail-row'))
       if (!one || !two) throw new Error('LAYOUT: expected two nav rows — the fixture is wrong')
       const seam = two.top - one.bottom
-      if (Math.abs(seam - SPACE_STEP.sidebarSectionGap) <= 0.5) return
+      if (Math.abs(seam - SPACE_STEP.railSectionGap) <= 0.5) return
       throw new Error(
         '\nLAYOUT INVARIANT VIOLATED — the gap between two rail sections moved\n\n' +
-          `  seam = ${seam.toFixed(1)}px, expected ${SPACE_STEP.sidebarSectionGap}px (sidebarSectionGap)\n`,
+          `  seam = ${seam.toFixed(1)}px, expected ${SPACE_STEP.railSectionGap}px (railSectionGap)\n`,
       )
     })
 

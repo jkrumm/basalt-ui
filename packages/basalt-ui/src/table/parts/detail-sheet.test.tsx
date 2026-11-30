@@ -98,12 +98,12 @@ describe('detail', () => {
   })
 })
 
-describe('detailPresent without a shell', () => {
-  for (const detailPresent of ['drawer', 'corner'] as const) {
-    test(`${detailPresent} is a sheet that leaves the page live: no scrim, nothing inert`, async () => {
+describe('detailDefaultPresent without a shell', () => {
+  for (const detailDefaultPresent of ['drawer', 'corner'] as const) {
+    test(`${detailDefaultPresent} is a sheet that leaves the page live: no scrim, nothing inert`, async () => {
       render(
         <Subject
-          options={{ detailPresent, detail: (r: Row) => <p>Box of {r.name}</p> } as never}
+          options={{ detailDefaultPresent, detail: (r: Row) => <p>Box of {r.name}</p> } as never}
         />,
       )
       fireEvent.click(row(0))
@@ -139,7 +139,7 @@ describe('an editable record', () => {
   const input = (): HTMLInputElement => screen.getByRole('textbox', { name: 'Name' })
 
   test('another row waits until the reader discards the edits', async () => {
-    render(<Subject options={{ detailPresent: 'drawer', detail } as never} />)
+    render(<Subject options={{ detailDefaultPresent: 'drawer', detail } as never} />)
     fireEvent.click(row(0))
     await settled()
     fireEvent.change(input(), { target: { value: 'Alpha 2' } })
@@ -238,7 +238,7 @@ describe('under a shell', () => {
     region.remove()
   })
 
-  test('detailPresent: drawer opens the record as a drawer on the surface until the reader picks another', async () => {
+  test('detailDefaultPresent: drawer opens the record as a drawer on the surface until the reader picks another', async () => {
     wide()
     const surface = document.createElement('div')
     surface.dataset['slot'] = 'shell-surface'
@@ -253,7 +253,7 @@ describe('under a shell', () => {
             options={
               {
                 id: 'drawer-test',
-                detailPresent: 'drawer',
+                detailDefaultPresent: 'drawer',
                 detail: (r: Row) => <p>Box of {r.name}</p>,
               } as never
             }

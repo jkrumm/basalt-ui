@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PANEL_MAX, PanelHandle, usePanelWidth } from '../core/panel'
+import { SheetToolsContext } from '../core/sheet-tools'
 import { cn } from '../core/cn'
 import { LeaveGuardContext, createLeaveGuard } from '../core/leave-guard'
 import type { LeaveGuard } from '../core/leave-guard'
@@ -290,18 +291,14 @@ function PeekSheet({
   return (
     <Sheet
       open
-      placement="bottom"
+      present="bottom"
       {...(drawer && { modeless: true, snapPoints: ['third', 'full'] as const })}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
     >
-      <SheetContent
-        title={title}
-        tag={tag}
-        footer={footer}
-        data-present={drawer ? 'drawer' : 'sheet'}
-        actions={
+      <SheetToolsContext
+        value={
           <>
             {records !== undefined && <PanelSteps records={records} />}
             {actions !== undefined && <PanelActionBar actions={actions} />}
@@ -317,8 +314,15 @@ function PeekSheet({
           </>
         }
       >
-        {children}
-      </SheetContent>
+        <SheetContent
+          title={title}
+          tag={tag}
+          footer={footer}
+          data-present={drawer ? 'drawer' : 'sheet'}
+        >
+          {children}
+        </SheetContent>
+      </SheetToolsContext>
     </Sheet>
   )
 }

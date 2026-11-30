@@ -3,7 +3,7 @@
  *
  * The screen frame is a `100dvh` grid whose `Main` is the one scrollport, and a paged medium prints
  * only what that box shows: a table of 80 rows came out as 24. In print the frame is a plain block,
- * `Main` unclips and the chrome (rail, header, tab bar, aside) is off. The class strings live here
+ * `Main` unclips and the chrome (rail, header, section bar, aside) is off. The class strings live here
  * so the print rules are one reviewable list; the grid and the parts spread them in.
  */
 import { useEffect } from 'react'
