@@ -36,7 +36,7 @@ Quoted from his voice note of that day (transcribed):
 | Stage             | Rows                                                                                                                             | Starts                                        |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | Review fixes      | `rc-control-fills`, `rc-cursor-truth`, `rc-detail-corner`, `rc-schedule`, `rc-flow-canvas`, `rc-mention-click`, `rc-site-polish` | at once                                       |
-| Foundation review | `rc-foundation-state`, `rc-foundation-router`, `rc-actions`, then `rc-context-menus`                                             | at once                                       |
+| Foundation review | `rc-actions`, then `rc-context-menus`                                                                                            | at once                                       |
 | Tooling           | `rc-agent-first`, `rc-release-notes`                                                                                             | at once                                       |
 | Last look         | `rc-final-review`                                                                                                                | after the fixes and the foundation rows       |
 | Trial 3           | `rc-trial-kit`, `rc-trial-init` and `rc-trial-build` (in the repo `basalt-trial-cbbi-3`), `rc-trial-verdict`                     | after the last look and `rc-agent-first`      |
@@ -47,3 +47,78 @@ else: the way the first port will run. `rc-trial-verdict` adds a plan row per de
 each into the `after` list of `rc-release`.
 
 The plan ends at the release. Consumer ports (rb first, argo once the setup has held there) are the owner's to file.
+
+The two foundation rows of that stage (`rc-foundation-state`, `rc-foundation-router`) were never filed: commit
+b062fa41f did the state work and the pre-release review below took over the router question.
+
+## Pre-release review, 2026-11-29 and 30
+
+Before his sign-off the owner asked for one more deep check of everything "wie Senior-Software-Entwickler für UI
+Libraries". Twenty specialist readings of the code followed on 2026-11-29: sixteen areas, a simplicity and a
+contradictions challenger, and two further angles (the agent install, a port in stages). They made 173 proposals. The
+foundation holds; 39 changes belong before 3.0.0. He read the plan on 2026-11-30 and decided. This section is what
+every row from that review needs; a row's own file holds its brief.
+
+### What was found
+
+1. One prop grammar across 54 primitives; six public names differ.
+2. Types infer end to end on router, controls, forms and queries. Charts were the exception.
+3. The lint layer is done: it caught 1,416 of 1,558 seeded mistakes with 4 false alarms. What costs points on a page
+   that passes it is composition.
+4. Guidance is followed where a type, a lint id or the harness holds it, and rarely elsewhere.
+5. `handle.use()` freezes under the React Compiler. The one large code change.
+6. A break in 3.x could not reach an app: migration rows carry no version.
+7. No command sequence takes a 2.x install to a 3.x one.
+8. Five areas have no user outside this repo: the panel family, live data, the site profile, eject, the testing kit.
+9. Seven sentences in the docs were not true in code.
+
+### The owner's decisions, 2026-11-30
+
+Quoted from his voice note of that day (transcribed; dictation errors corrected).
+
+| #   | Question          | Decided                                                                                                                                                                                     | Row                                       |
+| --- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 1   | Router            | "Router. Yes." TanStack Router is the router; a port goes to the roadmap                                                                                                                    | `rc-contract`                             |
+| 2   | Phone tab bar     | "removed, that's okay"                                                                                                                                                                      | `rc-panels`                               |
+| 3   | Hotkeys           | apps import `useHotkey` from basalt. Open: whether engines an app never imports become dependencies instead of peers ("I thought we shipped the dependencies already")                      | `rc-panels`, `rc-peers`                   |
+| 4   | Query list        | "a lint for the queries would be good": the check ships now                                                                                                                                 | `rc-query-lint`                           |
+| 5   | Lint id cap       | "that's an unnecessary cap, the lint ids, yes"                                                                                                                                              | `rc-query-lint`, `rc-contract`            |
+| 6   | Waivers and seams | yes: a record he reads, no ceiling an agent raises itself; ejects keep theirs                                                                                                               | `rc-escapes`                              |
+| 7   | Card words        | yes: a text slot with no new fact stays empty                                                                                                                                               | `reach-guidance`                          |
+| 8   | Info glyph        | one behaviour: hover, focus and tap                                                                                                                                                         | `rc-fixes`                                |
+| 9   | Unproven surfaces | **no** to an experimental label: "these unproven surfaces we'll also, I think, prove it"                                                                                                    | a site trial, a live page in trial 3      |
+| 10  | Content ruling    | "We should also have a good ruling for markdown only"; his own site moves onto the full site profile, with a custom landing page                                                            | `rc-contract`, the site trial             |
+| 11  | Reach             | build now: the tree, canvas for dense charts, internationalisation (under review), skills for other harnesses. Not now: a tour, a two-way socket, a second accent                           | `reach-tree`, `reach-canvas`, `rc-agents` |
+| 12  | Port procedure    | yes: "a more efficient loop where we don't need so many iterations [...] really helpful, but also kind of flexible"                                                                         | `rc-port-procedure`                       |
+| 13  | Agent layer       | **no** to "Claude Code only": "We also want to support Claude Code, OpenCode, Pi, Codex [...] I don't want this to be a breaking change, so I want this to be thoughtful in the beginning." | `rc-agents`                               |
+
+Also his: "we need to have the most recent TypeScript" (`rc-typescript`); "init and doctor might rather be validating
+than really there for a setup" (`rc-upgrade-door`, Decided 5 above); he runs the screen reader pass himself at the
+gate; a ported route's old copy is deleted in the step that ports it.
+
+### Order
+
+| Stage          | Rows                                                                                                                                                                                                                                | Starts                                         |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| At once        | `rc-migrate-since`, `rc-cuts`, `rc-peers`, `rc-escapes`, `rc-panels`, `rc-fixes`, `rc-upgrade-door`, `rc-query-lint`, `rc-typescript`, `rc-port-procedure`                                                                          | at once                                        |
+| Behind one row | `rc-names` (after `rc-panels`), `rc-contract` (after `rc-cuts`), `rc-agents` (after `rc-upgrade-door`), `rc-table-names` (after `reach-table-types`), `reach-tree` (after `rc-context-menus`), `reach-canvas` (after `reach-focus`) | when that row has shipped                      |
+| The rename     | `rc-use`, then `reach-guidance`                                                                                                                                                                                                     | after `reach-controls` and `reach-table-types` |
+| Last look      | `rc-final-review`                                                                                                                                                                                                                   | after all of the above                         |
+| Trials         | trial 3 (the app) and the site trial (`basalt-trial-site-1`), one verdict                                                                                                                                                           | after the last look                            |
+| Release        | `rc-release`, the owner's gate                                                                                                                                                                                                      | after the verdict                              |
+
+### What blocks the release
+
+- `rc-migrate-since` fails its acceptance: a 3.x break does not reach an app through the packed CLI.
+- The compiled fixture of `rc-use` shows a state handle that does not update.
+- The packed build fails on the TypeScript versions `rc-typescript` names.
+- The upgrade rehearsal cannot get a copy of rb from its 2.x install to a 3.x one by the playbook's commands.
+- Either trial or the last look ends with an open P1.
+
+### Deferred, and what brings it back
+
+A second router adapter (rollhook's port); the lint id split (before the second port); a census file of what a port
+leaves (a verdict that pasted lint statistics could not answer); a lint form for a list that ignores its chart's focus
+(the Console's or argo's port); a test seed written by `init` (rb's first component test); a reason on a disabled
+control and a second panel beside the aside (shutterflow's port); a tour, a two-way socket, a second accent (an app
+that asks).

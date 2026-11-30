@@ -1,0 +1,13 @@
+{
+  "why": "The pre-release review of 2026-11-29 (twenty specialist readings of the code against the owner's bar; summary and his decisions of 2026-11-30 in docs/v3/issues/rc/README.md, section Pre-release review). Every file and line below was read on 2026-11-29 or 30 and is a lead: other rows have merged since, so check each against master first and say in the PR what you found already done. The package is proven on TypeScript 6.0.3 only (devDependency ^6.0.3; declarations emitted by tsc 6; scripts/pack-consumers.sh checks a consumer on the same version). TypeScript 7.0.2 is latest on npm since July; argo and shutterflow check types on 7.0.2, rb on 5.9.3. Nobody has looked whether the shipped .d.ts passes on either. The owner, 2026-11-30: \"we need to have the most recent TypeScript\".",
+  "what": "The root package.json and packages/basalt-ui/package.json, tsconfig files, the build (tsup and the tsc declaration step), scripts/pack-test.sh and scripts/pack-consumers.sh, the init templates that write a consumer's TypeScript version and tsconfig, tools that use the TypeScript API (ts-morph users, astro check, attw, publint), CI.",
+  "change": "Read the TypeScript 7.0 announcement and the installed packages first, never memory: 7.0 ships no JavaScript API, and its announcement describes running the API-compatible 6 beside it under an alias for tools that need one. Decided: (1) Type checking of the repo runs on TypeScript 7 (bun run typecheck, CI). (2) A tool that needs the JavaScript API keeps TypeScript 6 under the alias; emit of the declarations moves to 7 if it emits the same files, else stays on 6 with stableTypeOrdering on, and the PR says which and why. (3) What init writes for a new app is TypeScript 7. (4) pack-test checks the packed dist as a consumer on 7.0.2 and on 5.9.3; if 5.9.3 cannot pass without weakening types, drop it, state 6 as the floor in the notes and say so in the PR. (5) The release notes draft (packages/basalt-ui/releases/next.md) names the TypeScript floor.",
+  "acceptance": [
+    "bun run typecheck runs on TypeScript 7 and is green; the PR reports the time before and after",
+    "pack-test checks the packed dist on 7.0.2 (and on 5.9.3 or names the floor)",
+    "A new app from init has TypeScript 7 and passes its check",
+    "make check passes"
+  ],
+  "out_of_scope": "Replacing tsup. TypeScript 7.1 beta.",
+  "commits": "Conventional, empty scope, header at most 80 characters, packages/basalt-ui/** in its own commits. Never feat!: and no BREAKING CHANGE footer (docs/release.md). A changed or removed export, prop, rule id, peer range or CLI flag gets its row in packages/basalt-ui/migrations/areas and regenerates the docs in the same PR. Never edit CHANGELOG.md."
+}

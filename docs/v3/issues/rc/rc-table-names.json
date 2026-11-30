@@ -1,0 +1,12 @@
+{
+  "why": "The pre-release review of 2026-11-29 (twenty specialist readings of the code against the owner's bar; summary and his decisions of 2026-11-30 in docs/v3/issues/rc/README.md, section Pre-release review). Every file and line below was read on 2026-11-29 or 30 and is a lead: other rows have merged since, so check each against master first and say in the PR what you found already done. Four table names differ from the grammar the other 54 primitives share, two options are unchecked against their field, and a table writes the URL on its own. These rode reach-table-types in the review's plan; that Issue was already running, so they are this row.",
+  "what": "packages/basalt-ui/src/table (contract.ts, core/kinds.tsx, parts/views.tsx), the PageFilter part, the three apps, docs and skills, migrations.",
+  "change": "(1) The table's look prop becomes variant, as on every other part. (2) A column's help becomes info, the word the card frame uses. (3) PageFilter field becomes state, the word every other handle prop uses. (4) c.status and c.select take options typed from the field: an option that is not a value of the field is a type error (src/table/core/kinds.tsx:367 at review time). (5) virtual is typed as what the table calls on it. (6) A table without a bound view keeps its view in memory and stops writing ?view= through window.history.replaceState (src/table/parts/views.tsx:65-77): the URL has one writer, the router. Migration rows for each.",
+  "acceptance": [
+    "A type test fails on a status option outside the field's values",
+    "A layout or unit test shows an unbound table leaves the URL alone and a bound one writes through the router",
+    "The three apps and the docs use the new names; make check passes"
+  ],
+  "out_of_scope": "Anything reach-table-types owns (column ids in the type, headers, groups, cell tone).",
+  "commits": "Conventional, empty scope, header at most 80 characters, packages/basalt-ui/** in its own commits. Never feat!: and no BREAKING CHANGE footer (docs/release.md). A changed or removed export, prop, rule id, peer range or CLI flag gets its row in packages/basalt-ui/migrations/areas and regenerates the docs in the same PR. Never edit CHANGELOG.md."
+}
