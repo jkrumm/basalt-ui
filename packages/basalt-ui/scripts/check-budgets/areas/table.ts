@@ -130,13 +130,21 @@ export const rows: readonly RowDef[] = [
     // 244000 -> 245500 (Issue 3712): 245369 B measured, +~1.4 KB over master (243926); `c.run` and its group row, two-line and toned headers, the current column, cell tint, row state and the bulk bar in the toolbar's row with its selection total.
     // 245500 -> 253000 (Issue 3614): 252869 B measured, +~7.4 KB gz: c.spark draws its data itself, so the Sparkline and MiniBars parts join the table's closure, with the cell's walked reading and the meter's target, segments and parts.
     // 253000 -> 256500 (Issue 3649): 256336 B measured; rows, gallery and board cards, header cells and view tabs open a menu with the standard items.
-    ceiling: 256500,
+    // 256500 -> 256700 (Issue 3754): 256501 B measured; the detail sheet's SheetContent draws typed header actions with Button.
+    ceiling: 256700,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 256500,
+      to: 256700,
+      consumer:
+        "plan row rc-panels (Issue 3754): SheetContent takes typed DialogAction[] and draws them with Button, as DialogContent does, so the sheet and every part that loads it carry Button; apps/playground's overlay and record pages draw the header actions",
+      repo: 'basalt-ui',
+    },
     {
       from: 253000,
       to: 256500,
