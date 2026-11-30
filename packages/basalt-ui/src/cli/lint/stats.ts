@@ -132,7 +132,9 @@ export function countSource(project: Project, files: readonly string[]): SourceC
   const deepRender = new Set(project.manifest?.deepRender ?? [])
   const react = holdsReactRules(project.manifest)
   return {
-    waivers: files.flatMap((rel) => waiversOf(project, rel, { deepRender: deepRender.has(rel), react })),
+    waivers: files.flatMap((rel) =>
+      waiversOf(project, rel, { deepRender: deepRender.has(rel), react }),
+    ),
     seams: countSeams(project, files),
   }
 }
