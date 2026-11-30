@@ -118,8 +118,10 @@ const rule = {
       const values = slot.body?.type === 'BlockStatement' ? returnsOf(slot.body, []) : [slot.body]
       return !values.every(isShipped)
     }
-    const slot = (node, kind) => {
-      if (node != null && drawsOwn(node)) report(node, kind)
+    /** One use when any value the prop can take draws the app's own content. */
+    const slot = (candidates, kind) => {
+      const own = candidates.find((node) => node != null && drawsOwn(node))
+      if (own !== undefined) report(own, kind)
     }
     /** The values a logical expression gives: \`a && b\` gives \`b\`; \`a || b\` and \`a ?? b\` either. */
     const sides = (node) => (node.operator === '&&' ? [node.right] : [node.left, node.right])
@@ -132,7 +134,7 @@ const rule = {
         holder(value.alternate, kind)
       } else if (value.type === 'LogicalExpression') for (const side of sides(value)) holder(side, kind)
       else if (value.type === 'ArrayExpression') for (const item of value.elements) holder(item, kind)
-      else if (value.type === 'ObjectExpression') slot(propertyOf(value, 'chart')?.value, kind)
+      else if (value.type === 'ObjectExpression') slot(spreadOf(value, new Set()).filter((p) => keyOf(p) === 'chart').map((p) => p.value), kind)
       else report(value, kind)
     }
     /** Every property a JSX spread can give: both branches, and an object the same file names. */
@@ -150,31 +152,31 @@ const rule = {
     }
     const judge = (element) => {
       const name = element.name?.type === 'JSXMemberExpression' ? element.name.property?.name : element.name?.name
-      const attributes = new Map()
+      // Every value a prop can take. Which one wins at run time is not worked out, so a record
+      // can hold a line too many and never one too few.
+      const values = new Map()
+      const add = (key, value) => values.set(key, [...(values.get(key) ?? []), value])
       for (const a of element.attributes ?? []) {
         if (a.type === 'JSXAttribute') {
-          attributes.set(a.name?.name, a.value?.type === 'JSXExpressionContainer' ? a.value.expression : a.value)
+          add(a.name?.name, a.value?.type === 'JSXExpressionContainer' ? a.value.expression : a.value)
         } else if (a.type === 'JSXSpreadAttribute') {
-          for (const p of spreadOf(a.argument, new Set())) {
-            const key = keyOf(p)
-            // A branch that sets nothing never hides the branch that does.
-            if (key !== undefined && !(attributes.has(key) && isNothing(unwrap(p.value)))) attributes.set(key, p.value)
-          }
+          for (const p of spreadOf(a.argument, new Set())) if (keyOf(p) !== undefined) add(keyOf(p), p.value)
         }
       }
+      const all = (key) => values.get(key) ?? []
       if (is('CartesianChart', name)) {
-        const marks = attributes.get('marks')
-        if (marks != null && !isNothing(unwrap(marks))) report(marks, 'custom-marks')
+        const marks = all('marks').find((node) => node != null && !isNothing(unwrap(node)))
+        if (marks !== undefined) report(marks, 'custom-marks')
       }
       if (is('DataPanel', name)) {
-        slot(attributes.get('body'), 'frame-body')
-        holder(attributes.get('pane'), 'frame-region')
+        slot(all('body'), 'frame-body')
+        for (const pane of all('pane')) holder(pane, 'frame-region')
       }
       if (is('ChartCard', name)) {
-        slot(attributes.get('chart'), 'frame-body')
-        holder(attributes.get('panes'), 'frame-body')
+        slot(all('chart'), 'frame-body')
+        for (const panes of all('panes')) holder(panes, 'frame-body')
       }
-      if (is('StatCard', name) || is('StatCell', name)) slot(attributes.get('chart'), 'frame-region')
+      if (is('StatCard', name) || is('StatCell', name)) slot(all('chart'), 'frame-region')
     }
     return {
       ImportDeclaration(node) {

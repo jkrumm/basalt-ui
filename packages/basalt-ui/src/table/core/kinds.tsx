@@ -599,7 +599,7 @@ export type Col<T> = {
   ): KindColumn<T, never>
   /**
    * An own cell, for a value no kind fits: typed from `value`, it sorts, filters, reduces, groups,
-   * exports and reads in the phone card like a kind. Counted by `lint --stats` (`cells`).
+   * exports and reads in the phone card like a kind. A seam: `lint --stats` records each use.
    */
   cell<
     const Id extends string,

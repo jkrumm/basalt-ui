@@ -154,10 +154,15 @@ export const regions = [
   <DataPanel body={() => null} pane={pane} />,
   <StatCard chart={() => <div />} />,
 ]
+const drawn = { chart: () => <svg /> }
+export const either = [
+  <DataPanel {...(wide ? { body: () => <OwnList /> } : { body: () => <DataTable table={t} /> })} />,
+  <DataPanel body={() => null} pane={{ title: 'P', ...drawn }} />,
+]
 `
     expect(kinds(source)).toEqual([
-      ...Array<SeamKind>(5).fill('frame-body'),
-      ...Array<SeamKind>(3).fill('frame-region'),
+      ...Array<SeamKind>(6).fill('frame-body'),
+      ...Array<SeamKind>(4).fill('frame-region'),
     ])
   })
 
