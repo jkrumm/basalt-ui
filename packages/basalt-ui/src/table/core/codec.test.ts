@@ -21,7 +21,7 @@ const schema = codec(
     stateCol,
     c.money('amount', { currency: 'EUR' }),
     c.date('at'),
-    c.spark('trend', { label: 'Trend', render: () => null }),
+    c.spark('trend', { header: 'Trend', sentence: () => 'Trend', points: () => [] }),
   ],
   { defaults: { sort: [{ id: 'at', desc: true }] } },
 )
