@@ -17,7 +17,7 @@ export const listRows = (rows: number | undefined): number =>
     ? DEFAULT_ROWS
     : Math.max(FEWEST_ROWS, Math.floor(rows))
 
-/** The spacing steps of one row: `h-10` (40 px) for a bar or a one-line row, `h-12` for two lines, `h-14` for an event. */
+/** The spacing steps of one row: `h-10` (40 px) for a one-line row, `h-12` for two lines, `h-14` for an event. A bar list passes `var(--bar-row)` instead: 10 on a fine pointer, 11 (44 px) on a coarse one. */
 export type RowSteps = 10 | 12 | 14
 
 /**
@@ -25,8 +25,11 @@ export type RowSteps = 10 | 12 | 14
  * the spacing scale the row classes use. One height per count is what keeps a loading, empty or error
  * card exactly as tall as a ready one, at any count.
  */
-export const bodyHeight = (rows: number, steps: RowSteps): CSSProperties => ({
-  height: `calc(var(--spacing) * ${rows * steps + 6})`,
+export const bodyHeight = (rows: number, steps: RowSteps | 'var(--bar-row)'): CSSProperties => ({
+  height:
+    typeof steps === 'number'
+      ? `calc(var(--spacing) * ${rows * steps + 6})`
+      : `calc(var(--spacing) * (${rows} * ${steps} + 6))`,
 })
 
 /**

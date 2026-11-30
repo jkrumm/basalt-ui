@@ -79,8 +79,12 @@ afterAll(() => {
   if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
-async function open(viewport: Viewport, scheme?: 'dark'): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+async function open(
+  viewport: Viewport,
+  scheme?: 'dark',
+  pointer: 'fine' | 'coarse' = 'fine',
+): Promise<LayoutPage> {
+  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', pointer)
   await page.raw.waitForSelector('[data-slot="bar-list"]')
   if (scheme === 'dark') {
     await page.raw.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
@@ -95,6 +99,33 @@ async function open(viewport: Viewport, scheme?: 'dark'): Promise<LayoutPage> {
 const within = (id: string, selector: string): string => `[data-testid="${id}"] ${selector}`
 
 layout('BarList and EventList', () => {
+  test('on a touch pointer a bar row, its skeleton and the body take one 44 px step', async () => {
+    const page = await open(PHONE, undefined, 'coarse')
+    const read = await page.raw.evaluate(() => {
+      const heights = (id: string, selector: string): number[] =>
+        [...document.querySelectorAll(`[data-testid="${id}"] ${selector}`)].map(
+          (el) => el.getBoundingClientRect().height,
+        )
+      return {
+        rows: heights('cl-bar-ready', '[data-slot="bar-list-row"] > *'),
+        skeleton: heights(
+          'cl-bar-loading',
+          '[data-slot="card-phase"] [aria-hidden="true"].overflow-clip > *',
+        ),
+        bodies: ['cl-bar-ready', 'cl-bar-loading'].flatMap((id) =>
+          heights(id, '[data-slot="inset"]'),
+        ),
+      }
+    })
+    // Five body rows by default, in 12 px of padding above and below.
+    expect(read.bodies).toEqual([5 * 44 + 24, 5 * 44 + 24])
+    expect(read.rows.length).toBeGreaterThan(0)
+    expect(read.skeleton.length).toBeGreaterThan(0)
+    for (const height of [...read.rows, ...read.skeleton]) {
+      expect(height).toBeGreaterThanOrEqual(44 - TOLERANCE)
+    }
+  })
+
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name} ${viewport.width}`, () => {
       for (const kind of KINDS) {

@@ -107,9 +107,12 @@ export type BarListProps<I = unknown> = FrameHead &
 /** A row's identity: the key a focus link's `id` names. */
 const keyOf = (item: BarListItem): string => item.key ?? item.label
 
-/** A row of body height, at least `h-10` (40 px): the label line, a gap and the 4 px track. In a card a grid row stretched, the rows share the extra height. */
+/** A row of body height, at least 40 px, and 44 px on a touch pointer, where a row can be a target: the label line, a gap and the 4 px track. In a card a grid row stretched, the rows share the extra height. */
 const ROW =
-  'flex min-h-10 w-full min-w-0 flex-1 flex-col justify-center gap-1.5 rounded-ctrl px-2 -mx-2'
+  'flex min-h-10 w-full min-w-0 flex-1 flex-col justify-center gap-1.5 rounded-ctrl px-2 -mx-2 pointer-coarse:min-h-11'
+
+/** The same step for the body's height, so a full list never scrolls by the touch rows' extra. */
+const ROW_STEP = '[--bar-row:10] pointer-coarse:[--bar-row:11]'
 
 const TARGET =
   'border-0 bg-transparent text-left text-foreground no-underline hover:bg-accent focus-ring focus-visible:-outline-offset-2'
@@ -128,7 +131,10 @@ function BarSkeleton({ rows }: { rows: number }): ReactElement {
   return (
     <div aria-hidden="true" className="flex h-full flex-col overflow-clip">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex h-10 shrink-0 flex-col justify-center gap-1.5">
+        <div
+          key={i}
+          className="flex h-10 shrink-0 flex-col justify-center gap-1.5 pointer-coarse:h-11"
+        >
           <div className="flex items-center justify-between gap-6">
             <div className={cn(bar, 'h-3.5 w-1/3')} />
             <div className={cn(bar, 'h-3.5 w-10')} />
@@ -224,7 +230,10 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
         {props.legend !== false && series !== undefined && series.length > 0 && (
           <Legend entries={series} />
         )}
-        <Inset className="flex grow flex-col" style={bodyHeight(rows, 10)}>
+        <Inset
+          className={cn('flex grow flex-col', ROW_STEP)}
+          style={bodyHeight(rows, 'var(--bar-row)')}
+        >
           <HostTitleContext.Provider value={title}>
             <CardPhase
               phase={phase}
