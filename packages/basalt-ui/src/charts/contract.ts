@@ -535,8 +535,8 @@ export type CartesianChartBase<D> = {
   /** Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows. */
   focus?: ChartFocus<D>
   /**
-   * Which axes the chart draws. `'x'`: the x axis alone, no y labels or grid (a tile chart with a
-   * time scale). `'none'`: no axes, grid or margin, the plot is the whole box (a 24 px cell, a 72 px
+   * Which axes the chart draws. `'x'`: the x axis alone, no y labels, grid or legend (a tile chart
+   * with a time scale). `'none'`: no axes, grid or margin, the plot is the whole box (a 24 px cell, a 72 px
    * stat tile); the tooltip opens below. Default `'all'`.
    */
   axes?: 'all' | 'x' | 'none'
