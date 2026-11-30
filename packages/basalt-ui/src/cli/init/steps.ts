@@ -569,19 +569,34 @@ export function wireBuildScript(ctx: Ctx): void {
 
 /**
  * The app's gate has one name, `check`, which the shipped rules and skills run and doctor check 5
- * reads. A `package.json` that lints and builds gains it; an app's own `check` script stays.
+ * reads. The first of the install root's and the app's `package.json` that builds gains it: its
+ * `lint` script, else `basalt-ui lint` (a hook or CI already runs it), then the build. An app's own
+ * `check` script stays.
  */
 export function wireCheckScript(ctx: Ctx): void {
   if (ctx.args.profile === 'tokens') return
-  const text = readText(ctx.root, 'package.json')
-  const pkg = readPackage(ctx.root) as (PackageJson & { scripts?: Record<string, string> }) | null
-  const { check, lint, build } = pkg?.scripts ?? {}
-  if (text === null || check !== undefined || lint === undefined || build === undefined) return
+  const app = resolveAppDir(ctx.root)
+  const rels = new Set(['package.json'])
+  if (!('error' in app)) rels.add(join(app.rel, 'package.json'))
+  const packages = [...rels].flatMap((rel) => {
+    const text = readText(ctx.root, rel)
+    const pkg = readPackage(resolve(ctx.root, dirname(rel))) as
+      | (PackageJson & { scripts?: Record<string, string> })
+      | null
+    return text === null || pkg === null ? [] : [{ rel, text, pkg }]
+  })
+  if (packages.some(({ pkg }) => pkg.scripts?.['check'] !== undefined)) return
+  const built = packages.find(({ pkg }) => pkg.scripts?.['build'] !== undefined)
+  if (built === undefined) {
+    return void ctx.todo.push('add a `check` script to package.json (basalt-app setup: Gate)')
+  }
+  const { rel, text, pkg } = built
   const run = `${packageManager(ctx.root)} run`
-  const scripts = { ...pkg?.scripts, check: `${run} lint && ${run} build` }
+  const lint = pkg.scripts?.['lint'] === undefined ? 'basalt-ui lint' : `${run} lint`
+  const scripts = { ...pkg.scripts, check: `${lint} && ${run} build` }
   const indent = /^(\s+)"/m.exec(text)?.[1] ?? '  '
-  writeText(ctx.root, 'package.json', `${JSON.stringify({ ...pkg, scripts }, null, indent)}\n`)
-  say(`package.json: the check script is the app's gate (\`${scripts.check}\`)`)
+  writeText(ctx.root, rel, `${JSON.stringify({ ...pkg, scripts }, null, indent)}\n`)
+  say(`${rel}: the check script is the app's gate (\`${scripts.check}\`)`)
 }
 
 // ── DESIGN.md ───────────────────────────────────────────────────────────────────────────────────

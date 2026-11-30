@@ -793,6 +793,31 @@ describe('init: the budget, the install and the seeds', () => {
     expect((await withScripts({ lint: 'oxlint' }))['check']).toBeUndefined()
   })
 
+  it('writes the gate when only a hook runs the lint, and into a workspace app package', async () => {
+    const hooked = repo({
+      'lefthook.yml': 'pre-commit:\n  commands:\n    a:\n      run: basalt-ui lint\n',
+    })
+    put(hooked, 'package.json', JSON.stringify({ name: 'a', scripts: { build: 'vite build' } }))
+    await runInit(['--profile', 'app', '--root', 'src'], hooked)
+    expect(JSON.parse(read(hooked, 'package.json')).scripts.check).toBe(
+      'basalt-ui lint && bun run build',
+    )
+
+    const workspace = repo({
+      'apps/web/package.json': JSON.stringify({
+        name: 'web',
+        scripts: { lint: 'basalt-ui lint', build: 'vite build' },
+        dependencies: { 'basalt-ui': '3.0.0' },
+      }),
+      'apps/web/index.html': '<!doctype html>\n',
+    })
+    put(workspace, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
+    await runInit(['--profile', 'app', '--root', 'apps/web/src'], workspace)
+    expect(JSON.parse(read(workspace, 'apps/web/package.json')).scripts.check).toBe(
+      'bun run lint && bun run build',
+    )
+  })
+
   it('declares the same flags to the dispatcher and to its own parser', () => {
     expect(Object.keys(FLAGS).toSorted()).toEqual(
       Object.keys(COMMAND_OPTIONS['init'] ?? {}).toSorted(),
