@@ -1,7 +1,7 @@
 /**
- * `lint [--file p | --changed | --stats [--write-budget]] [--agent] [--hook <event>]`
+ * `lint [--file p | --changed | --stats] [--agent] [--hook <event>]`
  * (docs/v3/concepts/skills-agent-layer.md 4.1): oxlint, stylelint and `checkTokens` over the declared
- * roots, then the `.basalt/budget.json` ceilings. Plain output exits 1 on a finding; `--agent` is
+ * roots, then the eject ceiling of `.basalt/budget.json`; `--stats` also writes the record (`./record`). Plain output exits 1 on a finding; `--agent` is
  * terse and exits 2 so a hook blocks; `--hook` reads the event JSON on stdin, is called only by the
  * managed shim and is exempt from the unknown-flag exit 1, because a hook that exits 1 reads as a pass.
  */
@@ -9,35 +9,22 @@ import { readFileSync } from 'node:fs'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import {
-  BUDGET_PATH,
-  countBreaches,
-  countedFigure,
-  followWaivers,
-  landBudget,
-  LINT_RAISABLE,
-  raiseCeiling,
-  raiseCommand,
-  readBudget,
-} from '../budget'
-import type { LintRaisable } from '../budget'
+import { BUDGET_PATH, countedFigure, RAISE_COMMAND, readBudget } from '../budget'
 import { noteRelocation, resolveProjectDir } from '../index'
 import { installAllCommand } from '../package-manager'
-import { changedFiles, defaultBaseRef, inRoots, loadProject, rootFiles, scan } from './engine'
+import { changedFiles, inRoots, loadProject, rootFiles, scan } from './engine'
 import type { Finding, Project } from './engine'
 import { capFindings, HOOK_EVENTS, runHookEvent } from './hook'
 import type { HookEventName, HookInput } from './hook'
-import { countEjects, countSource, formatStats, tallyFindings } from './stats'
-import type { Counts, Stats } from './stats'
+import { RECORD_PATH, writeRecord } from './record'
+import { countEjects, countSource, formatStats, tally } from './stats'
+import type { Counts, SourceCount, Stats } from './stats'
 
 export const LINT_OPTIONS = {
   file: { type: 'string', multiple: true },
   agent: { type: 'boolean' },
   changed: { type: 'boolean' },
   stats: { type: 'boolean' },
-  'write-budget': { type: 'boolean' },
-  raise: { type: 'string' },
-  consumer: { type: 'string' },
   hook: { type: 'string' },
 } as const
 
@@ -83,23 +70,27 @@ function fileArg(project: Project, cwd: string, file: string): { rel: string } |
     : { rel }
 }
 
-/** The counted figures a ceiling compares, over every file of a full scan. */
-function countAll(project: Project, files: readonly string[], findings: readonly Finding[]): Stats {
+/** The figures of a full scan, over every file. */
+function countAll(
+  project: Project,
+  files: readonly string[],
+  findings: readonly Finding[],
+): { stats: Stats; source: SourceCount } {
   const source = countSource(project, files)
   const counts: Counts = {
-    waivers: source.waivers,
-    escapes: source.escapes,
-    cells: source.cells,
+    waivers: source.waivers.length,
+    seams: source.seams.length,
     ejects: countEjects(project),
   }
-  return {
+  const stats = {
     scanned: files.length,
     findings: [...findings],
     counts,
-    perFinding: tallyFindings(findings),
-    perWaiver: source.perWaiver,
-    perEscape: source.perEscape,
+    perFinding: tally(findings, (f) => f.id),
+    perWaiver: tally(source.waivers, (w) => w.rule),
+    perSeam: tally(source.seams, (s) => s.kind),
   }
+  return { stats, source }
 }
 
 export function lint(flags: readonly string[], invocationCwd: string): number {
@@ -108,12 +99,6 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
   const { values } = parseArgs({ args: [...flags], options: LINT_OPTIONS, strict: true })
   const files = values.file ?? []
   const wantsStats = values.stats === true
-  if (values['write-budget'] === true && !wantsStats) return fail('--write-budget needs --stats')
-  const raising = values.raise !== undefined
-  if (values.consumer !== undefined && !raising) return fail('--consumer needs --raise <field>')
-  if (raising && (wantsStats || files.length > 0 || values.changed === true)) {
-    return fail('--raise counts the whole install; drop --stats, --file and --changed')
-  }
   if (wantsStats && (files.length > 0 || values.changed === true)) {
     return fail('--stats counts the whole install; drop --file and --changed')
   }
@@ -124,8 +109,6 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
   noteRelocation('lint', resolved)
   const project = loadProject(resolved.dir)
   if ('error' in project) return fail(project.error)
-
-  if (raising) return raise(project, values.raise, values.consumer)
 
   const partial = files.length > 0 || values.changed === true
   let targets: string[]
@@ -167,75 +150,29 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
   const code = findings.length > 0 ? (agent ? 2 : 1) : 0
   if (partial) return code
 
-  // A full scan also answers to the ceilings; an install with no manifest has no ledger to read.
-  const stats = countAll(project, targets, findings)
+  // A full scan also answers to the eject ceiling; an install with no manifest has no ledger to read.
   const budget = project.manifest === null ? null : readBudget(project.root)
-  const ceilings = budget !== null && 'budget' in budget ? budget.budget : {}
+  const ceiling = budget !== null && 'budget' in budget ? budget.budget.ejects : undefined
+  let ejects: number
   if (wantsStats) {
-    for (const line of formatStats(stats, ceilings)) say(line)
-    if (values['write-budget'] === true) return writeBudget(project, stats.counts)
-  }
+    const { stats, source } = countAll(project, targets, findings)
+    for (const line of formatStats(stats, ceiling)) say(line)
+    if (project.manifest !== null) {
+      say(
+        `${RECORD_PATH}: ${writeRecord(project.root, source) ? 'written; commit it' : 'unchanged'}`,
+      )
+    }
+    ejects = stats.counts.ejects
+  } else ejects = countEjects(project)
   if (budget !== null && 'error' in budget) return fail(budget.error)
-  const followed = budget === null ? null : followWaivers(project.root, stats.counts.waivers)
-  if (followed !== null) {
+  if (ceiling !== undefined && ejects > ceiling) {
     say(
-      `${BUDGET_PATH}: waivers ${followed.from} -> ${followed.to}, recorded (the waiver count is a record: commit it, the diff shows the change)`,
+      `${countedFigure('ejects', ejects)} above the ceiling ${ceiling} in ${BUDGET_PATH}; remove ejects, or raise it with ${RAISE_COMMAND}`,
     )
+    return 1
   }
-  const breaches = budget === null ? [] : countBreaches(budget.budget, stats.counts)
-  for (const b of breaches) {
-    say(
-      `${countedFigure(b.name, b.count)} above the ceiling ${b.ceiling} in ${BUDGET_PATH}; remove ${b.name}, or raise it with ${raiseCommand(b.name)}`,
-    )
-  }
-  if (breaches.length > 0) return 1
   if (wantsStats) return 0
   if (code === 0 && !agent)
     say(`✓ basalt-ui lint: no findings in ${plural(targets.length, 'file')}.`)
   return code
-}
-
-/** `--stats --write-budget`: the counted waivers, escapes and cells land through `landBudget`, the one writer. */
-function writeBudget(project: Project, counts: Counts): number {
-  const landed = landBudget({
-    counts: { waivers: counts.waivers, escapes: counts.escapes, cells: counts.cells },
-    baseRef: defaultBaseRef(project),
-    dir: project.root,
-  })
-  if ('error' in landed) return (console.error(`✖ basalt-ui lint: ${landed.error}`), 1)
-  console.log(
-    `wrote ${BUDGET_PATH}: waivers ${counts.waivers}, escapes ${counts.escapes}, cells ${counts.cells}`,
-  )
-  return 0
-}
-
-/**
- * `--raise escapes|cells --consumer "<who>"`: lifts that ceiling to the counted figure and records
- * one raises row naming the consumer. `waivers` has no ceiling (a full `lint` records the count);
- * `ejects` has its own raise on `eject`. */
-function raise(project: Project, field: string | undefined, consumer: string | undefined): number {
-  const fail = (why: string): number => (console.error(`✖ basalt-ui lint: ${why}`), 1)
-  if (field === 'ejects') return fail(`ejects go up with ${raiseCommand('ejects')}`)
-  if (field === 'waivers') {
-    return fail('waivers has no ceiling to raise: a full `basalt-ui lint` records the count')
-  }
-  if (!(LINT_RAISABLE as readonly string[]).includes(field ?? '')) {
-    return fail(`--raise takes ${LINT_RAISABLE.join(' or ')}, got "${field ?? ''}"`)
-  }
-  if (consumer === undefined) {
-    return fail(
-      `--raise ${field} needs --consumer "<named consumer>": who needs the higher ceiling`,
-    )
-  }
-  let files: string[]
-  try {
-    files = rootFiles(project)
-  } catch (error) {
-    return fail((error as Error).message)
-  }
-  const count = countSource(project, files)[field as LintRaisable]
-  const raised = raiseCeiling({ field: field as LintRaisable, count, consumer, dir: project.root })
-  if ('error' in raised) return fail(raised.error)
-  console.log(`raised ${field} to ${count} in ${BUDGET_PATH} for ${consumer.trim()}`)
-  return 0
 }

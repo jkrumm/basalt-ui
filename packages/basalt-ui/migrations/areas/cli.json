@@ -38,8 +38,20 @@
       "id": "cli-lint-raise-waivers",
       "since": "3.0.0",
       "kind": "removed",
-      "from": "basalt-ui lint --raise waivers",
-      "note": "waivers have no ceiling in 3.0: a full `basalt-ui lint` records the count in `.basalt/budget.json`, so a new waiver shows in the diff; `lint --raise escapes --consumer` stays for the escapes ceiling"
+      "from": "basalt-ui lint --raise",
+      "note": "`--raise` and its `--consumer` are gone: waivers and seams have no ceiling. `basalt-ui lint --stats` writes each into `.basalt/record.txt`; commit it. `eject --raise` stays for the eject ceiling"
+    },
+    {
+      "id": "cli-lint-write-budget",
+      "kind": "removed",
+      "from": "basalt-ui lint --write-budget",
+      "note": "`lint --stats` alone writes `.basalt/record.txt`, which holds the waivers and seams; `budget.json` holds no counted figure any more"
+    },
+    {
+      "id": "cli-budget-keys",
+      "kind": "removed",
+      "from": ".basalt/budget.json waivers, escapes, cells",
+      "note": "budget format 2 holds `ejects`, `adopted`, `profileFloor` and `raises`; `basalt-ui sync` rewrites an older file and drops these keys and their raise rows. Then run `basalt-ui lint --stats` and commit `.basalt/record.txt`: `sync --check` and `doctor` fail until it is current"
     },
     {
       "id": "cli-tokens-extra-dts",

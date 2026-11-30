@@ -354,11 +354,11 @@ export function placeManaged(ctx: Ctx): void {
   if (code !== 0) ctx.problems.push('sync could not place the managed files')
 }
 
-/** `.basalt/budget.json` once: a ceiling only moves through a raise row (`eject --raise`, `lint --raise`), never through `init`. */
+/** `.basalt/budget.json` once: the ceiling only moves through a raise row (`eject --raise`), never through `init`. */
 export function seedBudgetFile(ctx: Ctx): void {
   if (existsSync(resolve(ctx.root, BUDGET_PATH))) return
   writeBudget(ctx.root, seedBudget(ctx.args.profile))
-  say(`wrote ${BUDGET_PATH} (waivers follow the count; escapes, cells and ejects are ceilings)`)
+  say(`wrote ${BUDGET_PATH} (the eject ceiling)`)
 }
 
 /**

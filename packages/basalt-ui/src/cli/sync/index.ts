@@ -1,6 +1,6 @@
 /**
  * `sync [--check] [--force]` (v3): render every managed file in memory and compare bytes with the
- * tree. It refreshes an install `init` made, never creates one, never touches `CLAUDE.md`.
+ * tree. `--check` also fails while the record of waivers and seams is stale. It refreshes an install `init` made, never creates one, never touches `CLAUDE.md`.
  * Ejected primitives are three-way merged (`three-way.ts`); a conflict exits 1.
  * Resolution is the shared one: `BASALT_CWD`, else the cwd, then the manifest there or above.
  * A run that wrote an agent-read file ends with the session note (`../agent-note`); `--check` never does.
@@ -9,8 +9,10 @@ import { relative } from 'node:path'
 
 import { agentFiles, sessionNote } from '../agent-note'
 import { noteRelocation, packageRoot, readFrameworkVersion, resolveProjectDir } from '../index'
+import { rootsOf } from '../doctor/types'
 import { findManifestAbove } from '../install-root'
 import { BUDGET_FORMAT, BUDGET_PATH, migrateBudget, readBudget } from '../budget'
+import { staleRecord } from '../lint/record'
 import { MANIFEST_FORMAT, MANIFEST_PATH, readManifest, writeManifest } from '../manifest'
 import type { Manifest } from '../manifest'
 import { applySync, differences, planSync } from './engine'
@@ -114,13 +116,21 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
   if (opts.check === true) {
     const diff = differences(plan)
     diff.push(...formats)
-    if (diff.length === 0 && ejects.work + ejects.errors.length + install.problems.length === 0)
+    // The record is `lint --stats`'s file, never sync's: a stale one is named, not rewritten.
+    let stale: string | null
+    try {
+      stale = staleRecord({ root, manifest, roots: rootsOf(manifest) })
+    } catch (error) {
+      return fail((error as Error).message)
+    }
+    const managed = diff.length + ejects.work + install.problems.length
+    if (managed + ejects.errors.length === 0 && stale === null)
       return (console.log('✓ basalt-ui sync --check: all managed files current.'), 0)
-    console.error(
-      `✖ basalt-ui sync --check: ${diff.length + ejects.work + install.problems.length} difference(s):`,
-    )
+    console.error(`✖ basalt-ui sync --check: ${managed + (stale === null ? 0 : 1)} difference(s):`)
     for (const line of [...diff, ...ejects.lines, ...install.problems]) console.error(`  ${line}`)
-    console.error('Run `basalt-ui sync` to apply (`--force` overwrites locally edited files).')
+    if (managed + ejects.errors.length > 0)
+      console.error('Run `basalt-ui sync` to apply (`--force` overwrites locally edited files).')
+    if (stale !== null) console.error(`  ${stale}`)
     return 1
   }
 

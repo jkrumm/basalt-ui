@@ -1,7 +1,7 @@
 /**
- * The waiver budget in an app, on the real app preset: the first reasoned waiver passes `lint` and
- * its count lands in `.basalt/budget.json` (the record follows the count, so the diff shows it);
- * an unreasoned one is a `waiver-needs-reason` finding and fails. Needs the built plugin (dist).
+ * A waiver in an app, on the real app preset: a first reasoned waiver passes `lint` (no ceiling),
+ * `lint --stats` writes it into the record, and an unreasoned one is a `waiver-needs-reason`
+ * finding and fails. Needs the built plugin (dist).
  */
 import { afterEach, describe, expect, it } from 'bun:test'
 import { spawnSync } from 'node:child_process'
@@ -25,7 +25,7 @@ function put(dir: string, rel: string, text: string): void {
   writeFileSync(join(dir, rel), text)
 }
 
-/** An app install on the shipped app preset with the seeded budget (waivers 0). */
+/** An app install on the shipped app preset with the seeded budget. */
 function app(files: Record<string, string>): string {
   const dir = mkdtempSync(join(tmpdir(), 'basalt-waiver-'))
   dirs.push(dir)
@@ -39,15 +39,7 @@ function app(files: Record<string, string>): string {
   put(
     dir,
     '.basalt/budget.json',
-    JSON.stringify({
-      format: 1,
-      ejects: 3,
-      adopted: 0,
-      waivers: 0,
-      escapes: 3,
-      profileFloor: 'app',
-      raises: [],
-    }),
+    JSON.stringify({ format: 2, ejects: 3, adopted: 0, profileFloor: 'app', raises: [] }),
   )
   mkdirSync(join(dir, 'node_modules/@shadcn'), { recursive: true })
   mkdirSync(join(dir, 'node_modules/.bin'))
@@ -59,35 +51,30 @@ function app(files: Record<string, string>): string {
   return dir
 }
 
-async function lint(dir: string): Promise<{ code: number; log: string }> {
+async function lint(dir: string, ...flags: string[]): Promise<{ code: number; log: string }> {
   const saved = { log: console.log, error: console.error }
   let log = ''
   console.log = console.error = (...args: unknown[]) => void (log += `${args.join(' ')}\n`)
   try {
-    return { code: await run(['lint'], dir), log }
+    return { code: await run(['lint', ...flags], dir), log }
   } finally {
     console.log = saved.log
     console.error = saved.error
   }
 }
 
-const waivers = (dir: string): number =>
-  (JSON.parse(readFileSync(join(dir, '.basalt/budget.json'), 'utf8')) as { waivers: number })
-    .waivers
-
-describe('the waiver budget in an app', () => {
-  it('passes a first reasoned waiver and records its count', async () => {
+describe('a waiver in an app', () => {
+  it('passes a first reasoned waiver and records its line', async () => {
     const dir = app({
       'src/brand.ts':
         "// oxlint-disable-next-line basalt/color-literal -- the brand mark keeps its print hex\nexport const BRAND_MARK = '#ff0000'\n",
     })
     const first = await lint(dir)
     expect(first.code, first.log).toBe(0)
-    expect(first.log).toContain('waivers 0 -> 1, recorded')
-    expect(waivers(dir)).toBe(1)
-    const second = await lint(dir)
-    expect(second.code).toBe(0)
-    expect(second.log).not.toContain('recorded')
+    expect((await lint(dir, '--stats')).code).toBe(0)
+    expect(readFileSync(join(dir, '.basalt/record.txt'), 'utf8')).toContain(
+      'waiver basalt/color-literal src/brand.ts -- the brand mark keeps its print hex',
+    )
   })
 
   it('fails an unreasoned waiver', async () => {

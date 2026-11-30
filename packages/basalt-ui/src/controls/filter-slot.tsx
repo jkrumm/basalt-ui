@@ -6,8 +6,8 @@
  * folds several filters into a `FilterSet` and draws a lone enum filter as its input.
  *
  * `filterSlot.custom(handle, label, render)` is the one escape: the author draws the input, the slot
- * keeps the label, the override cue and the reset. It is counted (`countEscapes`), and an app's
- * `.basalt/budget.json` caps it.
+ * keeps the label, the override cue and the reset. It is a seam: `lint --stats` records each use in
+ * the app's `.basalt/record.txt`.
  */
 import { use } from 'react'
 import type { ReactElement, ReactNode } from 'react'
@@ -24,7 +24,7 @@ import { SpecFilterSet } from './filter-set-spec'
 import { describeValue } from './renderers'
 import type { ControlSize } from './renderers'
 
-/** The name a counted escape carries; `lint --stats` and `countEscapes` count slots by it. */
+/** The name an escape slot carries; `countEscapes` counts slots by it. */
 export const FILTER_SLOT_CUSTOM = 'filterSlot.custom'
 
 /** A slot made by `filterSlot.custom`: a `ControlsSlot` that says it is an escape. */
@@ -183,7 +183,7 @@ export type FilterSlotOptions = {
  * `DataPanel`) takes widget specs only, so a global or page spec in a card slot is a type error.
  *
  * @useWhen you give a composite (`PageBar`, `Section`, a card) its controls
- * @neverWhen the control needs an input the kinds do not draw: use `filterSlot.custom`, which is counted
+ * @neverWhen the control needs an input the kinds do not draw: use `filterSlot.custom`, a recorded seam
  *
  * @example
  * <PageBar controls={filterSlot([spec(overview.field.q, 'Search')])} />
@@ -211,8 +211,8 @@ export function filterSlot<
 
 /**
  * The counted escape: one control bound to `handle`, its input drawn by `render`. The slot keeps the
- * label, the `Local` cue and the reset, so the escape cannot drop the override. Every use counts
- * against the app's `escapes` ceiling in `.basalt/budget.json`.
+ * label, the `Local` cue and the reset, so the escape cannot drop the override. Every use is a
+ * line of the app's record (`lint --stats`).
  *
  * @useWhen no kind draws the input you need and the control still has to keep its URL state and cue
  * @neverWhen a kind or an `as` hint draws it: use `filterSlot` with a `spec`

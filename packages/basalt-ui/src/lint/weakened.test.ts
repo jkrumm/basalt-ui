@@ -402,10 +402,10 @@ describe('checkWeakenedConfig', () => {
   })
 })
 
-const budget = (ejects: number, waivers: number) =>
-  `${JSON.stringify({ ejects, adopted: 0, waivers, escapes: 3, profileFloor: 'app', raises: [] }, null, 2)}\n`
+const budget = (ejects: number) =>
+  `${JSON.stringify({ format: 2, ejects, adopted: 0, profileFloor: 'app', raises: [] }, null, 2)}\n`
 
-function repo(base: [number, number] | null, current: [number, number]): string {
+function repo(base: number | null, current: number): string {
   const dir = fixture('healthy')
   const git = (...args: string[]) => {
     const r = Bun.spawnSync(['git', '-C', dir, ...args], { stderr: 'pipe' })
@@ -415,38 +415,27 @@ function repo(base: [number, number] | null, current: [number, number]): string 
   git('config', 'user.email', 't@example.com')
   git('config', 'user.name', 't')
   mkdirSync(join(dir, '.basalt'))
-  if (base) writeFileSync(join(dir, '.basalt/budget.json'), budget(...base))
+  if (base !== null) writeFileSync(join(dir, '.basalt/budget.json'), budget(base))
   git('add', '-A')
   git('commit', '-q', '-m', 'base')
-  writeFileSync(join(dir, '.basalt/budget.json'), budget(...current))
+  writeFileSync(join(dir, '.basalt/budget.json'), budget(current))
   return dir
 }
 
 describe('budget ratchet (check 5)', () => {
-  it('passes when the ceilings did not rise', async () => {
-    const results = await run(repo([3, 5], [3, 4]), { baseRef: 'main' })
-    expect(status(results, 5)).toBe('passed')
-  })
-
-  it('passes waivers above the base ref and names the growth: the record follows the count', async () => {
-    const results = await run(repo([3, 5], [3, 6]), { baseRef: 'main' })
-    expect(status(results, 5)).toBe('passed')
-    expect(results[4]?.detail).toContain('waivers grew 5 -> 6 since main')
-  })
-
-  it('fails when escapes were raised', async () => {
-    const dir = repo([3, 0], [3, 0])
+  it('passes when the ceiling did not rise, from a base of an older format too', async () => {
+    expect(status(await run(repo(3, 3), { baseRef: 'main' }), 5)).toBe('passed')
+    const older = repo(3, 3)
+    const path = join(older, '.basalt/budget.json')
     writeFileSync(
-      join(dir, '.basalt/budget.json'),
-      budget(3, 0).replace('"escapes": 3', '"escapes": 30'),
+      path,
+      '{"format":1,"ejects":2,"adopted":0,"waivers":60,"escapes":40,"profileFloor":"app","raises":[]}',
     )
-    const results = await run(dir, { baseRef: 'main' })
-    expect(status(results, 5)).toBe('failed')
-    expect(results[4]?.detail).toContain('escapes 30 > 3')
+    expect(status(await run(older, { baseRef: 'main' }), 5)).toBe('passed')
   })
 
   it('fails when ejects were raised', async () => {
-    expect(status(await run(repo([3, 0], [4, 0]), { baseRef: 'main' }), 5)).toBe('failed')
+    expect(status(await run(repo(3, 4), { baseRef: 'main' }), 5)).toBe('failed')
   })
 
   it('passes a raise recorded by a new row naming the consumer, and fails a hand edit or a blank consumer', async () => {
@@ -457,22 +446,22 @@ describe('budget ratchet (check 5)', () => {
       writeFileSync(path, readFileSync(path, 'utf8').replace(/"raises": \[\]/, raises))
       return dir
     }
-    const ok = withRaises(repo([3, 5], [4, 5]), row('probe consumer'))
+    const ok = withRaises(repo(3, 4), row('probe consumer'))
     expect(status(await run(ok, { baseRef: 'main' }), 5)).toBe('passed')
-    const blank = withRaises(repo([3, 5], [4, 5]), row(' '))
+    const blank = withRaises(repo(3, 4), row(' '))
     const failed = await run(blank, { baseRef: 'main' })
     expect(status(failed, 5)).toBe('failed')
     expect(failed[4]?.detail).toContain('basalt-ui eject <name> --reason')
-    const wrong = withRaises(repo([3, 5], [4, 5]), row('x').replace('"to": 4', '"to": 3'))
+    const wrong = withRaises(repo(3, 4), row('x').replace('"to": 4', '"to": 3'))
     expect(status(await run(wrong, { baseRef: 'main' }), 5)).toBe('failed')
   })
 
   it('passes on the first landing, when the base holds no copy', async () => {
-    expect(status(await run(repo(null, [3, 9]), { baseRef: 'main' }), 5)).toBe('passed')
+    expect(status(await run(repo(null, 3), { baseRef: 'main' }), 5)).toBe('passed')
   })
 
   it('skips when the base ref does not resolve', async () => {
-    expect(status(await run(repo([3, 0], [3, 0]), { baseRef: 'origin/nope' }), 5)).toBe('skipped')
+    expect(status(await run(repo(3, 3), { baseRef: 'origin/nope' }), 5)).toBe('skipped')
   })
 })
 

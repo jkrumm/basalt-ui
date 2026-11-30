@@ -10,7 +10,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, relative, resolve } from 'node:path'
 
-import { BUDGET_PATH, CEILINGS, parseBudget, raiseCommand } from '../cli/budget'
+import { BUDGET_PATH, parseBudget, RAISE_COMMAND } from '../cli/budget'
 import type { Budget } from '../cli/budget'
 import { filesUnder, rootsOf } from '../cli/doctor/types'
 import { MANIFEST_PATH, parseManifest } from '../cli/manifest'
@@ -468,14 +468,14 @@ function oxlintPin(pin: string, installed: string | null): WeakenedResult {
     : result('failed', `oxlint ${installed} is not the preset pin ${pin}`)
 }
 
-/** A ceiling above the base is a raise only when a row the base lacks names the field, the new ceiling and a consumer. */
-function raisedByRow(current: Budget, base: Budget, field: (typeof CEILINGS)[number]): boolean {
+/** A ceiling above the base is a raise only when a row the base lacks names `ejects`, the new ceiling and a consumer. */
+function raisedByRow(current: Budget, base: Budget): boolean {
   const known = new Set(base.raises.map((r) => JSON.stringify(r)))
   return current.raises.some(
     (r) =>
       !known.has(JSON.stringify(r)) &&
-      r['field'] === field &&
-      r['to'] === current[field] &&
+      r['field'] === 'ejects' &&
+      r['to'] === current.ejects &&
       typeof r['consumer'] === 'string' &&
       r['consumer'].trim() !== '',
   )
@@ -531,22 +531,13 @@ function budgetRatchet(
     return result('passed', `${BUDGET_PATH} has no copy at ${baseRef} (first landing)`)
   const base = parseBudget(shown.stdout.toString())
   if ('error' in base) return result('failed', `${baseRef}: ${base.error}`)
-  const above = CEILINGS.filter(
-    (k) => current.budget[k] > base.budget[k] && !raisedByRow(current.budget, base.budget, k),
-  )
-  return above.length > 0
+  const [now, before] = [current.budget.ejects, base.budget.ejects]
+  return now > before && !raisedByRow(current.budget, base.budget)
     ? result(
         'failed',
-        `${above.map((k) => `${k} ${current.budget[k]} > ${base.budget[k]} at ${baseRef}`).join(', ')}; a ceiling only goes up with ${above.map(raiseCommand).join(' and ')}`,
+        `ejects ${now} > ${before} at ${baseRef}; a ceiling only goes up with ${RAISE_COMMAND}`,
       )
-    : result(
-        'passed',
-        `${CEILINGS.join(', ')} are within ${baseRef}${
-          current.budget.waivers > base.budget.waivers
-            ? `; waivers grew ${base.budget.waivers} -> ${current.budget.waivers} since ${baseRef} (a record that follows the count)`
-            : ''
-        }`,
-      )
+    : result('passed', `ejects are within ${baseRef}`)
 }
 
 /** The first `node_modules/<rel>` found from `dir` upward, the way the install resolves it. */

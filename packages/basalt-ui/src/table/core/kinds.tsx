@@ -675,7 +675,7 @@ type ColImpl<T> = {
   ): KindColumn<T>
   /**
    * An own cell, for a value no kind fits: typed from `value`, it sorts, filters, reduces, groups,
-   * exports and reads in the phone card like a kind. Counted by `lint --stats` (`cells`).
+   * exports and reads in the phone card like a kind. A seam: `lint --stats` records each use.
    */
   cell<
     const F extends CellFilterName | undefined = undefined,
@@ -1266,7 +1266,7 @@ function keyed<T>(
  * missing from every phone card (`craft-6/hidden-column`).
  *
  * @useWhen declaring the columns of a v3 data table: each column is a kind (`entity`, `money`, `status`, ...)
- * @neverWhen the table is static with no sort, filter, page or selection (use `ui/table`), or a cell needs free markup (`cell` is the counted seam for a value no kind fits)
+ * @neverWhen the table is static with no sort, filter, page or selection (use `ui/table`), or a cell needs free markup (`cell` is the recorded seam for a value no kind fits)
  *
  * @example
  * const c = col<Booking>()

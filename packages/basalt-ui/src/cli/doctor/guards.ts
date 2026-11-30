@@ -1,14 +1,13 @@
 /**
  * Checks 10-11: the committed token sheets and the guard budgets. Check 10 renders each recorded
- * flag set the way `sync` does and compares the bytes; check 11 counts ejects, waivers and escapes against
- * `.basalt/budget.json`, verifies the ejected files, runs the weakened-config check from the
+ * flag set the way `sync` does and compares the bytes; check 11 counts ejects against
+ * `.basalt/budget.json`, compares the record with the counted waivers and seams, verifies the ejected files, runs the weakened-config check from the
  * guardrail concept and reads DESIGN.md.
  */
 import { checkWeakenedConfig, defaultBaseRef } from '../../lint/weakened'
 import type { WeakenedResult } from '../../lint/weakened'
-import { BUDGET_PATH, countBreaches, countedFigure, raiseCommand, readBudget } from '../budget'
-import { rootFiles as lintFiles } from '../lint/engine'
-import { countSource } from '../lint/stats'
+import { readBudget } from '../budget'
+import { staleRecord } from '../lint/record'
 import { readFrameworkVersion } from '../index'
 import { MANIFEST_PATH } from '../manifest'
 import { renderTokens } from '../tokens-css'
@@ -114,19 +113,9 @@ const check11 = (name: string): Check => ({
     const budget = readBudget(ctx.root)
     if ('error' in budget) return fail(budget.error)
     // The one counter `lint --stats` uses, over the files a full `lint` scans.
-    const project = { root: ctx.root, manifest, roots: rootsOf(manifest) }
-    const counted = countSource(project, lintFiles(project))
-    const recorded = budget.budget.waivers
+    const stale = staleRecord({ root: ctx.root, manifest, roots: rootsOf(manifest) })
     const findings = [
-      ...(counted.waivers > recorded
-        ? [
-            `${countedFigure('waivers', counted.waivers)} counted, ${BUDGET_PATH} records ${recorded}: run \`basalt-ui lint\` to record the count and commit the file`,
-          ]
-        : []),
-      ...countBreaches(budget.budget, { escapes: counted.escapes, cells: counted.cells }).map(
-        (b) =>
-          `${countedFigure(b.name, b.count)} above the ceiling ${b.ceiling} in ${BUDGET_PATH}: ${raiseCommand(b.name)}`,
-      ),
+      ...(stale === null ? [] : [stale]),
       ...ejectFindings(ctx, budget.budget),
       ...designFindings(ctx),
     ]
@@ -135,7 +124,9 @@ const check11 = (name: string): Check => ({
     if (findings.length > 0) return fail([...findings, ...weak.skipped].join('; '))
     // A check that cannot run is not a pass: the whole check is SKIPPED, and SKIPPED fails.
     if (weak.skipped.length > 0) return { status: 'skipped', detail: weak.skipped.join('; ') }
-    return pass('budgets hold, ejects are intact, no guard is weakened, DESIGN.md is within bounds')
+    return pass(
+      'the eject ceiling holds, the record is current, ejects are intact, no guard is weakened, DESIGN.md is within bounds',
+    )
   },
 })
 

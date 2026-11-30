@@ -43,8 +43,8 @@
       "to": "c.cell(id, { value, text, render }) on col<T>() from basalt-ui/table",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "sortValue becomes value, the one the engine reads; search becomes the required text, which search, export, the phone card, the text and multi filters and a group row read; render takes (value, row, env); card and priority are optional (meta, 2); filter adds multi and range, and aggregate and group are new. Counted against its own cells ceiling (12) in .basalt/budget.json. No alias, so a stale c.custom is a type error",
-      "verify": "tsc: c.custom does not exist on col<T>(); basalt-ui lint --stats prints the cells count"
+      "note": "sortValue becomes value, the one the engine reads; search becomes the required text, which search, export, the phone card, the text and multi filters and a group row read; render takes (value, row, env); card and priority are optional (meta, 2); filter adds multi and range, and aggregate and group are new. Each use is a line of .basalt/record.txt. No alias, so a stale c.custom is a type error",
+      "verify": "tsc: c.custom does not exist on col<T>(); basalt-ui lint --stats records each c.cell"
     },
     {
       "id": "tb-manual-server",

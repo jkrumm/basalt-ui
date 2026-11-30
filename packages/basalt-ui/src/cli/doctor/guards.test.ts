@@ -59,27 +59,6 @@ describe('check 11: budgets, ejects, weakened config, DESIGN.md', () => {
     expect((await runCheck(healthy(), 11)).status).toBe('pass')
   })
 
-  it('fails when the counted waivers outgrow the record, naming lint, in either spelling', async () => {
-    const dir = healthy('app', {
-      'src/page.tsx':
-        '// oxlint-disable-next-line basalt/color-literal -- why\nexport const a = 1\n' +
-        '// eslint-disable-next-line basalt/color-literal -- why\nexport const b = 1\n',
-    })
-    const r = await runCheck(dir, 11)
-    expect(r.status).toBe('fail')
-    expect(r.detail).toContain(
-      '2 waivers are counted, .basalt/budget.json records 0: run `basalt-ui lint`',
-    )
-  })
-
-  it('fails when escapes pass the ceiling', async () => {
-    const source =
-      'export const a = [chart.custom, filterSlot.custom, chart.custom, field.custom]\n'
-    const r = await runCheck(healthy('app', { 'src/page.tsx': source }), 11)
-    expect(r.status).toBe('fail')
-    expect(r.detail).toContain('4 escapes are above the ceiling 3')
-  })
-
   it('fails when .basalt/budget.json is missing', async () => {
     const r = await runCheck(healthy('app', { '.basalt/budget.json': null }), 11)
     expect(r.status).toBe('fail')

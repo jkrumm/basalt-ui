@@ -16,7 +16,7 @@ Every control has a home; the home draws it and the handle holds its state. Prop
 
 ## Waivers
 
-- A raw selection control outside a home is a waiver with a reason, on the line: `oxlint-disable-next-line basalt/control-home -- <why>`. A waiver is counted per app; a handle-bound composite is clean without one.
+- A raw selection control outside a home is a waiver with a reason, on the line: `oxlint-disable-next-line basalt/control-home -- <why>`. The record lists each; a handle-bound composite is clean without one.
 - A custom control that has no handle (a `useState` closure) goes through `filterSlot.custom`, which is where its waiver is read.
 
 not guarded:

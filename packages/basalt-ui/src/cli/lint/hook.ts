@@ -12,12 +12,13 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 
 import { holdsReactRules, managedSettings } from '../../lint/preset'
 import { weakeningDenial } from '../../lint/weakening-edit'
-import { BUDGET_PATH, LINT_RAISABLE, raiseCommand } from '../budget'
+import { BUDGET_PATH, RAISE_COMMAND } from '../budget'
 import { CLI_OWNED_KEYS, MANIFEST_PATH, parseManifest } from '../manifest'
 import { OXLINT_PRESET_FILE, STYLELINT_PRESET_FILE } from '../presets'
 import { parseJsonc } from '../source-text'
 import { changedFiles, isScanned, scan } from './engine'
 import type { Finding, Project } from './engine'
+import { RECORD_COMMAND, RECORD_PATH } from './record'
 import { SETTINGS_PATH, SHIM } from './settings'
 
 export const HOOK_EVENTS = ['post-edit', 'stop', 'pre-edit'] as const
@@ -177,7 +178,10 @@ function denial(
 ): string | null {
   if (rel === BUDGET_PATH) {
     // The route for a ceiling, as the budget breach names it (lint-4.19).
-    return `${BUDGET_PATH} is basalt-ui's ledger; raise a ceiling with ${raiseCommand('<field>')} (${LINT_RAISABLE.join(', ')}) or ${raiseCommand('ejects')}, never by hand.`
+    return `${BUDGET_PATH} is basalt-ui's ledger; raise the eject ceiling with ${RAISE_COMMAND}, never by hand.`
+  }
+  if (rel === RECORD_PATH) {
+    return `${RECORD_PATH} is the count of this app's waivers and seams; ${RECORD_COMMAND} writes it, never edit it by hand.`
   }
   if (rel === MANIFEST_PATH) return manifestDenial(current, next)
   if (rel === '.basalt' || rel.startsWith('.basalt/')) {
