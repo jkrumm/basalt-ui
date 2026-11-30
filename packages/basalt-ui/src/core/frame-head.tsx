@@ -33,6 +33,10 @@ import type {
 } from './phase'
 import type { ControlsSlot, IconComponent } from './ports'
 
+/** The neutral tile behind a frame's icon: the head's and `IconTile`'s one class string. */
+export const ICON_TILE =
+  'inline-flex size-8 shrink-0 items-center justify-center rounded-ctrl bg-selected text-muted-foreground'
+
 const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
 
 /** The name of a card's definition glyph (`About Shipped`); the one place that reads `cards.about`. */
@@ -340,11 +344,7 @@ export function FrameHeadBand({
       className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-(--card-edge) pt-3 pb-2"
     >
       {Icon !== undefined && (
-        <span
-          aria-hidden="true"
-          data-slot="icon-tile"
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-ctrl bg-selected text-muted-foreground"
-        >
+        <span aria-hidden="true" data-slot="icon-tile" className={ICON_TILE}>
           <Icon className="size-icon" aria-hidden="true" />
         </span>
       )}
