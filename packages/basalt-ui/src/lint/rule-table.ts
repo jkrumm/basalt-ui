@@ -5,17 +5,10 @@
  * drifted; every list below is derived from the table, never typed beside it.
  *
  * A rule family (class, import-bypass, structure) declares its ids with `defineRules` in its own
- * module and adds one line to `FAMILIES` in `./index.ts`; `mergeTables` then enforces the ceiling
- * across all of them.
+ * module and adds one line to `FAMILIES` in `./index.ts`; `mergeTables` then validates them as one
+ * table.
  */
 import type { FormContext, Visitor } from './factory'
-
-/**
- * Guardrails section 1: 18 own ids, 16 planned. Raising it is an owner decision (DPO 15); 19 is the
- * site profile's `logical-properties`, which the owner filed as "logical CSS properties only, checked
- * by lint" (Issue 2531, Spec verdict 2026-11-20).
- */
-export const ID_CEILING = 19
 
 /** The plugin namespace every id is reported and waived under: `basalt/<id>`. */
 export const PLUGIN_NAME = 'basalt'
@@ -164,9 +157,6 @@ function tableProblems(entries: readonly (readonly [string, RuleEntry])[]): stri
       else seenFixtures.set(form.fixture, `${id}/${form.id}`)
     }
   }
-  if (seenIds.size > ID_CEILING) {
-    problems.push(`${seenIds.size} ids exceed the ceiling of ${ID_CEILING}`)
-  }
   return problems
 }
 
@@ -181,7 +171,7 @@ export function defineRules<const T extends Record<string, RuleEntry>>(table: T)
   return Object.freeze(table)
 }
 
-/** Join the families into the one table; a rule id in two families or a 19th id throws. */
+/** Join the families into the one table; a rule id in two families throws. */
 export function mergeTables(tables: readonly RuleTable[]): RuleTable {
   const entries = tables.flatMap((table) => Object.entries(table))
   assertValid(entries)

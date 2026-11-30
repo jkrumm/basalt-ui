@@ -11,9 +11,11 @@ The helper acts only when the shot runner has marked the page, so a production U
 ```tsx
 import { useQuery } from '@tanstack/react-query'
 import { shotState } from 'basalt-ui/data'
+// src/queries/runs.ts: export const runsQuery = queryOptions({ queryKey: ['runs'], queryFn })
+import { runsQuery } from '../queries/runs'
 
 export function useRuns() {
-  const result = shotState(useQuery({ queryKey: ['runs'], queryFn: () => runsApi.list() }))
+  const result = shotState(useQuery(runsQuery))
   return result
 }
 ```

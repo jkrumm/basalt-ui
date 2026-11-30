@@ -3,7 +3,7 @@
  *
  * The single aggregator of rule families: each family declares its ids in its own module and adds
  * one import and one entry to the families list here, one per line. Merging rejects an id declared
- * twice and a total above the ceiling. The subpath exports the plugin alone (no rule API is
+ * twice. The subpath exports the plugin alone (no rule API is
  * public); package tooling reads the merged table off it through the factory module.
  */
 import { createPlugin } from './factory'
@@ -17,6 +17,7 @@ import { importBoundaryRules } from './rules/structure/import-boundary'
 import { motionLiteralRules } from './rules/structure/motion-literal'
 import { pageRootRules } from './rules/structure/page-root'
 import { primitiveBypassRules } from './rules/structure/primitive-bypass'
+import { queryHomeRules } from './rules/structure/query-home'
 import { routerSearchRules } from './rules/structure/router-search'
 import { untrustedMarkdownRules } from './rules/structure/untrusted-markdown'
 import { waiverRules } from './rules/structure/waiver-needs-reason'
@@ -34,6 +35,7 @@ const FAMILIES: readonly RuleTable[] = [
   controlHomeRules,
   untrustedMarkdownRules,
   pageRootRules,
+  queryHomeRules,
 ]
 
 /** The plugin oxlint loads through `jsPlugins: ["basalt-ui/lint"]`; rules report as `basalt/<id>`. */

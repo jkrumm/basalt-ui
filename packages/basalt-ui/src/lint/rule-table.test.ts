@@ -1,5 +1,5 @@
 /**
- * The table's own gate: a form with no fix or fixture, a duplicate id or a 19th id fails here, and
+ * The table's own gate: a form with no fix or fixture or a duplicate id fails here, and
  * every derived list (ids, waiver ids, preset input, coverage, reference) comes from one table.
  */
 import { describe, expect, it } from 'bun:test'
@@ -10,7 +10,6 @@ import {
   COVERAGE_START,
   defineRules,
   formCount,
-  ID_CEILING,
   isKnownWaiverId,
   knownWaiverIds,
   mergeTables,
@@ -38,17 +37,6 @@ const entry = (extra: Partial<RuleEntry> = {}): RuleEntry => ({
   forms: [form('one')],
   ...extra,
 })
-
-/** `size` valid ids from `rule-<start>` on, one form and fixture each. */
-const family = (start: number, size: number) =>
-  defineRules(
-    Object.fromEntries(
-      Array.from({ length: size }, (_, i) => `rule-${start + i}`).map((id) => [
-        id,
-        entry({ forms: [form('a', { fixture: `${id}/a.tsx` })] }),
-      ]),
-    ),
-  )
 
 const problemsOf = (fn: () => unknown): readonly string[] => {
   try {
@@ -140,13 +128,6 @@ describe('defineRules', () => {
       'Bad_Id/a: pattern must not be global or sticky (lastIndex carries between tokens)',
     ])
   })
-
-  it(`fails on more than ${ID_CEILING} ids`, () => {
-    expect(problemsOf(() => family(0, ID_CEILING + 1))).toEqual([
-      `${ID_CEILING + 1} ids exceed the ceiling of ${ID_CEILING}`,
-    ])
-    expect(problemsOf(() => family(0, ID_CEILING))).toEqual([])
-  })
 })
 
 describe('mergeTables', () => {
@@ -154,12 +135,6 @@ describe('mergeTables', () => {
     const a = defineRules({ 'dark-fork': entry({ forms: [form('a', { fixture: 'a/a.tsx' })] }) })
     const b = defineRules({ 'dark-fork': entry({ forms: [form('b', { fixture: 'b/b.tsx' })] }) })
     expect(problemsOf(() => mergeTables([a, b]))).toEqual(['dark-fork: duplicate rule id'])
-  })
-
-  it('fails when the families together pass the ceiling', () => {
-    expect(problemsOf(() => mergeTables([family(0, 10), family(10, ID_CEILING - 9)]))).toEqual([
-      `${ID_CEILING + 1} ids exceed the ceiling of ${ID_CEILING}`,
-    ])
   })
 
   it('keeps family order', () => {

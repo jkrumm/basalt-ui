@@ -417,6 +417,8 @@ const NOT_PACKAGE_APIS: Readonly<Record<string, string>> = {
   navigate: 'the router call literal-search reads',
   QueryClientProvider: 'the TanStack Query component the app mounts the client in',
   useSearch: 'the router hook the message bans a literal `from` on',
+  queryOptions: 'the TanStack Query definer query-home places under src/queries/',
+  useQuery: 'the TanStack Query hook query-home shows reading a definition',
 }
 
 /** The API names and import paths a message proposes. */

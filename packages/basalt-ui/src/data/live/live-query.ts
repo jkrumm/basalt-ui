@@ -174,7 +174,8 @@ function withDevAsserts(options: QueryOptionsLike): unknown {
  *
  * @example
  * ```ts
- * export const gym = () =>
+ * // src/queries/gym.ts
+ * export const gymQuery = () =>
  *   liveQuery(queryOptions({ queryKey: ['gym'], queryFn }), { class: 'ticker', every: 5_000 })
  * ```
  */

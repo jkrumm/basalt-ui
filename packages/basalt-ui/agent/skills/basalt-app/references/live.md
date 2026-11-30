@@ -2,12 +2,16 @@
 
 Procedure for making a page live. The law is `.claude/rules/basalt-state.md`; each prohibition below carries its guard tag, and what nothing guards sits under `not guarded:`.
 
+## Where queries live
+
+Define every query under `src/queries/`, one file per domain: `runsQuery`, or `runQuery(id)` when it takes arguments, each key starting with the domain root that `roots` lists. Components, loaders and mutations import it; a call site's option spreads it (`useQuery({ ...runsQuery, select })`). A polled, pushed, cross-device or static one is `liveQuery` with a class from the ladder, the rest plain `queryOptions()`. [lint:query-home]
+
 ## The ladder
 
 Pick the least live class that is true for the data; each rung costs more than the one above.
 
 - `liveQuery(options, 'static')` for data that changes only when the user changes it: staleTime is `Infinity`, so a global refresh or an explicit invalidate still reaches it; a push reaches only `pushed` queries. [lint:data-primitive]
-- `liveQuery(options, 'standard')` for cross-device data: refetch on focus when older than 30 s. `{ class: 'standard', onFocus: true }` is the same class spelled out.
+- `liveQuery(options, 'standard')` for cross-device data: refetch on focus when older than 30 s.
 - `{ class: 'ticker', every }` when the server cannot push: `every` counts from the previous result (a number or `(query) => number | false`), the tick pauses while hidden, offline, mutating (`pauseWhileMutating`) or after a 401/403. `external: true` for a third-party source; `background: true` only for a wall display.
 - `{ class: 'pushed', fallback, safety }` when a channel carries the change: `fallback` polls while the stream is not live, `safety` polls while it is, and it is the only bound on a silent server-side lag.
 - Never write `refetchInterval` or `refetchIntervalInBackground`, on a query or as a spread at the call site; the cadence belongs to the class in the query factory. [lint:data-primitive]
@@ -54,8 +58,7 @@ export function useLive(): void {
 - `aggregates` names the slower tier (2 s) among `roots`; every other root is the list tier (250 ms). Burst frames collapse; a frame never refetches per event.
 - `patch(frame, client)` is the explicit `setQueryData` seam, for a frame that carries the whole new value and nothing private; `map` returns `'none'` to skip the invalidation.
 - Never open a stream yourself: no `new EventSource`, no `new WebSocket`, no `getReader()` loop. A file that implements a `Transport` is the one place a socket may be constructed; the WebSocket recipe is `node_modules/basalt-ui/docs/recipes/websocket-transport.md`. [lint:data-primitive]
-- Never build the client with `new QueryClient()`: `createQueryClient()` installs the connection runtime the classes read. [lint:data-primitive]
-- A channel reports its state as `ChannelStatus`; branch on that union, never on a string you invented. [type:ChannelStatus]
+- Never build the client with `new QueryClient()`; use `createQueryClient()`. [lint:data-primitive]
 
 ## Indicator and age on every live surface
 
@@ -86,7 +89,6 @@ export function useLive(): void {
 - `ConnectionView.state` is `live` (stream up), `polling` (no stream, ticks running) or `offline`; it never flips `onlineManager`.
 - Offline is three consecutive classified network failures (a fetch `TypeError` or the network error the shared fetch throws) with 5 s hysteresis; any HTTP response resets the count.
 - A schema error, a shape error, `unwrap`'s null-data throw and a failed `external` poll are not network failures and never take the page offline.
-- Wrap every API-client call in `unwrap()` so an error branch throws and a failure is classified.
 
 ## SSR and privacy
 
@@ -106,6 +108,5 @@ not guarded:
 
 - Every live page mounts an indicator or a refresh control; the fixtures assert it for the shipped examples, nothing checks your app.
 - Never put a long-lived token in a stream URL, and never start a channel at import, in a loader or in a component body.
-- `safety` is set to the longest acceptable age, not left at an arbitrary default.
 - Never log frame payloads; log the event name and id.
 - Never treat a `reset` as a change frame; it means frames may be missing.
