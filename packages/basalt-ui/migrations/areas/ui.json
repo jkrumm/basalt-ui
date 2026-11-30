@@ -1517,6 +1517,26 @@
       "profiles": ["parts", "app"],
       "verify": "tsc: placement is an excess property on Sheet",
       "note": "sheetContentVariants takes present too; the values are unchanged (auto, bottom, right); one word for how a panel presents"
+    },
+    {
+      "id": "ui-sheet-variants-present",
+      "since": "next",
+      "kind": "replace",
+      "from": "basalt-ui/ui/sheet#sheetContentVariants",
+      "to": "sheetContentVariants({ present })",
+      "profiles": ["parts", "app"],
+      "verify": "tsc: placement is no variant of sheetContentVariants",
+      "note": "the placement variant is named present, as the Sheet prop; the values are unchanged (auto, bottom, right)"
+    },
+    {
+      "id": "ui-dialog-variants-split",
+      "since": "next",
+      "kind": "replace",
+      "from": "basalt-ui/ui/dialog#dialogContentVariants",
+      "to": "dialogContentVariants without size 'split'",
+      "profiles": ["parts", "app"],
+      "verify": "tsc: 'split' is not assignable to a dialog size",
+      "note": "'split' is no size any more: a hand-built popup that wants the wizard panel uses DialogContent split"
     }
   ],
   "tokens": {
