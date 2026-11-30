@@ -15,6 +15,9 @@ focused row takes a surface, and `separator="hairline"` opts in to a rule in the
 row is a link, a button or plain text. Pass the chart's `useChartFocus` as `focus` and a row and
 its mark are one item. It holds one body height at every phase, scrolls past `bodyRows` and its
 loading skeleton draws the rows it will become.
+Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
+a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
+for one with a `value`.
 
 ## Signature
 
@@ -29,13 +32,14 @@ RowList<I = unknown>(props: RowListProps<I>): ReactElement
   empty?: Empty | null
   items: readonly RowListItem[]  // Rows in display order: the list never re-sorts
   bodyRows?: number  // The body holds this many rows of height at every phase; more rows scroll
+  actions?: readonly Action<RowListItem>[]  // What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value for one with a `value`
   lines?: 2 | 1  // Lines per row, 1 or 2 (a row with a `detail` or `valueDetail` is two)
   mono?: boolean  // Draw every label in the mono face with tabular figures: ids, hashes, paths
   separator?: "none" | "hairline"  // What sits between rows
   focus?: IdLink<I>  // A chart's focus over the same records (`useFocusScope` or `useChartFocus`), mapped by id: `id(item)` names a row's `key ?? label`, so a sort keeps the link
 ```
 
-`Empty`, `FrameBadge`, `FrameFacts`, `Phase`, `QueryStateLike`, `RowListProps` import from `basalt-ui/cards`: `import type { Empty, FrameBadge, FrameFacts, Phase, QueryStateLike, RowListProps } from 'basalt-ui/cards'`.
+`Action`, `Empty`, `FrameBadge`, `FrameFacts`, `Phase`, `QueryStateLike`, `RowListProps` import from `basalt-ui/cards`: `import type { Action, Empty, FrameBadge, FrameFacts, Phase, QueryStateLike, RowListProps } from 'basalt-ui/cards'`.
 
 `IconComponent` import from `basalt-ui`: `import type { IconComponent } from 'basalt-ui'`.
 

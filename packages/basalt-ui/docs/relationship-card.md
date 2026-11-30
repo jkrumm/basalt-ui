@@ -13,6 +13,7 @@ A linked record as a card: its face and name, a relation or a strength, two or t
 link over the whole card to the record. In a section of related records the cards lay out on
 `CardGrid`. The link is a plain `href`, so a click opens the record in the surface the app's peek
 gives it and a middle click or a copy still has an address.
+Context menu: a right click or a long press lists Open, Open in new tab and Copy link.
 
 ## Signature
 

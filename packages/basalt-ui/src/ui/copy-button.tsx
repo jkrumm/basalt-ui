@@ -2,6 +2,7 @@ import { Button as BaseButton } from '@base-ui/react/button'
 import type { VariantProps } from 'class-variance-authority'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { writeClipboard } from '../core/clipboard'
 import { cn } from '../core/cn'
 import { GROUPED_SMALL_BUTTON, buttonScopeClass, useControlScope } from '../core/control-scope'
 import { base as baseMessages } from '../core/messages/base'
@@ -29,27 +30,6 @@ export type CopyButtonProps = Omit<
     /** Layout only (`ml-auto`). Height and display belong to `size`. */
     className?: string
   }
-
-/** Writes `text` to the clipboard; outside a secure context (plain http) through a hidden textarea. */
-async function writeClipboard(text: string): Promise<boolean> {
-  if (window.isSecureContext && navigator.clipboard !== undefined) {
-    return navigator.clipboard.writeText(text).then(
-      () => true,
-      () => false,
-    )
-  }
-  const area = document.createElement('textarea')
-  area.value = text
-  area.setAttribute('readonly', '')
-  area.style.position = 'fixed'
-  area.style.opacity = '0'
-  document.body.append(area)
-  area.select()
-  // execCommand is deprecated but is the one clipboard write an insecure context still has.
-  const ok = document.execCommand('copy')
-  area.remove()
-  return ok
-}
 
 function CopyGlyph({ done }: { done: boolean }): ReactElement {
   return (

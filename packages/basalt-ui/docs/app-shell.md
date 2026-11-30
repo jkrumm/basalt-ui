@@ -26,6 +26,9 @@ page's store `retain`s (`services` is that store). A phone keeps the nearest anc
 title, so the way up stays one tap away. The parent is the way up, never the
 current page: it carries no `aria-current`, and a click hands focus to main. A page with no bar
 shows its nav label, and a path no route matches shows `Not found`, in the crumb and in the document title.
+Context menu: a right click or a long press on a nav item or a favorite lists Open, Open in new tab,
+Copy link and (in the rail) Pin or Unpin; on the header kebab it opens the kebab's list. A child
+inside the top layout's open dropdown is a plain link and keeps the browser menu.
 
 ## Signature
 

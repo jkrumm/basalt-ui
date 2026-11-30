@@ -22,6 +22,7 @@ import type { Account, SettingsConfig } from '../contract'
 import { SHELL_TEXT } from './a11y'
 import { RailAccount } from './account'
 import { RailControlProvider, useRailControl } from './grid'
+import { NavRowMenu } from './nav-row-menu'
 import { RailSearch } from './rail-search'
 import { rowName } from './rail-text'
 import { RailSettings } from './settings'
@@ -79,7 +80,7 @@ function ParentItem({ row }: { row: RailRow }): ReactElement {
   walk(row.children)
   return (
     <span data-slot="shell-top-nav-group" className="flex shrink-0 items-center">
-      <RowLink row={row} />
+      <TopRow row={row} />
       <Menu>
         <MenuTrigger
           render={
@@ -116,7 +117,16 @@ function ParentItem({ row }: { row: RailRow }): ReactElement {
 }
 
 function Item({ row }: { row: RailRow }): ReactElement {
-  return row.children.length > 0 ? <ParentItem row={row} /> : <RowLink row={row} />
+  return row.children.length > 0 ? <ParentItem row={row} /> : <TopRow row={row} />
+}
+
+/** A row's link with its right-click menu; the top layout draws no rail, so nothing pins. */
+function TopRow({ row }: { row: RailRow }): ReactElement {
+  return (
+    <NavRowMenu row={row} pinnable={false}>
+      <RowLink row={row} />
+    </NavRowMenu>
+  )
 }
 
 export function TopNav({

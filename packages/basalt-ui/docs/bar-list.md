@@ -15,6 +15,8 @@ stacked row's segments carry, "11 gained, 9 dropped"). Each row is a link, a but
 one body height at every phase, scrolls past `bodyRows`, and its loading skeleton draws the rows it
 will become. Color belongs to a verdict, so a single bar is neutral; a row with `parts` stacks
 them in the colors of `series`, and the name stays on its own line above the bar at every width.
+Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
+a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value.
 
 ## Signature
 
@@ -29,6 +31,7 @@ BarList<I = unknown>(props: BarListProps<I>): ReactElement
   empty?: Empty | null
   focus?: FocusLink<BarListItem, I>
   items: readonly BarListItem[]  // Rows in display order: sort them yourself, the list does not reorder
+  actions?: readonly Action<BarListItem>[]  // What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
   max?: number  // The scale end every bar fills against
   bodyRows?: number  // The body holds this many rows of height at every phase; more rows scroll
   format?: (value: number) => string  // Formats each value
@@ -37,7 +40,7 @@ BarList<I = unknown>(props: BarListProps<I>): ReactElement
   mono?: boolean  // Draw every label in the mono face with tabular figures: ids, hashes, paths
 ```
 
-`BarListProps`, `Empty`, `FrameBadge`, `FrameFacts`, `LegendEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { BarListProps, Empty, FrameBadge, FrameFacts, LegendEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`Action`, `BarListProps`, `Empty`, `FrameBadge`, `FrameFacts`, `LegendEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Action, BarListProps, Empty, FrameBadge, FrameFacts, LegendEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
 `IconComponent` import from `basalt-ui`: `import type { IconComponent } from 'basalt-ui'`.
 

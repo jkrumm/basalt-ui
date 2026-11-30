@@ -5,7 +5,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
 import { useContextTrigger } from '../core/context-trigger'
-import type { ContextPoint } from '../core/context-trigger'
+import type { ContextHit, ContextPoint } from '../core/context-trigger'
 import { menuContentVariants } from './menu'
 import type { MenuContentProps } from './menu'
 
@@ -42,6 +42,11 @@ export type ContextMenuProps = {
 export type ContextMenuTriggerProps = Omit<useRender.ComponentProps<'div'>, 'className'> & {
   /** Layout only (`w-full`, `mt-2`). */
   className?: string | undefined
+  /**
+   * Called as the menu opens with what was hit (the element under the pointer or the finger, or the
+   * focused one) and the trigger's own element: build the items that depend on it.
+   */
+  onMenuHit?: ((hit: ContextHit) => void) | undefined
 }
 
 export type ContextMenuContentProps = Omit<MenuContentProps, 'anchor' | 'container'>
@@ -70,7 +75,8 @@ function focusFirstItem(popup: HTMLElement | null): void {
 /**
  * The same list of actions as a part's "..." button, opened where the pointer is. Right click,
  * a long press on touch, and Shift+F10 or the context-menu key on the focused part open it; a
- * modifier right click (Shift) and a right click inside a text field keep the browser's menu.
+ * modifier right click (Shift), and a right click inside a text field, in prose or code within the
+ * trigger, or on selected text keep the browser's menu.
  * While it is open the trigger carries `data-popup-open`, which a part styles as selected. The
  * popup mounts on the first open, so a closed one costs a state hook and a few handlers.
  *
@@ -126,10 +132,17 @@ export function ContextMenu({
 export function ContextMenuTrigger({
   render,
   className,
+  onMenuHit,
   ...props
 }: ContextMenuTriggerProps): ReactElement {
   const state = useContextMenuState('ContextMenuTrigger')
-  const trigger = useContextTrigger({ onOpen: state.openAt, disabled: state.disabled })
+  const trigger = useContextTrigger({
+    onOpen: (at, hit) => {
+      onMenuHit?.(hit)
+      state.openAt(at)
+    },
+    disabled: state.disabled,
+  })
   return useRender({
     render,
     defaultTagName: 'div',

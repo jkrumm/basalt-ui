@@ -42,13 +42,21 @@ export const rows: readonly RowDef[] = [
     // 147300 -> 148400 (Issue 3297): 148307 B measured; Peek's drawer presentation, the drawer height store and the sheet's fit before paint.
     // 148400 -> 149600 (Issue 3484): 149428 B measured; the corner panel, the Open as glyphs and the unsaved-edits guard with its confirm, a PageAside host included.
     // 149600 -> 150500 (Issue 3491): 150275 B measured; inner-nav menus draw the one `Action` through the shared menu rows (`core/action-menu-items`).
-    ceiling: 150500,
+    // 150500 -> 157700 (Issue 3649): 157505 B measured; the inner nav and the tab bar open a menu, its popup a lazy chunk this row counts.
+    ceiling: 157700,
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]
 
 export const raises: Raises = {
   'page-subpath': [
+    {
+      from: 150500,
+      to: 157700,
+      consumer:
+        "plan row rc-context-menus (Issue 3649, the owner's voice note of 2026-11-29): right-click, long press and the menu key open our menu on every object of the app, with its actions and the standard items built by one helper",
+      repo: 'basalt-ui',
+    },
     {
       from: 149600,
       to: 150500,

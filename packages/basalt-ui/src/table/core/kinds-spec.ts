@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from 'react'
 import type { Format } from '../../core/format'
-import type { Box, IconComponent, Tone } from '../../core/ports'
+import type { Box, IconComponent, LinkHref, Tone } from '../../core/ports'
 import type { Aggregate, CardSlot, DateRangeLike, KindColumn, Priority } from '../contract'
 import type { Action } from '../../core/action'
 import type { SortFnName } from './features'
@@ -116,6 +116,8 @@ export type KindSpec<T> = {
   trail?: 'trend' | 'age' | 'both'
   /** The cell's raw value; `null` or `undefined` is absent and renders a muted dash. */
   value: (row: T) => unknown
+  /** Where the record lives, for a kind that links its value (`entity`, `person`, `link`). */
+  address?: (row: T) => string | LinkHref | undefined
   align: Align
   numerals: Numerals
   /** Only `text` wraps; every other cell holds one line, so widths are a plan, not a measurement. */
@@ -152,6 +154,11 @@ export type KindSpec<T> = {
    * other kinds read the first line of `search`.
    */
   text?: (row: T, format: Format, now: number) => string
+  /**
+   * What Copy value takes, for a kind whose shown text is not the cell's own figure or name (a
+   * meter's readout, a spark's total, a person beside a role); '' offers none. Absent: the shown text.
+   */
+  copy?: (row: T, format: Format, now: number) => string
   /** `cell` with `group: true`: a reader may group by it, under its `text`. Absent: the kind's default. */
   groupable?: boolean
   /** `cell` over a `Date` with a range filter: the filter compares calendar days in the table's zone. */
@@ -476,6 +483,11 @@ export function shownText<T>(spec: KindSpec<T>, row: T, format: Format, now: num
   if (spec.kind === 'entity' || spec.kind === 'select')
     return raw === null || raw === undefined ? '' : String(raw)
   return (spec.search?.(row, format, now) ?? '').split('\n')[0] ?? ''
+}
+
+/** What Copy value puts on the clipboard: the kind's `copy`, else the shown text. Never the cell's markup. */
+export function copiedText<T>(spec: KindSpec<T>, row: T, format: Format, now: number): string {
+  return (spec.copy ?? ((r, f, n) => shownText(spec, r, f, n)))(row, format, now)
 }
 
 /** The spec behind a built column; read through `specOf`, never off the object by a caller. */

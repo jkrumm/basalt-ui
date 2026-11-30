@@ -15,6 +15,9 @@ sub line and a chart box, all on one left edge (`--card-edge`). The inset is as 
 the card declares, the same at every phase, and its loading skeleton draws those rows; `chart`
 is called only in `ready` and `stale`, in a fixed box. A stale card says so at the end of the
 figure row.
+Context menu: a right click or a long press on a card with a `menu` or a target lists the `menu`,
+then Open for a card with `href` or `onClick`, Open in new tab and Copy link for one with `href`,
+and Copy value for the figure it shows.
 
 ## Signature
 

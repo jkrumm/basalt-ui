@@ -49,7 +49,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   alert: 6000, // 5300 B
   badge: 6000, // 5625 B
   button: 9500, // 8574 B
-  card: 15500, // 10004 B; 10100 -> 15500 (Issue 3650): 15220 B measured, CardBand is the one frame head (badge, facts, actions, menu)
+  card: 16100, // 15956 B (Issue 3649): the frame head's card menu takes the standard items; 15500 B before: 10004 B; 10100 -> 15500 (Issue 3650): 15220 B measured, CardBand is the one frame head (badge, facts, actions, menu)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
   combobox: 96900, // 96900 B with the record drawer and the one-motion sheet (Issue 3297); 58535 B; 68024 B with the list engine (Issue 3102); 95909 B with the sheet chunk (Issue 3207)
@@ -81,7 +81,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   status: 5500, // 4999 B
   switch: 11500, // 10848 B
   table: 6000, // 5240 B
-  tabs: 17500, // 16277 B
+  tabs: 21800, // 21652 B with a tab's own menu (Issue 3649): the context trigger, the native popover and the standard items; 16277 B before
   textarea: 10000, // 9313 B
   toast: 18000, // 16709 B
   toolbar: 14000, // 12982 B
@@ -112,7 +112,8 @@ export const rows: readonly RowDef[] = [
     // 129500 -> 129900 (Issue 3297): 129828 B measured; the sheet's fit before paint, its modeless drawer and the drawer snap.
     // 129900 -> 129950 (Issue 3734): 129919 B measured; clearOwner's registry of a synced state's own storage.
     // 129950 -> 133550 (Issue 3650): 133199 B measured before Issue 3734; the page's Card draws CardBand, the one frame head with its badge, actions and menu.
-    ceiling: 133550,
+    // 133550 -> 135600 (Issue 3649): 135459 B measured; a tab's and a card's own menu.
+    ceiling: 135600,
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -129,7 +130,8 @@ export const rows: readonly RowDef[] = [
     // 176800 -> 177300 (Issue 3297): 177122 B measured; the sheet's fit before paint, its modeless drawer and the drawer snap.
     // 177300 -> 181000 (Issue 3650): 180800 B measured; the page's Card draws CardBand, the one frame head with its badge, actions and menu.
     // 181000 -> 181200 (Issue 3614): 181049 B measured; the page's Ring takes the words beside it.
-    ceiling: 181200,
+    // 181200 -> 183200 (Issue 3649): 183077 B measured; a tab's and a card's own menu.
+    ceiling: 183200,
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -151,6 +153,15 @@ export const rows: readonly RowDef[] = [
 ]
 
 export const raises: Raises = {
+  'ui-prim-tabs': [
+    {
+      from: 17500,
+      to: 21800,
+      consumer:
+        "plan row rc-context-menus (Issue 3649, the owner's voice note of 2026-11-29): right-click, long press and the menu key open our menu on every object of the app, with its actions and the standard items built by one helper",
+      repo: 'basalt-ui',
+    },
+  ],
   'ui-prim-meter': [
     {
       from: 10500,
@@ -225,6 +236,13 @@ export const raises: Raises = {
     },
   ],
   'ui-page-ten': [
+    {
+      from: 133550,
+      to: 135600,
+      consumer:
+        "plan row rc-context-menus (Issue 3649, the owner's voice note of 2026-11-29): right-click, long press and the menu key open our menu on every object of the app, with its actions and the standard items built by one helper",
+      repo: 'basalt-ui',
+    },
     {
       from: 129900,
       to: 129950,
@@ -323,6 +341,13 @@ export const raises: Raises = {
   ],
   'ui-page-25': [
     {
+      from: 181200,
+      to: 183200,
+      consumer:
+        "plan row rc-context-menus (Issue 3649, the owner's voice note of 2026-11-29): right-click, long press and the menu key open our menu on every object of the app, with its actions and the standard items built by one helper",
+      repo: 'basalt-ui',
+    },
+    {
       from: 181000,
       to: 181200,
       consumer:
@@ -396,6 +421,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-card': [
+    {
+      from: 15500,
+      to: 16100,
+      consumer:
+        "plan row rc-context-menus (Issue 3649, the owner's voice note of 2026-11-29): right-click, long press and the menu key open our menu on every object of the app, with its actions and the standard items built by one helper",
+      repo: 'basalt-ui',
+    },
     {
       from: 10100,
       to: 15500,

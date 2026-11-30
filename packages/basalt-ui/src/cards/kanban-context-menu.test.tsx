@@ -46,11 +46,46 @@ describe('KanbanCard context menu', () => {
     await waitFor(() => expect(names()).toContain('Open'))
   })
 
-  test('contextMenu: false, and a card with one action, keep the browser menu', () => {
+  test('contextMenu: false leaves the "..." button its menu', async () => {
+    render(<KanbanCard {...card({ contextMenu: false })} />)
+    const button = document.querySelector('[data-slot="kanban-menu"]') as HTMLElement
+    fireEvent.pointerEnter(button)
+    fireEvent.click(button)
+    await waitFor(() => expect(names()).toContain('Open'))
+  })
+
+  test('contextMenu: false, and a card with no action and no link, keep the browser menu', () => {
     render(<KanbanCard {...card({ contextMenu: false })} />)
     expect(fireEvent.contextMenu(root())).toBe(true)
     cleanup()
-    render(<KanbanCard {...card({ move: 'static' })} />)
+    render(<KanbanCard id="c1" title="Read only" move="static" />)
     expect(fireEvent.contextMenu(root())).toBe(true)
+  })
+
+  test('a card with no link takes no address from a neighbour that draws one', async () => {
+    render(
+      <div>
+        <KanbanCard {...card({ move: 'static' })} />
+        <table>
+          <tbody>
+            <tr>
+              <td data-record-name="">
+                <a href="https://example.com/rows/r1">Row</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>,
+    )
+    expect(fireEvent.contextMenu(root())).toBe(false)
+    await waitFor(() => expect(names().length).toBeGreaterThan(0))
+    expect(names()).not.toContain('Copy link')
+  })
+
+  test('one action and a link list the action, then the standard items', async () => {
+    render(<KanbanCard {...card({ move: 'static', href: 'https://example.com/issues/c1' })} />)
+    expect(fireEvent.contextMenu(root())).toBe(false)
+    await waitFor(() => expect(names()).toContain('Copy link'))
+    expect(names()).toEqual(['Open', 'Open', 'Open in new tab', 'Copy link'])
   })
 })

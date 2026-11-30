@@ -3,6 +3,7 @@
  * the rail behind More draws), the projection input read from the runtime, and the link a one-item
  * section slot renders.
  */
+import { NavRowMenu } from '../../nav-row-menu'
 import { useRouter } from '@tanstack/react-router'
 import { useSyncExternalStore } from 'react'
 import type { MouseEvent, ReactElement, ReactNode } from 'react'
@@ -54,15 +55,20 @@ export function SlotLink({
     retap(row, event, router.state.location.href)
   }
   return (
-    // oxlint-disable-next-line react/static-components -- `navAnchor` is cached per item object: one stable component type
-    <Anchor
-      aria-label={label}
-      aria-current={row.active ? 'page' : undefined}
-      data-active={row.active ? '' : undefined}
-      className={className}
-      onClick={onClick}
-    >
-      {children}
-    </Anchor>
+    <NavRowMenu row={row} pinnable={false}>
+      {(menu) => (
+        // oxlint-disable-next-line react/static-components -- `navAnchor` is cached per item object: one stable component type
+        <Anchor
+          {...menu}
+          aria-label={label}
+          aria-current={row.active ? 'page' : undefined}
+          data-active={row.active ? '' : undefined}
+          className={className}
+          onClick={onClick}
+        >
+          {children}
+        </Anchor>
+      )}
+    </NavRowMenu>
   )
 }

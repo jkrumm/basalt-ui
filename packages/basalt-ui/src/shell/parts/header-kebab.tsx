@@ -8,6 +8,7 @@
  */
 import { useState } from 'react'
 import type { ReactElement, RefObject } from 'react'
+import { useContextTrigger } from '../../core/context-trigger'
 import { Button } from '../../ui/button'
 import { Menu, MenuContent, MenuItem, MenuSub, MenuTrigger } from '../../ui/menu'
 import type { GlobalAction, ShellBox, SizeClass } from '../contract'
@@ -89,14 +90,22 @@ export function HeaderKebab({
     setYielded(hidden.map((node) => node.dataset['item'] ?? ''))
   }
 
+  const [open, setOpen] = useState(false)
+  const change = (next: boolean): void => {
+    read(next)
+    setOpen(next)
+  }
+  // A right click or a long press on the kebab opens the list its click does.
+  const context = useContextTrigger({ onOpen: () => change(true) })
+
   const rows = yielded.flatMap((id) => {
     const action = actions.find((candidate) => candidate.id === id)
     return action === undefined ? [] : [action]
   })
 
   return (
-    <span data-slot="shell-kebab" className={className}>
-      <Menu onOpenChange={read}>
+    <span data-slot="shell-kebab" className={className} {...context}>
+      <Menu open={open} onOpenChange={change}>
         <MenuTrigger render={<Button variant="ghost" shape="icon" aria-label="More actions" />}>
           <svg viewBox="0 0 16 16" className="size-icon" fill="currentColor" aria-hidden="true">
             <circle cx="3" cy="8" r="1.25" />

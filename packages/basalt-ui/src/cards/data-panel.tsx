@@ -292,6 +292,7 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
  * loading frame runs one 74 px row per row. A table body with `height="fill"`
  * takes the box's height and scrolls inside it, so a chart focus brings its joined row into view. The
  * box clips with `overflow: clip`, never `hidden`, so a table head that sticks to the page keeps sticking.
+ * Context menu: with a `menu`, a right click, a long press or Shift+F10 on the card lists it.
  *
  * @useWhen a page needs the card frame around a table, a row list or a board, with a header, controls and a legend
  * @neverWhen the body is a chart (use a chart card) or a single figure (use a stat card or a stat cell)

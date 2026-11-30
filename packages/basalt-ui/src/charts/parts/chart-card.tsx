@@ -209,6 +209,8 @@ function ChartExpand({
  * a Suspense fallback that draws the same rows. A kind draws its own legend, in the server HTML; marks
  * a page draws through the seam take theirs from `legend`, a row between the figure and the box that
  * is drawn in every phase, so loading does not move the box.
+ * Context menu: with a `menu`, a right click, a long press or Shift+F10 on the card lists it. Marks
+ * have no menu of their own.
  *
  * `height` sets the chart box by the card's own width, a container-class rule, so the server HTML, the
  * first paint and the hydrated page agree: `auto` (default) is half the width between 192 and 420 px,

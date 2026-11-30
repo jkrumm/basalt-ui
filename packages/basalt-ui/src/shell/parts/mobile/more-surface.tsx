@@ -24,6 +24,7 @@ import { isLit } from '../../core/badges'
 import type { CoreBlock } from '../../core/block-model'
 import type { PhoneExtraRow, PhoneGroup, PhoneRow, PhoneSlot } from '../../core/mobile-projection'
 import type { NavBadge } from '../../core/types'
+import { NavRowMenu } from '../nav-row-menu'
 import { retap } from './retap'
 
 /** The slots that raise a surface (the More slot, or a section slot holding several destinations). */
@@ -139,15 +140,17 @@ function DestinationRow({ row, depth, close }: DestinationProps): ReactElement {
     close()
   }
   return (
-    // oxlint-disable-next-line react/static-components -- `navAnchor` is cached per item object: one stable component type
-    <Anchor
-      data-slot="shell-sheet-rows"
-      aria-current={row.active ? 'page' : undefined}
-      className={className}
-      onClick={onClick}
-    >
-      <RowBody row={row} />
-    </Anchor>
+    <NavRowMenu row={row} pinnable={false}>
+      {/* oxlint-disable-next-line react/static-components -- `navAnchor` is cached per item object: one stable component type */}
+      <Anchor
+        data-slot="shell-sheet-rows"
+        aria-current={row.active ? 'page' : undefined}
+        className={className}
+        onClick={onClick}
+      >
+        <RowBody row={row} />
+      </Anchor>
+    </NavRowMenu>
   )
 }
 

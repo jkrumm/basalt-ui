@@ -1,0 +1,134 @@
+/**
+ * The menu of one object (a row, an event, a nav item, a card): a right click, a long press and
+ * Shift+F10 or the context-menu key on it open its actions and the standard items. The popup loads
+ * on the first intent, so a part with no open costs a few handlers.
+ */
+import { useMemo, useRef, useState } from 'react'
+import type { ComponentType, ReactElement, ReactNode, TouchEvent } from 'react'
+import { useContextTrigger } from './context-trigger'
+import type { ContextHit, ContextPoint, ContextTriggerProps } from './context-trigger'
+import type { Action } from './action'
+import type { ObjectMenuPopupProps } from './object-menu-popup'
+
+/** The popup's loader. A test swaps `load` to delay the chunk. */
+export const objectMenuChunk: {
+  load: () => Promise<{ ObjectMenuPopup: ComponentType<ObjectMenuPopupProps> }>
+} = { load: () => import('./object-menu-popup') }
+
+/** The loaded popup and its loader, for a part that draws it from its own open state. */
+export function useObjectMenuPopup(): {
+  Popup: ComponentType<ObjectMenuPopupProps> | null
+  load: (failed?: () => void) => void
+} {
+  const requested = useRef(false)
+  const [Popup, setPopup] = useState<ComponentType<ObjectMenuPopupProps> | null>(null)
+  return {
+    Popup,
+    load: (failed) => {
+      if (requested.current) return
+      requested.current = true
+      objectMenuChunk
+        .load()
+        .then((chunk) => setPopup(() => chunk.ObjectMenuPopup))
+        .catch(() => {
+          requested.current = false
+          failed?.()
+        })
+    },
+  }
+}
+
+/** The virtual anchor of a menu opened at a point. */
+export function usePointAnchor(
+  at: ContextPoint | null,
+): { getBoundingClientRect: () => DOMRect } | null {
+  return useMemo(
+    () =>
+      at === null
+        ? null
+        : {
+            getBoundingClientRect: () =>
+              DOMRect.fromRect({ x: at.x, y: at.y, width: 0, height: 0 }),
+          },
+    [at],
+  )
+}
+
+export type ObjectMenuGroups = readonly (readonly Action[])[]
+
+export type ObjectMenuOptions = {
+  /** `false` for an object with no action and no target: it keeps the browser's menu. */
+  enabled: boolean
+  /** The menu's groups, read when it opens: what was hit and the part's own element. */
+  groups: (hit: ContextHit) => ObjectMenuGroups
+  chords?: boolean | undefined
+}
+
+export type ObjectMenuTrigger = ContextTriggerProps & {
+  /** While the menu is open: the part reads as selected. */
+  'data-popup-open'?: ''
+}
+
+/** The trigger props of one object and the popup they open. */
+export function useObjectMenu({ enabled, groups, chords }: ObjectMenuOptions): {
+  trigger: ObjectMenuTrigger
+  popup: ReactNode
+} {
+  const { Popup, load } = useObjectMenuPopup()
+  const [state, setState] = useState<{ at: ContextPoint; groups: ObjectMenuGroups } | null>(null)
+  const [open, setOpen] = useState(false)
+  const props = useContextTrigger({
+    disabled: !enabled,
+    onOpen: (at, hit) => {
+      const next = groups(hit)
+      if (next.every((group) => group.length === 0)) return
+      load(() => setOpen(false))
+      setState({ at, groups: next })
+      setOpen(true)
+    },
+  })
+  const anchor = usePointAnchor(state?.at ?? null)
+  return {
+    trigger: {
+      ...props,
+      onTouchStart: (event: TouchEvent) => {
+        if (enabled) load()
+        props.onTouchStart(event)
+      },
+      ...(open && { 'data-popup-open': '' as const }),
+    },
+    popup:
+      Popup !== null && state !== null && anchor !== null ? (
+        <Popup
+          anchor={anchor}
+          pointer
+          open={open}
+          onOpenChange={setOpen}
+          groups={state.groups}
+          chords={chords}
+        />
+      ) : null,
+  }
+}
+
+/**
+ * `useObjectMenu` for an object drawn in a map: `children` puts the trigger on its own element
+ * (an `li`, a card). A link or button that takes no extra element wraps in a `contents` span.
+ *
+ * @example
+ * <ObjectMenu enabled groups={({ host }) => [standard(elementTarget(host.querySelector('a')))]}>
+ *   {(trigger) => <li {...trigger}>...</li>}
+ * </ObjectMenu>
+ */
+export function ObjectMenu({
+  children,
+  ...options
+}: ObjectMenuOptions & { children: (trigger: ObjectMenuTrigger) => ReactElement }): ReactElement {
+  const { trigger, popup } = useObjectMenu(options)
+  return (
+    <>
+      {children(trigger)}
+      {popup}
+    </>
+  )
+}

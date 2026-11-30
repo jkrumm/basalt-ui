@@ -3,53 +3,23 @@
  * `/table` page the Bookings table declares "Make rule" once, with a chord, and it shows in the
  * row's "..." menu and its right-click menu with the chord printed, in the command palette under
  * the table's label while a row is the reader's, and its chord runs it on that row.
- *
- * It serves `apps/playground/dist`, which `make check` and CI build before the layout suite.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { existsSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
 import { CLOSE_BUDGET_MS, closeLayoutSuite, initLayoutSuite, openDocument } from './harness'
 import type { LayoutPage, Viewport } from './harness'
+import { BUILD_BUDGET_MS, servePlayground } from './playground-dist'
+import type { PlaygroundServer } from './playground-dist'
 
 const ready = await initLayoutSuite()
 const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
-const DIST = resolve(import.meta.dir, '../../../../apps/playground/dist')
 const DESKTOP: Viewport = { name: 'desktop', width: 1440, height: 900 }
-/** An app build takes about 20 s on a runner; the hook declares its own budget. */
-const BUILD_BUDGET_MS = 360_000
 
-let server: ReturnType<typeof Bun.serve> | undefined
+let server: PlaygroundServer | undefined
 
 beforeAll(() => {
-  if (!ready) return
-  if (!existsSync(join(DIST, 'index.html'))) {
-    const build = Bun.spawnSync(['bun', '--filter', '@basalt-ui/playground', 'build'], {
-      cwd: resolve(DIST, '../../..'),
-      stdout: 'pipe',
-      stderr: 'pipe',
-    })
-    if (build.exitCode !== 0 || !existsSync(join(DIST, 'index.html'))) {
-      throw new Error(`row-actions: the playground did not build:\n${build.stderr.toString()}`)
-    }
-  }
-  server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const path = decodeURIComponent(new URL(request.url).pathname)
-      const target = resolve(DIST, `.${path}`)
-      if (target !== DIST && !target.startsWith(DIST + sep))
-        return new Response('', { status: 404 })
-      const asset = Bun.file(target)
-      if (path !== '/' && (await asset.exists())) return new Response(asset)
-      if (/\.[a-z0-9]+$/i.test(path)) return new Response('', { status: 404 })
-      return new Response(Bun.file(join(DIST, 'index.html')), {
-        headers: { 'content-type': 'text/html' },
-      })
-    },
-  })
+  if (ready) server = servePlayground('row-actions')
 }, BUILD_BUDGET_MS)
 
 afterAll(() => server?.stop(true))

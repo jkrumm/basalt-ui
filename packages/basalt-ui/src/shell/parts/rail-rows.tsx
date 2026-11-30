@@ -21,6 +21,7 @@ import { isLit } from '../core/badges'
 import type { RailRow } from '../core/projector'
 import type { NavBadge } from '../core/types'
 import { navAnchor } from '../../router/nav/anchor'
+import { NavRowMenu } from './nav-row-menu'
 import { useRailControl } from './grid'
 import { monogramOf, rowName } from './rail-text'
 
@@ -175,7 +176,9 @@ function ParentRow({ row }: RowProps): ReactElement {
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
     >
-      <RowBody row={row} onClick={() => setOpen(true)} />
+      <NavRowMenu row={row}>
+        <RowBody row={row} onClick={() => setOpen(true)} />
+      </NavRowMenu>
       <div
         data-slot="shell-rail-children"
         className="flex flex-col gap-px ps-3 @max-[120px]:hidden"
@@ -204,8 +207,10 @@ export function RailRowView({ row }: RowProps): ReactElement {
   const { collapsed } = useRailControl()
   if (row.children.length > 0) return <ParentRow row={row} />
   return (
-    <Tooltip label={row.label} side="right" disabled={!collapsed}>
-      <RowBody row={row} />
-    </Tooltip>
+    <NavRowMenu row={row}>
+      <Tooltip label={row.label} side="right" disabled={!collapsed}>
+        <RowBody row={row} />
+      </Tooltip>
+    </NavRowMenu>
   )
 }

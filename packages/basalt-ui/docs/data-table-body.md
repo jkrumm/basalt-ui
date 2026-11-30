@@ -10,6 +10,9 @@ slots: []
 # DataTableBody
 
 The `<tbody>` of a table: rows, or the arm of the current phase.
+Context menu: a row with actions or a declared activation (`onRowActivate`, `detail`) lists the
+actions, then Open, Open in new tab and Copy link where its name is a link, and Copy value for the
+cell that was hit. The gallery cards list the same.
 
 ## Signature
 

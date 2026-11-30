@@ -129,13 +129,21 @@ export const rows: readonly RowDef[] = [
     // the focus store (`core/focus-store`), which paints it, and one `focus` prop takes `id`, `holds` and `series`.
     // 244000 -> 245500 (Issue 3712): 245369 B measured, +~1.4 KB over master (243926); `c.run` and its group row, two-line and toned headers, the current column, cell tint, row state and the bulk bar in the toolbar's row with its selection total.
     // 245500 -> 253000 (Issue 3614): 252869 B measured, +~7.4 KB gz: c.spark draws its data itself, so the Sparkline and MiniBars parts join the table's closure, with the cell's walked reading and the meter's target, segments and parts.
-    ceiling: 253000,
+    // 253000 -> 256500 (Issue 3649): 256336 B measured; rows, gallery and board cards, header cells and view tabs open a menu with the standard items.
+    ceiling: 256500,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 253000,
+      to: 256500,
+      consumer:
+        "plan row rc-context-menus (Issue 3649, the owner's voice note of 2026-11-29): right-click, long press and the menu key open our menu on every object of the app, with its actions and the standard items built by one helper",
+      repo: 'basalt-ui',
+    },
     {
       from: 245500,
       to: 253000,

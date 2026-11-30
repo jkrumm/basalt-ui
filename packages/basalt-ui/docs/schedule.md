@@ -15,6 +15,9 @@ The view and the shown day are URL fields, so a shared link opens the same week.
 placed in the zone and the week start of the app's format defaults (`BasaltProvider`
 `timeZone` and `locale`). Each event is a record link when `href` is given, so the app's
 `usePeek` opens it beside the schedule, the URL holds it and Escape returns focus to it.
+Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`, then Open
+where `href` or `onOpen` gives it somewhere to go, and Open in new tab and Copy link where `href`
+makes it a link. An event with none of these keeps the browser menu.
 
 ## Signature
 
@@ -27,6 +30,7 @@ Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): ReactElement
   date: FieldOf<string>  // `field.string('')`: the shown day as `YYYY-MM-DD`, empty for today
   href?: ((event: E) => LinkHref)  // The event's record page: each event is a link, so `usePeek` opens it and the URL holds it
   onOpen?: ((id: string) => void)  // Called with the event's id when it is activated (with `href` too, before the link runs)
+  actions?: readonly Action<E>[]  // What an event offers: a right click, a long press and Shift+F10 on it list these, then Open where `href` or `onOpen` gives it somewhere to go, and Open in new tab and Copy link where `href` makes it a link
   onSlot?: ((start: number) => void)  // Called with the start of an empty hour the user clicks; creating the event is the app's
   hours?: readonly [number, number]  // The hours the time grid spans, `[from, to)`
   scrollTo?: number  // The hour at the top of the time grid when it first draws
@@ -35,7 +39,7 @@ Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): ReactElement
   now?: number  // A fixed clock (a screenshot, a story)
 ```
 
-`MiniMonthLike`, `Phase`, `QueryStateLike`, `ScheduleEvent`, `ScheduleProps` import from `basalt-ui/cards`: `import type { MiniMonthLike, Phase, QueryStateLike, ScheduleEvent, ScheduleProps } from 'basalt-ui/cards'`.
+`Action`, `MiniMonthLike`, `Phase`, `QueryStateLike`, `ScheduleEvent`, `ScheduleProps` import from `basalt-ui/cards`: `import type { Action, MiniMonthLike, Phase, QueryStateLike, ScheduleEvent, ScheduleProps } from 'basalt-ui/cards'`.
 
 `LinkHref` import from `basalt-ui`: `import type { LinkHref } from 'basalt-ui'`.
 

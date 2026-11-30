@@ -1297,6 +1297,7 @@ export function col<T>(): Col<T> {
         {
           text: (_v, row) => o?.sub?.(row) ?? '',
           spec: {
+            ...(o?.href !== undefined && { address: o.href }),
             filter: o?.filter === 'text' ? 'contains' : null,
             ...(o?.sub !== undefined && { sub: true }),
             ...(o?.width === 'content' && {
@@ -1333,6 +1334,9 @@ export function col<T>(): Col<T> {
         {
           text: (_v, row) => o?.role?.(row) ?? '',
           spec: {
+            // the shown text above is the role; the cell's value is the name
+            copy: (row: T) => String(read<T>(key)(row)),
+            ...(o?.href !== undefined && { address: o.href }),
             ...(o?.role !== undefined && {
               width: floorOf({ ch: 28, flex: false }, humanize(o?.id ?? key)),
             }),
@@ -1358,6 +1362,7 @@ export function col<T>(): Col<T> {
         ),
         {
           spec: {
+            copy: (row: T) => (read<T>(key)(row) as readonly string[]).join(', '),
             sort: { compare: compareLists },
             filter: o?.filter === 'multi' ? 'anyOf' : null,
           },
@@ -1380,6 +1385,10 @@ export function col<T>(): Col<T> {
         {
           text: (v) => (v as readonly string[]).map((tag) => o?.labels?.[tag] ?? tag).join('\n'),
           spec: {
+            copy: (row: T) =>
+              (read<T>(key)(row) as readonly string[])
+                .map((tag) => o?.labels?.[tag] ?? tag)
+                .join(', '),
             sort: { compare: compareLists },
             ...(o?.labels !== undefined && { labels: o.labels }),
             ...(o?.tone !== undefined && { tone: o.tone }),
@@ -1424,6 +1433,7 @@ export function col<T>(): Col<T> {
         {
           text: (_v, row) => o?.label?.(row) ?? '',
           spec: {
+            ...(o?.href !== undefined && { address: o.href }),
             filter: o?.filter === 'text' ? 'contains' : null,
             // sized to its widest loaded URL: a link cut short is a link that cannot be read
             content: {
@@ -1448,6 +1458,11 @@ export function col<T>(): Col<T> {
         {
           text: (v) => o?.labels?.[String(v)] ?? '',
           spec: {
+            // every line of it, where the shown text above is the first
+            copy: (row: T) => {
+              const value = String(read<T>(key)(row))
+              return o?.labels?.[value] ?? value
+            },
             // a preview wants the room the other columns leave
             ...(o?.quiet === true && { wrap: false, width: { ch: 32, flex: true } }),
             filter: o?.filter === 'text' ? 'contains' : null,
@@ -1718,7 +1733,15 @@ export function col<T>(): Col<T> {
           text: (v, _row, format) =>
             // a zero change draws the dash, so it has no shown text
             typeof v === 'number' && v !== 0 ? deltaLabel(format, v, o.unit, o.currency) : '',
-          spec: rangeFilter<T>(o),
+          spec: {
+            copy: (row: T, format: Format) => {
+              const v = read<T>(key)(row)
+              return typeof v === 'number' && v !== 0
+                ? deltaLabel(format, v, o.unit, o.currency)
+                : ''
+            },
+            ...rangeFilter<T>(o),
+          },
         },
       ),
     meter: (key, o) => {
@@ -1805,6 +1828,19 @@ export function col<T>(): Col<T> {
             },
           }),
           spec: {
+            // the readout the cell draws: the caption of segments, the total of parts, else the figure
+            copy: (row: T, format: Format) => {
+              const v = raw(row)
+              if (typeof v !== 'number') return String(v)
+              if (o?.segments !== undefined) {
+                return o.caption?.(row) ?? meterFraction(format, v, o.segments(row).length)
+              }
+              const write = o?.format ?? format.number
+              if (o?.parts !== undefined) return write(v)
+              const of = maxOf(row)
+              if (of === null) return ''
+              return o?.fraction === true ? meterFraction(format, v, of) : write(v)
+            },
             ...(perRow && { value: shareOf }),
             // a track keeps room beside a readout of one figure (a total) or of two (a fraction)
             ...((strip || o?.fraction === true || o?.target !== undefined) && {
@@ -1946,13 +1982,18 @@ export function col<T>(): Col<T> {
             />
           )
         },
-        // the total is the mark's figure: the column sorts by it. A walked strip keeps its reading's room.
-        ...((beside || walks) && {
-          extra: {
-            ...(total !== undefined && { sort: { fn: 'basic' as const } }),
-            width: floorOf({ ch: walks ? 40 : 24, flex: false }, header),
+        extra: {
+          // the total beside the mark; a spark with none has no value a reader could paste
+          copy: (row: T, format: Format) => {
+            const value = total?.(row)
+            return typeof value === 'number' && Number.isFinite(value) ? format.number(value) : ''
           },
-        }),
+          // the total is the mark's figure: the column sorts by it. A walked strip keeps its reading's room.
+          ...(total !== undefined && { sort: { fn: 'basic' as const } }),
+          ...((beside || walks) && {
+            width: floorOf({ ch: walks ? 40 : 24, flex: false }, header),
+          }),
+        },
       })
     },
     select: (key, o) =>

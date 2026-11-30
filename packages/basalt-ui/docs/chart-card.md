@@ -18,6 +18,8 @@ a ready one. With `phase="loading"` and no `chart` it is
 a Suspense fallback that draws the same rows. A kind draws its own legend, in the server HTML; marks
 a page draws through the seam take theirs from `legend`, a row between the figure and the box that
 is drawn in every phase, so loading does not move the box.
+Context menu: with a `menu`, a right click, a long press or Shift+F10 on the card lists it. Marks
+have no menu of their own.
 
 ## Signature
 

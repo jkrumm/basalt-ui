@@ -1,8 +1,17 @@
+import { isMenuKey } from './menu-key'
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, TouchEvent } from 'react'
 
 /** Where a context menu opens: viewport coordinates, the pointer or the focused element. */
 export type ContextPoint = { x: number; y: number }
+
+/** What a trigger was asked on: the element hit and the trigger's own element. */
+export type ContextHit = {
+  target: Element
+  host: Element
+  /** Where the pointer or the finger was; absent for a key. */
+  at?: { x: number; y: number }
+}
 
 /** How long a finger rests on a part before it opens its menu. */
 export const LONG_PRESS_MS = 500
@@ -19,6 +28,7 @@ type Evt = {
   stopPropagation(): void
 }
 type PointerEvt = Evt & { shiftKey: boolean; clientX: number; clientY: number }
+type PressEvt = PointerEvt & { button: number; ctrlKey: boolean }
 type KeyEvt = Evt & { key: string; shiftKey: boolean }
 type TouchEvt = Evt & { touches: ArrayLike<{ clientX: number; clientY: number }> }
 
@@ -31,6 +41,45 @@ const EDITABLE =
 
 const isEditable = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest(EDITABLE) !== null
+
+/** Prose and code keep the browser's menu: selecting and copying are the native feel there. */
+const NATIVE_TEXT = '.basalt-prose, pre, code, [data-slot="code-block"]'
+
+/**
+ * A control with a press of its own (a resize handle), which a resting finger must not open over; the
+ * menu key on it still answers.
+ */
+const OPTED_OUT = '[data-context-native]'
+
+/** Whether the point of a right click or a press is on text the reader has selected. */
+function onSelection(target: Element, at: ContextPoint): boolean {
+  const selection = target.ownerDocument.defaultView?.getSelection?.()
+  if (selection === null || selection === undefined || selection.isCollapsed) return false
+  for (let i = 0; i < selection.rangeCount; i++) {
+    for (const rect of selection.getRangeAt(i).getClientRects?.() ?? []) {
+      if (at.x >= rect.left && at.x <= rect.right && at.y >= rect.top && at.y <= rect.bottom) {
+        return true
+      }
+    }
+  }
+  return false
+}
+
+/**
+ * The browser keeps its menu: in a field, and in prose or code that sits inside the trigger. A part
+ * drawn within an article still answers: only the text between the target and the part counts.
+ */
+function isNative({ target, host }: ContextHit): boolean {
+  if (isEditable(target)) return true
+  const text = target.closest(NATIVE_TEXT)
+  return text !== null && text !== host && host.contains(text)
+}
+
+const hasOwnPress = ({ target }: ContextHit): boolean => target.closest(OPTED_OUT) !== null
+
+/** The hit of an event that is this trigger's own. */
+const hitOf = (e: Evt): ContextHit | null =>
+  inside(e) ? { target: e.target as Element, host: e.currentTarget as Element } : null
 
 /**
  * The event is this trigger's: it came from inside its own DOM (not a portalled popup that bubbles
@@ -46,9 +95,6 @@ const inside = (e: Evt): boolean => {
   return nearest === null || nearest === host || !host.contains(nearest)
 }
 
-/** Shift+F10 and the context-menu key: what a keyboard has in place of a right click. */
-const isMenuKey = (e: KeyEvt): boolean => e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)
-
 /** The browser's own menu for a modifier right click (Shift), the way a native menu yields to it. */
 const wantsBrowserMenu = (e: PointerEvt): boolean => e.shiftKey
 
@@ -59,14 +105,15 @@ function anchorOf(target: EventTarget | null): ContextPoint {
 }
 
 export type ContextOptions = {
-  /** Called with the point the menu opens at. */
-  onOpen(at: ContextPoint): void
+  /** Called with the point the menu opens at and what was hit. */
+  onOpen(at: ContextPoint, hit: ContextHit): void
   /** True while the part opts out: every event falls through to the browser. */
   disabled: boolean
 }
 
 /** The handlers a trigger needs, as plain functions over event shapes both React and the DOM share. */
 export type ContextHandlers = {
+  mousedown(e: PressEvt): void
   contextmenu(e: PointerEvt): void
   keydown(e: KeyEvt): void
   touchstart(e: TouchEvt): void
@@ -81,7 +128,7 @@ export type ContextHandlers = {
 /**
  * The one reading of "this part opens its menu": a right click, the context-menu key or Shift+F10
  * on the focused part, and a long press on touch. It yields to the browser for a modifier right
- * click and inside a field. Framework-free so the lazy card menu and the native-popover card menu
+ * click, inside a field, in prose and code, and on selected text. Framework-free so the lazy card menu and the native-popover card menu
  * share it with the React primitive.
  *
  * @example
@@ -94,41 +141,71 @@ export function contextHandlers(read: () => ContextOptions): ContextHandlers {
   let shadow = false
   let shadowTimer: ReturnType<typeof setTimeout> | undefined
 
+  /** Whether the right press that is under way began on the reader's own selection. */
+  let pressedOnSelection: boolean | undefined
+
+  const endShadow = (): void => {
+    shadow = false
+  }
+
   const cancel = (): void => {
     clearTimeout(timer)
     timer = undefined
     start = null
   }
-  const open = (at: ContextPoint): void => {
-    read().onOpen(at)
+  const open = (at: ContextPoint, hit: ContextHit): void => {
+    read().onOpen(at, hit)
   }
 
   return {
+    mousedown(e) {
+      // Read now: WebKit on macOS selects the word under a right click before `contextmenu`.
+      const opens = e.button === 2 || (e.button === 0 && e.ctrlKey)
+      pressedOnSelection =
+        opens && e.target instanceof Element
+          ? onSelection(e.target, { x: e.clientX, y: e.clientY })
+          : undefined
+    },
     contextmenu(e) {
-      if (read().disabled || !inside(e) || wantsBrowserMenu(e) || isEditable(e.target)) return
+      const pressed = pressedOnSelection
+      pressedOnSelection = undefined
+      const hit = hitOf(e)
+      const at = { x: e.clientX, y: e.clientY }
+      if (read().disabled || hit === null || wantsBrowserMenu(e)) return
+      if (isNative(hit) || hasOwnPress(hit) || (pressed ?? onSelection(hit.target, at))) return
       e.preventDefault()
       e.stopPropagation()
-      open({ x: e.clientX, y: e.clientY })
+      // A selection the press itself made is not the reader's: take it back.
+      if (pressed === false && onSelection(hit.target, at)) {
+        hit.target.ownerDocument.defaultView?.getSelection?.()?.removeAllRanges()
+      }
+      open(at, { ...hit, at })
     },
     keydown(e) {
-      if (read().disabled || !isMenuKey(e) || !inside(e) || isEditable(e.target)) return
+      if (read().disabled || !isMenuKey(e)) return
+      const hit = hitOf(e)
+      if (hit === null || isNative(hit)) return
       e.preventDefault()
       e.stopPropagation()
-      open(anchorOf(e.target))
+      open(anchorOf(e.target), hit)
     },
     touchstart(e) {
       cancel()
       const touch = e.touches[0]
-      if (read().disabled || e.touches.length !== 1 || touch === undefined || !inside(e)) return
-      if (isEditable(e.target)) return
+      if (read().disabled || e.touches.length !== 1 || touch === undefined) return
+      const hit = hitOf(e)
+      if (hit === null || isNative(hit) || hasOwnPress(hit)) return
       const at = { x: touch.clientX, y: touch.clientY }
       start = at
       timer = setTimeout(() => {
         timer = undefined
         shadow = true
+        // The next press, wherever it lands (the menu draws outside the trigger), ends the shadow: a
+        // menu item's Open clicks the link inside the trigger and must reach it.
+        globalThis.addEventListener?.('pointerdown', endShadow, { capture: true, once: true })
         clearTimeout(shadowTimer)
         shadowTimer = setTimeout(() => (shadow = false), CLICK_SHADOW_MS + LONG_PRESS_MS)
-        open(at)
+        open(at, { ...hit, at })
       }, LONG_PRESS_MS)
     },
     touchmove(e) {
@@ -142,13 +219,16 @@ export function contextHandlers(read: () => ContextOptions): ContextHandlers {
     },
     touchcancel: cancel,
     clickCapture(e) {
-      if (!shadow) return
+      // A click in the portalled menu bubbles through this tree: it is the menu's, not the press's.
+      const { target, currentTarget: host } = e
+      if (!shadow || !(host instanceof Element) || !host.contains(target as Node | null)) return
       shadow = false
       e.preventDefault()
       e.stopPropagation()
     },
     dispose() {
       cancel()
+      globalThis.removeEventListener?.('pointerdown', endShadow, { capture: true })
       clearTimeout(shadowTimer)
     },
   }
@@ -163,6 +243,7 @@ export function contextHandlers(read: () => ContextOptions): ContextHandlers {
  */
 export function bindContextTrigger(host: HTMLElement, h: ContextHandlers): () => void {
   const listeners: [string, (e: never) => void, AddEventListenerOptions][] = [
+    ['mousedown', h.mousedown, { capture: true }],
     ['contextmenu', h.contextmenu, {}],
     // key-listener: on the part itself, the context-menu key and Shift+F10 open its menu, as a right click does
     ['keydown', h.keydown, {}],
@@ -183,6 +264,7 @@ export function bindContextTrigger(host: HTMLElement, h: ContextHandlers): () =>
 
 /** The props a React element takes to be a context-menu trigger. */
 export type ContextTriggerProps = {
+  onMouseDownCapture: (e: MouseEvent) => void
   onContextMenu: (e: MouseEvent) => void
   onKeyDown: (e: KeyboardEvent) => void
   onTouchStart: (e: TouchEvent) => void
@@ -203,7 +285,7 @@ export type ContextTriggerProps = {
  * return <div {...trigger}>...</div>
  */
 export function useContextTrigger(options: {
-  onOpen(at: ContextPoint): void
+  onOpen(at: ContextPoint, hit: ContextHit): void
   disabled?: boolean | undefined
 }): ContextTriggerProps {
   const latest = useRef(options)
@@ -217,6 +299,7 @@ export function useContextTrigger(options: {
   )
   useEffect(() => h.dispose, [h])
   return {
+    onMouseDownCapture: h.mousedown,
     onContextMenu: h.contextmenu,
     onKeyDown: h.keydown,
     onTouchStart: h.touchstart,

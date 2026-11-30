@@ -8,14 +8,19 @@
  * does. Off-screen cards skip their layout and paint (`content-visibility` in `table.css`), which is
  * what keeps a long client gallery cheap; a server gallery pages.
  */
+import { cloneElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import { ObjectMenu } from '../../core/object-menu'
+import { bindActions } from '../../core/standard-actions'
 import { CardGrid } from '../../page/card-grid'
 import { Card } from '../../ui/card'
 import type { CellEnv } from '../core/kinds-spec'
 import { cellEnvOf } from '../parts/body'
+import { useRowMenu } from '../parts/row-menu'
 import type { ModelRow, TableModel } from '../use-data-table'
 import { CardTick } from './card-tick'
-import { cardFace, textOf } from './model'
+import { RecordAddress } from '../../core/record-address'
+import { addressOf, cardFace, textOf } from './model'
 import type { FaceValue } from './model'
 
 function cell<T>(value: FaceValue<T>, row: T, env: CellEnv): ReactNode {
@@ -35,12 +40,15 @@ function GalleryCard<T>({
   const facts = [face.value, ...face.meta].filter((v) => v !== undefined).slice(0, 2)
   const selection = model.selection
   const ticked = selection?.isSelected(row.id) === true
-  return (
+  const rowMenu = useRowMenu(model, row)
+  const address = addressOf(model, row.original)
+  const card = (
     <div
       data-slot="table-gallery-card"
       data-selected={ticked ? '' : undefined}
-      className="group/gallery relative min-w-0 p-px transition-transform duration-fast ease-standard hover:-translate-y-0.5 motion-reduce:transition-none"
+      className="group/gallery relative min-w-0 p-px transition-transform duration-fast ease-standard hover:-translate-y-0.5 data-popup-open:*:bg-accent motion-reduce:transition-none"
     >
+      <RecordAddress href={address.href} name={face.title} />
       <Card flush className="h-full">
         <div className="flex min-w-0 flex-col gap-3 p-4">
           <div className="flex min-w-0 items-start gap-2">
@@ -48,6 +56,7 @@ function GalleryCard<T>({
               <button
                 type="button"
                 data-slot="table-gallery-open"
+                data-column={address.column}
                 className="min-h-6 min-w-0 line-clamp-2 text-start text-sm wrap-anywhere font-medium text-foreground after:absolute after:inset-0 after:rounded-card focus-ring focus-visible:after:outline-2"
                 onClick={() => model.activate(row.id)}
               >
@@ -66,7 +75,11 @@ function GalleryCard<T>({
           {face.badges.length > 0 && (
             <div className="flex min-w-0 flex-wrap items-center gap-1">
               {face.badges.map((badge) => (
-                <span key={badge.spec.id} className="inline-flex min-w-0">
+                <span
+                  key={badge.spec.id}
+                  data-column={badge.spec.id}
+                  className="inline-flex min-w-0"
+                >
                   {cell(badge, row.original, env)}
                 </span>
               ))}
@@ -75,7 +88,11 @@ function GalleryCard<T>({
           {facts.length > 0 && (
             <dl className="m-0 grid grid-cols-2 gap-3 border-t border-border pt-3">
               {facts.map((fact) => (
-                <div key={fact.spec.id} className="flex min-w-0 flex-col gap-0.5">
+                <div
+                  key={fact.spec.id}
+                  data-column={fact.spec.id}
+                  className="flex min-w-0 flex-col gap-0.5"
+                >
                   <dt className="text-xs text-muted-foreground wrap-break-word">{fact.label}</dt>
                   <dd className="m-0 truncate text-sm text-foreground tabular-nums">
                     {cell(fact, row.original, env)}
@@ -87,6 +104,14 @@ function GalleryCard<T>({
         </div>
       </Card>
     </div>
+  )
+  return (
+    <ObjectMenu
+      enabled={rowMenu.enabled}
+      groups={(hit) => [bindActions(model.rowMenu ?? [], row.original), rowMenu.standard(hit)]}
+    >
+      {(menu) => cloneElement(card, menu)}
+    </ObjectMenu>
   )
 }
 

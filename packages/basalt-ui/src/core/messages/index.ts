@@ -38,6 +38,8 @@ import { lists } from './lists'
 import type { ListsMessages } from './lists'
 import { live } from './live'
 import type { LiveMessages } from './live'
+import { menu } from './menu'
+import type { MenuMessages } from './menu'
 import { page } from './page'
 import type { PageMessages } from './page'
 import { schedule } from './schedule'
@@ -50,6 +52,7 @@ import { table } from './table'
 import type { TableMessages } from './table'
 
 export type BasaltMessages = SelectMessages &
+  MenuMessages &
   DialogsMessages &
   BaseMessages &
   DateMessages &
@@ -86,6 +89,7 @@ export const en: BasaltMessages = {
   ...filters,
   ...table,
   ...live,
+  ...menu,
   ...charts,
   ...ai,
   ...page,

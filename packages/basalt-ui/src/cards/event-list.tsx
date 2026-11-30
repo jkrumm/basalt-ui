@@ -3,6 +3,10 @@ import type { LiHTMLAttributes, MouseEvent, PointerEvent, ReactElement } from 'r
 import { cn } from '../core/cn'
 import { NO_STORE, scopeOf, storeOf } from '../core/focus-store'
 import { indexById, markedRow } from '../core/list-link'
+import type { Action } from '../core/action'
+import { ObjectMenu } from '../core/object-menu'
+import type { ObjectMenuTrigger } from '../core/object-menu'
+import { bindActions } from '../core/standard-actions'
 import { useFormat } from '../core/format'
 import { useIntl } from '../core/provider-props'
 import { lists } from '../core/messages/lists'
@@ -53,6 +57,11 @@ export type EventListProps = FrameHead &
   FrameState & {
     /** Events in display order: the list never re-sorts. */
     items: readonly EventListItem[]
+    /**
+     * What an event offers: a right click, a long press and Shift+F10 on it list these. Without any
+     * an event keeps the browser's menu.
+     */
+    actions?: readonly Action<EventListItem>[] | undefined
     /** The body holds this many rows of height at every phase; more rows scroll. Default 5. */
     bodyRows?: ListRows
     /** Rows shown before, and added by each "Show more". Default 25. */
@@ -188,6 +197,8 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
  * line with an expander. It reads in order; a table compares rows. It holds one
  * body height at every phase and scrolls past `bodyRows`. It never windows: it shows `pageSize` rows
  * and a "Show more" control, and warns once in development above 200 rows.
+ * Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`; without
+ * any the browser menu stays.
  *
  * @useWhen a card lists activity, history or an audit trail in the order it happened
  * @neverWhen the rows are compared by columns (use a table) or ranked by one number (use a bar list)
@@ -240,6 +251,7 @@ export function EventList(props: EventListProps): ReactElement {
   // The pin changes the list (its rows' pin buttons); a hover changes only the rows the store paints.
   const pinned = usePinned(props.focus)
   const linkOf = props.focus === undefined ? undefined : rowLinks(props.focus, pinned)
+  const actions = props.actions ?? []
 
   return (
     <div data-slot="event-list" className="@container min-w-0">
@@ -283,15 +295,24 @@ export function EventList(props: EventListProps): ReactElement {
                         className="m-0 list-none p-0"
                       >
                         {g.items.map((item, i) => (
-                          <Row
+                          <ObjectMenu
                             key={item.id}
-                            link={linkOf?.(item.id)}
-                            item={item}
-                            lead={lead}
-                            first={i === 0}
-                            dated={byPeriod}
-                            last={i === g.items.length - 1}
-                          />
+                            enabled={actions.length > 0}
+                            groups={() => [bindActions(actions, item)]}
+                          >
+                            {(menu) => (
+                              <Row
+                                menu={menu}
+                                actionable={actions.length > 0}
+                                link={linkOf?.(item.id)}
+                                item={item}
+                                lead={lead}
+                                first={i === 0}
+                                dated={byPeriod}
+                                last={i === g.items.length - 1}
+                              />
+                            )}
+                          </ObjectMenu>
                         ))}
                       </ol>
                     </section>
@@ -325,7 +346,11 @@ function Row({
   last,
   dated,
   link,
+  menu,
+  actionable,
 }: {
+  menu: ObjectMenuTrigger
+  actionable: boolean
   link: RowLink | undefined
   item: EventListItem
   lead: boolean
@@ -348,9 +373,13 @@ function Row({
     <li
       data-slot="event-list-row"
       data-event-id={item.id}
+      {...menu}
       {...link?.props}
+      // An event with actions and nothing to focus is its own tab stop, for the menu key.
+      {...(actionable && link?.pin === undefined && !folds && { tabIndex: 0 })}
       className={cn(
-        'relative flex min-h-14 items-start gap-3 py-1.5',
+        'relative flex min-h-14 items-start gap-3 py-1.5 data-popup-open:rounded-ctrl data-popup-open:bg-accent',
+        actionable && 'focus-ring focus-visible:-outline-offset-2',
         link !== undefined && 'rounded-ctrl data-focused:bg-accent',
         link?.pin !== undefined && 'cursor-pointer',
       )}

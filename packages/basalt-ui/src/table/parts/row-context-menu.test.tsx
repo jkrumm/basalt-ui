@@ -36,7 +36,8 @@ describe('DataTable row context menu', () => {
     expect(row.hasAttribute('data-popup-open')).toBe(false)
     expect(fireEvent.contextMenu(row, { clientX: 30, clientY: 40 })).toBe(false)
     await settled()
-    expect(names()).toEqual(fromButton)
+    // The right click lists the row's actions, then the standard items: Open, as a click on the row.
+    expect(names()).toEqual([...fromButton, 'Open'])
     expect(screen.getByRole('menuitem', { name: 'Archive' }).hasAttribute('data-disabled')).toBe(
       true,
     )
@@ -48,7 +49,7 @@ describe('DataTable row context menu', () => {
     const row = firstRow(container)
     fireEvent.keyDown(row, { key: 'F10', shiftKey: true })
     await settled()
-    expect(names()).toEqual(['Rename', 'Archive'])
+    expect(names()).toEqual(['Rename', 'Archive', 'Open'])
   })
 
   test('picking an item runs the row action and never activates the row', async () => {
