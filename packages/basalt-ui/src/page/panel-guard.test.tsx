@@ -86,7 +86,7 @@ const makeOverlays = () =>
     },
     'part:sheet': {
       title: 'Edit part',
-      as: 'sheet',
+      present: 'sheet',
       render: (_: unknown, api) => (
         <>
           <NameForm />
@@ -114,7 +114,7 @@ const SUBJECTS: Subject[] = [
   {
     name: 'Sheet (controlled)',
     mount: (onClose) => (
-      <Sheet open placement="right" onOpenChange={(open) => !open && onClose()}>
+      <Sheet open present="right" onOpenChange={(open) => !open && onClose()}>
         <SheetContent title="Edit part">
           <NameForm />
         </SheetContent>
@@ -126,7 +126,7 @@ const SUBJECTS: Subject[] = [
   {
     name: 'Sheet (its own trigger)',
     mount: () => (
-      <Sheet placement="right">
+      <Sheet present="right">
         <SheetTrigger>Open</SheetTrigger>
         <SheetContent title="Edit part">
           <NameForm />
