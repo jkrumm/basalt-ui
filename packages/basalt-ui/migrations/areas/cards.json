@@ -608,6 +608,12 @@
   },
   "storage": [],
   "urls": [],
-  "attrs": [],
+  "attrs": [
+    {
+      "from": "data-slot=\"card-info\"",
+      "since": "next",
+      "to": "data-slot=\"info-hint\""
+    }
+  ],
   "rules": []
 }

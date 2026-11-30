@@ -16,6 +16,7 @@ import type { ReactElement, RefObject } from 'react'
 import { useRef } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { InfoGlyph } from '../core/info-hint'
 import { Toc } from './toc'
 import type { TocItem } from './toc'
 
@@ -379,5 +380,26 @@ describe('Toc — a clicked entry', () => {
     expect(removed).toEqual(
       expect.arrayContaining(['wheel', 'touchstart', 'keydown', 'pointerdown']),
     )
+  })
+})
+
+describe('Toc — collected labels', () => {
+  test("a heading with a definition is named by its own words, not the panel's", async () => {
+    installFakeIntersectionObserver()
+    function Harness(): ReactElement {
+      const containerRef: RefObject<HTMLDivElement | null> = useRef(null)
+      return (
+        <>
+          <div ref={containerRef}>
+            <h2 id="cycle">
+              Cycle time <InfoGlyph title="Cycle">Median filed to closed.</InfoGlyph>
+            </h2>
+          </div>
+          <Toc containerRef={containerRef} />
+        </>
+      )
+    }
+    render(<Harness />)
+    expect((await screen.findByRole('link')).textContent).toBe('Cycle time')
   })
 })

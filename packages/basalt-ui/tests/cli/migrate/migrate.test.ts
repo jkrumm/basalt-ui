@@ -265,6 +265,16 @@ describe('every from form selects its row', () => {
     expect(hook).toContain('cli-guard-hook')
   })
 
+  it('a selector on the old card glyph slot fails --check and names the new one', () => {
+    const app = tree(tmp(), { 'a.css': '[data-slot="card-info"] { opacity: 0 }\n' })
+    const { code, report } = json(app, shipped, [...FLAGS, '--check'])
+    expect(report.attrs.map((a) => [a.from, a.to])).toEqual([
+      ['data-slot="card-info"', 'data-slot="info-hint"'],
+    ])
+    expect(report.failures.map((f) => f.reason)).toEqual(['legacy-selector'])
+    expect(code).toBe(1)
+  })
+
   it('a preset row matches the config that extends it, and fails --check', () => {
     const app = tree(tmp(), {
       'a.ts': 'export {}\n',
