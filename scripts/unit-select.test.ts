@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { isAlwaysOn, parsePick, pickArgs, selectUnit } from './unit-select'
+import { spawnSync } from 'node:child_process'
 
 const S = 'packages/basalt-ui/src'
 const tests = [
@@ -143,4 +144,19 @@ describe('the pick carried into the slot', () => {
     expect(() => parsePick(['--since'])).toThrow('needs a commit')
     expect(() => parsePick(['--since', '--keep-going'])).toThrow('needs a commit')
   })
+})
+
+test("--pick prints the run's arguments and starts no test process", () => {
+  const root = new URL('..', import.meta.url).pathname
+  const out = spawnSync(
+    process.execPath,
+    ['scripts/unit-test.ts', '--changed', '--base', 'HEAD', '--pick'],
+    { cwd: root, encoding: 'utf8', timeout: 25_000 },
+  )
+  expect(out.status).toBe(0)
+  const lines = out.stdout.trimEnd().split('\n')
+  expect(lines).toHaveLength(1)
+  const words = (lines[0] ?? '').split(' ').filter(Boolean)
+  // a tree whose uncommitted change reaches every test picks the whole suite: no argument
+  expect(pickArgs(parsePick(words))).toEqual(words)
 })
