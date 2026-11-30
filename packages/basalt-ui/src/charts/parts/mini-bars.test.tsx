@@ -43,11 +43,11 @@ describe('MiniBars', () => {
   })
 
   test('past the cap a highlight lights the bar that holds its item, which pooling keeps', () => {
-    // Item 100 is the smallest of its run and shares it with an exception.
+    // Item 101 is the smallest of its run and shares it with an exception.
     const points = Array.from({ length: 200 }, (_, i) =>
-      i === 101 ? { value: 500, tone: 'bad' as const } : { value: i === 100 ? 1 : 200 - i },
+      i === 102 ? { value: 500, tone: 'bad' as const } : { value: i === 101 ? 1 : 200 - i },
     )
-    for (const highlight of [100, 199]) {
+    for (const highlight of [101, 199]) {
       const el = dom(
         <MiniBars
           points={points}
@@ -60,10 +60,10 @@ describe('MiniBars', () => {
       expect(bars(el)).toHaveLength(120)
       expect(lit(el)).toHaveLength(1)
     }
-    render(<MiniBars points={points} sentence="S" height={40} highlight={100} />)
+    render(<MiniBars points={points} sentence="S" height={40} highlight={101} />)
     const strip = screen.getByRole('img', { name: 'S' })
     const bar = strip.querySelector('[data-lit]') as HTMLElement
-    // The lit bar draws item 100's own value (1 of a peak of 200), not its run's largest.
+    // The lit bar draws item 101's own value (1 of a peak of 200), not its run's largest.
     expect(Number.parseFloat(bar.style.height)).toBeLessThan(1)
   })
 
