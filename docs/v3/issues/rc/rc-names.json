@@ -1,0 +1,11 @@
+{
+  "why": "The pre-release review of 2026-11-29 (twenty specialist readings of the code against the owner's bar; summary and his decisions of 2026-11-30 in docs/v3/issues/rc/README.md, section Pre-release review). Every file and line below was read on 2026-11-29 or 30 and is a lead: other rows have merged since, so check each against master first and say in the PR what you found already done. 54 primitives share one prop grammar; four public names differ between parts that do the same job. Words only, no behaviour.",
+  "what": "packages/basalt-ui/src/ui/dialog.tsx:100, the two settings rows (settings-rows.tsx:28, SettingsRowTone), src/core/action.ts:16 and src/ui/menu.tsx:87 (the form to follow), src/cards/mail-list.tsx:75-77, MailThread defaultOpen, src/controls/stepper.tsx:24-26, src/ui/badge.tsx (Lozenge, LozengeProps, lozengeVariants, the 'lozenge' part name), the three apps, docs, skills, migrations.",
+  "change": "(1) DialogAction and both settings rows take destructive?: boolean, as Action and MenuItem do; tone: 'danger' on them and the type SettingsRowTone go. tone then means the six colours everywhere. (2) MailList open and onOpen(id) become active and onActiveChange, as Board has; MailThread follows. open stays a boolean on everything that opens. (3) Stepper current becomes step, so prop and handler share the noun (step, onStepChange). (4) The module basalt-ui/ui/badge exports its main part as Badge: Lozenge, LozengeProps, lozengeVariants and the part name follow; CountBadge and DeltaBadge stay. Migration rows for each. This row may slip behind 3.0.0 without harm once rc-migrate-since has landed; it is filed now because a rename is cheapest before the first port.",
+  "acceptance": [
+    "No old name remains in packages/, apps/ or the shipped agent files; each has its migration row",
+    "make check passes"
+  ],
+  "out_of_scope": "Behaviour, types and the panel family (rc-panels). Table names (rc-table-names).",
+  "commits": "Conventional, empty scope, header at most 80 characters, packages/basalt-ui/** in its own commits. Never feat!: and no BREAKING CHANGE footer (docs/release.md). A changed or removed export, prop, rule id, peer range or CLI flag gets its row in packages/basalt-ui/migrations/areas and regenerates the docs in the same PR. Never edit CHANGELOG.md."
+}

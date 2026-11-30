@@ -1,6 +1,7 @@
 # The v3 plan, run by the factory (docs/plan.md in software-factory). Two waves before 3.0.0: the release candidate
 # rows (rc-*, what every row needs is docs/v3/issues/rc/README.md) and the reach rows (reach-*, from the ReUI benchmark,
 # docs/v3/issues/reach/README.md). A row's facts are the path of its file in that directory, the single source on master.
+# A third set of rows (2026-11-30) comes from the pre-release review: docs/v3/issues/rc/README.md, section Pre-release review.
 # Done rows are pruned (the server remembers a filed row by key); eight rc rows closed on 2026-11-29.
 # Not in this file: consumer migrations (the owner files the first port himself after 3.0.0) and docs/ROADMAP.md.
 # A row's seat: opus high with its reason where the design has to hold; `{ role: lead, moveUp: true }` otherwise.
@@ -133,7 +134,16 @@ rows:
     repo: basalt-ui
     kind: chore
     seat: { role: lead, moveUp: true }
-    after: [reach-cell-seam, reach-marks, reach-series, reach-frame, reach-controls, rc-agent-first]
+    after:
+      [
+        reach-cell-seam,
+        reach-marks,
+        reach-series,
+        reach-frame,
+        reach-controls,
+        rc-agent-first,
+        rc-use,
+      ]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-guidance.json' }
   - key: reach-reference-pages
@@ -159,6 +169,149 @@ rows:
       ]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-reference-pages.json' }
+  - key: rc-migrate-since
+    title: 'A version on every migration row, so a break in 3.x reaches an app through migrate --from'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    facts: { 'brief': 'docs/v3/issues/rc/rc-migrate-since.json' }
+  - key: rc-cuts
+    title: 'Ten public names without a consumer go before they freeze'
+    repo: basalt-ui
+    kind: chore
+    seat: { role: lead, moveUp: true }
+    facts: { 'brief': 'docs/v3/issues/rc/rc-cuts.json' }
+  - key: rc-peers
+    title: 'Peer ranges that fit current releases, Vite 8 only, and the React rules in the consumer preset'
+    repo: basalt-ui
+    kind: chore
+    seat: { role: lead, moveUp: true }
+    facts: { 'brief': 'docs/v3/issues/rc/rc-peers.json' }
+  - key: rc-escapes
+    title: 'Every seam and waiver counted and written to one record; no ceiling an agent raises itself'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    facts: { 'brief': 'docs/v3/issues/rc/rc-escapes.json' }
+  - key: rc-panels
+    title: 'The panel family and the phone nav before they freeze: typed sheet actions, one word for present, no tab bar'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    facts: { 'brief': 'docs/v3/issues/rc/rc-panels.json' }
+  - key: rc-names
+    title: 'Four names join the grammar: destructive, active, step, Badge'
+    repo: basalt-ui
+    kind: chore
+    seat: { role: lead, moveUp: true }
+    after: [rc-panels]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-names.json' }
+  - key: rc-fixes
+    title: 'One info glyph that opens on hover, focus and tap; the digit face and the head on Astro sites'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    facts: { 'brief': 'docs/v3/issues/rc/rc-fixes.json' }
+  - key: rc-upgrade-door
+    title: 'A 2.x install becomes a 3.x one: init reads the old manifest, and a rehearsal on a copy of rb'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    facts: { 'brief': 'docs/v3/issues/rc/rc-upgrade-door.json' }
+  - key: rc-contract
+    title: 'Contract amendment: the router, lint ids, Markdown content, two knobs, and a named gate'
+    repo: basalt-ui
+    kind: chore
+    seat: { role: lead, moveUp: true }
+    after: [rc-cuts]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-contract.json' }
+  - key: rc-query-lint
+    title: 'Queries live in one list with a freshness class, held by a type and one lint id; the id cap goes'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    facts: { 'brief': 'docs/v3/issues/rc/rc-query-lint.json' }
+  - key: rc-agents
+    title: 'The agent layer for Claude Code, Codex, OpenCode and Pi from one source; names frozen, not directories'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'the install contract across four harnesses, frozen at 3.0.0',
+      }
+    checkpoint: spec
+    after: [rc-upgrade-door]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-agents.json' }
+  - key: rc-typescript
+    title: 'TypeScript 7 for the repo and new apps; the packed build checked as a consumer'
+    repo: basalt-ui
+    kind: chore
+    seat: { role: lead, moveUp: true }
+    facts: { 'brief': 'docs/v3/issues/rc/rc-typescript.json' }
+  - key: rc-table-names
+    title: 'Table names join the grammar, options typed from the field, one writer for the URL'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    after: [reach-table-types]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-table-names.json' }
+  - key: rc-use
+    title: 'State handles read through useControl and useValue, proven with the React Compiler on and off'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'a rename across every state read, proven under the compiler',
+      }
+    after: [reach-controls, reach-table-types]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-use.json' }
+  - key: rc-port-procedure
+    title: 'The port brief and the verdict brief: workarounds logged, one verdict and one minor per port'
+    repo: basalt-ui
+    kind: chore
+    seat: { role: lead, moveUp: true }
+    facts: { 'brief': 'docs/v3/issues/rc/rc-port-procedure.json' }
+  - key: reach-tree
+    title: 'A tree: files, folders and records with rename, drag, filter, badges and 10,000 windowed nodes'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'a new primitive: engine choice, keyboard model and a look he has not seen',
+      }
+    lane: browser
+    checkpoint: spec
+    after: [rc-context-menus]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-tree.json' }
+  - key: reach-canvas
+    title: 'Dense charts: a reduction rule, a canvas path behind CartesianChart, and a typed read of resolved tokens'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'a second render path in the chart core that must not change hover, focus or an app',
+      }
+    lane: browser
+    after: [reach-focus]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-canvas.json' }
   - key: rc-final-review
     title: 'The last look before 3.0.0: every page shot and reviewed, both owner reviews walked point by point'
     repo: basalt-ui
@@ -170,7 +323,25 @@ rows:
         why: 'judgment by eye across every page, the last round before the release',
       }
     lane: browser
-    after: [rc-detail-corner, rc-context-menus, reach-reference-pages, reach-focus, reach-shell]
+    after:
+      [
+        rc-detail-corner,
+        reach-reference-pages,
+        reach-shell,
+        rc-migrate-since,
+        rc-peers,
+        rc-escapes,
+        rc-names,
+        rc-fixes,
+        rc-contract,
+        rc-query-lint,
+        rc-agents,
+        rc-typescript,
+        rc-table-names,
+        rc-port-procedure,
+        reach-tree,
+        reach-canvas,
+      ]
     facts: { 'brief': 'docs/v3/issues/rc/rc-final-review.json' }
   - key: rc-trial-kit
     title: 'Pack master into the trial 3 repo'
@@ -211,6 +382,38 @@ rows:
         Read TRIAL-BRIEF.md and build what it asks for, both sections. Use what the package set up for you (its rules, skills, docs and CLI) the way they tell you to; where they leave you guessing, write the FRICTION.md entry first, then decide. Fetch the data the way a real app would (a committed snapshot read through a query is fine; say which in the README). Before you call it done: the package's lint and health check pass with no waiver you cannot justify in one line, the build is green, and you have looked at every page yourself at a desktop width and at a phone width, in light and dark, with the screenshot command the package ships, and fixed what looked wrong. Commit the last set of screenshots under shots/. Commit and push to master.
       acceptance: |-
         Every bullet of "What I want to see" in TRIAL-BRIEF.md is met or named as not met in the README with the reason; lint, the health check and the build pass; shots/ holds the final screenshots; FRICTION.md was written along the way; the work is on origin/master.
+  - key: rc-site-trial-init
+    title: 'Set the site up from the packed basalt-ui package'
+    repo: basalt-trial-site-1
+    kind: feature
+    seat: { role: lead }
+    after: [rc-trial-kit]
+    after_needs: shipped
+    facts:
+      why: |-
+        This repo is a trial of basalt-ui 3 for a content site: a site built from the packed package alone, to learn what a consumer gets. This row sets the project up. The next row builds the site in a new session, so that whatever agent files the setup places are loaded from its start.
+      what: |-
+        The whole repo. It holds TRIAL-BRIEF.md, project.yaml, a README and the packed package in vendor/ (vendor/SOURCE says what it is).
+      change: |-
+        Read TRIAL-BRIEF.md, section "What is fixed": it binds this row too. Then create the site at the repo root with bun: basalt-ui installed from the tarball in vendor/ as a file dependency, and the setup the package README describes for a content site (its CLI). Follow what the CLI and its checks print until the package's own health check passes and bun run build is green. Start FRICTION.md with every surprise of the setup and the minutes each cost; note also what just worked. Build no pages beyond what the setup itself creates. Commit and push to master.
+      acceptance: |-
+        The package's health check passes, bun run build is green, FRICTION.md exists with the setup entries, and the work is on origin/master.
+  - key: rc-site-trial-build
+    title: 'Build the personal site of the trial brief'
+    repo: basalt-trial-site-1
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    after: [rc-site-trial-init]
+    after_needs: shipped
+    facts:
+      why: |-
+        A trial of basalt-ui 3 for a content site. The setup row before this one left a building site. This row builds the product from the brief, with the package and what its setup placed as the only guide.
+      what: |-
+        The whole repo; the product brief is TRIAL-BRIEF.md.
+      change: |-
+        Read TRIAL-BRIEF.md and build what it asks for, both sections. Use what the package set up for you (its rules, skills, docs and CLI) the way they tell you to; where they leave you guessing, write the FRICTION.md entry first, then decide. Before you call it done: the package's lint and health check pass with no waiver you cannot justify in one line, the build is green, and you have looked at every page yourself at a desktop width and at a phone width, in light and dark, with the screenshot command the package ships, and fixed what looked wrong. Say in the README which pages ship script and why. Commit the last set of screenshots under shots/. Commit and push to master.
+      acceptance: |-
+        Every bullet of "What I want to see" in TRIAL-BRIEF.md is met or named as not met in the README with the reason; lint, the health check and the build pass; shots/ holds the final screenshots; FRICTION.md was written along the way; the work is on origin/master.
   - key: rc-trial-verdict
     title: 'Judge trial 3 and feed every defect back as a fix or a plan row'
     repo: basalt-ui
@@ -222,7 +425,7 @@ rows:
         why: 'judges an app and the agent layer from outside and re-plans the release',
       }
     lane: browser
-    after: [rc-trial-build]
+    after: [rc-trial-build, rc-site-trial-build]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/rc/rc-trial-verdict.json' }
   - key: rc-release
