@@ -341,6 +341,22 @@ rows:
     after: [rc-locale, rc-fixes]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-i18n-packs.json' }
+  - key: rc-engines
+    title: 'Engines an app may not import become dependencies: install basalt-ui and the framework, nothing else'
+    repo: basalt-ui
+    kind: chore
+    seat: { role: lead, moveUp: true }
+    after: [rc-peers, rc-panels]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-engines.json' }
+  - key: reach-i18n-guards
+    title: 'Guards for a translatable app: figures and dates through the formatter, no literal text once two languages are declared'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    after: [rc-query-lint, rc-locale, rc-escapes]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-i18n-guards.json' }
   - key: rc-final-review
     title: 'The last look before 3.0.0: every page shot and reviewed, both owner reviews walked point by point'
     repo: basalt-ui
@@ -358,12 +374,9 @@ rows:
         reach-reference-pages,
         reach-shell,
         rc-migrate-since,
-        rc-peers,
-        rc-escapes,
         rc-names,
         rc-fixes,
         rc-contract,
-        rc-query-lint,
         rc-agents,
         rc-typescript,
         rc-table-names,
@@ -372,6 +385,8 @@ rows:
         reach-canvas,
         reach-i18n-labels,
         reach-i18n-packs,
+        rc-engines,
+        reach-i18n-guards,
       ]
     facts: { 'brief': 'docs/v3/issues/rc/rc-final-review.json' }
   - key: rc-trial-kit
