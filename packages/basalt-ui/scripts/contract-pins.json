@@ -3,7 +3,7 @@
   "packages/basalt-ui/scripts/export-surface/charts.json": "1f8c80558c6d1335d7726245d9e05451431398b0a18df6d0212ffc1d53ca9a32",
   "packages/basalt-ui/scripts/export-surface/content.json": "100a9771d0b107d4cc8baa346dd31bbaaa49cd38b02b9ef900750223e3e080eb",
   "packages/basalt-ui/scripts/export-surface/controls.json": "89298fe07d7913c7bfe0c4c771611f30fc96d7cacefa5429ba64dfb45398e068",
-  "packages/basalt-ui/scripts/export-surface/data.json": "3a3a4b4278e15458c6d86f1957fbe303da3738368e65cb5e4975262c5fee3440",
+  "packages/basalt-ui/scripts/export-surface/data.json": "e0ba1675f28cfefb1ad0e65ac051d49d01f2dbd5cc1d15a592de6d9f0381d2c1",
   "packages/basalt-ui/scripts/export-surface/page.json": "8c2f1315da9ec00a6fb48686e92da816b040c8cb9f8d52253e2c8a11a3b408dd",
   "packages/basalt-ui/scripts/export-surface/router.json": "ef955c20de48b1f8b74b092232edfdb152c3e160a921fc261ccbda0ba2cb217f",
   "packages/basalt-ui/scripts/export-surface/table.json": "eabd3cd654954a7dd9e6f4567224923c3fcad4ef78db4bfb7eed80e37c91f035",
@@ -13,10 +13,10 @@
   "packages/basalt-ui/src/content/contract.ts": "aac81048f2298c66dae01500513764ca0307d959bb3f0e94039fb11c663a32c8",
   "packages/basalt-ui/src/controls/contract.ts": "6cd587010a2de6bca25c7fabaed38f1c326c3f0531ecc5c529753ef4de261017",
   "packages/basalt-ui/src/core/ports.ts": "a6d448996558c9ae6c08422d1cf57ab11c36d28bf18af9496755f0c9b2329d2b",
-  "packages/basalt-ui/src/page/contract.ts": "d3171249c4799c2066a488808032a216f19b617841322e8ceae3afe302cf188f",
+  "packages/basalt-ui/src/page/contract.ts": "6c214466e6d3be781d7dfe4a1900d4f3f7ab4615fdfdd70c5ef359d2746dbf1b",
   "packages/basalt-ui/src/router/index.ts": "a441a2ae0789dbf1a8962d3cafe5fa0424c5e75c630cc8ab3f04c3dcae2b83b3",
   "packages/basalt-ui/src/shell/contract.ts": "add0abdce9da6d5590682b4229cdf41c97b32cb865378a73d9854160ee8763f1",
   "packages/basalt-ui/src/shell/index.ts": "af671bb98186e03cf3f2838d79bbb0b3d44d575ca9530ee31a1d24730de1b811",
   "packages/basalt-ui/src/table/contract.ts": "9b5db64baf212c7b6af7d96ea2c48ff1237a6444123aa9d8768e87e4a6345def",
-  "packages/basalt-ui/src/ui/slots.ts": "a3dd65a540b42bed802cd92bed66c3c4d6aad27b1e61c5981315105a46814561"
+  "packages/basalt-ui/src/ui/slots.ts": "bedd99ef920c706ac6fb9ec64e699a70d71f11687f4191812606ee6572d83893"
 }
