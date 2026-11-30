@@ -43,7 +43,7 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
   {
     id: 'card',
     family: 'ui',
-    covers: ['Card', 'CardBand', 'CardInfo', 'CardPhase', 'IconTile', 'Inset'],
+    covers: ['Card', 'CardBand', 'CardPhase', 'IconTile', 'Inset'],
     interaction: 'none',
     best: 'static',
   },
@@ -134,7 +134,7 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
     best: 'static',
   },
   { id: 'status', family: 'ui', covers: ['Status', 'Swatch'], interaction: 'none', best: 'static' },
-  { id: 'info-hint', family: 'ui', covers: ['InfoHint'], interaction: 'required', best: 'visible' },
+  { id: 'info-hint', family: 'ui', covers: ['InfoHint'], interaction: 'enhance', best: 'visible' },
   {
     id: 'scroll-area',
     family: 'ui',

@@ -49,7 +49,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   alert: 6000, // 5300 B
   badge: 6000, // 5625 B
   button: 9500, // 8574 B
-  card: 16100, // 15956 B (Issue 3649): the frame head's card menu takes the standard items; 15500 B before: 10004 B; 10100 -> 15500 (Issue 3650): 15220 B measured, CardBand is the one frame head (badge, facts, actions, menu)
+  card: 16750, // 16593 B with the one InfoHint (Issue 3755); 15956 B (Issue 3649): the frame head's card menu takes the standard items; 15500 B before: 10004 B; 10100 -> 15500 (Issue 3650): 15220 B measured, CardBand is the one frame head (badge, facts, actions, menu)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
   combobox: 97400, // 97400 B with the sheet's typed header actions drawn by Button (Issue 3754); 96900 B with the record drawer and the one-motion sheet (Issue 3297); 58535 B; 68024 B with the list engine (Issue 3102); 95909 B with the sheet chunk (Issue 3207)
@@ -113,7 +113,8 @@ export const rows: readonly RowDef[] = [
     // 129900 -> 129950 (Issue 3734): 129919 B measured; clearOwner's registry of a synced state's own storage.
     // 129950 -> 133550 (Issue 3650): 133199 B measured before Issue 3734; the page's Card draws CardBand, the one frame head with its badge, actions and menu.
     // 133550 -> 135600 (Issue 3649): 135459 B measured; a tab's and a card's own menu.
-    ceiling: 135600,
+    // 135600 -> 136300 (Issue 3755): 136087 B measured; CardBand draws the one InfoHint, which also opens on hover and focus.
+    ceiling: 136300,
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -131,7 +132,8 @@ export const rows: readonly RowDef[] = [
     // 177300 -> 181000 (Issue 3650): 180800 B measured; the page's Card draws CardBand, the one frame head with its badge, actions and menu.
     // 181000 -> 181200 (Issue 3614): 181049 B measured; the page's Ring takes the words beside it.
     // 181200 -> 183200 (Issue 3649): 183077 B measured; a tab's and a card's own menu.
-    ceiling: 183200,
+    // 183200 -> 183700 (Issue 3755): 183502 B measured; CardBand draws the one InfoHint, which also opens on hover and focus.
+    ceiling: 183700,
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -258,6 +260,13 @@ export const raises: Raises = {
   ],
   'ui-page-ten': [
     {
+      from: 135600,
+      to: 136300,
+      consumer:
+        "plan row rc-fixes (Issue 3755, the owner's decision of 2026-11-30, one info glyph): a frame head draws InfoHint, which opens on hover, keyboard focus and tap as a column's does, titles its panel and names itself from the base message table",
+      repo: 'basalt-ui',
+    },
+    {
       from: 133550,
       to: 135600,
       consumer:
@@ -376,6 +385,13 @@ export const raises: Raises = {
   ],
   'ui-page-25': [
     {
+      from: 183200,
+      to: 183700,
+      consumer:
+        "plan row rc-fixes (Issue 3755, the owner's decision of 2026-11-30, one info glyph): a frame head draws InfoHint, which opens on hover, keyboard focus and tap as a column's does, titles its panel and names itself from the base message table",
+      repo: 'basalt-ui',
+    },
+    {
       from: 181200,
       to: 183200,
       consumer:
@@ -456,6 +472,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-card': [
+    {
+      from: 16100,
+      to: 16750,
+      consumer:
+        "plan row rc-fixes (Issue 3755, the owner's decision of 2026-11-30, one info glyph): a frame head draws InfoHint, which opens on hover, keyboard focus and tap as a column's does, titles its panel and names itself from the base message table",
+      repo: 'basalt-ui',
+    },
     {
       from: 15500,
       to: 16100,

@@ -77,11 +77,6 @@
       "import": "./dist/core/appearance.js",
       "default": "./dist/core/appearance.js"
     },
-    "./core/card-info": {
-      "types": "./dist/core/card-info.d.ts",
-      "import": "./dist/core/card-info.js",
-      "default": "./dist/core/card-info.js"
-    },
     "./core/card-menu": {
       "types": "./dist/core/card-menu.d.ts",
       "import": "./dist/core/card-menu.js",
@@ -126,6 +121,11 @@
       "types": "./dist/core/frame-head.d.ts",
       "import": "./dist/core/frame-head.js",
       "default": "./dist/core/frame-head.js"
+    },
+    "./core/info-hint": {
+      "types": "./dist/core/info-hint.d.ts",
+      "import": "./dist/core/info-hint.js",
+      "default": "./dist/core/info-hint.js"
     },
     "./core/link": {
       "types": "./dist/core/link.d.ts",

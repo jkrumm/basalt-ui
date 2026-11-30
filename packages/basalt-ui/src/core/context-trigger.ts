@@ -91,6 +91,8 @@ const inside = (e: Evt): boolean => {
   if (!(host instanceof Element) || !(target instanceof Element) || !host.contains(target)) {
     return false
   }
+  // A definition's panel is a popup like a portalled one, though it sits in the host's DOM (a column head).
+  if (target.closest('[data-info-panel]') !== null) return false
   const nearest = target.closest('[data-context-trigger]')
   return nearest === null || nearest === host || !host.contains(nearest)
 }

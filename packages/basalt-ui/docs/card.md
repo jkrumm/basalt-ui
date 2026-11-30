@@ -4,7 +4,7 @@ use when: 'a group of content needs a surface of its own in a hand-built layout'
 never when: 'a part already frames the content (ChartCard, StatCard, Section), or the content is page text (no surface)'
 subpath: basalt-ui/ui/card
 peers: ['@base-ui/react']
-slots: [card, card-band, card-info, icon-tile, inset, card-phase]
+slots: [card, card-band, icon-tile, inset, card-phase]
 ---
 
 # Card
@@ -93,7 +93,6 @@ Part `card`.
 
 - `card`
 - `card-band`
-- `card-info`
 - `icon-tile`
 - `inset`
 - `card-phase`

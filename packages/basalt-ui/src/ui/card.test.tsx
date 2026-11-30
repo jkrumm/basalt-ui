@@ -2,6 +2,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import { Card, CardBand, CardPhase, IconTile, Inset, cardParts } from './card'
+import { infoHintParts } from './info-hint'
 
 afterEach(cleanup)
 
@@ -18,7 +19,8 @@ describe('card module', () => {
         <CardPhase>x</CardPhase>
       </Card>,
     )
-    expect(slots(container).toSorted()).toEqual([...cardParts].toSorted())
+    // The band's definition glyph is the `info-hint` part, composed.
+    expect(slots(container).toSorted()).toEqual([...cardParts, ...infoHintParts].toSorted())
     expect(container.firstElementChild?.tagName).toBe('DIV')
   })
 
@@ -87,21 +89,21 @@ describe('card module', () => {
     expect(getByRole('button', { name: 'Export' })).toBeTruthy()
   })
 
-  test('info is a native popover: the trigger targets it, no overlay library', () => {
+  test('info draws the one info glyph over its panel, titled by the card', () => {
     const { container, getByRole } = render(<CardBand title="Shipped" info="Merged PRs." />)
-    const trigger = getByRole('button', { name: 'About Shipped' })
+    const trigger = getByRole('button', { name: 'What Shipped means' })
     const popover = container.querySelector('[popover]')
-    expect(trigger.getAttribute('data-slot')).toBe('card-info')
+    expect(trigger.getAttribute('data-slot')).toBe('info-hint')
     expect(trigger.getAttribute('type')).toBe('button')
     expect(popover?.id).not.toBe('')
     expect(trigger.getAttribute('popovertarget')).toBe(popover?.id ?? null)
     expect(popover?.getAttribute('popover')).toBe('auto')
-    expect(popover?.textContent).toBe('Merged PRs.')
+    expect(popover?.textContent).toBe('ShippedMerged PRs.')
   })
 
   test('no info, no glyph', () => {
     const { container } = render(<CardBand title="Shipped" />)
-    expect(container.querySelector('[data-slot="card-info"]')).toBeNull()
+    expect(container.querySelector('[data-slot="info-hint"]')).toBeNull()
   })
 
   test('Inset takes the inset surface role', () => {

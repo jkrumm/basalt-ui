@@ -1,10 +1,5 @@
-import { Popover as BasePopover } from '@base-ui/react/popover'
 import type { ReactElement, ReactNode } from 'react'
-import { cn } from '../core/cn'
-import { base } from '../core/messages/base'
-import { useMessages } from '../core/messages/use-messages'
-import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
-import { popoverContentVariants } from './popover'
+import { InfoGlyph } from '../core/info-hint'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const infoHintParts = ['info-hint'] as const
@@ -42,60 +37,12 @@ export type Glossary<T extends GlossaryEntries> = {
 
 const capitalise = (word: string): string => `${word.charAt(0).toUpperCase()}${word.slice(1)}`
 
-function Hint({
-  title,
-  children,
-  className,
-}: Layout & { title: string; children: ReactNode }): ReactElement {
-  const t = useMessages(base)
-  return (
-    <BasePopover.Root>
-      <BasePopover.Trigger
-        openOnHover
-        delay={150}
-        aria-label={t('base.infoHint.label', title)}
-        data-slot="info-hint"
-        className={cn(
-          'relative inline-flex size-6 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-muted-foreground hover:bg-accent hover:text-foreground focus-ring data-popup-open:text-foreground after:absolute after:inset-0 pointer-coarse:after:-inset-2.5',
-          className,
-        )}
-      >
-        <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
-          <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M8 7.25v3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          <circle cx="8" cy="5" r="0.9" fill="currentColor" />
-        </svg>
-      </BasePopover.Trigger>
-      <BasePopover.Portal>
-        <BasePopover.Positioner
-          {...POPUP_POSITIONER}
-          sideOffset={6}
-          className={POPUP_POSITIONER_CLASS}
-        >
-          <BasePopover.Popup
-            className={cn(
-              popoverContentVariants(),
-              'w-max max-w-[min(20rem,var(--available-width))]',
-            )}
-          >
-            <BasePopover.Title className="text-sm font-semibold text-foreground">
-              {title}
-            </BasePopover.Title>
-            <BasePopover.Description className="mt-1 text-sm text-muted-foreground">
-              {children}
-            </BasePopover.Description>
-          </BasePopover.Popup>
-        </BasePopover.Positioner>
-      </BasePopover.Portal>
-    </BasePopover.Root>
-  )
-}
-
 /**
  * A small info glyph beside a word or number, with its definition in a popover: it opens on hover
- * after 150 ms, on Enter or Space when focused and on a press (touch), and closes on Escape, an
- * outside press or blur. The glyph is named `What <label> means`. For a word a glossary defines,
- * use the `InfoHint` that `defineGlossary` returns: its text is never retyped.
+ * after 150 ms, on keyboard focus and on a press (Enter, Space or a tap), and closes on Escape, an
+ * outside press or blur; a hover or focus peek also leaves with the pointer. The glyph is named
+ * `What <label> means`. Every frame head draws this one glyph for its `info`. For a word a glossary
+ * defines, use the `InfoHint` that `defineGlossary` returns: its text is never retyped.
  *
  * The glossary contract: one source file the app owns (its docs' definitions) is turned by an
  * app-side script into an `as const` object of term to definition, committed as generated code;
@@ -112,9 +59,9 @@ function Hint({
  */
 export function InfoHint({ label, children, className }: InfoHintProps): ReactElement {
   return (
-    <Hint title={label} {...(className !== undefined && { className })}>
+    <InfoGlyph title={label} {...(className !== undefined && { className })}>
       {children}
-    </Hint>
+    </InfoGlyph>
   )
 }
 
@@ -141,9 +88,9 @@ export function defineGlossary<const T extends GlossaryEntries>(entries: T): Glo
   }
   function BoundInfoHint({ term, className }: GlossaryHintProps<T>): ReactElement {
     return (
-      <Hint title={capitalise(term)} {...(className !== undefined && { className })}>
+      <InfoGlyph title={capitalise(term)} {...(className !== undefined && { className })}>
         {byTerm.get(term.toLowerCase())?.definition}
-      </Hint>
+      </InfoGlyph>
     )
   }
   return { InfoHint: BoundInfoHint }

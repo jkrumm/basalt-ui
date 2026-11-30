@@ -11,9 +11,6 @@ export const StatGroupCollapsedContext = createContext(false)
 /** How many frames (`DataPanel`, `StatGroup`) enclose the reader. */
 export const FrameDepthContext = createContext(0)
 
-/** The name of a card's definition glyph (`About Shipped`), read in the frame head. */
-export { useAboutLabel } from '../core/frame-head'
-
 /** Controls that fit in a header before it stops being a header. */
 export const MAX_INLINE_CONTROLS = 2
 /** Rows a `StatCell` draws; more belong in a list or a table. */

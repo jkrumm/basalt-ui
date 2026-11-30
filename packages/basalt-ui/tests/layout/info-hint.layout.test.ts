@@ -1,7 +1,9 @@
 /**
  * `InfoHint` (docs/v3 primitives) in real Chrome at 1440, 768, 390 and 320: the glyph is a 44 px
  * target on a touch pointer, and its panel opens on a press and stays inside the viewport whether the
- * glyph sits at the left or the right edge. Asserted here because happy-dom has no geometry.
+ * glyph sits at the left or the right edge. The glyph of a stat card, a chart card and a table column
+ * opens by hover, by keyboard focus and by tap. Asserted here because happy-dom has no geometry, no
+ * hover and no popover.
  *
  * Self-contained like `ui-base.layout.test.ts`: the fixture CSS is compiled with the Tailwind CLI and
  * the fixture bundled in memory, both inlined into one document.
@@ -55,11 +57,20 @@ beforeAll(async () => {
   })
   if (!build.success)
     throw new Error(`info-hint: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
+  const js = await build.outputs.find((o) => o.kind === 'entry-point')!.text()
+  // The chart CSS modules come out as sibling artifacts: inline them and the table's tier sheet.
+  const moduleCss = (
+    await Promise.all(build.outputs.filter((o) => o.path.endsWith('.css')).map((o) => o.text()))
+  ).join('\n')
+  const tiers = readFileSync(
+    join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css'),
+    'utf8',
+  )
   documentPath = serveDocument(
     `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
       `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>info-hint</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
+      `<title>info-hint</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
+      `<style>${moduleCss}</style><style>${tiers}</style></head>` +
       `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
   )
 })
@@ -68,14 +79,128 @@ afterAll(() => {
   if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
-async function open(viewport: Viewport): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'coarse')
+async function open(
+  viewport: Viewport,
+  pointer: 'coarse' | 'fine' = 'coarse',
+): Promise<LayoutPage> {
+  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', pointer)
   await page.raw.waitForSelector('[data-slot="info-hint"]')
   await page.settle()
   return page
 }
 
+/** The open panels, by their text: a closed one stays in the document, hidden. */
+const OPEN = '[data-info-panel]:popover-open'
+const openPanels = (page: LayoutPage): Promise<string[]> =>
+  page.raw.evaluate(
+    (sel) => [...document.querySelectorAll(sel)].map((el) => el.textContent ?? ''),
+    OPEN,
+  )
+const waitOpen = (page: LayoutPage): Promise<unknown> => page.raw.waitForSelector(OPEN)
+const waitClosed = (page: LayoutPage): Promise<unknown> =>
+  page.raw.waitForFunction((sel) => document.querySelector(sel) === null, OPEN)
+
+const FRAMES = [
+  { frame: 'stat', title: 'Shipped', text: 'Merged pull requests.' },
+  { frame: 'chart', title: 'Requests', text: 'Requests served per day.' },
+  { frame: 'column', title: 'Cycle', text: 'Median filed to closed over 7 days.' },
+] as const
+const glyphOf = (frame: string): string => `[data-testid="hint-${frame}"] [data-slot="info-hint"]`
+
 layout('InfoHint', () => {
+  for (const { frame, title, text } of FRAMES) {
+    describe(`the glyph of a ${frame}`, () => {
+      test('hover opens it, the panel holds under the pointer and leaves with it', async () => {
+        const page = await open(DESKTOP_1440, 'fine')
+        await page.raw.hover(glyphOf(frame))
+        await waitOpen(page)
+        expect(await openPanels(page)).toEqual([`${title}${text}`])
+        // Onto the panel and past the close delay: it stays.
+        await page.raw.hover(OPEN)
+        await page.raw.waitForTimeout(400)
+        expect(await openPanels(page)).toHaveLength(1)
+        await page.raw.mouse.move(1, 1)
+        await waitClosed(page)
+      })
+
+      test('a press on a hovered glyph keeps it open after the pointer leaves', async () => {
+        const page = await open(DESKTOP_1440, 'fine')
+        await page.raw.hover(glyphOf(frame))
+        await waitOpen(page)
+        await page.raw.click(glyphOf(frame))
+        await page.raw.mouse.move(1, 1)
+        await page.raw.waitForTimeout(400)
+        expect(await openPanels(page)).toHaveLength(1)
+        await page.raw.keyboard.press('Escape')
+        await waitClosed(page)
+        expect(await page.raw.evaluate(() => location.hash), 'no card link fired').toBe('')
+      })
+
+      test('keyboard focus opens it, Escape closes it and moving on leaves it closed', async () => {
+        const page = await open(DESKTOP_1440, 'fine')
+        // Reached by Tab, as a keyboard reader does: a scripted focus is not always focus-visible.
+        await page.raw.focus(glyphOf(frame))
+        await page.raw.keyboard.press('Shift+Tab')
+        await page.raw.keyboard.press('Tab')
+        await waitOpen(page)
+        expect(await openPanels(page)).toEqual([`${title}${text}`])
+        await page.raw.keyboard.press('Escape')
+        await waitClosed(page)
+        await page.raw.keyboard.press('Shift+Tab')
+        await page.raw.keyboard.press('Tab')
+        await waitOpen(page)
+        // Onwards: its panel closes. The next stop may be another glyph, which opens its own.
+        await page.raw.keyboard.press('Tab')
+        await page.raw.waitForFunction(
+          ([sel, own]) =>
+            [...document.querySelectorAll(sel!)].every((el) => el.textContent !== own),
+          [OPEN, `${title}${text}`],
+        )
+      })
+
+      test('a tap opens it and a tap outside closes it', async () => {
+        // A narrow table folds into cards with no header, so the column is tapped on a touch tablet.
+        const page = await open(frame === 'column' ? TABLET_768 : PHONE)
+        await page.raw.locator(glyphOf(frame)).tap()
+        await waitOpen(page)
+        expect(await openPanels(page)).toEqual([`${title}${text}`])
+        await page.raw.waitForTimeout(400)
+        expect(await openPanels(page), 'it stays').toHaveLength(1)
+        await page.raw.locator('[data-testid="hint-text"]').tap({ position: { x: 2, y: 2 } })
+        await waitClosed(page)
+        expect(await page.raw.evaluate(() => location.hash), 'no card link fired').toBe('')
+      })
+    })
+  }
+
+  test('on the glyph and its panel the chart drops its cursor and the linked card stays inert', async () => {
+    const page = await open(DESKTOP_1440, 'fine')
+    const plot = page.raw.locator('[data-testid="hint-chart"] [data-slot="chart-box"]')
+    const tip = (): Promise<number> =>
+      page.raw.evaluate(
+        () =>
+          [...document.querySelectorAll('.ts-chart-tooltip')].filter(
+            (el) => el.checkVisibility() && (el.textContent ?? '') !== '',
+          ).length,
+      )
+    await plot.hover()
+    await page.settle()
+    expect(await tip(), 'the plot shows its tooltip').toBeGreaterThan(0)
+    await page.raw.hover(glyphOf('chart'))
+    await waitOpen(page)
+    await page.raw.hover(OPEN)
+    await page.settle()
+    expect(await tip(), 'no tooltip behind the panel').toBe(0)
+    await page.raw.hover(glyphOf('stat'))
+    await page.raw.waitForFunction(
+      (sel) => document.querySelector(sel)?.textContent?.startsWith('Shipped'),
+      OPEN,
+    )
+    await page.raw.click(OPEN)
+    expect(await page.raw.evaluate(() => location.hash), 'a click in the panel').toBe('')
+    expect(await openPanels(page)).toHaveLength(1)
+  })
+
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name} ${viewport.width}`, () => {
       test('on a touch pointer the glyph answers a press 10 px outside its 24 px box', async () => {
@@ -98,14 +223,22 @@ layout('InfoHint', () => {
       })
 
       for (const key of ['Enter', 'Space']) {
-        test(`${key} on the focused glyph opens the panel and Escape closes it`, async () => {
+        test(`${key} closes the panel focus opened once pressed twice, and Escape does too`, async () => {
           const page = await open(viewport)
-          await page.raw.focus('[data-testid="hint-text"] [data-slot="info-hint"]')
-          expect(await page.raw.locator('[role="dialog"]').count(), 'focus alone').toBe(0)
+          const glyph = '[data-testid="hint-text"] [data-slot="info-hint"]'
+          await page.raw.focus(glyph)
+          await page.raw.keyboard.press('Shift+Tab')
+          await page.raw.keyboard.press('Tab')
+          await waitOpen(page)
+          // The first press keeps the peek, the second closes, the third opens again.
           await page.raw.keyboard.press(key)
-          await page.raw.waitForSelector('[role="dialog"]')
+          expect(await openPanels(page)).toHaveLength(1)
+          await page.raw.keyboard.press(key)
+          await waitClosed(page)
+          await page.raw.keyboard.press(key)
+          await waitOpen(page)
           await page.raw.keyboard.press('Escape')
-          await page.raw.waitForSelector('[role="dialog"]', { state: 'detached' })
+          await waitClosed(page)
         })
       }
 
@@ -113,14 +246,12 @@ layout('InfoHint', () => {
         test(`the panel opened at the ${edge} edge stays inside the viewport`, async () => {
           const page = await open(viewport)
           await page.raw.click(`[data-testid="hint-${edge}"] [data-slot="info-hint"]`)
-          await page.raw.waitForSelector('[role="dialog"]')
+          await waitOpen(page)
           await page.settle()
-          const box = await page.raw.evaluate(() => {
-            const r = document
-              .querySelector<HTMLElement>('[role="dialog"]')!
-              .getBoundingClientRect()
+          const box = await page.raw.evaluate((sel) => {
+            const r = document.querySelector<HTMLElement>(sel)!.getBoundingClientRect()
             return { left: r.left, right: r.right, width: r.width, inner: window.innerWidth }
-          })
+          }, OPEN)
           expect(box.left).toBeGreaterThanOrEqual(0)
           expect(box.right).toBeLessThanOrEqual(box.inner)
           expect(box.width).toBeLessThanOrEqual(320)

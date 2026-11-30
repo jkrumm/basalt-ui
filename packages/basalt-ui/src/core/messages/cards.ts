@@ -1,4 +1,3 @@
-import type { Format } from '../format'
 import type { BasaltMessages } from './index'
 
 /**
@@ -18,8 +17,7 @@ export type CardsMessages = Record<
   | 'cards.unavailable'
   | 'cards.status',
   string
-> &
-  Record<'cards.about', (f: Format, label: string) => string>
+>
 
 export const cards = {
   'cards.retry': 'Retry',
@@ -31,5 +29,4 @@ export const cards = {
   'cards.errorNotFound': 'This no longer exists.',
   'cards.unavailable': 'unavailable',
   'cards.status': 'Status',
-  'cards.about': (_f, label) => `About ${label}`,
 } satisfies Partial<BasaltMessages>

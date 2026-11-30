@@ -17,9 +17,6 @@ import type {
   HeadControls,
 } from '../core/phase'
 import { FrameHeadBand, ICON_TILE } from '../core/frame-head'
-
-export { CardInfo } from '../core/card-info'
-export type { CardInfoProps } from '../core/card-info'
 import { PhaseBoundary } from '../core/phase-boundary'
 import { useRetryOwner } from '../core/retry-owner'
 import type { Box, BoxSlot } from '../core/ports'
@@ -46,14 +43,7 @@ export const cardVariants = cva(
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const cardParts = [
-  'card',
-  'card-band',
-  'card-info',
-  'icon-tile',
-  'inset',
-  'card-phase',
-] as const
+export const cardParts = ['card', 'card-band', 'icon-tile', 'inset', 'card-phase'] as const
 
 export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
   VariantProps<typeof cardVariants> & {

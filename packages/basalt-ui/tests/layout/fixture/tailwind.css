@@ -17,7 +17,7 @@
 @source '../../../src/ui';
 @source '../../../src/core/panel.tsx';
 @source '../../../src/cards';
-@source '../../../src/core/{frame-head,frame-regions,frame-figure,card-info}.tsx';
+@source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';
 @source '../../../src/core/card-menu.tsx';
 @source '../../../src/page';
 @source '../../../src/shell/parts';

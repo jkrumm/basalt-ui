@@ -14,6 +14,59 @@
       "verify": "tsc: a DataPanel with skeleton and no bodySize does not compile"
     },
     {
+      "id": "cards-info-glyph",
+      "since": "next",
+      "kind": "removed",
+      "from": "basalt-ui/ui/card#CardInfo",
+      "to": "InfoHint from the info-hint primitive: <InfoHint label={title}>{definition}</InfoHint>, or the info prop of a card frame",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "one definition glyph: its `label` is the word, and the glyph names itself 'What <label> means' (CardInfo took the whole accessible name). CardInfoProps, the basalt-ui/core/card-info module and the card-info slot go with it",
+      "verify": "tsc: CardInfo is not exported by basalt-ui/ui/card"
+    },
+    {
+      "id": "cards-info-glyph-module",
+      "since": "next",
+      "kind": "removed",
+      "from": "basalt-ui/core/card-info",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the module behind CardInfo, which an ejected card re-exports from; drop that line and draw InfoHint from the info-hint primitive",
+      "verify": "tsc: the module does not resolve"
+    },
+    {
+      "id": "cards-info-glyph-props",
+      "since": "next",
+      "kind": "removed",
+      "from": "basalt-ui/ui/card#CardInfoProps",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "InfoHintProps of the info-hint primitive: `label` is the word, `children` the definition",
+      "verify": "tsc: CardInfoProps is not exported by basalt-ui/ui/card"
+    },
+    {
+      "id": "cards-info-name",
+      "since": "next",
+      "kind": "replace",
+      "from": "cards.about",
+      "to": "base.infoHint.label",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the glyph of a card's info was named 'About <title>' and is named 'What <title> means'. StatCard, StatCell, ChartCard, DataPanel, RowList, BarList and CardBand draw InfoHint: it opens on hover, keyboard focus and press, and its panel carries the title. A message override of cards.about moves to base.infoHint.label, and a test that finds 'About ...' changes",
+      "verify": "a role query for the old name finds nothing"
+    },
+    {
+      "id": "cards-info-slot",
+      "since": "next",
+      "kind": "replace",
+      "from": "card-info",
+      "to": "info-hint",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the data-slot of a card's definition glyph: a test or a selector on [data-slot=card-info] changes",
+      "verify": "[data-slot=card-info] matches nothing"
+    },
+    {
       "id": "cards-menu-id",
       "since": "3.0.0",
       "kind": "required-prop",
