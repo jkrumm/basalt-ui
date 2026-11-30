@@ -63,13 +63,14 @@ export type Verdict = { tone: Tone; label: string }
 export type MeterZone = { to: number; tone: Tone; label: string }
 
 export type MeterSpec = {
-  label: string
+  /** What the meter shows, in one sentence ("ROAS 4.3x against a 2.5x target"): its accessible name. */
+  sentence: string
   value: number | null
   min?: number
   max: number
   zones?: readonly [MeterZone, MeterZone, ...MeterZone[]]
   format?: (v: number) => string
-  /** Words after the value that name it on screen: "spent", "of 150 listed". `label` stays for assistive tech. */
+  /** Words after the value that name it on screen: "spent", "of 150 listed". */
   caption?: string
 }
 
