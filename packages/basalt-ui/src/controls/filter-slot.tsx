@@ -234,7 +234,7 @@ filterSlot.custom = function custom<T>(
   }
 }
 
-/** How many of `slots` are counted escapes. The figure `lint --stats` and the fixtures read. */
+/** How many of `slots` are the app's own `filterSlot.custom`. The fixtures read this. */
 export function countEscapes(slots: readonly ControlsSlot[]): number {
   return slots.filter((s) => (s as { escape?: unknown }).escape === FILTER_SLOT_CUSTOM).length
 }
