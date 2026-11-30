@@ -19,6 +19,7 @@ import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { Page } from '../../../../../src/page/page'
 import { AppShell } from '../../../../../src/shell/app-shell'
+import type { GlobalAction } from '../../../../../src/shell/contract'
 import type { FixtureSpec, ItemSpec } from '../../spec'
 import { defineNav } from '../../../../support/router-nav'
 
@@ -56,6 +57,26 @@ function Glyph({ className }: { className?: string }): ReactElement {
     </svg>
   )
 }
+
+/** A button reports its run as a navigation, the one channel the harness reads back. */
+const MORE_ACTIONS: readonly GlobalAction[] = [
+  {
+    id: 'refresh',
+    kind: 'button',
+    label: 'Refresh',
+    icon: Glyph,
+    mobile: 'more',
+    onClick: () => window.basaltNavigations.push('action:refresh'),
+  },
+  {
+    id: 'appearance',
+    kind: 'popover',
+    label: 'Appearance',
+    icon: Glyph,
+    mobile: 'more',
+    content: () => <p data-testid="appearance-panel">Theme, density, accent</p>,
+  },
+]
 
 const slug = (label: string): string => label.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
@@ -145,6 +166,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
         brand={{ name: 'Basalt' }}
         badges={badges}
         {...(spec.search === true && { search: { onOpen: () => {} } })}
+        {...(spec.moreActions === true && { globalActions: MORE_ACTIONS })}
       >
         <ScrollportHandle />
         <Outlet />

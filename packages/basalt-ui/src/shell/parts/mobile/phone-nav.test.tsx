@@ -18,6 +18,7 @@ import { createNavRuntimeDouble } from '../../core/nav-runtime'
 import { RailControlProvider } from '../grid'
 import { control } from '../rail-test-kit'
 import type { CoreNavConfig, CoreNavItem, CoreNavSection } from '../../core/types'
+import type { GlobalAction } from '../../contract'
 import { raisesKeyboard } from './section-nav/chrome-state'
 import { PhoneDrawer } from './section-nav/drawer'
 import { barModel } from './section-nav/model'
@@ -70,7 +71,7 @@ type Happy = { happyDOM: { setViewport(size: { width: number; height: number }):
 /** The router of the last mount: what a tap navigated to is read off it. */
 let mounted: { state: { location: { pathname: string } } } | null = null
 
-async function mount(): Promise<void> {
+async function mount(globalActions: readonly GlobalAction[] = []): Promise<void> {
   // A phone: the More rail is drawn only below 840 px, where the rail is not on screen.
   ;(window as unknown as Happy).happyDOM.setViewport({ width: 390, height: 844 })
   const runtime = createNavRuntimeDouble(NAV, 'home')
@@ -83,7 +84,7 @@ async function mount(): Promise<void> {
             runtime={runtime}
             badges={BADGES}
             blocks={[]}
-            globalActions={[]}
+            globalActions={globalActions}
             settings={undefined}
             account={{ status: 'signed-out', onSignIn: () => {} }}
           />
@@ -317,5 +318,78 @@ describe('the section bar', () => {
     expect(ghost?.textContent ?? '').not.toContain('Alerts')
     await waitFor(() => expect(slot(list)?.querySelector('[inert]') === null).toBe(true))
     expect(slot(list)?.textContent).not.toContain('Reports')
+  })
+})
+
+describe("the global actions marked mobile: 'more'", () => {
+  const ran: string[] = []
+  const actions: GlobalAction[] = [
+    { id: 'sync', kind: 'button', label: 'Sync', icon: Icon, onClick: () => ran.push('bar') },
+    {
+      id: 'refresh',
+      kind: 'button',
+      label: 'Refresh',
+      icon: Icon,
+      mobile: 'more',
+      onClick: () => ran.push('refresh'),
+    },
+    {
+      id: 'appearance',
+      kind: 'popover',
+      label: 'Appearance',
+      icon: Icon,
+      badge: 2,
+      mobile: 'more',
+      content: ({ sizeClass }) => <a href="#theme">Theme on {sizeClass}</a>,
+    },
+    {
+      id: 'status',
+      kind: 'custom',
+      label: 'Status',
+      mobile: 'more',
+      render: () => <span>All good</span>,
+    },
+    {
+      id: 'secret',
+      kind: 'button',
+      label: 'Secret',
+      icon: Icon,
+      mobile: 'hidden',
+      onClick: () => ran.push('secret'),
+    },
+  ]
+
+  async function openMore(): Promise<HTMLElement> {
+    ran.length = 0
+    await mount(actions)
+    fireEvent.click(await found('shell-phone-more'))
+    return found('shell-phone-actions')
+  }
+
+  const railClosed = (): boolean => slot('shell-phone-rail')?.hasAttribute('inert') === true
+
+  test('More draws them and no other: the header owns the bar ones, hidden ones are nowhere', async () => {
+    const rows = await openMore()
+    expect(rows.textContent).toContain('Refresh')
+    expect(rows.textContent).toContain('Appearance')
+    expect(rows.textContent).toContain('All good')
+    expect(rows.textContent).not.toContain('Sync')
+    expect(rows.textContent).not.toContain('Secret')
+  })
+
+  test('a button returns the app and runs', async () => {
+    await openMore()
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+    expect(ran).toEqual(['refresh'])
+    await waitFor(() => expect(railClosed()).toBe(true))
+  })
+
+  test('a popover opens its content with More open; a link in it returns the app', async () => {
+    await openMore()
+    fireEvent.click(screen.getByRole('button', { name: 'Appearance (2)' }))
+    const link = await screen.findByRole('link', { name: 'Theme on compact' })
+    expect(railClosed()).toBe(false)
+    fireEvent.click(link)
+    await waitFor(() => expect(railClosed()).toBe(true))
   })
 })

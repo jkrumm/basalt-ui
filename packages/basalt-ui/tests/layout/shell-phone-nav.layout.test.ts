@@ -298,6 +298,47 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       expect(rail.box.bottom).toBeLessThanOrEqual(viewport.height - INSET + 0.5)
     })
 
+    test("a global action marked 'more' is a row behind More: the popover opens, the button runs and closes", async () => {
+      const p = await openFixture(spec({ moreActions: true }), viewport)
+      await p.waitFor(MORE)
+      const rail = slot('shell-phone-rail')
+      const actions = `${rail} ${slot('shell-phone-actions')}`
+      await p.tap(MORE)
+      await p.settle()
+      const rows = await targets(p, actions)
+      expect(rows.map((t) => t.name)).toEqual(['Refresh', 'Appearance'])
+      expect(rows.filter((t) => t.bottom > viewport.height - INSET + 0.5 || t.height > 36)).toEqual(
+        [],
+      )
+
+      await p.tap(`${actions} button[aria-label="Appearance"]`)
+      await p.waitFor('[data-testid="appearance-panel"]')
+      await p.raw.waitForTimeout(800)
+      // Painted on top: what is under its middle is the panel, not the shifted app or its scrim.
+      const onTop = await p.raw.evaluate(() => {
+        const panel = document.querySelector('[data-testid="appearance-panel"]')
+        if (panel === null) return false
+        const r = panel.getBoundingClientRect()
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        return hit !== null && panel.contains(hit)
+      })
+      expect(onTop).toBe(true)
+      // The slid app overflows the screen: the phone must not zoom out to fit it.
+      expect(await p.raw.evaluate(() => window.innerWidth)).toBe(viewport.width)
+      await p.raw.keyboard.press('Escape')
+      await p.raw.waitForTimeout(800)
+
+      // Escape closed the popover alone: More is still open under it.
+      await p.tap(`${actions} button:has-text("Refresh")`)
+      await p.raw.waitForTimeout(800)
+      expect((await p.navigations()).at(-1)).toBe('action:refresh')
+      const inert = await p.raw.evaluate(
+        (sel) => document.querySelector(sel)?.hasAttribute('inert') === true,
+        rail,
+      )
+      expect(inert).toBe(true)
+    })
+
     test('a tap on a link in More navigates and closes it, the current route included', async () => {
       const p = await openFixture(spec(), viewport)
       const moreRail = slot('shell-phone-rail')

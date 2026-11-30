@@ -163,6 +163,9 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * a menu beside it, pinned items at the end, search, settings and account as icons) with no rail
  * and no rail blocks; a section column still opens at the start edge, and the phone is unchanged.
  *
+ * On a phone the header keeps the `globalActions` with `mobile: 'bar'` or none. A `'more'` one is a
+ * row at the foot of the rail behind the section bar's More, and a `'hidden'` one is not drawn.
+ *
  * Needs TanStack Router; another router or none uses `./page` with its own frame.
  *
  * The palette is the app's `CommandPalette`, mounted once inside the shell; it lists every `nav`
