@@ -32,7 +32,8 @@ function Face({
   return (
     <>
       <span className={PILL}>
-        <span className="relative inline-flex">
+        {/* The box reaches as far as the badge hangs, so no box's content spills out of it: `expectShellInvariants` reads a spill as a clipped part. */}
+        <span className="relative -mx-2 inline-flex px-2">
           {glyph}
           <IconBadge badge={badge} />
         </span>

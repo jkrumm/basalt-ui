@@ -66,7 +66,8 @@ export function DestinationGlyph({
 
 /**
  * A lit badge on an icon's corner: the count when there is one, else a dot. A ring in `ringClass`
- * (the surface under the icon) cuts it off the glyph.
+ * (the surface under the icon) cuts it off the glyph. The caller's positioned box reaches 8 px past
+ * the icon on each side; the badge is placed from that edge.
  */
 export function IconBadge({
   badge,
@@ -82,7 +83,7 @@ export function IconBadge({
       <span
         aria-hidden="true"
         className={cn(
-          'absolute -end-0.5 -top-0.5 size-2.5 rounded-full ring-2',
+          'absolute end-1.5 -top-0.5 size-2.5 rounded-full ring-2',
           ringClass,
           attention ? 'bg-warn' : 'bg-brand-fill',
         )}
@@ -96,7 +97,7 @@ export function IconBadge({
       attention={attention}
       className={cn(
         // The border is transparent: it is what a forced-colors reader still sees of the badge.
-        'absolute -end-2 -top-1.5 border border-transparent ring-2',
+        'absolute end-0 -top-1.5 border border-transparent ring-2',
         ringClass,
         !attention && 'bg-brand-fill text-on-brand',
       )}
