@@ -243,7 +243,7 @@ describe('pre-edit', () => {
   })
 })
 
-describe('a failure blocks what it guards, with a line naming the fix', () => {
+describe('a shim that cannot run the bin allows the edit, with one line naming the fix', () => {
   const fixed =
     /Install the dependencies, then run basalt-ui doctor|Run \w+ install, then basalt-ui doctor/
 
@@ -254,7 +254,8 @@ describe('a failure blocks what it guards, with a line naming the fix', () => {
       event: 'post-edit',
       input: edit(join(t.root, 'apps/dash/src/clean.tsx')),
     })
-    expect(out.code).toBe(2)
+    expect(out.code).toBe(0)
+    expect(out.err.trim().split('\n')).toHaveLength(1)
     expect(out.err).toMatch(fixed)
   })
 
@@ -262,7 +263,7 @@ describe('a failure blocks what it guards, with a line naming the fix', () => {
     const t = tree('single')
     writeFileSync(t.bin, '#!/usr/bin/env bun\nthrow new Error("boom")\n')
     const out = hook(t, { event: 'post-edit', input: edit(join(t.root, 'src/clean.tsx')) })
-    expect(out.code).toBe(2)
+    expect(out.code).toBe(0)
     expect(out.err).toMatch(fixed)
   })
 
@@ -273,7 +274,7 @@ describe('a failure blocks what it guards, with a line naming the fix', () => {
     expect(out.err).toMatch(fixed)
   })
 
-  it('an event that is not JSON, and a missing manifest under .basalt/ and .claude/', () => {
+  it('an event that is not JSON blocks (the bin ran); a missing manifest allows', () => {
     const t = tree('single')
     const bad = hook(t, { event: 'post-edit', raw: 'not json' })
     expect(bad.code).toBe(2)
@@ -281,16 +282,16 @@ describe('a failure blocks what it guards, with a line naming the fix', () => {
     rmSync(join(t.root, '.basalt/manifest.json'))
     for (const rel of ['.basalt/budget.json', '.claude/settings.json']) {
       const none = hook(t, { event: 'pre-edit', input: edit(join(t.root, rel)) })
-      expect(none.code).toBe(2)
+      expect(none.code).toBe(0)
       expect(none.err).toMatch(fixed)
     }
   })
 
-  it('passes a file outside the declared roots, and Stop, when the bin is missing (no Bun, no install)', () => {
+  it('allows every edit, and Stop, when the bin is missing (no Bun, no install)', () => {
     const t = tree('single')
     rmSync(t.bin)
     const guarded = hook(t, { event: 'pre-edit', input: edit(join(t.root, 'src/a.tsx')) })
-    expect(guarded.code).toBe(2)
+    expect(guarded.code).toBe(0)
     expect(guarded.err).toMatch(fixed)
     const outside = hook(t, { event: 'pre-edit', input: edit(join(t.root, 'scripts/tool.ts')) })
     expect(outside.code).toBe(0)
