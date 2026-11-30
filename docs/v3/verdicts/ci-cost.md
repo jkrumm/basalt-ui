@@ -6,25 +6,28 @@ files, Astro parts and typecheck programs run, and both shard proofs read the sa
 
 ## Job-minutes of a full run
 
-| Job            | Before, run 46304089412 (`dca5616d6`) | Before, run 46316514164 (`65a561dc7`) | After, run 46333364226 (`8690e203d`) |
-| -------------- | ------------------------------------- | ------------------------------------- | ------------------------------------ |
-| quality matrix | 45.6 in 8                             | 44.1 in 8                             | 20.1 in 4                            |
-| layout         | 28.3 in 4                             | 29.3 in 4                             | 15.8 in 4                            |
-| Astro matrix   | 8.1                                   | 7.4                                   | 7.3                                  |
-| unit           | 4.4                                   | 5.3                                   | 3.5                                  |
-| checks         | 3.5                                   | 2.5                                   | 3                                    |
-| gate           | 2.2                                   | 2.4                                   | 2.4                                  |
-| site           | 1.6                                   | 1.6                                   | 1.4                                  |
-| node-cli       | 1.6                                   | 1.2                                   | 1.2                                  |
-| plan + ci      | 0.3                                   | 0.4                                   | 0.4                                  |
-| **total**      | **95.7**                              | **94.2**                              | **55.0**                             |
+The last two columns are the same tree: `1d1d266a1` on master, and this change on top of it.
 
-A pull request that selects every shard starts the same jobs: 14 after `plan` instead of 18, and the whole-suite run took
-7.8 minutes wall against 8.9 to 13.5 before (runs 46316514164, 46308316481, 46304089412), queue included. Both
-targets are met: under 60 job-minutes on master, under 10 minutes wall.
+| Job            | Before, run 46304089412 (`dca5616d6`) | Before, run 46316514164 (`65a561dc7`) | Before, run 46341137777 (`1d1d266a1`) | After, run 46343676322 (`583a16633`) |
+| -------------- | ------------------------------------- | ------------------------------------- | ------------------------------------- | ------------------------------------ |
+| quality matrix | 45.6 in 8                             | 44.1 in 8                             | 47.8 in 8                             | 21.8 in 4                            |
+| layout         | 28.3 in 4                             | 29.3 in 4                             | 32.6 in 4                             | 16.2 in 4                            |
+| Astro matrix   | 8.1                                   | 7.4                                   | 7.5                                   | 7.9                                  |
+| unit           | 4.4                                   | 5.3                                   | 5.4                                   | 3.2                                  |
+| checks         | 3.5                                   | 2.5                                   | 2.8                                   | 2.4                                  |
+| gate           | 2.2                                   | 2.4                                   | 3.0                                   | 3.0                                  |
+| site           | 1.6                                   | 1.6                                   | 1.4                                   | 1.6                                  |
+| node-cli       | 1.6                                   | 1.2                                   | 1.4                                   | 1.7                                  |
+| plan + ci      | 0.3                                   | 0.4                                   | 0.5                                   | 0.4                                  |
+| **total**      | **95.7**                              | **94.2**                              | **102.2**                             | **58.1**                             |
 
-Run 46333364226 ran every file and cell and was red on one: `/kit/top-layout` 1800 fails `ringWalk` on master itself
-(run 46329965717, `040302259`, the commit under it; Issue 3694), at one cell at a time too.
+A pull request that selects every shard starts the same jobs: 14 after `plan` instead of 18. Run 46343676322 ran every
+file and cell, green, in 8.4 minutes wall, queue included, against 8.9 to 13.5 before (9.2 for 46341137777). Both targets
+are met: under 60 job-minutes on master, under 10 minutes wall.
+
+Two earlier runs of the change cost 55.0 (46333364226) and 57.2 job-minutes (46335463265). Each ran everything and was
+red on one cell, `/kit/top-layout` 1800 `ringWalk`, which was red on master itself (run 46329965717) and is fixed there
+since `1d1d266a1`. No other cell, layout file or unit file failed in the three runs.
 
 ## Where the time went
 
@@ -55,27 +58,28 @@ Run 46316514164, one cell at a time (110 state cells, 318 hover cells):
 
 Run 46308316481 agrees (state 765 s, hover 1630 s). The four slowest cells are 30 to 34 s each (`/scenarios/expr-n91`
 and `/kit/dashboard` hover, `/ref/mail` state). A cell's own time under three at once includes waiting for the
-others, so the after figure is per job: the matrix step of the four jobs took 210, 358, 224, 232 s for 450 cells (2.3 s a cell, builds included), against 209 to 387 s per eighth of 428 cells before (5.4 s a cell).
+others, so the after figure is per job: in run 46343676322 the matrix step of the four jobs took 265, 257, 344 and 251 s
+for 454 cells (2.5 s a cell of runner time, builds included), against 228 to 367 s for each of eight jobs on the same cells
+in run 46341137777 (5.5 s a cell).
 
 ### Per layout file
 
 Every file's seconds are in `scripts/ci-weights.json`: at `65a561dc7` before (one file after another, sum 1705 s over
-189 files), and at head after (three shards side by side, run 46333364226, sum 2145 s over 190 files: about 25 % more
-per file, on runners whose package build also ran about 30 % slower than in run 46316514164).
+189 files), and at head after (three shards side by side, the median of runs 46333364226, 46335463265 and 46343676322,
+sum 2085 s over 190 files). A file takes about a fifth longer beside two others, and a job ends in about half the time.
 
 | File                  | Before | After   |
 | --------------------- | ------ | ------- |
-| chat-thread           | 111 s  | 116.2 s |
-| control-fills         | 73.3 s | 76.2 s  |
-| cursor-sweep          | 72.6 s | 82.2 s  |
-| popup-fit             | 65.6 s | 73.4 s  |
-| shell-phone-nav       | 53.2 s | 54.7 s  |
-| spacing-guard         | 44.2 s | 45.5 s  |
-| ui-dialogs            | 44 s   | 52 s    |
+| chat-thread           | 111 s  | 115.8 s |
+| control-fills         | 73.3 s | 56.7 s  |
+| cursor-sweep          | 72.6 s | 66.2 s  |
+| popup-fit             | 65.6 s | 70.6 s  |
+| shell-phone-nav       | 53.2 s | 54.2 s  |
+| spacing-guard         | 44.2 s | 57.4 s  |
+| ui-dialogs            | 44 s   | 42.2 s  |
 | charts-expr11-readout | 43.1 s | 46.6 s  |
 
-The layout step of a job went from 348 to 463 s (run 46316514164) to 171 to 195 s (run 46333364226), and its 12 shards
-ended between 166 and 195 s.
+The layout step of a job went from 413 to 468 s (run 46341137777) to 159 to 232 s (run 46343676322).
 
 ### Per unit file above 5 s
 
@@ -99,7 +103,8 @@ tests/agent/live-5, sync-matrix/doctor/eject-rows, charts/parts/ssr, check-agent
 cli/lint, cli/sync/site-set, controls/draft, cli/doctor, oxlint-preset-smoke, cli/init, playground demo/dashboard,
 agent/sk-7, vite/basalt.fixtures, check-rule-tags, table/parts/views, ui/tooltip.touch.
 
-The unit step went from 279 s (run 46316514164) and 233 s (46308316481) to 179 s. It was one chunk of 39 files at
+The unit step went from 282 s (run 46341137777), 279 s (46316514164) and 233 s (46308316481) to 161 to 244 s (161 in run
+46343676322, 179 in 46333364226, 244 in 46335463265). It was one chunk of 39 files at
 219 s, started late, which held the harness; the harness now has its own process and starts first (170 s), and no other
 process passes 53 s.
 
@@ -122,13 +127,13 @@ the whole layout suite.
 
 ## What changed
 
-| Change                                                                             | Where                                                     | Saved on a full run                                                     |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| A layout job runs three shards side by side, each its own process, browser and log | `scripts/ci-lanes.ts`, `scripts/ci-plan.ts`               | layout about 13 job-min                                                 |
-| The matrix runs three cells at once in one process, in four jobs instead of eight  | `matrix.test.ts`, `ci.yml`, `ci-plan.ts`                  | matrix about 25 job-min                                                 |
-| A DOM node in a failed matcher prints as its markup                                | `tests/setup/dom.ts`, held by `tests/dom-inspect.test.ts` | command-palette 40.8 s to 2.6 s on the mini                             |
-| The shot harness runs in its own unit process                                      | `scripts/unit-test.ts`                                    | unit about 1 to 2 min wall                                              |
-| The typecheck programs run side by side in CI                                      | `ci.yml`, `typecheck:*` scripts                           | 78 s to 49 s in run 46324871677; 65 s in 46333364226 on a slower runner |
+| Change                                                                             | Where                                                     | Saved on a full run                                                                            |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| A layout job runs three shards side by side, each its own process, browser and log | `scripts/ci-lanes.ts`, `scripts/ci-plan.ts`               | layout about 13 job-min                                                                        |
+| The matrix runs three cells at once in one process, in four jobs instead of eight  | `matrix.test.ts`, `ci.yml`, `ci-plan.ts`                  | matrix about 25 job-min                                                                        |
+| A DOM node in a failed matcher prints as its markup                                | `tests/setup/dom.ts`, held by `tests/dom-inspect.test.ts` | command-palette 40.8 s to 2.6 s on the mini                                                    |
+| The shot harness runs in its own unit process                                      | `scripts/unit-test.ts`                                    | unit about 1 to 2 min wall                                                                     |
+| The typecheck programs run side by side in CI                                      | `ci.yml`, `typecheck:*` scripts                           | 78 s to 49 s in run 46324871677; the step took 77 s in run 46341137777 and 47 s in 46343676322 |
 
 A lead's local run is unchanged: one matrix cell at a time, one typecheck program after another, which is what the
 mini's memory budget counts.
@@ -156,8 +161,9 @@ mini's memory budget counts.
   against 7.0.2: package 21.6 / 3.9 s, nav guard 3.0 / 0.8, rule tags 1.3 / 0.3, playground 6.4 / 1.8 and 8.8 / 1.6,
   expression 8.3 / 1.1 and 6.0 / 0.7, evidence 2.8 / 0.5. It does **not** report the same diagnostics: two TS2375
   errors that 6.0.3 does not report (`src/cards/bar-list.test.tsx:24`, `tests/layout/fixture/cards-exemplar-fixture.tsx:115`,
-  a union spread under `exactOptionalPropertyTypes`). Not adopted. It also ships no compiler API in 7.0, which
-  ts-morph, the declaration build and `astro check` need, so it could only be a second compiler.
+  a union spread under `exactOptionalPropertyTypes`). Not adopted. 7.0 also ships no compiler API
+  (its release notes), so 6.0.3 would stay beside it: `gen-llms`, `gen-docs`, `gen-ui`, `check-literals` and
+  `guard-completeness` import the API, and the notes name Astro projects as staying on 6.0.
 - **Incremental build info cache.** Run 46324871677, cold / warm with nothing changed: package 24.1 / 4.3 s,
   playground 6.4 / 2.1 and 6.4 / 2.2, expression 5.6 / 1.8 and 5.1 / 1.7. On the mini one edit to `core/cn.ts` left the
   package program at 18.4 s of a 26.3 s cold run. `astro check` (5.6 and 14.8 s) takes no build info and bounds the
