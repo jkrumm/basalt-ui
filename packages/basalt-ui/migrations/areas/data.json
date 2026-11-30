@@ -16,11 +16,11 @@
       "id": "data-freshness-standard-object",
       "since": "next",
       "kind": "removed",
-      "from": "onFocus: true",
+      "from": "basalt-ui/data#liveQuery.onFocus",
       "to": "'standard'",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "Freshness (basalt-ui/data) loses the object { class: 'standard', onFocus: true }: it was the string 'standard' spelled twice. A text match, so it also lists an unrelated onFocus and migrate --check cannot gate it",
+      "note": "Freshness loses the object { class: 'standard', onFocus: true }: it was the string 'standard' spelled twice, so write 'standard'. migrate lists every file that imports liveQuery and cannot see which one writes the object, so --check does not gate it",
       "verify": "tsc: the object member does not compile"
     },
     {
