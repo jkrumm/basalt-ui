@@ -92,7 +92,7 @@ make verify                # probe production (curl basalt-ui.com) — not the l
 **Package (`packages/basalt-ui`):**
 
 ```bash
-cd packages/basalt-ui && bun run build   # dist-first tsup + styles.css copy + tsc6 declarations
+cd packages/basalt-ui && bun run build   # dist-first tsup + CSS copy + tsc6 declarations
 ```
 
 ## Validate

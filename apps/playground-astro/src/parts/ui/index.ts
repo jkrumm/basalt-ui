@@ -110,14 +110,6 @@ export const PARTS: readonly PartEntry[] = [
     why: 'the panel opens from its trigger; closed in the static picture',
   },
   {
-    id: 'preview-card',
-    family: 'ui',
-    module: 'ui/preview-card',
-    covers: ['PreviewCard', 'PreviewCardTrigger', 'PreviewCardContent'],
-    interaction: 'enhance',
-    why: 'the link is followed without JS; JS adds the card on hover and focus',
-  },
-  {
     id: 'tooltip',
     family: 'ui',
     module: 'ui/tooltip',

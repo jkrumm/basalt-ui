@@ -270,7 +270,7 @@ export function Overview(): ReactElement {
       >
         <IssueTable phase={phase} />
       </Section>
-      <PageAside title="Issue" state={overview.field.issue} mobile="sheet" />
+      <PageAside title="Issue" state={overview.field.issue} />
     </Page>
   )
 }

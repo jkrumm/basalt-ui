@@ -7,7 +7,7 @@
  * Three variants of one fold on `/cbbi`, told apart only by what the page is given:
  *
  *   default   `prefers-reduced-motion: no-preference`: the fold transition plays.
- *   reduced   `prefers-reduced-motion: reduce`: React still starts it; `styles.css` removes the animation.
+ *   reduced   `prefers-reduced-motion: reduce`: React still starts it; `base.css` removes the animation.
  *   no-api    `Document.prototype.startViewTransition` deleted before load (the § 5 fallback).
  *
  * `document.startViewTransition` is wrapped by an init script that counts calls and, at `ready`, counts

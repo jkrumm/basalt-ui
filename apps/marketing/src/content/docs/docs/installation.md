@@ -78,7 +78,7 @@ This import **replaces** `@import "tailwindcss"`. Do not use both.
 - No PostCSS configuration
 
 :::note[Font loading]
-Fonts ship with basalt-ui. The import loads the three faces from the package's own `@fontsource-variable` dependencies, so you install and import no font packages. See [Fonts](#fonts) for the token names.
+Fonts ship with basalt-ui. The import loads the three faces from files inside the package, so you install and import no font packages. See [Fonts](#fonts) for the token names.
 :::
 
 **Tailwind version requirement:**
@@ -372,9 +372,8 @@ export default defineConfig({
 
 ## Fonts
 
-basalt-ui defines the font-family tokens and bundles the three faces through its
-`@fontsource-variable` dependencies, so the stylesheet import loads them. Override
-a token to use another font.
+basalt-ui defines the font-family tokens and ships the three faces as files inside the
+package, so the stylesheet import loads them. Override a token to use another font.
 
 **Tokens defined by the package (`tokens.css`):**
 
@@ -586,11 +585,11 @@ export default defineConfig({
 1. Verify `basalt-ui/tailwind.css` is imported in your CSS entry
 2. Check browser DevTools Network tab for font requests
 3. Look for the faces (e.g. `nunito-sans-latin-wght-normal.woff2`)
-4. Ensure `node_modules/@fontsource-variable/` contains `hubot-sans`, `nunito-sans` and `jetbrains-mono`
+4. Ensure `node_modules/basalt-ui/dist/css/files/` holds the `.woff2` files
 5. Ensure no Content Security Policy blocking fonts
 
 :::note
-The faces come from basalt-ui's dependencies; a missing package means a broken install, not a missing step in your app.
+The faces are files inside basalt-ui; a missing file means a broken install, not a missing step in your app.
 :::
 
 ### ShadCN components wrong colors
