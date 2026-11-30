@@ -397,7 +397,7 @@ const formatterIgnore = (root: string): readonly string[] => {
   const tops = [...placedDirs(placement), ...placement.hooks.map((h) => h.path)].map(
     (path) => `${path.split('/')[0]}/**`,
   )
-  // A plugin file is named, never its directory: the app's own plugins stay formatted.
+  // A plugin file whose directory no other placement fences is named, so nothing else there goes unformatted.
   const plugins = placement.adapters
     .map((a) => a.path)
     .filter((path) => !tops.includes(`${path.split('/')[0]}/**`))
