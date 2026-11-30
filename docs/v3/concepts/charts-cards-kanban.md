@@ -127,7 +127,7 @@ type LegendEntry = { key: string; label: string; color: SeriesColor; swatch?: 's
 
 type CartesianChartProps<D> = { data: readonly D[]; x: XConfig<D>; y?: YConfig; series: readonly Series<D>[]; label: string; summary?: string; table?: boolean
   height?: number | 'fill'; phase?: Phase | QueryStateLike; tooltip?: ChartTooltipConfig<D> | false; zones?: ...; refLines?: ...; cursor?: string; selection?: ChartSelection<D>; marks?: CustomMarks<D> }
-// CartesianChart.custom((plot) => marks[]) is the only way to build CustomMarks; lint --stats counts it.
+// CustomMarks is a plain function, (plot) => marks[], typed from `data`; lint --stats records each use.
 // y: { domain?: [number, number] | { floor?: number; ceil?: number; pad?: number } | ((v: Extent) => Extent); gutter?: number }
 
 type SparkPoint = number | null | { at: Date | number; value: number | null }

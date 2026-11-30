@@ -118,7 +118,7 @@ Home to presentation (J, A§6); a `FilterSet` outside any `ControlHome` is `pill
 
 Anatomy and `data-slot` (proposed names: `filter-set`, `filter-pill`, `filter-row`, `filter-fold`, `filter-count`, `filter-reset`, `override-badge`, `override-reset`, `view-tabs`, `refresh-button`, `form-field`, `form-row`); frozen at G3 only the ones a layout, axe or e2e test selects, the rest stay free to change (v3 need not be perfect). Print: a `FilterSet` prints as one line of pill values (chrome off), and a card whose widget overrides prints its effective value (cue never colour alone). Phases: a facet list that loads renders a skeleton row; controls do not use `phase` (A§6: `phase` is the render tag of composites).
 
-Bending ladder (A§7.3): 1 props, `spec` options; 2 `ControlsSlot`, `FilterOption` data; 3 none (no styled parts exported: A§10); 4 headless `ControlHandle` + app composite in `src/components/` (fully linted); 5 eject a primitive; escapes `filterSlot.custom` (Exception 5) and `field.custom`, counted by `lint --stats` and capped per app in `.basalt/budget.json` (`escapes`, start 3, `lint` fails above it).
+Bending ladder (A§7.3): 1 props, `spec` options; 2 `ControlsSlot`, `FilterOption` data; 3 none (no styled parts exported: A§10); 4 headless `ControlHandle` + app composite in `src/components/` (fully linted); 5 eject a primitive; escapes `filterSlot.custom` (Exception 5) and `field.composite` over an app codec, each recorded by `lint --stats` in `.basalt/record.txt` with no ceiling.
 
 ## 6. State, responsive, factory-facing facts
 
