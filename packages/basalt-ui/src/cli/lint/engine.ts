@@ -124,7 +124,7 @@ type OxlintDiagnostic = {
 
 /**
  * oxlint over `files` (or directories) from the install root; errors, managed ids and dead directives.
- * `config` runs one config file in place of the install's (the `cells` counter's own plugin).
+ * `config` runs one config file in place of the install's (the seam counter's own plugin).
  */
 export function runOxlint(
   project: Project,
