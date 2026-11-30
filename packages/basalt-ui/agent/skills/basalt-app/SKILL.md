@@ -43,7 +43,7 @@ The profile is declared in `.basalt/manifest.json` and never inferred. Choose th
 - Tests, DOM shims and what only a browser can assert: [testing](references/testing.md).
 - Route bars, the compiler check and DevTools: [performance](references/performance.md).
 - A new screen or a chart: `/basalt-design`, `/basalt-charts`.
-- App shortcuts: `defineCommands`; any other key is `useHotkey` from `basalt-ui/shell` (a root without the shell takes it from `@tanstack/react-hotkeys`).
+- App shortcuts: `defineCommands`; any other key is `useHotkey` from `basalt-ui/shell` (a root without the shell adds `@tanstack/react-hotkeys` itself).
 - Icons: `init` installs `lucide-react` (any `IconComponent` works) and its root templates wrap the React root once in `<LucideProvider size={16} strokeWidth={1.5} absoluteStrokeWidth>`: 16 px icons with the shipped 1.5 px stroke. A hand-built root adds both.
 - A surface drawn from state (a game table, a seating plan): list its directory under `bespoke` in `.basalt/manifest.json`, run `sync`, and keep to what `basalt-ui.md` allows there.
 
