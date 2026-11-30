@@ -2,11 +2,31 @@
 /**
  * basalt's faces for the document head: the body and heading faces preloaded (both draw above the
  * fold on every page, and a late swap of either moves the header and the title), the code face swapped
- * in when used. Needs `basaltAstro()` from `basalt-ui/astro` with fonts on (the default).
+ * in when used. A digit in a heading comes from the body face. Needs `basaltAstro()` from `basalt-ui/astro` with fonts on (the default).
  */
 import { Font } from 'astro:assets'
 ---
 
 <Font cssVariable="--basalt-font-sans" preload />
-<Font cssVariable="--basalt-font-head" preload />
+<Font cssVariable="--font-basalt-head" preload />
 <Font cssVariable="--basalt-font-mono" />
+
+<!--
+  Nunito's digits ahead of the heading face: the `Head Digits` face of `fonts.css`, over the same
+  shipped file. It is written here because the Fonts API names each family by a hash, and the
+  Fontsource provider ignores a family's `unicodeRange`, so a digit-only family would take every letter.
+-->
+<style is:global>
+  @font-face {
+    font-family: 'Head Digits';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 200 1000;
+    src: url('../css/files/nunito-sans-latin-wght-normal.woff2') format('woff2-variations');
+    unicode-range: U+0030-0039;
+  }
+
+  :root {
+    --basalt-font-head: 'Head Digits', var(--font-basalt-head);
+  }
+</style>

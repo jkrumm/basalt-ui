@@ -16,7 +16,7 @@ bun add basalt-ui @astrojs/react react react-dom tailwindcss @tailwindcss/vite
 
 `init` wires a stock project with no hand edit: it puts `basaltAstro()` after `react()` in
 `astro.config.*` (adding `react()` to a config that has no integrations yet), writes
-`src/layouts/Layout.astro` when the site has none (`<BasaltFonts />`, `lang`, `dir`, a title and a
+`src/layouts/Layout.astro` when the site has none (`<BasaltFonts />`, `<SiteHead />`, `lang`, `dir`, a title and a
 description), ignores `.basalt/sources.css`, and places the site's agent set: the `basalt-tokens` and
 `basalt-site` rules and the `basalt-site` skill. A config it cannot read as stock is printed as a
 to-do; `doctor` fails until `basaltAstro()` follows `react()`.

@@ -762,7 +762,7 @@ function wireSite(ctx: Ctx): void {
   if (template === null)
     return void ctx.problems.push(`${ctx.pkgRoot} ships no ${SITE_LAYOUT_TEMPLATE}`)
   if (writeText(ctx.root, layout, template))
-    say(`wrote ${layout}: the page layout (fonts, lang, title)`)
+    say(`wrote ${layout}: the page layout (fonts, lang, SiteHead)`)
 }
 
 /**

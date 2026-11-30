@@ -275,7 +275,7 @@ cat >src/pages/index.astro <<'ASTRO'
 import { SiteArticle, SiteCallout } from 'basalt-ui/static'
 import Layout from '../layouts/Layout.astro'
 ---
-<Layout title="Static">
+<Layout title="Static" description="Static parts only.">
   <SiteArticle title="Static" description="Static parts only.">
     <SiteCallout tone="info" title="No island">This page ships no client JavaScript.</SiteCallout>
   </SiteArticle>
@@ -296,7 +296,7 @@ import { SiteArticle } from 'basalt-ui/static'
 import Layout from '../layouts/Layout.astro'
 import { Counter } from '../islands/Counter'
 ---
-<Layout title="Island">
+<Layout title="Island" description="One hydrated part.">
   <SiteArticle title="Island" description="One hydrated part.">
     <Counter client:load />
   </SiteArticle>
@@ -343,7 +343,7 @@ cat >src/pages/dead.astro <<'ASTRO'
 import Layout from '../layouts/Layout.astro'
 import { Details } from '../components/Details'
 ---
-<Layout title="Dead">
+<Layout title="Dead" description="A part outside an island.">
   <Details />
 </Layout>
 ASTRO

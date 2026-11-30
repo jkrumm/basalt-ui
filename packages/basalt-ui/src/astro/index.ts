@@ -110,7 +110,7 @@ const BASALT_FONTS = [
   },
   {
     name: 'Hubot Sans',
-    cssVariable: '--basalt-font-head',
+    cssVariable: '--font-basalt-head',
     weights: ['200 900'],
     fallbacks: ['sans-serif'],
   },
