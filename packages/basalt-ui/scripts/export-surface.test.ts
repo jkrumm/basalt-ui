@@ -180,6 +180,7 @@ describe('the committed shards', () => {
       'CommandPalette',
       'defineCommands',
       'toMenuTemplate',
+      'useHotkey',
       'useWindowChrome',
     ])
   })
