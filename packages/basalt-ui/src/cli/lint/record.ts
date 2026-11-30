@@ -24,7 +24,7 @@ const HEADER = [
 ]
 
 function waiverLine({ rule, file, reason, held }: Waiver): string {
-  const holds = held === undefined ? '' : ` (file-level, holds ${held} findings)`
+  const holds = held === undefined ? '' : ` (file-level directive, holds ${held} findings)`
   return `waiver ${rule} ${file}${holds} -- ${reason === '' ? '(no reason)' : reason}`
 }
 

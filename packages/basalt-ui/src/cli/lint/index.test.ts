@@ -249,7 +249,7 @@ describe('lint', () => {
     expect(recordOf(dir)).toHaveLength(4)
   })
 
-  it('a file-level directive in a deepRender file counts as the findings it suppresses', async () => {
+  it('a file-level directive in a deepRender file records the findings it suppresses', async () => {
     const dir = repo({
       'src/deep.tsx': `/* oxlint-disable basalt/no-foo -- deep render */\nexport const a = 'foo'\nexport const b = 'foo'\n`,
     })
@@ -261,7 +261,7 @@ describe('lint', () => {
     const out = await lint(dir, '--stats')
     expect(out.log).toContain('waivers: 1 (basalt/no-foo 1)')
     expect(recordOf(dir)).toEqual([
-      'waiver basalt/no-foo src/deep.tsx (file-level, holds 2 findings) -- deep render',
+      'waiver basalt/no-foo src/deep.tsx (file-level directive, holds 2 findings) -- deep render',
     ])
     expect(readFileSync(join(dir, 'src/deep.tsx'), 'utf8')).toContain('deep render')
     expect(
