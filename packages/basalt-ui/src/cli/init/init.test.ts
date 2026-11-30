@@ -563,6 +563,16 @@ describe('init: the budget, the install and the seeds', () => {
     )
     const kept = await runInit(['--profile', 'app', '--root', 'src'], declared)
     expect(kept.commands.flat().join(' ')).not.toContain('typescript@')
+    // A sibling install adds at the repo root, whose own TypeScript is the app's.
+    for (const field of ['dependencies', 'devDependencies']) {
+      const root = repo()
+      put(root, 'package.json', JSON.stringify({ name: 'root', [field]: { typescript: '~5.9.3' } }))
+      put(root, 'apps/web/package.json', JSON.stringify({ name: 'web', basalt: { sibling: true } }))
+      const sibling = await runInit(['--profile', 'app', '--root', 'src'], join(root, 'apps/web'))
+      const added = sibling.commands.flat().join(' ')
+      expect(added, field).toContain('lucide-react@')
+      expect(added, field).not.toContain('typescript@')
+    }
   })
 
   it('--no-install runs no command and prints it', async () => {

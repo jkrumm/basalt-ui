@@ -1,6 +1,6 @@
 // W1 inventory method (docs/waves/evidence/w1/core.md), kept so the surface counts re-derive.
 // Lists every export (value + type) of each published JS subpath, resolved from src entries.
-import ts from 'typescript' // the repo's typescript@6.0.3 by absolute path; a bare import from /tmp lacked the compiler API
+import ts from 'typescript' // the repo's 6.0 API alias by absolute path; a bare import from /tmp lacked the compiler API
 import { resolve } from 'node:path'
 const pkg = process.argv[2]
 const exportsMap = (await Bun.file(resolve(pkg, 'package.json')).json()).exports
