@@ -35,7 +35,7 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
   {
     id: 'badge',
     family: 'ui',
-    covers: ['Lozenge', 'CountBadge', 'DeltaBadge'],
+    covers: ['Badge', 'CountBadge', 'DeltaBadge'],
     interaction: 'none',
     best: 'static',
   },

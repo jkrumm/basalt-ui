@@ -64,7 +64,7 @@ export type EntityTitleProps = Omit<ComponentProps<'div'>, 'className' | 'childr
     subtitle?: string
     /** A face before the title. Absent draws none; `{}` draws the title's initials. */
     avatar?: EntityAvatar
-    /** Trailing tags: Lozenges, a Status. Never shrink below their content. */
+    /** Trailing tags: Badges, a Status. Never shrink below their content. */
     tags?: ReactNode
     /** Draws the title as a heading of this level. Absent, the title is inline text. */
     level?: 1 | 2 | 3 | 4 | 5 | 6
@@ -80,7 +80,7 @@ export type EntityTitleProps = Omit<ComponentProps<'div'>, 'className' | 'childr
  * @useWhen a record, a person or a company is named with a face, a type line or tags: a record header, a person cell, a list row
  * @neverWhen only a label in a pill is needed (use EntityChip), or the name is page chrome (name the page in the nav label)
  * @example
- * <EntityTitle level={1} size="lg" title="Acme" subtitle="acme.com" avatar={{ shape: 'object' }} tags={<Lozenge tone="good">Customer</Lozenge>} />
+ * <EntityTitle level={1} size="lg" title="Acme" subtitle="acme.com" avatar={{ shape: 'object' }} tags={<Badge tone="good">Customer</Badge>} />
  */
 export function EntityTitle({
   title,
@@ -156,7 +156,7 @@ export type EntityChipProps = Omit<ComponentProps<'span'>, 'className' | 'childr
  * link and the button are siblings, never nested.
  *
  * @useWhen a record is linked from another record or a field (an owner, a company, a related deal), alone or in a list that can be edited
- * @neverWhen the value is a state or a tag (use Lozenge), or a group of people (use AvatarStack)
+ * @neverWhen the value is a state or a tag (use Badge), or a group of people (use AvatarStack)
  * @example
  * <EntityChip label="Acme" href="/companies/acme" avatar={{ shape: 'object' }} onRemove={unlink} />
  */

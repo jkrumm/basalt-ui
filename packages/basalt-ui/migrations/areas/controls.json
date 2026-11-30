@@ -351,6 +351,49 @@
       "manual": true,
       "note": "the render was render({ value, set, clear, label, size }); CustomControlState is gone; bind carries the value, onValueChange (checked and onCheckedChange for a boolean) and aria-label; a custom control used on several slots is a defineControlKind, one seam line in the record",
       "verify": "tsc"
+    },
+    {
+      "id": "controls-settings-row-destructive",
+      "since": "next",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/controls#FormActionRow.tone",
+      "to": "destructive",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "tone=\"danger\" becomes destructive, as on Action and MenuItem; tone=\"default\" is dropped",
+      "verify": "tsc: tone is an excess property on FormActionRow"
+    },
+    {
+      "id": "controls-confirm-row-destructive",
+      "since": "next",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/controls#FormConfirmRow.tone",
+      "to": "destructive",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "destructive by default, as before; tone=\"default\" becomes destructive={false}",
+      "verify": "tsc: tone is an excess property on FormConfirmRow"
+    },
+    {
+      "id": "controls-settings-row-tone-type",
+      "since": "next",
+      "kind": "removed",
+      "from": "basalt-ui/controls#SettingsRowTone",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "instead: the destructive?: boolean prop of FormActionRow and FormConfirmRow",
+      "verify": "tsc: basalt-ui/controls has no export SettingsRowTone"
+    },
+    {
+      "id": "controls-stepper-step",
+      "since": "next",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/controls#Stepper.current",
+      "to": "step",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the prop and its handler share the noun: step, onStepChange",
+      "verify": "tsc: current is an excess property on Stepper"
     }
   ],
   "tokens": {

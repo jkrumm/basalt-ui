@@ -124,7 +124,7 @@ describe('dialog module', () => {
             {
               label: 'Delete',
               icon: Glyph,
-              tone: 'danger',
+              destructive: true,
               onClick: () => void seen.push('delete'),
             },
           ]}

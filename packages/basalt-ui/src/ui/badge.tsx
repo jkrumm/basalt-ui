@@ -5,13 +5,13 @@ import { cn } from '../core/cn'
 import type { Delta, IconComponent, Tone } from '../core/ports'
 
 /**
- * The `Lozenge` cva table: a tinted word chip. `tone` is the closed verdict vocabulary; the tint is
+ * The `Badge` cva table: a tinted word chip. `tone` is the closed verdict vocabulary; the tint is
  * the tone's own color at the theme's tint percentage, so text contrast is the token gate's.
  *
  * @example
- * lozengeVariants({ tone: 'good' }) // class string for a non-`Lozenge` element
+ * badgeVariants({ tone: 'good' }) // class string for a non-`Badge` element
  */
-export const lozengeVariants = cva(
+export const badgeVariants = cva(
   'inline-flex h-5 shrink-0 items-center gap-1 rounded-chip px-1.5 text-xs font-medium whitespace-nowrap',
   {
     variants: {
@@ -71,16 +71,16 @@ export const deltaBadgeVariants = cva(
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const badgeParts = ['lozenge', 'count-badge', 'delta-badge'] as const
+export const badgeParts = ['badge', 'count-badge', 'delta-badge'] as const
 
-type BadgeProps<E extends 'span'> = Omit<ComponentProps<E>, 'className' | 'children'> & {
+type ChipProps<E extends 'span'> = Omit<ComponentProps<E>, 'className' | 'children'> & {
   /** Layout only (`ml-auto`, `absolute -top-1 -right-1`). */
   className?: string
 }
 
-export type LozengeProps = BadgeProps<'span'> &
-  VariantProps<typeof lozengeVariants> & {
-    /** The word. A lozenge never carries color alone. */
+export type BadgeProps = ChipProps<'span'> &
+  VariantProps<typeof badgeVariants> & {
+    /** The word. A badge never carries color alone. */
     children: string
     /** A leading dot in the tone's ink: a state (`● Contacted`). */
     dot?: boolean | undefined
@@ -88,7 +88,7 @@ export type LozengeProps = BadgeProps<'span'> &
     icon?: IconComponent | undefined
   }
 
-const LOZENGE_DOT: Record<Tone, string> = {
+const BADGE_DOT: Record<Tone, string> = {
   neutral: 'bg-muted-foreground',
   accent: 'bg-brand',
   good: 'bg-good',
@@ -100,31 +100,31 @@ const LOZENGE_DOT: Record<Tone, string> = {
 /**
  * A tinted word chip for a state: `Draft`, `Overdue`.
  *
- * @useWhen a state, a count or a change needs a small chip beside a label: `Lozenge` for a word, `CountBadge` for a number, `DeltaBadge` for a change against a period
+ * @useWhen a state, a count or a change needs a small chip beside a label: `Badge` for a word, `CountBadge` for a number, `DeltaBadge` for a change against a period
  * @neverWhen the verdict is a dot and a word on one entity (use Status), or the chip would carry color alone
  *
  * @example
- * <Lozenge tone="warn">Overdue</Lozenge>
- * <Lozenge tone="good" dot>Contacted</Lozenge>
- * <Lozenge icon={Bell}>Alert 2.30 ETH</Lozenge>
+ * <Badge tone="warn">Overdue</Badge>
+ * <Badge tone="good" dot>Contacted</Badge>
+ * <Badge icon={Bell}>Alert 2.30 ETH</Badge>
  */
-export function Lozenge({
+export function Badge({
   tone,
   dot,
   icon: Icon,
   children,
   className,
   ...props
-}: LozengeProps): ReactElement {
+}: BadgeProps): ReactElement {
   return (
-    <span {...props} data-slot="lozenge" className={cn(lozengeVariants({ tone }), className)}>
+    <span {...props} data-slot="badge" className={cn(badgeVariants({ tone }), className)}>
       {Icon !== undefined ? (
         <Icon className="size-3 shrink-0" aria-hidden="true" />
       ) : (
         dot === true && (
           <span
             aria-hidden="true"
-            className={cn('size-1.5 shrink-0 rounded-full', LOZENGE_DOT[tone ?? 'neutral'])}
+            className={cn('size-1.5 shrink-0 rounded-full', BADGE_DOT[tone ?? 'neutral'])}
           />
         )
       )}
@@ -133,7 +133,7 @@ export function Lozenge({
   )
 }
 
-export type CountBadgeProps = BadgeProps<'span'> &
+export type CountBadgeProps = ChipProps<'span'> &
   VariantProps<typeof countBadgeVariants> & {
     count: number
     /** Counts above it read `99+`. */
@@ -205,7 +205,7 @@ const DIRECTION_WORD: Record<Exclude<Direction, 'none'>, string> = {
   zero: 'No change',
 }
 
-export type DeltaBadgeProps = Omit<BadgeProps<'span'>, 'children'> & {
+export type DeltaBadgeProps = Omit<ChipProps<'span'>, 'children'> & {
   value: Delta['value']
   /** Required: which direction is good. Guessing `up-good` is the bug, so there is no default. */
   polarity: DeltaPolarity

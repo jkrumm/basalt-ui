@@ -1,4 +1,4 @@
-import type { CountBadgeProps, DeltaBadgeProps, LozengeProps } from './badge'
+import type { CountBadgeProps, DeltaBadgeProps, BadgeProps } from './badge'
 
 /**
  * Hand-authored guard for `badge` (docs/v3/ARCHITECTURE.md 4.2). `requires` survives eject;
@@ -15,13 +15,13 @@ type Called = {
 
 export const requires = (
   c: Called,
-): Pick<LozengeProps, 'tone'> &
+): Pick<BadgeProps, 'tone'> &
   Pick<CountBadgeProps, 'attention'> &
   Pick<DeltaBadgeProps, 'polarity'> => c
 
 // basalt:guard closed
 // @ts-expect-error tone is a closed union, not a free string
-export const closedTone: Pick<LozengeProps, 'tone'> = { tone: 'purple' }
+export const closedTone: Pick<BadgeProps, 'tone'> = { tone: 'purple' }
 
 // @ts-expect-error polarity has no default: a call without it does not compile
 export const requiredPolarity: Pick<DeltaBadgeProps, 'polarity'> = {}

@@ -160,7 +160,7 @@ describe('renderOxlintPreset', () => {
       { message: string },
     ]
     for (const part of [
-      'Status, Lozenge, DeltaBadge',
+      'Status, Badge, DeltaBadge',
       'ui/scroll-area',
       'gap on the parent',
       'spacing ladder',

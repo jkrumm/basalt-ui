@@ -1,6 +1,6 @@
 /**
  * The one frame head: the header row of `StatCard`, `ChartCard`, `DataPanel` and the hand-built card
- * (`CardBand`). It is Base-UI-free (`cn`, `Lozenge`, native popovers), so `./charts` draws it too.
+ * (`CardBand`). It is Base-UI-free (`cn`, `Badge`, native popovers), so `./charts` draws it too.
  *
  * Its content is typed data: the title, a badge beside it, a subtitle of facts joined by the separator
  * dot, the icon tile and the definition glyph; up to three actions; up to two controls; the menu.
@@ -13,7 +13,7 @@
  */
 import { useEffect, useId } from 'react'
 import type { ReactElement, ReactNode } from 'react'
-import { Lozenge } from '../ui/badge'
+import { Badge } from '../ui/badge'
 import type { Action } from './action'
 import { actionEnabled } from './action'
 import { CardMenu } from './card-menu'
@@ -80,17 +80,17 @@ export function Facts({
   )
 }
 
-/** The badge beside a title: a `Lozenge` with its tone, dot or icon. */
+/** The badge beside a title: a `Badge` with its tone, dot or icon. */
 export function BadgeChip({ badge }: { badge: FrameBadge }): ReactElement {
   return (
-    <Lozenge
+    <Badge
       tone={badge.tone ?? 'neutral'}
       {...(badge.icon !== undefined && { icon: badge.icon })}
       {...(badge.dot === true && { dot: true })}
       className="min-w-0 shrink"
     >
       {badge.label}
-    </Lozenge>
+    </Badge>
   )
 }
 

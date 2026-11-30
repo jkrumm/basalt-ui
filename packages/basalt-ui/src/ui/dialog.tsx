@@ -100,8 +100,8 @@ export type DialogAction = {
   /** Any component with the `IconComponent` shape (`icon={Download}`). */
   icon: IconComponent
   onClick: () => void
-  /** `danger` for a destructive action such as delete. Default `default`. */
-  tone?: 'default' | 'danger'
+  /** Deletes or cannot be undone: drawn in the destructive ink. */
+  destructive?: boolean | undefined
 }
 
 export type DialogContentProps = Layout<Omit<BaseDialog.Popup.Props, 'title'>> &

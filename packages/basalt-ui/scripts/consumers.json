@@ -4,7 +4,7 @@
   "CardStrip": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
   "CardTabs": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
   "frameTabs": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the reliability frame's status tabs and the quota frame's region tabs, each a spec of an enum field with its facets)",
-  "frameTiles": "basalt-ui:apps/playground/src/routes/kit/prospects.tsx (the prospects frame's intent tiles over its table: a toned lozenge, count, share and note per intent, pressing filters the rows)",
+  "frameTiles": "basalt-ui:apps/playground/src/routes/kit/prospects.tsx (the prospects frame's intent tiles over its table: a toned badge, count, share and note per intent, pressing filters the rows)",
   "facetCounts": "basalt-ui:apps/playground/src/routes/kit/prospects.tsx (the intent tiles and owner tabs, counted over the rows the other filters keep)",
   "alpha": "argo:apps/dashboard/src/features/strength-tracker/components/recent-records.tsx",
   "applyMove": "software-factory:apps/console/src/components/flow/board.tsx (the pure move applied to the column cache under an optimistic update)",

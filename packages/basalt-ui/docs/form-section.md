@@ -19,7 +19,7 @@ description at the start, the control at the end, stacked when the section is na
 FormSection({ title, description, badge, action, id, locked, layout, disabled, phase, footer, className, children, }: FormSectionProps): ReactElement
   title: NonNullable<ReactNode>  // The section's name: the heading row's title and the group's accessible name
   description?: ReactNode  // One line under the title saying what the group controls; wired as the group's description
-  badge?: ReactNode  // A chip beside the title (a plan, `Beta`): a `Lozenge`
+  badge?: ReactNode  // A chip beside the title (a plan, `Beta`): a `Badge`
   action?: ReactNode  // A button at the end of the heading row (`New field`)
   id?: string  // A stable id for the section, a target for a link (`#deploys`)
   locked?: ReactNode  // Locks the section behind a plan or a permission: the box is dimmed and inert, every field in it is disabled, and this node says why (`Enterprise plan`) beside a padlock
@@ -47,5 +47,5 @@ FormSection({ title, description, badge, action, id, locked, layout, disabled, p
 ## Example
 
 ```tsx
-<FormSection title="Audit log" badge={<Lozenge tone="accent">Enterprise</Lozenge>} locked="Part of the Enterprise plan." action={<Button>See plans</Button>}>…</FormSection>
+<FormSection title="Audit log" badge={<Badge tone="accent">Enterprise</Badge>} locked="Part of the Enterprise plan." action={<Button>See plans</Button>}>…</FormSection>
 ```

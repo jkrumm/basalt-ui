@@ -1,7 +1,7 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
-import { CountBadge, DeltaBadge, Lozenge, badgeParts } from './badge'
+import { CountBadge, DeltaBadge, Badge, badgeParts } from './badge'
 
 afterEach(cleanup)
 
@@ -9,7 +9,7 @@ describe('badge module', () => {
   test('every part carries data-slot and badgeParts lists them', () => {
     const { container } = render(
       <>
-        <Lozenge>Draft</Lozenge>
+        <Badge>Draft</Badge>
         <CountBadge count={2} />
         <DeltaBadge value={1} polarity="neutral" />
       </>,
@@ -25,11 +25,11 @@ describe('badge module', () => {
     expect(html).toContain('data-slot="delta-badge"')
   })
 
-  test('Lozenge tints by tone and defaults to neutral', () => {
+  test('Badge tints by tone and defaults to neutral', () => {
     const { getByText } = render(
       <>
-        <Lozenge tone="bad">Overdue</Lozenge>
-        <Lozenge>Draft</Lozenge>
+        <Badge tone="bad">Overdue</Badge>
+        <Badge>Draft</Badge>
       </>,
     )
     expect(getByText('Overdue').className).toContain('bg-bad-tint')

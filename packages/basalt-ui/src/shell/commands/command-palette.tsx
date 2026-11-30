@@ -5,7 +5,7 @@ import { requestMainFocus } from '../../common/focus'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import { Autocomplete, AutocompleteInput } from '../../ui/combobox'
 import { useSizeClass } from '../../page/use-size-class'
-import { Lozenge } from '../../ui/badge'
+import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
 import { Dialog, DialogContent } from '../../ui/dialog'
 import { useSheetPresent } from '../../ui/overlay-presenter'
@@ -319,7 +319,7 @@ function ResultTrailing({
   if (kind === undefined && (actions === undefined || actions.length === 0)) return null
   return (
     <>
-      {kind !== undefined && <Lozenge>{kind}</Lozenge>}
+      {kind !== undefined && <Badge>{kind}</Badge>}
       {actions?.map((action) => (
         <Button
           key={action.id}

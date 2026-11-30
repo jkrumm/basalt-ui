@@ -6,7 +6,7 @@ import { cn } from '../core/cn'
 import { useMessages } from '../core/messages/use-messages'
 import { flow as flowMessages } from '../core/messages/flow'
 import { alpha, BASALT } from '../tokens/core'
-import { Lozenge } from '../ui/badge'
+import { Badge } from '../ui/badge'
 import { buttonVariants } from '../ui/button'
 import { Kbd } from '../ui/kbd'
 import { ScrollArea } from '../ui/scroll-area'
@@ -226,7 +226,7 @@ function GroupView({
             {group.title}
           </span>
           {group.chip !== undefined && (
-            // Outlined, not the neutral lozenge: its wash over the grey tray drops the ink under 4.5:1.
+            // Outlined, not the neutral badge: its wash over the grey tray drops the ink under 4.5:1.
             <span
               data-slot="flow-group-chip"
               className="inline-flex h-5 shrink-0 items-center rounded-chip border px-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground"
@@ -235,9 +235,9 @@ function GroupView({
             </span>
           )}
           {tone !== undefined && issues !== undefined && (
-            <Lozenge tone={tone} data-flow-issues="">
+            <Badge tone={tone} data-flow-issues="">
               {t('flow.issues', issues.length)}
-            </Lozenge>
+            </Badge>
           )}
         </button>
         {group.menu !== undefined && (

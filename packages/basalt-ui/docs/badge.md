@@ -1,10 +1,10 @@
 ---
 name: Badge
-use when: 'a state, a count or a change needs a small chip beside a label: `Lozenge` for a word, `CountBadge` for a number, `DeltaBadge` for a change against a period'
+use when: 'a state, a count or a change needs a small chip beside a label: `Badge` for a word, `CountBadge` for a number, `DeltaBadge` for a change against a period'
 never when: 'the verdict is a dot and a word on one entity (use Status), or the chip would carry color alone'
 subpath: basalt-ui/ui/badge
 peers: []
-slots: [lozenge, count-badge, delta-badge]
+slots: [badge, count-badge, delta-badge]
 ---
 
 # Badge
@@ -13,10 +13,10 @@ A tinted word chip for a state: `Draft`, `Overdue`.
 
 ## Props
 
-### `Lozenge`
+### `Badge`
 
 ```ts
-Lozenge({ tone, dot, icon: Icon, children, className, ...props }: LozengeProps): ReactElement
+Badge({ tone, dot, icon: Icon, children, className, ...props }: BadgeProps): ReactElement
   className?: string  // Layout only (`ml-auto`, `absolute -top-1 -right-1`)
   tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null
   children: string  // The word
@@ -50,9 +50,9 @@ DeltaBadge({ value, polarity, label, className, ...props }: DeltaBadgeProps): Re
   label?: string  // The period the change is against (`vs last week`)
 ```
 
-## `lozengeVariants`
+## `badgeVariants`
 
-Part `lozenge`.
+Part `badge`.
 
 - `tone`: `neutral`, `accent`, `good`, `warn`, `bad`, `info` (default `neutral`)
 
@@ -70,6 +70,6 @@ Part `delta-badge`.
 
 ## Slots
 
-- `lozenge`
+- `badge`
 - `count-badge`
 - `delta-badge`

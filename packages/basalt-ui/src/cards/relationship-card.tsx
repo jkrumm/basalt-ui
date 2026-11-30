@@ -5,7 +5,7 @@ import { TargetMenu } from '../core/card-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { elementTarget } from '../core/standard-actions'
 import type { Tone, LinkHref } from '../core/ports'
-import { Lozenge } from '../ui/badge'
+import { Badge } from '../ui/badge'
 import { Card } from '../ui/card'
 import { EntityTitle } from '../ui/entity'
 import type { EntityAvatar } from '../ui/entity'
@@ -116,7 +116,7 @@ export function RelationshipCard({
           {...(strength !== undefined && {
             tags: (
               <span data-slot="relationship-strength" className="flex items-center gap-1.5">
-                <Lozenge tone={strength.tone ?? 'neutral'}>{strength.label}</Lozenge>
+                <Badge tone={strength.tone ?? 'neutral'}>{strength.label}</Badge>
                 {strength.score !== undefined && (
                   <span className="text-xs text-muted-foreground tabular-nums">
                     {strength.score}

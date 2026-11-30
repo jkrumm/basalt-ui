@@ -15,7 +15,7 @@ import {
 import type { PageRecords } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
-import { Lozenge } from 'basalt-ui/ui/badge'
+import { Badge } from 'basalt-ui/ui/badge'
 import { Card } from 'basalt-ui/ui/card'
 import { Segmented } from 'basalt-ui/ui/segmented'
 import {
@@ -356,9 +356,9 @@ function Overview({
                 control: ratingKind,
                 value: supplier.rating,
                 display: (
-                  <Lozenge tone={RATING_TONE[supplier.rating]}>
+                  <Badge tone={RATING_TONE[supplier.rating]}>
                     {RATING_LABELS[supplier.rating]}
-                  </Lozenge>
+                  </Badge>
                 ),
                 onCommit: (rating) => {
                   edit({ rating })
@@ -452,7 +452,7 @@ export function RecordPage({
         identity={{
           avatar: { shape: 'object', icon: Factory },
           subtitle: `${record.city}, ${record.country}`,
-          tags: <Lozenge tone={RATING_TONE[record.rating]}>{RATING_LABELS[record.rating]}</Lozenge>,
+          tags: <Badge tone={RATING_TONE[record.rating]}>{RATING_LABELS[record.rating]}</Badge>,
         }}
         parent={parent}
         records={steps}

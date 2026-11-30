@@ -1,9 +1,9 @@
 [
+  "Badge",
   "CountBadge",
   "DeltaBadge",
-  "Lozenge",
   "badgeParts",
+  "badgeVariants",
   "countBadgeVariants",
-  "deltaBadgeVariants",
-  "lozengeVariants"
+  "deltaBadgeVariants"
 ]

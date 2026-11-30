@@ -419,8 +419,11 @@ impossible, land a one-release `releaseRules` override (`{"breaking":true,"relea
   empty sentence is `cause`; a frame's pending node is `skeleton`, and `loading` is a boolean.
   An action's identity is `id`; every data part takes `phase`; a width has one word (`compact` is
   the window class, `narrow` the 240 px container). `tone` (`good`, `warn`, `bad`, `info`) is the
-  verdict color of a read-out (`Alert`, `Status`, `Num`, `Meter`, `Progress`, `Lozenge`,
+  verdict color of a read-out (`Alert`, `Status`, `Num`, `Meter`, `Progress`, `Badge`,
   `Toast`); a `Button` is an action, not a read-out, so its `variant` names the role
   (`primary`, `secondary`, `ghost`) and the destructive one is `danger`: the one written exception.
+  An action or row that deletes takes `destructive?: boolean`, never a `tone`; the chosen item of a
+  list is `active` with `onActiveChange` (`open` is a boolean on what opens); a step index is `step`
+  with `onStepChange`.
 - When extending the public API, keep it grounded in the consumer need that drove it, and update
   `src/surfaces.ts` + this file in the same commit.

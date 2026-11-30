@@ -16,9 +16,9 @@ when its container is narrow.
 ## Signature
 
 ```ts
-Stepper({ steps, current, onStepChange, "aria-label": ariaLabel, variant, className, }: StepperProps): ReactElement
+Stepper({ steps, step: current, onStepChange, "aria-label": ariaLabel, variant, className, }: StepperProps): ReactElement
   steps: readonly StepperStep[]  // The steps in order; three or more (a two-step form needs no stepper)
-  current: number  // The index of the current step, from 0
+  step: number  // The index of the current step, from 0
   onStepChange?: (index: number) => void  // Makes each done step a button that goes back to it
   aria-label?: string
   variant?: "bar" | "list"  // `list` (default) is the numbered row that folds into a count when narrow; `bar` is the segmented strip alone, named for assistive technology by each step's label and status
@@ -30,5 +30,5 @@ Stepper({ steps, current, onStepChange, "aria-label": ariaLabel, variant, classN
 ## Example
 
 ```tsx
-<Stepper steps={[{ label: 'Basics' }, { label: 'Schedule' }, { label: 'Review' }]} current={step} onStepChange={setStep} />
+<Stepper steps={[{ label: 'Basics' }, { label: 'Schedule' }, { label: 'Review' }]} step={step} onStepChange={setStep} />
 ```

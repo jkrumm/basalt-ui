@@ -41,7 +41,7 @@ function Fixture(): ReactElement {
           label="Inbox"
           items={ITEMS}
           now={NOW}
-          onOpen={noop}
+          onActiveChange={noop}
           selected={selected}
           onSelectedChange={setSelected}
           actions={[]}

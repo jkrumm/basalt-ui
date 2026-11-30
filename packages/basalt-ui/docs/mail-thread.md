@@ -19,10 +19,10 @@ composer once the reader replies.
 ## Signature
 
 ```ts
-MailThread({ label, messages, defaultOpen, reply }: MailThreadProps): ReactElement
+MailThread({ label, messages, defaultActive, reply, }: MailThreadProps): ReactElement
   label: string  // Names the thread for assistive tech: the subject
   messages: readonly MailMessage[]  // Oldest first
-  defaultOpen?: string  // The message open at first
+  defaultActive?: string  // The message open at first
   reply?: ReactNode  // The reply under the thread's card: the reply buttons, or an open composer
 ```
 

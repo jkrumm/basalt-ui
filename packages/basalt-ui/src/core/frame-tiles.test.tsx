@@ -28,7 +28,7 @@ describe('frameTiles', () => {
     const { container } = render(<FrameTilesRow tiles={tiles} />)
     const high = tileOf(container, 'high')
     expect(container.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Intent')
-    expect(high.querySelector('[data-slot="lozenge"]')?.textContent).toBe('High Intent')
+    expect(high.querySelector('[data-slot="badge"]')?.textContent).toBe('High Intent')
     expect(high.querySelector('[data-slot="tile-count"]')?.textContent).toBe('10')
     expect(high.querySelector('[data-slot="tile-note"]')?.textContent).toBe('1 unassigned')
     expect(high.querySelector('[data-slot="meter"]')?.getAttribute('aria-valuenow')).toBe(
@@ -105,7 +105,7 @@ describe('frameTiles', () => {
       expect(high.querySelector('[data-slot="tile-count"]')?.textContent).toBe('–')
       expect(high.querySelector('[data-slot="tile-note"]')).toBeNull()
       expect(high.querySelector('[data-fill]')).toBeNull()
-      expect(high.querySelector('[data-slot="lozenge"]')?.textContent).toBe('High Intent')
+      expect(high.querySelector('[data-slot="badge"]')?.textContent).toBe('High Intent')
       cleanup()
     }
   })
