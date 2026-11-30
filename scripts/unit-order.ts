@@ -11,6 +11,22 @@ export function failedFirst(groups: string[][], failedFiles: ReadonlySet<string>
   return [...groups.filter(hit), ...groups.filter((group) => !hit(group))]
 }
 
+/**
+ * The files the run's path arguments name: a file, or every file under a folder; no argument is every file. An argument
+ * that names none throws, so a typo never turns into a green run of nothing.
+ */
+export function underPaths(files: readonly string[], paths: readonly string[]): string[] {
+  if (paths.length === 0) return [...files]
+  const roots = paths.map((path) => path.replace(/^\.\//, '').replace(/\/+$/, ''))
+  const under = (file: string, root: string): boolean =>
+    file === root || file.startsWith(`${root}/`)
+  for (const root of roots) {
+    if (!files.some((file) => under(file, root)))
+      throw new Error(`unit-test.ts: no unit test file under ${root}`)
+  }
+  return files.filter((file) => roots.some((root) => under(file, root)))
+}
+
 /** The stored file list: anything that is not an array of strings is no memory of a failure. */
 export function parseFailedFiles(raw: string): Set<string> {
   try {

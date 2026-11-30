@@ -13,12 +13,22 @@ const { ceilingMib } = workerData as { ceilingMib: number }
 const INTERVAL_MS = 250
 
 /**
- * The command line, from the process table: `process.argv` drops the flags, and a worker's names the worker. Read at
- * the start, because once a test is past its timeout bun ends every process spawned under it.
+ * The command line, from the kernel: `process.argv` drops the flags, and a worker's names the worker. Linux reads
+ * `/proc`, since a slim image ships no `ps`. Read at the start, because once a test is past its timeout bun ends every
+ * process spawned under it. It only names the run in the message, so a failed read never stops the watch.
  */
-const command = Bun.spawnSync(['ps', '-o', 'command=', '-p', String(process.pid)])
-  .stdout.toString()
-  .trim()
+function commandLine(): string {
+  try {
+    if (process.platform === 'linux')
+      return readFileSync('/proc/self/cmdline', 'utf8').replaceAll('\0', ' ').trim()
+    return Bun.spawnSync(['ps', '-o', 'command=', '-p', String(process.pid)])
+      .stdout.toString()
+      .trim()
+  } catch {
+    return 'unknown'
+  }
+}
+const command = commandLine()
 
 /** `ri_phys_footprint` of `struct rusage_info_v2`: a 16-byte uuid, then 64-bit fields, the footprint the eighth. */
 const FOOTPRINT_AT = 16 + 7 * 8

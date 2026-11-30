@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { failedFirst, parseFailedFiles } from './unit-order'
+import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
 
 const groups = [
   ['a.test.ts'],
@@ -44,5 +44,22 @@ describe('parseFailedFiles', () => {
     expect(parseFailedFiles('')).toEqual(new Set())
     expect(parseFailedFiles('{"a":1}')).toEqual(new Set())
     expect(parseFailedFiles('[1,"a.test.ts",null]')).toEqual(new Set(['a.test.ts']))
+  })
+})
+
+describe('underPaths', () => {
+  const files = ['apps/a.test.ts', 'packages/ui/b.test.ts', 'packages/ui-kit/c.test.ts']
+
+  test('no path is every file', () => {
+    expect(underPaths(files, [])).toEqual(files)
+  })
+
+  test('a folder takes the files under it, not its namesakes; a file takes itself', () => {
+    expect(underPaths(files, ['./packages/ui/'])).toEqual(['packages/ui/b.test.ts'])
+    expect(underPaths(files, ['apps/a.test.ts'])).toEqual(['apps/a.test.ts'])
+  })
+
+  test('a path with no test file throws', () => {
+    expect(() => underPaths(files, ['packages/gone'])).toThrow('no unit test file under')
   })
 })
