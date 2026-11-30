@@ -4,8 +4,9 @@ use-when: a table's search, filters, sort, columns, widths, row height and group
 ---
 
 On a list page, `useTableViews(t)` puts the views, the table's search and its filter in the `PageBar` view row: `tabs={views.tabs}`, `search={views.search}`, `controls={views.controls}`, `layout={views.layout}`, `settings={views.settings}`, `{views.chips}` under the bar and `{views.panel}` once on the page; the page draws no `TableToolbar`. In a card, `TableToolbar` draws the same tabs and panel; pass `views={false}` where the page bar holds them, or the panel opens twice.
-`?view=<id>` names the applied view. An edit keeps it and the tab reads modified until Save or Discard. A named view applies on load only over a request with no search or filter, so a link with its own slices keeps them.
-A default view opens a bare address; the declared table is then `?view=all`, an id no saved view gets.
+The applied view's id lives in the table's memory: the table writes no URL, which has one writer, the router. Bind it with `view: { id, set }` over a route search field, as below, and the address carries it (`?view=<id>` for a field named `view`) through a reload, a share and Copy link; unbound, no Copy link is offered.
+An edit keeps the id and the tab reads modified until Save or Discard. A named view applies on load only over a request with no search or filter, so a link with its own slices keeps them.
+A default view applies while no id is held; the declared table is then `all`, an id no saved view gets.
 Views live on the device under `basalt:table-views:<table id>` (envelope 2; a version 1 list migrates as it is). `views: { store }` on `useDataTable` keeps them in a `ViewStore`; `reorder`, `share` and `count` are capabilities, and each one missing removes its control. A refused write leaves the list as it was and the strip says so.
 `onExport` adds Export to the tab menu and the panel; the file itself is `export.md`.
 

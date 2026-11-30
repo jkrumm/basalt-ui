@@ -2,7 +2,7 @@
  * Compile-time proof of the table contract's "never" rows (docs/v3/concepts/data-table.md section
  * 9): one `@ts-expect-error` per bad line, proven by `tsc --noEmit`. Types only; nothing runs.
  */
-import type { ControlHandle, VirtualLike } from '../core/ports'
+import type { ControlHandle, TableVirtualLike } from '../core/ports'
 import { useDataTable } from './use-data-table'
 import type { DataTableInstance, DataTableProps, KindColumn, Mode, UseDataTable } from './contract'
 
@@ -10,7 +10,7 @@ type Row = { id: string }
 
 const getRowId = (row: Row) => row.id
 const noColumns: readonly KindColumn<Row>[] = []
-declare const virtual: VirtualLike
+declare const virtual: TableVirtualLike
 declare const instance: DataTableInstance<Row>
 
 function acceptUse(props: UseDataTable<Row>): UseDataTable<Row> {
@@ -72,8 +72,8 @@ acceptOrders({
   getRowId: (row: Order) => row.project,
   mode: { kind: 'client' },
   filters: [
-    { field: project, match: (row, value) => row.project === value },
-    { field: minAmount, match: (row, value) => row.amount >= value },
+    { state: project, match: (row, value) => row.project === value },
+    { state: minAmount, match: (row, value) => row.amount >= value },
   ],
 })
 acceptOrders({
@@ -84,9 +84,9 @@ acceptOrders({
   getRowId: (row: Order) => row.project,
   mode: { kind: 'client' },
   filters: [
-    { field: project, match: (row, value) => row.project === value },
+    { state: project, match: (row, value) => row.project === value },
     // @ts-expect-error the second field is a number: its predicate takes a number, not a string
-    { field: minAmount, match: (row: Order, value: string) => row.project === value },
+    { state: minAmount, match: (row: Order, value: string) => row.project === value },
   ],
 })
 
@@ -100,8 +100,8 @@ const Inferred = (): void => {
     getRowId: (row) => row.project,
     mode: { kind: 'client' },
     filters: [
-      { field: project, match: (row, value) => row.project === value },
-      { field: minAmount, match: (row, value) => row.amount >= value },
+      { state: project, match: (row, value) => row.project === value },
+      { state: minAmount, match: (row, value) => row.amount >= value },
     ],
   })
   useDataTable({
@@ -112,7 +112,7 @@ const Inferred = (): void => {
     getRowId: (row) => row.project,
     mode: { kind: 'client' },
     // @ts-expect-error `value` is the number field's: a string comparison does not compile
-    filters: [{ field: minAmount, match: (row, value) => row.project === value }],
+    filters: [{ state: minAmount, match: (row, value) => row.project === value }],
   })
 }
 void Inferred

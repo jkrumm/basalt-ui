@@ -17,7 +17,7 @@ display. A list page whose `PageBar` holds the views, search and filter (`useTab
 ```ts
 TableToolbar<T>({ table: instance, view, views, onExport, }: { table: DataTableInstance<T>; view?: ViewParam; views?: boolean; onExport?: () => void; }): ReactElement
   table: DataTableInstance<T>
-  view?: ViewParam  // Binds the applied view's id to the route's own search; the address bar's `?view=` when omitted
+  view?: ViewParam  // Binds the applied view's id to the route's own search; the table keeps it in memory when omitted
   views?: boolean  // Draws the saved views; `false` where the page's `PageBar` holds them
   onExport?: () => void  // Draws Export in the views' menu and panel; the app writes the file
 ```

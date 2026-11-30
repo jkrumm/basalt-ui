@@ -21,6 +21,7 @@ export type TabMenuProps = {
 /** The active tab's own menu: what a view can do, each item gated by what the store can. */
 export function TabMenu({ c, view, anchor, onClose }: TabMenuProps): ReactElement {
   const t = useMessages(table)
+  const { link } = c
   const at = c.list.views.findIndex((v) => v.id === view.id)
   const last = c.list.views.length - 1
   return (
@@ -40,7 +41,9 @@ export function TabMenu({ c, view, anchor, onClose }: TabMenuProps): ReactElemen
         )}
         <MenuItem onClick={() => c.show('root')}>{t('table.viewMenuEdit')}</MenuItem>
         <MenuItem onClick={() => c.show('name')}>{t('table.viewRename')}</MenuItem>
-        <MenuItem onClick={() => void writeClipboard(c.link())}>{t('table.viewCopyLink')}</MenuItem>
+        {link !== undefined && (
+          <MenuItem onClick={() => void writeClipboard(link())}>{t('table.viewCopyLink')}</MenuItem>
+        )}
         <MenuItem onClick={() => void c.duplicate(view.id)}>{t('table.viewDuplicate')}</MenuItem>
         <MenuItem onClick={() => void c.setDefault(view.default === true ? undefined : view.id)}>
           {view.default === true ? t('table.viewUnsetDefault') : t('table.viewSetDefault')}

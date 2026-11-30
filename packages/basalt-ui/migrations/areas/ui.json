@@ -1163,6 +1163,16 @@
       "profiles": ["parts", "app"],
       "verify": "tsc: a Ring without sentence does not compile",
       "note": "aria-labelledby goes too: the ring takes its one sentence as a string; Progress keeps aria-label and aria-labelledby"
+    },
+    {
+      "id": "ui-table-variant",
+      "since": "3.0.0",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/ui/table#Table.look",
+      "to": "variant",
+      "profiles": ["parts", "app"],
+      "verify": "tsc",
+      "note": "the values stay 'reading' | 'grid'; tableVariants takes variant too"
     }
   ],
   "tokens": {
@@ -1201,6 +1211,11 @@
       "from": ".mantine-Popover-dropdown",
       "since": "3.0.0",
       "to": "[data-slot=\"popover-content\"]"
+    },
+    {
+      "from": "[data-slot=\"table\"][data-look] and [data-slot=\"table-root\"][data-look]",
+      "since": "3.0.0",
+      "to": "[data-variant] on the same elements"
     }
   ],
   "rules": []

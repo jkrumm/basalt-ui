@@ -379,6 +379,72 @@
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
       "since": "next"
+    },
+    {
+      "id": "table-variant",
+      "since": "3.0.0",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/table#useDataTable.look",
+      "to": "variant",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the values stay 'reading' | 'grid'; the prop takes the name every primitive uses. No alias, so a stale look is a type error",
+      "verify": "tsc: look is no useDataTable option"
+    },
+    {
+      "id": "table-column-info",
+      "since": "3.0.0",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/table#col().help",
+      "to": "info",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the header hint of a column, on every kind, c.cell included, takes the word the card frame uses; a wizard step keeps its own help",
+      "verify": "tsc, or in dev the column throws naming help as an option its kind does not take"
+    },
+    {
+      "id": "table-page-filter-state",
+      "since": "3.0.0",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/table#PageFilter.field",
+      "to": "state",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "useDataTable filters: [{ state: store.field.project, match }], the word every other handle prop uses",
+      "verify": "tsc: field is no key of PageFilter"
+    },
+    {
+      "id": "table-option-types",
+      "since": "3.0.0",
+      "kind": "replace",
+      "from": "basalt-ui/table#col().status and col().select options of any string",
+      "to": "options that are values of the column field; c.select commit(row, value) receives that union",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a list declared as string[] over a union field no longer compiles: declare it `as const` or type it as the field. A field typed string takes any option",
+      "verify": "tsc: an option that is no value of the field is an error"
+    },
+    {
+      "id": "table-virtual-port",
+      "since": "3.0.0",
+      "kind": "replace",
+      "from": "basalt-ui/table#DataTable.virtual as a six-prop list component",
+      "to": "a component that accepts everything the table passes: spacer, columns, head, tableProps, bodyProps, className, role, aria-label, tabIndex and onKeyDown beside the list props",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "VirtualList from basalt-ui/ui/virtual-list fits as it is. A wrapper forwards every prop to it, or the table loses its head; one that narrows one of these props to another type no longer compiles",
+      "verify": "tsc, then the head of a virtual table is drawn"
+    },
+    {
+      "id": "table-view-url",
+      "since": "3.0.0",
+      "kind": "replace",
+      "from": "basalt-ui/table#useTableViews, TableViews and TableToolbar without view, which read and wrote ?view= through window.history.replaceState",
+      "to": "view: { id, set } over a route search field (field.string('') of a defineControls store)",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "unbound, the applied id stays in memory: the address is neither read nor written, a reload returns to the default view or All rows, and Copy link is not offered. The URL has one writer, the router",
+      "verify": "apply a view and reload: the address carries ?view= only where view is bound"
     }
   ],
   "tokens": {

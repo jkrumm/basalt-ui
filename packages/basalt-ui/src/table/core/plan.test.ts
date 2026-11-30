@@ -216,7 +216,7 @@ describe('the free width', () => {
   })
 
   test('the grid look keeps the cap of its kind', () => {
-    const plan = planTable(columns, { ...quiet, look: 'grid' })
+    const plan = planTable(columns, { ...quiet, variant: 'grid' })
     expect(plan.columns.filter((p) => p.flex).every((p) => p.capPx !== null)).toBe(true)
   })
 })

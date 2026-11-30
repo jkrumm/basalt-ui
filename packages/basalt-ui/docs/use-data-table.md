@@ -35,10 +35,10 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   bodyRows?: number  // The rows the page expects: a table that mounts loading draws this many skeleton rows, so the frame does not jump when they arrive; default 6
   now?: number  // A fixed clock in epoch ms for the relative-time cells (a fixture, a test)
   empty?: Empty | null  // Why the table has no rows, and what to do about it: its `cause` replaces the default sentence and its `action` renders beside it
-  filters?: PageFilters<T, F>  // Page fields that narrow a client table's rows (a Section's filters over it): each is a field handle with a row predicate, `match(row, value)` typed by that field's value
+  filters?: PageFilters<T, F>  // Page fields that narrow a client table's rows (a Section's filters over it): each is a field handle (`state`) with a row predicate, `match(row, value)` typed by that field's value
   resetOn?: readonly unknown[]
   phone?: "cards" | "fields" | "scroll" | "columns"  // What a narrow table becomes: `cards` (the default), a list row: the title, up to two muted meta values under it, the answering value (the card's `value`) at the right edge, and every other column behind the tap; `fields`, the label-and-value grid, each value on a line of its own named by its column header, for a table that is a form of facts; `scroll`, the table scrolling sideways with its first column pinned; or `columns`, the table keeping its header and three columns (the name, the column placed in the card's `value` and the first placed in its `meta` that draws a meter, a delta or a status, else the first placed in it) while the rest move to the row's details: a long numeric table that must keep its answer in view at 390; default 'cards'
-  look?: "reading" | "grid"  // How the table draws its rules; default 'reading'
+  variant?: "reading" | "grid"  // How the table draws its rules; default 'reading'
   headerIcons?: boolean  // Whether a header draws its column icon (each kind's default or the `headerIcon` a column names); default false in the reading look, true in the grid look
   cardsBelow?: "regular" | "wide" | "always"  // The width below which the table becomes cards (`regular` is 480 px, `wide` 800 px, `always` never a table); default 'regular'
   pager?: "none" | "pages" | "more"  // The pager: `pages` steps through numbered pages, `more` is a Load more button, `none` shows every row; default 'none' on a client table, 'more' on a cursor table, 'pages' on any other server table

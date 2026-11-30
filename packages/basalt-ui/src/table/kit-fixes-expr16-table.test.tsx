@@ -30,7 +30,7 @@ const RUNS: Run[] = [
   { id: 'c', preset: 'Podcast', model: 'three', cost: 3 },
 ]
 
-function Grouped({ look }: { look?: 'reading' | 'grid' }): ReturnType<typeof DataTable> {
+function Grouped({ variant }: { variant?: 'reading' | 'grid' }): ReturnType<typeof DataTable> {
   const c = col<Run>()
   const table = useDataTable<Run>({
     id: 'e16-group',
@@ -40,14 +40,14 @@ function Grouped({ look }: { look?: 'reading' | 'grid' }): ReturnType<typeof Dat
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
     group: { by: 'preset' },
-    ...(look !== undefined && { look }),
+    ...(variant !== undefined && { variant }),
   } as UseDataTable<Run>)
   return <DataTable table={table} />
 }
 
 describe('a group row', () => {
   test('in the grid look hands its tint to the opaque pinned cell, so the band runs the whole row', () => {
-    const { container } = render(<Grouped look="grid" />)
+    const { container } = render(<Grouped variant="grid" />)
     const row = container.querySelector('tbody tr[data-group]')
     expect(row?.className).toContain('--basalt-table-row-wash:')
     expect(row?.className).toContain('bg-muted/40')

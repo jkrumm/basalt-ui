@@ -175,7 +175,7 @@ export function ListPage({
     getRowId: (p) => p.id,
     mode: { kind: 'client' },
     now,
-    look: 'grid',
+    variant: 'grid',
     phone: 'cards',
     detail: (p) => <PartRecord key={p.id} part={p} onSave={onSave} />,
     detailTitle: (p) => p.name,

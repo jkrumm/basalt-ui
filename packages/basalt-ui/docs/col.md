@@ -33,13 +33,13 @@ col<T>(): Col<T>
     money<K extends KeysOf<T, number>, const I extends string = K>(key: K, o: CommonOptions & FooterOption & RangeFilterOptions & { currency: string; sub?: (row: T) => string | null | undefined; digits?: number; } & IdOf<I>): KindColumn<T, NoInfer<I>>
     date<K extends KeysOf<T, string | number | Date>, const I extends string = K>(key: K, o?: (DateOptions<T> & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     relativeTime<K extends KeysOf<T, string | number | Date>, const I extends string = K>(key: K, o?: (RelativeTimeOptions<T> & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
-    status<K extends KeysOf<T, string>, const O extends string, const I extends string = K>(key: K, o: CommonOptions & CellIconOption<T> & { options: readonly O[]; labels?: Readonly<Record<O, string>>; tone?: (value: O) => Tone; filter?: "multi"; lamp?: boolean; tint?: (value: O, row: T) => Tone | undefined; } & AgeOption<T> & IdOf<I>): KindColumn<T, NoInfer<I>, NoInfer<O>>
+    status<K extends KeysOf<T, string>, const O extends Extract<NonNullable<T[K]>, string>, const I extends string = K>(key: K, o: CommonOptions & CellIconOption<T> & { options: readonly O[]; labels?: Readonly<Record<O, string>>; tone?: (value: O) => Tone; filter?: "multi"; lamp?: boolean; tint?: (value: O, row: T) => Tone | undefined; } & AgeOption<T> & IdOf<I>): KindColumn<T, NoInfer<I>, NoInfer<O>>
     delta<K extends KeysOf<T, number>, const I extends string = K>(key: K, o: CommonOptions & RangeFilterOptions & { polarity: Delta["polarity"]; unit?: string; currency?: string; } & IdOf<I>): KindColumn<T, NoInfer<I>>
     meter<K extends KeysOf<T, number>, const I extends string = K>(key: K, o?: (MeterOptions<T> & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     progress<K extends KeysOf<T, number>, const I extends string = K>(key: K, o?: (CommonOptions & FooterOption & { tone?: (value: number, row: T) => Tone; filter?: "range"; } & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     boolean<K extends KeysOf<T, boolean>, const I extends string = K>(key: K, o?: (CommonOptions & CellIconOption<T> & { labels?: readonly [string, string]; filter?: "multi"; } & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     spark<const I extends string>(id: I, o: SparkOptions<T>): KindColumn<T, NoInfer<I>>
-    select<K extends KeysOf<T, string>, const I extends string = K>(key: K, o: CommonOptions & SelectEdit<T> & { filter?: "multi"; } & IdOf<I>): KindColumn<T, NoInfer<I>>
+    select<K extends KeysOf<T, string>, const O extends Extract<NonNullable<T[K]>, string>, const I extends string = K>(key: K, o: CommonOptions & { label: (row: T) => string; options: readonly O[]; commit: (row: T, value: O) => unknown; filter?: "multi"; } & IdOf<I>): KindColumn<T, NoInfer<I>>
     actions<const A extends readonly Action<T>[]>(actions: A & CheckedChords<A>, o?: { header?: string; }): KindColumn<T, never>
     cell<const Id extends string, const F extends CellFilterName | undefined = undefined, P extends DateRangeLike | undefined = undefined, A extends Aggregate = never, V extends CellValueFor<F, P, A> = CellValueFor<F, P, A>>(id: Id, o: CellOptions<T, V, F, P, A>): KindColumn<T, NoInfer<Id>>
     run<const P extends string, I, C extends KindColumn<T, `${P}.${string}`, string>>(prefix: P, items: readonly I[], o: RunOptions<T, P, I, C>): readonly C[]
@@ -47,11 +47,11 @@ col<T>(): Col<T>
 
   SparkOptions<T>:
     // either compare + threshold + reference or form
+    info?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
     header?: string | ColumnHeader  // Header text, or a label with a second line and a tone
     priority?: Priority  // What survives a narrow tier: 1 always, 2 reduced and up, 3 full only
     card?: CardSlot  // First choice of card slot; the kind's own order follows
     headerIcon?: false | IconComponent  // The icon drawn before the header text (any component with the `IconComponent` shape), where header icons are on (the grid look, or `headerIcons: true`)
-    help?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
     sentence: (row: T) => string
     value?: (row: T) => number | null  // The total, drawn beside the mark: the column then sorts by it
     delta?: (row: T) => Delta | null  // The change beside the mark, with its polarity
@@ -77,7 +77,7 @@ col<T>(): Col<T>
     header?: string | ColumnHeader
     tint?: (value: NoInfer<V>, row: T) => Tone  // The cell's ground in a tone's tint, for the exception; `undefined` or `neutral` for the common value, which stays plain
     headerIcon?: IconComponent  // An icon drawn before the header text, where header icons are on
-    help?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
+    info?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
     card?: CardSlot  // First choice of card slot
     priority?: Priority  // What survives a narrow tier: 1 always, 2 reduced and up, 3 full only
     width?: number  // Width in `ch`

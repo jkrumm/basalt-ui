@@ -180,7 +180,7 @@ export function TableToolbar<T>({
   onExport,
 }: {
   table: DataTableInstance<T>
-  /** Binds the applied view's id to the route's own search; the address bar's `?view=` when omitted. */
+  /** Binds the applied view's id to the route's own search; the table keeps it in memory when omitted. */
   view?: ViewParam
   /** Draws the saved views; `false` where the page's `PageBar` holds them. Default `true`. */
   views?: boolean

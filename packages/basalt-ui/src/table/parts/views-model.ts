@@ -12,7 +12,7 @@
  * - A view applied to a table that lost a column is pruned, never rejected: filters, sort and
  *   visibility entries on unknown ids are dropped and named.
  * - A view is "clean" while the table state equals it (the page excluded). An edit keeps
- *   `?view=<id>` and makes the view read modified until it is saved or discarded.
+ *   the view's id and makes the view read modified until it is saved or discarded.
  * - At most one view is the default; `all` (`BASE_VIEW`) names the declared table and is never
  *   handed out as an id.
  */
@@ -24,7 +24,7 @@ import { sameScope } from '../core/state'
 /** The envelope version of the views store. Bump when `View` changes shape. */
 export const VIEWS_VERSION = 2
 
-/** The id `?view=` holds for the declared table while a default view exists; never a saved view's. */
+/** The id held for the declared table while a default view exists; never a saved view's. */
 export const BASE_VIEW = 'all'
 
 /** The persisted key (the store adds the `basalt:` namespace): `basalt:table-views:<id>`. */

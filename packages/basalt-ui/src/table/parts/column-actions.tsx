@@ -112,9 +112,9 @@ export function ColumnActionsMenu<T>({
   // A move steps over the columns the reader sees in the same group (pinned or not), so every
   // click changes the drawn order; the identity column and `actions` never move.
   const shown = new Set(model.plan.columns.flatMap((c) => (c.visible ? [c.id] : [])))
-  const pinned = model.look === 'grid' && model.pinnedOf(column)
+  const pinned = model.variant === 'grid' && model.pinnedOf(column)
   const peers = model.movable.filter(
-    (id) => shown.has(id) && (model.look === 'grid' && model.pinnedOf(id)) === pinned,
+    (id) => shown.has(id) && (model.variant === 'grid' && model.pinnedOf(id)) === pinned,
   )
   const at = peers.indexOf(column)
   const before = at > 0 ? peers[at - 1] : undefined
@@ -219,7 +219,7 @@ export function ColumnActionsMenu<T>({
             <MenuItem disabled={last === undefined} onClick={() => moveNext(last)}>
               {t('table.moveEnd')}
             </MenuItem>
-            {model.look === 'grid' && (
+            {model.variant === 'grid' && (
               <MenuItem onClick={() => model.setPinned(column, !model.pinnedOf(column))}>
                 {model.pinnedOf(column) ? t('table.unpinColumn') : t('table.pinColumn')}
               </MenuItem>

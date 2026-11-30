@@ -18,10 +18,10 @@ type Row = { id: string; name: string; amount: number }
 const c = col<Row>()
 
 function Subject({
-  look,
+  variant,
   headerIcons,
 }: {
-  look?: 'reading' | 'grid'
+  variant?: 'reading' | 'grid'
   headerIcons?: boolean
 }): ReactElement {
   const t = useDataTable<Row>({
@@ -29,12 +29,12 @@ function Subject({
     label: 'Ledger',
     columns: [
       c.entity('name', { header: 'Name' }),
-      c.money('amount', { header: 'Amount', currency: 'EUR', help: 'The booked amount.' }),
+      c.money('amount', { header: 'Amount', currency: 'EUR', info: 'The booked amount.' }),
     ],
     data: [{ id: 'a', name: 'Invoice', amount: 5 }],
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
-    ...(look !== undefined && { look }),
+    ...(variant !== undefined && { variant }),
     ...(headerIcons !== undefined && { headerIcons }),
   })
   return <DataTable table={t} />
@@ -47,7 +47,7 @@ describe('header icons by look', () => {
     const { unmount } = render(<Subject />)
     expect(icons()).toBe(0)
     unmount()
-    render(<Subject look="grid" />)
+    render(<Subject variant="grid" />)
     expect(icons()).toBeGreaterThan(0)
   })
 
@@ -55,7 +55,7 @@ describe('header icons by look', () => {
     const { unmount } = render(<Subject headerIcons />)
     expect(icons()).toBeGreaterThan(0)
     unmount()
-    render(<Subject look="grid" headerIcons={false} />)
+    render(<Subject variant="grid" headerIcons={false} />)
     expect(icons()).toBe(0)
   })
 })

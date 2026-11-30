@@ -20,7 +20,7 @@ import { KanbanCard } from '../../cards/kanban-card'
 import type { CardChip, Move } from '../../cards/contract'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
-import type { DragLike, VirtualLike } from '../../core/ports'
+import type { DragLike, TableVirtualLike } from '../../core/ports'
 import { Segmented } from '../../ui/segmented'
 import type { ModelRow, TableModel } from '../use-data-table'
 import { CardTick, INTERACTIVE_IN_CARD } from './card-tick'
@@ -61,7 +61,7 @@ export function BoardLayout<T>({
 }: {
   model: TableModel<T>
   drag: DragLike | undefined
-  virtual: VirtualLike | undefined
+  virtual: TableVirtualLike | undefined
 }): ReactElement | null {
   const t = useMessages(table)
   const [flights, setFlights] = useState<ReadonlyMap<string, Flight<T>>>(new Map())

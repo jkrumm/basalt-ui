@@ -200,9 +200,7 @@ function Root<T>({
   const sortSpec = sort === undefined ? undefined : model.specs.find((s) => s.id === sort.id)
   const groupable = model.specs.filter((spec) => model.groupable(spec.id))
   const groupSpec = model.specs.find((spec) => spec.id === model.groupBy)
-  const copy = (): void => {
-    void writeClipboard(c.link())
-  }
+  const { link } = c
   return (
     <div className="flex flex-col gap-3">
       <Pending c={c} />
@@ -217,7 +215,13 @@ function Root<T>({
             onClick={() => go('sharing')}
           />
         )}
-        <Row label={t('table.panelCopyLink')} opens={false} onClick={copy} />
+        {link !== undefined && (
+          <Row
+            label={t('table.panelCopyLink')}
+            opens={false}
+            onClick={() => void writeClipboard(link())}
+          />
+        )}
         {active !== undefined && (
           <Row
             label={t('table.panelDefaultView')}

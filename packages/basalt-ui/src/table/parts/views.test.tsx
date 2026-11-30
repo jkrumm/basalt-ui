@@ -1,6 +1,7 @@
 /**
  * Saved views: the pure model (dirty diff, prune, same-name overwrite, the `{v,value}` envelope,
- * the codec round trip) and the `Views` menu (apply, save by name, Reset, `?view=` while clean).
+ * the codec round trip) and the `Views` menu (apply, save by name, Reset) on an unbound table.
+ * The address and a bound id are in `views.router.test.tsx`.
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
@@ -40,7 +41,6 @@ import {
 afterEach(() => {
   cleanup()
   localStorage.clear()
-  window.history.replaceState(null, '', '/')
 })
 // The panel and the tab menu are lazy chunks; load them once so the first open does not race the assertions.
 beforeAll(async () => {
@@ -226,7 +226,8 @@ function Subject({ store, onExport }: { store?: ViewStore; onExport?: () => void
   )
 }
 
-const search = (): URLSearchParams => new URLSearchParams(window.location.search)
+/** The applied view's id: this unbound table holds it in memory. */
+const held = (): string | undefined => model().viewMemory.id
 const OPEN = { id: 'state', op: 'anyOf', values: ['Open'] } as const
 const tabs = (): string[] =>
   within(screen.getByRole('tablist', { name: 'Views' }))
@@ -264,7 +265,7 @@ describe('views as tabs', () => {
     await addView('Open ones')
     expect(tabs()).toEqual(['All rows', 'Open ones'])
     expect(tab(/^Open ones/).getAttribute('aria-selected')).toBe('true')
-    expect(search().get('view')).toBe('new-view')
+    expect(held()).toBe('new-view')
     expect(viewsStore('v').get()[0]?.state.request.filters).toEqual([OPEN])
     unmount()
     render(<Subject />)
@@ -277,39 +278,10 @@ describe('views as tabs', () => {
     render(<Subject />)
     await click(tab(/^Open/))
     expect(model().state.request.filters).toEqual([OPEN])
-    expect(search().get('view')).toBe('open')
+    expect(held()).toBe('open')
     await click(tab('All rows'))
     expect(model().state.request.filters).toEqual([])
-    expect(search().get('view')).toBeNull()
-  })
-
-  test('Copy link writes on plain http, from the tab menu and the view panel', async () => {
-    const copied: string[] = []
-    const secure = Object.getOwnPropertyDescriptor(window, 'isSecureContext')
-    const exec = Object.getOwnPropertyDescriptor(document, 'execCommand')
-    Object.defineProperty(window, 'isSecureContext', { value: false, configurable: true })
-    Object.defineProperty(document, 'execCommand', {
-      value: () => {
-        copied.push(document.querySelector<HTMLTextAreaElement>('body > textarea')?.value ?? '')
-        return true
-      },
-      configurable: true,
-    })
-    try {
-      viewsStore('v').set(saveView([], 'Open', state({ filters: [OPEN] })).views)
-      render(<Subject />)
-      await click(tab(/^Open/))
-      await menu('Open', 'Copy link')
-      await click(screen.getByRole('button', { name: 'Edit view' }))
-      await click(within(panel()).getByRole('button', { name: 'Copy link' }))
-      expect(copied).toHaveLength(2)
-      for (const link of copied) expect(link).toContain('view=open')
-    } finally {
-      if (secure === undefined) Reflect.deleteProperty(window, 'isSecureContext')
-      else Object.defineProperty(window, 'isSecureContext', secure)
-      if (exec === undefined) Reflect.deleteProperty(document, 'execCommand')
-      else Object.defineProperty(document, 'execCommand', exec)
-    }
+    expect(held()).toBeUndefined()
   })
 
   test('rename, duplicate, reorder and delete from the tab menu, each kept on the device', async () => {
@@ -326,7 +298,7 @@ describe('views as tabs', () => {
     expect(tabs()).toEqual(['All rows', 'Mine', 'Done'])
     await menu('Mine', 'Duplicate')
     expect(tabs()).toEqual(['All rows', 'Mine', 'Mine copy', 'Done'])
-    expect(search().get('view')).toBe('mine-copy')
+    expect(held()).toBe('mine-copy')
     await menu('Mine copy', 'Move right')
     expect(tabs()).toEqual(['All rows', 'Mine', 'Done', 'Mine copy'])
     await menu('Mine copy', 'Move left')
@@ -334,32 +306,11 @@ describe('views as tabs', () => {
     await menu('Mine copy', 'Delete')
     await click(within(panel()).getByRole('button', { name: 'Delete view' }))
     expect(tabs()).toEqual(['All rows', 'Mine', 'Done'])
-    expect(search().get('view')).toBeNull()
+    expect(held()).toBeUndefined()
     unmount()
-    window.history.replaceState(null, '', '/')
     render(<Subject />)
     await settled()
     expect(tabs()).toEqual(['All rows', 'Mine', 'Done'])
-  })
-
-  test('a default view opens a bare address; All rows is then ?view=all and stays put', async () => {
-    viewsStore('v').set(saveView([], 'Open', state({ filters: [OPEN] })).views)
-    const first = render(<Subject />)
-    await click(tab(/^Open/))
-    await menu('Open', 'Set as default')
-    expect(viewsStore('v').get()[0]?.default).toBe(true)
-    first.unmount()
-    window.history.replaceState(null, '', '/')
-    const second = render(<Subject />)
-    await settled()
-    expect(search().get('view')).toBe('open')
-    expect(model().state.request.filters).toEqual([OPEN])
-    await click(tab('All rows'))
-    expect(search().get('view')).toBe('all')
-    second.unmount()
-    render(<Subject />)
-    await settled()
-    expect(tab('All rows').getAttribute('aria-selected')).toBe('true')
   })
 
   test('a hydrated page applies the stored default once the device list is read', async () => {
@@ -372,19 +323,19 @@ describe('views as tabs', () => {
     document.body.append(host)
     const root = await act(async () => hydrateRoot(host, <Subject />))
     await settled()
-    expect(search().get('view')).toBe('open')
+    expect(held()).toBe('open')
     expect(model().state.request.filters).toEqual([OPEN])
     await act(async () => root.unmount())
     host.remove()
   })
 
-  test('an edit keeps ?view and reads modified; Discard restores the view, Save stores the edit', async () => {
+  test('an edit keeps the view and reads modified; Discard restores the view, Save stores the edit', async () => {
     viewsStore('v').set(saveView([], 'Open', state({ filters: [OPEN] })).views)
     render(<Subject />)
     await click(tab(/^Open/))
     act(() => model().state.setRequest({ q: 'acme' }))
     await settled()
-    expect(search().get('view')).toBe('open')
+    expect(held()).toBe('open')
     expect(tab(/^Open/).textContent).toContain('modified')
     await click(screen.getAllByRole('button', { name: 'Discard' })[0]!)
     expect(model().state.request.q).toBe('')
@@ -416,19 +367,6 @@ describe('views as tabs', () => {
     expect(model().state.request.ranks).toEqual({ state: ['Done', 'Open'] })
     await click(tab(/^Plain/))
     expect(model().state.request.ranks).toEqual({})
-  })
-
-  test('an unknown ?view id normalises away; a known one applies over a pristine address', async () => {
-    window.history.replaceState(null, '', '/?view=missing')
-    const first = render(<Subject />)
-    await settled()
-    expect(search().get('view')).toBeNull()
-    first.unmount()
-    viewsStore('v').set(saveView([], 'Open', state({ filters: [OPEN] })).views)
-    window.history.replaceState(null, '', '/?view=open')
-    render(<Subject />)
-    await settled()
-    expect(model().state.request.filters).toEqual([OPEN])
   })
 
   test('applying a view prunes columns the table no longer has', async () => {
@@ -661,6 +599,7 @@ describe("a caller's ViewStore", () => {
     const sharing = memoryStore(saveView([], 'Open', state({})).views, { share: true })
     render(<Subject store={sharing} />)
     await settled()
+    await click(tab(/^Open/))
     await click(screen.getByRole('button', { name: 'Edit view' }))
     await click(within(panel()).getByRole('button', { name: /^Sharing/ }))
     expect(within(panel()).getByRole('radio', { name: /Private/ })).toBeTruthy()

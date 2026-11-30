@@ -69,7 +69,6 @@ import type {
   FooterSpec,
   KindName,
   KindSpec,
-  SelectEdit,
   Width,
 } from './kinds-spec'
 
@@ -84,6 +83,9 @@ export { specOf } from './kinds-spec'
 export type KeysOf<T, V> = {
   [K in keyof T & string]-?: T[K] extends V | null | undefined ? K : never
 }[keyof T & string]
+
+/** The strings field `K` of `T` holds: what an option of its `status` or `select` column may be. */
+export type ValueOf<T, K extends keyof T> = Extract<NonNullable<T[K]>, string>
 
 /** Options every keyed kind takes. */
 export type CommonOptions = {
@@ -107,7 +109,7 @@ export type CommonOptions = {
    */
   headerIcon?: IconComponent | false
   /** What the column answers, one or two sentences: one mark after the header label opens it as a hint. */
-  help?: string
+  info?: string
 }
 
 /**
@@ -403,7 +405,14 @@ export type SparkOptions<T> = Omit<CommonOptions, 'id' | 'sortable'> & {
         reference?: never
       }
   )
-export type SelectOptions<T> = CommonOptions & SelectEdit<T> & { filter?: 'multi' }
+export type SelectOptions<T, O extends string = string> = CommonOptions & {
+  label: (row: T) => string
+  /** The values the cell edits between: each one a value of the column's field. */
+  options: readonly O[]
+  /** Receives the closed option union `options` declares. */
+  commit: (row: T, value: O) => unknown
+  filter?: 'multi'
+}
 /** A named sort of an own cell: figures and instants by value, words by their text. */
 export type CellSortName = 'basic' | 'alphanumeric' | 'datetime'
 
@@ -463,7 +472,7 @@ export type CellOptions<
   /** An icon drawn before the header text, where header icons are on. */
   headerIcon?: IconComponent
   /** What the column answers, one or two sentences: one mark after the header label opens it as a hint. */
-  help?: string
+  info?: string
   /** First choice of card slot. Default `meta`. */
   card?: CardSlot
   /** What survives a narrow tier: 1 always, 2 reduced and up, 3 full only. Default 2. */
@@ -565,8 +574,8 @@ export type Col<T> = {
     key: K,
     o?: RelativeTimeOptions<T> & IdOf<I>,
   ): KindColumn<T, NoInfer<I>>
-  /** Its `options` are the values its filter holds, in the type of the table's state. */
-  status<K extends KeysOf<T, string>, const O extends string, const I extends string = K>(
+  /** Its `options` are values of the field, and what its filter holds in the type of the table's state. */
+  status<K extends KeysOf<T, string>, const O extends ValueOf<T, K>, const I extends string = K>(
     key: K,
     o: StatusOptions<O, T> & IdOf<I>,
   ): KindColumn<T, NoInfer<I>, NoInfer<O>>
@@ -588,9 +597,9 @@ export type Col<T> = {
     o?: BooleanOptions<T> & IdOf<I>,
   ): KindColumn<T, NoInfer<I>>
   spark<const I extends string>(id: I, o: SparkOptions<T>): KindColumn<T, NoInfer<I>>
-  select<K extends KeysOf<T, string>, const I extends string = K>(
+  select<K extends KeysOf<T, string>, const O extends ValueOf<T, K>, const I extends string = K>(
     key: K,
-    o: SelectOptions<T> & IdOf<I>,
+    o: SelectOptions<T, O> & IdOf<I>,
   ): KindColumn<T, NoInfer<I>>
   /** The row actions: the "..." menu, the right-click menu, and the palette and chords on the reader's row. A reserved chord does not compile. */
   actions<const A extends readonly Action<T>[]>(
@@ -696,7 +705,7 @@ type ColImpl<T> = {
 
 // ---- Dev validation -----------------------------------------------------------------------
 
-const COMMON = ['header', 'id', 'priority', 'card', 'sortable', 'headerIcon', 'help'] as const
+const COMMON = ['header', 'id', 'priority', 'card', 'sortable', 'headerIcon', 'info'] as const
 
 /** Allowed and required option keys per kind; anything else throws in dev naming the column. */
 const OPTION_KEYS: Readonly<
@@ -785,7 +794,7 @@ const OPTION_KEYS: Readonly<
     allowed: [
       'header',
       'headerIcon',
-      'help',
+      'info',
       'priority',
       'card',
       'form',
@@ -820,7 +829,7 @@ const OPTION_KEYS: Readonly<
       'group',
       'header',
       'headerIcon',
-      'help',
+      'info',
       'card',
       'priority',
       'width',
@@ -1098,8 +1107,8 @@ const HEADER_CHROME_CH = 2
 const HEADER_MAX_CH = 24
 /** A header icon's room in `ch`: 16 px and its 6 px gap. Counted whether or not the table draws icons (`headerIcons` is read at draw time), so a floor never depends on the table. */
 const HEADER_ICON_CH = 3
-/** A header's help mark: 24 px and its gap, in `ch`. */
-const HEADER_HELP_CH = 3
+/** A header's info mark: 24 px and its gap, in `ch`. */
+const HEADER_INFO_CH = 3
 /** The age slot after a cell's first value: 60 px and its gap, in `ch`. */
 const AGE_CH = 8
 /** A trend arrow after a figure: 14 px and its gap, in `ch`. */
@@ -1152,7 +1161,7 @@ function build<T>(b: Base<T>): KindColumn<T> {
     ...(named?.sub !== undefined && { headerSub: named.sub }),
     ...(named?.tone !== undefined && { headerTone: named.tone }),
     ...(icon !== undefined && { headerIcon: icon }),
-    ...(common.help !== undefined && { help: common.help }),
+    ...(common.info !== undefined && { info: common.info }),
     ...(b.kind !== 'spark' && b.kind !== 'actions' && { search: searchOf(b) }),
     value: b.value,
     align: defaults.align,
@@ -1172,7 +1181,7 @@ function build<T>(b: Base<T>): KindColumn<T> {
   const chrome =
     HEADER_CHROME_CH +
     (spec.headerIcon === undefined ? 0 : HEADER_ICON_CH) +
-    (spec.help === undefined ? 0 : HEADER_HELP_CH)
+    (spec.info === undefined ? 0 : HEADER_INFO_CH)
   if (chrome !== HEADER_CHROME_CH) spec.width = floorOf(spec.width, floorText, chrome)
   const column: BuiltColumn<T> = { __brand: 'KindColumn', id: b.id, [KIND_SPEC]: spec }
   return column
@@ -2049,7 +2058,7 @@ export function col<T>(): Col<T> {
           headerIcon: o.headerIcon ?? false,
           ...(o.card !== undefined && { card: o.card }),
           ...(o.priority !== undefined && { priority: o.priority }),
-          ...(o.help !== undefined && { help: o.help }),
+          ...(o.info !== undefined && { info: o.info }),
         },
         draw: (v, row, env) => o.render(v, row, env),
         extra: {
@@ -2096,13 +2105,13 @@ export function col<T>(): Col<T> {
             header.tone !== undefined && { headerTone: header.tone }),
           ...(o.group !== undefined && { group: o.group(item) }),
           ...(o.current?.(item) === true && { current: true }),
-          // The cell's declared width, floored by the header the run sets (and its icon and help mark), not by its id.
+          // The cell's declared width, floored by the header the run sets (and its icon and info mark), not by its id.
           width: floorOf(
             spec.bareWidth ?? spec.width,
             floorText,
             HEADER_CHROME_CH +
               (spec.headerIcon === undefined ? 0 : HEADER_ICON_CH) +
-              (spec.help === undefined ? 0 : HEADER_HELP_CH),
+              (spec.info === undefined ? 0 : HEADER_INFO_CH),
           ),
         }
         const built: BuiltColumn<T> = { __brand: 'KindColumn', id: column.id, [KIND_SPEC]: run }

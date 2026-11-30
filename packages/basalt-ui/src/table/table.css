@@ -120,14 +120,14 @@
   }
 
   /* reduced: priority 3 leaves below data-full-at; a sum above 1800 has no data-full-at */
-  [data-slot='table-root']:not([data-full-at], [data-look='grid']) :is([data-priority='3']) {
+  [data-slot='table-root']:not([data-full-at], [data-variant='grid']) :is([data-priority='3']) {
     display: none;
   }
   /* the Details door shows exactly while a tier hides a column (the card tier is below every step) */
   [data-slot='table-expand'] {
     display: none;
   }
-  [data-slot='table-root']:not([data-full-at], [data-look='grid']) [data-slot='table-expand'] {
+  [data-slot='table-root']:not([data-full-at], [data-variant='grid']) [data-slot='table-expand'] {
     display: inline-flex;
   }
   [data-slot='table-root'][data-phone='cards'] [data-slot='table-expand'] > button:focus-visible {
@@ -135,7 +135,7 @@
   }
   /* a virtual table's spacer rows span every column, so a hidden `<col>` would leave that column auto and
      take half of the flexible one: the virtual list keeps it as a zero-width column instead */
-  [data-slot='table-root']:not([data-full-at], [data-look='grid'])
+  [data-slot='table-root']:not([data-full-at], [data-variant='grid'])
     [data-slot='virtual-list']
     col[data-priority='3'] {
     display: table-column;
@@ -449,7 +449,7 @@
     [data-slot='table-root'][data-below='480']:is(
         [data-phone='cards'],
         [data-phone='fields']
-      )[data-look='grid']
+      )[data-variant='grid']
       :is([data-slot='table'], [data-pin], [data-kind='tick'], [data-kind='row-number']) {
       min-width: 0;
       position: static;
@@ -688,7 +688,7 @@
       z-index: calc(var(--basalt-z-sticky) + 1) !important;
     }
     /* a phone keeps only the identity column pinned: a reader's pins scroll with the rest */
-    [data-slot='table-root'][data-below='480'][data-look='grid']
+    [data-slot='table-root'][data-below='480'][data-variant='grid']
       [data-slot='table']
       [data-pin='start']:not([data-identity]) {
       position: static;
@@ -784,7 +784,7 @@
     [data-slot='table-root'][data-below='800']:is(
         [data-phone='cards'],
         [data-phone='fields']
-      )[data-look='grid']
+      )[data-variant='grid']
       :is([data-slot='table'], [data-pin], [data-kind='tick'], [data-kind='row-number']) {
       min-width: 0;
       position: static;
@@ -1023,7 +1023,7 @@
       z-index: calc(var(--basalt-z-sticky) + 1) !important;
     }
     /* a phone keeps only the identity column pinned: a reader's pins scroll with the rest */
-    [data-slot='table-root'][data-below='800'][data-look='grid']
+    [data-slot='table-root'][data-below='800'][data-variant='grid']
       [data-slot='table']
       [data-pin='start']:not([data-identity]) {
       position: static;
@@ -1120,7 +1120,7 @@
     [data-slot='table-root'][data-below='700']:is(
         [data-phone='cards'],
         [data-phone='fields']
-      )[data-look='grid']
+      )[data-variant='grid']
       :is([data-slot='table'], [data-pin], [data-kind='tick'], [data-kind='row-number']) {
       min-width: 0;
       position: static;
@@ -1359,7 +1359,7 @@
       z-index: calc(var(--basalt-z-sticky) + 1) !important;
     }
     /* a phone keeps only the identity column pinned: a reader's pins scroll with the rest */
-    [data-slot='table-root'][data-below='700'][data-look='grid']
+    [data-slot='table-root'][data-below='700'][data-variant='grid']
       [data-slot='table']
       [data-pin='start']:not([data-identity]) {
       position: static;
@@ -1455,7 +1455,7 @@
     [data-slot='table-root'][data-below='always']:is(
         [data-phone='cards'],
         [data-phone='fields']
-      )[data-look='grid']
+      )[data-variant='grid']
       :is([data-slot='table'], [data-pin], [data-kind='tick'], [data-kind='row-number']) {
       min-width: 0;
       position: static;
@@ -1676,60 +1676,62 @@
     }
   }
 
-  /* the grid look (data-look='grid', working data): no tier drops a column, so the scroller scrolls
+  /* the grid look (data-variant='grid', working data): no tier drops a column, so the scroller scrolls
      sideways at every width with the identity column (and the tick) pinned and opaque; the last real
      cell keeps its rule, so the grid closes before the filler */
-  [data-slot='table-root'][data-look='grid']
+  [data-slot='table-root'][data-variant='grid']
     :is([data-slot='table-scroller'], [data-slot='virtual-list']) {
     /* stylelint-disable-next-line declaration-property-value-disallowed-list -- this element is the scroll container itself */
     overflow-x: auto;
     scroll-padding-inline: var(--basalt-table-scroll-pad-start, 0)
       var(--basalt-table-scroll-pad-end, 0);
   }
-  [data-slot='table-root'][data-look='grid'] [data-slot='table'] {
+  [data-slot='table-root'][data-variant='grid'] [data-slot='table'] {
     min-width: var(--basalt-table-min-scroll);
   }
-  [data-slot='table-root'][data-look='grid']
+  [data-slot='table-root'][data-variant='grid']
     [data-slot='table']
     :is([data-pin], [data-kind='tick'], [data-kind='row-number']) {
     position: sticky;
     z-index: 1;
   }
-  [data-slot='table-root'][data-look='grid'] [data-slot='table'] [data-kind='tick'] {
+  [data-slot='table-root'][data-variant='grid'] [data-slot='table'] [data-kind='tick'] {
     inset-inline-start: 0;
   }
-  [data-slot='table-root'][data-look='grid'] [data-slot='table'] [data-kind='row-number'] {
+  [data-slot='table-root'][data-variant='grid'] [data-slot='table'] [data-kind='row-number'] {
     inset-inline-start: var(--basalt-table-number-at, 0);
   }
-  [data-slot='table-root'][data-look='grid'] [data-slot='table'] [data-pin='start'] {
+  [data-slot='table-root'][data-variant='grid'] [data-slot='table'] [data-pin='start'] {
     inset-inline-start: var(--basalt-table-pin-at, var(--basalt-table-pin-start, 0));
   }
-  [data-slot='table-root'][data-look='grid'] [data-slot='table'] [data-pin='end'] {
+  [data-slot='table-root'][data-variant='grid'] [data-slot='table'] [data-pin='end'] {
     inset-inline-end: 0;
   }
-  [data-slot='table-root'][data-look='grid']
+  [data-slot='table-root'][data-variant='grid']
     [data-slot='table-head']:is([data-pin], [data-kind='tick'], [data-kind='row-number']) {
     /* a pinned head cell stands over the sticky head cells beside it; !important because the
        head cell's own z-sticky utility sits in a later layer */
     z-index: calc(var(--basalt-z-sticky) + 1) !important;
   }
-  [data-slot='table-root'][data-look='grid'][data-fill] [data-slot='table-row'] > :last-child {
+  [data-slot='table-root'][data-variant='grid'][data-fill] [data-slot='table-row'] > :last-child {
     border-inline-end-width: 1px !important;
   }
   /* an empty or failed grid's message is centred across the scroller, past the columns its cell spans */
   [data-slot='table-root'] [data-slot='table-cell'][data-message] {
     overflow: visible;
   }
-  [data-slot='table-root'][data-look='grid'][data-fill] [data-slot='table-row'] > [data-message] {
+  [data-slot='table-root'][data-variant='grid'][data-fill]
+    [data-slot='table-row']
+    > [data-message] {
     border-inline-end-width: 0 !important;
   }
   /* the head keeps the density row: its menu button's ring needs the room a compact row lacks at the
      scroller's top edge, where the sideways scroll clips it */
-  [data-slot='table-root'][data-look='grid'] [data-slot='table-header'] {
+  [data-slot='table-root'][data-variant='grid'] [data-slot='table-header'] {
     --basalt-table-row-h: var(--basalt-row-h);
   }
   /* the focused cell of the grid: the kit's ring, inset so the pinned columns never clip it */
-  [data-slot='table-root'][data-look='grid'] [data-slot='table-cell']:focus-visible {
+  [data-slot='table-root'][data-variant='grid'] [data-slot='table-cell']:focus-visible {
     /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the focus ring, the one brand outline, drawn by the part that owns the control */
     outline: 2px solid var(--basalt-brand);
     outline-offset: -2px;
@@ -1998,7 +2000,7 @@
     --basalt-table-row-h: var(--basalt-table-app-row-h);
     --basalt-ctl-h: var(--basalt-table-app-ctl-h);
   }
-  [data-slot='table-body'][data-density]:not([data-look='grid'] > [data-density='dense']) {
+  [data-slot='table-body'][data-density]:not([data-variant='grid'] > [data-density='dense']) {
     --basalt-table-row-h: var(--basalt-row-h);
   }
 

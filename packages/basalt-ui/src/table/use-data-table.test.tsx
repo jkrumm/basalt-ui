@@ -995,8 +995,8 @@ describe('page filters bound to the table', () => {
         options={
           {
             filters: [
-              { field: state, match: (row: Row, value: string) => row.state === value },
-              { field: name, match: (row: Row, value: string) => row.name === value },
+              { state: state, match: (row: Row, value: string) => row.state === value },
+              { state: name, match: (row: Row, value: string) => row.name === value },
             ],
           } as Options
         }
@@ -1041,8 +1041,8 @@ describe('the empty sentence of a table the page filtered', () => {
       options={
         {
           filters: [
-            { field: state, match: (row: Row, value: string) => row.state === value },
-            { field: name, match: (row: Row, value: string) => row.name === value },
+            { state: state, match: (row: Row, value: string) => row.state === value },
+            { state: name, match: (row: Row, value: string) => row.name === value },
           ],
           ...(empty !== undefined && { empty }),
         } as Options
@@ -1087,7 +1087,7 @@ describe('the empty sentence of a table the page filtered', () => {
                   () => undefined,
                 ] as never,
             },
-            filters: [{ field: state, match: (row: Row, value: string) => row.state === value }],
+            filters: [{ state: state, match: (row: Row, value: string) => row.state === value }],
             empty: { cause: 'No Issue matches this filter.' },
           } as Options
         }
