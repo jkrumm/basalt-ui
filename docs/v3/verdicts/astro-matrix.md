@@ -47,7 +47,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | stat-group | StatGroup, StatCell | clean | no directive | 112.1 kB | 40.9 kB | 40.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 109.0 kB | 37.8 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 97.5 kB | 26.3 kB | 38.4 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 26.3 kB further (client:idle above the fold). |
-| data-panel | DataPanel | clean | no directive | 105.0 kB | 33.8 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
+| data-panel | DataPanel | clean | no directive | 106.6 kB | 35.3 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
 | event-list | EventList | clean | client:visible | 104.7 kB | 33.5 kB | 38.4 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 33.5 kB further (client:idle above the fold). |
 | kanban-card | KanbanCard | clean | client:visible | 101.2 kB | 30.0 kB | 38.4 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 30.0 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 105.1 kB | 33.9 kB | 38.4 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 33.9 kB further (client:idle above the fold). |
@@ -172,7 +172,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stat-group: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
 - bar-list: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
 - chain-view: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- data-panel: Issue 3745: DataPanel draws the tiles region (FrameTiles with a Meter per facet) and counted tabs from facet counts
+- data-panel: the filter slot's date-stepper form puts DateStepper in the DataPanel island
 - event-list: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
 - kanban-card: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
 - row-list: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
