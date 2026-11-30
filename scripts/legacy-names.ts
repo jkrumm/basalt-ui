@@ -116,7 +116,23 @@ const ALLOWED: readonly Allow[] = [
     /data-mantine-color-scheme/,
     '`migrate --check` finds the 2.x scheme selector',
   ),
-  ...detector('cli/migrate/census', /\(mantine-\|/, 'the migrate census finds 2.x storage keys'),
+  ...detector(
+    'cli/migrate/census',
+    /\(mantine-\||@mantine/,
+    'the migrate census finds 2.x storage keys and the 2.x imports a row names',
+  ),
+  ...detector(
+    'cli/legacy-2x-files',
+    /basalt-mantine\.md/,
+    'the catalog names the files 2.x placed',
+  ),
+  ...detector('cli/legacy-2x', /mantineShadeIndex/, '`doctor` names a config key only 2.x read'),
+  {
+    path: 'packages/basalt-ui/agent/skills/basalt-app/references/setup.md',
+    kinds: ['mantine'],
+    line: /data-mantine-color-scheme/,
+    reason: 'the setup step names the 2.x scheme selector doctor finds',
+  },
   ...detector(
     'cli/doctor/app',
     /data-mantine-color-scheme/,
@@ -124,7 +140,7 @@ const ALLOWED: readonly Allow[] = [
   ),
   ...detector(
     'cli/doctor/guards',
-    /\/mantine\/i.*DESIGN\.md mentions Mantine/,
+    /\/mantine\/i|DESIGN\.md mentions Mantine/,
     '`doctor` finds a DESIGN.md on the 2.x stack',
   ),
   {
@@ -154,6 +170,8 @@ const ALLOWED: readonly Allow[] = [
     'packages/basalt-ui/src/cli/doctor/guards.test.ts',
     'packages/basalt-ui/tests/agent/sk-7.test.ts',
     'packages/basalt-ui/tests/cli/migrate/migrate.test.ts',
+    'packages/basalt-ui/src/cli/init/upgrade.test.ts',
+    'packages/basalt-ui/scripts/pack-consumers.sh',
   ].map((path) => ({ path, kinds: ['mantine'] as const, reason: 'a detector offender fixture' })),
   // Artifact guards: the packed tarball must not reach the 2.x stack.
   ...[
