@@ -345,11 +345,11 @@
       "id": "ctl-filterslot-custom-binding",
       "since": "next",
       "kind": "replace",
-      "from": "basalt-ui/controls#filterSlot.custom render({ value, set, clear, label, size })",
+      "from": "basalt-ui/controls#filterSlot.custom",
       "to": "filterSlot.custom(handle, label, (bind, { clear, size }) => …): the control spread from bind",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "CustomControlState is gone; bind carries the value, onValueChange (checked and onCheckedChange for a boolean) and aria-label; a custom control used on several slots is a defineControlKind, counted once",
+      "note": "the render was render({ value, set, clear, label, size }); CustomControlState is gone; bind carries the value, onValueChange (checked and onCheckedChange for a boolean) and aria-label; a custom control used on several slots is a defineControlKind, one seam line in the record",
       "verify": "tsc"
     }
   ],
