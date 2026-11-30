@@ -83,7 +83,6 @@ home for a consumer's type. One import path per symbol. The generated docs under
 | `basalt-ui/archify.css` | non-js-asset | none |
 | `basalt-ui/table.css` | non-js-asset | none |
 | `basalt-ui/tailwind.css` | non-js-asset | `tailwindcss` |
-| `basalt-ui/styles.css` | non-js-asset | none |
 | `basalt-ui/configs/*` | non-js-asset | none |
 <!-- /generated -->
 

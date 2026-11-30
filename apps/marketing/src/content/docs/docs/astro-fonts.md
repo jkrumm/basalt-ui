@@ -3,8 +3,8 @@ title: Astro Font Optimization
 description: Eliminate font flickering in Astro projects using the Astro 6 Fonts API
 ---
 
-Basalt UI ships `@fontsource-variable` packages as peer dependencies so fonts
-work in any framework. In Astro apps you can go further: the **Astro 6 Fonts
+Basalt UI ships its font files inside the package, so fonts work in any
+framework. In Astro apps you can go further: the **Astro 6 Fonts
 API** downloads fonts at build time, serves them from `/_astro/fonts/` with
 content-hashed filenames, and auto-injects `<link rel="preload">` so the
 browser fetches fonts before the first paint.
@@ -148,7 +148,7 @@ hardcode it. The path below is illustrative only:
 ```
 
 **Caveat:** Filenames are content-hashed and will change when font versions
-update. You must re-check the path after every `@fontsource-variable` upgrade.
+update. You must re-check the path whenever the font provider ships a new version.
 
 ---
 

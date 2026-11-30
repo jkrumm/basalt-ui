@@ -167,7 +167,7 @@ export function ServicesPage({ data }: { data: Loaded | undefined }): ReactEleme
           </Section>
         )}
       />
-      <PageAside title="Deploy" width={360} state={services.field.deploy} mobile="sheet" />
+      <PageAside title="Deploy" width={360} state={services.field.deploy} />
     </Page>
   )
 }

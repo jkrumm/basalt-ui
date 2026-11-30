@@ -206,7 +206,7 @@ function FlowRoute(): ReactElement {
           issues={ISSUES}
         />
       </div>
-      <PageAside title="Workflow" width={360} dock="always" state={panel} mobile="sheet">
+      <PageAside title="Workflow" width={360} dock="always" state={panel}>
         <div className="flex flex-col gap-8">
           <Section title={ISSUES.length === 1 ? '1 open issue' : `${ISSUES.length} open issues`}>
             <FlowChecklist flow={flow} issues={ISSUES} />

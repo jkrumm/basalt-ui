@@ -529,7 +529,7 @@ export function renderRun(rec: Run, findings: readonly Finding[]): string {
   ]
   if (rec.missingFonts)
     out.push(
-      `- **${rec.missingFonts} font requests 404 on every page:** ${code('basalt-ui/fonts.css')} (inside ${code('basalt-ui/tailwind.css')}) names its woff2 files by bare specifier in ${code('url()')}, which Vite leaves unresolved; the faces load through ${code('basalt-ui/styles.css')}' fontsource imports instead.`,
+      `- **${rec.missingFonts} font requests 404 on every page:** ${code('basalt-ui/fonts.css')} (inside ${code('basalt-ui/tailwind.css')}) names its woff2 files by bare specifier in ${code('url()')}, which Vite leaves unresolved.`,
     )
   out.push(
     '',
