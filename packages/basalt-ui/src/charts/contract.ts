@@ -543,6 +543,13 @@ export type CartesianChartBase<D, X extends number | Date | string = number | Da
    * stat tile); the tooltip opens below. Default `'all'`.
    */
   axes?: 'all' | 'x' | 'none'
+  /**
+   * Where the marks that are one node per datum paint: dots, bar bodies and a custom series' marks.
+   * `'auto'` (default) moves them to a canvas once the chart draws more than 2,000 of them and keeps
+   * SVG below; `'svg'` and `'canvas'` force a path. Axes, labels, the focused mark, hover, linked focus,
+   * the keyboard and the tooltip are the same on both, so a chart's code does not change at the line.
+   */
+  renderer?: 'auto' | 'svg' | 'canvas' | undefined
 }
 
 export type CartesianChartProps<
