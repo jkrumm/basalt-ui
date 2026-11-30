@@ -1847,8 +1847,14 @@ export function col<T>(): Col<T> {
             header.tone !== undefined && { headerTone: header.tone }),
           ...(o.group !== undefined && { group: o.group(item) }),
           ...(o.current?.(item) === true && { current: true }),
-          // The cell's declared width, floored by the header the run sets, not by its id.
-          width: floorOf(spec.bareWidth ?? spec.width, floorText),
+          // The cell's declared width, floored by the header the run sets (and its icon and help mark), not by its id.
+          width: floorOf(
+            spec.bareWidth ?? spec.width,
+            floorText,
+            HEADER_CHROME_CH +
+              (spec.headerIcon === undefined ? 0 : HEADER_ICON_CH) +
+              (spec.help === undefined ? 0 : HEADER_HELP_CH),
+          ),
         }
         const built: BuiltColumn<T> = { __brand: 'KindColumn', id: column.id, [KIND_SPEC]: run }
         return built
