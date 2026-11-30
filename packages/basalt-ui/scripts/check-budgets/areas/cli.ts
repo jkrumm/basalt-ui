@@ -72,8 +72,8 @@ export const rows: readonly RowDef[] = [
     // 13338 -> 13400 (Issue 3206): `init` places the viewport meta in an app's index.html and seeds the phone shot viewports (cli/init/steps.ts, cli/init/index.ts).
     // 13717 -> 13830 (Issue 3613): `lint --stats` counts own cells through oxlint's AST (cli/lint/cells.ts) against a `cells` ceiling the budget holds and `lint --raise cells` lifts.
     // 13830 -> 13853 (rc-migrate-since, Issue 3750): every migration row carries `since` and `--from` selects by it (cli/migrate/rows.ts +17, index.ts +5, +1 on master beside it; the chain fold and the merged-file reader go). Consumer: every 3.x app that takes a breaking minor.
-    // 13853 -> 13873 (Issue 3758): `init --profile app` installs TypeScript 7 where none is declared.
-    ceiling: 13873,
+    // 13853 -> 13874 (Issue 3758): `init --profile app` installs TypeScript 7 where none is declared.
+    ceiling: 13874,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -264,7 +264,7 @@ export const raises: Raises = {
     },
     {
       from: 13853,
-      to: 13873,
+      to: 13874,
       consumer:
         'a new app from `init --profile app` that declares no TypeScript gets TypeScript 7, and a declared one, at the app or at a sibling install root, is never moved (Issue 3758)',
       repo: 'basalt-ui',

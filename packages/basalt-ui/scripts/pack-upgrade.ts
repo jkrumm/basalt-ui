@@ -157,9 +157,14 @@ function main(tgz: string): void {
   ].flatMap((name) =>
     own.peerDependencies[name] === undefined ? [] : [`${name}@${own.peerDependencies[name]}`],
   )
-  const types = ['typescript', '@types/react', '@types/react-dom'].map(
-    (name) => `${name}@${own.devDependencies[name] ?? own.devDependencies['@types/react']}`,
-  )
+  // The consumer's compiler is the native pin: the package's `typescript` is the 6.0 API alias,
+  // which links no `tsc`.
+  const types = [
+    `typescript@${own.devDependencies['@typescript/native']?.split('@').pop()}`,
+    ...['@types/react', '@types/react-dom'].map(
+      (name) => `${name}@${own.devDependencies[name] ?? own.devDependencies['@types/react']}`,
+    ),
+  ]
   const tsc = () => exec(app, ['./node_modules/.bin/tsc', '-p', 'tsconfig.json'])
   const cli = (...flags: string[]) =>
     exec(app, ['./node_modules/.bin/basalt-ui', 'migrate', '--profile', 'parts', ...flags])

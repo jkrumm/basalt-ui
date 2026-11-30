@@ -292,7 +292,8 @@ export function installPeers(ctx: Ctx): void {
   const own = readPackage(ctx.root)
   const base = isSiblingApp(ctx.root) ? findRepoRoot(ctx.root) : ctx.root
   // A sibling install adds at the repo root, so a TypeScript declared there is the app's too.
-  const rootTs = readPackage(base)?.devDependencies?.['typescript']
+  const root = readPackage(base)
+  const rootTs = { ...root?.dependencies, ...root?.devDependencies }['typescript']
   const have: Record<string, string> = {
     ...(rootTs === undefined ? {} : { typescript: rootTs }),
     ...own?.dependencies,
