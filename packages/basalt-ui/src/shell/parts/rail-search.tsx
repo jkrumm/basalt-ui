@@ -10,10 +10,11 @@ import { Tooltip } from '../../ui/tooltip'
 import { RAIL_TEXT } from './rail-text'
 
 export function RailSearch({ onOpen }: { onOpen: () => void }): ReactElement {
-  const { collapsed } = useRailControl()
+  const { collapsed, popupSide = 'right' } = useRailControl()
   return (
-    <div className="mt-1.5">
-      <Tooltip label={RAIL_TEXT.search} side="right" disabled={!collapsed}>
+    // In the rail the row sits 6 px under the brand; in the header it centres on the row.
+    <div className={popupSide === 'right' ? 'mt-1.5' : undefined}>
+      <Tooltip label={RAIL_TEXT.search} side={popupSide} disabled={!collapsed}>
         <button
           type="button"
           data-slot="shell-rail-search"

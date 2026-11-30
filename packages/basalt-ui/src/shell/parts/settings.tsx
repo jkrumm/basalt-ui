@@ -39,11 +39,11 @@ export type RailSettingsProps = {
 
 /** One footer row, or null when there is nothing to open. */
 export function RailSettings({ settings, ring }: RailSettingsProps): ReactElement | null {
-  const { collapsed } = useRailControl()
+  const { collapsed, popupSide = 'right' } = useRailControl()
   if (settings === undefined || settings.items.length === 0) return null
   return (
     <Menu>
-      <Tooltip label="Settings" side="right" disabled={!collapsed}>
+      <Tooltip label="Settings" side={popupSide} disabled={!collapsed}>
         <MenuTrigger
           aria-label="Settings"
           className={cn(
@@ -68,7 +68,7 @@ export function RailSettings({ settings, ring }: RailSettingsProps): ReactElemen
           <span className={cn('truncate', `${COLLAPSED}:hidden`)}>Settings</span>
         </MenuTrigger>
       </Tooltip>
-      <MenuContent side="right" align="end">
+      <MenuContent side={popupSide} align="end">
         {settings.items.map((item) => {
           const Icon = item.icon
           return (

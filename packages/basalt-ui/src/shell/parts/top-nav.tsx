@@ -132,7 +132,8 @@ export function TopNav({
     <nav
       data-slot="shell-top-nav"
       aria-label={SHELL_TEXT.primary}
-      className="ms-(--shell-gutter) hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] md:flex"
+      // The row scrolls sideways; its 4 px inset keeps each item's 2 px ring and 2 px offset inside it.
+      className="ms-(--shell-gutter) hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto p-1 [scrollbar-width:none] md:flex"
     >
       {model.sections.map((section, index) => (
         <Fragment key={section.id}>
@@ -174,7 +175,7 @@ export function TopTools({
   const rail = useRailControl()
   if (search === undefined && settings === undefined && account === undefined) return null
   return (
-    <RailControlProvider value={{ ...rail, collapsed: true }}>
+    <RailControlProvider value={{ ...rail, collapsed: true, popupSide: 'bottom' }}>
       <div data-slot="shell-top-tools" className="hidden shrink-0 items-center gap-1 md:flex">
         {search !== undefined && (
           <Tool>
