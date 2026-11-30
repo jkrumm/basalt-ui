@@ -13,6 +13,7 @@ import type { FormEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../../core/cn'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
+import { writeClipboard } from '../../core/clipboard'
 import { Dock } from '../../page/dock'
 import { useSizeClass } from '../../page/use-size-class'
 import { Button, Pressable } from '../../ui/button'
@@ -200,7 +201,7 @@ function Root<T>({
   const groupable = model.specs.filter((spec) => model.groupable(spec.id))
   const groupSpec = model.specs.find((spec) => spec.id === model.groupBy)
   const copy = (): void => {
-    void navigator.clipboard?.writeText(c.link())
+    void writeClipboard(c.link())
   }
   return (
     <div className="flex flex-col gap-3">
