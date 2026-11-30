@@ -10,6 +10,8 @@ slots: [table-root, table-rows-shown, table-scroller]
 # DataTable
 
 The data table: head, body and the phase arms of one `useDataTable` instance.
+Context menu: rows, gallery cards and board cards list their record's actions and the standard
+items; a header cell opens its column's menu; a view tab opens the view's menu or Open.
 
 ## Signature
 

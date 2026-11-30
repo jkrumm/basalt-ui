@@ -17,6 +17,7 @@ inside the list's box. Rows sit under sticky period headers and are windowed, so
 thousands mounts a screenful. ArrowUp, ArrowDown, Home and End move between rows; `x` selects
 the focused one. The list fills its parent's height and scrolls itself: place it in a bounded
 pane (`SplitPage scroll="panes"`).
+Context menu: a right click or a long press on a row lists its `actions`, then Open.
 
 ## Signature
 

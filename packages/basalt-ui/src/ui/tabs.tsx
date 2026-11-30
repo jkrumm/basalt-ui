@@ -3,7 +3,11 @@ import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import { createContext, use } from 'react'
 import type { ReactElement } from 'react'
+import type { Action } from '../core/action'
 import { cn } from '../core/cn'
+import { TargetMenu } from '../core/card-menu'
+import { useStandardActions } from '../core/use-standard-actions'
+import { elementTarget } from '../core/standard-actions'
 import type { Tone } from '../core/ports'
 
 /**
@@ -128,7 +132,43 @@ export type TabsTriggerProps = Omit<BaseTabs.Tab.Props, 'className'> &
     attention?: boolean
     /** A dot in this tone before the label. */
     tone?: Tone
+    /**
+     * What the tab offers: a right click, a long press and Shift+F10 on it list these, then Open
+     * (and, on a link tab, Open in new tab and Copy link). A tab with no `actions` and no
+     * `onCloseOthers` keeps the browser's menu.
+     */
+    actions?: readonly Action[] | undefined
+    /** For tabs the reader closes: the menu offers Close others, which calls it. */
+    onCloseOthers?: (() => void) | undefined
   }
+
+/** The menu of one tab, around it: the tab keeps its own element and handlers. */
+function TabMenu({
+  actions,
+  onCloseOthers,
+  children,
+}: Pick<TabsTriggerProps, 'actions' | 'onCloseOthers'> & {
+  children: ReactElement
+}): ReactElement {
+  const standard = useStandardActions()
+  // A tab that names the props and gives them nothing keeps the browser's menu.
+  const enabled = (actions !== undefined && actions.length > 0) || onCloseOthers !== undefined
+  return (
+    <span className="contents" {...(enabled && { 'data-context-trigger': '' })}>
+      {children}
+      <TargetMenu
+        enabled={enabled}
+        actions={actions}
+        standard={(host) => [
+          ...standard({
+            ...elementTarget(host.querySelector('[data-slot="tabs-trigger"]')),
+            closeOthers: onCloseOthers,
+          }),
+        ]}
+      />
+    </span>
+  )
+}
 
 /**
  * One tab. The active tab takes the ink color and a brand underline, or the selected fill when the
@@ -136,20 +176,18 @@ export type TabsTriggerProps = Omit<BaseTabs.Tab.Props, 'className'> &
  * disabled tab stays reachable by the arrow keys (it cannot be activated), as the WAI-ARIA tabs pattern asks.
  * A `count`, an `attention` tone and a `tone` dot draw the badge `PageBar`'s tabs draw, so a tab bar
  * inside a page matches the one in its band.
+ * Context menu: with `actions` or `onCloseOthers`, a right click, a long press or Shift+F10 lists the
+ * actions, then Open, on a link tab Open in new tab and Copy link, and Close others where
+ * `onCloseOthers` is set. Without either prop the browser menu stays.
  *
  * @example
  * <TabsTrigger value="activity" count={12}>Activity</TabsTrigger>
  */
-export function TabsTrigger({
-  className,
-  count,
-  attention,
-  tone,
-  children,
-  ...props
-}: TabsTriggerProps): ReactElement {
+export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
+  const named = 'actions' in trigger || 'onCloseOthers' in trigger
+  const { className, count, attention, tone, actions, onCloseOthers, children, ...props } = trigger
   const look = use(LookContext)
-  return (
+  const tab = (
     <BaseTabs.Tab
       {...props}
       data-slot="tabs-trigger"
@@ -185,6 +223,14 @@ export function TabsTrigger({
         </span>
       )}
     </BaseTabs.Tab>
+  )
+  // The wrapper follows the props named, not their values: `onCloseOthers={many ? close : undefined}`
+  // keeps one element, so a tab never remounts when the last other tab closes.
+  if (!named) return tab
+  return (
+    <TabMenu actions={actions} onCloseOthers={onCloseOthers}>
+      {tab}
+    </TabMenu>
   )
 }
 

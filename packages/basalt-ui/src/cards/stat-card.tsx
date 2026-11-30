@@ -1,6 +1,9 @@
 import type { CSSProperties, ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
+import { TargetMenu } from '../core/card-menu'
+import { useStandardActions } from '../core/use-standard-actions'
+import { elementTarget } from '../core/standard-actions'
 import { resolvePhase } from '../core/phase'
 import type { Box, LinkHref } from '../core/ports'
 import { markStatCard } from '../core/stat-row'
@@ -61,6 +64,9 @@ const bodyHeight = (hasSub: boolean, hasChart: boolean): string =>
  * the card declares, the same at every phase, and its loading skeleton draws those rows; `chart`
  * is called only in `ready` and `stale`, in a fixed box. A stale card says so at the end of the
  * figure row.
+ * Context menu: a right click or a long press on a card with a `menu` or a target lists the `menu`,
+ * then Open for a card with `href` or `onClick`, Open in new tab and Copy link for one with `href`,
+ * and Copy value for the figure it shows.
  *
  * @useWhen a page shows one headline figure with its change, verdict and trend as a card
  * @neverWhen the content is a list of rows (use a row list) or a chart with a legend (use a chart card)
@@ -97,16 +103,35 @@ export function StatCard(props: StatCardProps): ReactElement {
   const chartHeight = props.height ?? CHART_HEIGHT
   const { phase, empty, subtitle, icon, info, badge, controls, actions, menu, contextMenu } = props
   const figure = formatValue(value)
+  const standardOf = useStandardActions()
+  const linked = href !== undefined || onClick !== undefined
+  /** Open, the link items and Copy value for the figure the card shows. */
+  const standard = (host: Element): ReturnType<typeof standardOf> =>
+    standardOf({
+      ...elementTarget(host.querySelector('[data-slot="stat-target"]')),
+      // Only a figure the card draws: a loading, failed or empty card shows none.
+      value:
+        figure === null || !resolved.body
+          ? undefined
+          : [figure, unit].filter((part) => part !== undefined).join(' '),
+    })
   const resolved = resolvePhase({ phase, empty })
   const stale = resolved.tag === 'stale' ? resolved : null
   const staleText = useStaleText(stale?.refreshFailed === true)
+  // With a `menu` the card's "..." menu answers a right click; without one a linked card does.
+  const targetOnly = menu === undefined && linked && contextMenu !== false
   return (
     <div
       data-slot="stat-card"
       className="@container h-full min-w-0 in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
     >
       {/* `isolate`: the raised parts (`z-10`, `z-20`) stack inside the card, never over a sticky page bar. */}
-      <Card flush className="relative isolate h-full">
+      <Card
+        flush
+        className="relative isolate h-full"
+        {...(targetOnly && { 'data-context-trigger': '' })}
+      >
+        {targetOnly && <TargetMenu enabled standard={standard} />}
         {href !== undefined && <Target label={title} href={href} />}
         {onClick !== undefined && <Target label={title} onClick={onClick} />}
         <FrameHeadBand
@@ -121,6 +146,7 @@ export function StatCard(props: StatCardProps): ReactElement {
           controls={controls}
           menu={menu}
           contextMenu={contextMenu}
+          standard={standard}
         />
         <Inset
           className={cn('flex flex-col', bodyHeight(sub !== undefined, chart !== undefined))}

@@ -15,6 +15,8 @@ actor and a sentence on line one, the time, a body and chips on line two. A long
 line with an expander. It reads in order; a table compares rows. It holds one
 body height at every phase and scrolls past `bodyRows`. It never windows: it shows `pageSize` rows
 and a "Show more" control, and warns once in development above 200 rows.
+Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`; without
+any the browser menu stays.
 
 ## Signature
 
@@ -28,6 +30,7 @@ EventList(props: EventListProps): ReactElement
   phase?: Phase | QueryStateLike
   empty?: Empty | null
   items: readonly EventListItem[]  // Events in display order: the list never re-sorts
+  actions?: readonly Action<EventListItem>[]  // What an event offers: a right click, a long press and Shift+F10 on it list these
   bodyRows?: number  // The body holds this many rows of height at every phase; more rows scroll
   pageSize?: number  // Rows shown before, and added by each "Show more"
   group?: "day" | "period"  // How the feed is headed: `day` (default) is one header per day, Today and Yesterday first; `period` is This week, Earlier this month, then each month by name and each earlier year
@@ -36,7 +39,7 @@ EventList(props: EventListProps): ReactElement
   focus?: ListFocus<{ readonly id: string; }>  // The focus the rows share with a `Schedule`, a table or a chart beside them: `useChartFocus` from `basalt-ui/charts` over the same records, matched by `id`
 ```
 
-`Empty`, `EventListProps`, `FrameBadge`, `FrameFacts`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, EventListProps, FrameBadge, FrameFacts, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`Action`, `Empty`, `EventListProps`, `FrameBadge`, `FrameFacts`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Action, Empty, EventListProps, FrameBadge, FrameFacts, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
 `IconComponent` import from `basalt-ui`: `import type { IconComponent } from 'basalt-ui'`.
 

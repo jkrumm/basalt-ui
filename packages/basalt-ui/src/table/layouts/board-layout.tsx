@@ -14,6 +14,8 @@
 import { useRef, useState } from 'react'
 import type { MouseEvent, ReactElement } from 'react'
 import { Board } from '../../cards/board'
+import { RecordAddress } from '../../core/record-address'
+import { bindActions } from '../../core/standard-actions'
 import { KanbanCard } from '../../cards/kanban-card'
 import type { CardChip, Move } from '../../cards/contract'
 import { useMessages } from '../../core/messages/use-messages'
@@ -22,7 +24,7 @@ import type { DragLike, VirtualLike } from '../../core/ports'
 import { Segmented } from '../../ui/segmented'
 import type { ModelRow, TableModel } from '../use-data-table'
 import { CardTick, INTERACTIVE_IN_CARD } from './card-tick'
-import { boardAxis, boardLanes, cardFace, laneTotal, totalColumn } from './model'
+import { boardAxis, boardLanes, addressOf, cardFace, laneTotal, totalColumn } from './model'
 import type { FaceValue, Pending } from './model'
 
 /** The px of one board card in a windowed column: a title, two meta lines and a row of chips. */
@@ -179,6 +181,7 @@ export function BoardLayout<T>({
               className="relative h-full rounded-inset data-selected:ring-2 data-selected:ring-brand"
               onClick={open(item.id)}
             >
+              <RecordAddress href={addressOf(model, item.row.original).href} name={face.title} />
               <KanbanCard
                 id={item.id}
                 title={face.title}
@@ -186,9 +189,11 @@ export function BoardLayout<T>({
                   meta: lines.slice(0, 2) as [string] | [string, string],
                 })}
                 {...(chips.length > 0 && { chips: chips as [CardChip] })}
+                contextMenu={model.contextMenu}
                 menu={[
+                  ...bindActions(model.rowActions, item.row.original),
                   {
-                    id: 'open',
+                    id: 'table:open',
                     label: t('table.cardOpen'),
                     run: () => model.activate(item.id),
                   },
@@ -196,7 +201,7 @@ export function BoardLayout<T>({
                     ? []
                     : [
                         {
-                          id: 'select',
+                          id: 'table:select',
                           label: ticked ? t('table.cardDeselect') : t('table.cardSelect'),
                           run: () => selection.toggle(item.id),
                         },

@@ -6,6 +6,7 @@
  * (I2), and a throw in a cell lands in the error arm instead of the page.
  */
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- explicit roles keep the table a table under CSS projection (concept section 6, Roselli) */
+import { useState } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
@@ -13,10 +14,11 @@ import { PhaseBoundary } from '../../core/phase-boundary'
 import type { DetailHost } from '../../core/ports'
 import { Button } from '../../ui/button'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '../../ui/context-menu'
-import { Menu, MenuContent, MenuTrigger } from '../../ui/menu'
+import { Menu, MenuContent, MenuSeparator, MenuTrigger } from '../../ui/menu'
 import { TableBody, TableCell, TableRow } from '../../ui/table'
 import { actionMenuItems } from '../../core/action-menu-items'
 import { useRowTag } from './live-row-actions'
+import { useRowMenu } from './row-menu'
 import type { Action } from '../../core/action'
 import type { DataTableInstance } from '../contract'
 import { cellAttributes, tintTone } from '../core/kinds-cells'
@@ -257,15 +259,21 @@ export function DataRow<T>({
   const rowTag = useRowTag(model.id, row.original, rowProps.ref)
   const tabbable = !grid && rowProps.tabIndex !== -1
   const lead = model.lead.cols
-  const menu = model.rowMenu
-  const hasMenu = menu !== undefined && menu.length > 0
+  const actions = model.rowMenu ?? []
+  const rowMenu = useRowMenu(model, row)
+  // The standard items depend on what was hit, so they are built as the menu opens.
+  const [standard, setStandard] = useState<readonly Action[]>([])
   // A row that draws apart: its state for the CSS, and the one text that replaces its value cells.
   const state = model.rowState?.(row.original)
   const stateName = typeof state === 'object' ? state.state : state
   const stateText = typeof state === 'object' ? state.text : undefined
   // The popup sits in the first cell: a tbody or tr cannot hold the portal's focus guards.
-  const popup = hasMenu ? (
-    <ContextMenuContent>{actionItems(row.original, menu)}</ContextMenuContent>
+  const popup = rowMenu.enabled ? (
+    <ContextMenuContent>
+      {actionItems(row.original, actions)}
+      {actions.length > 0 && standard.length > 0 && <MenuSeparator />}
+      {actionMenuItems(standard, undefined)}
+    </ContextMenuContent>
   ) : null
   const line = (
     <TableRow
@@ -312,6 +320,9 @@ export function DataRow<T>({
             aria-colindex={index + offset}
             {...keyboard.cellProps(row.id, index + lead)}
             {...cellAttributes(spec)}
+            // A cell a row state replaced shows other text, so it names no column to copy from.
+            {...(!replaced && { 'data-column': spec.id })}
+            {...(planned.identity && { 'data-record-name': '' })}
             {...tierAttributes(planned, model.detailListed)}
             {...pinEdge(planned)}
             style={pinStyle(planned)}
@@ -350,12 +361,12 @@ export function DataRow<T>({
       })}
     </TableRow>
   )
-  if (!hasMenu) return line
+  if (!rowMenu.enabled) return line
   // The row is the trigger: a right click, a long press or Shift+F10 opens the actions the "..."
-  // button lists, from the same data.
+  // button lists, from the same data, then the standard items.
   return (
     <ContextMenu>
-      <ContextMenuTrigger render={line} />
+      <ContextMenuTrigger render={line} onMenuHit={(hit) => setStandard(rowMenu.standard(hit))} />
     </ContextMenu>
   )
 }
@@ -416,6 +427,9 @@ function Arm<T>({ model }: { model: TableModel<T> }): ReactElement {
 
 /**
  * The `<tbody>` of a table: rows, or the arm of the current phase.
+ * Context menu: a row with actions or a declared activation (`onRowActivate`, `detail`) lists the
+ * actions, then Open, Open in new tab and Copy link where its name is a link, and Copy value for the
+ * cell that was hit. The gallery cards list the same.
  *
  * @useWhen a bespoke layout draws the table body itself, inside the `DataTable` scroller
  * @neverWhen the full `DataTable` fits (it already renders the body)

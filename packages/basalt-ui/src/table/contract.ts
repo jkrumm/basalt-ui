@@ -495,9 +495,13 @@ export type UseDataTable<
    */
   rowHeight?: RowHeight
   /**
-   * Whether a right click, a long press or Shift+F10 on a row opens the row's actions (the entries of
-   * its `c.actions` column) where the pointer is, as its "..." button does. Shift+right click and a
-   * click inside a field keep the browser's menu. Without an actions column there is nothing to open.
+   * Whether a right click, a long press or Shift+F10 on a row, gallery card or board card opens its
+   * menu where the pointer is. A row or gallery card lists the entries of its "..." button (the
+   * `c.actions` column), then Open, Open in new tab and Copy link where its name is a link, and Copy
+   * value for the cell hit; with neither actions nor a declared activation it keeps the browser's
+   * menu. A board card lists its moves, the row actions, Open and Select, then Open in new tab and
+   * Copy link where the record has an address, with or without actions or an activation. Shift+right
+   * click, a field, prose and code keep the browser's menu.
    *
    * @default true
    */

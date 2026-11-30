@@ -13,6 +13,7 @@
  * Floors (pointer coarse): bar 48, every tab at least 44, every surface row 48. The active tab shows
  * a neutral pill behind its icon, never the identity color; an unread badge is a dot on the icon.
  */
+import { NavRowMenu } from '../nav-row-menu'
 import { useRouter } from '@tanstack/react-router'
 import { useState, useSyncExternalStore } from 'react'
 import type { MouseEvent, ReactElement } from 'react'
@@ -149,16 +150,21 @@ function LinkTab({ slot }: { slot: Extract<PhoneSlot, { kind: 'link' }> }): Reac
     retap(slot.row, event, router.state.location.href)
   }
   return (
-    // oxlint-disable-next-line react/static-components -- `navAnchor` is cached per item object: one stable component type
-    <Anchor
-      aria-label={slot.label}
-      aria-current={slot.active ? 'page' : undefined}
-      data-active={slot.active ? '' : undefined}
-      className={TAB}
-      onClick={onClick}
-    >
-      <TabFace slot={slot} />
-    </Anchor>
+    <NavRowMenu row={slot.row} pinnable={false}>
+      {(menu) => (
+        // oxlint-disable-next-line react/static-components -- `navAnchor` is cached per item object: one stable component type
+        <Anchor
+          {...menu}
+          aria-label={slot.label}
+          aria-current={slot.active ? 'page' : undefined}
+          data-active={slot.active ? '' : undefined}
+          className={TAB}
+          onClick={onClick}
+        >
+          <TabFace slot={slot} />
+        </Anchor>
+      )}
+    </NavRowMenu>
   )
 }
 

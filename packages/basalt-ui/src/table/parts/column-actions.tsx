@@ -79,6 +79,8 @@ export function ColumnActionsMenu<T>({
   onFilter,
   onOrder,
   triggerRef,
+  open,
+  onOpenChange,
 }: {
   table: DataTableInstance<T>
   /** The column id, as given to the kind constructor. */
@@ -95,6 +97,9 @@ export function ColumnActionsMenu<T>({
   onOrder?: () => void
   /** The menu's trigger, where focus returns when a panel it opened closes. */
   triggerRef?: Ref<HTMLButtonElement>
+  /** Controls the menu, for a head that also opens it from a right click on its cell. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }): ReactElement | null {
   const model = modelOf(instance)
   const t = useMessages(table)
@@ -130,7 +135,10 @@ export function ColumnActionsMenu<T>({
     request.ranks?.[column] !== undefined ||
     model.state.display.visibility[column] !== undefined
   return (
-    <Menu>
+    <Menu
+      {...(open !== undefined && { open })}
+      {...(onOpenChange !== undefined && { onOpenChange: (next: boolean) => onOpenChange(next) })}
+    >
       {children === undefined ? (
         <MenuTrigger
           render={

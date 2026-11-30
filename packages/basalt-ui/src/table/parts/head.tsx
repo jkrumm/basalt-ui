@@ -5,10 +5,11 @@
  * priority and pin go out as `data-*` for the tier CSS.
  */
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- explicit roles keep the table a table under CSS projection (concept section 6, Roselli) */
-import { useId, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement, RefObject } from 'react'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import { cn } from '../../core/cn'
+import { bindContextTrigger, contextHandlers } from '../../core/context-trigger'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
 import { InfoHint } from '../../ui/info-hint'
@@ -257,6 +258,7 @@ function ResizeHandle<T>({
       tabIndex={0}
       onFocus={(event) => setDrawn(widthOn(event.currentTarget))}
       data-slot="table-resize"
+      data-context-native=""
       data-active={active ? '' : undefined}
       onPointerDown={(event) => {
         if (event.button !== 0) return
@@ -371,6 +373,25 @@ function HeaderLabel<T>({ spec, icons }: { spec: KindSpec<T>; icons: boolean }):
 }
 
 /**
+ * A right click, a long press and Shift+F10 anywhere on the header cell open the column's menu, the
+ * one its button opens (sort, filter, move, pin, group, hide).
+ */
+function useHeaderContextMenu(content: RefObject<HTMLElement | null>, onOpen: () => void): void {
+  const open = useRef(onOpen)
+  useEffect(() => {
+    open.current = onOpen
+  })
+  useEffect(() => {
+    const cell = content.current?.closest<HTMLElement>('th') ?? null
+    if (cell === null) return
+    return bindContextTrigger(
+      cell,
+      contextHandlers(() => ({ onOpen: () => open.current(), disabled: false })),
+    )
+  }, [content])
+}
+
+/**
  * One header at rest: its label (and its icon where header icons are on), and only the state it holds: a sorted column adds its
  * direction arrow, a filtered column one mark, each named for assistive tech (`aria-sort` stays on the
  * cell). The whole content is one button that opens the column's one menu, by click, tap or the
@@ -397,6 +418,8 @@ function HeaderContent<T>({
   const anchor = useRef<HTMLDivElement | null>(null)
   const trigger = useRef<HTMLButtonElement | null>(null)
   const [panel, setPanel] = useState<'filter' | 'order' | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  useHeaderContextMenu(anchor, () => setMenuOpen(true))
   const filterable = spec.filter !== null
   const rankable = rankableSpecs([spec]).length > 0
   const active = model.state.request.filters.find(
@@ -427,6 +450,8 @@ function HeaderContent<T>({
         table={instance}
         column={spec.id}
         triggerRef={trigger}
+        open={menuOpen}
+        onOpenChange={setMenuOpen}
         label={name}
         {...(filterable && {
           // The menu's Filter column... edits in the manage-view panel while one is mounted for the table.
@@ -492,6 +517,8 @@ function HeaderContent<T>({
 
 /**
  * The header row of a table. Pass the instance `useDataTable` returned; `DataTable` composes it.
+ * Context menu: a right click, a long press or Shift+F10 on a header cell opens the column's menu
+ * (sort, filter, move, pin in the grid, group, hide).
  *
  * @useWhen a bespoke layout draws the table's head itself, inside the `DataTable` scroller
  * @neverWhen the full `DataTable` fits (it already renders the head)
@@ -532,6 +559,8 @@ export function DataTableHead<T>({
               })}
               data-tone={spec.headerTone === undefined ? undefined : tintTone(spec.headerTone)}
               data-current={spec.current === true ? '' : undefined}
+              // Its column menu answers a right click and a long press (`useHeaderContextMenu`).
+              {...(spec.kind !== 'actions' && { 'data-context-trigger': '' })}
               {...cellAttributes(spec)}
               {...tierAttributes(planned, model.detailListed)}
               {...pinEdge(planned)}

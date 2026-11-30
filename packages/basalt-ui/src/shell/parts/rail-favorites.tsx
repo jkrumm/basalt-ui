@@ -6,8 +6,11 @@
  * `LinkComponent`; the entry's `href` is checked to be an in-app path when it is read.
  */
 import { useRouterState } from '@tanstack/react-router'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { AppLink } from '../../core/link'
+import { ObjectMenu } from '../../core/object-menu'
+import { useStandardActions } from '../../core/use-standard-actions'
+import { elementTarget } from '../../core/standard-actions'
 import { cn } from '../../core/cn'
 import { FavoritesContext, StarGlyph, useFavoriteGlyph } from '../../page/favorites'
 import type { FavoritesApi } from '../../page/favorites'
@@ -37,6 +40,36 @@ function Glyph({ entry }: { entry: FavoriteEntry }): ReactElement {
         <StarGlyph filled={false} />
       )}
     </span>
+  )
+}
+
+/** A favorite's menu: Open, Open in new tab, Copy link and Unpin. */
+function FavoriteMenu({
+  api,
+  entry,
+  children,
+}: {
+  api: FavoritesApi
+  entry: FavoriteEntry
+  children: ReactNode
+}): ReactElement {
+  const standard = useStandardActions()
+  return (
+    <ObjectMenu
+      enabled
+      groups={({ host }) => [
+        standard({
+          ...elementTarget(host.querySelector('a[href]')),
+          pin: { pinned: true, toggle: () => api.remove(entry.id) },
+        }),
+      ]}
+    >
+      {(menu) => (
+        <span className="contents" {...menu}>
+          {children}
+        </span>
+      )}
+    </ObjectMenu>
   )
 }
 
@@ -74,7 +107,9 @@ function ExpandedRows({ api, here }: { api: FavoritesApi; here: string }): React
     >
       {(entry) => (
         <span className="group/fav flex min-w-0 flex-1 items-center">
-          <FavoriteLink entry={entry} current={entry.href === here} className="flex-1" />
+          <FavoriteMenu api={api} entry={entry}>
+            <FavoriteLink entry={entry} current={entry.href === here} className="flex-1" />
+          </FavoriteMenu>
           <Button
             variant="ghost"
             size="sm"
@@ -96,9 +131,11 @@ function CollapsedRows({ api, here }: { api: FavoritesApi; here: string }): Reac
   return (
     <div className="flex flex-col gap-px">
       {api.entries.map((entry) => (
-        <Tooltip key={entry.id} label={entry.label} side="right">
-          <FavoriteLink entry={entry} current={entry.href === here} />
-        </Tooltip>
+        <FavoriteMenu key={entry.id} api={api} entry={entry}>
+          <Tooltip label={entry.label} side="right">
+            <FavoriteLink entry={entry} current={entry.href === here} />
+          </Tooltip>
+        </FavoriteMenu>
       ))}
     </div>
   )

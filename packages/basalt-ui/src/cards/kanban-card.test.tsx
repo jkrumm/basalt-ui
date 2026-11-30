@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { ColumnRef, KanbanCardProps, Move } from './contract'
-import { KanbanCard, menuChunk, resetKanbanWarnings } from './kanban-card'
+import { objectMenuChunk as menuChunk } from '../core/object-menu'
+import { KanbanCard, resetKanbanWarnings } from './kanban-card'
 
 type Col = 'todo' | 'doing' | 'done'
 
@@ -234,10 +235,11 @@ describe('S6: the menu chunk is lazy', () => {
     }
     walk(join(src, 'kanban-card.tsx'))
     const files = [...seen].map((f) => f.slice(f.indexOf('/src/')))
-    expect(files.some((f) => f.endsWith('/ui/menu.tsx') || f.endsWith('/kanban-menu.tsx'))).toBe(
-      false,
-    )
-    expect(readFileSync(join(src, 'kanban-card.tsx'), 'utf8')).toContain("import('./kanban-menu')")
+    expect(
+      files.some((f) => f.endsWith('/ui/menu.tsx') || f.endsWith('/object-menu-popup.tsx')),
+    ).toBe(false)
+    const loader = readFileSync(join(src, '../core/object-menu.tsx'), 'utf8')
+    expect(loader).toContain("import('./object-menu-popup')")
   })
 })
 

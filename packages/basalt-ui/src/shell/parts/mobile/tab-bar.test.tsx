@@ -161,6 +161,13 @@ describe('TabBar structure', () => {
     expect(nav?.parentElement?.getAttribute('data-slot')).toBe('shell-footer')
   })
 
+  test('a link slot answers a right click with the standard items of its destination', async () => {
+    await mount(BASE_NAV, 'home')
+    expect(fireEvent.contextMenu(tab('Runs'), { clientX: 10, clientY: 10 })).toBe(false)
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Open' })).toBeDefined())
+    expect(screen.queryByRole('menuitem', { name: 'Pin' })).toBeNull()
+  })
+
   test('a link slot renders the item router anchor and opens no dialog', async () => {
     const { router } = await mount(BASE_NAV, 'home')
     const runs = tab('Runs')

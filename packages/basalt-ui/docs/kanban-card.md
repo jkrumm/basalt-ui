@@ -12,6 +12,8 @@ slots: [kanban-age, kanban-card, kanban-chips, kanban-meta, kanban-target, kanba
 A work item on a board: a title that is the card's link (two lines, then clipped), an age that
 gives way to the menu on hover and focus (and sits beside it on a coarse pointer), up to two
 meta lines, up to four chips, a reason line and a verdict. Two tab stops: the link and the menu.
+Context menu: a right click, a long press or Shift+F10 lists the moves and the `menu`, then Open,
+Open in new tab and Copy link of its `href`; `contextMenu={false}` leaves the browser menu.
 
 ## Signature
 
@@ -26,7 +28,7 @@ KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement
   reason?: { icon?: IconComponent; text: string; }
   status?: Verdict
   menu?: readonly Action[]  // Entries after the move rows the card always offers, so one entry is enough
-  contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens the card's menu where the pointer is, the same entries as its "..." button; default true
+  contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu where the pointer is: the entries of its "..." button, then Open, Open in new tab and Copy link of its `href`; default true
   move: "static" | { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; onMove: (m: Move<C>) => void; dragging?: boolean; }  // Required: no card exists without the non-drag path
 ```
 

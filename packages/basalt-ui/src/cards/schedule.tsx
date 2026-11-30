@@ -25,6 +25,10 @@ import { useFormat } from '../core/format'
 import { scopeOf, storeOf } from '../core/focus-store'
 import { indexById } from '../core/list-link'
 import { AppLink } from '../core/link'
+import type { Action } from '../core/action'
+import { ObjectMenu } from '../core/object-menu'
+import { useStandardActions } from '../core/use-standard-actions'
+import { bindActions, elementTarget } from '../core/standard-actions'
 import { schedule as scheduleMessages } from '../core/messages/schedule'
 import { useMessages } from '../core/messages/use-messages'
 import { resolvePhase } from '../core/phase'
@@ -95,6 +99,12 @@ export type ScheduleProps<E extends ScheduleEvent = ScheduleEvent> = {
   href?: ((event: E) => LinkHref) | undefined
   /** Called with the event's id when it is activated (with `href` too, before the link runs). */
   onOpen?: ((id: string) => void) | undefined
+  /**
+   * What an event offers: a right click, a long press and Shift+F10 on it list these, then Open
+   * where `href` or `onOpen` gives it somewhere to go, and Open in new tab and Copy link where
+   * `href` makes it a link.
+   */
+  actions?: readonly Action<E>[] | undefined
   /** Called with the start of an empty hour the user clicks; creating the event is the app's. */
   onSlot?: ((start: number) => void) | undefined
   /** The hours the time grid spans, `[from, to)`. Default the whole day, `[0, 24]`. */
@@ -228,6 +238,7 @@ function Chevron({ side }: { side: 'left' | 'right' }): ReactElement {
 }
 
 type Activate<E extends ScheduleEvent> = {
+  actions: readonly Action<E>[]
   href: ((event: E) => LinkHref) | undefined
   onOpen: ((id: string) => void) | undefined
   /** The event's share of the `focus`, or `undefined` without one. */
@@ -335,43 +346,56 @@ function EventTarget<E extends ScheduleEvent>({
   slot: string
   children: ReactNode
 }): ReactElement {
+  const standard = useStandardActions()
+  const { actions } = activate
   const open = (): void => activate.onOpen?.(event.id)
   // The ring sits inside the event: an event meets its column's edge, where an outer ring is clipped.
   const ringed = cn(className, FOCUSED, 'focus-visible:-outline-offset-2')
   const mark = activate.mark?.(event.id)
-  if (activate.href !== undefined) {
-    return (
-      <span className={cn('contents')} style={style} {...mark}>
-        <AppLink
-          href={activate.href(event)}
-          data-slot={slot}
-          aria-label={label}
-          className={ringed}
-          onClick={open}
-        >
-          {children}
-        </AppLink>
-      </span>
+  const linked = activate.href !== undefined
+  const target =
+    activate.href === undefined ? (
+      <button
+        type="button"
+        data-slot={slot}
+        aria-label={label}
+        className={ringed}
+        style={style}
+        onClick={open}
+      >
+        {children}
+      </button>
+    ) : (
+      <AppLink
+        href={activate.href(event)}
+        data-slot={slot}
+        aria-label={label}
+        className={ringed}
+        onClick={open}
+      >
+        {children}
+      </AppLink>
     )
-  }
-  const button = (
-    <button
-      type="button"
-      data-slot={slot}
-      aria-label={label}
-      className={ringed}
-      style={style}
-      onClick={open}
+  const hasMenu = actions.length > 0 || linked || activate.onOpen !== undefined
+  if (!hasMenu && !linked && mark === undefined) return target
+  return (
+    <ObjectMenu
+      enabled={hasMenu}
+      groups={({ host }) => [
+        bindActions(actions, event),
+        // A plain button with no `onOpen` opens nothing, so it is no target.
+        standard(
+          linked || activate.onOpen !== undefined ? elementTarget(host.firstElementChild) : {},
+        ),
+      ]}
     >
-      {children}
-    </button>
-  )
-  return mark === undefined ? (
-    button
-  ) : (
-    <span className={cn('contents')} {...mark}>
-      {button}
-    </span>
+      {(menu) => (
+        // A link takes its placement from this wrapper: the link port forwards no `style`.
+        <span className={cn('contents')} {...(linked && { style })} {...mark} {...menu}>
+          {target}
+        </span>
+      )}
+    </ObjectMenu>
   )
 }
 
@@ -391,6 +415,9 @@ function ToneDot({ tone, className }: { tone: Tone; className?: string }): React
  * placed in the zone and the week start of the app's format defaults (`BasaltProvider`
  * `timeZone` and `locale`). Each event is a record link when `href` is given, so the app's
  * `usePeek` opens it beside the schedule, the URL holds it and Escape returns focus to it.
+ * Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`, then Open
+ * where `href` or `onOpen` gives it somewhere to go, and Open in new tab and Copy link where `href`
+ * makes it a link. An event with none of these keeps the browser menu.
  *
  * @useWhen dated events with a start and an end are read by the day and the hour: deliveries, calls, shifts, bookings
  * @neverWhen the events are a feed in time order with no grid (use EventList), or spans on rows over one axis are compared (use IntervalTrack)
@@ -422,7 +449,7 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
   const shown = resolved.body ? (events ?? []) : []
   const root = usePinClicks(props.focus)
   const mark = props.focus === undefined ? undefined : eventMarks(props.focus)
-  const activate: Activate<E> = { href, onOpen, mark }
+  const activate: Activate<E> = { actions: props.actions ?? [], href, onOpen, mark }
 
   const days = view === 'day' ? [anchor] : weekOf(anchor, weekStart)
   const step = (dir: 1 | -1): void => {

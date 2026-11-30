@@ -11,7 +11,8 @@ slots: [context-menu-trigger, context-menu-content]
 
 The same list of actions as a part's "..." button, opened where the pointer is. Right click,
 a long press on touch, and Shift+F10 or the context-menu key on the focused part open it; a
-modifier right click (Shift) and a right click inside a text field keep the browser's menu.
+modifier right click (Shift), and a right click inside a text field, in prose or code within the
+trigger, or on selected text keep the browser's menu.
 While it is open the trigger carries `data-popup-open`, which a part styles as selected. The
 popup mounts on the first open, so a closed one costs a state hook and a few handlers.
 
@@ -33,8 +34,9 @@ The element a right click, a long press or Shift+F10 opens the menu from. It ren
 `render` swaps the element (a table row, a card) and keeps its own props and handlers.
 
 ```ts
-ContextMenuTrigger({ render, className, ...props }: ContextMenuTriggerProps): ReactElement
+ContextMenuTrigger({ render, className, onMenuHit, ...props }: ContextMenuTriggerProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
+  onMenuHit?: ((hit: ContextHit) => void)  // Called as the menu opens with what was hit (the element under the pointer or the finger, or the focused one) and the trigger's own element: build the items that depend on it
 ```
 
 ### `ContextMenuContent`

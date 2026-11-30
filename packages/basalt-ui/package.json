@@ -67,6 +67,11 @@
       "import": "./dist/tokens/index.js",
       "default": "./dist/tokens/index.js"
     },
+    "./core/action": {
+      "types": "./dist/core/action.d.ts",
+      "import": "./dist/core/action.js",
+      "default": "./dist/core/action.js"
+    },
     "./core/appearance": {
       "types": "./dist/core/appearance.d.ts",
       "import": "./dist/core/appearance.js",
@@ -76,6 +81,16 @@
       "types": "./dist/core/card-info.d.ts",
       "import": "./dist/core/card-info.js",
       "default": "./dist/core/card-info.js"
+    },
+    "./core/card-menu": {
+      "types": "./dist/core/card-menu.d.ts",
+      "import": "./dist/core/card-menu.js",
+      "default": "./dist/core/card-menu.js"
+    },
+    "./core/clipboard": {
+      "types": "./dist/core/clipboard.d.ts",
+      "import": "./dist/core/clipboard.js",
+      "default": "./dist/core/clipboard.js"
     },
     "./core/cn": {
       "types": "./dist/core/cn.d.ts",
@@ -216,6 +231,16 @@
       "types": "./dist/core/retry-owner.d.ts",
       "import": "./dist/core/retry-owner.js",
       "default": "./dist/core/retry-owner.js"
+    },
+    "./core/standard-actions": {
+      "types": "./dist/core/standard-actions.d.ts",
+      "import": "./dist/core/standard-actions.js",
+      "default": "./dist/core/standard-actions.js"
+    },
+    "./core/use-standard-actions": {
+      "types": "./dist/core/use-standard-actions.d.ts",
+      "import": "./dist/core/use-standard-actions.js",
+      "default": "./dist/core/use-standard-actions.js"
     },
     "./core/zoned": {
       "types": "./dist/core/zoned.d.ts",

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, jest, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
@@ -46,6 +46,20 @@ const boxOf = (el: Element): { x: string; w: string; y: string; h: string } => {
     new RegExp(`--${name}:\\s*([^;]+)`).exec(style)?.[1]?.trim() ?? ''
   return { x: read('x'), w: read('w'), y: read('y'), h: read('h') }
 }
+
+describe('Schedule context menu', () => {
+  test('an event with actions and nowhere to go lists its actions, with no Open', async () => {
+    render(
+      <Harness now={NOW} actions={[{ id: 'copy', label: 'Duplicate', run: () => undefined }]} />,
+    )
+    const event = document.querySelector('[data-slot="schedule-event"]') as HTMLElement
+    expect(fireEvent.contextMenu(event, { clientX: 10, clientY: 10 })).toBe(false)
+    const names = (): string[] =>
+      [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
+    await waitFor(() => expect(names().length).toBeGreaterThan(0))
+    expect(names()).toEqual(['Duplicate'])
+  })
+})
 
 describe('Schedule week', () => {
   test('draws seven days from the locale week start, each event on its day', () => {

@@ -175,6 +175,8 @@ export type TableModel<T> = {
   look: 'reading' | 'grid'
   /** The actions of the row menu, also opened by a right click, a long press and Shift+F10; `undefined` without an actions column or with `contextMenu: false`. */
   rowMenu: readonly Action<T>[] | undefined
+  /** `false` after `contextMenu: false`: no row, card or cell opens a menu of ours. */
+  contextMenu: boolean
   /** The actions column's actions, whatever `contextMenu` says: the palette and the chords read these. */
   rowActions: readonly Action<T>[]
   /** Whether the headers draw their column icons (`headerIcons`: on in the grid look, off in the reading look). */
@@ -1036,6 +1038,7 @@ export function useDataTable<
     pager,
     look,
     rowMenu: options.contextMenu === false ? undefined : rowActions,
+    contextMenu: options.contextMenu !== false,
     rowActions: rowActions ?? NO_ACTIONS,
     headerIcons: options.headerIcons ?? look === 'grid',
     rowState: options.rowState,

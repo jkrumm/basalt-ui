@@ -2,7 +2,10 @@ import { useContext } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
+import { TargetMenu } from '../core/card-menu'
+import { useStandardActions } from '../core/use-standard-actions'
 import { OfflineLine } from '../core/offline-line'
+import { elementTarget } from '../core/standard-actions'
 import { resolveFrame } from '../core/phase'
 import type { Empty, ErrorKind, ResolvedPhase } from '../core/phase'
 import { PhaseBoundary } from '../core/phase-boundary'
@@ -107,6 +110,8 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * not declare is left empty, and one nobody declares collapses. It owns its height at every phase
  * and its loading skeleton draws the declared shape; `chart` is called only in `ready` and `stale`,
  * in a 28 px box.
+ * Context menu: a cell with `href` or `onClick` lists Open and Copy value, and one with `href` Open
+ * in new tab and Copy link as well.
  *
  * `empty` follows `ChartCard`: with a query as `phase` it takes effect only once the settled `data` is empty
  * (an empty array, or where `empty.when(data)` says so for an object result), so it is passed unconditionally;
@@ -151,6 +156,7 @@ export function StatCell(props: StatCellProps): ReactElement {
   const staleText = useStaleText(resolved.tag === 'stale' && resolved.refreshFailed)
   const rows = rowsOf(props.rows)
   const figure = formatValue(value ?? null)
+  const standard = useStandardActions()
   const hidden = srText === undefined ? undefined : true
   const spans = meter !== undefined || chart !== undefined || rows.length > 0
   const body = resolved.body
@@ -164,7 +170,7 @@ export function StatCell(props: StatCellProps): ReactElement {
     collapsed && variant === 'cards' && 'invisible',
     collapsed &&
       variant === 'strip' &&
-      '[&>:not([data-slot=stat-caption]):not([data-slot=stat-target])]:invisible',
+      '[&>:not([data-slot=stat-caption]):not([data-slot=stat-target]):not([data-slot=target-menu])]:invisible',
   )
   const inner = (
     <>
@@ -291,21 +297,43 @@ export function StatCell(props: StatCellProps): ReactElement {
     role: 'group',
     'aria-label': title,
   } as const
+  const targeted = href !== undefined || onClick !== undefined
+  const element = {
+    ...common,
+    ...(targeted && { 'data-context-trigger': '' }),
+  }
+  const targetMenu = targeted && (
+    <TargetMenu
+      enabled
+      standard={(host) =>
+        standard({
+          ...elementTarget(host.querySelector('[data-slot="stat-target"]')),
+          // Only a figure the cell draws: a loading, failed, empty or collapsed cell shows none.
+          value:
+            figure === null || !body || collapsed
+              ? undefined
+              : [figure, unit].filter((part) => part !== undefined).join(' '),
+        })
+      }
+    />
+  )
   if (variant === 'cards') {
     // One element, so `data-slot="stat-cell"` survives: the card chrome is the `Card` class table.
     return (
       <div
-        {...common}
+        {...element}
         data-surface="card"
         className={cn(cardVariants({ flush: true }), root, 'px-(--card-edge) py-3')}
       >
         {inner}
+        {targetMenu}
       </div>
     )
   }
   return (
-    <div {...common} className={root}>
+    <div {...element} className={root}>
       {inner}
+      {targetMenu}
     </div>
   )
 }

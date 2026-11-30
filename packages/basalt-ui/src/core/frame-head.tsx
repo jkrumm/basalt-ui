@@ -305,6 +305,8 @@ export type FrameHeadBandProps = Omit<FrameHead, 'title'> & {
   controls?: ControlsSlot | undefined
   menu?: readonly Action[] | undefined
   contextMenu?: boolean | undefined
+  /** The standard items a right click lists under `menu`. */
+  standard?: ((card: HTMLElement) => readonly Action[]) | undefined
   /** The data-slot prefix of the controls and menu boxes (`chart`, `data-panel`, `stat`, `card`). */
   slot: string
   /** The frame's own tools after the actions (a chart card's expand). */
@@ -329,6 +331,7 @@ export function FrameHeadBand({
   controls,
   menu,
   contextMenu,
+  standard,
   slot,
   tools,
   raised = false,
@@ -408,6 +411,7 @@ export function FrameHeadBand({
             menu={menu}
             label={`Actions for ${title}`}
             contextMenu={contextMenu !== false}
+            standard={standard}
           />
         </div>
       )}

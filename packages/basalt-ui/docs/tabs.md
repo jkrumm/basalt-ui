@@ -41,13 +41,18 @@ list is vertical (`segment`: a raised face; `pill`: a tint inside a hairline); a
 disabled tab stays reachable by the arrow keys (it cannot be activated), as the WAI-ARIA tabs pattern asks.
 A `count`, an `attention` tone and a `tone` dot draw the badge `PageBar`'s tabs draw, so a tab bar
 inside a page matches the one in its band.
+Context menu: with `actions` or `onCloseOthers`, a right click, a long press or Shift+F10 lists the
+actions, then Open, on a link tab Open in new tab and Copy link, and Close others where
+`onCloseOthers` is set. Without either prop the browser menu stays.
 
 ```ts
-TabsTrigger({ className, count, attention, tone, children, ...props }: TabsTriggerProps): ReactElement
+TabsTrigger(trigger: TabsTriggerProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`, `max-w-md`)
   count?: number  // A count after the label, in muted tabular figures: how many records the panel holds
   attention?: boolean  // Draws the count in the bad tone: the tab that needs the reader (overdue, failed)
   tone?: Tone  // A dot in this tone before the label
+  actions?: readonly Action[]  // What the tab offers: a right click, a long press and Shift+F10 on it list these, then Open (and, on a link tab, Open in new tab and Copy link)
+  onCloseOthers?: (() => void)  // For tabs the reader closes: the menu offers Close others, which calls it
 ```
 
 ### `TabsContent`

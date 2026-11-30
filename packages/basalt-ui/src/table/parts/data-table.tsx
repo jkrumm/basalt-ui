@@ -277,6 +277,8 @@ function FramedArm<T>({
 
 /**
  * The data table: head, body and the phase arms of one `useDataTable` instance.
+ * Context menu: rows, gallery cards and board cards list their record's actions and the standard
+ * items; a header cell opens its column's menu; a view tab opens the view's menu or Open.
  *
  * Under a `Page` that mounts a `PageAside`, a row's `detail` opens in the aside with no wiring; pass
  * `detail` (a `DetailHost`) only to send it somewhere else. Outside a `Page` it opens a sheet.

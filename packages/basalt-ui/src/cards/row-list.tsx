@@ -2,6 +2,10 @@ import { useState } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import { AppLink } from '../core/link'
 import { cn } from '../core/cn'
+import type { Action } from '../core/action'
+import { ObjectMenu } from '../core/object-menu'
+import { useStandardActions } from '../core/use-standard-actions'
+import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
 import { resolvePhase } from '../core/phase'
 import type { FrameState } from '../core/phase'
@@ -47,6 +51,12 @@ export type RowListProps<I = unknown> = FrameHead &
     items: readonly RowListItem[]
     /** The body holds this many rows of height at every phase; more rows scroll. Default 5. */
     bodyRows?: ListRows
+    /**
+     * What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a
+     * row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
+     * for one with a `value`. A row with none of `actions`, `href` and `onClick` keeps the browser's menu.
+     */
+    actions?: readonly Action<RowListItem>[] | undefined
     /** Lines per row, 1 or 2 (a row with a `detail` or `valueDetail` is two). Sets the body height. Default 1. */
     lines?: 1 | 2
     /** Draw every label in the mono face with tabular figures: ids, hashes, paths. */
@@ -182,6 +192,9 @@ function Row({ item, mono, lines }: RowProps): ReactElement {
  * row is a link, a button or plain text. Pass the chart's `useChartFocus` as `focus` and a row and
  * its mark are one item. It holds one body height at every phase, scrolls past `bodyRows` and its
  * loading skeleton draws the rows it will become.
+ * Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
+ * a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
+ * for one with a `value`.
  *
  * @useWhen the rows are things of one kind, each with a name, an optional second line, a verdict and a figure, shown beside a chart that draws the same items (ids with ages, windows with hours, resources with a hop)
  * @neverWhen the rows have several columns to compare (use a table), rank by one number with a bar (use a bar list) or are a stream of things that happened (use an event list)
@@ -218,6 +231,8 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const hairline = props.separator === 'hairline'
   const t = useMessages(lists)
   const rowsShown = useRowsShown()
+  const standard = useStandardActions()
+  const actions = props.actions ?? []
   const emptyState = empty ?? (items.length === 0 ? { cause: t('lists.noRows') } : null)
   const scrolls = items.length > rows && resolvePhase({ phase, empty: emptyState }).body
   return (
@@ -260,17 +275,42 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                     {...(link !== undefined && linkedList(link, at, setAt))}
                   >
                     {items.map((item, i) => (
-                      <li
+                      <ObjectMenu
                         key={item.key ?? `${item.label}-${i}`}
-                        data-slot="row-list-row"
-                        {...(link !== undefined && linkedRow(link, i, enter))}
-                        className={cn(
-                          link !== undefined && '[&[data-focused]>*]:bg-accent',
-                          hairline && 'border-b border-grid last:border-b-0',
-                        )}
+                        enabled={
+                          actions.length > 0 ||
+                          item.href !== undefined ||
+                          item.onClick !== undefined
+                        }
+                        groups={({ host }) => [
+                          bindActions(actions, item),
+                          standard({
+                            ...elementTarget(host.querySelector('[data-slot="row-list-target"]')),
+                            value: item.value,
+                          }),
+                        ]}
                       >
-                        <Row item={item} mono={mono} lines={lines} />
-                      </li>
+                        {(menu) => (
+                          <li
+                            data-slot="row-list-row"
+                            {...menu}
+                            {...(link !== undefined && linkedRow(link, i, enter))}
+                            // A row of plain text with actions is its own tab stop, for the menu key.
+                            {...(actions.length > 0 &&
+                              link === undefined &&
+                              item.href === undefined &&
+                              item.onClick === undefined && { tabIndex: 0 })}
+                            className={cn(
+                              'rounded-ctrl focus-ring focus-visible:-outline-offset-2',
+                              'data-popup-open:[&>*]:bg-accent',
+                              link !== undefined && '[&[data-focused]>*]:bg-accent',
+                              hairline && 'border-b border-grid last:border-b-0',
+                            )}
+                          >
+                            <Row item={item} mono={mono} lines={lines} />
+                          </li>
+                        )}
+                      </ObjectMenu>
                     ))}
                   </ul>
                 </ScrollRegion>

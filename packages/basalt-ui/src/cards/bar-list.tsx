@@ -2,6 +2,10 @@ import { useState } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import { AppLink } from '../core/link'
 import { cn } from '../core/cn'
+import type { Action } from '../core/action'
+import { ObjectMenu } from '../core/object-menu'
+import { useStandardActions } from '../core/use-standard-actions'
+import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
 import { resolvePhase } from '../core/phase'
 import type { FrameState } from '../core/phase'
@@ -66,6 +70,12 @@ export type BarListProps<I = unknown> = FrameHead &
   BarListFocus<I> & {
     /** Rows in display order: sort them yourself, the list does not reorder. */
     items: readonly BarListItem[]
+    /**
+     * What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a
+     * row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value.
+     * A row with none of `actions`, `href` and `onClick` keeps the browser's menu.
+     */
+    actions?: readonly Action<BarListItem>[] | undefined
     /**
      * The scale end every bar fills against. Default: the largest value. Pass the total of the rows
      * and the list reads as a part of a whole: each row's share prints, and the bars sum to the full
@@ -137,6 +147,8 @@ function BarSkeleton({ rows }: { rows: number }): ReactElement {
  * one body height at every phase, scrolls past `bodyRows`, and its loading skeleton draws the rows it
  * will become. Color belongs to a verdict, so a single bar is neutral; a row with `parts` stacks
  * them in the colors of `series`, and the name stays on its own line above the bar at every width.
+ * Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
+ * a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value.
  *
  * @useWhen a card ranks a handful of named things by one number, or splits a total into its parts (a top-N list, a breakdown that replaces a donut), or ranks long names by a total stacked by kind (horizontal stacked bars)
  * @neverWhen the rows have several columns to compare (use a table) or the list is a stream of things that happened (use an event list)
@@ -157,6 +169,8 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
   const f = useFormat()
   const t = useMessages(lists)
   const rowsShown = useRowsShown()
+  const standard = useStandardActions()
+  const actions = props.actions ?? []
   const scale = max ?? items.reduce((top, item) => Math.max(top, item.value || 0), 0)
   const whole = isWhole(items, max)
   const show = format ?? ((n: number): string => f.number(n))
@@ -231,17 +245,41 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
                     {...(link !== undefined && linkedList(link, at, setAt))}
                   >
                     {items.map((item, i) => (
-                      <li
+                      <ObjectMenu
                         key={item.key ?? `${item.label}-${i}`}
-                        data-slot="bar-list-row"
-                        {...(link !== undefined && linkedRow(link, i, enter))}
-                        className={cn(
-                          'flex flex-1 flex-col',
-                          link !== undefined && '[&[data-focused]>*]:bg-accent',
-                        )}
+                        enabled={
+                          actions.length > 0 ||
+                          item.href !== undefined ||
+                          item.onClick !== undefined
+                        }
+                        groups={({ host }) => [
+                          bindActions(actions, item),
+                          standard({
+                            ...elementTarget(host.querySelector('[data-slot="bar-list-target"]')),
+                            value: Number.isFinite(item.value) ? drawn[i]?.value : undefined,
+                          }),
+                        ]}
                       >
-                        <Row item={item} mono={mono} {...(drawn[i] as RowView)} />
-                      </li>
+                        {(menu) => (
+                          <li
+                            data-slot="bar-list-row"
+                            {...menu}
+                            {...(link !== undefined && linkedRow(link, i, enter))}
+                            // A row of plain text with actions is its own tab stop, for the menu key.
+                            {...(actions.length > 0 &&
+                              link === undefined &&
+                              item.href === undefined &&
+                              item.onClick === undefined && { tabIndex: 0 })}
+                            className={cn(
+                              'rounded-ctrl focus-ring focus-visible:-outline-offset-2',
+                              'flex flex-1 flex-col data-popup-open:[&>*]:bg-accent',
+                              link !== undefined && '[&[data-focused]>*]:bg-accent',
+                            )}
+                          >
+                            <Row item={item} mono={mono} {...(drawn[i] as RowView)} />
+                          </li>
+                        )}
+                      </ObjectMenu>
                     ))}
                   </ul>
                   {link !== undefined && (

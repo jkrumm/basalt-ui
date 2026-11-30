@@ -1,26 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactElement, RefObject } from 'react'
 import { cn } from '../core/cn'
 import { useContextTrigger } from '../core/context-trigger'
 import type { ContextPoint } from '../core/context-trigger'
 import { AppLink } from '../core/link'
+import { useObjectMenuPopup, usePointAnchor } from '../core/object-menu'
+import { useStandardActions } from '../core/use-standard-actions'
+import { recordUrl } from '../core/record-address'
+import type { ObjectMenuPopupProps } from '../core/object-menu-popup'
+import { elementTarget } from '../core/standard-actions'
 import { kanban } from '../core/messages/kanban'
 import { useMessages } from '../core/messages/use-messages'
 import { Card } from '../ui/card'
 import type { KanbanCardProps } from './contract'
 import { kanbanActions } from './kanban-actions'
 import type { Action } from '../core/action'
-import type { KanbanMenuPopupProps } from './kanban-menu'
 import { StatusMark } from './stat-card-parts'
-
-/**
- * The one door to the menu popup. `import()` only: `ui/menu` is +47.3 KB against the card's 16 KB
- * ceiling (concept E6), so it loads on the first intent and never in the card's initial graph. A
- * test swaps `load` to delay the chunk (S6).
- */
-export const menuChunk: {
-  load: () => Promise<{ KanbanMenuPopup: ComponentType<KanbanMenuPopupProps> }>
-} = { load: () => import('./kanban-menu') }
 
 const warned = new Set<string>()
 
@@ -48,52 +43,46 @@ const BUTTON =
 
 /**
  * The lazily loaded popup and its open state, shared by the "..." button and a right click. The
- * popup loads on the first hover, focus, touch or context click, and an open that beats the chunk
- * only marks the menu open: the popup opens the moment it arrives. `at` is where a pointer or
- * keyboard context open happened, `null` while the button anchors the popup.
+ * popup loads on the first hover, focus, touch or context click (`ui/menu` stays out of the card's
+ * initial graph, concept E6), and an open that beats the chunk only marks the menu open: the popup
+ * opens the moment it arrives. `context` is where a pointer or keyboard context open happened and
+ * the standard items it adds, `null` while the button anchors the popup.
  */
 function useCardMenu(enabled: boolean): {
-  Popup: ComponentType<KanbanMenuPopupProps> | null
+  Popup: ComponentType<ObjectMenuPopupProps> | null
   open: boolean
-  at: ContextPoint | null
+  context: ContextOpen | null
   warm: () => void
   setOpen: (open: boolean) => void
   toggle: () => void
-  openAt: (at: ContextPoint) => void
+  openAt: (context: ContextOpen) => void
 } {
-  const requested = useRef(false)
-  const [Popup, setPopup] = useState<ComponentType<KanbanMenuPopupProps> | null>(null)
+  const { Popup, load } = useObjectMenuPopup()
   const [open, setOpen] = useState(false)
-  const [at, setAt] = useState<ContextPoint | null>(null)
+  const [context, setContext] = useState<ContextOpen | null>(null)
   const warm = (): void => {
-    if (requested.current || !enabled) return
-    requested.current = true
-    menuChunk
-      .load()
-      .then((chunk) => setPopup(() => chunk.KanbanMenuPopup))
-      .catch(() => {
-        requested.current = false
-        setOpen(false)
-      })
+    if (enabled) load(() => setOpen(false))
   }
   return {
     Popup,
     open,
-    at,
+    context,
     warm,
     setOpen,
     toggle: () => {
       warm()
-      setAt(null)
+      setContext(null)
       setOpen(!open)
     },
-    openAt: (point) => {
+    openAt: (next) => {
       warm()
-      setAt(point)
+      setContext(next)
       setOpen(true)
     },
   }
 }
+
+type ContextOpen = { at: ContextPoint; standard: readonly Action[] }
 
 type CardMenuState = ReturnType<typeof useCardMenu>
 
@@ -119,7 +108,7 @@ function CardMenu({
   const all = [...moves, ...extras]
   const only = all.length === 1 ? all[0] : undefined
   const { warm, toggle } = menu
-  const open = menu.open && menu.at === null
+  const open = menu.open && menu.context === null
 
   if (only !== undefined) {
     const name = t('kanban.actionFor', only.label, title)
@@ -193,6 +182,8 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' }): ReactElement {
  * A work item on a board: a title that is the card's link (two lines, then clipped), an age that
  * gives way to the menu on hover and focus (and sits beside it on a coarse pointer), up to two
  * meta lines, up to four chips, a reason line and a verdict. Two tab stops: the link and the menu.
+ * Context menu: a right click, a long press or Shift+F10 lists the moves and the `menu`, then Open,
+ * Open in new tab and Copy link of its `href`; `contextMenu={false}` leaves the browser menu.
  *
  * `move` is required, so no card exists without the non-drag path (WCAG 2.5.7): the menu offers
  * Move up and Move down where `index` allows and one move per other column, and calls `onMove`
@@ -226,22 +217,24 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
   const hasMenu = moves.length + extras.length > 0
   // One action is a plain button with no menu to open; several are the "..." menu a right click opens too.
   const several = moves.length + extras.length > 1
-  const cardMenu = useCardMenu(several)
+  // A right click lists the card's actions, then the standard items its link gives.
+  const contextual = contextMenu !== false && (hasMenu || href !== undefined)
+  const cardMenu = useCardMenu(several || contextual)
+  const standard = useStandardActions()
   const trigger = useContextTrigger({
-    onOpen: cardMenu.openAt,
-    disabled: !several || contextMenu === false,
+    onOpen: (at, { host }) =>
+      cardMenu.openAt({
+        at,
+        standard: standard(
+          href === undefined
+            ? // A table's board card draws no link: its record's address sits beside it.
+              { url: recordUrl(host.parentElement) }
+            : elementTarget(host.querySelector('[data-slot="kanban-target"]')),
+        ),
+      }),
+    disabled: !contextual,
   })
-  const { at } = cardMenu
-  const pointer = useMemo(
-    () =>
-      at === null
-        ? null
-        : {
-            getBoundingClientRect: () =>
-              DOMRect.fromRect({ x: at.x, y: at.y, width: 0, height: 0 }),
-          },
-    [at],
-  )
+  const pointer = usePointAnchor(cardMenu.context?.at ?? null)
   const Popup = cardMenu.Popup
   const shownChips = (chips ?? []).filter((chip) => chip !== undefined)
   const Reason = reason?.icon
@@ -252,7 +245,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
       {...trigger}
       data-slot="kanban-card"
       data-card-id={id}
-      data-popup-open={cardMenu.open && at !== null ? '' : undefined}
+      data-popup-open={cardMenu.open && cardMenu.context !== null ? '' : undefined}
       data-dragging={move !== 'static' && move.dragging === true ? '' : undefined}
       className="group/kanban @container h-full min-w-0 data-dragging:opacity-40"
     >
@@ -335,14 +328,13 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
           {status !== undefined && <StatusMark status={status} />}
         </div>
       </Card>
-      {Popup !== null && several && (
+      {Popup !== null && (several || cardMenu.context !== null) && (
         <Popup
           anchor={pointer ?? button}
           pointer={pointer !== null}
           open={cardMenu.open}
           onOpenChange={cardMenu.setOpen}
-          moves={moves}
-          extras={extras}
+          groups={[moves, extras, cardMenu.context?.standard ?? []]}
         />
       )}
     </div>

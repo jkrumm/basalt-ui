@@ -15,10 +15,13 @@
  * binds it to its own route search through `view`.
  */
 import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import type { ComponentType, MouseEvent, ReactElement } from 'react'
+import type { ComponentType, MouseEvent, ReactElement, ReactNode } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
 import { useDebouncedCallback } from '../../core/debounce'
+import { ObjectMenu } from '../../core/object-menu'
+import { useStandardActions } from '../../core/use-standard-actions'
+import { elementTarget } from '../../core/standard-actions'
 import type { ControlHandle, ControlsSlot } from '../../core/ports'
 import type { PageLayout, PageSearch, PageSettings } from '../../page/contract'
 import { Button } from '../../ui/button'
@@ -475,6 +478,38 @@ function Panel<T>({ c }: { c: ViewsController<T> }): ReactElement | null {
   )
 }
 
+/**
+ * A right click or a long press on a view's tab: the active view opens the menu its click opens
+ * (`onOwnMenu`), another one lists Open, which applies it. One component for both, so a tab keeps
+ * its element when it becomes the active one.
+ */
+function ViewTab({
+  onOwnMenu,
+  children,
+}: {
+  onOwnMenu?: (tab: HTMLElement) => void
+  children: ReactNode
+}): ReactElement {
+  const standard = useStandardActions()
+  return (
+    <ObjectMenu
+      enabled
+      groups={({ host }) => {
+        const tab = host.querySelector<HTMLElement>('[data-slot="tabs-trigger"]')
+        if (onOwnMenu === undefined) return [standard(elementTarget(tab))]
+        if (tab !== null) onOwnMenu(tab)
+        return []
+      }}
+    >
+      {(menu) => (
+        <span className="contents" {...menu}>
+          {children}
+        </span>
+      )}
+    </ObjectMenu>
+  )
+}
+
 /** The dot an unsaved change puts on its tab, and the words a screen reader hears for it. */
 function ModifiedMark(): ReactElement {
   const t = useMessages(table)
@@ -527,9 +562,8 @@ export function ViewStrip<T>({ c }: { c: ViewsController<T> }): ReactElement {
           {c.list.views.map((view) => {
             const count = c.list.counts[view.id]
             const isActive = view.id === value
-            return (
+            const tab = (
               <TabsTrigger
-                key={view.id}
                 value={view.id}
                 data-view-id={view.id}
                 {...(isActive && { 'aria-haspopup': 'menu' as const })}
@@ -546,6 +580,11 @@ export function ViewStrip<T>({ c }: { c: ViewsController<T> }): ReactElement {
                 )}
                 {isActive && c.modified && <ModifiedMark />}
               </TabsTrigger>
+            )
+            return (
+              <ViewTab key={view.id} {...(isActive && { onOwnMenu: setAnchor })}>
+                {tab}
+              </ViewTab>
             )
           })}
         </TabsList>

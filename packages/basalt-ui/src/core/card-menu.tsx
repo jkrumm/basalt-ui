@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef } from 'react'
-import type { ReactElement } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { bindContextTrigger, contextHandlers } from './context-trigger'
 import type { ContextPoint } from './context-trigger'
 import { AppLink } from './link'
@@ -37,6 +37,136 @@ function placeAt(popover: HTMLElement, at: ContextPoint): void {
 
 const PLACEMENT = ['position-area', 'position-try-fallbacks', 'inset', 'margin', 'left', 'top']
 
+type OpenRequest = { at: ContextPoint; extra: readonly Action[] }
+
+const NO_ACTIONS: readonly Action[] = []
+
+/**
+ * Opens a native popover from a right click, a long press and Shift+F10 on `hostOf`'s element, at
+ * the pointer. `standard` is read as it opens; the items it gives are returned for the popover.
+ */
+function usePopoverContext(
+  id: string,
+  hostOf: (popover: HTMLElement) => HTMLElement | null,
+  enabled: boolean,
+  standard: ((host: HTMLElement) => readonly Action[]) | undefined,
+): readonly Action[] {
+  const [request, setRequest] = useState<OpenRequest | null>(null)
+  const latest = useRef({ hostOf, enabled, standard })
+  useEffect(() => {
+    latest.current = { hostOf, enabled, standard }
+  })
+  useEffect(() => {
+    const popover = document.getElementById(id)
+    const host = popover === null ? null : latest.current.hostOf(popover)
+    if (host === null || popover === null) return
+    const onToggle = (event: Event): void => {
+      if ((event as ToggleEvent).newState !== 'closed') return
+      host.removeAttribute('data-popup-open')
+      setRequest(null)
+      for (const name of PLACEMENT) popover.style.removeProperty(name)
+    }
+    const unbind = bindContextTrigger(
+      host,
+      contextHandlers(() => ({
+        onOpen: (at) => {
+          popover.hidePopover()
+          setRequest({ at, extra: latest.current.standard?.(host) ?? [] })
+        },
+        disabled: !latest.current.enabled,
+      })),
+    )
+    popover.addEventListener('toggle', onToggle)
+    return () => {
+      unbind()
+      popover.removeEventListener('toggle', onToggle)
+      host.removeAttribute('data-popup-open')
+    }
+  }, [id])
+  // Placed once the items are drawn, so the popover is measured at its full height.
+  useLayoutEffect(() => {
+    const popover = document.getElementById(id)
+    if (request === null || popover === null) return
+    placeAt(popover, request.at)
+    latest.current.hostOf(popover)?.setAttribute('data-popup-open', '')
+    popover.querySelector<HTMLElement>('button:not(:disabled), a')?.focus()
+  }, [id, request])
+  return request?.extra ?? NO_ACTIONS
+}
+
+/** The popover's rows; a rule sets the standard items (from `divider` on) apart. */
+function popoverItems(entries: readonly Action[], divider: number, close: () => void): ReactNode {
+  return entries.map((entry, index) => {
+    const live = actionEnabled(entry, undefined)
+    const className = cn(
+      ITEM,
+      entry.destructive === true && 'text-bad hover:bg-bad-tint',
+      index === divider &&
+        index > 0 &&
+        'relative mt-2 before:absolute before:inset-x-0 before:-top-1 before:h-px before:bg-border',
+    )
+    const content = (
+      <>
+        {entry.label}
+        {entry.icon !== undefined && <entry.icon aria-hidden="true" size={16} />}
+      </>
+    )
+    if (entry.href !== undefined)
+      return (
+        <AppLink
+          key={entry.id}
+          href={entry.href}
+          className={className}
+          aria-disabled={live ? undefined : true}
+          onClick={close}
+        >
+          {content}
+        </AppLink>
+      )
+    return (
+      <button
+        key={entry.id}
+        type="button"
+        className={className}
+        disabled={!live}
+        onClick={() => {
+          close()
+          entry.run?.()
+        }}
+      >
+        {content}
+      </button>
+    )
+  })
+}
+
+const POPOVER = 'm-0 min-w-40 rounded-inset border-0 bg-popover p-1 text-foreground shadow-overlay'
+
+/**
+ * The right-click menu of a part with no "..." button (a linked card, a tab): the standard items,
+ * after `actions`, in a native popover. No overlay library, so the part keeps its size. It binds
+ * to the element it is drawn in, which carries `data-context-trigger` while the menu is enabled.
+ */
+export function TargetMenu({
+  enabled,
+  actions = [],
+  standard,
+}: {
+  enabled: boolean
+  actions?: readonly Action[] | undefined
+  standard: (host: HTMLElement) => readonly Action[]
+}): ReactElement {
+  const id = useId()
+  const extra = usePopoverContext(id, (popover) => popover.parentElement, enabled, standard)
+  return (
+    <div id={id} popover="auto" data-slot="target-menu" className={POPOVER}>
+      {popoverItems([...actions, ...extra], actions.length, () =>
+        document.getElementById(id)?.hidePopover(),
+      )}
+    </div>
+  )
+}
+
 /**
  * The menu every card frame draws from its `menu` data (`StatCard`, `DataPanel`, `ChartCard`): a
  * button that opens a native popover of actions. No overlay library, so a chartless card keeps its
@@ -48,46 +178,24 @@ export function CardMenu({
   menu,
   label,
   contextMenu = true,
+  standard,
 }: {
   menu: readonly Action[]
   label: string
   contextMenu?: boolean
+  /** The standard items of the card, listed under its actions when a right click opens the menu. */
+  standard?: ((card: HTMLElement) => readonly Action[]) | undefined
 }): ReactElement {
   const id = useId()
   const anchor = `--stat-menu-${identOf(id)}`
   const close = (): void => document.getElementById(id)?.hidePopover()
   const button = useRef<HTMLButtonElement>(null)
-  const enabled = useRef(contextMenu)
-  useEffect(() => {
-    enabled.current = contextMenu
-  })
-  useEffect(() => {
-    const host = button.current?.closest<HTMLElement>(HOST) ?? null
-    const popover = document.getElementById(id)
-    if (host === null || popover === null) return
-    const onToggle = (event: Event): void => {
-      if ((event as ToggleEvent).newState !== 'closed') return
-      host.removeAttribute('data-popup-open')
-      for (const name of PLACEMENT) popover.style.removeProperty(name)
-    }
-    const unbind = bindContextTrigger(
-      host,
-      contextHandlers(() => ({
-        onOpen: (at) => {
-          popover.hidePopover()
-          placeAt(popover, at)
-          host.setAttribute('data-popup-open', '')
-        },
-        disabled: !enabled.current,
-      })),
-    )
-    popover.addEventListener('toggle', onToggle)
-    return () => {
-      unbind()
-      popover.removeEventListener('toggle', onToggle)
-      host.removeAttribute('data-popup-open')
-    }
-  }, [id])
+  const extra = usePopoverContext(
+    id,
+    () => button.current?.closest<HTMLElement>(HOST) ?? null,
+    contextMenu,
+    standard,
+  )
   return (
     <>
       <button
@@ -109,43 +217,12 @@ export function CardMenu({
         id={id}
         popover="auto"
         style={{ positionAnchor: anchor }}
-        className="m-0 min-w-40 rounded-inset border-0 bg-popover p-1 text-foreground shadow-overlay supports-[position-area:bottom]:m-2 supports-[position-area:bottom]:[position-area:bottom_span-left] supports-[position-area:bottom]:[position-try-fallbacks:flip-block]"
+        className={cn(
+          POPOVER,
+          'supports-[position-area:bottom]:m-2 supports-[position-area:bottom]:[position-area:bottom_span-left] supports-[position-area:bottom]:[position-try-fallbacks:flip-block]',
+        )}
       >
-        {menu.map((entry) => {
-          const live = actionEnabled(entry, undefined)
-          const className = cn(ITEM, entry.destructive === true && 'text-bad hover:bg-bad-tint')
-          const content = (
-            <>
-              {entry.label}
-              {entry.icon !== undefined && <entry.icon aria-hidden="true" size={16} />}
-            </>
-          )
-          if (entry.href !== undefined)
-            return (
-              <AppLink
-                key={entry.id}
-                href={entry.href}
-                className={className}
-                aria-disabled={live ? undefined : true}
-              >
-                {content}
-              </AppLink>
-            )
-          return (
-            <button
-              key={entry.id}
-              type="button"
-              className={className}
-              disabled={!live}
-              onClick={() => {
-                close()
-                entry.run?.()
-              }}
-            >
-              {content}
-            </button>
-          )
-        })}
+        {popoverItems([...menu, ...extra], menu.length, close)}
       </div>
     </>
   )

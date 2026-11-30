@@ -3,6 +3,9 @@ import type { MouseEvent, MouseEventHandler, ReactElement, RefObject } from 'rea
 import { scrollParentOf } from '../../common/scroll-parent'
 import { actionMenuItems } from '../../core/action-menu-items'
 import { cn } from '../../core/cn'
+import { ObjectMenu } from '../../core/object-menu'
+import { useStandardActions } from '../../core/use-standard-actions'
+import { elementTarget } from '../../core/standard-actions'
 import { AppLink } from '../../core/link'
 import { page } from '../../core/messages/page'
 import { resolvePhase } from '../../core/phase'
@@ -132,6 +135,7 @@ function Group({
   loading: boolean
 }): ReactElement {
   const labelId = useId()
+  const standard = useStandardActions()
   return (
     <div
       data-slot="inner-nav-group"
@@ -168,19 +172,32 @@ function Group({
             )
           const Icon = item.icon
           return (
-            <li key={item.id} data-slot="inner-nav-item" className="flex shrink-0 items-center">
-              <AppLink
-                {...linkOf(item)}
-                {...(active !== undefined &&
-                  item.id === active && { 'aria-current': 'page' as const })}
-                className={LINK}
-              >
-                {Icon !== undefined && <Icon className="size-icon shrink-0" aria-hidden="true" />}
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                {item.badge !== undefined && <Badge badge={item.badge} />}
-              </AppLink>
-              <ItemMenu item={item} />
-            </li>
+            <ObjectMenu
+              key={item.id}
+              enabled
+              groups={({ host }) => [
+                item.menu ?? [],
+                standard(elementTarget(host.querySelector('a[href]'))),
+              ]}
+            >
+              {(menu) => (
+                <li data-slot="inner-nav-item" {...menu} className="flex shrink-0 items-center">
+                  <AppLink
+                    {...linkOf(item)}
+                    {...(active !== undefined &&
+                      item.id === active && { 'aria-current': 'page' as const })}
+                    className={LINK}
+                  >
+                    {Icon !== undefined && (
+                      <Icon className="size-icon shrink-0" aria-hidden="true" />
+                    )}
+                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                    {item.badge !== undefined && <Badge badge={item.badge} />}
+                  </AppLink>
+                  <ItemMenu item={item} />
+                </li>
+              )}
+            </ObjectMenu>
           )
         })}
       </ul>
@@ -200,6 +217,8 @@ function Group({
  * the page's scroll; a write to a `filter` control does not. Given a `phase` that is loading, the
  * groups keep their labels and each item draws a placeholder row with no link, so the column holds
  * its width and height until the data lands.
+ * Context menu: a right click or a long press on an item lists its `menu`, then Open, Open in new tab
+ * and Copy link.
  *
  * Without `state`, every item carries `href: navTarget(...)` to a child route of the page's layout
  * route: the section is the URL's path, so reload, Back and a copied link keep it, and the router

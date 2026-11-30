@@ -164,8 +164,9 @@ export type KanbanCardProps<C extends string> = {
   /** Entries after the move rows the card always offers, so one entry is enough. */
   menu?: readonly Action[]
   /**
-   * Whether a right click, a long press or Shift+F10 on the card opens the card's menu where the
-   * pointer is, the same entries as its "..." button. Shift+right click keeps the browser's menu.
+   * Whether a right click, a long press or Shift+F10 on the card opens its menu where the pointer
+   * is: the entries of its "..." button, then Open, Open in new tab and Copy link of its `href`.
+   * Shift+right click keeps the browser's menu.
    *
    * @default true
    */

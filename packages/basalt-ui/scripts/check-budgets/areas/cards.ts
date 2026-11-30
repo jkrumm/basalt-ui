@@ -19,13 +19,21 @@ export const rows: readonly RowDef[] = [
     // 14250 -> 15600 (Issue 3295): ~15520 B measured, +~1270 B gz for the shared context-menu trigger (right click, long press, Shift+F10) the card menu now binds.
     // 15600 -> 15800 (Issue 3491): 15718 B measured; the card menu draws the one `Action` (icon, destructive ink, enabled and loading read through `actionEnabled`).
     // 15800 -> 17800 (Issue 3650): 17634 B measured; the one frame head (badge, subtitle facts, actions with a toggle and a check menu) and the footer that takes a status line.
-    ceiling: 17800,
+    // 17800 -> 19400 (Issue 3649): 19276 B measured; a linked card with no "..." menu opens the standard items.
+    ceiling: 19400,
     measure: () => measureSource(reExportNamed('cards/stat-card', ['StatCard'])),
   },
 ]
 
 export const raises: Raises = {
   'cards-stat-card': [
+    {
+      from: 17800,
+      to: 19400,
+      consumer:
+        "plan row rc-context-menus (Issue 3649, the owner's voice note of 2026-11-29): right-click, long press and the menu key open our menu on every object of the app, with its actions and the standard items built by one helper",
+      repo: 'basalt-ui',
+    },
     {
       from: 15800,
       to: 17800,

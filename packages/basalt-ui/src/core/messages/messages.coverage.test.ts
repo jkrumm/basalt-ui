@@ -23,6 +23,7 @@ const AREAS = [
   'filters',
   'table',
   'live',
+  'menu',
   'charts',
   'ai',
   'page',

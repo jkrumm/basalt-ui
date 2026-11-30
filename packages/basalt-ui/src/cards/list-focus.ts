@@ -13,6 +13,7 @@ import {
   isSeriesLink,
   markedRow,
 } from '../core/list-link'
+import { isMenuKey } from '../core/menu-key'
 import type { FocusLink, IdLink, ItemsLink, MarkedItem, SeriesLink } from '../core/list-link'
 import type { FocusEvent, KeyboardEvent, LiHTMLAttributes, PointerEvent } from 'react'
 
@@ -241,6 +242,22 @@ export function linkedRow(
 }
 
 /**
+ * The menu key on a list that is one tab stop belongs to the row its cursor is on: the key is sent
+ * on to that row, where the row's menu answers it.
+ */
+function forwardMenuKey(event: KeyboardEvent<HTMLUListElement>, at: number | null): boolean {
+  if (!isMenuKey(event) || at === null) return false
+  // By place, never by the focus's mark: rows of one series are all marked, and the key is the
+  // cursor row's. Only a row with a menu takes it; with any other the browser's menu opens.
+  const row = event.currentTarget.querySelectorAll(':scope > li')[at]
+  if (row?.hasAttribute('data-context-trigger') !== true) return false
+  event.preventDefault()
+  const { key, shiftKey } = event
+  row.dispatchEvent(new globalThis.KeyboardEvent('keydown', { key, shiftKey, bubbles: true }))
+  return true
+}
+
+/**
  * The list's own keys over a linked list: one tab stop whose arrows, Home and End step a row cursor
  * of its own (the chart's items are another grain) and enter that row; Escape, a blur out and a
  * mouse leaving clear.
@@ -262,7 +279,7 @@ export function linkedList(
   return {
     tabIndex: 0,
     onKeyDown: (event) => {
-      if (event.target !== event.currentTarget) return
+      if (event.target !== event.currentTarget || forwardMenuKey(event, at)) return
       const next = stepRow(event.key, at, link.items.length)
       if (next === undefined) return
       event.preventDefault()
@@ -273,6 +290,8 @@ export function linkedList(
     onBlur: (event) => {
       const to = event.relatedTarget
       if (to instanceof Node && event.currentTarget.contains(to)) return
+      // The cursor row's menu takes focus into its popup; the cursor stays for when it comes back.
+      if (event.currentTarget.querySelector(':scope > li[data-popup-open]') !== null) return
       clear()
     },
     onPointerLeave: (event) => {

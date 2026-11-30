@@ -31,6 +31,7 @@ table keeps its rows at 390 px, and its caller passes `bodySize.cardHeight` as t
 loading frame runs one 74 px row per row. A table body with `height="fill"`
 takes the box's height and scrolls inside it, so a chart focus brings its joined row into view. The
 box clips with `overflow: clip`, never `hidden`, so a table head that sticks to the page keeps sticking.
+Context menu: with a `menu`, a right click, a long press or Shift+F10 on the card lists it.
 
 ## Signature
 

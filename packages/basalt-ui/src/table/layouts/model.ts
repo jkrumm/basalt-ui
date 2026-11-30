@@ -39,6 +39,15 @@ export function textOf<T>(
   return shownText(spec, row, model.format, model.now)
 }
 
+/** Where one record lives: the link of its identity column, when it has one. */
+export function addressOf<T>(
+  model: Pick<TableModel<T>, 'specs' | 'plan'>,
+  row: T,
+): { column: string | undefined; href: ReturnType<NonNullable<KindSpec<T>['address']>> } {
+  const spec = placedColumns(model).find((placed) => placed.identity)?.spec
+  return { column: spec?.id, href: spec?.address?.(row) }
+}
+
 /** The header a card value names its column by; a gallery fact drawn by its cell keeps the unit there. */
 const labelOf = <T>(spec: KindSpec<T>): string => spec.header
 

@@ -20,6 +20,8 @@ of two or more actions (a single action is a plain button elsewhere). A section 
 the page's scroll; a write to a `filter` control does not. Given a `phase` that is loading, the
 groups keep their labels and each item draws a placeholder row with no link, so the column holds
 its width and height until the data lands.
+Context menu: a right click or a long press on an item lists its `menu`, then Open, Open in new tab
+and Copy link.
 
 ## Signature
 

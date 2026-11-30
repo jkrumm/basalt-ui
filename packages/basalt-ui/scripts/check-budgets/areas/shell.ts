@@ -86,7 +86,8 @@ export const rows: readonly RowDef[] = [
     // 188800 -> 189300 (Issue 3486): 189102 B measured; the drag auto-scroll loop every drag engine registration starts, which the shell's Favorites list reaches.
     // 189300 -> 190900 (Issue 3491): 190651 B measured; the live row actions in the palette and the shortcut list, the palette's exclusive hotkey scope and per-platform key glyphs.
     // 190900 -> 193300 (Issue 3616): 192839 B measured on the declared @tanstack/react-hotkeys 0.27.4; the section column with its typed footer, the top layout's nav row and tools, and the crumb's built path for a route-target parent.
-    ceiling: 193300,
+    // 193300 -> 201200 (Issue 3649): 201070 B measured; nav items, favorites and the header kebab open a menu, its popup a lazy chunk this row counts.
+    ceiling: 201200,
     measure: () => measureSource(reExportAll({ shell: 'shell/index' })),
   },
   {
@@ -130,6 +131,13 @@ export const raises: Raises = {
     },
   ],
   'shell-subpath': [
+    {
+      from: 193300,
+      to: 201200,
+      consumer:
+        "plan row rc-context-menus (Issue 3649, the owner's voice note of 2026-11-29): right-click, long press and the menu key open our menu on every object of the app, with its actions and the standard items built by one helper",
+      repo: 'basalt-ui',
+    },
     {
       from: 190900,
       to: 193300,

@@ -1,6 +1,9 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
+import { TargetMenu } from '../core/card-menu'
+import { useStandardActions } from '../core/use-standard-actions'
+import { elementTarget } from '../core/standard-actions'
 import type { Tone, LinkHref } from '../core/ports'
 import { Lozenge } from '../ui/badge'
 import { Card } from '../ui/card'
@@ -64,6 +67,7 @@ export type RelationshipCardProps = RelationshipBase &
  * link over the whole card to the record. In a section of related records the cards lay out on
  * `CardGrid`. The link is a plain `href`, so a click opens the record in the surface the app's peek
  * gives it and a middle click or a copy still has an address.
+ * Context menu: a right click or a long press lists Open, Open in new tab and Copy link.
  *
  * @useWhen a record page lists the records it is linked to (suppliers, signers, people who know this one) and each needs a face, how it relates and a few figures
  * @neverWhen the linked records are compared by columns (use a table) or are only names (use EntityChip)
@@ -89,8 +93,15 @@ export function RelationshipCard({
   relation,
   strength,
 }: RelationshipCardProps): ReactElement {
+  const standard = useStandardActions()
   return (
-    <div data-slot="relationship-card" className="flex min-w-0 flex-col">
+    <div data-slot="relationship-card" data-context-trigger="" className="flex min-w-0 flex-col">
+      <TargetMenu
+        enabled
+        standard={(host) =>
+          standard(elementTarget(host.querySelector('[data-slot="relationship-link"]')))
+        }
+      />
       <Card className="grow group/relation relative gap-3 transition-colors focus-within:bg-accent hover:bg-accent motion-reduce:transition-none">
         <AppLink
           data-slot="relationship-link"

@@ -10,6 +10,10 @@ import type { ComponentType, FocusEvent, KeyboardEvent, ReactElement, ReactNode 
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
 import { lists } from '../core/messages/lists'
+import { ObjectMenu } from '../core/object-menu'
+import { useStandardActions } from '../core/use-standard-actions'
+import type { ObjectMenuTrigger } from '../core/object-menu'
+import { bindActions, elementTarget } from '../core/standard-actions'
 import { useMessages } from '../core/messages/use-messages'
 import type { FrameState } from '../core/phase'
 import { useIntl } from '../core/provider-props'
@@ -156,7 +160,8 @@ function MailRow({
   onToggle,
   onStar,
   actions,
-}: RowProps): ReactElement {
+  menu,
+}: RowProps & { menu: ObjectMenuTrigger }): ReactElement {
   const t = useMessages(lists)
   const unread = item.unread === true
   const starred = item.starred === true
@@ -169,8 +174,9 @@ function MailRow({
       data-unread={unread ? '' : undefined}
       data-current={current ? '' : undefined}
       data-checked={checked ? '' : undefined}
+      {...menu}
       className={cn(
-        'group/row relative flex gap-3 border-b border-border px-4 py-3 transition-colors duration-fast motion-reduce:transition-none',
+        'group/row relative flex gap-3 border-b border-border px-4 py-3 transition-colors duration-fast data-popup-open:bg-accent motion-reduce:transition-none',
         'hover:bg-accent/60 data-checked:bg-accent/60 data-current:bg-accent',
         item.entity === undefined ? 'h-20' : 'h-28',
       )}
@@ -356,6 +362,7 @@ function MailSkeleton(): ReactElement {
  * thousands mounts a screenful. ArrowUp, ArrowDown, Home and End move between rows; `x` selects
  * the focused one. The list fills its parent's height and scrolls itself: place it in a bounded
  * pane (`SplitPage scroll="panes"`).
+ * Context menu: a right click or a long press on a row lists its `actions`, then Open.
  *
  * @useWhen a list of conversations or notifications read newest first, opened into a reader beside it (a mailbox, an inbox, a support queue)
  * @neverWhen the rows are compared by columns (use DataTable), or a feed of events that are not opened (use EventList)
@@ -391,6 +398,7 @@ export function MailList({
 }: MailListProps): ReactElement {
   const f = useFormat()
   const t = useMessages(lists)
+  const standard = useStandardActions()
   const periodLabel = usePeriodLabel()
   const { timeZone } = useIntl()
   const labelId = useId()
@@ -522,16 +530,27 @@ export function MailList({
                     )
                   }
                   return (
-                    <MailRow
-                      item={e.item}
-                      current={open === e.item.id}
-                      checked={picked.has(e.item.id)}
-                      time={stamp(e.item.at)}
-                      onOpen={onOpen}
-                      onToggle={toggle}
-                      onStar={onStar}
-                      actions={actions}
-                    />
+                    <ObjectMenu
+                      enabled
+                      groups={({ host }) => [
+                        bindActions<MailItem>(actions, e.item),
+                        standard(elementTarget(host.querySelector('[data-mail-open]'))),
+                      ]}
+                    >
+                      {(menu) => (
+                        <MailRow
+                          menu={menu}
+                          item={e.item}
+                          current={open === e.item.id}
+                          checked={picked.has(e.item.id)}
+                          time={stamp(e.item.at)}
+                          onOpen={onOpen}
+                          onToggle={toggle}
+                          onStar={onStar}
+                          actions={actions}
+                        />
+                      )}
+                    </ObjectMenu>
                   )
                 }}
               </List>
