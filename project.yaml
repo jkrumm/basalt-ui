@@ -19,7 +19,7 @@ signals:
     author: jkrumm
     since: 2026-11-29
 # 30m: a lead's check takes one slot, for the unit tests the branch reaches (p90 8 min over 48 h on 2026-11-30). A whole
-# `make check` is no lead step and can pass it: its quality matrix takes over 30 min under load (CI runs it as eight shards).
+# `make check` is no lead step and can pass it: its quality matrix takes over 30 min under load (CI runs it as four jobs, three cells at once).
 slots: { run: 30m }
 # The layout suite is a Chrome tree. Its context-per-test close keeps one run near 2.5 GB resident, under the 3 GiB
 # reservation below. A row that adds browser work files itself `lane: browser`; admission reserves `memory` per
