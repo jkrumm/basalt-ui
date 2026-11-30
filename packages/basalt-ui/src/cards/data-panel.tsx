@@ -187,7 +187,7 @@ function useWholeRows(
       // A row's place in the box is its place in the table's own scroll: a focus that scrolls the table to a row must not move where the rows end.
       const scroller = box.querySelector('[data-slot="table-scroller"]')
       const top = box.getBoundingClientRect().top - (scroller?.scrollTop ?? 0)
-      // A table that pages itself shows its page whole: the box ends under its pager, which a cut at the rows would hide,
+      // A table that pages itself (pages or Load more) shows what it loaded whole: the box ends under its pager, which a cut at the rows would hide,
       // with ring room under its lowest control, so a focused page button is not clipped by the box.
       const pager = box.querySelector('[data-slot="table-pager"]')
       if (pager !== null) {
@@ -305,7 +305,9 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
  * as `rows: N + 1`, and the desktop box holds the head row and all N with no blank row; a table with
  * fewer rows than that takes the height of its rows once measured (the desktop box keeps the declared
  * height until then), so no blank row is left under the last, or the whole stretched box when a grid row grew the panel; a table
- * with more rows than the box shows whole rows, cut after the last that fits. Where the table folds to phone
+ * with more rows than the box shows whole rows, cut after the last that fits. A table with its own pager is
+ * never cut: the box shows its whole page and ends under the pager, so `bodySize` does not bound it (a page
+ * size of 50 is 50 rows tall, and a Load more table grows with each batch). Where the table folds to phone
  * cards the rows are taller than a table row (66 px, 74 px with a Details door), so the box is as tall as
  * the N data rows and a shorter list ends at its last row: every row is whole at 390 px. A loading
  * frame has no cards to measure: until a list has been measured it gives each data row one row (74 px, or `bodySize.cardHeight`),
