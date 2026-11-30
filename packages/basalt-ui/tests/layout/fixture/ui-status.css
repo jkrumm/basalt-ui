@@ -9,3 +9,4 @@
 @source '../../../src/ui/alert.tsx';
 @source '../../../src/ui/progress.tsx';
 @source '../../../src/ui/meter.tsx';
+@source '../../../src/core/{frame-head,frame-regions,frame-figure,card-info}.tsx';

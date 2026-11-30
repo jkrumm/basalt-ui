@@ -6,4 +6,5 @@
 @source './mail-list-fixture.tsx';
 @source '../../../src/ui';
 @source '../../../src/cards';
+@source '../../../src/core/{frame-head,frame-regions,frame-figure,card-info}.tsx';
 @source '../../../src/table/parts';

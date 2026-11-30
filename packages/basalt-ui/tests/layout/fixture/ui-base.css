@@ -9,3 +9,4 @@
 @source '../../../src/ui/separator.tsx';
 @source '../../../src/ui/kbd.tsx';
 @source '../../../src/ui/scroll-area.tsx';
+@source '../../../src/core/{frame-head,frame-regions,frame-figure,card-info}.tsx';
