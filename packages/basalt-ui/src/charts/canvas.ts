@@ -23,7 +23,7 @@ import type { ResolvedTokens } from '../core/resolved-tokens'
 
 /**
  * Above this many one-node marks a chart paints them on a canvas (`renderer: 'auto'`). Measured on
- * the perf lane (`tests/quality/perf/chart-frames.test.ts`, the numbers in `cartesian-chart-guide.md`).
+ * the perf lane (`tests/quality/frames/chart-frames.test.ts`, the numbers in `cartesian-chart-guide.md`).
  */
 export const CANVAS_FROM = 2000
 
