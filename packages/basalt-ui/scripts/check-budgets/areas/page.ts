@@ -45,13 +45,21 @@ export const rows: readonly RowDef[] = [
     // 149600 -> 150500 (Issue 3491): 150275 B measured; inner-nav menus draw the one `Action` through the shared menu rows (`core/action-menu-items`).
     // 150500 -> 157700 (Issue 3649): 157505 B measured; the inner nav and the tab bar open a menu, its popup a lazy chunk this row counts.
     // 157700 -> 159300 (Issue 3745): 159209 B measured; the search field key hint and attached button, `controlProperty`, and the leave guard chained per panel with its confirm.
-    ceiling: 159300,
+    // 159300 -> 159900 (Issue 3760): 159790 B measured; PropertyList reads a typed number as the locale writes it, and filter text takes the provider's format.
+    ceiling: 159900,
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]
 
 export const raises: Raises = {
   'page-subpath': [
+    {
+      from: 159300,
+      to: 159900,
+      consumer:
+        "plan row rc-locale (Issue 3760, the owner's note of 2026-11-30 that many apps need German, Spanish and Chinese): every figure, parser and sort follows the provider's locale",
+      repo: 'basalt-ui',
+    },
     {
       from: 157700,
       to: 159300,
