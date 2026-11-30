@@ -564,7 +564,6 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
       const item = index.byId.get(id)
       if (item === undefined || !index.lazy.has(id) || loading.has(id) || failed.current.has(id))
         continue
-      // oxlint-disable-next-line react/set-state-in-effect -- the fetch is the outside system this effect starts; the loading row is its state
       setLoading((old) => new Set(old).add(id))
       void loadChildren(item)
         .then(
