@@ -164,8 +164,9 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 
 # The unit tests the branch's changes reach (scripts/unit-select.ts): bun's module graph through `bun test --changed`
 # plus the always-on set of tests that read files. A pull request's CI run runs the same selection; master's CI run and `make check` run the whole suite. Its slot is `unit-fast`, not
-# `unit`: project.yaml lets the `unit` step run on the step host, whose copy of the tree has no git diff of the working
-# tree, so `--changed` would see no change there and skip tests; `unit-fast` is declared nowhere and runs on the mini.
+# `unit`: its runs are shorter and smaller than the suite's, and the factory learns both by name. The files are picked
+# in front of the slot (`--pick`), on the lead's working tree, as `layout-fast` does, and the run takes the list: the step
+# may run on the step host (project.yaml `steps.unit-fast`), whose copy is a commit of that tree.
 # The scheduler's ceiling is 1792 MiB, not the step's 2048 MiB peak budget: the estimates it sums sit under the measured
 # RSS of parallel chunks, so the same budget is kept with ~12% headroom for that overshoot. On the mini no grant is set, so
 # the run is serial and the ceiling never applies: its peak is the largest single process. That was gen-ui.test.ts at
@@ -173,7 +174,8 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 # The largest process now is gen-llms.test.ts at 1.75 GiB.
 UNIT_FAST_PEAK_MIB = 1792
 test-fast: ## Run only the unit tests the branch's changes reach (BASE=<ref>, default origin/master)
-	@$(call slot,unit-fast) env UNIT_PEAK_MIB=$(UNIT_FAST_PEAK_MIB) bun scripts/unit-test.ts --changed --base $(or $(BASE),origin/master)
+	@set -f; pick="$$(bun scripts/unit-test.ts --changed --base $(or $(BASE),origin/master) --pick)" || exit $$?; \
+	$(call slot,unit-fast) env UNIT_PEAK_MIB=$(UNIT_FAST_PEAK_MIB) bun scripts/unit-test.ts $$pick
 
 build: ## Build the published package (dist-first tsup + declarations)
 	@cd packages/basalt-ui && bun run build
@@ -204,8 +206,12 @@ QUALITY_MATRIX ?= sampled
 BASALT_MATRIX_SHARD ?=
 BASALT_MATRIX_ROUTES ?=
 # BASALT_MATRIX_CONCURRENCY=<n> runs n cells at once (CI: 3); unset, one at a time, which is what the mini's memory budget counts.
+# On the factory's step host (project.yaml `steps.quality-matrix`) the step sizes itself from its grant, as the unit suite
+# does: CI's 3 when it has 3 cores and 2560 MiB (measured there 2026-11-30: whole and sampled 85 min one at a time, 31 min
+# and a 2055 MiB peak at 3). The cells are the same either way.
+MATRIX_GRANT = c="$(BASALT_MATRIX_CONCURRENCY)"; if [ -z "$$c" ] && [ "$${FACTORY_STEP_CORES:-0}" -ge 3 ] && [ "$${FACTORY_STEP_MEM_MIB:-0}" -ge 2560 ]; then c=3; fi
 quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-matrix [QUALITY_MATRIX=sampled|full] [BASALT_MATRIX_SHARD=<i>/<n>]
-	@$(call slot,quality-matrix) sh -c 'BASALT_MATRIX=$(QUALITY_MATRIX) BASALT_MATRIX_SHARD=$(BASALT_MATRIX_SHARD) BASALT_MATRIX_ROUTES=$(BASALT_MATRIX_ROUTES) BASALT_MATRIX_CONCURRENCY=$(BASALT_MATRIX_CONCURRENCY) bun --config=./packages/basalt-ui/tests/quality/matrix/bunfig.toml test --timeout 180000 $(if $(BASALT_MATRIX_CONCURRENCY),--max-concurrency=$(BASALT_MATRIX_CONCURRENCY),) $(bail) packages/basalt-ui/tests/quality/matrix'
+	@$(call slot,quality-matrix) sh -c '$(MATRIX_GRANT); BASALT_MATRIX=$(QUALITY_MATRIX) BASALT_MATRIX_SHARD=$(BASALT_MATRIX_SHARD) BASALT_MATRIX_ROUTES=$(BASALT_MATRIX_ROUTES) BASALT_MATRIX_CONCURRENCY=$$c bun --config=./packages/basalt-ui/tests/quality/matrix/bunfig.toml test --timeout 180000 $${c:+--max-concurrency=$$c} $(bail) packages/basalt-ui/tests/quality/matrix'
 
 # The sampled matrix is 426 cells (2026-11-22: 55 routes at two cells, 158 pages at two hover cells) and 4.8 s a cell under
 # host load (measured 2026-11-21: 318 cells in 1515 s), so over 30 minutes whole. Master's CI run runs it whole as four
@@ -216,7 +222,10 @@ quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-
 # on the built package; scripts/measure.ts measures each page in the headless shell and scripts/matrix.ts judges the run
 # against docs/v3/verdicts/astro-matrix.json, which holds verdicts and byte budgets, never a measured size: a part that
 # was static-clean and is not, a page past its budget or a page without an island that loads a script fails. The whole
-# measured run is apps/playground-astro/.astro-matrix/matrix.md (CI keeps it as an artifact). UPDATE=1 records new parts
+# measured run is apps/playground-astro/.astro-matrix/matrix.md (CI keeps it as an artifact). Both builds run first; the
+# measure, the check and the site pages share one slot, because the check reads what the measure wrote and the step
+# host (project.yaml `steps.astro-matrix`) sends no file back: a green run there leaves no .astro-matrix here (a red one
+# runs again on the mini and leaves it). UPDATE=1 writes the committed record, so it stays on the mini. UPDATE=1 records new parts
 # and flipped verdicts and raises every budget the run exceeds, which needs REASON="<why>"; a size inside its budget
 # never rewrites the record.
 # `astro-matrix` builds the package first; `check` has built it already and runs `astro-matrix-run`.
@@ -230,10 +239,8 @@ ASTRO_PARTS ?=
 REASON ?=
 astro-matrix-run:
 	@bun --filter @basalt-ui/playground-astro build
-	@$(call slot,astro-matrix) bun apps/playground-astro/scripts/measure.ts $(if $(ASTRO_PARTS),--parts $(ASTRO_PARTS))
-	@bun apps/playground-astro/scripts/matrix.ts $(if $(filter 1,$(UPDATE)),--update $(if $(REASON),--reason "$(REASON)"))
 	@bun --filter @basalt-ui/playground-astro build:site
-	@$(call slot,astro-matrix) bun apps/playground-astro/scripts/site-pages.ts
+	@$(if $(filter 1,$(UPDATE)),FACTORY_SLOT_REMOTE=0 MATRIX_REASON="$(REASON)") $(call slot,astro-matrix) sh -c 'bun apps/playground-astro/scripts/measure.ts $(if $(ASTRO_PARTS),--parts $(ASTRO_PARTS)) && bun apps/playground-astro/scripts/matrix.ts $(if $(filter 1,$(UPDATE)),--update $(if $(REASON),--reason "$$MATRIX_REASON")) && bun apps/playground-astro/scripts/site-pages.ts'
 
 # Design-parity board (scripts/evidence/compare.ts): crops each mapped playground pattern beside the local
 # Keel reference (.design-parity/keel/) into .design-parity/<LABEL>/ unless OUT is given. Images and board.html

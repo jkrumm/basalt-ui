@@ -139,6 +139,29 @@ export function selectUnit({ changed, tests, read }: SelectInput): UnitSelection
   }
 }
 
+/** A `--changed` run as decided before it: the merge base and the files that run whole. */
+export interface UnitPick {
+  mergeBase: string
+  always: readonly string[]
+}
+
+const SINCE = '--since'
+
+/** The arguments that carry a pick to `scripts/unit-test.ts`; none for the whole suite. */
+export function pickArgs(pick: UnitPick | null): string[] {
+  return pick ? [SINCE, pick.mergeBase, ...pick.always] : []
+}
+
+/** The pick `pickArgs` wrote, read back: `--since <sha>` and every following word up to the next flag. */
+export function parsePick(argv: readonly string[]): UnitPick | null {
+  const flag = argv.indexOf(SINCE)
+  if (flag === -1) return null
+  const [mergeBase, ...rest] = argv.slice(flag + 1)
+  if (!mergeBase || mergeBase.startsWith('--')) throw new Error(`${SINCE} needs a commit`)
+  const next = rest.findIndex((word) => word.startsWith('--'))
+  return { mergeBase, always: next === -1 ? rest : rest.slice(0, next) }
+}
+
 // ── CLI ───────────────────────────────────────────────────────────────────────────────────────────
 
 function git(args: string[]): string | null {

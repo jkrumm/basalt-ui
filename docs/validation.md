@@ -49,15 +49,34 @@ files first, so a fix that is not whole fails in seconds instead of at the late 
 run forgets. CI runs its own steps, never
 passes `--bail`: within a job it reports every failure, and a master or dispatch run reports every job's, while a pull-request run cancels its other jobs at the first red one, so its list may be incomplete. A passing run runs the same files either way.
 
-The step may run off the mini (`project.yaml` `steps.unit`): the factory's step host builds `tools/step-image/Dockerfile`
-(Ubuntu 24.04, bun, the `.nvmrc` Node, jq, Chrome) and runs `make test` in it with the build output carried in. The host
-reuses its worktree and keeps the gitignored files of the tree before, so the playground's route tests write `routeTree.gen.ts` on every
+## Steps off the mini
+
+Five steps may run off the mini (`project.yaml` `steps`, each a Makefile `$(call slot,<name>)`): the factory's step host builds `tools/step-image/Dockerfile`
+(Ubuntu 24.04, bun, the `.nvmrc` Node, jq, Chrome, `playwright-core`'s chromium-headless-shell, DejaVu as the fallback
+face, as on ubuntu-latest) and runs the step's command in it with its `carry` paths brought along. The make recipe's other
+lines (builds, `browser-shell`, the test picks) run on the caller's host, and the host sends no file back.
+
+| Step             | Make target                        | In front of the slot                              | In the slot                                                                        |
+| ---------------- | ---------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `unit`           | `test`                             |                                                   | the whole unit suite                                                               |
+| `unit-fast`      | `test-fast`                        | the pick (`unit-test.ts --changed --pick`)        | the picked run, `bun test --changed=<merge base sha>` for the rest                 |
+| `layout-fast`    | `layout-fast`                      | the pick (`layout-select.ts`), failed files first | the picked files and the harness                                                   |
+| `quality-matrix` | `quality-matrix`                   |                                                   | the matrix; three cells at once when the grant has 3 cores and 2560 MiB            |
+| `astro-matrix`   | `astro-matrix`, `astro-matrix-run` | both Astro builds                                 | measure, judge, site pages (`UPDATE=1` writes the record, so it stays on the mini) |
+
+A green run on the step host leaves no `.astro-matrix/` or failed-test memory in the caller's checkout; a red there runs
+again on the mini, which leaves both. `quality-matrix` reads each app's `.basalt/sources.css` (gitignored, written by the
+app's build), so it is carried. Measured there 2026-11-30: the whole layout suite 53 min, the whole sampled quality
+matrix 31 min at three cells (2055 MiB peak), the Astro matrix 8 min. A whole quality matrix or layout suite passes the
+30-minute slot limit (`slots.run`) on either host: no lead runs one.
+
+The host reuses its worktree, so the playground's route tests write `routeTree.gen.ts` on every
 run and never trust the one they find. A red run there with no test names is reproduced from the host's copy (`~/factory-steps/basalt-ui/<slot>`: the
-failed process's files are in its `node_modules/.cache/unit-test-failed.json`). There the
+failed process's files are in its `node_modules/.cache/unit-test-failed.json`). For the unit steps the
 host grants cores and memory (`FACTORY_STEP_CORES`, `FACTORY_STEP_MEM_MIB`) and `scripts/unit-test.ts` runs up to
 `min(cores, memory / 1 GiB, 6)` processes at once, while the sum of their estimated peaks (`HEAVY_MIB`, measured per file) stays under 2 GiB, the step's peak budget (`UNIT_PEAK_MIB` overrides; the CI job sets 16384) (`scripts/unit-parallelism.ts`); unset, as on the mini and a bare `make test`, it
 stays serial; the CI unit job sets 4 cores and 16 GiB and runs at width 4. Peak measured serially 2026-11-21: 1.78 GiB for the largest process (gen-llms); since 2026-11-22 `gen-llms` reads its signatures, option types and glossary from one shared TypeScript program (`packages/basalt-ui/scripts/llms-signatures.ts`; the program alone went from 1.5 to 0.95 GiB and 7 to 3 s with `llms.txt` byte-identical, and the `gen-llms.test.ts` process peaked at 1.4 GiB then; measured again 2026-11-29 it holds 1.6 to 1.75 GiB, the `HEAVY_MIB` value of 1750 MiB), a process `bun run build`, `pack-test` and the doc-drift gate each start; six in parallel measured 3.9 GiB (2026-11-17), which the budget now bounds. Every process runs with `--timeout 30000`, because a host 1.7x slower under parallel load took 5 to 8 s
-for tests that take under 3 s on the mini. `FACTORY_SLOT_HOST=vps make test` pins one run there.
+for tests that take under 3 s on the mini. `FACTORY_SLOT_HOST=vps make <target>` pins one run there, `FACTORY_SLOT_REMOTE=0` keeps one on the mini.
 
 ## What a CI run runs (`.github/workflows/ci.yml`, `scripts/ci-plan.ts`)
 
@@ -89,8 +108,10 @@ its file name or its last two folders (`fixtures/hook`, `src/cli`), `SLOW` ones 
 runs the whole suite. The price is stated in the script: a test that covers code the branch did not touch fails in master's full CI run,
 not here. A pull request's CI run runs the same `--changed` selection; only master's CI run and `make check` run the whole suite (`scripts/unit-test.ts`, `make test`), and the release gate demands that full run on the head it releases. Measured
 2026-11-18 on the mini under load: the always-on set is 97 files, about 104 s of the ~330 s the 200 files outside `src/`
-and `apps/` cost, against a whole suite of 412 s. `test-fast` takes the slot `unit-fast`, never `unit`: `project.yaml` may place
-`unit` on the step host, whose copy of the tree has no working-tree diff, and `--changed` would see no change there.
+and `apps/` cost, against a whole suite of 412 s. `test-fast` takes the slot `unit-fast`, never `unit`: the factory learns
+a step's time and peak by name. It picks in front of the slot, on the working tree, and the run takes the merge base sha
+and the always-on files, so it picks the same tests on the step host (§ Steps off the mini), whose copy is a commit of
+that tree (2026-11-30: the same files per process on both).
 
 ## Memory ceiling of a test process
 
