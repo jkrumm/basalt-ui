@@ -238,15 +238,6 @@
         "before": "'logs:filter': { title: 'Filter', as: 'sheet', render }\n'order:new': { title: 'New order', size: 'split', render }",
         "after": "'logs:filter': { title: 'Filter', present: 'sheet', render }\n'order:new': { title: 'New order', split: true, render }"
       }
-    },
-    {
-      "id": "page-aside-mobile",
-      "since": "next",
-      "kind": "removed-prop",
-      "from": "basalt-ui/page#PageAside.mobile",
-      "profiles": ["parts", "app"],
-      "manual": true,
-      "note": "delete it: no code read it, and a phone always gets the sheet"
     }
   ],
   "tokens": {
