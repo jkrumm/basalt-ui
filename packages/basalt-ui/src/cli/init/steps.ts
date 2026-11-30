@@ -219,6 +219,18 @@ const SCAFFOLD_DEPS: Readonly<Partial<Record<Profile, Readonly<Record<string, st
   app: { 'lucide-react': '^1.74.0' },
 }
 
+/**
+ * The TypeScript a new `app` gets: the package's own native pin. Only the `app` profile writes a whole
+ * app, and never the `site` one, whose `astro check` needs the compiler API TypeScript 7 lacks.
+ */
+function scaffoldTypescript(own: PackageJson | null): string {
+  const pin = /^npm:typescript@(\d+\.\d+\.\d+)$/.exec(
+    own?.devDependencies?.['@typescript/native'] ?? '',
+  )?.[1]
+  if (pin === undefined) throw new Error('basalt-ui/package.json pins @typescript/native nowhere')
+  return pin
+}
+
 /** What `init` installs: runtime peers into `dependencies`, the lint and build tools into `devDependencies`. */
 export type PeerPlan = {
   runtime: Record<string, string>
@@ -261,6 +273,7 @@ export function peerPlan(pkgRoot: string, profile: Profile, oxfmt: boolean): Pee
   }
   if (oxfmt) dev['oxfmt'] = spec('oxfmt')
   for (const name of BUILD_PEERS[profile]) dev[name] = spec(name)
+  if (profile === 'app') dev['typescript'] = scaffoldTypescript(own)
   const scaffold = SCAFFOLD_DEPS[profile] ?? {}
   Object.assign(ranges, scaffold)
   const runtime = {
@@ -277,13 +290,21 @@ export const installCommand = (root: string, specs: string[], dev = true): strin
 export function installPeers(ctx: Ctx): void {
   const plan = peerPlan(ctx.pkgRoot, ctx.args.profile, !formatsWithPrettier(ctx.root))
   const own = readPackage(ctx.root)
-  const have = { ...own?.dependencies, ...own?.devDependencies }
+  const base = isSiblingApp(ctx.root) ? findRepoRoot(ctx.root) : ctx.root
+  // A sibling install adds at the repo root, so a TypeScript declared there is the app's too.
+  const rootTs = readPackage(base)?.devDependencies?.['typescript']
+  const have: Record<string, string> = {
+    ...(rootTs === undefined ? {} : { typescript: rootTs }),
+    ...own?.dependencies,
+    ...own?.devDependencies,
+  }
   // Installed only where no declared version (or range floor) meets the range; a scaffold dependency
-  // is the app's own and kept, and so is a ranged peer whose declaration names no version (a tag).
+  // and TypeScript are the app's own and kept at any declared version, and so is a ranged peer whose
+  // declaration names no version (a tag).
   const met = (name: string, spec: string): boolean => {
     const declared = have[name]
     if (declared === undefined) return false
-    if (name in (SCAFFOLD_DEPS[ctx.args.profile] ?? {})) return true
+    if (name === 'typescript' || name in (SCAFFOLD_DEPS[ctx.args.profile] ?? {})) return true
     const version = /^[~^]?(\d+\.\d+\.\d+)$/.exec(declared)?.[1]
     if (version === undefined) return !/^\d+\.\d+\.\d+$/.test(spec)
     return satisfiesRange(version, plan.ranges[name] ?? spec)
@@ -292,7 +313,6 @@ export function installPeers(ctx: Ctx): void {
     Object.entries(group)
       .filter(([name, spec]) => !met(name, spec))
       .map(([name, spec]) => `${name}@${spec}`)
-  const base = isSiblingApp(ctx.root) ? findRepoRoot(ctx.root) : ctx.root
   const runtime = missing(plan.runtime)
   const dev = missing(plan.dev)
   for (const spec of [...runtime, ...dev]) {

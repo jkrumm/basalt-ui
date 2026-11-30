@@ -547,6 +547,24 @@ describe('init: the budget, the install and the seeds', () => {
     expect(kept.commands.flat().join(' ')).not.toContain('lucide-react')
   })
 
+  it('gives a new app TypeScript 7, keeps a declared one, and leaves the other profiles alone', async () => {
+    const native = /@7\.\d+\.\d+$/
+    expect(peerPlan(packageRoot(), 'app', false).dev['typescript']).toMatch(/^7\.\d+\.\d+$/)
+    const { commands } = await runInit(['--profile', 'app', '--root', 'src'], repo())
+    expect(commands.flat().find((s) => s.startsWith('typescript@'))).toMatch(native)
+    for (const profile of PROFILES.filter((p) => p !== 'app')) {
+      expect(peerPlan(packageRoot(), profile, false).dev, profile).not.toHaveProperty('typescript')
+    }
+    const declared = repo()
+    put(
+      declared,
+      'package.json',
+      JSON.stringify({ name: 'fixture', devDependencies: { typescript: '~5.9.3' } }),
+    )
+    const kept = await runInit(['--profile', 'app', '--root', 'src'], declared)
+    expect(kept.commands.flat().join(' ')).not.toContain('typescript@')
+  })
+
   it('--no-install runs no command and prints it', async () => {
     const dir = repo()
     const { code, commands, log } = await runInit(['--profile', 'tokens', '--no-install'], dir)
