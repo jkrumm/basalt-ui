@@ -17,3 +17,4 @@
 @source '../../../src/ui/swatch-picker.tsx';
 @source '../../../src/ui/table.tsx';
 @source '../../../src/ui/tag-input.tsx';
+@source '../../../src/core/{frame-head,frame-regions,frame-figure,card-info}.tsx';

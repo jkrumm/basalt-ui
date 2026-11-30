@@ -11,3 +11,4 @@
 @source '../../src/ui/collapsible.tsx';
 @source '../../src/ui/status.tsx';
 @source '../../src/ui/button.tsx';
+@source '../../src/core/{frame-head,frame-regions,frame-figure,card-info}.tsx';
