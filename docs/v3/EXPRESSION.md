@@ -13,7 +13,7 @@ So the quality is not tooling. It is one encoding decision per case, made twelve
 | TuffUI does                                          | basalt-ui today                                                                                                                             |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Picks a form from the case (a stopwatch for a lap)   | `basalt-charts` says pick a shipped kind, else compose `CartesianChart`                                                                     |
-| Hand-computes geometry in each file                  | No public scale, polar, arc or packing helper; `CartesianChart.custom` hands out rows, not scales                                           |
+| Hand-computes geometry in each file                  | No public scale, polar, arc or packing helper; a `CartesianChart` `marks` function is the way out                                           |
 | Draws marks in SVG and HTML grid                     | `primitive-bypass` is specified to deny hand SVG charts (`ARCHITECTURE.md` § 8)                                                             |
 | Binds a hero number and a readout to the active mark | Tooltip exists only inside the cartesian engine                                                                                             |
 | Ships each visualization as a copied file            | `./charts` has a 14-symbol ceiling and a refusal list for new kinds                                                                         |
