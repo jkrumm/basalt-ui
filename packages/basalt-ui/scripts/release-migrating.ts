@@ -324,16 +324,23 @@ export function digestOf(merged: Content): string {
 
 // ── unreleased rows ───────────────────────────────────────────────────────────
 
-/** Entries of every list of an area, with a name to report them by. */
-function labelled(area: AreaFile): { since: string; label: string }[] {
+/** An entry of any list: the name to report it by, and what makes it this entry and no other. */
+type Labelled = { since: string; label: string; identity: string }
+
+function labelled(area: Content): Labelled[] {
+  const entry = (since: string, label: string, ...rest: (string | undefined)[]): Labelled => ({
+    since,
+    label,
+    identity: JSON.stringify([label, ...rest, since]),
+  })
   return [
-    ...area.rows.map((r) => ({ since: r.since, label: r.id })),
-    ...area.tokens.renamed.map((t) => ({ since: t.since, label: t.from })),
-    ...area.tokens.valueShifts.map((t) => ({ since: t.since, label: t.token })),
-    ...area.storage.map((s) => ({ since: s.since, label: s.key })),
-    ...area.urls.map((u) => ({ since: u.since, label: u.store })),
-    ...area.attrs.map((a) => ({ since: a.since, label: a.from })),
-    ...area.rules.map((r) => ({ since: r.since, label: r.old })),
+    ...area.rows.map((r) => entry(r.since, r.id)),
+    ...area.tokens.renamed.map((t) => entry(t.since, t.from, t.to)),
+    ...area.tokens.valueShifts.map((t) => entry(t.since, t.token, t.from, t.to)),
+    ...area.storage.map((s) => entry(s.since, s.key, s.action, s.to)),
+    ...area.urls.map((u) => entry(u.since, u.store, u.golden)),
+    ...area.attrs.map((a) => entry(a.since, a.from, a.to)),
+    ...area.rules.map((r) => entry(r.since, r.old, r.new)),
   ]
 }
 
@@ -346,6 +353,29 @@ export function checkSince(areas: readonly AreaFile[], released: string): void {
         `migrations/areas/${area.area}.json`,
         ahead.label,
         `since ${ahead.since} is not released (newest: ${released}): write "${UNRELEASED}"`,
+      )
+    }
+  }
+}
+
+/**
+ * Throws on an entry the previous tag did not ship that names a released version, a neighbour's
+ * copied one included: `--from` that version would never select it.
+ */
+function checkNewEntries(
+  areas: readonly AreaFile[],
+  shipped: ReadonlySet<string>,
+  cutting?: string,
+): void {
+  for (const area of areas) {
+    const stale = labelled(area).find(
+      (e) => e.since !== UNRELEASED && e.since !== cutting && !shipped.has(e.identity),
+    )
+    if (stale !== undefined) {
+      fail(
+        `migrations/areas/${area.area}.json`,
+        stale.label,
+        `not in the previous release, so since ${stale.since} is wrong: write "${UNRELEASED}"`,
       )
     }
   }
@@ -661,6 +691,19 @@ function basaltSourceAtTag(rootDir: string, tag: string): string {
   return git(rootDir, ['show', `${tag}:${found ?? BASALT_PATH}`])
 }
 
+/** The entries a tag shipped, or null when it dates none (a tag from before rows carried `since`). */
+function shippedAtTag(rootDir: string, tag: string): Set<string> | null {
+  const dir = 'packages/basalt-ui/migrations/areas'
+  const paths = git(rootDir, ['ls-tree', '--name-only', tag, `${dir}/`])
+    .split('\n')
+    .filter((path) => path.endsWith('.json'))
+  const entries = paths.flatMap((path) =>
+    labelled(JSON.parse(git(rootDir, ['show', `${tag}:${path}`])) as AreaFile),
+  )
+  const dated = entries.filter((e) => e.since !== undefined)
+  return dated.length === 0 ? null : new Set(dated.map((e) => e.identity))
+}
+
 function runGate(rootDir: string, tag: string, merged: Content): void {
   const prevSurface = surfaceAtTag(rootDir, tag)
   // Only a row newer than the tag covers a name that tag shipped: an older row spoke for an older break.
@@ -719,6 +762,8 @@ function main(): void {
     else {
       const tagged = tag.slice(1)
       checkSince(areas, newerThan(tagged, FIRST_RELEASE) ? tagged : FIRST_RELEASE)
+      const shipped = shippedAtTag(root, tag)
+      if (shipped !== null) checkNewEntries(areas, shipped)
       runGate(root, tag, merged)
     }
     console.log('✓ release-migrating --check: migration areas are valid.')
@@ -730,6 +775,8 @@ function main(): void {
     throw new Error('release-migrating: no previous stable v* tag; cannot run the surface gate')
   }
   checkSince(areas, version)
+  const shipped = shippedAtTag(root, tag)
+  if (shipped !== null) checkNewEntries(areas, shipped, version)
   runGate(root, tag, merged)
 
   resolveSince(join(root, 'packages/basalt-ui'), version)

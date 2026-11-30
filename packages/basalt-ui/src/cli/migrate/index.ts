@@ -13,7 +13,7 @@ import { parseArgs } from 'node:util'
 
 import { findText, takeCensus } from './census'
 import type { Census } from './census'
-import { PROFILES, loadMigrationFiles, newerFiles, parseVersion } from './rows'
+import { PROFILES, inRange, loadMigrationFiles, newerFiles, parseVersion } from './rows'
 import type {
   AttrRow,
   MigrationFile,
@@ -147,9 +147,10 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
       `scanned 0 files under ${cwd} (looked for ts, tsx, astro and css); run it in the app directory.`,
     )
   }
-  // What the package knows (every version) decides which keys and symbols are mapped; what is newer
-  // than `--from` is the worklist.
-  const known = loadMigrationFiles(pkgRoot).filter((f) => rowApplies(input.profile, f.profiles))
+  // Every version's entries decide which keys and symbols are mapped; the newer ones are the worklist.
+  const known = loadMigrationFiles(pkgRoot).filter(
+    (f) => rowApplies(input.profile, f.profiles) && inRange(f, input.from),
+  )
   const files: MigrationFile[] = newerFiles(known, input.from)
   const allRows = files.flatMap((f) => f.rows.map((r) => ({ ...r, source: f.source })))
   const knownRows = known.flatMap((f) => f.rows)

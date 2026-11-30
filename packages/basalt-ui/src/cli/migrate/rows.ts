@@ -275,15 +275,16 @@ export function entriesOf(file: MigrationFile): Dated[] {
   ]
 }
 
-/**
- * What `--from` selects: of the files whose own `from` range holds the version (no range = any
- * version), the entries newer than it and no older one. A file left with none drops out.
- */
+/** Whether a file speaks to an app coming from `from`: its own `from` range holds it, or it has none. */
+export const inRange = (file: MigrationFile, from: string): boolean =>
+  file.from === undefined || satisfies(from, file.from)
+
+/** What `--from` selects: of the files in range, the entries newer than it. An empty file drops out. */
 export function newerFiles(files: readonly MigrationFile[], from: string): MigrationFile[] {
   const newer = <T extends Dated>(items: readonly T[]): T[] =>
     items.filter((item) => newerThan(item.since, from))
   return files
-    .filter((f) => f.from === undefined || satisfies(from, f.from))
+    .filter((f) => inRange(f, from))
     .map((f) => ({
       ...f,
       rows: newer(f.rows),
