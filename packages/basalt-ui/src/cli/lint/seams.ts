@@ -88,6 +88,7 @@ const rule = {
     const bindings = new Set()
     const aliases = []
     const bare = new Set()
+    /** Name to every initialiser declared under it: two scopes share a name, and a use is never missed. */
     const objects = new Map()
     const members = []
     const calls = []
@@ -139,7 +140,8 @@ const rule = {
       if (value?.type === 'ConditionalExpression') return [...spreadOf(value.consequent, seen), ...spreadOf(value.alternate, seen)]
       if (value?.type === 'Identifier') {
         if (seen.has(value.name)) return []
-        return spreadOf(objects.get(value.name), new Set([...seen, value.name]))
+        const next = new Set([...seen, value.name])
+        return (objects.get(value.name) ?? []).flatMap((init) => spreadOf(init, next))
       }
       if (value?.type !== 'ObjectExpression') return []
       return value.properties.flatMap((p) => (p.type === 'SpreadElement' ? spreadOf(p.argument, seen) : [p]))
@@ -187,7 +189,7 @@ const rule = {
         const init = unwrap(node.init)
         if (init == null) return
         if (node.id?.type === 'Identifier') {
-          if (init.type === 'ObjectExpression') objects.set(node.id.name, init)
+          objects.set(node.id.name, [...(objects.get(node.id.name) ?? []), init])
           if (init.type === 'Identifier') aliases.push([node.id.name, init.name])
           else if (init.type === 'CallExpression') aliases.push([node.id.name, init])
           return
