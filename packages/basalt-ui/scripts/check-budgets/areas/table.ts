@@ -127,8 +127,8 @@ export const rows: readonly RowDef[] = [
     // 242000 -> 242800 (Issue 3613): 242708 B measured; `c.cell`, the own-cell seam with its sort, filter, reduce, group and export text, and the CellStack and CellMeta parts.
     // 242800 -> 244000 (Issue 3632): 243926 B measured, +~1.2 KB over master (242708); the table's link to a chart's focus registers each row with
     // the focus store (`core/focus-store`), which paints it, and one `focus` prop takes `id`, `holds` and `series`.
-    // 244000 -> 245400 (Issue 3712): +1,344 B over 242,708; `c.run` and its group row, two-line and toned headers, the current column, cell tint, row state and the bulk bar in the toolbar's row with its selection total.
-    ceiling: 245400,
+    // 244000 -> 245500 (Issue 3712): 245369 B measured, +~1.4 KB over master (243926); `c.run` and its group row, two-line and toned headers, the current column, cell tint, row state and the bulk bar in the toolbar's row with its selection total.
+    ceiling: 245500,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
@@ -137,7 +137,7 @@ export const raises: Raises = {
   'table-own': [
     {
       from: 244000,
-      to: 245400,
+      to: 245500,
       consumer:
         'the day matrix page (apps/playground/src/routes/kit/day-matrix.tsx): 21 generated day columns under their month, today marked, tinted visits, muted rows, a "No sales" row and the bulk bar with its total (Issue 3712)',
       repo: 'basalt-ui',
