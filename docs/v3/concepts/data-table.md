@@ -145,8 +145,8 @@ type BulkTarget<T> = { rows: readonly T[]; selection: Selection }
 type Scrollport = 'fill' | { maxRows: number }
 type DataTableProps<T> = { table: DataTableInstance<T>; detail?: DetailHost } & (
   | { height?: 'auto' | Scrollport; virtual?: never }
-  | { height: Scrollport; virtual: VirtualLike }
-) & { drag?: DragLike } // VirtualLike and DragLike live in core/ports.ts: no composite .d.ts may name ui/*
+  | { height: Scrollport; virtual: TableVirtualLike }
+) & { drag?: DragLike } // TableVirtualLike and DragLike live in core/ports.ts: no composite .d.ts may name ui/*
 type UseDataTable<T> = {
   id: string
   label: string
