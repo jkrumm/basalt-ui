@@ -14,7 +14,8 @@ export const rows: readonly RowDef[] = [
     id: 'page-symbols',
     order: 440,
     label: 'public value symbols, ./page (exact, export-surface shard)',
-    ceiling: 28, // Issue 3106 (shell nav): `FavoriteToggle`, `useFavorite`; Issue 2995 (settings grammar): `SettingsLayout`; v3 dock: `Dock`; v3 peek: `Peek`; Issue 3087: `PropertyList`
+    // 28 -> 29 (Issue 3745): 29 measured.
+    ceiling: 29, // Issue 3106 (shell nav): `FavoriteToggle`, `useFavorite`; Issue 2995 (settings grammar): `SettingsLayout`; v3 dock: `Dock`; v3 peek: `Peek`; Issue 3087: `PropertyList`
     measure: () => readSurface()['./page']?.length ?? 0,
   },
   {
@@ -43,13 +44,21 @@ export const rows: readonly RowDef[] = [
     // 148400 -> 149600 (Issue 3484): 149428 B measured; the corner panel, the Open as glyphs and the unsaved-edits guard with its confirm, a PageAside host included.
     // 149600 -> 150500 (Issue 3491): 150275 B measured; inner-nav menus draw the one `Action` through the shared menu rows (`core/action-menu-items`).
     // 150500 -> 157700 (Issue 3649): 157505 B measured; the inner nav and the tab bar open a menu, its popup a lazy chunk this row counts.
-    ceiling: 157700,
+    // 157700 -> 159100 (Issue 3745): 159025 B measured; the search field key hint and attached button, `controlProperty`, and the leave guard chained per panel with its confirm.
+    ceiling: 159100,
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]
 
 export const raises: Raises = {
   'page-subpath': [
+    {
+      from: 157700,
+      to: 159100,
+      consumer:
+        'Issue 3745 (reach-controls): the search field key hint and attached button, `controlProperty`, and the leave guard chained per panel with its confirm',
+      repo: 'basalt-ui',
+    },
     {
       from: 150500,
       to: 157700,
@@ -178,6 +187,13 @@ export const raises: Raises = {
     },
   ],
   'page-symbols': [
+    {
+      from: 28,
+      to: 29,
+      consumer:
+        'Issue 3745 (reach-controls): `controlProperty`, a property row edited by a declared control kind (the reference record page rating row)',
+      repo: 'basalt-ui',
+    },
     {
       from: 26,
       to: 28,
