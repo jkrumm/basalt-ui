@@ -1,7 +1,7 @@
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { EmptyState, Facts, Page, PageBar } from 'basalt-ui/page'
 import { navTarget } from 'basalt-ui/router'
-import { Lozenge } from 'basalt-ui/ui/badge'
+import { Badge } from 'basalt-ui/ui/badge'
 import { Package } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { partFacts } from '../../demo/part-facts'
@@ -32,7 +32,7 @@ function PartRoute(): ReactElement {
         identity={{
           avatar: { shape: 'object', icon: Package },
           subtitle: part.sku,
-          tags: <Lozenge tone={STOCK_TONE[part.stock]}>{STOCK_LABELS[part.stock]}</Lozenge>,
+          tags: <Badge tone={STOCK_TONE[part.stock]}>{STOCK_LABELS[part.stock]}</Badge>,
         }}
         parent={parent}
       />

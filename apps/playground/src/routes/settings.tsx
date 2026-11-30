@@ -14,7 +14,7 @@ import { createSyncedState } from 'basalt-ui/data'
 import { useAppForm } from 'basalt-ui/form'
 import { InnerNav, Page, PageBar, SettingsLayout, SplitPage } from 'basalt-ui/page'
 import { defineControls, field, navTarget } from 'basalt-ui/router'
-import { Lozenge } from 'basalt-ui/ui/badge'
+import { Badge } from 'basalt-ui/ui/badge'
 import { Button } from 'basalt-ui/ui/button'
 import { Input } from 'basalt-ui/ui/input'
 import { Select } from 'basalt-ui/ui/select'
@@ -328,7 +328,7 @@ function WorkspacePane(): ReactElement {
       <div data-shot="workspace-locked">
         <FormSection
           title="Single sign-on"
-          badge={<Lozenge tone="accent">Enterprise</Lozenge>}
+          badge={<Badge tone="accent">Enterprise</Badge>}
           description="Sign in through your identity provider."
           locked="Upgrade the plan to turn it on."
           action={<Button>See plans</Button>}
@@ -347,7 +347,7 @@ function WorkspacePane(): ReactElement {
         <FormSection title="Danger zone" description="None of this can be undone.">
           <FormActionRow
             id="row-transfer"
-            tone="danger"
+            destructive
             label="Transfer ownership"
             description="The new owner can remove you."
             action={<Button variant="danger">Transfer</Button>}

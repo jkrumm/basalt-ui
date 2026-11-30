@@ -4,7 +4,7 @@ import { DataPanel } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, chartLabels, useChartFocus } from 'basalt-ui/charts'
 import { Page, PageBar } from 'basalt-ui/page'
 import { BASALT } from 'basalt-ui/tokens'
-import { Lozenge } from 'basalt-ui/ui/badge'
+import { Badge } from 'basalt-ui/ui/badge'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { SHIP_SERIES } from '../../../demo/series'
 import type { ScenarioProps } from '../../shot-state'
@@ -218,9 +218,7 @@ export function ExprN31Scenario({ shotState, fixture }: ScenarioProps) {
                             </span>
                             <span className="min-w-0 flex-1 truncate">{x.title}</span>
                             <span className="text-muted-foreground">{x.kind}</span>
-                            {x.outcome === 'dropped' ? (
-                              <Lozenge tone="neutral">Dropped</Lozenge>
-                            ) : null}
+                            {x.outcome === 'dropped' ? <Badge tone="neutral">Dropped</Badge> : null}
                           </div>
                         ))
                       )}

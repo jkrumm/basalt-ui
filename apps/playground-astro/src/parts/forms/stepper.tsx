@@ -6,7 +6,7 @@ export function Demo(): ReactElement {
     <Stepper
       aria-label="Plan steps"
       steps={[{ label: 'Basics' }, { label: 'Schedule' }, { label: 'Review' }]}
-      current={1}
+      step={1}
       className="max-w-3xl"
     />
   )

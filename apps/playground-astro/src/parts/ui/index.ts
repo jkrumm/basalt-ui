@@ -30,7 +30,7 @@ export const PARTS: readonly PartEntry[] = [
     id: 'badge',
     family: 'ui',
     module: 'ui/badge',
-    covers: ['Lozenge', 'CountBadge', 'DeltaBadge'],
+    covers: ['Badge', 'CountBadge', 'DeltaBadge'],
     interaction: 'none',
     why: 'chips carry their word and number at rest',
   },

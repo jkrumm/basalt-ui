@@ -195,7 +195,7 @@ export function StepsForm(): ReactElement {
       >
         <form.Form meta={{ step }} className="flex max-w-xl flex-col gap-4">
           <div className="flex flex-col gap-4">
-            <Stepper steps={STEPS} current={step} onStepChange={setStep} />
+            <Stepper steps={STEPS} step={step} onStepChange={setStep} />
             <Fieldset>
               {step === 0 && <Basics form={form} />}
               {step === 1 && <Schedule form={form} />}
