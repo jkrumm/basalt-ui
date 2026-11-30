@@ -3,7 +3,7 @@
  * (ported from 2.x "folded collapsible sections on the rail"), the search row and the footer.
  */
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { createNavRuntimeDouble } from '../core/nav-runtime'
 import type { CoreNavConfig } from '../core/types'
 import type { NavRuntime } from '../core/nav-runtime'
@@ -107,6 +107,25 @@ describe('the rail DOM contract', () => {
     expect(footer.querySelector('[data-slot="shell-rail-row"]')?.textContent).toContain('Help')
     expect(footer.className).toContain('pt-3')
     expect(footer.className).toContain('pb-2.5')
+  })
+})
+
+describe('the attention assertion', () => {
+  test('a mounted rail with two attention badges lit warns exactly once', async () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => undefined)
+    try {
+      const nav = navOf(section('main', [item('finance', 'Finance'), item('jobs', 'Jobs')]))
+      const badges = {
+        finance: { count: 3, attention: true as const },
+        jobs: { dot: true as const, attention: true as const },
+      }
+      await renderRail(props(nav, { badges }))
+      const messages = warn.mock.calls.map(String)
+      expect(messages).toHaveLength(1)
+      expect(messages[0]).toContain('"finance", "jobs"')
+    } finally {
+      warn.mockRestore()
+    }
   })
 })
 

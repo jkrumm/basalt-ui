@@ -6,7 +6,7 @@
  * active item carries `aria-current`, an item on its path `data-ancestor`, and a lit count rides
  * the row. Below `md` the phone nav draws the same declaration.
  */
-import { createElement, Fragment, useSyncExternalStore } from 'react'
+import { createElement, Fragment, useState, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../../core/cn'
 import { CountBadge } from '../../ui/badge'
@@ -15,7 +15,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../ui/menu'
 import { navAnchor } from '../../router/nav/anchor'
 import { isLit } from '../core/badges'
 import type { NavRuntime } from '../core/nav-runtime'
-import { projectRail } from '../core/projector'
+import { createRailProjector } from '../core/projector'
 import type { RailRow } from '../core/projector'
 import type { BadgeMap } from '../core/types'
 import type { Account, SettingsConfig } from '../contract'
@@ -137,7 +137,12 @@ export function TopNav({
   badges: BadgeMap | undefined
 }): ReactElement {
   const state = useSyncExternalStore(runtime.subscribe, runtime.getState, runtime.getState)
-  const model = projectRail({ nav: runtime.nav, state, ...(badges !== undefined && { badges }) })
+  const [project] = useState(createRailProjector)
+  const model = project({
+    nav: runtime.nav,
+    state,
+    ...(badges !== undefined && { badges }),
+  })
   return (
     <nav
       data-slot="shell-top-nav"
