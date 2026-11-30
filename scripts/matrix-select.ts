@@ -68,7 +68,7 @@ const QUALITY_HARNESS: readonly string[] = [
   'packages/basalt-ui/src/testing/quality.ts',
 ]
 
-/** The Astro matrix's own code: a change to it can move every part, and runs the smoke set locally (never every part). */
+/** The Astro matrix's own code: a change to it can move every part, and runs the smoke set in a pull request's run (never every part). */
 const ASTRO_HARNESS: readonly string[] = [
   'apps/playground-astro/scripts',
   'apps/playground-astro/astro.config.mjs',
@@ -121,11 +121,11 @@ export const SMOKE_PARTS: readonly string[] = [
 ]
 
 /**
- * The most cells a reached set runs locally: 48 cells at the 4.8 s a cell took under host load (2026-11-21) is under
- * four minutes, inside the five the matrix step is held to. The whole sampled matrix is CI's.
+ * The most cells a reached set runs in a pull request's run: 48 cells at 4.8 s a cell (2026-11-21, a loaded mini) is
+ * under four minutes. The whole sampled matrix is master's.
  */
 export const CAP_CELLS = 48
-/** The most Astro parts a reached set measures locally: the whole matrix is 90 parts in about five minutes. */
+/** The most Astro parts a reached set measures in a pull request's run: the whole matrix is 90 parts in about five minutes. */
 export const CAP_PARTS = 24
 
 /** The two apps the quality matrix serves; each registers scenarios under `src/scenarios`. */
@@ -546,7 +546,7 @@ if (import.meta.main) {
       selection = selectMatrix({ ...input, model: qualityModel(root) })
     }
   }
-  // --json: the answer as one object (CI's planner, scripts/ci-plan.ts, reads it); the text form below is what the Makefile reads
+  // --json: the answer as one object (CI's planner, scripts/ci-plan.ts, reads it); the text form below is for a run by hand
   if (process.argv.includes('--json')) {
     console.log(
       JSON.stringify({
