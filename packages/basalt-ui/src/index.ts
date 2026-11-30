@@ -35,6 +35,8 @@ export type {
   AppearanceDensity,
   AppearanceFrame,
 } from './core/appearance'
+export { useResolvedTokens } from './core/use-resolved-tokens'
+export type { ResolvedTokens, TokenRole } from './core/resolved-tokens'
 
 // The ports every subpath's props name: a router-free part takes a `LinkHref`, an icon, a
 // field another store owns, a detail host and a drag source through these, never through `core/*`.

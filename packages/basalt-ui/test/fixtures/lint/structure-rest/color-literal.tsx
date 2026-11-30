@@ -162,3 +162,9 @@ const wide = 'color(from var(--basalt-accent) srgb r g b / 50%)'
 const nearby = 'url(#from)'
 const word = 'Choose a color from the palette'
 const fn = 'format(from the list)'
+
+// @valid
+// A canvas, WebGL or map renderer paints a resolved color: the hook's role is no literal.
+const paint = (ctx, tokens) => {
+  ctx.fillStyle = tokens.roles.brand
+}

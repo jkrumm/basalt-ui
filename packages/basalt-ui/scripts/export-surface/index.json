@@ -10,5 +10,6 @@
   "setScheme",
   "useControl",
   "useFormat",
-  "useNow"
+  "useNow",
+  "useResolvedTokens"
 ]
