@@ -1,6 +1,6 @@
 # Migrate a 2.x app to 3.x
 
-The playbook for moving an app that imports basalt-ui 2.x to 3.x (shadcn, Base UI, Tailwind 4). You make every edit. The `migrate` verb lists the rows, which are the data, and the gates verify the result. The law stays in the `basalt-*` rules the AGENTS.md block lists; each prohibition below carries its guard tag, and what nothing guards sits under `not guarded:`.
+The playbook for moving an app that imports basalt-ui 2.x to 3.x (shadcn, Base UI, Tailwind 4). You make every edit. The `migrate` verb lists the rows, which are the data, and the gates verify the result. The law stays in the `basalt-*` rules; each prohibition below carries its guard tag, and what nothing guards sits under `not guarded:`.
 
 ## Take a 3.x minor
 

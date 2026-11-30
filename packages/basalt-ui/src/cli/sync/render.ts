@@ -233,7 +233,11 @@ export function renderBlock(
   const vars: Record<string, string> = {
     BASALT_VERSION: version,
     PROFILE: manifest.profile,
-    ...layerVars(renderManaged(pkgRoot, manifest, sibling), manifest),
+    ...layerVars(
+      renderManaged(pkgRoot, manifest, sibling),
+      manifest,
+      sibling !== null || tokensOnly(manifest),
+    ),
   }
   const fill = (_: string, key: string): string => vars[key] ?? `{{${key}}}`
   let block = readFileSync(template, 'utf8')
@@ -266,7 +270,12 @@ const SKILL_READERS: Record<string, readonly Harness[]> = {
  * scopes a rule by path, so the block carries the scope for every other harness), where the skills
  * and the reviewer are, and which harness lints an edit as it is written.
  */
-function layerVars(units: readonly Unit[], manifest: Manifest): Record<string, string> {
+function layerVars(
+  units: readonly Unit[],
+  manifest: Manifest,
+  /** A sibling or tokens-only install wires no hook (`renderInstallUnits`), so the block names none. */
+  unhookedInstall: boolean,
+): Record<string, string> {
   const harnesses = harnessesOf(manifest)
   const placement = placementFor(manifest)
   const rules = units
@@ -288,7 +297,7 @@ function layerVars(units: readonly Unit[], manifest: Manifest): Record<string, s
   const reviewer = units
     .filter((u) => u.source?.startsWith('agent/reviewer/') === true)
     .map((u) => code(posixRepo(u.path)))
-  const hooked: Harness[] = placement.hooks.map((t) => t.harness)
+  const hooked: Harness[] = unhookedInstall ? [] : placement.hooks.map((t) => t.harness)
   const unhooked = harnesses.filter((h) => !hooked.includes(h))
   const lintFirst = 'run `basalt-ui lint --changed` before reporting done'
   const hook =

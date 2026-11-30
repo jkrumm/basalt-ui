@@ -40,7 +40,7 @@ export const SHIPPED_RULES: readonly string[] = [
 export const SITE_RULES: readonly string[] = ['basalt-site']
 
 /** The five rule files together, never more (every session loads them: concept section 6). */
-export const RULES_TOTAL_BUDGET = 230
+export const RULES_TOTAL_BUDGET = 232 // + basalt-ui.md's `paths:` scope (rc-agents)
 
 /**
  * A `site` install's whole layer: the tokens and site rules, the site skill and the site block
@@ -66,18 +66,18 @@ export const SITE_LAYER_TOTAL_BUDGET = 150 // tokens 44, site rule 34, skill 43,
  */
 export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/rules/basalt-tokens.md': 45,
-  'agent/rules/basalt-ui.md': 41,
+  'agent/rules/basalt-ui.md': 43, // + its `paths:` scope (rc-agents)
   'agent/rules/basalt-page.md': 60,
   'agent/rules/basalt-state.md': 45,
   'agent/rules/basalt-charts.md': 40,
   'agent/skills/basalt-app/SKILL.md': 83,
   'agent/skills/basalt-design/SKILL.md': 49, // a map of short lines; AGENT_BYTE_BUDGETS is the bar that binds
   'agent/skills/basalt-charts/SKILL.md': 25,
-  'agent/templates/AGENTS-block.md.tpl': 50, // imports nothing; names every skill
+  'agent/templates/AGENTS-block.md.tpl': 52, // imports nothing; names every skill and, through {{RULES}}, every rule with its paths
   'agent/templates/AGENTS-block.tokens.md.tpl': 15, // the tokens-profile variant
   'agent/rules/basalt-site.md': 34,
   'agent/skills/basalt-site/SKILL.md': 43,
-  'agent/templates/AGENTS-block.site.md.tpl': 25, // the site-profile variant: names the site set only
+  'agent/templates/AGENTS-block.site.md.tpl': 27, // the site-profile variant: names the site set only, rules through {{RULES}}
   // Outside the layer total: a subagent loads only when invoked, not into every session.
   'agent/reviewer/basalt-design-reviewer.md': 31, // the thin wrapper; agent/reviewer/rubric.md carries the items
   'agent/templates/DESIGN.md.tpl': 36,
