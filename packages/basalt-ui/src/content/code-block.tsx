@@ -53,9 +53,9 @@ function CopyButton({ code }: { code: string }): ReactElement {
     return () => clearTimeout(timer)
   }, [copied])
 
-  const copy = (): void => {
+  const copy = async (): Promise<void> => {
     // A refused write changes nothing on screen; the block stays selectable.
-    void writeClipboard(code).then(setCopied)
+    if (await writeClipboard(code)) setCopied(true)
   }
 
   return (
@@ -66,7 +66,7 @@ function CopyButton({ code }: { code: string }): ReactElement {
         shape="icon"
         aria-label={t('ai.copy')}
         data-copied={copied ? '' : undefined}
-        onClick={copy}
+        onClick={() => void copy()}
       >
         <CopyGlyph copied={copied} />
       </Button>

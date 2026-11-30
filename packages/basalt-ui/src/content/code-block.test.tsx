@@ -74,11 +74,12 @@ describe('CodeBlock — the plain block', () => {
   })
 })
 
+/** The clipboard API is the secure context's; happy-dom's default is not one. */
+const secure = (value: boolean): void => {
+  Object.defineProperty(window, 'isSecureContext', { value, configurable: true })
+}
+
 describe('CodeBlock — the copy button', () => {
-  // The clipboard API is the secure context's; happy-dom's default is not one.
-  const secure = (value: boolean): void => {
-    Object.defineProperty(window, 'isSecureContext', { value, configurable: true })
-  }
   const initial = window.isSecureContext
   beforeEach(() => secure(true))
   afterEach(() => secure(initial))
@@ -121,7 +122,10 @@ describe('CodeBlock — the copy button', () => {
     const written: (string | undefined)[] = []
     const exec = document.execCommand
     document.execCommand = (command: string): boolean => {
-      if (command === 'copy') written.push(document.querySelector('textarea')?.value)
+      const area = document.querySelector('textarea')
+      // A browser's select() focuses the textarea; happy-dom's does not.
+      area?.focus()
+      if (command === 'copy') written.push(area?.value)
       return true
     }
     try {
