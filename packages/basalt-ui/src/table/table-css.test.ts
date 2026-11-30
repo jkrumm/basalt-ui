@@ -32,6 +32,11 @@ describe('table.css', () => {
     expect(withoutComments.trimStart().startsWith(order ?? '')).toBe(true)
   })
 
+  test('the scroller is positioned, so an absolute box in a cell cannot widen the document', () => {
+    const rule = withoutComments.match(/\n  \[data-slot='table-scroller'\] \{([^}]*)\}/)
+    expect(rule?.[1]).toContain('position: relative')
+  })
+
   test('a pinned or tick cell takes the surface the table sits on, never the bare canvas', () => {
     const rule = withoutComments.match(
       /\[data-slot='table-cell'\]:is\(\[data-pin\], \[data-kind='tick'\], \[data-kind='row-number'\]\) \{([^}]*)\}/,
