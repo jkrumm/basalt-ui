@@ -26,6 +26,7 @@ type Entry = {
 const UNIT: Record<string, string> = {
   ticker: 'commits per tick',
   'route-switch': 'commits per switch',
+  'tree-scroll': 'commits per scroll step (10,000 nodes)',
 }
 
 export const perf: Lane = async (ctx): Promise<LaneResult> => {
