@@ -29,7 +29,7 @@ Bars<D>(props: BarsProps<D>): ReactElement
   refLines?: readonly ChartRefLine[]
   cursor?: string
   selection?: ChartSelection<D>
-  focus?: ChartFocus<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
+  focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
   axes?: "all" | "x" | "none"  // Which axes the chart draws
   label: string
   series: readonly BarsSeries<D>[]
@@ -39,7 +39,7 @@ Bars<D>(props: BarsProps<D>): ReactElement
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`BarsProps`, `BarsSeries`, `ChartEvent`, `ChartFocus`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { BarsProps, BarsSeries, ChartEvent, ChartFocus, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, XConfig, YConfig } from 'basalt-ui/charts'`.
+`BarsProps`, `BarsSeries`, `ChartEvent`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `FocusSource`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { BarsProps, BarsSeries, ChartEvent, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, FocusSource, XConfig, YConfig } from 'basalt-ui/charts'`.
 
 ## Example
 

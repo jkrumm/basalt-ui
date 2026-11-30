@@ -33,14 +33,14 @@ CartesianChart<D>(props: CartesianChartProps<D>): ReactElement
   cursor?: string
   selection?: ChartSelection<D>
   marks?: CustomMarks<D>
-  focus?: ChartFocus<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
+  focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
   axes?: "all" | "x" | "none"  // Which axes the chart draws
   label: string
 ```
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`CartesianChartProps`, `ChartEvent`, `ChartFocus`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `CustomMarks`, `Series`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { CartesianChartProps, ChartEvent, ChartFocus, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, CustomMarks, Series, XConfig, YConfig } from 'basalt-ui/charts'`.
+`CartesianChartProps`, `ChartEvent`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `CustomMarks`, `FocusSource`, `Series`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { CartesianChartProps, ChartEvent, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, CustomMarks, FocusSource, Series, XConfig, YConfig } from 'basalt-ui/charts'`.
 
 ## Example
 

@@ -33,11 +33,11 @@ Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>): ReactElement
   height?: number | "fill"  // A pixel height, or `'fill'` for the parent's height (the card's `box.height`)
   phase?: Phase | QueryStateLike  // The load state, as on every data part: a `Phase` or a query result
   empty?: Empty | null  // The measured-empty state once the query settled; `cause` is the line the tile prints
-  focus?: ChartFocus<T>  // `useChartFocus(data, …)`: pointing at a cell or stepping with the arrow keys focuses its datum, every other cell dims, and `focus.readout` drives a card fact
+  focus?: FocusSource<T>  // `useChartFocus(data, …)`: pointing at a cell or stepping with the arrow keys focuses its datum, every other cell dims, and `focus.readout` drives a card fact
   annotate?: ((d: T) => string | null)  // A short mark in the cell (an onset glyph, a two-digit hour), `null` for none
   label: string
 ```
 
 `Empty`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ChartFocus`, `HeatmapProps`, `HeatmapState`, `SeriesColor` import from `basalt-ui/charts`: `import type { ChartFocus, HeatmapProps, HeatmapState, SeriesColor } from 'basalt-ui/charts'`.
+`FocusSource`, `HeatmapProps`, `HeatmapState`, `SeriesColor` import from `basalt-ui/charts`: `import type { FocusSource, HeatmapProps, HeatmapState, SeriesColor } from 'basalt-ui/charts'`.
