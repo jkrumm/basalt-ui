@@ -6,7 +6,7 @@ export const SLOTS = {
   accordion: ['accordion', 'accordion-item', 'accordion-trigger', 'accordion-content'],
   alert: ['alert'],
   avatar: ['avatar', 'avatar-stack'],
-  badge: ['lozenge', 'count-badge', 'delta-badge'],
+  badge: ['badge', 'count-badge', 'delta-badge'],
   button: ['button', 'pressable'],
   calendar: ['calendar'],
   card: ['card', 'card-band', 'icon-tile', 'inset', 'card-phase'],
