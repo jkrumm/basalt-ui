@@ -7,6 +7,9 @@ import { renderToString } from 'react-dom/server'
 import { BarList } from './bar-list'
 import type { BarListProps } from './bar-list'
 
+/** A bar list's body: its rows at the row step (10, 11 on a touch pointer) plus the inset's padding. */
+const barHeight = (rows: number): string => `calc(var(--spacing) * (${rows} * var(--bar-row) + 6))`
+
 afterEach(cleanup)
 
 const released = (): Promise<void> =>
@@ -222,7 +225,7 @@ describe('BarList phases', () => {
       return height
     })
     expect(new Set(heights).size).toBe(1)
-    expect(heights[0]).toBe('calc(var(--spacing) * 66)')
+    expect(heights[0]).toBe(barHeight(6))
   })
 })
 
@@ -540,25 +543,25 @@ describe('BarList legend, series and body rows', () => {
 
   test('a body past ten rows holds every one of twelve, with no scroll cue', () => {
     const { container } = draw({ items: MONTHS, bodyRows: 12 })
-    expect(bodyOf(container).style.height).toBe('calc(var(--spacing) * 126)')
+    expect(bodyOf(container).style.height).toBe(barHeight(12))
     expect(container.querySelector('[data-slot="bar-list-scroll-cue"]')).toBeNull()
   })
 
   test('the default body holds five rows and says how many of twelve show', () => {
     const { container } = draw({ items: MONTHS })
-    expect(bodyOf(container).style.height).toBe('calc(var(--spacing) * 56)')
+    expect(bodyOf(container).style.height).toBe(barHeight(5))
     expect(container.querySelector('[data-slot="bar-list-scroll-cue"]')).not.toBeNull()
   })
 
   test('a count under three, a fraction or no number holds a whole count of at least three', () => {
-    for (const [asked, steps] of [
-      [2, 36],
-      [7.6, 76],
-      [Number.NaN, 56],
+    for (const [asked, rows] of [
+      [2, 3],
+      [7.6, 7],
+      [Number.NaN, 5],
     ] as const) {
       cleanup()
       const { container } = draw({ bodyRows: asked })
-      expect(bodyOf(container).style.height).toBe(`calc(var(--spacing) * ${steps})`)
+      expect(bodyOf(container).style.height).toBe(barHeight(rows))
     }
   })
 })
