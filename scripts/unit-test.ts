@@ -30,11 +30,15 @@ import { parallelism, peakBudgetMib, pickNext } from './unit-parallelism'
 import { changedSince, selectUnit } from './unit-select'
 
 /**
- * Files whose own process peaked above 700 MiB, each with that peak in MiB rounded up (measured alone, 2026-11-21; gen-llms, gen-llms-assert and
+ * Files that run in a process of their own, each with that process's peak in MiB rounded up. The first is there for its
+ * time: the shot harness waits on a real browser for two to three minutes, and inside a chunk it ran after that chunk's
+ * other files had started it late, so one process outlasted the rest of the CI unit job; alone and first it runs beside
+ * them (2026-11-30: 260 MiB, 122 s of which 28 s CPU; docs/v3/verdicts/ci-cost.md). The others peaked above 700 MiB (measured alone, 2026-11-21; gen-llms, gen-llms-assert and
  * tests/agent-doc-drift re-measured 2026-11-22 after the shared llms program; gen-docs, gen-llms and gen-ui 2026-11-29, gen-ui after its tests shared one parse of the real tree; two of them in one chunk stacked to 2.4 GiB). The cost lets a parallel run keep the sum of what runs under its budget
  * (scripts/unit-parallelism.ts). A rename fails loudly rather than going unnoticed.
  */
 const HEAVY_MIB: Record<string, number> = {
+  'packages/basalt-ui/src/cli/shot/harness.test.ts': 300,
   'packages/basalt-ui/scripts/check-agent-doc-drift.test.ts': 1100,
   'packages/basalt-ui/scripts/gen-docs.test.ts': 1100,
   'packages/basalt-ui/scripts/gen-llms-assert.test.ts': 1050,

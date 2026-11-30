@@ -13,7 +13,8 @@
  *
  * The layout suite is planned by measured seconds (scripts/ci-weights.json: the median over full runs of each file's elapsed time in the
  * layout job logs, written by `weights`), packed longest first onto the least loaded shard, so the shards of a full run end
- * together. A file the weights do not know weighs the median.
+ * together. A file the weights do not know weighs the median. A layout job runs LAYOUT_LANES shards side by side
+ * (scripts/ci-lanes.ts), because a layout test mostly waits for the browser.
  *
  * `plan` writes the plan as job outputs (`$GITHUB_OUTPUT`) and a summary that names every selected file, route and part and why
  * (`$GITHUB_STEP_SUMMARY`).
@@ -52,6 +53,7 @@ export interface Plan {
     /** every file the shards run, `suite` of them when the run is whole */
     selected: number
     whole: boolean
+    /** every shard of the run, LAYOUT_LANES of them (the last job's maybe fewer) to a job, in order */
     shards: LayoutShard[]
     reasons: string[]
   }
@@ -66,17 +68,19 @@ export interface Plan {
   astro: { mode: MatrixMode; parts: string[]; reasons: string[] }
 }
 
-/** Layout shards of a whole suite, and the cap on a selected one. */
-export const LAYOUT_SHARDS = 4
-/** Quality-matrix shards of a whole run. */
-export const MATRIX_SHARDS = 8
+/** Layout jobs of a whole suite, and the cap on a selected one. */
+export const LAYOUT_JOBS = 4
+/** Shards a layout job runs side by side: three on the four cores of a hosted runner slowed no file, four gained 8 percent more. */
+export const LAYOUT_LANES = 3
+/** Quality-matrix shards of a whole run, one a job; each runs BASALT_MATRIX_CONCURRENCY cells at once (ci.yml). */
+export const MATRIX_SHARDS = 4
 /**
- * Seconds a layout shard should carry at least before another job pays for itself: a job spends about two minutes on setup, the
- * package build and the browser install, which a second shard would pay again.
+ * Seconds of tests (as the weights sum them, one file after another) a layout job carries before another pays for itself: a job
+ * spends about a minute on setup, the builds and the browser install, which a second job would pay again.
  */
-export const LAYOUT_TARGET_SECONDS = 240
-/** Cells a quality-matrix job carries before another pays for itself (3.6 s a cell, two minutes of builds a job). */
-export const MATRIX_TARGET_CELLS = 60
+export const LAYOUT_TARGET_SECONDS = 600
+/** Cells a quality-matrix job carries before another pays for itself (about 2 s a cell three at a time, a minute of builds a job). */
+export const MATRIX_TARGET_CELLS = 150
 
 export type Weights = Readonly<Record<string, number>>
 
@@ -88,24 +92,13 @@ const median = (values: readonly number[]): number => {
     : ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2
 }
 
-/**
- * The seconds each layout file takes in a layout job's log with timestamps (`gh run view --job <id> --log`): from the file's group line to
- * the next file's, the last one to bun's closing "Ran X tests across Y files". Elapsed time, not the sum of the test timings bun prints:
- * a file also builds its fixture and boots its browser before the first test.
- */
+/** The seconds each layout file took, from the `layout-seconds` lines scripts/ci-lanes.ts ends a layout job's log with. */
 export function parseLayoutJobLog(log: string): Record<string, number> {
   const seconds: Record<string, number> = {}
-  let current: { file: string; at: number } | null = null
-  for (const line of log.split('\n')) {
-    const stamped = /(\d{4}-\d\d-\d\dT[\d:.]+Z) (.*?)\r?$/.exec(line)
-    if (!stamped) continue
-    const group = /^(?:##\[group\]|::group::)(\S+\.layout\.test\.ts):$/.exec(stamped[2] as string)
-    const end = /^Ran \d+ tests? across \d+ files?/.test(stamped[2] as string)
-    if (!group && !end) continue
-    const at = Date.parse(stamped[1] as string) / 1000
-    if (current) seconds[current.file] = at - current.at
-    current = group ? { file: group[1] as string, at } : null
-  }
+  for (const [, file, value] of log.matchAll(
+    /\blayout-seconds (\S+\.layout\.test\.ts) (\d+(?:\.\d+)?)\r?$/gm,
+  ))
+    seconds[file as string] = Number(value)
   return seconds
 }
 
@@ -158,11 +151,18 @@ export function packLayout(
   return shards
 }
 
-/** How many layout jobs a selection earns: one per LAYOUT_TARGET_SECONDS of tests, at most LAYOUT_SHARDS; nothing for no files. */
+/** How many layout jobs a selection earns: one per LAYOUT_TARGET_SECONDS of tests, at most LAYOUT_JOBS; nothing for no files. */
 export function layoutJobs(files: readonly string[], weights: Weights): number {
   if (files.length === 0) return 0
   const total = files.reduce((sum, file) => sum + weightOf(file, weights), 0)
-  return Math.min(LAYOUT_SHARDS, Math.max(1, Math.ceil(total / LAYOUT_TARGET_SECONDS)))
+  return Math.min(LAYOUT_JOBS, Math.max(1, Math.ceil(total / LAYOUT_TARGET_SECONDS)))
+}
+
+/** The shards of each layout job: LAYOUT_LANES to a job, in shard order. */
+export function layoutGroups(shards: readonly LayoutShard[]): LayoutShard[][] {
+  return Array.from({ length: Math.ceil(shards.length / LAYOUT_LANES) }, (_, i) =>
+    shards.slice(i * LAYOUT_LANES, (i + 1) * LAYOUT_LANES),
+  )
 }
 
 export interface MatrixAnswer {
@@ -194,7 +194,11 @@ export function buildPlan(input: PlanInput): Plan {
   const full = input.mode === 'full'
   const layoutFiles = full ? input.layoutSuite : input.layoutSelected
   const whole = layoutFiles.length === input.layoutSuite.length
-  const layoutCount = full || whole ? LAYOUT_SHARDS : layoutJobs(layoutFiles, input.weights)
+  // never a shard without a file: `bun test` with no path would run the whole repo
+  const layoutCount = Math.min(
+    layoutFiles.length,
+    (full || whole ? LAYOUT_JOBS : layoutJobs(layoutFiles, input.weights)) * LAYOUT_LANES,
+  )
   const quality = full ? WHOLE : input.quality
   const astro = full ? WHOLE : input.astro
   const qualityShards =
@@ -247,7 +251,7 @@ export function summarize(plan: Plan): string {
   lines.push(
     layout.shards.length === 0
       ? `- **layout**: none of the ${layout.suite} files is reached`
-      : `- **layout**: ${layout.selected} of ${layout.suite} files in ${layout.shards.length} job${layout.shards.length === 1 ? '' : 's'} (${layout.shards.map((s) => `${Math.round(s.seconds)} s`).join(', ')} planned)`,
+      : `- **layout**: ${layout.selected} of ${layout.suite} files in ${layoutGroups(layout.shards).length} job${layoutGroups(layout.shards).length === 1 ? '' : 's'}, ${layout.shards.length} shard${layout.shards.length === 1 ? '' : 's'} (${layout.shards.map((s) => `${Math.round(s.seconds)} s`).join(', ')} planned)`,
   )
   if (layout.shards.length > 0 && !layout.whole && layout.selected <= 40)
     lines.push(list(layout.shards.flatMap((s) => s.files)))
@@ -300,8 +304,8 @@ export interface CiJob {
   history: '0' | '1'
   n?: number
   of?: number
-  /** a layout shard's files, space-separated */
-  files?: string
+  /** a layout job's shards, the JSON scripts/ci-lanes.ts reads from `LANES` */
+  lanes?: string
   /** a quality-matrix shard's BASALT_MATRIX_ROUTES */
   routes?: string
 }
@@ -322,14 +326,17 @@ export function planJobs(plan: Plan): CiJob[] {
     // check-contract-frozen diffs against origin/master
     { name: 'gate', kind: 'gate', history: '0' },
   ]
-  for (const { n, of, files } of plan.layout.shards)
+  const groups = layoutGroups(plan.layout.shards)
+  for (const [i, shards] of groups.entries())
     jobs.push({
-      name: `layout (${n}/${of})`,
+      name: `layout (${i + 1}/${groups.length})`,
       kind: 'layout',
       history: '1',
-      n,
-      of,
-      files: files.map((f) => `./${f}`).join(' '),
+      n: i + 1,
+      of: groups.length,
+      lanes: JSON.stringify(
+        shards.map(({ n, files }) => ({ n, files: files.map((f) => `./${f}`) })),
+      ),
     })
   for (const { n, of, routes } of plan.quality.shards)
     jobs.push({
@@ -350,7 +357,7 @@ export function outputs(plan: Plan): Record<string, string> {
   return {
     mode: plan.mode,
     jobs: JSON.stringify(planJobs(plan)),
-    layout_jobs: String(plan.layout.shards.length),
+    layout_jobs: String(layoutGroups(plan.layout.shards).length),
     layout_planned: plan.layout.shards.map((s) => s.files.length).join(','),
     layout_whole: String(plan.layout.whole),
     quality_jobs: String(plan.quality.shards.length),

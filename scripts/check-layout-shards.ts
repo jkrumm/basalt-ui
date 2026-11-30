@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 /**
- * The layout shards must run what the plan gave them (.github/workflows/ci.yml, job `layout`; the plan is scripts/ci-plan.ts). Each
- * shard job saves the output of `bun test <its files>` to `layout-shard-<i>.log`; bun ends it with "Ran X tests across Y files".
+ * The layout shards must run what the plan gave them (.github/workflows/ci.yml, job `layout`; the plan is scripts/ci-plan.ts). A
+ * layout job saves the output of each shard's `bun test <its files>` to `layout-shard-<i>.log` (scripts/ci-lanes.ts); bun ends it
+ * with "Ran X tests across Y files".
  * The Y of shard i must equal the number of files the plan gave shard i, or a shard silently ran less than its share (a crashed
  * shard, a file the pattern lost). On a whole run (`--whole`) the planned files must also add up to the number of
  * `*.layout.test.ts` files, so a plan that dropped a file fails too.
