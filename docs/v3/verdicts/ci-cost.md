@@ -39,7 +39,8 @@ measured in run 46324871677 (a throwaway branch, one job per row):
 | matrix shard 1/8, cells at once    | 320 s | 164 s | 122 s | 133 s                |
 
 The red shard at 4 could not resolve the fixture's generated Tailwind sheet: every process compiled it into one path.
-The lane runner now compiles it once, before the shards start.
+The lane runner now compiles it once, before the shards start. `one-look/tokens-install` was the other writer of a shared
+output: its `bun pm pack` rebuilt the package's `dist`, so beside other shards it packs without the build.
 
 ### Per matrix cell kind
 
