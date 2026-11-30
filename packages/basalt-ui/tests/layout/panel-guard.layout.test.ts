@@ -26,6 +26,9 @@ const specOf = (shellFrame: Frame): ShellFrameSpec => ({ sections: [], shellFram
 const WIDE: Viewport = { name: 'wide', width: 1800, height: 1200 }
 const QUESTION = '[data-slot="alert-dialog-content"]'
 const FIELD = '[data-testid="field-guard"]'
+/** The answers by their exact names: `text=Discard` would also match the title `Discard unsaved changes?`. */
+const KEEP = `${QUESTION} button >> text="Keep editing"`
+const DISCARD = `${QUESTION} button >> text="Discard"`
 
 const PANELS: readonly {
   name: string
@@ -108,14 +111,14 @@ layout('closing a panel with a dirty form asks, in every panel kind at 1800', ()
         await page.raw.waitForSelector(QUESTION)
         expect(await page.count(panel)).toBe(1)
 
-        await page.raw.click(`${QUESTION} >> text=Keep editing`)
+        await page.raw.click(KEEP)
         await page.raw.waitForSelector(QUESTION, { state: 'detached' })
         expect(await page.count(panel)).toBe(1)
         expect(await page.raw.inputValue(FIELD)).toBe('Hex bolt M10')
 
         await run(page, { panel, close })
         await page.raw.waitForSelector(QUESTION)
-        await page.raw.click(`${QUESTION} >> text=Discard`)
+        await page.raw.click(DISCARD)
         await page.raw.waitForSelector(panel, { state: 'detached' })
         await page.raw.waitForSelector(QUESTION, { state: 'detached' })
       })
