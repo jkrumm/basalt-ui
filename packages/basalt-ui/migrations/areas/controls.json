@@ -310,6 +310,7 @@
     },
     {
       "id": "ctl-formfield-binding",
+      "since": "next",
       "kind": "replace",
       "from": "basalt-ui/controls#FormField.children",
       "to": "children: (bind: ControlBinding<T>) => ReactNode, the control spread from the binding: `{(bind) => <Input {...bind} />}`",
@@ -320,6 +321,7 @@
     },
     {
       "id": "ctl-bound-formfield-props",
+      "since": "next",
       "kind": "replace",
       "from": "basalt-ui/form#BoundFormFieldProps",
       "to": "BoundFormFieldProps<T>, T the field's value",
@@ -330,6 +332,7 @@
     },
     {
       "id": "ctl-spec-as",
+      "since": "next",
       "kind": "replace",
       "from": "basalt-ui/controls#SpecOptions.as",
       "to": "as: a built-in form of the handle's value (BuiltInForm<T>) or a kind from defineControlKind",
@@ -340,6 +343,7 @@
     },
     {
       "id": "ctl-filterslot-custom-binding",
+      "since": "next",
       "kind": "replace",
       "from": "basalt-ui/controls#filterSlot.custom render({ value, set, clear, label, size })",
       "to": "filterSlot.custom(handle, label, (bind, { clear, size }) => …): the control spread from bind",

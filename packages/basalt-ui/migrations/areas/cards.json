@@ -566,6 +566,7 @@
     },
     {
       "id": "cards-frametabs-spec",
+      "since": "next",
       "kind": "replace",
       "from": "basalt-ui/cards#frameTabs(handle, { label, counts })",
       "to": "frameTabs(spec(handle, label, { facets })), the counts from facetCounts over the rows the other filters keep",

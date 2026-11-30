@@ -133,6 +133,7 @@
     },
     {
       "id": "router-form-guard-recipe",
+      "since": "next",
       "kind": "replace",
       "from": "docs/recipes/form-guard.md (app code)",
       "to": "useUnsavedGuard(form) from basalt-ui/router",
