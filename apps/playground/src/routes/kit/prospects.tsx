@@ -8,7 +8,7 @@ import { col, DataTable, tableCodec, useDataTable } from 'basalt-ui/table'
 import { SwatchPicker } from 'basalt-ui/ui/swatch-picker'
 import type { SwatchToken } from 'basalt-ui/ui/swatch-picker'
 import type { ReactElement } from 'react'
-import { useFormat } from 'basalt-ui'
+import { createFormat } from 'basalt-ui'
 
 /**
  * The control tier in one card over a table of companies: counted tiles (the intent) and counted tabs (the owner)
@@ -90,6 +90,26 @@ const INDUSTRY_LABELS = {
 
 const WINDOW_DAYS = { '7d': 7, '30d': 30, '90d': 90 } as const
 
+const NUMBERS = createFormat()
+
+const p = col<Prospect>()
+
+const COLUMNS = [
+  p.entity('company', {
+    header: 'Company',
+    sub: (row) => `${NUMBERS.number(row.size)} people`,
+  }),
+  p.text('industry', { header: 'Industry', priority: 2 }),
+  p.status('intent', {
+    header: 'Intent',
+    options: ['high', 'medium', 'low'],
+    labels: { high: 'High', medium: 'Medium', low: 'Low' },
+    tone: (value) => (value === 'high' ? 'good' : value === 'medium' ? 'warn' : 'bad'),
+  }),
+  p.text('owner', { header: 'Owner', priority: 2 }),
+  p.number('size', { header: 'Size', priority: 3 }),
+]
+
 const store = defineControls({
   id: 'kit-prospects',
   scope: 'page',
@@ -101,14 +121,7 @@ const store = defineControls({
       .enum(['all', 'mine', 'unassigned'], 'all')
       .labels({ all: 'All', mine: 'Mine', unassigned: 'Unassigned' }),
     day: field.string(''),
-    table: field.composite(
-      tableCodec(
-        col<Prospect>().codec(
-          { company: 'entity', industry: 'text', intent: 'status', owner: 'text', size: 'number' },
-          { defaults: { pageSize: 10 } },
-        ),
-      ),
-    ),
+    table: field.composite(tableCodec(p.codec(COLUMNS, { defaults: { pageSize: 10 } }))),
   },
   widgets: {
     prospects: {
@@ -160,10 +173,7 @@ function keep(filters: Filters, skip?: 'intent' | 'owner'): Prospect[] {
   )
 }
 
-const p = col<Prospect>()
-
 function ProspectsPanel(): ReactElement {
-  const format = useFormat()
   const [q] = store.widget.prospects.q.use()
   const [industry] = store.widget.prospects.industry.use()
   const [span] = store.widget.reach.window.use()
@@ -188,21 +198,7 @@ function ProspectsPanel(): ReactElement {
   const table = useDataTable({
     id: 'kit-prospects-companies',
     label: 'Prospects',
-    columns: [
-      p.entity('company', {
-        header: 'Company',
-        sub: (row) => `${format.number(row.size)} people`,
-      }),
-      p.text('industry', { header: 'Industry', priority: 2 }),
-      p.status('intent', {
-        header: 'Intent',
-        options: ['high', 'medium', 'low'],
-        labels: { high: 'High', medium: 'Medium', low: 'Low' },
-        tone: (value) => (value === 'high' ? 'good' : value === 'medium' ? 'warn' : 'bad'),
-      }),
-      p.text('owner', { header: 'Owner', priority: 2 }),
-      p.number('size', { header: 'Size', priority: 3 }),
-    ],
+    columns: COLUMNS,
     data: rows,
     getRowId: (row) => row.id,
     mode: { kind: 'client' },
