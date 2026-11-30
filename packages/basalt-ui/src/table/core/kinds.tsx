@@ -6,7 +6,8 @@
  * does not take throws in dev naming the column (I16).
  *
  * Columns are plain per-render values: closures over app state are free and identity does not
- * matter. `c.codec` takes ids and kinds only, so it can sit at module scope.
+ * matter. `c.codec(columns)` reads ids, kinds and status options off the column list the table
+ * draws, so that list sits at module scope.
  */
 import type { ReactNode } from 'react'
 import type { DateStyle, Format } from '../../core/format'
