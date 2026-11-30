@@ -87,22 +87,11 @@ function hasRelevantRuleOverride(ruleOverrides: readonly RuleOverride[] | undefi
 }
 
 // ── React-compiler rule exemptions (repo-only) ────────────────────────────────────────────────────
-// The compiler rules are `error` repo-wide. Each entry below is a file that predates them and
-// legitimately reads a ref in render / sets state in an effect (measure-then-render, hydration
+// `REACT_RULES` (src/lint/preset.ts) are `error` repo-wide, and in the `parts` and `app` presets. Each
+// entry below is a file that predates them and legitimately reads a ref in render / sets state in an effect (measure-then-render, hydration
 // seeds, test harnesses that reassign a module-level spy). One block per rule, listed by file —
 // never a blanket off. Delete an entry when its file is reworked; the sync test pins the output.
 export const PKG_ROOT = 'packages/basalt-ui/'
-
-/** The React-compiler rules plus its sibling, `error` at the top level of the repo configs. */
-export const COMPILER_RULES = [
-  'react/globals',
-  'react/immutability',
-  'react/incompatible-library',
-  'react/preserve-manual-memoization',
-  'react/refs',
-  'react/set-state-in-effect',
-  'no-constant-binary-expression',
-] as const
 
 type CompilerRuleExemption = { rule: string; reason: string; files: OverrideBlock['files'] }
 

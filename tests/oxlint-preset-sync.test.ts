@@ -4,13 +4,13 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
   CHART_HOST_FILE,
-  COMPILER_RULES,
   PKG_ROOT,
   PLAYGROUND_COMPILER_RULE_EXEMPTIONS,
   REPO_COMPILER_RULE_EXEMPTIONS,
   projectBanList,
   projectPlaygroundOverrides,
 } from '../packages/basalt-ui/scripts/gen-oxlint'
+import { REACT_RULES } from '../packages/basalt-ui/src/lint/preset'
 
 const root = join(import.meta.dir, '..')
 const OXLINT_BIN = join(root, 'node_modules', '.bin', 'oxlint')
@@ -153,24 +153,33 @@ describe('the import bans fire for real', () => {
 })
 
 describe('React-compiler rules stay on', () => {
-  const topLevelRules = (path: string): Record<string, unknown> =>
-    (JSON.parse(readFileSync(path, 'utf8')) as { rules: Record<string, unknown> }).rules
+  type Config = { extends?: string[]; rules?: Record<string, unknown> }
+  const config = (path: string): Config => JSON.parse(readFileSync(path, 'utf8')) as Config
 
-  it.each([
-    join(root, '.oxlintrc.json'),
-    join(root, 'apps/playground/.oxlintrc.json'),
-    join(root, 'apps/expression/.oxlintrc.json'),
-  ])('%s sets all seven rules to error', (path) => {
-    const rules = topLevelRules(path)
-    for (const rule of COMPILER_RULES) expect(rules[rule]).toBe('error')
+  it('the repo config sets every rule to error', () => {
+    const rules = config(join(root, '.oxlintrc.json')).rules ?? {}
+    for (const rule of REACT_RULES) expect(rules[rule]).toBe('error')
   })
+
+  it.each(['apps/playground', 'apps/expression'])(
+    '%s takes every rule from the app preset and sets none by hand',
+    (app) => {
+      const own = config(join(root, app, '.oxlintrc.json'))
+      expect(own.extends).toEqual(['./.oxlintrc.basalt.json'])
+      const preset = config(join(root, app, '.oxlintrc.basalt.json')).rules ?? {}
+      for (const rule of REACT_RULES) {
+        expect(preset[rule]).toEqual(['error'])
+        expect(own.rules?.[rule]).toBeUndefined()
+      }
+    },
+  )
 
   it('playground overrides match the projection (drift = red)', () => {
     const committed = readOverrides(join(root, 'apps/playground/.oxlintrc.json'))
     expect(committed).toEqual(projectPlaygroundOverrides())
   })
 
-  const allowed = new Set<string>(COMPILER_RULES)
+  const allowed = new Set<string>(REACT_RULES)
 
   it.each([
     ['repo', REPO_COMPILER_RULE_EXEMPTIONS, ''],

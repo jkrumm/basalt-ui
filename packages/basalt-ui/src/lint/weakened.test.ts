@@ -28,7 +28,7 @@ const OFFENDER: Offender = {
   content: 'console.log(1)\n',
   fired: (id) => id === 'eslint/no-console',
 }
-const PIN = '1.93.0'
+const PIN = '1.95.0'
 
 const dirs: string[] = []
 afterEach(() => {

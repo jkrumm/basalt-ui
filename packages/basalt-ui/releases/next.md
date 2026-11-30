@@ -13,7 +13,8 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 - Charts, tables and shell wiring are rewritten by hand against the new docs.
 - Size names shifted: 2.x `lg` (16 px) is `base` now, so map sizes by pixels. The `sm:` and `lg:` breakpoint prefixes produce no CSS; lay out by container with `@narrow:`, `@regular:` and `@wide:`.
 - A color scheme a user stored under 2.x is lost once: the first visit on 3 follows the system.
-- You need React 19.3, Tailwind 4.3 and, for the CLI, Node 22.18 or newer.
+- You need React 19.3, Tailwind 4.3, Vite 8, TanStack Router 1.170.19 for the `app` profile and, for the CLI, Node 22.18 or newer.
+- The `parts` and `app` lint presets run the React Compiler rules, `react/rules-of-hooks` and `react/jsx-key` as errors, so expect new findings.
 
 ### Setup and install
 

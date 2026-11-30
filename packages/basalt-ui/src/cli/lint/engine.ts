@@ -108,7 +108,9 @@ const posix = (path: string): string => path.replaceAll('\\', '/')
 function normalizeId(code: string | undefined): string {
   if (code === undefined) return 'oxlint/unused-directive'
   const paren = /^([\w@-]+)\(([\w-]+)\)$/.exec(code)
-  return paren === null ? code : `${paren[1]}/${paren[2]}`
+  const id = paren === null ? code : `${paren[1]}/${paren[2]}`
+  // oxlint reports the hooks rule under `react-hooks`; the preset and its waivers say `react`.
+  return id === 'react-hooks/rules-of-hooks' ? 'react/rules-of-hooks' : id
 }
 
 type OxlintDiagnostic = {

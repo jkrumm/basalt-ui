@@ -10,7 +10,14 @@ import { join, resolve } from 'node:path'
 
 import plugin from '../src/lint'
 import { tableOf } from '../src/lint/factory'
-import { a11yComponents, buildPreset, pascal } from '../src/lint/preset'
+import {
+  a11yComponents,
+  buildPreset,
+  isManagedRuleId,
+  isManagedRuleSetting,
+  pascal,
+  REACT_RULES,
+} from '../src/lint/preset'
 import { SLOTS } from '../src/ui/slots'
 
 const PKG = resolve(import.meta.dir, '..')
@@ -58,7 +65,7 @@ describe('profiles', () => {
   it('tokens yields no oxlint preset', () => {
     const inputs = {
       table: RULES,
-      pins: { oxlint: '1.93.0', shadcnLint: '0.2.5' },
+      pins: { oxlint: '1.95.0', shadcnLint: '0.2.5' },
       contracts: [],
       uiSlots: {},
     }
@@ -142,12 +149,43 @@ describe('profiles', () => {
   })
 })
 
+describe('React rules', () => {
+  it("parts and app run them; bridge and site leave oxlint's own defaults alone", () => {
+    for (const rule of REACT_RULES) {
+      for (const profile of ['parts', 'app'] as const) {
+        expect(read(`oxlint-${profile}.json`).rules[rule]).toEqual(['error'])
+      }
+      for (const profile of ['bridge', 'site'] as const) {
+        expect(read(`oxlint-${profile}.json`).rules[rule]).toBeUndefined()
+      }
+    }
+  })
+
+  it('are managed ids under every spelling oxlint prints', () => {
+    for (const rule of REACT_RULES) expect(isManagedRuleId(rule)).toBe(true)
+    expect(isManagedRuleId('react-hooks/rules-of-hooks')).toBe(true)
+    expect(isManagedRuleId('eslint/no-constant-binary-expression')).toBe(true)
+    expect(isManagedRuleId('react-hooks/exhaustive-deps')).toBe(false)
+  })
+
+  it('a hand-set error is no weakening; any other setting is', () => {
+    expect(isManagedRuleSetting('react/rules-of-hooks', 'error')).toBe(false)
+    expect(isManagedRuleSetting('react-hooks/rules-of-hooks', ['error'])).toBe(false)
+    for (const setting of ['off', 'warn', 0, ['warn']]) {
+      expect(isManagedRuleSetting('react/rules-of-hooks', setting)).toBe(true)
+    }
+    // Every other managed id is the preset's to set, at any level.
+    expect(isManagedRuleSetting('basalt/color-literal', 'error')).toBe(true)
+    expect(isManagedRuleSetting('no-use-before-define', 'error')).toBe(true)
+  })
+})
+
 describe('pins', () => {
   it('writes the exact pins and the installed oxlint equals the one written', () => {
     const { pins } = read('oxlint-parts.json').settings['basalt'] as {
       pins: Record<string, string>
     }
-    expect(pins).toEqual({ oxlint: '1.93.0', '@shadcn/lint': '0.2.5' })
+    expect(pins).toEqual({ oxlint: '1.95.0', '@shadcn/lint': '0.2.5' })
     const installed = JSON.parse(
       readFileSync(join(ROOT, 'node_modules/oxlint/package.json'), 'utf8'),
     ) as { version: string }

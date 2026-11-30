@@ -71,6 +71,7 @@ export function useFormDraft<V>(form: FormLike<V>, o: UseFormDraftOptions<V>): U
     }
     if (draft !== null) {
       form.reset(draft, { keepDefaultValues: true })
+      // oxlint-disable-next-line react/set-state-in-effect -- the restore runs after mount so the first render stays the server value
       setStatus('restored')
     }
 
