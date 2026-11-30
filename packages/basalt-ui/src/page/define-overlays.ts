@@ -18,6 +18,8 @@ export type OverlaySpec<P> = {
   size?: 'sm' | 'md' | 'lg' | 'wide'
   /** The dialog is the wizard panel for a `WizardDialog` body, as `DialogContent split` (a dialog only). */
   split?: boolean
+  /** Renamed to `present`. `defineOverlays` infers its argument, so an unknown key compiles: this one must not. */
+  as?: never
   render: (props: P, api: OverlayApi) => ReactNode
 }
 

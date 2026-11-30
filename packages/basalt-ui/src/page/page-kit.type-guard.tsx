@@ -14,6 +14,11 @@ import { QueryState } from './query-state'
 
 export const validGrid: ReactElement = <CardGrid min="regular" />
 
+export const overlayOldKey = defineOverlays({
+  // @ts-expect-error a panel says how it shows with `present`; the old `as` would open a dialog
+  'logs:filter': { title: 'Filter', as: 'sheet', render: () => null },
+})
+
 export const gridColumns: ReactElement = (
   // @ts-expect-error a grid takes a closed min, never a column count
   <CardGrid columns={3} />

@@ -36,6 +36,8 @@ export type NavSectionMobile = {
   label?: string
   /** Slot icon override; falls back to the section `icon`. */
   icon?: IconComponent
+  /** Removed with the tab bar. Typed so it stays an error beside a `label` or an `icon`. */
+  tab?: never
 }
 
 export type NavItemMeta = {

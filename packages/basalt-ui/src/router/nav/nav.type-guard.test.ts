@@ -443,6 +443,11 @@ export const tabSection: NavSectionMobile = {
 
 // ── 10. no nav-wide phone tuning ─────────────────────────────────────────────────────────────────
 
+// A value that is no fresh literal gets no excess-key check, as inside `defineNav`'s inferred config.
+const oldSlot = { tab: true, label: 'Home' }
+// @ts-expect-error a section names no tab: a known key beside it must not let it through
+export const tabBesideLabel: NavSectionMobile = oldSlot
+
 export const hiddenItem = defineNav({
   sections: [
     {
