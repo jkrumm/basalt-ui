@@ -53,7 +53,7 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
 
   const recencyBins = useMemo(() => {
     const keptBins = binScores(
-      keptChunks.map((c) => c.recency),
+      chunks.filter((c) => milli(c.relevance) >= cutMilli).map((c) => c.recency),
       RECENCY_BIN_WIDTH,
     )
     const cutBins = binScores(
@@ -61,7 +61,7 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
       RECENCY_BIN_WIDTH,
     )
     return keptBins.map((b, i) => ({ ...b, cut: cutBins[i]?.count ?? 0 }))
-  }, [chunks, keptChunks, cutMilli])
+  }, [chunks, cutMilli])
   const medianRecency = median(keptChunks.map((c) => c.recency))
   const medianCutRecency = median(
     chunks.filter((c) => milli(c.relevance) < cutMilli).map((c) => c.recency),
