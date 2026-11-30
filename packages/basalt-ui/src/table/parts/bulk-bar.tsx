@@ -20,9 +20,7 @@ import { AppLink } from '../../core/link'
 import { Button } from '../../ui/button'
 import type { DataTableInstance } from '../contract'
 import type { CellEnv } from '../core/kinds-spec'
-import { drawAggregate } from './footer'
 import { footerValue } from './footer-model'
-import { columnName } from './head'
 import { modelOf } from '../use-data-table'
 import type { TableModel } from '../use-data-table'
 
@@ -168,13 +166,20 @@ function selectionTotal<T>(model: TableModel<T>, rows: readonly T[]): ReactEleme
     (candidate, index) =>
       candidate.footer !== undefined && model.plan.columns[index]?.visible === true,
   )
-  if (spec === undefined) return null
+  if (spec?.footer === undefined) return null
   const value = footerValue(spec, { kind: 'client', rows })
   if (value === null) return null
   const env: CellEnv = { format: model.format, now: model.now, box: { height: 24, phase: 'ready' } }
+  // Drawn here rather than through the footer's parts, so the toolbar's island carries no head or footer.
+  const shown =
+    value.kind === 'text'
+      ? value.value
+      : spec.footer.fn === 'count'
+        ? env.format.number(value.value)
+        : spec.footer.draw(value.value, env)
   return (
     <span className="text-muted-foreground tabular-nums">
-      {columnName(spec)}: {drawAggregate(spec, value, env)}
+      {spec.header === '' ? spec.id : spec.header}: {shown}
     </span>
   )
 }
