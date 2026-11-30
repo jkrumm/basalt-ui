@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useFormat } from 'basalt-ui'
-import { Facts, Page, PageBar, Section, SplitPage, EmptyState } from 'basalt-ui/page'
+import { Facts, Page, PageBar, Section, SplitPage } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
+import { DataPanel } from 'basalt-ui/cards'
+import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { Tree, treePrefs } from 'basalt-ui/ui/tree'
 import { Archive, Book, Bookmark, Code, Flag, Image, Star } from 'lucide-react'
 import { useState } from 'react'
@@ -46,6 +48,61 @@ const STATUS_WORDS = {
   deleted: 'Deleted',
 } as const
 
+type Summary = {
+  id: string
+  name: string
+  modified: number
+  added: number
+  untracked: number
+  deleted: number
+}
+
+const tally = (node: FileNode, into: Summary): void => {
+  if (node.status !== undefined) into[node.status] += 1
+  for (const child of node.children ?? []) tally(child, into)
+}
+
+/** One row per package: how many of its files changed, by kind. The answer before a file is open. */
+const summaryOf = (nodes: readonly FileNode[]): Summary[] =>
+  nodes.map((node) => {
+    const row = { id: node.id, name: node.name, modified: 0, added: 0, untracked: 0, deleted: 0 }
+    tally(node, row)
+    return row
+  })
+
+const c = col<Summary>()
+
+/** The changes of the repository by package, at rest beside the tree. */
+function Changes({ files }: { files: readonly FileNode[] }): ReactElement {
+  const t = useDataTable({
+    id: 'kit-tree-changes',
+    label: 'Changes by package',
+    columns: [
+      c.entity('name', { header: 'Package' }),
+      c.number('modified', { header: 'Modified', footer: 'sum' }),
+      c.number('added', { header: 'Added', footer: 'sum' }),
+      c.number('untracked', { header: 'Untracked', footer: 'sum' }),
+      c.number('deleted', { header: 'Deleted', footer: 'sum' }),
+    ],
+    data: summaryOf(files),
+    getRowId: (row) => row.id,
+    mode: { kind: 'client' },
+  })
+  const rows = summaryOf(files)
+  const changed = rows.reduce(
+    (sum, row) => sum + row.modified + row.added + row.untracked + row.deleted,
+    0,
+  )
+  return (
+    <DataPanel
+      title="Changes by package"
+      subtitle={`${changed} changed files in the working tree`}
+      bodySize={{ rows: rows.length + 2 }}
+      body={() => <DataTable table={t} />}
+    />
+  )
+}
+
 function findFile(nodes: readonly FileNode[], id: string): FileNode | undefined {
   for (const node of nodes) {
     if (node.id === id) return node
@@ -56,7 +113,7 @@ function findFile(nodes: readonly FileNode[], id: string): FileNode | undefined 
 }
 
 /**
- * Tree over a generated repository of about 10,000 nodes: status letters on files and changed-file
+ * Tree over a generated repository of about 10,000 nodes: status words on files and changed-file
  * counts on folders, rename in place (F2), drag and Move to, new file and folder, duplicate, delete,
  * favorites above the tree, hidden files and a custom icon and color per node, all on this device.
  */
@@ -71,44 +128,51 @@ function TreeRoute(): ReactElement {
       <PageBar title="Repository" />
       <SplitPage
         scroll="panes"
+        resize={{ id: 'kit-tree', initial: 340 }}
         selected={file !== undefined}
         onBack={store.field.file.clear}
         backLabel="Files"
         list={() => (
-          <Tree
-            label={`Files, ${f.number(countNodes(files))} nodes`}
-            items={files}
-            itemLabel={(f) => f.name}
-            itemChildren={(f) => f.children}
-            itemPath={(f) => f.id.replace(/#.*$/, '')}
-            badge={(f) => badgeOf(f, counts)}
-            active={open === '' ? undefined : open}
-            onActiveChange={setOpen}
-            prefs={filePrefs}
-            icons={ICONS}
-            selection="multiple"
-            edit={{
-              rename: (f, name) => setFiles((all) => renameNode(all, f.id, name)),
-              move: (move) => setFiles((all) => moveNodes(all, move)),
-              remove: (gone) => setFiles((all) => removeNodes(all, new Set(gone.map((f) => f.id)))),
-              duplicate: (copies) =>
-                setFiles((all) =>
-                  duplicateNodes(
-                    all,
-                    copies.map((f) => f.id),
+          <div data-shot="files-tree" className="h-full min-h-0">
+            <Tree
+              label={`Files, ${f.number(countNodes(files))} nodes`}
+              items={files}
+              itemLabel={(f) => f.name}
+              itemChildren={(f) => f.children}
+              itemPath={(f) => f.id.replace(/#.*$/, '')}
+              badge={(f) => badgeOf(f, counts)}
+              active={open === '' ? undefined : open}
+              onActiveChange={setOpen}
+              prefs={filePrefs}
+              icons={ICONS}
+              selection="multiple"
+              defaultExpanded={['api', 'api/components', 'api/components/forms']}
+              edit={{
+                rename: (f, name) => setFiles((all) => renameNode(all, f.id, name)),
+                move: (move) => setFiles((all) => moveNodes(all, move)),
+                remove: (gone) =>
+                  setFiles((all) => removeNodes(all, new Set(gone.map((f) => f.id)))),
+                duplicate: (copies) =>
+                  setFiles((all) =>
+                    duplicateNodes(
+                      all,
+                      copies.map((f) => f.id),
+                    ),
                   ),
-                ),
-              create: ({ parent, kind }) => {
-                const node = newNode(kind, parent?.id ?? null)
-                setFiles((all) => insertNodes(all, parent?.id ?? null, 0, [node]))
-                return node.id
-              },
-            }}
-          />
+                create: ({ parent, kind }) => {
+                  const node = newNode(kind, parent?.id ?? null)
+                  setFiles((all) => insertNodes(all, parent?.id ?? null, 0, [node]))
+                  return node.id
+                },
+              }}
+            />
+          </div>
         )}
         detail={() =>
           file === undefined ? (
-            <EmptyState cause="Open a file to see its path and status." tier="section" />
+            <div data-shot="changes" data-shot-absent="rest">
+              <Changes files={files} />
+            </div>
           ) : (
             <Section title={file.name}>
               <Facts
