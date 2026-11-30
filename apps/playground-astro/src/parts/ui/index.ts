@@ -46,9 +46,9 @@ export const PARTS: readonly PartEntry[] = [
     id: 'card',
     family: 'ui',
     module: 'ui/card',
-    covers: ['Card', 'CardBand', 'CardInfo', 'CardPhase', 'IconTile', 'Inset'],
+    covers: ['Card', 'CardBand', 'CardPhase', 'IconTile', 'Inset'],
     interaction: 'none',
-    why: 'a static surface; CardInfo opens a native popover without page JS',
+    why: 'a static surface; its info glyph opens on a press without page JS',
   },
   {
     id: 'collapsible',
@@ -194,8 +194,8 @@ export const PARTS: readonly PartEntry[] = [
     family: 'ui',
     module: 'ui/info-hint',
     covers: ['InfoHint'],
-    interaction: 'required',
-    why: 'the definition sits in a popover that opens on hover, focus or press',
+    interaction: 'enhance',
+    why: 'a press opens the definition without page JS; JS adds hover and focus',
   },
   {
     id: 'scroll-area',
