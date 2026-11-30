@@ -7,7 +7,42 @@
  * types live in `src/core/ports.ts`.
  */
 import type { ReactNode } from 'react'
-import type { ControlHandle, FieldLike, FormLike } from '../core/ports'
+import type { ControlBinding, ControlHandle, ControlKind, FieldLike, FormLike } from '../core/ports'
+
+// ---- Binding (reach-controls) -------------------------------------------------------------
+// The binding and the declared kind live in `src/core/ports.ts`, so a page or card part draws a
+// kind without importing the control tier.
+
+export type { ControlBinding, ControlKind, ControlKindContext, ControlSize } from '../core/ports'
+
+/** Every built-in form, of any value: what a list of specs of different values may carry. */
+type AnyBuiltInForm =
+  | 'switch'
+  | 'checkbox'
+  | 'number'
+  | 'slider'
+  | 'combobox'
+  | 'segmented'
+  | 'select'
+  | 'input'
+  | 'search'
+  | 'date-stepper'
+
+/** The built-in forms of a handle's value: the first of each is the default. */
+export type BuiltInForm<T> = 0 extends 1 & T
+  ? AnyBuiltInForm
+  : [T] extends [boolean]
+    ? 'switch' | 'checkbox'
+    : [T] extends [number]
+      ? 'number' | 'slider'
+      : [T] extends [readonly string[]]
+        ? 'combobox' | 'segmented'
+        : [T] extends [string]
+          ? 'select' | 'segmented' | 'input' | 'search' | 'date-stepper'
+          : 'select' | 'segmented'
+
+/** What `as` takes: a built-in form of the value, or a kind declared for it. */
+export type ControlForm<T> = BuiltInForm<T> | ControlKind<T>
 
 // ---- Specs (controls-url-state 5) ---------------------------------------------------------
 
@@ -25,17 +60,22 @@ export type FilterSpec<T, Scope extends FilterScope = FilterScope> = {
   options?: readonly FilterOption<T>[]
   clearable?: boolean
   placeholder?: string
-  // minimal; concept elides it
+  /** Counts per option, from `facetCounts` over the rows the other filters keep. */
   facets?: readonly { value: T; count: number }[]
-  // minimal; concept elides it
-  as?: string
+  /** A built-in form of the value, or a declared kind; an unknown name does not compile. */
+  as?: ControlForm<T>
+  /** The step of a `date-stepper`. Default `day`. */
+  unit?: 'day' | 'week' | 'month'
 }
 
-/** Options argument of `spec(handle, label, options)`. */
-export type SpecOptions<T> = Pick<
+/**
+ * Options argument of `spec(handle, label, options)`. `T` types the options and facets (a multi's
+ * members, a range's presets), `V` the handle's whole value, which picks the forms `as` takes.
+ */
+export type SpecOptions<T, V = T> = Pick<
   FilterSpec<T>,
-  'options' | 'clearable' | 'placeholder' | 'facets' | 'as'
->
+  'options' | 'clearable' | 'placeholder' | 'facets' | 'unit'
+> & { as?: ControlForm<V> }
 
 // ---- Homes and presentation ---------------------------------------------------------------
 
@@ -82,10 +122,11 @@ export type ViewTabsBinding<T extends string = string> = { state: ControlHandle<
 
 // ---- Forms (state-persistence-forms 6) ----------------------------------------------------
 
-type FormFieldBase = { label: string; children?: ReactNode }
+/** The control, drawn from the binding the field hands it: `(bind) => <Input {...bind} />`. */
+type FormFieldBase<T> = { label: string; children: (binding: ControlBinding<T>) => ReactNode }
 
 /** Two arms: a TanStack-shaped `field`, or a store-bound `control`. */
-export type FormFieldProps<T = unknown> = FormFieldBase &
+export type FormFieldProps<T = unknown> = FormFieldBase<T> &
   ({ field: FieldLike<T>; control?: never } | { control: ControlHandle<T>; field?: never })
 
 // Mirrors the Standard Schema spec (and `src/register.ts`) so any schema library's result unifies;

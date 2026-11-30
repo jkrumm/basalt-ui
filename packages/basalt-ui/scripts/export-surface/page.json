@@ -23,6 +23,7 @@
   "SplitPage",
   "ToastHost",
   "Toc",
+  "controlProperty",
   "defineOverlays",
   "mdxComponents",
   "useFavorite",

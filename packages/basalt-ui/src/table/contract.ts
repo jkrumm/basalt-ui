@@ -490,6 +490,13 @@ export type UseDataTable<
    */
   pager?: 'pages' | 'more' | 'none'
   /**
+   * The page sizes the `pages` pager offers, as whole numbers; the current size is always offered too, in
+   * ascending order.
+   *
+   * @default [10, 25, 50, 100]
+   */
+  pageSizes?: readonly number[]
+  /**
    * The body's row height until a reader picks one in a view: the density row of `dense` (2rem),
    * `normal` (2.5rem) or `comfortable` (3rem); the head keeps its height. Absent, the app's density.
    */

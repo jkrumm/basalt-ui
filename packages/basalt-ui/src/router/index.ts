@@ -13,4 +13,7 @@ export { BasaltProvider } from '../core/provider'
 export type { NavBadges, NavColumnId, NavConfig } from './nav/types'
 export type { NavBadge } from '../page/contract'
 export { recordAt, usePeek } from './peek'
+// A form with a Save action on a route: leaving or closing the tab asks while it is dirty.
+export { useUnsavedGuard } from './unsaved-guard'
+export type { LeaveGuard } from '../core/leave-guard'
 export type { DockedState, PeekKinds, PeekState } from './peek'
