@@ -52,6 +52,7 @@ describe('init --profile site', () => {
     expect(read('src/layouts/Layout.astro')).toContain(
       "import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'",
     )
+    expect(read('src/layouts/Layout.astro')).toContain('<SiteHead {...Astro.props} />')
     expect(read('.gitignore').split('\n')).toContain('.basalt/sources.css')
     expect(existsSync(join(dir, '.claude/rules/basalt-site.md'))).toBe(true)
     expect(existsSync(join(dir, '.claude/skills/basalt-site/SKILL.md'))).toBe(true)

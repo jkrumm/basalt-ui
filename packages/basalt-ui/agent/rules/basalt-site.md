@@ -31,4 +31,4 @@ not guarded:
 - The hydration ladder: `client:visible` below the fold, `client:idle` above it, `client:load` only for a first tap, `client:only="react"` only for a part that measures its box, with a fallback of its height.
 - One `BasaltProvider` per island, never around a page; parts that share state live in one island.
 - Keep `prefetch: false` while a page must ship no module script: Starlight turns prefetch on for every page.
-- The layout sets `lang` and `dir` on `<html>` and a title and description per page; canonical and social tags are the site's own.
+- The layout sets `lang` and `dir` on `<html>`; each page passes its title and description to `<SiteHead />`, which writes them with the canonical URL (none without `site` in `astro.config`), Open Graph, the Twitter card and, for an article, its JSON-LD. The favicon and an analytics tag are the site's own, in its slot.

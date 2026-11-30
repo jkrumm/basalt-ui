@@ -1,25 +1,19 @@
 ---
 // The one layout of the site's pages, written by `basalt-ui init --profile site`; it is yours to edit.
-// basaltAstro() in astro.config adds basalt's sheet and head scripts; this file adds the faces.
+// basaltAstro() in astro.config adds basalt's sheet and head scripts; this file adds the faces and the head.
+import type { SiteHeadProps } from 'basalt-ui/astro'
 import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
+import SiteHead from 'basalt-ui/astro/SiteHead.astro'
 
-interface Props {
-  title: string
-  description?: string
-}
-
-const { title, description } = Astro.props
+// Each page passes its title and description; `<SiteHead />` writes the canonical URL from `site` in astro.config.
+interface Props extends SiteHeadProps {}
 ---
 
 <!doctype html>
 <html lang="en" dir="ltr">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    {description !== undefined && <meta name="description" content={description} />}
+    <SiteHead {...Astro.props} />
     <BasaltFonts />
-    <title>{title}</title>
   </head>
   <body>
     <slot />

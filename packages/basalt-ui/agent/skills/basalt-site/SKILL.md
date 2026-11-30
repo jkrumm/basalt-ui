@@ -34,7 +34,7 @@ Keep every label in one file of the site's words (`src/lib/site.ts`) and pass it
 
 ## The head
 
-The layout `init` writes holds `<BasaltFonts />` and `lang`; set `dir="rtl"` there for a right-to-left site. Put `<SiteHead title description />` from `basalt-ui/astro/SiteHead.astro` in the head: it writes the canonical URL (from `site` in `astro.config`), Open Graph, the Twitter card and, with `type="article"`, the article's JSON-LD. Code in fenced blocks follows the scheme through `markdown.shikiConfig: basaltShiki` (`docs/astro.md`, sections Page types and Code colors).
+The `init` layout holds `<BasaltFonts />`, `<SiteHead />` and `lang`; set `dir="rtl"` there if right-to-left. Pages pass it `title` and `description`. `<SiteHead />` (`basalt-ui/astro/SiteHead.astro`) writes the canonical URL (from `site` in `astro.config`), Open Graph, the Twitter card and, with `type="article"`, the article's JSON-LD. Code in fenced blocks follows the scheme through `markdown.shikiConfig: basaltShiki` (`docs/astro.md`, sections Page types and Code colors).
 
 ## Verify
 
