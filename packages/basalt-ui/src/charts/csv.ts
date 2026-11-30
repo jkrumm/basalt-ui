@@ -35,5 +35,6 @@ export function downloadCsv(csv: ChartCsv): void {
   document.body.append(link)
   link.click()
   link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 0)
+  // A slow download start reads the blob late; FileSaver-style libraries hold it for seconds.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
