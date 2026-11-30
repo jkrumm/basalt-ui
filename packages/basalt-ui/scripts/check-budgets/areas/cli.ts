@@ -75,7 +75,8 @@ export const rows: readonly RowDef[] = [
     // 13853 -> 13874 (Issue 3758): `init --profile app` installs TypeScript 7 where none is declared.
     // 13874 -> 14036 (Issue 3753): one AST counter for every named seam (cli/lint/seams.ts) and the committed waiver and seam record (cli/lint/record.ts); the escapes and cells ceilings and their raise verbs are gone (cli/budget, cli/lint).
     // 14036 -> 14627 (rc-upgrade-door, Issue 3756): the 2.x upgrade path. init reads the 2.x manifest and retires what 2.x placed (cli/init/upgrade.ts, cli/legacy-2x.ts, the 17-path digest catalog cli/legacy-2x-files.ts, the guard-hook splice in cli/lint/settings.ts) and doctor check 13 names what is left (cli/doctor/legacy.ts). Consumer: the first 2.x app to port.
-    ceiling: 14627,
+    // 14627 -> 14782 (Issue 3818): a row's `from` is a closed grammar the matcher and the release check share (cli/migrate/rows.ts), and the census reads declared peers, preset references and CLI calls beside every package's imports (cli/migrate/census.ts, index.ts). Consumer: every app running `migrate --from`, which never selected a list, sentence or peer row.
+    ceiling: 14782,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -284,6 +285,13 @@ export const raises: Raises = {
       consumer:
         '`init` on a 2.x install, which refused the 2.x manifest: the rehearsal on a copy of the first app to port ends in a passing doctor (docs/v3/verdicts/upgrade-rehearsal.md)',
       repo: 'rb',
+    },
+    {
+      from: 14627,
+      to: 14782,
+      consumer:
+        '`basalt-ui migrate --from <version>` on any app: a list, sentence or peer row selected nothing, so its break never reached the app (Issue 3818)',
+      repo: 'basalt-ui',
     },
   ],
 }
