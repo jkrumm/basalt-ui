@@ -493,7 +493,9 @@ const rowHtml = renderToStaticMarkup(
   createElement(
     controls.FormRow,
     { legend: 'Contact' },
-    createElement(controls.FormField, { label: 'Email', field: fieldLike }, createElement(Input)),
+    createElement(controls.FormField, { label: 'Email', field: fieldLike }, (bind) =>
+      createElement(Input, bind),
+    ),
   ),
 )
 if (!rowHtml.includes('Email')) throw new Error('FormField did not render its label')
