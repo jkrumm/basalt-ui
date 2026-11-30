@@ -5,7 +5,7 @@
  * moves: the engine keeps its SVG host, so the axes, the labels, the focused datum's mark, the cursor,
  * the keyboard, the tooltip and the accessible tree are the same on both paths.
  *
- * The painter (`@tanstack/charts/canvas`, about 11 KB gzip) loads by dynamic import the first time a
+ * The painter (`@tanstack/charts/canvas`, about 8 KB gzip) loads by dynamic import the first time a
  * chart asks for it: the server, the hydration pass and every chart under the threshold draw SVG, so
  * an app with no dense chart ships none of it. Paints are resolved through the token read
  * (`useResolvedTokens`), whose snapshot changes with the scheme and the accent, so a switch of
