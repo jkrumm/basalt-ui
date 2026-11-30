@@ -12,13 +12,13 @@
     "lint": "basalt-ui lint"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "7.3.2",
+    "@astrojs/markdown-remark": "7.3.10",
     "@astrojs/mdx": "8.1.6",
-    "@astrojs/react": "7.0.1",
+    "@astrojs/react": "7.1.9",
     "@astrojs/starlight": "0.42.6",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/charts": "1.5.0",
-    "astro": "7.3.8",
+    "astro": "7.4.13",
     "basalt-ui": "workspace:*",
     "d3-scale": "4.0.2",
     "oxc-transform-react": "0.145.0",
@@ -28,16 +28,16 @@
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
-    "@astrojs/check": "0.9.10",
+    "@astrojs/check": "0.9.12",
     "@shadcn/lint": "0.2.5",
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.4.5",
     "@types/react": "^19.2.13",
     "@types/react-dom": "^19.2.3",
     "@typescript/native": "npm:typescript@7.0.2",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
-    "postcss-html": "2.0.0",
-    "stylelint": "18.0.0",
+    "postcss-html": "2.0.1",
+    "stylelint": "18.1.0",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "basalt": {
