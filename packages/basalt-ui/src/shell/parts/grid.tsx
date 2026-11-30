@@ -71,6 +71,11 @@ export type RailControl = {
   readonly collapsed: boolean
   setCollapsed(next: boolean): void
   toggle(): void
+  /**
+   * Where a rail part's tooltip and menu open: beside the rail (`right`, the default), or below it
+   * where the part sits in the top layout's header (`bottom`), so it never lands on the next tool.
+   */
+  readonly popupSide?: 'right' | 'bottom'
 }
 
 export const RAIL_EXPANDED_PX = 240

@@ -4,11 +4,13 @@
  * shows (the row keeps its accessible name through `aria-label`). Zero auth logic: the consumer
  * derives `Account` from its own client.
  */
+import { useContext } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../../core/cn'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '../../ui/menu'
 import { Skeleton } from '../../ui/skeleton'
 import type { Account } from '../contract'
+import { RailControlProvider } from './grid'
 
 const COLLAPSED = '@max-[120px]'
 const ROW =
@@ -66,6 +68,8 @@ export type RailAccountProps = { account: Account | undefined }
 
 /** One footer row, or null when the shell has no account. */
 export function RailAccount({ account }: RailAccountProps): ReactElement | null {
+  // Read softly: the row also renders on its own, outside a shell.
+  const side = useContext(RailControlProvider)?.popupSide ?? 'right'
   if (account === undefined) return null
   // `status` is read first: a malformed object would otherwise surface as a raw TypeError.
   if (typeof account !== 'object' || account === null || typeof account.status !== 'string') {
@@ -110,7 +114,7 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
           )}
         </span>
       </MenuTrigger>
-      <MenuContent side="right" align="end">
+      <MenuContent side={side} align="end">
         {account.rows?.map((row) => (
           <MenuItem key={row.label} onClick={row.onClick}>
             {row.label}
