@@ -29,6 +29,7 @@ const AREAS = [
   'page',
   'sortable',
   'schedule',
+  'tree',
 ]
 
 /** An area whose keys carry component prefixes (`dialog.close`, `combobox.dismiss`) rather than the area's own name. */
