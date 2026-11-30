@@ -159,11 +159,24 @@ layout('tree', () => {
     const page = await open()
     await item(page, 'README.md').click()
     await press(page, 'F2')
-    const input = page.raw.locator('[role="treeitem"] input')
-    await input.fill('NOTES.md')
+    await page.raw.waitForSelector('[role="treeitem"] input')
+    // Typed key by key: the name is selected once, so the keystrokes replace it and keep each other.
+    await page.raw.keyboard.type('NOTES.md', { delay: 20 })
     await press(page, 'Enter')
     expect(await names(page)).toContain('NOTES.md')
     expect(await names(page)).not.toContain('README.md')
+  })
+
+  test('Reveal in tree on a filter match clears the filter and opens its parents', async () => {
+    const page = await open()
+    await page.raw.getByRole('button', { name: 'Filter by name' }).click()
+    await page.raw.getByRole('textbox', { name: 'Filter by name' }).fill('menu')
+    await page.settle()
+    await menu(page, 'menu.tsx', 'Reveal in tree')
+    expect(await page.raw.getByRole('textbox', { name: 'Filter by name' }).inputValue()).toBe('')
+    expect(await names(page)).toContain('README.md')
+    expect(await item(page, 'ui').getAttribute('aria-expanded')).toBe('true')
+    expect(await item(page, 'menu.tsx').getAttribute('aria-selected')).toBe('true')
   })
 
   test('Delete removes the focused node', async () => {
