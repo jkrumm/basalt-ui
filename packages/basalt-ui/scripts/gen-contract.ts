@@ -14,6 +14,8 @@ import { join, resolve } from 'node:path'
 import { ADD_HELP } from '../src/cli/add/help'
 import { BUDGET_FORMAT, BUDGET_PATH, seedBudget } from '../src/cli/budget'
 import { COMMAND_OPTIONS } from '../src/cli/help'
+import { RECORD_PATH } from '../src/cli/lint/record'
+import { SEAMS } from '../src/cli/lint/seams'
 import { CLI_OWNED_KEYS, MANIFEST_FORMAT, MANIFEST_PATH, PROFILES } from '../src/cli/manifest'
 import { EJECT_HELP } from '../src/cli/eject/help'
 import { basaltFamilyOf } from '../src/common/basalt-family'
@@ -87,6 +89,11 @@ function formats(): string {
         `\`${BUDGET_PATH}\``,
         String(BUDGET_FORMAT),
         list(['format', ...Object.keys(seedBudget('app'))]),
+      ],
+      [
+        `\`${RECORD_PATH}\``,
+        '-',
+        `text, one line each: \`waiver <rule> <file> -- <why>\` and \`seam <kind> <file>\`, the kinds ${list(Object.keys(SEAMS))}; written by \`lint --stats\`, no ceiling`,
       ],
     ],
   )

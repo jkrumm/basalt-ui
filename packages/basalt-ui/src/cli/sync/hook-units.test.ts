@@ -118,7 +118,7 @@ describe('sync heals an old install', () => {
     )
     expect('files' in sheet && sheet.files[0]?.content).toBe(read(dir, 'src/tokens.css'))
     expect(JSON.parse(read(dir, '.basalt/manifest.json'))).toHaveProperty('format', 1)
-    expect(JSON.parse(read(dir, '.basalt/budget.json'))).toHaveProperty('format', 1)
+    expect(JSON.parse(read(dir, '.basalt/budget.json'))).toHaveProperty('format', 2)
     expect(quiet(() => sync({ pkgRoot: packageRoot(), check: true }, dir))).toBe(0)
 
     // Check 8 probes the shim on a seeded offender, which needs a real install: the tree's stub

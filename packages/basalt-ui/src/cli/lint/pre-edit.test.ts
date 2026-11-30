@@ -75,7 +75,7 @@ describe('pre-edit denies what doctor rejects', () => {
     const project = app({ '.basalt/budget.json': '{ "waivers": 0 }\n' })
     const budget = preEdit(project, '.basalt/budget.json', '{ "waivers": 3 }\n')
     expect(budget.code).toBe(2)
-    expect(budget.err).toContain('basalt-ui lint --raise <field> --consumer')
+    expect(budget.err).toContain('basalt-ui eject <name> --reason')
     const shim = preEdit(project, '.basalt/hook.mjs', '')
     expect(shim.code).toBe(2)
     expect(shim.err).toContain('`basalt-ui init`, `sync`')

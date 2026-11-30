@@ -45,9 +45,6 @@ export const COMMAND_OPTIONS: Record<
     agent: { type: 'boolean' },
     changed: { type: 'boolean' },
     stats: { type: 'boolean' },
-    'write-budget': { type: 'boolean' },
-    raise: { type: 'string' },
-    consumer: { type: 'string' },
     hook: { type: 'string' },
   },
   'tokens:css': {
@@ -107,7 +104,7 @@ export const USAGE =
   'Usage: basalt-ui <--version | init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--no-install] |\n' +
   '                  sync [--check] [--force] |\n' +
   '                  doctor | migrate --from <x.y.z> --profile <p> [--json] [--check] |\n' +
-  '                  lint [--file <p>… | --changed | --stats | --raise <escapes|cells> --consumer <who>] | tokens:css | fonts:css |\n' +
+  '                  lint [--file <p>… | --changed | --stats] | tokens:css | fonts:css |\n' +
   '                  eject <name | --all | --adopt <path>> --reason <why> (experimental) | add <block>… [--dir <path>] | add --list |\n' +
   '                  shot <route…> | shot detect | help>\n\n' +
   'tokens:css [--accent <#hex>] [--neutral <zinc|neutral|stone|slate>] [--vibrancy <-4..5>]\n' +
@@ -170,23 +167,23 @@ export const USAGE =
   '  detect takes --out <dir>, never a positional.\n' +
   '  A component can declare a rest anchor absent in a URL state with data-shot-absent="empty error": that\n' +
   '  cell is recorded `absent`, not `error`.\n\n' +
-  'lint [--file <path>… | --changed | --stats [--write-budget] | --raise <escapes|cells> --consumer "<who>"] [--agent]\n' +
-  '  oxlint, stylelint and the --basalt-* name check over the declared roots, then the ceilings of\n' +
+  'lint [--file <path>… | --changed | --stats] [--agent]\n' +
+  '  oxlint, stylelint and the --basalt-* name check over the declared roots, then the eject ceiling of\n' +
   '  .basalt/budget.json. A finding is "<file>:<line> <rule>: <message and fix>"; exit 1 on a finding or\n' +
-  '  a ceiling breach, and on a scan of zero files. A full scan records the waiver count in\n' +
-  '  .basalt/budget.json (waivers follow the count, so a new one shows in the diff). --file lints the named files, --changed what git\n' +
+  '  a ceiling breach, and on a scan of zero files. --file lints the named files, --changed what git\n' +
   '  reports changed (nothing changed is clean). --agent is terse and exits 2 on a finding so a hook\n' +
-  '  blocks. --stats prints findings, waivers, escapes and own cells (c.cell, start 12) against the\n' +
-  '  ceilings; --stats --write-budget lands the counted waivers, escapes and cells in .basalt/budget.json\n' +
-  '  (never above the base ref for escapes and cells; consumers never hand-edit it). --raise escapes|cells --consumer "<who>" lifts\n' +
-  '  that ceiling to the counted figure and appends a raises row naming the consumer (ejects: eject --raise).\n' +
+  '  blocks. --stats prints findings, waivers per rule, seams per kind and ejects, and writes the\n' +
+  '  record .basalt/record.txt: one line per waived rule and per seam use (own cell, custom marks or\n' +
+  '  series, own frame content, custom field, filter slot, shell entry). Commit it; sync --check and\n' +
+  '  doctor fail while it is stale. Nothing caps it: a new line shows in the diff. --stats exits 0\n' +
+  '  with findings and 1 above the eject ceiling (raised by eject --raise).\n' +
   '  --hook <post-edit|stop|pre-edit> reads the event\n' +
   '  JSON on stdin and is called only by .basalt/hook.mjs; it is exempt from the unknown-flag exit 1\n' +
   '  because every hook failure exits 2.\n\n' +
   'doctor\n' +
   '  Twelve checks on THIS install: manifest, version drift, peers, presets, lint scan, AGENTS block,\n' +
   '  skills and rules, the hook (run from a subdirectory on a seeded offender), the formatter fence,\n' +
-  '  token sheets, budgets and app wiring. Each is pass, fail or SKIPPED; SKIPPED exits non-zero.\n' +
+  '  token sheets, the eject ceiling with the record, and app wiring. Each is pass, fail or SKIPPED; SKIPPED exits non-zero.\n' +
   '  Every failure names the command that fixes it.\n\n' +
   'migrate --from <x.y.z> --profile <tokens|site|bridge|parts|app> [--json] [--check]\n' +
   "  The upgrade worklist: reads the app's imports and prints each migration row newer than --from that\n" +

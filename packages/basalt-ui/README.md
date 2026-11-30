@@ -72,7 +72,7 @@ plugin, no marketplace and no second version to track. `init` writes at the git 
 - `.stylelintrc.basalt.json` for every profile; `.oxlintrc.basalt.json` and an `.oxlintrc.json` that extends it from `site` up
 - the profile's peers within their declared ranges, saved exactly (stylelint and postcss-html; `site` and above add oxlint and `@shadcn/lint`), installed with the lockfile's package manager (`--no-install` prints the command instead)
 - above `tokens`: `.claude/rules/basalt-*.md`, `.claude/skills/basalt-*`, the managed `<!-- basalt:begin/end -->` block in `AGENTS.md`, and a thin `DESIGN.md` seed when no declared root has one
-- `.basalt/budget.json` (the seeded ceilings) and the formatter ignore for the managed paths
+- `.basalt/budget.json` (the eject ceiling) and the formatter ignore for the managed paths
 - `site` (static pages on Astro) writes no router scaffold: an untouched create-astro `astro.config` becomes one with `integrations: [react(), basaltAstro()]`; any other config is left and `doctor` names the step
 - with `app`, the router scaffold (the files in the tree below), each written once and never touched by `sync`; a `main.tsx` that is create-vite's untouched entry is replaced and its demo `App.tsx` and `App.css` deleted; any other entry is left and `doctor` names it
 - `.basalt/sources.css` and `shots-*/` in the `.gitignore` beside the Vite config (once each; `basalt()` regenerates the sources file on every run, and `doctor` reports it when git tracks it; `shots-*/` holds the `shot` rounds). `init` does not install Playwright, which `shot` needs and which downloads a browser: `doctor` prints a note with the install line until the app declares it
@@ -302,6 +302,12 @@ in a monorepo, not drift.
 
 A directive without `-- <why>` is itself a finding (`basalt/waiver-needs-reason`), and an unknown id
 waives nothing. The 2.x `theme-allow` and `theme-allow-file` annotations are inert: no rule reads them.
+
+**Waivers and seams are recorded, not capped.** `basalt-ui lint --stats` writes `.basalt/record.txt`: one
+line per waived rule (rule, file, reason) and one per seam use (kind, file), meaning an own cell, custom
+marks or series, frame content of your own, a custom field, a filter slot or a custom shell entry. Commit
+it. `sync --check` and `doctor` fail while it is stale, so a new one is a line in the pull request's diff.
+The one ceiling left in `.basalt/budget.json` is the eject count.
 
 ### Consumer-series extensibility
 
