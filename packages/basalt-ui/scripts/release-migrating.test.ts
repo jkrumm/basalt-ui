@@ -227,6 +227,12 @@ describe('since', () => {
     })
     expect(run(dir, '--check').out).toContain('--basalt-a: not in the previous release')
 
+    // A shipped row turned into another break is a new entry; its words may be corrected.
+    writeArea(dir, 'ui', { ...ui, rows: [{ ...shipped, kind: 'manual' }] })
+    expect(run(dir, '--check').out).toContain('gone: not in the previous release')
+    writeArea(dir, 'ui', { ...ui, rows: [{ ...shipped, note: 'a clearer note' }] })
+    expect(run(dir, '--check').code).toBe(0)
+
     writeArea(dir, 'ui', { ...ui, rows: [shipped, { ...copied, since: 'next' }] })
     expect(run(dir, '--check').code).toBe(0)
   })
