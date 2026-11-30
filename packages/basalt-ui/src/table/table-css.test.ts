@@ -95,7 +95,8 @@ describe('table.css', () => {
   // each of the four card tiers (Issue 3091); 6,959 with the three hover rules behind (hover: hover) (Issue 3206); 7,919 with the phone list row beside the fields grid; 8,005 with the inset ring of its Details door and the touch floor of a footer pick; 8,098 with the layer order stated first, so a chunk linked before the app's stylesheet keeps `basalt` above Tailwind's `base` (Issue 3231); 8,189 with an own cell's second line on one line in a virtual window (Issue 3613); 8,651 with the status grounds of a tinted cell, a toned header and an error row, a muted row, the current column and a run's group row (reach-table-types).
   // 9,347 with every property under `--basalt-*`, spacing written on `--basalt-space` and a reason on each
   // line the stylelint preset is waived on (Issue 3658); the waiver lines are 471 of those bytes, which a minifier drops.
-  test('stays small: under 9,400 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(9400)
+  // 9,437 with the numbered pages and the size label hidden under 480px (Issue 3745).
+  test('stays small: under 9,500 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(9500)
   })
 })
