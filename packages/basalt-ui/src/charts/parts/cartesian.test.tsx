@@ -1,6 +1,6 @@
 /**
  * `CartesianChart` behaviour no kind test covers: the hidden summary and data table, `selection` on
- * click and Enter and inert on the server, `CartesianChart.custom`, dot series and the seam registry.
+ * click and Enter and inert on the server, custom `marks`, dot series and the seam registry.
  */
 import { describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
