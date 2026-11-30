@@ -1,6 +1,6 @@
 # Basalt UI 3.0: the contract
 
-What 3.0.0 freezes, as of 2026-11-24. After 3.0.0 a change to anything this file states breaks a consumer and needs a
+What 3.0.0 freezes, as of 2026-11-30. After 3.0.0 a change to anything this file states breaks a consumer and needs a
 migration row; an addition does not. The owner, 2026-11-29: such breaks still ship in 3.x, as `feat:` with a row in
 `packages/basalt-ui/migrations/`, and no further major is planned while the only consumers are his own apps.
 Everything else in the repo can move without a row. `docs/v3/ARCHITECTURE.md` and
@@ -40,9 +40,8 @@ composite directory. **Declared L1 exception:** `src/core/list` (the option mode
 
 Every published subpath, its layer and its optional peers, from `src/surfaces.ts`. No peer is required: a consumer
 installs the peers of the subpaths it imports, and `basalt()` and `doctor` name the missing one. A public type is
-importable from a published entry; `basalt-ui/core/*` is the explicit list an ejected primitive imports, never a
-home for a consumer's type. One import path per symbol. The generated docs under `node_modules/basalt-ui/docs/` and
-`llms.txt` carry each export.
+importable from a published entry, never from `basalt-ui/core/*` alone. One import path per symbol. The generated
+docs under `node_modules/basalt-ui/docs/` and `llms.txt` carry each export.
 
 <!-- generated:subpaths -->
 | Subpath | Layer | Optional peers |
@@ -89,11 +88,29 @@ home for a consumer's type. One import path per symbol. The generated docs under
 Peer versions follow their class: caret from the tested floor for stable majors with a public API, tilde for peers
 coupled to internals (`@base-ui/react`, `@tanstack/react-table`, `@tanstack/charts`), exact for 0.x and alpha tooling.
 
+**Free with eject.** `basalt-ui/core/*` and the `basalt-ui/ui/*` modules that are no primitive are published so an
+ejected part can import them. They are reachable, not part of the frozen surface: one may change or go in a minor
+with no row. The modules behind `./ui/*`:
+
+<!-- generated:helpers -->
+`calendar-grid`, `drag-auto-scroll`, `header-actions`, `list-sheet`, `overlay-presenter`, `overlay-sheet`
+<!-- /generated -->
+
+**Router.** TanStack Router is the router. Without it run the parts (`basalt-ui/ui/*`, `./page`, `./cards`,
+`./controls`, `./table`, `./content`, `./ai`, `./form`), the charts and the tokens. The shell (`./shell`), every
+routed field (`field` and `defineControls` of `./router`) and Peek need it. The link is the one port
+(`BasaltProvider link`). A port of the rest is on `docs/ROADMAP.md`.
+
+**Content pages.** A page that is content is Astro on the `basalt-ui/static` parts and the tokens: MDX where the page
+embeds a part, plain Markdown where it does not. Both get the same typography (`Prose`, which `SiteArticle` wraps
+its body in).
+
 ## 3. Tokens
 
 Every token is `--basalt-<name>`; nothing else carries the prefix, and no name from the 2.x token layer survives. Spelling is
-American in every identifier, rule id, file name and shipped word. The palette is derived, never authored. Names are
-added in a minor and never renamed or removed without a migration row.
+American in every identifier, rule id, file name and shipped word. The palette is derived, never authored, from three
+inputs: one accent seed, a neutral preset and vibrancy (`--accent`, `--neutral`, `--vibrancy`). Names are added in a
+minor and never renamed or removed without a migration row.
 
 <!-- generated:tokens -->
 359 names in 66 families, each `--basalt-<family>-…` (name count):
@@ -106,6 +123,7 @@ accent 4, area 2, axis 2, bad 3, brand 2, canvas 1, card 6, chart 15, chrome 1, 
 The ids `basalt-ui/lint` reports, and the profiles that enable each. A waiver is
 `// oxlint-disable-next-line basalt/<id> -- <why>`; a bare one is a `waiver-needs-reason` finding, and a file-level
 waiver exists only for the deep-render paths the manifest declares. An id is never reused for another law.
+The set of ids is not capped: a new check, or a split of an id, ships in a minor with a migration row.
 
 <!-- generated:rules -->
 20 ids, reported as `basalt/<id>`:
@@ -215,15 +233,18 @@ Free to change in a minor, with no migration row:
 - **The eject format.** The header line, the `<root>#<name>` key and the seed digest are experimental in 3.x
   (`eject --help` says so).
 - **`basalt-ui/ai`.** The message-part and block surface follows the model APIs it wraps and may change in a minor.
-- **Internals.** Any module no section above names, `src/core` outside the exports list, generated file layouts.
+- **Internals.** Any module no section above names, `src/core` and the helpers of § 2, generated file layouts.
+- **Language growth.** A label an app writes may become lazy (a function of the locale) in a minor, and a label
+  basalt hands back stays a string. `BasaltMessages` grows in minors, and an app's overrides are `Partial`. A locale
+  prefix in the path is the router's `rewrite` option, an app file.
 
 ## 9. Checks
 
-| Fact                                               | Held by                                                                     |
-| -------------------------------------------------- | --------------------------------------------------------------------------- |
-| Generated sections, size, no reader of the history | `scripts/gen-contract.test.ts`                                              |
+| Fact                                               | Held by                                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Generated sections, size, no reader of the history | `scripts/gen-contract.test.ts`                                                 |
 | Layers, composites, declared edges                 | the same test, against `src/vite/allotment.ts` and a scan of composite imports |
-| Subpath peers                                      | `src/vite/allotment.test.ts`, `scripts/surface-gates.ts` and `pack-test.sh` |
-| Rule ids and their fixtures                        | `src/lint/rule-table.test.ts`, `scripts/check-rule-tags.ts`                 |
-| One path per symbol, public names                  | `scripts/check-budgets.ts`, `scripts/export-surface/`                       |
-| Contract files are pinned                          | `scripts/check-contract-frozen.ts`                                          |
+| Subpath peers                                      | `src/vite/allotment.test.ts`, `scripts/surface-gates.ts` and `pack-test.sh`    |
+| Rule ids and their fixtures                        | `src/lint/rule-table.test.ts`, `scripts/check-rule-tags.ts`                    |
+| One path per symbol, public names                  | `scripts/check-budgets.ts`, `scripts/export-surface/`                          |
+| Contract files are pinned                          | `scripts/check-contract-frozen.ts`                                             |
