@@ -17,10 +17,12 @@ const EVERY = fileURLToPath(new URL('../../../test/fixtures/seams/every-seam.tsx
 
 const NAMED: readonly SeamKind[] = [
   'cell',
+  'control-kind',
   'custom-field',
   'custom-marks',
   'custom-series',
   'filter-slot',
+  'form-control',
   'frame-body',
   'frame-region',
   'shell-custom',
@@ -177,6 +179,26 @@ export const either = [
     expect(kinds(source)).toEqual([
       ...Array<SeamKind>(6).fill('frame-body'),
       ...Array<SeamKind>(4).fill('frame-region'),
+    ])
+  })
+
+  it('counts each declared control kind and each control a form registers', () => {
+    const source = `
+import { defineControlKind as kindOf } from 'basalt-ui/controls'
+import { createAppForm } from 'basalt-ui/form'
+export const a = kindOf({ id: 'a', render })
+export const b = createAppForm({ controls: { Rating, Swatch } })
+const controls = { Stars }
+export const c = createAppForm({ controls })
+export const d = createAppForm({ controls: shared })
+export const e = defineKind({ id: 'e', render })
+`
+    expect(kinds(source)).toEqual([
+      'control-kind',
+      'form-control',
+      'form-control',
+      'form-control',
+      'form-control',
     ])
   })
 

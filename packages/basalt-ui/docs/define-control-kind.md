@@ -16,7 +16,7 @@ size, width, options, clear). Pass the result as `as` in a spec of a handle of v
 
 ```ts
 defineControlKind<T>(kind: { id: string; render(binding: ControlBinding<T>, context: ControlKindContext<T>): ReactNode; }): ControlKind<T>
-  id: string  // A stable name for the kind: the `data-kind` it draws with and the id `lint --stats` lists
+  id: string  // A stable name for the kind: the `data-kind` it draws with
   render: (binding: ControlBinding<T>, context: ControlKindContext<T>) => ReactNode
 ```
 

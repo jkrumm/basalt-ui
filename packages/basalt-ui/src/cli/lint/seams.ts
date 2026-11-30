@@ -18,6 +18,10 @@ import type { Project } from './engine'
 /** The kinds a record line names, each with what is counted and a word a file must hold to use it. */
 export const SEAMS = {
   cell: { counts: 'an own table cell, `c.cell(...)` on a `col<T>()` binding', words: ['cell'] },
+  'control-kind': {
+    counts: 'a control kind the app declares, `defineControlKind(...)` (a use of one is free)',
+    words: ['defineControlKind'],
+  },
   'custom-marks': { counts: 'the `marks` function of a `CartesianChart`', words: ['marks'] },
   'custom-series': {
     counts: "a series with `mark: 'custom'`, drawn by its own `draw`",
@@ -31,6 +35,10 @@ export const SEAMS = {
   'filter-slot': {
     counts: 'a filter control the page draws, `filterSlot.custom(...)`',
     words: ['filterSlot'],
+  },
+  'form-control': {
+    counts: 'a control the app registers on its form, each key of `createAppForm({ controls })`',
+    words: ['createAppForm'],
   },
   'frame-body': {
     counts:
@@ -86,7 +94,7 @@ const returned = (fn) => (fn.body?.type === 'BlockStatement' ? returnsOf(fn.body
 const rule = {
   meta: { type: 'problem', schema: [] },
   create(context) {
-    const named = { col: new Set(['col']), CartesianChart: new Set(['CartesianChart']), filterSlot: new Set(['filterSlot']), field: new Set(['field']), DataPanel: new Set(['DataPanel']), ChartCard: new Set(['ChartCard']), StatCard: new Set(['StatCard']), StatCell: new Set(['StatCell']) }
+    const named = { col: new Set(['col']), CartesianChart: new Set(['CartesianChart']), filterSlot: new Set(['filterSlot']), field: new Set(['field']), DataPanel: new Set(['DataPanel']), ChartCard: new Set(['ChartCard']), StatCard: new Set(['StatCard']), StatCell: new Set(['StatCell']), defineControlKind: new Set(['defineControlKind']), createAppForm: new Set(['createAppForm']) }
     const shipped = new Set()
     const bindings = new Set()
     const aliases = []
@@ -266,6 +274,16 @@ const rule = {
         for (const [object, node] of members) if (isColumns(object)) report(node, 'cell')
         const locals = new Set([...bare].filter(([, from]) => isColumns(from)).map(([name]) => name))
         for (const [name, node] of calls) if (locals.has(name)) report(node, 'cell')
+        for (const [name, node] of calls) {
+          if (is('defineControlKind', name)) report(node, 'control-kind')
+          if (!is('createAppForm', name)) continue
+          // Each registered control is one line; a controls object the file does not spell out counts once.
+          for (const p of spreadOf(node.arguments?.[0], new Set()).filter((p) => keyOf(p) === 'controls')) {
+            const keys = spreadOf(p.value, new Set()).filter((c) => keyOf(c) !== undefined)
+            if (keys.length === 0) report(p.value ?? node, 'form-control')
+            for (const key of keys) report(key, 'form-control')
+          }
+        }
         for (const [name, local, node] of composites) {
           if (!is(name, local)) continue
           if (name === 'filterSlot') {
