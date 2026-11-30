@@ -176,7 +176,7 @@ function Tool({ children }: { children: ReactNode }): ReactElement {
 
 /**
  * The top layout's search, settings and account: the rail's own parts in their collapsed form, at
- * the header's end from `md` up (the phone's More surface holds them below it).
+ * the header's end from `md` up (the rail behind the phone's More holds them below it).
  */
 export function TopTools({
   search,

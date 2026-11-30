@@ -602,7 +602,7 @@
       "kind": "map",
       "from": "@mantine/core#Drawer",
       "to": "basalt-ui/ui/sheet#Sheet | SheetContent | SheetTitle",
-      "note": "a `useViewportSize` flip dies with placement=\"auto\""
+      "note": "a `useViewportSize` flip dies with present=\"auto\""
     },
     {
       "profiles": ["parts", "app"],

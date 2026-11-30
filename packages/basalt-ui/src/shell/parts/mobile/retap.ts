@@ -65,7 +65,7 @@ export function scrollShellToTop(): boolean {
 }
 
 /**
- * One handler for every row that can be tapped (a bar tab, a row in the More surface), so the two
+ * One handler for every row that can be tapped (a bar tab, a row of the section tray), so the two
  * can never disagree about what a tap on the active destination means.
  *
  * `currentHref` is the router's current location; the click's own anchor is compared against it to

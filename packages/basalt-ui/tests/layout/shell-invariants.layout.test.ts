@@ -59,6 +59,24 @@ layout('expectShellInvariants — real shell', () => {
     })
   }
 
+  test('holds on a phone with a lit count on the section bar: the overhang clips nothing', async () => {
+    const lit: ShellChromeSpec = {
+      ...SPEC,
+      sections: [
+        {
+          label: '',
+          items: [
+            { key: 'home', label: 'Home' },
+            { key: 'runs', label: 'Runs', count: 128 },
+          ],
+        },
+      ],
+    }
+    const p = await openFixture(lit, PHONE_390)
+    expect(await p.count('[data-slot="shell-phone-bar"] [aria-hidden="true"].absolute')).toBe(1)
+    await expectShellInvariants(p.raw as ShellInvariantsPage, { states: ['expanded'] })
+  })
+
   test('fails on a seeded 2 px footer inset', async () => {
     const p = await openFixture(SPEC, DESKTOP_1800)
     await p.raw.addStyleTag({

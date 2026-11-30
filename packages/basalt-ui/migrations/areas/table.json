@@ -157,7 +157,7 @@
       "since": "3.0.0",
       "kind": "kept",
       "from": "basalt-ui/table#useDataTable.detailPresent",
-      "to": "the same, plus 'corner'",
+      "to": "useDataTable detailDefaultPresent, the same values plus 'corner'",
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "it took 'peek' | 'window' | 'page' | 'drawer'; additive: no edit. The open record now re-renders with the rows' latest values, and a basalt form in it holds the record while it has unsaved edits: another row or a close asks first"

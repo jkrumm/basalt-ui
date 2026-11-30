@@ -438,9 +438,9 @@
       "kind": "renamed",
       "from": "@tanstack/react-hotkeys#useHotkey",
       "to": "basalt-ui/shell#useHotkey",
-      "profiles": ["app"],
+      "profiles": ["parts", "app"],
       "manual": true,
-      "note": "import-boundary refuses the engine import in app code; the signature is the same, and every other key is a defineCommands entry",
+      "note": "import-boundary refuses the engine import in app code at parts and app; basalt-ui/shell needs its peers (@tanstack/react-router among them); the signature is the same, and every other key is a defineCommands entry",
       "verify": "lint"
     }
   ],

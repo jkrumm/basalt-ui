@@ -287,7 +287,7 @@
       "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#flattenNav",
-      "note": "the 2.x runtime is deleted in 3.0; instead: no replacement; AppShell derives rail, tab bar, breadcrumb and palette from the one defineNav declaration"
+      "note": "the 2.x runtime is deleted in 3.0; instead: no replacement; AppShell derives rail, section bar, breadcrumb and palette from the one defineNav declaration"
     },
     {
       "id": "removed-2x-root-navGroup",

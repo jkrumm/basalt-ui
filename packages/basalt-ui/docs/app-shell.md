@@ -47,7 +47,7 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, glo
   settings?: SettingsConfig
   account?: Account
   search?: { onOpen: () => void; }
-  workspace?: WorkspaceSwitcher  // A workspace switcher in the brand zone; on a phone its options are rows of the More surface
+  workspace?: WorkspaceSwitcher  // A workspace switcher in the brand zone; on a phone the rail behind More draws it at its head
   storageKey?: string  // The key the rail's collapse is stored under; the width the reader dragged it to lives beside it under `<storageKey>-width`
   chrome?: ShellChrome
   frame?: ShellFrame  // Default `panel`
