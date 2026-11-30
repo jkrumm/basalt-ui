@@ -29,14 +29,14 @@ Progress({ tone, className, value, min, max, ...props }: ProgressProps): ReactEl
 ### `Ring`
 
 A circular gauge with its percentage printed in the middle, in the page locale (`useFormat`):
-`42.5%` in `en`, `42,5 %` in `de-DE`.
+`42.5%` in `en`, `42,5 %` in `de-DE`. With `beside` it is a 20 px mark and the page's own value
+and word follow it, for a table cell or a figure row.
 
 ```ts
-Ring({ tone, className, value, min, max, digits, ...props }: RingProps): ReactElement
-  // either aria-label or aria-labelledby
-  aria-label?: string
-  aria-labelledby?: string
+Ring({ tone, className, value, min, max, digits, sentence, beside, ...props }: RingProps): ReactElement
   tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null
+  sentence: string  // What the ring shows, in one sentence ("Intent 64 of 100, medium"): its accessible name
+  beside?: { value: string; label?: string | undefined; }  // A value and a word beside the ring ("64", "Medium"): the ring draws small, with no percentage inside
   className?: string  // Layout only (`ml-auto`)
   value: number  // The measure, `min` (0) to `max` (100)
   min?: number

@@ -61,7 +61,8 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   input: 10000, // 9326 B
   kbd: 5500, // 5000 B
   menu: 88400, // 88400 B with the record drawer and the one-motion sheet (Issue 3297); 59304 B; 87416 B with the sheet chunk (Issue 3207)
-  meter: 10500, // 9767 B
+  // 10500 -> 12100 (Issue 3614): 12026 B measured, +~1.5 KB gz: the target tick, the segments and parts forms and their share of the focus store.
+  meter: 12100, // 12026 B
   num: 7000, // 6236 B
   'number-field': 18000, // 16912 B
   'password-input': 14000, // 12984 B, the message catalog for the reveal button's name
@@ -127,7 +128,8 @@ export const rows: readonly RowDef[] = [
     // 170500 -> 176800 (Issue 3207): 176353 B measured; the list overlays present as a sheet on a phone, the sheet a lazy chunk this row counts.
     // 176800 -> 177300 (Issue 3297): 177122 B measured; the sheet's fit before paint, its modeless drawer and the drawer snap.
     // 177300 -> 181000 (Issue 3650): 180800 B measured; the page's Card draws CardBand, the one frame head with its badge, actions and menu.
-    ceiling: 181000,
+    // 181000 -> 181200 (Issue 3614): 181049 B measured; the page's Ring takes the words beside it.
+    ceiling: 181200,
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -149,6 +151,15 @@ export const rows: readonly RowDef[] = [
 ]
 
 export const raises: Raises = {
+  'ui-prim-meter': [
+    {
+      from: 10500,
+      to: 12100,
+      consumer:
+        'the small marks take data (plan row reach-marks, Issue 3614): apps/playground/src/routes/kit/marks.tsx draws a tracker, a bullet bar, a tick strip, a segmented status, a proportion bar, mini bars with a delta and a sparkline with a threshold, each in a table cell and a stat tile, which a cell could only draw by hand',
+      repo: 'basalt-ui',
+    },
+  ],
   'ui-prim-popover': [
     {
       from: 72500,
@@ -311,6 +322,13 @@ export const raises: Raises = {
     },
   ],
   'ui-page-25': [
+    {
+      from: 181000,
+      to: 181200,
+      consumer:
+        'the small marks take data (plan row reach-marks, Issue 3614): apps/playground/src/routes/kit/marks.tsx draws a tracker, a bullet bar, a tick strip, a segmented status, a proportion bar, mini bars with a delta and a sparkline with a threshold, each in a table cell and a stat tile, which a cell could only draw by hand',
+      repo: 'basalt-ui',
+    },
     {
       from: 177300,
       to: 181000,

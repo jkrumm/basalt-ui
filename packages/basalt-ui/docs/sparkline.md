@@ -4,7 +4,7 @@ use when: 'a card, a table row or a strip shows the trend of one metric in a sma
 never when: 'the reader needs axes, a legend or several series (use a line chart)'
 subpath: basalt-ui/charts
 peers: ['@tanstack/charts', d3-scale]
-slots: [spark-band, spark-caret, spark-guide, spark-guide-y, spark-line, spark-now, spark-reference]
+slots: [spark-band, spark-breach, spark-caret, spark-compare, spark-guide, spark-guide-y, spark-line, spark-now, spark-reference, spark-threshold, spark-threshold-label]
 ---
 
 # Sparkline
@@ -15,8 +15,12 @@ no tab stop; with them it is a chart host: the arrow keys, Home and End (or a po
 of the point's x and y (`18 · W41`: its `label`, else its day, else its place, `#8`) into the label
 row's middle slot, a polite live region reads each step, the line dims round the point and a guide
 crosses it to both edges. `cap` holds an outlier on the top edge under an
-off-scale caret. No `tone`, no `color`: the dot reads `--spark-now`, which the frame sets from its
-delta or status and is neutral outside a frame.
+off-scale caret. `compare` draws a second series in muted ink on the same scale; `threshold` draws a
+dashed rule, names it where the plot is 40 px or taller and dots every breach. With a `focus`
+(`useChartFocus` over the same items) the points walk the page's one focus. No `tone`, no `color`
+for the line: the dot reads `--spark-now`, which the frame sets from its delta or status and is
+neutral outside a frame. `sentence` says what the line shows and is its name; the drawing is hidden
+from it.
 
 ## Signature
 
@@ -27,24 +31,34 @@ Sparkline(props: SparklineProps): ReactElement
   width?: number
   form?: "line" | "area"
   reference?: number | "mean" | { min: number; max: number; }  // A value, the `'mean'`, or a target range: two dashed lines with a faint band between
+  compare?: readonly SparkPoint[]  // A second series in muted ink on the same scale, point for point (the period before)
+  threshold?: SparkThreshold
+  focus?: ListFocus<unknown>  // The one focus seam (`useChartFocus`) over the points: arrow keys and a pointer walk them and the page reads `focus.readout`
   cap?: number  // The highest value the plot scales to: a point above it is drawn on the top edge with the off-scale caret, so one outlier does not flatten the rest
   axisLabels?: readonly [string, string, string]  // The label row (start, middle, end)
   format?: (v: number) => string
   summary?: string
-  label: string
+  sentence: string  // What the mark shows, in one sentence ("ROAS 4.3x against a 2.5x target")
 ```
 
-`SparklineProps`, `SparkPoint` import from `basalt-ui/charts`: `import type { SparklineProps, SparkPoint } from 'basalt-ui/charts'`.
+`SparklineProps`, `SparkPoint`, `SparkThreshold` import from `basalt-ui/charts`: `import type { SparklineProps, SparkPoint, SparkThreshold } from 'basalt-ui/charts'`.
 
 ## Example
 
 ```tsx
-<Sparkline points={perDay} height={72} axisLabels={['Mon', 'Today', 'Sun']} label="Shipped per day" />
+<Sparkline points={perDay} height={72} axisLabels={['Mon', 'Today', 'Sun']} sentence="Shipped per day, 41 this week" />
+<Sparkline
+  points={hours}
+  compare={yesterday}
+  threshold={{ value: 99.5, label: 'SLO 99.5%', breach: 'below' }}
+  height={56}
+  sentence="Success rate against the 99.5% objective, below it in 7 of 24 hours"
+/>
 <Sparkline
   points={weeks.map((w) => ({ value: w.hours, label: w.name }))}
   cap={12}
   height={56}
   axisLabels={['W41', 'Time in queue', 'W52']}
-  label="Time in queue per week"
+  sentence="Time in queue per week"
 />
 ```

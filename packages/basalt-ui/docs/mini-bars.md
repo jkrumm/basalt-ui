@@ -1,0 +1,57 @@
+---
+name: MiniBars
+use when: 'a card, a table row or a strip shows a state or a count per item: runs, hosts, days'
+never when: 'the items need axes, a legend or several series (use a bar chart), or one share of a limit (use Meter)'
+subpath: basalt-ui/charts
+peers: ['@tanstack/charts', d3-scale]
+slots: [spark-caret]
+---
+
+# MiniBars
+
+A row of small marks, one per item, with the state of each: `bars` from a zero baseline, `ticks` of
+equal height (a fleet by state) or `capsules` whose height is the value (each run's duration; an
+item with a tone and no value is a dot). A `tone` on a point is closed to the tone set: `neutral`
+and the `common` one (default `good`) are drawn quiet, every other tone at full strength, so the
+exception stands out of the texture. Untoned bars are dim ink with the `highlight` item (default
+the last) lit; the lit bar reads `--spark-now`, which the frame sets from its delta or status. No
+`color`. `sentence` says what the strip shows and is its name; the marks are hidden from it.
+Past 120 `bars` each bar stands for a run of items (an exception one first), so a count belongs
+in the sentence; `ticks` and `capsules` draw every item.
+With `axisLabels` the arrow keys and a pointer walk the items into the middle label; with a
+`focus` (`useChartFocus` over the same items) they walk the page's one focus, and the page reads
+`focus.readout`. A `StatCard` or a `StatCell` chart slot draws it as it is.
+
+## Signature
+
+```ts
+MiniBars(props: MiniBarsProps): ReactElement
+  format?: (v: number) => string
+  summary?: string
+  height: number | "fill"
+  focus?: ListFocus<unknown>  // The one focus seam (`useChartFocus`) over the points: arrow keys and a pointer walk them and the page reads `focus.readout`
+  width?: number
+  cap?: number  // The highest value the plot scales to: a point above it is drawn on the top edge with the off-scale caret, so one outlier does not flatten the rest
+  axisLabels?: readonly [string, string, string]  // The label row (start, middle, end)
+  sentence: string  // What the mark shows, in one sentence ("ROAS 4.3x against a 2.5x target")
+  points: readonly MiniBarPoint[]
+  form?: "ticks" | "bars" | "capsules"  // `bars` (default) from a zero baseline; `ticks` of equal height, one per item (a fleet by state); `capsules` whose height is the value (each run's duration), an item without one a dot
+  common?: Tone  // The tone drawn quiet, with `neutral`; every other tone is full
+  highlight?: number | "last"  // The lit item, at full strength
+```
+
+`Tone` import from `basalt-ui/cards`: `import type { Tone } from 'basalt-ui/cards'`.
+
+`MiniBarPoint`, `MiniBarsProps` import from `basalt-ui/charts`: `import type { MiniBarPoint, MiniBarsProps } from 'basalt-ui/charts'`.
+
+## Example
+
+```tsx
+<MiniBars points={perDay} height={72} axisLabels={['Mon', 'Today', 'Sun']} sentence="Shipped 41 this week, most on Friday" />
+<MiniBars
+  form="capsules"
+  points={runs.map((r) => ({ value: r.seconds, tone: r.tone, label: r.at, text: r.outcome }))}
+  height={24}
+  sentence="Last 20 runs: 18 succeeded, 2 failed"
+/>
+```

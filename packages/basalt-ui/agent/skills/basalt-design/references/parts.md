@@ -98,6 +98,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Heatmap` (`basalt-ui/charts`): two ordered categories cross (weekday by hour, service by day) and the cell value is the answer
 - `IntervalTrack` (`basalt-ui/charts`): spans with a start and an end sit on rows over time: a calendar week by the hour, the steps of a run, outages by day, shifts by person
 - `Lines` (`basalt-ui/charts`): a metric over time or an ordered axis reads as one or more lines
+- `MiniBars` (`basalt-ui/charts`): a card, a table row or a strip shows a state or a count per item: runs, hosts, days
 - `RangeNavigator` (`basalt-ui/charts`): a series spans far more time than one plot can show (years of daily data) and the reader picks the window
 - `Sparkline` (`basalt-ui/charts`): a card, a table row or a strip shows the trend of one metric in a small box
 - `Waterfall` (`basalt-ui/charts`): a total is explained by signed contributions in order: a budget's line items, a quarter's income bridge, a release's size by package
@@ -165,7 +166,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/input` (`Input`): one line of free text, a number as text, a search or an email
 - `basalt-ui/ui/kbd` (`Kbd`): a shortcut is named in running text or a menu: one `Kbd` per key
 - `basalt-ui/ui/menu` (`Menu`): a trigger or a point on the page opens a list of actions, toggles or one-of-many choices
-- `basalt-ui/ui/meter` (`Meter`): a value sits on a scale with named zones (a training load, a quota) and the zone is the message
+- `basalt-ui/ui/meter` (`Meter`): a value sits on a scale with named zones or a target (a training load, a quota), or a few states or parts are the message
 - `basalt-ui/ui/num` (`Num`): a figure is printed in the page locale with tabular digits and a muted dash when it is missing
 - `basalt-ui/ui/number-field` (`NumberField`): a number the user types or steps (a quantity, a price) with a min, a max and locale formatting
 - `basalt-ui/ui/one-time-code` (`OneTimeCode`): a short code the user receives and types: a sign-in or verification code, a PIN

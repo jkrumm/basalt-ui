@@ -51,9 +51,17 @@ col<T>(): Col<T>
     card?: CardSlot  // First choice of card slot; the kind's own order follows
     headerIcon?: false | IconComponent  // The icon drawn before the header text (any component with the `IconComponent` shape), where header icons are on (the grid look, or `headerIcons: true`)
     help?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
-    label: string
-    render: (row: T, box: Box) => ReactNode
-    value?: (row: T) => number | null  // The line's total, drawn beside it: the column then sorts by it
+    sentence: (row: T) => string
+    value?: (row: T) => number | null  // The total, drawn beside the mark: the column then sorts by it
+    delta?: (row: T) => Delta | null  // The change beside the mark, with its polarity
+    format?: (value: number) => string  // How a point is written in a walked reading, default the compact number
+    cap?: number | ((row: T) => number | undefined)  // The highest value the mark scales to: one for the column, or one per row
+    form?: "line" | "area" | "ticks" | "bars" | "capsules"
+    points: (row: T) => readonly SparkPoint[] | (row: T) => readonly MiniBarPoint[]
+    compare?: (row: T) => readonly SparkPoint[]
+    threshold?: SparkThreshold
+    reference?: number | "mean" | { min: number; max: number; }  // A value, the `'mean'`, or a target range drawn behind every row's line
+    common?: Tone
 
   CellOptions<T, V, F, P, A>:
     value: (row: T) => V | null
@@ -90,7 +98,7 @@ col<T>(): Col<T>
 
 `Action`, `Aggregate`, `CardSlot`, `CellOptions`, `CodecOptions`, `ColumnHeader`, `ColumnKeysOf`, `DateRangeLike`, `KindColumn`, `Priority`, `TableRequest`, `TableSchema`, `Tone` import from `basalt-ui/table`: `import type { Action, Aggregate, CardSlot, CellOptions, CodecOptions, ColumnHeader, ColumnKeysOf, DateRangeLike, KindColumn, Priority, TableRequest, TableSchema, Tone } from 'basalt-ui/table'`.
 
-`Box`, `IconComponent`, `LinkHref` import from `basalt-ui`: `import type { Box, IconComponent, LinkHref } from 'basalt-ui'`.
+`IconComponent`, `LinkHref` import from `basalt-ui`: `import type { IconComponent, LinkHref } from 'basalt-ui'`.
 
 ## Example
 

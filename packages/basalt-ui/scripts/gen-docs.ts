@@ -143,10 +143,24 @@ function literal(n: ts.Node | undefined): string | undefined {
   return ts.isStringLiteralLike(n) ? n.text : undefined
 }
 
-/** `data-slot` string literals written inside one declaration, sorted and unique. */
-function slotsIn(node: ts.Node): string[] {
+/** The declaration of `<XView>` rendered by a part `X` that delegates its drawing to it. */
+function viewOf(checker: ts.TypeChecker, n: ts.Node, part: string): ts.Declaration | undefined {
+  if (!ts.isJsxOpeningLikeElement(n) || n.tagName.getText() !== `${part}View`) return undefined
+  const local = checker.getSymbolAtLocation(n.tagName)
+  if (local === undefined) return undefined
+  const symbol = local.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(local) : local
+  return symbol.valueDeclaration
+}
+
+/**
+ * `data-slot` string literals written inside one declaration, and inside the `View` it delegates to,
+ * sorted and unique.
+ */
+function slotsIn(checker: ts.TypeChecker, node: ts.Node, part: string): string[] {
   const slots = new Set<string>()
   const visit = (n: ts.Node): void => {
+    const view = viewOf(checker, n, part)
+    if (view !== undefined) visit(view)
     if (ts.isJsxAttribute(n) && ts.isIdentifier(n.name) && n.name.text === 'data-slot') {
       const value = literal(n.initializer)
       if (value !== undefined) slots.add(value)
@@ -288,7 +302,7 @@ function extractOne(
       name,
       subpath: at.subpath,
       peers: roots.peersFor(at.key),
-      slots: slotsIn(decl),
+      slots: slotsIn(checker, decl, name),
       jsdoc: jsdocOf(checker, symbol),
     },
     signature: signatureOf(checker, name, symbol, decl),

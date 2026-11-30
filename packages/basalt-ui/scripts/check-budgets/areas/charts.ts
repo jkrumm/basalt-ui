@@ -7,7 +7,7 @@ import type { Raises, RowDef } from '../lib'
 import { measureSource, reExportNamed } from '../ui-bundle'
 
 /** The G1 byte fixtures (gzip B minus `base0`, peers bundled, `../ui-bundle`); seeds are the first build +5%, up to 0.5 KB, ratcheted down only. */
-const SPARKLINE = reExportNamed('charts/parts/sparkline', ['Sparkline'])
+const SPARKLINE = reExportNamed('core/spark/sparkline', ['Sparkline'])
 /** `charts-three-kind`: the fixture v3-freeze-g4's marginal rows (Heatmap, BandStrip) subtract against. */
 const THREE_KIND = [
   SPARKLINE,
@@ -21,7 +21,7 @@ export const rows: readonly RowDef[] = [
     order: 20,
     label: 'public value symbols, ./charts (export-surface shards)',
     // 2.0 target 48.
-    ceiling: 14, // v3 teardown-views: the rung, five kinds, `ChartCard`, `chartCursor`, `useChartFocus`, `chartLabels`; Issue 2306: `IntervalTrack`; Issue 3300: `Waterfall`, `RangeNavigator`; Issue 3632: `useFocusScope`
+    ceiling: 15, // v3 teardown-views: the rung, five kinds, `ChartCard`, `chartCursor`, `useChartFocus`, `chartLabels`; Issue 2306: `IntervalTrack`; Issue 3300: `Waterfall`, `RangeNavigator`; Issue 3632: `useFocusScope`; Issue 3614: `MiniBars`
     measure: () => readSurface()[CHART_SUBPATH]?.length ?? 0,
   },
   {
@@ -97,13 +97,21 @@ export const rows: readonly RowDef[] = [
     // per-datum paint of dots and bars with its state keys, the axes switch, the right y axis and the strong axis tick.
     // 146900 -> 148000 (Issue 3632): 147931 B measured, +~1.1 KB gz over master (146814) for the focus a host subscribes to itself
     // (`core/focus-handle`): the handle over the page's scope and its live region.
-    ceiling: 148000,
+    // 148000 -> 149200 (Issue 3614): 149140 B measured, +~1.1 KB gz over master (147931): the sparkline's comparison line, threshold, breach dots, shared focus and the pool rule that keeps its last value.
+    ceiling: 149200,
     measure: () => measureSource(THREE_KIND),
   },
 ]
 
 export const raises: Raises = {
   'chart-symbols': [
+    {
+      from: 14,
+      to: 15,
+      consumer:
+        'MiniBars (Issue 3614, plan row reach-marks): apps/playground/src/routes/kit/marks.tsx draws a tracker, a tick strip and mini bars with a delta in a stat tile, which a page could only draw by hand',
+      repo: 'basalt-ui',
+    },
     {
       from: 13,
       to: 14,
@@ -134,6 +142,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 148000,
+      to: 149200,
+      consumer:
+        'the small marks take data (plan row reach-marks, Issue 3614): apps/playground/src/routes/kit/marks.tsx draws a tracker, a bullet bar, a tick strip, a segmented status, a proportion bar, mini bars with a delta and a sparkline with a threshold, each in a table cell and a stat tile, which a cell could only draw by hand',
+      repo: 'basalt-ui',
+    },
     {
       from: 146900,
       to: 148000,

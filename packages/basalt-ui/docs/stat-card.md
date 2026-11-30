@@ -61,7 +61,7 @@ StatCard(props: StatCardProps): ReactElement
   value={388}
   delta={{ value: '+12%', polarity: 'up-good' }}
   phase={query}
-  chart={(box) => <Sparkline points={perDay} height={box.height} label="Shipped per day" />}
+  chart={(box) => <Sparkline points={perDay} height={box.height} sentence="Shipped per day" />}
   axisLabels={["Mon", "Thu", "Sun"]}
   footer={[{ label: 'Open', value: 12 }, { label: 'Merged', value: 4 }]}
 />

@@ -7,7 +7,10 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/table#RowAction.key",
       "to": "id",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "also BulkAction.key; an action's identity is `id` in the table, the page and the shell; no alias, so a stale `key` is a type error",
       "verify": "tsc: an action with a key and no id does not compile"
@@ -17,7 +20,10 @@
       "kind": "replace",
       "from": "basalt-ui/table#BasaltDataTable",
       "to": "useDataTable({ id, label, columns, data, getRowId, mode }) and <DataTable table={t} /> from basalt-ui/table",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "the shell is rewritten by hand and the state wiring is its own row (tb-initial-state). Read docs/data-table.md and the basalt-design table reference",
       "verify": "tsc, then a screenshot of each table at desktop and phone width"
@@ -27,7 +33,10 @@
       "kind": "replace",
       "from": "basalt-ui/table#createColumnHelper (and meta.kind)",
       "to": "col<T>() from basalt-ui/table: c.entity, c.text, c.number, c.money, c.date, c.relativeTime, c.countdown, c.person, c.people, c.tags, c.link, c.title, c.status, c.delta, c.meter, c.boolean, c.spark, c.select, c.actions, c.cell",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "a kind decides alignment, numerals, width, sort, filter and card slot, so meta.align, numeral and statusColor go; a free cell becomes c.cell, which must declare value, text and render",
       "verify": "tsc: a raw column is not assignable to KindColumn"
@@ -37,7 +46,10 @@
       "kind": "replace",
       "from": "basalt-ui/table#col.custom",
       "to": "c.cell(id, { value, text, render }) on col<T>() from basalt-ui/table",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "sortValue becomes value, the one the engine reads; search becomes the required text, which search, export, the phone card, the text and multi filters and a group row read; render takes (value, row, env); card and priority are optional (meta, 2); filter adds multi and range, and aggregate and group are new. Counted against its own cells ceiling (12) in .basalt/budget.json. No alias, so a stale c.custom is a type error",
       "verify": "tsc: c.custom does not exist on col<T>(); basalt-ui lint --stats prints the cells count"
@@ -47,7 +59,10 @@
       "kind": "replace",
       "from": "basalt-ui/table#BasaltDataTable manualPagination + manualSorting + manualFiltering + rowCount",
       "to": "mode: { kind: 'server', rowCount } (or { kind: 'server', cursor })",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "one value sets the three manual flags together; a rowCount that is still unknown is undefined, never 0, and a client table has none",
       "verify": "tsc: rowCount on a client table is a type error"
@@ -57,7 +72,10 @@
       "kind": "removed-prop",
       "from": "basalt-ui/table#BasaltDataTable initial* and on*Change props",
       "to": "state: a field.composite handle from defineControls (omit it for a table that keeps its own memory state)",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "flagged with a TODO, not rewritten: the filters the page shares stay page controls and reach the table through resetOn; a hand-written URL param becomes an unknown key and is normalised away",
       "verify": "tsc, then load the page with the old query string and check the table state"
@@ -67,7 +85,10 @@
       "kind": "removed-prop",
       "from": "basalt-ui/table#BasaltDataTable renderCard",
       "to": "the derived card: card slot and priority per column, detail for the rest",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "there is no free card renderer; port each body to slots (title, subtitle, badge, value, meta, edit) and move what does not fit to detail",
       "verify": "tsc, then the table at 390 px: every column's data is reachable"
@@ -77,7 +98,10 @@
       "kind": "replace",
       "from": "a Select rendered in a table cell under a file-level control-home waiver",
       "to": "c.select(key, { label, options, commit }) from basalt-ui/table",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "commit(row, next) returns a promise and the cell is disabled while it is pending; the app's mutation owns optimistic update and rollback, so the waiver is deleted",
       "verify": "lint: no control-home waiver is left in the file"
@@ -87,7 +111,10 @@
       "kind": "replace",
       "from": "basalt-ui/table#BasaltDataTable enableRowSelection + bulkActions(rows)",
       "to": "selection: { bulk: [{ id, label, run({ rows, selection }) }], selectAll } on useDataTable, getRowId required",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "the bulk bar shows only while a row is ticked; a selection survives page and sort and clears when the request changes",
       "verify": "tsc"
@@ -97,7 +124,10 @@
       "kind": "replace",
       "from": "basalt-ui/table meta.priority (numeric, 0 to 11)",
       "to": "priority: 1 | 2 | 3 on the kind options",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "map by order: the first two columns you want on a phone are 1, the rest that survive a reduced width are 2, the rest are 3; more than two priority 1 columns demote in declaration order",
       "verify": "tsc, then the table at 800 and 390 px"
@@ -107,7 +137,10 @@
       "kind": "removed-prop",
       "from": "basalt-ui/table#BasaltDataTable stickyHeader and stickyHeaderOffset",
       "to": "nothing: the head sticks under the page band by itself; height: 'fill' or { maxRows } gives it a scrollport of its own",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "delete the prop; the Mantine AppShell main selector it needed is gone with it",
       "verify": "tsc"
@@ -117,7 +150,10 @@
       "kind": "flag",
       "from": "useDataTable without empty",
       "to": "useDataTable({ empty: { cause, action } })",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "note": "optional: the table takes empty like every frame; omit it to keep the default sentence"
     },
     {
@@ -125,7 +161,10 @@
       "kind": "map",
       "from": "basalt-ui/table#RowHeight 'compact'",
       "to": "'dense'",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "verify": "tsc",
       "note": "a row height takes the density words `dense`, `normal`, `comfortable`; `compact` names the phone size class. A saved view that still holds the old word draws at the app density"
     },
@@ -134,7 +173,10 @@
       "kind": "map",
       "from": "basalt-ui/table#RowHeight 'default'",
       "to": "'normal'",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "verify": "tsc",
       "note": "a row height takes the density words `dense`, `normal`, `comfortable`. A saved view that still holds the old word draws at the app density"
     },
@@ -143,7 +185,10 @@
       "kind": "kept",
       "from": "basalt-ui/table#useDataTable detailPresent 'peek' | 'window' | 'page' | 'drawer'",
       "to": "the same, plus 'corner'",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "additive: no edit. The open record now re-renders with the rows' latest values, and a basalt form in it holds the record while it has unsaved edits: another row or a close asks first"
     },
@@ -152,7 +197,10 @@
       "kind": "replace",
       "from": "basalt-ui/table#RowAction",
       "to": "Action from basalt-ui/table: one type for a row action, a bulk action, a menu item and a card action",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "RowAction is removed; the row menu, the right-click menu, the bulk bar and the palette read the same Action<T>",
       "verify": "tsc: a row action with onClick is an excess-property error"
@@ -162,7 +210,10 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/table#RowAction.onClick",
       "to": "run(row)",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "the handler takes the row; an action with an href opens a link instead and has no run",
       "verify": "tsc: an action with onClick and no run does not compile"
@@ -172,7 +223,10 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/table#RowAction.disabled",
       "to": "enabled(row)",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "inverted: enabled(row) returns true where disabled(row) returned false; a disabled row keeps its menu item, drawn disabled",
       "verify": "tsc: a disabled prop on an action is an excess-property error"
@@ -182,7 +236,10 @@
       "kind": "replace",
       "from": "basalt-ui/table#BulkAction",
       "to": "Action<BulkTarget<T>> from basalt-ui/table",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "a bulk action is the same Action as a row action; its record is the ticked rows and the selection",
       "verify": "tsc: a bulk action typed Action<T> without BulkTarget does not compile"
@@ -192,7 +249,10 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/table#BulkAction.onClick",
       "to": "run({ rows, selection })",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "onClick(rows, selection) took two arguments; run takes one target object",
       "verify": "tsc: run((rows, selection) => …) is a parameter mismatch"
@@ -202,7 +262,10 @@
       "kind": "replace",
       "from": "basalt-ui/table#BulkBarAction",
       "to": "Action from basalt-ui/table (ListBulkBar actions: readonly Action[])",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "a list's bulk bar takes the same Action as every other menu; BulkBarAction is removed",
       "verify": "tsc: BulkBarAction is no longer exported from basalt-ui/table"
@@ -212,7 +275,10 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/table#BulkBarAction.onClick",
       "to": "run",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "the handler is run; a link action takes href",
       "verify": "tsc: a bulk bar action with onClick is an excess-property error"
@@ -222,7 +288,10 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/table#BulkBarAction.tone",
       "to": "destructive",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "tone: 'danger' becomes destructive: true; the bar still draws the danger button",
       "verify": "tsc: tone on a bulk bar action is an excess-property error"
@@ -232,7 +301,10 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/table#DataTable.focusItems",
       "to": "focus: { focus, holds }",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "one `focus` prop takes the focus, `{ focus, id }`, `{ focus, holds }` or `{ focus, series }`",
       "verify": "tsc: focusItems on DataTable is an excess-property error"
@@ -242,7 +314,10 @@
       "kind": "renamed-prop",
       "from": "basalt-ui/table#DataTable.focusSeries",
       "to": "focus: { focus, series }",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "one `focus` prop takes the focus, `{ focus, id }`, `{ focus, holds }` or `{ focus, series }`; `key` is `series`, and the focus is the handle or the page's scope, never a hand-written `{ setSeries, seriesItem }`",
       "verify": "tsc: focusSeries on DataTable is an excess-property error"
@@ -252,7 +327,10 @@
       "kind": "replace",
       "from": "basalt-ui/table#col().codec({ <id>: '<kind>' })",
       "to": "c.codec(columns, { defaults, prefix }) over the column list the table draws",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "move the columns to module scope and pass the same list to useDataTable; a column that writes render state becomes a function of that writer, called once with a no-op for the codec; row actions may join at render. defaults takes sort and pageSize only; a status filter or rank keeps only the column's options",
       "verify": "tsc: an object passed to c.codec is an error, and a state handle from a codec over other columns does not fit useDataTable state"
@@ -262,10 +340,43 @@
       "kind": "replace",
       "from": "basalt-ui/table#KindColumn<T>, TableRequest, FilterModel, TableState (string ids)",
       "to": "KindColumn<T, Id, V>, TableRequest<K>, FilterModel<K>, TableState<K> with K = ColumnKeysOf<typeof columns>",
-      "profiles": ["parts", "app"],
+      "profiles": [
+        "parts",
+        "app"
+      ],
       "manual": true,
       "note": "group.by, sort ids, filter ids and a status column's filter values are checked against the columns; a server endpoint that reads request.filters gets the column ids and the status options as literal unions. An explicit useDataTable<Row>(...) keeps string ids; with page filters, drop the type argument (the filter default is no longer any)",
       "verify": "tsc: a misspelt id in group.by, a sort or a filter model is an error"
+    },
+    {
+      "id": "tb-spark-data",
+      "kind": "rewrite",
+      "from": "basalt-ui/table#col.spark (label, render)",
+      "to": "c.spark(id, { header, points, sentence, form? })",
+      "profiles": [
+        "parts",
+        "app"
+      ],
+      "manual": true,
+      "note": "the cell is data: `form` is line (default), area, bars, ticks or capsules, a line takes compare, threshold, reference and cap; `label` was the header, so it moves to `header`; a cell that draws something else is c.cell",
+      "verify": "tsc: render and label are not spark options",
+      "example": {
+        "before": "c.spark('daily', {\n  label: 'Per day',\n  render: (r, box) => <Sparkline label={`${r.name} per day`} points={r.daily} height={box.height} />,\n})",
+        "after": "c.spark('daily', {\n  header: 'Per day',\n  points: (r) => r.daily,\n  sentence: (r) => `${r.name} per day`,\n})"
+      }
+    },
+    {
+      "id": "tb-meter-parts",
+      "kind": "renamed-prop",
+      "from": "basalt-ui/table#col.meter.segments (parts of a total)",
+      "to": "parts",
+      "profiles": [
+        "parts",
+        "app"
+      ],
+      "manual": true,
+      "note": "the stacked track of parts is `parts` (a part's `tone` may be per row); `segments` is now the status form, one toned segment per state under a count",
+      "verify": "tsc: an array is not assignable to segments"
     }
   ],
   "tokens": {

@@ -1,7 +1,7 @@
 ---
 name: Meter
-use when: 'a value sits on a scale with named zones (a training load, a quota) and the zone is the message'
-never when: 'the value is progress toward a goal (use Progress) or a trend (use Sparkline)'
+use when: 'a value sits on a scale with named zones or a target (a training load, a quota), or a few states or parts are the message'
+never when: 'the value is progress toward a goal (use Progress), a state per run or host (use MiniBars) or a trend (use Sparkline)'
 subpath: basalt-ui/ui/meter
 peers: ['@base-ui/react']
 slots: [meter]
@@ -9,15 +9,19 @@ slots: [meter]
 
 # Meter
 
-A gauge for a value on a scale. With `zones` the track is tinted by zone, a marker sits at the
-value and the active zone's word is printed under it, so a verdict is never color alone; every
-zone must carry a `label`. Without zones it is a neutral bar. `label` names the meter for
-assistive tech, `format` prints the value (default the page locale's number) and `caption` the
-words after it that name it on screen ("US$13.89 spent", "of 150 listed"). `ticks` mark a range's
-ends or a limit on the track, `cause` says why in a line under the readout. The track is 8 px and
-the readout line 16 px under a 4 px gap, so a meter is 28 px (a tick row adds 20, a `cause` its
-lines); a `StatCard` `height` below that clips the readout, so a meter in its chart slot sets
-`height={28}` at least. A list of meters
+A value against a scale, in three forms. A **scale** (`value`, `max`): with `zones` the track is
+tinted by zone, a marker sits at the value and the active zone's word is printed under it, so a
+verdict is never color alone (every zone must carry a `label`); without zones it is a bar, and a
+`target` draws a bullet bar with its readout beside it. **Segments** (`segments`): several states
+side by side under a count ("2/3 met") and a verdict word. **Parts** (`parts`): parts of a total,
+each as wide as its share, with an optional `legend`. In segments and parts the `common` tone
+(default `good`) and `neutral` are quiet and every other tone is full. `sentence` says what the
+meter shows and is its accessible name; the track is hidden from assistive tech. `format` prints
+a value (default the page locale's number) and `caption` the words after it that name it on screen
+("US$13.89 spent", "of 150 listed"). `ticks` mark a range's ends or a limit on the track, `cause`
+says why in a line under the readout. A stacked scale is an 8 px track and a 16 px readout under a
+4 px gap, so 28 px (a tick row adds 20, a `cause` its lines); a `StatCard` `height` below that
+clips the readout, so a meter in its chart slot sets `height={28}` at least. A list of meters
 joins one `useChartFocus` through the seam: the list spreads `focus.target`, each meter
 `focus.item(i)`, and the page renders `focus.live` once.
 
@@ -26,18 +30,27 @@ joins one `useChartFocus` through the seam: the list spreads `focus.target`, eac
 ### `Meter`
 
 ```ts
-Meter({ label, value, min, max, zones, format: formatValue, caption, ticks, cause, tone, className, ...props }: MeterProps): ReactElement
-  label: string
-  value: number | null
-  min?: number
-  max: number
-  zones?: readonly [MeterZone, MeterZone, ...MeterZone[]]
-  format?: (v: number) => string
+Meter(props: MeterProps): ReactElement
+  // either value + max, segments + caption or parts
+  sentence: string  // What the meter shows, in one sentence ("ROAS 4.3x against a 2.5x target"): its accessible name
+  value?: number | null
+  min?: number  [with value]
+  max?: number  [with value | parts]
+  zones?: readonly [MeterZone, MeterZone, ...MeterZone[]]  [with value]
+  format?: (v: number) => string  [with value | parts]
   caption?: string  // Words after the value that name it on screen: "spent", "of 150 listed"
-  tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null
   className?: string  // Layout only (`max-w-xs`, `mt-2`)
-  ticks?: readonly [number] | readonly [number, number]  // One or two values marked across the track, each with its `format`ted number under it: a range's two ends or one limit
   cause?: string  // Why the meter reads as it does, one muted line under the readout ("70 % under 0.40")
+  tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null  [with value]
+  ticks?: readonly [number] | readonly [number, number]  [with value]  // One or two values marked across the track, each with its `format`ted number under it: a range's two ends or one limit
+  target?: number  [with value]  // The bar a value is read against (a bullet bar): one tall tick across the track
+  layout?: "inline" | "stacked"  [with value | parts]  // `inline` writes the readout beside the track on one line
+  segments?: readonly MeterSegment[]
+  parts?: readonly MeterPart[]
+  verdict?: string  [with segments]  // The verdict word beside the count ("At risk")
+  legend?: boolean  [with parts]  // A key under the track: each part's dot, size and name
+  common?: Tone  [with segments | parts]  // The tone drawn quiet, with `neutral`; every other tone is full
+  focus?: ListFocus<unknown>  [with segments | parts]  // The one focus seam over the segments or parts (`useChartFocus` over the same array): arrow keys and a pointer walk them, the readout names the focused one and the page renders `focus.live`
 ```
 
 ## `meterVariants`
