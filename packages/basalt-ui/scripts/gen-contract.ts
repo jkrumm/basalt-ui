@@ -52,6 +52,19 @@ function subpaths(): string {
   )
 }
 
+/** The `./ui/*` modules that are no primitive: a `.ts` file the wildcard publishes (no `null` key hides it). */
+function helpers(): string {
+  const { exports } = JSON.parse(readFileSync(join(PACKAGE, 'package.json'), 'utf8')) as {
+    exports: Record<string, unknown>
+  }
+  const names = readdirSync(join(PACKAGE, 'src/ui'))
+    .filter((n) => /^[a-z0-9-]+\.ts$/.test(n))
+    .map((n) => n.slice(0, -'.ts'.length))
+    .filter((n) => exports[`./ui/${n}`] !== null)
+    .toSorted()
+  return list(names)
+}
+
 function tokens(): string {
   const counts = new Map<string, number>()
   for (const name of BASALT_NAMES) {
@@ -150,6 +163,7 @@ function managed(): string {
 
 export const SECTIONS: Record<string, () => string> = {
   subpaths,
+  helpers,
   tokens,
   rules,
   formats,
