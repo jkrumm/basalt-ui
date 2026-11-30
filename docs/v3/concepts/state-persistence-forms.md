@@ -165,7 +165,7 @@ export function FormFooter(p: { form: FormLike<unknown>; actions: readonly FormA
 const form = useForm({ defaultValues, validationLogic: revalidateLogic({ mode: 'blur', modeAfterSubmission: 'change' }),
   validators: { onDynamic: Schema, onSubmitAsync: toSubmitErrors(save) } })   // schema on onDynamic: taught, unguarded
 useFormDraft(form, { key: `run-edit:${id}`, version: 1, schema: Schema, owner: userId })
-<fieldset disabled={form.state.isSubmitting}> <form.Field name="title" children={(f) => <FormField label="Title" field={f}><Input /></FormField>} /> </fieldset>
+<fieldset disabled={form.state.isSubmitting}> <form.Field name="title" children={(f) => <FormField label="Title" field={f}>{(bind) => <Input {...bind} />}</FormField>} /> </fieldset>
 <FormFooter form={form} actions={[{ label: 'Cancel', onClick: close }, { label: 'Save', primary: true }]} />
 ```
 
