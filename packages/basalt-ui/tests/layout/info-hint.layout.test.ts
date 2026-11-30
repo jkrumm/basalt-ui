@@ -173,6 +173,36 @@ layout('InfoHint', () => {
     })
   }
 
+  test('Escape is claimed by a hover-open panel while the focus is elsewhere', async () => {
+    const page = await open(DESKTOP_1440, 'fine')
+    // What a peek, a record panel or a pinned chart focus listens on: the document and the window.
+    await page.raw.evaluate(() => {
+      const heard: string[] = []
+      ;(window as unknown as { heard: string[] }).heard = heard
+      for (const [name, target] of [
+        ['document', document],
+        ['window', window],
+      ] as const) {
+        target.addEventListener('keydown', (event) => {
+          if ((event as KeyboardEvent).key === 'Escape') heard.push(name)
+        })
+      }
+    })
+    const heard = (): Promise<string[]> =>
+      page.raw.evaluate(() => (window as unknown as { heard: string[] }).heard)
+    const glyph = '[data-testid="hint-text"] [data-slot="info-hint"]'
+    await page.raw.hover(glyph)
+    await waitOpen(page)
+    await page.raw.waitForSelector(`${glyph}[data-popup-open]`)
+    expect(await page.raw.evaluate(() => document.activeElement === document.body)).toBe(true)
+    await page.raw.keyboard.press('Escape')
+    await waitClosed(page)
+    expect(await heard(), 'the panel took it').toEqual([])
+    await page.raw.waitForSelector(`${glyph}:not([data-popup-open])`)
+    await page.raw.keyboard.press('Escape')
+    expect(await heard(), 'closed, the key passes').toEqual(['document', 'window'])
+  })
+
   test('on the glyph and its panel the chart drops its cursor and the linked card stays inert', async () => {
     const page = await open(DESKTOP_1440, 'fine')
     const plot = page.raw.locator('[data-testid="hint-chart"] [data-slot="chart-box"]')

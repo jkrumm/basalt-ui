@@ -123,9 +123,12 @@ const NO_READING: FocusReading = {
 const OVERLAYS =
   '[data-slot="peek"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"]'
 
-/** A control inside a marked row (a link, a checkbox, a menu in a portal) keeps its click to itself. */
+/**
+ * A control inside a marked row (a link, a checkbox, a menu in a portal) keeps its click to itself,
+ * and so does a definition's panel: a popup, though it sits in the row's DOM.
+ */
 const CONTROLS =
-  'a[href],button,input,select,textarea,label,summary,[role="button"],[role="checkbox"],[role="menuitem"],[role="switch"]'
+  'a[href],button,input,select,textarea,label,summary,[role="button"],[role="checkbox"],[role="menuitem"],[role="switch"],[data-info-panel]'
 
 function isOwnClick({ target, currentTarget }: FocusClick): boolean {
   if (!(target instanceof Element) || !(currentTarget instanceof Element)) return true

@@ -39,10 +39,13 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-/** Heading text, trimmed; a `[data-heading-anchor]` descendant (a legacy `#` glyph) is dropped. */
+/** What sits in a heading's DOM and is no part of its text: a legacy `#` glyph, a definition's panel. */
+const NOT_HEADING_TEXT = '[data-heading-anchor],[data-info-panel]'
+
+/** Heading text, trimmed. */
 function headingLabel(node: HTMLElement): string {
   const clone = node.cloneNode(true) as HTMLElement
-  for (const anchor of clone.querySelectorAll('[data-heading-anchor]')) anchor.remove()
+  for (const other of clone.querySelectorAll(NOT_HEADING_TEXT)) other.remove()
   return (clone.textContent ?? '').trim()
 }
 

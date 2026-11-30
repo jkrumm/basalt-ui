@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react'
+import type { PointerEvent, ReactElement, ReactNode } from 'react'
 import { cn } from './cn'
 import { base } from './messages/base'
 import { useMessages } from './messages/use-messages'
@@ -46,6 +46,22 @@ export function InfoGlyph({ title, children, className }: InfoGlyphProps): React
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
+  // While the panel is open, Escape is its alone, wherever the focus is (a hover moves none): caught
+  // on the way down, it never reaches a dialog around the glyph, a peek or a pinned chart focus.
+  useEffect(() => {
+    if (!open) return undefined
+    const escape = (event: KeyboardEvent): void => {
+      const el = panel.current
+      if (event.key !== 'Escape' || el === null || !isOpen(el)) return
+      event.preventDefault()
+      event.stopPropagation()
+      el.hidePopover()
+    }
+    // key-listener: the open panel's own dismissal, not a command
+    document.addEventListener('keydown', escape, true)
+    return () => document.removeEventListener('keydown', escape, true)
+  }, [open])
+
   const show = (): void => {
     const el = panel.current
     if (el === null || isOpen(el)) return
@@ -76,13 +92,6 @@ export function InfoGlyph({ title, children, className }: InfoGlyphProps): React
     clearTimeout(timer.current)
     hide()
   }
-  const escape = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || panel.current === null || !isOpen(panel.current)) return
-    // This Escape is the panel's alone: a dialog or a sheet around the glyph stays open.
-    event.preventDefault()
-    event.stopPropagation()
-    hide()
-  }
 
   return (
     <>
@@ -101,7 +110,6 @@ export function InfoGlyph({ title, children, className }: InfoGlyphProps): React
           if (event.currentTarget.matches(':focus-visible')) show()
         }}
         onBlur={(event) => blur(event.relatedTarget)}
-        onKeyDown={escape}
         onClick={(event) => {
           clearTimeout(timer.current)
           // A press on a peek keeps the panel: without this the browser's toggle would close it.
@@ -120,7 +128,7 @@ export function InfoGlyph({ title, children, className }: InfoGlyphProps): React
           <circle cx="8" cy="5" r="0.9" fill="currentColor" />
         </svg>
       </button>
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the panel holds its own hover, blur and Escape; its glyph is the interactive control */}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the panel holds its own hover and blur; its glyph is the interactive control */}
       <span
         ref={panel}
         id={id}
@@ -136,7 +144,6 @@ export function InfoGlyph({ title, children, className }: InfoGlyphProps): React
         onPointerEnter={() => clearTimeout(timer.current)}
         onPointerLeave={leave}
         onBlur={(event) => blur(event.relatedTarget)}
-        onKeyDown={escape}
         onToggle={(event) => {
           const opened = event.newState === 'open'
           if (!opened) peek.current = false
