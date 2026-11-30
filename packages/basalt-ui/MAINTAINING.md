@@ -166,6 +166,7 @@ bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-e
 | `@atlaskit/pragmatic-drag-and-drop` | stable  | `^4.0.0`             | public drag API only                                                                                          |
 | `@axe-core/playwright`              | stable  | `^4.14.0`            | public test helper API                                                                                        |
 | `@base-ui/react`                    | coupled | `~1.9.0`             | data attributes and slot structure that the primitives style                                                  |
+| `@headless-tree/core`               | coupled | `~1.8.1`             | feature set, instance methods and the rebuild timing `Tree` drives from React state                           |
 | `@shadcn/lint`                      | pinned  | `0.2.5`              | 0.x; a patch can add findings, and the preset names the rules                                                 |
 | `@shikijs/langs`                    | stable  | `^4.5.0`             | public grammar bundle                                                                                         |
 | `@shikijs/themes`                   | stable  | `^4.5.0`             | public theme bundle                                                                                           |

@@ -89,5 +89,5 @@ export const tree = {
   'tree.actions': (_f, name) => `Actions for ${name}`,
   'tree.noMatch': (_f, query) => `Nothing matches “${query}”`,
   'tree.moved': (_f, names, into) => `${names} moved to ${into}`,
-  'tree.colorName': (_f, token) => COLOR_NAMES.get(token) ?? token,
+  'tree.colorName': (_f, token) => COLOR_NAMES.get(token) ?? String(token),
 } satisfies Partial<BasaltMessages>
