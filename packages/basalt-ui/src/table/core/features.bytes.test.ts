@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, test } from 'bun:test'
 import { BASE0, bundleApp, gzipBytes } from '../../../scripts/check-budgets/provider-v3'
 import type { AppBundle } from '../../../scripts/check-budgets/provider-v3'
+import { NEWEST_PEERS } from '../../../scripts/check-budgets/peer-set'
 import { FEATURE_NAMES } from './features'
 
 const FIXTURE = join(import.meta.dir, '../../../scripts/fixtures/table-engine.tsx')
@@ -42,10 +43,13 @@ beforeAll(async () => {
 }, 60_000)
 
 describe('engine bytes', () => {
-  test('the 10-feature engine fixture is measured and stays inside the guard', () => {
-    expect(engineGz).toBeGreaterThan(0)
-    expect(engineGz).toBeLessThanOrEqual(GUARD_BYTES)
-  })
+  test.skipIf(NEWEST_PEERS)(
+    'the 10-feature engine fixture is measured and stays inside the guard',
+    () => {
+      expect(engineGz).toBeGreaterThan(0)
+      expect(engineGz).toBeLessThanOrEqual(GUARD_BYTES)
+    },
+  )
 
   test('features outside the closed ten are absent from the bundle; the ten are present', () => {
     const features = new Set(

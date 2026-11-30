@@ -159,7 +159,7 @@ bun run build   # tsup && tsc --emitDeclarationOnly && copy-assets && fix-esm-ex
   - **stable**: a caret from the tested floor (`^4.3.5`), for a package used through its public API only. A consumer ahead of the floor in range is met by `doctor`, which checks the declared range and not equality.
   - **coupled**: a tilde (`~1.9.0`), for a package whose data attributes, row model or engine marks basalt reads; a minor can move them.
   - **pinned**: exact, for 0.x and alpha tooling, with the reason in the table.
-    `oxlint` is declared as an optional peer and `peerDependencies` is the one source of its pin: `gen-oxlint` writes it into the presets and `init` installs it at that pin. A scheduled job (`.github/workflows/newest-peers.yml`) installs the newest in-range version of every peer and runs the unit and pack tests; it reports and never gates a pull request. The three `@fontsource-variable/*` dependencies are exact. `remend` is `./content`'s one eagerly-imported peer.
+    `oxlint` is declared as an optional peer and `peerDependencies` is the one source of its pin: `gen-oxlint` writes it into the presets and `init` installs it at that pin. A scheduled job (`.github/workflows/newest-peers.yml`) installs the newest in-range version of every peer and runs the unit and pack tests; it reports and never gates a pull request, and it skips the byte ceilings measured with peers bundled, which the pull request CI holds on the lockfile (`scripts/check-budgets/peer-set.ts`). The three `@fontsource-variable/*` dependencies are exact. `remend` is `./content`'s one eagerly-imported peer.
 
 <!-- peers:begin -->
 

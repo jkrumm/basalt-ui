@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { describe, expect, test } from 'bun:test'
 import { build } from 'vite'
+import { NEWEST_PEERS } from '../../../scripts/check-budgets/peer-set'
 
 const PROBE_DIR = join(import.meta.dir, 'probe')
 const KB = 1024
@@ -38,21 +39,25 @@ async function gzOf(entry: string): Promise<number> {
 }
 
 describe('charts core S2 byte probe', () => {
-  test('engine probes, minus base0', async () => {
-    const base0 = await gzOf('base0.tsx')
-    const delta = async (name: string) => (await gzOf(`${name}.tsx`)) - base0
-    const got = {
-      line: await delta('line'),
-      bar: await delta('bar'),
-      sparkline: await delta('sparkline'),
-    }
-    console.log(JSON.stringify({ base0, ...got }))
-    for (const k of ['line', 'bar', 'sparkline'] as const) {
-      expect(Math.abs(got[k] - MEASURED[k])).toBeLessThanOrEqual(TOLERANCE)
-    }
-    // Verdict: ENGINE while the Sparkline probe is at most the 36 KB line, else HAND-SVG.
-    expect(got.sparkline <= SPARKLINE_LINE_BYTES ? 'ENGINE' : 'HAND-SVG').toBe(VERDICT)
-  }, 120_000)
+  test.skipIf(NEWEST_PEERS)(
+    'engine probes, minus base0',
+    async () => {
+      const base0 = await gzOf('base0.tsx')
+      const delta = async (name: string) => (await gzOf(`${name}.tsx`)) - base0
+      const got = {
+        line: await delta('line'),
+        bar: await delta('bar'),
+        sparkline: await delta('sparkline'),
+      }
+      console.log(JSON.stringify({ base0, ...got }))
+      for (const k of ['line', 'bar', 'sparkline'] as const) {
+        expect(Math.abs(got[k] - MEASURED[k])).toBeLessThanOrEqual(TOLERANCE)
+      }
+      // Verdict: ENGINE while the Sparkline probe is at most the 36 KB line, else HAND-SVG.
+      expect(got.sparkline <= SPARKLINE_LINE_BYTES ? 'ENGINE' : 'HAND-SVG').toBe(VERDICT)
+    },
+    120_000,
+  )
 })
 
 const VERDICT: 'ENGINE' | 'HAND-SVG' = 'HAND-SVG'
