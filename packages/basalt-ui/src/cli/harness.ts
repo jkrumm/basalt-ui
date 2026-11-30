@@ -22,18 +22,36 @@ export type AgentFormat = 'claude' | 'codex' | 'opencode'
 /** A hook file a harness reads, and the command form it runs the shim with. */
 export type HookTarget = { path: string; harness: 'claude-code' | 'codex' }
 
+/**
+ * A harness whose hooks are functions in its own process: `sync` places one managed plugin file that
+ * runs the shim with the frozen event JSON. `template` is its half of the file, under
+ * `agent/templates/`; the shared runner is the other.
+ */
+export type HookAdapter = { path: string; harness: 'opencode' | 'pi'; template: string }
+
 export type Placement = {
   /** Where the rules go: Claude Code scopes them by `paths:`, every other harness reads them through the block. */
   rules: string | null
   skills: string[]
   agents: { dir: string; format: AgentFormat }[]
   hooks: HookTarget[]
+  adapters: HookAdapter[]
 }
 
 /** Every hook file basalt may register in, wanted or not: `sync` strips the entries of one no longer wanted. */
 export const HOOK_TARGETS: readonly HookTarget[] = [
   { path: '.claude/settings.json', harness: 'claude-code' },
   { path: '.codex/hooks.json', harness: 'codex' },
+]
+
+/** Every plugin file basalt may place, wanted or not: `sync` deletes one no longer wanted. */
+export const HOOK_ADAPTERS: readonly HookAdapter[] = [
+  {
+    path: '.opencode/plugins/basalt-hook.js',
+    harness: 'opencode',
+    template: 'hook-opencode.js.tpl',
+  },
+  { path: '.pi/extensions/basalt-hook.js', harness: 'pi', template: 'hook-pi.js.tpl' },
 ]
 
 /**
@@ -58,6 +76,7 @@ export function placementOf(harnesses: readonly Harness[], hook = true): Placeme
       ...(has('opencode') ? [{ dir: '.opencode/agents', format: 'opencode' as const }] : []),
     ],
     hooks: hook ? HOOK_TARGETS.filter((t) => has(t.harness)) : [],
+    adapters: hook ? HOOK_ADAPTERS.filter((a) => has(a.harness)) : [],
   }
 }
 

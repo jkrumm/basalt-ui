@@ -8,6 +8,7 @@
  *   agent/agents/basalt-*.md, agent/reviewer/basalt-*.md -> each subagent directory, in its harness's form
  *   agent/templates/AGENTS-block.md.tpl                  -> the block in AGENTS.md
  *   agent/templates/hook.mjs.tpl                         -> .basalt/hook.mjs (generated)
+ *   agent/templates/hook-run.js.tpl + one per harness    -> that harness's plugin file (generated)
  * and, from the install itself, the merged hook entries of each harness's hook file and every token
  * sheet the manifest records (`renderInstallUnits`), so a later release reaches each of them.
  */
@@ -15,8 +16,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 
 import { renderRulePaths } from '../index'
-import { HARNESS_NAMES, HOOK_TARGETS, harnessesOf, placementFor } from '../harness'
-import type { Harness } from '../harness'
+import { HARNESS_NAMES, HOOK_ADAPTERS, HOOK_TARGETS, harnessesOf, placementFor } from '../harness'
+import type { Harness, HookAdapter } from '../harness'
 import { hooksObject, mergeSettings, SHIM, stripHookEntries } from '../lint/settings'
 import type { Manifest, Profile } from '../manifest'
 import { renderTokens } from '../tokens-css'
@@ -297,7 +298,11 @@ function layerVars(
   const reviewer = units
     .filter((u) => u.source?.startsWith('agent/reviewer/') === true)
     .map((u) => code(posixRepo(u.path)))
-  const hooked: Harness[] = unhookedInstall ? [] : placement.hooks.map((t) => t.harness)
+  const hooked: Harness[] = unhookedInstall
+    ? []
+    : [...placement.hooks, ...placement.adapters]
+        .map((t) => t.harness)
+        .toSorted((a, b) => harnesses.indexOf(a) - harnesses.indexOf(b))
   const unhooked = harnesses.filter((h) => !hooked.includes(h))
   const lintFirst = 'run `basalt-ui lint --changed` before reporting done'
   const hook =
@@ -308,6 +313,12 @@ function layerVars(
             ? ''
             : `\`.basalt/hook.mjs\` lints each edit in ${names(hooked)} as it is written and refuses an edit of a managed file.`,
           hooked.includes('codex') ? 'Codex runs it once you trust it in `/hooks`.' : '',
+          hooked.includes('pi')
+            ? 'Pi runs it when started in this directory, once you trust the project.'
+            : '',
+          hooked.includes('opencode')
+            ? `OpenCode 2 has no end-of-turn re-check and OpenCode 1 loads no hook: there, ${lintFirst}.`
+            : '',
           unhooked.length === 0
             ? ''
             : `${names(unhooked)} ${unhooked.length === 1 ? 'runs' : 'run'} no edit hook here: ${lintFirst}.`,
@@ -344,6 +355,20 @@ function withSiteSkill(block: string, pkgRoot: string): string {
 }
 
 export const HOOK_TEMPLATE = 'agent/templates/hook.mjs.tpl'
+const ADAPTER_RUNNER_TEMPLATE = 'agent/templates/hook-run.js.tpl'
+const adapterTemplate = (adapter: HookAdapter): string => `agent/templates/${adapter.template}`
+/** What a placed plugin file starts with: only a file that does is basalt's to delete. */
+const MANAGED_HEADER = '// Managed by basalt-ui:'
+
+/** A harness's plugin file, the shared runner then its own half; null when the package ships neither. */
+export function renderAdapter(pkgRoot: string, adapter: HookAdapter): string | null {
+  const parts = [ADAPTER_RUNNER_TEMPLATE, adapterTemplate(adapter)].map((rel) =>
+    resolve(pkgRoot, rel),
+  )
+  return parts.every((path) => existsSync(path))
+    ? parts.map((path) => readFileSync(path, 'utf8')).join('')
+    : null
+}
 const BLOCK_TEMPLATE = 'agent/templates/AGENTS-block.md.tpl'
 /** The block of an install whose every root is a `site`: it names the site set only. */
 const SITE_BLOCK_TEMPLATE = 'agent/templates/AGENTS-block.site.md.tpl'
@@ -351,7 +376,7 @@ const SITE_BLOCK_TEMPLATE = 'agent/templates/AGENTS-block.site.md.tpl'
 /**
  * What `init` places beside the agent files, rendered for `sync` so a later release reaches it: the
  * hook shim, the basalt entries merged into each listed harness's hook file (every other byte as
- * written) and each token sheet the manifest records, rendered from its flags. All generated. A
+ * written), the plugin file of each listed harness that needs one and each token sheet the manifest records, rendered from its flags. All generated. A
  * sibling install registers no hook (its `check-v3` holds the line); an install that runs no lint
  * neither. A hook file no longer wanted (`hook: false`, its harness gone from the list) loses the
  * basalt entries, and `drops` names the files to delete: the shim once nothing runs it, a hook
@@ -376,12 +401,15 @@ export function renderInstallUnits({
   const units: Unit[] = []
   const problems: string[] = []
   const drops: string[] = []
-  const wanted = sibling === null && !tokensOnly(manifest) ? placementFor(manifest).hooks : []
+  const unhooked = sibling !== null || tokensOnly(manifest)
+  const placement = placementFor(manifest)
+  const wanted = unhooked ? [] : placement.hooks
+  const adapters = unhooked ? [] : placement.adapters
   const read = (path: string): string | null => {
     const abs = resolve(root, path)
     return existsSync(abs) ? readFileSync(abs, 'utf8') : null
   }
-  if (wanted.length > 0) {
+  if (wanted.length > 0 || adapters.length > 0) {
     const shim = resolve(pkgRoot, HOOK_TEMPLATE)
     if (existsSync(shim)) {
       units.push({
@@ -407,6 +435,22 @@ export function renderInstallUnits({
     if (stripped === '') drops.push(target.path)
     else if (stripped !== null)
       units.push({ path: target.path, content: stripped, generated: true })
+  }
+  for (const adapter of HOOK_ADAPTERS) {
+    if (adapters.includes(adapter)) {
+      const content = renderAdapter(pkgRoot, adapter)
+      if (content === null) problems.push(`${pkgRoot} ships no ${adapterTemplate(adapter)}`)
+      else {
+        units.push({
+          path: adapter.path,
+          content,
+          generated: true,
+          source: adapterTemplate(adapter),
+        })
+      }
+    } else if (sibling === null && read(adapter.path)?.startsWith(MANAGED_HEADER) === true) {
+      drops.push(adapter.path)
+    }
   }
   for (const entry of tokens ? manifest.tokens : []) {
     const emitted = renderTokens([...entry.flags, '--out', entry.out], root, version)
@@ -442,6 +486,14 @@ export function shippedSources(pkgRoot: string): string[] {
   )
   const presets = profiles.map((profile) => `configs/oxlint-${profile}.json`)
   return [
-    ...new Set([...sources, BLOCK_TEMPLATE, SITE_BLOCK_TEMPLATE, HOOK_TEMPLATE, ...presets]),
+    ...new Set([
+      ...sources,
+      BLOCK_TEMPLATE,
+      SITE_BLOCK_TEMPLATE,
+      HOOK_TEMPLATE,
+      ADAPTER_RUNNER_TEMPLATE,
+      ...HOOK_ADAPTERS.map(adapterTemplate),
+      ...presets,
+    ]),
   ].toSorted()
 }

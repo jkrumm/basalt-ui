@@ -105,6 +105,8 @@ describe('one source, a placement per harness', () => {
       '.opencode/agents/basalt-design-reviewer.md',
       '.claude/settings.json',
       '.codex/hooks.json',
+      '.opencode/plugins/basalt-hook.js',
+      '.pi/extensions/basalt-hook.js',
       '.basalt/hook.mjs',
     ]) {
       expect(existsSync(join(dir, path))).toBe(true)
@@ -116,7 +118,8 @@ describe('one source, a placement per harness', () => {
     expect(block).toContain('`basalt-ui` (`**`): `.claude/rules/basalt-ui.md`')
     expect(block).toContain('`.codex/agents/basalt-design-reviewer.toml`')
     expect(block).toContain('Codex runs it once you trust it in `/hooks`')
-    expect(block).toContain('OpenCode and Pi run no edit hook here')
+    expect(block).toContain('lints each edit in Claude Code, Codex, OpenCode and Pi')
+    expect(block).toContain('OpenCode 1 loads no hook')
     expect(block).not.toMatch(/frontend-design|dataviz|shadcn skill/)
     expect(read(dir, '.codex/hooks.json')).toContain('apply_patch|Edit|Write')
     expect(check(dir)).toBe(0)
@@ -128,7 +131,7 @@ describe('one source, a placement per harness', () => {
     expect(read(dir, 'AGENTS.md')).toBe('# Own notes\n')
     const left = tree(dir).filter((p) => !before.has(p))
     expect(
-      left.filter((p) => /^\.(?:claude|agents|codex|opencode)\/|^\.basalt\/hook\.mjs$/.test(p)),
+      left.filter((p) => /^\.(?:claude|agents|codex|opencode|pi)\/|^\.basalt\/hook\.mjs$/.test(p)),
     ).toEqual([])
     expect(check(dir)).toBe(0)
   })
@@ -143,7 +146,9 @@ describe('one source, a placement per harness', () => {
     const skill = read(dir, '.agents/skills/basalt-app/SKILL.md')
     expect(skill).not.toContain('when_to_use:')
     expect(skill).toMatch(/^description: ".*User is adding basalt-ui/m)
-    expect(read(dir, 'AGENTS.md')).toContain('Pi runs no edit hook here')
+    expect(read(dir, 'AGENTS.md')).toContain('lints each edit in Codex and Pi')
+    expect(existsSync(join(dir, '.pi/extensions/basalt-hook.js'))).toBe(true)
+    expect(existsSync(join(dir, '.opencode'))).toBe(false)
   })
 
   it('hook: false removes the shim and every entry, and keeps a foreign entry', async () => {

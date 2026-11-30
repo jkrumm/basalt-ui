@@ -8,7 +8,7 @@
 import { readdirSync, realpathSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { MANAGED_DIRS } from './harness'
+import { HOOK_ADAPTERS, MANAGED_DIRS } from './harness'
 import { SHIM } from './lint/settings'
 import { AGENTS_FILE } from './sync/engine'
 
@@ -120,7 +120,7 @@ export function agentFiles(bases: readonly string[]): AgentFiles {
     for (const dir of new Set(MANAGED_DIRS.map((d) => d.split('/')[0] ?? d))) {
       walk(join(base, dir), join(base, WORKTREES), new Set(), out)
     }
-    for (const rel of [SHIM, AGENTS_FILE]) {
+    for (const rel of [SHIM, AGENTS_FILE, ...HOOK_ADAPTERS.map((a) => a.path)]) {
       const path = join(base, rel)
       const info = statOf(path)
       if (info !== null && info.isFile()) out.set(path, `${info.size}:${info.mtimeMs}`)

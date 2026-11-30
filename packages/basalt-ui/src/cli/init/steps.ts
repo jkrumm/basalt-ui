@@ -397,7 +397,11 @@ const formatterIgnore = (root: string): readonly string[] => {
   const tops = [...placedDirs(placement), ...placement.hooks.map((h) => h.path)].map(
     (path) => `${path.split('/')[0]}/**`,
   )
-  return ['.basalt/**', ...new Set(tops), OXLINT_PRESET_FILE, STYLELINT_PRESET_FILE]
+  // A plugin file is named, never its directory: the app's own plugins stay formatted.
+  const plugins = placement.adapters
+    .map((a) => a.path)
+    .filter((path) => !tops.includes(`${path.split('/')[0]}/**`))
+  return ['.basalt/**', ...new Set(tops), ...plugins, OXLINT_PRESET_FILE, STYLELINT_PRESET_FILE]
 }
 
 /**

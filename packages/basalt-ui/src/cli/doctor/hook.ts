@@ -3,6 +3,8 @@
  * with a shell hook (`.claude/settings.json`, `.codex/hooks.json`) it reads the command the file
  * registers, runs it the way the harness does (from a subdirectory, with `CLAUDE_PROJECT_DIR` set
  * for Claude Code, an apply_patch event for Codex) on a seeded offender, and expects a finding back.
+ * A harness with a plugin file (OpenCode, Pi) gets the same probe: the file must be the shipped one,
+ * and a stand-in host loads it and fires its after-write event on the offender.
  * `hook: false` passes only with no shim and no entry left. Check 9 asks `oxfmt`
  * whether it would touch a managed path, because `oxfmt` reads no ignore file of its own.
  */
@@ -26,12 +28,19 @@ import { DEFAULT_OFFENDER, SEEDED_FILE } from '../../lint/weakened'
 import { findBasaltInstall } from '../index'
 import { installAllCommand } from '../package-manager'
 import { commandFor } from '../lint/settings'
-import { HARNESS_NAMES, harnessesOf, HOOK_TARGETS, placedDirs, placementFor } from '../harness'
-import type { HookTarget } from '../harness'
+import {
+  HARNESS_NAMES,
+  harnessesOf,
+  HOOK_ADAPTERS,
+  HOOK_TARGETS,
+  placedDirs,
+  placementFor,
+} from '../harness'
+import type { HookAdapter, HookTarget } from '../harness'
 import { readIfExists } from '../source-text'
 
 const readText = (root: string, path: string): string | null => readIfExists(resolve(root, path))
-import { renderManaged } from '../sync/render'
+import { renderAdapter, renderManaged } from '../sync/render'
 import { siblingOf } from '../sync/sibling'
 import { OXLINT_PRESET, STYLELINT_PRESET } from './wiring'
 import { fail, lintRoots, need, pass, readJson, rootsOf, Skip, verdictOf } from './types'
@@ -91,6 +100,66 @@ const writeEvent = (target: HookTarget, file: string, cwd: string): string =>
     session_id: 'basalt-doctor',
   })
 
+/**
+ * The stand-in host of a plugin file: it loads the file the way its harness does, fires the event
+ * that follows a write of `argv[3]` and prints the text the model would read. Run with Node as a
+ * module, so the probe copy is `.mjs` whatever the app's `package.json` declares.
+ */
+const PLUGIN_HOST = `
+import { pathToFileURL } from 'node:url'
+const [harness, plugin, file, cwd] = process.argv.slice(1)
+const { default: loaded } = await import(pathToFileURL(plugin).href)
+const handlers = {}
+const on = (name, handler) => void (handlers[name] = handler)
+let parts
+if (harness === 'opencode') {
+  await loaded.setup({ location: { directory: cwd }, tool: { hook: on } })
+  const call = { tool: 'write', status: 'completed', sessionID: 'basalt-doctor', input: { path: file }, result: { content: [] } }
+  await handlers['execute.after'](call)
+  parts = call.result.content
+} else {
+  loaded({ on })
+  const ctx = { cwd, sessionManager: { getSessionId: () => 'basalt-doctor' } }
+  const result = await handlers['tool_result']({ toolName: 'write', input: { path: file }, isError: false, content: [] }, ctx)
+  parts = result?.content ?? []
+}
+process.stdout.write(parts.map((p) => p.text).join('\\n'))
+`
+
+/** The plugin file as `sync` would write it, or why the tree's copy is not that. */
+function staleAdapter(root: string, pkgRoot: string, adapter: HookAdapter): string | null {
+  const text = readText(root, adapter.path)
+  if (text === null) return `${adapter.path} is missing: run \`basalt-ui sync\``
+  return text === renderAdapter(pkgRoot, adapter)
+    ? null
+    : `${adapter.path} is older or hand-edited: run \`basalt-ui sync\``
+}
+
+/** Drives one plugin file inside `shadow`; a finding line, or what came back instead. */
+function probeAdapter(
+  root: string,
+  shadow: string,
+  adapter: HookAdapter,
+  file: string,
+  cwd: string,
+): string | null {
+  const copy = resolve(shadow, adapter.path.replace(/\.js$/, '.mjs'))
+  mkdirSync(dirname(copy), { recursive: true })
+  cpSync(resolve(root, adapter.path), copy)
+  const run = spawnSync(
+    'node',
+    ['--input-type=module', '-e', PLUGIN_HOST, adapter.harness, copy, file, cwd],
+    { cwd, encoding: 'utf8', timeout: 120_000 },
+  )
+  if (run.error !== undefined)
+    throw new Skip(`could not run node on ${adapter.path}: ${run.error.message}`)
+  if (run.status === 0 && FINDING.test(run.stdout)) return null
+  const said = `${run.stdout}${run.stderr}`.trim()
+  return run.status === 0
+    ? `${adapter.path}: the seeded offender passed the hook: the guard is off${said === '' ? '' : ` (${said.split('\n')[0]})`}`
+    : `${adapter.path}: the plugin exited ${run.status}: ${said.slice(-200) || '(no output)'}`
+}
+
 const check8 = (name: string): Check => ({
   id: 8,
   name,
@@ -103,7 +172,8 @@ const check8 = (name: string): Check => ({
     const placement = placementFor(manifest)
     const findings: string[] = []
     if (manifest.hook === false) {
-      const left = [SHIM, ...HOOK_TARGETS.map((t) => t.path)].filter((path) => {
+      const files = [SHIM, ...HOOK_ADAPTERS.map((a) => a.path)]
+      const left = [...files, ...HOOK_TARGETS.map((t) => t.path)].filter((path) => {
         const text = readText(ctx.root, path)
         return text !== null && (path === SHIM || text.includes(SHIM))
       })
@@ -115,13 +185,13 @@ const check8 = (name: string): Check => ({
             'hook: false in .basalt/manifest.json: no edit hook runs; `basalt-ui lint` at the repo gate carries the check',
           )
     }
-    if (placement.hooks.length === 0) {
+    if (placement.hooks.length === 0 && placement.adapters.length === 0) {
       const names =
         harnessesOf(manifest)
           .map((h) => HARNESS_NAMES[h])
           .join(', ') || 'no harness'
       return pass(
-        `${names}: no shell edit hook to register; \`basalt-ui lint --changed\` and the repo gate carry the check`,
+        `${names}: no edit hook to place; \`basalt-ui lint --changed\` and the repo gate carry the check`,
       )
     }
     const probes: [HookTarget, string][] = []
@@ -143,9 +213,14 @@ const check8 = (name: string): Check => ({
         } else if (arg === 'post-edit') probes.push([target, current])
       }
     }
+    for (const adapter of placement.adapters) {
+      const stale = staleAdapter(ctx.root, ctx.pkgRoot, adapter)
+      if (stale !== null) findings.push(stale)
+    }
     const bin = binResolves(ctx.root)
     if (bin !== null) findings.push(bin)
-    if (findings.length > 0 || probes.length === 0) return verdictOf(findings, '')
+    if (findings.length > 0 || probes.length + placement.adapters.length === 0)
+      return verdictOf(findings, '')
 
     const [root = '.'] = lintRoots(manifest)
     const subRel = rootsOf(manifest).find(([r]) => r !== '.')?.[0] ?? '.basalt'
@@ -179,6 +254,11 @@ const check8 = (name: string): Check => ({
             ? `${target.path}: the seeded offender passed the hook (exit 0): the guard is off${out === '' ? '' : ` (${out.split('\n')[0]})`}`
             : `${target.path}: the hook exited ${run.status} with no finding: ${out.split('\n').find((l) => l.startsWith('basalt hook:')) ?? (out.slice(-200) || '(no output)')}`,
         )
+      }
+      for (const adapter of placement.adapters) {
+        const finding = probeAdapter(ctx.root, shadow, adapter, seeded, sub)
+        if (finding === null) passed.push(adapter.path)
+        else findings.push(finding)
       }
       return verdictOf(
         findings,
@@ -280,7 +360,9 @@ const check9 = (name: string): Check => ({
         }
       }
     }
-    for (const preset of [OXLINT_PRESET, STYLELINT_PRESET]) {
+    // A plugin file is fenced by name, so it is asked about by name.
+    const plugins = sibling === null && layer ? placement.adapters.map((a) => a.path) : []
+    for (const preset of [OXLINT_PRESET, STYLELINT_PRESET, ...plugins]) {
       if (existsSync(resolve(ctx.root, preset)) && !ignored(preset)) {
         findings.push(`${preset} is not in the formatter ignore list`)
       }
