@@ -114,6 +114,14 @@ describe('profiles', () => {
     expect(read('oxlint-parts.json').rules['basalt/tw-off-law']).toBe('error')
   })
 
+  it('refuses the hotkeys engine at app only, where basalt-ui/shell may be imported', () => {
+    expect(read('oxlint-app.json').rules['basalt/import-boundary']).toBe('error')
+    expect(read('oxlint-parts.json').rules['basalt/import-boundary']).toEqual([
+      'error',
+      { formsOff: ['hotkeys'] },
+    ])
+  })
+
   it('runs the five bought token rules everywhere; no-restyle points at own components at bridge', () => {
     for (const file of [
       'oxlint-bridge.json',

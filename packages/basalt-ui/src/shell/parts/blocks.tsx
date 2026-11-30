@@ -9,7 +9,7 @@
  *   popover.
  * - `progress`: label, percent, a track. Collapsed it paints nothing itself: its ring rides the
  *   settings row (`RailSettings ring`).
- * - `custom`: `render(box)` mounted verbatim. Named by `mobile`, the collapsed rail shows its icon
+ * - `custom`: `render(box)` mounted verbatim. Named by `collapsed`, the collapsed rail shows its icon
  *   opening the same node in a popover.
  */
 import { useState } from 'react'

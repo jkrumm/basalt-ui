@@ -40,7 +40,10 @@ import { defineRules } from '../../rule-table'
 export const OPTIONS_SCHEMA = [
   {
     type: 'object',
-    properties: { ejected: { type: 'array', items: { type: 'string' } } },
+    properties: {
+      ejected: { type: 'array', items: { type: 'string' } },
+      formsOff: { type: 'array', items: { type: 'string' } },
+    },
     additionalProperties: false,
   },
 ] as const
@@ -1115,6 +1118,9 @@ const FORMS: readonly AstForm[] = [
 export const IMPORT_BOUNDARY: RuleEntry = {
   family: 'import',
   profiles: ['parts', 'app'],
+  // Its fix is `basalt-ui/shell`, which only an `app` root may import (`doctor` check 1); a `parts` app
+  // has no palette to share a key manager with, so it binds its own keys with the engine.
+  profileOptions: { parts: [{ formsOff: ['hotkeys'] }] },
   defect:
     'Argo copy-pasted ban silently replaced by extends; cmdk +16.0 KB and 24 packages; streamdown +152.2 vs +56.8 KB; tailwind-merge drops text-red-500 beside text-display',
   forms: FORMS,

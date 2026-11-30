@@ -25,7 +25,7 @@ export type CoreNavItem = {
   short?: string
   icon?: IconComponent
   disabled?: boolean
-  /** `false` hides it from the phone nav; its children stay. */
+  /** `false` takes it off the section bar and its tray; its children stay. */
   mobile?: false
   /** The `linkOptions` a `defineNav` item carries; the core never reads it, the anchor parts do. */
   link?: { to: string; search?: unknown; params?: unknown }

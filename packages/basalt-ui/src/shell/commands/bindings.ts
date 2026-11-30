@@ -13,9 +13,9 @@ import { currentArea } from './area'
 
 /**
  * A key of the app's own that is no command: `useHotkey(key, handler, options)`, the engine's hook.
- * App code imports it from `basalt-ui/shell`, never from the engine (`basalt/import-boundary`), so the
- * app and the palette share one key manager and an open palette suspends the app's keys. A key that
- * runs an action is a `defineCommands` entry instead.
+ * An app with the shell imports it from `basalt-ui/shell`, never from the engine
+ * (`basalt/import-boundary` at `app`), so the app and the palette share one key manager and an open
+ * palette suspends the app's keys. A key that runs an action is a `defineCommands` entry instead.
  *
  * @useWhen a key does something no command lists: moving within a view, opening a local panel
  * @neverWhen the key runs an action a reader should find in the palette (use `defineCommands`)

@@ -317,7 +317,7 @@ const SPACE_ANCHORS_BASE = {
    * {@link deriveSpacing}.
    *
    * 32, up from 30. At 30 this tier was the ONLY chrome number in the shell that did not agree with
-   * its neighbours: the sidebar search trigger is 32 (`railSearchTriggerHeight`), a sidebar block
+   * its neighbours: the rail search trigger is 32 (`railSearchTriggerHeight`), a rail block
    * row is 32 (`railBlockRowHeight`), and a NavLink row resolves to ~32 (`2 * rowInsetY +
    * rowLineHeight * text.sm`, 12 + 1.54 * 13 = 32.02) — so a `size="ctl"` button sitting beside any of them read 2px short
    * and the whole band looked unresolved. 32 lands the entire chrome tier on ONE number, which is
@@ -811,7 +811,7 @@ const SPACE_STEP_BASE = {
   sectionHeaderHeight: 36,
   /** `WidgetHeader tier="widget"` row height. */
   widgetHeaderHeight: 28,
-  /** Sidebar block list-item row height. */
+  /** Rail block list-item row height. */
   railBlockRowHeight: 32,
   /** Gap between adjacent controls inside a home (filter pills, action buttons). */
   controlGap: 6,

@@ -358,7 +358,7 @@ function frameworkPrimitives(side: Side, data: PaletteData): string {
  * `controlGap`, `sheetRowHeight` — `docs/CONTROLS-SPEC.md` §5) are a DELIBERATE exception to the
  * "has at least one real consumer today" rule below: `theme/ctl-theme.tsx`'s `CTL_THEME` and the
  * `cssVariablesResolver`'s `-ctl`/`-icon` var sets consume the four control-height anchors this
- * commit; `PageBar`/`WidgetHeader`/the sidebar blocks (wave 3/4) consume the six one-offs. Emitted
+ * commit; `PageBar`/`WidgetHeader`/the rail blocks (wave 3/4) consume the six one-offs. Emitted
  * now, ahead of that second wave, rather than left as JS-only — unlike the seventeen genuinely
  * dead-weight keys below, these are forward-declared framework surface, not vestigial.
  *
@@ -533,7 +533,7 @@ function spaceDecls(space: SpaceValues): string[] {
     decl('space-virtual-row-inset-x', `${space.step.virtualRowInsetX}px`),
     // Controls tier row/gap heights (`docs/CONTROLS-SPEC.md` §5) — the current commit's consumers
     // are `theme/ctl-theme.tsx` (`--basalt-space-control-gap`) and the wave-3/4 homes (`PageBar`,
-    // `WidgetHeader`, sidebar blocks, the mobile `Filters (n)` sheet) landing next.
+    // `WidgetHeader`, rail blocks, the mobile `Filters (n)` sheet) landing next.
     decl('space-page-bar-row-height', pxRem(space.step.pageBarRowHeight)),
     decl('space-section-header-height', pxRem(space.step.sectionHeaderHeight)),
     decl('space-widget-header-height', pxRem(space.step.widgetHeaderHeight)),

@@ -1,8 +1,8 @@
 /**
- * The two heights the phone drawer rests at, from what is measured: the natural height of its head
- * and rows, the area above the bar (where the drawer may stand) and the bar's own height.
+ * The two heights the section tray rests at, from what is measured: the natural height of its head
+ * and rows, the area above the bar (where the tray may stand) and the bar's own height.
  *
- * - short: the whole list when it is short, else as tall as keeps the drawer's top at or below the
+ * - short: the whole list when it is short, else as tall as keeps the tray's top at or below the
  *   middle of the screen, where a thumb on the bar still reaches the first row.
  * - tall: the whole list, at most 85 % of the screen counted from its bottom edge (the bar included),
  *   so the status bar and a strip of the page stay in view.

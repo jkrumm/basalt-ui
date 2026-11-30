@@ -12,7 +12,7 @@ export function focusMain(): void {
   document.getElementById(SHELL_MAIN_ID)?.focus({ preventScroll: true })
 }
 
-/** An overlay still on screen: the palette's dialog or the More sheet, in or on its way out. */
+/** An overlay still on screen: the palette's dialog or the section tray, in or on its way out. */
 const OVERLAY = '[data-slot="dialog-content"], [data-slot="sheet-content"]'
 
 /** Whether an overlay is still on screen. */
@@ -49,7 +49,7 @@ let handOffAt = Number.NEGATIVE_INFINITY
 
 /**
  * Marks the navigation about to start as one that leaves focus on a control that is not the new
- * page's (the palette's dialog, the More sheet's tab): the shell then hands focus to main once the
+ * page's (the palette's dialog, the section tray's row): the shell then hands focus to main once the
  * pathname changes, even though focus is not on `<body>`. A request no navigation answered within
  * `HAND_OFF_MS` lapses.
  */
