@@ -1511,7 +1511,7 @@
       "from": "Sheet placement, sheetContentVariants({ placement })",
       "to": "Sheet present, sheetContentVariants({ present })",
       "profiles": ["parts", "app"],
-      "manual": true,
+      "verify": "tsc: placement is an excess property on Sheet",
       "note": "the values are unchanged (auto, bottom, right); one word for how a panel presents"
     }
   ],

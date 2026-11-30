@@ -232,6 +232,11 @@
       "import": "./dist/core/retry-owner.js",
       "default": "./dist/core/retry-owner.js"
     },
+    "./core/sheet-tools": {
+      "types": "./dist/core/sheet-tools.d.ts",
+      "import": "./dist/core/sheet-tools.js",
+      "default": "./dist/core/sheet-tools.js"
+    },
     "./core/standard-actions": {
       "types": "./dist/core/standard-actions.d.ts",
       "import": "./dist/core/standard-actions.js",
