@@ -105,7 +105,7 @@ export function OutcomesCard({ data, summary, phase, focus }: CardProps) {
               title: 'Issues',
               domain: [0, Math.min(ISSUE_CAP, issuePeak(data.weeks) + HEADROOM)],
             }}
-            marks={CartesianChart.custom<Week>((plot) => {
+            marks={(plot) => {
               // cycle-expression-14: a stacked bar has no per-segment label, so the answer's two segments are named by hand.
               const last = plot.data.at(-1)
               if (!last) return []
@@ -146,7 +146,7 @@ export function OutcomesCard({ data, summary, phase, focus }: CardProps) {
                   },
                 ),
               ]
-            })}
+            }}
             zones={data.weeks
               .filter((w) => w.done === 0)
               .map((w) => ({
@@ -244,7 +244,7 @@ export function CommitsCard({ data, summary, phase, focus }: CardProps) {
               weight: k === leader ? ('strong' as const) : ('quiet' as const),
               y: (w: Week) => w.commits[k],
             }))}
-            marks={CartesianChart.custom<Week>((plot) => {
+            marks={(plot) => {
               const last = plot.data.at(-1)
               if (!last) return []
               const byId = new Map(CLASSES.map((k) => [k, last.commits[k]]))
@@ -275,7 +275,7 @@ export function CommitsCard({ data, summary, phase, focus }: CardProps) {
                   fontSize: BASALT.text.micro,
                 }),
               ]
-            })}
+            }}
           />
         ) : null
       }

@@ -81,7 +81,7 @@ export function RidgeCard({
               legend: false,
             },
           ]}
-          marks={CartesianChart.custom<Bearing>((plot) => {
+          marks={(plot) => {
             if (top === undefined || end === undefined) return []
             const wide = plot.plotWidth > 400
             const meanTop = ridge.reduce((best, d) => (d.mean > best.mean ? d : best), top)
@@ -126,7 +126,7 @@ export function RidgeCard({
                 anchor: (l) => l.textAnchor,
               }),
             ]
-          })}
+          }}
         />
       )}
     />

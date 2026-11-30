@@ -80,7 +80,7 @@ export function MachineLines({
       series={series}
       refLines={measure.refLines ?? []}
       zones={measure.zones ?? []}
-      marks={CartesianChart.custom<Sample>((plot) => {
+      marks={(plot) => {
         const ends = new Map<MachineId, End>()
         for (const id of measure.named.keys()) {
           const last = plot.rows(id).findLast((s) => s.read[id] !== null)
@@ -112,7 +112,7 @@ export function MachineLines({
             fontSize: BASALT.text.micro,
           }),
         ]
-      })}
+      }}
     />
   )
 }

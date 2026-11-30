@@ -180,7 +180,7 @@ export function RecoveryCard({ days, noSleepDays, phase, empty }: Props) {
                 { value: REST_BELOW, color: N63_SERIES.rule, dashed: true, label: 'Rest under 40' },
               ]}
               zones={gapZone(true)}
-              marks={CartesianChart.custom<Day>((plot) => {
+              marks={(plot) => {
                 const v = today?.recovery
                 if (today === undefined || v == null) return []
                 const px = plot.x(today.at)
@@ -214,7 +214,7 @@ export function RecoveryCard({ days, noSleepDays, phase, empty }: Props) {
                     fontSize: BASALT.text.micro,
                   }),
                 ]
-              })}
+              }}
             />
           </div>
           <div>

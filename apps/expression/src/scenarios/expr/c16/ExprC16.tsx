@@ -248,7 +248,7 @@ export function ExprC16Scenario({ shotState, fixture }: ScenarioProps): ReactEle
               ],
             }}
             // cycle-expression-6: the kit has no per-dot name label on a scatter, so each model is named by a placed text mark.
-            marks={CartesianChart.custom<Row>((plot) => {
+            marks={(plot) => {
               const r = BASALT.dotR + 1
               const dots = plot.data.flatMap((m) => {
                 const px = plot.x(m.speed)
@@ -313,7 +313,7 @@ export function ExprC16Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                   fontSize: BASALT.text.micro,
                 }),
               ]
-            })}
+            }}
           />
         )}
       />

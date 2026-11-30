@@ -176,7 +176,7 @@ export function ExprN51Scenario({ shotState, fixture }: ScenarioProps) {
                   y: (d) => (d.flag === 'none' ? null : d.ratio),
                 },
               ]}
-              marks={CartesianChart.custom<Charge>((plot) => {
+              marks={(plot) => {
                 const flagged = plot.data.filter((d) => d.flag !== 'none')
                 const byId = new Map(flagged.map((d) => [d.id, d]))
                 const r = BASALT.dotR + 3
@@ -222,7 +222,7 @@ export function ExprN51Scenario({ shotState, fixture }: ScenarioProps) {
                     fontSize: BASALT.text.micro,
                   }),
                 ]
-              })}
+              }}
             />
           )}
         />

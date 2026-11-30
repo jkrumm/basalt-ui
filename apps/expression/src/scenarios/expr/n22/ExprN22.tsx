@@ -240,7 +240,7 @@ export function ExprN22Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                       ]
                 }),
             }}
-            marks={CartesianChart.custom<TrendRow>((plot) => {
+            marks={(plot) => {
               // cycle-expression-7: the kit has no value annotation on a line's end, so the headline change is placed by hand.
               if (plot.focused !== null) return []
               const key = rest?.headline.signal
@@ -267,7 +267,7 @@ export function ExprN22Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                   fontSize: BASALT.text.micro,
                 }),
               ]
-            })}
+            }}
           />
         )}
       />

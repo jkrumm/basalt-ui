@@ -182,7 +182,7 @@ export function ExprC15Scenario({ shotState, fixture }: ScenarioProps) {
                   ]}
                   // cycle-expression-4: the tooltip nearest-datum can differ from the focused datum the hero reads; the readout carries the sender, so the tooltip is off
                   tooltip={false}
-                  marks={CartesianChart.custom<Sender>((plot) => {
+                  marks={(plot) => {
                     const top = plot
                       .rows('mute')
                       .filter((s) => s.mute)
@@ -206,7 +206,7 @@ export function ExprC15Scenario({ shotState, fixture }: ScenarioProps) {
                         fontSize: BASALT.text.micro,
                       }),
                     ]
-                  })}
+                  }}
                 />
               )}
             />

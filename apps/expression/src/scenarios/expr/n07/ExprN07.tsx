@@ -175,7 +175,7 @@ export function ExprN07Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                 color: NIGHT_SERIES[k],
                 y: (n: Night) => (kindOf(n) === k ? n.hours : null),
               }))}
-              marks={CartesianChart.custom<Night>((plot) => {
+              marks={(plot) => {
                 // cycle-expression-5: the kit has no bar-end annotation, so the best bar, each ruled-out night and the near-empty nights are labelled with chartLabels and a text mark.
                 const roomy = plot.plotWidth / Math.max(plot.data.length, 1) >= 40
                 const words = (n: Night): { text: string; priority: number } | null => {
@@ -222,7 +222,7 @@ export function ExprN07Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                     fontSize: BASALT.text.micro,
                   }),
                 ]
-              })}
+              }}
             />
           )}
         />

@@ -1,10 +1,15 @@
-import { areaY } from '@tanstack/charts/area'
-import { dot } from '@tanstack/charts/dot'
-import { lineY } from '@tanstack/charts/line'
-import { rect } from '@tanstack/charts/rect'
-import { text } from '@tanstack/charts/text'
 import { createFormat } from 'basalt-ui'
-import { CartesianChart, ChartCard, chartLabels, useChartFocus } from 'basalt-ui/charts'
+import {
+  CartesianChart,
+  ChartCard,
+  areaY,
+  chartLabels,
+  dot,
+  lineY,
+  rect,
+  text,
+  useChartFocus,
+} from 'basalt-ui/charts'
 import type { ChartMark } from 'basalt-ui/charts'
 import { BASALT, alpha } from 'basalt-ui/tokens'
 import { Card } from 'basalt-ui/ui/card'
@@ -165,7 +170,7 @@ export function ExprN10Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                 ]
               : []
           }
-          marks={CartesianChart.custom<Hour>((plot) => {
+          marks={(plot) => {
             const band = plot.rows('p90')
             const marks: ChartMark[] = [
               // cycle-expression-5: the kit has no band series (a filled range between two series), so the ensemble fill is an engine area mark between the p10 and p90 rows.
@@ -253,7 +258,7 @@ export function ExprN10Scenario({ shotState, fixture }: ScenarioProps): ReactEle
               )
             }
             return marks
-          })}
+          }}
         />
       )}
     />

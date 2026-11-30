@@ -174,7 +174,7 @@ export function DirectionCard({ direction, month, focus, loading }: Props) {
           ]}
           zones={zones}
           // cycle-expression-11: the kit drops the true value beside a clamped bar's caret when the neighbours' labels crowd it, so the value is placed here
-          marks={CartesianChart.custom<Day>((plot) => {
+          marks={(plot) => {
             const over = plot.rows('median').filter((d) => (speed(d) ?? 0) > cap)
             const { placed } = chartLabels.place(
               over.map((d) => ({
@@ -199,7 +199,7 @@ export function DirectionCard({ direction, month, focus, loading }: Props) {
                 fontSize: BASALT.text.micro,
               }),
             ]
-          })}
+          }}
         />
       )}
     />

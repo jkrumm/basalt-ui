@@ -290,7 +290,7 @@ export function ExprN62Scenario({ shotState, fixture }: ScenarioProps) {
                     ]
                   : [],
             )}
-            marks={CartesianChart.custom<Hour>((plot) => {
+            marks={(plot) => {
               const end = plot.data.at(-9)
               const endX = end === undefined ? null : plot.x(end.at)
               if (end === undefined || endX === null) return []
@@ -337,7 +337,7 @@ export function ExprN62Scenario({ shotState, fixture }: ScenarioProps) {
                   fontSize: BASALT.text.micro,
                 }),
               ]
-            })}
+            }}
           />
         )}
       />

@@ -1,7 +1,6 @@
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
-import { lineY } from '@tanstack/charts/line'
 import { linearRegressionRowsY } from '@tanstack/charts/regression'
-import { CartesianChart, ChartCard } from 'basalt-ui/charts'
+import { CartesianChart, ChartCard, lineY } from 'basalt-ui/charts'
 import type { Series, SeriesColor } from 'basalt-ui/charts'
 import type { ReactElement } from 'react'
 
@@ -27,9 +26,9 @@ export function trendSeries<M extends Month>(at: (m: M) => number, color: Series
     color,
     swatch: 'line',
     y: at,
-    draw: CartesianChart.draw(({ rows, ink }) => [
+    draw: ({ rows, ink }) => [
       lineY(rows, { x: (m) => m.at, y: at, stroke: ink(), strokeDasharray: '4 4' }),
-    ]),
+    ],
   }
 }
 // #endregion

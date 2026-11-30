@@ -145,7 +145,7 @@ export function ExprN31Scenario({ shotState, fixture }: ScenarioProps) {
                     y: (d) => d.chore,
                   },
                 ]}
-                marks={CartesianChart.custom<Day>((plot) => {
+                marks={(plot) => {
                   const { placed } = chartLabels.place(
                     plot.data.map((d) => ({
                       key: d.key,
@@ -179,7 +179,7 @@ export function ExprN31Scenario({ shotState, fixture }: ScenarioProps) {
                       fontSize: BASALT.text.micro,
                     }),
                   ]
-                })}
+                }}
               />
             )}
           />

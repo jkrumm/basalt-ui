@@ -203,7 +203,7 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
                     if (b !== null) setCutoff(b.lo)
                   },
                 }}
-                marks={CartesianChart.custom<Bin>(() => [
+                marks={() => [
                   text(firstKept, {
                     x: mid,
                     y: (b: Bin) => b.count,
@@ -223,7 +223,7 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
                     fontWeight: 600,
                     fill: clipAt !== null && isKept(densest) ? BASALT.onBrand : BASALT.ink,
                   }),
-                ])}
+                ]}
                 focus={focus}
               />
             )}

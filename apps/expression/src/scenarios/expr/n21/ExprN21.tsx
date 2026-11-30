@@ -146,7 +146,7 @@ export function ExprN21Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                       ]
                 }
                 tooltip={false}
-                marks={CartesianChart.custom<Outage>((plot) => {
+                marks={(plot) => {
                   const r = BASALT.dotR + 1
                   const dots = plot.rows('rebooted').concat(plot.rows('other'), plot.rows('alone'))
                   const obstacles = dots.map((o) => {
@@ -194,7 +194,7 @@ export function ExprN21Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                       fontSize: BASALT.text.micro,
                     }),
                   ]
-                })}
+                }}
               />
             )}
           />

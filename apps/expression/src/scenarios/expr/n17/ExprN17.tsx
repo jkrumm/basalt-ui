@@ -112,7 +112,7 @@ export function ExprN17Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                 },
               ]}
               focus={focus}
-              marks={CartesianChart.custom<Sample>((plot) => {
+              marks={(plot) => {
                 if (over === 0) return []
                 // cycle-expression-5: the kit lacked a named-mark seam on a line, so the peak note is a text mark placed by hand.
                 const { placed } = chartLabels.place(
@@ -138,7 +138,7 @@ export function ExprN17Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                     fontSize: BASALT.text.micro,
                   }),
                 ]
-              })}
+              }}
               refLines={[
                 { value: LIMIT, color: MEM_SERIES.limit, dashed: true, label: `Limit ${LIMIT}%` },
               ]}

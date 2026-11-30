@@ -202,7 +202,7 @@ export function ExprN52Scenario({ shotState, fixture }: ScenarioProps) {
                     label: 'Payday',
                   },
                 ]}
-                marks={CartesianChart.custom<Day>((plot) => {
+                marks={(plot) => {
                   const labels: Label[] = [
                     {
                       key: 'pace',
@@ -260,7 +260,7 @@ export function ExprN52Scenario({ shotState, fixture }: ScenarioProps) {
                       fontSize: BASALT.text.micro,
                     }),
                   ]
-                })}
+                }}
               />
             )}
           />

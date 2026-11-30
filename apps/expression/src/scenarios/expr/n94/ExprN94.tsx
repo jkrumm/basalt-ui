@@ -227,7 +227,7 @@ export function ExprN94Scenario({ shotState, fixture }: ScenarioProps) {
                     d.past && d.pts !== null ? `+${d.pts} pts` : f.percent(v / 100),
                 },
               ]}
-              marks={CartesianChart.custom<Row>((plot) => {
+              marks={(plot) => {
                 // cycle-expression-19: a bar series cannot word a band with no value, so a text mark names the detectors under the floor and with nothing decided.
                 const { placed } = chartLabels.place(
                   unjudged.map((r) => ({
@@ -251,7 +251,7 @@ export function ExprN94Scenario({ shotState, fixture }: ScenarioProps) {
                     fontSize: BASALT.text.micro,
                   }),
                 ]
-              })}
+              }}
             />
           )}
         />

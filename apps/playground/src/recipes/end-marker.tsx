@@ -1,6 +1,5 @@
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
-import { text } from '@tanstack/charts/text'
-import { CartesianChart, ChartCard } from 'basalt-ui/charts'
+import { CartesianChart, ChartCard, text } from 'basalt-ui/charts'
 import type { Series, SeriesColor } from 'basalt-ui/charts'
 import { BASALT } from 'basalt-ui/tokens'
 import type { ReactElement } from 'react'
@@ -30,7 +29,7 @@ export function endMarked(steps: readonly Step[], color: SeriesColor): Series<St
       legend: false,
       tooltip: false,
       y: (s) => (isLast(s) ? s.level : null),
-      draw: CartesianChart.draw(({ rows, ink }) => [
+      draw: ({ rows, ink }) => [
         text(rows, {
           x: (s) => s.at,
           y: (s) => s.level,
@@ -41,7 +40,7 @@ export function endMarked(steps: readonly Step[], color: SeriesColor): Series<St
           fill: ink(),
           fontSize: BASALT.text.micro,
         }),
-      ]),
+      ],
     },
   ]
 }

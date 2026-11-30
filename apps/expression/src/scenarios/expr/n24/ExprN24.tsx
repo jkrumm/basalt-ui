@@ -153,7 +153,7 @@ function Spend({ rows, phase }: { rows: readonly Workflow[]; phase: Phase }): Re
               y: (w: Workflow) => w[key],
               format: (v: number) => usd(v),
             }))}
-            marks={CartesianChart.custom<Workflow>((plot) => {
+            marks={(plot) => {
               const byName = new Map(rows.map((w) => [w.name, w]))
               // cycle-expression-7: Bars and the stack take no per-bar value label, so the totals are text marks placed by chartLabels
               const labelled = rows.filter(
@@ -179,7 +179,7 @@ function Spend({ rows, phase }: { rows: readonly Workflow[]; phase: Phase }): Re
                   anchor: (l) => l.textAnchor,
                 }),
               ]
-            })}
+            }}
           />
         )}
       />

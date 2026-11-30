@@ -330,7 +330,7 @@ export function ExprN58Scenario({ shotState, fixture }: ScenarioProps) {
                     { value: 100, color: CREDIT_SERIES.limit, dashed: true },
                     { value: 30, axis: 'x', color: CREDIT_SERIES.limit, dashed: true },
                   ]}
-                  marks={CartesianChart.custom<PoolRow>((plot) => {
+                  marks={(plot) => {
                     // cycle-expression-13: no kit end label that carries a custom end value, so each pool's answer is a text mark at its line's end, offset by hand (chartLabels.place dropped the Research label next to the Team one); the Team caption is dropped on a narrow plot, where the hero says the date
                     const shown = answers.filter((a) => a.key !== 'team' || plot.plotWidth > 400)
                     return [
@@ -345,7 +345,7 @@ export function ExprN58Scenario({ shotState, fixture }: ScenarioProps) {
                         fontSize: BASALT.text.micro,
                       }),
                     ]
-                  })}
+                  }}
                 />
               )}
             />
