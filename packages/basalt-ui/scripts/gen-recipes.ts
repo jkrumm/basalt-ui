@@ -29,7 +29,8 @@ import ts from 'typescript'
 export const MAX_RECIPE_LINES = 60
 export const MAX_PROSE_LINES = 15
 // 38: reach-series added six chart recipes (band, custom series, paint), each a recipe instead of a prop.
-export const MAX_RECIPES = 38
+// 39: window-key, the `windowKey` export turned into the code an app copies (no consumer imported it).
+export const MAX_RECIPES = 39
 const REGION_START = /^\s*\/\/ #region recipe:([\w-]+)\s*$/
 const ANY_REGION_START = /^\s*\/\/ #region\b/
 const REGION_END = /^\s*\/\/ #endregion\b/

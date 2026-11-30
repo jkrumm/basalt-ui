@@ -4,11 +4,10 @@
  * sets it through `scripts/evidence/perf.ts`); `make check` never reaches it. Happy-dom, no Chrome:
  * a commit count does not depend on layout.
  */
-import { act, render } from '@testing-library/react'
+import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, jest, test } from 'bun:test'
 import { writeFileSync } from 'node:fs'
 
-import { cleanupApp } from '../../../src/testing/render-app'
 import { installDomShims } from '../../../src/testing/dom-shims'
 import { settled } from '../../../src/testing/settled'
 import {
@@ -31,7 +30,7 @@ beforeAll(() => {
   if (enabled) installDomShims()
 })
 afterEach(() => {
-  cleanupApp()
+  cleanup()
   jest.useRealTimers()
 })
 

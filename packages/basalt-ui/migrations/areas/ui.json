@@ -3,6 +3,15 @@
   "area": "ui",
   "rows": [
     {
+      "id": "ui-preview-card",
+      "since": "next",
+      "kind": "removed",
+      "from": "basalt-ui/ui/preview-card",
+      "profiles": ["parts", "app"],
+      "note": "no consumer; instead: Peek and usePeek open the record beside the list, and a short hint is Tooltip or InfoHint. recordAt from basalt-ui/router stays",
+      "verify": "tsc: basalt-ui/ui/preview-card does not resolve"
+    },
+    {
       "profiles": ["parts", "app"],
       "id": "mantine-Text",
       "since": "3.0.0",

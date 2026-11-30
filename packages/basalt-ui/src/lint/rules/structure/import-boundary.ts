@@ -373,7 +373,6 @@ export const SHIPPED_PRIMITIVES: ReadonlySet<string> = new Set([
   'one-time-code',
   'password-input',
   'popover',
-  'preview-card',
   'progress',
   'quick-picks',
   'radio-group',

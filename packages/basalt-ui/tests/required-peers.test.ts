@@ -19,15 +19,8 @@ import { REQUIRED_PEERS, SUBPATH_REQUIRED_PEERS } from '../scripts/surface-gates
 
 const pkgRoot = join(import.meta.dir, '..')
 
-/** Runtime dependencies: the three fonts ship with every install (DIRECTION § 5), so no peer is required for them. */
-const V3_DEPENDENCIES = [
-  '@fontsource-variable/hubot-sans',
-  '@fontsource-variable/jetbrains-mono',
-  '@fontsource-variable/nunito-sans',
-  'class-variance-authority',
-  'clsx',
-  'eventsource-parser',
-]
+/** Runtime dependencies. The three faces are files inside the package (`css/files/`), not dependencies. */
+const V3_DEPENDENCIES = ['class-variance-authority', 'clsx', 'eventsource-parser']
 
 const REMEND_BLOCK_COMMENT_RE = /\/\*[\s\S]*?\*\//g
 const REMEND_LINE_COMMENT_RE = /\/\/.*$/gm

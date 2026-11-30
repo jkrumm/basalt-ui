@@ -56,7 +56,8 @@ export function collectBasaltNames(): string[] {
     // this 2.x allowlist; `src/tokens/golden/` is the same v3 output pinned byte for byte.
     if (
       GENERATED_OUTPUTS.has(rel) ||
-      rel.startsWith('src/css/') ||
+      // `base.css` is hand-written and declares live override hooks, so it is scanned like the rest.
+      (rel.startsWith('src/css/') && rel !== 'src/css/base.css') ||
       rel.startsWith('src/tokens/golden/') ||
       /\.test\.tsx?$/.test(rel)
     ) {

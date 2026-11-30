@@ -22,7 +22,6 @@ PageAside(props: PageAsideProps): ReactElement | null
   width?: number
   state?: ControlHandle<string> | ControlHandle<boolean>  // Open state, device or URL lane
   dock?: "auto" | "always"
-  mobile?: "sheet"
   children?: ReactNode
 ```
 
@@ -33,7 +32,7 @@ PageAside(props: PageAsideProps): ReactElement | null
 ## Example
 
 ```tsx
-<PageAside title="Run details" width={360} state={store.field.run} mobile="sheet">
+<PageAside title="Run details" width={360} state={store.field.run}>
   <Facts rows={[{ label: 'Version', value: run.version }]} />
 </PageAside>
 ```

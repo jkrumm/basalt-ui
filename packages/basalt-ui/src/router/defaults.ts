@@ -13,7 +13,7 @@ import { RouterLinkAdapter } from './nav-target'
 import type { RouterLinkComponent } from './nav-target'
 import { navDirection, navFor } from './nav/registry'
 
-/** The three `:active-view-transition-type()` names `styles.css` animates. */
+/** The three `:active-view-transition-type()` names `base.css` animates. */
 export const ROUTE_TRANSITION_TYPES = {
   forward: 'basalt-forward',
   back: 'basalt-back',

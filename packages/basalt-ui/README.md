@@ -40,14 +40,15 @@ as the exact `bun add` line, and `basalt-ui doctor` lists what is missing; a mis
 surfaces as an unresolved import at build time, not as an install warning. Exact versions:
 `peerDependencies` in `package.json`.
 
-| Class            | Peers                                                                                                                                                                                                                                 | Rule                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| App              | `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`, `@tanstack/react-hotkeys`, `@atlaskit/pragmatic-drag-and-drop`, `@base-ui/react`, `tailwindcss`, `@tailwindcss/vite`; dev: `vite`, `@tanstack/router-plugin` | `init` installs all but `react`, `react-dom` and `vite`, the app's own                                   |
-| Subpath-required | `./charts`: `@tanstack/charts`, `d3-scale` · `./table`: `@tanstack/react-table` · `./content`, `./ai`: `react-markdown`, `remark-gfm`, `rehype-sanitize`, `remend`                                                                    | needed only by consumers of that subpath; declared `optional` in `peerDependenciesMeta`                  |
-| Optional         | `shiki`, `@shikijs/*`, `pele`, `@tanstack/react-router-devtools`, `vite-plugin-pwa`                                                                                                                                                   | reached through `import()` only; absent, the feature degrades (dev devtools panels, plain-text markdown) |
+| Class            | Peers                                                                                                                                                                                                                                 | Rule                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| App              | `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`, `@tanstack/react-hotkeys`, `@atlaskit/pragmatic-drag-and-drop`, `@base-ui/react`, `tailwindcss`, `@tailwindcss/vite`; dev: `vite`, `@tanstack/router-plugin` | `init` installs all but `react`, `react-dom` and `vite`, the app's own                  |
+| Subpath-required | `./charts`: `@tanstack/charts`, `d3-scale` · `./table`: `@tanstack/react-table` · `./content`, `./ai`: `react-markdown`, `remark-gfm`, `rehype-sanitize`, `remend`                                                                    | needed only by consumers of that subpath; declared `optional` in `peerDependenciesMeta` |
+| Optional         | `shiki`, `@shikijs/*`, `pele`, `vite-plugin-pwa`                                                                                                                                                                                      | reached through `import()` only; absent, the feature degrades (plain-text markdown)     |
 
 No peer is required: every peer above is optional, `react` included, so an install pulls in only what the
-subpaths you import need. The three `@fontsource-variable/*` faces are regular dependencies.
+subpaths you import need. The three faces are files inside the package, declared by
+`basalt-ui/fonts.css`.
 
 **No React?** `./tokens` imports no UI framework, and the token system is consumable with no package
 at all:

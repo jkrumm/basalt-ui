@@ -147,15 +147,16 @@ const STATIC_SOURCES = [
 ] as const
 
 /**
- * `tailwind.css` and `static.css` share every rule; they differ in their imports. `tailwind.css`
- * carries basalt's own `@font-face` faces; `static.css` leaves the faces to the host (the Astro
+ * `tailwind.css` and `static.css` share every generated rule; they differ in their imports. `tailwind.css`
+ * carries basalt's own `@font-face` faces and the app's base rules (`base.css`, hand-written and
+ * layered by itself, so it is imported without `layer()`); `static.css` leaves the faces to the host (the Astro
  * Fonts API through `basalt-ui/astro`), adds the prose sheet and the `@source` lines of the
  * static parts, so a site needs one import.
  */
 function tailwindCss(variant: 'app' | 'static' = 'app'): string {
   const imports =
     variant === 'app'
-      ? "@import './fonts.css';\n@import './touch.css' layer(basalt);\n@import './cursor.css' layer(basalt);\n"
+      ? "@import './fonts.css';\n@import './touch.css' layer(basalt);\n@import './cursor.css' layer(basalt);\n@import './base.css';\n"
       : "@import './prose.css';\n@import './touch.css' layer(basalt);\n@import './cursor.css' layer(basalt);\n" +
         STATIC_SOURCES.map((s) => `@source '${s}';\n`).join('')
   const entries = bridgeEntries()
@@ -188,9 +189,11 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     surfaceRules +
     '  @media (forced-colors: active) {\n    [data-surface] {\n      border: 1px solid CanvasText;\n    }\n  }\n' +
     '  input:-webkit-autofill,\n  textarea:-webkit-autofill,\n  select:-webkit-autofill {\n' +
-    '    -webkit-box-shadow: 0 0 0 100vh var(--basalt-field) inset;\n' +
+    '    box-shadow: 0 0 0 100vmax var(--basalt-field) inset;\n' +
     '    -webkit-text-fill-color: var(--basalt-ink);\n' +
     '    caret-color: var(--basalt-ink);\n' +
+    // Holds the browser's own autofill background off for good: it cannot be overridden.
+    '    transition: background-color 600000s 0s;\n' +
     '  }\n' +
     chartMarkRules +
     articleProgressRules +

@@ -7,8 +7,8 @@
  * registry, and drives Chrome for the no-bundler page; the fast unit loop runs none of that.
  *
  * One claim is not true of the package yet, and is recorded as `todo` instead of passing a weaker
- * test: `init` has no `--profile` flag until `v3-sk-3-init-doctor`. The three fonts are regular
- * dependencies (docs/v3/DIRECTION.md section 5), so the install carries them and no peer.
+ * test: `init` has no `--profile` flag until `v3-sk-3-init-doctor`. The faces are files inside the
+ * package (`fonts.css` names them relative to itself), so the install carries no font package.
  *
  * Chrome only. Firefox and Safari are NOT run: they are unverified here (row U of the concept).
  */
@@ -46,14 +46,8 @@ const CSS_BYTES_MEASURED = 20_349
 const CSS_BYTES_CEILING = Math.ceil(CSS_BYTES_MEASURED * 1.05)
 
 const ENTRIES = ['tokens.css', 'typography.css', 'prose.css', 'fonts.css'] as const
-const FONTS = [
-  '@fontsource-variable/hubot-sans',
-  '@fontsource-variable/jetbrains-mono',
-  '@fontsource-variable/nunito-sans',
-] as const
-/** What a `tokens` install resolves and nothing else: `basalt-ui`, its three dependencies, the fonts. */
+/** What a `tokens` install resolves and nothing else: `basalt-ui` and its three dependencies. */
 const EXPECTED_PACKAGES = [
-  ...FONTS,
   'basalt-ui',
   'class-variance-authority',
   'clsx',
@@ -207,13 +201,15 @@ const initRun = ready
 const initHasProfiles = !/unrecognized flag '--profile'/.test(initRun.result.out)
 
 layout('tokens install (packed tarball, frozen)', () => {
-  test('dependencies are exactly clsx, class-variance-authority, eventsource-parser and the three fonts', () => {
-    expect(Object.keys(manifest.dependencies ?? {}).toSorted()).toEqual(
-      [...FONTS, 'class-variance-authority', 'clsx', 'eventsource-parser'].toSorted(),
-    )
+  test('dependencies are exactly clsx, class-variance-authority and eventsource-parser', () => {
+    expect(Object.keys(manifest.dependencies ?? {}).toSorted()).toEqual([
+      'class-variance-authority',
+      'clsx',
+      'eventsource-parser',
+    ])
   })
 
-  test('a bare frozen install resolves exactly basalt-ui, clsx, cva, eventsource-parser and the three fonts', () => {
+  test('a bare frozen install resolves exactly basalt-ui, clsx, cva and eventsource-parser', () => {
     expect(installed).toEqual(EXPECTED_PACKAGES)
   })
 

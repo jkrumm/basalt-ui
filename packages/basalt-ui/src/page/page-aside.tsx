@@ -376,7 +376,7 @@ function BoundAside({
  * @neverWhen the panel holds page-wide filters (use the PageBar controls) or two panels are needed (one aside per page)
  *
  * @example
- * <PageAside title="Run details" width={360} state={store.field.run} mobile="sheet">
+ * <PageAside title="Run details" width={360} state={store.field.run}>
  *   <Facts rows={[{ label: 'Version', value: run.version }]} />
  * </PageAside>
  */

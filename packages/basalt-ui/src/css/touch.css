@@ -1,5 +1,5 @@
 /*
- * The touch rules of basalt-ui: ONE file, imported by `styles.css` and by the generated
+ * The touch rules of basalt-ui: ONE file, imported by the generated
  * `tailwind.css` / `static.css` (both `layer(basalt)`), so every consumer gets the same rule
  * whichever sheets it loads. An app that loads two of them gets the rule twice, byte for byte.
  *

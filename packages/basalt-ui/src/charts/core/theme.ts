@@ -6,7 +6,7 @@
  *
  *  - `CHART_THEME` goes into every definition's `theme` (scene paint: guides, grid, focus ring).
  *  - `CHART_ENGINE_VARS` (`--ts-chart-*`: palette, tooltip, crosshair halo) is one `:root` block
- *    (`chartEngineCss`) inside `styles.css`. Not on the host element: the tooltip portal's fallback
+ *    (`chartEngineCss`) inside `base.css`. Not on the host element: the tooltip portal's fallback
  *    reparents the tooltip under `<body>`, out of the host's inheritance.
  */
 import type { ChartTheme } from '@tanstack/charts/types/core'
@@ -82,10 +82,10 @@ export const CHART_ENGINE_VARS: Readonly<Record<`--ts-chart-${string}`, string>>
 }
 
 /**
- * The charts layer's stylesheet block: one `:root` rule. `styles.css` carries the same declarations
+ * The charts layer's stylesheet block: one `:root` rule. `base.css` carries the same declarations
  * (formatter-laid-out) between two generated markers — `scripts/gen-chart-css.ts` writes them from this
  * function's output and `--check` (run by `build`) fails on drift — so the source tree a Vite alias
- * or the layout fixture serves and the published `dist/styles.css` agree.
+ * or the layout fixture serves and the published `dist/css/base.css` agree.
  */
 export function chartEngineCss(): string {
   const decls = Object.entries(CHART_ENGINE_VARS).map(([name, value]) => `${name}:${value}`)

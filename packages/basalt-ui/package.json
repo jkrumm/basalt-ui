@@ -360,7 +360,6 @@
     "./astro/SiteHead.astro": "./dist/astro/SiteHead.astro",
     "./astro/mdx/Chart.astro": "./dist/astro/mdx/Chart.astro",
     "./astro/mdx/DataTable.astro": "./dist/astro/mdx/DataTable.astro",
-    "./styles.css": "./dist/styles.css",
     "./configs/*": "./configs/*"
   },
   "publishConfig": {
@@ -378,9 +377,6 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@fontsource-variable/hubot-sans": "5.3.0",
-    "@fontsource-variable/jetbrains-mono": "5.3.0",
-    "@fontsource-variable/nunito-sans": "5.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "eventsource-parser": "^4.1.3"
@@ -391,6 +387,9 @@
     "@atlaskit/pragmatic-drag-and-drop": "4.0.0",
     "@axe-core/playwright": "4.14.0",
     "@base-ui/react": "~1.9.0",
+    "@fontsource-variable/hubot-sans": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource-variable/nunito-sans": "5.3.0",
     "@shadcn/lint": "0.2.5",
     "@shikijs/langs": "^4.5.0",
     "@shikijs/themes": "^4.5.0",
@@ -399,7 +398,6 @@
     "@tanstack/react-form": "1.33.5",
     "@tanstack/react-hotkeys": "0.27.5",
     "@tanstack/react-query": "5.107.1",
-    "@tanstack/react-router-devtools": "^1.167.2",
     "@tanstack/react-table": "9.3.1",
     "@tanstack/react-virtual": "3.14.14",
     "@tanstack/router-plugin": "1.168.40",
@@ -447,7 +445,6 @@
     "@tanstack/react-hotkeys": "0.27.5",
     "@tanstack/react-query": "^5.104.0",
     "@tanstack/react-router": "^1.170.19",
-    "@tanstack/react-router-devtools": "^1.166.13",
     "@tanstack/react-table": "~9.3.1",
     "@tanstack/react-virtual": ">=3.14.0 <4",
     "ai": "^7.0.137",
@@ -509,9 +506,6 @@
       "optional": true
     },
     "@tanstack/react-router": {
-      "optional": true
-    },
-    "@tanstack/react-router-devtools": {
       "optional": true
     },
     "@tanstack/react-table": {

@@ -4,14 +4,14 @@
  *
  * tsup (bundle: false) emits only `.ts`/`.tsx`. Four asset classes are copied verbatim,
  * preserving the src/ tree, so the dist resolves:
- *   - `*.css`        — the standalone `styles.css` and the shell `*.module.css`.
+ *   - `*.css`        — the global sheets (`css/*.css`) and the shell `*.module.css`.
  *     Their imports are left verbatim in the emitted JS; the consumer's bundler
- *     processes the `.module.css` as CSS modules and serves `styles.css`.
+ *     processes the `.module.css` as CSS modules.
  *   - `*.module.css.d.ts` — the co-located CSS-module type declarations, so the
  *     emitted `*.d.ts` resolve the css imports self-containedly (no reliance on a
  *     consumer ambient `*.module.css` declaration).
- *   - `*.woff2`      — the faces in `css/files/`, which `fonts.css` and `styles.css` name relative
- *     to themselves.
+ *   - `*.woff2`      — the faces in `css/files/`, which `fonts.css` names relative
+ *     to itself.
  *   - `*.astro`      — `astro/BasaltFonts.astro`, published as `basalt-ui/astro/BasaltFonts.astro`;
  *     the consumer's Astro compiles it.
  */

@@ -9,8 +9,8 @@
  * **`className` + per-slot `classNames`, and nothing else.** No `styles` object, no `vars`: basalt
  * does not spread `...rest` onto the DOM (which is why the harness saw zero unknown-attribute
  * warnings), and a `styles`/`vars` surface would re-open the styling seam the primitives already own for
- * the parts underneath. A composite that needs more than its root styled declares its SLOT
- * NAMES in its own props type — `SlotStylesProps<'root' | 'header' | 'body'>` — so the slot set is
+ * the parts underneath. A composite that needs more than its root styled declares
+ * `classNames?: SlotClassNames<'root' | 'header' | 'body'>` in its own props type, so the slot set is
  * a documented, compiler-checked union rather than an open record.
  *
  * This module is **React-type-only** so `./charts` and `./tokens` may reach it
@@ -62,27 +62,6 @@ export const pickDataAttributes = (props: object): DataAttributes => splitDataAt
 
 /** One class per named slot. The slot union is the component's documented contract. */
 export type SlotClassNames<S extends string> = Partial<Record<S, string>>
-
-/**
- * The composite half of the contract: a container that paints more than one box publishes its slot
- * names here. The set is small on purpose — `Section`, `StatCard`, `ChartCard`, `PageBar`,
- * `PageAside`, `WidgetHeader`, `EmptyState`, `QueryState`, `BasaltDataTable`. A leaf takes
- * `BasaltProps` alone.
- */
-export interface SlotStylesProps<S extends string> {
-  readonly classNames?: SlotClassNames<S> | undefined
-}
-
-/**
- * The ONE status vocabulary (audit A13). Forks exist today — `SidebarBlockTone` is
- * byte-identical to this, `AccountBadgeTone` /
- * `NotificationIntent` each differ — and they stay put for now: an adopter aliases its fork to this
- * type, it does not get renamed out from under a consumer.
- */
-export type Tone = 'good' | 'warn' | 'bad'
-
-/** `Tone` plus the un-toned state — a badge or a block with nothing to say yet. */
-export type ToneWithNeutral = Tone | 'neutral'
 
 /** The heading tier of a section, a widget and a group. */
 export type Tier = 'section' | 'widget' | 'group'

@@ -1,5 +1,5 @@
 /**
- * Regression test for the touch sheet (css/touch.css, imported by styles.css and tailwind.css): it
+ * Regression test for the touch sheet (css/touch.css, imported by tailwind.css and static.css): it
  * carries `touch-action: manipulation` and NO input font-size floor. A field is the density's size on
  * a phone as on a desktop; the iOS focus zoom is stopped in the head (`themeScript()`), never by
  * inflating the type.
@@ -16,10 +16,7 @@ describe('touch.css', () => {
   const css = readFileSync(TOUCH_CSS_PATH, 'utf8')
   const code = css.replace(/\/\*[\s\S]*?\*\//g, '')
 
-  it('is imported by styles.css and by both generated sheets, in the basalt layer', () => {
-    expect(readFileSync(resolve(SRC, 'styles.css'), 'utf8')).toContain(
-      "@import './css/touch.css' layer(basalt);",
-    )
+  it('is imported by both generated sheets, in the basalt layer', () => {
     for (const sheet of ['tailwind.css', 'static.css']) {
       expect(readFileSync(resolve(SRC, 'css', sheet), 'utf8')).toContain(
         "@import './touch.css' layer(basalt);",

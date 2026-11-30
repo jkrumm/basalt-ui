@@ -68,7 +68,6 @@ const KINDS: Kind[] = [
   { name: 'model-picker', open: 'click' },
   { name: 'tooltip', open: 'focus' },
   { name: 'tooltip-unbroken', open: 'focus' },
-  { name: 'preview-card', open: 'hover' },
   { name: 'info-hint', open: 'click' },
 ]
 

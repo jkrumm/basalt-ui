@@ -29,8 +29,8 @@ if (!existsSync(cli)) {
 // measures it against what that tree looked like before Tailwind joined the page:
 //
 // - `@font-face`. `fonts.css` is inlined with its relative `url(./files/…)` un-rebased (the bundle
-//   cannot resolve them), and its faces (the `wdth` Hubot cut, `Head Digits`) would redefine the
-//   families `styles.css` already loads, moving every head-face and digit measurement.
+//   cannot resolve them), and its faces (the `wdth` Hubot cut, `Head Digits`) would draw the head
+//   face and the digits, moving every measurement the fixture takes against the fallbacks.
 // - Tailwind's preflight, the top-level `@layer base { … }`. The app brings its own reset, and
 //   preflight's element defaults shift form-row geometry (VERIFIED: dropping only this block takes
 //   `forms-w46` from 3.6 px off-centre back to green).

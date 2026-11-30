@@ -77,9 +77,6 @@ const LINKS = (
       <a href="/issues/12">off</a>
     </span>
     <a href="https://elsewhere.example/issues/12">external</a>
-    <a href="/issues/12" data-preview-first-tap="">
-      first tap
-    </a>
     <input aria-label="field" />
   </nav>
 )
@@ -328,16 +325,6 @@ describe('usePeek: Escape', () => {
     await key('Escape', input as HTMLInputElement)
     expect(document.activeElement).not.toBe(input)
     expect(peekParam(router)).toBe('issue/12')
-  })
-})
-
-describe('usePeek: a card trigger', () => {
-  test('a link marked as a first touch tap is left to its card, the next click opens the peek', async () => {
-    await mount('/')
-    expect(await click('first tap')).toBe(true)
-    expect(peek?.open).toBeNull()
-    expect(await click('issue 12')).toBe(false)
-    expect(peek?.open).toEqual({ kind: 'issue', id: '12' })
   })
 })
 

@@ -1,5 +1,5 @@
 /**
- * `testing.kit` (quality-contract section 10): `renderApp` plus `settled` drive Dialog, Popover,
+ * `testing.kit` (quality-contract section 10): `settled` and the DOM shims drive Dialog, Popover,
  * Select, Menu, Tooltip and Tabs under `bun test`. The file runs in whichever DOM the process
  * registered: happy-dom in the plain run, jsdom in the child run `settled.kit.jsdom.test.ts` starts
  * with `tests/quality/ssr/bunfig.toml`. Each test is also a worked example of a rule `docs/testing.md`
@@ -12,9 +12,11 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test'
+import type { ReactElement } from 'react'
 
+import { BasaltProvider } from '../core/provider'
 import { Dialog, DialogContent, DialogTrigger } from '../ui/dialog'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
@@ -22,12 +24,14 @@ import { Select } from '../ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs'
 import { Tooltip } from '../ui/tooltip'
 import { installDomShims } from './dom-shims'
-import { cleanupApp, renderApp } from './render-app'
 import { settled } from './settled'
 import { SLOTS } from './slots'
 
 beforeAll(installDomShims)
-afterEach(cleanupApp)
+// RTL's own auto-cleanup no-ops under `bun test`, so it is explicit.
+afterEach(cleanup)
+
+const renderApp = (ui: ReactElement) => render(ui, { wrapper: BasaltProvider })
 
 const slot = (name: string): Element | null => document.querySelector(`[data-slot="${name}"]`)
 

@@ -128,7 +128,7 @@
   --ec-uiSelFg: var(--basalt-ink);
   --ec-focusBrd: var(--basalt-brand);
   --ec-sbThumbCol: color-mix(in srgb, var(--basalt-ink) 25%, transparent);
-  /* The app's scrollbar thumb mix (styles.css), written out: the static sheets do not declare its token. */
+  /* The app's scrollbar thumb mix (base.css), written out: the static sheets do not declare its token. */
   --ec-sbThumbHoverCol: color-mix(in srgb, var(--basalt-ink) 40%, transparent);
 
   --ec-tm-lineMarkerLabelCol: var(--basalt-ink);

@@ -79,7 +79,6 @@ export const SUBPATH_QUESTIONS: Record<string, string> = {
   'basalt-ui/ui/one-time-code': PRIMITIVE,
   'basalt-ui/ui/password-input': PRIMITIVE,
   'basalt-ui/ui/popover': PRIMITIVE,
-  'basalt-ui/ui/preview-card': PRIMITIVE,
   'basalt-ui/ui/progress': PRIMITIVE,
   'basalt-ui/ui/quick-picks': PRIMITIVE,
   'basalt-ui/ui/radio-group': PRIMITIVE,

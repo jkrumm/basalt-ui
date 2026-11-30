@@ -70,7 +70,6 @@ export const SLOTS = {
   'one-time-code': ['one-time-code'],
   'password-input': ['password-input'],
   popover: ['popover-trigger', 'popover-content'],
-  'preview-card': ['preview-card-trigger', 'preview-card-content'],
   progress: ['progress', 'ring'],
   'quick-picks': ['quick-picks'],
   'radio-group': ['radio-group', 'radio'],

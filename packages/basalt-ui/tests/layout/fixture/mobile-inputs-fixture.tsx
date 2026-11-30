@@ -1,7 +1,7 @@
 /**
  * The `mobile-inputs` fixture: the text controls of the kit on their own markup, each carrying a
  * `data-testid`, plus `probe-text-sm`, an element at the control size (`text-sm`) the controls read
- * on a fine pointer. `bare-*` are plain elements for the `styles.css` sheet.
+ * on a fine pointer.
  */
 import { createRoot } from 'react-dom/client'
 import { Button } from '../../../src/ui/button'

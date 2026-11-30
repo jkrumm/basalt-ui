@@ -22,7 +22,6 @@ type Cadence = number | ((query: AnyQuery) => number | false)
 export type Freshness =
   | 'static'
   | 'standard'
-  | { class: 'standard'; onFocus: true }
   | {
       class: 'ticker'
       /** Milliseconds after the previous result; a function returns `false` when idle. */
@@ -96,7 +95,7 @@ function planOf(freshness: Freshness): Plan {
       live: { class: 'static' },
     }
   }
-  if (freshness === 'standard' || freshness.class === 'standard') {
+  if (freshness === 'standard') {
     return {
       staleTime: STANDARD_STALE_MS,
       refetchInterval: false,

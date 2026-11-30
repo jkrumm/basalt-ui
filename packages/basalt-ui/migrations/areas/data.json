@@ -3,6 +3,27 @@
   "area": "data",
   "rows": [
     {
+      "id": "data-windowKey",
+      "since": "next",
+      "kind": "removed",
+      "from": "basalt-ui/data#windowKey",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "no consumer of the export; copy the recipe docs/recipes/window-key.md into the app. The recipe is shorter: call windowKey(window, stepMs, scope), not windowKey(window, { stepMs, scope }), and it does not reject a stepMs of zero or less",
+      "verify": "tsc: windowKey is not exported from basalt-ui/data"
+    },
+    {
+      "id": "data-freshness-standard-object",
+      "since": "next",
+      "kind": "removed",
+      "from": "onFocus: true",
+      "to": "'standard'",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "Freshness (basalt-ui/data) loses the object { class: 'standard', onFocus: true }: it was the string 'standard' spelled twice. A text match, so it also lists an unrelated onFocus and migrate --check cannot gate it",
+      "verify": "tsc: the object member does not compile"
+    },
+    {
       "id": "data-createQueryClient",
       "since": "3.0.0",
       "kind": "renamed",
@@ -13,14 +34,36 @@
       "note": "one verb: define declares, create builds an instance"
     },
     {
-      "id": "data-setFormatDefaults",
-      "since": "3.0.0",
-      "kind": "renamed",
-      "from": "basalt-ui/format#defineFormat",
-      "to": "setFormatDefaults from basalt-ui",
+      "id": "data-FormatDefaults",
+      "since": "next",
+      "kind": "removed",
+      "from": "basalt-ui#FormatDefaults",
+      "to": "BasaltIntlProps, the props of IntlScope",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "one verb: it writes a process-wide default and returns nothing, so it is `set`, beside resetFormatDefaults; `define` is for data",
+      "note": "the type of the removed setter's argument",
+      "verify": "tsc: FormatDefaults is not exported"
+    },
+    {
+      "id": "data-setFormatDefaults-root",
+      "since": "next",
+      "kind": "removed",
+      "from": "basalt-ui#setFormatDefaults",
+      "to": "BasaltProvider locale (charts), IntlScope locale and timeZone (useFormat)",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "no process-wide default is public. Charts read the locale on BasaltProvider and print dates in UTC; useFormat reads locale and timeZone from IntlScope, which BasaltProvider does not render yet; a call outside React takes createFormat",
+      "verify": "tsc: setFormatDefaults is not exported"
+    },
+    {
+      "id": "data-setFormatDefaults",
+      "since": "3.0.0",
+      "kind": "removed",
+      "from": "basalt-ui/format#defineFormat",
+      "to": "BasaltProvider locale (charts), IntlScope locale and timeZone (useFormat)",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "defineFormat set a process-wide default; no process-wide default is public. Charts read the locale on BasaltProvider and print dates in UTC; useFormat reads locale and timeZone from IntlScope, which BasaltProvider does not render yet; a call outside React takes createFormat",
       "verify": "tsc: defineFormat does not exist; basalt-ui/format is gone"
     },
     {

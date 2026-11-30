@@ -325,7 +325,7 @@ const SPACE_ANCHORS_BASE = {
   controlHeightCtl: 32,
   /** The DENSE control tier (`docs/waves/design-parity/SPEC.md` § 5, D6) — INTERNAL, no public export.
    * `BasaltDataTable`'s toolbar and `FilterSet` rows re-point the `ctl` tier's size vars at this
-   * (`styles.css`, `[data-basalt-dense]`) at FINE pointers only, so a search, its filter pills and the
+   * (`[data-basalt-dense]`) at FINE pointers only, so a search, its filter pills and the
    * actions share one row at 1440. A coarse pointer keeps `ctl` and the 44px hit overlay. Floored at
    * 24px in {@link deriveSpacing} (WCAG 2.5.8). */
   controlHeightDense: 28,

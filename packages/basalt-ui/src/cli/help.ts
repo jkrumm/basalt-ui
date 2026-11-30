@@ -119,8 +119,8 @@ export const USAGE =
   '  Negative values take the = form: --vibrancy=-2.\n' +
   '\n' +
   'fonts:css [--out <path>] [--check]\n' +
-  '  Emit the shipped --basalt-font-* stacks as plain CSS — the typeface half of the token layer,\n' +
-  '  otherwise reachable only by importing styles.css.\n\n' +
+  '  Emit the shipped --basalt-font-* stacks as plain CSS, for an app that changes them. The faces\n' +
+  '  are basalt-ui/fonts.css.\n\n' +
   'shot <route…> (--base <url> | --dist <dir>) --out <dir> [--states <list>]\n' +
   '  Render routes in Chromium (Playwright from YOUR project, a dev dependency) and write\n' +
   '  board.html, metrics.json and png/* — every anchor × light/dark × the manifest viewports ×\n' +

@@ -108,7 +108,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/migrate.md': 13_977, // + the order for a 2.x install (Issue 3756)
   'agent/skills/basalt-app/references/setup.md': 7_654, // the setup playbook: one heading per doctor step, the 2.x leftovers included (Issue 3756)
   'agent/skills/basalt-app/references/performance.md': 3_094,
-  'agent/skills/basalt-app/references/recipes.md': 6_545, // + the six chart-series recipes (Issue 3615)
+  'agent/skills/basalt-app/references/recipes.md': 6_655, // + the six chart-series recipes (Issue 3615); + window-key, the removed export as a recipe
   'agent/skills/basalt-app/references/testing.md': 2_176,
   'agent/skills/basalt-charts/references/advanced.md': 3_181, // y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300)
   'agent/skills/basalt-charts/references/custom-marks.md': 3_881, // + the custom series (Issue 3615)
@@ -228,12 +228,7 @@ export function checkCoverage(flags: readonly string[] = [], pkgRoot: string = P
 
   // ── Assertion 5: every real package.json exports key has a SURFACES entry ────
   for (const exportKey of pkgExports) {
-    if (
-      exportKey === '.' ||
-      exportKey === './styles.css' ||
-      exportKey === './package.json' ||
-      exportKey.startsWith('./configs/')
-    )
+    if (exportKey === '.' || exportKey === './package.json' || exportKey.startsWith('./configs/'))
       continue
     if (!Object.hasOwn(SURFACES, exportKey)) {
       failures.push(`package.json exports key '${exportKey}' has no matching SURFACES entry`)

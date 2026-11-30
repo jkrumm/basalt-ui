@@ -28,7 +28,7 @@ const ROLE_ORDER = ['series', 'overlay', 'reference'] as const
 /**
  * The pitch between dots-mode entries: 8px under the old 38, to pay for the 14px line key so the
  * four-entry legend still fits one row at 390px. `--basalt-hit-gap` caps each coarse-pointer hit area
- * at the entry plus 2px and this gap (`styles.css`), so neighbours never overlap; the trade is that
+ * at the entry plus 2px and this gap (`base.css`), so neighbours never overlap; the trade is that
  * a dots-mode hit target is 8 + 2 + 30 = 40px, not 44.
  */
 const DOTS_GAP = 30
@@ -106,7 +106,7 @@ function rowLayout(mode: LegendMode, concealed: boolean): CSSProperties {
 const dividerStyle: CSSProperties = { width: 1, alignSelf: 'stretch', background: CV.hairline }
 const buttonStyle: CSSProperties = {
   all: 'unset',
-  // `all: unset` would also drop styles.css's `position: relative` (an inline style outranks the
+  // `all: unset` would also drop base.css's `position: relative` (an inline style outranks the
   // layer), and the `[data-basalt-hit]::after` overlay would anchor to an ancestor — over the plot.
   position: 'relative',
   // No border, not even a transparent one: it makes the entry a nested surface to `shot detect` (its 8px

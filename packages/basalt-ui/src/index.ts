@@ -71,8 +71,6 @@ export type {
 } from './core/channel'
 export { useNow } from './core/use-now'
 export { createFormat, useFormat } from './core/format'
-export { setFormatDefaults } from './format/shared'
-export type { FormatDefaults } from './format/shared'
 export type { BasaltMessages, CalendarDate, Format, Msg } from './core/format'
 
 // The one augmentable seam: `declare module 'basalt-ui' { interface BasaltRegister { … } }` only

@@ -45,13 +45,8 @@ let defaults: FormatDefaults = {}
  * passes none. Merges: only DEFINED fields are applied, `undefined` leaves the earlier value.
  *
  * The default is ONE module-global per process (formatters are plain functions, not hooks), so it
- * is an app-wide setting, not a per-request one — a server rendering many locales passes `locale`
- * per call instead.
- *
- * @useWhen the app has one page locale or time zone and charts must print dates in it before any
- * component mounts (call it once at startup, beside `routerDefaults`).
- * @neverWhen only text in components needs the locale (use `useFormat` or `createFormat`, which
- * take it per call), or a server renders many locales.
+ * is an app-wide setting, not a per-request one. Internal: an app names the chart locale on
+ * `BasaltProvider` and the `useFormat` locale and zone on `IntlScope`.
  */
 export function setFormatDefaults(next: FormatDefaults = {}): void {
   const merged: FormatDefaults = {
