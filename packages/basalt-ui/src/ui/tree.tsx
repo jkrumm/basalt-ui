@@ -73,7 +73,7 @@ const INDENT = 12
 export const treeVariants = cva('flex h-full min-h-0 min-w-0 flex-col')
 
 const ROW = cva(
-  'group/row relative flex w-full min-w-0 cursor-default items-center gap-1.5 rounded-ctrl pe-1 text-sm text-foreground outline-none select-none hover:bg-(--basalt-surface-row-hover) focus-visible:focus-ring data-selected:bg-accent data-active:font-medium data-hidden:opacity-50 data-drop:bg-accent data-drop:ring-1 data-drop:ring-brand data-dragging:opacity-40',
+  'group/row relative flex w-full min-w-0 cursor-default items-center gap-1.5 rounded-ctrl pe-1 text-sm text-foreground outline-none select-none hover:bg-accent focus-visible:focus-ring data-selected:bg-selected data-active:font-medium data-hidden:opacity-50 data-drop:bg-selected data-drop:ring-1 data-drop:ring-brand data-dragging:opacity-40',
   { variants: { compact: { true: 'h-6', false: 'h-ctl' } }, defaultVariants: { compact: false } },
 )
 
@@ -313,7 +313,9 @@ const COLOR_INK: Record<TreeColor, string> = {
   warn: 'text-warn',
   bad: 'text-bad',
   info: 'text-info',
+  // oxlint-disable-next-line basalt/status-fill-as-text -- the ink of a glyph the reader colored, never text
   'chart-3': 'text-chart-3',
+  // oxlint-disable-next-line basalt/status-fill-as-text -- the ink of a glyph the reader colored, never text
   'chart-4': 'text-chart-4',
   neutral: 'text-muted-foreground',
 }
@@ -1082,7 +1084,7 @@ function glyphOf<T>(
   return expanded ? FolderOpenGlyph : FolderGlyph
 }
 
-const inkOf = (pref: TreePrefsState, id: string): string => {
+function inkOf(pref: TreePrefsState, id: string): string {
   const color = pref.colors[id]
   return color === undefined ? 'text-muted-foreground' : COLOR_INK[color]
 }
@@ -1162,7 +1164,6 @@ function TreeRow<T extends { id: string }>({
           aria-hidden="true"
           className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground"
           // A click on the chevron opens or closes and never makes the node active; the keyboard has the arrows.
-          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a pointer target inside a treeitem the arrows already open and close
           onClick={(event) => {
             if (!folder) return
             event.stopPropagation()
