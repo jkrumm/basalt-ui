@@ -11,7 +11,7 @@
  * then the Reference pages, the Kit (one page per capability) and the routed recipes, each folded
  * until opened. The Forms stop opens a section column: the controls in their states and the
  * route-backed account settings. Trial builds and test fixtures have no entry (apps/playground/src/AGENTS.md);
- * /kit/avatars, /kit/cells, /kit/linked-focus, /kit/day-matrix and /kit/marks have none either, to hold the 40-entry cap, and are reached by URL. /sign-in and /register
+ * /kit/avatars, /kit/cells, /kit/linked-focus, /kit/day-matrix, /kit/marks and /ref/dense-charts have none either, to hold the 40-entry cap, and are reached by URL. /sign-in and /register
  * are drawn outside the shell (`auth/stub.ts` lists them) and are linked from the landing page.
  * Settings is the shell's `settings` menu, not a nav item.
  */
