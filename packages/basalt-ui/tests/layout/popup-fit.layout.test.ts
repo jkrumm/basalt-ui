@@ -49,7 +49,15 @@ const POSITIONS = [
 ] as const
 
 type Open = 'click' | 'focus' | 'hover' | 'type'
-type Kind = { name: string; open: Open; sub?: string; minWidth?: number; gutter?: number }
+type Kind = {
+  name: string
+  open: Open
+  sub?: string
+  minWidth?: number
+  gutter?: number
+  /** The open popup of a part that is not a Base UI one, which carries no `data-side`. */
+  popup?: string
+}
 const KINDS: Kind[] = [
   { name: 'popover', open: 'click' },
   { name: 'appearance', open: 'click' },
@@ -68,7 +76,7 @@ const KINDS: Kind[] = [
   { name: 'model-picker', open: 'click' },
   { name: 'tooltip', open: 'focus' },
   { name: 'tooltip-unbroken', open: 'focus' },
-  { name: 'info-hint', open: 'click' },
+  { name: 'info-hint', open: 'click', popup: '[data-info-panel]:popover-open' },
 ]
 
 let documentPath = ''
@@ -122,7 +130,7 @@ async function openPopup(page: LayoutPage, kind: Kind, pos: string): Promise<voi
   else if (kind.open === 'hover') await page.raw.hover(TRIGGER)
   else await page.raw.click(TRIGGER)
   if (kind.open === 'type') await page.raw.keyboard.press('ArrowDown')
-  await page.raw.waitForSelector('[data-side]', { timeout: 4000 })
+  await page.raw.waitForSelector(kind.popup ?? '[data-side]', { timeout: 4000 })
   if (kind.sub !== undefined) {
     await page.raw.click(kind.sub)
     await page.raw.waitForFunction(
@@ -137,43 +145,48 @@ async function openPopup(page: LayoutPage, kind: Kind, pos: string): Promise<voi
 }
 
 /** What is wrong with every open popup: outside the window, a sideways scroll, a scroll past the window. */
-async function offenders(page: LayoutPage, gutter = 8): Promise<string[]> {
-  return page.raw.evaluate((gutter) => {
-    const problems: string[] = []
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-    // The positioner and the popup inside it both carry `data-side`: the popup is the inner one.
-    const popups = [...document.querySelectorAll<HTMLElement>('[data-side]')].filter(
-      (el) => (el.parentElement?.closest('[data-side]') ?? null) !== null,
-    )
-    if (popups.length === 0) problems.push('no popup is open')
-    for (const el of popups) {
-      const r = el.getBoundingClientRect()
-      const name = el.getAttribute('data-slot') ?? el.tagName.toLowerCase()
-      const box = `[${Math.round(r.left)}, ${Math.round(r.top)}, ${Math.round(r.right)}, ${Math.round(r.bottom)}] in ${vw}x${vh}`
-      if (r.left < -0.5 || r.right > vw + 0.5 || r.top < -0.5 || r.bottom > vh + 0.5)
-        problems.push(`${name} leaves the window ${box}`)
-      // The shared positioner keeps an 8 px gutter to every edge (core/popup-position).
-      else if (
-        r.left < gutter - 0.5 ||
-        r.right > vw - gutter + 0.5 ||
-        r.top < gutter - 0.5 ||
-        r.bottom > vh - gutter + 0.5
+async function offenders(page: LayoutPage, gutter = 8, popup?: string): Promise<string[]> {
+  return page.raw.evaluate(
+    ({ gutter, popup }) => {
+      const problems: string[] = []
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      // The positioner and the popup inside it both carry `data-side`: the popup is the inner one.
+      const popups = [...document.querySelectorAll<HTMLElement>(popup ?? '[data-side]')].filter(
+        (el) => popup !== null || (el.parentElement?.closest('[data-side]') ?? null) !== null,
       )
-        problems.push(`${name} is closer than ${gutter} px to the window edge ${box}`)
-      if (el.scrollWidth > el.clientWidth + 1)
-        problems.push(`${name} scrolls sideways (${el.scrollWidth} > ${el.clientWidth})`)
-    }
-    const doc = document.documentElement
-    if (doc.scrollWidth > vw) {
-      const wide = [...document.body.querySelectorAll<HTMLElement>('*')]
-        .filter((el) => el.getBoundingClientRect().right > vw + 0.5)
-        .slice(0, 3)
-        .map((el) => `${el.tagName.toLowerCase()}[${el.getAttribute('data-slot') ?? el.className}]`)
-      problems.push(`the page scrolls sideways (${doc.scrollWidth} > ${vw}): ${wide.join(', ')}`)
-    }
-    return problems
-  }, gutter)
+      if (popups.length === 0) problems.push('no popup is open')
+      for (const el of popups) {
+        const r = el.getBoundingClientRect()
+        const name = el.getAttribute('data-slot') ?? el.tagName.toLowerCase()
+        const box = `[${Math.round(r.left)}, ${Math.round(r.top)}, ${Math.round(r.right)}, ${Math.round(r.bottom)}] in ${vw}x${vh}`
+        if (r.left < -0.5 || r.right > vw + 0.5 || r.top < -0.5 || r.bottom > vh + 0.5)
+          problems.push(`${name} leaves the window ${box}`)
+        // The shared positioner keeps an 8 px gutter to every edge (core/popup-position).
+        else if (
+          r.left < gutter - 0.5 ||
+          r.right > vw - gutter + 0.5 ||
+          r.top < gutter - 0.5 ||
+          r.bottom > vh - gutter + 0.5
+        )
+          problems.push(`${name} is closer than ${gutter} px to the window edge ${box}`)
+        if (el.scrollWidth > el.clientWidth + 1)
+          problems.push(`${name} scrolls sideways (${el.scrollWidth} > ${el.clientWidth})`)
+      }
+      const doc = document.documentElement
+      if (doc.scrollWidth > vw) {
+        const wide = [...document.body.querySelectorAll<HTMLElement>('*')]
+          .filter((el) => el.getBoundingClientRect().right > vw + 0.5)
+          .slice(0, 3)
+          .map(
+            (el) => `${el.tagName.toLowerCase()}[${el.getAttribute('data-slot') ?? el.className}]`,
+          )
+        problems.push(`the page scrolls sideways (${doc.scrollWidth} > ${vw}): ${wide.join(', ')}`)
+      }
+      return problems
+    },
+    { gutter, popup: popup ?? null },
+  )
 }
 
 layout('every popup fits the window', () => {
@@ -186,7 +199,7 @@ layout('every popup fits the window', () => {
           for (const pos of POSITIONS) {
             try {
               await openPopup(page, kind, pos)
-              for (const problem of await offenders(page, kind.gutter))
+              for (const problem of await offenders(page, kind.gutter, kind.popup))
                 failures.push(`${pos}: ${problem}`)
             } catch (error) {
               failures.push(`${pos}: ${String(error)}`)
