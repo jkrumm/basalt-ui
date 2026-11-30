@@ -132,13 +132,21 @@ export const rows: readonly RowDef[] = [
     // 253000 -> 256500 (Issue 3649): 256336 B measured; rows, gallery and board cards, header cells and view tabs open a menu with the standard items.
     // 256500 -> 256700 (Issue 3754): 256501 B measured; the detail sheet's SheetContent draws typed header actions with Button.
     // 256700 -> 257300 (Issue 3745): 257214 B measured; the pager draws numbered pages, a page window and its `pageSizes`, and the detail sheet owns its leave guard.
-    ceiling: 257300,
+    // 257300 -> 257500 (Issue 3760): 257339 B measured; text sorts compare in the provider's locale.
+    ceiling: 257500,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 257300,
+      to: 257500,
+      consumer:
+        "plan row rc-locale (Issue 3760, the owner's note of 2026-11-30 that many apps need German, Spanish and Chinese): every figure, parser and sort follows the provider's locale",
+      repo: 'basalt-ui',
+    },
     {
       from: 256700,
       to: 257300,
