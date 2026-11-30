@@ -14,7 +14,8 @@
  *   so another library's `liveQuery` and a generated client's `api.runs.queryOptions()` pass.
  *
  * Syntactic and one file deep. Known limits: a `useQueries` list or options object held in a name
- * (`useQueries({ queries })`) is not followed; a definition re-exported through the app's own module
+ * (`useQueries({ queries })`) is not followed, nor is a list chained past its `map`
+ * (`ids.map(…).filter(Boolean)`) or built by `Array.from`; a definition re-exported through the app's own module
  * and called under that import is not read; a `queryClient.query({ queryKey, … })` literal in a
  * loader or a handler is not read; a key built by a same-file function is not followed.
  */
