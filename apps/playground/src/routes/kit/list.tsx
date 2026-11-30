@@ -35,12 +35,14 @@ const store = defineControls({
       .range({ presets: ['all', '30d', '90d'], fallback: 'all', custom: true })
       .labels({ all: 'Any day', '30d': 'Last 30 days', '90d': 'Last 90 days', custom: 'Between' }),
     layout: field.enum(['table', 'cards'], 'table').labels({ table: 'Table', cards: 'Cards' }),
-    look: field.enum(['reading', 'grid'], 'reading').labels({ reading: 'Reading', grid: 'Grid' }),
+    variant: field
+      .enum(['reading', 'grid'], 'reading')
+      .labels({ reading: 'Reading', grid: 'Grid' }),
     settings: field.boolean(false),
   },
 })
 
-const lookSlot = filterSlot([spec(store.field.look, 'Rows', { as: 'segmented' })])
+const variantSlot = filterSlot([spec(store.field.variant, 'Rows', { as: 'segmented' })])
 
 const c = col<Photo>()
 
@@ -114,7 +116,7 @@ function ListRoute(): ReactElement {
     data: rows,
     getRowId: (photo) => photo.id,
     mode: { kind: 'client' },
-    look: values.look,
+    variant: values.variant,
     cardsBelow: values.layout === 'cards' ? 'always' : 'regular',
   })
   const [, openSettings] = store.field.settings.use()
@@ -185,7 +187,7 @@ function ListRoute(): ReactElement {
       <DataTable table={t} />
       <Sheet state={store.field.settings}>
         <SheetContent title="View settings">
-          <ControlHome home="sheet">{lookSlot.render()}</ControlHome>
+          <ControlHome home="sheet">{variantSlot.render()}</ControlHome>
         </SheetContent>
       </Sheet>
     </Page>

@@ -216,9 +216,9 @@ function IssueTable({ phase }: { phase: Phase }): ReactElement {
     phase,
     now: FLOW_NOW,
     filters: [
-      { field: overview.field.project, match: (row, v) => row.project === v },
-      { field: overview.field.origin, match: (row, v) => row.origin === v },
-      { field: overview.field.state, match: (row, v) => row.state === v },
+      { state: overview.field.project, match: (row, v) => row.project === v },
+      { state: overview.field.origin, match: (row, v) => row.origin === v },
+      { state: overview.field.state, match: (row, v) => row.state === v },
     ],
     empty: { cause: 'No Issue matches this filter.' },
     detail: (row) => <IssueFacts issue={row} />,

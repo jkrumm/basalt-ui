@@ -202,7 +202,7 @@ const exemplar = defineControls({
       '2026-10': 'October',
       '2026-11': 'November',
     }),
-    look: field.enum(['reading', 'grid'] as const, 'reading').labels({
+    variant: field.enum(['reading', 'grid'] as const, 'reading').labels({
       reading: 'Reading',
       grid: 'Grid',
     }),
@@ -305,7 +305,7 @@ function BookingDetail({ row }: { row: Booking }): ReactElement {
 function Finances(): ReactElement {
   const [state] = exemplar.field.table.use()
   const [month] = exemplar.field.month.use()
-  const [look] = exemplar.field.look.use()
+  const [variant] = exemplar.field.variant.use()
   const [done, setDone] = useState('')
   const page = serve(state.request, month)
   // The endpoint's answer as a query, keyed by the request: a shot forces it loading, empty or failed.
@@ -318,7 +318,7 @@ function Finances(): ReactElement {
   const t = useDataTable({
     id: 'bookings',
     label: 'Bookings',
-    look,
+    variant,
     columns: [
       ...bookingColumns,
       book.actions([
@@ -378,7 +378,7 @@ function Large(): ReactElement {
   const t = useDataTable({
     id: 'entries',
     label: 'Entries',
-    look: 'grid',
+    variant: 'grid',
     rowNumbers: true,
     columns: entryColumns(async (row, next) => {
       setPicked((prev) => ({ ...prev, [row.id]: next }))
@@ -577,7 +577,7 @@ function TableRoute(): ReactElement {
     <Page area="table">
       <Section
         title="Bookings"
-        tabs={{ state: exemplar.field.look, label: 'Table look' }}
+        tabs={{ state: exemplar.field.variant, label: 'Table look' }}
         controls={filterSlot([spec(exemplar.field.month, 'Month')])}
       >
         <Finances />

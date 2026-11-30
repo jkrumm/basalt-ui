@@ -204,7 +204,7 @@ function DayMatrixRoute(): ReactElement {
     getRowId: (k) => k.id,
     mode: { kind: 'client' },
     state: store.field.table,
-    look: 'grid',
+    variant: 'grid',
     phone: 'cards',
     rowState: (k) => (k.status === 'open' ? undefined : 'muted'),
     selection: {
