@@ -1,0 +1,7 @@
+/*
+ * The `chart-frames` fixture's Tailwind v4 entry, compiled with preflight like `charts-click-focus.css`.
+ * `chart-frames.test.ts` compiles it into a temp directory.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@import '../../../src/css/typography.css';
+@source './chart-frames-fixture.tsx';

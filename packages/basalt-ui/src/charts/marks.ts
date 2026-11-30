@@ -161,13 +161,81 @@ export function linePaint<T, X extends ChartX>(plot: PlotContext<T, X>, color: s
   return keepsHue(plot) ? dimmedHuePaint(color) : dimmedPaint(color)
 }
 
-/** The rows a series' line and area are drawn through: all of them, or only the non-null ones. */
+/**
+ * The rows a series' line and area are drawn through: all of them, or only the non-null ones, reduced
+ * to {@link thinLine}'s envelope when the series has more than {@link LINE_ROWS_PER_PX} rows per pixel
+ * of the chart's width. The line's rows are its focus points too, so a hover lands on a drawn row and
+ * reads its own value; the focused datum is always kept, so a list linked by id still lands on it.
+ */
 export function drawnRows<T, X extends ChartX>(
   plot: PlotContext<T, X>,
   s: Pick<ChartSeries<T>, 'key' | 'gaps'>,
 ): PlotRow<T, X>[] {
   const rows = plot.rows(s.key)
-  return s.gaps === 'connect' ? rows.filter((r) => r.y !== null) : rows
+  const shown = s.gaps === 'connect' ? rows.filter((r) => r.y !== null) : rows
+  if (!isReduced(shown.length, plot.width)) return shown
+  const focused = plot.focused
+  return thinLine(
+    shown,
+    plot.width,
+    (r) => plot.xFraction(r.x) ?? Number.NaN,
+    (r) => focused !== null && r.datum === focused,
+  )
+}
+
+/** Rows per pixel of the chart's width beyond which a line draws {@link thinLine}'s envelope. */
+export const LINE_ROWS_PER_PX = 4
+
+/** Whether a line of `rows` rows on a chart `width` px wide draws its envelope. */
+export const isReduced = (rows: number, width: number): boolean =>
+  Math.floor(width) >= 1 && rows > Math.floor(width) * LINE_ROWS_PER_PX
+
+/**
+ * A line drawn at `width` px: each pixel column keeps its first and last row and the rows holding its
+ * lowest and highest `y`, so the silhouette, every extreme and the series' own first and last row
+ * survive while a 50,000-row series stops costing a scene point per row (the envelope of the engine's
+ * large-data guide). `at` is a row's x as a plot fraction (0..1), so an irregular series is bucketed
+ * by where it is drawn. A run of gaps keeps its first null, so the line still breaks there; a row
+ * `keep` names (the focused one) always stays. Order is preserved, and the result is pure in its
+ * inputs, so the server render and the first client render agree. Under {@link LINE_ROWS_PER_PX}
+ * rows per pixel, or for an unmeasured width, the rows come back unchanged.
+ */
+export function thinLine<R extends { y: number | null }>(
+  rows: readonly R[],
+  width: number,
+  at: (row: R) => number,
+  keep?: (row: R) => boolean,
+): R[] {
+  const buckets = Math.floor(width)
+  if (!isReduced(rows.length, width)) return rows.slice()
+  const kept = new Set<number>([0, rows.length - 1])
+  const columns = new Map<number, { first: number; last: number; low: number; high: number }>()
+  for (const [i, r] of rows.entries()) {
+    if (keep?.(r) === true) kept.add(i)
+    const position = at(r)
+    if (r.y === null || !Number.isFinite(r.y) || !Number.isFinite(position)) {
+      // The first null of a gap breaks the line; a row with no place on the plot stays as it is.
+      const before = rows[i - 1]
+      if (before === undefined || (before.y !== null && Number.isFinite(before.y))) kept.add(i)
+      continue
+    }
+    const column = Math.min(buckets - 1, Math.max(0, Math.floor(position * buckets)))
+    const b = columns.get(column)
+    if (b === undefined) {
+      columns.set(column, { first: i, last: i, low: i, high: i })
+      continue
+    }
+    b.last = i
+    if (r.y < (rows[b.low]?.y ?? r.y)) b.low = i
+    if (r.y > (rows[b.high]?.y ?? r.y)) b.high = i
+  }
+  for (const b of columns.values()) for (const i of [b.first, b.last, b.low, b.high]) kept.add(i)
+  return [...kept]
+    .toSorted((p, q) => p - q)
+    .flatMap((i) => {
+      const row = rows[i]
+      return row === undefined ? [] : [row]
+    })
 }
 
 /** What a `colorBy` line keeps of its opacity while a focus dims the rest: its gradient has no dimmed paint. */

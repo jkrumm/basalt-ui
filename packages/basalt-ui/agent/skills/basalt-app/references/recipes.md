@@ -35,6 +35,7 @@ A recipe is the shipped answer to a pattern basalt composes but does not export:
 - [saved-views](node_modules/basalt-ui/docs/recipes/saved-views.md): a table's search, filters, sort, columns, widths, row height and grouping are worth naming and coming back to
 - [export](node_modules/basalt-ui/docs/recipes/export.md): a table needs a CSV of its rows, because the table itself has no export
 - [shot-state](node_modules/basalt-ui/docs/recipes/shot-state.md): a page's empty, loading and error states must be scored by `basalt-ui shot`
+- [candlestick](node_modules/basalt-ui/docs/recipes/candlestick.md): a price's open, high, low and close per period, up and down periods told apart
 - [band](node_modules/basalt-ui/docs/recipes/band.md): a filled range between two values per datum (a spread, a percentile band, a bid to ask)
 - [end-marker](node_modules/basalt-ui/docs/recipes/end-marker.md): a ringed marker on the last point with its value written beside it
 - [forecast-segment](node_modules/basalt-ui/docs/recipes/forecast-segment.md): a measured series that runs on as a dashed forecast, with a labelled time band

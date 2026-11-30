@@ -108,9 +108,9 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/migrate.md': 13_990, // reach-guidance wording; + the order for a 2.x install (Issue 3756)
   'agent/skills/basalt-app/references/setup.md': 7_978, // the setup playbook: one heading per doctor step, the 2.x leftovers included (Issue 3756), the `check` script step (Issue 3883), the Translations step (Issue 3946)
   'agent/skills/basalt-app/references/performance.md': 4_271, // + the limits, each measured or stated (reach-guidance); + read every handle with useControl (Issue 3930)
-  'agent/skills/basalt-app/references/recipes.md': 7_654, // + localise-app (reach-i18n-labels); + six wiring recipes (reach-guidance); + the six chart-series recipes (Issue 3615); + window-key, the removed export as a recipe
+  'agent/skills/basalt-app/references/recipes.md': 7_802, // + localise-app (reach-i18n-labels); + six wiring recipes (reach-guidance); + the six chart-series recipes (Issue 3615); + window-key, the removed export as a recipe; + candlestick (Issue 3788)
   'agent/skills/basalt-app/references/testing.md': 3_558, // + the two test lanes and the kit by name (reach-guidance)
-  'agent/skills/basalt-charts/references/advanced.md': 3_187, // + useControl (Issue 3930); y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300)
+  'agent/skills/basalt-charts/references/advanced.md': 4_006, // + useControl (Issue 3930); y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300); dense data (Issue 3788)
   'agent/skills/basalt-charts/references/custom-marks.md': 3_881, // + the custom series (Issue 3615)
   'agent/skills/basalt-charts/references/linked-parts.md': 6_945, // + small marks (Issue 3614)
   'agent/skills/basalt-design/references/ai.md': 7_092,

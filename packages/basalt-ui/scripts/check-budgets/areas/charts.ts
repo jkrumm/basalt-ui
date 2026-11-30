@@ -104,7 +104,11 @@ export const rows: readonly RowDef[] = [
     // 149400 -> 149600 (Issue 3946): 149424 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 149600 -> 150200 (Issue 4032): +~580 B gz over master for the inside y labels' strike test and their caption
     // claims, the right axis' hover label (`core/right-pin`) and the pinned refLine spot.
-    ceiling: 150200,
+    // 150200 -> 162400 (Issue 3788, reach-canvas): +~12 KB gz over master. 8.4 KB is the engine's canvas painter, a lazy
+    // chunk loaded only when a chart takes the canvas path (this row sums every chunk); the rest is static: the loader
+    // and mark wrapper (`charts/canvas.ts`), the line envelope (`thinLine`), the token read (`core/resolved-tokens`), the
+    // tooltip note row and the engine's mark-state module, now a chunk the entry shares with the painter.
+    ceiling: 162400,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -167,6 +171,13 @@ export const raises: Raises = {
       to: 150200,
       consumer:
         'plan row reach-fix-chart-axes (Issue 4032): apps/playground/src/routes/kit/reach/{energy,floor-price,inbound-leads}.tsx, whose 0.40 labels hid the price line, whose right-axis hover label stood on the left and whose target bars grew stray stems',
+      repo: 'basalt-ui',
+    },
+    {
+      from: 150200,
+      to: 162400,
+      consumer:
+        'plan row reach-canvas (Issue 3788): apps/playground/src/routes/ref/dense-charts.tsx draws a 50,000-point price line (its envelope) and 5,000 dots linked to a table on the canvas path; SVG needs two frames a hover at 5,000 dots, the canvas one (tests/quality/frames/chart-frames.test.ts)',
       repo: 'basalt-ui',
     },
     {

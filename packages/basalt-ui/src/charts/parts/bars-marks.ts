@@ -269,10 +269,12 @@ export type BarMarksInput<D> = {
   opacityOf?: (d: D, key: string) => number | undefined
   /** In a visual slot, with the baseline on the plot: empty bins get a hover tick. */
   emptyTicks: boolean
+  /** Moves the bar bodies to another paint path (the canvas, `../canvas`); ticks stay where they are. */
+  bodies?: (mark: ChartMarks[number]) => ChartMarks[number]
 }
 
 export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D>): ChartMarks {
-  const { bars, layout, opacityOf, emptyTicks } = input
+  const { bars, layout, opacityOf, emptyTicks, bodies = (mark) => mark } = input
   const sharedColor = bars.some((b, i) => bars.findIndex((o) => o.color === b.color) !== i)
   const byKey = new Map(bars.map((b) => [b.key, b]))
   const visibleBars = plot.visible.filter((s) => byKey.has(s.key))
@@ -312,35 +314,39 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
   const base = visibleBars.find((s) => s.base !== undefined)?.base
   if (base !== undefined)
     return [
-      barY(rows, {
-        id: 'bars',
-        x: rowX,
-        y1: (row: PlotRow<D, ChartX>) => base(row.datum),
-        y2: 'y',
-        z: 'series',
-        fill,
-        states: [{ when: { focus: 'x' }, style: { fill: solid } }],
-      }),
+      bodies(
+        barY(rows, {
+          id: 'bars',
+          x: rowX,
+          y1: (row: PlotRow<D, ChartX>) => base(row.datum),
+          y2: 'y',
+          z: 'series',
+          fill,
+          states: [{ when: { focus: 'x' }, style: { fill: solid } }],
+        }),
+      ),
     ]
   // A stack stops at the plot's edge: a total past a bounded domain would overrun it.
   const drawn =
     layout === 'stacked' ? clampStacks(rows, order, plot.yDomain, plot.plotHeight) : rows
   return [
-    barY(drawn, {
-      id: 'bars',
-      x: rowX,
-      y: 'y',
-      z: 'series',
-      fill,
-      // Series of one color differ by shade alone: a surface hairline keeps stacked segments apart.
-      ...(sharedColor && layout !== 'grouped' && { stroke: CV.surface, strokeWidth: 1 }),
-      // The hovered x is its own highlight: the bar reads at full strength.
-      states: [{ when: { focus: 'x' }, style: { fill: solid } }],
-      layout:
-        layout === 'grouped'
-          ? group({ padding: 0.1 })
-          : stack({ order, ...(layout === 'normalized' && { offset: 'normalize' }) }),
-    }),
+    bodies(
+      barY(drawn, {
+        id: 'bars',
+        x: rowX,
+        y: 'y',
+        z: 'series',
+        fill,
+        // Series of one color differ by shade alone: a surface hairline keeps stacked segments apart.
+        ...(sharedColor && layout !== 'grouped' && { stroke: CV.surface, strokeWidth: 1 }),
+        // The hovered x is its own highlight: the bar reads at full strength.
+        states: [{ when: { focus: 'x' }, style: { fill: solid } }],
+        layout:
+          layout === 'grouped'
+            ? group({ padding: 0.1 })
+            : stack({ order, ...(layout === 'normalized' && { offset: 'normalize' }) }),
+      }),
+    ),
     ...(emptyTicks
       ? emptyBinTicks(rows, plot.focused)
       : zeroTicks(plot, rows, { fill, solid }, layout, order)),
