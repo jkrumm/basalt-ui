@@ -158,7 +158,7 @@ await expectShellInvariants(page, { states: ['expanded', 'collapsed', 'native'] 
 + import { quality } from 'basalt-ui/testing'      // axe via dynamic import of the optional peer @axe-core/playwright 4.14.x
 await quality.setScheme(page, 'dark')               // addInitScript writes the raw `basalt:scheme` value before load; asserts `data-theme`
 await quality.axe(page, { overlays: ['dialog'] })   // reducedMotion + animations-settled wait, wcag2a..22aa, serious/critical fail, `incomplete` count returned for the evidence file
-await quality.overflow(page); await quality.ringWalk(page); await quality.focusNotObscured(page); await quality.textSpacing(page)
+await quality.ringWalk(page); await quality.focusNotObscured(page); await quality.textSpacing(page); await quality.overflow(page) // overflow last: it resizes
 // consumer compiler opt-in (vite.config.ts): plugins: [react(), babel({ presets: [reactCompilerPreset()] }), basalt()]   // @rolldown/plugin-babel
 // recipe: after `vite build`, fail when no dist/assets chunk contains 'react.memo_cache_sentinel' (argo scripts/check-compiler.ts)
 ```
