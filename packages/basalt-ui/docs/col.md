@@ -35,7 +35,7 @@ col<T>(): Col<T>
     relativeTime<K extends KeysOf<T, string | number | Date>, const I extends string = K>(key: K, o?: (RelativeTimeOptions<T> & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     status<K extends KeysOf<T, string>, const O extends string, const I extends string = K>(key: K, o: CommonOptions & CellIconOption<T> & { options: readonly O[]; labels?: Readonly<Record<O, string>>; tone?: (value: O) => Tone; filter?: "multi"; lamp?: boolean; tint?: (value: O, row: T) => Tone | undefined; } & AgeOption<T> & IdOf<I>): KindColumn<T, NoInfer<I>, NoInfer<O>>
     delta<K extends KeysOf<T, number>, const I extends string = K>(key: K, o: CommonOptions & RangeFilterOptions & { polarity: Delta["polarity"]; unit?: string; currency?: string; } & IdOf<I>): KindColumn<T, NoInfer<I>>
-    meter<K extends KeysOf<T, number>, const I extends string = K>(key: K, o?: (CommonOptions & { max?: number | ((row: T) => number | null | undefined); segments?: readonly MeterSegment<T>[]; fraction?: boolean; filter?: "range"; } & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
+    meter<K extends KeysOf<T, number>, const I extends string = K>(key: K, o?: (MeterOptions<T> & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     progress<K extends KeysOf<T, number>, const I extends string = K>(key: K, o?: (CommonOptions & FooterOption & { tone?: (value: number, row: T) => Tone; filter?: "range"; } & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     boolean<K extends KeysOf<T, boolean>, const I extends string = K>(key: K, o?: (CommonOptions & CellIconOption<T> & { labels?: readonly [string, string]; filter?: "multi"; } & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     spark<const I extends string>(id: I, o: SparkOptions<T>): KindColumn<T, NoInfer<I>>
@@ -46,14 +46,23 @@ col<T>(): Col<T>
     codec<C extends readonly KindColumn<T, string, string>[]>(columns: C, o?: CodecOptions<ColumnKeysOf<C>> | undefined): TableSchema<ColumnKeysOf<C>>
 
   SparkOptions<T>:
+    // either compare + threshold + reference or form
     header?: string | ColumnHeader  // Header text, or a label with a second line and a tone
     priority?: Priority  // What survives a narrow tier: 1 always, 2 reduced and up, 3 full only
     card?: CardSlot  // First choice of card slot; the kind's own order follows
     headerIcon?: false | IconComponent  // The icon drawn before the header text (any component with the `IconComponent` shape), where header icons are on (the grid look, or `headerIcons: true`)
     help?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
-    label: string
-    render: (row: T, box: Box) => ReactNode
-    value?: (row: T) => number | null  // The line's total, drawn beside it: the column then sorts by it
+    sentence: (row: T) => string
+    value?: (row: T) => number | null  // The total, drawn beside the mark: the column then sorts by it
+    delta?: (row: T) => Delta | null  // The change beside the mark, with its polarity
+    format?: (value: number) => string  // How a point is written in a walked reading, default the compact number
+    cap?: number | ((row: T) => number | undefined)  // The highest value the mark scales to: one for the column, or one per row
+    form?: "line" | "area" | "ticks" | "bars" | "capsules"
+    points: (row: T) => readonly SparkPoint[] | (row: T) => readonly MiniBarPoint[]
+    compare?: (row: T) => readonly SparkPoint[]
+    threshold?: SparkThreshold
+    reference?: number | "mean" | { min: number; max: number; }  // A value, the `'mean'`, or a target range drawn behind every row's line
+    common?: Tone
 
   CellOptions<T, V, F, P, A>:
     value: (row: T) => V | null
@@ -88,9 +97,11 @@ col<T>(): Col<T>
 
 `Delta` import from `basalt-ui/cards`: `import type { Delta } from 'basalt-ui/cards'`.
 
+`MiniBarPoint`, `SparkPoint`, `SparkThreshold` import from `basalt-ui/charts`: `import type { MiniBarPoint, SparkPoint, SparkThreshold } from 'basalt-ui/charts'`.
+
 `Action`, `Aggregate`, `CardSlot`, `CellOptions`, `CodecOptions`, `ColumnHeader`, `ColumnKeysOf`, `DateRangeLike`, `KindColumn`, `Priority`, `TableRequest`, `TableSchema`, `Tone` import from `basalt-ui/table`: `import type { Action, Aggregate, CardSlot, CellOptions, CodecOptions, ColumnHeader, ColumnKeysOf, DateRangeLike, KindColumn, Priority, TableRequest, TableSchema, Tone } from 'basalt-ui/table'`.
 
-`Box`, `IconComponent`, `LinkHref` import from `basalt-ui`: `import type { Box, IconComponent, LinkHref } from 'basalt-ui'`.
+`IconComponent`, `LinkHref` import from `basalt-ui`: `import type { IconComponent, LinkHref } from 'basalt-ui'`.
 
 ## Example
 
