@@ -64,18 +64,38 @@ export const CORE_RULES: Readonly<Record<string, readonly [string, ...unknown[]]
 }
 
 /**
+ * True when a file of this install lints at `parts` or `app`, so `REACT_RULES` are the preset's to
+ * hold. A `bridge` or `site` install leaves them to oxlint's defaults and the app's own config. With
+ * no readable manifest the answer is yes.
+ */
+export function holdsReactRules(
+  manifest: { profile: string; roots?: Readonly<Record<string, string>> } | null,
+): boolean {
+  if (manifest === null) return true
+  const profiles = [manifest.profile, ...Object.values(manifest.roots ?? {})]
+  return profiles.some((profile) => (CORE_PROFILES as readonly string[]).includes(profile))
+}
+
+/**
  * The preset's whole rule list: the plugin's (`basalt/*`), shadcn's (`shadcn/*`) and `CORE_RULES`,
  * which oxlint also spells `eslint/<id>` (and `react-hooks/<id>` for a hooks rule). `doctor` check 11 refuses one set by hand in
  * `.oxlintrc.json`, and the waiver budget counts a reasoned waiver of one.
  */
-export function isManagedRuleId(id: string): boolean {
+export function isManagedRuleId(id: string, react = true): boolean {
   if (id.startsWith('basalt/') || id.startsWith('shadcn/')) return true
-  return Object.hasOwn(CORE_RULES, coreRuleName(id))
+  const name = coreRuleName(id)
+  if (!react && isReactRule(name)) return false
+  return Object.hasOwn(CORE_RULES, name)
 }
 
-/** An id as `CORE_RULES` keys it: no `eslint/` prefix, the hooks rule under `react/`. */
+const isReactRule = (name: string): boolean => (REACT_RULES as readonly string[]).includes(name)
+
+/**
+ * An id as `CORE_RULES` keys it: no `eslint/` prefix, and `react/` for `react-hooks/`, which oxlint
+ * accepts as an alias of every `react/` rule.
+ */
 const coreRuleName = (id: string): string =>
-  id.replace(/^eslint\//, '').replace(/^react-hooks\/(?=rules-of-hooks$)/, 'react/')
+  id.replace(/^eslint\//, '').replace(/^react-hooks\//, 'react/')
 const CORE_PROFILES: readonly PresetProfile[] = ['parts', 'app']
 const SHADCN_RULES = [...SHADCN_TOKEN_RULES, SHADCN_RESTYLE] as const
 
@@ -269,21 +289,21 @@ const ERROR_LEVELS: ReadonlySet<unknown> = new Set(['error', 'deny', 2])
 
 /**
  * True when a consumer config that sets `id` to `setting` changes what the preset holds: any
- * setting of a managed id. A `REACT_RULES` id at `error` is the one exception, since the app's own
- * config may already run it (create-vite writes `react/rules-of-hooks`) and `error` weakens nothing.
+ * setting of a managed id. A `REACT_RULES` id at a bare `error` is the one exception, since the
+ * app's own config may already run it (create-vite writes `react/rules-of-hooks`) and that weakens
+ * nothing. Options can narrow a rule, so `error` with options is a setting like any other.
  */
-export function isManagedRuleSetting(id: string, setting: unknown): boolean {
-  if (!isManagedRuleId(id)) return false
-  const name = coreRuleName(id)
-  const level: unknown = Array.isArray(setting) ? setting[0] : setting
-  return !((REACT_RULES as readonly string[]).includes(name) && ERROR_LEVELS.has(level))
+export function isManagedRuleSetting(id: string, setting: unknown, react = true): boolean {
+  if (!isManagedRuleId(id, react)) return false
+  const bare = Array.isArray(setting) && setting.length === 1 ? setting[0] : setting
+  return !(isReactRule(coreRuleName(id)) && ERROR_LEVELS.has(bare))
 }
 
 /** The ids a `rules` table sets that the preset holds (`isManagedRuleSetting`). */
-export function managedSettings(rules: unknown): string[] {
+export function managedSettings(rules: unknown, react = true): string[] {
   if (typeof rules !== 'object' || rules === null || Array.isArray(rules)) return []
   return Object.entries(rules).flatMap(([id, setting]) =>
-    isManagedRuleSetting(id, setting) ? [id] : [],
+    isManagedRuleSetting(id, setting, react) ? [id] : [],
   )
 }
 

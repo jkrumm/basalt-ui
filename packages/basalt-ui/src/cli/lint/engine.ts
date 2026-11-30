@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 
 import { checkTokens } from '../../lint/check-tokens'
-import { isManagedRuleId } from '../../lint/preset'
+import { holdsReactRules, isManagedRuleId } from '../../lint/preset'
 import { readManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import { findManifestAbove } from '../install-root'
@@ -153,9 +153,10 @@ export function runOxlint(
       throw new Error(`oxlint printed no JSON: ${(run.stderr || run.stdout).trim().slice(0, 200)}`)
     }
   })
+  const react = holdsReactRules(project.manifest)
   const findings = diagnostics.flatMap((d) => {
     const id = normalizeId(d.code)
-    if (d.severity !== 'error' && !isManagedRuleId(id) && d.code !== undefined) return []
+    if (d.severity !== 'error' && !isManagedRuleId(id, react) && d.code !== undefined) return []
     const help = d.help === undefined ? '' : ` ${d.help}`
     return [
       {
