@@ -114,11 +114,6 @@ describe('selection', () => {
 })
 
 describe('marks', () => {
-  test('CartesianChart.custom is the only way to build custom marks', () => {
-    const marks = CartesianChart.custom<Row>(() => [])
-    expect(marks.kind).toBe('custom-marks')
-  })
-
   test('custom marks see datums of visible series and the plot height', () => {
     let seen: { rows: number; height: number; keys: string[] } | undefined
     renderToString(
@@ -127,14 +122,14 @@ describe('marks', () => {
         data={rowsOf(5)}
         x={x}
         series={[v]}
-        marks={CartesianChart.custom<Row>((plot) => {
+        marks={(plot) => {
           seen = {
             rows: plot.rows('v').length,
             height: plot.plotHeight,
             keys: plot.visible.map((s) => s.key),
           }
           return []
-        })}
+        }}
       />,
     )
     expect(seen).toEqual({ rows: 5, height: expect.any(Number), keys: ['v'] })
@@ -187,7 +182,7 @@ describe('marks', () => {
         x={x}
         y={{ domain: [0, 10] }}
         series={[v]}
-        marks={CartesianChart.custom<Row>((plot) => {
+        marks={(plot) => {
           const first = rowsOf(5)[0]?.t ?? 0
           seen = {
             x0: plot.x(new Date(first)),
@@ -199,7 +194,7 @@ describe('marks', () => {
             height: plot.plotHeight,
           }
           return []
-        })}
+        }}
       />,
     )
     expect(seen?.x0).toBe(0)

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { LabelBox } from './chart-labels'
-import type { Series } from './contract'
+import type { CustomMarks, Series } from './contract'
 import { hostObstacles } from './label-obstacles'
 import { CartesianChart } from './parts/cartesian'
 
@@ -34,10 +34,10 @@ async function dotObstacles(
   spread: 'x' | 'y' | undefined,
 ): Promise<LabelBox[]> {
   const seen: LabelBox[][] = []
-  const marks = CartesianChart.custom<Row>(() => {
+  const marks: CustomMarks<Row> = () => {
     seen.push([...hostObstacles()])
     return []
-  })
+  }
   const series: DotSeries = {
     mark: 'dot',
     key: 'd',

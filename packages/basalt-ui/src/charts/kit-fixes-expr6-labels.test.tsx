@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { chartLabels } from './chart-labels'
 import { hostObstacles } from './label-obstacles'
 import { CartesianChart } from './parts/cartesian'
-import type { ChartPlot } from './contract'
+import type { ChartPlot, CustomMarks } from './contract'
 import { placeRefLabel } from './ref-label'
 
 let root: ReturnType<typeof createRoot> | undefined
@@ -59,7 +59,7 @@ describe('the drawn rule is an obstacle to place', () => {
       inside: ReturnType<typeof chartLabels.place>
       off: ReturnType<typeof chartLabels.place>
     }[] = []
-    const marks = CartesianChart.custom<number>((plot) => {
+    const marks: CustomMarks<number> = (plot) => {
       const frame = { width: plot.plotWidth, height: plot.plotHeight }
       const y = plot.y(50)
       seen.push({
@@ -76,7 +76,7 @@ describe('the drawn rule is an obstacle to place', () => {
         ),
       })
       return []
-    })
+    }
     const el = document.createElement('div')
     document.body.append(el)
     root = createRoot(el)

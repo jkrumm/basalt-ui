@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { chartLabels } from './chart-labels'
 import type { LabelBox } from './chart-labels'
-import type { CartesianChartProps, ChartPlot, Series } from './contract'
+import type { CartesianChartProps, ChartPlot, CustomMarks, Series } from './contract'
 import { compileCartesian } from './core/compile'
 import { CV } from './core/theme'
 import { hostObstacles } from './label-obstacles'
@@ -213,7 +213,7 @@ async function obstaclesOf(
   refLines: CartesianChartProps<Row>['refLines'],
 ): Promise<{ plot: ChartPlot<Row>; obstacles: readonly LabelBox[]; placed: number }> {
   let seen: { plot: ChartPlot<Row>; obstacles: readonly LabelBox[]; placed: number } | undefined
-  const marks = CartesianChart.custom<Row>((plot) => {
+  const marks: CustomMarks<Row> = (plot) => {
     const cx = plot.x('two') as number
     const { placed } = chartLabels.place(
       [{ key: 'tag', text: 'Tag', x: cx, y: plot.plotHeight / 2, spots: ['above'] }],
@@ -221,7 +221,7 @@ async function obstaclesOf(
     )
     seen = { plot, obstacles: [...hostObstacles()], placed: placed.length }
     return []
-  })
+  }
   const el = document.createElement('div')
   document.body.append(el)
   root = createRoot(el)

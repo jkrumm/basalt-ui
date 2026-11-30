@@ -27,13 +27,13 @@ its surface ring and `opacity` fades it.
 | `bar`    | `stack`, `opacity: (d) => number`, `values: true or (v, d) => text`, `valuesAt: 'segment'`, `highlight: (d) => boolean`, `paint` |
 | `dot`    | `r: (d) => number`, `spread`, `paint`                                                                                            |
 | `band`   | `low: (d) => number or null`, `high: (d) => number or null`, `curve` (no `y`)                                                    |
-| `custom` | `y`, `swatch: 'line', 'dot' or 'band'`, `draw: CartesianChart.draw(({ rows, ink, plot }) => marks)`                              |
+| `custom` | `y`, `swatch: 'line', 'dot' or 'band'`, `draw: ({ rows, ink, plot }) => marks`                                                   |
 
 A `band` fills the range between `low` and `high`: one legend key, one toggle, one tooltip row reading "low to high", and
 the y domain holds both edges. A `custom` series is a mark the page draws (a trend, stems, a forecast) that keeps its legend
 entry, toggle, color pair and a tooltip row from `y`: `draw` gets the series' rows with a value (it is not called while
-the series is hidden) and `ink(d?)`, its color already dimmed for the focus. `lint --stats` counts every
-`CartesianChart.draw`. `paint: (d) => Verdict | undefined` gives a dot or a bar a status tone per datum, and the legend
+the series is hidden) and `ink(d?)`, its color already dimmed for the focus. `lint --stats` records every
+custom series. `paint: (d) => Verdict | undefined` gives a dot or a bar a status tone per datum, and the legend
 names each state once; `undefined` keeps the series color, the quiet common state. Recipes: `band`, `trend-line`,
 `lollipop`, `threshold-recolor`, `forecast-segment`, `end-marker`.
 
@@ -72,20 +72,21 @@ The server render draws the ring and attaches no handler.
 
 ## Custom marks
 
-`CartesianChart.custom((plot) => marks)` is the only way to build the `marks` prop. The builder gets
+`marks={(plot) => marks}` is a plain function, so the datum is typed from `data` with no type argument
+(`lint --stats` records each use). It gets
 `plot.data`, `plot.rows(key)` (datums of a visible series), `plot.visible`, `plot.plotWidth` and
 `plot.plotHeight` (the plot area in px), `plot.x(value)` and `plot.y(value, axis?)` (a value's px
 from the plot's top-left on the axis' own scale: time, log or a band key's centre; `x` is `null` off
 the scale) and `plot.focused` (the datum `focus` holds, else `null`: dim the rest against it), and
-returns engine marks from the allowed `@tanstack/charts/*` subpaths. They draw after the series' own.
+returns engine marks. The common constructors (`lineY`, `areaY`, `dot`, `link`, `rect`, `text`) come
+from `basalt-ui/charts`, any other from its allowed `@tanstack/charts/*` subpath. They draw after the series' own.
 
 A word on one mark (the slowest, the spike, last night) is an engine `text` mark
-(`import { text } from '@tanstack/charts/text'`), allowed under `import-boundary` like every other
-mark here, placed by [`chartLabels`](chart-labels.md) in plot pixels so it clears the dots and the
+(`import { text } from 'basalt-ui/charts'`), placed by [`chartLabels`](chart-labels.md) in plot pixels so it clears the dots and the
 other labels. Draw each placed label at its datum with the placed `dx`/`dy`:
 
 ```tsx
-marks={CartesianChart.custom<Sender>((plot) => {
+marks={(plot) => {
   const r = BASALT.dotR + 1
   const dots = plot.rows('d').flatMap((s) => {
     const px = plot.x(s.perWeek)
@@ -107,7 +108,7 @@ marks={CartesianChart.custom<Sender>((plot) => {
       anchor: (l) => l.textAnchor,
     }),
   ]
-})}
+}}
 ```
 
 A label with no clear spot is dropped; name it in `summary`. A kind such as `Bars` takes no custom

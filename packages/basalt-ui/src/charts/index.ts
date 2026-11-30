@@ -1,11 +1,12 @@
 /**
  * `basalt-ui/charts` — the chart layer on TanStack Charts (`docs/v3/concepts/charts-cards-kanban.md`).
  * The rung (`CartesianChart`), the kinds (`Lines`, `Bars`, `Sparkline`,
- * `Heatmap`, `BandStrip`, `Waterfall`, `RangeNavigator`), the card (`ChartCard`), the shared cursor (`chartCursor`) and the geometry seam (`useChartFocus`, `chartLabels`). Engine marks for
- * `CartesianChart`'s `marks` are imported from the allowed `@tanstack/charts/*` subpaths directly;
- * tokens come from `basalt-ui/tokens`, formatters from the root `basalt-ui` entry. Nothing here re-exports
- * either, or the engine.
+ * `Heatmap`, `BandStrip`, `Waterfall`, `RangeNavigator`), the card (`ChartCard`), the shared cursor (`chartCursor`) and the geometry seam (`useChartFocus`, `chartLabels`). The mark
+ * constructors a `marks` function or a custom series needs are exported here; any other
+ * engine mark comes from its allowed `@tanstack/charts/*` subpath. Tokens come from
+ * `basalt-ui/tokens`, formatters from the root `basalt-ui` entry; neither is re-exported here.
  */
+export { areaY, dot, lineY, link, rect, text } from './engine-marks'
 export { CartesianChart } from './parts/cartesian'
 export { Lines, type LinesProps, type LineSeries } from './parts/lines'
 export { Bars, type BarsProps, type BarsSeries } from './parts/bars'

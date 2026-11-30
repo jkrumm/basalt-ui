@@ -108,7 +108,7 @@ function Machines({
               },
             ]
       }
-      marks={CartesianChart.custom<Sample>((plot) => {
+      marks={(plot) => {
         const ends = new Map<Machine, { at: number; v: number }>()
         for (const id of named.keys()) {
           const last = plot.rows(id).findLast((s) => s.read[id] !== null)
@@ -139,7 +139,7 @@ function Machines({
             fontSize: BASALT.text.micro,
           }),
         ]
-      })}
+      }}
     />
   )
 }
@@ -254,7 +254,7 @@ function Wind({ data }: { data: Hour[] }) {
           label: 'Offshore',
         },
       ]}
-      marks={CartesianChart.custom<Hour>((plot) => {
+      marks={(plot) => {
         const end = plot.data.at(-9)
         const endX = end === undefined ? null : plot.x(new Date(end.at))
         if (end === undefined || endX === null) return []
@@ -280,7 +280,7 @@ function Wind({ data }: { data: Hour[] }) {
             fontSize: BASALT.text.micro,
           }),
         ]
-      })}
+      }}
     />
   )
 }

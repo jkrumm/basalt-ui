@@ -198,10 +198,10 @@ describe('rendered', () => {
       x={{ value: x }}
       series={[{ mark: 'line', key: 'a', label: 'A', color: COLOR, y: (d) => d.v }]}
       height={height}
-      marks={CartesianChart.custom<Row>((p) => {
+      marks={(p) => {
         onMarks(p)
         return []
-      })}
+      }}
     />
   )
   async function mount(node: React.ReactNode): Promise<void> {
