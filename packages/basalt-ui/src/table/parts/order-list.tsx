@@ -183,7 +183,7 @@ export function OrderList({
               data-slot="table-order-row"
               data-dragging={held ? '' : undefined}
               style={held ? { transform: `translateY(${offset}px)` } : undefined}
-              className="relative flex min-h-8 cursor-grab items-center gap-2 rounded-ctrl pe-2 select-none hover:bg-accent data-dragging:z-10 data-dragging:cursor-grabbing data-dragging:bg-popover data-dragging:shadow-overlay pointer-coarse:min-h-11"
+              className="relative flex min-h-8 cursor-grab items-center gap-2 rounded-ctrl pe-2 select-none hover:bg-accent data-dragging:z-1 data-dragging:cursor-grabbing data-dragging:bg-popover data-dragging:shadow-overlay pointer-coarse:min-h-11"
               onPointerDown={(event) => start(event, value)}
               onPointerMove={follow}
               onPointerUp={(event) => end(event, false)}

@@ -197,6 +197,8 @@ describe('forms', () => {
     'template-interpolation': 'cva variant',
     'fixed-width': 'Parent-owned width',
     'track-length': 'minmax(0,1fr)',
+    'raw-layer': 'z-overlay',
+    'surface-as-text': 'text-muted-foreground',
     'side-stripe': 'tone of the whole border',
     'space-between': 'gap-',
     margin: 'gap-',
@@ -217,7 +219,7 @@ describe('forms', () => {
     entry.forms.map((form) => ({ id, form })),
   )
 
-  it('is thirty-three enabled forms in nine ids, plus the padding form', () => {
+  it('is thirty-five enabled forms in nine ids, plus the padding form', () => {
     expect(Object.keys(CLASS_RULES)).toEqual([
       'viewport-keyed',
       'dark-fork',
@@ -229,8 +231,8 @@ describe('forms', () => {
       'motion-off-scale',
       'logical-properties',
     ])
-    expect(all.filter(({ form }) => isEnabled(form))).toHaveLength(33)
-    expect(all).toHaveLength(34)
+    expect(all.filter(({ form }) => isEnabled(form))).toHaveLength(35)
+    expect(all).toHaveLength(36)
   })
 
   it('runs viewport-keyed, dark-fork, fixed-color and status-fill-as-text from bridge up', () => {
@@ -277,6 +279,25 @@ describe('forms', () => {
       expect(messages.length).toBeGreaterThan(0)
       for (const { message } of messages) expect(message).toContain(FIX_TOKEN[form.id] as string)
     }
+  })
+
+  // Not a fixture line: an arbitrary class also fires app-color-arbitrary, one finding per line.
+  it('reads a surface variable as text too, and leaves an ink variable alone', () => {
+    const form = CLASS_RULES['tw-off-law'].forms.find(({ id }) => id === 'surface-as-text')
+    const reads = (utility: string): boolean => form?.pattern?.test(utility) === true
+    expect(reads('text-(--basalt-card)')).toBe(true)
+    expect(reads('text-[var(--basalt-canvas)]')).toBe(true)
+    expect(reads('text-(--basalt-ink-muted)')).toBe(false)
+  })
+
+  // Direct, like the surface variable above: one utility per assertion.
+  it('reads a raw layer written as an arbitrary property', () => {
+    const form = CLASS_RULES['tw-off-law'].forms.find(({ id }) => id === 'raw-layer')
+    const reads = (utility: string): boolean => form?.pattern?.test(utility) === true
+    expect(reads('[z-index:50]')).toBe(true)
+    expect(reads('hover:[z-index:-999]!')).toBe(true)
+    expect(reads('[z-index:3]')).toBe(false)
+    expect(reads('[z-index:var(--basalt-z-bar)]')).toBe(false)
   })
 
   it('carries the padding form with enabled false and a reason naming F5P', () => {

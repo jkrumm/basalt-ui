@@ -10,7 +10,8 @@
  * descriptionless disables.
  */
 
-import { bridgeEntries } from '../../tokens/table'
+import { PART_VARS } from '../../tokens/part-vars'
+import { bridgeEntries, LAYERS } from '../../tokens/table'
 import { zoneAFillOnly } from '../generated/zone-a'
 
 // Every CSS length unit except `%`, which stays legal.
@@ -45,9 +46,18 @@ const FILL_ONLY_ROLE = `var\\(\\s*${TOKEN_PREFIX}(?:${zoneAFillOnly.join('|')}|[
 // The class rule `fixed-width`: above 384px or from 25rem (`w-[385px]`, `w-[25rem]`).
 export const FIXED_WIDTH = `(?<![\\w.])(?:(?:38[5-9]|39\\d|[4-9]\\d{2}|\\d{4,})(?:\\.\\d+)?px|(?:2[5-9]|[3-9]\\d|\\d{3,})(?:\\.\\d+)?rem)(?![\\w%])`
 
-// The class rules' spacing set: padding, margin, gap, the inset and its four sides, the type size.
+// The class rules' spacing set: padding, margin, gap, the inset and its four sides.
 export const SPACING_PROPERTIES =
-  '/^(?:scroll-)?(?:padding|margin)(?:-[a-z]+)*$|^(?:grid-)?(?:row-|column-)?gap$|^inset(?:-[a-z]+)*$|^(?:top|right|bottom|left)$|^font(?:-size)?$/'
+  '/^(?:scroll-)?(?:padding|margin)(?:-[a-z]+)*$|^(?:grid-)?(?:row-|column-)?gap$|^inset(?:-[a-z]+)*$|^(?:top|right|bottom|left)$/'
+export const FONT_SIZE_PROPERTIES = '/^font(?:-size)?$/'
+// The one `calc()` spacing takes: the unit times a ladder step (integers, and halves below four),
+// the same ladder the spacing classes read (`p-4` is `calc(var(--basalt-space) * 4)`).
+const LADDER_STEP = '(?:\\d+|(?:[0-3])?\\.5)'
+const OFF_LADDER_CALC = `calc\\((?!\\s*var\\(--basalt-space\\)\\s*\\*\\s*-?${LADDER_STEP}\\s*\\))`
+// A layer number above 3 (or below -3): 0 to 3 is local order inside one part.
+export const LAYER_PROPERTIES = '/^z-index$/'
+const RAW_LAYER = '^\\s*[+-]?0*(?:[4-9]|[1-9]\\d+)\\s*$'
+const LAYER_NAMES = LAYERS.map(([name]) => `--basalt-z-${name}`).join(', ')
 export const SHAPE_PROPERTIES =
   '/^(?:border(?:-[a-z]+)*-radius|box-shadow|line-height|letter-spacing)$/'
 export const DECORATION_PROPERTIES =
@@ -71,6 +81,13 @@ const THEME_NAMES = bridgeEntries()
   .map((entry) => entry.tw)
   .filter((name) => /^--(?:color|radius|font)-/.test(name))
 const THEME_PROPERTY = `/^(?:${THEME_NAMES.join('|')})$/`
+
+/**
+ * Every `--basalt-*` name an app may not declare: all but a part's own inputs (`PART_VARS`) and the
+ * spacing unit, the one scale an app retunes by declaring it.
+ */
+const APP_DECLARED = [...PART_VARS.map((n) => n.slice('--basalt-'.length)), 'space']
+const TOKEN_PROPERTY = `/^--basalt-(?!(?:${APP_DECLARED.join('|')})$)/`
 
 /**
  * One property group of the value list: the properties, the values banned on them, the fix.
@@ -105,11 +122,21 @@ const DECORATION_LEAD =
  */
 const VALUE_GROUPS: readonly ValueGroup[] = [
   {
-    // raw lengths and calc() on spacing and the type size (D0: tokens, 0, auto, %)
+    // raw lengths and any other calc() on spacing (D0: tokens, 0, auto, %)
     properties: SPACING_PROPERTIES,
-    values: [`/${RAW_LENGTH}/i`, '/\\bcalc\\(/i'],
+    values: [`/${RAW_LENGTH}/i`, `/${OFF_LADDER_CALC}/i`],
     clause:
-      'padding, margin, gap and inset (top, right, bottom, left) take a --basalt-rhythm-* token (--basalt-rhythm-1 to -3), 0, auto or %, and font size a --basalt-text-* token, never a raw length or calc()',
+      'padding, margin, gap and inset (top, right, bottom, left) take calc(var(--basalt-space) * n), n a ladder step (integers, and halves below 4: p-4 is calc(var(--basalt-space) * 4)), a --basalt-rhythm-* token in prose, 0, auto or %, never a raw length or another calc()',
+  },
+  {
+    properties: FONT_SIZE_PROPERTIES,
+    values: [`/${RAW_LENGTH}/i`, '/\\bcalc\\(/i'],
+    clause: 'font size takes a --basalt-text-* token, never a raw length or calc()',
+  },
+  {
+    properties: LAYER_PROPERTIES,
+    values: [`/${RAW_LAYER}/`],
+    clause: `z-index takes a layer, var() of one of ${LAYER_NAMES}, or 0 to 3 for the order inside one part, never a layer number`,
   },
   {
     properties: DECORATION_PROPERTIES,
@@ -264,7 +291,7 @@ export const STYLELINT_RULES = {
     },
   ],
   'property-disallowed-list': [
-    ['/^--basalt-/', THEME_PROPERTY],
+    [TOKEN_PROPERTY, THEME_PROPERTY],
     {
       message:
         'Never declare `%s`: a `--basalt-*` token is derived from the palette config, and a `--color-*`, `--radius-*` or `--font-*` theme name maps it, so neither is authored. Read it with `var()`, or retune `basalt()` options.',

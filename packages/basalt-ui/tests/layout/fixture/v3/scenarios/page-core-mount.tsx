@@ -63,7 +63,7 @@ function Table(): ReactElement {
     <table data-testid="table" className="w-full text-sm">
       <thead
         data-testid="thead"
-        className="sticky top-(--page-sticky-top) bg-background text-left text-muted-foreground"
+        className="sticky top-(--basalt-page-sticky-top) bg-background text-left text-muted-foreground"
       >
         <tr>
           <th className="h-8 px-2">Run</th>

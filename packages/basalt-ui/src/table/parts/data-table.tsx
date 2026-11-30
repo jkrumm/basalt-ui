@@ -203,10 +203,10 @@ function Columns<T>({ model }: { model: TableModel<T> }): ReactElement {
 
 function scrollportStyle(height: DataTableProps<unknown>['height']): CSSProperties | undefined {
   if (typeof height === 'object') {
-    // The head row at the app's row height (`--table-app-row-h`, which a view's row height never moves)
+    // The head row at the app's row height (`--basalt-table-app-row-h`, which a view's row height never moves)
     // plus `maxRows` body rows at the scroller's, which a view's `data-density` sets.
     return {
-      maxHeight: `calc(var(--table-app-row-h, var(--basalt-row-h)) + ${height.maxRows} * var(--table-row-h, var(--basalt-row-h)))`,
+      maxHeight: `calc(var(--basalt-table-app-row-h, var(--basalt-row-h)) + ${height.maxRows} * var(--basalt-table-row-h, var(--basalt-row-h)))`,
     }
   }
   return undefined

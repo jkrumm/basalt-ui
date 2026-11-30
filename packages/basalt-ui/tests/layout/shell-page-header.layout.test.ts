@@ -63,27 +63,29 @@ layout('the phone header keeps the title readable', () => {
 
 layout('a title-only PageBar in a shell draws no band', () => {
   for (const viewport of [DESKTOP_1800, PHONE]) {
-    test(`${viewport.name}: 0 px of band, one h1, --page-bar-h reads 0`, async () => {
+    test(`${viewport.name}: 0 px of band, one h1, --basalt-page-bar-h reads 0`, async () => {
       const page = await openFixture(specOf({ title: 'Orders' }), viewport)
       await page.raw.waitForSelector(slot('section'))
       await page.settle()
       const m = await page.raw.evaluate(() => {
         const band = document.querySelector<HTMLElement>('[data-slot="page-bar"]')
         const main = document.querySelector<HTMLElement>('main') ?? document.body
-        const raw = getComputedStyle(document.documentElement).getPropertyValue('--page-bar-h')
+        const raw = getComputedStyle(document.documentElement).getPropertyValue(
+          '--basalt-page-bar-h',
+        )
         const owner = [...document.querySelectorAll<HTMLElement>('*')].find(
-          (el) => el.style.getPropertyValue('--page-bar-h') !== '',
+          (el) => el.style.getPropertyValue('--basalt-page-bar-h') !== '',
         )
         return {
           bandHeight: band === null ? 0 : band.getBoundingClientRect().height,
           h1: main.querySelectorAll('h1').length,
           raw: raw.trim(),
-          inline: owner?.style.getPropertyValue('--page-bar-h') ?? '',
+          inline: owner?.style.getPropertyValue('--basalt-page-bar-h') ?? '',
         }
       })
       expect(m.bandHeight, 'no band element has height').toBe(0)
       expect(m.h1, 'the title stays as one h1').toBe(1)
-      expect(parseFloat(m.inline || m.raw || '0'), '--page-bar-h reads 0').toBe(0)
+      expect(parseFloat(m.inline || m.raw || '0'), '--basalt-page-bar-h reads 0').toBe(0)
     })
   }
 

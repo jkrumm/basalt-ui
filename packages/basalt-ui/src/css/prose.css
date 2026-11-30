@@ -22,7 +22,7 @@
   :where(.basalt-prose h2) {
     font-size: 1.625rem;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--basalt-tracking-head);
   }
   :where(.basalt-prose h3) {
     font-size: 1.3125rem;

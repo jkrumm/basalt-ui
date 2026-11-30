@@ -397,12 +397,12 @@ function SheetFrame({
           {!modeless && (
             <BaseDrawer.Backdrop
               forceRender
-              className="fixed inset-0 z-50 bg-scrim transition-opacity duration-slow data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none"
+              className="fixed inset-0 z-overlay bg-scrim transition-opacity duration-slow data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none"
             />
           )}
           <BaseDrawer.Viewport
             className={cn(
-              'fixed inset-0 z-50 flex overflow-hidden data-ending-style:pointer-events-none',
+              'fixed inset-0 z-overlay flex overflow-hidden data-ending-style:pointer-events-none',
               // A drawer that leaves the page live lets the taps outside its popup through.
               modeless && 'pointer-events-none',
             )}

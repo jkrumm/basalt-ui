@@ -153,7 +153,7 @@ describe('Peek presentations', () => {
     expect(presentationStore('issue').get()).toBe('drawer')
     unmount()
     // closing gives the room back
-    expect(surface.style.getPropertyValue('--shell-drawer-h')).toBe('')
+    expect(surface.style.getPropertyValue('--basalt-shell-drawer-h')).toBe('')
   })
 
   test('a drawer is as tall as its handle was dragged to, and Enter puts it back', () => {

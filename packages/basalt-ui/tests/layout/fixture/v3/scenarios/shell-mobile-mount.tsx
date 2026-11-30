@@ -117,8 +117,8 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
   const phoneNav = spec.phoneNav ?? 'tabs'
   if (phoneNav === 'default') html.removeAttribute('data-phone-nav')
   else html.setAttribute('data-phone-nav', phoneNav)
-  if (spec.safeBottom === undefined) html.style.removeProperty('--shell-safe-bottom')
-  else html.style.setProperty('--shell-safe-bottom', `${spec.safeBottom}px`)
+  if (spec.safeBottom === undefined) html.style.removeProperty('--basalt-shell-safe-bottom')
+  else html.style.setProperty('--basalt-shell-safe-bottom', `${spec.safeBottom}px`)
   const step = densityStep(spec.density)
   if (step === undefined) delete document.documentElement.dataset['density']
   else document.documentElement.dataset['density'] = step

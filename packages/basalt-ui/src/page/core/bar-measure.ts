@@ -1,5 +1,5 @@
 /**
- * Band measure: publishes the page bar's measured height as `--page-bar-h` (docs/v3/concepts/
+ * Band measure: publishes the page bar's measured height as `--basalt-page-bar-h` (docs/v3/concepts/
  * shell-nav-router.md section 4, "Band"; spike S1). Headless: no React, only the DOM a caller hands
  * in. The React side is a callback ref plus a layout effect, so the first publish lands before the
  * first paint:
@@ -19,7 +19,7 @@
  *   the band. Later height changes never yank a reader who has scrolled away.
  */
 
-export const PAGE_BAR_HEIGHT_VAR = '--page-bar-h'
+export const PAGE_BAR_HEIGHT_VAR = '--basalt-page-bar-h'
 
 /** Where the property is written: `Page`'s element, or the shell root for the aside mirror. */
 export type BarMeasureTarget = HTMLElement

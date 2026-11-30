@@ -781,6 +781,46 @@
       "profiles": ["parts", "app"],
       "verify": "tsc: a Sparkline without sentence does not compile",
       "note": "write what the line shows in one sentence (\"Success rate 99.1%, below the objective in 7 of 24 hours\"), not the title again; MiniBars takes the same prop"
+    },
+    {
+      "id": "charts-var-chart-legend-inset",
+      "kind": "renamed",
+      "from": "--chart-legend-inset",
+      "to": "--basalt-chart-legend-inset",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "charts-var-spark-now",
+      "kind": "renamed",
+      "from": "--spark-now",
+      "to": "--basalt-spark-now",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "charts-var-bc-guide-halo",
+      "kind": "renamed",
+      "from": "--bc-guide-halo",
+      "to": "--basalt-chart-guide-halo",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "charts-var-bc-legend-row-gap",
+      "kind": "renamed",
+      "from": "--bc-legend-row-gap",
+      "to": "--basalt-chart-legend-row-gap",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
     }
   ],
   "tokens": {

@@ -340,11 +340,11 @@ export function FrameHeadBand({
   const actions = given.filter((action): action is HeadAction => action !== undefined)
   useActionAssertions(title, actions)
   const hasTools = controls !== undefined
-  const z = raised ? 'z-20' : 'z-10'
+  const z = raised ? 'z-2' : 'z-1'
   return (
     <div
       data-slot="card-band"
-      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-(--card-edge) pt-3 pb-2"
+      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 px-(--basalt-card-edge) pt-3 pb-2"
     >
       {Icon !== undefined && (
         <span aria-hidden="true" data-slot="icon-tile" className={ICON_TILE}>

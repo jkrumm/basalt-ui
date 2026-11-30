@@ -14,7 +14,7 @@ import type { OverlayPresent } from './overlay-presenter'
 
 /**
  * The `DialogContent` cva table: a centered panel on the popup surface, always above the page
- * (`z-50` is on the viewport that holds it). `size` sets the width; the height follows the content
+ * (`z-overlay` is on the viewport that holds it). `size` sets the width; the height follows the content
  * and scrolls past the viewport. `wide` (64 rem) holds a wide form or a document viewer; `split` is
  * the wizard panel: 68.75 rem by 43.75 rem, no padding, its panes fill it. Every size is capped by
  * the viewport.
@@ -61,16 +61,16 @@ export const dialogParts = [
 ] as const
 
 const BACKDROP_BASE =
-  'fixed inset-0 z-50 transition-opacity duration-fast data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none'
+  'fixed inset-0 z-overlay transition-opacity duration-fast data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none'
 /** A `Dialog` leaves the page readable behind it: the canvas at half strength. */
 const WASH = `${BACKDROP_BASE} bg-scrim-wash`
 /** An `AlertDialog` asks for an answer: the strong scrim. */
 const SCRIM = `${BACKDROP_BASE} bg-scrim`
 const VIEWPORT =
-  'fixed inset-0 z-50 grid place-items-center overflow-hidden p-4 data-ending-style:pointer-events-none'
+  'fixed inset-0 z-overlay grid place-items-center overflow-hidden p-4 data-ending-style:pointer-events-none'
 /** The phone's form: the panel rises from the bottom edge, nearly the full height. */
 const SHEET_VIEWPORT =
-  'fixed inset-0 z-50 flex items-end overflow-hidden data-ending-style:pointer-events-none'
+  'fixed inset-0 z-overlay flex items-end overflow-hidden data-ending-style:pointer-events-none'
 const SHEET_POPUP =
   'relative flex h-[calc(100dvh-env(safe-area-inset-top)-0.5rem)] w-full max-w-none flex-col gap-4 overflow-y-auto rounded-t-card bg-popover p-4 pr-[calc(1rem+env(safe-area-inset-right))] pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] text-foreground shadow-overlay outline-none transition-transform duration-slow ease-standard data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none'
 

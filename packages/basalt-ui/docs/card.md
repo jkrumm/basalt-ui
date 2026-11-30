@@ -25,8 +25,8 @@ Card({ flush, className, render, ref, ...props }: CardProps): ReactElement
 ### `Inset`
 
 A recessed region of a flush card: one surface step down, inside the card's gutter
-(`--card-gutter`, 4 px), with the concentric inset radius, so the shell shows as a frame around
-it. Its content still starts on the shared left edge (`--card-edge`) the bands use. The last
+(`--basalt-card-gutter`, 4 px), with the concentric inset radius, so the shell shows as a frame around
+it. Its content still starts on the shared left edge (`--basalt-card-edge`) the bands use. The last
 inset of a card keeps the gutter below it too.
 
 ```ts

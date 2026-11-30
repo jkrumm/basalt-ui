@@ -67,7 +67,7 @@ function GalleryCard<T>({
               )}
             </div>
             {selection !== undefined && (
-              <span className="relative z-10 inline-flex shrink-0">
+              <span className="relative z-1 inline-flex shrink-0">
                 <CardTick selection={selection} id={row.id} title={face.title} />
               </span>
             )}

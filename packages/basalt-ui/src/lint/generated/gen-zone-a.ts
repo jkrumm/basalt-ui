@@ -10,7 +10,7 @@ import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { zoneADenial } from '../../tokens/emit'
-import { bridgeEntries, TOKENS } from '../../tokens/table'
+import { bridgeEntries, COLOR_ALIASES, FOREGROUND_PAIRS, TOKENS } from '../../tokens/table'
 import type { TokenDef } from '../../tokens/table'
 
 export const ZONE_A_PATH = resolve(import.meta.dirname, 'zone-a.ts')
@@ -58,6 +58,19 @@ function renamedTokens(): (readonly [string, string])[] {
   })
 }
 
+/**
+ * The theme names that paint a surface, so `text-<name>` paints text in a surface color. A
+ * foreground role on its own fill (`text-primary-foreground`) is an ink however it resolves.
+ */
+function surfaceNames(): string[] {
+  const surfaces = new Set(TOKENS.filter((t) => t.family === 'surface').map((t) => t.name))
+  const foregrounds = new Set<string>(FOREGROUND_PAIRS.map((pair) => pair.tw))
+  const targets = [...bridgeEntries(), ...COLOR_ALIASES].filter(
+    (e) => e.tw.startsWith(COLOR) && surfaces.has(e.token) && !foregrounds.has(e.tw),
+  )
+  return [...new Set(targets.map((e) => e.tw.slice(COLOR.length)))]
+}
+
 export function renderZoneA(): string {
   const { names, premixed, fillOnly, deniedOutright } = zoneADenial()
   const premixedClasses = premixed.map((token) => themeNameOf(token) ?? token)
@@ -67,6 +80,11 @@ export function renderZoneA(): string {
       declare('zoneANames', names),
       declare('zoneAPremixed', premixedClasses),
       declare('zoneAFillOnly', fillOnly),
+      declare('zoneASurfaces', surfaceNames()),
+      declare(
+        'zoneASurfaceTokens',
+        TOKENS.filter((t) => t.family === 'surface').map((t) => t.name),
+      ),
       declare('deniedCurrent', deniedOutright),
       declareRecord('zoneATokenClasses', renamedTokens()),
     ].join('\n\n') +

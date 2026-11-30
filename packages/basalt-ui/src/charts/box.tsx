@@ -39,7 +39,13 @@ const law = (ratio: number): string =>
 
 /** The four custom properties the stylesheet selects between by the frame's container class. */
 export type ChartBoxVars = CSSProperties &
-  Record<'--bc-micro' | '--bc-narrow' | '--bc-regular' | '--bc-wide', string>
+  Record<
+    | '--basalt-chart-micro'
+    | '--basalt-chart-narrow'
+    | '--basalt-chart-regular'
+    | '--basalt-chart-wide',
+    string
+  >
 
 /** The four per-class heights (micro, narrow, regular, wide) a height prop resolves to. */
 function classHeights(height: Exclude<ChartBoxHeight, 'fill'>): [string, string, string, string] {
@@ -85,10 +91,10 @@ export function boxHeightAt(height: ChartBoxHeight, width: number): number | und
 export function chartBoxVars(height: Exclude<ChartBoxHeight, 'fill'>): ChartBoxVars {
   const [micro, narrow, regular, wide] = classHeights(height)
   return {
-    '--bc-micro': micro,
-    '--bc-narrow': narrow,
-    '--bc-regular': regular,
-    '--bc-wide': wide,
+    '--basalt-chart-micro': micro,
+    '--basalt-chart-narrow': narrow,
+    '--basalt-chart-regular': regular,
+    '--basalt-chart-wide': wide,
   }
 }
 

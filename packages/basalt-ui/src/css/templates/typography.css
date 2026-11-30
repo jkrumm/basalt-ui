@@ -20,6 +20,7 @@
     font-variant-numeric: tabular-nums;
   }
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the focus ring, the one brand outline, drawn by the part that owns the control */
     outline: 2px solid var(--basalt-brand);
     outline-offset: 2px;
   }
@@ -27,8 +28,10 @@
     *,
     ::before,
     ::after {
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the reduced-motion end state, one tick so end events still fire */
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the reduced-motion end state, one tick so end events still fire */
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }

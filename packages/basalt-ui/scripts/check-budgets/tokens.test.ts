@@ -36,8 +36,8 @@ describe('tokens area', () => {
     60_000,
   )
 
-  test('the names ceiling is 90 and the peers ceiling is 0', () => {
-    expect(row('tokens-public-names').ceiling).toBe(90)
+  test('the names ceiling is 92 and the peers ceiling is 0', () => {
+    expect(row('tokens-public-names').ceiling).toBe(92)
     expect(row('tokens-peers').ceiling).toBe(0)
   })
 
@@ -61,9 +61,9 @@ describe('tokens area', () => {
     expect(gzipFileBytes(file)).toBeGreaterThan(ceiling)
   })
 
-  test('a 91st public --basalt-* name fails the names budget', () => {
-    const names = Array.from({ length: 91 }, (_, i) => ({ name: `seeded-${i}` }))
-    expect(publicBasaltNames(names)).toBe(91)
+  test('a 93rd public --basalt-* name fails the names budget', () => {
+    const names = Array.from({ length: 93 }, (_, i) => ({ name: `seeded-${i}` }))
+    expect(publicBasaltNames(names)).toBe(93)
     expect(publicBasaltNames(names)).toBeGreaterThan(row('tokens-public-names').ceiling)
   })
 

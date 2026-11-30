@@ -170,7 +170,7 @@ export function ArticleLayout({
 
           <div className="col-start-1 row-start-2 min-w-0" ref={articleRef}>
             {toc && (
-              <div ref={triggerRef} className="sticky top-2 z-10 flex justify-end @wide:hidden">
+              <div ref={triggerRef} className="sticky top-2 z-sticky flex justify-end @wide:hidden">
                 <Popover open={tocOpen} onOpenChange={setTocOpen}>
                   <PopoverTrigger className="relative rounded-ctrl bg-popover px-2 py-1 text-xs font-medium text-muted-foreground shadow-raised after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 hover:text-foreground pointer-coarse:after:min-h-11 forced-colors:border">
                     {tocLabel}

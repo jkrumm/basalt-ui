@@ -92,11 +92,11 @@ export function GroupRow<T>({
       data-collapsed={item.collapsed ? '' : undefined}
       {...(rowIndex !== undefined && { 'aria-rowindex': rowIndex })}
       data-quiet={quiet ? '' : undefined}
-      // The grid look tints the band, through `--row-tint` the opaque pinned cell's too, so it runs the
+      // The grid look tints the band, through `--basalt-table-row-wash` the opaque pinned cell's too, so it runs the
       // whole row; the reading look draws a quiet label and count with no tint and no rule but the row's own.
       {...(!quiet && {
         className:
-          'bg-muted/40 [--row-tint:color-mix(in_oklab,var(--color-muted)_40%,transparent)]',
+          'bg-muted/40 [--basalt-table-row-wash:color-mix(in_oklab,var(--color-muted)_40%,transparent)]',
       })}
     >
       {model.selection !== undefined && <TableCell role="cell" aria-colindex={1} />}

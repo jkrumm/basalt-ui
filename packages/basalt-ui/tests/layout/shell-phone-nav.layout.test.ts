@@ -7,8 +7,8 @@
  * height and a tap on any of its links navigates and closes it, search
  * is in thumb reach and a focused text field is never under the bar. Each at 390x844 and 430x932.
  *
- * The home indicator is `--shell-safe-bottom: 34px` on `<html>` (the fixture's `safeBottom`): the
- * phone nav reads `max(env(safe-area-inset-bottom), var(--shell-safe-bottom))`, and a headless
+ * The home indicator is `--basalt-shell-safe-bottom: 34px` on `<html>` (the fixture's `safeBottom`): the
+ * phone nav reads `max(env(safe-area-inset-bottom), var(--basalt-shell-safe-bottom))`, and a headless
  * browser's `env()` is always 0. Assertions are relations and bounds, never exact pixels.
  *
  * v3 only: the 2.x oracle has no section bar, so under `LAYOUT_TARGET=v2` the file skips.

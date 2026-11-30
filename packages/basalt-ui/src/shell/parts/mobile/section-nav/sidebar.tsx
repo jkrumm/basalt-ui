@@ -2,7 +2,7 @@
  * More: the whole app slides to the right and reveals the rail behind it, as the desktop shows it
  * (the workspace switcher, favorites, every section, the blocks, settings and account), with search
  * pinned at its foot in thumb reach instead of at the rail's top. The
- * slide is the shell root's `translate`, a CSS transition on `--phone-sidebar-x`, so a tap that lands
+ * slide is the shell root's `translate`, a CSS transition on `--basalt-phone-sidebar-x`, so a tap that lands
  * mid-motion reverses it from where it is. The shifted app is one target: a tap returns it, and a
  * drag to the left follows the finger and returns it once it passes a quarter of the rail's width.
  *
@@ -76,7 +76,7 @@ export function PhoneSidebar({
     const shell = shellOf(anchor)
     if (shell === null) return undefined
     const width = panel.current?.offsetWidth ?? 0
-    shell.style.setProperty('--phone-sidebar-x', open ? `${width}px` : '0px')
+    shell.style.setProperty('--basalt-phone-sidebar-x', open ? `${width}px` : '0px')
     if (open) shell.setAttribute('data-phone-sidebar', '')
     else shell.removeAttribute('data-phone-sidebar')
     if (open) panel.current?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true })
@@ -123,7 +123,7 @@ export function PhoneSidebar({
     const state = drag.current
     if (state === null) return
     state.dx = Math.min(0, event.clientX - state.x)
-    shellOf(anchor)?.style.setProperty('--phone-sidebar-x', `${width() + state.dx}px`)
+    shellOf(anchor)?.style.setProperty('--basalt-phone-sidebar-x', `${width() + state.dx}px`)
   }
   const onPointerUp = (): void => {
     const state = drag.current
@@ -136,7 +136,7 @@ export function PhoneSidebar({
       onOpenChange(false)
       return
     }
-    shell?.style.setProperty('--phone-sidebar-x', `${width()}px`)
+    shell?.style.setProperty('--basalt-phone-sidebar-x', `${width()}px`)
   }
 
   const search = props.search
@@ -151,7 +151,7 @@ export function PhoneSidebar({
         <div
           aria-hidden="true"
           data-slot="shell-phone-sidebar-scrim"
-          className="fixed inset-0 z-50 touch-none"
+          className="fixed inset-0 z-overlay touch-none"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -167,7 +167,7 @@ export function PhoneSidebar({
           className={cn(
             SAFE,
             'fixed inset-y-0 start-0 z-0 flex w-[min(85vw,20rem)] flex-col gap-1 bg-background md:hidden',
-            'pt-(--phone-safe-t) pb-(--phone-safe-b) ps-(--phone-safe-l)',
+            'pt-(--basalt-phone-safe-t) pb-(--basalt-phone-safe-b) ps-(--basalt-phone-safe-l)',
           )}
         >
           {drawn && (

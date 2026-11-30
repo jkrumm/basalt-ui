@@ -2,7 +2,7 @@
  * The page core in a real browser, on the v3 fixture (`fixture/v3/scenarios/page-core.tsx`),
  * shell-less (spike S1):
  * - the band: a `Section` anchor, a cold load, a restored scroll and a table head all land at the
- *   band's bottom edge (0.5 px), at 1440 and 390, and `--page-bar-h` is published before paint;
+ *   band's bottom edge (0.5 px), at 1440 and 390, and `--basalt-page-bar-h` is published before paint;
  * - the aside: a second column from the `wide` container tier, a `Sheet` below it, and with no
  *   `PageAside` mounted no column and no ghost;
  * - one `h1`.
@@ -106,7 +106,7 @@ for (const viewport of [DESKTOP_1440, PHONE]) {
       expect(Math.abs(delta)).toBeLessThanOrEqual(TOLERANCE)
     })
 
-    test('cold load at /#latency: the section lands below the band once --page-bar-h is published', async () => {
+    test('cold load at /#latency: the section lands below the band once --basalt-page-bar-h is published', async () => {
       const page = await openFixture(specOf(), viewport, '/#latency')
       const read = await page.raw.evaluate(() => {
         const root = document.querySelector<HTMLElement>('[data-slot="page"]')
@@ -115,7 +115,7 @@ for (const viewport of [DESKTOP_1440, PHONE]) {
         if (!root || !bar || !target) throw new Error('FAILED: page, band or section missing')
         const b = bar.getBoundingClientRect()
         return {
-          published: parseFloat(root.style.getPropertyValue('--page-bar-h')),
+          published: parseFloat(root.style.getPropertyValue('--basalt-page-bar-h')),
           height: b.height,
           gap: target.getBoundingClientRect().top - b.bottom,
         }

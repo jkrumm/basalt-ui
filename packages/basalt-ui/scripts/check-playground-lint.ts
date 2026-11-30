@@ -9,6 +9,9 @@
  * project, so the verdict is the one a consumer's `basalt-ui lint` gives. The token outputs its
  * `.basalt/manifest.json` declares are generated sheets, never linted.
  *
+ * Without an argument it also runs both over the package's own hand-written sheets (generated ones
+ * are excluded by their header).
+ *
  * Usage: bun packages/basalt-ui/scripts/check-playground-lint.ts [<project dir>]   (default: apps/playground and apps/expression)
  * Exit 0 clean; 1 with one `<file>:<line> <id>: <message>` line per finding.
  */
@@ -16,10 +19,12 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
+import { Glob } from 'bun'
 
 import { rootFiles, runCheckTokens, STYLE_FILE } from '../src/cli/lint/engine'
 import type { Finding, Project } from '../src/cli/lint/engine'
-import { renderStylelintConfig } from '../src/lint/stylelint/render'
+import { GENERATED_HEADER_LINE } from '../src/tokens/emit'
+import { renderStylelintConfig, stylelintConfig } from '../src/lint/stylelint/render'
 
 const PACKAGE = resolve(import.meta.dirname, '..')
 const APPS = resolve(PACKAGE, '..', '..', 'apps')
@@ -49,12 +54,16 @@ function stylelintBin(): string {
 }
 
 /** stylelint from the package's own install, with the rendered preset, over `files` of the project. */
-function runStylelint(project: Project, files: readonly string[]): Finding[] {
+function runStylelint(
+  project: Project,
+  files: readonly string[],
+  preset: string = renderStylelintConfig(),
+): Finding[] {
   if (files.length === 0) return []
   const dir = mkdtempSync(join(tmpdir(), 'check-playground-lint-'))
   try {
     const config = join(dir, '.stylelintrc.basalt.json')
-    writeFileSync(config, renderStylelintConfig())
+    writeFileSync(config, preset)
     const run = spawnSync(stylelintBin(), ['--config', config, '--formatter', 'json', ...files], {
       cwd: project.root,
       encoding: 'utf8',
@@ -88,6 +97,46 @@ function runStylelint(project: Project, files: readonly string[]): Finding[] {
   }
 }
 
+/** The package's hand-written sheets: every stylesheet under `src/` without the generated header on line 1. */
+export function packageSheets(root: string = PACKAGE): string[] {
+  return [...new Glob('src/**/*.css').scanSync(root)]
+    .filter((f) => !readFileSync(join(root, f), 'utf8').startsWith(GENERATED_HEADER_LINE))
+    .toSorted()
+}
+
+/**
+ * The preset as it reads the package's own sheets. Every value rule runs as shipped. Three rules
+ * keep an app out of a component, and these sheets ARE the components: a `data-slot` selector is
+ * how a part is styled (the other banned selectors stay), `!important` beats the part's own utility
+ * class from an earlier layer (`table.css`, head comment), and a part declares its own
+ * `--basalt-*` inputs. Declaring a theme name stays banned.
+ */
+export function ownerPreset(): string {
+  const config = stylelintConfig()
+  const [selectors, options] = config.rules['selector-disallowed-list']
+  const [properties, propertyOptions] = config.rules['property-disallowed-list']
+  const rules = {
+    ...config.rules,
+    'selector-disallowed-list': [selectors.filter((s) => !s.includes('data-slot')), options],
+    'declaration-no-important': null,
+    'property-disallowed-list': [
+      properties.filter((p) => !p.startsWith('/^--basalt-')),
+      propertyOptions,
+    ],
+  }
+  return JSON.stringify({ ...config, rules })
+}
+
+/** The preset and the name check over the package's own sheets, the dogfood of both. */
+export function checkPackageCss(root: string = PACKAGE): Finding[] {
+  const project: Project = { root, manifest: null, roots: [['src', 'app']] }
+  const files = packageSheets(root)
+  return [
+    ...runCheckTokens(project, files),
+    ...runStylelint(project, files, ownerPreset()),
+  ].toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line)
+}
+
 export function checkPlaygroundLint(root: string): Finding[] {
   const project: Project = { root, manifest: null, roots: [['src', 'app']] }
   const generated = generatedSheets(root)
@@ -104,11 +153,13 @@ export function checkPlaygroundLint(root: string): Finding[] {
 if (import.meta.main) {
   const roots = process.argv[2] === undefined ? DEFAULT_ROOTS : [resolve(process.argv[2])]
   let failed = false
-  for (const root of roots) {
-    for (const f of checkPlaygroundLint(root)) {
+  const report = (root: string, findings: Finding[]): void => {
+    for (const f of findings) {
       failed = true
       console.log(`${join(relative(process.cwd(), root), f.file)}:${f.line} ${f.id}: ${f.message}`)
     }
   }
+  for (const root of roots) report(root, checkPlaygroundLint(root))
+  if (process.argv[2] === undefined) report(PACKAGE, checkPackageCss())
   process.exit(failed ? 1 : 0)
 }

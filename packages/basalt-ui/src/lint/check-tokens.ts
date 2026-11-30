@@ -1,16 +1,16 @@
 /**
  * `check-tokens` — the `--basalt-*` name registry check. A typo in a `--basalt-*` name resolves to nothing
- * any linter sees (`bg-(--basalt-typo)`), so every spelling in `.css .tsx .astro .mdx` is checked
- * against the token table's names plus the app-owned `extraNames` (tokens-visual 3.8).
+ * any linter sees (`bg-(--basalt-typo)`), so every spelling in every file type `basalt-ui lint` reads
+ * (`LINTABLE`) is checked against the token table's names, the parts' own (`PART_VARS`) and the
+ * app-owned `extraNames` (tokens-visual 3.8).
  */
 import { readFileSync } from 'node:fs'
-import { extname } from 'node:path'
 
 import { tokenNames } from '../tokens/emit'
+import { PART_VARS } from '../tokens/part-vars'
+import { LINTABLE } from './lintable'
 import type { TokenFamily } from '../tokens/table'
 import { bridgeEntries, TOKENS } from '../tokens/table'
-
-const SCANNED_EXTENSIONS: ReadonlySet<string> = new Set(['.css', '.tsx', '.astro', '.mdx'])
 
 /** A whole name: a trailing `-` or `${` is a template prefix, not a spelling. */
 const BASALT_NAME = /--basalt-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-]|\$\{)/gi
@@ -62,9 +62,11 @@ const KIND_OF_FAMILY: Readonly<Record<TokenFamily, string>> = {
   size: 'size',
   font: 'font',
   weight: 'weight',
+  tracking: 'tracking',
   type: 'type',
   motion: 'motion',
   rhythm: 'spacing',
+  layer: 'layer',
   contract: 'contract',
 }
 
@@ -206,6 +208,11 @@ export function nearestToken(name: string, known: Iterable<string>): string | un
   return best
 }
 
+/** A part's name at most two edits from `name` (`--basalt-page-guter`). */
+function nearestPart(name: string): string | undefined {
+  return PART_VARS.find((candidate) => editDistance(name, candidate) <= 2)
+}
+
 export function packageTokenNames(): Set<string> {
   return new Set(tokenNames())
 }
@@ -214,19 +221,22 @@ export function checkTokens(input: {
   files: readonly string[]
   extraNames?: readonly string[]
 }): CheckTokensResult {
-  const known = packageTokenNames()
-  for (const extra of input.extraNames ?? []) known.add(extra)
+  // Suggestions come from the tokens and the app's names; a part's name is accepted, and offered
+  // only when no token is near.
+  const suggest = packageTokenNames()
+  for (const extra of input.extraNames ?? []) suggest.add(extra)
+  const known = new Set([...suggest, ...PART_VARS])
   const findings: TokenFinding[] = []
   let scanned = 0
   for (const file of input.files) {
-    if (!SCANNED_EXTENSIONS.has(extname(file))) continue
+    if (!LINTABLE.test(file)) continue
     scanned += 1
     readFileSync(file, 'utf8')
       .split('\n')
       .forEach((text, i) => {
         for (const [name] of text.matchAll(BASALT_NAME)) {
           if (known.has(name)) continue
-          const nearest = nearestToken(name, known)
+          const nearest = nearestToken(name, suggest) ?? nearestPart(name)
           findings.push({ file, line: i + 1, name, ...(nearest === undefined ? {} : { nearest }) })
         }
       })

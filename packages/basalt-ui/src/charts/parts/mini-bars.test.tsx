@@ -30,7 +30,7 @@ describe('MiniBars', () => {
       bars(el)
         .find((b) => b.hasAttribute('data-lit'))
         ?.getAttribute('style'),
-    ).toContain('var(--spark-now, var(--color-foreground))')
+    ).toContain('var(--basalt-spark-now, var(--color-foreground))')
   })
 
   test('a highlight index lights that bar; an index out of range lights none', () => {

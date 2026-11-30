@@ -39,7 +39,7 @@ const DOTS_GAP = 30
  * and this gap, so a wrapped legend's rows never overlap: a coarse row is 24px plus 20px, so every hit target is the
  * full 44px and two rows touch without crossing; a fine row keeps 4px (a 29px target, above the 24px WCAG 2.5.8 floor).
  */
-const ROW_GAP = 'var(--bc-legend-row-gap, 4px)'
+const ROW_GAP = 'var(--basalt-chart-legend-row-gap, 4px)'
 
 const byReferenceLast = <T,>(a: ChartSeries<T>, b: ChartSeries<T>): number =>
   Number(a.role === 'reference') - Number(b.role === 'reference')
@@ -63,7 +63,7 @@ const rowBaseStyle: CSSProperties = {
   margin: 0,
   padding: 0,
   // A bleeding card puts its edge here so the plot runs to the card's sides and the legend keeps the page's edge.
-  paddingInline: 'var(--chart-legend-inset, 0px)',
+  paddingInline: 'var(--basalt-chart-legend-inset, 0px)',
   minWidth: 0,
   flexWrap: 'wrap',
   alignItems: 'center',
@@ -76,13 +76,13 @@ const rowBaseStyle: CSSProperties = {
 const rowStyle: CSSProperties = { ...rowBaseStyle, display: 'flex' }
 /** The gaps `chart-legend.module.css` reads, and the block-axis hit cap, as custom properties. */
 type LegendVars = CSSProperties &
-  Record<'--bc-legend-gap' | '--bc-dots-gap' | '--basalt-hit-gap-block', string>
+  Record<'--basalt-chart-legend-gap' | '--basalt-chart-dots-gap' | '--basalt-hit-gap-block', string>
 // `flex-wrap` is the stylesheet's too, so the same rule wraps at every width.
 const { flexWrap: _wrap, ...autoBaseStyle } = rowBaseStyle
 const autoRowStyle: LegendVars = {
   ...autoBaseStyle,
-  '--bc-legend-gap': `${BASALT.legendGap}px`,
-  '--bc-dots-gap': `${DOTS_GAP}px`,
+  '--basalt-chart-legend-gap': `${BASALT.legendGap}px`,
+  '--basalt-chart-dots-gap': `${DOTS_GAP}px`,
   '--basalt-hit-gap-block': ROW_GAP,
 }
 /** The row's layout; a concealed legend keeps it (and so its height) but is not visible. */

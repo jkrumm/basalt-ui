@@ -105,7 +105,7 @@ async function measure(viewport: Viewport, route: string, asideWidth?: number): 
     await page.raw.evaluate((w) => {
       document
         .querySelector<HTMLElement>('[data-slot="shell"]')
-        ?.style.setProperty('--shell-aside-w', `${w}px`)
+        ?.style.setProperty('--basalt-shell-aside-w', `${w}px`)
     }, asideWidth)
   }
   await page.raw.evaluate(() => document.fonts.ready.then(() => undefined))

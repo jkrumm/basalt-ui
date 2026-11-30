@@ -663,7 +663,7 @@ const SPACE_STEP_BASE = {
    *
    *  12 at the medium size class, down from 16, with the breadcrumb strip moved onto the frame's top
    *  row: the panel lost its header row, and the owner read 16 and 24 as content padded in too far.
-   *  The shell's `--shell-gutter` (`shell/parts/grid.tsx`) is the same number. */
+   *  The shell's `--basalt-shell-gutter` (`shell/parts/grid.tsx`) is the same number. */
   appShellInset: 12,
   /** The page gutter at the EXPANDED size class: 16, down from the 24 of the design-parity trial
    *  (`docs/waves/design-parity/SPEC.md` D7) when the breadcrumb strip left the panel. Medium keeps

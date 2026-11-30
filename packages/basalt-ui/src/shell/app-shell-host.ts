@@ -4,7 +4,7 @@
  *
  * Each region is a claim store, newest owner wins, so a route change that mounts the incoming
  * page's claim before the outgoing page's cleanup runs never shows a gap or a stale node. The band
- * height is not state: it is written straight onto the shell root as `--page-bar-h`, before paint,
+ * height is not state: it is written straight onto the shell root as `--basalt-page-bar-h`, before paint,
  * because the aside header beside the band has to land on the band's bottom edge in the same frame
  * (spike S1: a mirror that arrives a render later puts the seam 32 px off).
  *
@@ -16,7 +16,7 @@ import type { PageHost, PageRegion } from '../core/ports'
 import { createClaimStore } from '../page/core/claims'
 import type { ClaimStore } from '../page/core/claims'
 
-export const BAR_HEIGHT_VAR = '--page-bar-h'
+export const BAR_HEIGHT_VAR = '--basalt-page-bar-h'
 
 /** Set on the shell root while a `PageBar` band is mounted. */
 export const BAND_ATTR = 'data-page-band'

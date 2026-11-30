@@ -170,7 +170,7 @@ const TONE_FILL: Record<Tone, string> = {
 
 /** The base the tint sits on; `isolate` keeps the tint layer under the event's own text. */
 const FILL_BASE =
-  'isolate bg-card before:absolute before:inset-0 before:-z-10 before:rounded-ctrl before:content-[""]'
+  'isolate bg-card before:absolute before:inset-0 before:-z-1 before:rounded-ctrl before:content-[""]'
 
 const TONE_DOT: Record<Tone, string> = {
   neutral: 'bg-faint',
@@ -834,7 +834,7 @@ function TimeGrid<E extends ScheduleEvent>({
                     data-slot="schedule-now"
                     data-minute={Math.floor(nowAt.minutes)}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-(--y) z-20 h-0.5 -translate-y-1/2 bg-foreground"
+                    className="pointer-events-none absolute inset-x-0 top-(--y) z-2 h-0.5 -translate-y-1/2 bg-foreground"
                     style={vars({ '--y': `${nowY}px` })}
                   >
                     <span className="absolute -left-1.5 top-1/2 size-2.5 -translate-y-1/2 rounded-full bg-foreground" />
@@ -893,7 +893,7 @@ function TimedEvent<E extends ScheduleEvent>({
         '--w': `calc(${100 / lanes}% - 4px)`,
       })}
       className={cn(
-        'absolute top-(--y) left-(--x) z-10 flex h-(--h) w-(--w) min-w-0 animate-enter-item overflow-hidden rounded-ctrl px-2 text-left text-foreground focus-ring',
+        'absolute top-(--y) left-(--x) z-1 flex h-(--h) w-(--w) min-w-0 animate-enter-item overflow-hidden rounded-ctrl px-2 text-left text-foreground focus-ring',
         compact ? 'items-center gap-1.5' : cn('flex-col gap-0.5', shared ? 'py-0.5' : 'py-1'),
         FILL_BASE,
         TONE_FILL[tone],

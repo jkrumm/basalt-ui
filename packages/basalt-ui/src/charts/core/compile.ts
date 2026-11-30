@@ -2216,13 +2216,13 @@ function guardReservedKeys<T>(series: readonly ChartSeries<T>[]): void {
 
 /**
  * The value labels a hover pins to the axes: the tick size in the ink, on a wide halo of the surface the
- * plot sits on (`--bc-guide-halo`, the inset inside a card), so it covers the tick label under it.
+ * plot sits on (`--basalt-chart-guide-halo`, the inset inside a card), so it covers the tick label under it.
  */
 const GUIDE_LABEL = {
   fontSize: TICK_FONT,
   fontWeight: 500,
   fill: CV.ink,
-  stroke: 'var(--bc-guide-halo, var(--basalt-card))',
+  stroke: 'var(--basalt-chart-guide-halo, var(--basalt-card))',
   strokeWidth: 6,
   offset: 5,
 } as const

@@ -152,12 +152,12 @@ export function tierAttributes(
 }
 
 /**
- * The inline offset of a start-pinned cell (`--table-pin-at`): the tick column and the pinned columns
+ * The inline offset of a start-pinned cell (`--basalt-table-pin-at`): the tick column and the pinned columns
  * before it. The grid look reads it, so several pinned columns stack instead of overlapping.
  */
 export function pinStyle(planned: PlannedColumn & { pinAt?: number }): CSSProperties | undefined {
   if (planned.pin !== 'start' || planned.pinAt === undefined) return undefined
-  return { ['--table-pin-at' as string]: `${planned.pinAt}px` }
+  return { ['--basalt-table-pin-at' as string]: `${planned.pinAt}px` }
 }
 
 /** `data-pin-edge` on the cells of the last start-pinned column: the one that casts the scroll shadow. */

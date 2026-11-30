@@ -103,7 +103,7 @@ function ExpandedRows({ api, here }: { api: FavoritesApi; here: string }): React
       items={api.entries}
       itemLabel={(entry) => entry.label}
       onMove={({ from, to }) => api.move(from, to)}
-      className="gap-px [&_[data-sortable=handle]]:absolute [&_[data-sortable=handle]]:end-8 [&_[data-sortable=handle]]:z-10 [&_[data-sortable=handle]]:pointer-fine:opacity-0 [&_[data-sortable=handle]:focus-visible]:opacity-100 [&_li:hover_[data-sortable=handle]]:opacity-100 [&_li:focus-within_[data-sortable=handle]]:opacity-100"
+      className="gap-px [&_[data-sortable=handle]]:absolute [&_[data-sortable=handle]]:end-8 [&_[data-sortable=handle]]:z-1 [&_[data-sortable=handle]]:pointer-fine:opacity-0 [&_[data-sortable=handle]:focus-visible]:opacity-100 [&_li:hover_[data-sortable=handle]]:opacity-100 [&_li:focus-within_[data-sortable=handle]]:opacity-100"
     >
       {(entry) => (
         <span className="group/fav flex min-w-0 flex-1 items-center">

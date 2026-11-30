@@ -148,7 +148,7 @@ export function TopNav({
       data-slot="shell-top-nav"
       aria-label={SHELL_TEXT.primary}
       // The row scrolls sideways; its 4 px inset keeps each item's 2 px ring and 2 px offset inside it.
-      className="ms-(--shell-gutter) hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto p-1 [scrollbar-width:none] md:flex"
+      className="ms-(--basalt-shell-gutter) hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto p-1 [scrollbar-width:none] md:flex"
     >
       {model.sections.map((section, index) => (
         <Fragment key={section.id}>

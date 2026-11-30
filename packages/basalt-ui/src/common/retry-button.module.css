@@ -14,7 +14,7 @@
   box-sizing: border-box;
   height: 1.875rem;
   padding-block: 0;
-  padding-inline: var(--basalt-space-stack-md, 0.75rem);
+  padding-inline: calc(var(--basalt-space) * 3);
   /* A visible edge: the panel fill and `shadow-raised` alone read as a pale chip on the page or a card,
    so the border is ink mixed into the panel (>= 3:1 against it in both schemes), not the hairline. */
   border: 0.0625rem solid var(--basalt-ink-muted);
@@ -26,6 +26,7 @@
   font: inherit;
   font-size: var(--basalt-text-xs);
   font-weight: 500;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- this text's own leading, which no type rung carries */
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -34,6 +35,7 @@
 }
 
 .retry:focus-visible {
+  /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the focus ring, the one brand outline, drawn by the part that owns the control */
   outline: 0.125rem solid var(--basalt-brand-fill);
   outline-offset: 0.125rem;
 }

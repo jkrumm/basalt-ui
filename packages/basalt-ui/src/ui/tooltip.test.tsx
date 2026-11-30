@@ -15,7 +15,7 @@ describe('tooltip module', () => {
     expect(document.querySelector('[data-slot="tooltip"]')).toBeNull()
   })
 
-  test('open, the popup carries the string label on the z-50 positioner', () => {
+  test('open, the popup carries the string label on the z-overlay positioner', () => {
     render(
       <Tooltip label="Copy link" defaultOpen>
         <button type="button">Copy</button>
@@ -23,7 +23,7 @@ describe('tooltip module', () => {
     )
     const popup = document.querySelector('[data-slot="tooltip"]')
     expect(popup?.textContent).toBe('Copy link')
-    expect(popup?.parentElement?.className).toContain('z-50')
+    expect(popup?.parentElement?.className).toContain('z-overlay')
     expect(tooltipParts).toEqual(['tooltip'])
   })
 

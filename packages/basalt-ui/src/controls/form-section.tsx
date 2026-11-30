@@ -141,7 +141,10 @@ export function FormSection({
       data-slot="form-section"
       {...(id !== undefined && { id })}
       {...(isLocked && { 'data-locked': '' })}
-      className={cn('flex min-w-0 flex-col gap-3 scroll-mt-(--page-sticky-top,0px)', className)}
+      className={cn(
+        'flex min-w-0 flex-col gap-3 scroll-mt-(--basalt-page-sticky-top,0px)',
+        className,
+      )}
     >
       <div data-slot="form-section-header" className="flex min-w-0 items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">

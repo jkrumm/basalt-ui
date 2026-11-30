@@ -344,7 +344,7 @@ export type FixtureSpec = {
    * gets, the section bar), `tabs` opts into the tab bar. Omitted: `tabs`, which the tab-bar specs rely on.
    */
   phoneNav?: 'default' | 'drawer' | 'tabs'
-  /** `--shell-safe-bottom` on `<html>` in px: the home indicator a headless browser never has. */
+  /** `--basalt-shell-safe-bottom` on `<html>` in px: the home indicator a headless browser never has. */
   safeBottom?: number
   /** A text field (`data-testid="field"`) after the filler, for the keyboard checks. */
   field?: true

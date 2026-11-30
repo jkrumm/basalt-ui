@@ -28,4 +28,4 @@ export const POPUP_POSITIONER = {
  * The positioner's classes: stacked above the page, never wider than the room the window leaves
  * (a tooltip or a small popup narrows inside it instead of running off).
  */
-export const POPUP_POSITIONER_CLASS = 'z-50 max-w-(--available-width) outline-none'
+export const POPUP_POSITIONER_CLASS = 'z-overlay max-w-(--available-width) outline-none'

@@ -124,7 +124,7 @@ describe('judgeNative', () => {
     }
     const broken = judgeNative(g).join('\n')
     expect(broken).toContain('native header height 48')
-    expect(broken).toContain('--chrome-lead-inset 40')
+    expect(broken).toContain('--basalt-chrome-lead-inset 40')
     expect(broken).toContain('titlebar strip is 40 wide')
     expect(broken).toContain('inside the 80 px lead inset')
   })

@@ -33,12 +33,12 @@ import type { Box, BoxSlot } from '../core/ports'
  * cardVariants({ flush: true }) // class string for a non-`Card` element
  */
 export const cardVariants = cva(
-  'flex flex-col overflow-clip rounded-card bg-card text-foreground shadow-card data-popup-open:bg-accent [--card-edge:1rem] @max-regular:[--card-edge:0.75rem] [--card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--inset-x:calc(var(--card-edge)_-_var(--card-gutter))] [--region-x:var(--inset-x)]',
+  'flex flex-col overflow-clip rounded-card bg-card text-foreground shadow-card data-popup-open:bg-accent [--basalt-card-edge:1rem] @max-regular:[--basalt-card-edge:0.75rem] [--basalt-card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--basalt-card-inset-x:calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] [--basalt-card-region-x:var(--basalt-card-inset-x)]',
   {
     variants: {
       flush: {
         true: 'p-0',
-        false: 'p-(--card-edge)',
+        false: 'p-(--basalt-card-edge)',
       },
     },
     defaultVariants: { flush: false },
@@ -94,8 +94,8 @@ type PartProps<E extends 'div' | 'span'> = Omit<ComponentProps<E>, 'className'> 
 
 /**
  * A recessed region of a flush card: one surface step down, inside the card's gutter
- * (`--card-gutter`, 4 px), with the concentric inset radius, so the shell shows as a frame around
- * it. Its content still starts on the shared left edge (`--card-edge`) the bands use. The last
+ * (`--basalt-card-gutter`, 4 px), with the concentric inset radius, so the shell shows as a frame around
+ * it. Its content still starts on the shared left edge (`--basalt-card-edge`) the bands use. The last
  * inset of a card keeps the gutter below it too.
  *
  * @example
@@ -108,7 +108,7 @@ export function Inset({ className, ...props }: PartProps<'div'>): ReactElement {
       data-slot="inset"
       data-surface="inset"
       className={cn(
-        'mx-(--card-gutter) rounded-inset bg-inset px-[calc(var(--card-edge)_-_var(--card-gutter))] py-3 first:mt-(--card-gutter) last:mb-(--card-gutter)',
+        'mx-(--basalt-card-gutter) rounded-inset bg-inset px-[calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] py-3 first:mt-(--basalt-card-gutter) last:mb-(--basalt-card-gutter)',
         className,
       )}
     />
@@ -160,7 +160,7 @@ export function CardBand(props: CardBandProps): ReactElement {
 // ── Phase ────────────────────────────────────────────────────────────────────────────────────────
 
 const ACTION =
-  'relative z-20 inline-flex h-6 shrink-0 items-center rounded-ctrl bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'
+  'relative z-2 inline-flex h-6 shrink-0 items-center rounded-ctrl bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'
 
 const ERROR_TEXT: Record<ErrorKind | 'default', string> = {
   forbidden: 'You do not have access to this.',
@@ -173,7 +173,7 @@ type Arms = 'stack' | 'line'
 
 const ARM: Record<Arms, string> = {
   stack:
-    'flex h-full min-h-24 flex-col items-center justify-center gap-2 px-(--card-edge) py-3 text-center',
+    'flex h-full min-h-24 flex-col items-center justify-center gap-2 px-(--basalt-card-edge) py-3 text-center',
   line: 'flex h-full min-w-0 items-center gap-2',
 }
 
@@ -260,7 +260,7 @@ function Skeleton({ shape }: { shape: CardPhaseProps['skeleton'] }): ReactElemen
   const bar = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
   if (shape !== undefined && 'rows' in shape) {
     return (
-      <div aria-hidden="true" className="flex h-full flex-col gap-2 px-(--card-edge) py-3">
+      <div aria-hidden="true" className="flex h-full flex-col gap-2 px-(--basalt-card-edge) py-3">
         {Array.from({ length: shape.rows }, (_, i) => (
           <div key={i} className={cn(bar, 'h-4')} />
         ))}
@@ -268,7 +268,7 @@ function Skeleton({ shape }: { shape: CardPhaseProps['skeleton'] }): ReactElemen
     )
   }
   return (
-    <div aria-hidden="true" className="h-full px-(--card-edge) py-3">
+    <div aria-hidden="true" className="h-full px-(--basalt-card-edge) py-3">
       <div className={cn(bar, 'h-full min-h-4')} style={{ height: shape?.height }} />
     </div>
   )
@@ -364,7 +364,7 @@ export function CardPhase({
             <Slot body={children} box={box} />
           </PhaseBoundary>
           {resolved.tag === 'stale' && staleLine === 'corner' && (
-            <output className="absolute top-0 right-(--card-edge) rounded-chip bg-card px-1.5 text-micro text-muted-foreground">
+            <output className="absolute top-0 right-(--basalt-card-edge) rounded-chip bg-card px-1.5 text-micro text-muted-foreground">
               {resolved.refreshFailed ? 'Could not refresh. Showing earlier data.' : 'Updating'}
             </output>
           )}

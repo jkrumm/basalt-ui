@@ -448,6 +448,46 @@
       "manual": true,
       "note": "EventList, Schedule and ChainView take a focus backed by the focus store, never a hand-written { items, index, set, item } adapter: build it with useChartFocus or useFocusScope",
       "verify": "tsc: a hand-written adapter object is a type error"
+    },
+    {
+      "id": "cards-var-card-edge",
+      "kind": "renamed",
+      "from": "--card-edge",
+      "to": "--basalt-card-edge",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "cards-var-card-gutter",
+      "kind": "renamed",
+      "from": "--card-gutter",
+      "to": "--basalt-card-gutter",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "cards-var-inset-x",
+      "kind": "renamed",
+      "from": "--inset-x",
+      "to": "--basalt-card-inset-x",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "cards-var-region-x",
+      "kind": "renamed",
+      "from": "--region-x",
+      "to": "--basalt-card-region-x",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
     }
   ],
   "tokens": {

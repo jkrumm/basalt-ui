@@ -65,12 +65,12 @@ const SPAN_BODY = 'col-start-1 row-start-4 row-end-10 flex min-w-0 items-center 
  * divides two cells, whatever the line breaks.
  */
 const STRIP_CELL =
-  'row-span-10 grid-rows-subgrid border-t border-l border-border px-(--card-edge) py-3'
+  'row-span-10 grid-rows-subgrid border-t border-l border-border px-(--basalt-card-edge) py-3'
 
 const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
 
 const ACTION =
-  'relative z-10 inline-flex h-6 shrink-0 items-center rounded-ctrl border-0 bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring pointer-coarse:min-h-11'
+  'relative z-1 inline-flex h-6 shrink-0 items-center rounded-ctrl border-0 bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring pointer-coarse:min-h-11'
 
 /**
  * How a meter in a cell prints its numbers when it names no `format` of its own: with the figure's
@@ -323,7 +323,7 @@ export function StatCell(props: StatCellProps): ReactElement {
       <div
         {...element}
         data-surface="card"
-        className={cn(cardVariants({ flush: true }), root, 'px-(--card-edge) py-3')}
+        className={cn(cardVariants({ flush: true }), root, 'px-(--basalt-card-edge) py-3')}
       >
         {inner}
         {targetMenu}

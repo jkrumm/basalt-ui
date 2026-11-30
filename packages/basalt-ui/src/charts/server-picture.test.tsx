@@ -69,8 +69,8 @@ describe('the server svg is drawn at the box', () => {
 
 describe("a ChartCard's server frame is its box's classes", () => {
   const REM = 16
-  test("the edge is the card surface's --card-edge", () => {
-    const edge = /\[--card-edge:([\d.]+)rem\]/.exec(SURFACE)?.[1]
+  test("the edge is the card surface's --basalt-card-edge", () => {
+    const edge = /\[--basalt-card-edge:([\d.]+)rem\]/.exec(SURFACE)?.[1]
     expect(SERVER_FRAME.auto.width).toBe(INITIAL_WIDTH - 2 * Number(edge) * REM)
   })
   test('each box height is its class at a card INITIAL_WIDTH wide', () => {

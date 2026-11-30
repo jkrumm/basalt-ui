@@ -35,7 +35,7 @@ function Pane({
     <section
       data-slot="data-panel-pane"
       aria-label={pane.title}
-      className="-mx-(--region-x) -mb-3 mt-3 flex min-w-0 flex-col gap-2 border-t border-border px-(--region-x) py-3 @wide:my-[calc(var(--spacing)*-3)] @wide:mr-[calc(var(--region-x)*-1)] @wide:ml-0 @wide:border-t-0 @wide:border-l"
+      className="-mx-(--basalt-card-region-x) -mb-3 mt-3 flex min-w-0 flex-col gap-2 border-t border-border px-(--basalt-card-region-x) py-3 @wide:my-[calc(var(--spacing)*-3)] @wide:mr-[calc(var(--basalt-card-region-x)*-1)] @wide:ml-0 @wide:border-t-0 @wide:border-l"
     >
       <div className="flex min-h-7 min-w-0 items-center gap-2">
         <div className="min-w-0 flex-1">
@@ -382,7 +382,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
         {legendAt === 'head' && legendRow}
         <Inset ref={insetRef} className="flex grow flex-col">
           {hasRegions && (
-            <div className="-mx-(--region-x) -mt-3 mb-3 flex flex-col">
+            <div className="-mx-(--basalt-card-region-x) -mt-3 mb-3 flex flex-col">
               {tabs !== undefined && (
                 <div className="border-b border-border">
                   <FrameTabsRow tabs={tabs} phase={regionPhase} controls={bodyId} />
@@ -396,7 +396,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
               {toolbar !== undefined && (
                 <div
                   data-slot="data-panel-toolbar"
-                  className="flex flex-wrap items-center gap-2 border-b border-border px-(--region-x) py-2"
+                  className="flex flex-wrap items-center gap-2 border-b border-border px-(--basalt-card-region-x) py-2"
                 >
                   {toolbar.render()}
                 </div>
@@ -409,7 +409,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
             className={cn(
               'flex min-w-0 grow flex-col',
               pane !== undefined &&
-                '@wide:grid @wide:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @wide:gap-x-(--region-x)',
+                '@wide:grid @wide:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @wide:gap-x-(--basalt-card-region-x)',
             )}
           >
             <div className="flex min-w-0 grow flex-col">

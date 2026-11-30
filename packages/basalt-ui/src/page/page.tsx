@@ -89,7 +89,7 @@ type FillStyle = CSSProperties & { '--page-fill-min'?: string }
 
 /**
  * The root of a screen, in a shell or not. It is the page's one container (`@container`), publishes
- * `--page-bar-h` (the measured `PageBar` band, written by the bar) and `--page-sticky-top` (the
+ * `--basalt-page-bar-h` (the measured `PageBar` band, written by the bar) and `--basalt-page-sticky-top` (the
  * offset anything sticky inside the page clears: the band while it sticks, else zero), and owns the claims
  * that keep it to one `PageBar` and one `PageAside`.
  *
@@ -159,11 +159,11 @@ export function Page({ area, fill, landmark, children }: PageProps): ReactElemen
           data-fill={filled ? '' : undefined}
           style={style}
           className={cn(
-            // `isolate`: the page body's raised layers (z-10, z-20) stay inside the page, so the sticky band
-            // (z-30) outranks them and the shell's aside overlay (z-20, a sibling of main) still outranks the page.
-            '@container isolate flex min-w-0 [--page-gutter:--spacing(4)] [--page-sticky-top:0px]',
+            // `isolate`: the page body's layers (0 to 3, z-sticky) stay inside the page, so the sticky band
+            // (z-bar) outranks them and the shell's aside overlay (z-bar, a sibling of main) still outranks the page.
+            '@container isolate flex min-w-0 [--basalt-page-gutter:--spacing(4)] [--basalt-page-sticky-top:0px]',
             // Sticky content clears the band only while the band itself sticks.
-            'has-[[data-slot=page-bar][data-sticky]]:[--page-sticky-top:var(--page-bar-h,0px)]',
+            'has-[[data-slot=page-bar][data-sticky]]:[--basalt-page-sticky-top:var(--basalt-page-bar-h,0px)]',
             filled && 'h-full min-h-(--page-fill-min,0px)',
           )}
         >
@@ -175,7 +175,9 @@ export function Page({ area, fill, landmark, children }: PageProps): ReactElemen
             // (it keeps the gutter inside itself) and the main part meets the surface's edges.
             className={cn(
               'flex min-w-0 flex-1 flex-col',
-              filled ? 'min-h-0 gap-0 p-0 [&>[data-slot=page-bar]]:m-0' : 'gap-4 p-(--page-gutter)',
+              filled
+                ? 'min-h-0 gap-0 p-0 [&>[data-slot=page-bar]]:m-0'
+                : 'gap-4 p-(--basalt-page-gutter)',
             )}
           >
             {children}

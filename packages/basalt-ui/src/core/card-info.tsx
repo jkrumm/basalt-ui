@@ -35,7 +35,7 @@ export function CardInfo({ label, children, className, ...props }: CardInfoProps
         popoverTarget={id}
         style={{ anchorName: anchor }}
         className={cn(
-          'relative z-10 inline-flex border-0 bg-transparent p-0 size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-ring after:absolute after:inset-0 pointer-coarse:after:-inset-2.5',
+          'relative z-1 inline-flex border-0 bg-transparent p-0 size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-ring after:absolute after:inset-0 pointer-coarse:after:-inset-2.5',
           className,
         )}
       >

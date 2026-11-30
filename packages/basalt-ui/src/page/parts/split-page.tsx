@@ -147,12 +147,12 @@ export function SplitPage({
         data-slot="split-page-list"
         className={cn(
           'min-w-0',
-          !panes && '@wide:sticky @wide:top-(--page-sticky-top)',
+          !panes && '@wide:sticky @wide:top-(--basalt-page-sticky-top)',
           panes && 'flex min-h-0 flex-col',
           resize !== undefined && 'relative @wide:min-w-(--split-min) @wide:max-w-(--split-max)',
           panes
             ? '@wide:border-e @wide:border-border'
-            : 'in-data-fill:p-(--page-gutter) in-data-fill:@wide:border-e in-data-fill:@wide:border-border',
+            : 'in-data-fill:p-(--basalt-page-gutter) in-data-fill:@wide:border-e in-data-fill:@wide:border-border',
           selected && (panes ? 'hidden @wide:flex' : 'hidden @wide:block'),
         )}
       >
@@ -176,7 +176,7 @@ export function SplitPage({
         ) : (
           <>
             {/* The pane scrolls, so it clips: its padding is the room the 4px link rings need, taken back by the margin. The margin is no wider, so the scroller's own ring (it takes a tab stop while it overflows) still fits the 8px phone gutter. */}
-            <ScrollArea className="-m-1 p-1 @wide:max-h-[calc(100dvh-var(--page-sticky-top))]">
+            <ScrollArea className="-m-1 p-1 @wide:max-h-[calc(100dvh-var(--basalt-page-sticky-top))]">
               <SplitListContext value={true}>{list()}</SplitListContext>
             </ScrollArea>
           </>
@@ -187,7 +187,7 @@ export function SplitPage({
         data-slot="split-page-detail"
         className={cn(
           'min-w-0',
-          !panes && 'in-data-fill:p-(--page-gutter)',
+          !panes && 'in-data-fill:p-(--basalt-page-gutter)',
           panes && 'flex min-h-0 flex-col',
           !selected && (panes ? 'hidden @wide:flex' : 'hidden @wide:block'),
           // The back link sits above the detail in one column; beside the list the pane is plain block.

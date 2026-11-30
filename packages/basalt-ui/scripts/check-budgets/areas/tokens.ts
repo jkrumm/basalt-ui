@@ -113,7 +113,8 @@ export const rows: readonly RowDef[] = [
     // 1902 with the control height on a coarse pointer at every density (1811 B, Issue 3206).
     // 1863 without it: a coarse pointer raises the hit floor only (1774 B, Issue 3298).
     // 1892 with `--basalt-field` in both schemes (1801 B, Issue 3296).
-    ceiling: 1892,
+    // 1968 with the spacing unit, the layer scale and the tracking tokens (1874 B, Issue 3658).
+    ceiling: 1968,
     measure: () => gzipFileBytes(join(CSS_DIR, 'tokens.css')),
   },
   {
@@ -128,7 +129,7 @@ export const rows: readonly RowDef[] = [
     id: 'tokens-public-names',
     order: 322,
     label: 'public --basalt-* names (exact, src/tokens/table.ts)',
-    ceiling: 90,
+    ceiling: 92,
     measure: () => publicBasaltNames(),
   },
   {
@@ -192,7 +193,23 @@ export const rows: readonly RowDef[] = [
 ]
 
 export const raises: Raises = {
+  'tokens-public-names': [
+    {
+      from: 90,
+      to: 92,
+      consumer:
+        '`--basalt-space`, the six `--basalt-z-*` layers and the two tracking tokens (Issue 3658): a page with plain tokens.css and no Tailwind spaces, stacks and tracks through basalt names (the owner asked for it for static HTML and CSS pages; test/fixtures/static-page holds it)',
+      repo: 'basalt-ui',
+    },
+  ],
   'tokens-css-gzip': [
+    {
+      from: 1892,
+      to: 1968,
+      consumer:
+        '`--basalt-space`, the six `--basalt-z-*` layers and the two tracking tokens (Issue 3658): a page with plain tokens.css and no Tailwind spaces, stacks and tracks through basalt names (the owner asked for it for static HTML and CSS pages; test/fixtures/static-page holds it)',
+      repo: 'basalt-ui',
+    },
     {
       from: 1863,
       to: 1892,

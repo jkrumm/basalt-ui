@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 
 import { checkTokens } from '../../lint/check-tokens'
+import { LINTABLE } from '../../lint/lintable'
 import { holdsReactRules, isManagedRuleId } from '../../lint/preset'
 import { readManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
@@ -35,8 +36,7 @@ export type Project = {
 
 export const JS_FILE = /\.[cm]?[jt]sx?$/
 export const STYLE_FILE = /\.(?:css|astro|mdx|html)$/
-const TOKEN_FILE = /\.(?:css|tsx|astro|mdx)$/
-export const LINTABLE = /\.(?:[cm]?[jt]sx?|css|astro|mdx|html)$/
+export { LINTABLE }
 
 export const STYLELINT_CONFIG = '.stylelintrc.basalt.json'
 
@@ -236,9 +236,9 @@ export function extraNames(project: Project): string[] {
   return [...names]
 }
 
-/** `checkTokens` over the files of the token-scanned kinds, as findings. */
+/** `checkTokens` over every lintable file, as findings. */
 export function runCheckTokens(project: Project, files: readonly string[]): Finding[] {
-  const scoped = files.filter((f) => TOKEN_FILE.test(f))
+  const scoped = files.filter((f) => LINTABLE.test(f))
   if (scoped.length === 0) return []
   const result = checkTokens({
     files: scoped.map((f) => resolve(project.root, f)),
@@ -268,7 +268,7 @@ function enabledIds(root: string): Set<string> {
   )
 }
 
-/** The class rules over the `.astro` and `.mdx` templates oxlint cannot parse. */
+/** The class rules over the `.astro`, `.mdx` and `.html` templates oxlint cannot parse. */
 export function runTemplateClasses(project: Project, files: readonly string[]): Finding[] {
   const templates = files.filter((f) => TEMPLATE_FILE.test(f) && profileOf(project, f) !== 'tokens')
   if (templates.length === 0) return []

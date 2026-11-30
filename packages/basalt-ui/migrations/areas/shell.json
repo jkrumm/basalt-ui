@@ -106,7 +106,7 @@
       "since": "3.0.0",
       "kind": "replace",
       "from": "--app-shell-*, --basalt-page-bar-h, --basalt-main-pad-block in hand offsets",
-      "to": "Page fill, conditional, { min }; or --page-sticky-top",
+      "to": "Page fill, conditional, { min }; or --basalt-page-sticky-top",
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "argo astro-window/constants.ts, calendar-page.tsx, agenda.module.css"
@@ -181,6 +181,156 @@
       "manual": true,
       "note": "a result's `actions` are the one action shape: `{ id, label, run }` still compiles; an action may now open a link (`href`) or be `enabled: () => false`",
       "verify": "tsc: an import of PaletteResultAction does not resolve"
+    },
+    {
+      "id": "shell-var-shell-safe-top",
+      "kind": "renamed",
+      "from": "--shell-safe-top",
+      "to": "--basalt-shell-safe-top",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-safe-bottom",
+      "kind": "renamed",
+      "from": "--shell-safe-bottom",
+      "to": "--basalt-shell-safe-bottom",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-safe-left",
+      "kind": "renamed",
+      "from": "--shell-safe-left",
+      "to": "--basalt-shell-safe-left",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-safe-right",
+      "kind": "renamed",
+      "from": "--shell-safe-right",
+      "to": "--basalt-shell-safe-right",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-header-h",
+      "kind": "renamed",
+      "from": "--shell-header-h",
+      "to": "--basalt-shell-header-h",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-rail-w",
+      "kind": "renamed",
+      "from": "--shell-rail-w",
+      "to": "--basalt-shell-rail-w",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-chrome-lead-inset",
+      "kind": "renamed",
+      "from": "--chrome-lead-inset",
+      "to": "--basalt-chrome-lead-inset",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-gutter",
+      "kind": "renamed",
+      "from": "--shell-gutter",
+      "to": "--basalt-shell-gutter",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-inset",
+      "kind": "renamed",
+      "from": "--shell-inset",
+      "to": "--basalt-shell-inset",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-column-w",
+      "kind": "renamed",
+      "from": "--shell-column-w",
+      "to": "--basalt-shell-column-w",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-aside-w",
+      "kind": "renamed",
+      "from": "--shell-aside-w",
+      "to": "--basalt-shell-aside-w",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-dock-w",
+      "kind": "renamed",
+      "from": "--shell-dock-w",
+      "to": "--basalt-shell-dock-w",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-drawer-h",
+      "kind": "renamed",
+      "from": "--shell-drawer-h",
+      "to": "--basalt-shell-drawer-h",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-top-h",
+      "kind": "renamed",
+      "from": "--shell-top-h",
+      "to": "--basalt-shell-top-h",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
+    },
+    {
+      "id": "shell-var-shell-rail-open-w",
+      "kind": "renamed",
+      "from": "--shell-rail-open-w",
+      "to": "--basalt-shell-rail-open-w",
+      "profiles": ["bridge", "parts", "app"],
+      "manual": true,
+      "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
+      "since": "next"
     }
   ],
   "tokens": {

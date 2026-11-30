@@ -202,7 +202,7 @@ export function PeekWindow({
       onKeyDown={onKeyDown}
       style={style}
       className={cn(
-        'fixed start-(--win-x) top-(--win-y) z-40 m-0 flex h-(--win-h) max-h-none w-(--win-w) max-w-none flex-col overflow-hidden',
+        'fixed start-(--win-x) top-(--win-y) z-chrome m-0 flex h-(--win-h) max-h-none w-(--win-w) max-w-none flex-col overflow-hidden',
         'rounded-card border border-border bg-popover p-0 text-popover-foreground shadow-overlay outline-none',
         'transition-[translate,opacity] duration-slow ease-standard starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none',
         '[&>header]:cursor-grab [&>header]:select-none',
@@ -217,7 +217,7 @@ export function PeekWindow({
           data-panel="window-edge"
           data-edge={edge}
           onPointerDown={resize(edge)}
-          className={cn('absolute z-10 touch-none', EDGE_CLASS[edge])}
+          className={cn('absolute z-1 touch-none', EDGE_CLASS[edge])}
         />
       ))}
     </dialog>
@@ -254,7 +254,7 @@ export function PeekChip({
       data-present="chip"
       onKeyDown={onKeyDown}
       className={cn(
-        'fixed end-4 bottom-4 z-40 flex h-12 w-80 max-w-[calc(100vw-2rem)] items-center gap-1 ps-4 pe-2',
+        'fixed end-4 bottom-4 z-chrome flex h-12 w-80 max-w-[calc(100vw-2rem)] items-center gap-1 ps-4 pe-2',
         'rounded-card border border-border bg-popover text-popover-foreground shadow-overlay outline-none',
         'transition-[translate,opacity] duration-slow ease-standard starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none',
       )}

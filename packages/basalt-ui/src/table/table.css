@@ -24,6 +24,7 @@
      with the table at 100% below the threshold nothing overflows and no bar shows */
   [data-slot='table-root'][data-phone='scroll'] [data-slot='table-scroller'],
   [data-slot='table-root'][data-phone='columns'] [data-slot='table-scroller'] {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- this element is the scroll container itself */
     overflow-x: auto;
   }
   [data-slot='table-scroller'] [data-slot='table'] {
@@ -41,7 +42,7 @@
   [data-slot='table-root'][data-fill] [data-slot='table-header'] [data-slot='table-row']::after {
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: var(--basalt-z-sticky);
     background: var(--basalt-surface, Canvas);
   }
   [data-slot='table-root'][data-fill]
@@ -54,11 +55,12 @@
     display: none;
     position: sticky;
     bottom: 0;
-    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 4);
     background: var(--basalt-surface, Canvas);
     color: var(--basalt-ink-muted);
-    font-size: 0.75rem;
+    font-size: var(--basalt-text-xs);
     font-variant-numeric: tabular-nums;
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
     box-shadow: inset 0 1px 0 var(--basalt-hairline);
   }
 
@@ -87,27 +89,31 @@
      paints a band against the row. */
   [data-slot='table-cell']:is([data-pin], [data-kind='tick'], [data-kind='row-number']) {
     background-color: var(--basalt-surface, var(--basalt-canvas));
-    background-image: linear-gradient(var(--row-tint, transparent), var(--row-tint, transparent));
+    background-image: linear-gradient(
+      var(--basalt-table-row-wash, transparent),
+      var(--basalt-table-row-wash, transparent)
+    );
   }
   @media (hover: hover) {
     [data-slot='table-row']:hover > [data-slot='table-cell'] {
-      --row-tint: var(--basalt-hover);
+      --basalt-table-row-wash: var(--basalt-hover);
     }
   }
   [data-slot='table-row']:is([data-focused], [data-popup-open]) > [data-slot='table-cell'] {
-    --row-tint: var(--basalt-hover);
+    --basalt-table-row-wash: var(--basalt-hover);
   }
   [data-slot='table-row']:is([data-focused], [data-popup-open]) {
     background-color: var(--basalt-hover);
   }
   [data-slot='table-row'][data-selected] > [data-slot='table-cell'] {
-    --row-tint: var(--basalt-selected);
+    --basalt-table-row-wash: var(--basalt-selected);
   }
   [data-slot='table-row'][data-selected] {
     background-color: var(--basalt-selected);
   }
   [data-slot='table-tree-lead'] {
-    padding-inline-start: calc(var(--spacing) * 5 * (var(--table-level, 1) - 1));
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the indent is computed from the row's tree level */
+    padding-inline-start: calc(var(--basalt-space) * 5 * (var(--basalt-table-level, 1) - 1));
   }
   [data-slot='table-row'][data-context] > [data-slot='table-cell'] {
     color: var(--basalt-ink-muted);
@@ -377,9 +383,9 @@
     /* a phone row draws its edit slot as the control it is */
     [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-select-cell'] {
-      --table-edit-line: var(--basalt-input);
-      --table-edit-ground: var(--basalt-canvas);
-      --table-edit-chevron: 1;
+      --basalt-table-edit-line: var(--basalt-input);
+      --basalt-table-edit-ground: var(--basalt-canvas);
+      --basalt-table-edit-chevron: 1;
     }
     [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
       colgroup,
@@ -389,9 +395,10 @@
     }
     [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-row'][data-level] {
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the indent is computed from the row's tree level */
       padding-inline-start: calc(
-        var(--table-row-inset, calc(var(--spacing) * 4)) + var(--spacing) * 4 *
-          (var(--table-level, 1) - 1)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4)) + var(--basalt-space) * 4 *
+          (var(--basalt-table-level, 1) - 1)
       );
     }
     [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
@@ -453,9 +460,10 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: var(--spacing) calc(var(--spacing) * 3);
-      padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+      padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
       height: auto !important;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
     }
     /* a lamp's word and a stacked meter's parts, heard in the table, are read on the field */
@@ -521,19 +529,21 @@
       display: grid;
       grid-template-columns:
         auto minmax(0, max-content) minmax(0, 1fr)
-        fit-content(calc(var(--spacing) * 44)) auto;
+        fit-content(calc(var(--basalt-space) * 44)) auto;
       align-items: center;
-      padding: calc(var(--spacing) * 3) var(--table-row-inset, calc(var(--spacing) * 4));
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
       height: auto !important;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
     }
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-slot='table-row']:not([data-group]) {
-      min-height: calc(var(--spacing) * 14);
+      min-height: calc(var(--basalt-space) * 14);
     }
     [data-slot='table-root'][data-below='480'][data-phone='cards'] [data-footer-pick] {
-      min-width: calc(var(--spacing) * 11) !important;
-      min-height: calc(var(--spacing) * 11) !important;
+      min-width: calc(var(--basalt-space) * 11) !important;
+      min-height: calc(var(--basalt-space) * 11) !important;
     }
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -563,7 +573,7 @@
       [data-slot='table-row']:not([data-group])
       [data-slot='table-cell'][data-phone-meta] {
       grid-row: 2;
-      margin-top: calc(var(--spacing) * 0.5);
+      margin-top: calc(var(--basalt-space) * 0.5);
       color: var(--basalt-ink-muted);
       text-align: start !important;
     }
@@ -583,7 +593,7 @@
       [data-slot='table-cell'][data-phone-meta='1']
       ~ [data-phone-meta='2']::before {
       content: '\00b7';
-      margin-inline: calc(var(--spacing) * 1.5);
+      margin-inline: calc(var(--basalt-space) * 1.5);
     }
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -592,7 +602,7 @@
       grid-row: 1 / span 2;
       justify-self: end;
       min-width: auto;
-      margin-inline-start: calc(var(--spacing) * 3);
+      margin-inline-start: calc(var(--basalt-space) * 3);
       white-space: nowrap !important;
       text-align: end !important;
     }
@@ -600,7 +610,7 @@
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-phone-value]
       :is([data-slot='meter'], [data-slot='table-meter-stack']) {
-      width: calc(var(--spacing) * 28);
+      width: calc(var(--basalt-space) * 28);
     }
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-phone-value]
@@ -617,14 +627,14 @@
       [data-slot='table-cell'][data-kind='actions'] {
       grid-column: 5;
       grid-row: 1 / span 2;
-      margin-inline-start: calc(var(--spacing) * 2);
+      margin-inline-start: calc(var(--basalt-space) * 2);
     }
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-slot='table-cell'][data-kind='tick'] {
       grid-column: 1;
       grid-row: 1 / span 2;
-      margin-inline-end: calc(var(--spacing) * 3);
+      margin-inline-end: calc(var(--basalt-space) * 3);
     }
     /* a mono entity with no answering value to share the row rides the title line's end */
     [data-slot='table-root'][data-below='480'][data-phone='cards']
@@ -644,10 +654,11 @@
     }
     [data-slot='table-root'][data-below='480'][data-phone='scroll']
       :is([data-slot='table-scroller'], [data-slot='virtual-list']) {
-      scroll-padding-inline: var(--table-scroll-pad-start, 0px) var(--table-scroll-pad-end, 0px);
+      scroll-padding-inline: var(--basalt-table-scroll-pad-start, 0)
+        var(--basalt-table-scroll-pad-end, 0);
     }
     [data-slot='table-root'][data-below='480'][data-phone='scroll'] [data-slot='table'] {
-      min-width: var(--table-min-scroll);
+      min-width: var(--basalt-table-min-scroll);
     }
     [data-slot='table-root'][data-below='480'][data-phone='scroll']
       [data-slot='table']
@@ -663,7 +674,7 @@
     [data-slot='table-root'][data-below='480'][data-phone='scroll']
       [data-slot='table']
       [data-pin='start'] {
-      inset-inline-start: var(--table-pin-start, 0);
+      inset-inline-start: var(--basalt-table-pin-start, 0);
     }
     [data-slot='table-root'][data-below='480'][data-phone='scroll']
       [data-slot='table']
@@ -672,7 +683,9 @@
     }
     [data-slot='table-root'][data-below='480'][data-phone='scroll']
       [data-slot='table-head']:is([data-pin], [data-kind='tick']) {
-      z-index: 20 !important;
+      /* a pinned head cell stands over the sticky head cells beside it; !important because the
+         head cell's own z-sticky utility sits in a later layer */
+      z-index: calc(var(--basalt-z-sticky) + 1) !important;
     }
     /* a phone keeps only the identity column pinned: a reader's pins scroll with the rest */
     [data-slot='table-root'][data-below='480'][data-look='grid']
@@ -705,9 +718,9 @@
     /* a phone row draws its edit slot as the control it is */
     [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-select-cell'] {
-      --table-edit-line: var(--basalt-input);
-      --table-edit-ground: var(--basalt-canvas);
-      --table-edit-chevron: 1;
+      --basalt-table-edit-line: var(--basalt-input);
+      --basalt-table-edit-ground: var(--basalt-canvas);
+      --basalt-table-edit-chevron: 1;
     }
     [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
       colgroup,
@@ -717,9 +730,10 @@
     }
     [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-row'][data-level] {
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the indent is computed from the row's tree level */
       padding-inline-start: calc(
-        var(--table-row-inset, calc(var(--spacing) * 4)) + var(--spacing) * 4 *
-          (var(--table-level, 1) - 1)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4)) + var(--basalt-space) * 4 *
+          (var(--basalt-table-level, 1) - 1)
       );
     }
     [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
@@ -781,9 +795,10 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: var(--spacing) calc(var(--spacing) * 3);
-      padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+      padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
       height: auto !important;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
     }
     /* a lamp's word and a stacked meter's parts, heard in the table, are read on the field */
@@ -849,19 +864,21 @@
       display: grid;
       grid-template-columns:
         auto minmax(0, max-content) minmax(0, 1fr)
-        fit-content(calc(var(--spacing) * 44)) auto;
+        fit-content(calc(var(--basalt-space) * 44)) auto;
       align-items: center;
-      padding: calc(var(--spacing) * 3) var(--table-row-inset, calc(var(--spacing) * 4));
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
       height: auto !important;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
     }
     [data-slot='table-root'][data-below='800'][data-phone='cards']
       [data-slot='table-row']:not([data-group]) {
-      min-height: calc(var(--spacing) * 14);
+      min-height: calc(var(--basalt-space) * 14);
     }
     [data-slot='table-root'][data-below='800'][data-phone='cards'] [data-footer-pick] {
-      min-width: calc(var(--spacing) * 11) !important;
-      min-height: calc(var(--spacing) * 11) !important;
+      min-width: calc(var(--basalt-space) * 11) !important;
+      min-height: calc(var(--basalt-space) * 11) !important;
     }
     [data-slot='table-root'][data-below='800'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -891,7 +908,7 @@
       [data-slot='table-row']:not([data-group])
       [data-slot='table-cell'][data-phone-meta] {
       grid-row: 2;
-      margin-top: calc(var(--spacing) * 0.5);
+      margin-top: calc(var(--basalt-space) * 0.5);
       color: var(--basalt-ink-muted);
       text-align: start !important;
     }
@@ -911,7 +928,7 @@
       [data-slot='table-cell'][data-phone-meta='1']
       ~ [data-phone-meta='2']::before {
       content: '\00b7';
-      margin-inline: calc(var(--spacing) * 1.5);
+      margin-inline: calc(var(--basalt-space) * 1.5);
     }
     [data-slot='table-root'][data-below='800'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -920,7 +937,7 @@
       grid-row: 1 / span 2;
       justify-self: end;
       min-width: auto;
-      margin-inline-start: calc(var(--spacing) * 3);
+      margin-inline-start: calc(var(--basalt-space) * 3);
       white-space: nowrap !important;
       text-align: end !important;
     }
@@ -928,7 +945,7 @@
     [data-slot='table-root'][data-below='800'][data-phone='cards']
       [data-phone-value]
       :is([data-slot='meter'], [data-slot='table-meter-stack']) {
-      width: calc(var(--spacing) * 28);
+      width: calc(var(--basalt-space) * 28);
     }
     [data-slot='table-root'][data-below='800'][data-phone='cards']
       [data-phone-value]
@@ -945,14 +962,14 @@
       [data-slot='table-cell'][data-kind='actions'] {
       grid-column: 5;
       grid-row: 1 / span 2;
-      margin-inline-start: calc(var(--spacing) * 2);
+      margin-inline-start: calc(var(--basalt-space) * 2);
     }
     [data-slot='table-root'][data-below='800'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-slot='table-cell'][data-kind='tick'] {
       grid-column: 1;
       grid-row: 1 / span 2;
-      margin-inline-end: calc(var(--spacing) * 3);
+      margin-inline-end: calc(var(--basalt-space) * 3);
     }
     /* a mono entity with no answering value to share the row rides the title line's end */
     [data-slot='table-root'][data-below='800'][data-phone='cards']
@@ -972,10 +989,11 @@
     }
     [data-slot='table-root'][data-below='800'][data-phone='scroll']
       :is([data-slot='table-scroller'], [data-slot='virtual-list']) {
-      scroll-padding-inline: var(--table-scroll-pad-start, 0px) var(--table-scroll-pad-end, 0px);
+      scroll-padding-inline: var(--basalt-table-scroll-pad-start, 0)
+        var(--basalt-table-scroll-pad-end, 0);
     }
     [data-slot='table-root'][data-below='800'][data-phone='scroll'] [data-slot='table'] {
-      min-width: var(--table-min-scroll);
+      min-width: var(--basalt-table-min-scroll);
     }
     [data-slot='table-root'][data-below='800'][data-phone='scroll']
       [data-slot='table']
@@ -991,7 +1009,7 @@
     [data-slot='table-root'][data-below='800'][data-phone='scroll']
       [data-slot='table']
       [data-pin='start'] {
-      inset-inline-start: var(--table-pin-start, 0);
+      inset-inline-start: var(--basalt-table-pin-start, 0);
     }
     [data-slot='table-root'][data-below='800'][data-phone='scroll']
       [data-slot='table']
@@ -1000,7 +1018,9 @@
     }
     [data-slot='table-root'][data-below='800'][data-phone='scroll']
       [data-slot='table-head']:is([data-pin], [data-kind='tick']) {
-      z-index: 20 !important;
+      /* a pinned head cell stands over the sticky head cells beside it; !important because the
+         head cell's own z-sticky utility sits in a later layer */
+      z-index: calc(var(--basalt-z-sticky) + 1) !important;
     }
     /* a phone keeps only the identity column pinned: a reader's pins scroll with the rest */
     [data-slot='table-root'][data-below='800'][data-look='grid']
@@ -1034,9 +1054,9 @@
     /* a phone row draws its edit slot as the control it is */
     [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-select-cell'] {
-      --table-edit-line: var(--basalt-input);
-      --table-edit-ground: var(--basalt-canvas);
-      --table-edit-chevron: 1;
+      --basalt-table-edit-line: var(--basalt-input);
+      --basalt-table-edit-ground: var(--basalt-canvas);
+      --basalt-table-edit-chevron: 1;
     }
     [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
       colgroup,
@@ -1046,9 +1066,10 @@
     }
     [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-row'][data-level] {
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the indent is computed from the row's tree level */
       padding-inline-start: calc(
-        var(--table-row-inset, calc(var(--spacing) * 4)) + var(--spacing) * 4 *
-          (var(--table-level, 1) - 1)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4)) + var(--basalt-space) * 4 *
+          (var(--basalt-table-level, 1) - 1)
       );
     }
     [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
@@ -1110,9 +1131,10 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: var(--spacing) calc(var(--spacing) * 3);
-      padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+      padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
       height: auto !important;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
     }
     /* a lamp's word and a stacked meter's parts, heard in the table, are read on the field */
@@ -1178,19 +1200,21 @@
       display: grid;
       grid-template-columns:
         auto minmax(0, max-content) minmax(0, 1fr)
-        fit-content(calc(var(--spacing) * 44)) auto;
+        fit-content(calc(var(--basalt-space) * 44)) auto;
       align-items: center;
-      padding: calc(var(--spacing) * 3) var(--table-row-inset, calc(var(--spacing) * 4));
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
       height: auto !important;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
     }
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-slot='table-row']:not([data-group]) {
-      min-height: calc(var(--spacing) * 14);
+      min-height: calc(var(--basalt-space) * 14);
     }
     [data-slot='table-root'][data-below='700'][data-phone='cards'] [data-footer-pick] {
-      min-width: calc(var(--spacing) * 11) !important;
-      min-height: calc(var(--spacing) * 11) !important;
+      min-width: calc(var(--basalt-space) * 11) !important;
+      min-height: calc(var(--basalt-space) * 11) !important;
     }
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -1220,7 +1244,7 @@
       [data-slot='table-row']:not([data-group])
       [data-slot='table-cell'][data-phone-meta] {
       grid-row: 2;
-      margin-top: calc(var(--spacing) * 0.5);
+      margin-top: calc(var(--basalt-space) * 0.5);
       color: var(--basalt-ink-muted);
       text-align: start !important;
     }
@@ -1240,7 +1264,7 @@
       [data-slot='table-cell'][data-phone-meta='1']
       ~ [data-phone-meta='2']::before {
       content: '\00b7';
-      margin-inline: calc(var(--spacing) * 1.5);
+      margin-inline: calc(var(--basalt-space) * 1.5);
     }
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -1249,7 +1273,7 @@
       grid-row: 1 / span 2;
       justify-self: end;
       min-width: auto;
-      margin-inline-start: calc(var(--spacing) * 3);
+      margin-inline-start: calc(var(--basalt-space) * 3);
       white-space: nowrap !important;
       text-align: end !important;
     }
@@ -1257,7 +1281,7 @@
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-phone-value]
       :is([data-slot='meter'], [data-slot='table-meter-stack']) {
-      width: calc(var(--spacing) * 28);
+      width: calc(var(--basalt-space) * 28);
     }
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-phone-value]
@@ -1274,14 +1298,14 @@
       [data-slot='table-cell'][data-kind='actions'] {
       grid-column: 5;
       grid-row: 1 / span 2;
-      margin-inline-start: calc(var(--spacing) * 2);
+      margin-inline-start: calc(var(--basalt-space) * 2);
     }
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-slot='table-cell'][data-kind='tick'] {
       grid-column: 1;
       grid-row: 1 / span 2;
-      margin-inline-end: calc(var(--spacing) * 3);
+      margin-inline-end: calc(var(--basalt-space) * 3);
     }
     /* a mono entity with no answering value to share the row rides the title line's end */
     [data-slot='table-root'][data-below='700'][data-phone='cards']
@@ -1301,10 +1325,11 @@
     }
     [data-slot='table-root'][data-below='700'][data-phone='scroll']
       :is([data-slot='table-scroller'], [data-slot='virtual-list']) {
-      scroll-padding-inline: var(--table-scroll-pad-start, 0px) var(--table-scroll-pad-end, 0px);
+      scroll-padding-inline: var(--basalt-table-scroll-pad-start, 0)
+        var(--basalt-table-scroll-pad-end, 0);
     }
     [data-slot='table-root'][data-below='700'][data-phone='scroll'] [data-slot='table'] {
-      min-width: var(--table-min-scroll);
+      min-width: var(--basalt-table-min-scroll);
     }
     [data-slot='table-root'][data-below='700'][data-phone='scroll']
       [data-slot='table']
@@ -1320,7 +1345,7 @@
     [data-slot='table-root'][data-below='700'][data-phone='scroll']
       [data-slot='table']
       [data-pin='start'] {
-      inset-inline-start: var(--table-pin-start, 0);
+      inset-inline-start: var(--basalt-table-pin-start, 0);
     }
     [data-slot='table-root'][data-below='700'][data-phone='scroll']
       [data-slot='table']
@@ -1329,7 +1354,9 @@
     }
     [data-slot='table-root'][data-below='700'][data-phone='scroll']
       [data-slot='table-head']:is([data-pin], [data-kind='tick']) {
-      z-index: 20 !important;
+      /* a pinned head cell stands over the sticky head cells beside it; !important because the
+         head cell's own z-sticky utility sits in a later layer */
+      z-index: calc(var(--basalt-z-sticky) + 1) !important;
     }
     /* a phone keeps only the identity column pinned: a reader's pins scroll with the rest */
     [data-slot='table-root'][data-below='700'][data-look='grid']
@@ -1362,9 +1389,9 @@
     /* a phone row draws its edit slot as the control it is */
     [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-select-cell'] {
-      --table-edit-line: var(--basalt-input);
-      --table-edit-ground: var(--basalt-canvas);
-      --table-edit-chevron: 1;
+      --basalt-table-edit-line: var(--basalt-input);
+      --basalt-table-edit-ground: var(--basalt-canvas);
+      --basalt-table-edit-chevron: 1;
     }
     [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
       colgroup,
@@ -1374,9 +1401,10 @@
     }
     [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-row'][data-level] {
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the indent is computed from the row's tree level */
       padding-inline-start: calc(
-        var(--table-row-inset, calc(var(--spacing) * 4)) + var(--spacing) * 4 *
-          (var(--table-level, 1) - 1)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4)) + var(--basalt-space) * 4 *
+          (var(--basalt-table-level, 1) - 1)
       );
     }
     [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
@@ -1438,9 +1466,10 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: var(--spacing) calc(var(--spacing) * 3);
-      padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+      padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
       height: auto !important;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
     }
     /* a lamp's word and a stacked meter's parts, heard in the table, are read on the field */
@@ -1492,19 +1521,21 @@
       display: grid;
       grid-template-columns:
         auto minmax(0, max-content) minmax(0, 1fr)
-        fit-content(calc(var(--spacing) * 44)) auto;
+        fit-content(calc(var(--basalt-space) * 44)) auto;
       align-items: center;
-      padding: calc(var(--spacing) * 3) var(--table-row-inset, calc(var(--spacing) * 4));
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
       height: auto !important;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
     }
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-slot='table-row']:not([data-group]) {
-      min-height: calc(var(--spacing) * 14);
+      min-height: calc(var(--basalt-space) * 14);
     }
     [data-slot='table-root'][data-below='always'][data-phone='cards'] [data-footer-pick] {
-      min-width: calc(var(--spacing) * 11) !important;
-      min-height: calc(var(--spacing) * 11) !important;
+      min-width: calc(var(--basalt-space) * 11) !important;
+      min-height: calc(var(--basalt-space) * 11) !important;
     }
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -1534,7 +1565,7 @@
       [data-slot='table-row']:not([data-group])
       [data-slot='table-cell'][data-phone-meta] {
       grid-row: 2;
-      margin-top: calc(var(--spacing) * 0.5);
+      margin-top: calc(var(--basalt-space) * 0.5);
       color: var(--basalt-ink-muted);
       text-align: start !important;
     }
@@ -1554,7 +1585,7 @@
       [data-slot='table-cell'][data-phone-meta='1']
       ~ [data-phone-meta='2']::before {
       content: '\00b7';
-      margin-inline: calc(var(--spacing) * 1.5);
+      margin-inline: calc(var(--basalt-space) * 1.5);
     }
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -1563,7 +1594,7 @@
       grid-row: 1 / span 2;
       justify-self: end;
       min-width: auto;
-      margin-inline-start: calc(var(--spacing) * 3);
+      margin-inline-start: calc(var(--basalt-space) * 3);
       white-space: nowrap !important;
       text-align: end !important;
     }
@@ -1571,7 +1602,7 @@
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-phone-value]
       :is([data-slot='meter'], [data-slot='table-meter-stack']) {
-      width: calc(var(--spacing) * 28);
+      width: calc(var(--basalt-space) * 28);
     }
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-phone-value]
@@ -1588,14 +1619,14 @@
       [data-slot='table-cell'][data-kind='actions'] {
       grid-column: 5;
       grid-row: 1 / span 2;
-      margin-inline-start: calc(var(--spacing) * 2);
+      margin-inline-start: calc(var(--basalt-space) * 2);
     }
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-slot='table-cell'][data-kind='tick'] {
       grid-column: 1;
       grid-row: 1 / span 2;
-      margin-inline-end: calc(var(--spacing) * 3);
+      margin-inline-end: calc(var(--basalt-space) * 3);
     }
     /* a mono entity with no answering value to share the row rides the title line's end */
     [data-slot='table-root'][data-below='always'][data-phone='cards']
@@ -1650,11 +1681,13 @@
      cell keeps its rule, so the grid closes before the filler */
   [data-slot='table-root'][data-look='grid']
     :is([data-slot='table-scroller'], [data-slot='virtual-list']) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- this element is the scroll container itself */
     overflow-x: auto;
-    scroll-padding-inline: var(--table-scroll-pad-start, 0px) var(--table-scroll-pad-end, 0px);
+    scroll-padding-inline: var(--basalt-table-scroll-pad-start, 0)
+      var(--basalt-table-scroll-pad-end, 0);
   }
   [data-slot='table-root'][data-look='grid'] [data-slot='table'] {
-    min-width: var(--table-min-scroll);
+    min-width: var(--basalt-table-min-scroll);
   }
   [data-slot='table-root'][data-look='grid']
     [data-slot='table']
@@ -1666,17 +1699,19 @@
     inset-inline-start: 0;
   }
   [data-slot='table-root'][data-look='grid'] [data-slot='table'] [data-kind='row-number'] {
-    inset-inline-start: var(--table-number-at, 0);
+    inset-inline-start: var(--basalt-table-number-at, 0);
   }
   [data-slot='table-root'][data-look='grid'] [data-slot='table'] [data-pin='start'] {
-    inset-inline-start: var(--table-pin-at, var(--table-pin-start, 0));
+    inset-inline-start: var(--basalt-table-pin-at, var(--basalt-table-pin-start, 0));
   }
   [data-slot='table-root'][data-look='grid'] [data-slot='table'] [data-pin='end'] {
     inset-inline-end: 0;
   }
   [data-slot='table-root'][data-look='grid']
     [data-slot='table-head']:is([data-pin], [data-kind='tick'], [data-kind='row-number']) {
-    z-index: 20 !important;
+    /* a pinned head cell stands over the sticky head cells beside it; !important because the
+       head cell's own z-sticky utility sits in a later layer */
+    z-index: calc(var(--basalt-z-sticky) + 1) !important;
   }
   [data-slot='table-root'][data-look='grid'][data-fill] [data-slot='table-row'] > :last-child {
     border-inline-end-width: 1px !important;
@@ -1691,10 +1726,11 @@
   /* the head keeps the density row: its menu button's ring needs the room a compact row lacks at the
      scroller's top edge, where the sideways scroll clips it */
   [data-slot='table-root'][data-look='grid'] [data-slot='table-header'] {
-    --table-row-h: var(--basalt-row-h);
+    --basalt-table-row-h: var(--basalt-row-h);
   }
   /* the focused cell of the grid: the kit's ring, inset so the pinned columns never clip it */
   [data-slot='table-root'][data-look='grid'] [data-slot='table-cell']:focus-visible {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the focus ring, the one brand outline, drawn by the part that owns the control */
     outline: 2px solid var(--basalt-brand);
     outline-offset: -2px;
   }
@@ -1709,7 +1745,7 @@
       display: inline;
     }
     & > [data-slot='table-cell-stack-sub'] {
-      margin-inline-start: calc(var(--spacing) * 1.5);
+      margin-inline-start: calc(var(--basalt-space) * 1.5);
     }
   }
 
@@ -1753,10 +1789,10 @@
     /* the head's controls and the cell gutters tighten, so the three columns' least widths sum to what the card holds */
     [data-below='480'][data-phone='columns']
       :is([data-slot='table-head'], [data-slot='table-cell']) {
-      padding-inline: calc(var(--spacing) * 2) !important;
+      padding-inline: calc(var(--basalt-space) * 2) !important;
     }
     [data-below='480'][data-phone='columns'] [data-slot='table-head'] [data-slot='button'] {
-      inline-size: calc(var(--spacing) * 4);
+      inline-size: calc(var(--basalt-space) * 4);
       min-inline-size: 0;
     }
     [data-below='480'][data-phone='columns'] [data-identity],
@@ -1790,10 +1826,10 @@
     /* the head's controls and the cell gutters tighten, so the three columns' least widths sum to what the card holds */
     [data-below='700'][data-phone='columns']
       :is([data-slot='table-head'], [data-slot='table-cell']) {
-      padding-inline: calc(var(--spacing) * 2) !important;
+      padding-inline: calc(var(--basalt-space) * 2) !important;
     }
     [data-below='700'][data-phone='columns'] [data-slot='table-head'] [data-slot='button'] {
-      inline-size: calc(var(--spacing) * 4);
+      inline-size: calc(var(--basalt-space) * 4);
       min-inline-size: 0;
     }
     [data-below='700'][data-phone='columns'] [data-identity],
@@ -1826,10 +1862,10 @@
     /* the head's controls and the cell gutters tighten, so the three columns' least widths sum to what the card holds */
     [data-below='800'][data-phone='columns']
       :is([data-slot='table-head'], [data-slot='table-cell']) {
-      padding-inline: calc(var(--spacing) * 2) !important;
+      padding-inline: calc(var(--basalt-space) * 2) !important;
     }
     [data-below='800'][data-phone='columns'] [data-slot='table-head'] [data-slot='button'] {
-      inline-size: calc(var(--spacing) * 4);
+      inline-size: calc(var(--basalt-space) * 4);
       min-inline-size: 0;
     }
     [data-below='800'][data-phone='columns'] [data-identity],
@@ -1862,10 +1898,10 @@
     /* the head's controls and the cell gutters tighten, so the three columns' least widths sum to what the card holds */
     [data-below='always'][data-phone='columns']
       :is([data-slot='table-head'], [data-slot='table-cell']) {
-      padding-inline: calc(var(--spacing) * 2) !important;
+      padding-inline: calc(var(--basalt-space) * 2) !important;
     }
     [data-below='always'][data-phone='columns'] [data-slot='table-head'] [data-slot='button'] {
-      inline-size: calc(var(--spacing) * 4);
+      inline-size: calc(var(--basalt-space) * 4);
       min-inline-size: 0;
     }
     [data-below='always'][data-phone='columns'] [data-identity],
@@ -1889,29 +1925,29 @@
       :focus-within,
       [data-popup-open]
     ) {
-    border-color: var(--table-edit-line, transparent) !important;
-    background-color: var(--table-edit-ground, transparent) !important;
-    --table-edit-mark: var(--table-edit-chevron, 0);
+    border-color: var(--basalt-table-edit-line, transparent) !important;
+    background-color: var(--basalt-table-edit-ground, transparent) !important;
+    --basalt-table-edit-mark: var(--basalt-table-edit-chevron, 0);
   }
   [data-slot='table-select-cell'][data-pending] {
-    --table-edit-line: var(--basalt-input);
-    --table-edit-ground: var(--basalt-canvas);
-    --table-edit-chevron: 1;
+    --basalt-table-edit-line: var(--basalt-input);
+    --basalt-table-edit-ground: var(--basalt-canvas);
+    --basalt-table-edit-chevron: 1;
   }
   @media (hover: hover) and (pointer: fine) {
     [data-slot='table-row']:hover [data-slot='table-select-cell'] {
-      --table-edit-line: var(--basalt-input);
-      --table-edit-ground: var(--basalt-canvas);
-      --table-edit-chevron: 1;
+      --basalt-table-edit-line: var(--basalt-input);
+      --basalt-table-edit-ground: var(--basalt-canvas);
+      --basalt-table-edit-chevron: 1;
     }
   }
   [data-slot='table-select-cell'] [data-slot='select-trigger'] > svg:last-child {
-    opacity: var(--table-edit-mark, 1);
+    opacity: var(--basalt-table-edit-mark, 1);
   }
   /* the value sits where the column's text does; a trigger reads at the cell's size (a combobox input
      keeps its own, which spares iOS a zoom) */
   [data-slot='table-select-cell'] :is([data-slot='select-trigger'], [data-slot='combobox-input']) {
-    margin-inline: calc(var(--spacing) * -2);
+    margin-inline: calc(var(--basalt-space) * -2);
   }
   [data-slot='table-select-cell'] [data-slot='select-trigger'] {
     font-size: inherit !important;
@@ -1928,6 +1964,7 @@
     touch-action: none;
   }
   [data-slot='table-resize']:focus-visible {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the focus ring, the one brand outline, drawn by the part that owns the control */
     outline: 2px solid var(--basalt-brand);
     outline-offset: -2px;
   }
@@ -1947,37 +1984,42 @@
   [data-slot='table-resize'][data-active]::after {
     inset-block: 0;
     width: 2px;
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the selected span and the dragged edge are marked in the brand by the part that draws them */
     background: var(--basalt-brand);
   }
 
   /* a view's row height: `data-density` on the scroller, the head keeps the app's */
   [data-slot='table-root'] {
-    --table-app-row-h: var(--basalt-row-h);
-    --table-app-ctl-h: var(--basalt-ctl-h);
+    --basalt-table-app-row-h: var(--basalt-row-h);
+    --basalt-table-app-ctl-h: var(--basalt-ctl-h);
   }
   [data-slot='table-scroller'][data-density]
     :is([data-slot='table-header'], [data-slot='table-footer']) {
-    --table-row-h: var(--table-app-row-h);
-    --basalt-ctl-h: var(--table-app-ctl-h);
+    --basalt-table-row-h: var(--basalt-table-app-row-h);
+    --basalt-ctl-h: var(--basalt-table-app-ctl-h);
   }
   [data-slot='table-body'][data-density]:not([data-look='grid'] > [data-density='dense']) {
-    --table-row-h: var(--basalt-row-h);
+    --basalt-table-row-h: var(--basalt-row-h);
   }
 
   /* the last pinned column casts a shadow once the scroller moved sideways */
   [data-slot='table-root'][data-scrolled] [data-pin-edge] {
-    box-shadow: var(--table-edge-x, 8px) 0 12px -8px
+    /* a range around the one declaration: the function stands inside a value of several lines */
+    /* stylelint-disable function-disallowed-list -- the pinned edge's shade is the ink in light and the canvas in dark, and no token pairs them */
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- the pinned column's edge shade, offset from the part's own input */
+    box-shadow: var(--basalt-table-edge-x, 8px) 0 12px -8px
       light-dark(
         color-mix(in oklab, var(--basalt-ink) 14%, transparent),
         color-mix(in oklab, var(--basalt-canvas) 80%, transparent)
       );
+    /* stylelint-enable function-disallowed-list */
   }
   [data-slot='table-root']:dir(rtl) {
-    --table-edge-x: -8px;
+    --basalt-table-edge-x: -8px;
   }
 
   [data-kind='row-number'] {
-    padding-inline: calc(var(--spacing) * 2) !important;
+    padding-inline: calc(var(--basalt-space) * 2) !important;
   }
   /* an empty footer pick takes no room until its row is pointed at or the pick is focused */
   [data-footer-pick][data-quiet] > [data-reveal] {
@@ -2006,15 +2048,16 @@
     [data-layout='list'] tr {
       display: flex;
       align-items: center;
-      gap: calc(var(--spacing) * 4);
-      padding-inline: calc(var(--spacing) * 3);
-      min-height: calc(var(--spacing) * 14);
+      gap: calc(var(--basalt-space) * 4);
+      padding-inline: calc(var(--basalt-space) * 3);
+      min-height: calc(var(--basalt-space) * 14);
       height: auto !important;
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
     }
     [data-layout='list'] thead tr {
-      min-height: calc(var(--spacing) * 8);
-      font-size: 0.75rem;
+      min-height: calc(var(--basalt-space) * 8);
+      font-size: var(--basalt-text-xs);
       color: var(--basalt-ink-muted);
     }
     [data-layout='list'] thead :is(button, span) {
@@ -2063,22 +2106,45 @@
   :is([data-slot='table-cell'], [data-slot='table-head']):is([data-tint], [data-tone]),
   [data-row-state='error'] > [data-slot='table-cell'] {
     background:
-      linear-gradient(var(--row-tint, transparent), var(--row-tint, transparent)),
-      linear-gradient(var(--table-ground), var(--table-ground)),
+      linear-gradient(
+        var(--basalt-table-row-wash, transparent),
+        var(--basalt-table-row-wash, transparent)
+      ),
+      linear-gradient(var(--basalt-table-ground), var(--basalt-table-ground)),
       var(--basalt-surface, var(--basalt-canvas));
   }
   :is([data-tint='good'], [data-tone='good']) {
-    --table-ground: color-mix(in srgb, var(--basalt-good) var(--basalt-tint-pct), transparent);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a status tint over its token, its share read from --basalt-tint-pct */
+    --basalt-table-ground: color-mix(
+      in srgb,
+      var(--basalt-good) var(--basalt-tint-pct),
+      transparent
+    );
   }
   :is([data-tint='warn'], [data-tone='warn']) {
-    --table-ground: color-mix(in srgb, var(--basalt-warn) var(--basalt-tint-pct), transparent);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a status tint over its token, its share read from --basalt-tint-pct */
+    --basalt-table-ground: color-mix(
+      in srgb,
+      var(--basalt-warn) var(--basalt-tint-pct),
+      transparent
+    );
   }
   :is([data-tint='bad'], [data-tone='bad']),
   [data-row-state='error'] > [data-slot='table-cell'] {
-    --table-ground: color-mix(in srgb, var(--basalt-bad) var(--basalt-tint-pct), transparent);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a status tint over its token, its share read from --basalt-tint-pct */
+    --basalt-table-ground: color-mix(
+      in srgb,
+      var(--basalt-bad) var(--basalt-tint-pct),
+      transparent
+    );
   }
   :is([data-tint='info'], [data-tone='info']) {
-    --table-ground: color-mix(in srgb, var(--basalt-info) var(--basalt-tint-pct), transparent);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a status tint over its token, its share read from --basalt-tint-pct */
+    --basalt-table-ground: color-mix(
+      in srgb,
+      var(--basalt-info) var(--basalt-tint-pct),
+      transparent
+    );
   }
   [data-row-state='muted'] > [data-slot='table-cell'],
   :is([data-slot='table-row-text'], [data-slot='table-head-sub']) {
@@ -2087,6 +2153,7 @@
   /* the current column (today): an accent rule under its head, a quiet ground under its cells */
   [data-slot='table-head'][data-current] {
     color: var(--basalt-ink);
+    /* stylelint-disable-next-line declaration-property-value-allowed-list, declaration-property-value-disallowed-list -- the current column's brand rule, a line drawn as an inset shadow that takes no layout */
     box-shadow: inset 0 -2px 0 var(--basalt-brand);
   }
   [data-slot='table-cell'][data-current]:not([data-tint]) {
@@ -2094,10 +2161,10 @@
   }
   /* a run's group row: its own height, the header row sticks under it */
   [data-group-row] {
-    --table-row-h: 1.5rem;
+    --basalt-table-row-h: calc(var(--basalt-space) * 6);
   }
   [data-slot='table-header']:has(> [data-group-row]) > :not([data-group-row]) > th {
-    top: 1.5rem !important;
+    top: calc(var(--basalt-space) * 6) !important;
   }
   [data-group-head] {
     color: var(--basalt-ink);

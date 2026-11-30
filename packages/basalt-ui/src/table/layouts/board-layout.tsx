@@ -210,7 +210,7 @@ export function BoardLayout<T>({
                 move={move}
               />
               {selection !== undefined && (
-                <span className="absolute end-3 bottom-2.5 z-10 inline-flex">
+                <span className="absolute end-3 bottom-2.5 z-1 inline-flex">
                   <CardTick selection={selection} id={item.id} title={face.title} />
                 </span>
               )}

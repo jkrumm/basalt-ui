@@ -11,7 +11,7 @@ slots: [stat-card, stat-chart, stat-figure, stat-stale, stat-sub, stat-target, s
 
 The signature stat card: one shell holding a header and a footer of at most two facts, and an
 inset one surface step down inside a 4 px gutter with the figure, its delta pill and verdict, a
-sub line and a chart box, all on one left edge (`--card-edge`). The inset is as tall as the rows
+sub line and a chart box, all on one left edge (`--basalt-card-edge`). The inset is as tall as the rows
 the card declares, the same at every phase, and its loading skeleton draws those rows; `chart`
 is called only in `ready` and `stale`, in a fixed box. A stale card says so at the end of the
 figure row.

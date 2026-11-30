@@ -112,7 +112,7 @@ const ROW =
   'flex min-h-10 w-full min-w-0 flex-1 flex-col justify-center gap-1.5 rounded-ctrl px-2 -mx-2 pointer-coarse:min-h-11'
 
 /** The same step for the body's height, so a full list never scrolls by the touch rows' extra. */
-const ROW_STEP = '[--bar-row:10] pointer-coarse:[--bar-row:11]'
+const ROW_STEP = '[--basalt-card-bar-row:10] pointer-coarse:[--basalt-card-bar-row:11]'
 
 const TARGET =
   'border-0 bg-transparent text-left text-foreground no-underline hover:bg-accent focus-ring focus-visible:-outline-offset-2'
@@ -232,7 +232,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
         )}
         <Inset
           className={cn('flex grow flex-col', ROW_STEP)}
-          style={bodyHeight(rows, 'var(--bar-row)')}
+          style={bodyHeight(rows, 'var(--basalt-card-bar-row)')}
         >
           <HostTitleContext.Provider value={title}>
             <CardPhase

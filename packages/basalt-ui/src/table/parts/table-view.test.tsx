@@ -270,7 +270,7 @@ describe('row height', () => {
     expect(scroller?.getAttribute('data-density')).toBe('comfortable')
     // The scroller's own `--basalt-row-h` is the step's; the head row is the root's, which no step moves.
     expect(scroller?.style.maxHeight).toBe(
-      'calc(var(--table-app-row-h, var(--basalt-row-h)) + 3 * var(--table-row-h, var(--basalt-row-h)))',
+      'calc(var(--basalt-table-app-row-h, var(--basalt-row-h)) + 3 * var(--basalt-table-row-h, var(--basalt-row-h)))',
     )
   })
 

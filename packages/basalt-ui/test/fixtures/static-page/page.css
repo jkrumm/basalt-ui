@@ -1,0 +1,23 @@
+:root {
+  --basalt-space: 0.2rem;
+}
+
+.page {
+  display: grid;
+  gap: calc(var(--basalt-space) * 1.5);
+  margin-inline: auto;
+  padding: calc(var(--basalt-space) * 6);
+}
+
+.note {
+  position: relative;
+  z-index: 1;
+  margin-block-start: calc(var(--basalt-space) * -2);
+  color: var(--basalt-ink-muted);
+  letter-spacing: var(--basalt-tracking-label);
+}
+
+.popover {
+  position: fixed;
+  z-index: calc(var(--basalt-z-overlay) + 1);
+}

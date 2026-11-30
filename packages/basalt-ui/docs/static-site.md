@@ -33,6 +33,48 @@ its six woff2 files relative to itself (`./files/`), so copy `dist/css/files` be
 Your own rules beat `.basalt-prose` without `!important`. Read color, spacing and type through
 `var(--basalt-*)`, never a literal.
 
+## Spacing, layers and letter spacing
+
+Plain CSS reads the same scales the classes do. Space on the unit, `--basalt-space` (0.25rem):
+`calc(var(--basalt-space) * n)`, with `n` a ladder step (integers, and halves below 4). `* 4` is what
+`p-4` draws, and retuning the one name on `:root` moves both. There is no numbered space family; in
+long-form text the three `--basalt-rhythm-*` steps follow the type size.
+
+```css
+.panel {
+  padding: calc(var(--basalt-space) * 4);
+  gap: calc(var(--basalt-space) * 1.5);
+}
+
+.table-head {
+  position: sticky;
+  top: 0;
+  z-index: var(--basalt-z-sticky);
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: var(--basalt-tracking-label);
+}
+```
+
+Stack on a named layer. The package's own parts sit on these, so a page can place itself above or
+below one without guessing:
+
+| Layer                | Value | What sits there                                         |
+| -------------------- | ----- | ------------------------------------------------------- |
+| `--basalt-z-sticky`  | 10    | pinned inside scrolling content: a table head, a footer |
+| `--basalt-z-bar`     | 20    | the sticky page bar, a panel docked beside the page     |
+| `--basalt-z-panel`   | 30    | a panel over the page: peek, dock, the phone drawer     |
+| `--basalt-z-chrome`  | 40    | chrome over panels: the phone section bar, a float      |
+| `--basalt-z-overlay` | 50    | dialog, sheet, popover, menu                            |
+| `--basalt-z-toast`   | 60    | toasts, over every popup                                |
+
+`0` to `3` stays a number: the order inside one part. `calc(var(--basalt-z-sticky) + 1)` puts one thing
+just over a layer. Two letter-spacing tokens: `--basalt-tracking-head` for a large heading,
+`--basalt-tracking-label` for an uppercase label. `basalt-ui lint` holds all three scales in
+`.css`, `.html`, `.astro` and `.mdx`.
+
 ## Diagrams (archify)
 
 A fifth, opt-in entry themes an [archify](https://github.com/tt-a1i/archify) diagram: load

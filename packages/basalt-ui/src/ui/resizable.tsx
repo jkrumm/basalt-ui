@@ -61,7 +61,7 @@ export function ResizablePanel({ style, ...rest }: ResizablePanelProps): ReactEl
 }
 
 const GRIP =
-  'z-10 shrink-0 rounded-full bg-faint group-aria-[orientation=vertical]/handle:h-6 group-aria-[orientation=vertical]/handle:w-1 group-aria-[orientation=horizontal]/handle:h-1 group-aria-[orientation=horizontal]/handle:w-6'
+  'z-1 shrink-0 rounded-full bg-faint group-aria-[orientation=vertical]/handle:h-6 group-aria-[orientation=vertical]/handle:w-1 group-aria-[orientation=horizontal]/handle:h-1 group-aria-[orientation=horizontal]/handle:w-6'
 
 /**
  * The divider between two panels: a hairline that turns brand on hover, while it is dragged and on
