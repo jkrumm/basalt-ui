@@ -17,7 +17,7 @@ import { lists } from '../core/messages/lists'
 import { FrameHeadBand } from '../core/frame-head'
 import { Card, CardPhase, Inset } from '../ui/card'
 import { Status } from '../ui/status'
-import { bodyHeight, listRows, ScrollRegion } from './bar-list-scroll'
+import { bodyHeight, listRows, ROW_STEP, ScrollRegion } from './bar-list-scroll'
 import type { ListRows } from './bar-list-scroll'
 import type { CardTarget, FrameHead } from './contract'
 import { linkedList, linkedRow, useRowsLink } from './list-focus'
@@ -82,10 +82,8 @@ export type RowListProps<I = unknown> = FrameHead &
 const keyOf = (item: RowListItem): string => item.key ?? item.label
 
 const ROW_BASE = 'flex w-full min-w-0 items-center justify-between gap-3 rounded-ctrl px-2 -mx-2'
-const ROW_HEIGHT = { 1: 'min-h-10', 2: 'min-h-12' } as const
-
-/** The spacing steps of a row: 40 px (`lines` 1) and 48 px (`lines` 2). */
-const ROW_STEPS = { 1: 10, 2: 12 } as const
+/** A row is at least 40 px (`lines` 1) or 48 px (`lines` 2); a one-line row can be a target, so it is 44 px on a touch pointer. */
+const ROW_HEIGHT = { 1: 'min-h-10 pointer-coarse:min-h-11', 2: 'min-h-12' } as const
 const TARGET =
   'border-0 bg-transparent text-left text-foreground no-underline hover:bg-accent focus-ring focus-visible:-outline-offset-2'
 
@@ -98,7 +96,7 @@ function RowSkeleton({ rows, lines }: { rows: number; lines: 1 | 2 }): ReactElem
           key={i}
           className={cn(
             'flex shrink-0 items-center justify-between gap-6',
-            lines === 2 ? 'h-12' : 'h-10',
+            lines === 2 ? 'h-12' : 'h-10 pointer-coarse:h-11',
           )}
         >
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -255,7 +253,10 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
             ) : undefined
           }
         />
-        <Inset className="flex grow flex-col" style={bodyHeight(rows, ROW_STEPS[lines])}>
+        <Inset
+          className={cn('flex grow flex-col', lines === 1 && ROW_STEP)}
+          style={bodyHeight(rows, lines === 1 ? 'var(--basalt-card-bar-row)' : 12)}
+        >
           <HostTitleContext.Provider value={title}>
             <CardPhase
               phase={phase}
