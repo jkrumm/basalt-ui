@@ -8,12 +8,14 @@
  *
  * A finding is waived like any other: `oxlint-disable-next-line basalt/<id> -- <why>` on the line
  * above, inside an HTML or JSX comment. `templateWaivers` reads those lines for this scanner and for
- * the record, so a waiver honoured here is one the record lists.
+ * the record, so a waiver honoured here is one the record lists. A waiver with no `-- <why>` is
+ * itself a finding (`basalt/waiver-needs-reason`), as it is in a `.tsx` file.
  */
 import { formMessage } from '../../lint/factory'
 import { isClassForm, isEnabled } from '../../lint/rule-table'
 import type { Form } from '../../lint/rule-table'
 import { CLASS_RULES } from '../../lint/rules/class/table'
+import { PLACEHOLDER_REASON } from '../../lint/rules/structure/waiver-needs-reason'
 
 export type TemplateFinding = { line: number; id: string; message: string }
 
@@ -53,12 +55,21 @@ export type TemplateWaiver = { line: number; ids: string[]; reason: string }
 const WAIVER = /oxlint-disable-next-line(?=\s)(.*)/
 const COMMENT_END = /\*\/|-->/
 
+/** The text after a directive that opens a comment on its line, or a line-leading one whose comment closes on it; prose is no waiver. */
+function directiveTail(text: string): string | undefined {
+  const at = text.indexOf('oxlint-disable-next-line')
+  if (at < 0) return undefined
+  const before = text.slice(0, at)
+  const opened = /<!--|\{\/\*/.test(before) || (before.trim() === '' && COMMENT_END.test(text))
+  return opened ? WAIVER.exec(text)?.[1] : undefined
+}
+
 /** The waivers of one template; an id counts before the `--` reason, and fenced code is an example. */
 export function templateWaivers(source: string): TemplateWaiver[] {
   return withoutFences(source)
     .split('\n')
     .flatMap((text, index) => {
-      const tail = WAIVER.exec(text)?.[1]?.split(COMMENT_END)[0] ?? ''
+      const tail = directiveTail(text)?.split(COMMENT_END)[0] ?? ''
       const [head = '', ...why] = tail.split('--')
       const ids: string[] = head.match(/basalt\/[\w-]+/g) ?? []
       return ids.length === 0 ? [] : [{ line: index + 1, ids, reason: why.join('--').trim() }]
@@ -71,12 +82,24 @@ export function templateClassFindings(
   enabled: ReadonlySet<string>,
 ): TemplateFinding[] {
   const text = withoutFences(source)
-  const waivers = new Map(templateWaivers(source).map((w) => [w.line, w.ids]))
+  const all = templateWaivers(source)
+  const waivers = new Map(all.map((w) => [w.line, w.ids]))
   const lineOf = (at: number): number => text.slice(0, at).split('\n').length
   const waived = (line: number, id: string): boolean =>
     waivers.get(line - 1)?.includes(`basalt/${id}`) === true
   const rules = Object.entries(CLASS_RULES).filter(([id]) => enabled.has(id))
   const findings: TemplateFinding[] = []
+  if (enabled.has('waiver-needs-reason')) {
+    for (const waiver of all) {
+      if (waiver.reason !== '' && !PLACEHOLDER_REASON.test(waiver.reason)) continue
+      findings.push({
+        line: waiver.line,
+        id: 'basalt/waiver-needs-reason',
+        message:
+          'disable directive without a reason: end the waiver with `-- <why>`, e.g. <!-- oxlint-disable-next-line basalt/<id> -- <why> -->.',
+      })
+    }
+  }
   for (const { value, at } of classStrings(text)) {
     const line = lineOf(at)
     for (const token of value.split(/\s+/).filter(Boolean)) {

@@ -76,7 +76,8 @@ export const rows: readonly RowDef[] = [
     // 13874 -> 14036 (Issue 3753): one AST counter for every named seam (cli/lint/seams.ts) and the committed waiver and seam record (cli/lint/record.ts); the escapes and cells ceilings and their raise verbs are gone (cli/budget, cli/lint).
     // 14036 -> 14627 (rc-upgrade-door, Issue 3756): the 2.x upgrade path. init reads the 2.x manifest and retires what 2.x placed (cli/init/upgrade.ts, cli/legacy-2x.ts, the 17-path digest catalog cli/legacy-2x-files.ts, the guard-hook splice in cli/lint/settings.ts) and doctor check 13 names what is left (cli/doctor/legacy.ts). Consumer: the first 2.x app to port.
     // 14627 -> 14782 (Issue 3818): a row's `from` is a closed grammar the matcher and the release check share (cli/migrate/rows.ts), and the census reads declared peers, preset references and CLI calls beside every package's imports (cli/migrate/census.ts, index.ts). Consumer: every app running `migrate --from`, which never selected a list, sentence or peer row.
-    ceiling: 14782,
+    // 14782 -> 14796 (Issue 3840): a bare template waiver is a finding (cli/lint/template-classes.ts, +23 lines: the waiver-needs-reason check over templateWaivers).
+    ceiling: 14796,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -86,6 +87,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 14782,
+      to: 14796,
+      consumer:
+        '`lint` on an app or site template: a bare waiver in an .astro, .mdx or .html file is a waiver-needs-reason finding, as it already is in a .tsx file (Issue 3840)',
+      repo: 'basalt-ui',
+    },
     {
       from: 13338,
       to: 13400,

@@ -80,7 +80,7 @@ describe('a waiver in an app', () => {
   it('records each template waiver the class scanner honours', async () => {
     const dir = app({
       'src/a.astro':
-        '<div>\n  {/* oxlint-disable-next-line basalt/tw-off-law -- the JSX comment */}\n  <p class="ml-4"></p>\n  <!-- oxlint-disable-next-line basalt/app-spacing -->\n  <p></p>\n  <!--\n    oxlint-disable-next-line basalt/color-literal -- a comment over lines -->\n  <p></p>\n</div>\n',
+        '<div>\n  {/* oxlint-disable-next-line basalt/tw-off-law -- the JSX comment */}\n  <p class="ml-4"></p>\n  <!-- oxlint-disable-next-line basalt/app-spacing -- the markup is fixed -->\n  <p></p>\n  <!--\n    oxlint-disable-next-line basalt/color-literal -- a comment over lines -->\n  <p></p>\n</div>\n',
       'src/b.mdx':
         '```html\n<!-- oxlint-disable-next-line basalt/tw-off-law -- an example in a fence -->\n```\n',
     })
@@ -88,10 +88,52 @@ describe('a waiver in an app', () => {
     expect(out.code, out.log).toBe(0)
     const record = readFileSync(join(dir, '.basalt/record.txt'), 'utf8')
     expect(record.split('\n').filter((line) => line.startsWith('waiver '))).toEqual([
-      'waiver basalt/app-spacing src/a.astro -- (no reason)',
+      'waiver basalt/app-spacing src/a.astro -- the markup is fixed',
       'waiver basalt/color-literal src/a.astro -- a comment over lines',
       'waiver basalt/tw-off-law src/a.astro -- the JSX comment',
     ])
+  })
+
+  it('fails a bare template waiver', async () => {
+    const dir = app({
+      '.oxlintrc.basalt.json': readFileSync(join(PKG, 'configs/oxlint-app.json'), 'utf8'),
+      'src/bare.astro':
+        '<div>\n  <!-- oxlint-disable-next-line basalt/app-spacing -->\n  <p class="ml-4"></p>\n</div>\n',
+    })
+    const out = await lint(dir)
+    expect(out.code).toBe(1)
+    expect(out.log).toContain('src/bare.astro:2 basalt/waiver-needs-reason')
+  })
+
+  it('reads a prose mention of the directive as no waiver', async () => {
+    const dir = app({
+      '.oxlintrc.basalt.json': readFileSync(join(PKG, 'configs/oxlint-app.json'), 'utf8'),
+      'src/notes.mdx':
+        'Waive a line with `oxlint-disable-next-line basalt/color-literal` and a reason.\n',
+    })
+    const out = await lint(dir)
+    expect(out.code, out.log).toBe(0)
+  })
+
+  it('fails a template waiver whose reason is a placeholder', async () => {
+    const dir = app({
+      '.oxlintrc.basalt.json': readFileSync(join(PKG, 'configs/oxlint-app.json'), 'utf8'),
+      'src/todo.astro':
+        '<div>\n  <!-- oxlint-disable-next-line basalt/app-spacing -- TODO -->\n  <p class="ml-4"></p>\n</div>\n',
+    })
+    const out = await lint(dir)
+    expect(out.code).toBe(1)
+    expect(out.log).toContain('src/todo.astro:2 basalt/waiver-needs-reason')
+  })
+
+  it('honours a waiver opened mid-line', async () => {
+    const dir = app({
+      '.oxlintrc.basalt.json': readFileSync(join(PKG, 'configs/oxlint-app.json'), 'utf8'),
+      'src/inline.astro':
+        '<p class="x"><!-- oxlint-disable-next-line basalt/app-spacing -- the markup is fixed --></p>\n<p class="ml-4"></p>\n',
+    })
+    const out = await lint(dir)
+    expect(out.code, out.log).toBe(0)
   })
 
   it('fails an unreasoned waiver', async () => {
