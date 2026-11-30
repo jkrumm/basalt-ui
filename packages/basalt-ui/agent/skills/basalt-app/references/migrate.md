@@ -31,12 +31,23 @@ In a sibling app, import nothing from the old app into the new one; the new app'
 ## The playbook
 
 1. Choose the shape, then put the app on the last 2.x release with its gate green.
-2. Set up the 3.x install (the sibling app, or the branch) with [setup](setup.md): run `init`, then the doctor loop.
+2. Set up the 3.x install: a sibling app by [setup](setup.md), a branch by [From a 2.x install](#from-a-2x-install-to-a-3x-one).
 3. List the rows: `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile>`. It reads the tree and never writes. `--json` gives the same report as data (`schema: 1`: `rows`, `tokens`, `storage`, `urls`, `attrs`, `rules`, `unmapped`, `unknownKeys`, `failures`). Each row carries `at`, the `file:line` sites the census found.
 4. Keep a ledger in the app, `MIGRATION.md` at its root. It has one line per row id: `<id>  done`, `<id>  waived: <why>` or `<id>  n/a: <why>`. Commit it with each area and delete it in the cutover PR; a port that a basalt-ui verdict will judge keeps it until the verdict has read it.
 5. Work the areas in this order, because an earlier area's errors cascade into every later one: specifier moves and renames, tokens, wiring (vite, router, shell), removed exports, then components, controls and forms, charts, tables, content and state.
 6. After each area, run `tsc`, `basalt-ui lint`, `basalt-ui doctor` and `./node_modules/.bin/basalt-ui migrate --from <version> --profile <profile> --check`, then commit the area. Run that check before every push: it exits 1 while a removed symbol is still imported, a legacy scheme selector remains, or a legacy storage or URL key has no row.
 7. Done means `migrate --check` exits 0, `doctor` passes, lint and `tsc` are clean and the ledger has no open line. Regenerate each visual baseline once, in the cutover PR.
+
+## From a 2.x install to a 3.x one
+
+On the branch, in this order. The 2.x version is the `--from` of every `migrate` run.
+
+1. On Vite 7, in the app package: `bun add --dev vite@^8 @vitejs/plugin-react@^6`.
+2. Install one exact 3.x version in every `package.json` that declares basalt-ui (a workspace root too, or delete its entry).
+3. At the repo root: `<app>/node_modules/.bin/basalt-ui init --profile <profile>`; with no `--root` it takes the 2.x `basalt.roots`. It removes each file 2.x placed that nobody edited (agent files, the seeded `.oxlintrc.json` and `DESIGN.md`), even with `.basalt/` deleted (then not `DESIGN.md`), drops its `guard-hook` entry, writes the 3.x manifest and prints `retired` or `kept`. Your lefthook, CI, scripts and sources stay.
+4. Run the [doctor loop](setup.md#2-the-doctor-loop) until it passes; each line names its step.
+
+The wiring lines need three files and no page: the Vite config (`basaltViteConfig` and `basaltAppPlugin` give way to the plugin list; keep your server, proxy and PWA options, by their rows), the stylesheet entry (your rules under the four imports) and the router (the 2.x router factory gives way to `createRouter`, by its row). A 2.x scaffold you never edited (`main.tsx`, `routes/__root.tsx`, `lib/nav.tsx`, `routeTree.gen.ts`) is not ported: delete it, restore create-vite's `vite.config.ts` and `main.tsx`, run `init` again. `doctor` reads text, so it passes while pages import 2.x; `tsc` and the build need the areas below.
 
 ## The sibling app
 

@@ -16,6 +16,9 @@
 #    layout: no hand edit), then `astro build`: the static page ships no module script, the island page
 #    hydrates exactly one island, and `doctor` passes. A Dialog placed with no directive fails the
 #    build naming the part and the fix.
+# 5. 2.x: an install the published 2.29.0 made, then `init --profile app` from the tarball: the 3.x
+#    manifest, the unedited 2.x files retired (also on a copy that lost `.basalt/`), `doctor` naming
+#    each remaining step, exit 0 after them.
 #
 # A file the tarball lacks (a template `init` writes from, a preset `sync` renders) fails a step here.
 set -euo pipefail
@@ -42,7 +45,9 @@ STOCK="$PKG/tests/fixtures/stock/create-vite-react-ts"
 APP=$(mktemp -d)
 ODD=$(mktemp -d)
 SITE=$(mktemp -d)
-trap 'rm -rf "$APP" "$ODD" "$SITE"' EXIT
+OLD=$(mktemp -d)
+LOST=$(mktemp -d)
+trap 'rm -rf "$APP" "$ODD" "$SITE" "$OLD" "$LOST"' EXIT
 
 # Quiet on success, the whole log on failure: a silent red step says nothing about the artifact.
 quiet() {
@@ -348,5 +353,93 @@ for want in 'Dialog (data-slot="dialog-trigger") on /dead/index.html' 'client:vi
 done
 rm src/pages/dead.astro src/components/Details.tsx
 echo "dead island: the build fails naming Dialog, its page and the fix"
+
+echo "==> 2.x: an install the published 2.29.0 made becomes a 3.x one"
+cd "$OLD"
+git init -q
+cp -R "$STOCK/." .
+cp "$APP/tsconfig.json" "$APP/tsconfig.app.json" "$APP/tsconfig.node.json" .
+echo '{ "name": "pack-old", "private": true, "type": "module", "scripts": { "build": "tsc -b && vite build", "lint": "oxlint" } }' >package.json
+quiet bun add "react@$REACT" "react-dom@$REACT"
+# The fixture is the real thing: 2.x's own `init`, from the one 2.x release the registry cannot change.
+quiet bun add --exact basalt-ui@2.29.0
+quiet ./node_modules/.bin/basalt-ui init --no-install
+# The hook 2.x told the repo to add by hand, and one edit of the app's own in a 2.x rule.
+mkdir -p .claude
+cat >.claude/settings.json <<'JSON'
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [{ "type": "command", "command": "node_modules/.bin/basalt-ui guard-hook" }]
+      }
+    ]
+  }
+}
+JSON
+echo "- the app's own line" >>.claude/rules/basalt-mantine.md
+quiet bun add --dev "vite@$VITE" "@vitejs/plugin-react@$PLUGIN_REACT" "typescript@$TS" \
+  "@types/react@$TYPES_REACT" "@types/react-dom@$TYPES_REACT"
+# A copy that loses .basalt/: the catalog alone knows the real 2.x files, rendered rule paths and all.
+cp -R "$OLD/." "$LOST/"
+quiet bun add --exact "$TGZ"
+quiet ./node_modules/.bin/basalt-ui init --profile app
+(
+  cd "$LOST"
+  rm -rf .basalt node_modules
+  quiet bun add --exact "$TGZ"
+  quiet ./node_modules/.bin/basalt-ui init --profile app --no-install
+  node -e "if (!('src' in JSON.parse(require('node:fs').readFileSync('.basalt/manifest.json', 'utf8')).roots)) process.exit(1)" ||
+    { echo "FAILED: without .basalt/ init did not take the 2.x basalt.roots"; exit 1; }
+  [ ! -e .claude/rules/basalt-batteries.md ] || { echo "FAILED: without .basalt/ init kept an unedited 2.x rule"; exit 1; }
+  out=$(./node_modules/.bin/basalt-ui doctor 2>&1) || true
+  left=$(grep -F '(basalt-app setup: 2.x file)' <<<"$out" || true)
+  [ "$(grep -c . <<<"$left")" = 1 ] && grep -qF basalt-mantine.md <<<"$left" ||
+    { echo "FAILED: without .basalt/ only the edited 2.x rule may be left"; echo "$out"; exit 1; }
+)
+node -e "
+  const fs = require('node:fs')
+  const fail = (why) => { console.error('FAILED: ' + why); process.exit(1) }
+  const manifest = JSON.parse(fs.readFileSync('.basalt/manifest.json', 'utf8'))
+  if (manifest.profile !== 'app' || manifest.files !== undefined) fail('the manifest is not the 3.x one')
+  if (!('src' in manifest.roots)) fail('init did not take the 2.x basalt.roots')
+  for (const gone of ['.claude/rules/basalt-batteries.md', '.claude/rules/basalt-controls.md']) {
+    if (fs.existsSync(gone)) fail('init kept the unedited ' + gone)
+  }
+  if (!fs.readFileSync('.claude/rules/basalt-mantine.md', 'utf8').includes('the app\'s own line')) fail('init lost an edited 2.x rule')
+  if (!fs.existsSync('.claude/rules/basalt-page.md')) fail('the 3.x rules were not placed')
+  const settings = fs.readFileSync('.claude/settings.json', 'utf8')
+  if (settings.includes('guard-hook') || !settings.includes('.basalt/hook.mjs')) fail('the hook entries are not the 3.x ones')
+  if (/mantine/i.test(fs.readFileSync('DESIGN.md', 'utf8'))) fail('the unedited 2.x DESIGN.md was not reseeded')
+"
+if out=$(./node_modules/.bin/basalt-ui doctor 2>&1); then echo "FAILED: doctor passed over 2.x leftovers"; exit 1; fi
+for want in \
+  '.claude/rules/basalt-mantine.md: a 2.x file' '(basalt-app setup: 2.x file)' \
+  'package.json: still runs the removed' 'lefthook.yml: still runs the removed' '(basalt-app setup: 2.x command)' \
+  '.oxlintrc.json: extends basalt-ui/configs/oxlint.json' '(basalt-app setup: 2.x lint config)' \
+  '(basalt-app setup: Router entry)' '(basalt-app setup: Vite plugins)'; do
+  grep -qF "$want" <<<"$out" || { echo "FAILED: doctor does not name: $want"; echo "$out"; exit 1; }
+done
+# The agent's edits, each as its setup step says.
+rm .claude/rules/basalt-mantine.md
+node -e '
+  const fs = require("node:fs")
+  const edit = (file, change) => fs.writeFileSync(file, change(fs.readFileSync(file, "utf8")))
+  edit("package.json", (t) => { const p = JSON.parse(t); delete p.scripts["lint:basalt"]; return JSON.stringify(p, null, 2) + "\n" })
+  edit("lefthook.yml", (t) => t.slice(0, t.indexOf("\n# The theme guard runs")) + "\n")
+  edit(".github/workflows/check.yml", (t) => t.replaceAll("basalt-ui check-theme", "basalt-ui lint"))
+  edit(".oxlintrc.json", (t) => { const c = JSON.parse(t); c.extends = c.extends.filter((e) => !e.includes("basalt-ui/configs/")); return JSON.stringify(c, null, 2) + "\n" })
+'
+if out=$(./node_modules/.bin/basalt-ui doctor 2>&1); then echo "FAILED: doctor passed with the 2.x wiring"; exit 1; fi
+if grep -qF '✖ 13' <<<"$out"; then echo "FAILED: a 2.x leftover remains after its step"; echo "$out"; exit 1; fi
+# The 2.x scaffold nobody edited: deleted, the two stock files back, and init writes the 3.x one.
+rm -rf src/main.tsx src/routes src/lib/nav.tsx src/routeTree.gen.ts
+cp "$STOCK/vite.config.ts" vite.config.ts
+cp "$STOCK/src/main.tsx" src/main.tsx
+quiet ./node_modules/.bin/basalt-ui init --profile app
+quiet ./node_modules/.bin/basalt-ui doctor
+quiet ./node_modules/.bin/basalt-ui sync --check
+echo "2.x: init took the 2.x manifest, doctor named each step and passes once none is left"
 
 echo "PACK CONSUMERS PASSED"

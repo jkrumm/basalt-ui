@@ -4,6 +4,7 @@
  * names `.basalt/hook.mjs`, it is added or replaced in place, and every other byte stays as written,
  * which is why the merge splices text instead of re-serialising. Unparseable JSON is never written.
  */
+import { isGuardHookCommand } from '../legacy-2x'
 
 export const SHIM = '.basalt/hook.mjs'
 export const SETTINGS_PATH = '.claude/settings.json'
@@ -117,6 +118,76 @@ function append(t: string, open: number, text: string, unit: string, depth: numb
     return `${t.slice(0, open + 1)}${pad}${text}\n${unit.repeat(depth)}${t.slice(close)}`
   }
   return `${t.slice(0, last.end)},${pad}${text}${t.slice(last.end)}`
+}
+
+/** Every hook command a settings file registers; none when it does not parse (nothing runs it then). */
+export function hookCommands(text: string): string[] {
+  type Entries = Record<string, { hooks?: { command?: unknown }[] }[] | undefined>
+  try {
+    const hooks = (JSON.parse(text) as { hooks?: Entries } | null)?.hooks ?? {}
+    return Object.values(hooks)
+      .flatMap((entries) => (Array.isArray(entries) ? entries : []))
+      .flatMap((entry) => (Array.isArray(entry?.hooks) ? entry.hooks : []))
+      .flatMap((hook) => (typeof hook?.command === 'string' ? [hook.command] : []))
+  } catch {
+    return []
+  }
+}
+
+/** The container at `open` without its child `index`; the separators of the others stay as written. */
+function without(t: string, open: number, index: number): string {
+  const kids = children(t, open)
+  const [at, prev, next] = [kids[index], kids[index - 1], kids[index + 1]]
+  if (at === undefined) return t
+  if (next !== undefined) return t.slice(0, at.start) + t.slice(next.start)
+  if (prev !== undefined) return t.slice(0, prev.end) + t.slice(at.end)
+  return t.slice(0, open + 1) + t.slice(valueEnd(t, open) - 1)
+}
+
+/** `t` without its first 2.x guard hook, and every container that hook leaves empty; null when there is none. */
+function dropOneGuardHook(t: string): string | null {
+  const root = skipSpace(t, 0)
+  const top = children(t, root)
+  const hooksAt = top.findIndex((m) => m.key === 'hooks')
+  const hooks = top[hooksAt]
+  if (hooks === undefined || t[hooks.valueStart] !== '{') return null
+  const events = children(t, hooks.valueStart)
+  for (const [e, event] of events.entries()) {
+    if (t[event.valueStart] !== '[') continue
+    const entries = children(t, event.valueStart)
+    for (const [i, entry] of entries.entries()) {
+      if (t[entry.valueStart] !== '{') continue
+      const list = children(t, entry.valueStart).find((m) => m.key === 'hooks')
+      if (list === undefined || t[list.valueStart] !== '[') continue
+      const commands = children(t, list.valueStart)
+      const j = commands.findIndex((el) => {
+        const hook = JSON.parse(t.slice(el.start, el.end)) as { command?: unknown } | null
+        return typeof hook?.command === 'string' && isGuardHookCommand(hook.command)
+      })
+      if (j === -1) continue
+      if (commands.length > 1) return without(t, list.valueStart, j)
+      if (entries.length > 1) return without(t, event.valueStart, i)
+      if (events.length > 1) return without(t, hooks.valueStart, e)
+      return without(t, root, hooksAt)
+    }
+  }
+  return null
+}
+
+/**
+ * `existing` without the PreToolUse (or any) hook 2.x told the repo to register; every other byte as
+ * written. Null when there is nothing to drop or the file is not JSON. A command that does more than
+ * call the guard is the app's own and stays (`doctor` names it).
+ */
+export function dropGuardHook(existing: string): string | null {
+  try {
+    if (typeof JSON.parse(existing) !== 'object') return null
+  } catch {
+    return null
+  }
+  let t = existing
+  for (let next = dropOneGuardHook(t); next !== null; next = dropOneGuardHook(t)) t = next
+  return t === existing ? null : t
 }
 
 const mixed = (entry: unknown): boolean => {

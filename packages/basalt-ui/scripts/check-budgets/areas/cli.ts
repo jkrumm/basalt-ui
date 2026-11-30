@@ -74,7 +74,8 @@ export const rows: readonly RowDef[] = [
     // 13830 -> 13853 (rc-migrate-since, Issue 3750): every migration row carries `since` and `--from` selects by it (cli/migrate/rows.ts +17, index.ts +5, +1 on master beside it; the chain fold and the merged-file reader go). Consumer: every 3.x app that takes a breaking minor.
     // 13853 -> 13874 (Issue 3758): `init --profile app` installs TypeScript 7 where none is declared.
     // 13874 -> 14036 (Issue 3753): one AST counter for every named seam (cli/lint/seams.ts) and the committed waiver and seam record (cli/lint/record.ts); the escapes and cells ceilings and their raise verbs are gone (cli/budget, cli/lint).
-    ceiling: 14036,
+    // 14036 -> 14627 (rc-upgrade-door, Issue 3756): the 2.x upgrade path. init reads the 2.x manifest and retires what 2.x placed (cli/init/upgrade.ts, cli/legacy-2x.ts, the 17-path digest catalog cli/legacy-2x-files.ts, the guard-hook splice in cli/lint/settings.ts) and doctor check 13 names what is left (cli/doctor/legacy.ts). Consumer: the first 2.x app to port.
+    ceiling: 14627,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -276,6 +277,13 @@ export const raises: Raises = {
       consumer:
         'the owner reads every seam and waiver of an app in one committed file, .basalt/record.txt, which `lint --stats` writes and `sync --check` and doctor hold fresh (Issue 3753)',
       repo: 'basalt-ui',
+    },
+    {
+      from: 14036,
+      to: 14627,
+      consumer:
+        '`init` on a 2.x install, which refused the 2.x manifest: the rehearsal on a copy of the first app to port ends in a passing doctor (docs/v3/verdicts/upgrade-rehearsal.md)',
+      repo: 'rb',
     },
   ],
 }

@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { dirname } from 'node:path'
 import { SOURCES_PATH } from '../../vite/sources'
 import { resolveAppDir } from '../index'
+import { isCodeRoutedApp } from '../router-wiring'
 import { routePatterns, typechecksBeforeTree } from '../route-tree'
 import { filesUnder, need, readJson, readText, rootFiles, rootsOf, verdictOf } from './types'
 import type { Check, Ctx } from './types'
@@ -73,6 +74,7 @@ function viteConfigs(ctx: Ctx, roots: readonly string[]): Source[] {
   return load(ctx, candidates).filter((s) => s.text !== '')
 }
 
+const ROUTER_STEP = '(basalt-app setup: Router entry)'
 const ROUTER_PLUGINS = ['tanstackRouter', 'tanstackStart'] as const
 const VIEWPORT_TAG =
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />'
@@ -219,11 +221,12 @@ const check12 = (name: string): Check => ({
 
     if (manifest.profile === 'app') {
       const router = sources.filter((s) => /\bcreateRouter\s*\(/.test(s.text))
-      if (router.length === 0) findings.push('app: no createRouter call under the declared roots')
+      if (router.length === 0)
+        findings.push(`app: no createRouter call under the declared roots ${ROUTER_STEP}`)
       const routerText = router.map((s) => s.text).join('\n')
       for (const key of ROUTE_DEFAULTS) {
         if (router.length > 0 && !new RegExp(`\\b${key}\\b`).test(routerText)) {
-          findings.push(`app: createRouter does not set ${key}`)
+          findings.push(`app: createRouter does not set ${key} ${ROUTER_STEP}`)
         }
       }
       if (
@@ -233,11 +236,16 @@ const check12 = (name: string): Check => ({
           ),
         )
       ) {
-        findings.push('app: the router `Register` interface is not declared')
+        findings.push(`app: the router \`Register\` interface is not declared ${ROUTER_STEP}`)
       }
       const configs = viteConfigs(ctx, roots)
-      if (!configs.some((c) => /autoCodeSplitting\s*:\s*true/.test(c.text))) {
-        findings.push('app: autoCodeSplitting is not enabled in the vite config')
+      const app = resolveAppDir(ctx.root)
+      // A code-routed app registers no route plugin, so there is no option to set.
+      const coded = !('error' in app) && isCodeRoutedApp(ctx.root, app.rel)
+      if (!coded && !configs.some((c) => /autoCodeSplitting\s*:\s*true/.test(c.text))) {
+        findings.push(
+          'app: autoCodeSplitting is not enabled in the vite config (basalt-app setup: Vite plugins)',
+        )
       }
       findings.push(...navFindings(sources))
       findings.push(...trackedSources(ctx, configs))
@@ -296,7 +304,9 @@ const check12 = (name: string): Check => ({
 
     for (const file of rootFiles(ctx, manifest, /\.(?:[cm]?[jt]sx?|css|html)$/)) {
       if (/\[data-mantine-color-scheme/.test(readText(ctx.root, file) ?? '')) {
-        findings.push(`${file}: legacy [data-mantine-color-scheme] selector; key on [data-theme]`)
+        findings.push(
+          `${file}: legacy [data-mantine-color-scheme] selector; key on [data-theme] (basalt-app setup: Scheme selectors)`,
+        )
       }
     }
 

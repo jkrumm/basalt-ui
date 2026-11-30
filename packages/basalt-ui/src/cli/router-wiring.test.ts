@@ -28,6 +28,11 @@ describe('isCodeRoutedApp', () => {
     expect(isCodeRoutedApp(dir, '')).toBe(true)
   })
 
+  it('is true for a 3.x tree built in code, with no createBasaltRouter', () => {
+    write('src/main.tsx', 'const router = createRouter({ routeTree: root.addChildren([home]) })\n')
+    expect(isCodeRoutedApp(dir, '')).toBe(true)
+  })
+
   it('is false without a createBasaltRouter call (an import is not a call)', () => {
     write('src/main.tsx', "import { createBasaltRouter } from 'basalt-ui'\n")
     expect(isCodeRoutedApp(dir, '')).toBe(false)

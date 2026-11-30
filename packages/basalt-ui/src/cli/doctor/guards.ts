@@ -59,8 +59,11 @@ function designFindings(ctx: Ctx): string[] {
   if (lines.length > DESIGN_MAX_LINES)
     findings.push(`DESIGN.md has ${lines.length} lines (max ${DESIGN_MAX_LINES})`)
   if (HEX_LITERAL.test(text))
-    findings.push('DESIGN.md holds a hex literal: the palette is derived, name no value')
-  if (/mantine/i.test(text)) findings.push('DESIGN.md mentions Mantine')
+    findings.push(
+      'DESIGN.md holds a hex literal: the palette is derived, name no value (basalt-app setup: DESIGN.md)',
+    )
+  if (/mantine/i.test(text))
+    findings.push('DESIGN.md mentions Mantine (basalt-app setup: DESIGN.md)')
   const at = lines.findIndex((l) => /^##\s+Deviations\b/.test(l))
   if (at !== -1) {
     const section = lines.slice(at + 1)

@@ -33,7 +33,7 @@ describe('doctor and a missing Playwright', () => {
     expect(healthy.code).toBe(0)
     expect(healthy.log).toContain('playwright is not installed')
     expect(healthy.log).toContain('playwright && npx playwright install chromium')
-    expect(healthy.log).toContain('All 12 checks passed.')
+    expect(healthy.log).toContain('All 13 checks passed.')
     expect(
       healthy.log
         .split('\n')
@@ -47,11 +47,11 @@ describe('doctor and a missing Playwright', () => {
 })
 
 describe('doctor on a healthy tree', () => {
-  it.each(PROFILES)('profile %s passes all twelve checks', async (profile) => {
+  it.each(PROFILES)('profile %s passes all thirteen checks', async (profile) => {
     const dir = makeTree(profile)
     commitTree(dir)
     const results = await runChecks(buildContext(dir, HEALTHY))
-    expect(results.map((r) => r.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+    expect(results.map((r) => r.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
     expect(results.filter((r) => r.status !== 'pass')).toEqual([])
   })
 
@@ -61,7 +61,7 @@ describe('doctor on a healthy tree', () => {
     const { code, log } = await capture(dir)
     expect(code).toBe(0)
     expect(log).toContain('docs/ resolves at')
-    expect(log).toContain('All 12 checks passed.')
+    expect(log).toContain('All 13 checks passed.')
   })
 })
 
@@ -72,14 +72,14 @@ describe('doctor reports what it could not check', () => {
     expect(code).toBe(1)
     expect(log).toContain('✖ 1 manifest')
     expect(log).toContain('⚠ SKIPPED 4 preset')
-    expect(log).not.toContain('All 12 checks passed.')
+    expect(log).not.toContain('All 13 checks passed.')
   })
 
-  it('a v2 manifest with no profile fails and names the migrate verb', async () => {
+  it('a manifest with no profile fails and names init', async () => {
     const dir = makeTree('app', { '.basalt/manifest.json': '{"version":2,"managed":{}}' })
     const { code, log } = await capture(dir)
     expect(code).toBe(1)
-    expect(log).toContain('basalt-ui migrate --from')
+    expect(log).toContain('basalt-ui init --profile')
   })
 
   it('a check that throws is SKIPPED, never a pass', async () => {

@@ -123,6 +123,8 @@ export function callOf(pattern: string): RegExp {
 }
 
 const CREATE_BASALT_ROUTER = callOf('createBasaltRouter')
+/** A route tree built by hand: what a code-routed app does with either router factory. */
+const ADD_CHILDREN = callOf('addChildren')
 
 /** The directories a generated `routeTree.gen.*` is looked for in: beside the entry, then src/. */
 export function routeTreeDirs(entry: string): string[] {
@@ -158,8 +160,8 @@ function importsGeneratedTree({ code, inLiteral }: Tokens): boolean {
 }
 
 /**
- * THE classification, shared by `init`, `sync` and `doctor`: code-routed = `createBasaltRouter` is
- * called in a module reachable from the entry, no router plugin is registered and no
+ * THE classification, shared by `init`, `sync` and `doctor`: code-routed = 2.x's `createBasaltRouter`
+ * or an `addChildren` call is reachable from the entry, no router plugin is registered and no
  * `routeTree.gen.*` exists, and the entry does not import a generated tree (a freshly seeded entry
  * does, before the first vite run — that app is file-routed). Comments and strings do not count.
  */
@@ -168,7 +170,8 @@ export function isCodeRoutedApp(cwd: string, appRel: string): boolean {
   const entry = appEntry(dir)
   const tokens = tokenize(readIfExists(resolve(dir, entry)) ?? '')
   if (importsGeneratedTree(tokens)) return false
-  return hasRouter(dir, entry, tokens) && !hasRouteTree(dir, entry)
+  if (hasRouteTree(dir, entry)) return false
+  return hasRouter(dir, entry, tokens) || callsIn(dir, entry, ADD_CHILDREN, tokens)
 }
 
 /** A TanStack Start app owns its router, so its router seeds give way to an in-tree `<BasaltProvider>`. */
@@ -180,7 +183,7 @@ export function isStartApp(cwd: string, appRel: string): boolean {
 export type RouterSeedSkip = 'start' | 'code-routed' | 'shell-less' | null
 
 export const CODE_ROUTED_NOTE =
-  'code-routed app (createBasaltRouter, no route-tree plugin or routeTree.gen) — no main.tsx/nav.tsx/__root.tsx seeded.'
+  'code-routed app (a route tree built in code, no route-tree plugin or routeTree.gen) — no main.tsx/nav.tsx/__root.tsx seeded.'
 
 /**
  * Why an app's router seeds (main/nav/__root) are not placed: `start` (Start owns the router, and

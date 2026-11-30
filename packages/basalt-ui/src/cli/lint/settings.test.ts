@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { wrappedHook } from '../doctor/fixture.test'
-import { basaltEntries, hookCommand, mergeSettings, SHIM } from './settings'
+import { basaltEntries, dropGuardHook, hookCommand, mergeSettings, SHIM } from './settings'
 
 const fixture = (name: string): string =>
   readFileSync(
@@ -21,6 +21,46 @@ type Settings = { hooks: Record<string, { matcher?: string; hooks: { command: st
 const entries = (text: string): Settings['hooks'] => (JSON.parse(text) as Settings).hooks
 const basaltOf = (text: string, event: string) =>
   (entries(text)[event] ?? []).filter((e) => e.hooks.some((h) => h.command.includes(SHIM)))
+
+describe('dropGuardHook', () => {
+  const guard = (command: string) => ({ type: 'command', command })
+  const mine = guard('./my-guard.sh')
+  const text = (hooks: unknown) => `${JSON.stringify({ model: 'x', hooks }, null, 2)}\n`
+
+  it.each([
+    'bunx basalt-ui guard-hook',
+    'node_modules/.bin/basalt-ui guard-hook',
+    './apps/web/node_modules/.bin/basalt-ui guard-hook',
+    '"$CLAUDE_PROJECT_DIR"/node_modules/.bin/basalt-ui guard-hook',
+    '"$CLAUDE_PROJECT_DIR/node_modules/.bin/basalt-ui" guard-hook',
+  ])('drops %s and every container it leaves empty', (command) => {
+    const before = text({ PreToolUse: [{ matcher: 'Write', hooks: [guard(command)] }] })
+    expect(JSON.parse(dropGuardHook(before) ?? '')).toEqual({ model: 'x' })
+  })
+
+  it('keeps a foreign hook beside it, in the same entry and in another', () => {
+    const own = guard('bunx basalt-ui guard-hook')
+    const out = dropGuardHook(
+      text({ PreToolUse: [{ hooks: [own, mine] }, { hooks: [own] }, { hooks: [mine] }] }),
+    )
+    expect(JSON.parse(out ?? '')).toEqual({
+      model: 'x',
+      hooks: { PreToolUse: [{ hooks: [mine] }, { hooks: [mine] }] },
+    })
+  })
+
+  it.each([
+    'bunx basalt-ui guard-hook && ./other.sh',
+    'my-basalt-ui guard-hook',
+    'bunx basalt-ui lint --hook post-edit',
+  ])('leaves %s, a command that is not only the guard', (command) => {
+    expect(dropGuardHook(text({ PreToolUse: [{ hooks: [guard(command)] }] }))).toBeNull()
+  })
+
+  it('leaves a file that is not JSON', () => {
+    expect(dropGuardHook('{ // bunx basalt-ui guard-hook')).toBeNull()
+  })
+})
 
 describe('mergeSettings', () => {
   it('registers the command text doctor check 8 reads', () => {
