@@ -57,7 +57,11 @@ function push<K>(map: Map<K, string[]>, key: K, place: string): void {
   else if (!list.includes(place)) list.push(place)
 }
 
-const MODULE = String.raw`basalt-ui(?:\/[^'"]*)?`
+/** The packages whose imports the census binds: basalt-ui, and the 2.x libraries a row names. */
+const PACKAGES = String.raw`(?:basalt-ui|@mantine\/[\w-]+|@tabler\/icons-react)`
+/** Whether a row's module specifier is one the census binds; any other `from` is matched as text. */
+export const CENSUSED_MODULE = new RegExp(`^${PACKAGES}(?:/[\\w./-]+)?$`)
+const MODULE = String.raw`${PACKAGES}(?:\/[^'"]*)?`
 const FROM_CLAUSE = new RegExp(
   String.raw`\b(?:import|export)\s+(?:type\s+)?([^'";]*?)\s*from\s*(['"])(${MODULE})\2`,
   'g',
