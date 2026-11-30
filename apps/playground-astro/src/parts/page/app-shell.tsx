@@ -18,12 +18,11 @@ const NAV = defineNav({
       id: 'overview',
       label: 'Overview',
       items: [
-        { id: 'home', label: 'Home', mobile: 'tab', link: linkOptions({ to: '/' }) },
-        { id: 'runs', label: 'Runs', mobile: 'tab', link: linkOptions({ to: '/runs' }) },
+        { id: 'home', label: 'Home', link: linkOptions({ to: '/' }) },
+        { id: 'runs', label: 'Runs', link: linkOptions({ to: '/runs' }) },
         {
           id: 'settings',
           label: 'Settings',
-          mobile: 'more',
           link: linkOptions({ to: '/settings' }),
         },
       ],

@@ -7,6 +7,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { FormField } from 'basalt-ui/controls'
 import { Dock, Page, Section } from 'basalt-ui/page'
+import { useHotkey } from 'basalt-ui/shell'
 import { Button } from 'basalt-ui/ui/button'
 import { Card } from 'basalt-ui/ui/card'
 import { Combobox } from 'basalt-ui/ui/combobox'
@@ -84,6 +85,8 @@ function Case({ title, note, children }: { title: string; note: string; children
 
 function DockCase(): ReactElement {
   const [open, setOpen] = useState(false)
+  // A key that is no command: it opens a panel of this page only, so the palette does not list it.
+  useHotkey('D', () => setOpen((was) => !was))
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open the dock</Button>
@@ -186,7 +189,7 @@ function OverlaysRoute(): ReactElement {
           <Case title="Command palette" note="A full-height sheet with the field on top.">
             <Button onClick={openPalette}>Open the palette</Button>
           </Case>
-          <Case title="Dock" note="A sheet with two rests, half and full.">
+          <Case title="Dock" note="A sheet with two rests, half and full. D toggles it.">
             <DockCase />
           </Case>
           <Case title="Select inside a Sheet" note="Opens a nested sheet; both close in order.">

@@ -5,7 +5,7 @@ import type { ReactElement } from 'react'
 /**
  * Reached by URL, with no nav entry: while this page is open the root draws `AppShell layout="top"` over the same
  * `defineNav`: the nav is the header's link row, there is no rail, and an item's section column
- * still opens at the start edge. The phone keeps its tab bar.
+ * still opens at the start edge. The phone keeps its section bar.
  */
 function TopLayout(): ReactElement {
   return (
@@ -17,7 +17,7 @@ function TopLayout(): ReactElement {
             { label: 'Nav', value: 'Header link row' },
             { label: 'Rail', value: 'None' },
             { label: 'Section column', value: 'Start edge' },
-            { label: 'Phone', value: 'Tab bar' },
+            { label: 'Phone', value: 'Section bar' },
           ]}
         />
       </Section>

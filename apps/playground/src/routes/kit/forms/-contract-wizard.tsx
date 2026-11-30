@@ -227,7 +227,7 @@ export function ContractWizard(): ReactElement {
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger render={<Button variant="primary" />}>New contract</DialogTrigger>
           <DialogContent
-            size="split"
+            split
             title="New contract"
             description="Five steps: customer, plan, billing, signer and a review."
           >
