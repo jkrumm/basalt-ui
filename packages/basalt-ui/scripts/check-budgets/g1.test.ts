@@ -46,10 +46,14 @@ describe('G1 area files', () => {
       // the gate measures a production one.
       const env = process.env.NODE_ENV
       process.env.NODE_ENV = 'production'
-      const measured = await row.measure({
-        once: (_key, build) => build(),
-      })
-      process.env.NODE_ENV = env
+      let measured: Awaited<ReturnType<typeof row.measure>>
+      try {
+        measured = await row.measure({
+          once: (_key, build) => build(),
+        })
+      } finally {
+        process.env.NODE_ENV = env ?? 'test'
+      }
       const value = typeof measured === 'number' ? measured : measured.value
       expect(value).toBeLessThanOrEqual(row.ceiling)
       expect(value).toBeGreaterThan((row.ceiling - 500) / 1.05)
