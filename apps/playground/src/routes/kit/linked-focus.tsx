@@ -62,11 +62,12 @@ function LinkedFocusRoute(): ReactElement {
       c.text('id', { header: 'Day' }),
       c.number('peak', { header: 'Peak queue', unit: 'jobs' }),
       c.number('busy', { header: 'Busy hours', unit: 'h' }),
-      c.custom('hours', {
+      c.cell('hours', {
         header: 'By hour',
+        value: (day) => day.busy,
+        text: (busy) => `${busy} busy hours`,
         // An own cell joins the focus: each hour of the day is a mark on the scope.
-        render: (day) => <DayHours scope={scope} day={day} />,
-        sortValue: (day) => day.busy,
+        render: (_busy, day) => <DayHours scope={scope} day={day} />,
         card: 'meta',
         priority: 2,
         width: 26,
