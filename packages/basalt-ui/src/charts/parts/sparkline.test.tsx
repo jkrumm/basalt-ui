@@ -204,7 +204,7 @@ describe('Sparkline drawing', () => {
     expect(el.querySelector('path[fill^="url(#"]')).not.toBeNull()
   })
 
-  test('the now dot sits on the last finite point and reads the frame-set var', () => {
+  test('the now dot sits on the last finite point and falls back to the foreground ink', () => {
     const el = dom(<Sparkline points={[1, 2, null]} sentence="S" height={30} />)
     const dot = el.querySelector<HTMLElement>('[data-slot="spark-now"]')
     expect(dot?.style.left).toBe('50%')
