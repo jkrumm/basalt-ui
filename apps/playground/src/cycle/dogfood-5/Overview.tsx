@@ -206,7 +206,7 @@ function IssueFacts({ issue }: { issue: OverviewIssue }): ReactElement {
 }
 
 function IssueTable({ phase }: { phase: Phase }): ReactElement {
-  const table = useDataTable<IssueRow>({
+  const table = useDataTable({
     id: 'cycle-dogfood-5-issues',
     label: 'Issues',
     columns,

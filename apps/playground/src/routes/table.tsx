@@ -38,7 +38,7 @@ type Booking = {
   id: string
   payee: string
   category: string
-  state: string
+  state: (typeof STATES)[number]
   amount: number
   reconciled: boolean
   at: string
@@ -57,6 +57,7 @@ const PAYEES = [
 ] as const
 const CATEGORIES = ['Housing', 'Food', 'Travel', 'Software', 'Tax'] as const
 const STATES = ['Awaiting', 'Settled', 'Disputed'] as const
+const TONES = { Settled: 'good', Awaiting: 'warn', Disputed: 'bad' } as const
 const MONTHS = ['all', '2026-09', '2026-10', '2026-11'] as const
 
 const day = (n: number): string => new Date(Date.UTC(2026, 10, 14 - (n % 75))).toISOString()
@@ -74,18 +75,42 @@ const BOOKINGS: readonly Booking[] = Array.from({ length: 240 }, (_, i) => ({
 
 const book = col<Booking>()
 
-/** Ids and kinds only: it sits at module scope while the columns close over render values. */
-const bookingsSchema = book.codec(
-  {
-    payee: 'entity',
-    amount: 'money',
-    state: 'status',
-    category: 'text',
-    reconciled: 'boolean',
-    at: 'date',
-  },
-  { defaults: { sort: [{ id: 'at', desc: true }], pageSize: 10 } },
-)
+/**
+ * The value columns at module scope, so the codec reads its ids, kinds and options off them; the row
+ * actions close over render state and join them in the table (an actions column holds no state).
+ */
+const bookingColumns = [
+  book.entity('payee', { header: 'Payee', headerIcon: Building, filter: 'text' }),
+  book.text('category', { header: 'Category', headerIcon: Tag }),
+  book.status('state', {
+    header: 'State',
+    headerIcon: Signal,
+    options: [...STATES],
+    tone: (value) => TONES[value as keyof typeof TONES] ?? 'neutral',
+    icon: (row) => STATE_ICONS[row.state],
+    filter: 'multi',
+  }),
+  book.money('amount', {
+    currency: 'EUR',
+    header: 'Amount',
+    headerIcon: Coins,
+    footer: 'sum',
+    filter: 'range',
+    bounds: [-2000, 0],
+  }),
+  book.boolean('reconciled', { header: 'Reconciled', filter: 'multi', priority: 3 }),
+  book.date('at', {
+    header: 'Booked',
+    headerIcon: Calendar,
+    priority: 3,
+    filter: 'range',
+    picker: DateRangePicker,
+  }),
+]
+
+const bookingsSchema = book.codec(bookingColumns, {
+  defaults: { sort: [{ id: 'at', desc: true }], pageSize: 10 },
+})
 
 const ROOMS = [
   { id: 'r1', room: 'Master bedroom', floor: 'Floor 2', state: 'Done', tasks: 4 },
@@ -102,10 +127,20 @@ type Room = (typeof ROOMS)[number]
 
 const rooms = col<Room>()
 
-const roomsSchema = rooms.codec(
-  { room: 'entity', state: 'status', tasks: 'number', floor: 'text' },
-  { prefix: 'g' },
-)
+const roomColumns = [
+  rooms.entity('room', { header: 'Room', headerIcon: Home }),
+  rooms.status('state', {
+    header: 'State',
+    options: ['Done', 'Open'],
+    tone: (value) => (value === 'Done' ? 'good' : 'neutral'),
+    icon: (row) => (row.state === 'Done' ? CheckCircle : Clock),
+    filter: 'multi',
+  }),
+  rooms.number('tasks', { header: 'Open tasks', footer: 'sum' }),
+  rooms.text('floor', { header: 'Floor', priority: 3 }),
+]
+
+const roomsSchema = rooms.codec(roomColumns, { prefix: 'g' })
 
 type Entry = {
   id: string
@@ -127,8 +162,31 @@ const ENTRIES: readonly Entry[] = Array.from({ length: 10_000 }, (_, i) => ({
 
 const entry = col<Entry>()
 
+/**
+ * The entries' columns: the category editor writes to render state, so the list is a function of its
+ * commit, called once here for the codec and once per render for the table: one list, one set of ids.
+ */
+function entryColumns(commit: (row: Entry, next: string) => Promise<void>) {
+  return [
+    entry.entity('name', { header: 'Booking', filter: 'text' }),
+    entry.status('state', {
+      header: 'State',
+      options: [...STATES],
+      tone: (value) => TONES[value as keyof typeof TONES] ?? 'neutral',
+      filter: 'multi',
+    }),
+    entry.select('category', {
+      label: (row) => `Category of ${row.name}`,
+      options: [...CATEGORIES],
+      commit,
+    }),
+    entry.money('amount', { currency: 'EUR', header: 'Amount', filter: 'range' }),
+    entry.date('at', { header: 'Booked', priority: 3, filter: 'range', picker: DateRangePicker }),
+  ]
+}
+
 const entriesSchema = entry.codec(
-  { name: 'entity', state: 'status', category: 'text', amount: 'money', at: 'date' },
+  entryColumns(async () => undefined),
   { prefix: 'l' },
 )
 
@@ -243,8 +301,6 @@ function BookingDetail({ row }: { row: Booking }): ReactElement {
   )
 }
 
-const TONES = { Settled: 'good', Awaiting: 'warn', Disputed: 'bad' } as const
-
 // #region finances-table
 function Finances(): ReactElement {
   const [state] = exemplar.field.table.use()
@@ -264,32 +320,7 @@ function Finances(): ReactElement {
     label: 'Bookings',
     look,
     columns: [
-      book.entity('payee', { header: 'Payee', headerIcon: Building, filter: 'text' }),
-      book.text('category', { header: 'Category', headerIcon: Tag }),
-      book.status('state', {
-        header: 'State',
-        headerIcon: Signal,
-        options: [...STATES],
-        tone: (value) => TONES[value as keyof typeof TONES] ?? 'neutral',
-        icon: (row) => STATE_ICONS[row.state],
-        filter: 'multi',
-      }),
-      book.money('amount', {
-        currency: 'EUR',
-        header: 'Amount',
-        headerIcon: Coins,
-        footer: 'sum',
-        filter: 'range',
-        bounds: [-2000, 0],
-      }),
-      book.boolean('reconciled', { header: 'Reconciled', filter: 'multi', priority: 3 }),
-      book.date('at', {
-        header: 'Booked',
-        headerIcon: Calendar,
-        priority: 3,
-        filter: 'range',
-        picker: DateRangePicker,
-      }),
+      ...bookingColumns,
       book.actions([
         {
           id: 'rule',
@@ -349,24 +380,9 @@ function Large(): ReactElement {
     label: 'Entries',
     look: 'grid',
     rowNumbers: true,
-    columns: [
-      entry.entity('name', { header: 'Booking', filter: 'text' }),
-      entry.status('state', {
-        header: 'State',
-        options: [...STATES],
-        tone: (value) => TONES[value as keyof typeof TONES] ?? 'neutral',
-        filter: 'multi',
-      }),
-      entry.select('category', {
-        label: (row) => `Category of ${row.name}`,
-        options: [...CATEGORIES],
-        commit: async (row, next) => {
-          setPicked((prev) => ({ ...prev, [row.id]: next }))
-        },
-      }),
-      entry.money('amount', { currency: 'EUR', header: 'Amount', filter: 'range' }),
-      entry.date('at', { header: 'Booked', priority: 3, filter: 'range', picker: DateRangePicker }),
-    ],
+    columns: entryColumns(async (row, next) => {
+      setPicked((prev) => ({ ...prev, [row.id]: next }))
+    }),
     data: rows,
     phase: entries,
     getRowId: (row) => row.id,
@@ -528,18 +544,7 @@ function Grouped(): ReactElement {
   const t = useDataTable({
     id: 'rooms',
     label: 'Rooms',
-    columns: [
-      rooms.entity('room', { header: 'Room', headerIcon: Home }),
-      rooms.status('state', {
-        header: 'State',
-        options: ['Done', 'Open'],
-        tone: (value) => (value === 'Done' ? 'good' : 'neutral'),
-        icon: (row) => (row.state === 'Done' ? CheckCircle : Clock),
-        filter: 'multi',
-      }),
-      rooms.number('tasks', { header: 'Open tasks', footer: 'sum' }),
-      rooms.text('floor', { header: 'Floor', priority: 3 }),
-    ],
+    columns: roomColumns,
     data: roomRows.data,
     phase: roomRows,
     getRowId: (row) => row.id,
