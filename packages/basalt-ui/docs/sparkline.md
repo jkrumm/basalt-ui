@@ -18,8 +18,7 @@ crosses it to both edges. `cap` holds an outlier on the top edge under an
 off-scale caret. `compare` draws a second series in muted ink on the same scale; `threshold` draws a
 dashed rule, names it where the plot is 40 px or taller and dots every breach. With a `focus`
 (`useChartFocus` over the same items) the points walk the page's one focus. No `tone`, no `color`
-for the line: the dot reads `--basalt-spark-now`, which the frame sets from its delta or status and is
-neutral outside a frame. `sentence` says what the line shows and is its name; the drawing is hidden
+for the line: the dot is drawn in the foreground ink, and a host may set `--basalt-spark-now` to recolor it. `sentence` says what the line shows and is its name; the drawing is hidden
 from it.
 
 ## Signature
