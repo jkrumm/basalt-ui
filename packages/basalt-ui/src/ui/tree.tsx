@@ -1224,7 +1224,7 @@ function RenameInput<T>({ item, label }: { item: Item<T>; label: string }): Reac
         // An IME composition's Enter confirms the composition, never the name.
         if (event.nativeEvent.isComposing || event.keyCode === 229) event.stopPropagation()
       }}
-      className="h-6 min-w-0 flex-1 rounded-inset border border-brand bg-background px-1 text-sm text-foreground outline-none"
+      className="h-6 min-w-0 flex-1 rounded-inset border border-brand bg-field px-1 text-sm text-foreground outline-none"
     />
   )
 }
