@@ -22,11 +22,21 @@ export type GeometryFinding = { kind: GeometryKind; where: string; detail: strin
  * Classic scrollbars, 11 px, on every platform: a bar that takes layout room is the case the guard measures. The
  * headless shell and a trackpad Mac draw overlay bars with no room of their own, which would hide the defect.
  * The standard properties (`scrollbar-width`, `scrollbar-color`) are reset because they switch the
- * `::-webkit-scrollbar` rules off.
+ * `::-webkit-scrollbar` rules off. An element that hides its own bar (`scrollbar-width: none`, a segmented
+ * track) draws none on any platform, so {@link markBarless} runs first and the reset passes it over: forced
+ * onto such a track, Chrome adds a horizontal bar with nothing to scroll or not, depending on which layout
+ * pass met the vertical one, and the finding came and went on an unchanged tree.
  */
 export const CLASSIC_SCROLLBARS =
-  '*{scrollbar-width:auto !important;scrollbar-color:auto !important}' +
+  '*:not([data-guard-barless]){scrollbar-width:auto !important;scrollbar-color:auto !important}' +
   '*::-webkit-scrollbar{width:11px;height:11px;background:#ddd}*::-webkit-scrollbar-thumb{background:#888}'
+
+/** Tags what hides its own bar. Run in the settled page, before {@link CLASSIC_SCROLLBARS} is added. */
+export function markBarless(): void {
+  for (const el of document.querySelectorAll('*')) {
+    if (getComputedStyle(el).scrollbarWidth === 'none') el.setAttribute('data-guard-barless', '')
+  }
+}
 
 export type GeometryOptions = {
   /** The distance a measured edge may differ from its twin, px. */

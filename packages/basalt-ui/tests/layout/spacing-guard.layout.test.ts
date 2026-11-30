@@ -15,13 +15,13 @@
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { chromium } from 'playwright-core'
-import type { Browser } from 'playwright-core'
+import type { Browser, Page } from 'playwright-core'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { readTestBrowser, testBrowserOptions } from '../support/test-browser'
 import { PHONE } from './harness'
 import type { Viewport } from './harness'
-import { CLASSIC_SCROLLBARS, geometryFindings } from './spacing-guard/geometry'
+import { CLASSIC_SCROLLBARS, geometryFindings, markBarless } from './spacing-guard/geometry'
 import type { GeometryFinding } from './spacing-guard/geometry'
 
 const layout = describe
@@ -88,7 +88,34 @@ afterAll(async () => {
 const lines = (found: readonly GeometryFinding[]): string =>
   found.map((f) => `${f.kind}: ${f.where}: ${f.detail}`).join('\n')
 
-/** Opens `url` (or sets `html`), puts classic scrollbars on it, waits for the DOM to go quiet and reads the findings. */
+/** Waits for the fonts and for 250 ms without a DOM mutation (4 s at most), then two frames. */
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        let timer = setTimeout(finish, 250)
+        const ceiling = setTimeout(finish, 4000)
+        const observer = new MutationObserver(() => {
+          clearTimeout(timer)
+          timer = setTimeout(finish, 250)
+        })
+        function finish(): void {
+          observer.disconnect()
+          clearTimeout(timer)
+          clearTimeout(ceiling)
+          requestAnimationFrame(() => requestAnimationFrame(() => done()))
+        }
+        observer.observe(document.documentElement, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+        })
+      }),
+  )
+}
+
+/** Opens `url` (or sets `html`), lets it settle, puts classic scrollbars on it, lets it settle again and reads the findings. */
 async function measure(
   viewport: Viewport,
   pointer: 'fine' | 'coarse',
@@ -105,30 +132,11 @@ async function measure(
     const page = await context.newPage()
     if ('url' in target) await page.goto(target.url)
     else await page.setContent(target.html)
+    // The bars go on a finished page: added mid-render, which elements met them first was a race.
+    await settle(page)
+    await page.evaluate(markBarless)
     await page.addStyleTag({ content: CLASSIC_SCROLLBARS })
-    await page.evaluate(() => document.fonts.ready.then(() => undefined))
-    await page.evaluate(
-      () =>
-        new Promise<void>((done) => {
-          let timer = setTimeout(finish, 250)
-          const ceiling = setTimeout(finish, 4000)
-          const observer = new MutationObserver(() => {
-            clearTimeout(timer)
-            timer = setTimeout(finish, 250)
-          })
-          function finish(): void {
-            observer.disconnect()
-            clearTimeout(timer)
-            clearTimeout(ceiling)
-            requestAnimationFrame(() => requestAnimationFrame(() => done()))
-          }
-          observer.observe(document.documentElement, {
-            subtree: true,
-            childList: true,
-            attributes: true,
-          })
-        }),
-    )
+    await settle(page)
     return await page.evaluate(geometryFindings, { tolerance: TOLERANCE })
   } finally {
     await context.close()
@@ -216,6 +224,13 @@ layout('the spacing guard fails what it must', () => {
       '<div style="width:300px;height:100px;overflow-x:scroll;scrollbar-gutter:stable;background:#eee"><div style="width:60px;height:60px"></div></div>',
     )
     expect(lines(found)).toMatch(/stray-bar: .*horizontal scrollbar for 0 px of overflow/)
+  })
+
+  test('a track that hides its own bar gets none from the guard', async () => {
+    const found = await offend(
+      '<div style="width:100px;height:28px;overflow-x:auto;scrollbar-width:none;background:#eee"><div style="width:102px;height:20px"></div></div>',
+    )
+    expect(found).toEqual([])
   })
 
   test('a reserved gutter with no overflow draws no stray bar', async () => {
