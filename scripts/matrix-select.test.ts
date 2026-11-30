@@ -222,6 +222,24 @@ describe('a new route', () => {
     expect(pick(true)).toEqual([...SMOKE_ROUTES, '/kit/day-matrix'].toSorted())
   })
 
+  test('a `-` helper or a non-.tsx file under routes is no route', () => {
+    const files = ['kit/-cells.tsx', 'kit/__cells.tsx', 'kit/cells.ts'].map(
+      (name) => `apps/playground/src/routes/${name}`,
+    )
+    const m: PageModel = {
+      ...quality,
+      pages: new Map([...quality.pages, ['/helper-page', new Set(files)]]),
+    }
+    const sel = selectMatrix({
+      changed: [core, ...files],
+      model: m,
+      exists: () => true,
+      added: (file) => files.includes(file),
+      diffOf: () => '',
+    })
+    expect(pagesOf(sel)).toEqual([...SMOKE_ROUTES])
+  })
+
   test('an edited route in the same change stays under the smoke set', () => {
     expect(pick(false)).toEqual([...SMOKE_ROUTES])
   })

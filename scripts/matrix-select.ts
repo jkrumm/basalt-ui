@@ -10,7 +10,8 @@
  *
  *   - not a matrix input (QUALITY_INPUTS)                                   -> nothing
  *   - the matrix harness: its tests and support    -> all
- *   - a new route file                                                      -> its page, whatever the cap: no run ever drew it
+ *   - a new route file                                                      -> its page (a layout: every page under it),
+ *     whatever the cap: no run ever drew it
  *   - an additive diff of the scenario registry, the scenario info or the
  *     demo series (a new entry moves no page that does not use it)          -> the scenario routes it adds
  *   - a manifest or lockfile, a deleted file, a file the graph cannot read,
