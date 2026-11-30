@@ -4,7 +4,7 @@ use when: 'a metric needs a chart with a title, a headline figure, controls or a
 never when: 'the content is a table, a list or a board (use a data panel) or a lone figure (use a stat card)'
 subpath: basalt-ui/charts
 peers: ['@tanstack/charts', d3-scale]
-slots: [card, chart-card, chart-legend, inset]
+slots: [card, chart-card, chart-expand, chart-expand-dialog, chart-legend, inset]
 ---
 
 # ChartCard

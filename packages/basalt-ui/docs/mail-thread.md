@@ -4,7 +4,7 @@ use when: 'a reader shows one mail conversation, or any thread of long messages 
 never when: 'short chat messages that are all read at once (use the chat parts'' Message), or a feed of events (use EventList)'
 subpath: basalt-ui/cards
 peers: ['@base-ui/react']
-slots: [mail-message, mail-thread, mail-thread-reply]
+slots: [mail-attachment, mail-message, mail-thread, mail-thread-reply]
 ---
 
 # MailThread

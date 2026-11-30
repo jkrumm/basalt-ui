@@ -4,7 +4,7 @@ use when: 'a card, a table row or a strip shows a state or a count per item: run
 never when: 'the items need axes, a legend or several series (use a bar chart), or one share of a limit (use Meter)'
 subpath: basalt-ui/charts
 peers: ['@tanstack/charts', d3-scale]
-slots: [spark-caret]
+slots: [spark-bar, spark-caret]
 ---
 
 # MiniBars
@@ -16,8 +16,8 @@ and the `common` one (default `good`) are drawn quiet, every other tone at full 
 exception stands out of the texture. Untoned bars are dim ink with the `highlight` item (default
 the last) lit; the lit bar reads `--spark-now`, which the frame sets from its delta or status. No
 `color`. `sentence` says what the strip shows and is its name; the marks are hidden from it.
-Past 120 `bars` each bar stands for a run of items (an exception one first), so a count belongs
-in the sentence; `ticks` and `capsules` draw every item.
+Past 120 `bars` each bar stands for a run of items (the `highlight` one first, then an exception
+one), so a count belongs in the sentence; `ticks` and `capsules` draw every item.
 With `axisLabels` the arrow keys and a pointer walk the items into the middle label; with a
 `focus` (`useChartFocus` over the same items) they walk the page's one focus, and the page reads
 `focus.readout`. A `StatCard` or a `StatCell` chart slot draws it as it is.

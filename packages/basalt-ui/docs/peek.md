@@ -4,7 +4,7 @@ use when: 'a plain click on a record link or a table row should show the record 
 never when: 'the choice is a yes or no (a `Dialog`), a form edited beside the page that should block it (a `Sheet`), or a page''s own inspector docked beside its content (`PageAside`)'
 subpath: basalt-ui/page
 peers: ['@base-ui/react']
-slots: []
+slots: [peek]
 ---
 
 # Peek

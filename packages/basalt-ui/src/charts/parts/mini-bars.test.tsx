@@ -42,6 +42,31 @@ describe('MiniBars', () => {
     ).toEqual([])
   })
 
+  test('past the cap a highlight lights the bar that holds its item, which pooling keeps', () => {
+    // Item 100 is the smallest of its run and shares it with an exception.
+    const points = Array.from({ length: 200 }, (_, i) =>
+      i === 101 ? { value: 500, tone: 'bad' as const } : { value: i === 100 ? 1 : 200 - i },
+    )
+    for (const highlight of [100, 199]) {
+      const el = dom(
+        <MiniBars
+          points={points}
+          sentence="S"
+          height={40}
+          highlight={highlight}
+          format={(v) => `v${v}`}
+        />,
+      )
+      expect(bars(el)).toHaveLength(120)
+      expect(lit(el)).toHaveLength(1)
+    }
+    render(<MiniBars points={points} sentence="S" height={40} highlight={100} />)
+    const strip = screen.getByRole('img', { name: 'S' })
+    const bar = strip.querySelector('[data-lit]') as HTMLElement
+    // The lit bar draws item 100's own value (1 of a peak of 200), not its run's largest.
+    expect(Number.parseFloat(bar.style.height)).toBeLessThan(1)
+  })
+
   test('bars rise from a zero baseline and a gap draws no bar', () => {
     const el = dom(<MiniBars points={[5, null, 10]} sentence="S" height={40} />)
     expect(bars(el)).toHaveLength(2)

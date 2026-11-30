@@ -4,7 +4,7 @@ use when: 'you give a composite (`PageBar`, `Section`, a card) its controls'
 never when: 'the control needs an input the kinds do not draw: use `filterSlot.custom`, which is counted'
 subpath: basalt-ui/controls
 peers: ['@base-ui/react']
-slots: []
+slots: [filter-reset]
 ---
 
 # filterSlot

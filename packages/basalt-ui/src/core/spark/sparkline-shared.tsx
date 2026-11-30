@@ -91,6 +91,8 @@ export function pool(
   kind: 'line' | 'bar',
   /** A bar that must survive its bucket (an exception tone), whatever its size. */
   stands: (row: Row) => boolean = () => false,
+  /** The `n` of the one item whose bar is its bucket's, before any exception (the highlighted one). */
+  keep?: number,
 ): readonly Row[] {
   if (rows.length <= cap) return rows
   // A line keeps one place of its cap for the series' own last point, which the now dot sits on.
@@ -116,7 +118,7 @@ export function pool(
       let best: Row | undefined
       for (const r of excepted.length > 0 ? excepted : slice)
         if (finite(r.v) && (!best || Math.abs(r.v) > Math.abs(best.v!))) best = r
-      push(best ?? GAP(slice[0]))
+      push(slice.find((r) => r.n === keep && finite(r.v)) ?? best ?? GAP(slice[0]))
       continue
     }
     let run: Row[] = []

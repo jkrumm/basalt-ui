@@ -4,7 +4,7 @@ use when: 'a page has named sections or panes the URL should remember (settings,
 never when: 'the state is a `replace` field (it is a type error) or the choices are views of one dataset (use `ViewTabs`) or an inspector for a row (use `PageAside`)'
 subpath: basalt-ui/page
 peers: ['@base-ui/react']
-slots: []
+slots: [inner-nav, inner-nav-filter, inner-nav-group, inner-nav-item]
 ---
 
 # InnerNav

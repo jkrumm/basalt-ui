@@ -4,7 +4,7 @@ use when: 'a page has several parts that each need a heading, their own controls
 never when: 'the part is a single card (the card has its own title) or the heading restates the page title'
 subpath: basalt-ui/page
 peers: ['@base-ui/react']
-slots: []
+slots: [section, section-controls, section-summary, section-tabs]
 ---
 
 # Section
