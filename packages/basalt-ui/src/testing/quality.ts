@@ -281,6 +281,8 @@ export interface OverflowOptions {
 /**
  * The document never scrolls horizontally: only the main scrollport may (the shell invariant).
  * Sweeps the widths and restores the viewport; the failure names the elements crossing the edge.
+ * Run it after the other assertions on a page: after the resizes, headless Chrome can deadlock in a later
+ * `elementFromPoint` (`focusNotObscured`, a Playwright click), and the test then runs into its timeout.
  */
 async function overflow(page: PageLike, options: OverflowOptions = {}): Promise<void> {
   await expectScheme(page)
@@ -641,10 +643,11 @@ export interface Quality {
  *       await quality.setScheme(page, scheme) // before goto: writes basalt:scheme, then asserts data-theme
  *       await page.goto(route)
  *       await quality.axe(page, { overlays: ['dialog', 'menu'] }) // serious/critical fail; returns incomplete
- *       await quality.overflow(page) // 320, 390, 768, 1440, 1800: the document never scrolls sideways
  *       await quality.ringWalk(page) // Tab through every stop: solid ring, 3:1, not clipped
  *       await quality.focusNotObscured(page) // 2.4.11: no focused element sits under sticky chrome
  *       await quality.textSpacing(page) // 1.4.12: nothing clips at line-height 1.5, 0.12em, 0.16em
+ *       // Last, it resizes the viewport: after its sweep headless Chrome can hang in a later hit test.
+ *       await quality.overflow(page) // 320, 390, 768, 1440, 1800: the document never scrolls sideways
  *     })
  *   }
  * }

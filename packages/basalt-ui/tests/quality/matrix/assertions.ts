@@ -314,7 +314,6 @@ function cellSteps(page: Page, options: CellOptions): Step[] {
               : ['dialog', 'sheet', 'popover', 'select', 'menu', 'toast'],
         }),
     },
-    { name: 'overflow', run: () => quality.overflow(like) },
     { name: 'ringWalk', run: () => quality.ringWalk(like) },
     { name: 'focusNotObscured', run: () => quality.focusNotObscured(like) },
     { name: 'textSpacing', run: () => quality.textSpacing(like) },
@@ -323,6 +322,11 @@ function cellSteps(page: Page, options: CellOptions): Step[] {
     { name: 'reducedMotion', run: () => reducedMotion(page) },
     { name: 'hitFloor', run: () => hitFloor(page, options.pointer) },
     { name: 'hitOverlap', run: () => hitOverlap(page) },
+    // Last, because it resizes the viewport. After its sweep, headless Chrome can deadlock the renderer's main
+    // thread in a later hit test: `focusNotObscured`'s first `elementFromPoint` never returned and the cell ran
+    // into its timeout (about 1 in 200 runs of one route on a hosted runner, none in 3300 with no sweep before
+    // the walks). The same stall left the ring walk reading a focus ring still at the start of its fade.
+    { name: 'overflow', run: () => quality.overflow(like) },
   ]
 }
 
