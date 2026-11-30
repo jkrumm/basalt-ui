@@ -95,7 +95,7 @@ check-post:
 	@cd packages/basalt-ui && bun run pack-test
 
 # apps/playground and apps/expression are sibling `init --profile app` installs: sync places their gitignored root copies and must
-# leave every committed file in them as it is (a stale preset or AGENTS block fails here), then doctor passes all twelve checks.
+# leave every committed file in them as it is (a stale preset or AGENTS block fails here), then doctor passes every check.
 define app-doctor
 @cd apps/$(1) && before="$$(git diff -- . | shasum)" && ./node_modules/.bin/basalt-ui sync > /dev/null \
 		&& { [ "$$(git diff -- . | shasum)" = "$$before" ] || { echo "basalt-ui sync changed apps/$(1):"; git diff --stat -- .; exit 1; }; } \
