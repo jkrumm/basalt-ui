@@ -357,11 +357,7 @@ export function skipPlacements(): void {
 
 // ── formatter ignore ────────────────────────────────────────────────────────────────────────────
 
-/**
- * What a formatter must not touch: the ledger, the managed agent files and both generated presets. Read at
- * call time: `presets` sits on an import cycle back to this module, so its constants are not yet bound
- * when this one evaluates.
- */
+/** What a formatter must not touch; read at call time, since `presets` is on an import cycle back here. */
 const formatterIgnore = (): readonly string[] => [
   '.basalt/**',
   '.claude/**',

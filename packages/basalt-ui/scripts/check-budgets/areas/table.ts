@@ -125,9 +125,9 @@ export const rows: readonly RowDef[] = [
     // 237700 -> 239900 (Issue 3484): 239742 B measured; the corner panel and the unsaved-edits guard (its confirm, the row switch) in the detail host, and the live record body, a PageAside host included.
     // 239900 -> 242000 (Issue 3491): 241782 B measured; row actions register for the palette and their chords (`core/live-actions`), and the row menus print the chord per platform (`ChordKeys`).
     // 242000 -> 242800 (Issue 3613): 242708 B measured; `c.cell`, the own-cell seam with its sort, filter, reduce, group and export text, and the CellStack and CellMeta parts.
-    // 242800 -> 243900 (Issue 3632): measured after the own-cell seam; the table's link to a chart's focus registers each row with
+    // 242800 -> 244000 (Issue 3632): 243926 B measured, +~1.2 KB over master (242708); the table's link to a chart's focus registers each row with
     // the focus store (`core/focus-store`), which paints it, and one `focus` prop takes `id`, `holds` and `series`.
-    ceiling: 243900,
+    ceiling: 244000,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
@@ -136,7 +136,7 @@ export const raises: Raises = {
   'table-own': [
     {
       from: 242800,
-      to: 243900,
+      to: 244000,
       consumer:
         "plan row reach-focus (Issue 3632): benchmark finding 6 of 2026-11-29, a hover on a chart linked to a 600-row table rendered every row (1,533 ms a step); a host and a table subscribe to the page's focus scope themselves, so a hover renders neither the page nor the table (src/charts/focus-bench.test.tsx)",
       repo: 'basalt-ui',
