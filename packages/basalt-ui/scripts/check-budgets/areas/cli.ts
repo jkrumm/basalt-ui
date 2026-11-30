@@ -80,7 +80,8 @@ export const rows: readonly RowDef[] = [
     // 14796 -> 15453 (rc-agents, Issue 3869): the agent layer for Claude Code, Codex, OpenCode and Pi from one source (cli/harness.ts, the per-harness forms cli/sync/formats.ts, the placement and block text in cli/sync/render.ts), the Codex hook file and fail-open command (cli/lint/settings.ts), apply_patch events in `lint --hook` (cli/lint/hook.ts), `remove` and `hook: false` (cli/sync/index.ts, engine.ts), doctor per harness (cli/doctor/hook.ts). Consumer: an app worked on by Codex, OpenCode or Pi.
     // 15453 -> 15482 (Issue 3745): 15482 measured.
     // 15482 -> 15643 (Issue 3894): the edit hook in the harnesses whose hooks are functions, OpenCode and Pi: the placed plugin files (cli/harness.ts, cli/sync/render.ts, the pre-edit denial in cli/lint/hook.ts, the formatter fence in cli/init/steps.ts) and doctor check 8 driving each through a stand-in host (cli/doctor/hook.ts). Consumer: an app worked on by OpenCode or Pi.
-    ceiling: 15643,
+    // 15643 -> 15654 (Issue 3826): the escapes record counts a Tree row's own icon, badge and trailing functions (cli/lint/seams.ts).
+    ceiling: 15654,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -90,6 +91,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 15643,
+      to: 15654,
+      consumer:
+        'the escapes record counts each own icon, badge and trailing function of a `Tree` row (plan row reach-tree, Issue 3826; rc-escapes): review reads every seam an app takes',
+      repo: 'basalt-ui',
+    },
     {
       from: 15482,
       to: 15643,

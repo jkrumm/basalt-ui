@@ -349,6 +349,7 @@ export const SURFACES = {
     optionalPeers: [
       '@base-ui/react',
       '@atlaskit/pragmatic-drag-and-drop',
+      '@headless-tree/core',
       '@tanstack/react-virtual',
       'react-day-picker',
       'react-resizable-panels',

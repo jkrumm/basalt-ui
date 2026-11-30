@@ -26,6 +26,7 @@ const NAMED: readonly SeamKind[] = [
   'frame-body',
   'frame-region',
   'shell-custom',
+  'tree-row',
 ]
 
 const dirs: string[] = []
@@ -208,6 +209,15 @@ export const i = createAppForm({ ...baseOptions })
       'form-control',
       'form-control',
     ])
+  })
+
+  it('counts each own function of a Tree row, and none for a Tree without one', () => {
+    const source = `
+import { Tree as FileTree } from 'basalt-ui/ui/tree'
+export const a = <FileTree items={i} icon={(f) => Folder} badge={(f) => ({ count: 1 })} trailing={(f) => <span />} />
+export const b = <FileTree items={i} icon={undefined} />
+`
+    expect(kinds(source)).toEqual(['tree-row', 'tree-row', 'tree-row'])
   })
 
   it('is not silenced by a disable comment', () => {

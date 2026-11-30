@@ -55,6 +55,11 @@ export const SEAMS = {
       "a shell entry the app renders, `{ kind: 'custom', render }` (header action, sidebar block)",
     words: ['custom'],
   },
+  'tree-row': {
+    counts:
+      "a `Tree` row's own glyph, badge or trailing content: each of its `icon`, `badge` and `trailing` functions",
+    words: ['Tree'],
+  },
 } as const satisfies Record<string, { counts: string; words: readonly string[] }>
 
 export type SeamKind = keyof typeof SEAMS
@@ -94,7 +99,7 @@ const returned = (fn) => (fn.body?.type === 'BlockStatement' ? returnsOf(fn.body
 const rule = {
   meta: { type: 'problem', schema: [] },
   create(context) {
-    const named = { col: new Set(['col']), CartesianChart: new Set(['CartesianChart']), filterSlot: new Set(['filterSlot']), field: new Set(['field']), DataPanel: new Set(['DataPanel']), ChartCard: new Set(['ChartCard']), StatCard: new Set(['StatCard']), StatCell: new Set(['StatCell']), defineControlKind: new Set(['defineControlKind']), createAppForm: new Set(['createAppForm']) }
+    const named = { col: new Set(['col']), CartesianChart: new Set(['CartesianChart']), filterSlot: new Set(['filterSlot']), field: new Set(['field']), DataPanel: new Set(['DataPanel']), ChartCard: new Set(['ChartCard']), StatCard: new Set(['StatCard']), StatCell: new Set(['StatCell']), defineControlKind: new Set(['defineControlKind']), createAppForm: new Set(['createAppForm']), Tree: new Set(['Tree']) }
     const shipped = new Set()
     const bindings = new Set()
     const aliases = []
@@ -218,6 +223,12 @@ const rule = {
         for (const panes of all('panes')) holder(panes, 'frame-body')
       }
       if (is('StatCard', name) || is('StatCell', name)) slot(all('chart'), 'frame-region')
+      if (is('Tree', name)) {
+        for (const key of ['icon', 'badge', 'trailing']) {
+          const own = all(key).find((node) => node != null && !isNothing(unwrap(node)))
+          if (own !== undefined) report(own, 'tree-row')
+        }
+      }
     }
     return {
       ImportDeclaration(node) {

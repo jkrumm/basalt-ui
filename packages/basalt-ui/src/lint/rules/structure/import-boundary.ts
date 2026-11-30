@@ -398,6 +398,7 @@ export const SHIPPED_PRIMITIVES: ReadonlySet<string> = new Set([
   'toast',
   'toolbar',
   'tooltip',
+  'tree',
   'virtual-list',
 ])
 
@@ -609,6 +610,20 @@ const PACKAGE_BANS: readonly PackageBan[] = [
       '@formkit/drag-and-drop',
     ],
     fix: 'Use Board from basalt-ui/cards (drag from basalt-ui/ui/sortable-list) or SortableList from basalt-ui/ui/sortable-list',
+    next: 'Eject the primitive with basalt-ui eject, then edit the copy',
+    allowInEjected: true,
+  },
+  {
+    id: 'tree',
+    packages: [
+      '@headless-tree/*',
+      'react-arborist',
+      'react-complex-tree',
+      '@minoru/react-dnd-treeview',
+      'rc-tree',
+      'react-accessible-treeview',
+    ],
+    fix: 'Use Tree from basalt-ui/ui/tree: windowed, keyboard as the ARIA tree pattern, rename, drag and the one menu',
     next: 'Eject the primitive with basalt-ui eject, then edit the copy',
     allowInEjected: true,
   },

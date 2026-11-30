@@ -131,7 +131,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/references/phone.md': 2_934,
   'agent/skills/basalt-design/references/state.md': 2_856, // + the decision list of the four homes and the synced status, sign-out and migrate lines (Issue 3489)
   'agent/skills/basalt-design/references/states.md': 4_921,
-  'agent/skills/basalt-design/references/table.md': 17_197, // + small marks (Issue 3614)
+  'agent/skills/basalt-design/references/table.md': 17_983, // + small marks (Issue 3614); + tree, grouped table or rail (Issue 3826)
 }
 
 /** Generated references, outside {@link REFERENCE_BYTE_BUDGETS}. */

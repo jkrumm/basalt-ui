@@ -63,5 +63,13 @@ export function commitCounter(): CommitCounter {
 /** What a run reports to the evidence lane: `BASALT_PERF_OUT` names the JSON file it writes. */
 export type PerfReport = Record<
   string,
-  { commits: number; perUnit: number[]; ms: number; ceiling: number; firstMeasurement: boolean }
+  {
+    commits: number
+    perUnit: number[]
+    ms: number
+    ceiling: number
+    firstMeasurement: boolean
+    /** The slowest single unit's render time; recorded, never asserted. */
+    slowestStepMs?: number
+  }
 >

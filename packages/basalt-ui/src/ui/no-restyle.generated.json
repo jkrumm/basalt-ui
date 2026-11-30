@@ -633,6 +633,14 @@
       "message": "Tooltip owns its height and display: eject it (basalt-ui eject tooltip) to change them."
     },
     {
+      "module": "tree",
+      "part": "tree",
+      "pattern": "^Tree$",
+      "allow": ["layout"],
+      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "message": "Tree owns its height and display: eject it (basalt-ui eject tree) to change them."
+    },
+    {
       "module": "virtual-list",
       "part": "virtual-list",
       "pattern": "^VirtualList$",

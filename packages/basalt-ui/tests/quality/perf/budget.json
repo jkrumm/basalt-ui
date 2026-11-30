@@ -6,5 +6,9 @@
   "ticker": {
     "measured": 12,
     "ceiling": 13
+  },
+  "tree-scroll": {
+    "measured": 4,
+    "ceiling": 5
   }
 }
