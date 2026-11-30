@@ -220,6 +220,23 @@ describe('the section bar', () => {
     await waitFor(() => expect(main.getAttribute('aria-expanded')).toBe('false'))
   })
 
+  test('a link slot and a tray row answer a right click with the standard items', async () => {
+    await mount()
+    const bar = await found('shell-phone-bar')
+    const menuOn = async (target: Element): Promise<void> => {
+      expect(fireEvent.contextMenu(target, { clientX: 10, clientY: 10 })).toBe(false)
+      await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Open' })).toBeDefined())
+      // A phone draws no rail to show a pin in.
+      expect(screen.queryByRole('menuitem', { name: 'Pin' })).toBeNull()
+      fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
+      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    }
+    await menuOn(bar.querySelector('a[aria-label="Admin"]')!)
+    fireEvent.click(bar.querySelector('button[aria-label^="Main"]')!)
+    await waitFor(() => expect(slot('shell-sheet-rows')).not.toBeNull())
+    await menuOn(slot('shell-sheet-rows')!)
+  })
+
   test('a one-item section is a link to it, not a list', async () => {
     await mount()
     const bar = await found('shell-phone-bar')

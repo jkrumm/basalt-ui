@@ -1,5 +1,5 @@
 /**
- * The right-click menu of a nav destination, in the rail and on the phone's More surface: Open, Open
+ * The right-click menu of a nav destination, in the rail, on the section bar and in its tray: Open, Open
  * in new tab and Copy link, and in the rail Pin or Unpin, which writes the Favorites section.
  */
 import { useContext } from 'react'
