@@ -668,10 +668,22 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   }, [stable.series])
   const width = measured || serverFrame.width
   // A line drawn as its envelope (`thinLine`) says so in the tooltip: what the picture keeps of the data.
-  const reduced =
-    stable.series.some((s) => s.mark === 'line') && isReduced(stable.data.length, width)
+  // The rows the longest line draws through, counted as `drawnRows` counts them (a connected line skips its gaps).
+  const pointCount = useMemo(() => {
+    let most = 0
+    for (const s of stable.series) {
+      if (s.mark !== 'line') continue
+      const value = seriesValue(s)
+      const rows =
+        s.gaps === 'connect'
+          ? stable.data.reduce((n, d) => (value(d) === null ? n : n + 1), 0)
+          : stable.data.length
+      most = Math.max(most, rows)
+    }
+    return most
+  }, [stable.series, stable.data])
+  const reduced = isReduced(pointCount, width)
   const t = useMessages(chartsMessages)
-  const pointCount = stable.data.length
   const tooltipConfig = useMemo(() => {
     const own = spec.tooltip
     if (!reduced || own === false) return own

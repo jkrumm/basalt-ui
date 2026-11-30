@@ -17,7 +17,7 @@ import type {
   MarkScene,
   SceneNode,
 } from '@tanstack/charts/types/core'
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { resolvedTokensSnapshot, subscribeResolvedTokens } from '../core/resolved-tokens'
 import type { ResolvedTokens } from '../core/resolved-tokens'
 
@@ -92,8 +92,11 @@ export function useCanvasPaint(wanted: boolean): CanvasPaint | undefined {
   useEffect(() => {
     if (wanted) load()
   }, [wanted])
-  if (!wanted || renderer === undefined || tokens === null) return undefined
-  return { renderer, tokens }
+  // One object while the renderer and the tokens hold: the chart's marks and definition key on it.
+  return useMemo(
+    () => (!wanted || renderer === undefined || tokens === null ? undefined : { renderer, tokens }),
+    [wanted, renderer, tokens],
+  )
 }
 
 const isPaint = (v: unknown): v is string =>
