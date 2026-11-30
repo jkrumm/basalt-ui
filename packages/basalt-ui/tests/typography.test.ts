@@ -84,11 +84,4 @@ describe('fonts.css', () => {
       expect(readFileSync(shipped).equals(readFileSync(original)), name).toBe(true)
     }
   })
-
-  test('styles.css names its Head Digits file relative to itself, inside the same folder', () => {
-    const styles = readFileSync(join(import.meta.dir, '../src/styles.css'), 'utf8')
-    const [, file] = /url\('\.\/css\/files\/([^']+)'\)/.exec(styles) ?? []
-    expect(file).toBeDefined()
-    expect(existsSync(join(import.meta.dir, '../src/css/files', file ?? ''))).toBe(true)
-  })
 })

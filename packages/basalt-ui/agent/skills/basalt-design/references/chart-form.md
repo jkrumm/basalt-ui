@@ -42,4 +42,4 @@ Which form answers the question, and what it must draw. Start from the question'
 - The chart names its bucket: a unit caption ("per hour") and x labels for the window's start, now and end.
 - A load-like series (queue depth, CPU) takes the bucket's max, so a spike survives; a count takes the sum.
 - One window control per page (24 h, 7 d, 30 d, opening on 7 d), and every chart on the page follows it: a chart with its own window is a second question.
-- A sliding window's query key is quantised onto the data's step with [windowKey](node_modules/basalt-ui/docs/window-key.md).
+- A sliding window's key is quantised to the data's step: [window-key](node_modules/basalt-ui/docs/recipes/window-key.md).

@@ -11,8 +11,8 @@ slots: []
 
 The record a link points at, by the same `kinds` a `usePeek` is given: `null` for an address
 that is another origin, not a kind's page or unparseable. It reads the path only, so a query or
-a hash does not matter. Use it to feed a `PreviewCard` (`basalt-ui/ui/preview-card`) the summary
-of what a link opens, from the one declaration the peek already uses.
+a hash does not matter. Use it to show a summary of what a link opens, from the one declaration
+the peek already uses.
 
 ## Signature
 

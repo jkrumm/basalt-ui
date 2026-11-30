@@ -7,7 +7,6 @@
   "notify",
   "persisted",
   "setAppearance",
-  "setFormatDefaults",
   "setScheme",
   "useFormat",
   "useNow"

@@ -79,7 +79,7 @@ type Row = {
   description: string
   layer: string
   optionalPeers: string[]
-  /** true for non-JS assets (styles.css, configs/*, llms.txt) — no import line emitted */
+  /** true for non-JS assets (tailwind.css, configs/*, llms.txt) — no import line emitted */
   isAsset?: boolean
   /** The one `bun add` line for this subpath's subpath-required peers (V2-SPEC § 1 "Peers"). */
   install?: string

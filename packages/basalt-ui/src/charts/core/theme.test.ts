@@ -17,7 +17,7 @@ const LOCAL = new Set([
   '--basalt-hit-gap',
   '--basalt-hit-gap-block',
   // Override hooks that were `--basalt-*` before the token rename: a host sets them, every read carries
-  // a fallback (or `styles.css` declares it), so the v3 sheet need not.
+  // a fallback (or `base.css` declares it), so the v3 sheet need not.
   '--basalt-chart-font',
   '--basalt-state-ring',
   '--basalt-ghost-band-axis',

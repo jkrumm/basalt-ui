@@ -390,7 +390,7 @@ export const SURFACES = {
   './testing': {
     kind: 'tooling',
     layer: 'build-tooling',
-    description: 'v3 test harness — renderApp, settled, quality; tooling, no app bundle',
+    description: 'v3 test harness — settled, quality, DOM shims; tooling, no app bundle',
     optionalPeers: ['@axe-core/playwright'],
     forbiddenImports: [],
   },
@@ -507,13 +507,6 @@ export const SURFACES = {
     layer: 'non-js-asset',
     description: 'v3 Tailwind 4 theme bridge, frozen per major',
     optionalPeers: ['tailwindcss'],
-    forbiddenImports: [],
-  },
-  './styles.css': {
-    kind: 'tooling',
-    layer: 'non-js-asset',
-    description:
-      'Mandatory CSS import — @layer basalt base styles, iOS input safety net, font stack',
     forbiddenImports: [],
   },
   './configs/*': {

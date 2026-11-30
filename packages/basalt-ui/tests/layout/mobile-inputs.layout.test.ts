@@ -3,8 +3,7 @@
  * control height, the same as a desktop at 1800 (Issue 3298). The 16 px iOS floor and the 44 px control
  * are gone; touch reach is a 44 px `::after` hit area around a Button, a Select trigger and a
  * DatePicker. A bare text field cannot own a pseudo-element, so its hit target is its own box. The
- * rule comes from the sheets an app loads: `tailwind.css` (utilities and tokens) and `styles.css`,
- * which both import `css/touch.css`.
+ * rule comes from the sheet an app loads, `tailwind.css`, which imports `css/touch.css`.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -29,10 +28,8 @@ afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
-const POINTERS = ['fine', 'coarse'] as const
 
 let appDocument = ''
-let stylesDocument = ''
 let scratch = ''
 
 const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
@@ -52,7 +49,6 @@ function tailwind(input: string, output: string): string {
 beforeAll(async () => {
   scratch = mkdtempSync(join(tmpdir(), 'mobile-inputs-'))
   const appCss = tailwind(join(FIXTURE_DIR, 'mobile-inputs.css'), join(scratch, 'app.css'))
-  const stylesCss = tailwind(join(FIXTURE_DIR, 'mobile-styles.css'), join(scratch, 'styles.css'))
   const build = await Bun.build({
     entrypoints: [join(FIXTURE_DIR, 'mobile-inputs-fixture.tsx')],
     target: 'browser',
@@ -67,13 +63,6 @@ beforeAll(async () => {
     `<style>${css}</style></head>`
   appDocument = serveDocument(
     `${head(appCss)}<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-  stylesDocument = serveDocument(
-    `${head(stylesCss)}<body><div id="root"></div>` +
-      `<script>window.basaltMountFixture = () => {}</script>` +
-      `<input id="bare-input" aria-label="Bare" /><textarea id="bare-textarea" aria-label="Bare"></textarea>` +
-      `<select id="bare-select" aria-label="Bare"><option>One</option></select>` +
-      `<input id="bare-inline" aria-label="Inline" style="font-size: 12px" /></body></html>`,
   )
 })
 
@@ -158,20 +147,4 @@ layout('tailwind.css: a phone keeps the desktop size of every field and button',
       expect(ctl.hit, pointer).toBe(pointer === 'coarse' ? '2.75rem' : '1.5rem')
     }
   })
-})
-
-layout('styles.css: no floor on bare elements', () => {
-  const sizeOf = (page: LayoutPage, id: string): Promise<number> =>
-    page.raw.evaluate(
-      (sel) => Number.parseFloat(getComputedStyle(document.querySelector(sel)!).fontSize),
-      `#${id}`,
-    )
-
-  for (const pointer of POINTERS) {
-    test(`${pointer}: an inline 12 px style stays 12 px and a bare input keeps the browser size`, async () => {
-      const page = await openFixture(EMPTY_SPEC, PHONE, stylesDocument, 'reduce', pointer)
-      expect(await sizeOf(page, 'bare-inline')).toBe(12)
-      expect(await sizeOf(page, 'bare-input')).toBeLessThan(16)
-    })
-  }
 })

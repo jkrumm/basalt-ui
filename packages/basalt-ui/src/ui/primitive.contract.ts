@@ -19,7 +19,6 @@ import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
 import { Toast as BaseToast } from '@base-ui/react/toast'
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { Popover as BasePopover } from '@base-ui/react/popover'
-import { PreviewCard as BasePreviewCard } from '@base-ui/react/preview-card'
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Select as BaseSelect } from '@base-ui/react/select'
@@ -158,14 +157,11 @@ export function popupAncestry(
 ): Record<string, ComponentType<{ children?: ReactNode }>> {
   type Wrap = ComponentType<{ children?: ReactNode }>
   const popover: Wrap = (p) => createElement(BasePopover.Root, { defaultOpen: open }, p.children)
-  const card: Wrap = (p) => createElement(BasePreviewCard.Root, { defaultOpen: open }, p.children)
   const menu: Wrap = (p) => createElement(BaseMenu.Root, { defaultOpen: open }, p.children)
   const inMenu: Wrap = (p) => menu({ children: createElement(MenuContent, null, p.children) })
   return {
     'popover-trigger': popover,
     'popover-content': popover,
-    'preview-card-trigger': card,
-    'preview-card-content': card,
     tooltip: (p) =>
       cloneElement(p.children as ReactElement<Record<string, unknown>>, {
         defaultOpen: open,
@@ -203,7 +199,6 @@ export const ROOTLESS = new Set([
   'alert-dialog',
   'sheet',
   'popover',
-  'preview-card',
   'menu',
   'context-menu',
 ])

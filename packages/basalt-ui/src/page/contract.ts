@@ -176,7 +176,6 @@ export type PageAsideProps = {
    */
   state?: ControlHandle<boolean> | ControlHandle<string>
   dock?: 'always' | 'auto'
-  mobile?: 'sheet'
   children?: ReactNode
 }
 

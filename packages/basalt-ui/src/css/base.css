@@ -1,58 +1,10 @@
 /**
- * basalt-ui global styles — plain global CSS (NOT a CSS module).
+ * basalt-ui's base rules: plain global CSS (NOT a CSS module), in `@layer basalt`.
  *
- * Kept in a dedicated `@layer basalt` so consumer styles can win or lose deterministically by
- * import order. Carries cross-app safety nets that have no app coupling.
+ * Imported by `tailwind.css` alone and published under no name of its own. The cross-app safety nets
+ * the kit's parts lean on: the pointer hit area, the route and reduced-motion view transitions, the
+ * scrollbars and the measurement figures.
  */
-
-/* Layer order: `basalt` is declared up front (a `@layer` statement is allowed before `@import`) so it
- * holds no matter which order the consumer's bundler emits the stylesheets in. */
-@layer basalt;
-
-/* The three-font system (docs/DESIGN-SPEC.md §3) — exact-pinned @fontsource-variable deps. Bare
- * specifiers so consumer bundlers resolve them. */
-@import '@fontsource-variable/nunito-sans';
-@import '@fontsource-variable/hubot-sans';
-@import '@fontsource-variable/jetbrains-mono';
-
-/* The touch rules (the iOS input-zoom floor on a coarse pointer, `touch-action`), one file `tailwind.css` imports as well. */
-@import './css/touch.css' layer(basalt);
-@import './css/cursor.css' layer(basalt);
-
-/* Hubot Sans has no `zero` OpenType feature and its default zero is slashed, so a head-face "2026" or
- * "90 days" cannot be fixed with `font-feature-settings`. Digits come from the sans instead: this
- * face covers U+0030-0039 only, cut from the Nunito Sans variable file, and leads
- * `--basalt-font-head`, so Hubot draws every letter and Nunito every digit. */
-@font-face {
-  font-family: 'Basalt Head Digits';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 1000;
-  src: url('./css/files/nunito-sans-latin-wght-normal.woff2') format('woff2-variations');
-  unicode-range: U+0030-0039;
-}
-
-/* Font stack — overridable via the --basalt-font-* custom properties. */
-@layer base {
-  :root {
-    /* Hubot Sans is a condensed display face; the spec pins it at 88% wherever it lands. A knob
-       rather than a literal at the rule below, because that rule reaches BARE h1–h6: a consumer
-       that layers its own base type would otherwise have no way to keep its own heading width
-       short of out-specifying the framework. `normal` opts out entirely. */
-    --basalt-font-head-stretch: 88%;
-    --basalt-font-sans:
-      'Nunito Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-      Helvetica, Arial, sans-serif;
-    /* A consumer that sets its own head family replaces this stack, digit face included, by design. */
-    --basalt-font-head:
-      'Basalt Head Digits', 'Hubot Sans Variable', ui-sans-serif, system-ui, -apple-system,
-      'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    --basalt-font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
-    /* Hero values, unit/count/delta text, bar-list and meter figures: proportional sans, lining
-       figures. Set to `var(--basalt-font-mono)` to restore the pre-Wave-35 mono numerals. */
-    --basalt-font-numeral: var(--basalt-font-sans);
-  }
-}
 
 @layer basalt {
   /* Native/PWA chrome (C5 consolidation) — three of the five rules argo's own `styles/native.css`
@@ -93,22 +45,6 @@
   [role='button'],
   [role='tab'] {
     -webkit-tap-highlight-color: transparent;
-  }
-
-  /* Browser autofill paints its own yellow/blue over a field, and a focused Select keeps it. The UA
-     background cannot be overridden directly, so the field surface is painted over it with an inset
-     shadow and the long transition holds the UA color off; text and caret keep the ink. A themed
-     `.input` sets its own `box-shadow` UNLAYERED, which outranks this layer: `controls.module.css`
-     re-points `--field-depth` under `:-webkit-autofill` for those. */
-  input:-webkit-autofill,
-  input:-webkit-autofill:hover,
-  input:-webkit-autofill:focus {
-    -webkit-text-fill-color: var(--basalt-ink);
-    caret-color: var(--basalt-ink);
-    /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
-    box-shadow: 0 0 0 100vmax var(--basalt-field) inset;
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- holds the autofill paint for the life of the page, not a motion */
-    transition: background-color 600000s 0s;
   }
 
   /* `data-numeric` — one typographic law, every element. A number read as a MEASUREMENT (a preset

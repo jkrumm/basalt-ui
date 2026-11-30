@@ -3,6 +3,15 @@
   "area": "router",
   "rows": [
     {
+      "id": "router-devtools-peer",
+      "since": "next",
+      "kind": "removed",
+      "from": "@tanstack/react-router-devtools",
+      "profiles": ["app"],
+      "note": "basalt imports it nowhere; an app that renders the devtools panel keeps its own dependency and nothing else changes",
+      "verify": "package.json: the app lists the package itself if it imports it"
+    },
+    {
       "id": "router-control-handle",
       "since": "3.0.0",
       "kind": "moved",

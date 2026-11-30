@@ -82,9 +82,10 @@ describe('custom properties', () => {
   test('PART_VARS is exactly the --basalt-* names the source spells beyond the tokens', () => {
     const tokens = new Set(tokenNames())
     const spelled = new Set<string>()
-    // `src/tokens` and `src/css` hold the token table, its 2.x predecessor and the generated sheets.
+    // `src/tokens` and `src/css` hold the token table, its 2.x predecessor and the generated sheets;
+    // `src/css/base.css` is the one hand-written sheet there, so it is read like any source.
     for (const { file, text } of sources('src/**/*.{ts,tsx,css,astro}')) {
-      if (/^src\/(?:tokens|css)\//.test(file)) continue
+      if (/^src\/(?:tokens|css)\//.test(file) && file !== 'src/css/base.css') continue
       for (const [name] of text.matchAll(/--basalt-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-]|\$\{)/g)) {
         if (!tokens.has(name)) spelled.add(name)
       }

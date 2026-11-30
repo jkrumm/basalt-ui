@@ -89,8 +89,6 @@
         "PopoverContent": "div",
         "PopoverTrigger": "div",
         "Pressable": "button",
-        "PreviewCardContent": "div",
-        "PreviewCardTrigger": "div",
         "Progress": "div",
         "QuickPicks": "div",
         "Radio": "div",

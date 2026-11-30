@@ -22,7 +22,7 @@ echo "==> publint"
 bunx publint --strict "$TGZ"
 
 echo "==> attw (are-the-types-wrong)"
-bunx attw "$TGZ" --profile esm-only --ignore-rules cjs-resolves-to-esm named-exports --exclude-entrypoints ./styles.css ./tokens.css ./typography.css ./prose.css ./fonts.css ./tailwind.css ./archify.css ./table.css ./static.css ./starlight.css ./astro/BasaltFonts.astro ./astro/SiteHead.astro ./astro/mdx/Chart.astro ./astro/mdx/DataTable.astro
+bunx attw "$TGZ" --profile esm-only --ignore-rules cjs-resolves-to-esm named-exports --exclude-entrypoints ./tokens.css ./typography.css ./prose.css ./fonts.css ./tailwind.css ./archify.css ./table.css ./static.css ./starlight.css ./astro/BasaltFonts.astro ./astro/SiteHead.astro ./astro/mdx/Chart.astro ./astro/mdx/DataTable.astro
 
 echo "==> assert tarball contents"
 # Assert against a FILE, never `echo "$LIST" | grep -q`. Under this script's `set -o pipefail`,
@@ -43,7 +43,7 @@ for f in \
   dist/tokens/index.js dist/tokens/index.d.ts \
   dist/table/index.js dist/table/index.d.ts \
   dist/vite/index.js dist/vite/index.d.ts \
-  dist/cli/index.js dist/styles.css \
+  dist/cli/index.js dist/css/base.css \
   dist/shell/index.js \
   dist/router/index.js dist/data/index.js dist/page/index.js dist/cards/index.js dist/ai/index.js dist/motion/index.js \
   dist/lint/index.js dist/lint/stylelint/index.js dist/testing/index.js dist/css/theme-script.js \
@@ -182,7 +182,6 @@ const subpaths = [
   'basalt-ui/table',
   'basalt-ui/content',
   'basalt-ui/vite',
-  'basalt-ui/styles.css',
   // v3 skeleton: the stub barrels, the 2.x shell alias, and the CSS entries (frozen per major)
   'basalt-ui/router',
   'basalt-ui/data',
@@ -654,35 +653,11 @@ done
 echo "@tanstack/react-store + @tanstack/store dedupe to one version each"
 echo "subpath-required peers OK (absent: own-peer failures only; present: every subpath loads)"
 
-echo "==> ./styles.css bundles for a consumer (layer + head-digits font)"
-# The shipped stylesheet must bundle with the bundler consumers run (Vite, i.e. Rolldown): its `@layer
-# basalt` block survives and the head-digits face's url() resolves to the emitted Nunito woff2 asset
-# from the packed tarball.
-cat >styles-proof.mjs <<'JS'
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
-import { createRequire } from 'node:module'
+echo "==> ./fonts.css bundles for a consumer"
+# The shipped faces must bundle with the bundler consumers run (Vite, i.e. Rolldown) from the packed tarball.
+cat >fonts-proof.mjs <<'JS'
+import { writeFileSync, mkdirSync } from 'node:fs'
 import { build } from 'vite'
-const require = createRequire(import.meta.url)
-const css = readFileSync(require.resolve('basalt-ui/styles.css'), 'utf8')
-mkdirSync('styles-proof', { recursive: true })
-// The sheet is bundled from the installed package, not a copy: its font url() is relative to it.
-writeFileSync('styles-proof/main.js', "import 'basalt-ui/styles.css'\n")
-const result = await build({
-  configFile: false,
-  logLevel: 'silent',
-  root: 'styles-proof',
-  build: { write: false, rolldownOptions: { input: 'main.js' } },
-})
-const bundle = Array.isArray(result) ? result[0] : result
-const out = bundle.output.filter((o) => o.fileName.endsWith('.css')).map((o) => String(o.source)).join('\n')
-if (!out.includes('@layer basalt{')) throw new Error('@layer basalt is missing from the bundled CSS')
-if (css.includes('@mantine/')) throw new Error('the shipped styles.css still imports a 2.x UI-stack package')
-if (!/@font-face\s*\{[^}]*Basalt Head Digits/.test(css)) throw new Error("the shipped styles.css lacks the 'Basalt Head Digits' @font-face")
-const digitsFont = bundle.output.find((o) => /nunito-sans-latin-wght-normal.*\.woff2$/.test(o.fileName))
-if (!digitsFont) throw new Error('the Basalt Head Digits url() did not resolve to a Nunito woff2 asset in the bundled CSS')
-const face = out.match(/@font-face\s*\{[^}]*Basalt Head Digits[^}]*\}/)?.[0] ?? ''
-if (!face.includes(digitsFont.fileName)) throw new Error('the bundled Basalt Head Digits @font-face does not point at the emitted woff2')
-console.log('styles.css bundles; head-digits font resolves')
 
 // fonts.css alone (what static-site.md and tailwind.css give a consumer): every face's url() resolves to an
 // emitted woff2 and Vite warns about none.
@@ -703,11 +678,11 @@ if (woff2.length !== 6) throw new Error(`fonts.css emitted ${woff2.length} woff2
 if (/url\(['"]?(\.\/|@)/.test(fontCss) || warnings.length) throw new Error(`fonts.css left a font url() unresolved: ${warnings.join(' | ')}`)
 console.log('fonts.css bundles; six woff2 faces resolve')
 JS
-node styles-proof.mjs
+node fonts-proof.mjs
 
 echo "==> tokens-only install is light (no peers at all)"
 # The property this whole change exists to prove: a consumer who only wants the token layer
-# installs basalt-ui and gets NOTHING else — no chart engine and no React (the three fonts ride along as dependencies). Every
+# installs basalt-ui and gets NOTHING else — no chart engine and no React (the faces are files inside the package). Every
 # peer above (including the fourteen moved out of `dependencies` in this change) is optional, so a
 # bare `bun add basalt-ui` must not pull any of them in transitively.
 SCRATCH3=$(mktemp -d)

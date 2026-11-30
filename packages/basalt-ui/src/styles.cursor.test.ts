@@ -1,5 +1,5 @@
 /**
- * The cursor law ships in every sheet a consumer can load: `styles.css` and both generated sheets import
+ * The cursor law ships in every sheet a consumer can load: both generated sheets import
  * `css/cursor.css` into the basalt layer. The computed cursors are asserted in real Chrome by
  * `tests/layout/cursor.layout.test.ts`.
  */
@@ -11,10 +11,7 @@ import { describe, expect, it } from 'bun:test'
 const SRC = dirname(fileURLToPath(import.meta.url))
 
 describe('cursor.css', () => {
-  it('is imported by styles.css and by both generated sheets, in the basalt layer', () => {
-    expect(readFileSync(resolve(SRC, 'styles.css'), 'utf8')).toContain(
-      "@import './css/cursor.css' layer(basalt);",
-    )
+  it('is imported by both generated sheets, in the basalt layer', () => {
     for (const sheet of ['tailwind.css', 'static.css']) {
       expect(readFileSync(resolve(SRC, 'css', sheet), 'utf8')).toContain(
         "@import './cursor.css' layer(basalt);",

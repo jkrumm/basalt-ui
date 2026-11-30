@@ -102,7 +102,7 @@ export const alpha = (token: string, a: number): string =>
  *  • `--basalt-text-*` — the CSS-var form (`11px`, …), for CSS modules and components.
  *
  * `md` is the body step; `lg` is pinned at exactly 16px because it doubles as
- * the iOS input floor (see the `styles.css` floor — Safari zooms the viewport on focus below 16px).
+ * the iOS input floor (Safari zooms the viewport on focus below 16px).
  *
  * ## Adding a rung
  *
@@ -952,7 +952,7 @@ ${side('light')}
 
 /**
  * The `fonts` option's resolved shape — a full CSS font-family stack string per slot (with its own
- * fallback chain), riding the `--basalt-font-sans/head/mono` override seam `styles.css` ships
+ * fallback chain), riding the `--basalt-font-sans/head/mono` override seam `tokens.css` ships
  * fallbacks for. Omitted keys keep the shipped fallback untouched. Lives here because its
  * builder `buildFontsCss` below is a pure string builder that belongs in the tokens
  * layer.
@@ -973,7 +973,7 @@ const FONT_VAR_NAMES = {
 /**
  * Build the `:root` block of `--basalt-font-*` declarations for a resolved `basaltFonts` config —
  * only for the keys the consumer actually set; an
- * omitted key keeps the shipped `styles.css` fallback chain untouched. Empty string when `fonts` is
+ * omitted key keeps the shipped `tokens.css` fallback chain untouched. Empty string when `fonts` is
  * absent or every key is omitted, so callers can unconditionally concatenate the result. Internal
  * (not on the `basalt-ui/tokens` barrel).
  */

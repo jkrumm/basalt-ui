@@ -1,7 +1,6 @@
 /*
- * First stylesheet the fixture imports: it fixes the cascade-layer order BEFORE `styles.css` and the
- * compiled Tailwind sheet each declare their own. Layer order is first-declared-wins, so without
- * this `basalt` (from `styles.css`) would come first and Tailwind's `theme` (the token
- * definitions) would sit ABOVE `basalt`. `theme` goes lowest and `basalt` above it.
+ * First stylesheet the fixture imports: it fixes the cascade-layer order BEFORE the compiled
+ * Tailwind sheet declares its own. Layer order is first-declared-wins: `theme` goes lowest and
+ * `basalt` above it.
  */
 @layer theme, base, basalt, components, utilities;

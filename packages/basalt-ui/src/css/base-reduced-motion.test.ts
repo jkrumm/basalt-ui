@@ -1,12 +1,12 @@
 /**
- * V2-SPEC § 5 source pin: `styles.css` removes view-transition animation under
+ * V2-SPEC § 5 source pin: `base.css` removes view-transition animation under
  * `prefers-reduced-motion: reduce`, and the block sits inside `@layer basalt` (React does not do it).
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 
-const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8')
+const css = readFileSync(join(import.meta.dir, 'base.css'), 'utf8')
 
 /** The body of the `@layer basalt { … }` block that contains `needle`. */
 function layerBlockContaining(needle: string): string {
@@ -26,7 +26,7 @@ function layerBlockContaining(needle: string): string {
   return ''
 }
 
-describe('styles.css reduced-motion view transitions', () => {
+describe('base.css reduced-motion view transitions', () => {
   const block = layerBlockContaining('::view-transition-group(*)')
 
   test('the block exists inside @layer basalt', () => {
@@ -42,7 +42,7 @@ describe('styles.css reduced-motion view transitions', () => {
   })
 })
 
-describe('styles.css route transitions', () => {
+describe('base.css route transitions', () => {
   const block = layerBlockContaining('basalt-route-out 120ms')
   const motion = block.slice(block.indexOf('@media (prefers-reduced-motion: no-preference)'))
   /** The `@media` body: from its opening brace to the matching close. */
@@ -71,7 +71,7 @@ describe('styles.css route transitions', () => {
   })
 
   test('the type names match the ones the router callback emits', async () => {
-    const { ROUTE_TRANSITION_TYPES } = await import('./router/defaults')
+    const { ROUTE_TRANSITION_TYPES } = await import('../router/defaults')
     for (const type of Object.values(ROUTE_TRANSITION_TYPES)) expect(css).toContain(type)
   })
 

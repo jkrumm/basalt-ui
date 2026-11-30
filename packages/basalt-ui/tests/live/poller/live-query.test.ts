@@ -171,12 +171,10 @@ describe('class mapping', () => {
   })
 
   test("'standard' refetches on focus when stale, at 30 s, with no timer", () => {
-    for (const f of ['standard', { class: 'standard', onFocus: true }] as const) {
-      const o = view(f)
-      expect(o.staleTime).toBe(30_000)
-      expect(o.refetchOnWindowFocus).toBe(true)
-      expect(o.refetchInterval).toBe(false)
-    }
+    const o = view('standard')
+    expect(o.staleTime).toBe(30_000)
+    expect(o.refetchOnWindowFocus).toBe(true)
+    expect(o.refetchInterval).toBe(false)
   })
 
   test('external marks the query so Offline ignores it, and meta is merged', () => {

@@ -41,7 +41,7 @@ const pending = (): void => {}
 
 const TOKENS_DIR = import.meta.dir
 const SRC_DIR = join(TOKENS_DIR, '..')
-const stylesCss = readFileSync(join(SRC_DIR, 'styles.css'), 'utf8')
+const baseCss = readFileSync(join(SRC_DIR, 'css', 'base.css'), 'utf8')
 const touchCss = readFileSync(join(SRC_DIR, 'css/touch.css'), 'utf8')
 
 const SIDES = ['light', 'dark'] as const
@@ -302,9 +302,9 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
     expect(css).toContain('@media (pointer: coarse) {\n  :root {\n    --basalt-hit: 44px;')
     expect(css).toContain('--basalt-hit: 24px')
     expect(css).not.toContain('any-pointer')
-    expect(stylesCss).not.toMatch(/@media[^{]*any-pointer/)
-    expect(stylesCss).toMatch(/\[data-basalt-hit\][^{]*::after\s*\{/)
-    expect(stylesCss).not.toMatch(/\[data-basalt-hit\][^{]*::before\s*\{/)
+    expect(baseCss).not.toMatch(/@media[^{]*any-pointer/)
+    expect(baseCss).toMatch(/\[data-basalt-hit\][^{]*::after\s*\{/)
+    expect(baseCss).not.toMatch(/\[data-basalt-hit\][^{]*::before\s*\{/)
   })
 
   test('d17 type ladder: UI rungs sit 1.06-1.17x apart, lg is 16, and no 20px rung exists', () => {
@@ -324,7 +324,8 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
   test.todo('d19 mono data text drops ligatures (tok-t3, fonts.css)', pending)
 
   test('d20 autofill: paints an inset 100vmax shadow in the field surface plus a 600000s transition', () => {
-    const block = stylesCss.match(/input:-webkit-autofill,[\s\S]*?\{([^}]*)\}/)?.[1] ?? ''
+    const sheet = readFileSync(join(TOKENS_DIR, '..', 'css', 'tailwind.css'), 'utf8')
+    const block = sheet.match(/input:-webkit-autofill,[\s\S]*?\{([^}]*)\}/)?.[1] ?? ''
     expect(block).toContain('box-shadow: 0 0 0 100vmax var(--basalt-field) inset')
     expect(block).toContain('transition: background-color 600000s 0s')
   })

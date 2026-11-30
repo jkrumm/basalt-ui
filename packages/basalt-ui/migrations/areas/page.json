@@ -3,6 +3,16 @@
   "area": "page",
   "rows": [
     {
+      "id": "page-aside-mobile",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/page#PageAside.mobile",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "no code read it: a narrow PageAside is a sheet behind its trigger without the prop; delete it",
+      "verify": "tsc: mobile on a PageAside does not compile"
+    },
+    {
       "id": "page-summary-phase",
       "since": "3.0.0",
       "kind": "renamed-prop",

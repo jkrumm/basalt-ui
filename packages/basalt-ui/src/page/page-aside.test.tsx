@@ -722,13 +722,11 @@ describe('PageAside as the DetailHost', () => {
 })
 
 describe('PageAside extra rows', () => {
-  test("mobile='sheet' is the narrow form and changes nothing in the column", () => {
+  test('narrow it is a sheet behind a trigger; wide it is the column with none', () => {
     setWidth(NARROW)
     const { unmount } = render(
       <Page>
-        <PageAside title="A" mobile="sheet">
-          x
-        </PageAside>
+        <PageAside title="A">x</PageAside>
       </Page>,
     )
     expect(trigger()).not.toBeNull()
@@ -736,9 +734,7 @@ describe('PageAside extra rows', () => {
     setWidth(WIDE)
     render(
       <Page>
-        <PageAside title="A" mobile="sheet">
-          x
-        </PageAside>
+        <PageAside title="A">x</PageAside>
       </Page>,
     )
     expect(aside()).not.toBeNull()

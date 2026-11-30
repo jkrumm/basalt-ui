@@ -28,7 +28,6 @@ import {
   MenuTrigger,
 } from '../../../src/ui/menu'
 import { Popover, PopoverContent, PopoverTrigger } from '../../../src/ui/popover'
-import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from '../../../src/ui/preview-card'
 import { Select } from '../../../src/ui/select'
 import { Tooltip } from '../../../src/ui/tooltip'
 
@@ -226,15 +225,6 @@ function Case({ kind }: { kind: string }): ReactElement {
             Tip
           </Button>
         </Tooltip>
-      )
-    case 'preview-card':
-      return (
-        <PreviewCard>
-          <PreviewCardTrigger href="#12" data-testid="pf-trigger" delay={0}>
-            #12
-          </PreviewCardTrigger>
-          <PreviewCardContent>Retry the deploy. Open, owner unassigned.</PreviewCardContent>
-        </PreviewCard>
       )
     case 'info-hint':
       return <InfoHint label="Hint">{LONG}</InfoHint>

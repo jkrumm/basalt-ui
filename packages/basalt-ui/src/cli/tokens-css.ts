@@ -323,43 +323,34 @@ export function tokensCss(argv: string[], cwd: string = process.cwd()): number {
   return codes.every((code) => code === 0) ? 0 : 1
 }
 
-/** Every `--basalt-font-*` declaration in the shipped stylesheet, in source order. */
-function readShippedFontDecls(pkgRoot: string): {
-  face: string
-  decls: { name: string; value: string }[]
-} {
-  const css = readSource(pkgRoot, 'dist/styles.css') ?? readSource(pkgRoot, 'src/styles.css') ?? ''
-  const face = css.match(/@font-face\s*\{[^}]*'Basalt Head Digits'[^}]*\}\n*/)?.[0] ?? ''
-  const decls = [...css.matchAll(/(--basalt-font[\w-]*)\s*:\s*([^;]+);/g)].map((m) => ({
+/** Every `--basalt-font-*` declaration in the shipped token sheet, in source order. */
+function readShippedFontDecls(pkgRoot: string): { name: string; value: string }[] {
+  const css =
+    readSource(pkgRoot, 'dist/css/tokens.css') ?? readSource(pkgRoot, 'src/css/tokens.css') ?? ''
+  return [...css.matchAll(/(--basalt-font[\w-]*)\s*:\s*([^;]+);/g)].map((m) => ({
     name: m[1] as string,
     value: (m[2] as string).replace(/\s+/g, ' ').trim(),
   }))
-  return { face: face && `${face.trim()}\n\n`, decls }
 }
 
 /**
- * fonts:css — emit the shipped `--basalt-font-*` stacks as plain CSS.
+ * fonts:css — emit the shipped `--basalt-font-*` stacks as plain CSS, for an app that changes them.
  *
- * The typeface half of the framework-free route, which had no supported path at all: `tokens.css`
- * emits no font vars, `styles.css` is the one place the defaults live and a framework-free consumer
- * is told not to import it, and `buildFontsCss` returns `''` unless the caller already knows the
- * stacks. A consumer without it lost its font identity entirely and hardcoded the stacks.
- * The declarations (and the `Basalt Head Digits` face the head stack leads with) are READ from the
- * shipped stylesheet, so this command and `basalt-ui/styles.css` can never name different
- * typefaces. The fonts are `@fontsource-variable/*` packages (the face's `url()` is a bare package
- * specifier for a bundler); without them the stacks fall back to system fonts.
+ * The declarations are READ from the shipped `tokens.css`, so this command and the token sheet can
+ * never name different typefaces. It declares no face: `basalt-ui/fonts.css` does, with the woff2
+ * files beside it, and without it the stacks fall back to system fonts.
  */
 export function fontsCss(flags: string[], cwd: string = process.cwd()): number {
   const pkgRoot = packageRoot()
-  const { face, decls } = readShippedFontDecls(pkgRoot)
+  const decls = readShippedFontDecls(pkgRoot)
   if (decls.length === 0) {
     console.error(
-      'fonts:css: could not read the shipped font stacks from styles.css — this is a packaging ' +
+      'fonts:css: could not read the shipped font stacks from tokens.css — this is a packaging ' +
         'bug in basalt-ui, not a config error.',
     )
     return 1
   }
-  const body = `${face}:root {\n${decls.map((d) => `  ${d.name}: ${d.value};`).join('\n')}\n}\n`
+  const body = `:root {\n${decls.map((d) => `  ${d.name}: ${d.value};`).join('\n')}\n}\n`
   const header = generatedHeader(readFrameworkVersion(pkgRoot), 'fonts:css', flags)
   return emitGeneratedCss(`${header}${body}`, flags, cwd, 'fonts:css')
 }

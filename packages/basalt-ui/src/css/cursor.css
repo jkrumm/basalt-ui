@@ -1,5 +1,5 @@
 /*
- * The cursor law of basalt-ui: ONE file, imported by `styles.css` and by the generated `tailwind.css` /
+ * The cursor law of basalt-ui: ONE file, imported by the generated `tailwind.css` /
  * `static.css` (all `layer(basalt)`), so every consumer gets the same rule whichever sheets it loads.
  *
  * A pointer means "a click here changes something now". Tailwind 4's preflight leaves a button on the default

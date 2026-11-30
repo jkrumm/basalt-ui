@@ -27,7 +27,7 @@ const sources = shippedSources(fileURLToPath(new URL('..', import.meta.url)))
 const binPaths = Object.values(pkg.bin ?? {}).map((p) => p.replace(/^\.\//, ''))
 
 /**
- * Non-JS asset exports (`./styles.css`, `./tokens.css`, `./llms.txt`) — string-valued entries in the
+ * Non-JS asset exports (`./tailwind.css`, `./tokens.css`, `./llms.txt`) — string-valued entries in the
  * exports map, pointing at a literal file. Unlike the JS subpaths they have no `import` condition
  * for export-surface.mjs to load, and publint validates the MAP rather than the artifact, so a file
  * missing from `files` would resolve to nothing at install time with every other gate green. Wildcard

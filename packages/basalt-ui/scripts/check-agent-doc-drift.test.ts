@@ -36,7 +36,7 @@ describe('findDeadSpecifiers', () => {
       fence + 'tsx',
       "import { createBasaltTheme } from 'basalt-ui'",
       "import { field } from 'basalt-ui/router'",
-      "import 'basalt-ui/styles.css'",
+      "import 'basalt-ui/tailwind.css'",
       'extends: ["basalt-ui/configs/oxlint.json"]',
       fence,
     ].join('\n')

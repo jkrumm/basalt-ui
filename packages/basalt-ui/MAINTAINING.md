@@ -18,17 +18,16 @@ code. Mechanics live where they can't drift: **API shape → the JSDoc on the ex
 
 Named exports only — **no default exports**. Files `kebab-case`, components `PascalCase`.
 
-| Subpath        | UI?          | Owns                                                                                                                                                                                                                                      |
-| -------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`            | ui           | the state seams (`persisted`, `notify`, `externalField`, `useNow`, `createFormat`); `createChannel` is in `./data`                                                                                                                        |
-| `./charts`     | **headless** | `CartesianChart` + the `Lines`/`Bars`/`Sparkline`/`Heatmap`/`BandStrip`/`IntervalTrack`/`Waterfall`/`RangeNavigator` kinds, `ChartCard`, `chartCursor`; the six mark constructors are the one engine re-export, no token or formatter one |
-| `./tokens`     | **headless** | `BASALT`, `alpha`, `BP`/`p`, `buildPaletteCss`, `seriesTokens`, `groupTokens`                                                                                                                                                             |
-| `./controls`   | headless     | the control tier: `FilterSet` over `spec(...)`, `ViewTabs`, `ControlView`, `ControlHome`, `filterSlot` and the v3 forms                                                                                                                   |
-| `./table`      | headless     | `col<Row>()` kind columns, `useDataTable`, `DataTable` and its parts, `tableCodec`                                                                                                                                                        |
-| `./content`    | ui           | `Markdown`, `CodeBlock`                                                                                                                                                                                                                   |
-| `./vite`       | —            | `basalt()` (gates, sources.css, head/PWA)                                                                                                                                                                                                 |
-| `./styles.css` | —            | `@layer basalt` base styles, the iOS input floor, the font stack — mandatory import                                                                                                                                                       |
-| `./configs/*`  | —            | raw toolchain presets (real paths — `extends` needs them)                                                                                                                                                                                 |
+| Subpath       | UI?          | Owns                                                                                                                                                                                                                                      |
+| ------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`           | ui           | the state seams (`persisted`, `notify`, `externalField`, `useNow`, `createFormat`); `createChannel` is in `./data`                                                                                                                        |
+| `./charts`    | **headless** | `CartesianChart` + the `Lines`/`Bars`/`Sparkline`/`Heatmap`/`BandStrip`/`IntervalTrack`/`Waterfall`/`RangeNavigator` kinds, `ChartCard`, `chartCursor`; the six mark constructors are the one engine re-export, no token or formatter one |
+| `./tokens`    | **headless** | `BASALT`, `alpha`, `BP`/`p`, `buildPaletteCss`, `seriesTokens`, `groupTokens`                                                                                                                                                             |
+| `./controls`  | headless     | the control tier: `FilterSet` over `spec(...)`, `ViewTabs`, `ControlView`, `ControlHome`, `filterSlot` and the v3 forms                                                                                                                   |
+| `./table`     | headless     | `col<Row>()` kind columns, `useDataTable`, `DataTable` and its parts, `tableCodec`                                                                                                                                                        |
+| `./content`   | ui           | `Markdown`, `CodeBlock`                                                                                                                                                                                                                   |
+| `./vite`      | —            | `basalt()` (gates, sources.css, head/PWA)                                                                                                                                                                                                 |
+| `./configs/*` | —            | raw toolchain presets (real paths — `extends` needs them)                                                                                                                                                                                 |
 
 **2.0:** 15 published subpaths (V2-SPEC § 1), plus the v3 subpaths added since; `./forms`, `./commands`, `./agent` and `./state` were deleted in 3.0 with the 2.x runtime (`removed-2x.json` names each export); `./guard`, `./data/virtual`,
 `./llms.txt` and `./package.json` are no longer exports. **C1 (1.29.0):** `./query`, `./connectivity` and bare `./data` were dropped — 26 published subpaths
@@ -54,7 +53,7 @@ props extend and `src/surfaces.ts` stays the SSOT for real subpaths.
 - **`className` + per-slot `classNames`, and nothing else** — no `styles`, no `vars`. basalt does
   not spread `...rest` onto the DOM (which is why the harness saw zero unknown-attribute warnings),
   and a composite that paints more than one box declares its slot union instead:
-  `SlotStylesProps<'root' | 'header' | 'body'>`. `Section` is the reference adoption.
+  `classNames?: SlotClassNames<'root' | 'header' | 'body'>`. `Section` is the reference adoption.
 - **The validate idiom is two functions, and the split is the point.** `assertRequiredProps` THROWS
   in every build, before the component reads into the prop — that is the F-ERR-1 remedy. F-ERR-1
   originally named 54 call sites failing as a raw `TypeError` swallowed by `BasaltErrorBoundary`
@@ -72,10 +71,8 @@ props extend and `src/surfaces.ts` stays the SSOT for real subpaths.
   `utils/`. That is what lets `./charts` and `./tokens` reach `cx`/`mergeRefs` without breaching the
   layer boundary. `Tier` is re-exported from `widget-header` **type-only**, so it emits no runtime
   edge into the UI half.
-- `Tone`/`ToneWithNeutral` is the ONE status vocabulary. Forks exist (`SidebarBlockTone`
-  byte-identical; `AccountBadgeTone`, `NotificationIntent`
-  differ) — an adopter ALIASES its fork to this type; nothing gets renamed out from under a
-  consumer.
+- `Tone` (`core/ports`) is the ONE status vocabulary; a part that takes fewer values narrows it
+  (`Extract`, `Exclude`), never declares its own.
 
 ## Layering: UI vs headless
 
@@ -122,7 +119,7 @@ bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-e
   transpiled in place so the subpath exports resolve to real files. `bundle: false` alone only emits
   entry modules, so the glob + `splitting: false` are both required.
 - **`copy-assets.mjs`** mirrors every `src/**/*.css` (plus co-located `.module.css.d.ts`) into
-  `dist/`: esbuild leaves `.module.css` imports verbatim, and `styles.css` is imported by no module.
+  `dist/`: esbuild leaves `.module.css` imports verbatim, and no module imports the global sheets.
 - **`fix-esm-extensions.mjs`** fully specifies relative ESM imports so Node resolves them; the
   pack-test enforces it.
 - **tsc6 owns declarations** (the 6.0 compiler; TypeScript 7 writes them differently) — running tsup's `dts` too fights it.
@@ -159,7 +156,7 @@ bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-e
   - **stable**: a caret from the tested floor (`^4.3.5`), for a package used through its public API only. A consumer ahead of the floor in range is met by `doctor`, which checks the declared range and not equality.
   - **coupled**: a tilde (`~1.9.0`), for a package whose data attributes, row model or engine marks basalt reads; a minor can move them.
   - **pinned**: exact, for 0.x and alpha tooling, with the reason in the table.
-    `oxlint` is declared as an optional peer and `peerDependencies` is the one source of its pin: `gen-oxlint` writes it into the presets and `init` installs it at that pin. A scheduled job (`.github/workflows/newest-peers.yml`) installs the newest in-range version of every peer and runs the unit and pack tests; it reports and never gates a pull request, and it skips the byte ceilings measured with peers bundled, which the pull request CI holds on the lockfile (`scripts/check-budgets/peer-set.ts`). The three `@fontsource-variable/*` dependencies are exact. `remend` is `./content`'s one eagerly-imported peer.
+    `oxlint` is declared as an optional peer and `peerDependencies` is the one source of its pin: `gen-oxlint` writes it into the presets and `init` installs it at that pin. A scheduled job (`.github/workflows/newest-peers.yml`) installs the newest in-range version of every peer and runs the unit and pack tests; it reports and never gates a pull request, and it skips the byte ceilings measured with peers bundled, which the pull request CI holds on the lockfile (`scripts/check-budgets/peer-set.ts`). The three faces are files in `src/css/files/`, copied from the exact-pinned `@fontsource-variable/*` dev dependencies (`tests/typography.test.ts` holds them byte-equal). `remend` is `./content`'s one eagerly-imported peer.
 
 <!-- peers:begin -->
 
@@ -178,7 +175,6 @@ bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-e
 | `@tanstack/react-hotkeys`           | pinned  | `0.27.5`             | 0.x API, no stability promise                                                                                 |
 | `@tanstack/react-query`             | stable  | `^5.104.0`           | public API                                                                                                    |
 | `@tanstack/react-router`            | stable  | `^1.170.19`          | public API; the floor is the first release without `state.isTransitioning`, which `settled()` no longer reads |
-| `@tanstack/react-router-devtools`   | stable  | `^1.166.13`          | dev panel, public API                                                                                         |
 | `@tanstack/react-table`             | coupled | `~9.3.1`             | row model and column internals under `DataTable`                                                              |
 | `@tanstack/react-virtual`           | stable  | `>=3.14.0 <4`        | public API; the range excludes the next major                                                                 |
 | `ai`                                | stable  | `^7.0.137`           | public chat API                                                                                               |
@@ -417,8 +413,8 @@ impossible, land a one-release `releaseRules` override (`{"breaking":true,"relea
   Starlight-only part): `docs/astro.md` § Starlight states it for consumers.
 - **One verb per role.** `define` declares a value that is data (`defineNav`, `defineControls`);
   `create` builds an instance that holds state or a connection (`createQueryClient`,
-  `createSyncedState`, `createChannel`); `set` writes a process-wide default and returns nothing
-  (`setFormatDefaults`). `make` is not a verb of this
+  `createSyncedState`, `createChannel`); `set` writes a process-wide setting and returns nothing
+  (`setScheme`). `make` is not a verb of this
   surface. An activation callback is `onClick` on every action, card target and menu item; the
   empty sentence is `cause`; a frame's pending node is `skeleton`, and `loading` is a boolean.
   An action's identity is `id`; every data part takes `phase`; a width has one word (`compact` is
