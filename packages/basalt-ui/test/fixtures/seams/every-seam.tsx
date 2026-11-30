@@ -5,7 +5,8 @@
  */
 import { DataPanel, StatCard } from 'basalt-ui/cards'
 import { CartesianChart } from 'basalt-ui/charts'
-import { filterSlot } from 'basalt-ui/controls'
+import { defineControlKind, filterSlot } from 'basalt-ui/controls'
+import { createAppForm } from 'basalt-ui/form'
 import { field } from 'basalt-ui/router'
 import { col } from 'basalt-ui/table'
 import { DataTable } from 'basalt-ui/table'
@@ -17,6 +18,10 @@ export const cell = c.cell('spend', { value, text, render })
 export const customField = field.composite(ownCodec)
 
 export const slot = filterSlot.custom(handle, 'Range', renderRange)
+
+export const kind = defineControlKind({ id: 'rating', render: renderRating })
+
+export const form = createAppForm({ controls: { Rating } })
 
 export const block = { kind: 'custom', id: 'tree', render: renderTree }
 
