@@ -210,9 +210,9 @@ layout('the projects table at 1800', () => {
   test('a help mark opens its hint', async () => {
     const page = await open(DESKTOP)
     await page.raw.click('[role="columnheader"][aria-label="Cycle"] [data-slot="info-hint"]')
-    await page.raw.waitForSelector('[role="dialog"]')
+    await page.raw.waitForSelector('[data-info-panel]:popover-open')
     const text = await page.raw.evaluate(
-      () => document.querySelector('[role="dialog"]')?.textContent ?? '',
+      () => document.querySelector('[data-info-panel]:popover-open')?.textContent ?? '',
     )
     expect(text).toContain('Median time from filed to closed')
   })
