@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { isAlwaysOn, selectUnit } from './unit-select'
+import { isAlwaysOn, parsePick, pickArgs, selectUnit } from './unit-select'
 
 const S = 'packages/basalt-ui/src'
 const tests = [
@@ -117,5 +117,30 @@ describe('selectUnit', () => {
 
   test('a docs-only change still selects the always-on set', () => {
     expect(pick(['docs/v3/x.md']).always).toContain('tests/agent-doc-drift.test.ts')
+  })
+})
+
+describe('the pick carried into the slot', () => {
+  test('reads back what it wrote', () => {
+    const pick = { mergeBase: 'abc123', always: ['tests/a.test.ts', 'scripts/b.test.ts'] }
+    expect(parsePick(pickArgs(pick))).toEqual(pick)
+    expect(parsePick([...pickArgs(pick), '--keep-going'])).toEqual(pick)
+  })
+
+  test('a pick with no always-on file stays a pick', () => {
+    expect(parsePick(pickArgs({ mergeBase: 'abc123', always: [] }))).toEqual({
+      mergeBase: 'abc123',
+      always: [],
+    })
+  })
+
+  test('the whole suite carries no argument', () => {
+    expect(pickArgs(null)).toEqual([])
+    expect(parsePick([])).toBeNull()
+  })
+
+  test('--since without a commit is refused', () => {
+    expect(() => parsePick(['--since'])).toThrow('needs a commit')
+    expect(() => parsePick(['--since', '--keep-going'])).toThrow('needs a commit')
   })
 })

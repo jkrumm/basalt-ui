@@ -5,7 +5,7 @@ import { join } from 'node:path'
 const root = join(import.meta.dir, '..')
 const read = (path: string): string => readFileSync(join(root, path), 'utf8')
 
-describe('the unit step image', () => {
+describe('the step image', () => {
   const dockerfile = read('tools/step-image/Dockerfile')
 
   test("its Node is the repo's .nvmrc", () => {
@@ -13,14 +13,37 @@ describe('the unit step image', () => {
     expect(node).toBe(read('.nvmrc').trim())
   })
 
+  test("its headless shell is the one package.json's playwright-core launches", () => {
+    const pinned = /^ARG PLAYWRIGHT=(\S+)$/m.exec(dockerfile)?.[1]
+    const manifest = JSON.parse(read('package.json')) as { devDependencies: Record<string, string> }
+    expect(pinned).toBe(manifest.devDependencies['playwright-core'])
+  })
+
   test('it installs jq, which scripts/release.sh runs under the release tests', () => {
     expect(dockerfile).toMatch(/apt-get install [^\n]* jq /)
   })
 
-  test('project.yaml points the unit step at it, with the build output it carries', () => {
-    const project = read('project.yaml')
-    expect(project).toContain('dockerfile: tools/step-image/Dockerfile')
-    expect(project).toContain('carry: [packages/basalt-ui/dist]')
+  test('project.yaml points every declared step at it, each with the built package', () => {
+    const project = Bun.YAML.parse(read('project.yaml')) as {
+      steps: Record<string, { make: string; dockerfile?: string; carry?: string[] }>
+    }
+    expect(Object.keys(project.steps).toSorted()).toEqual([
+      'astro-matrix',
+      'layout-fast',
+      'quality-matrix',
+      'unit',
+      'unit-fast',
+    ])
+    for (const step of Object.values(project.steps)) {
+      expect(step.dockerfile).toBe('tools/step-image/Dockerfile')
+      expect(step.carry).toContain('packages/basalt-ui/dist')
+    }
+  })
+
+  test('each declared step names the slot the Makefile takes', () => {
+    const makefile = read('Makefile')
+    const { steps } = Bun.YAML.parse(read('project.yaml')) as { steps: Record<string, unknown> }
+    for (const name of Object.keys(steps)) expect(makefile).toContain(`$(call slot,${name})`)
   })
 
   test('it has no build context to copy from', () => {

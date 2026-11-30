@@ -21,6 +21,11 @@
  * other file through `bun test --changed=<merge base>`, bun's module graph. A pull request's CI run does the same; master's CI run and
  * `make check` run the whole suite.
  *
+ * `make test-fast` splits that in two, because its run may leave the mini (project.yaml `steps.unit-fast`): `--changed
+ * --pick` runs in front of the slot, on the working tree the lead has, and prints the arguments of the run
+ * (`--since <merge base sha> <always-on file>...`, or nothing for the whole suite); the run in the slot takes them and
+ * picks nothing. The step host's copy is a commit of that tree, so the diff against the sha is the same there.
+ *
  * The file list is bun's own rule (`*.test.*`, `*_test.*`, `*.spec.*`, `*_spec.*`, no dot directories, no
  * node_modules) minus the bunfig's `pathIgnorePatterns`, so a new test file is picked up without a list to edit.
  */
@@ -28,7 +33,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 
 import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
 import { parallelism, peakBudgetMib, pickNext } from './unit-parallelism'
-import { changedSince, selectUnit } from './unit-select'
+import { changedSince, parsePick, pickArgs, selectUnit } from './unit-select'
+import type { UnitPick } from './unit-select'
 
 /**
  * Files that run in a process of their own, each with that process's peak in MiB rounded up. The first is there for its
@@ -99,22 +105,29 @@ all.push(...wanted)
 
 /** --changed: the always-on files run whole, the others through `bun test --changed`; otherwise every file runs whole. */
 const base = baseFlag > -1 ? (process.argv[baseFlag + 1] ?? 'origin/master') : 'origin/master'
-let mergeBase: string | null = null
-let always: ReadonlySet<string> = new Set(all)
+const pickOnly = process.argv.includes('--pick')
+let picked: UnitPick | null = parsePick(process.argv.slice(2))
 if (changedFlag > -1) {
+  // with --pick, stdout carries the arguments and nothing else
+  const say = pickOnly ? console.error : console.log
   const since = changedSince(base)
   const selection = since
     ? selectUnit({ changed: since.changed, tests: all, read: (test) => readFileSync(test, 'utf8') })
     : { mode: 'all' as const, always: [], reasons: [`no merge base with ${base}: the whole suite`] }
-  console.log(selection.reasons.map((reason) => `unit-select: ${reason}`).join('\n'))
+  say(selection.reasons.map((reason) => `unit-select: ${reason}`).join('\n'))
   if (since && selection.mode === 'changed') {
-    mergeBase = since.mergeBase
-    always = new Set(selection.always)
-    console.log(
-      `unit-select: ${always.size} of ${all.length} files run whole, the rest through bun test --changed (master's CI run runs the full suite)`,
+    picked = { mergeBase: since.mergeBase, always: selection.always }
+    say(
+      `unit-select: ${picked.always.length} of ${all.length} files run whole, the rest through bun test --changed (master's CI run runs the full suite)`,
     )
   }
 }
+if (pickOnly) {
+  console.log(pickArgs(picked).join(' '))
+  process.exit(0)
+}
+const mergeBase = picked?.mergeBase ?? null
+const always: ReadonlySet<string> = new Set(picked?.always ?? all)
 
 /** The groups that run through `--changed`; every other group runs its files whole. */
 const viaChanged = new Set<string[]>()
