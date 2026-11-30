@@ -11,7 +11,7 @@
  * `basalt-ui/ui/<name>` mapped to the stubs; only diagnostics inside the composites are reported.
  *
  * A module an L4 composite imports must ship a guard; a module none imports needs none.
- * Not a lint id (the lint ceiling is 18): a script gate, wired into `make check`.
+ * Not a lint id: a script gate, wired into `make check`.
  *
  * Usage: bun packages/basalt-ui/src/ui/guard-completeness.ts [--file <composite>]...
  *   --file  check these files instead of scanning the L4 directories (fixtures)

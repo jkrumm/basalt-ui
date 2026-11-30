@@ -25,6 +25,17 @@ const both = useSuspenseQueries({
 })
 
 // @invalid
+// @errors inline-query,inline-query
+const mixed = useQueries({
+  queries: [
+    ...ids.map((id) => {
+      return { queryKey: ['run', id], queryFn }
+    }),
+    ready ? { queryKey: ['a'], queryFn: a } : aQuery,
+  ],
+})
+
+// @invalid
 // @filename app/src/lib/queries.ts
 export const useRuns = () => usePrefetchQuery({ queryKey: ['runs'], queryFn: () => api.runs() })
 
@@ -39,6 +50,11 @@ const names = useQuery({ ...runsQuery, select: (rows) => rows.map((row) => row.n
 
 // @valid
 const all = useQueries({ queries: ids.map((id) => runQuery(id)), combine: (results) => results })
+
+// @valid
+const idle = useQueries({
+  queries: ids.map((id) => ({ ...runQuery(id), enabled: client.isFetching({ queryKey: runsQuery.queryKey }) === 0 })),
+})
 
 // @valid
 const rows = useQuery(api.runs.list.queryOptions({ input: { limit: 10 } }))
