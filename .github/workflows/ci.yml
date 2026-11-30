@@ -154,9 +154,10 @@ jobs:
         if: matrix.kind == 'checks'
         run: bun run lint
 
+      # The programs of `bun run typecheck`, side by side: they share nothing but the built package, and the runner has four cores.
       - name: Typecheck
         if: matrix.kind == 'checks'
-        run: bun run typecheck
+        run: bun run --parallel --no-exit-on-error 'typecheck:*'
 
       - name: Build playground (the review shots and the layout harness serve this build)
         if: matrix.kind == 'checks'
@@ -273,20 +274,20 @@ jobs:
         run: bun --filter basalt-ui pack-test
 
       # ---- layout ----
-      # The layout suite (real browser geometry). The plan splits its files across jobs by measured seconds (scripts/ci-weights.json): four on
-      # master, as many as the selection earns on a pull request, none when no file is reached. Each job runs the files it was given and
-      # prints "Ran X tests across Y files"; the `ci` job asserts each shard ran as many files as the plan gave it (a whole run: all of them).
-      - name: Layout tests (headless shell geometry, this shard's files)
+      # The layout suite (real browser geometry). The plan splits its files into shards by measured seconds (scripts/ci-weights.json), three
+      # to a job: four jobs on master, as many as the selection earns on a pull request, none when no file is reached. A job runs its shards
+      # side by side (scripts/ci-lanes.ts), each writing layout-shard-<n>.log with its own "Ran X tests across Y files"; the `ci` job
+      # asserts each shard ran as many files as the plan gave it (a whole run: all of them). Seven files serve a built app and build it
+      # when it is missing, so both are built first: two shards must not build one app at once.
+      - name: Build both apps (the layout tests serve these builds)
+        if: matrix.kind == 'layout'
+        run: bun --filter @basalt-ui/playground build && bun --filter @basalt-ui/expression build
+
+      - name: Layout tests (headless shell geometry, this job's shards)
         if: matrix.kind == 'layout'
         env:
-          FILES: ${{ matrix.files }}
-          SHARD: ${{ matrix.n }}
-        # pipefail: the tee must not hide a failing run
-        shell: bash
-        run: |
-          # one path per word
-          # shellcheck disable=SC2086
-          bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 $FILES 2>&1 | tee "layout-shard-$SHARD.log"
+          LANES: ${{ matrix.lanes }}
+        run: bun scripts/ci-lanes.ts
 
       # Run even when the tests failed or this is not needed: the `ci` job reads the logs only when every shard passed.
       - name: Keep the shard log
@@ -294,7 +295,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: layout-shard-${{ matrix.n }}
-          path: layout-shard-${{ matrix.n }}.log
+          path: layout-shard-*.log
           if-no-files-found: ignore
           overwrite: true # a re-run of one failed shard uploads its log again
 
@@ -304,7 +305,7 @@ jobs:
         run: bun run test:layout:harness
 
       # ---- quality-matrix ----
-      # The quality matrix (sampled, every playground route in real browser geometry). A whole run splits it across eight jobs: it is one
+      # The quality matrix (sampled, every playground route in real browser geometry). A whole run splits it across four jobs: it is one
       # file of `test.each` cells, so `BASALT_MATRIX_SHARD=<i>/<n>` (tests/quality/matrix/shard.ts) keeps every n-th cell, not a file. A
       # pull request runs the cells of the routes its changes reach (`BASALT_MATRIX_ROUTES`, scripts/matrix-select.ts), one job for up to
       # 48 cells. Each job prints "matrix-shard <i>/<n> ran=K total=T"; the `ci` job asserts the shards ran every cell they were given
@@ -323,6 +324,8 @@ jobs:
         env:
           BASALT_MATRIX_SHARD: ${{ matrix.n }}/${{ matrix.of }}
           BASALT_MATRIX_ROUTES: ${{ matrix.routes }}
+          # cells at once in the one process, one build and one browser: a cell mostly waits for the page (docs/v3/verdicts/ci-cost.md)
+          BASALT_MATRIX_CONCURRENCY: '3'
           SHARD: ${{ matrix.n }}
         # pipefail: the tee must not hide a failing run
         shell: bash

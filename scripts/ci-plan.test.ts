@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'bun:test'
 
 import {
-  LAYOUT_SHARDS,
+  LAYOUT_JOBS,
+  LAYOUT_LANES,
   MATRIX_SHARDS,
   buildPlan,
   planJobs,
@@ -43,25 +44,20 @@ const input = (over: Partial<PlanInput> = {}): PlanInput => ({
 })
 
 describe('parseLayoutJobLog', () => {
-  const at = (s: string, text: string) =>
-    `layout (1/4)\tLayout tests\t2026-11-29T10:00:${s}Z ${text}`
   const log = [
-    at('00.000', '##[group]packages/x/a.layout.test.ts:'),
-    at('01.000', '(pass) a > one [500.00ms]'),
-    at('02.500', '##[endgroup]'),
-    at('03.000', '##[group]packages/x/b.layout.test.ts:'),
-    at('07.250', 'Ran 2 tests across 2 files. [7.25s]'),
-    at('09.000', '##[group]Run bun run test:layout:harness'),
+    'layout (1/4)\tLayout tests\t2026-11-29T10:00:00.000Z (pass) a > one [500.00ms]',
+    'layout (1/4)\tLayout tests\t2026-11-29T10:00:07.000Z layout-seconds packages/x/a.layout.test.ts 3.0',
+    '2026-11-29T10:00:07.000Z layout-seconds packages/x/b.layout.test.ts 4.3\r',
   ].join('\n')
 
-  it('takes each file from its group line to the next, the last to the Ran line', () => {
+  it('takes the layout-seconds lines the lane runner ends a job log with', () => {
     expect(parseLayoutJobLog(log)).toEqual({
       'packages/x/a.layout.test.ts': 3,
-      'packages/x/b.layout.test.ts': 4.25,
+      'packages/x/b.layout.test.ts': 4.3,
     })
   })
 
-  it('reads nothing from a log without timestamps or groups', () => {
+  it('reads nothing from a log without them', () => {
     expect(parseLayoutJobLog('::group::packages/x/a.layout.test.ts:\n(pass) a [5.00ms]')).toEqual(
       {},
     )
@@ -108,26 +104,26 @@ describe('packLayout', () => {
 })
 
 describe('layoutJobs', () => {
-  it('earns no job for no file and one per 240 s of tests, at most four', () => {
+  it('earns no job for no file and one per 600 s of tests, at most four', () => {
     expect(layoutJobs([], WEIGHTS)).toBe(0)
     expect(layoutJobs([SUITE[10] as string], WEIGHTS)).toBe(1)
-    expect(layoutJobs(SUITE.slice(4, 28), WEIGHTS)).toBe(1)
-    expect(layoutJobs(SUITE.slice(4, 29), WEIGHTS)).toBe(2)
-    expect(layoutJobs(SUITE, WEIGHTS)).toBe(3)
+    // the suite's heavy files weigh 80 s: 4 of them and 28 of 10 s are 600 s
+    expect(layoutJobs(SUITE.slice(0, 32), WEIGHTS)).toBe(1)
+    expect(layoutJobs(SUITE.slice(0, 33), WEIGHTS)).toBe(2)
     expect(
       layoutJobs(
-        Array.from({ length: 100 }, (_, i) => `unknown-${i}.layout.test.ts`),
+        Array.from({ length: 300 }, (_, i) => `unknown-${i}.layout.test.ts`),
         WEIGHTS,
       ),
-    ).toBe(LAYOUT_SHARDS)
+    ).toBe(LAYOUT_JOBS)
   })
 })
 
 describe('buildPlan', () => {
-  it('a full run is the whole suite: four layout shards, eight matrix shards, every part', () => {
+  it('a full run is the whole suite: four layout jobs of three shards, four matrix shards, every part', () => {
     const plan = buildPlan(input({ mode: 'full' }))
     expect(plan.unit).toBe('all')
-    expect(plan.layout.shards).toHaveLength(LAYOUT_SHARDS)
+    expect(plan.layout.shards).toHaveLength(LAYOUT_JOBS * LAYOUT_LANES)
     expect(plan.layout.shards.flatMap((s) => s.files)).toHaveLength(SUITE.length)
     expect(plan.layout.whole).toBe(true)
     expect(plan.quality.mode).toBe('all')
@@ -150,7 +146,8 @@ describe('buildPlan', () => {
       }),
     )
     expect(plan.unit).toBe('changed')
-    expect(plan.layout.shards).toHaveLength(1)
+    expect(plan.layout.shards.map((s) => s.files.length)).toEqual([1, 1])
+    expect(outputs(plan)['layout_jobs']).toBe('1')
     expect(plan.layout.whole).toBe(false)
     expect(plan.quality.shards).toEqual([{ n: 1, of: 1, routes: '/ui/button,/table' }])
     expect(plan.quality.cells).toBe(6)
@@ -180,7 +177,7 @@ describe('buildPlan', () => {
         astro: { mode: 'all', pages: [], cost: 0, reasons: [] },
       }),
     )
-    expect(plan.layout.shards).toHaveLength(LAYOUT_SHARDS)
+    expect(plan.layout.shards).toHaveLength(LAYOUT_JOBS * LAYOUT_LANES)
     expect(plan.layout.whole).toBe(true)
     expect(plan.quality.shards).toHaveLength(MATRIX_SHARDS)
     expect(plan.quality.cells).toBeNull()
@@ -189,7 +186,7 @@ describe('buildPlan', () => {
 
   it('a long routes list earns a second matrix job', () => {
     const plan = buildPlan(
-      input({ quality: { mode: 'pages', pages: ['/a', '/b'], cost: 61, reasons: [] } }),
+      input({ quality: { mode: 'pages', pages: ['/a', '/b'], cost: 151, reasons: [] } }),
     )
     expect(plan.quality.shards.map((s) => s.of)).toEqual([2, 2])
   })
@@ -204,7 +201,7 @@ describe('planJobs', () => {
       'node-cli',
       'site',
       'gate',
-      ...Array.from({ length: LAYOUT_SHARDS }, (_, i) => `layout (${i + 1}/${LAYOUT_SHARDS})`),
+      ...Array.from({ length: LAYOUT_JOBS }, (_, i) => `layout (${i + 1}/${LAYOUT_JOBS})`),
       ...Array.from(
         { length: MATRIX_SHARDS },
         (_, i) => `quality-matrix (${i + 1}/${MATRIX_SHARDS})`,
@@ -251,7 +248,7 @@ describe('the workflow and the job list', () => {
 })
 
 describe('outputs', () => {
-  it('gives each layout job its files as one ./-prefixed line and the planned counts', () => {
+  it('gives each layout job its shards with ./-prefixed files, and the planned count of every shard', () => {
     const plan = buildPlan(input({ layoutSelected: [SUITE[10] as string, SUITE[11] as string] }))
     const out = outputs(plan)
     const jobs = JSON.parse(out['jobs'] as string) as CiJob[]
@@ -262,10 +259,13 @@ describe('outputs', () => {
         history: '1',
         n: 1,
         of: 1,
-        files: `./${SUITE[10]} ./${SUITE[11]}`,
+        lanes: JSON.stringify([
+          { n: 1, files: [`./${SUITE[10]}`] },
+          { n: 2, files: [`./${SUITE[11]}`] },
+        ]),
       },
     ])
-    expect(out['layout_planned']).toBe('2')
+    expect(out['layout_planned']).toBe('1,1')
   })
 })
 

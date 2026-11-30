@@ -198,17 +198,18 @@ evidence: ## Measure bundle/screens/lighthouse/...: make evidence LABEL=<label> 
 # check` runs (1800 light en + 390 dark pseudo-locale per route); `make evidence` runs `full` (x both
 # schemes) unless LANES excludes `quality`. Needs the built package and playground deps, like `check`.
 QUALITY_MATRIX ?= sampled
-# BASALT_MATRIX_SHARD=<i>/<n> runs one share of the cells (tests/quality/matrix/shard.ts; master's CI run runs the sampled matrix as eight shards,
+# BASALT_MATRIX_SHARD=<i>/<n> runs one share of the cells (tests/quality/matrix/shard.ts; master's CI run runs the sampled matrix as four shards,
 # a pull request's the routes its changes reach as one job).
 # BASALT_MATRIX_ROUTES=<route,route> keeps only those routes' cells, before the shard divides them (tests/quality/matrix/routes.ts).
 BASALT_MATRIX_SHARD ?=
 BASALT_MATRIX_ROUTES ?=
+# BASALT_MATRIX_CONCURRENCY=<n> runs n cells at once (CI: 3); unset, one at a time, which is what the mini's memory budget counts.
 quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-matrix [QUALITY_MATRIX=sampled|full] [BASALT_MATRIX_SHARD=<i>/<n>]
-	@$(call slot,quality-matrix) sh -c 'BASALT_MATRIX=$(QUALITY_MATRIX) BASALT_MATRIX_SHARD=$(BASALT_MATRIX_SHARD) BASALT_MATRIX_ROUTES=$(BASALT_MATRIX_ROUTES) bun --config=./packages/basalt-ui/tests/quality/matrix/bunfig.toml test --timeout 180000 $(bail) packages/basalt-ui/tests/quality/matrix'
+	@$(call slot,quality-matrix) sh -c 'BASALT_MATRIX=$(QUALITY_MATRIX) BASALT_MATRIX_SHARD=$(BASALT_MATRIX_SHARD) BASALT_MATRIX_ROUTES=$(BASALT_MATRIX_ROUTES) BASALT_MATRIX_CONCURRENCY=$(BASALT_MATRIX_CONCURRENCY) bun --config=./packages/basalt-ui/tests/quality/matrix/bunfig.toml test --timeout 180000 $(if $(BASALT_MATRIX_CONCURRENCY),--max-concurrency=$(BASALT_MATRIX_CONCURRENCY),) $(bail) packages/basalt-ui/tests/quality/matrix'
 
 # The sampled matrix is 426 cells (2026-11-22: 55 routes at two cells, 158 pages at two hover cells) and 4.8 s a cell under
-# host load (measured 2026-11-21: 318 cells in 1515 s), so over 30 minutes whole. Master's CI run runs it whole as eight
-# shards, for the newest head only; a pull request's CI run runs the cells scripts/matrix-select.ts names for its head.
+# host load (measured 2026-11-21: 318 cells in 1515 s), so over 30 minutes whole. Master's CI run runs it whole as four
+# shards, three cells at once, for the newest head only; a pull request's CI run runs the cells scripts/matrix-select.ts names for its head.
 # A lead never runs it whole: a red CI job is reproduced with BASALT_MATRIX_ROUTES=<the failing routes>.
 
 # The Astro matrix (docs/validation.md § Astro matrix): apps/playground-astro renders every part in every render mode
