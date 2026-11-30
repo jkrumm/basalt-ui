@@ -382,3 +382,49 @@ export type CatalogLike = {
   discriminator?: string
   Block?: FC<{ spec: unknown; phase: Phase }>
 }
+
+// ---- Control binding (reach-controls) ----------------------------------------------------
+
+/** What every binding carries beside its value: the home's blur, name and state. */
+type BindingState = {
+  onBlur?(): void
+  'aria-label'?: string
+  'aria-invalid'?: true
+  required?: true
+  disabled?: true
+}
+
+/**
+ * What a control home hands its control: the value and its change handler (`checked` and
+ * `onCheckedChange` for a boolean), the blur, the name and the state. A shipped control takes it
+ * spread (`<Input {...bind} />`); a control whose value type is not `T` does not compile. A control
+ * that empties itself (a cleared select or number field) writes `null` at runtime; give its field a
+ * nullable type.
+ */
+export type ControlBinding<T> = BindingState &
+  ([T] extends [boolean]
+    ? { checked: T; onCheckedChange(next: T): void }
+    : { value: T; onValueChange(next: T | null): void })
+
+/** The control height a home asks for. */
+export type ControlSize = 'sm' | 'md'
+
+/** What a home tells a declared kind beside the binding. */
+export type ControlKindContext<T> = {
+  /** The spec's label: name the input with it. */
+  label: string
+  size: ControlSize
+  /** Layout only: the width the home gives the control. */
+  className: string
+  /** The spec's options, else the handle's, with their facet counts. */
+  options: readonly { value: T; label: string }[]
+  /** Unsets the field (`handle.clear()`). */
+  clear(): void
+}
+
+/** A control kind an app declares once with `defineControlKind`; `spec(..., { as: kind })` draws it. */
+export type ControlKind<T> = {
+  readonly kind: 'control-kind'
+  readonly id: string
+  render(binding: ControlBinding<T>, context: ControlKindContext<T>): ReactNode
+}

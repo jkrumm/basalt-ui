@@ -5,6 +5,7 @@
  * 3.2, 3.3 and 3.6, and docs/v3/concepts/ai-mdx.md section 4 (`MDXComponents`).
  */
 import type { ComponentType, ReactNode } from 'react'
+import type { KeyChar } from './search-hint'
 import type { CardMenu } from '../core/phase'
 import type {
   ConnectionView,
@@ -84,8 +85,18 @@ export type PageTabs<K extends string = string> =
       badges?: Partial<Record<K, PageTabBadge>>
     }
 
-/** The view row's search: a string field, written as the reader types. `label` names the box. */
-export type PageSearch = { state: ControlHandle<string>; label: string; placeholder?: string }
+/**
+ * The view row's search: a string field, written as the reader types. `label` names the box. `hint`
+ * is one printable key that focuses the box from anywhere on the page, drawn at the box's end.
+ * `attached` is a button joined to the box's end edge.
+ */
+export type PageSearch = {
+  state: ControlHandle<string>
+  label: string
+  placeholder?: string
+  hint?: KeyChar
+  attached?: { label: string; icon?: IconComponent; onClick: () => void; pressed?: boolean }
+}
 
 /** One layout of the view row's toggle: drawn as its icon, named by `label`. */
 export type PageLayoutOption<L extends string = string> = {

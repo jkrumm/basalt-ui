@@ -6,5 +6,6 @@
   "navTarget",
   "recordAt",
   "routerDefaults",
-  "usePeek"
+  "usePeek",
+  "useUnsavedGuard"
 ]

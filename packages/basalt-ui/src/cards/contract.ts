@@ -17,6 +17,7 @@ import type {
   FrameState,
   FrameStrip,
   FrameTabs,
+  FrameTiles,
   HeadActions,
   HeadControls,
   LegendEntry,
@@ -119,7 +120,9 @@ export type DataPanelProps = FrameHead &
     actions?: HeadActions
     /** The filters row inside the inset, under the tabs and the strip; uncapped. */
     toolbar?: ControlsSlot<'widget'>
-    /** Counted tabs at the top of the inset, bound to an enum handle (`frameTabs`). */
+    /** Counted tiles at the very top of the inset, each an option of an enum or multi filter (`frameTiles`). */
+    tiles?: FrameTiles
+    /** Counted tabs under the tiles, bound to an enum handle (`frameTabs`). */
     tabs?: FrameTabs
     /** A stat strip inside the inset, under the tabs. */
     strip?: FrameStrip
