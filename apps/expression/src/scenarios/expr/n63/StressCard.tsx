@@ -209,7 +209,7 @@ export function StressCard({ morning, phase, empty }: Props) {
               zones={asleepZone(
                 asleep === null ? undefined : 'Asleep ' + Math.round(asleepHours * 10) / 10 + ' h',
               )}
-              marks={CartesianChart.custom<Sample>(() => {
+              marks={() => {
                 if (low === undefined) return []
                 // cycle-expression-14: chartLabels.place dropped this label at the plot's bottom edge, so it sits at a fixed offset.
                 return [
@@ -224,7 +224,7 @@ export function StressCard({ morning, phase, empty }: Props) {
                     fontSize: BASALT.text.micro,
                   }),
                 ]
-              })}
+              }}
             />
           </div>
         </div>

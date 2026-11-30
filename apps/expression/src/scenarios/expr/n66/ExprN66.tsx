@@ -212,7 +212,7 @@ export function ExprN66Scenario({ shotState, fixture }: ScenarioProps) {
                     format: speed,
                   },
                 ]}
-                marks={CartesianChart.custom<Book>((plot) => {
+                marks={(plot) => {
                   const r = BASALT.dotR + 1
                   const dots = plot.rows('pace').flatMap((b) => {
                     const px = plot.x(b.finished)
@@ -241,7 +241,7 @@ export function ExprN66Scenario({ shotState, fixture }: ScenarioProps) {
                       anchor: (l) => l.textAnchor,
                     }),
                   ]
-                })}
+                }}
               />
             )}
           />

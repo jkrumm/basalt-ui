@@ -116,7 +116,7 @@ export function ExprN18Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                     y: (r) => (r.openHours > 0 ? r.openHours : null),
                   },
                 ]}
-                marks={CartesianChart.custom<ReasonRow>((plot) => [
+                marks={(plot) => [
                   // cycle-expression-5: the kit lacked a stack-total label on a bar; a text mark over each bar carries the hours.
                   text(plot.data, {
                     x: (r) => r.label,
@@ -127,7 +127,7 @@ export function ExprN18Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                     fill: BASALT.ink,
                     fontSize: BASALT.text.micro,
                   }),
-                ])}
+                ]}
               />
             )}
           />

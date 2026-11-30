@@ -200,7 +200,7 @@ export function ExprN45Scenario({ shotState, fixture }: ScenarioProps) {
                 },
               ]}
               // cycle-expression-11: a dot series has no direct-label prop, so the names of the containers past a line are a text mark placed by chartLabels
-              marks={CartesianChart.custom<Row>((plot) => {
+              marks={(plot) => {
                 const r = BASALT.dotR + 1
                 const py = (d: Row): number => plot.y(Math.min(d.restarts, RESTART_CAP))
                 const dots = plot.data.flatMap((d) => {
@@ -247,7 +247,7 @@ export function ExprN45Scenario({ shotState, fixture }: ScenarioProps) {
                   ),
                   labelsAt(placed.filter(dim), alpha(BASALT.ink, 0.35)),
                 ]
-              })}
+              }}
             />
           )}
         />

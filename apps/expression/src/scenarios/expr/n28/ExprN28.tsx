@@ -148,7 +148,7 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
                   y: (c) => (c === shown ? at(c.delta) : null),
                 },
               ]}
-              marks={CartesianChart.custom<Category>((plot) => {
+              marks={(plot) => {
                 // cycle-expression-8: a band bar has no value or name label and a zero bar draws nothing, so each is placed by hand
                 const labelOf = (c: Category) =>
                   c === shown || c === mover
@@ -201,7 +201,7 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
                     anchor: (l) => l.textAnchor,
                   }),
                 ]
-              })}
+              }}
             />
           )}
         />

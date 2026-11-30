@@ -112,7 +112,7 @@ export function IdleCard({ data, summary, phase, focus }: Props) {
                 opacity: (d) => (d.weekend ? 0.55 : 1),
               },
             ]}
-            marks={CartesianChart.custom<Day>((plot) => {
+            marks={(plot) => {
               // cycle-expression-14: a zone label of one narrow band is dropped or sits beside it, so the day, the peak and the most-dropped week are named by hand.
               const week = plot.data.filter((d) => d.weekId === summary.mostDropped.id)
               const middle = week[Math.floor(week.length / 2)]
@@ -162,7 +162,7 @@ export function IdleCard({ data, summary, phase, focus }: Props) {
                   fontSize: BASALT.text.micro,
                 }),
               ]
-            })}
+            }}
           />
         ) : null
       }

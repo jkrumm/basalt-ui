@@ -107,7 +107,7 @@ export function AgreementCard({
               label: `${CASE_LABEL.sure}, ${SURE} %+`,
             },
           ]}
-          marks={CartesianChart.custom<Submission>((plot) => {
+          marks={(plot) => {
             const r = BASALT.dotR + 1
             const obstacles = plot.data.map((d) => ({
               left: (plot.x(xOf(d)) ?? 0) - r,
@@ -153,7 +153,7 @@ export function AgreementCard({
                 fontSize: BASALT.text.micro,
               }),
             ]
-          })}
+          }}
         />
       )}
     />

@@ -17,7 +17,7 @@ import {
   chartLabels,
   useChartFocus,
 } from 'basalt-ui/charts'
-import type { LineSeries } from 'basalt-ui/charts'
+import type { CustomMarks, LineSeries } from 'basalt-ui/charts'
 import { CardGrid, Page, PageBar } from 'basalt-ui/page'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { alpha, BASALT } from 'basalt-ui/tokens'
@@ -175,7 +175,7 @@ function Board({ model, phase }: { model: Model; phase: Phase }) {
     (_, i) => new Date(firstTick + i * tickStep),
   )
   // cycle-expression-10: no kit label marks the tasks past a threshold, so the ones over a month late are named with text marks placed by chartLabels.
-  const lateMarks = CartesianChart.custom<DatedTask>((plot) => {
+  const lateMarks: CustomMarks<DatedTask> = (plot) => {
     const reach = 4
     const dots = plot.data.flatMap((t) => {
       const px = plot.x(atOf(t))
@@ -210,7 +210,7 @@ function Board({ model, phase }: { model: Model; phase: Phase }) {
         fontSize: BASALT.text.micro,
       }),
     ]
-  })
+  }
 
   const gainAt = (w: WeekPoint): Delta | undefined => {
     const before = weeks[weeks.indexOf(w) - 4]

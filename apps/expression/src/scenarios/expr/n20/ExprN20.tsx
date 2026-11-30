@@ -181,7 +181,7 @@ function LiftCard({ lift, loading }: { lift: Lift; loading: boolean }): ReactEle
           refLines={[
             { value: lift.typical, color: VOLUME_SERIES.typical, dashed: true, label: 'Typical' },
           ]}
-          marks={CartesianChart.custom<WeekRow>((plot) => {
+          marks={(plot) => {
             // cycle-expression-6: the kit has no zero cue for a stacked bar, so a week of no sets gets a "0" text mark.
             const zeros = plot.data.filter((d) => d.total === 0 && !d.partial)
             // cycle-expression-6: the kit has no annotation for "how far past or near a limit", so the last full week of a lift out of range or near an edge is written as a text mark.
@@ -232,7 +232,7 @@ function LiftCard({ lift, loading }: { lift: Lift; loading: boolean }): ReactEle
                 fontSize: BASALT.text.micro,
               }),
             ]
-          })}
+          }}
         />
       )}
     />

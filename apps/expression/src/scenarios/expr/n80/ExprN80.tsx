@@ -267,7 +267,7 @@ export function ExprN80Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                         ]
                   }
                   // cycle-expression-16: a dot series has no direct label, so each model is named by a text mark placed by chartLabels
-                  marks={CartesianChart.custom<Row>((plot) => {
+                  marks={(plot) => {
                     const own = candidates.filter((d) => d.preset === preset && d.meanRank !== null)
                     const r = BASALT.dotR + 1
                     const dots = own.map((d) => ({
@@ -300,7 +300,7 @@ export function ExprN80Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                         fontSize: BASALT.text.micro,
                       }),
                     ]
-                  })}
+                  }}
                 />
               ),
             }))}

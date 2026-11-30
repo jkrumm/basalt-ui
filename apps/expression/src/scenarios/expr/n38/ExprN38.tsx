@@ -138,7 +138,7 @@ export function ExprN38Scenario({ shotState, fixture }: ScenarioProps) {
                   label: `Reviews go ahead at ${REVIEW_LIMIT} h`,
                 },
               ]}
-              marks={CartesianChart.custom<Item>((plot) => {
+              marks={(plot) => {
                 if (!top || top.behind === 0) return []
                 const r = HIT_PAD
                 const dots = plot.data.flatMap((d) => {
@@ -188,7 +188,7 @@ export function ExprN38Scenario({ shotState, fixture }: ScenarioProps) {
                     anchor: (l) => l.textAnchor,
                   }),
                 ]
-              })}
+              }}
             />
           )}
         />

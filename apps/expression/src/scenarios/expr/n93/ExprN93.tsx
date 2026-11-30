@@ -193,7 +193,7 @@ export function ExprN93Scenario({ shotState, fixture }: ScenarioProps) {
       y={{ title: 'Steps', gutter: GUTTER, domain: [0, STEPS_CAP] }}
       zones={gapZones.map(({ label: _label, ...z }) => z)}
       // cycle-expression-19: a table-row focus draws no x chip or guide on the bars; the focused day is named on its own steps bar.
-      marks={CartesianChart.custom<Row>((plot) => {
+      marks={(plot) => {
         const d = plot.focused
         if (d === null || d.steps === null) return []
         return [
@@ -207,7 +207,7 @@ export function ExprN93Scenario({ shotState, fixture }: ScenarioProps) {
             fontSize: BASALT.text.micro,
           }),
         ]
-      })}
+      }}
       refLines={[
         {
           value: medianSteps,

@@ -315,7 +315,7 @@ export function ExprN03Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                 domain: { floor: 0, ceil: Math.max(500, heaviest.load), pad: 0.15 },
               }}
               series={daySeries}
-              marks={CartesianChart.custom<Day>((plot) => noteMarks(plot, dayNotes, 7))}
+              marks={(plot) => noteMarks(plot, dayNotes, 7)}
             />
           )}
         />

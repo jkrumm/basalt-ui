@@ -277,7 +277,7 @@ export function ExprN25Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                     label: `Goal ${log.goal}`,
                   },
                 ]}
-                marks={CartesianChart.custom<Point>((plot) => {
+                marks={(plot) => {
                   const now = plot.data.find((p) => p.id === 'today')
                   if (now === undefined || now.finished === null) return []
                   const { placed } = chartLabels.place(
@@ -310,7 +310,7 @@ export function ExprN25Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                       anchor: (l) => l.textAnchor,
                     }),
                   ]
-                })}
+                }}
                 focus={focus}
               />
             )}

@@ -168,7 +168,7 @@ export function ExprN09Scenario({ shotState, fixture }: ScenarioProps) {
               data={jobs}
               focus={focus}
               tooltip={false}
-              marks={CartesianChart.custom<Job>(() => [
+              marks={() => [
                 // cycle-expression-4: the kit has no direct-label mark for a datum, so the next run and both 24 h counts are engine text marks at data coordinates
                 text(labels, {
                   x: (l: Label) => l.x,
@@ -179,7 +179,7 @@ export function ExprN09Scenario({ shotState, fixture }: ScenarioProps) {
                   fill: BASALT.ink,
                   fontSize: BASALT.text.xs,
                 }),
-              ])}
+              ]}
               x={{
                 value: (job) => job.minutes,
                 scale: 'log',

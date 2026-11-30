@@ -198,7 +198,7 @@ export function ExprC13Scenario({ shotState, fixture }: ScenarioProps) {
                     y: (d) => (isSpike(d, base) ? -d.escalated : null),
                   },
                 ]}
-                marks={CartesianChart.custom<Day>(() => {
+                marks={() => {
                   // cycle-expression-3: no kit label for a bar; two engine text marks, date over value
                   const rows = narrow ? spikes.filter((d) => d === busiest) : spikes
                   return [
@@ -219,7 +219,7 @@ export function ExprC13Scenario({ shotState, fixture }: ScenarioProps) {
                       fill: BASALT.ink,
                     }),
                   ]
-                })}
+                }}
               />
             )}
           />

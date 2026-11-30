@@ -102,7 +102,7 @@ function NightChart({ cell, height }: { cell: Cell; height: number | 'fill' }) {
         },
       ]}
       tooltip={{ formatHeader: (s) => clock(s.at) }}
-      marks={CartesianChart.custom<Slot>((plot) => {
+      marks={(plot) => {
         if (last === undefined) return []
         const x = plot.x(last.at)
         if (x === null) return []
@@ -129,7 +129,7 @@ function NightChart({ cell, height }: { cell: Cell; height: number | 'fill' }) {
             fontSize: BASALT.text.micro,
           }),
         ]
-      })}
+      }}
     />
   )
 }

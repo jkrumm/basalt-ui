@@ -205,7 +205,7 @@ export function ExprN13Scenario({ shotState, fixture }: ScenarioProps) {
                   ]}
                   tooltip={false}
                   focus={focus}
-                  marks={CartesianChart.custom<Row>((plot) => [
+                  marks={(plot) => [
                     // cycle-expression-4: no direct-label seam for a categorical bar, so the words are engine text marks at bar tops, placed by hand
                     text(
                       plot.rows('grew').filter((r) => risers.includes(r)),
@@ -231,7 +231,7 @@ export function ExprN13Scenario({ shotState, fixture }: ScenarioProps) {
                         fontSize: BASALT.text.micro,
                       },
                     ),
-                  ])}
+                  ]}
                 />
               )}
             />

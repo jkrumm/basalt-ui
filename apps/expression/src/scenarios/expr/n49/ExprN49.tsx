@@ -191,7 +191,7 @@ export function ExprN49Scenario({ shotState, fixture }: ScenarioProps) {
                     label: `${READ_VIEWS} views`,
                   },
                 ]}
-                marks={CartesianChart.custom<WikiPage>((plot) => {
+                marks={(plot) => {
                   const r = BASALT.dotR + 1
                   const dots = plot.data.flatMap((p) => {
                     const px = plot.x(p.ageDays)
@@ -225,7 +225,7 @@ export function ExprN49Scenario({ shotState, fixture }: ScenarioProps) {
                       fontSize: BASALT.text.micro,
                     }),
                   ]
-                })}
+                }}
               />
             )}
           />

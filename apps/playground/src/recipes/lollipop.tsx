@@ -1,6 +1,5 @@
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
-import { link } from '@tanstack/charts/link'
-import { CartesianChart, ChartCard } from 'basalt-ui/charts'
+import { CartesianChart, ChartCard, link } from 'basalt-ui/charts'
 import type { Series, SeriesColor } from 'basalt-ui/charts'
 import type { ReactElement } from 'react'
 
@@ -19,7 +18,7 @@ export const lollipop = (dots: SeriesColor, stems: SeriesColor): Series<Objectiv
     legend: false,
     tooltip: false,
     y: (o) => o.left,
-    draw: CartesianChart.draw(({ rows, ink }) => [
+    draw: ({ rows, ink }) => [
       link(rows, {
         x1: (o) => o.name,
         x2: (o) => o.name,
@@ -27,7 +26,7 @@ export const lollipop = (dots: SeriesColor, stems: SeriesColor): Series<Objectiv
         y2: (o) => o.left,
         stroke: (o) => ink(o),
       }),
-    ]),
+    ],
   },
   {
     mark: 'dot',
