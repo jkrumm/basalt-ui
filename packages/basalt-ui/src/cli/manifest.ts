@@ -133,7 +133,7 @@ export function parseManifest(text: string): ManifestRead {
     const door = `run \`basalt-ui init --profile <${PROFILES.join('|')}>\``
     return bad(
       parseLegacyLedger(text) === null
-        ? `declares no profile (${PROFILES.join(' | ')}); ${door}`
+        ? `declares no profile (${PROFILES.join(' | ')}): restore it, or delete the file and ${door}`
         : `is a 2.x manifest; ${door}, which reads it and writes the 3.x one (basalt-app setup: 2.x install)`,
     )
   }
