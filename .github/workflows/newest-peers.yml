@@ -1,7 +1,9 @@
 name: Newest peers
 
 # Installs the newest version every peer range of packages/basalt-ui admits (scripts/newest-peers.ts), then runs the
-# unit and pack tests. It reports a break the day a peer ships it and never gates a pull request: the ci job in
+# unit and pack tests; the pack test runs even when the unit step fails, so one run reports both. Byte ceilings
+# measured with peers bundled ratchet the locked tree, so BASALT_NEWEST_PEERS skips them here
+# (packages/basalt-ui/scripts/check-budgets/peer-set.ts). It reports a break the day a peer ships it and never gates a pull request: the ci job in
 # ci.yml does not need it. On a schedule a red run is the report; on a pull request that edits this job it runs once
 # with its unit and pack test steps set to continue-on-error, so a test break leaves the job green and shows in the step log
 # (an install or build break still reds the job, which is the report).
@@ -58,16 +60,19 @@ jobs:
         run: bun install
 
       - name: Build package
+        id: build
         run: bun --filter basalt-ui build
 
       - name: Unit tests
         continue-on-error: ${{ github.event_name == 'pull_request' }}
         env:
+          BASALT_NEWEST_PEERS: '1'
           FACTORY_STEP_CORES: 4
           FACTORY_STEP_MEM_MIB: 16384
           UNIT_PEAK_MIB: 16384
         run: bun scripts/unit-test.ts
 
       - name: Pack test (every peer at its declared range)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         continue-on-error: ${{ github.event_name == 'pull_request' }}
         run: bun --filter basalt-ui pack-test
