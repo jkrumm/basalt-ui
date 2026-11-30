@@ -13,8 +13,8 @@
  */
 import { createRoot } from 'react-dom/client'
 import { StatCard } from '../../../src/cards/stat-card'
-import { MiniBars } from '../../../src/charts/parts/mini-bars'
-import { Sparkline } from '../../../src/charts/parts/sparkline'
+import { MiniBars } from '../../../src/core/spark/mini-bars'
+import { Sparkline } from '../../../src/core/spark/sparkline'
 
 const DAYS = [12, 18, 9, 24, 31, 22, 40, 36, 28, 33, 45, 38, 52, 47]
 const LABELS = ['Mon', 'Today', 'Sun'] as const
@@ -41,7 +41,7 @@ function Fixture() {
               points={DAYS}
               height={box.height}
               axisLabels={LABELS}
-              label="Shipped per day"
+              sentence="Shipped per day"
             />
           )}
         />
@@ -59,7 +59,7 @@ function Fixture() {
               reference="mean"
               height={box.height}
               axisLabels={LABELS}
-              label="Merged per day"
+              sentence="Merged per day"
             />
           )}
         />
@@ -75,7 +75,7 @@ function Fixture() {
               points={DAYS}
               height={box.height}
               axisLabels={LABELS}
-              label="Reviews per day"
+              sentence="Reviews per day"
             />
           )}
         />
@@ -94,16 +94,16 @@ function Fixture() {
               format={(v) => `${v} h`}
               height={box.height}
               axisLabels={['W41', 'Weekly', 'W52']}
-              label="Time in queue per week"
+              sentence="Time in queue per week"
             />
           )}
         />
       </div>
       <div data-testid="cs-image" className="w-48">
-        <Sparkline points={DAYS} height={32} label="Latency, last 14 days" />
+        <Sparkline points={DAYS} height={32} sentence="Latency, last 14 days" />
       </div>
       <div data-testid="cs-wide" className="w-full">
-        <MiniBars points={[3, 5, 2, 6, 4]} height={48} label="Builds per day" />
+        <MiniBars points={[3, 5, 2, 6, 4]} height={48} sentence="Builds per day" />
       </div>
     </main>
   )

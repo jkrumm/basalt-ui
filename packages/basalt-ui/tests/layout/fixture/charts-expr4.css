@@ -4,6 +4,7 @@
 @import '../../../src/css/tailwind.css' source(none);
 @source './charts-expr4-fixture.tsx';
 @source '../../../src/charts';
+@source '../../../src/core/spark';
 @source '../../../src/cards';
 @source '../../../src/table';
 @source '../../../src/core/panel.tsx';

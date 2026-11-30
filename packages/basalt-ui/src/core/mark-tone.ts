@@ -1,0 +1,42 @@
+/**
+ * The paint of a small mark (`MiniBars`, the `Meter` segments and parts, the sparkline's breaches),
+ * closed to the tone set. The common state is drawn quiet and the exception at full strength, so
+ * twenty good runs read as texture and the one failed run stands out. No new token: the tone inks at
+ * `MARK_QUIET_PCT` clear 2:1 on card and inset and at full clear 3:1 (`mark-tone.contrast.test.ts`).
+ * `accent` paints with the `brand` ink: `brand-fill` fails 3:1 on a dark card.
+ */
+import type { Tone } from './ports'
+
+/** The share of its ink a quiet mark keeps, percent; the class strings below spell it out. */
+export const MARK_QUIET_PCT = 55
+
+/** Each tone's fill at full strength, one class per tone, written out so the scanner sees each. */
+export const MARK_FULL: Readonly<Record<Tone, string>> = {
+  neutral: 'bg-muted-foreground',
+  accent: 'bg-brand',
+  good: 'bg-good',
+  warn: 'bg-warn',
+  bad: 'bg-bad',
+  info: 'bg-info',
+}
+
+/** Each tone's fill at the quiet strength. */
+export const MARK_QUIET: Readonly<Record<Tone, string>> = {
+  neutral: 'bg-muted-foreground/55',
+  accent: 'bg-brand/55',
+  good: 'bg-good/55',
+  warn: 'bg-warn/55',
+  bad: 'bg-bad/55',
+  info: 'bg-info/55',
+}
+
+/** The common state of a set of marks unless the page names another. */
+export const MARK_COMMON: Tone = 'good'
+
+/** A mark is quiet when its tone is `neutral` or the common one; every other tone is an exception. */
+export const isQuietTone = (tone: Tone, common: Tone = MARK_COMMON): boolean =>
+  tone === 'neutral' || tone === common
+
+/** The fill class of one mark: quiet for `neutral` and the common tone, full otherwise. */
+export const markFill = (tone: Tone, common: Tone = MARK_COMMON): string =>
+  (isQuietTone(tone, common) ? MARK_QUIET : MARK_FULL)[tone]

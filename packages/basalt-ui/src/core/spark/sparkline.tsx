@@ -1,7 +1,10 @@
 import { useId } from 'react'
 import type { ReactElement } from 'react'
-import { capValues, sparkGeometry } from '../core/compile-spark'
-import type { SparklineProps } from '../contract'
+import { cn } from '../cn'
+import { MARK_FULL } from '../mark-tone'
+import { capValues, sparkGeometry } from './compile-spark'
+import type { SparkGeometry } from './compile-spark'
+import type { SparklineProps } from '../mark-types'
 import {
   LABEL_ROW,
   LINE_CAP,
@@ -16,6 +19,7 @@ import {
   toRows,
   useSparkFormat,
 } from './sparkline-shared'
+import type { Row } from './sparkline-shared'
 
 /** The y inset of a `'fill'` plot, in the 100-unit viewBox: the dot clears the box at the extremes. */
 const FILL_INSET = 5
@@ -30,6 +34,12 @@ const FILL_CARET_ROOM = 8
  * does not pull the chart theme (and the token table) into its bundle.
  */
 const DIMMED = 0.5
+/** The comparison line's share of the muted ink: it reads under the series' own line. */
+const COMPARE_INK = 0.45
+/** The smallest plot, px, that names its threshold. */
+const LABELLED_PLOT = 40
+
+const isFinite = (v: number | null): v is number => v !== null && Number.isFinite(v)
 
 /**
  * A quiet inline trend: a neutral line, or an area that fades to nothing, with the now dot on the
@@ -38,37 +48,70 @@ const DIMMED = 0.5
  * of the point's x and y (`18 · W41`: its `label`, else its day, else its place, `#8`) into the label
  * row's middle slot, a polite live region reads each step, the line dims round the point and a guide
  * crosses it to both edges. `cap` holds an outlier on the top edge under an
- * off-scale caret. No `tone`, no `color`: the dot reads `--spark-now`, which the frame sets from its
- * delta or status and is neutral outside a frame.
+ * off-scale caret. `compare` draws a second series in muted ink on the same scale; `threshold` draws a
+ * dashed rule, names it where the plot is 40 px or taller and dots every breach. With a `focus`
+ * (`useChartFocus` over the same items) the points walk the page's one focus. No `tone`, no `color`
+ * for the line: the dot reads `--spark-now`, which the frame sets from its delta or status and is
+ * neutral outside a frame. `sentence` says what the line shows and is its name; the drawing is hidden
+ * from it.
  *
  * @useWhen a card, a table row or a strip shows the trend of one metric in a small box
  * @neverWhen the reader needs axes, a legend or several series (use a line chart)
  *
  * @example
- * <Sparkline points={perDay} height={72} axisLabels={['Mon', 'Today', 'Sun']} label="Shipped per day" />
+ * <Sparkline points={perDay} height={72} axisLabels={['Mon', 'Today', 'Sun']} sentence="Shipped per day, 41 this week" />
+ * <Sparkline
+ *   points={hours}
+ *   compare={yesterday}
+ *   threshold={{ value: 99.5, label: 'SLO 99.5%', breach: 'below' }}
+ *   height={56}
+ *   sentence="Success rate against the 99.5% objective, below it in 7 of 24 hours"
+ * />
  * <Sparkline
  *   points={weeks.map((w) => ({ value: w.hours, label: w.name }))}
  *   cap={12}
  *   height={56}
  *   axisLabels={['W41', 'Time in queue', 'W52']}
- *   label="Time in queue per week"
+ *   sentence="Time in queue per week"
  * />
  */
 export function Sparkline(props: SparklineProps): ReactElement {
+  return <SparklineView {...props} />
+}
+
+/** `Sparkline` with the reading handed out, for a table cell that writes it beside the line. */
+export function SparklineView(
+  props: SparklineProps & { onRead?: ((reading: string | null) => void) | undefined },
+): ReactElement {
   const { points, height, width, form = 'line', reference, cap, axisLabels, format } = props
-  const ariaLabel = props.label
+  const { compare, threshold, focus } = props
   const gradient = useId().replaceAll(':', '')
   const { f, fmt } = useSparkFormat(format)
-  const rows = pool(toRows(points), LINE_CAP, 'line')
+  // A shared focus indexes the points as given, so they are not pooled under it.
+  const pooled = (series: readonly Row[]): readonly Row[] =>
+    focus === undefined ? pool(series, LINE_CAP, 'line') : series
+  const all = toRows(points)
+  const rows = pooled(all)
   const { values, over } = capValues(
     rows.map((r) => r.v),
     cap,
   )
+  // The comparison is read at the places the points kept, so pooling never moves one against the other.
+  const compareRows = compare === undefined ? undefined : toRows(compare)
+  const before: readonly Row[] =
+    compareRows === undefined
+      ? []
+      : rows.map((r) => compareRows[r.n - 1] ?? { v: null, at: null, label: null, n: r.n })
+  const beforeValues = capValues(
+    before.map((r) => r.v),
+    cap,
+  ).values
 
   const fill = height === 'fill'
   const plotH = fill ? FILL_UNITS : Math.max(1, height - (axisLabels === undefined ? 0 : LABEL_ROW))
   const plotW = width === undefined ? FLUID_UNITS : Math.max(1, width - 2 * PLOT_INSET)
-  const refValue = reference === 'mean' ? meanOf(rows) : reference
+  // The mean is the series', not the pooled points'.
+  const refValue = reference === 'mean' ? meanOf(all) : reference
   const refEnds =
     typeof refValue === 'object'
       ? [refValue.min, refValue.max]
@@ -84,14 +127,41 @@ export function Sparkline(props: SparklineProps): ReactElement {
         ? refEnds.map((v) => Math.min(v, cap))
         : refEnds.filter((v) => v <= cap)
   const refs = held.every(Number.isFinite) ? held : []
-  const g = sparkGeometry({
-    values,
-    width: plotW,
-    height: plotH,
-    padY: fill ? FILL_INSET : PLOT_INSET,
-    padTop: over.length === 0 ? 0 : fill ? FILL_CARET_ROOM : CARET_ROOM,
-    ...(refs.length === 0 ? {} : { reference: refs }),
-  })
+  const limit =
+    threshold !== undefined && Number.isFinite(threshold.value)
+      ? Math.min(threshold.value, cap ?? Number.POSITIVE_INFINITY)
+      : undefined
+  const geometry = (series: typeof values, other: typeof values): SparkGeometry => {
+    // Both lines share one y domain: each takes the other's values, the references and the limit.
+    const shared = [...refs, ...(limit === undefined ? [] : [limit]), ...other.filter(isFinite)]
+    return sparkGeometry({
+      values: series,
+      width: plotW,
+      height: plotH,
+      padY: fill ? FILL_INSET : PLOT_INSET,
+      padTop: over.length === 0 ? 0 : fill ? FILL_CARET_ROOM : CARET_ROOM,
+      ...(shared.length === 0 ? {} : { reference: shared }),
+    })
+  }
+  const g = geometry(values, beforeValues)
+  const compared = before.length === 0 ? null : geometry(beforeValues, values)
+  const breaches =
+    threshold === undefined || limit === undefined
+      ? []
+      : rows.flatMap((r, i) => {
+          // The rule's own value judges a breach; `limit`, held at the cap, only places the line.
+          const rule = threshold.value
+          return r.v !== null && (threshold.breach === 'above' ? r.v > rule : r.v < rule) ? [i] : []
+        })
+  // The rule's name needs room off the line: a table cell's box holds the line and the dots only.
+  const named = fill || plotH >= LABELLED_PLOT
+  // The name sits on the side of the rule with more room.
+  const nameBelow = limit !== undefined && g.y(limit) < plotH / 2
+  const reading = (row: Row | undefined, i: number, say: typeof readoutOf): string => {
+    const own = say(row, fmt, f)
+    const other = before[i]?.v
+    return other === null || other === undefined ? own : `${own}, compared with ${fmt(other)}`
+  }
   const place = (i: number): { x: number; y: number } | null => {
     const v = values[i]
     return v === null || v === undefined ? null : { x: g.x(i), y: g.y(v) }
@@ -100,14 +170,16 @@ export function Sparkline(props: SparklineProps): ReactElement {
   return (
     <SparkFrame
       slot="sparkline"
-      ariaLabel={ariaLabel}
-      summary={props.summary ?? summaryOf(rows, fmt)}
+      ariaLabel={props.sentence}
+      summary={props.summary ?? summaryOf(all, fmt)}
+      focus={focus}
+      onRead={props.onRead}
       height={height}
       width={width}
       axisLabels={axisLabels}
       rows={rows}
-      readout={(row) => readoutOf(row, fmt, f)}
-      announce={(row) => announceOf(row, fmt, f)}
+      readout={(row) => reading(row, rows.indexOf(row!), readoutOf)}
+      announce={(row) => reading(row, rows.indexOf(row!), announceOf)}
       indexAt={(clientX, plot) => {
         const box = plot.getBoundingClientRect()
         const fraction = box.width === 0 ? 1 : (clientX - box.left) / box.width
@@ -166,6 +238,32 @@ export function Sparkline(props: SparklineProps): ReactElement {
                   vectorEffect="non-scaling-stroke"
                 />
               )}
+              {compared !== null && (
+                <path
+                  data-slot="spark-compare"
+                  d={compared.line}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeOpacity={COMPARE_INK}
+                  strokeWidth={1}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
+              {limit !== undefined && (
+                <line
+                  data-slot="spark-threshold"
+                  x1={0}
+                  x2={plotW}
+                  y1={g.y(limit)}
+                  y2={g.y(limit)}
+                  stroke="currentColor"
+                  strokeWidth={1}
+                  strokeDasharray="4 3"
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
               {refs.length === 2 && (
                 <rect
                   data-slot="spark-band"
@@ -203,6 +301,33 @@ export function Sparkline(props: SparklineProps): ReactElement {
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
+            {limit !== undefined && threshold !== undefined && named && (
+              <span
+                data-slot="spark-threshold-label"
+                className={cn(
+                  'pointer-events-none absolute start-0 max-w-full truncate text-micro leading-none text-muted-foreground',
+                  nameBelow ? 'mt-0.5' : '-translate-y-full pb-0.5',
+                )}
+                style={{ top: `${(g.y(limit) / plotH) * 100}%` }}
+              >
+                {threshold.label}
+              </span>
+            )}
+            {breaches.map((i) => (
+              <span
+                key={i}
+                data-slot="spark-breach"
+                data-tone={threshold?.tone ?? 'warn'}
+                className={cn(
+                  'pointer-events-none absolute size-1.5 -translate-1/2 rounded-full',
+                  MARK_FULL[threshold?.tone ?? 'warn'],
+                )}
+                style={{
+                  left: `${(g.x(i) / plotW) * 100}%`,
+                  top: `${(g.y(values[i]!) / plotH) * 100}%`,
+                }}
+              />
+            ))}
             {over.map((i) => (
               <span
                 key={i}

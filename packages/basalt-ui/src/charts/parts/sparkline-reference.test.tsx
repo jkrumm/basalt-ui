@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import type { ReactElement } from 'react'
-import { Sparkline } from './sparkline'
+import { Sparkline } from '../../core/spark/sparkline'
 
 const data = [10, 20, 30, 40, 50]
 /** A 30 px box has a 30 unit plot with a 3 unit inset. */
@@ -24,7 +24,7 @@ const yOf = (v: number, [lo, hi]: [number, number]): number =>
 
 const spark = (
   props: Partial<Omit<Parameters<typeof Sparkline>[0], 'label'>> = {},
-): ReactElement => <Sparkline points={data} label="S" height={H} {...props} />
+): ReactElement => <Sparkline points={data} sentence="S" height={H} {...props} />
 
 describe('Sparkline reference', () => {
   test('a number reference draws one rule at y(42), inside the data domain', () => {

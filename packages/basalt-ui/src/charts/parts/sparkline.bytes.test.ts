@@ -26,9 +26,12 @@ const S2 = { sparkline: 40_699, bar: 42_344 } as const
 /**
  * Measured 2026-11-17, Vite 8 / Rolldown, React 19.3.0, minus base0 (gz bytes): +591 B on 2026-11-11
  * for the chart host's live region, named points, the cap and its caret, and the dim on a step.
+ * 2026-11-29 (Issue 3614): the sparkline's comparison line, threshold and breach dots (+1.2 KB), the
+ * mini bars' tones and tick and capsule forms (+1.3 KB), and the shared focus seam both take.
+ * 2026-11-30 (Issue 3614): the seam is the focus store (Issue 3632), which both read from (+~0.4 KB).
  */
-const MEASURED = { sparkline: 9515, miniBars: 8591, both: 10268 }
-const CEILING_KB = { sparkline: 10, miniBars: 9, both: 11 }
+const MEASURED = { sparkline: 11191, miniBars: 10370, both: 12618 }
+const CEILING_KB = { sparkline: 11.5, miniBars: 11, both: 13 }
 
 async function gzOf(entry: string): Promise<number> {
   const result = await build({
