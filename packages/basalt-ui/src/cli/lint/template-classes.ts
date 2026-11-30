@@ -7,7 +7,8 @@
  * no template form and is left to oxlint on the site's scripts.
  *
  * A finding is waived like any other: `oxlint-disable-next-line basalt/<id> -- <why>` on the line
- * above, inside an HTML or JSX comment.
+ * above, inside an HTML or JSX comment. `templateWaivers` reads those lines for this scanner and for
+ * the record, so a waiver honoured here is one the record lists.
  */
 import { formMessage } from '../../lint/factory'
 import { isClassForm, isEnabled } from '../../lint/rule-table'
@@ -46,18 +47,34 @@ const FENCE = /^ {0,3}(```|~~~)[\s\S]*?^ {0,3}\1/gm
 const withoutFences = (text: string): string =>
   text.replace(FENCE, (block) => block.replace(/[^\n]/g, ' '))
 
+/** One template line that waives the ids it names on the line below. */
+export type TemplateWaiver = { line: number; ids: string[]; reason: string }
+
+const WAIVER = /oxlint-disable-next-line(?=\s)(.*)/
+const COMMENT_END = /\*\/|-->/
+
+/** The waivers of one template; an id counts before the `--` reason, and fenced code is an example. */
+export function templateWaivers(source: string): TemplateWaiver[] {
+  return withoutFences(source)
+    .split('\n')
+    .flatMap((text, index) => {
+      const tail = WAIVER.exec(text)?.[1]?.split(COMMENT_END)[0] ?? ''
+      const [head = '', ...why] = tail.split('--')
+      const ids: string[] = head.match(/basalt\/[\w-]+/g) ?? []
+      return ids.length === 0 ? [] : [{ line: index + 1, ids, reason: why.join('--').trim() }]
+    })
+}
+
 /** The class-rule findings of one template, for the basalt rule ids in `enabled`; fenced code is an example, never a finding. */
 export function templateClassFindings(
   source: string,
   enabled: ReadonlySet<string>,
 ): TemplateFinding[] {
   const text = withoutFences(source)
-  const lines = text.split('\n')
+  const waivers = new Map(templateWaivers(source).map((w) => [w.line, w.ids]))
   const lineOf = (at: number): number => text.slice(0, at).split('\n').length
-  const waived = (line: number, id: string): boolean => {
-    const above = lines[line - 2] ?? ''
-    return above.includes('oxlint-disable-next-line') && above.includes(`basalt/${id}`)
-  }
+  const waived = (line: number, id: string): boolean =>
+    waivers.get(line - 1)?.includes(`basalt/${id}`) === true
   const rules = Object.entries(CLASS_RULES).filter(([id]) => enabled.has(id))
   const findings: TemplateFinding[] = []
   for (const { value, at } of classStrings(text)) {
