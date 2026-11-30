@@ -334,7 +334,8 @@ function labelled(area: Content): Labelled[] {
     identity: JSON.stringify([label, ...rest, since]),
   })
   return [
-    ...area.rows.map((r) => entry(r.since, r.id)),
+    // A row's kind and subject are the break; its target and words may be corrected in place.
+    ...area.rows.map((r) => entry(r.since, r.id, r.kind, r.from)),
     ...area.tokens.renamed.map((t) => entry(t.since, t.from, t.to)),
     ...area.tokens.valueShifts.map((t) => entry(t.since, t.token, t.from, t.to)),
     ...area.storage.map((s) => entry(s.since, s.key, s.action, s.to)),
@@ -369,7 +370,8 @@ function checkNewEntries(
 ): void {
   for (const area of areas) {
     const stale = labelled(area).find(
-      (e) => e.since !== UNRELEASED && e.since !== cutting && !shipped.has(e.identity),
+      (e) =>
+        e.since !== UNRELEASED && e.since !== cutting && !shipped.has(`${area.area} ${e.identity}`),
     )
     if (stale !== undefined) {
       fail(
@@ -697,9 +699,10 @@ function shippedAtTag(rootDir: string, tag: string): Set<string> | null {
   const paths = git(rootDir, ['ls-tree', '--name-only', tag, `${dir}/`])
     .split('\n')
     .filter((path) => path.endsWith('.json'))
-  const entries = paths.flatMap((path) =>
-    labelled(JSON.parse(git(rootDir, ['show', `${tag}:${path}`])) as AreaFile),
-  )
+  const entries = paths.flatMap((path) => {
+    const area = JSON.parse(git(rootDir, ['show', `${tag}:${path}`])) as AreaFile
+    return labelled(area).map((e) => ({ ...e, identity: `${area.area} ${e.identity}` }))
+  })
   const dated = entries.filter((e) => e.since !== undefined)
   return dated.length === 0 ? null : new Set(dated.map((e) => e.identity))
 }
