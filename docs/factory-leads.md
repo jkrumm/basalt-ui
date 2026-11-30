@@ -15,11 +15,11 @@
   apps/marketing's manifest merges key by key (`scripts/merge-json.ts`, a git merge driver `bun install` registers),
   so two branches that edit neighbouring skill files do not conflict in its digests.
 - `make check` builds first; `bun run pre` is the inner loop (its unit step runs in a slot). A fresh worktree needs `bun install` and a package build.
-- `make check-fast` runs only the matrix cells and Astro parts the branch reaches; a pull request's CI run runs the same selection, and master's
-  CI run runs every one (a red full run files a signal; `docs/validation.md` § What a CI run runs). When a CI matrix
-  fails, rerun the failing routes (`make quality-matrix BASALT_MATRIX_ROUTES=<route,route>`, the Astro one with
-  `make astro-matrix-run ASTRO_PARTS=<id,id>`), fix and push; never a whole local matrix run before a push
-  (`docs/validation.md` § Matrices the branch reaches).
+- `make check-fast` runs no browser suite. The layout, quality-matrix and Astro-matrix jobs of the pull request's CI run on
+  what the branch reaches, and master's CI run runs everything (a red full run files a signal; `docs/validation.md` § What a
+  CI run runs). Do not run them locally before a push. When a CI job fails, rerun only what failed (`make quality-matrix
+  BASALT_MATRIX_ROUTES=<route,route>`; `make astro-matrix ASTRO_PARTS=<id,id>`; the failing layout file or
+  `make layout-fast`), fix and push (`docs/validation.md` § Matrices a pull request reaches).
 - The wave process is retired: work comes from Issues and `docs/plan.yaml` only. Leads rest on
   `docs/v3/ARCHITECTURE.md` and `docs/v3/DIRECTION.md`; superseded specs live in git history and on `v2`.
 - Paths in a facts file's `shared_append_only` are shared aggregators: edit only your own lines; on a rebase

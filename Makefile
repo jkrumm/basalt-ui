@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast ci-gate check-pre check-pre-fast check-post gen-check quality-matrix-fast astro-matrix astro-matrix-run astro-matrix-fast verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry sync-self regen merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast ci-gate check-pre check-pre-fast check-post gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry sync-self regen merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -23,11 +23,12 @@ bail = $(if $(shell command -v factory 2>/dev/null),--bail,)
 # `basalt-ui/*` through the package's `exports` — both read `dist`, not the working tree, so a gate
 # that built last would grade the previous build (packages/basalt-ui/MAINTAINING.md, "a gate reading
 # dist"). `pack-test` rebuilds anyway; the point of the first build is what `pre` reads.
-# `check` and `check-fast` differ in TWO steps: the layout suite (`check` runs all of it, `check-fast` the files the
-# branch's changes reach, scripts/layout-select.ts) and the unit suite (the tests the changes reach, scripts/unit-select.ts).
-# A pull request's CI run runs the same two on the selection its head reaches (scripts/ci-plan.ts, over the same selectors), and master's
-# CI run runs both in full for the newest head only.
-# `CI_SPLIT=1` is CI's `gate` job: `make check CI_SPLIT=1` runs only the steps of `check` that no other CI job runs
+# `check-fast` is `check` without its browser suites (layout, quality matrix, Astro matrix) and with the unit tests
+# narrowed to the ones the branch reaches (scripts/unit-select.ts). A pull request's CI run runs those three suites on
+# what its head reaches (scripts/ci-plan.ts, over scripts/layout-select.ts and scripts/matrix-select.ts) next to the
+# same unit selection, `make merge-guard` refuses a head without that run green, and master's CI run runs everything,
+# for the newest head only. So a browser suite in `check-fast` would prove the same head a second time, in a slot of
+# the mini. `CI_SPLIT=1` is CI's `gate` job: `make check CI_SPLIT=1` runs only the steps of `check` that no other CI job runs
 # (`ci-gate`), because the `checks`, `unit` and `layout` jobs run the rest. The step stays `make check`, the target
 # project.yaml `checks.full` names, so the one gate has one name; locally `check` is unchanged.
 check: ## Local CI gate: gen sync checks + build + pre + playground build + layout + coverage/doc-drift + pack-test (CI_SPLIT=1: only the steps no other CI job runs)
@@ -36,16 +37,16 @@ ifeq ($(CI_SPLIT),1)
 else
 	@$(MAKE) --no-print-directory check-pre browser-shell
 	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail)'
+	@$(MAKE) --no-print-directory quality-matrix
+	@$(MAKE) --no-print-directory astro-matrix-run
 	@$(MAKE) --no-print-directory check-post
 endif
 
-# The lead's local check (project.yaml `checks.fast`): everything of `check` but the layout and unit suites is the same;
-# those run only the files the branch's changes reach, and CI (checks.ci) runs the rest: the same selection on the pull request head, and the whole
-# suite on master.
-check-fast: ## Local check for a lead: `check` with only the layout, unit, matrix cells and Astro parts the branch's changes reach (a pull request's CI runs the same selection; master's CI runs everything)
+# The lead's local check (project.yaml `checks.fast`): the static gates, the builds, the unit tests the branch reaches
+# and the pack test. It runs no browser suite: CI runs those on the pull request head.
+check-fast: ## Local check for a lead: static gates, builds, the unit tests the branch reaches, pack-test; the browser suites run in the pull request's CI
 	@$(MAKE) --no-print-directory check-pre-fast
-	@$(MAKE) --no-print-directory layout-fast
-	@$(MAKE) --no-print-directory check-post QUALITY_STEP=quality-matrix-fast ASTRO_STEP=astro-matrix-fast
+	@$(MAKE) --no-print-directory check-post
 
 # What CI's `gate` job runs as `make check CI_SPLIT=1` (.github/workflows/ci.yml): the steps of `check` that no other CI job runs. The `checks`
 # job runs the formatters, lint, typecheck, budgets, coverage, drift and contract-frozen gates (the `gate` job runs the pack test after `ci-gate`), the `unit` job
@@ -83,12 +84,8 @@ check-build:
 	@bun scripts/check-legacy-names.ts
 	@cd packages/basalt-ui && bun run build
 
-# `check` runs the quality matrix and the Astro matrix always; `check-fast` each only when the branch touched one of its inputs.
-QUALITY_STEP ?= quality-matrix
-ASTRO_STEP ?= astro-matrix-run
+# The static steps after the suites: `check` and `check-fast` both run them.
 check-post:
-	@$(MAKE) --no-print-directory $(QUALITY_STEP)
-	@$(MAKE) --no-print-directory $(ASTRO_STEP)
 	@bun packages/basalt-ui/scripts/check-coverage.ts --check
 	@bun packages/basalt-ui/scripts/check-agent-doc-drift.ts
 	@bun packages/basalt-ui/scripts/check-contract-frozen.ts
@@ -154,7 +151,8 @@ layout: browser-shell ## Run the layout regression suite (real CSS geometry, hea
 	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail)'
 
 # The layout files the branch's changes reach (scripts/layout-select.ts prints them and why, on stderr), plus the
-# harness self-test when any of them runs. No layout input changed: no slot is taken, nothing runs. A run that failed
+# harness self-test when any of them runs. No gate runs it: it is for a lead who writes a layout test or reproduces a
+# red layout job of CI. No layout input changed: no slot is taken, nothing runs. A run that failed
 # leaves the files of its failed tests behind (scripts/failed-first.ts, node_modules/.cache), and the next run starts
 # with them: a fix is proven in seconds, and one that is not whole fails there, not at the end of the minutes it took to reach.
 LAYOUT_BUN = bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 $(bail)
@@ -162,7 +160,7 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 	@files="$$(bun scripts/layout-select.ts --base $(or $(BASE),origin/master))" || exit $$?; \
 	if [ -z "$$files" ]; then exit 0; fi; \
 	files="$$(bun scripts/failed-first.ts order layout-fast $$files)"; \
-	$(call slot,layout-fast) bun scripts/failed-first.ts run layout-fast file -- sh -c '$(LAYOUT_BUN) '"$$(echo $$files)"' && bun run test:layout:harness $(bail)'
+	$(call slot,layout-fast) bun scripts/failed-first.ts run layout-fast -- sh -c '$(LAYOUT_BUN) '"$$(echo $$files)"' && bun run test:layout:harness $(bail)'
 
 # The unit tests the branch's changes reach (scripts/unit-select.ts): bun's module graph through `bun test --changed`
 # plus the always-on set of tests that read files. A pull request's CI run runs the same selection; master's CI run and `make check` run the whole suite. Its slot is `unit-fast`, not
@@ -209,36 +207,9 @@ quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-
 	@$(call slot,quality-matrix) sh -c 'BASALT_MATRIX=$(QUALITY_MATRIX) BASALT_MATRIX_SHARD=$(BASALT_MATRIX_SHARD) BASALT_MATRIX_ROUTES=$(BASALT_MATRIX_ROUTES) bun --config=./packages/basalt-ui/tests/quality/matrix/bunfig.toml test --timeout 180000 $(bail) packages/basalt-ui/tests/quality/matrix'
 
 # The sampled matrix is 426 cells (2026-11-22: 55 routes at two cells, 158 pages at two hover cells) and 4.8 s a cell under
-# host load (measured 2026-11-21: 318 cells in 1515 s), so over 30 minutes whole. Master's CI run runs it whole as eight shards, for the
-# newest head only; a pull request's CI run runs what `check-fast` runs; a lead never runs it whole. `check-fast` asks scripts/matrix-select.ts (merge base with BASE, default origin/master,
-# through the working tree, untracked files included), which reads the playground's import graph (scripts/import-graph.ts):
-# the routes whose render imports a changed file run (BASALT_MATRIX_ROUTES, the log names them and why), up to 48 cells; a
-# module of the shell, a token sheet, a manifest or a file the graph cannot place runs the 32-cell smoke set; the matrix's
-# own tests and support, or no merge base, runs it whole. A source module the harness imports runs the smoke set and the
-# pages that import it (the smoke set alone past half the pages); no page reached, nothing. `make quality-matrix` and `make check` run it whole.
-# A route that already passed at the same content (scripts/green-cache.ts: the files its render reaches, the matrix's own code and
-# the manifests, unchanged) is not run again; a pass is recorded only when the step exits 0. The whole-matrix targets never read it.
-# A route that failed runs alone first on the next run (scripts/failed-first.ts), the others after it: a fix is proven in a few
-# cells before the rest of the routes' cells run, and one that is not whole fails there (in a slot the run stops at that first
-# failure, as the single run does with --bail; without `factory` the rest runs too and every failure is reported).
-quality-matrix-fast: ## Quality matrix: only the routes the branch's changes reach, the smoke set for a shared change, whole for a harness change (BASE=<ref>, default origin/master)
-	@sel="$$(bun scripts/matrix-select.ts --base $(or $(BASE),origin/master))" || exit $$?; \
-	case "$$sel" in \
-		skip) exit 0;; \
-		routes\ *) pages="$${sel#routes }"; \
-			todo="$$(bun scripts/green-cache.ts plan quality "$$pages")" || todo="$$pages"; \
-			if [ -z "$$todo" ]; then exit 0; fi; \
-			first="$$(bun scripts/failed-first.ts first quality-matrix "$$todo")"; \
-			rest="$$(bun scripts/failed-first.ts rest quality-matrix "$$todo")"; \
-			rc=0; \
-			for part in "$$first" "$$rest"; do \
-				if [ -z "$$part" ]; then continue; fi; \
-				bun scripts/failed-first.ts run quality-matrix route -- $(MAKE) --no-print-directory quality-matrix BASALT_MATRIX_ROUTES="$$part" || { rc=$$?; $(if $(bail),break,:); }; \
-			done; \
-			if [ "$$rc" -ne 0 ]; then exit $$rc; fi; \
-			bun scripts/green-cache.ts record quality "$$todo";; \
-		*) $(MAKE) --no-print-directory quality-matrix;; \
-	esac
+# host load (measured 2026-11-21: 318 cells in 1515 s), so over 30 minutes whole. Master's CI run runs it whole as eight
+# shards, for the newest head only; a pull request's CI run runs the cells scripts/matrix-select.ts names for its head.
+# A lead never runs it whole: a red CI job is reproduced with BASALT_MATRIX_ROUTES=<the failing routes>.
 
 # The Astro matrix (docs/validation.md § Astro matrix): apps/playground-astro renders every part in every render mode
 # on the built package; scripts/measure.ts measures each page in the headless shell and scripts/matrix.ts judges the run
@@ -262,22 +233,6 @@ astro-matrix-run:
 	@bun apps/playground-astro/scripts/matrix.ts $(if $(filter 1,$(UPDATE)),--update $(if $(REASON),--reason "$(REASON)"))
 	@bun --filter @basalt-ui/playground-astro build:site
 	@$(call slot,astro-matrix) bun apps/playground-astro/scripts/site-pages.ts
-
-# The Astro matrix for the parts the branch's changes reach (BASE=<ref>, default origin/master; scripts/matrix-select.ts
-# --astro, the quality matrix's rule over the parts' demo modules, up to 24 parts): the package's build config, a token
-# sheet or the layout runs the 7-part smoke set, one part per family; the matrix's scripts, registry or record run it
-# whole; no part reached, nothing. A pull request's CI run runs the same parts; master's CI run runs every part.
-astro-matrix-fast:
-	@sel="$$(bun scripts/matrix-select.ts --astro --base $(or $(BASE),origin/master))" || exit $$?; \
-	case "$$sel" in \
-		skip) exit 0;; \
-		parts\ *) parts="$${sel#parts }"; \
-			todo="$$(bun scripts/green-cache.ts plan astro "$$parts")" || todo="$$parts"; \
-			if [ -z "$$todo" ]; then exit 0; fi; \
-			$(MAKE) --no-print-directory astro-matrix-run ASTRO_PARTS="$$todo" || exit $$?; \
-			bun scripts/green-cache.ts record astro "$$todo";; \
-		*) $(MAKE) --no-print-directory astro-matrix-run;; \
-	esac
 
 # Design-parity board (scripts/evidence/compare.ts): crops each mapped playground pattern beside the local
 # Keel reference (.design-parity/keel/) into .design-parity/<LABEL>/ unless OUT is given. Images and board.html

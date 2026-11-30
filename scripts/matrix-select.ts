@@ -1,11 +1,10 @@
 #!/usr/bin/env bun
 /**
- * Which quality-matrix cells and which Astro-matrix parts a branch runs locally: `make quality-matrix-fast` and
- * `make astro-matrix-fast`, the two matrix steps of `make check-fast`, and what a pull request's CI run runs: the planner
- * (scripts/ci-plan.ts) asks this selector for the pull request head against its merge base, so the run and `check-fast` run the
- * same cells and parts. `make merge-guard` refuses a head without that green run. Master's CI run (a push, or a dispatch) runs
- * every cell and every part, sharded, for the newest head only, and finds what this selection missed. A lead never runs the whole
- * quality matrix locally; `make quality-matrix` and `make check` do.
+ * Which quality-matrix cells and which Astro-matrix parts a pull request's CI run runs: the planner (scripts/ci-plan.ts)
+ * asks this selector for the pull request head against its merge base, and `make merge-guard` refuses a head without that
+ * green run. No local gate runs the selection (`make check-fast` runs no browser). Master's CI run (a push, or a dispatch)
+ * runs every cell and every part, sharded, for the newest head only, and finds what this selection missed. A lead never runs
+ * the whole quality matrix locally; `make quality-matrix` and `make check` do.
  *
  * Quality matrix (default), per changed file:
  *
@@ -62,7 +61,7 @@ export const ASTRO_INPUTS: readonly string[] = [
 ]
 
 /** The quality matrix's own code: a change to it can move every cell. */
-export const QUALITY_HARNESS: readonly string[] = [
+const QUALITY_HARNESS: readonly string[] = [
   'packages/basalt-ui/tests/quality',
   'packages/basalt-ui/tests/support',
   // the browser-lane assertions' own support: the harness's code, not a module it imports
@@ -70,7 +69,7 @@ export const QUALITY_HARNESS: readonly string[] = [
 ]
 
 /** The Astro matrix's own code: a change to it can move every part, and runs the smoke set locally (never every part). */
-export const ASTRO_HARNESS: readonly string[] = [
+const ASTRO_HARNESS: readonly string[] = [
   'apps/playground-astro/scripts',
   'apps/playground-astro/astro.config.mjs',
   'apps/playground-astro/package.json',
@@ -79,10 +78,10 @@ export const ASTRO_HARNESS: readonly string[] = [
   'apps/playground-astro/src/parts/types.ts',
   'apps/playground-astro/src/parts/findings.ts',
 ]
-export const ASTRO_RECORD = 'docs/v3/verdicts/astro-matrix.json'
+const ASTRO_RECORD = 'docs/v3/verdicts/astro-matrix.json'
 
 /** The package files outside src that shape its dist (the `build` script of its package.json): the build config and the post-build rewrites. */
-export const BUILD_SHAPE: readonly string[] = [
+const BUILD_SHAPE: readonly string[] = [
   'packages/basalt-ui/package.json',
   'packages/basalt-ui/tsup.config.ts',
   'packages/basalt-ui/tsconfig.json',
@@ -145,7 +144,7 @@ const ADDITIVE: readonly string[] = APPS.flatMap((app) => [
 /** Files the graph reads; a changed file of another kind (an image, a font, a config) it cannot place. */
 const READABLE = /\.(?:[cm]?[jt]sx?|css|mdx|md|json|astro)$/
 /** A manifest, lockfile or compiler config: it reaches every page without an import edge. */
-export const MANIFEST =
+const MANIFEST =
   /(?:^|\/)(?:package\.json|bun\.lock|bunfig\.toml|tsconfig[^/]*\.json|vite\.config\.ts|index\.html)$/
 
 /** A test or test-only module: no page imports one, deleted or not. */

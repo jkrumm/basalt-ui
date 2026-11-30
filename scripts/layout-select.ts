@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Which layout tests a branch has to run locally (`make layout-fast`, the browser step of `make check-fast`).
+ * Which layout tests a branch reaches: what a pull request's CI run runs (scripts/ci-plan.ts), and `make layout-fast` by hand.
  *
  * The layout suite is 127 files and ~2300 tests, each opening its own Chrome context: 17 minutes on a loaded
  * host, and about half of the host's test-slot minutes. Master's CI run runs all of it, sharded four ways by measured seconds
