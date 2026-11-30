@@ -33,11 +33,12 @@
     "@types/bun": "^1.4.2",
     "@types/react": "^19.2.13",
     "@types/react-dom": "^19.2.3",
+    "@typescript/native": "npm:typescript@7.0.2",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "postcss-html": "2.0.0",
     "stylelint": "18.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "basalt": {
     "sibling": true
