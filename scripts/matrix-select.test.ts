@@ -129,6 +129,12 @@ describe('selectMatrix', () => {
     expect(SMOKE_ROUTES).toContain(EXPRESSION_INDEX)
   })
 
+  test('a shell change runs the smoke set, which carries the top layout page', () => {
+    const file = 'packages/basalt-ui/src/shell/parts/top-nav.tsx'
+    expect(pagesOf(run([file]))).toEqual([...SMOKE_ROUTES])
+    expect(pagesOf(run([file]))).toContain('/kit/top-layout')
+  })
+
   test('the playground keeps no expression scenario to run', () => {
     expect(pagesOf(run(['apps/playground/src/scenarios/mdx-scenario.tsx']))).toEqual([
       '/scenarios/mdx',
