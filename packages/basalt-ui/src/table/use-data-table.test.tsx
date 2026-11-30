@@ -30,7 +30,7 @@ const ROWS: Row[] = [
   { id: 'c', name: 'Project 1', amount: 7, state: 'Engineering' },
 ]
 
-type Options = Partial<UseDataTable<Row>>
+type Options = Partial<UseDataTable<Row, readonly string[]>>
 
 function Subject({ options = {} }: { options?: Options }): ReactElement {
   const c = col<Row>()

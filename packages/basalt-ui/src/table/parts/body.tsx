@@ -19,7 +19,7 @@ import { actionMenuItems } from '../../core/action-menu-items'
 import { useRowTag } from './live-row-actions'
 import type { Action } from '../../core/action'
 import type { DataTableInstance } from '../contract'
-import { cellAttributes } from '../core/kinds-cells'
+import { cellAttributes, tintTone } from '../core/kinds-cells'
 import type { CellEnv, KindSpec } from '../core/kinds-spec'
 import type { PlannedColumn } from '../core/plan'
 import { modelOf } from '../use-data-table'
@@ -258,6 +258,10 @@ export function DataRow<T>({
   const lead = model.lead.cols
   const menu = model.rowMenu
   const hasMenu = menu !== undefined && menu.length > 0
+  // A row that draws apart: its state for the CSS, and the one text that replaces its value cells.
+  const state = model.rowState?.(row.original)
+  const stateName = typeof state === 'object' ? state.state : state
+  const stateText = typeof state === 'object' ? state.text : undefined
   // The popup sits in the first cell: a tbody or tr cannot hold the portal's focus guards.
   const popup = hasMenu ? (
     <ContextMenuContent>{actionItems(row.original, menu)}</ContextMenuContent>
@@ -266,6 +270,7 @@ export function DataRow<T>({
     <TableRow
       role="row"
       data-selected={ticked || active ? '' : undefined}
+      data-row-state={stateName}
       aria-current={active ? 'true' : undefined}
       {...(rowIndex !== undefined && { 'aria-rowindex': rowIndex })}
       {...(tree !== undefined && {
@@ -297,6 +302,8 @@ export function DataRow<T>({
       {columns.map(({ spec, planned }, index) => {
         const { numeric, className } = alignProps(spec)
         const label = labelOf(planned, spec)
+        const replaced = stateText !== undefined && !planned.identity && spec.kind !== 'actions'
+        const tint = replaced ? undefined : tintTone(spec.tint?.(row.original))
         return (
           <TableCell
             key={spec.id}
@@ -308,6 +315,8 @@ export function DataRow<T>({
             {...pinEdge(planned)}
             style={pinStyle(planned)}
             data-unit={spec.unit}
+            data-tint={tint}
+            data-current={spec.current === true ? '' : undefined}
             {...(label !== '' && { 'data-label': label })}
             numeric={numeric}
             className={spec.wrap ? `${className ?? ''} whitespace-normal` : className}
@@ -330,6 +339,8 @@ export function DataRow<T>({
                 </div>
                 <ExpandButton onOpen={() => model.openDetails(row.id)} tabbable={tabbable} />
               </div>
+            ) : replaced ? (
+              <span data-slot="table-row-text">{stateText}</span>
             ) : (
               content(spec, row.original, env, tabbable, grid)
             )}

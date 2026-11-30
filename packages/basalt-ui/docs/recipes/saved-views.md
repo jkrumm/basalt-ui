@@ -16,14 +16,12 @@ import { col, DataTable, tableCodec, useDataTable, useTableViews } from 'basalt-
 
 type Run = { id: string; name: string; km: number }
 const c = col<Run>()
+const columns = [c.entity('name', { filter: 'text' }), c.number('km', { unit: 'km' })]
 
 const runs = defineControls({
   id: 'runs-views',
   scope: 'page',
-  fields: {
-    table: field.composite(tableCodec(c.codec({ name: 'entity', km: 'number' }))),
-    view: field.string(''),
-  },
+  fields: { table: field.composite(tableCodec(c.codec(columns))), view: field.string('') },
 })
 
 export function Runs({ data }: { data: readonly Run[] }) {
@@ -31,7 +29,7 @@ export function Runs({ data }: { data: readonly Run[] }) {
   const t = useDataTable({
     id: 'runs',
     label: 'Runs',
-    columns: [c.entity('name', { filter: 'text' }), c.number('km', { unit: 'km' })],
+    columns,
     data,
     getRowId: (run) => run.id,
     mode: { kind: 'client' },

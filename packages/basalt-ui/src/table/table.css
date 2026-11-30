@@ -2057,6 +2057,51 @@
     contain-intrinsic-size: auto 9.5rem;
   }
 
+  /* status grounds: a cell's tint, a header's tone and an error row take the tone's tint mix, opaque over
+     the surface so a hovered row never compounds it; the common value and row stay plain */
+  :is([data-slot='table-cell'], [data-slot='table-head']):is([data-tint], [data-tone]),
+  [data-row-state='error'] > [data-slot='table-cell'] {
+    background:
+      linear-gradient(var(--table-ground), var(--table-ground)),
+      var(--basalt-surface, var(--basalt-canvas));
+  }
+  :is([data-tint='good'], [data-tone='good']) {
+    --table-ground: color-mix(in srgb, var(--basalt-good) var(--basalt-tint-pct), transparent);
+  }
+  :is([data-tint='warn'], [data-tone='warn']) {
+    --table-ground: color-mix(in srgb, var(--basalt-warn) var(--basalt-tint-pct), transparent);
+  }
+  :is([data-tint='bad'], [data-tone='bad']),
+  [data-row-state='error'] > [data-slot='table-cell'] {
+    --table-ground: color-mix(in srgb, var(--basalt-bad) var(--basalt-tint-pct), transparent);
+  }
+  :is([data-tint='info'], [data-tone='info']) {
+    --table-ground: color-mix(in srgb, var(--basalt-info) var(--basalt-tint-pct), transparent);
+  }
+  [data-row-state='muted'] > [data-slot='table-cell'],
+  :is([data-slot='table-row-text'], [data-slot='table-head-sub']) {
+    color: var(--basalt-ink-muted);
+  }
+  /* the current column (today): an accent rule under its head, a quiet ground under its cells */
+  [data-slot='table-head'][data-current] {
+    color: var(--basalt-ink);
+    box-shadow: inset 0 -2px 0 var(--basalt-brand);
+  }
+  [data-slot='table-cell'][data-current]:not([data-tint]) {
+    background-color: var(--basalt-hover);
+  }
+  /* a run's group row: its own height, the header row sticks under it */
+  [data-group-row] {
+    --table-row-h: 1.5rem;
+  }
+  [data-slot='table-header']:has(> [data-group-row]) > :not([data-group-row]) > th {
+    top: 1.5rem !important;
+  }
+  [data-group-head] {
+    color: var(--basalt-ink);
+    border-inline-start: 1px solid var(--basalt-hairline);
+  }
+
   @media print {
     [data-slot='table-scroller'] {
       overflow: visible;

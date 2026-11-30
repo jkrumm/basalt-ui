@@ -15,7 +15,7 @@ import { InfoHint } from '../../ui/info-hint'
 import { Popover, PopoverContent } from '../../ui/popover'
 import { TableHead, TableHeader, TableRow } from '../../ui/table'
 import type { DataTableInstance } from '../contract'
-import { cellAttributes } from '../core/kinds-cells'
+import { cellAttributes, tintTone } from '../core/kinds-cells'
 import type { KindSpec } from '../core/kinds-spec'
 import type { PlannedColumn } from '../core/plan'
 import { isUsable } from '../core/filters'
@@ -50,6 +50,65 @@ export function visibleColumns<T, C extends PlannedColumn>(
 /** The name a column is read by: its header, or its id when the header is empty. */
 export function columnName(spec: Pick<KindSpec<never>, 'header' | 'id'>): string {
   return spec.header === '' ? spec.id : spec.header
+}
+
+/** A header as it is heard: its label and its second line (`16 Friday`), its group before it. */
+function headerName(spec: Pick<KindSpec<never>, 'header' | 'headerSub' | 'group'>): string {
+  return [spec.group, spec.header, spec.headerSub].filter((part) => part !== undefined).join(' ')
+}
+
+/**
+ * The group row over the header row (`c.run`'s `group`), drawn in the grid look, which keeps every
+ * column so a span never outgrows the columns under it. Neighbours that share a group are one cell
+ * spanning them; every other column, a pinned one and the lead columns keep an empty cell of their
+ * own, so a pinned column's cell stays pinned.
+ */
+function GroupRow<T>({ model }: { model: TableModel<T> }): ReactElement | null {
+  const columns = visibleColumns(model.specs, model.plan.columns)
+  if (model.look !== 'grid' || !columns.some(({ spec }) => spec.group !== undefined)) return null
+  const offset = model.lead.cols + 1
+  const cells: ReactElement[] = []
+  for (let index = 0; index < columns.length;) {
+    const { spec, planned } = columns[index] as (typeof columns)[number]
+    const group = planned.pin === null ? spec.group : undefined
+    let span = 1
+    while (group !== undefined) {
+      const next = columns[index + span]
+      if (next === undefined || next.spec.group !== group || next.planned.pin !== null) break
+      span++
+    }
+    cells.push(
+      group === undefined ? (
+        <TableHead
+          key={spec.id}
+          role="presentation"
+          data-pin={planned.pin ?? undefined}
+          data-identity={planned.identity ? '' : undefined}
+          {...pinEdge(planned)}
+          style={pinStyle(planned)}
+        />
+      ) : (
+        <TableHead
+          key={spec.id}
+          role="columnheader"
+          data-group-head=""
+          aria-colindex={index + offset}
+          aria-colspan={span}
+          colSpan={span}
+        >
+          <span className="block truncate">{group}</span>
+        </TableHead>
+      ),
+    )
+    index += span
+  }
+  return (
+    <TableRow role="row" data-group-row="">
+      {model.lead.tick && <TableHead role="presentation" data-kind="tick" />}
+      {model.lead.numbers && <TableHead role="presentation" data-kind="row-number" />}
+      {cells}
+    </TableRow>
+  )
 }
 
 /** Alignment and numerals of a kind as the `ui/table` cell props. */
@@ -289,14 +348,26 @@ const TRAIL_INSET_HELP: Readonly<Record<NonNullable<KindSpec<never>['trail']>, s
   both: 'pe-15.5',
 }
 
-/** The header's label: the column's icon (unless the table turned icons off), then its text. */
+/** The header's label: the column's icon (unless the table turned icons off), then its text and its second line. */
 function HeaderLabel<T>({ spec, icons }: { spec: KindSpec<T>; icons: boolean }): ReactElement {
   const Icon = icons ? spec.headerIcon : undefined
-  const text = (
-    <span className="min-w-0 truncate" title={spec.header}>
-      {spec.header}
-    </span>
-  )
+  const text =
+    spec.headerSub === undefined ? (
+      <span className="min-w-0 truncate" title={spec.header}>
+        {spec.header}
+      </span>
+    ) : (
+      <span
+        data-slot="table-head-lines"
+        className="flex min-w-0 flex-col leading-4"
+        title={`${spec.header} ${spec.headerSub}`}
+      >
+        <span className="truncate">{spec.header}</span>
+        <span data-slot="table-head-sub" className="truncate font-normal">
+          {spec.headerSub}
+        </span>
+      </span>
+    )
   if (Icon === undefined) return text
   return (
     <span data-slot="table-head-label" className="inline-flex min-w-0 items-center gap-1.5">
@@ -340,7 +411,7 @@ function HeaderContent<T>({
   )
   // The button reads as the column and the state it holds: "Amount (EUR), sorted ascending, filtered: over 100".
   const name = [
-    spec.header,
+    headerName(spec),
     direction === 'asc' && t('table.sortedAsc'),
     direction === 'desc' && t('table.sortedDesc'),
     active !== undefined && t('table.filteredBy', textOf(spec, active).value),
@@ -449,6 +520,7 @@ export function DataTableHead<T>({
 
   return (
     <TableHeader role="rowgroup">
+      <GroupRow model={model} />
       <TableRow role="row" {...(rowIndex !== undefined && { 'aria-rowindex': rowIndex })}>
         <TriStateHeader model={model} />
         <RowNumberHead model={model} />
@@ -461,7 +533,12 @@ export function DataTableHead<T>({
               key={spec.id}
               role="columnheader"
               aria-colindex={index + offset}
-              {...(sortable && { 'aria-sort': ARIA_SORT[direction], 'aria-label': spec.header })}
+              {...(sortable && {
+                'aria-sort': ARIA_SORT[direction],
+                'aria-label': headerName(spec),
+              })}
+              data-tone={spec.headerTone === undefined ? undefined : tintTone(spec.headerTone)}
+              data-current={spec.current === true ? '' : undefined}
               {...cellAttributes(spec)}
               {...tierAttributes(planned, model.detailListed)}
               {...pinEdge(planned)}

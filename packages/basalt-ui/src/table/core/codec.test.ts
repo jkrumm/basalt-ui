@@ -5,12 +5,24 @@
 import { describe, expect, test } from 'bun:test'
 import { MAX_PAGE_SIZE, normalizeState, tableCodec } from './codec'
 import type { Raw } from './codec'
+import { col } from './kinds'
 import { codec } from './kinds-codec'
 import { createState } from './state'
 import type { FilterModel, TableState } from '../contract'
 
+type Row = { payee: string; note: string; state: string; amount: number; at: Date }
+const c = col<Row>()
+const STATES = ['a', 'b', 'b,c', 'todo', 'done', 'true']
+const stateCol = c.status('state', { options: STATES })
 const schema = codec(
-  { payee: 'entity', note: 'text', state: 'status', amount: 'money', at: 'date', trend: 'spark' },
+  [
+    c.entity('payee'),
+    c.text('note'),
+    stateCol,
+    c.money('amount', { currency: 'EUR' }),
+    c.date('at'),
+    c.spark('trend', { label: 'Trend', render: () => null }),
+  ],
   { defaults: { sort: [{ id: 'at', desc: true }] } },
 )
 const warnings: string[] = []
@@ -205,7 +217,7 @@ describe('table codec: golden URLs', () => {
   })
 
   test('a prefix names every param, so a second table can sit on the page', () => {
-    const second = tableCodec(codec({ state: 'status' }, { prefix: 'b' }), { warn: () => {} })
+    const second = tableCodec(codec([stateCol], { prefix: 'b' }), { warn: () => {} })
     const s = second.fallback
     const raw = second.encode('table', {
       ...s,
@@ -277,7 +289,9 @@ describe('table codec: normalise, never reject', () => {
   })
 
   test('an id that looks like a direction suffix still round-trips', () => {
-    const odd = tableCodec(codec({ 'x.desc': 'number' }), { warn: () => {} })
+    const odd = tableCodec(codec([col<{ 'x.desc': number }>().number('x.desc')]), {
+      warn: () => {},
+    })
     const s = {
       ...odd.fallback,
       request: { ...odd.fallback.request, sort: [{ id: 'x.desc', desc: false }] },
@@ -309,22 +323,6 @@ describe('table codec: normalise, never reject', () => {
     expect(url.equals(a, url.fallback)).toBe(true)
     const b = { ...url.fallback, request: { ...url.fallback.request, page: 2 } }
     expect(url.equals(b, url.fallback)).toBe(false)
-  })
-
-  test('defaults the grammar cannot express are refused at definition', () => {
-    expect(() => tableCodec(codec({ state: 'status' }, { defaults: { q: 'x' } }))).toThrow(/"q"/)
-    expect(() =>
-      tableCodec(
-        codec(
-          { state: 'status' },
-          { defaults: { filters: [{ id: 'state', op: 'anyOf', values: ['a'] }] } },
-        ),
-      ),
-    ).toThrow(/"filters"/)
-    // a default equal to the fallback is no default
-    expect(() =>
-      tableCodec(codec({ state: 'status' }, { defaults: { filters: [], q: '', page: 1 } })),
-    ).not.toThrow()
   })
 })
 

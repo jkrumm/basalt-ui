@@ -26,7 +26,7 @@
  * - `encode` is complete: every owned param is a key, `undefined` for an absent one, because the
  *   router only unsets a param written as `undefined`.
  */
-import type { FilterModel, TableRequest, TableState } from '../contract'
+import type { ColumnKeys, FilterModel, TableRequest, TableState } from '../contract'
 import { numberOf, rangeEnds, usableValues } from './filters'
 import type { FilterOp } from './filters'
 import { createState, sameRequest } from './state'
@@ -35,14 +35,17 @@ import type { TableSchema } from './kinds-codec'
 
 export type Raw = Record<string, unknown>
 
-/** Structurally a router `CompositeCodec<TableState>`; this module imports nothing from the router. */
-export type TableCodec = {
+/**
+ * Structurally a router `CompositeCodec<TableState<K>>`; this module imports nothing from the router.
+ * `K` is the column keys of the schema, so the field's handle names only the table's columns.
+ */
+export type TableCodec<K extends ColumnKeys = ColumnKeys> = {
   readonly kind: 'composite'
-  readonly fallback: TableState
+  readonly fallback: TableState<K>
   params(key: string): readonly string[]
-  decode(key: string, search: Raw): TableState | undefined
-  encode(key: string, value: TableState): Raw
-  equals(a: TableState, b: TableState): boolean
+  decode(key: string, search: Raw): TableState<K> | undefined
+  encode(key: string, value: TableState<K>): Raw
+  equals(a: TableState<K>, b: TableState<K>): boolean
 }
 
 export type TableCodecOptions = {
@@ -108,11 +111,24 @@ function splitRange(text: string): [string, string] {
   return at === -1 ? [text, text] : [text.slice(0, at), text.slice(at + 2)]
 }
 
-/** The values a model keeps on a column of `kind`, or `null` when it filters nothing. */
-function canonicalValues(kind: string, op: FilterOp, values: readonly unknown[]): string[] | null {
+/**
+ * The values a model keeps on a column of `kind`, or `null` when it filters nothing. A column with
+ * `options` (a status column) keeps only those, so a decoded filter holds what its type says.
+ */
+function canonicalValues(
+  kind: string,
+  op: FilterOp,
+  values: readonly unknown[],
+  options: readonly string[] | undefined,
+): string[] | null {
   if (op === 'range') return normalizeRange(kind, values)
   const usable = unique(usableValues(values))
-  const kept = kind === 'boolean' ? usable.filter((v) => v === 'true' || v === 'false') : usable
+  const kept =
+    kind === 'boolean'
+      ? usable.filter((v) => v === 'true' || v === 'false')
+      : options === undefined
+        ? usable
+        : usable.filter((v) => options.includes(v))
   return kept.length > 0 ? kept : null
 }
 
@@ -205,12 +221,15 @@ export function normalizeState(schema: TableSchema, state: TableState): TableSta
     const op = filterOpOf(kind)
     const model = r.filters.findLast((f) => f.id === id)
     if (op === null || model === undefined) continue
-    const values = canonicalValues(kind, op, model.values)
+    const values = canonicalValues(kind, op, model.values, schema.options[id])
     if (values !== null) filters.push({ id, op, values })
   }
   const ranks: Record<string, string[]> = {}
   for (const [id, kind] of Object.entries(schema.kinds)) {
-    const order = unique(usableValues(r.ranks?.[id] ?? []))
+    const known = schema.options[id]
+    const order = unique(usableValues(r.ranks?.[id] ?? [])).filter(
+      (v) => known === undefined || known.includes(v),
+    )
     if (rankable(kind) && order.length > 0) ranks[id] = order
   }
   const first = r.sort.find(
@@ -238,32 +257,32 @@ const sortText = (s: { id: string; desc: boolean }): string => `${s.id}.${s.desc
 
 /**
  * The URL codec of a table: `field.composite(tableCodec(schema))` makes the whole table state one
- * route field. The schema comes from `c.codec`, which names columns by id and kind only, so it can
- * sit at module scope.
+ * route field. The schema comes from `c.codec(columns)`, read off the table's own column list, so the
+ * field's handle is typed by those columns and `useDataTable` takes it only over the same ones.
  *
  * @useWhen search, filters, sort and page of the table belong in the URL (a shared or saved view)
  * @neverWhen the table keeps its own memory (omit `state` on `useDataTable`)
  *
  * @example
  * const c = col<Run>()
+ * const columns = [c.entity('name', { filter: 'text' }), c.number('km', { unit: 'km' })]
  * const search = defineControls({
  *   key: 'runs',
- *   fields: { table: field.composite(tableCodec(c.codec({ name: 'entity', km: 'number' }))) },
+ *   fields: { table: field.composite(tableCodec(c.codec(columns))) },
  * })
  */
-export function tableCodec(schema: TableSchema, options?: TableCodecOptions): TableCodec {
-  if (process.env.NODE_ENV !== 'production') {
-    for (const key of ['q', 'filters', 'page'] as const) {
-      if (
-        schema.defaults[key] !== undefined &&
-        JSON.stringify(schema.defaults[key]) !== JSON.stringify(createState().request[key])
-      ) {
-        throw new Error(
-          `basalt-ui/table: c.codec default "${key}" is not part of URL grammar v1 (defaults: sort, pageSize)`,
-        )
-      }
-    }
-  }
+export function tableCodec<K extends ColumnKeys>(
+  schema: TableSchema<K>,
+  options?: TableCodecOptions,
+): TableCodec<K> {
+  return looseCodec(schema, options) as unknown as TableCodec<K>
+}
+
+/**
+ * The codec over plain string ids. Normalising drops every id the schema lacks and every status value
+ * outside its options, so what it decodes is a `TableState<K>` of the schema's columns.
+ */
+function looseCodec(schema: TableSchema, options?: TableCodecOptions): TableCodec {
   const warn =
     options?.warn ??
     ((message: string): void => {
@@ -315,6 +334,7 @@ export function tableCodec(schema: TableSchema, options?: TableCodecOptions): Ta
           kind,
           op,
           op === 'range' ? (text === undefined ? [] : splitRange(text)) : listOf(raw),
+          schema.options[id],
         )
         if (values !== null) filters.push({ id, op, values })
       }
@@ -353,7 +373,7 @@ export function tableCodec(schema: TableSchema, options?: TableCodecOptions): Ta
             : f.values.map(escapeValue).join(',')
       }
       for (const [id, order] of Object.entries(r.ranks ?? {})) {
-        out[names.rank(id)] = order.map(escapeValue).join(',')
+        if (order !== undefined) out[names.rank(id)] = order.map(escapeValue).join(',')
       }
       const sameSort =
         r.sort.length === defaultSort.length &&

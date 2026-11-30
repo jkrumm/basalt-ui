@@ -11,7 +11,7 @@ import type { DateStyle } from '../../core/format'
 import type { IconComponent } from '../../core/ports'
 import type { KindColumn } from '../contract'
 import { matchesFilter } from './filters'
-import { checkSchema, col, specOf } from './kinds'
+import { col, specOf } from './kinds'
 import { engineColumn } from './kinds-engine'
 import { ABSENT, DeltaCell, cellAttributes, deltaText } from './kinds-cells'
 import { KIND_DEFAULTS } from './kinds-spec'
@@ -358,29 +358,18 @@ describe('dev validation (I16)', () => {
 
 describe('c.codec', () => {
   const schema = c.codec(
-    { name: 'entity', amount: 'money', state: 'status' },
+    [
+      c.entity('name'),
+      c.money('amount', { currency: 'EUR' }),
+      c.status('state', { options: ['Open'] }),
+    ],
     { defaults: { sort: [{ id: 'amount', desc: true }] } },
   )
 
-  test('takes ids and kinds only and keeps the defaults', () => {
+  test('reads ids, kinds and status options off the columns and keeps the defaults', () => {
     expect(schema.kinds).toEqual({ name: 'entity', amount: 'money', state: 'status' })
+    expect(schema.options).toEqual({ state: ['Open'] })
     expect(schema.defaults.sort).toEqual([{ id: 'amount', desc: true }])
-  })
-
-  test('an id absent from columns throws in dev; a kind mismatch too', () => {
-    const columns = [c.entity('name'), c.money('amount', { currency: 'EUR' })]
-    expect(() => checkSchema(schema, columns)).toThrow(/"state", but no column has that id/)
-    const mismatch = [...columns, c.text('state')]
-    expect(() => checkSchema(schema, mismatch)).toThrow(/"state" as status, but the column is text/)
-    expect(() =>
-      checkSchema(schema, [...columns, c.status('state', { options: ['Open'] })]),
-    ).not.toThrow()
-  })
-
-  test('a default sort on an id the codec does not list throws in dev', () => {
-    expect(() =>
-      c.codec({ name: 'entity' }, { defaults: { sort: [{ id: 'nope', desc: false }] } }),
-    ).toThrow(/"nope"/)
   })
 })
 

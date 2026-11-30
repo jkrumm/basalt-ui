@@ -91,6 +91,18 @@ export type KindSpec<T> = {
   kind: KindName
   /** Header text; `money` and `number` with `unit` carry the unit here, never in the cell. */
   header: string
+  /** A header's second line, under its label (the weekday under a date). */
+  headerSub?: string
+  /** A header's ground in a tone's tint. */
+  headerTone?: Tone
+  /** The group header drawn over this column and its neighbours that share it (`c.run`). */
+  group?: string
+  /** The column the reader stands in (today in a run of days): its header and cells carry the accent mark. */
+  current?: boolean
+  /** `cell`: its declared width before its header's floor, which `c.run` floors again under the header it sets. */
+  bareWidth?: Width
+  /** The tone of a cell's ground, from its row's value; `undefined` keeps it plain. */
+  tint?: (row: T) => Tone | undefined
   /** An icon drawn before the header text. */
   headerIcon?: IconComponent
   /** What the column answers: one mark after the header label opens it as a hint. */

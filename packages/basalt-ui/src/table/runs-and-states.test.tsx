@@ -1,0 +1,140 @@
+/**
+ * Generated columns, two-line headers, cell tint and row state (reach-table-types): the markup the
+ * table CSS reads. A run's columns carry `<prefix>.<key>` ids under a group row in the grid look,
+ * today's column is marked, a tinted cell carries its tone and the common one none, and a row state
+ * marks the row and, with a text, replaces its value cells.
+ */
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'bun:test'
+import type { ReactElement } from 'react'
+import type { RowState } from './contract'
+import { tableCodec } from './core/codec'
+import { col } from './core/kinds'
+import { DataTable } from './parts/data-table'
+import { useDataTable } from './use-data-table'
+
+afterEach(cleanup)
+
+type Row = { id: string; name: string; days: Record<string, 'done' | 'missed'>; state: string }
+const DAYS = [
+  { iso: '2026-10-31', date: '31', weekday: 'Sa', month: 'October' },
+  { iso: '2026-11-01', date: '1', weekday: 'Su', month: 'November' },
+  { iso: '2026-11-02', date: '2', weekday: 'Mo', month: 'November' },
+] as const
+const ROWS: Row[] = [
+  { id: 'a', name: 'Alpha', days: { '2026-10-31': 'missed', '2026-11-01': 'done' }, state: 'open' },
+  { id: 'b', name: 'Beta', days: {}, state: 'paused' },
+  { id: 'c', name: 'Gamma', days: { '2026-11-02': 'done' }, state: 'closed' },
+]
+
+const c = col<Row>()
+const columns = [
+  c.entity('name', { header: 'Kitchen' }),
+  ...c.run('day', DAYS, {
+    key: (d) => d.iso,
+    group: (d) => d.month,
+    header: (d) => ({ label: d.date, sub: d.weekday }),
+    current: (d) => d.iso === '2026-11-01',
+    column: (id, d) =>
+      c.cell(id, {
+        value: (r) => r.days[d.iso],
+        text: (v) => v,
+        render: (v) => v,
+        tint: (v) => (v === 'missed' ? 'bad' : v === 'done' ? 'good' : undefined),
+        width: 3,
+      }),
+  }),
+  c.status('state', { header: 'State', options: ['open', 'paused', 'closed'], filter: 'multi' }),
+]
+
+const STATE: Record<string, RowState | undefined> = {
+  paused: 'muted',
+  closed: { state: 'muted', text: 'Closed' },
+}
+
+function Subject({ look = 'grid' }: { look?: 'grid' | 'reading' }): ReactElement {
+  const t = useDataTable({
+    id: `runs-${look}`,
+    label: 'Visits',
+    columns,
+    data: ROWS,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    look,
+    rowState: (r) => STATE[r.state],
+  })
+  return <DataTable table={t} />
+}
+
+const head = (col: string): HTMLElement | null =>
+  document.querySelector(`thead tr:not([data-group-row]) th[data-col="${col}"]`)
+const cell = (row: number, col: string): HTMLElement | null =>
+  document.querySelector(`tbody tr:nth-child(${row}) td[data-col="${col}"]`)
+
+describe('a run of generated columns', () => {
+  test('ids are prefix.key, each header its date over its weekday', () => {
+    render(<Subject />)
+    const day = head('day.2026-11-02')
+    expect(day?.querySelector('[data-slot="table-head-sub"]')?.textContent).toBe('Mo')
+    expect(day?.textContent).toContain('2')
+    expect(day?.getAttribute('aria-label')).toBe('November 2 Mo')
+  })
+
+  test('the grid look draws a group row: one spanning cell per month, empty pinned cells elsewhere', () => {
+    render(<Subject />)
+    const groups = [...document.querySelectorAll('[data-group-row] [data-group-head]')]
+    expect(groups.map((g) => [g.textContent, g.getAttribute('colspan')])).toEqual([
+      ['October', '1'],
+      ['November', '2'],
+    ])
+    expect(groups[1]?.getAttribute('aria-colspan')).toBe('2')
+  })
+
+  test('the reading look draws no group row', () => {
+    render(<Subject look="reading" />)
+    expect(document.querySelector('[data-group-row]')).toBeNull()
+  })
+
+  test("today's column is marked in its header and its cells", () => {
+    render(<Subject />)
+    expect(head('day.2026-11-01')?.hasAttribute('data-current')).toBe(true)
+    expect(cell(1, 'day.2026-11-01')?.hasAttribute('data-current')).toBe(true)
+    expect(head('day.2026-11-02')?.hasAttribute('data-current')).toBe(false)
+  })
+})
+
+describe('cell tint and row state', () => {
+  test('a cell carries its tone; an empty day and the common value carry none', () => {
+    render(<Subject />)
+    expect(cell(1, 'day.2026-10-31')?.getAttribute('data-tint')).toBe('bad')
+    expect(cell(1, 'day.2026-11-01')?.getAttribute('data-tint')).toBe('good')
+    expect(cell(1, 'day.2026-11-02')?.hasAttribute('data-tint')).toBe(false)
+  })
+
+  test('a row state marks the row; the common row has none', () => {
+    render(<Subject />)
+    const rows = [...document.querySelectorAll('tbody tr')]
+    expect(rows.map((r) => r.getAttribute('data-row-state'))).toEqual([null, 'muted', 'muted'])
+  })
+
+  test('a row text replaces its value cells and drops their tint; the name stays', () => {
+    render(<Subject />)
+    expect(cell(3, 'name')?.textContent).toBe('Gamma')
+    expect(cell(3, 'day.2026-11-02')?.textContent).toBe('Closed')
+    expect(cell(3, 'day.2026-11-02')?.hasAttribute('data-tint')).toBe(false)
+    expect(cell(3, 'state')?.textContent).toBe('Closed')
+  })
+})
+
+describe('the codec read off the columns', () => {
+  const codec = tableCodec(c.codec(columns), { warn: () => undefined })
+
+  test('owns a param per filterable column, a run column included', () => {
+    expect(codec.params('t')).toContain('f.state')
+  })
+
+  test("a status filter keeps only the column's options", () => {
+    const state = codec.decode('t', { 'f.state': 'open,lost' })
+    expect(state?.request.filters).toEqual([{ id: 'state', op: 'anyOf', values: ['open'] }])
+  })
+})

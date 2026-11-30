@@ -10,7 +10,7 @@ import { useEffect } from 'react'
 import type { ReactElement } from 'react'
 import { persisted } from '../../core/persisted'
 import { settled } from '../../testing/settled'
-import type { TableState, View, ViewStore } from '../contract'
+import type { ColumnKeys, TableState, View, ViewStore } from '../contract'
 import { tableCodec } from '../core/codec'
 import { col } from '../core/kinds'
 import { createState } from '../core/state'
@@ -157,11 +157,12 @@ describe('views model', () => {
   })
 
   test('a view round-trips through the T1 codec: a comma value and a numeric-looking string', () => {
-    const schema = col<{ id: string }>().codec(
-      { payee: 'text', state: 'status' },
+    const viewCol = col<{ id: string; payee: string; state: string }>()
+    const schema = viewCol.codec(
+      [viewCol.text('payee'), viewCol.status('state', { options: ['123', 'a\\b'] })],
       { defaults: { pageSize: 25 } },
     )
-    const codec = tableCodec(schema)
+    const codec = tableCodec<ColumnKeys>(schema)
     const saved = saveView(
       [],
       'Tricky',

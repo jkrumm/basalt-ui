@@ -15,7 +15,6 @@ import { modelOf, useDataTable } from '../use-data-table'
 import type { TableModel } from '../use-data-table'
 import { tableCodec } from './codec'
 import { CellMeta, CellStack } from './cell-parts'
-import { checkSchema } from './kinds-codec'
 import { col } from './kinds'
 import { specOf } from './kinds-spec'
 
@@ -210,12 +209,9 @@ describe('c.cell reads the same everywhere', () => {
 })
 
 describe('c.cell in a codec', () => {
-  test('a codec names a cell by its filter; the wrong one fails the dev check', () => {
-    const schema = c.codec({ account: 'cell:multi', spend: 'cell:range', seen: 'cell:days' })
-    expect(() => checkSchema(schema, COLUMNS)).not.toThrow()
-    expect(() => checkSchema(c.codec({ spend: 'cell' }), COLUMNS)).toThrow(
-      /as cell, but the column is cell:range/,
-    )
+  test('a codec reads each cell kind off its filter', () => {
+    const schema = c.codec(COLUMNS)
+    expect(schema.kinds).toEqual({ account: 'cell:multi', spend: 'cell:range', seen: 'cell:days' })
     const codec = tableCodec(schema)
     const state = codec.decode('t', {
       'f.spend': '10..500',

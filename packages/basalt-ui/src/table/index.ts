@@ -10,7 +10,7 @@
 
 // The kind column factory (docs/v3/concepts/data-table.md section 5).
 export { col } from './core/kinds'
-export type { CellOptions } from './core/kinds'
+export type { CellOptions, ColumnHeader } from './core/kinds'
 // The parts an own cell (`c.cell`) draws with.
 export { CellMeta, CellStack } from './core/cell-parts'
 export type { CellMetaItem, CellMetaProps, CellStackProps } from './core/cell-parts'
@@ -26,8 +26,10 @@ export { TablePager } from './parts/pager'
 export { BulkBar } from './parts/bulk-bar'
 export type { BulkBarProps } from './parts/bulk-bar'
 export type { Action } from '../core/action'
+// What a cell's `tint`, a header's `tone` and a status column's `tone` return.
+export type { Tone } from '../core/ports'
 
-// The URL bridge: `field.composite(tableCodec(c.codec({ ... })))` carries a table as one field.
+// The URL bridge: `field.composite(tableCodec(c.codec(columns)))` carries a table as one field.
 export { tableCodec } from './core/codec'
 export type { TableCodec, TableCodecOptions } from './core/codec'
 export type { CodecKind, CodecOptions, TableSchema } from './core/kinds'
@@ -35,6 +37,8 @@ export type { CodecKind, CodecOptions, TableSchema } from './core/kinds'
 // The contract types (docs/v3/concepts/data-table.md section 4).
 export type {
   BulkTarget,
+  ColumnIdOf,
+  ColumnKeysOf,
   DataTableInstance,
   DataTableProps,
   DateRangeLike,
@@ -44,6 +48,7 @@ export type {
   Mode,
   PageFilter,
   PageFilters,
+  RowState,
   Scrollport,
   Selection,
   StateHandle,

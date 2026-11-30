@@ -10,6 +10,7 @@ import type { Action } from '../../core/action'
 import type { BulkTarget, UseDataTable } from '../contract'
 import { col } from '../core/kinds'
 import { DataTable } from './data-table'
+import { TableToolbar } from './toolbar'
 import { useDataTable } from '../use-data-table'
 
 afterEach(cleanup)
@@ -111,5 +112,64 @@ describe('BulkBar', () => {
     const selection = run.mock.calls[0]?.[0]?.selection as { kind: string; count: number }
     expect(selection.kind).toBe('all-matching')
     expect(selection.count).toBe(120)
+  })
+})
+
+type Ledger = { id: string; payee: string; amount: number }
+const LEDGER: Ledger[] = [
+  { id: 'a', payee: 'Rent', amount: 10 },
+  { id: 'b', payee: 'Bakery', amount: 20 },
+  { id: 'c', payee: 'Gym', amount: 30 },
+]
+
+function Ledgered({
+  toolbar,
+  bulk,
+}: {
+  toolbar?: boolean
+  bulk: Action<BulkTarget<Ledger>>[]
+}): ReactElement {
+  const c = col<Ledger>()
+  const t = useDataTable<Ledger>({
+    id: 'ledger',
+    label: 'Ledger',
+    columns: [c.entity('payee'), c.money('amount', { currency: 'EUR', footer: 'sum' })],
+    data: LEDGER,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    selection: { bulk },
+  } as UseDataTable<Ledger>)
+  return (
+    <>
+      {toolbar === true && <TableToolbar table={t} />}
+      <DataTable table={t} />
+    </>
+  )
+}
+
+describe('BulkBar with a TableToolbar', () => {
+  test('the bar takes the toolbar row: one bar inside it, the search gone until Clear', () => {
+    render(<Ledgered toolbar bulk={[{ id: 'x', label: 'Archive', run: mock(() => undefined) }]} />)
+    expect(screen.getByRole('searchbox')).toBeTruthy()
+
+    fireEvent.click(tick(0))
+    const bars = document.querySelectorAll('[data-slot="table-bulk"]')
+    expect(bars.length).toBe(1)
+    const toolbar = document.querySelector<HTMLElement>('[data-slot="table-toolbar"]')
+    expect(toolbar?.contains(bars[0] as Node)).toBe(true)
+    expect(screen.queryByRole('searchbox')).toBeNull()
+
+    fireEvent.click(within(bar() as HTMLElement).getByRole('button', { name: 'Clear selection' }))
+    expect(bar()).toBeNull()
+    expect(screen.getByRole('searchbox')).toBeTruthy()
+  })
+
+  test('the aggregate of the first footed visible column sums the ticked rows', () => {
+    render(<Ledgered bulk={[]} />)
+    fireEvent.click(tick(0))
+    fireEvent.click(tick(2))
+    const total = within(bar() as HTMLElement).getByText(/^Amount \(EUR\):/)
+    expect(total.className).toContain('tabular-nums')
+    expect(total.textContent).toBe('Amount (EUR): 40.00')
   })
 })
