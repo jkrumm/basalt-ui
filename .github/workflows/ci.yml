@@ -255,6 +255,12 @@ jobs:
         working-directory: apps/marketing
         run: ./node_modules/.bin/basalt-ui sync && git diff --exit-code -- . && ./node_modules/.bin/basalt-ui doctor
 
+      # The dogfood of the lint: every class rule, the stylelint preset and the name check over the site.
+      - name: basalt-ui lint on apps/marketing
+        if: matrix.kind == 'site'
+        working-directory: apps/marketing
+        run: bun run lint
+
       - name: Site budgets (apps/marketing/site-budgets.json)
         if: matrix.kind == 'site'
         run: bun apps/marketing/scripts/measure.ts --check --browser
