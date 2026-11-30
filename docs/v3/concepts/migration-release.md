@@ -344,7 +344,7 @@ F today: `docs/` 8.9 MB, 134 tracked non-v3 files; `docs/waves` 2.7 MB; `pkg/MIG
 | Derivative package | obsidian (peers on basalt-ui)                                    | `parts` plus published peer range                                                       | `--basalt-contract` pin; Tree in app code against 260 tests | Reader features                                                                                               | G2                                                                                                                                                                                     |
 | Employer           | epos                                                             | G6, after GA, on `latest`                                                               | `eject --adopt` of base-nova files; `./ai` catalog          | Two chart engines stay (not imported through basalt; `./charts` unused); navy brand is an open token question | Owner-started                                                                                                                                                                          |
 
-Consumer test contract comes along at every depth: `basalt-ui/testing` (`renderApp`, `settled`), `SLOTS`, `data-slot` selectors replace shutterflow's Mantine-keyed e2e (26 files) and argo's 152 `data-shot*` attributes.
+Consumer test contract comes along at every depth: `basalt-ui/testing` (`settled`, `installDomShims`), `SLOTS`, `data-slot` selectors replace shutterflow's Mantine-keyed e2e (26 files) and argo's 152 `data-shot*` attributes.
 
 ## 13. Proof
 
