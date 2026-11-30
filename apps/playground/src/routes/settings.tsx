@@ -24,7 +24,8 @@ import type { ReactElement } from 'react'
 import { useEffect } from 'react'
 import { z } from 'zod'
 import { INITIAL, Prefs, refuseNextSave, settingsTransport } from '../demo/settings-server'
-import { useUnsavedGuard } from '../recipes/form-guard'
+import { useUnsavedGuard } from 'basalt-ui/router'
+import { LeaveConfirm } from 'basalt-ui/ui/leave-confirm'
 
 const SECTIONS = ['profile', 'preferences', 'notifications', 'workspace'] as const
 type SectionId = (typeof SECTIONS)[number]
@@ -142,13 +143,16 @@ function PreferencesPane(): ReactElement {
           description="Row height in lists and tables."
           control={prefs.field('density')}
         >
-          <Select
-            aria-label="Density"
-            options={[
-              { value: 'comfortable', label: 'Comfortable' },
-              { value: 'compact', label: 'Compact' },
-            ]}
-          />
+          {(bind) => (
+            <Select
+              {...bind}
+              aria-label="Density"
+              options={[
+                { value: 'comfortable', label: 'Comfortable' },
+                { value: 'compact', label: 'Compact' },
+              ]}
+            />
+          )}
         </FormField>
         <FormField
           id="row-language"
@@ -156,13 +160,16 @@ function PreferencesPane(): ReactElement {
           description="Menus, dates and numbers."
           control={prefs.field('language')}
         >
-          <Select
-            aria-label="Language"
-            options={[
-              { value: 'en', label: 'English' },
-              { value: 'de', label: 'Deutsch' },
-            ]}
-          />
+          {(bind) => (
+            <Select
+              {...bind}
+              aria-label="Language"
+              options={[
+                { value: 'en', label: 'English' },
+                { value: 'de', label: 'Deutsch' },
+              ]}
+            />
+          )}
         </FormField>
         <FormField
           id="row-motion"
@@ -170,7 +177,7 @@ function PreferencesPane(): ReactElement {
           description="Fades replace slides and zooms."
           control={prefs.field('motion')}
         >
-          <Switch />
+          {(bind) => <Switch {...bind} />}
         </FormField>
         <FormField
           id="row-digest"
@@ -178,7 +185,7 @@ function PreferencesPane(): ReactElement {
           description="One email on Monday."
           control={prefs.field('digest')}
         >
-          <Switch />
+          {(bind) => <Switch {...bind} />}
         </FormField>
       </FormSection>
     </div>
@@ -206,10 +213,10 @@ function NotificationsPane(): ReactElement {
           defaultOpen
         >
           <FormField label="Deploy succeeded" control={prefs.field('deployOk')}>
-            <Switch />
+            {(bind) => <Switch {...bind} />}
           </FormField>
           <FormField label="Deploy failed" control={prefs.field('deployFailed')}>
-            <Switch />
+            {(bind) => <Switch {...bind} />}
           </FormField>
         </FormGroupRow>
         <FormGroupRow
@@ -219,10 +226,10 @@ function NotificationsPane(): ReactElement {
           summary={on(mentions, comments)}
         >
           <FormField label="Mentions" control={prefs.field('mentions')}>
-            <Switch />
+            {(bind) => <Switch {...bind} />}
           </FormField>
           <FormField label="Comments on your runs" control={prefs.field('comments')}>
-            <Switch />
+            {(bind) => <Switch {...bind} />}
           </FormField>
         </FormGroupRow>
       </FormSection>
@@ -265,14 +272,16 @@ function ProfilePane({ edited }: { edited: boolean }): ReactElement {
                   description="How you appear in lists."
                   required
                 >
-                  <Input autoComplete="name" />
+                  {(bind) => <Input {...bind} autoComplete="name" />}
                 </f.FormField>
               )}
             </form.AppField>
             <form.AppField name="email">
               {(f) => (
                 <f.FormField id="row-email" label="Email" description="Where receipts go." required>
-                  <Input type="email" autoComplete="email" inputMode="email" />
+                  {(bind) => (
+                    <Input {...bind} type="email" autoComplete="email" inputMode="email" />
+                  )}
                 </f.FormField>
               )}
             </form.AppField>
@@ -284,7 +293,7 @@ function ProfilePane({ edited }: { edited: boolean }): ReactElement {
                   description="Up to 160 characters."
                   layout="stack"
                 >
-                  <Textarea rows={3} autoComplete="off" />
+                  {(bind) => <Textarea {...bind} rows={3} autoComplete="off" />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -298,7 +307,7 @@ function ProfilePane({ edited }: { edited: boolean }): ReactElement {
           />
         </div>
       </form.Form>
-      {guard}
+      <LeaveConfirm guard={guard} />
     </form.AppForm>
   )
 }
@@ -330,7 +339,7 @@ function WorkspacePane(): ReactElement {
             description="Members sign in through SAML only."
             control={prefs.field('sso')}
           >
-            <Switch />
+            {(bind) => <Switch {...bind} />}
           </FormField>
         </FormSection>
       </div>

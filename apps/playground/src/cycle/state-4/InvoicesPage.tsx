@@ -227,7 +227,7 @@ function EditInvoiceForm({ invoice }: { invoice: Invoice }): ReactElement {
         <form.Field name="status">
           {(f) => (
             <FormField label="Status" field={f}>
-              <Select aria-label="Status" options={STATUS_OPTIONS} />
+              {(bind) => <Select {...bind} aria-label="Status" options={STATUS_OPTIONS} />}
             </FormField>
           )}
         </form.Field>
@@ -235,14 +235,14 @@ function EditInvoiceForm({ invoice }: { invoice: Invoice }): ReactElement {
           <form.Field name="reference">
             {(f) => (
               <FormField label="Payment reference" description="Needed once paid." field={f}>
-                <Input autoComplete="off" />
+                {(bind) => <Input {...bind} autoComplete="off" />}
               </FormField>
             )}
           </form.Field>
           <form.Field name="disputed">
             {(f) => (
               <FormField label="Disputed by the customer" field={f}>
-                <Switch />
+                {(bind) => <Switch {...bind} />}
               </FormField>
             )}
           </form.Field>
@@ -250,7 +250,7 @@ function EditInvoiceForm({ invoice }: { invoice: Invoice }): ReactElement {
         <form.Field name="note">
           {(f) => (
             <FormField label="Internal note" field={f}>
-              <Textarea rows={4} />
+              {(bind) => <Textarea {...bind} rows={4} />}
             </FormField>
           )}
         </form.Field>

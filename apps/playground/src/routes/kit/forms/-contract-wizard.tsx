@@ -116,14 +116,14 @@ export function ContractWizard(): ReactElement {
           <form.AppField name="customer" validators={{ onDynamic: Values.shape.customer }}>
             {(f) => (
               <f.FormField label="Customer" required>
-                <Input autoComplete="organization" />
+                {(bind) => <Input {...bind} autoComplete="organization" />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="title" validators={{ onDynamic: Values.shape.title }}>
             {(f) => (
               <f.FormField label="Title" required>
-                <Input autoComplete="off" />
+                {(bind) => <Input {...bind} autoComplete="off" />}
               </f.FormField>
             )}
           </form.AppField>
@@ -144,14 +144,14 @@ export function ContractWizard(): ReactElement {
           <form.AppField name="plan">
             {(f) => (
               <f.FormField label="Plan">
-                <RadioGroup options={PLANS} />
+                {(bind) => <RadioGroup {...bind} options={PLANS} />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="seats" validators={{ onDynamic: Values.shape.seats }}>
             {(f) => (
               <f.FormField label="Seats" required>
-                <NumberField min={1} max={500} />
+                {(bind) => <NumberField {...bind} min={1} max={500} />}
               </f.FormField>
             )}
           </form.AppField>
@@ -172,7 +172,7 @@ export function ContractWizard(): ReactElement {
           <form.AppField name="cycle">
             {(f) => (
               <f.FormField label="Billing cycle">
-                <Segmented aria-label="Billing cycle" options={CYCLES} />
+                {(bind) => <Segmented {...bind} aria-label="Billing cycle" options={CYCLES} />}
               </f.FormField>
             )}
           </form.AppField>
@@ -182,7 +182,7 @@ export function ContractWizard(): ReactElement {
                 label="Renew automatically"
                 description="Renews at the end of each term."
               >
-                <Switch />
+                {(bind) => <Switch {...bind} />}
               </f.FormField>
             )}
           </form.AppField>
@@ -203,14 +203,14 @@ export function ContractWizard(): ReactElement {
           <form.AppField name="signer" validators={{ onDynamic: Values.shape.signer }}>
             {(f) => (
               <f.FormField label="Signer" required>
-                <Input autoComplete="name" />
+                {(bind) => <Input {...bind} autoComplete="name" />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="email" validators={{ onDynamic: Values.shape.email }}>
             {(f) => (
               <f.FormField label="Email" required>
-                <Input type="email" autoComplete="email" inputMode="email" />
+                {(bind) => <Input {...bind} type="email" autoComplete="email" inputMode="email" />}
               </f.FormField>
             )}
           </form.AppField>

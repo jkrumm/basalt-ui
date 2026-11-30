@@ -40,7 +40,7 @@ export function ProfilePane(): ReactElement {
             <form.AppField name="timezone">
               {(f) => (
                 <f.FormField id="row-timezone" label="Time zone">
-                  <Select aria-label="Time zone" options={TIMEZONES} />
+                  {(bind) => <Select {...bind} aria-label="Time zone" options={TIMEZONES} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -51,7 +51,7 @@ export function ProfilePane(): ReactElement {
                   label="Weeks start on Monday"
                   description="Calendars and weekly totals begin on Monday."
                 >
-                  <Checkbox />
+                  {(bind) => <Checkbox {...bind} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -80,7 +80,7 @@ export function NotificationsPane(): ReactElement {
                   label="Low stock"
                   description="A part falls below its reorder point."
                 >
-                  <Checkbox />
+                  {(bind) => <Checkbox {...bind} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -91,7 +91,7 @@ export function NotificationsPane(): ReactElement {
                   label="Late delivery"
                   description="An order misses its promised date."
                 >
-                  <Checkbox />
+                  {(bind) => <Checkbox {...bind} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -102,7 +102,7 @@ export function NotificationsPane(): ReactElement {
                   label="Weekly digest"
                   description="One summary each Monday morning."
                 >
-                  <Checkbox />
+                  {(bind) => <Checkbox {...bind} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -130,7 +130,7 @@ export function BillingPane(): ReactElement {
             <form.AppField name="plan">
               {(f) => (
                 <f.FormField id="row-plan" label="Plan">
-                  <Select aria-label="Plan" options={PLANS} />
+                  {(bind) => <Select {...bind} aria-label="Plan" options={PLANS} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -141,7 +141,7 @@ export function BillingPane(): ReactElement {
                   label="Invoices by email"
                   description="Each invoice goes to the billing contact."
                 >
-                  <Checkbox />
+                  {(bind) => <Checkbox {...bind} />}
                 </f.FormField>
               )}
             </form.AppField>

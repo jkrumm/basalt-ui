@@ -20,7 +20,8 @@ import { Slider } from 'basalt-ui/ui/slider'
 import { Textarea } from 'basalt-ui/ui/textarea'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
-import { useUnsavedGuard } from '../../../recipes/form-guard'
+import { useUnsavedGuard } from 'basalt-ui/router'
+import { LeaveConfirm } from 'basalt-ui/ui/leave-confirm'
 import {
   ENVIRONMENTS,
   EVENTS,
@@ -83,7 +84,7 @@ const PARALLEL = z.number('Enter a number.').int().min(1, 'At least 1.').max(10,
 /**
  * A long settings form: four `FormSection`s of settings rows, one TanStack form across them and one
  * sticky save footer that says when something is unsaved.
- * Leaving with unsaved changes asks first (`useUnsavedGuard`, the playground's form-guard recipe).
+ * Leaving with unsaved changes asks first (`useUnsavedGuard` from `basalt-ui/router`).
  */
 export function SettingsForm(): ReactElement {
   const form = useAppForm({
@@ -111,14 +112,14 @@ export function SettingsForm(): ReactElement {
                   description="Shown in the header and in emails."
                   required
                 >
-                  <Input autoComplete="organization" />
+                  {(bind) => <Input {...bind} autoComplete="organization" />}
                 </f.FormField>
               )}
             </form.AppField>
             <form.AppField name="slug" validators={{ onDynamic: SLUG }}>
               {(f) => (
                 <f.FormField label="URL slug" description="example.com/acme" required>
-                  <Input autoComplete="off" spellCheck={false} />
+                  {(bind) => <Input {...bind} autoComplete="off" spellCheck={false} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -128,30 +129,34 @@ export function SettingsForm(): ReactElement {
                   label="Logo"
                   description="Square, shown in the header and on invoices."
                 >
-                  <FileUpload accept="image/png,image/svg+xml" maxSize={1_048_576} />
+                  {(bind) => (
+                    <FileUpload {...bind} accept="image/png,image/svg+xml" maxSize={1_048_576} />
+                  )}
                 </f.FormField>
               )}
             </form.AppField>
             <form.AppField name="about">
               {(f) => (
                 <f.FormField label="Description" description="Shown to new members.">
-                  <Textarea rows={3} autoComplete="off" />
+                  {(bind) => <Textarea {...bind} rows={3} autoComplete="off" />}
                 </f.FormField>
               )}
             </form.AppField>
             <form.AppField name="zone">
               {(f) => (
                 <f.FormField label="Time zone" description="Schedules and digests run in it.">
-                  <Combobox items={TIME_ZONES}>
-                    <ComboboxInput aria-label="Time zone" placeholder="Search zones" />
-                    <ComboboxContent empty="No zone matches.">
-                      {(zone: string) => (
-                        <ComboboxItem key={zone} value={zone}>
-                          {zone}
-                        </ComboboxItem>
-                      )}
-                    </ComboboxContent>
-                  </Combobox>
+                  {(bind) => (
+                    <Combobox {...bind} items={TIME_ZONES}>
+                      <ComboboxInput aria-label="Time zone" placeholder="Search zones" />
+                      <ComboboxContent empty="No zone matches.">
+                        {(zone: string) => (
+                          <ComboboxItem key={zone} value={zone}>
+                            {zone}
+                          </ComboboxItem>
+                        )}
+                      </ComboboxContent>
+                    </Combobox>
+                  )}
                 </f.FormField>
               )}
             </form.AppField>
@@ -161,7 +166,9 @@ export function SettingsForm(): ReactElement {
                   label="Default environment"
                   description="Where a new service deploys first."
                 >
-                  <Select aria-label="Default environment" options={ENVIRONMENTS} />
+                  {(bind) => (
+                    <Select {...bind} aria-label="Default environment" options={ENVIRONMENTS} />
+                  )}
                 </f.FormField>
               )}
             </form.AppField>
@@ -173,7 +180,7 @@ export function SettingsForm(): ReactElement {
                   label="Deploy main on push"
                   description="A checkbox, not a switch: it applies when the form is saved."
                 >
-                  <Checkbox />
+                  {(bind) => <Checkbox {...bind} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -183,7 +190,7 @@ export function SettingsForm(): ReactElement {
                   label="Rollout"
                   description="How a deploy replaces the running version."
                 >
-                  <RadioGroup options={STRATEGIES} />
+                  {(bind) => <RadioGroup {...bind} options={STRATEGIES} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -193,13 +200,16 @@ export function SettingsForm(): ReactElement {
                   <form.AppField name="canary">
                     {(f) => (
                       <f.FormField label="Canary share" description="Of traffic, before the rest.">
-                        <Slider
-                          min={1}
-                          max={50}
-                          step={1}
-                          showValue
-                          format={{ style: 'unit', unit: 'percent' }}
-                        />
+                        {(bind) => (
+                          <Slider
+                            {...bind}
+                            min={1}
+                            max={50}
+                            step={1}
+                            showValue
+                            format={{ style: 'unit', unit: 'percent' }}
+                          />
+                        )}
                       </f.FormField>
                     )}
                   </form.AppField>
@@ -213,7 +223,7 @@ export function SettingsForm(): ReactElement {
                   description="Services that roll out at once."
                   required
                 >
-                  <NumberField min={1} max={10} />
+                  {(bind) => <NumberField {...bind} min={1} max={10} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -223,7 +233,7 @@ export function SettingsForm(): ReactElement {
                   label="Instance size"
                   description="For new services; each can override it."
                 >
-                  <Segmented options={SIZES} />
+                  {(bind) => <Segmented {...bind} options={SIZES} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -232,7 +242,7 @@ export function SettingsForm(): ReactElement {
             <form.AppField name="events">
               {(f) => (
                 <f.FormField label="Notify when" description="Sent to the alert address.">
-                  <CheckboxGroup options={EVENTS} />
+                  {(bind) => <CheckboxGroup {...bind} options={EVENTS} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -243,27 +253,34 @@ export function SettingsForm(): ReactElement {
                   description="A team list, not a person."
                   required
                 >
-                  <Input type="email" autoComplete="email" />
+                  {(bind) => <Input {...bind} type="email" autoComplete="email" />}
                 </f.FormField>
               )}
             </form.AppField>
             <form.AppField name="languages">
               {(f) => (
                 <f.FormField label="Digest languages" description="One digest per language.">
-                  <Combobox multiple items={LANGUAGE_CODES} itemToStringLabel={languageLabel}>
-                    <ComboboxChips
-                      aria-label="Digest languages"
-                      placeholder="Add a language"
-                      itemToLabel={languageLabel}
-                    />
-                    <ComboboxContent empty="No language matches.">
-                      {(code: string) => (
-                        <ComboboxItem key={code} value={code}>
-                          {languageLabel(code)}
-                        </ComboboxItem>
-                      )}
-                    </ComboboxContent>
-                  </Combobox>
+                  {(bind) => (
+                    <Combobox
+                      {...bind}
+                      multiple
+                      items={LANGUAGE_CODES}
+                      itemToStringLabel={languageLabel}
+                    >
+                      <ComboboxChips
+                        aria-label="Digest languages"
+                        placeholder="Add a language"
+                        itemToLabel={languageLabel}
+                      />
+                      <ComboboxContent empty="No language matches.">
+                        {(code: string) => (
+                          <ComboboxItem key={code} value={code}>
+                            {languageLabel(code)}
+                          </ComboboxItem>
+                        )}
+                      </ComboboxContent>
+                    </Combobox>
+                  )}
                 </f.FormField>
               )}
             </form.AppField>
@@ -272,14 +289,14 @@ export function SettingsForm(): ReactElement {
             <form.AppField name="freeze">
               {(f) => (
                 <f.FormField label="Deploy freeze" description="No deploys start in this span.">
-                  <DateRangePicker aria-label="Deploy freeze" />
+                  {(bind) => <DateRangePicker {...bind} aria-label="Deploy freeze" />}
                 </f.FormField>
               )}
             </form.AppField>
             <form.AppField name="review">
               {(f) => (
                 <f.FormField label="Next review" description="The owners get a reminder that day.">
-                  <DatePicker aria-label="Next review" />
+                  {(bind) => <DatePicker {...bind} aria-label="Next review" />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -298,7 +315,7 @@ export function SettingsForm(): ReactElement {
           />
         </div>
       </form.Form>
-      {guard}
+      <LeaveConfirm guard={guard} />
     </form.AppForm>
   )
 }

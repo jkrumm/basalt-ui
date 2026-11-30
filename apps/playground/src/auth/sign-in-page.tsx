@@ -40,14 +40,16 @@ function SignInForm({ onForgot }: { onForgot: () => void }): ReactElement {
         <form.AppField name="username" validators={{ onDynamic: USERNAME }}>
           {(f) => (
             <f.FormField label="Username" required>
-              <Input autoComplete="username" autoCapitalize="none" spellCheck={false} />
+              {(bind) => (
+                <Input {...bind} autoComplete="username" autoCapitalize="none" spellCheck={false} />
+              )}
             </f.FormField>
           )}
         </form.AppField>
         <form.AppField name="password" validators={{ onDynamic: PASSWORD }}>
           {(f) => (
             <f.FormField label="Password" required>
-              <PasswordInput autoComplete="current-password" />
+              {(bind) => <PasswordInput {...bind} autoComplete="current-password" />}
             </f.FormField>
           )}
         </form.AppField>
@@ -84,7 +86,15 @@ function ForgotForm({
               description="We send a link that sets a new password."
               required
             >
-              <Input type="email" inputMode="email" autoComplete="email" spellCheck={false} />
+              {(bind) => (
+                <Input
+                  {...bind}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  spellCheck={false}
+                />
+              )}
             </f.FormField>
           )}
         </form.AppField>

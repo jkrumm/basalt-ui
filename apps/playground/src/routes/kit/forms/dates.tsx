@@ -22,14 +22,14 @@ function Days(): ReactElement {
         description="DatePicker: one calendar day, no zone."
         field={launch}
       >
-        <DatePicker aria-label="Launch day" />
+        {(bind) => <DatePicker {...bind} aria-label="Launch day" />}
       </FormField>
       <FormField
         label="Deploy freeze"
         description="DateRangePicker: reported once both ends are picked."
         field={freeze}
       >
-        <DateRangePicker aria-label="Deploy freeze" />
+        {(bind) => <DateRangePicker {...bind} aria-label="Deploy freeze" />}
       </FormField>
     </Pair>
   )
@@ -41,17 +41,29 @@ function Scales(): ReactElement {
   return (
     <Pair>
       <FormField label="CPU alert at" description="Approximate is fine; 5% steps." field={cpu}>
-        <Slider min={0} max={100} step={5} showValue format={{ style: 'unit', unit: 'percent' }} />
+        {(bind) => (
+          <Slider
+            {...bind}
+            min={0}
+            max={100}
+            step={5}
+            showValue
+            format={{ style: 'unit', unit: 'percent' }}
+          />
+        )}
       </FormField>
       <FormField label="Latency band (ms)" description="Two thumbs, each named." field={latency}>
-        <Slider
-          min={0}
-          max={1000}
-          step={20}
-          showValue
-          thumbLabels={['Lowest latency', 'Highest latency']}
-          format={{ style: 'unit', unit: 'millisecond' }}
-        />
+        {(bind) => (
+          <Slider
+            {...bind}
+            min={0}
+            max={1000}
+            step={20}
+            showValue
+            thumbLabels={['Lowest latency', 'Highest latency']}
+            format={{ style: 'unit', unit: 'millisecond' }}
+          />
+        )}
       </FormField>
     </Pair>
   )
@@ -65,20 +77,32 @@ function Numbers(): ReactElement {
   return (
     <Pair>
       <FormField label="Replicas" description="A plain integer, from 1 to 20." field={replicas}>
-        <NumberField min={1} max={20} />
+        {(bind) => <NumberField {...bind} min={1} max={20} />}
       </FormField>
       <FormField label="Headroom" description="Steps by 0.5." field={headroom}>
-        <NumberField min={0} max={10} step={0.5} format={{ maximumFractionDigits: 1 }} />
+        {(bind) => (
+          <NumberField
+            {...bind}
+            min={0}
+            max={10}
+            step={0.5}
+            format={{ maximumFractionDigits: 1 }}
+          />
+        )}
       </FormField>
       <FormField label="Price per month" description="Euro, two decimals." field={price}>
-        <NumberField min={0} format={{ style: 'currency', currency: 'EUR' }} />
+        {(bind) => (
+          <NumberField {...bind} min={0} format={{ style: 'currency', currency: 'EUR' }} />
+        )}
       </FormField>
       <FormField
         label="Error budget"
         description="A percent of requests; steps by 1%."
         field={errorBudget}
       >
-        <NumberField min={0} max={1} step={0.01} format={{ style: 'percent' }} />
+        {(bind) => (
+          <NumberField {...bind} min={0} max={1} step={0.01} format={{ style: 'percent' }} />
+        )}
       </FormField>
     </Pair>
   )

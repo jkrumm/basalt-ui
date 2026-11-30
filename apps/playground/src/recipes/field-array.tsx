@@ -20,16 +20,12 @@ export function LinesForm({ onSave }: { onSave: (lines: ReturnType<typeof blank>
           {lines.state.value.map((line, i) => (
             <FormRow key={line.id} legend={`Line ${i + 1}`}>
               <form.AppField name={`lines[${i}].item`}>
-                {(f) => (
-                  <f.FormField label="Item">
-                    <Input />
-                  </f.FormField>
-                )}
+                {(f) => <f.FormField label="Item">{(bind) => <Input {...bind} />}</f.FormField>}
               </form.AppField>
               <form.AppField name={`lines[${i}].qty`}>
                 {(f) => (
                   <f.FormField label="Quantity">
-                    <NumberField min={1} />
+                    {(bind) => <NumberField {...bind} min={1} />}
                   </f.FormField>
                 )}
               </form.AppField>

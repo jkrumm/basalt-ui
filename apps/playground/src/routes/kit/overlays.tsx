@@ -39,7 +39,7 @@ function StageField(): ReactElement {
   const field = useSpecimen<string | null>('build')
   return (
     <FormField label="Stage" field={field}>
-      <Select aria-label="Stage" options={STAGES} />
+      {(bind) => <Select {...bind} aria-label="Stage" options={STAGES} />}
     </FormField>
   )
 }
@@ -48,7 +48,15 @@ function OwnerField(): ReactElement {
   const field = useSpecimen<string | null>(null)
   return (
     <FormField label="Owner" field={field}>
-      <Select aria-label="Owner" options={OWNERS} searchable placeholder="Pick an owner" />
+      {(bind) => (
+        <Select
+          {...bind}
+          aria-label="Owner"
+          options={OWNERS}
+          searchable
+          placeholder="Pick an owner"
+        />
+      )}
     </FormField>
   )
 }
@@ -57,7 +65,9 @@ function AssigneeField(): ReactElement {
   const field = useSpecimen<string | null>(null)
   return (
     <FormField label="Assignee" field={field}>
-      <Combobox aria-label="Assignee" options={OWNERS} placeholder="Search people" />
+      {(bind) => (
+        <Combobox {...bind} aria-label="Assignee" options={OWNERS} placeholder="Search people" />
+      )}
     </FormField>
   )
 }
@@ -66,7 +76,7 @@ function StatusField(): ReactElement {
   const field = useSpecimen<string | null>(null)
   return (
     <FormField label="Status" field={field}>
-      <Select aria-label="Status" options={STAGES} placeholder="Status" />
+      {(bind) => <Select {...bind} aria-label="Status" options={STAGES} placeholder="Status" />}
     </FormField>
   )
 }

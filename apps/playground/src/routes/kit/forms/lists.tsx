@@ -127,51 +127,63 @@ function Lists({ open }: { open: OpenList | undefined }): ReactElement {
         description="Select with groups, a hint per option and a search field."
         field={region}
       >
-        <Select
-          aria-label="Region"
-          options={REGIONS}
-          searchable
-          placeholder="Choose a region"
-          defaultOpen={open === 'region'}
-        />
+        {(bind) => (
+          <Select
+            {...bind}
+            aria-label="Region"
+            options={REGIONS}
+            searchable
+            placeholder="Choose a region"
+            defaultOpen={open === 'region'}
+          />
+        )}
       </FormField>
       <FormField
         label="Owner"
         description="Grouped faces; a name that is not listed can be added."
         field={owner}
       >
-        <Combobox
-          aria-label="Owner"
-          options={OWNERS}
-          placeholder="Search people and agents"
-          onCreate={(text) => text.trim().toLowerCase()}
-          defaultOpen={open === 'owner'}
-        />
+        {(bind) => (
+          <Combobox
+            {...bind}
+            aria-label="Owner"
+            options={OWNERS}
+            placeholder="Search people and agents"
+            onCreate={(text) => text.trim().toLowerCase()}
+            defaultOpen={open === 'owner'}
+          />
+        )}
       </FormField>
       <FormField
         label="Repository"
         description="Loaded per query; a slow answer never replaces a newer one."
         field={repo}
       >
-        <Combobox
-          aria-label="Repository"
-          options={searchRepos}
-          placeholder="Search repositories"
-          defaultOpen={open === 'repository'}
-        />
+        {(bind) => (
+          <Combobox
+            {...bind}
+            aria-label="Repository"
+            options={searchRepos}
+            placeholder="Search repositories"
+            defaultOpen={open === 'repository'}
+          />
+        )}
       </FormField>
       <FormField
         label="Part"
         description="Ten thousand options; only the rows in view mount."
         field={part}
       >
-        <Combobox
-          aria-label="Part"
-          options={PARTS}
-          virtual={VirtualList}
-          placeholder="Search parts"
-          defaultOpen={open === 'part'}
-        />
+        {(bind) => (
+          <Combobox
+            {...bind}
+            aria-label="Part"
+            options={PARTS}
+            virtual={VirtualList}
+            placeholder="Search parts"
+            defaultOpen={open === 'part'}
+          />
+        )}
       </FormField>
     </div>
   )

@@ -74,28 +74,35 @@ function OneOfFew(): ReactElement {
         description="Select: fewer than ten known values."
         field={environment}
       >
-        <Select aria-label="Environment" options={ENVIRONMENTS} placeholder="Choose one" />
+        {(bind) => (
+          <Select
+            {...bind}
+            aria-label="Environment"
+            options={ENVIRONMENTS}
+            placeholder="Choose one"
+          />
+        )}
       </FormField>
       <FormField
         label="Instance size"
         description="Segmented: two to five short options."
         field={size}
       >
-        <Segmented aria-label="Instance size" options={SIZES} />
+        {(bind) => <Segmented {...bind} aria-label="Instance size" options={SIZES} />}
       </FormField>
       <FormField
         label="Rollout"
         description="RadioGroup: a few options seen at once, each with its hint."
         field={strategy}
       >
-        <RadioGroup aria-label="Rollout" options={STRATEGIES} />
+        {(bind) => <RadioGroup {...bind} aria-label="Rollout" options={STRATEGIES} />}
       </FormField>
       <FormField
         label="Alert channel"
         description="Select options with a description and an icon."
         field={channel}
       >
-        <Select aria-label="Alert channel" options={CHANNELS} />
+        {(bind) => <Select {...bind} aria-label="Alert channel" options={CHANNELS} />}
       </FormField>
     </Pair>
   )
@@ -111,32 +118,36 @@ function Lookup(): ReactElement {
         description="Searchable: typing narrows the list."
         field={timeZone}
       >
-        <Combobox items={TIME_ZONES}>
-          <ComboboxInput aria-label="Time zone" placeholder="Search zones" />
-          <ComboboxContent empty="No zone matches.">
-            {(zone: string) => (
-              <ComboboxItem key={zone} value={zone}>
-                {zone}
-              </ComboboxItem>
-            )}
-          </ComboboxContent>
-        </Combobox>
+        {(bind) => (
+          <Combobox {...bind} items={TIME_ZONES}>
+            <ComboboxInput aria-label="Time zone" placeholder="Search zones" />
+            <ComboboxContent empty="No zone matches.">
+              {(zone: string) => (
+                <ComboboxItem key={zone} value={zone}>
+                  {zone}
+                </ComboboxItem>
+              )}
+            </ComboboxContent>
+          </Combobox>
+        )}
       </FormField>
       <FormField
         label="Base image"
         description="Suggestions as you type; a typed image that is not listed is kept."
         field={image}
       >
-        <Autocomplete items={BASE_IMAGES}>
-          <AutocompleteInput aria-label="Base image" placeholder="node:22-alpine" />
-          <AutocompleteContent empty="No suggestion; the typed image is kept.">
-            {(base: string) => (
-              <AutocompleteItem key={base} value={base}>
-                {base}
-              </AutocompleteItem>
-            )}
-          </AutocompleteContent>
-        </Autocomplete>
+        {(bind) => (
+          <Autocomplete {...bind} items={BASE_IMAGES}>
+            <AutocompleteInput aria-label="Base image" placeholder="node:22-alpine" />
+            <AutocompleteContent empty="No suggestion; the typed image is kept.">
+              {(base: string) => (
+                <AutocompleteItem key={base} value={base}>
+                  {base}
+                </AutocompleteItem>
+              )}
+            </AutocompleteContent>
+          </Autocomplete>
+        )}
       </FormField>
     </Pair>
   )
@@ -152,23 +163,30 @@ function PickSeveral(): ReactElement {
         description="CheckboxGroup: independent choices."
         field={events}
       >
-        <CheckboxGroup aria-label="Notify me when" options={EVENTS} />
+        {(bind) => <CheckboxGroup {...bind} aria-label="Notify me when" options={EVENTS} />}
       </FormField>
       <FormField
         label="Labels"
         description="Pick one, or type a new one to create it."
         field={labels}
       >
-        <Combobox multiple items={LABELS} onCreate={(text) => text.trim().toLowerCase()}>
-          <ComboboxChips aria-label="Labels" placeholder="Add a label" />
-          <ComboboxContent empty="No label matches.">
-            {(label: string) => (
-              <ComboboxItem key={label} value={label}>
-                {label}
-              </ComboboxItem>
-            )}
-          </ComboboxContent>
-        </Combobox>
+        {(bind) => (
+          <Combobox
+            {...bind}
+            multiple
+            items={LABELS}
+            onCreate={(text) => text.trim().toLowerCase()}
+          >
+            <ComboboxChips aria-label="Labels" placeholder="Add a label" />
+            <ComboboxContent empty="No label matches.">
+              {(label: string) => (
+                <ComboboxItem key={label} value={label}>
+                  {label}
+                </ComboboxItem>
+              )}
+            </ComboboxContent>
+          </Combobox>
+        )}
       </FormField>
     </Pair>
   )
@@ -206,37 +224,49 @@ function Cards(): ReactElement {
   return (
     <Pair>
       <FormField label="Plan" description="A line and a price under each name." field={plan}>
-        <RadioGroup variant="card" aria-label="Plan" options={PLANS} />
+        {(bind) => <RadioGroup {...bind} variant="card" aria-label="Plan" options={PLANS} />}
       </FormField>
       <FormField
         label="Row density"
         description="A preview over the title, wrapping with the width."
         field={density}
       >
-        <RadioGroup variant="tile" aria-label="Row density" options={DENSITIES} />
+        {(bind) => (
+          <RadioGroup {...bind} variant="tile" aria-label="Row density" options={DENSITIES} />
+        )}
       </FormField>
       <FormField label="Notify by" description="Several at once." field={notify}>
-        <CheckboxGroup
-          variant="card"
-          aria-label="Notify by"
-          options={[
-            { value: 'email', label: 'Email', description: 'A daily digest' },
-            { value: 'push', label: 'Push', description: 'On your phone' },
-            {
-              value: 'sms',
-              label: 'SMS',
-              description: 'Not available on your plan',
-              disabled: true,
-            },
-          ]}
-        />
+        {(bind) => (
+          <CheckboxGroup
+            {...bind}
+            variant="card"
+            aria-label="Notify by"
+            options={[
+              { value: 'email', label: 'Email', description: 'A daily digest' },
+              { value: 'push', label: 'Push', description: 'On your phone' },
+              {
+                value: 'sms',
+                label: 'SMS',
+                description: 'Not available on your plan',
+                disabled: true,
+              },
+            ]}
+          />
+        )}
       </FormField>
       <FormField
         label="Plan, invalid"
         description="The error sits under the group."
         field={unpicked}
       >
-        <RadioGroup variant="card" aria-label="Plan, invalid" options={PLANS.slice(0, 2)} />
+        {(bind) => (
+          <RadioGroup
+            {...bind}
+            variant="card"
+            aria-label="Plan, invalid"
+            options={PLANS.slice(0, 2)}
+          />
+        )}
       </FormField>
     </Pair>
   )
@@ -267,21 +297,24 @@ function Matrix(): ReactElement {
         description="Owners always keep every right; Guests cannot reach the audit log."
         field={grants}
       >
-        <CheckboxMatrix
-          aria-label="Permissions"
-          rows={AREAS}
-          columns={ROLES}
-          rowsLabel="Area"
-          rowToggles
-          columnToggles
-          cellState={(row, column) =>
-            column.id === 'owner'
-              ? 'locked'
-              : row.id === 'audit' && column.id === 'guest'
-                ? 'disabled'
-                : undefined
-          }
-        />
+        {(bind) => (
+          <CheckboxMatrix
+            {...bind}
+            aria-label="Permissions"
+            rows={AREAS}
+            columns={ROLES}
+            rowsLabel="Area"
+            rowToggles
+            columnToggles
+            cellState={(row, column) =>
+              column.id === 'owner'
+                ? 'locked'
+                : row.id === 'audit' && column.id === 'guest'
+                  ? 'disabled'
+                  : undefined
+            }
+          />
+        )}
       </FormField>
     </div>
   )
@@ -308,19 +341,22 @@ function Color(): ReactElement {
         description="Named palette tokens, never a free color."
         field={stage}
       >
-        <SwatchPicker aria-label="Stage color" options={STAGE_COLORS} />
+        {(bind) => <SwatchPicker {...bind} aria-label="Stage color" options={STAGE_COLORS} />}
       </FormField>
       <FormField
         label="Label color"
         description="In a menu, for a field with little room."
         field={label}
       >
-        <SwatchPicker
-          aria-label="Label color"
-          display="menu"
-          options={STAGE_COLORS}
-          className="w-fit"
-        />
+        {(bind) => (
+          <SwatchPicker
+            {...bind}
+            aria-label="Label color"
+            display="menu"
+            options={STAGE_COLORS}
+            className="w-fit"
+          />
+        )}
       </FormField>
     </Pair>
   )
@@ -335,7 +371,7 @@ function InstantApply(): ReactElement {
         description="Applies as it flips; nothing to save."
         field={compact}
       >
-        <Switch />
+        {(bind) => <Switch {...bind} />}
       </FormField>
     </Pair>
   )

@@ -195,15 +195,16 @@ function Reliability({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error'
         { id: 'thresholds', label: 'Edit thresholds', run: () => undefined },
         { id: 'mute', label: 'Mute an SLO', run: () => undefined },
       ]}
-      tabs={frameTabs(store.field.status, {
-        label: 'SLO status',
-        counts: {
-          all: SLOS.length,
-          exhausted: countOf('exhausted'),
-          risk: countOf('risk'),
-          healthy: countOf('healthy'),
-        },
-      })}
+      tabs={frameTabs(
+        spec(store.field.status, 'SLO status', {
+          facets: [
+            { value: 'all', count: SLOS.length },
+            { value: 'exhausted', count: countOf('exhausted') },
+            { value: 'risk', count: countOf('risk') },
+            { value: 'healthy', count: countOf('healthy') },
+          ],
+        }),
+      )}
       toolbar={filterSlot([
         spec(store.widget.slos.q, 'Search', { as: 'search' }),
         spec(store.widget.slos.window, 'Window', { as: 'segmented' }),
@@ -540,10 +541,15 @@ function Quotas({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }): 
       <Inset>
         <CardTabs
           phase={regionPhase}
-          tabs={frameTabs(store.field.region, {
-            label: 'Region',
-            counts: { all: QUOTAS.length, eu: countIn('eu'), us: countIn('us') },
-          })}
+          tabs={frameTabs(
+            spec(store.field.region, 'Region', {
+              facets: [
+                { value: 'all', count: QUOTAS.length },
+                { value: 'eu', count: countIn('eu') },
+                { value: 'us', count: countIn('us') },
+              ],
+            }),
+          )}
         />
         <CardFigure
           phase={regionPhase}

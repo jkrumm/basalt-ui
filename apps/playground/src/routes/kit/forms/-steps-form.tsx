@@ -59,21 +59,23 @@ const Basics = withForm({
         <form.AppField name="name" validators={{ onDynamic: NAME }}>
           {(f) => (
             <f.FormField label="Environment name" description="Like qa or eu-preview." required>
-              <Input autoComplete="off" spellCheck={false} />
+              {(bind) => <Input {...bind} autoComplete="off" spellCheck={false} />}
             </f.FormField>
           )}
         </form.AppField>
         <form.AppField name="team">
           {(f) => (
             <f.FormField label="Owning team">
-              <Select aria-label="Owning team" options={TEAMS} />
+              {(bind) => <Select {...bind} aria-label="Owning team" options={TEAMS} />}
             </f.FormField>
           )}
         </form.AppField>
         <form.AppField name="base">
           {(f) => (
             <f.FormField label="Copy settings from">
-              <Select aria-label="Copy settings from" options={ENVIRONMENTS} />
+              {(bind) => (
+                <Select {...bind} aria-label="Copy settings from" options={ENVIRONMENTS} />
+              )}
             </f.FormField>
           )}
         </form.AppField>
@@ -91,14 +93,14 @@ const Schedule = withForm({
         <form.AppField name="window" validators={{ onDynamic: PICKED }}>
           {(f) => (
             <f.FormField label="First deploy window" required>
-              <DateRangePicker aria-label="First deploy window" />
+              {(bind) => <DateRangePicker {...bind} aria-label="First deploy window" />}
             </f.FormField>
           )}
         </form.AppField>
         <form.AppField name="strategy">
           {(f) => (
             <f.FormField label="Rollout">
-              <RadioGroup options={STRATEGIES} />
+              {(bind) => <RadioGroup {...bind} options={STRATEGIES} />}
             </f.FormField>
           )}
         </form.AppField>
@@ -132,7 +134,7 @@ const Review = withForm({
         <form.AppField name="confirm" validators={{ onDynamic: CONFIRM }}>
           {(f) => (
             <f.FormField label="Start the first deploy in its window">
-              <Checkbox />
+              {(bind) => <Checkbox {...bind} />}
             </f.FormField>
           )}
         </form.AppField>
