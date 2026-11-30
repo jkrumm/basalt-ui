@@ -2,8 +2,8 @@
  * What `lint --stats`, `sync --check` and `doctor` count, the one counter (guardrails section 9):
  * reasoned waivers (the `oxlint-` and `eslint-` spellings both), every seam use (`./seams`) and the
  * ejects. A directive counts once per rule it names, one that names none as `*`; a file-level one
- * in a `deepRender` file counts as the findings it suppresses: oxlint 1.93 has no switch to ignore
- * inline directives, so the directive is blanked in a sibling copy and the copy is re-linted.
+ * in a `deepRender` file records how many findings the directive suppresses: oxlint 1.93 has no
+ * switch to ignore inline directives, so the directive is blanked in a sibling copy and the copy is re-linted.
  */
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, extname, basename, join, resolve } from 'node:path'
@@ -117,12 +117,12 @@ function waiversOf(
     if (ids.length === 0) return []
     const fileLevel = tool === 'oxlint' && d.kind === '' && deepRender && d.ids.length > 0
     const held = fileLevel ? suppressedBy(project, rel, text, { ...d, ids }) : undefined
-    return ids.map((rule, i) => ({
+    return ids.map((rule) => ({
       rule,
       file: rel,
       reason: d.reason,
-      // The directive's findings print once, on its first rule.
-      ...(held === undefined ? {} : { held: i === 0 ? held : 0 }),
+      // The whole directive's findings, on each of its lines.
+      ...(held === undefined ? {} : { held }),
     }))
   })
 }

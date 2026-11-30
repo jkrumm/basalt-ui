@@ -85,6 +85,12 @@ const picked = on ? { marks: hoisted } : {}
 export const l = <Chart {...picked} />
 export const m = <Chart {...(picked ?? {})} />
 export const n = <Chart {...({ marks: hoisted } || other)} />
+function helper() { return { marks: hoisted } }
+export const o = <Chart {...helper()} />
+const memo = useMemo(() => ({ marks: hoisted }), [])
+export const p = <Chart {...memo} />
+function loops() { return { ...loops() } }
+export const q = <Chart {...loops()} />
 function A() { const props = { marks: hoisted }; return <Chart {...props} /> }
 function B() { const props = {}; return <Chart {...props} /> }
 export const h = slots.custom(handle, 'H', render)
@@ -96,6 +102,8 @@ export const s = { mark: 'custom' as const, key: 's' }
       'cell',
       'cell',
       'cell',
+      'custom-marks',
+      'custom-marks',
       'custom-marks',
       'custom-marks',
       'custom-marks',

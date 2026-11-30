@@ -80,6 +80,8 @@ const returnsOf = (node, found) => {
   }
   return found
 }
+/** What calling a function gives: an arrow's own expression, or each value a block returns. */
+const returned = (fn) => (fn.body?.type === 'BlockStatement' ? returnsOf(fn.body, []) : [fn.body])
 const rule = {
   meta: { type: 'problem', schema: [] },
   create(context) {
@@ -115,8 +117,7 @@ const rule = {
       if (isNothing(slot)) return false
       if (slot.type === 'ConditionalExpression') return drawsOwn(slot.consequent) || drawsOwn(slot.alternate)
       if (!FUNCTIONS.has(slot.type)) return true
-      const values = slot.body?.type === 'BlockStatement' ? returnsOf(slot.body, []) : [slot.body]
-      return !values.every(isShipped)
+      return !returned(slot).every(isShipped)
     }
     /** One use when any value the prop can take draws the app's own content. */
     const slot = (candidates, kind) => {
@@ -147,8 +148,19 @@ const rule = {
         const next = new Set([...seen, value.name])
         return (objects.get(value.name) ?? []).flatMap((init) => spreadOf(init, next))
       }
+      if (value?.type === 'CallExpression') return calledBy(value, seen).flatMap((made) => spreadOf(made.value, made.seen))
       if (value?.type !== 'ObjectExpression') return []
       return value.properties.flatMap((p) => (p.type === 'SpreadElement' ? spreadOf(p.argument, seen) : [p]))
+    }
+    /** The values a call returns: \`useMemo\`'s callback, or a function the same file declares. */
+    const calledBy = (call, seen) => {
+      const callee = unwrap(call.callee)
+      const name = callee?.type === 'MemberExpression' ? callee.property?.name : callee?.name
+      if (name === undefined || seen.has(name)) return []
+      const memo = name === 'useMemo'
+      const next = memo ? seen : new Set([...seen, name])
+      const made = memo ? [call.arguments[0]] : callee.type === 'Identifier' ? (objects.get(name) ?? []) : []
+      return made.map(unwrap).filter((fn) => FUNCTIONS.has(fn?.type)).flatMap((fn) => returned(fn).map((value) => ({ value, seen: next })))
     }
     const judge = (element) => {
       const name = element.name?.type === 'JSXMemberExpression' ? element.name.property?.name : element.name?.name
@@ -188,6 +200,9 @@ const rule = {
           const imported = s.imported?.name ?? s.imported?.value
           if (Object.hasOwn(named, imported)) named[imported].add(s.local.name)
         }
+      },
+      FunctionDeclaration(node) {
+        if (node.id != null) objects.set(node.id.name, [...(objects.get(node.id.name) ?? []), node])
       },
       VariableDeclarator(node) {
         const init = unwrap(node.init)
