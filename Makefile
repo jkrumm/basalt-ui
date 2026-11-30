@@ -264,6 +264,7 @@ regen: ## After a rebase: rewrite every generated file (sync-self, the marketing
 	@bun apps/playground-astro/scripts/matrix.ts --render
 	@bun packages/basalt-ui/scripts/gen-oxlint.ts
 	@bun packages/basalt-ui/scripts/gen-parts.ts
+	@bun packages/basalt-ui/scripts/release-migrating.ts --render
 	@cd apps/playground && ./node_modules/.bin/basalt-ui tokens:css --accents violet,rose,orange,green,teal --out src/accents.css > /dev/null
 	@cd apps/expression && ./node_modules/.bin/basalt-ui tokens:css --accents violet,rose,orange,green,teal --out src/accents.css > /dev/null
 	@git status --short

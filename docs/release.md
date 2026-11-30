@@ -31,6 +31,15 @@ published to npm and GitHub should have been read first.
 Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat:` with a
 `migrations/` row, and no further major is planned while the only consumers are his own apps.
 
+- A row says `"since": "next"`. The release step writes the version it publishes over every `next`,
+  renders `MIGRATING.md` and commits both, so nobody guesses a version; a hand-written version that is
+  not released fails `release-migrating.ts --check`, and `npm publish` refuses a package that still says
+  `next` (`prepublishOnly`).
+- `basalt-ui migrate --from <version>` selects by `since`: a break whose row is missing never reaches
+  an app.
+- A release that breaks leads its notes with a `### Breaking` group. Each bullet says what changed and
+  carries its `basalt-ui migrate --from <previous version> --profile <profile>` line.
+
 ## The wrapper
 
 `scripts/release.sh` is the front door to two workflows, and replaces neither. **Make Release**

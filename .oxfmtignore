@@ -44,6 +44,10 @@ packages/basalt-ui/docs/*.md
 !packages/basalt-ui/docs/vite.md
 !packages/basalt-ui/docs/widgets.md
 
+# MIGRATING.md is `release-migrating.ts` output byte for byte (its test pins committed == rendered); oxfmt
+# would pad its two-column token tables, and the release renders it again with no formatter after.
+packages/basalt-ui/MIGRATING.md
+
 # The Astro matrix record: scripts/matrix.ts --update writes the JSON one part per line and renders the
 # .md from it; `make astro-matrix` fails when the .md is not that rendering, so a formatter pass would fail it.
 docs/v3/verdicts/astro-matrix.json
