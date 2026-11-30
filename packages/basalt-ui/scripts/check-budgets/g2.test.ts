@@ -22,7 +22,7 @@ describe('G2 area files', () => {
   )
 
   test('the value-symbol rows are exact', async () => {
-    const exact = { 'page-symbols': 28, 'shell-symbols': 6, 'content-symbols': 2 }
+    const exact = { 'page-symbols': 29, 'shell-symbols': 6, 'content-symbols': 2 }
     for (const name of ['page', 'shell', 'content'] as const) {
       const area = (await import(`./areas/${name}`)) as AreaModule
       for (const row of area.rows) {
