@@ -36,9 +36,6 @@ export const HOOK_TARGETS: readonly HookTarget[] = [
   { path: '.codex/hooks.json', harness: 'codex' },
 ]
 
-/** The harnesses that run a shell-command edit hook with the frozen protocol. */
-export const HOOKED: ReadonlySet<Harness> = new Set(['claude-code', 'codex'])
-
 /**
  * The directories the layer is placed in for `harnesses`. Claude Code reads `.claude/skills`, Codex
  * and Pi `.agents/skills`, OpenCode either (so it takes whichever is already placed). Pi ships no

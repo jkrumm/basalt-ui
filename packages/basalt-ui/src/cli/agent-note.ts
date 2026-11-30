@@ -8,6 +8,7 @@
 import { readdirSync, realpathSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { MANAGED_DIRS } from './harness'
 import { SHIM } from './lint/settings'
 import { AGENTS_FILE } from './sync/engine'
 
@@ -34,10 +35,10 @@ function placed(bases: readonly string[]): { skills: string[]; agents: string[] 
   const skills = new Set<string>()
   const agents = new Set<string>()
   for (const base of new Set(bases)) {
-    for (const dir of ['.claude/skills', '.agents/skills']) {
+    for (const dir of MANAGED_DIRS.filter((d) => d.endsWith('/skills'))) {
       for (const p of under(base, dir, (n) => join(n, 'SKILL.md'))) skills.add(p)
     }
-    for (const dir of ['.claude/agents', '.codex/agents', '.opencode/agents']) {
+    for (const dir of MANAGED_DIRS.filter((d) => d.endsWith('/agents'))) {
       for (const p of under(base, dir, (n) => (/\.(?:md|toml)$/.test(n) ? n : null))) agents.add(p)
     }
   }
@@ -116,7 +117,7 @@ function walk(dir: string, skip: string, seen: Set<string>, out: AgentFiles): vo
 export function agentFiles(bases: readonly string[]): AgentFiles {
   const out: AgentFiles = new Map()
   for (const base of new Set(bases)) {
-    for (const dir of ['.claude', '.agents', '.codex', '.opencode']) {
+    for (const dir of new Set(MANAGED_DIRS.map((d) => d.split('/')[0] ?? d))) {
       walk(join(base, dir), join(base, WORKTREES), new Set(), out)
     }
     for (const rel of [SHIM, AGENTS_FILE]) {
