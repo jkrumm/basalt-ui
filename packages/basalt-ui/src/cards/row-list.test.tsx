@@ -146,6 +146,13 @@ describe('RowList', () => {
     expect(heightOf(loading.container)).toBe('calc(var(--spacing) * 78)')
   })
 
+  test('a one-line body takes the 44 px step on a touch pointer', () => {
+    const ready = draw({ bodyRows: 6 })
+    const inset = ready.container.querySelector<HTMLElement>('[data-slot="inset"]')!
+    expect(inset.className).toContain('pointer-coarse:[--basalt-card-bar-row:11]')
+    expect(inset.style.height).toBe('calc(var(--spacing) * (6 * var(--basalt-card-bar-row) + 6))')
+  })
+
   test('a long list says how many rows show', () => {
     const items = Array.from({ length: 9 }, (_, i) => ({ label: `row ${i}` }))
     const { container } = draw({ items, bodyRows: 4 })

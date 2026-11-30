@@ -110,6 +110,15 @@ function Fixture(): ReactElement {
         ))}
       </div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] items-start gap-4">
+        {(['ready', 'loading'] as const).map((phase) => (
+          <div key={phase} data-testid={`cl-row-one-${phase}`}>
+            <RowList
+              title="One-line targets"
+              items={ROWS.map(({ key, label, value }) => ({ key, label, value, href: `#${key}` }))}
+              {...(phase === 'loading' && { phase })}
+            />
+          </div>
+        ))}
         <div data-testid="cl-row-short">
           <RowList title="Latest three" items={ROWS.slice(0, 3)} lines={2} />
         </div>

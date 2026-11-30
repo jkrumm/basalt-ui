@@ -126,6 +126,37 @@ layout('BarList and EventList', () => {
     }
   })
 
+  test('a one-line RowList row, its skeleton and the body take 44 px on touch and 40 px on a fine pointer', async () => {
+    for (const [pointer, step] of [
+      ['coarse', 44],
+      ['fine', 40],
+    ] as const) {
+      const page = await open(PHONE, undefined, pointer)
+      const read = await page.raw.evaluate(() => {
+        const heights = (id: string, selector: string): number[] =>
+          [...document.querySelectorAll(`[data-testid="${id}"] ${selector}`)].map(
+            (el) => el.getBoundingClientRect().height,
+          )
+        return {
+          rows: heights('cl-row-one-ready', '[data-slot="row-list-target"]'),
+          skeleton: heights(
+            'cl-row-one-loading',
+            '[data-slot="card-phase"] [aria-hidden="true"].overflow-clip > *',
+          ),
+          bodies: ['cl-row-one-ready', 'cl-row-one-loading'].flatMap((id) =>
+            heights(id, '[data-slot="inset"]'),
+          ),
+        }
+      })
+      expect(read.bodies).toEqual([5 * step + 24, 5 * step + 24])
+      expect(read.rows.length).toBeGreaterThan(0)
+      expect(read.skeleton.length).toBeGreaterThan(0)
+      for (const height of [...read.rows, ...read.skeleton]) {
+        expect(Math.abs(height - step)).toBeLessThanOrEqual(TOLERANCE)
+      }
+    }
+  })
+
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name} ${viewport.width}`, () => {
       for (const kind of KINDS) {

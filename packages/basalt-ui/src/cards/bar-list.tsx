@@ -16,7 +16,7 @@ import { useMessages } from '../core/messages/use-messages'
 import { lists } from '../core/messages/lists'
 import { FrameHeadBand } from '../core/frame-head'
 import { Card, CardPhase, Inset } from '../ui/card'
-import { bodyHeight, listRows, ScrollRegion } from './bar-list-scroll'
+import { bodyHeight, listRows, ROW_STEP, ScrollRegion } from './bar-list-scroll'
 import type { ListRows } from './bar-list-scroll'
 import type { CardTarget, FrameHead, LegendEntry } from './contract'
 import { Legend } from './data-panel'
@@ -110,9 +110,6 @@ const keyOf = (item: BarListItem): string => item.key ?? item.label
 /** A row of body height, at least 40 px, and 44 px on a touch pointer, where a row can be a target: the label line, a gap and the 4 px track. In a card a grid row stretched, the rows share the extra height. */
 const ROW =
   'flex min-h-10 w-full min-w-0 flex-1 flex-col justify-center gap-1.5 rounded-ctrl px-2 -mx-2 pointer-coarse:min-h-11'
-
-/** The same step for the body's height, so a full list never scrolls by the touch rows' extra. */
-const ROW_STEP = '[--basalt-card-bar-row:10] pointer-coarse:[--basalt-card-bar-row:11]'
 
 const TARGET =
   'border-0 bg-transparent text-left text-foreground no-underline hover:bg-accent focus-ring focus-visible:-outline-offset-2'
