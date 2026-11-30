@@ -229,11 +229,11 @@ export function engineFocusHandler<D>(
  * @useWhen a chart, a heat grid, a meter or hand-drawn marks should dim the rest around one datum and drive a readout
  * @neverWhen only a tooltip is wanted (the hosts draw one already)
  */
-export function useChartFocus<D>(scope: FocusSource<D>): ChartFocus<D>
 export function useChartFocus<D>(
   settled: readonly D[] | undefined,
   options: ChartFocusOptions<D>,
 ): ChartFocus<D>
+export function useChartFocus<D>(scope: FocusSource<D>): ChartFocus<D>
 export function useChartFocus<D>(
   first: FocusSource<D> | readonly D[] | undefined,
   options?: ChartFocusOptions<D>,

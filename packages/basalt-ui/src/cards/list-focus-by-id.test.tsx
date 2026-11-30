@@ -82,3 +82,43 @@ describe('a list follows a chart by id', () => {
     })
   }
 })
+
+function Pinned(): ReactElement {
+  const focus = useChartFocus(REGIONS, { announce: (d) => d.region, pinBy: (d) => d.region })
+  useEffect(() => {
+    handle = focus
+  })
+  const rows = byHits('desc')
+  return (
+    <>
+      <BarList
+        title="Hits by region"
+        items={rows.map((r) => ({ key: r.region, label: r.region.toUpperCase(), value: r.hits }))}
+        focus={{ focus, id: (d) => d.region }}
+      />
+      <RowList
+        title="Regions"
+        items={rows.map((r) => ({ key: r.region, label: r.region.toUpperCase() }))}
+        focus={{ focus, id: (d) => d.region }}
+      />
+    </>
+  )
+}
+
+describe('a list row linked by id pins its record', () => {
+  for (const slot of ['bar-list-row', 'row-list-row']) {
+    test(`${slot}: a click pins the record the row shows, a second lets go`, () => {
+      const { container } = render(<Pinned />)
+      // The first row by hits is FRA, the chart's second item.
+      const fra = rowsOf(container, slot)[0] as HTMLElement
+      act(() => {
+        fireEvent.click(fra)
+      })
+      expect(handle?.pinned).toBe(1)
+      act(() => {
+        fireEvent.click(fra)
+      })
+      expect(handle?.pinned).toBeNull()
+    })
+  }
+})

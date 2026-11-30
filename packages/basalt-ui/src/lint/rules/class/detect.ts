@@ -1214,7 +1214,7 @@ export function wholeString(
 }
 
 /** The hooks whose result is a focus a mark spreads `.item(i)` of: the handle, and the page's scope. */
-const FOCUS_HOOKS: ReadonlySet<string> = new Set(['useChartFocus', 'useFocusScope'])
+export const FOCUS_HOOKS: ReadonlySet<string> = new Set(['useChartFocus', 'useFocusScope'])
 
 const nameOf = (node: Node | undefined): string | undefined =>
   node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
