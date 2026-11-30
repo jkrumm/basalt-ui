@@ -6,9 +6,13 @@
  */
 import { run } from '../dist/cli/index.js'
 
+// A pipe takes stdout asynchronously, and `process.exit` drops what has not drained (a large
+// `migrate --json` ended mid-string): the empty write calls back once everything before it is out.
+const exit = (code) => process.stdout.write('', () => process.exit(code))
+
 const result = run(process.argv.slice(2))
 if (typeof result === 'number') {
-  process.exit(result)
+  exit(result)
 } else {
-  result.then((code) => process.exit(code))
+  result.then(exit)
 }

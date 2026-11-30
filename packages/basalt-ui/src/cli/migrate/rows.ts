@@ -34,6 +34,55 @@ export interface MigrationRow extends Dated {
   note?: string
 }
 
+/**
+ * What a row's `from` can say. A closed set: a `from` outside it matches no app, so
+ * `release-migrating` refuses it. Words about the break belong in `note`.
+ */
+export type RowFrom =
+  /** `module` or `module#Symbol[.member]`, read off the app's imports; `*` globs. */
+  | { form: 'import'; module: string; symbol?: string; member?: string }
+  /** `basalt-ui <verb> [--flag [value]]`: one line of a source or config file runs it. */
+  | { form: 'command'; verb: string; words: string[] }
+  /** `peer:<package>`: a package.json of the app declares it. */
+  | { form: 'peer'; name: string }
+  /** One word searched in the app's sources; a trailing `*` makes it a prefix. */
+  | { form: 'text'; needle: string }
+
+const PEER = /^peer:((?:@[a-z\d][\w.-]*\/)?[a-z\d][\w.-]*)$/
+const BASALT = /^basalt-ui(?=$|[/# ])/
+const COMMAND = /^basalt-ui ([a-z][a-z:-]*)((?: --[a-z][a-z-]*(?: [a-z][a-z-]*)?)*)$/
+const MODULE_NAME = /^(?:@[\w*.-]+\/)?[\w*.-]+(?:\/[\w*.-]+)*$/
+/** A symbol (or `*`, any import of the module), then members; a member may be an array (`actions[]`). */
+const SYMBOL_PATH = /^([A-Za-z_$][\w$]*|\*)((?:\.[A-Za-z_$][\w$-]*(?:\[\])?)*)$/
+const WORD = /^[^\s,|]+$/
+/** A searched word: `*` only as the last character, after something to search. */
+const TEXT = /^[^*]+\*?$/
+
+/** The form of a row's `from`, or null when no app can ever match it. */
+export function parseFrom(from: string): RowFrom | null {
+  if (from.startsWith('peer:')) {
+    const name = PEER.exec(from)?.[1]
+    return name === undefined ? null : { form: 'peer', name }
+  }
+  const basalt = BASALT.test(from)
+  if (basalt && from.includes(' ')) {
+    const m = COMMAND.exec(from)
+    if (m === null) return null
+    return { form: 'command', verb: m[1] as string, words: (m[2] ?? '').split(' ').filter(Boolean) }
+  }
+  if (!WORD.test(from)) return null
+  const hash = from.indexOf('#')
+  if (hash < 0) {
+    if (!basalt) return TEXT.test(from) ? { form: 'text', needle: from } : null
+    return MODULE_NAME.test(from) ? { form: 'import', module: from } : null
+  }
+  const module = from.slice(0, hash)
+  const path = SYMBOL_PATH.exec(from.slice(hash + 1))
+  if (!MODULE_NAME.test(module) || path === null) return null
+  const member = (path[2] ?? '').slice(1)
+  return { form: 'import', module, symbol: path[1] as string, ...(member ? { member } : {}) }
+}
+
 export interface TokenShift extends Dated {
   token: string
   from: string

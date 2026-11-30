@@ -152,6 +152,23 @@ describe('area files', () => {
     expect(named).toEqual([])
   })
 
+  test('a from migrate cannot match is refused, naming the file, the row and the way out', () => {
+    const area = (from: string) => ({
+      ...seed('ui'),
+      rows: [{ id: 'r', since: 'next', kind: 'removed', from }],
+    })
+    for (const from of [
+      'basalt-ui/core/ports#Delta, Status, Tone',
+      'basalt-ui/charts#ChartCard (the 2.x card)',
+      'the peer range vite ^8',
+    ]) {
+      expect(() => validateArea('ui.json', 'ui', area(from))).toThrow(
+        /ui\.json: rows\[0\]\.from: migrate cannot match .*row 'r'.*one row per symbol/,
+      )
+    }
+    expect(() => validateArea('ui.json', 'ui', area('peer:vite'))).not.toThrow()
+  })
+
   test('a rewrite row without an example or a verify line is refused', () => {
     const area = (row: Record<string, unknown>) => ({ ...seed('ui'), rows: [row] })
     const base = { id: 'r', since: 'next', kind: 'rewrite', from: 'basalt-ui#A', to: 'B' }

@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path'
 import { run } from '../../../src/cli'
 import { migrate } from '../../../src/cli/migrate'
 import type { MigrateReport } from '../../../src/cli/migrate'
-import { newerThan, satisfies } from '../../../src/cli/migrate/rows'
+import { newerThan, parseFrom, satisfies } from '../../../src/cli/migrate/rows'
 
 const dirs: string[] = []
 afterEach(() => {
@@ -184,23 +184,158 @@ describe('the 2.x libraries a row names', () => {
     expect(report.unmapped).toEqual([])
   })
 
-  it('prints an any-component row for every import, and an either-or row for either name', () => {
+  it('prints an any-component row for every import, and a prop row for its own component', () => {
     const shared = [
       { id: 'any', kind: 'rewrite', from: '@mantine/core#*.data' },
-      { id: 'any-either', kind: 'map', from: '@mantine/core#*.fullWidth | w' },
-      { id: 'either', kind: 'rewrite', from: '@mantine/core#Button.size | ActionIcon.size' },
-      { id: 'neither', kind: 'rewrite', from: '@mantine/core#Select.size | Chip.size' },
+      { id: 'taken', kind: 'rewrite', from: '@mantine/core#ActionIcon.size' },
+      { id: 'not-taken', kind: 'rewrite', from: '@mantine/core#Select.size' },
       { id: 'other-module', kind: 'map', from: '@mantine/dates#*.data' },
     ]
     const tree2 = tree(tmp(), { 'a.tsx': "import { ActionIcon, Text } from '@mantine/core'\n" })
     const { report } = json(tree2, pkgWith({ 'areas/ui.json': rowsFile({ rows: shared }) }), FLAGS)
-    expect(report.rows.map((r) => r.id)).toEqual(['any', 'any-either', 'either'])
-    expect(report.rows[2]?.at).toEqual(['a.tsx:1'])
+    expect(report.rows.map((r) => r.id)).toEqual(['any', 'taken'])
+    expect(report.rows[1]?.at).toEqual(['a.tsx:1'])
   })
 
   it('never fails --check on them: their own types gate the port', () => {
     const pkg = pkgWith({ 'areas/ui.json': rowsFile({ rows }) })
     expect(capture(() => migrate([...FLAGS, '--check'], app(), pkg)).code).toBe(0)
+  })
+})
+
+describe('every from form selects its row', () => {
+  const shipped = join(import.meta.dir, '..', '..', '..')
+  const ids = (files: Record<string, unknown>, profile = 'app') =>
+    json(tree(tmp(), { 'a.ts': 'export {}\n', ...files }), shipped, [
+      '--from',
+      '2.29.0',
+      '--profile',
+      profile,
+    ]).report.rows.map((r) => r.id)
+
+  it('an app importing one symbol of what was a list gets that symbol’s shipped row alone', () => {
+    const got = ids({ 'a.ts': "import type { ConnectionView } from 'basalt-ui/core/ports'\n" })
+    expect(got).toContain('data-live-views-ConnectionView')
+    expect(got).not.toContain('data-live-views')
+    expect(got).not.toContain('data-live-views-FreshnessView')
+  })
+
+  it('a peer row shows for an app that declares the peer, in any dependency field', () => {
+    const declared = ids({ 'package.json': { devDependencies: { vite: '^7.0.0' } } })
+    expect(declared).toContain('peer-vite-8')
+    expect(declared).not.toContain('peer-oxlint-pin')
+    const oxlint = ids({ 'package.json': { dependencies: { oxlint: '1.93.0' } } })
+    expect(oxlint).toContain('peer-oxlint-pin')
+    expect(oxlint).toContain('lint-preset-react-rules')
+    expect(ids({ 'package.json': { scripts: { dev: 'vite' } } })).not.toContain('peer-vite-8')
+  })
+
+  it('a peer row points at the dependency entry, not at a script of the same name', () => {
+    const app = tree(tmp(), {
+      'a.ts': 'export {}\n',
+      'package.json': '{\n"scripts": { "vite": "vite" },\n"devDependencies": {\n"vite": "^7" } }\n',
+    })
+    const row = json(app, shipped, FLAGS).report.rows.find((r) => r.id === 'peer-vite-8')
+    expect(row?.at).toEqual(['package.json:4'])
+  })
+
+  it('a command row matches a script that runs it, other flags in between', () => {
+    const got = ids(
+      {
+        'package.json': {
+          scripts: {
+            theme: 'basalt-ui check-theme',
+            css: 'basalt-ui tokens:css --out a.css --only=radius',
+          },
+        },
+      },
+      'tokens',
+    )
+    expect(got).toContain('cli-check-theme')
+    expect(got).toContain('tok-flag-only')
+    expect(got).not.toContain('tok-flag-light-class')
+    expect(got).not.toContain('cli-guard-hook')
+    const chained = ids({
+      'package.json': { scripts: { up: 'basalt-ui doctor && basalt-ui migrate --from 3.0.0' } },
+    })
+    expect(chained).not.toContain('cli-doctor-from')
+    const hook = ids({
+      '.claude/settings.json': '{ "command": "bunx basalt-ui guard-hook" }\n',
+    })
+    expect(hook).toContain('cli-guard-hook')
+  })
+
+  it('a preset row matches the config that extends it, and fails --check', () => {
+    const app = tree(tmp(), {
+      'a.ts': 'export {}\n',
+      '.oxlintrc.json': { extends: ['./node_modules/basalt-ui/configs/oxlint.json'] },
+    })
+    const { code, report } = json(app, shipped, [...FLAGS, '--check'])
+    expect(report.rows.map((r) => r.id)).toEqual(['lint-preset-oxlint'])
+    expect(report.scanned).toBe(1)
+    expect(code).toBe(1)
+  })
+
+  it('a row for another package matches its import and never fails --check', () => {
+    const app = tree(tmp(), { 'a.tsx': "import { Text } from '@mantine/core'\n" })
+    const { code, report } = json(app, shipped, [...FLAGS, '--check'])
+    const got = report.rows.map((r) => r.id)
+    expect(got).toContain('mantine-Text')
+    expect(got).not.toContain('mantine-Stack')
+    expect(report.unmapped).toEqual([])
+    expect(code).toBe(0)
+  })
+
+  it('a glob row maps every module it names; a trailing * on a word is a prefix', () => {
+    const app = tree(tmp(), {
+      'a.ts': "import { cn } from 'basalt-ui/core/cn'\nlocalStorage.getItem('argo:timer')\n",
+    })
+    const { report } = json(app, shipped, FLAGS)
+    const got = report.rows.map((r) => r.id)
+    expect(got).toContain('state-core-explicit-list')
+    expect(got).toContain('st-argo-raw-keys')
+    expect(report.unmapped).toEqual([])
+  })
+})
+
+describe('parseFrom', () => {
+  it('reads each form', () => {
+    expect(parseFrom('basalt-ui/cards#MailList.actions[].onClick')).toEqual({
+      form: 'import',
+      module: 'basalt-ui/cards',
+      symbol: 'MailList',
+      member: 'actions[].onClick',
+    })
+    expect(parseFrom('basalt-ui/ui/*.guard')).toMatchObject({ form: 'import' })
+    expect(parseFrom('@mantine/core#*.data')).toMatchObject({ symbol: '*', member: 'data' })
+    expect(parseFrom('basalt-ui lint --raise waivers')).toEqual({
+      form: 'command',
+      verb: 'lint',
+      words: ['--raise', 'waivers'],
+    })
+    expect(parseFrom('peer:@tanstack/react-router')).toEqual({
+      form: 'peer',
+      name: '@tanstack/react-router',
+    })
+    expect(parseFrom('--app-shell-*')).toEqual({ form: 'text', needle: '--app-shell-*' })
+  })
+
+  it.each([
+    'basalt-ui/core/ports#Delta, Status, Tone',
+    'basalt-ui/core/ports#Delta,Status',
+    'basalt-ui/charts#ChartCard (self-closed)',
+    'basalt-ui/table meta.priority',
+    'basalt-ui#SeriesKey and the series slot',
+    'basalt-ui/ui/<name>.guard',
+    'basalt-ui doctor --from <x.y.z>',
+    'basalt-ui#A | B',
+    'the peer range vite ^8',
+    'peer:vite ^8',
+    'PageTitle, toggleSidebar()',
+    '--app-*-width',
+    '*',
+  ])('refuses %s', (from) => {
+    expect(parseFrom(from)).toBeNull()
   })
 })
 

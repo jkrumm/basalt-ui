@@ -1025,7 +1025,21 @@
       "id": "mantine-prop-size",
       "since": "3.0.0",
       "kind": "rewrite",
-      "from": "@mantine/core#Button.size | ActionIcon.size",
+      "from": "@mantine/core#Button.size",
+      "to": "size md | sm, shape default | icon",
+      "note": "Button xs and sm become size=\"sm\", md stays md; ActionIcon becomes Button shape=\"icon\" with an aria-label; `mih={24}` becomes size=\"sm\"",
+      "example": {
+        "before": "<Button size=\"xs\">Save</Button>\n<ActionIcon size=\"sm\" onClick={close}><X /></ActionIcon>",
+        "after": "<Button size=\"sm\">Save</Button>\n<Button size=\"sm\" shape=\"icon\" aria-label=\"Close\" onClick={close}><X /></Button>"
+      },
+      "verify": "tsc"
+    },
+    {
+      "profiles": ["parts", "app"],
+      "id": "mantine-prop-size-ActionIcon",
+      "since": "3.0.0",
+      "kind": "rewrite",
+      "from": "@mantine/core#ActionIcon.size",
       "to": "size md | sm, shape default | icon",
       "note": "Button xs and sm become size=\"sm\", md stays md; ActionIcon becomes Button shape=\"icon\" with an aria-label; `mih={24}` becomes size=\"sm\"",
       "example": {
@@ -1066,53 +1080,76 @@
       "id": "mantine-prop-width",
       "since": "3.0.0",
       "kind": "map",
-      "from": "@mantine/core#*.fullWidth | w",
-      "to": "`w-full`, `w-*`, `flex-1` at the call site"
+      "from": "@mantine/core#*.fullWidth",
+      "to": "`w-full`, `w-*`, `flex-1` at the call site",
+      "note": "`fullWidth` and `w`"
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-prop-classNames",
       "since": "3.0.0",
       "kind": "map",
-      "from": "@mantine/core#*.classNames | styles",
+      "from": "@mantine/core#*.classNames",
       "to": "absent on purpose; `data-slot` for tests only",
-      "note": "a part is restyled by ejecting it, not by a styles prop"
+      "note": "`classNames` and `styles`; a part is restyled by ejecting it, not by a styles prop"
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-prop-breakpoints",
       "since": "3.0.0",
       "kind": "map",
-      "from": "@mantine/core#*.visibleFrom | hiddenFrom",
-      "to": "container tiers; `md:` for chrome only"
+      "from": "@mantine/core#*.visibleFrom",
+      "to": "container tiers; `md:` for chrome only",
+      "note": "`visibleFrom` and `hiddenFrom`"
     },
     {
       "profiles": ["parts", "app"],
       "id": "mantine-prop-portal",
       "since": "3.0.0",
       "kind": "map",
-      "from": "@mantine/core#*.withinPortal | zIndex",
-      "to": "always portalled; popups sit on `z-overlay` and the toast on `z-toast`, order by portal; no `z-*` prop"
+      "from": "@mantine/core#*.withinPortal",
+      "to": "always portalled; popups sit on `z-overlay` and the toast on `z-toast`, order by portal; no `z-*` prop",
+      "note": "`withinPortal` and `zIndex`"
     },
     {
       "id": "ui-table-size-sm",
       "since": "3.0.0",
       "kind": "manual",
-      "from": "ui/table size=\"compact\"",
+      "from": "basalt-ui/ui/table#Table.size",
       "to": "size=\"sm\"",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "sm | md like input, select, tabs, segmented, number-field and combobox"
+      "note": "`size=\"compact\"`; sm | md like input, select, tabs, segmented, number-field and combobox"
     },
     {
       "id": "ui-button-shape-icon",
       "since": "3.0.0",
       "kind": "manual",
-      "from": "ui/button size=\"icon\" | size=\"icon-sm\" (also ToolbarButton and buttonVariants)",
+      "from": "basalt-ui/ui/button#Button.size",
       "to": "shape=\"icon\" | size=\"sm\" shape=\"icon\"",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "size is the height step (md | sm) and shape is default | icon, so an icon button picks its height like a text one; the aria-label is still required by type"
+      "note": "`size=\"icon\"` and `size=\"icon-sm\"`, on `ToolbarButton` and `buttonVariants` too; size is the height step (md | sm) and shape is default | icon, so an icon button picks its height like a text one; the aria-label is still required by type"
+    },
+    {
+      "id": "ui-button-shape-icon-variants",
+      "since": "3.0.0",
+      "kind": "manual",
+      "from": "basalt-ui/ui/button#buttonVariants",
+      "to": "shape=\"icon\" | size=\"sm\" shape=\"icon\"",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "`size=\"icon\"` and `size=\"icon-sm\"`, on `ToolbarButton` and `buttonVariants` too; size is the height step (md | sm) and shape is default | icon, so an icon button picks its height like a text one; the aria-label is still required by type"
+    },
+    {
+      "id": "ui-button-shape-icon-toolbar",
+      "since": "3.0.0",
+      "kind": "manual",
+      "from": "basalt-ui/ui/toolbar#ToolbarButton.size",
+      "to": "shape=\"icon\" | size=\"sm\" shape=\"icon\"",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "`size=\"icon\"` and `size=\"icon-sm\"`, on `ToolbarButton` and `buttonVariants` too; size is the height step (md | sm) and shape is default | icon, so an icon button picks its height like a text one; the aria-label is still required by type"
     },
     {
       "id": "ui-datepicker-onvaluechange",

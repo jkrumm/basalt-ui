@@ -31,7 +31,7 @@
       "id": "cli-doctor-from",
       "since": "3.0.0",
       "kind": "removed",
-      "from": "basalt-ui doctor --from <x.y.z>",
+      "from": "basalt-ui doctor --from",
       "note": "the flag printed nothing in 3.0 and is gone, so `doctor --from` now exits 1 naming it; instead: `basalt-ui migrate --from <x.y.z> --profile <profile>`, beside the version rows of MIGRATING.md"
     },
     {
@@ -52,77 +52,78 @@
       "id": "cli-budget-keys",
       "since": "3.0.0",
       "kind": "removed",
-      "from": ".basalt/budget.json waivers, escapes, cells",
-      "note": "budget format 2 holds `ejects`, `adopted`, `profileFloor` and `raises`; `basalt-ui sync` rewrites an older file and drops these keys and their raise rows. Then run `basalt-ui lint --stats` and commit `.basalt/record.txt`: `sync --check` and `doctor` fail until it is current"
+      "from": "peer:basalt-ui",
+      "note": "`.basalt/budget.json` loses its `waivers`, `escapes` and `cells` keys; budget format 2 holds `ejects`, `adopted`, `profileFloor` and `raises`; `basalt-ui sync` rewrites an older file and drops these keys and their raise rows. Then run `basalt-ui lint --stats` and commit `.basalt/record.txt`: `sync --check` and `doctor` fail until it is current"
     },
     {
       "id": "cli-tokens-extra-dts",
       "since": "3.0.0",
-      "kind": "removed",
-      "from": "basalt-ui tokens:css --extra writing <out>.d.ts",
+      "kind": "replace",
+      "from": "basalt-ui tokens:css --extra",
+      "to": "the sheet alone; `--extra` stays",
       "profiles": ["tokens", "bridge", "parts", "app"],
       "manual": true,
-      "note": "the sheet is the one output and `--check` compares it alone; delete the committed `basalt.tokens.css.d.ts`, which only augmented the removed series slot"
+      "note": "it wrote `<out>.d.ts`; the sheet is the one output and `--check` compares it alone; delete the committed `basalt.tokens.css.d.ts`, which only augmented the removed series slot"
     },
     {
       "id": "peer-vite-8",
       "since": "3.0.0",
       "kind": "manual",
-      "from": "the peer range vite ^7 || ^8",
+      "from": "peer:vite",
       "to": "vite ^8",
       "profiles": ["tokens", "bridge", "parts", "app"],
       "manual": true,
-      "note": "Vite 7 is no longer in range: nothing tested it, and the @vitejs/plugin-react that init writes peers Vite 8; upgrade the app to Vite 8 first"
+      "note": "the peer range was `^7 || ^8`; Vite 7 is no longer in range: nothing tested it, and the @vitejs/plugin-react that init writes peers Vite 8; upgrade the app to Vite 8 first"
     },
     {
       "id": "peer-tanstack-router-floor",
       "since": "3.0.0",
       "kind": "manual",
-      "from": "the peer range @tanstack/react-router ^1.170.0",
+      "from": "peer:@tanstack/react-router",
       "to": "^1.170.19",
       "profiles": ["app"],
       "manual": true,
-      "note": "1.170.19 is the first release without router.state.isTransitioning, the shape basalt-ui/testing reads; bump the router"
+      "note": "the peer range was `^1.170.0`; 1.170.19 is the first release without router.state.isTransitioning, the shape basalt-ui/testing reads; bump the router"
     },
     {
       "id": "testing-SettledRouter-status",
       "since": "3.0.0",
       "kind": "manual",
-      "from": "basalt-ui/testing#SettledRouter state.isLoading and state.isTransitioning",
+      "from": "basalt-ui/testing#settled",
       "to": "state.status ('idle' | 'pending')",
       "profiles": ["app"],
       "manual": true,
-      "note": "settled({ router }) now waits on state.status and its timeout names 'router transitioning'; a hand-made router stub in a test gives { state: { status: 'idle' } }, a real router needs no change"
+      "note": "`state.isLoading` and `state.isTransitioning`; settled({ router }) now waits on state.status and its timeout names 'router transitioning'; a hand-made router stub in a test gives { state: { status: 'idle' } }, a real router needs no change"
     },
     {
       "id": "peer-react-hotkeys-pin",
       "since": "3.0.0",
       "kind": "manual",
-      "from": "the peer pin @tanstack/react-hotkeys 0.27.4",
+      "from": "peer:@tanstack/react-hotkeys",
       "to": "0.27.5",
       "profiles": ["app"],
       "manual": true,
-      "note": "0.x, so pinned exact: bump the app to the same version"
+      "note": "the peer pin was `0.27.4`; 0.x, so pinned exact: bump the app to the same version"
     },
     {
       "id": "peer-oxlint-pin",
       "since": "3.0.0",
       "kind": "manual",
-      "from": "the peer pin oxlint 1.93.0",
+      "from": "peer:oxlint",
       "to": "1.95.0, with oxfmt 0.80.0 as the formatter init installs",
       "profiles": ["site", "bridge", "parts", "app"],
       "manual": true,
-      "note": "bump oxlint, run basalt-ui sync (the preset records the pin and doctor compares it), then lint: since 1.95.0 the React Compiler rules also read a function that carries an eslint-disable comment, so a file that was silent can report",
+      "note": "the peer pin was `1.93.0`; bump oxlint, run basalt-ui sync (the preset records the pin and doctor compares it), then lint: since 1.95.0 the React Compiler rules also read a function that carries an eslint-disable comment, so a file that was silent can report",
       "verify": "basalt-ui doctor and basalt-ui lint pass"
     },
     {
       "id": "peer-vite-plugin-pwa-2",
       "since": "3.0.0",
       "kind": "kept",
-      "from": "the peer range vite-plugin-pwa ^1.3.0",
+      "from": "peer:vite-plugin-pwa",
       "to": "^1.3.0 || ^2.0.0",
       "profiles": ["parts", "app"],
-      "note": "2.0.0 needs Node 20.19 (below the floor basalt-ui already has) and allows @vite-pwa/assets-generator 2; no config changes"
+      "note": "the peer range was `^1.3.0`; 2.0.0 needs Node 20.19 (below the floor basalt-ui already has) and allows @vite-pwa/assets-generator 2; no config changes"
     }
   ],
   "tokens": {

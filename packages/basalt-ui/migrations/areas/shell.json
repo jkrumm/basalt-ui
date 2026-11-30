@@ -16,8 +16,18 @@
       "id": "shell-r02",
       "since": "3.0.0",
       "kind": "renamed-prop",
-      "from": "BasaltShell sidebarBlocks, settingsMenuItems with onClick + settingsMenu",
-      "to": "AppShell blocks, settings",
+      "from": "basalt-ui#BasaltShell.sidebarBlocks",
+      "to": "AppShell blocks",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a prop rename on the shell (concept 8 lists it as C)"
+    },
+    {
+      "id": "shell-r02-settings",
+      "since": "3.0.0",
+      "kind": "renamed-prop",
+      "from": "basalt-ui#BasaltShell.settingsMenu",
+      "to": "AppShell settings",
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "a prop rename on the shell (concept 8 lists it as C)"
@@ -26,27 +36,27 @@
       "id": "shell-r03",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "settingsMenuItems with Anchor, current: 'page'",
+      "from": "basalt-ui#BasaltShell.settingsMenuItems",
       "to": "a `pinned` nav item",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "shutterflow"
+      "note": "items with `onClick`, an `Anchor` or `current: 'page'`; shutterflow"
     },
     {
       "id": "shell-r04",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "account { state, actions }",
+      "from": "basalt-ui#BasaltShell.account",
       "to": "account { status } union; plan.label becomes detail, onManageAccount becomes rows",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "shutterflow"
+      "note": "`account { state, actions }`; shutterflow"
     },
     {
       "id": "shell-r05",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "PageBar filtersEnd",
+      "from": "basalt-ui#PageBar.filtersEnd",
       "to": "PageBar actions with group and kind: 'text'",
       "profiles": ["parts", "app"],
       "manual": true,
@@ -56,18 +66,18 @@
       "id": "shell-r06",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "nav search: () => ({ ...store.linkSearch(), key })",
+      "from": "basalt-ui#defineNav",
       "to": "search keeping the route-owned keys only",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "argo calendar, astro; the router-search rule names the literal form",
+      "note": "a nav `search: () => ({ ...store.linkSearch(), key })`; argo calendar, astro; the router-search rule names the literal form",
       "verify": "tsc, then lint"
     },
     {
       "id": "shell-r07",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "isActive (argo, finances)",
+      "from": "basalt-ui#BasaltShell.isActive",
       "to": "nav item exact or activeWhen",
       "profiles": ["parts", "app"],
       "manual": true
@@ -76,7 +86,7 @@
       "id": "shell-r08",
       "since": "3.0.0",
       "kind": "kept",
-      "from": "globalActions[].mobile",
+      "from": "basalt-ui#BasaltShell.globalActions[].mobile",
       "to": "globalActions[].mobile with priority added, default 1",
       "profiles": ["parts", "app"],
       "manual": false,
@@ -86,7 +96,17 @@
       "id": "shell-r09",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "headerHeight={52}, --basalt-shell-lead-inset",
+      "from": "basalt-ui#BasaltShell.headerHeight",
+      "to": "chrome=\"native-overlay\"",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "`headerHeight={52}`"
+    },
+    {
+      "id": "shell-r09-lead-inset",
+      "since": "3.0.0",
+      "kind": "replace",
+      "from": "--basalt-shell-lead-inset",
       "to": "chrome=\"native-overlay\"",
       "profiles": ["parts", "app"],
       "manual": true
@@ -95,28 +115,58 @@
       "id": "shell-r10",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "--basalt-main-content-h (rule and skill text only, no code)",
+      "from": "--basalt-main-content-h",
       "to": "Page fill",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "argo"
+      "note": "rule and skill text only, no code; argo"
     },
     {
       "id": "shell-r11",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "--app-shell-*, --basalt-page-bar-h, --basalt-main-pad-block in hand offsets",
+      "from": "--app-shell-*",
       "to": "Page fill, conditional, { min }; or --basalt-page-sticky-top",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "argo astro-window/constants.ts, calendar-page.tsx, agenda.module.css"
+      "note": "in hand offsets; argo astro-window/constants.ts, calendar-page.tsx, agenda.module.css"
+    },
+    {
+      "id": "shell-r11-page-bar-h",
+      "since": "3.0.0",
+      "kind": "replace",
+      "from": "--basalt-page-bar-h",
+      "to": "Page fill, conditional, { min }; or --basalt-page-sticky-top",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "in hand offsets; argo astro-window/constants.ts, calendar-page.tsx, agenda.module.css"
+    },
+    {
+      "id": "shell-r11-pad-block",
+      "since": "3.0.0",
+      "kind": "replace",
+      "from": "--basalt-main-pad-block",
+      "to": "Page fill, conditional, { min }; or --basalt-page-sticky-top",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "in hand offsets; argo astro-window/constants.ts, calendar-page.tsx, agenda.module.css"
     },
     {
       "id": "shell-r12",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "PageTitle, toggleSidebar()",
-      "to": "PageBar title, command shell.toggle-rail",
+      "from": "basalt-ui#PageTitle",
+      "to": "PageBar title",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "concept 8 lists it as C; a replace has no import-rename form, so it is manual (deviation recorded in the PR)"
+    },
+    {
+      "id": "shell-r12-toggleSidebar",
+      "since": "3.0.0",
+      "kind": "replace",
+      "from": "basalt-ui/commands#toggleSidebar",
+      "to": "command shell.toggle-rail",
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "concept 8 lists it as C; a replace has no import-rename form, so it is manual (deviation recorded in the PR)"
@@ -125,30 +175,39 @@
       "id": "shell-r13",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "createBasaltRouter, basaltRouterOptions",
+      "from": "basalt-ui#createBasaltRouter",
       "to": "routerDefaults and the template",
       "profiles": ["parts", "app"],
       "manual": true
     },
     {
-      "id": "shell-r14",
+      "id": "shell-r13-options",
       "since": "3.0.0",
-      "kind": "removed",
-      "from": "basalt.shell: false",
-      "to": "absence of ./shell, profile parts",
+      "kind": "replace",
+      "from": "basalt-ui#basaltRouterOptions",
+      "to": "routerDefaults and the template",
       "profiles": ["parts", "app"],
-      "manual": true,
-      "note": "concept 8 lists it as C; a removal is manual (deviation recorded in the PR)"
+      "manual": true
     },
     {
       "id": "shell-r15",
       "since": "3.0.0",
       "kind": "replace",
-      "from": ".mantine-AppShell-*, data-basalt-scrollport in tests and CSS",
+      "from": ".mantine-AppShell-*",
       "to": "data-slot from SLOTS",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "shutterflow ~12, obsidian"
+      "note": "in tests and CSS; shutterflow ~12, obsidian"
+    },
+    {
+      "id": "shell-r15-scrollport",
+      "since": "3.0.0",
+      "kind": "replace",
+      "from": "data-basalt-scrollport",
+      "to": "data-slot from SLOTS",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "in tests and CSS; shutterflow ~12, obsidian"
     },
     {
       "id": "shell-appshell-favorites",
@@ -164,11 +223,22 @@
       "id": "shell-nav-defined",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "AppShell nav as a hand-written object, AppShellProps<Id>",
-      "to": "AppShell nav={defineNav(...)}, AppShellProps<typeof NAV>",
+      "from": "basalt-ui/shell#AppShell.nav",
+      "to": "AppShell nav={defineNav(...)}",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "`nav` takes only a `defineNav` result (a type-only brand) and `badges` is keyed by its item ids, so a typo in either fails tsc; a dot badge carries no `attention`",
+      "note": "a hand-written nav object; `nav` takes only a `defineNav` result (a type-only brand) and `badges` is keyed by its item ids, so a typo in either fails tsc; a dot badge carries no `attention`",
+      "verify": "tsc"
+    },
+    {
+      "id": "shell-nav-defined-props",
+      "since": "3.0.0",
+      "kind": "replace",
+      "from": "basalt-ui/shell#AppShellProps",
+      "to": "AppShellProps<typeof NAV>",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "`AppShellProps<Id>`; `nav` takes only a `defineNav` result (a type-only brand) and `badges` is keyed by its item ids, so a typo in either fails tsc; a dot badge carries no `attention`",
       "verify": "tsc"
     },
     {

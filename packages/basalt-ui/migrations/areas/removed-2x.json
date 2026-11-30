@@ -405,7 +405,7 @@
       "id": "removed-2x-global-APP_VERSION",
       "since": "3.0.0",
       "kind": "removed",
-      "from": "basalt-ui#__APP_VERSION__",
+      "from": "__APP_VERSION__",
       "note": "the ambient global went with basaltViteConfig, the one thing that defined it; an app that reads it puts `define: { __APP_VERSION__: ... }` in its vite.config and declares it in its own src"
     }
   ],

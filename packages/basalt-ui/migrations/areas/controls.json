@@ -289,9 +289,20 @@
     {
       "id": "controls-slot-types",
       "since": "3.0.0",
-      "kind": "moved",
-      "from": "basalt-ui/core/ports#ControlsSlot, FormLike",
-      "to": "basalt-ui/controls#ControlsSlot, FormLike",
+      "kind": "replace",
+      "from": "basalt-ui/core/ports#ControlsSlot",
+      "to": "basalt-ui/controls#ControlsSlot",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "the type `filterSlot` fills and the structural form `useFormDraft` takes import from the controls subpath",
+      "verify": "tsc"
+    },
+    {
+      "id": "controls-slot-types-FormLike",
+      "since": "3.0.0",
+      "kind": "replace",
+      "from": "basalt-ui/core/ports#FormLike",
+      "to": "basalt-ui/controls#FormLike",
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "the type `filterSlot` fills and the structural form `useFormDraft` takes import from the controls subpath",

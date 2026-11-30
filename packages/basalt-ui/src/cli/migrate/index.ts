@@ -2,8 +2,8 @@
  * `basalt-ui migrate --from <version> --profile <p> [--json] [--check]`
  * (docs/v3/concepts/migration-release.md 3.3).
  *
- * Reads the app's imports (the census), selects the migration rows newer than `--from` whose symbol
- * the app imports, and prints what changes. Never writes, never touches the network.
+ * Reads the app's imports (the census), selects the migration rows newer than `--from` whose
+ * `from` (`parseFrom` in rows.ts) the app matches, and prints what changes. Never writes, never touches the network.
  * `--check` exits 1 while a removed symbol is still imported, a legacy scheme-attribute
  * selector remains, or a legacy-namespace storage or url key has no row.
  *
@@ -11,14 +11,15 @@
  */
 import { parseArgs } from 'node:util'
 
-import { CENSUSED_MODULE, findText, takeCensus } from './census'
+import { findCommand, findText, takeCensus } from './census'
 import type { Census } from './census'
-import { PROFILES, inRange, loadMigrationFiles, newerFiles, parseVersion } from './rows'
+import { PROFILES, inRange, loadMigrationFiles, newerFiles, parseFrom, parseVersion } from './rows'
 import type {
   AttrRow,
   MigrationFile,
   MigrationRow,
   Profile,
+  RowFrom,
   RuleRow,
   StorageRow,
   TokenRename,
@@ -44,7 +45,7 @@ const BUILTIN_SELECTOR = '[data-mantine-color-scheme'
 export interface ReportRow extends MigrationRow {
   /** Rows file the row came from, relative to `migrations/`. */
   source: string
-  /** `file:line` places the app imports or uses the row's symbol. */
+  /** `file:line` places the app imports, declares or uses what the row's `from` names. */
   at: string[]
 }
 
@@ -65,7 +66,7 @@ export interface MigrateReport {
   scanned: number
   /** Rows files holding at least one entry newer than `--from`. */
   sources: string[]
-  /** Rows whose symbol the app imports (or, for a non-basalt-ui `from`, whose text it contains). */
+  /** Rows whose `from` the app matches: an import, a command, a declared peer or a word. */
   rows: ReportRow[]
   tokens: {
     renamed: (TokenRename & { at: string[] })[]
@@ -93,6 +94,27 @@ function rowApplies(profile: Profile, profiles: readonly string[] | undefined): 
 
 const escapeRe = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+type ImportFrom = Extract<RowFrom, { form: 'import' }>
+
+/** Whether a module or `module#symbol` the app imports is the one a row's pattern (`*` globs) names. */
+function globbed(pattern: string): (value: string) => boolean {
+  if (!pattern.includes('*')) return (value) => value === pattern
+  const re = new RegExp(`^${pattern.split('*').map(escapeRe).join('.*')}$`)
+  return (value) => re.test(value)
+}
+
+/** The census keys (`module#symbol`, or the modules for a symbol-less row) an import row names. */
+function importKeys(census: Census, from: ImportFrom): string[] {
+  const module = globbed(from.module)
+  if (from.symbol === undefined || from.symbol === '*') {
+    return [...census.modules.keys()].filter(module)
+  }
+  return [...census.symbols.keys()].filter((key) => {
+    const hash = key.indexOf('#')
+    return key.slice(hash + 1) === from.symbol && module(key.slice(0, hash))
+  })
+}
+
 /**
  * Whether an importing file still writes the removed member: for a prop row, the attribute inside
  * the component's own opening tag; for a compound member, `Local.member`.
@@ -110,41 +132,41 @@ function memberStillUsed(census: Census, key: string, member: string, kind: stri
   return false
 }
 
-/**
- * Where an app takes what another library's row names: `A`, `A.prop`, `A.p | B.p` (either one), or
- * `*.prop` (any import of the module, since the census cannot say which component takes the prop).
- */
-function subjectPlaces(census: Census, module: string, symbol: string): string[] {
-  const names = symbol.split(' | ').map((subject) => subject.split('.')[0] ?? '')
-  if (names.includes('*')) return census.modules.get(module) ?? []
-  return [...new Set(names.flatMap((name) => census.symbols.get(`${module}#${name}`) ?? []))]
-}
-
-/** Where the app uses the row's symbol, and whether that is a removed thing still in use. */
+/** Where the app matches the row's `from`, and whether that is a removed basalt-ui thing still in use. */
 function matchRow(row: MigrationRow, census: Census): { at: string[]; removed: boolean } {
-  const hash = row.from.indexOf('#')
-  const module = hash < 0 ? row.from : row.from.slice(0, hash)
-  if (!CENSUSED_MODULE.test(module)) return { at: findText(census, row.from), removed: false }
-  // Only a basalt-ui name still imported fails `--check`: another library's own types gate it.
-  const basalt = isBasalt(module)
-  if (hash < 0) {
-    const at = census.modules.get(module) ?? []
-    return { at, removed: basalt && REMOVING.has(row.kind) && at.length > 0 }
+  const from = parseFrom(row.from) ?? { form: 'text' as const, needle: row.from }
+  if (from.form === 'peer') return { at: census.peers.get(from.name) ?? [], removed: false }
+  if (from.form === 'command') {
+    return { at: findCommand(census, from.verb, from.words), removed: false }
   }
-  const symbol = row.from.slice(hash + 1)
-  const dot = symbol.indexOf('.')
-  if (!basalt) return { at: subjectPlaces(census, module, symbol), removed: false }
-  const key = `${module}#${dot < 0 ? symbol : symbol.slice(0, dot)}`
-  const at = census.symbols.get(key) ?? []
-  if (at.length === 0) return { at, removed: false }
-  if (dot < 0) return { at, removed: REMOVING.has(row.kind) }
+  if (from.form === 'text') {
+    const needle = from.needle.endsWith('*') ? from.needle.slice(0, -1) : from.needle
+    return { at: findText(census, needle), removed: false }
+  }
+  const keys = importKeys(census, from)
+  const symbol = from.symbol === '*' ? undefined : from.symbol
+  const places = symbol === undefined ? census.modules : census.symbols
+  const at = [...new Set(keys.flatMap((key) => places.get(key) ?? []))]
+  if (at.length === 0 || !isBasalt(from.module)) return { at, removed: false }
+  const { member } = from
+  if (member === undefined) {
+    return { at, removed: from.symbol !== '*' && REMOVING.has(row.kind) }
+  }
   const removing = REMOVING.has(row.kind) || REMOVING_PROP.has(row.kind)
-  return { at, removed: removing && memberStillUsed(census, key, symbol.slice(dot + 1), row.kind) }
+  return {
+    at,
+    removed: removing && keys.some((key) => memberStillUsed(census, key, member, row.kind)),
+  }
 }
 
 function mapped(key: string, rows: readonly MigrationRow[]): boolean {
-  const module = key.slice(0, key.indexOf('#'))
-  return rows.some((r) => r.from === module || r.from === key || r.from.startsWith(`${key}.`))
+  const hash = key.indexOf('#')
+  return rows.some((r) => {
+    const from = parseFrom(r.from)
+    if (from?.form !== 'import') return false
+    if (!globbed(from.module)(key.slice(0, hash))) return false
+    return from.symbol === undefined || from.symbol === '*' || from.symbol === key.slice(hash + 1)
+  })
 }
 
 export interface ReportInput {
