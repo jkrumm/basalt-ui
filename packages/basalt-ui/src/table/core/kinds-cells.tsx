@@ -57,6 +57,17 @@ export function cellAttributes(
   }
 }
 
+/** The tones a cell, a header or a row may be grounded in: the status tones that have a tint. */
+export type TintTone = 'good' | 'warn' | 'bad' | 'info'
+
+/**
+ * The tint a tone paints a cell's ground in, or `undefined` for `neutral` and `accent`: the common
+ * value stays plain, and the accent is the focus and selection color, never a status.
+ */
+export function tintTone(tone: Tone | undefined): TintTone | undefined {
+  return tone === 'good' || tone === 'warn' || tone === 'bad' || tone === 'info' ? tone : undefined
+}
+
 const minorDigits = new Map<string, number>()
 
 /** The currency's own minor digits (`2` for EUR, `0` for JPY), cached per code. */

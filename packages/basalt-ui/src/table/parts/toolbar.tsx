@@ -33,6 +33,7 @@ import { OrderList } from './order-list'
 import { activeFilters, filterableSpecs, rankableSpecs } from './toolbar-filters'
 import { ViewsBar } from './views'
 import type { ViewParam } from './views'
+import { isBulkShown, ToolbarBulkBar, useToolbarSlot } from './bulk-bar'
 
 function Search<T>({ model }: { model: TableModel<T> }): ReactElement {
   const searchLabel = useSearchLabel(model.label)
@@ -187,6 +188,7 @@ export function TableToolbar<T>({
   onExport?: () => void
 }): ReactElement {
   const model = modelOf(instance)
+  useToolbarSlot(model.id)
   return (
     <search
       data-slot="table-toolbar"
@@ -194,14 +196,20 @@ export function TableToolbar<T>({
       className="@container/toolbar flex min-w-0 flex-col gap-2 pb-2"
     >
       {views && <ViewsBar model={model} view={view} onExport={onExport} />}
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <Search model={model} />
-        <span data-slot="table-filter-add" className="inline-flex @max-[479.9px]/toolbar:hidden">
-          <AddFilter model={model} />
-        </span>
-        <FiltersSheet model={model} />
-        <Display model={model} />
-      </div>
+      {/* While rows are ticked the bulk bar takes the search row, at the row's control height, so
+          the views above, the chips below and the table do not move. */}
+      {isBulkShown(model) ? (
+        <ToolbarBulkBar table={instance} />
+      ) : (
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Search model={model} />
+          <span data-slot="table-filter-add" className="inline-flex @max-[479.9px]/toolbar:hidden">
+            <AddFilter model={model} />
+          </span>
+          <FiltersSheet model={model} />
+          <Display model={model} />
+        </div>
+      )}
       <ChipList model={model} />
     </search>
   )

@@ -13,9 +13,9 @@ import type { DateStyle, Format } from '../../core/format'
 import type { Box, Delta, IconComponent, LinkHref, Tone } from '../../core/ports'
 import type { Action } from '../../core/action'
 import type { CheckedChords } from '../../core/chord'
-import type { CardSlot, DateRangeLike, KindColumn, Priority } from '../contract'
+import type { CardSlot, ColumnKeysOf, DateRangeLike, KindColumn, Priority } from '../contract'
 import { codec } from './kinds-codec'
-import type { CodecKind, CodecOptions, TableSchema } from './kinds-codec'
+import type { CodecOptions, TableSchema } from './kinds-codec'
 import {
   Absent,
   BooleanCell,
@@ -47,7 +47,7 @@ import {
   toInstant,
 } from './kinds-cells'
 import { SubLine } from './cell-parts'
-import { KIND_DEFAULTS, KIND_SPEC } from './kinds-spec'
+import { KIND_DEFAULTS, KIND_SPEC, specOf } from './kinds-spec'
 import { KIND_ICONS } from './kind-icons'
 import type {
   Aggregate,
@@ -61,7 +61,6 @@ import type {
   Width,
 } from './kinds-spec'
 
-export { checkSchema } from './kinds-codec'
 export type { CellCodecKind, CodecKind, CodecOptions, TableSchema } from './kinds-codec'
 export { engineColumn } from './kinds-engine'
 export type { EngineColumn } from './kinds-engine'
@@ -76,8 +75,11 @@ export type KeysOf<T, V> = {
 
 /** Options every keyed kind takes. */
 export type CommonOptions = {
-  /** Header text. Default: the id in sentence case (`createdAt` is `Created at`). */
-  header?: string
+  /**
+   * Header text, or a label with a second line and a tone. Default: the id in sentence case
+   * (`createdAt` is `Created at`).
+   */
+  header?: string | ColumnHeader
   /** Column id when it differs from the key (two columns over one field). */
   id?: string
   /** What survives a narrow tier: 1 always, 2 reduced and up, 3 full only. */
@@ -269,6 +271,11 @@ export type StatusOptions<O extends string = string, T = unknown> = CommonOption
     filter?: 'multi'
     /** The toned dot alone, its word for assistive tech and on hover: a column of states read by color at a glance. */
     lamp?: boolean
+    /**
+     * The cell's ground in a tone's tint, for the exception (`bad` on a missed visit); `undefined` or
+     * `neutral` for the common value, which stays plain. Only `good`, `warn`, `bad` and `info` tint.
+     */
+    tint?: (value: O, row: T) => Tone | undefined
   } & AgeOption<T>
 export type DeltaOptions = CommonOptions &
   RangeFilterOptions & {
@@ -368,7 +375,12 @@ export type CellOptions<
   aggregate?: { fn: A; draw?: (value: number, env: CellEnv) => string }
   /** A reader may group the rows by this column, under its `text`. */
   group?: boolean
-  header?: string
+  header?: string | ColumnHeader
+  /**
+   * The cell's ground in a tone's tint, for the exception; `undefined` or `neutral` for the common
+   * value, which stays plain. Only `good`, `warn`, `bad` and `info` tint.
+   */
+  tint?: (value: NoInfer<V>, row: T) => Tone | undefined
   /** An icon drawn before the header text, where header icons are on. */
   headerIcon?: IconComponent
   /** What the column answers, one or two sentences: one mark after the header label opens it as a hint. */
@@ -391,7 +403,166 @@ type AnyCellOptions<T> = CellOptions<
   Aggregate
 >
 
+/** The `id` option of a keyed kind, kept as a literal: the column's id when it differs from the key. */
+type IdOf<I extends string> = { id?: I }
+
+/**
+ * A column's header: a string, or a label with a second line under it (a weekday under a date) and a
+ * tone, drawn as the header's ground in the tone's tint, never as ink. Never a node: the plan sizes a
+ * header from its text and the phone card names a value by its label.
+ */
+export type ColumnHeader = { label: string; sub?: string; tone?: Tone }
+
+/**
+ * A run of generated columns, one per item (the days of a matrix, the months of a year). Each id is
+ * `<prefix>.<key(item)>`; `column` builds the item's column from that id (`c.cell(id, ...)`), and the
+ * run sets its header. `group` names the header drawn over neighbouring columns that share it (the
+ * month over its days); `current` marks the one column the reader stands in (today).
+ */
+export type RunOptions<T, P extends string, I, C extends KindColumn<T, string, string>> = {
+  key: (item: I) => string
+  header: (item: I) => string | ColumnHeader
+  group?: (item: I) => string
+  current?: (item: I) => boolean
+  column: (id: `${P}.${string}`, item: I) => C
+}
+
+/**
+ * The kind constructors of `col<T>()`. Each returns its id in the type (the key, or the `id` option),
+ * so `useDataTable` checks `group.by`, the state handle and the codec against the columns it draws.
+ */
 export type Col<T> = {
+  entity<K extends KeysOf<T, string>, const I extends string = K>(
+    key: K,
+    o?: EntityOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  /** An entity whose leading icon is picked per row from a typed map, for records of mixed kinds in one list. */
+  title<const N extends string, K extends KeysOf<T, string>, const I extends string = K>(
+    key: K,
+    o: TitleOptions<T, N> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  /** A face and a name, with an optional muted role. */
+  person<K extends KeysOf<T, string>, const I extends string = K>(
+    key: K,
+    o?: PersonOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  /** Several people as overlapping faces. */
+  people<K extends KeysOf<T, readonly string[]>, const I extends string = K>(
+    key: K,
+    o?: PeopleOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  /** Chips on one line, a `+N` for the ones that do not fit. */
+  tags<K extends KeysOf<T, readonly string[]>, const I extends string = K>(
+    key: K,
+    o?: TagsOptions & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  /** A date as `26 days late` or `in 4 days`, toned by declared thresholds. */
+  countdown<K extends KeysOf<T, string | number | Date>, const I extends string = K>(
+    key: K,
+    o?: CountdownOptions & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  /** A URL, an address or a record link as quiet text. */
+  link<K extends KeysOf<T, string>, const I extends string = K>(
+    key: K,
+    o?: LinkOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  text<K extends KeysOf<T, string>, const I extends string = K>(
+    key: K,
+    o?: TextOptions & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  number<K extends KeysOf<T, number>, const I extends string = K>(
+    key: K,
+    o?: NumberOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  money<K extends KeysOf<T, number>, const I extends string = K>(
+    key: K,
+    o: MoneyOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  date<K extends KeysOf<T, string | number | Date>, const I extends string = K>(
+    key: K,
+    o?: DateOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  relativeTime<K extends KeysOf<T, string | number | Date>, const I extends string = K>(
+    key: K,
+    o?: RelativeTimeOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  /** Its `options` are the values its filter holds, in the type of the table's state. */
+  status<K extends KeysOf<T, string>, const O extends string, const I extends string = K>(
+    key: K,
+    o: StatusOptions<O, T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>, NoInfer<O>>
+  delta<K extends KeysOf<T, number>, const I extends string = K>(
+    key: K,
+    o: DeltaOptions & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  meter<K extends KeysOf<T, number>, const I extends string = K>(
+    key: K,
+    o?: MeterOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  /** A share from 0 to 1 as a thin bar with its percent label. */
+  progress<K extends KeysOf<T, number>, const I extends string = K>(
+    key: K,
+    o?: ProgressOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  boolean<K extends KeysOf<T, boolean>, const I extends string = K>(
+    key: K,
+    o?: BooleanOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  spark<const I extends string>(id: I, o: SparkOptions<T>): KindColumn<T, NoInfer<I>>
+  select<K extends KeysOf<T, string>, const I extends string = K>(
+    key: K,
+    o: SelectOptions<T> & IdOf<I>,
+  ): KindColumn<T, NoInfer<I>>
+  /** The row actions: the "..." menu, the right-click menu, and the palette and chords on the reader's row. A reserved chord does not compile. */
+  actions<const A extends readonly Action<T>[]>(
+    actions: A & CheckedChords<A>,
+    o?: { header?: string },
+  ): KindColumn<T, never>
+  /**
+   * An own cell, for a value no kind fits: typed from `value`, it sorts, filters, reduces, groups,
+   * exports and reads in the phone card like a kind. Counted by `lint --stats` (`cells`).
+   */
+  cell<
+    const Id extends string,
+    const F extends CellFilterName | undefined = undefined,
+    P extends DateRangeLike | undefined = undefined,
+    A extends Aggregate = never,
+    V extends CellValueFor<F, P, A> = CellValueFor<F, P, A>,
+  >(
+    id: Id,
+    o: CellOptions<T, V, F, P, A>,
+  ): KindColumn<T, NoInfer<Id>>
+  /**
+   * Generated columns, one per item, ids `<prefix>.<key>`: spread them into the column list. A group
+   * header row draws over neighbours that share `group`; `current` marks today's column.
+   *
+   * @example
+   * ...c.run('day', days, {
+   *   key: (d) => d.iso,
+   *   group: (d) => d.month,
+   *   header: (d) => ({ label: d.date, sub: d.weekday }),
+   *   current: (d) => d.iso === today,
+   *   column: (id, d) => c.cell(id, { value: (r) => r.days[d.iso], text, render, width: 4 }),
+   * })
+   */
+  run<const P extends string, I, C extends KindColumn<T, `${P}.${string}`, string>>(
+    prefix: P,
+    items: readonly I[],
+    o: RunOptions<T, P, I, C>,
+  ): readonly C[]
+  /**
+   * The table's state schema, read off its column list: ids, kinds and a status column's options, so
+   * `tableCodec` writes and reads only what the columns hold. Build the list at module scope and pass
+   * the same list to `useDataTable`; a codec over other columns does not compile there.
+   */
+  codec<C extends readonly KindColumn<T, string, string>[]>(
+    columns: C,
+    o?: CodecOptions<ColumnKeysOf<C>>,
+  ): TableSchema<ColumnKeysOf<C>>
+}
+
+/** The implementation's view of `Col<T>`: ids as plain strings; `col` hands it out as `Col<T>`. */
+type ColImpl<T> = {
   entity(key: KeysOf<T, string>, o?: EntityOptions<T>): KindColumn<T>
   /** An entity whose leading icon is picked per row from a typed map, for records of mixed kinds in one list. */
   title<const K extends string>(key: KeysOf<T, string>, o: TitleOptions<T, K>): KindColumn<T>
@@ -436,10 +607,12 @@ export type Col<T> = {
     id: string,
     o: CellOptions<T, V, F, P, A>,
   ): KindColumn<T>
-  codec<const M extends Readonly<Record<string, CodecKind>>>(
-    kinds: M,
-    o?: CodecOptions,
-  ): TableSchema<M>
+  codec(columns: readonly KindColumn<T>[], o?: CodecOptions): TableSchema
+  run<I>(
+    prefix: string,
+    items: readonly I[],
+    o: RunOptions<T, string, I, KindColumn<T>>,
+  ): readonly KindColumn<T>[]
 }
 
 // ---- Dev validation -----------------------------------------------------------------------
@@ -502,7 +675,7 @@ const OPTION_KEYS: Readonly<
   date: { allowed: [...COMMON, 'style', 'filter', 'picker', 'icon', 'mono'], required: [] },
   relativeTime: { allowed: [...COMMON, 'filter', 'picker', 'icon', 'mono'], required: [] },
   status: {
-    allowed: [...COMMON, 'options', 'labels', 'tone', 'filter', 'icon', 'lamp', 'age'],
+    allowed: [...COMMON, 'options', 'labels', 'tone', 'filter', 'icon', 'lamp', 'age', 'tint'],
     required: ['options'],
   },
   delta: {
@@ -539,6 +712,7 @@ const OPTION_KEYS: Readonly<
       'priority',
       'width',
       'align',
+      'tint',
     ],
     required: ['value', 'text', 'render'],
   },
@@ -759,6 +933,10 @@ export function humanize(id: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
+/** A header's label, from its string or its `ColumnHeader`. */
+const labelOf = (header: string | ColumnHeader | undefined): string | undefined =>
+  typeof header === 'object' ? header.label : header
+
 /** The unit belongs in the header: `Amount (EUR)`. A header that already names it is kept. */
 export function withUnit(header: string, unit: string | undefined): string {
   if (unit === undefined || unit === '' || header.includes(unit)) return header
@@ -814,6 +992,10 @@ function floorOf(width: Width, header: string, chrome: number = HEADER_CHROME_CH
 function build<T>(b: Base<T>): KindColumn<T> {
   const defaults = KIND_DEFAULTS[b.kind]
   const common = b.common ?? {}
+  // A two-line header asks for the room of its longer line.
+  const named = typeof common.header === 'object' ? common.header : undefined
+  const floorText =
+    named?.sub !== undefined && named.sub.length > b.header.length ? named.sub : b.header
   const icon =
     common.headerIcon === false ? undefined : (common.headerIcon ?? KIND_ICONS[b.kind] ?? undefined)
   const sort =
@@ -836,6 +1018,8 @@ function build<T>(b: Base<T>): KindColumn<T> {
     id: b.id,
     kind: b.kind,
     header: b.header,
+    ...(named?.sub !== undefined && { headerSub: named.sub }),
+    ...(named?.tone !== undefined && { headerTone: named.tone }),
     ...(icon !== undefined && { headerIcon: icon }),
     ...(common.help !== undefined && { help: common.help }),
     ...(b.kind !== 'spark' && b.kind !== 'actions' && { search: searchOf(b) }),
@@ -843,7 +1027,7 @@ function build<T>(b: Base<T>): KindColumn<T> {
     align: defaults.align,
     numerals: defaults.numerals,
     wrap: defaults.wrap,
-    width: floorOf(defaults.width, b.header),
+    width: floorOf(defaults.width, floorText),
     sort,
     filter: null,
     card: common.card === undefined ? defaults.card : [common.card, ...defaults.card],
@@ -858,7 +1042,7 @@ function build<T>(b: Base<T>): KindColumn<T> {
     HEADER_CHROME_CH +
     (spec.headerIcon === undefined ? 0 : HEADER_ICON_CH) +
     (spec.help === undefined ? 0 : HEADER_HELP_CH)
-  if (chrome !== HEADER_CHROME_CH) spec.width = floorOf(spec.width, b.header, chrome)
+  if (chrome !== HEADER_CHROME_CH) spec.width = floorOf(spec.width, floorText, chrome)
   const column: BuiltColumn<T> = { __brand: 'KindColumn', id: b.id, [KIND_SPEC]: spec }
   return column
 }
@@ -929,7 +1113,7 @@ function keyed<T>(
 ): KindColumn<T> {
   const id = o?.id ?? key
   validate(kind, id, o)
-  const base = o?.header ?? humanize(id)
+  const base = labelOf(o?.header) ?? humanize(id)
   return build<T>({
     kind,
     id,
@@ -958,7 +1142,7 @@ function keyed<T>(
  * const columns = [c.entity('payee', { header: 'Payee' }), c.money('amount', { currency: 'EUR' })]
  */
 export function col<T>(): Col<T> {
-  const columns: Col<T> = {
+  const columns: ColImpl<T> = {
     entity: (key, o) =>
       keyed<T>(
         'entity',
@@ -1027,7 +1211,7 @@ export function col<T>(): Col<T> {
         },
       ),
     people: (key, o) => {
-      const header = o?.header ?? humanize(o?.id ?? key)
+      const header = labelOf(o?.header) ?? humanize(o?.id ?? key)
       return keyed<T>(
         'person',
         key,
@@ -1147,7 +1331,7 @@ export function col<T>(): Col<T> {
                 minCh:
                   Math.min(
                     HEADER_MAX_CH,
-                    (o?.header ?? humanize(o?.id ?? key)).length + HEADER_CHROME_CH,
+                    (labelOf(o?.header) ?? humanize(o?.id ?? key)).length + HEADER_CHROME_CH,
                   ) + (o?.headerIcon === false ? 0 : HEADER_ICON_CH),
                 maxCh: SHORT_TEXT_MAX_CH,
               },
@@ -1180,7 +1364,7 @@ export function col<T>(): Col<T> {
             : 'neutral'
       const fractionText = (format: Format, v: number, of: number): string =>
         `${formatNumber(format, v, o?.digits)}/${formatNumber(format, of, o?.digits)}`
-      const header = withUnit(o?.header ?? humanize(o?.id ?? key), o?.unit)
+      const header = withUnit(labelOf(o?.header) ?? humanize(o?.id ?? key), o?.unit)
       const slotted = o?.trend !== undefined || o?.age !== undefined
       // the figure's own room (a fraction is `455/472`), then a slot each for the arrow and the age
       const ch =
@@ -1373,11 +1557,12 @@ export function col<T>(): Col<T> {
                       )) + (o?.age === undefined ? 0 : AGE_CH),
                 flex: false,
               },
-              o?.header ?? humanize(o?.id ?? key),
+              labelOf(o?.header) ?? humanize(o?.id ?? key),
             ),
             options: o?.options ?? [],
             ...(o?.labels !== undefined && { labels: o.labels }),
             ...(o?.tone !== undefined && { tone: o.tone as (value: string) => Tone }),
+            ...(o?.tint !== undefined && { tint: tintOf<T>(read<T>(key), o.tint as Tint<T>) }),
             filter: o?.filter === 'multi' ? 'anyOf' : null,
           },
         },
@@ -1408,7 +1593,7 @@ export function col<T>(): Col<T> {
       ),
     meter: (key, o) => {
       const id = o?.id ?? key
-      const label = o?.header ?? humanize(id)
+      const label = labelOf(o?.header) ?? humanize(id)
       const max = o?.max
       const perRow = typeof max === 'function'
       const maxOf = (row: T): number | null => {
@@ -1481,7 +1666,7 @@ export function col<T>(): Col<T> {
     },
     progress: (key, o) => {
       const part = read<T>(key)
-      const label = o?.header ?? humanize(o?.id ?? key)
+      const label = labelOf(o?.header) ?? humanize(o?.id ?? key)
       // the sort, range filter and footers read the share in percent; the cell reads the share
       const percentOf = (row: T): number | null => {
         const share = part(row)
@@ -1535,7 +1720,7 @@ export function col<T>(): Col<T> {
     spark: (id, o) => {
       validate('spark', id, o)
       const total = o.value
-      const header = o?.header ?? o.label
+      const header = labelOf(o?.header) ?? o.label
       return build<T>({
         kind: 'spark',
         id,
@@ -1579,7 +1764,7 @@ export function col<T>(): Col<T> {
       return build<T>({
         kind: 'actions',
         id: 'actions',
-        header: o?.header ?? 'Actions',
+        header: labelOf(o?.header) ?? 'Actions',
         value: () => undefined,
         draw: null,
         extra: { actions },
@@ -1595,7 +1780,7 @@ export function col<T>(): Col<T> {
         const v = read(row)
         return v === undefined ? '' : o.text(v)
       }
-      const header = o.header ?? humanize(id)
+      const header = labelOf(o.header) ?? humanize(id)
       const range = o.filter === 'range'
       const day = range && o.picker !== undefined
       const aggregate = o.aggregate
@@ -1611,6 +1796,7 @@ export function col<T>(): Col<T> {
         header,
         value: (row) => o.value(row),
         common: {
+          ...(o.header !== undefined && { header: o.header }),
           headerIcon: o.headerIcon ?? false,
           ...(o.card !== undefined && { card: o.card }),
           ...(o.priority !== undefined && { priority: o.priority }),
@@ -1635,15 +1821,50 @@ export function col<T>(): Col<T> {
           ...(o.picker !== undefined && { picker: o.picker }),
           ...(day && { day: true }),
           ...(o.group === true && { groupable: true }),
+          ...(o.tint !== undefined && { tint: tintOf<T>(read, o.tint as Tint<T>) }),
           ...(total !== undefined && { drawTotal: total }),
           ...(aggregate !== undefined &&
             total !== undefined && { footer: { fn: aggregate.fn, draw: total } }),
           align: o.align ?? 'start',
           width,
+          bareWidth: { ch: o.width ?? CELL_CH, flex: false },
         },
       })
-    }) as Col<T>['cell'],
-    codec: (kinds, o) => codec(kinds, o),
+    }) as ColImpl<T>['cell'],
+    run: (prefix, items, o) =>
+      items.map((item) => {
+        const column = o.column(`${prefix}.${o.key(item)}`, item)
+        const header = o.header(item)
+        const label = typeof header === 'object' ? header.label : header
+        const sub = typeof header === 'object' ? header.sub : undefined
+        const spec = specOf(column)
+        const floorText = sub !== undefined && sub.length > label.length ? sub : label
+        const run: KindSpec<T> = {
+          ...spec,
+          header: label,
+          ...(sub !== undefined && { headerSub: sub }),
+          ...(typeof header === 'object' &&
+            header.tone !== undefined && { headerTone: header.tone }),
+          ...(o.group !== undefined && { group: o.group(item) }),
+          ...(o.current?.(item) === true && { current: true }),
+          // The cell's declared width, floored by the header the run sets, not by its id.
+          width: floorOf(spec.bareWidth ?? spec.width, floorText),
+        }
+        const built: BuiltColumn<T> = { __brand: 'KindColumn', id: column.id, [KIND_SPEC]: run }
+        return built
+      }),
+    codec: (list, o) => codec(list, o),
   }
-  return columns
+  // The implementation reads ids as plain strings; each constructor writes the id its signature names.
+  return columns as Col<T>
+}
+
+/** A tint over a column's value: the tone of a present value, nothing for an absent one. */
+type Tint<T> = (value: unknown, row: T) => Tone | undefined
+
+function tintOf<T>(value: (row: T) => unknown, tint: Tint<T>): (row: T) => Tone | undefined {
+  return (row) => {
+    const v = value(row)
+    return isAbsent(v) ? undefined : tint(v, row)
+  }
 }

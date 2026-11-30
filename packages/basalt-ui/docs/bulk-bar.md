@@ -10,9 +10,9 @@ slots: []
 # BulkBar
 
 The bulk bar of a table, or of any list that keeps its own selection. Renders nothing while
-nothing is selected. `DataTable` composes the table form above the scroller. The list form is a
-floating bar for the list to place at its foot: it wraps its actions rather than clip them, so
-it fits the narrowest list it sits in.
+nothing is selected. `DataTable` composes the table form above the scroller, unless a `TableToolbar`
+of the table is mounted, which draws it. The list form is a floating bar for the list to place at
+its foot: it wraps its actions rather than clip them, so it fits the narrowest list it sits in.
 
 ## Signature
 

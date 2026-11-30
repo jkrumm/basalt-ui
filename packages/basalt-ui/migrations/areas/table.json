@@ -246,6 +246,26 @@
       "manual": true,
       "note": "one `focus` prop takes the focus, `{ focus, id }`, `{ focus, holds }` or `{ focus, series }`; `key` is `series`, and the focus is the handle or the page's scope, never a hand-written `{ setSeries, seriesItem }`",
       "verify": "tsc: focusSeries on DataTable is an excess-property error"
+    },
+    {
+      "id": "tb-codec-columns",
+      "kind": "replace",
+      "from": "basalt-ui/table#col().codec({ <id>: '<kind>' })",
+      "to": "c.codec(columns, { defaults, prefix }) over the column list the table draws",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "move the columns to module scope and pass the same list to useDataTable; a column that writes render state becomes a function of that writer, called once with a no-op for the codec; row actions may join at render. defaults takes sort and pageSize only; a status filter or rank keeps only the column's options",
+      "verify": "tsc: an object passed to c.codec is an error, and a state handle from a codec over other columns does not fit useDataTable state"
+    },
+    {
+      "id": "tb-typed-column-ids",
+      "kind": "replace",
+      "from": "basalt-ui/table#KindColumn<T>, TableRequest, FilterModel, TableState (string ids)",
+      "to": "KindColumn<T, Id, V>, TableRequest<K>, FilterModel<K>, TableState<K> with K = ColumnKeysOf<typeof columns>",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "group.by, sort ids, filter ids and a status column's filter values are checked against the columns; a server endpoint that reads request.filters gets the column ids and the status options as literal unions. An explicit useDataTable<Row>(...) keeps string ids; with page filters, drop the type argument (the filter default is no longer any)",
+      "verify": "tsc: a misspelt id in group.by, a sort or a filter model is an error"
     }
   ],
   "tokens": {

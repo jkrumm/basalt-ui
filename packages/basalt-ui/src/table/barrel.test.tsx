@@ -36,7 +36,7 @@ const ROWS: Row[] = [
   { id: 'c', name: 'Gamma', amount: 2 },
 ]
 const c = col<Row>()
-const schema: TableSchema = c.codec({ name: 'entity', amount: 'number' })
+const schema: TableSchema = c.codec([c.entity('name'), c.number('amount')])
 
 function useRows(mode: Mode = { kind: 'client' }): DataTableInstance<Row> {
   return useDataTable<Row>({

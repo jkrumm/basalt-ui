@@ -22,15 +22,15 @@ what `shot detect` reports of a column it hides, are in `col`.
 ## Signature
 
 ```ts
-useDataTable<T, const F extends readonly unknown[] = readonly any[]>(options: UseDataTable<T, F>): DataTableInstance<T>
+useDataTable<T, const F extends readonly unknown[] = readonly [], C extends readonly KindColumn<T, string, string>[] = readonly KindColumn<T>[]>(options: UseDataTable<T, F, C> & { columns: readonly KindColumn<T, string, string>[]; }): DataTableInstance<T>
   // either detail, detailById or onRowActivate + activeRowId
   id: string
   label: string
-  columns: readonly KindColumn<T>[]
+  columns: C & readonly KindColumn<T, string, string>[]  // The kind columns, in declared order
   data?: readonly T[]  // Optional while `phase` is a pending query: the table shows its loading phase until rows arrive
   getRowId: (row: T) => string
   mode: Mode
-  state?: StateHandle<TableState>
+  state?: StateHandle<TableState<ColumnKeysOf<C>>>  // The table state's handle: `field.composite(tableCodec(c.codec(columns)))` over the same columns
   phase?: Phase | QueryStateLike
   bodyRows?: number  // The rows the page expects: a table that mounts loading draws this many skeleton rows, so the frame does not jump when they arrive; default 6
   now?: number  // A fixed clock in epoch ms for the relative-time cells (a fixture, a test)
@@ -45,8 +45,9 @@ useDataTable<T, const F extends readonly unknown[] = readonly any[]>(options: Us
   rowHeight?: RowHeight  // The body's row height until a reader picks one in a view: the density row of `dense` (2rem), `normal` (2.5rem) or `comfortable` (3rem); the head keeps its height
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on a row opens the row's actions (the entries of its `c.actions` column) where the pointer is, as its "..." button does; default true
   rowNumbers?: boolean  // A row-number column after the tick: the row's place in the request (it runs on across groups and pages)
-  group?: { by: string; summary?: (rows: readonly T[], box: Box) => ReactNode; fold?: boolean; }  // The rows grouped by a column, until a reader picks another column or none in a view
+  group?: { by: ColumnIdOf<C>; summary?: (rows: readonly T[], box: Box) => ReactNode; fold?: boolean; }  // The rows grouped by a column, until a reader picks another column or none in a view
   nested?: { parentOf: (row: T) => string | null | undefined; }  // Nested rows (client mode only, never with `group`): each row is drawn under the row `parentOf` names, one level deeper, with the indent and the expander the table draws in its first column; a row whose parent is absent, itself or below it is a root
+  rowState?: (row: T) => RowState  // A row that draws apart from the rest, closed to the tone set: `muted` or `error`, with an optional `text` that replaces its value cells
   selection?: { bulk: Action<BulkTarget<T>>[]; selectAll?: boolean; }
   views?: { store?: ViewStore; }
   layouts?: readonly (BuiltinLayout | TableLayoutSpec<T>)[]  // The layouts a reader may pick in the view row, in toggle order; the view saves the pick's id; default ['table']
@@ -64,7 +65,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly any[]>(options: Us
 
 `ControlHandle` import from `basalt-ui/router`: `import type { ControlHandle } from 'basalt-ui/router'`.
 
-`Action`, `BuiltinLayout`, `BulkTarget`, `DataTableInstance`, `KindColumn`, `Mode`, `PageFilters`, `RowHeight`, `StateHandle`, `TableLayoutSpec`, `TableState`, `UseDataTable`, `ViewStore` import from `basalt-ui/table`: `import type { Action, BuiltinLayout, BulkTarget, DataTableInstance, KindColumn, Mode, PageFilters, RowHeight, StateHandle, TableLayoutSpec, TableState, UseDataTable, ViewStore } from 'basalt-ui/table'`.
+`Action`, `BuiltinLayout`, `BulkTarget`, `ColumnIdOf`, `ColumnKeysOf`, `DataTableInstance`, `KindColumn`, `Mode`, `PageFilters`, `RowHeight`, `RowState`, `StateHandle`, `TableLayoutSpec`, `TableState`, `UseDataTable`, `ViewStore` import from `basalt-ui/table`: `import type { Action, BuiltinLayout, BulkTarget, ColumnIdOf, ColumnKeysOf, DataTableInstance, KindColumn, Mode, PageFilters, RowHeight, RowState, StateHandle, TableLayoutSpec, TableState, UseDataTable, ViewStore } from 'basalt-ui/table'`.
 
 `Box` import from `basalt-ui`: `import type { Box } from 'basalt-ui'`.
 

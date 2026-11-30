@@ -122,11 +122,10 @@ export const stackClass = () => <CellStack text="a" className="text-bad" />
 // @ts-expect-error a cell part takes no color
 export const metaColor = () => <CellMeta items={['a']} color="red" />
 
-// @ts-expect-error a codec names a cell by its filter, never by the bare kind with options
-export const codecCellOptions = () => c.codec({ spend: { kind: 'cell', filter: 'range' } })
+// @ts-expect-error a codec takes the column list, never a map of ids to kinds
+export const codecMap = () => c.codec({ spend: 'cell:range' })
 
-export const codecCell = () =>
-  c.codec({ spend: 'cell:range', account: 'cell:multi', seen: 'cell:days', note: 'cell:text' })
+export const codecCell = () => c.codec(ok)
 
 describe('c.cell (type-guard)', () => {
   test('is a compile-time fixture: see the @ts-expect-error directives above', () => {

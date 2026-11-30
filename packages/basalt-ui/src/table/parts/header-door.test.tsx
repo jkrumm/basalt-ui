@@ -8,7 +8,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { useEffect } from 'react'
 import type { ReactElement } from 'react'
 import { settled } from '../../testing/settled'
-import type { DateRangeLike, TableState } from '../contract'
+import type { ColumnKeys, DateRangeLike, TableState } from '../contract'
 import { tableCodec } from '../core/codec'
 import { col } from '../core/kinds'
 import { useDataTable, modelOf } from '../use-data-table'
@@ -255,18 +255,7 @@ describe('the new operators filter rows', () => {
 })
 
 describe('URL and saved views carry the new operators', () => {
-  const codec = tableCodec(
-    c.codec({
-      name: 'entity',
-      note: 'text',
-      state: 'status',
-      kind: 'select',
-      amount: 'money',
-      paid: 'boolean',
-      at: 'date',
-    }),
-    { warn: () => undefined },
-  )
+  const codec = tableCodec<ColumnKeys>(c.codec(COLUMNS), { warn: () => undefined })
 
   test('range, date range, anyOf, boolean and a rank round-trip through the URL', () => {
     const state: TableState = {

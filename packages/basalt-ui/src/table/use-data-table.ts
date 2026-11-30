@@ -31,8 +31,11 @@ import type {
   KindColumn,
   PageFilter,
   RowHeight,
+  RowState,
+  StateHandle,
   TableDisplay,
   TableEscape,
+  TableState,
   BuiltinLayout,
   TableLayoutSpec,
   TableRequest,
@@ -125,6 +128,8 @@ export type TableModel<T> = {
   setRowHeight(height: RowHeight | undefined): void
   /** The column the rows are grouped by, `null` for none (a server table never groups). */
   groupBy: string | null
+  /** How a row draws apart (`useDataTable`'s `rowState`); absent, every row is plain. */
+  rowState: ((row: T) => RowState | undefined) | undefined
   /** Whether the rows may be grouped by the column (client mode, a kind that groups). */
   groupable(id: string): boolean
   /** Writes the view's grouping: a column id, `null` for none, `undefined` for the declared `group`. */
@@ -503,9 +508,12 @@ function withoutFold(patch: Partial<TableDisplay>, id: string): Partial<TableDis
  */
 export function useDataTable<
   T,
-  // oxlint-disable-next-line typescript/no-explicit-any -- as `UseDataTable`'s default: an explicit `<Row>` call keeps the filter values loose
-  const F extends readonly unknown[] = readonly any[],
->(options: UseDataTable<T, F>): DataTableInstance<T> {
+  const F extends readonly unknown[] = readonly [],
+  C extends readonly KindColumn<T, string, string>[] = readonly KindColumn<T>[],
+>(
+  // The second member carries `T` from the columns, so a table whose data is still loading infers it.
+  options: UseDataTable<T, F, C> & { columns: readonly KindColumn<T, string, string>[] },
+): DataTableInstance<T> {
   const { mode, getRowId, columns } = options
   const t = useMessages(table)
   const format = useFormat()
@@ -535,7 +543,8 @@ export function useDataTable<
   const [clientCount, setClientCount] = useState<number | undefined>(undefined)
   const state = useTableState({
     id: options.id,
-    handle: options.state,
+    // The handle is typed by the columns' ids; the state machine reads ids as plain strings.
+    handle: options.state as StateHandle<TableState> | undefined,
     count: server ? countOf(mode) : clientCount,
     paged,
     resetOn: options.resetOn,
@@ -1029,6 +1038,7 @@ export function useDataTable<
     rowMenu: options.contextMenu === false ? undefined : rowActions,
     rowActions: rowActions ?? NO_ACTIONS,
     headerIcons: options.headerIcons ?? look === 'grid',
+    rowState: options.rowState,
     phone,
     cardsBelow: options.cardsBelow ?? 'regular',
     cursor: server && 'cursor' in mode ? mode.cursor : undefined,

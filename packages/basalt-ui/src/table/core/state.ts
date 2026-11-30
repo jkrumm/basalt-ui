@@ -44,7 +44,7 @@ export function createState(defaults?: Partial<TableRequest>): TableState {
 /** The ranks of a request as sorted entries, empty lists dropped: the same order map has one key. */
 function rankEntries(ranks: TableRequest['ranks']): [string, readonly string[]][] {
   return Object.entries(ranks ?? {})
-    .filter(([, order]) => order.length > 0)
+    .filter((entry): entry is [string, readonly string[]] => (entry[1]?.length ?? 0) > 0)
     .toSorted(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
 }
 

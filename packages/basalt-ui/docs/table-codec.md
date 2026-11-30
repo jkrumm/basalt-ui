@@ -10,16 +10,18 @@ slots: []
 # tableCodec
 
 The URL codec of a table: `field.composite(tableCodec(schema))` makes the whole table state one
-route field. The schema comes from `c.codec`, which names columns by id and kind only, so it can
-sit at module scope.
+route field. The schema comes from `c.codec(columns)`, read off the table's own column list, so the
+field's handle is typed by those columns and `useDataTable` takes it only over the same ones.
 
 ## Signature
 
 ```ts
-tableCodec(schema: TableSchema, options?: TableCodecOptions): TableCodec
+tableCodec<K extends ColumnKeys>(schema: TableSchema<K>, options?: TableCodecOptions): TableCodec<K>
   kinds: Readonly<Record<string, CodecKind>>
+  options: Readonly<Record<string, readonly string[]>>  // A status column's options: a decoded filter or rank keeps only these
   defaults: Partial<TableRequest>
   prefix: string
+  __keys?: K  // Type only: the column keys the schema was read from
 ```
 
 `CodecKind`, `TableCodec`, `TableCodecOptions`, `TableRequest`, `TableSchema` import from `basalt-ui/table`: `import type { CodecKind, TableCodec, TableCodecOptions, TableRequest, TableSchema } from 'basalt-ui/table'`.
@@ -28,8 +30,9 @@ tableCodec(schema: TableSchema, options?: TableCodecOptions): TableCodec
 
 ```tsx
 const c = col<Run>()
+const columns = [c.entity('name', { filter: 'text' }), c.number('km', { unit: 'km' })]
 const search = defineControls({
   key: 'runs',
-  fields: { table: field.composite(tableCodec(c.codec({ name: 'entity', km: 'number' }))) },
+  fields: { table: field.composite(tableCodec(c.codec(columns))) },
 })
 ```

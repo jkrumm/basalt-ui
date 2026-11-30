@@ -127,6 +127,7 @@ export function pruneView(
     })
   const ranks: Record<string, readonly string[]> = {}
   for (const [id, order] of Object.entries(request.ranks ?? {})) {
+    if (order === undefined) continue
     if (known.has(id)) ranks[id] = order
     else dropped.push(id)
   }
