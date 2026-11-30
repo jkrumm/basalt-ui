@@ -7,7 +7,8 @@
  * Route ownership is the brand on `validateSearch` (`./brand`): a page store's write from a route
  * that does not run it is refused, and a global store off the root route is refused in development.
  */
-import { useEffect, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
+import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import { useRouter, useRouterState, useSearch } from '@tanstack/react-router'
 import { persisted } from '../../core/persisted'
 import type { ControlHandle, ControlsSlot } from '../../core/ports'
@@ -506,11 +507,11 @@ export function defineControls<
     }
   }
 
-  // Routers lent by mounted hooks, so `clear()` (an event handler, no hook in reach) navigates.
+  // Routers lent by mounted hooks in the layout phase, so a `clear()` navigates, a child's on mount too.
   const mounts = new Map<LooseRouter, number>()
   const useLend = (router: LooseRouter): void => {
     assertNoConflict(id, (other) => runsStore(router, other))
-    useEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       assertGlobalsOnRoot(router)
       mounts.set(router, (mounts.get(router) ?? 0) + 1)
       return () => {
