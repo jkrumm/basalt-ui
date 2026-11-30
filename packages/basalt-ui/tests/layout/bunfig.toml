@@ -7,7 +7,10 @@
 # Compiles the fixture's Tailwind entry (fixture/tailwind.css) before the first fixture build. It does
 # no DOM work, so it does not reintroduce the happy-dom problem above. The path is relative to the
 # cwd (the repo root, where every entry point runs), like the root bunfig's own preload.
-preload = ["./packages/basalt-ui/tests/layout/fixture/tailwind-precompile.ts"]
+preload = [
+  "./tests/setup/memory-ceiling.ts",
+  "./packages/basalt-ui/tests/layout/fixture/tailwind-precompile.ts",
+]
 # NOT honoured by bun — a per-test ceiling only comes from `bun test --timeout <ms>`, which the
 # root `test:layout` script passes. Kept as documentation of the intended budget; without the
 # flag the first test after a cold Chrome boot (19 s on ubuntu-latest) dies at Bun's 5000 ms default.
