@@ -17,6 +17,10 @@ seam frame-body src/recipes/two-pane.tsx
 seam frame-body src/recipes/two-pane.tsx
 seam frame-body src/routes/kit/linked-focus.tsx
 seam frame-region src/routes/cards.tsx
+seam frame-region src/routes/cards.tsx
+seam frame-region src/routes/cards.tsx
+seam frame-region src/routes/cards.tsx
+seam frame-region src/routes/cards.tsx
 seam shell-custom src/routes/__root.tsx
 waiver basalt/control-home src/routes/kit/forms/inputs.tsx -- FormField binds one control and cannot reach into a group; this specimen shows the group's geometry, with no value to bind
 waiver basalt/control-home src/routes/kit/forms/inputs.tsx -- FormField binds one control and cannot reach into a group; this specimen shows the group's geometry, with no value to bind
