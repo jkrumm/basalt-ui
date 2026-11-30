@@ -9,7 +9,7 @@ import { LeaveGuardContext, useGuardedOpen, useLeaveGuard } from '../core/leave-
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
 import type { IconComponent } from '../core/ports'
-import { Button, buttonVariants } from './button'
+import { buttonVariants } from './button'
 import { headerActions } from './header-actions'
 import { LeaveConfirm } from './leave-confirm'
 import { useSheetPresent } from './overlay-presenter'
