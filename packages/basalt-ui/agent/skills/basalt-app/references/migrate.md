@@ -33,10 +33,10 @@ For an app too large for one step. The old app keeps its path and install; the n
 
 **Declare both installs before `init`.**
 
-| File                         | Key                                 | Effect                                                                                                                                 |
-| ---------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Root `package.json`          | `"basalt": { "app": "apps/<app>" }` | Names the old app as the root-owned install, for the 2.x CLI and the 3.x one. Without it the root `sync --check` refuses two Vite apps |
-| `apps/<app>-v3/package.json` | `"basalt": { "sibling": true }`     | Makes it an install of its own. An undeclared second install is refused                                                                |
+| File                         | Key                                    | Effect                                                                                                                                 |
+| ---------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Root `package.json`          | `"basalt": { "app": "<old app dir>" }` | Names the old app as the root-owned install, for the 2.x CLI and the 3.x one. Without it the root `sync --check` refuses two Vite apps |
+| `<new app dir>/package.json` | `"basalt": { "sibling": true }`        | Makes it an install of its own. An undeclared second install is refused                                                                |
 
 Then run `init` in the new app with its own bin. Its manifest, presets and AGENTS block stay in its directory; its rules and skills go to the repo root as `basalt-v3-*`, so the old app's `basalt-*` files are untouched. It registers no hook, lefthook or CI file: add its `sync --check`, `doctor`, lint, `tsc`, build and test to the repo's own gate. In the root `AGENTS.md`, add one line above `<!-- basalt:begin -->` that scopes the managed block to the old app; a line inside the block counts as drift.
 
