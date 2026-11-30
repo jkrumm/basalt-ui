@@ -300,6 +300,12 @@
   border-radius: 9999px;
 }
 
+:global(.basalt-tip-note) {
+  grid-column: 2 / -1;
+  overflow-wrap: anywhere;
+  color: var(--basalt-ink-muted);
+}
+
 :global(.basalt-tip-ref) {
   grid-column: 2 / -1;
   color: var(--basalt-ink-muted);
