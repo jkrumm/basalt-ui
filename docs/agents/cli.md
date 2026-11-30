@@ -36,7 +36,9 @@ The agent layer is placed per harness (`src/cli/harness.ts`, manifest key `harne
 a directory per harness that reads it, every placed file in the digest ledger; `remove` runs the ledger
 backwards. Frozen are the names, the block markers and the hook protocol (`docs/v3/CONTRACT.md` section 7),
 never a directory. The editor hook is `.basalt/hook.mjs` (`basalt-ui lint --hook`), registered by `sync` in
-each harness that runs a shell hook (`.claude/settings.json`, `.codex/hooks.json`; none with `"hook": false`),
+each harness that runs a shell hook (`.claude/settings.json`, `.codex/hooks.json`) and run by a managed plugin
+file where a harness's hooks are functions (`.opencode/plugins/basalt-hook.js`, `.pi/extensions/basalt-hook.js`:
+`agent/templates/hook-run.js.tpl` plus the harness's half; none of either with `"hook": false`),
 so the agent's off-law edits are caught as it writes. It fails open: a shim or bin that cannot run allows the
 edit and prints one line, so a broken release never stops every edit; the gate (`lint`, `sync --check`)
 still holds. `scripts/pack-agents.sh` runs a frozen copy of the 3.0 shim against every new bin. The CLI runs under Node 22.18+ (type stripping loads the `.ts` series file) and Bun; keep every CLI path on `node:` built-ins (the
