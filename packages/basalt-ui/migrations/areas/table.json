@@ -296,6 +296,7 @@
     },
     {
       "id": "tb-spark-data",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/table#col.spark (label, render)",
       "to": "c.spark(id, { header, points, sentence, form? })",
@@ -310,6 +311,7 @@
     },
     {
       "id": "tb-meter-parts",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/table#col.meter.segments (parts of a total)",
       "to": "parts",

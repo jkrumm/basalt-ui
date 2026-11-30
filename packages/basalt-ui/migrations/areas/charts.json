@@ -774,6 +774,7 @@
     },
     {
       "id": "charts-sentence-Sparkline",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/charts#Sparkline.label",
       "to": "sentence",
