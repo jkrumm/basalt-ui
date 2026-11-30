@@ -14,7 +14,8 @@ import { useMessages } from '../core/messages/use-messages'
 import { cards } from '../core/messages/cards'
 import type { Box, BoxSlot } from '../core/ports'
 import { DeltaBadge } from '../ui/badge'
-import { CardInfo, cardVariants } from '../ui/card'
+import { InfoGlyph } from '../core/info-hint'
+import { cardVariants } from '../ui/card'
 import { Meter } from '../ui/meter'
 import { couldNotLoad } from '../core/could-not-load'
 import type { CardTarget, StatCellProps as ContractProps, StatRow } from './contract'
@@ -23,7 +24,6 @@ import {
   MAX_ROWS,
   StatGroupCollapsedContext,
   StatGroupContext,
-  useAboutLabel,
   warnOnce,
 } from './stat-group-shared'
 
@@ -151,7 +151,6 @@ export function StatCell(props: StatCellProps): ReactElement {
   const { href, onClick, phase, empty, swatch, subMono } = props
   const variant = useContext(StatGroupContext)
   const collapsed = useContext(StatGroupCollapsedContext)
-  const about = useAboutLabel()
   const resolved = resolveFrame({ phase, empty })
   const staleText = useStaleText(resolved.tag === 'stale' && resolved.refreshFailed)
   const rows = rowsOf(props.rows)
@@ -193,9 +192,9 @@ export function StatCell(props: StatCellProps): ReactElement {
           <p className="shrink-[2] truncate text-xs text-muted-foreground">{subtitle}</p>
         )}
         {info !== undefined && (
-          <CardInfo label={about(title)} className="-my-1">
+          <InfoGlyph title={title} className="z-1 -my-1">
             {info}
-          </CardInfo>
+          </InfoGlyph>
         )}
         {resolved.tag === 'stale' && (
           <span

@@ -270,7 +270,6 @@ function tableAncestry(
 /** Props a part needs to render at all. Keyed by slot; an unlisted part renders with none. */
 const PART_PROPS: Record<string, Record<string, unknown>> = {
   'field-error': { match: true },
-  'card-info': { label: 'About' },
   avatar: { name: 'Ada Lovelace' },
   'avatar-stack': {
     label: 'Assignees',

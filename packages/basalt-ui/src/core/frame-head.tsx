@@ -16,12 +16,10 @@ import type { ReactElement, ReactNode } from 'react'
 import { Lozenge } from '../ui/badge'
 import type { Action } from './action'
 import { actionEnabled } from './action'
-import { CardInfo } from './card-info'
 import { CardMenu } from './card-menu'
 import { cn } from './cn'
+import { InfoGlyph } from './info-hint'
 import { AppLink } from './link'
-import { cards } from './messages/cards'
-import { useMessages } from './messages/use-messages'
 import type {
   FrameBadge,
   FrameFacts,
@@ -38,12 +36,6 @@ export const ICON_TILE =
   'inline-flex size-8 shrink-0 items-center justify-center rounded-ctrl bg-selected text-muted-foreground'
 
 const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
-
-/** The name of a card's definition glyph (`About Shipped`); the one place that reads `cards.about`. */
-export function useAboutLabel(): (title: string) => string {
-  const t = useMessages(cards)
-  return (title) => t('cards.about', title)
-}
 
 /** The facts of a line, dropping blanks, so a conditional fact leaves no stray dot. */
 export const factsOf = (facts: FrameFacts): string[] =>
@@ -336,7 +328,6 @@ export function FrameHeadBand({
   tools,
   raised = false,
 }: FrameHeadBandProps): ReactElement {
-  const about = useAboutLabel()
   const actions = given.filter((action): action is HeadAction => action !== undefined)
   useActionAssertions(title, actions)
   const hasTools = controls !== undefined
@@ -361,9 +352,9 @@ export function FrameHeadBand({
             </p>
           )}
           {title !== undefined && info !== undefined && (
-            <CardInfo label={about(title)} className={cn(z, '-my-0.5 -ml-1')}>
+            <InfoGlyph title={title} className={cn(z, '-my-0.5 -ml-1')}>
               {info}
-            </CardInfo>
+            </InfoGlyph>
           )}
           {badge !== undefined && <BadgeChip badge={badge} />}
         </div>

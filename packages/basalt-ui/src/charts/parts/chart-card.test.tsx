@@ -326,8 +326,8 @@ describe('anatomy', () => {
     )
     expect(el.querySelector('[data-slot="card-band"] p')?.textContent).toBe('Requests')
     expect(el.textContent).toContain('last 30 days')
-    expect(el.querySelector('[data-slot="card-info"]')?.getAttribute('aria-label')).toBe(
-      'About Requests',
+    expect(el.querySelector('[data-slot="info-hint"]')?.getAttribute('aria-label')).toBe(
+      'What Requests means',
     )
     expect(el.querySelectorAll('[data-slot="chart-controls"] button')).toHaveLength(1)
     expect(

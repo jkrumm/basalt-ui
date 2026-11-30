@@ -371,8 +371,6 @@ export type FixtureSpec = {
   infoRing?: true
   /** An argo-shaped `ChartCard` with a long `info`, `facts` and a basis line (`data-testid="info-header"`) — the bubble-vs-header probe. */
   infoHeader?: true
-  /** `ui/card` info probes: a card at each viewport edge, a stretched-link card, an outside target (`card-info-*`). */
-  cardInfo?: true
   /** `StatCard` exemplar probes: one card per phase, controls around `@regular`, a greedy chart slot, a stretched link (`cx-*`). */
   cardsExemplar?: true
   /** Wave 38: zone-keyed charts at a 340px card (`w38-*`) and a strip-cell sparkline at 150px (`w38-strip`). */

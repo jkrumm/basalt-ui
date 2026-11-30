@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import { defineGlossary, InfoHint, infoHintParts } from './info-hint'
@@ -10,51 +10,30 @@ const { InfoHint: Hint } = defineGlossary({
   'held signal': 'A signal waiting on a decision.',
 })
 
-const panel = (): HTMLElement | null => document.querySelector('[role="dialog"]')
+/** The panel a glyph targets. Opening is the browser's popover and the layout suite's to prove. */
+const panelOf = (glyph: HTMLElement): HTMLElement => {
+  const panel = document.getElementById(glyph.getAttribute('popovertarget') ?? '')
+  if (panel === null) throw new Error('the glyph targets no panel')
+  return panel
+}
 
 describe('InfoHint', () => {
-  test('closed, it renders one named glyph and no panel', () => {
+  test('it renders one named glyph that targets a native popover, so a press needs no script', () => {
     render(<InfoHint label="Net revenue">After refunds.</InfoHint>)
     const glyph = screen.getByRole('button', { name: 'What Net revenue means' })
     expect(glyph.getAttribute('data-slot')).toBe('info-hint')
-    expect(panel()).toBeNull()
-  })
-
-  test('a press opens the panel with the title and the text, Escape closes it', async () => {
-    render(<InfoHint label="Net revenue">After refunds.</InfoHint>)
-    const glyph = screen.getByRole('button', { name: 'What Net revenue means' })
-    await act(async () => {
-      glyph.click()
-    })
-    const open = panel()
-    expect(open?.textContent).toContain('Net revenue')
-    expect(open?.textContent).toContain('After refunds.')
-    expect(open?.getAttribute('aria-labelledby')).not.toBeNull()
+    expect(glyph.getAttribute('type')).toBe('button')
+    const panel = panelOf(glyph)
+    expect(panel.getAttribute('popover')).toBe('auto')
+    expect(panel.getAttribute('role')).toBe('group')
+    // A closed panel stays in the document: it must not read as an open overlay.
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(panel.textContent).toBe('Net revenueAfter refunds.')
+    const named = document.getElementById(panel.getAttribute('aria-labelledby') ?? '')
+    expect(named?.textContent).toBe('Net revenue')
     for (const slot of document.querySelectorAll('[data-slot]')) {
       expect(infoHintParts as readonly string[]).toContain(slot.getAttribute('data-slot') ?? '')
     }
-    expect(open?.getAttribute('data-slot')).toBeNull()
-    await act(async () => {
-      fireEvent.keyDown(open as HTMLElement, { key: 'Escape' })
-    })
-    expect(panel()).toBeNull()
-  })
-
-  test('focus alone does not open it: a row of hints would otherwise open one panel each', () => {
-    render(<InfoHint label="Net revenue">After refunds.</InfoHint>)
-    screen.getByRole('button', { name: 'What Net revenue means' }).focus()
-    expect(panel()).toBeNull()
-  })
-
-  test('hover opens it after the delay', async () => {
-    render(<InfoHint label="Net revenue">After refunds.</InfoHint>)
-    const glyph = screen.getByRole('button', { name: 'What Net revenue means' })
-    await act(async () => {
-      fireEvent.mouseEnter(glyph)
-      fireEvent.mouseMove(glyph)
-      await new Promise((resolve) => setTimeout(resolve, 250))
-    })
-    expect(panel()).not.toBeNull()
   })
 
   test('className is layout on the glyph', () => {
@@ -66,26 +45,23 @@ describe('InfoHint', () => {
     expect(screen.getByRole('button').className).toContain('-my-0.5')
   })
 
-  test('the server render carries the glyph and no panel', () => {
+  test('the server render is spans and a button, valid inside a paragraph', () => {
     const html = renderToString(<InfoHint label="Net">x</InfoHint>)
     expect(html).toContain('data-slot="info-hint"')
-    expect(html).not.toContain('role="dialog"')
+    expect(html).toContain('popover="auto"')
+    expect(html).not.toContain('<div')
   })
 })
 
 describe('defineGlossary', () => {
-  test('a term prints its definition under a capitalised title, in either capitalisation', async () => {
+  test('a term prints its definition under a capitalised title, in either capitalisation', () => {
     render(<Hint term="Errand" />)
-    await act(async () => {
-      screen.getByRole('button', { name: 'What Errand means' }).click()
-    })
-    expect(panel()?.textContent).toContain('A step only a person can do.')
+    const errand = screen.getByRole('button', { name: 'What Errand means' })
+    expect(panelOf(errand).textContent).toBe('ErrandA step only a person can do.')
     cleanup()
     render(<Hint term="held signal" />)
-    await act(async () => {
-      screen.getByRole('button', { name: 'What Held signal means' }).click()
-    })
-    expect(panel()?.textContent).toContain('A signal waiting on a decision.')
+    const held = screen.getByRole('button', { name: 'What Held signal means' })
+    expect(panelOf(held).textContent).toBe('Held signalA signal waiting on a decision.')
   })
 
   test('two terms that differ only in case throw, naming both as written', () => {

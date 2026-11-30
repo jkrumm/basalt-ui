@@ -68,7 +68,6 @@ const PARENTS: Record<string, ComponentType<{ children?: ReactNode }>> = {
 /** Props a part needs to render at all: `FieldError` shows only on a failed validity or `match`. */
 const PART_PROPS: Record<string, Record<string, unknown>> = {
   'field-error': { match: true },
-  'card-info': { label: 'About' },
   avatar: { name: 'Ada Lovelace' },
   'avatar-stack': { label: 'Assignees', people: [{ name: 'Ada Lovelace' }] },
   'entity-title': { title: 'Acme' },

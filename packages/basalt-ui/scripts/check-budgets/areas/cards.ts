@@ -20,13 +20,21 @@ export const rows: readonly RowDef[] = [
     // 15600 -> 15800 (Issue 3491): 15718 B measured; the card menu draws the one `Action` (icon, destructive ink, enabled and loading read through `actionEnabled`).
     // 15800 -> 17800 (Issue 3650): 17634 B measured; the one frame head (badge, subtitle facts, actions with a toggle and a check menu) and the footer that takes a status line.
     // 17800 -> 19400 (Issue 3649): 19276 B measured; a linked card with no "..." menu opens the standard items.
-    ceiling: 19400,
+    // 19400 -> 20150 (Issue 3755): 20006 B measured; the head draws the one InfoHint (hover and focus intent) and its name from the base messages.
+    ceiling: 20150,
     measure: () => measureSource(reExportNamed('cards/stat-card', ['StatCard'])),
   },
 ]
 
 export const raises: Raises = {
   'cards-stat-card': [
+    {
+      from: 19400,
+      to: 20150,
+      consumer:
+        "plan row rc-fixes (Issue 3755, the owner's decision of 2026-11-30, one info glyph): a frame head draws InfoHint, which opens on hover, keyboard focus and tap as a column's does, titles its panel and names itself from the base message table",
+      repo: 'basalt-ui',
+    },
     {
       from: 17800,
       to: 19400,

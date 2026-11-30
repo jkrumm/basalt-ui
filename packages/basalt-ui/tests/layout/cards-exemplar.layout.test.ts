@@ -272,7 +272,7 @@ layout('StatCard exemplar', () => {
           }
           expect(await opens(`${root} [data-slot="stat-menu"]`), 'the menu opens').toBe(true)
           await page.raw.keyboard.press('Escape')
-          expect(await opens(`${root} [data-slot="card-info"]`), 'the info glyph opens').toBe(true)
+          expect(await opens(`${root} [data-slot="info-hint"]`), 'the info glyph opens').toBe(true)
           expect(await page.raw.evaluate(() => location.hash), 'the link did not fire').toBe('')
         })
 
