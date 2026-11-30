@@ -148,8 +148,19 @@ const READABLE = /\.(?:[cm]?[jt]sx?|css|mdx|md|json|astro)$/
 const MANIFEST =
   /(?:^|\/)(?:package\.json|bun\.lock|bunfig\.toml|tsconfig[^/]*\.json|vite\.config\.ts|index\.html)$/
 
-/** A route file of one of the served apps. */
-const isRoute = (file: string): boolean => APPS.some((app) => file.startsWith(`${app}/src/routes/`))
+/** A route file of one of the served apps: what `routeNames` lists, so a `__` or `-` helper is none. */
+const isRoute = (file: string): boolean =>
+  file.endsWith('.tsx') &&
+  APPS.some((app) => {
+    const prefix = `${app}/src/routes/`
+    return (
+      file.startsWith(prefix) &&
+      !file
+        .slice(prefix.length)
+        .split('/')
+        .some((part) => part.startsWith('__') || part.startsWith('-'))
+    )
+  })
 
 /** A test or test-only module: no page imports one, deleted or not. */
 const TEST = /\.(?:test|spec|cases|type-guard|type-test)\.[cm]?[jt]sx?$/
