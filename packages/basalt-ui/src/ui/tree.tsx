@@ -377,7 +377,8 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   const [said, setSaid] = useState('')
   const [customizing, setCustomizing] = useState<string | null>(null)
   const [rowHeight, setRowHeight] = useState(compact ? 24 : 28)
-  const pendingRename = useRef<string | null>(null)
+  const [pendingRename, setPendingRename] = useState<string | null>(null)
+  const failed = useRef(new Set<string>())
   const frame = useRef<HTMLDivElement>(null)
   const probe = useRef<HTMLDivElement>(null)
 
@@ -412,15 +413,15 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   const selectedIds = selected ?? ownSelected
   const engineSelected = useMemo(() => [...selectedIds], [selectedIds])
 
-  const setExpanded = (next: readonly string[]): void => {
-    if (filtering) {
-      setFilterExpanded(next)
-      return
-    }
+  const setBaseExpanded = (next: readonly string[]): void => {
     onExpandedChange?.(next)
     if (expanded !== undefined) return
     if (prefs === undefined) setOwnExpanded(next)
     else setPref((old) => ({ ...old, expanded: next }))
+  }
+  const setExpanded = (next: readonly string[]): void => {
+    if (filtering) setFilterExpanded(next)
+    else setBaseExpanded(next)
   }
   const setSelected = (next: readonly string[]): void => {
     const prev = engineSelected
@@ -528,9 +529,13 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   function drop(dragged: readonly Item<T>[], target: DragTarget<Node<T>>): void {
     const parentId = target.item.getId()
     const parent = parentId === TREE_ROOT ? null : parentId
-    const index = isOrderedDragTarget(target) ? target.insertionIndex : view.kids(parentId).length
+    const all = index.kids.get(parentId) ?? []
+    // The engine counts the siblings the view shows; hidden ones and the loading row are not the app's order.
+    const shown = view.kids(parentId).filter((id) => !isLoadingId(id))
+    const before = isOrderedDragTarget(target) ? shown[target.insertionIndex] : undefined
+    const at = before === undefined ? all.length : Math.max(0, all.indexOf(before))
     const ids = dragged.map((d) => d.getId())
-    edit?.move?.({ ids, parent, index })
+    edit?.move?.({ ids, parent, index: at })
     setSaid(t('tree.moved', ids.map(nameOf).join(', '), parent === null ? label : nameOf(parent)))
   }
 
@@ -549,18 +554,24 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     return { item, items: nodes, path }
   }
 
-  // A 'load' folder fetches its children the first time it opens.
+  // A 'load' folder fetches its children the first time it opens. A failed fetch is not retried
+  // until the folder is closed and opened again, so a rejecting loader never loops.
   useEffect(() => {
     if (loadChildren === undefined) return
+    const open = new Set(engineExpanded)
+    for (const id of failed.current) if (!open.has(id)) failed.current.delete(id)
     for (const id of engineExpanded) {
       const item = index.byId.get(id)
-      if (item === undefined || !index.lazy.has(id) || loading.has(id)) continue
+      if (item === undefined || !index.lazy.has(id) || loading.has(id) || failed.current.has(id))
+        continue
       // oxlint-disable-next-line react/set-state-in-effect -- the fetch is the outside system this effect starts; the loading row is its state
       setLoading((old) => new Set(old).add(id))
       void loadChildren(item)
         .then(
           (kids) => setLoaded((old) => new Map(old).set(id, kids)),
-          () => undefined,
+          () => {
+            failed.current.add(id)
+          },
         )
         .finally(() =>
           setLoading((old) => {
@@ -572,15 +583,16 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     }
   }, [engineExpanded, index, loading, loadChildren])
 
-  // A node `create` named starts renaming once it arrives.
+  // A node `create` named starts renaming once both have happened: the id is set after `create`
+  // resolves, which can be before or after its node reaches `items`.
   useEffect(() => {
-    const id = pendingRename.current
-    if (id === null || !index.byId.has(id)) return
-    pendingRename.current = null
-    const item = engine.getItemInstance(id)
+    if (pendingRename === null || !index.byId.has(pendingRename)) return
+    // oxlint-disable-next-line react/set-state-in-effect -- the pending id is consumed once the engine holds its row; renaming is the engine's state, outside React
+    setPendingRename(null)
+    const item = engine.getItemInstance(pendingRename)
     item.setFocused()
     item.startRenaming()
-  }, [index, engine])
+  }, [index, engine, pendingRename])
 
   // Rows follow the density: measured once and on every resize of a probe row.
   useLayoutEffect(() => {
@@ -601,19 +613,20 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     setQuery('')
     setFilterExpanded(null)
     const ancestors = pathOf(index, id).slice(0, -1)
-    setExpanded(union(baseExpanded, ancestors))
+    setBaseExpanded(union(baseExpanded, ancestors))
     setSelected([id])
     const item = engine.getItemInstance(id)
     item.setFocused()
     engine.updateDomFocus()
   }
 
-  const startCreate = async (target: TreeTarget<T>, kind: 'file' | 'folder'): Promise<void> => {
-    const at = target.item
-    const parent = isFolder(at.id) ? at : (node(index.parent.get(at.id) ?? '') ?? null)
+  /** New file or folder beside `at` (inside it when it is a folder, at the top without one); the parent opens. */
+  const startCreate = async (at: T | null, kind: 'file' | 'folder'): Promise<void> => {
+    const parent =
+      at === null ? null : isFolder(at.id) ? at : (node(index.parent.get(at.id) ?? '') ?? null)
     const id = await edit?.create?.({ parent, kind })
-    if (parent !== null) setExpanded(union(baseExpanded, [parent.id]))
-    if (typeof id === 'string') pendingRename.current = id
+    if (parent !== null) setExpanded(union(engineExpanded, [parent.id]))
+    if (typeof id === 'string') setPendingRename(id)
   }
 
   const builtIn = (
@@ -630,7 +643,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         return {
           id: `tree:${name}`,
           label: t(name === 'new-file' ? 'tree.newFile' : 'tree.newFolder'),
-          run: (tg) => startCreate(tg, name === 'new-file' ? 'file' : 'folder'),
+          run: (tg) => startCreate(tg.item, name === 'new-file' ? 'file' : 'folder'),
         }
       case 'rename':
         if (edit?.rename === undefined || !one) return null
@@ -796,19 +809,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
           creates={edit?.create !== undefined}
           onCreate={(kind) => {
             const at = active ?? engineSelected[0]
-            const target = at === undefined ? null : targetOf(at)
-            void (async () => {
-              const id = await edit?.create?.({
-                parent:
-                  target === null
-                    ? null
-                    : isFolder(target.item.id)
-                      ? target.item
-                      : (node(index.parent.get(target.item.id) ?? '') ?? null),
-                kind,
-              })
-              if (typeof id === 'string') pendingRename.current = id
-            })()
+            void startCreate(at === undefined ? null : (node(at) ?? null), kind)
           }}
           onCollapseAll={() => setExpanded([])}
           sort={pref.sort}
@@ -1209,11 +1210,16 @@ function RenameInput<T>({ item, label }: { item: Item<T>; label: string }): Reac
     onBlur: () => void
     onChange: (event: { target: { value: string } }) => void
   }
+  const own = useRef<HTMLInputElement | null>(null)
+  // Select the name once, when renaming starts; a ref callback runs on every commit and would reselect each keystroke.
+  useEffect(() => {
+    own.current?.select()
+  }, [])
   return (
     <input
       ref={(element) => {
         props.ref(element)
-        element?.select()
+        own.current = element
       }}
       value={props.value}
       onChange={props.onChange}
@@ -1446,6 +1452,11 @@ function TreeHeader<T>({
   onReveal: (() => void) | undefined
 }): ReactElement {
   const [filtering, setFiltering] = useState(query !== '')
+  const filterBox = useRef<HTMLInputElement | null>(null)
+  // The box takes focus when it opens, once; a ref callback would take it back on every commit.
+  useEffect(() => {
+    if (filtering) filterBox.current?.focus()
+  }, [filtering])
   return (
     <div data-tree="header" className="flex flex-col gap-1 pb-1">
       <div className="flex min-h-ctl items-center gap-0.5 ps-2 pe-1">
@@ -1536,7 +1547,7 @@ function TreeHeader<T>({
           aria-label={t('tree.filter')}
           placeholder={t('tree.filter')}
           autoComplete="off"
-          ref={(element) => element?.focus()}
+          ref={filterBox}
           value={query}
           onChange={(event) => onQuery(event.target.value)}
           onKeyDown={(event) => {

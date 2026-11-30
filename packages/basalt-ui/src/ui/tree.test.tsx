@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
@@ -60,6 +60,8 @@ function Files(props: {
   onMove?: (m: TreeMove) => void
   selection?: 'single' | 'multiple'
   prefsKey?: string
+  load?: () => Promise<readonly F[]>
+  create?: boolean
 }): ReactElement {
   const [files, setFiles] = useState(FILES)
   const [active, setActive] = useState<string>()
@@ -70,7 +72,7 @@ function Files(props: {
         items={files}
         itemLabel={(f) => f.name}
         itemChildren={(f) => f.children}
-        loadChildren={async () => [{ id: 'guide', name: 'guide.md' }]}
+        loadChildren={props.load ?? (async () => [{ id: 'guide', name: 'guide.md' }])}
         selection={props.selection}
         active={active}
         onActiveChange={setActive}
@@ -78,10 +80,27 @@ function Files(props: {
         edit={{
           rename: (f, name) => setFiles((all) => renameIn(all, f.id, name)),
           ...(props.onMove !== undefined && { move: props.onMove }),
+          ...(props.create === true && {
+            create: ({ parent }: { parent: F | null }) => {
+              const made = { id: 'made', name: 'untitled.ts' }
+              setFiles((all) => (parent === null ? [made, ...all] : insertIn(all, parent.id, made)))
+              return 'made'
+            },
+          }),
         }}
       />
       <output data-testid="active">{active ?? ''}</output>
     </div>
+  )
+}
+
+function insertIn(nodes: readonly F[], id: string, made: F): F[] {
+  return nodes.map((n) =>
+    n.id === id && Array.isArray(n.children)
+      ? { ...n, children: [made, ...n.children] }
+      : Array.isArray(n.children)
+        ? { ...n, children: insertIn(n.children, id, made) }
+        : n,
   )
 }
 
@@ -119,6 +138,33 @@ describe('Tree', () => {
     render(<Files />)
     await act(async () => fireEvent.click(itemOf('docs')))
     await waitFor(() => expect(names()).toContain('guide.md'))
+  })
+
+  test('a failed load is not retried until the folder opens again', async () => {
+    let calls = 0
+    const load = (): Promise<readonly F[]> => {
+      calls += 1
+      return Promise.reject(new Error('offline'))
+    }
+    render(<Files load={load} />)
+    await act(async () => fireEvent.click(itemOf('docs')))
+    for (let i = 0; i < 5; i += 1) await act(async () => await Promise.resolve())
+    expect(calls).toBe(1)
+    await act(async () => fireEvent.click(itemOf('docs')))
+    await act(async () => fireEvent.click(itemOf('docs')))
+    for (let i = 0; i < 5; i += 1) await act(async () => await Promise.resolve())
+    expect(calls).toBe(2)
+  })
+
+  test("the header's New file opens the active folder and renames the new node", async () => {
+    render(<Files create />)
+    await act(async () => fireEvent.click(itemOf('src')))
+    await act(async () => fireEvent.click(itemOf('src')))
+    expect(itemOf('src').getAttribute('aria-expanded')).toBe('false')
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'New file' })))
+    await waitFor(() => expect(names()).toContain('untitled.ts'))
+    expect(itemOf('src').getAttribute('aria-expanded')).toBe('true')
+    await waitFor(() => expect(itemOf('untitled.ts').querySelector('input')).not.toBeNull())
   })
 
   test('the filter keeps matches and opens their parents', async () => {
