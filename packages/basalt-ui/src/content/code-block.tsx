@@ -1,5 +1,6 @@
 import { Suspense, use, useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
+import { writeClipboard } from '../core/clipboard'
 import { ai } from '../core/messages/ai'
 import { useMessages } from '../core/messages/use-messages'
 import { Button } from '../ui/button'
@@ -53,11 +54,8 @@ function CopyButton({ code }: { code: string }): ReactElement {
   }, [copied])
 
   const copy = (): void => {
-    // A denied or missing clipboard changes nothing on screen; the block stays selectable.
-    navigator.clipboard?.writeText(code).then(
-      () => setCopied(true),
-      () => undefined,
-    )
+    // A refused write changes nothing on screen; the block stays selectable.
+    void writeClipboard(code).then(setCopied)
   }
 
   return (
