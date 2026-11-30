@@ -195,8 +195,19 @@ export const e = defineKind({ id: 'e', render })
 export const f = createAppForm({ controls: { ...base, Rating } })
 export const g = createAppForm(options)
 export const h = createAppForm({ controls: {} })
+export const i = createAppForm({ ...baseOptions })
 `
-    expect(kinds(source)).toEqual(['control-kind', ...Array<string>(7).fill('form-control')])
+    expect(kinds(source)).toEqual([
+      'control-kind',
+      'form-control',
+      'form-control',
+      'form-control',
+      'form-control',
+      'form-control',
+      'form-control',
+      'form-control',
+      'form-control',
+    ])
   })
 
   it('is not silenced by a disable comment', () => {

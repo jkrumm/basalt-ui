@@ -292,7 +292,8 @@ const rule = {
           // object, a spread inside it, the whole options) counts once, so the record never reads low.
           const options = unwrap(node.arguments?.[0])
           const held = spreadOf(options, new Set()).filter((p) => keyOf(p) === 'controls')
-          if (held.length === 0 && options != null && options.type !== 'ObjectExpression') report(options, 'form-control')
+          const hidden = options?.type === 'ObjectExpression' && options.properties.some((p) => p.type === 'SpreadElement' && spreadOf(p.argument, new Set()).length === 0)
+          if (held.length === 0 && options != null && (options.type !== 'ObjectExpression' || hidden)) report(options, 'form-control')
           for (const p of held) for (const line of controlLines(p.value, new Set())) report(line, 'form-control')
         }
         for (const [name, local, node] of composites) {
