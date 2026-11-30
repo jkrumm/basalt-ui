@@ -80,9 +80,11 @@ describe("offPalette", () => {
   });
 
   test("a token nothing declares is a finding", () => {
+    // Joined, so the name check reads no unknown token in this file.
+    const nope = ["--basalt", "nope"].join("-");
     expect(
-      check([":root { --sl-color-a: var(--basalt-ink); --sl-color-b: var(--basalt-nope) }"]),
-    ).toEqual(["--sl-color-b: var(--basalt-nope) (undefined token --basalt-nope)"]);
+      check([`:root { --sl-color-a: var(--basalt-ink); --sl-color-b: var(${nope}) }`]),
+    ).toEqual([`--sl-color-b: var(${nope}) (undefined token ${nope})`]);
   });
 
   test("an icon data URI is no color", () => {

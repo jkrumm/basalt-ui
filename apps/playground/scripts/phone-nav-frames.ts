@@ -6,7 +6,7 @@
  * count badge on the Overview section shows), the drawer at its short snap, at its tall snap, in the
  * middle of a drag, in the middle of a switch to another section, with More's sidebar out, and with the
  * keyboard up (a text field focused, the viewport 336 px shorter, as a phone keyboard leaves it). A 34 px
- * home indicator is stood in by `--shell-safe-bottom`. Then one contact sheet: rows are size and scheme,
+ * home indicator is stood in by `--basalt-shell-safe-bottom`. Then one contact sheet: rows are size and scheme,
  * columns are the states. Frames land in `.evidence/phone-nav/`.
  */
 import { mkdir } from 'node:fs/promises'
@@ -142,7 +142,7 @@ try {
         })
         // No stored scheme: the boot script follows the emulated `colorScheme` (auto).
         await context.addInitScript((inset) => {
-          document.documentElement.style.setProperty('--shell-safe-bottom', `${inset}px`)
+          document.documentElement.style.setProperty('--basalt-shell-safe-bottom', `${inset}px`)
         }, HOME_INDICATOR)
         const page = await context.newPage()
         await shoot(page, state, server.origin)
