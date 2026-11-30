@@ -1,5 +1,5 @@
 /**
- * `chartLabels.place` called from `CartesianChart.custom`'s `build` keeps clear of what the host
+ * `chartLabels.place` called from a chart's `marks` keeps clear of what the host
  * drew: zone and rule captions, line paths and the bars of a band axis (`v3-expr-5-kit-fixes`).
  */
 import { afterEach, describe, expect, test } from 'bun:test'
