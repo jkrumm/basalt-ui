@@ -42,9 +42,14 @@ describe('G1 area files', () => {
       const { rows } = (await import('./areas/router')) as AreaModule
       const row = rows[0]
       if (row === undefined) throw new Error('router area has no row')
+      // `bun test` sets NODE_ENV=test, which Vite resolves as a development build of the bundled peers;
+      // the gate measures a production one.
+      const env = process.env.NODE_ENV
+      process.env.NODE_ENV = 'production'
       const measured = await row.measure({
         once: (_key, build) => build(),
       })
+      process.env.NODE_ENV = env
       const value = typeof measured === 'number' ? measured : measured.value
       expect(value).toBeLessThanOrEqual(row.ceiling)
       expect(value).toBeGreaterThan((row.ceiling - 500) / 1.05)
