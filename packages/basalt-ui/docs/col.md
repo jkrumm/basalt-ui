@@ -35,7 +35,7 @@ col<T>(): Col<T>
     relativeTime<K extends KeysOf<T, string | number | Date>, const I extends string = K>(key: K, o?: (RelativeTimeOptions<T> & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     status<K extends KeysOf<T, string>, const O extends string, const I extends string = K>(key: K, o: CommonOptions & CellIconOption<T> & { options: readonly O[]; labels?: Readonly<Record<O, string>>; tone?: (value: O) => Tone; filter?: "multi"; lamp?: boolean; tint?: (value: O, row: T) => Tone | undefined; } & AgeOption<T> & IdOf<I>): KindColumn<T, NoInfer<I>, NoInfer<O>>
     delta<K extends KeysOf<T, number>, const I extends string = K>(key: K, o: CommonOptions & RangeFilterOptions & { polarity: Delta["polarity"]; unit?: string; currency?: string; } & IdOf<I>): KindColumn<T, NoInfer<I>>
-    meter<K extends KeysOf<T, number>, const I extends string = K>(key: K, o?: (CommonOptions & { max?: number | ((row: T) => number | null | undefined); segments?: readonly MeterSegment<T>[]; fraction?: boolean; filter?: "range"; } & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
+    meter<K extends KeysOf<T, number>, const I extends string = K>(key: K, o?: (MeterOptions<T> & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     progress<K extends KeysOf<T, number>, const I extends string = K>(key: K, o?: (CommonOptions & FooterOption & { tone?: (value: number, row: T) => Tone; filter?: "range"; } & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     boolean<K extends KeysOf<T, boolean>, const I extends string = K>(key: K, o?: (CommonOptions & CellIconOption<T> & { labels?: readonly [string, string]; filter?: "multi"; } & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     spark<const I extends string>(id: I, o: SparkOptions<T>): KindColumn<T, NoInfer<I>>
@@ -46,6 +46,7 @@ col<T>(): Col<T>
     codec<C extends readonly KindColumn<T, string, string>[]>(columns: C, o?: CodecOptions<ColumnKeysOf<C>> | undefined): TableSchema<ColumnKeysOf<C>>
 
   SparkOptions<T>:
+    // either compare + threshold + reference or form
     header?: string | ColumnHeader  // Header text, or a label with a second line and a tone
     priority?: Priority  // What survives a narrow tier: 1 always, 2 reduced and up, 3 full only
     card?: CardSlot  // First choice of card slot; the kind's own order follows
@@ -95,6 +96,8 @@ col<T>(): Col<T>
 ```
 
 `Delta` import from `basalt-ui/cards`: `import type { Delta } from 'basalt-ui/cards'`.
+
+`MiniBarPoint`, `SparkPoint`, `SparkThreshold` import from `basalt-ui/charts`: `import type { MiniBarPoint, SparkPoint, SparkThreshold } from 'basalt-ui/charts'`.
 
 `Action`, `Aggregate`, `CardSlot`, `CellOptions`, `CodecOptions`, `ColumnHeader`, `ColumnKeysOf`, `DateRangeLike`, `KindColumn`, `Priority`, `TableRequest`, `TableSchema`, `Tone` import from `basalt-ui/table`: `import type { Action, Aggregate, CardSlot, CellOptions, CodecOptions, ColumnHeader, ColumnKeysOf, DateRangeLike, KindColumn, Priority, TableRequest, TableSchema, Tone } from 'basalt-ui/table'`.
 

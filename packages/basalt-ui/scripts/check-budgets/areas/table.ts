@@ -128,13 +128,21 @@ export const rows: readonly RowDef[] = [
     // 242800 -> 244000 (Issue 3632): 243926 B measured, +~1.2 KB over master (242708); the table's link to a chart's focus registers each row with
     // the focus store (`core/focus-store`), which paints it, and one `focus` prop takes `id`, `holds` and `series`.
     // 244000 -> 245500 (Issue 3712): 245369 B measured, +~1.4 KB over master (243926); `c.run` and its group row, two-line and toned headers, the current column, cell tint, row state and the bulk bar in the toolbar's row with its selection total.
-    ceiling: 245500,
+    // 245500 -> 253000 (Issue 3614): 252869 B measured, +~7.4 KB gz: c.spark draws its data itself, so the Sparkline and MiniBars parts join the table's closure, with the cell's walked reading and the meter's target, segments and parts.
+    ceiling: 253000,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 245500,
+      to: 253000,
+      consumer:
+        'the small marks take data (plan row reach-marks, Issue 3614): apps/playground/src/routes/kit/marks.tsx draws each small mark in a table cell, which c.spark and c.meter draw from data',
+      repo: 'basalt-ui',
+    },
     {
       from: 244000,
       to: 245500,
