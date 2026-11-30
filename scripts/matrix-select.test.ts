@@ -22,7 +22,14 @@ const astro = astroModel(ROOT)
 const run = (
   changed: string[],
   { diffs = {}, model = quality }: { diffs?: Record<string, string>; model?: PageModel } = {},
-): Selection => selectMatrix({ changed, model, exists: () => true, diffOf: (f) => diffs[f] ?? '' })
+): Selection =>
+  selectMatrix({
+    changed,
+    model,
+    exists: () => true,
+    added: () => false,
+    diffOf: (f) => diffs[f] ?? '',
+  })
 
 const pagesOf = (sel: Selection): string[] => (sel.mode === 'pages' ? sel.pages : [])
 /** The routes whose render imports `file`, read from the model the selection reads. */
@@ -87,6 +94,7 @@ describe('selectMatrix', () => {
       changed: [changed],
       model: quality,
       exists: (f) => f !== 'packages/basalt-ui/src/ui/gone.tsx',
+      added: () => false,
       diffOf: () => '',
     })
     expect(pagesOf(sel)).toEqual([...SMOKE_ROUTES])
@@ -176,6 +184,7 @@ describe('selectMatrix', () => {
       changed: ['packages/basalt-ui/src/ui/gone.test.tsx'],
       model: quality,
       exists: () => false,
+      added: () => false,
       diffOf: () => '',
     })
     expect(sel.mode).toBe('skip')
@@ -190,6 +199,31 @@ describe('selectMatrix', () => {
 
   test('a file the graph cannot read runs the smoke set', () => {
     expect(pagesOf(run(['apps/playground/public/icon.png']))).toEqual([...SMOKE_ROUTES])
+  })
+})
+
+describe('a new route', () => {
+  const page = 'apps/playground/src/routes/kit/day-matrix.tsx'
+  /** a package module most pages reach, so the change is the smoke set alone */
+  const core = 'packages/basalt-ui/src/table/use-data-table.ts'
+  const pick = (added: boolean): string[] =>
+    pagesOf(
+      selectMatrix({
+        changed: [core, page],
+        model: quality,
+        exists: () => true,
+        added: (file) => added && file === page,
+        diffOf: () => '',
+      }),
+    )
+
+  test('runs beside the smoke set of a change that reaches most pages', () => {
+    expect(rendering(core).length).toBeGreaterThan(quality.pages.size / 2)
+    expect(pick(true)).toEqual([...SMOKE_ROUTES, '/kit/day-matrix'].toSorted())
+  })
+
+  test('an edited route in the same change stays under the smoke set', () => {
+    expect(pick(false)).toEqual([...SMOKE_ROUTES])
   })
 })
 
@@ -208,7 +242,7 @@ describe('the cap', () => {
     cost: () => 4,
   })
   const smoke = (m: PageModel, changed: string[]) =>
-    selectMatrix({ changed, model: m, exists: () => true, diffOf: () => '' })
+    selectMatrix({ changed, model: m, exists: () => true, added: () => false, diffOf: () => '' })
 
   test('a reach under the cap runs whole', () => {
     expect(pagesOf(smoke(model(12), ['apps/playground/src/a.ts']))).toHaveLength(12)
@@ -231,7 +265,10 @@ describe('the cap', () => {
 
 describe('selectAstro', () => {
   const runAstro = (changed: string[]): Selection =>
-    selectAstro({ changed, model: astro, exists: () => true, diffOf: () => '' }, astro.families)
+    selectAstro(
+      { changed, model: astro, exists: () => true, added: () => false, diffOf: () => '' },
+      astro.families,
+    )
 
   test('skips when no input changed', () => {
     expect(runAstro(['apps/playground/src/routes/table.tsx']).mode).toBe('skip')
@@ -262,6 +299,7 @@ describe('selectAstro', () => {
           changed: ['docs/v3/verdicts/astro-matrix.json'],
           model: astro,
           exists: () => true,
+          added: () => false,
           diffOf: () => diff,
         },
         astro.families,

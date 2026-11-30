@@ -10,6 +10,7 @@
  *
  *   - not a matrix input (QUALITY_INPUTS)                                   -> nothing
  *   - the matrix harness: its tests and support    -> all
+ *   - a new route file                                                      -> its page, whatever the cap: no run ever drew it
  *   - an additive diff of the scenario registry, the scenario info or the
  *     demo series (a new entry moves no page that does not use it)          -> the scenario routes it adds
  *   - a manifest or lockfile, a deleted file, a file the graph cannot read,
@@ -147,6 +148,9 @@ const READABLE = /\.(?:[cm]?[jt]sx?|css|mdx|md|json|astro)$/
 const MANIFEST =
   /(?:^|\/)(?:package\.json|bun\.lock|bunfig\.toml|tsconfig[^/]*\.json|vite\.config\.ts|index\.html)$/
 
+/** A route file of one of the served apps. */
+const isRoute = (file: string): boolean => APPS.some((app) => file.startsWith(`${app}/src/routes/`))
+
 /** A test or test-only module: no page imports one, deleted or not. */
 const TEST = /\.(?:test|spec|cases|type-guard|type-test)\.[cm]?[jt]sx?$/
 
@@ -174,6 +178,8 @@ export interface SelectInput {
   diffOf: (file: string) => string
   /** whether a changed path is still in the working tree (a deleted file the graph no longer sees) */
   exists: (file: string) => boolean
+  /** whether a changed path is not in the merge base */
+  added: (file: string) => boolean
   model: PageModel
 }
 
@@ -197,7 +203,8 @@ function spread<T>(list: readonly T[], count: number): T[] {
   return Array.from({ length: count }, (_, i) => list[Math.floor(i * step)] as T)
 }
 
-type Special = { pages: string[]; reason: string; smoke?: true }
+/** `always`: the pages run beside the smoke set and the sample, whatever the cap. */
+type Special = { pages: string[]; reason: string; smoke?: true; always?: true }
 
 interface Rules {
   inputs: readonly string[]
@@ -215,6 +222,7 @@ function select(input: SelectInput, rules: Rules): Selection {
   if (changed.length === 0) return { mode: 'skip', reasons: ['no matrix input changed'] }
   const reached = new Set<string>()
   const reasons: string[] = []
+  const always = new Set<string>()
   let smoke = ''
   for (const file of changed) {
     if (under(file, rules.harness))
@@ -224,7 +232,10 @@ function select(input: SelectInput, rules: Rules): Selection {
     if (special) {
       if (special.smoke) smoke ||= `${file}: ${special.reason}`
       else reasons.push(`${file}: ${special.reason}`)
-      for (const page of special.pages) reached.add(page)
+      for (const page of special.pages) {
+        reached.add(page)
+        if (special.always) always.add(page)
+      }
       continue
     }
     if (MANIFEST.test(file)) smoke ||= `${file} reaches every page without an import`
@@ -244,7 +255,7 @@ function select(input: SelectInput, rules: Rules): Selection {
   if (reached.size > all / 2) smoke ||= `the change reaches ${reached.size} of ${all} pages`
   const sum = (pages: Iterable<string>): number =>
     [...pages].reduce((total, page) => total + model.cost(page), 0)
-  const picked = new Set<string>(smoke ? rules.smoke : [])
+  const picked = new Set<string>([...(smoke ? rules.smoke : []), ...always])
   if (smoke) reasons.push(`smoke set: ${smoke}`)
   const rest = [...reached].filter((page) => !picked.has(page)).toSorted()
   if (!smoke || reached.size <= all / 2) {
@@ -273,7 +284,11 @@ export function selectMatrix(input: SelectInput): Selection {
     harness: QUALITY_HARNESS,
     smoke: SMOKE_ROUTES,
     cap: CAP_CELLS,
-    special: (file, { diffOf }) => {
+    special: (file, { added, diffOf, model }) => {
+      if (isRoute(file) && added(file)) {
+        const pages = [...model.pages].filter(([, files]) => files.has(file)).map(([page]) => page)
+        return { pages, reason: `a new route, ${pages.length} pages`, always: true }
+      }
       if (!ADDITIVE.includes(file)) return null
       const diff = diffOf(file)
       if (!additiveOnly(diff)) return null
@@ -528,9 +543,12 @@ if (import.meta.main) {
     ]) {
       for (const line of (git(args) ?? '').split('\n')) if (line) changed.add(line)
     }
+    // by path against the base's tree, so a moved route is a new URL and counts as added
+    const inBase = new Set((git(['ls-tree', '-r', '--name-only', mergeBase]) ?? '').split('\n'))
     const input = {
       changed: [...changed],
       exists: (file: string) => existsSync(file),
+      added: (file: string) => !inBase.has(file),
       // an untracked additive file has no diff against the base: its whole text is new
       diffOf: (file: string) =>
         git(['diff', '--unified=0', mergeBase, '--', file]) ??
