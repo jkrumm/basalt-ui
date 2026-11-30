@@ -40,37 +40,21 @@ fail on any drift. Add a subpath there first, or the gates will tell you.
 
 ## Common primitives (`src/common/**`)
 
-The prop, ref, message and validation vocabulary every component shares. **Not a subpath** — the
-pieces are re-exported from the root barrel, because `BasaltProps` is the base a consumer's own
-props extend and `src/surfaces.ts` stays the SSOT for real subpaths.
+Leaf modules more than one layer imports. **Not a subpath, and the root barrel re-exports none of it:** a
+type or helper an app needs is published by the entry that uses it.
 
-- **Every component's props type extends `BasaltProps`** (`className` + `style`, both spelled
-  `| undefined` because `exactOptionalPropertyTypes` is on). The isomorphic harness first counted 98
-  of 123 exports dropping `className`; six adopter waves closed most of it, down to 37 of 125 (18 of
-  those real gaps, the rest providers/SVG marks/portal targets). The `NO_CLASSNAME` ledger in
-  `tests/isomorphic/props.tsx` ratchets in both directions, so adopting it means DELETING that
-  component's entry.
-- **`className` + per-slot `classNames`, and nothing else** — no `styles`, no `vars`. basalt does
-  not spread `...rest` onto the DOM (which is why the harness saw zero unknown-attribute warnings),
-  and a composite that paints more than one box declares its slot union instead:
-  `classNames?: SlotClassNames<'root' | 'header' | 'body'>`. `Section` is the reference adoption.
-- **The validate idiom is two functions, and the split is the point.** `assertRequiredProps` THROWS
-  in every build, before the component reads into the prop — that is the F-ERR-1 remedy. F-ERR-1
-  originally named 54 call sites failing as a raw `TypeError` swallowed by `BasaltErrorBoundary`
-  (only `QueryState` named itself); six adopter waves remedied 33 of them, leaving 22 still raw —
-  chart primitives (since replaced by the TanStack Charts rung) and three misses
-  (`OverflowMenu`, `ThreadDetailPanel`, the third-party `QueryClientProvider` re-export). `useValidateProps` is dev-only, `console.error`s each message ONCE per
-  `(component, message)`, and constant-folds away in production. A misuse that would crash anyway
-  throws; one that merely renders the wrong thing warns. `FilterSet` and `Section` are the two
-  reference adoptions.
-- **Every message is built in `common/errors.ts`** — `requiredProp` / `oneOf` /
-  `duplicateMount` over one `BASALT_PREFIX`, so consumers can grep `[basalt] <Component>:`.
-- **The module imports no UI framework and is `@visx`-free** (the test keeps the `@visx` ban as a tripwire for a stray import), enforced twice: a `no-restricted-imports`
-  override in `.oxlintrc.json` (repo-local, like `state`/`query`/`guard`) and
-  `src/common/boundary.test.ts`, which also forbids a VALUE import reaching outside `common/` or
-  `utils/`. That is what lets `./charts` and `./tokens` reach `cx`/`mergeRefs` without breaching the
-  layer boundary. `Tier` is re-exported from `widget-header` **type-only**, so it emits no runtime
-  edge into the UI half.
+- **A part's props are its own typed contract.** It takes `className` or a slot only where that contract
+  declares one. `BasaltProps` (`className` + `style`) is the chart parts' shared base, not a base every
+  component extends; `cx` in the same module is the joiner `./charts` uses, and parts on Tailwind join with
+  `cn` (`src/core/cn.ts`).
+- **Diagnostics and thrown values have one decoder.** `errors.ts` builds a basalt message under
+  `BASALT_PREFIX` and holds `toErrorMessage` / `errorStatus`; `reportOnce` (`validate.ts`) logs a dev
+  warning once per component and message.
+- **The rest is one fact per module:** focus hand-off to the shell's main (`focus.ts`), the parent of a
+  nested row (`nest.ts`), scroll parent, media query, isomorphic layout effect, empty-state copy, the
+  retry button, and the token families and hit floor the token layer reads.
+- **It is a leaf:** no value import out of `common/` (`src/common/boundary.test.ts`), which is what lets
+  `./charts` and `./tokens` reach it without breaching the layer boundary.
 - `Tone` (`core/ports`) is the ONE status vocabulary; a part that takes fewer values narrows it
   (`Extract`, `Exclude`), never declares its own.
 
@@ -99,8 +83,10 @@ props extend and `src/surfaces.ts` stays the SSOT for real subpaths.
   menu rows of the one `Action` shape import `ui/menu`, because the table, cards and page menus
   share them and no composite imports another sideways. Both exceptions are declared in
   `docs/v3/CONTRACT.md` § 1; no other `src/core` module takes a peer but react.
-- `./controls` resolves with only its own peers: `check-dist-layering.mjs` walks the built graph and
-  `pack-test.sh` renders one with every other peer absent.
+- **The layer gate scans the built graph of the composites too:** `scripts/surface-gates.ts` (budget row
+  `peer-classes`) walks each published subpath's `dist` and fails on a peer that subpath does not declare.
+  Which composite may import which is held on the source, by `scripts/gen-contract.test.ts`.
+- `./controls` resolves with only its own peers: `pack-test.sh` renders one with every other peer absent.
 
 ## Tests
 
@@ -216,10 +202,10 @@ Three tiers: **palette data** (pure data, zero React/DOM) → **`--basalt-*` CSS
   palette hex** — retune the config or the calibrated constants. `derive.ts`/`hct.ts` are themselves
   exempt from the `raw-hex` guard because they ARE the source. Structural, non-derived tokens
   (shadows, the overlay surface, dividers, the raw hue ramps) stay hand-authored.
-- **Four config dimensions, ONE entry point**, and never a second config surface: `derive` is one
-  accent seed plus five bounded knobs; `fonts` is the only route to the `--basalt-font-*` vars;
-  `radius` and `density` are integer LEVELS over a law (`deriveRadius` / `deriveSpacing`), with
-  level 0 pinned to the shipped values.
+- **An app's derive config is one accent seed, a neutral preset and vibrancy** (`DeriveV3Config`:
+  `--accent`, `--neutral`, `--vibrancy`), and never a second config surface. Font stacks go through
+  `fonts:css`. Radius has no knob and density is the `data-density` attribute; the level laws
+  (`deriveRadius` / `deriveSpacing`) stay pinned at level 0, the shipped values.
 - **Density is a multiplier with named exceptions, and the exceptions are the interesting part**:
   `SPACE_FIXED` structurals are exempt by design, the 4px stack rhythm rebuilds from one shared unit
   so its 2:1 pairs survive every level, several touch targets carry hard floors (mobile bar and row,
