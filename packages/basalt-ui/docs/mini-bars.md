@@ -14,7 +14,7 @@ equal height (a fleet by state) or `capsules` whose height is the value (each ru
 item with a tone and no value is a dot). A `tone` on a point is closed to the tone set: `neutral`
 and the `common` one (default `good`) are drawn quiet, every other tone at full strength, so the
 exception stands out of the texture. Untoned bars are dim ink with the `highlight` item (default
-the last) lit; the lit bar reads `--basalt-spark-now`, which the frame sets from its delta or status. No
+the last) lit; the lit bar is drawn in the foreground ink, and a host may set `--basalt-spark-now` to recolor it. No
 `color`. `sentence` says what the strip shows and is its name; the marks are hidden from it.
 Past 120 `bars` each bar stands for a run of items (the `highlight` one first, then an exception
 one), so a count belongs in the sentence; `ticks` and `capsules` draw every item.
