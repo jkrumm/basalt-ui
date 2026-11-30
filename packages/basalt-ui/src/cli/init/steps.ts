@@ -569,9 +569,9 @@ export function wireBuildScript(ctx: Ctx): void {
 
 /**
  * The app's gate has one name, `check`, which the shipped rules and skills run and doctor check 5
- * reads. The first of the install root's and the app's `package.json` that builds gains it: its
- * `lint` script, else `basalt-ui lint` (a hook or CI already runs it), then the build. An app's own
- * `check` script stays.
+ * reads. The first of the install root's and the app's `package.json` that builds gains it, else the
+ * root's: its `lint` script, else `basalt-ui lint` (a hook or CI already runs it), then the build
+ * where there is one. An app's own `check` script stays.
  */
 export function wireCheckScript(ctx: Ctx): void {
   if (ctx.args.profile === 'tokens') return
@@ -586,14 +586,16 @@ export function wireCheckScript(ctx: Ctx): void {
     return text === null || pkg === null ? [] : [{ rel, text, pkg }]
   })
   if (packages.some(({ pkg }) => pkg.scripts?.['check'] !== undefined)) return
-  const built = packages.find(({ pkg }) => pkg.scripts?.['build'] !== undefined)
-  if (built === undefined) {
+  const target = packages.find(({ pkg }) => pkg.scripts?.['build'] !== undefined) ?? packages[0]
+  if (target === undefined) return
+  const { rel, text, pkg } = target
+  if (pkg.scripts?.['lint'] === undefined && pkg.scripts?.['build'] === undefined) {
     return void ctx.todo.push('add a `check` script to package.json (basalt-app setup: Gate)')
   }
-  const { rel, text, pkg } = built
   const run = `${packageManager(ctx.root)} run`
   const lint = pkg.scripts?.['lint'] === undefined ? 'basalt-ui lint' : `${run} lint`
-  const scripts = { ...pkg.scripts, check: `${lint} && ${run} build` }
+  const build = pkg.scripts?.['build'] === undefined ? [] : [`${run} build`]
+  const scripts = { ...pkg.scripts, check: [lint, ...build].join(' && ') }
   const indent = /^(\s+)"/m.exec(text)?.[1] ?? '  '
   writeText(ctx.root, rel, `${JSON.stringify({ ...pkg, scripts }, null, indent)}\n`)
   say(`${rel}: the check script is the app's gate (\`${scripts.check}\`)`)

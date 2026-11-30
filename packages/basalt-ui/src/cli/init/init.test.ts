@@ -772,7 +772,7 @@ describe('init: the budget, the install and the seeds', () => {
     expect(JSON.parse(read(made, 'package.json')).scripts).toBeUndefined()
   })
 
-  it('names the gate `check`, keeps one the app has, and writes none it cannot run', async () => {
+  it('names the gate `check`, keeps one the app has, and lints alone where nothing builds', async () => {
     const withScripts = async (
       scripts: Record<string, string>,
       lockfile = 'bun.lock',
@@ -790,7 +790,7 @@ describe('init: the budget, the install and the seeds', () => {
       'npm run lint && npm run build',
     )
     expect((await withScripts({ ...stock, check: 'make check' }))['check']).toBe('make check')
-    expect((await withScripts({ lint: 'oxlint' }))['check']).toBeUndefined()
+    expect((await withScripts({ lint: 'oxlint' }))['check']).toBe('bun run lint')
   })
 
   it('writes the gate when only a hook runs the lint, and into a workspace app package', async () => {
