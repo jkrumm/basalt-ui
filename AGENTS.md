@@ -18,11 +18,10 @@ Shipped rules in `/.claude/rules/` (when dogfooded) > `packages/basalt-ui/MAINTA
 `docs/v3/CONTRACT.md` and the concepts it names > `docs/DESIGN-CORE.md`. When two disagree, fix the lower one
 to match, or update both deliberately.
 The consumer-side chain is a different stack, stated in its own terms by
-`packages/basalt-ui/agent/templates/AGENTS-block.md.tpl` (`consumer DESIGN.md > the five shipped
-basalt-* rules > basalt-* skills`) — don't conflate the two. Two global-skill over­rides apply
-inside a basalt-ui consumer (see the template): `/frontend-design`'s "bold aesthetic" push is
-overridden by restraint, and the global `visx-charts.md` rule is superseded by the shipped
-`basalt-charts.md`.
+`packages/basalt-ui/agent/templates/AGENTS-block.md.tpl` (`consumer DESIGN.md > the shipped
+basalt-* rules > basalt-* skills`) — don't conflate the two. Two overrides apply inside a basalt-ui
+consumer (see the template, which names no skill of one person's setup): a "bold aesthetic" push is
+overridden by restraint, and general charting advice by the shipped `basalt-charts` rule.
 
 ## Working Instructions
 

@@ -155,8 +155,9 @@ flag exits 1 naming the flag, and the editor hook (`lint --hook`) answers its ow
 verb, from `COMMAND_OPTIONS` and the two help texts:
 
 <!-- generated:cli -->
-- `init`: `--profile`, `--root`, `--tokens-out`, `--tokens-json-out`, `--extra`, `--accent`, `--neutral`, `--vibrancy`, `--selector`, `--no-install`, `--start`
+- `init`: `--profile`, `--root`, `--tokens-out`, `--tokens-json-out`, `--extra`, `--accent`, `--neutral`, `--vibrancy`, `--selector`, `--no-install`, `--start`, `--harness`
 - `sync`: `--force`, `--check`
+- `remove`: `--force`
 - `doctor`: no flags
 - `migrate`: `--from`, `--profile`, `--json`, `--check`
 - `lint`: `--file`, `--agent`, `--changed`, `--stats`, `--hook`
@@ -175,19 +176,29 @@ basalt-ui add --list
 ```
 <!-- /generated -->
 
-## 7. Managed paths
+## 7. The agent layer
 
-What `init` writes, `sync` refreshes and `doctor` checks. A managed file is digest-guarded: `sync` never
-overwrites a file the consumer edited without `--force`, and a path retired by a release is removed.
+What `init` writes, `sync` refreshes, `remove` takes out and `doctor` checks, for each harness the manifest's
+`harnesses` lists. Frozen are the names below, the block markers and the hook protocol; no directory is. A managed
+file is digest-guarded: `sync` never overwrites a file the consumer edited without `--force`, and a path retired by a
+release, or by a placement that moved, is removed.
 
 <!-- generated:managed -->
-| Shipped | Placed by init and sync at | Names |
-|-|-|-|
-| `agent/rules` | `.claude/rules/` | `basalt-charts`, `basalt-page`, `basalt-site`, `basalt-state`, `basalt-tokens`, `basalt-ui` |
-| `agent/skills` | `.claude/skills/` | `basalt-app`, `basalt-charts`, `basalt-design`, `basalt-site` |
-| `agent/reviewer` | `.claude/agents/` | `basalt-design-reviewer` |
-| `agent/templates` | the AGENTS.md block, `.basalt/hook.mjs`, the hook entries of `.claude/settings.json` | - |
+| Shipped | Frozen names |
+|-|-|
+| `agent/rules` (rule file stems) | `basalt-charts`, `basalt-page`, `basalt-site`, `basalt-state`, `basalt-tokens`, `basalt-ui` |
+| `agent/skills` (skill names) | `basalt-app`, `basalt-charts`, `basalt-design`, `basalt-site` |
+| `agent/reviewer` (the subagent) | `basalt-design-reviewer` |
+| the AGENTS.md block markers | `<!-- basalt:begin <version> -->`, `<!-- basalt:end -->` |
+| the harnesses `harnesses` takes | `claude-code`, `codex`, `opencode`, `pi` |
+| the hook shim and its events | `.basalt/hook.mjs`, `post-edit`, `stop`, `pre-edit` |
 <!-- /generated -->
+
+The hook protocol: a harness runs `node .basalt/hook.mjs <event>` with the event JSON on stdin (`cwd`, `session_id`,
+`stop_hook_active`, and `tool_input.file_path` with `content`, `old_string`, `new_string` or `edits`, or
+`tool_input.command` holding an apply_patch body); the shim runs `basalt-ui lint --hook <event>` with the same stdin.
+Exit 0 allows, exit 2 blocks and its stderr reaches the model, any other outcome allows with one line on stderr.
+`"hook": false` in the manifest registers none.
 
 Also managed: the `.basalt/` files of section 5 and the committed token sheets listed in `manifest.tokens`.
 `.basalt/sources.css` is written by `basalt()` and `basaltAstro()` at build time and is not managed.
@@ -198,7 +209,9 @@ Free to change in a minor, with no migration row:
 
 - **Rendering.** How a part looks (color, spacing, density, motion, chart marks) is not frozen. A defect fix is a patch.
 - **Skill and rule text.** The words of `agent/skills` and `agent/rules`, and the AGENTS block, are rewritten as agents
-  need. The ids, tags and file names in sections 4 and 7 are frozen; the prose is not.
+  need. The ids, tags and names in sections 4 and 7 are frozen; the prose is not.
+- **Placement.** Which directory a harness receives a rule, skill, subagent or hook entry in (`.claude/`, `.agents/`,
+  `.codex/`, `.opencode/` today) follows each harness's own docs; `sync` moves a file and retires the old path.
 - **The eject format.** The header line, the `<root>#<name>` key and the seed digest are experimental in 3.x
   (`eject --help` says so).
 - **`basalt-ui/ai`.** The message-part and block surface follows the model APIs it wraps and may change in a minor.
