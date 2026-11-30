@@ -15,8 +15,6 @@
  */
 @layer theme, base, basalt, components, utilities;
 @layer basalt.table {
-  /* positioned, so an absolute box in a cell (an `sr-only` word) is clipped and scrolled with its cell;
-     without it a cell past the scroller's edge widens the document */
   [data-slot='table-scroller'] {
     position: relative;
     container: table / inline-size;
