@@ -27,6 +27,7 @@ liveQuery<T extends QueryOptionsLike>(options: T, freshness: Freshness): T
 ## Example
 
 ```tsx
-export const gym = () =>
+// src/queries/gym.ts
+export const gymQuery = () =>
   liveQuery(queryOptions({ queryKey: ['gym'], queryFn }), { class: 'ticker', every: 5_000 })
 ```

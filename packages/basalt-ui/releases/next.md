@@ -16,6 +16,7 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 - You need React 19.3, Tailwind 4.3, Vite 8, TanStack Router 1.170.19 for the `app` profile and, for the CLI, Node 22.18 or newer.
 - The TypeScript floor is 5.9: the packed types are checked on 5.9.3 and 7.0.2 with `skipLibCheck: false`.
 - The `parts` and `app` lint presets run the React Compiler rules, `react/rules-of-hooks` and `react/jsx-key` as errors, so expect new findings.
+- Your queries live in `src/queries/`: `parts` and `app` report a query defined anywhere else (`basalt/query-home`).
 
 ### Setup and install
 
