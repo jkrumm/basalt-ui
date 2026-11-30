@@ -4,6 +4,7 @@
   "rows": [
     {
       "id": "cards-datapanel-bodysize",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#DataPanel.skeleton",
       "to": "bodySize",
@@ -14,6 +15,7 @@
     },
     {
       "id": "cards-menu-id",
+      "since": "3.0.0",
       "kind": "required-prop",
       "from": "basalt-ui/cards#StatCard.menu",
       "to": "{ id, label, href | run }: one Action with a stable id",
@@ -24,6 +26,7 @@
     },
     {
       "id": "cards-menu-data",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/cards#DataPanel.menu",
       "to": "menu: [{ id, label, href | run }, ...] (at least two entries)",
@@ -34,6 +37,7 @@
     },
     {
       "id": "cc-body-chart",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/charts#ChartCard.children",
       "to": "chart={(box) => chart} with height={box.height}",
@@ -46,6 +50,7 @@
     },
     {
       "id": "cc-pending-loading",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/charts#ChartCard.state",
       "to": "<ChartCard phase=\"loading\" /> with no chart, for a titleless state={{ pending: true }}",
@@ -58,6 +63,7 @@
     },
     {
       "id": "cc-height",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/charts#ChartCard.height",
       "to": "height=\"short\" (regular <= 240) or \"auto\"",
@@ -70,6 +76,7 @@
     },
     {
       "id": "cc-state-phase",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/charts#ChartCard.state",
       "to": "phase={q} with empty={label ? { cause: label } : null}; chartStateOf(q, label) goes the same way",
@@ -82,6 +89,7 @@
     },
     {
       "id": "cc-facts-figure",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/charts#ChartCard.facts",
       "to": "figure (comparison to delta and period); one fact only",
@@ -94,6 +102,7 @@
     },
     {
       "id": "cc-body-datapanel",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#ChartCard.children (a non-chart body)",
       "to": "DataPanel from basalt-ui/cards, with skeleton: { rows }",
@@ -104,6 +113,7 @@
     },
     {
       "id": "cc-removed-props",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/charts#ChartCard.placeholderHeight",
       "to": "none: the card title and one box skeleton replace it",
@@ -114,6 +124,7 @@
     },
     {
       "id": "cc-actions",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#ChartCard.actions",
       "to": "controls (a control), figure + controls (a headline figure and a control), status (a verdict word)",
@@ -124,6 +135,7 @@
     },
     {
       "id": "cc-tone-status",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/cards#StatCard.tone",
       "to": "status={{ tone, label }}; subtitle names the basis",
@@ -134,6 +146,7 @@
     },
     {
       "id": "cc-expression",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#ChartCard (a body or state that is an expression)",
       "to": "chart={(box) => ...} or phase={q}, written by hand",
@@ -144,6 +157,7 @@
     },
     {
       "id": "cc-other-self-closed",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#ChartCard (self-closed, not the pending form)",
       "to": "phase=\"loading\", or a chart={(box) => ...} prop",
@@ -154,6 +168,7 @@
     },
     {
       "id": "statstrip-statcell",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#StatStrip",
       "to": "StatCell from basalt-ui/cards; WidgetHeader goes into the card header props",
@@ -164,6 +179,7 @@
     },
     {
       "id": "deltabadge-polarity",
+      "since": "3.0.0",
       "kind": "required-prop",
       "from": "basalt-ui/cards#DeltaBadge",
       "to": "<DeltaBadge polarity=\"up-good\" | \"down-good\" | \"neutral\">",
@@ -174,6 +190,7 @@
     },
     {
       "id": "cards-onclick",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#StatCard.onSelect",
       "to": "onClick",
@@ -183,6 +200,7 @@
     },
     {
       "id": "cards-statcell-onclick",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#StatCell.onSelect",
       "to": "onClick",
@@ -192,6 +210,7 @@
     },
     {
       "id": "cards-frame-types-Phase",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#Phase",
       "to": "basalt-ui/cards#Phase",
@@ -201,6 +220,7 @@
     },
     {
       "id": "cards-frame-types-QueryStateLike",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#QueryStateLike",
       "to": "basalt-ui/cards#QueryStateLike",
@@ -210,6 +230,7 @@
     },
     {
       "id": "cards-frame-types-Empty",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#Empty",
       "to": "basalt-ui/cards#Empty",
@@ -219,6 +240,7 @@
     },
     {
       "id": "cards-frame-types-FrameState",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui#FrameState",
       "to": "basalt-ui/cards#FrameState",
@@ -228,6 +250,7 @@
     },
     {
       "id": "cards-frame-types-Delta-Status-Tone",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/core/ports#Delta, Status, Tone",
       "to": "basalt-ui/cards#Delta, Status, Tone",
@@ -238,6 +261,7 @@
     },
     {
       "id": "cards-verdict",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/cards#Status",
       "to": "basalt-ui/cards#Verdict",
@@ -247,6 +271,7 @@
     },
     {
       "id": "cards-cardmenu",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/cards#Menu",
       "to": "basalt-ui/cards#CardMenu",
@@ -258,6 +283,7 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "id": "cards-barlist-bodyrows",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#BarList.rows",
       "to": "bodyRows",
@@ -267,6 +293,7 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "id": "cards-eventlist-bodyrows",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#EventList.rows",
       "to": "bodyRows",
@@ -274,6 +301,7 @@
     },
     {
       "id": "cards-statcell-title",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#StatCell.label",
       "to": "title",
@@ -283,6 +311,7 @@
     },
     {
       "id": "cards-statcell-subtitle",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#StatCell.qualifier",
       "to": "subtitle",
@@ -292,6 +321,7 @@
     },
     {
       "id": "cards-statcard-axislabels",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#StatCard.xLabels",
       "to": "axisLabels",
@@ -301,6 +331,7 @@
     },
     {
       "id": "cards-statcard-height",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#StatCard.chartHeight",
       "to": "height",
@@ -310,6 +341,7 @@
     },
     {
       "id": "cards-Action",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/cards#MenuEntry",
       "to": "Action from basalt-ui/cards: one menu entry type for StatCard, KanbanCard, DataPanel, ChartCard and InnerNavItem",
@@ -320,6 +352,7 @@
     },
     {
       "id": "cards-Action-run",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#MenuEntry.onClick",
       "to": "run",
@@ -330,6 +363,7 @@
     },
     {
       "id": "cards-MailList-actions-run",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#MailList actions[].onClick",
       "to": "run(item)",
@@ -340,6 +374,7 @@
     },
     {
       "id": "cards-cardband-end",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/card#CardBand.end",
       "to": "actions (one to three header buttons, a toggle or a check menu), controls (one or two) and menu: typed data the head draws",
@@ -350,6 +385,7 @@
     },
     {
       "id": "cards-head-controls-count",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/cards#StatCard.controls",
       "to": "controls: filterSlot([spec, spec?]) written as a list literal; a third control goes in the toolbar",
@@ -360,6 +396,7 @@
     },
     {
       "id": "cards-barlist-focus-id",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/cards#BarList.focus",
       "to": "focus: { focus, id: (item) => key }",
@@ -370,6 +407,7 @@
     },
     {
       "id": "cards-barlist-focus-items",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#BarList.focusItems",
       "to": "focus: { focus, holds }",
@@ -380,6 +418,7 @@
     },
     {
       "id": "cards-barlist-focus-series",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#BarList.focusSeries",
       "to": "focus: { focus, series }",
@@ -390,6 +429,7 @@
     },
     {
       "id": "cards-rowlist-focus-id",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/cards#RowList.focus",
       "to": "focus: { focus, id: (item) => key }",
@@ -400,6 +440,7 @@
     },
     {
       "id": "cards-list-focus-store",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/cards#EventList.focus",
       "to": "focus: the handle useChartFocus returns, or the useFocusScope scope",
@@ -414,31 +455,37 @@
     "valueShifts": [
       {
         "token": "hero value size",
+        "since": "3.0.0",
         "from": "22px",
         "to": "30px"
       },
       {
         "token": "delta",
+        "since": "3.0.0",
         "from": "plain tinted text",
         "to": "a tinted badge"
       },
       {
         "token": "card radii",
+        "since": "3.0.0",
         "from": "2.x card and inset radii",
         "to": "the card and inset radii of the v3 scale"
       },
       {
         "token": "dim bar (RefetchDim)",
+        "since": "3.0.0",
         "from": "34% opacity",
         "to": "38% opacity"
       },
       {
         "token": "card ring",
+        "since": "3.0.0",
         "from": "9% opacity",
         "to": "12% opacity"
       },
       {
         "token": "chart heights",
+        "since": "3.0.0",
         "from": "numeric and { base, regular } heights",
         "to": "the short and auto height classes"
       }

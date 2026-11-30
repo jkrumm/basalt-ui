@@ -4,6 +4,7 @@
   "rows": [
     {
       "id": "ctl-createSearchStore",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/state#createSearchStore",
       "to": "defineControls({ id, scope, fields }) from basalt-ui/router; `key` becomes `id`",
@@ -14,6 +15,7 @@
     },
     {
       "id": "ctl-createLocalStore",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/state#createLocalStore",
       "to": "defineControls({ id, scope, fields }) from basalt-ui/router, where a field has a URL lane",
@@ -24,6 +26,7 @@
     },
     {
       "id": "ctl-field",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/state#field",
       "to": "basalt-ui/router#field",
@@ -34,6 +37,7 @@
     },
     {
       "id": "ctl-externalField",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/state#externalField",
       "to": "externalField(store, { key, kind, fallback, options }) from basalt-ui",
@@ -44,6 +48,7 @@
     },
     {
       "id": "ctl-linkSearch",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/state#createSearchStore.linkSearch",
       "to": "the typed Link: a link by reference carries the route's own validator, so a page's default lives once",
@@ -54,6 +59,7 @@
     },
     {
       "id": "ctl-validateSearch",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/state#createSearchStore.validateSearch",
       "to": "controls.extend(schema) on the route that adds its own keys; a wrapper that migrates owned values becomes `aliases` on the field",
@@ -64,6 +70,7 @@
     },
     {
       "id": "ctl-url-persist",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/state#field.persist",
       "to": "the remembered-values recipe (docs/recipes/remembered-values.md), or nothing",
@@ -74,6 +81,7 @@
     },
     {
       "id": "ctl-FilterSet-children",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/controls#FilterSet.children",
       "to": "FilterSet specs={[spec(handle, label, { options, clearable, placeholder })]}",
@@ -83,6 +91,7 @@
     },
     {
       "id": "ctl-SelectFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#SelectFilter",
       "to": "spec(handle, label, { options, clearable, placeholder }) in FilterSet specs",
@@ -92,6 +101,7 @@
     },
     {
       "id": "ctl-MultiSelectFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#MultiSelectFilter",
       "to": "spec(handle, label, { options, clearable, placeholder }) in FilterSet specs",
@@ -101,6 +111,7 @@
     },
     {
       "id": "ctl-ToggleFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#ToggleFilter",
       "to": "spec(handle, label, { clearable }) in FilterSet specs",
@@ -110,6 +121,7 @@
     },
     {
       "id": "ctl-SearchFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#SearchFilter",
       "to": "spec(handle, label, { placeholder, clearable }) in FilterSet specs",
@@ -119,6 +131,7 @@
     },
     {
       "id": "ctl-NumberFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#NumberFilter",
       "to": "spec(handle, label, { placeholder, clearable }) in FilterSet specs",
@@ -128,6 +141,7 @@
     },
     {
       "id": "ctl-RangeFilter",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#RangeFilter",
       "to": "spec(handle, label, { clearable }) in FilterSet specs",
@@ -137,6 +151,7 @@
     },
     {
       "id": "ctl-SyncButton",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/controls#SyncButton",
       "to": "basalt-ui/page#RefreshButton",
@@ -147,6 +162,7 @@
     },
     {
       "id": "ctl-FormGroup",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#FormGroup",
       "to": "FormField rows inside a fieldset or a Section",
@@ -157,6 +173,7 @@
     },
     {
       "id": "ctl-FormRow",
+      "since": "3.0.0",
       "kind": "merged",
       "from": "basalt-ui/controls#FormRow",
       "to": "FormField (label, description, error by construction) and FormRow (the layout row) from basalt-ui/controls",
@@ -167,6 +184,7 @@
     },
     {
       "id": "ctl-FormSection",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/controls#FormSection",
       "to": "basalt-ui/page#Section",
@@ -176,6 +194,7 @@
     },
     {
       "id": "ctl-FormActions",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/controls#FormActions",
       "to": "basalt-ui/controls#FormFooter",
@@ -185,6 +204,7 @@
     },
     {
       "id": "ctl-FormStateProvider",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/forms#FormStateProvider",
       "to": "<fieldset disabled={form.state.isSubmitting}> or a FormField disabled context",
@@ -195,6 +215,7 @@
     },
     {
       "id": "ctl-useFormSubmit",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/forms#useFormSubmit",
       "to": "toSubmitErrors(save) on the form's onSubmitAsync validator",
@@ -205,6 +226,7 @@
     },
     {
       "id": "ctl-useFormDraft",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/forms#useFormDraft",
       "to": "useFormDraft(form, { key, version, schema, owner }) from basalt-ui/controls",
@@ -215,6 +237,7 @@
     },
     {
       "id": "ctl-customPicker",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/controls-dates#DateRangePicker.customPicker",
       "to": "the field's range preset list; a bespoke picker is a ControlHandle plus an app component",
@@ -224,6 +247,7 @@
     },
     {
       "id": "ctl-useBasaltForm",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/forms#useBasaltForm",
       "to": "useForm from TanStack Form, with FormField around each field",
@@ -234,6 +258,7 @@
     },
     {
       "id": "ctl-inputProps",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/forms#inputProps",
       "to": "<form.Field name children={(f) => <FormField label field={f}><Input /></FormField>} />",
@@ -243,6 +268,7 @@
     },
     {
       "id": "ctl-fieldKey",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/forms#fieldKey",
       "to": "the field's own key from TanStack Form; a remount is a key on the form",
@@ -254,6 +280,7 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "id": "controls-viewtabs-state",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/controls#ViewTabs.handle",
       "to": "state",
@@ -261,6 +288,7 @@
     },
     {
       "id": "controls-slot-types",
+      "since": "3.0.0",
       "kind": "moved",
       "from": "basalt-ui/core/ports#ControlsSlot, FormLike",
       "to": "basalt-ui/controls#ControlsSlot, FormLike",
@@ -277,15 +305,18 @@
   "storage": [
     {
       "key": "basalt:<key> (a URL field's persist mirror)",
+      "since": "3.0.0",
       "action": "read-legacy",
       "to": "persisted(<key>) with the same key and version, once, where the remembered-values recipe is adopted; the record is read as it stands"
     },
     {
       "key": "basalt:<key> (a URL field's persist mirror, no recipe adopted)",
+      "since": "3.0.0",
       "action": "delete"
     },
     {
       "key": "basalt:form:<key> (1.x useFormDraft)",
+      "since": "3.0.0",
       "action": "read-legacy",
       "to": "basalt:form:<owner>:<key>"
     }

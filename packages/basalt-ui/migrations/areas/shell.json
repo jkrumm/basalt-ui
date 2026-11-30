@@ -4,6 +4,7 @@
   "rows": [
     {
       "id": "shell-r01",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui#BasaltShell",
       "to": "basalt-ui/shell#AppShell",
@@ -13,6 +14,7 @@
     },
     {
       "id": "shell-r02",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "BasaltShell sidebarBlocks, settingsMenuItems with onClick + settingsMenu",
       "to": "AppShell blocks, settings",
@@ -22,6 +24,7 @@
     },
     {
       "id": "shell-r03",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "settingsMenuItems with Anchor, current: 'page'",
       "to": "a `pinned` nav item",
@@ -31,6 +34,7 @@
     },
     {
       "id": "shell-r04",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "account { state, actions }",
       "to": "account { status } union; plan.label becomes detail, onManageAccount becomes rows",
@@ -40,6 +44,7 @@
     },
     {
       "id": "shell-r05",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "PageBar filtersEnd",
       "to": "PageBar actions with group and kind: 'text'",
@@ -49,6 +54,7 @@
     },
     {
       "id": "shell-r06",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "nav search: () => ({ ...store.linkSearch(), key })",
       "to": "search keeping the route-owned keys only",
@@ -59,6 +65,7 @@
     },
     {
       "id": "shell-r07",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "isActive (argo, finances)",
       "to": "nav item exact or activeWhen",
@@ -67,6 +74,7 @@
     },
     {
       "id": "shell-r08",
+      "since": "3.0.0",
       "kind": "kept",
       "from": "globalActions[].mobile",
       "to": "globalActions[].mobile with priority added, default 1",
@@ -76,6 +84,7 @@
     },
     {
       "id": "shell-r09",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "headerHeight={52}, --basalt-shell-lead-inset",
       "to": "chrome=\"native-overlay\"",
@@ -84,6 +93,7 @@
     },
     {
       "id": "shell-r10",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "--basalt-main-content-h (rule and skill text only, no code)",
       "to": "Page fill",
@@ -93,6 +103,7 @@
     },
     {
       "id": "shell-r11",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "--app-shell-*, --basalt-page-bar-h, --basalt-main-pad-block in hand offsets",
       "to": "Page fill, conditional, { min }; or --page-sticky-top",
@@ -102,6 +113,7 @@
     },
     {
       "id": "shell-r12",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "PageTitle, toggleSidebar()",
       "to": "PageBar title, command shell.toggle-rail",
@@ -111,6 +123,7 @@
     },
     {
       "id": "shell-r13",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "createBasaltRouter, basaltRouterOptions",
       "to": "routerDefaults and the template",
@@ -119,6 +132,7 @@
     },
     {
       "id": "shell-r14",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt.shell: false",
       "to": "absence of ./shell, profile parts",
@@ -128,6 +142,7 @@
     },
     {
       "id": "shell-r15",
+      "since": "3.0.0",
       "kind": "replace",
       "from": ".mantine-AppShell-*, data-basalt-scrollport in tests and CSS",
       "to": "data-slot from SLOTS",
@@ -137,6 +152,7 @@
     },
     {
       "id": "shell-appshell-favorites",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/shell#AppShell.favourites",
       "to": "favorites",
@@ -146,6 +162,7 @@
     },
     {
       "id": "shell-nav-defined",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "AppShell nav as a hand-written object, AppShellProps<Id>",
       "to": "AppShell nav={defineNav(...)}, AppShellProps<typeof NAV>",
@@ -156,6 +173,7 @@
     },
     {
       "id": "shell-palette-result-action",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/shell#PaletteResultAction",
       "to": "Action from basalt-ui (also re-exported by basalt-ui/shell)",
@@ -172,6 +190,7 @@
   "storage": [
     {
       "key": "basalt:<storageKey>-favourites",
+      "since": "3.0.0",
       "action": "renamed",
       "to": "basalt:<storageKey>-favorites"
     }
@@ -180,14 +199,17 @@
   "attrs": [
     {
       "from": "data-favourite",
+      "since": "3.0.0",
       "to": "data-favorite"
     },
     {
       "from": "data-slot=\"shell-rail-favourites\"",
+      "since": "3.0.0",
       "to": "data-slot=\"shell-rail-favorites\""
     },
     {
       "from": "data-slot=\"shell-favourite-remove\"",
+      "since": "3.0.0",
       "to": "data-slot=\"shell-favorite-remove\""
     }
   ],

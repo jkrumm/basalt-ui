@@ -79,6 +79,6 @@ map: one entry per published subpath, with import specifier, description, layer 
 ## Upgrading across minors
 
 `CHANGELOG.md` lists every release; `MIGRATING.md` lists what **broke** — removed and renamed
-exports per minor, with the replacement. 3.x is the current line; 2.x stays on npm as published and
+exports under the version that did it, with the replacement; `migrate --from <installed version>` prints the newer rows an app uses. 3.x is the current line; 2.x stays on npm as published and
 receives no further releases, so a consumer on 2.x stays on its pin until it migrates. A minor bump
 can still require code changes. Read `MIGRATING.md` before jumping more than one minor.

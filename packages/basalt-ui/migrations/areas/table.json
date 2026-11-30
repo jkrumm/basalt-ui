@@ -4,6 +4,7 @@
   "rows": [
     {
       "id": "tb-action-id",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/table#RowAction.key",
       "to": "id",
@@ -14,6 +15,7 @@
     },
     {
       "id": "tb-BasaltDataTable",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table#BasaltDataTable",
       "to": "useDataTable({ id, label, columns, data, getRowId, mode }) and <DataTable table={t} /> from basalt-ui/table",
@@ -24,6 +26,7 @@
     },
     {
       "id": "tb-createColumnHelper",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table#createColumnHelper (and meta.kind)",
       "to": "col<T>() from basalt-ui/table: c.entity, c.text, c.number, c.money, c.date, c.relativeTime, c.countdown, c.person, c.people, c.tags, c.link, c.title, c.status, c.delta, c.meter, c.boolean, c.spark, c.select, c.actions, c.cell",
@@ -34,6 +37,7 @@
     },
     {
       "id": "tb-col-custom",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table#col.custom",
       "to": "c.cell(id, { value, text, render }) on col<T>() from basalt-ui/table",
@@ -44,6 +48,7 @@
     },
     {
       "id": "tb-manual-server",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table#BasaltDataTable manualPagination + manualSorting + manualFiltering + rowCount",
       "to": "mode: { kind: 'server', rowCount } (or { kind: 'server', cursor })",
@@ -54,6 +59,7 @@
     },
     {
       "id": "tb-initial-state",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/table#BasaltDataTable initial* and on*Change props",
       "to": "state: a field.composite handle from defineControls (omit it for a table that keeps its own memory state)",
@@ -64,6 +70,7 @@
     },
     {
       "id": "tb-renderCard",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/table#BasaltDataTable renderCard",
       "to": "the derived card: card slot and priority per column, detail for the rest",
@@ -74,6 +81,7 @@
     },
     {
       "id": "tb-cell-select",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "a Select rendered in a table cell under a file-level control-home waiver",
       "to": "c.select(key, { label, options, commit }) from basalt-ui/table",
@@ -84,6 +92,7 @@
     },
     {
       "id": "tb-selection",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table#BasaltDataTable enableRowSelection + bulkActions(rows)",
       "to": "selection: { bulk: [{ id, label, run({ rows, selection }) }], selectAll } on useDataTable, getRowId required",
@@ -94,6 +103,7 @@
     },
     {
       "id": "tb-priority",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table meta.priority (numeric, 0 to 11)",
       "to": "priority: 1 | 2 | 3 on the kind options",
@@ -104,6 +114,7 @@
     },
     {
       "id": "tb-stickyHeader",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/table#BasaltDataTable stickyHeader and stickyHeaderOffset",
       "to": "nothing: the head sticks under the page band by itself; height: 'fill' or { maxRows } gives it a scrollport of its own",
@@ -114,6 +125,7 @@
     },
     {
       "id": "tb-empty",
+      "since": "3.0.0",
       "kind": "flag",
       "from": "useDataTable without empty",
       "to": "useDataTable({ empty: { cause, action } })",
@@ -122,6 +134,7 @@
     },
     {
       "id": "table-rowheight-dense",
+      "since": "3.0.0",
       "kind": "map",
       "from": "basalt-ui/table#RowHeight 'compact'",
       "to": "'dense'",
@@ -131,6 +144,7 @@
     },
     {
       "id": "table-rowheight-normal",
+      "since": "3.0.0",
       "kind": "map",
       "from": "basalt-ui/table#RowHeight 'default'",
       "to": "'normal'",
@@ -140,6 +154,7 @@
     },
     {
       "id": "table-detailpresent-corner",
+      "since": "3.0.0",
       "kind": "kept",
       "from": "basalt-ui/table#useDataTable detailPresent 'peek' | 'window' | 'page' | 'drawer'",
       "to": "the same, plus 'corner'",
@@ -149,6 +164,7 @@
     },
     {
       "id": "tb-Action",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table#RowAction",
       "to": "Action from basalt-ui/table: one type for a row action, a bulk action, a menu item and a card action",
@@ -159,6 +175,7 @@
     },
     {
       "id": "tb-Action-run",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/table#RowAction.onClick",
       "to": "run(row)",
@@ -169,6 +186,7 @@
     },
     {
       "id": "tb-Action-enabled",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/table#RowAction.disabled",
       "to": "enabled(row)",
@@ -179,6 +197,7 @@
     },
     {
       "id": "tb-BulkAction",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table#BulkAction",
       "to": "Action<BulkTarget<T>> from basalt-ui/table",
@@ -189,6 +208,7 @@
     },
     {
       "id": "tb-BulkAction-run",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/table#BulkAction.onClick",
       "to": "run({ rows, selection })",
@@ -199,6 +219,7 @@
     },
     {
       "id": "tb-BulkBarAction",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table#BulkBarAction",
       "to": "Action from basalt-ui/table (ListBulkBar actions: readonly Action[])",
@@ -209,6 +230,7 @@
     },
     {
       "id": "tb-BulkBarAction-run",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/table#BulkBarAction.onClick",
       "to": "run",
@@ -219,6 +241,7 @@
     },
     {
       "id": "tb-BulkBarAction-tone",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/table#BulkBarAction.tone",
       "to": "destructive",
@@ -229,6 +252,7 @@
     },
     {
       "id": "table-focus-items",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/table#DataTable.focusItems",
       "to": "focus: { focus, holds }",
@@ -239,6 +263,7 @@
     },
     {
       "id": "table-focus-series",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/table#DataTable.focusSeries",
       "to": "focus: { focus, series }",
@@ -249,6 +274,7 @@
     },
     {
       "id": "tb-codec-columns",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table#col().codec({ <id>: '<kind>' })",
       "to": "c.codec(columns, { defaults, prefix }) over the column list the table draws",
@@ -259,6 +285,7 @@
     },
     {
       "id": "tb-typed-column-ids",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table#KindColumn<T>, TableRequest, FilterModel, TableState (string ids)",
       "to": "KindColumn<T, Id, V>, TableRequest<K>, FilterModel<K>, TableState<K> with K = ColumnKeysOf<typeof columns>",
@@ -297,11 +324,13 @@
     "valueShifts": [
       {
         "token": "table narrow layout",
+        "since": "3.0.0",
         "from": "a measured fold that hid columns by their numeric priority",
         "to": "container tiers from priority 1 | 2 | 3: full, reduced (priority 3 hidden, a Details door appears), then cards or scroll"
       },
       {
         "token": "table on a phone",
+        "since": "3.0.0",
         "from": "the table scrolled sideways, or the app's own renderCard",
         "to": "cards by default (phone: 'cards'); phone: 'scroll' keeps a numeric matrix a table"
       }

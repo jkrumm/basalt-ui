@@ -4,6 +4,7 @@
   "rows": [
     {
       "id": "page-summary-phase",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/page#PageSummary.loading",
       "to": "phase=\"loading\"",
@@ -14,6 +15,7 @@
     },
     {
       "id": "page-innernav-menu-entry",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/page#InnerNavMenuItem",
       "to": "Action (basalt-ui/cards): { id, label, href | run }",
@@ -23,6 +25,7 @@
     },
     {
       "id": "page-onclick",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/page#EmptyState.action.onSelect",
       "to": "onClick",
@@ -32,6 +35,7 @@
     },
     {
       "id": "page-empty-cause",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/page#EmptyState.why",
       "to": "cause",
@@ -41,6 +45,7 @@
     },
     {
       "id": "page-querystate-skeleton",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/page#QueryState.loading",
       "to": "skeleton",
@@ -53,6 +58,7 @@
       "manual": true,
       "verify": "tsc",
       "id": "page-pagebar-tabs-state",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/page#PageBar.tabs.handle",
       "to": "tabs.state",
@@ -62,6 +68,7 @@
       "profiles": ["parts", "app"],
       "verify": "tsc",
       "id": "page-callout-tone",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/page#Callout.kind",
       "to": "tone",
@@ -69,6 +76,7 @@
     },
     {
       "id": "page-favoritetoggle",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/page#FavouriteToggle",
       "to": "basalt-ui/page#FavoriteToggle",
@@ -78,6 +86,7 @@
     },
     {
       "id": "page-use-favorite",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/page#useFavourite",
       "to": "basalt-ui/page#useFavorite",
@@ -87,6 +96,7 @@
     },
     {
       "id": "page-favoritetoggleprops",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/page#FavouriteToggleProps",
       "to": "basalt-ui/page#FavoriteToggleProps",
@@ -96,6 +106,7 @@
     },
     {
       "id": "page-favoriteentry",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/page#FavouriteEntry",
       "to": "basalt-ui/page#FavoriteEntry",
@@ -105,6 +116,7 @@
     },
     {
       "id": "page-favoriteinput",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/page#FavouriteInput",
       "to": "basalt-ui/page#FavoriteInput",
@@ -114,6 +126,7 @@
     },
     {
       "id": "page-favoritesstore",
+      "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/page#FavouritesStore",
       "to": "basalt-ui/page#FavoritesStore",
@@ -123,6 +136,7 @@
     },
     {
       "id": "page-pagebar-favorite",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/page#PageBar.favourite",
       "to": "favorite",
@@ -132,6 +146,7 @@
     },
     {
       "id": "page-peek-favorite",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/page#Peek.favourite",
       "to": "favorite",
@@ -141,6 +156,7 @@
     },
     {
       "id": "page-dock-favorite",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/page#Dock.favourite",
       "to": "favorite",
@@ -150,6 +166,7 @@
     },
     {
       "id": "page-innernav-usehref",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "InnerNav state with a structural link(value) returning { href, onClick }",
       "to": "a defineControls push field, or a handle with useHref(): (value) => string",
@@ -160,6 +177,7 @@
     },
     {
       "id": "page-present-corner",
+      "since": "3.0.0",
       "kind": "kept",
       "from": "basalt-ui/page#Peek.defaultPresent 'peek' | 'window' | 'page' | 'drawer'",
       "to": "the same, plus 'corner'",
@@ -168,7 +186,10 @@
       "note": "additive: no edit. `corner` is a small panel at the bottom end corner of the content area; a phone shows the drawer. While a basalt form in a panel differs from its defaults, close, steps and `Open as` ask before they drop the edits"
     }
   ],
-  "tokens": { "renamed": [], "valueShifts": [] },
+  "tokens": {
+    "renamed": [],
+    "valueShifts": []
+  },
   "storage": [],
   "urls": [],
   "attrs": [],

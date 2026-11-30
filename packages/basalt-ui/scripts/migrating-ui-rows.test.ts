@@ -125,7 +125,7 @@ describe('migrations/areas/ui.json', () => {
 
   test('the popover attr row and empty storage and urls', () => {
     expect(area.attrs).toEqual([
-      { from: '.mantine-Popover-dropdown', to: '[data-slot="popover-content"]' },
+      { since: '3.0.0', from: '.mantine-Popover-dropdown', to: '[data-slot="popover-content"]' },
     ])
     expect(area.storage).toEqual([])
     expect(area.urls).toEqual([])

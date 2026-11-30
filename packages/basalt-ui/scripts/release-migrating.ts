@@ -1,20 +1,33 @@
 /**
  * The migration ledger. Lanes add rows to `migrations/areas/<area>.json` (one file per area, so two
- * lanes touching different areas never conflict); the release merges them into
- * `migrations/<version>.json` and renders MIGRATING.md from the merge. MIGRATING.md is generated:
- * never hand-edit it.
+ * lanes touching different areas never conflict). The areas ship in the package: `basalt-ui migrate`
+ * reads them, and MIGRATING.md is rendered from them. MIGRATING.md is generated: never hand-edit it.
  *
- * FAILS CLOSED. Unknown keys, wrong types, a wrong `area`, a missing or extra file all throw with
- * the file and path named. The surface-diff gate throws when a release removes or renames a public
- * symbol, subpath or `--basalt-*` name that no row names.
+ * Every entry carries `since`, the version that introduced it, which is what `migrate --from` selects
+ * by. An unreleased change says `"since": "next"`; the release writes the published version over it,
+ * and a tarball that still says `next` is refused before `npm publish` (`--packed`).
  *
- * Usage: bun packages/basalt-ui/scripts/release-migrating.ts <version>
- *        bun packages/basalt-ui/scripts/release-migrating.ts --check  (validate + gate, writes nothing)
+ * FAILS CLOSED. Unknown keys, wrong types, a missing `since` or one naming a version that is not
+ * released, a wrong `area`, a missing or extra file all throw with the file and path named. The
+ * surface-diff gate throws when a release removes or renames a public symbol, subpath or
+ * `--basalt-*` name that no row newer than the previous tag names.
+ *
+ * Usage: bun packages/basalt-ui/scripts/release-migrating.ts <version>   (the release step)
+ *        … --check          validate + gate, writes nothing
+ *        … --render         rewrite MIGRATING.md from the areas (`make regen`)
+ *        … --packed <dir>   refuse the placeholder in a package dir or an unpacked tarball
  * Env:   RELEASE_MIGRATING_ROOT overrides the repo root (tests drive a scratch git repo with it).
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import {
+  UNRELEASED,
+  entriesOf,
+  isSince,
+  loadMigrationFiles,
+  newerThan,
+} from '../src/cli/migrate/rows'
 import { parseShards, readShards } from './export-surface-shards.mjs'
 
 const defaultRoot = join(import.meta.dirname, '..', '..', '..')
@@ -46,7 +59,8 @@ export const AREAS = [
 ] as const
 
 const PROFILES = ['tokens', 'site', 'bridge', 'parts', 'app'] as const
-const FROM_RANGE = '>=1.40 <3'
+/** The first release that carries rows: a `since` up to it is fixed before any 3.x tag exists. */
+const FIRST_RELEASE = '3.0.0'
 /** The row kinds. A kind outside this list is a typo, not a new class: add it here with its meaning. */
 const KINDS = [
   'flag',
@@ -69,6 +83,7 @@ const TO_OPTIONAL = new Set<string>(['removed', 'removed-prop', 'manual'])
 
 export type Row = {
   id: string
+  since: string
   kind: string
   from: string
   to?: string
@@ -81,17 +96,17 @@ export type Row = {
 export type Content = {
   rows: Row[]
   tokens: {
-    renamed: { from: string; to: string }[]
-    valueShifts: { token: string; from: string; to: string }[]
+    renamed: { since: string; from: string; to: string }[]
+    valueShifts: { since: string; token: string; from: string; to: string }[]
   }
-  storage: { key: string; action: string; to?: string }[]
-  urls: { store: string; golden: string }[]
-  attrs: { from: string; to: string }[]
-  rules: { old: string; new: string; severity: string }[]
+  storage: { since: string; key: string; action: string; to?: string }[]
+  urls: { since: string; store: string; golden: string }[]
+  attrs: { since: string; from: string; to: string }[]
+  rules: { since: string; old: string; new: string; severity: string }[]
 }
 /**
- * An area file may pin its own `from` range, `to` version and `profiles` (only `legacy-1x` does: the
- * 1.x floor). The merge ignores them: the merged file carries the release-wide range.
+ * An area file may pin its own `from` range and `profiles` (only `legacy-1x` does: the 1.x floor);
+ * `to` names the version that floor lands on.
  */
 export type AreaFile = Content & {
   schema: 1
@@ -99,12 +114,6 @@ export type AreaFile = Content & {
   from?: string
   to?: string
   profiles?: string[]
-}
-export type Merged = Content & {
-  schema: 1
-  from: string
-  to: string
-  profiles: string[]
 }
 export type Surface = Record<string, string[]>
 
@@ -125,7 +134,10 @@ function obj(file: string, path: string, value: unknown, keys: Record<string, bo
     if (!(key in keys)) fail(file, `${path}.${key}`.replace(/^\./, ''), 'unknown key')
   }
   for (const [key, required] of Object.entries(keys)) {
-    if (required && !(key in record)) fail(file, `${path}.${key}`.replace(/^\./, ''), 'missing')
+    if (required && !(key in record)) {
+      const hint = key === 'since' ? `: ${SINCE_HINT}` : ''
+      fail(file, `${path}.${key}`.replace(/^\./, ''), `missing${hint}`)
+    }
   }
   return record
 }
@@ -148,13 +160,16 @@ function arr(file: string, path: string, value: unknown): unknown[] {
 function each(file: string, path: string, value: unknown, check: (item: Obj, at: string) => void) {
   const keys = ITEM_KEYS[path.split('.').pop() as string] as Record<string, boolean>
   arr(file, path, value).forEach((item, i) => {
-    check(obj(file, `${path}[${i}]`, item, keys), `${path}[${i}]`)
+    const entry = obj(file, `${path}[${i}]`, item, keys)
+    if (!isSince(entry.since)) fail(file, `${path}[${i}].since`, `expected ${SINCE_HINT}`)
+    check(entry, `${path}[${i}]`)
   })
 }
 
 const ITEM_KEYS: Record<string, Record<string, boolean>> = {
   rows: {
     id: true,
+    since: true,
     kind: true,
     from: true,
     to: false,
@@ -164,13 +179,15 @@ const ITEM_KEYS: Record<string, Record<string, boolean>> = {
     manual: false,
     note: false,
   },
-  renamed: { from: true, to: true },
-  valueShifts: { token: true, from: true, to: true },
-  storage: { key: true, action: true, to: false },
-  urls: { store: true, golden: true },
-  attrs: { from: true, to: true },
-  rules: { old: true, new: true, severity: true },
+  renamed: { since: true, from: true, to: true },
+  valueShifts: { since: true, token: true, from: true, to: true },
+  storage: { since: true, key: true, action: true, to: false },
+  urls: { since: true, store: true, golden: true },
+  attrs: { since: true, from: true, to: true },
+  rules: { since: true, old: true, new: true, severity: true },
 }
+
+const SINCE_HINT = `the published x.y.z, or "${UNRELEASED}" for a change no release carries yet`
 
 function requireStrings(file: string, at: string, item: Obj) {
   for (const [key, value] of Object.entries(item)) str(file, `${at}.${key}`, value, false)
@@ -278,12 +295,8 @@ export function loadAreas(rootDir: string = root): AreaFile[] {
 
 // ── merge / digest ────────────────────────────────────────────────────────────
 
-export function mergeAreas(areas: readonly AreaFile[], version: string): Merged {
+export function mergeAreas(areas: readonly AreaFile[]): Content {
   return {
-    schema: 1,
-    from: FROM_RANGE,
-    to: version,
-    profiles: [...PROFILES],
     rows: areas.flatMap((a) => a.rows),
     tokens: {
       renamed: areas.flatMap((a) => a.tokens.renamed),
@@ -296,7 +309,7 @@ export function mergeAreas(areas: readonly AreaFile[], version: string): Merged 
   }
 }
 
-/** Digest of the merged content only, so it does not move with the release version. */
+/** Digest of the rows alone, so a re-render of the same areas is the same file. */
 export function digestOf(merged: Content): string {
   const canonical = JSON.stringify({
     rows: merged.rows,
@@ -309,38 +322,223 @@ export function digestOf(merged: Content): string {
   return createHash('sha256').update(canonical).digest('hex')
 }
 
+// ── unreleased rows ───────────────────────────────────────────────────────────
+
+/** Entries of every list of an area, with a name to report them by. */
+function labelled(area: AreaFile): { since: string; label: string }[] {
+  return [
+    ...area.rows.map((r) => ({ since: r.since, label: r.id })),
+    ...area.tokens.renamed.map((t) => ({ since: t.since, label: t.from })),
+    ...area.tokens.valueShifts.map((t) => ({ since: t.since, label: t.token })),
+    ...area.storage.map((s) => ({ since: s.since, label: s.key })),
+    ...area.urls.map((u) => ({ since: u.since, label: u.store })),
+    ...area.attrs.map((a) => ({ since: a.since, label: a.from })),
+    ...area.rules.map((r) => ({ since: r.since, label: r.old })),
+  ]
+}
+
+/** Throws on a `since` past `released`: an author who guesses the next version gets it wrong. */
+export function checkSince(areas: readonly AreaFile[], released: string): void {
+  for (const area of areas) {
+    const ahead = labelled(area).find((e) => e.since !== UNRELEASED && newerThan(e.since, released))
+    if (ahead !== undefined) {
+      fail(
+        `migrations/areas/${area.area}.json`,
+        ahead.label,
+        `since ${ahead.since} is not released (newest: ${released}): write "${UNRELEASED}"`,
+      )
+    }
+  }
+}
+
+/** Writes `version` over every placeholder in the package's area files; the text keeps its form. */
+export function resolveSince(pkgDir: string, version: string): void {
+  const dir = join(pkgDir, 'migrations/areas')
+  const placeholder = new RegExp(`("since"\\s*:\\s*)"${UNRELEASED}"`, 'g')
+  for (const name of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+    const text = readFileSync(join(dir, name), 'utf8')
+    const resolved = text.replace(placeholder, `$1"${version}"`)
+    if (resolved !== text) writeFileSync(join(dir, name), resolved, 'utf8')
+  }
+}
+
+/** Throws unless the package dir carries rows and every one names the version that introduced it. */
+export function assertPublishable(pkgDir: string): void {
+  const files = loadMigrationFiles(pkgDir)
+  if (files.length === 0) {
+    throw new Error(`release-migrating: ${pkgDir} carries no migrations/areas/*.json`)
+  }
+  const unresolved = files.filter((f) => entriesOf(f).some((e) => e.since === UNRELEASED))
+  if (unresolved.length > 0) {
+    throw new Error(
+      `release-migrating: unreleased rows ("since": "${UNRELEASED}") must not be published: ${unresolved
+        .map((f) => `migrations/${f.source}`)
+        .join(
+          ', ',
+        )}. The release step writes the version: ${'`'}make release${'`'}, never a hand publish.`,
+    )
+  }
+}
+
 // ── renderer ──────────────────────────────────────────────────────────────────
 
 const HEADER = [
+  'What each release renamed, removed or changed, newest first. `basalt-ui migrate --from <your version>',
+  '--profile <profile>` prints the rows newer than that version that your app touches, with file:line.',
+  '',
   '3.0 is a rewrite of the styling and component layer, and 2.x consumers migrate when they choose: 2.x',
-  'stays on npm as published and a pin keeps working. Each row names a 2.x name, token or storage key that',
-  '3.0 renamed, removed or changed, with its replacement. Every public name 3.0 removed or renamed has a row.',
+  'stays on npm as published and a pin keeps working. Every public name a release removed or renamed has a',
+  'row under that release.',
 ].join('\n')
 
 export const DIGEST_RE =
   /^<!-- Generated by scripts\/release-migrating\.ts .*\(digest ([0-9a-f]{64})\)/m
 
-function section(title: string, bullets: string[]): string[] {
-  return [`### ${title}`, '', ...(bullets.length > 0 ? bullets : ['_None._']), '']
+/** Inline code that survives backticks in the text. */
+function code(text: string): string {
+  return text.includes('`') ? `\`\` ${text} \`\`` : `\`${text}\``
 }
 
-export function renderMigrating(merged: Content, digest: string): string {
-  const rows = merged.rows.map((r) => {
-    const target = r.to === undefined ? '' : ` → \`${r.to}\``
-    const manual = r.manual === true ? ' — manual' : ''
-    return `- \`${r.id}\` (${r.kind}): \`${r.from}\`${target}${manual}`
-  })
-  const tokens = [
-    ...merged.tokens.renamed.map((t) => `- \`${t.from}\` → \`${t.to}\``),
-    ...merged.tokens.valueShifts.map((t) => `- \`${t.token}\`: \`${t.from}\` → \`${t.to}\``),
-  ]
-  const storage = merged.storage.map(
-    (s) => `- \`${s.key}\`: ${s.action}${s.to === undefined ? '' : ` → \`${s.to}\``}`,
-  )
-  const urls = merged.urls.map((u) => `- \`${u.store}\`: golden \`${u.golden}\``)
-  const attrs = merged.attrs.map((a) => `- \`${a.from}\` → \`${a.to}\``)
-  const rules = merged.rules.map((r) => `- \`${r.old}\` → \`${r.new}\` (${r.severity})`)
+const oneLine = (text: string): string => text.replace(/\s*\n\s*/g, ' ')
 
+const cell = (text: string): string => oneLine(text).replaceAll('|', '\\|')
+
+function table(head: [string, string], rows: [string, string][]): string[] {
+  if (rows.length === 0) return []
+  return [
+    `| ${head[0]} | ${head[1]} |`,
+    '|-|-|',
+    ...rows.map(([a, b]) => `| ${cell(a)} | ${cell(b)} |`),
+    '',
+  ]
+}
+
+function bullets(title: string, items: string[]): string[] {
+  return items.length === 0 ? [] : [`${title}:`, '', ...items.map((i) => `- ${oneLine(i)}`), '']
+}
+
+const target = (r: Row): string => (r.to === undefined ? '' : ` → ${code(r.to)}`)
+const flags = (r: Row): string => `${r.kind}${r.manual === true ? ', manual' : ''}`
+
+/** A rewrite row is read by its example, so it leads its area and shows it in full. */
+function rewriteBlock(r: Row): string[] {
+  const fenced = (label: string, body: string): string[] => [
+    `${label}:`,
+    '',
+    '```text',
+    body,
+    '```',
+    '',
+  ]
+  return [
+    `#### ${code(r.from)} (${flags(r)}, ${code(r.id)})`,
+    '',
+    ...(r.example === undefined
+      ? []
+      : [...fenced('Before', r.example.before), ...fenced('After', r.example.after)]),
+    ...(r.to === undefined ? [] : [`To: ${code(r.to)}`, '']),
+    ...(r.note === undefined ? [] : [r.note, '']),
+    ...(r.verify === undefined ? [] : [`Verify: ${r.verify}`, '']),
+  ]
+}
+
+function rowLine(r: Row): string {
+  const note = r.note === undefined ? '' : `: ${r.note}`
+  return `${code(r.from)}${target(r)} (${flags(r)}, ${code(r.id)})${note}`
+}
+
+/** A token row's second column: the new name, then the kind where it is not a plain rename, then the note. */
+function tokenTarget(r: Row): string {
+  const to = r.to === undefined ? '' : code(r.to)
+  const kind = r.kind === 'renamed' && r.manual !== true ? '' : `(${flags(r)})`
+  const note = r.note === undefined ? '' : `: ${r.note}`
+  return `${[to, kind].filter(Boolean).join(' ')}${note}`
+}
+
+function areaBlock(area: AreaFile): string[] {
+  const rewrites = area.rows.filter((r) => r.kind === 'rewrite')
+  const rest = area.rows.filter((r) => r.kind !== 'rewrite')
+  const rows =
+    area.area === 'tokens'
+      ? table(
+          ['From', 'To'],
+          rest.map((r): [string, string] => [code(r.from), tokenTarget(r)]),
+        )
+      : rest.length === 0
+        ? []
+        : [...rest.map((r) => `- ${oneLine(rowLine(r))}`), '']
+  return [
+    `### ${area.area}`,
+    '',
+    ...(area.from === undefined ? [] : [`Only for an app coming from ${code(area.from)}.`, '']),
+    ...rewrites.flatMap(rewriteBlock),
+    ...rows,
+    ...table(
+      ['Token', 'Renamed to'],
+      area.tokens.renamed.map((t): [string, string] => [code(t.from), code(t.to)]),
+    ),
+    ...table(
+      ['Token', 'Value'],
+      area.tokens.valueShifts.map((t): [string, string] => [
+        code(t.token),
+        `${code(t.from)} → ${code(t.to)}`,
+      ]),
+    ),
+    ...bullets(
+      'Storage',
+      area.storage.map(
+        (s) => `${code(s.key)}: ${s.action}${s.to === undefined ? '' : ` → ${code(s.to)}`}`,
+      ),
+    ),
+    ...bullets(
+      'URLs',
+      area.urls.map((u) => `${code(u.store)}: golden ${code(u.golden)}`),
+    ),
+    ...bullets(
+      'Attributes',
+      area.attrs.map((a) => `${code(a.from)} → ${code(a.to)}`),
+    ),
+    ...bullets(
+      'Lint rules',
+      area.rules.map((r) => `${code(r.old)} → ${code(r.new)} (${r.severity})`),
+    ),
+  ]
+}
+
+/** The entries of one area that one version introduced. */
+function ofVersion(area: AreaFile, version: string): AreaFile {
+  const own = <T extends { since: string }>(items: T[]): T[] =>
+    items.filter((item) => item.since === version)
+  return {
+    ...area,
+    rows: own(area.rows),
+    tokens: { renamed: own(area.tokens.renamed), valueShifts: own(area.tokens.valueShifts) },
+    storage: own(area.storage),
+    urls: own(area.urls),
+    attrs: own(area.attrs),
+    rules: own(area.rules),
+  }
+}
+
+/** The versions the areas name, newest first; the unreleased rows lead. */
+function versionsOf(areas: readonly AreaFile[]): string[] {
+  const all = new Set(areas.flatMap((a) => labelled(a).map((e) => e.since)))
+  return [...all].toSorted((a, b) => {
+    if (a === b) return 0
+    if (a === UNRELEASED || b === UNRELEASED) return a === UNRELEASED ? -1 : 1
+    return newerThan(a, b) ? -1 : 1
+  })
+}
+
+export function renderMigrating(areas: readonly AreaFile[], digest: string): string {
+  const sections = versionsOf(areas).flatMap((version) => [
+    `## ${version === UNRELEASED ? 'Unreleased' : version}`,
+    '',
+    ...areas
+      .map((a) => ofVersion(a, version))
+      .filter((a) => labelled(a).length > 0)
+      .flatMap(areaBlock),
+  ])
   return [
     '# Migrating basalt-ui',
     '',
@@ -348,14 +546,7 @@ export function renderMigrating(merged: Content, digest: string): string {
     '',
     HEADER,
     '',
-    '## 2.x to 3.0',
-    '',
-    ...section('Rows', rows),
-    ...section('Tokens', tokens),
-    ...section('Storage', storage),
-    ...section('URLs', urls),
-    ...section('Attributes', attrs),
-    ...section('Lint rules', rules),
+    ...sections,
   ]
     .join('\n')
     .replace(/\n+$/, '\n')
@@ -472,10 +663,14 @@ function basaltSourceAtTag(rootDir: string, tag: string): string {
 
 function runGate(rootDir: string, tag: string, merged: Content): void {
   const prevSurface = surfaceAtTag(rootDir, tag)
+  // Only a row newer than the tag covers a name that tag shipped: an older row spoke for an older break.
+  const rows = merged.rows.filter((r) => newerThan(r.since, tag.slice(1)))
+  const renamed = merged.tokens.renamed.filter((r) => newerThan(r.since, tag.slice(1)))
+  const covering = { ...merged, rows, tokens: { ...merged.tokens, renamed } }
   const prevBasalt = parseBasaltNames(basaltSourceAtTag(rootDir, tag))
   const nowSurface: Surface = readShards(join(rootDir, SURFACE_DIR))
   const nowBasalt = parseBasaltNames(readFileSync(join(rootDir, BASALT_PATH), 'utf8'))
-  const uncovered = findUncovered(prevSurface, nowSurface, prevBasalt, nowBasalt, merged)
+  const uncovered = findUncovered(prevSurface, nowSurface, prevBasalt, nowBasalt, covering)
   if (uncovered.length > 0) {
     throw new Error(
       `release-migrating: ${uncovered.length} removed or renamed public name(s) have no migration row: ${uncovered.join(', ')}`,
@@ -485,36 +680,61 @@ function runGate(rootDir: string, tag: string, merged: Content): void {
 
 // ── CLI ───────────────────────────────────────────────────────────────────────
 
-function main(): void {
-  const args = process.argv.slice(2)
-  const check = args.includes('--check')
-  const version = args.find((arg) => arg !== '--check')
+const USAGE =
+  'usage: bun packages/basalt-ui/scripts/release-migrating.ts <version> | --check | --render | --packed <dir>'
 
-  if (!check && (version === undefined || !VERSION_RE.test(version))) {
-    console.error('usage: bun packages/basalt-ui/scripts/release-migrating.ts <version> | --check')
-    process.exit(2)
+function writeMigrating(areas: readonly AreaFile[]): void {
+  writeFileSync(migratingPath, renderMigrating(areas, digestOf(mergeAreas(areas))), 'utf8')
+}
+
+function usage(): never {
+  console.error(USAGE)
+  process.exit(2)
+}
+
+function main(): void {
+  const [first, second] = process.argv.slice(2)
+
+  if (first === '--packed') {
+    if (second === undefined) usage()
+    assertPublishable(second)
+    console.log('✓ release-migrating --packed: every row names its version.')
+    return
+  }
+  if (first === '--render') {
+    writeMigrating(loadAreas(root))
+    return
   }
 
+  const check = first === '--check'
+  if (!check && (first === undefined || !VERSION_RE.test(first))) usage()
+
   const areas = loadAreas(root)
-  const merged = mergeAreas(areas, version ?? '0.0.0')
-  const tag = previousTag(root, version ?? '')
+  const merged = mergeAreas(areas)
+  const tag = previousTag(root, check ? '' : (first as string))
 
   if (check) {
-    if (tag === undefined) console.warn('⚠ no previous v* tag; surface diff skipped')
-    else runGate(root, tag, merged)
+    if (tag === undefined)
+      console.warn('⚠ no previous v* tag; since check and surface diff skipped')
+    else {
+      const tagged = tag.slice(1)
+      checkSince(areas, newerThan(tagged, FIRST_RELEASE) ? tagged : FIRST_RELEASE)
+      runGate(root, tag, merged)
+    }
     console.log('✓ release-migrating --check: migration areas are valid.')
     return
   }
 
+  const version = first as string
   if (tag === undefined) {
     throw new Error('release-migrating: no previous stable v* tag; cannot run the surface gate')
   }
+  checkSince(areas, version)
   runGate(root, tag, merged)
 
-  const jsonPath = join(root, `packages/basalt-ui/migrations/${version}.json`)
-  writeFileSync(jsonPath, `${JSON.stringify(merged, null, 2)}\n`, 'utf8')
-  writeFileSync(migratingPath, renderMigrating(merged, digestOf(merged)), 'utf8')
-  console.log(`wrote ${jsonPath} and ${migratingPath}`)
+  resolveSince(join(root, 'packages/basalt-ui'), version)
+  writeMigrating(loadAreas(root))
+  console.log(`wrote migrations/areas and ${migratingPath} for ${version}`)
 }
 
 if (import.meta.path === Bun.main) {
