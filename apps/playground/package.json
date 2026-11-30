@@ -13,6 +13,7 @@
   "dependencies": {
     "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
     "@base-ui/react": "~1.9.0",
+    "@headless-tree/core": "1.8.1",
     "@tanstack/charts": "1.5.0",
     "@tanstack/react-hotkeys": "0.27.5",
     "@tanstack/react-router": "1.170.46",
