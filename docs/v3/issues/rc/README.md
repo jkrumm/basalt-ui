@@ -46,7 +46,8 @@ Trial 3 runs as factory Issues in its own repo, so its builder is a normal lead 
 else: the way the first port will run. `rc-trial-verdict` adds a plan row per defect it cannot fix itself and puts
 each into the `after` list of `rc-release`.
 
-The plan ends at the release. Consumer ports (rb first, argo once the setup has held there) are the owner's to file.
+The plan ends at the release. Consumer ports are the owner's to file, with the [port brief](../../port/port-brief.md) and
+the [verdict brief](../../port/verdict-brief.md): rb first, the second chosen after rb's verdict.
 
 The two foundation rows of that stage (`rc-foundation-state`, `rc-foundation-router`) were never filed: commit
 b062fa41f did the state work and the pre-release review below took over the router question.
