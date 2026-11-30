@@ -507,7 +507,7 @@ export function defineControls<
     }
   }
 
-  // Routers lent by mounted hooks in the layout phase, so a `clear()` navigates, a child's on mount too.
+  // Routers lent by mounted hooks, in the layout phase so a `clear()` in a child's mount effect navigates.
   const mounts = new Map<LooseRouter, number>()
   const useLend = (router: LooseRouter): void => {
     assertNoConflict(id, (other) => runsStore(router, other))
