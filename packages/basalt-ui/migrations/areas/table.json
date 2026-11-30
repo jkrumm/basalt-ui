@@ -505,7 +505,7 @@
       "id": "table-detail-default-present",
       "since": "next",
       "kind": "renamed-prop",
-      "from": "useDataTable detailPresent",
+      "from": "basalt-ui/table#useDataTable.detailPresent",
       "to": "useDataTable detailDefaultPresent",
       "profiles": ["parts", "app"],
       "manual": true,

@@ -229,9 +229,10 @@
       "id": "page-overlay-present",
       "since": "next",
       "kind": "rewrite",
-      "from": "defineOverlays spec as: 'dialog' | 'sheet', size: 'split'",
+      "from": "basalt-ui/page#defineOverlays",
       "to": "present: 'dialog' | 'sheet', split: true",
       "profiles": ["parts", "app"],
+      "note": "in a registry entry, as: 'dialog' | 'sheet' is present, and size: 'split' is split: true",
       "verify": "tsc on the registry",
       "example": {
         "before": "'logs:filter': { title: 'Filter', as: 'sheet', render }\n'order:new': { title: 'New order', size: 'split', render }",
@@ -242,7 +243,7 @@
       "id": "page-aside-mobile",
       "since": "next",
       "kind": "removed-prop",
-      "from": "PageAside mobile",
+      "from": "basalt-ui/page#PageAside.mobile",
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "delete it: no code read it, and a phone always gets the sheet"
