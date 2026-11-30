@@ -71,8 +71,18 @@ export function sameWindowedQuery(
  *
  * @example
  * ```ts
- * const w = windowKey(range, { stepMs: 60_000, scope: ['uptime', target] })
- * useQuery({ queryKey: w.queryKey, queryFn: () => getUptime(w), placeholderData: w.placeholderData })
+ * // src/queries/uptime.ts
+ * export const uptimeQuery = (range: TimeWindow, target: string) => {
+ *   const w = windowKey(range, { stepMs: 60_000, scope: ['uptime', target] })
+ *   return queryOptions({
+ *     queryKey: w.queryKey,
+ *     queryFn: () => getUptime(w),
+ *     placeholderData: w.placeholderData,
+ *   })
+ * }
+ *
+ * // in the component
+ * useQuery(uptimeQuery(range, target))
  * ```
  */
 export function windowKey(window: TimeWindow, options: WindowKeyOptions): WindowKeyResult {
