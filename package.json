@@ -23,7 +23,7 @@
     "typecheck:marketing": "bun --filter marketing typecheck",
     "typecheck:astro": "bun --filter @basalt-ui/playground-astro typecheck",
     "typecheck:evidence": "cd packages/basalt-ui && ./node_modules/.bin/tsc -p ../../scripts/evidence",
-    "test": "bun test",
+    "test": "bun scripts/unit-test.ts",
     "test:layout": "bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 .layout.test.ts",
     "test:layout:harness": "bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 packages/basalt-ui/tests/layout/harness",
     "pre:static": "bun run fmt:check && bun run lint && bun run typecheck && bun run check-budgets && bun run check-literals && bun run check-recipes-lint && bun run check-readme-types && bun run check-playground-lint",
