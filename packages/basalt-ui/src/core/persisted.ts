@@ -369,7 +369,8 @@ function isEnumerable(backend: StorageLike): backend is StorageLike & Enumerable
 
 /**
  * Removes every key of one owner: `basalt:<owner>:*` and `basalt:form:<owner>:*`. Keys that only
- * contain the owner elsewhere (or share a prefix, like `basalt:ab:x` for owner `a`) stay.
+ * contain the owner elsewhere (or share a prefix, like `basalt:ab:x` for owner `a`) stay. It visits
+ * `localStorage`, the `setStorage` backend and each `persisted` store's own `storage`.
  *
  * Enumeration limit: `StorageLike` has no way to list keys. A backend that also exposes the
  * Storage-style `length` and `key(i)` is enumerated in full. Any other backend can only be cleared
@@ -380,7 +381,8 @@ persisted.clearOwner = function clearOwner(owner: string): void {
   const prefixes = [`basalt:${owner}:`, `basalt:form:${owner}:`]
   const matches = (rawKey: string): boolean => prefixes.some((p) => rawKey.startsWith(p))
 
-  const backends = new Set<StorageLike>([globalStorage ?? defaultStorage])
+  // `localStorage` always: `createSyncedState` mirrors there whatever `setStorage` selects.
+  const backends = new Set<StorageLike>([defaultStorage, globalStorage ?? defaultStorage])
   for (const entry of entries.values()) {
     if (entry.storage !== undefined) backends.add(entry.storage)
   }

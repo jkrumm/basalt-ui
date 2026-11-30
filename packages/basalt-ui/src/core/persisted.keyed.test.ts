@@ -176,6 +176,15 @@ describe('persisted — clearOwner', () => {
     ])
   })
 
+  test('after setStorage it still clears window.localStorage, where synced mirrors stay', () => {
+    persisted.setStorage(memory())
+    for (const k of ['co-ls:prefs', 'form:co-ls:draft', 'co-lsx:prefs']) {
+      localStorage.setItem(`basalt:${k}`, '{"v":1,"value":1}')
+    }
+    persisted.clearOwner('co-ls')
+    expect(Object.keys(localStorage)).toEqual(['basalt:co-lsx:prefs'])
+  })
+
   test('enumerates the per-store storages too', () => {
     const own = memory({ enumerable: true })
     own.setItem('basalt:co-own:unregistered', '{"v":1,"value":1}')
