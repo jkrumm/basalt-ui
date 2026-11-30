@@ -6,11 +6,13 @@
   "imports": [
     "basalt-ui",
     "basalt-ui/cards",
+    "basalt-ui/controls",
     "basalt-ui/page",
     "basalt-ui/router",
     "basalt-ui/table",
     "basalt-ui/ui/badge",
     "basalt-ui/ui/card",
+    "basalt-ui/ui/segmented",
     "lucide-react",
     "react"
   ],
