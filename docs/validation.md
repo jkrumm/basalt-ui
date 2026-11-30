@@ -92,6 +92,24 @@ not here. A pull request's CI run runs the same `--changed` selection; only mast
 and `apps/` cost, against a whole suite of 412 s. `test-fast` takes the slot `unit-fast`, never `unit`: `project.yaml` may place
 `unit` on the step host, whose copy of the tree has no working-tree diff, and `--changed` would see no change there.
 
+## Memory ceiling of a test process
+
+Every bunfig the suites run under preloads `tests/setup/memory-ceiling.ts` first: a thread of its own reads the
+process's memory four times a second (on macOS the physical footprint, which counts compressed and swapped pages;
+resident size falls while the kernel compresses a runaway heap) and kills the process over 4 GiB, with the command and
+the reason on stderr. `BASALT_TEST_MEM_CEILING_MIB` sets the ceiling, 0 switches it off. It covers a bare
+`bun test <file>` as much as the processes of `scripts/unit-test.ts`, because the runaway it was built for was a bare run.
+
+The cause it bounds: a test whose code never yields. On 2026-11-23 a lead ran
+`bun test apps/playground/src/demo/kit-routes.test.tsx` against a form that got a fresh `defaultValues` object on every
+render; the run printed nothing, `--timeout` never fired (it is a timer on the stuck thread) and the process reached
+60 GiB of footprint on the 32 GiB mini before the ten-minute command timeout and a manual stop ended it. Replayed
+2026-11-30: about 150 MiB a second, 6.1 GiB after 37 s. To find such a test, run the file one test at a time with `-t`.
+
+A whole suite in one process is past the ceiling too, so `bun run test` runs `scripts/unit-test.ts`. A failed
+`toEqual` on a DOM node is the one matcher the short node printer of `tests/setup/dom.ts` does not reach (262 MB of
+message for a dialog with an input): compare an element with `toBe` or `toBeNull`.
+
 ## Matrices a pull request reaches
 
 A lead never runs either matrix whole, and `make check-fast` runs neither. The sampled quality matrix is 426 cells (2026-11-22: 55 routes at two cells, 158 pages at two hover cells), over 30 minutes at the 4.8 s a cell took under host load; a pull request's CI run runs the cells `scripts/matrix-select.ts` names for its head (one job), master's CI run every cell in four jobs, and `make merge-guard` refuses a head without the pull request's run. `scripts/matrix-select.ts` picks the pull request's share from the merge base, and prints why on stderr (`--base <ref>`, default `origin/master`, through the working tree, so it also answers what a branch will reach):
