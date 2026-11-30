@@ -79,7 +79,8 @@ export const buttonParts = ['button', 'pressable'] as const
 /**
  * A button inside a group: its axes fall back to the group's, a small one lifts to the 44 px floor
  * of its neighbours under a coarse pointer (alone it keeps 24 px drawn and a 44 px `::after`), and
- * a small icon drops the coarse inline margin that would open a gap in a fused row.
+ * a small icon drops the coarse inline margin that would open a gap in a fused row and is drawn
+ * wider instead (28 px, 44 px under a coarse pointer).
  */
 function useScopedAxes(
   variant: ButtonAxes['variant'],

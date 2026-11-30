@@ -123,7 +123,7 @@ describe('control-group module', () => {
     expect(byName(container, 'clear').className).not.toMatch(/(^| )grow( |$)/)
   })
 
-  test('a small icon button in a group keeps its hit area inside its own edge', () => {
+  test('a small icon button in a group keeps its hit area inside its own edge and is wide enough', () => {
     const { container } = render(
       <ButtonGroup size="sm" aria-label="Zoom">
         <Button shape="icon" aria-label="Zoom out">
@@ -136,6 +136,8 @@ describe('control-group module', () => {
     )
     const cls = byName(container, 'Zoom in').className
     expect(cls).toContain('pointer-coarse:after:inset-x-0')
+    expect(cls).toContain('min-w-7')
+    expect(cls).toContain('pointer-coarse:min-w-11')
     expect(cls).not.toContain('pointer-coarse:after:-inset-x-2.5')
     expect(cls).not.toContain('pointer-coarse:mx-2.5')
   })

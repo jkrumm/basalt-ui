@@ -37,10 +37,12 @@ export function scopeClass(scope: ControlScope | null): string | undefined {
 
 /**
  * A small button or copy button in a group keeps its drawn height like its neighbours and drops the
- * coarse inline margin that would open a gap; its hit area stops at its own edge, since that margin
- * no longer holds its overhang.
+ * coarse inline margin that would open a gap. Its hit area stops at its own edge, since that margin
+ * no longer holds its overhang, so the button itself carries the width: 28 px, which leaves more than
+ * the 24 px target when a fused neighbour covers 1 px of it, and 44 px under a coarse pointer.
  */
-export const GROUPED_SMALL_BUTTON = 'pointer-coarse:mx-0 pointer-coarse:after:inset-x-0'
+export const GROUPED_SMALL_BUTTON =
+  'min-w-7 pointer-coarse:mx-0 pointer-coarse:min-w-11 pointer-coarse:after:inset-x-0'
 
 /** A button's share of `scopeClass`: it grows in a `fill` group and keeps its own width otherwise. */
 export function buttonScopeClass(scope: ControlScope | null): string | undefined {
