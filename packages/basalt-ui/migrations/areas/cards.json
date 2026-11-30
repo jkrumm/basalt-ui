@@ -397,6 +397,16 @@
       "manual": true,
       "note": "a row maps to the focus item whose id is its `key ?? label`, never row i to item i",
       "verify": "tsc: a bare focus on RowList is a type error"
+    },
+    {
+      "id": "cards-list-focus-store",
+      "kind": "replace",
+      "from": "basalt-ui/cards#EventList.focus",
+      "to": "focus: the handle useChartFocus returns, or the useFocusScope scope",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "EventList, Schedule and ChainView take a focus backed by the focus store, never a hand-written { items, index, set, item } adapter: build it with useChartFocus or useFocusScope",
+      "verify": "tsc: a hand-written adapter object is a type error"
     }
   ],
   "tokens": {
