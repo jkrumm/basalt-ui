@@ -1,7 +1,8 @@
 /**
- * The import census: what an app takes from basalt-ui, read from its own source. Regex over text,
- * no AST and no network: the census selects rows, it does not prove a rewrite (`verify` does).
- * Scans ts, tsx, astro and css under a directory.
+ * The import census: what an app imports, read from its own source. Regex over text, no AST and no
+ * network: the census selects rows, it does not prove a rewrite (`verify` does). Scans ts, tsx,
+ * astro and css under a directory; the config files beside them say which peers the app declares,
+ * which basalt-ui presets it extends and which basalt-ui commands it runs.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
@@ -23,6 +24,18 @@ const SKIP_DIRS = new Set([
   'coverage',
 ])
 const MAX_BYTES = 1_000_000
+/** Config files read for peers, preset references and command lines; never counted as scanned. */
+const CONFIG_FILE =
+  /^(package\.json|Makefile|lefthook\.ya?ml|tsconfig[\w.-]*\.json|\.oxlintrc[\w.-]*|\.stylelintrc[\w.-]*|stylelint\.config\.[cm]?js)$/
+const WORKFLOW_FILE = /(^|\/)\.github\/workflows\/[^/]+\.ya?ml$/
+/** Where the editor hook lives; `.claude` is otherwise skipped (it holds worktrees). */
+const ROOT_CONFIG = ['.claude/settings.json']
+const DEPENDENCY_FIELDS = [
+  'dependencies',
+  'devDependencies',
+  'peerDependencies',
+  'optionalDependencies',
+] as const
 
 /** `module#symbol` for a named, default (`default`) or namespace (`*`) import; bare `module` for a side-effect one. */
 export interface Census {
@@ -31,8 +44,12 @@ export interface Census {
   text: Map<string, string>
   /** Symbol key (`basalt-ui/content#Markdown`) to the `file:line` places it is imported or used. */
   symbols: Map<string, string[]>
-  /** Module specifier to every `file:line` that imports it, whatever it takes. */
+  /** Module specifier to every `file:line` that imports it (a config file: that names a preset). */
   modules: Map<string, string[]>
+  /** Config files read beside the sources, by relative path. */
+  config: Map<string, string>
+  /** Package name to every `package.json:line` that declares it. */
+  peers: Map<string, string[]>
   /** Files importing a symbol key, with the local name it is bound to. */
   importers: Map<string, Map<string, string>>
   /** Legacy-namespace storage and url keys, with where each is used. */
@@ -40,14 +57,21 @@ export interface Census {
   urlKeys: Map<string, string[]>
 }
 
-function walk(dir: string, root: string, out: string[]): void {
+function walk(dir: string, root: string, out: string[], config: string[]): void {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) walk(join(dir, entry.name), root, out)
-    } else if (entry.isFile() && EXTENSIONS.some((e) => entry.name.endsWith(e))) {
-      const path = join(dir, entry.name)
-      if (statSync(path).size <= MAX_BYTES) out.push(relative(root, path).split(sep).join('/'))
+      if (!SKIP_DIRS.has(entry.name)) walk(join(dir, entry.name), root, out, config)
+      continue
     }
+    if (!entry.isFile()) continue
+    const path = join(dir, entry.name)
+    const name = relative(root, path).split(sep).join('/')
+    const list = EXTENSIONS.some((e) => entry.name.endsWith(e))
+      ? out
+      : CONFIG_FILE.test(entry.name) || WORKFLOW_FILE.test(name)
+        ? config
+        : undefined
+    if (list !== undefined && statSync(path).size <= MAX_BYTES) list.push(name)
   }
 }
 
@@ -57,11 +81,9 @@ function push<K>(map: Map<K, string[]>, key: K, place: string): void {
   else if (!list.includes(place)) list.push(place)
 }
 
-/** The packages whose imports the census binds: basalt-ui, and the 2.x libraries a row names. */
-const PACKAGES = String.raw`(?:basalt-ui|@mantine\/[\w-]+|@tabler\/icons-react)`
-/** Whether a row's module specifier is one the census binds; any other `from` is matched as text. */
-export const CENSUSED_MODULE = new RegExp(`^${PACKAGES}(?:/[\\w./-]+)?$`)
-const MODULE = String.raw`${PACKAGES}(?:\/[^'"]*)?`
+/** A bare specifier: a package, never a relative or absolute path. */
+const MODULE = String.raw`[^'"./\s][^'"\s]*`
+const PRESET_REF = /basalt-ui\/configs\/[\w.-]+/g
 const FROM_CLAUSE = new RegExp(
   String.raw`\b(?:import|export)\s+(?:type\s+)?([^'";]*?)\s*from\s*(['"])(${MODULE})\2`,
   'g',
@@ -138,35 +160,97 @@ function scanFile(census: Census, file: string, text: string): void {
   }
 }
 
+function scanConfig(census: Census, file: string, text: string): void {
+  for (const m of text.matchAll(PRESET_REF)) {
+    push(census.modules, m[0], `${file}:${lineOf(text, m.index)}`)
+  }
+  if (file !== 'package.json' && !file.endsWith('/package.json')) return
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    return
+  }
+  const manifest = (parsed ?? {}) as Record<string, unknown>
+  for (const field of DEPENDENCY_FIELDS) {
+    const block = text.indexOf(`"${field}"`)
+    for (const name of Object.keys((manifest[field] ?? {}) as Record<string, unknown>)) {
+      const at = text.indexOf(`"${name}"`, block)
+      push(census.peers, name, `${file}:${lineOf(text, at)}`)
+    }
+  }
+}
+
+function read(path: string): string | undefined {
+  try {
+    return readFileSync(path, 'utf8')
+  } catch {
+    return undefined
+  }
+}
+
 /** Scan `root`. Never writes; an unreadable file is skipped, not fatal. */
 export function takeCensus(root: string): Census {
   const files: string[] = []
-  walk(root, root, files)
+  const config: string[] = []
+  walk(root, root, files, config)
   files.sort()
+  config.sort()
   const census: Census = {
     files: [],
     text: new Map(),
     symbols: new Map(),
     modules: new Map(),
     importers: new Map(),
+    config: new Map(),
+    peers: new Map(),
     storageKeys: new Map(),
     urlKeys: new Map(),
   }
   for (const file of files) {
-    let text: string
-    try {
-      text = readFileSync(join(root, file), 'utf8')
-    } catch {
-      continue
-    }
+    const text = read(join(root, file))
+    if (text === undefined) continue
     census.files.push(file)
     census.text.set(file, text)
     scanFile(census, file, text)
   }
+  for (const file of [...config, ...ROOT_CONFIG]) {
+    const text = read(join(root, file))
+    if (text === undefined) continue
+    census.config.set(file, text)
+    scanConfig(census, file, text)
+  }
   return census
 }
 
-/** `file:line` of every occurrence of `needle` in the scanned text. */
+/** Whether `rest` holds every one of `words`, in order. */
+function inOrder(rest: string, words: readonly string[]): boolean {
+  let left = rest
+  return words.every((word) => {
+    const next = new RegExp(`[\\s=]${word}(?![\\w-])`).exec(left)
+    if (next !== null) left = left.slice(next.index + next[0].length)
+    return next !== null
+  })
+}
+
+/** `file:line` of every line, source or config, that runs `basalt-ui <verb>` with each of `words` after it. */
+export function findCommand(census: Census, verb: string, words: readonly string[]): string[] {
+  const call = new RegExp(`(?<![\\w-])basalt-ui\\s+${verb}(?![\\w:-])`)
+  const places: string[] = []
+  for (const [file, text] of [...census.text, ...census.config]) {
+    text.split('\n').forEach((line, i) => {
+      // A chained command's flags are its own: each part of the line is read alone.
+      const runs = line.split(/&&|[;|]/).some((part) => {
+        const found = call.exec(part)
+        return found !== null && inOrder(part.slice(found.index + found[0].length), words)
+      })
+      if (runs) places.push(`${file}:${i + 1}`)
+    })
+  }
+  return places
+}
+
+/** `file:line` of every occurrence of `needle` in the scanned sources. */
 export function findText(census: Census, needle: string): string[] {
   const places: string[] = []
   for (const [file, text] of census.text) {

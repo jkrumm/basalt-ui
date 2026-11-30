@@ -107,7 +107,7 @@ describe('legacy keys', () => {
       '--media-fallback',
     ]
     for (const flag of flags) {
-      expect(rowFrom.get(`tokens:css ${flag}`)?.to).toBe('tokens:css --selector')
+      expect(rowFrom.get(`basalt-ui tokens:css ${flag}`)?.to).toBe('tokens:css --selector')
     }
   })
 })

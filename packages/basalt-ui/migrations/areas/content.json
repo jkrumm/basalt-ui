@@ -189,7 +189,25 @@
       "id": "content-page-style",
       "since": "3.0.0",
       "kind": "removed-prop",
-      "from": "basalt-ui/content#Prose.style, Callout.style, ArticleLayout.style",
+      "from": "basalt-ui/content#Prose.style",
+      "to": "className on the part, or a wrapper element",
+      "profiles": ["app"],
+      "manual": true
+    },
+    {
+      "id": "content-page-style-Callout",
+      "since": "3.0.0",
+      "kind": "removed-prop",
+      "from": "basalt-ui/content#Callout.style",
+      "to": "className on the part, or a wrapper element",
+      "profiles": ["app"],
+      "manual": true
+    },
+    {
+      "id": "content-page-style-ArticleLayout",
+      "since": "3.0.0",
+      "kind": "removed-prop",
+      "from": "basalt-ui/content#ArticleLayout.style",
       "to": "className on the part, or a wrapper element",
       "profiles": ["app"],
       "manual": true
@@ -198,11 +216,11 @@
       "id": "content-mermaid-pele",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "beautiful-mermaid, the optional peer behind a mermaid fence",
+      "from": "peer:beautiful-mermaid",
       "to": "pele",
       "profiles": ["app"],
       "manual": true,
-      "note": "an app with beautiful-mermaid installed and no pele silently shows mermaid fences as code blocks; swap the peer with bun remove beautiful-mermaid, then bun add pele (a dev-only console warning names it once); pele draws every diagram type of Mermaid 12.1, in --basalt-* tokens that follow a scheme flip with no re-render"
+      "note": "the optional peer behind a mermaid fence; an app with beautiful-mermaid installed and no pele silently shows mermaid fences as code blocks; swap the peer with bun remove beautiful-mermaid, then bun add pele (a dev-only console warning names it once); pele draws every diagram type of Mermaid 12.1, in --basalt-* tokens that follow a scheme flip with no re-render"
     },
     {
       "id": "content-settledOnly",

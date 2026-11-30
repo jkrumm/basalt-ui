@@ -168,22 +168,22 @@
       "id": "page-innernav-usehref",
       "since": "3.0.0",
       "kind": "replace",
-      "from": "InnerNav state with a structural link(value) returning { href, onClick }",
+      "from": "basalt-ui/page#InnerNav.state",
       "to": "a defineControls push field, or a handle with useHref(): (value) => string",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "`basalt-ui/page` no longer imports the router: `InnerNav` reads each href from the handle's `useHref()`, and a plain click writes the field",
+      "note": "a state with a structural `link(value)` returning `{ href, onClick }`; `basalt-ui/page` no longer imports the router: `InnerNav` reads each href from the handle's `useHref()`, and a plain click writes the field",
       "verify": "tsc"
     },
     {
       "id": "page-present-corner",
       "since": "3.0.0",
       "kind": "kept",
-      "from": "basalt-ui/page#Peek.defaultPresent 'peek' | 'window' | 'page' | 'drawer'",
+      "from": "basalt-ui/page#Peek.defaultPresent",
       "to": "the same, plus 'corner'",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "additive: no edit. `corner` is a small panel at the bottom end corner of the content area; a phone shows the drawer. While a basalt form in a panel differs from its defaults, close, steps and `Open as` ask before they drop the edits"
+      "note": "it took 'peek' | 'window' | 'page' | 'drawer'; additive: no edit. `corner` is a small panel at the bottom end corner of the content area; a phone shows the drawer. While a basalt form in a panel differs from its defaults, close, steps and `Open as` ask before they drop the edits"
     },
     {
       "id": "page-var-page-gutter",

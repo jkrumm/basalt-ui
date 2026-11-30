@@ -27,6 +27,7 @@ import {
   isSince,
   loadMigrationFiles,
   newerThan,
+  parseFrom,
 } from '../src/cli/migrate/rows'
 import { parseShards, readShards } from './export-surface-shards.mjs'
 
@@ -187,6 +188,9 @@ const ITEM_KEYS: Record<string, Record<string, boolean>> = {
   rules: { since: true, old: true, new: true, severity: true },
 }
 
+const FROM_HINT =
+  'write one module#Symbol[.member] (one row per symbol), a module, "basalt-ui <verb> [--flag]", "peer:<package>" or one word; the rest goes in note'
+
 const SINCE_HINT = `the published x.y.z, or "${UNRELEASED}" for a change no release carries yet`
 
 function requireStrings(file: string, at: string, item: Obj) {
@@ -226,6 +230,13 @@ export function validateArea(file: string, area: string, value: unknown): AreaFi
         file,
         `${at}.kind`,
         `unknown kind '${String(row.kind)}', expected one of ${KINDS.join(', ')}`,
+      )
+    }
+    if (parseFrom(row.from as string) === null) {
+      fail(
+        file,
+        `${at}.from`,
+        `migrate cannot match '${String(row.from)}' (row '${String(row.id)}'): ${FROM_HINT}`,
       )
     }
     if (!TO_OPTIONAL.has(row.kind as string)) str(file, `${at}.to`, row.to, true)
