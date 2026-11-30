@@ -124,7 +124,7 @@ export type PageIdentity = {
   avatar?: { src?: string; icon?: IconComponent; shape?: 'person' | 'object' }
   /** One muted line under the title: a city, a domain, a type. */
   subtitle?: string
-  /** Trailing tags (Lozenges, a Status); they never shrink below their content. */
+  /** Trailing tags (Badges, a Status); they never shrink below their content. */
   tags?: ReactNode
 }
 
