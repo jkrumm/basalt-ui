@@ -80,30 +80,35 @@ function PageNumbers({
 }): ReactElement {
   const t = useMessages(table)
   return (
-    <div data-slot="table-pager-pages" className="flex items-center gap-1">
-      {pageWindow(current, last).map((slot, i) => {
-        if (slot === 'gap') {
+    // The utility sits on an inner box: a class on the slot would outrank the sheet's narrow `display: none`.
+    <div data-slot="table-pager-pages">
+      <div className="flex items-center gap-1">
+        {pageWindow(current, last).map((slot, i) => {
+          if (slot === 'gap') {
+            return (
+              <span key={`gap-${i}`} aria-hidden="true">
+                …
+              </span>
+            )
+          }
+          const selected = slot === current
           return (
-            <span key={`gap-${i}`} aria-hidden="true">
-              …
-            </span>
+            <Button
+              key={slot}
+              size="sm"
+              variant={selected ? 'primary' : 'ghost'}
+              aria-label={t('table.pageNumber', slot)}
+              aria-current={selected ? 'page' : undefined}
+              disabled={last === undefined && slot > current && !hasNext}
+              onClick={() => onPage(slot)}
+              // A one-digit page is narrower than the hit floor: the icon button's 24 px, and 44 px under a coarse pointer.
+              className="min-w-6 justify-center pointer-coarse:mx-2.5 pointer-coarse:after:-inset-x-2.5"
+            >
+              {slot}
+            </Button>
           )
-        }
-        const selected = slot === current
-        return (
-          <Button
-            key={slot}
-            size="sm"
-            variant={selected ? 'primary' : 'ghost'}
-            aria-label={t('table.pageNumber', slot)}
-            aria-current={selected ? 'page' : undefined}
-            disabled={last === undefined && slot > current && !hasNext}
-            onClick={() => onPage(slot)}
-          >
-            {slot}
-          </Button>
-        )
-      })}
+        })}
+      </div>
     </div>
   )
 }
