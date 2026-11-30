@@ -1,4 +1,5 @@
-import { Card, CardBand, CardInfo, CardPhase, IconTile, Inset } from 'basalt-ui/ui/card'
+import { Card, CardBand, CardPhase, IconTile, Inset } from 'basalt-ui/ui/card'
+import { InfoHint } from 'basalt-ui/ui/info-hint'
 import type { ReactElement } from 'react'
 
 function ServerGlyph({ className }: { className?: string }): ReactElement {
@@ -40,7 +41,7 @@ export function Demo(): ReactElement {
             <ServerGlyph className="size-4" />
           </IconTile>
           <p className="m-0 flex-1 text-sm">Shipped this week</p>
-          <CardInfo label="About Shipped">Orders that left the warehouse since Monday.</CardInfo>
+          <InfoHint label="Shipped">Orders that left the warehouse since Monday.</InfoHint>
         </div>
       </Card>
     </div>

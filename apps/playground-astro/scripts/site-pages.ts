@@ -113,6 +113,52 @@ const tokenColor = (page: Page): Promise<string | null> =>
     return span === null ? null : getComputedStyle(span).color
   })
 
+/**
+ * A heading's digits come from the body face (`Head Digits`) and its letters and marks from the
+ * heading face: Chrome says which faces drew the text node, so a stack that lost the digit face fails here.
+ * The changelog's version headings are the digits.
+ */
+async function checkHeadingDigits(browser: Browser, base: string): Promise<void> {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  await page.goto(base + TYPES.changelog, { waitUntil: 'load' })
+  await page.evaluate(() => document.fonts.ready)
+  const text = await page.evaluate(() => {
+    for (const heading of document.querySelectorAll('h1, h2, h3')) {
+      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        if (!/\d/.test(node.textContent ?? '')) continue
+        node.parentElement?.setAttribute('data-digit-heading', '')
+        return node.parentElement?.textContent?.trim() ?? ''
+      }
+    }
+    return null
+  })
+  if (text === null) {
+    fail(TYPES.changelog, 'no heading with a digit to read the digit face from')
+  } else {
+    const session = await context.newCDPSession(page)
+    await session.send('DOM.enable')
+    await session.send('CSS.enable')
+    const { root } = await session.send('DOM.getDocument')
+    const { nodeId } = await session.send('DOM.querySelector', {
+      nodeId: root.nodeId,
+      selector: '[data-digit-heading]',
+    })
+    const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId })
+    const glyphs = (family: string): number =>
+      fonts.filter((f) => f.familyName.includes(family)).reduce((n, f) => n + f.glyphCount, 0)
+    const digits = text.replace(/\D/g, '').length
+    const rest = text.replace(/[\d\s]/g, '').length
+    if (glyphs('Nunito') !== digits || glyphs('Hubot') < rest)
+      fail(
+        TYPES.changelog,
+        `the heading "${text}" draws its ${digits} digits outside the digit face or the rest outside the heading face: ${JSON.stringify(fonts)}`,
+      )
+  }
+  await context.close()
+}
+
 /** The layout shift of each route, per view, with its scripts held back (see the header). */
 async function measureShifts(browser: Browser, base: string): Promise<Shift[]> {
   const out: Shift[] = []
@@ -260,6 +306,7 @@ async function main(): Promise<void> {
     if (colors['light'] === colors['dark'])
       fail(TYPES.article, 'code color ignores the system scheme')
     if (colors['attribute'] !== colors['dark']) fail(TYPES.article, 'code color ignores data-theme')
+    await checkHeadingDigits(browser, base)
     shifts.push(...(await measureShifts(browser, base)))
   } finally {
     await browser.close()
@@ -274,7 +321,7 @@ async function main(): Promise<void> {
     process.exit(1)
   }
   console.log(
-    `site-pages: ${Object.keys(TYPES).length + Object.keys(SCRIPTED).length} page types, ${pages} views, no script on the static types, axe clean, code follows the scheme, layout shift 0 on ${shifts.length} routes`,
+    `site-pages: ${Object.keys(TYPES).length + Object.keys(SCRIPTED).length} page types, ${pages} views, no script on the static types, axe clean, code follows the scheme, heading digits in the digit face, layout shift 0 on ${shifts.length} routes`,
   )
 }
 
