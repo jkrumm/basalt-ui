@@ -25,7 +25,7 @@ const row2 = { label: 'Resting', value: '48 bpm' }
 const cellProps = (probe: Probe, chart: NonNullable<StatCellProps['chart']>): StatCellProps => ({
   title: 'Recovery',
   value: 82,
-  meter: { label: 'Recovery', value: 82, max: 100 },
+  meter: { sentence: 'Recovery', value: 82, max: 100 },
   chart,
   rows: [row, row2],
   sub: 'Updated 6:40',

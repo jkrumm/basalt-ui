@@ -122,9 +122,18 @@ export function Progress({
   )
 }
 
-export type RingProps = Omit<ComponentProps<'span'>, 'className' | 'children' | 'role' | 'color'> &
-  VariantProps<typeof ringVariants> &
-  ProgressName & {
+export type RingProps = Omit<
+  ComponentProps<'span'>,
+  'className' | 'children' | 'role' | 'color' | 'aria-label' | 'aria-labelledby'
+> &
+  VariantProps<typeof ringVariants> & {
+    /** What the ring shows, in one sentence ("Intent 64 of 100, medium"): its accessible name. */
+    sentence: string
+    /**
+     * A value and a word beside the ring ("64", "Medium"): the ring draws small, with no percentage
+     * inside.
+     */
+    beside?: { value: string; label?: string | undefined } | undefined
     /** Layout only (`ml-auto`). Size belongs to the table. */
     className?: string
     /** The measure, `min` (0) to `max` (100). */
@@ -137,13 +146,17 @@ export type RingProps = Omit<ComponentProps<'span'>, 'className' | 'children' | 
 
 const RADIUS = 20
 const STROKE = 4
+/** The stroke of the 20 px ring, in the same 48-unit box. */
+const SMALL_STROKE = 7
 
 /**
  * A circular gauge with its percentage printed in the middle, in the page locale (`useFormat`):
- * `42.5%` in `en`, `42,5 %` in `de-DE`.
+ * `42.5%` in `en`, `42,5 %` in `de-DE`. With `beside` it is a 20 px mark and the page's own value
+ * and word follow it, for a table cell or a figure row.
  *
  * @example
- * <Ring value={42.5} aria-label="Storage used" tone="warn" />
+ * <Ring value={42.5} sentence="Storage 42.5% used" tone="warn" />
+ * <Ring value={64} sentence="Intent 64 of 100, medium" tone="warn" beside={{ value: '64', label: 'Medium' }} />
  */
 export function Ring({
   tone,
@@ -152,6 +165,8 @@ export function Ring({
   min = 0,
   max = 100,
   digits = 1,
+  sentence,
+  beside,
   ...props
 }: RingProps): ReactElement {
   const format = useFormat()
@@ -166,36 +181,65 @@ export function Ring({
       aria-valuemax={max}
       aria-valuenow={value}
       aria-valuetext={text}
+      aria-label={sentence}
       data-slot="ring"
-      className={cn(ringVariants({ tone }), className)}
+      className={cn(
+        ringVariants({ tone }),
+        beside !== undefined && 'inline-flex size-auto items-center gap-2 whitespace-nowrap',
+        className,
+      )}
     >
-      <svg viewBox="0 0 48 48" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-        <circle
-          cx="24"
-          cy="24"
-          r={RADIUS}
-          fill="none"
-          strokeWidth={STROKE}
-          className="stroke-selected"
-        />
-        <circle
-          cx="24"
-          cy="24"
-          r={RADIUS}
-          fill="none"
-          strokeWidth={STROKE}
-          strokeLinecap="round"
-          pathLength={100}
-          strokeDasharray={`${fraction * 100} 100`}
-          className="stroke-current"
-        />
-      </svg>
-      <span
-        aria-hidden="true"
-        className="relative text-micro font-medium tabular-nums text-foreground"
-      >
-        {text}
-      </span>
+      {beside === undefined ? (
+        <>
+          <RingArc fraction={fraction} stroke={STROKE} className="absolute inset-0 size-full" />
+          <span
+            aria-hidden="true"
+            className="relative text-micro font-medium tabular-nums text-foreground"
+          >
+            {text}
+          </span>
+        </>
+      ) : (
+        <>
+          <RingArc fraction={fraction} stroke={SMALL_STROKE} className="size-5 shrink-0" />
+          <span aria-hidden="true" className="text-sm font-semibold tabular-nums text-foreground">
+            {beside.value}
+          </span>
+          {beside.label !== undefined && (
+            <span aria-hidden="true" className="text-sm text-muted-foreground">
+              {beside.label}
+            </span>
+          )}
+        </>
+      )}
     </span>
+  )
+}
+
+/** The track and the arc, in the 48-unit box. */
+function RingArc(props: { fraction: number; stroke: number; className: string }): ReactElement {
+  const { fraction, stroke, className } = props
+  return (
+    <svg viewBox="0 0 48 48" className={cn('-rotate-90', className)} aria-hidden="true">
+      <circle
+        cx="24"
+        cy="24"
+        r={RADIUS}
+        fill="none"
+        strokeWidth={stroke}
+        className="stroke-selected"
+      />
+      <circle
+        cx="24"
+        cy="24"
+        r={RADIUS}
+        fill="none"
+        strokeWidth={stroke}
+        strokeLinecap="round"
+        pathLength={100}
+        strokeDasharray={`${fraction * 100} 100`}
+        className="stroke-current"
+      />
+    </svg>
   )
 }

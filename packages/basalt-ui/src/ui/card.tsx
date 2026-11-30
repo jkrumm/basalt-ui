@@ -318,7 +318,7 @@ export type CardPhaseProps = FrameState & {
  *
  * @example
  * <CardPhase phase={query} empty={rows.length ? null : { cause: 'No merges yet' }} height={72}>
- *   {(box) => <Sparkline points={rows} height={box.height} label="Shipped per day" />}
+ *   {(box) => <Sparkline points={rows} height={box.height} sentence="Shipped per day" />}
  * </CardPhase>
  */
 export function CardPhase({

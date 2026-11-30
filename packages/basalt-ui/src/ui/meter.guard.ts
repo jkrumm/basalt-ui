@@ -9,14 +9,18 @@ import type { MeterProps } from './meter'
 // basalt:guard requires
 type Called = {
   tone?: 'neutral' | 'accent' | 'good' | 'warn' | 'bad' | 'info'
-  label: string
+  sentence: string
   value: number | null
   min?: number
   max: number
 }
 
-export const requires = (c: Called): Pick<MeterProps, 'tone' | 'label' | 'value' | 'min' | 'max'> =>
-  c
+export const requires = (
+  c: Called,
+): Pick<
+  Extract<MeterProps, { value: number | null }>,
+  'tone' | 'sentence' | 'value' | 'min' | 'max'
+> => c
 
 // basalt:guard closed
 // @ts-expect-error tone is a closed union, not a free string
@@ -36,5 +40,14 @@ export const oneZone: Pick<MeterProps, 'zones'> = { zones: [{ to: 2, tone: 'good
 // @ts-expect-error ticks are a range's two ends or one limit, never a scale
 export const threeTicks: Pick<MeterProps, 'ticks'> = { ticks: [1, 2, 3] }
 
-// @ts-expect-error a meter needs a name
-export const unnamed: Pick<MeterProps, 'label'> = {}
+// @ts-expect-error a meter needs its sentence
+export const unnamed: MeterProps = { value: 1, max: 2 }
+
+// @ts-expect-error a label is not the meter's sentence
+export const labelled: MeterProps = { label: 'Load', value: 1, max: 2 }
+
+// @ts-expect-error segments need their count
+export const uncounted: MeterProps = { sentence: 'Goals', segments: [] }
+
+// @ts-expect-error a meter is one form, never a value and segments
+export const twoForms: MeterProps = { sentence: 'Goals', segments: [], caption: '0/0', value: 1 }

@@ -142,6 +142,16 @@
       "import": "./dist/core/list/rank.js",
       "default": "./dist/core/list/rank.js"
     },
+    "./core/mark-focus": {
+      "types": "./dist/core/mark-focus.d.ts",
+      "import": "./dist/core/mark-focus.js",
+      "default": "./dist/core/mark-focus.js"
+    },
+    "./core/mark-tone": {
+      "types": "./dist/core/mark-tone.d.ts",
+      "import": "./dist/core/mark-tone.js",
+      "default": "./dist/core/mark-tone.js"
+    },
     "./core/messages/base": {
       "types": "./dist/core/messages/base.d.ts",
       "import": "./dist/core/messages/base.js",

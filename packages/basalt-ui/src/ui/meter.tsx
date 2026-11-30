@@ -2,10 +2,12 @@ import { Meter as BaseMeter } from '@base-ui/react/meter'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import { useId } from 'react'
-import type { ComponentProps, CSSProperties, ReactElement } from 'react'
+import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { NON_FINITE, useFormat } from '../core/format'
-import type { MeterSpec, MeterZone, Tone } from '../core/ports'
+import { markItem, markTarget, useMarkIndex } from '../core/mark-focus'
+import { markFill } from '../core/mark-tone'
+import type { ListFocus, MeterSpec, MeterZone, Tone } from '../core/ports'
 
 /**
  * The `Meter` cva table: a bar and a readout line under it. Without `zones`, `tone` colors the
@@ -50,22 +52,98 @@ const ZONE_WORD: Record<Tone, string> = {
   info: 'text-info',
 }
 
-export type MeterProps = Omit<
-  ComponentProps<'div'>,
-  'className' | 'children' | 'role' | 'defaultValue' | 'color'
-> &
-  MeterSpec &
+type MeterShared = {
+  /** Layout only (`max-w-xs`, `mt-2`). Height belongs to the table. */
+  className?: string
+  /** Why the meter reads as it does, one muted line under the readout ("70 % under 0.40"). */
+  cause?: string
+}
+
+/** A value on a scale: a fill or zones, with an optional target. */
+export type MeterScaleProps = MeterSpec &
+  MeterShared &
   VariantProps<typeof meterVariants> & {
-    /** Layout only (`max-w-xs`, `mt-2`). Height belongs to the table. */
-    className?: string
     /**
      * One or two values marked across the track, each with its `format`ted number under it: a
      * range's two ends or one limit.
      */
     ticks?: readonly [number] | readonly [number, number]
-    /** Why the meter reads as it does, one muted line under the readout ("70 % under 0.40"). */
-    cause?: string
+    /**
+     * The bar a value is read against (a bullet bar): one tall tick across the track. Without
+     * `zones` the readout sits beside the track; `sentence` names the target ("ROAS 4.3x against a
+     * 2.5x target").
+     */
+    target?: number | undefined
+    /** `inline` writes the readout beside the track on one line. Default `inline` with a `target`. */
+    layout?: 'stacked' | 'inline'
+    segments?: never
+    parts?: never
+    verdict?: never
+    legend?: never
+    common?: never
+    focus?: never
   }
+
+/** One segment of a status meter: what it is and the state it is in. */
+export type MeterSegment = { label: string; tone: Tone }
+
+type MeterStripShared = MeterShared & {
+  /** What the meter shows, in one sentence ("2 of 3 goals met: revenue is behind"). */
+  sentence: string
+  /** The tone drawn quiet, with `neutral`; every other tone is full. Default `good`. */
+  common?: Tone | undefined
+  /**
+   * The one focus seam over the segments or parts (`useChartFocus` over the same array): arrow keys
+   * and a pointer walk them, the readout names the focused one and the page renders `focus.live`.
+   */
+  focus?: ListFocus<unknown> | undefined
+  value?: never
+  min?: never
+  zones?: never
+  ticks?: never
+  target?: never
+  tone?: never
+}
+
+/** Several states side by side, one equal segment each, under a count ("2/3 met"). */
+export type MeterSegmentsProps = MeterStripShared & {
+  segments: readonly MeterSegment[]
+  /** The count in words ("2/3 met"). */
+  caption: string
+  /** The verdict word beside the count ("At risk"). */
+  verdict?: string | undefined
+  parts?: never
+  max?: never
+  format?: never
+  layout?: never
+  legend?: never
+}
+
+/** One part of a whole: its name, its size and its state. */
+export type MeterPart = { label: string; value: number; tone: Tone }
+
+/** Parts of a total on one track, each as wide as its share. */
+export type MeterPartsProps = MeterStripShared & {
+  parts: readonly MeterPart[]
+  /** The scale, when the parts need not fill the track; at least the total. */
+  max?: number
+  /** How a part's size and the total are written, default the page locale's number. */
+  format?: (v: number) => string
+  /** The words in the readout; default the total. */
+  caption?: string
+  /** A key under the track: each part's dot, size and name. */
+  legend?: boolean
+  /** `inline` writes the readout beside the track on one line. */
+  layout?: 'stacked' | 'inline'
+  segments?: never
+  verdict?: never
+}
+
+export type MeterProps = Omit<
+  ComponentProps<'div'>,
+  'className' | 'children' | 'role' | 'defaultValue' | 'color'
+> &
+  (MeterScaleProps | MeterSegmentsProps | MeterPartsProps)
 
 type Segment = { zone: MeterZone; start: number; end: number }
 
@@ -100,23 +178,27 @@ const TICK_ALIGN = {
 const pct = (fraction: number): string => `${fraction * 100}%`
 
 /**
- * A gauge for a value on a scale. With `zones` the track is tinted by zone, a marker sits at the
- * value and the active zone's word is printed under it, so a verdict is never color alone; every
- * zone must carry a `label`. Without zones it is a neutral bar. `label` names the meter for
- * assistive tech, `format` prints the value (default the page locale's number) and `caption` the
- * words after it that name it on screen ("US$13.89 spent", "of 150 listed"). `ticks` mark a range's
- * ends or a limit on the track, `cause` says why in a line under the readout. The track is 8 px and
- * the readout line 16 px under a 4 px gap, so a meter is 28 px (a tick row adds 20, a `cause` its
- * lines); a `StatCard` `height` below that clips the readout, so a meter in its chart slot sets
- * `height={28}` at least. A list of meters
+ * A value against a scale, in three forms. A **scale** (`value`, `max`): with `zones` the track is
+ * tinted by zone, a marker sits at the value and the active zone's word is printed under it, so a
+ * verdict is never color alone (every zone must carry a `label`); without zones it is a bar, and a
+ * `target` draws a bullet bar with its readout beside it. **Segments** (`segments`): several states
+ * side by side under a count ("2/3 met") and a verdict word. **Parts** (`parts`): parts of a total,
+ * each as wide as its share, with an optional `legend`. In segments and parts the `common` tone
+ * (default `good`) and `neutral` are quiet and every other tone is full. `sentence` says what the
+ * meter shows and is its accessible name; the track is hidden from assistive tech. `format` prints
+ * a value (default the page locale's number) and `caption` the words after it that name it on screen
+ * ("US$13.89 spent", "of 150 listed"). `ticks` mark a range's ends or a limit on the track, `cause`
+ * says why in a line under the readout. A stacked scale is an 8 px track and a 16 px readout under a
+ * 4 px gap, so 28 px (a tick row adds 20, a `cause` its lines); a `StatCard` `height` below that
+ * clips the readout, so a meter in its chart slot sets `height={28}` at least. A list of meters
  * joins one `useChartFocus` through the seam: the list spreads `focus.target`, each meter
  * `focus.item(i)`, and the page renders `focus.live` once.
  *
- * @useWhen a value sits on a scale with named zones (a training load, a quota) and the zone is the message
- * @neverWhen the value is progress toward a goal (use Progress) or a trend (use Sparkline)
+ * @useWhen a value sits on a scale with named zones or a target (a training load, a quota), or a few states or parts are the message
+ * @neverWhen the value is progress toward a goal (use Progress), a state per run or host (use MiniBars) or a trend (use Sparkline)
  * @example
  * <Meter
- *   label="Training load"
+ *   sentence="Training load 1.35, overreaching"
  *   value={1.35}
  *   max={2}
  *   zones={[
@@ -125,9 +207,195 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  *     { to: 2, tone: 'bad', label: 'Overreaching' },
  *   ]}
  * />
+ * <Meter sentence="ROAS 4.3x against a 2.5x target" value={4.3} max={6} target={2.5} format={(v) => `${v}x`} />
+ * <Meter
+ *   sentence="2 of 3 goals met, revenue behind"
+ *   verdict="At risk"
+ *   caption="2/3 met"
+ *   segments={[{ label: 'Margin', tone: 'good' }, { label: 'Revenue', tone: 'bad' }, { label: 'Returns', tone: 'good' }]}
+ * />
  */
-export function Meter({
-  label,
+export function Meter(props: MeterProps): ReactElement {
+  if (props.segments !== undefined) return <SegmentMeter {...props} />
+  if (props.parts !== undefined) return <PartMeter {...props} />
+  return <ScaleMeter {...props} />
+}
+
+type DivProps = Omit<
+  ComponentProps<'div'>,
+  'className' | 'children' | 'role' | 'defaultValue' | 'color'
+>
+
+/** The attributes a strip of segments or parts takes: an image with its name, or the focus's tab stop. */
+function stripProps(sentence: string, focus: ListFocus<unknown> | undefined) {
+  return focus === undefined
+    ? ({ role: 'img', 'aria-label': sentence } as const)
+    : ({ ...markTarget(focus), 'aria-label': sentence } as const)
+}
+
+/** The index a shared focus names, within the strip's own items. */
+function useFocusedAt(focus: ListFocus<unknown> | undefined, count: number): number | null {
+  const index = useMarkIndex(focus)
+  return index !== null && index < count ? index : null
+}
+
+const STRIP_RING = 'outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand'
+
+function Cause({ id, cause }: { id: string; cause: string | undefined }): ReactNode {
+  if (cause === undefined) return null
+  return (
+    <p id={id} data-meter-cause="" className="m-0 text-xs text-muted-foreground">
+      {cause}
+    </p>
+  )
+}
+
+function SegmentMeter({
+  sentence,
+  segments,
+  caption,
+  verdict,
+  common,
+  focus,
+  cause,
+  className,
+  ...props
+}: DivProps & MeterSegmentsProps): ReactElement {
+  const causeId = useId()
+  const at = useFocusedAt(focus, segments.length)
+  return (
+    <div
+      {...props}
+      {...stripProps(sentence, focus)}
+      aria-describedby={cause === undefined ? undefined : causeId}
+      data-slot="meter"
+      data-form="segments"
+      className={cn('flex w-full min-w-0 flex-col gap-1', focus && STRIP_RING, className)}
+    >
+      <div
+        aria-hidden="true"
+        data-readout=""
+        className="flex items-baseline justify-between gap-2 text-xs"
+      >
+        <span className="truncate font-medium text-foreground">
+          {at === null ? verdict : segments[at]!.label}
+        </span>
+        <span className="shrink-0 text-muted-foreground tabular-nums">{caption}</span>
+      </div>
+      <div aria-hidden="true" className="flex h-1 gap-1">
+        {segments.map((segment, i) => (
+          <span
+            // The place is part of the key: two segments may share a label.
+            key={`${segment.label}:${i}`}
+            data-segment={segment.label}
+            data-tone={segment.tone}
+            {...markItem(focus, i)}
+            className={cn('h-full min-w-px flex-1 rounded-full', markFill(segment.tone, common))}
+          />
+        ))}
+      </div>
+      <Cause id={causeId} cause={cause} />
+    </div>
+  )
+}
+
+function PartMeter({
+  sentence,
+  parts,
+  max,
+  format: formatValue,
+  caption,
+  legend,
+  layout = 'stacked',
+  common,
+  focus,
+  cause,
+  className,
+  ...props
+}: DivProps & MeterPartsProps): ReactElement {
+  const intl = useFormat()
+  const causeId = useId()
+  const print = formatValue ?? intl.number
+  const drawn = parts.map((part) => (Number.isFinite(part.value) ? Math.max(0, part.value) : 0))
+  const total = drawn.reduce((sum, v) => sum + v, 0)
+  const scale = Math.max(max ?? 0, total) || 1
+  const at = useFocusedAt(focus, parts.length)
+  const said = at === null ? (caption ?? print(total)) : `${print(drawn[at]!)} ${parts[at]!.label}`
+  const inline = layout === 'inline'
+  return (
+    <div
+      {...props}
+      {...stripProps(sentence, focus)}
+      aria-describedby={cause === undefined ? undefined : causeId}
+      data-slot="meter"
+      data-form="parts"
+      className={cn(
+        'flex w-full min-w-0 gap-1',
+        inline ? 'flex-wrap items-center gap-2' : 'flex-col',
+        focus && STRIP_RING,
+        className,
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className={cn(
+          'flex h-2 min-w-6 gap-px overflow-hidden rounded-full bg-selected',
+          inline && 'flex-1',
+        )}
+      >
+        {parts.map((part, i) =>
+          drawn[i] === 0 ? null : (
+            <span
+              key={part.label}
+              data-part={part.label}
+              data-tone={part.tone}
+              {...markItem(focus, i)}
+              style={{ '--part': pct(drawn[i]! / scale) } as CSSProperties}
+              className={cn('h-full w-(--part) shrink-0', markFill(part.tone, common))}
+            />
+          ),
+        )}
+      </div>
+      {said !== '' && (
+        <span
+          aria-hidden="true"
+          data-readout=""
+          className={cn(
+            'text-xs text-muted-foreground tabular-nums',
+            inline ? 'min-w-6 shrink-0 text-end' : 'truncate text-end',
+          )}
+        >
+          {said}
+        </span>
+      )}
+      {legend === true && (
+        <span
+          aria-hidden="true"
+          data-meter-legend=""
+          className={cn(
+            'flex flex-wrap gap-x-3 text-xs text-muted-foreground',
+            inline && 'basis-full',
+          )}
+        >
+          {parts.map((part, i) => (
+            <span key={part.label} className="inline-flex items-center gap-1 whitespace-nowrap">
+              <span className={cn('size-1.5 rounded-full', markFill(part.tone, common))} />
+              <span className="tabular-nums">{print(drawn[i]!)}</span> {part.label}
+            </span>
+          ))}
+        </span>
+      )}
+      {cause !== undefined && (
+        <div className={cn(inline && 'basis-full')}>
+          <Cause id={causeId} cause={cause} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ScaleMeter({
+  sentence,
   value,
   min = 0,
   max,
@@ -135,11 +403,19 @@ export function Meter({
   format: formatValue,
   caption,
   ticks,
+  target,
+  layout,
   cause,
   tone,
   className,
+  segments: _segments,
+  parts: _parts,
+  verdict: _verdict,
+  legend: _legend,
+  common: _common,
+  focus: _focus,
   ...props
-}: MeterProps): ReactElement {
+}: DivProps & MeterScaleProps): ReactElement {
   const intl = useFormat()
   const causeId = useId()
   const present = typeof value === 'number' && Number.isFinite(value)
@@ -151,19 +427,27 @@ export function Meter({
   const fraction = present && span > 0 ? Math.min(1, Math.max(0, (value - min) / span)) : 0
   const active = present && zones !== undefined ? zoneOf(zones, value) : undefined
   const marker = Math.min(0.99, Math.max(0.01, fraction))
+  // A zone word needs its own line, so a zoned meter stays stacked unless the page says otherwise.
+  const inline =
+    (layout ?? (target !== undefined && zones === undefined ? 'inline' : 'stacked')) === 'inline'
   return (
     <BaseMeter.Root
       {...props}
-      aria-label={label}
+      aria-label={sentence}
       value={present ? value : min}
       min={min}
       max={max}
       aria-describedby={cause === undefined ? undefined : causeId}
       getAriaValueText={() => (active ? `${said}, ${active.label}` : said)}
       data-slot="meter"
-      className={cn(meterVariants({ tone }), className)}
+      data-layout={inline ? 'inline' : undefined}
+      className={cn(
+        meterVariants({ tone }),
+        inline && 'flex-row flex-wrap items-center gap-x-2',
+        className,
+      )}
     >
-      <div className="relative">
+      <div aria-hidden="true" className={cn('relative', inline && 'min-w-6 flex-1')}>
         <BaseMeter.Track className="relative block h-2 w-full overflow-hidden rounded-full bg-selected">
           {zones === undefined ? (
             present && <BaseMeter.Indicator data-fill="" className="block h-full rounded-full" />
@@ -200,16 +484,25 @@ export function Meter({
           <span
             key={tick}
             data-meter-tick=""
-            aria-hidden="true"
             style={{ '--tick': pct(at(tick)) } as CSSProperties}
             className="absolute -inset-y-0.5 left-(--tick) w-px -translate-x-1/2 bg-foreground"
           />
         ))}
+        {target !== undefined && Number.isFinite(target) && (
+          <span
+            data-meter-target=""
+            style={{ '--tick': pct(at(target)) } as CSSProperties}
+            className="absolute -inset-y-1 left-(--tick) w-0.5 -translate-x-1/2 rounded-full bg-foreground"
+          />
+        )}
       </div>
       {ticks !== undefined && (
         <div
           aria-hidden="true"
-          className="relative h-lh text-xs text-muted-foreground tabular-nums"
+          className={cn(
+            'relative h-lh text-xs text-muted-foreground tabular-nums',
+            inline && 'order-last basis-full',
+          )}
         >
           {ticks.map((tick) => (
             <span
@@ -226,11 +519,17 @@ export function Meter({
           ))}
         </div>
       )}
-      <div data-readout="" className="flex items-baseline justify-between gap-2 text-xs">
+      <div
+        data-readout=""
+        className={cn(
+          'flex items-baseline justify-between gap-2 text-xs',
+          inline && 'shrink-0 whitespace-nowrap',
+        )}
+      >
         {active ? (
           <span className={cn('font-medium', ZONE_WORD[active.tone])}>{active.label}</span>
         ) : (
-          <span />
+          !inline && <span />
         )}
         <span className="min-w-0 text-end text-muted-foreground">
           <span className="tabular-nums">{text}</span>
@@ -238,9 +537,9 @@ export function Meter({
         </span>
       </div>
       {cause !== undefined && (
-        <p id={causeId} data-meter-cause="" className="m-0 text-xs text-muted-foreground">
-          {cause}
-        </p>
+        <div className={cn(inline && 'basis-full')}>
+          <Cause id={causeId} cause={cause} />
+        </div>
       )}
     </BaseMeter.Root>
   )

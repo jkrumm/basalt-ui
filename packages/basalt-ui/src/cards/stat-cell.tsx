@@ -123,7 +123,7 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  *   value={82}
  *   unit="%"
  *   status={{ tone: 'good', label: 'Optimal' }}
- *   meter={{ label: 'Recovery', value: 82, max: 100 }}
+ *   meter={{ sentence: 'Recovery 82 of 100', value: 82, max: 100 }}
  *   rows={[{ label: 'HRV', value: '64 ms' }, { label: 'Resting', value: '48 bpm' }]}
  *   phase={query}
  * />

@@ -258,7 +258,7 @@ export function ListPage({
             meter={
               ready
                 ? {
-                    label: 'Parts below their reorder point',
+                    sentence: `${below.length} of ${all.length} parts below their reorder point`,
                     value: below.length,
                     max: all.length,
                     caption: `of ${all.length} parts`,

@@ -32,8 +32,12 @@ export const addedTone: Accepts<WithPurple> = requires
 
 export const labelled: ProgressProps = { value: 1, 'aria-label': 'Upload' }
 export const labelledBy: ProgressProps = { value: null, 'aria-labelledby': 'heading' }
-export const ring: RingProps = { value: 1, 'aria-label': 'Disk' }
-export const ringBy: RingProps = { value: 1, 'aria-labelledby': 'heading' }
+export const ring: RingProps = { value: 1, sentence: 'Disk 1% used' }
+export const ringBeside: RingProps = {
+  value: 64,
+  sentence: 'Intent 64 of 100, medium',
+  beside: { value: '64', label: 'Medium' },
+}
 
 describe('progress guard', () => {
   test('every called tone resolves to classes in its cva tables', () => {

@@ -68,7 +68,7 @@ describe('StatCell meter', () => {
         title="Win rate"
         value={92.5}
         unit="%"
-        meter={{ label: 'Win rate', value: 92.52912, max: 100 }}
+        meter={{ sentence: 'Win rate', value: 92.52912, max: 100 }}
       />,
     )
     expect(readout(container)).toContain('92.5 %')
@@ -81,7 +81,12 @@ describe('StatCell meter', () => {
         title="Win rate"
         value={92.5}
         unit="%"
-        meter={{ label: 'Win rate', value: 92.52912, max: 100, format: (v) => `~${Math.round(v)}` }}
+        meter={{
+          sentence: 'Win rate',
+          value: 92.52912,
+          max: 100,
+          format: (v) => `~${Math.round(v)}`,
+        }}
       />,
     )
     expect(readout(container)).toContain('~93')
@@ -89,7 +94,11 @@ describe('StatCell meter', () => {
 
   test('a figure that is no number never prints more than two digits', () => {
     const { container } = render(
-      <StatCell title="Sleep" value="7h 20m" meter={{ label: 'Sleep', value: 0.123456, max: 1 }} />,
+      <StatCell
+        title="Sleep"
+        value="7h 20m"
+        meter={{ sentence: 'Sleep', value: 0.123456, max: 1 }}
+      />,
     )
     expect(readout(container)).toContain('0.12')
     expect(readout(container)).not.toContain('0.123')
