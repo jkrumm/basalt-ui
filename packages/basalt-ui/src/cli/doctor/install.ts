@@ -12,6 +12,7 @@ import { defaultBaseRef, rootFindings } from '../../lint/weakened'
 import type { Profile } from '../manifest'
 import { installAllCommand } from '../package-manager'
 import { BUILD_PEERS, peerAddLine, RUNTIME_PEERS, satisfiesRange } from '../peers'
+import { importedPackageNames } from '../source-text'
 import {
   compareVersions,
   fail,
@@ -209,10 +210,7 @@ function aiParity(packages: readonly Declared[]): string[] {
   return findings
 }
 
-const PACKAGE_SPECIFIER =
-  /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|@import\s+(?:url\(\s*)?)['"]((?:@[\w.-]+\/)?[a-z\d][\w./-]*)['"]/g
-
-/** Dependencies that hold no state an app could meet twice: a second copy costs bytes and breaks nothing. */
+/** Shipped dependencies that are no engine: a second copy of one costs bytes and breaks nothing. */
 const STATELESS_HELPERS = new Set(['class-variance-authority', 'clsx', 'eventsource-parser'])
 
 const ENGINE_SOURCES = /\.(?:[cm]?[jt]sx?|astro|mdx|css)$/
@@ -221,10 +219,7 @@ const ENGINE_SOURCES = /\.(?:[cm]?[jt]sx?|astro|mdx|css)$/
 function importedPackages(root: string): Set<string> {
   const found = new Set<string>()
   for (const file of filesUnder(root, '.', ENGINE_SOURCES)) {
-    for (const [, spec = ''] of (readText(root, file) ?? '').matchAll(PACKAGE_SPECIFIER)) {
-      const [first = '', second] = spec.split('/')
-      found.add(first.startsWith('@') && second !== undefined ? `${first}/${second}` : first)
-    }
+    for (const name of importedPackageNames(readText(root, file) ?? '')) found.add(name)
   }
   return found
 }
@@ -243,7 +238,9 @@ function engineLines(
     string,
     string
   >
-  const declared = Object.entries(engines).filter(([name]) => packages.some((p) => name in p.deps))
+  const declared = Object.entries(engines).filter(
+    ([name]) => !STATELESS_HELPERS.has(name) && packages.some((p) => name in p.deps),
+  )
   const findings: string[] = []
   const removable: string[] = []
   if (declared.length === 0) return { findings, removable }
@@ -253,7 +250,6 @@ function engineLines(
       removable.push(name)
       continue
     }
-    if (STATELESS_HELPERS.has(name)) continue
     const owner = packages.find((p) => name in p.deps)
     const installed = owner === undefined ? null : installedVersion(owner.dir, name)
     if (installed !== null && !satisfiesRange(installed, range)) {

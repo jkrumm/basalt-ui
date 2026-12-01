@@ -22,6 +22,18 @@ type Override = { files: string[]; rules: Record<string, unknown> }
 const overridesOf = (dir: string): Override[] =>
   (JSON.parse(read(dir, OXLINT_PRESET_FILE)) as { overrides: Override[] }).overrides
 
+describe('eject and the engines the app must declare', () => {
+  it('names an engine an ejected file loads only through import()', () => {
+    const fx = makeConsumer('linewatch')
+    const manifest = JSON.parse(read(fx.pkg, 'package.json')) as Record<string, unknown>
+    manifest['dependencies'] = { '@atlaskit/pragmatic-drag-and-drop': '^4.0.0' }
+    writeFileSync(join(fx.pkg, 'package.json'), JSON.stringify(manifest))
+
+    const ejected = run(fx, ['sortable-list', '--reason', 'a handle on the right'])
+    expect(ejected.log).toContain('the ejected files import @atlaskit/pragmatic-drag-and-drop;')
+  })
+})
+
 describe('eject and the oxlint preset', () => {
   it('writes zone E for the ejected file and removes it on --undo', () => {
     const fx = makeConsumer('linewatch', { git: true })
