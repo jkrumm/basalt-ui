@@ -1,6 +1,6 @@
 /**
- * Moves every workspace dependency that is a peer of `basalt-ui` to the newest version its declared
- * peer range admits, so the scheduled newest-peers job (.github/workflows/newest-peers.yml) tests what
+ * Moves every workspace dependency that is a peer or a dependency (an engine) of `basalt-ui` to the
+ * newest version its declared range admits, so the scheduled newest-peers job (.github/workflows/newest-peers.yml) tests what
  * a consumer gets on a fresh install. It edits package.json files in the CI checkout only; the job
  * never commits. Prints one `name old -> new` line per change.
  *
@@ -23,6 +23,11 @@ type Manifest = Record<string, unknown> & {
   devDependencies?: Record<string, string>
 }
 
+/** The ranges the job moves to their newest version: the peers an app installs and the engines it gets. */
+export function rangesOf(manifest: Manifest): Record<string, string> {
+  return { ...manifest.dependencies, ...manifest.peerDependencies }
+}
+
 async function registryVersions(name: string): Promise<string[]> {
   const run = Bun.spawnSync(['npm', 'view', name, 'versions', '--json'])
   if (run.exitCode !== 0) throw new Error(`npm view ${name} failed: ${run.stderr.toString()}`)
@@ -34,7 +39,7 @@ async function main(): Promise<void> {
   const dry = process.argv.includes('--dry')
   const root = join(import.meta.dirname, '..')
   const pkgPath = join(root, 'packages/basalt-ui/package.json')
-  const peers = (JSON.parse(readFileSync(pkgPath, 'utf8')) as Manifest).peerDependencies ?? {}
+  const declared = rangesOf(JSON.parse(readFileSync(pkgPath, 'utf8')) as Manifest)
   const workspaces = [
     'package.json',
     'packages/basalt-ui/package.json',
@@ -42,7 +47,7 @@ async function main(): Promise<void> {
   ]
 
   const newest = new Map<string, string>()
-  for (const [name, range] of Object.entries(peers)) {
+  for (const [name, range] of Object.entries(declared)) {
     const version = newestInRange(await registryVersions(name), range)
     if (version === null) throw new Error(`no stable ${name} satisfies ${range}`)
     newest.set(name, version)

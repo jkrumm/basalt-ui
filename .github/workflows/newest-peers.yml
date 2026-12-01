@@ -1,7 +1,7 @@
 name: Newest peers
 
-# Installs the newest version every peer range of packages/basalt-ui admits (scripts/newest-peers.ts), then runs the
-# unit and pack tests; the pack test runs even when the unit step fails, so one run reports both. Byte ceilings
+# Installs the newest version every peer and engine (dependency) range of packages/basalt-ui admits
+# (scripts/newest-peers.ts), then runs the unit and pack tests; the pack test runs even when the unit step fails, so one run reports both. Byte ceilings
 # measured with peers bundled ratchet the locked tree, so BASALT_NEWEST_PEERS skips them here
 # (packages/basalt-ui/scripts/check-budgets/peer-set.ts). It reports a break the day a peer ships it and never gates a pull request: the ci job in
 # ci.yml does not need it. On a schedule a red run is the report; on a pull request that edits this job it runs once
@@ -43,13 +43,13 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
 
-      - name: Move every peer to its newest in-range version
+      - name: Move every peer and engine to its newest in-range version
         # pipefail: a failed registry read must fail the step, not hide behind tee
         shell: bash
         run: |
           bun scripts/newest-peers.ts | tee newest-peers.txt
           {
-            echo '### Peers moved to their newest in-range version'
+            echo '### Peers and engines moved to their newest in-range version'
             echo
             echo '```'
             cat newest-peers.txt
