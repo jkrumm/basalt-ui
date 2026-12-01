@@ -29,8 +29,8 @@ not guarded:
 ## One head, typed regions
 
 - Every frame draws one head: title, badge, subtitle facts, up to three actions (one toggle, one check menu) and two controls, then the menu; the rest go in the menu or the toolbar. [type:HeadActions] [type:HeadControls]
-- A DataPanel's inset stacks counted tabs, a stat strip, the toolbar and the body, divided by hairlines, with a chart `pane` beside the body; a ChartCard's strip sits under the plot. A region is never its own card. [type:FrameTabs] [type:FrameStrip] [type:FramePane]
-- A ChartCard figure takes a `label` and `facts`; `expand` and `csv` add menu entries. [type:ChartFigure] [type:ChartCsv]
+- A DataPanel's inset stacks counted tabs, a stat strip, the toolbar and the body, divided by hairlines, with a chart `pane` beside the body; a ChartCard's strip sits under the plot. A region is never its own card. A pane's focus reading is its `readout`. [type:FrameTabs] [type:FrameStrip] [type:FramePane]
+- A ChartCard figure takes a `label` and `facts`; `expand` and `csv` add menu entries; `layout="side"` sets the figure beside the chart. [type:ChartFigure] [type:ChartCsv]
 
 ## A list, a strip or a page of rows is still a card
 
@@ -58,7 +58,6 @@ not guarded:
 ## Compose
 
 - Write every percent through `useFormat().percent` (it takes the fraction), one form per page.
-- Pass the numbers; the part formats them. Pass the phase or the query; the card draws its own skeleton at its loaded height. [type:StatCardProps]
 - The card's action sits in the card menu; the page's one primary action sits in [PageBar](node_modules/basalt-ui/docs/page-bar.md), drawn ink-inverted. [type:PageBarProps]
 - Cards in one row align their heights; spend color once ([chart-color](chart-color.md)).
 
