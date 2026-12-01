@@ -4,41 +4,41 @@ What basalt-ui does not ship, and what to build in its place. Take the fallback 
 
 ## Charts
 
-| Missing                       | Build instead                                                                        |
-| ----------------------------- | ------------------------------------------------------------------------------------ |
-| Pie, donut                    | A one-row stacked `BarList`, or a `Meter` with `parts`                               |
-| Radial gauge                  | A `Meter` with zones                                                                 |
-| Sankey (a flow of quantities) | A `Waterfall` for one chain of steps; a table of from, to and amount for many        |
-| Ridgeline                     | Small multiples: one `Heatmap` row or one pane per group on a shared x               |
-| Slope chart                   | A `DataTable` with the two figures and a `c.delta` column                            |
-| A map                         | A table by region; a drawn surface of your own lives in a `bespoke` directory as SVG |
-| PNG export                    | The CSV export of the `ChartCard`                                                    |
-| Zoom or brush inside a plot   | A `RangeNavigator` under the plot                                                    |
+| Missing                       | Build instead                                                                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Pie, donut                    | A one-row stacked [BarList](node_modules/basalt-ui/docs/bar-list.md), or a [Meter](node_modules/basalt-ui/docs/meter.md) with `parts` |
+| Radial gauge                  | A [Meter](node_modules/basalt-ui/docs/meter.md) with zones                                                                            |
+| Sankey (a flow of quantities) | A [Waterfall](node_modules/basalt-ui/docs/waterfall.md) for one chain of steps; a table of from, to and amount for many               |
+| Ridgeline                     | Small multiples: one [Heatmap](node_modules/basalt-ui/docs/heatmap.md) row or one pane per group on a shared x                        |
+| Slope chart                   | A [DataTable](node_modules/basalt-ui/docs/data-table.md) with the two figures and a `c.delta` column                                  |
+| A map                         | A table by region; a drawn surface of your own lives in a `bespoke` directory as SVG                                                  |
+| PNG export                    | The CSV export of the [ChartCard](node_modules/basalt-ui/docs/chart-card.md)                                                          |
+| Zoom or brush inside a plot   | A [RangeNavigator](node_modules/basalt-ui/docs/range-navigator.md) under the plot                                                     |
 
 ## Tables and planning
 
-| Missing                                                   | Build instead                                                                   |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Spreadsheet editing (range selection, fill handle, paste) | Row edit in the table's `detail`; one inline `c.select`                         |
-| A filter rule builder with and/or groups                  | One control per field in a `FilterSet`, named views for the common combinations |
-| Row drag in the table layout                              | The board layout, or `SortableList`                                             |
-| Gantt, resource timeline                                  | An `IntervalTrack` of spans, or a `Schedule`                                    |
-| Board swimlanes                                           | One `Board` per lane                                                            |
-| Whiteboard, free nodes                                    | Not planned. A `FlowCanvas` places stages in columns                            |
+| Missing                                                   | Build instead                                                                                                                        |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Spreadsheet editing (range selection, fill handle, paste) | Row edit in the table's `detail`; one inline `c.select`                                                                              |
+| A filter rule builder with and/or groups                  | One control per field in a [FilterSet](node_modules/basalt-ui/docs/filter-set.md), named views for the common combinations           |
+| Row drag in the table layout                              | The board layout, or [SortableList](node_modules/basalt-ui/docs/sortable-list.md)                                                    |
+| Gantt, resource timeline                                  | An [IntervalTrack](node_modules/basalt-ui/docs/interval-track.md) of spans, or a [Schedule](node_modules/basalt-ui/docs/schedule.md) |
+| Board swimlanes                                           | One [Board](node_modules/basalt-ui/docs/board.md) per lane                                                                           |
+| Whiteboard, free nodes                                    | Not planned. A [FlowCanvas](node_modules/basalt-ui/docs/flow-canvas.md) places stages in columns                                     |
 
 ## Controls
 
 | Missing                                           | Build instead                                                                                                |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Cascader                                          | Two dependent `Select`s                                                                                      |
-| Time picker                                       | `Input type="time"`; a `NumberField` for a duration                                                          |
-| Rating                                            | A `RadioGroup`                                                                                               |
-| Free color picker                                 | A `SwatchPicker`; a free color is a non-goal                                                                 |
+| Cascader                                          | Two dependent [Select](node_modules/basalt-ui/docs/select.md)s                                               |
+| Time picker                                       | `Input type="time"`; a [NumberField](node_modules/basalt-ui/docs/number-field.md) for a duration             |
+| Rating                                            | A [RadioGroup](node_modules/basalt-ui/docs/radio-group.md)                                                   |
+| Free color picker                                 | A [SwatchPicker](node_modules/basalt-ui/docs/swatch-picker.md); a free color is a non-goal                   |
 | Phone input                                       | `Input type="tel"` with `autoComplete="tel"`                                                                 |
-| Emoji picker                                      | A `Combobox` over the emoji the app allows                                                                   |
+| Emoji picker                                      | A [Combobox](node_modules/basalt-ui/docs/combobox.md) over the emoji the app allows                          |
 | Signature pad                                     | A typed name and a checkbox, or a drawn surface in a `bespoke` directory                                     |
-| Carousel                                          | A `CardGrid`, or a list with previous and next buttons                                                       |
-| Menubar, navigation menu                          | The shell's top layout (`layout="top"`) and `Menu`                                                           |
+| Carousel                                          | A [CardGrid](node_modules/basalt-ui/docs/card-grid.md), or a list with previous and next buttons             |
+| Menubar, navigation menu                          | The shell's top layout (`layout="top"`) and [Menu](node_modules/basalt-ui/docs/menu.md)                      |
 | Icon stack, file-type icons, aspect ratio, marker | A composition of shipped parts and `lucide-react` icons; an app-local part through `basalt-ui eject --adopt` |
 
 ## Other

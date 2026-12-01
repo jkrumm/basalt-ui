@@ -17,11 +17,14 @@ How a stat card and its neighbours read. The slots and props are in [StatCard](n
 
 - The card is the console card: a header with the title, the figure with its delta pill inside the inset one surface step down, and a footer. The parts that give it are the [ChartCard](node_modules/basalt-ui/docs/chart-card.md) `figure`, the [StatCard](node_modules/basalt-ui/docs/stat-card.md) and the inset of the [Card](node_modules/basalt-ui/docs/card.md).
 - Every card of a page, the secondary ones included, has a figure, and its base wherever the data holds one: both are required. A card of bare charts or a flush chart without inset gets them or folds into the card that has them.
-- Every text slot (the subtitle, the unit caption, `period`, `sub`, `info`, a footer fact) holds a fact said nowhere else on the card or the page. A slot with no new fact stays empty: never fill one to complete the shape ([copy](copy.md) § Say each thing once).
 - Strip cells declare `rows` on every cell, so every cell of the strip ends at one height.
 - A date, a time and an id are mono wherever the page prints one; the slots are listed in the `basalt-charts` rule. A sentence stays body face; the hero `value` cannot be mono, so a time that must read as one goes in `period`. The time zone is named once, in the context line.
 - A question with two clauses ("which restart, and how often") has a number at rest for each on the card: the figure carries one, a status or a footer fact the other. A clause answered only by a sentence is unanswered.
-- The title is a noun phrase in the header and the figure is the largest thing in the inset. Content no shipped card draws climbs [the ladder](ladder.md).
+- The title is a noun phrase in the header and the figure is the largest thing in the inset. Content beyond the shipped cards climbs [the ladder](ladder.md).
+
+not guarded:
+
+- Every text slot (the subtitle, the unit caption, `period`, `sub`, `info`, a footer fact) holds a fact said nowhere else on the card or the page. A slot with no new fact stays empty: never fill one to complete the shape ([copy](copy.md) § Say each thing once).
 
 ## One head, typed regions
 

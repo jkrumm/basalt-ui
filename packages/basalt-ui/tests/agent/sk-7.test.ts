@@ -39,6 +39,16 @@ const SK6 = ['anti-defaults'] as const
 const SK7B = ['state', 'forms', 'controls'] as const
 /** Owned by the AI reference row (v3-ai-i6). */
 const AI = ['ai'] as const
+/** Owned by the ladder row (reach-guidance): what to do where no part fits, and the known gaps. */
+const LADDER = ['ladder', 'gaps'] as const
+/** The decision tables a reference owns, each named by its first header cell; any other table is a props table. */
+const DECISION_TABLES: Readonly<Record<string, readonly string[]>> = {
+  concept: ['Surface'],
+  encoding: ['Relationship', 'The records'],
+}
+/** The first header cell of every table in a markdown text. */
+const tableHeads = (text: string): string[] =>
+  [...text.matchAll(/(?:^|\n)(?!\|)[^\n]*\n\|([^|\n]*)\|/g)].map((m) => (m[1] as string).trim())
 /** 2.x reference names the kill dropped; `cards` replaces `stat-tile`. */
 const TABLE = ['table'] as const
 /** Owned by the motion row (Issue 2529, `tests/motion-guide.test.ts`). */
@@ -82,6 +92,7 @@ describe('sk-7 references', () => {
       ...AI,
       ...MOTION,
       ...PHONE,
+      ...LADDER,
     ]
       .map((n) => `${n}.md`)
       .toSorted()
@@ -92,7 +103,10 @@ describe('sk-7 references', () => {
     for (const name of CONTENT) {
       const text = refText(name)
       expect(text).not.toContain('```')
-      expect(text).not.toMatch(/^\s*\|/m)
+      expect({ name, tables: tableHeads(text) }).toEqual({
+        name,
+        tables: DECISION_TABLES[name] ?? [],
+      })
       expect(text).not.toMatch(/^#+\s*(Signature|Props)\b/im)
       expect(text).not.toMatch(/\w+\?:\s/)
     }

@@ -18,15 +18,15 @@ A part fits only when it shows every fact the thing carries, with its tone, sign
 
 The part stays and your code draws one slot of it.
 
-| The need                                                             | The seam                                                                         | Record line                     |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------- |
-| A table value no column kind draws                                   | the cell seam, `c.cell`: `value`, `text`, `render`                               | `cell`                          |
-| A mark on a chart the series kinds lack (a trend, stems, a forecast) | a `mark: 'custom'` series with `draw`, or `CartesianChart` `marks`               | `custom-series`, `custom-marks` |
-| A control the built-in forms lack, used twice or once                | `defineControlKind`, or `filterSlot.custom` once                                 | `control-kind`, `filter-slot`   |
-| A form control of your own                                           | `createAppForm({ controls })`                                                    | `form-control`                  |
-| Your own content in a shipped frame                                  | the `DataPanel` body or pane, the `ChartCard` chart or panes, a `StatCard` chart | `frame-body`, `frame-region`    |
-| A URL value basalt has no codec for                                  | `field.composite(codec)`                                                         | `custom-field`                  |
-| An entry the shell lacks, or a tree row's own glyph                  | `{ kind: 'custom', render }`, `Tree` `icon`, `badge`, `trailing`                 | `shell-custom`, `tree-row`      |
+| The need                                                             | The seam                                                                                                                                                                                                         | Record line                     |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| A table value no column kind draws                                   | the cell seam, `c.cell`: `value`, `text`, `render`                                                                                                                                                               | `cell`                          |
+| A mark on a chart the series kinds lack (a trend, stems, a forecast) | a `mark: 'custom'` series with `draw`, or [CartesianChart](node_modules/basalt-ui/docs/cartesian-chart.md) `marks`                                                                                               | `custom-series`, `custom-marks` |
+| A control the built-in forms lack, used twice or once                | `defineControlKind`, or `filterSlot.custom` once                                                                                                                                                                 | `control-kind`, `filter-slot`   |
+| A form control of your own                                           | `createAppForm({ controls })`                                                                                                                                                                                    | `form-control`                  |
+| Your own content in a shipped frame                                  | the [DataPanel](node_modules/basalt-ui/docs/data-panel.md) body or pane, the [ChartCard](node_modules/basalt-ui/docs/chart-card.md) chart or panes, a [StatCard](node_modules/basalt-ui/docs/stat-card.md) chart | `frame-body`, `frame-region`    |
+| A URL value basalt has no codec for                                  | `field.composite(codec)`                                                                                                                                                                                         | `custom-field`                  |
+| An entry the shell lacks, or a tree row's own glyph                  | `{ kind: 'custom', render }`, [Tree](node_modules/basalt-ui/docs/tree.md) `icon`, `badge`, `trailing`                                                                                                            | `shell-custom`, `tree-row`      |
 
 Inside a seam, a bar, a ring, a tick strip or a line is a mark part: [Meter](node_modules/basalt-ui/docs/meter.md) (`basalt-ui/ui/meter`), [Sparkline](node_modules/basalt-ui/docs/sparkline.md), [MiniBars](node_modules/basalt-ui/docs/mini-bars.md). Each takes a required `sentence`, its accessible name, so a mark without one does not compile; `c.spark` does too. The mark parts are shipped parts, so they count nothing. The recipes [dashboard-cells](node_modules/basalt-ui/docs/recipes/dashboard-cells.md), [seam-bar](node_modules/basalt-ui/docs/recipes/seam-bar.md) and [seam-track](node_modules/basalt-ui/docs/recipes/seam-track.md) compile.
 
@@ -57,4 +57,4 @@ A defect in basalt-ui (a documented export that is missing, a rule that refuses 
 - A seam where a shipped kind fits: a `c.cell` that draws a share is a `c.meter`, a custom series that draws plain bars is a `bar` series.
 - An own cell without its words and order: `text` is required by the type, and `sort: false` on a value a reader compares is the same defect.
 - A mark without its sentence: it does not compile; a sentence that names the chart type and no finding is the defect that does.
-- A `Card` inside a `Card`. The second surface is [Inset](node_modules/basalt-ui/docs/card.md).
+- A [Card](node_modules/basalt-ui/docs/card.md) inside a [Card](node_modules/basalt-ui/docs/card.md). The second surface is [Inset](node_modules/basalt-ui/docs/card.md).

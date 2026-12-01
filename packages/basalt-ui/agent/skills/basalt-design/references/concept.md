@@ -23,13 +23,13 @@ Before any form is picked, write the surface as a few lines: the parts it needs,
 
 Pick where a detail, a decision or an edit opens by what happens to the page behind it. A page's own inspector, docked beside its content, is a [PageAside](node_modules/basalt-ui/docs/page-aside.md).
 
-| Surface   | The page behind                           | Use it for                                                           | Never for                                               |
-| --------- | ----------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------- |
-| `Peek`    | Stays live, nothing inert                 | A record opened from a link or a row, beside its list                | A yes or no; an edit that must block the page           |
-| `Dock`    | Pushed aside, stays through route changes | A record kept open while the reader works elsewhere                  | A quick look; a page's own inspector                    |
-| `Sheet`   | Blocked unless `modeless`                 | An edit or inspection beside the page                                | A yes or no                                             |
-| `Dialog`  | Blocked                                   | A decision or a short form; `AlertDialog` for a destructive confirm  | A long edit                                             |
-| `Popover` | Stays live                                | A panel off one trigger that decides nothing: a filter, a small form | A list of actions (`Menu`), a one-line hint (`Tooltip`) |
+| Surface                                           | The page behind                           | Use it for                                                           | Never for                                                                                                                            |
+| ------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [Peek](node_modules/basalt-ui/docs/peek.md)       | Stays live, nothing inert                 | A record opened from a link or a row, beside its list                | A yes or no; an edit that must block the page                                                                                        |
+| [Dock](node_modules/basalt-ui/docs/dock.md)       | Pushed aside, stays through route changes | A record kept open while the reader works elsewhere                  | A quick look; a page's own inspector                                                                                                 |
+| [Sheet](node_modules/basalt-ui/docs/sheet.md)     | Blocked unless `modeless`                 | An edit or inspection beside the page                                | A yes or no                                                                                                                          |
+| [Dialog](node_modules/basalt-ui/docs/dialog.md)   | Blocked                                   | A decision or a short form; `AlertDialog` for a destructive confirm  | A long edit                                                                                                                          |
+| [Popover](node_modules/basalt-ui/docs/popover.md) | Stays live                                | A panel off one trigger that decides nothing: a filter, a small form | A list of actions ([Menu](node_modules/basalt-ui/docs/menu.md)), a one-line hint ([Tooltip](node_modules/basalt-ui/docs/tooltip.md)) |
 
 A form in any of the first four panels asks before it drops an unsaved change ([useUnsavedGuard](node_modules/basalt-ui/docs/use-unsaved-guard.md)); its actions go in the panel's footer.
 
