@@ -17,6 +17,7 @@ defect or a second name is what moves an ask into the plan.
 | Zoom and brush inside a plot      | `RangeNavigator` owns the window today                                                                                                                      | —        |
 | A chart box that tells its width  | A January tick reads the year (the axis' only year); `x.tickFormat` writes the month instead. A format that adapts needs `Box.width` (`core/ports`)         | —        |
 | A tooltip that keeps off the line | The side flips at the plot's edge but reads no line geometry; `tooltip={false}` with the reading in the figure's `period` covers nothing                    | —        |
+| Phone y labels that keep off data | Under 400 px a line may run under an inside y label on purpose: the plot takes the whole frame; `y.gutter` keeps a column                                   | —        |
 | A hover chip that keeps its tick  | The pinned axis value replaces the tick on its row on purpose (`418` over `400`): both there would overprint                                                | —        |
 
 ## Tables
