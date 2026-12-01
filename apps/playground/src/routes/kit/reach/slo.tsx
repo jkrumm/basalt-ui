@@ -1,8 +1,6 @@
-/**
- * Who: the on-call lead of a platform team, at the start of a shift.
- * Question: which service objectives have spent their error budget, and which run out next?
- * Figures: each SLO's budget left over its window, ranked; the median against the window before; the newly exhausted.
- */
+// Who: the on-call lead of a clinic-booking platform, at the start of a shift.
+// Question: which SLOs have spent their error budget, and how far past it is the worst?
+// Figures: budget left per SLO ranked worst first, the median against the window before, the newly exhausted.
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useControl, useFormat } from 'basalt-ui'
@@ -42,10 +40,6 @@ import tokens from '../../../basalt.tokens'
 import { readSlos, SLO_AS_OF, SLO_NOW, SLO_TEAMS } from '../../../demo/reach-slo'
 import type { SloReading, SloService, SloState } from '../../../demo/reach-slo'
 import { slosQuery } from '../../../queries/reach-slo'
-
-// Who: the on-call lead of a clinic-booking platform, at the start of a shift.
-// Question: which SLOs have spent their error budget, and how far past it is the worst?
-// Figures: budget left per SLO ranked worst first, the median against the window before, the newly exhausted.
 
 const COLOR = tokens.series.reachSlo
 
