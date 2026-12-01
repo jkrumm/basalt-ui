@@ -6,6 +6,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { CardGrid, Page, Section } from 'basalt-ui/page'
 import { Card } from 'basalt-ui/ui/card'
 import type { ReactElement } from 'react'
+import { resolveLabel, useLocale } from '../demo/i18n'
 import { NAV } from '../demo/nav-model'
 import { TOUR } from '../demo/tour'
 
@@ -30,6 +31,7 @@ const ACCOUNT_PAGES = [
 ] as const
 
 function IndexRoute(): ReactElement {
+  const locale = useLocale()
   return (
     <Page area="home">
       <CardGrid min="narrow">
@@ -40,7 +42,7 @@ function IndexRoute(): ReactElement {
               <div className="flex flex-col gap-1">
                 <span className="flex items-center gap-2 text-sm font-medium text-foreground">
                   <span className="text-muted-foreground tabular-nums">{index + 1}</span>
-                  {item.label}
+                  {resolveLabel(item.label, locale)}
                 </span>
                 <span className="text-sm text-muted-foreground">{stop?.line}</span>
                 <span className="font-mono text-xs text-muted-foreground">{stop?.parts}</span>

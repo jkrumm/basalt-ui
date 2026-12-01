@@ -27,6 +27,7 @@
   },
   "devDependencies": {
     "@ai-sdk/react": "4.0.170",
+    "@lingui/core": "6.12.0",
     "@mdx-js/mdx": "3.1.1",
     "@shadcn/lint": "0.2.5",
     "@tailwindcss/vite": "4.3.5",

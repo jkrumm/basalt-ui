@@ -8,11 +8,12 @@
 import { setScheme } from 'basalt-ui'
 import { defineCommands } from 'basalt-ui/shell'
 import { Hand, Monitor, Moon, Sun, Terminal, Timer } from 'lucide-react'
+import { t } from './i18n'
 
 export const COMMANDS = defineCommands({
   'appearance:light': {
-    label: 'Switch to light theme',
-    group: 'Appearance',
+    label: t('Switch to light theme'),
+    group: t('Appearance'),
     icon: Sun,
     run: () => setScheme('light'),
   },
