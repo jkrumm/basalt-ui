@@ -25,6 +25,7 @@ const NAMED: readonly SeamKind[] = [
   'form-control',
   'frame-body',
   'frame-region',
+  'hand-frame',
   'shell-custom',
   'tree-row',
 ]
