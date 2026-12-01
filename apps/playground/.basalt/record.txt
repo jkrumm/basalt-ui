@@ -1,5 +1,7 @@
 # Every waived rule and every seam use in this app, one line each.
 # Written by `basalt-ui lint --stats`: commit it, never edit it by hand.
+seam cell src/recipes/dashboard-cells.tsx
+seam cell src/recipes/dashboard-cells.tsx
 seam cell src/routes/kit/cells.tsx
 seam cell src/routes/kit/cells.tsx
 seam cell src/routes/kit/cells.tsx
@@ -15,6 +17,7 @@ seam custom-series src/recipes/trend-line.tsx
 seam form-control src/routes/kit/forms/-app-form.tsx
 seam frame-body src/recipes/ai-blocks.tsx
 seam frame-body src/recipes/ai-card.tsx
+seam frame-body src/recipes/card-regions.tsx
 seam frame-body src/recipes/timeline.tsx
 seam frame-body src/recipes/two-pane.tsx
 seam frame-body src/recipes/two-pane.tsx
@@ -25,6 +28,8 @@ seam frame-region src/routes/cards.tsx
 seam frame-region src/routes/cards.tsx
 seam frame-region src/routes/cards.tsx
 seam frame-region src/routes/kit/marks.tsx
+seam hand-frame src/recipes/card-regions.tsx
+seam hand-frame src/routes/kit/frames.tsx
 seam shell-custom src/routes/__root.tsx
 seam tree-row src/routes/kit/tree-record.tsx
 seam tree-row src/routes/kit/tree-record.tsx

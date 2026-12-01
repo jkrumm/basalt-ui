@@ -56,7 +56,7 @@ Placed by `basalt-ui init`, refreshed by `basalt-ui sync` (`--check` gates drift
 
 **The edit hook.** Claude Code runs no edit hook here: run `basalt-ui lint --changed` before reporting done. `bun run check` is the gate.
 
-**A gap in basalt-ui** (a missing export, a part that cannot express the screen, a rule that refuses a legitimate shape): stop and tell the person, with an issue drafted for the package's tracker (`bugs.url` in `node_modules/basalt-ui/package.json`) that holds the minimal reproduction (the smallest file, the command and what it printed); they decide whether to file it. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver standing in for the fix.
+**Where no part fits**, take the next step and keep every lint rule: a `basalt-ui/static` part (`basalt-ui parts --json`, `basalt-ui docs <Name>`), an island of a shipped app part, your own markup on the `--basalt-*` tokens, then a report that names what you built in its place. **A defect in basalt-ui** (a documented export missing, a rule that refuses a legitimate shape): tell the person, with an issue drafted for the package's tracker (`bugs.url` in `node_modules/basalt-ui/package.json`) that holds the minimal reproduction (the smallest file, the command and what it printed); they decide whether to file it. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver standing in for the fix.
 
 **Overrides.** Restraint over any push for a bold aesthetic: neutral by default, the single accent spent only when earned.
 

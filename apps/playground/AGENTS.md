@@ -18,25 +18,7 @@ Placed by `basalt-ui init`, refreshed by `basalt-ui sync` (`--check` gates drift
 
 **Before guessing an import**, read `node_modules/basalt-ui/docs/<name>.md` (`basalt-ui doctor` prints where it is installed). Primitives are `node_modules/basalt-ui/src/ui/<name>.tsx`, or `src/components/ui` once ejected. A missing export is a recipe in `docs/recipes/`.
 
-**Which form answers the question** (the shipped surface; compose it, never rebuild it):
-
-| Question                    | Form                                  |
-| --------------------------- | ------------------------------------- |
-| One number and how it moves | `StatCard`, `StatGroup`               |
-| A value over time           | `Lines`, `Sparkline` in a `ChartCard` |
-| Compare or rank categories  | `Bars`, `BarList`                     |
-| Many records with columns   | `DataTable`                           |
-| One record's detail         | `PageAside`, `SplitPage`              |
-| Narrow the data             | `FilterSet`, `ViewTabs`               |
-| Stages of work              | `Board` of `KanbanCard`s              |
-| Prose, markdown, code       | `Markdown`, `CodeBlock`               |
-| A record opened from a list | `Peek`, `Dock`, `PageAside`           |
-| A record created in steps   | `WizardDialog`                        |
-| Dated events over a period  | `Schedule`, `Calendar`                |
-| Mail beside a reader        | `MailList`, `MailThread`              |
-| A workflow of stages        | `FlowCanvas`                          |
-
-Every other part is one line in `.claude/skills/basalt-v3-playground-design/references/parts.md`, grouped by the question it answers.
+**Which part.** `basalt-ui docs <Name>` prints one part's doc; `basalt-ui parts --json` lists every part with when to use it, when not, what to take instead and its import. A shape over data starts at the one form table, `.claude/skills/basalt-v3-playground-design/references/encoding.md`; every part is also one line in `references/parts.md` beside it.
 
 **Skills and subagent** (skills in `.claude/skills/` (Claude Code); invoke one by name, or open its `SKILL.md`):
 
@@ -51,7 +33,7 @@ Every other part is one line in `.claude/skills/basalt-v3-playground-design/refe
 
 **Never `shadcn add` a primitive basalt ships.** Eject it (`basalt-ui eject <name> --reason`) to change it.
 
-**A gap in basalt-ui** (a missing export, a part that cannot express the screen, a rule that refuses a legitimate shape): stop and tell the person, with an issue drafted for the package's tracker (`bugs.url` in `node_modules/basalt-ui/package.json`) that holds the minimal reproduction (the smallest file, the command and what it printed); they decide whether to file it. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver standing in for the fix.
+**Where no part fits**, climb the ladder (`.claude/skills/basalt-v3-playground-design/references/ladder.md`): a shipped part, a typed seam, a frame built from the card parts, then a report that names what you built in its place. Every lint rule holds on each step. **A defect in basalt-ui** (a documented export missing, a rule that refuses a legitimate shape): tell the person, with an issue drafted for the package's tracker (`bugs.url` in `node_modules/basalt-ui/package.json`) that holds the minimal reproduction (the smallest file, the command and what it printed); they decide whether to file it. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver standing in for the fix.
 
 **Overrides.** Restraint over any push for a bold aesthetic: neutral by default, the single accent spent only when earned. Basalt charts over general charting advice: compose `CartesianChart` or a shipped kind.
 
