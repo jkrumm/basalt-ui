@@ -1,4 +1,4 @@
-import { useFormat } from 'basalt-ui'
+import { useFormat, useControl } from 'basalt-ui'
 import { filterSlot, spec } from 'basalt-ui/controls'
 import {
   EmptyState,
@@ -55,8 +55,8 @@ type Loaded = { services: readonly ServiceSummary[]; deploys: readonly Deploy[] 
 /** The services page: `data` is absent while the route is pending, and the table and the list hold their places. */
 export function ServicesPage({ data }: { data: Loaded | undefined }): ReactElement {
   const f = useFormat()
-  const [serviceId] = services.field.service.use()
-  const [outcome] = services.field.outcome.use()
+  const [serviceId] = useControl(services.field.service)
+  const [outcome] = useControl(services.field.outcome)
   const selected = services.field.service.useIsSet()
   const slot = filterSlot([spec(services.field.outcome, 'Outcome')])
   const reset = services.useReset({ only: slot })

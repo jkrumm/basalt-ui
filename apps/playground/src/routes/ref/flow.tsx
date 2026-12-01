@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { FlowCanvas, FlowChecklist, useFlow } from 'basalt-ui/cards'
 import type { FlowCanvasProps } from 'basalt-ui/cards'
@@ -182,7 +183,7 @@ const ISSUES: FlowIssue[] = [
 function FlowRoute(): ReactElement {
   const flow = useFlow({ id: 'ref-reorder' })
   const panel = useSizeClass() === 'compact' ? store.field.sheet : store.field.details
-  const [open, setOpen] = panel.use()
+  const [open, setOpen] = useControl(panel)
   return (
     <Page area="ref-flow" fill>
       <PageBar

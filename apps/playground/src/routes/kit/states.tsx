@@ -3,6 +3,7 @@
  * the age of its data in the page bar, and the overlays a row opens by key. `?phase=` picks a phase;
  * `basalt-ui shot` forces the same ones through `shotState`.
  */
+import { useControl } from 'basalt-ui'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { DataPanel, EventList, StepRail } from 'basalt-ui/cards'
@@ -87,7 +88,7 @@ const LAST_DEPLOY_MENU: CardMenu = [
 
 function StatesRoute(): ReactElement {
   const result = shotState(useQuery(deploysQuery))
-  const [phase] = store.field.phase.use()
+  const [phase] = useControl(store.field.phase)
   const incidents = useFixture(['kit-states', 'incidents'], INCIDENTS, [])
   const connection = useConnection()
   const freshness = useFreshness([deploysQuery.queryKey])

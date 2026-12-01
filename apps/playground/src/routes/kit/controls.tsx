@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { filterSlot, spec } from 'basalt-ui/controls'
 import { Page, PageBar, Section } from 'basalt-ui/page'
@@ -73,7 +74,7 @@ const filters = filterSlot([
 
 function Photos(): ReactElement {
   const values = store.useValues()
-  const [applied, setApplied] = store.field.view.use()
+  const [applied, setApplied] = useControl(store.field.view)
   const rows = filterPhotos(PHOTOS, values)
   const t = useDataTable({
     id: 'kit-controls-photos',

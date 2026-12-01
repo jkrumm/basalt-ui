@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
 import { Sparkline } from 'basalt-ui/charts'
@@ -119,7 +120,7 @@ function ListRoute(): ReactElement {
     variant: values.variant,
     cardsBelow: values.layout === 'cards' ? 'always' : 'regular',
   })
-  const [, openSettings] = store.field.settings.use()
+  const [, openSettings] = useControl(store.field.settings)
 
   return (
     <Page area="kit-list" fill>

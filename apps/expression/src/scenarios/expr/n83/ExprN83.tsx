@@ -1,4 +1,4 @@
-import { useFormat, createFormat } from 'basalt-ui'
+import { useFormat, createFormat, useControl } from 'basalt-ui'
 import { BarList } from 'basalt-ui/cards'
 import type { Format } from 'basalt-ui'
 import { ChartCard, Heatmap, useChartFocus } from 'basalt-ui/charts'
@@ -144,7 +144,7 @@ const spanReading = (f: Format, run: readonly Cell[], measure: Measure): string 
 
 export function ExprN83Scenario({ shotState, fixture }: ScenarioProps) {
   const f = useFormat()
-  const [measure] = store.field.measure.use()
+  const [measure] = useControl(store.field.measure)
   const name = fixtureKey(fixture)
   const base = fixtureOf(name)
   const none = shotState === 'empty'

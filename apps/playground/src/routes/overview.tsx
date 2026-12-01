@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { CardGrid, Page, PageBar } from 'basalt-ui/page'
 import { BarList, EventList, StatCard, StatCell, StatGroup } from 'basalt-ui/cards'
@@ -211,7 +212,7 @@ const tabs: NonNullable<ComponentProps<typeof PageBar>['tabs']> = {
 // #endregion
 
 function OverviewRoute(): ReactElement {
-  const [tab] = overview.field.tab.use()
+  const [tab] = useControl(overview.field.tab)
   const query = useFixture(['overview'], OVERVIEW, NO_OVERVIEW)
   const frame: Frame = { phase: query, empty: NO_TRAFFIC }
   const noTraffic = query.data?.days.length === 0 ? NO_TRAFFIC : null

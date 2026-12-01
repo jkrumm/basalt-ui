@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { EmptyState, InnerNav, Page, PageBar, Section, SplitPage } from 'basalt-ui/page'
 import { defineControls, field, navTarget } from 'basalt-ui/router'
@@ -29,7 +30,7 @@ const GROUPS = COLLECTIONS.map((collection) => ({
  * then the photo with a way back. The choice is a push field, so Back walks the photos.
  */
 function SplitRoute(): ReactElement {
-  const [id] = store.field.photo.use()
+  const [id] = useControl(store.field.photo)
   const selected = store.field.photo.useIsSet()
   const photo = PHOTOS.find((p) => p.id === id)
   return (

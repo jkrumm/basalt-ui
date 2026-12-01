@@ -7,6 +7,7 @@
  * to one phase for the shots. Every workaround carries a `cycle-dogfood-5:` comment naming its
  * finding. The data is cycle 4's fixtures, in the console's shapes.
  */
+import { useControl } from 'basalt-ui'
 import { StatCard } from 'basalt-ui/cards'
 import type { Delta, Phase } from 'basalt-ui/cards'
 import { ChartCard, Lines, Sparkline } from 'basalt-ui/charts'
@@ -66,7 +67,7 @@ function deltaOf({ delta: { value, higherIsBetter } }: OverviewStat): Delta {
 }
 
 function StatRow({ phase }: { phase: Phase }): ReactElement {
-  const [, setState] = overview.field.state.use()
+  const [, setState] = useControl(overview.field.state)
   return (
     <CardGrid min="narrow" narrow="scroll">
       {OVERVIEW_STATS.map((stat) => {
@@ -108,8 +109,8 @@ const PEAK = { light: BASALT.brand, dark: BASALT.brand }
 const AVERAGE = { light: BASALT.inkFaint, dark: BASALT.inkFaint }
 
 function TrendCard({ phase }: { phase: Phase }): ReactElement {
-  const [count] = overview.widget.issuesOverTime.count.use()
-  const [window] = overview.widget.issuesOverTime.window.use()
+  const [count] = useControl(overview.widget.issuesOverTime.count)
+  const [window] = useControl(overview.widget.issuesOverTime.window)
   const buckets = trendOf(count, window)
   return (
     <ChartCard
@@ -234,7 +235,7 @@ const OPEN = OVERVIEW_ISSUES.filter((i) => i.state !== 'closed').length
 const CLOSED = OVERVIEW_ISSUES.length - OPEN
 
 export function Overview(): ReactElement {
-  const [screen] = overview.field.screen.use()
+  const [screen] = useControl(overview.field.screen)
   const phase = phaseOf(screen)
   // The counts exist only once the data does: in loading and error a real query has none.
   const note =
