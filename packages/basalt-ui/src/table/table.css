@@ -689,11 +689,24 @@
       [data-slot='table-spark-reading'] {
       width: auto !important;
     }
+    /* a walking spark keeps the mark's width on a phone card: the reading takes a reserved line under it */
+    [data-slot='table-root'][data-phone='cards']:is(
+        [data-below='480'],
+        [data-below='700'],
+        [data-below='800'],
+        [data-below='always']
+      )
+      [data-phone-meta]
+      [data-slot='table-spark-total']:has([data-walks]) {
+      flex-direction: column;
+      align-items: stretch;
+      row-gap: calc(var(--basalt-space) * 1);
+    }
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
       [data-slot='table-spark-reading'][data-walks]:empty {
-      display: none;
+      min-height: 1lh;
     }
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='480'][data-phone='cards']
@@ -1117,7 +1130,7 @@
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
       [data-slot='table-spark-reading'][data-walks]:empty {
-      display: none;
+      min-height: 1lh;
     }
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='800'][data-phone='cards']
@@ -1542,7 +1555,7 @@
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
       [data-slot='table-spark-reading'][data-walks]:empty {
-      display: none;
+      min-height: 1lh;
     }
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='700'][data-phone='cards']
@@ -1952,7 +1965,7 @@
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
       [data-slot='table-spark-reading'][data-walks]:empty {
-      display: none;
+      min-height: 1lh;
     }
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='always'][data-phone='cards']

@@ -97,8 +97,9 @@ describe('table.css', () => {
   // line the stylelint preset is waived on (Issue 3658); the waiver lines are 471 of those bytes, which a minifier drops.
   // 9,437 with the numbered pages and the size label hidden under 480px (Issue 3745).
   // 10,123 with the phone card's whole name, one-line meta figures and a drawable mark on a meta line in
-  // each of the four card tiers (Issue 4029).
-  test('stays small: under 10,200 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(10_200)
+  // each of the four card tiers (Issue 4029); 10,285 with a walking spark's reading on its own reserved line under the
+  // mark, one rule for the four card tiers, so a hover never moves the mark (Issue 4062).
+  test('stays small: under 10,400 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(10_400)
   })
 })
