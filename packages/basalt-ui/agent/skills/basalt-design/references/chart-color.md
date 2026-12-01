@@ -5,7 +5,7 @@ Neutral by default, one accent, one status hue. Series colors come from the app'
 ## The accent
 
 - The accent marks the one series or mark class the question is about. A second series in the accent needs a second meaning named in a word on the surface (the legend or the card's context line, beyond `DESIGN.md`); otherwise it takes an ink step. One measure drawn at two grains (a heat ramp and its detail zone, a running total and its daily bars) counts as two classes.
-- The accent goes to the item that answers, chosen from the data so it follows whichever item that is. The rest of that series stays in ink: today's dot in the accent on an ink line.
+- The accent goes to the item that answers, chosen from the data so it follows whichever item that is. The rest of that series stays in ink. Today by itself is marked in ink.
 - A bar series puts the accent on its answering bars with `highlight: (d) => boolean`, inside the one series.
 - Two accent lines told apart by `dash` alone take a name at each end through `chartLabels`, or a legend entry.
 
