@@ -4,6 +4,9 @@
  * give the same counts. `facts.test.ts` pins the output that pipeline printed.
  *
  * A viewer string is JSX text, or a quoted or template string that holds a space or starts with a capital.
+ * What a viewer reads at rest is what counts: the read-aloud and empty-state strings of a mark or part
+ * (`sentence`, `ariaLabel`, `announce`, `info`, `cause`) are cut, as an `aria-*` attribute is. A menu item or a
+ * column label in an object still counts, so a rich page reads its output against the rest shot (references/copy.md).
  * `${…}` is a `#` placeholder, a `${UPPER_CASE}` a use of that constant, and a `const` string read in
  * two or more places a `=name` count. A string counts a word once.
  */
@@ -40,6 +43,44 @@ const CONCAT = /(["\x27])\s*\+\s*[A-Za-z_][\w.]*(\([^)]*\))?/g
 /** Stage 3 (sed): an attribute whose value is no viewer text. */
 const ATTRIBUTE =
   /(className|key|id|type|role|variant|size|tone|href|style|field|accessorKey|data-[a-z-]+|aria-[a-z]+)=("[^"]*"|\{[^}]*\})/g
+/**
+ * The strings read aloud or shown only in an empty state: a prop or property of one of these names,
+ * and the whole value it holds (a string, a template, an arrow function over several lines).
+ */
+const NOT_AT_REST = /\b(?:sentence|ariaLabel|announce|info|cause)\s*[:=]\s*/g
+
+/** The end of the expression that starts at `from`: the first `,` or closer at depth 0, outside strings. */
+function expressionEnd(text: string, from: number): number {
+  let depth = 0
+  for (let i = from; i < text.length; i++) {
+    const ch = text[i] ?? ''
+    if (ch === '"' || ch === "'" || ch === '\x60') {
+      for (i++; i < text.length && text[i] !== ch; i++) if (text[i] === '\\') i++
+    } else if ('([{'.includes(ch)) {
+      depth++
+    } else if (')]}'.includes(ch)) {
+      if (depth === 0) return i
+      depth--
+    } else if (ch === ',' && depth === 0) {
+      return i
+    }
+  }
+  return text.length
+}
+
+/** Cuts every not-at-rest value, keeping its newlines so the line stages see the same lines. */
+function withoutNotAtRest(text: string): string {
+  let out = ''
+  let at = 0
+  for (const match of text.matchAll(NOT_AT_REST)) {
+    if (match.index < at) continue
+    const end = expressionEnd(text, match.index + match[0].length)
+    out += text.slice(at, match.index) + text.slice(match.index, end).replace(/[^\n]/g, '')
+    at = end
+  }
+  return out + text.slice(at)
+}
+
 /** Stage 4 (perl -nle): a double, single or template string, or JSX text between `>` and `<`. */
 const VIEWER_TEXT =
   /"(?:[^"\\]|\\.)*"|(?<![A-Za-z])\x27(?:[^\x27\\]|\\.)*\x27|\x60[^\x60]*\x60|(?<![=-])>[^<>{}]{3,}</g
@@ -186,7 +227,7 @@ const byCount = (a: FactCount, b: FactCount): number => {
  */
 export function countFacts(files: readonly FactFile[]): FactCount[] {
   const source = files.flatMap((file) => viewerLines(file.text).map((line) => `${line}\n`)).join('')
-  const text = substituteConstants(source).split('\n').map(sedLine).join('\n')
+  const text = substituteConstants(withoutNotAtRest(source)).split('\n').map(sedLine).join('\n')
   const { words, phrases, constants } = tally(viewerItems(text))
   const facts: FactCount[] = [
     ...[...words]
