@@ -19,6 +19,10 @@ figure row.
 Context menu: a right click or a long press on a card with a `menu` or a target lists the `menu`,
 then Open for a card with `href` or `onClick`, Open in new tab and Copy link for one with `href`,
 and Copy value for the figure it shows.
+Type scale: three text sizes, 12 px (`text-xs`: the axis labels, a stale note, a footer label), 13 px
+(`text-sm`: the sub line and the unit) and 15 px (`text-md`: the title and a footer value), and one figure size,
+30 px (`text-display`; 18 px below `regular` for a long figure or a word). A spark's own labels are the chart's.
+`shot detect` holds a frame to three text sizes and two figure sizes (rubric Craft 2).
 
 ## Signature
 

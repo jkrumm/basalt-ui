@@ -21,6 +21,11 @@ a page draws through the seam take theirs from `legend`, a row between the figur
 is drawn in every phase, so loading does not move the box.
 Context menu: with a `menu`, a right click, a long press or Shift+F10 on the card lists it. Marks
 have no menu of their own.
+Type scale: three text sizes, 12 px (`text-xs`: the readout, the legend, the unit, a strip label, a footer
+label), 13 px (`text-sm`: the figure label, a tab, a phase line) and 15 px (`text-md`: the title and a footer
+value), and two figure sizes, 30 px (`text-display`: the figure; 18 px below `regular` for a long one) and 18 px
+(`text-lg`: a strip stat). Ticks and labels in the plot are the chart's own scale. `shot detect` holds a frame
+to three text sizes and two figure sizes (rubric Craft 2).
 
 ## Signature
 

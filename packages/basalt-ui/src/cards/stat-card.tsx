@@ -71,6 +71,10 @@ const bodyHeight = (hasSub: boolean, hasChart: boolean): string =>
  * Context menu: a right click or a long press on a card with a `menu` or a target lists the `menu`,
  * then Open for a card with `href` or `onClick`, Open in new tab and Copy link for one with `href`,
  * and Copy value for the figure it shows.
+ * Type scale: three text sizes, 12 px (`text-xs`: the axis labels, a stale note, a footer label), 13 px
+ * (`text-sm`: the sub line and the unit) and 15 px (`text-md`: the title and a footer value), and one figure size,
+ * 30 px (`text-display`; 18 px below `regular` for a long figure or a word). A spark's own labels are the chart's.
+ * `shot detect` holds a frame to three text sizes and two figure sizes (rubric Craft 2).
  *
  * @useWhen a page shows one headline figure with its change, verdict and trend as a card
  * @neverWhen the content is a list of rows (use a row list) or a chart with a legend (use a chart card)
@@ -181,6 +185,7 @@ export function StatCard(props: StatCardProps): ReactElement {
                 <>
                   <div data-slot="stat-figure" className="flex h-9 shrink-0 items-center gap-2">
                     <span
+                      data-basalt-figure=""
                       className={cn(
                         'truncate text-display font-semibold tabular-nums',
                         ((typeof value === 'string' && WORD.test(value)) ||

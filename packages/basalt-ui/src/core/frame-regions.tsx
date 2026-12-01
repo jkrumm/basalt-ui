@@ -290,6 +290,7 @@ export function FrameStripRow({
             )}
           >
             <span
+              data-basalt-figure=""
               className={cn(
                 'max-w-full shrink-0 truncate text-lg leading-7 font-semibold tabular-nums',
                 (!ready || stat.value === null) && 'text-muted-foreground',

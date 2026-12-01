@@ -414,6 +414,7 @@ function Figure({
   return (
     <div data-slot="stat-figure" aria-hidden={hidden} className={T_FIGURE}>
       <span
+        data-basalt-figure=""
         className={cn(
           'truncate text-lg font-semibold tabular-nums @regular:text-display',
           dash && 'text-muted-foreground',

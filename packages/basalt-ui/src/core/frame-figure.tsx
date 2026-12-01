@@ -117,6 +117,7 @@ export function FigureRow({
           ) : blank ? null : (
             <>
               <span
+                data-basalt-figure=""
                 className={cn(
                   'min-w-0 truncate text-display font-semibold tabular-nums',
                   (text?.length ?? 0) + (unit?.length ?? 0) > LONG_FIGURE && '@max-regular:text-lg',
