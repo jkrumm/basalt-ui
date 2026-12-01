@@ -66,6 +66,10 @@ export type FilterSpec<T, Scope extends FilterScope = FilterScope> = {
   as?: ControlForm<T>
   /** The step of a `date-stepper`. Default `day`. */
   unit?: 'day' | 'week' | 'month'
+  /** A `date-stepper`'s clock in epoch ms, for a page on a fixed time. Default: the live clock. */
+  now?: number
+  /** The IANA zone that decides a `date-stepper`'s today. Default: the app's `timeZone`. */
+  timeZone?: string
 }
 
 /**
@@ -74,7 +78,7 @@ export type FilterSpec<T, Scope extends FilterScope = FilterScope> = {
  */
 export type SpecOptions<T, V = T> = Pick<
   FilterSpec<T>,
-  'options' | 'clearable' | 'placeholder' | 'facets' | 'unit'
+  'options' | 'clearable' | 'placeholder' | 'facets' | 'unit' | 'now' | 'timeZone'
 > & { as?: ControlForm<V> }
 
 // ---- Homes and presentation ---------------------------------------------------------------
