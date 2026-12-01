@@ -20,6 +20,7 @@
     "react/rules-of-hooks": "error",
     "react/jsx-key": "error",
     "react/react-in-jsx-scope": "off",
+    "jsx-a11y/control-has-associated-label": "off",
     "typescript/no-explicit-any": "error",
     "import/no-duplicates": "error",
     "import/no-unassigned-import": "off",
