@@ -19,7 +19,7 @@ const SIGNED_IN: Account = {
 }
 
 const openMenu = async (): Promise<void> => {
-  fireEvent.click(screen.getByLabelText('Account menu'))
+  fireEvent.click(screen.getByRole('button', { name: /account menu/ }))
   await waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull())
 }
 
@@ -85,9 +85,9 @@ describe('signed-out row', () => {
 })
 
 describe('signed-in row', () => {
-  test('the row is the menu trigger named "Account menu"', () => {
+  test('the row is the menu trigger, named by its name and an sr-only "account menu"', () => {
     const { container } = mount(SIGNED_IN)
-    const trigger = screen.getByLabelText('Account menu')
+    const trigger = screen.getByRole('button', { name: /account menu/ })
     expect(trigger.contains(container.querySelector('[data-slot="shell-rail-avatar"]'))).toBe(true)
   })
 
@@ -151,6 +151,6 @@ describe('signed-in row', () => {
 
   test('a signed-in row without rows or sign-out still renders', () => {
     mount({ status: 'signed-in', name: 'Jo Doe' })
-    expect(screen.getByLabelText('Account menu')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /account menu/ })).toBeTruthy()
   })
 })
