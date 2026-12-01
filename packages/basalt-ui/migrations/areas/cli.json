@@ -109,10 +109,10 @@
       "since": "3.0.0",
       "kind": "manual",
       "from": "peer:@tanstack/react-hotkeys",
-      "to": "0.27.5",
+      "to": "0.29.1",
       "profiles": ["app"],
       "manual": true,
-      "note": "the peer pin was `0.27.4`; 0.x, so pinned exact: bump the app to the same version"
+      "note": "0.x, so pinned exact: bump the app to the same version"
     },
     {
       "id": "peer-oxlint-pin",
