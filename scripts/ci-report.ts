@@ -111,8 +111,17 @@ function logsUnder(dir: string): { name: string; text: string }[] {
 }
 
 /**
- * The commit a full run proved: a push run's head, and for a dispatch the sha its title names (`CI full run of <sha>`), because a
- * dispatch runs on the tip of its ref while it checks out the sha it was given.
+ * The runs whose green says the master head before a red run was whole. A red full run (the nightly, a dispatch) is held to the
+ * last green full run; a red push run, which proves the unit and layout suites and the matrices' core, to any green run of master.
+ */
+export function provesAsMuch(redEvent: string, greenEvent: string): boolean {
+  const full = ['schedule', 'workflow_dispatch']
+  return full.includes(greenEvent) || (!full.includes(redEvent) && greenEvent === 'push')
+}
+
+/**
+ * The commit a run proved: a push run's or the nightly's head, and for a dispatch the sha its title names (`CI full run of <sha>`),
+ * because a dispatch runs on the tip of its ref while it checks out the sha it was given.
  */
 export function fullRunHead(run: { event: string; headSha: string; displayTitle: string }): string {
   if (run.event !== 'workflow_dispatch') return run.headSha
@@ -149,7 +158,7 @@ if (import.meta.main) {
     if (line) first = { job: job.name, text: line }
   }
 
-  // the last green full run: master's push runs and dispatches, newest first, before this one
+  // the last green run that proves as much as this one: master's runs, newest first, before this one
   const runs = gh([
     'run',
     'list',
@@ -160,7 +169,8 @@ if (import.meta.main) {
     '--status',
     'success',
     '--limit',
-    '30',
+    // a day of master holds more than thirty push runs, and the green nightly behind a red one is further back
+    '100',
     '--json',
     'headSha,event,databaseId,displayTitle',
   ])
@@ -175,7 +185,7 @@ if (import.meta.main) {
       : []
   ).find(
     (run) =>
-      (run.event === 'push' || run.event === 'workflow_dispatch') &&
+      provesAsMuch(process.env['GITHUB_EVENT_NAME'] ?? 'push', run.event) &&
       String(run.databaseId) !== runId,
   )
   const green = greenRun ? { headSha: fullRunHead(greenRun) } : null

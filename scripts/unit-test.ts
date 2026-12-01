@@ -32,7 +32,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
-import { parallelism, peakBudgetMib, pickNext } from './unit-parallelism'
+import { longestFirst, parallelism, peakBudgetMib, pickNext } from './unit-parallelism'
 import { changedSince, parsePick, pathArgs, pickArgs, selectUnit } from './unit-select'
 import type { UnitPick } from './unit-select'
 
@@ -151,14 +151,18 @@ partition(
 
 // a narrowed run has its own memory: its green run must not clear what a whole-suite run remembers
 const MEMORY = `node_modules/.cache/unit-test-failed${mergeBase ? '-changed' : ''}${paths.length ? '-paths' : ''}.json`
+const weights = (
+  JSON.parse(readFileSync('scripts/ci-weights.json', 'utf8')) as { unit?: Record<string, number> }
+).unit
+const lanes = parallelism(process.env)
 const groups = failedFirst(
-  ordered,
+  lanes > 1 ? longestFirst(ordered, weights ?? {}) : ordered,
   parseFailedFiles(existsSync(MEMORY) ? readFileSync(MEMORY, 'utf8') : ''),
 )
 
 console.log(`unit-test: ${all.length} files in ${groups.length} bun test processes`)
 
-const width = Math.min(parallelism(process.env), groups.length)
+const width = Math.min(lanes, groups.length)
 const budgetMib = peakBudgetMib(process.env)
 console.log(
   `unit-test: ${width === 1 ? 'one process at a time' : `${width} processes at a time, their estimated cost under ${budgetMib} MiB`}`,

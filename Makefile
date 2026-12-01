@@ -26,19 +26,19 @@ bail = $(if $(shell command -v factory 2>/dev/null),--bail,)
 # `check-fast` is `check` without its browser suites (layout, quality matrix, Astro matrix) and with the unit tests
 # narrowed to the ones the branch reaches (scripts/unit-select.ts). A pull request's CI run runs those three suites on
 # what its head reaches (scripts/ci-plan.ts, over scripts/layout-select.ts and scripts/matrix-select.ts) next to the
-# same unit selection, `make merge-guard` refuses a head without that run green, and master's CI run runs everything,
-# for the newest head only. So a browser suite in `check-fast` would prove the same head a second time, in a slot of
+# same unit selection, `make merge-guard` refuses a head without that run green, master's CI run runs the whole unit
+# and layout suites for the newest head only, and the nightly run both whole matrices. So a browser suite in `check-fast` would prove the same head a second time, in a slot of
 # the mini. `CI_SPLIT=1` is CI's `gate` job: `make check CI_SPLIT=1` runs only the steps of `check` that no other CI job runs
 # (`ci-gate`), because the `checks`, `unit` and `layout` jobs run the rest. The step stays `make check`, the target
 # project.yaml `checks.full` names, so the one gate has one name; locally `check` is unchanged.
-check: ## Local CI gate: gen sync checks + build + pre + playground build + layout + coverage/doc-drift + pack-test (CI_SPLIT=1: only the steps no other CI job runs)
+check: ## Local CI gate: gen sync checks + build + pre + playground build + layout + matrices + coverage/doc-drift + pack-test (CI_SPLIT=1: only the steps no other CI job runs)
 ifeq ($(CI_SPLIT),1)
 	@$(MAKE) --no-print-directory ci-gate
 else
 	@$(MAKE) --no-print-directory check-pre browser-shell
 	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail)'
-	@$(MAKE) --no-print-directory quality-matrix
-	@$(MAKE) --no-print-directory astro-matrix-run
+	@$(MAKE) --no-print-directory quality-matrix QUALITY_MATRIX=sampled
+	@$(MAKE) --no-print-directory astro-matrix-run ASTRO_PARTS=all
 	@$(MAKE) --no-print-directory check-post
 endif
 
@@ -151,31 +151,33 @@ layout: browser-shell ## Run the layout regression suite (real CSS geometry, hea
 	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail)'
 
 # The layout files the branch's changes reach (scripts/layout-select.ts prints them and why, on stderr), plus the
-# harness self-test when any of them runs. No gate runs it: it is for a lead who writes a layout test or reproduces a
+# harness self-test when any of them runs. The files run as up to three shards side by side, packed by measured seconds
+# (scripts/ci-lanes.ts local, as CI's layout jobs do), each shard one browser and one build of each fixture. No gate runs it: it is for a lead who writes a layout test or reproduces a
 # red layout job of CI. No layout input changed: no slot is taken, nothing runs. A run that failed
 # leaves the files of its failed tests behind (scripts/failed-first.ts, node_modules/.cache), and the next run starts
 # with them: a fix is proven in seconds, and one that is not whole fails there, not at the end of the minutes it took to reach.
-LAYOUT_BUN = bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 $(bail)
 layout-fast: browser-shell ## Run only the layout files the branch's changes reach (BASE=<ref>, default origin/master)
 	@files="$$(bun scripts/layout-select.ts --base $(or $(BASE),origin/master))" || exit $$?; \
 	if [ -z "$$files" ]; then exit 0; fi; \
 	files="$$(bun scripts/failed-first.ts order layout-fast $$files)"; \
-	$(call slot,layout-fast) bun scripts/failed-first.ts run layout-fast -- sh -c '$(LAYOUT_BUN) '"$$(echo $$files)"' && bun run test:layout:harness $(bail)'
+	$(call slot,layout-fast) bun scripts/failed-first.ts run layout-fast -- sh -c 'bun scripts/ci-lanes.ts local $(bail) '"$$(echo $$files)"' && bun run test:layout:harness $(bail)'
 
 # The unit tests the branch's changes reach (scripts/unit-select.ts): bun's module graph through `bun test --changed`
 # plus the always-on set of tests that read files. A pull request's CI run runs the same selection; master's CI run and `make check` run the whole suite. Its slot is `unit-fast`, not
 # `unit`: its runs are shorter and smaller than the suite's, and the factory learns both by name. The files are picked
 # in front of the slot (`--pick`), on the lead's working tree, as `layout-fast` does, and the run takes the list: the step
 # may run on the step host (project.yaml `steps.unit-fast`), whose copy is a commit of that tree.
-# The scheduler's ceiling is 1792 MiB, not the step's 2048 MiB peak budget: the estimates it sums sit under the measured
-# RSS of parallel chunks, so the same budget is kept with ~12% headroom for that overshoot. On the mini no grant is set, so
-# the run is serial and the ceiling never applies: its peak is the largest single process. That was gen-ui.test.ts at
-# 2.3 GiB (2026-11-29: p90 2280 MiB), which parsed the real tree eight times; it parses it twice now and holds 1.2 GiB.
-# The largest process now is gen-llms.test.ts at 1.75 GiB.
+# On the mini three processes at once, longest first (scripts/unit-parallelism.ts `longestFirst`, scripts/ci-weights.json),
+# while their estimated peaks stay under 2816 MiB: three chunks, or gen-llms.test.ts (1.75 GiB, the largest process) beside
+# one. The whole suite took 178 s there against 606 s one at a time (2026-12-01). On a step host the budget stays 1792 MiB,
+# under the step's 2048 MiB peak, which runs the chunks one at a time: two at once on that host, at its lowest CPU
+# priority, pushed a test past its timeout.
 UNIT_FAST_PEAK_MIB = 1792
+UNIT_FAST_WIDTH = 3
+UNIT_FAST_WIDTH_PEAK_MIB = 2816
 test-fast: ## Run only the unit tests the branch's changes reach (BASE=<ref>, default origin/master)
 	@set -f; pick="$$(bun scripts/unit-test.ts --changed --base $(or $(BASE),origin/master) --pick)" || exit $$?; \
-	$(call slot,unit-fast) env UNIT_PEAK_MIB=$(UNIT_FAST_PEAK_MIB) bun scripts/unit-test.ts $$pick
+	$(call slot,unit-fast) env UNIT_PEAK_MIB=$(UNIT_FAST_PEAK_MIB) UNIT_WIDTH=$(UNIT_FAST_WIDTH) UNIT_WIDTH_PEAK_MIB=$(UNIT_FAST_WIDTH_PEAK_MIB) bun scripts/unit-test.ts $$pick
 
 build: ## Build the published package (dist-first tsup + declarations)
 	@cd packages/basalt-ui && bun run build
@@ -195,52 +197,73 @@ evidence: ## Measure bundle/screens/lighthouse/...: make evidence LABEL=<label> 
 	@$(if $(or $(if $(LANES),,x),$(EVIDENCE_LANES)),bun scripts/evidence/index.ts --label "$(LABEL)" $(if $(DIST),--dist "$(DIST)") $(if $(ROUTES),--routes "$(ROUTES)") $(if $(EVIDENCE_LANES),--lanes "$(EVIDENCE_LANES)"))
 	@$(if $(if $(LANES),$(findstring quality,$(LANES)),x),$(MAKE) --no-print-directory quality-matrix QUALITY_MATRIX=full)
 
-# The quality matrix (quality-contract section 4; packages/basalt-ui/tests/quality/matrix): every
-# playground route in real Chrome against the seeded offenders. QUALITY_MATRIX=sampled is what `make
-# check` runs (1800 light en + 390 dark pseudo-locale per route); `make evidence` runs `full` (x both
-# schemes) unless LANES excludes `quality`. Needs the built package and playground deps, like `check`.
-QUALITY_MATRIX ?= sampled
-# BASALT_MATRIX_SHARD=<i>/<n> runs one share of the cells (tests/quality/matrix/shard.ts; master's CI run runs the sampled matrix as four shards,
-# a pull request's the routes its changes reach as one job).
-# BASALT_MATRIX_ROUTES=<route,route> keeps only those routes' cells, before the shard divides them (tests/quality/matrix/routes.ts).
+# The quality matrix (quality-contract section 4; packages/basalt-ui/tests/quality/matrix): playground routes in real
+# Chrome against the seeded offenders. QUALITY_MATRIX picks the cells:
+#   reached  the default: what the branch's changes reach (scripts/matrix-select.ts), at most 60 cells; nothing reached
+#            runs nothing. A lead's run, and what a pull request's CI run runs.
+#   sampled  the core cells (core.ts) when BASALT_MATRIX_ROUTES is empty (a push to master, `make check`); with routes,
+#            their cells, and the core beside them under BASALT_MATRIX_CORE=1 (how CI hands on its selection). Naming
+#            BASALT_MATRIX_ROUTES alone picks this: that is how a red cell is reproduced.
+#   whole    every route at two cells and every page at two hover cells: the nightly run's, never a lead's.
+#   full     every route x both viewports x both schemes: `make evidence` runs it unless LANES excludes `quality`.
+# Needs the built package and playground deps, like `check`.
+QUALITY_MATRIX ?= $(if $(BASALT_MATRIX_ROUTES),sampled,reached)
+# BASALT_MATRIX_SHARD=<i>/<n> runs one share of the cells (tests/quality/matrix/shard.ts; the nightly runs the whole matrix as four shards).
+# BASALT_MATRIX_ROUTES=<route,route> names routes (tests/quality/matrix/routes.ts), applied before the shard divides.
 BASALT_MATRIX_SHARD ?=
 BASALT_MATRIX_ROUTES ?=
-# BASALT_MATRIX_CONCURRENCY=<n> runs n cells at once (CI: 3); unset, one at a time, which is what the mini's memory budget counts.
-# On the factory's step host (project.yaml `steps.quality-matrix`) the step sizes itself from its grant, as the unit suite
-# does: CI's 3 when it has 3 cores and 2560 MiB (measured there 2026-11-30: whole and sampled 85 min one at a time, 31 min
-# and a 2055 MiB peak at 3). The cells are the same either way.
-MATRIX_GRANT = c="$(BASALT_MATRIX_CONCURRENCY)"; if [ -z "$$c" ] && [ "$${FACTORY_STEP_CORES:-0}" -ge 3 ] && [ "$${FACTORY_STEP_MEM_MIB:-0}" -ge 2560 ]; then c=3; fi
-quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-matrix [QUALITY_MATRIX=sampled|full] [BASALT_MATRIX_SHARD=<i>/<n>]
-	@$(call slot,quality-matrix) sh -c '$(MATRIX_GRANT); BASALT_MATRIX=$(QUALITY_MATRIX) BASALT_MATRIX_SHARD=$(BASALT_MATRIX_SHARD) BASALT_MATRIX_ROUTES=$(BASALT_MATRIX_ROUTES) BASALT_MATRIX_CONCURRENCY=$$c bun --config=./packages/basalt-ui/tests/quality/matrix/bunfig.toml test --timeout 180000 $${c:+--max-concurrency=$$c} $(bail) packages/basalt-ui/tests/quality/matrix'
-
-# The sampled matrix is 426 cells (2026-11-22: 55 routes at two cells, 158 pages at two hover cells) and 4.8 s a cell under
-# host load (measured 2026-11-21: 318 cells in 1515 s), so over 30 minutes whole. Master's CI run runs it whole as four
-# shards, three cells at once, for the newest head only; a pull request's CI run runs the cells scripts/matrix-select.ts names for its head.
-# A lead never runs it whole: a red CI job is reproduced with BASALT_MATRIX_ROUTES=<the failing routes>.
+BASALT_MATRIX_CORE ?=
+# BASALT_MATRIX_CONCURRENCY=<n> runs n cells at once (CI: 3); unset, two on the mini, and CI's three on a step host whose
+# grant (FACTORY_STEP_CORES, FACTORY_STEP_MEM_MIB) holds them (2055 MiB peak at 3, 1430 MiB at 1). The cells are the same either way.
+MATRIX_GRANT = c="$(BASALT_MATRIX_CONCURRENCY)"; if [ -z "$$c" ]; then c=2; if [ "$${FACTORY_STEP_CORES:-0}" -ge 3 ] && [ "$${FACTORY_STEP_MEM_MIB:-0}" -ge 2560 ]; then c=3; fi; fi
+# The cells are picked in front of the slot, on the lead's working tree: the step host's copy is no checkout to diff.
+quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-matrix [QUALITY_MATRIX=reached|sampled|whole|full] [BASALT_MATRIX_ROUTES=<list>] [BASE=<ref>]
+	@run="$(QUALITY_MATRIX)"; pick="BASALT_MATRIX_ROUTES=$(BASALT_MATRIX_ROUTES) BASALT_MATRIX_CORE=$(BASALT_MATRIX_CORE)"; \
+	if [ "$$run" = reached ]; then run=sampled; pick="$$(bun scripts/matrix-select.ts --base $(or $(BASE),origin/master))" || exit $$?; fi; \
+	if [ "$$pick" = skip ]; then exit 0; fi; \
+	$(call slot,quality-matrix) env $$pick BASALT_MATRIX=$$run BASALT_MATRIX_SHARD=$(BASALT_MATRIX_SHARD) sh -c '$(MATRIX_GRANT); BASALT_MATRIX_CONCURRENCY=$$c bun --config=./packages/basalt-ui/tests/quality/matrix/bunfig.toml test --timeout 180000 --max-concurrency=$$c $(bail) packages/basalt-ui/tests/quality/matrix'
 
 # The Astro matrix (docs/validation.md § Astro matrix): apps/playground-astro renders every part in every render mode
 # on the built package; scripts/measure.ts measures each page in the headless shell and scripts/matrix.ts judges the run
 # against docs/v3/verdicts/astro-matrix.json, which holds verdicts and byte budgets, never a measured size: a part that
 # was static-clean and is not, a page past its budget or a page without an island that loads a script fails. The whole
-# measured run is apps/playground-astro/.astro-matrix/matrix.md (CI keeps it as an artifact). Both builds run first; the
+# measured run is apps/playground-astro/.astro-matrix/matrix.md (CI keeps it as an artifact). ASTRO_PARTS picks the parts:
+#   unset     what the branch's changes reach (scripts/matrix-select.ts --astro); nothing reached runs nothing
+#   <id,id>   those parts and their families' pages, judged alone (UPDATE=1 rewrites only their lines)
+#   none      no part: only the site pages (with ASTRO_SITE=1)
+#   all       every part and the site pages: `make check` and the nightly run
+# The playground is built once, for the parts. The site (a second Astro build, then site-pages.ts) is built when every
+# part runs or ASTRO_SITE=1, which the selection sets when the site's own files changed. The builds run first; the
 # measure, the check and the site pages share one slot, because the check reads what the measure wrote and the step
 # host (project.yaml `steps.astro-matrix`) sends no file back: a green run there leaves no .astro-matrix here (a red one
 # runs again on the mini and leaves it). UPDATE=1 writes the committed record, so it stays on the mini. UPDATE=1 records new parts
 # and flipped verdicts and raises every budget the run exceeds, which needs REASON="<why>"; a size inside its budget
 # never rewrites the record.
 # `astro-matrix` builds the package first; `check` has built it already and runs `astro-matrix-run`.
-astro-matrix: browser-shell ## Astro playground: build, measure every part per render mode, check the budgets in docs/v3/verdicts/astro-matrix.json (UPDATE=1 REASON="<why>" raises them)
+astro-matrix: browser-shell ## Astro playground: build, measure the parts the branch reaches (ASTRO_PARTS=all|<id,id>), check the budgets in docs/v3/verdicts/astro-matrix.json (UPDATE=1 REASON="<why>" raises them)
 	@cd packages/basalt-ui && bun run build
 	@$(MAKE) --no-print-directory astro-matrix-run
 
-# ASTRO_PARTS=<id,id> measures only those parts and their families' pages; the check then judges those alone, and
-# UPDATE=1 on it rewrites only their lines.
 ASTRO_PARTS ?=
+ASTRO_SITE ?=
 REASON ?=
 astro-matrix-run:
-	@bun --filter @basalt-ui/playground-astro build
-	@bun --filter @basalt-ui/playground-astro build:site
-	@$(if $(filter 1,$(UPDATE)),FACTORY_SLOT_REMOTE=0 MATRIX_REASON="$(REASON)") $(call slot,astro-matrix) sh -c 'bun apps/playground-astro/scripts/measure.ts $(if $(ASTRO_PARTS),--parts $(ASTRO_PARTS)) && bun apps/playground-astro/scripts/matrix.ts $(if $(filter 1,$(UPDATE)),--update $(if $(REASON),--reason "$$MATRIX_REASON")) && bun apps/playground-astro/scripts/site-pages.ts'
+	@pick="ASTRO_PARTS=$(ASTRO_PARTS) ASTRO_SITE=$(ASTRO_SITE)"; \
+	if [ -z "$(ASTRO_PARTS)" ]; then pick="$$(bun scripts/matrix-select.ts --astro --base $(or $(BASE),origin/master))" || exit $$?; fi; \
+	if [ "$$pick" = skip ]; then exit 0; fi; \
+	eval "$$pick"; \
+	measure=1; parts=""; site="$$ASTRO_SITE"; steps=""; \
+	case "$$ASTRO_PARTS" in all) site=1 ;; none) measure="" ;; *) parts="--parts $$ASTRO_PARTS" ;; esac; \
+	if [ -n "$$measure" ]; then \
+		bun --filter @basalt-ui/playground-astro build || exit $$?; \
+		steps="bun apps/playground-astro/scripts/measure.ts $$parts && bun apps/playground-astro/scripts/matrix.ts $(if $(filter 1,$(UPDATE)),--update $(if $(REASON),--reason \"\$$MATRIX_REASON\"))"; \
+	fi; \
+	if [ "$$site" = 1 ]; then \
+		bun --filter @basalt-ui/playground-astro build:site || exit $$?; \
+		steps="$${steps:+$$steps && }bun apps/playground-astro/scripts/site-pages.ts"; \
+	fi; \
+	if [ -z "$$steps" ]; then exit 0; fi; \
+	$(if $(filter 1,$(UPDATE)),FACTORY_SLOT_REMOTE=0 MATRIX_REASON="$(REASON)") $(call slot,astro-matrix) sh -c "$$steps"
 
 # Design-parity board (scripts/evidence/compare.ts): crops each mapped playground pattern beside the local
 # Keel reference (.design-parity/keel/) into .design-parity/<LABEL>/ unless OUT is given. Images and board.html

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
-import { fileSeconds, parseLanes } from './ci-lanes'
+import { appsToBuild, fileSeconds, laneCount, localLanes, parseLanes } from './ci-lanes'
 import { parseLayoutJobLog } from './ci-plan'
 
 describe('parseLanes', () => {
@@ -13,6 +13,47 @@ describe('parseLanes', () => {
   it('refuses no shard, and a shard without a file: bun test with no path runs the whole repo', () => {
     expect(() => parseLanes(undefined)).toThrow('names no shard')
     expect(() => parseLanes('[{"n":2,"files":[]}]')).toThrow('shard 2 names no file')
+  })
+})
+
+describe('laneCount', () => {
+  it("is CI's three, or what a step host's grant holds, or what LAYOUT_LANES asks", () => {
+    expect(laneCount({})).toBe(3)
+    expect(laneCount({ FACTORY_STEP_CORES: '8', FACTORY_STEP_MEM_MIB: '16384' })).toBe(3)
+    expect(laneCount({ FACTORY_STEP_CORES: '2', FACTORY_STEP_MEM_MIB: '16384' })).toBe(2)
+    expect(laneCount({ FACTORY_STEP_CORES: '8', FACTORY_STEP_MEM_MIB: '1500' })).toBe(1)
+    expect(laneCount({ LAYOUT_LANES: '1', FACTORY_STEP_CORES: '8' })).toBe(1)
+  })
+})
+
+describe('localLanes', () => {
+  const files = ['./d', './a', './b', './c']
+  const weights = { a: 60, b: 30, c: 30, d: 1 }
+
+  it('packs by weight and keeps each shard in the order given, so an earlier failure stays first', () => {
+    const lanes = localLanes(files, weights, 2)
+    expect(lanes.flatMap((lane) => lane.files).toSorted()).toEqual(files.toSorted())
+    for (const lane of lanes)
+      expect(lane.files).toEqual(files.filter((file) => lane.files.includes(file)))
+    expect(lanes).toHaveLength(2)
+  })
+
+  it('starts no shard for less than twenty seconds of tests', () => {
+    expect(localLanes(['./b', './c'], { b: 12, c: 12 }, 3)).toHaveLength(1)
+    expect(localLanes(['./a'], weights, 3)).toHaveLength(1)
+  })
+})
+
+describe('appsToBuild', () => {
+  const none = () => false
+
+  it('names the apps a file serves and nobody built', () => {
+    expect(appsToBuild(["import { servePlayground } from './playground-dist'"], none)).toEqual([
+      'playground',
+    ])
+    expect(appsToBuild(["join(ROOT, 'apps/expression/dist')"], none)).toEqual(['expression'])
+    expect(appsToBuild(["join(ROOT, 'apps/expression/dist')"], () => true)).toEqual([])
+    expect(appsToBuild(["import { initLayoutSuite } from './harness'"], none)).toEqual([])
   })
 })
 

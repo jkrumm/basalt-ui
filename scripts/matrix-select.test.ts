@@ -7,13 +7,16 @@ import {
 import {
   CAP_CELLS,
   SMOKE_PARTS,
-  SMOKE_ROUTES,
   astroModel,
+  makeVariables,
+  qualityCells,
   qualityModel,
   selectAstro,
   selectMatrix,
 } from './matrix-select'
 import type { PageModel, Selection } from './matrix-select'
+
+import { CORE } from '../packages/basalt-ui/tests/quality/matrix/core'
 
 const ROOT = new URL('..', import.meta.url).pathname
 const quality = qualityModel(ROOT)
@@ -32,6 +35,10 @@ const run = (
   })
 
 const pagesOf = (sel: Selection): string[] => (sel.mode === 'pages' ? sel.pages : [])
+/** The selection of a change that cannot be placed on pages: the core cells and no page beside them. */
+const coreOnly = (sel: Selection): void => {
+  expect(sel).toMatchObject({ mode: 'pages', core: true, pages: [], cost: CORE.length })
+}
 /** The routes whose render imports `file`, read from the model the selection reads. */
 const rendering = (file: string): string[] =>
   [...quality.pages].filter(([, files]) => files.has(file)).map(([route]) => route)
@@ -48,17 +55,21 @@ describe('the graph of the real tree', () => {
     )
   })
 
-  test('its cells are the sampled matrix: two per route of routes.ts, two per page of the hover guard', () => {
-    const pages = new Set([...routePaths(), EXPRESSION_INDEX, ...scenarioPaths()])
+  test('its cells are the whole matrix: two per route of routes.ts, two per page of the hover guard', () => {
+    const routes = new Set([...routePaths(), EXPRESSION_INDEX])
+    const pages = new Set([...routes, ...scenarioPaths()])
     const cells = [...quality.pages.keys()].reduce((sum, page) => sum + quality.cost(page), 0)
-    expect(cells).toBe(2 * (routePaths().length + 1) + 2 * pages.size)
+    expect(cells).toBe(2 * routes.size + 2 * pages.size)
   })
 
-  test('the smoke sets name real pages, one per family', () => {
-    for (const route of SMOKE_ROUTES) expect(quality.pages.has(route)).toBe(true)
-    expect(SMOKE_ROUTES.reduce((sum, route) => sum + quality.cost(route), 0)).toBeLessThanOrEqual(
-      CAP_CELLS,
-    )
+  test('a core cell of a named page is counted once', () => {
+    const own = quality.cost('/table')
+    const ofTable = CORE.filter((cell) => cell.route === '/table').length
+    expect(qualityCells(true, new Set(['/table']), quality.cost)).toBe(CORE.length - ofTable + own)
+    expect(qualityCells(false, new Set(['/table']), quality.cost)).toBe(own)
+  })
+
+  test('the Astro smoke set names real parts, one per family', () => {
     for (const part of SMOKE_PARTS) expect(astro.pages.has(part)).toBe(true)
     expect(
       new Set(
@@ -88,7 +99,7 @@ describe('selectMatrix', () => {
     ['table.css', 'packages/basalt-ui/src/table/table.css'],
     ['the lockfile', 'bun.lock'],
     ['a deleted file', 'gone'],
-  ])('%s runs the smoke set', (_, file) => {
+  ])('%s runs the core', (_, file) => {
     const changed = file === 'gone' ? 'packages/basalt-ui/src/ui/gone.tsx' : file
     const sel = selectMatrix({
       changed: [changed],
@@ -97,25 +108,25 @@ describe('selectMatrix', () => {
       added: () => false,
       diffOf: () => '',
     })
-    expect(pagesOf(sel)).toEqual([...SMOKE_ROUTES])
+    coreOnly(sel)
   })
 
   test.each([
     'packages/basalt-ui/tests/quality/matrix/known.ts',
     'packages/basalt-ui/tests/support/test-browser.ts',
     'packages/basalt-ui/src/testing/quality.ts',
-  ])('the harness runs everything: %s', (file) => {
-    expect(run(['packages/basalt-ui/src/ui/radio-group.tsx', file]).mode).toBe('all')
+  ])("the matrix's own code runs the core, never the whole matrix: %s", (file) => {
+    const sel = run(['packages/basalt-ui/src/ui/date-picker.tsx', file])
+    expect(sel).toMatchObject({ mode: 'pages', core: true })
+    expect(sel.mode === 'pages' && sel.cost).toBeLessThanOrEqual(CAP_CELLS)
   })
 
-  test('a source module the harness imports, no page imports, runs the smoke set', () => {
+  test('a source module the harness imports, no page imports, runs the core', () => {
     // the pre-paint script: the document runs it in every cell, no route's render imports it
     const file = 'packages/basalt-ui/src/css/theme-script.ts'
     expect(quality.harness.has(file)).toBe(true)
     expect(rendering(file)).toEqual([])
-    const sel = run([file])
-    expect(sel.mode).toBe('pages')
-    expect(pagesOf(sel)).toEqual([...SMOKE_ROUTES])
+    coreOnly(run([file]))
   })
 
   test('a scenario runs its own route', () => {
@@ -132,15 +143,14 @@ describe('selectMatrix', () => {
     expect(pagesOf(sel).every((route) => route.startsWith('/scenarios/expr-'))).toBe(true)
   })
 
-  test('a module of the expression shell runs the smoke set, which carries the expression index', () => {
-    expect(pagesOf(run(['apps/expression/src/routes/__root.tsx']))).toEqual([...SMOKE_ROUTES])
-    expect(SMOKE_ROUTES).toContain(EXPRESSION_INDEX)
+  test('a module of the expression shell runs the core, which carries the expression index', () => {
+    coreOnly(run(['apps/expression/src/routes/__root.tsx']))
+    expect(CORE.map((cell) => cell.route)).toContain(EXPRESSION_INDEX)
   })
 
-  test('a shell change runs the smoke set, which carries the top layout page', () => {
-    const file = 'packages/basalt-ui/src/shell/parts/top-nav.tsx'
-    expect(pagesOf(run([file]))).toEqual([...SMOKE_ROUTES])
-    expect(pagesOf(run([file]))).toContain('/kit/top-layout')
+  test('a shell change runs the core, which carries the top layout page', () => {
+    coreOnly(run(['packages/basalt-ui/src/shell/parts/top-nav.tsx']))
+    expect(CORE.map((cell) => cell.route)).toContain('/kit/top-layout')
   })
 
   test('the playground keeps no expression scenario to run', () => {
@@ -170,13 +180,13 @@ describe('selectMatrix', () => {
     expect(pagesOf(sel)).toEqual(['/scenarios/expr-n87', '/scenarios/expr-n88'])
   })
 
-  test('a changed line in the registry reaches every scenario: the smoke set', () => {
+  test('a changed line in the registry reaches every scenario: the core', () => {
     const sel = run(['apps/expression/src/scenarios/registry.tsx'], {
       diffs: {
         'apps/expression/src/scenarios/registry.tsx': "-  'expr-c10': a,\n+  'expr-c10': b,\n",
       },
     })
-    expect(pagesOf(sel)).toEqual([...SMOKE_ROUTES])
+    coreOnly(sel)
   })
 
   test('a deleted test runs nothing', () => {
@@ -197,14 +207,14 @@ describe('selectMatrix', () => {
     ).toBe('skip')
   })
 
-  test('a file the graph cannot read runs the smoke set', () => {
-    expect(pagesOf(run(['apps/playground/public/icon.png']))).toEqual([...SMOKE_ROUTES])
+  test('a file the graph cannot read runs the core', () => {
+    coreOnly(run(['apps/playground/public/icon.png']))
   })
 })
 
 describe('a new route', () => {
   const page = 'apps/playground/src/routes/kit/day-matrix.tsx'
-  /** a package module most pages reach, so the change is the smoke set alone */
+  /** a package module most pages reach, so the change is the core alone */
   const core = 'packages/basalt-ui/src/table/use-data-table.ts'
   const pick = (added: boolean): string[] =>
     pagesOf(
@@ -217,9 +227,9 @@ describe('a new route', () => {
       }),
     )
 
-  test('runs beside the smoke set of a change that reaches most pages', () => {
+  test('runs beside the core of a change that reaches most pages', () => {
     expect(rendering(core).length).toBeGreaterThan(quality.pages.size / 2)
-    expect(pick(true)).toEqual([...SMOKE_ROUTES, '/kit/day-matrix'].toSorted())
+    expect(pick(true)).toEqual(['/kit/day-matrix'])
   })
 
   test('a `-` helper or a non-.tsx file under routes is no route', () => {
@@ -237,11 +247,11 @@ describe('a new route', () => {
       added: (file) => files.includes(file),
       diffOf: () => '',
     })
-    expect(pagesOf(sel)).toEqual([...SMOKE_ROUTES])
+    coreOnly(sel)
   })
 
-  test('an edited route in the same change stays under the smoke set', () => {
-    expect(pick(false)).toEqual([...SMOKE_ROUTES])
+  test('an edited route in the same change stays under the core', () => {
+    expect(pick(false)).toEqual([])
   })
 })
 
@@ -259,25 +269,26 @@ describe('the cap', () => {
     harness: new Set(),
     cost: () => 4,
   })
-  const smoke = (m: PageModel, changed: string[]) =>
+  const pickOf = (m: PageModel, changed: string[]) =>
     selectMatrix({ changed, model: m, exists: () => true, added: () => false, diffOf: () => '' })
 
-  test('a reach under the cap runs whole', () => {
-    expect(pagesOf(smoke(model(12), ['apps/playground/src/a.ts']))).toHaveLength(12)
+  test('a reach under the cap runs whole, without the core', () => {
+    const sel = pickOf(model(12), ['apps/playground/src/a.ts'])
+    expect(sel).toMatchObject({ core: false, cost: 48 })
+    expect(pagesOf(sel)).toHaveLength(12)
   })
 
-  test('a reach over the cap runs the smoke set and an even sample, within the cap', () => {
-    const sel = smoke(model(18), ['apps/playground/src/a.ts'])
-    expect(sel.mode).toBe('pages')
+  test('a reach over the cap runs the core and an even sample, within the cap', () => {
+    const sel = pickOf(model(18), ['apps/playground/src/a.ts'])
+    expect(sel).toMatchObject({ mode: 'pages', core: true })
     if (sel.mode !== 'pages') return
     expect(sel.cost).toBeLessThanOrEqual(CAP_CELLS)
-    for (const route of SMOKE_ROUTES) expect(sel.pages).toContain(route)
-    expect(sel.pages.filter((p) => p.startsWith('/p')).length).toBeGreaterThan(0)
+    expect(sel.pages.length).toBeGreaterThan(0)
   })
 
-  test('a reach of most pages, or a shared module, runs the smoke set alone', () => {
-    expect(pagesOf(smoke(model(30), ['apps/playground/src/a.ts']))).toEqual([...SMOKE_ROUTES])
-    expect(pagesOf(smoke(model(0), ['apps/playground/src/shell.ts']))).toEqual([...SMOKE_ROUTES])
+  test('a reach of most pages, or a shared module, runs the core alone', () => {
+    coreOnly(pickOf(model(30), ['apps/playground/src/a.ts']))
+    coreOnly(pickOf(model(0), ['apps/playground/src/shell.ts']))
   })
 })
 
@@ -334,6 +345,21 @@ describe('selectAstro', () => {
     )
   })
 
+  test('the site pages are checked when the site changed, with or without a reached part', () => {
+    expect(runAstro(['apps/playground-astro/site/pages/index.astro'])).toMatchObject({
+      mode: 'pages',
+      pages: [],
+      site: true,
+    })
+    const both = runAstro([
+      'apps/playground-astro/scripts/site-pages.ts',
+      'packages/basalt-ui/src/ui/radio-group.tsx',
+    ])
+    expect(both).toMatchObject({ site: true })
+    expect(pagesOf(both)).toContain('radio-group')
+    expect(runAstro(['packages/basalt-ui/src/ui/radio-group.tsx'])).not.toHaveProperty('site')
+  })
+
   test("the package's tests, docs and gates run nothing", () => {
     expect(
       runAstro([
@@ -343,5 +369,29 @@ describe('selectAstro', () => {
         'packages/basalt-ui/configs/oxlint-app.json',
       ]).mode,
     ).toBe('skip')
+  })
+})
+
+describe('makeVariables', () => {
+  const pages = { mode: 'pages', cost: 0, reasons: [] } as const
+
+  test('hands the Makefile the cells of the quality matrix', () => {
+    expect(makeVariables({ ...pages, core: true, pages: [] }, false)).toBe(
+      'BASALT_MATRIX_CORE=1 BASALT_MATRIX_ROUTES=',
+    )
+    expect(makeVariables({ ...pages, core: false, pages: ['/a', '/peek/12'] }, false)).toBe(
+      'BASALT_MATRIX_CORE=0 BASALT_MATRIX_ROUTES=/a,/peek/12',
+    )
+    expect(makeVariables({ mode: 'skip', reasons: [] }, false)).toBe('skip')
+  })
+
+  test('and the Astro parts, `none` where only the site is checked', () => {
+    expect(makeVariables({ ...pages, core: false, pages: [], site: true }, true)).toBe(
+      'ASTRO_PARTS=none ASTRO_SITE=1',
+    )
+    expect(makeVariables({ ...pages, core: false, pages: ['badge'] }, true)).toBe(
+      'ASTRO_PARTS=badge ASTRO_SITE=0',
+    )
+    expect(makeVariables({ mode: 'all', reasons: [] }, true)).toBe('ASTRO_PARTS=all ASTRO_SITE=1')
   })
 })

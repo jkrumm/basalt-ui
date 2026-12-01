@@ -800,7 +800,7 @@ if (import.meta.main) {
     console.log(`astro-matrix: the measured run is ${runMd}`)
     if (failures.length) process.exit(1)
     console.log(
-      `astro-matrix: ${fresh.parts.length}${partial ? ` of ${recorded.parts.length}` : ''} parts inside their budgets, no regression${partial ? "; master's CI checks every part" : ''}`,
+      `astro-matrix: ${fresh.parts.length}${partial ? ` of ${recorded.parts.length}` : ''} parts inside their budgets, no regression${partial ? '; the nightly run checks every part' : ''}`,
     )
   }
 }
