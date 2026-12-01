@@ -32,7 +32,8 @@ export const MAX_PROSE_LINES = 15
 // 39: window-key, the `windowKey` export turned into the code an app copies (no consumer imported it).
 // 44: reach-guidance, six wiring recipes an agent otherwise guesses: a cursor table, an optimistic
 // list with undo, a loader with Suspense, card regions, dashboard cells and an app's own real-time client.
-export const MAX_RECIPES = 44
+// 45: localise-app (reach-i18n-labels), the catalogue an app binds itself: basalt binds none.
+export const MAX_RECIPES = 45
 const REGION_START = /^\s*\/\/ #region recipe:([\w-]+)\s*$/
 const ANY_REGION_START = /^\s*\/\/ #region\b/
 const REGION_END = /^\s*\/\/ #endregion\b/
