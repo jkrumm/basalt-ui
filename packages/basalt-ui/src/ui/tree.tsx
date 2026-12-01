@@ -74,7 +74,7 @@ const INDENT = 12
 export const treeVariants = cva('flex h-full min-h-0 min-w-0 flex-col')
 
 const ROW = cva(
-  'group/row relative flex w-full min-w-0 cursor-default items-center gap-1.5 rounded-ctrl pe-1 text-sm text-foreground outline-none select-none hover:bg-accent focus-visible:focus-ring data-selected:bg-selected data-active:font-medium data-hidden:opacity-50 data-drop:bg-selected data-drop:ring-1 data-drop:ring-brand data-dragging:opacity-40',
+  'group/row relative flex w-full min-w-0 cursor-default items-center gap-1.5 rounded-ctrl pe-1 text-sm text-foreground outline-none select-none hover:bg-accent focus-ring focus-visible:-outline-offset-2 data-selected:bg-selected data-active:font-medium data-hidden:opacity-50 data-drop:bg-selected data-drop:ring-1 data-drop:ring-brand data-dragging:opacity-40',
   { variants: { compact: { true: 'h-6', false: 'h-ctl' } }, defaultVariants: { compact: false } },
 )
 
@@ -1294,7 +1294,7 @@ function RowMenu({
               variant="ghost"
               aria-label={t('tree.actions', name)}
               tabIndex={-1}
-              className="size-5 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-selected/row:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
+              className="size-6 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-selected/row:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
             />
           }
         >
@@ -1492,7 +1492,7 @@ function TreeHeader<T>({
                 shape="icon"
                 variant="ghost"
                 aria-label={t('tree.sort')}
-                className="size-6"
+                className="size-6 focus-visible:-outline-offset-2"
               />
             }
           >
@@ -1585,7 +1585,7 @@ function HeaderButton({
       aria-label={label}
       aria-pressed={pressed}
       onClick={onClick}
-      className="size-6"
+      className="size-6 focus-visible:-outline-offset-2"
     >
       <svg
         viewBox="0 0 16 16"
