@@ -77,17 +77,15 @@ const store = defineControls({
     open: field.string(''),
   },
   widgets: {
-    search: {
+    toolbar: {
       q: field.string(''),
-      team: TEAM_FIELD,
-    },
-    measure: {
       objective: field
         .enum(['own', '99', '99.5', '99.9'], 'own')
         .labels({ own: 'Own objective', '99': 'At 99%', '99.5': 'At 99.5%', '99.9': 'At 99.9%' }),
       window: field
         .enum(['own', '7d', '28d', '30d'], 'own')
         .labels({ own: 'Own', '7d': '7D', '28d': '28D', '30d': '30D' }),
+      team: TEAM_FIELD,
     },
   },
 })
@@ -180,23 +178,20 @@ function lollipop(percent: (v: number) => string): Series<SloReading>[] {
 function ReliabilityIndex(): ReactElement {
   const query = shotState(useQuery(slosQuery))
   const f = useFormat()
-  const [q] = useControl(store.widget.search.q)
-  const [objective] = useControl(store.widget.measure.objective)
-  const [window] = useControl(store.widget.measure.window)
-  const [team] = useControl(store.widget.search.team)
+  const { q: search, objective: measure, window: span, team: group } = store.widget.toolbar
+  const [q] = useControl(search)
+  const [objective] = useControl(measure)
+  const [window] = useControl(span)
+  const [team] = useControl(group)
   const [state] = useControl(store.field.state)
   const [, setOpen] = useControl(store.field.open)
   const toolbar = filterSlot([
-    spec(store.widget.search.q, 'Search SLOs', { as: 'search' }),
-    spec(store.widget.measure.objective, 'Measure at'),
-    spec(store.widget.measure.window, 'Window', { as: 'segmented' }),
-    spec(store.widget.search.team, 'Team'),
+    spec(search, 'Search SLOs', { as: 'search' }),
+    spec(measure, 'Measure at'),
+    spec(span, 'Window', { as: 'segmented' }),
+    spec(group, 'Team'),
   ])
-  const overrides = store.useOverrides()
-  const reset = (): void => {
-    overrides.clearAll()
-    store.field.state.clear()
-  }
+  const reset = store.useReset({ only: [search, measure, span, group, store.field.state] })
   const percent = (v: number): string =>
     f.percent(v, { signDisplay: 'exceptZero', maximumFractionDigits: 0 })
   const target = (v: number): string => f.percent(v, { maximumFractionDigits: 2 })
