@@ -257,6 +257,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
                       id={item.id}
                       column={col.id}
                       index={index}
+                      last={index === cards.length - 1}
                       scope={scope}
                       drag={drag}
                       droppable={col.disabled !== true}
@@ -396,6 +397,7 @@ function BoardItem<C extends string>({
   id,
   column,
   index,
+  last,
   scope,
   drag,
   droppable,
@@ -404,6 +406,7 @@ function BoardItem<C extends string>({
   id: string
   column: C
   index: number
+  last: boolean
   scope: string
   drag: DragLike | undefined
   droppable: boolean
@@ -429,7 +432,11 @@ function BoardItem<C extends string>({
       data-slot="board-item"
       data-index={index}
       data-edge={edge ?? undefined}
-      className="relative data-edge:before:pointer-events-none data-edge:before:absolute data-edge:before:inset-x-0 data-edge:before:h-0.5 data-edge:before:rounded-full data-edge:before:bg-brand data-[edge=after]:before:-bottom-1.5 data-[edge=before]:before:-top-1.5"
+      className={cn(
+        'relative data-edge:before:pointer-events-none data-edge:before:absolute data-edge:before:inset-x-0 data-edge:before:h-0.5 data-edge:before:rounded-full data-edge:before:bg-brand data-[edge=after]:before:-bottom-1.5 data-[edge=before]:before:-top-1.5',
+        // The gap below a card (gap-2.5, GAP) is its hit area; the last card has none, as SortableList's last row has none.
+        !last && 'after:absolute after:inset-x-0 after:top-full after:h-2.5',
+      )}
     >
       {children}
     </div>
