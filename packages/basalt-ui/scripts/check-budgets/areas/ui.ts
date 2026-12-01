@@ -56,7 +56,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   'control-group': 6000, // 5672 B
   'copy-button': 12000, // 10982 B, the message catalog for its name
   'date-picker': 100800, // 100658 B: the format door's `digits`, `signed` and `list` (Issue 3946); 100539 B with the dirty-form guard (Issue 3745); 98300 B with the sheet's typed header actions drawn by Button (Issue 3754); 98116 B with the Issue 3734 sign-out registry; 98100 B with the record drawer and the one-motion sheet (Issue 3297); 69556 B; 97325 B with the sheet chunk (Issue 3207)
-  dialog: 33500, // 33359 B with the dirty-form guard (Issue 3745); 30378 B; 32119 B with the sheet chunk (Issue 3207)
+  dialog: 33550, // 33509 B (Issue 4029); before: 33359 B with the dirty-form guard (Issue 3745); 30378 B; 32119 B with the sheet chunk (Issue 3207)
   field: 15000, // 13972 B
   input: 10000, // 9326 B
   kbd: 5500, // 5000 B
@@ -66,7 +66,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   num: 7000, // 6236 B
   'number-field': 18000, // 16912 B
   'password-input': 14000, // 12984 B, the message catalog for the reveal button's name
-  popover: 76100, // 75956 B with the dirty-form guard (Issue 3745); 73700 B with the sheet's typed header actions drawn by Button (Issue 3754); 73000 B with the record drawer and the one-motion sheet (Issue 3297); 44567 B; 72062 B with the sheet chunk (Issue 3207)
+  popover: 76150, // 76110 B (Issue 4029); before: 75956 B with the dirty-form guard (Issue 3745); 73700 B with the sheet's typed header actions drawn by Button (Issue 3754); 73000 B with the record drawer and the one-motion sheet (Issue 3297); 44567 B; 72062 B with the sheet chunk (Issue 3207)
   progress: 10500, // 9676 B
   'radio-group': 18500, // 17153 B
   resizable: 23500, // 22370 B, react-resizable-panels bundled
@@ -236,6 +236,13 @@ export const raises: Raises = {
   ],
   'ui-prim-popover': [
     {
+      from: 76100,
+      to: 76150,
+      consumer:
+        'plan row reach-fix-cells (Issue 4029): `Format.duration` takes `compact` (`3m 49s`) for a column or a walked reading, and the formatter is in every primitive that prints a number',
+      repo: 'basalt-ui',
+    },
+    {
       from: 73700,
       to: 76100,
       consumer:
@@ -302,6 +309,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-dialog': [
+    {
+      from: 33500,
+      to: 33550,
+      consumer:
+        'plan row reach-fix-cells (Issue 4029): `Format.duration` takes `compact` (`3m 49s`) for a column or a walked reading, and the formatter is in every primitive that prints a number',
+      repo: 'basalt-ui',
+    },
     {
       from: 32200,
       to: 33500,

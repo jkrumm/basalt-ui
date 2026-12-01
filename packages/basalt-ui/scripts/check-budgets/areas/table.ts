@@ -138,13 +138,21 @@ export const rows: readonly RowDef[] = [
     // 257600 -> 257700 (Issue 3950): 257614 B measured; the tag overflow chip prints its count through useFormat.
     // 257700 -> 258400 (Issue 3978): 258339 B measured; a column's lazy header, info and boolean labels are read at the provider's locale (`specAt`).
     // 258400 -> 258600 (Issue 3946): 258457 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
-    ceiling: 258600,
+    // 258600 -> 259900 (Issue 4029): 259765 B measured; cells take a toned delta, a compact figure, a unit in the cell, entity tags and two lines, select labels and own words for a countdown.
+    ceiling: 259900,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 258600,
+      to: 259900,
+      consumer:
+        'plan row reach-fix-cells (Issue 4029): the ten ReUI references drew these cells by hand or cut them, so the kinds take a toned change, a unit in the cell, a richer entity, select labels and a phone card that fits',
+      repo: 'basalt-ui',
+    },
     {
       from: 258400,
       to: 258600,
