@@ -4,10 +4,21 @@
  * the drift gate. The preset firing through the real oxlint is the root `oxlint-preset-smoke` test.
  */
 import { afterAll, describe, expect, it } from 'bun:test'
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
+import { renderOxlintPreset } from '../src/cli/presets'
 import plugin from '../src/lint'
 import { tableOf } from '../src/lint/factory'
 import {
@@ -284,5 +295,59 @@ describe('gen-oxlint --check', () => {
     const at = text.indexOf('"error"')
     writeFileSync(file, `${text.slice(0, at)}"errot"${text.slice(at + '"error"'.length)}`)
     expect(check(copy)).toBe(1)
+  })
+})
+
+describe('the preset sync writes into an app', () => {
+  it('reaches the basalt-config base through node_modules/basalt-ui, under an isolated install', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-app-base-'))
+    try {
+      // An isolated Bun install: the app links `basalt-ui`, and `basalt-config` is its sibling in the store.
+      const store = join(dir, 'node_modules/.store/basalt-ui/node_modules')
+      mkdirSync(join(store, 'basalt-ui'), { recursive: true })
+      cpSync(realpathSync(join(PKG, 'node_modules/basalt-config')), join(store, 'basalt-config'), {
+        recursive: true,
+      })
+      symlinkSync(join(store, 'basalt-ui'), join(dir, 'node_modules/basalt-ui'))
+      mkdirSync(join(dir, 'src'))
+      writeFileSync(join(dir, 'src/a.ts'), 'export const same = (a: number) => a == 1\n')
+
+      // The generated file minus the rules, plugins and settings that need the basalt JS plugin.
+      const text = renderOxlintPreset(
+        {
+          profile: 'bridge',
+          version: '3.0.0',
+          roots: {},
+          ejected: {},
+          managed: {},
+          deepRender: [],
+          authoredContent: [],
+          viewports: [],
+          tokens: [],
+          rest: {},
+        },
+        PKG,
+      )
+      const {
+        extends: base,
+        options,
+        categories,
+      } = JSON.parse(text ?? '{}') as Record<string, unknown>
+      writeFileSync(
+        join(dir, '.oxlintrc.json'),
+        JSON.stringify({ extends: base, options, categories }),
+      )
+
+      const run = Bun.spawnSync(
+        [join(ROOT, 'node_modules/.bin/oxlint'), '--format=json', '-c', '.oxlintrc.json', 'src'],
+        { cwd: dir },
+      )
+      expect(run.stderr.toString()).toBe('')
+      const found = (JSON.parse(run.stdout.toString()) as { diagnostics: { code: string }[] })
+        .diagnostics
+      expect(found.map((d) => d.code)).toContain('eslint(eqeqeq)')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })

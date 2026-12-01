@@ -112,7 +112,7 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
       ...renderManaged(pkgRoot, manifest, sibling),
       ...install.units,
       ...lintSettings.units,
-      ...(opts.presetFiles ?? presetFilesFor(pkgRoot))(manifest).map((u) => ({
+      ...(opts.presetFiles ?? presetFilesFor(pkgRoot, root))(manifest).map((u) => ({
         ...u,
         generated: true,
       })),

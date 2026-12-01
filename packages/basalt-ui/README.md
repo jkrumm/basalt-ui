@@ -109,6 +109,12 @@ oxlint does not carry `settings` through `extends`, so `init` and `sync` write t
 a nested one that extends the preset. Your other keys stay. `doctor` fails while they are missing; in a
 commented file you copy them from `.oxlintrc.basalt.json` yourself.
 
+`.oxlintrc.basalt.json` itself extends the shared `basalt-config` base (`eqeqeq`, `no-eval`, `no-unused-vars`,
+`no-var`, `import/no-duplicates`), as the shipped `configs/oxlint-<profile>.json` files do. The path,
+`./node_modules/basalt-ui/../basalt-config/oxlint.json`, goes through the `basalt-ui` link, so your
+`package.json` does not name `basalt-config`. Type-aware rules and the `suspicious` category stay off;
+`options.typeAware` in your own `.oxlintrc.json` turns the first on once `oxlint-tsgolint` and TypeScript 7 are there.
+
 Every file is either **managed** (basalt owns it, `sync` refreshes it, local edits are skipped and
 reported — exactly the files Claude reads, which cannot load from `node_modules`) or a **seed**
 (written once, then yours forever). One rule decides which: does Claude read the file?
