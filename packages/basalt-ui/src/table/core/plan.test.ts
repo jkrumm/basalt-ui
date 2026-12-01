@@ -130,11 +130,11 @@ describe('phoneValue and phoneMeta (the phone list row)', () => {
         [
           c.entity('name', { header: 'Name' }),
           c.meter('load', { header: 'Load', max: 100, card: 'meta' }),
-          c.number('wait', { header: 'Wait', priority }),
+          c.number('a', { header: 'A', priority }),
         ],
         quiet,
       ).columns.flatMap((p) => (p.phoneValue ? [p.id] : []))
-    expect(answerOf(2)).toEqual(['wait'])
+    expect(answerOf(2)).toEqual(['a'])
     expect(answerOf(3)).toEqual(['load'])
   })
 
