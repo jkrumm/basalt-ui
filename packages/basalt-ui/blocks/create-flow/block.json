@@ -25,6 +25,7 @@
     "parts: the parts the line step offers, matched to the chosen supplier, typed { id, sku, name, supplierId, unitCost }",
     "now: the reading time in ms, the due day defaults to the quoted lead time from it",
     "open: boolean, the dialog state the caller owns",
-    "onOpenChange: (open: boolean) => void, the dialog state setter the caller owns"
+    "onOpenChange: (open: boolean) => void, the dialog state setter the caller owns",
+    "words: optional NewOrderWords, every word the dialog writes, in the reader's language; the English NEW_ORDER_WORDS is the default"
   ]
 }
