@@ -124,6 +124,20 @@ describe('phoneValue and phoneMeta (the phone list row)', () => {
     })
   })
 
+  test('a mark that named meta yields the answer only to a column that can carry it', () => {
+    const answerOf = (priority: 2 | 3): readonly string[] =>
+      planTable(
+        [
+          c.entity('name', { header: 'Name' }),
+          c.meter('load', { header: 'Load', max: 100, card: 'meta' }),
+          c.number('wait', { header: 'Wait', priority }),
+        ],
+        quiet,
+      ).columns.flatMap((p) => (p.phoneValue ? [p.id] : []))
+    expect(answerOf(2)).toEqual(['wait'])
+    expect(answerOf(3)).toEqual(['load'])
+  })
+
   test('with no marked column the first number answers and the rest are muted values', () => {
     const plan = planTable(
       [
