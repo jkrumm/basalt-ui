@@ -211,6 +211,8 @@ layout('Slider and Segmented', () => {
                         .elementFromPoint(x, y + dy)
                         ?.closest('[data-slot="segmented-item"]') !== item,
                   ),
+                  // The row scrolls sideways only: a rounding pixel must not make it draggable down.
+                  rowOverflowY: getComputedStyle(track.querySelector('[role="group"]')!).overflowY,
                   // Whichever element of the control scrolls, none of them has anything to scroll down to.
                   overflowY: [track, ...track.querySelectorAll('*')]
                     .filter((el) => getComputedStyle(el).overflowY !== 'visible')
@@ -220,6 +222,7 @@ layout('Slider and Segmented', () => {
               { id, reach },
             )
             expect(probe.misses, `${id} taps that miss the option`).toEqual([])
+            expect(probe.rowOverflowY, `${id} vertical scrolling`).toBe('hidden')
             expect(probe.overflowY.length, `${id} has a scroll box`).toBeGreaterThan(0)
             expect(Math.max(...probe.overflowY), `${id} vertical overflow`).toBeLessThanOrEqual(0)
           }
