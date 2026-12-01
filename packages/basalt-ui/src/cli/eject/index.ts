@@ -218,7 +218,7 @@ function apply(ctx: Context, plan: Plan): void {
 function refreshOxlintPreset(ctx: Context, manifest: Manifest): void {
   const file = resolve(ctx.installRoot, OXLINT_PRESET_FILE)
   if (!existsSync(file)) return
-  const text = renderOxlintPreset(manifest, ctx.pkgRoot)
+  const text = renderOxlintPreset(manifest, ctx.pkgRoot, ctx.installRoot)
   if (text !== null) writeFileSync(file, text)
 }
 

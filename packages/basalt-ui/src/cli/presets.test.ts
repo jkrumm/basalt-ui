@@ -3,7 +3,20 @@
  * files, over the manifest's roots and ejected paths (lint cycle 1, lint-1.3).
  */
 import { describe, expect, it } from 'bun:test'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
+import { APP_BASE_PRESET } from '../lint/preset'
 import { packageRoot } from './index'
 import type { Manifest } from './manifest'
 import { parseManifest, serializeManifest } from './manifest'
@@ -45,6 +58,76 @@ const row = (path: string): Record<string, unknown> => ({
 describe('renderOxlintPreset', () => {
   it('tokens everywhere ships no preset', () => {
     expect(renderOxlintPreset(manifest({ profile: 'tokens' }), packageRoot())).toBeNull()
+  })
+
+  it("extends the basalt-config base by the path an app reaches it, with the shipped presets' settings", () => {
+    const preset = JSON.parse(renderOxlintPreset(manifest({}), packageRoot()) ?? '{}') as Record<
+      string,
+      unknown
+    >
+    expect(preset).toMatchObject({
+      extends: [APP_BASE_PRESET],
+      options: { typeAware: false },
+      categories: { suspicious: 'off' },
+      rules: { 'react/react-in-jsx-scope': 'off' },
+    })
+  })
+
+  it('falls back to a relative path where the app links the package and has no sibling base', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-base-path-'))
+    try {
+      mkdirSync(join(dir, 'node_modules'))
+      symlinkSync(packageRoot(), join(dir, 'node_modules/basalt-ui'))
+      const text = renderOxlintPreset(manifest({}), packageRoot(), dir) ?? '{}'
+      const [base] = (JSON.parse(text) as { extends: string[] }).extends
+      expect(base?.startsWith('.')).toBe(true)
+      expect(base).not.toBe(APP_BASE_PRESET)
+      expect(existsSync(resolve(realpathSync(dir), base ?? ''))).toBe(true)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('finds a basalt-config hoisted above a package the app links', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-hoisted-pkg-'))
+    try {
+      const pkg = join(dir, 'repo/packages/ui')
+      mkdirSync(join(pkg, 'configs'), { recursive: true })
+      for (const profile of ['bridge', 'parts', 'app', 'site']) {
+        copyFileSync(
+          join(packageRoot(), `configs/oxlint-${profile}.json`),
+          join(pkg, `configs/oxlint-${profile}.json`),
+        )
+      }
+      mkdirSync(join(dir, 'repo/node_modules/basalt-config'), { recursive: true })
+      writeFileSync(join(dir, 'repo/node_modules/basalt-config/oxlint.json'), '{}')
+      mkdirSync(join(dir, 'repo/apps/web/node_modules'), { recursive: true })
+      symlinkSync(pkg, join(dir, 'repo/apps/web/node_modules/basalt-ui'))
+      const text = renderOxlintPreset(manifest({}), pkg, join(dir, 'repo/apps/web')) ?? '{}'
+      const [base] = (JSON.parse(text) as { extends: string[] }).extends
+      expect(base).toBe('../../node_modules/basalt-config/oxlint.json')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('climbs to a hoisted install: the link sits in an ancestor node_modules', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-hoisted-'))
+    try {
+      const store = join(dir, 'node_modules/.store/node_modules')
+      mkdirSync(join(store, 'basalt-ui'), { recursive: true })
+      mkdirSync(join(store, 'basalt-config'))
+      writeFileSync(join(store, 'basalt-config/oxlint.json'), '{}')
+      symlinkSync(join(store, 'basalt-ui'), join(dir, 'node_modules/basalt-ui'))
+      mkdirSync(join(dir, 'apps/web'), { recursive: true })
+      const text = renderOxlintPreset(manifest({}), packageRoot(), join(dir, 'apps/web')) ?? '{}'
+      const [base] = (JSON.parse(text) as { extends: string[] }).extends
+      expect(base).toBe('../../node_modules/basalt-ui/../basalt-config/oxlint.json')
+      // Not `join`: it would collapse the `..` the OS resolves through the link.
+      expect(existsSync(`${realpathSync(dir)}/apps/web/${base}`)).toBe(true)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it('an ejected primitive gets zone E: structure rules off, import-boundary told its path', () => {

@@ -363,7 +363,7 @@ export function placeManaged(ctx: Ctx): void {
   const code = sync(
     {
       pkgRoot: ctx.pkgRoot,
-      presetFiles: presetFilesFor(ctx.pkgRoot),
+      presetFiles: presetFilesFor(ctx.pkgRoot, ctx.root),
       note: false,
       // `wireFormatterAndLint` writes them after the `extends` line, and a commented file is a to-do.
       lintSettings: false,

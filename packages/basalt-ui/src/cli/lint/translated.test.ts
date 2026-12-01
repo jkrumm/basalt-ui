@@ -60,7 +60,7 @@ function app(files: Record<string, string>, locales: readonly string[] = ['en', 
   symlinkSync(OXLINT, join(dir, 'node_modules/.bin/oxlint'))
   const parsed = parseManifest(manifestText(locales))
   if ('error' in parsed) throw new Error(parsed.error)
-  const preset = renderOxlintPreset(parsed.manifest, PKG) ?? ''
+  const preset = renderOxlintPreset(parsed.manifest, PKG, dir) ?? ''
   put(dir, '.oxlintrc.basalt.json', preset)
   put(dir, '.oxlintrc.json', '{ "extends": ["./.oxlintrc.basalt.json"] }\n')
   for (const [rel, text] of Object.entries(files)) put(dir, rel, text)

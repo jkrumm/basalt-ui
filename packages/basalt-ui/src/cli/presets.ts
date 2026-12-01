@@ -6,13 +6,13 @@
  * root at another profile, a bridge root's vendored zone and an ejected file's zone all come out
  * as they do there.
  */
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 
 import plugin from '../lint'
 import { tableOf } from '../lint/factory'
 import type { Contract } from '../lint/preset'
-import { buildPreset, isTranslated } from '../lint/preset'
+import { APP_BASE_PRESET, buildPreset, isTranslated, overBase } from '../lint/preset'
 import { renderStylelintConfig } from '../lint/stylelint/render'
 import { rootsOf } from './doctor/types'
 import { PRESET_FILE } from '../lint/weakened'
@@ -65,14 +65,51 @@ function ejectedPaths(manifest: Manifest): string[] {
   })
 }
 
+/** `path` from `from`, in the form a config's `extends` takes. */
+const posixRelative = (from: string, path: string): string => {
+  const rel = relative(from, path).split(sep).join('/')
+  return rel.startsWith('.') ? rel : `./${rel}`
+}
+
+/**
+ * The base an app's preset extends, as a path from `root` (the folder the preset is written to). The
+ * path goes through the `basalt-ui` link and up one, `APP_BASE_PRESET`: the OS follows the link, so the
+ * `basalt-config` beside the installed package is found whether the install is flat or isolated. A
+ * hoisted install keeps the link in an ancestor's `node_modules`, and the path climbs to it. A workspace
+ * links the package folder itself, which has no such sibling: there the path is the one to the
+ * `basalt-config` the package has installed, in its own `node_modules` or one above. `existsSync` takes the `..` unnormalized, as oxlint does.
+ */
+function appBase(pkgRoot: string, root: string | undefined): string {
+  if (root === undefined) return APP_BASE_PRESET
+  // oxlint reads `extends` from the config's real folder, so every path is cut from there.
+  const real = realpathSync(root)
+  for (let dir = real; ; dir = dirname(dir)) {
+    const link = join(dir, 'node_modules/basalt-ui')
+    if (existsSync(`${link}/../basalt-config/oxlint.json`)) {
+      return `${posixRelative(real, link)}/../basalt-config/oxlint.json`
+    }
+    if (dirname(dir) === dir) break
+  }
+  for (let dir = realpathSync(pkgRoot); ; dir = dirname(dir)) {
+    const own = join(dir, 'node_modules/basalt-config/oxlint.json')
+    if (existsSync(own)) return posixRelative(real, own)
+    if (dirname(dir) === dir) return APP_BASE_PRESET
+  }
+}
+
 /**
  * The oxlint preset text for a manifest, or null when every declared file lints at `tokens`. The
  * base is the default profile's preset (the highest declared one when the default is `tokens`).
  * It is built by `buildPreset`, the one builder the shipped files come from, so a root's rules
  * block, zone V (a bridge root's `components/ui`) and zone E (`manifest.ejected`) are the same
- * blocks the shipped presets lay out.
+ * blocks the shipped presets lay out. It extends the `basalt-config` base the way the shipped presets do
+ * (`overBase`), by the path the app reaches it through `node_modules/basalt-ui`.
  */
-export function renderOxlintPreset(manifest: Manifest, pkgRoot: string): string | null {
+export function renderOxlintPreset(
+  manifest: Manifest,
+  pkgRoot: string,
+  root?: string,
+): string | null {
   const above = [manifest.profile, ...Object.values(manifest.roots)].filter(
     (p): p is Exclude<Profile, 'tokens'> => p !== 'tokens',
   )
@@ -94,7 +131,9 @@ export function renderOxlintPreset(manifest: Manifest, pkgRoot: string): string 
     bespoke: manifest.bespoke ?? [],
     translated: isTranslated(manifest),
   })
-  return preset === undefined ? null : `${JSON.stringify(preset, null, 2)}\n`
+  return preset === undefined
+    ? null
+    : `${JSON.stringify(overBase(preset, appBase(pkgRoot, root)), null, 2)}\n`
 }
 
 const scrolls = (profile: Profile): boolean =>
@@ -118,7 +157,7 @@ export function renderStylelintPreset(manifest: Manifest): string {
 }
 
 /** The `presetFiles` seam of `sync`: both presets as generated units. */
-export function presetFilesFor(pkgRoot: string = packageRoot()): PresetFiles {
+export function presetFilesFor(pkgRoot: string = packageRoot(), root?: string): PresetFiles {
   return (manifest: Manifest): Unit[] => {
     const units: Unit[] = [
       {
@@ -126,7 +165,7 @@ export function presetFilesFor(pkgRoot: string = packageRoot()): PresetFiles {
         content: renderStylelintPreset(manifest),
       },
     ]
-    const oxlint = renderOxlintPreset(manifest, pkgRoot)
+    const oxlint = renderOxlintPreset(manifest, pkgRoot, root)
     if (oxlint !== null) units.push({ path: OXLINT_PRESET_FILE, content: oxlint })
     return units
   }

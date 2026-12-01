@@ -70,6 +70,17 @@
       "manual": true,
       "note": "nothing changes until the app declares its languages (init --locales en,de, or the manifest key and sync). Then literal text in JSX, in a text prop or in a declaration's label field fails, doctor checks every catalogue, and a hand edit that takes the manifest below two locales is refused",
       "verify": "basalt-ui lint and basalt-ui doctor pass"
+    },
+    {
+      "id": "lint-base-config",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": ".oxlintrc.basalt.json extends the basalt-config base: eqeqeq, no-eval, no-unused-vars, no-var and import/no-duplicates at error, type-aware rules and the suspicious category off",
+      "profiles": ["site", "bridge", "parts", "app"],
+      "manual": true,
+      "note": "run basalt-ui sync to rewrite the file; the extends path is ./node_modules/basalt-ui/../basalt-config/oxlint.json, which resolves under a flat and an isolated install without basalt-config in your package.json. New lint errors in an app that kept == or an unused variable: fix each, or waive the line with // oxlint-disable-next-line <rule> -- <why>. Type-aware linting stays off; opt in with options.typeAware in your own .oxlintrc.json once oxlint-tsgolint and TypeScript 7 are installed",
+      "verify": "basalt-ui sync --check, basalt-ui lint and basalt-ui doctor pass"
     }
   ],
   "tokens": {

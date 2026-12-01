@@ -676,18 +676,20 @@ const SHIPPED_BASE_RULES: Rules = { 'react/react-in-jsx-scope': 'off' }
 export const BASE_PRESET = '../../basalt-config/oxlint.json'
 
 /**
- * The preset a shipped profile writes to `configs/oxlint-<profile>.json`: no roots, no zones E/S/B.
- * It extends the `basalt-config` base, so the shared correctness rules sit under the React and design
- * rules; a preset `sync` writes into an app (`buildPreset`) is a standalone file and does not.
+ * The same base as an app's `.oxlintrc.basalt.json` reaches it, from the app root. The path goes
+ * through `node_modules/basalt-ui` and up one: the OS follows the package's link first, so the
+ * `basalt-config` installed beside it is found under a flat and an isolated Bun install alike,
+ * though the app does not depend on `basalt-config` itself.
  */
-export const shippedPreset = (
-  profile: (typeof SHIPPED_PROFILES)[number],
-  inputs: Omit<PresetInputs, 'profile' | 'roots' | 'ejected' | 'seeds' | 'bespoke'>,
-): PresetConfig => {
-  const preset = buildPreset({ ...inputs, profile })
-  if (!preset) throw new Error(`no preset for profile ${profile}`)
+export const APP_BASE_PRESET = './node_modules/basalt-ui/../basalt-config/oxlint.json'
+
+/**
+ * A built preset laid over the `basalt-config` base at `base`, with what a frontend keeps from before.
+ * The shipped files and the file `sync` writes into an app take the same wrapper, so both report the same.
+ */
+export function overBase(preset: PresetConfig, base: string): PresetConfig {
   return {
-    extends: [BASE_PRESET],
+    extends: [base],
     // The base turns on type-aware rules, which need `oxlint-tsgolint` and TypeScript 7 in the app; a
     // frontend keeps the 5.9 floor and opts in with its own `options.typeAware`.
     options: { typeAware: false },
@@ -697,6 +699,20 @@ export const shippedPreset = (
     ...preset,
     rules: { ...SHIPPED_BASE_RULES, ...preset.rules },
   }
+}
+
+/**
+ * The preset a shipped profile writes to `configs/oxlint-<profile>.json`: no roots, no zones E/S/B.
+ * It extends the `basalt-config` base, so the shared correctness rules sit under the React and design
+ * rules; the preset `sync` writes into an app takes the same base through `overBase`.
+ */
+export const shippedPreset = (
+  profile: (typeof SHIPPED_PROFILES)[number],
+  inputs: Omit<PresetInputs, 'profile' | 'roots' | 'ejected' | 'seeds' | 'bespoke'>,
+): PresetConfig => {
+  const preset = buildPreset({ ...inputs, profile })
+  if (!preset) throw new Error(`no preset for profile ${profile}`)
+  return overBase(preset, BASE_PRESET)
 }
 
 // ── oxfmt ────────────────────────────────────────────────────────────────────────────────────────
