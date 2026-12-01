@@ -73,6 +73,16 @@ TanStack Router is the router ([the contract](v3/CONTRACT.md) § 2): the shell, 
 - The owner files each port of a 2.x app with [the port brief](v3/port/port-brief.md): rb first, after the release; the
   second is chosen after rb's verdict.
 
+## Checks
+
+What a check cannot see, found by the ten reference pages (`docs/v3/verdicts/reach-references.md`). Each is named in the skill that tells the reader what to do instead.
+
+| Check                                  | What it does not reach                                                                                                                                                                                                                                                                                                |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-primitive` `chart-data-fallback` | A `data={rows ?? []}` inside a pane that renders only when ready is reported like any other: the rule reads syntax and a ready gate is not syntax (a gate is a prop, a variable, a frame's own phase). The skills say to pass `focus.items`                                                                           |
+| The fact count (`shot detect --facts`) | A menu item, a column or filter label and a toolbar field in an object are strings in the page file like any other, so a rich page still reports repeats that no viewer sees at rest; it skips `sentence`, `ariaLabel`, `announce`, `info` and `cause` values. `copy.md` says to read each word against the rest shot |
+| A route module that throws at load     | It blanks the whole built app, so every route's matrix cell fails with an empty page. A check that imports each route module alone would name the one; until an app asks for it, `testing.md` says to read the first failing route's console                                                                          |
+
 ## Not planned
 
 - An MCP server. `basalt-ui docs <name>` and `basalt-ui parts --json` serve the same docs.
