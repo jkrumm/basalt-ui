@@ -22,13 +22,21 @@ export const rows: readonly RowDef[] = [
     // 17800 -> 19400 (Issue 3649): 19276 B measured; a linked card with no "..." menu opens the standard items.
     // 19400 -> 20150 (Issue 3755): 20006 B measured; the head draws the one InfoHint (hover and focus intent) and its name from the base messages.
     // 20150 -> 20400 (Issue 3946): 20252 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
-    ceiling: 21300,
+    // 21300 -> 21900 (Issue 4031): 21851 B measured; the one empty rule, the named error arm, the footer legend and the plot height.
+    ceiling: 21900,
     measure: () => measureSource(reExportNamed('cards/stat-card', ['StatCard'])),
   },
 ]
 
 export const raises: Raises = {
   'cards-stat-card': [
+    {
+      from: 21300,
+      to: 21900,
+      consumer:
+        'reach-fix-frames (Issue 4031): every frame reads empty by one rule, a one-line error arm and a failed pane name their frame, StatCard keys its chart in a footer legend, ChartCard sets its figure beside the chart and can be a link',
+      repo: 'basalt-ui',
+    },
     {
       from: 20400,
       to: 21300,

@@ -49,7 +49,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   alert: 6000, // 5300 B
   badge: 7800, // 7721 B with the built-in strings in the message catalogue (Issue 3945); before: 7564 B: the format door's `digits`, `signed` and `list` (Issue 3946); 7414 B: CountBadge prints through useFormat (Issue 3950); 5625 B before
   button: 9500, // 8574 B
-  card: 17800, // 17736 B with the built-in strings in the message catalogue (Issue 3945)
+  card: 17900, // 17822 B with the one frame empty rule and the named error arm (Issue 4031)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
   combobox: 100800, // 100738 B with the built-in strings in the message catalogue (Issue 3945)
@@ -117,7 +117,8 @@ export const rows: readonly RowDef[] = [
     // 135600 -> 136300 (Issue 3755): 136087 B measured; CardBand draws the one InfoHint, which also opens on hover and focus.
     // 136300 -> 137600 (Issue 3745): 137502 B measured; the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts.
     // 137600 -> 137800 (Issue 3946): 137661 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
-    ceiling: 138500,
+    // 138500 -> 138600 (Issue 4031): 138591 B measured; CardPhase reads empty by the one frame rule and its one-line error arm names its frame.
+    ceiling: 138600,
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -139,7 +140,8 @@ export const rows: readonly RowDef[] = [
     // 183700 -> 184700 (Issue 3745): 184650 B measured; the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts.
     // 184700 -> 184800 (Issue 3978): 184715 B measured; the menus and tabs read a lazy label at the provider's locale.
     // 184800 -> 185000 (Issue 3946): 184865 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
-    ceiling: 185700,
+    // 185700 -> 185800 (Issue 4031): 185786 B measured; CardPhase reads empty by the one frame rule and its one-line error arm names its frame.
+    ceiling: 185800,
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -442,6 +444,13 @@ export const raises: Raises = {
   ],
   'ui-page-ten': [
     {
+      from: 138500,
+      to: 138600,
+      consumer:
+        'reach-fix-frames (Issue 4031): every frame reads empty by one rule, a one-line error arm and a failed pane name their frame, StatCard keys its chart in a footer legend, ChartCard sets its figure beside the chart and can be a link',
+      repo: 'basalt-ui',
+    },
+    {
       from: 137800,
       to: 138500,
       consumer:
@@ -630,6 +639,13 @@ export const raises: Raises = {
   ],
   'ui-page-25': [
     {
+      from: 185700,
+      to: 185800,
+      consumer:
+        'reach-fix-frames (Issue 4031): every frame reads empty by one rule, a one-line error arm and a failed pane name their frame, StatCard keys its chart in a footer legend, ChartCard sets its figure beside the chart and can be a link',
+      repo: 'basalt-ui',
+    },
+    {
       from: 185000,
       to: 185700,
       consumer:
@@ -745,6 +761,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-card': [
+    {
+      from: 17800,
+      to: 17900,
+      consumer:
+        'reach-fix-frames (Issue 4031): every frame reads empty by one rule, a one-line error arm and a failed pane name their frame, StatCard keys its chart in a footer legend, ChartCard sets its figure beside the chart and can be a link',
+      repo: 'basalt-ui',
+    },
     {
       from: 17000,
       to: 17800,
