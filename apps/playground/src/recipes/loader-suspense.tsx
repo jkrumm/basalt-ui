@@ -7,7 +7,7 @@ import { ChartCard, MiniBars } from 'basalt-ui/charts'
 import { runDetailQuery } from '../queries/run-detail'
 
 export const Route = createFileRoute('/runs/$id')({
-  // The loader fills the cache; useSuspenseQuery reads it without a fetch.
+  // The loader fills the cache; useSuspenseQuery reads it without suspending.
   loader: ({ context: { queryClient }, params }) => queryClient.query(runDetailQuery(params.id)),
   component: RunPage,
 })
