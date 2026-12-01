@@ -1,4 +1,8 @@
 {
+  "de": "basalt-ui:apps/playground/src/demo/language.ts (the settings Language row loads the pack the reader picks)",
+  "es": "basalt-ui:apps/playground/src/demo/language.ts (the settings Language row loads the pack the reader picks)",
+  "fr": "basalt-ui:apps/playground/src/demo/language.ts (the settings Language row loads the pack the reader picks)",
+  "zhHans": "basalt-ui:apps/playground/src/demo/language.ts (the settings Language row loads the pack the reader picks)",
   "CardFigure": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
   "CardFooter": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
   "CardStrip": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
