@@ -1,8 +1,8 @@
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
 // #region recipe:view-switch
+import { useControl } from 'basalt-ui'
 import { ChainView } from 'basalt-ui/cards'
 import { useChartFocus } from 'basalt-ui/charts'
-import { ViewTabs } from 'basalt-ui/controls'
 import { Page, PageBar, Section } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
@@ -13,13 +13,8 @@ const plan = defineControls({
   scope: 'page',
   fields: { as: as.labels({ chain: 'Chain', nested: 'Nested', table: 'Table' }) },
 })
-const tabs = {
-  kind: 'controls-slot',
-  count: 1,
-  render: () => <ViewTabs state={plan.field.as} label="Plan view" />,
-} as const
 export function Plan({ tasks }: { tasks: readonly Task[] }) {
-  const { as: view } = plan.useValues()
+  const [view] = useControl(plan.field.as)
   const focus = useChartFocus(tasks, { announce: (t) => t.title })
   const table = useDataTable({
     id: 'plan-tasks',
@@ -32,7 +27,7 @@ export function Plan({ tasks }: { tasks: readonly Task[] }) {
   })
   return (
     <Page area="plan">
-      <PageBar title="Plan" tabs={tabs} />
+      <PageBar title="Plan" tabs={{ state: plan.field.as, label: 'Plan view' }} />
       <Section title={view === 'chain' ? 'What blocks what' : 'Tasks'}>
         {view === 'chain' ? (
           <ChainView
