@@ -5,6 +5,9 @@
 # resolves to /opt/google/chrome/chrome) and Playwright's chromium-headless-shell (the layout, quality-matrix and
 # Astro-matrix suites launch it by default, tests/support/test-browser.ts). The step host builds this once per content,
 # from stdin: there is no build context, so nothing here is COPYed.
+# It builds for linux/amd64 and linux/arm64: each download names its build by `dpkg --print-architecture`, which the base
+# image of the build's platform answers with BuildKit or without (`TARGETARCH` is BuildKit's alone). An arm64 host runs
+# it natively, where the amd64 image under Rosetta took about 1.7 times the VPS's time for unit-fast.
 FROM ubuntu:24.04
 # The factory passes BUN: the version of package.json's `packageManager`.
 ARG BUN
@@ -17,15 +20,17 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl git jq make unzip xz-utils \
  && rm -rf /var/lib/apt/lists/*
 
-RUN curl -fsSL -o /tmp/bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v$BUN/bun-linux-x64.zip" \
- && unzip -q /tmp/bun.zip -d /tmp && mv /tmp/bun-linux-x64/bun /usr/local/bin/bun && ln -s bun /usr/local/bin/bunx \
- && rm -rf /tmp/bun.zip /tmp/bun-linux-x64
+RUN case "$(dpkg --print-architecture)" in amd64) a=x64 ;; arm64) a=aarch64 ;; *) exit 1 ;; esac \
+ && curl -fsSL -o /tmp/bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v$BUN/bun-linux-$a.zip" \
+ && unzip -q /tmp/bun.zip -d /tmp && mv "/tmp/bun-linux-$a/bun" /usr/local/bin/bun && ln -s bun /usr/local/bin/bunx \
+ && rm -rf /tmp/bun.zip "/tmp/bun-linux-$a"
 
-RUN curl -fsSL "https://nodejs.org/dist/v$NODE/node-v$NODE-linux-x64.tar.xz" | tar -xJ -C /usr/local --strip-components=1 \
+RUN case "$(dpkg --print-architecture)" in amd64) a=x64 ;; arm64) a=arm64 ;; *) exit 1 ;; esac \
+ && curl -fsSL "https://nodejs.org/dist/v$NODE/node-v$NODE-linux-$a.tar.xz" | tar -xJ -C /usr/local --strip-components=1 \
  && rm -f /usr/local/CHANGELOG.md /usr/local/LICENSE /usr/local/README.md
 
 # The .deb pulls Chrome's own library dependencies; the image is frozen at the Chrome of its build day.
-RUN curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
+RUN curl -fsSL -o /tmp/chrome.deb "https://dl.google.com/linux/direct/google-chrome-stable_current_$(dpkg --print-architecture).deb" \
  && apt-get update && apt-get install -y --no-install-recommends /tmp/chrome.deb \
  && rm -rf /tmp/chrome.deb /var/lib/apt/lists/*
 
