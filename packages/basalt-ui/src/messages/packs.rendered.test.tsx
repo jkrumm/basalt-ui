@@ -39,7 +39,7 @@ function Run() {
     columns: columns.run('day', ['mon'], {
       key: (day) => day,
       header: () => 'Montag',
-      column: () => columns.boolean('on'),
+      column: (id) => columns.boolean('on', { id }),
     }),
   })
   return <DataTable table={table} />
