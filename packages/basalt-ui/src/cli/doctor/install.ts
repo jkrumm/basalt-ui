@@ -212,6 +212,9 @@ function aiParity(packages: readonly Declared[]): string[] {
 const PACKAGE_SPECIFIER =
   /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|@import\s+(?:url\(\s*)?)['"]((?:@[\w.-]+\/)?[a-z\d][\w./-]*)['"]/g
 
+/** Dependencies that hold no state an app could meet twice: a second copy costs bytes and breaks nothing. */
+const STATELESS_HELPERS = new Set(['class-variance-authority', 'clsx', 'eventsource-parser'])
+
 const ENGINE_SOURCES = /\.(?:[cm]?[jt]sx?|astro|mdx|css)$/
 
 /** Every package the install's own source names in an import, a `require` or a CSS `@import`. */
@@ -250,6 +253,7 @@ function engineLines(
       removable.push(name)
       continue
     }
+    if (STATELESS_HELPERS.has(name)) continue
     const owner = packages.find((p) => name in p.deps)
     const installed = owner === undefined ? null : installedVersion(owner.dir, name)
     if (installed !== null && !satisfiesRange(installed, range)) {

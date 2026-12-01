@@ -29,7 +29,7 @@ describe('the pele loader — peer missing', () => {
       await expect(load()).resolves.toBeNull()
       expect(warn).toHaveBeenCalledTimes(1)
       const message = String(warn.mock.calls[0]?.[0])
-      expect(message).toContain('bun add pele')
+      expect(message).toContain('Reinstall the dependencies from the lockfile')
       expect(message).toContain('bun remove beautiful-mermaid')
     } finally {
       warn.mockRestore()

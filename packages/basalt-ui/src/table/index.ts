@@ -4,8 +4,8 @@
  * state, and the parts `DataTable` composes (toolbar, body, pager, bulk bar). No TanStack hook,
  * feature or row-model symbol leaves this subpath.
  *
- * Peers: @tanstack/react-table ~9.3.1 (tilde) and @base-ui/react (the `col` kinds render `ui/*`
- * primitives).
+ * It runs on @tanstack/react-table ~9.3.1 and Base UI (the `col` kinds render `ui/*` primitives),
+ * both dependencies of the package.
  */
 
 // The kind column factory (docs/v3/concepts/data-table.md section 5).

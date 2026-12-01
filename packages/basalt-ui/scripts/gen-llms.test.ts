@@ -100,7 +100,7 @@ describe('gen-llms entry points teach the v3 app', () => {
     for (const spec of ['router', 'data', 'shell', 'page', 'cards', 'table', 'charts', 'vite']) {
       expect(head).toContain(`# basalt-ui/${spec} `)
     }
-    expect(head).toContain('@base-ui/react')
+    expect(head).not.toContain('@base-ui/react')
     expect(head).not.toContain('BasaltProvider')
   })
 

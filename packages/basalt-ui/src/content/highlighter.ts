@@ -84,9 +84,9 @@ function warnMissingPeer(error: unknown): void {
   if (warnedMissingPeer || process.env['NODE_ENV'] === 'production') return
   warnedMissingPeer = true
   console.warn(
-    '[basalt] CodeBlock: syntax highlighting is off — a peer of basalt-ui/content did not load ' +
+    '[basalt] CodeBlock: syntax highlighting is off — a dependency of basalt-ui did not load ' +
       `(${error instanceof Error ? error.message : String(error)}). Code renders unhighlighted. ` +
-      'Install them with: bun add shiki @shikijs/langs @shikijs/themes',
+      'Reinstall the dependencies from the lockfile.',
   )
 }
 
@@ -131,7 +131,7 @@ async function ensureLanguage(highlighter: HighlighterCore, lang: string): Promi
 
 /**
  * Highlight `code` as `lang` via the shared shiki singleton. Returns `null` (never throws) when:
- *  - the `shiki` optional peer is not installed (the dynamic import rejected), or
+ *  - `shiki` did not load (the dynamic import rejected), or
  *  - `lang` is not in the curated {@link LANG_LOADERS} map (an unsupported/unknown language never
  *    gets a wasted highlight pass — the caller renders plain mono instead).
  */
