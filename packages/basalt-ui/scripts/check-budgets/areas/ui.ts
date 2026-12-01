@@ -269,7 +269,7 @@ export const raises: Raises = {
       from: 10500,
       to: 12100,
       consumer:
-        'the small marks take data (plan row reach-marks, Issue 3614): apps/playground/src/routes/kit/marks.tsx draws a tracker, a bullet bar, a tick strip, a segmented status, a proportion bar, mini bars with a delta and a sparkline with a threshold, each in a table cell and a stat tile, which a cell could only draw by hand',
+        'the small marks take data (plan row reach-marks, Issue 3614): the playground drew a tracker, a bullet bar, a tick strip, a segmented status, a proportion bar, mini bars with a delta and a sparkline with a threshold, each in a table cell and a stat tile, which a cell could only draw by hand',
       repo: 'basalt-ui',
     },
   ],
@@ -691,7 +691,7 @@ export const raises: Raises = {
       from: 181000,
       to: 181200,
       consumer:
-        'the small marks take data (plan row reach-marks, Issue 3614): apps/playground/src/routes/kit/marks.tsx draws a tracker, a bullet bar, a tick strip, a segmented status, a proportion bar, mini bars with a delta and a sparkline with a threshold, each in a table cell and a stat tile, which a cell could only draw by hand',
+        'the small marks take data (plan row reach-marks, Issue 3614): the playground drew a tracker, a bullet bar, a tick strip, a segmented status, a proportion bar, mini bars with a delta and a sparkline with a threshold, each in a table cell and a stat tile, which a cell could only draw by hand',
       repo: 'basalt-ui',
     },
     {

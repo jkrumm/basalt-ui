@@ -228,14 +228,14 @@ export const raises: Raises = {
       from: 245500,
       to: 253000,
       consumer:
-        'the small marks take data (plan row reach-marks, Issue 3614): apps/playground/src/routes/kit/marks.tsx draws each small mark in a table cell, which c.spark and c.meter draw from data',
+        'the small marks take data (plan row reach-marks, Issue 3614): the playground drew each small mark in a table cell (now /kit/projects), which c.spark and c.meter draw from data',
       repo: 'basalt-ui',
     },
     {
       from: 244000,
       to: 245500,
       consumer:
-        'the day matrix page (apps/playground/src/routes/kit/day-matrix.tsx): 21 generated day columns under their month, today marked, tinted visits, muted rows, a "No sales" row and the bulk bar with its total (Issue 3712)',
+        'the day matrix page (now /kit/reach/service-visits): 21 generated day columns under their month, today marked, tinted visits, muted rows, a "No sales" row and the bulk bar with its total (Issue 3712)',
       repo: 'basalt-ui',
     },
     {

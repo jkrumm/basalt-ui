@@ -1,6 +1,6 @@
 /**
- * The `kit-marks` fixture (Issue 3614): the playground's `/kit/marks` route component, mounted in a
- * memory router.
+ * The `kit-marks` fixture (Issue 3614): the small-marks section of the playground's `/charts`
+ * page, mounted in a memory router.
  */
 import {
   Outlet,
@@ -11,23 +11,21 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { createRoot } from 'react-dom/client'
-import { Route as MarksFileRoute } from '../../../../apps/playground/src/routes/kit/marks'
-
-const Marks = MarksFileRoute.options.component
+import { SmallMarks } from '../../../../apps/playground/src/demo/charts/small-marks'
 
 const root = createRootRoute({ component: () => <Outlet /> })
 const page = createRoute({
   getParentRoute: () => root,
-  path: '/kit/marks',
+  path: '/charts',
   component: () => (
     <main lang="en" className="p-4 text-foreground">
-      <Marks />
+      <SmallMarks />
     </main>
   ),
 })
 const router = createRouter({
   routeTree: root.addChildren([page]),
-  history: createMemoryHistory({ initialEntries: ['/kit/marks'] }),
+  history: createMemoryHistory({ initialEntries: ['/charts'] }),
 })
 
 const container = document.getElementById('root')

@@ -4,7 +4,7 @@
  * tier sheet `src/table/table.css` beside it.
  */
 @import '../../src/css/tailwind.css' source(none);
-@source '../../../../apps/playground/src/routes/kit/marks.tsx';
+@source '../../../../apps/playground/src/demo/charts/small-marks.tsx';
 @source '../../src/ui';
 @source '../../src/table';
 @source '../../src/page';

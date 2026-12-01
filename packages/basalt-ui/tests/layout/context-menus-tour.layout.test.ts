@@ -86,9 +86,9 @@ const PARTS: readonly Part[] = [
   },
   {
     name: 'gallery card',
-    path: '/kit/layouts?kit-accounts.layout=gallery',
+    path: '/ref/parts?ref-parts.layout=gallery',
     object: '[data-slot="table-gallery-card"]',
-    items: ['Copy account name', 'Open'],
+    items: ['Open'],
   },
   {
     name: 'board card',
@@ -105,7 +105,7 @@ const PARTS: readonly Part[] = [
   },
   {
     name: 'rail nav item',
-    path: '/shell',
+    path: '/kit/board',
     object: '[data-slot="shell-rail-row"][href="/table"]',
     items: [...LINK_ITEMS, 'Pin'],
     desktopOnly: true,
@@ -204,7 +204,7 @@ layout('every object of the app opens our menu', () => {
   }
 
   test('a pinned nav item is a favorite, and its menu unpins it', async () => {
-    const page = await open(DESKTOP, '/shell')
+    const page = await open(DESKTOP, '/kit/board')
     await rightClick(page, '[data-slot="shell-rail-row"][href="/table"]')
     await page.raw.getByRole('menuitem', { name: 'Pin', exact: true }).click()
     const favorite = '[data-slot="shell-rail-favorites"] [data-slot="shell-rail-row"]'
@@ -225,7 +225,7 @@ layout('every object of the app opens our menu', () => {
   })
 
   test('a long press at 390 on a nav item in More', async () => {
-    const page = await open(PHONE, '/shell')
+    const page = await open(PHONE, '/kit/board')
     await page.raw.locator('[data-slot="shell-phone-more"]').click()
     await longPress(page, '[data-slot="shell-rail-row"][href="/table"]:visible')
     expect(await menuTexts(page)).toEqual(expect.arrayContaining([...LINK_ITEMS]))
@@ -241,7 +241,7 @@ layout('every object of the app opens our menu', () => {
       const page = await openDocument('<!doctype html><html><body></body></html>', narrow, {
         pointer,
       })
-      await page.raw.goto(new URL('/shell', server!.url).href)
+      await page.raw.goto(new URL('/kit/board', server!.url).href)
       const kebab = '[data-slot="shell-kebab"] button:visible'
       await (pointer === 'fine' ? rightClick(page, kebab) : longPress(page, kebab))
       expect((await menuTexts(page)).join(' ')).toContain('Appearance')
