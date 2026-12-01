@@ -209,3 +209,86 @@ export const WEIGH_INS: readonly WeighIn[] = weighIns()
 
 /** The day the cut started: an event on the weight chart's axis. */
 export const CUT_START = new Date(utc(2026, 11, 1))
+
+// ---- A request log: 5,000 requests, past the canvas threshold ------------------------------
+
+/** One request of the log: its latency and its error rate. */
+export type RequestRow = { id: string; latency: number; errors: number }
+
+/** 5,000 one-node marks, past `CANVAS_FROM` (2,000): the dots paint on the canvas path. */
+export const REQUESTS: readonly RequestRow[] = requests()
+
+function requests(): RequestRow[] {
+  const next = seeded(11)
+  return Array.from({ length: 5_000 }, (_, i) => {
+    const latency = Math.round(20 + next() * 380)
+    return {
+      id: `req-${i + 1}`,
+      latency,
+      errors: Math.round((latency / 400 + next() * 0.6) * 100) / 100,
+    }
+  })
+}
+
+// ---- Ninety days of uptime states ---------------------------------------------------------
+
+export type UptimeState = 'up' | 'degraded' | 'down' | 'unmeasured'
+export type UptimeDay = { day: Date; state: UptimeState }
+
+/** Ninety days: mostly up, a few degraded and down days, and three days the probe did not measure. */
+export const UPTIME: readonly UptimeDay[] = uptime()
+
+function uptime(): UptimeDay[] {
+  const next = seeded(90)
+  return Array.from({ length: 90 }, (_, i) => ({
+    day: new Date(utc(2026, 9, 3) + i * DAY_MS),
+    state: uptimeState(i, next()),
+  }))
+}
+
+function uptimeState(i: number, roll: number): UptimeState {
+  if (i % 29 === 17) return 'unmeasured'
+  if (roll < 0.03) return 'down'
+  return roll < 0.1 ? 'degraded' : 'up'
+}
+
+// ---- A build queue: 168 hours of queued jobs ----------------------------------------------
+
+/** One hour of a week of CI: the jobs waiting at the top of the hour. */
+export type QueueHour = { id: string; day: string; hour: number; at: Date; queued: number }
+/** One day of the queue table: its peak and the hours with more jobs waiting than `BUSY_JOBS`. */
+export type QueueDay = { id: string; peak: number; busy: number }
+
+/** An hour with more jobs waiting than this is busy. */
+export const BUSY_JOBS = 40
+
+const QUEUE_DAY_NAMES = [
+  'Mon 23',
+  'Tue 24',
+  'Wed 25',
+  'Thu 26',
+  'Fri 27',
+  'Sat 28',
+  'Sun 29',
+] as const
+
+export const QUEUE_HOURS: readonly QueueHour[] = QUEUE_DAY_NAMES.flatMap((day, d) =>
+  Array.from({ length: 24 }, (_, h): QueueHour => {
+    const swing = d < 5 ? 30 : 8
+    const queued = Math.round(
+      18 + swing * Math.max(0, Math.sin(((h - 7) / 12) * Math.PI)) + ((d * 7 + h * 3) % 9),
+    )
+    return { id: `${d}-${h}`, day, hour: h, at: new Date(Date.UTC(2026, 10, 23 + d, h)), queued }
+  }),
+)
+
+export const QUEUE_DAYS: readonly QueueDay[] = QUEUE_DAY_NAMES.map((day, d) => {
+  const hours = QUEUE_HOURS.slice(d * 24, d * 24 + 24)
+  return {
+    id: day,
+    peak: Math.max(...hours.map((h) => h.queued)),
+    busy: hours.filter((h) => h.queued > BUSY_JOBS).length,
+  }
+})
+
+export const QUEUE_PEAK = Math.max(...QUEUE_HOURS.map((h) => h.queued))

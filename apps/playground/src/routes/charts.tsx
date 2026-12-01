@@ -24,6 +24,12 @@ import {
 } from '../demo/charts-gallery'
 import type { DeployCell, PriceDay, TrainingDay, WeighIn } from '../demo/charts-gallery'
 import { useFixture } from '../demo/fixture'
+import { BarsBySeries } from '../demo/charts/bars-by-series'
+import { DenseRequests } from '../demo/charts/dense'
+import { FocusScopeSection } from '../demo/charts/focus-scope'
+import { IntervalTrackSection } from '../demo/charts/interval-track'
+import { SmallMarks } from '../demo/charts/small-marks'
+import { UptimeStrip } from '../demo/charts/band-strip'
 
 const pair = (n: number): { light: string; dark: string } => ({
   light: `var(--basalt-chart-${n})`,
@@ -419,20 +425,27 @@ function WeightToTarget(): ReactElement {
 // #endregion
 
 /**
- * A gallery of chart patterns on `basalt-ui/charts`, each card titled by the question it answers: a
- * long history on a log axis colored by a second value with a range navigator, two charts that share
- * one cursor and readout, a waterfall, a heat grid and a line against its target with events.
+ * Every shipped chart kind once, and the canvas path once: a long history on a log axis with a
+ * range navigator, two charts on one cursor, bars joined to a list by series, a waterfall, a
+ * heat grid, a state strip, a timeline of intervals, a line on one focus with a table, small marks
+ * in stat tiles, and 5,000 dots on the canvas.
  */
 function ChartsRoute(): ReactElement {
   return (
     <Page area="charts">
       <PriceCycle />
       <LinkedReadout />
+      <BarsBySeries />
       <CardGrid min="regular">
         <IncomeBridge />
         <WeightToTarget />
       </CardGrid>
       <DeployFailures />
+      <UptimeStrip />
+      <IntervalTrackSection />
+      <FocusScopeSection />
+      <SmallMarks />
+      <DenseRequests />
     </Page>
   )
 }

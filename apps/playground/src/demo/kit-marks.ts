@@ -1,5 +1,5 @@
 /**
- * The data of `/kit/marks`: a fleet of cron jobs and a handful of campaigns, written out so every
+ * The data of the small-marks card on `/charts` (`demo/charts/small-marks.tsx`): a fleet of cron jobs and a handful of campaigns, written out so every
  * state a mark draws is on the page.
  */
 import type { MiniBarPoint, SparkThreshold } from 'basalt-ui/charts'

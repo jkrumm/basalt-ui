@@ -1,5 +1,5 @@
 /**
- * The model router's week, the data of the `/kit/bar-list-series` page (a copy of the expression app's n41 fixture: the two apps share no module): about 4,000 requests over seven days, each with its
+ * The model router's week, the data of the `/charts` page's bars-by-series card (a copy of the expression app's n41 fixture: the two apps share no module): about 4,000 requests over seven days, each with its
  * kind, the model that served it, the model tried first when it fell back, and its latency. Seeded
  * and deterministic. `week` has one model unavailable for three hours; `calm` has no fallback at
  * all; `down` has the model unavailable for the whole week.
