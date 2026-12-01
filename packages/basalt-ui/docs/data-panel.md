@@ -5,7 +5,7 @@ never when: 'the body is a chart (use a chart card) or a single figure (use a st
 instead: [ChartCard, StatCard, StatCell]
 subpath: basalt-ui/cards
 peers: []
-slots: [data-panel, data-panel-pane, data-panel-rows, data-panel-toolbar]
+slots: [card-phase, chart-readout, data-panel, data-panel-pane, data-panel-rows, data-panel-toolbar]
 ---
 
 # DataPanel
@@ -76,7 +76,7 @@ DataPanel(props: DataPanelProps): ReactElement
   title="Open pull requests"
   subtitle="by age"
   phase={query}
-  empty={rows.length ? null : { cause: 'Nothing open' }}
+  empty={{ cause: 'Nothing open' }}
   bodySize={{ rows: 6 }}
   body={(box) => <PullTable rows={rows} height={box.height} />}
 />
