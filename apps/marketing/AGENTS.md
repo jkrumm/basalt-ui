@@ -54,7 +54,7 @@ Placed by `basalt-ui init`, refreshed by `basalt-ui sync` (`--check` gates drift
 
 **Run the local bin** (`./node_modules/.bin/basalt-ui` or a package script), never `bunx`, `init` included: install `basalt-ui` first, then run `init` once from the local bin. In a workspace: the app package's `node_modules/.bin/basalt-ui`. Run `bun run check` before reporting.
 
-**The edit hook.** Claude Code runs no edit hook here: run `basalt-ui lint --changed` before reporting done. `bun run check` runs lint either way.
+**The edit hook.** Claude Code runs no edit hook here: run `basalt-ui lint --changed` before reporting done. `bun run check` is the gate.
 
 **A gap in basalt-ui** (a missing export, a part that cannot express the screen, a rule that refuses a legitimate shape): stop and tell the person, with an issue drafted for the package's tracker (`bugs.url` in `node_modules/basalt-ui/package.json`) that holds the minimal reproduction (the smallest file, the command and what it printed); they decide whether to file it. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver standing in for the fix.
 
