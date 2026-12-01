@@ -115,6 +115,7 @@ describe('countFacts', () => {
       'export const A = () => (',
       '  <>',
       '    <Button ariaLabel="Close panel" />',
+      "    <Note info={<>It's Budget left in the plot</>} />",
       "    <Chart announce={(d) => `${d.name}'s budget`} />",
       '    <p>Budget left today</p>',
       '    <p>Budget left tomorrow</p>',

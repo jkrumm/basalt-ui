@@ -55,7 +55,7 @@ function propEnd(text: string, from: number): number {
   for (let i = from; i < text.length; i++) {
     const ch = text[i] ?? ''
     if (ch === '"' && depth === 0) return text.indexOf('"', i + 1) + 1 || text.length
-    if (ch === '"' || ch === "'" || ch === '\x60') {
+    if (ch === '"' || ch === '\x60') {
       for (i++; i < text.length && text[i] !== ch; i++) if (text[i] === '\\') i++
     } else if (ch === '{') {
       depth++
