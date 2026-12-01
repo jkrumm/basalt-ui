@@ -9,7 +9,7 @@ import { relative, resolve } from 'node:path'
 
 import { checkTokens } from '../../lint/check-tokens'
 import { LINTABLE } from '../../lint/lintable'
-import { holdsReactRules, isManagedRuleId } from '../../lint/preset'
+import { holdsReactRules, isManagedRuleId, isTranslated } from '../../lint/preset'
 import { readManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import { findManifestAbove } from '../install-root'
@@ -154,9 +154,11 @@ export function runOxlint(
     }
   })
   const react = holdsReactRules(project.manifest)
+  const translated = isTranslated(project.manifest)
   const findings = diagnostics.flatMap((d) => {
     const id = normalizeId(d.code)
-    if (d.severity !== 'error' && !isManagedRuleId(id, react) && d.code !== undefined) return []
+    const managed = isManagedRuleId(id, react, translated)
+    if (d.severity !== 'error' && !managed && d.code !== undefined) return []
     const help = d.help === undefined ? '' : ` ${d.help}`
     return [
       {

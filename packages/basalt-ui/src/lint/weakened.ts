@@ -19,7 +19,7 @@ import { generatedRouteTreeOption } from '../cli/router-wiring'
 import { parseJsonc } from '../cli/source-text'
 import { findBin } from './bin'
 import { findBlanketDisables } from './blanket-disable'
-import { holdsReactRules, managedSettings } from './preset'
+import { holdsReactRules, isTranslated, managedSettings } from './preset'
 
 export type WeakenedStatus = 'passed' | 'failed' | 'skipped'
 
@@ -388,7 +388,10 @@ function nestedConfigsWithoutPreset(dir: string, roots: readonly string[]): stri
 }
 
 /** The managed ids a config's rules and overrides set; `file` names the config when it is nested. */
-function managedHits(config: Config, file: string | null, react: boolean): string[] {
+/** What of the preset's conditional rules this install holds. */
+type Held = { react: boolean; translated: boolean }
+
+function managedHits(config: Config, file: string | null, held: Held): string[] {
   const at = (table: string) => (file === null ? table : `${file} ${table}`)
   const tables: [string, unknown][] = [[at('rules'), config['rules']]]
   const overrides = config['overrides']
@@ -398,15 +401,15 @@ function managedHits(config: Config, file: string | null, react: boolean): strin
     )
   }
   return tables.flatMap(([where, rules]) =>
-    managedSettings(rules, react).map((id) => `${id} in ${where}`),
+    managedSettings(rules, held.react, held.translated).map((id) => `${id} in ${where}`),
   )
 }
 
 /** The managed ids a nested config sets; a file that does not parse is reported by its own check. */
-function nestedManagedHits(dir: string, file: string, react: boolean): string[] {
+function nestedManagedHits(dir: string, file: string, held: Held): string[] {
   try {
     const config = parseJsonc(readFileSync(resolve(dir, file), 'utf8'))
-    return config === null ? [] : managedHits(config, file, react)
+    return config === null ? [] : managedHits(config, file, held)
   } catch {
     return []
   }
@@ -426,10 +429,11 @@ function managedIds(
 ): WeakenedResult {
   const result = verdict(3, 'managed-ids')
   if (typeof config === 'string') return result('failed', config)
-  const react = holdsReactRules(manifestOf(dir))
+  const manifest = manifestOf(dir)
+  const held: Held = { react: holdsReactRules(manifest), translated: isTranslated(manifest) }
   const hits = [
-    ...managedHits(config, null, react),
-    ...nestedConfigFiles(dir, roots).flatMap((file) => nestedManagedHits(dir, file, react)),
+    ...managedHits(config, null, held),
+    ...nestedConfigFiles(dir, roots).flatMap((file) => nestedManagedHits(dir, file, held)),
   ]
   const blanket = blanketDisables(dir, roots, config)
   const nested = nestedConfigsWithoutPreset(dir, roots)

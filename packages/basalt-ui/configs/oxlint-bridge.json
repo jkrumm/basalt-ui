@@ -178,6 +178,8 @@
     "basalt/untrusted-markdown": "off",
     "basalt/page-root": "off",
     "basalt/query-home": "off",
+    "basalt/format-home": "error",
+    "basalt/label-literal": "off",
     "shadcn/no-raw-colors": [
       "error",
       {
@@ -283,6 +285,8 @@
         "basalt/app-spacing": "off",
         "basalt/motion-off-scale": "off",
         "basalt/logical-properties": "off",
+        "basalt/format-home": "off",
+        "basalt/label-literal": "off",
         "shadcn/no-raw-colors": "off",
         "shadcn/no-arbitrary-values": "off",
         "shadcn/no-unknown-classes": "off",

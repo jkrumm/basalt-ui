@@ -55,6 +55,8 @@ export type Args = {
   start: boolean
   /** `--harness`: the agent harnesses to place for; absent keeps the manifest's, else detects. */
   harnesses?: Harness[]
+  /** `--locales`: the languages the app ships; absent keeps the manifest's. */
+  locales?: string[]
 }
 
 export type Ctx = {
@@ -186,6 +188,7 @@ export function declareManifest(ctx: Ctx, legacy = false): { error: string } | n
     tokens: [...base.tokens.filter((t) => !declared.has(t.out)), ...rows],
     harnesses:
       ctx.args.harnesses ?? base.harnesses ?? detectHarnesses(ctx.root, findRepoRoot(ctx.root)),
+    ...(ctx.args.locales === undefined ? {} : { locales: ctx.args.locales }),
     ...(extra === undefined ? {} : { extra }),
     ...(isSiblingApp(ctx.root) ? { sibling: base.sibling ?? claimPrefix(ctx.root) } : {}),
   }

@@ -8,21 +8,22 @@ A `band` series takes `low` and `high` per datum: one legend key, one toggle and
 `y.side: 'right'` stands the one y axis beside the last point, and a reference line with `onAxis` writes its value on that axis as a strong tick, so the alert reads without a caption on the plot.
 
 ```tsx
+import { type Format } from 'basalt-ui'
 import type { CartesianChartProps, SeriesColor } from 'basalt-ui/charts'
 
 export type Day = { at: Date; floor: number; bid: number }
 type Colors = { measure: SeriesColor; compare: SeriesColor; rule: SeriesColor }
-const eth = (v: number): string => `${v.toFixed(2)} ETH`
+const eth = (f: Format, v: number): string => `${f.number(v, { digits: 2 })} ETH`
 type SpreadProps = Pick<CartesianChartProps<Day>, 'y' | 'refLines' | 'series'>
 
 /** The spread is a band series between the two prices; the one y axis stands on the right. */
-export function spreadChart(alert: number, c: Colors): SpreadProps {
+export function spreadChart(f: Format, alert: number, c: Colors): SpreadProps {
   return {
     // The domain fits the prices with a tenth of their span each side: a price has no zero baseline.
     y: {
       side: 'right',
       ticks: 4,
-      format: (v) => v.toFixed(2),
+      format: (v) => f.number(v, { digits: 2 }),
       domain: ([lo, hi]) => [lo - (hi - lo) / 10, hi + (hi - lo) / 10],
     },
     refLines: [{ value: alert, color: c.rule, dashed: true, onAxis: true }],
@@ -41,7 +42,7 @@ export function spreadChart(alert: number, c: Colors): SpreadProps {
         label: 'Floor',
         color: c.measure,
         y: (d) => d.floor,
-        format: eth,
+        format: (v) => eth(f, v),
       },
       {
         mark: 'line',

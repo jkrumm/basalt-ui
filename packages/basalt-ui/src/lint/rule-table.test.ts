@@ -166,6 +166,7 @@ describe('derived lists', () => {
   it('generates the preset input per profile and zone', () => {
     expect(presetInput(TABLE)).toEqual({
       plugin: 'basalt',
+      needsLocales: [],
       options: { bridge: {}, parts: {}, app: {}, repo: {}, site: {} },
       profiles: {
         bridge: ['basalt/dark-fork'],

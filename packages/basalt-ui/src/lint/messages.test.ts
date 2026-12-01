@@ -419,6 +419,9 @@ const NOT_PACKAGE_APIS: Readonly<Record<string, string>> = {
   useSearch: 'the router hook the message bans a literal `from` on',
   queryOptions: 'the TanStack Query definer query-home places under src/queries/',
   useQuery: 'the TanStack Query hook query-home shows reading a definition',
+  toISOString: 'the Date method format-home leaves a machine date to',
+  Number: 'the JS conversion format-home reads as a value no reader sees',
+  Revenue: 'an example message in a label-literal fix',
 }
 
 /** The API names and import paths a message proposes. */

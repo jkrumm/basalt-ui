@@ -51,7 +51,10 @@ const NUMBERED = [
   'motion-off-scale',
   'motion-literal',
   'query-home',
+  'format-home',
 ]
+/** Runs only where the manifest declares two or more `locales`, so no shipped preset holds it on. */
+const TRANSLATED_ONLY = 'label-literal'
 const numbers = (...ns: number[]): string[] => ns.map((n) => `basalt/${NUMBERED[n - 1]}`).toSorted()
 const basaltOn = (preset: Preset): string[] =>
   Object.entries(preset.rules)
@@ -61,7 +64,9 @@ const basaltOn = (preset: Preset): string[] =>
 
 describe('profiles', () => {
   it('has every numbered id in the rule table', () => {
-    expect(Object.keys(RULES).toSorted()).toEqual([...NUMBERED, 'logical-properties'].toSorted())
+    expect(Object.keys(RULES).toSorted()).toEqual(
+      [...NUMBERED, 'logical-properties', TRANSLATED_ONLY].toSorted(),
+    )
   })
 
   it('tokens yields no oxlint preset', () => {
@@ -75,28 +80,36 @@ describe('profiles', () => {
     expect(existsSync(join(PKG, 'configs/oxlint-tokens.json'))).toBe(false)
   })
 
-  it('bridge runs exactly ids 1-4, 6, 14, 15', () => {
-    expect(basaltOn(read('oxlint-bridge.json'))).toEqual(numbers(1, 2, 3, 4, 6, 14, 15, 17, 18))
+  it('bridge runs exactly ids 1-4, 6, 14, 15, 17, 18, 20', () => {
+    expect(basaltOn(read('oxlint-bridge.json'))).toEqual(numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20))
   })
 
-  it('parts runs ids 1-15, 17-19', () => {
+  it('parts runs ids 1-15, 17-20', () => {
     expect(basaltOn(read('oxlint-parts.json'))).toEqual(
-      numbers(...NUMBERED.slice(0, 15).map((_, i) => i + 1), 17, 18, 19),
+      numbers(...NUMBERED.slice(0, 15).map((_, i) => i + 1), 17, 18, 19, 20),
     )
   })
 
-  it('app runs ids 1-19 (page-root is app-only)', () => {
+  it('app runs ids 1-20 (page-root is app-only)', () => {
     expect(basaltOn(read('oxlint-app.json'))).toEqual(numbers(...NUMBERED.map((_, i) => i + 1)))
   })
 
   it('site runs the bridge ids and logical-properties, and no app-structure id', () => {
     expect(basaltOn(read('oxlint-site.json'))).toEqual(
-      [...numbers(1, 2, 3, 4, 6, 14, 15, 17, 18), 'basalt/logical-properties'].toSorted(),
+      [...numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20), 'basalt/logical-properties'].toSorted(),
     )
     expect(read('oxlint-site.json').rules['basalt/tw-off-law']).toEqual([
       'error',
       { profile: 'bridge' },
     ])
+  })
+
+  it('no shipped preset runs the literal-text guards: an app turns them on with its locales', () => {
+    for (const profile of ['bridge', 'parts', 'app', 'site']) {
+      const { rules } = read(`oxlint-${profile}.json`)
+      expect([undefined, 'off']).toContain(rules[`basalt/${TRANSLATED_ONLY}`] as string | undefined)
+      expect([undefined, 'off']).toContain(rules['react/jsx-no-literals'] as string | undefined)
+    }
   })
 
   it('logical-properties runs at site only', () => {

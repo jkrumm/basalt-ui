@@ -1,9 +1,8 @@
 /**
  * `primitive-bypass` (guardrails section 4, row 9): hand-rolled markup where a primitive exists.
- * Six of ten repos hand-roll tables, the console ships 10 raw controls and 20 headings, and five
- * of seven apps pin a locale. Twelve forms, all on; `figure-readout` keeps a card's headline the
- * answer while a hover moves (owner review 2). The `Intl` form points at `useFormat`, which
- * now carries `time` and an options bag. A mark drawn through the geometry seam (`useChartFocus`)
+ * Six of ten repos hand-roll tables and the console ships 10 raw controls and 20 headings. Eleven
+ * forms, all on; `figure-readout` keeps a card's headline the answer while a hover moves (owner
+ * review 2). Hand-written number and date text is `format-home`'s. A mark drawn through the geometry seam (`useChartFocus`)
  * is legal in both the SVG and the HTML data-mark form.
  *
  * Ejected and seed files define the primitives, so the preset switches the rule off there. A
@@ -25,11 +24,6 @@
  *   only as `scale`, `scaleX` or `scaleY` of a datum; a `translate` transform is not.
  *   A custom property set on the element's JSX parent is read as one set on the element itself (the
  *   child's class sizes by it); one set on a grandparent or higher is not.
- * - `intl-format`: `toFixed` is read where it renders (a JSX child expression, directly or through
- *   a template literal, `+` or a ternary). One returned from a helper, a key or a CSS value is not
- *   display text by syntax and passes. A date-fns formatter is read through a named import from
- *   `date-fns` or `date-fns/format`; a namespace import is out of reach. Test files
- *   (`*.test.*`, `*.spec.*`) are skipped: they compute expected text.
  * - `list-rows`: a row element reads when a data `.map` returns it directly (an arrow body or a
  *   `return`) and it is a lowercase `div`, `li`, `a`, `button`, `article` or `section` with a
  *   `border-t|b|y` utility, or when a `divide-y` element has the `.map` as a direct child; a row
@@ -55,15 +49,6 @@
  *   `basalt-ui/page`; one under a `div` or that is the whole return of a
  *   component (a `ChartCard` may wrap it in another file) is a cross-file fact and passes. A `Card`, `ChartCard`, `DataPanel` or any
  *   `*Card`/`*Panel` ancestor passes, and so does a `StatCell` (its `chart` slot is a kit frame).
- * - `intl-format`: a dayjs or moment formatter is read by the callee name (`dayjs(...)`,
- *   `moment(...)`, `.utc()` chains); a value held in a variable first (`const d = dayjs(at)`) is not.
- *   luxon's `toFormat`, `toRelative` and `toRelativeCalendar` read on a `DateTime.*(...)` chain
- *   rendered as JSX text (its
- *   `toLocaleString` reads anywhere, as every `toLocale*String` does); one held in a variable or
- *   returned from a helper is not. `toDateString`, `toTimeString` and `toUTCString` (English-only
- *   date text) read rendered as JSX text, as `toFixed` does; one in a prop, an object value or a
- *   template literal is not read, since `toUTCString` is also the HTTP date a header or a cookie
- *   takes.
  * - `raw-heading`: `createElement('h2', ...)`, `createElement(`h${level}`, ...)` and
  *   `React.createElement` read; a tag from a variable or a spread of arguments does not.
  * - `role-table`: a `row`, `gridcell`, `cell`, `columnheader`, `rowheader` or `rowgroup` role reads
@@ -86,7 +71,7 @@
  *   renders (`<Dots />` returning bare `<circle>`s with no `<g>`) is not read.
  */
 import type { Node, Visitor } from '../../factory'
-import { isTestFile, mergeVisitors } from '../../factory'
+import { mergeVisitors } from '../../factory'
 import type { AstForm, RuleEntry } from '../../rule-table'
 import { defineRules } from '../../rule-table'
 import { FOCUS_HOOKS } from '../class/detect'
@@ -140,17 +125,6 @@ const SVG_MARKS: ReadonlySet<string> = new Set([
   'text',
 ])
 const ROW_CHAIN: ReadonlySet<string> = new Set(['sort', 'toSorted', 'slice'])
-const LOCALE_METHODS: ReadonlySet<string> = new Set([
-  'toLocaleString',
-  'toLocaleDateString',
-  'toLocaleTimeString',
-])
-/** English-only date text, read where it renders as JSX text: `toUTCString` is also the HTTP date a header or cookie takes. */
-const ENGLISH_DATE_METHODS: ReadonlySet<string> = new Set([
-  'toDateString',
-  'toTimeString',
-  'toUTCString',
-])
 
 const isNode = (value: unknown): value is Node =>
   typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
@@ -1376,160 +1350,6 @@ function chartBodyOpening(
   }
 }
 
-const isIntlFormat = (node: Node): boolean => {
-  if (node.type !== 'NewExpression' && node.type !== 'CallExpression') return false
-  const callee = child(node, 'callee')
-  if (callee?.type !== 'MemberExpression' || callee['computed'] === true) return false
-  const method = nameOf(child(callee, 'property'))
-  return (
-    nameOf(child(callee, 'object')) === 'Intl' && method !== undefined && method.endsWith('Format')
-  )
-}
-
-const DATE_FNS_FORMATTERS: ReadonlySet<string> = new Set([
-  'format',
-  'formatDistance',
-  'formatDistanceStrict',
-  'formatDistanceToNow',
-  'formatDistanceToNowStrict',
-  'formatRelative',
-  'formatDuration',
-])
-
-const MOMENT_LIKE: ReadonlySet<string> = new Set(['dayjs', 'moment'])
-
-/** The identifier a call or member chain starts from: `DateTime` of `DateTime.fromISO(at).toUTC()`. */
-function chainRoot(node: Node | undefined): string | undefined {
-  let at = node
-  while (at?.type === 'CallExpression' || at?.type === 'MemberExpression') {
-    const next = child(at, at.type === 'CallExpression' ? 'callee' : 'object')
-    const name = nameOf(next)
-    if (name !== undefined) return name
-    at = next
-  }
-  return undefined
-}
-
-/** A luxon `DateTime` chain: `DateTime.fromISO(at)`, `DateTime.now().setZone(z)`. */
-const isLuxonChain = (node: Node | undefined): boolean =>
-  node?.type === 'CallExpression' && chainRoot(node) === 'DateTime'
-
-/** The `dayjs` or `moment` a call chain starts from: `dayjs(at)`, `dayjs(at).utc()`, `moment.utc(at)`. */
-function momentRoot(node: Node | undefined): string | undefined {
-  const root = chainRoot(node)
-  return root !== undefined && MOMENT_LIKE.has(root) ? root : undefined
-}
-
-const isMomentChain = (node: Node | undefined): boolean =>
-  node?.type === 'CallExpression' && momentRoot(node) !== undefined
-
-/** Wrappers that pass a string through: a template, `+`, a ternary, a cast. */
-const PASS_THROUGH: ReadonlySet<string> = new Set([
-  'TemplateLiteral',
-  'BinaryExpression',
-  'LogicalExpression',
-  'ConditionalExpression',
-  'ParenthesizedExpression',
-  'TSAsExpression',
-  'TSNonNullExpression',
-])
-
-/** True when the value is a child expression of a JSX element: `<span>{x.toFixed(1)}%</span>`. */
-function rendersAsChild(node: Node): boolean {
-  let at = parentOf(node)
-  while (at && PASS_THROUGH.has(at.type)) at = parentOf(at)
-  if (at?.type !== 'JSXExpressionContainer') return false
-  const owner = parentOf(at)
-  return owner?.type === 'JSXElement' || owner?.type === 'JSXFragment'
-}
-
-/**
- * `new Intl.*Format(...)`, `toLocale*String(...)`, a `toFixed` rendered as JSX text and a named
- * date-fns formatter pin the locale or the number format in app code. Reading
- * `new Intl.DateTimeFormat().resolvedOptions()` is not formatting and passes. A `.format(...)` on a
- * `dayjs(...)` or `moment(...)` call chain reads as a date-fns formatter does. Test files pass.
- */
-const intlFormat: AstForm = {
-  ...form(
-    'intl-format',
-    'Use useFormat in components and createFormat in .ts modules',
-    'A reasoned waiver where Format has no matching option',
-    ({ context, report }) => {
-      if (isTestFile(context)) return {}
-      const resolved = new WeakSet<Node>()
-      const dateFns = new Set<string>()
-      const calls: { node: Node; name: string }[] = []
-      return {
-        ImportDeclaration(node) {
-          const source = stringValue(child(node, 'source'))
-          if (source !== 'date-fns' && source !== 'date-fns/format') return
-          for (const spec of children(node, 'specifiers')) {
-            const local = nameOf(child(spec, 'local'))
-            if (local === undefined) continue
-            if (spec.type === 'ImportDefaultSpecifier' && source === 'date-fns/format') {
-              dateFns.add(local)
-            }
-            const imported = child(spec, 'imported')
-            const importedName = nameOf(imported) ?? stringValue(imported)
-            if (
-              spec.type === 'ImportSpecifier' &&
-              importedName !== undefined &&
-              DATE_FNS_FORMATTERS.has(importedName)
-            ) {
-              dateFns.add(local)
-            }
-          }
-        },
-        'Program:exit'() {
-          for (const { node, name } of calls)
-            if (dateFns.has(name)) report(node, `${name}() from date-fns`)
-        },
-        CallExpression(node) {
-          const callee = child(node, 'callee')
-          const bare = nameOf(callee)
-          if (bare !== undefined) calls.push({ node, name: bare })
-          if (callee?.type === 'MemberExpression' && callee['computed'] !== true) {
-            const method = nameOf(child(callee, 'property'))
-            if (method === 'resolvedOptions') {
-              const object = child(callee, 'object')
-              if (object) resolved.add(object)
-              return
-            }
-            if (method === 'format' && isMomentChain(child(callee, 'object'))) {
-              report(node, `${momentRoot(child(callee, 'object'))}().format()`)
-              return
-            }
-            if (
-              (method === 'toFormat' ||
-                method === 'toRelative' ||
-                method === 'toRelativeCalendar') &&
-              isLuxonChain(child(callee, 'object'))
-            ) {
-              if (rendersAsChild(node)) report(node, `DateTime.${method}()`)
-              return
-            }
-            if (
-              method === 'toFixed' ||
-              (method !== undefined && ENGLISH_DATE_METHODS.has(method))
-            ) {
-              if (rendersAsChild(node)) report(node, `${method}()`)
-              return
-            }
-            if (method !== undefined && LOCALE_METHODS.has(method)) {
-              report(node, `${method}()`)
-              return
-            }
-          }
-          if (isIntlFormat(node) && !resolved.has(node)) report(node, 'Intl.*Format()')
-        },
-        NewExpression(node) {
-          if (isIntlFormat(node) && !resolved.has(node)) report(node, 'new Intl.*Format()')
-        },
-      }
-    },
-  ),
-}
-
 /** `formsOff`: form ids a config block switches off for its files (an override, a zone). */
 const OPTIONS_SCHEMA = [
   {
@@ -1590,7 +1410,7 @@ export const PRIMITIVE_BYPASS: RuleEntry = {
   profiles: ['parts', 'app'],
   zonesOff: ['ejected', 'seed'],
   defect:
-    '6 of 10 repos hand-roll tables; console 10 raw controls, 5 tables, 20 headings, ~600 lines hand SVG; 13 selection waivers; 5 of 7 apps pin locale; axe label critical 8/8',
+    '6 of 10 repos hand-roll tables; console 10 raw controls, 5 tables, 20 headings, ~600 lines hand SVG; 13 selection waivers; axe label critical 8/8',
   forms: [
     rawControl,
     checkableInput,
@@ -1602,7 +1422,6 @@ export const PRIMITIVE_BYPASS: RuleEntry = {
     tableRows,
     listRows,
     chartBodyRoot,
-    intlFormat,
     figureReadout,
   ],
   schema: OPTIONS_SCHEMA,

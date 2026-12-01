@@ -33,7 +33,7 @@ describe('doctor and a missing Playwright', () => {
     expect(healthy.code).toBe(0)
     expect(healthy.log).toContain('playwright is not installed')
     expect(healthy.log).toContain('playwright && npx playwright install chromium')
-    expect(healthy.log).toContain('All 13 checks passed.')
+    expect(healthy.log).toContain('All 14 checks passed.')
     expect(
       healthy.log
         .split('\n')
@@ -47,11 +47,11 @@ describe('doctor and a missing Playwright', () => {
 })
 
 describe('doctor on a healthy tree', () => {
-  it.each(PROFILES)('profile %s passes all thirteen checks', async (profile) => {
+  it.each(PROFILES)('profile %s passes all fourteen checks', async (profile) => {
     const dir = makeTree(profile)
     commitTree(dir)
     const results = await runChecks(buildContext(dir, HEALTHY))
-    expect(results.map((r) => r.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+    expect(results.map((r) => r.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
     expect(results.filter((r) => r.status !== 'pass')).toEqual([])
   })
 
@@ -61,7 +61,7 @@ describe('doctor on a healthy tree', () => {
     const { code, log } = await capture(dir)
     expect(code).toBe(0)
     expect(log).toContain('docs/ resolves at')
-    expect(log).toContain('All 13 checks passed.')
+    expect(log).toContain('All 14 checks passed.')
   })
 })
 
@@ -72,7 +72,7 @@ describe('doctor reports what it could not check', () => {
     expect(code).toBe(1)
     expect(log).toContain('✖ 1 manifest')
     expect(log).toContain('⚠ SKIPPED 4 preset')
-    expect(log).not.toContain('All 13 checks passed.')
+    expect(log).not.toContain('All 14 checks passed.')
   })
 
   it('a manifest with no profile fails and names init', async () => {

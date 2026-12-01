@@ -8,14 +8,16 @@ The dots are a `dot` series with `paint`: a status per datum, closed to the tone
 The stems are a custom series with `legend: false` and `tooltip: false`: `ruleX` from zero to each value, in `ink(d)`, so a held focus dims them with the dots. A zero reference line is the baseline.
 
 ```tsx
+import { type Format } from 'basalt-ui'
 import { link } from 'basalt-ui/charts'
 import type { Series, SeriesColor } from 'basalt-ui/charts'
 
 export type Objective = { name: string; left: number }
-const percent = (v: number): string => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}%`
+const percent = (f: Format, v: number): string =>
+  f.percent(v, { digits: 1, signDisplay: 'exceptZero' })
 
 /** Dots that carry their status, on stems a custom series draws from zero. */
-export const lollipop = (dots: SeriesColor, stems: SeriesColor): Series<Objective>[] => [
+export const lollipop = (f: Format, dots: SeriesColor, stems: SeriesColor): Series<Objective>[] => [
   {
     mark: 'custom',
     key: 'stems',
@@ -41,7 +43,7 @@ export const lollipop = (dots: SeriesColor, stems: SeriesColor): Series<Objectiv
     label: 'Budget left',
     color: dots,
     y: (o) => o.left,
-    format: percent,
+    format: (v) => percent(f, v),
     // The common state keeps the series color; the two that need a hand take their tone.
     paint: (o) =>
       o.left < 0

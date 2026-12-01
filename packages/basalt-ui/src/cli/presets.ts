@@ -12,7 +12,7 @@ import { resolve } from 'node:path'
 import plugin from '../lint'
 import { tableOf } from '../lint/factory'
 import type { Contract } from '../lint/preset'
-import { buildPreset } from '../lint/preset'
+import { buildPreset, isTranslated } from '../lint/preset'
 import { renderStylelintConfig } from '../lint/stylelint/render'
 import { rootsOf } from './doctor/types'
 import { PRESET_FILE } from '../lint/weakened'
@@ -92,6 +92,7 @@ export function renderOxlintPreset(manifest: Manifest, pkgRoot: string): string 
     ejected: ejectedPaths(manifest),
     classPrefixes: manifest.classPrefixes ?? [],
     bespoke: manifest.bespoke ?? [],
+    translated: isTranslated(manifest),
   })
   return preset === undefined ? null : `${JSON.stringify(preset, null, 2)}\n`
 }

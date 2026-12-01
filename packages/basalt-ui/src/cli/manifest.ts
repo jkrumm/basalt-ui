@@ -34,6 +34,18 @@ export type Manifest = {
   viewports: string[]
   classPrefixes?: string[]
   /**
+   * The languages the app ships, BCP 47 tags, the source language first. Two or more turn on the
+   * literal-text guards (`react/jsx-no-literals`, `basalt/label-literal`) and `doctor`'s check that
+   * every language's catalogue is complete.
+   */
+  locales?: string[]
+  /**
+   * Where a language's message catalogues live, relative to the install root: paths with
+   * `{locale}`, where `*` stands for one directory or file name. Absent reads as
+   * `src/locales/{locale}.po`.
+   */
+  catalogs?: string[]
+  /**
    * Directories (relative to the install root) that draw their own surface, a game table or a
    * seating plan: `primitive-bypass` lets positioned geometry and hand-drawn marks through there.
    */
@@ -65,7 +77,7 @@ export type ManifestRead = { manifest: Manifest; format: number } | { error: str
 /**
  * The keys the CLI writes: `init`, `sync` and `eject` own them, and the pre-edit guard refuses a
  * hand edit that changes one. Every other key is the consumer's to edit: `profile`, `roots`,
- * `bespoke`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `harnesses`, `hook`,
+ * `locales`, `catalogs`, `bespoke`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `harnesses`, `hook`,
  * `tokens`, `extra`.
  */
 export const CLI_OWNED_KEYS = ['format', 'version', 'managed', 'ejected', 'sibling'] as const
@@ -83,11 +95,23 @@ const KNOWN = [
   'sibling',
   'harnesses',
   'hook',
+  'locales',
+  'catalogs',
   ...LISTS,
 ]
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
+/** A well-formed BCP 47 tag (`en`, `de-CH`, `zh-Hans`). */
+export const isLocaleTag = (tag: string): boolean => {
+  try {
+    return Intl.getCanonicalLocales(tag).length === 1
+  } catch {
+    return false
+  }
+}
+const isCatalogPattern = (pattern: string): boolean =>
+  pattern.includes('{locale}') && !/^([/\\]|[a-zA-Z]:)/.test(pattern) && !/\n|\r/.test(pattern)
 const isProfile = (v: unknown): v is Profile => PROFILES.includes(v as Profile)
 const isStrings = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((s) => typeof s === 'string')
@@ -139,6 +163,8 @@ export function parseManifest(text: string): ManifestRead {
     sibling,
     harnesses,
     hook,
+    locales,
+    catalogs,
   } = raw
   if (!isProfile(profile)) {
     const door = `run \`basalt-ui init --profile <${PROFILES.join('|')}>\``
@@ -175,6 +201,17 @@ export function parseManifest(text: string): ManifestRead {
     return bad('`harnesses` must list claude-code, codex, opencode or pi')
   }
   if (hook !== undefined && typeof hook !== 'boolean') return bad('`hook` must be true or false')
+  if (
+    locales !== undefined &&
+    !(isStrings(locales) && locales.every(isLocaleTag) && new Set(locales).size === locales.length)
+  ) {
+    return bad('`locales` must list distinct language tags (en, de, zh-Hans), the source one first')
+  }
+  if (catalogs !== undefined && !(isStrings(catalogs) && catalogs.every(isCatalogPattern))) {
+    return bad(
+      '`catalogs` must list relative paths that name {locale}, like src/locales/{locale}.po',
+    )
+  }
   const lists = LISTS.map((key) => raw[key] ?? [])
   if (!lists.every(isStrings)) return bad(`${LISTS.join(', ')} must be arrays of strings`)
   if (!(lists[4] as string[]).every(isBespokeDir)) {
@@ -196,6 +233,8 @@ export function parseManifest(text: string): ManifestRead {
       ...((lists[4] as string[]).length > 0 ? { bespoke: lists[4] as string[] } : {}),
       ...(harnesses === undefined ? {} : { harnesses: [...new Set(harnesses as Harness[])] }),
       ...(hook === undefined ? {} : { hook }),
+      ...(locales === undefined ? {} : { locales: locales as string[] }),
+      ...(catalogs === undefined ? {} : { catalogs: catalogs as string[] }),
       tokens,
       ...(extra === undefined ? {} : { extra }),
       ...(typeof sibling === 'string' ? { sibling } : {}),
@@ -225,6 +264,8 @@ export function serializeManifest(m: Manifest): string {
     ...(m.bespoke?.length ? { bespoke: m.bespoke } : {}),
     ...(m.harnesses === undefined ? {} : { harnesses: m.harnesses }),
     ...(m.hook === undefined ? {} : { hook: m.hook }),
+    ...(m.locales === undefined ? {} : { locales: m.locales }),
+    ...(m.catalogs === undefined ? {} : { catalogs: m.catalogs }),
     tokens,
     ...(extra === undefined ? {} : { extra }),
     ...(sibling === undefined ? {} : { sibling }),

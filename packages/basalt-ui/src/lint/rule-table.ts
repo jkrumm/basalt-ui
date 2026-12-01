@@ -62,6 +62,11 @@ export type RuleEntry = {
   readonly family: Family
   readonly profiles: readonly Profile[]
   readonly zonesOff?: readonly Zone[]
+  /**
+   * The rule runs only where the manifest declares this: `locales`, two or more languages. The
+   * shipped preset files list it `off`; `sync` renders it `error` for such an install.
+   */
+  readonly needs?: 'locales'
   /** The recorded defect or reproduced trap the rule stops (section 1.3: no record, no rule). */
   readonly defect: string
   /** May be empty for an id registered ahead of its body; coverage then says `not guarded:`. */
@@ -201,6 +206,8 @@ export type PresetInput = {
   readonly profiles: Readonly<Record<Profile, readonly string[]>>
   /** Rule options per profile, keyed by qualified name; only rules that declare some appear. */
   readonly options: Readonly<Record<Profile, Readonly<Record<string, readonly unknown[]>>>>
+  /** Qualified rule names that run only where the manifest declares two or more `locales`. */
+  readonly needsLocales: readonly string[]
   /** Qualified rule names switched off per zone, for the preset's `overrides`. */
   readonly zonesOff: Readonly<Record<Zone, readonly string[]>>
   /** Per zone, the form ids switched off inside a rule that stays on, keyed by qualified rule name. */
@@ -231,6 +238,7 @@ export function presetInput(table: RuleTable): PresetInput {
     )
   return {
     plugin: PLUGIN_NAME,
+    needsLocales: entries.filter(([, e]) => e.needs === 'locales').map(([id]) => qualified(id)),
     options: {
       bridge: optionsFor('bridge'),
       parts: optionsFor('parts'),
