@@ -29,10 +29,10 @@ export const flow = {
   'flow.fit': 'Zoom to fit',
   'flow.zoom': 'Zoom',
   'flow.zoomLevel': (f, scale) => f.number(scale, { style: 'percent' }),
-  'flow.issues': (_f, count) => (count === 1 ? '1 issue' : `${count} issues`),
+  'flow.issues': (f, count) => (count === 1 ? '1 issue' : `${f.number(count)} issues`),
   'flow.rowIssue': (_f, text) => `Issue: ${text}`,
   'flow.groupMenu': (_f, name) => `Actions for ${name}`,
-  'flow.toFix': (_f, count) =>
-    count === 1 ? 'Fix this before it runs' : `Fix these ${count} before it runs`,
+  'flow.toFix': (f, count) =>
+    count === 1 ? 'Fix this before it runs' : `Fix these ${f.number(count)} before it runs`,
   'flow.allSet': 'Everything it needs is in place',
 } satisfies Partial<BasaltMessages>
