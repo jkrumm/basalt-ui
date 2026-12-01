@@ -169,6 +169,65 @@ rows:
       ]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-reference-pages.json' }
+  - key: reach-fix-frame-checks
+    title: 'The shipped frames pass their own checks: type scale, nested radius, one accent'
+    repo: basalt-ui
+    kind: feature
+    seat:
+      {
+        tier: opus,
+        effort: high,
+        why: 'calibrates the frame anatomy against the rubric, a look call on every card',
+      }
+    lane: browser
+    after: [reach-fix-frames, reach-fix-cells]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-fix-frame-checks.json' }
+  - key: reach-fix-cells
+    title: 'Cell kinds carry a toned change, a richer entity, a unit in the cell and a phone card that fits'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    after: [reach-reference-pages]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-fix-cells.json' }
+  - key: reach-fix-controls
+    title: 'Widget fields past two in a toolbar, a reset that takes them, a stepper on the app clock'
+    repo: basalt-ui
+    kind: feature
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    after: [reach-reference-pages]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-fix-controls.json' }
+  - key: reach-fix-frames
+    title: 'Frames: a strip that keeps its figure, a pane readout, one empty rule, a chart beside its figure'
+    repo: basalt-ui
+    kind: feature
+    seat: { tier: opus, effort: high, why: 'card anatomy changes the owner reviews by eye' }
+    lane: browser
+    after: [reach-reference-pages]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-fix-frames.json' }
+  - key: reach-fix-chart-axes
+    title: 'Chart axes measure their ticks, labels land where asked, and no mark appears unasked'
+    repo: basalt-ui
+    kind: bug
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    after: [reach-reference-pages]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-fix-chart-axes.json' }
+  - key: reach-fix-guidance
+    title: 'What the reference pages taught the skills: shot states, rebuilt columns, the fact count'
+    repo: basalt-ui
+    kind: chore
+    seat: { role: lead, moveUp: true }
+    lane: browser
+    after: [reach-fix-controls, reach-fix-chart-axes]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/reach/reach-fix-guidance.json' }
   - key: rc-migrate-since
     title: 'A version on every migration row, so a break in 3.x reaches an app through migrate --from'
     repo: basalt-ui
@@ -371,7 +430,6 @@ rows:
     after:
       [
         rc-detail-corner,
-        reach-reference-pages,
         reach-shell,
         rc-migrate-since,
         rc-names,
@@ -387,6 +445,8 @@ rows:
         reach-i18n-packs,
         rc-engines,
         reach-i18n-guards,
+        reach-fix-frame-checks,
+        reach-fix-guidance,
       ]
     facts: { 'brief': 'docs/v3/issues/rc/rc-final-review.json' }
   - key: rc-trial-kit

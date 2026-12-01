@@ -1,0 +1,11 @@
+{
+  "why": "The owner asked, 2026-11-29, whether basalt v3 can build everything his ten ReUI references show (\"We really want to improve wiring and setup to the extend we feel confident we can build EVERYTHING with BasaltUI v3\", \"we need to have great anti slop guardrails and build an amatzing foundation\"). reach-reference-pages (Issue 3999) built the ten as playground pages from public exports only; every workaround was logged as a finding. This row closes the findings of one area that were too large for that PR. The verdict with each finding in context: docs/v3/verdicts/reach-references.md.",
+  "what": "packages/basalt-ui/src/charts/ (host.tsx, the axis and refLine code, the legend, the focus chip). Pages: apps/playground/src/routes/kit/reach/{energy,floor-price,inbound-leads}.tsx.",
+  "change": "Findings from reach-reference-pages: (1) the automatic y gutter is too narrow for \"0.40\"-style ticks, which draw into the plot and overlap a zone label (energy sets y.gutter 36 by hand). (2) x.format is typed (string | number | Date) => string even when x.value returns a number. (3) A refLine's labelAt 'end-below' is not honoured. (4) On a right-side y axis the hover pin label draws at the left edge, and tick labels ignore y.format's decimals (\"44\" beside \"38.50\"). (5) A Date x axis drops \"Jan\" at 390 and Box carries no width, so a tick format cannot adapt. (6) The bar chart draws short vertical stems across the target line on below-target bars with no prop asking for them. (7) The tooltip can cover the plotted line near the plot edge; the focus chip replaces a tick label (inbound-leads, \"418\" over 400). (8) A legend entry of a dashed series draws a solid glyph.",
+  "acceptance": [
+    "Each numbered finding is fixed with a test or recorded in docs/ROADMAP.md with the reason",
+    "energy drops its hand-set gutter"
+  ],
+  "out_of_scope": "Dense chart reduction (reach-canvas).",
+  "commits": "Conventional, empty scope, header at most 80 characters, packages/basalt-ui/** in its own commits. Never feat!: and no BREAKING CHANGE footer (docs/release.md). A pinned contract file changes in a commit of its own, \"chore: contract amendment\". A changed or removed export, prop, rule id or CLI flag gets its row in migrations/areas and regenerates the docs in the same PR. Never edit CHANGELOG.md."
+}
