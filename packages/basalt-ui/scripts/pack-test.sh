@@ -8,6 +8,11 @@
 #
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# bun extracts each warm `bun add` into $TMPDIR and never removes it (~22 MB per install). Point it
+# at this run's scratch, removed on exit with the rest.
+RUN_TMP=$(mktemp -d)
+export BUN_TMPDIR="$RUN_TMP"
+trap 'rm -rf "$RUN_TMP"' EXIT
 
 echo "==> build"
 bun run build
@@ -33,7 +38,7 @@ echo "==> assert tarball contents"
 # on entries near the START of the 1104-line listing. grep over a regular file has no writer to
 # kill. `-F` additionally stops a path being read as a regex (every filename contains `.`).
 LISTFILE=$(mktemp)
-trap 'rm -f "$LISTFILE"' EXIT
+trap 'rm -rf "$RUN_TMP"; rm -f "$LISTFILE"' EXIT
 tar -tzf "$TGZ" >"$LISTFILE"
 require() { grep -qxF "package/$1" "$LISTFILE" || { echo "MISSING in tarball: $1"; exit 1; }; }
 forbid() { if grep -qxF "package/$1" "$LISTFILE"; then echo "FORBIDDEN in tarball: $1"; exit 1; fi; }
@@ -159,7 +164,7 @@ SCRATCH4=""
 SCRATCH5=""
 SCRATCH6=""
 SCRATCH7=""
-trap 'rm -rf "$SCRATCH" "$SCRATCH2" "$SCRATCH3" "$SCRATCH4" "$SCRATCH5" "$SCRATCH6" "$SCRATCH7"; rm -f "$LISTFILE"' EXIT
+trap 'rm -rf "$RUN_TMP" "$SCRATCH" "$SCRATCH2" "$SCRATCH3" "$SCRATCH4" "$SCRATCH5" "$SCRATCH6" "$SCRATCH7"; rm -f "$LISTFILE"' EXIT
 cd "$SCRATCH"
 echo '{ "name": "scratch", "private": true, "type": "module" }' >package.json
 # vite is pinned to the package's own dev version: an unpinned `vite` resolves to the registry's

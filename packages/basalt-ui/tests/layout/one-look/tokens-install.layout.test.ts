@@ -66,7 +66,12 @@ interface Run {
 }
 
 function run(cmd: string[], cwd: string): Run {
-  const result = Bun.spawnSync(cmd, { cwd, stdout: 'pipe', stderr: 'pipe' })
+  const result = Bun.spawnSync(cmd, {
+    cwd,
+    env: { ...process.env, BUN_TMPDIR: bunTmp },
+    stdout: 'pipe',
+    stderr: 'pipe',
+  })
   return { code: result.exitCode, out: `${result.stdout}${result.stderr}` }
 }
 
@@ -85,6 +90,8 @@ const mkTmp = (label: string): string => {
 afterAll(() => {
   for (const dir of scratch) rmSync(dir, { recursive: true, force: true })
 })
+// bun extracts each warm install into $TMPDIR and never removes it: the suite's installs keep theirs here, removed in afterAll.
+const bunTmp = mkTmp('bun-tmp')
 
 /**
  * Packs the working tree. `bun pm pack` runs `prepack` (the build), so the tarball is never stale. Not where
