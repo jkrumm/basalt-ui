@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync 
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 
-import { a11yComponents } from '../../lint/preset'
+import { ruleSettings } from '../../lint/preset'
 import { SLOTS } from '../../ui/slots'
 import { seedBudget, writeBudget } from '../budget'
 import { packageRoot, readFrameworkVersion } from '../index'
@@ -227,13 +227,14 @@ export function makeTree(profile: Profile = 'app', files: Patch = {}): string {
       '.oxlintrc.basalt.json',
       JSON.stringify({
         jsPlugins: ['basalt-ui/lint', '@shadcn/lint'],
-        settings: {
-          'jsx-a11y': { components: a11yComponents(SLOTS) },
-          basalt: { pins: { oxlint: '1.95.0' } },
-        },
+        settings: { ...ruleSettings(SLOTS), basalt: { pins: { oxlint: '1.95.0' } } },
       }),
     )
-    put(dir, '.oxlintrc.json', JSON.stringify({ extends: ['./.oxlintrc.basalt.json'] }))
+    put(
+      dir,
+      '.oxlintrc.json',
+      JSON.stringify({ extends: ['./.oxlintrc.basalt.json'], settings: ruleSettings(SLOTS) }),
+    )
     put(dir, '.claude/settings.json', settingsJson())
     put(dir, '.basalt/hook.mjs', STUB_HOOK)
   }

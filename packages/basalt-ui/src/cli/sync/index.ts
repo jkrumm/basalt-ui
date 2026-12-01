@@ -16,6 +16,7 @@ import { staleRecord } from '../lint/record'
 import { MANIFEST_FORMAT, MANIFEST_PATH, readManifest, writeManifest } from '../manifest'
 import type { Manifest } from '../manifest'
 import { applySync, differences, planSync } from './engine'
+import { lintSettingsUnits } from '../lint-settings'
 import { presetFilesFor } from '../presets'
 import { coveredByRoots, undeclaredInstall } from '../resolver'
 import { placesBlock, renderBlock, renderInstallUnits, renderManaged } from './render'
@@ -102,9 +103,12 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
   const install = renderInstallUnits({ root, pkgRoot, manifest, sibling, version })
   let plan
   try {
+    const lintSettings = lintSettingsUnits(root, manifest)
+    install.problems.push(...lintSettings.problems)
     const units = [
       ...renderManaged(pkgRoot, manifest, sibling),
       ...install.units,
+      ...lintSettings.units,
       ...(opts.presetFiles ?? presetFilesFor(pkgRoot))(manifest).map((u) => ({
         ...u,
         generated: true,

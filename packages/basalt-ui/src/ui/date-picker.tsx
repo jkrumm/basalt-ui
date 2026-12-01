@@ -173,7 +173,6 @@ function PickerShell({
   return (
     <Popover open={open} onOpenChange={setOpen} present={present}>
       <PopoverTrigger
-        // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the trigger is named by aria-label or aria-labelledby spread below, and holds the value as text
         render={<button type="button" data-slot={slot} />}
         id={id}
         disabled={layout.disabled === true}

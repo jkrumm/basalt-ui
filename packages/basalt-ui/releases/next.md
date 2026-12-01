@@ -22,6 +22,7 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 ### Setup and install
 
 - Five profiles say how much you take: `tokens` (CSS only, no React), `site` (static pages on Astro), `bridge` (your components, basalt's tokens and lint), `parts` (shipped components) and `app` (the whole frame with a router).
+- The lint rules' `settings` live in your own `.oxlintrc.json`, because oxlint drops them through `extends`: `init` and `sync` write them, so expect new `jsx-a11y` findings on basalt parts.
 - Every peer is optional in `package.json`: you install the ones your imported subpaths need, and `basalt()` and `doctor` name a missing one.
 
 ### Shell and pages

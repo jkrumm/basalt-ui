@@ -37,7 +37,6 @@ export function actionMenuItems<R>(
     }
     if (action.href !== undefined)
       return (
-        // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- MenuItem passes its children into the link
         <MenuItem key={action.id} {...common} render={<AppLink href={action.href} />}>
           {content}
         </MenuItem>

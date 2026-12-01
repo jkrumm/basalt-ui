@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { a11yComponents } from '../../lint/preset'
+import { ruleSettings } from '../../lint/preset'
 import { SLOTS } from '../../ui/slots'
 import { cleanupTrees, makeTree, runCheck } from './fixture.test'
 
@@ -35,20 +35,28 @@ describe('check 4: preset applied', () => {
     expect(r.detail).toContain('.oxlintrc.basalt.json')
   })
 
-  it('fails when settings.jsx-a11y.components misses one ui/* export', async () => {
-    const components = a11yComponents(SLOTS)
-    delete components['Button']
-    const preset = {
-      jsPlugins: ['basalt-ui/lint'],
-      settings: { 'jsx-a11y': { components }, basalt: { pins: { oxlint: '1.95.0' } } },
-    }
-    const r = await runCheck(
-      makeTree('app', { '.oxlintrc.basalt.json': JSON.stringify(preset) }),
-      4,
-    )
+  it("fails when .oxlintrc.json only extends the preset: oxlint drops the preset's settings", async () => {
+    const config = { extends: ['./.oxlintrc.basalt.json'] }
+    const r = await runCheck(makeTree('app', { '.oxlintrc.json': JSON.stringify(config) }), 4)
     expect(r.status).toBe('fail')
-    expect(r.detail).toContain('misses 1 ui/* export')
-    expect(r.detail).toContain('Button')
+    expect(r.detail).toContain('.oxlintrc.json: lacks the preset')
+    expect(r.detail).toContain('basalt-ui sync')
+  })
+
+  it('fails when the app component map misses one ui/* export', async () => {
+    const settings = ruleSettings(SLOTS)
+    delete settings['jsx-a11y'].components['Button']
+    const config = { extends: ['./.oxlintrc.basalt.json'], settings }
+    const r = await runCheck(makeTree('app', { '.oxlintrc.json': JSON.stringify(config) }), 4)
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('.oxlintrc.json: lacks the preset')
+  })
+
+  it('fails on a nested config that extends the preset without its settings', async () => {
+    const nested = { extends: ['../.oxlintrc.basalt.json'] }
+    const r = await runCheck(makeTree('app', { 'src/.oxlintrc.json': JSON.stringify(nested) }), 4)
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('src/.oxlintrc.json: lacks the preset')
   })
 })
 

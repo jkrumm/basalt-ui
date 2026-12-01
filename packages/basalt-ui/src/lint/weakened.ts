@@ -375,17 +375,23 @@ function nestedConfigFiles(dir: string, roots: readonly string[]): string[] {
   return [...files].toSorted().filter((file) => file !== OXLINTRC)
 }
 
-/** The nested config files that do not extend the preset. */
-function nestedConfigsWithoutPreset(dir: string, roots: readonly string[]): string[] {
-  return nestedConfigFiles(dir, roots).filter((file) => {
-    try {
-      const config = parseJsonc(readFileSync(resolve(dir, file), 'utf8'))
-      return !asStrings(config?.['extends']).some((p) => basename(p) === PRESET_FILE)
-    } catch {
-      return true
-    }
-  })
+/** Whether a nested config file extends the preset; one that does not read does not. */
+function extendsInFile(dir: string, file: string): boolean {
+  try {
+    const config = parseJsonc(readFileSync(resolve(dir, file), 'utf8'))
+    return asStrings(config?.['extends']).some((p) => basename(p) === PRESET_FILE)
+  } catch {
+    return false
+  }
 }
+
+/** The nested config files that do not extend the preset. */
+const nestedConfigsWithoutPreset = (dir: string, roots: readonly string[]): string[] =>
+  nestedConfigFiles(dir, roots).filter((file) => !extendsInFile(dir, file))
+
+/** The nested config files that extend the preset, so each needs its rule settings. */
+export const nestedConfigsWithPreset = (dir: string, roots: readonly string[]): string[] =>
+  nestedConfigFiles(dir, roots).filter((file) => extendsInFile(dir, file))
 
 /** The managed ids a config's rules and overrides set; `file` names the config when it is nested. */
 /** What of the preset's conditional rules this install holds. */

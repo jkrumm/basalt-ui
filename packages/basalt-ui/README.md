@@ -104,6 +104,11 @@ findings on the first run. Run `oxlint .` and `./node_modules/.bin/basalt-ui lin
 before your next commit. An `.oxlintrc.json` with comments is never rewritten: `init` prints the
 `extends` line to add.
 
+oxlint does not carry `settings` through `extends`, so `init` and `sync` write the two the rules read
+(`shadcn.themeImports` and the `jsx-a11y` component map) into the app's own `.oxlintrc.json`, and into
+a nested one that extends the preset. Your other keys stay. `doctor` fails while they are missing; in a
+commented file you copy them from `.oxlintrc.basalt.json` yourself.
+
 Every file is either **managed** (basalt owns it, `sync` refreshes it, local edits are skipped and
 reported — exactly the files Claude reads, which cannot load from `node_modules`) or a **seed**
 (written once, then yours forever). One rule decides which: does Claude read the file?
@@ -541,6 +546,8 @@ load `basalt-ui/lint`; `basalt-ui init` and `sync` place the one your profile ta
 // .oxlintrc.json
 { "extends": ["./node_modules/basalt-ui/configs/oxlint-app.json"] }
 ```
+
+An `extends` line carries rules, never `settings`: `basalt-ui sync` writes the preset's into this file.
 
 `tsconfig.json` `extends` resolves the SAME way, through package exports (`bundler`
 `moduleResolution`, CI-verified by `scripts/pack-test.sh`) — three raw presets, `base` (the shared

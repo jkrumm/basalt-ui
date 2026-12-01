@@ -779,6 +779,29 @@ for pair in "typescript:$TS7_VERSION" "typescript5:$TS5_VERSION"; do
   node "$compiler" -p tsconfig.surface.json
   echo "types: TypeScript $version compiles the blocks and the published surface"
 done
+# The shipped extends line carries the rules and not their settings, which oxlint drops: sync writes
+# them into the app's own config, and a probe rule reads what a JS rule receives.
+cat >probe.mjs <<'JS'
+const dump = (context) => ({
+  Program(node) {
+    const { shadcn, 'jsx-a11y': a11y } = context.settings
+    context.report({ node, message: `SETTINGS themeImports=${shadcn?.themeImports} Button=${a11y?.components?.Button}` })
+  },
+})
+export default { meta: { name: 'probe' }, rules: { dump: { create: dump } } }
+JS
+echo 'export const probed = 1' >probed.ts
+probe() {
+  node -e 'const fs = require("node:fs"); const c = JSON.parse(fs.readFileSync(".oxlintrc.json", "utf8")); fs.writeFileSync(".oxlintrc.probe.json", JSON.stringify({ ...c, jsPlugins: ["./probe.mjs"], rules: { "probe/dump": "error" } }))'
+  ./node_modules/.bin/oxlint -c .oxlintrc.probe.json probed.ts >probe.log 2>&1 || true
+}
+probe
+grep -qF 'themeImports=undefined Button=undefined' probe.log || { cat probe.log; echo "FAILED: oxlint now carries settings through extends: sync need not write them"; exit 1; }
+./node_modules/.bin/basalt-ui sync >sync.log 2>&1 || { cat sync.log; echo "FAILED: sync on the scratch consumer"; exit 1; }
+probe
+grep -qF 'themeImports=^basalt-ui/ Button=button' probe.log || { cat probe.log; echo "FAILED: a rule behind the shipped extends line sees no preset settings"; exit 1; }
+rm probe.mjs probed.ts probe.log sync.log .oxlintrc.probe.json
+echo "settings: rules behind the shipped extends line see themeImports and the jsx-a11y component map"
 ./node_modules/.bin/oxlint -c .oxlintrc.json --deny-warnings src
 echo "blocks: $(echo $BLOCKS | wc -w | tr -d ' ') added, and the localise-app recipe; tsc and oxlint (app preset, deny warnings) clean"
 

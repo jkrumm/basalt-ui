@@ -16,6 +16,8 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import stylelint from 'stylelint'
 
+import { ruleSettings } from '../../lint/preset'
+import { SLOTS } from '../../ui/slots'
 import { readBudget, seedBudget } from '../budget'
 import { packageRoot, run } from '../index'
 import { sync } from '../sync'
@@ -306,6 +308,7 @@ describe('init: presets by profile', () => {
     expect(existsSync(join(dir, '.stylelintrc.basalt.json'))).toBe(true)
     expect(JSON.parse(read(dir, '.oxlintrc.json'))).toEqual({
       extends: ['./.oxlintrc.basalt.json'],
+      settings: ruleSettings(SLOTS),
     })
     expect(existsSync(join(dir, '.claude/rules'))).toBe(true)
     expect(read(dir, 'AGENTS.md')).toContain('basalt:begin')
@@ -340,6 +343,7 @@ describe('init: presets by profile', () => {
     expect(JSON.parse(read(dir, '.oxlintrc.json'))).toEqual({
       rules: { 'no-console': 'warn' },
       extends: ['./.oxlintrc.basalt.json'],
+      settings: ruleSettings(SLOTS),
     })
   })
 
@@ -358,6 +362,7 @@ describe('init: presets by profile', () => {
     const { log } = await runInit(['--profile', 'bridge', '--root', 'src'], dir)
     expect(read(dir, '.oxlintrc.json')).toBe('{\n  // mine\n  "rules": {}\n}\n')
     expect(log).toContain('"./.oxlintrc.basalt.json" to "extends"')
+    expect(log).toContain('copy `settings.shadcn` and `settings.jsx-a11y`')
   })
 })
 
