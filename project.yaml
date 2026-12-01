@@ -42,24 +42,28 @@ steps:
     needs: [browser, network]
     remote: true
     dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
     carry: [packages/basalt-ui/dist]
   unit-fast:
     make: test-fast
     needs: [browser, network, git]
     remote: true
     dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
     carry: [packages/basalt-ui/dist]
   layout-fast:
     make: layout-fast
     needs: [browser, network]
     remote: true
     dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
     carry: [packages/basalt-ui/dist, apps/playground/dist, apps/expression/dist]
   quality-matrix:
     make: quality-matrix
     needs: [browser]
     remote: true
     dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
     carry:
       [
         packages/basalt-ui/dist,
@@ -71,4 +75,5 @@ steps:
     needs: [browser]
     remote: true
     dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
     carry: [packages/basalt-ui/dist, apps/playground-astro/dist, apps/playground-astro/dist-site]
