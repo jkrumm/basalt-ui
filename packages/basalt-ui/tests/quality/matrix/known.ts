@@ -154,7 +154,8 @@ export const KNOWN: readonly KnownFinding[] = [
   {
     route: '/charts',
     assertion: 'labelOverlap',
-    item: /"High 84\.5 kg" x "84|"\[Ţàŕĝéţ[^"]*" x "\d+/,
+    // The caption's word is the provider's (`charts.extremeHigh`), so the data point names it in every language.
+    item: /"[^"]*84\.5 kg" x "84|"\[Ţàŕĝéţ[^"]*" x "\d+/,
     owner: 'charts: an extremes or reference label covers the inset y tick labels',
   },
   // A fourth, on a reference page master added: the longer series end label reaches the reference line's.
