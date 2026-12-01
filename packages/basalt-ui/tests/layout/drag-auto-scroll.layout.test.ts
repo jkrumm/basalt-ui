@@ -161,9 +161,25 @@ layout('drag auto-scroll', () => {
     await page.raw.waitForFunction((sel) => document.querySelector(sel)!.scrollTop > 400, frame, {
       timeout: 8000,
     })
-    // Leave the edge band and let the engine see what is now under the pointer, as the browser's own dragover does.
-    await page.raw.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 })
-    await page.raw.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 2)
+    // Leave the edge band, so the list stops scrolling.
+    const x = box.x + box.width / 2
+    const middle = box.y + box.height / 2
+    await page.raw.mouse.move(x, middle, { steps: 4 })
+    await page.settle()
+    // Where it stopped is timing, so a fixed point can be the gap between two rows, which is no drop
+    // target. Aim into the upper half of the first row below the middle, read after the scroll.
+    const aim = await page.raw.evaluate(
+      ([sel, from]) => {
+        const rows = [...document.querySelectorAll(`${sel} [data-sortable="item"]`)]
+        const row = rows.map((el) => el.getBoundingClientRect()).find((r) => r.top >= Number(from))!
+        return row.top + row.height / 4
+      },
+      [frame, middle] as const,
+    )
+    // The native drag sends a dragover only on a move: the drop line says the engine has the target.
+    await page.raw.mouse.move(x, aim)
+    await page.raw.mouse.move(x + 1, aim)
+    await page.raw.locator('[data-sortable="item"][data-edge="before"]').waitFor()
     await page.raw.mouse.up()
     await page.settle()
     const order = await page.raw.evaluate(() =>
