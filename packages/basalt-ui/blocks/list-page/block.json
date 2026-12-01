@@ -2,7 +2,7 @@
   "name": "list-page",
   "archetype": "list page",
   "summary": "The parts list page: saved views with counts, a stock summary strip, a parts grid with bulk actions and a record panel that edits a part.",
-  "files": ["ListPage.tsx", "PartRecord.tsx", "model.ts"],
+  "files": ["ListPage.tsx", "PartRecord.tsx", "model.ts", "words.ts"],
   "imports": [
     "basalt-ui",
     "basalt-ui/cards",

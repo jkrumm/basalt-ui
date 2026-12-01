@@ -13,6 +13,11 @@ import { ClipboardList, FileSpreadsheet, SquarePen } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import type { Decision, MentionTarget, Turn } from './model'
+import { ASSISTANT_WORDS } from './words'
+import type { AssistantWords } from './words'
+
+/** The tool's name as the model calls it: an identifier, not a word. */
+const PLACE_ORDER = 'place_order'
 
 type Feedback = Extract<MessageAction, { kind: 'feedback' }>['value']
 type Mentions = NonNullable<ComposerProps<MentionTarget>['mentions']>['source']
@@ -39,6 +44,8 @@ export type AssistantProps = {
   models: Models
   /** The draft the composer opens with. */
   draft?: string
+  /** The words the thread writes; the English default when none is passed. */
+  words?: AssistantWords
 }
 
 const textOf = (turn: Turn): string =>
@@ -59,6 +66,7 @@ export function Assistant({
   mentions,
   models,
   draft,
+  words = ASSISTANT_WORDS,
 }: AssistantProps): ReactElement {
   const [feedback, setFeedback] = useState<Readonly<Record<string, Feedback>>>({})
   const [chosen, setChosen] = useState<string[]>(['atlas-4', 'swift-2'])
@@ -68,20 +76,20 @@ export function Assistant({
     place_order: (view: ToolView) =>
       view.state === 'awaiting-approval' ? (
         <span className="flex items-center gap-2">
-          <span className="font-mono text-sm">place_order</span>
+          <span className="font-mono text-sm">{PLACE_ORDER}</span>
           <Button
             size="sm"
             variant="primary"
             onClick={() => onDecide({ tool: view.name, approved: true })}
           >
-            Approve
+            {words.approve}
           </Button>
           <Button size="sm" onClick={() => onDecide({ tool: view.name, approved: false })}>
-            Deny
+            {words.deny}
           </Button>
         </span>
       ) : (
-        <span className="font-mono text-sm">place_order</span>
+        <span className="font-mono text-sm">{PLACE_ORDER}</span>
       ),
   }
 
@@ -100,10 +108,10 @@ export function Assistant({
 
   return (
     <Page area="ref-assistant" fill>
-      <PageBar actions={[{ id: 'new', label: 'New chat', icon: SquarePen, onClick: onNew }]} />
+      <PageBar actions={[{ id: 'new', label: words.newChat, icon: SquarePen, onClick: onNew }]} />
       <div data-shot="assistant" className="flex min-h-0 flex-1 flex-col">
         <div className="grid min-h-0 flex-1 grid-rows-1 p-1">
-          <ScrollArea aria-label="Conversation">
+          <ScrollArea aria-label={words.conversation}>
             <ol className="flex flex-col items-center gap-6 py-6">
               {turns.map((turn) => {
                 const live = busy && turn === last && turn.from === 'assistant'
@@ -122,8 +130,8 @@ export function Assistant({
         </div>
         <div className="flex justify-center px-4 pb-4">
           <Composer<MentionTarget>
-            aria-label="Message"
-            placeholder="Ask about stock, suppliers or orders. Type @ to mention one."
+            aria-label={words.composer.label}
+            placeholder={words.composer.placeholder}
             className="w-full max-w-3xl"
             {...(draft !== undefined && { defaultValue: draft })}
             status={status}
@@ -133,20 +141,20 @@ export function Assistant({
             add={[
               {
                 id: 'report',
-                label: 'Stock report',
+                label: words.composer.add.report,
                 icon: FileSpreadsheet,
                 onSelect: () => undefined,
               },
               {
                 id: 'order',
-                label: 'Purchase order',
+                label: words.composer.add.order,
                 icon: ClipboardList,
                 onSelect: () => undefined,
               },
             ]}
             files={{ accept: 'image/*,.pdf,.csv', maxSize: 10_000_000, maxFiles: 4 }}
             model={{
-              'aria-label': 'Models',
+              'aria-label': words.composer.models,
               multiple: true,
               options: models,
               value: chosen,

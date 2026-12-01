@@ -2,7 +2,7 @@
   "name": "mailbox",
   "archetype": "mailbox",
   "summary": "A mailbox: folders as counted tabs, a list of mail under day groups beside a reader the user can widen, a thread, and a composer that opens under the thread, as a panel, a window or the page.",
-  "files": ["Mailbox.tsx", "model.ts"],
+  "files": ["Mailbox.tsx", "model.ts", "words.ts"],
   "imports": [
     "basalt-ui",
     "basalt-ui/ai",

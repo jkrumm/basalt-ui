@@ -32,47 +32,37 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
-import {
-  CATEGORY_LABELS,
-  NOTE_TYPE_LABELS,
-  ORDER_LABELS,
-  ORDER_STATES,
-  ORDER_TONE,
-  RATING_LABELS,
-  RATING_TONE,
-  STOCK,
-  STOCK_LABELS,
-  STOCK_TONE,
-} from './model'
+import { ORDER_STATES, ORDER_TONE, RATING_TONE, STOCK, STOCK_TONE } from './model'
 import type { Note, NoteType, Order, Part, Rating, Supplier, SupplierRecords } from './model'
+import { RECORD_PAGE_WORDS } from './words'
+import type { RecordPageWords } from './words'
 
-const RATING_OPTIONS = (Object.keys(RATING_LABELS) as Rating[]).map((value) => ({
-  value,
-  label: RATING_LABELS[value],
-}))
-
-/** A supplier's rating, edited as one of three in place: a kind the app declares once. */
-const ratingKind = defineControlKind<Rating>({
-  id: 'rating',
-  render: (bind, { label }) => (
-    <Segmented {...bind} size="sm" aria-label={label} options={RATING_OPTIONS} />
-  ),
-})
+/** A supplier's rating, edited as one of three in place: a kind the app declares once per words. */
+const ratingKind = (words: RecordPageWords) =>
+  defineControlKind<Rating>({
+    id: 'rating',
+    render: (bind, { label }) => (
+      <Segmented
+        {...bind}
+        size="sm"
+        aria-label={label}
+        options={(Object.keys(words.rating) as Rating[]).map((value) => ({
+          value,
+          label: words.rating[value],
+        }))}
+      />
+    ),
+  })
 
 const TABS = ['overview', 'activity', 'orders', 'parts', 'notes'] as const
+const TERM_VALUES = ['Net 30', 'Net 45', 'Net 60', 'Letter of credit'] as const
 
 /** The record's tab and the create flow are fields: a link opens either, Back walks the tabs. The route wires it. */
 export const recordControls = defineControls({
   id: 'ref-supplier',
   scope: 'page',
   fields: {
-    tab: field.enum(TABS, 'overview', { history: 'push' }).labels({
-      overview: 'Overview',
-      activity: 'Activity',
-      orders: 'Orders',
-      parts: 'Parts',
-      notes: 'Notes',
-    }),
+    tab: field.enum(TABS, 'overview', { history: 'push' }).labels(RECORD_PAGE_WORDS.tabs),
     order: field.boolean(false),
   },
 })
@@ -84,11 +74,6 @@ const NOTE_ICONS: Record<NoteType, typeof Phone> = {
   email: Mail,
   memo: StickyNote,
 }
-
-const TERMS = ['Net 30', 'Net 45', 'Net 60', 'Letter of credit'].map((value) => ({
-  value,
-  label: value,
-}))
 
 const percent = (share: number): string => `${Math.round(share * 100)} %`
 const isOpen = (o: Order): boolean => o.state !== 'received'
@@ -105,28 +90,35 @@ function OrdersTable({
   id,
   now,
   compact = false,
-}: Related<Order> & { id: string; now: number; compact?: boolean }): ReactElement {
+  words,
+}: Related<Order> & {
+  id: string
+  now: number
+  compact?: boolean
+  words: RecordPageWords
+}): ReactElement {
+  const w = words.ordersTable
   const t = useDataTable<Order>({
     id,
-    label: 'Purchase orders',
+    label: w.label,
     columns: [
-      oc.entity('number', { header: 'Order', mono: true }),
+      oc.entity('number', { header: w.columns.order, mono: true }),
       oc.status('state', {
-        header: 'State',
+        header: w.columns.state,
         options: ORDER_STATES,
-        labels: ORDER_LABELS,
+        labels: words.orderState,
         tone: (s) => ORDER_TONE[s],
       }),
-      oc.countdown('due', { header: 'Due' }),
+      oc.countdown('due', { header: w.columns.due }),
       ...(compact
         ? []
         : [
-            oc.person('buyer', { header: 'Buyer' }),
-            oc.date('ordered', { header: 'Ordered', priority: 2 }),
-            oc.number('lines', { header: 'Lines', priority: 3 }),
+            oc.person('buyer', { header: w.columns.buyer }),
+            oc.date('ordered', { header: w.columns.ordered, priority: 2 }),
+            oc.number('lines', { header: w.columns.lines, priority: 3 }),
           ]),
       oc.money('total', {
-        header: 'Total',
+        header: w.columns.total,
         currency: 'EUR',
         ...(compact ? {} : { footer: 'sum' as const }),
       }),
@@ -136,26 +128,32 @@ function OrdersTable({
     getRowId: (o) => o.id,
     mode: { kind: 'client' },
     now,
-    empty: { cause: 'No open orders with this supplier. New order starts one.' },
+    empty: { cause: w.empty },
   })
   return <DataTable table={t} />
 }
 
-function PartsTable({ rows, phase, now }: Related<Part> & { now: number }): ReactElement {
+function PartsTable({
+  rows,
+  phase,
+  now,
+  words,
+}: Related<Part> & { now: number; words: RecordPageWords }): ReactElement {
+  const w = words.partsTable
   const t = useDataTable<Part>({
     id: 'ref-supplier-parts',
-    label: 'Parts supplied',
+    label: w.label,
     columns: [
-      pc.entity('name', { header: 'Part', ref: (p) => p.sku }),
+      pc.entity('name', { header: w.columns.part, ref: (p) => p.sku }),
       pc.status('stock', {
-        header: 'Stock',
+        header: w.columns.stock,
         options: STOCK,
-        labels: STOCK_LABELS,
+        labels: words.stock,
         tone: (s) => STOCK_TONE[s],
       }),
-      pc.number('onHand', { header: 'On hand', unit: 'pcs' }),
-      pc.countdown('nextDelivery', { header: 'Next delivery' }),
-      pc.money('value', { header: 'Stock value', currency: 'EUR', footer: 'sum' }),
+      pc.number('onHand', { header: w.columns.onHand, unit: 'pcs' }),
+      pc.countdown('nextDelivery', { header: w.columns.nextDelivery }),
+      pc.money('value', { header: w.columns.stockValue, currency: 'EUR', footer: 'sum' }),
     ],
     data: rows,
     phase,
@@ -166,15 +164,21 @@ function PartsTable({ rows, phase, now }: Related<Part> & { now: number }): Reac
   return <DataTable table={t} />
 }
 
-function NotesTable({ rows, phase, now }: Related<Note> & { now: number }): ReactElement {
+function NotesTable({
+  rows,
+  phase,
+  now,
+  words,
+}: Related<Note> & { now: number; words: RecordPageWords }): ReactElement {
+  const w = words.notesTable
   const t = useDataTable<Note>({
     id: 'ref-supplier-notes',
-    label: 'Notes',
+    label: w.label,
     columns: [
-      nc.title('title', { header: 'Note', type: (n) => n.type, icons: NOTE_ICONS }),
-      nc.text('body', { header: 'Preview', quiet: true }),
-      nc.person('author', { header: 'Author' }),
-      nc.relativeTime('updated', { header: 'Updated' }),
+      nc.title('title', { header: w.columns.note, type: (n) => n.type, icons: NOTE_ICONS }),
+      nc.text('body', { header: w.columns.preview, quiet: true }),
+      nc.person('author', { header: w.columns.author }),
+      nc.relativeTime('updated', { header: w.columns.updated }),
     ],
     data: rows,
     phase,
@@ -186,13 +190,20 @@ function NotesTable({ rows, phase, now }: Related<Note> & { now: number }): Reac
 }
 
 /** What happened with the supplier, newest first: orders placed and received, and notes written. */
-function activityOf(f: Format, orders: readonly Order[], notes: readonly Note[], now: number) {
+function activityOf(
+  f: Format,
+  orders: readonly Order[],
+  notes: readonly Note[],
+  now: number,
+  words: RecordPageWords,
+) {
+  const w = words.activity
   const placed = orders.map((o) => ({
     id: `${o.id}-placed`,
     at: Date.parse(o.ordered) + 10 * 3_600_000,
     actor: { name: o.buyer },
-    title: `placed ${o.number}`,
-    body: `${o.lines} ${o.lines === 1 ? 'line' : 'lines'}, due ${f.date(Date.parse(o.due))}`,
+    title: w.placed(o.number),
+    body: w.linesDue(o.lines, f.date(Date.parse(o.due))),
     icon: Plus,
   }))
   const received = orders
@@ -200,8 +211,8 @@ function activityOf(f: Format, orders: readonly Order[], notes: readonly Note[],
     .map((o) => ({
       id: `${o.id}-received`,
       at: Date.parse(o.due) + 14 * 3_600_000,
-      actor: { name: 'Goods in', shape: 'object' as const, icon: Truck },
-      title: `received ${o.number}`,
+      actor: { name: w.goodsIn, shape: 'object' as const, icon: Truck },
+      title: w.received(o.number),
       icon: Truck,
     }))
   const written = notes.map((n) => ({
@@ -209,7 +220,7 @@ function activityOf(f: Format, orders: readonly Order[], notes: readonly Note[],
     at: Date.parse(n.updated),
     actor: { name: n.author },
     title: n.title,
-    chips: [NOTE_TYPE_LABELS[n.type], n.part],
+    chips: [words.noteType[n.type], n.part],
     icon: NOTE_ICONS[n.type],
   }))
   return [...placed, ...received, ...written]
@@ -221,13 +232,15 @@ function activityOf(f: Format, orders: readonly Order[], notes: readonly Note[],
 function RelatedParts({
   parts,
   partHref,
+  words,
 }: {
   parts: readonly Part[] | undefined
   partHref: (partId: string) => NavTarget
+  words: RecordPageWords
 }): ReactElement {
   const f = useFormat()
   const top = (parts ?? []).toSorted((a, b) => b.value - a.value).slice(0, 4)
-  if (top.length === 0) return <p className="m-0 text-sm text-muted-foreground">No parts yet.</p>
+  if (top.length === 0) return <p className="m-0 text-sm text-muted-foreground">{words.noParts}</p>
   return (
     <CardGrid>
       {top.map((p) => (
@@ -236,11 +249,14 @@ function RelatedParts({
           title={p.name}
           subtitle={p.sku}
           avatar={{ shape: 'object', icon: Package }}
-          relation={CATEGORY_LABELS[p.category]}
+          relation={words.category[p.category]}
           facts={[
-            { label: 'On hand', value: `${f.number(p.onHand)} pcs` },
-            { label: 'Stock value', value: f.money(p.value, 'EUR') },
-            { label: 'Delivery', value: f.date(Date.parse(p.nextDelivery), 'day') },
+            { label: words.relationFacts.onHand, value: `${f.number(p.onHand)} pcs` },
+            { label: words.relationFacts.stockValue, value: f.money(p.value, 'EUR') },
+            {
+              label: words.relationFacts.delivery,
+              value: f.date(Date.parse(p.nextDelivery), 'day'),
+            },
           ]}
           href={partHref(p.id)}
         />
@@ -255,15 +271,19 @@ function Overview({
   edit,
   now,
   partHref,
+  words,
 }: {
   supplier: Supplier
   records: QueryStateLike & { data?: SupplierRecords | undefined }
   edit: (change: Partial<Supplier>) => void
   now: number
   partHref: (partId: string) => NavTarget
+  words: RecordPageWords
 }): ReactElement {
   const f = useFormat()
   const open = records.data?.orders.filter(isOpen)
+  const p = words.properties
+  const ratingControl = ratingKind(words)
   return (
     <div className="grid gap-4 @wide:grid-cols-3">
       <div className="flex min-w-0 flex-col gap-4 @wide:col-span-2">
@@ -273,7 +293,7 @@ function Overview({
               {
                 id: 'contact',
                 kind: 'text',
-                label: 'Contact',
+                label: p.contact,
                 value: supplier.contact,
                 autoComplete: 'name',
                 onCommit: (contact) => {
@@ -283,7 +303,7 @@ function Overview({
               {
                 id: 'role',
                 kind: 'text',
-                label: 'Role',
+                label: p.role,
                 value: supplier.contactRole,
                 autoComplete: 'organization-title',
                 onCommit: (contactRole) => {
@@ -293,7 +313,7 @@ function Overview({
               {
                 id: 'domain',
                 kind: 'text',
-                label: 'Website',
+                label: p.website,
                 value: supplier.domain,
                 type: 'url',
                 inputMode: 'url',
@@ -305,12 +325,12 @@ function Overview({
               {
                 id: 'email',
                 kind: 'text',
-                label: 'Email',
+                label: p.email,
                 value: supplier.email,
                 type: 'email',
                 inputMode: 'email',
                 autoComplete: 'email',
-                validate: (next) => (next.includes('@') ? undefined : 'Error: an email has an @.'),
+                validate: (next) => (next.includes('@') ? undefined : p.emailError),
                 onCommit: (email) => {
                   edit({ email })
                 },
@@ -318,7 +338,7 @@ function Overview({
               {
                 id: 'phone',
                 kind: 'text',
-                label: 'Phone',
+                label: p.phone,
                 value: supplier.phone,
                 type: 'tel',
                 inputMode: 'tel',
@@ -330,56 +350,64 @@ function Overview({
               {
                 id: 'lead',
                 kind: 'number',
-                label: 'Quoted lead time',
+                label: p.quotedLeadTime,
                 value: supplier.leadDays,
-                unit: 'days',
+                unit: p.daysUnit,
                 min: 0,
                 max: 365,
                 onCommit: (leadDays) => {
                   edit({ leadDays })
                 },
               },
-              { id: 'on-time', label: 'On time, 12 months', value: percent(supplier.onTime) },
+              { id: 'on-time', label: p.onTime, value: percent(supplier.onTime) },
               {
                 id: 'terms',
                 kind: 'select',
-                label: 'Payment terms',
+                label: p.paymentTerms,
                 value: supplier.terms,
-                options: TERMS,
+                options: TERM_VALUES.map((value) => ({ value, label: words.terms[value] })),
                 onCommit: (terms) => {
                   edit({ terms })
                 },
               },
               controlProperty({
                 id: 'rating',
-                label: 'Rating',
-                control: ratingKind,
+                label: p.rating,
+                control: ratingControl,
                 value: supplier.rating,
                 display: (
-                  <Badge tone={RATING_TONE[supplier.rating]}>
-                    {RATING_LABELS[supplier.rating]}
-                  </Badge>
+                  <Badge tone={RATING_TONE[supplier.rating]}>{words.rating[supplier.rating]}</Badge>
                 ),
                 onCommit: (rating) => {
                   edit({ rating })
                 },
               }),
-              { id: 'since', label: 'Supplier since', value: f.date(Date.parse(supplier.since)) },
-              { id: 'currency', label: 'Quoted currency', value: 'EUR' },
+              { id: 'since', label: p.supplierSince, value: f.date(Date.parse(supplier.since)) },
+              { id: 'currency', label: p.quotedCurrency, value: 'EUR' },
             ]}
           />
         </Card>
-        <Section title="Open orders" summary="Placed and not yet received in full">
-          <OrdersTable rows={open} phase={records} id="ref-supplier-open" now={now} compact />
+        <Section title={words.openOrders.title} summary={words.openOrders.summary}>
+          <OrdersTable
+            rows={open}
+            phase={records}
+            id="ref-supplier-open"
+            now={now}
+            compact
+            words={words}
+          />
         </Section>
       </div>
       <Section
-        title="Parts supplied"
+        title={words.partsSupplied}
         {...(records.data !== undefined && {
-          summary: `${Math.min(4, records.data.parts.length)} of ${records.data.parts.length} by stock value`,
+          summary: words.partsSummary(
+            Math.min(4, records.data.parts.length),
+            records.data.parts.length,
+          ),
         })}
       >
-        <RelatedParts parts={records.data?.parts} partHref={partHref} />
+        <RelatedParts parts={records.data?.parts} partHref={partHref} words={words} />
       </Section>
     </div>
   )
@@ -411,6 +439,8 @@ export type RecordPageProps = {
   newOrder: (dialog: NewOrderSlot) => ReactNode
   /** The supplier list the page was opened from: previous, next and close in the bar, `k` and `j`. */
   steps?: PageRecords
+  /** The words the page writes; the English default when none is passed. */
+  words?: RecordPageWords
 }
 
 /**
@@ -427,6 +457,7 @@ export function RecordPage({
   partHref,
   newOrder,
   steps,
+  words = RECORD_PAGE_WORDS,
 }: RecordPageProps): ReactElement {
   // The demo has no server: an edit lives in the page, per supplier, over the one the inventory holds.
   const [edits, setEdits] = useState<Readonly<Record<string, Partial<Supplier>>>>({})
@@ -435,13 +466,14 @@ export function RecordPage({
   const [ordering, setOrdering] = useControl(recordControls.field.order)
   const related = records.data
   const f = useFormat()
-  const activity = related === undefined ? [] : activityOf(f, related.orders, related.notes, now)
-  const parent = { label: 'Parts', href: partsHref }
+  const activity =
+    related === undefined ? [] : activityOf(f, related.orders, related.notes, now, words)
+  const parent = { label: words.partsParent, href: partsHref }
   if (record === undefined) {
     return (
       <Page area="ref-supplier">
-        <PageBar title="Supplier" parent={parent} />
-        <EmptyState cause={`No supplier has the id ${id}.`} />
+        <PageBar title={words.fallbackTitle} parent={parent} />
+        <EmptyState cause={words.noSupplier(id)} />
       </Page>
     )
   }
@@ -452,7 +484,7 @@ export function RecordPage({
         identity={{
           avatar: { shape: 'object', icon: Factory },
           subtitle: `${record.city}, ${record.country}`,
-          tags: <Badge tone={RATING_TONE[record.rating]}>{RATING_LABELS[record.rating]}</Badge>,
+          tags: <Badge tone={RATING_TONE[record.rating]}>{words.rating[record.rating]}</Badge>,
         }}
         parent={parent}
         records={steps}
@@ -464,7 +496,8 @@ export function RecordPage({
         }}
         tabs={{
           state: recordControls.field.tab,
-          label: 'Supplier',
+          label: words.tabsLabel,
+          labels: words.tabs,
           badges:
             related === undefined
               ? {}
@@ -478,11 +511,16 @@ export function RecordPage({
                 },
         }}
         actions={[
-          { id: 'email', label: 'Email contact', icon: Mail, onClick: () => undefined },
-          { id: 'edit', label: 'Edit', icon: Pencil, onClick: () => undefined },
+          {
+            id: 'email',
+            label: words.actions.emailContact,
+            icon: Mail,
+            onClick: () => undefined,
+          },
+          { id: 'edit', label: words.actions.edit, icon: Pencil, onClick: () => undefined },
           {
             id: 'order',
-            label: 'New order',
+            label: words.actions.newOrder,
             icon: Plus,
             primary: true,
             onClick: () => setOrdering(true),
@@ -495,6 +533,7 @@ export function RecordPage({
           records={records}
           now={now}
           partHref={partHref}
+          words={words}
           edit={(change) => {
             setEdits((previous) => ({ ...previous, [id]: { ...previous[id], ...change } }))
           }}
@@ -502,7 +541,7 @@ export function RecordPage({
       )}
       {tab === 'activity' && (
         <EventList
-          title="Activity"
+          title={words.tabs.activity}
           phase={records}
           items={activity}
           group="period"
@@ -512,10 +551,20 @@ export function RecordPage({
         />
       )}
       {tab === 'orders' && (
-        <OrdersTable rows={related?.orders} phase={records} id="ref-supplier-orders" now={now} />
+        <OrdersTable
+          rows={related?.orders}
+          phase={records}
+          id="ref-supplier-orders"
+          now={now}
+          words={words}
+        />
       )}
-      {tab === 'parts' && <PartsTable rows={related?.parts} phase={records} now={now} />}
-      {tab === 'notes' && <NotesTable rows={related?.notes} phase={records} now={now} />}
+      {tab === 'parts' && (
+        <PartsTable rows={related?.parts} phase={records} now={now} words={words} />
+      )}
+      {tab === 'notes' && (
+        <NotesTable rows={related?.notes} phase={records} now={now} words={words} />
+      )}
       {newOrder({
         supplier: record,
         open: ordering,

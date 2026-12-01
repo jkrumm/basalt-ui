@@ -2,7 +2,7 @@
   "name": "assistant",
   "archetype": "assistant",
   "summary": "An assistant thread: user bubbles, answers with a folded reasoning trace and actions, and a composer with mentions, attachments and a model picker.",
-  "files": ["Assistant.tsx", "model.ts"],
+  "files": ["Assistant.tsx", "model.ts", "words.ts"],
   "imports": [
     "basalt-ui/ai",
     "basalt-ui/page",

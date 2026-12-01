@@ -1,10 +1,5 @@
-/** The supplier record's domain: the supplier, its related records, and the labels and tones they show. */
+/** The supplier record's domain: the supplier, its related records and the tones they show. */
 export type Rating = 'preferred' | 'approved' | 'probation'
-export const RATING_LABELS: Record<Rating, string> = {
-  preferred: 'Preferred',
-  approved: 'Approved',
-  probation: 'On probation',
-}
 export const RATING_TONE = { preferred: 'good', approved: 'info', probation: 'warn' } as const
 
 export type Supplier = {
@@ -28,21 +23,9 @@ export type Supplier = {
 }
 
 export type Category = 'fasteners' | 'bearings' | 'seals' | 'hydraulics' | 'electrical'
-export const CATEGORY_LABELS: Record<Category, string> = {
-  fasteners: 'Fasteners',
-  bearings: 'Bearings',
-  seals: 'Seals',
-  hydraulics: 'Hydraulics',
-  electrical: 'Electrical',
-}
 
 export const STOCK = ['in-stock', 'low', 'out'] as const
 export type Stock = (typeof STOCK)[number]
-export const STOCK_LABELS: Record<Stock, string> = {
-  'in-stock': 'In stock',
-  low: 'Low',
-  out: 'Out',
-}
 export const STOCK_TONE = { 'in-stock': 'good', low: 'warn', out: 'bad' } as const
 
 export type Part = {
@@ -60,13 +43,6 @@ export type Part = {
 
 export const ORDER_STATES = ['draft', 'sent', 'confirmed', 'partial', 'received'] as const
 export type OrderState = (typeof ORDER_STATES)[number]
-export const ORDER_LABELS: Record<OrderState, string> = {
-  draft: 'Draft',
-  sent: 'Sent',
-  confirmed: 'Confirmed',
-  partial: 'Part received',
-  received: 'Received',
-}
 export const ORDER_TONE = {
   draft: 'neutral',
   sent: 'info',
@@ -87,14 +63,7 @@ export type Order = {
   total: number
 }
 
-export const NOTE_TYPE_LABELS = {
-  call: 'Call',
-  meeting: 'Meeting',
-  quality: 'Quality issue',
-  email: 'Email',
-  memo: 'Memo',
-} as const
-export type NoteType = keyof typeof NOTE_TYPE_LABELS
+export type NoteType = 'call' | 'meeting' | 'quality' | 'email' | 'memo'
 
 export type Note = {
   id: string

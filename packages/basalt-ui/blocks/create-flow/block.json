@@ -2,7 +2,7 @@
   "name": "create-flow",
   "archetype": "create flow",
   "summary": "A new purchase order: a three-step wizard dialog with a live preview, a review and a draft kept on reload.",
-  "files": ["NewOrderDialog.tsx", "model.ts"],
+  "files": ["NewOrderDialog.tsx", "model.ts", "words.ts"],
   "imports": [
     "basalt-ui",
     "basalt-ui/controls",

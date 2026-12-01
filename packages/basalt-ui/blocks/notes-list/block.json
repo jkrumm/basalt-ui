@@ -2,7 +2,7 @@
   "name": "notes-list",
   "archetype": "record list",
   "summary": "The notes list: type-icon titles, quiet previews, linked records and a detail panel with previous and next.",
-  "files": ["NotesList.tsx", "model.ts"],
+  "files": ["NotesList.tsx", "model.ts", "words.ts"],
   "imports": [
     "basalt-ui",
     "basalt-ui/cards",
