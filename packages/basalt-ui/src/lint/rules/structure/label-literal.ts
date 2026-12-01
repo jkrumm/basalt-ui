@@ -18,7 +18,8 @@
  * Text is a string that holds a letter, so a dash or a separator passes, as does what a catalogue
  * produces: a tagged template (`t\`Revenue\``), a call (`i18n._(…)`) and anything inside `<Trans>`.
  * Known limits: a label built in a function the declaration calls, a constant imported from another
- * file, and a plain object no basalt declaration or JSX prop reaches.
+ * file, a plain object no basalt declaration or JSX prop reaches, and one lowercase word under
+ * `error`, `info`, `period` or `total`, which reads as a machine value (`{ info: 'blue' }`).
  */
 import type { Node, Visitor } from '../../factory'
 import { isTestFile } from '../../factory'
@@ -374,6 +375,8 @@ export const declaration: AstForm = {
         for (const element of children(at, 'elements')) label(key, element, depth + 1)
         return
       }
+      const scalar = stringOf(at)
+      if (scalar !== undefined && !isLabelField(key, scalar)) return
       const found = literalText(at)
       if (found) return flag(found, key)
       if (at.type === 'Identifier') {
