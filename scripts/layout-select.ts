@@ -14,6 +14,7 @@
  *     (`src/charts/Meter.tsx` -> `meter-*`, `charts-*`);
  *   - a change the name cannot place (the theme, the tokens, the provider, the harness, a dependency bump) runs
  *     the SMOKE set, a few small files that fail on a broken page, a broken token layer or a broken harness;
+ *   - a changed playground kit page or the nav model runs the tests that sweep those pages (`PAGE_SWEEPS`);
  *   - a change no page can see (docs, scripts, unit tests, the CLI, the linter) runs nothing.
  *
  * The match is by NAME, and a name is a heuristic: it can miss a test that guards a component indirectly. That
@@ -61,6 +62,18 @@ const SHARED: ReadonlySet<string> = new Set([
   'surfaces',
   'register',
 ])
+
+const PLAYGROUND = 'apps/playground/src'
+
+/**
+ * The layout tests that sweep playground pages they read off disk or off the nav, so no name places them: a new
+ * or changed page reaches them with no `src/` file named for it.
+ */
+const PAGE_SWEEPS: readonly { prefix: string; tests: readonly string[] }[] = [
+  { prefix: `${PLAYGROUND}/routes/kit/forms/`, tests: ['control-fills'] },
+  { prefix: `${PLAYGROUND}/routes/kit/`, tests: ['cursor-sweep'] },
+  { prefix: `${PLAYGROUND}/demo/nav-model.tsx`, tests: ['cursor-sweep', 'spacing-guard'] },
+]
 
 /** Config whose change reaches every page: a dependency bump, the compiler, the test config. */
 const CONFIG: ReadonlySet<string> = new Set([
@@ -179,6 +192,11 @@ export function selectLayout({ changed, tests, fixtureSources }: SelectInput): S
     if (CONFIG.has(file)) {
       smoke ||= `config changed: ${file}`
       continue
+    }
+    for (const sweep of PAGE_SWEEPS) {
+      if (!file.startsWith(sweep.prefix) || isUnitTest(file)) continue
+      for (const t of tests)
+        if (sweep.tests.includes(testName(t))) pick(t, `${file} is a page it sweeps`)
     }
     if (!file.startsWith(`${SRC}/`)) continue
     if (isUnitTest(file)) continue
