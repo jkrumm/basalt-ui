@@ -84,10 +84,10 @@ export function measureAnchor(root: Element): Reading {
   const fontSizes = new Set<number>()
   const figureSizes = new Set<number>()
   // A chart's own drawing: the engine's chart and a spark's plot. Its text (ticks, labels: the micro scale) is no rung of
-  // the component's type ladder, and its marks (bars, dots) are no nested surface.
+  // the component's type ladder, and a spark's marks (HTML bars, dots) are no nested surface.
   const CHART = '[data-basalt-chart], [data-slot="spark-plot"]'
-  const insideChart = (el: Element): boolean => {
-    const chart = el.closest(CHART)
+  const insideChart = (el: Element, chartSelector = CHART): boolean => {
+    const chart = el.closest(chartSelector)
     return chart !== null && chart !== root && root.contains(chart)
   }
   const painted: [number, number][] = []
@@ -149,7 +149,7 @@ export function measureAnchor(root: Element): Reading {
     const hasBorder = edges(s, 'border', '-width').some((w) => w > 0)
     // A box under 16 px each way is a mark (a legend swatch, a status dot), not a surface that nests: its radius
     // is the mark's own shape, so it is neither stepped against its parent nor held to the radius scale.
-    const mark = (r.width < 16 && r.height < 16) || insideChart(el)
+    const mark = (r.width < 16 && r.height < 16) || insideChart(el, '[data-slot="spark-plot"]')
     if (el !== root && (hasBg || hasBorder) && !mark && nested.length < 60) {
       at.set(el, nested.length)
       nested.push({
