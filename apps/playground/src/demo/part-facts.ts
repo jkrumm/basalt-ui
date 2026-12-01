@@ -7,7 +7,8 @@ import type { Part, Plan } from './ref-inventory'
 
 type Translate = ReturnType<typeof useLingui>['t']
 
-const PLAN_WORDS: Record<Plan, MessageDescriptor> = {
+/** The replenishment plans' words: the one table the list page and the part facts read. */
+export const PLAN_WORDS: Record<Plan, MessageDescriptor> = {
   'No action': msg`No action`,
   Reorder: msg`Reorder`,
   'On order': msg`On order`,
