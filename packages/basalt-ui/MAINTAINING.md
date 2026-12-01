@@ -138,7 +138,7 @@ bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-e
   resolution error instead of an install warning. Version-mismatch warnings are unaffected and must
   stay that way, so every peer stays listed in `peerDependencies` (`tests/required-peers.test.ts`
   pins both halves).
-- **Peers and engines are ranged by how tightly basalt is coupled to them**; an engine's range sits in `dependencies` (`~` for `@base-ui/react`, `@tanstack/charts` and `@tanstack/react-table`, exact for `@tanstack/react-hotkeys`, 0.x). `tests/peer-table.test.ts` checks the table below against `peerDependencies`, class by range shape:
+- **Peers and engines are ranged by how tightly basalt is coupled to them**; an engine's range sits in `dependencies` (`~` for `@base-ui/react`, `@headless-tree/core`, `@tanstack/charts` and `@tanstack/react-table`, exact for `@tanstack/react-hotkeys`, 0.x). `tests/peer-table.test.ts` checks the table below against `peerDependencies`, class by range shape:
   - **stable**: a caret from the tested floor (`^4.3.5`), for a package used through its public API only. A consumer ahead of the floor in range is met by `doctor`, which checks the declared range and not equality.
   - **coupled**: a tilde (`~1.9.0`), for a package whose data attributes, row model or engine marks basalt reads; a minor can move them.
   - **pinned**: exact, for 0.x and alpha tooling, with the reason in the table.
