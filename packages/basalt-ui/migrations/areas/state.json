@@ -392,7 +392,7 @@
       "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/data#createSyncedState",
-      "to": "a refused save rolls the fields back to the server value and waits for use().retry(); an offline save keeps the value and resends on reconnect",
+      "to": "a refused save rolls the fields back to the server value and waits for retry() from useControl(state); an offline save keeps the value and resends on reconnect",
       "profiles": ["app"],
       "manual": true,
       "note": "a failed save kept the value on screen and resent it with the next set; a page that shows status 'error' offers a Retry action bound to retry(); the next set drops the refused patch",

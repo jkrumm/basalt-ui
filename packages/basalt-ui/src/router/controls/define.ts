@@ -94,7 +94,7 @@ export type AnyMiddleware = (context: unknown) => never
 export type LinkWrite<S> = { search: S; replace: boolean; resetScroll: false }
 
 /**
- * A field's handle: the frozen `ControlHandle` (`use`, `useSource`, `clear`, `isDefault`) plus the
+ * A field's handle: the frozen `ControlHandle` (`useValue`, `useSource`, `clear`, `isDefault`) plus the
  * definition a renderer or a link needs. `options` lists members (a multi's `value` is one member).
  */
 export type FieldHandle<
