@@ -137,13 +137,21 @@ export const rows: readonly RowDef[] = [
     // tall as the options' coarse hit target.
     // 257600 -> 257700 (Issue 3950): 257614 B measured; the tag overflow chip prints its count through useFormat.
     // 257700 -> 258400 (Issue 3978): 258339 B measured; a column's lazy header, info and boolean labels are read at the provider's locale (`specAt`).
-    ceiling: 258400,
+    // 258400 -> 258600 (Issue 3946): 258457 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
+    ceiling: 258600,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 258400,
+      to: 258600,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
     {
       from: 257700,
       to: 258400,
