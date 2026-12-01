@@ -52,14 +52,14 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | kanban-card | KanbanCard | clean | client:visible | 101.2 kB | 30.0 kB | 38.4 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 30.0 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 105.1 kB | 33.9 kB | 38.4 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 33.9 kB further (client:idle above the fold). |
 | step-rail | StepRail | clean | no directive | 81.2 kB | 10.0 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
-| lines | Lines | differs | client:visible | 200.2 kB | 129.0 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 129.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
-| bars | Bars | differs | client:visible | 200.1 kB | 128.9 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
-| cartesian-chart | CartesianChart | differs | client:visible | 200.1 kB | 128.8 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.8 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| lines | Lines | differs | client:visible | 201.2 kB | 130.0 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 130.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| bars | Bars | differs | client:visible | 201.2 kB | 129.9 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 129.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| cartesian-chart | CartesianChart | differs | client:visible | 201.1 kB | 129.9 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 129.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | chart-card | ChartCard | differs | client:visible | 223.8 kB | 152.6 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 152.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | heatmap | Heatmap | differs | client:visible | 195.4 kB | 124.2 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 124.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| interval-track | IntervalTrack | differs | client:visible | 196.5 kB | 125.3 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 125.3 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| interval-track | IntervalTrack | differs | client:visible | 197.8 kB | 126.6 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 126.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 40.8 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
-| band-strip | BandStrip | differs | client:visible | 191.2 kB | 120.0 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 120.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| band-strip | BandStrip | differs | client:visible | 192.3 kB | 121.1 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 121.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | data-table | DataTable | clean | client:visible | 364.8 kB | 293.6 kB | 38.4 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 293.6 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 313.7 kB | 242.5 kB | 38.4 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 242.5 kB further (client:idle above the fold). |
@@ -123,7 +123,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | content | 9 | 0 | 274.7 kB | 281.4 kB | 281.3 kB | 281.3 kB |
 | page | 19 | 0 | 215.8 kB | 309.3 kB | 309.3 kB | 403.3 kB |
 | forms | 18 | 0 | 187.3 kB | 255.1 kB | 255.1 kB | 255.1 kB |
-| charts | 8 | 0 | 224.8 kB | 243.1 kB | 243.1 kB | 243.1 kB |
+| charts | 8 | 0 | 224.8 kB | 244.6 kB | 244.5 kB | 244.5 kB |
 
 ## Charts: is the static picture correct?
 
@@ -131,14 +131,14 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 
 | Kind | Static picture | Hover on top |
 |-|-|-|
-| lines | correct at the declared width only | client:visible, up to 129.0 kB further |
-| bars | correct at the declared width only | client:visible, up to 128.9 kB further |
-| cartesian-chart | correct at the declared width only | client:visible, up to 128.8 kB further |
+| lines | correct at the declared width only | client:visible, up to 130.0 kB further |
+| bars | correct at the declared width only | client:visible, up to 129.9 kB further |
+| cartesian-chart | correct at the declared width only | client:visible, up to 129.9 kB further |
 | chart-card | correct at the declared width only | client:visible, up to 152.6 kB further |
 | heatmap | correct at the declared width only | client:visible, up to 124.2 kB further |
-| interval-track | correct at the declared width only | client:visible, up to 125.3 kB further |
+| interval-track | correct at the declared width only | client:visible, up to 126.6 kB further |
 | sparkline | correct | client:visible, up to 18.4 kB further |
-| band-strip | correct at the declared width only | client:visible, up to 120.0 kB further |
+| band-strip | correct at the declared width only | client:visible, up to 121.1 kB further |
 
 ## Raised budgets
 
@@ -177,14 +177,14 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - kanban-card: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
 - row-list: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
 - step-rail: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- lines: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- bars: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- cartesian-chart: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
+- lines: Issue 4032: the chart axis fixes in the shared compile (inside-label strike test, right-axis hover label, pinned refLine spot)
+- bars: Issue 4032: the chart axis fixes in the shared compile (inside-label strike test, right-axis hover label, pinned refLine spot)
+- cartesian-chart: Issue 4032: the chart axis fixes in the shared compile (inside-label strike test, right-axis hover label, pinned refLine spot)
 - chart-card: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
 - heatmap: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- interval-track: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
+- interval-track: Issue 4032: the chart axis fixes in the shared compile (inside-label strike test, right-axis hover label, pinned refLine spot)
 - sparkline: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- band-strip: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
+- band-strip: Issue 4032: the chart axis fixes in the shared compile (inside-label strike test, right-axis hover label, pinned refLine spot)
 - data-table: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
 - static-table: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - table-toolbar: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
@@ -241,7 +241,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family content: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - family page: Issue 3950: CountBadge prints through useFormat, 15 B on the page family page
 - family forms: Issue 3745: every Sheet and Dialog owns a dirty-form leave guard with its AlertDialog confirm, and FormField hands its control a typed binding
-- family charts: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
+- family charts: Issue 4032: the chart axis fixes in the shared compile (inside-label strike test, right-axis hover label, pinned refLine spot)
 
 ## Findings
 
