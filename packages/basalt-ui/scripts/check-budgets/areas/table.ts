@@ -139,13 +139,21 @@ export const rows: readonly RowDef[] = [
     // 257700 -> 258400 (Issue 3978): 258339 B measured; a column's lazy header, info and boolean labels are read at the provider's locale (`specAt`).
     // 258400 -> 258600 (Issue 3946): 258457 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 258600 -> 259900 (Issue 4029): 259765 B measured; cells take a toned delta, a compact figure, a unit in the cell, entity tags and two lines, select labels and own words for a countdown.
-    ceiling: 260900,
+    // 260900 -> 261000 (Issue 4062): 260935 B measured; a walked spark's step is its own element, so a phone card floats it.
+    ceiling: 261000,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 260900,
+      to: 261000,
+      consumer:
+        'Issue 4062: a walked spark on a phone card shrank its mark under the pointer (apps/playground /kit/reach/job-tiles at 390); the step is now its own element the card floats over the mark',
+      repo: 'basalt-ui',
+    },
     {
       from: 259900,
       to: 260900,
