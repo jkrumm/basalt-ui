@@ -20,6 +20,8 @@ afterAll(closeLayoutSuite)
 const layout = ready && LAYOUT_TARGET === 'v3' ? describe : describe.skip
 
 const SPEC: ShellFrameSpec = { sections: [], shellFrame: { peek: true, rows: 60 } }
+const PREFIXED: ShellFrameSpec = { sections: [], shellFrame: { prefix: '/de', rows: 4 } }
+const RECORD_LINK = '[data-testid="record-link"]'
 
 const PEEK = '[data-slot="peek"]'
 const MAIN = '[data-slot="shell-main"]'
@@ -156,5 +158,18 @@ layout('Peek over the shell at 390', () => {
     const sheet = (await page.box('sheet', '[data-slot="sheet-content"]')).box
     expect(Math.abs(sheet.bottom - PHONE.height)).toBeLessThanOrEqual(1)
     expect(await page.count('[data-slot="peek-handle"], [data-panel="handle"]')).toBe(0)
+  })
+})
+
+layout('Peek under a /de prefix at 1440', () => {
+  test('a plain click on a record link under a /de prefix opens the peek, keeps the prefix in the href and does not navigate', async () => {
+    const page = await openFixture(PREFIXED, DESKTOP_1440)
+    const href = await page.raw.getAttribute(RECORD_LINK, 'href')
+    expect(href?.startsWith('/de/')).toBe(true)
+    const address = page.raw.url()
+    await page.raw.click(RECORD_LINK)
+    await page.waitFor(PEEK)
+    expect(await page.count(PEEK)).toBe(1)
+    expect(page.raw.url()).toBe(address)
   })
 })

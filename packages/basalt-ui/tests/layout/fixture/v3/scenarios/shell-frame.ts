@@ -71,6 +71,11 @@ export type ShellFrameSpec = FixtureSpec & {
      * beside the rail, with a progress footer. `top`: `layout="top"`, the nav in the header.
      */
     nav?: 'column' | 'top'
+    /**
+     * Mounts the router under a locale prefix: its `rewrite` strips the prefix on input and adds it on output, the
+     * memory history starts under it, and a record link (opened in place by `usePeek`) renders beside the table.
+     */
+    prefix?: '/de'
   }
 }
 
