@@ -186,6 +186,7 @@ describe('shot detect help', () => {
 
   it('accepts --lint on shot and still rejects an unknown flag', () => {
     expect(unknownFlag('shot', ['detect', '--lint', 'oxlint.json'])).toBeNull()
+    expect(unknownFlag('shot', ['detect', '--facts', 'src/routes'])).toBeNull()
     expect(unknownFlag('shot', ['detect', '--nope'])).toBe('--nope')
   })
 })

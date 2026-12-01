@@ -1,5 +1,5 @@
 /**
- * `basalt-ui shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir>]` — the deterministic floor under
+ * `basalt-ui shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>]` — the deterministic floor under
  * the design reviewer: the [measured] items, read from `metrics.json` with no model in the loop,
  * plus the `basalt/*` diagnostics of an `oxlint --format json` report. Contrast is axe's, not read.
  *
@@ -24,7 +24,7 @@
  *
  * Score = 100 − (25·P0 + 10·P1 + 3·P2 + 1·P3), null when no anchor resolved. A score can go below 0, so two rounds compare.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
@@ -72,7 +72,7 @@ const EMPTY_LIMIT = 0.4
 const NESTED_MIN_STEP_PX = 3
 const POLISH_PX = 1
 const USAGE_LINE =
-  'usage: basalt-ui shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir>]'
+  'usage: basalt-ui shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>]'
 
 class DetectError extends Error {}
 
@@ -398,8 +398,13 @@ function outDirOf(cwd: string, out: string | undefined): string {
   return resolve(cwd, named)
 }
 
-/** The page's `.tsx` files, recursively and without the tests, in path order so every run counts the same text. */
+/**
+ * The page's `.tsx` files, recursively and without the tests, in path order so every run counts the same text. A
+ * file-routed page is one file among its siblings, so a `.tsx` path counts that file alone.
+ */
 function factFiles(dir: string, cwd: string): FactFile[] {
+  if (dir.endsWith('.tsx') && existsSync(dir) && statSync(dir).isFile())
+    return [{ path: relative(cwd, dir), text: readFileSync(dir, 'utf8') }]
   let names: string[]
   try {
     names = readdirSync(dir, { encoding: 'utf8', recursive: true })

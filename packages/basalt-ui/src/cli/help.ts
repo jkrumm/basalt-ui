@@ -87,6 +87,7 @@ export const COMMAND_OPTIONS: Record<
     'auto-anchors': { type: 'boolean' },
     'api-allow-writes': { type: 'boolean' },
     lint: { type: 'string' },
+    facts: { type: 'string' },
   },
 }
 
