@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { SMOKE, TABLE_PAGES, carries, fixtureImports, selectLayout, words } from './layout-select'
 
@@ -17,6 +17,13 @@ const tests = [
 ].map((n) => `${L}/${n}.layout.test.ts`)
 const names = (files: string[]) =>
   files.map((f) => f.split('/').pop()?.replace('.layout.test.ts', ''))
+
+describe('SMOKE', () => {
+  test('every SMOKE name is a layout test file, so pick() never skips one silently', () => {
+    const missing = SMOKE.filter((name) => !existsSync(join(L, `${name}.layout.test.ts`)))
+    expect(missing).toEqual([])
+  })
+})
 
 describe('words and carries', () => {
   test('PascalCase, kebab and plurals reduce to the same words', () => {
