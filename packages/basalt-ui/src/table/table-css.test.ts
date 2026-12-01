@@ -98,7 +98,7 @@ describe('table.css', () => {
   // 9,437 with the numbered pages and the size label hidden under 480px (Issue 3745).
   // 10,123 with the phone card's whole name, one-line meta figures and a drawable mark on a meta line in
   // each of the four card tiers (Issue 4029).
-  // 10,493 with a walked spark's reading floating over its mark on a phone card in the four tiers (Issue 4062).
+  // 10,485 with a walked spark's reading floating over its mark on a phone card in the four tiers (Issue 4062).
   test('stays small: under 10,600 bytes gzipped', () => {
     expect(gzipSync(SHEET).length).toBeLessThan(10_600)
   })

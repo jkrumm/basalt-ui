@@ -692,6 +692,7 @@
       [data-phone-meta]
       [data-slot='table-spark-reading']:is(:not([data-walks]), [data-beside]) {
       width: auto !important;
+      max-width: 100%;
     }
     /* a walked reading floats over the mark like a tooltip: the mark keeps its width and the card its
        height (Issue 4062). With a figure beside, the figure stays and only the step floats */
@@ -721,7 +722,6 @@
       padding-inline: calc(var(--basalt-space) * 1.5);
       border-radius: var(--basalt-radius-ctrl);
       background: var(--basalt-raised);
-      box-shadow: var(--basalt-shadow-overlay);
       color: var(--basalt-ink);
     }
     [data-slot='table-root'][data-below='480'][data-phone='cards']
@@ -1147,6 +1147,7 @@
       [data-phone-meta]
       [data-slot='table-spark-reading']:is(:not([data-walks]), [data-beside]) {
       width: auto !important;
+      max-width: 100%;
     }
     /* a walked reading floats over the mark like a tooltip: the mark keeps its width and the card its
        height (Issue 4062). With a figure beside, the figure stays and only the step floats */
@@ -1176,7 +1177,6 @@
       padding-inline: calc(var(--basalt-space) * 1.5);
       border-radius: var(--basalt-radius-ctrl);
       background: var(--basalt-raised);
-      box-shadow: var(--basalt-shadow-overlay);
       color: var(--basalt-ink);
     }
     [data-slot='table-root'][data-below='800'][data-phone='cards']
@@ -1603,6 +1603,7 @@
       [data-phone-meta]
       [data-slot='table-spark-reading']:is(:not([data-walks]), [data-beside]) {
       width: auto !important;
+      max-width: 100%;
     }
     /* a walked reading floats over the mark like a tooltip: the mark keeps its width and the card its
        height (Issue 4062). With a figure beside, the figure stays and only the step floats */
@@ -1632,7 +1633,6 @@
       padding-inline: calc(var(--basalt-space) * 1.5);
       border-radius: var(--basalt-radius-ctrl);
       background: var(--basalt-raised);
-      box-shadow: var(--basalt-shadow-overlay);
       color: var(--basalt-ink);
     }
     [data-slot='table-root'][data-below='700'][data-phone='cards']
@@ -2044,6 +2044,7 @@
       [data-phone-meta]
       [data-slot='table-spark-reading']:is(:not([data-walks]), [data-beside]) {
       width: auto !important;
+      max-width: 100%;
     }
     /* a walked reading floats over the mark like a tooltip: the mark keeps its width and the card its
        height (Issue 4062). With a figure beside, the figure stays and only the step floats */
@@ -2073,7 +2074,6 @@
       padding-inline: calc(var(--basalt-space) * 1.5);
       border-radius: var(--basalt-radius-ctrl);
       background: var(--basalt-raised);
-      box-shadow: var(--basalt-shadow-overlay);
       color: var(--basalt-ink);
     }
     [data-slot='table-root'][data-below='always'][data-phone='cards']
