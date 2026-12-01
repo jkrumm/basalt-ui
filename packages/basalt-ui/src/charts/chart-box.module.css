@@ -283,12 +283,14 @@
   color: var(--basalt-ink-muted);
 }
 
+/* A translated status can be longer than the room beside the figures: it wraps, so the tooltip never
+ * becomes a sideways scroller (which Chrome makes a Tab stop). */
 :global(.basalt-tip-status) {
   display: inline-flex;
   align-items: center;
   /* stylelint-disable-next-line declaration-property-value-disallowed-list -- an optical offset between two ladder steps */
   gap: 0.3rem;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   color: var(--basalt-ink-muted);
 }
 

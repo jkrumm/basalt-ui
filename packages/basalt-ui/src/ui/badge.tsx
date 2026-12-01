@@ -130,7 +130,8 @@ export function Badge({
           />
         )
       )}
-      {children}
+      {/* A longer language's word ends in an ellipsis where a card head has no room for it. */}
+      <span className="min-w-0 truncate">{children}</span>
     </span>
   )
 }
