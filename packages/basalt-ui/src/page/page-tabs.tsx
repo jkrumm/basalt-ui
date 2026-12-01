@@ -30,11 +30,13 @@ function HandleTabs<K extends string>({
   state,
   label,
   badges,
+  labels,
   look,
 }: {
   state: ControlHandle<K>
   label: string
   badges: Partial<Record<K, PageTabBadge>> | undefined
+  labels: Partial<Record<K, string>> | undefined
   look: TabsLook
 }): ReactElement {
   const [value, set] = state.useValue()
@@ -56,7 +58,7 @@ function HandleTabs<K extends string>({
             {...badges?.[option.value]}
             {...(look === 'segment' && { className: PHONE_EQUAL })}
           >
-            {option.label}
+            {labels?.[option.value] ?? option.label}
           </TabsTrigger>
         ))}
       </TabsList>
@@ -71,5 +73,6 @@ export function renderTabs<K extends string>(
 ): ReactNode {
   if (tabs === undefined) return null
   if ('kind' in tabs) return tabs.render()
-  return <HandleTabs state={tabs.state} label={tabs.label} badges={tabs.badges} look={look} />
+  const { state, label, badges, labels } = tabs
+  return <HandleTabs state={state} label={label} badges={badges} labels={labels} look={look} />
 }
