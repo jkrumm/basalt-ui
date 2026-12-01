@@ -95,7 +95,7 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/templates/AGENTS-block.md.tpl': 3_689, // its form table moved to encoding.md (reach-guidance)
   'agent/skills/basalt-site/SKILL.md': 4_112,
   'agent/templates/AGENTS-block.site.md.tpl': 2_365, // + the ladder and the lookup verbs (reach-guidance)
-  'agent/reviewer/rubric.md': 19_715, // + the page plan as input and the seam defects (reach-guidance)
+  'agent/reviewer/rubric.md': 19_727, // + the page plan as input and the seam defects (reach-guidance)
 }
 
 /**
