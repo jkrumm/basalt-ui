@@ -11,7 +11,8 @@
  *   same x chip on charts stacked one above the other (owner review 2 rerun: a y chip on the tick
  *   column, an x chip on the baseline of every panel);
  * - changed any text, or any element's width, in its card outside the tooltip, the plot's svg and the
- *   reserved readout line (`[data-slot="chart-readout"]`, whose own box keeps its width): owner review
+ *   reserved readout line (`[data-slot="chart-readout"]`, or a table spark's fixed reading column
+ *   `[data-slot="table-spark-reading"]`, whose own box keeps its width): owner review
  *   2 saw the headline figure swap for the hovered hour, a delta badge swap for a status pill and a side
  *   value change width, so the whole card changed on every hour.
  */
@@ -66,16 +67,18 @@ function readFrame(plot: Element): Frame {
     plot.closest('[data-slot="card"]') ??
     plot.parentElement ??
     plot
+  // Inside the function: it is serialised into the page and closes over nothing.
+  const READOUT = '[data-slot="chart-readout"], [data-slot="table-spark-reading"]'
   const items: [string, string, number][] = []
   for (const el of [card, ...card.querySelectorAll('*')]) {
     if (el.closest('svg, .ts-chart-tooltip') !== null) continue
-    if (el.parentElement?.closest('[data-slot="chart-readout"]')) continue
+    if (el.parentElement?.closest(READOUT)) continue
     const box = el.getBoundingClientRect()
     // A visually hidden live region (1 px, clipped) speaks the readout; it is not on screen.
     if (box.width <= 1 && box.height <= 1 && getComputedStyle(el).position === 'absolute') continue
     // The readout line's own box is held to its width; its text is the readout's to change.
     let text = ''
-    if (!el.matches('[data-slot="chart-readout"]'))
+    if (!el.matches(READOUT))
       for (const node of el.childNodes) if (node.nodeType === 3) text += node.textContent ?? ''
     items.push([el.tagName.toLowerCase(), text.trim(), Math.round(box.width * 10) / 10])
   }
