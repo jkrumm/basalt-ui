@@ -1,6 +1,6 @@
 # The ladder
 
-What to do when no part seems to fit. Take the steps in order and stop at the first that draws the thing. No step lowers a guard: every lint id runs on code in a seam or a hand-built frame, among them `primitive-bypass` (a raw control, an inline position, a mark drawn out of `div`s), `color-literal`, `tw-off-law`, `raw-scroll`, `viewport-keyed`, `status-fill-as-text` and `motion-literal`.
+What to do when no part seems to fit. Take the steps in order and stop at the first that draws the thing. No step lowers a guard: every lint id runs on code in a seam or a hand-built frame. Among them are `primitive-bypass` (a raw control, an inline position, a mark drawn out of `div`s), `color-literal`, `tw-off-law`, `raw-scroll`, `viewport-keyed`, `status-fill-as-text` and `motion-literal`.
 
 "Budget" below means what caps a step. A seam has no ceiling: each use is one line of `.basalt/record.txt` that review reads. `basalt-ui lint --stats` writes the file; commit it.
 
@@ -8,7 +8,7 @@ What to do when no part seems to fit. Take the steps in order and stop at the fi
 
 Find it first: `basalt-ui parts --json` lists every part with when to use it, when not, what to take instead and its import; `basalt-ui docs <Name>` prints one part's doc. A shape over data starts at the [form table](encoding.md).
 
-A part fits only when it shows every fact the thing carries, with its tone, sign and unit. One that draws the value and drops one of those (a change that loses its good or bad tone, a second figure demoted to a muted line, a mark with no place beside its figure) does not fit: take step 2 and keep the fact.
+A part fits only when it shows every fact of the data, with its tone, sign and unit. It does not fit when the value draws and one of these is lost: the good or bad tone of a change, a unit, or a mark that belongs beside its figure. Take step 2 and keep the fact.
 
 - Guard: every lint id and the part's types.
 - Counted: nothing.
@@ -44,17 +44,17 @@ No shipped frame has the layout: build one from the exported parts, [Card](node_
 
 ## 4. A report that names what you built instead
 
-Only where none of the three draws it. Build the closest honest thing (a table of the same records, a list, a figure with its base) and tell the person what could not be drawn, what stands in its place and why. A [known gap](gaps.md) already names its fallback. Never draw a look-alike out of raw boxes.
+Only where none of the three draws it. Build the closest honest form: a table of the same records, a list, or a figure with its base. Then tell the person what could not be drawn, what stands in its place and why. A [known gap](gaps.md) already names its fallback. Never draw a look-alike out of raw boxes.
 
 - Guard: what you built in its place passes every lint id.
 - Counted: its seams, if any, as above.
-- Budget: none.
+- Budget: no cap.
 
-A defect in basalt-ui (a documented export that is missing, a rule that refuses a legitimate shape) also gets an issue drafted for the package's tracker (`bugs.url` in `node_modules/basalt-ui/package.json`) with the smallest reproduction; the person decides whether to file it. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver standing in for the fix.
+A defect in basalt-ui is a documented export that is missing, or a rule that refuses a legitimate shape. Draft an issue for it with the smallest reproduction, for the package's tracker (`bugs.url` in `node_modules/basalt-ui/package.json`). The person decides whether to file it. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver standing in for the fix.
 
 ## Defects on the ladder
 
 - A seam where a shipped kind fits: a `c.cell` that draws a share is a `c.meter`, a custom series that draws plain bars is a `bar` series.
 - An own cell without its words and order: `text` is required by the type, and `sort: false` on a value a reader compares is the same defect.
-- A mark without its sentence: it does not compile; a sentence that names the chart type and no finding is the defect that does.
+- A mark without its sentence does not compile. One whose sentence names the chart type and no finding compiles, and is the defect to catch.
 - A [Card](node_modules/basalt-ui/docs/card.md) inside a [Card](node_modules/basalt-ui/docs/card.md). The second surface is [Inset](node_modules/basalt-ui/docs/card.md).

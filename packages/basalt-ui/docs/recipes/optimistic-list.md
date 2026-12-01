@@ -3,7 +3,8 @@ name: optimistic-list
 use-when: a list adds and removes a row at once, and the delete undoes itself from its toast
 ---
 
-Both mutations share the `tags` key and run in order; a refused save restores the list. The delete toast runs `notify`'s undo: the server keeps no undo, so the revert creates the tag again under a new id.
+Both mutations share the `tags` key and run in order; a refused save restores the list.
+The row leaves at once. The toast follows when the server accepts the delete, and offers `notify`'s undo. This stand-in server keeps no undo, so the revert creates the tag again under a new id.
 The query and the stand-in server are in `src/queries/tags.ts`.
 
 ```tsx
@@ -28,11 +29,13 @@ export function Tags() {
   const remove = useMutation({
     mutationFn: (tag: Tag) => tagsApi.remove(tag.id),
     ...writes<Tag>((prev, gone) => prev.filter((tag) => tag.id !== gone.id)),
+    // The toast waits for the server: Undo after a refused delete would create the tag twice.
+    onSuccess: (_data, tag) =>
+      notify('success', {
+        message: 'Tag deleted',
+        undo: { revert: () => create.mutate(tag.name) },
+      }),
   })
-  const removeWithUndo = (tag: Tag) => {
-    remove.mutate(tag)
-    notify('success', { message: 'Tag deleted', undo: { revert: () => create.mutate(tag.name) } })
-  }
   const form = useAppForm({
     defaultValues: { name: '' },
     onSubmit: ({ value }) => create.mutate(value.name),
@@ -50,7 +53,7 @@ export function Tags() {
       <ul>
         {tags.data?.map((tag) => (
           <li key={tag.id}>
-            {tag.name} <Button onClick={() => removeWithUndo(tag)}>Delete</Button>
+            {tag.name} <Button onClick={() => remove.mutate(tag)}>Delete</Button>
           </li>
         ))}
       </ul>

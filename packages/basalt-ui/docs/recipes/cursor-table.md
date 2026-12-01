@@ -4,7 +4,7 @@ use-when: a server table pages with a cursor, keeps its filters in the URL and l
 ---
 
 `useInfiniteQuery` feeds `useDataTable` with `mode: { kind: 'server', cursor }`. Pass a cursor, never a `rowCount`: a cursor table's pager is Load more.
-`phase` is the query, so loading, empty and error come from it. `data` stays the rows, never `data ?? []`.
+The table's `phase` option takes the query result, so loading, empty and error come from it. Its `data` option takes the loaded rows, never `data ?? []`.
 The query is `src/queries/issues.ts`: `infiniteQueryOptions` over the filters, one page per cursor.
 The filters are URL fields, so a reload or a shared link keeps them.
 
