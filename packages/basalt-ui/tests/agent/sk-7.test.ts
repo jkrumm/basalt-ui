@@ -105,7 +105,7 @@ describe('sk-7 references', () => {
       expect(text).not.toContain('```')
       expect({ name, tables: tableHeads(text) }).toEqual({
         name,
-        tables: DECISION_TABLES[name] ?? [],
+        tables: [...(DECISION_TABLES[name] ?? [])],
       })
       expect(text).not.toMatch(/^#+\s*(Signature|Props)\b/im)
       expect(text).not.toMatch(/\w+\?:\s/)
