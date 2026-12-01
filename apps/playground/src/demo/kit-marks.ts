@@ -2,18 +2,22 @@
  * The data of the small-marks card on `/charts` (`demo/charts/small-marks.tsx`): a fleet of cron jobs and a handful of campaigns, written out so every
  * state a mark draws is on the page.
  */
+import { msg } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
+import type { useLingui } from '@lingui/react/macro'
 import type { MiniBarPoint, SparkThreshold } from 'basalt-ui/charts'
-import type { MeterSegment } from 'basalt-ui/ui/meter'
 import type { Tone } from 'basalt-ui/cards'
 
-export type Run = { value?: number; tone: Tone; label: string; text: string }
+type Translate = ReturnType<typeof useLingui>['t']
+
+export type Run = { value?: number; tone: Tone; label: string; text: MessageDescriptor }
 
 export const OUTCOMES = [
-  { label: 'Succeeded', tone: 'good' },
-  { label: 'Failed', tone: 'bad' },
-  { label: 'Timed out', tone: 'warn' },
-  { label: 'Skipped', tone: 'neutral' },
-] as const satisfies readonly { label: string; tone: Tone }[]
+  { label: msg`Succeeded`, tone: 'good' },
+  { label: msg`Failed`, tone: 'bad' },
+  { label: msg`Timed out`, tone: 'warn' },
+  { label: msg`Skipped`, tone: 'neutral' },
+] as const satisfies readonly { label: MessageDescriptor; tone: Tone }[]
 
 type Mark = 'ok' | 'fail' | 'slow' | 'skip'
 const TONE: Readonly<Record<Mark, Tone>> = {
@@ -22,11 +26,11 @@ const TONE: Readonly<Record<Mark, Tone>> = {
   slow: 'warn',
   skip: 'neutral',
 }
-const WORD: Readonly<Record<Mark, string>> = {
-  ok: 'Succeeded',
-  fail: 'Failed',
-  slow: 'Timed out',
-  skip: 'Skipped',
+const WORD: Readonly<Record<Mark, MessageDescriptor>> = {
+  ok: msg`Succeeded`,
+  fail: msg`Failed`,
+  slow: msg`Timed out`,
+  skip: msg`Skipped`,
 }
 
 /** Twenty runs, oldest first: all fine but the places named, each as long as its seconds. */
@@ -47,21 +51,28 @@ function runs(base: number, odd: Readonly<Record<number, Mark>> = {}): readonly 
 export const outcomeCount = (items: readonly MiniBarPoint[], tone: Tone): number =>
   items.filter((item) => typeof item === 'object' && item !== null && item.tone === tone).length
 
-export const runSummary = (items: readonly Run[]): string =>
-  `${outcomeCount(items, 'good')} of ${items.length} runs succeeded`
+export const runSummary = (items: readonly Run[], t: Translate): string => {
+  const succeeded = items.filter((run) => run.tone === 'good').length
+  return t(msg`${succeeded} of ${items.length} runs succeeded`)
+}
 
-const hosts = (failing: number, paused: number, total: number): readonly MiniBarPoint[] =>
+const hosts = (
+  failing: number,
+  paused: number,
+  total: number,
+  t: Translate,
+): readonly MiniBarPoint[] =>
   Array.from({ length: total }, (_, i) => {
     const healthy = total - failing - paused
     const tone: Tone = i < healthy ? 'good' : i < healthy + failing ? 'bad' : 'info'
     return {
       tone,
       label: `host ${i + 1}`,
-      text: tone === 'good' ? 'Healthy' : tone === 'bad' ? 'Failing' : 'Paused',
+      text: tone === 'good' ? t(msg`Healthy`) : tone === 'bad' ? t(msg`Failing`) : t(msg`Paused`),
     }
   })
 
-export const HOSTS = hosts(3, 5, 32)
+export const hostsOf = (t: Translate): readonly MiniBarPoint[] => hosts(3, 5, 32, t)
 
 /** Thirty accounts, the ten with high intent lit and the rest quiet: a dot meter as a tick strip. */
 export const TRACKED: readonly MiniBarPoint[] = Array.from({ length: 30 }, (_, i) => ({
@@ -117,13 +128,13 @@ const job = (
   before: SUCCESS_BEFORE,
 })
 
-export const JOBS: readonly Job[] = [
+export const jobsOf = (t: Translate): readonly Job[] => [
   job(
     'settlements',
     'Import settlement files',
     'settlements:import',
     runs(250, { 16: 'fail', 17: 'fail', 18: 'fail', 19: 'fail' }),
-    hosts(2, 0, 12),
+    hosts(2, 0, 12, t),
     DIPS,
   ),
   job(
@@ -131,7 +142,7 @@ export const JOBS: readonly Job[] = [
     'Drain webhook retries',
     'retries:drain',
     runs(52, { 18: 'fail', 19: 'fail' }),
-    hosts(1, 1, 12),
+    hosts(1, 1, 12, t),
     [18, 19],
   ),
   job(
@@ -139,29 +150,42 @@ export const JOBS: readonly Job[] = [
     'Rebuild search index',
     'reindex merchants',
     runs(3600, { 18: 'slow', 19: 'slow' }),
-    hosts(0, 0, 8),
+    hosts(0, 0, 8, t),
     [20],
   ),
-  job('holds', 'Expire stale holds', 'holds:expire', runs(18, { 9: 'skip' }), hosts(0, 2, 10), []),
-  job('keys', 'Rotate signing keys', 'keys:rotate', runs(42), hosts(0, 0, 6), []),
+  job(
+    'holds',
+    'Expire stale holds',
+    'holds:expire',
+    runs(18, { 9: 'skip' }),
+    hosts(0, 2, 10, t),
+    [],
+  ),
+  job('keys', 'Rotate signing keys', 'keys:rotate', runs(42), hosts(0, 0, 6, t), []),
 ]
+
+export type Goal = { label: MessageDescriptor; tone: Tone }
 
 export type Campaign = {
   id: string
   name: string
   roas: number
   target: number
-  goals: readonly MeterSegment[]
+  goals: readonly Goal[]
   goalsMet: number
   daily: readonly number[]
   change: string
 }
 
-export const met = (goals: readonly MeterSegment[]): number =>
+export const met = (goals: readonly Goal[]): number =>
   goals.filter((goal) => goal.tone === 'good').length
 
-export const verdictOf = (goals: readonly MeterSegment[]): string =>
-  met(goals) === goals.length ? 'On track' : met(goals) === 0 ? 'Off track' : 'At risk'
+export const verdictOf = (goals: readonly Goal[], t: Translate): string =>
+  met(goals) === goals.length
+    ? t(msg`On track`)
+    : met(goals) === 0
+      ? t(msg`Off track`)
+      : t(msg`At risk`)
 
 const campaign = (
   id: string,
@@ -172,7 +196,7 @@ const campaign = (
   daily: readonly number[],
   change: string,
 ): Campaign => {
-  const goals = (['Margin', 'Revenue', 'Returns'] as const).map((label, i) => ({
+  const goals = ([msg`Margin`, msg`Revenue`, msg`Returns`] as const).map((label, i) => ({
     label,
     tone: tones[i] ?? 'neutral',
   }))

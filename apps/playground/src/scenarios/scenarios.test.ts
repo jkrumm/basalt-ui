@@ -34,7 +34,7 @@ describe('validateShotSearch', () => {
 describe('SCENARIO_INFO', () => {
   it('describes every registered scenario, and nothing else', () => {
     expect(SCENARIO_INFO.map((s): string => s.id).toSorted()).toEqual(SCENARIO_NAMES.toSorted())
-    expect(SCENARIO_INFO.every((s) => s.title !== '' && s.blurb !== '')).toBe(true)
+    expect(SCENARIO_INFO.every((s) => s.title.id !== '' && s.blurb.id !== '')).toBe(true)
   })
 })
 

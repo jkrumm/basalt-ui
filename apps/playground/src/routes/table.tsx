@@ -8,7 +8,9 @@ import type { IconComponent } from 'basalt-ui'
 import { DateRangePicker } from 'basalt-ui/ui/date-picker'
 import { Progress } from 'basalt-ui/ui/progress'
 import { VirtualList } from 'basalt-ui/ui/virtual-list'
-import { t } from '../demo/i18n'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
+import { label } from '../demo/i18n'
 import {
   Building,
   Calendar,
@@ -25,6 +27,8 @@ import {
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { useFixture } from '../demo/fixture'
+
+type Translate = ReturnType<typeof useLingui>['t']
 
 /** One glyph per booking state, drawn in its tone where the dot was. */
 const STATE_ICONS: Record<string, IconComponent> = {
@@ -76,32 +80,41 @@ const BOOKINGS: readonly Booking[] = Array.from({ length: 240 }, (_, i) => ({
 
 const book = col<Booking>()
 
+/** The words a state column shows, in the reader's language. */
+const stateWords = (t: Translate) => ({
+  Awaiting: t(msg`Awaiting`),
+  Settled: t(msg`Settled`),
+  Disputed: t(msg`Disputed`),
+})
+
 /**
  * The value columns at module scope, so the codec reads its ids, kinds and options off them; the row
  * actions close over render state and join them in the table (an actions column holds no state).
+ * The codec ignores labels, so it is built without the state words.
  */
-const bookingColumns = [
-  book.entity('payee', { header: t('Payee'), headerIcon: Building, filter: 'text' }),
-  book.text('category', { header: 'Category', headerIcon: Tag }),
+const bookingColumns = (words?: ReturnType<typeof stateWords>) => [
+  book.entity('payee', { header: label(msg`Payee`), headerIcon: Building, filter: 'text' }),
+  book.text('category', { header: label(msg`Category`), headerIcon: Tag }),
   book.status('state', {
-    header: 'State',
+    header: label(msg`State`),
     headerIcon: Signal,
     options: [...STATES],
+    ...(words === undefined ? {} : { labels: words }),
     tone: (value) => TONES[value as keyof typeof TONES] ?? 'neutral',
     icon: (row) => STATE_ICONS[row.state],
     filter: 'multi',
   }),
   book.money('amount', {
     currency: 'EUR',
-    header: 'Amount',
+    header: label(msg`Amount`),
     headerIcon: Coins,
     footer: 'sum',
     filter: 'range',
     bounds: [-2000, 0],
   }),
-  book.boolean('reconciled', { header: 'Reconciled', filter: 'multi', priority: 3 }),
+  book.boolean('reconciled', { header: label(msg`Reconciled`), filter: 'multi', priority: 3 }),
   book.date('at', {
-    header: 'Booked',
+    header: label(msg`Booked`),
     headerIcon: Calendar,
     priority: 3,
     filter: 'range',
@@ -109,7 +122,7 @@ const bookingColumns = [
   }),
 ]
 
-const bookingsSchema = book.codec(bookingColumns, {
+const bookingsSchema = book.codec(bookingColumns(), {
   defaults: { sort: [{ id: 'at', desc: true }], pageSize: 10 },
 })
 
@@ -128,20 +141,23 @@ type Room = (typeof ROOMS)[number]
 
 const rooms = col<Room>()
 
-const roomColumns = [
-  rooms.entity('room', { header: 'Room', headerIcon: Home }),
+const roomWords = (t: Translate) => ({ Done: t(msg`Done`), Open: t(msg`Open`) })
+
+const roomColumns = (words?: ReturnType<typeof roomWords>) => [
+  rooms.entity('room', { header: label(msg`Room`), headerIcon: Home }),
   rooms.status('state', {
-    header: 'State',
+    header: label(msg`State`),
     options: ['Done', 'Open'],
+    ...(words === undefined ? {} : { labels: words }),
     tone: (value) => (value === 'Done' ? 'good' : 'neutral'),
     icon: (row) => (row.state === 'Done' ? CheckCircle : Clock),
     filter: 'multi',
   }),
-  rooms.number('tasks', { header: 'Open tasks', footer: 'sum' }),
-  rooms.text('floor', { header: 'Floor', priority: 3 }),
+  rooms.number('tasks', { header: label(msg`Open tasks`), footer: 'sum' }),
+  rooms.text('floor', { header: label(msg`Floor`), priority: 3 }),
 ]
 
-const roomsSchema = rooms.codec(roomColumns, { prefix: 'g' })
+const roomsSchema = rooms.codec(roomColumns(), { prefix: 'g' })
 
 type Entry = {
   id: string
@@ -167,27 +183,43 @@ const entry = col<Entry>()
  * The entries' columns: the category editor writes to render state, so the list is a function of its
  * commit, called once here for the codec and once per render for the table: one list, one set of ids.
  */
-function entryColumns(commit: (row: Entry, next: string) => Promise<void>) {
+function entryColumns({
+  commit,
+  category,
+  words,
+}: {
+  commit: (row: Entry, next: string) => Promise<void>
+  category: (row: Entry) => string
+  words?: ReturnType<typeof stateWords>
+}) {
   return [
-    entry.entity('name', { header: 'Booking', filter: 'text' }),
+    entry.entity('name', { header: label(msg`Booking`), filter: 'text' }),
     entry.status('state', {
-      header: 'State',
+      header: label(msg`State`),
       options: [...STATES],
+      ...(words === undefined ? {} : { labels: words }),
       tone: (value) => TONES[value as keyof typeof TONES] ?? 'neutral',
       filter: 'multi',
     }),
     entry.select('category', {
-      label: (row) => `Category of ${row.name}`,
+      header: label(msg`Category`),
+      label: category,
       options: [...CATEGORIES],
       commit,
     }),
-    entry.money('amount', { currency: 'EUR', header: 'Amount', filter: 'range' }),
-    entry.date('at', { header: 'Booked', priority: 3, filter: 'range', picker: DateRangePicker }),
+    entry.money('amount', { currency: 'EUR', header: label(msg`Amount`), filter: 'range' }),
+    entry.date('at', {
+      header: label(msg`Booked`),
+      priority: 3,
+      filter: 'range',
+      picker: DateRangePicker,
+    }),
   ]
 }
 
+// The codec reads ids, kinds and options only: its labels are never drawn.
 const entriesSchema = entry.codec(
-  entryColumns(async () => undefined),
+  entryColumns({ commit: async () => undefined, category: (row) => row.name }),
   { prefix: 'l' },
 )
 
@@ -198,14 +230,14 @@ const exemplar = defineControls({
   resets: ['page'],
   fields: {
     month: field.enum(MONTHS, 'all').labels({
-      all: 'All months',
-      '2026-09': 'September',
-      '2026-10': 'October',
-      '2026-11': 'November',
+      all: label(msg`All months`),
+      '2026-09': label(msg`September`),
+      '2026-10': label(msg`October`),
+      '2026-11': label(msg`November`),
     }),
     variant: field.enum(['reading', 'grid'] as const, 'reading').labels({
-      reading: t('Reading'),
-      grid: t('Grid'),
+      reading: label(msg`Reading`),
+      grid: label(msg`Grid`),
     }),
     table: field.composite(tableCodec(bookingsSchema)),
     large: field.composite(tableCodec(entriesSchema)),
@@ -287,16 +319,17 @@ function serve(request: Value['request'], month: string) {
 }
 
 function BookingDetail({ row }: { row: Booking }): ReactElement {
+  const { t } = useLingui()
   const f = useFormat()
   return (
     <Facts
       rows={[
-        { label: 'Payee', value: row.payee },
-        { label: 'Category', value: row.category },
-        { label: 'State', value: row.state },
-        { label: 'Amount', value: <span data-numeric>{f.money(row.amount, 'EUR')}</span> },
-        { label: 'Reconciled', value: row.reconciled ? 'Yes' : 'No' },
-        { label: 'Booked', value: row.at.slice(0, 10) },
+        { label: t`Payee`, value: row.payee },
+        { label: t`Category`, value: row.category },
+        { label: t`State`, value: stateWords(t)[row.state] },
+        { label: t`Amount`, value: <span data-numeric>{f.money(row.amount, 'EUR')}</span> },
+        { label: t`Reconciled`, value: row.reconciled ? t`Yes` : t`No` },
+        { label: t`Booked`, value: row.at.slice(0, 10) },
       ]}
     />
   )
@@ -304,6 +337,7 @@ function BookingDetail({ row }: { row: Booking }): ReactElement {
 
 // #region finances-table
 function Finances(): ReactElement {
+  const { t } = useLingui()
   const [state] = useControl(exemplar.field.table)
   const [month] = useControl(exemplar.field.month)
   const [variant] = useControl(exemplar.field.variant)
@@ -316,18 +350,21 @@ function Finances(): ReactElement {
     total: 0,
     sum: 0,
   })
-  const t = useDataTable({
+  const table = useDataTable({
     id: 'bookings',
-    label: 'Bookings',
+    label: t`Bookings`,
     variant,
     columns: [
-      ...bookingColumns,
+      ...bookingColumns(stateWords(t)),
       book.actions([
         {
           id: 'rule',
-          label: 'Make rule',
+          label: t`Make rule`,
           chord: 'Mod+Shift+U',
-          run: (row) => setDone(`Rule created for ${row.payee}`),
+          run: (row) => {
+            const payee = row.payee
+            setDone(t`Rule created for ${payee}`)
+          },
         },
       ]),
     ],
@@ -346,8 +383,11 @@ function Finances(): ReactElement {
       bulk: [
         {
           id: 'archive',
-          label: 'Archive',
-          run: ({ rows }) => setDone(`Archived ${rows.length} bookings`),
+          label: t`Archive`,
+          run: ({ rows }) => {
+            const count = rows.length
+            setDone(t`Archived ${count} bookings`)
+          },
         },
       ],
       selectAll: true,
@@ -358,8 +398,8 @@ function Finances(): ReactElement {
   })
   return (
     <>
-      <TableToolbar table={t} />
-      <DataTable table={t} />
+      <TableToolbar table={table} />
+      <DataTable table={table} />
       <output className="block text-sm text-muted-foreground">{done}</output>
     </>
   )
@@ -369,6 +409,11 @@ function Finances(): ReactElement {
 // ---- Section 2: large, client mode, virtual ------------------------------------------------
 
 function Large(): ReactElement {
+  const { t } = useLingui()
+  const categoryName = (row: Entry): string => {
+    const name = row.name
+    return t`Category of ${name}`
+  }
   const [picked, setPicked] = useState<Record<string, string>>({})
   const [opened, setOpened] = useState('')
   const entries = useFixture(['table', 'entries'], ENTRIES)
@@ -376,13 +421,17 @@ function Large(): ReactElement {
     entries.data === undefined || Object.keys(picked).length === 0
       ? entries.data
       : entries.data.map((e) => ({ ...e, category: picked[e.id] ?? e.category }))
-  const t = useDataTable({
+  const table = useDataTable({
     id: 'entries',
-    label: 'Entries',
+    label: t`Entries`,
     variant: 'grid',
     rowNumbers: true,
-    columns: entryColumns(async (row, next) => {
-      setPicked((prev) => ({ ...prev, [row.id]: next }))
+    columns: entryColumns({
+      commit: async (row, next) => {
+        setPicked((prev) => ({ ...prev, [row.id]: next }))
+      },
+      category: categoryName,
+      words: stateWords(t),
     }),
     data: rows,
     phase: entries,
@@ -393,12 +442,12 @@ function Large(): ReactElement {
   })
   return (
     <>
-      <TableToolbar table={t} />
+      <TableToolbar table={table} />
       <div className="h-128">
-        <DataTable table={t} height="fill" virtual={VirtualList} />
+        <DataTable table={table} height="fill" virtual={VirtualList} />
       </div>
       <output className="block text-sm text-muted-foreground">
-        {opened === '' ? '' : `Opened ${opened}`}
+        {opened === '' ? '' : t`Opened ${opened}`}
       </output>
     </>
   )
@@ -494,35 +543,36 @@ const NOTE_ROWS: readonly Note[] = [
 const note = col<Note>()
 
 function Notes(): ReactElement {
+  const { t } = useLingui()
   const notes = useFixture(['table', 'notes'], NOTE_ROWS)
-  const t = useDataTable({
+  const table = useDataTable({
     id: 'notes',
-    label: 'Notes',
+    label: t`Notes`,
     columns: [
       note.title('title', {
-        header: 'Title',
+        header: t`Title`,
         type: (row) => row.kind,
         icons: { note: FileText, call: Phone },
       }),
       note.person('author', {
-        header: 'Author',
+        header: t`Author`,
         role: (row) => row.role,
         filter: 'multi',
         priority: 2,
       }),
       note.entity('company', {
-        header: 'Company',
+        header: t`Company`,
         ref: (row) => row.ref,
         filter: 'text',
         priority: 2,
       }),
       note.tags('tags', {
-        header: 'Tags',
+        header: t`Tags`,
         filter: 'multi',
         tone: (tag) => (tag === 'legal' ? 'warn' : tag === 'priority' ? 'accent' : 'neutral'),
         priority: 2,
       }),
-      note.countdown('due', { header: 'Due', warn: 7, priority: 2 }),
+      note.countdown('due', { header: t`Due`, warn: 7, priority: 2 }),
     ],
     data: notes.data,
     phase: notes,
@@ -532,8 +582,8 @@ function Notes(): ReactElement {
   })
   return (
     <>
-      <TableToolbar table={t} />
-      <DataTable table={t} />
+      <TableToolbar table={table} />
+      <DataTable table={table} />
     </>
   )
 }
@@ -541,11 +591,12 @@ function Notes(): ReactElement {
 // ---- Section 3: grouped ---------------------------------------------------------------------
 
 function Grouped(): ReactElement {
+  const { t } = useLingui()
   const roomRows = useFixture(['table', 'rooms'], ROOMS)
-  const t = useDataTable({
+  const table = useDataTable({
     id: 'rooms',
-    label: 'Rooms',
-    columns: roomColumns,
+    label: t`Rooms`,
+    columns: roomColumns(roomWords(t)),
     data: roomRows.data,
     phase: roomRows,
     getRowId: (row) => row.id,
@@ -555,10 +606,11 @@ function Grouped(): ReactElement {
       by: 'floor',
       summary: (grouped) => {
         const done = grouped.filter((r) => r.state === 'Done').length
+        const total = grouped.length
         return (
           <Progress
             value={(done / grouped.length) * 100}
-            aria-label={`${done} of ${grouped.length} rooms done`}
+            aria-label={t`${done} of ${total} rooms done`}
             className="w-24"
           />
         )
@@ -567,29 +619,30 @@ function Grouped(): ReactElement {
   })
   return (
     <>
-      <TableToolbar table={t} />
-      <DataTable table={t} />
+      <TableToolbar table={table} />
+      <DataTable table={table} />
     </>
   )
 }
 
 function TableRoute(): ReactElement {
+  const { t } = useLingui()
   return (
     <Page area="table">
       <Section
-        title="Bookings"
-        tabs={{ state: exemplar.field.variant, label: 'Table look' }}
-        controls={filterSlot([spec(exemplar.field.month, 'Month')])}
+        title={t`Bookings`}
+        tabs={{ state: exemplar.field.variant, label: t`Table look` }}
+        controls={filterSlot([spec(exemplar.field.month, t`Month`)])}
       >
         <Finances />
       </Section>
-      <Section title="Entries">
+      <Section title={t`Entries`}>
         <Large />
       </Section>
-      <Section title="Rooms">
+      <Section title={t`Rooms`}>
         <Grouped />
       </Section>
-      <Section title="Notes">
+      <Section title={t`Notes`}>
         <Notes />
       </Section>
     </Page>
@@ -597,7 +650,7 @@ function TableRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/table')({
-  staticData: { title: 'Table' },
+  staticData: { title: label(msg`Table`) },
   validateSearch: exemplar.validateSearch,
   search: { middlewares: exemplar.middlewares },
   component: TableRoute,

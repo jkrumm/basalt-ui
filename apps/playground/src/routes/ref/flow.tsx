@@ -1,9 +1,12 @@
+import { msg, plural } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { FlowCanvas, FlowChecklist, useFlow } from 'basalt-ui/cards'
 import type { FlowCanvasProps } from 'basalt-ui/cards'
 import { Facts, Page, PageAside, PageBar, Section, useSizeClass } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
+import { label } from '../../demo/i18n'
 import {
   AlarmClock,
   BadgeCheck,
@@ -39,40 +42,46 @@ const store = defineControls({
 type FlowColumn = FlowCanvasProps['columns'][number]
 type FlowEdge = NonNullable<FlowCanvasProps['edges']>[number]
 type FlowIssue = NonNullable<FlowCanvasProps['issues']>[number]
+type Translate = ReturnType<typeof useLingui>['t']
 
-const groupMenu = (name: string) =>
+const groupMenu = (rename: string, remove: string) =>
   [
-    { id: 'rename', label: `Rename ${name}`, run: () => undefined },
-    { id: 'remove', label: `Remove ${name}`, run: () => undefined },
+    { id: 'rename', label: rename, run: () => undefined },
+    { id: 'remove', label: remove, run: () => undefined },
   ] as const
 
 /** The reorder workflow of the parts inventory, one stage a column: a trigger, its conditions, an approval and the purchase order. */
-const COLUMNS: FlowColumn[] = [
+const columnsOf = (t: Translate): FlowColumn[] => [
   {
     id: 'start',
     groups: [
       {
         id: 'trigger',
-        title: 'When',
+        title: t(msg`When`),
         icon: Zap,
         rows: [
           {
             id: 'below-minimum',
-            title: 'Stock drops under its minimum',
-            sub: 'Any part in the main warehouse',
+            title: t(msg`Stock drops under its minimum`),
+            sub: t(msg`Any part in the main warehouse`),
             icon: PackageMinus,
           },
-          { id: 'tagged', title: 'Tagged Critical or Imported', icon: Tags },
+          { id: 'tagged', title: t(msg`Tagged Critical or Imported`), icon: Tags },
         ],
       },
       {
         id: 'schedule',
-        title: 'Schedule',
+        title: t(msg`Schedule`),
         icon: CalendarClock,
-        chip: { label: 'Weekdays' },
+        chip: { label: t(msg`Weekdays`) },
         rows: [
-          { id: 'daily', title: 'Every weekday at 07:00', sub: 'Berlin time', icon: Clock },
-          { id: 'holidays', title: 'Skip public holidays', icon: CalendarOff },
+          {
+            id: 'daily',
+            title: t(msg`Every weekday at 07:00`),
+            sub: t(msg`Berlin time`),
+            icon: Clock,
+          },
+          { id: 'holidays', title: t(msg`Skip public holidays`), icon: CalendarOff },
         ],
       },
     ],
@@ -82,19 +91,19 @@ const COLUMNS: FlowColumn[] = [
     groups: [
       {
         id: 'conditions',
-        title: 'If',
+        title: t(msg`If`),
         icon: Funnel,
-        chip: { label: '3 rules' },
-        menu: groupMenu('conditions'),
+        chip: { label: t(msg`3 rules`) },
+        menu: groupMenu(t(msg`Rename conditions`), t(msg`Remove conditions`)),
         rows: [
           {
             id: 'supplier-ok',
-            title: 'Supplier is Preferred or Approved',
-            sub: 'Probation suppliers wait for a buyer',
+            title: t(msg`Supplier is Preferred or Approved`),
+            sub: t(msg`Probation suppliers wait for a buyer`),
             icon: BadgeCheck,
           },
-          { id: 'no-open-order', title: 'No open order for the part', icon: PackageSearch },
-          { id: 'under-limit', title: 'Order value under €5,000', icon: Euro },
+          { id: 'no-open-order', title: t(msg`No open order for the part`), icon: PackageSearch },
+          { id: 'under-limit', title: t(msg`Order value under €5,000`), icon: Euro },
         ],
       },
     ],
@@ -104,21 +113,21 @@ const COLUMNS: FlowColumn[] = [
     groups: [
       {
         id: 'approval',
-        title: 'Approval',
+        title: t(msg`Approval`),
         icon: UserCheck,
-        chip: { label: 'Over €2,000' },
-        menu: groupMenu('approval'),
+        chip: { label: t(msg`Over €2,000`) },
+        menu: groupMenu(t(msg`Rename approval`), t(msg`Remove approval`)),
         rows: [
           {
             id: 'buyer',
-            title: 'The part’s buyer approves',
-            sub: 'Mara Okafor for bearings and seals',
+            title: t(msg`The part’s buyer approves`),
+            sub: t(msg`Mara Okafor for bearings and seals`),
             icon: UserCheck,
           },
           {
             id: 'escalate',
-            title: 'Escalate after one working day',
-            sub: 'To the purchasing lead',
+            title: t(msg`Escalate after one working day`),
+            sub: t(msg`To the purchasing lead`),
             icon: AlarmClock,
           },
         ],
@@ -130,27 +139,27 @@ const COLUMNS: FlowColumn[] = [
     groups: [
       {
         id: 'order',
-        title: 'Then',
+        title: t(msg`Then`),
         icon: FileText,
-        chip: { label: '3 steps' },
-        menu: groupMenu('steps'),
+        chip: { label: t(msg`3 steps`) },
+        menu: groupMenu(t(msg`Rename steps`), t(msg`Remove steps`)),
         rows: [
           {
             id: 'draft-po',
-            title: 'Draft a purchase order',
-            sub: 'The quantity set on the part',
+            title: t(msg`Draft a purchase order`),
+            sub: t(msg`The quantity set on the part`),
             icon: FilePlus,
           },
           {
             id: 'email',
-            title: 'Email the order to the supplier',
-            sub: 'PDF attached',
+            title: t(msg`Email the order to the supplier`),
+            sub: t(msg`PDF attached`),
             icon: Mail,
           },
           {
             id: 'books',
-            title: 'Record the order in the accounts',
-            sub: 'Accounting app not connected',
+            title: t(msg`Record the order in the accounts`),
+            sub: t(msg`Accounting app not connected`),
             icon: Plug,
           },
         ],
@@ -166,11 +175,11 @@ const EDGES: FlowEdge[] = [
   { from: 'approval', to: 'order' },
 ]
 
-const ISSUES: FlowIssue[] = [
+const issuesOf = (t: Translate): FlowIssue[] => [
   {
     id: 'books',
-    label: 'Connect the accounting app so step 3 can record the order',
-    hint: 'Then · Record the order in the accounts',
+    label: t(msg`Connect the accounting app so step 3 can record the order`),
+    hint: t(msg`Then · Record the order in the accounts`),
     on: { row: 'books' },
   },
 ]
@@ -181,6 +190,10 @@ const ISSUES: FlowIssue[] = [
  * not connected) marks its step, its group, the edge into the group and the checklist.
  */
 function FlowRoute(): ReactElement {
+  const { t } = useLingui()
+  const columns = columnsOf(t)
+  const issues = issuesOf(t)
+  const count = issues.length
   const flow = useFlow({ id: 'ref-reorder' })
   const panel = useSizeClass() === 'compact' ? store.field.sheet : store.field.details
   const [open, setOpen] = useControl(panel)
@@ -188,36 +201,36 @@ function FlowRoute(): ReactElement {
     <Page area="ref-flow" fill>
       <PageBar
         actions={[
-          { kind: 'text', id: 'state', text: 'Active', mobile: 'hidden' },
+          { kind: 'text', id: 'state', text: t`Active`, mobile: 'hidden' },
           {
             id: 'details',
-            label: open ? 'Hide details' : 'Show details',
+            label: open ? t`Hide details` : t`Show details`,
             icon: PanelRight,
             onClick: () => setOpen(!open),
           },
-          { id: 'run', label: 'Run now', icon: Play, primary: true, onClick: () => undefined },
+          { id: 'run', label: t`Run now`, icon: Play, primary: true, onClick: () => undefined },
         ]}
       />
       <div data-shot="flow" className="flex min-h-0 flex-1 flex-col">
         <FlowCanvas
-          label="Reorder workflow"
+          label={t`Reorder workflow`}
           flow={flow}
-          columns={COLUMNS}
+          columns={columns}
           edges={EDGES}
-          issues={ISSUES}
+          issues={issues}
         />
       </div>
-      <PageAside title="Workflow" width={360} dock="always" state={panel}>
+      <PageAside title={t`Workflow`} width={360} dock="always" state={panel}>
         <div className="flex flex-col gap-8">
-          <Section title={ISSUES.length === 1 ? '1 open issue' : `${ISSUES.length} open issues`}>
-            <FlowChecklist flow={flow} issues={ISSUES} />
+          <Section title={t`${plural(count, { one: '# open issue', other: '# open issues' })}`}>
+            <FlowChecklist flow={flow} issues={issues} />
           </Section>
-          <Section title="Ownership">
+          <Section title={t`Ownership`}>
             <Facts
               rows={[
-                { label: 'Owner', value: 'Jonas Lindqvist' },
-                { label: 'Team', value: 'Purchasing' },
-                { label: 'Notifies', value: 'The purchasing channel' },
+                { label: t`Owner`, value: 'Jonas Lindqvist' },
+                { label: t`Team`, value: 'Purchasing' },
+                { label: t`Notifies`, value: 'The purchasing channel' },
               ]}
             />
           </Section>
@@ -228,7 +241,7 @@ function FlowRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/ref/flow')({
-  staticData: { title: 'Reorder workflow' },
+  staticData: { title: label(msg`Reorder workflow`) },
   validateSearch: store.validateSearch,
   search: { middlewares: store.middlewares },
   component: FlowRoute,

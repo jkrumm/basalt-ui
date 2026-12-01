@@ -1,6 +1,8 @@
 // Who opens it: a collector watching one collection before buying or selling.
 // The question: where is the floor now against the alert, and how wide is the gap to the top bid?
 // The figures that answer: the lowest ask with its change over the window, the top bid and spread, the line under the alert.
+import { msg, plural } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useControl, useFormat } from 'basalt-ui'
@@ -13,6 +15,8 @@ import { defineControls, field } from 'basalt-ui/router'
 import { Bell, Shell } from 'lucide-react'
 import type { ReactElement } from 'react'
 import tokens from '../../../basalt.tokens'
+import { label } from '../../../demo/i18n'
+import { WINDOW_CODES } from '../../../demo/untranslated'
 import {
   ALERT,
   AS_OF,
@@ -33,22 +37,20 @@ const store = defineControls({
   fields: { notify: field.boolean(true) },
   widgets: {
     floor: {
-      window: field
-        .enum(['7d', '30d', '90d', '1y'], '90d')
-        .labels({ '7d': '7D', '30d': '30D', '90d': '90D', '1y': '1Y' }),
+      window: field.enum(['7d', '30d', '90d', '1y'], '90d').labels(WINDOW_CODES),
     },
   },
 })
 
-const PAST = {
-  '7d': 'past 7 days',
-  '30d': 'past 30 days',
-  '90d': 'past 90 days',
-  '1y': 'past year',
-} as const
-
 function FloorPriceRoute(): ReactElement {
   const f = useFormat()
+  const { t } = useLingui()
+  const past = {
+    '7d': t`past 7 days`,
+    '30d': t`past 30 days`,
+    '90d': t`past 90 days`,
+    '1y': t`past year`,
+  } as const
   const [window] = useControl(store.widget.floor.window)
   const [notify] = useControl(store.field.notify)
   const query = shotState(useQuery(floorPriceQuery(window)))
@@ -77,7 +79,7 @@ function FloorPriceRoute(): ReactElement {
     {
       mark: 'band',
       key: 'spread',
-      label: 'Spread',
+      label: t`Spread`,
       color: COLOR.compare,
       low: (d) => d.bid,
       high: (d) => d.floor,
@@ -86,7 +88,7 @@ function FloorPriceRoute(): ReactElement {
     {
       mark: 'line',
       key: 'floor',
-      label: 'Floor',
+      label: t`Floor`,
       color: COLOR.measure,
       y: (d) => (d.floor >= ALERT ? d.floor : null),
       format: (v) => sol(v),
@@ -95,7 +97,7 @@ function FloorPriceRoute(): ReactElement {
     {
       mark: 'line',
       key: 'below',
-      label: 'Below alert',
+      label: t`Below alert`,
       color: COLOR.breach,
       y: (d) => (d.floor <= ALERT ? d.floor : null),
       format: (v) => sol(v),
@@ -104,7 +106,7 @@ function FloorPriceRoute(): ReactElement {
     {
       mark: 'line',
       key: 'bid',
-      label: 'Top bid',
+      label: t`Top bid`,
       color: COLOR.compare,
       y: (d) => d.bid,
       format: (v) => sol(v),
@@ -117,19 +119,24 @@ function FloorPriceRoute(): ReactElement {
     <Page area="reach-floor-price">
       <ChartCard
         icon={Shell}
-        title="Floor price"
+        title={t`Floor price`}
         badge={
-          notify ? { label: `Alert ${sol(ALERT)}`, icon: Bell } : { label: 'Alert off', icon: Bell }
+          notify
+            ? { label: t`Alert ${sol(ALERT)}`, icon: Bell }
+            : { label: t`Alert off`, icon: Bell }
         }
-        subtitle={[COLLECTION.name, `${f.number(COLLECTION.items)} items`]}
-        controls={filterSlot([spec(store.widget.floor.window, 'Window', { as: 'segmented' })])}
+        subtitle={[
+          COLLECTION.name,
+          t`${plural(COLLECTION.items, { one: '# item', other: '# items' })}`,
+        ]}
+        controls={filterSlot([spec(store.widget.floor.window, t`Window`, { as: 'segmented' })])}
         actions={[
-          { kind: 'toggle', id: 'alert', label: 'Alert', icon: Bell, handle: store.field.notify },
+          { kind: 'toggle', id: 'alert', label: t`Alert`, icon: Bell, handle: store.field.notify },
         ]}
         menu={[
           {
             id: 'copy-summary',
-            label: 'Copy summary',
+            label: t`Copy summary`,
             run: () =>
               void navigator.clipboard?.writeText(
                 ready
@@ -139,7 +146,7 @@ function FloorPriceRoute(): ReactElement {
           },
           {
             id: 'copy-link',
-            label: 'Copy link',
+            label: t`Copy link`,
             run: () => void navigator.clipboard?.writeText(globalThis.location.href),
           },
         ]}
@@ -147,19 +154,19 @@ function FloorPriceRoute(): ReactElement {
         csv={{
           filename: `floor-price-${window}`,
           columns: [
-            { label: 'Day', values: (days ?? []).map((d) => d.at) },
-            { label: 'Floor, SOL', values: (days ?? []).map((d) => d.floor) },
-            { label: 'Top bid, SOL', values: (days ?? []).map((d) => d.bid) },
-            { label: 'Sales', values: (days ?? []).map((d) => d.sales) },
+            { label: t`Day`, values: (days ?? []).map((d) => d.at) },
+            { label: t`Floor, SOL`, values: (days ?? []).map((d) => d.floor) },
+            { label: t`Top bid, SOL`, values: (days ?? []).map((d) => d.bid) },
+            { label: t`Sales`, values: (days ?? []).map((d) => d.sales) },
           ],
         }}
         phase={query}
         empty={{
-          cause: `No listings for ${COLLECTION.name} in this window. Widen the window to see older days.`,
+          cause: t`No listings for ${COLLECTION.name} in this window. Widen the window to see older days.`,
         }}
         height="tall"
         figure={{
-          label: 'Lowest ask',
+          label: t`Lowest ask`,
           value: ready ? f.number(last.floor, { minimumFractionDigits: 2 }) : null,
           unit: 'SOL',
           delta: ready
@@ -169,37 +176,37 @@ function FloorPriceRoute(): ReactElement {
                   f.percent(Math.abs(change / first.floor), { maximumFractionDigits: 2 }),
                 ),
                 polarity: 'up-good',
-                label: `vs ${sol(first.floor)}`,
+                label: t`vs ${sol(first.floor)}`,
               }
             : { value: '', polarity: 'neutral', label: '' },
-          period: ready ? `${signed(change, sol(Math.abs(change)))} ${PAST[window]}` : '',
+          period: ready ? t`${signed(change, sol(Math.abs(change)))} ${past[window]}` : '',
           facts: ready
             ? [
                 f.money(last.floor * SOL_USD, 'USD'),
-                `Top bid ${sol(last.bid)}`,
-                `${f.percent((last.floor - last.bid) / last.floor, { maximumFractionDigits: 2 })} spread`,
+                t`Top bid ${sol(last.bid)}`,
+                t`${f.percent((last.floor - last.bid) / last.floor, { maximumFractionDigits: 2 })} spread`,
               ]
             : ['', '', ''],
         }}
         strip={[
           {
-            label: 'Volume',
+            label: t`Volume`,
             value: ready ? f.number(volume, { maximumFractionDigits: 1 }) : null,
             unit: 'SOL',
             sub: ready ? f.money(volume * SOL_USD, 'USD', { notation: 'compact' }) : '',
           },
           {
-            label: 'Sales',
+            label: t`Sales`,
             value: ready ? sales : null,
-            sub: ready ? `Avg ${sol(volume / sales)}` : '',
+            sub: ready ? t`Avg ${sol(volume / sales)}` : '',
           },
           {
-            label: 'Avg spread',
+            label: t`Avg spread`,
             value: ready ? f.percent(avgSpread, { maximumFractionDigits: 2 }) : null,
-            sub: 'Floor to top bid',
+            sub: t`Floor to top bid`,
           },
           {
-            label: 'Off high',
+            label: t`Off high`,
             value:
               ready && high !== undefined
                 ? signed(
@@ -209,21 +216,21 @@ function FloorPriceRoute(): ReactElement {
                 : null,
             sub:
               ready && high !== undefined
-                ? `High ${sol(high.floor)} on ${f.date(high.at, 'day')}`
+                ? t`High ${sol(high.floor)} on ${f.date(high.at, 'day')}`
                 : '',
           },
         ]}
         footer={{
           line: [
-            `Lowest ask across ${COLLECTION.marketplaces} marketplaces`,
+            t`Lowest ask across ${COLLECTION.marketplaces} marketplaces`,
             `SOL ${f.money(SOL_USD, 'USD')}`,
           ],
-          end: { label: 'Updated', value: f.relative(AS_OF, NOW), mono: true },
+          end: { label: t`Updated`, value: f.relative(AS_OF, NOW), mono: true },
         }}
         chart={(box) =>
           drawn === undefined ? null : (
             <CartesianChart
-              label={`Floor price and top bid of ${COLLECTION.name}, ${PAST[window]}, with the spread between them and the ${sol(ALERT)} alert`}
+              label={t`Floor price and top bid of ${COLLECTION.name}, ${past[window]}, with the spread between them and the ${sol(ALERT)} alert`}
               data={drawn}
               x={{ value: (d) => d.at }}
               y={{
@@ -243,11 +250,11 @@ function FloorPriceRoute(): ReactElement {
                     ? []
                     : [
                         {
-                          label: 'Spread',
+                          label: t`Spread`,
                           value: `${sol(d.floor - d.bid, 3)}, ${f.percent((d.floor - d.bid) / d.floor, { maximumFractionDigits: 2 })}`,
                         },
-                        { label: 'Sales', value: f.number(d.sales) },
-                        { label: 'Volume', value: sol(d.volume, 1) },
+                        { label: t`Sales`, value: f.number(d.sales) },
+                        { label: t`Volume`, value: sol(d.volume, 1) },
                       ],
               }}
               height={box.height}
@@ -260,7 +267,7 @@ function FloorPriceRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/reach/floor-price')({
-  staticData: { title: 'Floor price' },
+  staticData: { title: label(msg`Floor price`) },
   validateSearch: store.validateSearch,
   search: { middlewares: store.middlewares },
   component: FloorPriceRoute,

@@ -16,6 +16,7 @@ export function SeamBar({ parts, track }: { parts: readonly Part[]; track: numbe
       </div>
       <div
         {...focus.target}
+        // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
         aria-label="Parts of the whole"
         className="flex h-8 overflow-hidden rounded-chip"
       >

@@ -3,9 +3,12 @@
  * run of hours it spans through `DataTable focus={{ focus, holds }}`, so pointing at a row or stepping onto it
  * holds the run, the chart draws it as one x band and the live region says the window.
  */
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
 import { DataTable, col, useDataTable } from 'basalt-ui/table'
 import { Page, PageBar, Section } from 'basalt-ui/page'
+import { label } from '../../demo/i18n'
 import { BAR_SERIES } from '../../demo/series'
 import type { ScenarioProps } from '../shot-state'
 
@@ -33,30 +36,37 @@ function windowsOf(hours: readonly Hour[]): Window[] {
 }
 
 const clock = (h: number): string => `${String(h).padStart(2, '0')}:00`
-const label = (w: Window): string => `${clock(w.from)}–${clock(w.to + 1)}`
+const windowLabel = (w: Window): string => `${clock(w.from)}–${clock(w.to + 1)}`
 
 const c = col<Window & { label: string; hours: number }>()
 const COLUMNS = [
-  c.entity('label', { header: 'Window', mono: true, sortable: false }),
-  c.number('hours', { header: 'Hours', unit: 'h', sortable: false }),
-  c.number('peak', { header: 'Peak tide', unit: 'm', digits: 1, sortable: false }),
+  c.entity('label', { header: label(msg`Window`), mono: true, sortable: false }),
+  c.number('hours', { header: label(msg`Hours`), unit: 'h', sortable: false }),
+  c.number('peak', { header: label(msg`Peak tide`), unit: 'm', digits: 1, sortable: false }),
 ]
 
 export function LinkedWindowsScenario({ shotState }: ScenarioProps) {
+  const { t } = useLingui()
   const phase = shotState === 'loading' ? ('loading' as const) : 'ready'
   const windows = windowsOf(HOURS).map((w) => ({
     ...w,
-    label: label(w),
+    label: windowLabel(w),
     hours: w.to - w.from + 1,
   }))
   const focus = useChartFocus(HOURS, {
-    announce: (d) => `${clock(d.h)}: tide ${d.tide} m`,
-    announceSpan: (run) =>
-      `Window ${clock(run[0]?.h ?? 0)} to ${clock((run.at(-1)?.h ?? 0) + 1)}: ${run.length} hours`,
+    announce: (d) => {
+      const at = clock(d.h)
+      return t`${at}: tide ${d.tide} m`
+    },
+    announceSpan: (run) => {
+      const from = clock(run[0]?.h ?? 0)
+      const to = clock((run.at(-1)?.h ?? 0) + 1)
+      return t`Window ${from} to ${to}: ${run.length} hours`
+    },
   })
   const table = useDataTable({
     id: 'linked-windows',
-    label: 'Windows over the bar',
+    label: t`Windows over the bar`,
     columns: COLUMNS,
     data: windows,
     getRowId: (w) => w.id,
@@ -66,38 +76,40 @@ export function LinkedWindowsScenario({ shotState }: ScenarioProps) {
   })
   return (
     <Page area="linked-windows">
-      <PageBar title="Water over the bar, next 24 hours" />
+      <PageBar title={t`Water over the bar, next 24 hours`} />
       <ChartCard
-        title="Tide by hour"
+        title={t`Tide by hour`}
         phase={phase}
         figure={{
-          value: `${windows.length} windows`,
-          period: focus.readout('', (d) =>
-            focus.span.length > 1 ? `${focus.span.length} h held` : `${clock(d.h)}: ${d.tide} m`,
-          ),
+          value: t`${windows.length} windows`,
+          period: focus.readout('', (d) => {
+            const held = focus.span.length
+            const at = clock(d.h)
+            return held > 1 ? t`${held} h held` : t`${at}: ${d.tide} m`
+          }),
         }}
         chart={() => (
           <CartesianChart
-            label="Water over the bar for each of the next 24 hours"
+            label={t`Water over the bar for each of the next 24 hours`}
             data={HOURS}
             focus={focus}
             tooltip={false}
             x={{ value: (d) => d.h, format: (x) => clock(Number(x)) }}
-            y={{ title: 'Metres', domain: { floor: 0, ceil: 4 } }}
+            y={{ title: t`Metres`, domain: { floor: 0, ceil: 4 } }}
             series={[
               {
                 key: 'tide',
-                label: 'Tide',
+                label: t`Tide`,
                 color: BAR_SERIES.tide,
                 mark: 'line',
                 y: (d) => d.tide,
               },
             ]}
-            refLines={[{ value: NEED, color: BAR_SERIES.need, dashed: true, label: 'Bar needs' }]}
+            refLines={[{ value: NEED, color: BAR_SERIES.need, dashed: true, label: t`Bar needs` }]}
           />
         )}
       />
-      <Section title="Windows">
+      <Section title={t`Windows`}>
         <div data-shot="windows">
           <DataTable
             table={table}

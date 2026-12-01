@@ -19,7 +19,9 @@ export function PipelinePace() {
   const focus = useChartFocus(STAGES, { announce: (s) => `${s.name}: ${s.behind} s behind best` })
   return (
     <ChartCard
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Pipeline pace"
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       subtitle="Seconds behind the best run, per stage"
       figure={{
         value: `${STAGES_TOTAL} s`,
@@ -28,10 +30,13 @@ export function PipelinePace() {
       chart={() => (
         <CartesianChart
           data={STAGES}
+          // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
           label="Seconds behind the best run for each of five pipeline stages"
           x={{ value: (s) => s.at, format: (at) => STAGES[Number(at) - 1]?.name ?? '' }}
+          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
           y={{ title: 'Seconds behind best' }}
           series={[
+            // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
             { mark: 'dot', key: 'behind', label: 'Behind best', color: PACE, y: (s) => s.behind },
           ]}
           focus={focus}
@@ -53,6 +58,7 @@ export function DirectLabels({ points }: { points: readonly Point[] }) {
   const focus = useChartFocus(placed, { announce: (l) => l.text })
   return (
     <>
+      {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
       <svg {...focus.target} viewBox="0 0 480 240" aria-label="Labelled points">
         {placed.map((l, i) => (
           <text

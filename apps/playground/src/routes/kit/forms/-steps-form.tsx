@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { Stepper } from 'basalt-ui/controls'
 import { useAppForm, withForm } from 'basalt-ui/form'
 import { Facts, Section } from 'basalt-ui/page'
@@ -12,13 +15,13 @@ import { Select } from 'basalt-ui/ui/select'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
-import { ENVIRONMENTS, STRATEGIES, TEAMS, later } from './-specimen'
+import { ENVIRONMENTS, STRATEGIES, TEAMS, later, translateOptions } from './-specimen'
 import type { Strategy } from './-specimen'
 
 const STEPS = [
-  { label: 'Basics', description: 'Name and owner' },
-  { label: 'Schedule', description: 'Window and rollout' },
-  { label: 'Review', description: 'Check and create' },
+  { label: msg`Basics`, description: msg`Name and owner` },
+  { label: msg`Schedule`, description: msg`Window and rollout` },
+  { label: msg`Review`, description: msg`Check and create` },
 ] as const
 const LAST = STEPS.length - 1
 
@@ -40,12 +43,14 @@ const EMPTY: Values = {
   confirm: false,
 }
 
-const NAME = z
-  .string()
-  .regex(/^[a-z][a-z0-9-]{1,30}$/, 'Use 2 to 31 lowercase letters, digits or dashes.')
+const NAME = z.string().regex(/^[a-z][a-z0-9-]{1,30}$/, {
+  error: () => i18n._(msg`Use 2 to 31 lowercase letters, digits or dashes.`),
+})
 const PICKED = ({ value }: { value: CalendarRange | null }): string | undefined =>
-  value === null ? 'Pick the first and the last day.' : undefined
-const CONFIRM = z.literal(true, 'Confirm to create the environment.')
+  value === null ? i18n._(msg`Pick the first and the last day.`) : undefined
+const CONFIRM = z.literal(true, {
+  error: () => i18n._(msg`Confirm to create the environment.`),
+})
 
 const labelOf = (list: readonly { value: string; label: string }[], value: string | null): string =>
   list.find((o) => o.value === value)?.label ?? 'None'
@@ -54,27 +59,36 @@ const Basics = withForm({
   defaultValues: EMPTY,
   props: {},
   render: function Render({ form }) {
+    const { t } = useLingui()
     return (
       <>
         <form.AppField name="name" validators={{ onDynamic: NAME }}>
           {(f) => (
-            <f.FormField label="Environment name" description="Like qa or eu-preview." required>
+            <f.FormField
+              label={t`Environment name`}
+              description={t`Like qa or eu-preview.`}
+              required
+            >
               {(bind) => <Input {...bind} autoComplete="off" spellCheck={false} />}
             </f.FormField>
           )}
         </form.AppField>
         <form.AppField name="team">
           {(f) => (
-            <f.FormField label="Owning team">
-              {(bind) => <Select {...bind} aria-label="Owning team" options={TEAMS} />}
+            <f.FormField label={t`Owning team`}>
+              {(bind) => <Select {...bind} aria-label={t`Owning team`} options={TEAMS} />}
             </f.FormField>
           )}
         </form.AppField>
         <form.AppField name="base">
           {(f) => (
-            <f.FormField label="Copy settings from">
+            <f.FormField label={t`Copy settings from`}>
               {(bind) => (
-                <Select {...bind} aria-label="Copy settings from" options={ENVIRONMENTS} />
+                <Select
+                  {...bind}
+                  aria-label={t`Copy settings from`}
+                  options={translateOptions(t, ENVIRONMENTS)}
+                />
               )}
             </f.FormField>
           )}
@@ -88,19 +102,20 @@ const Schedule = withForm({
   defaultValues: EMPTY,
   props: {},
   render: function Render({ form }) {
+    const { t } = useLingui()
     return (
       <>
         <form.AppField name="window" validators={{ onDynamic: PICKED }}>
           {(f) => (
-            <f.FormField label="First deploy window" required>
-              {(bind) => <DateRangePicker {...bind} aria-label="First deploy window" />}
+            <f.FormField label={t`First deploy window`} required>
+              {(bind) => <DateRangePicker {...bind} aria-label={t`First deploy window`} />}
             </f.FormField>
           )}
         </form.AppField>
         <form.AppField name="strategy">
           {(f) => (
-            <f.FormField label="Rollout">
-              {(bind) => <RadioGroup {...bind} options={STRATEGIES} />}
+            <f.FormField label={t`Rollout`}>
+              {(bind) => <RadioGroup {...bind} options={translateOptions(t, STRATEGIES)} />}
             </f.FormField>
           )}
         </form.AppField>
@@ -113,27 +128,34 @@ const Review = withForm({
   defaultValues: EMPTY,
   props: {},
   render: function Render({ form }) {
+    const { t } = useLingui()
     return (
       <>
         <form.Subscribe selector={(state) => state.values}>
           {(v) => (
             <Facts
               rows={[
-                { label: 'Name', value: v.name },
-                { label: 'Team', value: labelOf(TEAMS, v.team) },
-                { label: 'Copied from', value: labelOf(ENVIRONMENTS, v.base) },
+                { label: t`Name`, value: v.name },
+                { label: t`Team`, value: labelOf(TEAMS, v.team) },
                 {
-                  label: 'Window',
-                  value: v.window === null ? 'None' : `${v.window.from} to ${v.window.to}`,
+                  label: t`Copied from`,
+                  value: labelOf(translateOptions(t, ENVIRONMENTS), v.base),
                 },
-                { label: 'Rollout', value: labelOf(STRATEGIES, v.strategy) },
+                {
+                  label: t`Window`,
+                  value: v.window === null ? t`None` : t`${v.window.from} to ${v.window.to}`,
+                },
+                {
+                  label: t`Rollout`,
+                  value: labelOf(translateOptions(t, STRATEGIES), v.strategy),
+                },
               ]}
             />
           )}
         </form.Subscribe>
         <form.AppField name="confirm" validators={{ onDynamic: CONFIRM }}>
           {(f) => (
-            <f.FormField label="Start the first deploy in its window">
+            <f.FormField label={t`Start the first deploy in its window`}>
               {(bind) => <Checkbox {...bind} />}
             </f.FormField>
           )}
@@ -150,6 +172,8 @@ const Review = withForm({
  * this is the last step.
  */
 export function StepsForm(): ReactElement {
+  const { t } = useLingui()
+  const steps = STEPS.map((step) => ({ label: t(step.label), description: t(step.description) }))
   const [step, setStep] = useState(0)
   const [created, setCreated] = useState<string | null>(null)
   const form = useAppForm({
@@ -171,9 +195,9 @@ export function StepsForm(): ReactElement {
   }
   if (created !== null) {
     return (
-      <Section title="Environment created" summary="The flow ends on what it made.">
+      <Section title={t`Environment created`} summary={t`The flow ends on what it made.`}>
         <div className="flex flex-col items-start gap-4">
-          <p className="m-0 text-sm">{created} is ready. Its first deploy starts in its window.</p>
+          <p className="m-0 text-sm">{t`${created} is ready. Its first deploy starts in its window.`}</p>
           <Button
             onClick={() => {
               form.reset()
@@ -181,7 +205,7 @@ export function StepsForm(): ReactElement {
               setCreated(null)
             }}
           >
-            Create another
+            {t`Create another`}
           </Button>
         </div>
       </Section>
@@ -190,23 +214,26 @@ export function StepsForm(): ReactElement {
   return (
     <form.AppForm>
       <Section
-        title="New environment"
-        summary="One TanStack form across the steps, bound through FormField."
+        title={t`New environment`}
+        summary={t`One TanStack form across the steps, bound through FormField.`}
       >
         <form.Form meta={{ step }} className="flex max-w-xl flex-col gap-4">
           <div className="flex flex-col gap-4">
-            <Stepper steps={STEPS} step={step} onStepChange={setStep} />
+            <Stepper steps={steps} step={step} onStepChange={setStep} />
             <Fieldset>
               {step === 0 && <Basics form={form} />}
               {step === 1 && <Schedule form={form} />}
               {step === LAST && <Review form={form} />}
               {step === 0 ? (
-                <form.Footer actions={[{ label: 'Continue', primary: true }]} />
+                <form.Footer actions={[{ label: t`Continue`, primary: true }]} />
               ) : (
                 <form.Footer
                   actions={[
-                    { label: 'Back', onClick: back },
-                    { label: step === LAST ? 'Create environment' : 'Continue', primary: true },
+                    { label: t`Back`, onClick: back },
+                    {
+                      label: step === LAST ? t`Create environment` : t`Continue`,
+                      primary: true,
+                    },
                   ]}
                 />
               )}

@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { createFileRoute } from '@tanstack/react-router'
 import { Page, Section } from 'basalt-ui/page'
 import { Button } from 'basalt-ui/ui/button'
@@ -5,18 +7,20 @@ import { ButtonGroup } from 'basalt-ui/ui/control-group'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from 'basalt-ui/ui/menu'
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import { label } from '../../../demo/i18n'
+import { ZOOM_LEVEL } from '../../../demo/untranslated'
 import { Arrow, Chevron, Download, More, Plus, Trash, later } from './-specimen'
 
 const VARIANTS = ['primary', 'secondary', 'ghost', 'danger'] as const
 const LABEL = {
-  primary: 'Deploy',
-  secondary: 'Preview',
-  ghost: 'Cancel',
-  danger: 'Delete',
+  primary: msg`Deploy`,
+  secondary: msg`Preview`,
+  ghost: msg`Cancel`,
+  danger: msg`Delete`,
 } as const
 const SIZES = [
-  { size: 'md', label: 'Medium' },
-  { size: 'sm', label: 'Small' },
+  { size: 'md', label: msg`Medium` },
+  { size: 'sm', label: msg`Small` },
 ] as const
 
 /** A captioned row of buttons; the caption names what the row varies. */
@@ -35,6 +39,7 @@ function Stack({ children }: { children: ReactNode }): ReactElement {
 
 /** A save that takes 1.5 seconds: the button reads busy while it runs. */
 function LiveLoading(): ReactElement {
+  const { t } = useLingui()
   const [saving, setSaving] = useState(false)
   return (
     <Button
@@ -47,7 +52,7 @@ function LiveLoading(): ReactElement {
         })
       }}
     >
-      {saving ? 'Saving' : 'Save, then wait'}
+      {saving ? t`Saving` : t`Save, then wait`}
     </Button>
   )
 }
@@ -57,65 +62,69 @@ function LiveLoading(): ReactElement {
  * loading, and the menu button the kit composes from `Menu` and `Button`. The kit ships no split button.
  */
 function ButtonsRoute(): ReactElement {
+  const { t } = useLingui()
   return (
     <Page area="kit-forms-buttons">
       <Section
-        title="Variants and sizes"
-        summary="One primary per surface; danger for what cannot be undone."
+        title={t`Variants and sizes`}
+        summary={t`One primary per surface; danger for what cannot be undone.`}
       >
         <Stack>
           {SIZES.map(({ size, label }) => (
-            <Row key={size} caption={label}>
+            <Row key={size} caption={t(label)}>
               {VARIANTS.map((variant) => (
                 <Button key={variant} variant={variant} size={size}>
-                  {LABEL[variant]}
+                  {t(LABEL[variant])}
                 </Button>
               ))}
             </Row>
           ))}
         </Stack>
       </Section>
-      <Section title="Icons" summary="Before the label for the verb, after it for where it goes.">
+      <Section
+        title={t`Icons`}
+        summary={t`Before the label for the verb, after it for where it goes.`}
+      >
         <Stack>
-          <Row caption="Icon before the label">
+          <Row caption={t`Icon before the label`}>
             <Button variant="primary">
               <Plus />
-              New service
+              {t`New service`}
             </Button>
             <Button>
               <Download />
-              Export
+              {t`Export`}
             </Button>
             <Button variant="danger">
               <Trash />
-              Delete
+              {t`Delete`}
             </Button>
             <Button size="sm">
               <Plus />
-              Add row
+              {t`Add row`}
             </Button>
           </Row>
-          <Row caption="Icon after the label">
+          <Row caption={t`Icon after the label`}>
             <Button variant="primary">
-              Continue
+              {t`Continue`}
               <Arrow />
             </Button>
             <Button variant="ghost">
-              Open the run
+              {t`Open the run`}
               <Arrow />
             </Button>
             <Button size="sm" variant="ghost">
-              Details
+              {t`Details`}
               <Arrow />
             </Button>
           </Row>
-          <Row caption="Icon alone, named by aria-label: medium, then small">
+          <Row caption={t`Icon alone, named by aria-label: medium, then small`}>
             {VARIANTS.map((variant) => (
               <Button
                 key={variant}
                 variant={variant}
                 shape="icon"
-                aria-label={`${LABEL[variant]} (icon)`}
+                aria-label={t`${t(LABEL[variant])} (icon)`}
               >
                 {variant === 'danger' ? <Trash /> : <Plus />}
               </Button>
@@ -126,7 +135,7 @@ function ButtonsRoute(): ReactElement {
                 variant={variant}
                 size="sm"
                 shape="icon"
-                aria-label={`${LABEL[variant]} (small icon)`}
+                aria-label={t`${t(LABEL[variant])} (small icon)`}
               >
                 {variant === 'danger' ? <Trash /> : <Plus />}
               </Button>
@@ -135,39 +144,39 @@ function ButtonsRoute(): ReactElement {
         </Stack>
       </Section>
       <Section
-        title="Button groups"
-        summary="Actions on one thing, drawn as one control; the group sets size and variant."
+        title={t`Button groups`}
+        summary={t`Actions on one thing, drawn as one control; the group sets size and variant.`}
       >
         <Stack>
-          <Row caption="Secondary, then ghost">
-            <ButtonGroup aria-label="Period">
-              <Button>Previous</Button>
-              <Button>Today</Button>
+          <Row caption={t`Secondary, then ghost`}>
+            <ButtonGroup aria-label={t`Period`}>
+              <Button>{t`Previous`}</Button>
+              <Button>{t`Today`}</Button>
               <Button>
-                Next
+                {t`Next`}
                 <Arrow />
               </Button>
             </ButtonGroup>
-            <ButtonGroup aria-label="Zoom" variant="ghost">
-              <Button shape="icon" aria-label="Zoom in">
+            <ButtonGroup aria-label={t`Zoom`} variant="ghost">
+              <Button shape="icon" aria-label={t`Zoom in`}>
                 <Plus />
               </Button>
-              <Button>100 %</Button>
-              <Button shape="icon" aria-label="Download the view">
+              <Button>{ZOOM_LEVEL}</Button>
+              <Button shape="icon" aria-label={t`Download the view`}>
                 <Download />
               </Button>
             </ButtonGroup>
           </Row>
-          <Row caption="Stacked, and filling its box with one button at its own width">
-            <ButtonGroup aria-label="Order" orientation="vertical">
-              <Button>Move up</Button>
-              <Button>Move down</Button>
+          <Row caption={t`Stacked, and filling its box with one button at its own width`}>
+            <ButtonGroup aria-label={t`Order`} orientation="vertical">
+              <Button>{t`Move up`}</Button>
+              <Button>{t`Move down`}</Button>
             </ButtonGroup>
             <div className="w-full max-w-md">
-              <ButtonGroup aria-label="Review" fill>
-                <Button variant="primary">Approve</Button>
-                <Button>Request changes</Button>
-                <Button shape="icon" aria-label="More review actions" className="grow-0">
+              <ButtonGroup aria-label={t`Review`} fill>
+                <Button variant="primary">{t`Approve`}</Button>
+                <Button>{t`Request changes`}</Button>
+                <Button shape="icon" aria-label={t`More review actions`} className="grow-0">
                   <More />
                 </Button>
               </ButtonGroup>
@@ -176,50 +185,52 @@ function ButtonsRoute(): ReactElement {
         </Stack>
       </Section>
       <Section
-        title="Disabled and loading"
-        summary="Loading disables the button, sets aria-busy and draws a spinner before the label."
+        title={t`Disabled and loading`}
+        summary={t`Loading disables the button, sets aria-busy and draws a spinner before the label.`}
       >
         <Stack>
-          <Row caption="Disabled">
+          <Row caption={t`Disabled`}>
             {VARIANTS.map((variant) => (
               <Button key={variant} variant={variant} disabled>
-                {LABEL[variant]}
+                {t(LABEL[variant])}
               </Button>
             ))}
           </Row>
-          <Row caption="Loading">
+          <Row caption={t`Loading`}>
             {VARIANTS.map((variant) => (
               <Button key={variant} variant={variant} loading>
-                {LABEL[variant]}
+                {t(LABEL[variant])}
               </Button>
             ))}
           </Row>
-          <Row caption="Live: click to start a 1.5-second save">
+          <Row caption={t`Live: click to start a 1.5-second save`}>
             <LiveLoading />
           </Row>
         </Stack>
       </Section>
-      <Section title="Menu button" summary="A Button as the trigger of a Menu.">
-        <Row caption="Labelled, and icon only">
+      <Section title={t`Menu button`} summary={t`A Button as the trigger of a Menu.`}>
+        <Row caption={t`Labelled, and icon only`}>
           <Menu>
             <MenuTrigger render={<Button />}>
-              Actions
+              {t`Actions`}
               <Chevron />
             </MenuTrigger>
             <MenuContent>
-              <MenuItem>Redeploy</MenuItem>
-              <MenuItem>Roll back</MenuItem>
+              <MenuItem>{t`Redeploy`}</MenuItem>
+              <MenuItem>{t`Roll back`}</MenuItem>
               <MenuSeparator />
-              <MenuItem>Delete service</MenuItem>
+              <MenuItem>{t`Delete service`}</MenuItem>
             </MenuContent>
           </Menu>
           <Menu>
-            <MenuTrigger render={<Button variant="ghost" shape="icon" aria-label="More actions" />}>
+            <MenuTrigger
+              render={<Button variant="ghost" shape="icon" aria-label={t`More actions`} />}
+            >
               <More />
             </MenuTrigger>
             <MenuContent>
-              <MenuItem>Copy the id</MenuItem>
-              <MenuItem>Open the logs</MenuItem>
+              <MenuItem>{t`Copy the id`}</MenuItem>
+              <MenuItem>{t`Open the logs`}</MenuItem>
             </MenuContent>
           </Menu>
         </Row>
@@ -229,6 +240,6 @@ function ButtonsRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/forms/buttons')({
-  staticData: { title: 'Buttons' },
+  staticData: { title: label(msg`Buttons`) },
   component: ButtonsRoute,
 })

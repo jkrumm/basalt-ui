@@ -11,6 +11,7 @@ import { type Tag, tagsApi, tagsKey, tagsQuery } from '../queries/tags'
 const writes = <V,>(apply: (prev: Tag[], value: V) => Tag[]) =>
   optimistic<V, Tag[]>({ key: tagsKey, targets: [{ queryKey: tagsKey, apply }] })
 
+// oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
 const deleted = (revert: () => void) => notify('success', { message: 'Deleted', undo: { revert } })
 
 export function Tags() {
@@ -33,8 +34,10 @@ export function Tags() {
       <form.AppForm>
         <form.Form>
           <form.AppField name="name">
+            {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
             {(f) => <f.FormField label="Tag name">{(bind) => <Input {...bind} />}</f.FormField>}
           </form.AppField>
+          {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
           <Button type="submit">Add tag</Button>
         </form.Form>
       </form.AppForm>
@@ -43,7 +46,8 @@ export function Tags() {
           <li key={tag.id}>
             {tag.name}
             <Button disabled={tag.id.startsWith('pending')} onClick={() => remove.mutate(tag)}>
-              Delete
+              {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
+              {'Delete'}
             </Button>
           </li>
         ))}

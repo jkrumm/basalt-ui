@@ -4,13 +4,18 @@
  * matrix's language cells write it.
  *
  * Two kinds of words follow it. basalt's built-in words come from the shipped message pack of the
- * language, each its own chunk, so an English visit fetches none. The app's own words are English
- * with German for a few: `t(word)` is a lazy label (`LazyLabel` in basalt-ui), which basalt calls with
- * the BasaltProvider's locale, so a label switches in place, with no reload.
+ * language, each its own chunk, so an English visit fetches none. The app's own words are messages
+ * of Lingui 6 catalogues (`lingui.config.ts`, `catalogues.ts`): in a component `useLingui`, `t` and
+ * `<Trans>`; in a typed declaration `label(msg\`…\`)`, a lazy label basalt calls where it draws.
+ * `GLOSSARY.md` holds the terms and how a translation is checked.
  */
+import { i18n } from '@lingui/core'
+import type { MessageDescriptor } from '@lingui/core'
 import { persisted, useControl } from 'basalt-ui'
-import type { BasaltMessages } from 'basalt-ui'
+import type { BasaltMessages, LazyLabel } from 'basalt-ui'
 import { z } from 'zod'
+import { CATALOGUES } from './catalogues'
+import type { Group, Language } from './catalogues'
 
 /** Each language under its own name, which no pack translates. */
 export const LANGUAGES = [
@@ -34,14 +39,12 @@ const PACKS: Record<Exclude<Locale, 'en-GB'>, () => Promise<BasaltMessages>> = {
 export const loadPack = (locale: Locale): Promise<BasaltMessages> | null =>
   locale === 'en-GB' ? null : PACKS[locale]()
 
-const GERMAN: Readonly<Record<string, string>> = {
-  Tour: 'Rundgang',
-  Ledger: 'Buchungen',
-  Reading: 'Lesen',
-  Grid: 'Raster',
-  Payee: 'Empfänger',
-  Appearance: 'Darstellung',
-  'Switch to light theme': 'Zum hellen Design wechseln',
+const LANGUAGE_OF: Record<Locale, Language> = {
+  'en-GB': 'en',
+  'de-DE': 'de',
+  'es-ES': 'es',
+  'fr-FR': 'fr',
+  'zh-Hans': 'zh-Hans',
 }
 
 export const localeStore = persisted<Locale>('playground:locale', {
@@ -56,12 +59,44 @@ export function useLocale(): Locale {
   return useControl(localeStore)[0]
 }
 
-/** The text of a label under a locale: a plain string node takes it as it is. */
-export function resolveLabel(label: string | ((locale: string) => string), locale: string): string {
-  return typeof label === 'string' ? label : label(locale)
+// A typed declaration may read a label while it is built (`col()` does), before any catalogue has
+// loaded: the source language is active from the first import, so that read gives English.
+i18n.loadAndActivate({ locale: 'en', messages: {} })
+
+/** The groups the app has shown, and the language their catalogues are wanted in. */
+const shown = new Set<Group>(['shell'])
+let wanted: Language = 'en'
+
+async function load(group: Group, language: Language): Promise<void> {
+  const { messages } = await CATALOGUES[group][language]()
+  i18n.load(language, messages)
 }
 
-/** A label that reads German under a German locale and English otherwise. */
-export function t(word: string): (locale: string) => string {
-  return (locale) => (locale.startsWith('de') ? (GERMAN[word] ?? word) : word)
+/** Adds a route's catalogue; the router waits for it before the route renders. */
+export async function loadGroup(group: Group): Promise<void> {
+  shown.add(group)
+  await load(group, wanted)
+}
+
+/** Loads the shown groups in the locale's language, then makes it the active one. */
+export async function activateLocale(locale: Locale): Promise<void> {
+  const language = LANGUAGE_OF[locale]
+  wanted = language
+  await Promise.all([...shown].map((group) => load(group, language)))
+  // A later switch wins over a slower earlier one.
+  if (wanted === language) i18n.activate(language)
+}
+
+/**
+ * A lazy label over a message: basalt reads it where it draws, after the switch activated the
+ * catalogue. For a field a basalt declaration types as `LazyLabel`.
+ */
+export const label =
+  (message: MessageDescriptor): LazyLabel =>
+  () =>
+    i18n._(message)
+
+/** The text of a label under a locale: a plain string node takes it as it is. */
+export function resolveLabel(value: string | LazyLabel, locale: string): string {
+  return typeof value === 'string' ? value : value(locale)
 }

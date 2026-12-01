@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { createFormat } from 'basalt-ui'
 import type { ListItems } from 'basalt-ui/ui/combobox'
 import { Bot, Factory, Package, Sparkles, Zap } from 'lucide-react'
@@ -110,51 +111,72 @@ export async function mentionLoader(query: string): Promise<ListItems<MentionTar
   const hit = (label: string, extra = ''): boolean =>
     q === '' || label.toLowerCase().includes(q) || extra.toLowerCase().includes(q)
   const groups = [
-    { label: 'Suppliers', options: SUPPLIER_OPTIONS.filter((o) => hit(o.label)).slice(0, 8) },
-    { label: 'Parts', options: PART_OPTIONS.filter((o) => hit(o.label, o.hint)).slice(0, 8) },
+    { label: t`Suppliers`, options: SUPPLIER_OPTIONS.filter((o) => hit(o.label)).slice(0, 8) },
+    { label: t`Parts`, options: PART_OPTIONS.filter((o) => hit(o.label, o.hint)).slice(0, 8) },
   ]
   return groups.filter((group) => group.options.length > 0)
 }
 
 export const MODELS: ListItems<string> = [
   {
-    label: 'Fast',
+    get label() {
+      return t`Fast`
+    },
     options: [
       {
         value: 'swift-2',
         label: 'Swift 2',
-        description: 'Quick answers, short context',
+        get description() {
+          return t`Quick answers, short context`
+        },
         icon: Zap,
       },
       {
         value: 'swift-2-mini',
         label: 'Swift 2 mini',
-        description: 'Cheapest, for lookups',
+        get description() {
+          return t`Cheapest, for lookups`
+        },
         icon: Zap,
       },
     ],
   },
   {
-    label: 'Deep',
+    get label() {
+      return t`Deep`
+    },
     options: [
       {
         value: 'atlas-4',
         label: 'Atlas 4',
-        description: 'Plans and multi-step work',
+        get description() {
+          return t`Plans and multi-step work`
+        },
         icon: Sparkles,
       },
       {
         value: 'atlas-4-long',
         label: 'Atlas 4 Long',
-        description: 'Whole order histories',
+        get description() {
+          return t`Whole order histories`
+        },
         icon: Sparkles,
       },
     ],
   },
   {
-    label: 'On site',
+    get label() {
+      return t`On site`
+    },
     options: [
-      { value: 'ollie-8b', label: 'Ollie 8B', description: 'Runs on the plant server', icon: Bot },
+      {
+        value: 'ollie-8b',
+        label: 'Ollie 8B',
+        get description() {
+          return t`Runs on the plant server`
+        },
+        icon: Bot,
+      },
     ],
   },
 ]

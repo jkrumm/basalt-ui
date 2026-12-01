@@ -1,4 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { msg } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { FormField } from 'basalt-ui/controls'
 import { Page, Section } from 'basalt-ui/page'
 import { Checkbox } from 'basalt-ui/ui/checkbox'
@@ -20,14 +23,27 @@ import { Switch } from 'basalt-ui/ui/switch'
 import { Textarea } from 'basalt-ui/ui/textarea'
 import type { CalendarDate, FieldLike } from 'basalt-ui'
 import type { ReactElement } from 'react'
-import { ENVIRONMENTS, Search, STATES, TEAM_VALUES, teamLabel, useSpecimen } from './-specimen'
+import { label } from '../../../demo/i18n'
+import { SAMPLE } from '../../../demo/untranslated'
+import {
+  ENVIRONMENTS,
+  Search,
+  STATES,
+  STATE_LABELS,
+  TEAM_VALUES,
+  teamLabel,
+  translateOptions,
+  useSpecimen,
+} from './-specimen'
 import type { State } from './-specimen'
 
 /** One cell: its state, the value it starts with and, for the invalid cell, the message. */
-type Cell<T> = { state: State; value: T; error?: string }
+type Cell<T> = { state: State; value: T; error?: MessageDescriptor }
+
+type Translate = ReturnType<typeof useLingui>['t']
 
 /** The five cells of a control: empty at rest, the filled value in the three that show one. */
-function cellsOf<T>(o: { empty: T; filled: T; invalid: T; error: string }): Cell<T>[] {
+function cellsOf<T>(o: { empty: T; filled: T; invalid: T; error: MessageDescriptor }): Cell<T>[] {
   return STATES.map((state) => {
     if (state === 'Rest') return { state, value: o.empty }
     if (state === 'Invalid') return { state, value: o.invalid, error: o.error }
@@ -35,16 +51,17 @@ function cellsOf<T>(o: { empty: T; filled: T; invalid: T; error: string }): Cell
   })
 }
 
-/** What a cell hands its `FormField` and its control; the field names the control by its state, inside the section's region. */
+/** What a cell hands its ${FormField} and its control; the field names the control by its state, inside the section's region. */
 function useCell<T>(cell: Cell<T>): {
   field: FieldLike<T>
-  label: State
+  label: string
   disabled: boolean
   readOnly: boolean
 } {
+  const { t } = useLingui()
   return {
-    field: useSpecimen(cell.value, cell.error),
-    label: cell.state,
+    field: useSpecimen(cell.value, cell.error === undefined ? undefined : t(cell.error)),
+    label: t(STATE_LABELS[cell.state]),
     disabled: cell.state === 'Disabled',
     readOnly: cell.state === 'Read-only',
   }
@@ -54,7 +71,7 @@ const EMAIL = cellsOf({
   empty: '',
   filled: 'ada@example.com',
   invalid: 'ada@example',
-  error: 'Enter a full address, like ada@example.com.',
+  error: msg`Enter a full address, like ada@example.com.`,
 })
 function EmailCell({ cell }: { cell: Cell<string> }): ReactElement {
   const c = useCell(cell)
@@ -65,7 +82,7 @@ function EmailCell({ cell }: { cell: Cell<string> }): ReactElement {
           {...bind}
           type="email"
           autoComplete="email"
-          placeholder="name@company.com"
+          placeholder={SAMPLE.email}
           readOnly={c.readOnly}
         />
       )}
@@ -77,10 +94,11 @@ const NOTE = cellsOf({
   empty: '',
   filled: 'Rolled back at 14:02 after the error rate passed 2%.',
   invalid: 'x'.repeat(12),
-  error: 'Write at least 20 characters, so the next reader knows why.',
+  error: msg`Write at least 20 characters, so the next reader knows why.`,
 })
 function NoteCell({ cell }: { cell: Cell<string> }): ReactElement {
   const c = useCell(cell)
+  const { t } = useLingui()
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
       {(bind) => (
@@ -88,7 +106,7 @@ function NoteCell({ cell }: { cell: Cell<string> }): ReactElement {
           {...bind}
           rows={3}
           autoComplete="off"
-          placeholder="What happened?"
+          placeholder={t`What happened?`}
           readOnly={c.readOnly}
         />
       )}
@@ -100,18 +118,19 @@ const ENVIRONMENT = cellsOf<string | null>({
   empty: null,
   filled: 'staging',
   invalid: null,
-  error: 'Pick the environment to deploy to.',
+  error: msg`Pick the environment to deploy to.`,
 })
 function EnvironmentCell({ cell }: { cell: Cell<string | null> }): ReactElement {
   const c = useCell(cell)
+  const { t } = useLingui()
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
       {(bind) => (
         <Select
           {...bind}
           aria-label={c.label}
-          options={ENVIRONMENTS}
-          placeholder="Choose one"
+          options={translateOptions(t, ENVIRONMENTS)}
+          placeholder={t`Choose one`}
           readOnly={c.readOnly}
         />
       )}
@@ -123,19 +142,20 @@ const REGION = cellsOf({
   empty: '',
   filled: 'eu-central',
   invalid: '',
-  error: 'Pick a region.',
+  error: msg`Pick a region.`,
 })
-const REGIONS = [
-  { value: '', label: 'Choose a region' },
-  { value: 'eu-central', label: 'EU central' },
-  { value: 'us-east', label: 'US east' },
-  { value: 'ap-south', label: 'AP south' },
+const regions = (t: Translate) => [
+  { value: '', label: t(msg`Choose a region`) },
+  { value: 'eu-central', label: t(msg`EU central`) },
+  { value: 'us-east', label: t(msg`US east`) },
+  { value: 'ap-south', label: t(msg`AP south`) },
 ]
 function RegionCell({ cell }: { cell: Cell<string> }): ReactElement {
   const c = useCell(cell)
+  const { t } = useLingui()
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
-      {(bind) => <NativeSelect {...bind} options={REGIONS} />}
+      {(bind) => <NativeSelect {...bind} options={regions(t)} />}
     </FormField>
   )
 }
@@ -144,7 +164,7 @@ const TERMS = cellsOf({
   empty: false,
   filled: true,
   invalid: false,
-  error: 'Accept the terms to go on.',
+  error: msg`Accept the terms to go on.`,
 })
 function TermsCell({ cell }: { cell: Cell<boolean> }): ReactElement {
   const c = useCell(cell)
@@ -159,16 +179,17 @@ const TEAM = cellsOf<string | null>({
   empty: null,
   filled: 'payments',
   invalid: null,
-  error: 'Pick the team that owns it.',
+  error: msg`Pick the team that owns it.`,
 })
 function TeamCell({ cell }: { cell: Cell<string | null> }): ReactElement {
   const c = useCell(cell)
+  const { t } = useLingui()
   return (
     <FormField label={c.label} field={c.field} disabled={c.disabled}>
       {(bind) => (
         <Combobox {...bind} items={TEAM_VALUES} itemToStringLabel={teamLabel} readOnly={c.readOnly}>
-          <ComboboxInput aria-label={c.label} placeholder="Search teams" />
-          <ComboboxContent empty="No team matches.">
+          <ComboboxInput aria-label={c.label} placeholder={t`Search teams`} />
+          <ComboboxContent empty={t`No team matches.`}>
             {(team: string) => (
               <ComboboxItem key={team} value={team}>
                 {teamLabel(team)}
@@ -185,7 +206,7 @@ const REPLICAS = cellsOf<number | null>({
   empty: null,
   filled: 4,
   invalid: null,
-  error: 'Enter how many replicas to run.',
+  error: msg`Enter how many replicas to run.`,
 })
 function ReplicasCell({ cell }: { cell: Cell<number | null> }): ReactElement {
   const c = useCell(cell)
@@ -200,7 +221,7 @@ const SWITCH = cellsOf({
   empty: false,
   filled: true,
   invalid: false,
-  error: 'Turn it on to go on.',
+  error: msg`Turn it on to go on.`,
 })
 function SwitchCell({ cell }: { cell: Cell<boolean> }): ReactElement {
   const c = useCell(cell)
@@ -213,18 +234,19 @@ function SwitchCell({ cell }: { cell: Cell<boolean> }): ReactElement {
 
 const UPLOAD_STATES = ['Rest', 'Invalid', 'Disabled'] as const
 function UploadCell({ state }: { state: (typeof UPLOAD_STATES)[number] }): ReactElement {
+  const { t } = useLingui()
   const field = useSpecimen<File[]>(
     [],
-    state === 'Invalid' ? 'Attach a PNG or SVG under 1 MB.' : undefined,
+    state === 'Invalid' ? t`Attach a PNG or SVG under 1 MB.` : undefined,
   )
   return (
-    <FormField label={state} field={field} disabled={state === 'Disabled'}>
+    <FormField label={t(STATE_LABELS[state])} field={field} disabled={state === 'Disabled'}>
       {(bind) => (
         <FileUpload
           {...bind}
           accept="image/png,image/svg+xml"
           maxSize={1_000_000}
-          hint="PNG or SVG, up to 1 MB."
+          hint={t`PNG or SVG, up to 1 MB.`}
         />
       )}
     </FormField>
@@ -233,26 +255,33 @@ function UploadCell({ state }: { state: (typeof UPLOAD_STATES)[number] }): React
 
 /** Two fields that carry an icon or a unit, beside each other from `@regular`. */
 function Affixes(): ReactElement {
+  const { t } = useLingui()
   const query = useSpecimen('')
   const timeout = useSpecimen('')
   return (
     <div className="grid max-w-5xl gap-6 @regular:grid-cols-2">
       <FormField
-        label="Search the logs"
-        description="A leading icon, drawn inside the field."
+        label={t`Search the logs`}
+        description={t`A leading icon, drawn inside the field.`}
         field={query}
       >
         {(bind) => (
-          <Input {...bind} autoComplete="off" placeholder="Service or message" start={Search} />
+          <Input {...bind} autoComplete="off" placeholder={t`Service or message`} start={Search} />
         )}
       </FormField>
       <FormField
-        label="Timeout"
-        description="A trailing unit, drawn inside the field."
+        label={t`Timeout`}
+        description={t`A trailing unit, drawn inside the field.`}
         field={timeout}
       >
         {(bind) => (
-          <Input {...bind} inputMode="numeric" autoComplete="off" placeholder="5000" end="ms" />
+          <Input
+            {...bind}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder={SAMPLE.timeout}
+            end={SAMPLE.unitMs}
+          />
         )}
       </FormField>
     </div>
@@ -263,24 +292,25 @@ const API_KEY = 'sk_live_4f9a2c81e07b'
 
 /** A password with its reveal button, and a read-only key with its copy button. */
 function OwnButtons(): ReactElement {
+  const { t } = useLingui()
   const password = useSpecimen('')
   const key = useSpecimen(API_KEY)
   return (
     <div className="grid max-w-5xl gap-6 @regular:grid-cols-2">
       <FormField
-        label="Password"
-        description="The button in the field reveals this field only."
+        label={t`Password`}
+        description={t`The button in the field reveals this field only.`}
         field={password}
       >
         {(bind) => <PasswordInput {...bind} autoComplete="new-password" />}
       </FormField>
-      <FormField label="API key" description="Copied with the button at its end." field={key}>
+      <FormField label={t`API key`} description={t`Copied with the button at its end.`} field={key}>
         {(bind) => (
           <Input
             {...bind}
             readOnly
             autoComplete="off"
-            end={<CopyButton value={API_KEY} label="API key" size="sm" />}
+            end={<CopyButton value={API_KEY} label={t`API key`} size="sm" />}
           />
         )}
       </FormField>
@@ -288,13 +318,14 @@ function OwnButtons(): ReactElement {
   )
 }
 
-const FIELDS = [
-  { value: 'service', label: 'Service' },
-  { value: 'message', label: 'Message' },
+const fieldOptions = (t: Translate) => [
+  { value: 'service', label: t(msg`Service`) },
+  { value: 'message', label: t(msg`Message`) },
 ]
 
 /** Controls that make one request, and a field with addons outside its edge: each binds through its inner input. */
 function Groups(): ReactElement {
+  const { t } = useLingui()
   const scope = useSpecimen('service')
   const text = useSpecimen('')
   const site = useSpecimen('')
@@ -302,39 +333,41 @@ function Groups(): ReactElement {
   const period = useSpecimen('month')
   return (
     <div className="flex max-w-2xl flex-col gap-4">
-      <FormField label="Find in the logs" field={text}>
+      <FormField label={t`Find in the logs`} field={text}>
         {(bind) => (
-          <ControlGroup fill aria-label="Find in the logs">
+          <ControlGroup fill aria-label={t`Find in the logs`}>
             <NativeSelect
-              aria-label="Field to search"
-              options={FIELDS}
+              aria-label={t`Field to search`}
+              options={fieldOptions(t)}
               className="grow-0"
               value={scope.state.value}
               onValueChange={scope.handleChange}
             />
-            <Input {...bind} autoComplete="off" placeholder="Find in the logs" />
-            <Button variant="primary">Search</Button>
+            <Input {...bind} autoComplete="off" placeholder={t`Find in the logs`} />
+            <Button variant="primary">
+              <Trans>Search</Trans>
+            </Button>
           </ControlGroup>
         )}
       </FormField>
-      <FormField label="Website" field={site}>
+      <FormField label={t`Website`} field={site}>
         {(bind) => (
-          <InputGroup aria-label="Website">
-            <InputAddon>https://</InputAddon>
-            <Input {...bind} autoComplete="url" placeholder="example.com" />
+          <InputGroup aria-label={t`Website`}>
+            <InputAddon>{SAMPLE.urlPrefix}</InputAddon>
+            <Input {...bind} autoComplete="url" placeholder={SAMPLE.host} />
           </InputGroup>
         )}
       </FormField>
-      <FormField label="Budget" field={budget}>
+      <FormField label={t`Budget`} field={budget}>
         {(bind) => (
-          <InputGroup aria-label="Budget">
-            <InputAddon>EUR</InputAddon>
-            <Input {...bind} inputMode="decimal" autoComplete="off" placeholder="1200" />
+          <InputGroup aria-label={t`Budget`}>
+            <InputAddon>{SAMPLE.currency}</InputAddon>
+            <Input {...bind} inputMode="decimal" autoComplete="off" placeholder={SAMPLE.budget} />
             <NativeSelect
-              aria-label="Budget period"
+              aria-label={t`Budget period`}
               options={[
-                { value: 'month', label: 'per month' },
-                { value: 'year', label: 'per year' },
+                { value: 'month', label: t`per month` },
+                { value: 'year', label: t`per year` },
               ]}
               value={period.state.value}
               onValueChange={period.handleChange}
@@ -348,6 +381,7 @@ function Groups(): ReactElement {
 
 /** One size, every control: each in its field, one height whichever control draws it. */
 function SizeRow({ size }: { size: 'md' | 'sm' }): ReactElement {
+  const { t } = useLingui()
   const name = useSpecimen('')
   const region = useSpecimen('eu-central')
   const environment = useSpecimen<string | null>('staging')
@@ -356,40 +390,40 @@ function SizeRow({ size }: { size: 'md' | 'sm' }): ReactElement {
   const range = useSpecimen('7d')
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <Button size={size}>{size === 'md' ? 'Medium' : 'Small'}</Button>
-      <FormField label="Name" field={name}>
+      <Button size={size}>{size === 'md' ? t`Medium` : t`Small`}</Button>
+      <FormField label={t`Name`} field={name}>
         {(bind) => (
-          <Input {...bind} size={size} autoComplete="off" placeholder="Name" className="w-40" />
+          <Input {...bind} size={size} autoComplete="off" placeholder={t`Name`} className="w-40" />
         )}
       </FormField>
-      <FormField label="Region" field={region}>
-        {(bind) => <NativeSelect {...bind} size={size} options={REGIONS} className="w-44" />}
+      <FormField label={t`Region`} field={region}>
+        {(bind) => <NativeSelect {...bind} size={size} options={regions(t)} className="w-44" />}
       </FormField>
-      <FormField label="Environment" field={environment}>
+      <FormField label={t`Environment`} field={environment}>
         {(bind) => (
           <Select
             {...bind}
             size={size}
-            aria-label="Environment"
-            options={ENVIRONMENTS}
+            aria-label={t`Environment`}
+            options={translateOptions(t, ENVIRONMENTS)}
             className="w-44"
           />
         )}
       </FormField>
-      <FormField label="Replicas" field={replicas}>
+      <FormField label={t`Replicas`} field={replicas}>
         {(bind) => <NumberField {...bind} size={size} className="w-32" />}
       </FormField>
-      <FormField label="Due" field={due}>
-        {(bind) => <DatePicker {...bind} size={size} aria-label="Due" className="w-40" />}
+      <FormField label={t`Due`} field={due}>
+        {(bind) => <DatePicker {...bind} size={size} aria-label={t`Due`} className="w-40" />}
       </FormField>
-      <FormField label="Range" field={range}>
+      <FormField label={t`Range`} field={range}>
         {(bind) => (
           <Segmented
             {...bind}
             size={size}
             options={[
-              { value: '7d', label: '7 days' },
-              { value: '30d', label: '30 days' },
+              { value: '7d', label: t`7 days` },
+              { value: '30d', label: t`30 days` },
             ]}
           />
         )}
@@ -419,54 +453,54 @@ function Cells({ children }: { children: ReactElement[] }): ReactElement {
  * cell (point at it, tab into it); the scheme is the shell's own, so light and dark are the toggle in
  * the settings menu. Loading has no input form in the kit: only `Button` takes `loading` (/kit/forms/buttons).
  */
-const DUE = [
-  { value: '2026-11-22', label: 'Today' },
-  { value: '2026-11-23', label: 'Tomorrow' },
-  { value: '2026-11-25', label: 'In 3 days' },
-  { value: '2026-11-29', label: 'Next week' },
+const dueOptions = (t: Translate) => [
+  { value: '2026-11-22', label: t(msg`Today`) },
+  { value: '2026-11-23', label: t(msg`Tomorrow`) },
+  { value: '2026-11-25', label: t(msg`In 3 days`) },
+  { value: '2026-11-29', label: t(msg`Next week`) },
 ]
 
-const isEmail = (tag: string): string | undefined =>
-  /^\S+@\S+\.\S+$/.test(tag) ? undefined : 'Not an email address'
-
 function TagsAndCodes(): ReactElement {
+  const { t } = useLingui()
+  const isEmail = (tag: string): string | undefined =>
+    /^\S+@\S+\.\S+$/.test(tag) ? undefined : t`Not an email address`
   const invitees = useSpecimen<string[]>(['ana@example.com', 'lee@example'])
   const code = useSpecimen('48')
-  const wrong = useSpecimen('123456', 'That code is wrong. Request a new one.')
+  const wrong = useSpecimen('123456', t`That code is wrong. Request a new one.`)
   const due = useSpecimen('2026-11-23')
   return (
     <div className="grid max-w-5xl gap-6 @regular:grid-cols-2">
       <FormField
-        label="Invite by email"
-        description="Type, or paste a list: commas, semicolons and line breaks split it."
+        label={t`Invite by email`}
+        description={t`Type, or paste a list: commas, semicolons and line breaks split it.`}
         field={invitees}
       >
         {(bind) => (
           <TagInput
             {...bind}
-            aria-label="Invite by email"
+            aria-label={t`Invite by email`}
             validate={isEmail}
             inputMode="email"
-            placeholder="name@company.com"
+            placeholder={SAMPLE.email}
           />
         )}
       </FormField>
       <FormField
-        label="Due date"
-        description="The pills write the date; typing another one clears the pick."
+        label={t`Due date`}
+        description={t`The pills write the date; typing another one clears the pick.`}
         field={due}
       >
         {(bind) => (
           <div {...bind} className="flex flex-col gap-2">
             <QuickPicks
-              aria-label="Due date shortcuts"
-              options={DUE}
+              aria-label={t`Due date shortcuts`}
+              options={dueOptions(t)}
               value={due.state.value}
               onValueChange={due.handleChange}
             />
             <Input
               type="date"
-              aria-label="Due date"
+              aria-label={t`Due date`}
               value={due.state.value}
               onValueChange={due.handleChange}
             />
@@ -474,27 +508,28 @@ function TagsAndCodes(): ReactElement {
         )}
       </FormField>
       <FormField
-        label="Verification code"
-        description="Six digits; a pasted code fills every box."
+        label={t`Verification code`}
+        description={t`Six digits; a pasted code fills every box.`}
         field={code}
       >
-        {(bind) => <OneTimeCode {...bind} aria-label="Verification code" />}
+        {(bind) => <OneTimeCode {...bind} aria-label={t`Verification code`} />}
       </FormField>
       <FormField
-        label="Verification code, wrong"
-        description="Every box turns red and the message follows."
+        label={t`Verification code, wrong`}
+        description={t`Every box turns red and the message follows.`}
         field={wrong}
       >
-        {(bind) => <OneTimeCode {...bind} aria-label="Verification code, wrong" />}
+        {(bind) => <OneTimeCode {...bind} aria-label={t`Verification code, wrong`} />}
       </FormField>
     </div>
   )
 }
 
 function InputsRoute(): ReactElement {
+  const { t } = useLingui()
   return (
     <Page area="kit-forms-inputs">
-      <Section title="Long text" summary="Textarea, growing from three lines.">
+      <Section title={t`Long text`} summary={t`Textarea, growing from three lines.`}>
         <Cells>
           {NOTE.map((cell) => (
             <NoteCell key={cell.state} cell={cell} />
@@ -502,8 +537,8 @@ function InputsRoute(): ReactElement {
         </Cells>
       </Section>
       <Section
-        title="Text"
-        summary="Input with an email token. Hover and focus are live on every cell."
+        title={t`Text`}
+        summary={t`Input with an email token. Hover and focus are live on every cell.`}
       >
         <Cells>
           {EMAIL.map((cell) => (
@@ -511,73 +546,82 @@ function InputsRoute(): ReactElement {
           ))}
         </Cells>
       </Section>
-      <Section title="Select" summary="Fewer than ten known values.">
+      <Section title={t`Select`} summary={t`Fewer than ten known values.`}>
         <Cells>
           {ENVIRONMENT.map((cell) => (
             <EnvironmentCell key={cell.state} cell={cell} />
           ))}
         </Cells>
       </Section>
-      <Section title="Native select" summary="The platform picker, for a phone or a table row.">
+      <Section
+        title={t`Native select`}
+        summary={t`The platform picker, for a phone or a table row.`}
+      >
         <Cells>
           {REGION.map((cell) => (
             <RegionCell key={cell.state} cell={cell} />
           ))}
         </Cells>
       </Section>
-      <Section title="Checkbox" summary="A yes or no submitted with the form.">
+      <Section title={t`Checkbox`} summary={t`A yes or no submitted with the form.`}>
         <Cells>
           {TERMS.map((cell) => (
             <TermsCell key={cell.state} cell={cell} />
           ))}
         </Cells>
       </Section>
-      <Section title="Combobox" summary="Search, or 50 or more options; typing filters the list.">
+      <Section
+        title={t`Combobox`}
+        summary={t`Search, or 50 or more options; typing filters the list.`}
+      >
         <Cells>
           {TEAM.map((cell) => (
             <TeamCell key={cell.state} cell={cell} />
           ))}
         </Cells>
       </Section>
-      <Section title="Number" summary="A number with steppers, formatted in the locale.">
+      <Section title={t`Number`} summary={t`A number with steppers, formatted in the locale.`}>
         <Cells>
           {REPLICAS.map((cell) => (
             <ReplicasCell key={cell.state} cell={cell} />
           ))}
         </Cells>
       </Section>
-      <Section title="Switch" summary="A setting that takes effect as it flips.">
+      <Section title={t`Switch`} summary={t`A setting that takes effect as it flips.`}>
         <Cells>
           {SWITCH.map((cell) => (
             <SwitchCell key={cell.state} cell={cell} />
           ))}
         </Cells>
       </Section>
-      <Section title="Affixes" summary="An icon before the value, a unit after it.">
+      <Section title={t`Affixes`} summary={t`An icon before the value, a unit after it.`}>
         <Affixes />
       </Section>
       <Section
-        title="Buttons in a field"
-        summary="A button inside a field acts on that field only."
+        title={t`Buttons in a field`}
+        summary={t`A button inside a field acts on that field only.`}
       >
         <OwnButtons />
       </Section>
-      <Section title="Groups" summary="Controls that make one request, and addons outside a field.">
+      <Section
+        title={t`Groups`}
+        summary={t`Controls that make one request, and addons outside a field.`}
+      >
         <Groups />
       </Section>
       <Section
-        title="One height"
-        summary="Every control at medium, then small. Under touch a lone small button keeps 24 px drawn with a 44 px hit area; in a group it lifts to 44."
+        title={t`One height`}
+        summary={t`Every control at medium, then small. Under touch a lone small button keeps 24 px drawn with a 44 px hit area; in a group it lifts to 44.`}
       >
         <Heights />
       </Section>
       <Section
-        title="Tags, code and date shortcuts"
-        summary="Chips for a list, boxes for a code, pills for a date."
+        title={t`Tags, code and date shortcuts`}
+        summary={t`Chips for a list, boxes for a code, pills for a date.`}
       >
         <TagsAndCodes />
       </Section>
-      <Section title="File upload" summary="Files from disk; the limits are in the hint.">
+      <Section title={t`File upload`} summary={t`Files from disk; the limits are in the hint.`}>
         <Cells>
           {UPLOAD_STATES.map((state) => (
             <UploadCell key={state} state={state} />
@@ -589,6 +633,6 @@ function InputsRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/forms/inputs')({
-  staticData: { title: 'Inputs and states' },
+  staticData: { title: label(msg`Inputs and states`) },
   component: InputsRoute,
 })

@@ -36,6 +36,7 @@ export function BoardDemo({
   const [shown, setShown] = useState(active)
   return (
     <Board
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       label="Issues"
       columns={COLUMNS}
       items={cards}

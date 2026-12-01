@@ -14,6 +14,7 @@ export function ChatComposer({ status, stop, send, docs }: Props) {
     send({ text, metadata: { docs: mentions.map((m) => m.value.id) } })
   return (
     <Composer<Doc>
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       aria-label="Message"
       status={status}
       onStop={stop}
@@ -21,9 +22,12 @@ export function ChatComposer({ status, stop, send, docs }: Props) {
       mentions={{ source: docs }}
       files={{ accept: 'image/*,.pdf', maxSize: 10_000_000 }}
       model={{
+        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
         'aria-label': 'Model',
         options: [
+          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
           { value: 'fast', label: 'Fast' },
+          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
           { value: 'deep', label: 'Deep' },
         ],
         defaultValue: 'fast',

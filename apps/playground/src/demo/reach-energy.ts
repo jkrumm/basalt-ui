@@ -4,12 +4,16 @@
  * 25 is 01:00 the next morning; nothing reads the clock, so every figure is fixed.
  */
 
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 /** The reading's day and hour: Sunday 29 Nov 2026, 18:00. */
 export const AS_OF = { day: '2026-11-29', hour: 18 } as const
 
 export type PlanHour = { hour: number; charge: number; price: number }
 export type PriceHour = { hour: number; price: number }
-export type SunDay = { key: string; pct: number; today: boolean }
+export type WeekdayKey = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun'
+export type SunDay = { key: WeekdayKey; pct: number; today: boolean }
 
 export type EnergyReading = {
   charger: {
@@ -51,8 +55,26 @@ const plan: PlanHour[] = Array.from({ length: 13 }, (_, i) => {
   return { hour, charge, price }
 })
 
-const SHARE = [76, 82, 64, 88, 79, 69, 84]
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const SHARE: readonly (readonly [WeekdayKey, number])[] = [
+  ['Mon', 76],
+  ['Tue', 82],
+  ['Wed', 64],
+  ['Thu', 88],
+  ['Fri', 79],
+  ['Sat', 69],
+  ['Sun', 84],
+]
+
+/** The short weekday names the solar chart and its aside draw, by their key. */
+export const WEEKDAY_NAMES: Readonly<Record<WeekdayKey, MessageDescriptor>> = {
+  Mon: msg`Mon`,
+  Tue: msg`Tue`,
+  Wed: msg`Wed`,
+  Thu: msg`Thu`,
+  Fri: msg`Fri`,
+  Sat: msg`Sat`,
+  Sun: msg`Sun`,
+}
 
 export const READING: EnergyReading = {
   charger: { capacity: 77, now: 58, target: 100, window: [25, 28], readyAt: 30, plan },
@@ -63,7 +85,7 @@ export const READING: EnergyReading = {
   solar: {
     target: 75,
     before: 72,
-    days: SHARE.map((pct, i) => ({ key: WEEKDAYS[i] ?? '', pct, today: i === SHARE.length - 1 })),
+    days: SHARE.map(([key, pct], i) => ({ key, pct, today: i === SHARE.length - 1 })),
   },
 }
 

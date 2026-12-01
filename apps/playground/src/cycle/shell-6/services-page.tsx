@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useFormat, useControl } from 'basalt-ui'
 import { filterSlot, spec } from 'basalt-ui/controls'
 import {
@@ -15,6 +17,8 @@ import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { Skeleton } from 'basalt-ui/ui/skeleton'
 import { Status } from 'basalt-ui/ui/status'
 import type { ReactElement } from 'react'
+import { label } from '../../demo/i18n'
+import { TEAM_NAME } from './server'
 import type { Deploy, Outcome, ServiceSummary } from './server'
 
 const OUTCOMES = ['all', 'succeeded', 'failed', 'rolled-back'] as const
@@ -32,19 +36,14 @@ export const services = defineControls({
     service: field.string('', { history: 'push' }),
     deploy: field.string(''),
     outcome: field.enum(OUTCOMES, 'all').labels({
-      all: 'All',
-      succeeded: 'Succeeded',
-      failed: 'Failed',
-      'rolled-back': 'Rolled back',
+      all: label(msg`All`),
+      succeeded: label(msg`Succeeded`),
+      failed: label(msg`Failed`),
+      'rolled-back': label(msg`Rolled back`),
     }),
   },
 })
 
-const OUTCOME_LABEL: Record<Outcome, string> = {
-  succeeded: 'Succeeded',
-  failed: 'Failed',
-  'rolled-back': 'Rolled back',
-}
 const OUTCOME_TONE = { succeeded: 'neutral', failed: 'bad', 'rolled-back': 'warn' } as const
 const OPTIONS: readonly Outcome[] = ['succeeded', 'failed', 'rolled-back']
 
@@ -54,33 +53,44 @@ type Loaded = { services: readonly ServiceSummary[]; deploys: readonly Deploy[] 
 
 /** The services page: `data` is absent while the route is pending, and the table and the list hold their places. */
 export function ServicesPage({ data }: { data: Loaded | undefined }): ReactElement {
+  const { t } = useLingui()
   const f = useFormat()
   const [serviceId] = useControl(services.field.service)
   const [outcome] = useControl(services.field.outcome)
   const selected = services.field.service.useIsSet()
-  const slot = filterSlot([spec(services.field.outcome, 'Outcome')])
+  const slot = filterSlot([spec(services.field.outcome, t`Outcome`)])
   const reset = services.useReset({ only: slot })
   const ready = data !== undefined
   const service = data?.services.find((s) => s.id === serviceId)
   const all = data?.deploys ?? []
   const rows = outcome === 'all' ? all : all.filter((d) => d.outcome === outcome)
   const slowest = Math.max(1, ...all.map((d) => d.durationS))
-  const scope = service?.name ?? 'All services'
+  const scope = service?.name ?? t`All services`
+  const outcomeLabels: Record<Outcome, string> = {
+    succeeded: t`Succeeded`,
+    failed: t`Failed`,
+    'rolled-back': t`Rolled back`,
+  }
+  const outcomeWord = outcome === 'all' ? '' : outcomeLabels[outcome].toLowerCase()
+  const emptyCause =
+    outcome === 'all'
+      ? t`${scope} shipped nothing in 90 days. A first deploy appears here.`
+      : t`${scope} has no ${outcomeWord} deploys. Clear the filter to see the rest.`
 
   const table = useDataTable({
     id: 'fleet6-deploys',
-    label: 'Deploys',
+    label: t`Deploys`,
     columns: [
-      c.entity('version', { header: 'Deploy', mono: true, sub: (d) => d.author }),
-      ...(selected ? [] : [c.text('serviceName', { header: 'Service', priority: 2 })]),
+      c.entity('version', { header: t`Deploy`, mono: true, sub: (d) => d.author }),
+      ...(selected ? [] : [c.text('serviceName', { header: t`Service`, priority: 2 })]),
       c.status('outcome', {
-        header: 'Outcome',
+        header: t`Outcome`,
         options: OPTIONS,
-        labels: OUTCOME_LABEL,
+        labels: outcomeLabels,
         tone: (o) => OUTCOME_TONE[o],
       }),
-      c.date('startedAt', { header: 'Started', priority: 2, style: 'short' }),
-      c.meter('durationS', { header: 'Duration, s', priority: 3, max: slowest }),
+      c.date('startedAt', { header: t`Started`, priority: 2, style: 'short' }),
+      c.meter('durationS', { header: t`Duration, s`, priority: 3, max: slowest }),
     ],
     data: ready ? rows : undefined,
     phase: ready ? 'ready' : 'loading',
@@ -91,22 +101,22 @@ export function ServicesPage({ data }: { data: Loaded | undefined }): ReactEleme
     pager: ready && rows.length > 0 ? 'pages' : 'none',
     empty:
       outcome === 'all'
-        ? { cause: `${scope} shipped nothing in 90 days. A first deploy appears here.` }
+        ? { cause: emptyCause }
         : {
-            cause: `${scope} has no ${OUTCOME_LABEL[outcome].toLowerCase()} deploys. Clear the filter to see the rest.`,
+            cause: emptyCause,
             filtered: { reset },
           },
     detail: (d) => (
       <Facts
         rows={[
-          { label: 'Service', value: d.serviceName },
+          { label: t`Service`, value: d.serviceName },
           {
-            label: 'Outcome',
-            value: <Status tone={OUTCOME_TONE[d.outcome]}>{OUTCOME_LABEL[d.outcome]}</Status>,
+            label: t`Outcome`,
+            value: <Status tone={OUTCOME_TONE[d.outcome]}>{outcomeLabels[d.outcome]}</Status>,
           },
-          { label: 'Started', value: f.dateTime(d.startedAt, 'short') },
-          { label: 'Duration', value: `${d.durationS} s` },
-          { label: 'Author', value: d.author },
+          { label: t`Started`, value: f.dateTime(d.startedAt, 'short') },
+          { label: t`Duration`, value: `${d.durationS} s` },
+          { label: t`Author`, value: d.author },
         ]}
       />
     ),
@@ -117,7 +127,7 @@ export function ServicesPage({ data }: { data: Loaded | undefined }): ReactEleme
   const groups = [
     {
       id: 'team',
-      label: 'Platform team',
+      label: TEAM_NAME,
       items: (data?.services ?? []).map((s) => ({
         id: s.id,
         label: s.name,
@@ -131,10 +141,10 @@ export function ServicesPage({ data }: { data: Loaded | undefined }): ReactEleme
   return (
     <Page area="fleet6-services">
       <PageBar
-        title={service?.name ?? 'Services'}
+        title={service?.name ?? t`Services`}
         {...(service !== undefined && {
           parent: {
-            label: 'Services',
+            label: t`Services`,
             href: navTarget({ to: '/cycle/shell-6/services', ...services.field.service.link('') }),
           },
         })}
@@ -143,7 +153,7 @@ export function ServicesPage({ data }: { data: Loaded | undefined }): ReactEleme
       <SplitPage
         selected={selected}
         onBack={services.field.service.clear}
-        backLabel="Services"
+        backLabel={t`Services`}
         list={() =>
           !ready ? (
             // owner-review-2: InnerNav has no loading phase, so the pending list is skeleton lines in a hand-built column
@@ -155,19 +165,19 @@ export function ServicesPage({ data }: { data: Loaded | undefined }): ReactEleme
           ) : data.services.length === 0 ? (
             <EmptyState
               tier="section"
-              cause="This team has no services yet. Register one to see its deploys."
+              cause={t`This team has no services yet. Register one to see its deploys.`}
             />
           ) : (
-            <InnerNav label="Services" state={services.field.service} groups={groups} />
+            <InnerNav label={t`Services`} state={services.field.service} groups={groups} />
           )
         }
         detail={() => (
-          <Section title="History" summary={ready ? `${scope}, 90 days, newest first` : ''}>
+          <Section title={t`History`} summary={ready ? t`${scope}, 90 days, newest first` : ''}>
             <DataTable table={table} />
           </Section>
         )}
       />
-      <PageAside title="Deploy" width={360} state={services.field.deploy} />
+      <PageAside title={t`Deploy`} width={360} state={services.field.deploy} />
     </Page>
   )
 }

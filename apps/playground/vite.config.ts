@@ -1,3 +1,4 @@
+import { lingui } from '@lingui/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
@@ -48,6 +49,8 @@ export default defineConfig({
   plugins: [
     mdx(),
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
+    // Compiles the message macros and loads `.po` catalogues (`lingui.config.ts`).
+    lingui({ macroTransform: true }),
     react(),
     tailwindcss(),
     basalt(),

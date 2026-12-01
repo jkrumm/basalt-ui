@@ -12,7 +12,7 @@ export type CalEvent = {
   declined: boolean
 }
 
-export type Workday = { name: string; date: number; open: number; close: number }
+export type Workday = { date: number; open: number; close: number }
 
 export type Block = { from: number; to: number }
 
@@ -42,11 +42,11 @@ export type Week = {
 export const AXIS: readonly [number, number] = [9 * 60, 18 * 60]
 
 export const WORKDAYS: readonly Workday[] = [
-  { name: 'Mon', date: 23, open: 9 * 60, close: 17 * 60 + 30 },
-  { name: 'Tue', date: 24, open: 9 * 60, close: 17 * 60 + 30 },
-  { name: 'Wed', date: 25, open: 9 * 60, close: 17 * 60 + 30 },
-  { name: 'Thu', date: 26, open: 9 * 60, close: 17 * 60 + 30 },
-  { name: 'Fri', date: 27, open: 9 * 60, close: 13 * 60 },
+  { date: 23, open: 9 * 60, close: 17 * 60 + 30 },
+  { date: 24, open: 9 * 60, close: 17 * 60 + 30 },
+  { date: 25, open: 9 * 60, close: 17 * 60 + 30 },
+  { date: 26, open: 9 * 60, close: 17 * 60 + 30 },
+  { date: 27, open: 9 * 60, close: 13 * 60 },
 ]
 
 const at = (clock: string): number => {

@@ -1,0 +1,2133 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: src/demo/reach-service-visits.ts
+msgid "hood vent"
+msgstr "Dunstabzug"
+
+#. placeholder {0}: next.every - (next.nextIn ?? 0)
+#. placeholder {1}: next.every
+#. placeholder {2}: next.name
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} of {1} minutes to the next run of {2}"
+msgstr "{0} von {1} Minuten bis zum nächsten Lauf von {2}"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Volume"
+msgstr "Volumen"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "7-day mean"
+msgstr "7-Tage-Mittel"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Book all"
+msgstr "Alle buchen"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Book due visits"
+msgstr "Fällige Einsätze buchen"
+
+#: src/demo/reach-campaigns.ts
+msgid "Audio"
+msgstr "Audio"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "SLO state"
+msgstr "SLO-Status"
+
+#: src/demo/reach-service-visits.ts
+msgid "{label} due {due}"
+msgstr "{label} fällig {due}"
+
+#: src/demo/reach-service-visits.ts
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "On track"
+msgstr "Im Plan"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "At 99.5%"
+msgstr "Bei 99,5 %"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{name}: {outcome}, {pct}%"
+msgstr "{name}: {outcome}, {pct} %"
+
+#. placeholder {0}: all.length - count('paused')
+#. placeholder {1}: all.length
+#. placeholder {2}: count('healthy')
+#. placeholder {3}: count('failing')
+#. placeholder {4}: count('paused')
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} of {1} jobs active: {2} healthy, {3} failing, {4} paused"
+msgstr "{0} von {1} Jobs aktiv: {2} gesund, {3} fehlerhaft, {4} pausiert"
+
+#: src/routes/kit/reach/floor-price.tsx
+#: src/routes/kit/reach/inbound-leads.tsx
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Updated"
+msgstr "Aktualisiert"
+
+#: src/demo/reach-energy.ts
+msgid "Thu"
+msgstr "Do"
+
+#: src/demo/reach-campaigns.ts
+msgid "Winback"
+msgstr "Winback"
+
+#. placeholder {0}: 24 - below
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} of 24 hours in SLO"
+msgstr "{0} von 24 Stunden im SLO"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Past −100%"
+msgstr "Über −100 %"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Timed out"
+msgstr "Zeitüberschreitung"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Compare with {PRIOR_YEAR}"
+msgstr "Mit {PRIOR_YEAR} vergleichen"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Reset view"
+msgstr "Ansicht zurücksetzen"
+
+#: src/demo/reach-energy.ts
+msgid "Wed"
+msgstr "Mi"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{service}, {status}"
+msgstr "{service}, {status}"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Promo weeks"
+msgstr "Aktionswochen"
+
+#: src/demo/reach-service-visits.ts
+msgid "cold room"
+msgstr "Kühlraum"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Copy as CSV"
+msgstr "Als CSV kopieren"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Newly exhausted"
+msgstr "Neu erschöpft"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Due or awaiting the crew"
+msgstr "Fällig oder wartet auf die Crew"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Apr"
+msgstr "Apr"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "covered"
+msgstr "abgedeckt"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Disqualify"
+msgstr "Disqualifizieren"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Paging"
+msgstr "Paging"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "One tick per week, oldest first: a promo week, a promo that lost money, a full-price week at the sales target, or a quiet week under it."
+msgstr "Ein Häkchen pro Woche, älteste zuerst: eine Aktionswoche, eine Aktion mit Verlust, eine Vollpreiswoche am Umsatzziel oder eine ruhige Woche darunter."
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Inbound leads"
+msgstr "Eingehende Leads"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Quarter"
+msgstr "Quartal"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Inbound leads per month, {YEAR} against {PRIOR_YEAR}"
+msgstr "Eingehende Leads je Monat, {YEAR} gegenüber {PRIOR_YEAR}"
+
+#: src/demo/reach-prospects.ts
+msgid "Manufacturing"
+msgstr "Fertigung"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "No SLO matches this search, team and tab."
+msgstr "Keine SLO passt zu dieser Suche, diesem Team und diesem Tab."
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Mute all alerts"
+msgstr "Alle Alarme stummschalten"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "May"
+msgstr "Mai"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Feb"
+msgstr "Feb"
+
+#: src/demo/reach-service-visits.ts
+msgid "Fire"
+msgstr "Brandschutz"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "February"
+msgstr "Februar"
+
+#. placeholder {0}: format.percent(totals.clicks / totals.impressions, { maximumFractionDigits: 1 })
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} CTR"
+msgstr "{0} CTR"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "ready {readyBy}"
+msgstr "bereit {readyBy}"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "nobody"
+msgstr "niemand"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Top bid, SOL"
+msgstr "Höchstgebot, SOL"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Area fill"
+msgstr "Flächenfüllung"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Charge plan"
+msgstr "Ladeplan"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Time to the next run"
+msgstr "Zeit bis zum nächsten Lauf"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Stems"
+msgstr "Stiele"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "vs {avgText} avg today"
+msgstr "gegenüber {avgText} Ø heute"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Range"
+msgstr "Bereich"
+
+#. placeholder {0}: COLLECTION.items
+#: src/routes/kit/reach/floor-price.tsx
+msgid "{0, plural, one {# item} other {# items}}"
+msgstr "{0, plural, one {# Eintrag} other {# Einträge}}"
+
+#: src/routes/kit/reach/product-kpis.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "At risk"
+msgstr "Gefährdet"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Buying intent from 0 to 100, scored from the signals: high from 65, medium from 40."
+msgstr "Kaufabsicht von 0 bis 100, aus den Signalen bewertet: hoch ab 65, mittel ab 40."
+
+#: src/demo/reach-campaigns.ts
+msgid "Brand search"
+msgstr "Markensuche"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Companies that fit your customer profile"
+msgstr "Unternehmen, die zu Ihrem Kundenprofil passen"
+
+#. placeholder {0}: row.name
+#. placeholder {1}: row.marks.filter((w) => w.mark === 'promo' || w.mark === 'loss').length
+#. placeholder {2}: row.marks.filter((w) => w.mark === 'loss').length
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0}: {1} promo weeks, {2} at a loss"
+msgstr "{0}: {1} Aktionswochen, {2} mit Verlust"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+#: src/demo/reach-service-visits.ts
+#: src/routes/kit/reach/product-kpis.tsx
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Missed"
+msgstr "Verpasst"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Company"
+msgstr "Unternehmen"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "In SLO"
+msgstr "Im SLO"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Tonight"
+msgstr "Heute Nacht"
+
+#: src/demo/reach-service-visits.ts
+msgid "Tu"
+msgstr "Di"
+
+#: src/demo/reach-prospects.ts
+msgid "High intent"
+msgstr "Hohe Kaufabsicht"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "No kitchens are on the visit plan yet. Add a kitchen to book its first visit."
+msgstr "Noch keine Küchen im Einsatzplan. Fügen Sie eine Küche hinzu, um ihren ersten Einsatz zu buchen."
+
+#. placeholder {0}: runsNextHour(all)
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} runs in the next hour"
+msgstr "{0} Läufe in der nächsten Stunde"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Covered"
+msgstr "Abgedeckt"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{total} runs: {nSucceeded} succeeded, {nFailed} failed, {nTimedOut} timed out, {nSkipped} skipped"
+msgstr "{total} Läufe: {nSucceeded} erfolgreich, {nFailed} fehlgeschlagen, {nTimedOut} mit Zeitüberschreitung, {nSkipped} übersprungen"
+
+#: src/demo/reach-prospects.ts
+msgid "Finance"
+msgstr "Finanzen"
+
+#. placeholder {0}: times(row.roas)
+#. placeholder {1}: times(row.targetRoas)
+#: src/routes/kit/reach/campaigns.tsx
+msgid "ROAS {0} against a {1} target"
+msgstr "ROAS {0} bei einem Ziel von {1}"
+
+#: src/demo/reach-product-kpis.ts
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Revenue"
+msgstr "Umsatz"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{below} below"
+msgstr "{below} darunter"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Failing"
+msgstr "Fehlerhaft"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "at risk"
+msgstr "gefährdet"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Off track"
+msgstr "Nicht im Plan"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Charging {chargeFrom}–{chargeTo}"
+msgstr "Lädt {chargeFrom}–{chargeTo}"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Moving average"
+msgstr "Gleitender Durchschnitt"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Skipped"
+msgstr "Übersprungen"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Leads {YEAR}"
+msgstr "Leads {YEAR}"
+
+#: src/demo/reach-service-visits.ts
+msgid "Cooling"
+msgstr "Kühlung"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Add kitchen"
+msgstr "Küche hinzufügen"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{sign}{rate} leads a quarter"
+msgstr "{sign}{rate} Leads pro Quartal"
+
+#: src/routes/kit/reach/floor-price.tsx
+#: src/routes/kit/reach/inbound-leads.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Copy summary"
+msgstr "Zusammenfassung kopieren"
+
+#: src/demo/reach-campaigns.ts
+#: src/routes/kit/reach/prospects.tsx
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Search"
+msgstr "Suche"
+
+#. placeholder {0}: count('on-track')
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0} on track"
+msgstr "{0} im Plan"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Price"
+msgstr "Preis"
+
+#: src/demo/reach-prospects.ts
+msgid "Researching"
+msgstr "In Recherche"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Ran"
+msgstr "Gelaufen"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Medium"
+msgstr "Mittel"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Promo weeks at a loss"
+msgstr "Aktionswochen mit Verlust"
+
+#: src/demo/reach-prospects.ts
+msgid "Low intent"
+msgstr "Geringe Kaufabsicht"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "The catalog holds no products yet. Add one to start scoring it."
+msgstr "Der Katalog enthält noch keine Produkte. Fügen Sie eins hinzu, um die Bewertung zu starten."
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Success, 24 h"
+msgstr "Erfolg, 24 h"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Grid price per hour today: the hours so far and the day-ahead forecast"
+msgstr "Netzpreis je Stunde heute: die bisherigen Stunden und die Day-Ahead-Prognose"
+
+#. placeholder {0}: row.name
+#. placeholder {1}: t(VERDICT_LABELS[row.verdict])
+#. placeholder {2}: row.met
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0}: {1}, {2} of 3 guardrails met"
+msgstr "{0}: {1}, {2} von 3 Leitplanken erfüllt"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "SLO"
+msgstr "SLO"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Avg spread"
+msgstr "Ø Spread"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "day {day}"
+msgstr "Tag {day}"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{name}: last run {outcome}, {pct}% succeeded"
+msgstr "{name}: letzter Lauf {outcome}, {pct} % erfolgreich"
+
+#: src/demo/reach-campaigns.ts
+msgid "App store"
+msgstr "App Store"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Slowest p95"
+msgstr "Langsamste p95"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "7D"
+msgstr "7 T"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Impressions"
+msgstr "Impressionen"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{nFailed} failed · {nTimedOut} timed out · {nSkipped} skipped"
+msgstr "{nFailed} fehlgeschlagen · {nTimedOut} mit Zeitüberschreitung · {nSkipped} übersprungen"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Share of the house's use covered by solar, per day, against the target"
+msgstr "Anteil des Hausverbrauchs, der durch Solarstrom gedeckt wird, je Tag, gegen das Ziel"
+
+#: src/demo/reach-prospects.ts
+msgid "Software"
+msgstr "Software"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "All services"
+msgstr "Alle Leistungen"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "due, not booked"
+msgstr "fällig, nicht gebucht"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "3-period average"
+msgstr "3-Perioden-Durchschnitt"
+
+#: src/demo/reach-prospects.ts
+msgid "Medium intent"
+msgstr "Mittlere Kaufabsicht"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "against the window before"
+msgstr "gegen den Zeitraum davor"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Attainment"
+msgstr "Zielerreichung"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "No job matches this status and search."
+msgstr "Kein Job passt zu diesem Status und dieser Suche."
+
+#. placeholder {0}: row.name
+#. placeholder {1}: row.met
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0}: not scored, {1} of 3 guardrails met"
+msgstr "{0}: nicht bewertet, {1} von 3 Leitplanken erfüllt"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Service visits"
+msgstr "Serviceeinsätze"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Month-end headcount over the last six months, and its change."
+msgstr "Mitarbeiterzahl zum Monatsende der letzten sechs Monate und ihre Veränderung."
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Delete"
+msgstr "Löschen"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Last 7 days"
+msgstr "Letzte 7 Tage"
+
+#. placeholder {0}: times(totals.targetRoas)
+#: src/routes/kit/reach/campaigns.tsx
+msgid "target {0}"
+msgstr "Ziel {0}"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "At target, full price"
+msgstr "Am Ziel, voller Preis"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Campaign"
+msgstr "Kampagne"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Blended CPA"
+msgstr "Gesamt-CPA"
+
+#. placeholder {0}: p.company
+#: src/routes/kit/reach/prospects.tsx
+msgid "Owner of {0}"
+msgstr "Verantwortlich für {0}"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "awaiting the crew"
+msgstr "wartet auf die Crew"
+
+#: src/demo/reach-energy.ts
+msgid "Sun"
+msgstr "So"
+
+#: src/demo/reach-prospects.ts
+msgid "Healthcare"
+msgstr "Gesundheitswesen"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "SLOs"
+msgstr "SLOs"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "August"
+msgstr "August"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Book visit"
+msgstr "Einsatz buchen"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Live"
+msgstr "Live"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "No kitchen contracts {servicePhrase}."
+msgstr "Keine Küchenverträge {servicePhrase}."
+
+#: src/demo/reach-prospects.ts
+msgid "Disqualified"
+msgstr "Disqualifiziert"
+
+#: src/demo/reach-service-visits.ts
+msgid "Done"
+msgstr "Erledigt"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Charge now"
+msgstr "Jetzt laden"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Intent"
+msgstr "Kaufabsicht"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Manager"
+msgstr "Ansprechpartner"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "No runs to count"
+msgstr "Keine Läufe zum Zählen"
+
+#: src/demo/reach-service-visits.ts
+msgid "fire system"
+msgstr "Brandschutzanlage"
+
+#. placeholder {0}: change(p)
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{name}: {leadCount} vs {priorCount}, {0}"
+msgstr "{name}: {leadCount} gegenüber {priorCount}, {0}"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "October"
+msgstr "Oktober"
+
+#: src/demo/reach-slo.ts
+msgid "SRE"
+msgstr "SRE"
+
+#: src/demo/reach-service-visits.ts
+msgid "{label} missed"
+msgstr "{label} verpasst"
+
+#. placeholder {0}: ids.length
+#: src/routes/kit/reach/prospects.tsx
+msgid "{0, plural, one {# company} other {# companies}} assigned to {who}"
+msgstr "{0, plural, one {# Unternehmen} other {# Unternehmen}} zugewiesen an {who}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "New SLO"
+msgstr "Neues SLO"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Unassigned"
+msgstr "Nicht zugewiesen"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{name}: {left} budget left, {state}"
+msgstr "{name}: {left} Budget übrig, {state}"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Today"
+msgstr "Heute"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Last run failed"
+msgstr "Letzter Lauf fehlgeschlagen"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Run window"
+msgstr "Laufzeitraum"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Linear trend"
+msgstr "Lineartrend"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Below target"
+msgstr "Unter dem Ziel"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Met"
+msgstr "Erreicht"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Measure at"
+msgstr "Messen bei"
+
+#: src/demo/reach-service-visits.ts
+msgid "Grease trap"
+msgstr "Fettabscheider"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Longest streak {longest} runs"
+msgstr "Längste Serie {longest} Läufe"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Plan a promotion"
+msgstr "Aktion planen"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Duplicate"
+msgstr "Duplikat"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Revenue per dollar spent, against the campaign’s own target (the tick). Higher is better."
+msgstr "Umsatz pro ausgegebenem Dollar, gemessen am eigenen Ziel der Kampagne (die Markierung). Höher ist besser."
+
+#: src/demo/reach-service-visits.ts
+msgid "Su"
+msgstr "So"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "No trend"
+msgstr "Kein Trend"
+
+#: src/demo/reach-slo.ts
+msgid "Platform"
+msgstr "Plattform"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "KPI status"
+msgstr "KPI-Status"
+
+#: src/routes/kit/reach/run-history.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "{shiftSign}{shift} pts"
+msgstr "{shiftSign}{shift} Pkt."
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Inbound leads per quarter, {YEAR} against {PRIOR_YEAR}"
+msgstr "Eingehende Leads je Quartal, {YEAR} gegenüber {PRIOR_YEAR}"
+
+#. placeholder {0}: share(row.spend / row.budget)
+#. placeholder {1}: usd(row.budget)
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} of {1}"
+msgstr "{0} von {1}"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Active jobs"
+msgstr "Aktive Jobs"
+
+#: src/demo/reach-service-visits.ts
+msgid "deep clean"
+msgstr "Tiefenreinigung"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "All jobs"
+msgstr "Alle Jobs"
+
+#: src/demo/reach-service-visits.ts
+msgid "Grease"
+msgstr "Fett"
+
+#: src/demo/reach-energy.ts
+msgid "Mon"
+msgstr "Mo"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "target {solarTarget}%"
+msgstr "Ziel {solarTarget} %"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{outcome} · {time}"
+msgstr "{outcome} · {time}"
+
+#: src/demo/reach-service-visits.ts
+msgid "Clean"
+msgstr "Reinigung"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Hand over"
+msgstr "Übergeben"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{service}: {state}"
+msgstr "{service}: {state}"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "New campaign"
+msgstr "Neue Kampagne"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Headquarters"
+msgstr "Hauptsitz"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Search jobs"
+msgstr "Jobs suchen"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "All teams"
+msgstr "Alle Teams"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Spend"
+msgstr "Ausgaben"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "This period"
+msgstr "Dieser Zeitraum"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "vs {priorText} in {PRIOR_YEAR}"
+msgstr "gegenüber {priorText} in {PRIOR_YEAR}"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Services covered of those the kitchen contracts: done or confirmed, or not due in this window."
+msgstr "Abgedeckte Leistungen von denen, die der Küchenvertrag umfasst: erledigt oder bestätigt, oder in diesem Zeitraum nicht fällig."
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Employees"
+msgstr "Mitarbeitende"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Export"
+msgstr "Exportieren"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Contacts"
+msgstr "Kontakte"
+
+#. placeholder {0}: COLLECTION.marketplaces
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Lowest ask across {0} marketplaces"
+msgstr "Niedrigstes Angebot über {0} Marktplätze"
+
+#: src/demo/reach-slo.ts
+msgid "Payments"
+msgstr "Zahlungen"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "90 days"
+msgstr "90 Tage"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Next run"
+msgstr "Nächster Lauf"
+
+#: src/demo/reach-product-kpis.ts
+msgid "Discount"
+msgstr "Rabatt"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Day"
+msgstr "Tag"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Awaiting the crew"
+msgstr "Wartet auf die Crew"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Month"
+msgstr "Monat"
+
+#. placeholder {0}: row.name
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0}: conversions per day over 30 days"
+msgstr "{0}: Conversions pro Tag in den letzten 30 Tagen"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "All ran"
+msgstr "Alle gelaufen"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "+{shareShift} pts"
+msgstr "+{shareShift} Pkt."
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "March"
+msgstr "März"
+
+#: src/demo/reach-service-visits.ts
+msgid "Cold room"
+msgstr "Kühlraum"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "September"
+msgstr "September"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Limited"
+msgstr "Eingeschränkt"
+
+#: src/demo/reach-prospects.ts
+msgid "Qualified"
+msgstr "Qualifiziert"
+
+#. placeholder {0}: COLLECTION.name
+#: src/routes/kit/reach/floor-price.tsx
+msgid "No listings for {0} in this window. Widen the window to see older days."
+msgstr "Keine Angebote für {0} in diesem Zeitraum. Erweitern Sie den Zeitraum, um ältere Tage zu sehen."
+
+#: src/demo/reach-slo.ts
+msgid "Data"
+msgstr "Daten"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Budget left at the SLO’s own objective, one reading every 3 days."
+msgstr "Budget links bei den eigenen Zielen des SLO, eine Messung alle 3 Tage."
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{time}: {price} per kWh"
+msgstr "{time}: {price} pro kWh"
+
+#: src/demo/reach-service-visits.ts
+msgid "Hood vent"
+msgstr "Dunstabzug"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Oct"
+msgstr "Okt"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "past year"
+msgstr "letztes Jahr"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Showing {shownCount} of {readCount} SLOs"
+msgstr "{shownCount} von {readCount} SLOs angezeigt"
+
+#. placeholder {0}: share(revenue === 0 ? 0 : profit / revenue)
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0} margin"
+msgstr "{0} Marge"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "No jobs to list."
+msgstr "Keine Jobs zum Anzeigen."
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Q1"
+msgstr "Q1"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Top bid"
+msgstr "Höchstgebot"
+
+#. placeholder {0}: sol(ALERT)
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Alert {0}"
+msgstr "Alarm {0}"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "No visit"
+msgstr "Kein Einsatz"
+
+#: src/demo/reach-slo.ts
+#: src/routes/kit/reach/prospects.tsx
+msgid "Growth"
+msgstr "Wachstum"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Data points"
+msgstr "Datenpunkte"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Inbound leads {YEAR}: {totalText}, {priorText} in {PRIOR_YEAR}"
+msgstr "Eingehende Leads {YEAR}: {totalText}, {priorText} in {PRIOR_YEAR}"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Pause"
+msgstr "Pausieren"
+
+#. placeholder {0}: row.name
+#. placeholder {1}: row.failures
+#. placeholder {2}: total(row.hours, 'runs')
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0}: {1} failed or timed out of {2} runs in 24 hours"
+msgstr "{0}: {1} fehlgeschlagen oder mit Zeitüberschreitung von {2} Läufen in 24 Stunden"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Evaluated"
+msgstr "Ausgewertet"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{name}: {left} left, {state}"
+msgstr "{name}: {left} übrig, {state}"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{sign}{rate} leads a month"
+msgstr "{sign}{rate} Leads pro Monat"
+
+#: src/demo/reach-prospects.ts
+#: src/routes/kit/reach/campaigns.tsx
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "New"
+msgstr "Neu"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "of {activeCount} active"
+msgstr "von {activeCount} aktiv"
+
+#. placeholder {0}: worst.name
+#. placeholder {1}: worst.failures
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Worst: {0}, {1} of {failures}"
+msgstr "Am schlechtesten: {0}, {1} von {failures}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Budget index"
+msgstr "Budget-Index"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Floor price"
+msgstr "Floor-Preis"
+
+#. placeholder {0}: h.timedOut
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0, plural, one {# timeout} other {# timeouts}}"
+msgstr "{0, plural, one {# Zeitüberschreitung} other {# Zeitüberschreitungen}}"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Search companies"
+msgstr "Unternehmen suchen"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "to full"
+msgstr "bis voll"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Bar height is run duration"
+msgstr "Balkenhöhe entspricht der Laufdauer"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "missed"
+msgstr "verpasst"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Add company"
+msgstr "Unternehmen hinzufügen"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "past 7 days"
+msgstr "letzte 7 Tage"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Under target, full price"
+msgstr "Unter Ziel, voller Preis"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "30D"
+msgstr "30 T"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Copy manager"
+msgstr "Ansprechpartner kopieren"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Profit"
+msgstr "Gewinn"
+
+#: src/demo/reach-service-visits.ts
+msgid "Sa"
+msgstr "Sa"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{firstLabel} to {lastLabel} {YEAR}"
+msgstr "{firstLabel} bis {lastLabel} {YEAR}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Worst first"
+msgstr "Schlechteste zuerst"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "+{toFull} pts"
+msgstr "+{toFull} Pkt."
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Own objective"
+msgstr "Eigenes Ziel"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Product"
+msgstr "Produkt"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Q2"
+msgstr "Q2"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Succeeded"
+msgstr "Erfolgreich"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "past 30 days"
+msgstr "letzte 30 Tage"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Allowance"
+msgstr "Kontingent"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Q3"
+msgstr "Q3"
+
+#. placeholder {0}: kept.filter((p) => p.intent === level && p.owner === 'Unassigned').length
+#: src/routes/kit/reach/prospects.tsx
+msgid "{0} unowned"
+msgstr "{0} ohne Verantwortliche"
+
+#: src/demo/reach-campaigns.ts
+msgid "Social"
+msgstr "Social Media"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Ticket"
+msgstr "Ticket"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Nov"
+msgstr "Nov"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Team"
+msgstr "Team"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Job"
+msgstr "Job"
+
+#: src/demo/reach-service-visits.ts
+msgid "Confirmed"
+msgstr "Bestätigt"
+
+#. placeholder {0}: before.failed
+#. placeholder {0}: percent(rateBefore * 100)
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "vs {0} prior 24 h"
+msgstr "gegenüber {0} in den 24 Std. davor"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Runs, oldest first"
+msgstr "Läufe, älteste zuerst"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Conversions"
+msgstr "Conversions"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Below SLO"
+msgstr "Unter SLO"
+
+#. placeholder {0}: job.name
+#. placeholder {1}: word(job.status)
+#. placeholder {2}: job.failures
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0}: {1}, {2} failed runs in 24 hours"
+msgstr "{0}: {1}, {2} fehlgeschlagene Läufe in 24 Stunden"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Synced {synced}"
+msgstr "Synchronisiert {synced}"
+
+#: src/demo/reach-service-visits.ts
+msgid "Awaiting"
+msgstr "Ausstehend"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "No cron jobs are scheduled yet. Add one to watch its runs here."
+msgstr "Noch keine Cron-Jobs geplant. Fügen Sie einen hinzu, um seine Läufe hier zu verfolgen."
+
+#: src/routes/kit/reach/energy.tsx
+msgid "No prices yet"
+msgstr "Noch keine Preise"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Last run succeeded"
+msgstr "Letzter Lauf erfolgreich"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "vs prior 7 days"
+msgstr "gegenüber den 7 Tagen davor"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{rangeStart} to {rangeEnd}"
+msgstr "{rangeStart} bis {rangeEnd}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Objective"
+msgstr "Ziel"
+
+#: src/demo/reach-product-kpis.ts
+msgid "Margin"
+msgstr "Marge"
+
+#. placeholder {0}: totals.live
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} live in view"
+msgstr "{0} aktiv in der Ansicht"
+
+#. placeholder {0}: WINDOW.from
+#. placeholder {1}: WINDOW.to
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} – {1} vs prior 30 days"
+msgstr "{0} – {1} gegenüber den 30 Tagen davor"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Cron jobs"
+msgstr "Cron-Jobs"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "At 99%"
+msgstr "Bei 99 %"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "healthy"
+msgstr "gesund"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Owner"
+msgstr "Verantwortlich"
+
+#. placeholder {0}: f.percent((last.floor - last.bid) / last.floor, { maximumFractionDigits: 2 })
+#: src/routes/kit/reach/floor-price.tsx
+msgid "{0} spread"
+msgstr "{0} Spread"
+
+#: src/demo/reach-service-visits.ts
+msgid "pest control"
+msgstr "Schädlingsbekämpfung"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{time}: {price} per kWh, forecast"
+msgstr "{time}: {price} pro kWh, Prognose"
+
+#: src/demo/reach-service-visits.ts
+msgid "grease trap"
+msgstr "Fettabscheider"
+
+#. placeholder {0}: row.name
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0}: revenue per week, against the same weeks before"
+msgstr "{0}: Umsatz pro Woche, gegenüber denselben Wochen davor"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Weeks before"
+msgstr "Wochen davor"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Trend, 30 days"
+msgstr "Trend, 30 Tage"
+
+#. placeholder {0}: count('at-risk')
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0} at risk"
+msgstr "{0} gefährdet"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Each one awaits its vendor's confirmation."
+msgstr "Jeder wartet auf die Bestätigung seines Anbieters."
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Product KPIs"
+msgstr "Produkt-KPIs"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "exhausted"
+msgstr "erschöpft"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "SLO,Service,Budget left %,Alert"
+msgstr "SLO,Dienst,Budgetrest %,Alarm"
+
+#. placeholder {0}: f.number(ok)
+#. placeholder {1}: f.number(runs)
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} of {1} runs"
+msgstr "{0} von {1} Läufen"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "New buyers"
+msgstr "Neukunden"
+
+#: src/demo/reach-service-visits.ts
+msgid "Fr"
+msgstr "Fr"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Sales"
+msgstr "Verkäufe"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Assign to me"
+msgstr "Mir zuweisen"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Dec"
+msgstr "Dez"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{name}: {failed} of {total} runs did not succeed"
+msgstr "{name}: {failed} von {total} Läufen nicht erfolgreich"
+
+#. placeholder {0}: count('healthy')
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} healthy"
+msgstr "{0} gesund"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Products"
+msgstr "Produkte"
+
+#: src/demo/reach-campaigns.ts
+msgid "Retargeting"
+msgstr "Retargeting"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "All"
+msgstr "Alle"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Alert off"
+msgstr "Alarm aus"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "April"
+msgstr "April"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Success rate"
+msgstr "Erfolgsquote"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{failures} failed runs: {failed} failed, {timedOut} timed out"
+msgstr "{failures} fehlgeschlagene Läufe: {failed} fehlgeschlagen, {timedOut} mit Zeitüberschreitung"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Grain"
+msgstr "Granularität"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "at {time}: {price} forecast"
+msgstr "um {time}: {price} Prognose"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Linear trend, {slope}"
+msgstr "Lineartrend, {slope}"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Low"
+msgstr "Gering"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "No companies fit the profile yet. Add a company to start prospecting."
+msgstr "Noch kein Unternehmen passt zum Profil. Fügen Sie ein Unternehmen hinzu, um mit der Akquise zu beginnen."
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Jun"
+msgstr "Jun"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Lowest ask"
+msgstr "Niedrigstes Angebot"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{day}: {pct}% from solar"
+msgstr "{day}: {pct} % aus Solarstrom"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Loss"
+msgstr "Verlust"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{name}: {leadCount} leads in {YEAR}, {priorCount} in {PRIOR_YEAR}"
+msgstr "{name}: {leadCount} Leads in {YEAR}, {priorCount} in {PRIOR_YEAR}"
+
+#: src/demo/reach-service-visits.ts
+msgid "Pest"
+msgstr "Schädlinge"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "No runs in 24 hours"
+msgstr "Keine Läufe in 24 Stunden"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{kitchenCount} kitchens"
+msgstr "{kitchenCount} Küchen"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Campaigns"
+msgstr "Kampagnen"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Promo week"
+msgstr "Aktionswoche"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "No inbound leads logged for {YEAR} yet. They appear with the first form or chat."
+msgstr "Für {YEAR} sind noch keine eingehenden Leads erfasst. Sie erscheinen mit dem ersten Formular oder Chat."
+
+#. placeholder {0}: h.failed + h.timedOut
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} failed"
+msgstr "{0} fehlgeschlagen"
+
+#. placeholder {0}: next.every
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "every {0} min"
+msgstr "alle {0} Min."
+
+#: src/demo/reach-energy.ts
+msgid "Sat"
+msgstr "Sa"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "against the older half"
+msgstr "gegenüber der älteren Hälfte"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Jul"
+msgstr "Jul"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Returned"
+msgstr "Retourniert"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Growth, 6 months"
+msgstr "Wachstum, 6 Monate"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "p95 {time}"
+msgstr "p95 {time}"
+
+#. placeholder {0}: all.length
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "of {0}"
+msgstr "von {0}"
+
+#. placeholder {0}: t(INTENT_WORD[intentOf(score)])
+#: src/routes/kit/reach/prospects.tsx
+msgid "{score} {0}"
+msgstr "{score} {0}"
+
+#: src/demo/reach-service-visits.ts
+msgid "Pest control"
+msgstr "Schädlingsbekämpfung"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Runs per hour over the last 24 hours, times in UTC"
+msgstr "Läufe je Stunde in den letzten 24 Stunden, Zeiten in UTC"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Last 20"
+msgstr "Letzte 20"
+
+#: src/demo/reach-prospects.ts
+msgid "Logistics"
+msgstr "Logistik"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Spent below"
+msgstr "Ausgegeben unter"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Job health tiles"
+msgstr "Job-Zustandskacheln"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Campaign performance"
+msgstr "Kampagnenleistung"
+
+#: src/demo/reach-service-visits.ts
+msgid "We"
+msgstr "Mi"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "past 90 days"
+msgstr "letzte 90 Tage"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "leads"
+msgstr "Leads"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Cheap"
+msgstr "Günstig"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "CPA"
+msgstr "CPA"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{onTarget} of {dayCount} days on target"
+msgstr "{onTarget} von {dayCount} Tagen am Ziel"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Q4"
+msgstr "Q4"
+
+#. placeholder {0}: share(totals.spend / totals.budget)
+#. placeholder {1}: usd(totals.budget)
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} of {1} budget"
+msgstr "{0} von {1} Budget"
+
+#: src/demo/reach-service-visits.ts
+msgid "Hood"
+msgstr "Dunstabzug"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Quiet"
+msgstr "Ruhig"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Planned battery charge from now to the morning, over the hourly price"
+msgstr "Geplanter Batterieladestand von jetzt bis zum Morgen, über dem Stundenpreis"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "28D"
+msgstr "28 T"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "December"
+msgstr "Dezember"
+
+#. placeholder {0}: p.score
+#. placeholder {1}: t(INTENT_WORD[p.intent])
+#: src/routes/kit/reach/prospects.tsx
+msgid "Intent {0} of 100, {1}"
+msgstr "Kaufabsicht {0} von 100, {1}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "At 99.9%"
+msgstr "Bei 99,9 %"
+
+#. placeholder {0}: cents(totals.cpaBefore)
+#. placeholder {0}: format.number(totals.conversionsBefore, { notation: 'compact' })
+#. placeholder {0}: usd(before)
+#: src/routes/kit/reach/campaigns.tsx
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "was {0}"
+msgstr "war {0}"
+
+#: src/demo/reach-prospects.ts
+msgid "Retail"
+msgstr "Einzelhandel"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "January"
+msgstr "Januar"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{time}: charge {charge}%, price {price} per kWh"
+msgstr "{time}: Ladestand {charge} %, Preis {price} pro kWh"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Budget left"
+msgstr "Budget übrig"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "charge plan over price"
+msgstr "Ladeplan über Preis"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Sales target, $ a week"
+msgstr "Umsatzziel, $ pro Woche"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{paging} paging"
+msgstr "{paging} Paging"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "No sales"
+msgstr "Keine Verkäufe"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Each day shows its visit: a check is done, a calendar confirmed, a clock awaits the vendor's confirmation, an alert was missed."
+msgstr "Jeder Tag zeigt seinen Einsatz: Ein Häkchen bedeutet erledigt, ein Kalender bestätigt, eine Uhr wartet auf die Bestätigung des Anbieters, ein Alarm wurde verpasst."
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Promo"
+msgstr "Aktion"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Copy ID"
+msgstr "ID kopieren"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "No charge plan yet. Plug the car in to plan tonight."
+msgstr "Noch kein Ladeplan. Stecken Sie das Auto ein, um heute Nacht zu planen."
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{state} · {due}"
+msgstr "{state} · {due}"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Jan"
+msgstr "Jan"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Industry"
+msgstr "Branche"
+
+#. placeholder {0}: day(AS_OF)
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{weeks} weeks to {0}, vs the {weeks} before"
+msgstr "{weeks} Wochen bis {0}, gegenüber den {weeks} davor"
+
+#. placeholder {0}: percent(SLO * 100)
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "SLO {0}"
+msgstr "SLO {0}"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Energy to add"
+msgstr "Zu ergänzende Energie"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Mar"
+msgstr "Mär"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Add product"
+msgstr "Produkt hinzufügen"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{name}, budget left over the last 90 days"
+msgstr "{name}, verbleibendes Budget in den letzten 90 Tagen"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Last 10"
+msgstr "Letzte 10"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "EV charger"
+msgstr "E-Auto-Ladegerät"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Ready by"
+msgstr "Bereit bis"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Failing jobs"
+msgstr "Fehlerhafte Jobs"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Coverage draws one segment per contracted service"
+msgstr "Die Abdeckung zeigt je vertraglich vereinbarter Leistung ein Segment"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Revenue by week"
+msgstr "Umsatz pro Woche"
+
+#: src/routes/kit/reach/service-visits.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "Service"
+msgstr "Dienst"
+
+#: src/routes/kit/reach/energy.tsx
+#: src/routes/kit/reach/floor-price.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "Window"
+msgstr "Zeitraum"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Sep"
+msgstr "Sep"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "November"
+msgstr "November"
+
+#. placeholder {0}: row.name
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0}: paused, no runs in 24 hours"
+msgstr "{0}: pausiert, keine Läufe in 24 Stunden"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Floor, SOL"
+msgstr "Floor, SOL"
+
+#: src/demo/reach-service-visits.ts
+msgid "Deep clean"
+msgstr "Tiefenreinigung"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Floor to top bid"
+msgstr "Floor bis Höchstgebot"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Run history"
+msgstr "Lauf-Historie"
+
+#. placeholder {0}: COLLECTION.name
+#. placeholder {1}: past[window]
+#. placeholder {2}: sol(ALERT)
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Floor price and top bid of {0}, {1}, with the spread between them and the {2} alert"
+msgstr "Floor-Preis und Höchstgebot von {0}, {1}, mit dem Spread dazwischen und dem Alarm {2}"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Jobs"
+msgstr "Jobs"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Runs"
+msgstr "Läufe"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Runs out"
+msgstr "Läuft aus"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "none since the window before"
+msgstr "seit dem Zeitraum davor keine"
+
+#. placeholder {0}: percent(SLO * 100)
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Success rate per hour against the {0} objective, below it in {below} of 24 hours"
+msgstr "Erfolgsquote je Stunde gegen das Ziel von {0}, darunter in {below} von 24 Stunden"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Smooth curve"
+msgstr "Glatte Kurve"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Aug"
+msgstr "Aug"
+
+#: src/demo/reach-service-visits.ts
+msgid "Th"
+msgstr "Do"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "July"
+msgstr "Juli"
+
+#: src/routes/kit/reach/campaigns.tsx
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/prospects.tsx
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Status"
+msgstr "Status"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Leads {PRIOR_YEAR}"
+msgstr "Leads {PRIOR_YEAR}"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Kitchen"
+msgstr "Küche"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "of {promos} promo weeks"
+msgstr "von {promos} Aktionswochen"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Paused"
+msgstr "Pausiert"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Off high"
+msgstr "Unter Hoch"
+
+#: src/routes/kit/reach/energy.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "Details"
+msgstr "Details"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Search SLOs"
+msgstr "SLOs suchen"
+
+#. placeholder {0}: prospect.score
+#. placeholder {1}: t(INTENT_WORD[prospect.intent])
+#: src/routes/kit/reach/prospects.tsx
+msgid "{0} of 100, {1}"
+msgstr "{0} von 100, {1}"
+
+#. placeholder {0}: sol(first.floor)
+#: src/routes/kit/reach/floor-price.tsx
+msgid "vs {0}"
+msgstr "gegenüber {0}"
+
+#: src/demo/reach-service-visits.ts
+msgid "{label} awaits crew"
+msgstr "{label} wartet auf Team"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Due, not booked"
+msgstr "Fällig, nicht gebucht"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Energy"
+msgstr "Energie"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{count, plural, one {# visit booked} other {# visits booked}}"
+msgstr "{count, plural, one {# Einsatz gebucht} other {# Einsätze gebucht}}"
+
+#: src/demo/reach-prospects.ts
+msgid "Marketing"
+msgstr "Marketing"
+
+#: src/demo/reach-energy.ts
+msgid "Tue"
+msgstr "Di"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{mutedCount} muted"
+msgstr "{mutedCount} stummgeschaltet"
+
+#: src/demo/reach-campaigns.ts
+msgid "Video"
+msgstr "Video"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Spent"
+msgstr "Ausgegeben"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "No SLOs are defined yet. Create the first with New SLO."
+msgstr "Noch keine SLOs definiert. Legen Sie das erste mit „Neues SLO“ an."
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Grid price"
+msgstr "Netzpreis"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{objective} over {days} days"
+msgstr "{objective} über {days} Tage"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "No job is in this state."
+msgstr "Kein Job ist in diesem Status."
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Charging"
+msgstr "Lädt"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "at {time}: {charge}%, {price}"
+msgstr "um {time}: {charge} %, {price}"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Floor"
+msgstr "Floor"
+
+#. placeholder {0}: totals.count
+#: src/routes/kit/reach/campaigns.tsx
+msgid "of {0} campaigns"
+msgstr "von {0} Kampagnen"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{title} details"
+msgstr "Details zu {title}"
+
+#. placeholder {0}: rows.length
+#. placeholder {1}: all.length
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Showing {0} of {1} jobs"
+msgstr "{0} von {1} Jobs angezeigt"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Learning"
+msgstr "In der Lernphase"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Self-sufficiency"
+msgstr "Autarkiegrad"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Copy SKU"
+msgstr "SKU kopieren"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Last run"
+msgstr "Letzter Lauf"
+
+#. placeholder {0}: failingJobs.length
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "across {0} jobs"
+msgstr "über {0} Jobs"
+
+#. placeholder {0}: t(CHANNEL_LABELS[row.channel])
+#. placeholder {1}: row.market
+#. placeholder {2}: t(OBJECTIVE_LABELS[row.objective])
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} · {1} · {2}"
+msgstr "{0} · {1} · {2}"
+
+#. placeholder {0}: selling.length
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "of {0} selling products"
+msgstr "von {0} verkauften Produkten"
+
+#: src/demo/reach-campaigns.ts
+msgid "Prospecting"
+msgstr "Akquise"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Exhausted"
+msgstr "Erschöpft"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "at {time}: {price}"
+msgstr "um {time}: {price}"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "No company matches these filters."
+msgstr "Kein Unternehmen passt zu diesen Filtern."
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Nothing scheduled"
+msgstr "Nichts geplant"
+
+#: src/demo/reach-prospects.ts
+msgid "Contacted"
+msgstr "Kontaktiert"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Margin floor, %"
+msgstr "Mindestmarge, %"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Display"
+msgstr "Anzeige"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "No kitchen, manager or crew matches \"{search}\"."
+msgstr "Keine Küche, kein Ansprechpartner und kein Team passt zu „{search}“."
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{kitchen}: {covered} of {total} services covered, {line}"
+msgstr "{kitchen}: {covered} von {total} Leistungen abgedeckt, {line}"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Coverage"
+msgstr "Abdeckung"
+
+#: src/demo/reach-service-visits.ts
+msgid "Fire system"
+msgstr "Brandschutzanlage"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "avg {avgText}"
+msgstr "Ø {avgText}"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Trend"
+msgstr "Trend"
+
+#: src/demo/reach-energy.ts
+msgid "Fri"
+msgstr "Fr"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Failed, 24 h"
+msgstr "Fehlgeschlagen, 24 h"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Last 24 h, by hour"
+msgstr "Letzte 24 h, stündlich"
+
+#. placeholder {0}: signed(change, sol(Math.abs(change)))
+#. placeholder {1}: past[window]
+#: src/routes/kit/reach/floor-price.tsx
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{day}: {pct}%"
+msgstr "{day}: {pct} %"
+
+#: src/routes/kit/reach/floor-price.tsx
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Copy link"
+msgstr "Link kopieren"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "My accounts"
+msgstr "Meine Konten"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Show jobs"
+msgstr "Jobs anzeigen"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Reliability index"
+msgstr "Zuverlässigkeitsindex"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Any intent"
+msgstr "Jede Kaufabsicht"
+
+#. placeholder {0}: sol(last.bid)
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Top bid {0}"
+msgstr "Höchstgebot {0}"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Company assigned to {who}"
+msgstr "Unternehmen zugewiesen an {who}"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "Healthy"
+msgstr "Gesund"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "ROAS"
+msgstr "ROAS"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Mark qualified"
+msgstr "Als qualifiziert markieren"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Web forms, chat and demo requests"
+msgstr "Webformulare, Chat und Demoanfragen"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Below alert"
+msgstr "Unter Alarm"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "No solar days logged yet"
+msgstr "Noch keine Solartage erfasst"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "share of use from solar"
+msgstr "Anteil Solarstrom am Verbrauch"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Own"
+msgstr "Eigen"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "now"
+msgstr "jetzt"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "High"
+msgstr "Hoch"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Spread"
+msgstr "Spread"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Median budget left"
+msgstr "Median verbleibendes Budget"
+
+#: src/demo/reach-service-visits.ts
+msgid "Mo"
+msgstr "Mo"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Prospects"
+msgstr "Interessenten"
+
+#. placeholder {0}: p.headcount[0] ?? p.size
+#. placeholder {1}: p.size
+#: src/routes/kit/reach/prospects.tsx
+msgid "Headcount by month, {0} six months ago, {1} now"
+msgstr "Mitarbeiterzahl pro Monat, {0} vor sechs Monaten, {1} jetzt"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Forecast"
+msgstr "Prognose"
+
+#. placeholder {0}: sol(high.floor)
+#. placeholder {1}: f.date(high.at, 'day')
+#: src/routes/kit/reach/floor-price.tsx
+msgid "High {0} on {1}"
+msgstr "Hoch {0} am {1}"
+
+#. placeholder {0}: sol(volume / sales)
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Avg {0}"
+msgstr "Ø {0}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Error budget left per SLO, worst first, each dot in its state"
+msgstr "Verbleibendes Fehlerbudget je SLO, schlechteste zuerst, jeder Punkt in seinem Status"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Kitchen, manager, crew"
+msgstr "Küche, Ansprechpartner, Crew"
+
+#: src/routes/kit/reach/floor-price.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "Alert"
+msgstr "Alarm"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "June"
+msgstr "Juni"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Cheapest tonight {cheapestPrice} from {cheapestAt}"
+msgstr "Günstigster Preis heute Nacht {cheapestPrice} ab {cheapestAt}"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Failed runs"
+msgstr "Fehlgeschlagene Läufe"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Promo at a loss"
+msgstr "Aktion mit Verlust"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Discount ceiling, %"
+msgstr "Rabattobergrenze, %"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Blended ROAS"
+msgstr "Gesamt-ROAS"
+
+#. placeholder {0}: WINDOW.from
+#. placeholder {1}: WINDOW.to
+#: src/routes/kit/reach/campaigns.tsx
+msgid "No campaign spent between {0} and {1}. A campaign shows here once it serves."
+msgstr "Keine Kampagne hat zwischen {0} und {1} Budget ausgegeben. Eine Kampagne erscheint hier, sobald sie ausgeliefert wird."
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "No cron jobs are scheduled yet. Jobs appear here after their first run."
+msgstr "Noch keine Cron-Jobs geplant. Jobs erscheinen hier nach ihrem ersten Lauf."
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Week"
+msgstr "Woche"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{name}: {leadCount}"
+msgstr "{name}: {leadCount}"

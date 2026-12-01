@@ -61,11 +61,14 @@ export function BudgetLollipop(props: {
   const spent = sorted.filter((o) => o.left < 0).length
   return (
     <ChartCard
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Budget index"
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       subtitle="error budget left per objective"
       figure={{ value: spent, unit: `of ${sorted.length} spent` }}
       chart={(box) => (
         <CartesianChart
+          // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
           label="Error budget left per objective, lowest first, colored by its state"
           data={sorted}
           x={{ value: (o) => o.name, ticks: [] }}

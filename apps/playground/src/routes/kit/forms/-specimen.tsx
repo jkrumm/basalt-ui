@@ -3,6 +3,8 @@
  * buttons carry, and the real data the choice controls list. Prefixed `-`, so the router and the
  * quality matrix skip it.
  */
+import { msg } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
 import type { FieldLike } from 'basalt-ui'
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
@@ -23,6 +25,15 @@ export function useSpecimen<T>(initial: T, error?: string): FieldLike<T> {
 /** The states every input is shown in. Hover and focus are live on each cell, not pinned. */
 export const STATES = ['Rest', 'Filled', 'Invalid', 'Disabled', 'Read-only'] as const
 export type State = (typeof STATES)[number]
+
+/** The shown word of each state; `STATES` keeps the English value the cells key on. */
+export const STATE_LABELS: Record<State, MessageDescriptor> = {
+  Rest: msg`Rest`,
+  Filled: msg`Filled`,
+  Invalid: msg`Invalid`,
+  Disabled: msg`Disabled`,
+  'Read-only': msg`Read-only`,
+}
 
 /** A 24-unit outline glyph sized by the button (`size-icon`). */
 function glyph(paths: ReactNode): (props: { className?: string }) => ReactElement {
@@ -136,12 +147,28 @@ export const LANGUAGES: readonly { value: string; label: string }[] = LANGUAGE_C
 export const languageLabel = (code: string): string =>
   LANGUAGES.find((l) => l.value === code)?.label ?? code
 
+/** What a translated option list reads its words through: `useLingui`'s `t`. */
+export type Translate = (descriptor: MessageDescriptor) => string
+
+type Option = { value: string; label: MessageDescriptor; description?: MessageDescriptor }
+
+/** An option list with its labels and descriptions read in the reader's language. */
+export const translateOptions = <T extends Option>(
+  t: Translate,
+  list: readonly T[],
+): (Omit<T, 'label' | 'description'> & { label: string; description?: string })[] =>
+  list.map(({ label, description, ...option }) => ({
+    ...option,
+    label: t(label),
+    ...(description === undefined ? {} : { description: t(description) }),
+  }))
+
 /** Fewer than ten known values: a `Select`. */
 export const ENVIRONMENTS = [
-  { value: 'production', label: 'Production' },
-  { value: 'staging', label: 'Staging' },
-  { value: 'preview', label: 'Preview' },
-  { value: 'development', label: 'Development' },
+  { value: 'production', label: msg`Production` },
+  { value: 'staging', label: msg`Staging` },
+  { value: 'preview', label: msg`Preview` },
+  { value: 'development', label: msg`Development` },
 ] as const
 
 export const TEAMS = [
@@ -157,32 +184,32 @@ export const teamLabel = (value: string): string =>
   TEAMS.find((team) => team.value === value)?.label ?? value
 
 export const STRATEGIES = [
-  { value: 'rolling', label: 'Rolling', description: 'Replaces a few instances at a time.' },
+  { value: 'rolling', label: msg`Rolling`, description: msg`Replaces a few instances at a time.` },
   {
     value: 'blue-green',
-    label: 'Blue-green',
-    description: 'Switches traffic to a full copy at once.',
+    label: msg`Blue-green`,
+    description: msg`Switches traffic to a full copy at once.`,
   },
   {
     value: 'canary',
-    label: 'Canary',
-    description: 'Sends a share of traffic first, then the rest.',
+    label: msg`Canary`,
+    description: msg`Sends a share of traffic first, then the rest.`,
   },
 ] as const
 export type Strategy = (typeof STRATEGIES)[number]['value']
 
 export const EVENTS = [
-  { value: 'deploy-started', label: 'A deploy starts' },
+  { value: 'deploy-started', label: msg`A deploy starts` },
   {
     value: 'deploy-failed',
-    label: 'A deploy fails',
-    description: 'With the failing step and its log.',
+    label: msg`A deploy fails`,
+    description: msg`With the failing step and its log.`,
   },
-  { value: 'incident', label: 'An incident opens' },
+  { value: 'incident', label: msg`An incident opens` },
   {
     value: 'digest',
-    label: 'The weekly digest',
-    description: 'Mondays at 9:00 in the workspace time zone.',
+    label: msg`The weekly digest`,
+    description: msg`Mondays at 9:00 in the workspace time zone.`,
   },
 ] as const
 

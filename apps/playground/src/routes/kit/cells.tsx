@@ -5,6 +5,10 @@
  * of their names), groups with a reduce, prints a footer, exports what it shows and reads the same in
  * the phone card.
  */
+import { i18n } from '@lingui/core'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { createFileRoute } from '@tanstack/react-router'
 import { createFormat } from 'basalt-ui'
 import type { IconComponent } from 'basalt-ui'
@@ -14,11 +18,12 @@ import type { DataTableInstance } from 'basalt-ui/table'
 import { CalendarDays, Flag, Mail, Search, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { label } from '../../demo/i18n'
 
-type Account = { name: string; country: string; stage: string }
+type Account = { name: string; country: string; stage: MessageDescriptor }
 
 /** Where a campaign runs: the medium (with its icon) and the market. */
-type Channel = { medium: string; icon: IconComponent; market: string }
+type Channel = { medium: MessageDescriptor; icon: IconComponent; market: string }
 
 type Campaign = {
   id: string
@@ -33,14 +38,18 @@ type Campaign = {
   clicks: number
 }
 
-const SEARCH: Channel = { medium: 'Search', icon: Search, market: 'EU' }
-const SOCIAL: Channel = { medium: 'Social', icon: Share2, market: 'DACH' }
-const EMAIL: Channel = { medium: 'Email', icon: Mail, market: 'EU' }
-const EVENTS: Channel = { medium: 'Events', icon: CalendarDays, market: 'Benelux' }
+const SEARCH: Channel = {
+  medium: msg({ message: 'Search', context: 'marketing channel' }),
+  icon: Search,
+  market: 'EU',
+}
+const SOCIAL: Channel = { medium: msg`Social`, icon: Share2, market: 'DACH' }
+const EMAIL: Channel = { medium: msg`Email`, icon: Mail, market: 'EU' }
+const EVENTS: Channel = { medium: msg`Events`, icon: CalendarDays, market: 'Benelux' }
 
-const NORTHWIND: Account = { name: 'Northwind', country: 'DE', stage: 'Renewal' }
-const HALDEN: Account = { name: 'Halden Labs', country: 'NO', stage: 'Expansion' }
-const ORCHARD: Account = { name: 'Orchard & Co', country: 'NL', stage: 'Prospecting' }
+const NORTHWIND: Account = { name: 'Northwind', country: 'DE', stage: msg`Renewal` }
+const HALDEN: Account = { name: 'Halden Labs', country: 'NO', stage: msg`Expansion` }
+const ORCHARD: Account = { name: 'Orchard & Co', country: 'NL', stage: msg`Prospecting` }
 
 const CAMPAIGNS: readonly Campaign[] = [
   {
@@ -131,17 +140,24 @@ const CAMPAIGNS: readonly Campaign[] = [
 
 const format = createFormat()
 const usd = (n: number): string => format.money(n, 'USD', { maximumFractionDigits: 0 })
-const change = (now: number, before: number): string =>
-  `${format.percent((now - before) / before, { signDisplay: 'exceptZero', maximumFractionDigits: 1 })} vs last period`
+const change = (now: number, before: number): string => {
+  const delta = format.percent((now - before) / before, {
+    signDisplay: 'exceptZero',
+    maximumFractionDigits: 1,
+  })
+  return i18n._(msg`${delta} vs last period`)
+}
 
 const c = col<Campaign>()
 const COLUMNS = [
-  c.entity('name', { header: 'Campaign', priority: 1 }),
+  c.entity('name', { header: label(msg`Campaign`), priority: 1 }),
   c.cell('account', {
-    header: 'Account',
+    header: label(msg`Account`),
     value: (r) => r.account,
     text: (a) => a.name,
-    render: (a) => <CellStack text={a.name} sub={[{ icon: Flag, label: a.country }, a.stage]} />,
+    render: (a) => (
+      <CellStack text={a.name} sub={[{ icon: Flag, label: a.country }, i18n._(a.stage)]} />
+    ),
     sort: (a, b) => a.name.localeCompare(b.name),
     filter: 'multi',
     group: true,
@@ -149,17 +165,17 @@ const COLUMNS = [
     width: 18,
   }),
   c.cell('channel', {
-    header: 'Channel',
+    header: label(msg`Channel`),
     value: (r) => r.channel,
-    text: (ch) => ch.medium,
-    render: (ch) => <CellMeta items={[{ icon: ch.icon, label: ch.medium }, ch.market]} />,
+    text: (ch) => i18n._(ch.medium),
+    render: (ch) => <CellMeta items={[{ icon: ch.icon, label: i18n._(ch.medium) }, ch.market]} />,
     filter: 'multi',
     group: true,
     priority: 2,
     width: 16,
   }),
   c.cell('revenue', {
-    header: 'Revenue',
+    header: label(msg`Revenue`),
     value: (r) => r.revenue,
     text: usd,
     render: (v, r) => <CellStack text={usd(v)} sub={change(v, r.before)} />,
@@ -171,12 +187,14 @@ const COLUMNS = [
     width: 18,
   }),
   c.cell('spend', {
-    header: 'Spend',
+    header: label(msg`Spend`),
     value: (r) => r.spend,
     text: usd,
-    render: (v, r) => (
-      <CellStack text={usd(v)} sub={`${format.percent(v / r.budget)} of ${usd(r.budget)}`} />
-    ),
+    render: (v, r) => {
+      const share = format.percent(v / r.budget)
+      const budget = usd(r.budget)
+      return <CellStack text={usd(v)} sub={i18n._(msg`${share} of ${budget}`)} />
+    },
     filter: 'range',
     bounds: [0, 15_000],
     aggregate: { fn: 'sum', draw: usd },
@@ -184,10 +202,12 @@ const COLUMNS = [
     width: 16,
   }),
   c.number('conversions', {
-    header: 'Conversions',
+    header: label(msg`Conversions`),
     footer: 'sum',
-    sub: (r) =>
-      `${format.percent(r.conversions / r.clicks, { maximumFractionDigits: 1 })} of clicks`,
+    sub: (r) => {
+      const rate = format.percent(r.conversions / r.clicks, { maximumFractionDigits: 1 })
+      return i18n._(msg`${rate} of clicks`)
+    },
   }),
 ]
 
@@ -202,29 +222,30 @@ function toCsv({ table }: DataTableInstance<Campaign>): string {
 }
 
 function CellsRoute(): ReactElement {
-  const t = useDataTable<Campaign>({
+  const { t } = useLingui()
+  const table = useDataTable<Campaign>({
     id: 'kit-cells',
-    label: 'Campaigns',
+    label: t`Campaigns`,
     columns: COLUMNS,
     data: CAMPAIGNS,
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
     group: { by: 'account' },
   })
-  const views = useTableViews(t)
+  const views = useTableViews(table)
   const [exported, setExported] = useState<string | null>(null)
   return (
     <Page area="kit-cells">
       <PageBar
-        title="Campaigns"
+        title={t`Campaigns`}
         search={views.search}
         controls={views.controls}
         settings={views.settings}
-        actions={[{ id: 'export', label: 'Export CSV', onClick: () => setExported(toCsv(t)) }]}
+        actions={[{ id: 'export', label: t`Export CSV`, onClick: () => setExported(toCsv(table)) }]}
       />
       {views.chips}
       <div data-shot="campaigns">
-        <DataTable table={t} />
+        <DataTable table={table} />
       </div>
       {exported !== null && (
         <output data-shot="export" className="text-xs whitespace-pre-wrap text-muted-foreground">
@@ -237,6 +258,6 @@ function CellsRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/cells')({
-  staticData: { title: 'Own cells' },
+  staticData: { title: label(msg`Own cells`) },
   component: CellsRoute,
 })

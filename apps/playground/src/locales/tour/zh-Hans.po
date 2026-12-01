@@ -1,0 +1,1204 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh-Hans\n"
+
+#: src/routes/kit/dashboard.tsx
+msgid "{when}: {price}"
+msgstr "{when}：{price}"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "Requests that fell back each hour, as a percentage of that hour's requests, stacked by the model tried first"
+msgstr "每小时回退的请求占该小时请求的百分比，按最先尝试的模型堆叠"
+
+#: src/routes/charts.tsx
+msgid "7-day mean"
+msgstr "7 日均值"
+
+#: src/routes/kit/states.tsx
+msgid "Nothing deployed in the last 24 hours. A merge to main starts one."
+msgstr "过去24小时没有部署。合并到 main 会触发一次部署。"
+
+#: src/routes/table.tsx
+msgid "{done} of {total} rooms done"
+msgstr "已完成 {done}/{total} 个房间"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Timed out"
+msgstr "已超时"
+
+#: src/routes/table.tsx
+msgid "Rule created for {payee}"
+msgstr "已为 {payee} 创建规则"
+
+#: src/demo/charts/small-marks.tsx
+msgid "312 signups in 7 days, 5% over the week before"
+msgstr "7天内新增注册312次，比前一周增长5%"
+
+#: src/routes/table.tsx
+msgid "Category of {name}"
+msgstr "{name} 的类别"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Event"
+msgstr "事件"
+
+#: src/demo/charts/dense.tsx
+msgid "all requests"
+msgstr "全部请求"
+
+#: src/routes/kit/states.tsx
+msgid "The deploy service answered 502 Bad Gateway."
+msgstr "部署服务返回 502 Bad Gateway。"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/board.tsx
+#: src/routes/kit/states.tsx
+msgid "Deploys"
+msgstr "部署"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "jobs at peak"
+msgstr "高峰时段的任务数"
+
+#: src/routes/charts.tsx
+msgid "thousands of USD, Q2 to Q3"
+msgstr "千 USD，Q2 至 Q3"
+
+#: src/routes/kit/board.tsx
+msgid "Issues"
+msgstr "工单"
+
+#: src/routes/kit/states.tsx
+msgid "Last deploy"
+msgstr "最近一次部署"
+
+#: src/routes/table.tsx
+msgid "Notes"
+msgstr "备注"
+
+#: src/routes/table.tsx
+msgid "Open"
+msgstr "未结"
+
+#: src/routes/table.tsx
+msgid "No"
+msgstr "否"
+
+#: src/demo/charts/interval-track.tsx
+msgid "When"
+msgstr "时间"
+
+#: src/routes/charts.tsx
+msgid "The score places the price against its long-run trend: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
+msgstr "该评分将价格与长期趋势进行对比：0 为周期底部，100 为顶部。可选择时间窗口，或拖动图表下方的色带。"
+
+#: src/demo/charts/small-marks.tsx
+msgid "10 of 30 accounts show high intent"
+msgstr "30 个账户中有 10 个显示高购买意向"
+
+#: src/routes/table.tsx
+msgid "Archived {count} bookings"
+msgstr "已归档 {count} 条账目"
+
+#: src/routes/kit/dashboard.tsx
+msgid "score now and its change since three months ago"
+msgstr "当前评分及其相对三个月前的变化"
+
+#: src/routes/table.tsx
+msgid "Reconciled"
+msgstr "已对账"
+
+#: src/demo/charts/band-strip.tsx
+msgid "Degraded"
+msgstr "降级"
+
+#: src/routes/charts.tsx
+msgid "Is Bitcoin cheap or expensive right now?"
+msgstr "比特币当前是便宜还是昂贵？"
+
+#: src/routes/kit/states.tsx
+msgid "Open in a sheet"
+msgstr "在弹层中打开"
+
+#: src/routes/kit/content.tsx
+msgid "Content"
+msgstr "内容"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Accepted events inside working hours; the outlined span is each day's longest free block."
+msgstr "工作时间内已接受的事件；描边区段为每天最长的空闲时段。"
+
+#: src/routes/table.tsx
+msgid "Table"
+msgstr "表格"
+
+#: src/routes/charts.tsx
+msgid "daily load, 12 weeks"
+msgstr "每日负荷，12 周"
+
+#: src/demo/charts/small-marks.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "of 100"
+msgstr "/ 100"
+
+#: src/routes/table.tsx
+msgid "Room"
+msgstr "房间"
+
+#: src/routes/kit/states.tsx
+msgid "Nothing deployed yet: a merge to main starts one."
+msgstr "尚未部署。合并到 main 会触发一次部署。"
+
+#: src/demo/charts/small-marks.tsx
+msgid "27 of 32 jobs active: 24 healthy, 3 failing, 5 paused"
+msgstr "32 个任务中有 27 个活跃：24 个正常，3 个失败，5 个暂停"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Build queue"
+msgstr "构建队列"
+
+#: src/routes/charts.tsx
+msgid "Operating income bridge from Q2 to Q3"
+msgstr "Q2 至 Q3 营业利润桥"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Hosts"
+msgstr "主机"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Diminishing returns"
+msgstr "边际收益递减"
+
+#: src/routes/kit/board.tsx
+msgid "Pipeline"
+msgstr "销售管道"
+
+#: src/routes/kit/states.tsx
+msgid "Roll back"
+msgstr "回滚"
+
+#: src/routes/charts.tsx
+msgid "Resting heart rate against its baseline"
+msgstr "静息心率与其基线对比"
+
+#: src/demo/charts/small-marks.tsx
+msgid "At risk"
+msgstr "有风险"
+
+#: src/routes/charts.tsx
+msgid "Did my resting heart rate follow?"
+msgstr "我的静息心率是否跟随了变化？"
+
+#: src/demo/charts/small-marks.tsx
+#: src/routes/kit/states.tsx
+msgid "Failed"
+msgstr "失败"
+
+#: src/routes/charts.tsx
+msgid "price on a log scale, colored by its cycle score"
+msgstr "价格（对数刻度），按周期评分着色"
+
+#: src/routes/table.tsx
+msgid "Company"
+msgstr "公司"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Personal"
+msgstr "个人"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Dashboard"
+msgstr "仪表盘"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Jobs waiting at the top of each hour, Nov 23 to 29; busy above {BUSY_JOBS}"
+msgstr "11月23日至29日每个整点等待中的任务数；超过 {BUSY_JOBS} 为繁忙"
+
+#: src/demo/charts/small-marks.tsx
+msgid "High intent"
+msgstr "高购买意向"
+
+#: src/routes/kit/states.tsx
+msgid "Loaded"
+msgstr "已加载"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "Custom"
+msgstr "自定义"
+
+#. placeholder {0}: j.name
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: {summary}"
+msgstr "{0}：{summary}"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Queued"
+msgstr "排队中"
+
+#: src/routes/charts.tsx
+msgid "Mid-cycle"
+msgstr "周期中段"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Revenue"
+msgstr "收入"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Buying intent"
+msgstr "购买意向"
+
+#: src/routes/charts.tsx
+msgid "Where did Q3's operating income come from?"
+msgstr "Q3 的营业利润来自哪里？"
+
+#: src/routes/kit/board.tsx
+msgid "Won"
+msgstr "已赢单"
+
+#: src/routes/kit/states.tsx
+msgid "Copy summary"
+msgstr "复制摘要"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/content.tsx
+msgid "Charts"
+msgstr "图表"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "Price"
+msgstr "价格"
+
+#: src/routes/charts.tsx
+msgid "Am I on track for {WEIGHT_TARGET} kg?"
+msgstr "我是否能达到 {WEIGHT_TARGET} kg？"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Medium"
+msgstr "中等"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Success, 24 h"
+msgstr "成功，24 小时"
+
+#: src/routes/charts.tsx
+msgid "Load"
+msgstr "负荷"
+
+#: src/routes/table.tsx
+msgid "Archive"
+msgstr "归档"
+
+#: src/routes/charts.tsx
+msgid "Undervalued"
+msgstr "低估"
+
+#: src/routes/kit/content.tsx
+#: src/routes/kit/states.tsx
+msgid "States"
+msgstr "状态"
+
+#: src/routes/table.tsx
+msgid "Table look"
+msgstr "表格外观"
+
+#. placeholder {0}: h.queued
+#: src/demo/charts/focus-scope.tsx
+msgid "{when}, {0} jobs"
+msgstr "{when}，{0} 个任务"
+
+#: src/routes/kit/dashboard.tsx
+msgid "The CBBI snapshot has no readings. Regenerate it with scripts/cbbi-snapshot.ts."
+msgstr "CBBI 快照没有读数。请使用 scripts/cbbi-snapshot.ts 重新生成。"
+
+#: src/routes/table.tsx
+msgid "Disputed"
+msgstr "有争议"
+
+#: src/demo/charts/interval-track.tsx
+msgid "{day} {when}, longest block"
+msgstr "{day} {when}，最长空闲时段"
+
+#. placeholder {0}: j.name
+#. placeholder {1}: SLO.label
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: success per hour against {1} and the day before"
+msgstr "{0}：每小时成功数，对比 {1} 及前一天"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Buying intent 64 of 100, medium"
+msgstr "购买意向 64/100，中等"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Returns"
+msgstr "退货"
+
+#: src/routes/charts.tsx
+msgid "Cut"
+msgstr "切分"
+
+#: src/routes/table.tsx
+msgid "Bookings"
+msgstr "账目"
+
+#: src/routes/table.tsx
+msgid "Grid"
+msgstr "网格"
+
+#: src/demo/charts/small-marks.tsx
+msgid "{done}/{total} met"
+msgstr "已达成 {done}/{total}"
+
+#: src/routes/charts.tsx
+msgid "Copy the headline"
+msgstr "复制标题"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Campaign"
+msgstr "活动"
+
+#: src/routes/charts.tsx
+msgid "Failure rate"
+msgstr "失败率"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "of {requests} requests"
+msgstr "占 {requests} 个请求"
+
+#: src/routes/kit/states.tsx
+msgid "Live"
+msgstr "实时"
+
+#: src/routes/kit/dashboard.tsx
+msgid "daily since 2011, log scale, colored by the confidence"
+msgstr "自 2011 年起的每日数据，对数刻度，按置信度着色"
+
+#. placeholder {0}: c.name
+#. placeholder {1}: c.change
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: signups per day, {1} against the week before"
+msgstr "{0}：每日注册数，{1}，对比前一周"
+
+#: src/routes/kit/states.tsx
+msgid "Show the deploy"
+msgstr "显示该次部署"
+
+#: src/routes/table.tsx
+msgid "Done"
+msgstr "已完成"
+
+#: src/routes/charts.tsx
+msgid "Resting HR"
+msgstr "静息心率"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Newest"
+msgstr "最新"
+
+#: src/routes/table.tsx
+msgid "October"
+msgstr "10 月"
+
+#: src/demo/charts/small-marks.tsx
+msgid "of 30"
+msgstr "/ 30"
+
+#: src/demo/charts/band-strip.tsx
+msgid "Not measured"
+msgstr "未测量"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Metric"
+msgstr "指标"
+
+#: src/routes/kit/dashboard.tsx
+msgid "in 3 months"
+msgstr "3 个月后"
+
+#: src/routes/table.tsx
+msgid "Entries"
+msgstr "条目"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Busy hours"
+msgstr "繁忙时段"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "Score"
+msgstr "评分"
+
+#: src/demo/charts/band-strip.tsx
+msgid "Was the API up each day?"
+msgstr "API 每天是否正常运行？"
+
+#: src/demo/charts/interval-track.tsx
+msgid "No block is free"
+msgstr "没有空闲时段"
+
+#: src/routes/charts.tsx
+msgid "failure rate by weekday and hour, last 90 days"
+msgstr "近 90 天按星期与小时统计的失败率"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Cycle returns"
+msgstr "周期收益"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Small marks"
+msgstr "小型标记"
+
+#: src/demo/charts/dense.tsx
+msgid "Latency, ms"
+msgstr "延迟，ms"
+
+#: src/routes/kit/dashboard.tsx
+msgid "pts"
+msgstr "分"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Where each metric stands"
+msgstr "各指标当前状况"
+
+#: src/demo/charts/small-marks.tsx
+msgid "KPI status"
+msgstr "KPI 状态"
+
+#. placeholder {0}: s.day
+#. placeholder {1}: s.title
+#. placeholder {2}: s.when
+#: src/demo/charts/interval-track.tsx
+msgid "{0}, {1}: {2}"
+msgstr "{0}，{1}：{2}"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "in a year"
+msgstr "一年后"
+
+#: src/routes/charts.tsx
+msgid "Daily training load with its 7-day mean"
+msgstr "每日训练负荷及其 7 日均值"
+
+#: src/routes/table.tsx
+msgid "Rooms"
+msgstr "房间"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Active jobs"
+msgstr "活跃任务"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "fell back"
+msgstr "回退"
+
+#: src/routes/kit/dashboard.tsx
+msgid "The CBBI averages the selected on-chain metrics into one 0 to 100 reading: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
+msgstr "CBBI 将所选链上指标取平均，得出 0 到 100 的单一读数：0 为周期底部，100 为顶部。可选择时间窗口，或拖动图表下方的色带。"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Focus"
+msgstr "聚焦"
+
+#. placeholder {0}: r.id
+#. placeholder {1}: r.latency
+#. placeholder {2}: r.errors
+#: src/demo/charts/dense.tsx
+msgid "{0}: {1} ms, {2} % errors"
+msgstr "{0}：{1} ms，错误率 {2}%"
+
+#: src/routes/kit/states.tsx
+msgid "By"
+msgstr "按"
+
+#: src/demo/charts/small-marks.tsx
+msgid "of 32"
+msgstr "/ 32"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Metrics view"
+msgstr "指标视图"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Scored from 6 signals"
+msgstr "基于 6 项信号评分"
+
+#: src/routes/charts.tsx
+msgid "Bitcoin price on a log scale with its cycle score"
+msgstr "比特币价格（对数刻度）及其周期评分"
+
+#: src/demo/charts/small-marks.tsx
+msgid "last 20 runs"
+msgstr "最近 20 次运行"
+
+#: src/routes/charts.tsx
+msgid "Overheated"
+msgstr "过热"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Events this week"
+msgstr "本周事件"
+
+#: src/routes/kit/board.tsx
+msgid "Enterprise"
+msgstr "企业版"
+
+#: src/routes/table.tsx
+msgid "Due"
+msgstr "到期"
+
+#: src/demo/charts/band-strip.tsx
+msgid "Down"
+msgstr "宕机"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "Served by model"
+msgstr "按模型处理"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Bitcoin price against the CBBI"
+msgstr "比特币价格与 CBBI 对比"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Day"
+msgstr "日"
+
+#: src/routes/charts.tsx
+msgid "{left} kg to go"
+msgstr "还差 {left} kg"
+
+#: src/routes/table.tsx
+msgid "Month"
+msgstr "月"
+
+#: src/routes/kit/dashboard.tsx
+msgid "{title} score"
+msgstr "{title}评分"
+
+#: src/routes/table.tsx
+msgid "Amount"
+msgstr "金额"
+
+#: src/routes/table.tsx
+msgid "September"
+msgstr "9 月"
+
+#: src/routes/kit/board.tsx
+msgid "Qualified"
+msgstr "已合格"
+
+#: src/routes/kit/dashboard.tsx
+msgid "{from} to {to}"
+msgstr "{from} 至 {to}"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Success rate 99.1%, below the 99.5% objective in 7 of 24 hours"
+msgstr "成功率 99.1%，24 小时中有 7 小时低于 99.5% 的目标"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "Fell back, % of requests"
+msgstr "回退，占请求的百分比"
+
+#: src/demo/charts/focus-scope.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "Days"
+msgstr "天"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Target 2.5x"
+msgstr "目标 2.5x"
+
+#. placeholder {0}: run.length
+#: src/routes/kit/dashboard.tsx
+msgid "{from} to {to}: {0} readings"
+msgstr "{from} 至 {to}：{0} 个读数"
+
+#: src/routes/charts.tsx
+msgid "When do deploys fail?"
+msgstr "部署何时失败？"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Across 5 jobs"
+msgstr "横跨 5 个任务"
+
+#: src/demo/charts/small-marks.tsx
+msgid "1 unassigned"
+msgstr "1 个未分配"
+
+#: src/routes/kit/board.tsx
+msgid "Home"
+msgstr "首页"
+
+#: src/demo/charts/band-strip.tsx
+msgid "up"
+msgstr "正常"
+
+#: src/routes/kit/states.tsx
+msgid "Deployed"
+msgstr "已部署"
+
+#. placeholder {0}: j.name
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: {failing} of {count} hosts failing"
+msgstr "{0}：{count} 台主机中有 {failing} 台失败"
+
+#: src/routes/kit/dashboard.tsx
+msgid "No readings."
+msgstr "没有读数。"
+
+#: src/routes/kit/board.tsx
+msgid "Lead"
+msgstr "线索"
+
+#: src/demo/charts/small-marks.tsx
+msgid "2/3 met"
+msgstr "2/3 达成"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Longest free block"
+msgstr "最长空闲时段"
+
+#: src/routes/table.tsx
+msgid "Make rule"
+msgstr "创建规则"
+
+#: src/routes/kit/states.tsx
+msgid "Incidents"
+msgstr "故障"
+
+#: src/routes/kit/dashboard.tsx
+msgid "In 3 months"
+msgstr "3 个月后"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Bitcoin price on a log scale with the CBBI confidence"
+msgstr "比特币价格（对数刻度）及 CBBI 置信度"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Settlement import"
+msgstr "结算导入"
+
+#: src/routes/table.tsx
+msgid "Category"
+msgstr "类别"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Queued jobs by hour"
+msgstr "每小时排队任务数"
+
+#: src/routes/kit/states.tsx
+msgid "Phase"
+msgstr "阶段"
+
+#: src/routes/kit/dashboard.tsx
+msgid "0 is a bottom, 100 a top"
+msgstr "0 为底部，100 为顶部"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Job"
+msgstr "任务"
+
+#. placeholder {0}: r.label
+#. placeholder {1}: r.text
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: {1}"
+msgstr "{0}：{1}"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Below SLO"
+msgstr "低于 SLO"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Kind"
+msgstr "类型"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "the week"
+msgstr "本周"
+
+#: src/routes/kit/content.tsx
+msgid "From the question to the frames, in four steps."
+msgstr "从问题到画面，共四步。"
+
+#: src/routes/kit/dashboard.tsx
+msgid "{score} of 100"
+msgstr "{score}/100"
+
+#: src/routes/table.tsx
+msgid "Settled"
+msgstr "已结清"
+
+#: src/routes/table.tsx
+msgid "Awaiting"
+msgstr "等待中"
+
+#: src/routes/charts.tsx
+msgid "Cycle score"
+msgstr "周期评分"
+
+#: src/routes/table.tsx
+msgid "Yes"
+msgstr "是"
+
+#: src/routes/kit/dashboard.tsx
+#: src/routes/table.tsx
+msgid "Reading"
+msgstr "读数"
+
+#: src/routes/charts.tsx
+msgid "vs Q2"
+msgstr "对比 Q2"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Confidence"
+msgstr "置信度"
+
+#: src/routes/kit/states.tsx
+msgid "{service} {version}, by {author}"
+msgstr "{service} {version}，由 {author} 发布"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Margin"
+msgstr "利润率"
+
+#: src/routes/kit/dashboard.tsx
+msgid "CBBI {rounded}, {phrase}"
+msgstr "CBBI {rounded}，{phrase}"
+
+#: src/demo/charts/small-marks.tsx
+msgid "3 failing, 5 paused"
+msgstr "3 个失败，5 个暂停"
+
+#: src/routes/charts.tsx
+msgid "daily weigh-ins and the 7-day mean"
+msgstr "每日体重及 7 日均值"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Cron jobs"
+msgstr "定时任务"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Metric charts"
+msgstr "指标图表"
+
+#: src/routes/table.tsx
+msgid "Title"
+msgstr "标题"
+
+#: src/routes/kit/states.tsx
+msgid "No incident in 30 days: one opens when a probe fails twice."
+msgstr "30 天内没有故障：探测连续失败两次时会新开一条。"
+
+#: src/demo/charts/band-strip.tsx
+msgid "Up"
+msgstr "正常"
+
+#: src/routes/kit/states.tsx
+msgid "Empty"
+msgstr "空"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "All"
+msgstr "全部"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Success rate"
+msgstr "成功率"
+
+#: src/demo/charts/dense.tsx
+msgid "latency against error rate, one dot per request"
+msgstr "延迟与错误率对比，每个请求一个点"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "Requests by kind; a kind stands for the model tried first"
+msgstr "按类型统计请求；每种类型代表最先尝试的模型"
+
+#: src/demo/charts/small-marks.tsx
+msgid "7 of 24 hours below"
+msgstr "24 小时中有 7 小时低于"
+
+#: src/routes/charts.tsx
+msgid "Open the dashboard"
+msgstr "打开仪表盘"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Meeting"
+msgstr "会议"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Campaigns"
+msgstr "广告活动"
+
+#: src/demo/charts/small-marks.tsx
+msgid "9 failed runs: 7 failed, 2 timed out"
+msgstr "9 次失败运行：7 次失败，2 次超时"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "jobs"
+msgstr "任务"
+
+#: src/routes/table.tsx
+msgid "Tags"
+msgstr "标签"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Last 20 runs"
+msgstr "最近 20 次运行"
+
+#: src/demo/charts/band-strip.tsx
+msgid "of the last 90 days"
+msgstr "近 90 天中的"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Multiple"
+msgstr "多个"
+
+#. placeholder {0}: h.queued
+#: src/demo/charts/focus-scope.tsx
+msgid "{when}: {0} jobs queued"
+msgstr "{when}：{0} 个任务排队中"
+
+#: src/routes/kit/dashboard.tsx
+msgid "{when}: {price}, {score}"
+msgstr "{when}：{price}，{score}"
+
+#: src/routes/table.tsx
+msgid "All months"
+msgstr "全部月份"
+
+#: src/demo/charts/interval-track.tsx
+msgid "{text} free"
+msgstr "空闲 {text}"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "By the model tried first, UTC"
+msgstr "按最先尝试的模型，UTC"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Metric table"
+msgstr "指标表格"
+
+#: src/demo/charts/dense.tsx
+msgid "Do slow requests fail more often?"
+msgstr "慢请求是否更容易失败？"
+
+#: src/routes/charts.tsx
+msgid "beats per minute, the same days"
+msgstr "同期每分钟心跳数"
+
+#: src/demo/charts/interval-track.tsx
+msgid "0 min free"
+msgstr "空闲 0 分钟"
+
+#: src/demo/charts/small-marks.tsx
+msgid "{good} of {total}"
+msgstr "{good}/{total}"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "Price history window"
+msgstr "价格历史时间窗口"
+
+#: src/demo/charts/dense.tsx
+msgid "Requests"
+msgstr "请求"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Cycles"
+msgstr "周期"
+
+#. placeholder {0}: s.day
+#. placeholder {1}: s.when
+#. placeholder {2}: s.title
+#: src/demo/charts/interval-track.tsx
+msgid "{0} {1}, {2}"
+msgstr "{0} {1}，{2}"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "Fallbacks per hour"
+msgstr "每小时回退次数"
+
+#: src/routes/kit/states.tsx
+msgid "Show steps"
+msgstr "显示步骤"
+
+#: src/routes/kit/board.tsx
+msgid "Proposal"
+msgstr "方案"
+
+#: src/routes/kit/board.tsx
+msgid "Board"
+msgstr "看板"
+
+#. placeholder {0}: h.fallbacks
+#. placeholder {1}: h.requests
+#: src/demo/charts/bars-by-series.tsx
+msgid "{when}: {0} of {1} fell back"
+msgstr "{when}：{1} 个请求中有 {0} 个回退"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Cycle"
+msgstr "周期"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Settlement import: {summary}"
+msgstr "结算导入：{summary}"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Signups, 7 days"
+msgstr "注册数，7 天"
+
+#: src/routes/table.tsx
+msgid "Booked"
+msgstr "已记账"
+
+#: src/routes/kit/states.tsx
+#: src/routes/table.tsx
+msgid "State"
+msgstr "状态"
+
+#: src/routes/charts.tsx
+msgid "Deploy failure rate by weekday and hour"
+msgstr "按星期与小时统计的部署失败率"
+
+#: src/routes/kit/board.tsx
+msgid "Drag a card to change its stage"
+msgstr "拖动卡片可更改其阶段"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Margin, revenue, returns"
+msgstr "利润率、营收、退货"
+
+#: src/routes/kit/dashboard.tsx
+msgid "{about} Scored 0 to 100: higher is nearer a top."
+msgstr "{about} 评分范围 0 到 100：分值越高越接近顶部。"
+
+#: src/routes/kit/states.tsx
+msgid "Service"
+msgstr "服务"
+
+#: src/routes/table.tsx
+msgid "Payee"
+msgstr "收款方"
+
+#: src/routes/table.tsx
+msgid "November"
+msgstr "11 月"
+
+#: src/routes/charts.tsx
+msgid "How hard did I train?"
+msgstr "我的训练强度有多大？"
+
+#: src/demo/charts/dense.tsx
+msgid "Error rate against latency for 5,000 requests"
+msgstr "5,000 个请求的错误率与延迟对比"
+
+#: src/routes/charts.tsx
+msgid "since the start"
+msgstr "自开始以来"
+
+#: src/demo/charts/small-marks.tsx
+msgid "ROAS 4.3x against a 2.5x target"
+msgstr "ROAS 4.3x，目标 2.5x"
+
+#: src/routes/kit/board.tsx
+msgid "Runs"
+msgstr "运行"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "{when}: {rate} fell back"
+msgstr "{when}：{rate} 回退"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Events"
+msgstr "事件"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Events by workday, 09:00 to 18:00"
+msgstr "按工作日统计的事件，09:00 至 18:00"
+
+#: src/routes/table.tsx
+msgid "Opened {opened}"
+msgstr "已于 {opened} 打开"
+
+#: src/routes/kit/board.tsx
+msgid "Settings"
+msgstr "设置"
+
+#: src/routes/kit/board.tsx
+msgid "Sidebar order"
+msgstr "侧栏顺序"
+
+#: src/demo/charts/interval-track.tsx
+msgid "{start} to {end}"
+msgstr "{start} 至 {end}"
+
+#. placeholder {0}: c.name
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: {verdict}, {done} of {total} goals met"
+msgstr "{0}：{verdict}，已达成 {done}/{total} 个目标"
+
+#: src/demo/charts/small-marks.tsx
+msgid "vs the week before"
+msgstr "对比前一周"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Booked time by workday"
+msgstr "按工作日统计的已预订时间"
+
+#. placeholder {0}: r.latency
+#. placeholder {1}: r.errors
+#: src/demo/charts/dense.tsx
+msgid "{0} ms, {1} % errors"
+msgstr "{0} ms，错误率 {1}%"
+
+#: src/routes/charts.tsx
+msgid "Strained"
+msgstr "紧张"
+
+#: src/routes/table.tsx
+msgid "Author"
+msgstr "作者"
+
+#: src/routes/charts.tsx
+msgid "Body weight against the target"
+msgstr "体重与目标对比"
+
+#: src/routes/kit/board.tsx
+msgid "Drag a handle, or use the arrow keys"
+msgstr "拖动手柄，或使用方向键"
+
+#: src/demo/charts/dense.tsx
+msgid "requests"
+msgstr "请求"
+
+#: src/routes/kit/states.tsx
+msgid "Rolled back"
+msgstr "已回滚"
+
+#: src/routes/table.tsx
+msgid "Open tasks"
+msgstr "未完成任务"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Metrics"
+msgstr "指标"
+
+#: src/demo/charts/band-strip.tsx
+msgid "the state of each day over 90 days"
+msgstr "近 90 天每天的状态"
+
+#: src/demo/charts/small-marks.tsx
+msgid "succeeded"
+msgstr "成功"
+
+#: src/routes/table.tsx
+msgid "Floor"
+msgstr "下限"
+
+#: src/routes/kit/states.tsx
+msgid "Steps of the last deploy"
+msgstr "最近一次部署的步骤"
+
+#: src/routes/charts.tsx
+msgid "Weight"
+msgstr "体重"
+
+#: src/routes/charts.tsx
+msgid "Baseline"
+msgstr "基线"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Peak queue"
+msgstr "峰值队列"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Top"
+msgstr "顶部"
+
+#: src/routes/kit/board.tsx
+msgid "Lost"
+msgstr "已流失"
+
+#: src/routes/kit/content.tsx
+msgid "Ship a page"
+msgstr "发布页面"
+
+#: src/routes/kit/board.tsx
+msgid "Deals by stage"
+msgstr "按阶段统计的商机"
+
+#: src/routes/table.tsx
+msgid "Booking"
+msgstr "账目"
+
+#: src/routes/kit/dashboard.tsx
+msgid "lowest close before a halving to the highest after it"
+msgstr "减半前的最低收盘价至减半后的最高收盘价"
+
+#: src/demo/charts/small-marks.tsx
+msgid "ROAS"
+msgstr "ROAS"
+
+#: src/routes/kit/states.tsx
+msgid "Loading"
+msgstr "加载中"
+
+#: src/routes/charts.tsx
+msgid "Target"
+msgstr "目标"
+
+#: src/routes/charts.tsx
+msgid "Rested"
+msgstr "已休息"
+
+#: src/demo/charts/small-marks.tsx
+msgid "At risk: 2 of 3 goals met, revenue is behind plan"
+msgstr "有风险：3 个目标中达成 2 个，营收落后于计划"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Each mark in a stat tile, then the same marks in table cells."
+msgstr "每个标记先显示在统计卡片中，再以同样的标记显示在表格单元格中。"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Failed runs"
+msgstr "失败运行"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Blended ROAS"
+msgstr "综合 ROAS"
+
+#: src/demo/charts/band-strip.tsx
+msgid "Daily state of the API over 90 days: up, degraded, down or not measured"
+msgstr "近 90 天 API 每日状态：正常、降级、宕机或未测量"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Bottom"
+msgstr "底部"
+
+#: src/routes/charts.tsx
+msgid "At target"
+msgstr "达标"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Oldest"
+msgstr "最早"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Declined"
+msgstr "已拒绝"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Outcomes"
+msgstr "结果"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Revenue is behind plan"
+msgstr "营收落后于计划"

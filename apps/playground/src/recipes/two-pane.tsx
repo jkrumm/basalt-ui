@@ -32,10 +32,13 @@ const pane =
 export function TwoPane({ bars }: { bars: Bar[] }) {
   // The last tick is dropped: its label widens the reserve and moves this plot's right edge off the upper pane's.
   const ticks = bars.filter((_, i) => i % 15 === 0 && i < bars.length - 1).map((b) => b.day)
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
   const price = pane(bars, { label: 'Price', color: blue, y: (d) => d.close, ticks: [] })
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
   const momentum = pane(bars, { label: 'Momentum', color: amber, y: (d) => d.momentum, ticks })
   return (
     <ChartCard
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Price and momentum"
       height="tall"
       panes={[{ weight: 2, chart: price }, { chart: momentum }]}

@@ -1,0 +1,1820 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: fr\n"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Confirm to create the environment."
+msgstr "Confirmez pour créer l'environnement."
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Settings page"
+msgstr "Page des paramètres"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "New contract"
+msgstr "Nouveau contrat"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "One of a few"
+msgstr "Un parmi quelques-uns"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Search the logs"
+msgstr "Rechercher dans les journaux"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Shown in the header and in emails."
+msgstr "Affiché dans l'en-tête et dans les e-mails."
+
+#: src/routes/kit/forms/dates.tsx
+msgid "A percent of requests; steps by 1%."
+msgstr "Un pourcentage des requêtes ; pas de 1 %."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A setting that takes effect as it flips."
+msgstr "Un réglage qui prend effet dès qu'il change."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Monthly"
+msgstr "Mensuel"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Switches traffic to a full copy at once."
+msgstr "Bascule le trafic vers une copie complète d'un coup."
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Multi-step"
+msgstr "Multi-étapes"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Several"
+msgstr "Plusieurs"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "DateRangePicker: reported once both ends are picked."
+msgstr "DateRangePicker : valeur transmise une fois les deux dates choisies."
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Search people and agents"
+msgstr "Rechercher des personnes et des agents"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "At most 20."
+msgstr "20 maximum."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Invite by email"
+msgstr "Inviter par e-mail"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Like qa or eu-preview."
+msgstr "Comme qa ou eu-preview."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "A Button as the trigger of a Menu."
+msgstr "Un Button comme déclencheur d'un Menu."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "The flow ends on what it made."
+msgstr "Le parcours se termine sur ce qu'il a créé."
+
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Deploys"
+msgstr "Déploiements"
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Wizard dialog"
+msgstr "Boîte de dialogue assistant"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "New service"
+msgstr "Nouveau service"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Select options with a description and an icon."
+msgstr "Options avec description et icône."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Redeploy"
+msgstr "Redéployer"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Name the customer."
+msgstr "Indiquez le client."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "That code is wrong. Request a new one."
+msgstr "Ce code est incorrect. Demandez-en un nouveau."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Square, shown in the header and on invoices."
+msgstr "Carré, affiché dans l'en-tête et sur les factures."
+
+#: src/routes/kit/forms/lists.tsx
+msgid "People"
+msgstr "Personnes"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "URL slug"
+msgstr "Segment d'URL"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Renews automatically"
+msgstr "Renouvellement automatique"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Notify by"
+msgstr "Notifier par"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Secondary, then ghost"
+msgstr "Secondaire, puis fantôme"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Discard changes"
+msgstr "Annuler les modifications"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Blue-green"
+msgstr "Bleu-vert"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Move down"
+msgstr "Descendre"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Mondays at 9:00 in the workspace time zone."
+msgstr "Les lundis à 9 h, fuseau horaire de l'espace de travail."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "More review actions"
+msgstr "Autres actions de revue"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Budget"
+msgstr "Budget"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Reads a change before it ships"
+msgstr "Relit une modification avant sa livraison"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Copied from"
+msgstr "Copié depuis"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Numbers"
+msgstr "Nombres"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Create contract"
+msgstr "Créer le contrat"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "per month"
+msgstr "par mois"
+
+#: src/routes/kit/forms/buttons.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Small"
+msgstr "Petit"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Selected by its border, never by fill alone."
+msgstr "Sélectionné par sa bordure, jamais par le seul remplissage."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Choice cards"
+msgstr "Cartes de choix"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Alert channel"
+msgstr "Canal d'alerte"
+
+#: src/routes/kit/forms/-steps-form.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "Review"
+msgstr "Revue"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "A plain integer, from 1 to 20."
+msgstr "Un entier, de 1 à 20."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "The customer and a title you will recognise later."
+msgstr "Le client et un titre reconnaissable plus tard."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Roll back"
+msgstr "Revenir en arrière"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Maintenance"
+msgstr "Maintenance"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Icon alone, named by aria-label: medium, then small"
+msgstr "Icône seule, nommée par aria-label : moyen, puis petit"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Range"
+msgstr "Plage"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Read-only"
+msgstr "Lecture seule"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Menu button"
+msgstr "Bouton de menu"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-steps-form.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Name"
+msgstr "Nom"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A number with steppers, formatted in the locale."
+msgstr "Un nombre avec boutons de réglage, formaté selon la langue."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Renews at the end of each term."
+msgstr "Renouvellement à la fin de chaque période."
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Whole forms"
+msgstr "Formulaires complets"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Actions"
+msgstr "Actions"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Who hears about what."
+msgstr "Qui reçoit quoi."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "The owners get a reminder that day."
+msgstr "Les propriétaires reçoivent un rappel ce jour-là."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Customer"
+msgstr "Client"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Tags, code and date shortcuts"
+msgstr "Étiquettes, code et raccourcis de date"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Budget period"
+msgstr "Période du budget"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Copy the id"
+msgstr "Copier l'identifiant"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Grouped faces; a name that is not listed can be added."
+msgstr "Options groupées ; un nom non listé peut être ajouté."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Single sign-on and audit log."
+msgstr "Authentification unique et journal d'audit."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Parallel deploys"
+msgstr "Déploiements en parallèle"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Agents"
+msgstr "Agents"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Finance"
+msgstr "Finance"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Button groups"
+msgstr "Groupes de boutons"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Password"
+msgstr "Mot de passe"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Search parts"
+msgstr "Rechercher des pièces"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Permissions"
+msgstr "Autorisations"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Highest latency"
+msgstr "Latence la plus élevée"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Named palette tokens, never a free color."
+msgstr "Jetons de palette nommés, jamais une couleur libre."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "In a menu, for a field with little room."
+msgstr "Dans un menu, pour un champ peu étendu."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Business"
+msgstr "Business"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Compact"
+msgstr "Compact"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Use at least 3 characters."
+msgstr "Utilisez au moins 3 caractères."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "When nothing ships."
+msgstr "Quand rien n'est déployé."
+
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/dates.tsx
+msgid "Deploy freeze"
+msgstr "Gel des déploiements"
+
+#: src/routes/kit/forms/choices.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Search"
+msgstr "Rechercher"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "DatePicker and DateRangePicker."
+msgstr "DatePicker et DateRangePicker."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "One primary per surface; danger for what cannot be undone."
+msgstr "Un principal par zone ; danger pour ce qui ne peut pas être annulé."
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Pick one or type a new one."
+msgstr "Choisissez-en un ou saisissez-en un nouveau."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Name the signer."
+msgstr "Indiquez le signataire."
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Price per month"
+msgstr "Prix par mois"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Verification code"
+msgstr "Code de vérification"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Field to search"
+msgstr "Champ de recherche"
+
+#: src/routes/kit/forms/buttons.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Medium"
+msgstr "Moyen"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A leading icon, drawn inside the field."
+msgstr "Une icône de début, dessinée dans le champ."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "No customer yet"
+msgstr "Aucun client pour l'instant"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Staging"
+msgstr "Préproduction"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Fewer than ten known values."
+msgstr "Moins de dix valeurs connues."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Copied with the button at its end."
+msgstr "Copié avec le bouton en fin de champ."
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Lowercase, as it appears in URLs. Try checkout to see a server error."
+msgstr "En minuscules, comme dans les URL. Essayez checkout pour voir une erreur serveur."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Type, or paste a list: commas, semicolons and line breaks split it."
+msgstr "Saisissez ou collez une liste : virgules, points-virgules et retours à la ligne la séparent."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Who is the contract for?"
+msgstr "Pour qui est le contrat ?"
+
+#: src/routes/kit/forms/choices.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Environment"
+msgstr "Environnement"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Zoom in"
+msgstr "Zoom avant"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "One color of the palette, as swatches in place or in a menu."
+msgstr "Une couleur de la palette, en pastilles sur place ou dans un menu."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "CheckboxGroup: independent choices."
+msgstr "CheckboxGroup : choix indépendants."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Create environment"
+msgstr "Créer l'environnement"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "One digest per language."
+msgstr "Un récapitulatif par langue."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Use a full address, like ada@example.com."
+msgstr "Utilisez une adresse complète, comme ada@example.com."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Check and create"
+msgstr "Vérifier et créer"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Attach a PNG or SVG under 1 MB."
+msgstr "Joignez un PNG ou un SVG de moins de 1 Mo."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Comfortable"
+msgstr "Confortable"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Accept the terms to go on."
+msgstr "Acceptez les conditions pour continuer."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Not an email address"
+msgstr "Ce n'est pas une adresse e-mail"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Native select"
+msgstr "Sélecteur natif"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Scale"
+msgstr "Échelle"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Sky"
+msgstr "Ciel"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "One height"
+msgstr "Une seule hauteur"
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Create dialog"
+msgstr "Boîte de dialogue de création"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Tomorrow"
+msgstr "Demain"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "The platform picker, for a phone or a table row."
+msgstr "Le sélecteur de plateforme, pour un téléphone ou une ligne de tableau."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Enter a full address, like ada@example.com."
+msgstr "Saisissez une adresse complète, comme ada@example.com."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Applies as it flips; nothing to save."
+msgstr "Appliqué dès le changement ; rien à enregistrer."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Of traffic, before the rest."
+msgstr "Du trafic, avant le reste."
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Loaded per query; a slow answer never replaces a newer one."
+msgstr "Chargé à chaque requête ; une réponse lente ne remplace jamais une plus récente."
+
+#. placeholder {0}: values.name
+#: src/routes/kit/forms/-create-service.tsx
+msgid "A service named {0} exists. Pick another name."
+msgstr "Un service nommé {0} existe déjà. Choisissez un autre nom."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Chips for a list, boxes for a code, pills for a date."
+msgstr "Puces pour une liste, cases pour un code, pastilles pour une date."
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Dates and numbers"
+msgstr "Dates et nombres"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Delete"
+msgstr "Supprimer"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Workspace name"
+msgstr "Nom de l'espace de travail"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Icon before the label"
+msgstr "Icône avant le libellé"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "A split dialog: the contract previews live, five steps, a review and a draft that survives a reload."
+msgstr "Une boîte de dialogue scindée : aperçu du contrat en direct, cinq étapes, une revue et un brouillon conservé au rechargement."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Renew automatically"
+msgstr "Renouveler automatiquement"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "per year"
+msgstr "par an"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Normal"
+msgstr "Normal"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Who signs?"
+msgstr "Qui signe ?"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Add a label"
+msgstr "Ajouter une étiquette"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Instant apply"
+msgstr "Application immédiate"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "Cancel"
+msgstr "Annuler"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "€12 / seat"
+msgstr "12 € / siège"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Previous"
+msgstr "Précédent"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Two thumbs, each named."
+msgstr "Deux curseurs, chacun nommé."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Permission matrix"
+msgstr "Matrice des autorisations"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "EU central"
+msgstr "UE centre"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "The error sits under the group."
+msgstr "L'erreur s'affiche sous le groupe."
+
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Instance size"
+msgstr "Taille de l'instance"
+
+#: src/routes/kit/forms/-specimen.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "Disabled"
+msgstr "Désactivé"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Affixes"
+msgstr "Affixes"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "How a deploy replaces the running version."
+msgstr "Comment un déploiement remplace la version en cours."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "A checkbox, not a switch: it applies when the form is saved."
+msgstr "Une case, pas un interrupteur : elle s'applique à l'enregistrement du formulaire."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Loading disables the button, sets aria-busy and draws a spinner before the label."
+msgstr "Le chargement désactive le bouton, définit aria-busy et affiche un indicateur avant le libellé."
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Development"
+msgstr "Développement"
+
+#: src/routes/kit/forms/buttons.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Today"
+msgstr "Aujourd'hui"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "No team matches."
+msgstr "Aucune équipe ne correspond."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "None"
+msgstr "Aucun"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "CPU alert at"
+msgstr "Alerte CPU à"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "DatePicker: one calendar day, no zone."
+msgstr "DatePicker : un jour calendaire, sans fuseau."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Textarea, growing from three lines."
+msgstr "Zone de texte, qui s'agrandit à partir de trois lignes."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Basics"
+msgstr "Généralités"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Create service"
+msgstr "Créer le service"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "€0 / month"
+msgstr "0 € / mois"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A yes or no submitted with the form."
+msgstr "Un oui ou un non envoyé avec le formulaire."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Owners always keep every right; Guests cannot reach the audit log."
+msgstr "Les propriétaires gardent tous les droits ; les invités n'accèdent pas au journal d'audit."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "A Switch takes effect when it flips, so it has no save."
+msgstr "Un Switch prend effet dès son basculement, donc sans enregistrement."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Environment name"
+msgstr "Nom de l'environnement"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Pick the first and the last day."
+msgstr "Choisissez le premier et le dernier jour."
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Platform lead"
+msgstr "Responsable plateforme"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "A daily digest"
+msgstr "Un récapitulatif quotidien"
+
+#. placeholder {0}: t(LABEL[variant])
+#: src/routes/kit/forms/buttons.tsx
+msgid "{0} (icon)"
+msgstr "{0} (icône)"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Buttons in a field"
+msgstr "Boutons dans un champ"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Stacked, and filling its box with one button at its own width"
+msgstr "Empilés, et remplissant leur case avec un bouton à sa propre largeur"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "{created} was created."
+msgstr "{created} a été créé."
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Error budget"
+msgstr "Budget d'erreur"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Sends a share of traffic first, then the rest."
+msgstr "Envoie d'abord une part du trafic, puis le reste."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Long text"
+msgstr "Texte long"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Checkbox"
+msgstr "Case à cocher"
+
+#: src/routes/kit/forms/choices.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Choose one"
+msgstr "Choisir une option"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Plan"
+msgstr "Offre"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Pick one, or type a new one to create it."
+msgstr "Choisissez-en un, ou saisissez-en un nouveau pour le créer."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "A team list, not a person."
+msgstr "Une liste d'équipes, pas de personnes."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Deploy"
+msgstr "Déployer"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Schedule"
+msgstr "Planification"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Americas"
+msgstr "Amériques"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Segmented: two to five short options."
+msgstr "Segmenté : deux à cinq options courtes."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Enterprise"
+msgstr "Enterprise"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Due"
+msgstr "Échéance"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Seats"
+msgstr "Sièges"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Export"
+msgstr "Exporter"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Every box turns red and the message follows."
+msgstr "Chaque case passe au rouge et le message suit."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Not available on your plan"
+msgstr "Non disponible dans votre offre"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Steps by 0.5."
+msgstr "Pas de 0,5."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Verification code, wrong"
+msgstr "Code de vérification, incorrect"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Search repositories"
+msgstr "Rechercher des dépôts"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Request changes"
+msgstr "Demander des modifications"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Combobox"
+msgstr "Combobox"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Buttons"
+msgstr "Boutons"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Labels"
+msgstr "Étiquettes"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Save settings"
+msgstr "Enregistrer les paramètres"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "One workspace, community support."
+msgstr "Un espace de travail, support communautaire."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Choose a plan to continue."
+msgstr "Choisissez une offre pour continuer."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Service or message"
+msgstr "Service ou message"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Sent to the alert address."
+msgstr "Envoyé à l'adresse d'alerte."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Number"
+msgstr "Nombre"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Choices"
+msgstr "Choix"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Days"
+msgstr "Jours"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Next"
+msgstr "Suivant"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Pick the team that owns it."
+msgstr "Choisissez l'équipe responsable."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Download the view"
+msgstr "Télécharger la vue"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Where its schedules run."
+msgstr "Où ses planifications s'exécutent."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Notifications"
+msgstr "Notifications"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Logo"
+msgstr "Logo"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "No label matches."
+msgstr "Aucune étiquette ne correspond."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Back"
+msgstr "Retour"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "API key"
+msgstr "Clé API"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/lists.tsx
+msgid "Repository"
+msgstr "Dépôt"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Default environment"
+msgstr "Environnement par défaut"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Headroom"
+msgstr "Marge"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Next week"
+msgstr "Semaine prochaine"
+
+#. placeholder {0}: t(LABEL[variant])
+#: src/routes/kit/forms/buttons.tsx
+msgid "{0} (small icon)"
+msgstr "{0} (petite icône)"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Latency band (ms)"
+msgstr "Plage de latence (ms)"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Searchable: typing narrows the list."
+msgstr "Recherchable : la saisie filtre la liste."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Series 1"
+msgstr "Série 1"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "More actions"
+msgstr "Autres actions"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Delete service"
+msgstr "Supprimer le service"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "No deploys start in this span."
+msgstr "Aucun déploiement ne démarre pendant cette période."
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Invalid"
+msgstr "Invalide"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Canary share"
+msgstr "Part du canari"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Signer"
+msgstr "Signataire"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "New environment"
+msgstr "Nouvel environnement"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Color"
+msgstr "Couleur"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Tab visits every cell; the arrow keys move between them."
+msgstr "Tab parcourt chaque cellule ; les flèches se déplacent de l'une à l'autre."
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Drafts release notes"
+msgstr "Rédige les notes de version"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Give the contract a title."
+msgstr "Donnez un titre au contrat."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Team"
+msgstr "Équipe"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Contract"
+msgstr "Contrat"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Use at least 2 characters."
+msgstr "Utilisez au moins 2 caractères."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "How is it billed?"
+msgstr "Quel est le mode de facturation ?"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Search, or 50 or more options; typing filters the list."
+msgstr "Recherche, ou 50 options ou plus ; la saisie filtre la liste."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Open the run"
+msgstr "Ouvrir l'exécution"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "US east"
+msgstr "États-Unis Est"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "{created} is ready. Its first deploy starts in its window."
+msgstr "{created} est prêt. Son premier déploiement démarre dans sa fenêtre."
+
+#: src/routes/kit/forms/choices.tsx
+#: src/routes/kit/forms/lists.tsx
+msgid "Owner"
+msgstr "Propriétaire"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "An icon before the value, a unit after it."
+msgstr "Une icône avant la valeur, une unité après."
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "An incident opens"
+msgstr "Un incident s'ouvre"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Untitled contract"
+msgstr "Contrat sans titre"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Switch"
+msgstr "Interrupteur"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Icons"
+msgstr "Icônes"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "A deploy fails"
+msgstr "Un déploiement échoue"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Title"
+msgstr "Titre"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Services"
+msgstr "Services"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Replaces a few instances at a time."
+msgstr "Remplace quelques instances à la fois."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Save, then wait"
+msgstr "Enregistrer, puis attendre"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Not set"
+msgstr "Non défini"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Start the first deploy in its window"
+msgstr "Démarrer le premier déploiement dans sa fenêtre"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "The button in the field reveals this field only."
+msgstr "Le bouton dans le champ n'affiche que ce champ."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "No language matches."
+msgstr "Aucune langue ne correspond."
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Time zone"
+msgstr "Fuseau horaire"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "On a scale"
+msgstr "Sur une échelle"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "PNG or SVG, up to 1 MB."
+msgstr "PNG ou SVG, jusqu'à 1 Mo."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Select, Segmented and RadioGroup; a Select option can carry a description and an icon."
+msgstr "Select, Segmented et RadioGroup ; une option de Select peut porter une description et une icône."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Turn it on to go on."
+msgstr "Activez-le pour continuer."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Period"
+msgstr "Période"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Description"
+msgstr "Description"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Before the label for the verb, after it for where it goes."
+msgstr "Avant le libellé pour le verbe, après pour la destination."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Guest"
+msgstr "Invité"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Email"
+msgstr "E-mail"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Variants and sizes"
+msgstr "Variantes et tailles"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Area"
+msgstr "Zone"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Schedules and digests run in it."
+msgstr "Les planifications et récapitulatifs s'y exécutent."
+
+#: src/routes/kit/forms/lists.tsx
+msgid "One option row in Select, Combobox and the palette: groups, faces, a loader and ten thousand rows."
+msgstr "Une ligne d'option dans Select, Combobox et la palette : groupes, avatars, un chargeur et dix mille lignes."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Website"
+msgstr "Site web"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Pick a region."
+msgstr "Choisissez une région."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Name and owner"
+msgstr "Nom et propriétaire"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Disabled and loading"
+msgstr "Désactivé et en chargement"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Member"
+msgstr "Membre"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "At most 10."
+msgstr "10 maximum."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "RadioGroup: a few options seen at once, each with its hint."
+msgstr "RadioGroup : quelques options visibles à la fois, chacune avec son indication."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Base image"
+msgstr "Image de base"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Rest"
+msgstr "Repos"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Services that roll out at once."
+msgstr "Services déployés en une seule fois."
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Breaks a goal into steps"
+msgstr "Découpe un objectif en étapes"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "30 days"
+msgstr "30 jours"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Not on your plan"
+msgstr "Non inclus dans votre offre"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Actions on one thing, drawn as one control; the group sets size and variant."
+msgstr "Actions sur un seul élément, dessinées comme un seul contrôle ; le groupe définit la taille et la variante."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Owning team"
+msgstr "Équipe responsable"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "{cycle}, renews"
+msgstr "{cycle}, renouvellement"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "A deploy starts"
+msgstr "Un déploiement démarre"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Five steps: customer, plan, billing, signer and a review."
+msgstr "Cinq étapes : client, offre, facturation, signataire et revue."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "One TanStack form across the steps, bound through FormField."
+msgstr "Un seul formulaire TanStack sur les étapes, lié via FormField."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Annual billing is invoiced once, up front."
+msgstr "La facturation annuelle est facturée une fois, d'avance."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Stage color"
+msgstr "Couleur de l'étape"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Option lists"
+msgstr "Listes d'options"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Six digits; a pasted code fills every box."
+msgstr "Six chiffres ; un code collé remplit chaque case."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "For new services; each can override it."
+msgstr "Pour les nouveaux services ; chacun peut le remplacer."
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "No zone matches."
+msgstr "Aucun fuseau ne correspond."
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Search zones"
+msgstr "Rechercher des fuseaux"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "CheckboxGroup for independent choices; a multi Combobox with chips, creatable."
+msgstr "CheckboxGroup pour des choix indépendants ; un Combobox multiple avec puces, avec création."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Cycle"
+msgstr "Cycle"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Public, on the status site."
+msgstr "Public, sur la page d'état."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Find in the logs"
+msgstr "Rechercher dans les journaux"
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Form"
+msgstr "Formulaire"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Deploy main on push"
+msgstr "Déployer main à chaque push"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Enter a number."
+msgstr "Saisissez un nombre."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Move up"
+msgstr "Monter"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "NumberField: an integer, a decimal step, currency and percent."
+msgstr "NumberField : un entier, un pas décimal, devise et pourcentage."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Add row"
+msgstr "Ajouter une ligne"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Billing"
+msgstr "Facturation"
+
+#: src/routes/kit/forms/-specimen.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "Preview"
+msgstr "Aperçu"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Select"
+msgstr "Select"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "7 days"
+msgstr "7 jours"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Seats can change later; the plan sets the limits."
+msgstr "Les sièges peuvent changer plus tard ; l'offre fixe les limites."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Shown to new members."
+msgstr "Affiché aux nouveaux membres."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Starter"
+msgstr "Starter"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Europe"
+msgstr "Europe"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Due date shortcuts"
+msgstr "Raccourcis de date d'échéance"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Canary"
+msgstr "Canari"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Use 2 to 31 lowercase letters, digits or dashes."
+msgstr "Utilisez de 2 à 31 lettres minuscules, chiffres ou tirets."
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Use lowercase letters, digits and dashes, starting with a letter."
+msgstr "Utilisez des lettres minuscules, des chiffres et des tirets, en commençant par une lettre."
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Rolling"
+msgstr "Progressif"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Every control at medium, then small. Under touch a lone small button keeps 24 px drawn with a 44 px hit area; in a group it lifts to 44."
+msgstr "Chaque contrôle en moyen, puis en petit. Au toucher, un petit bouton seul garde 24 px dessinés avec une zone de frappe de 44 px ; dans un groupe, il passe à 44."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Input with an email token. Hover and focus are live on every cell."
+msgstr "Champ avec un jeton e-mail. Survol et focus actifs sur chaque cellule."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "A line and a price under each name."
+msgstr "Une ligne et un prix sous chaque nom."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Enter how many replicas to run."
+msgstr "Saisissez le nombre de réplicas à exécuter."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Pick the environment to deploy to."
+msgstr "Choisissez l'environnement cible du déploiement."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Search teams"
+msgstr "Rechercher des équipes"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "At least one seat."
+msgstr "Au moins un siège."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Files from disk; the limits are in the hint."
+msgstr "Fichiers depuis le disque ; les limites figurent dans l'indication."
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Service"
+msgstr "Service"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Window"
+msgstr "Fenêtre"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Label color"
+msgstr "Couleur de l'étiquette"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "File upload"
+msgstr "Envoi de fichier"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "First deploy window"
+msgstr "Fenêtre du premier déploiement"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Notify when"
+msgstr "Notifier quand"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Use 2 to 32 lowercase letters, digits or dashes."
+msgstr "Utilisez de 2 à 32 lettres minuscules, chiffres ou tirets."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Window and rollout"
+msgstr "Fenêtre et déploiement progressif"
+
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/-steps-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Rollout"
+msgstr "Déploiement progressif"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Grey"
+msgstr "Gris"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "{count, plural, one {# issue} other {# issues}}"
+msgstr "{count, plural, one {# ticket} other {# tickets}}"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Renewal"
+msgstr "Renouvellement"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Ten thousand options; only the rows in view mount."
+msgstr "Dix mille options ; seules les lignes visibles sont montées."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "SMS"
+msgstr "SMS"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Status page"
+msgstr "Page d'état"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Enter an address, like oncall@example.com."
+msgstr "Saisissez une adresse, comme oncall@example.com."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Plan, invalid"
+msgstr "Offre, invalide"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "On your phone"
+msgstr "Sur votre téléphone"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Webhook"
+msgstr "Webhook"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Create a record in a dialog"
+msgstr "Créer une fiche dans une boîte de dialogue"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Asia Pacific"
+msgstr "Asie-Pacifique"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Admin"
+msgstr "Admin"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Custom terms and invoicing."
+msgstr "Conditions personnalisées et facturation."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Saving"
+msgstr "Enregistrement"
+
+#: src/routes/kit/forms/inputs.tsx
+#: src/routes/kit/forms/lists.tsx
+msgid "Region"
+msgstr "Région"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Compact rows"
+msgstr "Lignes compactes"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "€40 / seat"
+msgstr "40 € / siège"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Add a language"
+msgstr "Ajouter une langue"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Push"
+msgstr "Push"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Amber"
+msgstr "Ambre"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A button inside a field acts on that field only."
+msgstr "Un bouton dans un champ n'agit que sur ce champ."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Details"
+msgstr "Détails"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "It starts with one deploy of the default branch."
+msgstr "Il démarre par un déploiement de la branche par défaut."
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Order"
+msgstr "Commande"
+
+#: src/routes/kit/forms/inputs.tsx
+#: src/routes/kit/forms/lists.tsx
+msgid "Choose a region"
+msgstr "Choisir une région"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Start and roll back a release"
+msgstr "Lance et restaure une version"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Up to three users"
+msgstr "Jusqu'à trois utilisateurs"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Pick the zone its schedules run in."
+msgstr "Choisissez le fuseau dans lequel ses planifications s'exécutent."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Where a new service deploys first."
+msgstr "Où un nouveau service se déploie en premier."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Create another"
+msgstr "En créer un autre"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Part"
+msgstr "Pièce"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "A POST to a URL you set."
+msgstr "Un POST vers une URL que vous définissez."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "No suggestion; the typed image is kept."
+msgstr "Aucune suggestion ; l'image saisie est conservée."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Shared workspaces and roles."
+msgstr "Espaces de travail et rôles partagés."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Green"
+msgstr "Vert"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Site reliability"
+msgstr "Fiabilité des services"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "At least 1."
+msgstr "Au moins 1."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "How the workspace is named and where it lives. One TanStack form across the four sections, bound through FormField."
+msgstr "Comment l'espace de travail est nommé et où il se trouve. Un seul formulaire TanStack sur les quatre sections, lié via FormField."
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Approximate is fine; 5% steps."
+msgstr "Approximatif suffit ; pas de 5 %."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Notify me when"
+msgstr "Me notifier quand"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "The pills write the date; typing another one clears the pick."
+msgstr "Les pastilles saisissent la date ; en saisir une autre efface le choix."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Controls that make one request, and addons outside a field."
+msgstr "Contrôles qui envoient une requête, et compléments hors du champ."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "A preview over the title, wrapping with the width."
+msgstr "Un aperçu au-dessus du titre, qui revient à la ligne selon la largeur."
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Production"
+msgstr "Production"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Euro, two decimals."
+msgstr "Euro, deux décimales."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Suggestions as you type; a typed image that is not listed is kept."
+msgstr "Suggestions à la frappe ; une image saisie non listée est conservée."
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "General"
+msgstr "Général"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Series 2"
+msgstr "Série 2"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Open the logs"
+msgstr "Ouvrir les journaux"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Live: click to start a 1.5-second save"
+msgstr "En direct : cliquez pour lancer un enregistrement de 1,5 seconde"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Billing cycle"
+msgstr "Cycle de facturation"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "In 3 days"
+msgstr "Dans 3 jours"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Several at once."
+msgstr "Plusieurs à la fois."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Team seats and audit log"
+msgstr "Postes d'équipe et journal d'audit"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Members"
+msgstr "Membres"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Next review"
+msgstr "Prochaine revue"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Combobox for a long list, Autocomplete for free text with suggestions."
+msgstr "Combobox pour une longue liste, Autocomplete pour du texte libre avec suggestions."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Higher limits and a named contact."
+msgstr "Limites plus élevées et un contact dédié."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "To the alert address."
+msgstr "Vers l'adresse d'alerte."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Red"
+msgstr "Rouge"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Audit log"
+msgstr "Journal d'audit"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "The weekly digest"
+msgstr "Le récapitulatif hebdomadaire"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "SSO and a support SLA"
+msgstr "SSO et un SLA de support"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Launch day"
+msgstr "Jour du lancement"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Message"
+msgstr "Message"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Text"
+msgstr "Texte"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Pick a plan"
+msgstr "Choisir une offre"
+
+#: src/routes/kit/forms/-steps-form.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "Continue"
+msgstr "Continuer"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Due date"
+msgstr "Date d'échéance"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "TanStack Form binds every field through FormField; the save maps its errors with toSubmitErrors."
+msgstr "TanStack Form lie chaque champ via FormField ; l'enregistrement associe ses erreurs avec toSubmitErrors."
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Ends at term"
+msgstr "Fin à l'échéance"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Icon after the label"
+msgstr "Icône après le libellé"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "The contract is sent to this address."
+msgstr "Le contrat est envoyé à cette adresse."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Select: fewer than ten known values."
+msgstr "Select : moins de dix valeurs connues."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Timeout"
+msgstr "Délai d'attente"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Support"
+msgstr "Support"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Enter the repository URL, like https://git.example.com/team/name."
+msgstr "Saisissez l'URL du dépôt, comme https://git.example.com/equipe/nom."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "What happened?"
+msgstr "Que s'est-il passé ?"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "{stock} in stock"
+msgstr "{stock} en stock"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Digest languages"
+msgstr "Langues du récapitulatif"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Alert address"
+msgstr "Adresse d'alerte"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Annual"
+msgstr "Annuel"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/dates.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Replicas"
+msgstr "Réplicas"
+
+#. placeholder {0}: v.window.from
+#. placeholder {1}: v.window.to
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "{0} to {1}"
+msgstr "{0} à {1}"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Row density"
+msgstr "Densité des lignes"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Loading"
+msgstr "Chargement"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Labelled, and icon only"
+msgstr "Avec libellé, et icône seule"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Environment created"
+msgstr "Environnement créé"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Select with groups, a hint per option and a search field."
+msgstr "Select avec groupes, une indication par option et un champ de recherche."
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Copy settings from"
+msgstr "Copier les paramètres depuis"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Slider, with one thumb and with two."
+msgstr "Curseur, avec un curseur et avec deux."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Inputs and states"
+msgstr "Champs et états"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Approve"
+msgstr "Approuver"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Lowest latency"
+msgstr "Latence la plus basse"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Invite, remove and change roles"
+msgstr "Inviter, retirer et changer les rôles"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Groups"
+msgstr "Groupes"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Write at least 20 characters, so the next reader knows why."
+msgstr "Écrivez au moins 20 caractères, pour que le prochain lecteur sache pourquoi."
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A trailing unit, drawn inside the field."
+msgstr "Une unité en fin de champ, dessinée dans le champ."
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Blue"
+msgstr "Bleu"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Invoices, plans and payment methods"
+msgstr "Factures, offres et moyens de paiement"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "How a merge reaches production."
+msgstr "Comment une fusion arrive en production."
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "With the failing step and its log."
+msgstr "Avec l'étape en échec et son journal."
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Filled"
+msgstr "Rempli"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "AP south"
+msgstr "AP sud"

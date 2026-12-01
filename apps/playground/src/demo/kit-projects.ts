@@ -4,6 +4,9 @@
  * function of the row's index, against one fixed clock, so a shot is the same shot.
  */
 
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 export const PROJECTS_NOW = Date.UTC(2026, 10, 22, 12, 0, 0)
 
 const MINUTE = 60_000
@@ -12,22 +15,22 @@ const DAY = 24 * HOUR
 
 export const SPACES = ['infra', 'tooling', 'personal', 'apps', 'work', 'other'] as const
 export type Space = (typeof SPACES)[number]
-export const SPACE_LABELS: Record<Space, string> = {
-  infra: 'Infra',
-  tooling: 'Tooling',
-  personal: 'Personal',
-  apps: 'Apps',
-  work: 'Work',
-  other: 'Other',
+export const SPACE_LABELS: Record<Space, MessageDescriptor> = {
+  infra: msg`Infra`,
+  tooling: msg`Tooling`,
+  personal: msg`Personal`,
+  apps: msg`Apps`,
+  work: msg`Work`,
+  other: msg`Other`,
 }
 
 export const LAMPS = ['incident', 'regressed', 'checking', 'quiet'] as const
 export type Lamp = (typeof LAMPS)[number]
-export const LAMP_LABELS: Record<Lamp, string> = {
-  incident: 'Incident open',
-  regressed: 'Regressed in 7 days',
-  checking: 'Checking: shipped, its watch is on',
-  quiet: 'Quiet',
+export const LAMP_LABELS: Record<Lamp, MessageDescriptor> = {
+  incident: msg`Incident open`,
+  regressed: msg`Regressed in 7 days`,
+  checking: msg`Checking: shipped, its watch is on`,
+  quiet: msg`Quiet`,
 }
 export const LAMP_TONES = {
   incident: 'bad',
@@ -176,12 +179,12 @@ export const OPEN_SCALE = Math.max(1, ...PROJECTS.map((p) => p.open))
 
 export const QUICK = ['all', 'red', 'hygiene', 'moving', 'idle'] as const
 export type Quick = (typeof QUICK)[number]
-export const QUICK_LABELS: Record<Quick, string> = {
-  all: 'All',
-  red: 'Alerts',
-  hygiene: 'Hygiene gaps',
-  moving: 'Moving',
-  idle: 'Idle',
+export const QUICK_LABELS: Record<Quick, MessageDescriptor> = {
+  all: msg`All`,
+  red: msg`Alerts`,
+  hygiene: msg`Hygiene gaps`,
+  moving: msg`Moving`,
+  idle: msg`Idle`,
 }
 
 export function matchesQuick(p: Project, quick: Quick): boolean {

@@ -12,7 +12,9 @@ const approval = (parts: readonly Part[], respond: Respond) => (v: ToolView) => 
   if (v.state !== 'awaiting-approval' || !id) return `${v.name}: ${v.state}`
   return (
     <fieldset className="inline-flex gap-2" aria-label={v.name}>
+      {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
       <Button onClick={() => respond({ id, approved: true })}>Approve</Button>
+      {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
       <Button onClick={() => respond({ id, approved: false })}>Deny</Button>
     </fieldset>
   )
@@ -27,6 +29,7 @@ export function Message(p: { parts: readonly Part[]; tools: string[]; respond: R
   return (
     <>
       {partView(p.parts, { toolRenderers })}
+      {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
       <ol aria-label="Sources">
         {[...urls].map((u, i) => (
           <li key={u} id={`src-${i + 1}`}>

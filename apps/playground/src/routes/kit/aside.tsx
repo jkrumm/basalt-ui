@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { filterSlot, spec } from 'basalt-ui/controls'
@@ -7,6 +10,7 @@ import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { Button } from 'basalt-ui/ui/button'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { label } from '../../demo/i18n'
 import { PhotoDetail } from '../../demo/kit-photo-detail'
 import {
   COLLECTION_LABELS,
@@ -14,6 +18,7 @@ import {
   VERDICTS,
   VERDICT_LABELS,
   VERDICT_TONE,
+  textWords,
 } from '../../demo/kit-photos'
 import type { Photo, Verdict } from '../../demo/kit-photos'
 
@@ -25,9 +30,12 @@ const store = defineControls({
   scope: 'page',
   fields: {
     photo: field.string(''),
-    width: field
-      .enum(WIDTHS, '360')
-      .labels({ '320': '320 px', '360': '360 px', '480': '480 px', '640': '640 px' }),
+    width: field.enum(WIDTHS, '360').labels({
+      '320': label(msg`320 px`),
+      '360': label(msg`360 px`),
+      '480': label(msg`480 px`),
+      '640': label(msg`640 px`),
+    }),
   },
 })
 
@@ -41,6 +49,7 @@ function Inspector({
   photo: Photo
   judge: (verdict: Verdict) => void
 }): ReactElement {
+  const { t } = useLingui()
   return (
     <div className="flex flex-col gap-4">
       <PhotoDetail photo={photo} />
@@ -50,14 +59,14 @@ function Inspector({
           disabled={photo.verdict === 'picked'}
           onClick={() => judge('picked')}
         >
-          Pick
+          {t`Pick`}
         </Button>
         <Button
           variant="secondary"
           disabled={photo.verdict === 'rejected'}
           onClick={() => judge('rejected')}
         >
-          Reject
+          {t`Reject`}
         </Button>
       </div>
     </div>
@@ -69,24 +78,28 @@ function Inspector({
  * row's detail in the page's aside, and the page bar sets the aside to each width the shell ships.
  */
 function AsideRoute(): ReactElement {
+  const { t } = useLingui()
   const [width] = useControl(store.field.width)
   // The verdicts given in this session: the fixture is read-only, so an edit lives beside it.
   const [verdicts, setVerdicts] = useState<Readonly<Record<string, Verdict>>>({})
   const rows = PHOTOS.map((photo) => ({ ...photo, verdict: verdicts[photo.id] ?? photo.verdict }))
-  const t = useDataTable({
+  const table = useDataTable({
     id: 'kit-aside-photos',
-    label: 'Photos',
+    label: t`Photos`,
     columns: [
-      c.entity('title', { header: 'Photo', sub: (photo) => COLLECTION_LABELS[photo.collection] }),
+      c.entity('title', {
+        header: label(msg`Photo`),
+        sub: (photo) => i18n._(COLLECTION_LABELS[photo.collection]),
+      }),
       c.status('verdict', {
-        header: 'Verdict',
+        header: label(msg`Verdict`),
         options: [...VERDICTS],
-        labels: VERDICT_LABELS,
+        labels: textWords(VERDICT_LABELS),
         tone: (value) => VERDICT_TONE[value],
       }),
-      c.text('camera', { header: 'Camera', priority: 2 }),
-      c.date('taken', { header: 'Taken', priority: 3 }),
-      c.number('views', { header: 'Views' }),
+      c.text('camera', { header: label(msg`Camera`), priority: 2 }),
+      c.date('taken', { header: label(msg`Taken`), priority: 3 }),
+      c.number('views', { header: label(msg`Views`) }),
     ],
     data: rows,
     getRowId: (photo) => photo.id,
@@ -103,16 +116,16 @@ function AsideRoute(): ReactElement {
   return (
     <Page area="kit-aside">
       <PageBar
-        controls={filterSlot([spec(store.field.width, 'Aside width', { as: 'segmented' })])}
+        controls={filterSlot([spec(store.field.width, t`Aside width`, { as: 'segmented' })])}
       />
-      <DataTable table={t} />
-      <PageAside title="Photo" width={Number(width)} state={store.field.photo} />
+      <DataTable table={table} />
+      <PageAside title={t`Photo`} width={Number(width)} state={store.field.photo} />
     </Page>
   )
 }
 
 export const Route = createFileRoute('/kit/aside')({
-  staticData: { title: 'Inspector aside' },
+  staticData: { title: label(msg`Inspector aside`) },
   validateSearch: store.validateSearch,
   search: { middlewares: store.middlewares },
   component: AsideRoute,

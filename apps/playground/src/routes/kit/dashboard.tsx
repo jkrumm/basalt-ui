@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useFormat } from 'basalt-ui'
@@ -25,6 +27,8 @@ import {
   verdictOf,
 } from '../../demo/cbbi'
 import type { Cycle, Day, MetricKey } from '../../demo/cbbi'
+import { label } from '../../demo/i18n'
+import { CURRENCY_USD, INDEX_CBBI, SPAN_1Y, SPAN_3M, SPAN_4Y } from '../../demo/untranslated'
 import { cbbiQuery } from '../../queries/cbbi'
 
 const pair = (n: number): { light: string; dark: string } => ({
@@ -47,9 +51,13 @@ const page = defineControls({
   id: 'dashboard',
   scope: 'page',
   fields: {
-    window: field
-      .range({ presets: WINDOWS, fallback: 'all', custom: true })
-      .labels({ '3m': '3M', '1y': '1Y', '4y': '4Y', all: 'All', custom: 'Custom' }),
+    window: field.range({ presets: WINDOWS, fallback: 'all', custom: true }).labels({
+      '3m': SPAN_3M,
+      '1y': SPAN_1Y,
+      '4y': SPAN_4Y,
+      all: label(msg`All`),
+      custom: label(msg`Custom`),
+    }),
     metrics: field
       .multi(
         METRICS.map((m) => m.key),
@@ -57,9 +65,10 @@ const page = defineControls({
       )
       .labels(Object.fromEntries(METRICS.map((m) => [m.key, m.label]))),
     diminishing: field.boolean(true),
-    metricsView: field
-      .enum(['charts', 'table'], 'charts')
-      .labels({ charts: 'Metric charts', table: 'Metric table' }),
+    metricsView: field.enum(['charts', 'table'], 'charts').labels({
+      charts: label(msg`Metric charts`),
+      table: label(msg`Metric table`),
+    }),
   },
 })
 
@@ -67,15 +76,6 @@ const ALL_METRICS: readonly MetricKey[] = METRICS.map((m) => m.key)
 
 const MINUS = '\u2212'
 const signed = (v: number): string => `${v < 0 ? MINUS : '+'}${Math.abs(Math.round(v))}`
-
-const NO_DATA: Empty = {
-  cause: 'The CBBI snapshot has no readings. Regenerate it with scripts/cbbi-snapshot.ts.',
-  // The cards take it only while the snapshot has no days, so a card holding an object result says so.
-  when: () => true,
-}
-
-/** The parts after the first hold their height with a short caption: the hero states the cause once. */
-const NO_READINGS: Empty = { cause: 'No readings.', when: () => true }
 
 /** One metric as a table row: where it stands and where it was three months ago. */
 type MetricRow = { id: string; label: string; now: number; change: number; verdict: string }
@@ -90,6 +90,7 @@ const ZONES = [
 const c = col<Cycle>()
 
 function DashboardRoute(): ReactElement {
+  const { t } = useLingui()
   const f = useFormat()
   // The captions that name the lowest and highest price need a wide plot to clear the lines.
   const wide = useSizeClass() === 'expanded'
@@ -114,36 +115,54 @@ function DashboardRoute(): ReactElement {
     () => (days === undefined ? undefined : RangeNavigator.window(days, (d) => d.t, range, SPANS)),
     [days, range],
   )
-  const cycles = useMemo(() => (days === undefined ? undefined : cyclesOf(days)), [days])
+  const cycles = useMemo(() => (days === undefined ? undefined : cyclesOf(days, t)), [days, t])
 
   const month = (at: Date | number): string => f.date(at, 'month', { month: 'short' })
-  const dayText = (d: Day): string =>
-    `${f.date(d.t)}: ${usd(d.price)}${d.score === null ? '' : `, ${Math.round(d.score)}`}`
+  const dayText = (d: Day): string => {
+    const when = f.date(d.t)
+    const price = usd(d.price)
+    if (d.score === null) return t`${when}: ${price}`
+    const score = Math.round(d.score)
+    return t`${when}: ${price}, ${score}`
+  }
   const focus = useChartFocus(view?.data, {
     announce: dayText,
-    announceSpan: (run) =>
-      `${f.date(run[0]?.t ?? 0)} to ${f.date(run.at(-1)?.t ?? 0)}: ${run.length} readings`,
+    announceSpan: (run) => {
+      const from = f.date(run[0]?.t ?? 0)
+      const to = f.date(run.at(-1)?.t ?? 0)
+      return t`${from} to ${to}: ${run.length} readings`
+    },
   })
 
   const table = useDataTable({
     id: 'dashboard-cycles',
-    label: 'Cycles',
+    label: t`Cycles`,
     columns: [
       c.entity('label', {
-        header: 'Cycle',
-        sub: (r) => `${month(r.from)} to ${month(r.to)}`,
+        header: t`Cycle`,
+        sub: (r) => {
+          const from = month(r.from)
+          const to = month(r.to)
+          return t`${from} to ${to}`
+        },
         sortable: false,
       }),
       c.money('bottom', {
-        header: 'Bottom',
+        header: t`Bottom`,
         currency: 'USD',
         digits: 0,
         priority: 2,
         sortable: false,
       }),
-      c.money('top', { header: 'Top', currency: 'USD', digits: 0, priority: 2, sortable: false }),
-      c.number('multiple', { header: 'Multiple', unit: '×', digits: 0, sortable: false }),
-      c.number('days', { header: 'Days', digits: 0, priority: 2, sortable: false }),
+      c.money('top', {
+        header: t`Top`,
+        currency: 'USD',
+        digits: 0,
+        priority: 2,
+        sortable: false,
+      }),
+      c.number('multiple', { header: t`Multiple`, unit: '×', digits: 0, sortable: false }),
+      c.number('days', { header: t`Days`, digits: 0, priority: 2, sortable: false }),
     ],
     data: cycles,
     phase: query,
@@ -154,8 +173,15 @@ function DashboardRoute(): ReactElement {
   })
 
   const empty = query.data?.price.length === 0
-  const noData = empty ? NO_DATA : null
-  const noReadings = empty ? NO_READINGS : null
+  // The cards take it only while the snapshot has no days, so a card holding an object result says so.
+  const noData: Empty | null = empty
+    ? {
+        cause: t`The CBBI snapshot has no readings. Regenerate it with scripts/cbbi-snapshot.ts.`,
+        when: () => true,
+      }
+    : null
+  // The parts after the first hold their height with a short caption: the hero states the cause once.
+  const noReadings: Empty | null = empty ? { cause: t`No readings.`, when: () => true } : null
   const last = days?.at(-1)
   const metricRows: MetricRow[] | undefined =
     last === undefined
@@ -172,23 +198,23 @@ function DashboardRoute(): ReactElement {
                   label: meta.label,
                   now,
                   change: now - before,
-                  verdict: verdictOf(now).label,
+                  verdict: verdictOf(now, t).label,
                 },
               ]
         })
   const metricTable = useDataTable({
     id: 'dashboard-metrics',
-    label: 'Metrics',
+    label: t`Metrics`,
     columns: [
-      m.entity('label', { header: 'Metric', sortable: false }),
-      m.meter('now', { header: 'Score', max: 100, sortable: false }),
+      m.entity('label', { header: t`Metric`, sortable: false }),
+      m.meter('now', { header: t`Score`, max: 100, sortable: false }),
       m.delta('change', {
-        header: 'In 3 months',
+        header: t`In 3 months`,
         polarity: 'up-bad',
-        unit: 'pts',
+        unit: t`pts`,
         sortable: false,
       }),
-      m.text('verdict', { header: 'Reading', sortable: false }),
+      m.text('verdict', { header: t`Reading`, sortable: false }),
     ],
     data: metricRows,
     phase: query,
@@ -204,7 +230,11 @@ function DashboardRoute(): ReactElement {
     last === undefined || yearAgo === undefined
       ? undefined
       : ((last.price - yearAgo.price) / yearAgo.price) * 100
-  const status = last?.score == null ? undefined : verdictOf(last.score)
+  const status = last?.score == null ? undefined : verdictOf(last.score, t)
+  const reading = (score: number, phrase: string): string => {
+    const rounded = Math.round(score)
+    return t`CBBI ${rounded}, ${phrase}`
+  }
   const figure: ChartFigure | undefined =
     last === undefined
       ? undefined
@@ -216,14 +246,14 @@ function DashboardRoute(): ReactElement {
               : {
                   value: `${f.number(yearChange, { digits: 0, signed: true })}%`,
                   polarity: 'up-good',
-                  label: 'in a year',
+                  label: t`in a year`,
                 },
           status:
             status === undefined || last.score == null
               ? undefined
               : {
                   tone: status.tone,
-                  label: `CBBI ${Math.round(last.score)}, ${status.label.toLowerCase()}`,
+                  label: reading(last.score, status.phrase),
                 },
         }
 
@@ -231,7 +261,7 @@ function DashboardRoute(): ReactElement {
     {
       mark: 'line',
       key: 'score',
-      label: 'Confidence',
+      label: t`Confidence`,
       color: SCORE,
       y: (d) => d.score,
       weight: 'quiet',
@@ -241,7 +271,7 @@ function DashboardRoute(): ReactElement {
     {
       mark: 'line',
       key: 'price',
-      label: 'Price',
+      label: t`Price`,
       color: PRICE,
       y: (d) => d.price,
       axis: 'right',
@@ -251,29 +281,30 @@ function DashboardRoute(): ReactElement {
       colorBy: {
         value: (d) => d.score,
         domain: [0, 100],
-        label: 'Confidence',
+        label: t`Confidence`,
         format: (v) => f.number(v, { digits: 0 }),
       },
-      status: (_, d) => (d.score === null ? undefined : verdictOf(d.score)),
+      status: (_, d) => (d.score === null ? undefined : verdictOf(d.score, t)),
     },
   ]
+  const halvings = HALVINGS.map((h) => ({ at: h.at, label: t(h.label), note: t(h.note) }))
 
   return (
     <Page area="dashboard">
       <PageBar
-        tabs={{ state: page.field.metricsView, label: 'Metrics view' }}
+        tabs={{ state: page.field.metricsView, label: t`Metrics view` }}
         controls={filterSlot([
-          spec(page.field.metrics, 'Metrics'),
-          spec(page.field.diminishing, 'Diminishing returns'),
+          spec(page.field.metrics, t`Metrics`),
+          spec(page.field.diminishing, t`Diminishing returns`),
         ])}
       />
       <div className="grid h-120 shrink-0 grid-rows-1">
         <ChartCard
           phase={query}
           empty={noData}
-          title="Bitcoin price against the CBBI"
-          subtitle="daily since 2011, log scale, colored by the confidence"
-          info="The CBBI averages the selected on-chain metrics into one 0 to 100 reading: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
+          title={t`Bitcoin price against the CBBI`}
+          subtitle={t`daily since 2011, log scale, colored by the confidence`}
+          info={t`The CBBI averages the selected on-chain metrics into one 0 to 100 reading: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot.`}
           figure={figure}
           height="fill"
           panes={[
@@ -282,14 +313,14 @@ function DashboardRoute(): ReactElement {
               chart: () =>
                 view === undefined || view.data.length === 0 ? null : (
                   <CartesianChart
-                    label="Bitcoin price on a log scale with the CBBI confidence"
+                    label={t`Bitcoin price on a log scale with the CBBI confidence`}
                     data={view.data}
                     x={{ value: (d) => d.t, domain: view.domain }}
-                    y={{ domain: [0, 100], title: 'CBBI' }}
-                    y2={{ scale: 'log', title: 'USD', format: usd }}
+                    y={{ domain: [0, 100], title: INDEX_CBBI }}
+                    y2={{ scale: 'log', title: CURRENCY_USD, format: usd }}
                     series={priceSeries}
                     zones={ZONES}
-                    events={HALVINGS}
+                    events={halvings}
                     tooltip={{ change: 'start' }}
                     focus={focus}
                     height="fill"
@@ -300,7 +331,7 @@ function DashboardRoute(): ReactElement {
               chart: () =>
                 days === undefined || days.length === 0 ? null : (
                   <RangeNavigator
-                    label="Price history window"
+                    label={t`Price history window`}
                     data={days}
                     x={(d) => d.t}
                     y={(d) => d.price}
@@ -318,8 +349,8 @@ function DashboardRoute(): ReactElement {
       <DataPanel
         phase={query}
         empty={noReadings}
-        title="Cycle returns"
-        subtitle="lowest close before a halving to the highest after it"
+        title={t`Cycle returns`}
+        subtitle={t`lowest close before a halving to the highest after it`}
         bodySize={{ rows: HALVINGS.length + 1 }}
         body={() => (
           <DataTable
@@ -333,8 +364,8 @@ function DashboardRoute(): ReactElement {
         <DataPanel
           phase={query}
           empty={noReadings}
-          title="Where each metric stands"
-          subtitle="score now and its change since three months ago"
+          title={t`Where each metric stands`}
+          subtitle={t`score now and its change since three months ago`}
           bodySize={{ rows: selected.length + 1 }}
           body={() => <DataTable table={metricTable} height="fill" />}
         />
@@ -342,36 +373,37 @@ function DashboardRoute(): ReactElement {
         <CardGrid min="narrow">
           {selected.map((key) => {
             const meta = METRICS.find((x) => x.key === key)
-            const label = meta?.label ?? key
+            const title = meta?.label ?? key
             const now = last?.metrics[key]
             const before = days?.at(-31)?.metrics[key]
             const delta: Delta | undefined =
               now == null || before == null
                 ? undefined
                 : {
-                    value: `${signed(now - before)} pts`,
+                    value: `${signed(now - before)} ${t`pts`}`,
                     polarity: 'up-bad',
-                    label: 'in 3 months',
+                    label: t`in 3 months`,
                   }
+            const about = meta === undefined ? '' : t(meta.about)
             return (
               <ChartCard
                 key={key}
                 phase={query}
                 empty={noReadings}
-                title={label}
-                subtitle="0 is a bottom, 100 a top"
-                info={`${meta?.about ?? ''} Scored 0 to 100: higher is nearer a top.`}
+                title={title}
+                subtitle={t`0 is a bottom, 100 a top`}
+                info={t`${about} Scored 0 to 100: higher is nearer a top.`}
                 height="short"
                 figure={{
                   value: now == null ? null : Math.round(now),
-                  unit: 'of 100',
+                  unit: t`of 100`,
                   delta,
-                  status: now == null ? undefined : verdictOf(now),
+                  status: now == null ? undefined : verdictOf(now, t),
                 }}
                 chart={(box) =>
                   view === undefined ? null : (
                     <Lines
-                      label={`${label} score`}
+                      label={t`${title} score`}
                       data={view.data}
                       x={{ value: (d) => d.t, domain: view.domain, ticks: [] }}
                       y={{ domain: [0, 100] }}
@@ -379,14 +411,17 @@ function DashboardRoute(): ReactElement {
                         {
                           mark: 'line',
                           key,
-                          label,
+                          label: title,
                           color: SCORE,
                           y: (d) => d.metrics[key],
                           weight: 'quiet',
                           area: 'fade',
                           legend: false,
-                          format: (v) => `${f.number(v, { digits: 0 })} of 100`,
-                          status: (v) => verdictOf(v),
+                          format: (v) => {
+                            const score = f.number(v, { digits: 0 })
+                            return t`${score} of 100`
+                          },
+                          status: (v) => verdictOf(v, t),
                         },
                       ]}
                       zones={ZONES}
@@ -406,7 +441,7 @@ function DashboardRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/dashboard')({
-  staticData: { title: 'Dashboard' },
+  staticData: { title: label(msg`Dashboard`) },
   validateSearch: page.validateSearch,
   search: { middlewares: page.middlewares },
   component: DashboardRoute,

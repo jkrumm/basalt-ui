@@ -7,6 +7,7 @@
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "src/scenarios/mdx-module.d.ts",
+    "src/po.d.ts",
     "scripts/**/*.ts"
   ],
   "exclude": []

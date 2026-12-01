@@ -5,6 +5,9 @@
  * all; `down` has the model unavailable for the whole week.
  */
 
+import { msg } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
+
 export const MODELS = ['atlasLarge', 'atlasFast', 'novaCode', 'lumenEmbed', 'lumenLite'] as const
 export type Model = (typeof MODELS)[number]
 
@@ -19,11 +22,11 @@ export const MODEL_NAMES: Readonly<Record<Model, string>> = {
 export const KINDS = ['chat', 'code', 'embedding', 'summary'] as const
 export type Kind = (typeof KINDS)[number]
 
-export const KIND_NAMES: Readonly<Record<Kind, string>> = {
-  chat: 'Chat',
-  code: 'Code',
-  embedding: 'Embedding',
-  summary: 'Summary',
+export const KIND_NAMES: Readonly<Record<Kind, MessageDescriptor>> = {
+  chat: msg`Chat`,
+  code: msg`Code`,
+  embedding: msg`Embedding`,
+  summary: msg`Summary`,
 }
 
 /** The model each kind is tried on first. */

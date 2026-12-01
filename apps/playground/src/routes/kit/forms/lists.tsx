@@ -1,4 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { i18n } from '@lingui/core'
+import { msg, plural } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { FormField } from 'basalt-ui/controls'
 import { Page, Section } from 'basalt-ui/page'
 import { Combobox } from 'basalt-ui/ui/combobox'
@@ -6,64 +9,68 @@ import type { ListItems, ListLoader } from 'basalt-ui/ui/combobox'
 import { Select } from 'basalt-ui/ui/select'
 import { VirtualList } from 'basalt-ui/ui/virtual-list'
 import type { ReactElement } from 'react'
+import { label } from '../../../demo/i18n'
+import { LIST_RECORDS } from '../../../demo/untranslated'
 import { useSpecimen } from './-specimen'
 
-const REGIONS: ListItems = [
+type Translate = ReturnType<typeof useLingui>['t']
+
+const regions = (t: Translate): ListItems => [
   {
-    label: 'Europe',
+    label: t(msg`Europe`),
     options: [
-      { value: 'fra', label: 'Frankfurt', hint: 'eu-central-1' },
-      { value: 'dub', label: 'Dublin', hint: 'eu-west-1' },
-      { value: 'sto', label: 'Stockholm', hint: 'eu-north-1' },
+      { value: 'fra', label: LIST_RECORDS.frankfurt, hint: 'eu-central-1' },
+      { value: 'dub', label: LIST_RECORDS.dublin, hint: 'eu-west-1' },
+      { value: 'sto', label: LIST_RECORDS.stockholm, hint: 'eu-north-1' },
     ],
   },
   {
-    label: 'Americas',
+    label: t(msg`Americas`),
     options: [
-      { value: 'iad', label: 'Virginia', hint: 'us-east-1' },
-      { value: 'pdx', label: 'Oregon', hint: 'us-west-2' },
+      { value: 'iad', label: LIST_RECORDS.virginia, hint: 'us-east-1' },
+      { value: 'pdx', label: LIST_RECORDS.oregon, hint: 'us-west-2' },
       {
         value: 'gru',
-        label: 'São Paulo',
-        description: 'Not on your plan',
+        label: LIST_RECORDS.saoPaulo,
+        description: t(msg`Not on your plan`),
         hint: 'sa-east-1',
         disabled: true,
       },
     ],
   },
   {
-    label: 'Asia Pacific',
+    label: t(msg`Asia Pacific`),
     options: [
-      { value: 'nrt', label: 'Tokyo', hint: 'ap-northeast-1' },
-      { value: 'sin', label: 'Singapore', hint: 'ap-southeast-1' },
-      { value: 'syd', label: 'Sydney', hint: 'ap-southeast-2' },
+      { value: 'nrt', label: LIST_RECORDS.tokyo, hint: 'ap-northeast-1' },
+      { value: 'sin', label: LIST_RECORDS.singapore, hint: 'ap-southeast-1' },
+      { value: 'syd', label: LIST_RECORDS.sydney, hint: 'ap-southeast-2' },
     ],
   },
 ]
 
-const person = (value: string, label: string, description: string) => ({
+const person = (value: string, name: string, description: string) => ({
   value,
-  label,
+  label: name,
   description,
-  avatar: { name: label },
+  avatar: { name },
 })
 
-const OWNERS: ListItems = [
+const owners = (t: Translate): ListItems => [
   {
-    label: 'Agents',
+    label: t(msg`Agents`),
     options: [
-      person('planner', 'Planner', 'Breaks a goal into steps'),
-      person('reviewer', 'Reviewer', 'Reads a change before it ships'),
-      person('writer', 'Writer', 'Drafts release notes'),
+      person('planner', LIST_RECORDS.planner, t(msg`Breaks a goal into steps`)),
+      person('reviewer', LIST_RECORDS.reviewer, t(msg`Reads a change before it ships`)),
+      person('writer', LIST_RECORDS.writer, t(msg`Drafts release notes`)),
     ],
   },
   {
-    label: 'People',
+    label: t(msg`People`),
     options: [
-      person('ada', 'Ada Byrne', 'Platform lead'),
-      person('jonas', 'Jonas Eck', 'Site reliability'),
-      person('mira', 'Mira Holt', 'Finance'),
-      person('sam', 'Sam Ortiz', 'Support'),
+      person('ada', LIST_RECORDS.ada, t(msg`Platform lead`)),
+      person('jonas', LIST_RECORDS.jonas, t(msg`Site reliability`)),
+      person('mira', LIST_RECORDS.mira, t(msg`Finance`)),
+      person('sam', LIST_RECORDS.sam, t(msg`Support`)),
     ],
   },
 ]
@@ -83,6 +90,9 @@ const REPOS = [
   'warehouse-sync',
 ]
 
+/** A repository's open issue count, in the language the page reads when the answer arrives. */
+const issueCount = (count: number) => msg`${plural(count, { one: '# issue', other: '# issues' })}`
+
 /** A server search stand-in: answers after a short wait and stops when the next query aborts it. */
 const searchRepos: ListLoader = (query, { signal }) =>
   new Promise((resolve, reject) => {
@@ -92,7 +102,7 @@ const searchRepos: ListLoader = (query, { signal }) =>
         REPOS.filter((name) => name.includes(needle)).map((name) => ({
           value: name,
           label: name,
-          hint: `${(name.length * 7) % 40} issues`,
+          hint: i18n._(issueCount((name.length * 7) % 40)),
         })),
       )
     }, 150)
@@ -105,17 +115,22 @@ const searchRepos: ListLoader = (query, { signal }) =>
 const KINDS = ['Bearing', 'Bolt', 'Bracket', 'Gasket', 'Hinge', 'Spring', 'Valve', 'Washer']
 
 /** Ten thousand parts: the list mounts the rows in view through `VirtualList`. */
-const PARTS = Array.from({ length: 10_000 }, (_, i) => ({
-  value: `P-${String(i + 1).padStart(5, '0')}`,
-  label: `P-${String(i + 1).padStart(5, '0')} · ${KINDS[i % KINDS.length] ?? 'Part'}`,
-  hint: `${(i * 37) % 500} in stock`,
-}))
+const partItems = (t: Translate) =>
+  Array.from({ length: 10_000 }, (_, i) => {
+    const stock = (i * 37) % 500
+    return {
+      value: `P-${String(i + 1).padStart(5, '0')}`,
+      label: `P-${String(i + 1).padStart(5, '0')} · ${KINDS[i % KINDS.length] ?? 'Part'}`,
+      hint: t(msg`${stock} in stock`),
+    }
+  })
 
 /** Which list the page opens: `?open=region`, `owner`, `repository` or `part` (one at a time for a shot). */
 type OpenList = 'region' | 'owner' | 'repository' | 'part'
 const OPEN_LISTS: readonly OpenList[] = ['region', 'owner', 'repository', 'part']
 
 function Lists({ open }: { open: OpenList | undefined }): ReactElement {
+  const { t } = useLingui()
   const region = useSpecimen<string | null>('fra')
   const owner = useSpecimen<string | null>('ada')
   const repo = useSpecimen<string | null>(null)
@@ -123,64 +138,64 @@ function Lists({ open }: { open: OpenList | undefined }): ReactElement {
   return (
     <div className="grid max-w-5xl gap-6 @regular:grid-cols-2">
       <FormField
-        label="Region"
-        description="Select with groups, a hint per option and a search field."
+        label={t`Region`}
+        description={t`Select with groups, a hint per option and a search field.`}
         field={region}
       >
         {(bind) => (
           <Select
             {...bind}
-            aria-label="Region"
-            options={REGIONS}
+            aria-label={t`Region`}
+            options={regions(t)}
             searchable
-            placeholder="Choose a region"
+            placeholder={t`Choose a region`}
             defaultOpen={open === 'region'}
           />
         )}
       </FormField>
       <FormField
-        label="Owner"
-        description="Grouped faces; a name that is not listed can be added."
+        label={t`Owner`}
+        description={t`Grouped faces; a name that is not listed can be added.`}
         field={owner}
       >
         {(bind) => (
           <Combobox
             {...bind}
-            aria-label="Owner"
-            options={OWNERS}
-            placeholder="Search people and agents"
+            aria-label={t`Owner`}
+            options={owners(t)}
+            placeholder={t`Search people and agents`}
             onCreate={(text) => text.trim().toLowerCase()}
             defaultOpen={open === 'owner'}
           />
         )}
       </FormField>
       <FormField
-        label="Repository"
-        description="Loaded per query; a slow answer never replaces a newer one."
+        label={t`Repository`}
+        description={t`Loaded per query; a slow answer never replaces a newer one.`}
         field={repo}
       >
         {(bind) => (
           <Combobox
             {...bind}
-            aria-label="Repository"
+            aria-label={t`Repository`}
             options={searchRepos}
-            placeholder="Search repositories"
+            placeholder={t`Search repositories`}
             defaultOpen={open === 'repository'}
           />
         )}
       </FormField>
       <FormField
-        label="Part"
-        description="Ten thousand options; only the rows in view mount."
+        label={t`Part`}
+        description={t`Ten thousand options; only the rows in view mount.`}
         field={part}
       >
         {(bind) => (
           <Combobox
             {...bind}
-            aria-label="Part"
-            options={PARTS}
+            aria-label={t`Part`}
+            options={partItems(t)}
             virtual={VirtualList}
-            placeholder="Search parts"
+            placeholder={t`Search parts`}
             defaultOpen={open === 'part'}
           />
         )}
@@ -190,7 +205,7 @@ function Lists({ open }: { open: OpenList | undefined }): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/forms/lists')({
-  staticData: { title: 'Option lists' },
+  staticData: { title: label(msg`Option lists`) },
   validateSearch: (raw: Record<string, unknown>): { open?: OpenList } => {
     const open = OPEN_LISTS.find((id) => id === raw['open'])
     return open === undefined ? {} : { open }
@@ -204,12 +219,13 @@ export const Route = createFileRoute('/kit/forms/lists')({
  * palette, which draws the same row at its larger size with the commands grouped.
  */
 function ListsRoute(): ReactElement {
+  const { t } = useLingui()
   const { open } = Route.useSearch()
   return (
     <Page area="kit-forms-lists">
       <Section
-        title="Option lists"
-        summary="One option row in Select, Combobox and the palette: groups, faces, a loader and ten thousand rows."
+        title={t`Option lists`}
+        summary={t`One option row in Select, Combobox and the palette: groups, faces, a loader and ten thousand rows.`}
       >
         <Lists open={open} />
       </Section>

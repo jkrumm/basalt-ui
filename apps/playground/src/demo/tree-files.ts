@@ -2,7 +2,12 @@
  * The file tree of the Tree kit page: a generated monorepo of about 10,000 nodes with git-like
  * statuses, and the immutable edits the page applies (rename, create, duplicate, remove, move).
  */
+import { msg, plural } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
+import type { useLingui } from '@lingui/react/macro'
 import type { TreeBadge, TreeMove } from 'basalt-ui/ui/tree'
+
+type Translate = ReturnType<typeof useLingui>['t']
 
 export type FileStatus = 'modified' | 'added' | 'untracked' | 'deleted'
 
@@ -94,12 +99,12 @@ export const countNodes = (nodes: readonly FileNode[]): number =>
   nodes.reduce((sum, node) => sum + 1 + countNodes(node.children ?? []), 0)
 
 const LETTER: Readonly<
-  Record<FileStatus, { label: string; tone: 'warn' | 'good' | 'info' | 'bad' }>
+  Record<FileStatus, { label: MessageDescriptor; tone: 'warn' | 'good' | 'info' | 'bad' }>
 > = {
-  modified: { label: 'Modified', tone: 'warn' },
-  added: { label: 'Added', tone: 'good' },
-  untracked: { label: 'Untracked', tone: 'info' },
-  deleted: { label: 'Deleted', tone: 'bad' },
+  modified: { label: msg`Modified`, tone: 'warn' },
+  added: { label: msg`Added`, tone: 'good' },
+  untracked: { label: msg`Untracked`, tone: 'info' },
+  deleted: { label: msg`Deleted`, tone: 'bad' },
 }
 
 /** Changed files below each folder, counted once per edit of the tree. */
@@ -119,11 +124,18 @@ export function changeCounts(nodes: readonly FileNode[]): ReadonlyMap<string, nu
 export function badgeOf(
   node: FileNode,
   counts: ReadonlyMap<string, number>,
+  t: Translate,
 ): TreeBadge | undefined {
-  if (node.status !== undefined) return LETTER[node.status]
+  if (node.status !== undefined) {
+    const { label, tone } = LETTER[node.status]
+    return { label: t(label), tone }
+  }
   const count = counts.get(node.id)
   if (count === undefined) return undefined
-  return { count, label: count === 1 ? '1 changed file' : `${count} changed files` }
+  return {
+    count,
+    label: t(msg`${plural(count, { one: '# changed file', other: '# changed files' })}`),
+  }
 }
 
 const mapTree = (nodes: readonly FileNode[], fn: (node: FileNode) => FileNode | null): FileNode[] =>

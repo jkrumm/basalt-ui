@@ -3,6 +3,7 @@ export type Bar = { id: string; row: string; label: string; from: number; to: nu
 export const LEGEND = [
   {
     key: 'deploy',
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
     label: 'Deploy window',
     color: { light: 'var(--basalt-info)', dark: 'var(--basalt-info)' },
   },
@@ -18,11 +19,14 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h)
 export function Timeline({ bars, now }: { bars: Bar[]; now: number }) {
   return (
     <DataPanel
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Deploys"
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       subtitle="Today, UTC"
       legend={LEGEND}
       bodySize={{ height: (bars.length + 1) * 40 - 8 }} // the hour row plus one row per bar: 32 px rows, 8 px apart
       body={() => (
+        // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
         <ScrollArea aria-label="Deploys by hour" orientation="horizontal">
           <div
             className="grid min-w-6xl auto-rows-8 grid-cols-[auto_repeat(24,minmax(0,1fr))] gap-y-2 px-(--basalt-card-edge)"

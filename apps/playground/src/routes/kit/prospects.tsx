@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import { msg, plural } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { createFileRoute } from '@tanstack/react-router'
 import { DataPanel, frameTabs, frameTiles } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard } from 'basalt-ui/charts'
@@ -8,6 +11,8 @@ import { col, DataTable, tableCodec, useDataTable } from 'basalt-ui/table'
 import { SwatchPicker } from 'basalt-ui/ui/swatch-picker'
 import type { SwatchToken } from 'basalt-ui/ui/swatch-picker'
 import type { ReactElement } from 'react'
+import { label } from '../../demo/i18n'
+import { lazyWords, textWords } from '../../demo/kit-photos'
 import { createFormat, useControl } from 'basalt-ui'
 
 /**
@@ -81,12 +86,18 @@ const PROSPECTS: readonly Prospect[] = SOURCE.map(
 )
 
 const INDUSTRY_LABELS = {
-  saas: 'SaaS',
-  fintech: 'Fintech',
-  health: 'Health',
-  retail: 'Retail',
-  logistics: 'Logistics',
-} as const
+  saas: msg`SaaS`,
+  fintech: msg`Fintech`,
+  health: msg`Health`,
+  retail: msg`Retail`,
+  logistics: msg`Logistics`,
+}
+
+const INTENT_LABELS = {
+  high: msg`High`,
+  medium: msg`Medium`,
+  low: msg`Low`,
+}
 
 const WINDOW_DAYS = { '7d': 7, '30d': 30, '90d': 90 } as const
 
@@ -94,20 +105,30 @@ const NUMBERS = createFormat()
 
 const p = col<Prospect>()
 
-const COLUMNS = [
+const columnsOf = (words?: {
+  intent: Readonly<Record<Intent, string>>
+  unassignedWord: string
+}) => [
   p.entity('company', {
-    header: 'Company',
-    sub: (row) => `${NUMBERS.number(row.size)} people`,
+    header: label(msg`Company`),
+    sub: (row) => {
+      const people = NUMBERS.number(row.size)
+      return i18n._(msg`${people} people`)
+    },
   }),
-  p.text('industry', { header: 'Industry', priority: 2 }),
+  p.text('industry', { header: label(msg`Industry`), priority: 2 }),
   p.status('intent', {
-    header: 'Intent',
+    header: label(msg`Intent`),
     options: ['high', 'medium', 'low'],
-    labels: { high: 'High', medium: 'Medium', low: 'Low' },
+    ...(words && { labels: words.intent }),
     tone: (value) => (value === 'high' ? 'good' : value === 'medium' ? 'warn' : 'bad'),
   }),
-  p.text('owner', { header: 'Owner', priority: 2 }),
-  p.number('size', { header: 'Size', priority: 3 }),
+  p.text('owner', {
+    header: label(msg`Owner`),
+    priority: 2,
+    ...(words && { labels: { Unassigned: words.unassignedWord } }),
+  }),
+  p.number('size', { header: label(msg`Size`), priority: 3 }),
 ]
 
 const store = defineControls({
@@ -116,30 +137,34 @@ const store = defineControls({
   fields: {
     intent: field
       .enum(['any', 'high', 'medium', 'low'], 'any')
-      .labels({ any: 'Any intent', high: 'High', medium: 'Medium', low: 'Low' }),
-    owner: field
-      .enum(['all', 'mine', 'unassigned'], 'all')
-      .labels({ all: 'All', mine: 'Mine', unassigned: 'Unassigned' }),
+      .labels({ any: label(msg`Any intent`), ...lazyWords(INTENT_LABELS) }),
+    owner: field.enum(['all', 'mine', 'unassigned'], 'all').labels({
+      all: label(msg`All`),
+      mine: label(msg`Mine`),
+      unassigned: label(msg`Unassigned`),
+    }),
     day: field.string(''),
-    table: field.composite(tableCodec(p.codec(COLUMNS, { defaults: { pageSize: 10 } }))),
+    table: field.composite(tableCodec(p.codec(columnsOf(), { defaults: { pageSize: 10 } }))),
   },
   widgets: {
     prospects: {
       q: field.string(''),
       industry: field
         .enum(['any', 'saas', 'fintech', 'health', 'retail', 'logistics'], 'any')
-        .labels({ any: 'Any industry', ...INDUSTRY_LABELS }),
+        .labels({ any: label(msg`Any industry`), ...lazyWords(INDUSTRY_LABELS) }),
     },
     reach: {
       window: field
         .range({ presets: ['7d', '30d', '90d'], fallback: '90d' })
-        .labels({ '7d': '7D', '30d': '30D', '90d': '90D' }),
+        .labels({ '7d': label(msg`7D`), '30d': label(msg`30D`), '90d': label(msg`90D`) }),
     },
     visits: {
       day: field.string(''),
-      tone: field
-        .enum(['chart-1', 'chart-2', 'chart-3'], 'chart-1')
-        .labels({ 'chart-1': 'Blue', 'chart-2': 'Orange', 'chart-3': 'Teal' }),
+      tone: field.enum(['chart-1', 'chart-2', 'chart-3'], 'chart-1').labels({
+        'chart-1': label(msg`Blue`),
+        'chart-2': label(msg`Orange`),
+        'chart-3': label(msg`Teal`),
+      }),
     },
   },
 })
@@ -174,6 +199,7 @@ function keep(filters: Filters, skip?: 'intent' | 'owner'): Prospect[] {
 }
 
 function ProspectsPanel(): ReactElement {
+  const { t } = useLingui()
   const [q] = useControl(store.widget.prospects.q)
   const [industry] = useControl(store.widget.prospects.industry)
   const [span] = useControl(store.widget.reach.window)
@@ -195,10 +221,19 @@ function ProspectsPanel(): ReactElement {
   const intentRows = keep(filters, 'intent')
   const unassigned = (level: Intent): number =>
     intentRows.filter((row) => row.intent === level && row.group === 'unassigned').length
+  const note = (level: Intent): string => {
+    const count = unassigned(level)
+    return t(msg`${count} unassigned`)
+  }
+  const total = PROSPECTS.length
+  const shown = rows.length
   const table = useDataTable({
     id: 'kit-prospects-companies',
-    label: 'Prospects',
-    columns: COLUMNS,
+    label: t`Prospects`,
+    columns: columnsOf({
+      intent: textWords(INTENT_LABELS),
+      unassignedWord: i18n._(msg`Unassigned`),
+    }),
     data: rows,
     getRowId: (row) => row.id,
     mode: { kind: 'client' },
@@ -208,39 +243,42 @@ function ProspectsPanel(): ReactElement {
   })
   return (
     <DataPanel
-      title="Prospects"
-      subtitle={[`${PROSPECTS.length} companies`, `${rows.length} in view`]}
-      controls={filterSlot([spec(store.widget.reach.window, 'Window', { as: 'segmented' })])}
+      title={t`Prospects`}
+      subtitle={[
+        t(msg`${plural(total, { one: '# company', other: '# companies' })}`),
+        t(msg`${shown} in view`),
+      ]}
+      controls={filterSlot([spec(store.widget.reach.window, t`Window`, { as: 'segmented' })])}
       tiles={frameTiles(
-        spec(store.field.intent, 'Intent', {
+        spec(store.field.intent, t`Intent`, {
           options: [
-            { value: 'high', label: 'High' },
-            { value: 'medium', label: 'Medium' },
-            { value: 'low', label: 'Low' },
+            { value: 'high', label: t(INTENT_LABELS.high) },
+            { value: 'medium', label: t(INTENT_LABELS.medium) },
+            { value: 'low', label: t(INTENT_LABELS.low) },
           ],
           facets: facetCounts(intentRows, (row) => row.intent),
         }),
         {
           tones: { high: 'good', medium: 'warn', low: 'bad' },
           notes: {
-            high: `${unassigned('high')} unassigned`,
-            medium: `${unassigned('medium')} unassigned`,
-            low: `${unassigned('low')} unassigned`,
+            high: note('high'),
+            medium: note('medium'),
+            low: note('low'),
           },
         },
       )}
-      tabs={frameTabs(spec(store.field.owner, 'Owner', { facets: ownerFacets }))}
+      tabs={frameTabs(spec(store.field.owner, t`Owner`, { facets: ownerFacets }))}
       toolbar={filterSlot([
-        spec(store.widget.prospects.q, 'Search', { as: 'search' }),
-        spec(store.widget.prospects.industry, 'Industry'),
+        spec(store.widget.prospects.q, t`Search`, { as: 'search' }),
+        spec(store.widget.prospects.industry, t`Industry`),
       ])}
       phase="ready"
-      empty={rows.length === 0 ? { cause: 'No company matches these filters.' } : null}
+      empty={rows.length === 0 ? { cause: t`No company matches these filters.` } : null}
       bodySize={{ rows: 10 }}
       body={() => <DataTable table={table} />}
       footer={{
-        line: [`${rows.length} of ${PROSPECTS.length} companies`, 'last touch in the window'],
-        end: { label: 'Report', value: day === '' ? 'today' : day },
+        line: [t(msg`${shown} of ${total} companies`), t(msg`last touch in the window`)],
+        end: { label: t`Report`, value: day === '' ? t`today` : day },
       }}
     />
   )
@@ -264,23 +302,24 @@ function visitsEnding(day: string): Visit[] {
 }
 
 function VisitsCard(): ReactElement {
+  const { t } = useLingui()
   const [day] = useControl(store.widget.visits.day)
   const [tone] = useControl(store.widget.visits.tone)
   const data = visitsEnding(day)
   const last = data.at(-1)
   return (
     <ChartCard
-      title="Site visits"
+      title={t`Site visits`}
       height="short"
       controls={filterSlot([
-        spec(store.widget.visits.day, 'Day', { as: 'date-stepper' }),
-        spec(store.widget.visits.tone, 'Color', { as: swatch }),
+        spec(store.widget.visits.day, t`Day`, { as: 'date-stepper' }),
+        spec(store.widget.visits.tone, t`Color`, { as: swatch }),
       ])}
       phase="ready"
-      figure={{ value: last?.visits ?? null, unit: 'visits', period: 'on the last day' }}
+      figure={{ value: last?.visits ?? null, unit: 'visits', period: t`on the last day` }}
       chart={(box) => (
         <CartesianChart
-          label="Site visits per day"
+          label={t`Site visits per day`}
           height={box.height}
           data={data}
           x={{ value: (d) => d.at }}
@@ -288,7 +327,7 @@ function VisitsCard(): ReactElement {
             {
               mark: 'line',
               key: 'visits',
-              label: 'Visits',
+              label: t`Visits`,
               color: { light: `var(--basalt-${tone})`, dark: `var(--basalt-${tone})` },
               y: (d) => d.visits,
             },
@@ -300,10 +339,11 @@ function VisitsCard(): ReactElement {
 }
 
 function ProspectsRoute(): ReactElement {
+  const { t } = useLingui()
   return (
     <Page area="kit-prospects">
       <PageBar
-        controls={filterSlot([spec(store.field.day, 'Day', { as: 'date-stepper', unit: 'week' })])}
+        controls={filterSlot([spec(store.field.day, t`Day`, { as: 'date-stepper', unit: 'week' })])}
       />
       <ProspectsPanel />
       <VisitsCard />
@@ -312,7 +352,7 @@ function ProspectsRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/prospects')({
-  staticData: { title: 'Prospects' },
+  staticData: { title: label(msg`Prospects`) },
   validateSearch: store.validateSearch,
   search: { middlewares: store.middlewares },
   component: ProspectsRoute,

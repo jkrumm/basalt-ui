@@ -1,2 +1,4 @@
 .basalt/sources.css
 shots-*/
+# what `lingui compile --strict` writes beside each catalogue; the app loads the `.po` files
+src/locales/**/*.js

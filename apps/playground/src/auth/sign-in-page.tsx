@@ -3,6 +3,8 @@
  * demo's one login. Fields name their autofill token, check on blur and again on submit; the stub's
  * refusal reaches the form through `toSubmitErrors`.
  */
+import { msg } from '@lingui/core/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { useNavigate, Link } from '@tanstack/react-router'
 import { toSubmitErrors } from 'basalt-ui/controls'
 import { useAppForm } from 'basalt-ui/form'
@@ -18,12 +20,17 @@ import { DEMO_LOGIN, requestReset, signIn } from './stub'
 
 type View = { kind: 'sign-in' } | { kind: 'forgot' } | { kind: 'sent'; email: string }
 
-const USERNAME = z.string().min(1, 'Enter your username.')
-const PASSWORD = z.string().min(1, 'Enter your password.')
-const EMAIL = z.email('Enter a full address, like ada@example.com.')
+type Translate = ReturnType<typeof useLingui>['t']
+
+const usernameRule = (t: Translate) => z.string().min(1, t(msg`Enter your username.`))
+const passwordRule = (t: Translate) => z.string().min(1, t(msg`Enter your password.`))
+const emailRule = (t: Translate) => z.email(t(msg`Enter a full address, like ada@example.com.`))
 
 function SignInForm({ onForgot }: { onForgot: () => void }): ReactElement {
+  const { t } = useLingui()
   const navigate = useNavigate()
+  const demoUser = DEMO_LOGIN.username
+  const demoPassword = DEMO_LOGIN.password
   const form = useAppForm({
     defaultValues: { username: '', password: '' },
     validators: { onSubmitAsync: toSubmitErrors(signIn) },
@@ -34,29 +41,31 @@ function SignInForm({ onForgot }: { onForgot: () => void }): ReactElement {
   return (
     <form.AppForm>
       <form.Form className="flex flex-col gap-4">
-        <Alert tone="info" title="Demo account">
-          Sign in with {DEMO_LOGIN.username} and {DEMO_LOGIN.password}.
+        <Alert tone="info" title={t`Demo account`}>
+          <Trans>
+            Sign in with {demoUser} and {demoPassword}.
+          </Trans>
         </Alert>
-        <form.AppField name="username" validators={{ onDynamic: USERNAME }}>
+        <form.AppField name="username" validators={{ onDynamic: usernameRule(t) }}>
           {(f) => (
-            <f.FormField label="Username" required>
+            <f.FormField label={t`Username`} required>
               {(bind) => (
                 <Input {...bind} autoComplete="username" autoCapitalize="none" spellCheck={false} />
               )}
             </f.FormField>
           )}
         </form.AppField>
-        <form.AppField name="password" validators={{ onDynamic: PASSWORD }}>
+        <form.AppField name="password" validators={{ onDynamic: passwordRule(t) }}>
           {(f) => (
-            <f.FormField label="Password" required>
+            <f.FormField label={t`Password`} required>
               {(bind) => <PasswordInput {...bind} autoComplete="current-password" />}
             </f.FormField>
           )}
         </form.AppField>
         <Button variant="ghost" size="sm" className="self-start" onClick={onForgot}>
-          Forgot your password?
+          <Trans>Forgot your password?</Trans>
         </Button>
-        <form.Footer actions={[{ label: 'Sign in', primary: true }]} />
+        <form.Footer actions={[{ label: t`Sign in`, primary: true }]} />
       </form.Form>
     </form.AppForm>
   )
@@ -69,6 +78,7 @@ function ForgotForm({
   onSent: (email: string) => void
   onBack: () => void
 }): ReactElement {
+  const { t } = useLingui()
   const form = useAppForm({
     defaultValues: { email: '' },
     validators: { onSubmitAsync: toSubmitErrors(requestReset) },
@@ -79,11 +89,11 @@ function ForgotForm({
   return (
     <form.AppForm>
       <form.Form className="flex flex-col gap-4">
-        <form.AppField name="email" validators={{ onDynamic: EMAIL }}>
+        <form.AppField name="email" validators={{ onDynamic: emailRule(t) }}>
           {(f) => (
             <f.FormField
-              label="Email"
-              description="We send a link that sets a new password."
+              label={t`Email`}
+              description={t`We send a link that sets a new password.`}
               required
             >
               {(bind) => (
@@ -100,8 +110,8 @@ function ForgotForm({
         </form.AppField>
         <form.Footer
           actions={[
-            { label: 'Back to sign in', onClick: onBack },
-            { label: 'Send reset link', primary: true },
+            { label: t`Back to sign in`, onClick: onBack },
+            { label: t`Send reset link`, primary: true },
           ]}
         />
       </form.Form>
@@ -110,19 +120,21 @@ function ForgotForm({
 }
 
 export function SignInPage(): ReactElement {
+  const { t } = useLingui()
   const [view, setView] = useState<View>({ kind: 'sign-in' })
   const back = (): void => {
     setView({ kind: 'sign-in' })
   }
+  const sentTo = view.kind === 'sent' ? view.email : ''
   return (
     <AuthLayout
-      title={view.kind === 'sign-in' ? 'Sign in' : 'Reset your password'}
+      title={view.kind === 'sign-in' ? t`Sign in` : t`Reset your password`}
       area="sign-in"
       below={
         <>
-          No account?
+          <Trans>No account?</Trans>
           <Button variant="ghost" size="sm" render={<Link to="/register" />}>
-            Register
+            <Trans>Register</Trans>
           </Button>
         </>
       }
@@ -144,11 +156,11 @@ export function SignInPage(): ReactElement {
       )}
       {view.kind === 'sent' && (
         <div className="flex flex-col gap-4">
-          <Alert tone="good" title="Check your inbox">
-            If an account exists for {view.email}, a reset link is on its way.
+          <Alert tone="good" title={t`Check your inbox`}>
+            <Trans>If an account exists for {sentTo}, a reset link is on its way.</Trans>
           </Alert>
           <Button variant="secondary" onClick={back}>
-            Back to sign in
+            <Trans>Back to sign in</Trans>
           </Button>
         </div>
       )}

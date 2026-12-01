@@ -17,11 +17,14 @@ const reply = [
 export function MarkdownRegion() {
   return (
     <ArticleLayout
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
       meta={{ title: 'Markdown and code', description: 'One renderer.', readingTime: 3 }}
       readingProgress
     >
+      {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
       <Callout tone="info" title="Trust">
-        Author text may be `trusted`; text from a model never is.
+        {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
+        {'Author text may be `trusted`; text from a model never is.'}
       </Callout>
       <Markdown contentTrust="untrusted">{reply}</Markdown>
       <CodeBlock lang="bash" code="bun add basalt-ui" />

@@ -58,20 +58,25 @@ export function GridPrice(props: {
     value: mean,
     color: colors.rule,
     dashed: true,
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
     label: 'avg',
     labelAt: 'start-above',
   } as const
   return (
     <ChartCard
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Grid price"
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       subtitle="today, € per kWh"
       figure={{
         value: latest === undefined ? null : f.number(latest, { digits: 2 }),
         unit: '€/kWh',
       }}
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
       footer={[{ label: 'Average', value: `${f.number(mean, { digits: 2 })} €/kWh` }]}
       chart={(box) => (
         <CartesianChart
+          // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
           label="Grid price per hour today, measured to now and forecast after, with the cheap hours"
           data={hours}
           x={{ value: (h) => h.hour, ticks: [0, 6, 12, 18, 24], format: hh }}

@@ -3,6 +3,7 @@
  * list ranks, the runbooks a row list links and the service notes in tabs the reader closes. Each
  * declares real actions; Open, Open in new tab, Copy link and Copy value come from the part.
  */
+import { useLingui } from '@lingui/react/macro'
 import { BarList, RowList } from 'basalt-ui/cards'
 import { ControlHome } from 'basalt-ui/controls'
 import { navTarget } from 'basalt-ui/router'
@@ -30,30 +31,30 @@ const BY_SERVICE: BarListProps['items'] = SERVICES.map((service) => ({
   onClick: () => openSteps(service),
 }))
 
-const RUNBOOKS: RowListProps['items'] = [
-  {
-    label: 'Deploy runbook',
-    detail: 'Ship, watch, roll back',
-    href: navTarget(linkOptions({ to: '/kit/content' })),
-  },
-  {
-    label: 'Incident notes',
-    detail: 'What failed and why',
-    href: navTarget(linkOptions({ to: '/ref/notes' })),
-  },
-]
-
 export function DeployLists(): ReactElement {
+  const { t } = useLingui()
   const [done, setDone] = useState('')
+  const runbooks: RowListProps['items'] = [
+    {
+      label: t`Deploy runbook`,
+      detail: t`Ship, watch, roll back`,
+      href: navTarget(linkOptions({ to: '/kit/content' })),
+    },
+    {
+      label: t`Incident notes`,
+      detail: t`What failed and why`,
+      href: navTarget(linkOptions({ to: '/ref/notes' })),
+    },
+  ]
   return (
     <>
       <BarList
-        title="Deploys by service"
+        title={t`Deploys by service`}
         items={BY_SERVICE}
         actions={[
           {
             id: 'rollback',
-            label: 'Roll back',
+            label: t`Roll back`,
             run: (row) => {
               const deploy = latestOf(row.label)
               if (deploy !== undefined) OVERLAYS.open('deploy:rollback', { deploy })
@@ -62,11 +63,18 @@ export function DeployLists(): ReactElement {
         ]}
       />
       <RowList
-        title="Runbooks"
+        title={t`Runbooks`}
         lines={2}
-        items={RUNBOOKS}
+        items={runbooks}
         actions={[
-          { id: 'review', label: 'Mark reviewed', run: (row) => setDone(`${row.label} reviewed`) },
+          {
+            id: 'review',
+            label: t`Mark reviewed`,
+            run: (row) => {
+              const name = row.label
+              setDone(t`${name} reviewed`)
+            },
+          },
         ]}
       />
       <output className="sr-only">{done}</output>
@@ -76,13 +84,14 @@ export function DeployLists(): ReactElement {
 
 /** The notes of the services the reader opened: tabs, closed one at a time or all but one. */
 export function ServiceNotes(): ReactElement {
+  const { t } = useLingui()
   const [open, setOpen] = useState<readonly string[]>(SERVICES.slice(0, 3))
   const close = (service: string): void => setOpen(open.filter((s) => s !== service))
   return (
     <ControlHome home="side-panel">
       {/* A close starts the strip again on its first open tab, so no closed tab stays picked. */}
       <Tabs key={open.join(' ')} defaultValue={open[0]}>
-        <TabsList aria-label="Service notes">
+        <TabsList aria-label={t`Service notes`}>
           {open.map((service) => (
             <TabsTrigger
               key={service}
@@ -90,7 +99,7 @@ export function ServiceNotes(): ReactElement {
               actions={[
                 {
                   id: 'close',
-                  label: 'Close',
+                  label: t`Close`,
                   enabled: () => open.length > 1,
                   run: () => close(service),
                 },
@@ -101,13 +110,16 @@ export function ServiceNotes(): ReactElement {
             </TabsTrigger>
           ))}
         </TabsList>
-        {open.map((service) => (
-          <TabsContent key={service} value={service}>
-            <p className="m-0 text-sm text-muted-foreground">
-              {DEPLOYS.filter((d) => d.service === service).length} deploys of {service} today.
-            </p>
-          </TabsContent>
-        ))}
+        {open.map((service) => {
+          const count = DEPLOYS.filter((d) => d.service === service).length
+          return (
+            <TabsContent key={service} value={service}>
+              <p className="m-0 text-sm text-muted-foreground">
+                {t`${count} deploys of ${service} today.`}
+              </p>
+            </TabsContent>
+          )
+        })}
       </Tabs>
     </ControlHome>
   )

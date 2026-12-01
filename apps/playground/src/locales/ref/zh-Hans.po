@@ -1,0 +1,1422 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh-Hans\n"
+
+#: src/demo/ref-words.ts
+msgid "Models"
+msgstr "模型"
+
+#: src/demo/ref-words.ts
+msgid "Letter of credit"
+msgstr "信用证"
+
+#: src/routes/ref/flow.tsx
+msgid "If"
+msgstr "如果"
+
+#: src/demo/ref-words.ts
+msgid "To"
+msgstr "收件人"
+
+#: src/demo/ref-words.ts
+msgid "On order"
+msgstr "已订购"
+
+#: src/demo/ref-words.ts
+msgid "Stock report"
+msgstr "库存报表"
+
+#: src/demo/ref-words.ts
+msgid "Order the reorder quantity when stock falls below the part's reorder point."
+msgstr "库存低于零件的补货点时，订购补货数量。"
+
+#: src/demo/ref-words.ts
+msgid "Updated"
+msgstr "已更新"
+
+#: src/demo/ref-words.ts
+msgid "Title, text or supplier"
+msgstr "标题、正文或供应商"
+
+#: src/routes/ref/flow.tsx
+msgid "Notifies"
+msgstr "通知"
+
+#: src/demo/ref-words.ts
+msgid "Type"
+msgstr "类型"
+
+#: src/demo/ref-words.ts
+msgid "Reply to {name}"
+msgstr "回复 {name}"
+
+#: src/demo/ref-words.ts
+msgid "Parts this supplier delivers."
+msgstr "该供应商供应的零件。"
+
+#: src/demo/ref-words.ts
+msgid "Event"
+msgstr "事件"
+
+#: src/demo/ref-words.ts
+msgid "Part times quantity"
+msgstr "零件 × 数量"
+
+#: src/demo/ref-words.ts
+msgid "Enter a domain, like supplier.example."
+msgstr "输入域名，例如 supplier.example。"
+
+#: src/demo/ref-words.ts
+#: src/routes/ref/notes.tsx
+msgid "Notes"
+msgstr "备注"
+
+#: src/demo/ref-words.ts
+msgid "Orders"
+msgstr "订单"
+
+#: src/demo/ref-visit.tsx
+msgid "Dock"
+msgstr "收货口"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Quality issue"
+msgstr "质量问题"
+
+#: src/demo/ref-visit.tsx
+msgid "People"
+msgstr "人员"
+
+#: src/demo/ref-visit.tsx
+#: src/routes/ref/flow.tsx
+msgid "When"
+msgstr "时间"
+
+#: src/demo/ref-assistant.ts
+msgid "Whole order histories"
+msgstr "完整订单历史"
+
+#: src/demo/ref-words.ts
+msgid "Per event, the channels that reach the buyer who owns the part."
+msgstr "按事件列出通知采购员的渠道，采购员即零件的负责人。"
+
+#: src/demo/ref-words.ts
+msgid "On time, 12 months"
+msgstr "近 12 个月准时率"
+
+#: src/demo/ref-words.ts
+msgid "Mark read"
+msgstr "标为已读"
+
+#: src/demo/ref-words.ts
+msgid "Stock value"
+msgstr "库存价值"
+
+#: src/demo/ref-words.ts
+msgid "{shown} of {total} by stock value"
+msgstr "按库存价值排序，显示 {shown} / {total}"
+
+#: src/demo/ref-words.ts
+msgid "Star"
+msgstr "星标"
+
+#: src/demo/ref-words.ts
+msgid "Note types"
+msgstr "备注类型"
+
+#: src/demo/ref-assistant.ts
+msgid "Quick answers, short context"
+msgstr "快速回答，上下文较少"
+
+#: src/demo/ref-assistant.ts
+msgid "Deep"
+msgstr "深度"
+
+#: src/demo/ref-words.ts
+msgid "Placed and not yet received in full"
+msgstr "已下单但尚未全部到货"
+
+#: src/demo/ref-words.ts
+msgid "vs the 7 days before"
+msgstr "对比前 7 天"
+
+#: src/routes/ref/flow.tsx
+msgid "Accounting app not connected"
+msgstr "未连接财务应用"
+
+#: src/routes/ref/flow.tsx
+msgid "Mara Okafor for bearings and seals"
+msgstr "Mara Okafor，负责轴承和密封件"
+
+#: src/demo/ref-words.ts
+msgid "Payment terms"
+msgstr "付款条件"
+
+#: src/demo/ref-words.ts
+msgid "Catalogue"
+msgstr "目录"
+
+#: src/demo/ref-words.ts
+msgid "Mark as unread"
+msgstr "标为未读"
+
+#: src/demo/ref-words.ts
+msgid "Usage kept on top of the lead time."
+msgstr "备货量覆盖交货周期内的用量。"
+
+#: src/demo/ref-words.ts
+msgid "Overview"
+msgstr "概览"
+
+#: src/demo/ref-words.ts
+msgid "Customized"
+msgstr "自定义"
+
+#: src/demo/ref-words.ts
+msgid "{lines, plural, one {# line} other {# lines}}, due {due}"
+msgstr "{lines, plural, other {# 行}}，到期 {due}"
+
+#: src/demo/ref-words.ts
+msgid "{name} wrote on {date}"
+msgstr "{name} 于 {date} 写道"
+
+#: src/routes/ref/part.$id.tsx
+msgid "No part has the id {id}."
+msgstr "没有 ID 为 {id} 的零件。"
+
+#: src/routes/ref/flow.tsx
+msgid "PDF attached"
+msgstr "已附 PDF"
+
+#: src/demo/ref-words.ts
+msgid "{below} of {all, plural, one {# part} other {# parts}} below their reorder point"
+msgstr "{all, plural, other {# 个零件}}中有 {below} 个低于补货点"
+
+#: src/demo/ref-words.ts
+msgid "The draft is kept on this device."
+msgstr "草稿保存在此设备上。"
+
+#: src/demo/ref-words.ts
+msgid "Name"
+msgstr "名称"
+
+#: src/demo/ref-words.ts
+msgid "Total"
+msgstr "合计"
+
+#: src/demo/ref-words.ts
+msgid "Deliveries in 7 days"
+msgstr "7 天内到货"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Approved"
+msgstr "已批准"
+
+#: src/demo/ref-words.ts
+msgid "Nothing to read."
+msgstr "没有可读内容。"
+
+#: src/demo/ref-words.ts
+msgid "Policy"
+msgstr "策略"
+
+#: src/demo/ref-words.ts
+msgid "Put on hold"
+msgstr "暂停"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+#: src/routes/ref/part.$id.tsx
+msgid "Out"
+msgstr "缺货"
+
+#: src/demo/ref-words.ts
+msgid "Minimum and maximum"
+msgstr "最低与最高库存"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Call"
+msgstr "通话"
+
+#: src/demo/ref-words.ts
+msgid "No note matches the search. Try a supplier or a part number."
+msgstr "没有匹配搜索的备注。请尝试供应商或零件编号。"
+
+#: src/demo/ref-words.ts
+msgid "By category"
+msgstr "按类别"
+
+#: src/demo/ref-words.ts
+msgid "New part opened"
+msgstr "已新建零件"
+
+#: src/demo/ref-words.ts
+msgid "Supplier contacts"
+msgstr "供应商联系人"
+
+#: src/demo/ref-words.ts
+msgid "Search notes"
+msgstr "搜索备注"
+
+#: src/demo/ref-words.ts
+msgid "Inspection hold"
+msgstr "检验暂停"
+
+#: src/routes/ref/schedule.tsx
+msgid "This day"
+msgstr "当天"
+
+#: src/demo/ref-assistant.ts
+msgid "Suppliers"
+msgstr "供应商"
+
+#: src/routes/ref/events.$id.tsx
+msgid "No schedule entry has the id {id}."
+msgstr "没有 ID 为 {id} 的日程条目。"
+
+#: src/demo/ref-words.ts
+msgid "Straight to the line, no inspection."
+msgstr "直送产线，不作检验。"
+
+#: src/demo/ref-words.ts
+msgid "Pick a part on the next step"
+msgstr "在下一步选择零件"
+
+#: src/routes/ref/schedule.tsx
+msgid "Copy summary"
+msgstr "复制摘要"
+
+#: src/demo/ref-words.ts
+msgid "Pick a supplier."
+msgstr "请选择供应商。"
+
+#: src/demo/ref-words.ts
+msgid "Appearance"
+msgstr "外观"
+
+#: src/routes/ref/flow.tsx
+msgid "Tagged Critical or Imported"
+msgstr "标记为关键或已导入"
+
+#: src/demo/ref-words.ts
+msgid "Account"
+msgstr "账户"
+
+#: src/demo/ref-words.ts
+msgid "Round up to the pack size"
+msgstr "向上取整到包装规格"
+
+#: src/demo/ref-words.ts
+msgid "Replenishment"
+msgstr "补货"
+
+#: src/demo/ref-words.ts
+msgid "No part matches this view. Clear its filters or open All rows."
+msgstr "此视图中没有匹配的零件。请清除筛选或打开全部行。"
+
+#: src/routes/ref/flow.tsx
+msgid "Berlin time"
+msgstr "柏林时间"
+
+#: src/demo/ref-words.ts
+msgid "Place order"
+msgstr "下单"
+
+#: src/demo/ref-visit.tsx
+msgid "{day}, {from} to {to}"
+msgstr "{day}，{from} 至 {to}"
+
+#: src/demo/ref-words.ts
+msgid "Archive"
+msgstr "归档"
+
+#: src/routes/ref/flow.tsx
+msgid "Weekdays"
+msgstr "工作日"
+
+#: src/demo/ref-words.ts
+msgid "Set with the part"
+msgstr "随零件设置"
+
+#: src/demo/ref-words.ts
+msgid "Stock"
+msgstr "库存"
+
+#: src/routes/ref/flow.tsx
+msgid "Workflow"
+msgstr "工作流"
+
+#: src/routes/ref/flow.tsx
+msgid "Over €2,000"
+msgstr "超过 €2,000"
+
+#: src/routes/ref/flow.tsx
+msgid "Stock drops under its minimum"
+msgstr "库存低于最低值"
+
+#: src/routes/ref/flow.tsx
+msgid "Show details"
+msgstr "显示详情"
+
+#: src/routes/ref/flow.tsx
+msgid "Supplier is Preferred or Approved"
+msgstr "供应商为优选或已批准"
+
+#: src/demo/ref-words.ts
+msgid "Manual"
+msgstr "手动"
+
+#: src/demo/ref-words.ts
+msgid "Discard"
+msgstr "放弃"
+
+#: src/demo/ref-schedule.ts
+msgid "Supplier call"
+msgstr "供应商通话"
+
+#: src/demo/ref-words.ts
+msgid "Keep the reference under 40 characters."
+msgstr "参考编号请控制在 40 个字符以内。"
+
+#: src/demo/ref-words.ts
+msgid "Lines"
+msgstr "行数"
+
+#: src/demo/ref-words.ts
+msgid "Deny"
+msgstr "拒绝"
+
+#: src/demo/ref-words.ts
+msgid "{count} already on order"
+msgstr "已有 {count} 个在途订单"
+
+#: src/demo/ref-words.ts
+msgid "Delete"
+msgstr "删除"
+
+#: src/demo/ref-words.ts
+msgid "Reorder policy"
+msgstr "补货策略"
+
+#: src/demo/ref-words.ts
+msgid "Purchase order"
+msgstr "采购订单"
+
+#: src/routes/ref/schedule.tsx
+msgid "Deliveries and supplier calls"
+msgstr "到货与供应商通话"
+
+#: src/routes/ref/flow.tsx
+msgid "Order value under €5,000"
+msgstr "订单金额低于 €5,000"
+
+#: src/demo/ref-words.ts
+msgid "Draft restored"
+msgstr "草稿已恢复"
+
+#: src/routes/ref/assistant.tsx
+msgid "Assistant"
+msgstr "助手"
+
+#: src/demo/ref-schedule.ts
+msgid "Stocktake"
+msgstr "盘点"
+
+#: src/routes/ref/flow.tsx
+msgid "Escalate after one working day"
+msgstr "一个工作日后升级"
+
+#: src/demo/ref-words.ts
+msgid "Out of stock"
+msgstr "缺货"
+
+#: src/demo/ref-words.ts
+msgid "Exports and removal of the inventory."
+msgstr "库存的导出与移出。"
+
+#: src/demo/ref-words.ts
+msgid "Pick the part to order."
+msgstr "选择要订购的零件。"
+
+#: src/routes/ref/assistant.tsx
+msgid "This reference page has no model behind it: the reply is fixed."
+msgstr "此参考页面没有背后的模型：回复是固定的。"
+
+#: src/demo/ref-words.ts
+msgid "A suggested quantity becomes whole packs."
+msgstr "建议数量将调整为整包装。"
+
+#: src/demo/ref-words.ts
+msgid "Open orders"
+msgstr "未结订单"
+
+#: src/demo/ref-words.ts
+msgid "New part"
+msgstr "新建零件"
+
+#: src/routes/ref/flow.tsx
+msgid "Draft a purchase order"
+msgstr "起草采购订单"
+
+#: src/demo/ref-words.ts
+msgid "No open orders with this supplier. New order starts one."
+msgstr "该供应商没有未结订单。新建订单即可开始。"
+
+#: src/demo/ref-words.ts
+msgid "On hand"
+msgstr "现有库存"
+
+#: src/routes/ref/flow.tsx
+msgid "Reorder workflow"
+msgstr "补货工作流"
+
+#: src/demo/ref-visit.tsx
+#: src/demo/ref-words.ts
+msgid "None"
+msgstr "无"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Draft"
+msgstr "草稿"
+
+#: src/demo/ref-words.ts
+msgid "Edit"
+msgstr "编辑"
+
+#: src/demo/ref-words.ts
+msgid "of {all, plural, one {# part} other {# parts}}"
+msgstr "/ {all, plural, other {# 个零件}}"
+
+#: src/demo/ref-words.ts
+msgid "Three steps: supplier, line and delivery, then a review."
+msgstr "三个步骤：供应商、产线与到货，然后审核。"
+
+#: src/routes/ref/flow.tsx
+msgid "The part’s buyer approves"
+msgstr "零件的采购员批准"
+
+#: src/routes/ref/flow.tsx
+msgid "Active"
+msgstr "启用"
+
+#: src/routes/ref/flow.tsx
+msgid "Rename steps"
+msgstr "重命名步骤"
+
+#: src/demo/ref-words.ts
+msgid "On hold"
+msgstr "暂停"
+
+#: src/demo/ref-words.ts
+msgid "The due day starts at the quoted lead time."
+msgstr "到期日从报价的交货周期开始计算。"
+
+#: src/routes/ref/flow.tsx
+msgid "3 rules"
+msgstr "3 条规则"
+
+#: src/demo/ref-words.ts
+msgid "supplier.example"
+msgstr "supplier.example"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Fasteners"
+msgstr "紧固件"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Received"
+msgstr "已到货"
+
+#: src/demo/ref-words.ts
+msgid "Role"
+msgstr "角色"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Bearings"
+msgstr "轴承"
+
+#: src/routes/ref/events.$id.tsx
+#: src/routes/ref/flow.tsx
+#: src/routes/ref/schedule.tsx
+msgid "Schedule"
+msgstr "日程"
+
+#: src/routes/ref/flow.tsx
+msgid "No open order for the part"
+msgstr "该零件无未结订单"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Hazmat"
+msgstr "危险品"
+
+#: src/demo/ref-words.ts
+msgid "{name} wrote:"
+msgstr "{name} 写道："
+
+#: src/demo/ref-words.ts
+msgid "Inbox"
+msgstr "收件箱"
+
+#: src/demo/ref-words.ts
+msgid "Due"
+msgstr "到期"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Seals"
+msgstr "密封件"
+
+#: src/demo/ref-words.ts
+msgid "Purchase order, draft"
+msgstr "采购订单草稿"
+
+#: src/demo/ref-words.ts
+msgid "Export"
+msgstr "导出"
+
+#: src/demo/ref-words.ts
+msgid "No supplier yet"
+msgstr "尚无供应商"
+
+#: src/demo/ref-words.ts
+msgid "Quality issue logged"
+msgstr "已记录质量问题"
+
+#: src/demo/ref-words.ts
+msgid "No parts yet."
+msgstr "尚无零件。"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Sent"
+msgstr "已发送"
+
+#: src/routes/ref/schedule.tsx
+msgid "Day"
+msgstr "日"
+
+#: src/routes/ref/schedule.tsx
+msgid "Month"
+msgstr "月"
+
+#: src/demo/ref-words.ts
+msgid "New chat"
+msgstr "新对话"
+
+#: src/routes/ref/flow.tsx
+msgid "Rename conditions"
+msgstr "重命名条件"
+
+#: src/demo/ref-words.ts
+msgid "At most 60 days."
+msgstr "最多 60 天。"
+
+#: src/routes/ref/flow.tsx
+msgid "Every weekday at 07:00"
+msgstr "每个工作日 07:00"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Imported"
+msgstr "已导入"
+
+#: src/routes/ref/flow.tsx
+msgid "Skip public holidays"
+msgstr "跳过法定节假日"
+
+#: src/routes/ref/flow.tsx
+msgid "Connect the accounting app so step 3 can record the order"
+msgstr "连接财务应用，以便第 3 步记录订单"
+
+#: src/demo/ref-words.ts
+msgid "Goods in"
+msgstr "收货"
+
+#: src/demo/ref-words.ts
+msgid "None of this can be undone."
+msgstr "以上操作均无法撤销。"
+
+#: src/demo/ref-words.ts
+msgid "Notifications"
+msgstr "通知"
+
+#: src/demo/ref-words.ts
+msgid "How the app looks on this device. Changes apply at once."
+msgstr "应用在此设备上的外观。更改立即生效。"
+
+#: src/demo/ref-words.ts
+msgid "New purchase order"
+msgstr "新建采购订单"
+
+#: src/demo/ref-words.ts
+msgid "Reply"
+msgstr "回复"
+
+#: src/demo/ref-words.ts
+msgid "Optional, up to 40 characters."
+msgstr "可选，最多 40 个字符。"
+
+#: src/demo/ref-words.ts
+msgid "Below reorder point"
+msgstr "低于补货点"
+
+#: src/routes/ref/flow.tsx
+msgid "{count, plural, one {# open issue} other {# open issues}}"
+msgstr "{count, plural, other {# 个未结工单}}"
+
+#: src/demo/ref-words.ts
+msgid "days"
+msgstr "天"
+
+#: src/routes/ref/flow.tsx
+msgid "Any part in the main warehouse"
+msgstr "主仓库中的任意零件"
+
+#: src/routes/ref/flow.tsx
+msgid "Remove conditions"
+msgstr "移除条件"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Critical"
+msgstr "紧急"
+
+#: src/routes/ref/flow.tsx
+msgid "The quantity set on the part"
+msgstr "零件上设置的数量"
+
+#: src/demo/ref-words.ts
+msgid "Nothing in {folder}. Mail from suppliers about their orders lands here."
+msgstr "{folder} 中没有内容。供应商关于订单的邮件会出现在这里。"
+
+#: src/demo/ref-words.ts
+msgid "Contact"
+msgstr "联系人"
+
+#: src/demo/ref-words.ts
+msgid "The inbox did not load, so there is no conversation to read."
+msgstr "收件箱未能加载，因此没有可阅读的对话。"
+
+#: src/routes/ref/flow.tsx
+msgid "Then"
+msgstr "然后"
+
+#: src/demo/ref-words.ts
+msgid "Pop out"
+msgstr "弹出"
+
+#: src/routes/ref/flow.tsx
+msgid "Rename approval"
+msgstr "重命名审批"
+
+#: src/demo/ref-words.ts
+msgid "Ask about stock, suppliers or orders. Type @ to mention one."
+msgstr "询问库存、供应商或订单。输入 @ 可提及对象。"
+
+#: src/demo/ref-words.ts
+msgid "Pick the day it is due."
+msgstr "选择到期日。"
+
+#: src/demo/ref-words.ts
+msgid "Category"
+msgstr "类别"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Memo"
+msgstr "备忘"
+
+#: src/demo/ref-words.ts
+msgid "In pieces."
+msgstr "按件计。"
+
+#: src/demo/ref-words.ts
+msgid "Note"
+msgstr "备注"
+
+#: src/demo/ref-words.ts
+msgid "Who is the order for?"
+msgstr "这份订单是为谁下的？"
+
+#: src/routes/ref/flow.tsx
+msgid "Team"
+msgstr "团队"
+
+#: src/demo/ref-words.ts
+msgid "Enter a name."
+msgstr "请输入名称。"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Confirmed"
+msgstr "已确认"
+
+#: src/demo/ref-words.ts
+msgid "What is ordered?"
+msgstr "订购什么？"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Hydraulics"
+msgstr "液压件"
+
+#: src/demo/ref-words.ts
+msgid "Supplier since"
+msgstr "合作起始"
+
+#: src/demo/ref-words.ts
+msgid "Buyer"
+msgstr "采购员"
+
+#: src/demo/ref-visit.tsx
+msgid "Kind"
+msgstr "类型"
+
+#: src/demo/ref-words.ts
+msgid "Kept in this browser, separate from the account."
+msgstr "保存在此浏览器中，与账户分开。"
+
+#: src/demo/ref-words.ts
+msgid "Enter the days of safety stock."
+msgstr "请输入安全库存天数。"
+
+#: src/demo/ref-assistant.ts
+msgid "Fast"
+msgstr "快速"
+
+#: src/demo/ref-words.ts
+msgid "Import"
+msgstr "导入"
+
+#: src/demo/ref-words.ts
+msgid "Top up to the maximum whenever stock falls below the minimum."
+msgstr "库存低于最低值时，补足到最高值。"
+
+#: src/demo/ref-words.ts
+msgid "Write the mail. Shift and Enter start a new line."
+msgstr "撰写邮件。Shift 加 Enter 换行。"
+
+#: src/routes/ref/flow.tsx
+msgid "Probation suppliers wait for a buyer"
+msgstr "试用期供应商需等待采购员"
+
+#: src/routes/ref/flow.tsx
+msgid "Owner"
+msgstr "负责人"
+
+#: src/demo/ref-words.ts
+msgid "placed {number}"
+msgstr "已下单 {number}"
+
+#: src/demo/ref-words.ts
+msgid "Deliver to"
+msgstr "送达至"
+
+#: src/demo/ref-words.ts
+msgid "From the part"
+msgstr "来自零件"
+
+#: src/demo/ref-words.ts
+msgid "What leaves the inventory."
+msgstr "从库存中移出的内容。"
+
+#: src/routes/ref/flow.tsx
+msgid "3 steps"
+msgstr "3 个步骤"
+
+#: src/demo/ref-words.ts
+msgid "When a part is reordered and where it is received."
+msgstr "零件何时补货，以及在何处收货。"
+
+#: src/demo/ref-assistant.ts
+msgid "Cheapest, for lookups"
+msgstr "最省，适合查询"
+
+#: src/routes/ref/schedule.tsx
+msgid "Book delivery"
+msgstr "预约到货"
+
+#: src/demo/ref-words.ts
+msgid "Reordering"
+msgstr "补货"
+
+#: src/demo/ref-words.ts
+msgid "To reorder"
+msgstr "待补货"
+
+#: src/demo/ref-words.ts
+msgid "Reply under the thread"
+msgstr "在对话下回复"
+
+#: src/demo/ref-words.ts
+msgid "Not set"
+msgstr "未设置"
+
+#: src/demo/ref-words.ts
+msgid "Ordered"
+msgstr "已订购"
+
+#: src/demo/ref-words.ts
+msgid "Reference"
+msgstr "参考"
+
+#: src/demo/ref-words.ts
+msgid "Applies to every part without a policy of its own."
+msgstr "适用于所有未设置独立策略的零件。"
+
+#: src/demo/ref-words.ts
+msgid "Checked before it is put away."
+msgstr "上架前检验。"
+
+#: src/demo/ref-words.ts
+msgid "All notes"
+msgstr "全部备注"
+
+#: src/demo/ref-words.ts
+msgid "Mail folders"
+msgstr "邮件文件夹"
+
+#: src/demo/ref-words.ts
+msgid "A new order delivers here unless it says otherwise."
+msgstr "除非另有说明，新订单送达此处。"
+
+#: src/demo/ref-words.ts
+msgid "Delivery late"
+msgstr "到货延迟"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+#: src/routes/ref/part.$id.tsx
+msgid "Low"
+msgstr "偏低"
+
+#: src/demo/ref-words.ts
+msgid "Stock below reorder point"
+msgstr "库存低于补货点"
+
+#: src/demo/ref-words.ts
+msgid "Quoted lead time"
+msgstr "报价交货周期"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Email"
+msgstr "邮箱"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Long lead"
+msgstr "长交期"
+
+#: src/routes/ref/flow.tsx
+msgid "Ownership"
+msgstr "归属"
+
+#: src/demo/ref-words.ts
+msgid "received {number}"
+msgstr "已到货 {number}"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Meeting"
+msgstr "会议"
+
+#: src/routes/ref/flow.tsx
+msgid "Record the order in the accounts"
+msgstr "在账目中记录订单"
+
+#: src/demo/ref-words.ts
+msgid "Order confirmed"
+msgstr "订单已确认"
+
+#: src/demo/ref-words.ts
+msgid "Website"
+msgstr "网站"
+
+#: src/routes/ref/schedule.tsx
+msgid "This month"
+msgstr "本月"
+
+#: src/demo/ref-words.ts
+msgid "Tags"
+msgstr "标签"
+
+#: src/demo/ref-words.ts
+msgid "Zero or more days."
+msgstr "可为零天或以上。"
+
+#: src/demo/ref-words.ts
+msgid "Unit cost"
+msgstr "单价"
+
+#: src/demo/ref-words.ts
+msgid "Where deliveries go and which confirmations match."
+msgstr "到货送至何处，以及哪些确认函与之匹配。"
+
+#: src/demo/ref-words.ts
+msgid "At unit cost"
+msgstr "按单价"
+
+#: src/demo/ref-assistant.ts
+#: src/demo/ref-words.ts
+#: src/routes/ref/part.$id.tsx
+#: src/routes/ref/parts.tsx
+msgid "Parts"
+msgstr "零件"
+
+#: src/demo/ref-words.ts
+msgid "Workspace"
+msgstr "工作区"
+
+#: src/demo/ref-words.ts
+msgid "Delete inventory"
+msgstr "删除库存"
+
+#: src/demo/ref-words.ts
+msgid "New order"
+msgstr "新建订单"
+
+#: src/demo/ref-visit.tsx
+#: src/demo/ref-words.ts
+#: src/routes/ref/suppliers.$id.tsx
+msgid "Supplier"
+msgstr "供应商"
+
+#: src/demo/ref-words.ts
+msgid "Next delivery"
+msgstr "下次到货"
+
+#: src/demo/ref-words.ts
+msgid "The mail is not complete."
+msgstr "邮件尚未填写完整。"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Part received"
+msgstr "零件已到货"
+
+#: src/demo/ref-words.ts
+msgid "{count} critical"
+msgstr "{count} 个紧急"
+
+#: src/demo/ref-words.ts
+msgid "No mail matches \"{search}\". Try a supplier, a contact or an order number."
+msgstr "没有匹配“{search}”的邮件。请尝试供应商、联系人或订单号。"
+
+#: src/demo/ref-words.ts
+msgid "Email contact"
+msgstr "邮件联系人"
+
+#: src/demo/ref-words.ts
+msgid "Preview"
+msgstr "预览"
+
+#: src/demo/ref-words.ts
+msgid "Starred"
+msgstr "已加星标"
+
+#: src/demo/ref-words.ts
+msgid "Give the mail a subject."
+msgstr "请为邮件填写主题。"
+
+#: src/demo/ref-words.ts
+msgid "Line"
+msgstr "产线"
+
+#: src/demo/ref-words.ts
+msgid "Cc"
+msgstr "抄送"
+
+#: src/demo/ref-words.ts
+msgid "State"
+msgstr "状态"
+
+#: src/demo/ref-words.ts
+msgid "{unread} unread in the inbox. Pick a conversation to read it here."
+msgstr "收件箱中有 {unread} 封未读邮件。选择一个对话即可在此阅读。"
+
+#: src/demo/ref-words.ts
+msgid "In app"
+msgstr "应用内"
+
+#: src/demo/ref-words.ts
+msgid "Forward"
+msgstr "转发"
+
+#: src/demo/ref-words.ts
+msgid "None critical"
+msgstr "无紧急项"
+
+#: src/demo/ref-words.ts
+msgid "The supplier and a reference their confirmation will quote."
+msgstr "供应商及其确认函将引用的参考编号。"
+
+#: src/demo/ref-words.ts
+msgid "Safety stock"
+msgstr "安全库存"
+
+#: src/demo/ref-assistant.ts
+msgid "Runs on the plant server"
+msgstr "运行于工厂服务器"
+
+#: src/demo/ref-words.ts
+msgid "Purchase orders"
+msgstr "采购订单"
+
+#: src/demo/ref-words.ts
+msgid "Add to order"
+msgstr "加入订单"
+
+#: src/demo/ref-words.ts
+msgid "Main warehouse"
+msgstr "主仓库"
+
+#: src/demo/ref-schedule.ts
+#: src/demo/ref-words.ts
+msgid "Delivery"
+msgstr "到货"
+
+#: src/demo/ref-words.ts
+msgid "Order confirmations from these domains match their order on their own."
+msgstr "来自这些域名的订单确认函将自动与订单匹配。"
+
+#: src/demo/ref-words.ts
+msgid "Events and channels"
+msgstr "事件与渠道"
+
+#: src/demo/ref-words.ts
+msgid "Save"
+msgstr "保存"
+
+#: src/routes/ref/events.$id.tsx
+msgid "Schedule entry"
+msgstr "日程条目"
+
+#: src/demo/ref-words.ts
+msgid "Reorder"
+msgstr "补货"
+
+#: src/demo/ref-words.ts
+msgid "Remove star"
+msgstr "取消星标"
+
+#: src/demo/ref-words.ts
+msgid "Removes every part, supplier, order and note."
+msgstr "将删除所有零件、供应商、订单与备注。"
+
+#: src/demo/ref-words.ts
+msgid "Exports"
+msgstr "导出"
+
+#: src/demo/ref-words.ts
+msgid "Buyers place every order by hand; nothing is suggested."
+msgstr "采购员手动下达每份订单；系统不提供建议。"
+
+#: src/routes/ref/flow.tsx
+msgid "Remove steps"
+msgstr "移除步骤"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "On probation"
+msgstr "试用期"
+
+#: src/demo/ref-words.ts
+msgid "Line 2 store"
+msgstr "2 号产线仓"
+
+#: src/demo/ref-words.ts
+msgid "{count, plural, one {# part on order} other {# parts on order}}"
+msgstr "{count, plural, other {# 个零件在途}}"
+
+#: src/demo/ref-words.ts
+msgid "Order at least one."
+msgstr "至少订购一件。"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+#: src/routes/ref/part.$id.tsx
+msgid "In stock"
+msgstr "有库存"
+
+#: src/demo/ref-words.ts
+msgid "Replenishment of {name}"
+msgstr "{name} 的补货"
+
+#: src/demo/ref-words.ts
+#: src/routes/ref/settings.tsx
+msgid "Inventory settings"
+msgstr "库存设置"
+
+#: src/demo/ref-words.ts
+msgid "Subject"
+msgstr "主题"
+
+#: src/demo/ref-words.ts
+msgid "Error: an email has an @."
+msgstr "错误：邮箱地址需包含 @。"
+
+#: src/demo/ref-words.ts
+msgid "Which stock and order events reach whom, and how."
+msgstr "哪些库存与订单事件通知何人，以及通过何种方式。"
+
+#: src/demo/ref-visit.tsx
+#: src/demo/ref-words.ts
+msgid "Order"
+msgstr "订单"
+
+#: src/routes/ref/mail.tsx
+msgid "Mail"
+msgstr "邮件"
+
+#: src/demo/ref-words.ts
+msgid "No reference"
+msgstr "无参考编号"
+
+#: src/demo/ref-words.ts
+msgid "No action"
+msgstr "无操作"
+
+#: src/demo/ref-words.ts
+msgid "Quoted currency"
+msgstr "报价货币"
+
+#: src/demo/ref-words.ts
+msgid "Author"
+msgstr "作者"
+
+#: src/demo/ref-words.ts
+msgid "Quantity"
+msgstr "数量"
+
+#: src/demo/ref-words.ts
+msgid "Export stock list"
+msgstr "导出库存清单"
+
+#: src/routes/ref/flow.tsx
+msgid "Remove approval"
+msgstr "移除审批"
+
+#: src/demo/ref-words.ts
+#: src/routes/ref/part.$id.tsx
+msgid "Part"
+msgstr "零件"
+
+#: src/demo/ref-words.ts
+msgid "Net 60"
+msgstr "60 天付款"
+
+#: src/routes/ref/events.$id.tsx
+msgid "Entry"
+msgstr "条目"
+
+#: src/routes/ref/flow.tsx
+msgid "Hide details"
+msgstr "隐藏详情"
+
+#: src/demo/ref-words.ts
+msgid "Sender, subject or order"
+msgstr "发件人、主题或订单"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Electrical"
+msgstr "电气件"
+
+#: src/demo/ref-words.ts
+msgid "Bays A to D, goods in at gate 2."
+msgstr "A 至 D 货架区，2 号门收货。"
+
+#: src/demo/ref-words.ts
+msgid "No supplier has the id {id}."
+msgstr "没有 ID 为 {id} 的供应商。"
+
+#: src/demo/ref-words.ts
+msgid "One part per order line; add more lines on the order page."
+msgstr "每行订单一个零件；如需更多行，请在订单页面添加。"
+
+#: src/demo/ref-words.ts
+msgid "Confirmation domains"
+msgstr "确认函域名"
+
+#: src/routes/ref/flow.tsx
+msgid "Run now"
+msgstr "立即运行"
+
+#: src/demo/ref-words.ts
+msgid "Default warehouse"
+msgstr "默认仓库"
+
+#: src/demo/ref-words.ts
+msgid "Daily digest"
+msgstr "每日摘要"
+
+#: src/demo/ref-words.ts
+msgid "Reorder point"
+msgstr "补货点"
+
+#: src/demo/ref-words.ts
+msgid "Import opened"
+msgstr "已打开导入"
+
+#: src/demo/ref-words.ts
+msgid "Net 30"
+msgstr "30 天付款"
+
+#: src/demo/ref-words.ts
+msgid "Message"
+msgstr "消息"
+
+#: src/routes/ref/flow.tsx
+msgid "Email the order to the supplier"
+msgstr "将订单邮件发送给供应商"
+
+#: src/demo/ref-words.ts
+msgid "Activity"
+msgstr "动态"
+
+#: src/demo/ref-words.ts
+msgid "Display"
+msgstr "显示"
+
+#: src/demo/ref-words.ts
+msgid "{low} low, {out} out"
+msgstr "{low} 个偏低，{out} 个缺货"
+
+#: src/demo/ref-words.ts
+msgid "Net 45"
+msgstr "45 天付款"
+
+#: src/demo/ref-words.ts
+msgid "New email"
+msgstr "新邮件"
+
+#: src/demo/ref-words.ts
+msgid "The morning after the due day."
+msgstr "到期日次日上午。"
+
+#: src/demo/ref-words.ts
+msgid "Search mail"
+msgstr "搜索邮件"
+
+#: src/demo/ref-words.ts
+msgid "{people} · {count, plural, one {# message} other {# messages}}"
+msgstr "{people} · {count, plural, other {# 条消息}}"
+
+#: src/demo/ref-words.ts
+msgid "Parts supplied"
+msgstr "供应零件"
+
+#: src/demo/ref-assistant.ts
+msgid "On site"
+msgstr "现场"
+
+#: src/demo/ref-words.ts
+msgid "Save changes"
+msgstr "保存更改"
+
+#: src/demo/ref-words.ts
+msgid "Every part with its stock, value and supplier, as a CSV."
+msgstr "以 CSV 格式导出每个零件的库存、价值与供应商。"
+
+#: src/demo/ref-words.ts
+msgid "SKU"
+msgstr "SKU"
+
+#: src/routes/ref/flow.tsx
+msgid "Approval"
+msgstr "审批"
+
+#: src/routes/ref/schedule.tsx
+msgid "This week"
+msgstr "本周"
+
+#: src/routes/ref/flow.tsx
+msgid "Then · Record the order in the accounts"
+msgstr "然后 · 在账目中记录订单"
+
+#: src/demo/ref-words.ts
+msgid "Receiving"
+msgstr "收货"
+
+#: src/demo/ref-words.ts
+msgid "Name at least one recipient."
+msgstr "请至少指定一位收件人。"
+
+#: src/demo/ref-assistant.ts
+msgid "Plans and multi-step work"
+msgstr "计划与多步骤任务"
+
+#: src/demo/ref-words.ts
+msgid "Once per part, when it crosses."
+msgstr "零件跨越补货点时触发一次。"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Preferred"
+msgstr "首选"
+
+#: src/demo/ref-words.ts
+msgid "Conversation"
+msgstr "对话"
+
+#: src/routes/ref/flow.tsx
+msgid "To the purchasing lead"
+msgstr "发给采购负责人"
+
+#: src/demo/ref-words.ts
+msgid "Rating"
+msgstr "评分"
+
+#: src/demo/ref-words.ts
+msgid "Where and when does it arrive?"
+msgstr "何地、何时到达？"
+
+#: src/demo/ref-words.ts
+msgid "Approve"
+msgstr "批准"
+
+#: src/demo/ref-words.ts
+msgid "vs 30 days ago"
+msgstr "对比 30 天前"
+
+#: src/demo/ref-words.ts
+msgid "Reference {reference}"
+msgstr "参考 {reference}"
+
+#: src/demo/ref-words.ts
+msgid "Phone"
+msgstr "电话"
+
+#: src/demo/ref-words.ts
+msgid "New note"
+msgstr "新建备注"
+
+#: src/demo/ref-words.ts
+msgid "Inventory"
+msgstr "库存"
+
+#: src/demo/ref-words.ts
+msgid "{count} added to the draft order"
+msgstr "已有 {count} 项加入草稿订单"
+
+#: src/routes/ref/schedule.tsx
+msgid "Week"
+msgstr "周"
+
+#: src/demo/ref-words.ts
+msgid "Danger zone"
+msgstr "危险区域"

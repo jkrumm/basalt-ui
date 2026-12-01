@@ -11,19 +11,24 @@ const columns = [
   c.meter('checks', { segments: (s) => s.checkStates }),
   c.cell('runs', {
     value: (s) => s.runs,
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
     text: (runs) => `${runs.filter((r) => r.tone === 'good').length} of ${runs.length} passed`,
     render: (runs, s) => (
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
       <MiniBars form="capsules" height={20} sentence={`${s.name}: last runs`} points={runs} />
     ),
   }),
   c.cell('days', {
     value: (s) => s.days,
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
     text: (days) => `${days.filter((d) => d.tone === 'bad').length} bad days`,
     render: (days, s) => (
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
       <MiniBars form="ticks" height={20} sentence={`${s.name}: last 14 days`} points={days} />
     ),
   }),
   c.spark('trend', {
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
     sentence: (s) => `${s.name}: from ${s.trend[0]} to ${s.trend.at(-1)}`,
     points: (s) => s.trend,
   }),
@@ -36,6 +41,7 @@ const columns = [
 export function ServicesTable({ rows }: { rows: readonly Service[] }) {
   const t = useDataTable({
     id: 'services',
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
     label: 'Services',
     columns,
     data: rows,

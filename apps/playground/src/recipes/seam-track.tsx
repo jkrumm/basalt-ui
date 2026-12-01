@@ -24,6 +24,7 @@ export function SeamTrack({ spans }: { spans: readonly Span[] }) {
           ))}
         </div>
       </div>
+      {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
       <div {...focus.target} aria-label="Spans on a time axis" className="flex flex-col gap-1">
         {spans.map((s, i) => {
           const [x0, x1] = [axis.at(s.startMs), axis.at(s.startMs + s.durationMs)]

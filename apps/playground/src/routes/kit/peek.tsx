@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { Bars, ChartCard } from 'basalt-ui/charts'
@@ -6,6 +9,7 @@ import { defineControls, field, navTarget } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { BASALT } from 'basalt-ui/tokens'
 import type { ReactElement } from 'react'
+import { label } from '../../demo/i18n'
 import { globals } from '../../demo/globals'
 import {
   COLLECTION_LABELS,
@@ -13,6 +17,7 @@ import {
   VERDICTS,
   VERDICT_LABELS,
   VERDICT_TONE,
+  textWords,
 } from '../../demo/kit-photos'
 import type { Photo } from '../../demo/kit-photos'
 
@@ -32,18 +37,22 @@ const store = defineControls({ id: 'kit-peek', scope: 'page', fields: { row: fie
  * and next through the rows.
  */
 function FromRows(): ReactElement {
-  const t = useDataTable({
+  const { t } = useLingui()
+  const table = useDataTable({
     id: 'kit-peek-rows',
-    label: 'Photos',
+    label: t`Photos`,
     columns: [
-      c.entity('title', { header: 'Photo', sub: (photo) => COLLECTION_LABELS[photo.collection] }),
+      c.entity('title', {
+        header: label(msg`Photo`),
+        sub: (photo) => i18n._(COLLECTION_LABELS[photo.collection]),
+      }),
       c.status('verdict', {
-        header: 'Verdict',
+        header: label(msg`Verdict`),
         options: [...VERDICTS],
-        labels: VERDICT_LABELS,
+        labels: textWords(VERDICT_LABELS),
         tone: (value) => VERDICT_TONE[value],
       }),
-      c.number('views', { header: 'Views' }),
+      c.number('views', { header: label(msg`Views`) }),
     ],
     data: PHOTOS.slice(12, 24),
     getRowId: (photo) => photo.id,
@@ -51,63 +60,71 @@ function FromRows(): ReactElement {
     detail: (photo) => (
       <Facts
         rows={[
-          { label: 'Collection', value: COLLECTION_LABELS[photo.collection] },
-          { label: 'Camera', value: photo.camera },
-          { label: 'Views', value: String(photo.views) },
-          { label: 'Verdict', value: VERDICT_LABELS[photo.verdict] },
+          { label: t`Collection`, value: t(COLLECTION_LABELS[photo.collection]) },
+          { label: t`Camera`, value: photo.camera },
+          { label: t`Views`, value: String(photo.views) },
+          { label: t`Verdict`, value: t(VERDICT_LABELS[photo.verdict]) },
         ]}
       />
     ),
     detailTitle: (photo) => photo.title,
     detailState: store.field.row,
   })
-  return <DataTable table={t} />
+  return <DataTable table={table} />
 }
 
 /** A list of photos whose names link to each photo's page: a plain click opens it in the peek instead. */
 function FromList(): ReactElement {
-  const t = useDataTable({
+  const { t } = useLingui()
+  const table = useDataTable({
     id: 'kit-peek-photos',
-    label: 'Photos',
+    label: t`Photos`,
     columns: [
       c.entity('title', {
-        header: 'Photo',
+        header: label(msg`Photo`),
         href: (photo) =>
           navTarget(linkOptions({ to: '/kit/photos/$id', params: { id: photo.id } })),
-        sub: (photo) => COLLECTION_LABELS[photo.collection],
+        sub: (photo) => i18n._(COLLECTION_LABELS[photo.collection]),
       }),
       c.status('verdict', {
-        header: 'Verdict',
+        header: label(msg`Verdict`),
         options: [...VERDICTS],
-        labels: VERDICT_LABELS,
+        labels: textWords(VERDICT_LABELS),
         tone: (value) => VERDICT_TONE[value],
       }),
-      c.date('taken', { header: 'Taken', priority: 2 }),
-      c.number('views', { header: 'Views' }),
+      c.date('taken', { header: label(msg`Taken`), priority: 2 }),
+      c.number('views', { header: label(msg`Views`) }),
     ],
     data: PHOTOS.slice(0, 12),
     getRowId: (photo) => photo.id,
     mode: { kind: 'client' },
   })
-  return <DataTable table={t} />
+  return <DataTable table={table} />
 }
 
 /** A bar per photo: selecting a mark writes the peek's address, so the same panel opens over the chart. */
 function FromChart(): ReactElement {
+  const { t } = useLingui()
   const [address, setAddress] = useControl(globals.field.peek)
   const selected = TOP.find((photo) => address === `photo/${photo.id}`) ?? null
   return (
     <ChartCard
-      title="Most viewed"
-      subtitle="views in the last 14 days"
+      title={t`Most viewed`}
+      subtitle={t`views in the last 14 days`}
       figure={{ value: String(TOP[0]?.views ?? 0), period: TOP[0]?.title }}
       chart={() => (
         <Bars
-          label="Views in the last 14 days of the twelve most viewed photos"
+          label={t`Views in the last 14 days of the twelve most viewed photos`}
           data={TOP}
           x={{ value: (photo) => photo.id, format: (id) => `#${String(id)}` }}
           series={[
-            { mark: 'bar', key: 'views', label: 'Views', color: VIEWS, y: (photo) => photo.views },
+            {
+              mark: 'bar',
+              key: 'views',
+              label: t`Views`,
+              color: VIEWS,
+              y: (photo) => photo.views,
+            },
           ]}
           selection={{
             selected,
@@ -122,21 +139,22 @@ function FromChart(): ReactElement {
 
 /** Peek over a list and over a chart: the root layout's one `usePeek` opens either beside the page. */
 function PeekRoute(): ReactElement {
+  const { t } = useLingui()
   return (
     <Page area="kit-peek">
       <Section
-        title="From a list"
-        summary="A plain click on a name opens the photo beside the list"
+        title={t`From a list`}
+        summary={t`A plain click on a name opens the photo beside the list`}
       >
         <FromList />
       </Section>
       <Section
-        title="From a row"
-        summary="A row opens its record; previous and next step through the rows"
+        title={t`From a row`}
+        summary={t`A row opens its record; previous and next step through the rows`}
       >
         <FromRows />
       </Section>
-      <Section title="From a chart" summary="Selecting a bar opens the same panel">
+      <Section title={t`From a chart`} summary={t`Selecting a bar opens the same panel`}>
         <FromChart />
       </Section>
     </Page>
@@ -144,7 +162,7 @@ function PeekRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/peek')({
-  staticData: { title: 'Peek' },
+  staticData: { title: label(msg`Peek`) },
   validateSearch: store.validateSearch,
   search: { middlewares: store.middlewares },
   component: PeekRoute,

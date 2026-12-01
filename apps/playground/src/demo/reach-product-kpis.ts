@@ -3,6 +3,9 @@
  * /kit/reach/product-kpis. Every week is drawn from a fixed seed per product; nothing reads the clock.
  */
 
+import { msg } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
+
 export const AS_OF = '2026-11-21'
 
 export type Range = '4w' | '13w' | '26w'
@@ -158,7 +161,7 @@ export type ScoredProduct = {
   weekly: readonly number[]
   weeklyBefore: readonly number[]
   marks: readonly { ending: string; mark: WeekMark }[]
-  checks: readonly { label: string; met: boolean }[]
+  checks: readonly { label: MessageDescriptor; met: boolean }[]
   met: number
   verdict: Verdict | null
 }
@@ -173,9 +176,9 @@ export function score(product: ProductPeriod, rails: Guardrails): ScoredProduct 
   const discount = revenue === 0 ? 0 : sum(product.weeks, (w) => w.discount * w.revenue) / revenue
   const weeklyMean = product.weeks.length === 0 ? 0 : revenue / product.weeks.length
   const checks = [
-    { label: 'Revenue', met: weeklyMean >= rails.target },
-    { label: 'Margin', met: margin >= rails.floor / 100 },
-    { label: 'Discount', met: discount < rails.ceiling / 100 },
+    { label: msg`Revenue`, met: weeklyMean >= rails.target },
+    { label: msg`Margin`, met: margin >= rails.floor / 100 },
+    { label: msg`Discount`, met: discount < rails.ceiling / 100 },
   ]
   const met = checks.filter((c) => c.met).length
   const selling = product.state === 'selling'

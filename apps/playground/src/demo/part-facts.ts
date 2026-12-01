@@ -1,20 +1,24 @@
+import { msg } from '@lingui/core/macro'
+import type { useLingui } from '@lingui/react/macro'
 import { createFormat } from 'basalt-ui'
 import { CATEGORY_LABELS, STOCK_LABELS } from './ref-inventory'
 import type { Part } from './ref-inventory'
 
+type Translate = ReturnType<typeof useLingui>['t']
+
 const f = createFormat({ locale: 'en' })
 
 /** What the part's record page and its peek both list, so the two never differ. */
-export function partFacts(part: Part): { label: string; value: string }[] {
+export function partFacts(part: Part, t: Translate): { label: string; value: string }[] {
   return [
-    { label: 'Category', value: CATEGORY_LABELS[part.category] },
-    { label: 'Stock', value: STOCK_LABELS[part.stock] },
-    { label: 'On hand', value: `${f.number(part.onHand)} pcs` },
-    { label: 'Reorder at', value: `${f.number(part.reorderAt)} pcs` },
-    { label: 'Unit cost', value: f.money(part.unitCost, 'EUR') },
-    { label: 'Stock value', value: f.money(part.value, 'EUR') },
-    { label: 'Next delivery', value: f.date(Date.parse(part.nextDelivery)) },
-    { label: 'Bin', value: part.bin },
-    { label: 'Plan', value: part.plan },
+    { label: t(msg`Category`), value: CATEGORY_LABELS[part.category] },
+    { label: t(msg`Stock`), value: STOCK_LABELS[part.stock] },
+    { label: t(msg`On hand`), value: `${f.number(part.onHand)} pcs` },
+    { label: t(msg`Reorder at`), value: `${f.number(part.reorderAt)} pcs` },
+    { label: t(msg`Unit cost`), value: f.money(part.unitCost, 'EUR') },
+    { label: t(msg`Stock value`), value: f.money(part.value, 'EUR') },
+    { label: t(msg`Next delivery`), value: f.date(Date.parse(part.nextDelivery)) },
+    { label: t(msg`Bin`), value: part.bin },
+    { label: t(msg`Plan`), value: part.plan },
   ]
 }

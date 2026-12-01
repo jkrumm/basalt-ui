@@ -10,21 +10,23 @@
 import { EmptyState, Page, PageBar } from 'basalt-ui/page'
 import type { NavTarget } from 'basalt-ui'
 import { navTarget } from 'basalt-ui/router'
+import { useLingui } from '@lingui/react/macro'
 import { linkOptions } from '@tanstack/react-router'
 
 type NotFoundData = { message?: string; link?: { to: NavTarget; label: string } }
 
-const HOME = { to: navTarget(linkOptions({ to: '/' })), label: 'Go to the start page' }
+const HOME = navTarget(linkOptions({ to: '/' }))
 
 export function RouteMissing({ data }: { data?: unknown }) {
+  const { t } = useLingui()
   const { message, link }: NotFoundData = typeof data === 'object' && data !== null ? data : {}
-  const back = typeof link?.label === 'string' ? link : HOME
+  const back = typeof link?.label === 'string' ? link : { to: HOME, label: t`Go to the start page` }
   return (
     <Page>
-      <PageBar title="Not found" />
+      <PageBar title={t`Not found`} />
       <EmptyState
-        title="Page not found"
-        cause={typeof message === 'string' ? message : 'This address does not match any page.'}
+        title={t`Page not found`}
+        cause={typeof message === 'string' ? message : t`This address does not match any page.`}
         action={{ label: back.label, href: back.to }}
       />
     </Page>

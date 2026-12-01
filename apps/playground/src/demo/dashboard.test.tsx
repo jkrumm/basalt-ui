@@ -11,6 +11,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import type { ReactNode } from 'react'
+import { WordsProvider } from './words-provider'
 
 afterEach(cleanup)
 
@@ -45,9 +46,11 @@ declare module '@tanstack/react-router' {
 async function mount(url: string): Promise<HTMLElement> {
   const { router, link } = makeRouter(url)
   const view = render(
-    <BasaltProvider link={link}>
-      <RouterProvider router={router} />
-    </BasaltProvider>,
+    <WordsProvider>
+      <BasaltProvider link={link}>
+        <RouterProvider router={router} />
+      </BasaltProvider>
+    </WordsProvider>,
   )
   await screen.findByText('2016 halving', {}, { timeout: 5000 })
   return view.container

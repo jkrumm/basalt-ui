@@ -4,6 +4,9 @@
  * reads the same; the owner and the status change only through the stand-in server's writes.
  */
 
+import { msg } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
+
 export const AS_OF = '2026-11-30'
 
 /** The reader: "My accounts" keeps the companies this person owns. */
@@ -22,22 +25,22 @@ export type Industry =
   | 'finance'
   | 'marketing'
 
-export const INDUSTRY_LABELS: Readonly<Record<Industry, string>> = {
-  manufacturing: 'Manufacturing',
-  healthcare: 'Healthcare',
-  retail: 'Retail',
-  logistics: 'Logistics',
-  software: 'Software',
-  finance: 'Finance',
-  marketing: 'Marketing',
+export const INDUSTRY_LABELS: Readonly<Record<Industry, MessageDescriptor>> = {
+  manufacturing: msg`Manufacturing`,
+  healthcare: msg`Healthcare`,
+  retail: msg`Retail`,
+  logistics: msg`Logistics`,
+  software: msg`Software`,
+  finance: msg`Finance`,
+  marketing: msg`Marketing`,
 }
 
 export type Intent = 'high' | 'medium' | 'low'
 export const INTENTS: readonly Intent[] = ['high', 'medium', 'low']
-export const INTENT_LABELS: Readonly<Record<Intent, string>> = {
-  high: 'High intent',
-  medium: 'Medium intent',
-  low: 'Low intent',
+export const INTENT_LABELS: Readonly<Record<Intent, MessageDescriptor>> = {
+  high: msg`High intent`,
+  medium: msg`Medium intent`,
+  low: msg`Low intent`,
 }
 
 export type Status = 'new' | 'researching' | 'contacted' | 'qualified' | 'disqualified'
@@ -48,12 +51,12 @@ export const STATUSES: readonly Status[] = [
   'qualified',
   'disqualified',
 ]
-export const STATUS_LABELS: Readonly<Record<Status, string>> = {
-  new: 'New',
-  researching: 'Researching',
-  contacted: 'Contacted',
-  qualified: 'Qualified',
-  disqualified: 'Disqualified',
+export const STATUS_LABELS: Readonly<Record<Status, MessageDescriptor>> = {
+  new: msg`New`,
+  researching: msg`Researching`,
+  contacted: msg`Contacted`,
+  qualified: msg`Qualified`,
+  disqualified: msg`Disqualified`,
 }
 
 export type Prospect = {

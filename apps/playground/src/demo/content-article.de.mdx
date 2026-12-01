@@ -1,0 +1,58 @@
+## Mit der Frage beginnen
+
+Eine Seite beantwortet zuerst eine Frage, bevor sie irgendetwas anderes zeigt. Schreiben Sie die Frage auf und wählen Sie dann die Form, die sie beantwortet: eine Kennzahl und ihre Veränderung, einen Wert über die Zeit, eine Rangliste oder eine Liste von Datensätzen. Jede Form in diesem Playground ist ein Teil, den `basalt-ui` mitliefert; eine Seite setzt sie zusammen und zeichnet nichts von Hand.
+
+<Callout tone="info" title="Ein Akzent">
+  Der Akzent steht nur für das Eine, worauf der Leser reagiert. Alles Übrige bleibt neutral.
+</Callout>
+
+## Die App installieren
+
+<Steps>
+  <Step title="Paket hinzufügen">
+    Installieren Sie `basalt-ui` und starten Sie `basalt-ui init --profile app` aus dem lokalen
+    Bin-Verzeichnis.
+  </Step>
+  <Step title="Shell einbinden">
+    Deklarieren Sie die Navigation einmalig mit `defineNav` und übergeben Sie sie an `AppShell`.
+  </Step>
+  <Step title="Prüfen">
+    Führen Sie `basalt-ui doctor` aus; der Befehl nennt alles, was der Installation fehlt.
+  </Step>
+</Steps>
+
+### Paketmanager
+
+<Tabs defaultValue="bun">
+  <Tab value="bun" label="bun">
+    Verwenden Sie `bun add basalt-ui`.
+  </Tab>
+  <Tab value="npm" label="npm">
+    Verwenden Sie `npm install basalt-ui`.
+  </Tab>
+</Tabs>
+
+## Eine Seite hinzufügen
+
+Eine Route gibt `Page` zurück; der Navigationseintrag benennt sie, daher wiederholt der Inhalt den Titel nie.
+
+```tsx
+export const Route = createFileRoute('/invoices')({
+  staticData: { title: 'Invoices' },
+  component: () => (
+    <Page area="invoices">
+      <PageBar tabs={{ state: store.field.status, label: 'Invoices' }} />
+      <DataTable table={useInvoices()} />
+    </Page>
+  ),
+})
+```
+
+## Die Rahmen prüfen
+
+| Breite  | Worauf zu achten ist                                          |
+| ------- | ------------------------------------------------------------- |
+| 1800 px | die Navigationsspalte, die Seitenkopfleiste, die Seitenleiste |
+| 390 px  | die Abschnittsleiste, Mehr, Karten statt Spalten              |
+
+Drücken Sie <Kbd>Mod</Kbd> <Kbd>K</Kbd>, um über die Palette jede Seite zu öffnen.

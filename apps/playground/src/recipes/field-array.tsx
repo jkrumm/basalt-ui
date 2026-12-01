@@ -20,22 +20,26 @@ export function LinesForm({ onSave }: { onSave: (lines: ReturnType<typeof blank>
           {lines.state.value.map((line, i) => (
             <FormRow key={line.id} legend={`Line ${i + 1}`}>
               <form.AppField name={`lines[${i}].item`}>
+                {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
                 {(f) => <f.FormField label="Item">{(bind) => <Input {...bind} />}</f.FormField>}
               </form.AppField>
               <form.AppField name={`lines[${i}].qty`}>
                 {(f) => (
+                  // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
                   <f.FormField label="Quantity">
                     {(bind) => <NumberField {...bind} min={1} />}
                   </f.FormField>
                 )}
               </form.AppField>
               <Button variant="secondary" className="self-end" onClick={() => lines.removeValue(i)}>
-                Remove
+                {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
+                {'Remove'}
               </Button>
             </FormRow>
           ))}
           <Button variant="secondary" onClick={() => lines.pushValue(blank())}>
-            Add line
+            {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
+            {'Add line'}
           </Button>
         </div>
       )}

@@ -1,8 +1,5 @@
-/**
- * States and overlays: one list of deploys in each phase a query passes through, the connection and
- * the age of its data in the page bar, and the overlays a row opens by key. `?phase=` picks a phase;
- * `basalt-ui shot` forces the same ones through `shotState`.
- */
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
@@ -14,10 +11,18 @@ import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { Rocket } from 'lucide-react'
 import type { ReactElement } from 'react'
-import { DEPLOY_STATES, DEPLOYS, DEPLOYS_NOW, stepsOf } from '../../demo/deploys'
+import {
+  DEPLOY_STATES,
+  DEPLOYS,
+  DEPLOYS_NOW,
+  INCIDENT_BILLING,
+  INCIDENT_SEARCH,
+  stepsOf,
+} from '../../demo/deploys'
 import type { Deploy } from '../../demo/deploys'
 import { DeployLists, ServiceNotes } from '../../demo/deploy-menus'
 import { useFixture } from '../../demo/fixture'
+import { label } from '../../demo/i18n'
 import { OVERLAYS } from '../../demo/overlays'
 import { deploysQuery } from '../../queries/kit-states'
 
@@ -25,17 +30,14 @@ const store = defineControls({
   id: 'kit-states',
   scope: 'page',
   fields: {
-    phase: field
-      .enum(['live', 'loading', 'empty', 'error'], 'live', { history: 'push' })
-      .labels({ live: 'Loaded', loading: 'Loading', empty: 'Empty', error: 'Failed' }),
+    phase: field.enum(['live', 'loading', 'empty', 'error'], 'live', { history: 'push' }).labels({
+      live: label(msg`Loaded`),
+      loading: label(msg`Loading`),
+      empty: label(msg`Empty`),
+      error: label(msg`Failed`),
+    }),
   },
 })
-
-/** The phase a tab stands for; `live` is the query's own. */
-const FORCED: Record<'loading' | 'error', Phase> = {
-  loading: 'loading',
-  error: { tag: 'error', message: 'The deploy service answered 502 Bad Gateway.' },
-}
 
 /** The month's incidents, newest first: both closed. */
 const INCIDENTS = [
@@ -43,14 +45,14 @@ const INCIDENTS = [
     id: 'inc-12',
     at: DEPLOYS_NOW - 3 * 86_400_000,
     actor: 'Lin',
-    title: 'closed: search answered 503 after 2.8.1',
+    title: INCIDENT_SEARCH,
     chips: ['search'],
   },
   {
     id: 'inc-11',
     at: DEPLOYS_NOW - 9 * 86_400_000,
     actor: 'Ada',
-    title: 'closed: billing webhooks retried for 40 minutes',
+    title: INCIDENT_BILLING,
     chips: ['billing'],
   },
 ]
@@ -67,55 +69,62 @@ function newest(): Deploy {
 }
 const latest = newest()
 
-/** The last deploy's panel: its head, and the two things a reader does with it. */
-const LAST_DEPLOY: FrameHead = {
-  title: 'Last deploy',
-  subtitle: `${latest.service} ${latest.version}, by ${latest.author}`,
-  icon: Rocket,
-}
-const LAST_DEPLOY_MENU: CardMenu = [
-  {
-    id: 'steps',
-    label: 'Open in a sheet',
-    run: () => OVERLAYS.open('deploy:steps', { deploy: latest }),
-  },
-  {
-    id: 'rollback',
-    label: 'Roll back',
-    run: () => OVERLAYS.open('deploy:rollback', { deploy: latest }),
-  },
-]
-
 function StatesRoute(): ReactElement {
+  const { t } = useLingui()
   const result = shotState(useQuery(deploysQuery))
   const [phase] = useControl(store.field.phase)
   const incidents = useFixture(['kit-states', 'incidents'], INCIDENTS, [])
   const connection = useConnection()
   const freshness = useFreshness([deploysQuery.queryKey])
   const rows = phase === 'empty' ? [] : result.data
+  /** The phase a tab stands for; `live` is the query's own. */
+  const forced: Record<'loading' | 'error', Phase> = {
+    loading: 'loading',
+    error: { tag: 'error', message: t`The deploy service answered 502 Bad Gateway.` },
+  }
   const shown: Phase | QueryStateLike =
-    phase === 'live' || phase === 'empty' ? result : FORCED[phase]
-  const t = useDataTable({
+    phase === 'live' || phase === 'empty' ? result : forced[phase]
+  const { service, version, author } = latest
+  /** The last deploy's panel: its head, and the two things a reader does with it. */
+  const lastDeploy: FrameHead = {
+    title: t`Last deploy`,
+    subtitle: t`${service} ${version}, by ${author}`,
+    icon: Rocket,
+  }
+  const lastDeployMenu: CardMenu = [
+    {
+      id: 'steps',
+      label: t`Open in a sheet`,
+      run: () => OVERLAYS.open('deploy:steps', { deploy: latest }),
+    },
+    {
+      id: 'rollback',
+      label: t`Roll back`,
+      run: () => OVERLAYS.open('deploy:rollback', { deploy: latest }),
+    },
+  ]
+  const table = useDataTable({
     id: 'kit-states-deploys',
-    label: 'Deploys',
+    label: t`Deploys`,
     columns: [
-      c.entity('service', { header: 'Service', sub: (d) => d.version, subMono: true }),
+      c.entity('service', { header: t`Service`, sub: (d) => d.version, subMono: true }),
       c.status('state', {
-        header: 'State',
+        header: t`State`,
         options: [...DEPLOY_STATES],
+        labels: { Live: t`Live`, Failed: t`Failed`, 'Rolled back': t`Rolled back` },
         tone: (value) => TONES[value as keyof typeof TONES],
       }),
-      c.text('author', { header: 'By', priority: 2 }),
-      c.relativeTime('at', { header: 'Deployed' }),
+      c.text('author', { header: t`By`, priority: 2 }),
+      c.relativeTime('at', { header: t`Deployed` }),
       c.actions([
         {
           id: 'steps',
-          label: 'Show steps',
+          label: t`Show steps`,
           run: (d) => OVERLAYS.open('deploy:steps', { deploy: d }),
         },
         {
           id: 'rollback',
-          label: 'Roll back',
+          label: t`Roll back`,
           enabled: (d) => d.state === 'Live',
           run: (d) => OVERLAYS.open('deploy:rollback', { deploy: d }),
         },
@@ -123,7 +132,7 @@ function StatesRoute(): ReactElement {
     ],
     data: rows,
     phase: shown,
-    empty: { cause: 'Nothing deployed in the last 24 hours. A merge to main starts one.' },
+    empty: { cause: t`Nothing deployed in the last 24 hours. A merge to main starts one.` },
     getRowId: (d) => d.id,
     mode: { kind: 'client' },
     now: DEPLOYS_NOW,
@@ -131,48 +140,48 @@ function StatesRoute(): ReactElement {
   return (
     <Page area="kit-states">
       <PageBar
-        tabs={{ state: store.field.phase, label: 'Phase' }}
+        tabs={{ state: store.field.phase, label: t`Phase` }}
         connection={connection}
         refresh={{ scope: 'page', ...freshness.button }}
       />
-      <DataTable table={t} />
+      <DataTable table={table} />
       <CardGrid min="regular">
         <DataPanel
-          {...LAST_DEPLOY}
-          menu={LAST_DEPLOY_MENU}
+          {...lastDeploy}
+          menu={lastDeployMenu}
           phase={result}
           empty={
             result.data?.length === 0
-              ? { cause: 'Nothing deployed yet: a merge to main starts one.' }
+              ? { cause: t`Nothing deployed yet: a merge to main starts one.` }
               : null
           }
           bodySize={{ height: 336 }}
           body={() => {
             const last = result.data?.[0]
             return last === undefined ? null : (
-              <StepRail label="Steps of the last deploy" steps={stepsOf(last)} />
+              <StepRail label={t`Steps of the last deploy`} steps={stepsOf(last, t)} />
             )
           }}
         />
         <EventList
-          title="Incidents"
+          title={t`Incidents`}
           now={DEPLOYS_NOW}
           phase={incidents}
           empty={
             incidents.data?.length === 0
-              ? { cause: 'No incident in 30 days: one opens when a probe fails twice.' }
+              ? { cause: t`No incident in 30 days: one opens when a probe fails twice.` }
               : null
           }
           items={incidents.data ?? []}
           actions={[
             {
               id: 'steps',
-              label: 'Show the deploy',
+              label: t`Show the deploy`,
               run: () => OVERLAYS.open('deploy:steps', { deploy: latest }),
             },
             {
               id: 'copy-title',
-              label: 'Copy summary',
+              label: t`Copy summary`,
               run: (incident) => void navigator.clipboard?.writeText(incident.title),
             },
           ]}
@@ -187,7 +196,7 @@ function StatesRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/states')({
-  staticData: { title: 'States' },
+  staticData: { title: label(msg`States`) },
   validateSearch: store.validateSearch,
   search: { middlewares: store.middlewares },
   component: StatesRoute,

@@ -10,6 +10,7 @@
     ".claude/**",
     ".oxlintrc.basalt.json",
     ".stylelintrc.basalt.json",
+    "src/locales/**",
     "src/routeTree.gen.ts"
   ]
 }

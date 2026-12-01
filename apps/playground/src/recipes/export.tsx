@@ -23,6 +23,7 @@ export function ExportCsv({ table }: { table: DataTableInstance<Run> }) {
     Object.assign(document.createElement('a'), { href: url, download: 'runs.csv' }).click()
     URL.revokeObjectURL(url)
   }
+  // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
   return <Button onClick={save}>Export CSV</Button>
 }
 // #endregion

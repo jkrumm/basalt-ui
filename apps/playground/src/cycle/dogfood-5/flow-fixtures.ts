@@ -5,6 +5,9 @@
  * trend is the Flow page's `trend.states` (`apps/console/src/lib/flow.ts`). Pure data, no I/O.
  */
 
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 /** The clock every age is read against: the console's `KIT_NOW`. */
 export const FLOW_NOW = Date.parse('2026-11-09T12:00:00Z')
 
@@ -35,13 +38,13 @@ export const ORIGINS = [
 ] as const
 export type Origin = (typeof ORIGINS)[number]
 
-export const ORIGIN_LABELS: Record<Origin, string> = {
-  you: 'You',
-  application: 'Application',
-  github: 'GitHub',
-  infrastructure: 'Infrastructure',
-  factory: 'Factory',
-  feedback: 'Feedback',
+export const ORIGIN_LABELS: Record<Origin, MessageDescriptor> = {
+  you: msg`You`,
+  application: msg`Application`,
+  github: msg`GitHub`,
+  infrastructure: msg`Infrastructure`,
+  factory: msg`Factory`,
+  feedback: msg`Feedback`,
 }
 
 const KINDS = ['feature', 'bug', 'chore', 'docs', 'incident'] as const

@@ -1,6 +1,9 @@
 import { navTarget } from 'basalt-ui/router'
+import { msg } from '@lingui/core/macro'
+import { i18n } from '@lingui/core'
 import { createFileRoute, notFound, linkOptions } from '@tanstack/react-router'
 import { z } from 'zod'
+import { label } from '../../../demo/i18n'
 import { ServicesPending } from '../../../cycle/shell-6/pending'
 import { deploysQuery, servicesQuery } from '../../../queries/shell-6'
 import { ServicesPage, services } from '../../../cycle/shell-6/services-page'
@@ -8,7 +11,7 @@ import { ServicesPage, services } from '../../../cycle/shell-6/services-page'
 const SHOT = z.object({ 'shot-state': z.enum(['empty', 'loading', 'error']).optional() })
 
 export const Route = createFileRoute('/cycle/shell-6/services')({
-  staticData: { title: 'Services' },
+  staticData: { title: label(msg`Services`) },
   validateSearch: services.extend(SHOT),
   search: { middlewares: services.middlewares },
   loaderDeps: ({ search }) => ({ service: search.service, shot: search['shot-state'] }),
@@ -23,12 +26,13 @@ export const Route = createFileRoute('/cycle/shell-6/services')({
           'status' in error &&
           error.status === 404
         ) {
+          const id = deps.service
           throw notFound({
             data: {
-              message: `No service has the id "${deps.service}".`,
+              message: i18n._(msg`No service has the id "${id}".`),
               link: {
                 to: navTarget(linkOptions({ to: '/cycle/shell-6/services' })),
-                label: 'Back to services',
+                label: i18n._(msg`Back to services`),
               },
             },
           })

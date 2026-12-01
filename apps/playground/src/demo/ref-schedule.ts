@@ -1,4 +1,6 @@
 import type { ScheduleEvent } from 'basalt-ui/cards'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
 import { BUYERS, ORDERS, SUPPLIERS, TODAY } from './ref-inventory'
 
 /**
@@ -8,10 +10,10 @@ import { BUYERS, ORDERS, SUPPLIERS, TODAY } from './ref-inventory'
 
 export type VisitKind = 'delivery' | 'call' | 'stocktake'
 
-export const VISIT_LABELS: Record<VisitKind, string> = {
-  delivery: 'Delivery',
-  call: 'Supplier call',
-  stocktake: 'Stocktake',
+export const VISIT_LABELS: Record<VisitKind, MessageDescriptor> = {
+  delivery: msg`Delivery`,
+  call: msg`Supplier call`,
+  stocktake: msg`Stocktake`,
 }
 
 /** One entry: a delivery of an order, a call with a supplier's contact, or a whole-day stocktake. */

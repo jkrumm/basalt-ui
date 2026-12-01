@@ -6,8 +6,11 @@ export type Item = { id: string; title: string; age: string }
 export type Cards = Record<Col, Item[]>
 
 export const COLUMNS = [
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
   { id: 'todo', label: 'To do', tone: 'neutral' },
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
   { id: 'doing', label: 'Doing', tone: 'info' },
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
   { id: 'done', label: 'Done', tone: 'good' },
 ] as const satisfies BoardProps<Col, Item>['columns']
 
@@ -38,6 +41,7 @@ export function IssueBoard({ cards }: { cards: Cards }) {
   })
   return (
     <Board
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       label="Issues"
       columns={COLUMNS}
       items={cards}
