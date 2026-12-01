@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { pseudoSource, pseudoText } from './pseudo-app'
+import { pseudoMessage, pseudoSource, pseudoText } from './pseudo-app'
 
 const run = (code: string): string => pseudoSource(code, 'a.tsx')
 
@@ -14,6 +14,14 @@ describe('pseudoText', () => {
     const long = pseudoText('Nothing to show until the first run')
     expect(long.length).toBeGreaterThanOrEqual(Math.ceil(35 * 1.4))
     expect(long).not.toMatch(/~{6}/)
+  })
+})
+
+describe('pseudoMessage', () => {
+  test('accents words and plural arms, keeping placeholders and tags', () => {
+    expect(pseudoMessage('<0>{name}</0>')).toBe('<0>{name}</0>')
+    const out = pseudoMessage('{count, plural, one {# run} other {# runs}}')
+    expect(out).toContain('{count, plural, one {# ŕûñ} other {# ŕûñš}}')
   })
 })
 
@@ -38,10 +46,14 @@ describe('pseudoSource', () => {
     expect(out).toMatch(/`\$\{n\} \[ôþéñ ŕûñš[ ~]*\]`/)
   })
 
-  test('grows what a lazy label returns, through the playground t()', () => {
-    const out = run("export const nav = [{ label: t('Tour') }, { label: () => 'Runs' }]\n")
-    expect(out).toContain('t("[Ţôûŕ~~]")')
+  test('grows what a lazy label returns', () => {
+    const out = run("export const nav = [{ label: () => 'Runs' }]\n")
     expect(out).toContain('() => "[Ŕûñš~~]"')
+  })
+
+  test('leaves macros and <Trans>, whose text is a message id', () => {
+    const code = 'export const A = () => <p title={t`Open`}><Trans>Open <b>runs</b></Trans></p>\n'
+    expect(run(code)).toBe(code)
   })
 
   test('leaves the machine values under a label key, in any shape', () => {

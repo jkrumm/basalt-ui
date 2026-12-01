@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { linguiPlugin } from '../../../../apps/playground/scripts/lingui-bun'
 import type { FixtureSpec } from './fixture/spec'
 import {
   CLOSE_BUDGET_MS,
@@ -66,6 +67,7 @@ beforeAll(async () => {
   const build = await Bun.build({
     entrypoints: [join(import.meta.dirname, 'kit-projects-fixture.jsx')],
     target: 'browser',
+    plugins: [linguiPlugin],
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   })
   if (!build.success)

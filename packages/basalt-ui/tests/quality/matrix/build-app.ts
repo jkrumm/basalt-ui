@@ -13,7 +13,8 @@
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { withTableSheet } from '../../../src/vite/table-sheet'
-import { pseudoSource } from './pseudo-app'
+import { catalogues, compileMacros } from '../../../../../apps/playground/scripts/lingui-bun'
+import { pseudoMessage, pseudoSource } from './pseudo-app'
 import { APP_DIRS, REPO } from './routes'
 import type { MatrixApp } from './routes'
 
@@ -75,6 +76,8 @@ const appPlugin = (app: MatrixApp, pseudo: boolean): Bun.BunPlugin => ({
       contents: `export default ${JSON.stringify(await Bun.file(args.path).text())}`,
       loader: 'js',
     }))
+    // The playground's message catalogues; the pseudo bundle lengthens their messages.
+    catalogues(build, pseudo ? pseudoMessage : undefined)
     // Authored `.mdx` is compiled at build time, as the playground's Vite plugin does.
     build.onLoad({ filter: /\.mdx$/ }, async (args) => {
       const { compile } = (await import(Bun.resolveSync('@mdx-js/mdx', APP_DIRS[app]))) as {
@@ -94,7 +97,7 @@ const appPlugin = (app: MatrixApp, pseudo: boolean): Bun.BunPlugin => ({
       },
       async (args) => {
         const text = await Bun.file(args.path).text()
-        const code = pseudo ? pseudoSource(text, args.path) : text
+        const code = await compileMacros(pseudo ? pseudoSource(text, args.path) : text, args.path)
         return {
           contents: withTableSheet(code, args.path) ?? code,
           loader: args.path.endsWith('x') ? 'tsx' : 'ts',
