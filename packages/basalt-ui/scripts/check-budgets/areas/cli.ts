@@ -86,8 +86,8 @@ export const rows: readonly RowDef[] = [
     // 15801 -> 16058 (reach-guidance): `docs <name>` and `parts --json` print the shipped part docs, so an agent reads one brief without a grep (cli/docs/, +237), the seam counter counts a hand-built card frame (lint/seams.ts +6), help for both. Consumer: the AGENTS block, which names both verbs.
     // 16058 -> 16064 (reach-reference-pages, Issue 3999): `shot detect --facts` reaches the dispatcher and takes one route file, since a file-routed page is one file among its siblings (cli/help.ts +1, cli/shot/detect.ts +5). Consumer: a page built in a file-routed app, which the skills tell to run the fact count.
     // 16064 -> 16416 (Issue 3946): 16416 measured; doctor check 14 (cli/doctor/translations.ts, which reads the provider tag through the tokenizer), the manifest's locales and catalogs keys (cli/manifest.ts), init --locales, and the preset and edit hook reading them.
-    // 16416 -> 16457 (Issue 4057): `shot detect --facts` skips the read-aloud and empty-state strings of a page (cli/shot/facts.ts +41), so a rich page's count lists only what a viewer reads at rest.
-    ceiling: 16457,
+    // 16416 -> 16475 (Issue 4057): `shot detect --facts` skips the read-aloud and empty-state strings of a page (cli/shot/facts.ts +59), so a rich page's count lists only what a viewer reads at rest.
+    ceiling: 16475,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -99,7 +99,7 @@ export const raises: Raises = {
   'cli-lines': [
     {
       from: 16416,
-      to: 16457,
+      to: 16475,
       consumer:
         'a page with chart sentences, empty-state causes and info text that runs the fact count the basalt-design skill names: `shot detect --facts` no longer reports a word only those strings repeat (reach-fix-guidance)',
       repo: 'basalt-ui',
