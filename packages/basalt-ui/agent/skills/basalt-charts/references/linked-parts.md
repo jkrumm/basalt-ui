@@ -12,6 +12,7 @@ Every chart, table and list that shows the page's items takes the one `useChartF
 ## Which arm joins
 
 - The focus is built over the whole array the chart draws (`data`): a row the focus lacks matches nothing. A list of a subset maps its rows to it by id; a row with no entry clears the focus.
+- The focus hook runs before the query settles: `useChartFocus(query.data, options)` takes `undefined` while it is pending, so no `?? []` stands in for the rows. Draw only in the ready phase (a frame's `chart` runs when it is ready) and pass the chart `focus.items`, the settled array, or the narrowed `query.data`; `basalt/data-primitive` reports a `data={rows ?? []}` fallback even where the pane renders only when ready, because it reads syntax, not the gate.
 - Draw the chart at the list's grain where you can, so a row and a mark are one item.
 - A table of the chart's items is `DataTable focus={focus}` (by `getRowId`, through its own sort and filter), never a plain `Table`. A `BarList` or `RowList` takes `focus={{ focus, id }}`, `id(item)` naming a row's `key ?? label`; hand-drawn rows spread `focus.item(i)`.
 - A table of another grain joins through `focus={{ focus, holds: (row, item) => … }}`: a window holds its run of hours (`h.at >= w.from && h.at <= w.to`), never one minute; a row under a parent holds the parent.

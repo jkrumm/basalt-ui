@@ -40,6 +40,8 @@ An incident page said one fact four times: the headline "13 of 19 services are a
 
 Run `basalt-ui shot detect --facts <page dir or file>` after the first typecheck and after every cut; it needs no shot round; with `--out <dir>` its findings join that round's. It reads the strings a viewer reads in the page's `.tsx` files and reports each word said in four or more strings, each two-word phrase said in two or more, and each string constant read in two or more places as a `communication-5/repeated-*` finding. A reported word is cut or reworded in every string but one; it is never explained away. Keep every string the page writes in the page's own `.tsx` files, so none hides in a helper the count skips.
 
+The count skips what is read aloud or shown only in an empty state (a `sentence`, `ariaLabel`, `announce`, `info` or `cause` value), and counts every other string the files write: a menu item, a column or filter label, a toolbar field. A rich page therefore reports repeats that are not one fact said twice on screen. Read each reported word against the 1800 rest shot: a word that two visible slots show is a finding; one that only a menu entry and a head share is not, and a word that only the menu repeats is left.
+
 The count reads literal strings, so read the 1800 rest shot aloud as well, top to bottom, and group the rendered strings by what they say, not by their letters. Four shapes it cannot see:
 
 - One value printed by one helper or one label map (a `Record<K, string>`) into several parts: run `rg -n '<name>' <page dir>` and count each use that reaches the viewer.
