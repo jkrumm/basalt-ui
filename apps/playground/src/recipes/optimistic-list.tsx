@@ -21,10 +21,9 @@ export function Tags() {
   const remove = useMutation({
     mutationFn: (tag: Tag) => tagsApi.remove(tag.id),
     ...writes<Tag>((prev, gone) => prev.filter((tag) => tag.id !== gone.id)),
-    // The toast waits for the server: Undo after a refused delete would create the tag twice.
     onSuccess: (_data, tag) =>
       notify('success', {
-        message: 'Tag deleted',
+        message: 'Deleted',
         undo: { revert: () => create.mutate(tag.name) },
       }),
   })
