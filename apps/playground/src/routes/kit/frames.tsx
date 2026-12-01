@@ -405,7 +405,7 @@ function FloorPrice({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' 
     <ChartCard
       icon={Image}
       title="Floor price"
-      badge={{ label: 'Alert 2.30 ETH', tone: 'info', icon: Bell }}
+      badge={{ label: 'Alert 2.30 ETH', icon: Bell }}
       subtitle={['Lumen Keys', '8,888 items']}
       controls={filterSlot([spec(store.widget.floor.range, 'Range', { as: 'segmented' })])}
       actions={[
