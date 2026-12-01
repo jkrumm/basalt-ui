@@ -366,7 +366,7 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
   // A mark that named another slot (`card: 'meta'` keeps a meter a line) yields the answer to a value
   // column that can carry it; a priority 3 column cannot, so there the mark still answers.
   const free = marks.find((i) => inputs[i]!.cardFirst !== true || places[i] === 'value')
-  const standIn = inputs.findIndex((c, i) => drawn(i) && places[i] === 'value' && c.priority !== 3)
+  const standIn = places.findIndex((p, i) => p === 'value' && drawn(i) && priorities[i] !== 3)
   const answer =
     named !== -1 ? named : (free ?? (standIn !== -1 ? standIn : (marks[0] ?? firstValue)))
   // The two lines under the title: the columns that named their slot first, then declaration order.
