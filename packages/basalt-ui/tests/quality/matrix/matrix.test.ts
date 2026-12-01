@@ -16,7 +16,7 @@
  */
 import { afterAll, describe, expect, test } from 'bun:test'
 import { runCell, runLanguageCell } from './assertions'
-import { MATRIX_LANGUAGES, keepsCell } from './core'
+import { CORE, MATRIX_LANGUAGES, keepsCell } from './core'
 import type { CellView, MatrixLanguage, MatrixRun } from './core'
 import type { BasaltMessages } from '../../../src/core/messages'
 import { de } from '../../../src/messages/de'
@@ -169,7 +169,8 @@ describe.skipIf(harness === null)('language cells: no cut or overlapping built-i
         // The provider writes `<html lang>` once the pack has loaded: without it the cell reads English.
         await page.waitForSelector(`html[lang="${LOCALES[language]}"]`, { timeout: 15_000 })
         await page.waitForSelector('[data-slot], main', { timeout: 15_000 })
-        const failures = await runLanguageCell(page, builtinsOf(language))
+        const core = CORE.some((cell) => cell.kind === language && cell.route === route)
+        const failures = await runLanguageCell(page, builtinsOf(language), core)
         const { unexpected, matched } = classify(route, failures)
         for (const entry of matched) used.add(entry)
         expect(unexpected.join('\n')).toBe('')

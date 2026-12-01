@@ -510,13 +510,14 @@ function cellSteps(page: Page, options: CellOptions): Step[] {
  * The layout checks of a language cell: a translation changes the length of words and nothing else,
  * so the cell asks only whether they fit. The overflow sweep stays last (see `cellSteps`).
  */
-function languageSteps(page: Page, builtins: readonly string[]): Step[] {
+function languageSteps(page: Page, builtins: readonly string[], mustRead: boolean): Step[] {
   return [
     { name: 'fit', run: () => fit(page) },
     {
       name: 'labels',
       run: async () => {
-        if ((await labels(page, builtins)) === 0)
+        // A core page is known to show built-in words; a bare page (the sign-in forms) may show none.
+        if ((await labels(page, builtins)) === 0 && mustRead)
           throw new Error('read no built-in string of the pack: the page is not in this language')
       },
     },
@@ -540,5 +541,8 @@ async function run(steps: readonly Step[]): Promise<string[]> {
 export const runCell = (page: Page, options: CellOptions): Promise<string[]> =>
   run(cellSteps(page, options))
 
-export const runLanguageCell = (page: Page, builtins: readonly string[]): Promise<string[]> =>
-  run(languageSteps(page, builtins))
+export const runLanguageCell = (
+  page: Page,
+  builtins: readonly string[],
+  mustRead: boolean,
+): Promise<string[]> => run(languageSteps(page, builtins, mustRead))
