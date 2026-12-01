@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
+import { InfoHint } from '../../ui/info-hint'
 import { nextIndex, useRowKeyboard } from './keyboard'
 import type { RowKeyboardOptions } from './keyboard'
 
@@ -194,4 +195,42 @@ describe('useRowKeyboard', () => {
     expect(tabStops()).toEqual(['d'])
     expect(row('d').hasAttribute('data-active')).toBe(true)
   })
+})
+
+function Defined({
+  onActivate,
+  cells,
+}: {
+  onActivate: (id: string) => void
+  cells?: number | undefined
+}): ReactNode {
+  const kb = useRowKeyboard({ rowIds: IDS, onActivate, cells })
+  return (
+    <table>
+      <tbody>
+        <tr data-testid="row-a" {...kb.rowProps('a')}>
+          <td data-identity="" {...kb.cellProps('a', 0)}>
+            Acme
+            <InfoHint label="Net revenue">Revenue after refunds.</InfoHint>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  )
+}
+
+describe("a definition's panel inside a row", () => {
+  for (const [look, cells] of [
+    ['row', undefined],
+    ['grid', 1],
+  ] as const) {
+    test(`a click in it never activates the row (${look} look)`, () => {
+      const onActivate = mock((_id: string) => undefined)
+      render(<Defined onActivate={onActivate} cells={cells} />)
+      fireEvent.click(screen.getByText('Revenue after refunds.'))
+      expect(onActivate).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByText('Acme'))
+      expect(onActivate).toHaveBeenCalledTimes(1)
+    })
+  }
 })

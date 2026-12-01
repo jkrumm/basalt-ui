@@ -76,6 +76,7 @@ function Subject({
   bulk = [],
   drag,
   data = DEALS,
+  onRowActivate,
 }: {
   /** `null` passes no `layouts`: the default. */
   layouts?: readonly (BuiltinLayout | TableLayoutSpec<Deal>)[] | null
@@ -84,6 +85,7 @@ function Subject({
   bulk?: Action<BulkTarget<Deal>>[]
   drag?: DragLike
   data?: readonly Deal[]
+  onRowActivate?: (row: Deal) => void
 }): ReactElement {
   const c = col<Deal>()
   const t = useDataTable<Deal>({
@@ -104,6 +106,7 @@ function Subject({
     mode: { kind: 'client' },
     ...(layouts !== null && { layouts }),
     selection: { bulk },
+    ...(onRowActivate !== undefined && { onRowActivate }),
   })
   const built = modelOf(t)
   useEffect(() => {
@@ -233,6 +236,21 @@ describe('switching layouts', () => {
 })
 
 describe('the board', () => {
+  test("a click in a definition's panel inside a card never opens the card", async () => {
+    const opened: string[] = []
+    render(<Subject layout="board" onRowActivate={(deal) => opened.push(deal.id)} />)
+    await waitFor(() => expect(document.querySelector('[data-slot="board"]')).not.toBeNull())
+    const card = itemOf('a').querySelector<HTMLElement>('[data-slot="table-board-card"]')!
+    // A card draws its own text, so the panel an InfoHint leaves in its host's DOM is put in by hand.
+    const panel = card.appendChild(document.createElement('span'))
+    panel.setAttribute('data-info-panel', '')
+    const text = panel.appendChild(document.createElement('span'))
+    fireEvent.click(text)
+    expect(opened).toEqual([])
+    fireEvent.click(card)
+    expect(opened).toEqual(['a'])
+  })
+
   test('a drop between columns commits the option and the card moves at once', async () => {
     const drag = fakeDrag()
     const commit = mock((_row: Deal, _value: string) => new Promise<void>(() => undefined))
