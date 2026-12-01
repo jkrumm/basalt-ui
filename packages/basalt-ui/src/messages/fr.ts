@@ -158,10 +158,13 @@ export const fr: BasaltMessages = {
   'flow.fit': 'Ajuster à l’écran',
   'flow.zoom': 'Zoom',
   'flow.zoomLevel': (f, scale) => f.number(scale, { style: 'percent' }),
-  'flow.issues': (f, count) => `${count} ${f.plural(count) === 'one' ? 'problème' : 'problèmes'}`,
+  'flow.issues': (f, count) =>
+    `${f.number(count)} ${f.plural(count) === 'one' ? 'problème' : 'problèmes'}`,
   'flow.rowIssue': (_f, text) => `Problème\u00a0: ${text}`,
-  'flow.toFix': (_f, count) =>
-    count === 1 ? 'À corriger avant l’exécution' : `${count} points à corriger avant l’exécution`,
+  'flow.toFix': (f, count) =>
+    count === 1
+      ? 'À corriger avant l’exécution'
+      : `${f.number(count)} points à corriger avant l’exécution`,
   'flow.allSet': 'Tout le nécessaire est en place',
 
   // kanban
