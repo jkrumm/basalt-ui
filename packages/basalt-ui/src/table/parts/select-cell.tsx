@@ -75,6 +75,7 @@ async function settle(run: () => unknown): Promise<void> {
 export function SelectCell<T>({ row, value, edit, tabbable }: SelectCellProps<T>): ReactElement {
   const [pending, setPending] = useState(false)
   const label = edit.label(row)
+  const wordOf = (option: string): string => edit.labels?.[option] ?? option
 
   const commit = (next: string | null): void => {
     if (next === null || next === value) return
@@ -94,19 +95,25 @@ export function SelectCell<T>({ row, value, edit, tabbable }: SelectCellProps<T>
       onKeyDown={onKey}
     >
       {edit.options.length > SELECT_MAX_OPTIONS ? (
-        <Combobox items={edit.options} value={value} onValueChange={commit} disabled={pending}>
+        <Combobox
+          items={edit.options}
+          itemToStringLabel={wordOf}
+          value={value}
+          onValueChange={commit}
+          disabled={pending}
+        >
           <ComboboxInput aria-label={label} size="sm" tabIndex={tabIndex} />
           <ComboboxContent>
             {(item: string) => (
               <ComboboxItem key={item} value={item}>
-                {item}
+                {wordOf(item)}
               </ComboboxItem>
             )}
           </ComboboxContent>
         </Combobox>
       ) : (
         <Select
-          items={edit.options.map((o) => ({ value: o, label: o }))}
+          items={edit.options.map((o) => ({ value: o, label: wordOf(o) }))}
           value={value}
           onValueChange={commit}
           disabled={pending}
@@ -117,7 +124,7 @@ export function SelectCell<T>({ row, value, edit, tabbable }: SelectCellProps<T>
           <SelectContent>
             {edit.options.map((option) => (
               <SelectItem key={option} value={option}>
-                {option}
+                {wordOf(option)}
               </SelectItem>
             ))}
           </SelectContent>

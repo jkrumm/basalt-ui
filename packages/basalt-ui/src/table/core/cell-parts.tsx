@@ -7,7 +7,8 @@
 import type { ReactNode } from 'react'
 
 import { cn } from '../../core/cn'
-import type { IconComponent } from '../../core/ports'
+import type { Delta, IconComponent } from '../../core/ports'
+import { DeltaBadge } from '../../ui/badge'
 
 export type CellStackProps = {
   /** The first line: the value as the reader scans the column. */
@@ -28,11 +29,11 @@ export type CellStackProps = {
  * follows the first on one line, as `c.entity`'s `sub` does.
  *
  * @useWhen the `render` of a `c.cell` draws a value with a second line: a figure over its change or its share, a name over a meta line
- * @neverWhen the value is a `c.number` or `c.money` figure (use their `sub` option), or a record name with a sub line (use `c.entity`)
+ * @neverWhen the value is a `c.number` or `c.money` figure (use their `sub` and `delta` options), or a record name with a sub line (use `c.entity`)
  * @instead col
  *
  * @example
- * c.cell('spend', { value: (r) => r.spend, text: usd, render: (v, r) => <CellStack text={usd(v)} sub={`${pct(v / r.budget)} of budget`} /> })
+ * c.cell('plan', { value: (r) => r.plan, text: (p) => p.name, render: (p) => <CellStack text={p.name} sub={`${p.seats} seats`} /> })
  */
 export function CellStack({ text, sub, mono = false, subMono = false }: CellStackProps): ReactNode {
   return (
@@ -103,32 +104,53 @@ export function CellMeta({ items }: CellMetaProps): ReactNode {
 }
 
 /**
- * A cell's figure over its muted second line (`sub` on `c.number` and `c.money`, and `CellStack`):
- * two lines in the row, one in a virtual table. Without a line the figure is drawn as it is.
+ * A cell's figure over its second line (`delta` and `sub` on `c.number` and `c.money`, `sub` on
+ * `c.status`, and `CellStack`): the change first, then the muted words; two lines in the row, one in a
+ * virtual table. A phone card's title and meta lines keep the change and drop the words. Without a
+ * second line the figure is drawn as it is.
  */
 export function SubLine({
   sub,
   subMono = false,
+  delta,
   children,
 }: {
   sub: string | readonly CellMetaItem[] | null | undefined
   subMono?: boolean
+  /** The figure's toned change, first on the second line. */
+  delta?: Delta | null | undefined
   children: ReactNode
 }): ReactNode {
-  if (sub === undefined || sub === null || sub.length === 0) return children
+  const words = sub !== undefined && sub !== null && sub.length > 0 ? sub : undefined
+  const change = delta !== undefined && delta !== null && delta.value !== '' ? delta : undefined
+  if (words === undefined && change === undefined) return children
+  const line = words !== undefined && (
+    <span
+      data-slot="table-cell-stack-sub"
+      data-monospace={subMono ? '' : undefined}
+      className={cn(
+        'min-w-0 truncate text-xs text-muted-foreground',
+        subMono && 'font-mono tabular-nums',
+      )}
+    >
+      {typeof words === 'string' ? words : <CellMeta items={words} />}
+    </span>
+  )
   return (
     <span data-slot="table-cell-stack" className="grid max-w-full min-w-0">
       {children}
-      <span
-        data-slot="table-cell-stack-sub"
-        data-monospace={subMono ? '' : undefined}
-        className={cn(
-          'min-w-0 truncate text-xs text-muted-foreground',
-          subMono && 'font-mono tabular-nums',
-        )}
-      >
-        {typeof sub === 'string' ? sub : <CellMeta items={sub} />}
-      </span>
+      {change === undefined ? (
+        line
+      ) : (
+        <span data-slot="table-cell-stack-change" className="block min-w-0 truncate">
+          <DeltaBadge
+            value={change.value}
+            polarity={change.polarity}
+            {...(change.label !== undefined && { label: change.label })}
+          />{' '}
+          {line}
+        </span>
+      )}
     </span>
   )
 }

@@ -94,14 +94,14 @@ export type PlannedColumn = {
   phoneKeep: boolean
   /**
    * The answering column of `phone: 'cards'` (the list row), drawn at its right edge: the column that
-   * names the card's `value` slot, else the first that draws a meter, a delta or a status, else the
-   * column placed in `value`.
+   * names the card's `value` slot, else the first that draws a meter, a delta or a status and named
+   * no other slot, else the column placed in `value`.
    */
   phoneValue: boolean
   /**
-   * Which muted value `phone: 'cards'` draws under the title: the first two visible columns placed in
-   * `subtitle`, `meta` or `value` that are not the answering one, in declaration order. Every other
-   * column leaves the row and is reached through the tap.
+   * Which muted value `phone: 'cards'` draws under the title: two visible columns placed in
+   * `subtitle`, `badge`, `meta` or `value` that are not the answering one, those that named their slot
+   * first, drawn in declaration order. Every other column leaves the row and is reached through the tap.
    */
   phoneMeta: 1 | 2 | null
   /** The caller asked for `card: 'detail'`: any other column in `detail` was left there by its kind or by a full slot. */
@@ -361,13 +361,20 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
   const named = inputs.findIndex(
     (c, index) => c.cardFirst === true && drawn(index) && places[index] === 'value',
   )
-  const marks = inputs.findIndex((c, index) => drawn(index) && marked(c))
-  const answer = named !== -1 ? named : marks !== -1 ? marks : firstValue
-  const lines = places.flatMap((p, index) =>
-    (p === 'subtitle' || p === 'meta' || p === 'value') && visible[index] && index !== answer
-      ? [index]
-      : [],
+  // A mark answers only when no column named another slot for it: `card: 'meta'` keeps a meter a line.
+  const marks = inputs.findIndex(
+    (c, index) => drawn(index) && marked(c) && !(c.cardFirst === true && places[index] !== 'value'),
   )
+  const answer = named !== -1 ? named : marks !== -1 ? marks : firstValue
+  // The two lines under the title: the columns that named their slot first, then declaration order.
+  const candidates = inputs.flatMap((_c, index) =>
+    drawn(index) && index !== answer ? [index] : [],
+  )
+  const slotNamed = (index: number): number => (inputs[index]!.cardFirst === true ? 0 : 1)
+  const lines = candidates
+    .toSorted((a, b) => slotNamed(a) - slotNamed(b))
+    .slice(0, 2)
+    .toSorted((a, b) => a - b)
   const columns = inputs.map((c, index): PlannedColumn => ({
     id: c.id,
     kind: c.kind,

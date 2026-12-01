@@ -80,6 +80,8 @@ export type SelectEdit<T> = {
   label: (row: T) => string
   options: readonly string[]
   commit: (row: T, value: string) => unknown
+  /** The text of each option; the stored value without an entry. */
+  labels?: Readonly<Record<string, string>>
 }
 
 /** The reduce a column's footer and group rows print (concept section 3, Footer). */
@@ -205,7 +207,7 @@ export type KindSpec<T> = {
   render: ((row: T, env: CellEnv) => ReactNode) | null
   /** `status`: the closed option list (sort order and filter values). */
   options?: readonly string[]
-  /** `status`: the text drawn for an option value (cell, card, filter); absent, the value itself. */
+  /** `status`, `select`: the text drawn for an option value (cell, card, filter); absent, the value itself. */
   labels?: Readonly<Record<string, string>>
   /** `status`, `tags`: the tone of an option's dot or chip, drawn in its filter list and its order list too. */
   tone?: (value: string) => Tone
@@ -514,7 +516,7 @@ export function shownText<T>(spec: KindSpec<T>, row: T, format: Format, now: num
   const raw = spec.value(row)
   // An entity's search leads with its sub line, a select's with the control's name: both show the value.
   if (spec.kind === 'entity' || spec.kind === 'select')
-    return raw === null || raw === undefined ? '' : String(raw)
+    return raw === null || raw === undefined ? '' : (spec.labels?.[String(raw)] ?? String(raw))
   return (spec.search?.(row, format, now) ?? '').split('\n')[0] ?? ''
 }
 

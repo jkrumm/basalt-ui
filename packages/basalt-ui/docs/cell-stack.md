@@ -1,7 +1,7 @@
 ---
 name: CellStack
 use when: 'the `render` of a `c.cell` draws a value with a second line: a figure over its change or its share, a name over a meta line'
-never when: 'the value is a `c.number` or `c.money` figure (use their `sub` option), or a record name with a sub line (use `c.entity`)'
+never when: 'the value is a `c.number` or `c.money` figure (use their `sub` and `delta` options), or a record name with a sub line (use `c.entity`)'
 instead: [col]
 subpath: basalt-ui/table
 peers: []
@@ -28,5 +28,5 @@ CellStack({ text, sub, mono, subMono }: CellStackProps): ReactNode
 ## Example
 
 ```tsx
-c.cell('spend', { value: (r) => r.spend, text: usd, render: (v, r) => <CellStack text={usd(v)} sub={`${pct(v / r.budget)} of budget`} /> })
+c.cell('plan', { value: (r) => r.plan, text: (p) => p.name, render: (p) => <CellStack text={p.name} sub={`${p.seats} seats`} /> })
 ```

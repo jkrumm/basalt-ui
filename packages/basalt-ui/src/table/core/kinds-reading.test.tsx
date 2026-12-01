@@ -13,6 +13,7 @@ import { DataTable } from '../parts/data-table'
 import { modelOf, useDataTable } from '../use-data-table'
 import type { TableModel } from '../use-data-table'
 import { col, specOf } from './kinds'
+import { shownText } from './kinds-spec'
 import type { KindColumn } from '../contract'
 import { cellAttributes, durationText } from './kinds-cells'
 import type { CellEnv } from './kinds-spec'
@@ -674,4 +675,95 @@ describe('in a table', () => {
       expect(order()).toEqual(expected)
     })
   }
+})
+
+describe('what a cell says beyond its figure', () => {
+  const change = () => ({ value: '+12%', polarity: 'up-good' }) as const
+
+  test('a delta is a toned change under the figure, and the unit stays on the figure line', () => {
+    const td = cell(c.number('open', { unit: 'min', delta: change, sub: () => 'this week' }), ARGO)
+    expect(td.querySelector('[data-figure-unit]')?.getAttribute('data-figure-unit')).toBe(' min')
+    expect(td.querySelector('[data-figure-unit]')?.textContent).toBe('5')
+    expect(td.querySelector('[data-slot="delta-badge"]')?.getAttribute('data-tone')).toBe('good')
+    expect(td.querySelector('[data-slot="table-cell-stack-sub"]')?.textContent).toBe('this week')
+  })
+
+  test('a money figure is compact on request, and a percent unit takes no space', () => {
+    const money = cell(c.money('cycleMs', { currency: 'USD', compact: true }), {
+      ...ARGO,
+      cycleMs: 12_400,
+    })
+    expect(money.textContent).toBe('12.4K')
+    const share = cell(c.number('open', { unit: '%' }), ARGO)
+    expect(share.querySelector('[data-figure-unit]')?.getAttribute('data-figure-unit')).toBe('%')
+  })
+
+  test('an entity draws a tag beside the name and two lines when stacked', () => {
+    const td = cell(
+      c.entity('name', {
+        stacked: true,
+        sub: () => 'main',
+        tag: () => ({ label: 'Paused', tone: 'warn' }),
+      }),
+      ARGO,
+    )
+    expect(td.querySelector('[data-slot="table-entity"]')?.hasAttribute('data-stacked')).toBe(true)
+    expect(td.querySelector('[data-slot="table-tag"]')?.textContent).toBe('Paused')
+    expect(td.querySelector('[data-slot="table-entity-lines"]')?.textContent).toBe('argoPausedmain')
+  })
+
+  test('a status holds a second value, a progress its digits, a countdown its own word', () => {
+    const status = cell(c.status('production', { options: ['quiet'], sub: () => '3m 49s' }), ARGO)
+    expect(status.querySelector('[data-slot="table-cell-stack-sub"]')?.textContent).toBe('3m 49s')
+    const progress = cell(c.progress('open', { digits: 1 }), { ...ARGO, open: 0.958 })
+    expect(progress.textContent).toContain('95.8%')
+    const spent = cell(c.countdown('name', { label: (days) => (days < 0 ? 'Spent' : undefined) }), {
+      ...ARGO,
+      name: '2026-11-10',
+    })
+    expect(spent.textContent).toBe('Spent')
+  })
+
+  test('a select writes its labels and sizes to the longest one', () => {
+    const column = c.select('name', {
+      label: (r) => `Owner of ${r.name}`,
+      options: ['argo', 'basalt'],
+      labels: { argo: 'Argo', basalt: 'Basalt, the long one' },
+      commit: () => undefined,
+    })
+    const spec = specOf(column)
+    expect(shownText(spec, BASALT, ENV.format, NOW)).toBe('Basalt, the long one')
+    expect(spec.width).toEqual({ ch: 25, flex: false })
+  })
+
+  test('an own cell keeps an empty list as a value under its own absent rule', () => {
+    const none = (absent?: () => boolean) =>
+      cell(
+        c.cell('shipped', {
+          value: () => [] as readonly number[],
+          text: (v) => `${v.length}`,
+          render: () => 'free',
+          ...(absent !== undefined && { absent }),
+        }),
+        ARGO,
+      )
+    expect(none().textContent).toBe('–')
+    expect(none(() => false).textContent).toBe('free')
+  })
+
+  test('a run column that neither sorts nor filters takes no room for a state mark', () => {
+    const [day] = c.run('day', [1], {
+      key: String,
+      header: () => ({ label: '12', sub: 'Mon' }),
+      column: (id) =>
+        c.cell(id, {
+          value: (r) => r.open,
+          text: String,
+          render: String,
+          sort: false,
+          width: 3,
+        }),
+    })
+    expect(specOf(day as KindColumn<Project>).width).toEqual({ ch: 3, flex: false })
+  })
 })

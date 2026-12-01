@@ -34,6 +34,8 @@ export type Row = {
   n: number
   tone?: Tone | undefined
   text?: string | undefined
+  /** The point was given `label: ''`: its readout adds no stamp. */
+  unstamped?: boolean | undefined
 }
 
 const finite = (v: number | null): v is number => v !== null && Number.isFinite(v)
@@ -52,6 +54,8 @@ export function toRows(series: readonly (SparkPoint | MiniBarPoint)[]): Row[] {
         v: finite(item.value ?? null) ? (item.value as number) : null,
         at: item.at === undefined ? null : toDate(item.at),
         label: item.label === undefined || item.label === '' ? null : item.label,
+        // `label: ''`: the point's `text` carries its own stamp, so none is added.
+        unstamped: item.label === '',
         n: i + 1,
         tone: item.tone,
         text: item.text === undefined || item.text === '' ? undefined : item.text,
@@ -156,7 +160,7 @@ export const compactNumber = (f: Format) => (v: number) =>
  * reads an x beside its y.
  */
 export function pointName(row: Row | undefined, f: Format): string | null {
-  if (row === undefined) return null
+  if (row === undefined || row.unstamped === true) return null
   if (row.label !== null) return row.label
   if (row.at !== null) return f.date(row.at, 'short', { year: undefined })
   return row.n > 0 ? `#${f.number(row.n)}` : null

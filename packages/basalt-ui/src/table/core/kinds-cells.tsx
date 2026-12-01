@@ -178,6 +178,9 @@ export function RelativeTimeCell({
   )
 }
 
+/** A record's state beside its name. */
+export type EntityTag = { label: string; tone?: Tone | undefined }
+
 export function EntityCell({
   value,
   href,
@@ -187,38 +190,57 @@ export function EntityCell({
   subMono = false,
   image,
   id,
+  tag,
+  stacked = false,
 }: {
   value: string
   href: LinkHref | undefined
   icon: IconComponent | undefined
   sub: string | undefined
-  /** A logo or photo: a 16 px face before the name; `src` is absent for a row with none (initials show). */
+  /** A logo or photo: a face before the name; `src` is absent for a row with none (initials show). */
   image?: { src: string | undefined; shape: 'person' | 'object' } | undefined
   /** A short reference (`INV-0042`) in muted mono beside the name. */
   id?: string | undefined
+  /** A state of the record (`Paused`) as a chip beside the name. */
+  tag?: EntityTag | undefined
+  /** Two lines: the sub under the name, and the face or icon as a 28 px tile beside both. */
+  stacked?: boolean
   /** The name is a time or an id: the mono face with tabular numerals. */
   mono?: boolean
   /** The sub line is a time or an id: the mono face with tabular numerals. */
   subMono?: boolean
 }): ReactNode {
   const name = href === undefined ? value : <AppLink href={href}>{value}</AppLink>
-  return (
-    <span data-slot="table-entity" className="flex min-w-0 items-center gap-2">
-      {image !== undefined ? (
-        <Avatar
-          name={value}
-          {...(image.src !== undefined && { src: image.src })}
-          shape={image.shape}
-          size="xs"
-          aria-hidden="true"
-        />
-      ) : (
-        Icon !== undefined && <Icon aria-hidden="true" size={16} />
-      )}
+  const face =
+    image !== undefined ? (
+      <Avatar
+        name={value}
+        {...(image.src !== undefined && { src: image.src })}
+        shape={image.shape}
+        size={stacked ? 'md' : 'xs'}
+        className="shrink-0"
+        aria-hidden="true"
+      />
+    ) : Icon === undefined ? undefined : stacked ? (
+      <Avatar
+        name={value}
+        icon={Icon}
+        shape="object"
+        size="md"
+        className="shrink-0"
+        aria-hidden="true"
+      />
+    ) : (
+      <Icon aria-hidden="true" size={16} className="shrink-0" />
+    )
+  // The name takes its own width and gives way last: it truncates only when the cell cannot hold it,
+  // while the sub has no width of its own and takes what is left.
+  const head = (
+    <span data-slot="table-entity-head" className="flex min-w-0 items-center gap-2">
       <span
         data-slot="table-entity-name"
         data-monospace={mono ? '' : undefined}
-        className={cn('max-w-full min-w-0 shrink-0 truncate', mono && 'font-mono tabular-nums')}
+        className={cn('min-w-0 truncate', mono && 'font-mono tabular-nums')}
       >
         {name}
       </span>
@@ -230,17 +252,40 @@ export function EntityCell({
           {id}
         </span>
       )}
-      {sub !== undefined && (
-        <span
-          data-slot="table-entity-sub"
-          data-monospace={subMono ? '' : undefined}
-          className={cn(
-            'min-w-0 flex-1 truncate text-muted-foreground',
-            subMono && 'font-mono tabular-nums',
-          )}
-        >
-          {sub}
+      {tag !== undefined && <TagChip tone={tag.tone ?? 'neutral'} text={tag.label} />}
+    </span>
+  )
+  const second = sub !== undefined && (
+    <span
+      data-slot="table-entity-sub"
+      data-monospace={subMono ? '' : undefined}
+      className={cn(
+        'min-w-0 truncate text-muted-foreground',
+        stacked ? 'text-xs' : 'flex-1',
+        subMono && 'font-mono tabular-nums',
+      )}
+    >
+      {sub}
+    </span>
+  )
+  return (
+    <span
+      data-slot="table-entity"
+      data-lead={face === undefined ? undefined : ''}
+      data-stacked={stacked ? '' : undefined}
+      className={cn('flex min-w-0 items-center', stacked ? 'gap-2.5' : 'gap-2')}
+    >
+      {face}
+      {stacked ? (
+        <span data-slot="table-entity-lines" className="grid min-w-0 text-start leading-tight">
+          {head}
+          {second}
         </span>
+      ) : (
+        <>
+          {head}
+          {second}
+        </>
       )}
     </span>
   )
@@ -496,12 +541,12 @@ const TAG_TONE: Readonly<Record<Tone, string>> = {
 
 function TagChip({
   tone,
-  hidden,
+  hidden = false,
   text,
   icon: Icon,
 }: {
   tone: Tone
-  hidden: boolean
+  hidden?: boolean
   text: string
   icon?: IconComponent | undefined
 }): ReactNode {
@@ -651,25 +696,29 @@ export function CountdownCell({
   now,
   zone,
   limits,
+  words,
 }: {
   value: unknown
   format: Format
   now: number
   zone: string | undefined
   limits: CountdownLimits
+  /** The column's own words for this distance in days; they win over the default and the date. */
+  words?: ((days: number) => string | null | undefined) | undefined
 }): ReactNode {
   const t = useMessages(table)
   const days = countdownDays(value, now, zone)
   const label = dateLabel(value, format, 'short')
   if (days === null || label === null) return <Absent />
   const text =
-    Math.abs(days) > limits.horizon
+    words?.(days) ??
+    (Math.abs(days) > limits.horizon
       ? label.text
       : days === 0
         ? t('table.countdownToday')
         : days < 0
           ? t('table.countdownLate', -days)
-          : t('table.countdownIn', days)
+          : t('table.countdownIn', days))
   const tone = countdownTone(days, limits)
   return (
     <time
@@ -861,6 +910,27 @@ export function PartsCell({
   )
 }
 
+/**
+ * A figure and the unit its column header carries: the phone card hides the head, so its sheet prints
+ * `data-figure-unit` after the figure, on the figure's own line (`table.css`).
+ */
+export function WithUnit({
+  unit,
+  children,
+}: {
+  unit: string | undefined
+  children: ReactNode
+}): ReactNode {
+  if (unit === undefined || unit === '') return children
+  // A percent or a multiplier sits against its figure; a word or a code takes a space.
+  const spaced = /^[%‰×]/.test(unit) ? unit : ` ${unit}`
+  return (
+    <span data-slot="table-figure-unit" data-figure-unit={spaced}>
+      {children}
+    </span>
+  )
+}
+
 /** A column's trend: the value before, the words that name when it was, and which way is better. */
 export type TrendSpec = {
   before: number | null | undefined
@@ -970,11 +1040,14 @@ export function FigureCell({
   tone,
   trend,
   age,
+  unit,
   format,
   now,
 }: {
   /** The figure as written; an absent value passes the dash, so its slots keep the column's line. */
   text: ReactNode
+  /** The header's unit, for the phone card (`WithUnit`). */
+  unit?: string | undefined
   fraction?: { part: number; whole: number } | undefined
   tone?: Tone | undefined
   /** `value: null`: no figure to compare, the arrow's slot stays empty. */
@@ -1017,7 +1090,7 @@ export function FigureCell({
     >
       <span className={cn('min-w-0 truncate', toned && TONE_INK[tone])}>
         {said === undefined ? (
-          text
+          <WithUnit unit={unit}>{text}</WithUnit>
         ) : (
           <>
             <span aria-hidden="true">{text}</span>
@@ -1126,7 +1199,9 @@ export function SparkCell({
       <span className="min-w-0 flex-1">{drawn}</span>
       <span
         data-slot="table-spark-reading"
-        className={cn('shrink-0 text-end tabular-nums', walks ? 'w-28 truncate' : 'min-w-6')}
+        data-walks={walks ? '' : undefined}
+        {...(reading !== null && { title: reading })}
+        className={cn('shrink-0 text-end tabular-nums', walks ? 'w-36 truncate' : 'min-w-6')}
       >
         {reading ?? beside}
       </span>

@@ -464,6 +464,8 @@ function HeaderContent<T>({
           'group/sort inline-flex min-h-6 max-w-full min-w-6 items-center gap-1 rounded-sm',
           'hover:text-foreground data-popup-open:text-foreground',
           numeric && 'flex-row-reverse justify-start',
+          // Two lines fill the head row, so an offset ring would be clipped at the scroller's top edge.
+          spec.headerSub !== undefined && 'focus-visible:-outline-offset-2',
         )}
       >
         <HeaderLabel spec={spec} icons={model.headerIcons} />

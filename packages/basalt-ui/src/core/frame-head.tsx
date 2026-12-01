@@ -359,7 +359,8 @@ export function FrameHeadBand({
               {info}
             </InfoGlyph>
           )}
-          {badge !== undefined && <BadgeChip badge={badge} />}
+          {/* An empty label is the slot a frame keeps while it has no word: it draws no pill. */}
+          {badge !== undefined && badge.label !== '' && <BadgeChip badge={badge} />}
         </div>
         {subtitle !== undefined && (
           <p data-slot="card-subtitle" className="m-0 flex min-w-0 text-xs text-muted-foreground">

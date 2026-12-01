@@ -38,8 +38,11 @@ export type NumberOptions = Intl.NumberFormatOptions & {
 /** `short` `Sep 2, 2026`, `long` `September 2, 2026`, `month` `September 2026`, `weekday` `Wed`, `day` `Sep 2` (a day and month, no year). */
 export type DateStyle = 'short' | 'long' | 'month' | 'weekday' | 'day'
 
-/** `clock` `1:02:03`; `words` the two largest units in the locale's short names: `12 hr 30 min`. */
-export type DurationStyle = 'clock' | 'words'
+/**
+ * `clock` `1:02:03`; `words` the two largest units in the locale's short names: `12 hr 30 min`;
+ * `compact` the same two in the narrow names: `12h 30m`.
+ */
+export type DurationStyle = 'clock' | 'words' | 'compact'
 
 export interface Format {
   /** The BCP 47 tag this formatter prints in. */
@@ -61,6 +64,7 @@ export interface Format {
   /**
    * A span in milliseconds. `clock` (default): `"1:02:03"`, `"04:12"`. `words`: the two largest
    * units in the locale's short unit names, rounded at the smaller one: `"12 hr 30 min"`, `"2 days 4 hr"`, `"45 sec"`.
+   * `compact`: the same two in the narrow names, for a column or a reading: `"3m 49s"`.
    */
   duration(ms: number, style?: DurationStyle): string
   plural(n: number): Intl.LDMLPluralRule
@@ -289,11 +293,10 @@ export function createFormat(o: FormatOptions = {}): Format {
     duration: (ms, style) => {
       if (!Number.isFinite(ms)) return NON_FINITE
       const total = Math.max(0, Math.round(ms / 1000))
-      if (style === 'words') {
+      if (style === 'words' || style === 'compact') {
+        const unitDisplay = style === 'words' ? 'short' : 'narrow'
         return durationParts(total)
-          .map(({ unit, n }) =>
-            numberFormat({ style: 'unit', unit, unitDisplay: 'short' }).format(n),
-          )
+          .map(({ unit, n }) => numberFormat({ style: 'unit', unit, unitDisplay }).format(n))
           .join(' ')
       }
       const hours = Math.floor(total / 3600)

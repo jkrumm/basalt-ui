@@ -116,6 +116,20 @@ export const noStyle = () =>
     style: { color: 'red' },
   })
 
+// A cell inside a run infers its value from `value`, with no type argument.
+export const runCells = () =>
+  c.run('day', [1, 2], {
+    key: String,
+    header: String,
+    column: (id, n) =>
+      c.cell(id, {
+        value: (r) => [r.spend * n],
+        absent: () => false,
+        text: (v) => v.map((x) => x.toFixed(2)).join(),
+        render: (v) => v.length,
+      }),
+  })
+
 // @ts-expect-error a cell part takes no class
 export const stackClass = () => <CellStack text="a" className="text-bad" />
 
