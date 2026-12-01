@@ -15,6 +15,7 @@
  *   - a change the name cannot place (the theme, the tokens, the provider, the harness, a dependency bump) runs
  *     the SMOKE set, a few small files that fail on a broken page, a broken token layer or a broken harness;
  *   - a changed playground kit page or the nav model runs the tests that sweep those pages (`PAGE_SWEEPS`);
+ *   - a changed `src/table/` file runs the kit pages that render a DataTable (`TABLE_PAGES`);
  *   - a change no page can see (docs, scripts, unit tests, the CLI, the linter) runs nothing.
  *
  * The match is by NAME, and a name is a heuristic: it can miss a test that guards a component indirectly. That
@@ -95,6 +96,7 @@ export const TABLE_PAGES: readonly string[] = [
   'kit-expr14-panel',
   'kit-expr14-phone',
   'kit-expr15-stretch',
+  'kit-expr16-cards',
   'kit-expr16-table',
   'kit-expr16f-keys',
   'kit-expr16f-run',

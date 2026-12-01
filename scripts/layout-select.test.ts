@@ -132,7 +132,7 @@ describe('fixtureImports', () => {
 })
 
 describe('table pages', () => {
-  test('a table change reaches each kit page that renders a DataTable, by no name', () => {
+  test('a table change reaches every listed kit page, whatever its name', () => {
     const kit = [...TABLE_PAGES, 'kit-unrelated'].map((n) => `${L}/${n}.layout.test.ts`)
     const picked = names(selectLayout({ changed: [`${SRC}/table/core/plan.ts`], tests: kit }).files)
     expect(picked).toContain('kit-projects')
