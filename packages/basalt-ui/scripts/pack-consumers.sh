@@ -43,13 +43,16 @@ ASTRO=$(pin "$REPO/apps/playground-astro/package.json" dependencies astro)
 ASTRO_REACT=$(pin "$REPO/apps/playground-astro/package.json" dependencies @astrojs/react)
 
 STOCK="$PKG/tests/fixtures/stock/create-vite-react-ts"
+# bun extracts each warm install into $TMPDIR and never removes it: keep the extractions in this run's scratch.
+RUN_TMP=$(mktemp -d)
+export BUN_TMPDIR="$RUN_TMP"
 APP=$(mktemp -d)
 ODD=$(mktemp -d)
 SITE=$(mktemp -d)
 OLD=$(mktemp -d)
 LOST=$(mktemp -d)
 TOKENS=$(mktemp -d)
-trap 'rm -rf "$APP" "$ODD" "$SITE" "$OLD" "$LOST" "$TOKENS"' EXIT
+trap 'rm -rf "$RUN_TMP" "$APP" "$ODD" "$SITE" "$OLD" "$LOST" "$TOKENS"' EXIT
 
 # Quiet on success, the whole log on failure: a silent red step says nothing about the artifact.
 quiet() {

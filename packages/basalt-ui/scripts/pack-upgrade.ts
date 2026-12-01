@@ -64,6 +64,8 @@ function writeJson(path: string, value: unknown): void {
 }
 
 const work = mkdtempSync(join(tmpdir(), 'basalt-upgrade-'))
+// bun extracts each warm `bun add` into $TMPDIR and never removes it: the scratch carries its own, removed in finally.
+process.env['BUN_TMPDIR'] = work
 
 function unpack(tgz: string, name: string): string {
   const dir = join(work, name)
