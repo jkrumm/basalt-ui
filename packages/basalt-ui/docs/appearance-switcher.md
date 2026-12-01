@@ -3,7 +3,7 @@ name: AppearanceSwitcher
 use when: 'a settings page or a header popover lets the reader pick theme, accent, density or layout'
 never when: 'the app offers only light and dark (a three-way switch is enough), or on a content site (`ThemeSwitch`)'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [appearance-switcher]
 ---
 

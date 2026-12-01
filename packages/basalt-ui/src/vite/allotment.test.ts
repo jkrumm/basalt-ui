@@ -39,24 +39,13 @@ describe('allotment', () => {
       expect(readdirSync(`${SRC}${dir}`).length).toBeGreaterThan(0)
   })
 
-  it('allots exactly the peers the primitives bring beyond Base UI', () => {
-    const own = new Set(Object.values(ALLOTMENT.primitivePeers).flat())
-    const registry = SURFACES['./ui/*'].optionalPeers.filter((p) => p !== '@base-ui/react')
-    expect([...own].toSorted()).toEqual([...registry].toSorted())
+  it('states no peer for a primitive: their engines ship with the package', () => {
+    expect(SURFACES['./ui/*']).not.toHaveProperty('optionalPeers')
   })
 
-  it('reads the fourteen runtime subpaths, 41 primitives and the six primitive peers', () => {
+  it('reads the fourteen runtime subpaths and 41 primitives', () => {
     expect(Object.keys(ALLOTMENT.subpaths)).toHaveLength(14)
     expect(ALLOTMENT.primitives).toHaveLength(41)
-    expect(ALLOTMENT.primitivePeers).toEqual({
-      calendar: ['react-day-picker'],
-      'date-picker': ['react-day-picker'],
-      resizable: ['react-resizable-panels'],
-      'virtual-list': ['@tanstack/react-virtual'],
-      'sortable-list': ['@atlaskit/pragmatic-drag-and-drop'],
-      tree: ['@headless-tree/core', '@tanstack/react-virtual'],
-    })
-    expect(ALLOTMENT.subpaths['content']?.lazy).toEqual(['shiki', 'pele'])
     expect(ALLOTMENT.subpaths['ai']?.reaches).toEqual(['.', 'content'])
     expect(ALLOTMENT.subpaths['shell']?.reaches).toEqual(['.', 'page', 'router'])
   })
@@ -82,11 +71,11 @@ describe('closure', () => {
   })
 
   it('names the import that needs each peer', () => {
-    const peers = requiredPeers(closureOf(['ui/date-picker', 'table'], graph))
-    expect(peers.get('react-day-picker')).toBe('basalt-ui/ui/date-picker')
-    expect(peers.get('@tanstack/react-table')).toBe('basalt-ui/table')
-    expect(peers.get('@base-ui/react')).toBe('basalt-ui/cards')
-    expect(peers.has('shiki')).toBe(false)
+    const peers = requiredPeers(closureOf(['ui/date-picker', 'shell', 'data'], graph))
+    expect(peers.get('react-dom')).toBe('basalt-ui/ui/date-picker')
+    expect(peers.get('@tanstack/react-query')).toBe('basalt-ui/data')
+    expect(peers.get('@tanstack/react-router')).toBe('basalt-ui/router')
+    expect(peers.has('react-day-picker')).toBe(false)
   })
 
   it('reads composite -> primitive edges from this package, relative spelling included', () => {

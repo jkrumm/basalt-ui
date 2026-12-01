@@ -3,7 +3,7 @@ name: useFlow
 use when: 'a page draws a `FlowCanvas`, alone or with a `FlowChecklist` in its `PageAside`'
 never when: 'the page draws a `ChainView`, which keeps its own viewport'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: []
 ---
 

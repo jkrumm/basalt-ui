@@ -24,7 +24,8 @@ import { OXLINT_PRESET_FILE, renderOxlintPreset } from '../presets'
 import type { Manifest } from '../manifest'
 import { ejectHeader, stripHeader, withHeader } from '../merge/header'
 import { ejectedGuard, ejectedSource, readSeed, seedNames } from '../merge/seed'
-import { tokenize } from '../source-text'
+import { peerAddLine } from '../peers'
+import { hasDependency, readPackageJson, tokenize } from '../source-text'
 import { isClean, onMergeBase } from './git'
 import { EJECT_HELP } from './help'
 import {
@@ -336,6 +337,11 @@ function planEject(ctx: Context, args: Args): Plan {
     ejected[rowKey(root, name)] = row
   }
   writes.push(tsconfigEdit(ctx, appDir, paths))
+  const undeclared = undeclaredEngines(
+    ctx,
+    appDir,
+    writes.map((w) => w.content ?? ''),
+  )
 
   const counts = countRows(rowsOfRoot({ ...ctx.manifest, ejected }, root).rows)
   const budget = currentBudget(ctx)
@@ -349,9 +355,32 @@ function planEject(ctx: Context, args: Args): Plan {
       ...names.map(
         (n) => `basalt-ui eject: ${n} -> ${uiDir(root)}/${n}.tsx (base ${basePath(root, n)}).`,
       ),
+      ...undeclared,
       ...ceilingReport(root, counts, raised ?? budget),
     ],
   }
+}
+
+/**
+ * An ejected file imports its engine from the app, so the app declares it: basalt-ui ships the engine,
+ * but a strict package manager resolves only what the app's own package.json names.
+ */
+function undeclaredEngines(ctx: Context, appDir: string, texts: readonly string[]): string[] {
+  const engines =
+    readPackageJson<{ dependencies?: Record<string, string> }>(ctx.pkgRoot)?.dependencies ?? {}
+  const missing = Object.entries(engines).filter(([name]) => {
+    const imported = new RegExp(`from\\s*['"]${name}(?:/[^'"]*)?['"]`)
+    return (
+      texts.some((text) => imported.test(text)) &&
+      !hasDependency(appDir, name) &&
+      !hasDependency(ctx.installRoot, name)
+    )
+  })
+  return missing.length === 0
+    ? []
+    : [
+        `basalt-ui eject: the ejected files import ${missing.map(([name]) => name).join(', ')}; declare what your source imports: ${peerAddLine(appDir, missing, false)}`,
+      ]
 }
 
 function planAdopt(ctx: Context, args: Args): Plan {

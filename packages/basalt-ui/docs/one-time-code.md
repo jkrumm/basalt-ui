@@ -3,7 +3,7 @@ name: OneTimeCode
 use when: 'a short code the user receives and types: a sign-in or verification code, a PIN'
 never when: 'the secret is long or free-form (use PasswordInput) or the digits are a quantity (use NumberField)'
 subpath: basalt-ui/ui/one-time-code
-peers: ['@base-ui/react']
+peers: []
 slots: [one-time-code]
 ---
 

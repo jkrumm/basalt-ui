@@ -81,28 +81,19 @@ describe('peerClassViolations', () => {
   write('dist/index.d.ts', "export type { A } from './a.js'\n")
   write('dist/a.d.ts', "export type A = import('@tanstack/react-router').Router\n")
   write('dist/lazy-host.js', "export const load = () => import('shiki')\n")
-  write(
-    'dist/table/index.js',
-    "import { useReactTable } from '@tanstack/react-table'\nimport 'remend'\n",
-  )
-  write('dist/table/index.d.ts', "export type { Meter } from '@base-ui/react'\n")
+  write('dist/data/index.js', "import { useQuery } from '@tanstack/react-query'\nimport 'remend'\n")
+  write('dist/data/index.d.ts', "export type { QueryClient } from '@tanstack/react-query'\n")
 
   const peers = Object.fromEntries(
-    [...REQUIRED_PEERS, '@tanstack/react-table', '@base-ui/react', 'remend', 'shiki'].map((n) => [
-      n,
-      '*',
-    ]),
+    [...REQUIRED_PEERS, '@tanstack/react-query', 'remend', 'shiki'].map((n) => [n, '*']),
   )
   const meta = Object.fromEntries(
-    ['@tanstack/react-table', '@base-ui/react', 'remend', 'shiki'].map((n) => [
-      n,
-      { optional: true },
-    ]),
+    ['@tanstack/react-query', 'remend', 'shiki'].map((n) => [n, { optional: true }]),
   )
   const entry = (js: string, types: string) => ({ import: js, types })
   const exportsMap = {
     '.': entry('./dist/index.js', './dist/index.d.ts'),
-    './table': entry('./dist/table/index.js', './dist/table/index.d.ts'),
+    './data': entry('./dist/data/index.js', './dist/data/index.d.ts'),
   }
 
   test('a lazy import() is optional, a static or .d.ts reach is not', () => {
@@ -111,14 +102,12 @@ describe('peerClassViolations', () => {
       peerDependencies: peers,
       peerDependenciesMeta: meta,
     })
-    // `shiki` (lazy) passes; `remend` (static, unclassified) fails; `./table`'s classification of
-    // its other peers is absent from the fixture, so only the entries it reaches matter.
+    // `shiki` (lazy) passes; `remend` (static, unclassified) fails; `react-query` is `./data`'s own.
     expect(v).toContain(
-      './table imports the optional peer remend without it being subpath-required for ./table',
+      './data imports the optional peer remend without it being subpath-required for ./data',
     )
     expect(v.some((m) => m.includes('shiki'))).toBe(false)
-    expect(v.some((m) => m.startsWith('./table') && m.includes('react-table'))).toBe(false)
-    expect(v.some((m) => m.startsWith('./table') && m.includes('@base-ui/react'))).toBe(false)
+    expect(v.some((m) => m.startsWith('./data') && m.includes('react-query'))).toBe(false)
   })
 
   test('a null export target is skipped, not dereferenced', () => {
@@ -138,7 +127,7 @@ describe('peerClassViolations', () => {
     // `clsx` is no declared peer; an eject path (`./core/*`) is the `./ui/*` row's, never its own
     expect(reached).toEqual({
       '.': ['@tanstack/react-router', 'shiki'],
-      './table': ['@base-ui/react', '@tanstack/react-table', 'remend'],
+      './data': ['@tanstack/react-query', 'remend'],
     })
   })
 

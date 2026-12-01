@@ -3,7 +3,7 @@ name: frameTabs
 use when: 'a card''s body is one list split by a status the reader switches between (All, Exhausted, At risk)'
 never when: 'the tabs switch the page (`ViewTabs`), filter by several fields (the toolbar) or the options are tiles with a share (`frameTiles`)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: []
 ---
 

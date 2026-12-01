@@ -3,7 +3,7 @@ name: Board
 use when: 'work items move between states and the user moves them: a pipeline, an issue flow'
 never when: 'the items are rows to compare (use DataTable) or the states are read-only and few (a grouped list)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [board, board-column, board-count, board-empty, board-item]
 ---
 

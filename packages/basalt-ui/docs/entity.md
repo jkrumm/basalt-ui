@@ -3,7 +3,7 @@ name: Entity
 use when: 'a record, a person or a company is named with a face, a type line or tags: a record header, a person cell, a list row'
 never when: 'only a label in a pill is needed (use EntityChip), or the name is page chrome (name the page in the nav label)'
 subpath: basalt-ui/ui/entity
-peers: ['@base-ui/react']
+peers: []
 slots: [entity-title, entity-chip]
 ---
 

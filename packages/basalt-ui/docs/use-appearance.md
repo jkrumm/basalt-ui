@@ -3,7 +3,7 @@ name: useAppearance
 use when: 'a part reads the reader''s appearance (a chart that thins its marks when comfortable, a summary line)'
 never when: 'the value only styles: CSS reads the attribute itself (`[data-density=''normal''] &`)'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: []
 ---
 

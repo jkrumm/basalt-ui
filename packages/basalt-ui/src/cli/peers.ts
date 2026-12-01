@@ -1,22 +1,22 @@
 /**
  * The peers a profile needs beyond the lint tools: what `init` installs and what `doctor` check 3
  * names, one table so the two cannot drift. Runtime peers go in `dependencies`, build peers in
- * `devDependencies`. `react` and `react-dom` are the app's own and `init` never installs them.
+ * `devDependencies`. `react` and `react-dom` are the app's own and `init` never installs them. An
+ * engine (Base UI, the chart and table engines, the markdown stack) is a `dependencies` entry of
+ * basalt-ui, so no profile lists one.
  */
 import type { Profile } from './manifest'
 import { addCommand } from './package-manager'
 
-const FRAME = ['tailwindcss', '@base-ui/react'] as const
+const FRAME = ['tailwindcss'] as const
 const APP_RUNTIME = ['@tanstack/react-query', '@tanstack/react-router'] as const
-// What `basalt-ui/shell` imports statically: hotkeys, and drag and drop for the rail's favorites.
-const SHELL = ['@tanstack/react-hotkeys', '@atlaskit/pragmatic-drag-and-drop'] as const
 
 export const RUNTIME_PEERS: Readonly<Record<Profile, readonly string[]>> = {
   tokens: [],
   site: ['astro', '@astrojs/react'],
   bridge: FRAME,
   parts: FRAME,
-  app: [...FRAME, ...APP_RUNTIME, ...SHELL],
+  app: [...FRAME, ...APP_RUNTIME],
 }
 
 export const BUILD_PEERS: Readonly<Record<Profile, readonly string[]>> = {

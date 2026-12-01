@@ -3,7 +3,7 @@ name: Lines
 use when: 'a metric over time or an ordered axis reads as one or more lines'
 never when: 'the values are counts per category (use Bars), or a word must sit on one mark (compose CartesianChart with a custom text mark)'
 subpath: basalt-ui/charts
-peers: ['@tanstack/charts', d3-scale]
+peers: []
 slots: []
 ---
 

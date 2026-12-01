@@ -3,7 +3,7 @@ name: FormActionRow
 use when: 'a settings row runs a command (export, revoke, reset) and holds no value'
 never when: 'the row stores a value (FormField), or the action destroys data (FormConfirmRow)'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [form-action-row]
 ---
 

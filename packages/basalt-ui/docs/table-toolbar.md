@@ -3,7 +3,7 @@ name: TableToolbar
 use when: 'a data table needs search, filters or saved views above it'
 never when: 'the table is small and fixed (omit the toolbar), or the page owns the filters in a `FilterSet`'
 subpath: basalt-ui/table
-peers: ['@base-ui/react', '@tanstack/react-table']
+peers: []
 slots: [table-filter-add, table-filters-sheet, table-toolbar]
 ---
 

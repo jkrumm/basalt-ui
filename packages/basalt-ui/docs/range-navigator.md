@@ -3,7 +3,7 @@ name: RangeNavigator
 use when: 'a series spans far more time than one plot can show (years of daily data) and the reader picks the window'
 never when: 'the history fits the plot (draw it whole), or the window is a table filter (use the range field''s own control)'
 subpath: basalt-ui/charts
-peers: ['@tanstack/charts', d3-scale]
+peers: []
 slots: []
 ---
 

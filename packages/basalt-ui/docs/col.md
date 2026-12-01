@@ -3,7 +3,7 @@ name: col
 use when: 'declaring the columns of a v3 data table: each column is a kind (`entity`, `money`, `status`, ...)'
 never when: 'the table is static with no sort, filter, page or selection (use `ui/table`), or a cell needs free markup (`cell` is the recorded seam for a value no kind fits)'
 subpath: basalt-ui/table
-peers: ['@base-ui/react', '@tanstack/react-table']
+peers: []
 slots: []
 ---
 

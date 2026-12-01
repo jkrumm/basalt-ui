@@ -5,12 +5,13 @@
 #
 # 1. app: create-vite 9.4's react-ts files (tests/fixtures/stock), then `init --profile app`, which
 #    replaces the stock files whole, then `doctor` passes and `bun run build` runs with NO further
-#    install, then a server render of the start page the router seeds write.
+#    install, then a server render of the start page the router seeds write. The app declares no engine,
+#    and a frozen reinstall from its lockfile builds and passes again, as do the tokens and site apps.
 # 1b. non-stock: the same app with its own vite.config option: `init` leaves the file byte for byte,
 #    `doctor` exits non-zero naming the setup step, and after the agent's edit the line is gone.
 # 2. eject: the same app ejects `button`, edits it, builds (the edit reaches the bundle through the
 #    alias `basalt()` sets) and passes `doctor`.
-# 3. a missing peer: with a shell peer removed, `doctor` fails naming it and the build fails in
+# 3. a missing peer: with a framework peer removed, `doctor` fails naming it and the build fails in
 #    `basalt()`'s gate on a line that adds it at its declared range; that line, run, makes the build pass.
 # 4. site: a stock Astro project, then `init --profile site` (it wires astro.config and writes the
 #    layout: no hand edit), then `astro build`: the static page ships no module script, the island page
@@ -47,7 +48,8 @@ ODD=$(mktemp -d)
 SITE=$(mktemp -d)
 OLD=$(mktemp -d)
 LOST=$(mktemp -d)
-trap 'rm -rf "$APP" "$ODD" "$SITE" "$OLD" "$LOST"' EXIT
+TOKENS=$(mktemp -d)
+trap 'rm -rf "$APP" "$ODD" "$SITE" "$OLD" "$LOST" "$TOKENS"' EXIT
 
 # Quiet on success, the whole log on failure: a silent red step says nothing about the artifact.
 quiet() {
@@ -61,6 +63,34 @@ quiet() {
   fi
   rm -f "$log"
 }
+
+# The app's own package.json names basalt-ui and the framework: no engine, which basalt-ui ships.
+no_engine() {
+  node -e "
+    const app = require('$PWD/package.json')
+    const engines = Object.keys(require('$PKG/package.json').dependencies)
+    const named = Object.keys({ ...app.dependencies, ...app.devDependencies }).filter((n) => engines.includes(n))
+    if (named.length > 0) { console.error('FAILED: the app declares an engine: ' + named.join(' ')); process.exit(1) }
+  "
+}
+# What CI and a deploy do: the tree thrown away and installed from the lockfile alone.
+frozen() {
+  rm -rf node_modules
+  quiet bun install --frozen-lockfile
+}
+
+echo "==> tokens: a bare app, init --profile tokens, frozen reinstall, doctor"
+cd "$TOKENS"
+git init -q
+echo '{ "name": "pack-tokens", "private": true, "type": "module", "scripts": { "lint": "basalt-ui lint" } }' >package.json
+# The app a tokens install is: one stylesheet of its own over the shipped sheet.
+mkdir -p src && printf "@import './tokens.css';\n" >src/app.css
+quiet bun add "$TGZ"
+quiet ./node_modules/.bin/basalt-ui init --profile tokens --root src
+no_engine
+frozen
+quiet ./node_modules/.bin/basalt-ui doctor
+echo "tokens: basalt-ui alone installs frozen and passes doctor"
 
 echo "==> app: create-vite React app, init --profile app, build with no further install"
 cd "$APP"
@@ -130,6 +160,8 @@ quiet ./node_modules/.bin/basalt-ui init --profile app --root src
 [ -f src/routes/_app/index.tsx ] || { echo "FAILED: init wrote no start page"; exit 1; }
 for gone in src/App.tsx src/App.css; do [ ! -e "$gone" ] || { echo "FAILED: init kept create-vite's $gone"; exit 1; }; done
 grep -qF 'viewport-fit=cover' index.html || { echo "FAILED: init did not set the viewport meta"; exit 1; }
+no_engine
+frozen
 # The doctor loop on a stock app: init made every edit, so doctor passes with nothing left to do.
 quiet ./node_modules/.bin/basalt-ui doctor
 # The gate `init` named `check` (lint, then the build it wired), with nothing installed after it: a peer
@@ -187,7 +219,9 @@ node --input-type=module -e "
 "
 
 echo "==> app: eject button, edit it, build, doctor"
-quiet ./node_modules/.bin/basalt-ui eject button --reason "pack-test: the eject round trip"
+out=$(./node_modules/.bin/basalt-ui eject button --reason "pack-test: the eject round trip" 2>&1) || { echo "FAILED: eject"; echo "$out"; exit 1; }
+grep -qF 'declare what your source imports' <<<"$out" && grep -qF '@base-ui/react@' <<<"$out" ||
+  { echo "FAILED: eject did not name the engine the ejected button imports"; echo "$out"; exit 1; }
 EJECTED=src/components/ui/button.tsx
 [ -f "$EJECTED" ] || { echo "FAILED: eject wrote no $EJECTED"; exit 1; }
 node -e "
@@ -201,16 +235,16 @@ grep -rqF 'data-pack-ejected' dist/assets || { echo "FAILED: the edited ejected 
 quiet ./node_modules/.bin/basalt-ui doctor
 echo "eject round trip: the edit is in the bundle and doctor passes"
 
-echo "==> app: a missing shell peer fails doctor and the build gate, and the gate's line restores it"
-DND=@atlaskit/pragmatic-drag-and-drop
-quiet bun remove "$DND"
-if out=$(./node_modules/.bin/basalt-ui doctor 2>&1); then echo "FAILED: doctor passed without $DND"; exit 1; fi
-grep -qF "$DND" <<<"$out" || { echo "FAILED: doctor did not name $DND"; echo "$out"; exit 1; }
-if out=$(bun run build 2>&1); then echo "FAILED: the build passed without $DND"; exit 1; fi
+echo "==> app: a missing framework peer fails doctor and the build gate, and the gate's line restores it"
+QUERY=@tanstack/react-query
+quiet bun remove "$QUERY"
+if out=$(./node_modules/.bin/basalt-ui doctor 2>&1); then echo "FAILED: doctor passed without $QUERY"; exit 1; fi
+grep -qF "$QUERY" <<<"$out" || { echo "FAILED: doctor did not name $QUERY"; echo "$out"; exit 1; }
+if out=$(bun run build 2>&1); then echo "FAILED: the build passed without $QUERY"; exit 1; fi
 fix=$(grep -o "Run: .*" <<<"$out" | head -1 | sed 's/^Run: //')
 case "$fix" in
-  *"$DND@$(pin "$PKG/package.json" peerDependencies "$DND")"*) ;;
-  *) echo "FAILED: the gate's line does not add $DND at its declared range: $fix"; echo "$out"; exit 1 ;;
+  *"$QUERY@$(pin "$PKG/package.json" peerDependencies "$QUERY")"*) ;;
+  *) echo "FAILED: the gate's line does not add $QUERY at its declared range: $fix"; echo "$out"; exit 1 ;;
 esac
 case "$fix" in *--exact*) echo "FAILED: the gate's line saves a range with --exact: $fix"; exit 1 ;; esac
 quiet bash -c "$fix"
@@ -260,7 +294,7 @@ echo "==> site: Astro project, init --profile site, astro build"
 cd "$SITE"
 git init -q
 echo '{ "name": "pack-site", "private": true, "type": "module", "scripts": { "build": "astro build" } }' >package.json
-quiet bun add "astro@$ASTRO" "@astrojs/react@$ASTRO_REACT" "react@$REACT" "react-dom@$REACT" "@base-ui/react@$(pin "$PKG/package.json" peerDependencies @base-ui/react)"
+quiet bun add "astro@$ASTRO" "@astrojs/react@$ASTRO_REACT" "react@$REACT" "react-dom@$REACT"
 quiet bun add "$TGZ"
 # The config `npm create astro` writes for an empty project: `init` wires it, nothing else does.
 cat >astro.config.mjs <<'JS'
@@ -323,9 +357,12 @@ node -e "
 # The island imports ui/button: the sheet sources the ui directory, keeps button and drops what nothing reaches.
 grep -qE '^@source "[^"]*/dist/ui";$' .basalt/sources.css && ! grep -qF 'ui/button.*' .basalt/sources.css \
   && grep -qF '@source not' .basalt/sources.css || { echo "FAILED: the island's button is not a source"; cat .basalt/sources.css; exit 1; }
+no_engine
+frozen
+quiet ./node_modules/.bin/astro build
 quiet ./node_modules/.bin/basalt-ui doctor
 grep -qF '"check": "bun run lint && bun run build"' package.json || { echo "FAILED: init wrote no check script on a site"; exit 1; }
-echo "site: init wired it with no hand edit and doctor passes"
+echo "site: init wired it with no hand edit; the frozen reinstall builds and doctor passes"
 
 echo "==> site: a Dialog outside an island fails the build, naming the part and the fix"
 # The silent case: a component of the site's own that composes the Dialog, placed with no directive,

@@ -3,7 +3,7 @@ name: Checkbox
 use when: 'a yes or no the user sets, or several independent choices in a `CheckboxGroup`'
 never when: 'a setting that applies at once (use Switch), or exactly one of several (use RadioGroup)'
 subpath: basalt-ui/ui/checkbox
-peers: ['@base-ui/react']
+peers: []
 slots: [checkbox-group, checkbox]
 ---
 

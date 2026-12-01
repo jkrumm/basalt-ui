@@ -3,7 +3,7 @@ name: facetCounts
 use when: 'a counted tab or tile (`frameTabs`, `frameTiles`) or a filter''s option list shows how many rows each option keeps'
 never when: 'the count comes from the server (pass its `facets` as they are)'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: []
 ---
 

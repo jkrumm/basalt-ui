@@ -3,7 +3,7 @@ name: Card
 use when: 'a group of content needs a surface of its own in a hand-built layout'
 never when: 'a part already frames the content (ChartCard, StatCard, Section), or the content is page text (no surface)'
 subpath: basalt-ui/ui/card
-peers: ['@base-ui/react']
+peers: []
 slots: [card, card-band, icon-tile, inset, card-phase]
 ---
 

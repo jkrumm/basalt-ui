@@ -59,17 +59,13 @@ function basaltConfig(resolved: ResolvedConfig): {
 }
 
 describe('peer gate', () => {
-  it('a fixture importing basalt-ui/ui/date-picker without react-day-picker fails naming the add command', async () => {
-    const app = makeApp('date-picker')
+  it('names every missing peer of the closure in one command, and no engine', async () => {
+    const app = makeApp('parts', ['class-variance-authority', 'clsx', '@base-ui/react'])
     const message = await failure(build(config(app)))
-    expect(message).toContain('basalt-ui/ui/date-picker needs react-day-picker')
-    expect(message).toContain('npm install --save --save-exact react-day-picker@10.0.2')
-  })
-
-  it('names every missing peer of the closure in one command', async () => {
-    const app = makeApp('parts', ['react', 'class-variance-authority', 'clsx'])
-    const message = await failure(build(config(app)))
-    expect(message).toContain('npm install --save @base-ui/react@~1.9.0 react-dom@^19.3.0')
+    expect(message).toContain('basalt-ui needs react')
+    expect(message).toContain('basalt-ui/ui/button needs react-dom')
+    expect(message).toContain('npm install --save react@^19.3.0 react-dom@^19.3.0')
+    expect(message).not.toContain('@base-ui/react')
   })
 })
 

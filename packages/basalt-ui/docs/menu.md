@@ -3,7 +3,7 @@ name: Menu
 use when: 'a trigger or a point on the page opens a list of actions, toggles or one-of-many choices'
 never when: 'the list picks a form value (use `Select`) or holds arbitrary content (use `Popover`)'
 subpath: basalt-ui/ui/menu
-peers: ['@base-ui/react']
+peers: []
 slots: [menu-trigger, menu-content, menu-item, menu-group, menu-checkbox-item, menu-radio-group, menu-radio-item, menu-sub, menu-separator]
 ---
 

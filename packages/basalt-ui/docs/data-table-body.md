@@ -3,7 +3,7 @@ name: DataTableBody
 use when: 'a bespoke layout draws the table body itself, inside the `DataTable` scroller'
 never when: 'the full `DataTable` fits (it already renders the body)'
 subpath: basalt-ui/table
-peers: ['@base-ui/react', '@tanstack/react-table']
+peers: []
 slots: []
 ---
 

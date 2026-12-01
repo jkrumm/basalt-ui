@@ -25,30 +25,32 @@ nav you start from.
 bun add basalt-ui
 ```
 
-That is the whole install. A create-vite React app already has `react`, `react-dom` and `vite`; `init`
+Install basalt-ui and the framework you build on: every engine under it (Base UI, TanStack Charts, Table,
+Virtual and Hotkeys, the drag, calendar and panel engines, the markdown stack) is a dependency of the
+package and comes with it. A create-vite React app already has `react`, `react-dom` and `vite`; `init`
 (step 2) installs the rest of the `app` profile's peers (`tailwindcss`, `@tailwindcss/vite`,
-`@base-ui/react`, `@tanstack/react-router`, `@tanstack/react-query`, `@tanstack/router-plugin`, and the two
-`basalt-ui/shell` imports: `@tanstack/react-hotkeys` and `@atlaskit/pragmatic-drag-and-drop`) and the lint
-tools. Every peer has a range matched to how tightly basalt is coupled to it (the table in `MAINTAINING.md` §
-Dependencies: a caret for a stable package, a tilde for one whose internals basalt reads, an exact pin for 0.x or alpha tooling).
-`@tanstack/router-plugin` is pinned at `1.168.40` but accepts any newer 1.x. An app already on a version inside the
-range keeps it, and a fresh install takes the newest one and saves it exactly. A
-dependency the app already had whose version falls outside the range or pin is changed, and `init` prints
-one line for it (for example `oxlint ^1.90.0` moves to the preset's pin). Installing the peers yourself first only pins them twice. A peer a subpath
-needs that `init` does not install (`./charts`, `./table`) is named by `basalt()` (the Vite plugin)
-as the exact `bun add` line, and `basalt-ui doctor` lists what is missing; a missing peer otherwise
-surfaces as an unresolved import at build time, not as an install warning. Exact versions:
-`peerDependencies` in `package.json`.
+`@tanstack/react-router`, `@tanstack/react-query`, `@tanstack/router-plugin`) and the lint tools. Every
+peer has a range matched to how tightly basalt is coupled to it (the table in `MAINTAINING.md` §
+Dependencies: a caret for a stable package, a tilde for one whose internals basalt reads, an exact pin for
+0.x or alpha tooling). `@tanstack/router-plugin` is pinned at `1.168.40` but accepts any newer 1.x. An
+app already on a version inside the range keeps it, and a fresh install takes the newest one and saves it
+exactly. A dependency the app already had whose version falls outside the range or pin is changed, and
+`init` prints one line for it (for example `oxlint ^1.90.0` moves to the preset's pin). Installing the
+peers yourself first only pins them twice. A peer a subpath needs that `init` does not install
+(`./form`, `./motion`) is named by `basalt()` (the Vite plugin) as the exact `bun add` line. Exact
+versions: `package.json`.
 
-| Class            | Peers                                                                                                                                                                                                                                 | Rule                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| App              | `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`, `@tanstack/react-hotkeys`, `@atlaskit/pragmatic-drag-and-drop`, `@base-ui/react`, `tailwindcss`, `@tailwindcss/vite`; dev: `vite`, `@tanstack/router-plugin` | `init` installs all but `react`, `react-dom` and `vite`, the app's own                  |
-| Subpath-required | `./charts`: `@tanstack/charts`, `d3-scale` · `./table`: `@tanstack/react-table` · `./content`, `./ai`: `react-markdown`, `remark-gfm`, `rehype-sanitize`, `remend`                                                                    | needed only by consumers of that subpath; declared `optional` in `peerDependenciesMeta` |
-| Optional         | `shiki`, `@shikijs/*`, `pele`, `vite-plugin-pwa`                                                                                                                                                                                      | reached through `import()` only; absent, the feature degrades (plain-text markdown)     |
+| Class    | Packages                                                                                                                                            | Rule                                                                                    |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| App      | `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`, `tailwindcss`, `@tailwindcss/vite`; dev: `vite`, `@tanstack/router-plugin` | `init` installs all but `react`, `react-dom` and `vite`, the app's own                  |
+| Subpath  | `./form`: `@tanstack/react-form` · `./motion`: `motion` · `./astro`: `astro`, `@astrojs/react`                                                      | needed only by consumers of that subpath; declared `optional` in `peerDependenciesMeta` |
+| Optional | `ai`, `vite-plugin-pwa`, `@axe-core/playwright`                                                                                                     | needed only for the feature that names it                                               |
 
-No peer is required: every peer above is optional, `react` included, so an install pulls in only what the
-subpaths you import need. The three faces are files inside the package, declared by
-`basalt-ui/fonts.css`.
+No peer is required: every peer above is optional, `react` included. Your own source declares what it
+imports: a custom chart mark imports `@tanstack/charts/*` and an ejected primitive imports its engine, so
+add that one line at basalt-ui's range (a strict linker resolves nothing else). `basalt-ui doctor` holds
+that range, and for an engine line nothing imports it says the line can go. The three faces are files
+inside the package, declared by `basalt-ui/fonts.css`.
 
 **No React?** `./tokens` imports no UI framework, and the token system is consumable with no package
 at all:
@@ -361,18 +363,14 @@ Every `defineX` factory is const-generic and exact-keyed — the return type mir
 
 ## Adapter batteries
 
-The optional-peer batteries extend the core. Install only what you use — core resolves without them.
+The batteries extend the core. Their engines ship with the package; a battery asks for a peer only where
+your app writes against one.
 
 ### `./charts` — TanStack Charts
 
-```bash
-bun add @tanstack/charts d3-scale
-```
-
 `./charts` is framework-free (see [Framework-free boundary](#framework-free-boundary) above) but not
-dependency-free: it needs `@tanstack/charts` and `d3-scale`, at `~1.5.0` and
-`^4.0.2`. They ship as optional peers, not bundled dependencies, so a `./tokens`-only consumer never
-installs them. visx is gone: no dependency, peer or re-export.
+dependency-free: it runs on `@tanstack/charts` and `d3-scale`, which ship with the package. visx is
+gone: no dependency, peer or re-export.
 
 `CartesianChart` is the entry point: it compiles one engine definition and owns the measured
 margins, both y domains, the x scale, the grid, zones, the page-shared cursor, the crosshair,
@@ -420,10 +418,6 @@ collision is the engine's `tickLabels.thin`; labels never rotate.
 
 ### `./table` — TanStack Table
 
-```bash
-bun add -E @tanstack/react-table@9.3.1 @base-ui/react
-```
-
 ```tsx
 import { DataTable, col, useDataTable } from 'basalt-ui/table'
 
@@ -449,13 +443,8 @@ The per-part references are in `docs/data-table.md`, `docs/use-data-table.md` an
 
 ### `./content` — markdown
 
-```bash
-bun add react-markdown remark-gfm rehype-sanitize remend
-```
-
-All four are required by `basalt-ui/content` and imported statically: the first server render, the
-client render and the hydrate produce the same sanitized tree, and a missing peer is an install
-error, never a degraded or unsanitized render. `Markdown` is the package's **only** markdown
+`react-markdown`, `remark-gfm`, `rehype-sanitize` and `remend` ship with the package and are imported
+statically: the first server render, the client render and the hydrate produce the same sanitized tree. `Markdown` is the package's **only** markdown
 renderer — it backs long-form content and AI chat alike:
 
 ```tsx
@@ -584,9 +573,8 @@ straight back into it.
 
 ## Requirements
 
-Peers by class — required, subpath-required and optional — are listed under
-[Install](#1-install); exact ranges are in `packages/basalt-ui/package.json`. Optional peers that a
-subpath uses are named in that subpath's section above.
+Peers by class are listed under [Install](#1-install); exact ranges of peers and engines are in
+`packages/basalt-ui/package.json`.
 
 ---
 

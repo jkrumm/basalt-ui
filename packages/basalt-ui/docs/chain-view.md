@@ -3,7 +3,7 @@ name: ChainView
 use when: 'records wait on other records (Issues, tasks, deploy steps) and the answer is what blocks what, beside the table of the same records'
 never when: 'the records form a strict tree with nothing to compare across branches (use `DataTable` with `nested`), or the relation is a flow of quantities (a chart)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [chain-canvas, chain-controls, chain-edge, chain-graph, chain-legend, chain-list, chain-list-node, chain-node, chain-title, chain-view]
 ---
 

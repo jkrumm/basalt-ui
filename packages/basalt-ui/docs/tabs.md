@@ -3,7 +3,7 @@ name: Tabs
 use when: 'the panels share one page and the reader switches between them in place'
 never when: 'the choice changes the page (use InnerNav or a route), or it is a view switch of one figure (use Segmented)'
 subpath: basalt-ui/ui/tabs
-peers: ['@base-ui/react']
+peers: []
 slots: [tabs, tabs-list, tabs-trigger, tabs-content]
 ---
 

@@ -3,7 +3,7 @@ name: chartLabels
 use when: 'a page draws its own marks and needs direct labels that never overlap, or needs to know whether a label fits its segment, with the same answer on the server and in the browser.'
 never when: 'the chart is a shipped kind (it labels itself), or the label is HTML in normal flow that the browser lays out.'
 subpath: basalt-ui/charts
-peers: ['@tanstack/charts', d3-scale]
+peers: []
 slots: []
 ---
 

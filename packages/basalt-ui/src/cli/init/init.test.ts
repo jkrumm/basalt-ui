@@ -402,7 +402,7 @@ describe('init: the budget, the install and the seeds', () => {
         .filter((arg, i) => i > 1 && !arg.startsWith('-'))
         .map((s) => s.replace(/@[\d~^].*$/, ''))
     expect(commands[0]?.slice(0, 3)).toEqual(['bun', 'add', '--exact'])
-    expect(names(commands[0])).toEqual(['tailwindcss', '@base-ui/react'])
+    expect(names(commands[0])).toEqual(['tailwindcss'])
     expect(commands[1]?.slice(0, 4)).toEqual(['bun', 'add', '--dev', '--exact'])
     expect(names(commands[1])).toEqual([
       'stylelint',
@@ -511,11 +511,8 @@ describe('init: the budget, the install and the seeds', () => {
     for (const name of [
       'tailwindcss',
       '@tailwindcss/vite',
-      '@base-ui/react',
       '@tanstack/react-query',
       '@tanstack/react-router',
-      '@tanstack/react-hotkeys',
-      '@atlaskit/pragmatic-drag-and-drop',
       '@tanstack/router-plugin',
       'lucide-react',
       'oxlint',
@@ -523,6 +520,14 @@ describe('init: the budget, the install and the seeds', () => {
     ]) {
       expect(all).toContain(name)
     }
+    const engines = Object.keys(
+      (
+        JSON.parse(readFileSync(join(packageRoot(), 'package.json'), 'utf8')) as {
+          dependencies: Record<string, string>
+        }
+      ).dependencies,
+    )
+    expect(all.filter((name) => engines.includes(name))).toEqual([])
     const prettier = repo({ '.prettierignore': 'dist\n' })
     const kept = await runInit(['--profile', 'app', '--root', 'src'], prettier)
     expect(kept.commands.flat().join(' ')).not.toContain('oxfmt')

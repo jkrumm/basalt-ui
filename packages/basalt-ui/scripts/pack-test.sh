@@ -382,8 +382,8 @@ echo "==> charts/tokens-only resolution + render"
 SCRATCH2=$(mktemp -d)
 cd "$SCRATCH2"
 echo '{ "name": "scratch-free", "private": true, "type": "module" }' >package.json
-# The chart layer's two subpath-required peers (docs/V2-SPEC.md § 9) and React — nothing else.
-scratch_install "$ABS_TGZ" react react-dom "@tanstack/charts@1.5.0" "d3-scale@4.0.2"
+# React and nothing else: the chart engine and d3-scale are the package's own dependencies.
+scratch_install "$ABS_TGZ" react react-dom
 cat >free.mjs <<'JS'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -426,10 +426,10 @@ echo "==> controls resolve and render with only their own peers"
 SCRATCH5=$(mktemp -d)
 cd "$SCRATCH5"
 echo '{ "name": "scratch-no-dates", "private": true, "type": "module" }' >package.json
-# `./controls` draws `ui/*` (Base UI), the one peer its subpath-required list adds. The claim is that
-# it resolves and RENDERS with every other optional peer genuinely absent, which no source-level
+# `./controls` takes no peer but React: its engines are dependencies. The claim is that it resolves
+# and RENDERS with every optional peer genuinely absent, which no source-level
 # test can prove: a lazy `import()` of a missing peer passes a static scan and fails here.
-scratch_install "$ABS_TGZ" react react-dom @base-ui/react
+scratch_install "$ABS_TGZ" react react-dom
 cat >controls.mjs <<'JS'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -526,7 +526,7 @@ echo '{ "name": "scratch-no-router", "private": true, "type": "module" }' >packa
 # `useHref()`, so nothing `basalt-ui/page` reaches, in its JS or its .d.ts, may import
 # `@tanstack/react-router`. `skipLibCheck: false` is the point: with it on, an import of a missing
 # package inside a declaration file silently becomes `any`.
-scratch_install "$ABS_TGZ" react react-dom @base-ui/react @types/react @types/react-dom
+scratch_install "$ABS_TGZ" react react-dom @types/react @types/react-dom
 if [ -e node_modules/@tanstack/react-router ]; then
   echo "pack-test: the no-router scratch has @tanstack/react-router installed; the proof needs it absent"
   exit 1
@@ -582,9 +582,7 @@ echo "==> subpath-required peers: installed vs absent (docs/V2-SPEC.md § 1 Peer
 # peers alone (every subpath-required peer ABSENT), then the same tree plus the subpath-required
 # peers (PRESENT). Absent: the root entry must still resolve (`.` reaches no subpath-required peer),
 # and a subpath may either load or fail with ERR_MODULE_NOT_FOUND naming ITS OWN peer — never any
-# other module. Present: every subpath must load. `remend` is genuinely optional (lazy `import()`)
-# and is installed in neither tree, so the F2 regression (a static `remend` import in the root
-# chain) shows up as the root entry failing in the absent pass.
+# other module. Present: every subpath must load. An engine is a dependency, so it is in both trees.
 SCRATCH4=$(mktemp -d)
 cd "$SCRATCH4"
 echo '{ "name": "scratch-peers", "private": true, "type": "module" }' >package.json
@@ -596,7 +594,7 @@ OWN_PEERS=$(bun "$PKGDIR/scripts/surface-peers.ts" own)
 export OWN_PEERS
 peer_array BASE_PEERS "${BASE_PEER_NAMES[@]}"
 scratch_install "$ABS_TGZ" "${BASE_PEERS[@]}"
-for absent in remend "${SUBPATH_PEER_NAMES[@]}"; do
+for absent in "${SUBPATH_PEER_NAMES[@]}"; do
   if [ -d "node_modules/$absent" ]; then
     echo "FAILED: $absent ended up in the React-only install — test setup is broken, not a package defect"
     exit 1
@@ -638,7 +636,7 @@ node --import "$PKGDIR/scripts/css-noop-register.mjs" peers.mjs absent
 INSTALL_PEER_NAMES=()
 for name in "${SUBPATH_PEER_NAMES[@]}"; do [ "$name" = vite ] || INSTALL_PEER_NAMES+=("$name"); done
 peer_array SUBPATH_PEERS "${INSTALL_PEER_NAMES[@]}"
-scratch_install "$ABS_TGZ" "${SUBPATH_PEERS[@]}" "@tanstack/react-virtual@>=3.14.0 <4" "vite@8.0.16"
+scratch_install "$ABS_TGZ" "${SUBPATH_PEERS[@]}" "vite@8.0.16"
 node --import "$PKGDIR/scripts/css-noop-register.mjs" peers.mjs present
 
 # V2-SPEC § 8 Store row: Router, Table and Hotkeys all depend on @tanstack/react-store (and it on
@@ -682,27 +680,28 @@ console.log('fonts.css bundles; six woff2 faces resolve')
 JS
 node fonts-proof.mjs
 
-echo "==> tokens-only install is light (no peers at all)"
-# The property this whole change exists to prove: a consumer who only wants the token layer
-# installs basalt-ui and gets NOTHING else — no chart engine and no React (the faces are files inside the package). Every
-# peer above (including the fourteen moved out of `dependencies` in this change) is optional, so a
-# bare `bun add basalt-ui` must not pull any of them in transitively.
+echo "==> a tokens-only install brings the engines and no framework"
+# basalt-ui's engines are its dependencies, so a bare `bun add basalt-ui` brings them all. What an app
+# writes against or configures stays a peer (every one optional), and none of those may arrive with it.
+# React does: the engines that draw require it as their own peer.
 SCRATCH3=$(mktemp -d)
 cd "$SCRATCH3"
 echo '{ "name": "scratch-light", "private": true, "type": "module" }' >package.json
 scratch_install "$ABS_TGZ"
-if [ -d node_modules/@tanstack/charts ]; then
-  echo "FAILED: @tanstack/charts present in a tokens-only install — the engine is an optional peer"
-  exit 1
-fi
+for framework in vite tailwindcss @tailwindcss/vite astro @astrojs/react @tanstack/react-router @tanstack/react-query @tanstack/react-form motion ai; do
+  if [ -d "node_modules/$framework" ]; then
+    echo "FAILED: $framework came with a bare install — a framework the app configures is an optional peer"
+    exit 1
+  fi
+done
 cat >light.mjs <<'JS'
 const tokens = await import('basalt-ui/tokens')
 if (typeof tokens.buildPaletteCss !== 'function') throw new Error('tokens.buildPaletteCss missing')
 if (typeof tokens.buildPaletteCss() !== 'string') throw new Error('buildPaletteCss() did not return a string')
-console.log('tokens-only resolution OK, no chart engine in tree')
+console.log('tokens-only resolution OK')
 JS
 node light.mjs
-echo "tokens-only install is light OK"
+echo "tokens-only install OK"
 
 echo "==> blocks and types: every block and every typed subpath of the tarball compile on TypeScript $TS7_VERSION and $TS5_VERSION"
 # The block tier's promise (docs/v3/BENCHMARK-ACCORDEE-BLUEPRINT.md section 6): a block copied out of

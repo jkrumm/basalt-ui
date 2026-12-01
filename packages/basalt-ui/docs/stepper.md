@@ -3,7 +3,7 @@ name: Stepper
 use when: 'a form is split into three or more steps taken in order'
 never when: 'the steps can be taken in any order (Tabs or sections), or the count changes as the user answers'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [stepper, stepper-bar, stepper-compact, stepper-list, stepper-segment, stepper-step]
 ---
 
