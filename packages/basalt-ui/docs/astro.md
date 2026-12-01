@@ -256,6 +256,16 @@ import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
 ```
 
 The canonical URL is the page's path on `site` in `astro.config` (none without one); `canonical` overrides it.
+
+A page in several languages passes `alternates`, one entry per language and an `x-default`; each becomes a
+`<link rel="alternate" hreflang>` (a path resolves against `site`, none without one). List the page's own language
+too. Set the layout's `<html lang>` to the page's language: it picks the Han faces of a Chinese page and German
+hyphenation (the `init` layout takes it as the `lang` prop).
+
+```astro
+<SiteHead title="Setup | Docs" description="Install it."
+  alternates={{ en: '/setup/', de: '/de/setup/', 'x-default': '/setup/' }} />
+```
 A `<slot />` takes tags of your own (the icon, an analytics script). The favicon, fonts and analytics stay
 with the layout.
 
