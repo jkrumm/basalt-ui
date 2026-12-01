@@ -81,7 +81,8 @@ export const rows: readonly RowDef[] = [
     // 15453 -> 15482 (Issue 3745): 15482 measured.
     // 15482 -> 15643 (Issue 3894): the edit hook in the harnesses whose hooks are functions, OpenCode and Pi: the placed plugin files (cli/harness.ts, cli/sync/render.ts, the pre-edit denial in cli/lint/hook.ts, the formatter fence in cli/init/steps.ts) and doctor check 8 driving each through a stand-in host (cli/doctor/hook.ts). Consumer: an app worked on by OpenCode or Pi.
     // 15643 -> 15654 (Issue 3826): the escapes record counts a Tree row's own icon, badge and trailing functions (cli/lint/seams.ts).
-    ceiling: 15654,
+    // 15654 -> 15702 (rc-contract, Issue 3883): the gate has a name. `init` writes the `check` script from the root's or the app's package.json (cli/init/steps.ts, index.ts) and doctor check 5 reads it (cli/doctor/wiring.ts).
+    ceiling: 15702,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -91,6 +92,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 15654,
+      to: 15702,
+      consumer:
+        'a stock app made by `init`: it gets the `check` script the shipped rules and skills run, and doctor names its absence (Issue 3883)',
+      repo: 'basalt-ui',
+    },
     {
       from: 15643,
       to: 15654,
