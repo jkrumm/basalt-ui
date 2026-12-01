@@ -2,6 +2,7 @@
 name: fr
 use when: 'the app''s reader reads French'
 never when: 'the string is the app''s own: a pack holds the parts'' built-in strings only'
+instead: [BasaltProvider]
 subpath: basalt-ui/messages/fr
 peers: []
 slots: []

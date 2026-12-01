@@ -67,6 +67,7 @@ const FILE_KINDS: ReadonlyMap<string, string> = new Map([
  *
  * @useWhen the app's reader reads Spanish
  * @neverWhen the string is the app's own: a pack holds the parts' built-in strings only
+ * @instead BasaltProvider
  *
  * @example
  * <BasaltProvider locale="es" messages={es}>
@@ -240,7 +241,7 @@ export const es: BasaltMessages = {
   'filters.off': 'Desactivado',
   'filters.filter': 'Filtrar',
   'filters.showing': (f, shown, total) => `Mostrando ${f.number(shown)} de ${f.number(total)}`,
-  'filters.moreFilters': (_f, n) => `Más filtros (${n})`,
+  'filters.moreFilters': (f, n) => `Más filtros (${f.number(n)})`,
 
   // table
   'table.selectRow': 'Seleccionar fila',
@@ -642,7 +643,7 @@ export const es: BasaltMessages = {
   'shell.goTo': (_f, name) => `Ir a ${name}`,
   'shell.goToIn': (_f, name, section) => `Ir a ${name} · ${section}`,
   'shell.badgeNew': (_f, label) => `${label}, novedades`,
-  'shell.badgeCount': (_f, label, count) => `${label}, ${count}`,
+  'shell.badgeCount': (f, label, count) => `${label}, ${f.number(count)}`,
 
   // content
   'content.diagram': 'Diagrama',

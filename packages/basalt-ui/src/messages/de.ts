@@ -67,6 +67,7 @@ const took = (f: Format, seconds: number | undefined): string =>
  *
  * @useWhen the app's reader reads German
  * @neverWhen the string is the app's own: a pack holds the parts' built-in strings only
+ * @instead BasaltProvider
  *
  * @example
  * <BasaltProvider locale="de" messages={de}>
@@ -241,7 +242,7 @@ export const de: BasaltMessages = {
   'filters.off': 'Aus',
   'filters.filter': 'Filtern',
   'filters.showing': (f, shown, total) => `${f.number(shown)} von ${f.number(total)} angezeigt`,
-  'filters.moreFilters': (_f, n) => `Weitere Filter: ${n}`,
+  'filters.moreFilters': (f, n) => `Weitere Filter: ${f.number(n)}`,
 
   // table
   'table.selectRow': 'Zeile auswählen',
@@ -643,7 +644,7 @@ export const de: BasaltMessages = {
   'shell.goTo': (_f, name) => `Zu ${name} wechseln`,
   'shell.goToIn': (_f, name, section) => `Zu ${name} wechseln · ${section}`,
   'shell.badgeNew': (_f, label) => `${label}, neu`,
-  'shell.badgeCount': (_f, label, count) => `${label}, ${count}`,
+  'shell.badgeCount': (f, label, count) => `${label}, ${f.number(count)}`,
 
   // content
   'content.diagram': 'Diagramm',
