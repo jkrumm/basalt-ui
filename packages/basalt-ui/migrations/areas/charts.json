@@ -863,6 +863,17 @@
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
       "since": "next"
+    },
+    {
+      "id": "charts-chartcard-empty-object",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/charts#ChartCard.empty",
+      "to": "empty={{ cause, when: (data) => ... }} for a query whose data is an object",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "an unconditional empty over an object result without when was never applied; it now holds as given (the page's own measure, the one frame rule), so such a card draws its empty arm until it gives when",
+      "verify": "a card whose object result has rows draws its chart"
     }
   ],
   "tokens": {

@@ -627,8 +627,19 @@
       "to": "empty={{ cause, when: () => rows.length === 0 }} for rows the page derives; a filtered empty and an object result still hold as given",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "DataPanel, StatCard, CardPhase, RowList and BarList read empty by the rule ChartCard and StatCell use: with a query whose data is an array of rows, an empty without when or filtered holds only once the array is empty, so it can be passed unconditionally; a page that gated it on rows it derived (a subset with no filter) adds when",
+      "note": "DataPanel, StatCard and CardPhase read empty by the one frame rule (settledEmpty), which ChartCard and StatCell already used for array data: with a query whose data is an array of rows, an empty without when or filtered holds only once the array is empty, so it can be passed unconditionally; a page that gated it on rows it derived (a subset with no filter) adds when. RowList, BarList, EventList and MailList measure it by their own items",
       "verify": "a page whose derived rows are empty draws the empty arm"
+    },
+    {
+      "id": "cards-statcell-empty-object",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/cards#StatCell.empty",
+      "to": "empty={{ cause, when: (data) => ... }} for a query whose data is an object",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "an unconditional empty over an object result without when was never applied; it now holds as given (the page's own measure), so such a cell draws its empty arm until it gives when",
+      "verify": "a cell whose object result has rows draws its figure"
     }
   ],
   "tokens": {
