@@ -34,8 +34,8 @@ const line = (values: number[], mark: 'line' | 'dot' = 'line', side?: 'right') =
 }
 
 /** Whether the narrow chart stands its y labels inside the plot: it then takes no left margin. */
-const standsInside = (values: number[], mark?: 'line' | 'dot'): boolean => {
-  const spec = line(values, mark).chart({ width: 360, height: 240 } as never) as {
+const standsInside = (values: number[], mark?: 'line' | 'dot', width = 440): boolean => {
+  const spec = line(values, mark).chart({ width, height: 240 } as never) as {
     margin?: { left?: number }
   }
   return spec.margin?.left === 0
@@ -48,6 +48,10 @@ describe('a narrow chart measures its y labels', () => {
 
   test('keeps the axis column when a line runs under one', () => {
     expect(standsInside([0.21, 0.21, 0.15, 0.12, 0.2, 0.25, 0.3, 0.35])).toBe(false)
+  })
+
+  test("keeps a phone's frame whole, data under a label or not", () => {
+    expect(standsInside([0.21, 0.21, 0.15, 0.12, 0.2, 0.25, 0.3, 0.35], 'line', 360)).toBe(true)
   })
 
   test('keeps it when a dot sits under one', () => {

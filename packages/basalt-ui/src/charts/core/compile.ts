@@ -288,9 +288,14 @@ function insideTickBoxes<T, X extends ChartX>(
 }
 
 /**
+ * A narrow chart under this width, px, is a phone's: it spends no axis column on any data, the plot takes
+ * the frame. From here up the column costs a tenth of it at most, so data under a label keeps the column.
+ */
+const INSIDE_PHONE_WIDTH = 400
+
+/**
  * Whether a line or a dot runs under one of the y labels standing inside the plot. The label's halo
- * would cover the data (and a stub of line left of `0.20` reads as a minus), so such a chart keeps
- * its axis column instead.
+ * would cover the data (and a stub of line left of `0.20` reads as a minus).
  */
 function insideLabelsStruck<T, X extends ChartX>(opts: {
   input: CartesianInput<T, X>
@@ -2656,8 +2661,10 @@ export function compileCartesian<T, X extends ChartX>(
         },
         access,
       )
-      // A narrow chart stands its y labels inside the plot unless its data runs under one of them.
-      const mayStandInside = yInsideOf(input, cls, axes.right !== null)
+      // A narrow chart stands its y labels inside the plot; one wider than a phone's does so only while no
+      // data runs under them.
+      const mayStandInside =
+        width >= INSIDE_PHONE_WIDTH && yInsideOf(input, cls, axes.right !== null)
       if (mayStandInside) access.read()
       const laid =
         mayStandInside &&
