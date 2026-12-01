@@ -83,6 +83,8 @@ export type PageTabs<K extends string = string> =
       state: ControlHandle<K>
       label: string
       badges?: Partial<Record<K, PageTabBadge>>
+      /** A tab's text in place of the field's own `.labels()`: copy that arrives as data, not at declare time. */
+      labels?: Partial<Record<K, string>>
     }
 
 /**
