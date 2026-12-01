@@ -12,6 +12,7 @@ import { describe, expect, it } from 'bun:test'
 const pkgRoot = join(import.meta.dir, '..')
 const pkg = JSON.parse(readFileSync(join(pkgRoot, 'package.json'), 'utf8')) as {
   peerDependencies: Record<string, string>
+  dependencies: Record<string, string>
 }
 const doc = readFileSync(join(pkgRoot, 'MAINTAINING.md'), 'utf8')
 
@@ -71,6 +72,20 @@ describe('one oxfmt version', () => {
     // `init` installs the package's own dev pin (`peerPlan`), so that pin is the one to match.
     expect(pinned[1]).toMatch(/^\d+\.\d+\.\d+$/)
     expect(new Set(pinned).size).toBe(1)
+  })
+})
+
+describe('engine ranges', () => {
+  it.each([
+    ['@base-ui/react', 'coupled'],
+    ['@headless-tree/core', 'coupled'],
+    ['@tanstack/charts', 'coupled'],
+    ['@tanstack/react-table', 'coupled'],
+    ['@tanstack/react-hotkeys', 'pinned'],
+  ])('%s keeps its %s range in dependencies', (engine, cls) => {
+    const declared = pkg.dependencies[engine]
+    expect(declared).toBeDefined()
+    expect(classOf(declared ?? '')).toBe(cls)
   })
 })
 
