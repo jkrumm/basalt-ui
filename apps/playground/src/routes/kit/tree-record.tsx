@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { Facts, Page, PageBar, PropertyList, Section, SplitPage } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -158,7 +159,7 @@ const update = (nodes: readonly Node[], id: string, patch: Partial<Account>): No
 function TreeRecordRoute(): ReactElement {
   const [accounts, setAccounts] = useState(SEED)
   const [archived, setArchived] = useState<ReadonlySet<string>>(() => new Set())
-  const [open, setOpen] = store.field.account.use()
+  const [open, setOpen] = useControl(store.field.account)
   const node = open === '' ? undefined : find(accounts, open)
   const account = node?.kind === 'account' ? node : undefined
   const actions = ({ item }: { item: Node }): readonly TreeMenuEntry<Node>[] =>
