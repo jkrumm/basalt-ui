@@ -88,7 +88,7 @@ export const rows: readonly RowDef[] = [
     // 16064 -> 16416 (Issue 3946): 16416 measured; doctor check 14 (cli/doctor/translations.ts, which reads the provider tag through the tokenizer), the manifest's locales and catalogs keys (cli/manifest.ts), init --locales, and the preset and edit hook reading them.
     // 16416 -> 16475 (Issue 4057): `shot detect --facts` skips the read-aloud and empty-state strings of a page (cli/shot/facts.ts +59), so a rich page's count lists only what a viewer reads at rest.
     // 16481 -> 16615 (Issue 4084): the preset's rule settings written into the app's own oxlint configs, since oxlint drops them through `extends` (cli/lint-settings.ts), from init and sync, read by doctor check 4.
-    ceiling: 16615,
+    ceiling: 16650,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -98,6 +98,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 16615,
+      to: 16650,
+      consumer:
+        'an app that runs shot detect on pages of shipped frames: a figure numeral reads on its own ladder, a spark plot counts as chart text, a control is not stepped against its inset (plan row reach-fix-frame-checks, Issue 4104)',
+      repo: 'basalt-ui',
+    },
     {
       from: 16475,
       to: 16481,

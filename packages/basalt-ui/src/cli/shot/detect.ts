@@ -18,7 +18,7 @@
  * | craft-7/empty-at-rest           | content | P2                                          |
  * | craft-1/off-scale-radius        | style   | P1; P3 within 1 px (never a nested one)     |
  * | craft-1/nested-radius-step      | style   | P1                                          |
- * | craft-2/font-sizes              | style   | P1                                          |
+ * | craft-2/font-sizes              | style   | P1: over 3 text sizes or over 2 figure sizes |
  * | lint/basalt/<rule>              | style   | P1 for an error, P2 for a warning           |
  * | communication-5/repeated-* | content | P2 (`--facts`): a word, phrase or constant said in several places |
  *
@@ -68,6 +68,8 @@ const LAYERS: readonly Layer[] = ['content', 'layout', 'style']
 const SEVERITIES: readonly Severity[] = ['P0', 'P1', 'P2', 'P3']
 const WEIGHT: Record<Severity, number> = { P0: 25, P1: 10, P2: 3, P3: 1 }
 const FONT_SIZE_LIMIT = 3
+/** The figure ladder: a hero figure and a stat figure (a strip stat, a tile count) beside it. */
+const FIGURE_SIZE_LIMIT = 2
 const EMPTY_LIMIT = 0.4
 const NESTED_MIN_STEP_PX = 3
 const POLISH_PX = 1
@@ -157,6 +159,7 @@ function anchorFindings(
   }
   // Each nested surface against its nearest painted ancestor (by DOM index), else the anchor.
   for (const child of a.nested) {
+    if (child.control) continue
     const parent = nestedParent(a.nested, child)
     const parentRadius = parent ? parent.radius : a.radius
     if (typeof parentRadius !== 'number' || typeof child.radius !== 'number') continue
@@ -178,6 +181,15 @@ function anchorFindings(
       'style',
       'fontSizes',
       `${sizes.length} distinct font sizes (${sizes.sort((x, y) => x - y).join(', ')}px); the limit is ${FONT_SIZE_LIMIT}.`,
+    )
+  const figures = [...new Set(a.figureSizes ?? [])]
+  if (figures.length > FIGURE_SIZE_LIMIT)
+    add(
+      'craft-2/font-sizes',
+      'P1',
+      'style',
+      'figureSizes',
+      `${figures.length} distinct figure sizes (${figures.sort((x, y) => x - y).join(', ')}px); the limit is ${FIGURE_SIZE_LIMIT}.`,
     )
   if (a.emptyRatio >= EMPTY_LIMIT)
     add(
