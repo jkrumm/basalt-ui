@@ -147,12 +147,6 @@ export const NAV = defineNav({
           link: linkOptions({ to: '/charts' }),
         },
         {
-          id: 'tree',
-          label: 'Tree',
-          icon: FolderTree,
-          link: linkOptions({ to: '/kit/tree' }),
-        },
-        {
           id: 'content',
           label: 'Content',
           icon: FileText,
@@ -247,6 +241,12 @@ export const NAV = defineNav({
           label: 'Dependency chain',
           icon: Workflow,
           link: linkOptions({ to: '/kit/chain' }),
+        },
+        {
+          id: 'kit-tree',
+          label: 'Tree',
+          icon: FolderTree,
+          link: linkOptions({ to: '/kit/tree' }),
         },
         {
           id: 'kit-tree-record',

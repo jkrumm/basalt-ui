@@ -94,7 +94,6 @@ describe('the nav', () => {
       '/kit/forms/whole',
       '/kit/dashboard',
       '/charts',
-      '/kit/tree',
       '/kit/content',
       '/kit/states',
     ])
@@ -122,6 +121,7 @@ describe('the nav', () => {
       '/kit/overlays',
       '/kit/projects',
       '/kit/chain',
+      '/kit/tree',
       '/kit/tree-record',
     ])
     // The Forms stop's section column: the controls in their states, then the routed settings.
@@ -148,7 +148,7 @@ describe('the nav', () => {
 })
 
 describe('the tree pages', () => {
-  test('the tour stop and the Kit entry each draw their tree', async () => {
+  test('both Kit entries draw their tree', async () => {
     mount('/kit/tree')
     expect((await screen.findAllByRole('tree')).length).toBeGreaterThan(0)
     cleanup()
