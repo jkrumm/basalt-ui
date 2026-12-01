@@ -117,9 +117,9 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * Context menu: a cell with `href` or `onClick` lists Open and Copy value, and one with `href` Open
  * in new tab and Copy link as well.
  *
- * `empty` follows `ChartCard`: with a query as `phase` it takes effect only once the settled `data` is empty
- * (an empty array, or where `empty.when(data)` says so for an object result), so it is passed unconditionally;
- * with a `Phase` it applies whenever it is set. A `meter` without a `format` prints with the cell's unit and
+ * `empty` follows the one rule of every frame (`settledEmpty`): with a query as `phase`, `empty.when(data)`
+ * decides; else a `filtered` empty holds; else array data is empty at length 0, so it is passed unconditionally;
+ * else (an object result without `when`) it holds as given. With a `Phase` it applies whenever it is set. A `meter` without a `format` prints with the cell's unit and
  * as many digits as its figure shows.
  *
  * @useWhen a status bar or KPI row shows one figure with its subtitle, meter, trend and a few rows
