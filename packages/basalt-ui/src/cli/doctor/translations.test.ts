@@ -48,6 +48,12 @@ function app(files: Record<string, string | null> = {}, manifest: object = {}): 
 const check = async (dir: string) => (await runChecks(buildContext(dir, {}), [14]))[0]
 
 describe('doctor check 14, translations', () => {
+  test('finds the provider between strings that look like comment marks', () => {
+    const source =
+      'const a = <input accept="image/*" />\nexport const A = () => <BasaltProvider locale="de" />\n/* end */\n'
+    expect(providerTags(source)).toHaveLength(1)
+  })
+
   test('passes a complete, wired two-language app', async () => {
     expect(await check(app())).toMatchObject({ status: 'pass' })
   })

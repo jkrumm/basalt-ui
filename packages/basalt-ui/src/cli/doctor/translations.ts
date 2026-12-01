@@ -12,6 +12,7 @@
 import { readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { tokenize } from '../source-text'
 import { need, pass, readText, rootFiles, verdictOf } from './types'
 import type { Check, Ctx } from './types'
 import { gateScripts } from './wiring'
@@ -209,7 +210,7 @@ export function compilesStrictly(scripts: Readonly<Record<string, unknown>>): bo
 
 /** The attribute text of every `<BasaltProvider …>` in `source`, comments dropped. */
 export function providerTags(source: string): string[] {
-  const code = source.replace(/\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/[^\n]*/g, '')
+  const { code } = tokenize(source)
   const tags: string[] = []
   for (const open of code.matchAll(/<BasaltProvider(?=[\s/>])/g)) {
     let depth = 0

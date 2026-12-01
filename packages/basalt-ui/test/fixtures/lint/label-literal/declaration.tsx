@@ -79,6 +79,20 @@ export const A = () => <ChartCard figure={{ label: function name() { return 'Rev
 import { defineNav } from 'basalt-ui/router'
 export const nav = defineNav({ sections: [{ id: 'main', label: () => i18n._(main), items: [] }, { id: 'more', label: (locale) => words(locale).more, items: [] }, { id: 'last', label: () => t`Last`, items: [] }] })
 // @invalid
+export const A = () => <DataTable empty={{ cause: 'No runs yet.' }} />
+// @invalid
+export const columns = (c) => [c.number('km', { info: 'The total distance of all runs.' })]
+import { col } from 'basalt-ui/table'
+const c = col()
+// @invalid
+import { defineCommands } from 'basalt-ui/shell'
+export const commands = defineCommands({ start: { label: t`Start`, keywords: ['create run'] } })
+// @invalid
+export const A = () => <ChartCard figure={{ period: 'Last 30 days' }} />
+// @valid
+import { defineNav } from 'basalt-ui/router'
+export const nav = defineNav({ items: [{ id: 'runs', label: t`Runs`, link: linkOptions({ to: '/runs', search: { period: '7d', error: 'timeout' } }) }] })
+// @invalid
 import { defineBlock } from 'basalt-ui/ai'
 const spec = { name: 'stat', 'fallback': { label: 'Not available' } }
 export const stat = defineBlock(spec)

@@ -157,16 +157,32 @@ function isPathTemplate(node: Node, quasis: readonly string[]): boolean {
   )
 }
 
-/** A template that spells a URL, a CSS value, an SVG path or a coordinate pair. */
-function isMachineTemplate(node: Node): boolean {
-  const quasis = templateQuasis(node)
+/** Text around holes, a template's or a concatenation's, that spells a URL or a CSS value. */
+function isAddressOrStyle(quasis: readonly string[]): boolean {
   if (quasis.some((q) => CSS_CALL.test(q.trimEnd()) || URL_PART.test(q))) return true
   if (PATH_HEAD.test(quasis[0] ?? '') || quasis.slice(1, -1).some((q) => PATH_PIECE.test(q))) {
     return true
   }
-  if (quasis.slice(1).some((q) => CSS_UNIT.test(q))) return true
-  if (isPathTemplate(node, quasis)) return true
+  return quasis.slice(1).some((q) => CSS_UNIT.test(q))
+}
+
+/** A template that spells a URL, a CSS value, an SVG path or a coordinate pair. */
+function isMachineTemplate(node: Node): boolean {
+  const quasis = templateQuasis(node)
+  if (isAddressOrStyle(quasis) || isPathTemplate(node, quasis)) return true
   return quasis.length === 3 && quasis[0] === '' && quasis[1] === ',' && quasis[2] === ''
+}
+
+/** A `+` chain as a template's quasis: its string operands, cut at every other operand. */
+function concatQuasis(node: Node, quasis: string[] = ['']): string[] {
+  if (node.type === 'BinaryExpression' && node['operator'] === '+') {
+    for (const side of ['left', 'right']) concatQuasis(child(node, side) as Node, quasis)
+  } else {
+    const text = stringOf(node)
+    if (text === undefined) quasis.push('')
+    else quasis[quasis.length - 1] += text
+  }
+  return quasis
 }
 
 const keyNameOf = (property: Node): string | undefined => {
@@ -240,6 +256,7 @@ function staysInMachine(start: Node): boolean {
     if (type === 'BinaryExpression') {
       const operator = String(parent['operator'])
       if (NUMERIC_OPERATORS.has(operator) || COMPARISONS.has(operator)) return true
+      if (operator === '+' && isAddressOrStyle(concatQuasis(parent))) return true
     } else if (type === 'TemplateLiteral') {
       if (isMachineTemplate(parent)) return true
     } else if (type === 'CallExpression' || type === 'NewExpression') {

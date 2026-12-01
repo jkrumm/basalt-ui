@@ -1,4 +1,6 @@
 // @invalid
+export const A = () => <EmptyState cause={'No runs yet.'} />
+// @invalid
 export const A = () => <Card title={'Revenue'} />
 // @invalid
 export const A = ({ n }) => <Card subtitle={`${n} open orders`} />
