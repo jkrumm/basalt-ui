@@ -4,7 +4,7 @@
  * calls fold into one `ReasoningTrace`. `Composer` writes a message (with mentions and files),
  * `ModelPicker` chooses who answers, `Message` and `MessageActions` draw a turn. No runtime: the
  * app owns its chat object and passes its status and stop function in.
- * Needs the four peers of basalt-ui/content (react-markdown, remark-gfm, rehype-sanitize, remend);
+ * It renders through basalt-ui/content, whose markdown stack ships with the package;
  * the AI SDK packages are never imported, the part types are structural. The wire-to-ToolView
  * mapping stays internal.
  */

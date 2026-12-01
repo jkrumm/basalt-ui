@@ -1,8 +1,7 @@
 /**
  * `basalt-ui/page` — the v3 page composites and the long-form content parts (`Prose`, `Callout`,
  * `Toc`, `ArticleLayout`). The content parts import nothing from `basalt-ui/content` and no
- * markdown peer. Peers: react, `@base-ui/react` (via `ui/dialog`, `ui/sheet`, `ui/alert`,
- * `ui/popover` and `ui/toast`).
+ * markdown package. Peer: react.
  */
 
 export { PageSummary } from './page-summary'

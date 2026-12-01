@@ -6,8 +6,7 @@
  * `YYYY-MM-DD`, and `''` means today, so a shared link that stepped back to today carries no date.
  *
  * The calendar is loaded on the first open (`import()`), so an app that never opens it downloads
- * no date library; the bundler still resolves it, which makes `react-day-picker` a peer of
- * `./controls` and `./cards`.
+ * no date library; the bundler still resolves `react-day-picker`, a dependency of the package.
  */
 import { lazy, Suspense, useState } from 'react'
 import type { ReactElement } from 'react'

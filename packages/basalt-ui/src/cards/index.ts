@@ -1,4 +1,4 @@
-/** `basalt-ui/cards` — the card composites (`StatCard`, `StatGroup`, `StatCell`, `DataPanel`, `BarList`, `EventList`, `RowList`, `RelationshipCard`, `StepRail`, `KanbanCard`, `Board`, `ChainView`, `FlowCanvas`, `FlowChecklist`, `Schedule`, `MailList`, `MailThread`). Peers: react, `@base-ui/react` (via `ui/card`). */
+/** `basalt-ui/cards` — the card composites (`StatCard`, `StatGroup`, `StatCell`, `DataPanel`, `BarList`, `EventList`, `RowList`, `RelationshipCard`, `StepRail`, `KanbanCard`, `Board`, `ChainView`, `FlowCanvas`, `FlowChecklist`, `Schedule`, `MailList`, `MailThread`). Peer: react. */
 
 export { StatCard } from './stat-card'
 export { StatGroup } from './stat-group'

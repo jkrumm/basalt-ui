@@ -13,9 +13,9 @@ export function createPeleLoader(
     promise ??= importer().catch((error: unknown) => {
       if (process.env['NODE_ENV'] !== 'production') {
         console.warn(
-          '[basalt] MermaidDiagram: diagrams are off — the `pele` peer of basalt-ui/content did not load ' +
+          '[basalt] MermaidDiagram: diagrams are off — the `pele` dependency of basalt-ui did not load ' +
             `(${error instanceof Error ? error.message : String(error)}). Mermaid fences render as code. ` +
-            'Install it with: bun add pele (an app that still has beautiful-mermaid: bun remove beautiful-mermaid)',
+            'Reinstall the dependencies from the lockfile (an app that still has beautiful-mermaid: bun remove beautiful-mermaid)',
         )
       }
       return null

@@ -219,7 +219,7 @@ function SheetDone(): ReactElement | null {
  * is the day every reader sees, in Los Angeles and in Tokyo alike. The trigger prints it in UTC
  * through the app's `Format`. Arrow keys move by day, Page Up and Down by month, Escape closes.
  * `DateRangePicker` takes the same strings for a from and to day and reports a range only when both ends exist.
- * `react-day-picker` is an optional peer of this module alone; nothing in a barrel imports it.
+ * This module alone loads `react-day-picker`; nothing in a barrel imports it.
  *
  * @useWhen the user picks one calendar day (a due date, a birthday, a report day)
  * @neverWhen a time of day or a time zone matters (the value has neither) or the user picks a span (use `DateRangePicker`)
