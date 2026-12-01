@@ -94,6 +94,12 @@ import { defineNav } from 'basalt-ui/router'
 export const nav = defineNav({ items: [{ id: 'runs', label: t`Runs`, link: linkOptions({ to: '/runs', search: { period: '7d', error: 'timeout' } }) }] })
 // @valid
 export const A = () => <Link to="/runs" search={{ error: ['timeout', 'invalid_grant'], period: ['7d'] }} />
+// @valid
+export const A = ({ search, failed, days }) => <Link to="/runs" search={{ period: search.period ?? '7d', error: failed ? 'timeout' : undefined, total: `${days}d`, info: days + 'd' }} />
+// @invalid
+export const A = ({ label }) => <Card figure={{ period: label ?? 'Last 30 days' }} />
+// @invalid
+export const A = ({ n }) => <Card figure={{ period: `last ${n}` }} />
 // @invalid
 export const A = () => <Card figure={{ error: ['Nothing came back', 'timeout'] }} />
 // @invalid
