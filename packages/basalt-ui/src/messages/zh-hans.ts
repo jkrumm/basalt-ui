@@ -224,6 +224,7 @@ export const zhHans: BasaltMessages = {
   'controls.statusDone': '已完成',
   'controls.statusCurrent': '当前步骤',
   'controls.statusUpcoming': '未开始',
+  'controls.stepperProgress': '进度',
   'controls.submitFailed': '请求失败，请重试。',
 
   // home
@@ -310,8 +311,8 @@ export const zhHans: BasaltMessages = {
   'table.panelShared': '共享',
   'table.panelPrivate': '私有',
   'table.panelDefaultView': '默认视图',
-  'table.panelYes': '是',
-  'table.panelNo': '否',
+  'common.yes': '是',
+  'common.no': '否',
   'table.panelRowHeight': '行高',
   'table.panelColumnWidth': '列宽',
   'table.panelResetWidths': '重置列宽',
@@ -442,6 +443,8 @@ export const zhHans: BasaltMessages = {
   'charts.loadingChart': '图表加载中',
   'charts.legend': '图例',
   'charts.amount': '数值',
+  'charts.extremeHigh': '最高',
+  'charts.extremeLow': '最低',
   'charts.runningTotal': '累计值',
   'charts.windowStart': '范围起点',
   'charts.windowEnd': '范围终点',
@@ -509,7 +512,7 @@ export const zhHans: BasaltMessages = {
   // schedule
   'schedule.railContent': '日程旁的内容',
   'schedule.period': '时间段',
-  'schedule.view': '视图',
+  'common.view': '视图',
   'schedule.day': '日',
   'schedule.week': '周',
   'schedule.month': '月',

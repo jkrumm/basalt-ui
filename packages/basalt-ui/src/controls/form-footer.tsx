@@ -16,6 +16,7 @@ import type { FormLike } from '../core/ports'
 import { Button } from '../ui/button'
 import type { FormAction } from './contract'
 import { firstError } from './form-field'
+import { useShownError } from './submit'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { controls } from '../core/messages/controls'
@@ -129,7 +130,7 @@ export function FormFooter<const A extends readonly FormAction[]>({
     () => form.state,
     () => form.state,
   )
-  const error = firstError(state.errors)
+  const error = useShownError(firstError(state.errors))
   const dirty = state.isDirty === true
   // A record panel around the form asks before it drops edits; a value typed back is not one.
   useUnsaved(isUnsaved(form))

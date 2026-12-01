@@ -513,7 +513,13 @@ function cellSteps(page: Page, options: CellOptions): Step[] {
 function languageSteps(page: Page, builtins: readonly string[]): Step[] {
   return [
     { name: 'fit', run: () => fit(page) },
-    { name: 'labels', run: () => labels(page, builtins) },
+    {
+      name: 'labels',
+      run: async () => {
+        if ((await labels(page, builtins)) === 0)
+          throw new Error('read no built-in string of the pack: the page is not in this language')
+      },
+    },
     { name: 'overflow', run: () => quality.overflow(page as PageLike) },
   ]
 }

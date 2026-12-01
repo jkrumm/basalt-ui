@@ -9,13 +9,13 @@ import classes from './retry-button.module.css'
 export function RetryButton({
   onClick,
   retrying = false,
-  label = 'Retry',
+  label,
 }: {
   onClick: () => void
   /** A refetch is in flight: inert and marked busy. */
   retrying?: boolean
-  /** The button's word: a caller that reads the message table passes `common.retry`; this leaf imports none. */
-  label?: string
+  /** The button's word, which the caller reads from the message table (`common.retry`); this leaf imports none. */
+  label: string
 }): ReactElement {
   return (
     <button

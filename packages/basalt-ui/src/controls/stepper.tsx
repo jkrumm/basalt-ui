@@ -26,7 +26,7 @@ export type StepperProps = {
   step: number
   /** Makes each done step a button that goes back to it. Without it the list only shows progress; the `bar` variant ignores it. */
   onStepChange?: (index: number) => void
-  /** Names the list for assistive technology. Default `Progress`. */
+  /** Names the list for assistive technology. Default: the `controls.stepperProgress` message (`Progress`). */
   'aria-label'?: string
   /**
    * `list` (default) is the numbered row that folds into a count when narrow; `bar` is the
@@ -104,18 +104,19 @@ export function Stepper({
   steps,
   step: current,
   onStepChange,
-  'aria-label': ariaLabel = 'Progress',
+  'aria-label': ariaLabel,
   variant = 'list',
   className,
 }: StepperProps): ReactElement {
   const t = useMessages(controls)
   const at = Math.min(Math.max(current, 0), Math.max(steps.length - 1, 0))
+  const name = ariaLabel ?? t('controls.stepperProgress')
   const statusOf = (index: number): Status =>
     index < at ? 'done' : index === at ? 'current' : 'upcoming'
   const now = steps[at]
   if (variant === 'bar') {
     return (
-      <nav aria-label={ariaLabel} data-slot="stepper" className={cn('min-w-0', className)}>
+      <nav aria-label={name} data-slot="stepper" className={cn('min-w-0', className)}>
         <ol data-slot="stepper-bar" className="m-0 flex list-none gap-1.5 p-0">
           {steps.map((step, index) => {
             const status = statusOf(index)
@@ -141,7 +142,7 @@ export function Stepper({
     )
   }
   return (
-    <nav aria-label={ariaLabel} data-slot="stepper" className={cn('@container min-w-0', className)}>
+    <nav aria-label={name} data-slot="stepper" className={cn('@container min-w-0', className)}>
       <div data-slot="stepper-compact" className="flex min-w-0 flex-col gap-2 @regular:hidden">
         <p className="m-0 flex min-w-0 items-baseline gap-2 text-sm">
           <span className="shrink-0 text-muted-foreground tabular-nums">

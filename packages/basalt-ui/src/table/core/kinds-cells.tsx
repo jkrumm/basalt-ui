@@ -455,10 +455,13 @@ export function BooleanCell({
   icon: Icon,
 }: {
   value: boolean
-  labels: readonly [string, string]
+  /** The two words; absent, the provider's Yes and No. */
+  labels: readonly [string, string] | undefined
   /** Takes the place of the check or cross glyph. */
   icon?: IconComponent | undefined
 }): ReactNode {
+  const t = useMessages(common)
+  const [yes, no] = labels ?? [t('common.yes'), t('common.no')]
   if (Icon !== undefined) {
     return (
       <span
@@ -467,13 +470,13 @@ export function BooleanCell({
         className="inline-flex items-center gap-1.5"
       >
         <Icon aria-hidden="true" size={16} className="shrink-0 text-muted-foreground" />
-        {value ? labels[0] : labels[1]}
+        {value ? yes : no}
       </span>
     )
   }
   return (
     <span data-slot="table-boolean" data-value={value ? 'true' : 'false'}>
-      <span aria-hidden="true">{value ? '✓' : '✕'}</span> {value ? labels[0] : labels[1]}
+      <span aria-hidden="true">{value ? '✓' : '✕'}</span> {value ? yes : no}
     </span>
   )
 }

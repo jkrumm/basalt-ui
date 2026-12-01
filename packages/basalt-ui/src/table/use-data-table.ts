@@ -14,6 +14,7 @@ import type { LeaveGuard } from '../core/leave-guard'
 import { useIntl } from '../core/provider-props'
 import type { Format } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { table } from '../core/messages/table'
 import { resolvePhase } from '../core/phase'
 import type { Empty, ResolvedPhase } from '../core/phase'
@@ -530,7 +531,7 @@ export function useDataTable<
   options: UseDataTable<T, F, C> & { columns: readonly KindColumn<T, string, string>[] },
 ): DataTableInstance<T> {
   const { mode, getRowId, columns } = options
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const format = useFormat()
   const zone = zoneOf(useIntl().timeZone)
   const server = mode.kind === 'server'
@@ -550,9 +551,11 @@ export function useDataTable<
     return () => clearInterval(id)
   }, [options.now])
   const now = options.now ?? minute * MINUTE
-  // A lazy header word is read at the provider's locale here, so every part below sees plain text.
+  // A lazy header word is read at the provider's locale here, and a column's default words in its
+  // language, so every part below sees plain text.
   const locale = useIntl().locale
-  const specs = columns.map((column: KindColumn<T>) => specAt(specOf(column), locale))
+  const words = { yes: t('common.yes'), no: t('common.no') }
+  const specs = columns.map((column: KindColumn<T>) => specAt(specOf(column), locale, words))
   const rowActions = specs.find((spec) => spec.kind === 'actions')?.actions
   const known = new Set(specs.map((spec) => spec.id))
 

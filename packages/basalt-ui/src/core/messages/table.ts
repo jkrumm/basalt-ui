@@ -76,8 +76,6 @@ export type TableMessages = Record<
   | 'table.panelShared'
   | 'table.panelPrivate'
   | 'table.panelDefaultView'
-  | 'table.panelYes'
-  | 'table.panelNo'
   | 'table.panelRowHeight'
   | 'table.panelColumnWidth'
   | 'table.panelResetWidths'
@@ -254,8 +252,6 @@ export const table = {
   'table.panelShared': 'Shared',
   'table.panelPrivate': 'Private',
   'table.panelDefaultView': 'Default view',
-  'table.panelYes': 'Yes',
-  'table.panelNo': 'No',
   'table.panelRowHeight': 'Row height',
   'table.panelColumnWidth': 'Column width',
   'table.panelResetWidths': 'Reset column widths',

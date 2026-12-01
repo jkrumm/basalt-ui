@@ -20,6 +20,7 @@ import type { FieldLike, IconComponent } from '../core/ports'
 import { bindingOf } from '../core/binding'
 import type { ControlBinding } from './contract'
 import { RowIcon } from './row-icon'
+import { useShownError } from './submit'
 import { Field, FieldDescription, FieldError } from '../ui/field'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
@@ -276,7 +277,7 @@ function SubmitField<T>({
   className,
   children,
 }: FormFieldProps<T> & { field: FieldLike<T> }): ReactElement {
-  const error = firstError(field.state.meta.errors)
+  const error = useShownError(firstError(field.state.meta.errors))
   const bind = bindingOf(
     field.state.value,
     (next) => {

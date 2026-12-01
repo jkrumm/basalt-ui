@@ -21,6 +21,7 @@ const HAS_LETTER = /\p{L}/u
 /** A message key (`table.retry`): dotted lower-case identifiers, never shown. */
 const MESSAGE_KEY = /^[a-z][\w-]*(\.[\w-]+)+$/
 const WORD = /^\p{L}+[.,:;!?…’']?$/u
+const LABEL_WORD = /^\p{Lu}\p{Ll}+[.…!?:]?$/u
 /** Developer-facing text: a thrown Error, a console line, a dev warning. */
 const DEV_CALL = /^(console\.\w+|devWarn|warn)$|Error$/
 
@@ -203,6 +204,61 @@ const EXEMPT: Exemption[] = [
   { file: 'charts/box.tsx', why: 'template fragment', reason: 'a CSS length' },
   { file: 'shell/parts/rail-search.tsx', text: 'Mod', reason: 'a key token `Kbd` names itself' },
   { file: 'shell/parts/rail-search.tsx', text: 'K', reason: 'a letter key' },
+  {
+    file: 'core/chord.ts',
+    why: 'capitalised word',
+    reason: 'key names as the hotkey library spells them',
+  },
+  { file: 'ui/tree.tsx', text: 'Enter', reason: 'a KeyboardEvent key name' },
+  { file: 'ui/tree.tsx', text: 'Delete', reason: 'a KeyboardEvent key name' },
+  { file: 'ui/segmented.tsx', text: 'Home', reason: 'a KeyboardEvent key name' },
+  { file: 'ui/segmented.tsx', text: 'End', reason: 'a KeyboardEvent key name' },
+  { file: 'page/toc-click-pin.ts', text: 'Home', reason: 'a KeyboardEvent key name' },
+  { file: 'page/toc-click-pin.ts', text: 'End', reason: 'a KeyboardEvent key name' },
+  { file: 'cards/mail-list.tsx', text: 'Home', reason: 'a KeyboardEvent key name' },
+  { file: 'cards/mail-list.tsx', text: 'End', reason: 'a KeyboardEvent key name' },
+  { file: 'charts/parts/interval-track.tsx', text: 'Home', reason: 'a KeyboardEvent key name' },
+  { file: 'charts/parts/interval-track.tsx', text: 'End', reason: 'a KeyboardEvent key name' },
+  { file: 'table/parts/order-list.tsx', text: 'Home', reason: 'a KeyboardEvent key name' },
+  { file: 'table/parts/order-list.tsx', text: 'End', reason: 'a KeyboardEvent key name' },
+  { file: 'shell/commands/bindings.ts', text: 'Escape', reason: 'a KeyboardEvent key name' },
+  { file: 'core/format.ts', text: 'Sep', reason: 'the English month fix-up over Intl output' },
+  { file: 'format/shared.ts', text: 'Sep', reason: 'the English month fix-up over Intl output' },
+  {
+    file: 'shell/commands/nav-commands.ts',
+    text: 'Navigate',
+    reason: 'a built-in group id, which `groupName` translates where it is drawn',
+  },
+  {
+    file: 'shell/commands/shortcut-rows.ts',
+    text: 'General',
+    reason: 'a built-in group id, which `groupName` translates where it is drawn',
+  },
+  {
+    file: 'shell/commands/define-commands.ts',
+    why: 'capitalised word',
+    reason: 'built-in group ids, which `groupName` translates where they are drawn',
+  },
+  {
+    file: 'shell/commands/define-commands.ts',
+    why: 'direct English read',
+    reason:
+      "the built-in commands' English labels, which `commandLabel` translates by id where they are drawn",
+  },
+  {
+    file: 'controls/submit.ts',
+    why: 'direct English read',
+    reason: "the form error's mark, which `useShownError` translates where it is drawn",
+  },
+  {
+    file: 'charts/parts/heatmap.tsx',
+    text: 'Heatmap',
+    reason: 'the owner name of a thrown key error',
+  },
+  { file: 'shell/app-shell.tsx', text: 'show', reason: 'a mode value of `compactHeader`' },
+  { file: 'astro/parts.ts', why: 'capitalised word', reason: 'part names: export identifiers' },
+  { file: 'astro/head.ts', text: 'Person', reason: 'a JSON-LD type' },
+  { file: 'astro/head.ts', text: 'Article', reason: 'a JSON-LD type' },
 ]
 
 function sourcesUnder(dir: string): string[] {
@@ -310,6 +366,18 @@ export function scanSource(file: string, text: string): Finding[] {
     true,
     file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   )
+  // The names this source imports from the catalogue's area modules.
+  const areas = new Set(
+    source.statements.flatMap((statement) => {
+      if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier))
+        return []
+      if (!/(^|\/)messages\/[a-z-]+$/.test(statement.moduleSpecifier.text)) return []
+      const named = statement.importClause?.namedBindings
+      return named !== undefined && ts.isNamedImports(named)
+        ? named.elements.map((element) => element.name.text)
+        : []
+    }),
+  )
   const findings = new Map<string, Finding>()
   const report = (node: ts.Node, shown: string, why: string): void => {
     const { line } = source.getLineAndCharacterOfPosition(node.getStart(source))
@@ -347,6 +415,31 @@ export function scanSource(file: string, text: string): Finding[] {
     }
     if (ts.isParameter(node) && node.initializer && TEXT_NAME.test(propertyName(node) ?? '')) {
       reportLiterals(node.initializer, `${propertyName(node)} default`)
+    }
+    // A destructured default (`{ label = 'View' }`, `'aria-label': ariaLabel = 'Progress'`): the property's name counts.
+    if (ts.isBindingElement(node) && node.initializer) {
+      const prop = node.propertyName ?? node.name
+      const name = ts.isIdentifier(prop) || ts.isStringLiteral(prop) ? prop.text : ''
+      if (TEXT_NAME.test(name)) reportLiterals(node.initializer, `${name} default`)
+    }
+    // One capitalised word is a label wherever it stands: a fallback list (`?? ['Yes', 'No']`), an argument.
+    if (
+      (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+      LABEL_WORD.test(node.text) &&
+      !inMarkup(node) &&
+      !inDevCode(node) &&
+      !isBranchValue(node)
+    ) {
+      report(node, node.text, 'capitalised word')
+    }
+    // The English table read directly skips the provider, so no pack and no override reaches that string.
+    if (
+      ts.isElementAccessExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      areas.has(node.expression.text) &&
+      ts.isStringLiteral(node.argumentExpression)
+    ) {
+      report(node, node.argumentExpression.text, 'direct English read')
     }
     if (ts.isVariableDeclaration(node) && node.initializer) {
       const name = propertyName(node) ?? ''
@@ -415,6 +508,10 @@ describe('messages.literals', () => {
         "    <span>{ok ? 'live' : 'unavailable'}</span>",
         '  </div>',
         ')',
+        "import { shell } from '../core/messages/shell'",
+        "export const B = ({ 'aria-label': named = 'progress bar', label = 'View' }) => null",
+        "export const words = (given?: string[]) => given ?? ['Yes', 'No']",
+        "export const direct = shell['shell.commandPalette']",
       ].join('\n'),
     )
     const texts = seeded.map((f) => f.text)
@@ -423,6 +520,8 @@ describe('messages.literals', () => {
     expect(texts).toContain(' more')
     expect(texts).toContain('unavailable')
     expect(texts).toContain(', favourable')
+    for (const missed of ['progress bar', 'View', 'Yes', 'No', 'shell.commandPalette'])
+      expect(texts).toContain(missed)
   })
 
   test('no reader-visible string sits outside core/messages', () => {

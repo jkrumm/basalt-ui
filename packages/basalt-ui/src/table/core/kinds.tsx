@@ -17,7 +17,6 @@ import type {
   SparkThreshold,
 } from '../../core/mark-types'
 import { MiniBarsView } from '../../core/spark/mini-bars'
-import { table } from '../../core/messages/table'
 import { SparklineView } from '../../core/spark/sparkline'
 import type { DateStyle, Format } from '../../core/format'
 import type { Delta, IconComponent, LinkHref, Tone } from '../../core/ports'
@@ -76,6 +75,7 @@ import type {
   FooterSpec,
   KindName,
   KindSpec,
+  KindWords,
   Width,
 } from './kinds-spec'
 
@@ -1173,8 +1173,8 @@ type Base<T> = {
   header: string
   /** The header text at a locale, where it differs from the declared label read there (a unit suffix). */
   headerAt?: (locale: string) => string
-  /** More of the spec to read at the provider's locale (a boolean's filter labels). */
-  relabel?: (locale: string) => Partial<KindSpec<T>>
+  /** More of the spec to read in the provider's language (a boolean's words). */
+  relabel?: (locale: string, words: KindWords) => Partial<KindSpec<T>>
   value: (row: T) => unknown
   common?: CommonOptions | undefined
   draw: ((value: unknown, row: T, env: CellEnv) => ReactNode) | null
@@ -1283,11 +1283,11 @@ function build<T>(b: Base<T>): KindColumn<T> {
   if (lazyHeader(common) || b.relabel !== undefined) {
     const headerAt = b.headerAt ?? ((locale: string) => labelOf(common.header, locale) ?? b.header)
     const relabel = b.relabel
-    spec.relabel = (locale) => ({
+    spec.relabel = (locale, words) => ({
       header: headerAt(locale),
       ...(named?.sub !== undefined && { headerSub: readLabel(named.sub, locale) }),
       ...(common.info !== undefined && { info: readLabel(common.info, locale) }),
-      ...relabel?.(locale),
+      ...relabel?.(locale, words),
     })
   }
   const column: BuiltColumn<T> = { __brand: 'KindColumn', id: b.id, [KIND_SPEC]: spec }
@@ -1302,7 +1302,9 @@ function compactFigure(format: Format, value: number, digits: number | undefined
 }
 
 /** The search text of a row: what the cell shows, then the stored value, one per line. */
-function searchOf<T>(b: Base<T>): (row: T, format: Format, now: number, zone?: string) => string {
+function searchOf<T>(
+  b: Pick<Base<T>, 'value' | 'text' | 'absent'>,
+): (row: T, format: Format, now: number, zone?: string) => string {
   return (row, format, now, zone) => {
     const value = b.value(row)
     if ((b.absent ?? isAbsent)(value)) return ''
@@ -2102,11 +2104,20 @@ export function col<T>(): Col<T> {
       )
     },
     boolean: (key, o) => {
-      const [lazyYes, lazyNo] = o?.labels ?? ['Yes', 'No']
-      const yes = readLabel(lazyYes)
-      const no = readLabel(lazyNo)
+      const given = o?.labels
       const multi = o?.filter === 'multi'
-      const lazy = typeof lazyYes === 'function' || typeof lazyNo === 'function'
+      // Unnamed, the two words are the provider's, which `relabel` brings; until then the stored value reads.
+      const at = (locale: string | undefined, words: KindWords | undefined): [string, string] =>
+        given === undefined
+          ? [words?.yes ?? 'true', words?.no ?? 'false']
+          : [readLabel(given[0], locale), readLabel(given[1], locale)]
+      const reads = ([yes, no]: [string, string]) => {
+        const text = (v: unknown): string => (v === true ? yes : no)
+        return { text, labels: { true: yes, false: no } }
+      }
+      const declared = reads(at(undefined, undefined))
+      const lazy =
+        given === undefined || typeof given[0] === 'function' || typeof given[1] === 'function'
       return keyed<T>(
         'boolean',
         key,
@@ -2114,21 +2125,28 @@ export function col<T>(): Col<T> {
         (v, row, env) => (
           <BooleanCell
             value={v === true}
-            labels={[readLabel(lazyYes, env.format.locale), readLabel(lazyNo, env.format.locale)]}
+            labels={
+              given === undefined
+                ? undefined
+                : [readLabel(given[0], env.format.locale), readLabel(given[1], env.format.locale)]
+            }
             icon={o?.icon?.(row)}
           />
         ),
         {
-          text: (v) => (v === true ? yes : no),
+          text: declared.text,
           spec: multi
-            ? { filter: 'anyOf', options: ['true', 'false'], labels: { true: yes, false: no } }
+            ? { filter: 'anyOf', options: ['true', 'false'], labels: declared.labels }
             : {},
-          ...(multi &&
-            lazy && {
-              relabel: (locale: string) => ({
-                labels: { true: readLabel(lazyYes, locale), false: readLabel(lazyNo, locale) },
-              }),
-            }),
+          ...(lazy && {
+            relabel: (locale: string, words: KindWords) => {
+              const { text, labels } = reads(at(locale, words))
+              return {
+                search: searchOf<T>({ value: read<T>(key), text }),
+                ...(multi && { labels }),
+              }
+            },
+          }),
         },
       )
     },
@@ -2258,7 +2276,8 @@ export function col<T>(): Col<T> {
       return build<T>({
         kind: 'actions',
         id: 'actions',
-        header: labelOf(o?.header) ?? table['table.actionsHeader'],
+        // Unnamed, it is announced by `table.actionsHeader`, which the head reads at the provider.
+        header: labelOf(o?.header) ?? '',
         value: () => undefined,
         draw: null,
         extra: { actions },
@@ -2348,9 +2367,12 @@ export function col<T>(): Col<T> {
             header.tone !== undefined && { headerTone: header.tone }),
           ...(o.group !== undefined && { group: o.group(item) }),
           ...(o.current?.(item) === true && { current: true }),
-          ...((typeof lazyLabel === 'function' || typeof lazySub === 'function') && {
-            relabel: (locale: string) => ({
-              ...spec.relabel?.(locale),
+          // The column's own relabel names its own header, so the run's header is read again after it.
+          ...((spec.relabel !== undefined ||
+            typeof lazyLabel === 'function' ||
+            typeof lazySub === 'function') && {
+            relabel: (locale: string, words: KindWords) => ({
+              ...spec.relabel?.(locale, words),
               header: readLabel(lazyLabel, locale),
               ...(lazySub !== undefined && { headerSub: readLabel(lazySub, locale) }),
             }),

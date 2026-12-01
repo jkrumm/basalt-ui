@@ -12,6 +12,8 @@ export type ChartsMessages = Record<
   | 'charts.loadingChart'
   | 'charts.legend'
   | 'charts.amount'
+  | 'charts.extremeHigh'
+  | 'charts.extremeLow'
   | 'charts.runningTotal'
   | 'charts.windowStart'
   | 'charts.windowEnd'
@@ -36,6 +38,8 @@ export const charts = {
   'charts.loadingChart': 'Loading chart',
   'charts.legend': 'Legend',
   'charts.amount': 'Amount',
+  'charts.extremeHigh': 'High',
+  'charts.extremeLow': 'Low',
   'charts.runningTotal': 'Running total',
   'charts.windowStart': 'Window start',
   'charts.windowEnd': 'Window end',

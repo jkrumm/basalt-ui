@@ -60,8 +60,8 @@ const KEPT_APART: { keys: string[]; reason: string }[] = [
     reason: 'the upper bound of a range input, and the Max aggregate',
   },
   {
-    keys: ['table.viewAddShort', 'schedule.view'],
-    reason: 'the table button that adds a view, and the schedule view name',
+    keys: ['table.viewAddShort', 'common.view'],
+    reason: 'the table button that adds a view, and the name of a view switch',
   },
 ]
 

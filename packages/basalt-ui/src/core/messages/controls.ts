@@ -43,6 +43,7 @@ export type ControlsMessages = Record<
   Record<'controls.statusDone', string> &
   Record<'controls.statusCurrent', string> &
   Record<'controls.statusUpcoming', string> &
+  Record<'controls.stepperProgress', string> &
   Record<'controls.submitFailed', string>
 
 export const controls = {
@@ -74,5 +75,6 @@ export const controls = {
   'controls.statusDone': 'done',
   'controls.statusCurrent': 'current step',
   'controls.statusUpcoming': 'not started',
+  'controls.stepperProgress': 'Progress',
   'controls.submitFailed': 'The request failed. Try again.',
 } satisfies Partial<BasaltMessages>

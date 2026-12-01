@@ -16,6 +16,8 @@ import { use, useId } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { handleOptions } from '../core/label'
+import { common } from '../core/messages/common'
+import { useMessages } from '../core/messages/use-messages'
 import { useLocale } from '../core/use-locale'
 import type { ControlHandle } from '../core/ports'
 import { Segmented } from '../ui/segmented'
@@ -110,10 +112,12 @@ function NarrowForm<T extends string>({
 function HandleViewTabs<T extends string>({
   state: handle,
   options,
-  label = 'View',
+  label: givenLabel,
   disabled = false,
   className,
 }: HandleProps<T>): ReactElement {
+  const t = useMessages(common)
+  const label = givenLabel ?? t('common.view')
   const presentation = use(ControlPresentationContext)
   const labelId = useId()
   const [value, set] = handle.useValue()
