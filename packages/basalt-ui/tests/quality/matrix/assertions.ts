@@ -363,8 +363,8 @@ export async function hitOverlap(page: Page): Promise<number> {
 /**
  * Two labels never draw over each other: the visible text boxes of two elements that hold their own
  * text, in the same layer (the nearest fixed, sticky, absolute or scrolling ancestor), may not
- * intersect by more than 2 px both ways. Run on the pseudo-locale, where a longer word is what pushes
- * one label into the next. A layer over another (a popover, sticky chrome, a mark on a bar) is not
+ * intersect by more than 2 px both ways. Run on the pseudo-locale and the language cells, where a longer
+ * word is what pushes one label into the next. A layer over another (a popover, sticky chrome, a mark on a bar) is not
  * compared, nor is text clipped away by its own box.
  */
 export async function labelOverlap(page: Page): Promise<void> {
