@@ -32,8 +32,12 @@ describe('badge module', () => {
         <Badge>Draft</Badge>
       </>,
     )
-    expect(getByText('Overdue').className).toContain('bg-bad-tint')
-    expect(getByText('Draft').className).toContain('bg-selected')
+    const chip = (word: string): string =>
+      getByText(word).closest('[data-slot="badge"]')?.className ?? ''
+    expect(chip('Overdue')).toContain('bg-bad-tint')
+    expect(chip('Draft')).toContain('bg-selected')
+    // The word ends in an ellipsis when its chip is squeezed: a flex box cannot cut its own text.
+    expect(getByText('Draft').className).toContain('truncate')
   })
 
   test('CountBadge caps at max and is neutral until attention', () => {
