@@ -14,6 +14,7 @@
 import { createElement, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../../core/cn'
+import { useFormat } from '../../core/format'
 import { CountBadge } from '../../ui/badge'
 import { Popover, PopoverContent } from '../../ui/popover'
 import { Tooltip } from '../../ui/tooltip'
@@ -107,7 +108,7 @@ function RowBody({
   className,
   ...rest
 }: RowProps & { className?: string; onClick?: () => void }): ReactElement {
-  const name = rowName(row.label, countOf(row.badge))
+  const name = rowName(row.label, countOf(row.badge), useFormat())
   const body = (
     <>
       <Icon row={row} />

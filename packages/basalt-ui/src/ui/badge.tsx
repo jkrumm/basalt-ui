@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import type { ComponentProps, ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { useFormat } from '../core/format'
 import type { Delta, IconComponent, Tone } from '../core/ports'
 
 /**
@@ -141,7 +142,8 @@ export type CountBadgeProps = ChipProps<'span'> &
   }
 
 /**
- * A number in a chip. Neutral unless `attention`. A dot is this badge positioned by `className`.
+ * A number in a chip, grouped in the provider's locale. Neutral unless `attention`. A dot is this
+ * badge positioned by `className`.
  *
  * @example
  * <CountBadge count={12} />
@@ -154,13 +156,14 @@ export function CountBadge({
   className,
   ...props
 }: CountBadgeProps): ReactElement {
+  const format = useFormat()
   return (
     <span
       {...props}
       data-slot="count-badge"
       className={cn(countBadgeVariants({ attention }), className)}
     >
-      {count > max ? `${max}+` : count}
+      {count > max ? `${format.number(max)}+` : format.number(count)}
     </span>
   )
 }

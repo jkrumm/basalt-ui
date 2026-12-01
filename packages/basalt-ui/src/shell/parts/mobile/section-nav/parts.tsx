@@ -4,6 +4,7 @@
  */
 import type { ReactElement } from 'react'
 import { cn } from '../../../../core/cn'
+import type { Format } from '../../../../core/format'
 import type { IconComponent } from '../../../../core/ports'
 import { CountBadge } from '../../../../ui/badge'
 import { isLit } from '../../../core/badges'
@@ -106,7 +107,7 @@ export function IconBadge({
 }
 
 /** The accessible name of a slot with a lit badge: the count is spoken, the dot is "new". */
-export function badgedLabel(label: string, badge: NavBadge | null): string {
+export function badgedLabel(label: string, badge: NavBadge | null, format: Format): string {
   if (!isLit(badge)) return label
-  return 'dot' in badge ? `${label}, new` : `${label}, ${badge.count}`
+  return 'dot' in badge ? `${label}, new` : `${label}, ${format.number(badge.count)}`
 }

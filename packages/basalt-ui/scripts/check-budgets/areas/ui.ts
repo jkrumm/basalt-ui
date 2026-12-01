@@ -47,7 +47,7 @@ const page = (names: readonly string[]): string =>
 const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   accordion: 15000, // 14195 B
   alert: 6000, // 5300 B
-  badge: 6000, // 5625 B
+  badge: 7500, // 7414 B: CountBadge prints through useFormat (Issue 3950); 5625 B before
   button: 9500, // 8574 B
   card: 16750, // 16593 B with the one InfoHint (Issue 3755); 15956 B (Issue 3649): the frame head's card menu takes the standard items; 15500 B before: 10004 B; 10100 -> 15500 (Issue 3650): 15220 B measured, CardBand is the one frame head (badge, facts, actions, menu)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
@@ -158,6 +158,15 @@ export const rows: readonly RowDef[] = [
 ]
 
 export const raises: Raises = {
+  'ui-prim-badge': [
+    {
+      from: 6000,
+      to: 7500,
+      consumer:
+        "Issue 3950: CountBadge prints its count and its cap in the provider's locale, so a page under de reads 1.200; apps/playground-astro/src/parts/ui/badge.tsx draws it",
+      repo: 'basalt-ui',
+    },
+  ],
   'ui-prim-tabs': [
     {
       from: 17500,

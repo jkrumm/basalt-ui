@@ -7,6 +7,7 @@
 import type { ReactNode } from 'react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '../../core/cn'
+import { useFormat } from '../../core/format'
 import type { CalendarDate, DateStyle, Format } from '../../core/format'
 import { AppLink } from '../../core/link'
 import { table } from '../../core/messages/table'
@@ -540,6 +541,7 @@ export function TagsCell({
   tone: ((tag: string) => Tone) | undefined
   icon: ((tag: string) => IconComponent | undefined) | undefined
 }): ReactNode {
+  const format = useFormat()
   const outer = useRef<HTMLSpanElement>(null)
   const row = useRef<HTMLSpanElement>(null)
   const [fit, setFit] = useState(tags.length)
@@ -591,7 +593,7 @@ export function TagsCell({
           title={hidden.map((tag) => labels?.[tag] ?? tag).join(', ')}
           className="inline-flex shrink-0"
         >
-          <TagChip tone="neutral" hidden={false} text={`+${hidden.length}`} />
+          <TagChip tone="neutral" hidden={false} text={`+${format.number(hidden.length)}`} />
         </span>
       )}
     </span>

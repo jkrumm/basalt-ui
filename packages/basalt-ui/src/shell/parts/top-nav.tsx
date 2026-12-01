@@ -9,6 +9,7 @@
 import { createElement, Fragment, useState, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../../core/cn'
+import { useFormat } from '../../core/format'
 import { CountBadge } from '../../ui/badge'
 import { Button } from '../../ui/button'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../ui/menu'
@@ -34,6 +35,7 @@ const countOf = (row: RailRow): number | undefined =>
   row.badge !== null && 'count' in row.badge && isLit(row.badge) ? row.badge.count : undefined
 
 function RowLink({ row }: { row: RailRow }): ReactElement {
+  const format = useFormat()
   const count = countOf(row)
   const body = (
     <>
@@ -47,7 +49,7 @@ function RowLink({ row }: { row: RailRow }): ReactElement {
   )
   const common = {
     'data-slot': 'shell-top-nav-item',
-    ...(count !== undefined && { 'aria-label': rowName(row.label, count) }),
+    ...(count !== undefined && { 'aria-label': rowName(row.label, count, format) }),
     className: ROW,
   }
   if (row.disabled) {

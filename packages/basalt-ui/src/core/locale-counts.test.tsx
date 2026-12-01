@@ -1,0 +1,31 @@
+/**
+ * Counts in chips and in the names that carry them print in the provider's locale.
+ */
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'bun:test'
+import { rowName } from '../shell/parts/rail-text'
+import { badgedLabel } from '../shell/parts/mobile/section-nav/parts'
+import { CountBadge } from '../ui/badge'
+import { createFormat } from './format'
+import { BasaltProvider } from './provider'
+
+afterEach(cleanup)
+
+describe('counts under locale de', () => {
+  test('a badged name groups a four-digit count', () => {
+    const de = createFormat({ locale: 'de' })
+    expect(rowName('Inbox', 1200, de)).toBe('Inbox, 1.200')
+    expect(badgedLabel('Inbox', { count: 1200 }, de)).toBe('Inbox, 1.200')
+  })
+
+  test('CountBadge groups its digits and its cap', () => {
+    render(
+      <BasaltProvider locale="de">
+        <CountBadge count={1200} max={9999} />
+        <CountBadge count={2000} max={1500} />
+      </BasaltProvider>,
+    )
+    expect(screen.getByText('1.200')).toBeTruthy()
+    expect(screen.getByText('1.500+')).toBeTruthy()
+  })
+})
