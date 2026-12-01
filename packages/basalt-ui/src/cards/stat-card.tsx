@@ -5,21 +5,22 @@ import { useFormat } from '../core/format'
 import { TargetMenu } from '../core/card-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { elementTarget } from '../core/standard-actions'
-import { resolvePhase } from '../core/phase'
+import { HostTitleContext } from '../core/could-not-load'
+import { resolveFrame } from '../core/phase'
 import type { Box, LinkHref } from '../core/ports'
 import { markStatCard } from '../core/stat-row'
 import { DeltaBadge } from '../ui/badge'
 import { Card, CardPhase, Inset } from '../ui/card'
 import type { StatCardProps } from './contract'
 import { FrameHeadBand } from '../core/frame-head'
-import { FrameFooterRow } from '../core/frame-regions'
+import { FrameFooterRow, FrameLegend } from '../core/frame-regions'
 import { StatSkeleton, StatusMark, formatValue, useStaleText } from './stat-card-parts'
 
-/** The chart box: plot 56 plus the 16 px label row. The slot draws inside it and cannot grow it. */
+/** The chart box with no label row: the plot, 72 px. The slot draws inside it and cannot grow it. */
 const CHART_HEIGHT = 72
 /** The label row the card draws itself under the plot (`axisLabels`), px. */
 const LABEL_ROW = 16
-/** A figure longer than this steps down a size where the card is narrower than `regular`; so does any text figure. */
+/** A figure longer than this, unit included, steps down a size where the card is narrower than `regular`. */
 const LONG_FIGURE = 10
 
 /** The label row: start, middle and end under the plot, in the box's 16 px. */
@@ -99,10 +100,14 @@ export function StatCard(props: StatCardProps): ReactElement {
     chart,
     axisLabels,
     footer,
+    legend,
     href,
     onClick,
   } = props
-  const chartHeight = props.height ?? CHART_HEIGHT
+  // `height` is the plot; the label row adds its 16 px under it. The default box is 72 px either way.
+  const plotHeight =
+    props.height ?? (axisLabels === undefined ? CHART_HEIGHT : CHART_HEIGHT - LABEL_ROW)
+  const chartHeight = plotHeight + (axisLabels === undefined ? 0 : LABEL_ROW)
   const { phase, empty, subtitle, icon, info, badge, controls, actions, menu, contextMenu } = props
   const numbers = useFormat()
   const figure = formatValue(value, numbers)
@@ -118,7 +123,11 @@ export function StatCard(props: StatCardProps): ReactElement {
           ? undefined
           : [figure, unit].filter((part) => part !== undefined).join(' '),
     })
-  const resolved = resolvePhase({ phase, empty })
+  const resolved = resolveFrame({ phase, empty })
+  const regionPhase =
+    resolved.tag === 'loading' || resolved.tag === 'error' || resolved.tag === 'empty'
+      ? resolved.tag
+      : 'other'
   const stale = resolved.tag === 'stale' ? resolved : null
   const staleText = useStaleText(stale?.refreshFailed === true)
   // With a `menu` the card's "..." menu answers a right click; without one a linked card does.
@@ -157,83 +166,85 @@ export function StatCard(props: StatCardProps): ReactElement {
             chart === undefined ? undefined : ({ '--chart-h': `${chartHeight}px` } as CSSProperties)
           }
         >
-          <CardPhase
-            phase={phase}
-            empty={empty}
-            skeleton={<StatSkeleton sub={sub !== undefined} chart={chart !== undefined} />}
-            arms={chart === undefined ? 'line' : 'stack'}
-            staleLine="body"
-            className="flex flex-1 flex-col"
-          >
-            {(box: Box) => (
-              <>
-                <div data-slot="stat-figure" className="flex h-9 shrink-0 items-center gap-2">
-                  <span
-                    className={cn(
-                      'truncate text-display font-semibold tabular-nums',
-                      (typeof value === 'string' ||
-                        (figure?.length ?? 0) + (unit?.length ?? 0) > LONG_FIGURE) &&
-                        '@max-regular:text-lg',
-                      figure === null && 'text-muted-foreground',
-                    )}
-                  >
-                    {figure ?? '–'}
-                    {figure !== null && unit !== undefined && (
-                      <span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span>
-                    )}
-                  </span>
-                  {delta !== undefined && (
-                    <DeltaBadge value={delta.value} polarity={delta.polarity} {...labelOf(delta)} />
-                  )}
-                  {status !== undefined && <StatusMark status={status} />}
-                  {stale !== null && (
-                    <output
-                      data-slot="stat-stale"
-                      title={staleText}
-                      className="relative z-2 ml-auto min-w-0 shrink-[4] truncate text-xs text-muted-foreground"
+          <HostTitleContext.Provider value={title}>
+            <CardPhase
+              phase={phase}
+              empty={empty}
+              skeleton={<StatSkeleton sub={sub !== undefined} chart={chart !== undefined} />}
+              arms={chart === undefined ? 'line' : 'stack'}
+              staleLine="body"
+              className="flex flex-1 flex-col"
+            >
+              {(box: Box) => (
+                <>
+                  <div data-slot="stat-figure" className="flex h-9 shrink-0 items-center gap-2">
+                    <span
+                      className={cn(
+                        'truncate text-display font-semibold tabular-nums',
+                        (figure?.length ?? 0) + (unit?.length ?? 0) > LONG_FIGURE &&
+                          '@max-regular:text-lg',
+                        figure === null && 'text-muted-foreground',
+                      )}
                     >
-                      {staleText}
-                    </output>
-                  )}
-                </div>
-                {sub !== undefined && (
-                  <p
-                    data-slot="stat-sub"
-                    data-monospace={subMono === true ? '' : undefined}
-                    className={cn(
-                      'm-0 h-5 shrink-0 truncate text-sm text-muted-foreground @max-narrow:hidden',
-                      subMono === true && 'font-mono tabular-nums',
+                      {figure ?? '–'}
+                      {figure !== null && unit !== undefined && (
+                        <span className="ml-1 text-sm font-normal text-muted-foreground">
+                          {unit}
+                        </span>
+                      )}
+                    </span>
+                    {delta !== undefined && (
+                      <DeltaBadge
+                        value={delta.value}
+                        polarity={delta.polarity}
+                        {...labelOf(delta)}
+                      />
                     )}
-                  >
-                    {sub}
-                  </p>
-                )}
-                {chart !== undefined && (
-                  <div
-                    data-slot="stat-chart"
-                    className="relative z-2 mt-2 h-(--chart-h) shrink-0 overflow-clip"
-                  >
-                    {chart({
-                      height:
-                        axisLabels === undefined
-                          ? chartHeight
-                          : Math.max(0, chartHeight - LABEL_ROW),
-                      phase: box.phase,
-                    })}
-                    {axisLabels !== undefined && <AxisLabels labels={axisLabels} />}
+                    {status !== undefined && <StatusMark status={status} />}
+                    {stale !== null && (
+                      <output
+                        data-slot="stat-stale"
+                        title={staleText}
+                        className="relative z-2 ml-auto min-w-0 shrink-[4] truncate text-xs text-muted-foreground"
+                      >
+                        {staleText}
+                      </output>
+                    )}
                   </div>
-                )}
-              </>
-            )}
-          </CardPhase>
+                  {sub !== undefined && (
+                    <p
+                      data-slot="stat-sub"
+                      data-monospace={subMono === true ? '' : undefined}
+                      className={cn(
+                        'm-0 h-5 shrink-0 truncate text-sm text-muted-foreground @max-narrow:hidden',
+                        subMono === true && 'font-mono tabular-nums',
+                      )}
+                    >
+                      {sub}
+                    </p>
+                  )}
+                  {chart !== undefined && (
+                    <div
+                      data-slot="stat-chart"
+                      className="relative z-2 mt-2 h-(--chart-h) shrink-0 overflow-clip"
+                    >
+                      {chart({ height: plotHeight, phase: box.phase })}
+                      {axisLabels !== undefined && <AxisLabels labels={axisLabels} />}
+                    </div>
+                  )}
+                </>
+              )}
+            </CardPhase>
+          </HostTitleContext.Provider>
         </Inset>
         <FrameFooterRow
           slot="stat"
           footer={footer}
-          phase={
-            resolved.tag === 'loading' || resolved.tag === 'error' || resolved.tag === 'empty'
-              ? resolved.tag
-              : 'other'
+          phase={regionPhase}
+          legend={
+            legend !== undefined && legend.length > 0 ? (
+              <FrameLegend entries={legend} phase={regionPhase} inline />
+            ) : undefined
           }
         />
       </Card>
