@@ -295,14 +295,17 @@ const ARIA_SORT: Record<SortDirection, 'ascending' | 'descending' | 'none'> = {
   none: 'none',
 }
 
-/** The sort arrow a sorted column shows after its label: up ascending, down descending. */
+/**
+ * The sort arrow a sorted column shows after its label: up ascending, down descending. It is the header's state,
+ * chrome, so it takes the ink and never the accent (rubric Craft 4); the filter mark beside it is the same.
+ */
 function SortArrow({ direction }: { direction: 'asc' | 'desc' }): ReactElement {
   return (
     <svg
       data-slot="table-sort-mark"
       data-direction={direction}
       viewBox="0 0 16 16"
-      className="size-3 shrink-0 text-brand"
+      className="size-3 shrink-0 text-foreground"
       fill="none"
       stroke="currentColor"
       strokeWidth={1.5}
@@ -321,7 +324,7 @@ function FilterMark(): ReactElement {
     <svg
       data-slot="table-filter-mark"
       viewBox="0 0 16 16"
-      className="size-3 shrink-0 text-brand"
+      className="size-3 shrink-0 text-foreground"
       fill="currentColor"
       aria-hidden="true"
     >

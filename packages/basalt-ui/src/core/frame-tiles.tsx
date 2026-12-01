@@ -16,7 +16,9 @@ import type { RegionPhase } from './frame-regions'
 import type { FrameTiles } from './phase'
 
 /**
- * The tiles region: a row of toggle buttons from the regular class up, two columns below it. A pressed
+ * The tiles region: a row of toggle buttons from the regular class up, two columns below it. A tile draws
+ * no ring at rest, since it sits on the frame's inset and a ringed box there is a card in a card (rubric
+ * Craft 4): it takes the hover ground under the pointer and, pressed, the hover ground and an ink edge. A pressed
  * tile reads `aria-pressed`; pressing it again clears the filter. The share is each count over the sum of
  * the counts, so a multi facet whose rows carry several values shares by value, not by row.
  */
@@ -56,7 +58,7 @@ export function FrameTilesRow({
             aria-pressed={pressed.includes(option.value)}
             onClick={() => toggle(option.value)}
             className={cn(
-              'flex min-w-0 flex-col gap-1.5 rounded-ctrl border border-border bg-transparent p-3 text-start focus-ring',
+              'flex min-w-0 flex-col gap-1.5 rounded-ctrl border border-transparent bg-transparent p-3 text-start focus-ring',
               'hover:bg-selected aria-pressed:border-foreground aria-pressed:bg-selected',
             )}
           >
@@ -72,6 +74,7 @@ export function FrameTilesRow({
             </span>
             <span
               data-slot="tile-count"
+              data-basalt-figure=""
               className={cn(
                 'h-7 text-lg font-semibold tabular-nums',
                 !ready || option.count === undefined ? 'text-muted-foreground' : 'text-foreground',
