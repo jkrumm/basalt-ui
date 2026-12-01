@@ -185,7 +185,7 @@ verb, from `COMMAND_OPTIONS` and the two help texts:
 - `lint`: `--file`, `--agent`, `--changed`, `--stats`, `--hook`
 - `tokens:css`: `--out`, `--check`, `--accent`, `--neutral`, `--vibrancy`, `--selector`, `--accents`, `--extra`, `--format`, `--only`, `--selector-attribute`, `--selector-class`, `--light-class`, `--dark-value`, `--light-value`, `--default-scheme`, `--media-fallback`
 - `fonts:css`: `--out`, `--check`
-- `shot`: `--base`, `--dist`, `--out`, `--states`, `--local-storage`, `--api`, `--header`, `--wait`, `--auto-anchors`, `--api-allow-writes`, `--lint`
+- `shot`: `--base`, `--dist`, `--out`, `--states`, `--local-storage`, `--api`, `--header`, `--wait`, `--auto-anchors`, `--api-allow-writes`, `--lint`, `--facts`
 - `eject` and `add` parse their own flags; their usage lines:
 
 ```text
