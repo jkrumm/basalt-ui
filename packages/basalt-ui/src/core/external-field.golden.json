@@ -16,7 +16,7 @@
         { "value": "interval", "label": "Interval timer" }
       ],
       "isDefault": true,
-      "members": ["clear", "isDefault", "key", "kind", "options", "use", "useSource"]
+      "members": ["clear", "isDefault", "key", "kind", "options", "useSource", "useValue"]
     }
   },
   {
@@ -28,7 +28,7 @@
       "key": "selection",
       "kind": "string",
       "isDefault": true,
-      "members": ["clear", "isDefault", "key", "kind", "use", "useSource"]
+      "members": ["clear", "isDefault", "key", "kind", "useSource", "useValue"]
     }
   }
 ]
