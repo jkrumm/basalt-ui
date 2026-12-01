@@ -511,7 +511,7 @@ export function FrameTabsRow({
               'relative inline-flex shrink-0 items-center gap-1.5 rounded-ctrl border-0 bg-transparent p-0 text-sm whitespace-nowrap focus-ring focus-visible:-outline-offset-2',
               'before:absolute before:inset-x-0 before:bottom-0 before:h-0.5 before:rounded-full',
               // The hit area, as TabsTrigger draws it: 44 px tall on a coarse pointer (the hit floor reads ::after), the tab 44 px wide.
-              'after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11 pointer-coarse:min-w-11 justify-center',
+              'after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11 min-w-6 pointer-coarse:min-w-11 justify-center',
               selected
                 ? 'font-medium text-foreground before:bg-foreground'
                 : 'text-muted-foreground hover:text-foreground',
