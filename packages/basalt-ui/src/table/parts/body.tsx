@@ -210,7 +210,7 @@ function content<T>(
 /**
  * The column name a phone card prints before a value: every value but the title (the identity
  * column) and the row actions is labelled by its header, a headerless column by its id. The unit
- * rides on the cell (`data-unit`), so the header's `(EUR)` is dropped.
+ * rides on the figure (`data-figure-unit`), so the header's `(EUR)` is dropped.
  */
 function labelOf<T>(planned: PlannedColumn, spec: KindSpec<T>): string {
   if (planned.identity || spec.kind === 'actions') return ''
@@ -326,7 +326,6 @@ export function DataRow<T>({
             {...tierAttributes(planned, model.detailListed)}
             {...pinEdge(planned)}
             style={pinStyle(planned)}
-            data-unit={spec.unit}
             data-tint={tint}
             data-current={spec.current === true ? '' : undefined}
             {...(label !== '' && { 'data-label': label })}

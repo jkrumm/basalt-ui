@@ -125,7 +125,11 @@ function sectionsOf<T>(model: TableModel<T>): readonly Section<T>[] | undefined 
   return model.items.flatMap((item) => {
     if (item.type !== 'group') return []
     const first = item.rows[0]
-    const label = first === undefined ? item.value : textOf(by, first.original, model) || item.value
+    const label =
+      first === undefined
+        ? item.value
+        : (by.headingText?.(first.original, model.format) ?? textOf(by, first.original, model)) ||
+          item.value
     return [{ key: item.key, label, count: item.members.length, rows: item.rows }]
   })
 }

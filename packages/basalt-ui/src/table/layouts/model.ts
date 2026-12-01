@@ -171,6 +171,7 @@ export function laneTotal<T>(
     fn,
     rows.map((row) => row.original),
     spec.value,
+    spec.absent,
   )
   if (value === null) return undefined
   const drawn = spec.drawTotal(value, {

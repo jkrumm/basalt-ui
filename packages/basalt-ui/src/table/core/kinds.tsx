@@ -257,7 +257,7 @@ type FigureOptions<T> = {
    * arrow and `polarity` the tone. Where `c.spark` and `StatCard` take the same shape.
    */
   delta?: (row: T) => Delta | null | undefined
-  /** The figure in the compact notation (`$12.4K`), one fraction digit unless `digits` says otherwise. */
+  /** The figure in the compact notation (`12.4K`), one fraction digit unless `digits` says otherwise. */
   compact?: boolean | undefined
 }
 
@@ -1562,6 +1562,8 @@ export function col<T>(): Col<T> {
             ...dateFilter<T>(o),
             // a day group's heading is one day, never one row's own words
             ...(label !== undefined && {
+              headingText: (row: T, format: Format) =>
+                dateText(read<T>(key)(row), format, 'short').split('\n')[0] ?? '',
               heading: (row: T, env: CellEnv) => (
                 <CountdownCell
                   value={read<T>(key)(row)}
