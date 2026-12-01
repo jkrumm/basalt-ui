@@ -8,7 +8,7 @@ import { common } from '../core/messages/common'
 import { useMessages } from '../core/messages/use-messages'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
-import { resolvePhase } from '../core/phase'
+import { resolveFrame } from '../core/phase'
 import type {
   CardMenu as CardMenuEntries,
   Empty,
@@ -173,12 +173,15 @@ const ARM: Record<Arms, string> = {
 function ErrorArm({
   kind,
   message,
+  raw = false,
   retry,
   caught = false,
   arms = 'stack',
 }: {
   kind?: ErrorKind | undefined
   message?: string | undefined
+  /** `message` is a failed query's own text, not a sentence the page wrote: a one-line arm names the frame instead. */
+  raw?: boolean | undefined
   retry?: (() => void) | undefined
   caught?: boolean
   arms?: Arms
@@ -195,7 +198,7 @@ function ErrorArm({
         className={cn('text-sm text-foreground', arms === 'line' && 'm-0 min-w-0 truncate')}
         title={arms === 'line' ? detail : undefined}
       >
-        {arms === 'line' && detail?.trim() ? detail : text}
+        {arms === 'line' && !raw && detail?.trim() ? detail : text}
       </p>
       {detail !== undefined && arms === 'stack' && (
         <p className="text-xs text-muted-foreground">{detail}</p>
@@ -309,9 +312,11 @@ export type CardPhaseProps = FrameState & {
  * around the body, inside one box. A throwing box slot renders the error arm and leaves the
  * neighbouring cards alone; Retry runs the slot again. Frames given one `retry` function (one query
  * result, one `Phase`) draw Retry once, on the first frame to mount; the others show their message alone.
+ * `empty` follows the one rule of every frame (`settledEmpty`): with a query it holds once the settled
+ * data is empty, so it can be passed unconditionally; rows the page derived say so with `when`.
  *
  * @example
- * <CardPhase phase={query} empty={rows.length ? null : { cause: 'No merges yet' }} height={72}>
+ * <CardPhase phase={query} empty={{ cause: 'No merges yet' }} height={72}>
  *   {(box) => <Sparkline points={rows} height={box.height} sentence="Shipped per day" />}
  * </CardPhase>
  */
@@ -327,7 +332,7 @@ export function CardPhase({
   style,
 }: CardPhaseProps): ReactElement {
   const t = useMessages(common)
-  const resolved = resolvePhase({ phase, empty })
+  const resolved = resolveFrame({ phase, empty })
   const box: Box = { height, phase: resolved.tag === 'stale' ? 'stale' : 'ready' }
   const fill = arms === 'stack' ? 'min-h-24 flex-1' : 'flex-1'
   return (
@@ -348,6 +353,7 @@ export function CardPhase({
         <ErrorArm
           kind={resolved.kind}
           message={resolved.message}
+          raw={resolved.raw === true}
           retry={resolved.retry}
           arms={arms}
         />

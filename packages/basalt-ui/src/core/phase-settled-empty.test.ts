@@ -47,6 +47,22 @@ describe('a query phase', () => {
     expect(resolveFrame({ phase: pending, empty: none }).tag).toBe('loading')
   })
 
+  test('a filtered empty holds as given: the page measured what its filters left', () => {
+    const filtered: Empty = { cause: 'No run matches', filtered: { reset: () => undefined } }
+    expect(resolveFrame({ phase: settled([1, 2]), empty: filtered }).tag).toBe('empty')
+  })
+
+  test('derived rows say when they are empty with `when`, whatever the data holds', () => {
+    const rows: number[] = []
+    const none: Empty = { cause: 'Nothing open', when: () => rows.length === 0 }
+    expect(resolveFrame({ phase: settled([1, 2]), empty: none }).tag).toBe('empty')
+  })
+
+  test('an object result without `when` holds the empty as given: the page measured it', () => {
+    expect(resolveFrame({ phase: settled({ runs: [1] }), empty }).tag).toBe('empty')
+    expect(resolveFrame({ phase: settled({ runs: [1] }), empty: null }).tag).toBe('ready')
+  })
+
   test('no `empty` passes through', () => {
     expect(settledEmpty(settled([]), undefined)).toBeUndefined()
     expect(settledEmpty(settled([]), null)).toBeNull()

@@ -22,11 +22,13 @@ export type CardMenu = readonly [Action, Action, ...Action[]]
  * The measured-empty state. It cannot lack a cause. `filtered` is the no-results case under active
  * filters: it renders Clear filters instead of `action`.
  *
- * `when` is the measure of emptiness for a frame given a query as its `phase` (`ChartCard`,
- * `StatCell`): it reads the settled `data`, so a query that returns an object, not an array, can say
- * when it is empty (`when: (data) => data.runs.length === 0`). Without it the data is empty when it is
- * an empty array. The frame calls it only once the query settled with data, and a frame given a
- * `Phase` ignores it: there `empty` applies whenever it is set.
+ * Every frame given a query as its `phase` reads `empty` by one rule (`settledEmpty`), once the
+ * query settled with data: `when(data)` decides when it is given, so a result that is an object, or
+ * rows the page derived from it, can say when it is empty (`when: (data) => data.runs.length === 0`,
+ * `when: () => rows.length === 0`); else an `empty` with `filtered` holds as given, since the page
+ * measured what its filters left; else array data is empty at length 0, so the empty can be passed
+ * unconditionally; else (an object and no `when`) it holds as given. A frame given a `Phase` applies
+ * `empty` whenever it is set.
  *
  * @useWhen a frame's query settled with no rows and the card must say why and what to do next
  * @neverWhen the query is pending or failed (pass the phase) or the card is merely short of data
@@ -219,6 +221,11 @@ export type StripStat = {
   sub?: string | undefined
   /** The sub line is a time or an id: the mono face with tabular numerals. */
   subMono?: boolean | undefined
+  /**
+   * A chart under the figure and the sub line, in a 24 px box: an outcome bar, a sparkline, a meter.
+   * Called only while the frame shows its data; every phase holds the box once any stat has one.
+   */
+  chart?: BoxSlot | undefined
 }
 
 /** A frame's stat strip: two or more stats in one row, hairline-divided, inside the inset. */
@@ -266,14 +273,24 @@ export type FrameTiles = {
 /**
  * A chart pane beside a frame's body: its own small head with one button, a legend and a chart box.
  * From the wide class it sits right of the body; narrower, under it. The page links it to the body's
- * focus with one `useChartFocus`.
+ * focus with one `useChartFocus`; the focused item's reading goes in `readout`, the one line of the
+ * head a hover may change. In the panel's empty phase the pane holds its box and says nothing (the
+ * panel says the cause); its error names the pane ("Could not load budget index.").
  *
  * @example
- * pane={{ title: 'Budget index', subtitle: ['Ledger write', '-82.3%'], chart: (box) => <CartesianChart … /> }}
+ * pane={{ title: 'Budget index', subtitle: 'Worst first', readout: focus.readout('', (r) => `${r.name} ${r.left}`), chart: (box) => <CartesianChart … /> }}
  */
 export type FramePane = {
   title: string
+  /** Fixed words under the title; never a reading that follows focus (that is `readout`). */
   subtitle?: FrameFacts | undefined
+  /**
+   * The focused item's reading (`focus.readout`), one line at the end of the subtitle's row that holds
+   * its box at every length: the text changes on a hover, never the head. Held empty before ready.
+   */
+  readout?: string | undefined
+  /** The readout is a time or an id: the mono face with tabular numerals. */
+  readoutMono?: boolean | undefined
   action?: HeadButton | undefined
   legend?: readonly LegendEntry[] | undefined
   chart: BoxSlot
@@ -382,10 +399,11 @@ function errorFields(
 const dataOf = (phase: QueryStateLike): unknown => (phase as { data?: unknown }).data
 
 /**
- * The `empty` a frame given a query may act on. A frame whose `phase` is a query result measures
- * emptiness itself, so a page passes `empty` unconditionally: it holds only when the settled data is
- * empty (an empty array, or `empty.when(data)` for a result of another shape) and is `null` while the
- * query loads, failed or returned rows. A `Phase` or no phase passes `empty` through unchanged.
+ * The `empty` a frame given a query may act on, the one rule of every frame. It is `null` while the
+ * query has no data; once it settled, `empty.when(data)` decides when given; else an `empty` with
+ * `filtered` holds (the page measured what its filters left); else array data is empty at length 0,
+ * so a page passes `empty` unconditionally; else (object data and no `when`) it holds as given, the
+ * page's own measure. A `Phase` or no phase passes `empty` through unchanged.
  */
 export function settledEmpty(
   phase: Phase | QueryStateLike | undefined,
@@ -395,14 +413,15 @@ export function settledEmpty(
   if (phase === undefined || !isQueryState(phase)) return empty
   const data = dataOf(phase)
   if (phase.isPending || data === undefined || data === null) return null
-  const isEmpty =
-    empty.when !== undefined ? empty.when(data) : Array.isArray(data) && data.length === 0
-  return isEmpty ? empty : null
+  if (empty.when !== undefined) return empty.when(data) ? empty : null
+  if (empty.filtered !== undefined || !Array.isArray(data)) return empty
+  return data.length === 0 ? empty : null
 }
 
 /**
- * `resolvePhase` for a frame that measures emptiness from its query (`ChartCard`, `StatCell`): the
- * `empty` it was given counts only when `settledEmpty` says the settled data is empty.
+ * `resolvePhase` for a frame, the resolver every frame (`ChartCard`, `StatCard`, `StatCell`,
+ * `DataPanel` and its pane, `CardPhase`) shares: the `empty` it was given counts only when
+ * `settledEmpty` says so.
  *
  * @example
  * resolveFrame({ phase: query, empty: { cause: 'No merges yet' } }).tag
