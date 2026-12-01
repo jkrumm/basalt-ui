@@ -3,7 +3,7 @@ name: useAppForm
 use when: 'a submit form: a create or edit dialog, a settings page with a Save'
 never when: 'the control applies at once (a `FormField control={handle}` on a store), or it filters a view (a `FilterSet`)'
 subpath: basalt-ui/form
-peers: ['@base-ui/react', '@tanstack/react-form']
+peers: ['@tanstack/react-form']
 slots: []
 ---
 

@@ -3,7 +3,7 @@ name: FormField
 use when: 'a form control needs a label, a description or an error'
 never when: 'the control is a filter: `spec` and a `ControlHome` draw it'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [field-control, field-dirty, field-error-region, field-required, form-field-row]
 ---
 

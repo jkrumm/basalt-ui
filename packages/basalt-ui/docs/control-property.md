@@ -3,7 +3,7 @@ name: controlProperty
 use when: 'a record''s property is edited by the app''s own control (a swatch, a rating) that a filter slot also draws'
 never when: 'a text, number, select, date or person row fits: use that `kind`'
 subpath: basalt-ui/page
-peers: ['@base-ui/react']
+peers: []
 slots: []
 ---
 

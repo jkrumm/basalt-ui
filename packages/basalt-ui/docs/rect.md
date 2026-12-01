@@ -3,7 +3,7 @@ name: rect
 use when: '`marks` draws a cell or a span with data on all four edges'
 never when: 'it is a bar (`mark: ''bar''` or `Bars`) or a named region of the plot (`zones`)'
 subpath: basalt-ui/charts
-peers: ['@tanstack/charts', d3-scale]
+peers: []
 slots: []
 ---
 

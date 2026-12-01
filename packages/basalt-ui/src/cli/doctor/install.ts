@@ -25,7 +25,7 @@ import {
   rootsOf,
   verdictOf,
 } from './types'
-import type { Check } from './types'
+import type { Check, Ctx } from './types'
 
 /** The oldest `version` a manifest may record: below it the shape is not the v3 one. */
 export const VERSION_FLOOR = '2.29.0'
@@ -209,6 +209,58 @@ function aiParity(packages: readonly Declared[]): string[] {
   return findings
 }
 
+const PACKAGE_SPECIFIER =
+  /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|@import\s+(?:url\(\s*)?)['"]((?:@[\w.-]+\/)?[a-z\d][\w./-]*)['"]/g
+
+const ENGINE_SOURCES = /\.(?:[cm]?[jt]sx?|astro|mdx|css)$/
+
+/** Every package the install's own source names in an import, a `require` or a CSS `@import`. */
+function importedPackages(root: string): Set<string> {
+  const found = new Set<string>()
+  for (const file of filesUnder(root, '.', ENGINE_SOURCES)) {
+    for (const [, spec = ''] of (readText(root, file) ?? '').matchAll(PACKAGE_SPECIFIER)) {
+      const [first = '', second] = spec.split('/')
+      found.add(first.startsWith('@') && second !== undefined ? `${first}/${second}` : first)
+    }
+  }
+  return found
+}
+
+/**
+ * The engines the app also declares. basalt-ui ships them as `dependencies`, so a line nothing
+ * imports can go: advice, never a failure. One the app imports (a chart mark, an ejected primitive)
+ * stays, held to basalt-ui's range, since a version outside it installs a second copy.
+ */
+function engineLines(
+  ctx: Ctx,
+  packages: readonly Declared[],
+  add: (engine: string, range: string) => string,
+): { findings: string[]; removable: string[] } {
+  const engines = (readJson(ctx.pkgRoot, 'package.json')?.['dependencies'] ?? {}) as Record<
+    string,
+    string
+  >
+  const declared = Object.entries(engines).filter(([name]) => packages.some((p) => name in p.deps))
+  const findings: string[] = []
+  const removable: string[] = []
+  if (declared.length === 0) return { findings, removable }
+  const imported = importedPackages(ctx.root)
+  for (const [name, range] of declared) {
+    if (!imported.has(name)) {
+      removable.push(name)
+      continue
+    }
+    const owner = packages.find((p) => name in p.deps)
+    const installed = owner === undefined ? null : installedVersion(owner.dir, name)
+    if (installed !== null && !satisfiesRange(installed, range)) {
+      findings.push(
+        `${name} ${installed} is installed but basalt-ui ships ${range}, so there are two copies: run ${add(name, range)}`,
+      )
+    }
+  }
+  return { findings, removable }
+}
+
 const check3 = (name: string): Check => ({
   id: 3,
   name,
@@ -265,8 +317,18 @@ const check3 = (name: string): Check => ({
       }
     }
 
-    findings.push(...aiParity(packages))
-    return verdictOf(findings, `peers for profile ${manifest.profile} resolve; ai majors agree`)
+    const engines = engineLines(ctx, packages, add)
+    findings.push(...engines.findings, ...aiParity(packages))
+    const outcome = verdictOf(
+      findings,
+      `peers for profile ${manifest.profile} resolve; ai majors agree`,
+    )
+    return engines.removable.length === 0
+      ? outcome
+      : {
+          ...outcome,
+          detail: `${outcome.detail}. Advice: basalt-ui ships ${engines.removable.join(', ')} and nothing here imports ${engines.removable.length === 1 ? 'it' : 'them'}, so the package.json ${engines.removable.length === 1 ? 'line' : 'lines'} can go`,
+        }
   },
 })
 

@@ -3,7 +3,7 @@ name: FormRow
 use when: 'two or three related fields share a line, or a field array repeats a row'
 never when: 'a single field stands alone: `FormField` already stacks its parts'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [form-row, form-row-fields]
 ---
 

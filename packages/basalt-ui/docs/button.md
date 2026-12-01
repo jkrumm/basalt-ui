@@ -3,7 +3,7 @@ name: Button
 use when: 'an action the user takes: save, delete, open'
 never when: 'the target is another page (use a link, or `render` a link through Button), or the control is a choice (use Switch, Segmented or Select)'
 subpath: basalt-ui/ui/button
-peers: ['@base-ui/react']
+peers: []
 slots: [button, pressable]
 ---
 

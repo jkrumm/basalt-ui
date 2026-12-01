@@ -3,7 +3,7 @@ name: useHotkey
 use when: 'a key does something no command lists: moving within a view, opening a local panel'
 never when: 'the key runs an action a reader should find in the palette (use `defineCommands`)'
 subpath: basalt-ui/shell
-peers: ['@atlaskit/pragmatic-drag-and-drop', '@base-ui/react', '@tanstack/react-hotkeys', '@tanstack/react-router']
+peers: ['@tanstack/react-router']
 slots: []
 ---
 

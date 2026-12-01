@@ -195,7 +195,6 @@ export function requiredPeers(closure: Closure): Map<string, string> {
   const add = (peers: readonly string[] | undefined, via: string): void => {
     for (const peer of peers ?? []) if (!needs.has(peer)) needs.set(peer, via)
   }
-  for (const name of closure.primitives) add(ALLOTMENT.primitivePeers[name], `basalt-ui/ui/${name}`)
   const firstPrimitive = closure.primitives[0] ?? ''
   for (const key of closure.subpaths) {
     const via =

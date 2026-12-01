@@ -3,7 +3,7 @@ name: Textarea
 use when: 'free text of several lines (a note, a message)'
 never when: 'one line (use Input) or markdown the user reads back (use Markdown for the display)'
 subpath: basalt-ui/ui/textarea
-peers: ['@base-ui/react']
+peers: []
 slots: [textarea]
 ---
 

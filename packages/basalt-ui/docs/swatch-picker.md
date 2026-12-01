@@ -3,7 +3,7 @@ name: SwatchPicker
 use when: 'the user tags a record with one color of the palette: a stage, a label, a calendar'
 never when: 'any color is allowed (a free color picker is not part of basalt) or the choice is not a color'
 subpath: basalt-ui/ui/swatch-picker
-peers: ['@base-ui/react']
+peers: []
 slots: [swatch-picker]
 ---
 

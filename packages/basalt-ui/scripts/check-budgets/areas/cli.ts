@@ -82,7 +82,8 @@ export const rows: readonly RowDef[] = [
     // 15482 -> 15643 (Issue 3894): the edit hook in the harnesses whose hooks are functions, OpenCode and Pi: the placed plugin files (cli/harness.ts, cli/sync/render.ts, the pre-edit denial in cli/lint/hook.ts, the formatter fence in cli/init/steps.ts) and doctor check 8 driving each through a stand-in host (cli/doctor/hook.ts). Consumer: an app worked on by OpenCode or Pi.
     // 15643 -> 15654 (Issue 3826): the escapes record counts a Tree row's own icon, badge and trailing functions (cli/lint/seams.ts).
     // 15654 -> 15702 (rc-contract, Issue 3883): the gate has a name. `init` writes the `check` script from the root's or the app's package.json (cli/init/steps.ts, index.ts) and doctor check 5 reads it (cli/doctor/wiring.ts).
-    ceiling: 15702,
+    // 15702 -> 15793 (rc-engines, Issue 3890): doctor check 3 reads which engines the app still imports, advises removing the other lines and holds the imported ones to the shipped range (cli/doctor/install.ts); `eject` names the engine the ejected file imports and the app does not declare (cli/eject/index.ts). Consumer: every app upgrading to the engine dependencies.
+    ceiling: 15793,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -92,6 +93,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 15702,
+      to: 15793,
+      consumer:
+        'an app that installs basalt-ui and its framework only: `doctor` says which engine lines can go and holds an imported engine to the shipped range, and `eject` names the engine an app must declare (Issue 3890)',
+      repo: 'basalt-ui',
+    },
     {
       from: 15654,
       to: 15702,

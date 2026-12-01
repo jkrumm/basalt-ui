@@ -3,7 +3,7 @@ name: TablePager
 use when: 'a bespoke layout draws the pager apart from the `DataTable` scroller'
 never when: 'the full `DataTable` fits (it already renders the pager)'
 subpath: basalt-ui/table
-peers: ['@base-ui/react', '@tanstack/react-table']
+peers: []
 slots: [table-pager, table-pager-pages, table-pager-range, table-pager-size-label]
 ---
 

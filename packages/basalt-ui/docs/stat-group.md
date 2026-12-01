@@ -3,7 +3,7 @@ name: StatGroup
 use when: 'a page shows several headline figures side by side, a status bar or a row of KPIs'
 never when: 'there is one figure (use a stat card), the figures are bare counts (put them in the footer of the card they belong to) or need a chart each (use chart cards)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [stat-group, stat-group-message, stat-scroll]
 ---
 

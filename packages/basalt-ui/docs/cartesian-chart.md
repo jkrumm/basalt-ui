@@ -3,7 +3,7 @@ name: CartesianChart
 use when: 'a metric needs a time or category chart, or a mix of lines, bars and dots'
 never when: 'the chart is a tiny inline trend (use Sparkline) or a one-value readout (use a StatCard)'
 subpath: basalt-ui/charts
-peers: ['@tanstack/charts', d3-scale]
+peers: []
 slots: []
 ---
 

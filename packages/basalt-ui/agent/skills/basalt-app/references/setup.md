@@ -7,7 +7,7 @@ The CLI places files and checks; you make the edits. `init` writes what does not
 On a 2.x repo, start at [migrate](migrate.md#from-a-2x-install-to-a-3x-one).
 
 1. `bun add basalt-ui`, then `./node_modules/.bin/basalt-ui init --profile <profile> [--root src]` once, at the git or workspace root. Never run it through `bunx`, `init` included. In a workspace, use the app package's own `node_modules/.bin/basalt-ui`. `--no-install` writes the files and prints the install commands instead of running them.
-2. `init` installs the profile's peers at the pins it prints. Install the peers of each further subpath you import: the generated doc of the export names its `peers`, and `llms.txt` lists them per subpath. A submit form is `basalt-ui/form`, which takes `@tanstack/react-form`.
+2. Install basalt-ui and your framework: the engines ship with it. `init` adds the profile's peers; a further export's doc names its `peers` (`basalt-ui/form`: `@tanstack/react-form`). Declare an engine only if your source imports it (a chart mark, an eject), at basalt-ui's range.
 3. `init` writes `tokens.css` (`tokens:css --out`, in the first `--root`) and the series file `src/basalt.tokens.ts`. Both belong to the app and are committed. A `tokens` app imports `tokens.css` and stops here. To retune, run `tokens:css` again with `--accent` or `--neutral`. To change the font stacks, write `fonts:css --out` beside it, imported after `tokens.css`.
 4. Read `init` to its last line. It runs `doctor` and ends by sending you here.
 

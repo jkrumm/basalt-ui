@@ -3,7 +3,7 @@ name: DataPanel
 use when: 'a page needs the card frame around a table, a row list or a board, with a header, controls and a legend'
 never when: 'the body is a chart (use a chart card) or a single figure (use a stat card or a stat cell)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [data-panel, data-panel-pane, data-panel-rows, data-panel-toolbar]
 ---
 

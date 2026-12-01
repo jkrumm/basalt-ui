@@ -1,6 +1,6 @@
 /**
- * The `tokens` install, packed and frozen: "no React, no Tailwind, 0 peers" and "a static page
- * reads the same atoms" are claims until a real tarball is installed in an empty directory.
+ * The `tokens` install, packed and frozen: "no framework to add" and "a static page reads the same
+ * atoms" are claims until a real tarball is installed in an empty directory.
  * Contract: docs/v3/concepts/static-framework-free.md section 8 (P5, P6) and section 10 (DPO S1/S4).
  *
  * Lives under tests/layout because it packs (`bun pm pack` runs the build) and installs from the
@@ -46,13 +46,19 @@ const CSS_BYTES_MEASURED = 20_349
 const CSS_BYTES_CEILING = Math.ceil(CSS_BYTES_MEASURED * 1.05)
 
 const ENTRIES = ['tokens.css', 'typography.css', 'prose.css', 'fonts.css'] as const
-/** What a `tokens` install resolves and nothing else: `basalt-ui` and its three dependencies. */
-const EXPECTED_PACKAGES = [
-  'basalt-ui',
-  'class-variance-authority',
-  'clsx',
-  'eventsource-parser',
-].toSorted()
+/** What an app writes against or configures itself: none arrives with a bare install. */
+const FRAMEWORKS = [
+  '@astrojs/react',
+  '@tailwindcss/vite',
+  '@tanstack/react-form',
+  '@tanstack/react-query',
+  '@tanstack/react-router',
+  'ai',
+  'astro',
+  'motion',
+  'tailwindcss',
+  'vite',
+]
 
 interface Run {
   readonly code: number
@@ -201,16 +207,11 @@ const initRun = ready
 const initHasProfiles = !/unrecognized flag '--profile'/.test(initRun.result.out)
 
 layout('tokens install (packed tarball, frozen)', () => {
-  test('dependencies are exactly clsx, class-variance-authority and eventsource-parser', () => {
-    expect(Object.keys(manifest.dependencies ?? {}).toSorted()).toEqual([
-      'class-variance-authority',
-      'clsx',
-      'eventsource-parser',
-    ])
-  })
-
-  test('a bare frozen install resolves exactly basalt-ui, clsx, cva and eventsource-parser', () => {
-    expect(installed).toEqual(EXPECTED_PACKAGES)
+  test('a bare frozen install brings every engine and no framework', () => {
+    const engines = Object.keys(manifest.dependencies ?? {})
+    expect(engines.length).toBeGreaterThan(0)
+    expect(engines.filter((name) => !installed.includes(name))).toEqual([])
+    expect(FRAMEWORKS.filter((name) => installed.includes(name))).toEqual([])
   })
 
   test('the real tarball declares no required peer', () => {

@@ -2,9 +2,11 @@
   "name": "basalt-ui",
   "version": "3.0.0-fixture",
   "type": "module",
+  "dependencies": {
+    "@base-ui/react": "~1.9.0"
+  },
   "peerDependencies": {
-    "@base-ui/react": "~1.9.0",
-    "react-day-picker": "10.0.2",
+    "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
   "exports": {

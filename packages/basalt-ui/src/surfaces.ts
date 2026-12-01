@@ -178,8 +178,7 @@ export const SURFACES = {
     rule: 'charts',
     skill: ['basalt-charts'],
     description:
-      'CartesianChart (the TanStack Charts rung), the Lines, Bars, Sparkline, MiniBars, Heatmap, BandStrip, IntervalTrack, Waterfall and RangeNavigator kinds, ChartCard, the shared chartCursor and the geometry seam: useChartFocus (focus, dim the rest, one bound readout) and chartLabels (server-equal label width and placement) (no React UI library; @tanstack/charts + d3-scale peers)',
-    optionalPeers: ['@tanstack/charts', 'd3-scale'],
+      'CartesianChart (the TanStack Charts rung), the Lines, Bars, Sparkline, MiniBars, Heatmap, BandStrip, IntervalTrack, Waterfall and RangeNavigator kinds, ChartCard, the shared chartCursor and the geometry seam: useChartFocus (focus, dim the rest, one bound readout) and chartLabels (server-equal label width and placement) (no React UI library; the engine and d3-scale ship with the package)',
     globs: {
       shipped: ['**/charts/**'],
       repo: ['packages/basalt-ui/src/charts/**'],
@@ -216,7 +215,6 @@ export const SURFACES = {
     skill: ['basalt-design'],
     description:
       '`DataTable` over `useDataTable`, the `col` kind columns, the parts `DataTable` composes (`TableToolbar`, `DataTableBody`, `TablePager`, `BulkBar`) and `tableCodec`, on TanStack Table v9 and `ui/*` primitives',
-    optionalPeers: ['@tanstack/react-table', '@base-ui/react'],
     forbiddenImports: [],
   },
   './content': {
@@ -225,18 +223,7 @@ export const SURFACES = {
     rule: 'page',
     skill: ['basalt-design'],
     description:
-      'Markdown (react-markdown + remark-gfm + rehype-sanitize + remend, all required peers, every import static so server, client and hydrate render the same tree; `contentTrust` is REQUIRED and independent of `streaming`, which is a rendering mode only — render agent or model output with `contentTrust="untrusted"`: no `<img>` (alt text; `images="same-origin"` admits relative srcs), links limited to same-origin, https:, mailto: and tel:, and no `sanitize` or `rehypePlugins`; `contentTrust="trusted"` takes `sanitize` ({ allowTags, allowAttrs } additions over a fixed policy that runs last) and `rehypePlugins`; a missing or unknown `contentTrust` renders as untrusted) — the content surface',
-    optionalPeers: [
-      '@base-ui/react',
-      'shiki',
-      '@shikijs/langs',
-      '@shikijs/themes',
-      'pele',
-      'react-markdown',
-      'remark-gfm',
-      'rehype-sanitize',
-      'remend',
-    ],
+      'Markdown (react-markdown + remark-gfm + rehype-sanitize + remend, which ship with the package, every import static so server, client and hydrate render the same tree; `contentTrust` is REQUIRED and independent of `streaming`, which is a rendering mode only — render agent or model output with `contentTrust="untrusted"`: no `<img>` (alt text; `images="same-origin"` admits relative srcs), links limited to same-origin, https:, mailto: and tel:, and no `sanitize` or `rehypePlugins`; `contentTrust="trusted"` takes `sanitize` ({ allowTags, allowAttrs } additions over a fixed policy that runs last) and `rehypePlugins`; a missing or unknown `contentTrust` renders as untrusted) — the content surface',
     forbiddenImports: [],
   },
   './controls': {
@@ -254,8 +241,6 @@ export const SURFACES = {
     ],
     description:
       'The control tier (docs/v3/concepts/controls-url-state.md). Exports: `FilterSet` (a list of `spec(...)`s as one nowrap row of pills, a measured +N fold and the mobile Filters (n) sheet), `ViewTabs` bound to a control handle, `ControlView`, `ControlHome`, `filterSlot`, `spec`, and the v3 forms `FormField`/`FormRow`/`FormFooter`/`useFormDraft`/`toSubmitErrors`. The home picks the presentation (pill, row, inline), never a prop. Every control owns its own desktop/mobile swap in CSS and resolves with only its own peers.',
-    // react-day-picker: DateStepper's calendar, loaded on the first open but resolved by the bundler.
-    optionalPeers: ['@base-ui/react', 'react-day-picker'],
     globs: {
       shipped: [],
       repo: ['packages/basalt-ui/src/controls/**'],
@@ -289,7 +274,7 @@ export const SURFACES = {
     layer: 'ui',
     description:
       "basalt's form parts bound to TanStack Form through createFormHook: useAppForm (FormField on every AppField, Form and Footer inside AppForm, blur-then-change revalidation by default), withForm",
-    optionalPeers: ['@base-ui/react', '@tanstack/react-form'],
+    optionalPeers: ['@tanstack/react-form'],
     globs: { shipped: [], repo: ['packages/basalt-ui/src/form/**'] },
     forbiddenImports: [],
   },
@@ -300,7 +285,6 @@ export const SURFACES = {
     skill: ['basalt-design'],
     description:
       'v3 page composites — Page, PageBar, PageAside, Section, SplitPage, InnerNav, QueryState, overlays, and the article parts (Prose, Callout, Toc, ArticleLayout)',
-    optionalPeers: ['@base-ui/react'],
     globs: { shipped: [], repo: ['packages/basalt-ui/src/page/**'] },
     forbiddenImports: [],
   },
@@ -309,8 +293,6 @@ export const SURFACES = {
     layer: 'ui',
     description:
       'v3 card composites — StatCard, StatGroup, BarList, EventList, RowList, RelationshipCard, StepRail, ChainView, Board, FlowCanvas, FlowChecklist, useFlow',
-    // react-day-picker: Schedule's DateStepper calendar, loaded on the first open.
-    optionalPeers: ['@base-ui/react', 'react-day-picker'],
     globs: { shipped: [], repo: ['packages/basalt-ui/src/cards/**'] },
     forbiddenImports: [],
   },
@@ -327,17 +309,6 @@ export const SURFACES = {
     kind: 'tooling',
     layer: 'ui',
     description: 'v3 AI-chat part views — partView, defineBlock, defineCatalog',
-    optionalPeers: [
-      '@base-ui/react',
-      'shiki',
-      '@shikijs/langs',
-      '@shikijs/themes',
-      'pele',
-      'react-markdown',
-      'remark-gfm',
-      'rehype-sanitize',
-      'remend',
-    ],
     globs: { shipped: [], repo: ['packages/basalt-ui/src/ai/**'] },
     forbiddenImports: [],
   },
@@ -346,14 +317,6 @@ export const SURFACES = {
     layer: 'ui',
     description:
       'v3 primitives — one module per primitive on Base UI, wildcard entry; a guard, a test helper and the slot table do not resolve',
-    optionalPeers: [
-      '@base-ui/react',
-      '@atlaskit/pragmatic-drag-and-drop',
-      '@headless-tree/core',
-      '@tanstack/react-virtual',
-      'react-day-picker',
-      'react-resizable-panels',
-    ],
     globs: { shipped: [], repo: ['packages/basalt-ui/src/ui/**'] },
     forbiddenImports: [],
   },
@@ -370,12 +333,7 @@ export const SURFACES = {
     layer: 'ui',
     description:
       'App shell — AppShell, the CSS-grid frame: header, rail, one scrollport, aside and phone section bar from one defineNav; defineCommands chords run on TanStack Hotkeys, useHotkey binds a key of the app',
-    optionalPeers: [
-      '@base-ui/react',
-      '@tanstack/react-router',
-      '@tanstack/react-hotkeys',
-      '@atlaskit/pragmatic-drag-and-drop',
-    ],
+    optionalPeers: ['@tanstack/react-router'],
     forbiddenImports: [],
   },
   './lint': {
@@ -474,7 +432,6 @@ export const SURFACES = {
     layer: 'non-js-asset',
     description:
       'The Chart MDX tag for Astro: a lines or bars chart card from plain data, hydrated by `load` (client:only by default); the site profile',
-    optionalPeers: ['@tanstack/charts', 'd3-scale'],
     forbiddenImports: [],
   },
   './astro/mdx/DataTable.astro': {
@@ -482,7 +439,6 @@ export const SURFACES = {
     layer: 'non-js-asset',
     description:
       'The DataTable MDX tag for Astro: a static table from plain data, or a sortable DataTable island with `interactive`; the site profile',
-    optionalPeers: ['@tanstack/react-table', '@base-ui/react'],
     forbiddenImports: [],
   },
   './fonts.css': {

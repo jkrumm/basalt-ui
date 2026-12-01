@@ -3,7 +3,7 @@ name: FormFooter
 use when: 'a submit form needs Cancel and Save'
 never when: 'the form saves as you type, or the page already has a bar action for it'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [form-footer, form-footer-actions, form-footer-error, form-footer-status]
 ---
 

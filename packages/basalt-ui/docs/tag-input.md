@@ -3,7 +3,7 @@ name: TagInput
 use when: 'a list of free values the user types or pastes: emails to invite, keywords, domains'
 never when: 'the values come from a known list (use Combobox multiple) or there is only one value (use Input)'
 subpath: basalt-ui/ui/tag-input
-peers: ['@base-ui/react']
+peers: []
 slots: [tag-input]
 ---
 

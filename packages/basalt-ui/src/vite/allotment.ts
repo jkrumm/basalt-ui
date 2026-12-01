@@ -3,17 +3,14 @@
  * subpaths it imports at runtime (`.` for every layer above core, plus the declared L4 edges), the L4
  * composite directories and every allotted primitive with its own extra peers.
  *
- * Hand-authored data, pinned by `allotment.test.ts` against `src/surfaces.ts`, the peer table of
- * `scripts/surface-gates.ts` and `src/ui/*.tsx`, and by `scripts/gen-contract.test.ts` against the
- * composites' real imports (`docs/v3/CONTRACT.md` renders the same facts). A subpath peer or a
- * primitive peer added elsewhere and not here fails there; a new primitive with no peer of its own
- * needs no entry.
+ * Hand-authored data, pinned by `allotment.test.ts` against `src/surfaces.ts` and the peer table of
+ * `scripts/surface-gates.ts`, and by `scripts/gen-contract.test.ts` against the composites' real
+ * imports (`docs/v3/CONTRACT.md` renders the same facts). A subpath peer added elsewhere and not here
+ * fails there. An engine (a `dependencies` entry) is no peer: it is installed with the package.
  */
 export type SubpathAllotment = {
   /** Peers every import of the subpath needs installed. */
   peers: string[]
-  /** Peers loaded only on first use (`import()`); not gated. */
-  lazy: string[]
   /** Other subpaths it imports at runtime: `.` for every layer above core, plus declared edges. */
   reaches: string[]
 }
@@ -25,81 +22,65 @@ export type Allotment = {
   composites: string[]
   /** Every allotted primitive (`basalt-ui/ui/<name>`), shipped or not yet. */
   primitives: string[]
-  /** A primitive's own extra peers, beyond the `ui` row. */
-  primitivePeers: Record<string, string[]>
 }
 
 export const ALLOTMENT: Allotment = {
   subpaths: {
     '.': {
       peers: ['react'],
-      lazy: [],
       reaches: [],
     },
     ui: {
-      peers: ['@base-ui/react', 'react-dom'],
-      lazy: [],
+      peers: ['react-dom'],
       reaches: ['.'],
     },
     router: {
       peers: ['@tanstack/react-router'],
-      lazy: [],
       reaches: ['.'],
     },
     data: {
       peers: ['@tanstack/react-query'],
-      lazy: [],
       reaches: ['.'],
     },
     form: {
-      peers: ['@tanstack/react-form', '@base-ui/react'],
-      lazy: [],
+      peers: ['@tanstack/react-form'],
       reaches: ['.'],
     },
     motion: {
       peers: ['motion'],
-      lazy: [],
       reaches: ['.'],
     },
     page: {
-      peers: ['react', '@base-ui/react'],
-      lazy: [],
+      peers: ['react'],
       reaches: ['.'],
     },
     shell: {
-      peers: ['@base-ui/react', '@tanstack/react-router', '@tanstack/react-hotkeys'],
-      lazy: [],
+      peers: ['@tanstack/react-router'],
       reaches: ['.', 'page', 'router'],
     },
     cards: {
-      peers: ['react', '@base-ui/react'],
-      lazy: [],
+      peers: ['react'],
       reaches: ['.'],
     },
     controls: {
-      peers: ['react', '@base-ui/react'],
-      lazy: [],
+      peers: ['react'],
       reaches: ['.'],
     },
     // The layouts and the detail sheet import `cards` and `page`: a table app needs both `@source` units.
     table: {
-      peers: ['@tanstack/react-table', '@base-ui/react'],
-      lazy: [],
+      peers: [],
       reaches: ['.', 'controls', 'cards', 'page'],
     },
     charts: {
-      peers: ['@tanstack/charts', 'd3-scale'],
-      lazy: [],
+      peers: [],
       reaches: ['.'],
     },
     content: {
-      peers: ['react-markdown', 'remark-gfm', 'rehype-sanitize', 'remend', '@base-ui/react'],
-      lazy: ['shiki', 'pele'],
+      peers: [],
       reaches: ['.'],
     },
     ai: {
-      peers: ['react-markdown', 'remark-gfm', 'rehype-sanitize', 'remend', '@base-ui/react'],
-      lazy: [],
+      peers: [],
       reaches: ['.', 'content'],
     },
   },
@@ -147,12 +128,4 @@ export const ALLOTMENT: Allotment = {
     'sortable-list',
     'tree',
   ],
-  primitivePeers: {
-    calendar: ['react-day-picker'],
-    'date-picker': ['react-day-picker'],
-    resizable: ['react-resizable-panels'],
-    'virtual-list': ['@tanstack/react-virtual'],
-    'sortable-list': ['@atlaskit/pragmatic-drag-and-drop'],
-    tree: ['@headless-tree/core', '@tanstack/react-virtual'],
-  },
 }

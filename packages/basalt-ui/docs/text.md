@@ -3,7 +3,7 @@ name: text
 use when: 'a mark needs its value or name written beside it; place it with `chartLabels`'
 never when: 'a bar prints its own value (`values` on the bar series)'
 subpath: basalt-ui/charts
-peers: ['@tanstack/charts', d3-scale]
+peers: []
 slots: []
 ---
 

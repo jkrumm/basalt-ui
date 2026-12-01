@@ -3,7 +3,7 @@ name: useFocusScope
 use when: 'a chart shares its focus with a table or a long list, so a hover must not render the page'
 never when: 'the page itself reads the readout and has no long list (`useChartFocus(items, options)` is one call)'
 subpath: basalt-ui/charts
-peers: ['@tanstack/charts', d3-scale]
+peers: []
 slots: []
 ---
 

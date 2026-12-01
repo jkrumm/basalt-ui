@@ -3,7 +3,7 @@ name: Toolbar
 use when: 'a row of related controls should be one tab stop with arrow-key movement (a viewer, an editor)'
 never when: 'the controls are navigation (use InnerNav) or a single choice (use Segmented)'
 subpath: basalt-ui/ui/toolbar
-peers: ['@base-ui/react']
+peers: []
 slots: [toolbar, toolbar-group, toolbar-button, toolbar-separator]
 ---
 

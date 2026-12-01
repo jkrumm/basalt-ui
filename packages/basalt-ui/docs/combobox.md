@@ -3,7 +3,7 @@ name: Combobox
 use when: 'search, async or multi-select, or 50 or more options'
 never when: 'fewer than 10 known values (Select) or free text (Autocomplete)'
 subpath: basalt-ui/ui/combobox
-peers: ['@base-ui/react']
+peers: []
 slots: [combobox, combobox-input, combobox-content, combobox-item, combobox-chips, combobox-chip, autocomplete, autocomplete-input, autocomplete-content, autocomplete-item]
 ---
 

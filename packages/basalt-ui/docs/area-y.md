@@ -3,7 +3,7 @@ name: areaY
 use when: 'a custom series or `marks` shades a region under values of its own'
 never when: 'a metric is a series (`mark: ''line''` with `area`)'
 subpath: basalt-ui/charts
-peers: ['@tanstack/charts', d3-scale]
+peers: []
 slots: []
 ---
 

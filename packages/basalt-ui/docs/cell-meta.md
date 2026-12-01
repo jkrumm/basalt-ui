@@ -3,7 +3,7 @@ name: CellMeta
 use when: 'the `render` of a `c.cell` draws a few short facts of one value on one line, an icon allowed'
 never when: 'the facts are a list of chips (use `c.tags`) or people (use `c.people`)'
 subpath: basalt-ui/table
-peers: ['@base-ui/react', '@tanstack/react-table']
+peers: []
 slots: [table-cell-meta, table-cell-meta-item]
 ---
 

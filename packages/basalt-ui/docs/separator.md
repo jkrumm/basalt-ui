@@ -3,7 +3,7 @@ name: Separator
 use when: 'a hairline divides two groups that are not already apart by a gap or a surface'
 never when: 'a gap or a Section heading already separates them (a rule on top of it is noise)'
 subpath: basalt-ui/ui/separator
-peers: ['@base-ui/react']
+peers: []
 slots: [separator]
 ---
 

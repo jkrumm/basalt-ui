@@ -656,6 +656,10 @@ const PACKAGE_BANS: readonly PackageBan[] = [
       'markdown-it',
       'showdown',
       'react-remark',
+      // What `Markdown` repairs, sanitizes and draws diagrams with: basalt's engines, no app's part.
+      'remend',
+      'rehype-sanitize',
+      'pele',
     ],
     fix: 'Render model text with Markdown contentTrust from basalt-ui/content',
     next: 'partView for a streamed part',
@@ -756,6 +760,16 @@ const isOnAList = (source: string): boolean =>
   TABLE_PACKAGES.some((pkg) => listed(source, pkg)) ||
   [...STORAGE_PACKAGES].some((pkg) => within(source, pkg)) ||
   STORAGE_NAMES[source] !== undefined
+
+/**
+ * Whether a form refuses `pkg` itself in app code. The packaging rule reads it: a package an app may
+ * not import is an engine, so basalt-ui ships it as a dependency and never as a peer
+ * (`tests/required-peers.test.ts`).
+ */
+export const isRefusedPackage = (pkg: string): boolean =>
+  PACKAGE_BANS.some((ban) => isBanned(ban, pkg)) ||
+  within(pkg, ENGINE) ||
+  TABLE_PACKAGES.some((entry) => listed(pkg, entry))
 
 /**
  * The stack's own unscoped packages, which `rival-signature` never reads: basalt-ui's peers and

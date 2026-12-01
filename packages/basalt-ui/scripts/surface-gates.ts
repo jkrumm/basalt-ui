@@ -123,32 +123,18 @@ export const REACT_PEERS: readonly string[] = ['react', 'react-dom']
  * the subpath imports them statically or names them in its public `.d.ts`.
  */
 export const SUBPATH_REQUIRED_PEERS: Readonly<Record<string, readonly string[]>> = {
-  // The `meter` kind renders `ui/meter`, which wraps Base UI `Meter`; the v3 parts add more `ui/*`.
-  './table': ['@tanstack/react-table', '@base-ui/react'],
-  // `ui/card` imports Base UI `useRender`, so `StatCard` reaches it; the concept (charts-cards-kanban 3, 'Shared frame') wants no Base UI import there. Remove this row when `ui/card` drops it.
-  './cards': ['@base-ui/react'],
-  // `InnerNav` draws its hrefs through the field handle's `useHref()`, so the page parts reach no router.
-  './page': ['@base-ui/react'],
-  // v3 shell: the header's popover actions and the compact aside sheet draw `ui/popover`, `ui/sheet` and `ui/button`, which wrap Base UI.
-  // `CommandPalette` binds every `defineCommands` chord through `@tanstack/react-hotkeys`, pinned exact.
-  './shell': ['@base-ui/react', '@tanstack/react-router', '@tanstack/react-hotkeys'],
-  // v3 ctl-4: `ControlView` and its renderers draw `ui/select`, `ui/combobox`, `ui/segmented`, `ui/number-field` and `ui/switch`, which wrap Base UI.
-  './controls': ['@base-ui/react'],
-  // `CodeBlock` renders `ui/button`, which wraps Base UI; `./page` (above) takes the same peer for `ui/alert`, `ui/popover`, `ui/dialog` and `ui/sheet`.
-  './content': ['react-markdown', 'remark-gfm', 'rehype-sanitize', 'remend', '@base-ui/react'],
-  // `partView` renders `Markdown`, so it needs the same four peers, and `ui/collapsible` and `ui/status` wrap Base UI.
-  './ai': ['react-markdown', 'remark-gfm', 'rehype-sanitize', 'remend', '@base-ui/react'],
+  // `CommandPalette` and the route-aware views read the router, which the app configures itself.
+  './shell': ['@tanstack/react-router'],
   // `BasaltProvider` and the route-aware views read the router; the data layer is TanStack Query's.
   './router': ['@tanstack/react-router'],
   './data': ['@tanstack/react-query'],
-  // `useAppForm` is `createFormHook`; its `FormField` draws `ui/field`, which wraps Base UI.
-  './form': ['@tanstack/react-form', '@base-ui/react'],
+  // `useAppForm` is `createFormHook`, which the app writes its forms against.
+  './form': ['@tanstack/react-form'],
   // `useMotionPreset` reads `useReducedMotionConfig` from `motion/react`; the scale itself is `./tokens`, peer-free.
   './motion': ['motion'],
   './vite': ['vite'],
   // The integration runs inside an Astro site and imports neither at runtime. The gate reaches both only through the `@example` in src/astro/index.ts, which the emitted types keep: trimming that example fails this row.
   './astro': ['astro', '@astrojs/react'],
-  [CHART_SUBPATH]: ['@tanstack/charts', 'd3-scale'],
 }
 
 /**

@@ -3,7 +3,7 @@ name: dot
 use when: 'a custom series or `marks` places points the kit draws no series for (a stem''s head, an outlier ring)'
 never when: 'the points are a metric (`mark: ''dot''`) or a line''s own `getMarker`'
 subpath: basalt-ui/charts
-peers: ['@tanstack/charts', d3-scale]
+peers: []
 slots: []
 ---
 

@@ -3,7 +3,7 @@ name: RowList
 use when: 'the rows are things of one kind, each with a name, an optional second line, a verdict and a figure, shown beside a chart that draws the same items (ids with ages, windows with hours, resources with a hop)'
 never when: 'the rows have several columns to compare (use a table), rank by one number with a bar (use a bar list) or are a stream of things that happened (use an event list)'
 subpath: basalt-ui/cards
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [row-list, row-list-detail, row-list-label, row-list-main, row-list-meta, row-list-row, row-list-scroll-cue, row-list-target, row-list-value, row-list-value-detail]
 ---
 

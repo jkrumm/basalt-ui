@@ -3,7 +3,7 @@ name: Select
 use when: 'a person picks one of fewer than 10 known values'
 never when: 'the list is searchable, async, multi-select or 50 or more options (Combobox)'
 subpath: basalt-ui/ui/select
-peers: ['@base-ui/react']
+peers: []
 slots: [select, select-trigger, select-value, select-content, select-item, select-group, native-select]
 ---
 

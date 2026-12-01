@@ -3,7 +3,7 @@ name: BulkBar
 use when: 'a bespoke layout places a table''s bulk bar itself, or a list that is not a table (a mailbox, a card grid) acts on a selection'
 never when: 'the full `DataTable` fits (it already renders the bar)'
 subpath: basalt-ui/table
-peers: ['@base-ui/react', '@tanstack/react-table']
+peers: []
 slots: [table-bulk]
 ---
 

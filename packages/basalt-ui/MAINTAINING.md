@@ -61,8 +61,7 @@ type or helper an app needs is published by the entry that uses it.
 ## Layering: UI vs headless
 
 - `src/charts/**` and `src/tokens/**` import no UI framework. The chart engine is
-  `@tanstack/charts` `~1.5.0` (+ `d3-scale` `^4.0.2`, optional peers, subpath-required for
-  `./charts`); `@visx/*` is banned everywhere. `src/charts/**` imports only `@tanstack/charts/*`,
+  `@tanstack/charts` `~1.5.0` (+ `d3-scale` `^4.0.2`, both dependencies); `@visx/*` is banned everywhere. `src/charts/**` imports only `@tanstack/charts/*`,
   `d3-scale`, `react`, `../tokens`, `../format/{shared,number}` and `../common`. `@visx/*` is banned
   in basalt's own source and `@tanstack/charts/react` stays inside `src/charts/host.tsx`, the single
   importer of the engine's DOM host: both are `no-restricted-imports` overrides `scripts/gen-oxlint.ts`
@@ -82,11 +81,12 @@ type or helper an app needs is published by the entry that uses it.
   shared code only through `../core/<path>`. `src/core/action-menu-items.tsx` is the second: the
   menu rows of the one `Action` shape import `ui/menu`, because the table, cards and page menus
   share them and no composite imports another sideways. Both exceptions are declared in
-  `docs/v3/CONTRACT.md` § 1; no other `src/core` module takes a peer but react.
+  `docs/v3/CONTRACT.md` § 1; no other `src/core` module takes a package of the UI stack.
 - **The layer gate scans the built graph of the composites too:** `scripts/surface-gates.ts` (budget row
   `peer-classes`) walks each published subpath's `dist` and fails on a peer that subpath does not declare.
   Which composite may import which is held on the source, by `scripts/gen-contract.test.ts`.
-- `./controls` resolves with only its own peers: `pack-test.sh` renders one with every other peer absent.
+- `./controls` resolves with no peer but React: `check-dist-layering.mjs` walks the built graph and
+  `pack-test.sh` renders one with every other peer absent.
 
 ## Tests
 
@@ -131,63 +131,45 @@ bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-e
 
 ## Dependencies
 
-- **`dependencies` are the three variable fonts plus `clsx`, `class-variance-authority` and `eventsource-parser`.** `bun add basalt-ui` with no peers pulls those and nothing else (`tests/layout/one-look/tokens-install.layout.test.ts` holds the exact set).
+- **An engine is a dependency; what an app writes against is a peer.** A package `basalt/import-boundary` refuses in app code (Base UI, the chart engine, the drag, hotkey, calendar and panel engines, the markdown renderer) is the package's own business and goes in `dependencies` at its range, and so do the engines under them that an app has no part to set up. What an app writes against or configures itself stays a peer: React, TanStack Router, Query and Form, `motion`, `ai`, Vite, Tailwind and Astro, and the tools the CLI spawns. A TanStack library an app writes against is a peer; one behind a basalt door is a dependency. `tests/required-peers.test.ts` holds it against the lint's own table and lists the dependencies an app may still import, each with why; such an app declares it at basalt-ui's range (it declares what it imports), and `doctor` advises removing a line nothing imports. The trade: one install brings every engine, a tokens-only one included, and what ships in a bundle is unchanged. The three faces are files in `src/css/files/`, copied from the exact-pinned `@fontsource-variable/*` dev dependencies (`tests/typography.test.ts` holds them byte-equal).
 - **Every peer is `optional` in `peerDependenciesMeta`** — no peer is required, `react` included —
   because npm expresses optionality per PACKAGE and never per SUBPATH, and `./tokens`/`./charts`
-  really do resolve without them. The trade: a missing peer is a bundler
+  resolve without most of them. The trade: a missing peer is a bundler
   resolution error instead of an install warning. Version-mismatch warnings are unaffected and must
   stay that way, so every peer stays listed in `peerDependencies` (`tests/required-peers.test.ts`
   pins both halves).
-- **Peers are ranged by how tightly basalt is coupled to them** (`tests/peer-table.test.ts` checks the table below against `peerDependencies`, class by range shape):
+- **Peers and engines are ranged by how tightly basalt is coupled to them**; an engine's range sits in `dependencies` (`~` for `@base-ui/react`, `@tanstack/charts` and `@tanstack/react-table`, exact for `@tanstack/react-hotkeys`, 0.x). `tests/peer-table.test.ts` checks the table below against `peerDependencies`, class by range shape:
   - **stable**: a caret from the tested floor (`^4.3.5`), for a package used through its public API only. A consumer ahead of the floor in range is met by `doctor`, which checks the declared range and not equality.
   - **coupled**: a tilde (`~1.9.0`), for a package whose data attributes, row model or engine marks basalt reads; a minor can move them.
   - **pinned**: exact, for 0.x and alpha tooling, with the reason in the table.
-    `oxlint` is declared as an optional peer and `peerDependencies` is the one source of its pin: `gen-oxlint` writes it into the presets and `init` installs it at that pin. A scheduled job (`.github/workflows/newest-peers.yml`) installs the newest in-range version of every peer and runs the unit and pack tests; it reports and never gates a pull request, and it skips the byte ceilings measured with peers bundled, which the pull request CI holds on the lockfile (`scripts/check-budgets/peer-set.ts`). The three faces are files in `src/css/files/`, copied from the exact-pinned `@fontsource-variable/*` dev dependencies (`tests/typography.test.ts` holds them byte-equal). `remend` is `./content`'s one eagerly-imported peer.
+    `oxlint` is declared as an optional peer and `peerDependencies` is the one source of its pin: `gen-oxlint` writes it into the presets and `init` installs it at that pin. A scheduled job (`.github/workflows/newest-peers.yml`) installs the newest in-range version of every peer and engine and runs the unit and pack tests; it reports and never gates a pull request, and it skips the byte ceilings measured with peers bundled, which the pull request CI holds on the lockfile (`scripts/check-budgets/peer-set.ts`).
 
 <!-- peers:begin -->
 
-| Peer                                | Class   | Range                | Reason                                                                                                        |
-| ----------------------------------- | ------- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `@astrojs/react`                    | stable  | `^7.0.1`             | Astro integration used by the site profile; basalt reads no internals                                         |
-| `@atlaskit/pragmatic-drag-and-drop` | stable  | `^4.0.0`             | public drag API only                                                                                          |
-| `@axe-core/playwright`              | stable  | `^4.14.0`            | public test helper API                                                                                        |
-| `@base-ui/react`                    | coupled | `~1.9.0`             | data attributes and slot structure that the primitives style                                                  |
-| `@headless-tree/core`               | coupled | `~1.8.1`             | feature set, instance methods and the rebuild timing `Tree` drives from React state                           |
-| `@shadcn/lint`                      | pinned  | `0.2.5`              | 0.x; a patch can add findings, and the preset names the rules                                                 |
-| `@shikijs/langs`                    | stable  | `^4.5.0`             | public grammar bundle                                                                                         |
-| `@shikijs/themes`                   | stable  | `^4.5.0`             | public theme bundle                                                                                           |
-| `@tailwindcss/vite`                 | stable  | `^4.3.5`             | public plugin API                                                                                             |
-| `@tanstack/charts`                  | coupled | `~1.5.0`             | engine marks and scale internals under the chart kinds                                                        |
-| `@tanstack/react-form`              | stable  | `^1.33.0`            | public API                                                                                                    |
-| `@tanstack/react-hotkeys`           | pinned  | `0.27.5`             | 0.x API, no stability promise                                                                                 |
-| `@tanstack/react-query`             | stable  | `^5.104.0`           | public API                                                                                                    |
-| `@tanstack/react-router`            | stable  | `^1.170.19`          | public API; the floor is the first release without `state.isTransitioning`, which `settled()` no longer reads |
-| `@tanstack/react-table`             | coupled | `~9.3.1`             | row model and column internals under `DataTable`                                                              |
-| `@tanstack/react-virtual`           | stable  | `>=3.14.0 <4`        | public API; the range excludes the next major                                                                 |
-| `ai`                                | stable  | `^7.0.137`           | public chat API                                                                                               |
-| `astro`                             | stable  | `^7.3.8`             | integration hook and `astro:assets` only                                                                      |
-| `d3-scale`                          | stable  | `^4.0.2`             | public scale API                                                                                              |
-| `motion`                            | stable  | `^14.1.0`            | public animation API                                                                                          |
-| `oxlint`                            | pinned  | `1.95.0`             | JS plugin API is alpha and outside semver, so the preset and its rules sit on one version                     |
-| `pele`                              | stable  | `^1.13.0`            | public API                                                                                                    |
-| `postcss-html`                      | stable  | `^2.0.0`             | public stylelint syntax                                                                                       |
-| `react`                             | stable  | `^19.3.0`            | React 19 public API                                                                                           |
-| `react-day-picker`                  | stable  | `^10.0.2`            | public API                                                                                                    |
-| `react-dom`                         | stable  | `^19.3.0`            | React 19 public API                                                                                           |
-| `react-markdown`                    | stable  | `^10.1.0`            | public API                                                                                                    |
-| `react-resizable-panels`            | stable  | `^4.22.1`            | public API                                                                                                    |
-| `rehype-sanitize`                   | stable  | `^6.0.0`             | public API                                                                                                    |
-| `remark-gfm`                        | stable  | `^4.0.1`             | public API                                                                                                    |
-| `remend`                            | stable  | `^1.4.0`             | public API                                                                                                    |
-| `shiki`                             | stable  | `^4.5.0`             | public highlighter API                                                                                        |
-| `stylelint`                         | stable  | `^18.0.0`            | public config and plugin API                                                                                  |
-| `tailwindcss`                       | stable  | `^4.3.5`             | public theme and utility API                                                                                  |
-| `vite`                              | stable  | `^8`                 | public plugin API; Vite 8 is what the tests run and what the `@vitejs/plugin-react` that `init` writes peers  |
-| `vite-plugin-pwa`                   | stable  | `^1.3.0 \|\| ^2.0.0` | public plugin API; 2.0.0 changes nothing in a config (Node 20.19 floor, assets-generator 2 allowed)           |
+| Peer                     | Class  | Range                | Reason                                                                                                        |
+| ------------------------ | ------ | -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `@astrojs/react`         | stable | `^7.0.1`             | Astro integration used by the site profile; basalt reads no internals                                         |
+| `@axe-core/playwright`   | stable | `^4.14.0`            | public test helper API                                                                                        |
+| `@shadcn/lint`           | pinned | `0.2.5`              | 0.x; a patch can add findings, and the preset names the rules                                                 |
+| `@tailwindcss/vite`      | stable | `^4.3.5`             | public plugin API                                                                                             |
+| `@tanstack/react-form`   | stable | `^1.33.0`            | public API                                                                                                    |
+| `@tanstack/react-query`  | stable | `^5.104.0`           | public API                                                                                                    |
+| `@tanstack/react-router` | stable | `^1.170.19`          | public API; the floor is the first release without `state.isTransitioning`, which `settled()` no longer reads |
+| `ai`                     | stable | `^7.0.137`           | public chat API                                                                                               |
+| `astro`                  | stable | `^7.3.8`             | integration hook and `astro:assets` only                                                                      |
+| `motion`                 | stable | `^14.1.0`            | public animation API                                                                                          |
+| `oxlint`                 | pinned | `1.95.0`             | JS plugin API is alpha and outside semver, so the preset and its rules sit on one version                     |
+| `postcss-html`           | stable | `^2.0.0`             | public stylelint syntax                                                                                       |
+| `react`                  | stable | `^19.3.0`            | React 19 public API                                                                                           |
+| `react-dom`              | stable | `^19.3.0`            | React 19 public API                                                                                           |
+| `stylelint`              | stable | `^18.0.0`            | public config and plugin API                                                                                  |
+| `tailwindcss`            | stable | `^4.3.5`             | public theme and utility API                                                                                  |
+| `vite`                   | stable | `^8`                 | public plugin API; Vite 8 is what the tests run and what the `@vitejs/plugin-react` that `init` writes peers  |
+| `vite-plugin-pwa`        | stable | `^1.3.0 \|\| ^2.0.0` | public plugin API; 2.0.0 changes nothing in a config (Node 20.19 floor, assets-generator 2 allowed)           |
 
 <!-- peers:end -->
 
-- **NO** zustand, **NO** `@tanstack/*` as a dependency, **NO** icon package — icons are `ReactNode`.
+- **NO** zustand, **NO** icon package — icons are `ReactNode`.
 - `sideEffects: ['*.css']`.
 
 ## Token system — the derived palette

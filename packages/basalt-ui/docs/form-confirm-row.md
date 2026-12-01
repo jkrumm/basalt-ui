@@ -3,7 +3,7 @@ name: FormConfirmRow
 use when: 'an action deletes or transfers something that cannot be restored (a workspace, an account)'
 never when: 'the action can be undone, or an AlertDialog already confirms it'
 subpath: basalt-ui/controls
-peers: ['@base-ui/react', react-day-picker]
+peers: []
 slots: [form-confirm-row]
 ---
 

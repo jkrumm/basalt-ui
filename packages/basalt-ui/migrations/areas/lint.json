@@ -28,6 +28,17 @@
       "verify": "basalt-ui lint and basalt-ui doctor pass"
     },
     {
+      "id": "lint-boundary-markdown-engines",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/import-boundary also refuses remend, rehype-sanitize and pele",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "they are what Markdown from basalt-ui/content repairs, sanitizes and draws diagrams with; render model text and mermaid fences through Markdown with a contentTrust, and pass extra tags as its sanitize prop",
+      "verify": "basalt-ui lint passes with no basalt/import-boundary finding"
+    },
+    {
       "id": "lint-query-home",
       "since": "next",
       "kind": "manual",

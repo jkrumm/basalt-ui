@@ -3,7 +3,7 @@ name: Meter
 use when: 'a value sits on a scale with named zones or a target (a training load, a quota), or a few states or parts are the message'
 never when: 'the value is progress toward a goal (use Progress), a state per run or host (use MiniBars) or a trend (use Sparkline)'
 subpath: basalt-ui/ui/meter
-peers: ['@base-ui/react']
+peers: []
 slots: [meter]
 ---
 

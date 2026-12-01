@@ -3,7 +3,7 @@ name: link
 use when: 'a custom series or `marks` joins two values: lollipop stems, a before and after'
 never when: 'the two values are the edges of a range (`mark: ''band''`)'
 subpath: basalt-ui/charts
-peers: ['@tanstack/charts', d3-scale]
+peers: []
 slots: []
 ---
 

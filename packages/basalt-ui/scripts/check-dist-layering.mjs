@@ -110,9 +110,9 @@ for (const { rel, onlyBare } of subpaths) {
   if (!subpathFailed) console.log(`UI-free OK: ${rel} (${files.size} files in graph)`)
 }
 
-// An optional peer owned by one entry (`react-day-picker` by `ui/date-picker`, which `ui/calendar` shares
+// A package owned by one entry (`react-day-picker` by `ui/date-picker`, which `ui/calendar` shares
 // through `ui/calendar-grid` inside the same `./ui/*` export, docs/v3/ARCHITECTURE.md section 3; `react-resizable-panels` by `ui/resizable`; `@atlaskit/pragmatic-drag-and-drop` by `ui/sortable-list`; `@headless-tree/core` by `ui/tree`; `@tanstack/react-form` by `./form`;
-// `@tanstack/react-hotkeys` by `./shell`, docs/v3/verdicts/tanstack-map.md). No other published entry may load it up front: every export of
+// `@tanstack/react-hotkeys` by `./shell`, docs/v3/verdicts/tanstack-map.md). No other published entry may load it up front, so an app pays its bytes only where it uses it: every export of
 // package.json except the owner's own export key is walked over its static imports (a dynamic
 // `import()` is the lazy edge `./controls` may use), and the owner's dist file must still reach it,
 // so this check cannot pass by walking the wrong files.
@@ -145,9 +145,7 @@ for (const { PEER, OWNER, EXPORT } of [
     const { bare } = walkGraph(entry, { staticOnly: true })
     reached += 1
     if ([...bare].some((spec) => spec === PEER || spec.startsWith(`${PEER}/`))) {
-      fail(
-        `${entry.slice(DIST.length + 1)} eagerly reaches ${PEER}, an optional peer of ${OWNER} alone`,
-      )
+      fail(`${entry.slice(DIST.length + 1)} eagerly reaches ${PEER}, which ${OWNER} alone may load`)
       eagerFailed = true
     }
   }
@@ -162,7 +160,7 @@ for (const { PEER, OWNER, EXPORT } of [
     eagerFailed = true
   }
   if (!eagerFailed)
-    console.log(`optional peer OK: ${PEER} is in no eager graph (${reached} entries)`)
+    console.log(`one-owner package OK: ${PEER} is in no eager graph (${reached} entries)`)
 }
 
 // Root-barrel re-export guard.

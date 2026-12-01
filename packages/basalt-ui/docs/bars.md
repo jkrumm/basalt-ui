@@ -3,7 +3,7 @@ name: Bars
 use when: 'values are counts or amounts per category or per period, or parts of a whole stack'
 never when: 'the trend is the point (use Lines), or a custom mark is needed (compose CartesianChart: Bars takes none)'
 subpath: basalt-ui/charts
-peers: ['@tanstack/charts', d3-scale]
+peers: []
 slots: []
 ---
 

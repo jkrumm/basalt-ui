@@ -3,7 +3,7 @@ name: CopyButton
 use when: 'a value the user copies elsewhere: an API key, an id, a URL, a command'
 never when: 'the action does more than copy (use Button), or the text is long prose (let the user select it)'
 subpath: basalt-ui/ui/copy-button
-peers: ['@base-ui/react']
+peers: []
 slots: [copy-button]
 ---
 

@@ -3,7 +3,7 @@ name: useDataTable
 use when: 'a page shows rows with sort, filter, paging or selection as a v3 table'
 never when: 'the rows are static with no behaviour (use `ui/table`)'
 subpath: basalt-ui/table
-peers: ['@base-ui/react', '@tanstack/react-table']
+peers: []
 slots: []
 ---
 

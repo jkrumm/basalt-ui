@@ -141,7 +141,7 @@ describe('check 3: peers and ai-major-parity', () => {
     expect(r.detail).toContain('tailwindcss is not declared')
   })
 
-  it('names each app peer init installs when it is missing: build plugins and the shell runtime', async () => {
+  it('names each app peer init installs when it is missing: build plugins and the app runtime', async () => {
     const files = (drop: string): Record<string, string | null> => ({
       [`node_modules/${drop}`]: null,
       'package.json': JSON.stringify({
@@ -152,11 +152,8 @@ describe('check 3: peers and ai-major-parity', () => {
             react: '^19.3.0',
             'react-dom': '^19.3.0',
             tailwindcss: '4.3.5',
-            '@base-ui/react': '~1.9.0',
             '@tanstack/react-router': '^1.170.19',
             '@tanstack/react-query': '^5.104.0',
-            '@tanstack/react-hotkeys': '0.27.5',
-            '@atlaskit/pragmatic-drag-and-drop': '^4.0.0',
             '@tailwindcss/vite': '4.3.5',
             '@tanstack/router-plugin': '1.168.40',
           }).filter(([name]) => name !== drop),
@@ -166,8 +163,8 @@ describe('check 3: peers and ai-major-parity', () => {
     for (const peer of [
       '@tailwindcss/vite',
       '@tanstack/router-plugin',
-      '@tanstack/react-hotkeys',
-      '@atlaskit/pragmatic-drag-and-drop',
+      '@tanstack/react-query',
+      '@tanstack/react-router',
     ]) {
       const r = await runCheck(makeTree('app', files(peer)), 3)
       expect(r.status).toBe('fail')
@@ -175,25 +172,40 @@ describe('check 3: peers and ai-major-parity', () => {
     }
   })
 
-  it('fails a declared optional peer installed outside its range, naming both versions', async () => {
-    const withTable = (installed: string): Record<string, string | null> => {
-      const base = JSON.parse(readFileSync(`${makeTree('app')}/package.json`, 'utf8')) as {
-        dependencies: Record<string, string>
-      }
-      return {
-        'package.json': JSON.stringify({
-          name: 'app',
-          dependencies: { ...base.dependencies, '@tanstack/react-table': installed },
-        }),
-        'node_modules/@tanstack/react-table/package.json': JSON.stringify({ version: installed }),
-      }
+  const withEngine = (installed: string, source = ''): Record<string, string | null> => {
+    const base = JSON.parse(readFileSync(`${makeTree('app')}/package.json`, 'utf8')) as {
+      dependencies: Record<string, string>
     }
-    const bad = await runCheck(makeTree('app', withTable('9.2.8')), 3)
+    return {
+      'package.json': JSON.stringify({
+        name: 'app',
+        dependencies: { ...base.dependencies, '@tanstack/react-table': installed },
+      }),
+      'node_modules/@tanstack/react-table/package.json': JSON.stringify({ version: installed }),
+      'src/columns.ts': source,
+    }
+  }
+
+  it('advises removing an engine line nothing imports, and never fails on it', async () => {
+    for (const installed of ['9.3.1', '9.2.8']) {
+      const r = await runCheck(makeTree('app', withEngine(installed)), 3)
+      expect(r.status).toBe('pass')
+      expect(r.detail).toContain(
+        'basalt-ui ships @tanstack/react-table and nothing here imports it',
+      )
+    }
+  })
+
+  it('keeps an engine the app imports, and fails it only outside the shipped range', async () => {
+    const source = "import type { SortingState } from '@tanstack/react-table'\n"
+    const good = await runCheck(makeTree('app', withEngine('9.3.1', source)), 3)
+    expect(good.status).toBe('pass')
+    expect(good.detail).not.toContain('Advice')
+    const bad = await runCheck(makeTree('app', withEngine('9.2.8', source)), 3)
     expect(bad.status).toBe('fail')
     expect(bad.detail).toContain('@tanstack/react-table 9.2.8')
-    expect(bad.detail).toContain('9.3.1')
+    expect(bad.detail).toContain('two copies')
     expect(bad.detail).toContain('run npm install --save @tanstack/react-table@~9.3.1')
-    expect((await runCheck(makeTree('app', withTable('9.3.1')), 3)).status).toBe('pass')
   })
 
   it('fails a profile peer installed outside its range and prints the declared spec', async () => {
@@ -254,11 +266,8 @@ describe('check 3: peers and ai-major-parity', () => {
         react: '^19.3.0',
         'react-dom': '^19.3.0',
         tailwindcss: '4.3.5',
-        '@base-ui/react': '~1.9.0',
         '@tanstack/react-router': '^1.170.19',
         '@tanstack/react-query': '^5.104.0',
-        '@tanstack/react-hotkeys': '0.27.5',
-        '@atlaskit/pragmatic-drag-and-drop': '^4.0.0',
         '@tailwindcss/vite': '4.3.5',
         '@tanstack/router-plugin': '1.168.40',
         ai,

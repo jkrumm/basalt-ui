@@ -3,7 +3,7 @@ name: PasswordInput
 use when: 'a password to sign in with or to set'
 never when: 'a secret the user copies rather than types (use Input readOnly with a CopyButton at its end)'
 subpath: basalt-ui/ui/password-input
-peers: ['@base-ui/react']
+peers: []
 slots: [password-input]
 ---
 
