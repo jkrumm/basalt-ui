@@ -131,7 +131,7 @@ publishing is NOT a deploy — it is the release process (`make release`, below)
   staging set that mixes `packages/basalt-ui/` and non-package files.
 - **`make verify` probes production; `make check` is the local gate.** They are not interchangeable:
   `verify` makes a network call and does not run the tests.
-- **No browser suite runs in `pre` or `make check-fast`.** Layout and the two matrices run in the pull request's CI and in `make check`; rerun one locally only to reproduce a red CI job, in a slot (`docs/validation.md`). Both whole matrices run only in the nightly and a dispatch.
+- **No browser suite runs in `pre` or `make check-fast`.** Layout and the two matrices run in the pull request's CI and in `make check`; rerun one locally only to reproduce a red CI job, in a slot (`docs/validation.md`). The whole quality matrix runs only in the nightly and a dispatch; the whole Astro matrix also in `make check`.
 - **Major lines** (what may ship as a major, and the commit footers that follow): see
   `packages/basalt-ui/MAINTAINING.md` § Major lines; the constants live in `scripts/release.sh`.
 - **A workspace-set change carries its `apps/marketing/Dockerfile` COPY edit** — the image copies each

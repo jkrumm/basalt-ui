@@ -34,7 +34,7 @@ permissions:
 # waiting, and a newer push replaces the waiting one, so three merges in a minute cost two full runs and the newest head gets one.
 # A dispatch and the nightly have a group per head and are never cancelled.
 concurrency:
-  group: ${{ github.event_name == 'push' && 'ci-master' || format('ci-{0}-{1}', github.event_name, github.event_name == 'workflow_dispatch' && (inputs.sha || github.sha) || github.ref) }}
+  group: ${{ github.event_name == 'push' && 'ci-master' || format('ci-{0}-{1}', github.event_name, github.event_name == 'pull_request' && github.ref || inputs.sha || github.sha) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The workflow stays ci.yml and its run-level conclusion stays the single result `make merge-guard` reads
@@ -444,7 +444,7 @@ jobs:
 
       # A red run on master (or a dispatch) says where it broke: the factory files a signal for it, and this is the first thing it reads.
       - name: Report a red full run
-        if: always() && needs.plan.outputs.mode != 'selected' && contains(needs.*.result, 'failure')
+        if: always() && github.event_name != 'pull_request' && contains(needs.*.result, 'failure')
         env:
           GH_TOKEN: ${{ github.token }}
           CI_HEAD_SHA: ${{ inputs.sha || github.sha }}

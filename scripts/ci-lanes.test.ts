@@ -1,6 +1,16 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { describe, expect, it } from 'bun:test'
 
-import { appsToBuild, fileSeconds, laneCount, localLanes, parseLanes } from './ci-lanes'
+import {
+  appsToBuild,
+  fileSeconds,
+  laneCount,
+  localLanes,
+  needsPackageBuild,
+  parseLanes,
+} from './ci-lanes'
 import { parseLayoutJobLog } from './ci-plan'
 
 describe('parseLanes', () => {
@@ -41,6 +51,20 @@ describe('localLanes', () => {
   it('starts no shard for less than twenty seconds of tests', () => {
     expect(localLanes(['./b', './c'], { b: 12, c: 12 }, 3)).toHaveLength(1)
     expect(localLanes(['./a'], weights, 3)).toHaveLength(1)
+  })
+})
+
+describe('needsPackageBuild', () => {
+  it('is true for the file that packs the built dist where shards run side by side', () => {
+    const packs = readFileSync(
+      join(
+        import.meta.dir,
+        '../packages/basalt-ui/tests/layout/one-look/tokens-install.layout.test.ts',
+      ),
+      'utf8',
+    )
+    expect(needsPackageBuild([packs])).toBe(true)
+    expect(needsPackageBuild(["import { initLayoutSuite } from './harness'"])).toBe(false)
   })
 })
 
