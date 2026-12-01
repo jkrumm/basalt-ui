@@ -10,6 +10,7 @@ import { createAppForm } from 'basalt-ui/form'
 import { field } from 'basalt-ui/router'
 import { col } from 'basalt-ui/table'
 import { DataTable } from 'basalt-ui/table'
+import { CardBand } from 'basalt-ui/ui/card'
 import { Tree } from 'basalt-ui/ui/tree'
 
 const c = col<Row>()
@@ -39,5 +40,7 @@ export const region = <StatCard title="Own" chart={() => <OwnRing />} />
 export const row = (
   <Tree label="Files" items={files} itemLabel={name} itemChildren={kids} icon={glyphOf} />
 )
+
+export const handBuilt = <CardBand title="Own" />
 
 export const shipped = <DataPanel title="Shipped" body={() => <DataTable table={table} />} />

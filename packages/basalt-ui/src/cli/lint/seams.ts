@@ -50,6 +50,10 @@ export const SEAMS = {
       'a `DataPanel` pane chart, or a `StatCard` or `StatCell` chart, that draws more than one basalt part',
     words: ['DataPanel', 'StatCard', 'StatCell'],
   },
+  'hand-frame': {
+    counts: 'a card frame the app builds from the card parts, each `<CardBand>`',
+    words: ['CardBand'],
+  },
   'shell-custom': {
     counts:
       "a shell entry the app renders, `{ kind: 'custom', render }` (header action, sidebar block)",
@@ -99,7 +103,7 @@ const returned = (fn) => (fn.body?.type === 'BlockStatement' ? returnsOf(fn.body
 const rule = {
   meta: { type: 'problem', schema: [] },
   create(context) {
-    const named = { col: new Set(['col']), CartesianChart: new Set(['CartesianChart']), filterSlot: new Set(['filterSlot']), field: new Set(['field']), DataPanel: new Set(['DataPanel']), ChartCard: new Set(['ChartCard']), StatCard: new Set(['StatCard']), StatCell: new Set(['StatCell']), defineControlKind: new Set(['defineControlKind']), createAppForm: new Set(['createAppForm']), Tree: new Set(['Tree']) }
+    const named = { col: new Set(['col']), CartesianChart: new Set(['CartesianChart']), filterSlot: new Set(['filterSlot']), field: new Set(['field']), DataPanel: new Set(['DataPanel']), ChartCard: new Set(['ChartCard']), StatCard: new Set(['StatCard']), StatCell: new Set(['StatCell']), defineControlKind: new Set(['defineControlKind']), createAppForm: new Set(['createAppForm']), Tree: new Set(['Tree']), CardBand: new Set(['CardBand']) }
     const shipped = new Set()
     const bindings = new Set()
     const aliases = []
@@ -223,6 +227,7 @@ const rule = {
         for (const panes of all('panes')) holder(panes, 'frame-body')
       }
       if (is('StatCard', name) || is('StatCell', name)) slot(all('chart'), 'frame-region')
+      if (is('CardBand', name)) report(element, 'hand-frame')
       if (is('Tree', name)) {
         for (const key of ['icon', 'badge', 'trailing']) {
           const own = all(key).find((node) => node != null && !isNothing(unwrap(node)))
