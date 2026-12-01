@@ -108,7 +108,7 @@ export const rows: readonly RowDef[] = [
     // chunk loaded only when a chart takes the canvas path (this row sums every chunk); the rest is static: the loader
     // and mark wrapper (`charts/canvas.ts`), the line envelope (`thinLine`), the token read (`core/resolved-tokens`), the
     // tooltip note row and the engine's mark-state module, now a chunk the entry shares with the painter.
-    ceiling: 162400,
+    ceiling: 163500,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -159,6 +159,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 162400,
+      to: 163500,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 163429 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
     {
       from: 149400,
       to: 149600,
