@@ -141,7 +141,7 @@ const LOCALES: Readonly<Record<MatrixLanguage, string>> = {
   'zh-Hans': 'zh-Hans',
 }
 
-/** The pack's fixed words: what `labels` reads as built in. */
+/** The pack's fixed words: what `labelCut` reads as built in. */
 const builtinsOf = (language: MatrixLanguage): string[] =>
   Object.values(PACKS[language]).filter(
     (text): text is string => typeof text === 'string' && text.trim().length > 1,
