@@ -86,7 +86,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   toast: 18000, // 16709 B
   toolbar: 14000, // 12982 B
   tooltip: 39000, // 37123 B
-  tree: 138100, // 138042 B on master of 2026-12-01 (136655 B before the rebase): the engine, VirtualList, Menu with its sheet, the customize Dialog and SwatchPicker, the object menu
+  tree: 138200, // 138108 B on CI (Issue 3950: its CountBadge prints through useFormat); 138042 B on master of 2026-12-01 (136655 B before the rebase): the engine, VirtualList, Menu with its sheet, the customize Dialog and SwatchPicker, the object menu
   'virtual-list': 15000, // 13886 B
 }
 
@@ -158,6 +158,15 @@ export const rows: readonly RowDef[] = [
 ]
 
 export const raises: Raises = {
+  'ui-prim-tree': [
+    {
+      from: 138100,
+      to: 138200,
+      consumer:
+        "Issue 3950: a Tree row's count badge prints in the provider's locale, so a tree under de reads 1.200",
+      repo: 'basalt-ui',
+    },
+  ],
   'ui-prim-badge': [
     {
       from: 6000,
