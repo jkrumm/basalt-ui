@@ -1,16 +1,14 @@
 # Chart form
 
-Which form answers the question, and what it must draw. Start from the question's row in the AGENTS block table; the parts index is [parts](parts.md).
+What a chart must draw once its form is picked. The form comes from the [form table](encoding.md#the-form-table); this file holds the drawing rules behind its rows.
 
-## Pick the form
+## Draw the form
 
-- A chart answers only when the reader compares or follows a shape. One value, fewer than four points or a ratio against a limit is a [StatCard](node_modules/basalt-ui/docs/stat-card.md) or a [Meter](node_modules/basalt-ui/docs/meter.md).
-- A ranked list or a split of a total is a [BarList](node_modules/basalt-ui/docs/bar-list.md): one shared scale, the value printed, the legend left out.
-- More than about seven classes to tell apart is a [DataTable](node_modules/basalt-ui/docs/data-table.md).
+- A [BarList](node_modules/basalt-ui/docs/bar-list.md) has one shared scale, the value printed and the legend left out.
 - Two grids on one scale (weekday by hour, service by day) are two [Heatmap](node_modules/basalt-ui/docs/heatmap.md)s that share one focus.
 - Many near-identical series in one band are noise: draw the leader in the accent against a quiet rest in ink steps and name it at its end, or give each table row a `c.spark` beside its figure ([table](table.md)).
 - Where the items carry a structure the question asks about, the form draws it: hops as a path, two scores per item as a scatter or paired marks, the stages of a run as segments. A ranked list or a total-only stack is the fallback, and the page says it is one.
-- Spans over time (a wait, an outage, a hold) are an [IntervalTrack](node_modules/basalt-ui/docs/interval-track.md), where a table with a meter hides the overlap. Every measure the question names is drawn, as a mark or a second pane on the shared axis.
+- A table with a meter hides the overlap of spans over time (a wait, an outage, a hold): draw them as spans. Every measure the question names is drawn, as a mark or a second pane on the shared axis.
 - The items the question names go on the chart's axis in their own order (path order, time), linked to their rows.
 - An ordinal (a level, a rank, a difficulty) is a mark: pips (a [MiniBars](node_modules/basalt-ui/docs/mini-bars.md) tick strip) or a segmented [Meter](node_modules/basalt-ui/docs/meter.md), because a word in a column is read and a mark is seen.
 - One state per run, host or day is [MiniBars](node_modules/basalt-ui/docs/mini-bars.md): `capsules` for a run history whose height is the duration, `ticks` for a fleet. A few goals met or missed are Meter `segments` under their count.

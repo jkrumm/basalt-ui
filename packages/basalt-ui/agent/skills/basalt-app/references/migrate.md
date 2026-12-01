@@ -93,7 +93,7 @@ A new app may run a worker of its own: its navigation fallback follows `base`. P
 
 The token rows (`areas/tokens.json`, 315 rows of 2.x token names) are mostly a name map: a `renamed` or `merged` row is a `from` and a `to`. Write a one-off replace from `migrate --json` (the rows whose `source` is `areas/tokens.json` and whose kind is `renamed` or `merged`), matching the longest name first and whole names only. Run it once over the app's source and do not commit it. The rows of other kinds in that area are applied one by one, like any other row.
 
-A row that does not fit a site is never forced. Write the site by hand against `node_modules/basalt-ui/docs/<name>.md`; if a rule refuses the result, waive it on that line with a reason, and note the site in the ledger. A row that is wrong for every site is a defect in basalt-ui: log it where basalt-ui will read it (a port's `FRICTION.md`, else a report), work around it and close its line as `waived: <why>`. Do not wait for a release.
+A row that does not fit a site is never forced. Write the site by hand against `node_modules/basalt-ui/docs/<name>.md`; if a rule refuses the result, waive it on that line with a reason, and note the site in the ledger. A row that is wrong for every site is a defect in basalt-ui: log it where basalt-ui will read it (a port's `FRICTION.md`, else the note you hand the person), work around it and close its line as `waived: <why>`. Do not wait for a release.
 
 ## What compiles clean and behaves differently
 
