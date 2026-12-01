@@ -100,5 +100,12 @@ export const raises: Raises = {
         "the chart kit fixes of expression cycle 13 (Issue 2468): n57's white cell labels went grey on grey when the rest dimmed and its focus dot sat on the '6 best' annotation, so the label ink follows the fill it is drawn on and the engine's dot gives way to the cell ring",
       repo: 'basalt-ui',
     },
+    {
+      from: 4600,
+      to: 4700,
+      consumer:
+        'plan row reach-fix-chart-axes (Issue 4032): apps/playground/src/routes/kit/reach/{energy,floor-price,inbound-leads}.tsx, whose 0.40 labels hid the price line, whose right-axis hover label stood on the left and whose target bars grew stray stems',
+      repo: 'basalt-ui',
+    },
   ],
 }

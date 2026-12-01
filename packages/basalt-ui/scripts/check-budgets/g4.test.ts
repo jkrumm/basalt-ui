@@ -36,9 +36,9 @@ describe('charts-api', () => {
 })
 
 describe('charts-g4', () => {
-  test('both marginals hold their cap; the heat grid has raise rows, 4000 to 4600 B (Issues 1627, 1872, 2468 and 3760)', () => {
+  test('both marginals hold their cap; the heat grid has raise rows, 4000 to 4700 B (Issues 1627, 1872, 2468, 3760 and 4032)', () => {
     const frozen = g4.rows.filter((r) => r.id !== 'charts-interval-track-marginal')
-    for (const row of frozen) expect(row.ceiling).toBeLessThanOrEqual(4600)
+    for (const row of frozen) expect(row.ceiling).toBeLessThanOrEqual(4700)
     expect(g4.rows.map((r) => r.id)).toEqual([
       'charts-heatmap-marginal',
       'charts-band-strip-marginal',
