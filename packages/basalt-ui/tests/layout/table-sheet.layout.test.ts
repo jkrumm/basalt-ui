@@ -130,7 +130,8 @@ const probe = (page: LayoutPage): Promise<Probe> =>
     return {
       display: getComputedStyle(customer).display,
       customerWidth: customer.getBoundingClientRect().width,
-      moneyUnit: getComputedStyle(money, '::after').content,
+      moneyUnit: getComputedStyle(money.querySelector('[data-figure-unit]') ?? money, '::after')
+        .content,
       moneyText: money.textContent ?? '',
     }
   }, ROOT)
