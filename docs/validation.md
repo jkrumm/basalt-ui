@@ -5,7 +5,7 @@ The full gate, the layout suite and the browser and memory rules. Read this befo
 `pre` runs the unit suite; the **layout** suite (real CSS geometry in Playwright's headless shell, 127 files and
 ~2300 tests, about half a second each, nearly all of it opening a page: 18 min measured on a loaded host) stays out of it and is reached by `make layout`, by `make check`, by a pull request's CI, or
 by hand in part by `make layout-fast`, as up to three shards side by side (`scripts/ci-lanes.ts local`: packed by measured seconds, one browser and one fixture build per shard, `tests/layout/harness/shared.ts`) (`scripts/layout-select.ts` picks the files by name and by list: a changed layout test and fixture,
-the tests named for a changed `src/` file, its folder or the fixture that imports it; a change no name places runs a
+the tests named for a changed `src/` file, its folder, the fixture that imports it, or a test that reads it by path (the tier sheet `src/table/table.css`) or imports a helper that does; a change no name places runs a
 6-file smoke set; a changed playground kit page or nav model runs the tests that sweep it, `PAGE_SWEEPS`; a changed `src/table/` file runs the kit pages that render a table, `TABLE_PAGES`; a change no page can see, such as docs, scripts or unit tests, runs none). The pick is a heuristic, so master's CI
 holds the full suite. `make check` builds FIRST on
 purpose — `pre`'s lint (it loads `basalt-ui/lint`) and the playground's typecheck both resolve through `dist`, so a

@@ -91,6 +91,90 @@ describe('selectLayout', () => {
     ).toEqual(['ui-choice'])
   })
 
+  test('a src file a layout test reads by path runs that test, not a same-folder one', () => {
+    const cursor = `${L}/cursor.layout.test.ts`
+    const testSources = new Map([
+      [cursor, "join(REPO_ROOT, 'packages', 'basalt-ui', 'src', 'table', 'table.css')"],
+      [`${L}/cards.layout.test.ts`, "join(dir, 'src', 'cards', 'table.css')"],
+      [`${L}/slash.layout.test.ts`, "resolve(pkg, 'src/zeta/law.css')"],
+    ])
+    const all = [...tests, cursor, `${L}/cards.layout.test.ts`, `${L}/slash.layout.test.ts`]
+    expect(
+      names(selectLayout({ changed: [`${SRC}/table/table.css`], tests: all, testSources }).files),
+    ).toEqual(['cursor'])
+    expect(
+      names(selectLayout({ changed: [`${SRC}/zeta/law.css`], tests: all, testSources }).files),
+    ).toEqual(['slash'])
+  })
+
+  test('a shared helper that reads a src file by path runs the tests that import it', () => {
+    const helper = `${L}/helper.ts`
+    const user = `${L}/uses-helper.layout.test.ts`
+    const other = `${L}/unrelated.layout.test.ts`
+    const testSources = new Map([
+      [helper, "join(dir, 'src', 'table', 'table.css')"],
+      [user, "import { read } from './helper'"],
+      [other, "import { read } from './elsewhere'"],
+    ])
+    expect(
+      names(
+        selectLayout({
+          changed: [`${SRC}/table/table.css`],
+          tests: [...tests, user, other],
+          testSources,
+        }).files,
+      ),
+    ).toEqual(['uses-helper'])
+  })
+
+  test('a comment that names a src file is not a read', () => {
+    const testSources = new Map([
+      [`${L}/page-kit.layout.test.ts`, "// join(dir, 'src', 'css', 'tailwind.css')\nconst x = 1"],
+    ])
+    const all = [...tests, `${L}/page-kit.layout.test.ts`]
+    expect(
+      names(selectLayout({ changed: [`${SRC}/css/tailwind.css`], tests: all, testSources }).files),
+    ).toEqual([...SMOKE].toSorted())
+  })
+
+  test('a shared-folder file that a test reads runs that test and the smoke set', () => {
+    const testSources = new Map([
+      [`${L}/page-kit.layout.test.ts`, "join(dir, 'src', 'css', 'tailwind.css')"],
+    ])
+    const all = [...tests, `${L}/page-kit.layout.test.ts`]
+    expect(
+      names(selectLayout({ changed: [`${SRC}/css/tailwind.css`], tests: all, testSources }).files),
+    ).toEqual([...SMOKE, 'page-kit'].toSorted())
+  })
+
+  test('a read of the same folder under another root does not place it', () => {
+    const testSources = new Map([
+      [`${L}/mysrc.layout.test.ts`, "resolve(pkg, 'my-src/zeta/law.css')"],
+    ])
+    const all = [...tests, `${L}/mysrc.layout.test.ts`]
+    expect(
+      names(selectLayout({ changed: [`${SRC}/zeta/law.css`], tests: all, testSources }).files),
+    ).toEqual([...SMOKE].toSorted())
+  })
+
+  test("a root index.ts is placed only by a read of that path, not by a build helper's join", () => {
+    const testSources = new Map([[`${L}/build.layout.test.ts`, "join(base, 'index.ts')"]])
+    const all = [...tests, `${L}/build.layout.test.ts`]
+    expect(
+      names(selectLayout({ changed: [`${SRC}/index.ts`], tests: all, testSources }).files),
+    ).toEqual([...SMOKE].toSorted())
+  })
+
+  test('a read split over lines with a trailing comment still places its file', () => {
+    const testSources = new Map([
+      [`${L}/trailing.layout.test.ts`, "join(dir, 'src', // sheet\n  'zeta', 'law.css')"],
+    ])
+    const all = [...tests, `${L}/trailing.layout.test.ts`]
+    expect(
+      names(selectLayout({ changed: [`${SRC}/zeta/law.css`], tests: all, testSources }).files),
+    ).toEqual(['trailing'])
+  })
+
   test('a fixture runs the tests named for it', () => {
     expect(
       names(selectLayout({ changed: [`${L}/fixture/ui-select-fixture.tsx`], tests }).files),
