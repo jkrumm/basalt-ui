@@ -125,15 +125,15 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/references/concept.md': 7_445, // + which surface (reach-guidance); + the Inset as the second level and the card-kit ladder (Issue 3650)
   'agent/skills/basalt-design/references/controls.md': 3_600, // + declared kinds, the one-off binding, counted tabs and tiles and the date stepper (Issue 3745)
   'agent/skills/basalt-design/references/copy.md': 6_465,
-  'agent/skills/basalt-design/references/encoding.md': 12_899, // + the six data lines and the one form table over nine relationships, in place of five choosers (reach-guidance); + small marks (Issue 3614)
+  'agent/skills/basalt-design/references/encoding.md': 13_077, // + the six data lines and the one form table over nine relationships, in place of five choosers (reach-guidance); + small marks (Issue 3614)
   'agent/skills/basalt-design/references/forms.md': 11_000, // + the field binding and createAppForm (Issue 3745)
   'agent/skills/basalt-design/references/motion.md': 5_834,
   'agent/skills/basalt-design/references/phone.md': 2_934,
   'agent/skills/basalt-design/references/state.md': 2_856, // + the decision list of the four homes and the synced status, sign-out and migrate lines (Issue 3489)
   'agent/skills/basalt-design/references/states.md': 4_921,
-  'agent/skills/basalt-design/references/table.md': 18_506, // + the cell seam on the ladder (reach-guidance); + small marks (Issue 3614); + tree, grouped table or rail (Issue 3826)
-  'agent/skills/basalt-design/references/gaps.md': 7_161, // the known gaps and their fallbacks (reach-guidance)
-  'agent/skills/basalt-design/references/ladder.md': 7_417, // the ladder, each step with its guard (reach-guidance)
+  'agent/skills/basalt-design/references/table.md': 18_624, // + the cell seam on the ladder (reach-guidance); + small marks (Issue 3614); + tree, grouped table or rail (Issue 3826)
+  'agent/skills/basalt-design/references/gaps.md': 7_162, // the known gaps and their fallbacks (reach-guidance)
+  'agent/skills/basalt-design/references/ladder.md': 7_394, // the ladder, each step with its guard (reach-guidance)
 }
 
 /** Generated references, outside {@link REFERENCE_BYTE_BUDGETS}. */
