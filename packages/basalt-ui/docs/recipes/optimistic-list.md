@@ -14,24 +14,21 @@ import { Button } from 'basalt-ui/ui/button'
 import { Input } from 'basalt-ui/ui/input'
 import { type Tag, tagsApi, tagsKey, tagsQuery } from '../queries/tags'
 
-// Both writes patch the list before the server answers and roll back when it refuses.
 const writes = <V,>(apply: (prev: Tag[], value: V) => Tag[]) =>
   optimistic<V, Tag[]>({ key: tagsKey, targets: [{ queryKey: tagsKey, apply }] })
+
+const deleted = (revert: () => void) => notify('success', { message: 'Deleted', undo: { revert } })
 
 export function Tags() {
   const tags = useQuery(tagsQuery)
   const create = useMutation({
     mutationFn: (name: string) => tagsApi.create(name),
-    ...writes<string>((prev, name) => [...prev, { id: 'pending', name }]),
+    ...writes<string>((prev, name) => [...prev, { id: `pending-${crypto.randomUUID()}`, name }]),
   })
   const remove = useMutation({
     mutationFn: (tag: Tag) => tagsApi.remove(tag.id),
     ...writes<Tag>((prev, gone) => prev.filter((tag) => tag.id !== gone.id)),
-    onSuccess: (_data, tag) =>
-      notify('success', {
-        message: 'Deleted',
-        undo: { revert: () => create.mutate(tag.name) },
-      }),
+    onSuccess: (_data, tag) => deleted(() => create.mutate(tag.name)),
   })
   const form = useAppForm({
     defaultValues: { name: '' },
@@ -50,7 +47,10 @@ export function Tags() {
       <ul>
         {tags.data?.map((tag) => (
           <li key={tag.id}>
-            {tag.name} <Button onClick={() => remove.mutate(tag)}>Delete</Button>
+            {tag.name}
+            <Button disabled={tag.id.startsWith('pending')} onClick={() => remove.mutate(tag)}>
+              Delete
+            </Button>
           </li>
         ))}
       </ul>

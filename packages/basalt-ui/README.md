@@ -309,8 +309,8 @@ waives nothing. The 2.x `theme-allow` and `theme-allow-file` annotations are ine
 
 **Waivers and seams are recorded, not capped.** `basalt-ui lint --stats` writes `.basalt/record.txt`: one
 line per waived rule (rule, file, reason) and one per seam use (kind, file), meaning an own cell, custom
-marks or series, frame content of your own, a custom field, a filter slot, a custom shell entry, a declared
-control kind (`defineControlKind`), a control registered on `createAppForm`, or a `Tree` row's own `icon`,
+marks or series, frame content of your own, a card frame built by hand from the card parts, a custom field,
+a filter slot, a custom shell entry, a declared control kind (`defineControlKind`), a control registered on `createAppForm`, or a `Tree` row's own `icon`,
 `badge` or `trailing` function. Commit
 it. `sync --check` and `doctor` fail while it is stale, so a new one is a line in the pull request's diff.
 The one ceiling left in `.basalt/budget.json` is the eject count.
