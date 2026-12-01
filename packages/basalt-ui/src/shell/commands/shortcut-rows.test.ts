@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { parseChordSequence } from '../../core/chord'
 import { defineCommands } from './define-commands'
+import { paletteItemOf } from './rank'
 import { shortcutGroups } from './shortcut-rows'
 
 const run = (): void => {}
@@ -19,7 +20,10 @@ describe('shortcutGroups', () => {
   test('lists only commands with a chord that works here, grouped in declaration order', () => {
     // The shell's own commands are inert until a host binds them.
     set.bind({ toggleRail: run, togglePalette: run, toggleShortcuts: run })
-    const groups = shortcutGroups(set.entries, 'runs')
+    const groups = shortcutGroups(
+      set.entries.map((entry) => paletteItemOf(entry)),
+      'runs',
+    )
     expect(groups.map((g) => [g.name, g.rows.map((r) => r.id)])).toEqual([
       ['Shell', ['shell.toggle-rail', 'shell.palette', 'shell.shortcuts']],
       ['File', ['file.save']],
@@ -31,14 +35,20 @@ describe('shortcutGroups', () => {
 
   test('a command another area owns is left out; no area leaves only the global ones', () => {
     const ids = (area?: string) =>
-      shortcutGroups(set.entries, area).flatMap((g) => g.rows.map((r) => r.id))
+      shortcutGroups(
+        set.entries.map((entry) => paletteItemOf(entry)),
+        area,
+      ).flatMap((g) => g.rows.map((r) => r.id))
     expect(ids('jobs')).toContain('jobs.next')
     expect(ids('jobs')).not.toContain('runs.next')
     expect(ids()).not.toContain('jobs.next')
   })
 
   test('a sequence keeps its steps', () => {
-    const row = shortcutGroups(set.entries, undefined)
+    const row = shortcutGroups(
+      set.entries.map((entry) => paletteItemOf(entry)),
+      undefined,
+    )
       .flatMap((g) => g.rows)
       .find((r) => r.id === 'go.next')
     expect(row?.steps.map((s) => s.key)).toEqual(['g', 'n'])

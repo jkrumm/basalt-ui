@@ -15,6 +15,7 @@ import { controlledSignal } from '@tanstack/charts/interaction/signal'
 import { useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import type { RangeValue } from '../../router/controls/codec'
+import { handleOptions } from '../../core/label'
 import { useIntl } from '../../core/provider-props'
 import { alpha } from '../../tokens'
 import type { ChartName, SeriesColor } from '../contract'
@@ -150,8 +151,9 @@ export function RangeNavigator<D, P extends string>(
   ]
   const fill = props.height === 'fill'
   const keys = Object.keys(spans) as P[]
+  // A preset's label from the field's `.labels()`, read at the provider's locale (it may be lazy).
   const labelOf = (key: string): string =>
-    handle.options?.find((o) => o.value === key)?.label ?? key
+    handleOptions(handle, locale).find((o) => o.value === key)?.label ?? key
   const strip = (
     <CartesianPlot<D>
       label={props.label}

@@ -18,7 +18,9 @@ import {
   createRouter,
   useRouterState,
 } from '@tanstack/react-router'
+import { readLabel } from '../../core/label'
 import { navAnchor } from './anchor'
+import { navAt } from './read-labels'
 import { resolveActive } from './resolve-active'
 import { defineNav } from '../../../tests/support/router-nav'
 import type { AnyNavConfig, AnyNavItem } from './types'
@@ -55,7 +57,7 @@ function useActive(nav: AnyNavConfig) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const href = useRouterState({ select: (s) => s.location.href })
   // oxlint-disable-next-line react-hooks/exhaustive-deps -- `href` is the change signal an `activeWhen` may read
-  return useMemo(() => resolveActive(nav, pathname), [nav, pathname, href])
+  return useMemo(() => resolveActive(navAt(nav, 'en'), pathname), [nav, pathname, href])
 }
 
 function Harness({ nav, count, search }: { nav: AnyNavConfig; count: number; search?: boolean }) {
@@ -71,7 +73,7 @@ function Harness({ nav, count, search }: { nav: AnyNavConfig; count: number; sea
             data-ancestor={ancestorIds.has(it.id) ? 'true' : undefined}
             aria-current={it.id === activeId ? 'page' : undefined}
           >
-            {it.label}
+            {readLabel(it.label)}
             {it.id === 'dashboard' && count}
             {search ? '!' : ''}
           </Anchor>

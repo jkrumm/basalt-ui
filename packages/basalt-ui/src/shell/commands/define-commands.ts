@@ -4,6 +4,7 @@
  * set and binds its chords through `bindings.ts`; `toMenuTemplate` reads the same set for the host menu.
  */
 import type { Action } from '../../core/action'
+import type { LazyLabel } from '../../core/label'
 import { canStepRecord, stepRecord } from '../../core/record-steps'
 import { chordId, parseChord, parseChordSequence, sequenceId } from '../../core/chord'
 import type { Chord, ReservedChord } from '../../core/chord'
@@ -21,10 +22,10 @@ export type Command = Omit<Extract<Action, { run: unknown }>, 'id' | 'href' | 'l
    * and the palette lists it only there. Without it the command is global.
    */
   area?: string
-  /** The palette section it sits under. */
-  group?: string
-  /** Words the palette also matches besides the label. */
-  keywords?: readonly string[]
+  /** The palette section it sits under. A function of the locale is read with the provider's. */
+  group?: LazyLabel
+  /** Words the palette also matches besides the label, each read like the label. */
+  keywords?: readonly LazyLabel[]
   /** `false` keeps the command out of the palette; the chord still works. Default `true`. */
   listed?: boolean
 }

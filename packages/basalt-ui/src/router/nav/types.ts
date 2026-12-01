@@ -12,6 +12,7 @@
  * have a hole exactly where metadata typos live.
  */
 import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
+import type { LazyLabel } from '../../core/label'
 import type { IconComponent } from '../../core/ports'
 
 // ── route static data ────────────────────────────────────────────────────────────────────────────
@@ -23,8 +24,11 @@ declare module '@tanstack/react-router' {
    * augmenting this same interface.
    */
   interface StaticDataRouteOption {
-    /** The route's name: its breadcrumb ancestor, and the document title when no nav item or `PageBar` names the page. */
-    title?: string
+    /**
+     * The route's name: its breadcrumb ancestor, and the document title when no nav item or `PageBar`
+     * names the page. A function of the locale is read with the provider's locale.
+     */
+    title?: LazyLabel
   }
 }
 
@@ -33,7 +37,7 @@ declare module '@tanstack/react-router' {
 /** A section's phone bar slot. `mobile: false` on the section takes it off the section bar; the rail behind More still draws it. */
 export type NavSectionMobile = {
   /** Slot label override; falls back to the section `label`. */
-  label?: string
+  label?: LazyLabel
   /** Slot icon override; falls back to the section `icon`. */
   icon?: IconComponent
   /** Removed with the tab bar. Typed so it stays an error beside a `label` or an `icon`. */
@@ -42,9 +46,10 @@ export type NavSectionMobile = {
 
 export type NavItemMeta = {
   id: string
-  label: string
+  /** The item's name: a string, or a function of the locale the shell calls with the provider's locale. */
+  label: LazyLabel
   /** The collapsed rail's glyph letters. Falls back to `label`. */
-  short?: string
+  short?: LazyLabel
   icon?: IconComponent
   disabled?: boolean
   /** `false` takes the item off the section bar and its tray (its children stay); the rail behind More still draws it. */
@@ -57,7 +62,7 @@ export type NavItemMeta = {
 
 export type NavSectionMeta = {
   id: string
-  label: string
+  label: LazyLabel
   icon?: IconComponent
   collapsible?: boolean
   defaultCollapsed?: boolean
@@ -77,11 +82,32 @@ export type AnyNavItem = NavItemMeta & {
   sections?: ReadonlyArray<AnyNavColumnSection>
 }
 /** One titled group of a section column. */
-export type AnyNavColumnSection = { id: string; label: string; items: ReadonlyArray<AnyNavItem> }
+export type AnyNavColumnSection = { id: string; label: LazyLabel; items: ReadonlyArray<AnyNavItem> }
 export type AnyNavSection = NavSectionMeta & { items: ReadonlyArray<AnyNavItem> }
 export type AnyNavConfig = {
   sections: ReadonlyArray<AnyNavSection>
   pinned?: ReadonlyArray<AnyNavItem>
+}
+
+/**
+ * A nav with every label read at one locale (`navAt`): what the shell, the resolver and the palette
+ * read. Plain-string items are the declared objects themselves.
+ */
+export type ReadNavItem = Omit<AnyNavItem, 'label' | 'short' | 'children' | 'sections'> & {
+  label: string
+  short?: string
+  children?: ReadonlyArray<ReadNavItem>
+  sections?: ReadonlyArray<ReadNavColumnSection>
+}
+export type ReadNavColumnSection = { id: string; label: string; items: ReadonlyArray<ReadNavItem> }
+export type ReadNavSection = Omit<NavSectionMeta, 'label' | 'mobile'> & {
+  label: string
+  mobile?: false | (Omit<NavSectionMobile, 'label'> & { label?: string })
+  items: ReadonlyArray<ReadNavItem>
+}
+export type ReadNavConfig = {
+  sections: ReadonlyArray<ReadNavSection>
+  pinned?: ReadonlyArray<ReadNavItem>
 }
 
 /**

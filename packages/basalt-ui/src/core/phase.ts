@@ -236,6 +236,8 @@ export type FrameTabs = {
     readonly label: string
     readonly count?: number | undefined
   }[]
+  /** An option's label at a locale, from a field handle whose `.labels()` may be lazy: the row reads it with the provider's. */
+  readonly labelAt?: ((value: string, locale: string) => string) | undefined
   useValue(): readonly [string, (value: string) => void]
 }
 
@@ -256,6 +258,8 @@ export type FrameTiles = {
     readonly count: number | undefined
     readonly note?: string | undefined
   }[]
+  /** An option's label at a locale, from a field handle whose `.labels()` may be lazy: the row reads it with the provider's. */
+  readonly labelAt?: ((value: string, locale: string) => string) | undefined
   useValue(): readonly [readonly string[], (value: string) => void]
 }
 

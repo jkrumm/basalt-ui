@@ -17,6 +17,7 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { useFormat } from '../core/format'
 import type { CalendarDate, Format } from '../core/format'
+import { handleOptions } from '../core/label'
 import { useMessages } from '../core/messages/use-messages'
 import { controls } from '../core/messages/controls'
 import type { ControlHandle } from '../core/ports'
@@ -58,7 +59,8 @@ type Bounds = { min?: number; max?: number; step?: number; int?: boolean }
  * count joins its label as the locale writes it.
  */
 function optionsOf<T>(spec: FilterSpec<T>, format: Format): readonly Option[] {
-  const own = (spec.options ?? spec.handle.options ?? []) as readonly Option[]
+  // A field handle's labels are read at the provider's locale (`format.locale`): lazy ones follow a switch.
+  const own = (spec.options ?? handleOptions(spec.handle, format.locale)) as readonly Option[]
   const counts = new Map<unknown, number>((spec.facets ?? []).map((f) => [f.value, f.count]))
   if (counts.size === 0) return own
   return own.map((o) => {

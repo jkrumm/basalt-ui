@@ -13,6 +13,7 @@ import type { CSSProperties, KeyboardEvent, ReactElement, ReactNode } from 'reac
 import { DeltaBadge } from '../ui/badge'
 import { cn } from './cn'
 import { useFormat } from './format'
+import { useLocale } from './use-locale'
 import { formatValue } from './frame-figure'
 import { Facts } from './frame-head'
 import { cards } from './messages/cards'
@@ -309,6 +310,18 @@ export function FrameStripRow({
 
 // ── Tabs ────────────────────────────────────────────────────────────────────────────────────────
 
+/** A field handle's lazy-aware option label, when the spec draws the handle's options. */
+function labelAtOf(spec: {
+  options?: unknown
+  handle: unknown
+}): ((value: string, locale: string) => string) | undefined {
+  if (spec.options !== undefined) return undefined
+  const handle = spec.handle as { label?: unknown }
+  if (typeof handle.label !== 'function') return undefined
+  const label = handle.label as (value: string, locale: string) => string
+  return (value, locale) => label.call(handle, value, locale)
+}
+
 /** The options a spec offers: its own `options`, else the handle's. */
 const optionsOf = <T,>(spec: FilterSpec<T>): readonly { value: T; label: string }[] =>
   spec.options ?? spec.handle.options ?? []
@@ -342,6 +355,7 @@ export function frameTabs<T extends string>(spec: FilterSpec<T>): FrameTabs {
   return {
     kind: 'frame-tabs',
     label: spec.label,
+    labelAt: labelAtOf(spec),
     options: optionsOf(spec).map((option) => ({
       value: option.value,
       label: option.label,
@@ -399,6 +413,7 @@ export function frameTiles(
   return {
     kind: 'frame-tiles',
     label: spec.label,
+    labelAt: labelAtOf(spec),
     options: options.map((option) => ({
       value: option.value,
       label: option.label,
@@ -441,6 +456,7 @@ export function FrameTabsRow({
   controls?: string | undefined
 }): ReactElement {
   const [value, set] = tabs.useValue()
+  const locale = useLocale()
   const list = useRef<HTMLDivElement>(null)
   const id = useId()
   const move = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -501,7 +517,7 @@ export function FrameTabsRow({
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
-            {option.label}
+            {tabs.labelAt === undefined ? option.label : tabs.labelAt(option.value, locale)}
             {option.count !== undefined && phase !== 'error' && phase !== 'empty' && (
               <span
                 data-slot="tab-count"

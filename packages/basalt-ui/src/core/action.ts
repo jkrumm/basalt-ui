@@ -1,9 +1,11 @@
+import type { LazyLabel } from './label'
 import type { IconComponent, LinkHref } from './ports'
 
 type ActionBase<R> = {
   /** Stable within its list: the menu key and, under its source, the palette row. */
   id: string
-  label: string
+  /** Its name in a menu, the bulk bar and the palette; a function of the locale is read with the provider's. */
+  label: LazyLabel
   icon?: IconComponent | undefined
   /**
    * `Mod+Shift+A`, or a sequence (`g a`): the grammar of `defineCommands`. Bound where a part hands

@@ -663,6 +663,48 @@ export const nestedColumn = defineNav({
   ],
 })
 
+// ── 24. lazy labels: every label a nav takes may be a function of the locale ────────────────────────
+// `label`, `short`, a section's `label` and `mobile.label`, a column group's `label` and a route's
+// `staticData.title`. The literal precision of ids and links holds beside them.
+
+const lazy = (word: string) => (locale: string) => `${word}:${locale}`
+
+export const lazyNav = defineNav({
+  sections: [
+    {
+      id: 'lazy',
+      label: lazy('Main'),
+      mobile: { label: lazy('Bench') },
+      items: [
+        { id: 'lazy-home', label: lazy('Home'), short: lazy('H'), link: linkOptions({ to: '/' }) },
+        {
+          id: 'lazy-gal',
+          label: lazy('Gallery'),
+          link: linkOptions({ to: '/gallery' }),
+          sections: [
+            {
+              id: 'lazy-group',
+              label: lazy('Library'),
+              items: [
+                { id: 'lazy-cards', label: lazy('Cards'), link: linkOptions({ to: '/cards' }) },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+})
+export const lazyHomeTo: '/' = lazyNav.sections[0].items[0].link.to
+export const lazyIds: NavItemId<typeof lazyNav> = 'lazy-cards'
+export const lazyTitle = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/lazy-title',
+  staticData: { title: lazy('Title') },
+})
+// @ts-expect-error a label is text or a function of the locale that returns text, never a number
+export const numberLabel = defineNav({ sections: [{ id: 'n', label: 1, items: [] }] })
+
 describe('nav type guard (runtime half)', () => {
   test('the guarded definition is a plain, pure object', () => {
     expect(NAV.sections.map((s) => s.id)).toEqual(['main', 'lab'])

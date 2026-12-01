@@ -16,7 +16,7 @@ import { BRAND, brandedValidator, extendValidator } from './brand'
 import type { ControlsValidator, Scope } from './brand'
 import { rangeCodec, writableRange } from './codec'
 import type { Codec, Raw, RangeValue } from './codec'
-import { optionsOf } from './field'
+import { labelOf, optionsOf } from './field'
 import type { FieldOption, FieldSpec } from './field'
 import type { LinkWrite, LooseRouter, UnionToIntersection } from './define'
 import { resolveWidget } from './precedence'
@@ -84,6 +84,8 @@ export type WidgetHandle<V, K extends WidgetKind = WidgetKind, S = Raw> = Omit<
   readonly scope: 'widget'
   readonly kind: K
   readonly options: readonly FieldOption<Member<V>>[]
+  /** An option's label at `locale` (default `DEFAULT_LOCALE`), from the field's `.labels()`. */
+  readonly label?: (value: Member<V>, locale?: string) => string
   readonly widget: string
   readonly field: string
   readonly codec: Codec<V>
@@ -162,6 +164,8 @@ type RuntimeSource = WidgetSource & {
   readonly url?: boolean
   readonly codec: Codec<unknown>
   readonly options?: readonly FieldOption<unknown>[]
+  /** A field handle's option label at a locale (its `.labels()` may be lazy). */
+  readonly label?: (value: unknown, locale?: string) => string
   readonly fallback: unknown
 }
 
@@ -225,6 +229,7 @@ function runtimeSource(declared: WidgetField, key: string): RuntimeSource | unde
     url: true,
     codec: own.codec,
     options: optionsOf(own),
+    label: (value, locale) => labelOf(own, value, locale),
     fallback: own.fallback,
   }
 }
@@ -309,6 +314,8 @@ function widgetHandle(binding: Binding, io: StoreIo): WidgetHandle<unknown> {
     key,
     kind: source.kind,
     options: (source.options ?? []) as WidgetHandle<unknown>['options'],
+    // The source's labels, so a control reads a lazy `.labels()` entry at the provider's locale.
+    ...(source.label !== undefined && { label: source.label }),
     widget,
     field,
     codec,

@@ -18,7 +18,10 @@ const anchors = new WeakMap<object, NavAnchor>()
 
 /** The anchor reads only the item's `link`, so any read shape that carries it is accepted. */
 export function navAnchor(item: { readonly link?: AnyNavLink }): NavAnchor {
-  const cached = anchors.get(item)
+  // Keyed on the link object: an item whose labels are read per locale is a copy that shares it,
+  // so a language switch keeps the anchor (and the focus on it).
+  const key = item.link ?? item
+  const cached = anchors.get(key)
   if (cached) return cached
   // `exact: true` makes the resolver the only authority on active: a `Link` spreads its own
   // `aria-current` LAST and cannot be overridden from outside, so a prefix-matching parent would
@@ -29,6 +32,6 @@ export function navAnchor(item: { readonly link?: AnyNavLink }): NavAnchor {
       activeOptions: { exact: true, includeSearch: true },
       ...props,
     })
-  anchors.set(item, Anchor)
+  anchors.set(key, Anchor)
   return Anchor
 }

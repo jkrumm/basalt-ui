@@ -136,13 +136,21 @@ export const rows: readonly RowDef[] = [
     // 257500 -> 257600 (Issue 3904): 257556 B measured; `Segmented` draws its track around a scroll box that is as
     // tall as the options' coarse hit target.
     // 257600 -> 257700 (Issue 3950): 257614 B measured; the tag overflow chip prints its count through useFormat.
-    ceiling: 257700,
+    // 257700 -> 258400 (Issue 3978): 258339 B measured; a column's lazy header, info and boolean labels are read at the provider's locale (`specAt`).
+    ceiling: 258400,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 257700,
+      to: 258400,
+      consumer:
+        "plan row reach-i18n-labels (Issue 3978, the owner's note of 2026-11-30 that his apps run in English, German, Spanish and Chinese): a label an app writes may be a function of the locale, read with the provider's",
+      repo: 'basalt-ui',
+    },
     {
       from: 257600,
       to: 257700,

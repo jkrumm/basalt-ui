@@ -56,7 +56,7 @@ import type { ArrangedColumn } from './core/arrange'
 import { useRowKeyboard } from './core/keyboard'
 import type { RowKeyboard } from './core/keyboard'
 import { engineColumn } from './core/kinds-engine'
-import { KIND_DEFAULTS, isDaySpec, shownText, specOf } from './core/kinds-spec'
+import { KIND_DEFAULTS, isDaySpec, shownText, specAt, specOf } from './core/kinds-spec'
 import type { KindSpec } from './core/kinds-spec'
 import {
   clampWidth,
@@ -545,7 +545,9 @@ export function useDataTable<
     return () => clearInterval(id)
   }, [options.now])
   const now = options.now ?? minute * MINUTE
-  const specs = columns.map((column: KindColumn<T>) => specOf(column))
+  // A lazy header word is read at the provider's locale here, so every part below sees plain text.
+  const locale = useIntl().locale
+  const specs = columns.map((column: KindColumn<T>) => specAt(specOf(column), locale))
   const rowActions = specs.find((spec) => spec.kind === 'actions')?.actions
   const known = new Set(specs.map((spec) => spec.id))
 

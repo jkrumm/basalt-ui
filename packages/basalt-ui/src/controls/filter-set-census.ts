@@ -3,15 +3,26 @@
  * their defaults. It reads the handles, never the DOM, so the count is the same whichever surface
  * (pill row, fold panel, phone sheet) is mounted, hidden or clipped.
  */
+import { handleOptions } from '../core/label'
 import { clearTogether } from '../core/write-batch'
 import type { FilterSpec } from './contract'
 
 // oxlint-disable-next-line typescript/no-explicit-any -- the concept's `FilterSpec<any>[]`: handles of different `T` share one list
 export type AnySpec = FilterSpec<any>
 
-/** The catalogue a spec offers: its own `options`, else the handle's. */
-export function catalogueOf(spec: AnySpec): readonly { value: unknown; label: string }[] {
-  return (spec.options ?? spec.handle.options ?? []) as readonly { value: unknown; label: string }[]
+/**
+ * The catalogue a spec offers: its own `options`, else the handle's, labelled at `locale` (default
+ * `DEFAULT_LOCALE`; a menu that draws the labels passes the provider's).
+ */
+export function catalogueOf(
+  spec: AnySpec,
+  locale?: string,
+): readonly { value: unknown; label: string }[] {
+  if (spec.options !== undefined)
+    return spec.options as readonly { value: unknown; label: string }[]
+  return locale === undefined
+    ? ((spec.handle.options ?? []) as readonly { value: unknown; label: string }[])
+    : handleOptions(spec.handle as AnySpec['handle'] & { label?: unknown }, locale)
 }
 
 /** A multi selection that holds no value or every catalogue value narrows nothing. */
@@ -61,8 +72,8 @@ export function isActive(spec: AnySpec, value: unknown): boolean {
  * archived option, a catalogue still loading). The input then shows what is applied instead of an
  * empty box.
  */
-export function withCurrentValue(spec: AnySpec, value: unknown): AnySpec {
-  const catalogue = catalogueOf(spec)
+export function withCurrentValue(spec: AnySpec, value: unknown, locale?: string): AnySpec {
+  const catalogue = catalogueOf(spec, locale)
   if (catalogue.length === 0) return spec
   const kind = spec.handle.kind
   let held: unknown[]

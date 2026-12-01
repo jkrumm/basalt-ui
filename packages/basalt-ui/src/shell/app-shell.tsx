@@ -9,6 +9,9 @@ import type { ShellDock } from '../page/page'
 import { DOCK_WIDTH } from '../page/core/docking'
 import { PanelSteps } from '../page/record-panel'
 import { useSizeClass } from '../page/use-size-class'
+import { readLabel } from '../core/label'
+import { useLocale } from '../core/use-locale'
+import { navAt } from '../router/nav/read-labels'
 import { registerNav } from '../router/nav/registry'
 import {
   decodePath,
@@ -86,10 +89,17 @@ function parseRoutes(key: string): CrumbRoute[] {
   })
 }
 
-/** A route's `staticData.title` (typed by `router/nav/types.ts`); an untyped caller's non-string is no title. */
-function titleOf(staticData: StaticDataRouteOption | undefined): string | undefined {
+/**
+ * A route's `staticData.title` (typed by `router/nav/types.ts`) read at the locale; an untyped
+ * caller's other value is no title.
+ */
+function titleOf(
+  staticData: StaticDataRouteOption | undefined,
+  locale: string,
+): string | undefined {
   const title: unknown = staticData?.title
-  return typeof title === 'string' ? title : undefined
+  if (typeof title !== 'string' && typeof title !== 'function') return undefined
+  return readLabel(title as string | ((locale: string) => string), locale)
 }
 
 const NO_BLOCKS: NonNullable<AppShellProps['blocks']> = []
@@ -203,8 +213,12 @@ export function AppShell<N extends DefinedNav>({
 }: AppShellProps<N>): ReactElement {
   const top = layout === 'top'
   const router = useRouter()
+  // Every label read at the provider's locale: a lazy label follows a language switch, and the
+  // locale is an input here, so the React Compiler re-reads it. Cached per nav and locale.
+  const locale = useLocale()
+  const readNav = navAt(nav, locale)
   // Registration is idempotent and runs in render so the server render has it too.
-  registerNav(router, nav)
+  registerNav(router, readNav)
 
   // The page on screen: the resolved location, so a slow loader keeps the rail, the breadcrumb and
   // the title on the page the reader still sees until the next one arrives. `location` leads
@@ -222,7 +236,7 @@ export function AppShell<N extends DefinedNav>({
       s.matches
         .slice(1)
         .flatMap((m) => {
-          const title = titleOf(m.staticData)
+          const title = titleOf(m.staticData, locale)
           return title === undefined ? [] : [`${m.pathname}${ROUTE_SEP}${title}`]
         })
         .join(MATCH_SEP),
@@ -231,13 +245,13 @@ export function AppShell<N extends DefinedNav>({
   const runtime = useMemo(
     () =>
       createNavRuntime({
-        nav,
-        resolve: (path) => resolveActive(nav, path),
+        nav: readNav,
+        resolve: (path) => resolveActive(readNav, path),
         pathname,
       }),
     // The runtime is built once per declaration; later pathnames reach it through `setPathname`.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [nav],
+    [readNav],
   )
   useIsomorphicLayoutEffect(() => runtime.setPathname(pathname), [runtime, pathname])
   const active = useSyncExternalStore(runtime.subscribe, runtime.getState, runtime.getState)
@@ -251,7 +265,7 @@ export function AppShell<N extends DefinedNav>({
   const titleClaim = useClaim(shellHost.regions.title)
   const asideNode = useClaim(shellHost.regions.aside)
 
-  const entries = useMemo(() => flattenNavEntries(nav), [nav])
+  const entries = useMemo(() => flattenNavEntries(readNav), [readNav])
   const activeLabel = entries.find((e) => e.item.id === active.activeId)?.item.label
   // A path no route matched (or a loader's `notFound()`) renders no page, so no page names it: it
   // is "Not found", not the nearest nav item.
@@ -270,7 +284,7 @@ export function AppShell<N extends DefinedNav>({
   // closed one is no region.
   const regionClaim = claim?.sheet?.open === false ? undefined : claim
   // An item on the active path with `sections` opens the column; it takes its width off the room too.
-  const columnOpen = columnItem(nav, active) !== undefined
+  const columnOpen = columnItem(readNav, active) !== undefined
   const navPx =
     (top ? 0 : railPx(sizeClass, rail.state, railWidth.width)) +
     (columnOpen && sizeClass !== 'compact' ? COLUMN_PX : 0)

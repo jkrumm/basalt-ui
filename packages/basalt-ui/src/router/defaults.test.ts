@@ -7,21 +7,25 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { routeTransitionTypes, routerDefaults } from './defaults'
+import { navAt } from './nav/read-labels'
 import { registerNav } from './nav/registry'
 import { defineNav } from '../../tests/support/router-nav'
 
-const NAV = defineNav({
-  sections: [
-    {
-      id: 's',
-      label: 'S',
-      items: [
-        { id: 'one', label: 'One', link: { to: '/one' } },
-        { id: 'two', label: 'Two', link: { to: '/two' } },
-      ],
-    },
-  ],
-})
+const NAV = navAt(
+  defineNav({
+    sections: [
+      {
+        id: 's',
+        label: 'S',
+        items: [
+          { id: 'one', label: 'One', link: { to: '/one' } },
+          { id: 'two', label: 'Two', link: { to: '/two' } },
+        ],
+      },
+    ],
+  }),
+  'en',
+)
 
 const change = (from: string | undefined, to: string, pathChanged = true) => ({
   fromLocation: from === undefined ? undefined : { pathname: from },

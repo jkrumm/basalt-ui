@@ -136,7 +136,8 @@ export const rows: readonly RowDef[] = [
     // 181200 -> 183200 (Issue 3649): 183077 B measured; a tab's and a card's own menu.
     // 183200 -> 183700 (Issue 3755): 183502 B measured; CardBand draws the one InfoHint, which also opens on hover and focus.
     // 183700 -> 184700 (Issue 3745): 184650 B measured; the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts.
-    ceiling: 184700,
+    // 184700 -> 184800 (Issue 3978): 184715 B measured; the menus and tabs read a lazy label at the provider's locale.
+    ceiling: 184800,
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -454,6 +455,13 @@ export const raises: Raises = {
     },
   ],
   'ui-page-25': [
+    {
+      from: 184700,
+      to: 184800,
+      consumer:
+        "plan row reach-i18n-labels (Issue 3978, the owner's note of 2026-11-30 that his apps run in English, German, Spanish and Chinese): a label an app writes may be a function of the locale, read with the provider's",
+      repo: 'basalt-ui',
+    },
     {
       from: 183700,
       to: 184700,

@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test'
 import { decodePath, navItemPath, resolveActive } from './resolve-active'
-import type { AnyNavConfig, AnyNavItem } from './types'
+import type { ReadNavConfig, ReadNavItem } from './types'
 
-const item = (id: string, to: string, extra: Partial<AnyNavItem> = {}): AnyNavItem => ({
+const item = (id: string, to: string, extra: Partial<ReadNavItem> = {}): ReadNavItem => ({
   id,
   label: id,
   link: { to },
   ...extra,
 })
-const navOf = (...items: AnyNavItem[]): AnyNavConfig => ({
+const navOf = (...items: ReadNavItem[]): ReadNavConfig => ({
   sections: [{ id: 's', label: 'S', items }],
 })
-const scenario = (name: string): AnyNavItem => ({
+const scenario = (name: string): ReadNavItem => ({
   id: name,
   label: name,
   link: { to: '/scenarios/$name', params: { name } },
 })
-const activeOf = (nav: AnyNavConfig, pathname: string) => resolveActive(nav, pathname).activeId
+const activeOf = (nav: ReadNavConfig, pathname: string) => resolveActive(nav, pathname).activeId
 
 describe('resolveActive examples', () => {
   test("'/' matches only '/'", () => {
@@ -81,7 +81,7 @@ describe('resolveActive examples', () => {
   })
 
   test('children and pinned items resolve; ancestors are the path above the winner', () => {
-    const nav: AnyNavConfig = {
+    const nav: ReadNavConfig = {
       sections: [
         {
           id: 's',
@@ -137,7 +137,7 @@ function genTemplate(rng: Rng, allowSplat: boolean): string {
 function genTree(rng: Rng, allowSplat: boolean, allowActiveWhen: boolean) {
   let counter = 0
   const parentOf = new Map<string, string | undefined>()
-  const genItem = (depth: number, parent: string | undefined): AnyNavItem => {
+  const genItem = (depth: number, parent: string | undefined): ReadNavItem => {
     const id = `i${counter++}`
     parentOf.set(id, parent)
     const children =
@@ -154,9 +154,9 @@ function genTree(rng: Rng, allowSplat: boolean, allowActiveWhen: boolean) {
       ...(children && { children }),
     }
   }
-  const genItems = (): AnyNavItem[] =>
+  const genItems = (): ReadNavItem[] =>
     Array.from({ length: 1 + Math.floor(rng() * 4) }, () => genItem(0, undefined))
-  const nav: AnyNavConfig = {
+  const nav: ReadNavConfig = {
     sections: Array.from({ length: 1 + Math.floor(rng() * 3) }, (_, i) => ({
       id: `sec${i}`,
       label: `Sec ${i}`,
@@ -172,14 +172,14 @@ const genPath = (rng: Rng): string => {
   return `/${Array.from({ length: n }, () => pick(rng, PATH_SEGS)).join('/')}`
 }
 
-function* walkItems(items: ReadonlyArray<AnyNavItem>): Generator<AnyNavItem> {
+function* walkItems(items: ReadonlyArray<ReadNavItem>): Generator<ReadNavItem> {
   for (const it of items) {
     yield it
     if (it.children) yield* walkItems(it.children)
   }
 }
 
-function* allItems(nav: AnyNavConfig): Generator<AnyNavItem> {
+function* allItems(nav: ReadNavConfig): Generator<ReadNavItem> {
   for (const s of nav.sections) yield* walkItems(s.items)
   if (nav.pinned) yield* walkItems(nav.pinned)
 }

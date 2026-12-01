@@ -18,6 +18,7 @@ import { currentArea } from './area'
 import type { Action } from '../../core/action'
 import { isApplePlatform } from '../../core/chord'
 import { ChordKeys } from '../../core/chord-keys'
+import { LabelText } from '../../core/label-text'
 import { useChordBindings, usePaletteKeys } from './bindings'
 import { SHELL_PALETTE } from './define-commands'
 import type { CommandSet } from './define-commands'
@@ -332,7 +333,7 @@ function ResultTrailing({
             onAction(action)
           }}
         >
-          {action.label}
+          <LabelText label={action.label} />
         </Button>
       ))}
     </>
