@@ -26,7 +26,8 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { extname, join, relative } from 'node:path'
 import ts from 'typescript'
 
-export const MAX_RECIPE_LINES = 60
+// 61: a recipe formats through useFormat (basalt/format-home), one import and one hook line.
+export const MAX_RECIPE_LINES = 61
 export const MAX_PROSE_LINES = 15
 // 38: reach-series added six chart recipes (band, custom series, paint), each a recipe instead of a prop.
 // 39: window-key, the `windowKey` export turned into the code an app copies (no consumer imported it).

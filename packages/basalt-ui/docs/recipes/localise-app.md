@@ -12,7 +12,9 @@ Put the language in the path with the router's `rewrite` option below, never an 
 A message is one whole sentence: never join fragments, and write a count as an ICU plural (`plural(n, { one: '# run', other: '# runs' })`).
 Load one catalogue per language and feature (Lingui `catalogs` with `{name}`), each a lazy import split with the route that uses it.
 Keep one glossary file per app (each term, what it means, its word per language) that translators and agents read first, and check a translation by translating it back.
-Keep the app translatable with oxlint's `react/jsx-no-literals` and Lingui's `lingui/no-unlocalized-strings` (`eslint-plugin-lingui` under oxlint's `jsPlugins`).
+Declare the languages (`basalt-ui init --locales en,de`, or the manifest's `locales`, then `sync`): lint then refuses literal text (`react/jsx-no-literals`, `basalt/label-literal`). Lingui's `lingui/no-unlocalized-strings` (`eslint-plugin-lingui` under oxlint's `jsPlugins`) also reads strings outside both. A brand, a unit or a code sample is a constant imported from one untranslated module, or a waiver that says why (a line of `.basalt/record.txt`).
+Compile strictly inside the gate (`"check": "lingui compile --strict && …"`): `basalt-ui doctor` fails on an empty or missing message, a `check` without that compile and a `BasaltProvider` whose `locale` is absent or a literal.
+Doctor reads `src/locales/{locale}.po`; another layout, one catalogue per feature included, is the manifest's `catalogs`: path patterns (`.po` or `.json`) with `{locale}` and `*`.
 An app's own control names an option with `handle.label(value, useFormat().locale)`; a native menu passes `locale` to `toMenuTemplate`.
 
 ```ts

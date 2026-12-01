@@ -23,6 +23,7 @@ A content page is static HTML from `basalt-ui/static`, and JavaScript is an isla
 
 - Every visible word and accessible name is a prop the page passes from the site's own words; a part never brings its copy, and the MDX parts take theirs through `siteMdxComponents(labels)`. [type:SiteMdxLabels] [type:SiteHeaderProps]
 - Key layout on the container (`@narrow:`, `@regular:`, `@wide:`), never on a viewport prefix such as `md:`. [lint:viewport-keyed]
+- A figure or date goes through `createFormat({ locale })`; never `Intl`, `toFixed` or `toLocaleString`. [lint:format-home]
 - Write logical properties (`ms-*`, `pe-*`, `start-*`), never physical ones (`ml-*`, `right-*`), so a page with `dir="rtl"` mirrors. [lint:logical-properties]
 
 not guarded:

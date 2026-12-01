@@ -40,7 +40,7 @@ export const SHIPPED_RULES: readonly string[] = [
 export const SITE_RULES: readonly string[] = ['basalt-site']
 
 /** The five rule files together, never more (every session loads them: concept section 6). */
-export const RULES_TOTAL_BUDGET = 232 // + basalt-ui.md's `paths:` scope (rc-agents)
+export const RULES_TOTAL_BUDGET = 233 // + basalt-ui.md's `paths:` scope (rc-agents), + the figures and words rules less the line they replace (Issue 3946)
 
 /**
  * A `site` install's whole layer: the tokens and site rules, the site skill and the site block
@@ -52,7 +52,7 @@ export const SITE_LAYER_FILES: readonly string[] = [
   'agent/skills/basalt-site/SKILL.md',
   'agent/templates/AGENTS-block.site.md.tpl',
 ]
-export const SITE_LAYER_TOTAL_BUDGET = 150 // tokens 44, site rule 34, skill 43, block 25
+export const SITE_LAYER_TOTAL_BUDGET = 150 // tokens 44, site rule 35, skill 43, block 25
 
 // ──────────────────────────────────────────────────────────────────────────────
 // check-coverage — 7-assertion coverage gate
@@ -66,16 +66,16 @@ export const SITE_LAYER_TOTAL_BUDGET = 150 // tokens 44, site rule 34, skill 43,
  */
 export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/rules/basalt-tokens.md': 45,
-  'agent/rules/basalt-ui.md': 43, // + its `paths:` scope (rc-agents)
+  'agent/rules/basalt-ui.md': 45, // + its `paths:` scope (rc-agents), + format-home and label-literal (Issue 3946)
   'agent/rules/basalt-page.md': 60,
   'agent/rules/basalt-state.md': 45,
-  'agent/rules/basalt-charts.md': 40,
+  'agent/rules/basalt-charts.md': 39, // the raw `Intl` line is format-home's now (Issue 3946)
   'agent/skills/basalt-app/SKILL.md': 85, // + the docs and parts row
   'agent/skills/basalt-design/SKILL.md': 50, // + which surface; a map of short lines; AGENT_BYTE_BUDGETS is the bar that binds
   'agent/skills/basalt-charts/SKILL.md': 25,
   'agent/templates/AGENTS-block.md.tpl': 34, // the form table left (reach-guidance); imports nothing; names every skill and, through {{RULES}}, every rule with its paths
   'agent/templates/AGENTS-block.tokens.md.tpl': 15, // the tokens-profile variant
-  'agent/rules/basalt-site.md': 34,
+  'agent/rules/basalt-site.md': 35, // + format-home (Issue 3946)
   'agent/skills/basalt-site/SKILL.md': 43,
   'agent/templates/AGENTS-block.site.md.tpl': 27, // the site-profile variant: names the site set only, rules through {{RULES}}
   // Outside the layer total: a subagent loads only when invoked, not into every session.
@@ -106,7 +106,7 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
 export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/live.md': 9_079, // + the binding on the provider
   'agent/skills/basalt-app/references/migrate.md': 13_990, // reach-guidance wording; + the order for a 2.x install (Issue 3756)
-  'agent/skills/basalt-app/references/setup.md': 7_740, // the setup playbook: one heading per doctor step, the 2.x leftovers included (Issue 3756), the `check` script step (Issue 3883)
+  'agent/skills/basalt-app/references/setup.md': 7_978, // the setup playbook: one heading per doctor step, the 2.x leftovers included (Issue 3756), the `check` script step (Issue 3883), the Translations step (Issue 3946)
   'agent/skills/basalt-app/references/performance.md': 4_271, // + the limits, each measured or stated (reach-guidance); + read every handle with useControl (Issue 3930)
   'agent/skills/basalt-app/references/recipes.md': 7_654, // + localise-app (reach-i18n-labels); + six wiring recipes (reach-guidance); + the six chart-series recipes (Issue 3615); + window-key, the removed export as a recipe
   'agent/skills/basalt-app/references/testing.md': 3_558, // + the two test lanes and the kit by name (reach-guidance)

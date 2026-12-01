@@ -382,27 +382,31 @@ react entry); `basalt-ui/charts` re-exports none, and tokens live in `basalt-ui/
 formatting in `useFormat` from `basalt-ui`.
 
 ```tsx
+import { useFormat } from 'basalt-ui'
 import { CartesianChart } from 'basalt-ui/charts'
 import tokens from './basalt.tokens'
 
-export const Sessions = () => (
-  <CartesianChart
-    label="Sessions"
-    data={rows}
-    x={{ value: (d) => d.date }}
-    series={[
-      {
-        mark: 'line',
-        key: 'sessions',
-        label: 'Sessions',
-        color: tokens.series.app.sessions,
-        y: (d) => d.sessions,
-      },
-    ]}
-    y={{ format: (v) => v.toFixed(0) }}
-    height={260}
-  />
-)
+export const Sessions = () => {
+  const f = useFormat()
+  return (
+    <CartesianChart
+      label="Sessions"
+      data={rows}
+      x={{ value: (d) => d.date }}
+      series={[
+        {
+          mark: 'line',
+          key: 'sessions',
+          label: 'Sessions',
+          color: tokens.series.app.sessions,
+          y: (d) => d.sessions,
+        },
+      ]}
+      y={{ format: (v) => f.number(v, { digits: 0 }) }}
+      height={260}
+    />
+  )
+}
 ```
 
 Shipped kinds are that same composition, pre-wired: `Lines` (n series, `area`, `thresholds`, zones,
