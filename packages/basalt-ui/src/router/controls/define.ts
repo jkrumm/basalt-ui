@@ -173,7 +173,7 @@ export type DefineControlsConfig<Id extends string, Scp extends Scope, F, W = {}
    */
   readonly retain?: readonly string[]
   /**
-   * Page stores only: cards bound to a scalar handle, or owning a scalar `field.*` spec. A widget
+   * Page stores only: cards bound to a URL handle, or owning a URL `field.*` spec. A widget
    * inherits the handle's value, writes only its own `w.<widget>.<field>` key.
    */
   readonly widgets?: W
@@ -403,7 +403,7 @@ type Entry = { name: string; spec: AnyFieldSpec; codec: Codec<unknown>; params: 
  * page store refuses a write from a route that does not run it, and a global mounted below the
  * root throws in development. `retain: [keys]` on a page store keeps those params across the
  * subtree of the layout route that mounts it; `widgets: { card: { field: handle } }` binds a card to a
- * scalar handle (a global or page field): it inherits the value and writes only its own
+ * URL handle (a global or page field): it inherits the value and writes only its own
  * `w.<card>.<field>` key (`store.widget`, `store.useOverrides()`; see `docs/widgets.md`).
  * The store reads whole: `useValues()` gives every URL field's value in one call, as its `useValue()` returns it
  * (a range as its `RangeValue`, so `toWindow(values.opened)` compiles), instead of one `useValue()` per field; `useActiveCount()` counts the fields that differ from their fallback (the `n` of
