@@ -1,3 +1,5 @@
+import type { Format } from '../../core/format'
+
 /**
  * The rail's own strings. `shell.*` message keys belong to the messages concept (v3-qa-i2); until
  * they land these English defaults stand in, and the swap is one import (same stance as
@@ -15,8 +17,8 @@ export const RAIL_TEXT = {
 } as const
 
 /** The accessible name of a row: its label, plus the count when it carries one. */
-export function rowName(label: string, count: number | undefined): string {
-  return count === undefined ? label : `${label}, ${count}`
+export function rowName(label: string, count: number | undefined, format: Format): string {
+  return count === undefined ? label : `${label}, ${format.number(count)}`
 }
 
 /** The first two graphemes of a name: the icon an icon-less item falls back to, so `Orders` and `Overview` differ. */

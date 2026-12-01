@@ -5,6 +5,7 @@
  * renders in place, both with More open.
  */
 import type { MouseEvent, ReactElement } from 'react'
+import { useFormat } from '../../../../core/format'
 import { CountBadge } from '../../../../ui/badge'
 import { Popover, PopoverContent, PopoverTrigger } from '../../../../ui/popover'
 import type { GlobalAction, ShellBox } from '../../../contract'
@@ -28,6 +29,7 @@ function Lead({ action }: { action: Exclude<GlobalAction, { kind: 'custom' }> })
 }
 
 function ActionRow({ action, close }: { action: GlobalAction; close: () => void }): ReactElement {
+  const format = useFormat()
   if (action.kind === 'custom') {
     return (
       // Clipped to one row, with the focus ring's room around it, as in the header.
@@ -58,7 +60,7 @@ function ActionRow({ action, close }: { action: GlobalAction; close: () => void 
   return (
     <Popover>
       <PopoverTrigger
-        aria-label={count > 0 ? `${action.label} (${count})` : action.label}
+        aria-label={count > 0 ? `${action.label} (${format.number(count)})` : action.label}
         className={ROW}
       >
         <Lead action={action} />

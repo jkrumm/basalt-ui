@@ -21,6 +21,7 @@
 import { useRef } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../../core/cn'
+import { useFormat } from '../../core/format'
 import type { ControlsSlot } from '../../core/ports'
 import { Button } from '../../ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover'
@@ -221,6 +222,7 @@ function BrandMark({ brand }: { brand: ShellBrand }): ReactElement {
 }
 
 function ActionBody({ action, box }: { action: GlobalAction; box: ShellBox }): ReactElement {
+  const format = useFormat()
   if (action.kind === 'custom') {
     return (
       // Clipped to one control row, with the focus ring's room around it: the padding widens the clip
@@ -243,6 +245,7 @@ function ActionBody({ action, box }: { action: GlobalAction; box: ShellBox }): R
     )
   }
   const count = action.badge ?? 0
+  const shown = format.number(count)
   return (
     <Popover>
       <PopoverTrigger
@@ -250,7 +253,7 @@ function ActionBody({ action, box }: { action: GlobalAction; box: ShellBox }): R
           <Button
             variant="ghost"
             shape="icon"
-            aria-label={count > 0 ? `${action.label} (${count})` : action.label}
+            aria-label={count > 0 ? `${action.label} (${shown})` : action.label}
           />
         }
       >
@@ -260,7 +263,7 @@ function ActionBody({ action, box }: { action: GlobalAction; box: ShellBox }): R
             aria-hidden="true"
             className="absolute end-0.5 top-0.5 min-w-4 rounded-full bg-warn px-1 text-center text-[10px]/4 font-medium text-primary-foreground"
           >
-            {count}
+            {shown}
           </span>
         )}
       </PopoverTrigger>

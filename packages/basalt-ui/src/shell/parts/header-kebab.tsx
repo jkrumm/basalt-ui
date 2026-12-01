@@ -9,6 +9,8 @@
 import { useState } from 'react'
 import type { ReactElement, RefObject } from 'react'
 import { useContextTrigger } from '../../core/context-trigger'
+import { useFormat } from '../../core/format'
+import type { Format } from '../../core/format'
 import { Button } from '../../ui/button'
 import { Menu, MenuContent, MenuItem, MenuSub, MenuTrigger } from '../../ui/menu'
 import type { GlobalAction, ShellBox, SizeClass } from '../contract'
@@ -30,13 +32,14 @@ export function kebabTiers(actions: readonly GlobalAction[]): {
 }
 
 /** Text for a yielded action: the label, with its count when a popover action carries one. */
-function actionLabel(action: GlobalAction): string {
+function actionLabel(action: GlobalAction, format: Format): string {
   if (action.kind !== 'popover') return action.label
   const count = action.badge ?? 0
-  return count > 0 ? `${action.label} (${count})` : action.label
+  return count > 0 ? `${action.label} (${format.number(count)})` : action.label
 }
 
 function KebabRow({ action, box }: { action: GlobalAction; box: ShellBox }): ReactElement {
+  const format = useFormat()
   if (action.kind === 'button') {
     const Icon = action.icon
     return (
@@ -47,7 +50,7 @@ function KebabRow({ action, box }: { action: GlobalAction; box: ShellBox }): Rea
     )
   }
   if (action.kind === 'popover') {
-    return <MenuSub label={actionLabel(action)}>{action.content(box)}</MenuSub>
+    return <MenuSub label={actionLabel(action, format)}>{action.content(box)}</MenuSub>
   }
   return (
     <div

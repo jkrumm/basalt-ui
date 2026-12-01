@@ -26,7 +26,8 @@ Badge({ tone, dot, icon: Icon, children, className, ...props }: BadgeProps): Rea
 
 ### `CountBadge`
 
-A number in a chip. Neutral unless `attention`. A dot is this badge positioned by `className`.
+A number in a chip, grouped in the provider's locale. Neutral unless `attention`. A dot is this
+badge positioned by `className`.
 
 ```ts
 CountBadge({ count, max, attention, className, ...props }: CountBadgeProps): ReactElement
