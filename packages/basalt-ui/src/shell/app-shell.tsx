@@ -33,7 +33,6 @@ import {
   RouteAnnouncer,
   SkipLink,
   composeTitle,
-  SHELL_TEXT,
   useDocumentTitle,
   useNavigationPending,
   useRouteAnnouncement,
@@ -66,6 +65,8 @@ import { ColumnMount, PhoneNavMount, RailMount } from './parts/mounts'
 import { TopNav, TopTools } from './parts/top-nav'
 import { columnItem } from './core/column'
 import { usePrintScheme } from './parts/print'
+import { useMessages } from '../core/messages/use-messages'
+import { shell } from '../core/messages/shell'
 
 /** The page's breadcrumb claim (a `PageCrumb` element) as data: its `title` and `parent`. */
 function readCrumbClaim(node: ReactNode | undefined): CrumbClaim | undefined {
@@ -211,6 +212,7 @@ export function AppShell<N extends DefinedNav>({
   columnFooter,
   children,
 }: AppShellProps<N>): ReactElement {
+  const t = useMessages(shell)
   const top = layout === 'top'
   const router = useRouter()
   // Every label read at the provider's locale: a lazy label follows a language switch, and the
@@ -269,7 +271,7 @@ export function AppShell<N extends DefinedNav>({
   const activeLabel = entries.find((e) => e.item.id === active.activeId)?.item.label
   // A path no route matched (or a loader's `notFound()`) renders no page, so no page names it: it
   // is "Not found", not the nearest nav item.
-  const fallbackLabel = missing ? SHELL_TEXT.notFound : activeLabel
+  const fallbackLabel = missing ? t('shell.notFound') : activeLabel
   const pageTitle = typeof titleClaim === 'string' ? titleClaim : fallbackLabel
   useDocumentTitle(composeTitle(pageTitle, brand.name))
   const announcement = useRouteAnnouncement(pathname)

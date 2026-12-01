@@ -6,6 +6,7 @@ import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { select } from '../core/messages/select'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { scopeClass, useControlScope, ControlScopeProvider } from '../core/control-scope'
 import { OptionListBody, VIRTUAL_THRESHOLD, useListRoot } from '../core/list/engine'
 import { CheckMark, OptionRowBody, groupLabelVariants } from '../core/list/option-row'
@@ -436,7 +437,7 @@ function SearchableSelect({
   placeholder: string | undefined
   empty: ReactNode
 }): ReactElement {
-  const t = useMessages(select)
+  const t = useMessages(select, common)
   const {
     list,
     highlight,
@@ -464,7 +465,7 @@ function SearchableSelect({
             'aria-labelledby': (label as { 'aria-labelledby': string })['aria-labelledby'],
           })}
       data-slot="select-search"
-      placeholder={t('select.search')}
+      placeholder={t('common.search')}
       className="mb-1 h-ctl w-full shrink-0 rounded-chip border border-input bg-field px-2 text-sm text-foreground focus-ring placeholder:text-faint"
     />
   )

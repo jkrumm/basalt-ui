@@ -30,8 +30,9 @@ const S2 = { sparkline: 40_699, bar: 42_344 } as const
  * 2026-11-29 (Issue 3614): the sparkline's comparison line, threshold and breach dots (+1.2 KB), the
  * mini bars' tones and tick and capsule forms (+1.3 KB), and the shared focus seam both take.
  * 2026-11-30 (Issue 3614): the seam is the focus store (Issue 3632), which both read from (+~0.4 KB).
+ * 2026-12-01 (Issue 3945): the marks' words come from the `mark` message area (+~0.45 KB).
  */
-const MEASURED = { sparkline: 11191, miniBars: 10370, both: 12618 }
+const MEASURED = { sparkline: 11584, miniBars: 10821, both: 13072 }
 const CEILING_KB = { sparkline: 11.5, miniBars: 11, both: 13 }
 
 async function gzOf(entry: string): Promise<number> {

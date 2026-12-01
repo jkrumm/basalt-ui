@@ -33,6 +33,7 @@ import { writeClipboard } from '../core/clipboard'
 import { cn } from '../core/cn'
 import { tree as treeMessages } from '../core/messages/tree'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import type { Translate } from '../core/messages/use-messages'
 import { useObjectMenu } from '../core/object-menu'
 import type { ObjectMenuGroups } from '../core/object-menu'
@@ -367,7 +368,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     compact = false,
     className,
   } = props
-  const t = useMessages(treeMessages)
+  const t = useMessages(treeMessages, common)
   const [pref, setPref] = usePrefs(prefs)
   const [loaded, setLoaded] = useState<ReadonlyMap<string, readonly T[]>>(() => new Map())
   const [loading, setLoading] = useState<ReadonlySet<string>>(() => new Set())
@@ -655,7 +656,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         if (edit?.rename === undefined || !one) return null
         return {
           id: 'tree:rename',
-          label: t('tree.rename'),
+          label: t('common.rename'),
           chord: 'F2',
           run: () => {
             const item = engine.getItemInstance(id)
@@ -667,7 +668,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         if (edit?.duplicate === undefined) return null
         return {
           id: 'tree:duplicate',
-          label: t('tree.duplicate'),
+          label: t('common.duplicate'),
           run: (tg) => edit.duplicate?.(tg.items),
         }
       case 'move':
@@ -684,7 +685,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         if (edit?.remove === undefined) return null
         return {
           id: 'tree:delete',
-          label: t('tree.delete'),
+          label: t('common.delete'),
           chord: 'Delete',
           destructive: true,
           run: (tg) => edit.remove?.(tg.items),
@@ -716,14 +717,14 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         if (prefs === undefined || !one) return null
         return {
           id: 'tree:favorite',
-          label: t(pref.favorites.includes(id) ? 'tree.unfavorite' : 'tree.favorite'),
+          label: t(pref.favorites.includes(id) ? 'common.removeFavorite' : 'common.addFavorite'),
           run: () => setPref((old) => ({ ...old, favorites: toggle(old.favorites, id) })),
         }
       case 'hide':
         if (prefs === undefined) return null
         return {
           id: 'tree:hide',
-          label: t(target.items.every((x) => hidden.has(x.id)) ? 'tree.unhide' : 'tree.hide'),
+          label: t(target.items.every((x) => hidden.has(x.id)) ? 'tree.unhide' : 'common.hide'),
           run: (tg) =>
             setPref((old) => {
               const ids = tg.items.map((x) => x.id)
@@ -837,11 +838,11 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
       {favorites.length > 0 && (
         <section
           data-tree="favorites"
-          aria-label={t('tree.favorites')}
+          aria-label={t('common.favorites')}
           className="flex flex-col pb-1"
         >
           <h3 className="m-0 px-2 py-1 text-xs font-medium text-muted-foreground">
-            {t('tree.favorites')}
+            {t('common.favorites')}
           </h3>
           <ul className="m-0 flex list-none flex-col p-0">
             {favorites.map((id) => {
@@ -979,7 +980,7 @@ function sortOf<T>(
 // ---- Rows -----------------------------------------------------------------------------------------
 
 type RowContext<T> = {
-  t: Translate<typeof treeMessages>
+  t: Translate<typeof treeMessages & typeof common>
   node: (id: string) => T | undefined
   itemLabel: (item: T) => string
   icon: TreeProps<{ id: string } & T>['icon']
@@ -1247,7 +1248,7 @@ function LoadingRow<T>({
   compact,
 }: {
   item: Item<T>
-  t: Translate<typeof treeMessages>
+  t: Translate<typeof treeMessages & typeof common>
   compact: boolean
 }): ReactElement {
   const meta = item.getItemMeta()
@@ -1257,7 +1258,7 @@ function LoadingRow<T>({
       {...props}
       aria-busy="true"
       aria-disabled="true"
-      aria-label={t('tree.loading')}
+      aria-label={t('common.loading')}
       data-tree="item"
       style={{ '--tree-depth': meta.level } as CSSProperties}
       className={cn(
@@ -1266,7 +1267,7 @@ function LoadingRow<T>({
       )}
     >
       <Guides level={meta.level} />
-      <span className="min-w-0 flex-1 truncate italic">{t('tree.loading')}</span>
+      <span className="min-w-0 flex-1 truncate italic">{t('common.loading')}</span>
     </div>
   )
 }
@@ -1278,7 +1279,7 @@ function RowMenu({
 }: {
   name: string
   groups: () => ObjectMenuGroups
-  t: Translate<typeof treeMessages>
+  t: Translate<typeof treeMessages & typeof common>
 }): ReactElement {
   const [open, setOpen] = useState(false)
   const shown = open ? groups() : []
@@ -1293,7 +1294,7 @@ function RowMenu({
               size="sm"
               shape="icon"
               variant="ghost"
-              aria-label={t('tree.actions', name)}
+              aria-label={t('common.actionsFor', name)}
               tabIndex={-1}
               className="size-6 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-selected/row:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
             />
@@ -1443,7 +1444,7 @@ function TreeHeader<T>({
   onReveal,
 }: {
   label: string
-  t: Translate<typeof treeMessages>
+  t: Translate<typeof treeMessages & typeof common>
   creates: boolean
   onCreate: (kind: 'file' | 'folder') => void
   onCollapseAll: () => void
@@ -1492,7 +1493,7 @@ function TreeHeader<T>({
                 size="sm"
                 shape="icon"
                 variant="ghost"
-                aria-label={t('tree.sort')}
+                aria-label={t('common.sort')}
                 className="size-6 focus-visible:-outline-offset-2"
               />
             }
@@ -1616,7 +1617,7 @@ function Customize({
   onIcon,
   onColor,
 }: {
-  t: Translate<typeof treeMessages>
+  t: Translate<typeof treeMessages & typeof common>
   name: string
   icons: Readonly<Record<string, IconComponent>> | undefined
   icon: string | undefined
@@ -1639,7 +1640,7 @@ function Customize({
                 aria-pressed={icon === undefined}
                 onClick={() => onIcon(undefined)}
               >
-                {t('tree.defaultIcon')}
+                {t('common.default')}
               </Button>
               {choices.map(([key, Glyph]) => (
                 <Button
@@ -1658,9 +1659,9 @@ function Customize({
           </fieldset>
         )}
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-          <legend className="mb-2 p-0 text-sm font-medium">{t('tree.color')}</legend>
+          <legend className="mb-2 p-0 text-sm font-medium">{t('common.color')}</legend>
           <SwatchPicker
-            aria-label={t('tree.color')}
+            aria-label={t('common.color')}
             value={color as SwatchToken | undefined}
             onValueChange={(token) => onColor(token as TreeColor)}
             options={TREE_COLORS.map((value) => ({ value, label: t('tree.colorName', value) }))}
@@ -1677,7 +1678,7 @@ function Customize({
             {t('tree.reset')}
           </Button>
           <Button variant="primary" onClick={onClose}>
-            {t('tree.done')}
+            {t('common.done')}
           </Button>
         </div>
       </DialogContent>

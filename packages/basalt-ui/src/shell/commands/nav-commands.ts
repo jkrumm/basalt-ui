@@ -4,8 +4,10 @@
  * the order is read, so the chords, the palette and anything else that numbers the nav agree.
  */
 import { flattenNavEntries } from '../../router/nav/resolve-active'
+import type { Translate } from '../../core/messages/use-messages'
 import type { ReadNavConfig, ReadNavItem } from '../../router/nav/types'
 import { NAV_CHORD_COUNT } from './define-commands'
+import { shell } from '../../core/messages/shell'
 
 export type NavCommand = {
   readonly id: string
@@ -17,7 +19,7 @@ export type NavCommand = {
 }
 
 /** The nav's destinations in `defineNav` order; a disabled item is left out. */
-export function navCommands(nav: ReadNavConfig): NavCommand[] {
+export function navCommands(nav: ReadNavConfig, t: Translate<typeof shell>): NavCommand[] {
   let topLevel = 0
   const out: NavCommand[] = []
   const entries = flattenNavEntries(nav)
@@ -39,7 +41,10 @@ export function navCommands(nav: ReadNavConfig): NavCommand[] {
     const named = (seen.get(trail) ?? 0) > 1 && entry.section !== undefined
     out.push({
       id: `nav.${item.id}`,
-      label: named ? `Go to ${trail} · ${entry.section}` : `Go to ${trail}`,
+      label:
+        named && entry.section !== undefined
+          ? t('shell.goToIn', trail, entry.section)
+          : t('shell.goTo', trail),
       chord: isTop && position < NAV_CHORD_COUNT ? `Mod+${position + 1}` : undefined,
       group: 'Navigate',
       item,

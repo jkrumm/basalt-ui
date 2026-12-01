@@ -1,0 +1,436 @@
+import { describe, expect, test } from 'bun:test'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import ts from 'typescript'
+
+const MESSAGES = import.meta.dirname
+const SRC = join(MESSAGES, '..', '..')
+
+/** Directories that are not reader text: the catalogue itself, developer tooling and build code. */
+const SKIPPED_DIRS = ['core/messages', 'cli', 'lint', 'vite', 'testing']
+const SKIPPED_FILE =
+  /\.(test|type-guard|golden|guard|contract|type-test)\.tsx?$|\.test-support\.tsx?$|\.d\.ts$|(^|\/)surfaces\.ts$|guard-completeness/
+
+/** A prop, property or parameter whose value is shown to a reader (`label`, `emptyText`, `aria-label`, `countLabel`). */
+const TEXT_NAME =
+  /^(title|alt|placeholder|label|description|emptyText|message|heading|header|summary|tooltip|prompt|subtitle|help|aria-(label|description|roledescription|valuetext|placeholder|errormessage))$|(Label|Title|Message|Heading|Tooltip|Prompt|Summary|Header|Description|Placeholder)$/
+/** A variable whose object or string value is all reader text (`const RAIL_TEXT = { ... }`). */
+const TEXT_VARIABLE = /(_TEXT|Labels|Messages|Copy)$/
+const HAS_LETTER = /\p{L}/u
+/** A message key (`table.retry`): dotted lower-case identifiers, never shown. */
+const MESSAGE_KEY = /^[a-z][\w-]*(\.[\w-]+)+$/
+const WORD = /^\p{L}+[.,:;!?…’']?$/u
+/** Developer-facing text: a thrown Error, a console line, a dev warning. */
+const DEV_CALL = /^(console\.\w+|devWarn|warn)$|Error$/
+
+export type Finding = { file: string; line: number; text: string; why: string }
+
+/** `why` narrows an exemption to one kind of finding, so a file's other kinds still fail. */
+type Exemption = { file: string; text?: string; why?: string; reason: string }
+
+/** Every exemption names its file (and the exact string when a file has other text), and why it is not reader text. */
+const EXEMPT: Exemption[] = [
+  {
+    file: 'tokens/table.ts',
+    reason: 'token role descriptions: developer documentation of the generated token list',
+  },
+  {
+    file: 'tokens/chart-vars.ts',
+    reason: 'developer error text about a palette role, thrown to the developer',
+  },
+  { file: 'tokens/emit.ts', reason: 'the CSS header comment that names the generating command' },
+  {
+    file: 'ai/catalog/validate.ts',
+    reason: 'validation errors of a developer-written AI catalogue, read by the developer',
+  },
+  {
+    file: 'table/invariants/harness.tsx',
+    reason: 'invariant test harness fixture: sample labels, not shipped reader text',
+  },
+  {
+    file: 'charts/core/probe/sparkline.tsx',
+    reason: 'measurement probe for label widths, a dev tool',
+  },
+  { file: 'charts/core/probe/bar.tsx', reason: 'measurement probe for label widths, a dev tool' },
+  { file: 'charts/core/probe/line.tsx', reason: 'measurement probe for label widths, a dev tool' },
+  {
+    file: 'shell/menu-template.ts',
+    reason: 'native-menu accelerator vocabulary the host dispatches, not reader text',
+  },
+  { file: 'core/cn.ts', reason: 'Tailwind class-name lists, not reader text' },
+  {
+    file: 'charts/track.ts',
+    text: 'absolute top-0 whitespace-nowrap tabular-nums text-muted-foreground',
+    reason: 'a class list',
+  },
+  { file: 'core/frame-figure.tsx', text: 'min-w-0 truncate', reason: 'a class list' },
+  { file: 'astro/index.ts', text: 'Nunito Sans', reason: 'font family name' },
+  { file: 'astro/index.ts', text: 'Hubot Sans', reason: 'font family name' },
+  { file: 'astro/index.ts', text: 'JetBrains Mono', reason: 'font family name' },
+  {
+    file: 'data/unwrap.ts',
+    text: 'Network request failed',
+    reason:
+      "developer-facing Error message of a failed request (the reader sees the frame's own line)",
+  },
+  {
+    file: 'data/live/freshness.ts',
+    text: 'Request failed',
+    reason: 'developer-facing fallback of a raw error message',
+  },
+  {
+    file: 'core/channel.ts',
+    text: 'channel reset: ',
+    reason: 'developer-facing ChannelReset Error message',
+  },
+  {
+    file: 'common/errors.ts',
+    reason: 'the diagnostic message table: every line is thrown or logged for the developer',
+  },
+  {
+    file: 'router/controls/widgets.ts',
+    text: 'widgets belong on a page store, not a global',
+    reason: 'developer-facing error text',
+  },
+  {
+    file: 'shell/commands/define-commands.ts',
+    text: 'the nav item at position ',
+    reason: 'developer-facing owner name in a thrown chord conflict',
+  },
+  {
+    file: 'shell/parts/mobile/section-nav/phone-rail.tsx',
+    text: 'a, button',
+    reason: 'a CSS selector',
+  },
+  { file: 'shell/app-shell-host.ts', text: 'newest', reason: 'a claim policy name' },
+  { file: 'page/core/panel-store.ts', text: 'rejected', reason: 'a promise status, not text' },
+  { file: 'ui/sheet.tsx', text: 'rejected', reason: 'a promise status, not text' },
+  { file: 'ui/tree.tsx', text: 'use no memo', reason: 'the React Compiler directive' },
+  { file: 'ui/tree.tsx', text: 'count', reason: 'a discriminant of a badge union' },
+  { file: 'ui/slots.ts', text: 'tooltip', reason: 'a slot name' },
+  { file: 'ui/card.tsx', text: 'href', reason: 'a discriminant of an action union' },
+  { file: 'page/page-bar.tsx', text: 'title', reason: 'a prop name' },
+  { file: 'page/page-bar.tsx', text: 'pill', reason: 'an element type' },
+  { file: 'page/empty-state.tsx', text: 'href', reason: 'a discriminant of an action union' },
+  { file: 'page/section.tsx', text: 'segment', reason: 'a state name' },
+  { file: 'page/parts/split-page.tsx', text: 'h1, h2, h3', reason: 'a CSS selector' },
+  {
+    file: 'core/list/engine.tsx',
+    text: 'M',
+    reason: 'a one-letter measurement sample for the row height, never shown',
+  },
+  { file: 'cards/chain-view.tsx', text: 'blocks', reason: 'a marker id' },
+  { file: 'cards/chain-view.tsx', text: 'done', reason: 'a marker id' },
+  { file: 'cards/flow-checklist.tsx', text: 'warn', reason: 'a tone name' },
+  { file: 'cards/flow-canvas.tsx', text: 'pointer', reason: 'a tool id' },
+  { file: 'cards/flow-canvas.tsx', text: 'hand', reason: 'a tool id' },
+  { file: 'cards/flow-canvas.tsx', text: 'none', reason: 'a tone name' },
+  { file: 'cards/flow-canvas.tsx', text: 'info', reason: 'a tone name' },
+  { file: 'cards/flow-canvas.tsx', text: 'warn', reason: 'a tone name' },
+  { file: 'cards/flow-canvas.tsx', text: 'bad', reason: 'a tone name' },
+  { file: 'cards/event-list.tsx', text: 'weekday', reason: 'an Intl option value' },
+  { file: 'cards/event-list.tsx', text: 'short', reason: 'an Intl option value' },
+  { file: 'cards/event-list.tsx', text: 'day', reason: 'an Intl option value' },
+  { file: 'cards/mail-thread.tsx', text: 'day', reason: 'an Intl option value' },
+  { file: 'cards/data-panel.tsx', text: 'button, select, input', reason: 'a CSS selector' },
+  { file: 'cards/stat-cell.tsx', text: 'href', reason: 'a discriminant of an action union' },
+  { file: 'cards/edge-path.ts', reason: 'SVG path data' },
+  { file: 'cards/stat-group.tsx', reason: 'a developer-facing lint message' },
+  { file: 'charts/core/compile.ts', text: 'ref--label', reason: 'an SVG reference id' },
+  { file: 'charts/core/compile.ts', text: 'zx', reason: 'an SVG layer id' },
+  { file: 'charts/core/compile.ts', text: 'start', reason: 'an SVG text-anchor value' },
+  { file: 'charts/core/compile.ts', text: 'end', reason: 'an SVG text-anchor value' },
+  { file: 'charts/core/compile.ts', text: 'left', reason: 'a label placement value' },
+  { file: 'charts/core/compile.ts', text: 'right', reason: 'a label placement value' },
+  { file: 'charts/core/readout-clear.ts', text: 'middle', reason: 'an SVG text-anchor value' },
+  {
+    file: 'charts/axis-gaps.ts',
+    text: 'a stack',
+    reason: 'a developer-facing description of a gap kind',
+  },
+  { file: 'charts/seams/series-legend-tooltip.ts', reason: 'a seam fixture id' },
+  { file: 'charts/seams/lone-point.ts', reason: 'a seam fixture id' },
+  { file: 'charts/parts/chart-card.tsx', text: 'fill', reason: 'a size prop value' },
+  {
+    file: 'charts/parts/chart-card-frame.tsx',
+    text: 'default',
+    reason: 'an object key of the error map',
+  },
+  {
+    file: 'charts/parts/chart-card-frame.tsx',
+    text: 'href',
+    reason: 'a discriminant of an action union',
+  },
+  { file: 'content/markdown.tsx', text: 'noreferrer noopener', reason: 'a link rel attribute' },
+  { file: 'content/mermaid.tsx', text: 'noopener noreferrer', reason: 'a link rel attribute' },
+  {
+    file: 'table/core/kinds-cells.tsx',
+    text: 'noopener noreferrer',
+    reason: 'a link rel attribute',
+  },
+  { file: 'table/core/kinds-cells.tsx', text: 'short', reason: 'an Intl option value' },
+  { file: 'controls/filter-slot.tsx', text: 'page', reason: 'a scope discriminant' },
+  {
+    file: 'table/parts/views-model.ts',
+    text: 'not a list of views',
+    reason: 'a developer-facing error message',
+  },
+  { file: 'table/parts/bulk-bar.tsx', text: 'danger', reason: 'a button variant name' },
+  { file: 'table/parts/bulk-bar.tsx', text: 'ghost', reason: 'a button variant name' },
+  { file: 'table/parts/column-actions.tsx', text: 'none', reason: 'a discriminant' },
+  { file: 'table/parts/phases.tsx', text: 'href', reason: 'a discriminant of an action union' },
+  { file: 'table/parts/group-row.tsx', text: 'client', reason: 'a value kind' },
+  { file: 'static/article-layout.tsx', text: 'prev', reason: 'a pager cell kind' },
+  { file: 'static/article-layout.tsx', text: 'next', reason: 'a pager cell kind' },
+  {
+    file: 'cards/data-panel.tsx',
+    why: 'template fragment',
+    reason: 'development warnings about a panel’s shape',
+  },
+  {
+    file: 'cards/stat-cell.tsx',
+    why: 'template fragment',
+    reason: 'a development warning about too many rows',
+  },
+  {
+    file: 'table/core/kinds.tsx',
+    why: 'template fragment',
+    reason: 'column definition errors thrown to the developer',
+  },
+  { file: 'cards/flow-canvas.tsx', why: 'template fragment', reason: 'a CSS gradient' },
+  { file: 'charts/state.tsx', why: 'template fragment', reason: 'a CSS color-mix value' },
+  { file: 'charts/box.tsx', why: 'template fragment', reason: 'a CSS length' },
+  { file: 'shell/parts/rail-search.tsx', text: 'Mod', reason: 'a key token `Kbd` names itself' },
+  { file: 'shell/parts/rail-search.tsx', text: 'K', reason: 'a letter key' },
+]
+
+function sourcesUnder(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : sourcesUnder(path)
+    const rel = relative(SRC, path)
+    if (SKIPPED_FILE.test(rel) || !/\.tsx?$/.test(entry.name)) return []
+    return SKIPPED_DIRS.some((dir) => rel === dir || rel.startsWith(dir + '/')) ? [] : [path]
+  })
+}
+
+function literalText(node: ts.Node): string {
+  if (ts.isTemplateExpression(node)) {
+    return [node.head.text, ...node.templateSpans.map((span) => span.literal.text)].join('')
+  }
+  return (node as ts.StringLiteral | ts.NoSubstitutionTemplateLiteral).text
+}
+
+/** The string and template literals an expression can yield as text: not JSX (its own attributes are checked), not types. */
+function textLiterals(node: ts.Node, out: ts.Node[] = []): ts.Node[] {
+  if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node))
+    return out
+  if (ts.isTypeNode(node)) return out
+  if (
+    ts.isStringLiteral(node) ||
+    ts.isNoSubstitutionTemplateLiteral(node) ||
+    ts.isTemplateExpression(node)
+  ) {
+    out.push(node)
+  }
+  ts.forEachChild(node, (child) => {
+    textLiterals(child, out)
+  })
+  return out
+}
+
+/** Selectors, paths, class lists, tokens and one-letter marks are not reader text. */
+const CODE_SHAPE =
+  /[[\]{}=<>#;|&*\\]|^\s*-|(^|\s)-?--|^[a-z0-9]+(-[a-z0-9]+)+$|\bpx$|^\s*[MLHVCSZmlhvcsz]\s/
+function isReaderLiteral(text: string): boolean {
+  const trimmed = text.trim()
+  if (MESSAGE_KEY.test(trimmed) || CODE_SHAPE.test(text)) return false
+  return (trimmed.match(/\p{L}/gu) ?? []).length >= 2
+}
+
+/** Two or more plain words (no hyphen, colon, bracket or digit): prose, not a class list or a token. */
+function isSentence(text: string): boolean {
+  const words = text.trim().split(/\s+/)
+  return words.length >= 2 && words.every((word) => WORD.test(word))
+}
+
+/** A word set off by a space or punctuation inside a template: the glue of a concatenated sentence (`${a}, favourable`). */
+const GLUED_WORD = /(^|[\s,(])\p{L}{2,}([\s.,:;!?)]|$)/u
+/** Class lists, CSS values, selectors and hyphenated tokens, which glue words with spaces too. */
+const GLUE_CODE = /[[\]{}=<>#;|&*\\]|(^|\s)[a-z]+-[a-z0-9/.-]+|\w:\w|\bpx\b|var\(/u
+
+const isFragment = (part: string): boolean =>
+  /\s/u.test(part) && GLUED_WORD.test(part) && !GLUE_CODE.test(part)
+
+/** A literal compared with `===`, `case`, or indexed: a value the code branches on, never printed. */
+function isBranchValue(node: ts.Node): boolean {
+  const parent = node.parent
+  if (ts.isCaseClause(parent) || ts.isElementAccessExpression(parent)) return true
+  return (
+    ts.isBinaryExpression(parent) &&
+    [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(
+      parent.operatorToken.kind,
+    )
+  )
+}
+
+function inDevCode(node: ts.Node): boolean {
+  for (let n: ts.Node | undefined = node.parent; n && !ts.isSourceFile(n); n = n.parent) {
+    if (ts.isThrowStatement(n)) return true
+    if (ts.isNewExpression(n) && DEV_CALL.test(n.expression.getText())) return true
+    if (ts.isCallExpression(n) && DEV_CALL.test(n.expression.getText())) return true
+  }
+  return false
+}
+
+function inMarkup(node: ts.Node): boolean {
+  for (let n: ts.Node | undefined = node.parent; n && !ts.isSourceFile(n); n = n.parent) {
+    if (ts.isJsxAttribute(n) || ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) return true
+    if (ts.isTypeNode(n)) return true
+  }
+  return false
+}
+
+function propertyName(
+  node: ts.PropertyAssignment | ts.ParameterDeclaration | ts.VariableDeclaration | ts.JsxAttribute,
+): string | undefined {
+  const name = node.name
+  return ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isPrivateIdentifier(name)
+    ? name.text
+    : undefined
+}
+
+/** Every reader-visible literal of one source text, with the reason it counts. */
+export function scanSource(file: string, text: string): Finding[] {
+  const source = ts.createSourceFile(
+    file,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  )
+  const findings = new Map<string, Finding>()
+  const report = (node: ts.Node, shown: string, why: string): void => {
+    const { line } = source.getLineAndCharacterOfPosition(node.getStart(source))
+    const key = `${node.pos}:${shown}`
+    if (!findings.has(key)) findings.set(key, { file, line: line + 1, text: shown, why })
+  }
+  const reportLiterals = (node: ts.Node, why: string): void => {
+    for (const literal of textLiterals(node)) {
+      const shown = literalText(literal)
+      if (isReaderLiteral(shown) && !inDevCode(literal) && !isBranchValue(literal))
+        report(literal, shown, why)
+    }
+  }
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isJsxText(node) &&
+      HAS_LETTER.test(node.getText(source).replace(/&\w+;|&#\d+;/g, '')) &&
+      !inDevCode(node)
+    ) {
+      report(node, node.getText(source).trim(), 'JSX text')
+    }
+    if (ts.isJsxAttribute(node) && node.initializer) {
+      const name = node.name.getText(source)
+      if (TEXT_NAME.test(name)) reportLiterals(node.initializer, `${name} attribute`)
+    }
+    if (
+      ts.isJsxExpression(node) &&
+      node.expression &&
+      (ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent))
+    ) {
+      reportLiterals(node.expression, 'JSX child expression')
+    }
+    if (ts.isPropertyAssignment(node) && TEXT_NAME.test(propertyName(node) ?? '')) {
+      reportLiterals(node.initializer, `${propertyName(node)} property`)
+    }
+    if (ts.isParameter(node) && node.initializer && TEXT_NAME.test(propertyName(node) ?? '')) {
+      reportLiterals(node.initializer, `${propertyName(node)} default`)
+    }
+    if (ts.isVariableDeclaration(node) && node.initializer) {
+      const name = propertyName(node) ?? ''
+      if (TEXT_NAME.test(name) || TEXT_VARIABLE.test(name))
+        reportLiterals(node.initializer, `${name} variable`)
+    }
+    if (
+      ts.isStringLiteral(node) ||
+      ts.isNoSubstitutionTemplateLiteral(node) ||
+      ts.isTemplateExpression(node)
+    ) {
+      const shown = literalText(node)
+      if (isSentence(shown) && !inMarkup(node) && !inDevCode(node) && !isBranchValue(node))
+        report(node, shown, 'sentence')
+    }
+    // Only in a component file: a `.ts` template with words is almost always a developer's error text.
+    if (
+      file.endsWith('x') &&
+      ts.isTemplateExpression(node) &&
+      !inMarkup(node) &&
+      !inDevCode(node)
+    ) {
+      const parts = [node.head.text, ...node.templateSpans.map((span) => span.literal.text)]
+      for (const part of parts) if (isFragment(part)) report(node, part, 'template fragment')
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return [...findings.values()]
+}
+
+/** The findings of the whole tree that no exemption covers, and the exemptions that matched nothing. */
+function scanTree(): { open: Finding[]; unused: Exemption[] } {
+  const used = new Set<Exemption>()
+  const open: Finding[] = []
+  for (const path of sourcesUnder(SRC)) {
+    const file = relative(SRC, path)
+    for (const finding of scanSource(file, readFileSync(path, 'utf8'))) {
+      const exemption = EXEMPT.find(
+        (e) =>
+          e.file === file &&
+          (e.text === undefined || e.text === finding.text) &&
+          (e.why === undefined || e.why === finding.why),
+      )
+      if (exemption) used.add(exemption)
+      else open.push(finding)
+    }
+  }
+  return { open, unused: EXEMPT.filter((e) => !used.has(e)) }
+}
+
+const show = (f: Finding): string =>
+  `${f.file}:${f.line} [${f.why}] ${JSON.stringify(f.text).slice(0, 70)}`
+
+describe('messages.literals', () => {
+  test('the scanner catches a JSX text, an aria-label, a template and a lower-case word', () => {
+    const seeded = scanSource(
+      'ui/seeded.tsx',
+      [
+        'export const A = ({ ok, n }: { ok: boolean; n: number }) => (',
+        '  <div>',
+        '    <p>Retry later</p>',
+        '    <button aria-label="Close" />',
+        '    <span>{`${n} more`}</span>',
+        '    <span title={String(n)}>{[n].map((v) => `${v}, favourable`)}</span>',
+        "    <span>{ok ? 'live' : 'unavailable'}</span>",
+        '  </div>',
+        ')',
+      ].join('\n'),
+    )
+    const texts = seeded.map((f) => f.text)
+    expect(texts).toContain('Retry later')
+    expect(texts).toContain('Close')
+    expect(texts).toContain(' more')
+    expect(texts).toContain('unavailable')
+    expect(texts).toContain(', favourable')
+  })
+
+  test('no reader-visible string sits outside core/messages', () => {
+    const { open } = scanTree()
+    expect(open.map(show)).toEqual([])
+  })
+
+  test('every exemption names a file that exists and matches a finding', () => {
+    const { unused } = scanTree()
+    expect(unused).toEqual([])
+  })
+})

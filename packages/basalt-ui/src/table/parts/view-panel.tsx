@@ -12,6 +12,7 @@ import { useId, useState } from 'react'
 import type { FormEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../../core/cn'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { writeClipboard } from '../../core/clipboard'
 import { Dock } from '../../page/dock'
@@ -126,18 +127,18 @@ function Row({
 }
 
 function Back({ onClick }: { onClick: () => void }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   return (
     <Button variant="ghost" size="sm" className="self-start" onClick={onClick}>
       <Glyph d={BACK} />
-      {t('table.panelBack')}
+      {t('common.back')}
     </Button>
   )
 }
 
 /** Save and Discard while the table differs from the view it shows. */
 function Pending<T>({ c }: { c: ViewsController<T> }): ReactElement | null {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   if (!c.modified) return null
   return (
     <div
@@ -145,28 +146,28 @@ function Pending<T>({ c }: { c: ViewsController<T> }): ReactElement | null {
       className="flex items-center gap-2 rounded-card border border-border px-3 py-2"
     >
       <span className="min-w-0 flex-1 text-sm text-muted-foreground">
-        {t('table.panelPending')}
+        {t('common.unsavedChanges')}
       </span>
       <Button variant="ghost" size="sm" onClick={c.discard}>
-        {t('table.panelDiscard')}
+        {t('common.discard')}
       </Button>
       <Button variant="secondary" size="sm" onClick={() => void c.save()}>
-        {c.active === undefined ? t('table.panelSaveAs') : t('table.panelSave')}
+        {c.active === undefined ? t('common.saveAsView') : t('common.save')}
       </Button>
     </div>
   )
 }
 
 function useLabels() {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const rowHeight: Record<RowHeight, string> = {
-    dense: t('table.panelCompact'),
-    normal: t('table.panelDefault'),
-    comfortable: t('table.panelComfortable'),
+    dense: t('common.compact'),
+    normal: t('common.default'),
+    comfortable: t('common.comfortable'),
   }
   const preset: Record<Preset | 'custom', string> = {
-    compact: t('table.panelCompact'),
-    default: t('table.panelDefault'),
+    compact: t('common.compact'),
+    default: t('common.default'),
     wide: t('table.panelWide'),
     custom: t('table.panelCustom'),
   }
@@ -180,7 +181,7 @@ function Root<T>({
   c: ViewsController<T>
   go: (page: PanelPage) => void
 }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const { model, active } = c
   const labels = useLabels()
   const { request, display } = model.state
@@ -217,7 +218,7 @@ function Root<T>({
         )}
         {link !== undefined && (
           <Row
-            label={t('table.panelCopyLink')}
+            label={t('common.copyLink')}
             opens={false}
             onClick={() => void writeClipboard(link())}
           />
@@ -251,19 +252,19 @@ function Root<T>({
       </Group>
       <Group>
         <Row
-          label={t('table.panelColumns')}
+          label={t('common.columns')}
           value={hidden === 0 ? t('table.panelAllShown') : t('table.panelHidden', hidden)}
           onClick={() => go('columns')}
         />
         {filterable.length > 0 && (
           <Row
             label={t('table.panelFilter')}
-            value={filters === 0 ? t('table.panelNone') : t('table.panelActive', filters)}
+            value={filters === 0 ? t('common.none') : t('table.panelActive', filters)}
             onClick={() => go('filter')}
           />
         )}
         <Row
-          label={t('table.panelSort')}
+          label={t('common.sort')}
           value={
             sortSpec === undefined || sort === undefined
               ? t('table.panelSortDefault')
@@ -274,14 +275,14 @@ function Root<T>({
         {groupable.length > 0 && (
           <Row
             label={t('table.panelGroup')}
-            value={groupSpec?.header ?? t('table.panelNone')}
+            value={groupSpec?.header ?? t('common.none')}
             onClick={() => go('group')}
           />
         )}
       </Group>
       <Group>
         {active === undefined ? (
-          <Row label={t('table.panelSaveAs')} opens={false} onClick={() => void c.save()} />
+          <Row label={t('common.saveAsView')} opens={false} onClick={() => void c.save()} />
         ) : (
           <Row
             label={t('table.panelDuplicate')}
@@ -307,7 +308,7 @@ function NamePage<T>({
   c: ViewsController<T>
   onRenamed: () => void
 }): ReactElement | null {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const [name, setName] = useState(c.active?.name ?? '')
   const [taken, setTaken] = useState(false)
   const active = c.active
@@ -343,14 +344,14 @@ function NamePage<T>({
         className="self-start"
         disabled={name.trim() === ''}
       >
-        {t('table.panelRename')}
+        {t('common.rename')}
       </Button>
     </form>
   )
 }
 
 function SharingPage<T>({ c }: { c: ViewsController<T> }): ReactElement | null {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const active = c.active
   if (active === undefined) return null
   return (
@@ -371,7 +372,7 @@ function SharingPage<T>({ c }: { c: ViewsController<T> }): ReactElement | null {
 }
 
 function RowHeightPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const labels = useLabels()
   const { model } = c
   return (
@@ -401,7 +402,7 @@ function RowHeightPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
 }
 
 function ColumnWidthPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const labels = useLabels()
   const { model } = c
   const widths = model.state.display.widths ?? {}
@@ -439,7 +440,7 @@ function ColumnWidthPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
 }
 
 function ColumnsPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const { model } = c
   const { visibility } = model.state.display
   const headerOf = (id: string): string => model.specs.find((spec) => spec.id === id)?.header ?? id
@@ -450,7 +451,7 @@ function ColumnsPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
   return (
     <div className="flex flex-col gap-2 text-sm">
       <span id={titleId} className="sr-only">
-        {t('table.panelColumns')}
+        {t('common.columns')}
       </span>
       <div className="flex items-center gap-2">
         <Button
@@ -458,7 +459,7 @@ function ColumnsPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
           size="sm"
           onClick={() => model.state.setDisplay({ visibility: {} })}
         >
-          {t('table.panelShowAll')}
+          {t('common.showAll')}
         </Button>
         <Button
           variant="ghost"
@@ -508,7 +509,7 @@ function FilterPage<T>({
   c: ViewsController<T>
   go: (page: PanelPage) => void
 }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const textOf = useFilterText()
   const { model } = c
   const specs = filterableSpecs(model.specs)
@@ -523,7 +524,7 @@ function FilterPage<T>({
             <Row
               key={spec.id}
               label={spec.header}
-              value={filter === undefined ? t('table.panelAny') : textOf(spec, filter).value}
+              value={filter === undefined ? t('common.any') : textOf(spec, filter).value}
               onClick={() => go(`filter:${spec.id}`)}
             />
           )
@@ -536,7 +537,7 @@ function FilterPage<T>({
           className="self-start"
           onClick={() => model.state.setRequest({ filters: [] })}
         >
-          {t('table.panelClearFilters')}
+          {t('common.clearFilters')}
         </Button>
       )}
     </div>
@@ -556,14 +557,14 @@ function ColumnFilterPage<T>({
 }
 
 function SortPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const { model } = c
   const sort = model.state.request.sort[0]
   const sortable = model.specs.filter((spec) => spec.sort !== null)
   return (
     <div className="flex flex-col gap-4">
       <RadioGroup<string>
-        aria-label={t('table.panelSort')}
+        aria-label={t('common.sort')}
         value={sort?.id ?? ''}
         onValueChange={(next) =>
           model.state.setRequest({
@@ -593,7 +594,7 @@ function SortPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
 }
 
 function GroupPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const { model } = c
   const groupable = model.specs.filter((spec) => model.groupable(spec.id))
   return (
@@ -602,7 +603,7 @@ function GroupPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
       value={model.groupBy ?? ''}
       onValueChange={(next) => model.setGroupBy(next === '' ? null : next)}
       options={[
-        { value: '', label: t('table.panelNone') },
+        { value: '', label: t('common.none') },
         ...groupable.map((spec) => ({ value: spec.id, label: spec.header })),
       ]}
     />
@@ -616,7 +617,7 @@ function RemovePage<T>({
   c: ViewsController<T>
   back: () => void
 }): ReactElement | null {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const active = c.active
   if (active === undefined) return null
   return (
@@ -642,21 +643,21 @@ function RemovePage<T>({
 
 /** The title of a page: the root's, the property's, or the column a filter page edits. */
 function useTitle<T>(c: ViewsController<T>, page: PanelPage): string {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   if (page.startsWith('filter:')) {
     const id = page.slice('filter:'.length)
     const header = c.model.specs.find((spec) => spec.id === id)?.header ?? id
     return t('table.panelFilterOf', header)
   }
   const titles: Record<Exclude<PanelPage, `filter:${string}`>, string> = {
-    root: c.active === undefined ? t('table.panelTitle') : t('table.panelTitleOf', c.active.name),
+    root: c.active === undefined ? t('common.editView') : t('table.panelTitleOf', c.active.name),
     name: t('table.panelName'),
     sharing: t('table.panelSharing'),
     rowHeight: t('table.panelRowHeight'),
     columnWidth: t('table.panelColumnWidth'),
-    columns: t('table.panelColumns'),
+    columns: t('common.columns'),
     filter: t('table.panelFilter'),
-    sort: t('table.panelSort'),
+    sort: t('common.sort'),
     group: t('table.panelGroup'),
     remove: t('table.panelRemove'),
   }

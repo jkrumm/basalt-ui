@@ -17,6 +17,8 @@ import { ruleX, ruleY } from '@tanstack/charts/rule'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { scaleUtc } from '@tanstack/charts/scales/time'
 import { cardPortal } from './portal'
+import { mark } from '../../core/messages/mark'
+import { plainMessages } from '../../core/messages/use-messages'
 import type {
   ChartBuildContext,
   ChartTooltipAnchorContext,
@@ -157,6 +159,8 @@ export type CartesianInput<T, X extends ChartX> = Pick<
   chartId: string
   /** The locale of every default chart text: ticks, tooltip header, y numbers (the provider's). */
   locale?: string
+  /** How a band's readout joins its two edges (`mark.rangeBetween`). */
+  rangeText?: (from: string, to: string) => string
   /** The largest radius a dot series draws, px by series key: the plot keeps room for it at its edge. */
   dotRadius?: ReadonlyMap<string, number>
   /** The axis a dot series moves its coincident dots along (`Series.spread`), by series key. */
@@ -2171,6 +2175,9 @@ function tooltipSpec<T, X extends ChartX>(opts: {
     (s) => s.tooltip !== false,
   )
   const detailOf = rowDetail(input, axes)
+  const rangeText =
+    input.rangeText ??
+    ((from: string, to: string) => plainMessages(mark)('mark.rangeBetween', from, to))
   const events = eventsByDatum(input)
   return {
     use: quietWhileFollowing,
@@ -2227,7 +2234,7 @@ function tooltipSpec<T, X extends ChartX>(opts: {
         // A band reads its range: "low to high"; a datum without its low edge reads nothing.
         const low = s.getLow === undefined ? undefined : s.getLow(d)
         if (low === null || (low !== undefined && !Number.isFinite(low))) continue
-        const text = low === undefined ? write(v) : `${write(low)} to ${write(v)}`
+        const text = low === undefined ? write(v) : rangeText(write(low), write(v))
         // A lone series whose value already ends in its own name (`27 sessions`) prints the name once.
         const bare = input.series.length === 1 ? unitIsName(s.label, text) : null
         // A highlighted datum's swatch wears the accent, as its bar does; a `colorBy` line's, the point's ramp step.

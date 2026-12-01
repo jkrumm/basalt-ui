@@ -6,6 +6,7 @@
 import type { ReactElement } from 'react'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import type { RecordSequence } from '../core/ports'
 import { neighbours } from '../core/record-steps'
 import { Button } from '../ui/button'
@@ -31,7 +32,7 @@ export const DOWN = 'M4 6l4 4 4-4'
 
 /** Previous and next through the opener's records, disabled at the ends. */
 export function PanelSteps({ records }: { records: RecordSequence }): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   const { prev, next } = neighbours(records)
   return (
     <div className="flex items-center" data-panel="steps">
@@ -39,7 +40,7 @@ export function PanelSteps({ records }: { records: RecordSequence }): ReactEleme
         variant="ghost"
         size="sm"
         shape="icon"
-        aria-label={t('page.previousRecord')}
+        aria-label={t('common.previousRecord')}
         data-panel="previous"
         disabled={prev === undefined}
         onClick={() => {
@@ -54,7 +55,7 @@ export function PanelSteps({ records }: { records: RecordSequence }): ReactEleme
         variant="ghost"
         size="sm"
         shape="icon"
-        aria-label={t('page.nextRecord')}
+        aria-label={t('common.nextRecord')}
         data-panel="next"
         disabled={next === undefined}
         onClick={() => {

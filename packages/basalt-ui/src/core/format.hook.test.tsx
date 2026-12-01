@@ -72,7 +72,11 @@ describe('useMessages', () => {
     'x.range': (f: Format, from: number, to: number) => string
   }
 
-  function Messages({ out }: { out: (t: ReturnType<typeof useMessages<typeof area>>) => string }) {
+  function Messages({
+    out,
+  }: {
+    out: (t: ReturnType<typeof useMessages<[typeof area]>>) => string
+  }) {
     return <span data-testid="out">{out(useMessages(area))}</span>
   }
 

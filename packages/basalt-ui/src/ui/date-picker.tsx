@@ -11,6 +11,7 @@ import { useFormat } from '../core/format'
 import { date as dateMessages } from '../core/messages/date'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { toCalendarDate, toLocalDate, useCalendarProps } from './calendar-grid'
 import type { CalendarRange } from './calendar-grid'
 import { Button } from './button'
@@ -199,7 +200,7 @@ function PickerShell({
 /** The Done button under a calendar presented as a sheet: the sheet has no anchor to click away from. */
 function SheetDone(): ReactElement | null {
   const overlay = useOverlay()
-  const t = useMessages(dialogs)
+  const t = useMessages(dialogs, common)
   if (overlay?.sheet !== true) return null
   return (
     <Button
@@ -208,7 +209,7 @@ function SheetDone(): ReactElement | null {
       className="mt-3 w-full"
       onClick={() => overlay.setOpen(false)}
     >
-      {t('sheet.done')}
+      {t('common.done')}
     </Button>
   )
 }
@@ -245,7 +246,7 @@ export function DatePicker({
   onOpenChange,
   ...name
 }: DatePickerProps): ReactElement {
-  const t = useMessages(dateMessages)
+  const t = useMessages(dateMessages, common)
   const format = useFormat()
   const calendar = useCalendarProps()
   const [inner, setInner] = useState<CalendarDate | null>(defaultValue ?? null)
@@ -263,7 +264,7 @@ export function DatePicker({
     <PickerShell
       slot="date-picker"
       text={picked === null ? null : format.date(picked)}
-      placeholder={placeholder ?? t('date.placeholder')}
+      placeholder={placeholder ?? t('common.pickDate')}
       name={name}
       layout={{
         size,
@@ -324,7 +325,7 @@ export function DateRangePicker({
   onOpenChange,
   ...name
 }: DateRangePickerProps): ReactElement {
-  const t = useMessages(dateMessages)
+  const t = useMessages(dateMessages, common)
   const calendar = useCalendarProps()
   const [inner, setInner] = useState(defaultValue ?? null)
   // The first click of a new range lives here: it is not a value until the second click.

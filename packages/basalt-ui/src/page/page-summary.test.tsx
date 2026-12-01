@@ -87,9 +87,9 @@ describe('PageSummary', () => {
     expect([...(root?.children ?? [])]).toHaveLength(2)
   })
 
-  test('the error arm Retry reads its word from home.retry', () => {
+  test('the error arm Retry reads its word from common.retry', () => {
     render(
-      <IntlScope messages={{ 'home.retry': 'Erneut' }}>
+      <IntlScope messages={{ 'common.retry': 'Erneut' }}>
         <PageSummary phase={{ tag: 'error', message: 'x', retry: () => {} }} />
       </IntlScope>,
     )

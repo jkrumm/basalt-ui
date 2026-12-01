@@ -1,6 +1,7 @@
 import { useFormat } from '../core/format'
 import { lists } from '../core/messages/lists'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import type { Period } from './event-list-model'
 
 /**
@@ -9,12 +10,12 @@ import type { Period } from './event-list-model'
  * `day` is a moment inside the period, for the month's name. Internal.
  */
 export function usePeriodLabel(): (period: Period, day: Date) => string {
-  const t = useMessages(lists)
+  const t = useMessages(lists, common)
   const f = useFormat()
   return (period, day) => {
     switch (period.kind) {
       case 'today':
-        return t('lists.today')
+        return t('common.today')
       case 'yesterday':
         return t('lists.yesterday')
       case 'week':

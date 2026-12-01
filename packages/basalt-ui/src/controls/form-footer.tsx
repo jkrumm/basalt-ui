@@ -16,6 +16,9 @@ import type { FormLike } from '../core/ports'
 import { Button } from '../ui/button'
 import type { FormAction } from './contract'
 import { firstError } from './form-field'
+import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
+import { controls } from '../core/messages/controls'
 
 type PrimaryCount<
   A extends readonly FormAction[],
@@ -117,6 +120,7 @@ export function FormFooter<const A extends readonly FormAction[]>({
   /** Layout only (`mt-4`, `w-full`). */
   className?: string
 }): ReactElement {
+  const t = useMessages(controls, common)
   const state = useSyncExternalStore(
     (cb) => {
       const subscription = form.store.subscribe(cb)
@@ -168,7 +172,7 @@ export function FormFooter<const A extends readonly FormAction[]>({
             {dirty && (
               <>
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-brand-fill" />
-                Unsaved changes
+                {t('common.unsavedChanges')}
               </>
             )}
           </p>

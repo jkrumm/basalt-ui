@@ -8,6 +8,7 @@ import type { CalendarDate, Format } from '../core/format'
 import { parseNumber } from '../core/parse-number'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { Avatar } from '../ui/avatar'
 import type { AvatarProps } from '../ui/avatar'
 import { Input } from '../ui/input'
@@ -219,12 +220,12 @@ function ValueButton({
   onOpen(): void
   children: ReactNode
 }): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   return (
     <button
       type="button"
       data-slot="property-value"
-      aria-label={t('page.propertyEdit', label)}
+      aria-label={t('common.editField', label)}
       onClick={onOpen}
       className="relative -mx-1.5 -my-0.5 block max-w-full rounded-chip px-1.5 py-0.5 text-left [overflow-wrap:anywhere] text-foreground focus-ring hover:bg-accent after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11"
     >
@@ -234,7 +235,7 @@ function ValueButton({
 }
 
 function Unset(): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   return <span className="text-faint">{t('page.propertyEmpty')}</span>
 }
 
@@ -402,7 +403,7 @@ const draftOf = (value: number, format: Format): string =>
   } as Intl.NumberFormatOptions)
 
 function Row({ row }: { row: PropertyRow }): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   const f = useFormat()
   const [editing, setEditing] = useState(false)
   const open = (): void => {

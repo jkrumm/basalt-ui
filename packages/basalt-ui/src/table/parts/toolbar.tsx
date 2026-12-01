@@ -13,6 +13,7 @@
 import { useId, useState } from 'react'
 import type { ReactElement } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { commitsDraft } from '../../core/commit-key'
 import { table } from '../../core/messages/table'
 import { Button } from '../../ui/button'
@@ -71,7 +72,7 @@ function Search<T>({ model }: { model: TableModel<T> }): ReactElement {
  * never moved; the trigger names how many columns are hidden.
  */
 function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const titleId = useId()
   const { visibility } = model.state.display
   const headerOf = (id: string): string => model.specs.find((spec) => spec.id === id)?.header ?? id
@@ -85,7 +86,7 @@ function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
       <PopoverContent aria-label={t('table.display')} align="end">
         <div className="flex min-w-0 flex-col gap-2">
           <span id={titleId} className="font-medium">
-            {t('table.columns')}
+            {t('common.columns')}
           </span>
           <OrderList
             order={model.movable}
@@ -126,7 +127,7 @@ function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
  * status column below them.
  */
 function FiltersSheet<T>({ model }: { model: TableModel<T> }): ReactElement | null {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const specs = filterableSpecs(model.specs)
   const ranked = rankableSpecs(model.specs)
   const count = activeFilters(model.state.request.filters, new Set(specs.map((s) => s.id))).length
@@ -134,8 +135,8 @@ function FiltersSheet<T>({ model }: { model: TableModel<T> }): ReactElement | nu
   return (
     <span data-slot="table-filters-sheet" className="hidden @max-[479.9px]/toolbar:inline-flex">
       <Sheet>
-        <SheetTrigger render={<Button />}>{t('table.filters', count)}</SheetTrigger>
-        <SheetContent title={t('table.filtersTitle')}>
+        <SheetTrigger render={<Button />}>{t('common.filtersCount', count)}</SheetTrigger>
+        <SheetContent title={t('common.filters')}>
           <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
             {specs.map((spec) => (
               <div key={spec.id} className="flex flex-col gap-1.5">

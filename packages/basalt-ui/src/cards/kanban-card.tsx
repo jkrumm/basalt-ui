@@ -13,6 +13,7 @@ import type { ObjectMenuPopupProps } from '../core/object-menu-popup'
 import { elementTarget } from '../core/standard-actions'
 import { kanban } from '../core/messages/kanban'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { Card } from '../ui/card'
 import type { KanbanCardProps } from './contract'
 import { kanbanActions } from './kanban-actions'
@@ -106,7 +107,7 @@ function CardMenu({
   button: RefObject<HTMLButtonElement | null>
   menu: CardMenuState
 }): ReactElement {
-  const t = useMessages(kanban)
+  const t = useMessages(kanban, common)
   const locale = useLocale()
   const all = [...moves, ...extras]
   const only = all.length === 1 ? all[0] : undefined
@@ -146,7 +147,7 @@ function CardMenu({
         ref={button}
         type="button"
         data-slot="kanban-menu"
-        aria-label={t('kanban.actions', title)}
+        aria-label={t('common.actionsFor', title)}
         aria-haspopup="menu"
         aria-expanded={open}
         onPointerEnter={warm}
@@ -211,7 +212,7 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' }): ReactElement {
  */
 export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement {
   const { id, title, href, age, meta, chips, reason, status, menu, move, contextMenu } = props
-  const t = useMessages(kanban)
+  const t = useMessages(kanban, common)
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const isStatic = move === 'static'

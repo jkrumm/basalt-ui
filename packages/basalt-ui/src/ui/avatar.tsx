@@ -4,6 +4,8 @@ import { useState } from 'react'
 import type { ComponentProps, ReactElement } from 'react'
 import { cn } from '../core/cn'
 import type { IconComponent } from '../core/ports'
+import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 
 /**
  * The `Avatar` cva table: a fixed box that never changes size when its image arrives or fails.
@@ -201,6 +203,7 @@ export function AvatarStack({
   className,
   ...props
 }: AvatarStackProps): ReactElement {
+  const t = useMessages(common)
   const shown = Math.max(1, max)
   const rest = people.length - shown
   const current = size ?? 'sm'
@@ -220,7 +223,7 @@ export function AvatarStack({
         <span
           // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the count is text on a box, named `N more`; there is no `<img>`
           role="img"
-          aria-label={`${rest} more`}
+          aria-label={t('common.moreCount', rest)}
           className={cn(avatarVariants({ size: current, shape }), 'bg-card tabular-nums')}
         >
           <span aria-hidden="true" className="absolute inset-0 bg-selected" />

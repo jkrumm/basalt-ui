@@ -19,7 +19,6 @@ import { createRailProjector } from '../core/projector'
 import type { RailBlockRow } from '../core/projector'
 import type { BadgeMap, CoreNavConfig } from '../core/types'
 import type { CoreBlock } from '../core/block-model'
-import { SHELL_TEXT } from './a11y'
 import { RailAccount } from './account'
 import { RailBlockView } from './blocks'
 import { Button } from '../../ui/button'
@@ -32,7 +31,10 @@ import { useSectionFolds } from './rail-folds'
 import { RailSearch } from './rail-search'
 import { RailSectionView } from './rail-section'
 import { RailSettings } from './settings'
-import { RAIL_TEXT } from './rail-text'
+import { useMessages } from '../../core/messages/use-messages'
+import { sidebarToggleName } from './rail-text'
+import { common } from '../../core/messages/common'
+import { shell } from '../../core/messages/shell'
 
 export type RailProps = {
   runtime: NavRuntime
@@ -48,14 +50,15 @@ export type RailProps = {
 
 /** The collapsed rail's way back open, where the brand zone shows the workspace instead of the toggle. */
 function RailExpand(): ReactElement {
+  const t = useMessages(shell, common)
   const rail = useRailControl()
   return (
     <div data-slot="shell-rail-expand" className="hidden justify-center @max-[120px]:flex">
-      <Tooltip label={RAIL_TEXT.expand} side="right">
+      <Tooltip label={sidebarToggleName(t, true)} side="right">
         <Button
           variant="ghost"
           shape="icon"
-          aria-label={RAIL_TEXT.expand}
+          aria-label={sidebarToggleName(t, true)}
           aria-expanded={false}
           onClick={rail.toggle}
         >
@@ -97,6 +100,7 @@ export function Rail({
   search,
   workspace,
 }: RailProps): ReactElement {
+  const t = useMessages(shell, common)
   const state = useSyncExternalStore(runtime.subscribe, runtime.getState, runtime.getState)
   const nav: CoreNavConfig = runtime.nav
   const folds = useSectionFolds(
@@ -121,7 +125,7 @@ export function Rail({
   return (
     <nav
       data-slot="shell-rail"
-      aria-label={SHELL_TEXT.primary}
+      aria-label={t('common.primary')}
       className="@container relative flex h-full min-h-0 flex-col"
     >
       <div

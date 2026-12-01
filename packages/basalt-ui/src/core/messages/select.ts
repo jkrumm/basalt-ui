@@ -9,23 +9,12 @@ import type { BasaltMessages } from './index'
  * option list; the error takes the loader's own message, empty when it gave none. `select.search`
  * is the placeholder of a searchable Select's search field; `combobox.search` is the same for the Combobox's phone sheet.
  */
-export type SelectMessages = Record<
-  'combobox.dismiss' | 'combobox.search' | 'select.loading' | 'select.empty' | 'select.search',
-  string
-> &
-  Record<
-    'combobox.remove' | 'combobox.create' | 'select.error',
-    (f: Format, label: string) => string
-  >
+export type SelectMessages = Record<'select.empty', string> &
+  Record<'combobox.create' | 'select.error', (f: Format, label: string) => string>
 
 export const select = {
-  'combobox.dismiss': 'Dismiss',
-  'combobox.search': 'Search',
-  'combobox.remove': (_f, label) => `Remove ${label}`,
   'combobox.create': (_f, text) => `Create "${text}"`,
-  'select.loading': 'Loading…',
   'select.empty': 'No match',
-  'select.search': 'Search',
   'select.error': (_f, cause) =>
     cause === ''
       ? 'The options did not load. Type again to retry.'

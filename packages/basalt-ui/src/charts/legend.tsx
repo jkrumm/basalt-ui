@@ -13,6 +13,8 @@ import { CV } from './core/theme'
 import { rampGradientCss, rampStops } from './core/rich-tooltip'
 import classes from './chart-legend.module.css'
 import type { ChartSeries } from './types'
+import { useMessages } from '../core/messages/use-messages'
+import { charts } from '../core/messages/charts'
 
 /**
  * `auto` renders both swatches and lets the container decide: none, dots or chips (CSS). The
@@ -389,6 +391,7 @@ function titleClipped(row: HTMLElement): void {
 }
 
 export function ChartLegend<T>(props: ChartLegendProps<T>): ReactElement | null {
+  const t = useMessages(charts)
   const rowRef = useRef<HTMLFieldSetElement>(null)
   const auto = props.mode === 'auto'
   // Re-title when the entries change; a resize re-titles through the observer.
@@ -416,7 +419,7 @@ export function ChartLegend<T>(props: ChartLegendProps<T>): ReactElement | null 
   return (
     <fieldset
       ref={rowRef}
-      aria-label="Legend"
+      aria-label={t('charts.legend')}
       data-basalt-chart-legend={props.mode}
       // `visibility: hidden` is the real guard (nothing is announced, focused or clickable);
       // `aria-hidden` is belt-and-braces for a tree that ignores computed visibility.

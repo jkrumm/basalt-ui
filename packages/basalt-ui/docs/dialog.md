@@ -35,7 +35,7 @@ DialogTrigger({ className, ...props }: DialogTriggerProps): ReactElement
 
 The dialog panel with its backdrop, a light wash of the canvas so the page stays readable behind
 it. `title` is required and names the dialog; `description` is optional. The corner close button
-is part of the panel and named by the `dialog.close` message. A viewer adds `meta` (a muted line)
+is part of the panel and named by the `common.close` message. A viewer adds `meta` (a muted line)
 and `actions` (icon buttons) to the header. `split` is the wizard panel: no header and no
 padding, the title and description are read by assistive tech only, and the children (a
 `WizardDialog`) draw their own top bar with a `DialogClose`.
@@ -74,7 +74,7 @@ DialogDescription({ className, ...props }: DialogDescriptionProps): ReactElement
 
 ### `DialogClose`
 
-Closes the dialog. With no children it is the corner glyph, named by the `dialog.close` message;
+Closes the dialog. With no children it is the corner glyph, named by the `common.close` message;
 with children it is a bare close trigger: pass `render={<Button />}` for a Cancel button.
 
 ```ts

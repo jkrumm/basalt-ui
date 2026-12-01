@@ -13,6 +13,7 @@ import { useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { actionEnabled } from '../../core/action'
 import type { Action } from '../../core/action'
@@ -106,7 +107,7 @@ export function BulkBar<T>(props: BulkBarProps<T>): ReactElement | null {
 }
 
 function ListBulkBar({ count, actions, onClear }: ListBulkBarProps): ReactElement | null {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   if (count === 0) return null
   return (
     <div
@@ -117,7 +118,7 @@ function ListBulkBar({ count, actions, onClear }: ListBulkBarProps): ReactElemen
       className="flex max-w-full min-w-0 flex-wrap items-center gap-1 rounded-card border border-border bg-popover p-1.5 text-popover-foreground shadow-overlay"
     >
       <output className="px-2 text-sm font-medium tabular-nums">
-        {t('table.selectedCount', count)}
+        {t('common.selectedCount', count)}
       </output>
       {actions.map((action) => {
         const Icon = action.icon
@@ -216,7 +217,7 @@ function BulkRow<T>({
   className: string
 }): ReactElement | null {
   const model = modelOf(instance)
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const { selection, bulk } = model
   if (selection === undefined || bulk === undefined || selection.count === 0) return null
 
@@ -236,7 +237,7 @@ function BulkRow<T>({
       <output className="text-sm font-medium">
         {allMatching
           ? t('table.allMatching', selection.count)
-          : t('table.selectedCount', selection.count)}
+          : t('common.selectedCount', selection.count)}
       </output>
       {sum}
       {canWiden && (

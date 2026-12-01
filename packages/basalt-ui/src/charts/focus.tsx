@@ -31,6 +31,8 @@ export type {
 export type { FocusScope, FocusSource } from '../core/focus-store'
 export { stepFocus, stepGroup } from '../core/focus-store'
 export { useFocusHandle, useFocusScope } from '../core/focus-handle'
+import { mark } from '../core/messages/mark'
+import { useText } from '../core/messages/use-text'
 
 /** What an engine host spreads on the wrapper around the engine: the one tab stop and its keys. */
 export type HostFocusProps = {
@@ -38,6 +40,7 @@ export type HostFocusProps = {
   role: 'group'
   'aria-roledescription': string
   'aria-label': string
+  'data-chart-role': ''
   onKeyDown: (event: KeyboardEvent<Element>) => void
   onBlur: () => void
   'data-chart-focus': ''
@@ -51,7 +54,7 @@ export type HostFocusProps = {
  */
 export function hostFocusProps<D>(
   focus: ChartFocus<D>,
-  label: string,
+  names: { label: string; role: string },
   step: (key: string, index: number | null) => number | null | undefined = (key) => focus.step(key),
   onStep?: (index: number | null) => void,
 ): HostFocusProps {
@@ -62,8 +65,9 @@ export function hostFocusProps<D>(
   return {
     tabIndex: 0,
     role: 'group',
-    'aria-roledescription': 'chart',
-    'aria-label': label,
+    'aria-roledescription': names.role,
+    'data-chart-role': '',
+    'aria-label': names.label,
     onKeyDown: (event) => {
       const next = step(event.key, focus.index)
       if (next === undefined) return
@@ -119,6 +123,7 @@ export function useCursorFocus<D>(
   options: { group: string | undefined; x: (d: D) => unknown; label: string },
 ): HostFocusProps | undefined {
   const { group, x, label } = options
+  const role = useText(mark)('mark.chartRole')
   const follow = useEffectEvent(() => {
     if (focus === undefined) return
     const set = chartSet(focus)
@@ -143,7 +148,12 @@ export function useCursorFocus<D>(
       pinned: false,
     })
   }
-  return hostFocusProps(focus, label, (key, index) => stepInX(focus, x, key, index), publish)
+  return hostFocusProps(
+    focus,
+    { label, role },
+    (key, index) => stepInX(focus, x, key, index),
+    publish,
+  )
 }
 
 /**

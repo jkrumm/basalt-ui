@@ -19,6 +19,7 @@ import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } fro
 import type { ComponentType, MouseEvent, ReactElement, ReactNode } from 'react'
 import { useFormat } from '../../core/format'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { useDebouncedCallback } from '../../core/debounce'
 import { ObjectMenu } from '../../core/object-menu'
@@ -286,7 +287,7 @@ function useViewsController<T>(
   model: TableModel<T>,
   options: TableViewsOptions,
 ): ViewsController<T> {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const param = options.view ?? model.viewMemory
   const list = useViews(model)
   const door = useDoor(model.id)
@@ -489,7 +490,7 @@ function ViewTab({
 
 /** The dot an unsaved change puts on its tab, and the words a screen reader hears for it. */
 function ModifiedMark(): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   return (
     <>
       <span
@@ -507,7 +508,7 @@ function ModifiedMark(): ReactElement {
  * Save and Discard while the shown view differs. A click on the active tab opens its menu.
  */
 export function ViewStrip<T>({ c }: { c: ViewsController<T> }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const numbers = useFormat()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const [adding, setAdding] = useState<HTMLElement | null>(null)
@@ -590,10 +591,10 @@ export function ViewStrip<T>({ c }: { c: ViewsController<T> }): ReactElement {
           className="inline-flex shrink-0 items-center gap-1 @max-regular:hidden"
         >
           <Button variant="ghost" size="sm" onClick={c.discard}>
-            {t('table.viewDiscard')}
+            {t('common.discard')}
           </Button>
           <Button variant="secondary" size="sm" onClick={() => void c.save()}>
-            {c.active === undefined ? t('table.viewSaveAs') : t('table.viewSave')}
+            {c.active === undefined ? t('common.saveAsView') : t('common.save')}
           </Button>
         </span>
       )}
@@ -675,7 +676,7 @@ export function useTableViews<T>(
 ): TableViewsResult {
   const model = modelOf(instance)
   const c = useViewsController(model, options)
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const layouts = useLayoutOptions(model)
   const layoutLabel = useLayoutLabel()
   const searchLabel = useSearchLabel(model.label)
@@ -712,7 +713,7 @@ export function useTableViews<T>(
     },
     chips: <ChipList model={model} />,
     tabs: { kind: 'controls-slot', count: 1, render: () => <ViewStrip c={c} /> },
-    settings: { label: t('table.viewEdit'), onClick: () => c.show('root') },
+    settings: { label: t('common.editView'), onClick: () => c.show('root') },
     layout:
       layouts.length < 2
         ? undefined
@@ -748,7 +749,7 @@ export function ViewsBar<T>({
   view?: ViewParam | undefined
   onExport?: (() => void) | undefined
 }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const c = useViewsController(model, {
     ...(view !== undefined && { view }),
     ...(onExport !== undefined && { onExport }),
@@ -763,7 +764,7 @@ export function ViewsBar<T>({
         variant="ghost"
         size="sm"
         shape="icon"
-        aria-label={t('table.viewEdit')}
+        aria-label={t('common.editView')}
         onClick={() => c.show('root')}
       >
         <EditGlyph />

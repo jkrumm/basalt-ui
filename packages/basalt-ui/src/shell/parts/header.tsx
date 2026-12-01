@@ -39,6 +39,9 @@ import { useRailControl } from './grid'
 import { HeaderKebab, kebabTiers } from './header-kebab'
 import { WORKSPACE_COLLAPSED_HIDE, WorkspaceMenu } from './workspace-switcher'
 import { PRINT_OFF } from './print'
+import { useMessages } from '../../core/messages/use-messages'
+import { sidebarToggleName } from './rail-text'
+import { shell } from '../../core/messages/shell'
 
 /** The height a `custom` or `popover` global action is clipped to: one control row. */
 export const HEADER_BOX_HEIGHT = 32
@@ -86,9 +89,10 @@ function Brand({
   native: boolean
   workspace?: WorkspaceSwitcher | undefined
 }): ReactElement {
+  const t = useMessages(shell)
   const Logo = brand.logo
   const rail = useRailControl()
-  const label = rail.collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+  const label = sidebarToggleName(t, rail.collapsed)
   return (
     <div
       data-slot="shell-brand-zone"

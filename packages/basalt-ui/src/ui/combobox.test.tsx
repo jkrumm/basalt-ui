@@ -81,7 +81,7 @@ describe('combobox module', () => {
 
   test('overriding the message key combobox.dismiss changes the rendered label', async () => {
     await open(
-      <IntlScope messages={{ 'combobox.dismiss': 'Schließen' }}>
+      <IntlScope messages={{ 'common.dismiss': 'Schließen' }}>
         <Cities defaultOpen />
       </IntlScope>,
     )
@@ -92,7 +92,7 @@ describe('combobox module', () => {
 
   test('closing and reopening keeps the override (open/close cycles)', async () => {
     const view = (isOpen: boolean): ReactElement => (
-      <IntlScope messages={{ 'combobox.dismiss': 'Schließen' }}>
+      <IntlScope messages={{ 'common.dismiss': 'Schließen' }}>
         <Combobox items={ITEMS} open={isOpen}>
           <ComboboxInput aria-label="City" />
           <ComboboxContent>
@@ -141,7 +141,7 @@ describe('combobox module', () => {
 
   test('the remove name comes from the message key combobox.remove', async () => {
     await open(
-      <IntlScope messages={{ 'combobox.remove': (_f, label) => `${label} entfernen` }}>
+      <IntlScope messages={{ 'common.remove': (_f, label) => `${label} entfernen` }}>
         <Combobox multiple items={ITEMS} defaultValue={['Berlin']}>
           <ComboboxChips aria-label="Cities" />
         </Combobox>

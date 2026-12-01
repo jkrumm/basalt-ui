@@ -1,5 +1,5 @@
 /**
- * The v3 legend: entries as data, in the server HTML, a failed entry reading `charts.unavailable`
+ * The v3 legend: entries as data, in the server HTML, a failed entry reading `common.unavailable`
  * (one string, overridable through the provider's messages), and a failed series through
  * `CartesianChart` drawing nothing while the phase stays ready.
  */
@@ -51,9 +51,9 @@ describe('Legend', () => {
     expect(el.querySelector('[data-legend-key="a"]')?.textContent).toBe('Alpha')
   })
 
-  test('the string is the provider message `charts.unavailable`', () => {
+  test('the string is the provider message `common.unavailable`', () => {
     const el = html(
-      <IntlScope messages={{ 'charts.unavailable': 'nicht verfügbar' }}>
+      <IntlScope messages={{ 'common.unavailable': 'nicht verfügbar' }}>
         <Legend entries={entries} />
       </IntlScope>,
     )

@@ -15,29 +15,17 @@ import type { BasaltMessages } from './index'
  * - `filters.showing(shown, total)`: the trigger popover's live match line.
  */
 export type FiltersMessages = Record<
-  | 'filters.title'
-  | 'filters.showMore'
-  | 'filters.resetAll'
-  | 'filters.on'
-  | 'filters.off'
-  | 'filters.filter',
+  'filters.showMore' | 'filters.on' | 'filters.off' | 'filters.filter',
   string
 > &
   Record<'filters.showing', (f: Format, shown: number, total: number) => string> &
-  Record<
-    'filters.count' | 'filters.moreFilters' | 'filters.selected',
-    (f: Format, n: number) => string
-  >
+  Record<'filters.moreFilters', (f: Format, n: number) => string>
 
 export const filters = {
-  'filters.title': 'Filters',
   'filters.showMore': 'More filters',
-  'filters.resetAll': 'Reset all',
   'filters.on': 'On',
   'filters.off': 'Off',
   'filters.filter': 'Filter',
   'filters.showing': (f, shown, total) => `Showing ${f.number(shown)} of ${f.number(total)}`,
-  'filters.count': (f, n) => (n > 0 ? `Filters (${f.number(n)})` : 'Filters'),
   'filters.moreFilters': (f, n) => `${f.number(n)} more filters`,
-  'filters.selected': (f, n) => `${f.number(n)} selected`,
 } satisfies Partial<BasaltMessages>

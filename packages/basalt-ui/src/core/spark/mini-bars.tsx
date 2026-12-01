@@ -17,6 +17,8 @@ import {
   useSparkFormat,
 } from './sparkline-shared'
 import type { Row } from './sparkline-shared'
+import { useMessages } from '../../core/messages/use-messages'
+import { mark } from '../../core/messages/mark'
 
 type Form = NonNullable<MiniBarsProps['form']>
 
@@ -73,6 +75,7 @@ export function MiniBarsView(
     tabStop?: boolean | undefined
   },
 ): ReactElement {
+  const t = useMessages(mark)
   const { points, height, width, axisLabels, format, cap, focus, form = 'bars' } = props
   const common = props.common ?? MARK_COMMON
   const { f, fmt } = useSparkFormat(format)
@@ -106,7 +109,7 @@ export function MiniBarsView(
     <SparkFrame
       slot="mini-bars"
       ariaLabel={props.sentence}
-      summary={props.summary ?? (form === 'ticks' ? undefined : summaryOf(all, fmt))}
+      summary={props.summary ?? (form === 'ticks' ? undefined : summaryOf(all, fmt, t))}
       height={height}
       width={width}
       axisLabels={axisLabels}
@@ -115,7 +118,7 @@ export function MiniBarsView(
       onRead={props.onRead}
       tabStop={props.tabStop}
       readout={(row) => readoutOf(stated(row, form), fmt, f)}
-      announce={(row) => announceOf(stated(row, form), fmt, f)}
+      announce={(row) => announceOf(stated(row, form), fmt, f, t)}
       indexAt={(clientX, plot) => {
         let best = rows.length - 1
         let distance = Number.POSITIVE_INFINITY

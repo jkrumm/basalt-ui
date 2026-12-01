@@ -567,7 +567,8 @@ async function focusCrop(c: Ctx, name: string, path: string): Promise<void> {
 /** Runs in the page: focuses the anchor's first visible focus host and names it with the key its role takes; null when it holds none. */
 export function focusKeysHost(el: Element): { host: string; key: KeyLog['key'] } | null {
   // Inline: the function is serialised into the page, so it reaches no module constant.
-  const chartHost = '[aria-roledescription="chart"]'
+  // A focus host marks itself; the engine's own svg says only its English role description.
+  const chartHost = '[data-chart-role], [aria-roledescription="chart"]'
   const rowHost =
     'tr[tabindex="0"], [role="row"][tabindex="0"], [role="grid"][tabindex="0"], [role="treegrid"][tabindex="0"], [role="treeitem"][tabindex="0"], [role="listbox"][tabindex="0"], [role="list"][tabindex="0"]'
   const visible = (e: Element): boolean => e.checkVisibility()

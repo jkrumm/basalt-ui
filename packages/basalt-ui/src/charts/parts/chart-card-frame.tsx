@@ -7,7 +7,8 @@
  * is Base-UI-free: `cn`, `resolvePhase`, `PhaseBoundary`, `DeltaBadge`.
  */
 import type { ReactElement, ReactNode } from 'react'
-import { couldNotLoad } from '../../core/could-not-load'
+import { common } from '../../core/messages/common'
+import { useMessages } from '../../core/messages/use-messages'
 import { cn } from '../../core/cn'
 import { AppLink } from '../../core/link'
 import { OfflineLine } from '../../core/offline-line'
@@ -25,10 +26,10 @@ const ACTION =
 
 const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
 
-const ERROR_TEXT = {
-  forbidden: 'You do not have access to this.',
-  'not-found': 'This no longer exists.',
-  default: 'Could not load this. The request failed.',
+const ERROR_KEY = {
+  forbidden: 'common.error.forbidden',
+  'not-found': 'common.error.notFound',
+  default: 'common.error.default',
 } as const
 
 function ErrorArm({
@@ -43,6 +44,7 @@ function ErrorArm({
   /** The card's title: the default text names it ("Could not load revenue."). */
   title?: string | undefined
 }): ReactElement {
+  const t = useMessages(common)
   const kind = resolved?.kind
   const message = resolved?.message
   // A card is read alone, in its own shot and in its own corner of the page: it holds its own Retry
@@ -57,8 +59,8 @@ function ErrorArm({
     >
       <p className="text-sm text-foreground">
         {kind === undefined && title?.trim()
-          ? `${couldNotLoad(title)}.`
-          : ERROR_TEXT[kind ?? 'default']}
+          ? t('common.couldNotLoad', title)
+          : t(ERROR_KEY[kind ?? 'default'])}
       </p>
       {message !== undefined && kind === undefined && (
         <p className="text-xs text-muted-foreground">{message}</p>
@@ -84,13 +86,14 @@ function OfflineArm(): ReactElement {
 }
 
 function EmptyArm({ empty }: { empty: Empty }): ReactElement {
+  const t = useMessages(common)
   const { cause, action, filtered } = empty
   return (
     <div className="flex h-full min-h-24 flex-col items-center justify-center gap-2 px-(--basalt-card-edge) py-3 text-center">
       <p className="text-sm text-muted-foreground">{cause}</p>
       {filtered !== undefined ? (
         <button type="button" className={ACTION} onClick={filtered.reset}>
-          Clear filters
+          {t('common.clearFilters')}
         </button>
       ) : (
         action !== undefined &&
@@ -150,6 +153,7 @@ export function PhaseBox({
   title,
   minHeight,
 }: PhaseBoxProps): ReactElement {
+  const t = useMessages(common)
   const phase = resolved.tag === 'stale' ? 'stale' : 'ready'
   return (
     <div
@@ -172,7 +176,7 @@ export function PhaseBox({
           </PhaseBoundary>
           {resolved.tag === 'stale' && (
             <output className="absolute top-0 right-0 rounded-chip bg-card px-1.5 text-micro text-muted-foreground">
-              {resolved.refreshFailed ? 'Could not refresh. Showing earlier data.' : 'Updating'}
+              {resolved.refreshFailed ? t('common.refreshFailed') : t('common.updating')}
             </output>
           )}
         </>

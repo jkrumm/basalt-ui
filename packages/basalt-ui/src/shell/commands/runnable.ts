@@ -19,6 +19,8 @@ import { navCommands } from './nav-commands'
 import { openResult } from './palette-sources'
 import { paletteItemOf } from './rank'
 import type { PaletteItem } from './rank'
+import { useMessages } from '../../core/messages/use-messages'
+import { shell } from '../../core/messages/shell'
 
 const NO_LIVE: readonly LiveAction[] = []
 
@@ -43,6 +45,7 @@ function liveSteps(action: LiveAction): readonly Chord[] {
  * at the provider's locale (an input of the memo, so a language switch relists them).
  */
 export function useRunnable(commands: CommandSet): readonly PaletteItem[] {
+  const t = useMessages(shell)
   const router = useRouter()
   const locale = useLocale()
   const nav = navFor(router)
@@ -50,7 +53,7 @@ export function useRunnable(commands: CommandSet): readonly PaletteItem[] {
   return useMemo<readonly PaletteItem[]>(
     () => [
       ...commands.entries.map((entry) => paletteItemOf(entry, locale)),
-      ...(nav === undefined ? [] : navCommands(nav)).map((cmd): PaletteItem => ({
+      ...(nav === undefined ? [] : navCommands(nav, t)).map((cmd): PaletteItem => ({
         id: cmd.id,
         label: cmd.label,
         group: cmd.group,
@@ -77,6 +80,6 @@ export function useRunnable(commands: CommandSet): readonly PaletteItem[] {
         },
       })),
     ],
-    [commands, nav, live, router, locale],
+    [commands, nav, live, router, locale, t],
   )
 }

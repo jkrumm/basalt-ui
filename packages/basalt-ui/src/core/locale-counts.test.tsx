@@ -10,6 +10,8 @@ import { rowName } from '../shell/parts/rail-text'
 import { badgedLabel } from '../shell/parts/mobile/section-nav/parts'
 import { CountBadge } from '../ui/badge'
 import { createFormat } from './format'
+import { shell } from './messages/shell'
+import type { Translate } from './messages/use-messages'
 import { BasaltProvider } from './provider'
 
 afterEach(cleanup)
@@ -18,7 +20,9 @@ describe('counts under locale de', () => {
   test('a badged name groups a four-digit count', () => {
     const de = createFormat({ locale: 'de' })
     expect(rowName('Inbox', 1200, de)).toBe('Inbox, 1.200')
-    expect(badgedLabel('Inbox', { count: 1200 }, de)).toBe('Inbox, 1.200')
+    const text = ((key: 'shell.badgeCount', label: string, count: number) =>
+      shell[key](de, label, count)) as Translate<typeof shell>
+    expect(badgedLabel('Inbox', { count: 1200 }, text)).toBe('Inbox, 1.200')
   })
 
   test('a header action names and shows its grouped badge', () => {

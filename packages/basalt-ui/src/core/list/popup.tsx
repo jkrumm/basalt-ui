@@ -10,6 +10,7 @@ import { ControlScopeProvider } from '../control-scope'
 import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../popup-position'
 import { select } from '../messages/select'
 import { useMessages } from '../messages/use-messages'
+import { common } from '../messages/common'
 
 /** The popup anchors to the whole field box (input or chips), and its width follows it. */
 export const AnchorContext = createContext<Ref<HTMLDivElement> | undefined>(undefined)
@@ -27,7 +28,7 @@ function relabel(root: Element, text: string): void {
 }
 
 export function useDismissRef(): (node: HTMLElement | null) => (() => void) | undefined {
-  const text = useMessages(select)('combobox.dismiss')
+  const text = useMessages(select, common)('common.dismiss')
   return useCallback(
     (node) => {
       if (node === null) return undefined

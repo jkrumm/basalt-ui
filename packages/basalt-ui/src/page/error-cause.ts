@@ -1,13 +1,13 @@
-import type { home } from '../core/messages/home'
+import type { common } from '../core/messages/common'
 import type { ErrorKind } from '../core/phase'
 
 export { RETRY_KEY } from '../core/retry-label'
 
 export const ERROR_KEYS = {
-  forbidden: 'home.error.forbidden',
-  'not-found': 'home.error.not-found',
-  default: 'home.error.default',
-} as const satisfies Record<ErrorKind | 'default', keyof typeof home>
+  forbidden: 'common.error.forbidden',
+  'not-found': 'common.error.notFound',
+  default: 'common.error.default',
+} as const satisfies Record<ErrorKind | 'default', keyof typeof common>
 
 /** What a failed query says: the kind's line, and the source's own message only when it has no kind. */
 export function errorCause(

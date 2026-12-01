@@ -17,6 +17,8 @@ import { CV } from '../core/theme'
 import { defaultNumberFormat } from '../core/compile'
 import { asMarks } from './cartesian-adapt'
 import { CartesianPlot } from './cartesian'
+import { useMessages } from '../../core/messages/use-messages'
+import { charts } from '../../core/messages/charts'
 
 /** One bar of a waterfall: a step of the input, or the closing total. */
 export type WaterfallStep<D> = {
@@ -126,6 +128,7 @@ const LABEL_DY = -6
  * />
  */
 export function Waterfall<D>(props: WaterfallProps<D>): ReactElement {
+  const t = useMessages(charts)
   const { locale } = useIntl()
   const format = props.format ?? ((v: number) => defaultNumberFormat(v, locale))
   const steps = waterfallSteps(props)
@@ -150,14 +153,15 @@ export function Waterfall<D>(props: WaterfallProps<D>): ReactElement {
         {
           mark: 'bar',
           key: 'step',
-          label: props.valueLabel ?? 'Amount',
+          label: props.valueLabel ?? t('charts.amount'),
           color: ink,
           y: (s) => s.end,
           format: (_, s) => caption(s),
         },
       ]}
       tooltip={{
-        rows: (s) => (s.kind === 'total' ? [] : [{ label: 'Running total', value: format(s.end) }]),
+        rows: (s) =>
+          s.kind === 'total' ? [] : [{ label: t('charts.runningTotal'), value: format(s.end) }],
       }}
       marks={(plot) =>
         asMarks([

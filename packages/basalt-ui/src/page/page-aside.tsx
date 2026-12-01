@@ -7,6 +7,7 @@ import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { PanelHandle, usePanelWidth } from '../core/panel'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { LeaveGuardContext, createLeaveGuard } from '../core/leave-guard'
 import type { RecordSequence } from '../core/ports'
 import { Button } from '../ui/button'
@@ -62,7 +63,7 @@ export function PageAsidePanel({
   onCommit,
   children,
 }: PanelProps): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   const labels = usePanelLabels()
   const panel = useRef<HTMLElement>(null)
   const style: PanelStyle = { '--page-aside-w': `${width}px` }
@@ -93,7 +94,7 @@ export function PageAsidePanel({
         title={title}
         records={records}
         onClose={onClose}
-        closeLabel={t('page.closeAside')}
+        closeLabel={t('common.closePanel')}
         closeMark="data-aside-close"
       />
       <PanelBody>{children}</PanelBody>

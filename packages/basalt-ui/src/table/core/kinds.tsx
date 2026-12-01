@@ -17,6 +17,7 @@ import type {
   SparkThreshold,
 } from '../../core/mark-types'
 import { MiniBarsView } from '../../core/spark/mini-bars'
+import { table } from '../../core/messages/table'
 import { SparklineView } from '../../core/spark/sparkline'
 import type { DateStyle, Format } from '../../core/format'
 import type { Delta, IconComponent, LinkHref, Tone } from '../../core/ports'
@@ -2257,7 +2258,7 @@ export function col<T>(): Col<T> {
       return build<T>({
         kind: 'actions',
         id: 'actions',
-        header: labelOf(o?.header) ?? 'Actions',
+        header: labelOf(o?.header) ?? table['table.actionsHeader'],
         value: () => undefined,
         draw: null,
         extra: { actions },

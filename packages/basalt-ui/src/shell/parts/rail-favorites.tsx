@@ -21,7 +21,9 @@ import { Tooltip } from '../../ui/tooltip'
 import { useContext } from 'react'
 import { useRailControl } from './grid'
 import { RAIL_ROW } from './rail-rows'
-import { RAIL_TEXT } from './rail-text'
+import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
+import { shell } from '../../core/messages/shell'
 
 const LABEL =
   'flex h-6 w-full items-center gap-1.5 px-2.5 text-micro font-medium tracking-wide text-faint uppercase @max-[120px]:hidden'
@@ -97,9 +99,10 @@ function FavoriteLink({
 }
 
 function ExpandedRows({ api, here }: { api: FavoritesApi; here: string }): ReactElement {
+  const t = useMessages(shell, common)
   return (
     <SortableList
-      label={RAIL_TEXT.favorites}
+      label={t('common.favorites')}
       items={api.entries}
       itemLabel={(entry) => entry.label}
       onMove={({ from, to }) => api.move(from, to)}
@@ -114,7 +117,7 @@ function ExpandedRows({ api, here }: { api: FavoritesApi; here: string }): React
             variant="ghost"
             size="sm"
             shape="icon"
-            aria-label={RAIL_TEXT.removeFavorite(entry.label)}
+            aria-label={t('shell.removeFavorite', entry.label)}
             data-slot="shell-favorite-remove"
             className="absolute end-1 opacity-0 group-focus-within/fav:opacity-100 group-hover/fav:opacity-100"
             onClick={() => api.remove(entry.id)}
@@ -143,6 +146,7 @@ function CollapsedRows({ api, here }: { api: FavoritesApi; here: string }): Reac
 
 /** The section, or nothing while no record is a favorite or outside an `AppShell`. */
 export function RailFavorites(): ReactElement | null {
+  const t = useMessages(shell, common)
   const api = useContext(FavoritesContext)
   const { collapsed } = useRailControl()
   const here = useRouterState({ select: (s) => (s.resolvedLocation ?? s.location).href })
@@ -150,7 +154,7 @@ export function RailFavorites(): ReactElement | null {
   return (
     <section data-slot="shell-rail-favorites" className="mt-1.5 flex flex-col">
       <h2 data-slot="shell-rail-section-label" className={LABEL}>
-        {RAIL_TEXT.favorites}
+        {t('common.favorites')}
       </h2>
       {collapsed ? <CollapsedRows api={api} here={here} /> : <ExpandedRows api={api} here={here} />}
     </section>

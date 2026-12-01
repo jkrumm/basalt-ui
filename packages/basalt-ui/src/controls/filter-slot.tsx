@@ -14,6 +14,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { home as homeMessages } from '../core/messages/home'
 import type { ControlHandle, ControlsSlot } from '../core/ports'
 import { SlotHomeContext } from '../core/slot-home'
@@ -56,7 +57,7 @@ const SIZE: Record<ControlPresentation, ControlSize> = { pill: 'md', row: 'md', 
 type AnySpec = FilterSpec<any>
 
 function ResetAll({ specs }: { specs: readonly AnySpec[] }): ReactElement | null {
-  const t = useMessages(homeMessages)
+  const t = useMessages(homeMessages, common)
   // Subscribe to every handle so the button appears and goes with the values.
   for (const s of specs) {
     // oxlint-disable-next-line react/rules-of-hooks -- a slot's specs are fixed for its lifetime
@@ -73,7 +74,7 @@ function ResetAll({ specs }: { specs: readonly AnySpec[] }): ReactElement | null
         for (const s of changed) s.handle.clear()
       }}
     >
-      {t('home.resetAll')}
+      {t('common.resetAll')}
     </button>
   )
 }
@@ -115,7 +116,7 @@ function CustomView<T>({
   render: (bind: ControlBinding<T>, home: CustomControlHome) => ReactNode
 }): ReactElement {
   const presentation = use(ControlPresentationContext)
-  const t = useMessages(homeMessages)
+  const t = useMessages(homeMessages, common)
   const format = useFormat()
   const [value, set] = handle.useValue()
   // oxlint-disable-next-line react/rules-of-hooks -- a handle's hooks are fixed for its lifetime
@@ -123,7 +124,7 @@ function CustomView<T>({
   const overrides = source === 'override'
   const row = presentation === 'row'
   const title = t(
-    'home.overridesGlobal',
+    'common.overridesGlobal',
     describeValue({ handle, label, scope: 'page' } satisfies FilterSpec<T>, inherited, format),
   )
   const clear = (): void => {
@@ -140,7 +141,7 @@ function CustomView<T>({
   const input = render(bind, { clear, size: SIZE[presentation] })
   const badge = overrides && (
     <span data-slot="override-badge" title={title} className="inline-flex shrink-0">
-      <Badge>{t('home.local')}</Badge>
+      <Badge>{t('common.local')}</Badge>
     </span>
   )
   const reset = (
@@ -152,7 +153,7 @@ function CustomView<T>({
         handle.clear()
       }}
     >
-      {row ? t('home.useGlobal') : t('home.resetToGlobal', label)}
+      {row ? t('common.useGlobal') : t('common.resetToGlobal', label)}
     </button>
   )
   return (

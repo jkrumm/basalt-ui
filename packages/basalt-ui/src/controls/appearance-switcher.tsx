@@ -18,6 +18,7 @@ import type {
 import { cn } from '../core/cn'
 import { controls as controlsMessages } from '../core/messages/controls'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { setScheme } from '../core/scheme'
 import type { Scheme } from '../core/scheme'
 import { Button } from '../ui/button'
@@ -70,9 +71,9 @@ const SCHEME_COPY = {
 } as const satisfies Record<Scheme, string>
 
 const DENSITY_COPY = {
-  dense: ['controls.appearance.dense', 'controls.appearance.denseHelp'],
+  dense: ['common.compact', 'controls.appearance.denseHelp'],
   normal: ['controls.appearance.normal', 'controls.appearance.normalHelp'],
-  comfortable: ['controls.appearance.comfortable', 'controls.appearance.comfortableHelp'],
+  comfortable: ['common.comfortable', 'controls.appearance.comfortableHelp'],
 } as const satisfies Record<AppearanceDensity, readonly [string, string]>
 
 const FRAME_COPY = {
@@ -114,7 +115,7 @@ export function AppearanceSwitcher({
   defaultFrame = 'panel',
   className,
 }: AppearanceSwitcherProps): ReactElement {
-  const t = useMessages(controlsMessages)
+  const t = useMessages(controlsMessages, common)
   const state = useAppearance()
   const base = accents[0]
   const density = state.density ?? 'dense'
@@ -194,7 +195,7 @@ export function AppearanceSwitcher({
         return (
           <FormField
             key={name}
-            label={t('controls.appearance.frame')}
+            label={t('common.layout')}
             description={t(FRAME_COPY[frame][1])}
             control={source<string>(frame, (next) =>
               setAppearance({ frame: next as AppearanceFrame }),

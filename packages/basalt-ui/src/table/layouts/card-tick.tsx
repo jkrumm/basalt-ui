@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { Checkbox } from '../../ui/checkbox'
 import type { SelectionApi } from '../core/selection'
@@ -16,11 +17,11 @@ export function CardTick<T>({
   title: string
   className?: string
 }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   return (
     <Checkbox
       data-slot="table-card-tick"
-      aria-label={t('table.cardPick', title)}
+      aria-label={t('common.selectNamed', title)}
       checked={selection.isSelected(id)}
       onCheckedChange={() => selection.toggle(id)}
       {...(className !== undefined && { className })}

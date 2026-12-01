@@ -14,6 +14,8 @@ import { Field } from '../ui/field'
 import { Input } from '../ui/input'
 import { FormFieldLayoutContext } from './form-field'
 import { RowIcon } from './row-icon'
+import { useMessages } from '../core/messages/use-messages'
+import { controls } from '../core/messages/controls'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const settingsRowParts = [
@@ -167,6 +169,7 @@ export function FormConfirmRow({
   onConfirm,
   className,
 }: FormConfirmRowProps): ReactElement {
+  const t = useMessages(controls)
   const labelId = useId()
   const descriptionId = useId()
   const [typed, setTyped] = useState('')
@@ -204,7 +207,7 @@ export function FormConfirmRow({
           </div>
           <div className="flex min-w-0 flex-col gap-2 @regular:flex-row @regular:items-end">
             <Field
-              label={`Type ${confirmText} to confirm`}
+              label={t('controls.typeToConfirm', confirmText)}
               className="min-w-0 flex-1 @regular:max-w-72"
             >
               <Input

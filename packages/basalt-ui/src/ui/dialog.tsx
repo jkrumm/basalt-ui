@@ -8,6 +8,7 @@ import { ControlScopeProvider } from '../core/control-scope'
 import { LeaveGuardContext, useGuardedOpen, useLeaveGuard } from '../core/leave-guard'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import type { IconComponent } from '../core/ports'
 import { buttonVariants } from './button'
 import { headerActions } from './header-actions'
@@ -185,7 +186,7 @@ export function DialogTrigger({ className, ...props }: DialogTriggerProps): Reac
 /**
  * The dialog panel with its backdrop, a light wash of the canvas so the page stays readable behind
  * it. `title` is required and names the dialog; `description` is optional. The corner close button
- * is part of the panel and named by the `dialog.close` message. A viewer adds `meta` (a muted line)
+ * is part of the panel and named by the `common.close` message. A viewer adds `meta` (a muted line)
  * and `actions` (icon buttons) to the header. `split` is the wizard panel: no header and no
  * padding, the title and description are read by assistive tech only, and the children (a
  * `WizardDialog`) draw their own top bar with a `DialogClose`.
@@ -289,14 +290,14 @@ export function DialogDescription({ className, ...props }: DialogDescriptionProp
 }
 
 /**
- * Closes the dialog. With no children it is the corner glyph, named by the `dialog.close` message;
+ * Closes the dialog. With no children it is the corner glyph, named by the `common.close` message;
  * with children it is a bare close trigger: pass `render={<Button />}` for a Cancel button.
  *
  * @example
  * <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
  */
 export function DialogClose({ className, children, ...props }: DialogCloseProps): ReactElement {
-  const t = useMessages(dialogs)
+  const t = useMessages(dialogs, common)
   if (children !== undefined) {
     return (
       <BaseDialog.Close {...props} data-slot="dialog-close" className={cn('focus-ring', className)}>
@@ -306,7 +307,7 @@ export function DialogClose({ className, children, ...props }: DialogCloseProps)
   }
   return (
     <BaseDialog.Close
-      aria-label={t('dialog.close')}
+      aria-label={t('common.close')}
       {...props}
       data-slot="dialog-close"
       className={cn(buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' }), className)}

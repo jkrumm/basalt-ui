@@ -32,6 +32,8 @@ import type {
   CoreProgressBlock,
 } from '../core/block-model'
 import type { RailBlockRow } from '../core/projector'
+import { useMessages } from '../../core/messages/use-messages'
+import { shell } from '../../core/messages/shell'
 
 /** The rail is 64 px collapsed and 240 px expanded; the collapsed form keys off this. */
 const COLLAPSED = '@max-[120px]'
@@ -119,6 +121,7 @@ function BlockItem({ item }: { item: CoreBlockItem }): ReactElement {
 
 /** The rows and the "Show more" toggle. The toggle is ephemeral: a reach, not a preference. */
 function ListItems({ block, visible }: { block: CoreListBlock; visible: number }): ReactElement {
+  const t = useMessages(shell)
   const [showAll, setShowAll] = useState(false)
   const shown = showAll ? block.items.length : visible
   return (
@@ -133,7 +136,7 @@ function ListItems({ block, visible }: { block: CoreListBlock; visible: number }
           className={cn(ROW, ROW_BUTTON, 'text-xs')}
           onClick={() => setShowAll(!showAll)}
         >
-          {showAll ? 'Show less' : 'Show more'}
+          {showAll ? t('shell.showLess') : t('shell.showMore')}
         </button>
       )}
     </div>

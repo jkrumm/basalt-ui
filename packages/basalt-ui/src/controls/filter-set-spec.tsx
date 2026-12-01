@@ -17,6 +17,7 @@ import { useLocale } from '../core/use-locale'
 import { useFormat } from '../core/format'
 import type { Format } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { SlotHomeContext } from '../core/slot-home'
 import { filters } from '../core/messages/filters'
 import type { Translate } from '../core/messages/use-messages'
@@ -33,7 +34,7 @@ import { FilterMenu, MENU_FROM } from './filter-set-menu'
 import type { Match } from './filter-set-menu'
 import { describeValue } from './renderers'
 
-type T = Translate<typeof filters>
+type T = Translate<typeof filters & typeof common>
 
 /**
  * The text a pill prints for `value`: the value itself, the filter's name when there is none. The
@@ -49,7 +50,7 @@ function pillText(spec: AnySpec, value: unknown, t: T, format: Format): string {
       const held = value as readonly unknown[]
       return held.length === 1
         ? describeValue(spec, held, format)
-        : t('filters.selected', held.length)
+        : t('common.selectedCount', held.length)
     }
     case 'number':
       return typeof value === 'number' && Number.isFinite(value)
@@ -73,7 +74,7 @@ function ResetAll({
   reset(): void
   className?: string
 }): ReactElement {
-  const t = useMessages(filters)
+  const t = useMessages(filters, common)
   return (
     <button
       type="button"
@@ -83,7 +84,7 @@ function ResetAll({
       className={`${buttonVariants({ variant: 'ghost', size: 'sm' })} ${className}`}
       onClick={reset}
     >
-      {t('filters.resetAll')}
+      {t('common.resetAll')}
     </button>
   )
 }
@@ -105,7 +106,7 @@ function pickKey(kind: AnySpec['handle']['kind'], value: unknown): unknown {
 }
 
 function Pill({ spec, size }: { spec: AnySpec; size: 'sm' | 'md' }): ReactElement {
-  const t = useMessages(filters)
+  const t = useMessages(filters, common)
   const [value] = spec.handle.useValue()
   const format = useFormat()
   const text = pillText(spec, value, t, format)
@@ -161,7 +162,7 @@ function Fold({
   census: Census
   size: 'sm' | 'md'
 }): ReactElement {
-  const t = useMessages(filters)
+  const t = useMessages(filters, common)
   const numbers = useFormat()
   return (
     <Popover>
@@ -200,14 +201,14 @@ function PhoneSheet({
   census: Census
   size: 'sm' | 'md'
 }): ReactElement {
-  const t = useMessages(filters)
+  const t = useMessages(filters, common)
   return (
     <div className="@regular:hidden">
       <Sheet>
         <SheetTrigger render={<Button variant="secondary" size={size} />}>
-          <span data-slot="filter-count">{t('filters.count', census.count)}</span>
+          <span data-slot="filter-count">{t('common.filtersCount', census.count)}</span>
         </SheetTrigger>
-        <SheetContent title={t('filters.title')}>
+        <SheetContent title={t('common.filters')}>
           <FoldedControls>
             <div data-slot="filter-sheet" className="flex flex-col gap-4">
               {specs.map((spec) => (
@@ -231,7 +232,7 @@ function PillSet({
   census: Census
   presentation: ControlPresentation
 }): ReactElement {
-  const t = useMessages(filters)
+  const t = useMessages(filters, common)
   const rowRef = useRef<HTMLDivElement | null>(null)
   const visible = useFold(
     rowRef,
@@ -247,7 +248,7 @@ function PillSet({
     <fieldset
       data-slot="filter-set"
       data-presentation={presentation}
-      aria-label={t('filters.title')}
+      aria-label={t('common.filters')}
       className="m-0 w-full min-w-0 max-w-full border-0 p-0"
     >
       <div className={cn('w-full min-w-0 max-w-full', !inBar && '@container')}>
@@ -285,12 +286,12 @@ function PillSet({
 }
 
 function RowSet({ specs, census }: { specs: readonly AnySpec[]; census: Census }): ReactElement {
-  const t = useMessages(filters)
+  const t = useMessages(filters, common)
   return (
     <fieldset
       data-slot="filter-set"
       data-presentation="row"
-      aria-label={t('filters.title')}
+      aria-label={t('common.filters')}
       className="m-0 flex w-full min-w-0 flex-col gap-4 border-0 p-0"
     >
       {specs.map((spec) => (
@@ -308,7 +309,7 @@ function Body({
   specs: readonly AnySpec[]
   match: Match | undefined
 }): ReactElement {
-  const t = useMessages(filters)
+  const t = useMessages(filters, common)
   const presentation = use(ControlPresentationContext)
   const home = use(SlotHomeContext)
   const census = useCensus(specs)
@@ -316,9 +317,9 @@ function Body({
   // The page bar's view row stays one line: three filters or more are one trigger, not pills.
   if (home === 'page-bar' && specs.length >= MENU_FROM) {
     const labels = {
-      title: t('filters.title'),
-      name: t('filters.count', census.count),
-      reset: t('filters.resetAll'),
+      title: t('common.filters'),
+      name: t('common.filtersCount', census.count),
+      reset: t('common.resetAll'),
     }
     return <FilterMenu specs={specs} census={census} match={match} labels={labels} />
   }

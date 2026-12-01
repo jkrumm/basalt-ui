@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import { couldNotLoad } from './could-not-load'
+import { common } from './messages/common'
+import { plainMessages } from './messages/use-messages'
+
+/** The catalogue's title-named load error, without its closing period (the test names the words). */
+const couldNotLoad = (label = ''): string =>
+  plainMessages(common)('common.couldNotLoad', label).replace(/\.$/, '')
 
 describe('couldNotLoad', () => {
   test('a plain capitalised first word lowercases', () => {

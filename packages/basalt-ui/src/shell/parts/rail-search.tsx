@@ -7,18 +7,20 @@ import type { ReactElement } from 'react'
 import { useRailControl } from './grid'
 import { Kbd } from '../../ui/kbd'
 import { Tooltip } from '../../ui/tooltip'
-import { RAIL_TEXT } from './rail-text'
+import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 
 export function RailSearch({ onOpen }: { onOpen: () => void }): ReactElement {
+  const t = useMessages(common)
   const { collapsed, popupSide = 'right' } = useRailControl()
   return (
     // In the rail the row sits 6 px under the brand; in the header it centres on the row.
     <div className={popupSide === 'right' ? 'mt-1.5' : undefined}>
-      <Tooltip label={RAIL_TEXT.search} side={popupSide} disabled={!collapsed}>
+      <Tooltip label={t('common.search')} side={popupSide} disabled={!collapsed}>
         <button
           type="button"
           data-slot="shell-rail-search"
-          aria-label={RAIL_TEXT.search}
+          aria-label={t('common.search')}
           onClick={onOpen}
           className="flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring"
         >
@@ -40,7 +42,7 @@ export function RailSearch({ onOpen }: { onOpen: () => void }): ReactElement {
             </svg>
           </span>
           <span className="min-w-0 flex-1 truncate text-start @max-[120px]:sr-only">
-            {RAIL_TEXT.search}
+            {t('common.search')}
           </span>
           <span className="flex shrink-0 gap-0.5 @max-[120px]:hidden">
             <Kbd>Mod</Kbd>

@@ -13,18 +13,21 @@ import type { ListFocus } from './ports'
 export type MarkTargetProps = {
   tabIndex: 0
   role: 'group'
-  'aria-roledescription': 'chart'
+  'aria-roledescription': string
+  /** What a selector finds a focus host by; the role description is translated. */
+  'data-chart-role': ''
   onKeyDown: (event: KeyboardEvent<Element>) => void
   onBlur: (event: FocusEvent<Element>) => void
   onPointerLeave: (event: PointerEvent<Element>) => void
 }
 
-export function markTarget(focus: ListFocus<unknown>): MarkTargetProps {
+export function markTarget(focus: ListFocus<unknown>, role: string): MarkTargetProps {
   const store = storeOf(focus)
   return {
     tabIndex: 0,
     role: 'group',
-    'aria-roledescription': 'chart',
+    'aria-roledescription': role,
+    'data-chart-role': '',
     onKeyDown: (event) => {
       const next = store.step(event.key)
       if (next === undefined) return

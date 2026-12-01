@@ -1,5 +1,6 @@
 import type { Action } from '../core/action'
 import type { Translate } from '../core/messages/use-messages'
+import type { common } from '../core/messages/common'
 import type { kanban } from '../core/messages/kanban'
 import type { KanbanCardProps, Move } from './contract'
 
@@ -14,7 +15,7 @@ export function kanbanActions<C extends string>(
   id: string,
   move: MoveSpec<C> | 'static',
   menu: readonly Action[] | undefined,
-  t: Translate<typeof kanban>,
+  t: Translate<typeof kanban & typeof common>,
 ): { moves: Action[]; extras: Action[] } {
   const moves: Action[] = []
   if (move !== 'static') {

@@ -10,6 +10,7 @@ import { AppLink } from '../../core/link'
 import { page } from '../../core/messages/page'
 import { resolvePhase } from '../../core/phase'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { Button } from '../../ui/button'
 import { CountBadge } from '../../ui/badge'
 import { Menu, MenuContent, MenuTrigger } from '../../ui/menu'
@@ -76,7 +77,7 @@ const LINK =
   'flex h-ctl min-w-0 pointer-coarse:min-h-11 flex-1 items-center gap-2 rounded-ctrl px-2.5 text-sm whitespace-nowrap text-muted-foreground focus-ring hover:bg-accent hover:text-foreground aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground'
 
 function Badge({ badge }: { badge: NonNullable<InnerNavItem['badge']> }): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   if ('count' in badge)
     return <CountBadge count={badge.count} attention={badge.attention === true} />
   return (
@@ -94,7 +95,7 @@ function Badge({ badge }: { badge: NonNullable<InnerNavItem['badge']> }): ReactE
 }
 
 function ItemMenu({ item }: { item: InnerNavItem }): ReactElement | null {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   if (item.menu === undefined) return null
   return (
     <Menu>
@@ -104,7 +105,7 @@ function ItemMenu({ item }: { item: InnerNavItem }): ReactElement | null {
             variant="ghost"
             size="sm"
             shape="icon"
-            aria-label={t('page.itemActions', item.label)}
+            aria-label={t('common.actionsFor', item.label)}
             className="ms-1"
           />
         }

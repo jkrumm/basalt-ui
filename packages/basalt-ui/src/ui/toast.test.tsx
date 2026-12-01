@@ -51,7 +51,7 @@ describe('toast module', () => {
     )
     cleanup()
     render(
-      <IntlScope messages={{ 'toast.viewport': 'Hinweise', 'toast.dismiss': 'Schließen' }}>
+      <IntlScope messages={{ 'toast.viewport': 'Hinweise', 'common.dismiss': 'Schließen' }}>
         <Stack />
       </IntlScope>,
     )

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import type { LeaveGuard } from '../core/leave-guard'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { Button } from './button'
 import { AlertDialog, AlertDialogContent } from './dialog'
 
@@ -23,7 +24,7 @@ const closed = (): boolean => false
  * <LeaveConfirm guard={guard} />
  */
 export function LeaveConfirm({ guard }: { guard: LeaveGuard }): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   const open = useSyncExternalStore(guard.subscribe, guard.pending, closed)
   // A question never outlives the panel that asked: Back can close it with the question up.
   useEffect(() => () => guard.keep(), [guard])
@@ -42,7 +43,7 @@ export function LeaveConfirm({ guard }: { guard: LeaveGuard }): ReactElement {
         'div',
         { className: 'flex flex-wrap justify-end gap-2' },
         createElement(Button, { variant: 'secondary', onClick: guard.keep }, t('page.keepEditing')),
-        createElement(Button, { variant: 'danger', onClick: guard.discard }, t('page.discard')),
+        createElement(Button, { variant: 'danger', onClick: guard.discard }, t('common.discard')),
       ),
     ),
   )

@@ -4,6 +4,7 @@ import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { useIntl } from '../core/provider-props'
 import type { LinkHref } from '../core/ports'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
@@ -119,10 +120,10 @@ export function ArticleLayout({
   locale: ownLocale,
   className,
 }: ArticleLayoutProps): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   const { locale: appLocale } = useIntl()
   const locale = ownLocale ?? appLocale
-  const tocLabel = t('page.tocTrigger')
+  const tocLabel = t('common.onThisPage')
   const articleRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLDivElement>(null)
   const [tocOpen, setTocOpen] = useState(false)
@@ -205,14 +206,19 @@ export function ArticleLayout({
                 <NavCell
                   target={prev}
                   side="prev"
-                  label={t('page.previous')}
+                  label={t('common.previous')}
                   renderLink={renderLink}
                 />
               ) : (
                 <span />
               )}
               {next !== undefined ? (
-                <NavCell target={next} side="next" label={t('page.next')} renderLink={renderLink} />
+                <NavCell
+                  target={next}
+                  side="next"
+                  label={t('common.next')}
+                  renderLink={renderLink}
+                />
               ) : (
                 <span />
               )}

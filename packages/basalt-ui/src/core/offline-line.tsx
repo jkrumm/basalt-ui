@@ -5,8 +5,9 @@
 import type { ReactElement } from 'react'
 import { home } from './messages/home'
 import { useMessages } from './messages/use-messages'
+import { common } from './messages/common'
 
 export function OfflineLine(): ReactElement {
-  const t = useMessages(home)
-  return <p className="m-0 text-sm text-muted-foreground">{t('home.offline')}</p>
+  const t = useMessages(home, common)
+  return <p className="m-0 text-sm text-muted-foreground">{t('common.offline')}</p>
 }

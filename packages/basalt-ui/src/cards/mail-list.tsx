@@ -16,6 +16,7 @@ import { useStandardActions } from '../core/use-standard-actions'
 import type { ObjectMenuTrigger } from '../core/object-menu'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import type { FrameState } from '../core/phase'
 import { useIntl } from '../core/provider-props'
 import type { IconComponent, VirtualLike, LinkHref } from '../core/ports'
@@ -163,7 +164,7 @@ function MailRow({
   actions,
   menu,
 }: RowProps & { menu: ObjectMenuTrigger }): ReactElement {
-  const t = useMessages(lists)
+  const t = useMessages(lists, common)
   const numbers = useFormat()
   const { locale } = useIntl()
   const unread = item.unread === true
@@ -220,7 +221,7 @@ function MailRow({
           <Checkbox
             checked={checked}
             onCheckedChange={() => onToggle(item.id)}
-            aria-label={t('lists.mailSelect', item.subject)}
+            aria-label={t('common.selectNamed', item.subject)}
           />
         </span>
       </span>
@@ -401,7 +402,7 @@ export function MailList({
   empty,
 }: MailListProps): ReactElement {
   const f = useFormat()
-  const t = useMessages(lists)
+  const t = useMessages(lists, common)
   const standard = useStandardActions()
   const periodLabel = usePeriodLabel()
   const { timeZone } = useIntl()

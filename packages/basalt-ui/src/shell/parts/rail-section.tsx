@@ -18,8 +18,9 @@ import { Collapsible, CollapsibleTrigger } from '../../ui/collapsible'
 import { isLit } from '../core/badges'
 import type { RailSection } from '../core/projector'
 import { RailRowView } from './rail-rows'
-import { RAIL_TEXT } from './rail-text'
 import { setSectionFold } from './rail-folds'
+import { useMessages } from '../../core/messages/use-messages'
+import { shell } from '../../core/messages/shell'
 
 const LABEL =
   'flex h-6 w-full items-center gap-1.5 px-2.5 text-micro font-medium tracking-wide text-faint uppercase @max-[120px]:hidden'
@@ -57,6 +58,7 @@ function Header({
   rowsId: string
   labelId: string
 }): ReactElement | null {
+  const t = useMessages(shell)
   if (section.label === '') return null
   if (!section.collapsible) {
     return (
@@ -82,7 +84,7 @@ function Header({
             className="size-1.5 shrink-0 rounded-full bg-brand"
             data-slot="shell-rail-section-cue"
           />
-          <span className="sr-only">{RAIL_TEXT.containsActive}</span>
+          <span className="sr-only">{t('shell.containsActive')}</span>
         </>
       )}
       {section.folded && <Rollup section={section} />}

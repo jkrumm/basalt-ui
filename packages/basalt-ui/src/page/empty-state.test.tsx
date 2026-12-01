@@ -60,7 +60,7 @@ describe('EmptyState', () => {
 
   test('the filtered copy is an app override away', () => {
     render(
-      <IntlScope messages={{ 'home.filtersClear': 'Filter zurücksetzen' }}>
+      <IntlScope messages={{ 'common.clearFilters': 'Filter zurücksetzen' }}>
         <EmptyState cause="x" filtered={{ reset: () => {} }} />
       </IntlScope>,
     )

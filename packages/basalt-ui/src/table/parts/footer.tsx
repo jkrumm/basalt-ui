@@ -10,8 +10,10 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- explicit roles keep the table a table under CSS projection (concept section 6, Roselli) */
 import type { ReactElement, ReactNode } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import type { TableMessages } from '../../core/messages/table'
+import type { CommonMessages } from '../../core/messages/common'
 import { Pressable } from '../../ui/button'
 import { TableCell, TableRow } from '../../ui/table'
 import type { DataTableInstance } from '../contract'
@@ -24,13 +26,13 @@ import type { FooterValue } from './footer-model'
 import { alignProps, columnName, pinEdge, pinStyle, tierAttributes, visibleColumns } from './head'
 import { RowNumberCell } from './row-number'
 
-const AGGREGATE_KEY: Record<Aggregate | 'none', keyof TableMessages> = {
+const AGGREGATE_KEY: Record<Aggregate | 'none', keyof TableMessages | keyof CommonMessages> = {
   sum: 'table.aggSum',
   mean: 'table.aggMean',
   min: 'table.aggMin',
   max: 'table.aggMax',
   count: 'table.aggCount',
-  none: 'table.aggNone',
+  none: 'common.none',
 }
 
 /**
@@ -52,7 +54,7 @@ export function drawAggregate<T>(
 
 /** The aggregate's name (`Sum`, `Average`, ..., `None`). */
 export function useAggregateLabel(): (fn: Aggregate | 'none') => string {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   return (fn) => t(AGGREGATE_KEY[fn]) as string
 }
 
@@ -85,7 +87,7 @@ export function DataTableFooter<T>({
   rowIndex?: number
 }): ReactElement | null {
   const model = modelOf(instance)
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const label = useAggregateLabel()
   if (!hasFooter(model) || model.phase.tag !== 'ready') return null
 
@@ -114,7 +116,7 @@ export function DataTableFooter<T>({
         <RowNumberCell model={model} />
         {cells.map(({ spec, planned, fn, value, shown, allowed }, index) => {
           const { numeric, className } = alignProps(spec)
-          const name = index === nameAt ? t('table.footer') : null
+          const name = index === nameAt ? t('common.summary') : null
           // An empty picker other than the row's name stays quiet until the row is pointed at or focused.
           const quiet = !shown && index !== nameAt
           const item =
@@ -161,7 +163,7 @@ export function DataTableFooter<T>({
                           name === null ? 'text-xs font-normal text-muted-foreground' : undefined
                         }
                       >
-                        {name ?? t('table.footer')}
+                        {name ?? t('common.summary')}
                       </span>
                     </>
                   )}

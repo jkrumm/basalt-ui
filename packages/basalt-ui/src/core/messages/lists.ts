@@ -9,11 +9,9 @@ export type ListsMessages = Record<
   | 'lists.noItems'
   | 'lists.noRows'
   | 'lists.noEvents'
-  | 'lists.today'
   | 'lists.yesterday'
   | 'lists.thisWeek'
   | 'lists.earlierThisMonth'
-  | 'lists.expandBody'
   | 'lists.collapseBody'
   | 'lists.stepFailed'
   | 'lists.stepColumn'
@@ -33,7 +31,7 @@ export type ListsMessages = Record<
     (f: Format, n: number) => string
   > &
   Record<'lists.rowsShown', (f: Format, shown: number, total: number) => string> &
-  Record<'lists.mailSelect' | 'lists.mailDownload', (f: Format, name: string) => string>
+  Record<'lists.mailDownload', (f: Format, name: string) => string>
 
 /** A step's working time, not the clock form of `Format.duration`: sub-second steps read in ms. */
 function stepDuration(f: Format, ms: number): string {
@@ -55,11 +53,9 @@ export const lists = {
   'lists.noItems': 'No items to compare yet',
   'lists.noRows': 'Nothing to list yet',
   'lists.noEvents': 'Nothing has happened yet',
-  'lists.today': 'Today',
   'lists.yesterday': 'Yesterday',
   'lists.thisWeek': 'This week',
   'lists.earlierThisMonth': 'Earlier this month',
-  'lists.expandBody': 'More',
   'lists.collapseBody': 'Less',
   'lists.showMore': (f, n) => `Show more (${f.number(n)})`,
   'lists.rowsShown': (f, shown, total) => `${f.number(shown)} of ${f.number(total)} shown`,
@@ -75,7 +71,6 @@ export const lists = {
   'lists.mailUnstar': 'Remove star',
   'lists.mailActions': 'Mail actions',
   'lists.mailAttachment': 'Has attachments',
-  'lists.mailSelect': (_f, name) => `Select ${name}`,
   'lists.mailDownload': (_f, name) => `Download ${name}`,
   'lists.stepDuration': stepDuration,
   'lists.stepScale': (f, longest) =>

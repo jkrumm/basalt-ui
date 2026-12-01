@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join } from 'node:path'
 import { createFormat } from '../format'
 import { en } from './index'
 
 const MESSAGES = import.meta.dirname
 const SRC = join(MESSAGES, '..', '..')
-const PACKAGE = join(SRC, '..')
 
 const AREAS = [
   'select',
@@ -30,6 +29,40 @@ const AREAS = [
   'sortable',
   'schedule',
   'tree',
+  'common',
+  'shell',
+  'content',
+  'keys',
+  'status',
+  'upload',
+  'mark',
+]
+
+/** The shared areas: one key per text, read by any number of parts. */
+const SHARED = ['common.', 'mark.']
+
+/**
+ * Keys that share an English text on purpose: one word with two grammatical roles or two meanings, which a
+ * translator must render apart. The duplicate test fails on any other shared text, and on an entry here
+ * that no longer shares one.
+ */
+const KEPT_APART: { keys: string[]; reason: string }[] = [
+  {
+    keys: ['filters.filter', 'table.panelFilter'],
+    reason: 'the verb of the Filter button, and the noun of the filter section name',
+  },
+  {
+    keys: ['table.rangeMin', 'table.aggMin'],
+    reason: 'the lower bound of a range input, and the Min aggregate',
+  },
+  {
+    keys: ['table.rangeMax', 'table.aggMax'],
+    reason: 'the upper bound of a range input, and the Max aggregate',
+  },
+  {
+    keys: ['table.viewAddShort', 'schedule.view'],
+    reason: 'the table button that adds a view, and the schedule view name',
+  },
 ]
 
 /** An area whose keys carry component prefixes (`dialog.close`, `combobox.dismiss`) rather than the area's own name. */
@@ -41,7 +74,7 @@ const PREFIXES: Record<string, string[]> = {
 const areaFiles = readdirSync(MESSAGES)
   .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
   .map((name) => name.slice(0, -3))
-  .filter((name) => name !== 'index' && name !== 'use-messages')
+  .filter((name) => name !== 'index' && name !== 'use-messages' && name !== 'use-text')
 
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -81,13 +114,29 @@ describe('messages.coverage', () => {
     expect(Object.keys(en).toSorted()).toEqual([...seen].toSorted())
   })
 
-  test('each key is referenced exactly once outside core/messages (vacuous on the stubs)', () => {
+  test('each key is referenced exactly once outside core/messages, a shared key by at least one file', () => {
     const consumers = sources(SRC).filter((file) => !file.startsWith(MESSAGES))
     const text = consumers.map((file) => readFileSync(file, 'utf8'))
+    const unreferenced: string[] = []
     for (const key of Object.keys(en)) {
       const hits = consumers.filter((_, i) => text[i]?.includes(`'${key}'`))
-      expect(hits.map((f) => relative(PACKAGE, f))).toHaveLength(1)
+      if (SHARED.some((prefix) => key.startsWith(prefix))) {
+        if (hits.length === 0) unreferenced.push(key)
+      } else if (hits.length !== 1) unreferenced.push(`${key}:${hits.length}`)
     }
+    expect(unreferenced).toEqual([])
+  })
+
+  test('no two keys share one English text unless the allowlist says why a translator needs them apart', () => {
+    const byText = new Map<string, string[]>()
+    for (const [key, value] of Object.entries(en)) {
+      if (typeof value !== 'string') continue
+      byText.set(value, [...(byText.get(value) ?? []), key])
+    }
+    const shared = [...byText.values()]
+      .filter((keys) => keys.length > 1)
+      .map((keys) => keys.toSorted())
+    expect(shared.toSorted()).toEqual(KEPT_APART.map((entry) => entry.keys.toSorted()).toSorted())
   })
 
   test('plural covers the en and de categories', () => {

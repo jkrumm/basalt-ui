@@ -72,7 +72,7 @@ ComboboxItem({ size, className, children, ...props }: ComboboxItemProps): ReactE
 ### `ComboboxChips`
 
 The input box of a `multiple` `Combobox`: the selected values as removable chips, then the input.
-The remove buttons are named from the message key `combobox.remove`.
+The remove buttons are named from the message key `common.remove`.
 
 ```ts
 ComboboxChips({ size, className, itemToLabel, placeholder, "aria-label": label, ...props }: ComboboxChipsProps): ReactElement

@@ -7,15 +7,15 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs'
 import { BasaltProvider } from './provider'
-import { filters } from './messages/filters'
+import { common } from './messages/common'
 import { flow } from './messages/flow'
 import { useMessages } from './messages/use-messages'
 
 afterEach(cleanup)
 
 function FilterCount({ n }: { n: number }): ReactElement {
-  const t = useMessages(filters)
-  return <span>{t('filters.count', n)}</span>
+  const t = useMessages(common)
+  return <span>{t('common.filtersCount', n)}</span>
 }
 
 function FlowCount({ id, n }: { id: 'flow.issues' | 'flow.toFix'; n: number }): ReactElement {

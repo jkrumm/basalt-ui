@@ -5,7 +5,10 @@
  * key would. The `accelerator` only displays, so the menu never owns a second key map.
  */
 import { readLabel } from '../core/label'
-import { RECORD_NEXT, RECORD_PREVIOUS } from './commands/define-commands'
+import { RECORD_NEXT, RECORD_PREVIOUS, commandLabel } from './commands/define-commands'
+import type { BasaltMessages } from '../core/messages/index'
+import { common } from '../core/messages/common'
+import { shell } from '../core/messages/shell'
 import type { CommandMap, CommandSet } from './commands/define-commands'
 
 export type MenuTemplateItem =
@@ -25,6 +28,8 @@ export type MenuTemplateItem =
 export type MenuTemplate = readonly MenuTemplateItem[]
 
 export type MenuTemplateOptions<T extends CommandMap = CommandMap> = {
+  /** The app's message overrides, for the built-in labels (`shell.toggleSidebar` and the rest); English by default. */
+  messages?: Partial<BasaltMessages>
   /**
    * Item ids in menu order, `shell.toggle-rail` included; `'-'` is a separator. Default: every
    * command with a chord, built-ins first, then declared order.
@@ -34,6 +39,10 @@ export type MenuTemplateOptions<T extends CommandMap = CommandMap> = {
   locale?: string
 }
 
+/** The English built-in labels, the defaults of `options.messages`. */
+const englishText: Readonly<Record<string, unknown>> = { ...common, ...shell }
+
+/** Native-menu accelerator names (`Ctrl`, `Space`), the host's vocabulary rather than reader text. */
 const ACCELERATOR_KEYS: Readonly<Record<string, string>> = {
   mod: 'CmdOrCtrl',
   ctrl: 'Ctrl',
@@ -116,7 +125,10 @@ export function toMenuTemplate<T extends CommandMap>(
     items.push({
       type: 'item',
       id: entry.id,
-      label: readLabel(entry.label, options.locale),
+      label: commandLabel((key) => String(options.messages?.[key] ?? englishText[key]), {
+        id: entry.id,
+        label: readLabel(entry.label, options.locale),
+      }),
       chord: entry.chord,
       accelerator: accelerator(entry.chord),
       enabled: entry.enabled?.() !== false,

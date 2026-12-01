@@ -3,6 +3,7 @@ import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { home } from '../core/messages/home'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import type { CardAction } from '../core/phase'
 import type { IconComponent } from '../core/ports'
 import { buttonVariants } from '../ui/button'
@@ -49,7 +50,7 @@ const ACTION = buttonVariants({ variant: 'secondary', size: 'sm' })
  */
 export function EmptyState(props: EmptyStateProps): ReactElement {
   const { cause, title, icon: Icon, tier = 'page', action, filtered } = props
-  const t = useMessages(home)
+  const t = useMessages(home, common)
   return (
     <div
       data-slot="empty-state"
@@ -90,7 +91,7 @@ export function EmptyState(props: EmptyStateProps): ReactElement {
           className={ACTION}
           onClick={filtered.reset}
         >
-          {t('home.filtersClear')}
+          {t('common.clearFilters')}
         </button>
       ) : (
         action !== undefined &&

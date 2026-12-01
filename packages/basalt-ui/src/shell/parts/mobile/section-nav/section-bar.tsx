@@ -6,11 +6,12 @@
  */
 import type { ReactElement } from 'react'
 import { cn } from '../../../../core/cn'
-import { useFormat } from '../../../../core/format'
-import { SHELL_TEXT } from '../../a11y'
 import { SlotLink } from './host'
 import type { BarModel, BarSection } from './model'
-import { DestinationGlyph, IconBadge, MoreGlyph, VARIANT_TEXT, badgedLabel } from './parts'
+import { DestinationGlyph, IconBadge, MoreGlyph, badgedLabel } from './parts'
+import { useMessages } from '../../../../core/messages/use-messages'
+import { common } from '../../../../core/messages/common'
+import { shell } from '../../../../core/messages/shell'
 
 const TAB =
   'group/tab relative flex min-h-11 min-w-0 flex-1 basis-0 touch-manipulation select-none flex-col items-center justify-center gap-1 text-muted-foreground outline-none focus-ring data-active:text-foreground data-open:text-foreground [-webkit-tap-highlight-color:transparent]'
@@ -69,7 +70,7 @@ export function SectionBar({
   hidden,
   hostRef,
 }: SectionBarProps): ReactElement {
-  const format = useFormat()
+  const t = useMessages(shell, common)
   return (
     <div
       ref={hostRef}
@@ -80,7 +81,7 @@ export function SectionBar({
       <div className="border-t border-border bg-card pb-(--basalt-phone-safe-b) ps-(--basalt-phone-safe-l) pe-(--basalt-phone-safe-r)">
         <nav
           data-slot="shell-phone-bar"
-          aria-label={SHELL_TEXT.primary}
+          aria-label={t('common.primary')}
           className="flex h-16 items-stretch px-1"
         >
           {model.sections.map((section) => {
@@ -91,7 +92,7 @@ export function SectionBar({
                 badge={section.badge}
               />
             )
-            const label = badgedLabel(section.label, section.badge, format)
+            const label = badgedLabel(section.label, section.badge, t)
             if (section.only !== undefined) {
               return (
                 <SlotLink key={section.id} row={section.only} label={label} className={TAB}>
@@ -119,14 +120,14 @@ export function SectionBar({
           <button
             type="button"
             data-slot="shell-phone-more"
-            aria-label={badgedLabel(VARIANT_TEXT.more, model.more.badge, format)}
+            aria-label={badgedLabel(t('common.more'), model.more.badge, t)}
             aria-expanded={moreOpen}
             data-active={model.more.active ? '' : undefined}
             data-open={moreOpen ? '' : undefined}
             className={TAB}
             onClick={onMore}
           >
-            <Face glyph={<MoreGlyph />} label={VARIANT_TEXT.more} badge={model.more.badge} />
+            <Face glyph={<MoreGlyph />} label={t('common.more')} badge={model.more.badge} />
           </button>
         </nav>
       </div>

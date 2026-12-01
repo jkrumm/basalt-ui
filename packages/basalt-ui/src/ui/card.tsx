@@ -3,7 +3,9 @@ import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import { isValidElement, useContext } from 'react'
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from 'react'
-import { HostTitleContext, couldNotLoad } from '../core/could-not-load'
+import { HostTitleContext } from '../core/could-not-load'
+import { common } from '../core/messages/common'
+import { useMessages } from '../core/messages/use-messages'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { resolvePhase } from '../core/phase'
@@ -153,11 +155,11 @@ export function CardBand(props: CardBandProps): ReactElement {
 const ACTION =
   'relative z-2 inline-flex h-6 shrink-0 items-center rounded-ctrl bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'
 
-const ERROR_TEXT: Record<ErrorKind | 'default', string> = {
-  forbidden: 'You do not have access to this.',
-  'not-found': 'This no longer exists.',
-  default: 'Could not load this. The request failed.',
-}
+const ERROR_KEY = {
+  forbidden: 'common.error.forbidden',
+  'not-found': 'common.error.notFound',
+  default: 'common.error.default',
+} as const
 
 /** `stack` centres an arm in a box at least 96 px tall; `line` draws it as one row on the edge. */
 type Arms = 'stack' | 'line'
@@ -184,7 +186,9 @@ function ErrorArm({
   const detail = message !== undefined && kind === undefined ? message : undefined
   const host = useContext(HostTitleContext)?.trim()
   const showRetry = useRetryOwner(retry)
-  const text = kind === undefined && host ? `${couldNotLoad(host)}.` : ERROR_TEXT[kind ?? 'default']
+  const t = useMessages(common)
+  const text =
+    kind === undefined && host ? t('common.couldNotLoad', host) : t(ERROR_KEY[kind ?? 'default'])
   return (
     <div role="alert" data-phase={caught ? 'error' : undefined} className={ARM[arms]}>
       <p
@@ -198,25 +202,24 @@ function ErrorArm({
       )}
       {retry !== undefined && showRetry && (
         <button type="button" className={ACTION} onClick={retry}>
-          Retry
+          {t('common.retry')}
         </button>
       )}
     </div>
   )
 }
 
-/** `home.offline`, written here for the same reason `ERROR_TEXT` is: this module stays out of `core/messages`. */
-const OFFLINE_TEXT = 'You are offline. This loads when the connection is back.'
-
 function OfflineArm({ arms }: { arms: Arms }): ReactElement {
+  const t = useMessages(common)
   return (
     <output data-slot="card-offline" className={ARM[arms]}>
-      <p className="m-0 text-sm text-muted-foreground">{OFFLINE_TEXT}</p>
+      <p className="m-0 text-sm text-muted-foreground">{t('common.offline')}</p>
     </output>
   )
 }
 
 function EmptyArm({ empty, arms }: { empty: Empty; arms: Arms }): ReactElement {
+  const t = useMessages(common)
   const { cause, action, filtered } = empty
   return (
     <div className={ARM[arms]}>
@@ -228,7 +231,7 @@ function EmptyArm({ empty, arms }: { empty: Empty; arms: Arms }): ReactElement {
       </p>
       {filtered !== undefined ? (
         <button type="button" className={ACTION} onClick={filtered.reset}>
-          Clear filters
+          {t('common.clearFilters')}
         </button>
       ) : (
         action !== undefined &&
@@ -323,6 +326,7 @@ export function CardPhase({
   className,
   style,
 }: CardPhaseProps): ReactElement {
+  const t = useMessages(common)
   const resolved = resolvePhase({ phase, empty })
   const box: Box = { height, phase: resolved.tag === 'stale' ? 'stale' : 'ready' }
   const fill = arms === 'stack' ? 'min-h-24 flex-1' : 'flex-1'
@@ -356,7 +360,7 @@ export function CardPhase({
           </PhaseBoundary>
           {resolved.tag === 'stale' && staleLine === 'corner' && (
             <output className="absolute top-0 right-(--basalt-card-edge) rounded-chip bg-card px-1.5 text-micro text-muted-foreground">
-              {resolved.refreshFailed ? 'Could not refresh. Showing earlier data.' : 'Updating'}
+              {resolved.refreshFailed ? t('common.refreshFailed') : t('common.updating')}
             </output>
           )}
         </>

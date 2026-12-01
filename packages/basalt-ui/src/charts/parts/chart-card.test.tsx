@@ -141,9 +141,9 @@ describe('phase matrix', () => {
     expect(el.querySelector('output')?.textContent).toBe('Could not refresh. Showing earlier data.')
   })
 
-  test('Retry reads the provider message home.retry, in the card arm and in the placeholder', () => {
+  test('Retry reads the provider message common.retry, in the card arm and in the placeholder', () => {
     const retry = (): void => {}
-    const messages = { 'home.retry': 'Erneut versuchen' }
+    const messages = { 'common.retry': 'Erneut versuchen' }
     const card = html(
       <IntlScope messages={messages}>
         <ChartCard title="R" chart={() => null} phase={{ tag: 'error', retry }} />

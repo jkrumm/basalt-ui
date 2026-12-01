@@ -42,7 +42,7 @@ prints on the card and on the box as `data-phase`.
 The legend is drawn by the chart, in its own markup, so it is in the server HTML. A series with
 `failed: true` keeps its legend entry, which reads `unavailable`, draws nothing in the plot, and
 leaves the phase on `ready`. The standalone `Legend` (`src/charts/parts/legend.tsx`) reads that word
-from the message `charts.unavailable`, so an app can override it through the provider's `messages`;
+from the message `common.unavailable`, so an app can override it through the provider's `messages`;
 `CartesianChart` still prints the English default until it reads the key too.
 
 The tooltip is the engine's, placed by the card portal inside the card on both axes and off the first

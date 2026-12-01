@@ -4,6 +4,8 @@ import type { RenderOptions } from 'pele/lazy'
 import { CodeBlock } from './code-block'
 import { FenceTrust } from './fence-trust'
 import { loadPele } from './pele-peer'
+import { useMessages } from '../core/messages/use-messages'
+import { content } from '../core/messages/content'
 
 /**
  * pele colors its SVG through `--pele-*` custom properties, read by the SVG's own `var()`s. They
@@ -72,6 +74,7 @@ function measuredFonts(): Pick<RenderOptions, 'fontFamily' | 'fontFamilyMono'> {
  * <MermaidDiagram code={'graph TD\n  A --> B'} />
  */
 export function MermaidDiagram({ code }: { code: string }): ReactElement {
+  const t = useMessages(content)
   const trust = useContext(FenceTrust)
   const idPrefix = `pele-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`
   // the last SVG that rendered; `null`: nothing has rendered (pending, missing peer, bad source)
@@ -122,7 +125,7 @@ export function MermaidDiagram({ code }: { code: string }): ReactElement {
       // a wrapper div is the standard way to give inline SVG markup an image role
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="img"
-      aria-label={code.split('\n')[0]?.trim() || 'Diagram'}
+      aria-label={code.split('\n')[0]?.trim() || t('content.diagram')}
       className={`overflow-x-auto rounded-inset bg-card p-3 inset-ring-1 inset-ring-border in-[.basalt-prose]:mt-(--basalt-rhythm-2) [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full ${PELE_THEME}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />

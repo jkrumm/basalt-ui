@@ -11,6 +11,7 @@ import { useFormat } from '../core/format'
 import { useIntl } from '../core/provider-props'
 import { lists } from '../core/messages/lists'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import type { FrameState } from '../core/phase'
 import type { IconComponent, ListFocus } from '../core/ports'
 import { Avatar } from '../ui/avatar'
@@ -217,7 +218,7 @@ export function EventList(props: EventListProps): ReactElement {
   const { title, subtitle, icon, info } = props
   const f = useFormat()
   const { timeZone } = useIntl()
-  const t = useMessages(lists)
+  const t = useMessages(lists, common)
   const label = usePeriodLabel()
   const labelId = useId()
   const clock = useClientClock()
@@ -361,7 +362,7 @@ function Row({
   dated: boolean
 }): ReactElement {
   const f = useFormat()
-  const t = useMessages(lists)
+  const t = useMessages(lists, common)
   const bodyId = useId()
   const [open, setOpen] = useState(false)
   const at = toInstant(item.at)
@@ -484,7 +485,7 @@ function Row({
               className={FOLD}
               onClick={() => setOpen((v) => !v)}
             >
-              {open ? t('lists.collapseBody') : t('lists.expandBody')}
+              {open ? t('lists.collapseBody') : t('common.more')}
             </button>
           </span>
         )}

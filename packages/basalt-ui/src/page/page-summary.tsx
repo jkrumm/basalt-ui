@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { RetryButton } from '../common/retry-button'
 import { cn } from '../core/cn'
 import { home } from '../core/messages/home'
+import { common } from '../core/messages/common'
 import { useMessages } from '../core/messages/use-messages'
 import { resolvePhase } from '../core/phase'
 import type { ErrorKind, Fact as LabelledFact } from '../core/phase'
@@ -120,7 +121,7 @@ const FACT =
  * <PageSummary phase="loading" facts={[]} />
  */
 export function PageSummary(props: PageSummaryProps): ReactElement {
-  const t = useMessages(home)
+  const t = useMessages(home, common)
   const resolved = resolvePhase({ phase: props.phase })
   const tag = resolved.tag
   if (resolved.tag === 'error' && props.sentence === undefined) {

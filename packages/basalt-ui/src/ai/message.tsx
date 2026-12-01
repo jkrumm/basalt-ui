@@ -9,6 +9,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ai } from '../core/messages/ai'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { CopyButton } from '../ui/copy-button'
 import { Toolbar, ToolbarButton } from '../ui/toolbar'
 import { BadGlyph, EditGlyph, GoodGlyph, RegenerateGlyph } from './glyphs'
@@ -44,7 +45,7 @@ export type MessageProps = {
 export const messageParts = ['ai-message', 'ai-message-body', 'ai-message-actions'] as const
 
 function Action({ action }: { action: MessageAction }): ReactNode {
-  const t = useMessages(ai)
+  const t = useMessages(ai, common)
   switch (action.kind) {
     case 'copy':
       return (
@@ -65,7 +66,7 @@ function Action({ action }: { action: MessageAction }): ReactNode {
       return (
         <ToolbarButton
           shape="icon"
-          aria-label={t('ai.actionEdit')}
+          aria-label={t('common.edit')}
           disabled={action.disabled}
           onClick={action.onSelect}
         >
@@ -115,7 +116,7 @@ export function MessageActions({
   actions,
   reveal = 'always',
 }: MessageActionsProps): ReactElement | null {
-  const t = useMessages(ai)
+  const t = useMessages(ai, common)
   if (actions.length === 0) return null
   return (
     <div

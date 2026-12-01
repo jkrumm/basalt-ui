@@ -16,6 +16,7 @@ import { Children, createContext, use } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { SlotHomeContext } from '../core/slot-home'
 import type { FoldingHome } from '../core/slot-home'
 import { home as homeMessages } from '../core/messages/home'
@@ -82,7 +83,7 @@ const SLOT: Record<ControlPresentation, string> = {
  * <ControlHome home="aside">{filterSlot([spec(overview.field.q, 'Search')]).render()}</ControlHome>
  */
 export function ControlHome({ home, children }: ControlHomeProps): ReactElement | null {
-  const t = useMessages(homeMessages)
+  const t = useMessages(homeMessages, common)
   const folded = use(FoldedContext)
   if (Children.toArray(children).length === 0) return null
   const presentation = folded ? 'row' : presentationOf(home)
@@ -93,7 +94,7 @@ export function ControlHome({ home, children }: ControlHomeProps): ReactElement 
       <SlotHomeContext value={slotHome}>
         {toolbar ? (
           <Toolbar
-            aria-label={t('home.filters')}
+            aria-label={t('common.filters')}
             data-home={home}
             className="min-h-0 min-w-0 max-w-full empty:hidden"
           >
@@ -105,7 +106,7 @@ export function ControlHome({ home, children }: ControlHomeProps): ReactElement 
           <fieldset
             data-slot={SLOT[presentation]}
             data-home={home}
-            aria-label={t('home.filters')}
+            aria-label={t('common.filters')}
             className={cn('m-0 border-0 p-0 empty:hidden', FRAME[presentation])}
           >
             {children}

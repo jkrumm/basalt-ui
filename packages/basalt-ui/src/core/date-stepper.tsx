@@ -13,6 +13,7 @@ import type { ReactElement } from 'react'
 import type { CalendarDate } from './format'
 import { controls } from './messages/controls'
 import { useMessages } from './messages/use-messages'
+import { common } from './messages/common'
 import { useNow } from './use-now'
 import { addDays, addMonths, isCalendarDate, todayIn, useCalendarDefaults } from './zoned'
 import { Button } from '../ui/button'
@@ -98,7 +99,7 @@ export function DateStepper({
   now,
   className,
 }: DateStepperProps): ReactElement {
-  const t = useMessages(controls)
+  const t = useMessages(controls, common)
   const defaults = useCalendarDefaults()
   const live = useNow(NOW_TICK)
   const [open, setOpen] = useState(false)
@@ -112,23 +113,23 @@ export function DateStepper({
       {...(size !== undefined && { size })}
       {...(className !== undefined && { className })}
     >
-      <Button shape="icon" aria-label={t('controls.stepper.previous')} onClick={() => step(-1)}>
+      <Button shape="icon" aria-label={t('common.previous')} onClick={() => step(-1)}>
         <Chevron side="left" />
       </Button>
       <Button disabled={shown === today} onClick={() => goTo(today)}>
-        {t('controls.stepper.today')}
+        {t('common.today')}
       </Button>
-      <Button shape="icon" aria-label={t('controls.stepper.next')} onClick={() => step(1)}>
+      <Button shape="icon" aria-label={t('common.next')} onClick={() => step(1)}>
         <Chevron side="right" />
       </Button>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger render={<Button shape="icon" aria-label={t('controls.stepper.pick')} />}>
+        <PopoverTrigger render={<Button shape="icon" aria-label={t('common.pickDate')} />}>
           <CalendarGlyph />
         </PopoverTrigger>
-        <PopoverContent aria-label={t('controls.stepper.pick')} align="end" className="w-auto">
+        <PopoverContent aria-label={t('common.pickDate')} align="end" className="w-auto">
           <Suspense fallback={null}>
             <Calendar
-              aria-label={t('controls.stepper.pick')}
+              aria-label={t('common.pickDate')}
               value={shown}
               today={today}
               onValueChange={(day) => {

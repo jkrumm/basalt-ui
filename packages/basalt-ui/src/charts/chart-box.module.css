@@ -340,7 +340,7 @@
  * no outline, its own `auto` one included: owner review 2 clicked an `IntervalTrack` and saw the
  * browser's 5 px ring round the whole chart. Tab and the arrow keys still ring it (the rules around). */
 :global(.ts-chart:focus:not(:focus-visible)),
-:global([role='group'][aria-roledescription='chart']:focus:not(:focus-visible)),
+:global([role='group'][data-chart-role]:focus:not(:focus-visible)),
 :global([data-chart-focus]:focus:not(:focus-visible)) {
   outline: none;
 }
@@ -349,9 +349,7 @@
  * whose box often fills its card body, where an outer ring is clipped by the body and half of it
  * lands on the first letters of the rows. The ring is inset, whole at every edge, like a chart's.
  * An engine host's wrapper (`data-chart-focus`) rings through its svg and is not matched. */
-:global(
-  [role='group'][aria-roledescription='chart'][tabindex='0']:not([data-chart-focus]):focus-visible
-) {
+:global([role='group'][data-chart-role][tabindex='0']:not([data-chart-focus]):focus-visible) {
   /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the focus ring, the one brand outline, drawn by the part that owns the control */
   outline: 2px solid var(--basalt-brand);
   outline-offset: -0.125rem;

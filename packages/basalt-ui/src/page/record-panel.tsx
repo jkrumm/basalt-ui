@@ -22,6 +22,7 @@ import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import type { IconComponent, RecordSequence, LinkHref } from '../core/ports'
 import { Avatar } from '../ui/avatar'
 import type { AvatarEntry } from '../ui/avatar'
@@ -37,8 +38,8 @@ export { PanelSteps }
 
 /** The labels every side panel shares, so each message has one home: its close button and its width handle. */
 export function usePanelLabels(): { close: string; resize: string } {
-  const t = useMessages(page)
-  return { close: t('page.closePeek'), resize: t('page.resizePeek') }
+  const t = useMessages(page, common)
+  return { close: t('common.closePanel'), resize: t('common.resizePanel') }
 }
 
 /**
@@ -97,7 +98,7 @@ const PIN = 'M10 2l4 4-2 .5-2.5 2.5.5 3-1 1-2.5-2.5L3 14l-1-1 3.5-3.5L3 7l1-1 3 
 
 /** The link to the record's own page; a plain click leaves the panel. */
 export function FullPageLink({ href }: { href: LinkHref }): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   return (
     <AppLink
       href={href}
@@ -113,7 +114,7 @@ export function FullPageLink({ href }: { href: LinkHref }): ReactElement {
 
 /** The record's typed actions: the first two inline, the rest in a More menu (a third alone stays inline). */
 export function PanelActionBar({ actions }: { actions: PanelActions }): ReactElement | null {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   const list = actions.filter((action): action is PanelAction => action !== undefined)
   if (list.length === 0) return null
   // One more than fits inline would fold one action alone; it draws inline instead.
@@ -156,7 +157,7 @@ export function PanelActionBar({ actions }: { actions: PanelActions }): ReactEle
                 variant="ghost"
                 size="sm"
                 shape="icon"
-                aria-label={t('page.recordActions')}
+                aria-label={t('common.moreActions')}
                 data-panel="more"
               />
             }
@@ -201,7 +202,7 @@ export function PanelHeader({
   onPointerDown,
   className,
 }: PanelHeaderProps): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   const lead =
     avatar !== undefined ? (
       <Avatar {...avatar} size="xs" aria-hidden="true" />

@@ -598,6 +598,8 @@ export type FocusTargetProps = {
   tabIndex: 0
   role: 'group'
   'aria-roledescription': string
+  /** What a selector finds a focus host by; the role description is translated. */
+  'data-chart-role': ''
   onKeyDown: (event: ReactKeyboardEvent<Element>) => void
   onBlur: () => void
   onPointerLeave: (event: ReactPointerEvent<Element>) => void
@@ -617,7 +619,7 @@ export function markProps(store: FocusStore, index: number): FocusMarkProps {
 }
 
 /** The container's props: its keys step the focus, a blur or a mouse leaving clears it. */
-export function targetProps(store: FocusStore): FocusTargetProps {
+export function targetProps(store: FocusStore, role: string): FocusTargetProps {
   const clear = (): void => {
     store.set(null)
     store.setSeries(null)
@@ -625,7 +627,8 @@ export function targetProps(store: FocusStore): FocusTargetProps {
   return {
     tabIndex: 0,
     role: 'group',
-    'aria-roledescription': 'chart',
+    'aria-roledescription': role,
+    'data-chart-role': '',
     onKeyDown: (event) => {
       const next = store.step(event.key)
       if (next === undefined) return

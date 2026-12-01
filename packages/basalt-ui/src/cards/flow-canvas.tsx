@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { CardMenu } from '../core/card-menu'
 import { cn } from '../core/cn'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { flow as flowMessages } from '../core/messages/flow'
 import { alpha, BASALT } from '../tokens/core'
 import { Badge } from '../ui/badge'
@@ -136,7 +137,7 @@ function RowView({
   row: FlowRow
   issues: readonly FlowIssue[] | undefined
 }): ReactElement {
-  const t = useMessages(flowMessages)
+  const t = useMessages(flowMessages, common)
   const Icon = row.icon
   const tone = issues === undefined ? undefined : worstTone(issues)
   return (
@@ -188,7 +189,7 @@ function GroupView({
   issues: readonly FlowIssue[] | undefined
   rowIssues: ReadonlyMap<string, FlowIssue[]>
 }): ReactElement {
-  const t = useMessages(flowMessages)
+  const t = useMessages(flowMessages, common)
   const id = useId()
   const Icon = group.icon
   const tone = issues === undefined ? undefined : worstTone(issues)
@@ -243,7 +244,7 @@ function GroupView({
         {group.menu !== undefined && (
           <CardMenu
             menu={group.menu}
-            label={t('flow.groupMenu', group.title)}
+            label={t('common.actionsFor', group.title)}
             contextMenu={group.contextMenu !== false}
           />
         )}
@@ -310,7 +311,7 @@ function Tools({
   fit: () => void
   zoomAt: (scale: number) => void
 }): ReactElement {
-  const t = useMessages(flowMessages)
+  const t = useMessages(flowMessages, common)
   const menuId = useId()
   const anchor = `--flow-zoom-${menuId.replace(/[^\w-]/g, '')}`
   const close = (): void => {
@@ -352,9 +353,9 @@ function Tools({
       <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-border" />
       <button
         type="button"
-        aria-label={t('flow.zoomOut')}
+        aria-label={t('common.zoomOut')}
         aria-keyshortcuts="-"
-        title={`${t('flow.zoomOut')} (-)`}
+        title={`${t('common.zoomOut')} (-)`}
         disabled={scale <= zoom.min + 0.001}
         className={TOOL_BUTTON}
         onClick={() => zoomBy(1 / ZOOM_STEP)}
@@ -382,11 +383,11 @@ function Tools({
         className="m-0 min-w-48 rounded-inset border-0 bg-popover p-1 text-foreground shadow-overlay supports-[position-area:top]:m-2 supports-[position-area:top]:[position-area:top] supports-[position-area:top]:[position-try-fallbacks:flip-block]"
       >
         <button type="button" className={MENU_ITEM} onClick={run(() => zoomBy(ZOOM_STEP))}>
-          {t('flow.zoomIn')}
+          {t('common.zoomIn')}
           <Kbd>+</Kbd>
         </button>
         <button type="button" className={MENU_ITEM} onClick={run(() => zoomBy(1 / ZOOM_STEP))}>
-          {t('flow.zoomOut')}
+          {t('common.zoomOut')}
           <Kbd>-</Kbd>
         </button>
         <button type="button" className={MENU_ITEM} onClick={run(fit)}>
@@ -412,9 +413,9 @@ function Tools({
       </div>
       <button
         type="button"
-        aria-label={t('flow.zoomIn')}
+        aria-label={t('common.zoomIn')}
         aria-keyshortcuts="+"
-        title={`${t('flow.zoomIn')} (+)`}
+        title={`${t('common.zoomIn')} (+)`}
         disabled={scale >= zoom.max - 0.001}
         className={TOOL_BUTTON}
         onClick={() => zoomBy(ZOOM_STEP)}

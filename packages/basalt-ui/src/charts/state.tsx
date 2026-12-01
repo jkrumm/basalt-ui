@@ -4,7 +4,8 @@
  */
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { splitEmptyCopy } from '../common/empty-copy'
-import { couldNotLoad } from '../core/could-not-load'
+import { common } from '../core/messages/common'
+import { useMessages } from '../core/messages/use-messages'
 import { toErrorMessage } from '../common/errors'
 import { RetryButton } from '../common/retry-button'
 import { useRetryLabel } from '../core/retry-label'
@@ -14,6 +15,7 @@ import { ChartBox, growClass, stateClass } from './box'
 import boxClasses from './chart-box.module.css'
 import type { ChartBoxHeight } from './box'
 import type { ChartState } from './types'
+import { charts } from '../core/messages/charts'
 
 export type ResolvedChartState = 'pending' | 'error' | 'empty' | null
 
@@ -130,8 +132,8 @@ const errorHeadStyle: CSSProperties = {
 
 const errorMessageStyle: CSSProperties = { color: CV.inkMuted }
 
-const emptyLabel = (state: ChartState | undefined): string =>
-  typeof state?.empty === 'string' ? state.empty : 'Nothing plotted in this range.'
+const emptyLabel = (state: ChartState | undefined, nothing: string): string =>
+  typeof state?.empty === 'string' ? state.empty : nothing
 
 /** Fills the same {@link ChartBox} the chart will, so a pending, failed or empty chart (and a
  * `<Suspense>` fallback built from one) occupies the final chart's height. */
@@ -149,13 +151,14 @@ export function ChartPlaceholder(props: {
   /** For a box too small to hold a sentence (a sparkline): error and empty show a `—` and carry the
    * label as the accessible name and the hover title. */
   compact?: boolean
-  /** Error only: what failed to load, "Could not load {noun}" (see `couldNotLoad`). Default: bare. */
+  /** Error only: what failed to load, "Could not load {noun}" (see `common.couldNotLoad`). Default: bare. */
   noun?: string
   /** Pending only: the ghost's shape. Default `'bars'`. */
   ghost?: PlotGhostShape
 }): ReactElement | null {
   const kind = resolveChartState(props.state)
   const retryLabel = useRetryLabel()
+  const t = useMessages(common, charts)
   if (kind === null) return null
   const style = kind === 'pending' ? pendingStyle : kind === 'error' ? errorStyle : boxStyle
   // An error keeps the chart's height as a floor (the frame does not jump, `ssr-contract`) and may
@@ -175,15 +178,20 @@ export function ChartPlaceholder(props: {
     )
   if (kind === 'pending')
     return fit(
-      <output aria-label="Loading chart" aria-busy="true" className={stateClass} style={style}>
+      <output
+        aria-label={t('charts.loadingChart')}
+        aria-busy="true"
+        className={stateClass}
+        style={style}
+      >
         {/* A sparkline's box is too small for bars: it ghosts a line, in the same tone as every ghost. */}
         <PlotGhost shape={props.ghost ?? (props.compact ? 'line' : 'bars')} />
       </output>,
     )
   const label =
     kind === 'error'
-      ? toErrorMessage(props.state?.error, 'The request failed.')
-      : emptyLabel(props.state)
+      ? toErrorMessage(props.state?.error, t('common.requestFailed'))
+      : emptyLabel(props.state, t('charts.nothingPlotted'))
   const body = props.compact ? (
     <span aria-hidden="true">—</span>
   ) : (
@@ -191,7 +199,7 @@ export function ChartPlaceholder(props: {
       {kind === 'error' && (
         <span style={errorHeadStyle}>
           <span aria-hidden="true" data-basalt-status-dot="" style={dotStyle} />
-          {couldNotLoad(props.noun)}
+          {t('common.couldNotLoad', props.noun ?? '')}
         </span>
       )}
       <span style={errorMessageStyle}>{label}</span>

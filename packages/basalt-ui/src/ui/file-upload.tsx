@@ -5,6 +5,10 @@ import type { ChangeEvent, DragEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
 import type { Format } from '../core/format'
+import { useMessages } from '../core/messages/use-messages'
+import type { Translate } from '../core/messages/use-messages'
+import { upload } from '../core/messages/upload'
+import { common } from '../core/messages/common'
 
 /**
  * The `FileUpload` drop-zone cva table: a dashed, bordered box that centres its icon, text and
@@ -103,22 +107,21 @@ function matchesAccept(file: File, tokens: readonly string[]): boolean {
   })
 }
 
-function tokenLabel(token: string): string {
+function tokenLabel(token: string, t: UploadText): string {
   if (token.startsWith('.')) return token.slice(1).toUpperCase()
   const [kind = '', sub = ''] = token.split('/')
-  if (sub === '*') return `${kind} files`
+  if (sub === '*') return t('upload.fileKind', kind)
   const subtype = (sub.split('+')[0] ?? '').split('.').pop() ?? ''
   return subtype.toUpperCase()
 }
 
 /** `['pdf', '.png']` as `PDF or PNG`; empty when nothing is restricted. */
-function typeLabel(tokens: readonly string[]): string {
-  const labels = [...new Set(tokens.map(tokenLabel).filter((label) => label !== ''))]
-  if (labels.length <= 1) return labels.join('')
-  return `${labels.slice(0, -1).join(', ')} or ${labels.at(-1)}`
+function typeLabel(tokens: readonly string[], t: UploadText): string {
+  const labels = [
+    ...new Set(tokens.map((token) => tokenLabel(token, t)).filter((label) => label !== '')),
+  ]
+  return labels.length <= 1 ? labels.join('') : t('upload.typeList', ...labels)
 }
-
-const plural = (n: number): string => (n === 1 ? '1 file' : `${n} files`)
 
 const sameFile = (a: File, b: File): boolean =>
   a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
@@ -159,28 +162,48 @@ function sort(
   return { accepted, rejected }
 }
 
+type UploadText = Translate<typeof upload & typeof common>
+
 function describeRejection(
   { file, reason }: FileRejection,
   limits: Limits,
   format: Format,
+  t: UploadText,
 ): string {
   if (reason === 'size') {
-    return `${file.name} is over ${formatSize(format, limits.maxSize ?? 0)}.`
+    return t('upload.overSize', file.name, formatSize(format, limits.maxSize ?? 0))
   }
   if (reason === 'count') {
-    return `Only ${plural(limits.multiple ? (limits.maxFiles ?? 1) : 1)} can be added.`
+    return t('upload.onlyCount', limits.multiple ? (limits.maxFiles ?? 1) : 1)
   }
-  const label = typeLabel(limits.tokens)
-  return `${file.name} is not an accepted type${label === '' ? '' : ` (${label})`}.`
+  return t('upload.notAccepted', file.name, typeLabel(limits.tokens, t))
 }
 
-function derivedHint({ tokens, multiple, maxSize, maxFiles }: Limits, format: Format): string {
-  const parts = [typeLabel(tokens)]
-  if (maxSize !== undefined) {
-    parts.push(`up to ${formatSize(format, maxSize)}${multiple ? ' each' : ''}`)
-  }
-  if (multiple && maxFiles !== undefined) parts.push(`${plural(maxFiles)} at most`)
-  return parts.filter((part) => part !== '').join(', ')
+function derivedHint(
+  { tokens, multiple, maxSize, maxFiles }: Limits,
+  format: Format,
+  t: UploadText,
+): string {
+  return t(
+    'upload.limits',
+    typeLabel(tokens, t),
+    maxSize === undefined ? undefined : formatSize(format, maxSize),
+    multiple,
+    multiple ? maxFiles : undefined,
+  )
+}
+
+/** The drop zone's line with its action word set off, wherever a language puts that word. */
+function DropLine({ line, action }: { line: string; action: string }): ReactElement {
+  const at = line.lastIndexOf(action)
+  if (at < 0) return <>{line}</>
+  return (
+    <>
+      {line.slice(0, at)}
+      <span className="font-medium text-brand group-hover:underline">{action}</span>
+      {line.slice(at + action.length)}
+    </>
+  )
 }
 
 function UploadIcon(): ReactElement {
@@ -273,6 +296,7 @@ export function FileUpload({
   name,
   className,
 }: FileUploadProps): ReactElement {
+  const t = useMessages(upload, common)
   const [inner, setInner] = useState<readonly File[]>(defaultValue ?? [])
   const [rejections, setRejections] = useState<readonly FileRejection[]>([])
   const [dragging, setDragging] = useState(false)
@@ -332,9 +356,9 @@ export function FileUpload({
     add(Array.from(event.currentTarget.files ?? []))
   }
 
-  const shownHint = hint === undefined ? derivedHint(limits, format) : hint
+  const shownHint = hint === undefined ? derivedHint(limits, format, t) : hint
   const messages = [
-    ...new Set(rejections.map((rejection) => describeRejection(rejection, limits, format))),
+    ...new Set(rejections.map((rejection) => describeRejection(rejection, limits, format, t))),
   ]
   const invalid = ariaInvalid === true || messages.length > 0
   const replacing = !multiple && files.length > 0
@@ -380,10 +404,14 @@ export function FileUpload({
       >
         <UploadIcon />
         <span>
-          {replacing ? null : multiple ? 'Drop files here or ' : 'Drop a file here or '}
-          <span className="font-medium text-brand group-hover:underline">
-            {replacing ? 'Replace file' : 'browse'}
-          </span>
+          <DropLine
+            line={
+              replacing
+                ? t('upload.replace')
+                : t(multiple ? 'upload.dropOr' : 'upload.dropOneOr', t('upload.browse'))
+            }
+            action={replacing ? t('upload.replace') : t('upload.browse')}
+          />
         </span>
         {shownHint ? (
           <span id={hintId} data-file-upload="hint" className="text-xs text-muted-foreground">
@@ -418,7 +446,7 @@ export function FileUpload({
               </span>
               <button
                 type="button"
-                aria-label={`Remove ${file.name}`}
+                aria-label={t('common.remove', file.name)}
                 disabled={disabled}
                 onClick={() => remove(file)}
                 className="relative inline-flex size-4 shrink-0 items-center justify-center rounded-ctrl text-muted-foreground focus-ring transition-colors after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"

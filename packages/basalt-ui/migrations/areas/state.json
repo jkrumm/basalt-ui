@@ -322,6 +322,17 @@
       "verify": "tsc"
     },
     {
+      "id": "state-core-could-not-load-text",
+      "since": "next",
+      "kind": "removed",
+      "from": "basalt-ui/core/could-not-load#couldNotLoad",
+      "to": "the message `common.couldNotLoad(noun)`, overridden through BasaltProvider messages",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "an ejected primitive that built the title-named load error with this function prints the catalogue message instead, so a language pack words it; `HostTitleContext` stays",
+      "verify": "tsc: couldNotLoad is not exported by basalt-ui/core/could-not-load"
+    },
+    {
       "id": "state-index-stub",
       "since": "3.0.0",
       "kind": "removed",

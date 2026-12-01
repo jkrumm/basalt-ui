@@ -1,3 +1,4 @@
+import type { Format } from '../format'
 import type { BasaltMessages } from './index'
 
 /**
@@ -6,27 +7,10 @@ import type { BasaltMessages } from './index'
  * `StatCell` draws its own dense phase arms, so it prints these; `DataPanel` goes through
  * `CardPhase`, which prints its own.
  */
-export type CardsMessages = Record<
-  | 'cards.retry'
-  | 'cards.clearFilters'
-  | 'cards.updating'
-  | 'cards.refreshFailed'
-  | 'cards.errorDefault'
-  | 'cards.errorForbidden'
-  | 'cards.errorNotFound'
-  | 'cards.unavailable'
-  | 'cards.status',
-  string
->
+export type CardsMessages = Record<'cards.status', string> &
+  Record<'cards.openNamed', (f: Format, name: string) => string>
 
 export const cards = {
-  'cards.retry': 'Retry',
-  'cards.clearFilters': 'Clear filters',
-  'cards.updating': 'Updating',
-  'cards.refreshFailed': 'Could not refresh. Showing earlier data.',
-  'cards.errorDefault': 'Could not load this. The request failed.',
-  'cards.errorForbidden': 'You do not have access to this.',
-  'cards.errorNotFound': 'This no longer exists.',
-  'cards.unavailable': 'unavailable',
   'cards.status': 'Status',
+  'cards.openNamed': (_f, name) => `Open ${name}`,
 } satisfies Partial<BasaltMessages>

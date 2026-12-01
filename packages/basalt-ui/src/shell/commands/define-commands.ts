@@ -8,6 +8,8 @@ import type { LazyLabel } from '../../core/label'
 import { canStepRecord, stepRecord } from '../../core/record-steps'
 import { chordId, parseChord, parseChordSequence, sequenceId } from '../../core/chord'
 import type { Chord, ReservedChord } from '../../core/chord'
+import { shell } from '../../core/messages/shell'
+import { common } from '../../core/messages/common'
 
 /**
  * What a command is: an `Action` on no record, keyed by its id in the map, plus where the palette
@@ -64,6 +66,59 @@ export const SHELL_SHORTCUTS = 'shell.shortcuts'
 export const RECORD_PREVIOUS = 'record.previous'
 export const RECORD_NEXT = 'record.next'
 
+/** The shell key of a built-in command's label, by its id: a render translates it, an app's own label passes through. */
+const BUILTIN_TEXT: Readonly<Record<string, ShellTextKey>> = {
+  [SHELL_TOGGLE_RAIL]: 'shell.toggleSidebar',
+  [SHELL_PALETTE]: 'shell.commandPalette',
+  [SHELL_SHORTCUTS]: 'shell.keyboardShortcuts',
+  [RECORD_PREVIOUS]: 'common.previousRecord',
+  [RECORD_NEXT]: 'common.nextRecord',
+}
+
+/** The shell key of a built-in group's name (`Shell`, `Record`, `Navigate`, `General`); an app's group passes through. */
+const BUILTIN_GROUP: Readonly<Record<string, ShellTextKey>> = {
+  Shell: 'shell.groupShell',
+  Record: 'shell.groupRecord',
+  Navigate: 'shell.groupNavigate',
+  General: 'shell.groupGeneral',
+}
+
+export type ShellTextKey =
+  | 'shell.toggleSidebar'
+  | 'shell.commandPalette'
+  | 'shell.keyboardShortcuts'
+  | 'common.previousRecord'
+  | 'common.nextRecord'
+  | 'shell.groupShell'
+  | 'shell.groupRecord'
+  | 'shell.groupNavigate'
+  | 'shell.groupGeneral'
+
+/** The palette's name, its dialog title; the same word the palette's chord carries in a list. */
+export function paletteName(text: (key: ShellTextKey) => string): string {
+  return text('shell.commandPalette')
+}
+
+/** The shortcut list's name, its dialog title. */
+export function shortcutsName(text: (key: ShellTextKey) => string): string {
+  return text('shell.keyboardShortcuts')
+}
+
+/** A built-in command's label in the reader's language, or the entry's own label. */
+export function commandLabel(
+  text: (key: ShellTextKey) => string,
+  entry: { id: string; label: string },
+): string {
+  const key = BUILTIN_TEXT[entry.id]
+  return key === undefined ? entry.label : text(key)
+}
+
+/** A group's name in the reader's language, or the group's own name. */
+export function groupName(text: (key: ShellTextKey) => string, name: string): string {
+  const key = BUILTIN_GROUP[name]
+  return key === undefined ? name : text(key)
+}
+
 /** The nav chords: `Mod+1`..`Mod+9` go to the Nth top-level `defineNav` item. */
 export const NAV_CHORD_COUNT = 9
 
@@ -76,21 +131,21 @@ const BUILTINS: ReadonlyArray<{
 }> = [
   {
     id: SHELL_TOGGLE_RAIL,
-    label: 'Toggle sidebar',
+    label: shell['shell.toggleSidebar'],
     chord: 'Mod+B',
     listed: true,
     action: 'toggleRail',
   },
   {
     id: SHELL_PALETTE,
-    label: 'Command palette',
+    label: shell['shell.commandPalette'],
     chord: 'Mod+K',
     listed: false,
     action: 'togglePalette',
   },
   {
     id: SHELL_SHORTCUTS,
-    label: 'Keyboard shortcuts',
+    label: shell['shell.keyboardShortcuts'],
     chord: '?',
     listed: true,
     action: 'toggleShortcuts',
@@ -108,8 +163,13 @@ const RECORD_STEPS: ReadonlyArray<{
   chord: string
   direction: 'previous' | 'next'
 }> = [
-  { id: RECORD_PREVIOUS, label: 'Previous record', chord: 'k', direction: 'previous' },
-  { id: RECORD_NEXT, label: 'Next record', chord: 'j', direction: 'next' },
+  {
+    id: RECORD_PREVIOUS,
+    label: common['common.previousRecord'],
+    chord: 'k',
+    direction: 'previous',
+  },
+  { id: RECORD_NEXT, label: common['common.nextRecord'], chord: 'j', direction: 'next' },
 ]
 
 /** Whether `a` is `b` or its first steps; two commands in one scope may not be. */
@@ -172,7 +232,7 @@ function reservedChords(): Map<string, string> {
   const reserved = new Map<string, string>()
   for (const builtin of BUILTINS) reserved.set(chordId(parseChord(builtin.chord)), builtin.id)
   for (let n = 1; n <= NAV_CHORD_COUNT; n++) {
-    reserved.set(chordId(parseChord(`Mod+${n}`)), `the nav item at position ${n}`)
+    reserved.set(chordId(parseChord(`Mod+${n}`)), `the nav item at position ${n}`) // developer-facing: names the owner in a thrown conflict
   }
   return reserved
 }

@@ -14,8 +14,6 @@ import type { BasaltMessages } from './index'
  * actions.
  */
 export type AiMessages = Record<
-  | 'ai.copy'
-  | 'ai.copied'
   | 'ai.toolRunning'
   | 'ai.toolAwaitingApproval'
   | 'ai.toolDenied'
@@ -33,7 +31,6 @@ export type AiMessages = Record<
   | 'ai.actions'
   | 'ai.actionCopy'
   | 'ai.actionRegenerate'
-  | 'ai.actionEdit'
   | 'ai.actionGood'
   | 'ai.actionBad',
   string
@@ -46,8 +43,6 @@ const took = (f: Format, seconds: number | undefined): string =>
   seconds === undefined ? '' : ` · ${f.number(seconds)} s`
 
 export const ai = {
-  'ai.copy': 'Copy',
-  'ai.copied': 'Copied',
   'ai.toolRunning': 'Running',
   'ai.toolAwaitingApproval': 'Awaiting approval',
   'ai.toolDenied': 'Denied',
@@ -71,7 +66,6 @@ export const ai = {
   'ai.actions': 'Message actions',
   'ai.actionCopy': 'Copy message',
   'ai.actionRegenerate': 'Regenerate',
-  'ai.actionEdit': 'Edit',
   'ai.actionGood': 'Good response',
   'ai.actionBad': 'Bad response',
 } satisfies Partial<BasaltMessages>
