@@ -170,7 +170,7 @@ export const USAGE =
   '  The deterministic second review pass, no browser and no model: reads <out>/metrics.json (default: the\n' +
   '  out dir in .basalt/last-shot.json) and, with --lint, the basalt/* diagnostics of `oxlint --format json`\n' +
   '  output saved to a file. Writes <out>/detect.json and a findings table, content, then layout, then style:\n' +
-  '  off-scale inset/gap/radius, nested radius step under 3 px, more than 3 font sizes, an empty region of\n' +
+  '  off-scale inset/gap/radius, nested radius step under 3 px, over 3 text or 2 figure sizes, an empty region of\n' +
   '  40 % or more, overlap, a touch target under the hit floor, document overflow, a state crop identical\n' +
   '  to rest, error shots, a missing scale or no anchors. Contrast is not read: axe owns it.\n' +
   '  --facts <dir|file.tsx> reads the .tsx files under <dir> (not *.test.tsx), or that one route file, and lists the words, phrases and constants\n' +
