@@ -58,7 +58,7 @@ const SLOW: readonly RegExp[] = [
 ]
 
 /** A test that lists a directory sweeps files its imports never name (every message key read once, no raw hex). */
-const SWEEPS = /\breaddirSync\b|\bglobSync\b|\bnew Glob\b/
+const SWEEPS = /\breaddirSync\b|\bglobSync\b|\bnew (?:Bun\.)?Glob\b/
 
 /** File names shorter than this are too common to name a test's subject. */
 const MIN_NAME = 6

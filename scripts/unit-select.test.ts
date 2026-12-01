@@ -93,10 +93,12 @@ describe('selectUnit', () => {
 
   test('a package change runs the src tests that list a directory; a docs change does not', () => {
     const sweep = S + '/core/messages/messages.coverage.test.ts'
-    texts.set(sweep, 'readdirSync(SRC, { withFileTypes: true })')
     const pickSweep = (changed: string[]) => selectUnit({ changed, tests: [...tests, sweep], read })
-    expect(pickSweep([S + '/cards/row-list.tsx']).always).toContain(sweep)
-    expect(pickSweep(['docs/v3/x.md']).always).not.toContain(sweep)
+    for (const listing of ['readdirSync(SRC)', 'new Bun.Glob(pattern)', "globSync('**/*.ts')"]) {
+      texts.set(sweep, listing)
+      expect(pickSweep([S + '/cards/row-list.tsx']).always).toContain(sweep)
+      expect(pickSweep(['docs/v3/x.md']).always).not.toContain(sweep)
+    }
     texts.delete(sweep)
   })
 
