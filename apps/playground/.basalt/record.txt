@@ -9,10 +9,6 @@ seam cell src/routes/kit/cells.tsx
 seam cell src/routes/kit/day-matrix.tsx
 seam cell src/routes/kit/layouts.tsx
 seam cell src/routes/kit/linked-focus.tsx
-seam cell src/routes/kit/reach/campaigns.tsx
-seam cell src/routes/kit/reach/campaigns.tsx
-seam cell src/routes/kit/reach/campaigns.tsx
-seam cell src/routes/kit/reach/product-kpis.tsx
 seam cell src/routes/kit/reach/product-kpis.tsx
 seam cell src/routes/kit/reach/service-visits.tsx
 seam cell src/routes/recipes/chart-series.tsx
