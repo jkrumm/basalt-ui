@@ -106,6 +106,14 @@ export function localLanes(files: readonly string[], weights: Weights, max: numb
 }
 
 /**
+ * Whether a file needs the package built before shards start: one that reads BASALT_LAYOUT_PREPARED then takes the
+ * `dist` on disk as built from this tree (one-look/tokens-install packs it), where a lone shard has it build its own.
+ */
+export function needsPackageBuild(texts: readonly string[]): boolean {
+  return texts.some((text) => text.includes('BASALT_LAYOUT_PREPARED'))
+}
+
+/**
  * The apps whose build the files serve and that is not there: a test builds a missing one itself, and two shards must
  * not build one app at once.
  */
@@ -199,13 +207,16 @@ async function runLanes(
   return Promise.all(lanes.map((lane) => runLane(lane, { ...run, running })))
 }
 
-function buildApps(files: readonly string[]): void {
-  const apps = appsToBuild(
-    files.map((file) => readFileSync(file, 'utf8')),
-    (app) => existsSync(resolve(`apps/${app}/dist/index.html`)),
-  )
-  for (const app of apps) {
-    const build = Bun.spawnSync(['bun', '--filter', `@basalt-ui/${app}`, 'build'], {
+/** Builds what the shards share and none of them may write: the package where a file takes it as built, then the apps. */
+function prepare(files: readonly string[]): void {
+  const texts = files.map((file) => readFileSync(file, 'utf8'))
+  const apps = appsToBuild(texts, (app) => existsSync(resolve(`apps/${app}/dist/index.html`)))
+  const workspaces = [
+    ...(needsPackageBuild(texts) ? ['basalt-ui'] : []),
+    ...apps.map((app) => `@basalt-ui/${app}`),
+  ]
+  for (const workspace of workspaces) {
+    const build = Bun.spawnSync(['bun', '--filter', workspace, 'build'], {
       stdout: 'inherit',
       stderr: 'inherit',
     })
@@ -237,7 +248,7 @@ if (import.meta.main) {
       layout: Weights
     }
     const lanes = localLanes(files, layout, laneCount(process.env))
-    if (lanes.length > 1) buildApps(files)
+    if (lanes.length > 1) prepare(files)
     const dir = mkdtempSync(join(tmpdir(), 'basalt-lanes-'))
     try {
       report(
