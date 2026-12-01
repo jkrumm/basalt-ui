@@ -212,9 +212,8 @@ export type Controls<Id extends string, Scp extends Scope, F, W = {}> = {
   /** How many fields differ from their fallback: the `n` of `Filters (n)`. */
   useActiveCount(): number
   /**
-   * Unsets every field of the store (one navigate for the URL fields), the view tab and the open
-   * record with the filters; never writes a fallback. `useReset({ only: [handle, …] })` unsets just
-   * those field or widget handles in one navigate: a Clear filters beside `empty.filtered`.
+   * Unsets every field of the store (the view tab and open record too); never writes a fallback.
+   * `useReset({ only })` unsets just those field or widget handles, a Clear filters, in one navigate.
    */
   useReset(options?: { readonly only: readonly OwnHandle<F, W>[] | NamedSlot }): () => void
 }
