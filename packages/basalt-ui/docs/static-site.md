@@ -1,6 +1,6 @@
 # A static site on the tokens
 
-A static page needs no React, no Tailwind and no peers. `basalt-ui` ships the token layer as four
+A static page needs no React, no Tailwind and no framework of yours. `basalt-ui` ships the token layer as four
 CSS entries, one head script and one CLI verb. They read the same `--basalt-*` variables an app built
 on the component layer reads, so a landing page and the product look like one thing.
 
@@ -8,8 +8,9 @@ on the component layer reads, so a landing page and the product look like one th
 bun add basalt-ui
 ```
 
-The install resolves `basalt-ui`, `clsx`, `class-variance-authority`, `eventsource-parser` and the three
-variable fonts. None of them runs on a static page. The four entries total about 17.7 KB.
+The install brings `basalt-ui`, the three variable fonts and the package's dependencies: every engine
+under the app parts, and the React those engines require. It brings no framework, and none of it reaches
+a static page. The four entries total about 17.7 KB.
 
 ## The four CSS entries
 
