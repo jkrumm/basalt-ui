@@ -2,14 +2,14 @@ import type { Format } from '../format'
 import type { BasaltMessages } from './index'
 
 /**
- * The shell's strings: the rail and its favourites, the section bar and the phone drawer, the account
+ * The shell's strings: the rail and its favorites, the section bar and the phone drawer, the account
  * and settings rows, the command palette, the shortcut overlay and the built-in commands. Keys carry
  * the `shell.` prefix. Words the shell shares with other areas (Search, Close, Done, More actions) are
  * `common.*`.
  *
  * - `shell.badgeNew`, `shell.badgeCount`: the name of a section-bar slot with a lit badge;
  * - `shell.switchWorkspaceOf(name)`: a workspace switcher's accessible name, `Switch workspace: <name>`;
- * - `shell.removeFavorite(label)`: a favourite's remove button;
+ * - `shell.removeFavorite(label)`: a favorite's remove button;
  * - `shell.goTo(name)`, `shell.goToIn(name, section)`: a navigation command, two destinations of one
  *   label told apart by their section;
  * - `shell.groupShell`, `shell.groupRecord`, `shell.groupNavigate`, `shell.groupGeneral`: the group
