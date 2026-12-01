@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { CORE, CORE_CAP, cellId, keepsCell } from './core'
+import { CORE, CORE_CAP, MATRIX_LANGUAGES, cellId, isLanguage, keepsCell } from './core'
 import type { CellFilter } from './core'
-import { EXPRESSION_INDEX, routePaths, scenarioPaths } from './routes'
+import { EXPRESSION_INDEX, appOf, routePaths, scenarioPaths } from './routes'
 
 describe('the core cells', () => {
   test('fit one job', () => {
@@ -17,8 +17,14 @@ describe('the core cells', () => {
   test('each names a page its kind of cell opens: a typo would drop the guard without a word', () => {
     const quality = new Set([...routePaths(), EXPRESSION_INDEX])
     const hover = new Set([...quality, ...scenarioPaths()])
-    const unknown = CORE.filter((c) => !(c.kind === 'quality' ? quality : hover).has(c.route))
+    const unknown = CORE.filter((c) => !(c.kind === 'hover' ? hover : quality).has(c.route))
     expect(unknown).toEqual([])
+    // Only the playground has the language switch.
+    expect(CORE.filter((c) => isLanguage(c.kind) && appOf(c.route) !== 'playground')).toEqual([])
+  })
+
+  test('every shipped language has a core cell', () => {
+    expect(MATRIX_LANGUAGES.filter((l) => !CORE.some((c) => c.kind === l))).toEqual([])
   })
 })
 
@@ -36,6 +42,7 @@ describe('keepsCell', () => {
     expect(keepsCell(named, 'quality', '/cards', 'desktop')).toBe(true)
     expect(keepsCell(named, 'hover', '/cards', 'phone')).toBe(true)
     expect(keepsCell(named, 'quality', '/table', 'desktop')).toBe(false)
+    expect(keepsCell(named, 'de', '/cards', 'phone')).toBe(false)
     expect(keepsCell({ ...named, core: true }, 'quality', '/table', 'desktop')).toBe(true)
   })
 

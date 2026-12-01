@@ -9,7 +9,14 @@
  * guards; the list holds at most CORE_CAP cells.
  */
 
-export type CellKind = 'quality' | 'hover'
+/** The shipped packs, each a kind of cell: the layout checks at 390 wide in that language (`labels`). */
+export const MATRIX_LANGUAGES = ['de', 'es', 'fr', 'zh-Hans'] as const
+export type MatrixLanguage = (typeof MATRIX_LANGUAGES)[number]
+
+export type CellKind = 'quality' | 'hover' | MatrixLanguage
+
+export const isLanguage = (kind: CellKind): kind is MatrixLanguage =>
+  (MATRIX_LANGUAGES as readonly string[]).includes(kind)
 /** `desktop`: 1800 x 1200, fine pointer, light, English. `phone`: 390 wide; a quality cell is dark, pseudo-locale, coarse. */
 export type CellView = 'desktop' | 'phone'
 
@@ -36,7 +43,19 @@ const hover = (view: CellView, route: string, guards: string): CoreCell => ({
   guards,
 })
 
+const language = (kind: MatrixLanguage, route: string, guards: string): CoreCell => ({
+  kind,
+  route,
+  view: 'phone',
+  guards,
+})
+
 export const CORE: readonly CoreCell[] = [
+  // one per shipped language, on a page dense in built-in words; the night runs every route
+  language('de', '/table', 'long German words in the toolbar, headers and pager'),
+  language('es', '/kit/controls', 'Spanish in pills, segments and toggles'),
+  language('fr', '/shell', 'French in the phone shell and its section bar'),
+  language('zh-Hans', '/settings', 'Han faces, untracked labels and the form rows'),
   // desktop: the fine-pointer floor, focus rings inside clipping containers, the overflow sweep
   quality('desktop', '/table', 'data table and its pager: the 24 px floor (failed: hitFloor)'),
   quality(
@@ -110,7 +129,10 @@ export const cellId = (kind: CellKind, route: string, view: CellView): string =>
 
 const CORE_IDS: ReadonlySet<string> = new Set(CORE.map((c) => cellId(c.kind, c.route, c.view)))
 
-/** `sampled`: the core, and every cell of the routes named. `whole` and `full`: every cell, narrowed to the routes named. */
+/**
+ * `sampled`: the core, and every quality and hover cell of the routes named (a language cell is the
+ * core's or the night's). `whole` and `full`: every cell, narrowed to the routes named.
+ */
 export type MatrixRun = 'sampled' | 'whole' | 'full'
 
 export interface CellFilter {
@@ -129,6 +151,6 @@ export function keepsCell(
 ): boolean {
   const { run, routes, core } = filter
   if (run !== 'sampled') return routes === null || routes.has(route)
-  if (routes?.has(route)) return true
+  if (routes?.has(route) && !isLanguage(kind)) return true
   return (routes === null || core) && CORE_IDS.has(cellId(kind, route, view))
 }
