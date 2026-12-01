@@ -217,6 +217,12 @@ const runsAt = (block: Block, profile: Shipped): boolean =>
   !formOffAt(block, profile) &&
   !(profile === 'bridge' && block.ruleId === 'tw-off-law' && PARTS_ONLY.includes(block.form.id))
 
+/**
+ * The ids a shipped preset holds off until the manifest declares two or more `locales`: each project
+ * turns them on over it. The preset a translated app gets is rendered in `cli/lint/translated.test.ts`.
+ */
+const TRANSLATED = Object.fromEntries(INPUT.needsLocales.map((id) => [id, 'error']))
+
 type OwnProject = { rules: Record<string, unknown>; files: Map<string, Block> }
 
 /** One project per set of rule options, and another one for each further block that takes a used path. */
@@ -245,7 +251,7 @@ beforeAll(async () => {
     const shared = join(tmp, profile)
     write(
       join(shared, '.oxlintrc.json'),
-      JSON.stringify({ extends: [`../${extend(profile).slice(2)}`] }),
+      JSON.stringify({ extends: [`../${extend(profile).slice(2)}`], rules: TRANSLATED }),
     )
     const placed = new Map<string, Block>()
     BLOCKS.forEach((block, index) => {
@@ -263,7 +269,10 @@ beforeAll(async () => {
       const dir = join(tmp, `${profile}-own-${n}`)
       write(
         join(dir, '.oxlintrc.json'),
-        JSON.stringify({ extends: [`../${extend(profile).slice(2)}`], rules }),
+        JSON.stringify({
+          extends: [`../${extend(profile).slice(2)}`],
+          rules: { ...TRANSLATED, ...rules },
+        }),
       )
       for (const [path, block] of files) write(join(dir, path), block.code)
       const found = lint(dir, [...files.keys()])
