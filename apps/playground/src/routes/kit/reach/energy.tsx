@@ -119,7 +119,7 @@ function EnergyRoute(): ReactElement {
               cursor="reach-energy-ev"
               focus={evFocus}
               tooltip={false}
-              x={{ value: (h) => h.hour, format: (x) => clock(Number(x)), ticks: [18, 24, 30] }}
+              x={{ value: (h) => h.hour, format: clock, ticks: [18, 24, 30] }}
               y={{ domain: [0, 100], format: (v) => `${v}%`, ticks: [0, 50, 100] }}
               y2={{ domain: [0, 0.4], format: euro, ticks: [0.2, 0.4] }}
               series={[
@@ -195,10 +195,10 @@ function EnergyRoute(): ReactElement {
               tooltip={false}
               x={{
                 value: (h) => h.hour,
-                format: (x) => clock(Number(x)),
+                format: clock,
                 ticks: [0, 6, 12, 18, 24],
               }}
-              y={{ domain: [0, 0.4], format: (v) => format.number(v, { digits: 2 }), gutter: 36 }}
+              y={{ domain: [0, 0.4], format: (v) => format.number(v, { digits: 2 }) }}
               series={[
                 {
                   mark: 'line',
