@@ -4,6 +4,7 @@
   "summary": "Inventory settings: an inner nav of panes, each a column of bordered sections with forms and a danger zone.",
   "files": ["SettingsPage.tsx", "model.ts"],
   "imports": [
+    "basalt-ui",
     "basalt-ui/controls",
     "basalt-ui/form",
     "basalt-ui/page",
