@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
@@ -251,7 +252,7 @@ function NotificationsForm({ settings }: { settings: Settings }): ReactElement {
 
 /** The pane of the open section. A form keys on the saved values, so a save or a reload resets its draft. */
 function Pane({ settings }: { settings: Settings }): ReactElement {
-  const [current] = section.use()
+  const [current] = useControl(section)
   const key = JSON.stringify(settings)
   if (current === 'deploys') return <DeploysForm key={key} settings={settings} />
   if (current === 'notifications') return <NotificationsForm key={key} settings={settings} />

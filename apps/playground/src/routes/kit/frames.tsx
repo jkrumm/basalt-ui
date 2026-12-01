@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { CardFigure, CardFooter, CardStrip, CardTabs, DataPanel, frameTabs } from 'basalt-ui/cards'
 import type { LegendEntry, Phase, StripStat } from 'basalt-ui/cards'
@@ -157,7 +158,7 @@ const sloLegend: LegendEntry[] = [
 const s = col<Slo>()
 
 function Reliability({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }): ReactElement {
-  const [status] = store.field.status.use()
+  const [status] = useControl(store.field.status)
   const rows = status === 'all' ? SLOS : SLOS.filter((slo) => slo.status === status)
   const focus = useChartFocus(rows, {
     announce: (slo) => `${slo.name}: ${slo.budget}% budget left`,
@@ -380,8 +381,8 @@ const FLOOR = DEMO_SERIES.sessions
 const BID = SERVED_SERIES.atlasFast
 
 function FloorPrice({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }): ReactElement {
-  const [showBid] = store.field.bid.use()
-  const [alertLine] = store.field.alertLine.use()
+  const [showBid] = useControl(store.field.bid)
+  const [alertLine] = useControl(store.field.alertLine)
   const series = [
     { mark: 'line' as const, key: 'floor', label: 'Floor', color: FLOOR, y: (d: Tick) => d.floor },
     ...(showBid
@@ -520,7 +521,7 @@ const QUOTAS: readonly Quota[] = [
 const nearLimit = (q: Quota): boolean => q.used / q.max >= 0.8
 
 function Quotas({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }): ReactElement {
-  const [region] = store.field.region.use()
+  const [region] = useControl(store.field.region)
   const { phase: framed, empty } = framePhase(phase)
   const regionPhase = phase === 'ready' ? 'other' : phase
   const rows = QUOTAS.filter((q) => region === 'all' || q.region === region)
@@ -593,7 +594,7 @@ function Quotas({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }): 
 }
 
 function FramesRoute(): ReactElement {
-  const [phase] = store.field.phase.use()
+  const [phase] = useControl(store.field.phase)
   return (
     <Page area="kit-frames">
       <PageBar controls={filterSlot([spec(store.field.phase, 'Phase', { as: 'segmented' })])} />

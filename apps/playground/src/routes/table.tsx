@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useFormat } from 'basalt-ui'
+import { useFormat, useControl } from 'basalt-ui'
 import { filterSlot, spec } from 'basalt-ui/controls'
 import { Facts, Page, Section } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -213,7 +213,7 @@ const exemplar = defineControls({
   },
 })
 
-type Value = ReturnType<typeof exemplar.field.table.use>[0]
+type Value = ReturnType<typeof exemplar.field.table.useValue>[0]
 
 /** A `range` filter's ends as the endpoint reads them: `''` is an open end. */
 const ends = (request: Value['request'], id: string): [string, string] => {
@@ -303,9 +303,9 @@ function BookingDetail({ row }: { row: Booking }): ReactElement {
 
 // #region finances-table
 function Finances(): ReactElement {
-  const [state] = exemplar.field.table.use()
-  const [month] = exemplar.field.month.use()
-  const [variant] = exemplar.field.variant.use()
+  const [state] = useControl(exemplar.field.table)
+  const [month] = useControl(exemplar.field.month)
+  const [variant] = useControl(exemplar.field.variant)
   const [done, setDone] = useState('')
   const page = serve(state.request, month)
   // The endpoint's answer as a query, keyed by the request: a shot forces it loading, empty or failed.

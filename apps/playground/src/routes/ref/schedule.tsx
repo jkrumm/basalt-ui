@@ -1,6 +1,6 @@
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { useFormat } from 'basalt-ui'
+import { useFormat, useControl } from 'basalt-ui'
 import { EventList, Schedule } from 'basalt-ui/cards'
 import { useChartFocus } from 'basalt-ui/charts'
 import { shotState } from 'basalt-ui/data'
@@ -40,8 +40,8 @@ const visitLink = (v: Visit) =>
 function ScheduleRoute(): ReactElement {
   const query = shotState(useQuery(visitsQuery))
   const f = useFormat()
-  const [view] = store.field.view.use()
-  const [date] = store.field.date.use()
+  const [view] = useControl(store.field.view)
+  const [date] = useControl(store.field.date)
   const shown = visitsShown(query.data ?? [], view, date)
   const focus = useChartFocus(query.data, {
     announce: (v) => `${v.title}, ${f.date(v.start, 'weekday')} ${f.time(v.start)}`,

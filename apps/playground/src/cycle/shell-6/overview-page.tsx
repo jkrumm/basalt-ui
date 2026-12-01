@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import { useFormat } from 'basalt-ui'
+import { useFormat, useControl } from 'basalt-ui'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
 import { Bars, ChartCard } from 'basalt-ui/charts'
 import { filterSlot, spec } from 'basalt-ui/controls'
@@ -38,7 +38,7 @@ export function OverviewPage({ data }: { data: Overview | undefined }): ReactEle
   const f = useFormat()
   const router = useRouter()
   const queryClient = useQueryClient()
-  const [window] = overview.field.window.use()
+  const [window] = useControl(overview.field.window)
   const days = DAYS[window]
   const ready = data !== undefined
   const now = data?.now ?? NONE

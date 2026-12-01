@@ -39,6 +39,7 @@
     "check-playground-lint": "bun packages/basalt-ui/scripts/check-playground-lint.ts"
   },
   "devDependencies": {
+    "@babel/core": "7.29.16",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@commitlint/types": "^21.2.3",
@@ -52,9 +53,11 @@
     "@tailwindcss/cli": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
+    "@types/babel__core": "7.20.5",
     "@types/jsdom": "^30.0.0",
     "@typescript/native": "npm:typescript@7.0.2",
     "axe-core": "4.14.1",
+    "babel-plugin-react-compiler": "1.0.0",
     "chrome-launcher": "^1.2.3",
     "happy-dom": "21.0.4",
     "jsdom": "^31",

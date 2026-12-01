@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -29,7 +30,7 @@ const store = defineControls({
  * in a dialog, a long settings page with one save footer, a three-step flow and a five-step wizard in a split dialog.
  */
 function WholeRoute(): ReactElement {
-  const [form] = store.field.form.use()
+  const [form] = useControl(store.field.form)
   return (
     <Page area="kit-forms-whole">
       <PageBar tabs={{ state: store.field.form, label: 'Form' }} />

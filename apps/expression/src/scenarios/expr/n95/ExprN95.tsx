@@ -1,4 +1,4 @@
-import { useFormat } from 'basalt-ui'
+import { useFormat, useControl } from 'basalt-ui'
 import type { Format } from 'basalt-ui'
 import { externalField, type PlainStore } from 'basalt-ui'
 import type { Phase } from 'basalt-ui/cards'
@@ -150,7 +150,7 @@ function Scenario({
       options: WINDOWS.map((value) => ({ value, label: WINDOW_LABEL[value] })),
     }),
   )
-  const [window] = windowField.use()
+  const [window] = useControl(windowField)
   const [failed, setFailed] = useState(shotState === 'error')
 
   const buckets = bucketsFor(window, fx)

@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { revalidateLogic } from '@tanstack/react-form'
 import { createFileRoute } from '@tanstack/react-router'
 import { useRouterState } from '@tanstack/react-router'
@@ -119,9 +120,9 @@ const STATUS = {
 
 /** Rows that apply at once: each is bound to the synced field itself, no form and no footer. */
 function PreferencesPane(): ReactElement {
-  const { status, retry } = prefs.use()
+  const { status, retry } = useControl(prefs)
   // `refuse` makes the stand-in server reject the next save, so a link shows the failed state.
-  const [refuse] = settings.field.refuse.use()
+  const [refuse] = useControl(settings.field.refuse)
   useEffect(() => {
     if (refuse) refuseNextSave()
   }, [refuse])
@@ -195,10 +196,10 @@ function PreferencesPane(): ReactElement {
 const on = (...flags: boolean[]): string => `${flags.filter(Boolean).length} of ${flags.length} on`
 
 function NotificationsPane(): ReactElement {
-  const [ok] = prefs.field('deployOk').use()
-  const [failed] = prefs.field('deployFailed').use()
-  const [mentions] = prefs.field('mentions').use()
-  const [comments] = prefs.field('comments').use()
+  const [ok] = useControl(prefs.field('deployOk'))
+  const [failed] = useControl(prefs.field('deployFailed'))
+  const [mentions] = useControl(prefs.field('mentions'))
+  const [comments] = useControl(prefs.field('comments'))
   return (
     <div data-shot="notifications">
       <FormSection
@@ -388,7 +389,7 @@ function groupsFor(q: string): Groups {
 // #region recipe:inner-nav
 function SettingsPane({ id }: { id: SectionId }): ReactElement {
   const { title, body } = COPY[id]
-  const [edited] = settings.field.edited.use()
+  const [edited] = useControl(settings.field.edited)
   // Under a router a hash change is a `pushState`, which fires no event: pass the row from the router.
   const hash = useRouterState({ select: (state) => state.location.hash })
   return (
@@ -402,8 +403,8 @@ function SettingsPane({ id }: { id: SectionId }): ReactElement {
 }
 
 export function SettingsPage(): ReactElement {
-  const [current] = section.use()
-  const [q] = settings.field.q.use()
+  const [current] = useControl(section)
+  const [q] = useControl(settings.field.q)
   const selected = section.useIsSet()
   return (
     <Page area="settings">

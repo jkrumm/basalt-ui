@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { Bars, ChartCard } from 'basalt-ui/charts'
 import { Facts, Page, Section } from 'basalt-ui/page'
@@ -93,7 +94,7 @@ function FromList(): ReactElement {
 
 /** A bar per photo: selecting a mark writes the peek's address, so the same panel opens over the chart. */
 function FromChart(): ReactElement {
-  const [address, setAddress] = globals.field.peek.use()
+  const [address, setAddress] = useControl(globals.field.peek)
   const selected = TOP.find((photo) => address === `photo/${photo.id}`) ?? null
   return (
     <ChartCard

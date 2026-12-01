@@ -1,4 +1,4 @@
-import { useFormat } from 'basalt-ui'
+import { useFormat, useControl } from 'basalt-ui'
 import { DataPanel, StatCell, StatGroup } from 'basalt-ui/cards'
 import type { Empty, Phase } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
@@ -117,7 +117,7 @@ const display = defineControls({
 
 export function ExprN82Scenario({ shotState, fixture }: ScenarioProps) {
   const f = useFormat()
-  const [view, setView] = display.field.as.use()
+  const [view, setView] = useControl(display.field.as)
   // cycle-expression-17: a memory field cannot be seeded from a prop, so the `table` fixture sets the table view in an effect after the first paint.
   useEffect(() => {
     if (fixture === 'table') setView('table')

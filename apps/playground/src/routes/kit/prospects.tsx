@@ -8,7 +8,7 @@ import { col, DataTable, tableCodec, useDataTable } from 'basalt-ui/table'
 import { SwatchPicker } from 'basalt-ui/ui/swatch-picker'
 import type { SwatchToken } from 'basalt-ui/ui/swatch-picker'
 import type { ReactElement } from 'react'
-import { createFormat } from 'basalt-ui'
+import { createFormat, useControl } from 'basalt-ui'
 
 /**
  * The control tier in one card over a table of companies: counted tiles (the intent) and counted tabs (the owner)
@@ -174,12 +174,12 @@ function keep(filters: Filters, skip?: 'intent' | 'owner'): Prospect[] {
 }
 
 function ProspectsPanel(): ReactElement {
-  const [q] = store.widget.prospects.q.use()
-  const [industry] = store.widget.prospects.industry.use()
-  const [span] = store.widget.reach.window.use()
-  const [intent] = store.field.intent.use()
-  const [owner] = store.field.owner.use()
-  const [day] = store.field.day.use()
+  const [q] = useControl(store.widget.prospects.q)
+  const [industry] = useControl(store.widget.prospects.industry)
+  const [span] = useControl(store.widget.reach.window)
+  const [intent] = useControl(store.field.intent)
+  const [owner] = useControl(store.field.owner)
+  const [day] = useControl(store.field.day)
   const filters: Filters = {
     q,
     industry,
@@ -264,8 +264,8 @@ function visitsEnding(day: string): Visit[] {
 }
 
 function VisitsCard(): ReactElement {
-  const [day] = store.widget.visits.day.use()
-  const [tone] = store.widget.visits.tone.use()
+  const [day] = useControl(store.widget.visits.day)
+  const [tone] = useControl(store.widget.visits.tone)
   const data = visitsEnding(day)
   const last = data.at(-1)
   return (

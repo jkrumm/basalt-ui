@@ -6,7 +6,7 @@ import { defineControls, field, navTarget } from 'basalt-ui/router'
 import { linkOptions } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { BASALT } from 'basalt-ui/tokens'
-import { createFormat } from 'basalt-ui'
+import { createFormat, useControl } from 'basalt-ui'
 import {
   DEPLOYS,
   dayContext,
@@ -105,7 +105,7 @@ const priceSeries: Series<PriceDay>[] = [
 
 function PriceCycle(): ReactElement {
   const history = useFixture(['charts', 'price'], PRICE_HISTORY)
-  const [range] = gallery.field.window.use()
+  const [range] = useControl(gallery.field.window)
   const rows = history.data
   const view =
     rows === undefined ? undefined : RangeNavigator.window(rows, (d) => d.t, range, SPANS)

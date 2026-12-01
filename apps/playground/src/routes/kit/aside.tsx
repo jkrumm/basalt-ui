@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { filterSlot, spec } from 'basalt-ui/controls'
 import { Page, PageAside, PageBar } from 'basalt-ui/page'
@@ -68,7 +69,7 @@ function Inspector({
  * row's detail in the page's aside, and the page bar sets the aside to each width the shell ships.
  */
 function AsideRoute(): ReactElement {
-  const [width] = store.field.width.use()
+  const [width] = useControl(store.field.width)
   // The verdicts given in this session: the fixture is read-only, so an edit lives beside it.
   const [verdicts, setVerdicts] = useState<Readonly<Record<string, Verdict>>>({})
   const rows = PHOTOS.map((photo) => ({ ...photo, verdict: verdicts[photo.id] ?? photo.verdict }))
