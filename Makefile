@@ -280,7 +280,8 @@ regen: ## After a rebase: rewrite every generated file (sync-self, the marketing
 merge-guard: ## Refuse unless PR CI is green for HEAD, generated files are in sync and master did not move under the branch (MERGE_GUARD_ARGS=--wait waits for the head's CI first)
 	@bun scripts/merge-guard.ts $(MERGE_GUARD_ARGS)
 
-gen-check: ## Generated docs in sync: gen-docs --check (JSDoc gate), then gen-recipes --check
+gen-check: ## Generated docs in sync: gen-docs --check (JSDoc gate), gen-recipes, gen-parts, one digest line in MIGRATING.md
 	@bun packages/basalt-ui/scripts/gen-docs.ts --check
 	@bun packages/basalt-ui/scripts/gen-recipes.ts --check
 	@bun packages/basalt-ui/scripts/gen-parts.ts --check
+	@bun packages/basalt-ui/scripts/release-migrating.ts --check-header

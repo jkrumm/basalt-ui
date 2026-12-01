@@ -46,6 +46,7 @@ const GENERATION_CHECKS: readonly (readonly string[])[] = [
   ['packages/basalt-ui/scripts/gen-oxlint.ts', '--check'],
   ['packages/basalt-ui/scripts/sync-self.ts', '--check'],
   ['apps/playground-astro/scripts/matrix.ts', '--check-render'],
+  ['packages/basalt-ui/scripts/release-migrating.ts', '--check-header'],
 ]
 
 /**
