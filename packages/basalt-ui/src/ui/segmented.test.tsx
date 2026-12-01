@@ -97,7 +97,7 @@ describe('segmented module', () => {
     // happy-dom does not move focus on an arrow key; the real keys run in ui-range.layout.test.ts.
     const seen: string[] = []
     const { container, getByText } = render(<Controlled onChange={(v) => seen.push(v)} />)
-    const group = container.querySelector('[data-slot="segmented"]')!
+    const group = container.querySelector('[role="group"]')!
     fireEvent.keyDown(group, { key: 'Tab' })
     act(() => getByText('Month').focus())
     expect(seen).toEqual([])

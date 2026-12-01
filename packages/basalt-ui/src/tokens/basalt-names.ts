@@ -91,6 +91,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-hit',
   '--basalt-hit-gap',
   '--basalt-hit-gap-block',
+  '--basalt-hit-reach',
   '--basalt-hover',
   '--basalt-icon',
   '--basalt-info',

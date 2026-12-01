@@ -106,9 +106,10 @@ layout('a card-header segmented group', () => {
           groups: groups.map((group) => {
             const items = [...group.querySelectorAll<HTMLElement>('[data-slot="segmented-item"]')]
             const lineHeight = Number.parseFloat(getComputedStyle(items[0]!).lineHeight)
+            const row = group.querySelector('[role="group"]')!
             return {
               trackBg: getComputedStyle(group).backgroundColor,
-              scrolls: group.scrollWidth > group.clientWidth + 1,
+              scrolls: row.scrollWidth > row.clientWidth + 1,
               groupBox: group.getBoundingClientRect().toJSON() as { left: number; right: number },
               items: items.map((el) => {
                 const r = el.getBoundingClientRect()
