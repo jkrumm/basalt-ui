@@ -47,22 +47,22 @@ const page = (names: readonly string[]): string =>
 const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   accordion: 15000, // 14195 B
   alert: 6000, // 5300 B
-  badge: 7500, // 7414 B: CountBadge prints through useFormat (Issue 3950); 5625 B before
+  badge: 7700, // 7564 B: the format door's `digits`, `signed` and `list` (Issue 3946); 7414 B: CountBadge prints through useFormat (Issue 3950); 5625 B before
   button: 9500, // 8574 B
-  card: 16750, // 16593 B with the one InfoHint (Issue 3755); 15956 B (Issue 3649): the frame head's card menu takes the standard items; 15500 B before: 10004 B; 10100 -> 15500 (Issue 3650): 15220 B measured, CardBand is the one frame head (badge, facts, actions, menu)
+  card: 17000, // 16867 B: the format door's `digits`, `signed` and `list` (Issue 3946); 16593 B with the one InfoHint (Issue 3755); 15956 B (Issue 3649): the frame head's card menu takes the standard items; 15500 B before: 10004 B; 10100 -> 15500 (Issue 3650): 15220 B measured, CardBand is the one frame head (badge, facts, actions, menu)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
-  combobox: 99800, // 99681 B with the dirty-form guard (Issue 3745); 97400 B with the sheet's typed header actions drawn by Button (Issue 3754); 96900 B with the record drawer and the one-motion sheet (Issue 3297); 58535 B; 68024 B with the list engine (Issue 3102); 95909 B with the sheet chunk (Issue 3207)
+  combobox: 100000, // 99885 B: the format door's `digits`, `signed` and `list` (Issue 3946); 99681 B with the dirty-form guard (Issue 3745); 97400 B with the sheet's typed header actions drawn by Button (Issue 3754); 96900 B with the record drawer and the one-motion sheet (Issue 3297); 58535 B; 68024 B with the list engine (Issue 3102); 95909 B with the sheet chunk (Issue 3207)
   'control-group': 6000, // 5672 B
   'copy-button': 12000, // 10982 B, the message catalog for its name
-  'date-picker': 100600, // 100539 B with the dirty-form guard (Issue 3745); 98300 B with the sheet's typed header actions drawn by Button (Issue 3754); 98116 B with the Issue 3734 sign-out registry; 98100 B with the record drawer and the one-motion sheet (Issue 3297); 69556 B; 97325 B with the sheet chunk (Issue 3207)
+  'date-picker': 100800, // 100658 B: the format door's `digits`, `signed` and `list` (Issue 3946); 100539 B with the dirty-form guard (Issue 3745); 98300 B with the sheet's typed header actions drawn by Button (Issue 3754); 98116 B with the Issue 3734 sign-out registry; 98100 B with the record drawer and the one-motion sheet (Issue 3297); 69556 B; 97325 B with the sheet chunk (Issue 3207)
   dialog: 33500, // 33359 B with the dirty-form guard (Issue 3745); 30378 B; 32119 B with the sheet chunk (Issue 3207)
   field: 15000, // 13972 B
   input: 10000, // 9326 B
   kbd: 5500, // 5000 B
-  menu: 91400, // 91284 B with the dirty-form guard (Issue 3745); 89000 B with the sheet's typed header actions drawn by Button (Issue 3754); 88400 B with the record drawer and the one-motion sheet (Issue 3297); 59304 B; 87416 B with the sheet chunk (Issue 3207)
+  menu: 91600, // 91420 B: the format door's `digits`, `signed` and `list` (Issue 3946); 91284 B with the dirty-form guard (Issue 3745); 89000 B with the sheet's typed header actions drawn by Button (Issue 3754); 88400 B with the record drawer and the one-motion sheet (Issue 3297); 59304 B; 87416 B with the sheet chunk (Issue 3207)
   // 10500 -> 12100 (Issue 3614): 12026 B measured, +~1.5 KB gz: the target tick, the segments and parts forms and their share of the focus store.
-  meter: 12100, // 12026 B
+  meter: 12300, // 12190 B: the format door's `digits`, `signed` and `list` (Issue 3946); 12026 B
   num: 7000, // 6236 B
   'number-field': 18000, // 16912 B
   'password-input': 14000, // 12984 B, the message catalog for the reveal button's name
@@ -72,21 +72,21 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   resizable: 23500, // 22370 B, react-resizable-panels bundled
   'scroll-area': 6000, // 5254 B
   segmented: 15000, // 14087 B
-  select: 103200, // 103149 B with the dirty-form guard (Issue 3745); 100900 B with the sheet's typed header actions drawn by Button (Issue 3754); 100319 B with the Issue 3734 sign-out registry; 100300 B with the record drawer and the one-motion sheet (Issue 3297); 51614 B; 71719 B with the list engine and the searchable list on Base UI Combobox (Issue 3102); 99459 B with the sheet chunk (Issue 3207)
+  select: 103400, // 103281 B: the format door's `digits`, `signed` and `list` (Issue 3946); 103149 B with the dirty-form guard (Issue 3745); 100900 B with the sheet's typed header actions drawn by Button (Issue 3754); 100319 B with the Issue 3734 sign-out registry; 100300 B with the record drawer and the one-motion sheet (Issue 3297); 51614 B; 71719 B with the list engine and the searchable list on Base UI Combobox (Issue 3102); 99459 B with the sheet chunk (Issue 3207)
   separator: 7500, // 6767 B
-  sheet: 51600, // 51503 B with the dirty-form guard (Issue 3745); 49200 B with the sheet's typed header actions drawn by Button (Issue 3754); 48500 B with the record drawer and the one-motion sheet (Issue 3297); 47748 B with Base UI's VirtualKeyboardProvider, a grabber and snap points (Issue 3206); 45300 B before; 41473 B; 45114 B with the panel header, the scrolling body, the footer band and the width handle (Issue 2939)
-  skeleton: 7000, // 6522 B
+  sheet: 51800, // 51653 B: the format door's `digits`, `signed` and `list` (Issue 3946); 51503 B with the dirty-form guard (Issue 3745); 49200 B with the sheet's typed header actions drawn by Button (Issue 3754); 48500 B with the record drawer and the one-motion sheet (Issue 3297); 47748 B with Base UI's VirtualKeyboardProvider, a grabber and snap points (Issue 3206); 45300 B before; 41473 B; 45114 B with the panel header, the scrolling body, the footer band and the width handle (Issue 2939)
+  skeleton: 7200, // 7102 B: the format door's `digits`, `signed` and `list` (Issue 3946); 6522 B
   slider: 21000, // 19636 B
   'sortable-list': 18000, // 16970 B with the drag engine it loads on first registration
   status: 5500, // 4999 B
   switch: 11500, // 10848 B
   table: 6000, // 5240 B
-  tabs: 21800, // 21652 B with a tab's own menu (Issue 3649): the context trigger, the native popover and the standard items; 16277 B before
+  tabs: 22000, // 21882 B: the format door's `digits`, `signed` and `list` (Issue 3946); 21652 B with a tab's own menu (Issue 3649): the context trigger, the native popover and the standard items; 16277 B before
   textarea: 10000, // 9313 B
   toast: 18000, // 16709 B
   toolbar: 14000, // 12982 B
   tooltip: 39000, // 37123 B
-  tree: 138200, // 138108 B on CI (Issue 3950: its CountBadge prints through useFormat); 138042 B on master of 2026-12-01 (136655 B before the rebase): the engine, VirtualList, Menu with its sheet, the customize Dialog and SwatchPicker, the object menu
+  tree: 138400, // 138266 B: the format door's `digits`, `signed` and `list` (Issue 3946); 138108 B on CI (Issue 3950: its CountBadge prints through useFormat); 138042 B on master of 2026-12-01 (136655 B before the rebase): the engine, VirtualList, Menu with its sheet, the customize Dialog and SwatchPicker, the object menu
   'virtual-list': 15000, // 13886 B
 }
 
@@ -116,7 +116,8 @@ export const rows: readonly RowDef[] = [
     // 133550 -> 135600 (Issue 3649): 135459 B measured; a tab's and a card's own menu.
     // 135600 -> 136300 (Issue 3755): 136087 B measured; CardBand draws the one InfoHint, which also opens on hover and focus.
     // 136300 -> 137600 (Issue 3745): 137502 B measured; the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts.
-    ceiling: 137600,
+    // 137600 -> 137800 (Issue 3946): 137661 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
+    ceiling: 137800,
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -137,7 +138,8 @@ export const rows: readonly RowDef[] = [
     // 183200 -> 183700 (Issue 3755): 183502 B measured; CardBand draws the one InfoHint, which also opens on hover and focus.
     // 183700 -> 184700 (Issue 3745): 184650 B measured; the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts.
     // 184700 -> 184800 (Issue 3978): 184715 B measured; the menus and tabs read a lazy label at the provider's locale.
-    ceiling: 184800,
+    // 184800 -> 185000 (Issue 3946): 184865 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
+    ceiling: 185000,
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -159,7 +161,23 @@ export const rows: readonly RowDef[] = [
 ]
 
 export const raises: Raises = {
+  'ui-prim-skeleton': [
+    {
+      from: 7000,
+      to: 7200,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
+  ],
   'ui-prim-tree': [
+    {
+      from: 138200,
+      to: 138400,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
     {
       from: 138100,
       to: 138200,
@@ -170,6 +188,13 @@ export const raises: Raises = {
   ],
   'ui-prim-badge': [
     {
+      from: 7500,
+      to: 7700,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
+    {
       from: 6000,
       to: 7500,
       consumer:
@@ -179,6 +204,13 @@ export const raises: Raises = {
   ],
   'ui-prim-tabs': [
     {
+      from: 21800,
+      to: 22000,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
+    {
       from: 17500,
       to: 21800,
       consumer:
@@ -187,6 +219,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-meter': [
+    {
+      from: 12100,
+      to: 12300,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
     {
       from: 10500,
       to: 12100,
@@ -226,6 +265,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-menu': [
+    {
+      from: 91400,
+      to: 91600,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
     {
       from: 89000,
       to: 91400,
@@ -273,6 +319,13 @@ export const raises: Raises = {
   ],
   'ui-prim-date-picker': [
     {
+      from: 100600,
+      to: 100800,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
+    {
       from: 98300,
       to: 100600,
       consumer:
@@ -309,6 +362,13 @@ export const raises: Raises = {
     },
   ],
   'ui-page-ten': [
+    {
+      from: 137600,
+      to: 137800,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
     {
       from: 136300,
       to: 137600,
@@ -375,6 +435,13 @@ export const raises: Raises = {
   ],
   'ui-prim-combobox': [
     {
+      from: 99800,
+      to: 100000,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
+    {
       from: 97400,
       to: 99800,
       consumer:
@@ -411,6 +478,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-select': [
+    {
+      from: 103200,
+      to: 103400,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
     {
       from: 100900,
       to: 103200,
@@ -455,6 +529,13 @@ export const raises: Raises = {
     },
   ],
   'ui-page-25': [
+    {
+      from: 184800,
+      to: 185000,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
     {
       from: 184700,
       to: 184800,
@@ -558,6 +639,13 @@ export const raises: Raises = {
   ],
   'ui-prim-card': [
     {
+      from: 16750,
+      to: 17000,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
+    {
       from: 16100,
       to: 16750,
       consumer:
@@ -587,6 +675,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-sheet': [
+    {
+      from: 51600,
+      to: 51800,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
     {
       from: 49200,
       to: 51600,

@@ -101,7 +101,8 @@ export const rows: readonly RowDef[] = [
     // 148000 -> 149200 (Issue 3614): 149140 B measured, +~1.1 KB gz over master (147931): the sparkline's comparison line, threshold, breach dots, shared focus and the pool rule that keeps its last value.
     // 149200 -> 149400 (Issue 3921): 149307 B measured, +160 B gz over master (149147) for d3-scale 4.0.3. The engine pins 4.0.2
     // exactly, so the build now holds both copies: basalt's `scaleLog` from 4.0.3, the engine's `scaleBand` from 4.0.2.
-    ceiling: 149400,
+    // 149400 -> 149600 (Issue 3946): 149424 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
+    ceiling: 149600,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -152,6 +153,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 149400,
+      to: 149600,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
     {
       from: 149200,
       to: 149400,

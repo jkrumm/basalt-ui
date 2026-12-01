@@ -47,13 +47,21 @@ export const rows: readonly RowDef[] = [
     // 157700 -> 159300 (Issue 3745): 159209 B measured; the search field key hint and attached button, `controlProperty`, and the leave guard chained per panel with its confirm.
     // 159300 -> 159900 (Issue 3760): 159790 B measured; PropertyList reads a typed number as the locale writes it, and filter text takes the provider's format.
     // 159900 -> 160100 (Issue 3978): 160006 B measured; tabs, menus and the frame head read a lazy label at the provider's locale.
-    ceiling: 160100,
+    // 160100 -> 160300 (Issue 3946): 160117 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
+    ceiling: 160300,
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]
 
 export const raises: Raises = {
   'page-subpath': [
+    {
+      from: 160100,
+      to: 160300,
+      consumer:
+        'plan row reach-i18n-guards (Issue 3946): basalt/format-home sends a figure or a list to the format door, which now takes digits, signed and list; apps/playground, apps/expression and apps/marketing print through them instead of toFixed and Intl',
+      repo: 'basalt-ui',
+    },
     {
       from: 159900,
       to: 160100,
