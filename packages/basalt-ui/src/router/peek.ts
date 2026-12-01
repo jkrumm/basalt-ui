@@ -321,7 +321,7 @@ export function usePeek<const K extends PeekKinds>({
   }, [router])
 
   // Escape dismisses a layer, not a command, so it is not a chord of the one binding path
-  // (`shell/commands/bindings.ts`, on `@tanstack/react-hotkeys`, a peer `./router` does not take):
+  // (`shell/commands/bindings.ts`, on `@tanstack/react-hotkeys`, which `./router` never loads):
   // it must yield to an open popup and leave a field first, which a chord registry does not order.
   useEffect(() => {
     if (!live) return undefined

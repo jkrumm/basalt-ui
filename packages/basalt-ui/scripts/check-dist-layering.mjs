@@ -116,13 +116,13 @@ for (const { rel, onlyBare } of subpaths) {
 // package.json except the owner's own export key is walked over its static imports (a dynamic
 // `import()` is the lazy edge `./controls` may use), and the owner's dist file must still reach it,
 // so this check cannot pass by walking the wrong files.
-for (const { PEER, OWNER, EXPORT } of [
-  { PEER: 'react-day-picker', OWNER: 'ui/date-picker.js', EXPORT: './ui/*' },
-  { PEER: 'react-resizable-panels', OWNER: 'ui/resizable.js', EXPORT: './ui/*' },
-  { PEER: '@atlaskit/pragmatic-drag-and-drop', OWNER: 'ui/sortable-list.js', EXPORT: './ui/*' },
-  { PEER: '@headless-tree/core', OWNER: 'ui/tree.js', EXPORT: './ui/*' },
-  { PEER: '@tanstack/react-form', OWNER: 'form/index.js', EXPORT: './form' },
-  { PEER: '@tanstack/react-hotkeys', OWNER: 'shell/index.js', EXPORT: './shell' },
+for (const { PKG, OWNER, EXPORT } of [
+  { PKG: 'react-day-picker', OWNER: 'ui/date-picker.js', EXPORT: './ui/*' },
+  { PKG: 'react-resizable-panels', OWNER: 'ui/resizable.js', EXPORT: './ui/*' },
+  { PKG: '@atlaskit/pragmatic-drag-and-drop', OWNER: 'ui/sortable-list.js', EXPORT: './ui/*' },
+  { PKG: '@headless-tree/core', OWNER: 'ui/tree.js', EXPORT: './ui/*' },
+  { PKG: '@tanstack/react-form', OWNER: 'form/index.js', EXPORT: './form' },
+  { PKG: '@tanstack/react-hotkeys', OWNER: 'shell/index.js', EXPORT: './shell' },
 ]) {
   const exportsMap = JSON.parse(readFileSync(resolve(DIST, '..', 'package.json'), 'utf8')).exports
   const entries = new Set()
@@ -144,8 +144,8 @@ for (const { PEER, OWNER, EXPORT } of [
     if (!existsSync(entry)) continue
     const { bare } = walkGraph(entry, { staticOnly: true })
     reached += 1
-    if ([...bare].some((spec) => spec === PEER || spec.startsWith(`${PEER}/`))) {
-      fail(`${entry.slice(DIST.length + 1)} eagerly reaches ${PEER}, which ${OWNER} alone may load`)
+    if ([...bare].some((spec) => spec === PKG || spec.startsWith(`${PKG}/`))) {
+      fail(`${entry.slice(DIST.length + 1)} eagerly reaches ${PKG}, which ${OWNER} alone may load`)
       eagerFailed = true
     }
   }
@@ -154,13 +154,13 @@ for (const { PEER, OWNER, EXPORT } of [
     fail(`missing dist entry: ${OWNER}`)
   } else if (
     // The owner may load its peer lazily (`ui/sortable-list` imports the drag engine on first use).
-    ![...walkGraph(owner).bare].some((spec) => spec === PEER || spec.startsWith(`${PEER}/`))
+    ![...walkGraph(owner).bare].some((spec) => spec === PKG || spec.startsWith(`${PKG}/`))
   ) {
-    fail(`${OWNER} no longer reaches ${PEER}: the eager check above proves nothing`)
+    fail(`${OWNER} no longer reaches ${PKG}: the eager check above proves nothing`)
     eagerFailed = true
   }
   if (!eagerFailed)
-    console.log(`one-owner package OK: ${PEER} is in no eager graph (${reached} entries)`)
+    console.log(`one-owner package OK: ${PKG} is in no eager graph (${reached} entries)`)
 }
 
 // Root-barrel re-export guard.
