@@ -11,13 +11,13 @@ import type { ChartSeries } from './types'
 
 type Row = { x: number; v: number }
 
-const line = (values: number[]) => {
+const line = (values: number[], mark: 'line' | 'dot' = 'line', side?: 'right') => {
   const data: Row[] = values.map((v, x) => ({ x, v }))
   const series = [
     {
       key: 'v',
       label: 'Price',
-      mark: 'line',
+      mark,
       color: 'var(--basalt-chart-1)',
       getValue: (d: Row) => d.v,
     },
@@ -26,7 +26,7 @@ const line = (values: number[]) => {
     data,
     x: (d) => d.x,
     series,
-    y: { domain: [0, 0.4], format: (v) => v.toFixed(2) },
+    y: { domain: [0, 0.4], format: (v) => v.toFixed(2), ...(side && { side }) },
     yInside: true,
     chartId: 'reach',
     marks: () => [],
@@ -34,8 +34,8 @@ const line = (values: number[]) => {
 }
 
 /** Whether the narrow chart stands its y labels inside the plot: it then takes no left margin. */
-const standsInside = (values: number[]): boolean => {
-  const spec = line(values).chart({ width: 360, height: 240 } as never) as {
+const standsInside = (values: number[], mark?: 'line' | 'dot'): boolean => {
+  const spec = line(values, mark).chart({ width: 360, height: 240 } as never) as {
     margin?: { left?: number }
   }
   return spec.margin?.left === 0
@@ -49,7 +49,36 @@ describe('a narrow chart measures its y labels', () => {
   test('keeps the axis column when a line runs under one', () => {
     expect(standsInside([0.21, 0.21, 0.15, 0.12, 0.2, 0.25, 0.3, 0.35])).toBe(false)
   })
+
+  test('keeps it when a dot sits under one', () => {
+    expect(standsInside([0.21, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05], 'dot')).toBe(false)
+  })
 })
+
+/** The x of the hover's y value label, as the chart's crosshair mark resolves it for a focused point. */
+const yPinX = (side?: 'right'): number | undefined => {
+  const spec = line([0.1, 0.2, 0.3], 'line', side).chart({ width: 600, height: 300 } as never)
+  const mark = (spec as unknown as { marks: { initialize: (c: unknown) => unknown }[] }).marks.at(
+    -1,
+  )
+  const scale = { map: () => 40, ticks: [] }
+  const chart = { x: 50, y: 0, width: 500, height: 260 }
+  const initialized = mark!.initialize({ markIndex: 0 }) as { render: (c: unknown) => unknown }
+  const rendered = initialized.render({
+    chart,
+    surface: { x: 0, y: 0, width: 600, height: 300 },
+    scales: { x: scale, y: scale },
+    theme: { foreground: 'black' },
+    layout: { measureText: () => ({ x: 0, y: 0, width: 20, height: 10 }) },
+  }) as { focusGuides: { resolve: (c: unknown) => unknown }[] }
+  const guide = rendered.focusGuides[0]
+  const node = guide?.resolve({
+    scene: { scales: { x: scale, y: scale } },
+    guide,
+    focus: { primary: { x: 100, y: 40, xValue: 1, yValue: 0.2 } },
+  }) as { children: { key: string; x: number }[] }
+  return node.children.find((c) => c.key.endsWith(':y-label:text'))?.x
+}
 
 describe('y ticks beside a value written on the axis', () => {
   test('keep the format decimals of the strong value', () => {
@@ -154,6 +183,11 @@ describe('a lone right y axis', () => {
     const moved = pinRight(node as never, guide as never) as unknown as typeof node
     expect(moved.children[0]?.x).toBe(308)
     expect(moved.children[0]).toHaveProperty('anchor', 'start')
+  })
+
+  test('the chart wires it: its y pin stands right of the plot, a left axis keeps it left', () => {
+    expect(yPinX('right')).toBeGreaterThan(550)
+    expect(yPinX()).toBeLessThan(50)
   })
 })
 

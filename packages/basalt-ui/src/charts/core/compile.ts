@@ -1810,7 +1810,7 @@ function buildScales<T, X extends ChartX>(opts: {
             // The hover pins the y value only without a right axis (see `crosshairGuide`).
             readout: right === null,
             // The x chip hangs over the plot's lower left, where a right axis has no tick to give way.
-            ...(input.y?.side !== 'right' && { corner }),
+            ...(!rightAlone(input, axes) && { corner }),
             inside: yInsideOf(input, cls, right !== null),
           })),
     },
