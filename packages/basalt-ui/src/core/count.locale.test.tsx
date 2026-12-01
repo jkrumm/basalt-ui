@@ -4,12 +4,18 @@
  */
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import type { ReactElement } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs'
 import { BasaltProvider } from './provider'
-import { createFormat } from './format'
 import { filters } from './messages/filters'
+import { useMessages } from './messages/use-messages'
 
 afterEach(cleanup)
+
+function FilterCount({ n }: { n: number }): ReactElement {
+  const t = useMessages(filters)
+  return <span>{t('filters.count', n)}</span>
+}
 
 describe('counts under locale de', () => {
   test('a tab count groups its thousands', () => {
@@ -29,8 +35,11 @@ describe('counts under locale de', () => {
   })
 
   test('the filter count message groups its number', () => {
-    const message = filters['filters.count']
-    if (typeof message !== 'function') throw new Error('filters.count is not a formatter')
-    expect(message(createFormat({ locale: 'de' }), 12345)).toBe('Filters (12.345)')
+    const view = render(
+      <BasaltProvider locale="de">
+        <FilterCount n={12345} />
+      </BasaltProvider>,
+    )
+    expect(view.container.textContent).toBe('Filters (12.345)')
   })
 })
