@@ -139,13 +139,20 @@ export const rows: readonly RowDef[] = [
     // 257700 -> 258400 (Issue 3978): 258339 B measured; a column's lazy header, info and boolean labels are read at the provider's locale (`specAt`).
     // 258400 -> 258600 (Issue 3946): 258457 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 258600 -> 259900 (Issue 4029): 259765 B measured; cells take a toned delta, a compact figure, a unit in the cell, entity tags and two lines, select labels and own words for a countdown.
-    ceiling: 259900,
+    ceiling: 260900,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 259900,
+      to: 260900,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 260846 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
     {
       from: 258600,
       to: 259900,
