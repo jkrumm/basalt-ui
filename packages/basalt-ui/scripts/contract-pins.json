@@ -11,7 +11,7 @@
   "packages/basalt-ui/src/cards/contract.ts": "c04a7b4aa7b42eb68e433f548b569e802d52843df19a849acc85df4c1c0e3be8",
   "packages/basalt-ui/src/charts/contract.ts": "f97f94f6e205380fd4afd5d75ffc61527957db648fc11bc11c462a116344b266",
   "packages/basalt-ui/src/content/contract.ts": "aac81048f2298c66dae01500513764ca0307d959bb3f0e94039fb11c663a32c8",
-  "packages/basalt-ui/src/controls/contract.ts": "928ca56e75b74546e4d5af1f5835d98de1830866a2937416710a54a787659d8a",
+  "packages/basalt-ui/src/controls/contract.ts": "cad6b555273b3741df5244efc43a6d9ff5f502d40747839a4e37ebcaf8c0ae5e",
   "packages/basalt-ui/src/core/ports.ts": "079de99e2263ba477c9fb506e40732cfb4656b3c5b12d4233f86deea2115524b",
   "packages/basalt-ui/src/page/contract.ts": "af8522dbd5fa237987b34bbca22fbf18414fcacf752ab33c783ef6f5b6a2564b",
   "packages/basalt-ui/src/router/index.ts": "03ff065692e5ccd8aad14ca14f36cdd7c90181f58dba4d48ea53b48b6838c6f6",
