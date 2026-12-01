@@ -1192,7 +1192,9 @@ export function SparkBeside({
 
 /**
  * A row's spark with a figure beside it: the mark takes the room, the figure keeps its own. A walked
- * strip keeps a fixed column for its reading, so a step never moves the marks.
+ * strip keeps a fixed column for its reading, so a step never moves the marks. A step is its own
+ * element, and a figure it replaces is held beside it: a phone card shows that figure in place and
+ * floats the step over the mark (`table.css`).
  */
 export function SparkCell({
   walks,
@@ -1206,16 +1208,29 @@ export function SparkCell({
   const [reading, setReading] = useState<string | null>(null)
   const drawn = mark(walks ? setReading : undefined)
   if (!walks && beside === undefined) return drawn
+  const holds = walks && beside !== undefined
   return (
     <span data-slot="table-spark-total" className="flex min-w-0 items-center gap-2">
       <span className="min-w-0 flex-1">{drawn}</span>
       <span
         data-slot="table-spark-reading"
         data-walks={walks ? '' : undefined}
+        data-beside={holds ? '' : undefined}
         {...(reading !== null && { title: reading })}
         className={cn('shrink-0 text-end tabular-nums', walks ? 'w-36 truncate' : 'min-w-6')}
       >
-        {reading ?? beside}
+        {reading === null ? (
+          beside
+        ) : (
+          <>
+            {holds && (
+              <span data-slot="table-spark-held" aria-hidden="true">
+                {beside}
+              </span>
+            )}
+            <span data-slot="table-spark-step">{reading}</span>
+          </>
+        )}
       </span>
     </span>
   )

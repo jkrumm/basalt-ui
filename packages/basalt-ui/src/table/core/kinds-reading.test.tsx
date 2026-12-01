@@ -413,17 +413,21 @@ describe('the small marks as cell data', () => {
       }),
       BASALT,
     )
-    const reading = (): string =>
-      td.querySelector('[data-slot="table-spark-reading"]')?.textContent ?? ''
+    const slot = (name: string): string | undefined =>
+      td.querySelector(`[data-slot="table-spark-${name}"]`)?.textContent ?? undefined
+    const reading = (): string => slot('step') ?? slot('reading') ?? ''
     const total = reading()
     const strip = td.querySelector('[data-slot="mini-bars"]') as HTMLElement
     expect(strip.getAttribute('tabindex')).toBe('0')
     act(() => void fireEvent.keyDown(strip, { key: 'Home' }))
     expect(reading()).toBe(`${BASALT.shipped[0]} shipped · #1`)
+    // the figure the step replaces is held for a phone card, which keeps it and floats the step
+    expect(slot('held')).toBe(total)
     act(() => void fireEvent.keyDown(strip, { key: 'ArrowRight' }))
     expect(reading()).toBe(`${BASALT.shipped[1]} shipped · #2`)
     act(() => void fireEvent.blur(strip))
     expect(reading()).toBe(total)
+    expect(slot('held')).toBeUndefined()
   })
 
   test('a reading held on a walked tracker follows the row data', () => {
