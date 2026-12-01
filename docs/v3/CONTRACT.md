@@ -86,7 +86,8 @@ One import path per symbol. The generated docs under `node_modules/basalt-ui/doc
 <!-- /generated -->
 
 Peer and engine versions follow their class: caret from the tested floor for stable majors with a public API, tilde
-where basalt is coupled to internals (`@base-ui/react`, `@tanstack/react-table`, `@tanstack/charts`), exact for 0.x and
+where basalt is coupled to internals (`@base-ui/react`, `@headless-tree/core`, `@tanstack/react-table`, `@tanstack/charts`),
+exact for 0.x and
 alpha tooling.
 
 **Free with eject.** `basalt-ui/core/*` and the `basalt-ui/ui/*` modules that are no primitive are published so an
