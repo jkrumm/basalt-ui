@@ -12,7 +12,8 @@
  *     package parsed with ts-morph) or spawns a tool imports none of them. Every test outside 'apps/' and outside a
  *     'packages/basalt-ui/src/<folder>/' (the root 'tests/', 'scripts/', 'packages/basalt-ui/scripts' and
  *     'packages/basalt-ui/tests', 'tools/', the files directly in 'src/') is always on, so is every test of 'apps/' once the
- *     package changed (they import it by name, which resolves to dist, never to the changed src), and so is any test whose
+ *     package changed (they import it by name, which resolves to dist, never to the changed src), so is a test of a
+ *     'src/<folder>/' that lists a directory (it sweeps source files it never imports), and so is any test whose
  *     text names a changed file by its file name ('styles.css', 'dim-floor.tsx') or the folder it sits in.
  *
  * The always-on set leaves out ONE kind of test: the slow ones (SLOW below, 8 s to 90 s each, ~240 s of the ~330 s the set
@@ -55,6 +56,9 @@ const SLOW: readonly RegExp[] = [
   /^packages\/basalt-ui\/scripts\/(gen-docs|gen-ui|check-agent-doc-drift|release-migrating)\.test\.ts$/,
   /^commitlint\.config\.test\.ts$/,
 ]
+
+/** A test that lists a directory sweeps files its imports never name (every message key read once, no raw hex). */
+const SWEEPS = /\breaddirSync\b|\bglobSync\b|\bnew Glob\b/
 
 /** File names shorter than this are too common to name a test's subject. */
 const MIN_NAME = 6
@@ -116,9 +120,16 @@ export function selectUnit({ changed, tests, read }: SelectInput): UnitSelection
       }
     }
   }
+  // a src folder test that lists a directory reads source no graph edge or file name leads to
+  const packageChanged = changed.some((file) => file.startsWith(PACKAGE) && !isTest(file))
+  if (packageChanged) {
+    for (const test of tests) {
+      if (test.startsWith(SRC) && !why.has(test) && SWEEPS.test(read(test)))
+        why.set(test, 'lists a directory of the package')
+    }
+  }
   // 'apps/' tests import the package by name ('basalt-ui/charts'), which resolves to the gitignored dist, not to the src
   // files a branch changed: the graph never reaches them, so a package change runs them all (13 small files)
-  const packageChanged = changed.some((file) => file.startsWith(PACKAGE) && !isTest(file))
   if (packageChanged) {
     for (const test of tests) {
       if (test.startsWith('apps/') && !why.has(test))

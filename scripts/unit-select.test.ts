@@ -91,6 +91,15 @@ describe('selectUnit', () => {
     )
   })
 
+  test('a package change runs the src tests that list a directory; a docs change does not', () => {
+    const sweep = S + '/core/messages/messages.coverage.test.ts'
+    texts.set(sweep, 'readdirSync(SRC, { withFileTypes: true })')
+    const pickSweep = (changed: string[]) => selectUnit({ changed, tests: [...tests, sweep], read })
+    expect(pickSweep([S + '/cards/row-list.tsx']).always).toContain(sweep)
+    expect(pickSweep(['docs/v3/x.md']).always).not.toContain(sweep)
+    texts.delete(sweep)
+  })
+
   test('a short or index file name names nothing', () => {
     expect(pick([S + '/ui/index.ts', S + '/ui/a.ts']).always).not.toContain(
       S + '/charts/dim-floor.test.ts',
