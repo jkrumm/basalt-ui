@@ -163,6 +163,7 @@ function MailRow({
   menu,
 }: RowProps & { menu: ObjectMenuTrigger }): ReactElement {
   const t = useMessages(lists)
+  const numbers = useFormat()
   const unread = item.unread === true
   const starred = item.starred === true
   const name = `${unread ? `${t('lists.mailUnread')}, ` : ''}${item.from.name}, ${item.subject}`
@@ -234,7 +235,7 @@ function MailRow({
           </span>
           {item.count !== undefined && item.count > 1 && (
             <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-              {item.count}
+              {numbers.number(item.count)}
             </span>
           )}
           {onStar !== undefined ? (
