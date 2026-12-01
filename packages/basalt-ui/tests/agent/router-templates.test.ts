@@ -26,6 +26,7 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
+import { shippedPresetText } from '../../scripts/shipped-preset'
 import { seedPlan } from '../../src/cli/init/router-seeds'
 import { BasaltProvider } from '../../src/core/provider'
 import { routerDefaults } from '../../src/router/defaults'
@@ -177,7 +178,7 @@ describe('router templates', () => {
         join(pkgRoot, 'node_modules/@shadcn/lint'),
         join(dir, 'node_modules/@shadcn/lint'),
       )
-      write(dir, '.oxlintrc.json', readFileSync(join(pkgRoot, 'configs/oxlint-app.json'), 'utf8'))
+      write(dir, '.oxlintrc.json', shippedPresetText('app'))
       write(dir, 'src/routes/_app/index.tsx', filled('_app-index.tpl'))
       write(
         dir,

@@ -299,6 +299,9 @@ export type PresetInputs = {
 type Rules = Record<string, unknown>
 export type Override = { files: string[]; rules: Rules }
 export type PresetConfig = {
+  extends?: string[]
+  options?: Record<string, unknown>
+  categories?: Record<string, string>
   plugins: string[]
   jsPlugins: string[]
   settings: Record<string, unknown>
@@ -662,14 +665,38 @@ export function buildPreset(inputs: PresetInputs): PresetConfig | undefined {
   }
 }
 
-/** The preset a shipped profile writes to `configs/oxlint-<profile>.json`: no roots, no zones E/S/B. */
+/** The base rules a frontend does not take: `react-in-jsx-scope` is a 2.x-era rule, React 19 needs no import. */
+const SHIPPED_BASE_RULES: Rules = { 'react/react-in-jsx-scope': 'off' }
+
+/**
+ * The shared base a shipped preset extends, as a path from `configs/`: oxlint reads `extends` as a
+ * file path and ignores package `exports`, so `basalt-config` (a dependency of this package) is
+ * reached through the sibling it is installed next to, under both Bun linkers.
+ */
+export const BASE_PRESET = '../../basalt-config/oxlint.json'
+
+/**
+ * The preset a shipped profile writes to `configs/oxlint-<profile>.json`: no roots, no zones E/S/B.
+ * It extends the `basalt-config` base, so the shared correctness rules sit under the React and design
+ * rules; a preset `sync` writes into an app (`buildPreset`) is a standalone file and does not.
+ */
 export const shippedPreset = (
   profile: (typeof SHIPPED_PROFILES)[number],
   inputs: Omit<PresetInputs, 'profile' | 'roots' | 'ejected' | 'seeds' | 'bespoke'>,
 ): PresetConfig => {
   const preset = buildPreset({ ...inputs, profile })
   if (!preset) throw new Error(`no preset for profile ${profile}`)
-  return preset
+  return {
+    extends: [BASE_PRESET],
+    // The base turns on type-aware rules, which need `oxlint-tsgolint` and TypeScript 7 in the app; a
+    // frontend keeps the 5.9 floor and opts in with its own `options.typeAware`.
+    options: { typeAware: false },
+    // The base's `suspicious` at error reports 150+ findings on the playground (99 unstable nested
+    // components) that no shipped preset ran before; a frontend keeps what it passed, `correctness` only.
+    categories: { suspicious: 'off' },
+    ...preset,
+    rules: { ...SHIPPED_BASE_RULES, ...preset.rules },
+  }
 }
 
 // ── oxfmt ────────────────────────────────────────────────────────────────────────────────────────

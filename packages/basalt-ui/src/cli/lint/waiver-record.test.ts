@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { shippedPresetText } from '../../../scripts/shipped-preset'
 import { run } from '../index'
 
 const PKG = fileURLToPath(new URL('../../../', import.meta.url))
@@ -46,7 +47,7 @@ function app(files: Record<string, string>): string {
   symlinkSync(PKG, join(dir, 'node_modules/basalt-ui'))
   symlinkSync(join(PKG, 'node_modules/@shadcn/lint'), join(dir, 'node_modules/@shadcn/lint'))
   symlinkSync(OXLINT, join(dir, 'node_modules/.bin/oxlint'))
-  put(dir, '.oxlintrc.json', readFileSync(join(PKG, 'configs/oxlint-app.json'), 'utf8'))
+  put(dir, '.oxlintrc.json', shippedPresetText('app'))
   for (const [rel, text] of Object.entries(files)) put(dir, rel, text)
   return dir
 }
@@ -96,7 +97,7 @@ describe('a waiver in an app', () => {
 
   it('fails a bare template waiver', async () => {
     const dir = app({
-      '.oxlintrc.basalt.json': readFileSync(join(PKG, 'configs/oxlint-app.json'), 'utf8'),
+      '.oxlintrc.basalt.json': shippedPresetText('app'),
       'src/bare.astro':
         '<div>\n  <!-- oxlint-disable-next-line basalt/app-spacing -->\n  <p class="ml-4"></p>\n</div>\n',
     })
@@ -107,7 +108,7 @@ describe('a waiver in an app', () => {
 
   it('reads a prose mention of the directive as no waiver', async () => {
     const dir = app({
-      '.oxlintrc.basalt.json': readFileSync(join(PKG, 'configs/oxlint-app.json'), 'utf8'),
+      '.oxlintrc.basalt.json': shippedPresetText('app'),
       'src/notes.mdx':
         'Waive a line with `oxlint-disable-next-line basalt/color-literal` and a reason.\n',
     })
@@ -117,7 +118,7 @@ describe('a waiver in an app', () => {
 
   it('fails a template waiver whose reason is a placeholder', async () => {
     const dir = app({
-      '.oxlintrc.basalt.json': readFileSync(join(PKG, 'configs/oxlint-app.json'), 'utf8'),
+      '.oxlintrc.basalt.json': shippedPresetText('app'),
       'src/todo.astro':
         '<div>\n  <!-- oxlint-disable-next-line basalt/app-spacing -- TODO -->\n  <p class="ml-4"></p>\n</div>\n',
     })
@@ -128,7 +129,7 @@ describe('a waiver in an app', () => {
 
   it('honours a waiver opened mid-line', async () => {
     const dir = app({
-      '.oxlintrc.basalt.json': readFileSync(join(PKG, 'configs/oxlint-app.json'), 'utf8'),
+      '.oxlintrc.basalt.json': shippedPresetText('app'),
       'src/inline.astro':
         '<p class="x"><!-- oxlint-disable-next-line basalt/app-spacing -- the markup is fixed --></p>\n<p class="ml-4"></p>\n',
     })

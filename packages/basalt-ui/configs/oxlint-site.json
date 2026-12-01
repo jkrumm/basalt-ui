@@ -1,4 +1,11 @@
 {
+  "extends": ["../../basalt-config/oxlint.json"],
+  "options": {
+    "typeAware": false
+  },
+  "categories": {
+    "suspicious": "off"
+  },
   "plugins": ["react", "typescript", "jsx-a11y"],
   "jsPlugins": ["basalt-ui/lint", "@shadcn/lint"],
   "settings": {
@@ -153,6 +160,7 @@
     }
   },
   "rules": {
+    "react/react-in-jsx-scope": "off",
     "basalt/viewport-keyed": "error",
     "basalt/dark-fork": "error",
     "basalt/fixed-color": "error",

@@ -16,6 +16,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
+import { shippedPresetText } from '../../../scripts/shipped-preset'
 import { renderStylelintConfig } from '../../lint/stylelint/render'
 import { run } from '../index'
 
@@ -50,7 +51,7 @@ function install(): string {
     join(PACKAGE, 'test/fixtures/hook/single/.basalt/budget.json'),
     join(dir, '.basalt/budget.json'),
   )
-  cpSync(join(PACKAGE, 'configs/oxlint-site.json'), join(dir, '.oxlintrc.basalt.json'))
+  writeFileSync(join(dir, '.oxlintrc.basalt.json'), shippedPresetText('site'))
   writeFileSync(join(dir, '.stylelintrc.basalt.json'), renderStylelintConfig())
   const modules = resolve(PACKAGE, '..', '..', 'node_modules')
   mkdirSync(join(dir, 'node_modules/.bin'), { recursive: true })
