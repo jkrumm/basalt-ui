@@ -7,6 +7,7 @@
  *   panel, a popover). Only a surface step counts, a contrast under 1.5 against that ground: an
  *   accent, ink or track fill is a mark, not a surface. In dark every such fill counts, a translucent
  *   one composited too; in light only an opaque one, since every ink wash darkens a near-white card.
+ *   A part on top of such a mark fill (a checked radio's dot on its ink disc) is skipped.
  * - `outside`: a control box, its ring and outline included, passes the edge of a form section box or
  *   is cut by an ancestor that clips.
  */
@@ -119,6 +120,13 @@ export function controlFindings(): ControlReport {
       const drawn = composite([...under, ...between, own])
       const a = luminance(drawn)
       const b = luminance(ground)
+      // A part drawn on an accent or ink fill (a checked radio's dot on its ink disc) is a mark on a mark.
+      const base = composite([...under, ...between])
+      if (
+        between.length > 0 &&
+        (Math.max(luminance(base), b) + 0.05) / (Math.min(luminance(base), b) + 0.05) >= 1.5
+      )
+        continue
       if (a >= b - 0.001 || (b + 0.05) / (a + 0.05) >= 1.5) continue
       findings.push({
         kind: 'fill',
