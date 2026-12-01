@@ -15,7 +15,8 @@
  */
 import { useState } from 'react'
 import type { ReactElement } from 'react'
-import type { Format } from '../core/format'
+import { useFormat } from '../core/format'
+import type { CalendarDate, Format } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
 import { controls } from '../core/messages/controls'
 import type { ControlHandle } from '../core/ports'
@@ -29,6 +30,7 @@ import { Select } from '../ui/select'
 import { Slider } from '../ui/slider'
 import { Switch } from '../ui/switch'
 import { bindingOf } from '../core/binding'
+import { isCalendarDate } from '../core/zoned'
 import type { ControlKind, ControlSize, FilterSpec } from './contract'
 import { DateStepper } from '../core/date-stepper'
 import { EXACT_DIGITS } from '../format/shared'
@@ -51,14 +53,19 @@ export type RendererProps<T> = {
 type Option = { value: string; label: string }
 type Bounds = { min?: number; max?: number; step?: number; int?: boolean }
 
-/** The catalogue of a spec: its own `options`, else the handle's. A multi's are its members. */
-function optionsOf<T>(spec: FilterSpec<T>): readonly Option[] {
+/**
+ * The catalogue of a spec: its own `options`, else the handle's. A multi's are its members. A facet
+ * count joins its label as the locale writes it.
+ */
+function optionsOf<T>(spec: FilterSpec<T>, format: Format): readonly Option[] {
   const own = (spec.options ?? spec.handle.options ?? []) as readonly Option[]
   const counts = new Map<unknown, number>((spec.facets ?? []).map((f) => [f.value, f.count]))
   if (counts.size === 0) return own
   return own.map((o) => {
     const count = counts.get(o.value)
-    return count === undefined ? o : { value: o.value, label: `${o.label} (${count})` }
+    return count === undefined
+      ? o
+      : { value: o.value, label: `${o.label} (${format.number(count)})` }
   })
 }
 
@@ -102,7 +109,7 @@ function EnumRenderer({
   size,
   className,
 }: RendererProps<string>): ReactElement {
-  const options = optionsOf(spec)
+  const options = optionsOf(spec, useFormat())
   if (spec.as === 'segmented') {
     return (
       <Segmented
@@ -139,7 +146,7 @@ function MultiRenderer({
   size,
   className,
 }: RendererProps<readonly string[]>): ReactElement {
-  const options = optionsOf(spec)
+  const options = optionsOf(spec, useFormat())
   const t = useMessages(controls)
   if (spec.as === 'segmented') {
     return (
@@ -332,7 +339,7 @@ function RangeRenderer({
   size,
   className,
 }: RendererProps<RangeValue>): ReactElement {
-  const options = optionsOf(spec)
+  const options = optionsOf(spec, useFormat())
   const [picked, setPicked] = useState<string | null>(null)
   const [days, setDays] = useState<{ from: string; to: string }>({
     from: value.from ?? '',
@@ -451,6 +458,7 @@ function DeclaredRenderer<T>({
   className,
   kind,
 }: RendererProps<T> & { kind: ControlKind<T> }): ReactElement {
+  const format = useFormat()
   const bind = bindingOf(
     value,
     (next: T | null) => {
@@ -465,21 +473,26 @@ function DeclaredRenderer<T>({
         label: spec.label,
         size,
         className,
-        options: optionsOf(spec) as unknown as readonly { value: T; label: string }[],
+        options: optionsOf(spec, format) as unknown as readonly { value: T; label: string }[],
         clear: onClear,
       })}
     </div>
   )
 }
 
-/** A short text for a value, for the cue's title: the option's label, a range as its preset. */
+/**
+ * A short text for a value, for a pill and the cue's title: the option's label, a range as its
+ * preset, a custom range and a date stepper's day as the locale writes a date.
+ */
 export function describeValue<T>(
   spec: FilterSpec<T>,
   value: T | undefined,
   format: Format,
 ): string {
   if (value === undefined || value === null) return ''
-  const options = optionsOf(spec)
+  const options = optionsOf(spec, format)
+  // Display only: the value and the URL keep the ISO day, and text that is no day prints as it is.
+  const day = (v: string): string => (isCalendarDate(v) ? format.date(v as CalendarDate) : v)
   const written = (v: unknown): string =>
     typeof v === 'number' ? format.number(v, EXACT_DIGITS) : String(v)
   const label = (v: unknown): string => options.find((o) => o.value === v)?.label ?? written(v)
@@ -487,8 +500,8 @@ export function describeValue<T>(
   if (typeof value === 'object') {
     const range = value as unknown as RangeValue
     return range.preset === 'custom' && range.from !== undefined
-      ? `${range.from} – ${range.to ?? ''}`
+      ? `${day(range.from)} – ${day(range.to ?? '')}`
       : label(range.preset)
   }
-  return label(value)
+  return spec.as === 'date-stepper' && typeof value === 'string' ? day(value) : label(value)
 }

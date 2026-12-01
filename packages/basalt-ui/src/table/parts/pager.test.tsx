@@ -11,6 +11,7 @@ import type { ReactElement } from 'react'
 import type { UseDataTable } from '../contract'
 import { col } from '../core/kinds'
 import { DataTable } from './data-table'
+import { IntlScope } from '../../core/provider-props'
 import { pageSizeOptions, pageWindow } from './pager'
 import { useDataTable } from '../use-data-table'
 
@@ -76,6 +77,24 @@ describe('tier attributes', () => {
 })
 
 describe('TablePager', () => {
+  test('writes page numbers and sizes as the locale does; the values stay plain numbers', () => {
+    const { container } = render(
+      <IntlScope locale="de">
+        <Subject
+          mode={{ kind: 'server', rowCount: 30_000, onRequest: () => {} } as never}
+          pageSizes={[1, 1000]}
+        />
+      </IntlScope>,
+    )
+    const last = screen.getByRole('button', { name: 'Page 1.200' })
+    expect(last.textContent).toBe('1.200')
+    const sizes = [...container.querySelectorAll('[data-slot="table-pager"] option')].map((o) => [
+      o.getAttribute('value'),
+      o.textContent,
+    ])
+    expect(sizes).toContainEqual(['1000', '1.000'])
+  })
+
   test('the current size is always an option, ascending', () => {
     const sizes = [10, 25, 50, 100]
     expect(pageSizeOptions(7, sizes)).toEqual([7, 10, 25, 50, 100])

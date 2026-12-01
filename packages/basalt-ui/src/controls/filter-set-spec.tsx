@@ -55,7 +55,7 @@ function pillText(spec: AnySpec, value: unknown, t: T, format: Format): string {
         ? describeValue(spec, value, format)
         : empty
     case 'string':
-      return typeof value === 'string' && value !== '' ? value : empty
+      return typeof value === 'string' && value !== '' ? describeValue(spec, value, format) : empty
     default:
       return describeValue(spec, value, format) || empty
   }
@@ -124,7 +124,15 @@ function Pill({ spec, size }: { spec: AnySpec; size: 'sm' | 'md' }): ReactElemen
       }}
     >
       <PopoverTrigger
-        render={<Button variant="secondary" size={size} aria-label={name} className="max-w-56" />}
+        render={
+          <Button
+            variant="secondary"
+            size={size}
+            aria-label={name}
+            // Two written-out dates are longer than a label: the wider cap keeps the end day whole.
+            className={spec.handle.kind === 'range' ? 'max-w-80' : 'max-w-56'}
+          />
+        }
       >
         <span className="min-w-0 truncate font-normal">
           {!named && <span className="text-muted-foreground">{spec.label}: </span>}

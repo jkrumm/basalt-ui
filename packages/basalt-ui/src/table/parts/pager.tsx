@@ -7,6 +7,7 @@
  * label is hidden by CSS at the card tier, not removed. A cursor table gets one `Load more` instead of pages.
  */
 import type { ReactElement } from 'react'
+import { useFormat } from '../../core/format'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
 import { Button } from '../../ui/button'
@@ -79,6 +80,7 @@ function PageNumbers({
   onPage: (page: number) => void
 }): ReactElement {
   const t = useMessages(table)
+  const format = useFormat()
   return (
     // The utility sits on an inner box: a class on the slot would outrank the sheet's narrow `display: none`.
     <div data-slot="table-pager-pages">
@@ -104,7 +106,7 @@ function PageNumbers({
               // A one-digit page is narrower than the hit floor: the icon button's 24 px, and 44 px under a coarse pointer.
               className="min-w-6 justify-center pointer-coarse:mx-2.5 pointer-coarse:after:-inset-x-2.5"
             >
-              {slot}
+              {format.number(slot)}
             </Button>
           )
         })}
@@ -130,6 +132,7 @@ export function TablePager<T>({
 }): ReactElement | null {
   const model = modelOf(instance)
   const t = useMessages(table)
+  const format = useFormat()
   const { request, setRequest } = model.state
 
   if (model.pager === 'none') return null
@@ -189,7 +192,7 @@ export function TablePager<T>({
           onChange={(event) => setRequest({ pageSize: Number(event.target.value) })}
           options={pageSizeOptions(request.pageSize, sizes).map((n) => ({
             value: String(n),
-            label: String(n),
+            label: format.number(n),
           }))}
         />
         <span data-slot="table-pager-range" className="min-w-0 truncate">
