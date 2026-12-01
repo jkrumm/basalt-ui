@@ -508,6 +508,20 @@ describe('detect command', () => {
     }
   })
 
+  test('--facts on a file-routed page: that one .tsx file, not its sibling routes', async () => {
+    const cwd = tmp()
+    const routes = join(cwd, 'src/routes')
+    mkdirSync(routes, { recursive: true })
+    const said = (word: string): string =>
+      `export const Page = () => (\n<p>${word} one</p>\n<p>${word} two</p>\n<p>${word} three</p>\n<p>${word} four</p>\n)\n`
+    writeFileSync(join(routes, 'slo.tsx'), said('Median'))
+    writeFileSync(join(routes, 'runs.tsx'), said('Cadence'))
+    const { code, text } = await run(['--facts', 'src/routes/slo.tsx'], cwd)
+    expect(code).toBe(0)
+    expect(text).toContain("'median'")
+    expect(text).not.toContain("'cadence'")
+  })
+
   test('--facts beside metrics.json: its P2 findings count in the score', async () => {
     const { cwd, out } = setup()
     mkdirSync(join(cwd, 'page'))
