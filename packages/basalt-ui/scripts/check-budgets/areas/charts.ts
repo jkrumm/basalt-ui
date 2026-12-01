@@ -128,14 +128,14 @@ export const raises: Raises = {
       from: 14,
       to: 15,
       consumer:
-        'MiniBars (Issue 3614, plan row reach-marks): apps/playground/src/routes/kit/marks.tsx draws a tracker, a tick strip and mini bars with a delta in a stat tile, which a page could only draw by hand',
+        'MiniBars (Issue 3614, plan row reach-marks): apps/playground/src/demo/charts/small-marks.tsx draws a tracker, a tick strip and mini bars with a delta in a stat tile, which a page could only draw by hand',
       repo: 'basalt-ui',
     },
     {
       from: 13,
       to: 14,
       consumer:
-        "`useFocusScope` (Issue 3632, plan row reach-focus): the playground's /kit/linked-focus holds the focus in the page without subscribing it, so a hover renders the card and its chart, never the page or its table",
+        "`useFocusScope` (Issue 3632, plan row reach-focus): the playground's /charts holds the focus in the page without subscribing it, so a hover renders the card and its chart, never the page or its table",
       repo: 'basalt-ui',
     },
     {
@@ -149,7 +149,7 @@ export const raises: Raises = {
       from: 10,
       to: 11,
       consumer:
-        "`IntervalTrack` (Issue 2306, owner review 1): n35 drew a calendar week's spans by hand on the seam track with fixed widths, raw colors and four waivers; the playground's /kit/interval-track draws the same week through the kind",
+        "`IntervalTrack` (Issue 2306, owner review 1): n35 drew a calendar week's spans by hand on the seam track with fixed widths, raw colors and four waivers; the playground's /charts draws the same week through the kind",
       repo: 'basalt-ui',
     },
     {
@@ -193,7 +193,7 @@ export const raises: Raises = {
       from: 150200,
       to: 162400,
       consumer:
-        'plan row reach-canvas (Issue 3788): apps/playground/src/routes/ref/dense-charts.tsx draws a 50,000-point price line (its envelope) and 5,000 dots linked to a table on the canvas path; SVG needs two frames a hover at 5,000 dots, the canvas one (tests/quality/frames/chart-frames.test.ts)',
+        'plan row reach-canvas (Issue 3788): the playground drew a 50,000-point price line (its envelope) and 5,000 dots linked to a table on the canvas path (now 5,000 dots on /charts); SVG needs two frames a hover at 5,000 dots, the canvas one (tests/quality/frames/chart-frames.test.ts)',
       repo: 'basalt-ui',
     },
     {
@@ -207,7 +207,7 @@ export const raises: Raises = {
       from: 148000,
       to: 149200,
       consumer:
-        'the small marks take data (plan row reach-marks, Issue 3614): apps/playground/src/routes/kit/marks.tsx draws a tracker, a bullet bar, a tick strip, a segmented status, a proportion bar, mini bars with a delta and a sparkline with a threshold, each in a table cell and a stat tile, which a cell could only draw by hand',
+        'the small marks take data (plan row reach-marks, Issue 3614): the playground drew a tracker, a bullet bar, a tick strip, a segmented status, a proportion bar, mini bars with a delta and a sparkline with a threshold, each in a table cell and a stat tile, which a cell could only draw by hand',
       repo: 'basalt-ui',
     },
     {
@@ -221,7 +221,7 @@ export const raises: Raises = {
       from: 145600,
       to: 146900,
       consumer:
-        "the owner's note of 2026-11-29 on the ReUI benchmark (reach-series): a band between two lines, a trend, lollipop stems and a forecast need a series of their own with legend, toggle and tooltip row, dots and bars take a status per datum, and a tile or cell chart drops its axes; /recipes/chart-series draws each",
+        "the owner's note of 2026-11-29 on the ReUI benchmark (reach-series): a band between two lines, a trend, lollipop stems and a forecast need a series of their own with legend, toggle and tooltip row, dots and bars take a status per datum, and a tile or cell chart drops its axes; the recipes under apps/playground/src/recipes draw each",
       repo: 'basalt-ui',
     },
     {

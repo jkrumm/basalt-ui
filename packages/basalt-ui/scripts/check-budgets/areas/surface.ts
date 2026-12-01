@@ -400,7 +400,7 @@ export const raises: Raises = {
       from: 307,
       to: 312,
       consumer:
-        '`ColumnIdOf`, `ColumnKeysOf`, `RowState`, `ColumnHeader`, `Tone` from `./table`: the day matrix page (apps/playground/src/routes/kit/day-matrix.tsx) types its tint map, and a server table types its request by its columns (Issue 3712)',
+        '`ColumnIdOf`, `ColumnKeysOf`, `RowState`, `ColumnHeader`, `Tone` from `./table`: the day matrix page (now /kit/reach/service-visits) types its tint map, and a server table types its request by its columns (Issue 3712)',
       repo: 'basalt-ui',
     },
     {

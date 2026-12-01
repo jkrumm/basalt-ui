@@ -24,7 +24,7 @@ Every chart, table and list that shows the page's items takes the one `useChartF
 - Never bridge two `useChartFocus` handles with an effect, and never redraw the chart per row so the grains match.
 - A grid of another grain that draws the focused item's frame follows the focus one way: it reads `focus.datum` to pick its frame and names the step in its figure `period`, with its own `useChartFocus` over its cells for the cell focus. A grid whose cells are the chart's items shares the one focus through `Heatmap focus`.
 - A page with no chart still has one focus: a `DataTable` or `BarList` of the page's items takes it, and the page renders `{focus.live}` once. `CartesianChart` renders `focus.live` itself, so a second one repeats every announcement. A hover tint is not a link.
-- Beside a long table the page holds `useFocusScope(items, options)` and passes the scope as `focus`; the card calls `useChartFocus(scope)` for its readout, so a hover skips page and table. An own cell or mark spreads `scope.item(i)`, its container `scope.target` (`/kit/linked-focus`).
+- Beside a long table the page holds `useFocusScope(items, options)` and passes the scope as `focus`; the card calls `useChartFocus(scope)` for its readout, so a hover skips page and table. An own cell or mark spreads `scope.item(i)`, its container `scope.target` (`/charts`).
 
 ## What the readout says
 

@@ -1,6 +1,6 @@
 /**
  * The small marks in real Chrome (Issue 3614, docs/v3/issues/reach/reach-marks.json): the
- * playground's `/kit/marks` route. At 1800 each mark draws once in a table cell and once in a stat
+ * small-marks section of the playground's `/charts` (`demo/charts/small-marks.tsx`). At 1800 each mark draws once in a table cell and once in a stat
  * tile, light and dark, with a name; the arrow keys walk a tracker and its readout follows, in the
  * tile and in the cell; axe finds nothing serious; at 390 nothing overflows. `MARKS_FRAMES=<dir>`
  * writes the frames.
