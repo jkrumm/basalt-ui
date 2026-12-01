@@ -1466,7 +1466,7 @@ function TreeHeader<T>({
   }, [filtering])
   return (
     <div data-tree="header" className="flex flex-col gap-1 pb-1">
-      <div className="flex min-h-ctl items-center gap-0.5 ps-2 pe-1">
+      <div className="flex min-h-ctl items-center gap-0.5 ps-2 pe-1 pointer-coarse:gap-2.5 pointer-coarse:pe-2.5">
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-muted-foreground">
           {label}
         </span>
@@ -1494,7 +1494,7 @@ function TreeHeader<T>({
                 shape="icon"
                 variant="ghost"
                 aria-label={t('common.sort')}
-                className="size-6 focus-visible:-outline-offset-2"
+                className="size-6 focus-visible:-outline-offset-2 pointer-coarse:mx-0"
               />
             }
           >
@@ -1587,7 +1587,7 @@ function HeaderButton({
       aria-label={label}
       aria-pressed={pressed}
       onClick={onClick}
-      className="size-6 focus-visible:-outline-offset-2"
+      className="size-6 focus-visible:-outline-offset-2 pointer-coarse:mx-0"
     >
       <svg
         viewBox="0 0 16 16"
