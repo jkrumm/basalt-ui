@@ -52,6 +52,10 @@ Something runs `basalt-ui lint`, for example `"lint": "<what it ran> && basalt-u
 
 A file-routed app's `build` runs Vite before `tsc`: `vite build && tsc -b`. `tsc` reads the route tree that the router plugin writes, so a `tsc` that runs first fails on every new route.
 
+### Translations
+
+Only with two or more manifest `locales`. Every catalogue holds every message, `check` runs the tool's strict compile, and each `BasaltProvider` takes `locale={…}` from one source: the [localise-app recipe](recipes.md).
+
 ### Astro integration
 
 `integrations: [react(), basaltAstro()]`, with `basaltAstro` from `basalt-ui/astro` placed after `react()`. It owns Tailwind, the sources sheet and the head scripts, so a site adds none of them by hand.

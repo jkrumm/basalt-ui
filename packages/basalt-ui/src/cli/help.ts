@@ -229,7 +229,7 @@ export const USAGE =
   '  the .oxlintrc.json it seeded and its guard-hook entry, then writes the 3.x manifest (--root\n' +
   '  defaults to the 2.x basalt.roots). It leaves anything else, and doctor names it.\n\n' +
   '  --locales names the languages the app ships, the source one first; it writes `locales` in the manifest. With two or\n' +
-  '  more, lint refuses literal text and doctor checks that every catalogue is complete (docs/recipes/localise.md).\n\n' +
+  '  more, lint refuses literal text and doctor checks that every catalogue is complete (docs/recipes/localise-app.md).\n\n' +
   '  --harness names the agent harnesses the layer is placed for (default: the ones whose directory\n' +
   '  is in the repo, else claude-code); it writes `harnesses` in .basalt/manifest.json, which sync reads.\n\n' +
   'sync [--check] [--force]\n' +

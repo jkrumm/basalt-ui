@@ -17,6 +17,7 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 - The TypeScript floor is 5.9: the packed types are checked on 5.9.3 and 7.0.2 with `skipLibCheck: false`.
 - The `parts` and `app` lint presets run the React Compiler rules, `react/rules-of-hooks` and `react/jsx-key` as errors, so expect new findings.
 - Your queries live in `src/queries/`: `parts` and `app` report a query defined anywhere else (`basalt/query-home`).
+- Figures, dates and lists go through `useFormat` or `createFormat`: every profile with lint reports one formatted by hand (`basalt/format-home`).
 
 ### Setup and install
 
@@ -58,6 +59,7 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 - `add` copies a whole page into your app: list page, record page, create flow, settings, mailbox, notes or assistant.
 - `eject` hands you a primitive's file and `shot` screenshots your routes.
 - `tokens:css` and `fonts:css` write plain CSS for pages without React.
+- Declare two or more `locales` and lint refuses literal text, while `doctor` checks that every message catalogue is complete.
 
 ### Agent layer
 
