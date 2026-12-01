@@ -6,6 +6,7 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { linguiPlugin } from '../../../../apps/playground/scripts/lingui-bun'
 
 const HERE = import.meta.dirname
 const REPO_ROOT = join(HERE, '..', '..', '..', '..')
@@ -49,7 +50,7 @@ export async function buildComposerMentionDocument(): Promise<{
       join(REPO_ROOT, 'apps', 'playground', 'src', 'recipes', 'composer-mention-fixture.tsx'),
     ],
     target: 'browser',
-    plugins: [basaltSource],
+    plugins: [linguiPlugin, basaltSource],
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   })
   if (!build.success) {
