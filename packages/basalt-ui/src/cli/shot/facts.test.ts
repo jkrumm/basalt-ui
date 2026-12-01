@@ -69,4 +69,43 @@ describe('countFacts', () => {
       ]),
     ).toEqual([])
   })
+
+  test('read-aloud and empty-state strings are not at rest', () => {
+    const text = [
+      'const marks = [',
+      '  {',
+      '    sentence: (row) =>',
+      '      row.paused ? `Budget left: paused` : `Budget left ${row.left}, many`,',
+      '    header: "Budget",',
+      '  },',
+      ']',
+      'export const A = () => (',
+      '  <Panel',
+      '    sentence={`Budget left ${left} of ${total}`}',
+      '    empty={{ cause: "Budget left is unknown" }}',
+      '    ariaLabel="Budget left"',
+      '    title="Budget"',
+      '  >',
+      '    <p>Spend</p>',
+      '  </Panel>',
+      ')',
+      '',
+    ].join('\n')
+    expect(countFacts([{ path: 'x.tsx', text }])).toEqual([])
+  })
+
+  test('a string read at rest still counts beside a cut one', () => {
+    const text = [
+      'export const A = () => (',
+      '  <>',
+      '    <p>Budget left today</p>',
+      '    <p>Budget left tomorrow</p>',
+      '    <Chart sentence="Budget left in the plot" />',
+      '  </>',
+      ')',
+      '',
+    ].join('\n')
+    const facts = countFacts([{ path: 'x.tsx', text }])
+    expect(facts.find((fact) => fact.text === 'budget left')?.count).toBe(2)
+  })
 })
