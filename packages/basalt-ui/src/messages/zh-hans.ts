@@ -151,10 +151,10 @@ export const zhHans: BasaltMessages = {
   'flow.fit': '缩放至适合大小',
   'flow.zoom': '缩放',
   'flow.zoomLevel': (f, scale) => f.number(scale, { style: 'percent' }),
-  'flow.issues': (_f, count) => `${count} 个问题`,
+  'flow.issues': (f, count) => `${f.number(count)} 个问题`,
   'flow.rowIssue': (_f, text) => `问题：${text}`,
-  'flow.toFix': (_f, count) =>
-    count === 1 ? '运行前请修复此问题' : `运行前请修复这 ${count} 个问题`,
+  'flow.toFix': (f, count) =>
+    count === 1 ? '运行前请修复此问题' : `运行前请修复这 ${f.number(count)} 个问题`,
   'flow.allSet': '所需内容已全部就绪',
 
   // kanban
