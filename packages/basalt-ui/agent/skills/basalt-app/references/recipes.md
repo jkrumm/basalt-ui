@@ -40,3 +40,9 @@ A recipe is the shipped answer to a pattern basalt composes but does not export:
 - [lollipop](node_modules/basalt-ui/docs/recipes/lollipop.md): ranked values on stems from zero, each dot in the status its value means
 - [threshold-recolor](node_modules/basalt-ui/docs/recipes/threshold-recolor.md): a line that changes color where it crosses a threshold (below an alert, over a budget)
 - [trend-line](node_modules/basalt-ui/docs/recipes/trend-line.md): a dashed linear trend through a series, with its slope as a footer fact
+- [cursor-table](node_modules/basalt-ui/docs/recipes/cursor-table.md): a server table pages with a cursor, keeps its filters in the URL and loads more rows
+- [optimistic-list](node_modules/basalt-ui/docs/recipes/optimistic-list.md): a list adds and removes a row at once, and the delete undoes itself from its toast
+- [loader-suspense](node_modules/basalt-ui/docs/recipes/loader-suspense.md): a route loader fills the query cache, and the page reads it with useSuspenseQuery
+- [card-regions](node_modules/basalt-ui/docs/recipes/card-regions.md): a card needs the shipped frame regions, or a hand-built frame from the same parts
+- [dashboard-cells](node_modules/basalt-ui/docs/recipes/dashboard-cells.md): a dense table needs a target bar, a status, run or day ticks, a sparkline, a delta, people, tags or a countdown
+- [realtime-client](node_modules/basalt-ui/docs/recipes/realtime-client.md): an app runs its own two-way room client, its state reads as a store and its status feeds ConnectionIndicator

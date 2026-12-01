@@ -1,0 +1,56 @@
+---
+name: cursor-table
+use-when: a server table pages with a cursor, keeps its filters in the URL and loads more rows
+---
+
+`useInfiniteQuery` feeds `useDataTable` with `mode: { kind: 'server', cursor }`. Pass a cursor, never a `rowCount`: a cursor table's pager is Load more.
+`phase` is the query, so loading, empty and error come from it. `data` stays the rows, never `data ?? []`.
+The query is `src/queries/issues.ts`: `infiniteQueryOptions` over the filters, one page per cursor.
+The filters are URL fields, so a reload or a shared link keeps them.
+
+```tsx
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { useControl } from 'basalt-ui'
+import { filterSlot, spec } from 'basalt-ui/controls'
+import { Page, PageBar } from 'basalt-ui/page'
+import { defineControls, field } from 'basalt-ui/router'
+import { col, DataTable, useDataTable } from 'basalt-ui/table'
+import { type Issue, issuesQuery } from '../queries/issues'
+
+// URL fields: a reload or a shared link keeps the filters.
+const filters = defineControls({
+  id: 'issues',
+  scope: 'page',
+  fields: { q: field.string(''), state: field.enum(['all', 'open', 'closed'], 'all') },
+})
+
+const c = col<Issue>()
+const columns = [c.entity('title'), c.status('state', { options: ['open', 'closed'] })]
+
+export function Issues() {
+  const [q] = useControl(filters.field.q)
+  const [state] = useControl(filters.field.state)
+  const query = useInfiniteQuery(issuesQuery({ q, state }))
+  const t = useDataTable({
+    id: 'issues',
+    label: 'Issues',
+    columns,
+    data: query.data?.pages.flatMap((page) => page.items),
+    getRowId: (issue) => issue.id,
+    phase: query,
+    // A cursor, never a rowCount: "Load more" is the pager.
+    mode: {
+      kind: 'server',
+      cursor: { hasNext: query.hasNextPage, fetchNext: () => void query.fetchNextPage() },
+    },
+  })
+  return (
+    <Page area="issues" fill>
+      <PageBar
+        controls={filterSlot([spec(filters.field.q, 'Search'), spec(filters.field.state, 'State')])}
+      />
+      <DataTable table={t} />
+    </Page>
+  )
+}
+```
