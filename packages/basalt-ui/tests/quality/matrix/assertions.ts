@@ -140,6 +140,107 @@ export async function fit(page: Page): Promise<void> {
 }
 
 /**
+ * Labels, for a cell in a shipped language (`builtins` are that pack's strings): no built-in word is
+ * cut by a box that does not scroll (an ellipsis cuts too: a translation must fit), and no built-in
+ * word's drawn lines lie over other text of the same layer. Returns the built-in texts it read, so
+ * the cell can fail when the pack never reached the page.
+ */
+export async function labels(page: Page, builtins: readonly string[]): Promise<number> {
+  const { cut, over, read } = await page.evaluate(
+    ([words, hiddenSource]: [string[], string]) => {
+      const hidden = new Function(`return (${hiddenSource})`)() as (e: Element) => boolean
+      const known = new Set(words)
+      type Box = { left: number; top: number; right: number; bottom: number }
+      type Line = { el: Element; layer: Element | null; box: Box; text: string; builtin: boolean }
+      const cut: string[] = []
+      const lines: Line[] = []
+      let read = 0
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      const range = document.createRange()
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        const text = (node.textContent ?? '').trim()
+        const el = node.parentElement
+        if (text === '' || el === null) continue
+        if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+        let layer: Element | null = null
+        let unseen = false
+        for (let a: Element | null = el; a !== null && !unseen; a = a.parentElement) {
+          if (hidden(a)) unseen = true
+          const position = getComputedStyle(a).position
+          if (layer === null && (position === 'fixed' || position === 'sticky')) layer = a
+        }
+        if (unseen) continue
+        range.selectNodeContents(node)
+        const rects = [...range.getClientRects()].filter(
+          (r) => r.width > 1 && r.height > 1 && r.right > 0 && r.left < window.innerWidth,
+        )
+        if (rects.length === 0) continue
+        const builtin = known.has(text)
+        if (builtin) read++
+        const name = `${el.tagName.toLowerCase()} "${text.slice(0, 32)}"`
+        // The part of each line a reader sees: clipped by every box that hides or scrolls its overflow.
+        let seen: Box[] = rects.map((r) => ({
+          left: r.left,
+          top: r.top,
+          right: r.right,
+          bottom: r.bottom,
+        }))
+        let scrollsX = false
+        let scrollsY = false
+        let isCut = false
+        for (let a: Element | null = el; a !== null && a !== document.body; a = a.parentElement) {
+          const style = getComputedStyle(a)
+          if (style.display === 'inline' || style.display === 'contents') continue
+          const box = a.getBoundingClientRect()
+          const clipsX = style.overflowX !== 'visible'
+          const clipsY = style.overflowY !== 'visible'
+          if (builtin && !isCut) {
+            const hidesX = style.overflowX === 'hidden' || style.overflowX === 'clip'
+            const hidesY = style.overflowY === 'hidden' || style.overflowY === 'clip'
+            // A box under a few px is a collapsed panel, which shows none of its words on purpose.
+            if (hidesX && !scrollsX && box.width > 4)
+              isCut = rects.some((r) => r.right > box.right + 1.5 || r.left < box.left - 1.5)
+            if (!isCut && hidesY && !scrollsY && box.height > 4)
+              isCut = rects.some((r) => r.bottom > box.bottom + 3 || r.top < box.top - 3)
+            if (isCut) cut.push(`${name} in ${Math.round(box.width)}x${Math.round(box.height)}`)
+          }
+          scrollsX ||= style.overflowX === 'auto' || style.overflowX === 'scroll'
+          scrollsY ||= style.overflowY === 'auto' || style.overflowY === 'scroll'
+          seen = seen.map((r) => ({
+            left: clipsX ? Math.max(r.left, box.left) : r.left,
+            right: clipsX ? Math.min(r.right, box.right) : r.right,
+            top: clipsY ? Math.max(r.top, box.top) : r.top,
+            bottom: clipsY ? Math.min(r.bottom, box.bottom) : r.bottom,
+          }))
+        }
+        for (const box of seen)
+          if (box.right - box.left > 1 && box.bottom - box.top > 1)
+            lines.push({ el, layer, box, text, builtin })
+      }
+      const over: string[] = []
+      for (const a of lines) {
+        if (!a.builtin) continue
+        for (const b of lines) {
+          if (a.el === b.el || a.layer !== b.layer) continue
+          if (a.el.contains(b.el) || b.el.contains(a.el)) continue
+          const dx = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left)
+          const dy = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top)
+          const shorter = Math.min(a.box.bottom - a.box.top, b.box.bottom - b.box.top)
+          // Half a line: neighbouring lines of tight leading share a few px of their line boxes.
+          if (dx > 2 && dy > shorter / 2)
+            over.push(`"${a.text.slice(0, 28)}" over "${b.text.slice(0, 28)}"`)
+        }
+      }
+      return { cut, over: [...new Set(over)], read }
+    },
+    [[...builtins], VISUALLY_HIDDEN] as [string[], string],
+  )
+  const found = [...cut.map((c) => `cut: ${c}`), ...over.map((o) => `overlap: ${o}`)]
+  if (found.length > 0) fail('labels: a built-in label is cut or overlapped', found)
+  return read
+}
+
+/**
  * Reduced motion: under `prefers-reduced-motion: reduce`, with every dialog and sheet opener on the
  * page opened in turn, no animation is running once the frame settles.
  */
@@ -405,10 +506,21 @@ function cellSteps(page: Page, options: CellOptions): Step[] {
   ]
 }
 
-/** Runs every step and returns the failures as `name: message`; an empty list is a pass. */
-export async function runCell(page: Page, options: CellOptions): Promise<string[]> {
+/**
+ * The layout checks of a language cell: a translation changes the length of words and nothing else,
+ * so the cell asks only whether they fit. The overflow sweep stays last (see `cellSteps`).
+ */
+function languageSteps(page: Page, builtins: readonly string[]): Step[] {
+  return [
+    { name: 'fit', run: () => fit(page) },
+    { name: 'labels', run: () => labels(page, builtins) },
+    { name: 'overflow', run: () => quality.overflow(page as PageLike) },
+  ]
+}
+
+async function run(steps: readonly Step[]): Promise<string[]> {
   const failures: string[] = []
-  for (const step of cellSteps(page, options)) {
+  for (const step of steps) {
     try {
       await step.run()
     } catch (error) {
@@ -417,3 +529,10 @@ export async function runCell(page: Page, options: CellOptions): Promise<string[
   }
   return failures
 }
+
+/** Runs every step and returns the failures as `name: message`; an empty list is a pass. */
+export const runCell = (page: Page, options: CellOptions): Promise<string[]> =>
+  run(cellSteps(page, options))
+
+export const runLanguageCell = (page: Page, builtins: readonly string[]): Promise<string[]> =>
+  run(languageSteps(page, builtins))

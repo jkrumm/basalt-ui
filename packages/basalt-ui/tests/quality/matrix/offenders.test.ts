@@ -9,7 +9,15 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import type { Page } from 'playwright-core'
 import { quality } from '../../../src/testing/quality'
 import type { PageLike } from '../../../src/testing/quality'
-import { fit, forcedColors, hitFloor, hitOverlap, labelOverlap, reducedMotion } from './assertions'
+import {
+  fit,
+  forcedColors,
+  hitFloor,
+  hitOverlap,
+  labelOverlap,
+  labels,
+  reducedMotion,
+} from './assertions'
 import { bootMatrix } from './harness'
 import { chipFindingsNow } from './hover-shift'
 import { parseShard } from './shard'
@@ -40,6 +48,12 @@ type Case = {
 }
 
 const CASES: Case[] = [
+  {
+    assertion: 'labels (cut)',
+    offender: 'label-cut',
+    run: (p) => labels(p, ['Benachrichtigungen']),
+    fails: /cut: div "Benachrichtigungen"/,
+  },
   {
     assertion: 'axe',
     offender: 'axe-image-alt',
@@ -191,6 +205,7 @@ describe.skipIf(harness === null)('seeded offenders', () => {
       'setScheme',
       'forcedColors',
       'fit',
+      'labels',
       'reducedMotion',
       'hitFloor',
       'hitOverlap',
@@ -212,6 +227,7 @@ describe.skipIf(harness === null)('seeded offenders', () => {
       await quality.textSpacing(page_like)
       await forcedColors(page)
       await fit(page)
+      await labels(page, ['clean'])
       await reducedMotion(page)
       await hitFloor(page, 'fine')
       await hitOverlap(page)

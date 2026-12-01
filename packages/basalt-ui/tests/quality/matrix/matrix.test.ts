@@ -5,6 +5,7 @@
  *
  *   BASALT_MATRIX=sampled  the core cells (core.ts), and every cell of the routes named   (a pull request, master, make check)
  *   BASALT_MATRIX=whole    routes x {1800x1200 light en, 390x844 dark pseudo} + hover     (the nightly run)
+ *                          + the playground's routes x 390 in each shipped language (layout checks)
  *   BASALT_MATRIX=full     routes x {1800x1200, 390x844} x {light, dark} + pseudo         (make evidence)
  *
  * Unset (the root `bun test`), the file does nothing: it needs Chrome and no happy-dom preload.
@@ -14,9 +15,14 @@
  *   waits for its page (docs/v3/verdicts/ci-cost.md).
  */
 import { afterAll, describe, expect, test } from 'bun:test'
-import { runCell } from './assertions'
-import { keepsCell } from './core'
-import type { CellView, MatrixRun } from './core'
+import { runCell, runLanguageCell } from './assertions'
+import { MATRIX_LANGUAGES, keepsCell } from './core'
+import type { CellView, MatrixLanguage, MatrixRun } from './core'
+import type { BasaltMessages } from '../../../src/core/messages'
+import { de } from '../../../src/messages/de'
+import { es } from '../../../src/messages/es'
+import { fr } from '../../../src/messages/fr'
+import { zhHans } from '../../../src/messages/zh-hans'
 import { classify, KNOWN, KNOWN_CHIPS } from './known'
 import type { KnownFinding } from './known'
 import { bootMatrix } from './harness'
@@ -120,6 +126,50 @@ describe.skipIf(harness === null)(`quality matrix (${mode})`, () => {
       }
     },
     180_000,
+  )
+})
+
+// The language cells: each playground route at 390 wide in each shipped language, chosen through the
+// playground's own language switch (its stored value). They run the layout checks alone.
+const PACKS: Readonly<Record<MatrixLanguage, BasaltMessages>> = { de, es, fr, 'zh-Hans': zhHans }
+
+/** The pack's fixed words: what `labels` reads as built in. */
+const builtinsOf = (language: MatrixLanguage): string[] =>
+  Object.values(PACKS[language]).filter(
+    (text): text is string => typeof text === 'string' && text.trim().length > 1,
+  )
+
+describe.skipIf(harness === null)('language cells: no cut or overlapping built-in label', () => {
+  const all = enabled
+    ? [...new Set(routePaths())].flatMap((route) =>
+        MATRIX_LANGUAGES.filter((language) => keepsCell(filter, language, route, 'phone')).map(
+          (language) => ({ route, language }),
+        ),
+      )
+    : []
+  total += all.length
+  cellTest.each(inShard(all, shard))(
+    '$route $language 390',
+    async ({ route, language }) => {
+      if (harness === null) return
+      ran += 1
+      const page = await harness.open({ ...PHONE, pointer: 'coarse' })
+      try {
+        const stored = JSON.stringify(JSON.stringify({ v: 1, value: language }))
+        await page.addInitScript(`localStorage.setItem('basalt:playground:language', ${stored})`)
+        await page.goto(harness.origin('playground') + route)
+        // The provider writes `<html lang>` once the pack has loaded: without it the cell reads English.
+        await page.waitForSelector(`html[lang="${language}"]`, { timeout: 15_000 })
+        await page.waitForSelector('[data-slot], main', { timeout: 15_000 })
+        const failures = await runLanguageCell(page, builtinsOf(language))
+        const { unexpected, matched } = classify(route, failures)
+        for (const entry of matched) used.add(entry)
+        expect(unexpected.join('\n')).toBe('')
+      } finally {
+        await page.context().close()
+      }
+    },
+    90_000,
   )
 })
 
