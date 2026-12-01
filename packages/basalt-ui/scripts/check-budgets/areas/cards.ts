@@ -22,7 +22,7 @@ export const rows: readonly RowDef[] = [
     // 17800 -> 19400 (Issue 3649): 19276 B measured; a linked card with no "..." menu opens the standard items.
     // 19400 -> 20150 (Issue 3755): 20006 B measured; the head draws the one InfoHint (hover and focus intent) and its name from the base messages.
     // 20150 -> 20400 (Issue 3946): 20252 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
-    ceiling: 21200,
+    ceiling: 21300,
     measure: () => measureSource(reExportNamed('cards/stat-card', ['StatCard'])),
   },
 ]
@@ -31,9 +31,9 @@ export const raises: Raises = {
   'cards-stat-card': [
     {
       from: 20400,
-      to: 21200,
+      to: 21300,
       consumer:
-        "the built-in strings moved into the message catalogue (Issue 3945, 21194 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+        "the built-in strings moved into the message catalogue (Issue 3945, 21227 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
       repo: 'basalt-ui',
     },
     {

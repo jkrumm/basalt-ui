@@ -47,46 +47,46 @@ const page = (names: readonly string[]): string =>
 const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   accordion: 15000, // 14195 B
   alert: 6000, // 5300 B
-  badge: 7700, // 7564 B: the format door's `digits`, `signed` and `list` (Issue 3946); 7414 B: CountBadge prints through useFormat (Issue 3950); 5625 B before
+  badge: 7800, // 7721 B with the built-in strings in the message catalogue (Issue 3945); before: 7564 B: the format door's `digits`, `signed` and `list` (Issue 3946); 7414 B: CountBadge prints through useFormat (Issue 3950); 5625 B before
   button: 9500, // 8574 B
-  card: 17000, // 16867 B: the format door's `digits`, `signed` and `list` (Issue 3946); 16593 B with the one InfoHint (Issue 3755); 15956 B (Issue 3649): the frame head's card menu takes the standard items; 15500 B before: 10004 B; 10100 -> 15500 (Issue 3650): 15220 B measured, CardBand is the one frame head (badge, facts, actions, menu)
+  card: 17800, // 17736 B with the built-in strings in the message catalogue (Issue 3945)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
-  combobox: 100000, // 99885 B: the format door's `digits`, `signed` and `list` (Issue 3946); 99681 B with the dirty-form guard (Issue 3745); 97400 B with the sheet's typed header actions drawn by Button (Issue 3754); 96900 B with the record drawer and the one-motion sheet (Issue 3297); 58535 B; 68024 B with the list engine (Issue 3102); 95909 B with the sheet chunk (Issue 3207)
+  combobox: 100800, // 100738 B with the built-in strings in the message catalogue (Issue 3945)
   'control-group': 6000, // 5672 B
   'copy-button': 12000, // 10982 B, the message catalog for its name
-  'date-picker': 100800, // 100658 B: the format door's `digits`, `signed` and `list` (Issue 3946); 100539 B with the dirty-form guard (Issue 3745); 98300 B with the sheet's typed header actions drawn by Button (Issue 3754); 98116 B with the Issue 3734 sign-out registry; 98100 B with the record drawer and the one-motion sheet (Issue 3297); 69556 B; 97325 B with the sheet chunk (Issue 3207)
-  dialog: 33550, // 33509 B (Issue 4029); before: 33359 B with the dirty-form guard (Issue 3745); 30378 B; 32119 B with the sheet chunk (Issue 3207)
+  'date-picker': 101700, // 101623 B with the built-in strings in the message catalogue (Issue 3945)
+  dialog: 34400, // 34310 B with the built-in strings in the message catalogue (Issue 3945)
   field: 15000, // 13972 B
   input: 10000, // 9326 B
   kbd: 5500, // 5000 B
-  menu: 91600, // 91420 B: the format door's `digits`, `signed` and `list` (Issue 3946); 91284 B with the dirty-form guard (Issue 3745); 89000 B with the sheet's typed header actions drawn by Button (Issue 3754); 88400 B with the record drawer and the one-motion sheet (Issue 3297); 59304 B; 87416 B with the sheet chunk (Issue 3207)
+  menu: 92400, // 92351 B with the built-in strings in the message catalogue (Issue 3945)
   // 10500 -> 12100 (Issue 3614): 12026 B measured, +~1.5 KB gz: the target tick, the segments and parts forms and their share of the focus store.
-  meter: 12300, // 12190 B: the format door's `digits`, `signed` and `list` (Issue 3946); 12026 B
+  meter: 12400, // 12400 B with the built-in strings in the message catalogue (Issue 3945)
   num: 7000, // 6236 B
   'number-field': 18000, // 16912 B
   'password-input': 14000, // 12984 B, the message catalog for the reveal button's name
-  popover: 76150, // 76110 B (Issue 4029); before: 75956 B with the dirty-form guard (Issue 3745); 73700 B with the sheet's typed header actions drawn by Button (Issue 3754); 73000 B with the record drawer and the one-motion sheet (Issue 3297); 44567 B; 72062 B with the sheet chunk (Issue 3207)
+  popover: 77100, // 77037 B with the built-in strings in the message catalogue (Issue 3945)
   progress: 10500, // 9676 B
   'radio-group': 18500, // 17153 B
   resizable: 23500, // 22370 B, react-resizable-panels bundled
   'scroll-area': 6000, // 5254 B
   segmented: 15000, // 14087 B
-  select: 103400, // 103281 B: the format door's `digits`, `signed` and `list` (Issue 3946); 103149 B with the dirty-form guard (Issue 3745); 100900 B with the sheet's typed header actions drawn by Button (Issue 3754); 100319 B with the Issue 3734 sign-out registry; 100300 B with the record drawer and the one-motion sheet (Issue 3297); 51614 B; 71719 B with the list engine and the searchable list on Base UI Combobox (Issue 3102); 99459 B with the sheet chunk (Issue 3207)
+  select: 104200, // 104128 B with the built-in strings in the message catalogue (Issue 3945)
   separator: 7500, // 6767 B
-  sheet: 51800, // 51653 B: the format door's `digits`, `signed` and `list` (Issue 3946); 51503 B with the dirty-form guard (Issue 3745); 49200 B with the sheet's typed header actions drawn by Button (Issue 3754); 48500 B with the record drawer and the one-motion sheet (Issue 3297); 47748 B with Base UI's VirtualKeyboardProvider, a grabber and snap points (Issue 3206); 45300 B before; 41473 B; 45114 B with the panel header, the scrolling body, the footer band and the width handle (Issue 2939)
+  sheet: 52600, // 52562 B with the built-in strings in the message catalogue (Issue 3945)
   skeleton: 7200, // 7102 B: the format door's `digits`, `signed` and `list` (Issue 3946); 6522 B
   slider: 21000, // 19636 B
   'sortable-list': 18000, // 16970 B with the drag engine it loads on first registration
   status: 5500, // 4999 B
   switch: 11500, // 10848 B
   table: 6000, // 5240 B
-  tabs: 22000, // 21882 B: the format door's `digits`, `signed` and `list` (Issue 3946); 21652 B with a tab's own menu (Issue 3649): the context trigger, the native popover and the standard items; 16277 B before
+  tabs: 23000, // 22999 B with the built-in strings in the message catalogue (Issue 3945)
   textarea: 10000, // 9313 B
-  toast: 18000, // 16709 B
+  toast: 18400, // 18335 B with the built-in strings in the message catalogue (Issue 3945)
   toolbar: 14000, // 12982 B
   tooltip: 39000, // 37123 B
-  tree: 138400, // 138266 B: the format door's `digits`, `signed` and `list` (Issue 3946); 138108 B on CI (Issue 3950: its CountBadge prints through useFormat); 138042 B on master of 2026-12-01 (136655 B before the rebase): the engine, VirtualList, Menu with its sheet, the customize Dialog and SwatchPicker, the object menu
+  tree: 139300, // 139257 B with the built-in strings in the message catalogue (Issue 3945)
   'virtual-list': 15000, // 13886 B
 }
 
@@ -117,7 +117,7 @@ export const rows: readonly RowDef[] = [
     // 135600 -> 136300 (Issue 3755): 136087 B measured; CardBand draws the one InfoHint, which also opens on hover and focus.
     // 136300 -> 137600 (Issue 3745): 137502 B measured; the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts.
     // 137600 -> 137800 (Issue 3946): 137661 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
-    ceiling: 137800,
+    ceiling: 138500,
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -139,7 +139,7 @@ export const rows: readonly RowDef[] = [
     // 183700 -> 184700 (Issue 3745): 184650 B measured; the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts.
     // 184700 -> 184800 (Issue 3978): 184715 B measured; the menus and tabs read a lazy label at the provider's locale.
     // 184800 -> 185000 (Issue 3946): 184865 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
-    ceiling: 185000,
+    ceiling: 185700,
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -161,6 +161,15 @@ export const rows: readonly RowDef[] = [
 ]
 
 export const raises: Raises = {
+  'ui-prim-toast': [
+    {
+      from: 18000,
+      to: 18400,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 18335 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
+  ],
   'ui-prim-skeleton': [
     {
       from: 7000,
@@ -171,6 +180,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-tree': [
+    {
+      from: 138400,
+      to: 139300,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 139257 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
     {
       from: 138200,
       to: 138400,
@@ -188,6 +204,13 @@ export const raises: Raises = {
   ],
   'ui-prim-badge': [
     {
+      from: 7700,
+      to: 7800,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 7721 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
+    {
       from: 7500,
       to: 7700,
       consumer:
@@ -203,6 +226,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-tabs': [
+    {
+      from: 22000,
+      to: 23000,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 22999 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
     {
       from: 21800,
       to: 22000,
@@ -220,6 +250,13 @@ export const raises: Raises = {
   ],
   'ui-prim-meter': [
     {
+      from: 12300,
+      to: 12400,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 12400 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
+    {
       from: 12100,
       to: 12300,
       consumer:
@@ -235,6 +272,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-popover': [
+    {
+      from: 76150,
+      to: 77100,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 77037 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
     {
       from: 76100,
       to: 76150,
@@ -273,6 +317,13 @@ export const raises: Raises = {
   ],
   'ui-prim-menu': [
     {
+      from: 91600,
+      to: 92400,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 92351 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
+    {
       from: 91400,
       to: 91600,
       consumer:
@@ -310,6 +361,13 @@ export const raises: Raises = {
   ],
   'ui-prim-dialog': [
     {
+      from: 33550,
+      to: 34400,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 34310 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
+    {
       from: 33500,
       to: 33550,
       consumer:
@@ -332,6 +390,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-date-picker': [
+    {
+      from: 100800,
+      to: 101700,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 101623 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
     {
       from: 100600,
       to: 100800,
@@ -376,6 +441,13 @@ export const raises: Raises = {
     },
   ],
   'ui-page-ten': [
+    {
+      from: 137800,
+      to: 138500,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 138473 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
     {
       from: 137600,
       to: 137800,
@@ -449,6 +521,13 @@ export const raises: Raises = {
   ],
   'ui-prim-combobox': [
     {
+      from: 100000,
+      to: 100800,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 100738 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
+    {
       from: 99800,
       to: 100000,
       consumer:
@@ -492,6 +571,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-select': [
+    {
+      from: 103400,
+      to: 104200,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 104128 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
     {
       from: 103200,
       to: 103400,
@@ -543,6 +629,13 @@ export const raises: Raises = {
     },
   ],
   'ui-page-25': [
+    {
+      from: 185000,
+      to: 185700,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 185658 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
     {
       from: 184800,
       to: 185000,
@@ -653,6 +746,13 @@ export const raises: Raises = {
   ],
   'ui-prim-card': [
     {
+      from: 17000,
+      to: 17800,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 17736 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
+    {
       from: 16750,
       to: 17000,
       consumer:
@@ -689,6 +789,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-sheet': [
+    {
+      from: 51800,
+      to: 52600,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 52562 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
     {
       from: 51600,
       to: 51800,
