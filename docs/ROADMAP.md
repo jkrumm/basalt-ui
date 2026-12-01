@@ -15,6 +15,9 @@ defect or a second name is what moves an ask into the plan.
 | Sankey, ridgeline, slope          | The same second host, one engine entry each                                                                                                                 | —        |
 | PNG export                        | The engine's export entry. CSV export ships with the chart card                                                                                             | —        |
 | Zoom and brush inside a plot      | `RangeNavigator` owns the window today                                                                                                                      | —        |
+| A chart box that tells its width  | A January tick reads the year (the axis' only year); `x.tickFormat` writes the month instead. A format that adapts needs `Box.width` (`core/ports`)         | —        |
+| A tooltip that keeps off the line | The side flips at the plot's edge but reads no line geometry; `tooltip={false}` with the reading in the figure's `period` covers nothing                    | —        |
+| A hover chip that keeps its tick  | The pinned axis value replaces the tick on its row on purpose (`418` over `400`): both there would overprint                                                | —        |
 
 ## Tables
 

@@ -109,6 +109,7 @@ function InboundLeadsRoute(): ReactElement {
       label: `Linear trend, ${slope}`,
       color: TREND,
       swatch: 'line',
+      dash: true,
       tooltip: false,
       y: fit.at,
       draw: ({ rows: drawn, ink }) => [
@@ -123,6 +124,7 @@ function InboundLeadsRoute(): ReactElement {
       label: '3-period average',
       color: TREND,
       swatch: 'line',
+      dash: true,
       tooltip: false,
       y: mean,
       draw: ({ rows: drawn, ink }) => [
