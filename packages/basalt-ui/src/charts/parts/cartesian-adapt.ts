@@ -98,7 +98,8 @@ export function toEngineSeries<D>(s: Series<D>): ChartSeries<D> {
       s.swatch === 'line' &&
       s.dash === true && { dash: 'dashed' as const }),
   }
-  if (s.failed === true) return { ...base, note: s.note ?? 'unavailable' }
+  // Its note is the caller's, or the provider's word `CartesianPlot` fills in.
+  if (s.failed === true) return base
   if (s.mark === 'band')
     return {
       ...base,

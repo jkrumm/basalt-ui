@@ -126,6 +126,15 @@ describe('a failed series in CartesianChart', () => {
     expect(el.querySelector('[data-legend-key="a"]')?.textContent).toBe('Alpha')
   })
 
+  test('a CartesianChart’s failed series reads the provider’s word, not the English one', () => {
+    const el = html(
+      <IntlScope messages={{ 'common.unavailable': 'nicht verfügbar' }}>
+        <CartesianChart label="Both" data={rows} x={x} series={[a, { ...b, failed: true }]} />
+      </IntlScope>,
+    )
+    expect(el.querySelector('[data-legend-key="b"]')?.textContent).toBe('Betanicht verfügbar')
+  })
+
   test('it draws nothing and the chart stays a ready chart, not a placeholder', () => {
     const ok = chart(false)
     const failed = chart(true)
