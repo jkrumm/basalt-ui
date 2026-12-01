@@ -92,6 +92,10 @@ export const A = () => <ChartCard figure={{ period: 'Last 30 days' }} />
 // @valid
 import { defineNav } from 'basalt-ui/router'
 export const nav = defineNav({ items: [{ id: 'runs', label: t`Runs`, link: linkOptions({ to: '/runs', search: { period: '7d', error: 'timeout' } }) }] })
+// @valid
+export const A = () => <Link to="/runs" search={{ error: ['timeout', 'invalid_grant'], period: ['7d'] }} />
+// @invalid
+export const A = () => <Card figure={{ error: ['Nothing came back', 'timeout'] }} />
 // @invalid
 import { defineBlock } from 'basalt-ui/ai'
 const spec = { name: 'stat', 'fallback': { label: 'Not available' } }

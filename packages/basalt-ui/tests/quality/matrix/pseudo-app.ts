@@ -48,8 +48,10 @@ export function pseudoSource(code: string, path: string): string {
     edits.push({ start, end: node.getEnd(), text })
   }
   /** The strings an expression can print, through a condition, a fallback, a concatenation and a list. */
-  const strings = (node: ts.Expression): void => {
+  const strings = (node: ts.Expression, key?: string): void => {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      // Under a label key, a machine value stays as written (`search: { error: ['timeout'] }`).
+      if (key !== undefined && !isLabelField(key, node.text)) return
       if (LETTER.test(node.text)) replace(node, JSON.stringify(pseudoText(node.text)))
     } else if (ts.isTemplateExpression(node)) {
       const parts = [node.head, ...node.templateSpans.map((span) => span.literal)]
@@ -65,7 +67,7 @@ export function pseudoSource(code: string, path: string): string {
         }
       }
     } else if (ts.isArrayLiteralExpression(node)) {
-      for (const element of node.elements) strings(element)
+      for (const element of node.elements) strings(element, key)
     } else if (ts.isArrowFunction(node) && !ts.isBlock(node.body)) {
       // A lazy label's returned text.
       strings(node.body)
@@ -125,7 +127,7 @@ export function pseudoSource(code: string, path: string): string {
     } else if (ts.isPropertyAssignment(node)) {
       const name = ts.isIdentifier(node.name) || ts.isStringLiteral(node.name) ? node.name.text : ''
       const value = ts.isStringLiteral(node.initializer) ? node.initializer.text : undefined
-      if (isLabelField(name, value)) strings(node.initializer)
+      if (isLabelField(name, value)) strings(node.initializer, name)
     }
     ts.forEachChild(node, visit)
   }
