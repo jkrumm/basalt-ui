@@ -8,22 +8,22 @@ import { cn } from '../core/cn'
 import { scopeClass, useControlScope } from '../core/control-scope'
 
 /**
- * The `Segmented` cva table: a track holding a row of options; the selected one is drawn raised. The
- * track is tinted with an ink mix, so it reads on a card and on the page alike. Each
- * option sizes to its label on one line; a track wider than its box scrolls sideways rather than break
- * a label, and the focus ring sits inside the option so the scroll box does not clip it. The track is at
- * least one control high and a coarse pointer gets the 44 px floor every control has (each option keeps a 44 px target through its `::after`).
+ * The `Segmented` cva table: the drawn track holding a row of options; the selected one is drawn
+ * raised. The track is tinted with an ink mix, so it reads on a card and on the page alike. Each
+ * option sizes to its label on one line; a row wider than its track scrolls sideways rather than break
+ * a label. The track is at least one control high on every pointer; a coarse one gets a 44 px target
+ * per option through its `::after`, and `--basalt-hit-reach` is how far that target passes the track.
  *
  * @example
  * segmentedVariants({ size: 'sm' })
  */
 export const segmentedVariants = cva(
-  'group/segmented relative inline-flex max-w-full items-stretch overflow-x-auto rounded-ctrl bg-accent p-0.5 [scrollbar-width:none]',
+  'group/segmented inline-flex min-w-0 max-w-full rounded-ctrl bg-accent',
   {
     variants: {
       size: {
-        md: 'min-h-ctl',
-        sm: 'min-h-6',
+        md: 'min-h-ctl pointer-coarse:[--basalt-hit-reach:max(0px,calc((2.75rem-var(--basalt-ctl-h))/2))]',
+        sm: 'min-h-6 pointer-coarse:[--basalt-hit-reach:0.625rem]',
       },
       fill: {
         true: 'flex w-full',
@@ -33,6 +33,13 @@ export const segmentedVariants = cva(
     defaultVariants: { size: 'md', fill: false },
   },
 )
+
+// The scroll box inside the track. It clips on both axes, so for a coarse pointer it is as tall as
+// the option's hit target: padding grows it past the track and the same negative margin takes it out
+// of the layout. It is the toggle group itself, which Base UI scrolls to the selected option, and
+// the options' focus ring sits inside them so this box does not clip it.
+const SCROLLER =
+  'relative flex min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden rounded-[inherit] -my-(--basalt-hit-reach,0px) px-0.5 py-[calc(var(--basalt-hit-reach,0px)+0.125rem)] [scrollbar-width:none]'
 
 // The pressed option draws the raised face itself, in CSS: the server HTML shows the selection, and
 // no measured rect decides where it sits.
@@ -187,32 +194,36 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
 
   return (
     <GroupContext value={{ size, select: multiple ? undefined : select, viaArrow }}>
-      <BaseToggleGroup
-        {...groupProps}
+      <div
         data-slot="segmented"
         data-fill={fill}
         data-multiple={multiple ? '' : undefined}
         className={cn(segmentedVariants({ size, fill }), scopeClass(scope), className)}
-        onKeyDownCapture={(event: KeyboardEvent) => {
-          viaArrow.current = ARROWS.has(event.key)
-        }}
-        onKeyUpCapture={() => {
-          viaArrow.current = false
-        }}
       >
-        {options === undefined
-          ? children
-          : options.map((option) => (
-              <SegmentedItem
-                key={option.value}
-                value={option.value}
-                disabled={option.disabled}
-                aria-label={option['aria-label']}
-              >
-                {option.label}
-              </SegmentedItem>
-            ))}
-      </BaseToggleGroup>
+        <BaseToggleGroup
+          {...groupProps}
+          className={SCROLLER}
+          onKeyDownCapture={(event: KeyboardEvent) => {
+            viaArrow.current = ARROWS.has(event.key)
+          }}
+          onKeyUpCapture={() => {
+            viaArrow.current = false
+          }}
+        >
+          {options === undefined
+            ? children
+            : options.map((option) => (
+                <SegmentedItem
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.disabled}
+                  aria-label={option['aria-label']}
+                >
+                  {option.label}
+                </SegmentedItem>
+              ))}
+        </BaseToggleGroup>
+      </div>
     </GroupContext>
   )
 }

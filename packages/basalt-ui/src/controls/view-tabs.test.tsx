@@ -64,9 +64,9 @@ describe('the two forms', () => {
   test('both forms carry the accessible name', () => {
     const { container, getByRole } = show(<ViewTabs state={handleOf()} label="Overview view" />)
     expect(getByRole('tablist', { name: 'Overview view' })).not.toBeNull()
-    expect(container.querySelector('[data-slot="segmented"]')?.getAttribute('aria-label')).toBe(
-      'Overview view',
-    )
+    expect(
+      container.querySelector('[data-slot="segmented"] [role="group"]')?.getAttribute('aria-label'),
+    ).toBe('Overview view')
   })
 
   test('the name defaults to View', () => {
@@ -152,7 +152,7 @@ describe('inside a row home (PageAside)', () => {
     expect(queryByRole('tablist')).toBeNull()
     const track = root.querySelector('[data-slot="segmented"]') as HTMLElement
     const labelId = root.querySelector('span')?.id as string
-    expect(track.getAttribute('aria-labelledby')).toBe(labelId)
+    expect(track.querySelector('[role="group"]')?.getAttribute('aria-labelledby')).toBe(labelId)
     expect(root.querySelectorAll('[data-slot="segmented"]')).toHaveLength(1)
   })
 })

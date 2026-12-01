@@ -189,6 +189,42 @@ layout('Slider and Segmented', () => {
           }
         })
 
+        test('a real tap lands on the option out to the hit floor, and no track scrolls vertically', async () => {
+          const page = await open(viewport, pointer)
+          // Half a px inside the floor: the last pixel row belongs to the neighbor.
+          const reach = (pointer === 'coarse' ? 44 : 24) / 2 - 0.5
+          for (const id of ['ur-seg', 'ur-seg-small', 'ur-seg-multi', 'ur-seg-long']) {
+            const probe = await page.raw.evaluate(
+              ({ id, reach }) => {
+                const track = document.querySelector(
+                  `[data-testid="${id}"] [data-slot="segmented"]`,
+                )!
+                track.scrollIntoView({ block: 'center' })
+                const item = track.querySelector('[data-slot="segmented-item"]')!
+                const box = item.getBoundingClientRect()
+                const x = box.left + box.width / 2
+                const y = box.top + box.height / 2
+                return {
+                  misses: [-reach, 0, reach].filter(
+                    (dy) =>
+                      document
+                        .elementFromPoint(x, y + dy)
+                        ?.closest('[data-slot="segmented-item"]') !== item,
+                  ),
+                  // Whichever element of the control scrolls, none of them has anything to scroll down to.
+                  overflowY: [track, ...track.querySelectorAll('*')]
+                    .filter((el) => getComputedStyle(el).overflowY !== 'visible')
+                    .map((el) => el.scrollHeight - el.clientHeight),
+                }
+              },
+              { id, reach },
+            )
+            expect(probe.misses, `${id} taps that miss the option`).toEqual([])
+            expect(probe.overflowY.length, `${id} has a scroll box`).toBeGreaterThan(0)
+            expect(Math.max(...probe.overflowY), `${id} vertical overflow`).toBeLessThanOrEqual(0)
+          }
+        })
+
         test('a long-label group and the sliders do not push the page sideways', async () => {
           const page = await open(viewport, pointer)
           const { scrollWidth, innerWidth } = await page.raw.evaluate(() => ({
