@@ -36,7 +36,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { CORE, CORE_CAP } from '../packages/basalt-ui/tests/quality/matrix/core'
+import { CORE, CORE_CAP, isLanguage } from '../packages/basalt-ui/tests/quality/matrix/core'
 import { createImportGraph } from './import-graph'
 import type { ImportGraph } from './import-graph'
 
@@ -292,7 +292,8 @@ export function qualityCells(
   cost: (page: string) => number,
 ): number {
   const own = [...pages].reduce((sum, page) => sum + cost(page), 0)
-  return own + (core ? CORE.filter((cell) => !pages.has(cell.route)).length : 0)
+  const beside = CORE.filter((cell) => isLanguage(cell.kind) || !pages.has(cell.route))
+  return own + (core ? beside.length : 0)
 }
 
 /** The quality-matrix rule: the scenario registry's additive diffs name their routes, the rest is the graph. */
