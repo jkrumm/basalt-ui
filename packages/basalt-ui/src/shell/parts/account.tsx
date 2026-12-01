@@ -1,8 +1,8 @@
 /**
  * The rail's account row, the last footer row: a skeleton while loading, "Sign in" when signed
  * out, and an avatar + name row opening a `Menu` when signed in. Collapsed, only the avatar
- * shows (the row keeps its accessible name through `aria-label`). Zero auth logic: the consumer
- * derives `Account` from its own client.
+ * shows; the name and the "account menu" suffix stay in the accessible name as sr-only text.
+ * Zero auth logic: the consumer derives `Account` from its own client.
  */
 import { useContext } from 'react'
 import type { ReactElement } from 'react'
@@ -105,14 +105,15 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
   }
   return (
     <Menu>
-      <MenuTrigger aria-label="Account menu" className={cn(ROW, `${COLLAPSED}:justify-center`)}>
+      <MenuTrigger className={cn(ROW, `${COLLAPSED}:justify-center`)}>
         <Avatar name={account.name} src={account.avatar} />
-        <span className={cn('flex min-w-0 flex-col leading-tight', `${COLLAPSED}:hidden`)}>
+        <span className={cn('flex min-w-0 flex-col leading-tight', `${COLLAPSED}:sr-only`)}>
           <span className="truncate text-foreground">{account.name}</span>
           {account.detail !== undefined && (
             <span className="truncate text-xs text-faint">{account.detail}</span>
           )}
         </span>
+        <span className="sr-only">account menu</span>
       </MenuTrigger>
       <MenuContent side={side} align="end">
         {account.rows?.map((row) => (
