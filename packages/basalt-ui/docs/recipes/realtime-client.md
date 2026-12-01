@@ -3,10 +3,10 @@ name: realtime-client
 use-when: an app runs its own two-way room client, its state reads as a store and its status feeds ConnectionIndicator
 ---
 
-basalt ships no two-way socket. Your room client (here `room.ts`) is the one file that constructs the WebSocket: it imports `Transport`, which the data-primitive rule requires, and `sendRoom` writes on the same socket.
+basalt ships no two-way socket, so the app owns `room.ts`, the one file that constructs the WebSocket. It imports `Transport`, which the data-primitive rule requires, and holds: that transport, yielding each message as a frame; `channel = createChannel({ transport })`; `roomStore` (`subscribe`, `get`, `set`), fed from the frames by `joinRoom()`, which returns its cleanup; and `sendRoom`, which writes on the same socket.
 The room's state is a store. `roomStatus` is a `ValueHandle`, read with `useControl`.
 `ConnectionView` and `ChannelStatus` come from `basalt-ui/data`, so the app builds the view from public types.
-`draining`, `locked` and `kicked` have no word in `ChannelStatus`. Each takes the nearest one here.
+`draining`, `locked` and `kicked` have no word in `ChannelStatus`: `draining` shows as reconnecting, the other two as offline.
 
 ```tsx
 import { type ChannelStatus, type ConnectionView } from 'basalt-ui/data'
@@ -24,6 +24,12 @@ const roomStatus: ValueHandle<Room> = {
 const streamOf = (room: Room, stream: ChannelStatus): ConnectionView['stream'] =>
   room === 'draining' ? 'retrying' : room === 'locked' || room === 'kicked' ? 'failed' : stream
 
+// `state` outranks `stream` in the indicator, so it is live only while the room and socket both are.
+const stateOf = (room: Room, stream: ConnectionView['stream']): ConnectionView['state'] => {
+  if (room === 'live' && stream === 'live') return 'live'
+  return stream === 'retrying' || stream === 'unauthorized' ? 'polling' : 'offline'
+}
+
 export function RoomStatus() {
   const room = useControl(roomStatus)
   useEffect(joinRoom, [])
@@ -33,7 +39,7 @@ export function RoomStatus() {
     channel.store.getServerSnapshot,
   )
   const connection: ConnectionView = {
-    state: room === 'live' || room === 'draining' ? 'live' : 'offline',
+    state: stateOf(room, streamOf(room, status)),
     stream: streamOf(room, status),
     // The room has no view of the browser's network flag; `state` and `stream` carry the loss.
     online: true,
