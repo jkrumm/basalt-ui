@@ -38,10 +38,6 @@ export const TOUR: Readonly<Record<string, TourStop>> = {
     parts:
       'CartesianChart, Lines, Bars, BarList, BandStrip, IntervalTrack, Heatmap, Waterfall, RangeNavigator',
   },
-  tree: {
-    line: 'A repository of ten thousand files: rename in place, drag, favorites and changed-file counts.',
-    parts: 'Tree, treePrefs, SplitPage, DataPanel',
-  },
   content: {
     line: 'An authored MDX article with an on-this-page rail and links to the next stop.',
     parts: 'ArticleLayout, mdxComponents, CodeBlock',
