@@ -89,6 +89,7 @@ function EnergyRoute(): ReactElement {
           subtitle={['Tonight', 'charge plan over price']}
           actions={openDetail('ev', setDetail)}
           height="short"
+          layout="side"
           phase={query}
           empty={{
             cause: 'No charge plan yet. Plug the car in to plan tonight.',
@@ -163,6 +164,7 @@ function EnergyRoute(): ReactElement {
           subtitle={['Today', '€/kWh']}
           actions={openDetail('price', setDetail)}
           height="short"
+          layout="side"
           phase={query}
           empty={{ cause: 'No prices yet', when: () => grid.hours.length === 0 }}
           figure={{
@@ -249,6 +251,7 @@ function EnergyRoute(): ReactElement {
           subtitle={['Last 7 days', 'share of use from solar']}
           actions={openDetail('solar', setDetail)}
           height="short"
+          layout="side"
           phase={query}
           empty={{ cause: 'No solar days logged yet', when: () => solar.days.length === 0 }}
           figure={{

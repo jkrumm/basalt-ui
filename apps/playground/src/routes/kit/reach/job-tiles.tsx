@@ -17,6 +17,7 @@ import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, tableCodec, useDataTable } from 'basalt-ui/table'
 import { Meter } from 'basalt-ui/ui/meter'
 import { Progress } from 'basalt-ui/ui/progress'
+import { BASALT } from 'basalt-ui/tokens'
 import { Activity, CalendarClock, CircleX, Layers } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { AS_OF, NOW, SLO, fleetHours, runsNextHour, total } from '../../../demo/reach-job-tiles'
@@ -223,8 +224,7 @@ function JobTilesRoute(): ReactElement {
           subtitle={ready ? `${f.number(ok)} of ${f.number(runs)} runs` : ''}
           phase={query}
           empty={none ? { cause: 'No runs in 24 hours' } : null}
-          value={rate === null ? null : Math.round(rate * 1000) / 10}
-          unit="%"
+          value={rate === null ? null : percent(rate * 100)}
           delta={{
             value: ready ? `${f.number(pts, { digits: 1, signed: true })} pts` : '',
             polarity: 'up-good',
@@ -260,14 +260,29 @@ function JobTilesRoute(): ReactElement {
             label: ready ? `vs ${before.failed} prior 24 h` : '',
           }}
           sub={worst === undefined ? '' : `Worst: ${worst.name}, ${worst.failures} of ${failures}`}
-          height={36}
+          legend={[
+            {
+              key: 'failed',
+              label: 'Failed',
+              value: ready ? failed : '',
+              color: { light: BASALT.bad, dark: BASALT.bad },
+              swatch: 'bar',
+            },
+            {
+              key: 'timedOut',
+              label: 'Timed out',
+              value: ready ? timedOut : '',
+              color: { light: BASALT.warn, dark: BASALT.warn },
+              swatch: 'bar',
+            },
+          ]}
+          height={20}
           chart={() => (
             <Meter
               parts={[
                 { label: 'Failed', value: failed, tone: 'bad' },
                 { label: 'Timed out', value: timedOut, tone: 'warn' },
               ]}
-              legend
               caption=""
               sentence={`${failures} failed runs: ${failed} failed, ${timedOut} timed out`}
             />
@@ -287,7 +302,7 @@ function JobTilesRoute(): ReactElement {
               ? { tone: 'bad', label: 'Last run failed' }
               : { tone: 'good', label: next === undefined ? '' : 'Last run succeeded' }
           }
-          height={24}
+          height={8}
           axisLabels={[
             next?.last ? clock(next.last.at) : '',
             next ? `every ${next.every} min` : '',
