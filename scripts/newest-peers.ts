@@ -2,8 +2,8 @@
  * Moves every workspace dependency that is a peer or a dependency (an engine) of `basalt-ui` to the
  * newest version its declared range admits, so the scheduled newest-peers job (.github/workflows/newest-peers.yml) tests what
  * a consumer gets on a fresh install. basalt-ui's own `dependencies` keep their ranges, which the CLI
- * and its tests read: an engine moves through the root `overrides`. It edits package.json files in the
- * CI checkout only; the job never commits. Prints one `name old -> new` line per change.
+ * and its tests read: the job installs with no lockfile, so each resolves to its newest and a third
+ * party keeps its own range. It edits package.json files in the CI checkout only; the job never commits. Prints one `name old -> new` line per change.
  *
  * Usage: bun scripts/newest-peers.ts [--dry]
  */
@@ -23,7 +23,6 @@ type Manifest = Record<string, unknown> & {
   peerDependencies?: Record<string, string>
   dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
-  overrides?: Record<string, string>
 }
 
 /** The ranges the job moves to their newest version: the peers an app installs and the engines it gets. */
@@ -33,12 +32,12 @@ export function rangesOf(manifest: Manifest): Record<string, string> {
 
 /**
  * Writes the newest versions into one manifest in place and names each move. `keep` is a field left as
- * declared; `overrides` are the names this manifest forces through `overrides`, for the whole workspace.
+ * declared.
  */
 export function moveManifest(
   manifest: Manifest,
   newest: ReadonlyMap<string, string>,
-  { keep, overrides }: { keep: (typeof FIELDS)[number] | null; overrides: readonly string[] },
+  keep: (typeof FIELDS)[number] | null,
 ): string[] {
   const moves: string[] = []
   for (const field of FIELDS) {
@@ -50,12 +49,6 @@ export function moveManifest(
       moves.push(`${name} ${current} -> ${next}`)
       deps[name] = next
     }
-  }
-  for (const name of overrides) {
-    const next = newest.get(name)
-    if (next === undefined) continue
-    manifest.overrides = { ...manifest.overrides, [name]: next }
-    moves.push(`overrides.${name} -> ${next}`)
   }
   return moves
 }
@@ -85,14 +78,10 @@ async function main(): Promise<void> {
     newest.set(name, version)
   }
 
-  const shipped = Object.keys(basalt.dependencies ?? {})
   for (const rel of workspaces) {
     const path = join(root, rel)
     const manifest = JSON.parse(readFileSync(path, 'utf8')) as Manifest
-    const moves = moveManifest(manifest, newest, {
-      keep: rel === PACKAGE_MANIFEST ? 'dependencies' : null,
-      overrides: rel === 'package.json' ? shipped : [],
-    })
+    const moves = moveManifest(manifest, newest, rel === PACKAGE_MANIFEST ? 'dependencies' : null)
     for (const move of moves) console.log(`${rel} ${move}`)
     if (moves.length > 0 && !dry) writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`)
   }
