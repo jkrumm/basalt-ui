@@ -137,6 +137,26 @@ export const KNOWN: readonly KnownFinding[] = [
     item: /\[code-block\] div \d+x\d+/,
     owner: 'content: the CodeBlock frame has no border or outline under forced-colors',
   },
+  // The three pseudo-locale label overlaps the app-string lengthening found (reach-i18n-guards): a chart
+  // label placed without the inset y tick labels as obstacles.
+  {
+    route: '/recipes/threshold-recolor',
+    assertion: 'labelOverlap',
+    item: /"\[Àļéŕţ~~\]" x "2\.\d/,
+    owner: 'charts: a reference label moved to the plot start covers the inset y tick labels',
+  },
+  {
+    route: '/recipes/chart-series',
+    assertion: 'labelOverlap',
+    item: /"\[Àļéŕţ~~\]" x "2\.\d/,
+    owner: 'charts: a reference label moved to the plot start covers the inset y tick labels',
+  },
+  {
+    route: '/charts',
+    assertion: 'labelOverlap',
+    item: /"High 84\.5 kg" x "84|"\[Ţàŕĝéţ[^"]*" x "\d+/,
+    owner: 'charts: an extremes or reference label covers the inset y tick labels',
+  },
   // /kit/content is the tour's content stop: an authored article in ArticleLayout with its TOC rail.
   {
     route: '/kit/content',
