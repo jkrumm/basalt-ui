@@ -86,8 +86,8 @@ describe('format law', () => {
     expect(source).not.toMatch(/resolvedOptions\(\)/)
     // Every Intl constructor is handed the explicit locale: no `undefined` host fallback.
     expect(source).not.toMatch(/new Intl\.\w+\(undefined/)
-    expect(source.match(/new Intl\.\w+\(locale/g)?.length).toBe(5)
-    expect(source.match(/new Intl\./g)?.length).toBe(5)
+    expect(source.match(/new Intl\.\w+\(locale/g)?.length).toBe(6)
+    expect(source.match(/new Intl\./g)?.length).toBe(6)
   })
 
   test('decimal comma and group dot under de-DE', () => {

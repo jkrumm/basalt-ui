@@ -26,6 +26,15 @@ export type CalendarDate = `${number}-${number}-${number}`
 /** A message: a literal, or a function of the formatter and its arguments. */
 export type Msg<A extends unknown[] = []> = string | ((f: Format, ...a: A) => string)
 
+/**
+ * `Intl`'s number options, and two short ones: `digits` prints exactly that many fraction digits;
+ * `signed` writes the sign of both directions (`+3.2`, `−3.2` with a true minus) and none on zero.
+ */
+export type NumberOptions = Intl.NumberFormatOptions & {
+  digits?: number | undefined
+  signed?: boolean | undefined
+}
+
 /** `short` `Sep 2, 2026`, `long` `September 2, 2026`, `month` `September 2026`, `weekday` `Wed`, `day` `Sep 2` (a day and month, no year). */
 export type DateStyle = 'short' | 'long' | 'month' | 'weekday' | 'day'
 
@@ -38,11 +47,11 @@ export interface Format {
   /** The locale's text order, digit runs read as numbers (`Item 2` before `Item 10`): for `toSorted`. */
   compare(a: string, b: string): number
   /** Grouped number in the locale. Non-finite prints an em dash. */
-  number(n: number, o?: Intl.NumberFormatOptions): string
+  number(n: number, o?: NumberOptions): string
   /** A fraction as a percentage: `0.42` is `42%`. */
-  percent(fraction: number, o?: Intl.NumberFormatOptions): string
+  percent(fraction: number, o?: NumberOptions): string
   /** Money. The currency is required: there is no default. */
-  money(n: number, currency: string, o?: Intl.NumberFormatOptions): string
+  money(n: number, currency: string, o?: NumberOptions): string
   /** A `CalendarDate` prints that day in UTC; a `Date` or epoch ms prints in `o.timeZone`, else the format's zone. */
   date(v: Date | number | CalendarDate, style?: DateStyle, o?: Intl.DateTimeFormatOptions): string
   dateTime(v: Date | number, style?: 'short' | 'long', o?: Intl.DateTimeFormatOptions): string
@@ -55,6 +64,8 @@ export interface Format {
    */
   duration(ms: number, style?: DurationStyle): string
   plural(n: number): Intl.LDMLPluralRule
+  /** `"a, b, and c"` in the locale; `type: 'disjunction'` joins with "or". */
+  list(items: Iterable<string>, o?: Intl.ListFormatOptions): string
 }
 
 export type FormatOptions = {
@@ -202,6 +213,20 @@ export function createFormat(o: FormatOptions = {}): Format {
     return english ? shortSeptember(text) : text
   }
 
+  const print = (n: number, o: NumberOptions | undefined, fixed: Intl.NumberFormatOptions) => {
+    const { digits, signed, ...options } = o ?? {}
+    const text = numberFormat({
+      ...SIGN,
+      ...(digits === undefined
+        ? {}
+        : { minimumFractionDigits: digits, maximumFractionDigits: digits }),
+      ...(signed === true ? { signDisplay: 'exceptZero' } : {}),
+      ...options,
+      ...fixed,
+    }).format(n)
+    return signed === true ? text.replaceAll('-', TRUE_MINUS) : text
+  }
+
   return {
     locale,
 
@@ -210,19 +235,14 @@ export function createFormat(o: FormatOptions = {}): Format {
       return collator.compare(a, b)
     },
 
-    number: (n, options) =>
-      Number.isFinite(n) ? numberFormat({ ...SIGN, ...options }).format(n) : NON_FINITE,
+    number: (n, options) => (Number.isFinite(n) ? print(n, options, {}) : NON_FINITE),
 
     percent: (fraction, options) =>
-      Number.isFinite(fraction)
-        ? numberFormat({ ...SIGN, ...options, style: 'percent' }).format(fraction)
-        : NON_FINITE,
+      Number.isFinite(fraction) ? print(fraction, options, { style: 'percent' }) : NON_FINITE,
 
     money: (n, currency, options) =>
       Number.isFinite(n)
-        ? numberFormat({ ...SIGN, ...options, style: 'currency', currency })
-            .format(n)
-            .replaceAll('-', TRUE_MINUS)
+        ? print(n, options, { style: 'currency', currency }).replaceAll('-', TRUE_MINUS)
         : NON_FINITE,
 
     date: (v, style, options) => {
@@ -286,6 +306,8 @@ export function createFormat(o: FormatOptions = {}): Format {
       plurals ??= new Intl.PluralRules(locale)
       return plurals.select(n)
     },
+
+    list: (items, options) => new Intl.ListFormat(locale, options).format(items),
   }
 }
 
