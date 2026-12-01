@@ -362,7 +362,7 @@ msgstr "No fleet settings yet"
 #: src/cycle/shell-6/overview-page.tsx
 #: src/cycle/shell-6/services-page.tsx
 #: src/demo/kit-marks.ts
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Failed"
 msgstr "Failed"
 
@@ -447,7 +447,7 @@ msgstr "Requests served per day."
 msgid "Parallel deploys"
 msgstr "Parallel deploys"
 
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Queued"
 msgstr "Queued"
 
@@ -783,7 +783,7 @@ msgstr "Hello from a sequence!"
 msgid "Issue"
 msgstr "Issue"
 
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Done"
 msgstr "Done"
 
@@ -1947,7 +1947,7 @@ msgid "verify"
 msgstr "verify"
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Running"
 msgstr "Running"
 

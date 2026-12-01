@@ -1,6 +1,3 @@
-import { msg } from '@lingui/core/macro'
-import type { MessageDescriptor } from '@lingui/core'
-
 /** The records the peek demo lists: a short fixture, so the page and its panel read the same facts. */
 export type PeekState = 'Running' | 'Queued' | 'Done' | 'Failed'
 export type PeekRecord = {
@@ -9,13 +6,6 @@ export type PeekRecord = {
   state: PeekState
   owner: string
   note: string
-}
-
-export const STATE_LABELS: Readonly<Record<PeekState, MessageDescriptor>> = {
-  Running: msg`Running`,
-  Queued: msg`Queued`,
-  Done: msg`Done`,
-  Failed: msg`Failed`,
 }
 
 export const PEEK_RECORDS: readonly PeekRecord[] = [

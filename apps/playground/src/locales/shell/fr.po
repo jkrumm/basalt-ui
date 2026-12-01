@@ -362,7 +362,7 @@ msgstr "Aucun paramètre de flotte pour le moment"
 #: src/cycle/shell-6/overview-page.tsx
 #: src/cycle/shell-6/services-page.tsx
 #: src/demo/kit-marks.ts
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Failed"
 msgstr "Échoué"
 
@@ -447,7 +447,7 @@ msgstr "Requêtes traitées par jour."
 msgid "Parallel deploys"
 msgstr "Déploiements en parallèle"
 
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Queued"
 msgstr "En file d’attente"
 
@@ -783,7 +783,7 @@ msgstr "Bonjour depuis une séquence !"
 msgid "Issue"
 msgstr "Ticket"
 
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Done"
 msgstr "Terminé"
 
@@ -1947,7 +1947,7 @@ msgid "verify"
 msgstr "vérifier"
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Running"
 msgstr "En cours"
 
