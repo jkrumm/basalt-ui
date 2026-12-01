@@ -34,8 +34,9 @@ carry the character.
 ## Accent discipline
 
 The accent appears on: the primary data series, active-nav **icons** and active **child** labels,
-links, primary buttons, focus rings, and the leader bar in meters. Chrome (borders, inactive
-states, backgrounds, general icons) stays zinc-neutral. Status colours stay reserved for status.
+links, focus rings, and the leader bar in meters. Chrome (borders, inactive
+states, backgrounds, general icons) stays zinc-neutral, and the primary button and the Slider's
+range and thumbs are ink. Status colours stay reserved for status.
 One accent, used with intent. Never spend it on UI selection state (active nav row, selected tab)
 — that's not a data signal; the active row is an ink tint, not the accent fill (a filled surface
 keeps a deep accent + white label in BOTH schemes — a light fill can't carry white text and a

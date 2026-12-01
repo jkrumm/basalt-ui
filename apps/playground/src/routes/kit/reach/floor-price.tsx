@@ -119,9 +119,7 @@ function FloorPriceRoute(): ReactElement {
         icon={Shell}
         title="Floor price"
         badge={
-          notify
-            ? { label: `Alert ${sol(ALERT)}`, icon: Bell, tone: 'info' }
-            : { label: 'Alert off', icon: Bell }
+          notify ? { label: `Alert ${sol(ALERT)}`, icon: Bell } : { label: 'Alert off', icon: Bell }
         }
         subtitle={[COLLECTION.name, `${f.number(COLLECTION.items)} items`]}
         controls={filterSlot([spec(store.widget.floor.window, 'Window', { as: 'segmented' })])}

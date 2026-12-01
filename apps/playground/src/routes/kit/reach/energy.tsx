@@ -284,7 +284,6 @@ function EnergyRoute(): ReactElement {
                   y: (d) => d.pct,
                   format: (v) => `${v}%`,
                   opacity: (d) => (d.pct < solar.target ? 0.45 : 1),
-                  highlight: (d) => d.today,
                   values: (v, d) => (d.today ? `${v}%` : ''),
                 },
               ]}
