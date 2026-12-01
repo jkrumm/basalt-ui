@@ -10,6 +10,8 @@ import { areaGradientId, defaultNumberFormat, rampGradientId } from '../core/com
 import { CV } from '../core/theme'
 import { BASALT } from '../../tokens'
 import { chartCurve } from '../core/curves'
+import { hostObstacles, isTickBox } from '../label-obstacles'
+import { measure } from '../label-widths'
 import { claimLabelBoxes, endLabelMarks, endLabelPlan } from '../labels'
 import type { LinesNaming } from '../labels'
 import { drawnRows, lineMark, linePaint, loneDots, markersOf, yScaleOf } from '../marks'
@@ -120,6 +122,45 @@ const EXTREME_FLIP = 0.72
 /** Within this many px of the plot's top or bottom a caption moves inside by as much. */
 const EXTREME_EDGE = 10
 
+/** A caption's baseline above and below its point, px: clear of the dot and of a line through it. */
+const EXTREME_ABOVE = -(BASALT.dotR + 2)
+const EXTREME_BELOW = BASALT.dotR + 2 + BASALT.text.micro * 0.8
+
+/** Where a caption's text sits against its point: the text mark's `anchor`, `dx` and `dy`. */
+type CaptionSpot = { anchor: 'start' | 'end'; dx: number; dy: number }
+
+/**
+ * The first of a caption's spots that lies inside the plot and clears every inset y tick label: its
+ * own (level with its point), then above and below the point. A caption with no clear spot keeps its own.
+ */
+function captionSpot<T, X extends ChartX>(
+  plot: PlotContext<T, X>,
+  point: { x: number; y: number },
+  label: string,
+  own: CaptionSpot,
+): CaptionSpot {
+  const ticks = hostObstacles().filter(isTickBox)
+  const width = measure(label, BASALT.text.micro, 400)
+  const height = BASALT.text.micro
+  const fits = (spot: CaptionSpot): boolean => {
+    const left = spot.anchor === 'end' ? point.x + spot.dx - width : point.x + spot.dx
+    const top = point.y + spot.dy - height * 0.8
+    const inside =
+      left >= 0 && top >= 0 && left + width <= plot.plotWidth && top + height <= plot.plotHeight
+    return (
+      inside &&
+      ticks.every(
+        (t) =>
+          left + width + 2 <= t.left ||
+          t.left + t.width + 2 <= left ||
+          top + height + 2 <= t.top ||
+          t.top + t.height + 2 <= top,
+      )
+    )
+  }
+  return [own, { ...own, dy: EXTREME_ABOVE }, { ...own, dy: EXTREME_BELOW }].find(fits) ?? own
+}
+
 /**
  * The highest and the lowest drawn point of a line inside the x domain, each with a ringed dot and a
  * caption (`High 69.0k`, `Low 3.2k`) level with it, on the side of the point the plot has room on: a
@@ -164,17 +205,28 @@ export function extremeMarks<D>(
   }
   const caption = (r: PlotRow<D, ChartX>, word: string, id: string) => {
     const flip = (plot.xFraction(r.x) ?? 0) > EXTREME_FLIP
+    const label = `${word} ${format(r)}`
+    const spot = captionSpot(
+      plot,
+      { x: (plot.xFraction(r.x) ?? 0) * plot.plotWidth, y: depthPx(r.y as number) },
+      label,
+      {
+        anchor: flip ? 'end' : 'start',
+        dx: flip ? -EXTREME_DX : EXTREME_DX,
+        dy: dyAt(r.y as number),
+      },
+    )
     return decorative(
       text([r], {
         id,
         x: rowX,
         y: 'y',
-        text: () => `${word} ${format(r)}`,
+        text: () => label,
         fill: CV.ink,
         fontSize: BASALT.text.micro,
-        anchor: flip ? 'end' : 'start',
-        dx: flip ? -EXTREME_DX : EXTREME_DX,
-        dy: dyAt(r.y as number),
+        anchor: spot.anchor,
+        dx: spot.dx,
+        dy: spot.dy,
         ...(yScale !== undefined && { yScale }),
       }),
     )

@@ -92,6 +92,17 @@ export function markDot(box: LabelBox): LabelBox {
 /** Whether the host published `box` as a dot. */
 export const isDotBox = (box: LabelBox): boolean => dotBoxes.has(box)
 
+const tickBoxes = new WeakSet<LabelBox>()
+
+/** Marks a published box as an inset y tick label: a caption a page places steps round it. */
+export function markTick(box: LabelBox): LabelBox {
+  tickBoxes.add(box)
+  return box
+}
+
+/** Whether the host published `box` as an inset y tick label. */
+export const isTickBox = (box: LabelBox): boolean => tickBoxes.has(box)
+
 /** A box in a share of the plot width and a span of values on an axis with `domain`, as plot px. */
 export function pxBox(box: ValueBox, domain: readonly [number, number], plot: PlotPx): LabelBox {
   const [lo, hi] = [Math.min(...domain), Math.max(...domain)]

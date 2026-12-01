@@ -61,6 +61,7 @@ import type { LabelBox as PxBox } from '../chart-labels'
 import {
   captionPx,
   markDot,
+  markTick,
   pathBoxes,
   pxBox,
   ruleBoxes,
@@ -2948,6 +2949,9 @@ export function compileCartesian<T, X extends ChartX>(
         const frame = { width: ctx.plotWidth, height: ctx.plotHeight }
         return [
           ...ctx.xCaptions.map((b) => captionPx(b, frame)),
+          ...(yInsideOf(laid, cls, axes.right !== null)
+            ? insideTickBoxes(input, axes, cls, frame.height).map(markTick)
+            : []),
           ...ctx.claimed.map((b) =>
             pxBox(b, warpFor(axes.left.log).domain(axes.left.domain), frame),
           ),
