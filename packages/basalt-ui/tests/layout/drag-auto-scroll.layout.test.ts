@@ -3,6 +3,7 @@
  * `SortableList` taller than its scroll area, a `Board` wider than its box, and a list in the page
  * itself. The drag is native (Playwright's mouse starts a real `dragstart`), so the loop that
  * `ui/drag-auto-scroll` runs is the one under test. A pointer in the middle scrolls nothing.
+ * A release in the gap between two rows or cards lands on the one above it; outside the list it moves nothing.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -188,5 +189,84 @@ layout('drag auto-scroll', () => {
       ),
     )
     expect(order.indexOf('row-0')).toBeGreaterThan(5)
+  })
+})
+
+layout('drop in the gap between rows', () => {
+  test('a row released in the 4 px gap between two rows moves to that place', async () => {
+    const page = await open('page')
+    const upper = (await page.raw.locator('[data-id="row-4"]').boundingBox())!
+    const lower = (await page.raw.locator('[data-id="row-5"]').boundingBox())!
+    const h = (await page.raw.locator('[data-id="row-0"] [data-sortable="handle"]').boundingBox())!
+    const x = upper.x + upper.width / 2
+    const gapY = (upper.y + upper.height + lower.y) / 2
+    await page.raw.mouse.move(h.x + h.width / 2, h.y + h.height / 2)
+    await page.raw.mouse.down()
+    try {
+      await page.raw.mouse.move(h.x + 20, h.y + 20, { steps: 3 })
+      await page.raw.mouse.move(x, gapY, { steps: 8 })
+      await page.raw.mouse.move(x + 1, gapY)
+      await page.raw
+        .locator('[data-sortable="item"][data-id="row-4"][data-edge="after"]')
+        .waitFor({ timeout: 5000 })
+    } finally {
+      await page.raw.mouse.up()
+    }
+    await page.settle()
+    const order = await page.raw.evaluate(() =>
+      [...document.querySelectorAll('[data-sortable="item"]')].map((el) =>
+        el.getAttribute('data-id'),
+      ),
+    )
+    expect(order.slice(0, 6)).toEqual(['row-1', 'row-2', 'row-3', 'row-4', 'row-0', 'row-5'])
+  })
+
+  test('a row released outside the list moves nothing', async () => {
+    const page = await open('page')
+    const first = (await page.raw.locator('[data-id="row-0"]').boundingBox())!
+    const h = (await page.raw.locator('[data-id="row-5"] [data-sortable="handle"]').boundingBox())!
+    await page.raw.mouse.move(h.x + h.width / 2, h.y + h.height / 2)
+    await page.raw.mouse.down()
+    try {
+      await page.raw.mouse.move(h.x + 20, h.y + 20, { steps: 3 })
+      await page.raw.mouse.move(h.x + 20, first.y - 6, { steps: 8 })
+      await page.raw.mouse.move(h.x + 21, first.y - 6)
+    } finally {
+      await page.raw.mouse.up()
+    }
+    await page.settle()
+    expect(await page.raw.locator('[data-edge]').count()).toBe(0)
+    const order = await page.raw.evaluate(() =>
+      [...document.querySelectorAll('[data-sortable="item"]')].map((el) =>
+        el.getAttribute('data-id'),
+      ),
+    )
+    expect(order.slice(0, 6)).toEqual(['row-0', 'row-1', 'row-2', 'row-3', 'row-4', 'row-5'])
+  })
+
+  test('a card released in the gap between two cards of a column moves to that place', async () => {
+    const page = await open('both')
+    const column = '[data-column="a"] [data-slot="board-item"]'
+    const cards = page.raw.locator(column)
+    await cards.nth(0).scrollIntoViewIfNeeded()
+    const c0 = (await cards.nth(0).boundingBox())!
+    const c1 = (await cards.nth(1).boundingBox())!
+    const c2 = (await cards.nth(2).boundingBox())!
+    const x = c1.x + c1.width / 2
+    const gapY = (c1.y + c1.height + c2.y) / 2
+    await page.raw.mouse.move(c0.x + c0.width / 2, c0.y + c0.height / 2)
+    await page.raw.mouse.down()
+    try {
+      await page.raw.mouse.move(c0.x + c0.width / 2 + 8, c0.y + c0.height / 2 + 8, { steps: 3 })
+      await page.raw.mouse.move(x, gapY, { steps: 8 })
+      await page.raw.mouse.move(x + 1, gapY)
+      await page.raw
+        .locator('[data-column="a"] [data-slot="board-item"][data-index="1"][data-edge="after"]')
+        .waitFor({ timeout: 5000 })
+    } finally {
+      await page.raw.mouse.up()
+    }
+    await page.settle()
+    expect(await page.raw.locator(column).allInnerTexts()).toEqual(['a 1', 'a 0', 'a 2'])
   })
 })
