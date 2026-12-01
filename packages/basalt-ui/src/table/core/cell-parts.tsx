@@ -142,7 +142,8 @@ export function SubLine({
       {change === undefined ? (
         line
       ) : (
-        <span data-slot="table-cell-stack-change" className="block min-w-0 truncate">
+        // a grid item, so a block of its own; a virtual table's one-line rule makes it inline
+        <span data-slot="table-cell-stack-change" className="min-w-0 truncate">
           <DeltaBadge
             value={change.value}
             polarity={change.polarity}

@@ -914,6 +914,10 @@ export function PartsCell({
  * A figure and the unit its column header carries: the phone card hides the head, so its sheet prints
  * `data-figure-unit` after the figure, on the figure's own line (`table.css`).
  */
+export const unitSuffix = (unit: string | undefined): string =>
+  // A percent or a multiplier sits against its figure; a word or a code takes a space.
+  unit === undefined || unit === '' ? '' : /^[%‰×]/.test(unit) ? unit : ` ${unit}`
+
 export function WithUnit({
   unit,
   children,
@@ -922,10 +926,8 @@ export function WithUnit({
   children: ReactNode
 }): ReactNode {
   if (unit === undefined || unit === '') return children
-  // A percent or a multiplier sits against its figure; a word or a code takes a space.
-  const spaced = /^[%‰×]/.test(unit) ? unit : ` ${unit}`
   return (
-    <span data-slot="table-figure-unit" data-figure-unit={spaced}>
+    <span data-slot="table-figure-unit" data-figure-unit={unitSuffix(unit)}>
       {children}
     </span>
   )
@@ -1155,7 +1157,10 @@ export function WithAge({
   now: number
 }): ReactNode {
   return (
-    <span className="flex w-full min-w-0 items-center gap-2 whitespace-nowrap">
+    <span
+      data-slot="table-with-age"
+      className="flex w-full min-w-0 items-center gap-2 whitespace-nowrap"
+    >
       <span className="flex min-w-0 flex-1">{children}</span>
       <Age age={age} format={format} now={now} align="start" />
     </span>

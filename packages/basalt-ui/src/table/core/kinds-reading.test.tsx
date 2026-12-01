@@ -724,6 +724,30 @@ describe('what a cell says beyond its figure', () => {
     expect(spent.textContent).toBe('Spent')
   })
 
+  test("a countdown counts its own words in the table's zone", () => {
+    const spec = specOf(c.countdown('name', { label: (days) => `d${days}` }))
+    const late = { ...ARGO, name: '2026-11-23' }
+    expect(shownText(spec, late, ENV.format, NOW, 'UTC')).toBe('d1')
+    expect(shownText(spec, late, ENV.format, NOW, 'Pacific/Auckland')).toBe('d0')
+  })
+
+  test('an own absent rule holds for the engine, the tint and a group heading drops row facts', () => {
+    const spec = specOf(
+      c.cell('shipped', {
+        value: () => [] as readonly number[],
+        text: () => 'free',
+        render: () => 'free',
+        absent: () => false,
+        tint: (v) => (v.length === 0 ? 'warn' : undefined),
+      }),
+    )
+    expect(spec.absent?.([])).toBe(false)
+    expect(spec.tint?.(ARGO)).toBe('warn')
+    const status = specOf(c.status('production', { options: ['quiet'], sub: () => '3m 49s' }))
+    const heading = render(<>{status.heading?.(ARGO, ENV)}</>).container
+    expect(heading.textContent).toBe('quiet')
+  })
+
   test('a select writes its labels and sizes to the longest one', () => {
     const column = c.select('name', {
       label: (r) => `Owner of ${r.name}`,

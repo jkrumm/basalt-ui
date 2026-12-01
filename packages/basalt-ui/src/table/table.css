@@ -2114,6 +2114,13 @@
     }
   }
 
+  /* a state with an age beside a second line: its flex utility yields to the one line */
+  [data-virtual] [data-slot='table-cell-stack'] > [data-slot='table-with-age'] {
+    display: inline-flex !important;
+    width: auto !important;
+    vertical-align: middle;
+  }
+
   /* and a stacked entity's two lines are one */
   [data-virtual] [data-slot='table-entity-lines'] {
     display: flex !important;

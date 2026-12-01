@@ -369,12 +369,17 @@ function domainOf(
  * The search over every column (client mode): a row matches when any column's search text (what
  * its cell shows and the stored value) contains the phrase, case-insensitive.
  */
-function searchFnOf<T>(specs: readonly KindSpec<T>[], format: Format, now: number) {
+function searchFnOf<T>(
+  specs: readonly KindSpec<T>[],
+  format: Format,
+  now: number,
+  zone: string | undefined,
+) {
   const byId = new Map(specs.map((spec) => [spec.id, spec]))
   return (row: { original: T }, columnId: string, phrase: unknown): boolean => {
     const needle = String(phrase).trim().toLocaleLowerCase(format.locale)
     if (needle === '') return true
-    const text = byId.get(columnId)?.search?.(row.original, format, now)
+    const text = byId.get(columnId)?.search?.(row.original, format, now, zone)
     return text !== undefined && text.toLocaleLowerCase(format.locale).includes(needle)
   }
 }
@@ -652,7 +657,7 @@ export function useDataTable<
     })) as never,
     data,
     getRowId,
-    globalFilterFn: searchFnOf(specs, format, now),
+    globalFilterFn: searchFnOf(specs, format, now, zone),
     state: {
       sorting,
       columnFilters: toColumnFilters(request.filters, known),
@@ -693,7 +698,7 @@ export function useDataTable<
       : isDaySpec(groupSpec)
         ? (row: T) => dayOf(groupSpec.value(row), zone) ?? ''
         : groupSpec.text !== undefined
-          ? (row: T) => groupSpec.text?.(row, format, now) ?? ''
+          ? (row: T) => groupSpec.text?.(row, format, now, zone) ?? ''
           : undefined
   const items =
     options.nested !== undefined && nestedRows
@@ -1199,7 +1204,7 @@ export function useDataTable<
               id: spec.id,
               header: spec.header,
               value: spec.value,
-              text: (row: T) => shownText(spec, row, format, now),
+              text: (row: T) => shownText(spec, row, format, now, zone),
             },
           ]
         : []
