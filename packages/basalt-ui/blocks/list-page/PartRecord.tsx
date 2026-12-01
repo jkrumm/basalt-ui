@@ -8,24 +8,25 @@ import { Select } from 'basalt-ui/ui/select'
 import { Pencil } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
-import { CATEGORY_LABELS, PLANS, STOCK_LABELS, stockOf, stockValueOf } from './model'
+import { PLANS, stockOf, stockValueOf } from './model'
 import type { Part, Plan } from './model'
-
-const PLAN_OPTIONS = PLANS.map((value) => ({ value, label: value }))
-
-const required = ({ value }: { value: string }): string | undefined =>
-  value.trim() === '' ? 'Enter a name.' : undefined
+import type { ListPageWords } from './words'
 
 /** The part's editable fields. The record panel asks before it drops a change not yet saved. */
 function PartForm({
   part,
   onSave,
   onDone,
+  words,
 }: {
   part: Part
   onSave: (part: Part) => void
   onDone: () => void
+  words: ListPageWords
 }): ReactElement {
+  const planOptions = PLANS.map((value) => ({ value, label: words.plan[value] }))
+  const required = ({ value }: { value: string }): string | undefined =>
+    value.trim() === '' ? words.nameRequired : undefined
   const form = useAppForm({
     defaultValues: {
       name: part.name,
@@ -55,31 +56,35 @@ function PartForm({
         <div ref={fields} className="flex flex-col gap-3">
           <form.AppField name="name" validators={{ onDynamic: required }}>
             {(f) => (
-              <f.FormField label="Name" required>
+              <f.FormField label={words.form.name} required>
                 {(bind) => <Input {...bind} autoComplete="off" />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="onHand">
             {(f) => (
-              <f.FormField label="On hand">
+              <f.FormField label={words.form.onHand}>
                 {(bind) => <NumberField {...bind} min={0} inputMode="numeric" />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="plan">
             {(f) => (
-              <f.FormField label="Replenishment">
+              <f.FormField label={words.form.replenishment}>
                 {(bind) => (
-                  <Select<Plan> {...bind} aria-label="Replenishment" options={PLAN_OPTIONS} />
+                  <Select<Plan>
+                    {...bind}
+                    aria-label={words.form.replenishment}
+                    options={planOptions}
+                  />
                 )}
               </f.FormField>
             )}
           </form.AppField>
           <form.Footer
             actions={[
-              { label: 'Discard', onClick: onDone },
-              { label: 'Save', primary: true },
+              { label: words.form.discard, onClick: onDone },
+              { label: words.form.save, primary: true },
             ]}
           />
         </div>
@@ -92,9 +97,11 @@ function PartForm({
 export function PartRecord({
   part,
   onSave,
+  words,
 }: {
   part: Part
   onSave: (part: Part) => void
+  words: ListPageWords
 }): ReactElement {
   const f = useFormat()
   const [mode, setMode] = useState<'new' | 'editing' | 'edited'>('new')
@@ -104,30 +111,30 @@ export function PartRecord({
     if (mode === 'edited') door.current?.querySelector('button')?.focus()
   }, [mode])
   if (mode === 'editing') {
-    return <PartForm part={part} onSave={onSave} onDone={() => setMode('edited')} />
+    return <PartForm part={part} onSave={onSave} onDone={() => setMode('edited')} words={words} />
   }
   return (
     <div className="flex flex-col items-start gap-3">
       <div className="w-full">
         <Facts
           rows={[
-            { label: 'SKU', value: part.sku },
-            { label: 'Category', value: CATEGORY_LABELS[part.category] },
-            { label: 'Stock', value: STOCK_LABELS[part.stock] },
-            { label: 'On hand', value: `${f.number(part.onHand)} pcs` },
+            { label: words.facts.sku, value: part.sku },
+            { label: words.facts.category, value: words.category[part.category] },
+            { label: words.facts.stock, value: words.stock[part.stock] },
+            { label: words.facts.onHand, value: `${f.number(part.onHand)} pcs` },
             {
-              label: 'Stock value',
+              label: words.facts.stockValue,
               value: f.money(part.value, 'EUR', { maximumFractionDigits: 0 }),
             },
-            { label: 'Next delivery', value: f.date(Date.parse(part.nextDelivery)) },
-            { label: 'Replenishment', value: part.plan },
+            { label: words.facts.nextDelivery, value: f.date(Date.parse(part.nextDelivery)) },
+            { label: words.facts.replenishment, value: words.plan[part.plan] },
           ]}
         />
       </div>
       <div ref={door}>
         <Button variant="secondary" size="sm" onClick={() => setMode('editing')}>
           <Pencil aria-hidden="true" />
-          Edit
+          {words.edit}
         </Button>
       </div>
     </div>

@@ -7,8 +7,10 @@ import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { EntityChip } from 'basalt-ui/ui/entity'
 import { Factory, Mail, NotebookPen, Phone, StickyNote, TriangleAlert, Users } from 'lucide-react'
 import type { ReactElement } from 'react'
-import { NOTE_TYPES, NOTE_TYPE_LABELS } from './model'
+import { NOTE_TYPES } from './model'
 import type { Note, NoteType } from './model'
+import { NOTES_LIST_WORDS } from './words'
+import type { NotesListWords } from './words'
 
 const ICONS: Record<NoteType, typeof Phone> = {
   call: Phone,
@@ -25,7 +27,7 @@ export const notesControls = defineControls({
   fields: {
     type: field
       .enum(['all', ...NOTE_TYPES], 'all')
-      .labels({ all: 'All notes', ...NOTE_TYPE_LABELS }),
+      .labels({ all: NOTES_LIST_WORDS.all, ...NOTES_LIST_WORDS.noteType }),
     search: field.string(''),
     note: field.string(''),
   },
@@ -38,19 +40,21 @@ function NoteDetail({
   note,
   now,
   supplierHref,
+  words,
 }: {
   note: Note
   now: number
   supplierHref: (supplierId: string) => NavTarget
+  words: NotesListWords
 }): ReactElement {
   const f = useFormat()
   return (
     <div data-shot="note" className="flex flex-col gap-4">
       <Facts
         rows={[
-          { label: 'Type', value: NOTE_TYPE_LABELS[note.type] },
+          { label: words.facts.type, value: words.noteType[note.type] },
           {
-            label: 'Supplier',
+            label: words.facts.supplier,
             value: (
               <EntityChip
                 label={note.supplier}
@@ -59,9 +63,9 @@ function NoteDetail({
               />
             ),
           },
-          { label: 'Part', value: note.part },
-          { label: 'Author', value: note.author },
-          { label: 'Updated', value: f.relative(Date.parse(note.updated), now) },
+          { label: words.facts.part, value: note.part },
+          { label: words.facts.author, value: note.author },
+          { label: words.facts.updated, value: f.relative(Date.parse(note.updated), now) },
         ]}
       />
       <p className="m-0 text-sm text-pretty">{note.body}</p>
@@ -76,6 +80,8 @@ export type NotesListProps = {
   now: number
   /** The link to a supplier's record. */
   supplierHref: (supplierId: string) => NavTarget
+  /** The words the page writes; the English default when none is passed. */
+  words?: NotesListWords
 }
 
 /**
@@ -83,7 +89,12 @@ export type NotesListProps = {
  * records and no tick column; a row opens the note as a side panel, a window or the page, with
  * previous and next through the rows.
  */
-export function NotesList({ notes: query, now, supplierHref }: NotesListProps): ReactElement {
+export function NotesList({
+  notes: query,
+  now,
+  supplierHref,
+  words = NOTES_LIST_WORDS,
+}: NotesListProps): ReactElement {
   const values = notesControls.useValues()
   const needle = values.search.trim().toLowerCase()
   const notes = query.data
@@ -98,14 +109,17 @@ export function NotesList({ notes: query, now, supplierHref }: NotesListProps): 
   const countOf = (type: NoteType): number => matched.filter((n) => n.type === type).length
   const t = useDataTable<Note>({
     id: 'ref-notes',
-    label: 'Notes',
+    label: words.table.label,
     columns: [
-      c.title('title', { header: 'Note', type: (n) => n.type, icons: ICONS }),
-      c.text('body', { header: 'Preview', quiet: true }),
-      c.link('supplier', { header: 'Supplier', href: (n) => supplierHref(n.supplierId) }),
-      c.text('part', { header: 'Part' }),
-      c.person('author', { header: 'Author' }),
-      c.relativeTime('updated', { header: 'Updated' }),
+      c.title('title', { header: words.table.columns.note, type: (n) => n.type, icons: ICONS }),
+      c.text('body', { header: words.table.columns.preview, quiet: true }),
+      c.link('supplier', {
+        header: words.table.columns.supplier,
+        href: (n) => supplierHref(n.supplierId),
+      }),
+      c.text('part', { header: words.table.columns.part }),
+      c.person('author', { header: words.table.columns.author }),
+      c.relativeTime('updated', { header: words.table.columns.updated }),
     ],
     data: notes === undefined ? undefined : rows,
     phase: query,
@@ -113,8 +127,10 @@ export function NotesList({ notes: query, now, supplierHref }: NotesListProps): 
     getRowId: (n) => n.id,
     mode: { kind: 'client' },
     now,
-    empty: { cause: 'No note matches the search. Try a supplier or a part number.' },
-    detail: (note) => <NoteDetail note={note} now={now} supplierHref={supplierHref} />,
+    empty: { cause: words.table.empty },
+    detail: (note) => (
+      <NoteDetail note={note} now={now} supplierHref={supplierHref} words={words} />
+    ),
     detailTitle: (note) => note.title,
     detailState: notesControls.field.note,
   })
@@ -123,7 +139,8 @@ export function NotesList({ notes: query, now, supplierHref }: NotesListProps): 
       <PageBar
         tabs={{
           state: notesControls.field.type,
-          label: 'Note types',
+          label: words.tabsLabel,
+          labels: { all: words.all, ...words.noteType },
           badges:
             notes === undefined
               ? {}
@@ -138,13 +155,13 @@ export function NotesList({ notes: query, now, supplierHref }: NotesListProps): 
         }}
         search={{
           state: notesControls.field.search,
-          label: 'Search notes',
-          placeholder: 'Title, text or supplier',
+          label: words.search.label,
+          placeholder: words.search.placeholder,
         }}
         actions={[
           {
             id: 'new',
-            label: 'New note',
+            label: words.newNote,
             icon: NotebookPen,
             primary: true,
             onClick: () => undefined,

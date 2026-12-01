@@ -1,12 +1,6 @@
 /** The mailbox's domain: a conversation with a supplier, its messages and the folders. */
 export const MAIL_FOLDERS = ['inbox', 'starred', 'sent', 'archive'] as const
 export type MailFolder = Exclude<(typeof MAIL_FOLDERS)[number], 'starred'>
-export const MAIL_FOLDER_LABELS: Record<(typeof MAIL_FOLDERS)[number], string> = {
-  inbox: 'Inbox',
-  starred: 'Starred',
-  sent: 'Sent',
-  archive: 'Archive',
-}
 
 /** Someone who writes: a name, an address and, for a supplier contact, the company. */
 export type Person = { name: string; address: string; org?: string }

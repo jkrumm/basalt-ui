@@ -32,8 +32,14 @@ import {
 import { useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { z } from 'zod'
-import { MAIL_FOLDERS, MAIL_FOLDER_LABELS } from './model'
+import { MAIL_FOLDERS } from './model'
 import type { Conversation, Draft, MailFolder, Message, Outgoing, Person } from './model'
+import { MAILBOX_WORDS } from './words'
+import type { MailboxWords } from './words'
+
+/** The mail protocol's own subject prefixes: read by every mail client in any language. */
+const REPLY_PREFIX = 'Re: '
+const FORWARD_PREFIX = 'Fwd: '
 
 /** The reader's loaded shape while the mailbox loads: the subject, the chips, three message rows. */
 function ReaderSkeleton(): ReactElement {
@@ -74,7 +80,7 @@ export const mailControls = defineControls({
   id: 'ref-mail',
   scope: 'page',
   fields: {
-    folder: field.enum(MAIL_FOLDERS, 'inbox').labels(MAIL_FOLDER_LABELS),
+    folder: field.enum(MAIL_FOLDERS, 'inbox').labels(MAILBOX_WORDS.folders),
     search: field.string(''),
     mail: field.string('', { history: 'push' }),
     compose: field.enum(['none', 'new', 'reply', 'forward'], 'none'),
@@ -93,12 +99,13 @@ const composerHome = persisted<'inline' | 'surface'>('ref-mail:composer', {
   schema: z.enum(['inline', 'surface']),
 })
 
-const Values = z.object({
-  to: z.string().trim().min(1, 'Name at least one recipient.'),
-  cc: z.string(),
-  subject: z.string().trim().min(1, 'Give the mail a subject.'),
-  body: z.string(),
-})
+const valuesOf = (w: MailboxWords['validation']) =>
+  z.object({
+    to: z.string().trim().min(1, w.recipient),
+    cc: z.string(),
+    subject: z.string().trim().min(1, w.subject),
+    body: z.string(),
+  })
 
 /** A draft is any half-written mail: the checks of `Values` apply at send, never to what is kept. */
 const DraftSchema = z.object({
@@ -134,8 +141,8 @@ const threadMessage = (m: Message): MailMessage => ({
   attachments: m.attachments.map((a) => ({ ...a, href: '#' })),
 })
 
-const quote = (m: Message | undefined): string =>
-  m === undefined ? '' : `\n\n${m.from.name} wrote:\n${m.body.replace(/^/gm, '> ')}`
+const quote = (m: Message | undefined, words: MailboxWords): string =>
+  m === undefined ? '' : `\n\n${words.quoteLead(m.from.name)}\n${m.body.replace(/^/gm, '> ')}`
 
 export type MailboxProps = {
   /** The conversations query state: its rows and its phase. */
@@ -146,6 +153,8 @@ export type MailboxProps = {
   supplierHref: (supplierId: string) => NavTarget
   /** Hands a written mail to the transport. */
   onSend: (mail: Outgoing) => unknown
+  /** The words the page writes; the English default when none is passed. */
+  words?: MailboxWords
 }
 
 /** To, Cc and Subject over the shared composer; the draft is kept on the device until it is sent or discarded. */
@@ -156,6 +165,7 @@ function ComposeForm({
   onDone,
   lead,
   aside,
+  words,
 }: {
   draftKey: string
   start: Draft
@@ -164,7 +174,10 @@ function ComposeForm({
   lead?: ReactNode
   /** What sits under the form on the record surface: the message replied to, or contacts that fill To. */
   aside?: ((fillTo: (address: string) => void) => ReactNode) | undefined
+  words: MailboxWords
 }): ReactElement {
+  const w = words.compose
+  const schema = valuesOf(words.validation)
   // The first values only: a fresh object each render would read to the form as new defaults and wipe a restored draft.
   const [initial] = useState(start)
   // The files ride beside the form: a File is no form value, and a draft cannot keep one.
@@ -183,24 +196,24 @@ function ComposeForm({
       <form.AppForm>
         <form.Form>
           <FormRow>
-            <form.AppField name="to" validators={{ onBlur: Values.shape.to }}>
+            <form.AppField name="to" validators={{ onBlur: schema.shape.to }}>
               {(f) => (
-                <f.FormField label="To" required>
+                <f.FormField label={w.to} required>
                   {(bind) => <Input {...bind} type="email" multiple autoComplete="email" />}
                 </f.FormField>
               )}
             </form.AppField>
             <form.AppField name="cc">
               {(f) => (
-                <f.FormField label="Cc">
+                <f.FormField label={w.cc}>
                   {(bind) => <Input {...bind} type="email" multiple autoComplete="email" />}
                 </f.FormField>
               )}
             </form.AppField>
           </FormRow>
-          <form.AppField name="subject" validators={{ onBlur: Values.shape.subject }}>
+          <form.AppField name="subject" validators={{ onBlur: schema.shape.subject }}>
             {(f) => (
-              <f.FormField label="Subject" required>
+              <f.FormField label={w.subject} required>
                 {(bind) => <Input {...bind} autoComplete="off" />}
               </f.FormField>
             )}
@@ -216,21 +229,21 @@ function ComposeForm({
       >
         <Composer
           key={draft.status}
-          aria-label="Message"
-          placeholder="Write the mail. Shift and Enter start a new line."
+          aria-label={w.message}
+          placeholder={w.placeholder}
           defaultValue={form.state.values.body}
           files={{ accept: '.pdf,.xlsx,.csv,image/*', maxSize: 20_000_000, maxFiles: 5 }}
           onSend={async ({ text, files: attached }) => {
             files.current = attached
             form.setFieldValue('body', text)
             await form.handleSubmit()
-            if (!form.state.isSubmitSuccessful) throw new Error('The mail is not complete.')
+            if (!form.state.isSubmitSuccessful) throw new Error(w.incomplete)
           }}
         />
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">
-          {draft.status === 'restored' ? 'Draft restored' : 'The draft is kept on this device.'}
+          {draft.status === 'restored' ? w.draftRestored : w.draftKept}
         </span>
         <Button
           variant="ghost"
@@ -240,7 +253,7 @@ function ComposeForm({
             onDone()
           }}
         >
-          Discard
+          {w.discard}
         </Button>
       </div>
       {aside?.((address) => form.setFieldValue('to', address))}
@@ -254,11 +267,13 @@ function Reader({
   supplierHref,
   onPatch,
   reply,
+  words,
 }: {
   conversation: Conversation
   supplierHref: (supplierId: string) => NavTarget
   onPatch: (patch: Patch) => void
   reply: ReactNode
+  words: MailboxWords
 }): ReactElement {
   const people = [...new Set(c.messages.map((m) => m.from.name))].join(', ')
   const count = c.messages.length
@@ -270,7 +285,7 @@ function Reader({
             size="lg"
             level={2}
             title={c.subject}
-            subtitle={`${people} · ${count} ${count === 1 ? 'message' : 'messages'}`}
+            subtitle={words.reader.subtitle(people, count)}
           />
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex min-w-0 flex-1 basis-64 flex-wrap gap-2">
@@ -288,7 +303,7 @@ function Reader({
                 variant="ghost"
                 size="sm"
                 shape="icon"
-                aria-label="Archive"
+                aria-label={words.reader.archive}
                 onClick={() => onPatch({ folder: 'archive' })}
               >
                 <Archive aria-hidden="true" />
@@ -297,7 +312,7 @@ function Reader({
                 variant="ghost"
                 size="sm"
                 shape="icon"
-                aria-label="Mark as unread"
+                aria-label={words.reader.markUnread}
                 onClick={() => onPatch({ unread: true })}
               >
                 <Mail aria-hidden="true" />
@@ -306,7 +321,7 @@ function Reader({
                 variant="ghost"
                 size="sm"
                 shape="icon"
-                aria-label={c.starred ? 'Remove star' : 'Star'}
+                aria-label={c.starred ? words.reader.removeStar : words.reader.star}
                 aria-pressed={c.starred}
                 onClick={() => onPatch({ starred: !c.starred })}
               >
@@ -316,7 +331,7 @@ function Reader({
                 variant="ghost"
                 size="sm"
                 shape="icon"
-                aria-label="Delete"
+                aria-label={words.reader.delete}
                 onClick={() => onPatch({ deleted: true })}
               >
                 <Trash2 aria-hidden="true" />
@@ -345,9 +360,11 @@ export function Mailbox({
   now,
   supplierHref,
   onSend,
+  words = MAILBOX_WORDS,
 }: MailboxProps): ReactElement {
   const values = mailControls.useValues()
   const { mail, compose: composeField } = mailControls.field
+  const folderLabel = words.folders[values.folder]
   const f = useFormat()
   const compact = useSizeClass() === 'compact'
   const [home, setHome] = useControl(composerHome)
@@ -425,9 +442,14 @@ export function Mailbox({
   const bare = open?.subject.replace(/^(Re|Fwd): /, '') ?? ''
   const start: Draft =
     kind === 'reply'
-      ? { to: other?.address ?? '', cc: '', subject: `Re: ${bare}`, body: '' }
+      ? { to: other?.address ?? '', cc: '', subject: `${REPLY_PREFIX}${bare}`, body: '' }
       : kind === 'forward'
-        ? { to: '', cc: '', subject: `Fwd: ${bare}`, body: quote(open?.messages.at(-1)) }
+        ? {
+            to: '',
+            cc: '',
+            subject: `${FORWARD_PREFIX}${bare}`,
+            body: quote(open?.messages.at(-1), words),
+          }
         : { to: '', cc: '', subject: '', body: '' }
   const draftKey = `ref-mail:${kind ?? 'none'}:${kind === 'new' ? 'new' : (open?.id ?? '')}`
   const inline = kind !== null && kind !== 'new' && home === 'inline' && !compact
@@ -440,14 +462,15 @@ export function Mailbox({
       start={start}
       onSend={onSend}
       onDone={close}
+      words={words}
       lead={
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-medium">
-            {kind === 'reply' ? `Reply to ${other?.name ?? ''}` : 'Forward'}
+            {kind === 'reply' ? words.compose.replyTo(other?.name ?? '') : words.compose.forward}
           </span>
           <Button variant="ghost" size="sm" onClick={() => setHome('surface')}>
             <Maximize2 aria-hidden="true" />
-            Pop out
+            {words.compose.popOut}
           </Button>
         </div>
       }
@@ -456,11 +479,11 @@ export function Mailbox({
     <div className="flex flex-wrap gap-2">
       <Button variant="secondary" size="sm" onClick={() => composeField.choose('reply')}>
         <Reply aria-hidden="true" />
-        Reply
+        {words.compose.reply}
       </Button>
       <Button variant="secondary" size="sm" onClick={() => composeField.choose('forward')}>
         <Forward aria-hidden="true" />
-        Forward
+        {words.compose.forward}
       </Button>
     </div>
   )
@@ -470,7 +493,8 @@ export function Mailbox({
       <PageBar
         tabs={{
           state: mailControls.field.folder,
-          label: 'Mail folders',
+          label: words.folderTabs,
+          labels: words.folders,
           badges:
             query.data === undefined
               ? {}
@@ -481,13 +505,13 @@ export function Mailbox({
         }}
         search={{
           state: mailControls.field.search,
-          label: 'Search mail',
-          placeholder: 'Sender, subject or order',
+          label: words.search.label,
+          placeholder: words.search.placeholder,
         }}
         actions={[
           {
             id: 'new',
-            label: 'New email',
+            label: words.newEmail,
             icon: SquarePen,
             primary: true,
             onClick: () => composeField.choose('new'),
@@ -498,12 +522,12 @@ export function Mailbox({
         <SplitPage
           selected={mail.useIsSet() && open !== undefined}
           onBack={mail.clear}
-          backLabel={MAIL_FOLDER_LABELS[values.folder]}
+          backLabel={folderLabel}
           scroll="panes"
           resize={{ id: 'ref-mail', initial: 440, min: 320, max: 640 }}
           list={() => (
             <MailList
-              label={MAIL_FOLDER_LABELS[values.folder]}
+              label={folderLabel}
               items={items}
               now={now}
               phase={query}
@@ -511,13 +535,16 @@ export function Mailbox({
                 (needle === ''
                   ? {
                       empty: {
-                        cause: `Nothing in ${MAIL_FOLDER_LABELS[values.folder]}. Mail from suppliers about their orders lands here.`,
-                        action: { label: 'New email', onClick: () => composeField.choose('new') },
+                        cause: words.list.nothingIn(folderLabel),
+                        action: {
+                          label: words.newEmail,
+                          onClick: () => composeField.choose('new'),
+                        },
                       },
                     }
                   : {
                       empty: {
-                        cause: `No mail matches "${values.search}". Try a supplier, a contact or an order number.`,
+                        cause: words.list.noMatch(values.search),
                         filtered: { reset: () => mailControls.field.search.clear() },
                       },
                     }))}
@@ -534,13 +561,13 @@ export function Mailbox({
               actions={[
                 {
                   id: 'archive',
-                  label: 'Archive',
+                  label: words.bulk.archive,
                   icon: Archive,
                   run: (item) => patch([item.id], { folder: 'archive' }),
                 },
                 {
                   id: 'unread',
-                  label: 'Mark as unread',
+                  label: words.bulk.markUnread,
                   icon: Mail,
                   run: (item) => patch([item.id], { unread: true }),
                 },
@@ -552,7 +579,7 @@ export function Mailbox({
                   actions={[
                     {
                       id: 'archive',
-                      label: 'Archive',
+                      label: words.bulk.archive,
                       icon: Archive,
                       run: () => {
                         patch(selected, { folder: 'archive' })
@@ -561,13 +588,13 @@ export function Mailbox({
                     },
                     {
                       id: 'read',
-                      label: 'Mark read',
+                      label: words.bulk.markRead,
                       icon: MailOpen,
                       run: () => patch(selected, { unread: false }),
                     },
                     {
                       id: 'delete',
-                      label: 'Delete',
+                      label: words.bulk.delete,
                       icon: Trash2,
                       destructive: true,
                       run: () => {
@@ -584,19 +611,19 @@ export function Mailbox({
             query.data === undefined ? (
               query.isError ? (
                 <p className="m-auto max-w-80 p-4 text-center text-sm text-muted-foreground">
-                  The inbox did not load, so there is no conversation to read.
+                  {words.inboxDidNotLoad}
                 </p>
               ) : (
                 <ReaderSkeleton />
               )
             ) : items.length === 0 ? (
-              <p className="m-auto p-4 text-sm text-muted-foreground">Nothing to read.</p>
+              <p className="m-auto p-4 text-sm text-muted-foreground">{words.nothingToRead}</p>
             ) : open === undefined ? (
               <div className="flex flex-1 items-center justify-center">
                 <EmptyState
                   tier="section"
                   icon={Mail}
-                  cause={`${f.number(count('inbox'))} unread in the inbox. Pick a conversation to read it here.`}
+                  cause={words.unreadInInbox(f.number(count('inbox')))}
                 />
               </div>
             ) : (
@@ -605,6 +632,7 @@ export function Mailbox({
                 supplierHref={supplierHref}
                 onPatch={(next) => patch([open.id], next)}
                 reply={reply}
+                words={words}
               />
             )
           }
@@ -614,7 +642,7 @@ export function Mailbox({
         <Peek
           kind="compose"
           defaultPresent="window"
-          title={kind === 'new' ? 'New email' : start.subject}
+          title={kind === 'new' ? words.newEmail : start.subject}
           icon={SquarePen}
           onClose={close}
           {...(kind !== 'new' &&
@@ -622,7 +650,7 @@ export function Mailbox({
               actions: [
                 {
                   id: 'inline',
-                  label: 'Reply under the thread',
+                  label: words.compose.replyUnderThread,
                   icon: Rows3,
                   onClick: () => setHome('inline'),
                 },
@@ -635,6 +663,7 @@ export function Mailbox({
             start={start}
             onSend={onSend}
             onDone={close}
+            words={words}
             aside={(fillTo) => {
               if (kind !== 'new' && open !== undefined) {
                 return (
@@ -645,7 +674,7 @@ export function Mailbox({
                         className="m-0 flex flex-col gap-2 border-s-2 border-border ps-3"
                       >
                         <figcaption className="text-xs text-muted-foreground">
-                          {`${m.from.name} wrote on ${f.date(Date.parse(m.at), 'day')}`}
+                          {words.compose.wroteOn(m.from.name, f.date(Date.parse(m.at), 'day'))}
                         </figcaption>
                         <blockquote className="m-0 text-sm whitespace-pre-line text-muted-foreground">
                           {m.body}
@@ -658,7 +687,9 @@ export function Mailbox({
               if (contacts.length === 0) return null
               return (
                 <div className="flex flex-col gap-2">
-                  <span className="text-xs text-muted-foreground">Supplier contacts</span>
+                  <span className="text-xs text-muted-foreground">
+                    {words.compose.supplierContacts}
+                  </span>
                   <div className="flex flex-wrap gap-1">
                     {contacts.map((p) => (
                       <Button
@@ -668,7 +699,7 @@ export function Mailbox({
                         onClick={() => fillTo(p.address)}
                       >
                         <Factory aria-hidden="true" />
-                        {`${p.name}, ${p.org ?? ''}`}
+                        {[p.name, p.org ?? ''].join(', ')}
                       </Button>
                     ))}
                   </div>

@@ -2,7 +2,7 @@
   "name": "record-page",
   "archetype": "record page",
   "summary": "A supplier record: identity band, tabs with counts, editable properties, related tables and an activity feed.",
-  "files": ["RecordPage.tsx", "model.ts"],
+  "files": ["RecordPage.tsx", "model.ts", "words.ts"],
   "imports": [
     "basalt-ui",
     "basalt-ui/cards",

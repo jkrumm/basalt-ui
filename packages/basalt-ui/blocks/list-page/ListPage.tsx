@@ -9,17 +9,11 @@ import { drag } from 'basalt-ui/ui/sortable-list'
 import { PackagePlus, Upload } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
-import {
-  CATEGORY_LABELS,
-  PLANS,
-  STOCK,
-  STOCK_LABELS,
-  STOCK_TONE,
-  TAG_LABELS,
-  TAG_TONE,
-} from './model'
+import { PLANS, STOCK, STOCK_TONE, TAG_TONE } from './model'
 import type { Part, Plan } from './model'
 import { PartRecord } from './PartRecord'
+import { LIST_PAGE_WORDS } from './words'
+import type { ListPageWords } from './words'
 
 const c = col<Part>()
 
@@ -34,34 +28,34 @@ const viewState = (
 })
 
 /** The views the team shares: the tabs of the view row, in this order. */
-const SEEDED: View[] = [
+const seededViews = (words: ListPageWords): View[] => [
   {
     id: 'reorder',
-    name: 'To reorder',
+    name: words.views.reorder,
     sharing: 'shared',
     state: viewState([{ id: 'plan', op: 'anyOf', values: ['Reorder'] }]),
   },
   {
     id: 'out',
-    name: 'Out of stock',
+    name: words.views.out,
     sharing: 'shared',
     state: viewState([{ id: 'stock', op: 'anyOf', values: ['out'] }]),
   },
   {
     id: 'by-category',
-    name: 'By category',
+    name: words.views.byCategory,
     sharing: 'shared',
     state: viewState([], { groupBy: 'category' }),
   },
   {
     id: 'replenishment',
-    name: 'Replenishment',
+    name: words.views.replenishment,
     sharing: 'shared',
     state: viewState([], { layout: 'board' }),
   },
   {
     id: 'catalogue',
-    name: 'Catalogue',
+    name: words.views.catalogue,
     sharing: 'shared',
     state: viewState([], { layout: 'gallery' }),
   },
@@ -78,8 +72,11 @@ const passes = (part: Part, view: View): boolean =>
   })
 
 /** The team's views, held in memory over the parts they count: a stand-in for the server that stores and counts them. */
-export function createPartViews(parts: readonly Part[]): ViewStore {
-  let views = SEEDED
+export function createPartViews(
+  parts: readonly Part[],
+  words: ListPageWords = LIST_PAGE_WORDS,
+): ViewStore {
+  let views = seededViews(words)
   return {
     share: true,
     list: async () => views,
@@ -113,6 +110,8 @@ export type ListPageProps = {
   onReplan: (ids: ReadonlySet<string>, plan: Plan) => void
   /** Called with the edited part when its record's form is saved. */
   onSave: (part: Part) => void
+  /** The words the page writes; the English default when none is passed. */
+  words?: ListPageWords
 }
 
 /**
@@ -129,45 +128,51 @@ export function ListPage({
   supplierHref,
   onReplan,
   onSave,
+  words = LIST_PAGE_WORDS,
 }: ListPageProps): ReactElement {
   const f = useFormat()
   const parts = query.data
   const [last, setLast] = useState<string | null>(null)
   const t = useDataTable<Part>({
     id: 'ref-parts',
-    label: 'Parts',
+    label: words.table,
     columns: [
       // The SKU is the record page's subtitle: a nine-column grid has no room for it beside the name.
-      c.entity('name', { header: 'Part' }),
+      c.entity('name', { header: words.columns.part }),
       c.status('stock', {
-        header: 'Stock',
+        header: words.columns.stock,
         options: STOCK,
-        labels: STOCK_LABELS,
+        labels: words.stock,
         tone: (s) => STOCK_TONE[s],
         filter: 'multi',
       }),
-      c.number('onHand', { header: 'On hand', unit: 'pcs' }),
-      c.money('value', { header: 'Stock value', currency: 'EUR', footer: 'sum' }),
-      c.countdown('nextDelivery', { header: 'Next delivery' }),
+      c.number('onHand', { header: words.columns.onHand, unit: 'pcs' }),
+      c.money('value', { header: words.columns.stockValue, currency: 'EUR', footer: 'sum' }),
+      c.countdown('nextDelivery', { header: words.columns.nextDelivery }),
       c.select('plan', {
-        header: 'Replenishment',
-        label: (p) => `Replenishment of ${p.name}`,
+        header: words.columns.replenishment,
+        label: (p) => words.replenishmentOf(p.name),
         options: PLANS,
+        labels: words.plan,
         filter: 'multi',
         commit: (p, next) => onReplan(new Set([p.id]), next as Plan),
       }),
       c.link('supplier', {
-        header: 'Supplier',
+        header: words.columns.supplier,
         href: (p) => supplierHref(p.supplierId),
       }),
-      c.person('buyer', { header: 'Buyer', filter: 'multi' }),
+      c.person('buyer', { header: words.columns.buyer, filter: 'multi' }),
       c.tags('tags', {
-        header: 'Tags',
-        labels: TAG_LABELS,
+        header: words.columns.tags,
+        labels: words.tag,
         tone: (tag) => TAG_TONE[tag as keyof typeof TAG_TONE] ?? 'neutral',
         filter: 'multi',
       }),
-      c.text('category', { header: 'Category', labels: CATEGORY_LABELS, priority: 3 }),
+      c.text('category', {
+        header: words.columns.category,
+        labels: words.category,
+        priority: 3,
+      }),
     ],
     data: parts,
     phase: query,
@@ -177,23 +182,23 @@ export function ListPage({
     now,
     variant: 'grid',
     phone: 'cards',
-    detail: (p) => <PartRecord key={p.id} part={p} onSave={onSave} />,
+    detail: (p) => <PartRecord key={p.id} part={p} onSave={onSave} words={words} />,
     detailTitle: (p) => p.name,
     detailDefaultPresent: 'corner',
-    empty: { cause: 'No part matches this view. Clear its filters or open All rows.' },
+    empty: { cause: words.emptyCause },
     layouts: ['table', 'board', 'gallery'],
     views: { store: viewStore },
     selection: {
       bulk: [
         {
           id: 'order',
-          label: 'Add to order',
+          label: words.bulk.order,
           icon: PackagePlus,
-          run: ({ rows }) => setLast(`${rows.length} added to the draft order`),
+          run: ({ rows }) => setLast(words.addedToOrder(rows.length)),
         },
         {
           id: 'hold',
-          label: 'Put on hold',
+          label: words.bulk.hold,
           run: ({ rows }) => onReplan(new Set(rows.map((r) => r.id)), 'On hold'),
         },
       ],
@@ -221,20 +226,25 @@ export function ListPage({
         controls={views.controls}
         settings={views.settings}
         actions={[
-          { id: 'import', label: 'Import', icon: Upload, onClick: () => setLast('Import opened') },
+          {
+            id: 'import',
+            label: words.actions.import,
+            icon: Upload,
+            onClick: () => setLast(words.opened.import),
+          },
           {
             id: 'new',
-            label: 'New part',
+            label: words.actions.newPart,
             icon: PackagePlus,
             primary: true,
-            onClick: () => setLast('New part opened'),
+            onClick: () => setLast(words.opened.newPart),
           },
         ]}
       />
       <div data-shot="summary">
-        <StatGroup variant="flush" label="Inventory">
+        <StatGroup variant="flush" label={words.summary.inventory}>
           <StatCell
-            title="Stock value"
+            title={words.summary.stockValue}
             phase={query}
             value={ready ? f.money(stockValue, 'EUR', { maximumFractionDigits: 0 }) : null}
             delta={
@@ -245,43 +255,43 @@ export function ListPage({
                       signDisplay: 'always',
                     }),
                     polarity: 'neutral',
-                    label: 'vs 30 days ago',
+                    label: words.summary.vs30Days,
                   }
                 : undefined
             }
-            sub={ready ? 'At unit cost' : undefined}
+            sub={ready ? words.summary.atUnitCost : undefined}
           />
           <StatCell
-            title="Below reorder point"
+            title={words.summary.belowReorder}
             phase={query}
             value={ready ? below.length : null}
             meter={
               ready
                 ? {
-                    sentence: `${below.length} of ${all.length} parts below their reorder point`,
+                    sentence: words.summary.belowSentence(below.length, all.length),
                     value: below.length,
                     max: all.length,
-                    caption: `of ${all.length} parts`,
+                    caption: words.summary.ofParts(all.length),
                   }
                 : undefined
             }
-            sub={ready ? `${below.length - out.length} low, ${out.length} out` : undefined}
+            sub={ready ? words.summary.lowAndOut(below.length - out.length, out.length) : undefined}
           />
           <StatCell
-            title="Out of stock"
+            title={words.summary.outOfStock}
             phase={query}
             value={ready ? out.length : null}
             status={
               ready
                 ? critical > 0
-                  ? { tone: 'bad', label: `${critical} critical` }
-                  : { tone: 'good', label: 'None critical' }
+                  ? { tone: 'bad', label: words.summary.critical(critical) }
+                  : { tone: 'good', label: words.summary.noneCritical }
                 : undefined
             }
-            sub={ready ? `${outOnOrder} already on order` : undefined}
+            sub={ready ? words.summary.alreadyOnOrder(outOnOrder) : undefined}
           />
           <StatCell
-            title="Deliveries in 7 days"
+            title={words.summary.deliveries}
             phase={query}
             value={ready ? week : null}
             delta={
@@ -289,11 +299,11 @@ export function ListPage({
                 ? {
                     value: `${week - baseline.deliveries >= 0 ? '+' : ''}${week - baseline.deliveries}`,
                     polarity: 'neutral',
-                    label: 'vs the 7 days before',
+                    label: words.summary.vsSevenDaysBefore,
                   }
                 : undefined
             }
-            sub={ready ? `${onOrder} parts on order` : undefined}
+            sub={ready ? words.summary.partsOnOrder(onOrder) : undefined}
           />
         </StatGroup>
       </div>

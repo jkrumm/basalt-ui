@@ -15,38 +15,29 @@ import type { ReactElement } from 'react'
 import { z } from 'zod'
 import { WAREHOUSES } from './model'
 import type { Part, Supplier } from './model'
+import { NEW_ORDER_WORDS } from './words'
+import type { NewOrderWords } from './words'
 
 const DAY = 86_400_000
 
 /** A calendar day as `YYYY-MM-DD`: the value `DatePicker` binds. */
 const DAY_TEXT = /^\d{4}-\d{2}-\d{2}$/
 
-const Values = z.object({
-  supplierId: z.string().min(1, 'Pick a supplier.'),
-  reference: z.string().trim().max(40, 'Keep the reference under 40 characters.'),
-  part: z.string().min(1, 'Pick the part to order.'),
-  quantity: z.number().int().min(1, 'Order at least one.').nullable(),
-  warehouse: z.enum(['main', 'line-2', 'quarantine']),
-  due: z
-    .custom<CalendarDate>(
-      (v) => typeof v === 'string' && DAY_TEXT.test(v),
-      'Pick the day it is due.',
-    )
-    .nullable(),
-})
-type Values = z.infer<typeof Values>
+const valuesOf = (w: NewOrderWords['validation']) =>
+  z.object({
+    supplierId: z.string().min(1, w.supplier),
+    reference: z.string().trim().max(40, w.reference),
+    part: z.string().min(1, w.part),
+    quantity: z.number().int().min(1, w.quantity).nullable(),
+    warehouse: z.enum(WAREHOUSES),
+    due: z.custom<CalendarDate>((v) => typeof v === 'string' && DAY_TEXT.test(v), w.due).nullable(),
+  })
+type Values = z.infer<ReturnType<typeof valuesOf>>
 
 const ok =
   (schema: z.ZodType) =>
   (v: Values): boolean =>
     schema.safeParse(v).success
-
-const SUPPLIER_STEP = Values.pick({ supplierId: true, reference: true })
-const lineStep = (parts: readonly Part[]) =>
-  Values.pick({ supplierId: true, part: true, quantity: true }).refine(
-    (v) => v.quantity !== null && parts.find((p) => p.id === v.part)?.supplierId === v.supplierId,
-  )
-const DELIVERY_STEP = Values.pick({ warehouse: true, due: true }).refine((v) => v.due !== null)
 
 const dayAfter = (now: number, days: number): CalendarDate =>
   new Date(now + days * DAY).toISOString().slice(0, 10) as CalendarDate
@@ -56,42 +47,43 @@ function OrderPreview({
   v,
   suppliers,
   parts,
+  words,
 }: {
   v: Values
   suppliers: readonly Supplier[]
   parts: readonly Part[]
+  words: NewOrderWords
 }): ReactElement {
   const f = useFormat()
+  const w = words.preview
   const supplier = suppliers.find((s) => s.id === v.supplierId)
   const part = parts.find((p) => p.id === v.part)
   const total = part === undefined || v.quantity === null ? null : part.unitCost * v.quantity
-  const warehouse = WAREHOUSES.find((w) => w.value === v.warehouse)
   return (
     <div className="flex flex-col gap-4">
       <EntityTitle
         size="lg"
-        title={supplier?.name ?? 'No supplier yet'}
-        subtitle={v.reference === '' ? 'Purchase order, draft' : `Reference ${v.reference}`}
+        title={supplier?.name ?? w.noSupplier}
+        subtitle={v.reference === '' ? w.draft : w.reference(v.reference)}
         avatar={{ shape: 'object', icon: Factory }}
       />
       <Facts
         rows={[
           {
-            label: 'Part',
-            value:
-              part === undefined ? 'Pick a part on the next step' : `${part.sku}, ${part.name}`,
+            label: w.part,
+            value: part === undefined ? w.pickPart : `${part.sku}, ${part.name}`,
           },
           {
-            label: 'Quantity',
-            value: v.quantity === null ? 'Set with the part' : `${v.quantity} pcs`,
+            label: w.quantity,
+            value: v.quantity === null ? w.setWithPart : `${v.quantity} pcs`,
           },
           {
-            label: 'Unit cost',
-            value: part === undefined ? 'From the part' : f.money(part.unitCost, 'EUR'),
+            label: w.unitCost,
+            value: part === undefined ? w.fromPart : f.money(part.unitCost, 'EUR'),
           },
-          { label: 'Total', value: total === null ? 'Part times quantity' : f.money(total, 'EUR') },
-          { label: 'Deliver to', value: warehouse?.label ?? 'Not picked' },
-          { label: 'Due', value: v.due === null ? 'Not set' : f.date(Date.parse(v.due)) },
+          { label: w.total, value: total === null ? w.partTimesQuantity : f.money(total, 'EUR') },
+          { label: w.deliverTo, value: words.warehouse[v.warehouse].label },
+          { label: w.due, value: v.due === null ? w.notSet : f.date(Date.parse(v.due)) },
         ]}
       />
     </div>
@@ -109,6 +101,8 @@ export type NewOrderDialogProps = {
   now: number
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** The words the dialog writes; the English default when none is passed. */
+  words?: NewOrderWords
 }
 
 /**
@@ -122,7 +116,16 @@ export function NewOrderDialog({
   now,
   open,
   onOpenChange,
+  words = NEW_ORDER_WORDS,
 }: NewOrderDialogProps): ReactElement {
+  const schema = valuesOf(words.validation)
+  const SUPPLIER_STEP = schema.pick({ supplierId: true, reference: true })
+  const lineStep = schema
+    .pick({ supplierId: true, part: true, quantity: true })
+    .refine(
+      (v) => v.quantity !== null && parts.find((p) => p.id === v.part)?.supplierId === v.supplierId,
+    )
+  const DELIVERY_STEP = schema.pick({ warehouse: true, due: true }).refine((v) => v.due !== null)
   const start: Values = {
     supplierId: supplier.id,
     reference: '',
@@ -138,34 +141,41 @@ export function NewOrderDialog({
       form.reset(start)
     },
   })
+  const s = words.steps
   const steps = [
     {
-      label: 'Supplier',
-      title: 'Who is the order for?',
-      help: 'The supplier and a reference their confirmation will quote.',
+      label: s.supplier.label,
+      title: s.supplier.title,
+      help: s.supplier.help,
       valid: ok(SUPPLIER_STEP),
       summary: (v: Values) => [
-        { label: 'Supplier', value: suppliers.find((s) => s.id === v.supplierId)?.name ?? 'None' },
-        { label: 'Reference', value: v.reference === '' ? 'No reference' : v.reference },
+        {
+          label: words.summary.supplier,
+          value: suppliers.find((x) => x.id === v.supplierId)?.name ?? words.summary.none,
+        },
+        {
+          label: words.summary.reference,
+          value: v.reference === '' ? words.summary.noReference : v.reference,
+        },
       ],
       render: () => (
         <>
-          <form.AppField name="supplierId" validators={{ onBlur: Values.shape.supplierId }}>
+          <form.AppField name="supplierId" validators={{ onBlur: schema.shape.supplierId }}>
             {(f) => (
-              <f.FormField label="Supplier" required>
+              <f.FormField label={words.fields.supplier} required>
                 {(bind) => (
                   <Select
                     {...bind}
-                    aria-label="Supplier"
-                    options={suppliers.map((s) => ({ value: s.id, label: s.name }))}
+                    aria-label={words.fields.supplier}
+                    options={suppliers.map((x) => ({ value: x.id, label: x.name }))}
                   />
                 )}
               </f.FormField>
             )}
           </form.AppField>
-          <form.AppField name="reference" validators={{ onBlur: Values.shape.reference }}>
+          <form.AppField name="reference" validators={{ onBlur: schema.shape.reference }}>
             {(f) => (
-              <f.FormField label="Reference" description="Optional, up to 40 characters.">
+              <f.FormField label={words.fields.reference} description={words.fields.referenceHelp}>
                 {(bind) => <Input {...bind} autoComplete="off" />}
               </f.FormField>
             )}
@@ -174,25 +184,35 @@ export function NewOrderDialog({
       ),
     },
     {
-      label: 'Line',
-      title: 'What is ordered?',
-      help: 'One part per order line; add more lines on the order page.',
-      valid: ok(lineStep(parts)),
+      label: s.line.label,
+      title: s.line.title,
+      help: s.line.help,
+      valid: ok(lineStep),
       summary: (v: Values) => [
-        { label: 'Part', value: parts.find((p) => p.id === v.part)?.sku ?? 'None' },
-        { label: 'Quantity', value: v.quantity === null ? 'None' : `${v.quantity} pcs` },
+        {
+          label: words.summary.part,
+          value: parts.find((p) => p.id === v.part)?.sku ?? words.summary.none,
+        },
+        {
+          label: words.summary.quantity,
+          value: v.quantity === null ? words.summary.none : `${v.quantity} pcs`,
+        },
       ],
       render: () => (
         <form.Subscribe selector={(state) => state.values.supplierId}>
           {(supplierId) => (
             <>
-              <form.AppField name="part" validators={{ onBlur: Values.shape.part }}>
+              <form.AppField name="part" validators={{ onBlur: schema.shape.part }}>
                 {(f) => (
-                  <f.FormField label="Part" description="Parts this supplier delivers." required>
+                  <f.FormField
+                    label={words.fields.part}
+                    description={words.fields.partHelp}
+                    required
+                  >
                     {(bind) => (
                       <Select
                         {...bind}
-                        aria-label="Part"
+                        aria-label={words.fields.part}
                         options={parts
                           .filter((p) => p.supplierId === supplierId)
                           .map((p) => ({
@@ -204,9 +224,13 @@ export function NewOrderDialog({
                   </f.FormField>
                 )}
               </form.AppField>
-              <form.AppField name="quantity" validators={{ onBlur: Values.shape.quantity }}>
+              <form.AppField name="quantity" validators={{ onBlur: schema.shape.quantity }}>
                 {(f) => (
-                  <f.FormField label="Quantity" description="In pieces." required>
+                  <f.FormField
+                    label={words.fields.quantity}
+                    description={words.fields.quantityHelp}
+                    required
+                  >
                     {(bind) => <NumberField {...bind} min={1} max={100_000} />}
                   </f.FormField>
                 )}
@@ -217,37 +241,37 @@ export function NewOrderDialog({
       ),
     },
     {
-      label: 'Delivery',
-      title: 'Where and when does it arrive?',
-      help: 'The due day starts at the quoted lead time.',
+      label: s.delivery.label,
+      title: s.delivery.title,
+      help: s.delivery.help,
       valid: ok(DELIVERY_STEP),
       summary: (v: Values) => [
         {
-          label: 'Deliver to',
-          value: WAREHOUSES.find((w) => w.value === v.warehouse)?.label ?? 'None',
+          label: words.summary.deliverTo,
+          value: words.warehouse[v.warehouse].label,
         },
-        { label: 'Due', value: v.due ?? 'None' },
+        { label: words.summary.due, value: v.due ?? words.summary.none },
       ],
       render: () => (
         <>
           <form.AppField name="warehouse">
             {(f) => (
-              <f.FormField label="Deliver to">
+              <f.FormField label={words.fields.deliverTo}>
                 {(bind) => (
                   <RadioGroup
                     {...bind}
                     variant="card"
-                    aria-label="Deliver to"
-                    options={WAREHOUSES}
+                    aria-label={words.fields.deliverTo}
+                    options={WAREHOUSES.map((value) => ({ value, ...words.warehouse[value] }))}
                   />
                 )}
               </f.FormField>
             )}
           </form.AppField>
-          <form.AppField name="due" validators={{ onBlur: Values.shape.due }}>
+          <form.AppField name="due" validators={{ onBlur: schema.shape.due }}>
             {(f) => (
-              <f.FormField label="Due" required>
-                {(bind) => <DatePicker {...bind} aria-label="Due" />}
+              <f.FormField label={words.fields.due} required>
+                {(bind) => <DatePicker {...bind} aria-label={words.fields.due} />}
               </f.FormField>
             )}
           </form.AppField>
@@ -260,15 +284,15 @@ export function NewOrderDialog({
       <DialogContent
         data-shot="new-order"
         split
-        title="New purchase order"
-        description="Three steps: supplier, line and delivery, then a review."
+        title={words.title}
+        description={words.description}
       >
         <WizardDialog
           form={form}
           steps={steps}
-          preview={(v) => <OrderPreview v={v} suppliers={suppliers} parts={parts} />}
-          submitLabel="Place order"
-          draft={{ key: `ref-new-order-${supplier.id}`, version: 1, owner: null, schema: Values }}
+          preview={(v) => <OrderPreview v={v} suppliers={suppliers} parts={parts} words={words} />}
+          submitLabel={words.submit}
+          draft={{ key: `ref-new-order-${supplier.id}`, version: 1, owner: null, schema }}
         />
       </DialogContent>
     </Dialog>

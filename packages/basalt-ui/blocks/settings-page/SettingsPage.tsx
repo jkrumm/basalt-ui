@@ -21,28 +21,35 @@ import type { AccentName } from 'basalt-ui/tokens'
 import { Bell, Boxes, Building2, Palette } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
-import { CHANNELS, COPY, EVENTS, POLICIES, SECTIONS, WAREHOUSES } from './model'
+import { CHANNELS, EVENTS, POLICIES, SECTIONS, WAREHOUSES } from './model'
 import type { SectionId } from './model'
+import { SETTINGS_PAGE_WORDS } from './words'
+import type { SettingsPageWords } from './words'
+
+/** The text a reader types to confirm the delete: a code, not a word. */
+const CONFIRM_DELETE = 'central-stores'
 
 const later = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/
 
-const Reordering = z.object({
-  policy: z.enum(['point', 'minmax', 'manual']),
-  safetyDays: z
-    .number()
-    .int()
-    .min(0, 'Zero or more days.')
-    .max(60, 'At most 60 days.')
-    .nullable()
-    .refine((days) => days !== null, 'Enter the days of safety stock.'),
-  warehouse: z.string(),
-  packRound: z.boolean(),
-  domains: z.array(z.string()),
-})
+const reorderingOf = (w: SettingsPageWords['reordering']['safetyStock']) =>
+  z.object({
+    policy: z.enum(['point', 'minmax', 'manual']),
+    safetyDays: z
+      .number()
+      .int()
+      .min(0, w.min)
+      .max(60, w.max)
+      .nullable()
+      .refine((days) => days !== null, w.required),
+    warehouse: z.string(),
+    packRound: z.boolean(),
+    domains: z.array(z.string()),
+  })
 
-function ReorderingPane(): ReactElement {
+function ReorderingPane({ words }: { words: SettingsPageWords }): ReactElement {
+  const w = words.reordering
   const form = useAppForm({
     defaultValues: {
       policy: 'point',
@@ -50,8 +57,8 @@ function ReorderingPane(): ReactElement {
       warehouse: 'main',
       packRound: true,
       domains: ['brenner-vt.example', 'nordlager.example', 'atlasseal.example'],
-    } as z.input<typeof Reordering>,
-    validators: { onDynamic: Reordering },
+    } as z.input<ReturnType<typeof reorderingOf>>,
+    validators: { onDynamic: reorderingOf(w.safetyStock) },
     onSubmit: async ({ value, formApi }) => {
       await later(400)
       formApi.reset(value)
@@ -62,19 +69,16 @@ function ReorderingPane(): ReactElement {
       <form.Form>
         {/* On a phone the pane opens from the section list, so the anchor is hidden at rest there. */}
         <div data-shot="reordering" data-shot-absent="rest" className="flex flex-col gap-10">
-          <FormSection
-            title="Policy"
-            description="Applies to every part without a policy of its own."
-          >
+          <FormSection title={w.policy.title} description={w.policy.description}>
             <form.AppField name="policy">
               {(f) => (
-                <f.FormField id="row-policy" label="Reorder policy" layout="stack">
+                <f.FormField id="row-policy" label={w.policy.label} layout="stack">
                   {(bind) => (
                     <RadioGroup
                       {...bind}
                       variant="card"
-                      aria-label="Reorder policy"
-                      options={POLICIES}
+                      aria-label={w.policy.label}
+                      options={POLICIES.map((value) => ({ value, ...w.policies[value] }))}
                     />
                   )}
                 </f.FormField>
@@ -84,8 +88,8 @@ function ReorderingPane(): ReactElement {
               {(f) => (
                 <f.FormField
                   id="row-safety"
-                  label="Safety stock"
-                  description="Usage kept on top of the lead time."
+                  label={w.safetyStock.label}
+                  description={w.safetyStock.description}
                   required
                 >
                   {(bind) => (
@@ -103,27 +107,31 @@ function ReorderingPane(): ReactElement {
               {(f) => (
                 <f.FormField
                   id="row-pack"
-                  label="Round up to the pack size"
-                  description="A suggested quantity becomes whole packs."
+                  label={w.packRound.label}
+                  description={w.packRound.description}
                 >
                   {(bind) => <Checkbox {...bind} />}
                 </f.FormField>
               )}
             </form.AppField>
           </FormSection>
-          <FormSection
-            title="Receiving"
-            description="Where deliveries go and which confirmations match."
-          >
+          <FormSection title={w.receiving.title} description={w.receiving.description}>
             <form.AppField name="warehouse">
               {(f) => (
                 <f.FormField
                   id="row-warehouse"
-                  label="Default warehouse"
-                  description="A new order delivers here unless it says otherwise."
+                  label={w.warehouse.label}
+                  description={w.warehouse.description}
                 >
                   {(bind) => (
-                    <Select {...bind} aria-label="Default warehouse" options={WAREHOUSES} />
+                    <Select
+                      {...bind}
+                      aria-label={w.warehouse.label}
+                      options={WAREHOUSES.map((value) => ({
+                        value,
+                        label: w.warehouses[value],
+                      }))}
+                    />
                   )}
                 </f.FormField>
               )}
@@ -132,20 +140,18 @@ function ReorderingPane(): ReactElement {
               {(f) => (
                 <f.FormField
                   id="row-domains"
-                  label="Confirmation domains"
-                  description="Order confirmations from these domains match their order on their own."
+                  label={w.domains.label}
+                  description={w.domains.description}
                   layout="stack"
                 >
                   {(bind) => (
                     <TagInput
                       {...bind}
-                      aria-label="Confirmation domains"
-                      placeholder="supplier.example"
+                      aria-label={w.domains.label}
+                      placeholder={w.domains.placeholder}
                       inputMode="url"
                       autoComplete="off"
-                      validate={(tag) =>
-                        DOMAIN.test(tag) ? undefined : 'Enter a domain, like supplier.example.'
-                      }
+                      validate={(tag) => (DOMAIN.test(tag) ? undefined : w.domains.invalid)}
                     />
                   )}
                 </f.FormField>
@@ -155,8 +161,8 @@ function ReorderingPane(): ReactElement {
           <form.Footer
             floating
             actions={[
-              { label: 'Discard', onClick: () => form.reset() },
-              { label: 'Save changes', primary: true },
+              { label: words.discard, onClick: () => form.reset() },
+              { label: words.save, primary: true },
             ]}
           />
         </div>
@@ -165,7 +171,8 @@ function ReorderingPane(): ReactElement {
   )
 }
 
-function NotificationsPane(): ReactElement {
+function NotificationsPane({ words }: { words: SettingsPageWords }): ReactElement {
+  const w = words.notifications
   const form = useAppForm({
     defaultValues: {
       matrix: {
@@ -189,17 +196,17 @@ function NotificationsPane(): ReactElement {
             {(f) => (
               <f.FormField
                 id="row-matrix"
-                label="Events and channels"
-                description="Per event, the channels that reach the buyer who owns the part."
+                label={w.matrix.label}
+                description={w.matrix.description}
                 layout="stack"
               >
                 {(bind) => (
                   <CheckboxMatrix
                     {...bind}
-                    aria-label="Events and channels"
-                    rows={EVENTS}
-                    columns={CHANNELS}
-                    rowsLabel="Event"
+                    aria-label={w.matrix.label}
+                    rows={EVENTS.map((id) => ({ id, ...w.events[id] }))}
+                    columns={CHANNELS.map((id) => ({ id, label: w.channels[id] }))}
+                    rowsLabel={w.matrix.rowsLabel}
                     columnToggles
                     cellState={(row, column) =>
                       row.id === 'out' && column.id === 'app' ? 'locked' : undefined
@@ -212,8 +219,8 @@ function NotificationsPane(): ReactElement {
           <form.Footer
             floating
             actions={[
-              { label: 'Discard', onClick: () => form.reset() },
-              { label: 'Save changes', primary: true },
+              { label: words.discard, onClick: () => form.reset() },
+              { label: words.save, primary: true },
             ]}
           />
         </div>
@@ -223,7 +230,13 @@ function NotificationsPane(): ReactElement {
 }
 
 /** The pane's rows are the switcher's own: theme, accent, density and layout, applied at once. */
-function AppearancePane({ accents }: { accents: readonly AccentName[] }): ReactElement {
+function AppearancePane({
+  accents,
+  words,
+}: {
+  accents: readonly AccentName[]
+  words: SettingsPageWords
+}): ReactElement {
   const { scheme, accent, density, frame } = useAppearance()
   // Picking a frame stores it, the shell's own `panel` too; only `flush` differs from this app's.
   const changed =
@@ -231,9 +244,9 @@ function AppearancePane({ accents }: { accents: readonly AccentName[] }): ReactE
   return (
     <div data-shot="appearance" className="flex flex-col gap-10">
       <FormSection
-        title="Display"
-        description="Kept in this browser, separate from the account."
-        badge={changed && <Badge>Customized</Badge>}
+        title={words.appearance.display}
+        description={words.appearance.description}
+        badge={changed && <Badge>{words.appearance.customized}</Badge>}
       >
         <AppearanceSwitcher accents={accents} />
       </FormSection>
@@ -241,30 +254,38 @@ function AppearancePane({ accents }: { accents: readonly AccentName[] }): ReactE
   )
 }
 
-function WorkspacePane(): ReactElement {
+function WorkspacePane({ words }: { words: SettingsPageWords }): ReactElement {
+  const w = words.workspace
   return (
     <div data-shot="workspace" className="flex flex-col gap-10">
-      <FormSection title="Exports" description="What leaves the inventory.">
+      <FormSection title={w.exports.title} description={w.exports.description}>
         <FormActionRow
           id="row-export"
-          label="Export stock list"
-          description="Every part with its stock, value and supplier, as a CSV."
-          action={<Button>Export</Button>}
+          label={w.exportStock.label}
+          description={w.exportStock.description}
+          action={<Button>{w.exportStock.action}</Button>}
         />
       </FormSection>
-      <FormSection title="Danger zone" description="None of this can be undone.">
+      <FormSection title={w.danger.title} description={w.danger.description}>
         <FormConfirmRow
           id="row-delete"
-          label="Delete inventory"
-          description="Removes every part, supplier, order and note."
-          confirmText="central-stores"
-          actionLabel="Delete inventory"
+          label={w.deleteInventory.label}
+          description={w.deleteInventory.description}
+          confirmText={CONFIRM_DELETE}
+          actionLabel={w.deleteInventory.action}
           onConfirm={() => later(600)}
         />
       </FormSection>
     </div>
   )
 }
+
+const SECTION_LABELS = (words: SettingsPageWords): Record<SectionId, string> => ({
+  reordering: words.panes.reordering.title,
+  notifications: words.panes.notifications.title,
+  appearance: words.panes.appearance.title,
+  workspace: words.panes.workspace.title,
+})
 
 /** The page's one URL field: the pane it shows. The route wires it. */
 export const settingsControls = defineControls({
@@ -273,26 +294,25 @@ export const settingsControls = defineControls({
   fields: {
     section: field
       .enum(SECTIONS, 'reordering', { history: 'push' })
-      .labels(Object.fromEntries(SECTIONS.map((id) => [id, COPY[id].title]))),
+      .labels(SECTION_LABELS(SETTINGS_PAGE_WORDS)),
   },
 })
-const section = settingsControls.field.section
 
-const GROUPS = [
+const groupsOf = (words: SettingsPageWords) => [
   {
     id: 'inventory',
-    label: 'Inventory',
+    label: words.groups.inventory,
     items: [
-      { id: 'reordering', label: 'Reordering', icon: Boxes },
-      { id: 'notifications', label: 'Notifications', icon: Bell },
+      { id: 'reordering', label: words.panes.reordering.title, icon: Boxes },
+      { id: 'notifications', label: words.panes.notifications.title, icon: Bell },
     ],
   },
   {
     id: 'account',
-    label: 'Account',
+    label: words.groups.account,
     items: [
-      { id: 'appearance', label: 'Appearance', icon: Palette },
-      { id: 'workspace', label: 'Workspace', icon: Building2 },
+      { id: 'appearance', label: words.panes.appearance.title, icon: Palette },
+      { id: 'workspace', label: words.panes.workspace.title, icon: Building2 },
     ],
   },
 ]
@@ -301,18 +321,20 @@ function SettingsPane({
   id,
   hash,
   accents,
+  words,
 }: {
   id: SectionId
   hash: string
   accents: readonly AccentName[]
+  words: SettingsPageWords
 }): ReactElement {
-  const { title, body } = COPY[id]
+  const { title, body } = words.panes[id]
   return (
     <SettingsLayout title={title} description={body} {...(hash !== '' && { row: hash })}>
-      {id === 'reordering' && <ReorderingPane />}
-      {id === 'notifications' && <NotificationsPane />}
-      {id === 'appearance' && <AppearancePane accents={accents} />}
-      {id === 'workspace' && <WorkspacePane />}
+      {id === 'reordering' && <ReorderingPane words={words} />}
+      {id === 'notifications' && <NotificationsPane words={words} />}
+      {id === 'appearance' && <AppearancePane accents={accents} words={words} />}
+      {id === 'workspace' && <WorkspacePane words={words} />}
     </SettingsLayout>
   )
 }
@@ -322,21 +344,28 @@ export type SettingsPageProps = {
   hash: string
   /** The accents the app ships (`tokens:css --accents`), its base first; fewer than two hide the accent row. */
   accents?: readonly AccentName[]
+  /** The words the page writes; the English default when none is passed. */
+  words?: SettingsPageWords
 }
 
 /** The reference settings page: an inner nav of panes, each a column of bordered sections of rows. */
-export function SettingsPage({ hash, accents = [] }: SettingsPageProps): ReactElement {
-  const [current] = useControl(section)
-  const selected = section.useIsSet()
+export function SettingsPage({
+  hash,
+  accents = [],
+  words = SETTINGS_PAGE_WORDS,
+}: SettingsPageProps): ReactElement {
+  const sectionField = settingsControls.field.section
+  const [current] = useControl(sectionField)
+  const selected = sectionField.useIsSet()
   return (
     <Page area="ref-settings">
-      <PageBar title="Inventory settings" />
+      <PageBar title={words.title} />
       <SplitPage
         selected={selected}
-        onBack={section.clear}
-        backLabel="Inventory settings"
-        list={() => <InnerNav label="Inventory settings" state={section} groups={GROUPS} />}
-        detail={() => <SettingsPane id={current} hash={hash} accents={accents} />}
+        onBack={sectionField.clear}
+        backLabel={words.title}
+        list={() => <InnerNav label={words.title} state={sectionField} groups={groupsOf(words)} />}
+        detail={() => <SettingsPane id={current} hash={hash} accents={accents} words={words} />}
       />
     </Page>
   )
