@@ -465,6 +465,8 @@ export const de: BasaltMessages = {
     `${name}: Min. ${lo}, Max. ${hi}, zuletzt ${last}`,
   'charts.seriesNoData': (_f, name) => `${name}: keine Daten`,
   'charts.xHeader': 'x',
+  'charts.reduced': (f, points) =>
+    `${f.number(points)} Punkte, gezeichnet als Höchst- und Tiefstwert je Pixel`,
 
   // ai
   'ai.toolRunning': 'Läuft',
