@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import type { Action } from '../../core/action'
 import { cn } from '../../core/cn'
+import { AppLink } from '../../core/link'
 import { FigureRow } from '../../core/frame-figure'
 import { FrameHeadBand } from '../../core/frame-head'
 import { factsIn, FrameFooterRow, FrameStripRow, FrameTabsRow } from '../../core/frame-regions'
@@ -42,6 +43,10 @@ export const BOX = {
 /** The card's `--basalt-card-edge` from the regular class up: 1rem at the default root size. */
 const CARD_EDGE_PX = 16
 const halfWidth = (floor: number): number => Math.min(420, Math.max(floor, INITIAL_WIDTH / 2))
+/** The gap between the figure column and the chart box of a side card, px (`gap-x-4`). */
+const SIDE_GAP_PX = 16
+/** The chart box's share of a side card's row: the figure takes 2 parts, the chart 3. */
+const SIDE_CHART_SHARE = 3 / 5
 
 /**
  * The box of a card {@link INITIAL_WIDTH} wide, the frame its chart's server picture is drawn for:
@@ -239,6 +244,10 @@ function ChartExpand({
  * (five panes take 816 px at any width), so a page never wraps the card in a floor of its own. One cursor group, one `y.gutter` and `x.ticks: []` on every pane
  * but the bottom stay the page's (the two-pane recipe).
  *
+ * `layout: 'side'` puts the figure left of the chart from the card's `regular` class up (two parts to
+ * three, the figure column its own container, so its readout takes its own line); narrower it stacks.
+ * `href` makes the card a link: one stretched target under the plot, the legend, the tabs and the head.
+ *
  * `bleed` runs the plot to the card's edges: the chart box leaves the inset's side padding and the inset
  * drops its gutter and rounded sides to stay one surface under it; the figure, the legend and the footer keep the card's edge.
  *
@@ -277,7 +286,10 @@ export function ChartCard(props: ChartCardProps): ReactElement {
     legendAt = 'head',
     expand = false,
     csv,
+    layout = 'stack',
+    href,
   } = props
+  const side = layout === 'side'
   const t = useMessages(chartsMessages, common)
   const chart =
     panes === undefined
@@ -336,6 +348,63 @@ export function ChartCard(props: ChartCardProps): ReactElement {
         }
   const menuWith: readonly Action[] | undefined =
     csvEntry === undefined ? menu : [...(menu ?? []), csvEntry]
+  const figureBlock = (
+    <>
+      {shownFigure !== undefined && (
+        <FigureRow
+          figure={shownFigure}
+          loading={effective.tag === 'loading'}
+          failed={effective.tag === 'error'}
+          blank={effective.tag === 'error' || effective.tag === 'empty'}
+        />
+      )}
+      {legendAt === 'head' && legendRow !== null && (
+        <div
+          data-slot="chart-legend"
+          className={cn(
+            'shrink-0',
+            shownFigure !== undefined && 'mt-2',
+            href !== undefined && 'relative z-2',
+          )}
+        >
+          {legendRow}
+        </div>
+      )}
+    </>
+  )
+  const lead = shownFigure !== undefined || (legendAt === 'head' && legendRow !== null)
+  const boxBlock = (
+    <ServerFrameContext
+      value={
+        side
+          ? {
+              ...SERVER_FRAME[height],
+              width: Math.round(
+                (INITIAL_WIDTH - 2 * CARD_EDGE_PX - SIDE_GAP_PX) * SIDE_CHART_SHARE,
+              ),
+            }
+          : bleed
+            ? { ...SERVER_FRAME[height], width: INITIAL_WIDTH }
+            : SERVER_FRAME[height]
+      }
+    >
+      <PhaseBox
+        title={props.title}
+        resolved={effective}
+        chart={chart}
+        className={cn(
+          lead && (side ? 'mt-2 @regular:mt-0' : 'mt-2'),
+          BOX[height],
+          bleed &&
+            !side &&
+            '-mx-(--basalt-card-edge) [--basalt-chart-legend-inset:var(--basalt-card-edge)]',
+          // Over a linked card the plot keeps its own pointer: hover, focus and the tooltip.
+          href !== undefined && 'z-2',
+        )}
+        minHeight={panes === undefined ? undefined : `${panesFloorPx(panes.length) / 16}rem`}
+      />
+    </ServerFrameContext>
+  )
   return (
     <ChartCardContext value={true}>
       <CardHiddenContext value={hidden}>
@@ -349,10 +418,19 @@ export function ChartCard(props: ChartCardProps): ReactElement {
             data-slot="card"
             data-surface="card"
             data-phase={effective.tag}
-            className={cn(SURFACE, 'relative h-full')}
+            className={cn(SURFACE, 'relative isolate h-full')}
           >
+            {href !== undefined && props.title !== undefined && (
+              <AppLink
+                data-slot="chart-target"
+                href={href}
+                aria-label={props.title}
+                className="absolute inset-0 z-1 rounded-card border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2"
+              />
+            )}
             <FrameHeadBand
               slot="chart"
+              raised={href !== undefined}
               title={props.title}
               subtitle={props.subtitle}
               icon={props.icon}
@@ -392,47 +470,32 @@ export function ChartCard(props: ChartCardProps): ReactElement {
               )}
             >
               {tabs !== undefined && (
-                <div className="-mx-(--basalt-card-region-x) -mt-3 mb-3 border-b border-border">
+                <div
+                  className={cn(
+                    '-mx-(--basalt-card-region-x) -mt-3 mb-3 border-b border-border',
+                    href !== undefined && 'relative z-2',
+                  )}
+                >
                   <FrameTabsRow tabs={tabs} phase={regionPhase} />
                 </div>
               )}
-              {shownFigure !== undefined && (
-                <FigureRow
-                  figure={shownFigure}
-                  loading={effective.tag === 'loading'}
-                  failed={effective.tag === 'error'}
-                  blank={effective.tag === 'error' || effective.tag === 'empty'}
-                />
-              )}
-              {legendAt === 'head' && legendRow !== null && (
+              {side ? (
                 <div
-                  data-slot="chart-legend"
-                  className={cn('shrink-0', shownFigure !== undefined && 'mt-2')}
+                  data-slot="chart-side"
+                  className="flex min-h-0 grow flex-col @regular:grid @regular:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @regular:gap-x-4"
                 >
-                  {legendRow}
+                  {/* The figure column is its own container: its readout takes the line under the value, as in a narrow card. */}
+                  <div data-slot="chart-side-figure" className="@container flex min-w-0 flex-col">
+                    {figureBlock}
+                  </div>
+                  {boxBlock}
                 </div>
+              ) : (
+                <>
+                  {figureBlock}
+                  {boxBlock}
+                </>
               )}
-              <ServerFrameContext
-                value={
-                  bleed ? { ...SERVER_FRAME[height], width: INITIAL_WIDTH } : SERVER_FRAME[height]
-                }
-              >
-                <PhaseBox
-                  title={props.title}
-                  resolved={effective}
-                  chart={chart}
-                  className={cn(
-                    (shownFigure !== undefined || (legendAt === 'head' && legendRow !== null)) &&
-                      'mt-2',
-                    BOX[height],
-                    bleed &&
-                      '-mx-(--basalt-card-edge) [--basalt-chart-legend-inset:var(--basalt-card-edge)]',
-                  )}
-                  minHeight={
-                    panes === undefined ? undefined : `${panesFloorPx(panes.length) / 16}rem`
-                  }
-                />
-              </ServerFrameContext>
               {strip !== undefined && (
                 <div className="-mx-(--basalt-card-region-x) mt-3 -mb-3 border-t border-border">
                   <FrameStripRow stats={strip} phase={regionPhase} />
