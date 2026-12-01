@@ -18,18 +18,19 @@ const ENGLISH: Shown = {}
 
 export function LocalizedProvider(props: BasaltProviderProps): ReactElement | null {
   const locale = useLocale()
-  const [startedEnglish] = useState(locale === 'en-GB')
-  const [loaded, setLoaded] = useState<Shown | null>(null)
+  const [held, setHeld] = useState<Shown | null>(locale === 'en-GB' ? ENGLISH : null)
+  // English needs no pack: it is held at once, so the next switch keeps showing it while it loads.
+  if (locale === 'en-GB' && held !== ENGLISH) setHeld(ENGLISH)
   useEffect(() => {
     let current = true
     void loadPack(locale)?.then((messages) => {
-      if (current) setLoaded({ locale, messages })
+      if (current) setHeld({ locale, messages })
     })
     return () => {
       current = false
     }
   }, [locale])
-  const shown = locale === 'en-GB' ? ENGLISH : (loaded ?? (startedEnglish ? ENGLISH : null))
+  const shown = locale === 'en-GB' ? ENGLISH : held
   if (shown === null) return null
   return <BasaltProvider {...props} {...PAGE_FORMAT} {...shown} />
 }
