@@ -26,3 +26,6 @@ seam frame-region src/routes/cards.tsx
 seam frame-region src/routes/cards.tsx
 seam frame-region src/routes/kit/marks.tsx
 seam shell-custom src/routes/__root.tsx
+seam tree-row src/routes/kit/tree-record.tsx
+seam tree-row src/routes/kit/tree-record.tsx
+seam tree-row src/routes/kit/tree.tsx
