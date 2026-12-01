@@ -31,7 +31,7 @@ Before deleting or renaming a route, look up who names it, since each of these f
   the page-top bands (`tests/layout/page-top.layout.test.ts`), both in `packages/basalt-ui`;
 - a public symbol's named consumer in `packages/basalt-ui/scripts/consumers.json`;
 - the route budgets, `src/budget.test.ts` and `packages/basalt-ui/scripts/check-budgets/areas/playground.ts`,
-  which leave out `routes/{cycle,kit,recipes,ref}`;
+  which leave out `routes/{cycle,kit,ref}`;
 - the browser tests that open a page by path (`packages/basalt-ui/tests/layout/*.layout.test.ts`) and `scripts/matrix-select.test.ts`.
 
 Stylesheets and the graph `basalt()` reads come from `packages/basalt-ui/dist`: run `bun run build`
