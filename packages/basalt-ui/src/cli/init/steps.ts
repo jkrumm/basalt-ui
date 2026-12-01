@@ -19,6 +19,7 @@ import {
   readShippedPreset,
   STYLELINT_PRESET_FILE,
 } from '../presets'
+import { lintSettingsUnits } from '../lint-settings'
 import { addCommand, packageManager } from '../package-manager'
 import { BUILD_PEERS, RUNTIME_PEERS, satisfiesRange } from '../peers'
 import { INVOKERS, LINT_INVOCATION } from '../doctor/wiring'
@@ -521,9 +522,23 @@ function oxlintExtends(ctx: Ctx): void {
   say(`.oxlintrc.json: ${said.join(' and ')}`)
 }
 
+/** The preset's rule settings go into the app's own config: `extends` does not carry them. */
+function oxlintSettings(ctx: Ctx): void {
+  const read = readManifest(ctx.root)
+  if (read === null || 'error' in read) return
+  const { units, problems } = lintSettingsUnits(ctx.root, read.manifest)
+  ctx.todo.push(...problems)
+  for (const unit of units) {
+    writeText(ctx.root, unit.path, unit.content)
+    say(`${unit.path}: the preset's rule settings (oxlint drops them through extends)`)
+  }
+}
+
 export function wireFormatterAndLint(ctx: Ctx): void {
   ignoreFile(ctx)
-  if (ctx.args.profile !== 'tokens') oxlintExtends(ctx)
+  if (ctx.args.profile === 'tokens') return
+  oxlintExtends(ctx)
+  oxlintSettings(ctx)
 }
 
 /**

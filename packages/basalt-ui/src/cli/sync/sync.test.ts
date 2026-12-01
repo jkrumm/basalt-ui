@@ -21,6 +21,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { ruleSettings } from '../../lint/preset'
+import { SLOTS } from '../../ui/slots'
 import { parseManifest, readManifest, serializeManifest, writeManifest } from '../manifest'
 import type { Manifest } from '../manifest'
 import { SESSION_NOTE } from '../agent-note'
@@ -504,6 +506,38 @@ describe('the preset seam', () => {
     const dir = consumer('single-root')
     run(dir)
     expect(existsSync(join(dir, '.oxlintrc.basalt.json'))).toBe(false)
+  })
+})
+
+describe('the lint settings oxlint drops through extends', () => {
+  const config = '{ "extends": ["./.oxlintrc.basalt.json"] }\n'
+
+  it('writes them into the app config, leaves it out of the ledger and then checks clean', () => {
+    const dir = consumer('single-root')
+    write(dir, '.oxlintrc.json', config)
+    run(dir)
+    expect(JSON.parse(read(dir, '.oxlintrc.json'))).toEqual({
+      extends: ['./.oxlintrc.basalt.json'],
+      settings: ruleSettings(SLOTS),
+    })
+    expect(Object.keys(manifestOf(dir).managed)).not.toContain('.oxlintrc.json')
+    expect(read(dir, '.oxlintrc.json')).toContain('"extends": ["./.oxlintrc.basalt.json"],')
+    expect(Bun.spawnSync([OXFMT, '--check', '.oxlintrc.json'], { cwd: dir }).exitCode).toBe(0)
+    expect(run(dir, { check: true }).code).toBe(0)
+
+    write(dir, '.oxlintrc.json', config)
+    const check = run(dir, { check: true })
+    expect(check.code).toBe(1)
+    expect(check.log).toContain('.oxlintrc.json: out of date')
+  })
+
+  it('never rewrites a commented config and names what to copy', () => {
+    const dir = consumer('single-root')
+    write(dir, '.oxlintrc.json', `// ours\n${config}`)
+    const out = run(dir)
+    expect(out.code).toBe(1)
+    expect(out.log).toContain('copy `settings.shadcn` and `settings.jsx-a11y`')
+    expect(read(dir, '.oxlintrc.json')).toBe(`// ours\n${config}`)
   })
 })
 

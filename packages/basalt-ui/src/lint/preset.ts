@@ -345,8 +345,41 @@ export const pascal = (slot: string): string =>
     .join('')
 
 /**
+ * Parts that are controls of their own: Base UI gives each its role and its keys, which differ
+ * from a native `button` or `input` (a combobox, a menu item, a tab). Each maps to its own name, so
+ * jsx-a11y reads neither a static box under its click handler nor a native element's ARIA rules.
+ */
+const OWN_ROLE_SLOTS: ReadonlySet<string> = new Set([
+  'accordion-trigger',
+  'alert-dialog-trigger',
+  'autocomplete-item',
+  'checkbox',
+  'collapsible-trigger',
+  'combobox-item',
+  'dialog-close',
+  'dialog-trigger',
+  'menu-checkbox-item',
+  'menu-item',
+  'menu-radio-item',
+  'menu-trigger',
+  'popover-trigger',
+  'radio',
+  'segmented-item',
+  'select-item',
+  'select-trigger',
+  'sheet-close',
+  'sheet-trigger',
+  'switch',
+  'tabs-trigger',
+  'toast-close',
+  'toolbar-button',
+])
+
+/**
  * The native element a part renders as, for the slots that render one jsx-a11y reads differently
  * from a `div`. Every other part maps to `div`, which keeps the interaction rules on a wrapper.
+ * `field-label` stays a `div`: its `Field` associates it with the control, which
+ * `label-has-associated-control` cannot read.
  */
 const NATIVE_ELEMENT: Readonly<Record<string, string>> = {
   button: 'button',
@@ -357,7 +390,6 @@ const NATIVE_ELEMENT: Readonly<Record<string, string>> = {
   textarea: 'textarea',
   'native-select': 'select',
   'number-field': 'input',
-  'field-label': 'label',
   form: 'form',
   fieldset: 'fieldset',
   'fieldset-legend': 'legend',
@@ -377,9 +409,23 @@ export function a11yComponents(
 ): Record<string, string> {
   const slots = Object.values(uiSlots).flat()
   return Object.fromEntries(
-    slots.toSorted().map((slot) => [pascal(slot), NATIVE_ELEMENT[slot] ?? 'div']),
+    slots
+      .toSorted()
+      .map((slot) => [
+        pascal(slot),
+        OWN_ROLE_SLOTS.has(slot) ? pascal(slot) : (NATIVE_ELEMENT[slot] ?? 'div'),
+      ]),
   )
 }
+
+/**
+ * The settings the preset's rules read. oxlint drops a config's `settings` through `extends`, so
+ * the app's own config carries them too (`cli/lint-settings.ts`).
+ */
+export const ruleSettings = (uiSlots: Readonly<Record<string, readonly string[]>>) => ({
+  shadcn: { themeImports: ['^basalt-ui/'] },
+  'jsx-a11y': { components: a11yComponents(uiSlots) },
+})
 
 // ── rules per profile ────────────────────────────────────────────────────────────────────────────
 
@@ -555,6 +601,12 @@ function ejectedZones(ejected: readonly string[], inputs: PresetInputs): Overrid
 // ── the preset ───────────────────────────────────────────────────────────────────────────────────
 
 /**
+ * `control-has-associated-label` reads the empty element of a `render={<Button />}` and an empty
+ * `TableCell` as a control with no name; eslint-plugin-jsx-a11y's recommended set leaves it off.
+ */
+const A11Y_OFF: Rules = { 'jsx-a11y/control-has-associated-label': 'off' }
+
+/**
  * TanStack file routes keep their component unexported (an exported one is not code-split) beside
  * `export const Route`; `react/only-export-components` warns on that, so it is off under `routes/`.
  */
@@ -598,11 +650,10 @@ export function buildPreset(inputs: PresetInputs): PresetConfig | undefined {
     plugins: ['react', 'typescript', 'jsx-a11y'],
     jsPlugins: [...JS_PLUGINS],
     settings: {
-      shadcn: { themeImports: ['^basalt-ui/'] },
-      'jsx-a11y': { components: a11yComponents(inputs.uiSlots) },
+      ...ruleSettings(inputs.uiSlots),
       basalt: { pins: { oxlint: inputs.pins.oxlint, '@shadcn/lint': inputs.pins.shadcnLint } },
     },
-    rules: rulesFor(inputs.profile, inputs),
+    rules: { ...rulesFor(inputs.profile, inputs), ...A11Y_OFF },
     overrides,
   }
 }

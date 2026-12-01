@@ -192,7 +192,6 @@ function gap(kind: 'div' | 'tr', key: string, height: number, columns: number): 
   if (kind === 'tr') {
     return (
       <tr key={key} aria-hidden="true" style={style}>
-        {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- an aria-hidden spacer cell has no content */}
         <td colSpan={columns} className="p-0" />
       </tr>
     )

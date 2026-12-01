@@ -5,9 +5,8 @@
 import { existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-import { a11yComponents } from '../../lint/preset'
 import { PRESET_FILE } from '../../lint/weakened'
-import { SLOTS } from '../../ui/slots'
+import { lintSettingsUnits } from '../lint-settings'
 import { renderStylelintPreset } from '../presets'
 import { readFrameworkVersion, resolveAppDir } from '../index'
 import { scanBlock } from '../sync/block'
@@ -71,18 +70,17 @@ const check4 = (name: string): Check => ({
         if (!Array.isArray(plugins) || !plugins.includes('basalt-ui/lint')) {
           findings.push(`${OXLINT_PRESET}: jsPlugins does not load basalt-ui/lint`)
         }
-        const settings = oxlint['settings'] as Record<string, Record<string, unknown>> | undefined
-        const map = settings?.['jsx-a11y']?.['components']
-        const mapped = new Set(typeof map === 'object' && map !== null ? Object.keys(map) : [])
-        const missing = Object.keys(a11yComponents(SLOTS)).filter((part) => !mapped.has(part))
-        if (missing.length > 0) {
-          findings.push(
-            `${OXLINT_PRESET}: settings.jsx-a11y.components misses ${missing.length} ui/* ` +
-              `export(s) (${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ', ...' : ''}); ` +
-              'run `basalt-ui sync`',
-          )
-        }
       }
+      // The settings a rule reads are the loaded config's own: the preset's are dropped by `extends`.
+      const lintSettings = lintSettingsUnits(ctx.root, manifest)
+      findings.push(
+        ...lintSettings.problems,
+        ...lintSettings.units.map(
+          (unit) =>
+            `${unit.path}: lacks the preset's rule settings, which oxlint drops through \`extends\`; ` +
+            'run `basalt-ui sync`',
+        ),
+      )
     }
     return verdictOf(findings, 'managed files, stylelint and oxlint presets are current')
   },
