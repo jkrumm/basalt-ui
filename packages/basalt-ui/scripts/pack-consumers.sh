@@ -76,6 +76,8 @@ cat >package.json <<'JSON'
 JSON
 # create-vite 9.4's react-ts files, verbatim (tests/fixtures/stock): the stock form init recognises.
 cp -R "$STOCK/." .
+# create-vite's ignore file, which the fixture leaves out: without it the app's bare `oxlint` walks node_modules.
+printf 'node_modules\ndist\ndist-render\n' >.gitignore
 cat >tsconfig.json <<'JSON'
 { "files": [], "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }] }
 JSON
