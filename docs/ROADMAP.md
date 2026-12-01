@@ -18,11 +18,12 @@ defect or a second name is what moves an ask into the plan.
 
 ## Tables
 
-| Part                                                     | Builds on                                                                           | Asked by |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
-| Spreadsheet editing: range selection, fill handle, paste | A cell selection model on the table engine                                          | —        |
-| A filter rule builder with and/or groups                 | A filter model stored in a saved view. One URL field per control cannot hold a tree | —        |
-| Row drag in the table layout                             | The board layout's drag                                                             | —        |
+| Part                                                     | Builds on                                                                                                                                                                                                                                       | Asked by |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Spreadsheet editing: range selection, fill handle, paste | A cell selection model on the table engine                                                                                                                                                                                                      | —        |
+| A filter rule builder with and/or groups                 | A filter model stored in a saved view. One URL field per control cannot hold a tree                                                                                                                                                             | —        |
+| Row drag in the table layout                             | The board layout's drag                                                                                                                                                                                                                         | —        |
+| Tile counts that follow the table's header filters       | A tile row that is one column's header filter, so its counts leave that column out. `frameTiles` counts what the page passes as `facets`, over rows its own filters keep; the table's counts (every filter but the column's own) stay inside it | —        |
 
 ## Planning surfaces
 
@@ -38,13 +39,14 @@ Of the sixteen component categories the ReUI benchmark found without a basalt pa
 (`basalt-ui/ui/tree`); gantt is listed above and the rest are here. The fallback an agent takes for each ships in the
 package, `agent/skills/basalt-design/references/gaps.md`: an item added or shipped here changes that file too.
 
-| Part                                                                                                                            | Until then                                                                             | Asked by |
-| ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------- |
-| Cascader                                                                                                                        | Two dependent selects                                                                  | —        |
-| Time picker                                                                                                                     | `Input type="time"`, `NumberField` for a duration                                      | —        |
-| Rating                                                                                                                          | A radio group                                                                          | —        |
-| Colour picker                                                                                                                   | `SwatchPicker`; a free colour is a non-goal                                            | —        |
-| Phone input, emoji picker, signature pad, carousel, menubar, navigation menu, icon stack, file-type icons, aspect ratio, marker | Composition from shipped parts, or an app-local part through `basalt-ui eject --adopt` | —        |
+| Part                                                                                                                            | Until then                                                                                                                                                                                                                        | Asked by |
+| ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Cascader                                                                                                                        | Two dependent selects                                                                                                                                                                                                             | —        |
+| Time picker                                                                                                                     | `Input type="time"`, `NumberField` for a duration                                                                                                                                                                                 | —        |
+| Rating                                                                                                                          | A radio group                                                                                                                                                                                                                     | —        |
+| Colour picker                                                                                                                   | `SwatchPicker`; a free colour is a non-goal                                                                                                                                                                                       | —        |
+| A card head popover that groups controls (guardrail levels, an alert level)                                                     | The fields in the `DataPanel` toolbar, which takes any number; a number as `slider`. Not built: a head is data with a cap of two, so a popover is a new head entry with its own phone form, and only two rebuilt references asked | —        |
+| Phone input, emoji picker, signature pad, carousel, menubar, navigation menu, icon stack, file-type icons, aspect ratio, marker | Composition from shipped parts, or an app-local part through `basalt-ui eject --adopt`                                                                                                                                            | —        |
 
 ## Blocks
 
