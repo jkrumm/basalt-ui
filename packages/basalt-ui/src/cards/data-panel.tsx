@@ -466,7 +466,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
                       {(box) => (
                         <div
                           data-slot="data-panel-rows"
-                          className="h-full overflow-clip [&_[data-slot=table-pager]]:px-1 [&[data-fill]_[data-slot=table-root]]:h-full [&[data-fill]_[data-slot=table-scroller]]:h-full [&[data-fill]_table]:h-full"
+                          className="h-full overflow-clip [&_[data-slot=table-pager]]:px-1 [&_[data-slot=table-toolbar]]:px-1 [&_[data-slot=table-toolbar]]:pt-1 [&[data-fill]_[data-slot=table-root]]:h-full [&[data-fill]_[data-slot=table-scroller]]:h-full [&[data-fill]_table]:h-full"
                           style={fit === undefined || fills ? undefined : { height: fit }}
                         >
                           {body(box)}
