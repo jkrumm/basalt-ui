@@ -64,6 +64,27 @@ describe.each(PACKS)('the %s pack', (file, locale, pack) => {
     }
   })
 
+  test('formats every number the English formats', () => {
+    const grouped = f.number(12_345)
+    const print = (message: unknown): string =>
+      typeof message === 'function'
+        ? (message as (...a: unknown[]) => string)(f, 12_345, 12_345, 12_345, 12_345, 12_345)
+        : ''
+    const raw = Object.keys(en).filter((name) => {
+      const key = name as keyof BasaltMessages
+      let english = ''
+      try {
+        english = print(en[key])
+      } catch {
+        return false // a message whose arguments are no numbers
+      }
+      // A name argument prints raw in both; a count the English groups must be grouped here too.
+      const unformatted = (text: string): number => text.split('12345').length - 1
+      return english.includes(grouped) && unformatted(print(pack[key])) > unformatted(english)
+    })
+    expect(raw).toEqual([])
+  })
+
   test('imports types only', () => {
     const source = readFileSync(join(import.meta.dirname, `${file}.ts`), 'utf8')
     const imports = source.match(/^import .*$/gm) ?? []

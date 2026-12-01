@@ -66,6 +66,7 @@ const took = (f: Format, seconds: number | undefined): string =>
  *
  * @useWhen the app's reader reads Simplified Chinese
  * @neverWhen the string is the app's own: a pack holds the parts' built-in strings only
+ * @instead BasaltProvider
  *
  * @example
  * <BasaltProvider locale="zh-Hans" messages={zhHans}>
@@ -234,7 +235,7 @@ export const zhHans: BasaltMessages = {
   'filters.off': '关',
   'filters.filter': '筛选',
   'filters.showing': (f, shown, total) => `显示 ${f.number(shown)} 项，共 ${f.number(total)} 项`,
-  'filters.moreFilters': (_f, n) => `另外 ${n} 个筛选条件`,
+  'filters.moreFilters': (f, n) => `另外 ${f.number(n)} 个筛选条件`,
 
   // table
   'table.selectRow': '选择行',
@@ -629,7 +630,7 @@ export const zhHans: BasaltMessages = {
   'shell.goTo': (_f, name) => `前往“${name}”`,
   'shell.goToIn': (_f, name, section) => `前往“${name}” · ${section}`,
   'shell.badgeNew': (_f, label) => `${label}，有新内容`,
-  'shell.badgeCount': (_f, label, count) => `${label}，${count}`,
+  'shell.badgeCount': (f, label, count) => `${label}，${f.number(count)}`,
 
   // content
   'content.diagram': '示意图',
