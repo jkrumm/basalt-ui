@@ -50,6 +50,7 @@ jobs:
   # file, route and part and why. The selectors read the repo's files and git history only, so there is no install.
   plan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
       jobs: ${{ steps.plan.outputs.jobs }}
@@ -84,6 +85,8 @@ jobs:
     needs: plan
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    # the slowest full-run job takes about 5 minutes; a hung runner otherwise holds the master queue for 360
+    timeout-minutes: 30
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
@@ -385,6 +388,7 @@ jobs:
     if: always()
     needs: [plan, parts]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       actions: read # the failed jobs and their logs, for the report of a red full run
