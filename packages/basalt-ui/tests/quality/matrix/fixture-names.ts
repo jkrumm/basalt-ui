@@ -36,30 +36,76 @@ export const FIXTURE_NAMES: readonly string[] = [
   ),
   // bookings, rooms and notes
   ...names(
-    `Northwind Traders | Acme Logistics | Globex GmbH | Initech | Umbrella Retail | Hooli Systems | Stark Components | Wayne Freight | Counterparty Holdings International Limited | Housing | Food | Travel | Software | Tax | Booking | Floor | Master bedroom | Guest bedroom | Nursery | Kitchen | Living room | Hall | Basement | Boiler room | Cellar`,
+    `Northwind Traders | Acme Logistics | Globex GmbH | Initech | Umbrella Retail | Hooli Systems | Stark Components | Wayne Freight | Counterparty Holdings International Limited`,
   ),
   ...names(
-    `Renewal call | Pricing review | Security questionnaire | Onboarding handover | Ada Lovelace | Alan Turing | Grace Hopper | Linus Torvalds | Founder | Engineer | Admiral | Maintainer | renewal | enterprise | priority | legal | pricing | security | onboarding | handover`,
+    `Renewal call | Pricing review | Security questionnaire | Onboarding handover | Ada Lovelace | Alan Turing | Grace Hopper | Linus Torvalds`,
   ),
   // deals
-  ...names(
-    `Wingtip | Proseware | Fabrikam | Litware | Northwind | Tailspin | Adatum | Contoso | renewal | expansion | pilot | new seats`,
-  ),
+  ...names(`Wingtip | Proseware | Fabrikam | Litware | Northwind | Tailspin | Adatum | Contoso`),
   // services, teams and deploys
   ...names(
-    `checkout | search-api | search | ledger | billing | auth | notifications | Payments | Search | Europe/Berlin | America/New_York | Ada | Lin | Sam | Mo | closed: search answered 503 after 2.8.1 | closed: billing webhooks retried for 40 minutes`,
+    `checkout | search-api | search | ledger | billing | auth | notifications | Europe/Berlin | America/New_York | Ada | Lin | Sam | Mo | closed: search answered 503 after 2.8.1 | closed: billing webhooks retried for 40 minutes`,
   ),
   // models, calendar events, jobs and campaigns
   ...names(
-    `Atlas Large | Atlas Fast | Nova Code | Lumen Embed | Lumen Lite | API cleanup | Plan the release | Design review | 1:1 with Anna | Customer call | Lunch | Dentist | Sprint planning | All-hands | Inbox and reviews | Hiring sync | Retro prep | Architecture review | Roadmap workshop | Interview debrief | Vendor sync | Pairing session | Lunch and learn | Board prep | Wrap-up | Bank appointment | Migration deep work | Code review | Quarterly review | Team sync | Physio | Standup | Vendor demo | Candidate interview | Metrics review`,
+    `Atlas Large | Atlas Fast | Nova Code | Lumen Embed | Lumen Lite | API cleanup | Plan the release | Design review | 1:1 with Anna | Customer call | Sprint planning | All-hands | Inbox and reviews | Hiring sync | Retro prep | Architecture review | Roadmap workshop | Interview debrief | Vendor sync | Pairing session | Lunch and learn | Board prep | Wrap-up | Bank appointment | Migration deep work | Code review | Quarterly review | Team sync | Vendor demo | Candidate interview | Metrics review`,
   ),
   ...names(
     `Import settlement files | settlements:import | Drain webhook retries | retries:drain | Rebuild search index | reindex merchants | Expire stale holds | holds:expire | Rotate signing keys | keys:rotate | Glacier gloves price drop | Ember stove creators | Meadow hammock retargeting | Harbor duffel winback`,
   ),
 ]
 
+/**
+ * Ordinary words that are fixture records here (a category, a room, a tag, a channel). They count only
+ * when a text is that word and nothing else, so an untranslated label never hides behind them.
+ */
+export const FIXTURE_TEXTS: ReadonlySet<string> = new Set([
+  'Search',
+  'Payments',
+  'Software',
+  'Travel',
+  'Kitchen',
+  'Lunch',
+  'Floor',
+  'Booking',
+  'Tax',
+  'Housing',
+  'Food',
+  'Nursery',
+  'Hall',
+  'Basement',
+  'Cellar',
+  'Dentist',
+  'Physio',
+  'Standup',
+  'Founder',
+  'Engineer',
+  'Admiral',
+  'Maintainer',
+  'renewal',
+  'enterprise',
+  'priority',
+  'legal',
+  'pricing',
+  'security',
+  'onboarding',
+  'handover',
+  'expansion',
+  'pilot',
+  'new seats',
+  'Master bedroom',
+  'Guest bedroom',
+  'Living room',
+  'Boiler room',
+])
+
+/** Whole texts that are a fixture record with a number. */
+export const FIXTURE_TEXT_PATTERNS: readonly RegExp[] = [/^(Floor|Booking) \d+$/]
+
 /** Records no list names one by one: ids, web and mail addresses. */
 export const FIXTURE_PATTERNS: readonly RegExp[] = [
+  /\b(Wingtip|Proseware|Fabrikam|Litware|Northwind|Tailspin|Adatum|Contoso) (renewal|expansion|pilot|new seats)\b/g,
   /\bhttps?:\/\/\S+/g,
   /[\w.+-]+@[\w.-]+/g,
   /\b[\w-]+(\.[\w-]+)*\.example\b/g,

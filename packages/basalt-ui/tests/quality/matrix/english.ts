@@ -9,7 +9,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Page } from 'playwright-core'
-import { FIXTURE_NAMES, FIXTURE_PATTERNS } from './fixture-names'
+import {
+  FIXTURE_NAMES,
+  FIXTURE_PATTERNS,
+  FIXTURE_TEXTS,
+  FIXTURE_TEXT_PATTERNS,
+} from './fixture-names'
 import { PLAYGROUND } from './routes'
 
 /** The tour's stops by the matrix's route path, with the address a reader opens. */
@@ -92,6 +97,9 @@ export async function englishOnPage(page: Page, language: EnglishLanguage): Prom
     )
   const known = new Set(sources)
   return [...new Set(texts)].filter((text) => {
+    if (FIXTURE_TEXTS.has(text) || FIXTURE_TEXT_PATTERNS.some((pattern) => pattern.test(text))) {
+      return false
+    }
     const rest = without(text).trim()
     if (language === 'zh-Hans') return /\p{Script=Latin}{2,}/u.test(rest)
     return rest !== '' && (known.has(text) || ENGLISH_ONLY.test(rest))

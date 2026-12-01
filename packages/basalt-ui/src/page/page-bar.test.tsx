@@ -200,6 +200,26 @@ describe('PageBar without a shell', () => {
     expect(view.writes).toEqual(['b'])
   })
 
+  test('tabs.labels replaces a tab label as data and an absent entry keeps the option label', () => {
+    const view = memoryHandle<string>('view', 'a', {
+      kind: 'enum',
+      options: [
+        { value: 'a', label: 'Alpha' },
+        { value: 'b', label: 'Beta' },
+      ],
+    })
+    render(
+      <Page>
+        <PageBar tabs={{ state: view, label: 'Orders view', labels: { a: 'Alfa' } }} />
+      </Page>,
+    )
+    expect(screen.getByRole('tab', { name: 'Alfa' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.queryByRole('tab', { name: 'Alpha' })).toBeNull()
+    expect(screen.getByRole('tab', { name: 'Beta' })).toBeDefined()
+    fireEvent.click(screen.getByRole('tab', { name: 'Beta' }))
+    expect(view.writes).toEqual(['b'])
+  })
+
   test('the tab strip is the pill look on the one line of the row, scrolling instead of wrapping', () => {
     const view = memoryHandle<string>('view', 'a', {
       kind: 'enum',
