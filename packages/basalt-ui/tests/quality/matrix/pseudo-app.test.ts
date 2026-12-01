@@ -44,8 +44,9 @@ describe('pseudoSource', () => {
     expect(out).toContain('() => "[Ŕûñš~~]"')
   })
 
-  test('leaves the machine values in a list under a label key', () => {
-    const code = "export const search = { error: ['timeout'], period: ['7d'] }\n"
+  test('leaves the machine values under a label key, in any shape', () => {
+    const code =
+      "export const search = { error: failed ? 'timeout' : none, period: [given ?? '7d'], total: `${days}d` }\n"
     expect(run(code)).toBe(code)
   })
 

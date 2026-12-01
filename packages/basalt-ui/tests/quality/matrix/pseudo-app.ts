@@ -49,14 +49,17 @@ export function pseudoSource(code: string, path: string): string {
   }
   /** The strings an expression can print, through a condition, a fallback, a concatenation and a list. */
   const strings = (node: ts.Expression, key?: string): void => {
+    // Under a label key, a machine value stays as written (`search: { error: ['timeout'] }`), judged at
+    // the string or template piece, whatever shape holds it.
+    const isText = (text: string): boolean =>
+      LETTER.test(text) && (key === undefined || isLabelField(key, text))
+    const again = (part: ts.Expression): void => strings(part, key)
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
-      // Under a label key, a machine value stays as written (`search: { error: ['timeout'] }`).
-      if (key !== undefined && !isLabelField(key, node.text)) return
-      if (LETTER.test(node.text)) replace(node, JSON.stringify(pseudoText(node.text)))
+      if (isText(node.text)) replace(node, JSON.stringify(pseudoText(node.text)))
     } else if (ts.isTemplateExpression(node)) {
       const parts = [node.head, ...node.templateSpans.map((span) => span.literal)]
       for (const part of parts) {
-        if (!LETTER.test(part.text)) continue
+        if (!isText(part.text)) continue
         // The raw text between the delimiters keeps its escapes; only its letters change.
         const raw = part.getText(source)
         const open = raw.startsWith('}') || raw.startsWith('`') ? 1 : 0
@@ -67,10 +70,10 @@ export function pseudoSource(code: string, path: string): string {
         }
       }
     } else if (ts.isArrayLiteralExpression(node)) {
-      for (const element of node.elements) strings(element, key)
+      for (const element of node.elements) again(element)
     } else if (ts.isArrowFunction(node) && !ts.isBlock(node.body)) {
       // A lazy label's returned text.
-      strings(node.body)
+      again(node.body)
     } else if (
       ts.isCallExpression(node) &&
       ts.isIdentifier(node.expression) &&
@@ -78,16 +81,16 @@ export function pseudoSource(code: string, path: string): string {
       node.arguments.length === 1
     ) {
       // The playground's lazy label (`demo/i18n`): its argument is the English source text.
-      strings(node.arguments[0] as ts.Expression)
+      again(node.arguments[0] as ts.Expression)
     } else if (
       ts.isParenthesizedExpression(node) ||
       ts.isAsExpression(node) ||
       ts.isSatisfiesExpression(node)
     ) {
-      strings(node.expression)
+      again(node.expression)
     } else if (ts.isConditionalExpression(node)) {
-      strings(node.whenTrue)
-      strings(node.whenFalse)
+      again(node.whenTrue)
+      again(node.whenFalse)
     } else if (ts.isBinaryExpression(node)) {
       const op = node.operatorToken.kind
       if (
@@ -95,9 +98,9 @@ export function pseudoSource(code: string, path: string): string {
         op === ts.SyntaxKind.BarBarToken ||
         op === ts.SyntaxKind.QuestionQuestionToken
       ) {
-        strings(node.left)
-        strings(node.right)
-      } else if (op === ts.SyntaxKind.AmpersandAmpersandToken) strings(node.right)
+        again(node.left)
+        again(node.right)
+      } else if (op === ts.SyntaxKind.AmpersandAmpersandToken) again(node.right)
     }
   }
   const visit = (node: ts.Node): void => {

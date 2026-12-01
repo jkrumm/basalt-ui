@@ -171,33 +171,40 @@ const CATALOGUE_ELEMENTS: ReadonlySet<string> = new Set([
   'SelectOrdinal',
 ])
 
-/** The first node of `node`'s value that spells text, or undefined. */
-function literalText(node: Node | undefined): Node | undefined {
+/**
+ * The first node of `node`'s value that spells text, or undefined. Every shape ends at a string or a
+ * template piece, and `isText` judges it there: a key's machine value passes wherever it sits.
+ */
+function literalText(
+  node: Node | undefined,
+  isText: (text: string) => boolean = () => true,
+): Node | undefined {
   const at = unwrapped(node)
   if (!at) return undefined
+  const spells = (text: string): boolean => LETTER.test(text) && isText(text)
+  const find = (part: Node | undefined): Node | undefined => literalText(part, isText)
   switch (at.type) {
     case 'Literal': {
       const text = stringOf(at)
-      return text !== undefined && LETTER.test(text) ? at : undefined
+      return text !== undefined && spells(text) ? at : undefined
     }
     case 'TemplateLiteral':
       return (
-        (templateQuasis(at).some((quasi) => LETTER.test(quasi)) ? at : undefined) ??
-        children(at, 'expressions').map(literalText).find(Boolean)
+        (templateQuasis(at).some(spells) ? at : undefined) ??
+        children(at, 'expressions').map(find).find(Boolean)
       )
     case 'ConditionalExpression':
-      return literalText(child(at, 'consequent')) ?? literalText(child(at, 'alternate'))
+      return find(child(at, 'consequent')) ?? find(child(at, 'alternate'))
     case 'LogicalExpression':
       return (
-        (at['operator'] === '&&' ? undefined : literalText(child(at, 'left'))) ??
-        literalText(child(at, 'right'))
+        (at['operator'] === '&&' ? undefined : find(child(at, 'left'))) ?? find(child(at, 'right'))
       )
     case 'BinaryExpression':
       return at['operator'] === '+'
-        ? (literalText(child(at, 'left')) ?? literalText(child(at, 'right')))
+        ? (find(child(at, 'left')) ?? find(child(at, 'right')))
         : undefined
     case 'ArrayExpression':
-      return children(at, 'elements').map(literalText).find(Boolean)
+      return children(at, 'elements').map(find).find(Boolean)
     default:
       return undefined
   }
@@ -375,9 +382,7 @@ export const declaration: AstForm = {
         for (const element of children(at, 'elements')) label(key, element, depth + 1)
         return
       }
-      const scalar = stringOf(at)
-      if (scalar !== undefined && !isLabelField(key, scalar)) return
-      const found = literalText(at)
+      const found = literalText(at, (text) => isLabelField(key, text))
       if (found) return flag(found, key)
       if (at.type === 'Identifier') {
         follow(at, (init) => label(key, init, depth + 1))
