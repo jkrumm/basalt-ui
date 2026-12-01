@@ -19,7 +19,7 @@ an instant-apply preference; passing both, or no `label`, is a type error.
 FormField<T>(props: FormFieldProps<T>): ReactElement
   // either field or control
   field?: Omit<FieldLike<T>, "handleChange"> & { handleChange(next: NoInfer<T>): void; }  // A TanStack Form field, or any `FieldLike`: submit forms
-  control?: ControlSource<T>  // A store `ControlHandle` (instant-apply preferences, a dot while it is not the default) or any handle with `use()`, such as a synced state's `field(key)`: the row applies at once
+  control?: ControlSource<T>  // A store `ControlHandle` (instant-apply preferences, a dot while it is not the default) or any handle with `useValue()`, such as a synced state's `field(key)`: the row applies at once
   label: NonNullable<ReactNode>  // The visible name of the control
   description?: ReactNode  // Help text under the control, wired to it through `aria-describedby`
   required?: boolean  // Marks the control required: a `*` glyph for the eye and `required` on the control

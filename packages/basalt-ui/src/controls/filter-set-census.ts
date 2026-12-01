@@ -38,7 +38,7 @@ function hasCodec(handle: object): handle is CodecHandle {
 /**
  * Whether `value` is the handle's default. A router field handle reads its mounted routers in
  * `isDefault`, and none is mounted on the server or on the first client render, so it reports
- * default for `?range=30d`; the `value` that `handle.use()` returned is right there, so it is
+ * default for `?range=30d`; the `value` that `handle.useValue()` returned is right there, so it is
  * compared against the fallback with the field's codec instead. Other handles keep `isDefault`.
  */
 function atDefault(spec: AnySpec, value: unknown): boolean {
@@ -88,7 +88,7 @@ export function useCensus(specs: readonly AnySpec[]): { count: number; reset(): 
   const active: AnySpec[] = []
   for (const s of specs) {
     // oxlint-disable-next-line react/rules-of-hooks -- the list is fixed per mount (keyed by handle keys)
-    const [value] = s.handle.use()
+    const [value] = s.handle.useValue()
     if (isActive(s, value)) active.push(s)
   }
   return {

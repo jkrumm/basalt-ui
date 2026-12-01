@@ -65,9 +65,9 @@ describe('createSyncedState — Query binding', () => {
       debounceMs: 0,
     })
     const client = createQueryClient()
-    let api: ReturnType<typeof prefs.use> | null = null
+    let api: ReturnType<typeof prefs.useValue> | null = null
     const { container } = mount(client, () => {
-      api = prefs.use()
+      api = prefs.useValue()
       return <span>{`${api.value.theme}/${api.value.rest}/${api.status}`}</span>
     })
     await waitFor(() => expect(container.textContent).toBe('dark/60/saved'))
@@ -100,14 +100,14 @@ describe('createSyncedState — Query binding', () => {
     })
     const first = createQueryClient()
     const second = createQueryClient()
-    let one: ReturnType<typeof prefs.use> | null = null
-    let two: ReturnType<typeof prefs.use> | null = null
+    let one: ReturnType<typeof prefs.useValue> | null = null
+    let two: ReturnType<typeof prefs.useValue> | null = null
     mount(first, () => {
-      one = prefs.use()
+      one = prefs.useValue()
       return <span />
     })
     mount(second, () => {
-      two = prefs.use()
+      two = prefs.useValue()
       return <span />
     })
     act(() => one?.set({ theme: 'first only' }))
@@ -132,9 +132,9 @@ describe('createSyncedState — Query binding', () => {
       debounceMs: 50,
     })
     const client = createQueryClient()
-    let api: ReturnType<typeof prefs.use> | null = null
+    let api: ReturnType<typeof prefs.useValue> | null = null
     const { container, rerender } = mount(client, () => {
-      api = prefs.use()
+      api = prefs.useValue()
       return <span>{api.value.theme}</span>
     })
     act(() => api?.set({ theme: 'u1 edit' }))
@@ -144,7 +144,7 @@ describe('createSyncedState — Query binding', () => {
         <span />
       </QueryClientProvider>,
     )
-    const second = mount(client, () => <span>{prefs.use().value.theme}</span>)
+    const second = mount(client, () => <span>{prefs.useValue().value.theme}</span>)
     expect(second.container.textContent).toBe('u2 theme')
     await new Promise((r) => setTimeout(r, 100))
     expect(saves).toHaveLength(0)
@@ -165,7 +165,7 @@ describe('createSyncedState — Query binding', () => {
     await prefs.preload(client)
     const seen: string[] = []
     mount(client, () => {
-      const { value } = prefs.use()
+      const { value } = prefs.useValue()
       seen.push(value.theme)
       return <span>{value.theme}</span>
     })
@@ -187,7 +187,7 @@ describe('createSyncedState — Query binding', () => {
     })
     const client = createQueryClient({ defaultOptions: { queries: { retry: false } } })
     await prefs.preload(client)
-    const { container } = mount(client, () => <span>{prefs.use().value.theme}</span>)
+    const { container } = mount(client, () => <span>{prefs.useValue().value.theme}</span>)
     expect(container.textContent).toBe('light')
   })
 
@@ -229,9 +229,9 @@ describe('createSyncedState — Query binding', () => {
       debounceMs: 10_000,
     })
     const client = createQueryClient()
-    let api: ReturnType<typeof prefs.use> | null = null
+    let api: ReturnType<typeof prefs.useValue> | null = null
     const first = mount(client, () => {
-      api = prefs.use()
+      api = prefs.useValue()
       return <span>{api.value.theme}</span>
     })
     act(() => api?.set({ theme: 'u1 private' }))
@@ -242,7 +242,7 @@ describe('createSyncedState — Query binding', () => {
     client.clear()
     expect(localStorage.getItem('basalt:u1:signout')).toBeNull()
     owner = 'u1'
-    const again = mount(createQueryClient(), () => <span>{prefs.use().value.theme}</span>)
+    const again = mount(createQueryClient(), () => <span>{prefs.useValue().value.theme}</span>)
     expect(again.container.textContent).toBe('light')
   })
 
@@ -270,9 +270,9 @@ describe('createSyncedState — Query binding', () => {
       debounceMs: 10_000,
     })
     const client = createQueryClient()
-    let api: ReturnType<typeof prefs.use> | null = null
+    let api: ReturnType<typeof prefs.useValue> | null = null
     const first = mount(client, () => {
-      api = prefs.use()
+      api = prefs.useValue()
       return <span>{api.value.theme}</span>
     })
     act(() => api?.set({ theme: 'u2 private' }))
@@ -297,7 +297,7 @@ describe('createSyncedState — Query binding', () => {
     expect(prefs.field('rest')).toBe(prefs.field('rest'))
     let setRest: ((n: number) => void) | null = null
     const { container } = mount(createQueryClient(), () => {
-      const [rest, set] = prefs.field('rest').use()
+      const [rest, set] = prefs.field('rest').useValue()
       setRest = set
       return <span>{rest}</span>
     })

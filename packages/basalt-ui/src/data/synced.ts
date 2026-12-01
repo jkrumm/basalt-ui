@@ -1,7 +1,7 @@
 /**
  * `createSyncedState`: a preference object a server stores per person, edited on any device. The
  * definition is inert at module scope; the session lives in a `WeakMap<QueryClient, …>` built on
- * the first `use()` (per router, per request, per test). Reads come through a `liveQuery`, writes
+ * the first `useValue()` (per router, per request, per test). Reads come through a `liveQuery`, writes
  * through one mutation scope per key; the logic sits in `synced-runtime.ts`.
  */
 import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -65,10 +65,10 @@ export type SyncedUse<T> = {
 }
 
 /** One field as `[value, setValue]`, the shape a `SettingsRow` control takes. */
-export type SyncedField<V> = { use(): readonly [V, (next: V) => void] }
+export type SyncedField<V> = { useValue(): readonly [V, (next: V) => void] }
 
 export type SyncedState<T extends object> = {
-  use(): SyncedUse<T>
+  useValue(): SyncedUse<T>
   field<K extends keyof T>(k: K): SyncedField<T[K]>
   /**
    * Loads the server value into `client` for the current owner: a route loader awaits it, so a
@@ -177,7 +177,7 @@ export function createSyncedState<T extends object>(o: SyncedStateOptions<T>): S
     return next
   }
 
-  function use(): SyncedUse<T> {
+  function useSynced(): SyncedUse<T> {
     const client = useQueryClient()
     const owner = o.owner()
     const session = sessionFor(client, owner)
@@ -222,8 +222,8 @@ export function createSyncedState<T extends object>(o: SyncedStateOptions<T>): S
     const cached = fields.get(k) as SyncedField<T[K]> | undefined
     if (cached) return cached
     const made: SyncedField<T[K]> = {
-      use() {
-        const { value, set } = use()
+      useValue() {
+        const { value, set } = useSynced()
         return [value[k], (next: T[K]) => set({ [k]: next } as unknown as Partial<T>)] as const
       },
     }
@@ -231,5 +231,5 @@ export function createSyncedState<T extends object>(o: SyncedStateOptions<T>): S
     return made
   }
 
-  return { use, field, preload }
+  return { useValue: useSynced, field, preload }
 }

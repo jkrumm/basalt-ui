@@ -22,7 +22,7 @@ export function probeHandle<T>(
     key: 'probe',
     kind,
     options: options as NonNullable<ControlHandle<T>['options']>,
-    use() {
+    useValue() {
       const [value, set] = useState(state.value)
       return [
         value,

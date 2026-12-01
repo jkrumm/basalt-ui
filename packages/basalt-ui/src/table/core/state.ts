@@ -143,7 +143,7 @@ const sameList = (a: readonly unknown[] | undefined, b: readonly unknown[] | und
 export function useMemoryHandle(defaults?: Partial<TableRequest>): StateHandle<TableState> {
   const [value, setValue] = useState(() => createState(defaults))
   return useMemo(
-    () => ({ use: () => [value, setValue] as [TableState, (next: TableState) => void] }),
+    () => ({ useValue: () => [value, setValue] as [TableState, (next: TableState) => void] }),
     [value],
   )
 }
@@ -186,9 +186,9 @@ export type TableStateApi = {
 
 export function useTableState(options: TableStateOptions): TableStateApi {
   const own = useMemoryHandle(options.defaults)
-  const [value, setValue] = (options.handle ?? own).use()
+  const [value, setValue] = (options.handle ?? own).useValue()
   const store = useMemo(() => displayStore(options.id), [options.id])
-  const [display, writeDisplay] = store.use()
+  const [display, writeDisplay] = store.useValue()
 
   // Writes in one tick compose: each starts from the previous write, not from the last render.
   const latest = useRef(value)

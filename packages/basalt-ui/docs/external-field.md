@@ -22,13 +22,11 @@ externalField<T>(store: PlainStore<T>, o: FieldBase<T>): ControlHandle<T>
   subscribe: (onChange: () => void) => () => void
 ```
 
-`ControlHandle` import from `basalt-ui/router`: `import type { ControlHandle } from 'basalt-ui/router'`.
-
-`PlainStore` import from `basalt-ui`: `import type { PlainStore } from 'basalt-ui'`.
+`ControlHandle`, `PlainStore` import from `basalt-ui`: `import type { ControlHandle, PlainStore } from 'basalt-ui'`.
 
 ## Example
 
 ```tsx
 const mode = externalField(timer, { key: 'timer-mode', kind: 'enum', fallback: 'rest' })
-const [value, setValue] = mode.use()
+const [value, setValue] = useControl(mode)
 ```

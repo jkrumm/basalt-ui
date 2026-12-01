@@ -49,9 +49,9 @@ function zustandShaped(initial: Timer): StateStore<Timer> {
   }
 }
 
-/** What a control does with a handle: read through `use()`, write through the setter. */
+/** What a control does with a handle: read through `useValue()`, write through the setter. */
 function consume<T>(handle: ControlHandle<T>) {
-  return renderHook(() => handle.use())
+  return renderHook(() => handle.useValue())
 }
 
 describe('externalField', () => {
@@ -122,7 +122,7 @@ describe('externalField', () => {
     let renders = 0
     renderHook(() => {
       renders += 1
-      return handle.use()
+      return handle.useValue()
     })
     const before = renders
     act(() => store.setState({ seconds: 31 }))

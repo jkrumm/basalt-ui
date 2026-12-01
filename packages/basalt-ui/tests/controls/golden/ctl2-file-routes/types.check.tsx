@@ -85,7 +85,7 @@ gym.field.window.toWindow({ preset: '1y' })
 // @ts-expect-error toWindow exists only on a range handle
 void fin.field.month.toWindow
 
-const [month, setMonth] = fin.field.month.use()
+const [month, setMonth] = fin.field.month.useValue()
 const typedMonth: '' | '2025-01' | '2025-02' = month
 // @ts-expect-error the setter takes a member
 setMonth('2030-01')

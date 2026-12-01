@@ -71,8 +71,8 @@ function Fixture(): ReactElement {
           events={loaded ? (afternoon ? AFTERNOON : EVENTS) : undefined}
           phase={loaded ? 'ready' : 'loading'}
           now={afternoon ? at(23, Number(params.get('now') ?? 9)) : NOW}
-          view={{ use: () => [view, setView] }}
-          date={{ use: () => [date, setDate] }}
+          view={{ useValue: () => [view, setView] }}
+          date={{ useValue: () => [date, setDate] }}
           {...(!afternoon && { scrollTo: 7 })}
         />
       </div>

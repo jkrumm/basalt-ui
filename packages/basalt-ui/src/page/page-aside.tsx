@@ -335,7 +335,7 @@ function BoundAside({
   state,
   ...props
 }: PageAsideProps & { state: NonNullable<PageAsideProps['state']> }): ReactElement | null {
-  const [value, set] = state.use()
+  const [value, set] = state.useValue()
   // A string field holds the open record's id: open while it holds one, and a close clears it.
   // Opening is the row's job (it writes the id), so `onOpenChange(true)` writes nothing.
   if (typeof value === 'string') {

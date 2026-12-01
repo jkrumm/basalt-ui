@@ -135,7 +135,7 @@ function boundAsideState(initial: boolean): ControlHandle<boolean> {
   return {
     key: 'aside',
     kind: 'boolean',
-    use: () => [
+    useValue: () => [
       useSyncExternalStore(
         subscribe,
         () => value,
@@ -168,7 +168,7 @@ function boundRecordState(initial: string): ControlHandle<string> {
   return {
     key: 'record',
     kind: 'string',
-    use: () => [
+    useValue: () => [
       useSyncExternalStore(
         subscribe,
         () => value,

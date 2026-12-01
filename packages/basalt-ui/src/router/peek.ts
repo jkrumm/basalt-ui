@@ -23,7 +23,7 @@ export type PeekTarget<K extends string = string> = { kind: K; id: string }
  * a click on a typed `Link` writes; `usePeek` navigates with it so the write keeps the field's own
  * encoding.
  */
-export type PeekField = Pick<ControlHandle<string>, 'use' | 'clear'> & {
+export type PeekField = Pick<ControlHandle<string>, 'useValue' | 'clear'> & {
   link(value: string): { search: object }
 }
 
@@ -97,7 +97,7 @@ function matchPath(matchers: readonly Matcher[], pathname: string): PeekTarget |
 
 /** No `dockField`: a field that is always empty and never written. */
 const NO_DOCK: PeekField = {
-  use: () => ['', () => {}],
+  useValue: () => ['', () => {}],
   clear: () => {},
   link: () => ({ search: {} }),
 }
@@ -189,9 +189,9 @@ export function usePeek<const K extends PeekKinds>({
 }: PeekOptions<K>): PeekState<keyof K & string> {
   const router = useRouter()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
-  const [value] = field.use()
+  const [value] = field.useValue()
   const target = parse(value, kinds)
-  const [dockValue] = dockField.use()
+  const [dockValue] = dockField.useValue()
   const dockTarget = parse(dockValue, kinds)
 
   // The page the panel was opened on: a reload into an open peek adopts the page it lands on.

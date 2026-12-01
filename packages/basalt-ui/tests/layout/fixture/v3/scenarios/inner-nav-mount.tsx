@@ -95,7 +95,7 @@ function Body({ section }: { section: Section }): ReactElement {
 
 function Screen({ mode }: { mode: 'standalone' | 'split' }): ReactElement {
   const state = field
-  const [section] = state.use()
+  const [section] = state.useValue()
   const selected = state.useIsSet()
   const nav = <InnerNav label="Settings" state={state} filter={filter} groups={GROUPS} />
   return (

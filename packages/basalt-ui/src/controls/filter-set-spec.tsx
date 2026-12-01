@@ -89,7 +89,7 @@ function ResetAll({
 
 /** One spec as a `row`: label, input, cue. The catalogue always holds the applied value. */
 function RowView({ spec }: { spec: AnySpec }): ReactElement {
-  const [value] = spec.handle.use()
+  const [value] = spec.handle.useValue()
   return <ControlView spec={withCurrentValue(spec, value)} />
 }
 
@@ -105,7 +105,7 @@ function pickKey(kind: AnySpec['handle']['kind'], value: unknown): unknown {
 
 function Pill({ spec, size }: { spec: AnySpec; size: 'sm' | 'md' }): ReactElement {
   const t = useMessages(filters)
-  const [value] = spec.handle.use()
+  const [value] = spec.handle.useValue()
   const format = useFormat()
   const text = pillText(spec, value, t, format)
   const named = text.includes(spec.label)

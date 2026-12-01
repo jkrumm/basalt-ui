@@ -39,7 +39,7 @@ function useExternalHandle(): StateHandle<TableState> {
     host.basaltSort = (id, desc) =>
       setState((prev) => ({ ...prev, request: { ...prev.request, sort: [{ id, desc }] } }))
   }, [])
-  return { use: () => [state, setState] }
+  return { useValue: () => [state, setState] }
 }
 
 const c = col<Row>()

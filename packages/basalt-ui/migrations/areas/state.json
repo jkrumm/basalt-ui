@@ -7,10 +7,10 @@
       "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/state#createPersistedState",
-      "to": "persisted(key, { version, initial, schema }).use() from basalt-ui",
+      "to": "useControl(persisted(key, { version, initial, schema })) from basalt-ui",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "the storage key is unchanged, so a stored envelope reads as it stands; the factory returned the hook, persisted() returns the store and `.use()` is the hook",
+      "note": "the storage key is unchanged, so a stored envelope reads as it stands; the factory returned the hook, persisted() returns the store and useControl(store) reads it",
       "verify": "tsc, then migrate --check"
     },
     {
@@ -18,7 +18,7 @@
       "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/state#createLocalStore",
-      "to": "persisted(key, { version, initial }).use(), for a store with no URL field",
+      "to": "useControl(persisted(key, { version, initial })), for a store with no URL field",
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "decided: a persisted-only store is persisted(), not defineControls; Storage keys are unchanged; this row applies when no field has a URL lane, ctl-createLocalStore when one has",
@@ -29,7 +29,7 @@
       "since": "3.0.0",
       "kind": "renamed",
       "from": "basalt-ui/state#usePersistedOrLocal",
-      "to": "persisted(key, opts).use()",
+      "to": "useControl(persisted(key, opts))",
       "profiles": ["app"],
       "manual": true,
       "note": "an internal hook some apps imported by path; persisted() already falls back to memory where storage is unavailable",
@@ -397,6 +397,83 @@
       "manual": true,
       "note": "a failed save kept the value on screen and resent it with the next set; a page that shows status 'error' offers a Retry action bound to retry(); the next set drops the refused patch",
       "verify": "a refused save shows the server value and Retry sends it again"
+    },
+    {
+      "id": "st-use-read",
+      "since": "next",
+      "kind": "replace",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "from": ".use()",
+      "to": "useControl(handle) from basalt-ui",
+      "note": "every state handle's hook was the method use(), which the React Compiler takes for a plain call: it caches the read and the hook runs on the first render only. Read a field, a persisted store, a synced state, a synced field or a table's state with useControl(handle): store.field.q.use() becomes useControl(store.field.q), prefs.use() becomes useControl(prefs) (still { value, set, status, rev, retry }). The method is now useValue(); unified().use(plugin) and other calls with arguments are not this row",
+      "verify": "tsc, then grep for .use() finds no handle read"
+    },
+    {
+      "id": "st-ControlHandle-use",
+      "since": "next",
+      "kind": "replace",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "from": "basalt-ui#ControlHandle.use",
+      "to": "useValue(), read through useControl(handle) from basalt-ui",
+      "note": "a hand-built handle (a test double, an adapter) names its hook useValue",
+      "verify": "tsc"
+    },
+    {
+      "id": "st-Persisted-use",
+      "since": "next",
+      "kind": "replace",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "from": "basalt-ui#Persisted.use",
+      "to": "useValue(), read through useControl(handle) from basalt-ui",
+      "note": "persisted(key, opts) returns a store whose hook is useValue(); read it with useControl(store)",
+      "verify": "tsc"
+    },
+    {
+      "id": "st-StateHandle-use",
+      "since": "next",
+      "kind": "replace",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "from": "basalt-ui/table#StateHandle.use",
+      "to": "useValue(), read through useControl(handle) from basalt-ui",
+      "note": "a table's own state handle names its hook useValue",
+      "verify": "tsc"
+    },
+    {
+      "id": "st-WindowHandle-use",
+      "since": "next",
+      "kind": "replace",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "from": "basalt-ui/charts#WindowHandle.use",
+      "to": "useValue(), read through useControl(handle) from basalt-ui",
+      "note": "RangeNavigator's handle names its hook useValue",
+      "verify": "tsc"
+    },
+    {
+      "id": "st-BooleanHandle-use",
+      "since": "next",
+      "kind": "replace",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "from": "basalt-ui/cards#BooleanHandle.use",
+      "to": "useValue(), read through useControl(handle) from basalt-ui",
+      "note": "a frame toggle handle names its hook useValue",
+      "verify": "tsc"
+    },
+    {
+      "id": "st-WidthStore-use",
+      "since": "next",
+      "kind": "replace",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "from": "basalt-ui/core/panel#WidthStore.use",
+      "to": "useValue(), read through useControl(handle) from basalt-ui",
+      "note": "a panel's width store names its hook useValue; a persisted store fits as it stands",
+      "verify": "tsc"
     }
   ],
   "tokens": {

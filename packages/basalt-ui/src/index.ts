@@ -17,7 +17,8 @@ export {
   type StateFieldOptions,
   type StateStore,
 } from './core/external-field'
-export type { StorageLike } from './core/ports'
+export type { ControlHandle, StorageLike } from './core/ports'
+export { useControl, type ValueHandle } from './core/use-control'
 
 // The app's root provider and the two writers of the reader's choices on `<html>`. `basalt-ui/router`
 // re-exports the same `BasaltProvider` beside `routerDefaults`, the entry `init` writes.

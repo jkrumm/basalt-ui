@@ -1,6 +1,6 @@
 /**
  * Compile-time proof (rc-foundation-state): the value type of `createSyncedState` comes from the
- * schema alone, with no type argument at the call site, and flows unchanged to `use()`, `field(k)`,
+ * schema alone, with no type argument at the call site, and flows unchanged to `useValue()`, `field(k)`,
  * a `FormField` control and the transport's `save`. Assignment with no cast proves a valid shape,
  * `@ts-expect-error` an invalid one; `tsc --noEmit` checks both.
  */
@@ -74,7 +74,7 @@ export const wrongControl: ControlSource<string> = prefs.field('rest')
 
 describe('createSyncedState (type-guard)', () => {
   test('is a compile-time fixture: see the @ts-expect-error directives above', () => {
-    expect(typeof prefs.use).toBe('function')
+    expect(typeof prefs.useValue).toBe('function')
     expect(typeof inferredTransport.preload).toBe('function')
     expect(typeof wrongInitial.field).toBe('function')
     expect(density).toBe(prefs.field('density'))

@@ -27,7 +27,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 function recordingHandle(initial: TableState) {
   const writes: TableState[] = []
   const handle: StateHandle<TableState> = {
-    use() {
+    useValue() {
       const [value, setValue] = useState(initial)
       return [
         value,

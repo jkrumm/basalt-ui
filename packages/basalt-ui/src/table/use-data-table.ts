@@ -276,12 +276,12 @@ export function modelOf<T>(instance: DataTableInstance<T>): TableModel<T> {
 const MINUTE = 60_000
 
 /**
- * Stands in for an absent `detailState`, so `use()` is called on every render either way; the table
+ * Stands in for an absent `detailState`, so `useValue()` is called on every render either way; the table
  * then remembers the row it opened in component state.
  */
 const NO_DETAIL_STATE = {
   // oxlint-disable-next-line react/hook-use-state -- hands back the pair as the field handle's `use` does
-  use: (): [string, (id: string) => void] => useState(''),
+  useValue: (): [string, (id: string) => void] => useState(''),
 }
 
 /**
@@ -291,8 +291,8 @@ const NO_DETAIL_STATE = {
  */
 // oxlint-disable-next-line typescript/no-explicit-any -- entries of different value types share one list; `UseDataTable` types each pair
 function usePageFilters<T>(filters: readonly PageFilter<T, any>[] = []) {
-  // oxlint-disable-next-line react/rules-of-hooks -- one `use()` per entry, the list is fixed for the table's life
-  const values = filters.map((filter) => filter.state.use()[0])
+  // oxlint-disable-next-line react/rules-of-hooks -- one `useValue()` per entry, the list is fixed for the table's life
+  const values = filters.map((filter) => filter.state.useValue()[0])
   const live = filters.flatMap((filter, i) =>
     isActive({ handle: filter.state } as unknown as AnySpec, values[i])
       ? [{ filter, value: values[i] }]
@@ -807,7 +807,7 @@ export function useDataTable<
   }
   // The `detailState` field: the id of the open row. `NO_DETAIL_STATE` keeps the hook order fixed.
   const detailState = options.detailState
-  const [openId, setOpenId] = (detailState ?? NO_DETAIL_STATE).use()
+  const [openId, setOpenId] = (detailState ?? NO_DETAIL_STATE).useValue()
   const shownFor = useRef<string | null>(null)
   // Set when a `resetOn` change dropped the shown id for a re-check: the old entry is still up.
   const staleShown = useRef(false)

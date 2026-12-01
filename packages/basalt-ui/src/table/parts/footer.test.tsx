@@ -32,7 +32,7 @@ const STATE: TableState = {
 
 function handleOf(initial: TableState): StateHandle<TableState> {
   return {
-    use() {
+    useValue() {
       return useState(initial)
     },
   }

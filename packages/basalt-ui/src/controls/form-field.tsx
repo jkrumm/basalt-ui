@@ -31,9 +31,9 @@ export const formFieldParts = [
   'field-control',
 ] as const
 
-/** What a `control` row reads and writes: a `ControlHandle`, or the `use()` of a synced field. */
+/** What a `control` row reads and writes: a `ControlHandle`, or the `useValue()` of a synced field. */
 export type ControlSource<T> = {
-  use(): readonly [T, (next: T) => void]
+  useValue(): readonly [T, (next: T) => void]
   readonly isDefault?: boolean
 }
 
@@ -49,7 +49,7 @@ type Source<T> =
   | {
       /**
        * A store `ControlHandle` (instant-apply preferences, a dot while it is not the default) or
-       * any handle with `use()`, such as a synced state's `field(key)`: the row applies at once.
+       * any handle with `useValue()`, such as a synced state's `field(key)`: the row applies at once.
        */
       control: ControlSource<T>
       field?: never
@@ -323,7 +323,7 @@ function PreferenceField<T>({
   className,
   children,
 }: FormFieldProps<T> & { control: ControlSource<T> }): ReactElement {
-  const [value, set] = control.use()
+  const [value, set] = control.useValue()
   const bind = bindingOf(value, set, { required, label, invalid: false, disabled })
   return (
     <Frame

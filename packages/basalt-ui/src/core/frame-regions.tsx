@@ -346,8 +346,8 @@ export function frameTabs<T extends string>(spec: FilterSpec<T>): FrameTabs {
       label: option.label,
       count: count(option.value),
     })),
-    use: () => {
-      const [value, set] = spec.handle.use()
+    useValue: () => {
+      const [value, set] = spec.handle.useValue()
       return [value, (next: string) => set(next as T)] as const
     },
   }
@@ -387,7 +387,7 @@ export function frameTiles(
   const count = countsOf(spec.facets as readonly { value: string; count: number }[] | undefined)
   const handle = spec.handle as {
     options?: readonly { value: string; label: string }[]
-    use(): [unknown, (value: unknown) => void]
+    useValue(): [unknown, (value: unknown) => void]
     clear(): void
   }
   const options: readonly { value: string; label: string }[] =
@@ -404,8 +404,8 @@ export function frameTiles(
       count: count(option.value),
       note: notes?.[option.value],
     })),
-    use: () => {
-      const [value, set] = handle.use()
+    useValue: () => {
+      const [value, set] = handle.useValue()
       const multi = Array.isArray(value)
       const pressed: readonly string[] = multi
         ? (value as readonly string[])
@@ -438,7 +438,7 @@ export function FrameTabsRow({
   /** The id of the region the tabs switch. */
   controls?: string | undefined
 }): ReactElement {
-  const [value, set] = tabs.use()
+  const [value, set] = tabs.useValue()
   const list = useRef<HTMLDivElement>(null)
   const id = useId()
   const move = (event: KeyboardEvent<HTMLDivElement>): void => {

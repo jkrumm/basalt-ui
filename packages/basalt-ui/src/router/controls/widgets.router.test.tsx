@@ -102,11 +102,11 @@ const lent: { set: (v: never) => void } = { set: () => {} }
 function chrome(s: ReturnType<typeof stores>, renders: Renders) {
   const Pill = () => {
     renders.pill += 1
-    const [range] = s.globals.field.range.use()
+    const [range] = s.globals.field.range.useValue()
     return createElement('span', { 'data-testid': 'pill' }, range)
   }
   const Lend = () => {
-    lent.set = s.overview.widget.latency.range.use()[1] as never
+    lent.set = s.overview.widget.latency.range.useValue()[1] as never
     return null
   }
   return () => createElement('div', null, createElement(Pill), createElement(Lend))
@@ -116,7 +116,7 @@ function page(s: ReturnType<typeof stores>, renders: Renders) {
   const Card = memo(function Card({ id }: { id: 'latency' | 'errors' }) {
     renders[id] += 1
     const handle = s.overview.widget[id].range
-    const [value] = handle.use()
+    const [value] = handle.useValue()
     const { source, inherited } = handle.useSource()
     return createElement(
       'div',
@@ -344,7 +344,7 @@ describe('retain on a layout route (S8)', () => {
       url: '/a?env=staging',
       chrome: () =>
         createElement(() => {
-          globals.field.env.use()
+          globals.field.env.useValue()
           return null
         }),
     })
@@ -441,7 +441,7 @@ describe('a widget field that owns its choice', () => {
     })
     const handle = flow.widget.trend.count
     const Card = () => {
-      const [value, set] = handle.use()
+      const [value, set] = handle.useValue()
       const { source, inherited } = handle.useSource()
       lent.set = set as never
       return createElement(
@@ -536,7 +536,7 @@ describe('a widget id shared by two page stores', () => {
   test('sibling routes each declare it, render, and keep their own w. key', async () => {
     const { globals, a, b } = siblings()
     const card = (store: typeof a | typeof b, testid: string) => () => {
-      const [value] = store.widget.trend.range.use()
+      const [value] = store.widget.trend.range.useValue()
       return createElement('div', { 'data-testid': testid }, value)
     }
     const { router } = await mount({
@@ -569,7 +569,7 @@ describe('a widget id shared by two page stores', () => {
     const seen: string[] = []
     const Card = () => {
       try {
-        a.widget.trend.range.use()
+        a.widget.trend.range.useValue()
       } catch (error) {
         seen.push((error as Error).message)
       }
@@ -589,7 +589,7 @@ describe('a widget id shared by two page stores', () => {
 // ------------------------------------------------------------------ range and multi widget fields
 
 type Probe = {
-  use(): readonly [unknown, (value: never) => void]
+  useValue(): readonly [unknown, (value: never) => void]
   useSource(): { source: string; inherited: unknown }
 }
 
@@ -626,7 +626,7 @@ const sourceOf = (id: string): string | null =>
 async function kindApp(url: string) {
   const s = kindStores()
   const Card = ({ id, handle }: { id: string; handle: Probe }) => {
-    const [value, set] = handle.use()
+    const [value, set] = handle.useValue()
     setters[id] = set
     return createElement(
       'div',

@@ -37,7 +37,7 @@ async function makeRouter(url: string): Promise<Loose> {
   })
   const Card = ({ id }: { id: 'latency' | 'errors' }) => {
     const handle = overview.widget[id].range
-    const [value] = handle.use()
+    const [value] = handle.useValue()
     return createElement('i', { id, 'data-source': handle.useSource().source }, value)
   }
   const root = createRootRoute({

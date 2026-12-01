@@ -112,7 +112,7 @@ export function useRailState(storageKey: string, sizeClass: SizeClass): RailCont
     () => persisted<boolean>(storageKey, { version: 1, initial: false }),
     [storageKey],
   )
-  const [stored, setStored] = store.use()
+  const [stored, setStored] = store.useValue()
   const isSet = useSyncExternalStore(
     store.subscribe,
     () => store.isSet(),
@@ -167,7 +167,7 @@ export function useRailWidthState(storageKey: string): RailWidthControl {
     () => persisted<number>(`${storageKey}-width`, { version: 1, initial: RAIL_EXPANDED_PX }),
     [storageKey],
   )
-  const [stored, setStored] = store.use()
+  const [stored, setStored] = store.useValue()
   const width = Number.isFinite(stored) ? clampRail(stored) : RAIL_EXPANDED_PX
   return useMemo(
     () => ({

@@ -156,7 +156,7 @@ export type ControlHandle<T> = {
   key: string
   kind: 'enum' | 'multi' | 'string' | 'number' | 'boolean' | 'range'
   options?: readonly { value: T; label: string }[]
-  use(): [T, (v: T) => void]
+  useValue(): [T, (v: T) => void]
   useSource(): { source: 'own' | 'inherited' | 'override'; inherited: T | undefined }
   clear(options?: { replace?: boolean }): void
   isDefault: boolean

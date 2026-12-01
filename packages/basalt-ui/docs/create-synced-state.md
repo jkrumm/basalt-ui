@@ -39,7 +39,7 @@ createSyncedState<T extends object>(o: SyncedStateOptions<T>): SyncedState<T>
   storage?: StorageLike  // Mirror backend
   debounceMs?: number
   returns SyncedState:
-    use(): SyncedUse<T>
+    useValue(): SyncedUse<T>
     field<K extends keyof T>(k: K): SyncedField<T[K]>
     preload(client: QueryClient): Promise<void>
 ```

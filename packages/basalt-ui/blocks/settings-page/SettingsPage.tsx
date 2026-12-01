@@ -1,3 +1,4 @@
+import { useControl } from 'basalt-ui'
 import {
   AppearanceSwitcher,
   FormActionRow,
@@ -325,7 +326,7 @@ export type SettingsPageProps = {
 
 /** The reference settings page: an inner nav of panes, each a column of bordered sections of rows. */
 export function SettingsPage({ hash, accents = [] }: SettingsPageProps): ReactElement {
-  const [current] = section.use()
+  const [current] = useControl(section)
   const selected = section.useIsSet()
   return (
     <Page area="ref-settings">

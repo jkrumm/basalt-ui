@@ -26,7 +26,7 @@ The window is a `field.range({ presets, custom: true })` handle; each preset is 
 
 ```tsx
 const SPANS = { '6m': 182, '1y': 365, all: 'all' } as const
-const [range] = store.field.window.use()
+const [range] = useControl(store.field.window)
 const view = RangeNavigator.window(rows, (d) => d.t, range, SPANS)
 <ChartCard panes={[
   { weight: 3, chart: () => <CartesianChart data={view.data} x={{ value: (d) => d.t, domain: view.domain }} height="fill" … /> },

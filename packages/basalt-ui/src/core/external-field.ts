@@ -55,7 +55,7 @@ function isStateStore(
  * @neverWhen the value should survive a reload (use `persisted`) or a shared link (use a router field)
  * @example
  * const mode = externalField(timer, { key: 'timer-mode', kind: 'enum', fallback: 'rest' })
- * const [value, setValue] = mode.use()
+ * const [value, setValue] = useControl(mode)
  */
 export function externalField<T>(store: PlainStore<T>, o: FieldBase<T>): ControlHandle<T>
 export function externalField<S, T>(
@@ -93,7 +93,7 @@ export function externalField(
     key: o.key,
     kind: o.kind,
     ...(o.options === undefined ? {} : { options: o.options }),
-    use: () => [useSyncExternalStore(subscribe, read, read), write] as const,
+    useValue: () => [useSyncExternalStore(subscribe, read, read), write] as const,
     useSource: () => source,
     clear: () => write(o.fallback),
     get isDefault() {

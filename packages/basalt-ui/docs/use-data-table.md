@@ -64,11 +64,9 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
 
 `Empty`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ControlHandle` import from `basalt-ui/router`: `import type { ControlHandle } from 'basalt-ui/router'`.
-
 `Action`, `BuiltinLayout`, `BulkTarget`, `ColumnIdOf`, `ColumnKeysOf`, `DataTableInstance`, `KindColumn`, `Mode`, `PageFilters`, `RowHeight`, `RowState`, `StateHandle`, `TableLayoutSpec`, `TableState`, `UseDataTable`, `ViewStore` import from `basalt-ui/table`: `import type { Action, BuiltinLayout, BulkTarget, ColumnIdOf, ColumnKeysOf, DataTableInstance, KindColumn, Mode, PageFilters, RowHeight, RowState, StateHandle, TableLayoutSpec, TableState, UseDataTable, ViewStore } from 'basalt-ui/table'`.
 
-`Box` import from `basalt-ui`: `import type { Box } from 'basalt-ui'`.
+`Box`, `ControlHandle` import from `basalt-ui`: `import type { Box, ControlHandle } from 'basalt-ui'`.
 
 ## Example
 

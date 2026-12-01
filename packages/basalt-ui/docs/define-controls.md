@@ -17,7 +17,7 @@ custom, params, window })` with `toWindow(value)`, `composite(codec)`; options l
 `.labels()`. Lanes are declared once: `{ history: 'push' }` on a URL field, `{ url: false,
 persist }` for a device (`basalt:<id>`) or memory field; only those may take a thunk fallback.
 Mount `validateSearch` (or `extend(schema)` for foreign params; never a hand wrapper, which loses
-the brand) with `search: { middlewares }`. A handle's `use()` gives `[value, set]`, `clear()`
+the brand) with `search: { middlewares }`. A handle's `useValue()` gives `[value, set]`, `clear()`
 unsets (explicit `undefined`; a push field unsets as a push, `clear({ replace: true })` or a `batchWrites` reset replaces), `link(v)` spreads into a typed `Link`; `resets` unsets sibling
 params in the same navigate. Defaults stay out of the URL while the validated search is
 complete. A global's params are exclusive (a second store naming one throws at definition), a
@@ -26,8 +26,8 @@ root throws in development. `retain: [keys]` on a page store keeps those params 
 subtree of the layout route that mounts it; `widgets: { card: { field: handle } }` binds a card to a
 scalar handle (a global or page field): it inherits the value and writes only its own
 `w.<card>.<field>` key (`store.widget`, `store.useOverrides()`; see `docs/widgets.md`).
-The store reads whole: `useValues()` gives every URL field's value in one call, as its `use()` returns it
-(a range as its `RangeValue`, so `toWindow(values.opened)` compiles), instead of one `use()` per field; `useActiveCount()` counts the fields that differ from their fallback (the `n` of
+The store reads whole: `useValues()` gives every URL field's value in one call, as its `useValue()` returns it
+(a range as its `RangeValue`, so `toWindow(values.opened)` compiles), instead of one `useValue()` per field; `useActiveCount()` counts the fields that differ from their fallback (the `n` of
 `Filters (n)`); `useReset()` returns the callback that unsets every field, the view tab and the open
 record with the filters; `useReset({ only: [list.field.q, list.field.status] })` unsets just those
 in one navigate and keeps the rest: the Clear filters of a table's or chart card's `empty.filtered`
@@ -72,7 +72,7 @@ createFileRoute('/list')({
   search: { middlewares: list.middlewares },
 })
 
-const [q, setQ] = list.field.q.use()
+const [q, setQ] = useControl(list.field.q)
 <Link to="/list" {...list.field.status.link(['open'])} />
 // beside `empty: { filtered: { reset } }`: clear the filters, keep the view and the open record
 const reset = list.useReset({ only: [list.field.q, list.field.status] }) // or `{ only: slot }`, the page's filterSlot([...])

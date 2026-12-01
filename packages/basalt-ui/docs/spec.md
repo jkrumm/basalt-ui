@@ -21,7 +21,7 @@ spec<T>(handle: WidgetHandle<T>, label: string, options?: SpecOptions<T>): Filte
   key: string
   kind: "string" | "number" | "boolean" | "enum" | "multi" | "range"
   options?: readonly { value: T; label: string; }[]
-  use: () => [T, (v: T) => void]
+  useValue: () => [T, (v: T) => void]
   useSource: () => { source: "own" | "inherited" | "override"; inherited: T | undefined; }
   clear: (options?: { replace?: boolean; }) => void
   isDefault: boolean

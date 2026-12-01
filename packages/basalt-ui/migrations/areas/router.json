@@ -12,16 +12,6 @@
       "verify": "package.json: the app lists the package itself if it imports it"
     },
     {
-      "id": "router-control-handle",
-      "since": "3.0.0",
-      "kind": "moved",
-      "from": "basalt-ui#ControlHandle",
-      "to": "basalt-ui/router#ControlHandle",
-      "profiles": ["parts", "app"],
-      "note": "the type of every bound `state` or `handle` prop imports from the router subpath beside `defineControls` and `field`; the root alias is gone in 3.0",
-      "verify": "tsc"
-    },
-    {
       "id": "router-provider-root",
       "since": "3.0.0",
       "kind": "moved",

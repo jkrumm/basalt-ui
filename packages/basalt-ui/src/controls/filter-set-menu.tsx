@@ -47,7 +47,7 @@ function SectionLabel({ id, children }: { id: string; children: string }): React
 
 function EnumChips({ spec }: { spec: AnySpec }): ReactElement {
   const id = useId()
-  const [value, set] = spec.handle.use()
+  const [value, set] = spec.handle.useValue()
   return (
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a group of toggle buttons, not a form fieldset
     <div role="group" aria-labelledby={id} data-slot="filter-chips" className="flex flex-col gap-2">
@@ -81,7 +81,7 @@ function EnumChips({ spec }: { spec: AnySpec }): ReactElement {
 
 function MultiChecks({ spec }: { spec: AnySpec }): ReactElement {
   const id = useId()
-  const [value, set] = spec.handle.use()
+  const [value, set] = spec.handle.useValue()
   const held = Array.isArray(value) ? (value as readonly unknown[]).map(String) : []
   return (
     <div data-slot="filter-checks" className="flex flex-col gap-1">
@@ -111,7 +111,7 @@ function MultiChecks({ spec }: { spec: AnySpec }): ReactElement {
 }
 
 function Section({ spec }: { spec: AnySpec }): ReactElement {
-  const [value] = spec.handle.use()
+  const [value] = spec.handle.useValue()
   // The catalogue also holds an applied value it lacks (a link, an archived option), so it shows.
   const shown = withCurrentValue(spec, value)
   const count = catalogueOf(shown).length

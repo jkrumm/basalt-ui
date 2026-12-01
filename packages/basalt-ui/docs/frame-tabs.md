@@ -33,7 +33,7 @@ frameTabs<T extends string>(spec: FilterSpec<T>): FrameTabs
 
 `ControlForm`, `FilterOption`, `FilterScope`, `FilterSpec` import from `basalt-ui/controls`: `import type { ControlForm, FilterOption, FilterScope, FilterSpec } from 'basalt-ui/controls'`.
 
-`ControlHandle` import from `basalt-ui/router`: `import type { ControlHandle } from 'basalt-ui/router'`.
+`ControlHandle` import from `basalt-ui`: `import type { ControlHandle } from 'basalt-ui'`.
 
 ## Example
 

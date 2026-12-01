@@ -265,7 +265,7 @@ function BoundSheet({
   state,
   ...props
 }: Omit<SheetBase, 'open' | 'defaultOpen' | 'onOpenChange'> & { state: SheetState }): ReactElement {
-  const [value, set] = (state as ControlHandle<boolean | string>).use()
+  const [value, set] = (state as ControlHandle<boolean | string>).useValue()
   const open = typeof value === 'string' ? value !== '' : value
   return (
     <PlainSheet
