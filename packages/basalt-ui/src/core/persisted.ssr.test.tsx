@@ -46,7 +46,7 @@ describe('persisted — SSR', () => {
     const p = persisted('ssr-initial', { version: 1, initial: 'initial' })
     stored('ssr-initial', 'stored')
     function View() {
-      return <span>{p.use()[0]}</span>
+      return <span>{p.useValue()[0]}</span>
     }
     expect(renderToString(<View />)).toContain('initial')
     expect(renderToString(<View />)).not.toContain('stored')
@@ -56,7 +56,7 @@ describe('persisted — SSR', () => {
     const p = persisted('ssr-hydrate', { version: 1, initial: 'initial' })
     stored('ssr-hydrate', 'stored')
     function View() {
-      return <span>{p.use()[0]}</span>
+      return <span>{p.useValue()[0]}</span>
     }
     const html = renderToString(<View />)
     const { errors, container } = await hydrate(html, <View />)
@@ -83,7 +83,7 @@ describe('persisted — SSR', () => {
     try {
       const p = persisted('ssr-throwing', { version: 1, initial: 'initial' })
       function View() {
-        return <span>{p.use()[0]}</span>
+        return <span>{p.useValue()[0]}</span>
       }
       expect(() => renderToString(<View />)).not.toThrow()
       const { errors, container } = await hydrate(renderToString(<View />), <View />)

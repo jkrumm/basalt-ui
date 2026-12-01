@@ -49,8 +49,8 @@ async function mount(
   const pane = store.field.section
   let setQ: (v: string) => void = () => {}
   function Page() {
-    const [section] = pane.use()
-    ;[, setQ] = store.field.q.use()
+    const [section] = pane.useValue()
+    ;[, setQ] = store.field.q.useValue()
     return (
       <SplitPage
         selected={pane.useIsSet()}

@@ -104,7 +104,7 @@ describe('defineControls: brand and ownership', () => {
       pages: { '/mine': page, '/other': undefined },
       url: '/other',
       probe: () => {
-        set = page.field.tab.use()[1]
+        set = page.field.tab.useValue()[1]
       },
     })
     expect(() => set('b')).toThrow(/does not run the store/)
@@ -130,7 +130,7 @@ describe('defineControls: brand and ownership', () => {
         pages: { '/x': global },
         url: '/x',
         probe: () => {
-          set = global.field.env.use()[1]
+          set = global.field.env.useValue()[1]
         },
       })
     } finally {
@@ -172,7 +172,7 @@ describe('defineControls: a param a global store owns', () => {
       component: () => createElement(Outlet),
     })
     const Bad = () => {
-      page.field.range.use()
+      page.field.range.useValue()
       return createElement('p', null, 'bad page')
     }
     const routes = [
@@ -248,7 +248,7 @@ describe('defineControls: values and writes', () => {
       pages: { '/list': list },
       url: '/list?page=4',
       probe: () => {
-        set = list.field.status.use()[1]
+        set = list.field.status.useValue()[1]
       },
     })
     await act(async () => {
@@ -271,8 +271,8 @@ describe('defineControls: values and writes', () => {
     const history = createMemoryHistory({ initialEntries: ['/s'] })
     const root = createRootRoute({
       component: () => {
-        writes.section = store.field.section.use()[1]
-        writes.q = store.field.q.use()[1]
+        writes.section = store.field.section.useValue()[1]
+        writes.q = store.field.q.useValue()[1]
         return createElement(Outlet)
       },
     })
@@ -311,8 +311,8 @@ describe('defineControls: values and writes', () => {
     const history = createMemoryHistory({ initialEntries: ['/s'] })
     const root = createRootRoute({
       component: () => {
-        store.field.record.use()
-        store.field.q.use()
+        store.field.record.useValue()
+        store.field.q.useValue()
         return createElement(Outlet)
       },
     })
@@ -472,7 +472,7 @@ describe('defineControls: values and writes', () => {
       probe: () => {
         count = store.useActiveCount()
         reset = store.useReset()
-        setDense = store.field.dense.use()[1]
+        setDense = store.field.dense.useValue()[1]
       },
     })
     expect(count).toBe(2)
@@ -502,7 +502,7 @@ describe('defineControls: values and writes', () => {
       pages: { '/d': undefined },
       url: '/d',
       probe: () => {
-        ;[value, set] = store.field.day.use()
+        ;[value, set] = store.field.day.useValue()
       },
     })
     expect(value).toBe('2025-01-01')

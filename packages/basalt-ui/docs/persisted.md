@@ -3,12 +3,12 @@
 `persisted` is one keyed store for a value that belongs to this device: a rail state, a density, a draft. It reads and writes a `StorageLike`, works on the server, and wakes every component on the same key.
 
 ```ts
-import { persisted } from 'basalt-ui'
+import { persisted, useControl } from 'basalt-ui'
 
 const rail = persisted('shell:rail', { version: 1, initial: false })
 
 function Toggle() {
-  const [collapsed, setCollapsed] = rail.use()
+  const [collapsed, setCollapsed] = useControl(rail)
   return <button onClick={() => setCollapsed((c) => !c)}>{String(collapsed)}</button>
 }
 ```
@@ -27,7 +27,7 @@ The identity is frozen. Changing it resets every saved value.
 
 | Member          | Does                                                        |
 | --------------- | ----------------------------------------------------------- |
-| `use()`         | Hook. Returns `[value, set]`.                               |
+| `useValue()`    | Hook. Returns `[value, set]`.                               |
 | `get()`         | The current value.                                          |
 | `set(next)`     | Writes a value, or `set((prev) => next)`.                   |
 | `subscribe(cb)` | Calls `cb` on every change. Returns an unsubscribe.         |

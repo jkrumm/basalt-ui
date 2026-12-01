@@ -35,7 +35,7 @@ export type PersistedOptions<T> = {
 
 export type Persisted<T> = {
   /** Hook: the value and a setter. Server and hydration render `initial`. */
-  use(): readonly [T, (n: T | ((p: T) => T)) => void]
+  useValue(): readonly [T, (n: T | ((p: T) => T)) => void]
   get(): T
   set(n: T | ((p: T) => T)): void
   subscribe(cb: () => void): () => void
@@ -307,7 +307,7 @@ function define<T>(key: string, o: PersistedOptions<T>): Persisted<T> {
   const getServerSnapshot = (): T => o.initial
 
   const api: Persisted<T> = {
-    use() {
+    useValue() {
       const value = useSyncExternalStore(subscribe, get, getServerSnapshot)
       return [value, set] as const
     },
@@ -331,7 +331,7 @@ function define<T>(key: string, o: PersistedOptions<T>): Persisted<T> {
  *
  * @example
  * const rail = persisted('shell:rail', { version: 1, initial: false })
- * const [collapsed, setCollapsed] = rail.use()
+ * const [collapsed, setCollapsed] = useControl(rail)
  */
 export function persisted<T>(key: string, o: PersistedOptions<T>): Persisted<T> {
   const existing = entries.get(`basalt:${key}`)

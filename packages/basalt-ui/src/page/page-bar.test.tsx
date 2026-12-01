@@ -922,7 +922,10 @@ describe('PageBar view row', () => {
     // A URL field reports a write a render or more after it: the store moves only on `put`.
     const q = memoryHandle<string>('q', '', { kind: 'string' })
     const sent: string[] = []
-    const late = { ...q, use: () => [q.use()[0], (next: string) => sent.push(next)] as const }
+    const late = {
+      ...q,
+      useValue: () => [q.useValue()[0], (next: string) => sent.push(next)] as const,
+    }
     render(
       <Page>
         <PageBar search={{ state: late as never, label: 'Search' }} />

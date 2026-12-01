@@ -65,7 +65,7 @@ export function memoryHandle<T>(
     writes,
     clears,
     put: value.set,
-    use: () => [useSyncExternalStore(value.subscribe, value.get, value.get), set],
+    useValue: () => [useSyncExternalStore(value.subscribe, value.get, value.get), set],
     useSource: () => ({ source: 'own' as const, inherited: undefined }),
     clear() {
       clears.count += 1
@@ -113,7 +113,7 @@ export function widgetHandle<T>(
     setGlobal: (next: T) => {
       inherited.set(next)
     },
-    use: () => [
+    useValue: () => [
       useSyncExternalStore(subscribe, effective, effective),
       (next: T) => {
         writes.push(next)

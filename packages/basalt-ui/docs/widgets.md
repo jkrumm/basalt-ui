@@ -21,7 +21,7 @@ const overview = defineControls({
   },
 })
 
-const [range, setRange] = overview.widget.latency.range.use()
+const [range, setRange] = useControl(overview.widget.latency.range)
 const { source, inherited } = overview.widget.latency.range.useSource()
 const { keys, widgets, clearAll } = overview.useOverrides()
 ```
@@ -43,7 +43,7 @@ const flow = defineControls({
   },
 })
 
-const [count, setCount] = flow.widget.trend.count.use()
+const [count, setCount] = useControl(flow.widget.trend.count)
 // ChartCard controls: filterSlot([spec(flow.widget.trend.count, 'Count', { as: 'segmented' })])
 ```
 

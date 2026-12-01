@@ -31,7 +31,7 @@ export type ChartWindowSpans<P extends string> = Readonly<Record<P, number | 'al
  * is a preset or `custom` with two ISO days.
  */
 export type WindowHandle<P extends string> = {
-  use(): readonly [RangeValue<P | 'custom'>, (value: RangeValue<P | 'custom'>) => void]
+  useValue(): readonly [RangeValue<P | 'custom'>, (value: RangeValue<P | 'custom'>) => void]
   /** The presets with their `.labels()`: the navigator's preset row. */
   readonly options?: readonly { readonly value: string; readonly label: string }[] | undefined
 }
@@ -121,7 +121,7 @@ export function RangeNavigator<D, P extends string>(
   props: RangeNavigatorProps<D, P>,
 ): ReactElement {
   const { data, x, window: handle, spans } = props
-  const [value, setValue] = handle.use()
+  const [value, setValue] = handle.useValue()
   const group = `basalt-navigator-${useId()}`
   const [preview, setPreview] = useState<BrushRange<Date> | null>(null)
   const chosen = chartWindow(data, x, value, spans).domain

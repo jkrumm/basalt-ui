@@ -11,6 +11,7 @@ Views live on the device under `basalt:table-views:<table id>` (envelope 2; a ve
 `onExport` adds Export to the tab menu and the panel; the file itself is `export.md`.
 
 ```tsx
+import { useControl } from 'basalt-ui'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, tableCodec, useDataTable, useTableViews } from 'basalt-ui/table'
@@ -26,7 +27,7 @@ const runs = defineControls({
 })
 
 export function Runs({ data }: { data: readonly Run[] }) {
-  const [applied, setApplied] = runs.field.view.use()
+  const [applied, setApplied] = useControl(runs.field.view)
   const t = useDataTable({
     id: 'runs',
     label: 'Runs',

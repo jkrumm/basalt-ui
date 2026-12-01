@@ -113,7 +113,7 @@ function HandleViewTabs<T extends string>({
 }: HandleProps<T>): ReactElement {
   const presentation = use(ControlPresentationContext)
   const labelId = useId()
-  const [value, set] = handle.use()
+  const [value, set] = handle.useValue()
   const all = optionsOf(handle, options)
   const size = presentation === 'inline' ? 'sm' : 'md'
   const commit = (next: T): void => {

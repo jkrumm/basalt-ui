@@ -167,7 +167,7 @@ describe('retained keys', () => {
     const { globals, overview } = stores()
     const probe: { set?: (v: string) => void } = {}
     const Probe = (): ReactElement => {
-      const [, set] = globals.field.range.use()
+      const [, set] = globals.field.range.useValue()
       probe.set = set as (v: string) => void
       return <i />
     }
@@ -241,12 +241,12 @@ describe.each([
     })
     const probe: { setWidget?: (v: string) => void; setRegion?: (v: string) => void } = {}
     const Card = (): ReactElement => {
-      const [, set] = overview.widget.requests.range.use()
+      const [, set] = overview.widget.requests.range.useValue()
       probe.setWidget = set as (v: string) => void
       return <Sibling />
     }
     const RegionProbe = (): ReactElement => {
-      const [, set] = globals.field.region.use()
+      const [, set] = globals.field.region.useValue()
       probe.setRegion = set as (v: string) => void
       return <i />
     }

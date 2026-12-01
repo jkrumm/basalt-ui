@@ -34,7 +34,7 @@ const written: TableState[] = []
 
 function handleOf(initial: TableState): StateHandle<TableState> {
   return {
-    use() {
+    useValue() {
       const [value, setValue] = useState(initial)
       return [
         value,

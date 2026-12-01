@@ -108,7 +108,7 @@ describe('persisted — keyed identity', () => {
 describe('persisted — setStorage and the storage option', () => {
   test('setStorage routes reads and writes and wakes subscribers', () => {
     const p = persisted('ss-route', { version: 1, initial: 'dflt' })
-    const hook = renderHook(() => p.use())
+    const hook = renderHook(() => p.useValue())
     const mem = memory()
     mem.setItem('basalt:ss-route', '{"v":1,"value":"from-memory"}')
 
@@ -211,7 +211,7 @@ describe('persisted — clearOwner', () => {
   test('subscribers re-render with initial', () => {
     const p = persisted('co-render:flag', { version: 1, initial: 'dflt' })
     p.set('chosen')
-    const hook = renderHook(() => p.use())
+    const hook = renderHook(() => p.useValue())
     expect(hook.result.current[0]).toBe('chosen')
 
     act(() => persisted.clearOwner('co-render'))

@@ -82,7 +82,7 @@ const SCHEMES: readonly Scheme[] = ['light', 'dark', 'auto']
 
 /** A row's value and setter as the source a `FormField` binds its control to. */
 function source<T>(value: T, set: (next: T) => void): ControlSource<T> {
-  return { use: () => [value, set] }
+  return { useValue: () => [value, set] }
 }
 
 // As a direct child of a `FormSection` box the switcher draws no row of its own: each of its rows

@@ -225,7 +225,7 @@ const isServer = (): boolean => false
 /** The views of one model: its `ViewStore` when the caller gave one, else the device store. */
 function useViews<T>(model: TableModel<T>): ViewList {
   const device = viewsStore(model.id)
-  const [onDevice] = device.use()
+  const [onDevice] = device.useValue()
   // A hydration render reads the server snapshot (no views): the list is ready on the client snapshot only.
   const hydrated = useSyncExternalStore(noSubscribe, isClient, isServer)
   const remote = useStoreViews(model.viewStore, model.id, model.count)
@@ -691,7 +691,7 @@ export function useTableViews<T>(
   const searchHandle: ControlHandle<string> = {
     key: `${model.id}.q`,
     kind: 'string',
-    use: () => [q, (next) => write.call(next)],
+    useValue: () => [q, (next) => write.call(next)],
     useSource: () => ({ source: 'own', inherited: undefined }),
     clear() {
       write.cancel()

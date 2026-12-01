@@ -25,7 +25,7 @@ describe('handle invariants (ctl-2)', () => {
       url: '/a?range=7d',
       // A mounted reader lends the router to `clear()`, which runs from an event handler.
       probe: () => {
-        handle(store, 'range').use()
+        handle(store, 'range').useValue()
         clear = handle(store, 'range').clear
       },
     })
@@ -42,7 +42,7 @@ describe('handle invariants (ctl-2)', () => {
       root: store,
       url: '/a?range=7d',
       probe: () => {
-        handle(store, 'range').use()
+        handle(store, 'range').useValue()
         clear = handle(store, 'range').clear
       },
     })

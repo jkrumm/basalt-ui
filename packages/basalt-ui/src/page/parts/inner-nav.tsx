@@ -36,7 +36,7 @@ type AnchorLink = Pick<Parameters<typeof AppLink>[0], 'href' | 'match'> & {
  */
 export type InnerNavHandle<K extends string> = PushField<K> & {
   useHref(): (value: K) => string
-  /** A `defineControls` field's choice write: it keeps the fallback pane in the URL, where `use()`'s setter unsets it. */
+  /** A `defineControls` field's choice write: it keeps the fallback pane in the URL, where `useValue()`'s setter unsets it. */
   choose?(value: K): void
 }
 
@@ -287,7 +287,7 @@ function FieldInnerNav<K extends string>({
 }): ReactElement {
   const loading = resolvePhase({ phase }).tag === 'loading'
   const handle = handleOf(state)
-  const [active, set] = state.use()
+  const [active, set] = state.useValue()
   const href = handle.useHref()
   const pick = (value: K): void => (handle.choose === undefined ? set(value) : handle.choose(value))
   const linkOf = (item: { id: string; href?: InnerNavItem['href'] }): AnchorLink =>

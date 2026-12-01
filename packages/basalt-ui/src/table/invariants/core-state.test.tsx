@@ -45,7 +45,7 @@ function Subject(props: {
 }): ReactNode {
   const { rows = ROWS, rowCount, page = 1, filters = [] } = props
   const handle: StateHandle<TableState> = {
-    use: () => {
+    useValue: () => {
       const s = createState()
       return [{ ...s, request: { ...s.request, page, filters } }, () => undefined]
     },

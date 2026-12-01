@@ -91,7 +91,7 @@ const foldsOf = (id: string) =>
  */
 export function useFlow({ id }: { id: string }): FlowHandle {
   const [tool, setTool] = useState<FlowTool>('pointer')
-  const [folds, setFolds] = foldsOf(id).use()
+  const [folds, setFolds] = foldsOf(id).useValue()
   const [pending, setPending] = useState<string | undefined>(undefined)
   const [groupOf] = useState(() => new Map<string, string>())
   const setFolded = (group: string, folded: boolean): void =>

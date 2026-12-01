@@ -105,7 +105,7 @@ describe('sort', () => {
 
 describe('client filter and paging', () => {
   const state = (patch: object) => ({
-    use: () =>
+    useValue: () =>
       [
         {
           v: 1,
@@ -520,7 +520,7 @@ function urlField(
     key: 'row',
     kind: 'string',
     isDefault: true,
-    use: () => [
+    useValue: () => [
       useSyncExternalStore(
         (listener) => {
           listeners.add(listener)
@@ -848,7 +848,7 @@ describe('detail bound to a field', () => {
 
   const filtered = (q: string): object => ({
     state: {
-      use: () =>
+      useValue: () =>
         [
           {
             v: 1,
@@ -969,7 +969,7 @@ function filterField(key: string): ControlHandle<string> & { set(v: string): voi
     get isDefault() {
       return value === 'all'
     },
-    use: () => [
+    useValue: () => [
       useSyncExternalStore(
         (listener) => {
           listeners.add(listener)
@@ -1077,7 +1077,7 @@ describe('the empty sentence of a table the page filtered', () => {
         options={
           {
             state: {
-              use: () =>
+              useValue: () =>
                 [
                   {
                     v: 1,

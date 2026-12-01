@@ -1,6 +1,6 @@
 import type { FieldSpec } from './field'
 
-/** What `store.useValues()` returns: each URL field under its key, as its handle's `use()` returns it. */
+/** What `store.useValues()` returns: each URL field under its key, as its handle's `useValue()` returns it. */
 export type ValuesOf<F> = Flatten<{
   [
     K in keyof F & string as F[K] extends { readonly lane: { readonly url: false } } ? never : K

@@ -115,7 +115,7 @@ describe('parts invariants', () => {
     const { container } = renderTable({
       pager: 'pages',
       state: {
-        use: () =>
+        useValue: () =>
           [
             {
               v: 1,

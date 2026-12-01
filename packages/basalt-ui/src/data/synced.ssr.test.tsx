@@ -80,7 +80,7 @@ describe('createSyncedState — SSR', () => {
   test('the server renders the Query value, else initial; never the mirror', async () => {
     const prefs = await define('server')
     mirror('server', 'mirror')
-    const View = () => <span>{prefs.use().value.theme}</span>
+    const View = () => <span>{prefs.useValue().value.theme}</span>
     expect(renderToString(withClient(createQueryClient(), <View />))).toContain('initial')
     const dehydrated = createQueryClient()
     dehydrated.setQueryData(['basalt', 'synced', 'server', 'u1'], {
@@ -92,7 +92,7 @@ describe('createSyncedState — SSR', () => {
 
   test('hydration has zero recoverable errors, then shows the mirror', async () => {
     const prefs = await define('hydrate')
-    const View = () => <span>{prefs.use().value.theme}</span>
+    const View = () => <span>{prefs.useValue().value.theme}</span>
     const html = renderToString(withClient(createQueryClient(), <View />))
     mirror('hydrate', 'mirror')
     const { errors, container } = await hydrate(html, withClient(createQueryClient(), <View />))

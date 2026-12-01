@@ -147,7 +147,7 @@ const history = Array.from({ length: 365 }, (_, i) => ({
 function Navigator() {
   const [value, setValue] = useState<RangeValue<Spans | 'custom'>>({ preset: '1m' })
   const handle: WindowHandle<Spans> = {
-    use: () => [value, setValue],
+    useValue: () => [value, setValue],
     options: [
       { value: '1m', label: '1M' },
       { value: 'all', label: 'All' },

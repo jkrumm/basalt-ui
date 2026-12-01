@@ -139,7 +139,7 @@ export type FrameHead = {
 }
 
 /** A boolean field handle, the state a header toggle or check reads and writes. */
-export type BooleanHandle = Pick<ControlHandle<boolean>, 'key' | 'use'>
+export type BooleanHandle = Pick<ControlHandle<boolean>, 'key' | 'useValue'>
 
 /**
  * A header button: one `Action` (a handler or a link), drawn with its label, or as an icon alone with
@@ -233,13 +233,13 @@ export type FrameTabs = {
     readonly label: string
     readonly count?: number | undefined
   }[]
-  use(): readonly [string, (value: string) => void]
+  useValue(): readonly [string, (value: string) => void]
 }
 
 /**
  * Counted tiles, built by `frameTiles(spec(handle, label, { facets }), …)`: one pressable tile per option of
  * an enum or multi handle, with its tone, count, share of the total and note. Opaque, so a handle of any
- * option type fits one frame prop. `use` is a hook: the pressed values and a toggle that presses a tile or,
+ * option type fits one frame prop. `useValue` is a hook: the pressed values and a toggle that presses a tile or,
  * on the pressed one, clears the handle (a multi keeps the other members).
  */
 export type FrameTiles = {
@@ -253,7 +253,7 @@ export type FrameTiles = {
     readonly count: number | undefined
     readonly note?: string | undefined
   }[]
-  use(): readonly [readonly string[], (value: string) => void]
+  useValue(): readonly [readonly string[], (value: string) => void]
 }
 
 /**

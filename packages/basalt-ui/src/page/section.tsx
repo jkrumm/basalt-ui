@@ -49,7 +49,7 @@ function BoundSection<K extends string>({
   state,
   ...props
 }: SectionProps<K> & { state: ControlHandle<boolean> }): ReactElement {
-  const [open, setOpen] = state.use()
+  const [open, setOpen] = state.useValue()
   return <SectionFrame {...props} collapse={{ open, onOpenChange: setOpen }} />
 }
 

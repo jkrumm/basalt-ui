@@ -1,4 +1,4 @@
-import { persisted, useFormat } from 'basalt-ui'
+import { persisted, useFormat, useControl } from 'basalt-ui'
 import { Composer } from 'basalt-ui/ai'
 import { MailList, MailThread } from 'basalt-ui/cards'
 import type { MailItem, MailMessage, QueryStateLike } from 'basalt-ui/cards'
@@ -350,7 +350,7 @@ export function Mailbox({
   const { mail, compose: composeField } = mailControls.field
   const f = useFormat()
   const compact = useSizeClass() === 'compact'
-  const [home, setHome] = composerHome.use()
+  const [home, setHome] = useControl(composerHome)
   const [selected, setSelected] = useState<readonly string[]>([])
   const [patches, setPatches] = useState<Readonly<Record<string, Patch>>>({})
   const patch = (ids: readonly string[], next: Patch): void =>

@@ -19,7 +19,7 @@ function message(component: string, body: string): string {
 /**
  * A prop the component reads into and cannot render without. This is the F-ERR-1 message: the
  * component names itself and the prop, instead of the read landing as
- * `undefined is not an object (evaluating 'field.use')`.
+ * `undefined is not an object (evaluating 'field.useValue')`.
  */
 export function requiredProp(component: string, prop: string, hint?: string): string {
   return message(component, `prop "${prop}" is required${hint === undefined ? '.' : ` — ${hint}`}`)

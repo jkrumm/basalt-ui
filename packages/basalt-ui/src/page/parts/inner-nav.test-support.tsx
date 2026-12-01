@@ -51,7 +51,7 @@ export function pushField<K extends string>(
     history: 'push',
     options: values.map((value) => ({ value, label: value })),
     writes,
-    use: () => {
+    useValue: () => {
       const stored = useSyncExternalStore(subscribe, raw, () => null)
       const value = values.find((v) => v === stored) ?? fallback
       return [value, go]

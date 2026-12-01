@@ -63,7 +63,7 @@ async function mount(config: keyof typeof CONFIGS, url: string, probe = false): 
     component: () => {
       if (probe) {
         for (const name of Object.keys(gym.field) as Name[]) {
-          setters[name] = gym.field[name].use()[1] as (v: never) => void
+          setters[name] = gym.field[name].useValue()[1] as (v: never) => void
         }
       }
       return createElement(Outlet)

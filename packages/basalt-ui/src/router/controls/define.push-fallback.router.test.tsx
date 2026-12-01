@@ -1,5 +1,5 @@
 /**
- * A push enum written back to its fallback through `use()`'s setter leaves the URL and still pushes
+ * A push enum written back to its fallback through `useValue()`'s setter leaves the URL and still pushes
  * an entry (`ViewTabs` on its default); `choose()` keeps the fallback (`InnerNav`'s pane choice).
  */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
@@ -32,7 +32,7 @@ describe('defineControls: a push enum at its fallback', () => {
     const history = createMemoryHistory({ initialEntries: ['/v?view=chart'] })
     const root = createRootRoute({
       component: () => {
-        handle.set = store.field.view.use()[1]
+        handle.set = store.field.view.useValue()[1]
         return createElement(Outlet)
       },
     })

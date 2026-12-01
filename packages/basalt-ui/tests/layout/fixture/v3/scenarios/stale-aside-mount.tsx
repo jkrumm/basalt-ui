@@ -65,7 +65,7 @@ function urlField(key: string): ControlHandle<string> {
   return {
     key,
     kind: 'string',
-    use: () => [useSyncExternalStore(subscribe, read, () => ''), (next) => write(next, false)],
+    useValue: () => [useSyncExternalStore(subscribe, read, () => ''), (next) => write(next, false)],
     useSource: () => ({ source: 'own', inherited: undefined }),
     clear: (options) => write('', options?.replace === true),
     get isDefault() {
@@ -121,8 +121,8 @@ function DeployTable({ name }: { name: string }): ReactElement {
 }
 
 function Screen(): ReactElement {
-  const [name] = service.use()
-  const [open] = deploy.use()
+  const [name] = service.useValue()
+  const [open] = deploy.useValue()
   return (
     <Page area="deploys">
       <nav className="flex gap-4 py-2">

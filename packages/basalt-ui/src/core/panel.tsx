@@ -218,7 +218,7 @@ export function PanelHandle({
 
 /** A stored width: `persisted`'s shape, so this module imports nothing but React. */
 export type WidthStore = {
-  use(): readonly [number | null, (next: number | null) => void]
+  useValue(): readonly [number | null, (next: number | null) => void]
 }
 
 export type PanelWidth = {
@@ -251,7 +251,7 @@ export function usePanelWidth({
   saved?: number | undefined
   onWidthChange?: ((px: number | null) => void) | undefined
 }): PanelWidth {
-  const [stored, setStored] = store.use()
+  const [stored, setStored] = store.useValue()
   const [live, setLive] = useState<{ px: number | null; name: string } | null>(null)
   const own = live !== null && live.name === name ? live : null
   const width = own !== null ? usable(own.px, min) : (usable(saved, min) ?? usable(stored, min))

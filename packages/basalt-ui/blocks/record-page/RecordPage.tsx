@@ -1,4 +1,4 @@
-import { useFormat } from 'basalt-ui'
+import { useFormat, useControl } from 'basalt-ui'
 import type { Format, NavTarget } from 'basalt-ui'
 import { EventList, RelationshipCard } from 'basalt-ui/cards'
 import type { QueryStateLike } from 'basalt-ui/cards'
@@ -431,8 +431,8 @@ export function RecordPage({
   // The demo has no server: an edit lives in the page, per supplier, over the one the inventory holds.
   const [edits, setEdits] = useState<Readonly<Record<string, Partial<Supplier>>>>({})
   const record = supplier === undefined ? undefined : { ...supplier, ...edits[id] }
-  const [tab] = recordControls.field.tab.use()
-  const [ordering, setOrdering] = recordControls.field.order.use()
+  const [tab] = useControl(recordControls.field.tab)
+  const [ordering, setOrdering] = useControl(recordControls.field.order)
   const related = records.data
   const f = useFormat()
   const activity = related === undefined ? [] : activityOf(f, related.orders, related.notes, now)

@@ -81,7 +81,7 @@ export type MiniMonthLike = ComponentType<{
 }>
 
 /** A field the schedule reads and writes: a `field` handle from `basalt-ui/router` fits it. */
-type FieldOf<T> = Pick<ControlHandle<T>, 'use'>
+type FieldOf<T> = Pick<ControlHandle<T>, 'useValue'>
 
 export type ScheduleProps<E extends ScheduleEvent = ScheduleEvent> = {
   /** The schedule's accessible name. */
@@ -428,8 +428,8 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
   const live = useNow(NOW_TICK)
   const now = props.now ?? live
   const today = todayIn(now, timeZone)
-  const [view, setView] = props.view.use()
-  const [dateValue, setDate] = props.date.use()
+  const [view, setView] = props.view.useValue()
+  const [dateValue, setDate] = props.date.useValue()
   const anchor = anchorOf(dateValue, today)
   const resolved = resolvePhase({ phase, empty: null })
   const shown = resolved.body ? (events ?? []) : []

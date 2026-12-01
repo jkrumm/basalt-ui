@@ -29,8 +29,8 @@ describe('persisted — one key, two instances', () => {
     const pA = persisted('shared-draft', { version: 1, initial: 'a' })
     const pB = persisted('shared-draft', { version: 1, initial: 'a' })
 
-    const a = renderHook(() => pA.use())
-    const b = renderHook(() => pB.use())
+    const a = renderHook(() => pA.useValue())
+    const b = renderHook(() => pB.useValue())
     expect(b.result.current[0]).toBe('a')
 
     act(() => {
@@ -47,10 +47,10 @@ describe('persisted — one key, two instances', () => {
     const pOther = persisted('k-two', { version: 1, initial: 0 })
 
     let otherRenders = 0
-    const shared = renderHook(() => pShared.use())
+    const shared = renderHook(() => pShared.useValue())
     renderHook(() => {
       otherRenders += 1
-      return pOther.use()
+      return pOther.useValue()
     })
     const before = otherRenders
 
@@ -66,11 +66,11 @@ describe('persisted — one key, two instances', () => {
     const pA = persisted('shared-unmount', { version: 1, initial: 'a' })
     const pB = persisted('shared-unmount', { version: 1, initial: 'a' })
 
-    const a = renderHook(() => pA.use())
-    const b = renderHook(() => pB.use())
+    const a = renderHook(() => pA.useValue())
+    const b = renderHook(() => pB.useValue())
     a.unmount()
 
-    const c = renderHook(() => pA.use())
+    const c = renderHook(() => pA.useValue())
     act(() => {
       c.result.current[1]('later')
     })
@@ -84,7 +84,7 @@ describe('persisted — one key, two instances', () => {
       initial: { title: '' },
     })
 
-    const { result } = renderHook(() => pDraft.use())
+    const { result } = renderHook(() => pDraft.useValue())
     const first = result.current[0]
     act(() => {
       result.current[1]({ title: 'one' })
@@ -94,14 +94,14 @@ describe('persisted — one key, two instances', () => {
     expect(first).not.toBe(written)
     expect(written).toEqual({ title: 'one' })
     // Same raw string → same parsed reference, which is what keeps useSyncExternalStore quiet.
-    expect(renderHook(() => pDraft.use()).result.current[0]).toBe(written)
+    expect(renderHook(() => pDraft.useValue()).result.current[0]).toBe(written)
   })
 })
 
 describe('persisted — unset is not written-false', () => {
   test('isSet is false until a write, then true even when the value equals `initial`', () => {
     const pStore = persisted('unset-flag', { version: 1, initial: false })
-    const { result } = renderHook(() => pStore.use())
+    const { result } = renderHook(() => pStore.useValue())
     expect(result.current[0]).toBe(false)
     expect(pStore.isSet()).toBe(false)
 
@@ -116,13 +116,13 @@ describe('persisted — unset is not written-false', () => {
   test('a value already in storage reads as set; a corrupt one does not', () => {
     const pStore = persisted('unset-flag-2', { version: 1, initial: true })
     localStorage.setItem('basalt:unset-flag-2', JSON.stringify({ v: 1, value: false }))
-    const stored = renderHook(() => pStore.use())
+    const stored = renderHook(() => pStore.useValue())
     expect(stored.result.current[0]).toBe(false)
     expect(pStore.isSet()).toBe(true)
     stored.unmount()
 
     localStorage.setItem('basalt:unset-flag-2', 'not json')
-    const corrupt = renderHook(() => pStore.use())
+    const corrupt = renderHook(() => pStore.useValue())
     expect(corrupt.result.current[0]).toBe(true)
     expect(pStore.isSet()).toBe(false)
   })
@@ -130,7 +130,7 @@ describe('persisted — unset is not written-false', () => {
   test('a stale-version envelope is not set, and the value stays `initial`', () => {
     const pStore = persisted('stale-flag', { version: 2, initial: 'dflt' })
     localStorage.setItem('basalt:stale-flag', JSON.stringify({ v: 1, value: 'old' }))
-    const { result } = renderHook(() => pStore.use())
+    const { result } = renderHook(() => pStore.useValue())
     expect(result.current[0]).toBe('dflt')
     expect(pStore.isSet()).toBe(false)
   })
@@ -150,7 +150,7 @@ describe('persisted — unset is not written-false', () => {
       schema,
     })
     localStorage.setItem('basalt:schema-flag', JSON.stringify({ v: 1, value: 42 }))
-    const { result } = renderHook(() => pStore.use())
+    const { result } = renderHook(() => pStore.useValue())
     expect(result.current[0]).toBe('dflt')
     expect(pStore.isSet()).toBe(false)
   })
@@ -162,14 +162,14 @@ describe('persisted — unset is not written-false', () => {
       migrate: (old) => Number(old) * 10,
     })
     localStorage.setItem('basalt:migrated-flag', JSON.stringify({ v: 1, value: 4 }))
-    const { result } = renderHook(() => pStore.use())
+    const { result } = renderHook(() => pStore.useValue())
     expect(result.current[0]).toBe(40)
     expect(pStore.isSet()).toBe(true)
   })
 
   test('when the write throws, the explicit choice still wins for the session', () => {
     const pStore = persisted('blocked-flag', { version: 1, initial: false })
-    const { result } = renderHook(() => pStore.use())
+    const { result } = renderHook(() => pStore.useValue())
     const real = window.localStorage
     Object.defineProperty(window, 'localStorage', {
       configurable: true,
@@ -202,7 +202,7 @@ describe('persisted — unset is not written-false', () => {
   test('removeItem plus a storage event returns the store to unset', () => {
     const pStore = persisted('removed-flag', { version: 1, initial: 'dflt' })
     localStorage.setItem('basalt:removed-flag', JSON.stringify({ v: 1, value: 'chosen' }))
-    const { result } = renderHook(() => pStore.use())
+    const { result } = renderHook(() => pStore.useValue())
     expect(result.current[0]).toBe('chosen')
     expect(pStore.isSet()).toBe(true)
 
@@ -217,6 +217,6 @@ describe('persisted — unset is not written-false', () => {
 
   test('createPersistedState keeps its two-element contract', () => {
     const pState2 = persisted('two-tuple', { version: 1, initial: 0 })
-    expect(renderHook(() => pState2.use()).result.current).toHaveLength(2)
+    expect(renderHook(() => pState2.useValue()).result.current).toHaveLength(2)
   })
 })

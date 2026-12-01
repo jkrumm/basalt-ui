@@ -56,7 +56,7 @@
       "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui#createPersistedState",
-      "to": "persisted(key, opts).use() from basalt-ui",
+      "to": "useControl(persisted(key, opts)) from basalt-ui",
       "manual": true,
       "note": "storage keys unchanged; a store with a URL field goes to defineControls"
     },

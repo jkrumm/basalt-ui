@@ -26,7 +26,7 @@ const tabs = {
   render: () => <ViewTabs state={plan.field.as} label="Plan view" />,
 } as const
 export function Plan({ tasks }: { tasks: readonly Task[] }) {
-  const [view] = plan.field.as.use()
+  const { as: view } = plan.useValues()
   const focus = useChartFocus(tasks, { announce: (t) => t.title })
   const table = useDataTable({
     id: 'plan-tasks',

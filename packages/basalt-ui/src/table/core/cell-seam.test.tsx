@@ -96,7 +96,7 @@ function Subject({
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
     state: {
-      use: () =>
+      useValue: () =>
         [
           { v: 1, request: { ...REQUEST, ...request }, display: { visibility: {} } },
           () => undefined,

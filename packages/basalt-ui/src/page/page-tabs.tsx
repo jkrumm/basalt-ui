@@ -35,7 +35,7 @@ function HandleTabs<K extends string>({
   badges: Partial<Record<K, PageTabBadge>> | undefined
   look: TabsLook
 }): ReactElement {
-  const [value, set] = state.use()
+  const [value, set] = state.useValue()
   return (
     <Tabs
       variant={look}

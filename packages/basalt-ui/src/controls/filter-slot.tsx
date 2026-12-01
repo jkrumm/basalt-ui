@@ -60,7 +60,7 @@ function ResetAll({ specs }: { specs: readonly AnySpec[] }): ReactElement | null
   // Subscribe to every handle so the button appears and goes with the values.
   for (const s of specs) {
     // oxlint-disable-next-line react/rules-of-hooks -- a slot's specs are fixed for its lifetime
-    s.handle.use()
+    s.handle.useValue()
   }
   const changed = specs.filter((s) => !s.handle.isDefault)
   if (changed.length === 0) return null
@@ -117,7 +117,7 @@ function CustomView<T>({
   const presentation = use(ControlPresentationContext)
   const t = useMessages(homeMessages)
   const format = useFormat()
-  const [value, set] = handle.use()
+  const [value, set] = handle.useValue()
   // oxlint-disable-next-line react/rules-of-hooks -- a handle's hooks are fixed for its lifetime
   const { source, inherited } = handle.useSource()
   const overrides = source === 'override'

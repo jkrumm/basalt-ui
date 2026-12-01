@@ -21,7 +21,7 @@
       "to": "defineControls({ id, scope, fields }) from basalt-ui/router, where a field has a URL lane",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "persisted-only stores go to persisted(key, opts).use(); a store mixing both lanes splits in two; a store with no URL field is the state row st-createLocalStore",
+      "note": "persisted-only stores go to useControl(persisted(key, opts)); a store mixing both lanes splits in two; a store with no URL field is the state row st-createLocalStore",
       "verify": "tsc, then migrate --check"
     },
     {

@@ -42,8 +42,8 @@ function Linked({ pin = true, href }: { pin?: boolean; href?: boolean }): ReactE
         events={EVENTS}
         now={NOW}
         focus={focus}
-        view={{ use: () => [view, setView] }}
-        date={{ use: () => [date, setDate] }}
+        view={{ useValue: () => [view, setView] }}
+        date={{ useValue: () => [date, setDate] }}
         {...(href === true && { href: (e: ScheduleEvent) => `#${e.id}` })}
       />
       <EventList
@@ -143,8 +143,8 @@ describe('Schedule with a shared focus', () => {
           events={EVENTS}
           now={NOW}
           focus={focus}
-          view={{ use: () => ['week', () => {}] }}
-          date={{ use: () => ['', () => {}] }}
+          view={{ useValue: () => ['week', () => {}] }}
+          date={{ useValue: () => ['', () => {}] }}
           rail={{
             upNext: 0,
             content: <EventList title="List" now={NOW} focus={focus} items={items} />,

@@ -43,13 +43,13 @@ Seed each bar at the first measurement plus 5 %, rounded up to 0.5 KB; ratchet i
 
 ## Is the React Compiler on?
 
-basalt-ui ships uncompiled and compiler-clean; compiling is your Vite config (`plugins: [react(), babel({ presets: [reactCompilerPreset()] }), basalt()]`, `@rolldown/plugin-babel`). Check the output, not the config: compiled code carries the memo cache.
+basalt-ui ships uncompiled; compiling is your Vite config (`plugins: [react(), babel({ presets: [reactCompilerPreset()] }), basalt()]`, `@rolldown/plugin-babel`). Check the output, not the config: compiled code carries the memo cache.
 
 ```sh
 grep -rl 'react.memo_cache_sentinel' dist/assets || { echo 'React Compiler is not active'; exit 1; }
 ```
 
-With it on, write no `useMemo`, `useCallback` or `memo` for speed.
+With it on, write no `useMemo`, `useCallback` or `memo` for speed, and read every state handle with `useControl(handle)`: the compiler caches a hook it cannot see.
 
 ## Find a slow route in DevTools
 

@@ -28,7 +28,7 @@ export function FrameTilesRow({
   phase?: RegionPhase
 }): ReactElement {
   const format = useFormat()
-  const [pressed, toggle] = tiles.use()
+  const [pressed, toggle] = tiles.useValue()
   const ready = phase === 'other'
   const total = tiles.options.reduce((sum, option) => sum + (option.count ?? 0), 0)
   return (

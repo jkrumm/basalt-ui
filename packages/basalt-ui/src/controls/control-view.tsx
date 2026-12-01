@@ -72,7 +72,7 @@ function ResetIcon(): ReactElement {
 export function ControlView({ spec, className }: ControlViewProps): ReactElement {
   const presentation = use(ControlPresentationContext)
   const t = useMessages(controls)
-  const [value, set] = spec.handle.use()
+  const [value, set] = spec.handle.useValue()
   // oxlint-disable-next-line react/rules-of-hooks -- a handle's hooks are fixed for its lifetime; one spec per mount
   const { source, inherited } = spec.handle.useSource()
   const overrides = source === 'override'

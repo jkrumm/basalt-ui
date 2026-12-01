@@ -148,6 +148,7 @@
   "useDataTable": "linewatch:web/src/components/outage-table.tsx",
   "useFlow": "basalt-ui:apps/playground/src/routes/ref/flow.tsx (the handle the canvas and the checklist share)",
   "useTableViews": "basalt-ui:apps/playground/src/recipes/saved-views.tsx",
+  "useControl": "basalt-ui:apps/playground/src/routes/settings.tsx (the synced preferences, their fields and the settings section, read the way every playground and expression handle is)",
   "useFormat": "linewatch:web/src/lib/format.ts",
   "useFormDraft": "argo:apps/dashboard/src/routes/strength-tracker.tsx",
   "useFreshness": "argo:apps/dashboard/src/routes/__root.tsx",

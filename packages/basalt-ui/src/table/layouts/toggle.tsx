@@ -36,7 +36,7 @@ export function layoutHandle<T>(model: TableModel<T>): ControlHandle<string> {
     key: `${model.id}.layout`,
     kind: 'enum',
     options: model.layouts.map(({ id, label }) => ({ value: id, label })),
-    use: () => [model.layout, (next) => model.setLayout(next)],
+    useValue: () => [model.layout, (next) => model.setLayout(next)],
     useSource: () => ({ source: 'own', inherited: undefined }),
     clear: () => model.setLayout('table'),
     isDefault: model.layout === 'table',

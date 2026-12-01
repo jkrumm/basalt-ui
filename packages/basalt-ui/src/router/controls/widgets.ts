@@ -28,7 +28,7 @@ export type WidgetKind = 'enum' | 'multi' | 'string' | 'number' | 'boolean' | 'r
 export type WidgetSource = {
   readonly kind: WidgetKind
   readonly key: string
-  readonly use: () => readonly [unknown, (value: never) => void]
+  readonly useValue: () => readonly [unknown, (value: never) => void]
 }
 
 /** A widget field that owns its choice: a URL field spec of a widget kind, its fallback the only default. */
@@ -40,7 +40,7 @@ export type WidgetField = WidgetSource | OwnWidgetField
 export type WidgetsInput = Readonly<Record<string, Readonly<Record<string, WidgetField>>>>
 
 type ValueOf<H extends WidgetField> = H extends WidgetSource
-  ? ReturnType<H['use']>[0]
+  ? ReturnType<H['useValue']>[0]
   : H extends FieldSpec<infer V, WidgetKind, true>
     ? V
     : never
@@ -215,13 +215,13 @@ const noInherited = (): readonly [unknown, () => void] => [undefined, () => {}]
 
 /** A bound handle as it is; an owned spec as a source with its own key, no inherited value and its own options. */
 function runtimeSource(declared: WidgetField, key: string): RuntimeSource | undefined {
-  if ('use' in declared) return declared as RuntimeSource
+  if ('useValue' in declared) return declared as RuntimeSource
   const own = declared as OwnWidgetField
   if (own.lane?.url !== true || typeof own.fallback === 'function') return undefined
   return {
     kind: own.kind,
     key,
-    use: noInherited,
+    useValue: noInherited,
     url: true,
     codec: own.codec,
     options: optionsOf(own),
@@ -290,10 +290,10 @@ function overrideOf(binding: Binding, search: Raw): unknown {
 function widgetHandle(binding: Binding, io: StoreIo): WidgetHandle<unknown> {
   const { source, key, widget, field, codec, params } = binding
   const encode = (value: unknown): Raw => codec.encode(key, value)
-  const use = (): [unknown, (value: unknown) => void] => {
+  const useValue = (): [unknown, (value: unknown) => void] => {
     const router = io.useRouter()
     const override = io.useSelect((search) => overrideOf(binding, search), true)
-    const [inherited] = source.use()
+    const [inherited] = source.useValue()
     return [
       resolveWidget(override, inherited, source.fallback).value,
       (next) => {
@@ -318,11 +318,11 @@ function widgetHandle(binding: Binding, io: StoreIo): WidgetHandle<unknown> {
     history: 'replace',
     url: true,
     params,
-    use,
+    useValue,
     useSource: () => {
       io.useRouter()
       const override = io.useSelect((search) => overrideOf(binding, search), true)
-      const [inherited] = source.use()
+      const [inherited] = source.useValue()
       const resolved = resolveWidget(override, inherited, source.fallback)
       return { source: resolved.source, inherited: resolved.inherited }
     },

@@ -36,7 +36,7 @@ const field: ControlHandle<string> = {
   key: 'issue',
   kind: 'string',
   isDefault: true,
-  use: () => [useSyncExternalStore(subscribe, () => value), set],
+  useValue: () => [useSyncExternalStore(subscribe, () => value), set],
   useSource: () => ({ source: 'own', inherited: undefined }),
   clear: () => set(''),
 } as unknown as ControlHandle<string>

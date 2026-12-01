@@ -325,7 +325,7 @@ function AttachedButton({
  * value it takes from this box's own writes never does, however late a URL field reports it.
  */
 function SearchBox({ search, className }: { search: PageSearch; className: string }): ReactElement {
-  const [value, set] = search.state.use()
+  const [value, set] = search.state.useValue()
   const box = useRef<HTMLDivElement>(null)
   useSearchHint(search.hint, box)
   const [text, setText] = useState(value)
@@ -383,7 +383,7 @@ function SearchBox({ search, className }: { search: PageSearch; className: strin
  * its room to the tabs: a phone draws a table as cards whichever layout is set.
  */
 function LayoutToggle<L extends string>({ layout }: { layout: PageLayout<L> }): ReactElement {
-  const [value, set] = layout.state.use()
+  const [value, set] = layout.state.useValue()
   // Pressed icon buttons on a tinted track, the look of `Segmented` without its toggle group in
   // the page barrel. One stays pressed: picking the pressed one again keeps it.
   return (

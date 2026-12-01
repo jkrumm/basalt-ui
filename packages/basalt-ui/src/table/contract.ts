@@ -212,7 +212,7 @@ export type ColumnKeysOf<C extends readonly KindColumn<never, string, string>[]>
 export type RowState = 'muted' | 'error' | { state: 'muted' | 'error'; text: string }
 
 /** Structural state handle (a `ControlHandle` of `table: field.composite(...)` satisfies it). */
-export type StateHandle<S> = { use(): [S, (next: S) => void] }
+export type StateHandle<S> = { useValue(): [S, (next: S) => void] }
 
 /** What a bulk action runs on: the ticked rows and the selection they came from. */
 export type BulkTarget<T> = { rows: readonly T[]; selection: Selection }

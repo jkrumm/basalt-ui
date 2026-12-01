@@ -55,7 +55,7 @@ const ROWS: readonly Row[] = [
 const store = defineControls({ id: 'views-url', scope: 'page', fields: { view: field.string('') } })
 
 function Table({ bound }: { bound: boolean }): ReactElement {
-  const [applied, setApplied] = store.field.view.use()
+  const [applied, setApplied] = store.field.view.useValue()
   const t = useDataTable({
     id: 'url',
     label: 'Rows',

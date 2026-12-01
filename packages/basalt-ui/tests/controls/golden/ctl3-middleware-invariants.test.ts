@@ -19,7 +19,7 @@ describe('middleware and write invariants (ctl-3)', () => {
       pages: { '/a': store },
       url: '/a?tab=errors&page=3',
       probe: () => {
-        write = handle(store, 'tab').use()[1] as never
+        write = handle(store, 'tab').useValue()[1] as never
       },
     })
     write('errors' as never)

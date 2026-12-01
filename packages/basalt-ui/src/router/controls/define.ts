@@ -119,7 +119,7 @@ export type FieldHandle<
   useHref(): (value: V) => string
   /**
    * Writes what a click on `link(value)` writes: a push enum keeps its fallback in the URL
-   * (`?section=general`, read by `useIsSet()`), where `use()`'s setter unsets it (a view tab back on
+   * (`?section=general`, read by `useIsSet()`), where `useValue()`'s setter unsets it (a view tab back on
    * its default). What `InnerNav` calls.
    */
   choose(value: V): void
@@ -203,7 +203,7 @@ export type Controls<Id extends string, Scp extends Scope, F, W = {}> = {
   readonly widget: WidgetHandles<W>
   /** The live `w.` keys, their widgets and the reset (`Reset overrides`). */
   useOverrides(): Overrides
-  /** Every URL field's value under its key, as its handle's `use()` returns it; stable while they do not change. */
+  /** Every URL field's value under its key, as its handle's `useValue()` returns it; stable while they do not change. */
   useValues(): ValuesOf<F>
   /** How many fields differ from their fallback: the `n` of `Filters (n)`. */
   useActiveCount(): number
@@ -397,7 +397,7 @@ type Entry = { name: string; spec: AnyFieldSpec; codec: Codec<unknown>; params: 
  * `.labels()`. Lanes are declared once: `{ history: 'push' }` on a URL field, `{ url: false,
  * persist }` for a device (`basalt:<id>`) or memory field; only those may take a thunk fallback.
  * Mount `validateSearch` (or `extend(schema)` for foreign params; never a hand wrapper, which loses
- * the brand) with `search: { middlewares }`. A handle's `use()` gives `[value, set]`, `clear()`
+ * the brand) with `search: { middlewares }`. A handle's `useValue()` gives `[value, set]`, `clear()`
  * unsets (explicit `undefined`; a push field unsets as a push, `clear({ replace: true })` or a `batchWrites` reset replaces), `link(v)` spreads into a typed `Link`; `resets` unsets sibling
  * params in the same navigate. Defaults stay out of the URL while the validated search is
  * complete. A global's params are exclusive (a second store naming one throws at definition), a
@@ -406,8 +406,8 @@ type Entry = { name: string; spec: AnyFieldSpec; codec: Codec<unknown>; params: 
  * subtree of the layout route that mounts it; `widgets: { card: { field: handle } }` binds a card to a
  * scalar handle (a global or page field): it inherits the value and writes only its own
  * `w.<card>.<field>` key (`store.widget`, `store.useOverrides()`; see `docs/widgets.md`).
- * The store reads whole: `useValues()` gives every URL field's value in one call, as its `use()` returns it
- * (a range as its `RangeValue`, so `toWindow(values.opened)` compiles), instead of one `use()` per field; `useActiveCount()` counts the fields that differ from their fallback (the `n` of
+ * The store reads whole: `useValues()` gives every URL field's value in one call, as its `useValue()` returns it
+ * (a range as its `RangeValue`, so `toWindow(values.opened)` compiles), instead of one `useValue()` per field; `useActiveCount()` counts the fields that differ from their fallback (the `n` of
  * `Filters (n)`); `useReset()` returns the callback that unsets every field, the view tab and the open
  * record with the filters; `useReset({ only: [list.field.q, list.field.status] })` unsets just those
  * in one navigate and keeps the rest: the Clear filters of a table's or chart card's `empty.filtered`
@@ -440,7 +440,7 @@ type Entry = { name: string; spec: AnyFieldSpec; codec: Codec<unknown>; params: 
  *   search: { middlewares: list.middlewares },
  * })
  *
- * const [q, setQ] = list.field.q.use()
+ * const [q, setQ] = useControl(list.field.q)
  * <Link to="/list" {...list.field.status.link(['open'])} />
  * // beside `empty: { filtered: { reset } }`: clear the filters, keep the view and the open record
  * const reset = list.useReset({ only: [list.field.q, list.field.status] }) // or `{ only: slot }`, the page's filterSlot([...])
@@ -610,7 +610,7 @@ export function defineControls<
       url: spec.lane.url,
       params: entry.params,
       bounds: spec.bounds,
-      use: spec.lane.url ? useUrlField : useLocalField,
+      useValue: spec.lane.url ? useUrlField : useLocalField,
       useIsSet: spec.lane.url
         ? useUrlIsSet
         : () => Object.hasOwn(useLaneRecord(laneOf(entry)), name),

@@ -284,7 +284,7 @@ function PeekSheet({
   children,
   guard,
 }: PeekProps & { guard: LeaveGuard }): ReactElement {
-  const [stored, setPresent] = presentationStore(kind, defaultPresent).use()
+  const [stored, setPresent] = presentationStore(kind, defaultPresent).useValue()
   const drawer = stored === 'drawer' || stored === 'corner'
   return (
     <Sheet
@@ -387,7 +387,7 @@ function PeekPanel({
   const t = useMessages(page)
   const slot = useContext(ShellOverlayContext)
   const node = useRef<HTMLElement | null>(null)
-  const [stored, setPresent] = presentationStore(kind, defaultPresent).use()
+  const [stored, setPresent] = presentationStore(kind, defaultPresent).useValue()
   const [minimised, setMinimised] = useState(false)
   // Where the window was dragged to, so a restore from the chip brings it back there.
   const [placedAt, setPlacedAt] = useState<WindowRect | null>(null)

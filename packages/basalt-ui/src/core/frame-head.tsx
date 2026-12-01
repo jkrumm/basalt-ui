@@ -163,7 +163,7 @@ function ButtonTool({ action }: { action: HeadButton }): ReactElement {
 }
 
 function ToggleTool({ action }: { action: HeadToggle }): ReactElement {
-  const [pressed, set] = action.handle.use()
+  const [pressed, set] = action.handle.useValue()
   const iconOnly = action.icon !== undefined
   return (
     <button
@@ -184,7 +184,7 @@ function ToggleTool({ action }: { action: HeadToggle }): ReactElement {
 const identOf = (id: string): string => id.replace(/[^\w-]/g, '')
 
 function CheckRow({ label, handle }: HeadChecks['items'][number]): ReactElement {
-  const [checked, set] = handle.use()
+  const [checked, set] = handle.useValue()
   return (
     <button
       type="button"

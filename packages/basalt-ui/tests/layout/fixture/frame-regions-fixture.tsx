@@ -20,7 +20,7 @@ const STATUS: FilterSpec<string> = {
   handle: {
     key: 'status',
     kind: 'enum',
-    use: () => ['all', () => undefined],
+    useValue: () => ['all', () => undefined],
     useSource: () => ({ source: 'own', inherited: undefined }),
     clear: () => undefined,
     isDefault: true,

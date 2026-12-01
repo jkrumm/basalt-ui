@@ -117,7 +117,9 @@ describe('FormField row', () => {
 
   test('a bare use() handle (a synced field) binds like a control and applies at once', () => {
     let value = 'x'
-    const synced = { use: (): [string, (v: string) => void] => [value, (v) => void (value = v)] }
+    const synced = {
+      useValue: (): [string, (v: string) => void] => [value, (v) => void (value = v)],
+    }
     const { getByRole } = render(
       <FormField label="Language" control={synced}>
         {(bind) => <Input {...bind} />}

@@ -144,7 +144,7 @@ function ListBlock({ row, block }: { row: RailBlockRow; block: CoreListBlock }):
   const [folded, setFolded] = persisted<boolean>(row.foldKey, {
     version: FOLD_VERSION,
     initial: false,
-  }).use()
+  }).useValue()
   const visible = row.visibleCount ?? block.items.length
   const Icon = row.rail === 'dot' ? block.icon : undefined
   const header = (

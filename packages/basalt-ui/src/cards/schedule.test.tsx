@@ -34,8 +34,8 @@ function Harness(
       label="Deliveries"
       events={EVENTS}
       {...props}
-      view={{ use: () => [view, setView] }}
-      date={{ use: () => [date, setDate] }}
+      view={{ useValue: () => [view, setView] }}
+      date={{ useValue: () => [date, setDate] }}
     />
   )
 }

@@ -41,7 +41,7 @@ function handle(initial: boolean) {
   const bound: ControlHandle<boolean> = {
     key: 'inspector',
     kind: 'boolean',
-    use: () => {
+    useValue: () => {
       const [v, setV] = useState(value)
       return [
         v,
@@ -66,7 +66,7 @@ function recordHandle(initial: string) {
   const bound: ControlHandle<string> = {
     key: 'record',
     kind: 'string',
-    use: () => {
+    useValue: () => {
       const [v, setV] = useState(initial)
       // The store's `clear()` unsets the field: the hook re-reads it as the empty fallback.
       recordClear = () => setV('')
@@ -227,7 +227,7 @@ function RowAndAside() {
   const bound: ControlHandle<boolean> = {
     key: 'inspector',
     kind: 'boolean',
-    use: () => [open, setOpen],
+    useValue: () => [open, setOpen],
     useSource: () => ({ source: 'own', inherited: undefined }),
     clear: () => setOpen(false),
     isDefault: !open,

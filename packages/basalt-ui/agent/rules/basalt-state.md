@@ -12,7 +12,7 @@ State a control reads or writes is a field handle; the URL wins over device stor
 ## Fields
 
 - A filter, tab, range or view is a `field` handle from `basalt-ui/router`, never `useState`. [type:ControlHandle]
-- A handle's `clear()` unsets; it never writes the fallback. [type:ControlHandle]
+- Read a handle (a field, a `persisted` store, a synced state) with `useControl(handle)` from `basalt-ui`, never by calling its hook as a method, which the React Compiler caches; its `clear()` unsets and never writes the fallback. [type:ValueHandle] [type:ControlHandle]
 - A value another store owns binds through `externalField`, with no lane of its own. [type:FieldLike]
 - Table view state persists through a `ViewStore`. [type:ViewStore]
 
