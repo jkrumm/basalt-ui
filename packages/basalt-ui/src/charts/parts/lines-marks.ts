@@ -10,6 +10,7 @@ import { areaGradientId, defaultNumberFormat, rampGradientId } from '../core/com
 import { CV } from '../core/theme'
 import { BASALT } from '../../tokens'
 import { chartCurve } from '../core/curves'
+import { insideTicksOf } from '../label-obstacles'
 import { claimLabelBoxes, endLabelMarks, endLabelPlan } from '../labels'
 import type { LinesNaming } from '../labels'
 import { drawnRows, lineMark, linePaint, loneDots, markersOf, yScaleOf } from '../marks'
@@ -120,10 +121,25 @@ const EXTREME_FLIP = 0.72
 /** Within this many px of the plot's top or bottom a caption moves inside by as much. */
 const EXTREME_EDGE = 10
 
+/** Air a caption keeps from an inside y label, px. */
+const TICK_AIR = 4
+
+/** How far right of its point a caption centred `mid` px down must start to clear the inside y labels. */
+function clearOfTicks(plot: object, x: number, mid: number): number {
+  let dx = EXTREME_DX
+  for (const t of insideTicksOf(plot)) {
+    if (Math.abs(t.top + t.height / 2 - mid) < t.height + TICK_AIR / 2) {
+      dx = Math.max(dx, t.left + t.width + TICK_AIR - x)
+    }
+  }
+  return dx
+}
+
 /**
  * The highest and the lowest drawn point of a line inside the x domain, each with a ringed dot and a
  * caption (`High 69.0k`, `Low 3.2k`) level with it, on the side of the point the plot has room on: a
- * point on the plot's top or bottom edge keeps its caption inside.
+ * point on the plot's top or bottom edge keeps its caption inside, and one level with a y label
+ * standing inside the plot starts right of that label.
  * A flat line, or one with fewer than two points in view, names neither.
  */
 export function extremeMarks<D>(
@@ -163,7 +179,13 @@ export function extremeMarks<D>(
     return EXTREME_DY
   }
   const caption = (r: PlotRow<D, ChartX>, word: string, id: string) => {
-    const flip = (plot.xFraction(r.x) ?? 0) > EXTREME_FLIP
+    const fraction = plot.xFraction(r.x) ?? 0
+    const flip = fraction > EXTREME_FLIP
+    const dy = dyAt(r.y as number)
+    // A flipped caption runs left from the far side of the plot: it never reaches the y labels.
+    const dx = flip
+      ? -EXTREME_DX
+      : clearOfTicks(plot, fraction * plot.plotWidth, depthPx(r.y as number) + dy - EXTREME_DY)
     return decorative(
       text([r], {
         id,
@@ -173,8 +195,8 @@ export function extremeMarks<D>(
         fill: CV.ink,
         fontSize: BASALT.text.micro,
         anchor: flip ? 'end' : 'start',
-        dx: flip ? -EXTREME_DX : EXTREME_DX,
-        dy: dyAt(r.y as number),
+        dx,
+        dy,
         ...(yScale !== undefined && { yScale }),
       }),
     )

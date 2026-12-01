@@ -92,6 +92,16 @@ export function markDot(box: LabelBox): LabelBox {
 /** Whether the host published `box` as a dot. */
 export const isDotBox = (box: LabelBox): boolean => dotBoxes.has(box)
 
+const insideTicks = new WeakMap<object, () => readonly LabelBox[]>()
+
+/** Records the y labels a narrow chart stands inside `plot`, for the marks the host itself places. */
+export function claimInsideTicks(plot: object, boxes: () => readonly LabelBox[]): void {
+  insideTicks.set(plot, boxes)
+}
+
+/** The boxes {@link claimInsideTicks} recorded for `plot`, in its px; none while the labels have a column. */
+export const insideTicksOf = (plot: object): readonly LabelBox[] => insideTicks.get(plot)?.() ?? []
+
 /** A box in a share of the plot width and a span of values on an axis with `domain`, as plot px. */
 export function pxBox(box: ValueBox, domain: readonly [number, number], plot: PlotPx): LabelBox {
   const [lo, hi] = [Math.min(...domain), Math.max(...domain)]

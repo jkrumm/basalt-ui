@@ -108,7 +108,9 @@ export const rows: readonly RowDef[] = [
     // chunk loaded only when a chart takes the canvas path (this row sums every chunk); the rest is static: the loader
     // and mark wrapper (`charts/canvas.ts`), the line envelope (`thinLine`), the token read (`core/resolved-tokens`), the
     // tooltip note row and the engine's mark-state module, now a chunk the entry shares with the painter.
-    ceiling: 163500,
+    // 163500 -> 163600 (Issue 4068): 163594 B measured, +~120 B gz over master (163470): the inside y labels handed to
+    // the extremes captions, so a caption level with one starts right of it.
+    ceiling: 163600,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -159,6 +161,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 163500,
+      to: 163600,
+      consumer:
+        "Issue 4068: apps/playground/src/routes/charts.tsx draws a weight line with extremes, whose 'High 84.5 kg' caption stood over the inside y label 84 at 390 wide",
+      repo: 'basalt-ui',
+    },
     {
       from: 162400,
       to: 163500,

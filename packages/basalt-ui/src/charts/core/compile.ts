@@ -60,6 +60,7 @@ import { estimateWidth, lineHeight } from '../label-place'
 import type { LabelBox as PxBox } from '../chart-labels'
 import {
   captionPx,
+  claimInsideTicks,
   markDot,
   pathBoxes,
   pxBox,
@@ -3025,6 +3026,9 @@ export function compileCartesian<T, X extends ChartX>(
       // The page's own labels come before the captions unless a value label already placed them: a
       // caption is the first thing to give way to a data label.
       const captionsFirst = placedCaptions !== undefined
+      if (yInsideOf(laid, cls, axes.right !== null)) {
+        claimInsideTicks(plot, () => insideTickBoxes(input, axes, cls, plot.plotHeight))
+      }
       const kindMarks = withHostObstacles(
         captionsFirst
           ? () => [...hostBoxes(), ...valueLabels.boxes]
