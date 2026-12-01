@@ -21,6 +21,8 @@ const HAS_LETTER = /\p{L}/u
 /** A message key (`table.retry`): dotted lower-case identifiers, never shown. */
 const MESSAGE_KEY = /^[a-z][\w-]*(\.[\w-]+)+$/
 const WORD = /^\p{L}+[.,:;!?…’']?$/u
+/** A property that holds a caller's words, whose `??` fallback is therefore reader text. */
+const FALLBACK_NAME = /^(note|hint|noun|caption|word)$/
 const LABEL_WORD = /^\p{Lu}\p{Ll}+[.…!?:]?$/u
 /** Developer-facing text: a thrown Error, a console line, a dev warning. */
 const DEV_CALL = /^(console\.\w+|devWarn|warn)$|Error$/
@@ -410,6 +412,17 @@ export function scanSource(file: string, text: string): Finding[] {
     ) {
       reportLiterals(node.expression, 'JSX child expression')
     }
+    // A fallback for a caller's words (`note: s.note ?? 'unavailable'`) is reader text, one lower-case word or not.
+    if (
+      ts.isPropertyAssignment(node) &&
+      FALLBACK_NAME.test(propertyName(node) ?? '') &&
+      ts.isBinaryExpression(node.initializer) &&
+      [ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.BarBarToken].includes(
+        node.initializer.operatorToken.kind,
+      )
+    ) {
+      reportLiterals(node.initializer.right, `${propertyName(node)} fallback`)
+    }
     if (ts.isPropertyAssignment(node) && TEXT_NAME.test(propertyName(node) ?? '')) {
       reportLiterals(node.initializer, `${propertyName(node)} property`)
     }
@@ -512,6 +525,7 @@ describe('messages.literals', () => {
         "export const B = ({ 'aria-label': named = 'progress bar', label = 'View' }) => null",
         "export const words = (given?: string[]) => given ?? ['Yes', 'No']",
         "export const direct = shell['shell.commandPalette']",
+        "export const failed = (s: { note?: string }) => ({ note: s.note ?? 'unavailable' })",
       ].join('\n'),
     )
     const texts = seeded.map((f) => f.text)
@@ -520,7 +534,14 @@ describe('messages.literals', () => {
     expect(texts).toContain(' more')
     expect(texts).toContain('unavailable')
     expect(texts).toContain(', favourable')
-    for (const missed of ['progress bar', 'View', 'Yes', 'No', 'shell.commandPalette'])
+    for (const missed of [
+      'progress bar',
+      'View',
+      'Yes',
+      'No',
+      'shell.commandPalette',
+      'unavailable',
+    ])
       expect(texts).toContain(missed)
   })
 

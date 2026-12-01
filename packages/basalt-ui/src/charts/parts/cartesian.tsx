@@ -69,6 +69,7 @@ import type { Translate } from '../../core/messages/use-messages'
 import { useText } from '../../core/messages/use-text'
 import { mark } from '../../core/messages/mark'
 import { charts } from '../../core/messages/charts'
+import { common } from '../../core/messages/common'
 
 /** The most points a `table` renders: past it the table is a wall, not an alternative. */
 export const TABLE_MAX_POINTS = 200
@@ -277,7 +278,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const ariaLabel = props.label
   const chartId = useId()
   const { locale } = useIntl()
-  const t = useMessages(charts, mark)
+  const t = useMessages(charts, mark, common)
   const rangeText = useCallback((from: string, to: string) => t('mark.rangeBetween', from, to), [t])
   const inCard = useInChartCard()
   // A chart in a card takes the card's box, whatever the slot passed: its own height law is taller
@@ -372,11 +373,15 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     return count
   }, [stable.series, stable.data])
   const canvas = useCanvasPaint(wantsCanvas(props.renderer ?? 'auto', denseCount))
-  const base = useMemo(
-    () =>
-      applySeams(toEngineSpec({ ...stable, label: ariaLabel } as CartesianChartProps<D>), stable),
-    [stable, ariaLabel],
-  )
+  // A failed series with no note of its own reads `common.unavailable` in the legend and the tooltip.
+  const unavailable = t('common.unavailable')
+  const base = useMemo(() => {
+    const series = stable.series.map((s) =>
+      s.failed === true && s.note === undefined ? { ...s, note: unavailable } : s,
+    )
+    const spec = toEngineSpec({ ...stable, label: ariaLabel } as CartesianChartProps<D>, series)
+    return applySeams(spec, stable)
+  }, [stable, ariaLabel, unavailable])
   // Bar shades are part of the series, so the legend swatch wears what the plot draws: the shade of
   // same-colored bars, else the per-datum `opacity` sampled on the first row, else the default.
   const opacityOf = useMemo(
