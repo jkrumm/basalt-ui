@@ -41,8 +41,8 @@ inbound-leads 8, floor-price 10, job-tiles 25, run-history 8, energy 9; most cou
 What each page does and does not hold:
 
 - **11 Reliability index.** Met: counted tabs, toolbar (search, objective, window, team), the table, a lollipop of every
-  SLO's budget worst first with one focus shared with the table, legend counts, footer. Partly: the pane head no longer
-  follows focus (a pane has no readout slot, so the reading is the tooltip), the Details sheet has no tabs.
+  SLO's budget worst first with one focus shared with the table, legend counts, footer, the focused SLO read in the pane
+  head's readout (`reach-fix-frames`). Partly: the Details sheet has no tabs.
 - **12 Campaign performance.** Met: six-figure strip that follows the filters, sparklines, ROAS bullet against target,
   progress, selection with a bulk bar, numbered pages, a phone card. Partly: the toned change on conversions and CPA and the
   spend cell are own cells (no kind draws them); the logo tile is a 16 px icon, and it was dropped so long names get an
@@ -64,11 +64,10 @@ What each page does and does not hold:
 - **18 Job health tiles.** Met: four tiles (tracker, sparkline against the SLO line with breaches marked, failed against
   timed out, progress to the next run) over the jobs table they summarise, one focus for the tracker and the table.
 - **19 Run history.** Met: strip, a 20-run tracker per job (height is duration, color the outcome, a skip a dot), last
-  run, success with p95, the legend. Partly: the strip's outcome bar is text (a strip has no chart slot); the phone card
+  run, success with p95, the legend, the strip's outcome bar (a strip stat's `chart`, `reach-fix-frames`). Partly: the phone card
   drops the tracker.
 - **20 Energy.** Met in content: charge plan with its window, price with the cheap zone, forecast and average, seven days
-  against a target. Not met in shape: the figure sits above the chart, because ChartCard has no side layout and a hand-built
-  frame may not hold a chart.
+  against a target, each figure left of its chart (`ChartCard layout="side"`, `reach-fix-frames`), with no waiver.
 
 Where the reference is weaker than the rules, the page follows the rules: every view and filter survives a reload (none of
 the references keep state), the common state is drawn quiet and only the exception takes a status color, status is a fill
