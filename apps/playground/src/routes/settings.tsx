@@ -3,8 +3,7 @@ import { msg } from '@lingui/core/macro'
 import type { MessageDescriptor } from '@lingui/core'
 import { Trans, useLingui } from '@lingui/react/macro'
 import { revalidateLogic } from '@tanstack/react-form'
-import { createFileRoute } from '@tanstack/react-router'
-import { useRouterState } from '@tanstack/react-router'
+import { createFileRoute, useRouterState } from '@tanstack/react-router'
 import {
   FormActionRow,
   FormConfirmRow,
@@ -17,7 +16,7 @@ import {
 import { createSyncedState } from 'basalt-ui/data'
 import { useAppForm } from 'basalt-ui/form'
 import { InnerNav, Page, PageBar, SettingsLayout, SplitPage } from 'basalt-ui/page'
-import { defineControls, field, navTarget } from 'basalt-ui/router'
+import { defineControls, field, navTarget, useUnsavedGuard } from 'basalt-ui/router'
 import { Badge } from 'basalt-ui/ui/badge'
 import { Button } from 'basalt-ui/ui/button'
 import { Input } from 'basalt-ui/ui/input'
@@ -30,7 +29,6 @@ import { z } from 'zod'
 import { LANGUAGES, label, localeStore } from '../demo/i18n'
 import { WORKSPACE_SLUG } from '../demo/untranslated'
 import { INITIAL, Prefs, refuseNextSave, settingsTransport } from '../demo/settings-server'
-import { useUnsavedGuard } from 'basalt-ui/router'
 import { LeaveConfirm } from 'basalt-ui/ui/leave-confirm'
 
 const SECTIONS = ['profile', 'preferences', 'notifications', 'workspace'] as const

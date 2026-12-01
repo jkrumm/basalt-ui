@@ -7,8 +7,7 @@ import { DataTable, col, useDataTable } from 'basalt-ui/table'
 import { CircleDot, CirclePlus, Target, Trash2 } from 'lucide-react'
 import { N85_SERIES } from '../../../demo/series'
 import type { ScenarioProps } from '../../shot-state'
-import { ledgerFor } from './fixture'
-import { HOURS_IN_MONTH, HOURS_IN_WEEK } from './fixture'
+import { ledgerFor, HOURS_IN_MONTH, HOURS_IN_WEEK } from './fixture'
 import type { OpenIssue, Row } from './fixture'
 
 const LEGEND: readonly LegendEntry[] = [

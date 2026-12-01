@@ -1,7 +1,7 @@
 import { msg, plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import type { MessageDescriptor } from '@lingui/core'
-import { useControl } from 'basalt-ui'
+import { useControl, useFormat } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { CardFigure, CardFooter, CardStrip, CardTabs, DataPanel, frameTabs } from 'basalt-ui/cards'
 import type { LegendEntry, Phase, StripStat } from 'basalt-ui/cards'
@@ -17,7 +17,6 @@ import type { ReactElement } from 'react'
 import { DEMO_SERIES, SERVED_SERIES } from '../../demo/series'
 import { label } from '../../demo/i18n'
 import { FRAME_LITERALS as LIT } from '../../demo/untranslated'
-import { useFormat } from 'basalt-ui'
 
 type Translate = ReturnType<typeof useLingui>['t']
 
