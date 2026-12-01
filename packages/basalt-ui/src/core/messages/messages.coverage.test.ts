@@ -115,7 +115,10 @@ describe('messages.coverage', () => {
   })
 
   test('each key is referenced exactly once outside core/messages, a shared key by at least one file', () => {
-    const consumers = sources(SRC).filter((file) => !file.startsWith(MESSAGES))
+    // The packs name every key, so they are no consumer.
+    const consumers = sources(SRC).filter(
+      (file) => !file.startsWith(MESSAGES) && !file.startsWith(join(SRC, 'messages') + '/'),
+    )
     const text = consumers.map((file) => readFileSync(file, 'utf8'))
     const unreferenced: string[] = []
     for (const key of Object.keys(en)) {

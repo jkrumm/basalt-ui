@@ -146,7 +146,7 @@ function ChartExpand({
   const t = useMessages(chartsMessages, common)
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
-  const label = `${t('charts.expand')}${title === undefined ? '' : ` ${title}`}`
+  const label = t('charts.expand', title ?? '')
   return (
     <>
       <button
