@@ -165,14 +165,14 @@ export const USAGE =
   "  app holds other people's data. Example:\n" +
   '    basalt-ui shot /overview --dist dist --api /api=https://app.example.com \\\n' +
   '      --local-storage auth-token=@env:APP_TOKEN --header authorization=@env:APP_BEARER --auto-anchors\n\n' +
-  'shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir>]\n' +
+  'shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>]\n' +
   '  The deterministic second review pass, no browser and no model: reads <out>/metrics.json (default: the\n' +
   '  out dir in .basalt/last-shot.json) and, with --lint, the basalt/* diagnostics of `oxlint --format json`\n' +
   '  output saved to a file. Writes <out>/detect.json and a findings table, content, then layout, then style:\n' +
   '  off-scale inset/gap/radius, nested radius step under 3 px, more than 3 font sizes, an empty region of\n' +
   '  40 % or more, overlap, a touch target under the hit floor, document overflow, a state crop identical\n' +
   '  to rest, error shots, a missing scale or no anchors. Contrast is not read: axe owns it.\n' +
-  '  --facts <dir> reads the .tsx files under <dir> (not *.test.tsx) and lists the words, phrases and constants\n' +
+  '  --facts <dir|file.tsx> reads the .tsx files under <dir> (not *.test.tsx), or that one route file, and lists the words, phrases and constants\n' +
   '  the page says in several places (communication-5, P2). Without --out it is the whole run: no shot round,\n' +
   '  no score, no detect.json; with --out the facts join that round. --lint needs --out.\n' +
   '  Exit codes: 0 clean (P2/P3 findings are listed, not failing), 2 a P0 or P1 finding, 1 scan failure (missing\n' +
