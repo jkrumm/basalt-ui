@@ -2,12 +2,11 @@ import type { Format } from '../format'
 import type { BasaltMessages } from './index'
 
 /**
- * The strings of `ui/select` and `ui/combobox`. `combobox.dismiss` names the two hidden buttons that
- * close an open combobox (Base UI hardcodes English); `combobox.remove` names a chip's remove
- * button, given the chip's text; `combobox.create` is the row a creatable combobox adds for the
- * typed text. `select.loading`, `select.empty` and `select.error` are the state rows of every
- * option list; the error takes the loader's own message, empty when it gave none. `select.search`
- * is the placeholder of a searchable Select's search field; `combobox.search` is the same for the Combobox's phone sheet.
+ * The strings of `ui/select` and `ui/combobox`: `combobox.create` is the row a creatable combobox
+ * adds for the typed text, `select.empty` and `select.error` are state rows of every option list; the
+ * error takes the loader's own message, empty when it gave none. The loading row, the search
+ * placeholders, a chip's remove button and the two hidden buttons that close an open combobox (Base UI
+ * hardcodes English) read `common.*`.
  */
 export type SelectMessages = Record<'select.empty', string> &
   Record<'combobox.create' | 'select.error', (f: Format, label: string) => string>

@@ -68,9 +68,9 @@ const EXEMPT: Exemption[] = [
     reason: 'a class list',
   },
   { file: 'core/frame-figure.tsx', text: 'min-w-0 truncate', reason: 'a class list' },
-  { file: 'astro/index.ts', text: 'Nunito Sans', reason: 'font family name' },
-  { file: 'astro/index.ts', text: 'Hubot Sans', reason: 'font family name' },
-  { file: 'astro/index.ts', text: 'JetBrains Mono', reason: 'font family name' },
+  { file: 'astro/fonts.ts', text: 'Nunito Sans', reason: 'font family name' },
+  { file: 'astro/fonts.ts', text: 'Hubot Sans', reason: 'font family name' },
+  { file: 'astro/fonts.ts', text: 'JetBrains Mono', reason: 'font family name' },
   {
     file: 'data/unwrap.ts',
     text: 'Network request failed',

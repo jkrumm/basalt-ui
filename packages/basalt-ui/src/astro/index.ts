@@ -10,6 +10,7 @@
  * basalt imports reach, as the Vite plugin computes it) and, when the build is done, fails it on a part that needs JavaScript rendered
  * outside an island (`ASTRO_PARTS`, `interaction: 'required'`).
  */
+import { BASALT_FONTS } from './fonts'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -99,28 +100,6 @@ function writeSiteSources(root: string): string {
   }
   return outFile
 }
-
-/** The Fontsource families behind the three font tokens. Variable faces: one weight axis each. */
-const BASALT_FONTS = [
-  {
-    name: 'Nunito Sans',
-    cssVariable: '--basalt-font-sans',
-    weights: ['200 1000'],
-    fallbacks: ['sans-serif'],
-  },
-  {
-    name: 'Hubot Sans',
-    cssVariable: '--font-basalt-head',
-    weights: ['200 900'],
-    fallbacks: ['sans-serif'],
-  },
-  {
-    name: 'JetBrains Mono',
-    cssVariable: '--basalt-font-mono',
-    weights: ['100 800'],
-    fallbacks: ['monospace'],
-  },
-] as const
 
 type FontProviders = { fontsource: () => unknown }
 
