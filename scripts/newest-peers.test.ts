@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
-import { newestInRange, rangesOf } from './newest-peers'
+import { moveManifest, newestInRange, rangesOf } from './newest-peers'
 
 const versions = ['4.3.4', '4.3.5', '4.3.6', '4.4.0', '5.0.0', '5.1.0-beta.1']
 
@@ -31,5 +31,25 @@ describe('rangesOf', () => {
     expect(
       rangesOf({ dependencies: { engine: '~1.0.0' }, peerDependencies: { react: '^19' } }),
     ).toEqual({ engine: '~1.0.0', react: '^19' })
+  })
+})
+
+describe('moveManifest', () => {
+  const newest = new Map([['engine', '1.0.5']])
+
+  it("keeps basalt-ui's shipped ranges and moves its other fields", () => {
+    const manifest = { dependencies: { engine: '~1.0.0' }, devDependencies: { engine: '1.0.0' } }
+    moveManifest(manifest, newest, { keep: 'dependencies', overrides: [] })
+    expect(manifest).toEqual({
+      dependencies: { engine: '~1.0.0' },
+      devDependencies: { engine: '1.0.5' },
+    })
+  })
+
+  it('forces an engine for the whole workspace through the root overrides', () => {
+    const manifest = { overrides: { other: '2.0.0' } }
+    const moves = moveManifest(manifest, newest, { keep: null, overrides: ['engine', 'unmoved'] })
+    expect(manifest.overrides).toEqual({ other: '2.0.0', engine: '1.0.5' } as never)
+    expect(moves).toEqual(['overrides.engine -> 1.0.5'])
   })
 })
