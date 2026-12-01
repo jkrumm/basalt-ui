@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { createFileRoute } from '@tanstack/react-router'
 import { useFormat, useControl } from 'basalt-ui'
 import { Facts, Page, PageBar, Section, SplitPage } from 'basalt-ui/page'
@@ -8,6 +10,7 @@ import { Tree, treePrefs } from 'basalt-ui/ui/tree'
 import { Archive, Book, Bookmark, Code, Flag, Image, Star } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { label } from '../../demo/i18n'
 import {
   badgeOf,
   changeCounts,
@@ -42,11 +45,11 @@ const ICONS = {
 }
 
 const STATUS_WORDS = {
-  modified: 'Modified',
-  added: 'Added',
-  untracked: 'Untracked',
-  deleted: 'Deleted',
-} as const
+  modified: msg`Modified`,
+  added: msg`Added`,
+  untracked: msg`Untracked`,
+  deleted: msg`Deleted`,
+}
 
 type Summary = {
   id: string
@@ -74,15 +77,16 @@ const c = col<Summary>()
 
 /** The changes of the repository by package, at rest beside the tree. */
 function Changes({ files }: { files: readonly FileNode[] }): ReactElement {
-  const t = useDataTable({
+  const { t } = useLingui()
+  const table = useDataTable({
     id: 'kit-tree-changes',
-    label: 'Changes by package',
+    label: t`Changes by package`,
     columns: [
-      c.entity('name', { header: 'Package' }),
-      c.number('modified', { header: 'Modified', footer: 'sum' }),
-      c.number('added', { header: 'Added', footer: 'sum' }),
-      c.number('untracked', { header: 'Untracked', footer: 'sum' }),
-      c.number('deleted', { header: 'Deleted', footer: 'sum' }),
+      c.entity('name', { header: label(msg`Package`) }),
+      c.number('modified', { header: label(msg`Modified`), footer: 'sum' }),
+      c.number('added', { header: label(msg`Added`), footer: 'sum' }),
+      c.number('untracked', { header: label(msg`Untracked`), footer: 'sum' }),
+      c.number('deleted', { header: label(msg`Deleted`), footer: 'sum' }),
     ],
     data: summaryOf(files),
     getRowId: (row) => row.id,
@@ -95,10 +99,10 @@ function Changes({ files }: { files: readonly FileNode[] }): ReactElement {
   )
   return (
     <DataPanel
-      title="Changes by package"
-      subtitle={`${changed} changed files in the working tree`}
+      title={t`Changes by package`}
+      subtitle={t`${changed} changed files in the working tree`}
       bodySize={{ rows: rows.length + 2 }}
-      body={() => <DataTable table={t} />}
+      body={() => <DataTable table={table} />}
     />
   )
 }
@@ -118,29 +122,31 @@ function findFile(nodes: readonly FileNode[], id: string): FileNode | undefined 
  * favorites above the tree, hidden files and a custom icon and color per node, all on this device.
  */
 function TreeRoute(): ReactElement {
+  const { t } = useLingui()
   const [files, setFiles] = useState(generateFiles)
   const [open, setOpen] = useControl(store.field.file)
   const counts = changeCounts(files)
   const f = useFormat()
+  const nodeCount = f.number(countNodes(files))
   const file = open === '' ? undefined : findFile(files, open)
   return (
     <Page area="kit-tree" fill>
-      <PageBar title="Repository" />
+      <PageBar title={t`Repository`} />
       <SplitPage
         scroll="panes"
         resize={{ id: 'kit-tree', initial: 340 }}
         selected={file !== undefined}
         onBack={store.field.file.clear}
-        backLabel="Files"
+        backLabel={t`Files`}
         list={() => (
           <div data-shot="files-tree" className="h-full min-h-0">
             <Tree
-              label={`Files, ${f.number(countNodes(files))} nodes`}
+              label={t`Files, ${nodeCount} nodes`}
               items={files}
               itemLabel={(f) => f.name}
               itemChildren={(f) => f.children}
               itemPath={(f) => f.id.replace(/#.*$/, '')}
-              badge={(f) => badgeOf(f, counts)}
+              badge={(f) => badgeOf(f, counts, t)}
               active={open === '' ? undefined : open}
               onActiveChange={setOpen}
               prefs={filePrefs}
@@ -177,15 +183,18 @@ function TreeRoute(): ReactElement {
             <Section title={file.name}>
               <Facts
                 rows={[
-                  { label: 'Path', value: file.id.replace(/#.*$/, '') },
-                  { label: 'Kind', value: file.children === undefined ? 'File' : 'Folder' },
+                  { label: t`Path`, value: file.id.replace(/#.*$/, '') },
                   {
-                    label: 'Status',
-                    value: file.status === undefined ? 'Unchanged' : STATUS_WORDS[file.status],
+                    label: t`Kind`,
+                    value: file.children === undefined ? t`File` : t`Folder`,
+                  },
+                  {
+                    label: t`Status`,
+                    value: file.status === undefined ? t`Unchanged` : t(STATUS_WORDS[file.status]),
                   },
                   ...(file.children === undefined
                     ? []
-                    : [{ label: 'Changed below', value: String(counts.get(file.id) ?? 0) }]),
+                    : [{ label: t`Changed below`, value: String(counts.get(file.id) ?? 0) }]),
                 ]}
               />
             </Section>
@@ -197,6 +206,6 @@ function TreeRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/tree')({
-  staticData: { title: 'Tree' },
+  staticData: { title: label(msg`Tree`) },
   component: TreeRoute,
 })

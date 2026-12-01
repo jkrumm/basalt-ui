@@ -1,0 +1,1820 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh-Hans\n"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Confirm to create the environment."
+msgstr "确认后创建环境。"
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Settings page"
+msgstr "设置页面"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "New contract"
+msgstr "新建合同"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "One of a few"
+msgstr "几选一"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Search the logs"
+msgstr "搜索日志"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Shown in the header and in emails."
+msgstr "显示在页眉和邮件中。"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "A percent of requests; steps by 1%."
+msgstr "请求的百分比；步进为 1%。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A setting that takes effect as it flips."
+msgstr "切换即生效的设置。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Monthly"
+msgstr "按月"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Switches traffic to a full copy at once."
+msgstr "一次性将全部流量切换到完整副本。"
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Multi-step"
+msgstr "多步骤"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Several"
+msgstr "多选"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "DateRangePicker: reported once both ends are picked."
+msgstr "DateRangePicker：两端都选定后才上报。"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Search people and agents"
+msgstr "搜索人员和代理"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "At most 20."
+msgstr "最多 20 个。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Invite by email"
+msgstr "通过邮箱邀请"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Like qa or eu-preview."
+msgstr "例如 qa 或 eu-preview。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "A Button as the trigger of a Menu."
+msgstr "以按钮作为菜单的触发器。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "The flow ends on what it made."
+msgstr "流程以其生成的结果结束。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Deploys"
+msgstr "部署"
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Wizard dialog"
+msgstr "向导对话框"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "New service"
+msgstr "新建服务"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Select options with a description and an icon."
+msgstr "带描述和图标的选项。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Redeploy"
+msgstr "重新部署"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Name the customer."
+msgstr "填写客户名称。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "That code is wrong. Request a new one."
+msgstr "验证码有误，请重新获取。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Square, shown in the header and on invoices."
+msgstr "正方形，显示在页眉和发票上。"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "People"
+msgstr "人员"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "URL slug"
+msgstr "URL 标识"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Renews automatically"
+msgstr "自动续期"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Notify by"
+msgstr "通知方式"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Secondary, then ghost"
+msgstr "次要，然后幽灵"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Discard changes"
+msgstr "放弃更改"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Blue-green"
+msgstr "蓝绿"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Move down"
+msgstr "下移"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Mondays at 9:00 in the workspace time zone."
+msgstr "每周一 9:00（按工作区时区）。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "More review actions"
+msgstr "更多审查操作"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Budget"
+msgstr "预算"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Reads a change before it ships"
+msgstr "发布前审阅变更"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Copied from"
+msgstr "复制自"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Numbers"
+msgstr "数字"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Create contract"
+msgstr "创建合同"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "per month"
+msgstr "每月"
+
+#: src/routes/kit/forms/buttons.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Small"
+msgstr "小"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Selected by its border, never by fill alone."
+msgstr "通过边框标示选中状态，而非仅靠填充色。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Choice cards"
+msgstr "选择卡片"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Alert channel"
+msgstr "告警渠道"
+
+#: src/routes/kit/forms/-steps-form.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "Review"
+msgstr "审查"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "A plain integer, from 1 to 20."
+msgstr "1 到 20 的整数。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "The customer and a title you will recognise later."
+msgstr "客户及一个便于日后识别的标题。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Roll back"
+msgstr "回滚"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Maintenance"
+msgstr "维护"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Icon alone, named by aria-label: medium, then small"
+msgstr "仅图标，由 aria-label 命名：先中号，再小号"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Range"
+msgstr "范围"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Read-only"
+msgstr "只读"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Menu button"
+msgstr "菜单按钮"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-steps-form.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Name"
+msgstr "名称"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A number with steppers, formatted in the locale."
+msgstr "带步进按钮的数字，按区域格式显示。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Renews at the end of each term."
+msgstr "每个期限结束时续期。"
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Whole forms"
+msgstr "完整表单"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Actions"
+msgstr "操作"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Who hears about what."
+msgstr "谁接收哪些通知。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "The owners get a reminder that day."
+msgstr "当天负责人会收到提醒。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Customer"
+msgstr "客户"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Tags, code and date shortcuts"
+msgstr "标签、代码与日期快捷方式"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Budget period"
+msgstr "预算周期"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Copy the id"
+msgstr "复制 ID"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Grouped faces; a name that is not listed can be added."
+msgstr "分组显示；未列出的名称可以添加。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Single sign-on and audit log."
+msgstr "单点登录与审计日志。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Parallel deploys"
+msgstr "并行部署"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Agents"
+msgstr "代理"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Finance"
+msgstr "财务"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Button groups"
+msgstr "按钮组"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Password"
+msgstr "密码"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Search parts"
+msgstr "搜索零件"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Permissions"
+msgstr "权限"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Highest latency"
+msgstr "最高延迟"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Named palette tokens, never a free color."
+msgstr "使用命名的调色板令牌，而非任意颜色。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "In a menu, for a field with little room."
+msgstr "放在菜单中，适用于空间有限的字段。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Business"
+msgstr "商务版"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Compact"
+msgstr "紧凑"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Use at least 3 characters."
+msgstr "至少使用 3 个字符。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "When nothing ships."
+msgstr "没有任何发布时。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/dates.tsx
+msgid "Deploy freeze"
+msgstr "部署冻结"
+
+#: src/routes/kit/forms/choices.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Search"
+msgstr "搜索"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "DatePicker and DateRangePicker."
+msgstr "DatePicker 与 DateRangePicker。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "One primary per surface; danger for what cannot be undone."
+msgstr "每个界面一个主要按钮；不可撤销的操作用危险按钮。"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Pick one or type a new one."
+msgstr "选择一个，或输入新的。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Name the signer."
+msgstr "填写签署人姓名。"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Price per month"
+msgstr "每月价格"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Zoom"
+msgstr "缩放"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Verification code"
+msgstr "验证码"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Field to search"
+msgstr "搜索字段"
+
+#: src/routes/kit/forms/buttons.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Medium"
+msgstr "中"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A leading icon, drawn inside the field."
+msgstr "字段内前置图标。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "No customer yet"
+msgstr "尚无客户"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Staging"
+msgstr "预发布"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Fewer than ten known values."
+msgstr "已知值少于十个。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Copied with the button at its end."
+msgstr "复制按钮位于末尾。"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Lowercase, as it appears in URLs. Try checkout to see a server error."
+msgstr "使用小写，与 URL 中的形式一致。可试试 checkout 查看服务器错误。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Type, or paste a list: commas, semicolons and line breaks split it."
+msgstr "直接输入，或粘贴列表：逗号、分号和换行都会分隔条目。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Who is the contract for?"
+msgstr "合同面向谁？"
+
+#: src/routes/kit/forms/choices.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Environment"
+msgstr "环境"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Zoom in"
+msgstr "放大"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "One color of the palette, as swatches in place or in a menu."
+msgstr "调色板中的一种颜色，以色块形式显示在原位或菜单中。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "CheckboxGroup: independent choices."
+msgstr "CheckboxGroup：彼此独立的选项。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Create environment"
+msgstr "创建环境"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "One digest per language."
+msgstr "每种语言一份摘要。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Use a full address, like ada@example.com."
+msgstr "请使用完整地址，例如 ada@example.com。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Check and create"
+msgstr "检查并创建"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Attach a PNG or SVG under 1 MB."
+msgstr "附加小于 1 MB 的 PNG 或 SVG。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Comfortable"
+msgstr "宽松"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Accept the terms to go on."
+msgstr "接受条款后方可继续。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Not an email address"
+msgstr "不是邮箱地址"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Native select"
+msgstr "原生下拉选择"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Scale"
+msgstr "规模"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Sky"
+msgstr "天蓝"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "One height"
+msgstr "统一高度"
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Create dialog"
+msgstr "创建对话框"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Tomorrow"
+msgstr "明天"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "The platform picker, for a phone or a table row."
+msgstr "平台选择器，用于手机或表格行。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Enter a full address, like ada@example.com."
+msgstr "请输入完整地址，例如 ada@example.com。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Applies as it flips; nothing to save."
+msgstr "切换即生效，无需保存。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Of traffic, before the rest."
+msgstr "流量占比，先于其余部分切换。"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Loaded per query; a slow answer never replaces a newer one."
+msgstr "按查询加载；较慢的响应绝不会覆盖较新的结果。"
+
+#. placeholder {0}: values.name
+#: src/routes/kit/forms/-create-service.tsx
+msgid "A service named {0} exists. Pick another name."
+msgstr "已存在名为 {0} 的服务。请选择其他名称。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Chips for a list, boxes for a code, pills for a date."
+msgstr "列表用标签，代码用方框，日期用胶囊。"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Dates and numbers"
+msgstr "日期与数字"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Delete"
+msgstr "删除"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Workspace name"
+msgstr "工作区名称"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Icon before the label"
+msgstr "文字前图标"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "A split dialog: the contract previews live, five steps, a review and a draft that survives a reload."
+msgstr "分栏对话框：合同实时预览，五个步骤，一次审查，以及刷新后仍保留的草稿。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Renew automatically"
+msgstr "自动续期"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "per year"
+msgstr "每年"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Normal"
+msgstr "标准"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Who signs?"
+msgstr "由谁签署？"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Add a label"
+msgstr "添加标签"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Instant apply"
+msgstr "即时生效"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "Cancel"
+msgstr "取消"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "€12 / seat"
+msgstr "€12 / 席位"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Previous"
+msgstr "上一步"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Two thumbs, each named."
+msgstr "两个滑块，各自命名。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Permission matrix"
+msgstr "权限矩阵"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "EU central"
+msgstr "欧盟中部"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "The error sits under the group."
+msgstr "错误信息位于组下方。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Instance size"
+msgstr "实例规格"
+
+#: src/routes/kit/forms/-specimen.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "Disabled"
+msgstr "禁用"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Affixes"
+msgstr "前后缀"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "How a deploy replaces the running version."
+msgstr "部署如何替换正在运行的版本。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "A checkbox, not a switch: it applies when the form is saved."
+msgstr "复选框而非开关：保存表单时生效。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Loading disables the button, sets aria-busy and draws a spinner before the label."
+msgstr "加载时禁用按钮、设置 aria-busy，并在文字前显示加载图标。"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Development"
+msgstr "开发"
+
+#: src/routes/kit/forms/buttons.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Today"
+msgstr "今天"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "No team matches."
+msgstr "没有匹配的团队。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "None"
+msgstr "无"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "CPU alert at"
+msgstr "CPU 告警阈值"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "DatePicker: one calendar day, no zone."
+msgstr "DatePicker：单个日历日，不含时区。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Textarea, growing from three lines."
+msgstr "多行文本框，从三行开始自动增高。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Basics"
+msgstr "基本信息"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Create service"
+msgstr "创建服务"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "€0 / month"
+msgstr "€0 / 月"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A yes or no submitted with the form."
+msgstr "随表单提交的是或否。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Owners always keep every right; Guests cannot reach the audit log."
+msgstr "负责人始终拥有全部权限；访客无法访问审计日志。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "A Switch takes effect when it flips, so it has no save."
+msgstr "开关切换即生效，因此没有保存步骤。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Environment name"
+msgstr "环境名称"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Pick the first and the last day."
+msgstr "选择起始日和结束日。"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Platform lead"
+msgstr "平台负责人"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "A daily digest"
+msgstr "每日摘要"
+
+#. placeholder {0}: t(LABEL[variant])
+#: src/routes/kit/forms/buttons.tsx
+msgid "{0} (icon)"
+msgstr "{0}（图标）"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Buttons in a field"
+msgstr "字段内按钮"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Stacked, and filling its box with one button at its own width"
+msgstr "堆叠排列，单个按钮以自身宽度占满容器"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "{created} was created."
+msgstr "{created} 已创建。"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Error budget"
+msgstr "错误预算"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Sends a share of traffic first, then the rest."
+msgstr "先将一部分流量导向新版本，其余随后切换。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Long text"
+msgstr "长文本"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Checkbox"
+msgstr "复选框"
+
+#: src/routes/kit/forms/choices.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Choose one"
+msgstr "请选择一项"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Plan"
+msgstr "套餐"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Pick one, or type a new one to create it."
+msgstr "选择一个，或输入新名称以创建。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "A team list, not a person."
+msgstr "团队列表，而非个人。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Deploy"
+msgstr "部署"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Schedule"
+msgstr "计划"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Americas"
+msgstr "美洲"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Segmented: two to five short options."
+msgstr "分段控件：两到五个简短选项。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Enterprise"
+msgstr "企业版"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Due"
+msgstr "到期"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Seats"
+msgstr "席位"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Export"
+msgstr "导出"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Every box turns red and the message follows."
+msgstr "所有方框变红，随后显示提示信息。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Not available on your plan"
+msgstr "当前套餐不可用"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Steps by 0.5."
+msgstr "步进为 0.5。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Verification code, wrong"
+msgstr "验证码错误"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Search repositories"
+msgstr "搜索代码仓库"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Request changes"
+msgstr "请求修改"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Combobox"
+msgstr "组合框"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Buttons"
+msgstr "按钮"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Labels"
+msgstr "标签"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Save settings"
+msgstr "保存设置"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "One workspace, community support."
+msgstr "一个工作区，社区支持。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Choose a plan to continue."
+msgstr "选择套餐后方可继续。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Service or message"
+msgstr "服务或消息"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Sent to the alert address."
+msgstr "发送至告警地址。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Number"
+msgstr "数字"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Choices"
+msgstr "选项"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Days"
+msgstr "天"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Next"
+msgstr "下一步"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Pick the team that owns it."
+msgstr "选择其所属团队。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Download the view"
+msgstr "下载当前视图"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Where its schedules run."
+msgstr "其计划任务运行的位置。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Notifications"
+msgstr "通知"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Logo"
+msgstr "徽标"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "No label matches."
+msgstr "没有匹配的标签。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Back"
+msgstr "返回"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "API key"
+msgstr "API 密钥"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/lists.tsx
+msgid "Repository"
+msgstr "代码仓库"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Default environment"
+msgstr "默认环境"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Headroom"
+msgstr "余量"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Next week"
+msgstr "下周"
+
+#. placeholder {0}: t(LABEL[variant])
+#: src/routes/kit/forms/buttons.tsx
+msgid "{0} (small icon)"
+msgstr "{0}（小图标）"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Latency band (ms)"
+msgstr "延迟区间（ms）"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Searchable: typing narrows the list."
+msgstr "可搜索：输入即可筛选列表。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Series 1"
+msgstr "系列 1"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "More actions"
+msgstr "更多操作"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Delete service"
+msgstr "删除服务"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "No deploys start in this span."
+msgstr "此时段内不会开始任何部署。"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Invalid"
+msgstr "无效"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Canary share"
+msgstr "金丝雀流量占比"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Signer"
+msgstr "签署人"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "New environment"
+msgstr "新建环境"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Color"
+msgstr "颜色"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Tab visits every cell; the arrow keys move between them."
+msgstr "Tab 键依次访问每个单元格；方向键在单元格之间移动。"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Drafts release notes"
+msgstr "起草发布说明"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Give the contract a title."
+msgstr "请为合同填写标题。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Team"
+msgstr "团队"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Contract"
+msgstr "合同"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Use at least 2 characters."
+msgstr "至少使用 2 个字符。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "How is it billed?"
+msgstr "如何计费？"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Search, or 50 or more options; typing filters the list."
+msgstr "搜索，适用于 50 个或更多选项；输入即可筛选列表。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Open the run"
+msgstr "打开运行记录"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "US east"
+msgstr "美国东部"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "{created} is ready. Its first deploy starts in its window."
+msgstr "{created} 已就绪。其首次部署将在其时间窗口内开始。"
+
+#: src/routes/kit/forms/choices.tsx
+#: src/routes/kit/forms/lists.tsx
+msgid "Owner"
+msgstr "负责人"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "An icon before the value, a unit after it."
+msgstr "值前为图标，值后为单位。"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "An incident opens"
+msgstr "事件开启"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Untitled contract"
+msgstr "未命名合同"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Switch"
+msgstr "开关"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Icons"
+msgstr "图标"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "A deploy fails"
+msgstr "部署失败"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Title"
+msgstr "标题"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Services"
+msgstr "服务"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Replaces a few instances at a time."
+msgstr "每次替换少量实例。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Save, then wait"
+msgstr "保存后等待"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Not set"
+msgstr "未设置"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Start the first deploy in its window"
+msgstr "在时间窗口内开始首次部署"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "The button in the field reveals this field only."
+msgstr "字段内的按钮仅显示此字段。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "No language matches."
+msgstr "没有匹配的语言。"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Time zone"
+msgstr "时区"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "On a scale"
+msgstr "在量表上"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "PNG or SVG, up to 1 MB."
+msgstr "PNG 或 SVG，最大 1 MB。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Select, Segmented and RadioGroup; a Select option can carry a description and an icon."
+msgstr "Select、Segmented 与 RadioGroup；Select 选项可带描述和图标。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Turn it on to go on."
+msgstr "开启后方可继续。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Period"
+msgstr "周期"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Description"
+msgstr "描述"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Before the label for the verb, after it for where it goes."
+msgstr "动作类图标放在文字前，指示去向的图标放在文字后。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Guest"
+msgstr "访客"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Email"
+msgstr "邮箱"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Variants and sizes"
+msgstr "变体与尺寸"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Area"
+msgstr "区域"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Schedules and digests run in it."
+msgstr "计划任务与摘要在其中运行。"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "One option row in Select, Combobox and the palette: groups, faces, a loader and ten thousand rows."
+msgstr "Select、Combobox 与调色板中的一个选项行：分组、头像、加载器与一万行数据。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Website"
+msgstr "网站"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Pick a region."
+msgstr "选择区域。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Name and owner"
+msgstr "名称与负责人"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Disabled and loading"
+msgstr "禁用与加载中"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Member"
+msgstr "成员"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "At most 10."
+msgstr "最多 10 个。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "RadioGroup: a few options seen at once, each with its hint."
+msgstr "RadioGroup：同时展示少量选项，每项附带提示。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Base image"
+msgstr "基础镜像"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Rest"
+msgstr "默认"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Services that roll out at once."
+msgstr "一次性全部发布的服务。"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Breaks a goal into steps"
+msgstr "将目标拆分为步骤"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "30 days"
+msgstr "30 天"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Not on your plan"
+msgstr "不在你的套餐内"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Actions on one thing, drawn as one control; the group sets size and variant."
+msgstr "针对同一对象的操作，绘制为一个控件；由组统一设置尺寸与变体。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Owning team"
+msgstr "所属团队"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "{cycle}, renews"
+msgstr "{cycle}，续期"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "A deploy starts"
+msgstr "部署开始"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Five steps: customer, plan, billing, signer and a review."
+msgstr "五个步骤：客户、套餐、计费、签署人与审查。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "One TanStack form across the steps, bound through FormField."
+msgstr "所有步骤共用一个 TanStack 表单，通过 FormField 绑定。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Annual billing is invoiced once, up front."
+msgstr "年付按年一次性预先开票。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Stage color"
+msgstr "阶段颜色"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Option lists"
+msgstr "选项列表"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Six digits; a pasted code fills every box."
+msgstr "六位数字；粘贴的验证码会填满每个方框。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "For new services; each can override it."
+msgstr "用于新服务；每个服务均可覆盖。"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "No zone matches."
+msgstr "没有匹配的时区。"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Search zones"
+msgstr "搜索时区"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "CheckboxGroup for independent choices; a multi Combobox with chips, creatable."
+msgstr "CheckboxGroup 用于独立选项；多选 Combobox 带标签，可新建。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Cycle"
+msgstr "周期"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Public, on the status site."
+msgstr "公开，显示在状态页上。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Find in the logs"
+msgstr "在日志中查找"
+
+#: src/routes/kit/forms/whole.tsx
+msgid "Form"
+msgstr "表单"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Deploy main on push"
+msgstr "推送时部署 main 分支"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Enter a number."
+msgstr "请输入数字。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Move up"
+msgstr "上移"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "NumberField: an integer, a decimal step, currency and percent."
+msgstr "NumberField：整数、小数步进、货币与百分比。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Add row"
+msgstr "添加行"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Billing"
+msgstr "计费"
+
+#: src/routes/kit/forms/-specimen.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "Preview"
+msgstr "预览"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Select"
+msgstr "选择"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "7 days"
+msgstr "7 天"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Seats can change later; the plan sets the limits."
+msgstr "席位之后可以更改；套餐决定上限。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Shown to new members."
+msgstr "向新成员显示。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Starter"
+msgstr "入门版"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Europe"
+msgstr "欧洲"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Due date shortcuts"
+msgstr "到期日快捷方式"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Canary"
+msgstr "金丝雀"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Use 2 to 31 lowercase letters, digits or dashes."
+msgstr "使用 2 到 31 个小写字母、数字或短横线。"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Use lowercase letters, digits and dashes, starting with a letter."
+msgstr "使用小写字母、数字和短横线，并以字母开头。"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Rolling"
+msgstr "滚动"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Every control at medium, then small. Under touch a lone small button keeps 24 px drawn with a 44 px hit area; in a group it lifts to 44."
+msgstr "所有控件先中号，再小号。触控下，单独的小按钮保持 24 px 绘制尺寸，点击区域为 44 px；在组中则提升至 44 px。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Input with an email token. Hover and focus are live on every cell."
+msgstr "带邮箱标记的输入框。每个单元格均可实时悬停与聚焦。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "A line and a price under each name."
+msgstr "每个名称下方为一行说明与价格。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Enter how many replicas to run."
+msgstr "请输入要运行的副本数。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Pick the environment to deploy to."
+msgstr "选择要部署到的环境。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Search teams"
+msgstr "搜索团队"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "At least one seat."
+msgstr "至少一个席位。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Files from disk; the limits are in the hint."
+msgstr "从磁盘选择文件；限制说明见提示。"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Service"
+msgstr "服务"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Window"
+msgstr "时间窗口"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Label color"
+msgstr "标签颜色"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "File upload"
+msgstr "文件上传"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "First deploy window"
+msgstr "首次部署时间窗口"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Notify when"
+msgstr "通知时机"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Use 2 to 32 lowercase letters, digits or dashes."
+msgstr "使用 2 到 32 个小写字母、数字或短横线。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Window and rollout"
+msgstr "时间窗口与发布方式"
+
+#: src/routes/kit/forms/-settings-form.tsx
+#: src/routes/kit/forms/-steps-form.tsx
+#: src/routes/kit/forms/choices.tsx
+msgid "Rollout"
+msgstr "发布方式"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Grey"
+msgstr "灰色"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "{count, plural, one {# issue} other {# issues}}"
+msgstr "{count, plural, other {# 个工单}}"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Renewal"
+msgstr "续期"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Ten thousand options; only the rows in view mount."
+msgstr "一万个选项；只挂载可见的行。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "SMS"
+msgstr "短信"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Status page"
+msgstr "状态页"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Enter an address, like oncall@example.com."
+msgstr "请输入地址，例如 oncall@example.com。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Plan, invalid"
+msgstr "套餐，无效"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "On your phone"
+msgstr "在您的手机上"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Webhook"
+msgstr "Webhook"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Create a record in a dialog"
+msgstr "在对话框中创建记录"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Asia Pacific"
+msgstr "亚太"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Admin"
+msgstr "管理员"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Custom terms and invoicing."
+msgstr "自定义条款与开票。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Saving"
+msgstr "保存中"
+
+#: src/routes/kit/forms/inputs.tsx
+#: src/routes/kit/forms/lists.tsx
+msgid "Region"
+msgstr "区域"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Compact rows"
+msgstr "紧凑行"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "€40 / seat"
+msgstr "€40 / 席位"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Add a language"
+msgstr "添加语言"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Push"
+msgstr "推送"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Amber"
+msgstr "琥珀色"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A button inside a field acts on that field only."
+msgstr "字段内的按钮仅作用于该字段。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Details"
+msgstr "详情"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "It starts with one deploy of the default branch."
+msgstr "以默认分支的一次部署开始。"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Order"
+msgstr "下单"
+
+#: src/routes/kit/forms/inputs.tsx
+#: src/routes/kit/forms/lists.tsx
+msgid "Choose a region"
+msgstr "选择区域"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Start and roll back a release"
+msgstr "启动并回滚发布"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Up to three users"
+msgstr "最多三名用户"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Pick the zone its schedules run in."
+msgstr "选择其计划任务运行的时区。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Where a new service deploys first."
+msgstr "新服务首先部署的位置。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Create another"
+msgstr "再创建一个"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Part"
+msgstr "零件"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "A POST to a URL you set."
+msgstr "发送到你设置的 URL 的 POST 请求。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "No suggestion; the typed image is kept."
+msgstr "无建议；保留已输入的镜像。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Shared workspaces and roles."
+msgstr "共享工作区与角色。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Green"
+msgstr "绿色"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Site reliability"
+msgstr "站点可靠性"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "At least 1."
+msgstr "至少 1 个。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "How the workspace is named and where it lives. One TanStack form across the four sections, bound through FormField."
+msgstr "工作区如何命名及其所在位置。四个分区共用一个 TanStack 表单，通过 FormField 绑定。"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Approximate is fine; 5% steps."
+msgstr "大致即可；步进为 5%。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Notify me when"
+msgstr "在以下情况通知我"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "The pills write the date; typing another one clears the pick."
+msgstr "胶囊会写入日期；输入其他日期会清除已选项。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Controls that make one request, and addons outside a field."
+msgstr "发出一次请求的控件，以及字段外的附加组件。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "A preview over the title, wrapping with the width."
+msgstr "标题上方的预览，随宽度换行。"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Production"
+msgstr "生产"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Euro, two decimals."
+msgstr "欧元，两位小数。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Suggestions as you type; a typed image that is not listed is kept."
+msgstr "输入时提供建议；未列出的已输入镜像会被保留。"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "General"
+msgstr "常规"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Series 2"
+msgstr "系列 2"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Open the logs"
+msgstr "打开日志"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Live: click to start a 1.5-second save"
+msgstr "实时：点击开始一次 1.5 秒的保存"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Billing cycle"
+msgstr "计费周期"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "In 3 days"
+msgstr "3 天后"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Several at once."
+msgstr "可同时选择多个。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Team seats and audit log"
+msgstr "团队席位和审计日志"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Members"
+msgstr "成员"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Next review"
+msgstr "下次审查"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Combobox for a long list, Autocomplete for free text with suggestions."
+msgstr "Combobox 用于长列表，Autocomplete 用于带建议的自由文本。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Higher limits and a named contact."
+msgstr "更高的上限与指定联系人。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "To the alert address."
+msgstr "发送到告警地址。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Red"
+msgstr "红色"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Audit log"
+msgstr "审计日志"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "The weekly digest"
+msgstr "每周摘要"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "SSO and a support SLA"
+msgstr "SSO 和支持 SLA"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Launch day"
+msgstr "上线日"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Message"
+msgstr "消息"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Text"
+msgstr "文本"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Pick a plan"
+msgstr "选择套餐"
+
+#: src/routes/kit/forms/-steps-form.tsx
+#: src/routes/kit/forms/buttons.tsx
+msgid "Continue"
+msgstr "继续"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Due date"
+msgstr "到期日"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "TanStack Form binds every field through FormField; the save maps its errors with toSubmitErrors."
+msgstr "TanStack Form 通过 FormField 绑定每个字段；保存时通过 toSubmitErrors 映射错误。"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Ends at term"
+msgstr "期满终止"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Icon after the label"
+msgstr "文字后图标"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "The contract is sent to this address."
+msgstr "合同将发送至此地址。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Select: fewer than ten known values."
+msgstr "Select：已知值少于十个。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Timeout"
+msgstr "超时"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Support"
+msgstr "支持"
+
+#: src/routes/kit/forms/-create-service.tsx
+msgid "Enter the repository URL, like https://git.example.com/team/name."
+msgstr "请输入代码仓库 URL，例如 https://git.example.com/team/name。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "What happened?"
+msgstr "发生了什么？"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "{stock} in stock"
+msgstr "库存 {stock}"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Digest languages"
+msgstr "摘要语言"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "Alert address"
+msgstr "告警地址"
+
+#: src/routes/kit/forms/-contract-wizard.tsx
+msgid "Annual"
+msgstr "按年"
+
+#: src/routes/kit/forms/-create-service.tsx
+#: src/routes/kit/forms/dates.tsx
+#: src/routes/kit/forms/inputs.tsx
+msgid "Replicas"
+msgstr "副本数"
+
+#. placeholder {0}: v.window.from
+#. placeholder {1}: v.window.to
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "{0} to {1}"
+msgstr "{0} 至 {1}"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Row density"
+msgstr "行密度"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Loading"
+msgstr "加载中"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Labelled, and icon only"
+msgstr "带文字，以及仅图标"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Environment created"
+msgstr "环境已创建"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Select with groups, a hint per option and a search field."
+msgstr "带分组、每项提示和搜索字段的 Select。"
+
+#: src/routes/kit/forms/-steps-form.tsx
+msgid "Copy settings from"
+msgstr "复制设置自"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Slider, with one thumb and with two."
+msgstr "滑块，单滑块与双滑块。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Inputs and states"
+msgstr "输入与状态"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Approve"
+msgstr "批准"
+
+#: src/routes/kit/forms/dates.tsx
+msgid "Lowest latency"
+msgstr "最低延迟"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Invite, remove and change roles"
+msgstr "邀请、移除成员并更改角色"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Groups"
+msgstr "分组"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "Write at least 20 characters, so the next reader knows why."
+msgstr "请至少写 20 个字符，以便后来的读者了解原因。"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A trailing unit, drawn inside the field."
+msgstr "字段内末尾的单位。"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Blue"
+msgstr "蓝色"
+
+#: src/routes/kit/forms/choices.tsx
+msgid "Invoices, plans and payment methods"
+msgstr "发票、套餐和付款方式"
+
+#: src/routes/kit/forms/-settings-form.tsx
+msgid "How a merge reaches production."
+msgstr "合并如何进入生产环境。"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "With the failing step and its log."
+msgstr "包含失败步骤及其日志。"
+
+#: src/routes/kit/forms/-specimen.tsx
+msgid "Filled"
+msgstr "填充"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "AP south"
+msgstr "亚太南部"

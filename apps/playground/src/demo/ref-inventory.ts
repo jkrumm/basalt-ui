@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { stockOf, stockValueOf } from '../../../../packages/basalt-ui/blocks/list-page/model'
 
 /**
@@ -16,20 +17,36 @@ const dayAt = (offset: number): string => new Date(TODAY + offset * DAY).toISOSt
 export const CATEGORIES = ['fasteners', 'bearings', 'seals', 'hydraulics', 'electrical'] as const
 export type Category = (typeof CATEGORIES)[number]
 export const CATEGORY_LABELS: Record<Category, string> = {
-  fasteners: 'Fasteners',
-  bearings: 'Bearings',
-  seals: 'Seals',
-  hydraulics: 'Hydraulics',
-  electrical: 'Electrical',
+  get fasteners() {
+    return t`Fasteners`
+  },
+  get bearings() {
+    return t`Bearings`
+  },
+  get seals() {
+    return t`Seals`
+  },
+  get hydraulics() {
+    return t`Hydraulics`
+  },
+  get electrical() {
+    return t`Electrical`
+  },
 }
 
 /** How much of a part is on the shelf against its reorder point. */
 export const STOCK = ['in-stock', 'low', 'out'] as const
 export type Stock = (typeof STOCK)[number]
 export const STOCK_LABELS: Record<Stock, string> = {
-  'in-stock': 'In stock',
-  low: 'Low',
-  out: 'Out',
+  get 'in-stock'() {
+    return t`In stock`
+  },
+  get low() {
+    return t`Low`
+  },
+  get out() {
+    return t`Out`
+  },
 }
 export const STOCK_TONE = { 'in-stock': 'good', low: 'warn', out: 'bad' } as const
 
@@ -39,10 +56,18 @@ export type Plan = (typeof PLANS)[number]
 
 export const TAGS = ['critical', 'long-lead', 'imported', 'hazmat'] as const
 export const TAG_LABELS: Record<(typeof TAGS)[number], string> = {
-  critical: 'Critical',
-  'long-lead': 'Long lead',
-  imported: 'Imported',
-  hazmat: 'Hazmat',
+  get critical() {
+    return t`Critical`
+  },
+  get 'long-lead'() {
+    return t`Long lead`
+  },
+  get imported() {
+    return t`Imported`
+  },
+  get hazmat() {
+    return t`Hazmat`
+  },
 }
 export const TAG_TONE = {
   critical: 'bad',
@@ -56,9 +81,15 @@ export const BUYERS = ['Mara Okafor', 'Jonas Lindqvist', 'Priya Raman', 'Tomás 
 export const RATINGS = ['preferred', 'approved', 'probation'] as const
 export type Rating = (typeof RATINGS)[number]
 export const RATING_LABELS: Record<Rating, string> = {
-  preferred: 'Preferred',
-  approved: 'Approved',
-  probation: 'On probation',
+  get preferred() {
+    return t`Preferred`
+  },
+  get approved() {
+    return t`Approved`
+  },
+  get probation() {
+    return t`On probation`
+  },
 }
 export const RATING_TONE = { preferred: 'good', approved: 'info', probation: 'warn' } as const
 
@@ -449,11 +480,21 @@ export const partOf = (id: string): Part | undefined => PARTS.find((p) => p.id =
 export const ORDER_STATES = ['draft', 'sent', 'confirmed', 'partial', 'received'] as const
 export type OrderState = (typeof ORDER_STATES)[number]
 export const ORDER_LABELS: Record<OrderState, string> = {
-  draft: 'Draft',
-  sent: 'Sent',
-  confirmed: 'Confirmed',
-  partial: 'Part received',
-  received: 'Received',
+  get draft() {
+    return t`Draft`
+  },
+  get sent() {
+    return t`Sent`
+  },
+  get confirmed() {
+    return t`Confirmed`
+  },
+  get partial() {
+    return t`Part received`
+  },
+  get received() {
+    return t`Received`
+  },
 }
 export const ORDER_TONE = {
   draft: 'neutral',
@@ -496,11 +537,21 @@ export const ORDERS: readonly Order[] = Array.from({ length: 30 }, (_, i) => {
 export const NOTE_TYPES = ['call', 'meeting', 'quality', 'email', 'memo'] as const
 export type NoteType = (typeof NOTE_TYPES)[number]
 export const NOTE_TYPE_LABELS: Record<NoteType, string> = {
-  call: 'Call',
-  meeting: 'Meeting',
-  quality: 'Quality issue',
-  email: 'Email',
-  memo: 'Memo',
+  get call() {
+    return t`Call`
+  },
+  get meeting() {
+    return t`Meeting`
+  },
+  get quality() {
+    return t`Quality issue`
+  },
+  get email() {
+    return t`Email`
+  },
+  get memo() {
+    return t`Memo`
+  },
 }
 
 export type Note = {

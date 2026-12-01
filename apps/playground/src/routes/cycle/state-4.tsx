@@ -1,5 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
+import { msg } from '@lingui/core/macro'
 import { createFileRoute } from '@tanstack/react-router'
+import { label } from '../../demo/i18n'
 import type { ReactElement } from 'react'
 import { InvoicesPage } from '../../cycle/state-4/InvoicesPage'
 import { LocalizedProvider } from '../../demo/localized-provider'
@@ -25,7 +27,7 @@ function Entry(): ReactElement {
 // State cycle 4 (docs/v3/cycles/state-4.md). A route of its own, not a scenario: the scenario route's
 // `validateShotSearch` drops every search key but `shot-state` and `fixture`, and this page's state is all in the URL.
 export const Route = createFileRoute('/cycle/state-4')({
-  staticData: { title: 'Invoices (state cycle 4)' },
+  staticData: { title: label(msg`Invoices (state cycle 4)`) },
   validateSearch: invoices.validateSearch,
   search: { middlewares: invoices.middlewares },
   component: Entry,

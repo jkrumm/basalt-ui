@@ -14,6 +14,7 @@
  * are drawn outside the shell (`auth/stub.ts` lists them) and are linked from the landing page.
  * Settings is the shell's `settings` menu, not a nav item.
  */
+import { msg } from '@lingui/core/macro'
 import { linkOptions } from '@tanstack/react-router'
 import { defineNav } from 'basalt-ui/router'
 import {
@@ -37,48 +38,48 @@ import {
   TextCursorInput as Form,
   Workflow,
 } from 'lucide-react'
-import { t } from './i18n'
+import { label } from './i18n'
 
 export const NAV = defineNav({
   sections: [
     // The tour: the landing page, then one page per way of using v3, in the order the landing lists them.
     {
       id: 'tour',
-      label: t('Tour'),
+      label: label(msg`Tour`),
       items: [
         {
           id: 'home',
-          label: 'Start',
+          label: label(msg`Start`),
           icon: Compass,
           link: linkOptions({ to: '/' }),
         },
         {
           id: 'ref-parts',
-          label: 'Parts',
+          label: label(msg`Parts`),
           icon: Boxes,
           link: linkOptions({ to: '/ref/parts' }),
         },
         {
           id: 'table',
-          label: t('Ledger'),
+          label: label(msg`Ledger`),
           icon: Table,
           link: linkOptions({ to: '/table' }),
         },
         {
           id: 'board',
-          label: 'Board',
+          label: label(msg`Board`),
           icon: Kanban,
           link: linkOptions({ to: '/kit/board' }),
         },
         {
           id: 'ref-supplier',
-          label: 'Supplier',
+          label: label(msg`Supplier`),
           icon: Factory,
           link: linkOptions({ to: '/ref/suppliers/$id', params: { id: 'sup-1' } }),
         },
         {
           id: 'ref-settings',
-          label: 'Settings',
+          label: label(msg`Settings`),
           icon: Sliders,
           link: linkOptions({ to: '/ref/settings' }),
         },
@@ -86,48 +87,48 @@ export const NAV = defineNav({
         // settings its column, with a typed footer from `AppShell columnFooter`.
         {
           id: 'forms',
-          label: 'Forms',
+          label: label(msg`Forms`),
           icon: Form,
           link: linkOptions({ to: '/kit/forms/whole' }),
           sections: [
             {
               id: 'forms-controls',
-              label: 'Controls',
+              label: label(msg`Controls`),
               items: [
                 {
                   id: 'kit-forms-inputs',
-                  label: 'Inputs and states',
+                  label: label(msg`Inputs and states`),
                   link: linkOptions({ to: '/kit/forms/inputs' }),
                 },
                 {
                   id: 'kit-forms-choices',
-                  label: 'Choices',
+                  label: label(msg`Choices`),
                   link: linkOptions({ to: '/kit/forms/choices' }),
                 },
                 {
                   id: 'kit-forms-lists',
-                  label: 'Option lists',
+                  label: label(msg`Option lists`),
                   link: linkOptions({ to: '/kit/forms/lists' }),
                 },
                 {
                   id: 'kit-forms-dates',
-                  label: 'Dates and numbers',
+                  label: label(msg`Dates and numbers`),
                   link: linkOptions({ to: '/kit/forms/dates' }),
                 },
                 {
                   id: 'kit-forms-buttons',
-                  label: 'Buttons',
+                  label: label(msg`Buttons`),
                   link: linkOptions({ to: '/kit/forms/buttons' }),
                 },
               ],
             },
             {
               id: 'forms-pages',
-              label: 'Pages',
+              label: label(msg`Pages`),
               items: [
                 {
                   id: 'kit-account',
-                  label: 'Account settings',
+                  label: label(msg`Account settings`),
                   link: linkOptions({ to: '/kit/account' }),
                 },
               ],
@@ -136,25 +137,25 @@ export const NAV = defineNav({
         },
         {
           id: 'dashboard',
-          label: 'Dashboard',
+          label: label(msg`Dashboard`),
           icon: Dashboard,
           link: linkOptions({ to: '/kit/dashboard' }),
         },
         {
           id: 'charts',
-          label: 'Charts',
+          label: label(msg`Charts`),
           icon: ChartLine,
           link: linkOptions({ to: '/charts' }),
         },
         {
           id: 'content',
-          label: 'Content',
+          label: label(msg`Content`),
           icon: FileText,
           link: linkOptions({ to: '/kit/content' }),
         },
         {
           id: 'states',
-          label: 'States',
+          label: label(msg`States`),
           icon: Layers,
           link: linkOptions({ to: '/kit/states' }),
         },
@@ -163,37 +164,37 @@ export const NAV = defineNav({
     // The reference pages: one inventory domain built only from shipped parts, one page per archetype.
     {
       id: 'reference',
-      label: 'Reference',
+      label: label(msg`Reference`),
       collapsible: true,
       defaultCollapsed: true,
       items: [
         {
           id: 'ref-notes',
-          label: 'Notes',
+          label: label(msg`Notes`),
           icon: Notebook,
           link: linkOptions({ to: '/ref/notes' }),
         },
         {
           id: 'ref-mail',
-          label: 'Mail',
+          label: label(msg`Mail`),
           icon: Mail,
           link: linkOptions({ to: '/ref/mail' }),
         },
         {
           id: 'ref-schedule',
-          label: 'Schedule',
+          label: label(msg`Schedule`),
           icon: CalendarDays,
           link: linkOptions({ to: '/ref/schedule' }),
         },
         {
           id: 'ref-flow',
-          label: 'Reorder workflow',
+          label: label(msg`Reorder workflow`),
           icon: Workflow,
           link: linkOptions({ to: '/ref/flow' }),
         },
         {
           id: 'ref-assistant',
-          label: 'Assistant',
+          label: label(msg`Assistant`),
           icon: MessagesSquare,
           link: linkOptions({ to: '/ref/assistant' }),
         },
@@ -202,55 +203,55 @@ export const NAV = defineNav({
     // The kit, one destination per capability no tour stop shows: what the owner and an agent read as the reference.
     {
       id: 'kit',
-      label: 'Kit',
+      label: label(msg`Kit`),
       collapsible: true,
       defaultCollapsed: true,
       items: [
         {
           id: 'kit-controls',
-          label: 'Page controls',
+          label: label(msg`Page controls`),
           icon: Sliders,
           link: linkOptions({ to: '/kit/controls' }),
         },
         {
           id: 'kit-aside',
-          label: 'Inspector aside',
+          label: label(msg`Inspector aside`),
           icon: Panel,
           link: linkOptions({ to: '/kit/aside' }),
         },
         {
           id: 'kit-peek',
-          label: 'Peek',
+          label: label(msg`Peek`),
           icon: Panel,
           link: linkOptions({ to: '/kit/peek' }),
         },
         {
           id: 'kit-overlays',
-          label: 'Overlays',
+          label: label(msg`Overlays`),
           icon: Layout,
           link: linkOptions({ to: '/kit/overlays' }),
         },
         {
           id: 'kit-projects',
-          label: 'Projects (monitoring)',
+          label: label(msg`Projects (monitoring)`),
           icon: Table,
           link: linkOptions({ to: '/kit/projects' }),
         },
         {
           id: 'kit-chain',
-          label: 'Dependency chain',
+          label: label(msg`Dependency chain`),
           icon: Workflow,
           link: linkOptions({ to: '/kit/chain' }),
         },
         {
           id: 'kit-tree',
-          label: 'Tree',
+          label: label(msg`Tree`),
           icon: FolderTree,
           link: linkOptions({ to: '/kit/tree' }),
         },
         {
           id: 'kit-tree-record',
-          label: 'Tree and record',
+          label: label(msg`Tree and record`),
           icon: FolderTree,
           link: linkOptions({ to: '/kit/tree-record' }),
         },

@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
 import { Facts, Page, PageBar, PropertyList, Section, SplitPage } from 'basalt-ui/page'
@@ -9,6 +11,7 @@ import type { TreeMenuEntry } from 'basalt-ui/ui/tree'
 import { Archive, Building2, Globe, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { label } from '../../demo/i18n'
 
 type Health = 'healthy' | 'renewal' | 'at-risk'
 type Account = {
@@ -85,8 +88,8 @@ const accountPrefs = treePrefs('kit-accounts')
 
 const HEALTH_BADGE = {
   healthy: undefined,
-  renewal: { label: 'Renewal', tone: 'warn' },
-  'at-risk': { label: 'At risk', tone: 'bad' },
+  renewal: { label: msg`Renewal`, tone: 'warn' },
+  'at-risk': { label: msg`At risk`, tone: 'bad' },
 } as const
 
 const accountsIn = (node: Node): number =>
@@ -121,14 +124,15 @@ const c = col<Attention>()
 
 /** The answer at rest: who needs a call this week. */
 function Attention({ accounts }: { accounts: readonly Node[] }): ReactElement {
-  const t = useDataTable({
+  const { t } = useLingui()
+  const table = useDataTable({
     id: 'kit-tree-record-attention',
-    label: 'Accounts needing attention',
+    label: t`Accounts needing attention`,
     columns: [
-      c.entity('name', { header: 'Account', sub: (row) => row.country }),
-      c.text('plan', { header: 'Plan' }),
-      c.text('owner', { header: 'Owner' }),
-      c.number('seats', { header: 'Seats' }),
+      c.entity('name', { header: label(msg`Account`), sub: (row) => row.country }),
+      c.text('plan', { header: label(msg`Plan`) }),
+      c.text('owner', { header: label(msg`Owner`) }),
+      c.number('seats', { header: label(msg`Seats`) }),
     ],
     data: needingAttention(accounts),
     getRowId: (row) => row.id,
@@ -137,10 +141,10 @@ function Attention({ accounts }: { accounts: readonly Node[] }): ReactElement {
   const rows = needingAttention(accounts)
   return (
     <DataPanel
-      title="Needs attention"
-      subtitle="Accounts due for renewal or at risk, with who owns the call"
+      title={t`Needs attention`}
+      subtitle={t`Accounts due for renewal or at risk, with who owns the call`}
       bodySize={{ rows: rows.length + 1 }}
-      body={() => <DataTable table={t} />}
+      body={() => <DataTable table={table} />}
     />
   )
 }
@@ -157,6 +161,11 @@ const update = (nodes: readonly Node[], id: string, patch: Partial<Account>): No
  * built-ins. Renaming the account in the record renames its row.
  */
 function TreeRecordRoute(): ReactElement {
+  const { t } = useLingui()
+  const healthBadge = (health: Health) => {
+    const badge = HEALTH_BADGE[health]
+    return badge === undefined ? undefined : { label: t(badge.label), tone: badge.tone }
+  }
   const [accounts, setAccounts] = useState(SEED)
   const [archived, setArchived] = useState<ReadonlySet<string>>(() => new Set())
   const [open, setOpen] = useControl(store.field.account)
@@ -170,7 +179,7 @@ function TreeRecordRoute(): ReactElement {
           'separator',
           {
             id: 'archive',
-            label: archived.has(item.id) ? 'Restore' : 'Archive',
+            label: archived.has(item.id) ? t`Restore` : t`Archive`,
             icon: Archive,
             run: ({ items }) =>
               setArchived((old) => {
@@ -182,17 +191,17 @@ function TreeRecordRoute(): ReactElement {
         ]
   return (
     <Page area="kit-tree-record" fill>
-      <PageBar title="Accounts" />
+      <PageBar title={t`Accounts`} />
       <SplitPage
         scroll="panes"
         selected={account !== undefined}
         onBack={store.field.account.clear}
-        backLabel="Accounts"
+        backLabel={t`Accounts`}
         resize={{ id: 'kit-tree-record', initial: 320 }}
         list={() => (
           <div data-shot="accounts-tree" className="h-full min-h-0">
             <Tree
-              label="Accounts by region"
+              label={t`Accounts by region`}
               items={accounts}
               itemLabel={(a) => a.name}
               itemChildren={(a) => (a.kind === 'account' ? undefined : a.children)}
@@ -202,8 +211,8 @@ function TreeRecordRoute(): ReactElement {
               badge={(a) =>
                 a.kind === 'account'
                   ? archived.has(a.id)
-                    ? { label: 'Archived', tone: 'neutral' }
-                    : HEALTH_BADGE[a.health]
+                    ? { label: t`Archived`, tone: 'neutral' }
+                    : healthBadge(a.health)
                   : { count: accountsIn(a) }
               }
               actions={actions}
@@ -228,7 +237,7 @@ function TreeRecordRoute(): ReactElement {
                   {
                     id: 'name',
                     kind: 'text',
-                    label: 'Name',
+                    label: t`Name`,
                     value: account.name,
                     autoComplete: 'organization',
                     onCommit: (name) => setAccounts((all) => update(all, account.id, { name })),
@@ -236,24 +245,24 @@ function TreeRecordRoute(): ReactElement {
                   {
                     id: 'seats',
                     kind: 'number',
-                    label: 'Seats',
+                    label: t`Seats`,
                     value: account.seats,
                     unit: 'seats',
                     min: 1,
                     max: 10000,
                     onCommit: (seats) => setAccounts((all) => update(all, account.id, { seats })),
                   },
-                  { id: 'owner', label: 'Owner', value: account.owner },
+                  { id: 'owner', label: t`Owner`, value: account.owner },
                 ]}
               />
               <Facts
                 rows={[
-                  { label: 'Plan', value: account.plan },
+                  { label: t`Plan`, value: account.plan },
                   {
-                    label: 'Health',
+                    label: t`Health`,
                     value: archived.has(account.id)
-                      ? 'Archived'
-                      : (HEALTH_BADGE[account.health]?.label ?? 'Healthy'),
+                      ? t`Archived`
+                      : (healthBadge(account.health)?.label ?? t`Healthy`),
                   },
                 ]}
               />
@@ -266,6 +275,6 @@ function TreeRecordRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/tree-record')({
-  staticData: { title: 'Tree and record' },
+  staticData: { title: label(msg`Tree and record`) },
   component: TreeRecordRoute,
 })

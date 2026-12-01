@@ -3,6 +3,8 @@
  * earning it back, and is the account above its ROAS target overall? Figures: spend against budget, blended
  * CPA and ROAS against target with their change, and per campaign ROAS against its own target.
  */
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { createFormat, useControl } from 'basalt-ui'
@@ -15,9 +17,13 @@ import { col, DataTable, TableToolbar, tableCodec, useDataTable } from 'basalt-u
 import type { Delta } from 'basalt-ui/cards'
 import { AudioLines, Download, Plus, Search, Smartphone, Users, Video } from 'lucide-react'
 import type { ReactElement } from 'react'
-import { CHANNEL_LABELS, WINDOW, totalsOf } from '../../../demo/reach-campaigns'
+import { label } from '../../../demo/i18n'
+import { CHANNEL_LABELS, OBJECTIVE_LABELS, WINDOW, totalsOf } from '../../../demo/reach-campaigns'
 import type { Campaign, CampaignTotals, Channel } from '../../../demo/reach-campaigns'
 import { campaignsQuery } from '../../../queries/reach-campaigns'
+
+/** What `useLingui` gives: the message tag of the active language. */
+type Translate = ReturnType<typeof useLingui>['t']
 
 const format = createFormat()
 const usd = (n: number): string =>
@@ -30,8 +36,13 @@ const ratio = (n: number): string => format.number(n, { digits: 1 })
 const times = (n: number): string => `${ratio(n)}x`
 
 /** A change against the 30 days before, or `New` for a campaign that did not run then. */
-function changeOf(now: number, before: number | null, polarity: Delta['polarity']): Delta {
-  if (before === null || before === 0) return { value: 'New', polarity: 'neutral' }
+function changeOf(
+  t: Translate,
+  now: number,
+  before: number | null,
+  polarity: Delta['polarity'],
+): Delta {
+  if (before === null || before === 0) return { value: t(msg`New`), polarity: 'neutral' }
   return { value: signed((now - before) / before), polarity }
 }
 
@@ -45,72 +56,84 @@ const CHANNEL_ICONS = {
 
 const c = col<Campaign>()
 
-const COLUMNS = [
-  c.entity('name', {
-    header: 'Campaign',
-    icon: (row) => CHANNEL_ICONS[row.channel],
-    stacked: true,
-    sub: (row) => `${CHANNEL_LABELS[row.channel]} · ${row.market} · ${row.objective}`,
-    filter: 'text',
-    priority: 1,
-  }),
-  c.status('status', {
-    header: 'Status',
-    options: ['live', 'limited', 'learning'],
-    labels: { live: 'Live', limited: 'Limited', learning: 'Learning' },
-    tone: (value) => (value === 'live' ? 'good' : value === 'limited' ? 'warn' : 'info'),
-    filter: 'multi',
-    card: 'badge',
-  }),
-  c.money('spend', {
-    header: 'Spend',
-    currency: 'USD',
-    compact: true,
-    sub: (row) => `${share(row.spend / row.budget)} of ${usd(row.budget)}`,
-    filter: 'range',
-    card: 'value',
-  }),
-  c.number('conversions', {
-    header: 'Conversions',
-    delta: (row) => changeOf(row.conversions, row.conversionsBefore, 'up-good'),
-    priority: 2,
-    card: 'detail',
-  }),
-  c.spark('daily', {
-    header: 'Trend, 30 days',
-    form: 'area',
-    points: (row) => row.daily,
-    sentence: (row) => `${row.name}: conversions per day over 30 days`,
-    priority: 2,
-    card: 'detail',
-  }),
-  c.money('cpa', {
-    header: 'CPA',
-    currency: 'USD',
-    delta: (row) => changeOf(row.cpa, row.cpaBefore, 'up-bad'),
-    priority: 2,
-    card: 'detail',
-  }),
-  c.meter('roas', {
-    header: 'ROAS',
-    info: 'Revenue per dollar spent, against the campaign’s own target (the tick). Higher is better.',
-    max: 14,
-    target: (row) => row.targetRoas,
-    tone: (v, row) => (v < row.targetRoas ? 'warn' : 'neutral'),
-    format: times,
-    sentence: (row) => `ROAS ${times(row.roas)} against a ${times(row.targetRoas)} target`,
-    filter: 'range',
-    priority: 1,
-    card: 'meta',
-  }),
-  c.progress('newBuyers', { header: 'New buyers', priority: 2, card: 'detail' }),
-  c.actions([
-    { id: 'pause', label: 'Pause', run: () => undefined },
-    { id: 'duplicate', label: 'Duplicate', run: () => undefined },
-    { id: 'copy-id', label: 'Copy ID', run: (row) => void navigator.clipboard?.writeText(row.id) },
-    { id: 'delete', label: 'Delete', run: () => undefined },
-  ]),
-]
+/** The columns, a function of `t`: called once for the codec (which reads no label) and once per render for the table. */
+function columnsFor(t: Translate) {
+  return [
+    c.entity('name', {
+      header: t(msg`Campaign`),
+      icon: (row) => CHANNEL_ICONS[row.channel],
+      stacked: true,
+      sub: (row) =>
+        t(
+          msg`${t(CHANNEL_LABELS[row.channel])} · ${row.market} · ${t(OBJECTIVE_LABELS[row.objective])}`,
+        ),
+      filter: 'text',
+      priority: 1,
+    }),
+    c.status('status', {
+      header: t(msg`Status`),
+      options: ['live', 'limited', 'learning'],
+      labels: { live: t(msg`Live`), limited: t(msg`Limited`), learning: t(msg`Learning`) },
+      tone: (value) => (value === 'live' ? 'good' : value === 'limited' ? 'warn' : 'info'),
+      filter: 'multi',
+      card: 'badge',
+    }),
+    c.money('spend', {
+      header: t(msg`Spend`),
+      currency: 'USD',
+      compact: true,
+      sub: (row) => t(msg`${share(row.spend / row.budget)} of ${usd(row.budget)}`),
+      filter: 'range',
+      card: 'value',
+    }),
+    c.number('conversions', {
+      header: t(msg`Conversions`),
+      delta: (row) => changeOf(t, row.conversions, row.conversionsBefore, 'up-good'),
+      priority: 2,
+      card: 'detail',
+    }),
+    c.spark('daily', {
+      header: t(msg`Trend, 30 days`),
+      form: 'area',
+      points: (row) => row.daily,
+      sentence: (row) => t(msg`${row.name}: conversions per day over 30 days`),
+      priority: 2,
+      card: 'detail',
+    }),
+    c.money('cpa', {
+      header: t(msg`CPA`),
+      currency: 'USD',
+      delta: (row) => changeOf(t, row.cpa, row.cpaBefore, 'up-bad'),
+      priority: 2,
+      card: 'detail',
+    }),
+    c.meter('roas', {
+      header: t(msg`ROAS`),
+      info: t(
+        msg`Revenue per dollar spent, against the campaign’s own target (the tick). Higher is better.`,
+      ),
+      max: 14,
+      target: (row) => row.targetRoas,
+      tone: (v, row) => (v < row.targetRoas ? 'warn' : 'neutral'),
+      format: times,
+      sentence: (row) => t(msg`ROAS ${times(row.roas)} against a ${times(row.targetRoas)} target`),
+      filter: 'range',
+      priority: 1,
+      card: 'meta',
+    }),
+    c.progress('newBuyers', { header: t(msg`New buyers`), priority: 2, card: 'detail' }),
+    c.actions([
+      { id: 'pause', label: t(msg`Pause`), run: () => undefined },
+      { id: 'duplicate', label: t(msg`Duplicate`), run: () => undefined },
+      {
+        id: 'copy-id',
+        label: t(msg`Copy ID`),
+        run: (row) => void navigator.clipboard?.writeText(row.id),
+      },
+      { id: 'delete', label: t(msg`Delete`), run: () => undefined },
+    ]),
+  ]
+}
 
 const store = defineControls({
   id: 'reach-campaigns',
@@ -118,74 +141,87 @@ const store = defineControls({
   fields: {
     table: field.composite(
       tableCodec(
-        c.codec(COLUMNS, { defaults: { sort: [{ id: 'spend', desc: true }], pageSize: 10 } }),
+        c.codec(
+          columnsFor(() => ''),
+          { defaults: { sort: [{ id: 'spend', desc: true }], pageSize: 10 } },
+        ),
       ),
     ),
   },
 })
 
 /** The six figures over the rows the table keeps: each against its budget, its target or the 30 days before. */
-function stripOf(t: CampaignTotals | undefined): FrameStrip {
+function stripOf(t: Translate, totals: CampaignTotals | undefined): FrameStrip {
   return [
     {
-      label: 'Spend',
-      value: t === undefined ? null : usd(t.spend),
-      sub: t === undefined ? '' : `${share(t.spend / t.budget)} of ${usd(t.budget)} budget`,
-    },
-    {
-      label: 'Impressions',
-      value: t === undefined ? null : format.number(t.impressions, { notation: 'compact' }),
+      label: t(msg`Spend`),
+      value: totals === undefined ? null : usd(totals.spend),
       sub:
-        t === undefined
+        totals === undefined
           ? ''
-          : `${format.percent(t.clicks / t.impressions, { maximumFractionDigits: 1 })} CTR`,
+          : t(msg`${share(totals.spend / totals.budget)} of ${usd(totals.budget)} budget`),
     },
     {
-      label: 'Conversions',
-      value: t === undefined ? null : format.number(t.conversions, { notation: 'compact' }),
-      delta:
-        t === undefined
-          ? { value: '', polarity: 'neutral' }
-          : changeOf(t.conversions, t.conversionsBefore, 'up-good'),
+      label: t(msg`Impressions`),
+      value:
+        totals === undefined ? null : format.number(totals.impressions, { notation: 'compact' }),
       sub:
-        t === undefined ? '' : `was ${format.number(t.conversionsBefore, { notation: 'compact' })}`,
+        totals === undefined
+          ? ''
+          : t(
+              msg`${format.percent(totals.clicks / totals.impressions, { maximumFractionDigits: 1 })} CTR`,
+            ),
     },
     {
-      label: 'Blended CPA',
-      value: t === undefined ? null : cents(t.cpa),
+      label: t(msg`Conversions`),
+      value:
+        totals === undefined ? null : format.number(totals.conversions, { notation: 'compact' }),
       delta:
-        t === undefined
+        totals === undefined
           ? { value: '', polarity: 'neutral' }
-          : changeOf(t.cpa, t.cpaBefore, 'up-bad'),
-      sub: t === undefined ? '' : `was ${cents(t.cpaBefore)}`,
+          : changeOf(t, totals.conversions, totals.conversionsBefore, 'up-good'),
+      sub:
+        totals === undefined
+          ? ''
+          : t(msg`was ${format.number(totals.conversionsBefore, { notation: 'compact' })}`),
     },
     {
-      label: 'Blended ROAS',
-      value: t === undefined ? null : ratio(t.roas),
+      label: t(msg`Blended CPA`),
+      value: totals === undefined ? null : cents(totals.cpa),
+      delta:
+        totals === undefined
+          ? { value: '', polarity: 'neutral' }
+          : changeOf(t, totals.cpa, totals.cpaBefore, 'up-bad'),
+      sub: totals === undefined ? '' : t(msg`was ${cents(totals.cpaBefore)}`),
+    },
+    {
+      label: t(msg`Blended ROAS`),
+      value: totals === undefined ? null : ratio(totals.roas),
       unit: 'x',
       delta:
-        t === undefined
+        totals === undefined
           ? { value: '', polarity: 'neutral' }
           : {
-              value: `${t.roas >= t.targetRoas ? '+' : '−'}${times(Math.abs(t.roas - t.targetRoas))}`,
+              value: `${totals.roas >= totals.targetRoas ? '+' : '−'}${times(Math.abs(totals.roas - totals.targetRoas))}`,
               polarity: 'up-good',
             },
-      sub: t === undefined ? '' : `target ${times(t.targetRoas)}`,
+      sub: totals === undefined ? '' : t(msg`target ${times(totals.targetRoas)}`),
     },
     {
-      label: 'Below target',
-      value: t === undefined ? null : t.belowTarget,
-      sub: t === undefined ? '' : `of ${t.count} campaigns`,
+      label: t(msg`Below target`),
+      value: totals === undefined ? null : totals.belowTarget,
+      sub: totals === undefined ? '' : t(msg`of ${totals.count} campaigns`),
     },
   ]
 }
 
 function CampaignsPanel(): ReactElement {
+  const { t } = useLingui()
   const query = shotState(useQuery(campaignsQuery))
-  const t = useDataTable({
+  const table = useDataTable({
     id: 'reach-campaigns',
-    label: 'Campaigns',
-    columns: COLUMNS,
+    label: t`Campaigns`,
+    columns: columnsFor(t),
     data: query.data,
     phase: query,
     getRowId: (row) => row.id,
@@ -196,40 +232,40 @@ function CampaignsPanel(): ReactElement {
     bodyRows: 10,
     selection: {
       bulk: [
-        { id: 'pause', label: 'Pause', run: () => undefined },
-        { id: 'export', label: 'Export', run: () => undefined },
-        { id: 'delete', label: 'Delete', run: () => undefined },
+        { id: 'pause', label: t`Pause`, run: () => undefined },
+        { id: 'export', label: t`Export`, run: () => undefined },
+        { id: 'delete', label: t`Delete`, run: () => undefined },
       ],
     },
   })
   const [state] = useControl(store.field.table)
   const totals =
-    query.data === undefined || query.data.length === 0 ? undefined : totalsOf(t.table.matched)
+    query.data === undefined || query.data.length === 0 ? undefined : totalsOf(table.table.matched)
   return (
     <DataPanel
-      title="Campaigns"
+      title={t`Campaigns`}
       subtitle={[
-        `${WINDOW.from} – ${WINDOW.to} vs prior 30 days`,
-        totals === undefined ? '' : `${totals.live} live in view`,
+        t`${WINDOW.from} – ${WINDOW.to} vs prior 30 days`,
+        totals === undefined ? '' : t`${totals.live} live in view`,
       ]}
       actions={[
-        { id: 'export', label: 'Export', icon: Download, run: () => undefined },
-        { id: 'new', label: 'New campaign', icon: Plus, primary: true, run: () => undefined },
+        { id: 'export', label: t`Export`, icon: Download, run: () => undefined },
+        { id: 'new', label: t`New campaign`, icon: Plus, primary: true, run: () => undefined },
       ]}
-      strip={stripOf(totals)}
+      strip={stripOf(t, totals)}
       phase={query}
       empty={
         query.data?.length === 0
           ? {
-              cause: `No campaign spent between ${WINDOW.from} and ${WINDOW.to}. A campaign shows here once it serves.`,
+              cause: t`No campaign spent between ${WINDOW.from} and ${WINDOW.to}. A campaign shows here once it serves.`,
             }
           : null
       }
       bodySize={{ rows: Math.min(state.request.pageSize ?? 10, 50) + 1 }}
       body={() => (
         <>
-          <TableToolbar table={t} views={false} />
-          <DataTable table={t} />
+          <TableToolbar table={table} views={false} />
+          <DataTable table={table} />
         </>
       )}
     />
@@ -245,7 +281,7 @@ function CampaignsRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/reach/campaigns')({
-  staticData: { title: 'Campaign performance' },
+  staticData: { title: label(msg`Campaign performance`) },
   validateSearch: store.validateSearch,
   search: { middlewares: store.middlewares },
   component: CampaignsRoute,

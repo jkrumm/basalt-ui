@@ -24,6 +24,7 @@ function Body({ a, catalog }: { a: Artifact; catalog: Catalog }) {
     case 'code':
       return <CodeBlock lang={a.lang ?? 'text'} code={a.body} />
     case 'html':
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       return <iframe title="Preview" sandbox="allow-scripts" srcDoc={CSP + a.body} />
   }
 }
@@ -35,6 +36,7 @@ export function ArtifactAside({ title, versions, catalog }: Props) {
       <Tabs defaultValue={String(versions.length)}>
         <TabsList>
           {versions.map((_, i) => (
+            // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
             <TabsTrigger key={i} value={String(i + 1)}>{`v${i + 1}`}</TabsTrigger>
           ))}
         </TabsList>

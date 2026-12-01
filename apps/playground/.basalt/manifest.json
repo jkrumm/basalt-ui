@@ -51,6 +51,16 @@
   "deepRender": [],
   "authoredContent": [],
   "viewports": [],
+  "locales": [
+    "en",
+    "de",
+    "es",
+    "fr",
+    "zh-Hans"
+  ],
+  "catalogs": [
+    "src/locales/*/{locale}.po"
+  ],
   "tokens": [
     {
       "out": "src/tokens.css",

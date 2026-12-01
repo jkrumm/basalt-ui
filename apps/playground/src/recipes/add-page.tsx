@@ -12,10 +12,14 @@ function RunsPage() {
   return (
     <Page area="runs">
       <PageBar
+        // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
         title="Runs"
+        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
         actions={[{ id: 'new', label: 'New run', primary: true, onClick: () => undefined }]}
       />
+      {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
       <Section title="Latency">
+        {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
         <p className="text-sm text-muted-foreground">Last 7 days, p95 per route.</p>
       </Section>
     </Page>

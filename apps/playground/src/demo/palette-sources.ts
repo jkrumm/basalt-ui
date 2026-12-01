@@ -3,6 +3,7 @@
  * Suppliers are searched by name, city, country and contact after a small fake latency that honors
  * the abort signal, the way a request would.
  */
+import { t } from '@lingui/core/macro'
 import { linkOptions } from '@tanstack/react-router'
 import { navTarget } from 'basalt-ui/router'
 import type { PaletteSource } from 'basalt-ui/shell'
@@ -28,7 +29,10 @@ function delay(signal: AbortSignal): Promise<void> {
 
 export const SUPPLIER_SOURCE: PaletteSource = {
   id: 'suppliers',
-  label: 'Suppliers',
+  // A getter: the palette reads the group heading when it draws, in the reader's language.
+  get label() {
+    return t`Suppliers`
+  },
   search: async (query, signal) => {
     await delay(signal)
     const needle = query.toLowerCase()
@@ -37,7 +41,7 @@ export const SUPPLIER_SOURCE: PaletteSource = {
     ).map((s) => ({
       id: s.id,
       title: s.name,
-      kind: 'Supplier',
+      kind: t`Supplier`,
       detail: `${s.city}, ${s.country}`,
       to: navTarget(linkOptions({ to: '/ref/suppliers/$id', params: { id: s.id } })),
     }))

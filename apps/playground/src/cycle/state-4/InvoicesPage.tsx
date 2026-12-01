@@ -6,6 +6,9 @@
  * FormFooter through the table's own detail door. Every workaround carries a `cycle-state-4:`
  * comment naming its finding.
  */
+import { i18n } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
@@ -31,22 +34,25 @@ import { useEffect } from 'react'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
 import { DEMO_SERIES } from '../../demo/series'
-import { STATUSES, STATUS_LABELS, invoicesApi } from './invoices-api'
+import { STATUSES, invoicesApi } from './invoices-api'
 import type { Invoice, InvoiceQuery, InvoiceStatus, InvoiceValues } from './invoices-api'
 import { invoiceQuery, invoicesQuery, receivablesQuery } from '../../queries/invoices'
 import { invoices } from './invoices-store'
 
+type Translate = ReturnType<typeof useLingui>['t']
+
 const field = invoices.field
 
-const FILTERS = filterSlot([
-  spec(field.issued, 'Issued'),
-  spec(field.status, 'Status'),
-  spec(field.q, 'Search', { placeholder: 'Customer or invoice id' }),
-  spec(field.disputed, 'Disputed only'),
-])
+const filtersOf = (t: Translate) =>
+  filterSlot([
+    spec(field.issued, t(msg`Issued`)),
+    spec(field.status, t(msg`Status`)),
+    spec(field.q, t(msg`Search`), { placeholder: t(msg`Customer or invoice id`) }),
+    spec(field.disputed, t(msg`Disputed only`)),
+  ])
 
 /** The filters alone, for every Clear filters: the view tab and the open invoice stay. */
-// cycle-state-4: state-4.5 — `FILTERS` already names these four fields; `useReset({ only })` takes
+// cycle-state-4: state-4.5 — `filtersOf` already names these four fields; `useReset({ only })` takes
 // handles, not the slot, so the list is written a second time here.
 const useClearFilters = (): (() => void) =>
   invoices.useReset({ only: [field.issued, field.status, field.q, field.disputed] })
@@ -64,20 +70,14 @@ const STATUS_TONE: Record<InvoiceStatus, 'good' | 'warn' | 'info' | 'neutral'> =
   paid: 'good',
   void: 'warn',
 }
-const columns = [
-  c.entity('id', { header: 'Invoice', priority: 1 }),
-  c.text('customer', { header: 'Customer', priority: 1 }),
-  c.status('status', {
-    header: 'Status',
-    options: STATUSES,
-    labels: STATUS_LABELS,
-    tone: (value) => STATUS_TONE[value],
-    priority: 2,
-  }),
-  c.money('amount', { header: 'Amount', currency: 'EUR', priority: 2 }),
-  c.boolean('disputed', { header: 'Disputed', labels: ['Disputed', 'No'], priority: 3 }),
-  c.date('issued', { header: 'Issued', priority: 2 }),
-]
+
+/** The status words a table cell and a select show, in the locale's language. */
+const statusTextOf = (t: Translate): Record<InvoiceStatus, string> => ({
+  draft: t(msg`Draft`),
+  sent: t(msg`Sent`),
+  paid: t(msg`Paid`),
+  void: t(msg`Void`),
+})
 
 type Day = { day: Date; amount: number }
 
@@ -91,22 +91,36 @@ function perDay(rows: readonly Invoice[]): Day[] {
 
 type ListResult = ReturnType<typeof useQuery<Invoice[]>>
 
-const EMPTY_CAUSE = 'No invoice matches these filters.'
-
 function InvoicesTable({ list, query }: { list: ListResult; query: InvoiceQuery }): ReactElement {
+  const { t } = useLingui()
   const reset = useClearFilters()
+  const statusText = statusTextOf(t)
+  const columns = [
+    c.entity('id', { header: t`Invoice`, priority: 1 }),
+    c.text('customer', { header: t`Customer`, priority: 1 }),
+    c.status('status', {
+      header: t`Status`,
+      options: STATUSES,
+      labels: statusText,
+      tone: (value) => STATUS_TONE[value],
+      priority: 2,
+    }),
+    c.money('amount', { header: t`Amount`, currency: 'EUR', priority: 2 }),
+    c.boolean('disputed', { header: t`Disputed`, labels: [t`Disputed`, t`No`], priority: 3 }),
+    c.date('issued', { header: t`Issued`, priority: 2 }),
+  ]
   const table = useDataTable<Invoice>({
     id: 'cycle-state-4-invoices',
-    label: 'Invoices',
+    label: t`Invoices`,
     columns,
     data: list.data,
     getRowId: (row) => row.id,
     mode: { kind: 'client' },
     phase: list,
     resetOn: [query],
-    empty: { cause: EMPTY_CAUSE, filtered: { reset } },
+    empty: { cause: t`No invoice matches these filters.`, filtered: { reset } },
     detail: (row) => <EditInvoice key={row.id} id={row.id} />,
-    detailTitle: (row) => `Edit invoice ${row.id}`,
+    detailTitle: (row) => t`Edit invoice ${row.id}`,
     detailState: field.invoice,
     // cycle-state-4: state-4.2, state-4.4 — the same body again for a record no loaded row has; its
     // sheet reads the table label, since `detailTitle` takes a row only.
@@ -116,16 +130,17 @@ function InvoicesTable({ list, query }: { list: ListResult; query: InvoiceQuery 
 }
 
 function InvoicesChart({ list }: { list: ListResult }): ReactElement {
+  const { t } = useLingui()
   const reset = useClearFilters()
   return (
     <ChartCard
-      title="Invoiced per day"
+      title={t`Invoiced per day`}
       phase={list}
-      empty={{ cause: EMPTY_CAUSE, filtered: { reset } }}
-      figure={{ value: list.data?.length ?? null, unit: 'invoices', period: 'in range' }}
+      empty={{ cause: t`No invoice matches these filters.`, filtered: { reset } }}
+      figure={{ value: list.data?.length ?? null, unit: t`invoices`, period: t`in range` }}
       chart={(box) => (
         <Bars<Day>
-          label="Invoiced amount per day"
+          label={t`Invoiced amount per day`}
           data={perDay(list.data ?? [])}
           x={{ value: (d) => d.day }}
           height={box.height}
@@ -133,7 +148,7 @@ function InvoicesChart({ list }: { list: ListResult }): ReactElement {
             {
               mark: 'bar',
               key: 'amount',
-              label: 'Invoiced (EUR)',
+              label: t`Invoiced (EUR)`,
               color: DEMO_SERIES.sessions,
               y: (d) => d.amount,
             },
@@ -145,21 +160,22 @@ function InvoicesChart({ list }: { list: ListResult }): ReactElement {
 }
 
 function Receivables(): ReactElement {
+  const { t } = useLingui()
   const stats = useQuery(receivablesQuery())
   return (
-    <StatGroup variant="strip" label="Receivables">
+    <StatGroup variant="strip" label={t`Receivables`}>
       <StatCell
         phase={stats}
-        title="Outstanding"
+        title={t`Outstanding`}
         value={stats.data?.outstanding ?? null}
         unit="EUR"
-        sub="Polled every 5 s"
+        sub={t`Polled every 5 s`}
       />
       <StatCell
         phase={stats}
-        title="Overdue"
+        title={t`Overdue`}
         value={stats.data?.overdue ?? null}
-        status={{ tone: 'bad', label: 'Past 30 days' }}
+        status={{ tone: 'bad', label: t`Past 30 days` }}
       />
     </StatGroup>
   )
@@ -170,12 +186,13 @@ const InvoiceSchema = z.object({
   reference: z
     .string()
     .trim()
-    .regex(/^(SEPA-\d{5,})?$/, 'SEPA- and five digits or more, like SEPA-41017.'),
+    .regex(/^(SEPA-\d{5,})?$/, {
+      error: () => i18n._(msg`SEPA- and five digits or more, like SEPA-41017.`),
+    }),
   disputed: z.boolean(),
-  note: z.string().max(280, 'Keep the note under 280 characters.'),
+  note: z.string().max(280, { error: () => i18n._(msg`Keep the note under 280 characters.`) }),
 })
 
-const STATUS_OPTIONS = STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }))
 const valuesOf = ({ status, reference, disputed, note }: Invoice): InvoiceValues => ({
   status,
   reference,
@@ -184,6 +201,9 @@ const valuesOf = ({ status, reference, disputed, note }: Invoice): InvoiceValues
 })
 
 function EditInvoiceForm({ invoice }: { invoice: Invoice }): ReactElement {
+  const { t } = useLingui()
+  const statusText = statusTextOf(t)
+  const statusOptions = STATUSES.map((value) => ({ value, label: statusText[value] }))
   const save = useMutation({
     mutationFn: (values: InvoiceValues) => invoicesApi.save(invoice.id, values),
     ...optimistic<InvoiceValues, Invoice>({
@@ -222,26 +242,26 @@ function EditInvoiceForm({ invoice }: { invoice: Invoice }): ReactElement {
     >
       <Fieldset disabled={form.state.isSubmitting}>
         <output className="block text-sm text-muted-foreground empty:hidden">
-          {draft.status === 'restored' ? 'Draft restored from this device.' : null}
+          {draft.status === 'restored' ? t`Draft restored from this device.` : null}
         </output>
         <form.Field name="status">
           {(f) => (
-            <FormField label="Status" field={f}>
-              {(bind) => <Select {...bind} aria-label="Status" options={STATUS_OPTIONS} />}
+            <FormField label={t`Status`} field={f}>
+              {(bind) => <Select {...bind} aria-label={t`Status`} options={statusOptions} />}
             </FormField>
           )}
         </form.Field>
         <FormRow>
           <form.Field name="reference">
             {(f) => (
-              <FormField label="Payment reference" description="Needed once paid." field={f}>
+              <FormField label={t`Payment reference`} description={t`Needed once paid.`} field={f}>
                 {(bind) => <Input {...bind} autoComplete="off" />}
               </FormField>
             )}
           </form.Field>
           <form.Field name="disputed">
             {(f) => (
-              <FormField label="Disputed by the customer" field={f}>
+              <FormField label={t`Disputed by the customer`} field={f}>
                 {(bind) => <Switch {...bind} />}
               </FormField>
             )}
@@ -249,7 +269,7 @@ function EditInvoiceForm({ invoice }: { invoice: Invoice }): ReactElement {
         </FormRow>
         <form.Field name="note">
           {(f) => (
-            <FormField label="Internal note" field={f}>
+            <FormField label={t`Internal note`} field={f}>
               {(bind) => <Textarea {...bind} rows={4} />}
             </FormField>
           )}
@@ -257,8 +277,8 @@ function EditInvoiceForm({ invoice }: { invoice: Invoice }): ReactElement {
         <FormFooter
           form={form}
           actions={[
-            { label: 'Cancel', onClick: () => field.invoice.clear() },
-            { label: 'Save', primary: true },
+            { label: t`Cancel`, onClick: () => field.invoice.clear() },
+            { label: t`Save`, primary: true },
           ]}
         />
       </Fieldset>
@@ -276,6 +296,7 @@ function EditInvoice({ id }: { id: string }): ReactElement {
 }
 
 function InvoicesBody(): ReactElement {
+  const { t } = useLingui()
   const query = useInvoiceQuery()
   const list = useQuery(invoicesQuery(query))
   const { view } = invoices.useValues()
@@ -285,14 +306,14 @@ function InvoicesBody(): ReactElement {
   return (
     <Page area="cycle-state-4-invoices">
       <PageBar
-        title="Invoices"
-        tabs={{ state: field.view, label: 'Invoices view' }}
-        controls={FILTERS}
+        title={t`Invoices`}
+        tabs={{ state: field.view, label: t`Invoices view` }}
+        controls={filtersOf(t)}
         connection={connection}
         refresh={{ scope: 'page', ...freshness.button }}
       />
       <Receivables />
-      <Section title={view === 'table' ? 'All invoices' : 'Invoiced per day'}>
+      <Section title={view === 'table' ? t`All invoices` : t`Invoiced per day`}>
         {view === 'table' ? (
           <InvoicesTable list={list} query={query} />
         ) : (

@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { Dock, Facts, Peek } from 'basalt-ui/page'
 import { usePeek } from 'basalt-ui/router'
 import { CalendarDays, FileText, Image, Link, Package } from 'lucide-react'
@@ -6,10 +8,12 @@ import { globals } from './globals'
 import { PhotoDetail } from './kit-photo-detail'
 import { partFacts } from './part-facts'
 import { PHOTOS, photoOf } from './kit-photos'
-import { PEEK_RECORDS, recordOf } from './peek-records'
+import { PEEK_RECORDS, STATE_LABELS, recordOf } from './peek-records'
 import { PARTS, partOf } from './ref-inventory'
 import { VISITS, visitOf } from './ref-schedule'
 import { VisitFacts } from './ref-visit'
+
+type Translate = ReturnType<typeof useLingui>['t']
 
 /** The record kinds a plain click opens in the peek, by their page: the Home records, the Kit's photos, the reference parts and the reference schedule's entries. */
 const KINDS = {
@@ -39,49 +43,51 @@ function copyLink(path: string | null): void {
 /** What `usePeek` hands back for an open record; the router entry exports no name for it. */
 type PeekTarget<K extends string> = { kind: K; id: string }
 
-function titleOf({ kind, id }: PeekTarget<Kind>): string {
-  if (kind === 'photo') return photoOf(id)?.title ?? `Photo ${id}`
-  if (kind === 'part') return partOf(id)?.name ?? `Part ${id}`
-  if (kind === 'visit') return visitOf(id)?.title ?? `Entry ${id}`
-  return recordOf(id)?.title ?? `Record ${id}`
+function titleOf({ kind, id }: PeekTarget<Kind>, t: Translate): string {
+  if (kind === 'photo') return photoOf(id)?.title ?? t(msg`Photo ${id}`)
+  if (kind === 'part') return partOf(id)?.name ?? t(msg`Part ${id}`)
+  if (kind === 'visit') return visitOf(id)?.title ?? t(msg`Entry ${id}`)
+  return recordOf(id)?.title ?? t(msg`Record ${id}`)
 }
 
 function Body({ kind, id }: PeekTarget<Kind>): ReactElement {
+  const { t } = useLingui()
   if (kind === 'record') return <RecordFacts id={id} />
   if (kind === 'part') {
     const part = partOf(id)
     return part === undefined ? (
-      <p className="m-0 text-sm text-muted-foreground">No such part.</p>
+      <p className="m-0 text-sm text-muted-foreground">{t`No such part.`}</p>
     ) : (
-      <Facts rows={partFacts(part)} />
+      <Facts rows={partFacts(part, t)} />
     )
   }
   if (kind === 'visit') {
     const visit = visitOf(id)
     return visit === undefined ? (
-      <p className="m-0 text-sm text-muted-foreground">No such entry.</p>
+      <p className="m-0 text-sm text-muted-foreground">{t`No such entry.`}</p>
     ) : (
       <VisitFacts visit={visit} />
     )
   }
   const photo = photoOf(id)
   return photo === undefined ? (
-    <p className="m-0 text-sm text-muted-foreground">No such photo.</p>
+    <p className="m-0 text-sm text-muted-foreground">{t`No such photo.`}</p>
   ) : (
     <PhotoDetail photo={photo} />
   )
 }
 
 function RecordFacts({ id }: { id: string }): ReactElement {
+  const { t } = useLingui()
   const record = recordOf(id)
   return record === undefined ? (
-    <p className="m-0 text-sm text-muted-foreground">No such record.</p>
+    <p className="m-0 text-sm text-muted-foreground">{t`No such record.`}</p>
   ) : (
     <Facts
       rows={[
-        { label: 'State', value: record.state },
-        { label: 'Owner', value: record.owner },
-        { label: 'Note', value: record.note },
+        { label: t`State`, value: t(STATE_LABELS[record.state]) },
+        { label: t`Owner`, value: record.owner },
+        { label: t`Note`, value: record.note },
       ]}
     />
   )
@@ -93,6 +99,7 @@ function RecordFacts({ id }: { id: string }): ReactElement {
  * moves on and the page makes room for it. No screen wires either.
  */
 export function PeekLayer(): ReactElement | null {
+  const { t } = useLingui()
   const peek = usePeek({ field: globals.field.peek, dockField: globals.field.dock, kinds: KINDS })
   const { dock } = peek
   return (
@@ -101,13 +108,13 @@ export function PeekLayer(): ReactElement | null {
         <Peek
           kind={peek.open.kind}
           icon={ICONS[peek.open.kind]}
-          title={titleOf(peek.open)}
+          title={titleOf(peek.open, t)}
           tag={`#${peek.open.id}`}
           {...(peek.fullPage !== null && {
             fullPage: peek.fullPage,
             favorite: {
               id: `${peek.open.kind}-${peek.open.id}`,
-              label: titleOf(peek.open),
+              label: titleOf(peek.open, t),
               icon: ICONS[peek.open.kind],
               target: peek.fullPage,
             },
@@ -116,7 +123,7 @@ export function PeekLayer(): ReactElement | null {
           actions={[
             {
               id: 'copy',
-              label: 'Copy link',
+              label: t`Copy link`,
               icon: Link,
               onClick: () => copyLink(peek.fullPageHref),
             },
@@ -130,13 +137,13 @@ export function PeekLayer(): ReactElement | null {
       {dock.open !== null && (
         <Dock
           icon={ICONS[dock.open.kind]}
-          title={titleOf(dock.open)}
+          title={titleOf(dock.open, t)}
           tag={`#${dock.open.id}`}
           {...(dock.fullPage !== null && {
             fullPage: dock.fullPage,
             favorite: {
               id: `${dock.open.kind}-${dock.open.id}`,
-              label: titleOf(dock.open),
+              label: titleOf(dock.open, t),
               icon: ICONS[dock.open.kind],
               target: dock.fullPage,
             },

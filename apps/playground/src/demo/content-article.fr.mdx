@@ -1,0 +1,55 @@
+## Partir de la question
+
+Une page répond à une question avant de montrer quoi que ce soit d'autre. Écrivez la question, puis choisissez la forme qui y répond : un chiffre et son évolution, une valeur dans le temps, un classement, une liste de fiches. Chaque forme de ce playground est une pièce que `basalt-ui` fournit ; une page les compose et ne dessine rien à la main.
+
+<Callout tone="info" title="Un seul accent">
+  L'accent est réservé à la chose sur laquelle le lecteur agit. Tout le reste reste neutre.
+</Callout>
+
+## Installer l'application
+
+<Steps>
+  <Step title="Ajouter le paquet">
+    Installez `basalt-ui` et lancez `basalt-ui init --profile app` depuis le bin local.
+  </Step>
+  <Step title="Monter le shell">
+    Déclarez la navigation une seule fois avec `defineNav` et transmettez-la à `AppShell`.
+  </Step>
+  <Step title="Vérifier">Lancez `basalt-ui doctor` ; il nomme ce qui manque à l'installation.</Step>
+</Steps>
+
+### Gestionnaires de paquets
+
+<Tabs defaultValue="bun">
+  <Tab value="bun" label="bun">
+    Utilisez `bun add basalt-ui`.
+  </Tab>
+  <Tab value="npm" label="npm">
+    Utilisez `npm install basalt-ui`.
+  </Tab>
+</Tabs>
+
+## Ajouter une page
+
+Une route renvoie `Page` ; l'entrée de navigation la nomme, ainsi le corps ne répète jamais le titre.
+
+```tsx
+export const Route = createFileRoute('/invoices')({
+  staticData: { title: 'Invoices' },
+  component: () => (
+    <Page area="invoices">
+      <PageBar tabs={{ state: store.field.status, label: 'Invoices' }} />
+      <DataTable table={useInvoices()} />
+    </Page>
+  ),
+})
+```
+
+## Vérifier les frames
+
+| Largeur | Ce qu'il faut regarder                                        |
+| ------- | ------------------------------------------------------------- |
+| 1800 px | le rail, la barre de page, l'aside                            |
+| 390 px  | la barre de section, Plus, des cartes à la place des colonnes |
+
+Appuyez sur <Kbd>Mod</Kbd> <Kbd>K</Kbd> pour ouvrir n'importe quelle page depuis la palette.

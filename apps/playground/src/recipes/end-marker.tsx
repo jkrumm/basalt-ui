@@ -56,12 +56,16 @@ export function ChargePlan({
 }): ReactElement {
   return (
     <ChartCard
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="EV charger"
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       subtitle="tonight, plan over price"
       figure={{ value: steps[0]?.level ?? null, unit: '%' }}
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
       footer={[{ label: 'Ready', value: '07:00', mono: true }]}
       chart={(box) => (
         <CartesianChart
+          // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
           label="Battery level planned tonight, charging from midnight to three, full by seven"
           data={steps}
           x={{ value: (s) => s.at }}

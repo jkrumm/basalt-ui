@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { createFileRoute } from '@tanstack/react-router'
 import { CardGrid, Page } from 'basalt-ui/page'
 import { CartesianChart, ChartCard, Heatmap, RangeNavigator, Waterfall } from 'basalt-ui/charts'
@@ -21,15 +23,20 @@ import {
   WEIGHT_TARGET,
   WEIGH_INS,
   CUT_START,
+  weekdayName,
 } from '../demo/charts-gallery'
 import type { DeployCell, PriceDay, TrainingDay, WeighIn } from '../demo/charts-gallery'
 import { useFixture } from '../demo/fixture'
+import { label } from '../demo/i18n'
+import { CURRENCY_USD, QUARTER_Q2, SPAN_10Y, SPAN_1Y, SPAN_4Y, SPAN_6M } from '../demo/untranslated'
 import { BarsBySeries } from '../demo/charts/bars-by-series'
 import { DenseRequests } from '../demo/charts/dense'
 import { FocusScopeSection } from '../demo/charts/focus-scope'
 import { IntervalTrackSection } from '../demo/charts/interval-track'
 import { SmallMarks } from '../demo/charts/small-marks'
 import { UptimeStrip } from '../demo/charts/band-strip'
+
+type Translate = ReturnType<typeof useLingui>['t']
 
 const pair = (n: number): { light: string; dark: string } => ({
   light: `var(--basalt-chart-${n})`,
@@ -57,7 +64,14 @@ const gallery = defineControls({
   fields: {
     window: field
       .range({ presets: ['6m', '1y', '4y', '10y', 'all'], fallback: 'all', custom: true })
-      .labels({ '6m': '6M', '1y': '1Y', '4y': '4Y', '10y': '10Y', all: 'All', custom: 'Custom' }),
+      .labels({
+        '6m': SPAN_6M,
+        '1y': SPAN_1Y,
+        '4y': SPAN_4Y,
+        '10y': SPAN_10Y,
+        all: label(msg`All`),
+        custom: label(msg`Custom`),
+      }),
   },
 })
 
@@ -70,45 +84,48 @@ const SPANS: ChartWindowSpans<'6m' | '1y' | '4y' | '10y' | 'all'> = {
 }
 
 /** Where the score puts the price: a bottom, a top, or neither. */
-function verdictOf(score: number): ChartFigure['status'] {
-  if (score >= 75) return { tone: 'bad', label: 'Overheated' }
-  if (score <= 25) return { tone: 'good', label: 'Undervalued' }
-  return { tone: 'warn', label: 'Mid-cycle' }
+function verdictOf(score: number, t: Translate): ChartFigure['status'] {
+  if (score >= 75) return { tone: 'bad', label: t(msg`Overheated`) }
+  if (score <= 25) return { tone: 'good', label: t(msg`Undervalued`) }
+  return { tone: 'warn', label: t(msg`Mid-cycle`) }
 }
 
 // #region price-cycle
-const priceSeries: Series<PriceDay>[] = [
-  {
-    mark: 'line',
-    key: 'score',
-    label: 'Cycle score',
-    color: pair(5),
-    y: (d) => d.score,
-    weight: 'quiet',
-    area: 'fade',
-    tooltip: false,
-  },
-  {
-    mark: 'line',
-    key: 'price',
-    label: 'Price',
-    color: pair(1),
-    y: (d) => d.price,
-    axis: 'right',
-    weight: 'strong',
-    format: usd,
-    extremes: true,
-    colorBy: {
-      value: (d) => d.score,
-      domain: [0, 100],
-      label: 'Cycle score',
-      format: (v) => FORMAT.number(v, { digits: 0 }),
+function priceSeriesOf(t: Translate): Series<PriceDay>[] {
+  return [
+    {
+      mark: 'line',
+      key: 'score',
+      label: t(msg`Cycle score`),
+      color: pair(5),
+      y: (d) => d.score,
+      weight: 'quiet',
+      area: 'fade',
+      tooltip: false,
     },
-    status: (_, d) => verdictOf(d.score),
-  },
-]
+    {
+      mark: 'line',
+      key: 'price',
+      label: t(msg`Price`),
+      color: pair(1),
+      y: (d) => d.price,
+      axis: 'right',
+      weight: 'strong',
+      format: usd,
+      extremes: true,
+      colorBy: {
+        value: (d) => d.score,
+        domain: [0, 100],
+        label: t(msg`Cycle score`),
+        format: (v) => FORMAT.number(v, { digits: 0 }),
+      },
+      status: (_, d) => verdictOf(d.score, t),
+    },
+  ]
+}
 
 function PriceCycle(): ReactElement {
+  const { t } = useLingui()
   const history = useFixture(['charts', 'price'], PRICE_HISTORY)
   const [range] = useControl(gallery.field.window)
   const rows = history.data
@@ -128,26 +145,27 @@ function PriceCycle(): ReactElement {
           delta: {
             value: percent(((last.price - yearAgo.price) / yearAgo.price) * 100),
             polarity: 'up-good',
-            label: 'in a year',
+            label: t`in a year`,
           },
-          status: verdictOf(last.score),
+          status: verdictOf(last.score, t),
         }
+  const halvings = HALVINGS.map((h) => ({ at: h.at, label: t(h.label) }))
   return (
     <ChartCard
       phase={history}
-      title="Is Bitcoin cheap or expensive right now?"
-      subtitle="price on a log scale, colored by its cycle score"
-      info="The score places the price against its long-run trend: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
+      title={t`Is Bitcoin cheap or expensive right now?`}
+      subtitle={t`price on a log scale, colored by its cycle score`}
+      info={t`The score places the price against its long-run trend: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot.`}
       figure={figure}
       menu={[
         {
           id: 'copy-headline',
-          label: 'Copy the headline',
+          label: t`Copy the headline`,
           run: () => void navigator.clipboard?.writeText(last === undefined ? '' : usd(last.price)),
         },
         {
           id: 'dashboard',
-          label: 'Open the dashboard',
+          label: t`Open the dashboard`,
           href: navTarget(linkOptions({ to: '/kit/dashboard' })),
         },
       ]}
@@ -158,13 +176,13 @@ function PriceCycle(): ReactElement {
           chart: () =>
             rows === undefined || view === undefined ? null : (
               <CartesianChart
-                label="Bitcoin price on a log scale with its cycle score"
+                label={t`Bitcoin price on a log scale with its cycle score`}
                 data={view.data}
                 x={{ value: (d) => d.t, domain: view.domain }}
-                y={{ domain: [0, 100], title: 'Score' }}
-                y2={{ scale: 'log', title: 'USD', format: usd }}
-                series={priceSeries}
-                events={HALVINGS}
+                y={{ domain: [0, 100], title: t`Score` }}
+                y2={{ scale: 'log', title: CURRENCY_USD, format: usd }}
+                series={priceSeriesOf(t)}
+                events={halvings}
                 tooltip={{ change: 'start' }}
                 height="fill"
               />
@@ -174,7 +192,7 @@ function PriceCycle(): ReactElement {
           chart: () =>
             rows === undefined ? null : (
               <RangeNavigator
-                label="Price history window"
+                label={t`Price history window`}
                 data={rows}
                 x={(d) => d.t}
                 y={(d) => d.price}
@@ -193,51 +211,56 @@ function PriceCycle(): ReactElement {
 // #endregion
 
 // #region linked-readout
-const loadSeries: Series<TrainingDay>[] = [
-  { mark: 'bar', key: 'load', label: 'Load', color: pair(2), y: (d) => d.load },
-  {
-    mark: 'line',
-    key: 'loadMean',
-    label: '7-day mean',
-    color: pair(3),
-    y: (d) => d.loadMean,
-    weight: 'strong',
-  },
-]
+function loadSeriesOf(t: Translate): Series<TrainingDay>[] {
+  return [
+    { mark: 'bar', key: 'load', label: t(msg`Load`), color: pair(2), y: (d) => d.load },
+    {
+      mark: 'line',
+      key: 'loadMean',
+      label: t(msg`7-day mean`),
+      color: pair(3),
+      y: (d) => d.loadMean,
+      weight: 'strong',
+    },
+  ]
+}
 
-const rhrSeries: Series<TrainingDay>[] = [
-  {
-    mark: 'line',
-    key: 'rhr',
-    label: 'Resting HR',
-    color: pair(4),
-    y: (d) => d.rhr,
-    weight: 'strong',
-    format: (v) => `${FORMAT.number(v, { digits: 1 })} bpm`,
-    compare: { label: '7-day mean', y: (d) => d.rhrMean },
-    status: (v) =>
-      v >= RHR_BASELINE + 4
-        ? { tone: 'warn', label: 'Strained' }
-        : { tone: 'good', label: 'Rested' },
-  },
-]
+function rhrSeriesOf(t: Translate): Series<TrainingDay>[] {
+  return [
+    {
+      mark: 'line',
+      key: 'rhr',
+      label: t(msg`Resting HR`),
+      color: pair(4),
+      y: (d) => d.rhr,
+      weight: 'strong',
+      format: (v) => `${FORMAT.number(v, { digits: 1 })} bpm`,
+      compare: { label: t(msg`7-day mean`), y: (d) => d.rhrMean },
+      status: (v) =>
+        v >= RHR_BASELINE + 4
+          ? { tone: 'warn', label: t(msg`Strained`) }
+          : { tone: 'good', label: t(msg`Rested`) },
+    },
+  ]
+}
 
 function LinkedReadout(): ReactElement {
+  const { t } = useLingui()
   const block = useFixture(['charts', 'training'], TRAINING)
   const rows = block.data
   return (
     <CardGrid min="regular">
       <ChartCard
         phase={block}
-        title="How hard did I train?"
-        subtitle="daily load, 12 weeks"
+        title={t`How hard did I train?`}
+        subtitle={t`daily load, 12 weeks`}
         chart={(box) =>
           rows === undefined ? null : (
             <CartesianChart
-              label="Daily training load with its 7-day mean"
+              label={t`Daily training load with its 7-day mean`}
               data={rows}
               x={{ value: (d) => d.t }}
-              series={loadSeries}
+              series={loadSeriesOf(t)}
               tooltip={{ follow: true }}
               height={box.height}
             />
@@ -246,18 +269,24 @@ function LinkedReadout(): ReactElement {
       />
       <ChartCard
         phase={block}
-        title="Did my resting heart rate follow?"
-        subtitle="beats per minute, the same days"
+        title={t`Did my resting heart rate follow?`}
+        subtitle={t`beats per minute, the same days`}
         chart={(box) =>
           rows === undefined ? null : (
             <CartesianChart
-              label="Resting heart rate against its baseline"
+              label={t`Resting heart rate against its baseline`}
               data={rows}
               x={{ value: (d) => d.t }}
               y={{ domain: { floor: 44, ceil: 56 } }}
-              series={rhrSeries}
+              series={rhrSeriesOf(t)}
               refLines={[
-                { value: RHR_BASELINE, axis: 'left', color: RULE, dashed: true, label: 'Baseline' },
+                {
+                  value: RHR_BASELINE,
+                  axis: 'left',
+                  color: RULE,
+                  dashed: true,
+                  label: t`Baseline`,
+                },
               ]}
               tooltip={{ follow: true, change: 'previous' }}
               height={box.height}
@@ -272,6 +301,7 @@ function LinkedReadout(): ReactElement {
 
 // #region waterfall
 function IncomeBridge(): ReactElement {
+  const { t } = useLingui()
   const f = useFormat()
   const bridge = useFixture(['charts', 'income'], INCOME_BRIDGE)
   const items = bridge.data
@@ -280,8 +310,8 @@ function IncomeBridge(): ReactElement {
   return (
     <ChartCard
       phase={bridge}
-      title="Where did Q3's operating income come from?"
-      subtitle="thousands of USD, Q2 to Q3"
+      title={t`Where did Q3's operating income come from?`}
+      subtitle={t`thousands of USD, Q2 to Q3`}
       figure={
         q3 === undefined
           ? undefined
@@ -290,19 +320,19 @@ function IncomeBridge(): ReactElement {
               delta: {
                 value: percent(((q3 - INCOME_Q2) / INCOME_Q2) * 100),
                 polarity: 'up-good',
-                label: 'vs Q2',
+                label: t`vs Q2`,
               },
             }
       }
       chart={(box) =>
         items === undefined ? null : (
           <Waterfall
-            label="Operating income bridge from Q2 to Q3"
+            label={t`Operating income bridge from Q2 to Q3`}
             data={items}
-            step={(d) => d.name}
+            step={(d) => t(d.name)}
             value={(d) => d.amount}
             ticks="all"
-            start={{ label: 'Q2', value: INCOME_Q2 }}
+            start={{ label: QUARTER_Q2, value: INCOME_Q2 }}
             total="Q3"
             format={(v) => `${Math.round(v)}k`}
             height={box.height}
@@ -316,28 +346,32 @@ function IncomeBridge(): ReactElement {
 
 // #region heatmap
 function DeployFailures(): ReactElement {
+  const { t } = useLingui()
   const f = useFormat()
   const grid = useFixture(['charts', 'deploys'], DEPLOYS)
   const cells = grid.data
   return (
     <ChartCard
       phase={grid}
-      title="When do deploys fail?"
-      subtitle="failure rate by weekday and hour, last 90 days"
+      title={t`When do deploys fail?`}
+      subtitle={t`failure rate by weekday and hour, last 90 days`}
       chart={(box) =>
         cells === undefined ? null : (
           <Heatmap<DeployCell>
-            label="Deploy failure rate by weekday and hour"
+            label={t`Deploy failure rate by weekday and hour`}
             data={cells}
-            y={{ value: (d) => d.day, order: WEEKDAYS }}
+            y={{ value: (d) => d.day, order: WEEKDAYS, format: (day) => weekdayName(f, day) }}
             x={{ value: (d) => d.hour, order: HOURS, ticks: ['00', '06', '12', '18'] }}
             value={(d) => d.rate}
             color={{ light: 'var(--basalt-bad)', dark: 'var(--basalt-bad)' }}
             format={(v) => f.percent(v / 100, { digits: 1 })}
-            legend={{ label: 'Failure rate', format: (v) => f.percent(v / 100, { digits: 0 }) }}
+            legend={{ label: t`Failure rate`, format: (v) => f.percent(v / 100, { digits: 0 }) }}
             tooltip={{
-              valueLabel: 'Failure rate',
-              rows: (d) => [{ label: 'Deploys', value: String(d.deploys) }, ...dayContext(f, d)],
+              valueLabel: t`Failure rate`,
+              rows: (d) => [
+                { label: t`Deploys`, value: String(d.deploys) },
+                ...dayContext(f, t, d),
+              ],
             }}
             height={box.height === 'fill' ? 'fill' : box.height}
           />
@@ -349,39 +383,43 @@ function DeployFailures(): ReactElement {
 // #endregion
 
 // #region weight
-const weightSeries: Series<WeighIn>[] = [
-  {
-    mark: 'line',
-    key: 'weight',
-    label: 'Weight',
-    color: pair(1),
-    y: (d) => d.weight,
-    weight: 'strong',
-    gaps: 'connect',
-    format: (v) => `${FORMAT.number(v, { digits: 1 })} kg`,
-    compare: { label: '7-day mean', y: (d) => d.mean },
-    status: (v) =>
-      v <= WEIGHT_TARGET + 0.5
-        ? { tone: 'good', label: 'At target' }
-        : { tone: 'neutral', label: `${FORMAT.number(v - WEIGHT_TARGET, { digits: 1 })} kg to go` },
-    extremes: true,
-  },
-  {
-    mark: 'line',
-    key: 'mean',
-    label: '7-day mean',
-    color: pair(1),
-    y: (d) => d.mean,
-    weight: 'quiet',
-    dash: true,
-    role: 'overlay',
-    parent: 'weight',
-    legend: false,
-    tooltip: false,
-  },
-]
+function weightSeriesOf(t: Translate): Series<WeighIn>[] {
+  return [
+    {
+      mark: 'line',
+      key: 'weight',
+      label: t(msg`Weight`),
+      color: pair(1),
+      y: (d) => d.weight,
+      weight: 'strong',
+      gaps: 'connect',
+      format: (v) => `${FORMAT.number(v, { digits: 1 })} kg`,
+      compare: { label: t(msg`7-day mean`), y: (d) => d.mean },
+      status: (v) => {
+        if (v <= WEIGHT_TARGET + 0.5) return { tone: 'good', label: t(msg`At target`) }
+        const left = FORMAT.number(v - WEIGHT_TARGET, { digits: 1 })
+        return { tone: 'neutral', label: t(msg`${left} kg to go`) }
+      },
+      extremes: true,
+    },
+    {
+      mark: 'line',
+      key: 'mean',
+      label: t(msg`7-day mean`),
+      color: pair(1),
+      y: (d) => d.mean,
+      weight: 'quiet',
+      dash: true,
+      role: 'overlay',
+      parent: 'weight',
+      legend: false,
+      tooltip: false,
+    },
+  ]
+}
 
 function WeightToTarget(): ReactElement {
+  const { t } = useLingui()
   const f = useFormat()
   const log = useFixture(['charts', 'weight'], WEIGH_INS)
   const rows = log.data
@@ -390,8 +428,8 @@ function WeightToTarget(): ReactElement {
   return (
     <ChartCard
       phase={log}
-      title={`Am I on track for ${WEIGHT_TARGET} kg?`}
-      subtitle="daily weigh-ins and the 7-day mean"
+      title={t`Am I on track for ${WEIGHT_TARGET} kg?`}
+      subtitle={t`daily weigh-ins and the 7-day mean`}
       figure={
         last == null || first == null
           ? undefined
@@ -400,20 +438,20 @@ function WeightToTarget(): ReactElement {
               delta: {
                 value: `${f.number(last - first, { digits: 1 })} kg`,
                 polarity: 'up-bad',
-                label: 'since the start',
+                label: t`since the start`,
               },
             }
       }
       chart={(box) =>
         rows === undefined ? null : (
           <CartesianChart
-            label="Body weight against the target"
+            label={t`Body weight against the target`}
             data={rows}
             x={{ value: (d) => d.t }}
             y={{ domain: { floor: 79, ceil: 85 } }}
-            series={weightSeries}
-            refLines={[{ value: WEIGHT_TARGET, color: RULE, dashed: true, label: 'Target' }]}
-            events={[{ at: CUT_START, label: 'Cut' }]}
+            series={weightSeriesOf(t)}
+            refLines={[{ value: WEIGHT_TARGET, color: RULE, dashed: true, label: t`Target` }]}
+            events={[{ at: CUT_START, label: t`Cut` }]}
             tooltip={{ change: 'start' }}
             height={box.height}
           />
@@ -451,7 +489,7 @@ function ChartsRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/charts')({
-  staticData: { title: 'Charts' },
+  staticData: { title: label(msg`Charts`) },
   validateSearch: gallery.validateSearch,
   search: { middlewares: gallery.middlewares },
   component: ChartsRoute,

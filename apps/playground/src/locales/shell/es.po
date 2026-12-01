@@ -1,0 +1,2630 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#: src/routes/cards.tsx
+msgid "Stat row"
+msgstr "Fila de estadísticas"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "a day"
+msgstr "al día"
+
+#: src/routes/cycle/dogfood-5.tsx
+msgid "Overview (dogfood cycle 5)"
+msgstr "Resumen (ciclo dogfood 5)"
+
+#: src/routes/settings.tsx
+msgid "Mentions"
+msgstr "Menciones"
+
+#: src/demo/nav-model.tsx
+msgid "Tree"
+msgstr "Árbol"
+
+#: src/demo/kit-projects.ts
+msgid "Other"
+msgstr "Otros"
+
+#: src/routes/overview.tsx
+msgid "Top projects"
+msgstr "Proyectos principales"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Projects"
+msgstr "Proyectos"
+
+#: src/demo/kit-marks.ts
+#: src/routes/cards.tsx
+msgid "On track"
+msgstr "En plazo"
+
+#: src/routes/index.tsx
+msgid "Rebuilt references"
+msgstr "Referencias reconstruidas"
+
+#: src/routes/overview.tsx
+msgid "No project served a request yet."
+msgstr "Ningún proyecto ha atendido ninguna solicitud todavía."
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "All invoices"
+msgstr "Todas las facturas"
+
+#: src/demo/deploys.ts
+msgid "Push to the registry"
+msgstr "Subir al registro"
+
+#: src/routes/cards.tsx
+msgid "Behind"
+msgstr "Retrasado"
+
+#: src/demo/overlays.tsx
+msgid "The previous version takes the traffic again; you can deploy this one later."
+msgstr "La versión anterior vuelve a recibir el tráfico; puedes desplegar esta más tarde."
+
+#: src/routes/index.tsx
+msgid "Counted intent tiles that filter a table of companies."
+msgstr "Mosaicos de intención contados que filtran una tabla de empresas."
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Internal note"
+msgstr "Nota interna"
+
+#: src/demo/kit-marks.ts
+msgid "Timed out"
+msgstr "Tiempo agotado"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoices view"
+msgstr "Vista de facturas"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "History"
+msgstr "Historial"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Shipped this week"
+msgstr "Publicado esta semana"
+
+#: src/routes/settings.tsx
+msgid "Density"
+msgstr "Densidad"
+
+#: src/routes/overview.tsx
+msgid "own range"
+msgstr "rango propio"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/cycle/shell-6/services-page.tsx
+#: src/cycle/shell-6/settings-page.tsx
+#: src/routes/cards.tsx
+#: src/routes/settings.tsx
+msgid "Deploys"
+msgstr "Despliegues"
+
+#: src/demo/peek-layer.tsx
+#: src/routes/peek.$id.tsx
+msgid "No such record."
+msgstr "No existe el registro."
+
+#: src/routes/index.tsx
+msgid "Drawn outside the shell. The demo signs in with demo and demo."
+msgstr "Dibujado fuera del marco de la aplicación. La demo inicia sesión con demo y demo."
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issues"
+msgstr "Incidencias"
+
+#: src/routes/settings.tsx
+msgid "Search settings"
+msgstr "Buscar ajustes"
+
+#: src/demo/nav-model.tsx
+msgid "Notes"
+msgstr "Notas"
+
+#: src/demo/overlays.tsx
+msgid "Roll back this deploy?"
+msgstr "¿Revertir este despliegue?"
+
+#. placeholder {0}: stat.title
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "{0}, {count} samples, latest {latest}"
+msgstr "{0}, {count} muestras, última {latest}"
+
+#: src/auth/register-page.tsx
+msgid "Create account"
+msgstr "Crear cuenta"
+
+#: src/demo/deploy-menus.tsx
+msgid "Service notes"
+msgstr "Notas del servicio"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Views"
+msgstr "Vistas"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Tide"
+msgstr "Marea"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "As of {AS_OF}"
+msgstr "A fecha de {AS_OF}"
+
+#: src/demo/kit-photos.ts
+msgid "Picked"
+msgstr "Seleccionadas"
+
+#: src/routes/settings.tsx
+msgid "Where receipts go."
+msgstr "Dónde se envían los recibos."
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+#: src/routes/cards.tsx
+msgid "Open"
+msgstr "Abierto"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "No"
+msgstr "No"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "URL slug"
+msgstr "Slug de URL"
+
+#: src/demo/commands.ts
+msgid "Match system theme"
+msgstr "Igual que el sistema"
+
+#: src/routes/cards.tsx
+msgid "Export CSV"
+msgstr "Exportar CSV"
+
+#: src/routes/index.tsx
+msgid "Inbound leads"
+msgstr "Contactos entrantes"
+
+#: src/demo/part-facts.ts
+msgid "Stock value"
+msgstr "Valor de existencias"
+
+#: src/demo/commands.ts
+msgid "Async command (1s delay)"
+msgstr "Comando asíncrono (retardo de 1 s)"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "The Issues no lead has begun: Ready and Held. The trend shows them as one line."
+msgstr "Las incidencias que ningún lead ha empezado: Lista y Retenida. La tendencia las muestra como una sola línea."
+
+#: src/demo/cbbi.ts
+msgid "Near a top"
+msgstr "Cerca de un máximo"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Not filed yet"
+msgstr "Aún sin registrar"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Windows"
+msgstr "Ventanas"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Past 30 days"
+msgstr "Últimos 30 días"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Blue-green"
+msgstr "Azul-verde"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "an hour"
+msgstr "una hora"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Average"
+msgstr "Media"
+
+#: src/demo/kit-photos.ts
+msgid "City"
+msgstr "Ciudad"
+
+#: src/routes/settings.tsx
+msgid "Shown to your team. Saved together."
+msgstr "Visible para tu equipo. Se guarda todo junto."
+
+#: src/demo/nav-model.tsx
+msgid "Content"
+msgstr "Contenido"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "A deploy failed"
+msgstr "Un despliegue ha fallado"
+
+#: src/cycle/state-4/invoices-store.ts
+msgid "Table"
+msgstr "Tabla"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Failing services"
+msgstr "Servicios con fallos"
+
+#: src/routes/index.tsx
+msgid "A spread band, a recolored floor under an alert line, a figure strip."
+msgstr "Una banda de dispersión, un suelo recoloreado bajo una línea de alerta, una tira de cifras."
+
+#: src/demo/charts-gallery.ts
+msgid "Rank in day"
+msgstr "Puesto del día"
+
+#: src/routes/cards.tsx
+msgid "1 degraded"
+msgstr "1 degradado"
+
+#: src/auth/sign-in-page.tsx
+msgid "Check your inbox"
+msgstr "Revisa tu bandeja de entrada"
+
+#: src/demo/peek-layer.tsx
+#: src/routes/peek.$id.tsx
+msgid "Record {id}"
+msgstr "Registro {id}"
+
+#: src/auth/register-page.tsx
+#: src/auth/sign-in-page.tsx
+#: src/components/route-error.tsx
+#: src/routes/index.tsx
+#: src/routes/sign-in.tsx
+msgid "Sign in"
+msgstr "Iniciar sesión"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Receivables"
+msgstr "Cuentas por cobrar"
+
+#: src/demo/tour.ts
+msgid "A list page with counted views, a summary strip, a grouped table and a board view."
+msgstr "Una página de lista con vistas contadas, una tira de resumen, una tabla agrupada y una vista de tablero."
+
+#: src/cycle/dogfood-5/Overview.tsx
+#: src/routes/overview.tsx
+msgid "Overview"
+msgstr "Resumen"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Pipeline"
+msgstr "Pipeline"
+
+#: src/demo/deploy-menus.tsx
+msgid "Roll back"
+msgstr "Revertir"
+
+#: src/demo/charts-gallery.ts
+msgid "Churn"
+msgstr "Abandono"
+
+#: src/routes/cards.tsx
+msgid "stale"
+msgstr "obsoleto"
+
+#: src/routes/settings.tsx
+msgid "Retry"
+msgstr "Reintentar"
+
+#: src/routes/overview.tsx
+msgid "Range"
+msgstr "Rango"
+
+#: src/demo/kit-marks.ts
+msgid "At risk"
+msgstr "En riesgo"
+
+#: src/routes/__root.tsx
+msgid "Manage workspaces"
+msgstr "Gestionar espacios de trabajo"
+
+#: src/routes/cycle/state-4.tsx
+msgid "Invoices (state cycle 4)"
+msgstr "Facturas (ciclo de estado 4)"
+
+#: src/auth/register-page.tsx
+#: src/cycle/shell-6/settings-page.tsx
+#: src/routes/settings.tsx
+msgid "Name"
+msgstr "Nombre"
+
+#: src/components/route-error.tsx
+msgid "You do not have access to this page."
+msgstr "No tienes acceso a esta página."
+
+#: src/routes/__root.tsx
+msgid "Whole forms"
+msgstr "Formularios completos"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "{countWord} Issues, peak and average per bucket"
+msgstr "{countWord} incidencias, pico y media por intervalo"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "No fleet settings yet"
+msgstr "Aún no hay ajustes de flota"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/cycle/shell-6/services-page.tsx
+#: src/demo/kit-marks.ts
+#: src/demo/peek-records.ts
+msgid "Failed"
+msgstr "Fallido"
+
+#: src/demo/cbbi.ts
+#: src/demo/charts-gallery.ts
+msgid "Halving"
+msgstr "Halving"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "14 days"
+msgstr "14 días"
+
+#: src/auth/stub.ts
+msgid "An account with this address exists. Sign in instead."
+msgstr "Ya existe una cuenta con esta dirección. Inicia sesión en su lugar."
+
+#: src/routes/__root.tsx
+msgid "Getting started"
+msgstr "Primeros pasos"
+
+#: src/demo/kit-projects.ts
+msgid "Personal"
+msgstr "Personal"
+
+#: src/demo/nav-model.tsx
+msgid "Dashboard"
+msgstr "Panel"
+
+#: src/auth/sign-in-page.tsx
+msgid "Username"
+msgstr "Nombre de usuario"
+
+#: src/demo/kit-photos.ts
+msgid "Unrated"
+msgstr "Sin valorar"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "How the team is named and when its schedules run."
+msgstr "Cómo se llama el equipo y cuándo se ejecutan sus programaciones."
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Who hears about what."
+msgstr "Quién recibe qué avisos."
+
+#: src/routes/cards.tsx
+msgid "Fleet health"
+msgstr "Estado de la flota"
+
+#: src/demo/tour.ts
+msgid "Settings in panes with one save, and the reader’s appearance."
+msgstr "Ajustes en paneles con un solo guardado y la apariencia del lector."
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Customer"
+msgstr "Cliente"
+
+#: src/routes/settings.tsx
+msgid "Sign in through your identity provider."
+msgstr "Inicia sesión con tu proveedor de identidad."
+
+#: src/components/route-missing.tsx
+msgid "Page not found"
+msgstr "Página no encontrada"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoiced (EUR)"
+msgstr "Facturado (EUR)"
+
+#: src/demo/tour.ts
+msgid "An authored MDX article with an on-this-page rail and links to the next stop."
+msgstr "Un artículo MDX con índice lateral y enlaces a la siguiente parada."
+
+#: src/cycle/state-4/invoices-api.ts
+msgid "A paid invoice needs its payment reference."
+msgstr "Una factura pagada necesita su referencia de pago."
+
+#: src/routes/overview.tsx
+msgid "Requests served per day."
+msgstr "Solicitudes atendidas por día."
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Parallel deploys"
+msgstr "Despliegues en paralelo"
+
+#: src/demo/peek-records.ts
+msgid "Queued"
+msgstr "En cola"
+
+#: src/demo/cbbi.ts
+msgid "Mid-cycle"
+msgstr "Mitad de ciclo"
+
+#: src/demo/kit-marks.ts
+msgid "Revenue"
+msgstr "Ingresos"
+
+#: src/auth/register-page.tsx
+#: src/auth/sign-in-page.tsx
+msgid "Password"
+msgstr "Contraseña"
+
+#: src/routes/overview.tsx
+msgid "Last 24 h"
+msgstr "Últimas 24 h"
+
+#: src/demo/kit-marks.ts
+msgid "Failing"
+msgstr "Con fallos"
+
+#: src/demo/kit-marks.ts
+msgid "Off track"
+msgstr "Fuera de plan"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Issued"
+msgstr "Emitida"
+
+#: src/demo/part-facts.ts
+msgid "Reorder at"
+msgstr "Reponer en"
+
+#: src/demo/kit-marks.ts
+msgid "Skipped"
+msgstr "Omitido"
+
+#: src/demo/palette-sources.ts
+msgid "Suppliers"
+msgstr "Proveedores"
+
+#: src/routes/settings.tsx
+msgid "Compact"
+msgstr "Compacta"
+
+#: src/demo/kit-projects.ts
+msgid "Incident open"
+msgstr "Incidencia abierta"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Search"
+msgstr "Buscar"
+
+#: src/demo/nav-model.tsx
+msgid "Charts"
+msgstr "Gráficos"
+
+#: src/demo/kit-projects.ts
+msgid "Infra"
+msgstr "Infra"
+
+#: src/demo/commands.ts
+#: src/routes/__root.tsx
+msgid "Appearance"
+msgstr "Apariencia"
+
+#. placeholder {0}: d.tide
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "{at}: tide {0} m"
+msgstr "{at}: marea {0} m"
+
+#: src/routes/overview.tsx
+msgid "No requests served in the last 30 days."
+msgstr "Ninguna solicitud atendida en los últimos 30 días."
+
+#: src/routes/settings.tsx
+msgid "Account"
+msgstr "Cuenta"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "review"
+msgstr "revisión"
+
+#: src/demo/charts-gallery.ts
+msgid "Pricing"
+msgstr "Precios"
+
+#: src/demo/router-week.ts
+msgid "Chat"
+msgstr "Chat"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Outstanding"
+msgstr "Pendiente"
+
+#: src/routes/settings.tsx
+msgid "{count} of {total} on"
+msgstr "{count} de {total} en"
+
+#: src/routes/overview.tsx
+msgid "Staging"
+msgstr "Preproducción"
+
+#: src/routes/cards.tsx
+msgid "Shipped"
+msgstr "Publicado"
+
+#: src/routes/overview.tsx
+msgid "Environment"
+msgstr "Entorno"
+
+#: src/demo/cbbi.ts
+msgid "The 111-day average against twice the 350-day one: the two meet at cycle tops."
+msgstr "La media de 111 días frente al doble de la de 350 días: ambas se cruzan en los máximos de ciclo."
+
+#: src/demo/cbbi.ts
+msgid "The value of daily miner issuance against its one-year average: high means miners earn far above normal."
+msgstr "El valor de la emisión diaria de mineros frente a su media anual: un valor alto significa que los mineros ganan muy por encima de lo normal."
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Queue"
+msgstr "Cola"
+
+#: src/routes/settings.tsx
+msgid "Deploy succeeded"
+msgstr "Despliegue correcto"
+
+#: src/demo/kit-projects.ts
+msgid "Tooling"
+msgstr "Herramientas"
+
+#: src/routes/settings.tsx
+msgid "How the interface looks and speaks. Every change applies at once."
+msgstr "Cómo se ve y habla la interfaz. Cada cambio se aplica al instante."
+
+#: src/routes/settings.tsx
+msgid "Comfortable"
+msgstr "Cómoda"
+
+#: src/routes/settings.tsx
+msgid "Require SSO"
+msgstr "Exigir SSO"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Fail next call"
+msgstr "Hacer fallar la siguiente llamada"
+
+#: src/routes/index.tsx
+msgid "A six-figure strip over a table of sparklines, bullets and toned changes."
+msgstr "Una tira de seis cifras sobre una tabla de miniaturas, gráficos de viñeta y cambios con color."
+
+#: src/routes/cards.tsx
+msgid "Most since March"
+msgstr "El máximo desde marzo"
+
+#: src/demo/nav-model.tsx
+msgid "States"
+msgstr "Estados"
+
+#: src/demo/part-facts.ts
+msgid "Stock"
+msgstr "Existencias"
+
+#: src/auth/sign-in-page.tsx
+msgid "Sign in with {demoUser} and {demoPassword}."
+msgstr "Inicia sesión con {demoUser} y {demoPassword}."
+
+#: src/routes/cards.tsx
+msgid "loading"
+msgstr "cargando"
+
+#: src/routes/overview.tsx
+msgid "Above the 99.9 % target"
+msgstr "Por encima del objetivo del 99,9 %"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Disputed"
+msgstr "Impugnada"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Thin cloud after 02:00"
+msgstr "Poca nubosidad tras las 02:00"
+
+#: src/auth/register-page.tsx
+#: src/auth/sign-in-page.tsx
+msgid "Enter a full address, like ada@example.com."
+msgstr "Escribe una dirección completa, como ada@example.com."
+
+#: src/demo/cbbi.ts
+msgid "The price against the long-run logarithmic trend band: high means near the top of the band."
+msgstr "El precio frente a la banda de tendencia logarítmica a largo plazo: un valor alto significa que está cerca de la parte superior de la banda."
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "All services"
+msgstr "Todos los servicios"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "7 days ago"
+msgstr "hace 7 días"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/routes/cards.tsx
+msgid "Median duration"
+msgstr "Duración mediana"
+
+#: src/routes/peek.$id.tsx
+msgid "Facts"
+msgstr "Datos"
+
+#: src/cycle/shell-6/settings-page.tsx
+#: src/routes/settings.tsx
+msgid "Discard"
+msgstr "Descartar"
+
+#: src/routes/overview.tsx
+msgid "Open incidents"
+msgstr "Incidencias abiertas"
+
+#: src/demo/tree-files.ts
+msgid "Untracked"
+msgstr "Sin seguimiento"
+
+#: src/scenarios/scenario-info.ts
+msgid "Authored MDX"
+msgstr "MDX redactado"
+
+#: src/routes/overview.tsx
+msgid "{perDay} / day"
+msgstr "{perDay} / día"
+
+#: src/demo/kit-marks.ts
+msgid "Returns"
+msgstr "Devoluciones"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Haze"
+msgstr "Neblina"
+
+#: src/routes/cards.tsx
+msgid "Cards"
+msgstr "Tarjetas"
+
+#: src/routes/index.tsx
+msgid "Service visits"
+msgstr "Visitas al servicio"
+
+#: src/demo/nav-model.tsx
+msgid "Dates and numbers"
+msgstr "Fechas y números"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Now"
+msgstr "Ahora"
+
+#: src/demo/nav-model.tsx
+msgid "Forms"
+msgstr "Formularios"
+
+#: src/cycle/shell-6/settings-page.tsx
+#: src/routes/cycle/shell-6/settings.tsx
+msgid "Fleet settings"
+msgstr "Ajustes de flota"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Ready"
+msgstr "Lista"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Last day"
+msgstr "Último día"
+
+#: src/auth/register-page.tsx
+msgid "Create your account"
+msgstr "Crea tu cuenta"
+
+#: src/routes/cards.tsx
+msgid "error"
+msgstr "error"
+
+#: src/cycle/state-4/invoices-store.ts
+#: src/routes/overview.tsx
+msgid "Last 7 days"
+msgstr "Últimos 7 días"
+
+#: src/components/route-error.tsx
+msgid "Your session ended. Sign in again to continue."
+msgstr "Tu sesión ha terminado. Inicia sesión de nuevo para continuar."
+
+#: src/demo/cbbi.ts
+msgid "The price against its two-year moving average and a multiple of it: high means far above trend."
+msgstr "El precio frente a su media móvil de dos años y a un múltiplo de ella: un valor alto significa muy por encima de la tendencia."
+
+#: src/demo/nav-model.tsx
+msgid "Assistant"
+msgstr "Asistente"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoiced per day"
+msgstr "Facturado por día"
+
+#: src/demo/deploys.ts
+msgid "Run the test suite"
+msgstr "Ejecutar la suite de pruebas"
+
+#: src/routes/cards.tsx
+msgid "Failure rate"
+msgstr "Tasa de fallos"
+
+#: src/routes/cards.tsx
+msgid "Merged"
+msgstr "Fusionadas"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Overdue"
+msgstr "Vencida"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/demo/tour.ts
+msgid "Every chart kind once, each card asking its own question, and five thousand requests on the canvas path."
+msgstr "Cada tipo de gráfico una vez, cada tarjeta con su propia pregunta y cinco mil peticiones por la ruta de canvas."
+
+#: src/demo/commands.ts
+msgid "Hello from a sequence!"
+msgstr "Hola desde una secuencia"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issue"
+msgstr "Incidencia"
+
+#: src/demo/peek-records.ts
+msgid "Done"
+msgstr "Hecho"
+
+#: src/cycle/dogfood-5/overview-store.ts
+msgid "All origins"
+msgstr "Todos los orígenes"
+
+#: src/routes/settings.tsx
+msgid "Kept on your account, so every device agrees."
+msgstr "Se guarda en tu cuenta, así que todos los dispositivos coinciden."
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "No deploy rules are set. Start from the defaults and edit them here."
+msgstr "No hay reglas de despliegue. Parte de los valores predeterminados y edítalas aquí."
+
+#: src/routes/cards.tsx
+msgid "Healthy services per day"
+msgstr "Servicios sanos por día"
+
+#: src/demo/router-week.ts
+msgid "Summary"
+msgstr "Resumen"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Ride windows"
+msgstr "Ventanas de trayecto"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "in 3 projects, 1 more checking"
+msgstr "en 3 proyectos, 1 más en comprobación"
+
+#: src/routes/settings.tsx
+msgid "Bio"
+msgstr "Biografía"
+
+#: src/demo/commands.ts
+msgid "Switch to light theme"
+msgstr "Cambiar al tema claro"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Project"
+msgstr "Proyecto"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "How a deploy replaces the running version."
+msgstr "Cómo un despliegue sustituye la versión en ejecución."
+
+#: src/demo/part-facts.ts
+msgid "On hand"
+msgstr "En almacén"
+
+#: src/auth/sign-in-page.tsx
+msgid "Send reset link"
+msgstr "Enviar enlace de restablecimiento"
+
+#: src/demo/nav-model.tsx
+msgid "Reorder workflow"
+msgstr "Flujo de reposición"
+
+#: src/demo/kit-photo-detail.tsx
+#: src/routes/cards.tsx
+msgid "Today"
+msgstr "Hoy"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Latest failed"
+msgstr "Último fallido"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Basics"
+msgstr "Básicos"
+
+#: src/demo/kit-photos.ts
+msgid "Rejected"
+msgstr "Rechazada"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Shown in the header and in alerts."
+msgstr "Se muestra en la cabecera y en las alertas."
+
+#: src/cycle/state-4/invoices-api.ts
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Draft"
+msgstr "Borrador"
+
+#: src/routes/settings.tsx
+msgid "Identity"
+msgstr "Identidad"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Outcome"
+msgstr "Resultado"
+
+#: src/demo/router-week.ts
+msgid "Code"
+msgstr "Código"
+
+#: src/routes/cycle/shell-6/services.tsx
+msgid "Back to services"
+msgstr "Volver a servicios"
+
+#: src/routes/__root.tsx
+msgid "Connection"
+msgstr "Conexión"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "vs prior week, all projects"
+msgstr "frente a la semana anterior, todos los proyectos"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/routes/cycle/shell-6/index.tsx
+msgid "Fleet overview"
+msgstr "Resumen de la flota"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoices"
+msgstr "Facturas"
+
+#. placeholder {0}: row.id
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Edit invoice {0}"
+msgstr "Editar factura {0}"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Best day"
+msgstr "Mejor día"
+
+#: src/routes/settings.tsx
+msgid "Offline, saves when back online"
+msgstr "Sin conexión, se guarda al volver a estar en línea"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Needed once paid."
+msgstr "Se necesita al pagar."
+
+#: src/demo/charts-gallery.ts
+msgid "Hosting"
+msgstr "Alojamiento"
+
+#: src/auth/sign-in-page.tsx
+#: src/routes/index.tsx
+#: src/routes/register.tsx
+msgid "Register"
+msgstr "Registrarse"
+
+#: src/demo/deploys.ts
+msgid "Check out the commit"
+msgstr "Extraer el commit"
+
+#: src/routes/settings.tsx
+msgid "Enter an email address."
+msgstr "Escribe una dirección de correo electrónico."
+
+#: src/routes/settings.tsx
+msgid "A CSV of every run and its logs, mailed when it is ready."
+msgstr "Un CSV de cada ejecución y sus registros, enviado por correo cuando esté listo."
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Origin"
+msgstr "Origen"
+
+#: src/routes/settings.tsx
+msgid "Email alerts"
+msgstr "Alertas por correo"
+
+#: src/routes/index.tsx
+msgid "Ten ReUI blocks built from the public exports alone, each with its query, URL state and phone layout."
+msgstr "Diez bloques ReUI construidos solo con las exportaciones públicas, cada uno con su consulta, estado de URL y diseño para móvil."
+
+#: src/cycle/shell-6/server.ts
+msgid "The fleet server did not answer."
+msgstr "El servidor de la flota no respondió."
+
+#: src/routes/overview.tsx
+msgid "Service health"
+msgstr "Estado de los servicios"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Keep the note under 280 characters."
+msgstr "Mantén la nota por debajo de 280 caracteres."
+
+#: src/demo/part-facts.ts
+msgid "Plan"
+msgstr "Plan"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "A team list, not a person."
+msgstr "Una lista de equipo, no de personas."
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "{scope} shipped nothing in 90 days. A first deploy appears here."
+msgstr "{scope} no ha desplegado nada en 90 días. Aquí aparecerá el primer despliegue."
+
+#: src/demo/kit-projects.ts
+msgid "Moving"
+msgstr "En movimiento"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Applies when saved."
+msgstr "Se aplica al guardar."
+
+#: src/demo/deploy-menus.tsx
+msgid "Runbooks"
+msgstr "Runbooks"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Deploy"
+msgstr "Despliegue"
+
+#: src/auth/sign-in-page.tsx
+msgid "Forgot your password?"
+msgstr "¿Olvidaste tu contraseña?"
+
+#: src/demo/nav-model.tsx
+msgid "Schedule"
+msgstr "Programación"
+
+#: src/scenarios/ScenarioView.tsx
+msgid "No scenario named \"{name}\""
+msgstr "No existe ningún escenario llamado \"{name}\""
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "vs prior"
+msgstr "frente a anterior"
+
+#: src/routes/settings.tsx
+msgid "Enterprise"
+msgstr "Enterprise"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "instance · via sg-prod-web"
+msgstr "instancia · vía sg-prod-web"
+
+#: src/routes/settings.tsx
+msgid "Export"
+msgstr "Exportar"
+
+#: src/demo/tour.ts
+msgid "A record page: identity in the band, properties edited in place, tabs and a feed."
+msgstr "Una página de registro: identidad en la banda, propiedades editables en su sitio, pestañas y un feed."
+
+#: src/routes/cards.tsx
+msgid "vs last week"
+msgstr "frente a la semana pasada"
+
+#: src/demo/nav-model.tsx
+msgid "Overlays"
+msgstr "Superposiciones"
+
+#: src/components/route-error.tsx
+msgid "Signed out"
+msgstr "Sesión cerrada"
+
+#: src/demo/overlays.tsx
+msgid "Deploy steps"
+msgstr "Pasos del despliegue"
+
+#: src/demo/nav-model.tsx
+msgid "Buttons"
+msgstr "Botones"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Wed 07:00 – 11:00"
+msgstr "mié 07:00 – 11:00"
+
+#: src/routes/overview.tsx
+msgid "No traffic in this range yet."
+msgstr "Sin tráfico en este rango todavía."
+
+#: src/cycle/state-4/invoices-api.ts
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Sent"
+msgstr "Enviada"
+
+#: src/routes/cards.tsx
+msgid "No merges in this range"
+msgstr "No hay fusiones en este rango"
+
+#: src/routes/settings.tsx
+msgid "{name} · {sectionName}"
+msgstr "{name} · {sectionName}"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "{successDelta} pts"
+msgstr "{successDelta} pts"
+
+#: src/demo/commands.ts
+msgid "Greet user"
+msgstr "Saludar al usuario"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Amount"
+msgstr "Importe"
+
+#: src/auth/sign-in-page.tsx
+msgid "Enter your password."
+msgstr "Escribe tu contraseña."
+
+#: src/routes/settings.tsx
+msgid "What happens to your pipelines."
+msgstr "Qué pasa con tus pipelines."
+
+#. placeholder {0}: at.getUTCFullYear()
+#: src/demo/cbbi.ts
+msgid "{0} halving"
+msgstr "Halving {0}"
+
+#: src/routes/settings.tsx
+msgid "Members sign in through SAML only."
+msgstr "Los miembros inician sesión solo mediante SAML."
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "No invoice matches these filters."
+msgstr "Ninguna factura coincide con estos filtros."
+
+#: src/demo/charts-gallery.ts
+msgid "Expansion"
+msgstr "Expansión"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Sent to the alert address."
+msgstr "Enviado a la dirección de alertas."
+
+#: src/demo/tree-files.ts
+msgid "Added"
+msgstr "Añadido"
+
+#: src/demo/nav-model.tsx
+msgid "Choices"
+msgstr "Opciones"
+
+#: src/demo/cbbi.ts
+msgid "50 to 25 BTC"
+msgstr "De 50 a 25 BTC"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "snapshot · via vol-77aa"
+msgstr "instantánea · vía vol-77aa"
+
+#. placeholder {0}: windows.length
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "{0} windows"
+msgstr "{0} ventanas"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Resources by hop"
+msgstr "Recursos por salto"
+
+#: src/routes/settings.tsx
+msgid "Deploy results and replies that reach your inbox."
+msgstr "Resultados de despliegues y respuestas que llegan a tu bandeja de entrada."
+
+#: src/demo/deploys.ts
+msgid "Probe the health check"
+msgstr "Comprobar el health check"
+
+#: src/routes/__root.tsx
+msgid "Home"
+msgstr "Inicio"
+
+#: src/routes/settings.tsx
+msgid "None of this can be undone."
+msgstr "Nada de esto se puede deshacer."
+
+#: src/cycle/dogfood-5/overview-store.ts
+msgid "All states"
+msgstr "Todos los estados"
+
+#: src/routes/settings.tsx
+msgid "Saved"
+msgstr "Guardado"
+
+#: src/cycle/shell-6/settings-page.tsx
+#: src/routes/settings.tsx
+msgid "Notifications"
+msgstr "Notificaciones"
+
+#: src/demo/deploy-menus.tsx
+msgid "Incident notes"
+msgstr "Notas de incidencia"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "security group"
+msgstr "grupo de seguridad"
+
+#: src/routes/index.tsx
+msgid "Four stat tiles over the jobs they summarise."
+msgstr "Cuatro mosaicos de estadísticas sobre los trabajos que resumen."
+
+#: src/auth/register-page.tsx
+msgid "Try demo@example.com to see a server error."
+msgstr "Prueba demo@example.com para ver un error del servidor."
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Checking"
+msgstr "Comprobando"
+
+#: src/cycle/state-4/invoices-api.ts
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Void"
+msgstr "Anulada"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "14 days ago"
+msgstr "hace 14 días"
+
+#: src/cycle/state-4/invoices-store.ts
+msgid "Custom range"
+msgstr "Rango personalizado"
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "Application"
+msgstr "Aplicación"
+
+#: src/routes/settings.tsx
+msgid "No setting matches"
+msgstr "Ningún ajuste coincide"
+
+#: src/demo/peek-layer.tsx
+msgid "Part {id}"
+msgstr "Pieza {id}"
+
+#: src/demo/cbbi.ts
+msgid "Near a bottom"
+msgstr "Cerca de un mínimo"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoice"
+msgstr "Factura"
+
+#: src/routes/settings.tsx
+msgid "Fades replace slides and zooms."
+msgstr "Los fundidos sustituyen a las diapositivas y los zooms."
+
+#: src/routes/index.tsx
+msgid "Floor price"
+msgstr "Precio mínimo"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "File"
+msgstr "Archivo"
+
+#: src/routes/settings.tsx
+msgid "Display and language"
+msgstr "Pantalla e idioma"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Affected"
+msgstr "Afectados"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Started"
+msgstr "Iniciado"
+
+#: src/demo/deploys.ts
+msgid "Roll out to production"
+msgstr "Desplegar en producción"
+
+#: src/demo/cbbi.ts
+msgid "25 to 12.5 BTC"
+msgstr "De 25 a 12,5 BTC"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Open Issues"
+msgstr "Incidencias abiertas"
+
+#: src/auth/register-page.tsx
+msgid "At least 8 characters."
+msgstr "Al menos 8 caracteres."
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Draft restored from this device."
+msgstr "Borrador restaurado desde este dispositivo."
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Nothing shipped in {days} days. A first deploy shows here."
+msgstr "Nada desplegado en {days} días. Aquí aparecerá el primer despliegue."
+
+#: src/auth/sign-in-page.tsx
+msgid "If an account exists for {sentTo}, a reset link is on its way."
+msgstr "Si existe una cuenta para {sentTo}, se te enviará un enlace de restablecimiento."
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "A deploy rolled back"
+msgstr "Un despliegue se revirtió"
+
+#: src/routes/index.tsx
+msgid "A three-week day grid per kitchen with a coverage meter."
+msgstr "Una cuadrícula diaria de tres semanas por cocina con un medidor de cobertura."
+
+#: src/demo/overlays.tsx
+msgid "Steps of {service} {version}"
+msgstr "Pasos de {service} {version}"
+
+#: src/demo/deploys.ts
+msgid "Error rate above 2 % for five minutes"
+msgstr "Tasa de errores por encima del 2 % durante cinco minutos"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Tue 14:00 – 15:00"
+msgstr "mar 14:00 – 15:00"
+
+#: src/routes/cards.tsx
+msgid "Widen range"
+msgstr "Ampliar rango"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Polled every 5 s"
+msgstr "Consultado cada 5 s"
+
+#: src/demo/router-week.ts
+msgid "Embedding"
+msgstr "Embedding"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Water over the bar for each of the next 24 hours"
+msgstr "Agua sobre la barra en cada una de las próximas 24 horas"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "in range"
+msgstr "en rango"
+
+#: src/demo/part-facts.ts
+msgid "Category"
+msgstr "Categoría"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "{scope}, 90 days, newest first"
+msgstr "{scope}, 90 días, primero los más recientes"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/cycle/shell-6/services-page.tsx
+#: src/demo/kit-marks.ts
+msgid "Succeeded"
+msgstr "Correcto"
+
+#: src/demo/commands.ts
+msgid "Demo"
+msgstr "Demo"
+
+#: src/demo/nav-model.tsx
+msgid "Dependency chain"
+msgstr "Cadena de dependencias"
+
+#: src/components/route-error.tsx
+msgid "Try again"
+msgstr "Intentar de nuevo"
+
+#: src/demo/deploy-menus.tsx
+msgid "Mark reviewed"
+msgstr "Marcar como revisado"
+
+#: src/demo/peek-layer.tsx
+#: src/routes/peek.$id.tsx
+msgid "Note"
+msgstr "Nota"
+
+#: src/demo/deploys.ts
+msgid "GET /health answered 503 three times in a row"
+msgstr "GET /health respondió 503 tres veces seguidas"
+
+#: src/demo/nav-model.tsx
+msgid "Tree and record"
+msgstr "Árbol y registro"
+
+#: src/routes/settings.tsx
+msgid "Activity notifications"
+msgstr "Notificaciones de actividad"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/routes/cards.tsx
+msgid "Deploys per day"
+msgstr "Despliegues por día"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "A lead began it and it waits on a named wait, no session running: on you, on a timer, on another Issue, or stalled."
+msgstr "Un lead la empezó y espera por una condición concreta, sin ninguna sesión en marcha: por ti, por un temporizador, por otra incidencia o bloqueada."
+
+#: src/routes/settings.tsx
+msgid "Enter a name."
+msgstr "Escribe un nombre."
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Verdict for each night"
+msgstr "Veredicto de cada noche"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Peak"
+msgstr "Pico"
+
+#: src/components/route-missing.tsx
+msgid "Not found"
+msgstr "No encontrado"
+
+#: src/demo/overlays.tsx
+msgid "The package's words, dates and numbers follow it; the playground's own words are still English."
+msgstr "Las palabras, fechas y números del paquete lo siguen; las palabras propias del playground siguen en inglés."
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Kind"
+msgstr "Tipo"
+
+#: src/routes/settings.tsx
+msgid "Transfer ownership"
+msgstr "Transferir la propiedad"
+
+#: src/auth/register-page.tsx
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Use at least 2 characters."
+msgstr "Usa al menos 2 caracteres."
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issues, never sessions: the most at any instant of {span} and the average over it"
+msgstr "Incidencias, nunca sesiones: el máximo en cualquier instante de {span} y la media durante ese periodo"
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "You"
+msgstr "Tú"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Best"
+msgstr "Mejor"
+
+#: src/routes/settings.tsx
+msgid "Delete workspace"
+msgstr "Eliminar espacio de trabajo"
+
+#: src/demo/nav-model.tsx
+#: src/routes/__root.tsx
+msgid "Controls"
+msgstr "Controles"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Water over the bar, next 24 hours"
+msgstr "Agua sobre la barra, próximas 24 horas"
+
+#: src/auth/register-page.tsx
+msgid "Already registered?"
+msgstr "¿Ya tienes cuenta?"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Refresh"
+msgstr "Actualizar"
+
+#: src/routes/overview.tsx
+msgid "vs prior 7 days"
+msgstr "frente a los 7 días anteriores"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "busiest day, {peakDate}"
+msgstr "día más activo, {peakDate}"
+
+#: src/demo/commands.ts
+msgid "Log to console"
+msgstr "Registrar en la consola"
+
+#: src/demo/kit-marks.ts
+msgid "Margin"
+msgstr "Margen"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Duration"
+msgstr "Duración"
+
+#: src/demo/kit-photos.ts
+msgid "Alps"
+msgstr "Alpes"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "last 14 days"
+msgstr "últimos 14 días"
+
+#: src/demo/peek-layer.tsx
+#: src/routes/peek.$id.tsx
+msgid "Owner"
+msgstr "Propietario"
+
+#: src/demo/overlays.tsx
+msgid "Roll back {service}"
+msgstr "Revertir {service}"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Plan row"
+msgstr "Fila del plan"
+
+#: src/demo/cbbi.ts
+msgid "near a bottom"
+msgstr "cerca de un mínimo"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "The next call will fail. Refresh to see it."
+msgstr "La siguiente llamada fallará. Actualiza para verlo."
+
+#: src/routes/index.tsx
+msgid "This year against last, with a fitted trend."
+msgstr "Este año frente al anterior, con una tendencia ajustada."
+
+#: src/routes/overview.tsx
+msgid "Overview view"
+msgstr "Vista general"
+
+#: src/routes/index.tsx
+msgid "Product KPIs"
+msgstr "KPI de producto"
+
+#: src/demo/peek-layer.tsx
+msgid "No such part."
+msgstr "No existe la pieza."
+
+#: src/demo/cbbi.ts
+msgid "near a top"
+msgstr "cerca de un máximo"
+
+#: src/demo/nav-model.tsx
+msgid "Page controls"
+msgstr "Controles de página"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Since"
+msgstr "Desde"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Disputed by the customer"
+msgstr "Impugnada por el cliente"
+
+#: src/routes/settings.tsx
+msgid "Which events reach you, grouped by what they are about."
+msgstr "Qué eventos te llegan, agrupados por tema."
+
+#: src/auth/stub.ts
+msgid "The username or password is wrong. The demo takes demo and demo."
+msgstr "El nombre de usuario o la contraseña no son correctos. La demo acepta demo y demo."
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Title"
+msgstr "Título"
+
+#: src/cycle/shell-6/services-page.tsx
+#: src/routes/cycle/shell-6/services.tsx
+msgid "Services"
+msgstr "Servicios"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "building"
+msgstr "Compilando"
+
+#: src/cycle/state-4/invoices-api.ts
+msgid "No invoice {id}."
+msgstr "No existe la factura {id}."
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "The factory did not answer"
+msgstr "La fábrica no respondió"
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "Infrastructure"
+msgstr "Infraestructura"
+
+#: src/demo/tour.ts
+msgid "A server table in the reading look: filters, totals, selection and a record panel."
+msgstr "Una tabla de servidor con aspecto de lectura: filtros, totales, selección y un panel de registro."
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Longest past typical first"
+msgstr "Primero las más largas por encima de lo habitual"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Views per day of {title}, 14 days"
+msgstr "Vistas por día de {title}, 14 días"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Not started"
+msgstr "Sin empezar"
+
+#: src/demo/peek-layer.tsx
+msgid "No such photo."
+msgstr "No existe la foto."
+
+#: src/routes/index.tsx
+msgid "A table of SLOs beside a ranked budget chart, one focus for both."
+msgstr "Una tabla de SLO junto a un gráfico de presupuesto ordenado, con un único foco para ambos."
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Time zone"
+msgstr "Zona horaria"
+
+#: src/routes/index.tsx
+msgid "Revenue, profit and a weekly promo strip per product, scored against guardrails."
+msgstr "Ingresos, beneficio y una tira semanal de promociones por producto, valorados frente a límites de control."
+
+#: src/demo/nav-model.tsx
+msgid "Reference"
+msgstr "Referencia"
+
+#: src/cycle/shell-6/services-page.tsx
+#: src/demo/kit-projects.ts
+msgid "All"
+msgstr "Todos"
+
+#: src/demo/deploy-menus.tsx
+msgid "What failed and why"
+msgstr "Qué falló y por qué"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Disputed only"
+msgstr "Solo impugnadas"
+
+#: src/auth/sign-in-page.tsx
+msgid "Enter your username."
+msgstr "Escribe tu nombre de usuario."
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Success rate"
+msgstr "Tasa de éxito"
+
+#: src/demo/cbbi.ts
+msgid "12.5 to 6.25 BTC"
+msgstr "De 12,5 a 6,25 BTC"
+
+#: src/demo/kit-projects.ts
+msgid "Regressed in 7 days"
+msgstr "Regresión en 7 días"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "deploys"
+msgstr "despliegues"
+
+#: src/routes/cards.tsx
+msgid "Failure rate per day, target 10 %"
+msgstr "Tasa de fallos por día, objetivo del 10 %"
+
+#: src/routes/settings.tsx
+msgid "Reduce motion"
+msgstr "Reducir movimiento"
+
+#: src/demo/deploy-menus.tsx
+msgid "Ship, watch, roll back"
+msgstr "Publicar, vigilar, revertir"
+
+#: src/routes/settings.tsx
+msgid "What leaves the workspace."
+msgstr "Qué sale del espacio de trabajo."
+
+#: src/routes/cards.tsx
+msgid "Services healthy"
+msgstr "Servicios sanos"
+
+#: src/cycle/state-4/invoices-store.ts
+msgid "Chart"
+msgstr "Gráfico"
+
+#: src/components/route-error.tsx
+msgid "Something went wrong"
+msgstr "Algo salió mal"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "This team has no services yet. Register one to see its deploys."
+msgstr "Este equipo aún no tiene servicios. Registra uno para ver sus despliegues."
+
+#: src/demo/tour.ts
+msgid "One list loading, empty and failed; the connection and the age of the data; overlays."
+msgstr "Una lista en carga, vacía y fallida; la conexión y la antigüedad de los datos; superposiciones."
+
+#: src/auth/register-page.tsx
+#: src/auth/sign-in-page.tsx
+#: src/routes/settings.tsx
+msgid "Email"
+msgstr "Correo electrónico"
+
+#: src/routes/index.tsx
+msgid "Each job’s last runs as a tracker: height is duration, color the outcome."
+msgstr "Las últimas ejecuciones de cada trabajo como seguimiento: la altura es la duración, el color el resultado."
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Customer or invoice id"
+msgstr "ID de cliente o de factura"
+
+#: src/demo/commands.ts
+msgid "Hello from the command bus!"
+msgstr "Hola desde el bus de comandos"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Schedules and digests run in it."
+msgstr "Las programaciones y los resúmenes se ejecutan aquí."
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "By outcome, UTC"
+msgstr "Por resultado, UTC"
+
+#: src/demo/deploy-menus.tsx
+msgid "{count} deploys of {service} today."
+msgstr "{count} despliegues de {service} hoy."
+
+#: src/demo/deploys.ts
+msgid "Build the image"
+msgstr "Compilar la imagen"
+
+#: src/components/route-error.tsx
+msgid "No access"
+msgstr "Sin acceso"
+
+#: src/components/route-missing.tsx
+msgid "This address does not match any page."
+msgstr "Esta dirección no coincide con ninguna página."
+
+#: src/components/route-error.tsx
+msgid "Something went wrong loading this page. Try again."
+msgstr "Algo salió mal al cargar esta página. Inténtalo de nuevo."
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "At most 10."
+msgstr "Como máximo 10."
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Services that roll out at once."
+msgstr "Servicios que se despliegan a la vez."
+
+#. placeholder {0}: prior.medianS
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Prior {days} days: {0} s"
+msgstr "{days} días anteriores: {0} s"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "8 in the 7 days before"
+msgstr "8 en los 7 días anteriores"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "1 ready, 3 held"
+msgstr "1 lista, 3 retenidas"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/routes/overview.tsx
+msgid "30 days"
+msgstr "30 días"
+
+#: src/demo/cbbi.ts
+msgid "The share of the market value held as unrealized profit: high means holders sit on large gains."
+msgstr "La parte del valor de mercado que se mantiene como beneficio no realizado: un valor alto significa que los tenedores tienen grandes ganancias."
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Mon 06:00 – 09:00"
+msgstr "lun 06:00 – 09:00"
+
+#: src/demo/part-facts.ts
+msgid "Unit cost"
+msgstr "Coste unitario"
+
+#: src/routes/settings.tsx
+msgid "Keep it under 160 characters."
+msgstr "Manténlo por debajo de 160 caracteres."
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Ruled out"
+msgstr "Descartado"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "of {failingServices}"
+msgstr "de {failingServices}"
+
+#: src/demo/nav-model.tsx
+msgid "Parts"
+msgstr "Piezas"
+
+#: src/routes/settings.tsx
+msgid "Exports, sign-in policy and removal."
+msgstr "Exportaciones, política de inicio de sesión y eliminación."
+
+#: src/routes/settings.tsx
+msgid "Workspace"
+msgstr "Espacio de trabajo"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "volume · via i-0a1b2c"
+msgstr "volumen · vía i-0a1b2c"
+
+#: src/routes/overview.tsx
+msgid "Requests"
+msgstr "Solicitudes"
+
+#: src/demo/nav-model.tsx
+#: src/demo/palette-sources.ts
+msgid "Supplier"
+msgstr "Proveedor"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Collection"
+msgstr "Colección"
+
+#: src/routes/__root.tsx
+#: src/routes/settings.tsx
+msgid "Preferences"
+msgstr "Preferencias"
+
+#: src/routes/index.tsx
+msgid "Job health tiles"
+msgstr "Mosaicos de estado de trabajos"
+
+#: src/demo/nav-model.tsx
+msgid "Option lists"
+msgstr "Listas de opciones"
+
+#: src/routes/index.tsx
+msgid "Campaign performance"
+msgstr "Rendimiento de campañas"
+
+#: src/routes/overview.tsx
+msgid "p95"
+msgstr "p95"
+
+#. placeholder {0}: rates.length
+#: src/demo/charts-gallery.ts
+msgid "{rank} of {0}"
+msgstr "{rank} de {0}"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "SEPA- and five digits or more, like SEPA-41017."
+msgstr "SEPA- y cinco dígitos o más, como SEPA-41017."
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Metres"
+msgstr "Metros"
+
+#: src/routes/overview.tsx
+msgid "All regions"
+msgstr "Todas las regiones"
+
+#: src/demo/nav-model.tsx
+msgid "Board"
+msgstr "Tablero"
+
+#: src/demo/cbbi.ts
+msgid "mid-cycle"
+msgstr "a mitad de ciclo"
+
+#: src/demo/part-facts.ts
+msgid "Next delivery"
+msgstr "Próxima entrega"
+
+#: src/routes/settings.tsx
+msgid "How you appear in lists."
+msgstr "Cómo apareces en las listas."
+
+#: src/auth/sign-in-page.tsx
+msgid "Back to sign in"
+msgstr "Volver a iniciar sesión"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "queued"
+msgstr "en cola"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Moon sets 21:40"
+msgstr "La luna se pone a las 21:40"
+
+#: src/routes/index.tsx
+msgid "A name, an email and a new password; the server refuses one address, on the field."
+msgstr "Un nombre, un correo electrónico y una contraseña nueva; el servidor rechaza una dirección, en el campo."
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Mon 17:00 – 19:00"
+msgstr "lun 17:00 – 19:00"
+
+#: src/routes/settings.tsx
+msgid "Export data"
+msgstr "Exportar datos"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "invoices"
+msgstr "facturas"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Issues, vs 7 days ago"
+msgstr "Incidencias, frente a hace 7 días"
+
+#: src/routes/cards.tsx
+msgid "empty"
+msgstr "vacío"
+
+#: src/cycle/state-4/invoices-api.ts
+msgid "Nothing was saved."
+msgstr "No se guardó nada."
+
+#: src/demo/kit-projects.ts
+msgid "Work"
+msgstr "Trabajo"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Nothing in flight"
+msgstr "Nada en curso"
+
+#: src/demo/kit-projects.ts
+msgid "Idle"
+msgstr "Inactivo"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "A freeze starts"
+msgstr "Empieza un bloqueo"
+
+#: src/demo/kit-photos.ts
+msgid "Studio"
+msgstr "Studio"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Deploy main on push"
+msgstr "Desplegar main al subir cambios"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Enter a number."
+msgstr "Introduce un número."
+
+#: src/routes/settings.tsx
+msgid "Not saved"
+msgstr "Sin guardar"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Exposure"
+msgstr "Exposición"
+
+#: src/routes/__root.tsx
+msgid "Billing"
+msgstr "Facturación"
+
+#: src/demo/kit-projects.ts
+msgid "Quiet"
+msgstr "Silencioso"
+
+#: src/routes/cards.tsx
+msgid "Pull requests merged into the default branch in the selected range."
+msgstr "Pull requests fusionadas en la rama por defecto en el rango seleccionado."
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Sections"
+msgstr "Secciones"
+
+#: src/routes/cards.tsx
+msgid "Median deploy duration per day"
+msgstr "Duración mediana del despliegue por día"
+
+#: src/routes/overview.tsx
+msgid "follows the page range"
+msgstr "sigue el rango de la página"
+
+#: src/routes/overview.tsx
+msgid "US"
+msgstr "EE. UU."
+
+#: src/routes/settings.tsx
+msgid "Words, dates and numbers follow it. Kept on this device."
+msgstr "Las palabras, fechas y números lo siguen. Se guarda en este dispositivo."
+
+#: src/demo/charts-gallery.ts
+msgid "New sales"
+msgstr "Ventas nuevas"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "verify"
+msgstr "verificar"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+#: src/demo/peek-records.ts
+msgid "Running"
+msgstr "En ejecución"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "7 days"
+msgstr "7 días"
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "GitHub"
+msgstr "GitHub"
+
+#: src/cycle/shell-6/server.ts
+msgid "No service has the id \"{serviceId}\"."
+msgstr "Ningún servicio tiene el id \"{serviceId}\"."
+
+#: src/demo/overlays.tsx
+msgid "Keep {version}"
+msgstr "Mantener {version}"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Taken"
+msgstr "Tomada"
+
+#: src/cycle/dogfood-5/Overview.tsx
+#: src/demo/peek-layer.tsx
+#: src/routes/peek.$id.tsx
+msgid "State"
+msgstr "Estado"
+
+#: src/routes/overview.tsx
+msgid "EU"
+msgstr "UE"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Camera"
+msgstr "Cámara"
+
+#: src/routes/settings.tsx
+msgid "See plans"
+msgstr "Ver planes"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Canary"
+msgstr "Canary"
+
+#: src/demo/tour.ts
+msgid "Bitcoin on a log axis colored by the CBBI, its metrics and cycles on one hover."
+msgstr "Bitcoin en eje logarítmico coloreado por el CBBI, con sus métricas y ciclos al pasar el cursor."
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Deploys per day, stacked by outcome"
+msgstr "Despliegues por día, apilados por resultado"
+
+#: src/demo/kit-projects.ts
+msgid "Alerts"
+msgstr "Alertas"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Windows over the bar"
+msgstr "Ventanas sobre la barra"
+
+#: src/routes/scenarios.$name.tsx
+msgid "Scenarios"
+msgstr "Escenarios"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Rolling"
+msgstr "Progresivo"
+
+#: src/demo/nav-model.tsx
+msgid "Inspector aside"
+msgstr "Panel lateral de inspección"
+
+#: src/routes/cards.tsx
+msgid "Shipped per day, {days} days"
+msgstr "Desplegado por día, {days} días"
+
+#: src/demo/tour.ts
+msgid "Work in stages: drag a card between columns, or move it from its menu."
+msgstr "Trabaja por etapas: arrastra una tarjeta entre columnas o muévela desde su menú."
+
+#: src/demo/nav-model.tsx
+msgid "Projects (monitoring)"
+msgstr "Proyectos (monitorización)"
+
+#: src/demo/deploy-menus.tsx
+msgid "{name} reviewed"
+msgstr "{name} revisado"
+
+#: src/demo/charts-gallery.ts
+msgid "Payroll"
+msgstr "Nómina"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Cloud cover 90 %"
+msgstr "Nubosidad 90 %"
+
+#: src/auth/sign-in-page.tsx
+msgid "Reset your password"
+msgstr "Restablece tu contraseña"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Payment reference"
+msgstr "Referencia de pago"
+
+#: src/demo/deploys.ts
+msgid "Roll back to the previous version"
+msgstr "Revertir a la versión anterior"
+
+#: src/auth/register-page.tsx
+msgid "Use at least 8 characters."
+msgstr "Usa al menos 8 caracteres."
+
+#: src/demo/tour.ts
+msgid "Four whole forms: a create dialog, a settings page, a multi-step flow and a wizard."
+msgstr "Cuatro formularios completos: un diálogo de creación, una página de ajustes, un flujo de varios pasos y un asistente."
+
+#: src/scenarios/scenario-info.ts
+msgid "Each window row holds the hours it spans: point at it or step onto it to hold the run."
+msgstr "Cada fila de ventana contiene las horas que abarca: apunta a ella o muévete sobre ella para retener la ejecución."
+
+#: src/routes/settings.tsx
+msgid "Weekly digest"
+msgstr "Resumen semanal"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Tide by hour"
+msgstr "Marea por hora"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "on you 1"
+msgstr "a ti: 1"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "peak {peakWord} in the window"
+msgstr "pico {peakWord} en la ventana"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Service"
+msgstr "Servicio"
+
+#: src/demo/nav-model.tsx
+msgid "Account settings"
+msgstr "Ajustes de cuenta"
+
+#: src/cycle/dogfood-5/Overview.tsx
+#: src/cycle/shell-6/overview-page.tsx
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Window"
+msgstr "Ventana"
+
+#: src/demo/deploy-menus.tsx
+msgid "Deploys by service"
+msgstr "Despliegues por servicio"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Notify when"
+msgstr "Notificar cuando"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Use 2 to 32 lowercase letters, digits or dashes."
+msgstr "Usa de 2 a 32 letras minúsculas, dígitos o guiones."
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Rollout"
+msgstr "Despliegue gradual"
+
+#: src/demo/kit-projects.ts
+msgid "Checking: shipped, its watch is on"
+msgstr "Comprobando: publicado, su vigilancia está activa"
+
+#: src/cycle/shell-6/settings-page.tsx
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Save"
+msgstr "Guardar"
+
+#: src/demo/tree-files.ts
+msgid "Modified"
+msgstr "Modificado"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Enter an address, like oncall@example.com."
+msgstr "Introduce una dirección, como oncall@example.com."
+
+#: src/routes/overview.tsx
+msgid "Uptime"
+msgstr "Disponibilidad"
+
+#: src/routes/index.tsx
+msgid "Run history"
+msgstr "Historial de ejecuciones"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Row lists"
+msgstr "Listas de filas"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "{held} h held"
+msgstr "{held} h retenidas"
+
+#: src/routes/settings.tsx
+msgid "Exports"
+msgstr "Exportaciones"
+
+#: src/auth/sign-in-page.tsx
+msgid "We send a link that sets a new password."
+msgstr "Te enviamos un enlace para establecer una contraseña nueva."
+
+#: src/demo/nav-model.tsx
+msgid "Start"
+msgstr "Inicio"
+
+#: src/demo/nav-model.tsx
+#: src/routes/settings.tsx
+msgid "Settings"
+msgstr "Ajustes"
+
+#: src/demo/tree-files.ts
+msgid "{count, plural, one {# changed file} other {# changed files}}"
+msgstr "{count, plural, one {# archivo modificado} other {# archivos modificados}}"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "{scope} has no {outcomeWord} deploys. Clear the filter to see the rest."
+msgstr "{scope} no tiene despliegues {outcomeWord}. Quita el filtro para ver el resto."
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Status"
+msgstr "Estado"
+
+#: src/routes/cycle/shell-6/services.tsx
+msgid "No service has the id \"{id}\"."
+msgstr "Ningún servicio tiene el id \"{id}\"."
+
+#: src/routes/settings.tsx
+msgid "Comments on your runs"
+msgstr "Comentarios en tus ejecuciones"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Use the defaults"
+msgstr "Usar los valores predeterminados"
+
+#: src/routes/settings.tsx
+msgid "Saving"
+msgstr "Guardando"
+
+#: src/routes/index.tsx
+msgid "Charge plan, price and self-sufficiency as three small chart cards."
+msgstr "Plan de carga, precio y autosuficiencia como tres tarjetas de gráfico pequeñas."
+
+#: src/routes/overview.tsx
+msgid "Errors"
+msgstr "Errores"
+
+#: src/routes/overview.tsx
+msgid "Region"
+msgstr "Región"
+
+#: src/routes/settings.tsx
+msgid "The new owner can remove you."
+msgstr "El nuevo propietario puede eliminarte."
+
+#: src/demo/cbbi.ts
+msgid "The market value against the realized value as a Z-score: high means holders are far in profit."
+msgstr "El valor de mercado frente al valor realizado como puntuación Z: un valor alto significa que los tenedores están muy en beneficio."
+
+#: src/scenarios/scenario-info.ts
+msgid "An authored page compiled at build time and rendered through one component map."
+msgstr "Una página redactada, compilada en la construcción y renderizada mediante un único mapa de componentes."
+
+#: src/routes/settings.tsx
+msgid "Removes every project, run and member."
+msgstr "Elimina todos los proyectos, ejecuciones y miembros."
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Shipped and deployed: the watch is on, the factory runs Verify and the probes, and the Issue closes when they pass."
+msgstr "Publicada y desplegada: la vigilancia está activa, la fábrica ejecuta la verificación y las sondas, y la incidencia se cierra cuando pasan."
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Held"
+msgstr "Retenida"
+
+#: src/routes/overview.tsx
+msgid "per day, last 30 days"
+msgstr "por día, últimos 30 días"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Health"
+msgstr "Estado"
+
+#: src/cycle/state-4/invoices-store.ts
+#: src/routes/overview.tsx
+msgid "Last 30 days"
+msgstr "Últimos 30 días"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+#: src/demo/kit-marks.ts
+msgid "Paused"
+msgstr "En pausa"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Closed recently"
+msgstr "Cerradas recientemente"
+
+#: src/routes/overview.tsx
+msgid "Nothing happened in the last 7 days."
+msgstr "No ha pasado nada en los últimos 7 días."
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoiced amount per day"
+msgstr "Importe facturado por día"
+
+#: src/routes/settings.tsx
+msgid "Deploy notifications"
+msgstr "Notificaciones de despliegue"
+
+#: src/demo/kit-photos.ts
+msgid "Coast"
+msgstr "Costa"
+
+#: src/demo/charts-gallery.ts
+msgid "{day} average"
+msgstr "Media de {day}"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Moon up all night"
+msgstr "La luna sale toda la noche"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issue {ref}"
+msgstr "Incidencia {ref}"
+
+#. placeholder {0}: d.tide
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "{at}: {0} m"
+msgstr "{at}: {0} m"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "{OPEN} open, {CLOSED} closed in the last day"
+msgstr "{OPEN} abiertas, {CLOSED} cerradas en el último día"
+
+#: src/demo/nav-model.tsx
+msgid "Mail"
+msgstr "Correo"
+
+#. placeholder {0}: items.length
+#: src/demo/kit-marks.ts
+msgid "{succeeded} of {0} runs succeeded"
+msgstr "{succeeded} de {0} ejecuciones correctas"
+
+#: src/cycle/state-4/invoices-api.ts
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Paid"
+msgstr "Pagada"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Author"
+msgstr "Autor"
+
+#: src/demo/kit-projects.ts
+msgid "Apps"
+msgstr "Apps"
+
+#: src/routes/settings.tsx
+msgid "Profile"
+msgstr "Perfil"
+
+#: src/auth/sign-in-page.tsx
+msgid "Demo account"
+msgstr "Cuenta de demo"
+
+#: src/demo/tree-files.ts
+msgid "Deleted"
+msgstr "Eliminado"
+
+#: src/routes/settings.tsx
+msgid "People talking to you."
+msgstr "Personas que te escriben."
+
+#: src/routes/index.tsx
+msgid "Energy"
+msgstr "Energía"
+
+#: src/routes/overview.tsx
+msgid "None open"
+msgstr "Ninguna abierta"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "No Issue matches this filter."
+msgstr "Ninguna incidencia coincide con este filtro."
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/cycle/shell-6/services-page.tsx
+msgid "Rolled back"
+msgstr "Revertido"
+
+#: src/demo/charts-gallery.ts
+msgid "Marketing"
+msgstr "Marketing"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Thu 16:00 – 17:00"
+msgstr "jue 16:00 – 17:00"
+
+#: src/demo/cbbi.ts
+msgid "6.25 to 3.125 BTC"
+msgstr "De 6,25 a 3,125 BTC"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "At least 1."
+msgstr "Al menos 1."
+
+#: src/demo/cbbi.ts
+msgid "Long-term holder conviction against price: high means little conviction at a high price."
+msgstr "Convicción de los tenedores a largo plazo frente al precio: un valor alto significa poca convicción con un precio elevado."
+
+#: src/demo/overlays.tsx
+#: src/routes/__root.tsx
+#: src/routes/settings.tsx
+msgid "Language"
+msgstr "Idioma"
+
+#. placeholder {0}: run.length
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Window {from} to {to}: {0} hours"
+msgstr "Ventana de {from} a {to}: {0} horas"
+
+#: src/demo/peek-layer.tsx
+msgid "Photo {id}"
+msgstr "Foto {id}"
+
+#: src/demo/kit-projects.ts
+msgid "Hygiene gaps"
+msgstr "Carencias de higiene"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "How many Issues closed done in the last 7 days across all projects, against the 7 days before."
+msgstr "Cuántas incidencias se cerraron como hechas en los últimos 7 días en todos los proyectos, frente a los 7 días anteriores."
+
+#: src/routes/overview.tsx
+msgid "Production"
+msgstr "Producción"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "A lead works on it now: the Issue is in the working state and holds a seat. The count is of Issues, not sessions."
+msgstr "Un lead lo trabaja ahora: la incidencia está en estado de trabajo y tiene una plaza. El recuento es de incidencias, no de sesiones."
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issues over time"
+msgstr "Incidencias a lo largo del tiempo"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Count"
+msgstr "Recuento"
+
+#: src/demo/nav-model.tsx
+#: src/routes/index.tsx
+msgid "Tour"
+msgstr "Recorrido"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "separator: hairline"
+msgstr "separador: línea fina"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "General"
+msgstr "General"
+
+#: src/routes/settings.tsx
+msgid "Up to 160 characters."
+msgstr "Hasta 160 caracteres."
+
+#: src/demo/nav-model.tsx
+msgid "Kit"
+msgstr "Kit"
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "Factory"
+msgstr "Factory"
+
+#: src/components/route-missing.tsx
+msgid "Go to the start page"
+msgstr "Ir a la página de inicio"
+
+#: src/demo/nav-model.tsx
+#: src/routes/peek.$id.tsx
+msgid "Peek"
+msgstr "Vista rápida"
+
+#: src/routes/overview.tsx
+msgid "Requests per day, 30 days"
+msgstr "Solicitudes por día, 30 días"
+
+#: src/demo/nav-model.tsx
+msgid "Pages"
+msgstr "Páginas"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Bar needs"
+msgstr "La barra necesita"
+
+#: src/demo/peek-layer.tsx
+msgid "No such entry."
+msgstr "No existe la entrada."
+
+#: src/routes/settings.tsx
+msgid "Deploy failed"
+msgstr "Despliegue fallido"
+
+#: src/routes/settings.tsx
+msgid "Row height in lists and tables."
+msgstr "Altura de fila en listas y tablas."
+
+#: src/components/route-pending.tsx
+msgid "Loading this page."
+msgstr "Cargando esta página."
+
+#: src/demo/peek-layer.tsx
+msgid "Entry {id}"
+msgstr "Entrada {id}"
+
+#: src/demo/cbbi.ts
+msgid "Realized value of week-old coins against one-to-two-year-old coins: high means young coins dominate."
+msgstr "Valor realizado de monedas de una semana frente a monedas de uno a dos años: un valor alto significa que dominan las monedas jóvenes."
+
+#: src/scenarios/scenario-info.ts
+msgid "Row list: quiet rows beside a chart"
+msgstr "Lista de filas: filas sobrias junto a un gráfico"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Clear"
+msgstr "Despejado"
+
+#: src/cycle/state-4/invoices-store.ts
+msgid "Last 90 days"
+msgstr "Últimos 90 días"
+
+#: src/routes/overview.tsx
+#: src/routes/settings.tsx
+msgid "Activity"
+msgstr "Actividad"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Peak tide"
+msgstr "Marea máxima"
+
+#: src/auth/sign-in-page.tsx
+msgid "No account?"
+msgstr "¿No tienes cuenta?"
+
+#: src/routes/settings.tsx
+msgid "Who you are in this workspace."
+msgstr "Quién eres en este espacio de trabajo."
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "All healthy"
+msgstr "Todo correcto"
+
+#: src/routes/settings.tsx
+msgid "Single sign-on"
+msgstr "Inicio de sesión único"
+
+#: src/demo/peek-layer.tsx
+msgid "Copy link"
+msgstr "Copiar enlace"
+
+#: src/routes/settings.tsx
+msgid "Settings sections"
+msgstr "Secciones de ajustes"
+
+#: src/routes/settings.tsx
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+#: src/scenarios/scenario-info.ts
+msgid "Linked windows: a table of runs beside an hourly chart"
+msgstr "Ventanas enlazadas: una tabla de ejecuciones junto a un gráfico por hora"
+
+#: src/routes/cards.tsx
+msgid "Open report"
+msgstr "Abrir informe"
+
+#: src/routes/index.tsx
+msgid "Account pages"
+msgstr "Páginas de cuenta"
+
+#: src/routes/index.tsx
+msgid "Reliability index"
+msgstr "Índice de fiabilidad"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Alert address"
+msgstr "Dirección de alertas"
+
+#: src/demo/nav-model.tsx
+msgid "Ledger"
+msgstr "Libro mayor"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Verdict"
+msgstr "Veredicto"
+
+#: src/demo/kit-marks.ts
+msgid "Healthy"
+msgstr "Correcto"
+
+#: src/scenarios/scenario-info.ts
+msgid "Four row shapes, quiet by default: spacing and a surface, a hairline only on request."
+msgstr "Cuatro formas de fila, sobrias por defecto: espaciado y superficie; una línea fina solo si se pide."
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "Feedback"
+msgstr "Opiniones"
+
+#: src/demo/commands.ts
+msgid "Switch to dark theme"
+msgstr "Cambiar al tema oscuro"
+
+#: src/routes/settings.tsx
+msgid "Upgrade the plan to turn it on."
+msgstr "Mejora el plan para activarlo."
+
+#: src/routes/index.tsx
+msgid "A username and a password, a reset link that ends in a sent state, and the demo login."
+msgstr "Un nombre de usuario y una contraseña, un enlace de restablecimiento que termina en estado enviado y el acceso de demo."
+
+#: src/routes/settings.tsx
+msgid "One email on Monday."
+msgstr "Un correo el lunes."
+
+#: src/demo/part-facts.ts
+msgid "Bin"
+msgstr "Ubicación"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Duration, s"
+msgstr "Duración, s"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Hours"
+msgstr "Horas"
+
+#: src/demo/deploy-menus.tsx
+msgid "Close"
+msgstr "Cerrar"
+
+#: src/routes/index.tsx
+msgid "Prospects"
+msgstr "Prospectos"
+
+#: src/demo/nav-model.tsx
+msgid "Inputs and states"
+msgstr "Entradas y estados"
+
+#: src/demo/commands.ts
+msgid "Greet user (sequence)"
+msgstr "Saludar al usuario (secuencia)"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issues show here as they are filed and while they move."
+msgstr "Las incidencias aparecen aquí a medida que se registran y mientras avanzan."
+
+#: src/demo/cbbi.ts
+msgid "The price against the Top Cap, a running average of the price: high means near the top."
+msgstr "El precio frente al Top Cap, una media móvil del precio: un valor alto significa cerca del máximo."
+
+#: src/cycle/dogfood-5/overview-store.ts
+msgid "All projects"
+msgstr "Todos los proyectos"
+
+#: src/demo/deploy-menus.tsx
+msgid "Deploy runbook"
+msgstr "Runbook de despliegue"
+
+#: src/routes/settings.tsx
+msgid "Transfer"
+msgstr "Transferir"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "How a merge reaches production."
+msgstr "Cómo llega una fusión a producción."
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Oldest"
+msgstr "Más antiguo"
+
+#: src/routes/settings.tsx
+msgid "Danger zone"
+msgstr "Zona de peligro"

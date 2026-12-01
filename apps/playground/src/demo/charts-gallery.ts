@@ -1,4 +1,9 @@
 import type { Format } from 'basalt-ui'
+import { msg } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
+import type { useLingui } from '@lingui/react/macro'
+
+type Translate = ReturnType<typeof useLingui>['t']
 /**
  * The data the `/charts` gallery draws: deterministic stand-ins shaped like the real thing, so every
  * shot of the page is the same picture. A seeded generator, never `Math.random`.
@@ -32,9 +37,9 @@ export type PriceDay = {
 
 /** The halvings the history crosses, each an event on its time axis. */
 export const HALVINGS = [
-  { at: new Date(utc(2016, 7, 9)), label: 'Halving' },
-  { at: new Date(utc(2020, 5, 11)), label: 'Halving' },
-  { at: new Date(utc(2024, 4, 20)), label: 'Halving' },
+  { at: new Date(utc(2016, 7, 9)), label: msg`Halving` },
+  { at: new Date(utc(2020, 5, 11)), label: msg`Halving` },
+  { at: new Date(utc(2024, 4, 20)), label: msg`Halving` },
 ] as const
 
 const GENESIS = utc(2009, 1, 3)
@@ -123,17 +128,17 @@ export const TRAINING: readonly TrainingDay[] = trainingBlock()
 
 // ---- A quarter's operating income, step by step -------------------------------------------
 
-export type IncomeStep = { name: string; amount: number }
+export type IncomeStep = { name: MessageDescriptor; amount: number }
 
 /** Thousands of USD, signed: what moved operating income from Q2 to Q3. */
 export const INCOME_BRIDGE: readonly IncomeStep[] = [
-  { name: 'New sales', amount: 420 },
-  { name: 'Expansion', amount: 185 },
-  { name: 'Churn', amount: -160 },
-  { name: 'Pricing', amount: 95 },
-  { name: 'Hosting', amount: -140 },
-  { name: 'Payroll', amount: -210 },
-  { name: 'Marketing', amount: -85 },
+  { name: msg`New sales`, amount: 420 },
+  { name: msg`Expansion`, amount: 185 },
+  { name: msg`Churn`, amount: -160 },
+  { name: msg`Pricing`, amount: 95 },
+  { name: msg`Hosting`, amount: -140 },
+  { name: msg`Payroll`, amount: -210 },
+  { name: msg`Marketing`, amount: -85 },
 ]
 
 export const INCOME_Q2 = 1240
@@ -169,15 +174,33 @@ const RATES_BY_DAY = new Map(
   ]),
 )
 
+/** A weekday's short name in the reader's language: the fixture's week starts on Monday 23 November 2026. */
+export function weekdayName(f: Format, day: string): string {
+  const index = WEEKDAYS.indexOf(day as (typeof WEEKDAYS)[number])
+  const name = f.date(new Date(Date.UTC(2026, 10, 23 + index)), 'weekday', { timeZone: 'UTC' })
+  // Chinese names a weekday by one character after 周: the axis column fits that, not two.
+  return f.locale.startsWith('zh') ? name.replace(/^周/, '') : name
+}
+
+/** A queue day's name, such as `Mon 23`, in the reader's language. */
+export function queueDayName(f: Format, at: Date): string {
+  return `${f.date(at, 'weekday', { timeZone: 'UTC' })} ${f.number(at.getUTCDate())}`
+}
+
 /** A cell read against its weekday: the day's average failure rate and the cell's rank in it. */
-export function dayContext(f: Format, cell: DeployCell): { label: string; value: string }[] {
+export function dayContext(
+  f: Format,
+  t: Translate,
+  cell: DeployCell,
+): { label: string; value: string }[] {
   const rates = RATES_BY_DAY.get(cell.day as (typeof WEEKDAYS)[number]) ?? []
   if (cell.rate === null || rates.length < 2) return []
   const mean = rates.reduce((a, b) => a + b) / rates.length
   const rank = rates.filter((r) => r > (cell.rate as number)).length + 1
+  const day = weekdayName(f, cell.day)
   return [
-    { label: `${cell.day} average`, value: f.percent(mean / 100, { digits: 1 }) },
-    { label: 'Rank in day', value: `${rank} of ${rates.length}` },
+    { label: t(msg`${day} average`), value: f.percent(mean / 100, { digits: 1 }) },
+    { label: t(msg`Rank in day`), value: t(msg`${rank} of ${rates.length}`) },
   ]
 }
 
@@ -257,7 +280,7 @@ function uptimeState(i: number, roll: number): UptimeState {
 /** One hour of a week of CI: the jobs waiting at the top of the hour. */
 export type QueueHour = { id: string; day: string; hour: number; at: Date; queued: number }
 /** One day of the queue table: its peak and the hours with more jobs waiting than `BUSY_JOBS`. */
-export type QueueDay = { id: string; peak: number; busy: number }
+export type QueueDay = { id: string; at: Date; peak: number; busy: number }
 
 /** An hour with more jobs waiting than this is busy. */
 export const BUSY_JOBS = 40
@@ -286,6 +309,7 @@ export const QUEUE_DAYS: readonly QueueDay[] = QUEUE_DAY_NAMES.map((day, d) => {
   const hours = QUEUE_HOURS.slice(d * 24, d * 24 + 24)
   return {
     id: day,
+    at: new Date(Date.UTC(2026, 10, 23 + d)),
     peak: Math.max(...hours.map((h) => h.queued)),
     busy: hours.filter((h) => h.queued > BUSY_JOBS).length,
   }

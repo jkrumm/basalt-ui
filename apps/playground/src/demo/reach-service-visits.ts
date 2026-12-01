@@ -4,6 +4,9 @@
  * same window reads the same in every shot; a week other than today's is built the same way.
  */
 
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 export const AS_OF = '2026-11-13'
 
 const DAY_MS = 86_400_000
@@ -19,42 +22,51 @@ export type ServiceState = 'missed' | 'due' | 'awaiting' | 'covered'
 
 export const SERVICES: readonly {
   id: ServiceId
-  label: string
   vendor: string
   cycle: number
 }[] = [
-  { id: 'clean', label: 'Deep clean', vendor: 'Brightline Cleaning', cycle: 14 },
-  { id: 'pest', label: 'Pest control', vendor: 'Fieldguard Pest', cycle: 21 },
-  { id: 'grease', label: 'Grease trap', vendor: 'Clearflow Grease', cycle: 28 },
-  { id: 'hood', label: 'Hood vent', vendor: 'Updraft Hood Co', cycle: 35 },
-  { id: 'cold', label: 'Cold room', vendor: 'Frostline Mechanical', cycle: 21 },
-  { id: 'fire', label: 'Fire system', vendor: 'Emberstop Safety', cycle: 42 },
+  { id: 'clean', vendor: 'Brightline Cleaning', cycle: 14 },
+  { id: 'pest', vendor: 'Fieldguard Pest', cycle: 21 },
+  { id: 'grease', vendor: 'Clearflow Grease', cycle: 28 },
+  { id: 'hood', vendor: 'Updraft Hood Co', cycle: 35 },
+  { id: 'cold', vendor: 'Frostline Mechanical', cycle: 21 },
+  { id: 'fire', vendor: 'Emberstop Safety', cycle: 42 },
 ]
 
-export const SERVICE_LABELS: Readonly<Record<ServiceId, string>> = {
-  clean: 'Deep clean',
-  pest: 'Pest control',
-  grease: 'Grease trap',
-  hood: 'Hood vent',
-  cold: 'Cold room',
-  fire: 'Fire system',
+export const SERVICE_LABELS: Readonly<Record<ServiceId, MessageDescriptor>> = {
+  clean: msg`Deep clean`,
+  pest: msg`Pest control`,
+  grease: msg`Grease trap`,
+  hood: msg`Hood vent`,
+  cold: msg`Cold room`,
+  fire: msg`Fire system`,
 }
 
 /** The short names the coverage line uses, so the miss or the due date fits beside the count. */
-export const SERVICE_SHORT: Readonly<Record<ServiceId, string>> = {
-  clean: 'Clean',
-  pest: 'Pest',
-  grease: 'Grease',
-  hood: 'Hood',
-  cold: 'Cooling',
-  fire: 'Fire',
+export const SERVICE_SHORT: Readonly<Record<ServiceId, MessageDescriptor>> = {
+  clean: msg`Clean`,
+  pest: msg`Pest`,
+  grease: msg`Grease`,
+  hood: msg`Hood`,
+  cold: msg`Cooling`,
+  fire: msg`Fire`,
 }
 
-export const STATUS_LABELS: Readonly<Record<VisitStatus, string>> = {
-  missed: 'Missed',
-  awaiting: 'Awaiting',
-  confirmed: 'Confirmed',
-  done: 'Done',
+/** The service names a sentence takes mid-line, lowercase. */
+export const SERVICE_PHRASE: Readonly<Record<ServiceId, MessageDescriptor>> = {
+  clean: msg`deep clean`,
+  pest: msg`pest control`,
+  grease: msg`grease trap`,
+  hood: msg`hood vent`,
+  cold: msg`cold room`,
+  fire: msg`fire system`,
+}
+
+export const STATUS_LABELS: Readonly<Record<VisitStatus, MessageDescriptor>> = {
+  missed: msg`Missed`,
+  awaiting: msg`Awaiting`,
+  confirmed: msg`Confirmed`,
+  done: msg`Done`,
 }
 
 const KITCHENS = [
@@ -79,7 +91,13 @@ const KITCHENS = [
 ] as const
 
 /** One day column of the window. */
-export type Day = { index: number; iso: string; date: string; weekday: string; month: string }
+export type Day = {
+  index: number
+  iso: string
+  date: string
+  weekday: MessageDescriptor
+  month: MessageDescriptor
+}
 
 /** One planned visit on one day. */
 export type Visit = {
@@ -113,20 +131,20 @@ export type Kitchen = {
   share: number
 }
 
-const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const
+const WEEKDAYS = [msg`Su`, msg`Mo`, msg`Tu`, msg`We`, msg`Th`, msg`Fr`, msg`Sa`] as const
 const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
+  msg`January`,
+  msg`February`,
+  msg`March`,
+  msg`April`,
+  msg`May`,
+  msg`June`,
+  msg`July`,
+  msg`August`,
+  msg`September`,
+  msg`October`,
+  msg`November`,
+  msg`December`,
 ] as const
 
 const dayNumber = (iso: string): number => Math.floor(Date.parse(`${iso}T00:00:00Z`) / DAY_MS)
@@ -150,8 +168,8 @@ export function windowDays(start: string): readonly Day[] {
       index,
       iso: isoOf(first + index),
       date: String(at.getUTCDate()),
-      weekday: WEEKDAYS[at.getUTCDay()] ?? '',
-      month: MONTHS[at.getUTCMonth()] ?? '',
+      weekday: WEEKDAYS[at.getUTCDay()] ?? WEEKDAYS[0],
+      month: MONTHS[at.getUTCMonth()] ?? MONTHS[0],
     }
   })
 }
@@ -256,14 +274,19 @@ export function dueVisits(
     )
 }
 
+/** Turns a message descriptor into the reader's text: the route's `t`. */
+export type Text = (descriptor: MessageDescriptor) => string
+
 /** The coverage's one line: the miss first, then the next service due with no booking, then one awaiting its crew. */
-export function coverageLine(k: Kitchen, date: (iso: string) => string): string {
+export function coverageLine(k: Kitchen, date: (iso: string) => string, t: Text): string {
   const worst = k.services.toSorted(
     (a, b) => STATE_RANK[a.state] - STATE_RANK[b.state] || (a.day ?? '').localeCompare(b.day ?? ''),
   )[0]
-  if (worst === undefined || worst.state === 'covered' || worst.day === null) return 'On track'
-  const label = SERVICE_SHORT[worst.service]
-  if (worst.state === 'missed') return `${label} missed`
-  if (worst.state === 'due') return `${label} due ${date(worst.day)}`
-  return `${label} awaits crew`
+  if (worst === undefined || worst.state === 'covered' || worst.day === null)
+    return t(msg`On track`)
+  const label = t(SERVICE_SHORT[worst.service])
+  if (worst.state === 'missed') return t(msg`${label} missed`)
+  const due = worst.state === 'due' ? date(worst.day) : ''
+  if (worst.state === 'due') return t(msg`${label} due ${due}`)
+  return t(msg`${label} awaits crew`)
 }

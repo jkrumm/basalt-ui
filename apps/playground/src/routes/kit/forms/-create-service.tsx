@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { useQueryClient } from '@tanstack/react-query'
 import { externalHref } from 'basalt-ui'
 import { FormRow, toSubmitErrors } from 'basalt-ui/controls'
@@ -18,6 +21,8 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
 import { useFixture } from '../../../demo/fixture'
+import { label } from '../../../demo/i18n'
+import { URL_PREFIX } from '../../../demo/untranslated'
 import { fixtureKey } from '../../../queries/fixture'
 import { useAppForm } from './-app-form'
 import { LABELS, Link, Plus, TEAMS, TIME_ZONES, later } from './-specimen'
@@ -68,11 +73,19 @@ const SEED: readonly Service[] = [
 // A name the server already holds comes back from the save as a field error.
 const NAME = z
   .string()
-  .min(3, 'Use at least 3 characters.')
-  .regex(/^[a-z][a-z0-9-]*$/, 'Use lowercase letters, digits and dashes, starting with a letter.')
-const REPO = z.url('Enter the repository URL, like https://git.example.com/team/name.')
-const ZONE = z.string('Pick the zone its schedules run in.')
-const REPLICAS = z.number('Enter a number.').int().min(1, 'At least 1.').max(20, 'At most 20.')
+  .min(3, { error: () => i18n._(msg`Use at least 3 characters.`) })
+  .regex(/^[a-z][a-z0-9-]*$/, {
+    error: () => i18n._(msg`Use lowercase letters, digits and dashes, starting with a letter.`),
+  })
+const REPO = z.url({
+  error: () => i18n._(msg`Enter the repository URL, like https://git.example.com/team/name.`),
+})
+const ZONE = z.string({ error: () => i18n._(msg`Pick the zone its schedules run in.`) })
+const REPLICAS = z
+  .number({ error: () => i18n._(msg`Enter a number.`) })
+  .int()
+  .min(1, { error: () => i18n._(msg`At least 1.`) })
+  .max(20, { error: () => i18n._(msg`At most 20.`) })
 
 function CreateServiceForm({
   taken,
@@ -83,10 +96,11 @@ function CreateServiceForm({
   onCreated: (values: Values) => void
   onCancel: () => void
 }): ReactElement {
+  const { t } = useLingui()
   const save = async (values: Values): Promise<void> => {
     await later(500)
     if (taken.has(values.name)) {
-      throw { fieldErrors: { name: `A service named ${values.name} exists. Pick another name.` } }
+      throw { fieldErrors: { name: t`A service named ${values.name} exists. Pick another name.` } }
     }
   }
   const form = useAppForm({
@@ -111,8 +125,8 @@ function CreateServiceForm({
         <form.AppField name="name" validators={{ onDynamic: NAME }}>
           {(f) => (
             <f.FormField
-              label="Name"
-              description="Lowercase, as it appears in URLs. Try checkout to see a server error."
+              label={t`Name`}
+              description={t`Lowercase, as it appears in URLs. Try checkout to see a server error.`}
               required
             >
               {(bind) => <Input {...bind} autoComplete="off" spellCheck={false} />}
@@ -122,25 +136,25 @@ function CreateServiceForm({
         <FormRow>
           <form.AppField name="team">
             {(f) => (
-              <f.FormField label="Team">
-                {(bind) => <Select {...bind} aria-label="Team" options={TEAMS} />}
+              <f.FormField label={t`Team`}>
+                {(bind) => <Select {...bind} aria-label={t`Team`} options={TEAMS} />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="replicas" validators={{ onDynamic: REPLICAS }}>
-            {(f) => <f.Count label="Replicas" required min={1} max={20} />}
+            {(f) => <f.Count label={t`Replicas`} required min={1} max={20} />}
           </form.AppField>
         </FormRow>
         <form.AppField name="repo" validators={{ onDynamic: REPO }}>
           {(f) => (
-            <f.FormField label="Repository" required>
+            <f.FormField label={t`Repository`} required>
               {(bind) => (
                 <Input
                   {...bind}
                   type="url"
                   inputMode="url"
                   autoComplete="url"
-                  placeholder="https://"
+                  placeholder={URL_PREFIX}
                   start={Link}
                 />
               )}
@@ -149,11 +163,11 @@ function CreateServiceForm({
         </form.AppField>
         <form.AppField name="zone" validators={{ onDynamic: ZONE }}>
           {(f) => (
-            <f.FormField label="Time zone" description="Where its schedules run." required>
+            <f.FormField label={t`Time zone`} description={t`Where its schedules run.`} required>
               {(bind) => (
                 <Combobox {...bind} items={TIME_ZONES}>
-                  <ComboboxInput aria-label="Time zone" placeholder="Search zones" />
-                  <ComboboxContent empty="No zone matches.">
+                  <ComboboxInput aria-label={t`Time zone`} placeholder={t`Search zones`} />
+                  <ComboboxContent empty={t`No zone matches.`}>
                     {(zone: string) => (
                       <ComboboxItem key={zone} value={zone}>
                         {zone}
@@ -167,7 +181,7 @@ function CreateServiceForm({
         </form.AppField>
         <form.AppField name="labels">
           {(f) => (
-            <f.FormField label="Labels" description="Pick one or type a new one.">
+            <f.FormField label={t`Labels`} description={t`Pick one or type a new one.`}>
               {(bind) => (
                 <Combobox
                   {...bind}
@@ -175,8 +189,8 @@ function CreateServiceForm({
                   items={LABELS}
                   onCreate={(text) => text.trim().toLowerCase()}
                 >
-                  <ComboboxChips aria-label="Labels" placeholder="Add a label" />
-                  <ComboboxContent empty="No label matches.">
+                  <ComboboxChips aria-label={t`Labels`} placeholder={t`Add a label`} />
+                  <ComboboxContent empty={t`No label matches.`}>
                     {(label: string) => (
                       <ComboboxItem key={label} value={label}>
                         {label}
@@ -190,8 +204,8 @@ function CreateServiceForm({
         </form.AppField>
         <form.Footer
           actions={[
-            { label: 'Cancel', onClick: onCancel },
-            { label: 'Create service', primary: true },
+            { label: t`Cancel`, onClick: onCancel },
+            { label: t`Create service`, primary: true },
           ]}
         />
       </form.Form>
@@ -205,31 +219,32 @@ const c = col<Service>()
 const columns = [
   // The repository is a URL the form took at runtime: branded as one that leaves the app.
   c.entity('name', {
-    header: 'Service',
+    header: label(msg`Service`),
     sub: (s) => s.repo,
     subMono: true,
     href: (s) => externalHref(s.repo),
   }),
   c.status('team', {
-    header: 'Team',
+    header: label(msg`Team`),
     priority: 1,
     card: 'meta',
     options: TEAMS.map((t): string => t.value),
     labels: TEAM_LABEL,
   }),
-  c.text('zone', { header: 'Time zone', priority: 2 }),
-  c.number('replicas', { header: 'Replicas' }),
+  c.text('zone', { header: label(msg`Time zone`), priority: 2 }),
+  c.number('replicas', { header: label(msg`Replicas`) }),
 ]
 
 /** A record created in a dialog: the table of services and the New service dialog over it. */
 export function CreateService(): ReactElement {
+  const { t } = useLingui()
   // The services list is the endpoint's answer; a created service is written into the same query.
   const services = useFixture(SERVICES_KEY, SEED)
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const table = useDataTable({
     id: 'kit-forms-services',
-    label: 'Services',
+    label: t`Services`,
     columns,
     data: services.data,
     phase: services,
@@ -238,18 +253,18 @@ export function CreateService(): ReactElement {
   })
   return (
     <Section
-      title="Create a record in a dialog"
-      summary="TanStack Form binds every field through FormField; the save maps its errors with toSubmitErrors."
+      title={t`Create a record in a dialog`}
+      summary={t`TanStack Form binds every field through FormField; the save maps its errors with toSubmitErrors.`}
     >
       <div className="flex flex-col gap-4">
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger render={<Button variant="primary" className="self-start" />}>
             <Plus />
-            New service
+            {t`New service`}
           </DialogTrigger>
           <DialogContent
-            title="New service"
-            description="It starts with one deploy of the default branch."
+            title={t`New service`}
+            description={t`It starts with one deploy of the default branch.`}
             size="lg"
           >
             <CreateServiceForm

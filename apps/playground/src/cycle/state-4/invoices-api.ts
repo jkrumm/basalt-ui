@@ -7,6 +7,11 @@
  * field error, and a network failure while the browser is offline. A document load reseeds it.
  */
 
+import { i18n } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import type { LazyLabel } from 'basalt-ui'
+import { label } from '../../demo/i18n'
+
 export type InvoiceStatus = 'draft' | 'sent' | 'paid' | 'void'
 
 export type Invoice = {
@@ -48,11 +53,11 @@ class ApiError extends Error {
 }
 
 export const STATUSES: readonly InvoiceStatus[] = ['draft', 'sent', 'paid', 'void']
-export const STATUS_LABELS: Record<InvoiceStatus, string> = {
-  draft: 'Draft',
-  sent: 'Sent',
-  paid: 'Paid',
-  void: 'Void',
+export const STATUS_LABELS: Record<InvoiceStatus, LazyLabel> = {
+  draft: label(msg`Draft`),
+  sent: label(msg`Sent`),
+  paid: label(msg`Paid`),
+  void: label(msg`Void`),
 }
 
 const CUSTOMERS = [
@@ -145,7 +150,7 @@ export const invoicesApi = {
     await wait(150)
     network()
     const found = invoices.find((inv) => inv.id === id)
-    if (found === undefined) throw new ApiError(`No invoice ${id}.`)
+    if (found === undefined) throw new ApiError(i18n._(msg`No invoice ${id}.`))
     return found
   },
   async save(id: string, values: InvoiceValues): Promise<Invoice> {
@@ -154,8 +159,8 @@ export const invoicesApi = {
     network()
     // A server rule the client schema does not know: a paid invoice names its payment reference.
     if (values.status === 'paid' && values.reference.trim() === '') {
-      throw new ApiError('Nothing was saved.', {
-        reference: 'A paid invoice needs its payment reference.',
+      throw new ApiError(i18n._(msg`Nothing was saved.`), {
+        reference: i18n._(msg`A paid invoice needs its payment reference.`),
       })
     }
     invoices = invoices.map((inv) => (inv.id === id ? { ...inv, ...values } : inv))

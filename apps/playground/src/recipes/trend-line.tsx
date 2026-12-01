@@ -69,18 +69,23 @@ export function LeadsTrend(props: { months: readonly LeadMonth[]; colors: Colors
   const slope =
     trend === null
       ? null
-      : { label: 'Linear trend', value: `+${Math.round(trend.perMonth)} a month` }
+      : // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+        { label: 'Linear trend', value: `+${Math.round(trend.perMonth)} a month` }
   return (
     <ChartCard
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Inbound leads"
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       subtitle="per month, against last year"
       figure={{
         value: total,
+        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
         delta: { value: `+${growth}%`, polarity: 'up-good', label: 'vs 2025' },
       }}
       footer={[slope]}
       chart={(box) => (
         <CartesianChart
+          // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
           label="Inbound leads per month, 2026 against 2025, with the linear trend"
           data={months}
           x={{ value: (m) => m.at }}

@@ -1,0 +1,1561 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh-Hans\n"
+
+#: src/routes/kit/projects.tsx
+msgid "Open Issues now, on one scale for every project: running in blue, paused in amber, ready in grey."
+msgstr "所有项目的未关闭工单统一使用同一刻度：运行中为蓝色，已暂停为琥珀色，就绪为灰色。"
+
+#: src/routes/kit/frames.tsx
+msgid "Volume"
+msgstr "用量"
+
+#: src/routes/kit/tree.tsx
+msgid "Tree"
+msgstr "树"
+
+#: src/routes/kit/avatars.tsx
+msgid "Person, image"
+msgstr "人物，图片"
+
+#: src/routes/kit/overlays.tsx
+msgid "Release notes"
+msgstr "发布说明"
+
+#: src/routes/kit/frames.tsx
+msgid "1 paging"
+msgstr "1 页翻页"
+
+#: src/routes/kit/overlays.tsx
+msgid "The search field sits at the top of the sheet."
+msgstr "搜索框位于面板顶部。"
+
+#: src/routes/kit/projects.tsx
+msgid "Projects"
+msgstr "项目"
+
+#: src/routes/kit/frames.tsx
+msgid "30 campaigns"
+msgstr "30个推广活动"
+
+#: src/routes/kit/frames.tsx
+msgid "Updated"
+msgstr "更新时间"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Nav"
+msgstr "导航"
+
+#: src/routes/kit/frames.tsx
+msgid "6 marketplaces"
+msgstr "6个市场"
+
+#: src/routes/kit/frames.tsx
+msgid "Spend this cycle"
+msgstr "本周期支出"
+
+#: src/routes/kit/tree.tsx
+msgid "{changed} changed files in the working tree"
+msgstr "工作区中有 {changed} 个文件已修改"
+
+#: src/routes/kit/prospects.tsx
+msgid "Site visits"
+msgstr "站点访问"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Views"
+msgstr "视图"
+
+#: src/routes/kit/overlays.tsx
+msgid "Dock"
+msgstr "停靠栏"
+
+#: src/routes/kit/projects.tsx
+msgid "Median time from filed to a lead started over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare."
+msgstr "过去 7 天内从提交到负责人开始处理的中位时长。箭头与之前 7 天比较；没有箭头即无可比较的数据。"
+
+#: src/routes/kit/tree.tsx
+msgid "Changed below"
+msgstr "以下有变更"
+
+#: src/routes/kit/aside.tsx
+msgid "Reject"
+msgstr "拒绝"
+
+#: src/routes/kit/frames.tsx
+msgid "Paging"
+msgstr "翻页"
+
+#: src/routes/kit/cells.tsx
+msgid "Export CSV"
+msgstr "导出 CSV"
+
+#: src/routes/kit/overlays.tsx
+msgid "Opens a nested sheet; both close in order."
+msgstr "打开嵌套面板；两者按顺序关闭。"
+
+#: src/routes/kit/prospects.tsx
+msgid "{shown} in view"
+msgstr "当前显示 {shown} 个"
+
+#: src/routes/kit/overlays.tsx
+msgid "Rename"
+msgstr "重命名"
+
+#: src/routes/kit/overlays.tsx
+msgid "Discard changes"
+msgstr "放弃更改"
+
+#: src/routes/kit/overlays.tsx
+msgid "Stage"
+msgstr "阶段"
+
+#: src/routes/kit/frames.tsx
+msgid "Target 4.3x"
+msgstr "目标 4.3x"
+
+#: src/routes/kit/frames.tsx
+msgid "Budget $2,000"
+msgstr "预算 $2,000"
+
+#: src/routes/kit/controls.tsx
+msgid "Table"
+msgstr "表格"
+
+#: src/routes/kit/frames.tsx
+msgid "Largest"
+msgstr "最大"
+
+#: src/routes/kit/prospects.tsx
+msgid "Orange"
+msgstr "橙色"
+
+#: src/routes/kit/overlays.tsx
+msgid "Review"
+msgstr "审阅"
+
+#: src/routes/kit/frames.tsx
+msgid "Any status"
+msgstr "任意状态"
+
+#: src/routes/kit/prospects.tsx
+msgid "Any industry"
+msgstr "任意行业"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Which events reach you, and how often."
+msgstr "您会收到哪些事件通知，以及通知频率。"
+
+#: src/routes/kit/avatars.tsx
+msgid "Tints, from the name"
+msgstr "根据名称着色"
+
+#: src/routes/kit/frames.tsx
+msgid "Trend, 14 days"
+msgstr "14 天趋势"
+
+#: src/routes/kit/frames.tsx
+msgid "Range"
+msgstr "范围"
+
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "At risk"
+msgstr "有风险"
+
+#: src/routes/kit/frames.tsx
+msgid "Usage report"
+msgstr "用量报告"
+
+#: src/routes/kit/peek.tsx
+msgid "A plain click on a name opens the photo beside the list"
+msgstr "单击名称会在列表旁打开照片"
+
+#: src/routes/kit/overlays.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Name"
+msgstr "名称"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Each invoice goes to the billing contact."
+msgstr "每份账单都发送给账单联系人。"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Calendars and weekly totals begin on Monday."
+msgstr "日历和每周合计从周一开始。"
+
+#: src/routes/kit/frames.tsx
+msgid "2 near limit"
+msgstr "2个接近上限"
+
+#: src/routes/kit/prospects.tsx
+msgid "Company"
+msgstr "公司"
+
+#: src/routes/kit/overlays.tsx
+msgid "Actions"
+msgstr "操作"
+
+#: src/routes/kit/frames.tsx
+msgid "8,888 items"
+msgstr "8,888项"
+
+#: src/routes/kit/avatars.tsx
+msgid "Customer"
+msgstr "客户"
+
+#: src/routes/kit/overlays.tsx
+msgid "Pick an owner"
+msgstr "选择负责人"
+
+#: src/routes/kit/cells.tsx
+msgid "Revenue"
+msgstr "收入"
+
+#: src/routes/kit/prospects.tsx
+msgid "SaaS"
+msgstr "SaaS"
+
+#: src/routes/kit/frames.tsx
+msgid "{name}, conversions per day"
+msgstr "{name}，每日转化数"
+
+#: src/routes/kit/prospects.tsx
+msgid "{shown} of {total} companies"
+msgstr "共 {total} 家公司，显示 {shown} 家"
+
+#: src/routes/kit/projects.tsx
+msgid "Compact"
+msgstr "紧凑"
+
+#: src/routes/kit/frames.tsx
+msgid "own objective"
+msgstr "自有目标"
+
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/prospects.tsx
+msgid "Search"
+msgstr "搜索"
+
+#: src/routes/kit/frames.tsx
+msgid "Edit thresholds"
+msgstr "编辑阈值"
+
+#: src/routes/kit/peek.tsx
+msgid "views in the last 14 days"
+msgstr "近 14 天的浏览量"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Accounts by region"
+msgstr "按地区划分的账户"
+
+#: src/routes/kit/account.tsx
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Account"
+msgstr "账户"
+
+#: src/routes/kit/prospects.tsx
+msgid "Medium"
+msgstr "中"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Low stock"
+msgstr "库存不足"
+
+#: src/routes/kit/overlays.tsx
+msgid "Shipped"
+msgstr "已发布"
+
+#: src/routes/kit/projects.tsx
+msgid "Median time from filed to closed over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare."
+msgstr "过去 7 天内从提交到关闭的中位时长。箭头与之前 7 天比较；没有箭头即无可比较的数据。"
+
+#: src/routes/kit/prospects.tsx
+msgid "{people} people"
+msgstr "{people} 人"
+
+#: src/routes/kit/overlays.tsx
+msgid "Open the dock"
+msgstr "打开停靠栏"
+
+#: src/routes/kit/peek.tsx
+msgid "From a list"
+msgstr "从列表打开"
+
+#: src/routes/kit/frames.tsx
+msgid "SLO"
+msgstr "SLO"
+
+#: src/routes/kit/frames.tsx
+msgid "Avg spread"
+msgstr "平均价差"
+
+#: src/routes/kit/overlays.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Archive"
+msgstr "归档"
+
+#: src/routes/kit/projects.tsx
+msgid "Comfortable"
+msgstr "舒适"
+
+#: src/routes/kit/frames.tsx
+msgid "Avg 2.677 ETH"
+msgstr "平均 2.677 ETH"
+
+#: src/routes/kit/overlays.tsx
+msgid "DatePicker"
+msgstr "DatePicker"
+
+#: src/routes/kit/prospects.tsx
+msgid "7D"
+msgstr "7天"
+
+#: src/routes/kit/frames.tsx
+msgid "Impressions"
+msgstr "展示量"
+
+#: src/routes/kit/frames.tsx
+msgid "64% used"
+msgstr "已用 64%"
+
+#: src/routes/kit/projects.tsx
+msgid "Search projects"
+msgstr "搜索项目"
+
+#: src/routes/kit/avatars.tsx
+msgid "No face"
+msgstr "无人脸"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Invoices by email"
+msgstr "通过邮件接收账单"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Accounts"
+msgstr "账户"
+
+#: src/routes/kit/projects.tsx
+msgid "the 7 days before"
+msgstr "之前 7 天"
+
+#: src/routes/kit/overlays.tsx
+msgid "Edit record"
+msgstr "编辑记录"
+
+#: src/routes/kit/frames.tsx
+msgid "Mute an SLO"
+msgstr "静音 SLO"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/overlays.tsx
+msgid "Discard"
+msgstr "放弃"
+
+#: src/routes/kit/overlays.tsx
+msgid "Open the palette"
+msgstr "打开命令面板"
+
+#: src/routes/kit/tree.tsx
+msgid "Untracked"
+msgstr "未跟踪"
+
+#: src/routes/kit/avatars.tsx
+msgid "Teams"
+msgstr "团队"
+
+#: src/routes/kit/controls.tsx
+msgid "Cards"
+msgstr "卡片"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Changes apply from the next billing period."
+msgstr "变更从下一个计费周期起生效。"
+
+#: src/routes/kit/projects.tsx
+msgid "Now"
+msgstr "当前"
+
+#: src/routes/kit/prospects.tsx
+msgid "Size"
+msgstr "尺寸"
+
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/projects.tsx
+msgid "Ready"
+msgstr "就绪"
+
+#: src/routes/kit/overlays.tsx
+msgid "Delete"
+msgstr "删除"
+
+#: src/routes/kit/overlays.tsx
+msgid "Filters"
+msgstr "筛选"
+
+#: src/routes/kit/frames.tsx
+msgid "Budget left per SLO, lowest first"
+msgstr "各 SLO 剩余预算，从低到高"
+
+#: src/routes/kit/cells.tsx
+msgid "{rate} of clicks"
+msgstr "点击的 {rate}"
+
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/frames.tsx
+msgid "Campaign"
+msgstr "推广活动"
+
+#: src/routes/kit/frames.tsx
+msgid "Blended CPA"
+msgstr "综合 CPA"
+
+#: src/routes/kit/frames.tsx
+msgid "SLOs"
+msgstr "SLO"
+
+#: src/routes/kit/frames.tsx
+msgid "Live"
+msgstr "实时"
+
+#: src/routes/kit/prospects.tsx
+msgid "Intent"
+msgstr "意向"
+
+#: src/routes/kit/aside.tsx
+msgid "Aside width"
+msgstr "侧栏宽度"
+
+#: src/routes/kit/frames.tsx
+msgid "CPA change"
+msgstr "CPA 变化"
+
+#: src/routes/kit/cells.tsx
+msgctxt "marketing channel"
+msgid "Search"
+msgstr "搜索"
+
+#: src/routes/kit/projects.tsx
+msgid "Project"
+msgstr "项目"
+
+#: src/routes/kit/frames.tsx
+msgid "{name}, ETH"
+msgstr "{name}，ETH"
+
+#: src/routes/kit/frames.tsx
+msgid "New SLO"
+msgstr "新建 SLO"
+
+#: src/routes/kit/frames.tsx
+msgid "Budget left per SLO"
+msgstr "各 SLO 剩余预算"
+
+#: src/routes/kit/overlays.tsx
+msgid "Edit in a sheet"
+msgstr "在面板中编辑"
+
+#: src/routes/kit/prospects.tsx
+msgid "Unassigned"
+msgstr "未分配"
+
+#: src/routes/kit/top-layout.tsx
+msgid "None"
+msgstr "无"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Weeks start on Monday"
+msgstr "每周从周一开始"
+
+#: src/routes/kit/frames.tsx
+msgid "Below target"
+msgstr "低于目标"
+
+#: src/routes/kit/peek.tsx
+msgid "A row opens its record; previous and next step through the rows"
+msgstr "点击行可打开其记录；上一条和下一条可逐行切换"
+
+#: src/routes/kit/overlays.tsx
+msgid "Duplicate"
+msgstr "复制"
+
+#: src/routes/kit/projects.tsx
+msgid "Flat"
+msgstr "平铺"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Needs attention"
+msgstr "需要关注"
+
+#: src/routes/kit/avatars.tsx
+msgid "Avatars"
+msgstr "头像"
+
+#: src/routes/kit/projects.tsx
+msgid "oldest finding raised"
+msgstr "最早发现的问题已提出"
+
+#: src/routes/kit/overlays.tsx
+msgid "Note {n}"
+msgstr "备注 {n}"
+
+#: src/routes/kit/frames.tsx
+msgid "New campaign"
+msgstr "新建推广活动"
+
+#: src/routes/kit/account.index.tsx
+msgid "Pick a section to see its settings."
+msgstr "选择一个部分以查看其设置。"
+
+#: src/routes/kit/frames.tsx
+msgid "Quotas"
+msgstr "配额"
+
+#: src/routes/kit/frames.tsx
+msgid "All teams"
+msgstr "所有团队"
+
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/frames.tsx
+msgid "Spend"
+msgstr "支出"
+
+#: src/routes/kit/frames.tsx
+msgid "5 exhausted"
+msgstr "5个已用尽"
+
+#: src/routes/kit/overlays.tsx
+msgid "Panels"
+msgstr "面板"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/projects.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Plan"
+msgstr "套餐"
+
+#: src/routes/kit/prospects.tsx
+msgid "Report"
+msgstr "报告"
+
+#: src/routes/kit/overlays.tsx
+msgid "Inbox"
+msgstr "收件箱"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Seats"
+msgstr "席位"
+
+#: src/routes/kit/frames.tsx
+msgid "Raise a limit"
+msgstr "提高上限"
+
+#: src/routes/kit/frames.tsx
+msgid "Export"
+msgstr "导出"
+
+#: src/routes/kit/frames.tsx
+msgid "vs last cycle"
+msgstr "对比上一周期"
+
+#: src/routes/kit/projects.tsx
+msgid "Hygiene"
+msgstr "健康度"
+
+#: src/routes/kit/overlays.tsx
+msgid "Combobox"
+msgstr "Combobox"
+
+#: src/routes/kit/overlays.tsx
+msgid "The edits are lost."
+msgstr "编辑内容将丢失。"
+
+#: src/routes/kit/prospects.tsx
+msgid "Day"
+msgstr "日"
+
+#: src/routes/kit/cells.tsx
+msgid "Channel"
+msgstr "渠道"
+
+#: src/routes/kit/frames.tsx
+msgid "Limited"
+msgstr "有限"
+
+#: src/routes/kit/projects.tsx
+msgid "Rows"
+msgstr "行数"
+
+#: src/routes/kit/overlays.tsx
+msgid "Dialog, form"
+msgstr "对话框，表单"
+
+#: src/routes/kit/cells.tsx
+msgid "Expansion"
+msgstr "扩展"
+
+#: src/routes/kit/tree.tsx
+msgid "Added"
+msgstr "已添加"
+
+#: src/routes/kit/frames.tsx
+msgid "1 day left"
+msgstr "剩 1 天"
+
+#: src/routes/kit/overlays.tsx
+msgid "A sheet with two rests, half and full. D toggles it."
+msgstr "面板有两个停靠位置：半屏和全屏。按 D 切换。"
+
+#: src/routes/kit/overlays.tsx
+msgid "The field on the page opens the sheet; the keyboard rises with its search field."
+msgstr "页面上的字段会打开面板；键盘会随搜索框一同弹出。"
+
+#: src/routes/kit/prospects.tsx
+msgid "on the last day"
+msgstr "在最后一天"
+
+#: src/routes/kit/aside.tsx
+msgid "480 px"
+msgstr "480 px"
+
+#: src/routes/kit/frames.tsx
+msgid "Top bid"
+msgstr "最高出价"
+
+#: src/routes/kit/tree.tsx
+msgid "Path"
+msgstr "路径"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/account.tsx
+msgid "Notifications"
+msgstr "通知"
+
+#: src/routes/kit/avatars.tsx
+msgid "Person, initials"
+msgstr "人物，首字母"
+
+#: src/routes/kit/avatars.tsx
+msgid "Lead"
+msgstr "负责人"
+
+#: src/routes/kit/projects.tsx
+msgid "Queue wait"
+msgstr "排队等待"
+
+#: src/routes/kit/frames.tsx
+msgid "Evaluated"
+msgstr "已评估"
+
+#: src/routes/kit/tree.tsx
+msgid "Repository"
+msgstr "代码仓库"
+
+#: src/routes/kit/overlays.tsx
+msgid "Build"
+msgstr "构建"
+
+#: src/routes/kit/frames.tsx
+msgid "Headroom"
+msgstr "余量"
+
+#: src/routes/kit/avatars.tsx
+msgid "A face, a title, a muted line and trailing tags; inline text or a heading, optionally a link."
+msgstr "头像、标题、弱化的副行和尾随标签；可为行内文本或标题，可选附带链接。"
+
+#: src/routes/kit/frames.tsx
+msgid "Budget index"
+msgstr "预算指数"
+
+#: src/routes/kit/frames.tsx
+msgid "Floor price"
+msgstr "底价"
+
+#: src/routes/kit/overlays.tsx
+msgid "Select inside a Sheet"
+msgstr "面板内的选择"
+
+#: src/routes/kit/tree.tsx
+msgid "File"
+msgstr "文件"
+
+#: src/routes/kit/frames.tsx
+msgid "At 80% or more"
+msgstr "达到 80% 或以上"
+
+#: src/routes/kit/prospects.tsx
+msgid "{total, plural, one {# company} other {# companies}}"
+msgstr "{total, plural, other {# 家公司}}"
+
+#: src/routes/kit/prospects.tsx
+msgid "Site visits per day"
+msgstr "每日站点访问"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "How the inventory reads your dates and times."
+msgstr "库存如何解读您的日期和时间。"
+
+#: src/routes/kit/overlays.tsx
+msgid "Popover, tall"
+msgstr "弹出层，高"
+
+#: src/routes/kit/avatars.tsx
+msgid "Object, icon"
+msgstr "对象，图标"
+
+#: src/routes/kit/overlays.tsx
+msgid "An action sheet: the destructive row last."
+msgstr "操作面板：危险操作放在最后一行。"
+
+#: src/routes/kit/frames.tsx
+msgid "76% of $846K budget"
+msgstr "$846K 预算的 76%"
+
+#: src/routes/kit/frames.tsx
+msgid "Nothing in this range yet."
+msgstr "此时段尚无内容。"
+
+#: src/routes/kit/avatars.tsx
+msgid "Assignees"
+msgstr "负责人"
+
+#: src/routes/kit/projects.tsx
+msgid "Red: an incident is open. Amber: a regression in the last 7 days. Lit: shipped, its watch is on."
+msgstr "红色：有未解决的事件。琥珀色：过去 7 天内出现回归。亮起：已发布，其监控已开启。"
+
+#: src/routes/kit/prospects.tsx
+msgid "30D"
+msgstr "30天"
+
+#: src/routes/kit/frames.tsx
+msgid "1 to 8 of 30 campaigns"
+msgstr "第 1 到 8 项，共 30 个推广活动"
+
+#: src/routes/kit/overlays.tsx
+msgid "The record rests at half height on a phone and drags to full."
+msgstr "在手机上，记录默认停在半屏，可拖至全屏。"
+
+#: src/routes/kit/prospects.tsx
+msgid "Color"
+msgstr "颜色"
+
+#: src/routes/kit/overlays.tsx
+msgid "Taller than the viewport leaves it: lifts into a sheet."
+msgstr "高度超出视口时会转为面板。"
+
+#: src/routes/kit/frames.tsx
+msgid "Floor price and top bid, 90 days"
+msgstr "底价与最高出价，近 90 天"
+
+#: src/routes/kit/frames.tsx
+msgid "Phase"
+msgstr "阶段"
+
+#: src/routes/kit/chain.tsx
+msgid "Dependency chain"
+msgstr "依赖链"
+
+#: src/routes/kit/cells.tsx
+msgid "Social"
+msgstr "社交"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Tree and record"
+msgstr "树与记录"
+
+#: src/routes/kit/frames.tsx
+msgid "Team"
+msgstr "团队"
+
+#: src/routes/kit/overlays.tsx
+msgid "Backlog"
+msgstr "待办"
+
+#: src/routes/kit/tree.tsx
+msgid "Folder"
+msgstr "文件夹"
+
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/frames.tsx
+msgid "Conversions"
+msgstr "转化"
+
+#: src/routes/kit/tree.tsx
+msgid "Kind"
+msgstr "类型"
+
+#: src/routes/kit/peek.tsx
+msgid "Selecting a bar opens the same panel"
+msgstr "选中柱状图会打开同一面板"
+
+#: src/routes/kit/overlays.tsx
+msgid "Popover, short"
+msgstr "弹出层，短"
+
+#: src/routes/kit/frames.tsx
+msgid "Frames"
+msgstr "框架"
+
+#: src/routes/kit/peek.tsx
+msgid "Views in the last 14 days of the twelve most viewed photos"
+msgstr "十二张浏览量最高的照片近 14 天的浏览量"
+
+#: src/routes/kit/overlays.tsx
+msgid "Search people"
+msgstr "搜索人员"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Applies to every date on every page."
+msgstr "适用于每个页面的所有日期。"
+
+#: src/routes/kit/projects.tsx
+msgid "Leads"
+msgstr "负责人"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Accounts due for renewal or at risk, with who owns the call"
+msgstr "即将续约或有风险的账户，以及负责跟进的人"
+
+#: src/routes/kit/cells.tsx
+msgid "Own cells"
+msgstr "自有单元格"
+
+#: src/routes/kit/frames.tsx
+msgid "Alert 2.30 ETH"
+msgstr "预警 2.30 ETH"
+
+#: src/routes/kit/overlays.tsx
+#: src/routes/kit/prospects.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Owner"
+msgstr "负责人"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Header link row"
+msgstr "页眉链接行"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Photos"
+msgstr "照片"
+
+#: src/routes/kit/aside.tsx
+msgid "640 px"
+msgstr "640 px"
+
+#: src/routes/kit/overlays.tsx
+msgid "Four options, the check on the chosen one."
+msgstr "四个选项，所选项显示对勾。"
+
+#: src/routes/kit/overlays.tsx
+msgid "Move to"
+msgstr "移至"
+
+#: src/routes/kit/controls.tsx
+msgid "Page controls"
+msgstr "页面控件"
+
+#: src/routes/kit/tree.tsx
+msgid "Package"
+msgstr "包"
+
+#: src/routes/kit/frames.tsx
+msgid "New buyers"
+msgstr "新买家"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "One summary each Monday morning."
+msgstr "每周一上午发送一份摘要。"
+
+#: src/routes/kit/frames.tsx
+msgid "Sales"
+msgstr "销售"
+
+#: src/routes/kit/frames.tsx
+msgid "Date"
+msgstr "日期"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Time zone"
+msgstr "时区"
+
+#: src/routes/kit/frames.tsx
+msgid "Empty"
+msgstr "空"
+
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/prospects.tsx
+msgid "All"
+msgstr "全部"
+
+#: src/routes/kit/projects.tsx
+msgid "Last ship"
+msgstr "最近发布"
+
+#: src/routes/kit/overlays.tsx
+msgid "Fits next to its trigger: stays a popover."
+msgstr "能放在触发器旁边时保持为弹出层。"
+
+#: src/routes/kit/frames.tsx
+msgid "2.61% spread"
+msgstr "价差 2.61%"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Top layout"
+msgstr "顶部布局"
+
+#: src/routes/kit/frames.tsx
+msgid "Resets Dec 1"
+msgstr "12 月 1 日重置"
+
+#: src/routes/kit/controls.tsx
+msgid "Any day"
+msgstr "任意日期"
+
+#: src/routes/kit/frames.tsx
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, other {# 天}}"
+
+#: src/routes/kit/prospects.tsx
+msgid "Low"
+msgstr "低"
+
+#: src/routes/kit/frames.tsx
+msgid "Lowest ask"
+msgstr "最低要价"
+
+#: src/routes/kit/controls.tsx
+msgid "All collections"
+msgstr "所有合集"
+
+#: src/routes/kit/cells.tsx
+msgid "Email"
+msgstr "邮箱"
+
+#: src/routes/kit/overlays.tsx
+msgid "Assignee"
+msgstr "负责人"
+
+#: src/routes/kit/frames.tsx
+msgid "of 10,000 min"
+msgstr "/ 10,000 分钟"
+
+#: src/routes/kit/frames.tsx
+msgid "of 500 GB"
+msgstr "/ 500 GB"
+
+#: src/routes/kit/frames.tsx
+msgid "Edit alert"
+msgstr "编辑预警"
+
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/frames.tsx
+msgid "Campaigns"
+msgstr "推广活动"
+
+#: src/routes/kit/prospects.tsx
+msgid "Mine"
+msgstr "我的"
+
+#: src/routes/kit/frames.tsx
+msgid "Sep 6 to Oct 5"
+msgstr "9 月 6 日至 10 月 5 日"
+
+#: src/routes/kit/projects.tsx
+msgid "Project name"
+msgstr "项目名称"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Start edge"
+msgstr "起始边"
+
+#: src/routes/kit/avatars.tsx
+msgid "Size {size}"
+msgstr "尺寸 {size}"
+
+#: src/routes/kit/top-layout.tsx
+msgid "The frame"
+msgstr "框架"
+
+#: src/routes/kit/projects.tsx
+msgid "Space"
+msgstr "空间"
+
+#: src/routes/kit/frames.tsx
+msgid "-0.082 ETH past 90 days"
+msgstr "近 90 天 -0.082 ETH"
+
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Collection"
+msgstr "合集"
+
+#: src/routes/kit/prospects.tsx
+msgid "Logistics"
+msgstr "物流"
+
+#: src/routes/kit/overlays.tsx
+msgid "The calendar in a sheet with Done."
+msgstr "面板中的日历，带“完成”按钮。"
+
+#: src/routes/kit/projects.tsx
+msgid "Plan rows done, of all the rows in the project's plan."
+msgstr "已完成的计划行数（占项目计划全部行数）。"
+
+#: src/routes/kit/frames.tsx
+msgid "Campaign performance"
+msgstr "推广活动表现"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+#: src/routes/kit/photos.$id.tsx
+msgid "Photo"
+msgstr "照片"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "The plan the workspace is on and where invoices go."
+msgstr "工作区所用的套餐以及账单发送位置。"
+
+#: src/routes/kit/projects.tsx
+msgid "{name}: shipped per 6 hours, last 7 days"
+msgstr "{name}：过去 7 天每 6 小时发布数"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Section column"
+msgstr "分区列"
+
+#: src/routes/kit/frames.tsx
+msgid "Showing {shown} of {total} SLOs"
+msgstr "显示 {total} 个 SLO 中的 {shown} 个"
+
+#: src/routes/kit/projects.tsx
+msgid "Cycle"
+msgstr "周期"
+
+#: src/routes/kit/frames.tsx
+msgid "Alert line"
+msgstr "预警线"
+
+#: src/routes/kit/projects.tsx
+msgid "Leads running in the project, of the seats the host admits now."
+msgstr "项目中运行的负责人数，占主机当前允许的席位数。"
+
+#: src/routes/kit/frames.tsx
+msgid "Quota alerts"
+msgstr "配额预警"
+
+#: src/routes/kit/overlays.tsx
+msgid "Pickers"
+msgstr "选择器"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/account.tsx
+msgid "Billing"
+msgstr "账单"
+
+#: src/routes/kit/frames.tsx
+msgid "Quiet"
+msgstr "安静"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Business, 50 seats"
+msgstr "商务版，50 个席位"
+
+#: src/routes/kit/frames.tsx
+msgid "sorted by spend"
+msgstr "按支出排序"
+
+#: src/routes/kit/overlays.tsx
+msgid "Select"
+msgstr "选择"
+
+#: src/routes/kit/frames.tsx
+msgid "6 quotas"
+msgstr "6 项配额"
+
+#: src/routes/kit/frames.tsx
+msgid "{name}: {budget}% budget left"
+msgstr "{name}：剩余 {budget}% 预算"
+
+#: src/routes/kit/projects.tsx
+msgid "Running"
+msgstr "运行中"
+
+#: src/routes/kit/frames.tsx
+msgid "of 2 TB"
+msgstr "/ 2 TB"
+
+#: src/routes/kit/aside.tsx
+msgid "360 px"
+msgstr "360 px"
+
+#: src/routes/kit/prospects.tsx
+msgid "Retail"
+msgstr "零售"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Taken"
+msgstr "已占用"
+
+#: src/routes/kit/frames.tsx
+msgid "Budget left"
+msgstr "剩余预算"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Camera"
+msgstr "相机"
+
+#: src/routes/kit/prospects.tsx
+msgid "Fintech"
+msgstr "金融科技"
+
+#: src/routes/kit/aside.tsx
+msgid "Inspector aside"
+msgstr "检查器侧栏"
+
+#: src/routes/kit/prospects.tsx
+msgid "Industry"
+msgstr "行业"
+
+#: src/routes/kit/tree.tsx
+msgid "Files"
+msgstr "文件"
+
+#: src/routes/kit/overlays.tsx
+msgid "A full-height sheet with the field on top."
+msgstr "全高面板，字段位于顶部。"
+
+#: src/routes/kit/frames.tsx
+msgid "Error"
+msgstr "错误"
+
+#: src/routes/kit/controls.tsx
+msgid "Photos view"
+msgstr "照片视图"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Weekly digest"
+msgstr "每周摘要"
+
+#: src/routes/kit/account.tsx
+msgid "Account settings"
+msgstr "账户设置"
+
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/prospects.tsx
+msgid "Window"
+msgstr "时间窗口"
+
+#: src/routes/kit/overlays.tsx
+msgid "A list opens as a sheet from the bottom on a phone: rows at 44 px, the search field on top."
+msgstr "在手机上，列表从底部以面板形式打开：行高 44 px，搜索框位于顶部。"
+
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Renewal"
+msgstr "续约"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Archived"
+msgstr "已归档"
+
+#: src/routes/kit/tree.tsx
+msgid "Modified"
+msgstr "已修改"
+
+#: src/routes/kit/frames.tsx
+msgid "Floor to top bid"
+msgstr "底价至最高出价"
+
+#: src/routes/kit/frames.tsx
+msgid "Runs out"
+msgstr "即将耗尽"
+
+#: src/routes/kit/frames.tsx
+msgid "Top bid 2.355 ETH"
+msgstr "最高出价 2.355 ETH"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/cells.tsx
+msgid "Events"
+msgstr "事件"
+
+#: src/routes/kit/frames.tsx
+msgid "High 2.650 ETH on Aug 8"
+msgstr "8 月 8 日最高 2.650 ETH"
+
+#: src/routes/kit/avatars.tsx
+msgid "Image fails"
+msgstr "图片加载失败"
+
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/overlays.tsx
+#: src/routes/kit/tree.tsx
+msgid "Status"
+msgstr "状态"
+
+#: src/routes/kit/avatars.tsx
+msgid "Initials, an icon or an image, in a circle for a person and a rounded square for an object. 16 px in a table cell up to 48 px in a record header."
+msgstr "首字母、图标或图片：人物为圆形，对象为圆角方形。表格单元格中为 16 px，记录页眉中最大为 48 px。"
+
+#: src/routes/kit/tree.tsx
+msgid "Unchanged"
+msgstr "未变更"
+
+#: src/routes/kit/prospects.tsx
+msgid "Visits"
+msgstr "访问"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Section bar"
+msgstr "分区栏"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/frames.tsx
+msgid "Region"
+msgstr "地区"
+
+#: src/routes/kit/frames.tsx
+msgid "Across regions"
+msgstr "跨地区"
+
+#: src/routes/kit/projects.tsx
+msgid "Quick filter"
+msgstr "快速筛选"
+
+#: src/routes/kit/prospects.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Health"
+msgstr "健康度"
+
+#: src/routes/kit/controls.tsx
+msgid "Last 30 days"
+msgstr "近 30 天"
+
+#: src/routes/kit/projects.tsx
+msgid "Paused"
+msgstr "已暂停"
+
+#: src/routes/kit/frames.tsx
+msgid "Off high"
+msgstr "已离开高位"
+
+#: src/routes/kit/frames.tsx
+msgid "Details"
+msgstr "详情"
+
+#: src/routes/kit/frames.tsx
+msgid "2 muted"
+msgstr "2个已静音"
+
+#: src/routes/kit/avatars.tsx
+msgid "Object, initials"
+msgstr "对象，首字母"
+
+#: src/routes/kit/tree.tsx
+msgid "Files, {nodeCount} nodes"
+msgstr "文件，{nodeCount} 个节点"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/account.tsx
+msgid "Profile"
+msgstr "个人资料"
+
+#: src/routes/kit/tree.tsx
+msgid "Deleted"
+msgstr "已删除"
+
+#: src/routes/kit/peek.tsx
+msgid "From a row"
+msgstr "从行打开"
+
+#: src/routes/kit/projects.tsx
+msgid "Row height"
+msgstr "行高"
+
+#: src/routes/kit/overlays.tsx
+msgid "Select, searchable"
+msgstr "可搜索的选择框"
+
+#: src/routes/kit/frames.tsx
+msgid "Spent"
+msgstr "已花费"
+
+#: src/routes/kit/cells.tsx
+msgid "{share} of {budget}"
+msgstr "{share} / {budget}"
+
+#: src/routes/kit/photos.$id.tsx
+msgid "No photo has the id {id}."
+msgstr "没有 ID 为 {id} 的照片。"
+
+#: src/routes/kit/projects.tsx
+msgid "Shipped 7 d"
+msgstr "7 天内发布"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "A part falls below its reorder point."
+msgstr "某个零件低于补货点。"
+
+#: src/routes/kit/photos.$id.tsx
+msgid "Photo {id}"
+msgstr "照片 {id}"
+
+#: src/routes/kit/overlays.tsx
+msgid "A popover stays anchored unless it does not fit; a form dialog and the palette take the whole height."
+msgstr "弹出层保持锚定，除非放不下；表单对话框和命令面板占据全部高度。"
+
+#: src/routes/kit/projects.tsx
+msgid "Production"
+msgstr "生产"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Late delivery"
+msgstr "延迟交付"
+
+#: src/routes/kit/frames.tsx
+msgid "Floor"
+msgstr "底价"
+
+#: src/routes/kit/prospects.tsx
+msgid "Teal"
+msgstr "青色"
+
+#: src/routes/kit/prospects.tsx
+msgid "90D"
+msgstr "90天"
+
+#: src/routes/kit/peek.tsx
+msgid "From a chart"
+msgstr "从图表打开"
+
+#: src/routes/kit/peek.tsx
+msgid "Peek"
+msgstr "速览"
+
+#: src/routes/kit/prospects.tsx
+msgid "last touch in the window"
+msgstr "时间窗内的最后一次接触"
+
+#: src/routes/kit/overlays.tsx
+msgid "A form takes the full height from the bottom on a phone; a confirm stays centred."
+msgstr "在手机上，表单从底部占满全高；确认框保持居中。"
+
+#: src/routes/kit/frames.tsx
+msgid "of 30 campaigns"
+msgstr "共 30 个活动"
+
+#: src/routes/kit/frames.tsx
+msgid "Near limit"
+msgstr "接近上限"
+
+#: src/routes/kit/cells.tsx
+msgid "{delta} vs last period"
+msgstr "较上一周期 {delta}"
+
+#: src/routes/kit/prospects.tsx
+msgid "today"
+msgstr "今天"
+
+#: src/routes/kit/cells.tsx
+msgid "Prospecting"
+msgstr "客户开发"
+
+#: src/routes/kit/overlays.tsx
+msgid "Owner {n}"
+msgstr "负责人 {n}"
+
+#: src/routes/kit/frames.tsx
+msgid "Exhausted"
+msgstr "已用尽"
+
+#: src/routes/kit/prospects.tsx
+msgid "No company matches these filters."
+msgstr "没有符合这些筛选条件的公司。"
+
+#: src/routes/kit/avatars.tsx
+msgid "Overlapping faces ringed in the ground they sit on, with a +N for the rest."
+msgstr "重叠的头像在其所在的底色上加环，其余以 +N 表示。"
+
+#: src/routes/kit/controls.tsx
+msgid "Last 90 days"
+msgstr "近 90 天"
+
+#: src/routes/kit/overlays.tsx
+msgid "Due date"
+msgstr "截止日期"
+
+#: src/routes/kit/projects.tsx
+msgid "Probes clean of those run in the newest pass, and how long the oldest finding has stood."
+msgstr "最新一轮运行中已通过的探测数，以及最早的问题已存在多长时间。"
+
+#: src/routes/kit/frames.tsx
+msgid "2.2% CTR"
+msgstr "2.2% 点击率"
+
+#: src/routes/kit/tree.tsx
+msgid "Changes by package"
+msgstr "按包划分的变更"
+
+#: src/routes/kit/frames.tsx
+msgid "Display"
+msgstr "显示"
+
+#: src/routes/kit/aside.tsx
+msgid "320 px"
+msgstr "320 px"
+
+#: src/routes/kit/prospects.tsx
+msgid "{count} unassigned"
+msgstr "{count} 个未分配"
+
+#: src/routes/kit/aside.tsx
+msgid "Pick"
+msgstr "选择"
+
+#: src/routes/kit/controls.tsx
+msgid "Between"
+msgstr "介于之间"
+
+#: src/routes/kit/overlays.tsx
+msgid "Three filters fit here."
+msgstr "这里可放下三个筛选器。"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "An order misses its promised date."
+msgstr "订单未按承诺日期交付。"
+
+#: src/routes/kit/frames.tsx
+msgid "Copy link"
+msgstr "复制链接"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Save changes"
+msgstr "保存更改"
+
+#: src/routes/kit/frames.tsx
+msgid "17 live in view"
+msgstr "当前视图中 17 个实时"
+
+#: src/routes/kit/frames.tsx
+msgid "Reliability index"
+msgstr "可靠性指数"
+
+#: src/routes/kit/prospects.tsx
+msgid "Any intent"
+msgstr "任意意向"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Verdict"
+msgstr "结论"
+
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Healthy"
+msgstr "健康"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Rail"
+msgstr "导轨"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Restore"
+msgstr "恢复"
+
+#: src/routes/kit/projects.tsx
+msgid "since"
+msgstr "起"
+
+#: src/routes/kit/frames.tsx
+msgid "Loading"
+msgstr "加载中"
+
+#: src/routes/kit/peek.tsx
+msgid "Most viewed"
+msgstr "浏览最多"
+
+#: src/routes/kit/projects.tsx
+msgid "Issues closed done, per 6 hours over the last 7 days, and their count."
+msgstr "过去 7 天内每 6 小时已完成关闭的工单数及其总计。"
+
+#: src/routes/kit/frames.tsx
+msgid "Own"
+msgstr "自有"
+
+#: src/routes/kit/prospects.tsx
+msgid "High"
+msgstr "高"
+
+#: src/routes/kit/prospects.tsx
+msgid "Prospects"
+msgstr "潜在客户"
+
+#: src/routes/kit/avatars.tsx
+msgid "A record as a pill, linked, with a remove button that appears on hover and focus."
+msgstr "记录以胶囊形式显示并带链接，悬停或聚焦时出现移除按钮。"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Team, 10 seats"
+msgstr "团队，10 个席位"
+
+#: src/routes/kit/frames.tsx
+msgid "Alert"
+msgstr "预警"
+
+#: src/routes/kit/frames.tsx
+msgid "SLO status"
+msgstr "SLO 状态"
+
+#: src/routes/kit/projects.tsx
+msgid "Groups"
+msgstr "分组"
+
+#: src/routes/kit/frames.tsx
+msgid "Blended ROAS"
+msgstr "综合 ROAS"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Accounts needing attention"
+msgstr "需要关注的账户"
+
+#: src/routes/kit/overlays.tsx
+msgid "Command palette"
+msgstr "命令面板"
+
+#: src/routes/kit/frames.tsx
+msgid "18 SLOs"
+msgstr "18个SLO"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Phone"
+msgstr "手机"
+
+#: src/routes/kit/prospects.tsx
+msgid "Blue"
+msgstr "蓝色"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Sent to the app and by email."
+msgstr "发送至应用内及邮箱。"
+
+#: src/routes/kit/overlays.tsx
+msgid "Menu"
+msgstr "菜单"

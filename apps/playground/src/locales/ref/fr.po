@@ -1,0 +1,1422 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: fr\n"
+
+#: src/demo/ref-words.ts
+msgid "Models"
+msgstr "Modèles"
+
+#: src/demo/ref-words.ts
+msgid "Letter of credit"
+msgstr "Lettre de crédit"
+
+#: src/routes/ref/flow.tsx
+msgid "If"
+msgstr "Si"
+
+#: src/demo/ref-words.ts
+msgid "To"
+msgstr "À"
+
+#: src/demo/ref-words.ts
+msgid "On order"
+msgstr "En commande"
+
+#: src/demo/ref-words.ts
+msgid "Stock report"
+msgstr "Rapport de stock"
+
+#: src/demo/ref-words.ts
+msgid "Order the reorder quantity when stock falls below the part's reorder point."
+msgstr "Commander la quantité de réapprovisionnement dès que le stock passe sous le point de réapprovisionnement de la pièce."
+
+#: src/demo/ref-words.ts
+msgid "Updated"
+msgstr "Mis à jour"
+
+#: src/demo/ref-words.ts
+msgid "Title, text or supplier"
+msgstr "Titre, texte ou fournisseur"
+
+#: src/routes/ref/flow.tsx
+msgid "Notifies"
+msgstr "Notifie"
+
+#: src/demo/ref-words.ts
+msgid "Type"
+msgstr "Type"
+
+#: src/demo/ref-words.ts
+msgid "Reply to {name}"
+msgstr "Répondre à {name}"
+
+#: src/demo/ref-words.ts
+msgid "Parts this supplier delivers."
+msgstr "Pièces livrées par ce fournisseur."
+
+#: src/demo/ref-words.ts
+msgid "Event"
+msgstr "Événement"
+
+#: src/demo/ref-words.ts
+msgid "Part times quantity"
+msgstr "Pièce multipliée par la quantité"
+
+#: src/demo/ref-words.ts
+msgid "Enter a domain, like supplier.example."
+msgstr "Saisissez un domaine, par exemple supplier.example."
+
+#: src/demo/ref-words.ts
+#: src/routes/ref/notes.tsx
+msgid "Notes"
+msgstr "Notes"
+
+#: src/demo/ref-words.ts
+msgid "Orders"
+msgstr "Commandes"
+
+#: src/demo/ref-visit.tsx
+msgid "Dock"
+msgstr "Quai"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Quality issue"
+msgstr "Problème qualité"
+
+#: src/demo/ref-visit.tsx
+msgid "People"
+msgstr "Personnes"
+
+#: src/demo/ref-visit.tsx
+#: src/routes/ref/flow.tsx
+msgid "When"
+msgstr "Quand"
+
+#: src/demo/ref-assistant.ts
+msgid "Whole order histories"
+msgstr "Historiques de commandes complets"
+
+#: src/demo/ref-words.ts
+msgid "Per event, the channels that reach the buyer who owns the part."
+msgstr "Pour chaque événement, les canaux qui atteignent l'acheteur responsable de la pièce."
+
+#: src/demo/ref-words.ts
+msgid "On time, 12 months"
+msgstr "À l'heure, 12 mois"
+
+#: src/demo/ref-words.ts
+msgid "Mark read"
+msgstr "Marquer comme lu"
+
+#: src/demo/ref-words.ts
+msgid "Stock value"
+msgstr "Valeur du stock"
+
+#: src/demo/ref-words.ts
+msgid "{shown} of {total} by stock value"
+msgstr "{shown} sur {total}, par valeur de stock"
+
+#: src/demo/ref-words.ts
+msgid "Star"
+msgstr "Étoile"
+
+#: src/demo/ref-words.ts
+msgid "Note types"
+msgstr "Types de notes"
+
+#: src/demo/ref-assistant.ts
+msgid "Quick answers, short context"
+msgstr "Réponses rapides, contexte court"
+
+#: src/demo/ref-assistant.ts
+msgid "Deep"
+msgstr "Approfondi"
+
+#: src/demo/ref-words.ts
+msgid "Placed and not yet received in full"
+msgstr "Passées et pas encore entièrement reçues"
+
+#: src/demo/ref-words.ts
+msgid "vs the 7 days before"
+msgstr "vs les 7 jours précédents"
+
+#: src/routes/ref/flow.tsx
+msgid "Accounting app not connected"
+msgstr "Application comptable non connectée"
+
+#: src/routes/ref/flow.tsx
+msgid "Mara Okafor for bearings and seals"
+msgstr "Mara Okafor pour roulements et joints"
+
+#: src/demo/ref-words.ts
+msgid "Payment terms"
+msgstr "Conditions de paiement"
+
+#: src/demo/ref-words.ts
+msgid "Catalogue"
+msgstr "Catalogue"
+
+#: src/demo/ref-words.ts
+msgid "Mark as unread"
+msgstr "Marquer comme non lu"
+
+#: src/demo/ref-words.ts
+msgid "Usage kept on top of the lead time."
+msgstr "Consommation maintenue au-dessus du délai d'approvisionnement."
+
+#: src/demo/ref-words.ts
+msgid "Overview"
+msgstr "Vue d'ensemble"
+
+#: src/demo/ref-words.ts
+msgid "Customized"
+msgstr "Personnalisé"
+
+#: src/demo/ref-words.ts
+msgid "{lines, plural, one {# line} other {# lines}}, due {due}"
+msgstr "{lines, plural, one {# ligne} other {# lignes}}, échéance {due}"
+
+#: src/demo/ref-words.ts
+msgid "{name} wrote on {date}"
+msgstr "{name} a écrit le {date}"
+
+#: src/routes/ref/part.$id.tsx
+msgid "No part has the id {id}."
+msgstr "Aucune pièce n'a l'identifiant {id}."
+
+#: src/routes/ref/flow.tsx
+msgid "PDF attached"
+msgstr "PDF joint"
+
+#: src/demo/ref-words.ts
+msgid "{below} of {all, plural, one {# part} other {# parts}} below their reorder point"
+msgstr "{below} sur {all, plural, one {# pièce} other {# pièces}} sous leur point de réapprovisionnement"
+
+#: src/demo/ref-words.ts
+msgid "The draft is kept on this device."
+msgstr "Le brouillon est conservé sur cet appareil."
+
+#: src/demo/ref-words.ts
+msgid "Name"
+msgstr "Nom"
+
+#: src/demo/ref-words.ts
+msgid "Total"
+msgstr "Total"
+
+#: src/demo/ref-words.ts
+msgid "Deliveries in 7 days"
+msgstr "Livraisons sous 7 jours"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Approved"
+msgstr "Approuvé"
+
+#: src/demo/ref-words.ts
+msgid "Nothing to read."
+msgstr "Rien à lire."
+
+#: src/demo/ref-words.ts
+msgid "Policy"
+msgstr "Politique"
+
+#: src/demo/ref-words.ts
+msgid "Put on hold"
+msgstr "Mettre en attente"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+#: src/routes/ref/part.$id.tsx
+msgid "Out"
+msgstr "Épuisé"
+
+#: src/demo/ref-words.ts
+msgid "Minimum and maximum"
+msgstr "Minimum et maximum"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Call"
+msgstr "Appel"
+
+#: src/demo/ref-words.ts
+msgid "No note matches the search. Try a supplier or a part number."
+msgstr "Aucune note ne correspond à la recherche. Essayez un fournisseur ou un numéro de pièce."
+
+#: src/demo/ref-words.ts
+msgid "By category"
+msgstr "Par catégorie"
+
+#: src/demo/ref-words.ts
+msgid "New part opened"
+msgstr "Nouvelle pièce ouverte"
+
+#: src/demo/ref-words.ts
+msgid "Supplier contacts"
+msgstr "Contacts fournisseur"
+
+#: src/demo/ref-words.ts
+msgid "Search notes"
+msgstr "Rechercher dans les notes"
+
+#: src/demo/ref-words.ts
+msgid "Inspection hold"
+msgstr "Blocage pour contrôle"
+
+#: src/routes/ref/schedule.tsx
+msgid "This day"
+msgstr "Ce jour"
+
+#: src/demo/ref-assistant.ts
+msgid "Suppliers"
+msgstr "Fournisseurs"
+
+#: src/routes/ref/events.$id.tsx
+msgid "No schedule entry has the id {id}."
+msgstr "Aucune entrée de planning n'a l'identifiant {id}."
+
+#: src/demo/ref-words.ts
+msgid "Straight to the line, no inspection."
+msgstr "Directement en ligne, sans contrôle."
+
+#: src/demo/ref-words.ts
+msgid "Pick a part on the next step"
+msgstr "Choisissez une pièce à l'étape suivante"
+
+#: src/routes/ref/schedule.tsx
+msgid "Copy summary"
+msgstr "Copier le résumé"
+
+#: src/demo/ref-words.ts
+msgid "Pick a supplier."
+msgstr "Choisissez un fournisseur."
+
+#: src/demo/ref-words.ts
+msgid "Appearance"
+msgstr "Apparence"
+
+#: src/routes/ref/flow.tsx
+msgid "Tagged Critical or Imported"
+msgstr "Marqué Critique ou Importé"
+
+#: src/demo/ref-words.ts
+msgid "Account"
+msgstr "Compte"
+
+#: src/demo/ref-words.ts
+msgid "Round up to the pack size"
+msgstr "Arrondir au multiple du conditionnement"
+
+#: src/demo/ref-words.ts
+msgid "Replenishment"
+msgstr "Réapprovisionnement"
+
+#: src/demo/ref-words.ts
+msgid "No part matches this view. Clear its filters or open All rows."
+msgstr "Aucune pièce ne correspond à cette vue. Effacez ses filtres ou ouvrez Toutes les lignes."
+
+#: src/routes/ref/flow.tsx
+msgid "Berlin time"
+msgstr "Heure de Berlin"
+
+#: src/demo/ref-words.ts
+msgid "Place order"
+msgstr "Passer la commande"
+
+#: src/demo/ref-visit.tsx
+msgid "{day}, {from} to {to}"
+msgstr "{day}, de {from} à {to}"
+
+#: src/demo/ref-words.ts
+msgid "Archive"
+msgstr "Archiver"
+
+#: src/routes/ref/flow.tsx
+msgid "Weekdays"
+msgstr "Jours ouvrés"
+
+#: src/demo/ref-words.ts
+msgid "Set with the part"
+msgstr "Défini avec la pièce"
+
+#: src/demo/ref-words.ts
+msgid "Stock"
+msgstr "Stock"
+
+#: src/routes/ref/flow.tsx
+msgid "Workflow"
+msgstr "Flux de travail"
+
+#: src/routes/ref/flow.tsx
+msgid "Over €2,000"
+msgstr "Plus de 2 000 €"
+
+#: src/routes/ref/flow.tsx
+msgid "Stock drops under its minimum"
+msgstr "Le stock passe sous son minimum"
+
+#: src/routes/ref/flow.tsx
+msgid "Show details"
+msgstr "Afficher les détails"
+
+#: src/routes/ref/flow.tsx
+msgid "Supplier is Preferred or Approved"
+msgstr "Le fournisseur est Préféré ou Approuvé"
+
+#: src/demo/ref-words.ts
+msgid "Manual"
+msgstr "Manuel"
+
+#: src/demo/ref-words.ts
+msgid "Discard"
+msgstr "Abandonner"
+
+#: src/demo/ref-schedule.ts
+msgid "Supplier call"
+msgstr "Appel fournisseur"
+
+#: src/demo/ref-words.ts
+msgid "Keep the reference under 40 characters."
+msgstr "La référence ne dépasse pas 40 caractères."
+
+#: src/demo/ref-words.ts
+msgid "Lines"
+msgstr "Lignes"
+
+#: src/demo/ref-words.ts
+msgid "Deny"
+msgstr "Refuser"
+
+#: src/demo/ref-words.ts
+msgid "{count} already on order"
+msgstr "{count} déjà en commande"
+
+#: src/demo/ref-words.ts
+msgid "Delete"
+msgstr "Supprimer"
+
+#: src/demo/ref-words.ts
+msgid "Reorder policy"
+msgstr "Politique de réapprovisionnement"
+
+#: src/demo/ref-words.ts
+msgid "Purchase order"
+msgstr "Commande d'achat"
+
+#: src/routes/ref/schedule.tsx
+msgid "Deliveries and supplier calls"
+msgstr "Livraisons et appels fournisseurs"
+
+#: src/routes/ref/flow.tsx
+msgid "Order value under €5,000"
+msgstr "Valeur de commande inférieure à 5 000 €"
+
+#: src/demo/ref-words.ts
+msgid "Draft restored"
+msgstr "Brouillon restauré"
+
+#: src/routes/ref/assistant.tsx
+msgid "Assistant"
+msgstr "Assistant"
+
+#: src/demo/ref-schedule.ts
+msgid "Stocktake"
+msgstr "Inventaire"
+
+#: src/routes/ref/flow.tsx
+msgid "Escalate after one working day"
+msgstr "Escalader après un jour ouvré"
+
+#: src/demo/ref-words.ts
+msgid "Out of stock"
+msgstr "Rupture de stock"
+
+#: src/demo/ref-words.ts
+msgid "Exports and removal of the inventory."
+msgstr "Sorties et retraits de l'inventaire."
+
+#: src/demo/ref-words.ts
+msgid "Pick the part to order."
+msgstr "Choisissez la pièce à commander."
+
+#: src/routes/ref/assistant.tsx
+msgid "This reference page has no model behind it: the reply is fixed."
+msgstr "Cette page de référence n'a pas de modèle derrière elle : la réponse est fixe."
+
+#: src/demo/ref-words.ts
+msgid "A suggested quantity becomes whole packs."
+msgstr "Une quantité suggérée devient un nombre entier de conditionnements."
+
+#: src/demo/ref-words.ts
+msgid "Open orders"
+msgstr "Commandes ouvertes"
+
+#: src/demo/ref-words.ts
+msgid "New part"
+msgstr "Nouvelle pièce"
+
+#: src/routes/ref/flow.tsx
+msgid "Draft a purchase order"
+msgstr "Rédiger une commande"
+
+#: src/demo/ref-words.ts
+msgid "No open orders with this supplier. New order starts one."
+msgstr "Aucune commande ouverte chez ce fournisseur. Nouvelle commande en crée une."
+
+#: src/demo/ref-words.ts
+msgid "On hand"
+msgstr "En stock"
+
+#: src/routes/ref/flow.tsx
+msgid "Reorder workflow"
+msgstr "Flux de réapprovisionnement"
+
+#: src/demo/ref-visit.tsx
+#: src/demo/ref-words.ts
+msgid "None"
+msgstr "Aucun"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Draft"
+msgstr "Brouillon"
+
+#: src/demo/ref-words.ts
+msgid "Edit"
+msgstr "Modifier"
+
+#: src/demo/ref-words.ts
+msgid "of {all, plural, one {# part} other {# parts}}"
+msgstr "sur {all, plural, one {# pièce} other {# pièces}}"
+
+#: src/demo/ref-words.ts
+msgid "Three steps: supplier, line and delivery, then a review."
+msgstr "Trois étapes : fournisseur, ligne et livraison, puis relecture."
+
+#: src/routes/ref/flow.tsx
+msgid "The part’s buyer approves"
+msgstr "L'acheteur de la pièce approuve"
+
+#: src/routes/ref/flow.tsx
+msgid "Active"
+msgstr "Actif"
+
+#: src/routes/ref/flow.tsx
+msgid "Rename steps"
+msgstr "Renommer les étapes"
+
+#: src/demo/ref-words.ts
+msgid "On hold"
+msgstr "En attente"
+
+#: src/demo/ref-words.ts
+msgid "The due day starts at the quoted lead time."
+msgstr "L'échéance commence au délai d'approvisionnement indiqué."
+
+#: src/routes/ref/flow.tsx
+msgid "3 rules"
+msgstr "3 règles"
+
+#: src/demo/ref-words.ts
+msgid "supplier.example"
+msgstr "supplier.example"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Fasteners"
+msgstr "Visserie"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Received"
+msgstr "Reçu"
+
+#: src/demo/ref-words.ts
+msgid "Role"
+msgstr "Rôle"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Bearings"
+msgstr "Roulements"
+
+#: src/routes/ref/events.$id.tsx
+#: src/routes/ref/flow.tsx
+#: src/routes/ref/schedule.tsx
+msgid "Schedule"
+msgstr "Planning"
+
+#: src/routes/ref/flow.tsx
+msgid "No open order for the part"
+msgstr "Aucune commande ouverte pour la pièce"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Hazmat"
+msgstr "Matières dangereuses"
+
+#: src/demo/ref-words.ts
+msgid "{name} wrote:"
+msgstr "{name} a écrit :"
+
+#: src/demo/ref-words.ts
+msgid "Inbox"
+msgstr "Boîte de réception"
+
+#: src/demo/ref-words.ts
+msgid "Due"
+msgstr "Échéance"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Seals"
+msgstr "Joints"
+
+#: src/demo/ref-words.ts
+msgid "Purchase order, draft"
+msgstr "Commande d'achat, brouillon"
+
+#: src/demo/ref-words.ts
+msgid "Export"
+msgstr "Exporter"
+
+#: src/demo/ref-words.ts
+msgid "No supplier yet"
+msgstr "Pas encore de fournisseur"
+
+#: src/demo/ref-words.ts
+msgid "Quality issue logged"
+msgstr "Problème qualité enregistré"
+
+#: src/demo/ref-words.ts
+msgid "No parts yet."
+msgstr "Aucune pièce pour l'instant."
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Sent"
+msgstr "Envoyé"
+
+#: src/routes/ref/schedule.tsx
+msgid "Day"
+msgstr "Jour"
+
+#: src/routes/ref/schedule.tsx
+msgid "Month"
+msgstr "Mois"
+
+#: src/demo/ref-words.ts
+msgid "New chat"
+msgstr "Nouvelle conversation"
+
+#: src/routes/ref/flow.tsx
+msgid "Rename conditions"
+msgstr "Renommer les conditions"
+
+#: src/demo/ref-words.ts
+msgid "At most 60 days."
+msgstr "60 jours maximum."
+
+#: src/routes/ref/flow.tsx
+msgid "Every weekday at 07:00"
+msgstr "Chaque jour ouvré à 07:00"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Imported"
+msgstr "Importé"
+
+#: src/routes/ref/flow.tsx
+msgid "Skip public holidays"
+msgstr "Ignorer les jours fériés"
+
+#: src/routes/ref/flow.tsx
+msgid "Connect the accounting app so step 3 can record the order"
+msgstr "Connectez l'application comptable pour que l'étape 3 puisse enregistrer la commande"
+
+#: src/demo/ref-words.ts
+msgid "Goods in"
+msgstr "Entrée de marchandises"
+
+#: src/demo/ref-words.ts
+msgid "None of this can be undone."
+msgstr "Rien de cela ne peut être annulé."
+
+#: src/demo/ref-words.ts
+msgid "Notifications"
+msgstr "Notifications"
+
+#: src/demo/ref-words.ts
+msgid "How the app looks on this device. Changes apply at once."
+msgstr "Apparence de l'application sur cet appareil. Les modifications s'appliquent immédiatement."
+
+#: src/demo/ref-words.ts
+msgid "New purchase order"
+msgstr "Nouvelle commande d'achat"
+
+#: src/demo/ref-words.ts
+msgid "Reply"
+msgstr "Répondre"
+
+#: src/demo/ref-words.ts
+msgid "Optional, up to 40 characters."
+msgstr "Facultatif, 40 caractères maximum."
+
+#: src/demo/ref-words.ts
+msgid "Below reorder point"
+msgstr "Sous le point de réapprovisionnement"
+
+#: src/routes/ref/flow.tsx
+msgid "{count, plural, one {# open issue} other {# open issues}}"
+msgstr "{count, plural, one {# ticket ouvert} other {# tickets ouverts}}"
+
+#: src/demo/ref-words.ts
+msgid "days"
+msgstr "jours"
+
+#: src/routes/ref/flow.tsx
+msgid "Any part in the main warehouse"
+msgstr "Toute pièce de l'entrepôt principal"
+
+#: src/routes/ref/flow.tsx
+msgid "Remove conditions"
+msgstr "Supprimer les conditions"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Critical"
+msgstr "Critique"
+
+#: src/routes/ref/flow.tsx
+msgid "The quantity set on the part"
+msgstr "La quantité définie sur la pièce"
+
+#: src/demo/ref-words.ts
+msgid "Nothing in {folder}. Mail from suppliers about their orders lands here."
+msgstr "Rien dans {folder}. Les e-mails des fournisseurs au sujet de leurs commandes arrivent ici."
+
+#: src/demo/ref-words.ts
+msgid "Contact"
+msgstr "Contact"
+
+#: src/demo/ref-words.ts
+msgid "The inbox did not load, so there is no conversation to read."
+msgstr "La boîte de réception n'a pas pu se charger, il n'y a donc aucune conversation à lire."
+
+#: src/routes/ref/flow.tsx
+msgid "Then"
+msgstr "Puis"
+
+#: src/demo/ref-words.ts
+msgid "Pop out"
+msgstr "Détacher"
+
+#: src/routes/ref/flow.tsx
+msgid "Rename approval"
+msgstr "Renommer l'approbation"
+
+#: src/demo/ref-words.ts
+msgid "Ask about stock, suppliers or orders. Type @ to mention one."
+msgstr "Posez une question sur le stock, les fournisseurs ou les commandes. Tapez @ pour en citer un."
+
+#: src/demo/ref-words.ts
+msgid "Pick the day it is due."
+msgstr "Choisissez le jour d'échéance."
+
+#: src/demo/ref-words.ts
+msgid "Category"
+msgstr "Catégorie"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Memo"
+msgstr "Mémo"
+
+#: src/demo/ref-words.ts
+msgid "In pieces."
+msgstr "À la pièce"
+
+#: src/demo/ref-words.ts
+msgid "Note"
+msgstr "Note"
+
+#: src/demo/ref-words.ts
+msgid "Who is the order for?"
+msgstr "Pour qui est la commande ?"
+
+#: src/routes/ref/flow.tsx
+msgid "Team"
+msgstr "Équipe"
+
+#: src/demo/ref-words.ts
+msgid "Enter a name."
+msgstr "Saisissez un nom."
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Confirmed"
+msgstr "Confirmé"
+
+#: src/demo/ref-words.ts
+msgid "What is ordered?"
+msgstr "Que commande-t-on ?"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Hydraulics"
+msgstr "Hydraulique"
+
+#: src/demo/ref-words.ts
+msgid "Supplier since"
+msgstr "Fournisseur depuis"
+
+#: src/demo/ref-words.ts
+msgid "Buyer"
+msgstr "Acheteur"
+
+#: src/demo/ref-visit.tsx
+msgid "Kind"
+msgstr "Type"
+
+#: src/demo/ref-words.ts
+msgid "Kept in this browser, separate from the account."
+msgstr "Conservé dans ce navigateur, séparément du compte."
+
+#: src/demo/ref-words.ts
+msgid "Enter the days of safety stock."
+msgstr "Saisissez les jours de stock de sécurité."
+
+#: src/demo/ref-assistant.ts
+msgid "Fast"
+msgstr "Rapide"
+
+#: src/demo/ref-words.ts
+msgid "Import"
+msgstr "Importer"
+
+#: src/demo/ref-words.ts
+msgid "Top up to the maximum whenever stock falls below the minimum."
+msgstr "Compléter jusqu'au maximum dès que le stock passe sous le minimum."
+
+#: src/demo/ref-words.ts
+msgid "Write the mail. Shift and Enter start a new line."
+msgstr "Rédigez le message. Maj et Entrée démarrent une nouvelle ligne."
+
+#: src/routes/ref/flow.tsx
+msgid "Probation suppliers wait for a buyer"
+msgstr "Les fournisseurs en probation attendent un acheteur"
+
+#: src/routes/ref/flow.tsx
+msgid "Owner"
+msgstr "Responsable"
+
+#: src/demo/ref-words.ts
+msgid "placed {number}"
+msgstr "passée {number}"
+
+#: src/demo/ref-words.ts
+msgid "Deliver to"
+msgstr "Livrer à"
+
+#: src/demo/ref-words.ts
+msgid "From the part"
+msgstr "Depuis la pièce"
+
+#: src/demo/ref-words.ts
+msgid "What leaves the inventory."
+msgstr "Ce qui sort de l'inventaire."
+
+#: src/routes/ref/flow.tsx
+msgid "3 steps"
+msgstr "3 étapes"
+
+#: src/demo/ref-words.ts
+msgid "When a part is reordered and where it is received."
+msgstr "Quand une pièce est réapprovisionnée et où elle est reçue."
+
+#: src/demo/ref-assistant.ts
+msgid "Cheapest, for lookups"
+msgstr "Le moins cher, pour les recherches"
+
+#: src/routes/ref/schedule.tsx
+msgid "Book delivery"
+msgstr "Réserver la livraison"
+
+#: src/demo/ref-words.ts
+msgid "Reordering"
+msgstr "Réapprovisionnement"
+
+#: src/demo/ref-words.ts
+msgid "To reorder"
+msgstr "À réapprovisionner"
+
+#: src/demo/ref-words.ts
+msgid "Reply under the thread"
+msgstr "Répondre dans le fil"
+
+#: src/demo/ref-words.ts
+msgid "Not set"
+msgstr "Non défini"
+
+#: src/demo/ref-words.ts
+msgid "Ordered"
+msgstr "Commandé"
+
+#: src/demo/ref-words.ts
+msgid "Reference"
+msgstr "Référence"
+
+#: src/demo/ref-words.ts
+msgid "Applies to every part without a policy of its own."
+msgstr "S'applique à chaque pièce sans politique propre."
+
+#: src/demo/ref-words.ts
+msgid "Checked before it is put away."
+msgstr "Contrôlé avant rangement."
+
+#: src/demo/ref-words.ts
+msgid "All notes"
+msgstr "Toutes les notes"
+
+#: src/demo/ref-words.ts
+msgid "Mail folders"
+msgstr "Dossiers de messagerie"
+
+#: src/demo/ref-words.ts
+msgid "A new order delivers here unless it says otherwise."
+msgstr "Une nouvelle commande est livrée ici, sauf indication contraire."
+
+#: src/demo/ref-words.ts
+msgid "Delivery late"
+msgstr "Livraison en retard"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+#: src/routes/ref/part.$id.tsx
+msgid "Low"
+msgstr "Faible"
+
+#: src/demo/ref-words.ts
+msgid "Stock below reorder point"
+msgstr "Stock sous le point de réapprovisionnement"
+
+#: src/demo/ref-words.ts
+msgid "Quoted lead time"
+msgstr "Délai d'approvisionnement indiqué"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Email"
+msgstr "E-mail"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Long lead"
+msgstr "Délai long"
+
+#: src/routes/ref/flow.tsx
+msgid "Ownership"
+msgstr "Responsabilité"
+
+#: src/demo/ref-words.ts
+msgid "received {number}"
+msgstr "reçue {number}"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Meeting"
+msgstr "Réunion"
+
+#: src/routes/ref/flow.tsx
+msgid "Record the order in the accounts"
+msgstr "Enregistrer la commande dans la comptabilité"
+
+#: src/demo/ref-words.ts
+msgid "Order confirmed"
+msgstr "Commande confirmée"
+
+#: src/demo/ref-words.ts
+msgid "Website"
+msgstr "Site web"
+
+#: src/routes/ref/schedule.tsx
+msgid "This month"
+msgstr "Ce mois-ci"
+
+#: src/demo/ref-words.ts
+msgid "Tags"
+msgstr "Étiquettes"
+
+#: src/demo/ref-words.ts
+msgid "Zero or more days."
+msgstr "Zéro jour ou plus."
+
+#: src/demo/ref-words.ts
+msgid "Unit cost"
+msgstr "Coût unitaire"
+
+#: src/demo/ref-words.ts
+msgid "Where deliveries go and which confirmations match."
+msgstr "Où vont les livraisons et quelles confirmations correspondent."
+
+#: src/demo/ref-words.ts
+msgid "At unit cost"
+msgstr "Au coût unitaire"
+
+#: src/demo/ref-assistant.ts
+#: src/demo/ref-words.ts
+#: src/routes/ref/part.$id.tsx
+#: src/routes/ref/parts.tsx
+msgid "Parts"
+msgstr "Pièces"
+
+#: src/demo/ref-words.ts
+msgid "Workspace"
+msgstr "Espace de travail"
+
+#: src/demo/ref-words.ts
+msgid "Delete inventory"
+msgstr "Supprimer l'inventaire"
+
+#: src/demo/ref-words.ts
+msgid "New order"
+msgstr "Nouvelle commande"
+
+#: src/demo/ref-visit.tsx
+#: src/demo/ref-words.ts
+#: src/routes/ref/suppliers.$id.tsx
+msgid "Supplier"
+msgstr "Fournisseur"
+
+#: src/demo/ref-words.ts
+msgid "Next delivery"
+msgstr "Prochaine livraison"
+
+#: src/demo/ref-words.ts
+msgid "The mail is not complete."
+msgstr "Le message est incomplet."
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Part received"
+msgstr "Pièce reçue"
+
+#: src/demo/ref-words.ts
+msgid "{count} critical"
+msgstr "{count} critique"
+
+#: src/demo/ref-words.ts
+msgid "No mail matches \"{search}\". Try a supplier, a contact or an order number."
+msgstr "Aucun message ne correspond à « {search} ». Essayez un fournisseur, un contact ou un numéro de commande."
+
+#: src/demo/ref-words.ts
+msgid "Email contact"
+msgstr "Contact e-mail"
+
+#: src/demo/ref-words.ts
+msgid "Preview"
+msgstr "Aperçu"
+
+#: src/demo/ref-words.ts
+msgid "Starred"
+msgstr "Favoris"
+
+#: src/demo/ref-words.ts
+msgid "Give the mail a subject."
+msgstr "Donnez un objet au message."
+
+#: src/demo/ref-words.ts
+msgid "Line"
+msgstr "Ligne"
+
+#: src/demo/ref-words.ts
+msgid "Cc"
+msgstr "Cc"
+
+#: src/demo/ref-words.ts
+msgid "State"
+msgstr "État"
+
+#: src/demo/ref-words.ts
+msgid "{unread} unread in the inbox. Pick a conversation to read it here."
+msgstr "{unread} non lus dans la boîte de réception. Choisissez une conversation pour la lire ici."
+
+#: src/demo/ref-words.ts
+msgid "In app"
+msgstr "Dans l'application"
+
+#: src/demo/ref-words.ts
+msgid "Forward"
+msgstr "Transférer"
+
+#: src/demo/ref-words.ts
+msgid "None critical"
+msgstr "Rien de critique"
+
+#: src/demo/ref-words.ts
+msgid "The supplier and a reference their confirmation will quote."
+msgstr "Le fournisseur et une référence que citera sa confirmation."
+
+#: src/demo/ref-words.ts
+msgid "Safety stock"
+msgstr "Stock de sécurité"
+
+#: src/demo/ref-assistant.ts
+msgid "Runs on the plant server"
+msgstr "Tourne sur le serveur de l'usine"
+
+#: src/demo/ref-words.ts
+msgid "Purchase orders"
+msgstr "Commandes d'achat"
+
+#: src/demo/ref-words.ts
+msgid "Add to order"
+msgstr "Ajouter à la commande"
+
+#: src/demo/ref-words.ts
+msgid "Main warehouse"
+msgstr "Entrepôt principal"
+
+#: src/demo/ref-schedule.ts
+#: src/demo/ref-words.ts
+msgid "Delivery"
+msgstr "Livraison"
+
+#: src/demo/ref-words.ts
+msgid "Order confirmations from these domains match their order on their own."
+msgstr "Les confirmations de commande de ces domaines correspondent d'elles-mêmes à leur commande."
+
+#: src/demo/ref-words.ts
+msgid "Events and channels"
+msgstr "Événements et canaux"
+
+#: src/demo/ref-words.ts
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/routes/ref/events.$id.tsx
+msgid "Schedule entry"
+msgstr "Entrée de planning"
+
+#: src/demo/ref-words.ts
+msgid "Reorder"
+msgstr "Réapprovisionner"
+
+#: src/demo/ref-words.ts
+msgid "Remove star"
+msgstr "Retirer l'étoile"
+
+#: src/demo/ref-words.ts
+msgid "Removes every part, supplier, order and note."
+msgstr "Supprime chaque pièce, fournisseur, commande et note."
+
+#: src/demo/ref-words.ts
+msgid "Exports"
+msgstr "Exports"
+
+#: src/demo/ref-words.ts
+msgid "Buyers place every order by hand; nothing is suggested."
+msgstr "Les acheteurs passent chaque commande à la main ; rien n'est suggéré."
+
+#: src/routes/ref/flow.tsx
+msgid "Remove steps"
+msgstr "Supprimer les étapes"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "On probation"
+msgstr "En probation"
+
+#: src/demo/ref-words.ts
+msgid "Line 2 store"
+msgstr "Magasin ligne 2"
+
+#: src/demo/ref-words.ts
+msgid "{count, plural, one {# part on order} other {# parts on order}}"
+msgstr "{count, plural, one {# pièce en commande} other {# pièces en commande}}"
+
+#: src/demo/ref-words.ts
+msgid "Order at least one."
+msgstr "Commandez au moins une pièce."
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+#: src/routes/ref/part.$id.tsx
+msgid "In stock"
+msgstr "En stock"
+
+#: src/demo/ref-words.ts
+msgid "Replenishment of {name}"
+msgstr "Réapprovisionnement de {name}"
+
+#: src/demo/ref-words.ts
+#: src/routes/ref/settings.tsx
+msgid "Inventory settings"
+msgstr "Paramètres de l'inventaire"
+
+#: src/demo/ref-words.ts
+msgid "Subject"
+msgstr "Objet"
+
+#: src/demo/ref-words.ts
+msgid "Error: an email has an @."
+msgstr "Erreur : l'e-mail doit contenir un @."
+
+#: src/demo/ref-words.ts
+msgid "Which stock and order events reach whom, and how."
+msgstr "Quels événements de stock et de commande atteignent qui, et comment."
+
+#: src/demo/ref-visit.tsx
+#: src/demo/ref-words.ts
+msgid "Order"
+msgstr "Commande"
+
+#: src/routes/ref/mail.tsx
+msgid "Mail"
+msgstr "Messagerie"
+
+#: src/demo/ref-words.ts
+msgid "No reference"
+msgstr "Aucune référence"
+
+#: src/demo/ref-words.ts
+msgid "No action"
+msgstr "Aucune action"
+
+#: src/demo/ref-words.ts
+msgid "Quoted currency"
+msgstr "Devise indiquée"
+
+#: src/demo/ref-words.ts
+msgid "Author"
+msgstr "Auteur"
+
+#: src/demo/ref-words.ts
+msgid "Quantity"
+msgstr "Quantité"
+
+#: src/demo/ref-words.ts
+msgid "Export stock list"
+msgstr "Exporter la liste de stock"
+
+#: src/routes/ref/flow.tsx
+msgid "Remove approval"
+msgstr "Supprimer l'approbation"
+
+#: src/demo/ref-words.ts
+#: src/routes/ref/part.$id.tsx
+msgid "Part"
+msgstr "Pièce"
+
+#: src/demo/ref-words.ts
+msgid "Net 60"
+msgstr "Net 60"
+
+#: src/routes/ref/events.$id.tsx
+msgid "Entry"
+msgstr "Entrée"
+
+#: src/routes/ref/flow.tsx
+msgid "Hide details"
+msgstr "Masquer les détails"
+
+#: src/demo/ref-words.ts
+msgid "Sender, subject or order"
+msgstr "Expéditeur, objet ou commande"
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Electrical"
+msgstr "Électrique"
+
+#: src/demo/ref-words.ts
+msgid "Bays A to D, goods in at gate 2."
+msgstr "Baies A à D, entrée des marchandises à la porte 2."
+
+#: src/demo/ref-words.ts
+msgid "No supplier has the id {id}."
+msgstr "Aucun fournisseur n'a l'identifiant {id}."
+
+#: src/demo/ref-words.ts
+msgid "One part per order line; add more lines on the order page."
+msgstr "Une pièce par ligne de commande ; ajoutez des lignes sur la page de commande."
+
+#: src/demo/ref-words.ts
+msgid "Confirmation domains"
+msgstr "Domaines de confirmation"
+
+#: src/routes/ref/flow.tsx
+msgid "Run now"
+msgstr "Lancer maintenant"
+
+#: src/demo/ref-words.ts
+msgid "Default warehouse"
+msgstr "Entrepôt par défaut"
+
+#: src/demo/ref-words.ts
+msgid "Daily digest"
+msgstr "Récapitulatif quotidien"
+
+#: src/demo/ref-words.ts
+msgid "Reorder point"
+msgstr "Point de réapprovisionnement"
+
+#: src/demo/ref-words.ts
+msgid "Import opened"
+msgstr "Import ouvert"
+
+#: src/demo/ref-words.ts
+msgid "Net 30"
+msgstr "Net 30"
+
+#: src/demo/ref-words.ts
+msgid "Message"
+msgstr "Message"
+
+#: src/routes/ref/flow.tsx
+msgid "Email the order to the supplier"
+msgstr "Envoyer la commande par e-mail au fournisseur"
+
+#: src/demo/ref-words.ts
+msgid "Activity"
+msgstr "Activité"
+
+#: src/demo/ref-words.ts
+msgid "Display"
+msgstr "Affichage"
+
+#: src/demo/ref-words.ts
+msgid "{low} low, {out} out"
+msgstr "{low} faibles, {out} épuisées"
+
+#: src/demo/ref-words.ts
+msgid "Net 45"
+msgstr "Net 45"
+
+#: src/demo/ref-words.ts
+msgid "New email"
+msgstr "Nouvel e-mail"
+
+#: src/demo/ref-words.ts
+msgid "The morning after the due day."
+msgstr "Le matin qui suit le jour d'échéance."
+
+#: src/demo/ref-words.ts
+msgid "Search mail"
+msgstr "Rechercher dans les messages"
+
+#: src/demo/ref-words.ts
+msgid "{people} · {count, plural, one {# message} other {# messages}}"
+msgstr "{people} · {count, plural, one {# message} other {# messages}}"
+
+#: src/demo/ref-words.ts
+msgid "Parts supplied"
+msgstr "Pièces fournies"
+
+#: src/demo/ref-assistant.ts
+msgid "On site"
+msgstr "Sur place"
+
+#: src/demo/ref-words.ts
+msgid "Save changes"
+msgstr "Enregistrer les modifications"
+
+#: src/demo/ref-words.ts
+msgid "Every part with its stock, value and supplier, as a CSV."
+msgstr "Chaque pièce avec son stock, sa valeur et son fournisseur, au format CSV."
+
+#: src/demo/ref-words.ts
+msgid "SKU"
+msgstr "SKU"
+
+#: src/routes/ref/flow.tsx
+msgid "Approval"
+msgstr "Approbation"
+
+#: src/routes/ref/schedule.tsx
+msgid "This week"
+msgstr "Cette semaine"
+
+#: src/routes/ref/flow.tsx
+msgid "Then · Record the order in the accounts"
+msgstr "Puis · Enregistrer la commande dans la comptabilité"
+
+#: src/demo/ref-words.ts
+msgid "Receiving"
+msgstr "Réception"
+
+#: src/demo/ref-words.ts
+msgid "Name at least one recipient."
+msgstr "Indiquez au moins un destinataire."
+
+#: src/demo/ref-assistant.ts
+msgid "Plans and multi-step work"
+msgstr "Plans et travaux en plusieurs étapes"
+
+#: src/demo/ref-words.ts
+msgid "Once per part, when it crosses."
+msgstr "Une fois par pièce, au moment du franchissement."
+
+#: src/demo/ref-inventory.ts
+#: src/demo/ref-words.ts
+msgid "Preferred"
+msgstr "Préféré"
+
+#: src/demo/ref-words.ts
+msgid "Conversation"
+msgstr "Conversation"
+
+#: src/routes/ref/flow.tsx
+msgid "To the purchasing lead"
+msgstr "Au responsable des achats"
+
+#: src/demo/ref-words.ts
+msgid "Rating"
+msgstr "Évaluation"
+
+#: src/demo/ref-words.ts
+msgid "Where and when does it arrive?"
+msgstr "Où et quand arrive-t-elle ?"
+
+#: src/demo/ref-words.ts
+msgid "Approve"
+msgstr "Approuver"
+
+#: src/demo/ref-words.ts
+msgid "vs 30 days ago"
+msgstr "vs il y a 30 jours"
+
+#: src/demo/ref-words.ts
+msgid "Reference {reference}"
+msgstr "Référence {reference}"
+
+#: src/demo/ref-words.ts
+msgid "Phone"
+msgstr "Téléphone"
+
+#: src/demo/ref-words.ts
+msgid "New note"
+msgstr "Nouvelle note"
+
+#: src/demo/ref-words.ts
+msgid "Inventory"
+msgstr "Inventaire"
+
+#: src/demo/ref-words.ts
+msgid "{count} added to the draft order"
+msgstr "{count} ajouté au brouillon de commande"
+
+#: src/routes/ref/schedule.tsx
+msgid "Week"
+msgstr "Semaine"
+
+#: src/demo/ref-words.ts
+msgid "Danger zone"
+msgstr "Zone dangereuse"

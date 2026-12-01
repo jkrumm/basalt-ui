@@ -1,13 +1,24 @@
-/**
- * Content: an authored MDX article compiled at build time (vite.config.ts) and rendered through
- * `mdxComponents` inside `ArticleLayout`, which collects the on-this-page rail from its headings.
- */
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { navTarget } from 'basalt-ui/router'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { CodeBlock } from 'basalt-ui/content'
 import { ArticleLayout, Page, mdxComponents } from 'basalt-ui/page'
 import type { ComponentProps, ReactElement } from 'react'
 import Article from '../../demo/content-article.mdx'
+import ArticleDe from '../../demo/content-article.de.mdx'
+import ArticleEs from '../../demo/content-article.es.mdx'
+import ArticleFr from '../../demo/content-article.fr.mdx'
+import ArticleZh from '../../demo/content-article.zh-Hans.mdx'
+import { label } from '../../demo/i18n'
+
+/** The article is prose, so each language has its own file; English is the source. */
+const ARTICLES: Record<string, typeof Article> = {
+  de: ArticleDe,
+  es: ArticleEs,
+  fr: ArticleFr,
+  'zh-Hans': ArticleZh,
+}
 
 /** MDX hands `pre` a `<code>` element; `CodeBlock` takes the language and the text. */
 function Pre({ children }: { children?: ReactElement<ComponentProps<'code'>> }): ReactElement {
@@ -16,26 +27,28 @@ function Pre({ children }: { children?: ReactElement<ComponentProps<'code'>> }):
 }
 
 function ContentRoute(): ReactElement {
+  const { t, i18n } = useLingui()
+  const Body = ARTICLES[i18n.locale] ?? Article
   return (
     <Page area="kit-content">
       <ArticleLayout
         meta={{
-          title: 'Ship a page',
-          description: 'From the question to the frames, in four steps.',
+          title: t`Ship a page`,
+          description: t`From the question to the frames, in four steps.`,
           date: '2026-11-24',
           readingTime: 3,
         }}
         toc
-        prev={{ label: 'Charts', href: navTarget(linkOptions({ to: '/charts' })) }}
-        next={{ label: 'States', href: navTarget(linkOptions({ to: '/kit/states' })) }}
+        prev={{ label: t`Charts`, href: navTarget(linkOptions({ to: '/charts' })) }}
+        next={{ label: t`States`, href: navTarget(linkOptions({ to: '/kit/states' })) }}
       >
-        <Article components={{ ...mdxComponents, pre: Pre }} />
+        <Body components={{ ...mdxComponents, pre: Pre }} />
       </ArticleLayout>
     </Page>
   )
 }
 
 export const Route = createFileRoute('/kit/content')({
-  staticData: { title: 'Content' },
+  staticData: { title: label(msg`Content`) },
   component: ContentRoute,
 })

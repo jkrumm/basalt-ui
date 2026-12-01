@@ -26,6 +26,7 @@ export function Thread({ transport, history = [] }: Props) {
   return (
     <>
       <div className="grid min-h-0 flex-1 grid-rows-1">
+        {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
         <ScrollArea ref={scroll} aria-label="Conversation">
           <ol className="flex flex-col gap-6 p-4">
             {messages.map((m) => {
@@ -43,6 +44,7 @@ export function Thread({ transport, history = [] }: Props) {
       </div>
       <output className="sr-only">{!busy && last?.role === 'assistant' && textOf(last)}</output>
       <div className="p-3">
+        {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
         <Composer aria-label="Message" status={status} onStop={() => void stop()} onSend={onSend} />
       </div>
     </>

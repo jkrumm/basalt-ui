@@ -1,13 +1,5 @@
 /** What the page reads off one router week: the hours, the kinds, the first-try models and the latency. */
-import {
-  FIRST_TRY,
-  HOUR_MS,
-  KINDS,
-  KIND_NAMES,
-  MODELS,
-  MODEL_NAMES,
-  WEEK_HOURS,
-} from './router-week'
+import { FIRST_TRY, HOUR_MS, KINDS, MODELS, MODEL_NAMES, WEEK_HOURS } from './router-week'
 import type { Kind, Model, RouterWeek } from './router-week'
 
 /** The models some kind is tried on first, in the order of `MODELS`: the series of the fallback chart. */
@@ -36,7 +28,7 @@ export type ModelRow = {
   model: Model
   name: string
   /** The kinds this model is tried on first. */
-  leads: string
+  leads: readonly Kind[]
   requests: number
   fellBack: number
   /** Percent of the requests tried on it. */
@@ -142,7 +134,7 @@ export function summarize(week: RouterWeek): Summary {
     return {
       model,
       name: MODEL_NAMES[model],
-      leads: led.map((kind) => KIND_NAMES[kind]).join(', '),
+      leads: led,
       requests: tried,
       fellBack,
       rate: tried === 0 ? 0 : (fellBack / tried) * 100,

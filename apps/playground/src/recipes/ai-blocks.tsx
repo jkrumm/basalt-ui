@@ -11,11 +11,13 @@ import * as s from './ai-blocks-schemas'
 const c = col<s.Row>()
 const columns = [c.entity('name'), c.text('status'), c.number('value')]
 const color = { light: BASALT.brand, dark: BASALT.brand }
+// oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
 const bar = { mark: 'bar', key: 'v', label: 'Value', color, y: (d: s.Point) => d.value } as const
 const x = { value: (d: s.Point) => d.label }
 
 function Rows({ data }: { data: s.Row[] }) {
   const mode = { kind: 'client' } as const
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
   const t = useDataTable({ id: 'r', label: 'Rows', columns, data, mode, getRowId: (r) => r.name })
   return <DataTable table={t} height="fill" />
 }

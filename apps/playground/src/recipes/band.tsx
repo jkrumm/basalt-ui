@@ -62,10 +62,13 @@ export function FloorSpread(props: {
   const f = useFormat()
   const last = days.at(-1)
   const spread =
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
     last === undefined ? null : { label: 'Spread', value: eth(f, last.floor - last.bid) }
   return (
     <ChartCard
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Floor price"
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       subtitle="lowest ask and top bid, 90 days"
       figure={{
         value: last === undefined ? null : f.number(last.floor, { digits: 3 }),
@@ -74,6 +77,7 @@ export function FloorSpread(props: {
       footer={[spread]}
       chart={(box) => (
         <CartesianChart
+          // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
           label="Floor price and top bid over 90 days, with the spread between them and the alert"
           data={days}
           x={{ value: (d) => d.at }}

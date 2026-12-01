@@ -3,6 +3,9 @@
  * The window ends on AS_OF; every figure is derived from fixed tables and a seeded wave.
  */
 
+import { msg } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
+
 export const AS_OF = '2026-11-28'
 export const WINDOW = { from: 'Oct 30', to: 'Nov 28' } as const
 
@@ -34,12 +37,19 @@ export type Campaign = {
   daily: readonly number[]
 }
 
-export const CHANNEL_LABELS: Readonly<Record<Channel, string>> = {
-  search: 'Search',
-  social: 'Social',
-  video: 'Video',
-  audio: 'Audio',
-  apps: 'App store',
+export const CHANNEL_LABELS: Readonly<Record<Channel, MessageDescriptor>> = {
+  search: msg`Search`,
+  social: msg`Social`,
+  video: msg`Video`,
+  audio: msg`Audio`,
+  apps: msg`App store`,
+}
+
+export const OBJECTIVE_LABELS: Readonly<Record<Objective, MessageDescriptor>> = {
+  Prospecting: msg`Prospecting`,
+  Retargeting: msg`Retargeting`,
+  Winback: msg`Winback`,
+  'Brand search': msg`Brand search`,
 }
 
 /** [name, channel, market, objective, status, spend, budget, conversions, change, roas, target, new buyers] */

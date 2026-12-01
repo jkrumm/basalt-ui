@@ -18,10 +18,12 @@ export function AiCard({ api, prompt }: { api: string; prompt: string }) {
       : 'loading'
   return (
     <DataPanel
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Summary"
       phase={phase}
       bodySize={{ height: 160 }}
       body={() => (
+        // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
         <ScrollArea aria-label="Summary" className="max-h-64">
           <div
             data-state={isLoading ? 'streaming' : 'settled'}

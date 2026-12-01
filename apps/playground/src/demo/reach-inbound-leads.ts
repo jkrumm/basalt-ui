@@ -1,16 +1,88 @@
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 /** Inbound leads per month for 2026 against 2025: the seeded rows the leads query serves. */
 
 export type Grain = 'month' | 'quarter'
+
+export type MonthShort =
+  | 'Jan'
+  | 'Feb'
+  | 'Mar'
+  | 'Apr'
+  | 'May'
+  | 'Jun'
+  | 'Jul'
+  | 'Aug'
+  | 'Sep'
+  | 'Oct'
+  | 'Nov'
+  | 'Dec'
+export type MonthLong =
+  | 'January'
+  | 'February'
+  | 'March'
+  | 'April'
+  | 'May'
+  | 'June'
+  | 'July'
+  | 'August'
+  | 'September'
+  | 'October'
+  | 'November'
+  | 'December'
+export type Quarter = 'Q1' | 'Q2' | 'Q3' | 'Q4'
 
 /** One period of leads: this year's count and the same period a year earlier. */
 export type LeadPeriod = {
   key: string
   at: Date
-  label: string
+  /** The period's short name, the axis tick: `Jul`, `Q3`. */
+  label: MonthShort | Quarter
   /** The period's name in a readout: `July`, `Q3`. */
-  name: string
+  name: MonthLong | Quarter
   leads: number
   prior: number
+}
+
+/** The short name of each period, the axis tick the reader sees. */
+export const PERIOD_SHORT: Readonly<Record<MonthShort | Quarter, MessageDescriptor>> = {
+  Jan: msg`Jan`,
+  Feb: msg`Feb`,
+  Mar: msg`Mar`,
+  Apr: msg`Apr`,
+  May: msg`May`,
+  Jun: msg`Jun`,
+  Jul: msg`Jul`,
+  Aug: msg`Aug`,
+  Sep: msg`Sep`,
+  Oct: msg`Oct`,
+  Nov: msg`Nov`,
+  Dec: msg`Dec`,
+  Q1: msg`Q1`,
+  Q2: msg`Q2`,
+  Q3: msg`Q3`,
+  Q4: msg`Q4`,
+}
+
+/** The name of each period in a readout. */
+export const PERIOD_LONG: Readonly<Record<MonthLong | Quarter, MessageDescriptor>> = {
+  January: msg`January`,
+  February: msg`February`,
+  March: msg`March`,
+  April: msg`April`,
+  May: msg`May`,
+  June: msg`June`,
+  July: msg`July`,
+  August: msg`August`,
+  September: msg`September`,
+  October: msg`October`,
+  November: msg`November`,
+  December: msg`December`,
+  Q1: msg`Q1`,
+  Q2: msg`Q2`,
+  Q3: msg`Q3`,
+  Q4: msg`Q4`,
 }
 
 /** The fixed "as of" moment of the seed: the figures never read the clock. */
@@ -45,13 +117,14 @@ const BY_MONTH: readonly LeadPeriod[] = MONTHS.map(([label, name, leads, prior],
   prior,
 }))
 
-const BY_QUARTER: readonly LeadPeriod[] = [0, 1, 2, 3].map((q) => {
+const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'] as const
+const BY_QUARTER: readonly LeadPeriod[] = QUARTERS.map((quarter, q) => {
   const months = BY_MONTH.slice(q * 3, q * 3 + 3)
   return {
     key: `${YEAR}-q${q + 1}`,
     at: new Date(Date.UTC(YEAR, q * 3, 1)),
-    label: `Q${q + 1}`,
-    name: `Q${q + 1}`,
+    label: quarter,
+    name: quarter,
     leads: months.reduce((sum, m) => sum + m.leads, 0),
     prior: months.reduce((sum, m) => sum + m.prior, 0),
   }

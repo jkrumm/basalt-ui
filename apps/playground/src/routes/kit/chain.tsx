@@ -1,5 +1,7 @@
+import { msg } from '@lingui/core/macro'
 import { createFileRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
+import { label } from '../../demo/i18n'
 import { TASKS } from '../../demo/plan-chain'
 import { Plan, plan } from '../../recipes/view-switch'
 
@@ -11,7 +13,7 @@ function ChainRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/chain')({
-  staticData: { title: 'Dependency chain' },
+  staticData: { title: label(msg`Dependency chain`) },
   validateSearch: plan.validateSearch,
   search: { middlewares: plan.middlewares },
   component: ChainRoute,

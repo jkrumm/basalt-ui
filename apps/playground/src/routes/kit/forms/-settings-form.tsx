@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { FormSection } from 'basalt-ui/controls'
 import { useAppForm } from 'basalt-ui/form'
 import { Checkbox, CheckboxGroup } from 'basalt-ui/ui/checkbox'
@@ -22,6 +25,7 @@ import type { ReactElement } from 'react'
 import { z } from 'zod'
 import { useUnsavedGuard } from 'basalt-ui/router'
 import { LeaveConfirm } from 'basalt-ui/ui/leave-confirm'
+import { URL_SAMPLE } from '../../../demo/untranslated'
 import {
   ENVIRONMENTS,
   EVENTS,
@@ -31,6 +35,7 @@ import {
   TIME_ZONES,
   languageLabel,
   later,
+  translateOptions,
 } from './-specimen'
 import type { Strategy } from './-specimen'
 
@@ -74,12 +79,16 @@ const SAVED: Settings = {
   review: '2027-01-15',
 }
 
-const NAME = z.string().min(2, 'Use at least 2 characters.')
-const SLUG = z
-  .string()
-  .regex(/^[a-z0-9-]{2,32}$/, 'Use 2 to 32 lowercase letters, digits or dashes.')
-const EMAIL = z.email('Enter an address, like oncall@example.com.')
-const PARALLEL = z.number('Enter a number.').int().min(1, 'At least 1.').max(10, 'At most 10.')
+const NAME = z.string().min(2, { error: () => i18n._(msg`Use at least 2 characters.`) })
+const SLUG = z.string().regex(/^[a-z0-9-]{2,32}$/, {
+  error: () => i18n._(msg`Use 2 to 32 lowercase letters, digits or dashes.`),
+})
+const EMAIL = z.email({ error: () => i18n._(msg`Enter an address, like oncall@example.com.`) })
+const PARALLEL = z
+  .number({ error: () => i18n._(msg`Enter a number.`) })
+  .int()
+  .min(1, { error: () => i18n._(msg`At least 1.`) })
+  .max(10, { error: () => i18n._(msg`At most 10.`) })
 
 /**
  * A long settings form: four `FormSection`s of settings rows, one TanStack form across them and one
@@ -87,6 +96,7 @@ const PARALLEL = z.number('Enter a number.').int().min(1, 'At least 1.').max(10,
  * Leaving with unsaved changes asks first (`useUnsavedGuard` from `basalt-ui/router`).
  */
 export function SettingsForm(): ReactElement {
+  const { t } = useLingui()
   const form = useAppForm({
     // useAppForm checks each field on blur, every field on submit, and after a submit on every change, so a fix
     // clears its error at once.
@@ -102,14 +112,14 @@ export function SettingsForm(): ReactElement {
       <form.Form className="flex max-w-3xl flex-col gap-4">
         <div className="flex flex-col gap-4">
           <FormSection
-            title="General"
-            description="How the workspace is named and where it lives. One TanStack form across the four sections, bound through FormField."
+            title={t`General`}
+            description={t`How the workspace is named and where it lives. One TanStack form across the four sections, bound through FormField.`}
           >
             <form.AppField name="name" validators={{ onDynamic: NAME }}>
               {(f) => (
                 <f.FormField
-                  label="Workspace name"
-                  description="Shown in the header and in emails."
+                  label={t`Workspace name`}
+                  description={t`Shown in the header and in emails.`}
                   required
                 >
                   {(bind) => <Input {...bind} autoComplete="organization" />}
@@ -118,7 +128,7 @@ export function SettingsForm(): ReactElement {
             </form.AppField>
             <form.AppField name="slug" validators={{ onDynamic: SLUG }}>
               {(f) => (
-                <f.FormField label="URL slug" description="example.com/acme" required>
+                <f.FormField label={t`URL slug`} description={URL_SAMPLE} required>
                   {(bind) => <Input {...bind} autoComplete="off" spellCheck={false} />}
                 </f.FormField>
               )}
@@ -126,8 +136,8 @@ export function SettingsForm(): ReactElement {
             <form.AppField name="logo">
               {(f) => (
                 <f.FormField
-                  label="Logo"
-                  description="Square, shown in the header and on invoices."
+                  label={t`Logo`}
+                  description={t`Square, shown in the header and on invoices.`}
                 >
                   {(bind) => (
                     <FileUpload {...bind} accept="image/png,image/svg+xml" maxSize={1_048_576} />
@@ -137,18 +147,18 @@ export function SettingsForm(): ReactElement {
             </form.AppField>
             <form.AppField name="about">
               {(f) => (
-                <f.FormField label="Description" description="Shown to new members.">
+                <f.FormField label={t`Description`} description={t`Shown to new members.`}>
                   {(bind) => <Textarea {...bind} rows={3} autoComplete="off" />}
                 </f.FormField>
               )}
             </form.AppField>
             <form.AppField name="zone">
               {(f) => (
-                <f.FormField label="Time zone" description="Schedules and digests run in it.">
+                <f.FormField label={t`Time zone`} description={t`Schedules and digests run in it.`}>
                   {(bind) => (
                     <Combobox {...bind} items={TIME_ZONES}>
-                      <ComboboxInput aria-label="Time zone" placeholder="Search zones" />
-                      <ComboboxContent empty="No zone matches.">
+                      <ComboboxInput aria-label={t`Time zone`} placeholder={t`Search zones`} />
+                      <ComboboxContent empty={t`No zone matches.`}>
                         {(zone: string) => (
                           <ComboboxItem key={zone} value={zone}>
                             {zone}
@@ -163,22 +173,26 @@ export function SettingsForm(): ReactElement {
             <form.AppField name="environment">
               {(f) => (
                 <f.FormField
-                  label="Default environment"
-                  description="Where a new service deploys first."
+                  label={t`Default environment`}
+                  description={t`Where a new service deploys first.`}
                 >
                   {(bind) => (
-                    <Select {...bind} aria-label="Default environment" options={ENVIRONMENTS} />
+                    <Select
+                      {...bind}
+                      aria-label={t`Default environment`}
+                      options={translateOptions(t, ENVIRONMENTS)}
+                    />
                   )}
                 </f.FormField>
               )}
             </form.AppField>
           </FormSection>
-          <FormSection title="Deploys" description="How a merge reaches production.">
+          <FormSection title={t`Deploys`} description={t`How a merge reaches production.`}>
             <form.AppField name="autoDeploy">
               {(f) => (
                 <f.FormField
-                  label="Deploy main on push"
-                  description="A checkbox, not a switch: it applies when the form is saved."
+                  label={t`Deploy main on push`}
+                  description={t`A checkbox, not a switch: it applies when the form is saved.`}
                 >
                   {(bind) => <Checkbox {...bind} />}
                 </f.FormField>
@@ -187,10 +201,10 @@ export function SettingsForm(): ReactElement {
             <form.AppField name="strategy">
               {(f) => (
                 <f.FormField
-                  label="Rollout"
-                  description="How a deploy replaces the running version."
+                  label={t`Rollout`}
+                  description={t`How a deploy replaces the running version.`}
                 >
-                  {(bind) => <RadioGroup {...bind} options={STRATEGIES} />}
+                  {(bind) => <RadioGroup {...bind} options={translateOptions(t, STRATEGIES)} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -199,7 +213,10 @@ export function SettingsForm(): ReactElement {
                 strategy === 'canary' ? (
                   <form.AppField name="canary">
                     {(f) => (
-                      <f.FormField label="Canary share" description="Of traffic, before the rest.">
+                      <f.FormField
+                        label={t`Canary share`}
+                        description={t`Of traffic, before the rest.`}
+                      >
                         {(bind) => (
                           <Slider
                             {...bind}
@@ -219,8 +236,8 @@ export function SettingsForm(): ReactElement {
             <form.AppField name="parallel" validators={{ onDynamic: PARALLEL }}>
               {(f) => (
                 <f.FormField
-                  label="Parallel deploys"
-                  description="Services that roll out at once."
+                  label={t`Parallel deploys`}
+                  description={t`Services that roll out at once.`}
                   required
                 >
                   {(bind) => <NumberField {...bind} min={1} max={10} />}
@@ -230,27 +247,27 @@ export function SettingsForm(): ReactElement {
             <form.AppField name="size">
               {(f) => (
                 <f.FormField
-                  label="Instance size"
-                  description="For new services; each can override it."
+                  label={t`Instance size`}
+                  description={t`For new services; each can override it.`}
                 >
                   {(bind) => <Segmented {...bind} options={SIZES} />}
                 </f.FormField>
               )}
             </form.AppField>
           </FormSection>
-          <FormSection title="Notifications" description="Who hears about what.">
+          <FormSection title={t`Notifications`} description={t`Who hears about what.`}>
             <form.AppField name="events">
               {(f) => (
-                <f.FormField label="Notify when" description="Sent to the alert address.">
-                  {(bind) => <CheckboxGroup {...bind} options={EVENTS} />}
+                <f.FormField label={t`Notify when`} description={t`Sent to the alert address.`}>
+                  {(bind) => <CheckboxGroup {...bind} options={translateOptions(t, EVENTS)} />}
                 </f.FormField>
               )}
             </form.AppField>
             <form.AppField name="email" validators={{ onDynamic: EMAIL }}>
               {(f) => (
                 <f.FormField
-                  label="Alert address"
-                  description="A team list, not a person."
+                  label={t`Alert address`}
+                  description={t`A team list, not a person.`}
                   required
                 >
                   {(bind) => <Input {...bind} type="email" autoComplete="email" />}
@@ -259,7 +276,7 @@ export function SettingsForm(): ReactElement {
             </form.AppField>
             <form.AppField name="languages">
               {(f) => (
-                <f.FormField label="Digest languages" description="One digest per language.">
+                <f.FormField label={t`Digest languages`} description={t`One digest per language.`}>
                   {(bind) => (
                     <Combobox
                       {...bind}
@@ -268,11 +285,11 @@ export function SettingsForm(): ReactElement {
                       itemToStringLabel={languageLabel}
                     >
                       <ComboboxChips
-                        aria-label="Digest languages"
-                        placeholder="Add a language"
+                        aria-label={t`Digest languages`}
+                        placeholder={t`Add a language`}
                         itemToLabel={languageLabel}
                       />
-                      <ComboboxContent empty="No language matches.">
+                      <ComboboxContent empty={t`No language matches.`}>
                         {(code: string) => (
                           <ComboboxItem key={code} value={code}>
                             {languageLabel(code)}
@@ -285,18 +302,24 @@ export function SettingsForm(): ReactElement {
               )}
             </form.AppField>
           </FormSection>
-          <FormSection title="Maintenance" description="When nothing ships.">
+          <FormSection title={t`Maintenance`} description={t`When nothing ships.`}>
             <form.AppField name="freeze">
               {(f) => (
-                <f.FormField label="Deploy freeze" description="No deploys start in this span.">
-                  {(bind) => <DateRangePicker {...bind} aria-label="Deploy freeze" />}
+                <f.FormField
+                  label={t`Deploy freeze`}
+                  description={t`No deploys start in this span.`}
+                >
+                  {(bind) => <DateRangePicker {...bind} aria-label={t`Deploy freeze`} />}
                 </f.FormField>
               )}
             </form.AppField>
             <form.AppField name="review">
               {(f) => (
-                <f.FormField label="Next review" description="The owners get a reminder that day.">
-                  {(bind) => <DatePicker {...bind} aria-label="Next review" />}
+                <f.FormField
+                  label={t`Next review`}
+                  description={t`The owners get a reminder that day.`}
+                >
+                  {(bind) => <DatePicker {...bind} aria-label={t`Next review`} />}
                 </f.FormField>
               )}
             </form.AppField>
@@ -305,12 +328,12 @@ export function SettingsForm(): ReactElement {
             sticky
             actions={[
               {
-                label: 'Discard changes',
+                label: t`Discard changes`,
                 onClick: () => {
                   form.reset()
                 },
               },
-              { label: 'Save settings', primary: true },
+              { label: t`Save settings`, primary: true },
             ]}
           />
         </div>

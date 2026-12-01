@@ -3,61 +3,57 @@
  * 2011), committed as `cbbi.snapshot.json` and read through a query like any live source
  * (`../queries/cbbi.ts`), so a live endpoint replaces it with no change to the page. `scripts/cbbi-snapshot.ts` regenerates it.
  */
+import { msg } from '@lingui/core/macro'
+import type { useLingui } from '@lingui/react/macro'
 import type { Verdict } from 'basalt-ui/cards'
+
+export type Translate = ReturnType<typeof useLingui>['t']
 
 export const METRICS = [
   {
     key: 'piCycle',
     label: 'Pi Cycle Top',
-    about: 'The 111-day average against twice the 350-day one: the two meet at cycle tops.',
+    about: msg`The 111-day average against twice the 350-day one: the two meet at cycle tops.`,
   },
   {
     key: 'rupl',
     label: 'RUPL/NUPL',
-    about:
-      'The share of the market value held as unrealized profit: high means holders sit on large gains.',
+    about: msg`The share of the market value held as unrealized profit: high means holders sit on large gains.`,
   },
   {
     key: 'rhodl',
     label: 'RHODL Ratio',
-    about:
-      'Realized value of week-old coins against one-to-two-year-old coins: high means young coins dominate.',
+    about: msg`Realized value of week-old coins against one-to-two-year-old coins: high means young coins dominate.`,
   },
   {
     key: 'puell',
     label: 'Puell Multiple',
-    about:
-      'The value of daily miner issuance against its one-year average: high means miners earn far above normal.',
+    about: msg`The value of daily miner issuance against its one-year average: high means miners earn far above normal.`,
   },
   {
     key: 'ma2y',
     label: '2 Year MA',
-    about:
-      'The price against its two-year moving average and a multiple of it: high means far above trend.',
+    about: msg`The price against its two-year moving average and a multiple of it: high means far above trend.`,
   },
   {
     key: 'trolololo',
     label: 'Bitcoin Trolololo',
-    about:
-      'The price against the long-run logarithmic trend band: high means near the top of the band.',
+    about: msg`The price against the long-run logarithmic trend band: high means near the top of the band.`,
   },
   {
     key: 'mvrv',
     label: 'MVRV Z-Score',
-    about:
-      'The market value against the realized value as a Z-score: high means holders are far in profit.',
+    about: msg`The market value against the realized value as a Z-score: high means holders are far in profit.`,
   },
   {
     key: 'reserveRisk',
     label: 'Reserve Risk',
-    about:
-      'Long-term holder conviction against price: high means little conviction at a high price.',
+    about: msg`Long-term holder conviction against price: high means little conviction at a high price.`,
   },
   {
     key: 'woobull',
     label: 'Woobull Top Cap',
-    about:
-      'The price against the Top Cap, a running average of the price: high means near the top.',
+    about: msg`The price against the Top Cap, a running average of the price: high means near the top.`,
   },
 ] as const
 
@@ -129,18 +125,22 @@ export function buildDays(
 export const TOP = 80
 export const BOTTOM = 20
 
-export function verdictOf(score: number): Verdict {
-  if (score >= TOP) return { tone: 'bad', label: 'Near a top' }
-  if (score <= BOTTOM) return { tone: 'good', label: 'Near a bottom' }
-  return { tone: 'neutral', label: 'Mid-cycle' }
+/** A verdict as the cards read it, and its label's phrase in the middle of a sentence. */
+export type CycleVerdict = Verdict & { phrase: string }
+
+export function verdictOf(score: number, t: Translate): CycleVerdict {
+  if (score >= TOP) return { tone: 'bad', label: t(msg`Near a top`), phrase: t(msg`near a top`) }
+  if (score <= BOTTOM)
+    return { tone: 'good', label: t(msg`Near a bottom`), phrase: t(msg`near a bottom`) }
+  return { tone: 'neutral', label: t(msg`Mid-cycle`), phrase: t(msg`mid-cycle`) }
 }
 
 /** The halvings the history crosses: the block reward halves, each an event on the time axis. */
 export const HALVINGS = [
-  { at: new Date(Date.UTC(2012, 10, 28)), label: 'Halving', note: '50 to 25 BTC' },
-  { at: new Date(Date.UTC(2016, 6, 9)), label: 'Halving', note: '25 to 12.5 BTC' },
-  { at: new Date(Date.UTC(2020, 4, 11)), label: 'Halving', note: '12.5 to 6.25 BTC' },
-  { at: new Date(Date.UTC(2024, 3, 20)), label: 'Halving', note: '6.25 to 3.125 BTC' },
+  { at: new Date(Date.UTC(2012, 10, 28)), label: msg`Halving`, note: msg`50 to 25 BTC` },
+  { at: new Date(Date.UTC(2016, 6, 9)), label: msg`Halving`, note: msg`25 to 12.5 BTC` },
+  { at: new Date(Date.UTC(2020, 4, 11)), label: msg`Halving`, note: msg`12.5 to 6.25 BTC` },
+  { at: new Date(Date.UTC(2024, 3, 20)), label: msg`Halving`, note: msg`6.25 to 3.125 BTC` },
 ] as const
 
 /** One cycle: the lowest close in the two years before a halving to the highest in the two years after. */
@@ -158,7 +158,7 @@ export type Cycle = {
 
 const TWO_YEARS_MS = 730 * DAY_MS
 
-export function cyclesOf(days: readonly Day[]): Cycle[] {
+export function cyclesOf(days: readonly Day[], t: Translate): Cycle[] {
   return HALVINGS.flatMap(({ at }) => {
     const before = days.filter((d) => d.t <= at && d.t.getTime() >= at.getTime() - TWO_YEARS_MS)
     const after = days.filter((d) => d.t >= at && d.t.getTime() <= at.getTime() + TWO_YEARS_MS)
@@ -174,7 +174,7 @@ export function cyclesOf(days: readonly Day[]): Cycle[] {
     return [
       {
         id: String(at.getUTCFullYear()),
-        label: `${at.getUTCFullYear()} halving`,
+        label: t(msg`${at.getUTCFullYear()} halving`),
         from: low.t,
         to: high.t,
         bottom: low.price,

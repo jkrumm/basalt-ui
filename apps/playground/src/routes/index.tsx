@@ -2,11 +2,13 @@
  * The landing page is the tour: the stops of the nav's `tour` section in order, each a card that
  * links to its page and names the parts it proves.
  */
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { CardGrid, Page, Section } from 'basalt-ui/page'
 import { Card } from 'basalt-ui/ui/card'
 import type { ReactElement } from 'react'
-import { resolveLabel, useLocale } from '../demo/i18n'
+import { label, resolveLabel, useLocale } from '../demo/i18n'
 import { NAV } from '../demo/nav-model'
 import { TOUR } from '../demo/tour'
 
@@ -18,14 +20,14 @@ const STOPS = (NAV.sections.find((section) => section.id === 'tour')?.items ?? [
 const ACCOUNT_PAGES = [
   {
     to: '/sign-in',
-    label: 'Sign in',
-    line: 'A username and a password, a reset link that ends in a sent state, and the demo login.',
+    label: msg`Sign in`,
+    line: msg`A username and a password, a reset link that ends in a sent state, and the demo login.`,
     parts: 'useAppForm, FormField, PasswordInput, Alert',
   },
   {
     to: '/register',
-    label: 'Register',
-    line: 'A name, an email and a new password; the server refuses one address, on the field.',
+    label: msg`Register`,
+    line: msg`A name, an email and a new password; the server refuses one address, on the field.`,
     parts: 'useAppForm, toSubmitErrors, PasswordInput',
   },
 ] as const
@@ -34,67 +36,68 @@ const ACCOUNT_PAGES = [
 const REFERENCE_BUILDS = [
   {
     to: '/kit/reach/slo',
-    label: 'Reliability index',
-    line: 'A table of SLOs beside a ranked budget chart, one focus for both.',
+    label: msg`Reliability index`,
+    line: msg`A table of SLOs beside a ranked budget chart, one focus for both.`,
     parts: 'DataPanel, frameTabs, CartesianChart, useChartFocus',
   },
   {
     to: '/kit/reach/campaigns',
-    label: 'Campaign performance',
-    line: 'A six-figure strip over a table of sparklines, bullets and toned changes.',
+    label: msg`Campaign performance`,
+    line: msg`A six-figure strip over a table of sparklines, bullets and toned changes.`,
     parts: 'DataPanel, c.spark, c.meter, c.progress',
   },
   {
     to: '/kit/reach/service-visits',
-    label: 'Service visits',
-    line: 'A three-week day grid per kitchen with a coverage meter.',
+    label: msg`Service visits`,
+    line: msg`A three-week day grid per kitchen with a coverage meter.`,
     parts: 'c.run, c.cell, DateStepper',
   },
   {
     to: '/kit/reach/product-kpis',
-    label: 'Product KPIs',
-    line: 'Revenue, profit and a weekly promo strip per product, scored against guardrails.',
+    label: msg`Product KPIs`,
+    line: msg`Revenue, profit and a weekly promo strip per product, scored against guardrails.`,
     parts: 'c.spark, c.meter, rowState',
   },
   {
     to: '/kit/reach/prospects',
-    label: 'Prospects',
-    line: 'Counted intent tiles that filter a table of companies.',
+    label: msg`Prospects`,
+    line: msg`Counted intent tiles that filter a table of companies.`,
     parts: 'frameTiles, c.meter, c.select',
   },
   {
     to: '/kit/reach/inbound-leads',
-    label: 'Inbound leads',
-    line: 'This year against last, with a fitted trend.',
+    label: msg`Inbound leads`,
+    line: msg`This year against last, with a fitted trend.`,
     parts: 'ChartCard, custom series',
   },
   {
     to: '/kit/reach/floor-price',
-    label: 'Floor price',
-    line: 'A spread band, a recolored floor under an alert line, a figure strip.',
+    label: msg`Floor price`,
+    line: msg`A spread band, a recolored floor under an alert line, a figure strip.`,
     parts: 'ChartCard, band series, refLine',
   },
   {
     to: '/kit/reach/job-tiles',
-    label: 'Job health tiles',
-    line: 'Four stat tiles over the jobs they summarise.',
+    label: msg`Job health tiles`,
+    line: msg`Four stat tiles over the jobs they summarise.`,
     parts: 'StatCard, MiniBars, Sparkline, Meter',
   },
   {
     to: '/kit/reach/run-history',
-    label: 'Run history',
-    line: 'Each job’s last runs as a tracker: height is duration, color the outcome.',
+    label: msg`Run history`,
+    line: msg`Each job’s last runs as a tracker: height is duration, color the outcome.`,
     parts: 'DataPanel, c.spark capsules',
   },
   {
     to: '/kit/reach/energy',
-    label: 'Energy',
-    line: 'Charge plan, price and self-sufficiency as three small chart cards.',
+    label: msg`Energy`,
+    line: msg`Charge plan, price and self-sufficiency as three small chart cards.`,
     parts: 'ChartCard, zones, PageAside',
   },
 ] as const
 
 function IndexRoute(): ReactElement {
+  const { t } = useLingui()
   const locale = useLocale()
   return (
     <Page area="home">
@@ -108,7 +111,7 @@ function IndexRoute(): ReactElement {
                   <span className="text-muted-foreground tabular-nums">{index + 1}</span>
                   {resolveLabel(item.label, locale)}
                 </span>
-                <span className="text-sm text-muted-foreground">{stop?.line}</span>
+                <span className="text-sm text-muted-foreground">{stop && t(stop.line)}</span>
                 <span className="font-mono text-xs text-muted-foreground">{stop?.parts}</span>
               </div>
             </Card>
@@ -116,15 +119,15 @@ function IndexRoute(): ReactElement {
         })}
       </CardGrid>
       <Section
-        title="Rebuilt references"
-        summary="Ten ReUI blocks built from the public exports alone, each with its query, URL state and phone layout."
+        title={t`Rebuilt references`}
+        summary={t`Ten ReUI blocks built from the public exports alone, each with its query, URL state and phone layout.`}
       >
         <CardGrid min="narrow">
           {REFERENCE_BUILDS.map((entry) => (
             <Card key={entry.to} render={<Link to={entry.to} />}>
               <div className="flex flex-col gap-1">
-                <span className="text-sm font-medium text-foreground">{entry.label}</span>
-                <span className="text-sm text-muted-foreground">{entry.line}</span>
+                <span className="text-sm font-medium text-foreground">{t(entry.label)}</span>
+                <span className="text-sm text-muted-foreground">{t(entry.line)}</span>
                 <span className="font-mono text-xs text-muted-foreground">{entry.parts}</span>
               </div>
             </Card>
@@ -132,15 +135,15 @@ function IndexRoute(): ReactElement {
         </CardGrid>
       </Section>
       <Section
-        title="Account pages"
-        summary="Drawn outside the shell. The demo signs in with demo and demo."
+        title={t`Account pages`}
+        summary={t`Drawn outside the shell. The demo signs in with demo and demo.`}
       >
         <CardGrid min="narrow">
           {ACCOUNT_PAGES.map((entry) => (
-            <Card key={entry.label} render={<Link to={entry.to} />}>
+            <Card key={t(entry.label)} render={<Link to={entry.to} />}>
               <div className="flex flex-col gap-1">
-                <span className="text-sm font-medium text-foreground">{entry.label}</span>
-                <span className="text-sm text-muted-foreground">{entry.line}</span>
+                <span className="text-sm font-medium text-foreground">{t(entry.label)}</span>
+                <span className="text-sm text-muted-foreground">{t(entry.line)}</span>
                 <span className="font-mono text-xs text-muted-foreground">{entry.parts}</span>
               </div>
             </Card>
@@ -152,6 +155,6 @@ function IndexRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/')({
-  staticData: { title: 'Tour' },
+  staticData: { title: label(msg`Tour`) },
   component: IndexRoute,
 })

@@ -16,6 +16,7 @@ function RunPage() {
   const { id } = Route.useParams()
   // The fallback is the same frame, with phase loading.
   return (
+    // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
     <Suspense fallback={<ChartCard title="Run" phase="loading" />}>
       <RunCard id={id} />
     </Suspense>
@@ -32,6 +33,7 @@ function RunCard({ id }: { id: string }) {
         <MiniBars
           height={box.height}
           points={data.splits}
+          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
           sentence={`${data.title}: ${data.splits.length} split times`}
         />
       )}

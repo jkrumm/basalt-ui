@@ -21,11 +21,14 @@ export function SeamLinked({ samples }: { samples: readonly Sample[] }) {
       </div>
       <CartesianChart<Sample>
         data={samples}
+        // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
         label="Daily samples, one value per day"
         x={{ value: (s) => s.day }}
+        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
         series={[{ mark: 'dot', key: 'value', label: 'Value', color, y: (s) => s.value }]}
         focus={focus}
       />
+      {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
       <ScrollArea aria-label="Versions" className="max-h-32">
         {versions.map((version) => (
           <div

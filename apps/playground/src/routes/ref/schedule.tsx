@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useFormat, useControl } from 'basalt-ui'
@@ -9,6 +11,7 @@ import { defineControls, field, navTarget } from 'basalt-ui/router'
 import { Calendar } from 'basalt-ui/ui/calendar'
 import { Truck } from 'lucide-react'
 import type { ReactElement } from 'react'
+import { label } from '../../demo/i18n'
 import { TODAY } from '../../demo/ref-inventory'
 import { VISIT_LABELS, visitsShown } from '../../demo/ref-schedule'
 import { visitsQuery } from '../../queries/ref-schedule'
@@ -21,12 +24,12 @@ const store = defineControls({
   fields: {
     view: field
       .enum(['week', 'month', 'day'], 'week')
-      .labels({ week: 'Week', month: 'Month', day: 'Day' }),
+      .labels({ week: label(msg`Week`), month: label(msg`Month`), day: label(msg`Day`) }),
     date: field.string(''),
   },
 })
 
-const LIST_TITLE = { day: 'This day', week: 'This week', month: 'This month' } as const
+const LIST_TITLE = { day: msg`This day`, week: msg`This week`, month: msg`This month` } as const
 
 const visitLink = (v: Visit) =>
   navTarget(linkOptions({ to: '/ref/events/$id', params: { id: v.id } }))
@@ -38,6 +41,7 @@ const visitLink = (v: Visit) =>
  * Escape. An entry is a record link, so the app's peek opens it and the address holds it.
  */
 function ScheduleRoute(): ReactElement {
+  const { t } = useLingui()
   const query = shotState(useQuery(visitsQuery))
   const f = useFormat()
   const [view] = useControl(store.field.view)
@@ -53,7 +57,7 @@ function ScheduleRoute(): ReactElement {
         actions={[
           {
             id: 'new',
-            label: 'Book delivery',
+            label: t`Book delivery`,
             icon: Truck,
             primary: true,
             onClick: () => undefined,
@@ -62,7 +66,7 @@ function ScheduleRoute(): ReactElement {
       />
       <div data-shot="schedule" className="flex min-h-0 flex-1 flex-col">
         <Schedule
-          label="Deliveries and supplier calls"
+          label={t`Deliveries and supplier calls`}
           events={query.data}
           phase={query}
           view={store.field.view}
@@ -71,7 +75,7 @@ function ScheduleRoute(): ReactElement {
           actions={[
             {
               id: 'copy-title',
-              label: 'Copy summary',
+              label: t`Copy summary`,
               run: (visit) => void navigator.clipboard?.writeText(visit.title),
             },
           ]}
@@ -82,19 +86,19 @@ function ScheduleRoute(): ReactElement {
             upNext: 0,
             content: (
               <EventList
-                title={LIST_TITLE[view]}
+                title={t(LIST_TITLE[view])}
                 items={shown.map((v) => ({
                   id: v.id,
                   at: v.start,
                   title: v.title,
-                  chips: [VISIT_LABELS[v.kind]],
+                  chips: [t(VISIT_LABELS[v.kind])],
                 }))}
                 phase={query}
                 focus={focus}
                 actions={[
                   {
                     id: 'copy-title',
-                    label: 'Copy summary',
+                    label: t`Copy summary`,
                     run: (entry) => void navigator.clipboard?.writeText(entry.title),
                   },
                 ]}
@@ -113,7 +117,7 @@ function ScheduleRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/ref/schedule')({
-  staticData: { title: 'Schedule' },
+  staticData: { title: label(msg`Schedule`) },
   validateSearch: store.validateSearch,
   search: { middlewares: store.middlewares },
   component: ScheduleRoute,

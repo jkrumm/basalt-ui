@@ -1,3 +1,4 @@
+import { Trans } from '@lingui/react/macro'
 import { Link } from '@tanstack/react-router'
 import { Page } from 'basalt-ui/page'
 import { SCENARIO_NAMES, findScenario } from './registry'
@@ -17,7 +18,9 @@ export function ScenarioView({
   if (render === undefined) {
     return (
       <Page area="scenarios">
-        <p className="m-0 text-sm font-medium">No scenario named "{name}"</p>
+        <p className="m-0 text-sm font-medium">
+          <Trans>No scenario named "{name}"</Trans>
+        </p>
         <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
           {SCENARIO_NAMES.map((known) => (
             <li key={known}>

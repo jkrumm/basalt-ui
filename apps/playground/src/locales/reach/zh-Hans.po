@@ -1,0 +1,2133 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh-Hans\n"
+
+#: src/demo/reach-service-visits.ts
+msgid "hood vent"
+msgstr "排烟罩"
+
+#. placeholder {0}: next.every - (next.nextIn ?? 0)
+#. placeholder {1}: next.every
+#. placeholder {2}: next.name
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} of {1} minutes to the next run of {2}"
+msgstr "距{2}下次运行还有{0}/{1}分钟"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Volume"
+msgstr "成交量"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "7-day mean"
+msgstr "7日均值"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Book all"
+msgstr "全部预约"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Book due visits"
+msgstr "预约到期的上门服务"
+
+#: src/demo/reach-campaigns.ts
+msgid "Audio"
+msgstr "音频"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "SLO state"
+msgstr "SLO 状态"
+
+#: src/demo/reach-service-visits.ts
+msgid "{label} due {due}"
+msgstr "{label}到期：{due}"
+
+#: src/demo/reach-service-visits.ts
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "On track"
+msgstr "进展正常"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "At 99.5%"
+msgstr "达到99.5%"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{name}: {outcome}, {pct}%"
+msgstr "{name}：{outcome}，{pct}%"
+
+#. placeholder {0}: all.length - count('paused')
+#. placeholder {1}: all.length
+#. placeholder {2}: count('healthy')
+#. placeholder {3}: count('failing')
+#. placeholder {4}: count('paused')
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} of {1} jobs active: {2} healthy, {3} failing, {4} paused"
+msgstr "{0}/{1}个任务运行中：{2}个正常，{3}个失败，{4}个已暂停"
+
+#: src/routes/kit/reach/floor-price.tsx
+#: src/routes/kit/reach/inbound-leads.tsx
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Updated"
+msgstr "已更新"
+
+#: src/demo/reach-energy.ts
+msgid "Thu"
+msgstr "周四"
+
+#: src/demo/reach-campaigns.ts
+msgid "Winback"
+msgstr "客户挽回"
+
+#. placeholder {0}: 24 - below
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} of 24 hours in SLO"
+msgstr "24小时中{0}小时达到SLO"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Past −100%"
+msgstr "超过 −100%"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Timed out"
+msgstr "超时"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Compare with {PRIOR_YEAR}"
+msgstr "与{PRIOR_YEAR}比较"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Reset view"
+msgstr "重置视图"
+
+#: src/demo/reach-energy.ts
+msgid "Wed"
+msgstr "周三"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{service}, {status}"
+msgstr "{service}，{status}"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Promo weeks"
+msgstr "促销周"
+
+#: src/demo/reach-service-visits.ts
+msgid "cold room"
+msgstr "冷库"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Copy as CSV"
+msgstr "复制为 CSV"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Newly exhausted"
+msgstr "新耗尽"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Due or awaiting the crew"
+msgstr "到期或等待施工队"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Apr"
+msgstr "4月"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "covered"
+msgstr "已覆盖"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Disqualify"
+msgstr "取消资格"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Paging"
+msgstr "呼叫"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "One tick per week, oldest first: a promo week, a promo that lost money, a full-price week at the sales target, or a quiet week under it."
+msgstr "每周一格，按时间从早到晚：促销周、促销亏损周、达到销售目标的全价周，或低于目标的平淡周。"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Inbound leads"
+msgstr "入站线索"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Quarter"
+msgstr "季度"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Inbound leads per month, {YEAR} against {PRIOR_YEAR}"
+msgstr "按月入站线索，{YEAR}年对比{PRIOR_YEAR}年"
+
+#: src/demo/reach-prospects.ts
+msgid "Manufacturing"
+msgstr "制造业"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "No SLO matches this search, team and tab."
+msgstr "没有符合此搜索、团队和标签页的 SLO。"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Mute all alerts"
+msgstr "静音所有告警"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "May"
+msgstr "5月"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Feb"
+msgstr "2月"
+
+#: src/demo/reach-service-visits.ts
+msgid "Fire"
+msgstr "消防"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "February"
+msgstr "二月"
+
+#. placeholder {0}: format.percent(totals.clicks / totals.impressions, { maximumFractionDigits: 1 })
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} CTR"
+msgstr "{0} 点击率"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "ready {readyBy}"
+msgstr "{readyBy}前就绪"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "nobody"
+msgstr "无人"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Top bid, SOL"
+msgstr "最高出价，SOL"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Area fill"
+msgstr "面积填充"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Charge plan"
+msgstr "充电计划"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Time to the next run"
+msgstr "距下次运行"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Stems"
+msgstr "茎线"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "vs {avgText} avg today"
+msgstr "与今日均值{avgText}相比"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Range"
+msgstr "范围"
+
+#. placeholder {0}: COLLECTION.items
+#: src/routes/kit/reach/floor-price.tsx
+msgid "{0, plural, one {# item} other {# items}}"
+msgstr "{0, plural, other {#项}}"
+
+#: src/routes/kit/reach/product-kpis.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "At risk"
+msgstr "有风险"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Buying intent from 0 to 100, scored from the signals: high from 65, medium from 40."
+msgstr "购买意向从 0 到 100，根据信号评分：65 起为高，40 起为中。"
+
+#: src/demo/reach-campaigns.ts
+msgid "Brand search"
+msgstr "品牌搜索"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Companies that fit your customer profile"
+msgstr "符合客户画像的公司"
+
+#. placeholder {0}: row.name
+#. placeholder {1}: row.marks.filter((w) => w.mark === 'promo' || w.mark === 'loss').length
+#. placeholder {2}: row.marks.filter((w) => w.mark === 'loss').length
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0}: {1} promo weeks, {2} at a loss"
+msgstr "{0}：{1} 个促销周，其中 {2} 个亏损"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Failed"
+msgstr "失败"
+
+#: src/demo/reach-service-visits.ts
+#: src/routes/kit/reach/product-kpis.tsx
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Missed"
+msgstr "已错过"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Company"
+msgstr "公司"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "In SLO"
+msgstr "符合SLO"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Tonight"
+msgstr "今晚"
+
+#: src/demo/reach-service-visits.ts
+msgid "Tu"
+msgstr "二"
+
+#: src/demo/reach-prospects.ts
+msgid "High intent"
+msgstr "高意向"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "No kitchens are on the visit plan yet. Add a kitchen to book its first visit."
+msgstr "上门计划中暂无厨房。添加厨房以预约首次上门服务。"
+
+#. placeholder {0}: runsNextHour(all)
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} runs in the next hour"
+msgstr "未来一小时内有{0}次运行"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Covered"
+msgstr "已覆盖"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{total} runs: {nSucceeded} succeeded, {nFailed} failed, {nTimedOut} timed out, {nSkipped} skipped"
+msgstr "共{total}次运行：{nSucceeded}次成功，{nFailed}次失败，{nTimedOut}次超时，{nSkipped}次跳过"
+
+#: src/demo/reach-prospects.ts
+msgid "Finance"
+msgstr "财务"
+
+#. placeholder {0}: times(row.roas)
+#. placeholder {1}: times(row.targetRoas)
+#: src/routes/kit/reach/campaigns.tsx
+msgid "ROAS {0} against a {1} target"
+msgstr "ROAS {0}，目标 {1}"
+
+#: src/demo/reach-product-kpis.ts
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Revenue"
+msgstr "营收"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{below} below"
+msgstr "{below}个低于目标"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Failing"
+msgstr "失败中"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "at risk"
+msgstr "有风险"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Off track"
+msgstr "偏离目标"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Charging {chargeFrom}–{chargeTo}"
+msgstr "充电 {chargeFrom}–{chargeTo}"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Moving average"
+msgstr "移动平均"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Skipped"
+msgstr "已跳过"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Leads {YEAR}"
+msgstr "{YEAR}年线索"
+
+#: src/demo/reach-service-visits.ts
+msgid "Cooling"
+msgstr "制冷"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Add kitchen"
+msgstr "添加厨房"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{sign}{rate} leads a quarter"
+msgstr "每季度{sign}{rate}条线索"
+
+#: src/routes/kit/reach/floor-price.tsx
+#: src/routes/kit/reach/inbound-leads.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Copy summary"
+msgstr "复制摘要"
+
+#: src/demo/reach-campaigns.ts
+#: src/routes/kit/reach/prospects.tsx
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Search"
+msgstr "搜索"
+
+#. placeholder {0}: count('on-track')
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0} on track"
+msgstr "{0}个进展正常"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Price"
+msgstr "价格"
+
+#: src/demo/reach-prospects.ts
+msgid "Researching"
+msgstr "调研中"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Ran"
+msgstr "已运行"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Medium"
+msgstr "中"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Promo weeks at a loss"
+msgstr "亏损的促销周"
+
+#: src/demo/reach-prospects.ts
+msgid "Low intent"
+msgstr "低意向"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "The catalog holds no products yet. Add one to start scoring it."
+msgstr "目录中暂无产品。添加产品后即可开始评分。"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Success, 24 h"
+msgstr "成功，24 小时"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Grid price per hour today: the hours so far and the day-ahead forecast"
+msgstr "今日每小时电网电价：已过去的时段与次日预测"
+
+#. placeholder {0}: row.name
+#. placeholder {1}: t(VERDICT_LABELS[row.verdict])
+#. placeholder {2}: row.met
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0}: {1}, {2} of 3 guardrails met"
+msgstr "{0}：{1}，已达成 {2}/3 项护栏"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "SLO"
+msgstr "SLO"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Avg spread"
+msgstr "平均价差"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "day {day}"
+msgstr "第 {day} 天"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{name}: last run {outcome}, {pct}% succeeded"
+msgstr "{name}：上次运行{outcome}，成功率{pct}%"
+
+#: src/demo/reach-campaigns.ts
+msgid "App store"
+msgstr "应用商店"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Slowest p95"
+msgstr "最慢 P95"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "7D"
+msgstr "7天"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Impressions"
+msgstr "展示量"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{nFailed} failed · {nTimedOut} timed out · {nSkipped} skipped"
+msgstr "{nFailed}次失败 · {nTimedOut}次超时 · {nSkipped}次跳过"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Share of the house's use covered by solar, per day, against the target"
+msgstr "每日太阳能覆盖的家庭用电占比，对比目标"
+
+#: src/demo/reach-prospects.ts
+msgid "Software"
+msgstr "软件"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "All services"
+msgstr "全部服务"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "due, not booked"
+msgstr "已到期，未预约"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "3-period average"
+msgstr "3期平均值"
+
+#: src/demo/reach-prospects.ts
+msgid "Medium intent"
+msgstr "中意向"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "against the window before"
+msgstr "对比前一时段"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Attainment"
+msgstr "达成率"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "No job matches this status and search."
+msgstr "没有符合此状态和搜索条件的任务。"
+
+#. placeholder {0}: row.name
+#. placeholder {1}: row.met
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0}: not scored, {1} of 3 guardrails met"
+msgstr "{0}：未评分，已达成 {1}/3 项护栏"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Service visits"
+msgstr "上门服务"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Month-end headcount over the last six months, and its change."
+msgstr "近六个月的月末人数及其变化。"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Delete"
+msgstr "删除"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Last 7 days"
+msgstr "最近7天"
+
+#. placeholder {0}: times(totals.targetRoas)
+#: src/routes/kit/reach/campaigns.tsx
+msgid "target {0}"
+msgstr "目标 {0}"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "At target, full price"
+msgstr "达到目标，全价"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Campaign"
+msgstr "活动"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Blended CPA"
+msgstr "综合 CPA"
+
+#. placeholder {0}: p.company
+#: src/routes/kit/reach/prospects.tsx
+msgid "Owner of {0}"
+msgstr "{0} 的负责人"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "awaiting the crew"
+msgstr "等待施工队"
+
+#: src/demo/reach-energy.ts
+msgid "Sun"
+msgstr "周日"
+
+#: src/demo/reach-prospects.ts
+msgid "Healthcare"
+msgstr "医疗保健"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "SLOs"
+msgstr "SLO"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "August"
+msgstr "八月"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Book visit"
+msgstr "预约上门"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Live"
+msgstr "投放中"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "No kitchen contracts {servicePhrase}."
+msgstr "{servicePhrase}暂无厨房合同。"
+
+#: src/demo/reach-prospects.ts
+msgid "Disqualified"
+msgstr "已排除"
+
+#: src/demo/reach-service-visits.ts
+msgid "Done"
+msgstr "已完成"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Charge now"
+msgstr "立即充电"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Intent"
+msgstr "意向"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Manager"
+msgstr "经理"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "No runs to count"
+msgstr "没有可统计的运行"
+
+#: src/demo/reach-service-visits.ts
+msgid "fire system"
+msgstr "消防系统"
+
+#. placeholder {0}: change(p)
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{name}: {leadCount} vs {priorCount}, {0}"
+msgstr "{name}：{leadCount}，对比{priorCount}，{0}"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "October"
+msgstr "十月"
+
+#: src/demo/reach-slo.ts
+msgid "SRE"
+msgstr "SRE"
+
+#: src/demo/reach-service-visits.ts
+msgid "{label} missed"
+msgstr "{label}已错过"
+
+#. placeholder {0}: ids.length
+#: src/routes/kit/reach/prospects.tsx
+msgid "{0, plural, one {# company} other {# companies}} assigned to {who}"
+msgstr "{0, plural, other {#家公司}}分配给{who}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "New SLO"
+msgstr "新建 SLO"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Unassigned"
+msgstr "未分配"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{name}: {left} budget left, {state}"
+msgstr "{name}：剩余预算{left}，{state}"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Today"
+msgstr "今天"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Last run failed"
+msgstr "上次运行失败"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Run window"
+msgstr "运行时段"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Linear trend"
+msgstr "线性趋势"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Below target"
+msgstr "低于目标"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Met"
+msgstr "已达成"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Measure at"
+msgstr "测量于"
+
+#: src/demo/reach-service-visits.ts
+msgid "Grease trap"
+msgstr "隔油池"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Longest streak {longest} runs"
+msgstr "最长连续{longest}次运行"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Plan a promotion"
+msgstr "计划促销"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Duplicate"
+msgstr "重复"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Revenue per dollar spent, against the campaign’s own target (the tick). Higher is better."
+msgstr "每花费一美元的收入，对比活动自身的目标（刻度线）。越高越好。"
+
+#: src/demo/reach-service-visits.ts
+msgid "Su"
+msgstr "日"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "No trend"
+msgstr "无趋势"
+
+#: src/demo/reach-slo.ts
+msgid "Platform"
+msgstr "平台"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "KPI status"
+msgstr "KPI 状态"
+
+#: src/routes/kit/reach/run-history.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "{shiftSign}{shift} pts"
+msgstr "{shiftSign}{shift}个百分点"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Inbound leads per quarter, {YEAR} against {PRIOR_YEAR}"
+msgstr "按季度入站线索，{YEAR}年对比{PRIOR_YEAR}年"
+
+#. placeholder {0}: share(row.spend / row.budget)
+#. placeholder {1}: usd(row.budget)
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} of {1}"
+msgstr "{0} / {1}"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Active jobs"
+msgstr "运行中任务"
+
+#: src/demo/reach-service-visits.ts
+msgid "deep clean"
+msgstr "深度清洁"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "All jobs"
+msgstr "全部任务"
+
+#: src/demo/reach-service-visits.ts
+msgid "Grease"
+msgstr "油污"
+
+#: src/demo/reach-energy.ts
+msgid "Mon"
+msgstr "周一"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "target {solarTarget}%"
+msgstr "目标{solarTarget}%"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{outcome} · {time}"
+msgstr "{outcome} · {time}"
+
+#: src/demo/reach-service-visits.ts
+msgid "Clean"
+msgstr "清洁"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Hand over"
+msgstr "移交"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{service}: {state}"
+msgstr "{service}：{state}"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "New campaign"
+msgstr "新建活动"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Headquarters"
+msgstr "总部"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Search jobs"
+msgstr "搜索任务"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "All teams"
+msgstr "全部团队"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Spend"
+msgstr "花费"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "This period"
+msgstr "本期"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "vs {priorText} in {PRIOR_YEAR}"
+msgstr "对比{PRIOR_YEAR}年的{priorText}"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Services covered of those the kitchen contracts: done or confirmed, or not due in this window."
+msgstr "在厨房合同所含服务中，已覆盖的：已完成或已确认，或本时段未到期。"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Employees"
+msgstr "员工"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Export"
+msgstr "导出"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Contacts"
+msgstr "联系人"
+
+#. placeholder {0}: COLLECTION.marketplaces
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Lowest ask across {0} marketplaces"
+msgstr "{0}个市场中的最低报价"
+
+#: src/demo/reach-slo.ts
+msgid "Payments"
+msgstr "支付"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "90 days"
+msgstr "90天"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Next run"
+msgstr "下次运行"
+
+#: src/demo/reach-product-kpis.ts
+msgid "Discount"
+msgstr "折扣"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Day"
+msgstr "日"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Awaiting the crew"
+msgstr "等待施工队"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Month"
+msgstr "月"
+
+#. placeholder {0}: row.name
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0}: conversions per day over 30 days"
+msgstr "{0}：近 30 天每日转化数"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "All ran"
+msgstr "全部运行"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "+{shareShift} pts"
+msgstr "+{shareShift}个百分点"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "March"
+msgstr "三月"
+
+#: src/demo/reach-service-visits.ts
+msgid "Cold room"
+msgstr "冷库"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "September"
+msgstr "九月"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Limited"
+msgstr "受限"
+
+#: src/demo/reach-prospects.ts
+msgid "Qualified"
+msgstr "合格"
+
+#. placeholder {0}: COLLECTION.name
+#: src/routes/kit/reach/floor-price.tsx
+msgid "No listings for {0} in this window. Widen the window to see older days."
+msgstr "此时段内{0}暂无挂牌。扩大时段可查看更早的日期。"
+
+#: src/demo/reach-slo.ts
+msgid "Data"
+msgstr "数据"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Budget left at the SLO’s own objective, one reading every 3 days."
+msgstr "按 SLO 自身的目标计算的剩余预算，每3天一个读数。"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{time}: {price} per kWh"
+msgstr "{time}：每千瓦时{price}"
+
+#: src/demo/reach-service-visits.ts
+msgid "Hood vent"
+msgstr "排烟罩"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Oct"
+msgstr "10月"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "past year"
+msgstr "过去一年"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Showing {shownCount} of {readCount} SLOs"
+msgstr "显示{readCount}个SLO中的{shownCount}个"
+
+#. placeholder {0}: share(revenue === 0 ? 0 : profit / revenue)
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0} margin"
+msgstr "{0} 利润率"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "No jobs to list."
+msgstr "没有可列出的任务。"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Q1"
+msgstr "Q1"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Top bid"
+msgstr "最高出价"
+
+#. placeholder {0}: sol(ALERT)
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Alert {0}"
+msgstr "告警{0}"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "No visit"
+msgstr "无上门"
+
+#: src/demo/reach-slo.ts
+#: src/routes/kit/reach/prospects.tsx
+msgid "Growth"
+msgstr "增长"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Data points"
+msgstr "数据点"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Inbound leads {YEAR}: {totalText}, {priorText} in {PRIOR_YEAR}"
+msgstr "{YEAR}年入站线索：{totalText}，{PRIOR_YEAR}年为{priorText}"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Pause"
+msgstr "暂停"
+
+#. placeholder {0}: row.name
+#. placeholder {1}: row.failures
+#. placeholder {2}: total(row.hours, 'runs')
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0}: {1} failed or timed out of {2} runs in 24 hours"
+msgstr "{0}：24 小时内 {2} 次运行中有 {1} 次失败或超时"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Evaluated"
+msgstr "已评估"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{name}: {left} left, {state}"
+msgstr "{name}：剩余{left}，{state}"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{sign}{rate} leads a month"
+msgstr "每月{sign}{rate}条线索"
+
+#: src/demo/reach-prospects.ts
+#: src/routes/kit/reach/campaigns.tsx
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "New"
+msgstr "新建"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "of {activeCount} active"
+msgstr "共{activeCount}个运行中"
+
+#. placeholder {0}: worst.name
+#. placeholder {1}: worst.failures
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Worst: {0}, {1} of {failures}"
+msgstr "最差：{0}，{1}/{failures}次失败"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Budget index"
+msgstr "预算指数"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Floor price"
+msgstr "底价"
+
+#. placeholder {0}: h.timedOut
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0, plural, one {# timeout} other {# timeouts}}"
+msgstr "{0, plural, other {#次超时}}"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Search companies"
+msgstr "搜索公司"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "to full"
+msgstr "距充满"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Bar height is run duration"
+msgstr "柱高表示运行时长"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "missed"
+msgstr "已错过"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Add company"
+msgstr "添加公司"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "past 7 days"
+msgstr "过去7天"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Under target, full price"
+msgstr "未达目标，全价"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "30D"
+msgstr "30天"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Copy manager"
+msgstr "复制经理"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Profit"
+msgstr "利润"
+
+#: src/demo/reach-service-visits.ts
+msgid "Sa"
+msgstr "六"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{firstLabel} to {lastLabel} {YEAR}"
+msgstr "{YEAR}年{firstLabel}至{lastLabel}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Worst first"
+msgstr "最差优先"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "+{toFull} pts"
+msgstr "+{toFull}个百分点"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Own objective"
+msgstr "自身目标"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Product"
+msgstr "产品"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Q2"
+msgstr "Q2"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Succeeded"
+msgstr "成功"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "past 30 days"
+msgstr "过去30天"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Allowance"
+msgstr "额度"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Q3"
+msgstr "Q3"
+
+#. placeholder {0}: kept.filter((p) => p.intent === level && p.owner === 'Unassigned').length
+#: src/routes/kit/reach/prospects.tsx
+msgid "{0} unowned"
+msgstr "{0}个无负责人"
+
+#: src/demo/reach-campaigns.ts
+msgid "Social"
+msgstr "社交媒体"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Ticket"
+msgstr "工单"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Nov"
+msgstr "11月"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Team"
+msgstr "团队"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Job"
+msgstr "任务"
+
+#: src/demo/reach-service-visits.ts
+msgid "Confirmed"
+msgstr "已确认"
+
+#. placeholder {0}: before.failed
+#. placeholder {0}: percent(rateBefore * 100)
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "vs {0} prior 24 h"
+msgstr "对比前24小时的{0}"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Runs, oldest first"
+msgstr "运行，最早优先"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Conversions"
+msgstr "转化数"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Below SLO"
+msgstr "低于SLO"
+
+#. placeholder {0}: job.name
+#. placeholder {1}: word(job.status)
+#. placeholder {2}: job.failures
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0}: {1}, {2} failed runs in 24 hours"
+msgstr "{0}：{1}，24小时内{2}次运行失败"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Synced {synced}"
+msgstr "已同步{synced}"
+
+#: src/demo/reach-service-visits.ts
+msgid "Awaiting"
+msgstr "等待中"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "No cron jobs are scheduled yet. Add one to watch its runs here."
+msgstr "暂无定时任务。添加后可在此查看其运行情况。"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "No prices yet"
+msgstr "暂无价格"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Last run succeeded"
+msgstr "上次运行成功"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Refresh"
+msgstr "刷新"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "vs prior 7 days"
+msgstr "对比前7天"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{rangeStart} to {rangeEnd}"
+msgstr "{rangeStart}至{rangeEnd}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Objective"
+msgstr "目标"
+
+#: src/demo/reach-product-kpis.ts
+msgid "Margin"
+msgstr "毛利率"
+
+#. placeholder {0}: totals.live
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} live in view"
+msgstr "当前视图中{0}个投放中"
+
+#. placeholder {0}: WINDOW.from
+#. placeholder {1}: WINDOW.to
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} – {1} vs prior 30 days"
+msgstr "{0}–{1}，对比前30天"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Cron jobs"
+msgstr "定时任务"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "At 99%"
+msgstr "达到99%"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "healthy"
+msgstr "正常"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Owner"
+msgstr "负责人"
+
+#. placeholder {0}: f.percent((last.floor - last.bid) / last.floor, { maximumFractionDigits: 2 })
+#: src/routes/kit/reach/floor-price.tsx
+msgid "{0} spread"
+msgstr "{0}价差"
+
+#: src/demo/reach-service-visits.ts
+msgid "pest control"
+msgstr "虫害防治"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{time}: {price} per kWh, forecast"
+msgstr "{time}：每千瓦时{price}，预测"
+
+#: src/demo/reach-service-visits.ts
+msgid "grease trap"
+msgstr "隔油池"
+
+#. placeholder {0}: row.name
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0}: revenue per week, against the same weeks before"
+msgstr "{0}：每周收入，对比此前同期"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Weeks before"
+msgstr "前几周"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Trend, 30 days"
+msgstr "近 30 天趋势"
+
+#. placeholder {0}: count('at-risk')
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{0} at risk"
+msgstr "{0}个有风险"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Each one awaits its vendor's confirmation."
+msgstr "每项都在等待供应商确认。"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Product KPIs"
+msgstr "产品 KPI"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "exhausted"
+msgstr "已耗尽"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "SLO,Service,Budget left %,Alert"
+msgstr "SLO,服务,剩余预算 %,告警"
+
+#. placeholder {0}: f.number(ok)
+#. placeholder {1}: f.number(runs)
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} of {1} runs"
+msgstr "{0}/{1}次运行"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "New buyers"
+msgstr "新买家"
+
+#: src/demo/reach-service-visits.ts
+msgid "Fr"
+msgstr "五"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Sales"
+msgstr "销售"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Assign to me"
+msgstr "分配给我"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Dec"
+msgstr "12月"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "{name}: {failed} of {total} runs did not succeed"
+msgstr "{name}：{total} 次运行中有 {failed} 次未成功"
+
+#. placeholder {0}: count('healthy')
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} healthy"
+msgstr "{0}个正常"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Products"
+msgstr "产品"
+
+#: src/demo/reach-campaigns.ts
+msgid "Retargeting"
+msgstr "再营销"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "All"
+msgstr "全部"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Alert off"
+msgstr "关闭告警"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "April"
+msgstr "四月"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Success rate"
+msgstr "成功率"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{failures} failed runs: {failed} failed, {timedOut} timed out"
+msgstr "{failures}次失败运行：{failed}次失败，{timedOut}次超时"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Grain"
+msgstr "粒度"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "at {time}: {price} forecast"
+msgstr "{time}：预测{price}"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Linear trend, {slope}"
+msgstr "线性趋势，{slope}"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Low"
+msgstr "低"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "No companies fit the profile yet. Add a company to start prospecting."
+msgstr "暂无符合画像的公司。添加公司即可开始开发客户。"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Jun"
+msgstr "6月"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Lowest ask"
+msgstr "最低报价"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{day}: {pct}% from solar"
+msgstr "{day}：太阳能占比{pct}%"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Loss"
+msgstr "亏损"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{name}: {leadCount} leads in {YEAR}, {priorCount} in {PRIOR_YEAR}"
+msgstr "{name}：{YEAR}年{leadCount}条线索，{PRIOR_YEAR}年{priorCount}条"
+
+#: src/demo/reach-service-visits.ts
+msgid "Pest"
+msgstr "虫害"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "No runs in 24 hours"
+msgstr "24小时内无运行"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{kitchenCount} kitchens"
+msgstr "{kitchenCount}个厨房"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Campaigns"
+msgstr "营销活动"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Promo week"
+msgstr "促销周"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "No inbound leads logged for {YEAR} yet. They appear with the first form or chat."
+msgstr "{YEAR}年暂无入站线索。首次表单或聊天提交后将显示在此。"
+
+#. placeholder {0}: h.failed + h.timedOut
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0} failed"
+msgstr "{0} 次失败"
+
+#. placeholder {0}: next.every
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "every {0} min"
+msgstr "每{0}分钟"
+
+#: src/demo/reach-energy.ts
+msgid "Sat"
+msgstr "周六"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "against the older half"
+msgstr "对比较早的一半"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Jul"
+msgstr "7月"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Returned"
+msgstr "退货"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Growth, 6 months"
+msgstr "增长，6个月"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "p95 {time}"
+msgstr "p95 {time}"
+
+#. placeholder {0}: all.length
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "of {0}"
+msgstr "共{0}个"
+
+#. placeholder {0}: t(INTENT_WORD[intentOf(score)])
+#: src/routes/kit/reach/prospects.tsx
+msgid "{score} {0}"
+msgstr "{score} {0}"
+
+#: src/demo/reach-service-visits.ts
+msgid "Pest control"
+msgstr "虫害防治"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Runs per hour over the last 24 hours, times in UTC"
+msgstr "过去24小时每小时的运行次数，时间为UTC"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Last 20"
+msgstr "最近20次"
+
+#: src/demo/reach-prospects.ts
+msgid "Logistics"
+msgstr "物流"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Spent below"
+msgstr "支出低于"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Job health tiles"
+msgstr "任务健康状况卡片"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Campaign performance"
+msgstr "营销活动表现"
+
+#: src/demo/reach-service-visits.ts
+msgid "We"
+msgstr "三"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "past 90 days"
+msgstr "过去90天"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "leads"
+msgstr "线索"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Cheap"
+msgstr "便宜"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "CPA"
+msgstr "CPA"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{onTarget} of {dayCount} days on target"
+msgstr "{dayCount}天中有{onTarget}天达标"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Q4"
+msgstr "Q4"
+
+#. placeholder {0}: share(totals.spend / totals.budget)
+#. placeholder {1}: usd(totals.budget)
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} of {1} budget"
+msgstr "{0} / {1} 预算"
+
+#: src/demo/reach-service-visits.ts
+msgid "Hood"
+msgstr "排烟罩"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Quiet"
+msgstr "平静"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Planned battery charge from now to the morning, over the hourly price"
+msgstr "从现在到早晨的计划电池充电，对照每小时电价"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "28D"
+msgstr "28天"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "December"
+msgstr "十二月"
+
+#. placeholder {0}: p.score
+#. placeholder {1}: t(INTENT_WORD[p.intent])
+#: src/routes/kit/reach/prospects.tsx
+msgid "Intent {0} of 100, {1}"
+msgstr "意向 {0}/100，{1}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "At 99.9%"
+msgstr "达到99.9%"
+
+#. placeholder {0}: cents(totals.cpaBefore)
+#. placeholder {0}: format.number(totals.conversionsBefore, { notation: 'compact' })
+#. placeholder {0}: usd(before)
+#: src/routes/kit/reach/campaigns.tsx
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "was {0}"
+msgstr "原为 {0}"
+
+#: src/demo/reach-prospects.ts
+msgid "Retail"
+msgstr "零售"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "January"
+msgstr "一月"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{time}: charge {charge}%, price {price} per kWh"
+msgstr "{time}：充电{charge}%，每千瓦时{price}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Budget left"
+msgstr "剩余预算"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "charge plan over price"
+msgstr "电价之上的充电计划"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Sales target, $ a week"
+msgstr "销售目标，每周$"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{paging} paging"
+msgstr "{paging}次寻呼"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "No sales"
+msgstr "无销售"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Each day shows its visit: a check is done, a calendar confirmed, a clock awaits the vendor's confirmation, an alert was missed."
+msgstr "每天显示其上门状态：打勾表示已完成，日历表示已确认，时钟表示等待供应商确认，警示表示已错过。"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Promo"
+msgstr "促销"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Copy ID"
+msgstr "复制 ID"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "No charge plan yet. Plug the car in to plan tonight."
+msgstr "暂无充电计划。接入充电桩即可规划今晚充电。"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{state} · {due}"
+msgstr "{state} · {due}"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Jan"
+msgstr "1月"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Industry"
+msgstr "行业"
+
+#. placeholder {0}: day(AS_OF)
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "{weeks} weeks to {0}, vs the {weeks} before"
+msgstr "距{0}还有{weeks}周，对比之前的{weeks}周"
+
+#. placeholder {0}: percent(SLO * 100)
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "SLO {0}"
+msgstr "SLO {0}"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Energy to add"
+msgstr "待补充电量"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Mar"
+msgstr "3月"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Add product"
+msgstr "添加产品"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{name}, budget left over the last 90 days"
+msgstr "{name}，近 90 天剩余预算"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Last 10"
+msgstr "最近10次"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "EV charger"
+msgstr "电动车充电桩"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Ready by"
+msgstr "就绪时间"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Failing jobs"
+msgstr "失败任务"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Coverage draws one segment per contracted service"
+msgstr "覆盖率按每项签约服务绘制一个分段"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Revenue by week"
+msgstr "每周收入"
+
+#: src/routes/kit/reach/service-visits.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "Service"
+msgstr "服务"
+
+#: src/routes/kit/reach/energy.tsx
+#: src/routes/kit/reach/floor-price.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "Window"
+msgstr "时段"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Sep"
+msgstr "9月"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "November"
+msgstr "十一月"
+
+#. placeholder {0}: row.name
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "{0}: paused, no runs in 24 hours"
+msgstr "{0}：已暂停，24 小时内无运行"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Floor, SOL"
+msgstr "底价，SOL"
+
+#: src/demo/reach-service-visits.ts
+msgid "Deep clean"
+msgstr "深度清洁"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Floor to top bid"
+msgstr "底价至最高出价"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Run history"
+msgstr "运行历史"
+
+#. placeholder {0}: COLLECTION.name
+#. placeholder {1}: past[window]
+#. placeholder {2}: sol(ALERT)
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Floor price and top bid of {0}, {1}, with the spread between them and the {2} alert"
+msgstr "{0}的底价与最高出价，{1}，以及两者之间的价差和{2}告警"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Jobs"
+msgstr "任务"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Runs"
+msgstr "运行"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Runs out"
+msgstr "耗尽"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "none since the window before"
+msgstr "自前一时段以来无"
+
+#. placeholder {0}: percent(SLO * 100)
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Success rate per hour against the {0} objective, below it in {below} of 24 hours"
+msgstr "每小时成功率对比{0}目标，24小时中有{below}小时低于目标"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Smooth curve"
+msgstr "平滑曲线"
+
+#: src/demo/reach-inbound-leads.ts
+msgid "Aug"
+msgstr "8月"
+
+#: src/demo/reach-service-visits.ts
+msgid "Th"
+msgstr "四"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "July"
+msgstr "七月"
+
+#: src/routes/kit/reach/campaigns.tsx
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/prospects.tsx
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Status"
+msgstr "状态"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Leads {PRIOR_YEAR}"
+msgstr "{PRIOR_YEAR}年线索"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Kitchen"
+msgstr "厨房"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "of {promos} promo weeks"
+msgstr "共 {promos} 个促销周"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+msgid "Paused"
+msgstr "已暂停"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Off high"
+msgstr "较高点回落"
+
+#: src/routes/kit/reach/energy.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "Details"
+msgstr "详情"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Search SLOs"
+msgstr "搜索 SLO"
+
+#. placeholder {0}: prospect.score
+#. placeholder {1}: t(INTENT_WORD[prospect.intent])
+#: src/routes/kit/reach/prospects.tsx
+msgid "{0} of 100, {1}"
+msgstr "{0}/100，{1}"
+
+#. placeholder {0}: sol(first.floor)
+#: src/routes/kit/reach/floor-price.tsx
+msgid "vs {0}"
+msgstr "对比{0}"
+
+#: src/demo/reach-service-visits.ts
+msgid "{label} awaits crew"
+msgstr "{label}等待施工队"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Due, not booked"
+msgstr "已到期，未预约"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Energy"
+msgstr "能源"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{count, plural, one {# visit booked} other {# visits booked}}"
+msgstr "{count, plural, other {已预约#次上门}}"
+
+#: src/demo/reach-prospects.ts
+msgid "Marketing"
+msgstr "市场营销"
+
+#: src/demo/reach-energy.ts
+msgid "Tue"
+msgstr "周二"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{mutedCount} muted"
+msgstr "已静音{mutedCount}个"
+
+#: src/demo/reach-campaigns.ts
+msgid "Video"
+msgstr "视频"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Spent"
+msgstr "已花费"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "No SLOs are defined yet. Create the first with New SLO."
+msgstr "尚未定义 SLO。使用“新建 SLO”创建第一个。"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Grid price"
+msgstr "电网电价"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "{objective} over {days} days"
+msgstr "{days}天内{objective}"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "No job is in this state."
+msgstr "没有处于此状态的任务。"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Charging"
+msgstr "充电中"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "at {time}: {charge}%, {price}"
+msgstr "{time}：{charge}%，{price}"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Floor"
+msgstr "底价"
+
+#. placeholder {0}: totals.count
+#: src/routes/kit/reach/campaigns.tsx
+msgid "of {0} campaigns"
+msgstr "共 {0} 个活动"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{title} details"
+msgstr "{title} 详情"
+
+#. placeholder {0}: rows.length
+#. placeholder {1}: all.length
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Showing {0} of {1} jobs"
+msgstr "显示{1}个任务中的{0}个"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Learning"
+msgstr "学习中"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Self-sufficiency"
+msgstr "自给率"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Copy SKU"
+msgstr "复制 SKU"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Last run"
+msgstr "上次运行"
+
+#. placeholder {0}: failingJobs.length
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "across {0} jobs"
+msgstr "分布于{0}个任务"
+
+#. placeholder {0}: t(CHANNEL_LABELS[row.channel])
+#. placeholder {1}: row.market
+#. placeholder {2}: t(OBJECTIVE_LABELS[row.objective])
+#: src/routes/kit/reach/campaigns.tsx
+msgid "{0} · {1} · {2}"
+msgstr "{0} · {1} · {2}"
+
+#. placeholder {0}: selling.length
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "of {0} selling products"
+msgstr "共 {0} 个在售产品"
+
+#: src/demo/reach-campaigns.ts
+msgid "Prospecting"
+msgstr "客户开发"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Exhausted"
+msgstr "已耗尽"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "at {time}: {price}"
+msgstr "{time}：{price}"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "No company matches these filters."
+msgstr "没有符合这些筛选条件的公司。"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Nothing scheduled"
+msgstr "无排程"
+
+#: src/demo/reach-prospects.ts
+msgid "Contacted"
+msgstr "已联系"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Margin floor, %"
+msgstr "毛利率下限，%"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Display"
+msgstr "显示"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "No kitchen, manager or crew matches \"{search}\"."
+msgstr "没有与“{search}”匹配的厨房、经理或施工人员。"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "{kitchen}: {covered} of {total} services covered, {line}"
+msgstr "{kitchen}：{total}项服务中已覆盖{covered}项，{line}"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Coverage"
+msgstr "覆盖率"
+
+#: src/demo/reach-service-visits.ts
+msgid "Fire system"
+msgstr "消防系统"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "avg {avgText}"
+msgstr "均值{avgText}"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Trend"
+msgstr "趋势"
+
+#: src/demo/reach-energy.ts
+msgid "Fri"
+msgstr "周五"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Failed, 24 h"
+msgstr "失败，24 小时"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Last 24 h, by hour"
+msgstr "近 24 小时，按小时"
+
+#. placeholder {0}: signed(change, sol(Math.abs(change)))
+#. placeholder {1}: past[window]
+#: src/routes/kit/reach/floor-price.tsx
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "{day}: {pct}%"
+msgstr "{day}：{pct}%"
+
+#: src/routes/kit/reach/floor-price.tsx
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Copy link"
+msgstr "复制链接"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "My accounts"
+msgstr "我的客户"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "Show jobs"
+msgstr "显示任务"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Reliability index"
+msgstr "可靠性指数"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Any intent"
+msgstr "任意意向"
+
+#. placeholder {0}: sol(last.bid)
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Top bid {0}"
+msgstr "最高出价{0}"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Company assigned to {who}"
+msgstr "公司分配给{who}"
+
+#: src/routes/kit/reach/job-tiles.tsx
+#: src/routes/kit/reach/run-history.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "Healthy"
+msgstr "正常"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "ROAS"
+msgstr "ROAS"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Mark qualified"
+msgstr "标记为合格"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "Web forms, chat and demo requests"
+msgstr "网页表单、聊天和演示请求"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Below alert"
+msgstr "低于告警线"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "No solar days logged yet"
+msgstr "暂无太阳能记录日"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "share of use from solar"
+msgstr "太阳能用电占比"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Own"
+msgstr "自有"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "now"
+msgstr "当前"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "High"
+msgstr "高"
+
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Spread"
+msgstr "价差"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Median budget left"
+msgstr "剩余预算中位数"
+
+#: src/demo/reach-service-visits.ts
+msgid "Mo"
+msgstr "一"
+
+#: src/routes/kit/reach/prospects.tsx
+msgid "Prospects"
+msgstr "潜在客户"
+
+#. placeholder {0}: p.headcount[0] ?? p.size
+#. placeholder {1}: p.size
+#: src/routes/kit/reach/prospects.tsx
+msgid "Headcount by month, {0} six months ago, {1} now"
+msgstr "按月人数，六个月前 {0}，现在 {1}"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Forecast"
+msgstr "预测"
+
+#. placeholder {0}: sol(high.floor)
+#. placeholder {1}: f.date(high.at, 'day')
+#: src/routes/kit/reach/floor-price.tsx
+msgid "High {0} on {1}"
+msgstr "{1}最高{0}"
+
+#. placeholder {0}: sol(volume / sales)
+#: src/routes/kit/reach/floor-price.tsx
+msgid "Avg {0}"
+msgstr "均价{0}"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Error budget left per SLO, worst first, each dot in its state"
+msgstr "每个 SLO 的剩余错误预算，最差优先，每个圆点表示其状态"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Kitchen, manager, crew"
+msgstr "厨房、经理、施工队"
+
+#: src/routes/kit/reach/floor-price.tsx
+#: src/routes/kit/reach/slo.tsx
+msgid "Alert"
+msgstr "告警"
+
+#: src/demo/reach-inbound-leads.ts
+#: src/demo/reach-service-visits.ts
+msgid "June"
+msgstr "六月"
+
+#: src/routes/kit/reach/energy.tsx
+msgid "Cheapest tonight {cheapestPrice} from {cheapestAt}"
+msgstr "今晚最低{cheapestPrice}，时间{cheapestAt}"
+
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "Failed runs"
+msgstr "失败运行"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Promo at a loss"
+msgstr "亏本促销"
+
+#: src/routes/kit/reach/product-kpis.tsx
+msgid "Discount ceiling, %"
+msgstr "折扣上限，%"
+
+#: src/routes/kit/reach/campaigns.tsx
+msgid "Blended ROAS"
+msgstr "综合 ROAS"
+
+#. placeholder {0}: WINDOW.from
+#. placeholder {1}: WINDOW.to
+#: src/routes/kit/reach/campaigns.tsx
+msgid "No campaign spent between {0} and {1}. A campaign shows here once it serves."
+msgstr "{0}至{1}之间没有营销活动支出。活动投放后将显示在此。"
+
+#: src/routes/kit/reach/run-history.tsx
+msgid "No cron jobs are scheduled yet. Jobs appear here after their first run."
+msgstr "暂无定时任务。任务首次运行后将显示在此。"
+
+#: src/routes/kit/reach/service-visits.tsx
+msgid "Week"
+msgstr "周"
+
+#: src/routes/kit/reach/inbound-leads.tsx
+msgid "{name}: {leadCount}"
+msgstr "{name}：{leadCount}"

@@ -3,10 +3,13 @@
  * The question: which kitchens are short of a service this three-week window, and what is due next?
  * The figures that answer: the coverage per kitchen (services covered of contracted, the miss or the next due), sorted worst first, and the day plan of every visit.
  */
+import { msg, plural } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
+import type { MessageDescriptor } from '@lingui/core'
 import { createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { notify, useControl, useFormat } from 'basalt-ui'
-import type { IconComponent } from 'basalt-ui'
+import type { IconComponent, LazyLabel } from 'basalt-ui'
 import { DataPanel } from 'basalt-ui/cards'
 import type { LegendEntry } from 'basalt-ui/cards'
 import { facetCounts, filterSlot, spec } from 'basalt-ui/controls'
@@ -18,9 +21,11 @@ import type { Tone } from 'basalt-ui/table'
 import { alpha, BASALT } from 'basalt-ui/tokens'
 import { CalendarCheck, CalendarPlus, Check, CircleAlert, Clock, Store } from 'lucide-react'
 import type { ReactElement } from 'react'
+import { label } from '../../../demo/i18n'
 import {
   AS_OF,
   SERVICE_LABELS,
+  SERVICE_PHRASE,
   SERVICES,
   STATUS_LABELS,
   coverageLine,
@@ -34,6 +39,7 @@ import type {
   Kitchen,
   ServiceId,
   ServiceState,
+  Text,
   Visit,
   VisitStatus,
 } from '../../../demo/reach-service-visits'
@@ -62,28 +68,41 @@ const SEGMENT_TONE: Readonly<Record<ServiceState, Tone>> = {
   covered: 'good',
 }
 
-const STATE_WORD: Readonly<Record<ServiceState, string>> = {
-  missed: 'Missed',
-  due: 'Due, not booked',
-  awaiting: 'Awaiting the crew',
-  covered: 'Covered',
+const STATE_WORD: Readonly<Record<ServiceState, MessageDescriptor>> = {
+  missed: msg`Missed`,
+  due: msg`Due, not booked`,
+  awaiting: msg`Awaiting the crew`,
+  covered: msg`Covered`,
+}
+
+/** A state as a coverage segment's label names it, mid-line: lowercase. */
+const STATE_PHRASE: Readonly<Record<ServiceState, MessageDescriptor>> = {
+  missed: msg`missed`,
+  due: msg`due, not booked`,
+  awaiting: msg`awaiting the crew`,
+  covered: msg`covered`,
 }
 
 /** What each coverage segment's tone means; covered draws quiet, as the meter draws its common tone. */
-const COVERAGE_LEGEND: readonly LegendEntry[] = [
+const coverageLegend = (t: Text): readonly LegendEntry[] => [
   {
     key: 'covered',
-    label: 'Covered',
+    label: t(msg`Covered`),
     color: { light: alpha(BASALT.good, 0.55), dark: alpha(BASALT.good, 0.55) },
     swatch: 'bar',
   },
   {
     key: 'open',
-    label: 'Due or awaiting the crew',
+    label: t(msg`Due or awaiting the crew`),
     color: { light: BASALT.warn, dark: BASALT.warn },
     swatch: 'bar',
   },
-  { key: 'missed', label: 'Missed', color: { light: BASALT.bad, dark: BASALT.bad }, swatch: 'bar' },
+  {
+    key: 'missed',
+    label: t(msg`Missed`),
+    color: { light: BASALT.bad, dark: BASALT.bad },
+    swatch: 'bar',
+  },
 ]
 
 /** The visit a day cell draws when two services share the day: the one that needs the reader first. */
@@ -93,10 +112,17 @@ const lead = (visits: readonly Visit[]): Visit =>
 
 const NO_VISITS: readonly Visit[] = []
 
-const visitText = (visits: readonly Visit[]): string =>
+/** The text a day cell names: each visit as its service and status, or a free day. */
+const visitText = (visits: readonly Visit[], t: Text): string =>
   visits.length === 0
-    ? 'No visit'
-    : visits.map((v) => `${SERVICE_LABELS[v.service]}, ${STATUS_LABELS[v.status]}`).join('; ')
+    ? t(msg`No visit`)
+    : visits
+        .map((v) => {
+          const service = t(SERVICE_LABELS[v.service])
+          const status = t(STATUS_LABELS[v.status])
+          return t(msg`${service}, ${status}`)
+        })
+        .join('; ')
 
 const c = col<Kitchen>()
 
@@ -105,44 +131,54 @@ function columnsFor(
   days: readonly Day[],
   dayLabel: (iso: string) => string,
   book: (kitchens: readonly Kitchen[]) => void,
+  t: Text,
 ) {
   return [
-    c.entity('kitchen', { header: 'Kitchen', priority: 1 }),
+    c.entity('kitchen', { header: label(msg`Kitchen`), priority: 1 }),
     c.meter('share', {
-      header: 'Coverage',
-      info: 'Services covered of those the kitchen contracts: done or confirmed, or not due in this window.',
+      header: label(msg`Coverage`),
+      info: label(
+        msg`Services covered of those the kitchen contracts: done or confirmed, or not due in this window.`,
+      ),
       max: 1,
       segments: (k) =>
-        k.services.map((s) => ({
-          label: `${SERVICE_LABELS[s.service]}: ${STATE_WORD[s.state].toLowerCase()}`,
-          tone: SEGMENT_TONE[s.state],
-        })),
+        k.services.map((s) => {
+          const service = t(SERVICE_LABELS[s.service])
+          const state = t(STATE_PHRASE[s.state])
+          return { label: t(msg`${service}: ${state}`), tone: SEGMENT_TONE[s.state] }
+        }),
       caption: (k) => `${k.covered}/${k.services.length}`,
-      verdict: (k) => coverageLine(k, dayLabel),
-      sentence: (k) =>
-        `${k.kitchen}: ${k.covered} of ${k.services.length} services covered, ${coverageLine(k, dayLabel)}`,
+      verdict: (k) => coverageLine(k, dayLabel, t),
+      sentence: (k) => {
+        const kitchen = k.kitchen
+        const covered = k.covered
+        const total = k.services.length
+        const line = coverageLine(k, dayLabel, t)
+        return t(msg`${kitchen}: ${covered} of ${total} services covered, ${line}`)
+      },
       card: 'value',
       priority: 1,
     }),
     ...c.run('day', days, {
       key: (d) => String(d.index),
-      group: (d) => d.month,
-      header: (d) => ({ label: d.date, sub: d.weekday }),
+      group: (d) => t(d.month),
+      header: (d) => ({ label: d.date, sub: t(d.weekday) }),
       current: (d) => d.iso === AS_OF,
       column: (id, d) =>
         c.cell(id, {
           value: (k) => k.days[d.index] ?? NO_VISITS,
           // a free day is a value (nothing is planned), so it draws nothing rather than the dash
           absent: () => false,
-          text: (visits) => visitText(visits),
+          text: (visits) => visitText(visits, t),
           render: (visits) => {
             if (visits.length === 0) return null
             const Icon = VISIT[lead(visits).status].icon
+            const text = visitText(visits, t)
             return (
               // `relative` holds the sr-only label inside the cell; positioned from the shell, it would widen the document.
-              <span className="relative inline-flex justify-center" title={visitText(visits)}>
+              <span className="relative inline-flex justify-center" title={text}>
                 <Icon aria-hidden="true" size={16} />
-                <span className="sr-only">{visitText(visits)}</span>
+                <span className="sr-only">{text}</span>
               </span>
             )
           },
@@ -157,14 +193,14 @@ function columnsFor(
     c.actions([
       {
         id: 'book',
-        label: 'Book due visits',
+        label: label(msg`Book due visits`),
         icon: CalendarCheck,
         enabled: (k) => dueVisits([k]).length > 0,
         run: (k) => book([k]),
       },
       {
         id: 'copy-manager',
-        label: 'Copy manager',
+        label: label(msg`Copy manager`),
         run: (k) => void navigator.clipboard?.writeText(k.manager),
       },
     ]),
@@ -172,9 +208,26 @@ function columnsFor(
 }
 
 const DAY_LABEL = (iso: string): string => iso
-const COLUMNS = columnsFor(windowDays(windowStart('')), DAY_LABEL, () => undefined)
+/** The codec reads each column's id, kind and sort defaults; no text is drawn from this list. */
+const UNTRANSLATED: Text = () => ''
+const COLUMNS = columnsFor(windowDays(windowStart('')), DAY_LABEL, () => undefined, UNTRANSLATED)
 
 const SERVICE_IDS = SERVICES.map((s) => s.id) as [ServiceId, ...ServiceId[]]
+
+const SERVICE_OPTIONS: Record<ServiceId, LazyLabel> = {
+  clean: label(SERVICE_LABELS.clean),
+  pest: label(SERVICE_LABELS.pest),
+  grease: label(SERVICE_LABELS.grease),
+  hood: label(SERVICE_LABELS.hood),
+  cold: label(SERVICE_LABELS.cold),
+  fire: label(SERVICE_LABELS.fire),
+}
+const STATUS_OPTIONS: Record<VisitStatus, LazyLabel> = {
+  missed: label(STATUS_LABELS.missed),
+  awaiting: label(STATUS_LABELS.awaiting),
+  confirmed: label(STATUS_LABELS.confirmed),
+  done: label(STATUS_LABELS.done),
+}
 
 const store = defineControls({
   id: 'reach-service-visits',
@@ -192,8 +245,8 @@ const store = defineControls({
       q: field.string(''),
       service: field
         .enum(['all', ...SERVICE_IDS], 'all')
-        .labels({ all: 'All services', ...SERVICE_LABELS }),
-      status: field.multi(STATUS_ORDER, []).labels(STATUS_LABELS),
+        .labels({ all: label(msg`All services`), ...SERVICE_OPTIONS }),
+      status: field.multi(STATUS_ORDER, []).labels(STATUS_OPTIONS),
     },
   },
 })
@@ -227,20 +280,25 @@ function KitchenDetail({
   kitchen: Kitchen
   day: (iso: string) => string
 }): ReactElement {
+  const { t } = useLingui()
   return (
     <Facts
       rows={[
-        { label: 'Manager', value: kitchen.manager },
-        ...kitchen.services.map((s) => ({
-          label: SERVICE_LABELS[s.service],
-          value: s.day === null ? STATE_WORD[s.state] : `${STATE_WORD[s.state]} · ${day(s.day)}`,
-        })),
+        { label: t`Manager`, value: kitchen.manager },
+        ...kitchen.services.map((s) => {
+          const service = t(SERVICE_LABELS[s.service])
+          const state = t(STATE_WORD[s.state])
+          if (s.day === null) return { label: service, value: state }
+          const due = day(s.day)
+          return { label: service, value: t(msg`${state} · ${due}`) }
+        }),
       ]}
     />
   )
 }
 
 function ServiceVisitsRoute(): ReactElement {
+  const { t } = useLingui()
   const f = useFormat()
   const dayLabel = (iso: string): string => f.date(iso as `${number}-${number}-${number}`, 'day')
   const [week] = useControl(store.widget.plan.week)
@@ -261,9 +319,10 @@ function ServiceVisitsRoute(): ReactElement {
     mutationFn: serviceVisitsApi.book,
     onSuccess: async (_done, ids) => {
       await queryClient.invalidateQueries({ queryKey: serviceVisitsKey })
+      const count = ids.length
       notify('success', {
-        title: `${ids.length} ${ids.length === 1 ? 'visit' : 'visits'} booked`,
-        message: "Each one awaits its vendor's confirmation.",
+        title: t`${plural(count, { one: '# visit booked', other: '# visits booked' })}`,
+        message: t`Each one awaits its vendor's confirmation.`,
         undo: { revert: () => unbook.mutate(ids) },
       })
     },
@@ -283,11 +342,11 @@ function ServiceVisitsRoute(): ReactElement {
   const rows = found.map((k) => narrow(k, service, status))
   const due = kitchens === undefined ? [] : dueVisits(kitchens)
   const bookDue = (chosen: readonly Kitchen[]): void => book.mutate(dueVisits(chosen))
-  const columns = columnsFor(windowDays(start), dayLabel, bookDue)
+  const columns = columnsFor(windowDays(start), dayLabel, bookDue, t)
 
   const table = useDataTable({
     id: 'reach-service-visits',
-    label: 'Service visits',
+    label: t`Service visits`,
     columns,
     data: kitchens === undefined ? undefined : rows,
     phase: query,
@@ -304,7 +363,7 @@ function ServiceVisitsRoute(): ReactElement {
       bulk: [
         {
           id: 'book',
-          label: 'Book due visits',
+          label: t`Book due visits`,
           run: ({ rows: chosen }) => bookDue(chosen),
         },
       ],
@@ -313,67 +372,71 @@ function ServiceVisitsRoute(): ReactElement {
     detail: (k) => <KitchenDetail kitchen={k} day={dayLabel} />,
   })
 
+  const search = q.trim()
+  const servicePhrase = service === 'all' ? '' : t(SERVICE_PHRASE[service])
   const empty =
     rows.length > 0
       ? null
       : needle !== ''
         ? {
-            cause: `No kitchen, manager or crew matches "${q.trim()}".`,
+            cause: t`No kitchen, manager or crew matches "${search}".`,
             filtered: { reset: resetFilters },
           }
         : service !== 'all'
           ? {
-              cause: `No kitchen contracts ${SERVICE_LABELS[service].toLowerCase()}.`,
+              cause: t`No kitchen contracts ${servicePhrase}.`,
               filtered: { reset: resetFilters },
             }
           : {
-              cause:
-                'No kitchens are on the visit plan yet. Add a kitchen to book its first visit.',
+              cause: t`No kitchens are on the visit plan yet. Add a kitchen to book its first visit.`,
             }
 
+  const rangeStart = dayLabel(start)
+  const rangeEnd = dayLabel(windowEnd(start))
+  const kitchenCount = kitchens?.length ?? 0
   return (
     <Page area="reach-service-visits">
       <div data-shot="service-visits">
         <DataPanel
-          title="Service visits"
+          title={t`Service visits`}
           subtitle={[
-            `${dayLabel(start)} to ${dayLabel(windowEnd(start))}`,
-            kitchens === undefined ? '' : `${kitchens.length} kitchens`,
+            t`${rangeStart} to ${rangeEnd}`,
+            kitchens === undefined ? '' : t`${kitchenCount} kitchens`,
           ]}
-          info="Each day shows its visit: a check is done, a calendar confirmed, a clock awaits the vendor's confirmation, an alert was missed."
+          info={t`Each day shows its visit: a check is done, a calendar confirmed, a clock awaits the vendor's confirmation, an alert was missed.`}
           phase={query}
           controls={filterSlot([
-            spec(store.widget.plan.week, 'Week', { as: 'date-stepper', unit: 'week', now: NOW }),
+            spec(store.widget.plan.week, t`Week`, { as: 'date-stepper', unit: 'week', now: NOW }),
           ])}
           actions={[
-            { id: 'add-kitchen', label: 'Add kitchen', icon: Store, run: () => undefined },
+            { id: 'add-kitchen', label: t`Add kitchen`, icon: Store, run: () => undefined },
             {
               id: 'book-all',
-              label: 'Book all',
+              label: t`Book all`,
               icon: CalendarCheck,
               enabled: () => due.length > 0 && !book.isPending,
               run: () => book.mutate(due),
             },
             {
               id: 'book-visit',
-              label: 'Book visit',
+              label: t`Book visit`,
               icon: CalendarPlus,
               primary: true,
               run: () => undefined,
             },
           ]}
           toolbar={filterSlot([
-            spec(store.widget.visits.q, 'Search', {
+            spec(store.widget.visits.q, t`Search`, {
               as: 'search',
-              placeholder: 'Kitchen, manager, crew',
+              placeholder: t`Kitchen, manager, crew`,
             }),
-            spec(store.widget.visits.service, 'Service'),
-            spec(store.widget.visits.status, 'Status', { facets: statusFacets }),
+            spec(store.widget.visits.service, t`Service`),
+            spec(store.widget.visits.status, t`Status`, { facets: statusFacets }),
           ])}
           empty={empty}
-          legend={COVERAGE_LEGEND}
+          legend={coverageLegend(t)}
           legendAt="foot"
-          footer={{ line: 'Coverage draws one segment per contracted service' }}
+          footer={{ line: t`Coverage draws one segment per contracted service` }}
           bodySize={{ rows: 11 }}
           body={() => <DataTable table={table} />}
         />
@@ -383,7 +446,7 @@ function ServiceVisitsRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/reach/service-visits')({
-  staticData: { title: 'Service visits' },
+  staticData: { title: label(msg`Service visits`) },
   validateSearch: store.validateSearch,
   search: { middlewares: store.middlewares },
   component: ServiceVisitsRoute,

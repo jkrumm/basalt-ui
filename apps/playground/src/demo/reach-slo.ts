@@ -1,5 +1,8 @@
 /** Seeded SLOs of a clinic-booking platform, measured at a fixed instant so every shot reads the same. */
 
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 export type SloTeam = 'platform' | 'payments' | 'growth' | 'data' | 'sre'
 export type SloService =
   | 'database'
@@ -66,12 +69,12 @@ export const SLO_AS_OF = new Date(Date.UTC(2026, 10, 24, 9, 40))
 export const SLO_NOW = new Date(SLO_AS_OF.getTime() + 6 * 60_000)
 
 export const SLO_TEAMS = {
-  platform: 'Platform',
-  payments: 'Payments',
-  growth: 'Growth',
-  data: 'Data',
-  sre: 'SRE',
-} as const satisfies Record<SloTeam, string>
+  platform: msg`Platform`,
+  payments: msg`Payments`,
+  growth: msg`Growth`,
+  data: msg`Data`,
+  sre: msg`SRE`,
+} as const satisfies Record<SloTeam, MessageDescriptor>
 
 const DAY_MS = 86_400_000
 

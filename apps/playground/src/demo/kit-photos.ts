@@ -3,23 +3,45 @@
  * peeks and inspects. Deterministic, so a shot is the same shot. Ids are numeric strings so `/kit/photos/12` is a
  * record the quality matrix can open.
  */
+import { i18n } from '@lingui/core'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import type { LazyLabel } from 'basalt-ui'
+import { label } from './i18n'
+
 export const COLLECTIONS = ['alps', 'coast', 'city', 'studio'] as const
 export type Collection = (typeof COLLECTIONS)[number]
 
-export const COLLECTION_LABELS: Record<Collection, string> = {
-  alps: 'Alps',
-  coast: 'Coast',
-  city: 'City',
-  studio: 'Studio',
+export const COLLECTION_LABELS: Record<Collection, MessageDescriptor> = {
+  alps: msg`Alps`,
+  coast: msg`Coast`,
+  city: msg`City`,
+  studio: msg`Studio`,
 }
+
+/** A word table as lazy labels, for a field's `labels` or a column header. */
+export const lazyWords = <K extends string>(
+  words: Readonly<Record<K, MessageDescriptor>>,
+): Record<K, LazyLabel> =>
+  Object.fromEntries(
+    Object.entries<MessageDescriptor>(words).map(([key, message]) => [key, label(message)]),
+  ) as Record<K, LazyLabel>
+
+/** A word table in the active language, read when it is called: for a column's `relabel`, which runs at render. */
+export const textWords = <K extends string>(
+  words: Readonly<Record<K, MessageDescriptor>>,
+): Record<K, string> =>
+  Object.fromEntries(
+    Object.entries<MessageDescriptor>(words).map(([key, message]) => [key, i18n._(message)]),
+  ) as Record<K, string>
 
 export const VERDICTS = ['picked', 'unrated', 'rejected'] as const
 export type Verdict = (typeof VERDICTS)[number]
 
-export const VERDICT_LABELS: Record<Verdict, string> = {
-  picked: 'Picked',
-  unrated: 'Unrated',
-  rejected: 'Rejected',
+export const VERDICT_LABELS: Record<Verdict, MessageDescriptor> = {
+  picked: msg`Picked`,
+  unrated: msg`Unrated`,
+  rejected: msg`Rejected`,
 }
 
 export const VERDICT_TONE: Record<Verdict, 'good' | 'neutral' | 'bad'> = {

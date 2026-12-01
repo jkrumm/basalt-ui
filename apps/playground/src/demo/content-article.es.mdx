@@ -1,0 +1,57 @@
+## Empieza por la pregunta
+
+Una página responde primero a una pregunta antes de mostrar cualquier otra cosa. Escribe la pregunta y luego elige la forma que la responde: una cifra y cómo evoluciona, un valor a lo largo del tiempo, un ranking o una lista de registros. Cada forma de este playground es una pieza que `basalt-ui` incluye; una página las compone y no dibuja nada a mano.
+
+<Callout tone="info" title="Un solo acento">
+  El acento se reserva para lo único en lo que el lector actúa. Todo lo demás se mantiene neutro.
+</Callout>
+
+## Instala la aplicación
+
+<Steps>
+  <Step title="Añade el paquete">
+    Instala `basalt-ui` y ejecuta `basalt-ui init --profile app` desde el bin local.
+  </Step>
+  <Step title="Monta el shell">
+    Declara la navegación una sola vez con `defineNav` y pásala a `AppShell`.
+  </Step>
+  <Step title="Compruébalo">
+    Ejecuta `basalt-ui doctor`; indica lo que le falta a la instalación.
+  </Step>
+</Steps>
+
+### Gestores de paquetes
+
+<Tabs defaultValue="bun">
+  <Tab value="bun" label="bun">
+    Usa `bun add basalt-ui`.
+  </Tab>
+  <Tab value="npm" label="npm">
+    Usa `npm install basalt-ui`.
+  </Tab>
+</Tabs>
+
+## Añade una página
+
+Una ruta devuelve `Page`; la entrada de navegación le da nombre, así que el cuerpo nunca repite el título.
+
+```tsx
+export const Route = createFileRoute('/invoices')({
+  staticData: { title: 'Invoices' },
+  component: () => (
+    <Page area="invoices">
+      <PageBar tabs={{ state: store.field.status, label: 'Invoices' }} />
+      <DataTable table={useInvoices()} />
+    </Page>
+  ),
+})
+```
+
+## Revisa los marcos
+
+| Ancho   | Qué mirar                                               |
+| ------- | ------------------------------------------------------- |
+| 1800 px | el raíl, la barra de página, el panel lateral           |
+| 390 px  | la barra de sección, Más, tarjetas en lugar de columnas |
+
+Pulsa <Kbd>Mod</Kbd> <Kbd>K</Kbd> para abrir cualquier página desde la paleta.

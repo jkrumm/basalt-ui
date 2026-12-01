@@ -4,6 +4,7 @@
  * call `signIn`, `register`, `requestReset` and `signOut` and map what they throw through
  * `toSubmitErrors`.
  */
+import { t } from '@lingui/core/macro'
 import { useSyncExternalStore } from 'react'
 
 export const DEMO_LOGIN = { username: 'demo', password: 'demo' } as const
@@ -45,7 +46,9 @@ export async function signIn(input: { username: string; password: string }): Pro
   await later(400)
   if (input.username !== DEMO_LOGIN.username || input.password !== DEMO_LOGIN.password) {
     throw {
-      fieldErrors: { password: 'The username or password is wrong. The demo takes demo and demo.' },
+      fieldErrors: {
+        password: t`The username or password is wrong. The demo takes demo and demo.`,
+      },
     }
   }
   set({ username: input.username, email: `${input.username}@example.com` })
@@ -59,7 +62,7 @@ export async function register(input: {
 }): Promise<void> {
   await later(500)
   if (input.email.toLowerCase() === 'demo@example.com') {
-    throw { fieldErrors: { email: 'An account with this address exists. Sign in instead.' } }
+    throw { fieldErrors: { email: t`An account with this address exists. Sign in instead.` } }
   }
   set({ username: input.name, email: input.email })
 }

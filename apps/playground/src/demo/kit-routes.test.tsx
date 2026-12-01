@@ -17,6 +17,7 @@ import { LocalizedProvider } from './localized-provider'
 import { OVERLAYS } from './overlays'
 import { NAV } from './nav-model'
 import { supplierOf } from './ref-inventory'
+import { WordsProvider } from './words-provider'
 
 afterEach(cleanup)
 
@@ -59,9 +60,11 @@ declare module '@tanstack/react-router' {
 function mount(url: string): ReturnType<typeof makeRouter>['router'] {
   const { router, link } = makeRouter(url)
   render(
-    <BasaltProvider link={link}>
-      <RouterProvider router={router} />
-    </BasaltProvider>,
+    <WordsProvider>
+      <BasaltProvider link={link}>
+        <RouterProvider router={router} />
+      </BasaltProvider>
+    </WordsProvider>,
   )
   return router
 }

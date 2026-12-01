@@ -4,6 +4,7 @@
  */
 import { Page, PageBar } from 'basalt-ui/page'
 import { Card } from 'basalt-ui/ui/card'
+import { BRAND } from '../demo/untranslated'
 import type { ReactElement, ReactNode } from 'react'
 
 export function AuthLayout({
@@ -21,7 +22,7 @@ export function AuthLayout({
     <Page landmark area={area}>
       <div className="flex justify-center">
         <div className="flex w-full max-w-sm flex-col gap-4 pt-12">
-          <span className="text-sm font-medium text-foreground">Basalt</span>
+          <span className="text-sm font-medium text-foreground">{BRAND}</span>
           <PageBar title={title} />
           <Card>{children}</Card>
           <div className="flex items-center justify-center gap-1 text-sm text-muted-foreground">

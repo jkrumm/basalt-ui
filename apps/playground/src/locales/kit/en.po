@@ -1,0 +1,1561 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/routes/kit/projects.tsx
+msgid "Open Issues now, on one scale for every project: running in blue, paused in amber, ready in grey."
+msgstr "Open Issues now, on one scale for every project: running in blue, paused in amber, ready in grey."
+
+#: src/routes/kit/frames.tsx
+msgid "Volume"
+msgstr "Volume"
+
+#: src/routes/kit/tree.tsx
+msgid "Tree"
+msgstr "Tree"
+
+#: src/routes/kit/avatars.tsx
+msgid "Person, image"
+msgstr "Person, image"
+
+#: src/routes/kit/overlays.tsx
+msgid "Release notes"
+msgstr "Release notes"
+
+#: src/routes/kit/frames.tsx
+msgid "1 paging"
+msgstr "1 paging"
+
+#: src/routes/kit/overlays.tsx
+msgid "The search field sits at the top of the sheet."
+msgstr "The search field sits at the top of the sheet."
+
+#: src/routes/kit/projects.tsx
+msgid "Projects"
+msgstr "Projects"
+
+#: src/routes/kit/frames.tsx
+msgid "30 campaigns"
+msgstr "30 campaigns"
+
+#: src/routes/kit/frames.tsx
+msgid "Updated"
+msgstr "Updated"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Nav"
+msgstr "Nav"
+
+#: src/routes/kit/frames.tsx
+msgid "6 marketplaces"
+msgstr "6 marketplaces"
+
+#: src/routes/kit/frames.tsx
+msgid "Spend this cycle"
+msgstr "Spend this cycle"
+
+#: src/routes/kit/tree.tsx
+msgid "{changed} changed files in the working tree"
+msgstr "{changed} changed files in the working tree"
+
+#: src/routes/kit/prospects.tsx
+msgid "Site visits"
+msgstr "Site visits"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Views"
+msgstr "Views"
+
+#: src/routes/kit/overlays.tsx
+msgid "Dock"
+msgstr "Dock"
+
+#: src/routes/kit/projects.tsx
+msgid "Median time from filed to a lead started over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare."
+msgstr "Median time from filed to a lead started over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare."
+
+#: src/routes/kit/tree.tsx
+msgid "Changed below"
+msgstr "Changed below"
+
+#: src/routes/kit/aside.tsx
+msgid "Reject"
+msgstr "Reject"
+
+#: src/routes/kit/frames.tsx
+msgid "Paging"
+msgstr "Paging"
+
+#: src/routes/kit/cells.tsx
+msgid "Export CSV"
+msgstr "Export CSV"
+
+#: src/routes/kit/overlays.tsx
+msgid "Opens a nested sheet; both close in order."
+msgstr "Opens a nested sheet; both close in order."
+
+#: src/routes/kit/prospects.tsx
+msgid "{shown} in view"
+msgstr "{shown} in view"
+
+#: src/routes/kit/overlays.tsx
+msgid "Rename"
+msgstr "Rename"
+
+#: src/routes/kit/overlays.tsx
+msgid "Discard changes"
+msgstr "Discard changes"
+
+#: src/routes/kit/overlays.tsx
+msgid "Stage"
+msgstr "Stage"
+
+#: src/routes/kit/frames.tsx
+msgid "Target 4.3x"
+msgstr "Target 4.3x"
+
+#: src/routes/kit/frames.tsx
+msgid "Budget $2,000"
+msgstr "Budget $2,000"
+
+#: src/routes/kit/controls.tsx
+msgid "Table"
+msgstr "Table"
+
+#: src/routes/kit/frames.tsx
+msgid "Largest"
+msgstr "Largest"
+
+#: src/routes/kit/prospects.tsx
+msgid "Orange"
+msgstr "Orange"
+
+#: src/routes/kit/overlays.tsx
+msgid "Review"
+msgstr "Review"
+
+#: src/routes/kit/frames.tsx
+msgid "Any status"
+msgstr "Any status"
+
+#: src/routes/kit/prospects.tsx
+msgid "Any industry"
+msgstr "Any industry"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Which events reach you, and how often."
+msgstr "Which events reach you, and how often."
+
+#: src/routes/kit/avatars.tsx
+msgid "Tints, from the name"
+msgstr "Tints, from the name"
+
+#: src/routes/kit/frames.tsx
+msgid "Trend, 14 days"
+msgstr "Trend, 14 days"
+
+#: src/routes/kit/frames.tsx
+msgid "Range"
+msgstr "Range"
+
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "At risk"
+msgstr "At risk"
+
+#: src/routes/kit/frames.tsx
+msgid "Usage report"
+msgstr "Usage report"
+
+#: src/routes/kit/peek.tsx
+msgid "A plain click on a name opens the photo beside the list"
+msgstr "A plain click on a name opens the photo beside the list"
+
+#: src/routes/kit/overlays.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Name"
+msgstr "Name"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Each invoice goes to the billing contact."
+msgstr "Each invoice goes to the billing contact."
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Calendars and weekly totals begin on Monday."
+msgstr "Calendars and weekly totals begin on Monday."
+
+#: src/routes/kit/frames.tsx
+msgid "2 near limit"
+msgstr "2 near limit"
+
+#: src/routes/kit/prospects.tsx
+msgid "Company"
+msgstr "Company"
+
+#: src/routes/kit/overlays.tsx
+msgid "Actions"
+msgstr "Actions"
+
+#: src/routes/kit/frames.tsx
+msgid "8,888 items"
+msgstr "8,888 items"
+
+#: src/routes/kit/avatars.tsx
+msgid "Customer"
+msgstr "Customer"
+
+#: src/routes/kit/overlays.tsx
+msgid "Pick an owner"
+msgstr "Pick an owner"
+
+#: src/routes/kit/cells.tsx
+msgid "Revenue"
+msgstr "Revenue"
+
+#: src/routes/kit/prospects.tsx
+msgid "SaaS"
+msgstr "SaaS"
+
+#: src/routes/kit/frames.tsx
+msgid "{name}, conversions per day"
+msgstr "{name}, conversions per day"
+
+#: src/routes/kit/prospects.tsx
+msgid "{shown} of {total} companies"
+msgstr "{shown} of {total} companies"
+
+#: src/routes/kit/projects.tsx
+msgid "Compact"
+msgstr "Compact"
+
+#: src/routes/kit/frames.tsx
+msgid "own objective"
+msgstr "own objective"
+
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/prospects.tsx
+msgid "Search"
+msgstr "Search"
+
+#: src/routes/kit/frames.tsx
+msgid "Edit thresholds"
+msgstr "Edit thresholds"
+
+#: src/routes/kit/peek.tsx
+msgid "views in the last 14 days"
+msgstr "views in the last 14 days"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Accounts by region"
+msgstr "Accounts by region"
+
+#: src/routes/kit/account.tsx
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Account"
+msgstr "Account"
+
+#: src/routes/kit/prospects.tsx
+msgid "Medium"
+msgstr "Medium"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Low stock"
+msgstr "Low stock"
+
+#: src/routes/kit/overlays.tsx
+msgid "Shipped"
+msgstr "Shipped"
+
+#: src/routes/kit/projects.tsx
+msgid "Median time from filed to closed over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare."
+msgstr "Median time from filed to closed over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare."
+
+#: src/routes/kit/prospects.tsx
+msgid "{people} people"
+msgstr "{people} people"
+
+#: src/routes/kit/overlays.tsx
+msgid "Open the dock"
+msgstr "Open the dock"
+
+#: src/routes/kit/peek.tsx
+msgid "From a list"
+msgstr "From a list"
+
+#: src/routes/kit/frames.tsx
+msgid "SLO"
+msgstr "SLO"
+
+#: src/routes/kit/frames.tsx
+msgid "Avg spread"
+msgstr "Avg spread"
+
+#: src/routes/kit/overlays.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Archive"
+msgstr "Archive"
+
+#: src/routes/kit/projects.tsx
+msgid "Comfortable"
+msgstr "Comfortable"
+
+#: src/routes/kit/frames.tsx
+msgid "Avg 2.677 ETH"
+msgstr "Avg 2.677 ETH"
+
+#: src/routes/kit/overlays.tsx
+msgid "DatePicker"
+msgstr "DatePicker"
+
+#: src/routes/kit/prospects.tsx
+msgid "7D"
+msgstr "7D"
+
+#: src/routes/kit/frames.tsx
+msgid "Impressions"
+msgstr "Impressions"
+
+#: src/routes/kit/frames.tsx
+msgid "64% used"
+msgstr "64% used"
+
+#: src/routes/kit/projects.tsx
+msgid "Search projects"
+msgstr "Search projects"
+
+#: src/routes/kit/avatars.tsx
+msgid "No face"
+msgstr "No face"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Invoices by email"
+msgstr "Invoices by email"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Accounts"
+msgstr "Accounts"
+
+#: src/routes/kit/projects.tsx
+msgid "the 7 days before"
+msgstr "the 7 days before"
+
+#: src/routes/kit/overlays.tsx
+msgid "Edit record"
+msgstr "Edit record"
+
+#: src/routes/kit/frames.tsx
+msgid "Mute an SLO"
+msgstr "Mute an SLO"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/overlays.tsx
+msgid "Discard"
+msgstr "Discard"
+
+#: src/routes/kit/overlays.tsx
+msgid "Open the palette"
+msgstr "Open the palette"
+
+#: src/routes/kit/tree.tsx
+msgid "Untracked"
+msgstr "Untracked"
+
+#: src/routes/kit/avatars.tsx
+msgid "Teams"
+msgstr "Teams"
+
+#: src/routes/kit/controls.tsx
+msgid "Cards"
+msgstr "Cards"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Changes apply from the next billing period."
+msgstr "Changes apply from the next billing period."
+
+#: src/routes/kit/projects.tsx
+msgid "Now"
+msgstr "Now"
+
+#: src/routes/kit/prospects.tsx
+msgid "Size"
+msgstr "Size"
+
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/projects.tsx
+msgid "Ready"
+msgstr "Ready"
+
+#: src/routes/kit/overlays.tsx
+msgid "Delete"
+msgstr "Delete"
+
+#: src/routes/kit/overlays.tsx
+msgid "Filters"
+msgstr "Filters"
+
+#: src/routes/kit/frames.tsx
+msgid "Budget left per SLO, lowest first"
+msgstr "Budget left per SLO, lowest first"
+
+#: src/routes/kit/cells.tsx
+msgid "{rate} of clicks"
+msgstr "{rate} of clicks"
+
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/frames.tsx
+msgid "Campaign"
+msgstr "Campaign"
+
+#: src/routes/kit/frames.tsx
+msgid "Blended CPA"
+msgstr "Blended CPA"
+
+#: src/routes/kit/frames.tsx
+msgid "SLOs"
+msgstr "SLOs"
+
+#: src/routes/kit/frames.tsx
+msgid "Live"
+msgstr "Live"
+
+#: src/routes/kit/prospects.tsx
+msgid "Intent"
+msgstr "Intent"
+
+#: src/routes/kit/aside.tsx
+msgid "Aside width"
+msgstr "Aside width"
+
+#: src/routes/kit/frames.tsx
+msgid "CPA change"
+msgstr "CPA change"
+
+#: src/routes/kit/cells.tsx
+msgctxt "marketing channel"
+msgid "Search"
+msgstr "Search"
+
+#: src/routes/kit/projects.tsx
+msgid "Project"
+msgstr "Project"
+
+#: src/routes/kit/frames.tsx
+msgid "{name}, ETH"
+msgstr "{name}, ETH"
+
+#: src/routes/kit/frames.tsx
+msgid "New SLO"
+msgstr "New SLO"
+
+#: src/routes/kit/frames.tsx
+msgid "Budget left per SLO"
+msgstr "Budget left per SLO"
+
+#: src/routes/kit/overlays.tsx
+msgid "Edit in a sheet"
+msgstr "Edit in a sheet"
+
+#: src/routes/kit/prospects.tsx
+msgid "Unassigned"
+msgstr "Unassigned"
+
+#: src/routes/kit/top-layout.tsx
+msgid "None"
+msgstr "None"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Weeks start on Monday"
+msgstr "Weeks start on Monday"
+
+#: src/routes/kit/frames.tsx
+msgid "Below target"
+msgstr "Below target"
+
+#: src/routes/kit/peek.tsx
+msgid "A row opens its record; previous and next step through the rows"
+msgstr "A row opens its record; previous and next step through the rows"
+
+#: src/routes/kit/overlays.tsx
+msgid "Duplicate"
+msgstr "Duplicate"
+
+#: src/routes/kit/projects.tsx
+msgid "Flat"
+msgstr "Flat"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Needs attention"
+msgstr "Needs attention"
+
+#: src/routes/kit/avatars.tsx
+msgid "Avatars"
+msgstr "Avatars"
+
+#: src/routes/kit/projects.tsx
+msgid "oldest finding raised"
+msgstr "oldest finding raised"
+
+#: src/routes/kit/overlays.tsx
+msgid "Note {n}"
+msgstr "Note {n}"
+
+#: src/routes/kit/frames.tsx
+msgid "New campaign"
+msgstr "New campaign"
+
+#: src/routes/kit/account.index.tsx
+msgid "Pick a section to see its settings."
+msgstr "Pick a section to see its settings."
+
+#: src/routes/kit/frames.tsx
+msgid "Quotas"
+msgstr "Quotas"
+
+#: src/routes/kit/frames.tsx
+msgid "All teams"
+msgstr "All teams"
+
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/frames.tsx
+msgid "Spend"
+msgstr "Spend"
+
+#: src/routes/kit/frames.tsx
+msgid "5 exhausted"
+msgstr "5 exhausted"
+
+#: src/routes/kit/overlays.tsx
+msgid "Panels"
+msgstr "Panels"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/projects.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Plan"
+msgstr "Plan"
+
+#: src/routes/kit/prospects.tsx
+msgid "Report"
+msgstr "Report"
+
+#: src/routes/kit/overlays.tsx
+msgid "Inbox"
+msgstr "Inbox"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Seats"
+msgstr "Seats"
+
+#: src/routes/kit/frames.tsx
+msgid "Raise a limit"
+msgstr "Raise a limit"
+
+#: src/routes/kit/frames.tsx
+msgid "Export"
+msgstr "Export"
+
+#: src/routes/kit/frames.tsx
+msgid "vs last cycle"
+msgstr "vs last cycle"
+
+#: src/routes/kit/projects.tsx
+msgid "Hygiene"
+msgstr "Hygiene"
+
+#: src/routes/kit/overlays.tsx
+msgid "Combobox"
+msgstr "Combobox"
+
+#: src/routes/kit/overlays.tsx
+msgid "The edits are lost."
+msgstr "The edits are lost."
+
+#: src/routes/kit/prospects.tsx
+msgid "Day"
+msgstr "Day"
+
+#: src/routes/kit/cells.tsx
+msgid "Channel"
+msgstr "Channel"
+
+#: src/routes/kit/frames.tsx
+msgid "Limited"
+msgstr "Limited"
+
+#: src/routes/kit/projects.tsx
+msgid "Rows"
+msgstr "Rows"
+
+#: src/routes/kit/overlays.tsx
+msgid "Dialog, form"
+msgstr "Dialog, form"
+
+#: src/routes/kit/cells.tsx
+msgid "Expansion"
+msgstr "Expansion"
+
+#: src/routes/kit/tree.tsx
+msgid "Added"
+msgstr "Added"
+
+#: src/routes/kit/frames.tsx
+msgid "1 day left"
+msgstr "1 day left"
+
+#: src/routes/kit/overlays.tsx
+msgid "A sheet with two rests, half and full. D toggles it."
+msgstr "A sheet with two rests, half and full. D toggles it."
+
+#: src/routes/kit/overlays.tsx
+msgid "The field on the page opens the sheet; the keyboard rises with its search field."
+msgstr "The field on the page opens the sheet; the keyboard rises with its search field."
+
+#: src/routes/kit/prospects.tsx
+msgid "on the last day"
+msgstr "on the last day"
+
+#: src/routes/kit/aside.tsx
+msgid "480 px"
+msgstr "480 px"
+
+#: src/routes/kit/frames.tsx
+msgid "Top bid"
+msgstr "Top bid"
+
+#: src/routes/kit/tree.tsx
+msgid "Path"
+msgstr "Path"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/account.tsx
+msgid "Notifications"
+msgstr "Notifications"
+
+#: src/routes/kit/avatars.tsx
+msgid "Person, initials"
+msgstr "Person, initials"
+
+#: src/routes/kit/avatars.tsx
+msgid "Lead"
+msgstr "Lead"
+
+#: src/routes/kit/projects.tsx
+msgid "Queue wait"
+msgstr "Queue wait"
+
+#: src/routes/kit/frames.tsx
+msgid "Evaluated"
+msgstr "Evaluated"
+
+#: src/routes/kit/tree.tsx
+msgid "Repository"
+msgstr "Repository"
+
+#: src/routes/kit/overlays.tsx
+msgid "Build"
+msgstr "Build"
+
+#: src/routes/kit/frames.tsx
+msgid "Headroom"
+msgstr "Headroom"
+
+#: src/routes/kit/avatars.tsx
+msgid "A face, a title, a muted line and trailing tags; inline text or a heading, optionally a link."
+msgstr "A face, a title, a muted line and trailing tags; inline text or a heading, optionally a link."
+
+#: src/routes/kit/frames.tsx
+msgid "Budget index"
+msgstr "Budget index"
+
+#: src/routes/kit/frames.tsx
+msgid "Floor price"
+msgstr "Floor price"
+
+#: src/routes/kit/overlays.tsx
+msgid "Select inside a Sheet"
+msgstr "Select inside a Sheet"
+
+#: src/routes/kit/tree.tsx
+msgid "File"
+msgstr "File"
+
+#: src/routes/kit/frames.tsx
+msgid "At 80% or more"
+msgstr "At 80% or more"
+
+#: src/routes/kit/prospects.tsx
+msgid "{total, plural, one {# company} other {# companies}}"
+msgstr "{total, plural, one {# company} other {# companies}}"
+
+#: src/routes/kit/prospects.tsx
+msgid "Site visits per day"
+msgstr "Site visits per day"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "How the inventory reads your dates and times."
+msgstr "How the inventory reads your dates and times."
+
+#: src/routes/kit/overlays.tsx
+msgid "Popover, tall"
+msgstr "Popover, tall"
+
+#: src/routes/kit/avatars.tsx
+msgid "Object, icon"
+msgstr "Object, icon"
+
+#: src/routes/kit/overlays.tsx
+msgid "An action sheet: the destructive row last."
+msgstr "An action sheet: the destructive row last."
+
+#: src/routes/kit/frames.tsx
+msgid "76% of $846K budget"
+msgstr "76% of $846K budget"
+
+#: src/routes/kit/frames.tsx
+msgid "Nothing in this range yet."
+msgstr "Nothing in this range yet."
+
+#: src/routes/kit/avatars.tsx
+msgid "Assignees"
+msgstr "Assignees"
+
+#: src/routes/kit/projects.tsx
+msgid "Red: an incident is open. Amber: a regression in the last 7 days. Lit: shipped, its watch is on."
+msgstr "Red: an incident is open. Amber: a regression in the last 7 days. Lit: shipped, its watch is on."
+
+#: src/routes/kit/prospects.tsx
+msgid "30D"
+msgstr "30D"
+
+#: src/routes/kit/frames.tsx
+msgid "1 to 8 of 30 campaigns"
+msgstr "1 to 8 of 30 campaigns"
+
+#: src/routes/kit/overlays.tsx
+msgid "The record rests at half height on a phone and drags to full."
+msgstr "The record rests at half height on a phone and drags to full."
+
+#: src/routes/kit/prospects.tsx
+msgid "Color"
+msgstr "Color"
+
+#: src/routes/kit/overlays.tsx
+msgid "Taller than the viewport leaves it: lifts into a sheet."
+msgstr "Taller than the viewport leaves it: lifts into a sheet."
+
+#: src/routes/kit/frames.tsx
+msgid "Floor price and top bid, 90 days"
+msgstr "Floor price and top bid, 90 days"
+
+#: src/routes/kit/frames.tsx
+msgid "Phase"
+msgstr "Phase"
+
+#: src/routes/kit/chain.tsx
+msgid "Dependency chain"
+msgstr "Dependency chain"
+
+#: src/routes/kit/cells.tsx
+msgid "Social"
+msgstr "Social"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Tree and record"
+msgstr "Tree and record"
+
+#: src/routes/kit/frames.tsx
+msgid "Team"
+msgstr "Team"
+
+#: src/routes/kit/overlays.tsx
+msgid "Backlog"
+msgstr "Backlog"
+
+#: src/routes/kit/tree.tsx
+msgid "Folder"
+msgstr "Folder"
+
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/frames.tsx
+msgid "Conversions"
+msgstr "Conversions"
+
+#: src/routes/kit/tree.tsx
+msgid "Kind"
+msgstr "Kind"
+
+#: src/routes/kit/peek.tsx
+msgid "Selecting a bar opens the same panel"
+msgstr "Selecting a bar opens the same panel"
+
+#: src/routes/kit/overlays.tsx
+msgid "Popover, short"
+msgstr "Popover, short"
+
+#: src/routes/kit/frames.tsx
+msgid "Frames"
+msgstr "Frames"
+
+#: src/routes/kit/peek.tsx
+msgid "Views in the last 14 days of the twelve most viewed photos"
+msgstr "Views in the last 14 days of the twelve most viewed photos"
+
+#: src/routes/kit/overlays.tsx
+msgid "Search people"
+msgstr "Search people"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Applies to every date on every page."
+msgstr "Applies to every date on every page."
+
+#: src/routes/kit/projects.tsx
+msgid "Leads"
+msgstr "Leads"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Accounts due for renewal or at risk, with who owns the call"
+msgstr "Accounts due for renewal or at risk, with who owns the call"
+
+#: src/routes/kit/cells.tsx
+msgid "Own cells"
+msgstr "Own cells"
+
+#: src/routes/kit/frames.tsx
+msgid "Alert 2.30 ETH"
+msgstr "Alert 2.30 ETH"
+
+#: src/routes/kit/overlays.tsx
+#: src/routes/kit/prospects.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Owner"
+msgstr "Owner"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Header link row"
+msgstr "Header link row"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Photos"
+msgstr "Photos"
+
+#: src/routes/kit/aside.tsx
+msgid "640 px"
+msgstr "640 px"
+
+#: src/routes/kit/overlays.tsx
+msgid "Four options, the check on the chosen one."
+msgstr "Four options, the check on the chosen one."
+
+#: src/routes/kit/overlays.tsx
+msgid "Move to"
+msgstr "Move to"
+
+#: src/routes/kit/controls.tsx
+msgid "Page controls"
+msgstr "Page controls"
+
+#: src/routes/kit/tree.tsx
+msgid "Package"
+msgstr "Package"
+
+#: src/routes/kit/frames.tsx
+msgid "New buyers"
+msgstr "New buyers"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "One summary each Monday morning."
+msgstr "One summary each Monday morning."
+
+#: src/routes/kit/frames.tsx
+msgid "Sales"
+msgstr "Sales"
+
+#: src/routes/kit/frames.tsx
+msgid "Date"
+msgstr "Date"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Time zone"
+msgstr "Time zone"
+
+#: src/routes/kit/frames.tsx
+msgid "Empty"
+msgstr "Empty"
+
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/prospects.tsx
+msgid "All"
+msgstr "All"
+
+#: src/routes/kit/projects.tsx
+msgid "Last ship"
+msgstr "Last ship"
+
+#: src/routes/kit/overlays.tsx
+msgid "Fits next to its trigger: stays a popover."
+msgstr "Fits next to its trigger: stays a popover."
+
+#: src/routes/kit/frames.tsx
+msgid "2.61% spread"
+msgstr "2.61% spread"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Top layout"
+msgstr "Top layout"
+
+#: src/routes/kit/frames.tsx
+msgid "Resets Dec 1"
+msgstr "Resets Dec 1"
+
+#: src/routes/kit/controls.tsx
+msgid "Any day"
+msgstr "Any day"
+
+#: src/routes/kit/frames.tsx
+msgid "{days, plural, one {# day} other {# days}}"
+msgstr "{days, plural, one {# day} other {# days}}"
+
+#: src/routes/kit/prospects.tsx
+msgid "Low"
+msgstr "Low"
+
+#: src/routes/kit/frames.tsx
+msgid "Lowest ask"
+msgstr "Lowest ask"
+
+#: src/routes/kit/controls.tsx
+msgid "All collections"
+msgstr "All collections"
+
+#: src/routes/kit/cells.tsx
+msgid "Email"
+msgstr "Email"
+
+#: src/routes/kit/overlays.tsx
+msgid "Assignee"
+msgstr "Assignee"
+
+#: src/routes/kit/frames.tsx
+msgid "of 10,000 min"
+msgstr "of 10,000 min"
+
+#: src/routes/kit/frames.tsx
+msgid "of 500 GB"
+msgstr "of 500 GB"
+
+#: src/routes/kit/frames.tsx
+msgid "Edit alert"
+msgstr "Edit alert"
+
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/frames.tsx
+msgid "Campaigns"
+msgstr "Campaigns"
+
+#: src/routes/kit/prospects.tsx
+msgid "Mine"
+msgstr "Mine"
+
+#: src/routes/kit/frames.tsx
+msgid "Sep 6 to Oct 5"
+msgstr "Sep 6 to Oct 5"
+
+#: src/routes/kit/projects.tsx
+msgid "Project name"
+msgstr "Project name"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Start edge"
+msgstr "Start edge"
+
+#: src/routes/kit/avatars.tsx
+msgid "Size {size}"
+msgstr "Size {size}"
+
+#: src/routes/kit/top-layout.tsx
+msgid "The frame"
+msgstr "The frame"
+
+#: src/routes/kit/projects.tsx
+msgid "Space"
+msgstr "Space"
+
+#: src/routes/kit/frames.tsx
+msgid "-0.082 ETH past 90 days"
+msgstr "-0.082 ETH past 90 days"
+
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Collection"
+msgstr "Collection"
+
+#: src/routes/kit/prospects.tsx
+msgid "Logistics"
+msgstr "Logistics"
+
+#: src/routes/kit/overlays.tsx
+msgid "The calendar in a sheet with Done."
+msgstr "The calendar in a sheet with Done."
+
+#: src/routes/kit/projects.tsx
+msgid "Plan rows done, of all the rows in the project's plan."
+msgstr "Plan rows done, of all the rows in the project's plan."
+
+#: src/routes/kit/frames.tsx
+msgid "Campaign performance"
+msgstr "Campaign performance"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+#: src/routes/kit/photos.$id.tsx
+msgid "Photo"
+msgstr "Photo"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "The plan the workspace is on and where invoices go."
+msgstr "The plan the workspace is on and where invoices go."
+
+#: src/routes/kit/projects.tsx
+msgid "{name}: shipped per 6 hours, last 7 days"
+msgstr "{name}: shipped per 6 hours, last 7 days"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Section column"
+msgstr "Section column"
+
+#: src/routes/kit/frames.tsx
+msgid "Showing {shown} of {total} SLOs"
+msgstr "Showing {shown} of {total} SLOs"
+
+#: src/routes/kit/projects.tsx
+msgid "Cycle"
+msgstr "Cycle"
+
+#: src/routes/kit/frames.tsx
+msgid "Alert line"
+msgstr "Alert line"
+
+#: src/routes/kit/projects.tsx
+msgid "Leads running in the project, of the seats the host admits now."
+msgstr "Leads running in the project, of the seats the host admits now."
+
+#: src/routes/kit/frames.tsx
+msgid "Quota alerts"
+msgstr "Quota alerts"
+
+#: src/routes/kit/overlays.tsx
+msgid "Pickers"
+msgstr "Pickers"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/account.tsx
+msgid "Billing"
+msgstr "Billing"
+
+#: src/routes/kit/frames.tsx
+msgid "Quiet"
+msgstr "Quiet"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Business, 50 seats"
+msgstr "Business, 50 seats"
+
+#: src/routes/kit/frames.tsx
+msgid "sorted by spend"
+msgstr "sorted by spend"
+
+#: src/routes/kit/overlays.tsx
+msgid "Select"
+msgstr "Select"
+
+#: src/routes/kit/frames.tsx
+msgid "6 quotas"
+msgstr "6 quotas"
+
+#: src/routes/kit/frames.tsx
+msgid "{name}: {budget}% budget left"
+msgstr "{name}: {budget}% budget left"
+
+#: src/routes/kit/projects.tsx
+msgid "Running"
+msgstr "Running"
+
+#: src/routes/kit/frames.tsx
+msgid "of 2 TB"
+msgstr "of 2 TB"
+
+#: src/routes/kit/aside.tsx
+msgid "360 px"
+msgstr "360 px"
+
+#: src/routes/kit/prospects.tsx
+msgid "Retail"
+msgstr "Retail"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Taken"
+msgstr "Taken"
+
+#: src/routes/kit/frames.tsx
+msgid "Budget left"
+msgstr "Budget left"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Camera"
+msgstr "Camera"
+
+#: src/routes/kit/prospects.tsx
+msgid "Fintech"
+msgstr "Fintech"
+
+#: src/routes/kit/aside.tsx
+msgid "Inspector aside"
+msgstr "Inspector aside"
+
+#: src/routes/kit/prospects.tsx
+msgid "Industry"
+msgstr "Industry"
+
+#: src/routes/kit/tree.tsx
+msgid "Files"
+msgstr "Files"
+
+#: src/routes/kit/overlays.tsx
+msgid "A full-height sheet with the field on top."
+msgstr "A full-height sheet with the field on top."
+
+#: src/routes/kit/frames.tsx
+msgid "Error"
+msgstr "Error"
+
+#: src/routes/kit/controls.tsx
+msgid "Photos view"
+msgstr "Photos view"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Weekly digest"
+msgstr "Weekly digest"
+
+#: src/routes/kit/account.tsx
+msgid "Account settings"
+msgstr "Account settings"
+
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/prospects.tsx
+msgid "Window"
+msgstr "Window"
+
+#: src/routes/kit/overlays.tsx
+msgid "A list opens as a sheet from the bottom on a phone: rows at 44 px, the search field on top."
+msgstr "A list opens as a sheet from the bottom on a phone: rows at 44 px, the search field on top."
+
+#: src/routes/kit/cells.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Renewal"
+msgstr "Renewal"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Archived"
+msgstr "Archived"
+
+#: src/routes/kit/tree.tsx
+msgid "Modified"
+msgstr "Modified"
+
+#: src/routes/kit/frames.tsx
+msgid "Floor to top bid"
+msgstr "Floor to top bid"
+
+#: src/routes/kit/frames.tsx
+msgid "Runs out"
+msgstr "Runs out"
+
+#: src/routes/kit/frames.tsx
+msgid "Top bid 2.355 ETH"
+msgstr "Top bid 2.355 ETH"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/cells.tsx
+msgid "Events"
+msgstr "Events"
+
+#: src/routes/kit/frames.tsx
+msgid "High 2.650 ETH on Aug 8"
+msgstr "High 2.650 ETH on Aug 8"
+
+#: src/routes/kit/avatars.tsx
+msgid "Image fails"
+msgstr "Image fails"
+
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/overlays.tsx
+#: src/routes/kit/tree.tsx
+msgid "Status"
+msgstr "Status"
+
+#: src/routes/kit/avatars.tsx
+msgid "Initials, an icon or an image, in a circle for a person and a rounded square for an object. 16 px in a table cell up to 48 px in a record header."
+msgstr "Initials, an icon or an image, in a circle for a person and a rounded square for an object. 16 px in a table cell up to 48 px in a record header."
+
+#: src/routes/kit/tree.tsx
+msgid "Unchanged"
+msgstr "Unchanged"
+
+#: src/routes/kit/prospects.tsx
+msgid "Visits"
+msgstr "Visits"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Section bar"
+msgstr "Section bar"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/frames.tsx
+msgid "Region"
+msgstr "Region"
+
+#: src/routes/kit/frames.tsx
+msgid "Across regions"
+msgstr "Across regions"
+
+#: src/routes/kit/projects.tsx
+msgid "Quick filter"
+msgstr "Quick filter"
+
+#: src/routes/kit/prospects.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Health"
+msgstr "Health"
+
+#: src/routes/kit/controls.tsx
+msgid "Last 30 days"
+msgstr "Last 30 days"
+
+#: src/routes/kit/projects.tsx
+msgid "Paused"
+msgstr "Paused"
+
+#: src/routes/kit/frames.tsx
+msgid "Off high"
+msgstr "Off high"
+
+#: src/routes/kit/frames.tsx
+msgid "Details"
+msgstr "Details"
+
+#: src/routes/kit/frames.tsx
+msgid "2 muted"
+msgstr "2 muted"
+
+#: src/routes/kit/avatars.tsx
+msgid "Object, initials"
+msgstr "Object, initials"
+
+#: src/routes/kit/tree.tsx
+msgid "Files, {nodeCount} nodes"
+msgstr "Files, {nodeCount} nodes"
+
+#: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/account.tsx
+msgid "Profile"
+msgstr "Profile"
+
+#: src/routes/kit/tree.tsx
+msgid "Deleted"
+msgstr "Deleted"
+
+#: src/routes/kit/peek.tsx
+msgid "From a row"
+msgstr "From a row"
+
+#: src/routes/kit/projects.tsx
+msgid "Row height"
+msgstr "Row height"
+
+#: src/routes/kit/overlays.tsx
+msgid "Select, searchable"
+msgstr "Select, searchable"
+
+#: src/routes/kit/frames.tsx
+msgid "Spent"
+msgstr "Spent"
+
+#: src/routes/kit/cells.tsx
+msgid "{share} of {budget}"
+msgstr "{share} of {budget}"
+
+#: src/routes/kit/photos.$id.tsx
+msgid "No photo has the id {id}."
+msgstr "No photo has the id {id}."
+
+#: src/routes/kit/projects.tsx
+msgid "Shipped 7 d"
+msgstr "Shipped 7 d"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "A part falls below its reorder point."
+msgstr "A part falls below its reorder point."
+
+#: src/routes/kit/photos.$id.tsx
+msgid "Photo {id}"
+msgstr "Photo {id}"
+
+#: src/routes/kit/overlays.tsx
+msgid "A popover stays anchored unless it does not fit; a form dialog and the palette take the whole height."
+msgstr "A popover stays anchored unless it does not fit; a form dialog and the palette take the whole height."
+
+#: src/routes/kit/projects.tsx
+msgid "Production"
+msgstr "Production"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Late delivery"
+msgstr "Late delivery"
+
+#: src/routes/kit/frames.tsx
+msgid "Floor"
+msgstr "Floor"
+
+#: src/routes/kit/prospects.tsx
+msgid "Teal"
+msgstr "Teal"
+
+#: src/routes/kit/prospects.tsx
+msgid "90D"
+msgstr "90D"
+
+#: src/routes/kit/peek.tsx
+msgid "From a chart"
+msgstr "From a chart"
+
+#: src/routes/kit/peek.tsx
+msgid "Peek"
+msgstr "Peek"
+
+#: src/routes/kit/prospects.tsx
+msgid "last touch in the window"
+msgstr "last touch in the window"
+
+#: src/routes/kit/overlays.tsx
+msgid "A form takes the full height from the bottom on a phone; a confirm stays centred."
+msgstr "A form takes the full height from the bottom on a phone; a confirm stays centred."
+
+#: src/routes/kit/frames.tsx
+msgid "of 30 campaigns"
+msgstr "of 30 campaigns"
+
+#: src/routes/kit/frames.tsx
+msgid "Near limit"
+msgstr "Near limit"
+
+#: src/routes/kit/cells.tsx
+msgid "{delta} vs last period"
+msgstr "{delta} vs last period"
+
+#: src/routes/kit/prospects.tsx
+msgid "today"
+msgstr "today"
+
+#: src/routes/kit/cells.tsx
+msgid "Prospecting"
+msgstr "Prospecting"
+
+#: src/routes/kit/overlays.tsx
+msgid "Owner {n}"
+msgstr "Owner {n}"
+
+#: src/routes/kit/frames.tsx
+msgid "Exhausted"
+msgstr "Exhausted"
+
+#: src/routes/kit/prospects.tsx
+msgid "No company matches these filters."
+msgstr "No company matches these filters."
+
+#: src/routes/kit/avatars.tsx
+msgid "Overlapping faces ringed in the ground they sit on, with a +N for the rest."
+msgstr "Overlapping faces ringed in the ground they sit on, with a +N for the rest."
+
+#: src/routes/kit/controls.tsx
+msgid "Last 90 days"
+msgstr "Last 90 days"
+
+#: src/routes/kit/overlays.tsx
+msgid "Due date"
+msgstr "Due date"
+
+#: src/routes/kit/projects.tsx
+msgid "Probes clean of those run in the newest pass, and how long the oldest finding has stood."
+msgstr "Probes clean of those run in the newest pass, and how long the oldest finding has stood."
+
+#: src/routes/kit/frames.tsx
+msgid "2.2% CTR"
+msgstr "2.2% CTR"
+
+#: src/routes/kit/tree.tsx
+msgid "Changes by package"
+msgstr "Changes by package"
+
+#: src/routes/kit/frames.tsx
+msgid "Display"
+msgstr "Display"
+
+#: src/routes/kit/aside.tsx
+msgid "320 px"
+msgstr "320 px"
+
+#: src/routes/kit/prospects.tsx
+msgid "{count} unassigned"
+msgstr "{count} unassigned"
+
+#: src/routes/kit/aside.tsx
+msgid "Pick"
+msgstr "Pick"
+
+#: src/routes/kit/controls.tsx
+msgid "Between"
+msgstr "Between"
+
+#: src/routes/kit/overlays.tsx
+msgid "Three filters fit here."
+msgstr "Three filters fit here."
+
+#: src/routes/kit/-account-panes.tsx
+msgid "An order misses its promised date."
+msgstr "An order misses its promised date."
+
+#: src/routes/kit/frames.tsx
+msgid "Copy link"
+msgstr "Copy link"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Save changes"
+msgstr "Save changes"
+
+#: src/routes/kit/frames.tsx
+msgid "17 live in view"
+msgstr "17 live in view"
+
+#: src/routes/kit/frames.tsx
+msgid "Reliability index"
+msgstr "Reliability index"
+
+#: src/routes/kit/prospects.tsx
+msgid "Any intent"
+msgstr "Any intent"
+
+#: src/routes/kit/aside.tsx
+#: src/routes/kit/controls.tsx
+#: src/routes/kit/peek.tsx
+msgid "Verdict"
+msgstr "Verdict"
+
+#: src/routes/kit/frames.tsx
+#: src/routes/kit/tree-record.tsx
+msgid "Healthy"
+msgstr "Healthy"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Rail"
+msgstr "Rail"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Restore"
+msgstr "Restore"
+
+#: src/routes/kit/projects.tsx
+msgid "since"
+msgstr "since"
+
+#: src/routes/kit/frames.tsx
+msgid "Loading"
+msgstr "Loading"
+
+#: src/routes/kit/peek.tsx
+msgid "Most viewed"
+msgstr "Most viewed"
+
+#: src/routes/kit/projects.tsx
+msgid "Issues closed done, per 6 hours over the last 7 days, and their count."
+msgstr "Issues closed done, per 6 hours over the last 7 days, and their count."
+
+#: src/routes/kit/frames.tsx
+msgid "Own"
+msgstr "Own"
+
+#: src/routes/kit/prospects.tsx
+msgid "High"
+msgstr "High"
+
+#: src/routes/kit/prospects.tsx
+msgid "Prospects"
+msgstr "Prospects"
+
+#: src/routes/kit/avatars.tsx
+msgid "A record as a pill, linked, with a remove button that appears on hover and focus."
+msgstr "A record as a pill, linked, with a remove button that appears on hover and focus."
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Team, 10 seats"
+msgstr "Team, 10 seats"
+
+#: src/routes/kit/frames.tsx
+msgid "Alert"
+msgstr "Alert"
+
+#: src/routes/kit/frames.tsx
+msgid "SLO status"
+msgstr "SLO status"
+
+#: src/routes/kit/projects.tsx
+msgid "Groups"
+msgstr "Groups"
+
+#: src/routes/kit/frames.tsx
+msgid "Blended ROAS"
+msgstr "Blended ROAS"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Accounts needing attention"
+msgstr "Accounts needing attention"
+
+#: src/routes/kit/overlays.tsx
+msgid "Command palette"
+msgstr "Command palette"
+
+#: src/routes/kit/frames.tsx
+msgid "18 SLOs"
+msgstr "18 SLOs"
+
+#: src/routes/kit/top-layout.tsx
+msgid "Phone"
+msgstr "Phone"
+
+#: src/routes/kit/prospects.tsx
+msgid "Blue"
+msgstr "Blue"
+
+#: src/routes/kit/-account-panes.tsx
+msgid "Sent to the app and by email."
+msgstr "Sent to the app and by email."
+
+#: src/routes/kit/overlays.tsx
+msgid "Menu"
+msgstr "Menu"

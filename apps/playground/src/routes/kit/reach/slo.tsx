@@ -1,6 +1,9 @@
 // Who: the on-call lead of a clinic-booking platform, at the start of a shift.
 // Question: which SLOs have spent their error budget, and how far past it is the worst?
 // Figures: budget left per SLO ranked worst first, the median against the window before, the newly exhausted.
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
+import type { MessageDescriptor } from '@lingui/core'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { createFormat, useControl, useFormat } from 'basalt-ui'
@@ -37,6 +40,7 @@ import {
 } from 'lucide-react'
 import type { ReactElement } from 'react'
 import tokens from '../../../basalt.tokens'
+import { label } from '../../../demo/i18n'
 import { readSlos, SLO_AS_OF, SLO_NOW, SLO_TEAMS } from '../../../demo/reach-slo'
 import type { SloReading, SloService, SloState } from '../../../demo/reach-slo'
 import { slosQuery } from '../../../queries/reach-slo'
@@ -65,73 +69,106 @@ const ICONS = {
 
 const TEAM_FIELD = field
   .enum(['all', 'platform', 'payments', 'growth', 'data', 'sre'], 'all')
-  .labels({ all: 'All teams', ...SLO_TEAMS })
+  .labels({
+    all: label(msg`All teams`),
+    platform: label(SLO_TEAMS.platform),
+    payments: label(SLO_TEAMS.payments),
+    growth: label(SLO_TEAMS.growth),
+    data: label(SLO_TEAMS.data),
+    sre: label(SLO_TEAMS.sre),
+  })
 
 const store = defineControls({
   id: 'reach-slo',
   scope: 'page',
   fields: {
-    state: field
-      .enum(['all', 'exhausted', 'risk', 'healthy'], 'all')
-      .labels({ all: 'All', exhausted: 'Exhausted', risk: 'At risk', healthy: 'Healthy' }),
+    state: field.enum(['all', 'exhausted', 'risk', 'healthy'], 'all').labels({
+      all: label(msg`All`),
+      exhausted: label(msg`Exhausted`),
+      risk: label(msg`At risk`),
+      healthy: label(msg`Healthy`),
+    }),
     open: field.string(''),
   },
   widgets: {
     toolbar: {
       q: field.string(''),
-      objective: field
-        .enum(['own', '99', '99.5', '99.9'], 'own')
-        .labels({ own: 'Own objective', '99': 'At 99%', '99.5': 'At 99.5%', '99.9': 'At 99.9%' }),
-      window: field
-        .enum(['own', '7d', '28d', '30d'], 'own')
-        .labels({ own: 'Own', '7d': '7D', '28d': '28D', '30d': '30D' }),
+      objective: field.enum(['own', '99', '99.5', '99.9'], 'own').labels({
+        own: label(msg`Own objective`),
+        '99': label(msg`At 99%`),
+        '99.5': label(msg`At 99.5%`),
+        '99.9': label(msg`At 99.9%`),
+      }),
+      window: field.enum(['own', '7d', '28d', '30d'], 'own').labels({
+        own: label(msg`Own`),
+        '7d': label(msg`7D`),
+        '28d': label(msg`28D`),
+        '30d': label(msg`30D`),
+      }),
       team: TEAM_FIELD,
     },
   },
 })
 
 const STATE_LABEL = {
-  exhausted: 'Exhausted',
-  risk: 'At risk',
-  healthy: 'Healthy',
-} as const satisfies Record<SloState, string>
+  exhausted: msg`Exhausted`,
+  risk: msg`At risk`,
+  healthy: msg`Healthy`,
+} as const satisfies Record<SloState, MessageDescriptor>
+
+/** A state as a readout names it, mid-line: lowercase. */
+const STATE_PHRASE: Readonly<Record<SloState, MessageDescriptor>> = {
+  exhausted: msg`exhausted`,
+  risk: msg`at risk`,
+  healthy: msg`healthy`,
+}
+
+type Translate = ReturnType<typeof useLingui>['t']
 
 const s = col<SloReading>()
 const format = createFormat()
 
-const COLUMNS = [
+/** The index's columns, in the reader's language. */
+const columnsOf = (t: Translate) => [
   s.entity('name', {
-    header: 'SLO',
+    header: label(msg`SLO`),
     icon: (r) => ICONS[r.kind],
     sub: (r) => `${(r.objective * 100).toString()}%`,
     priority: 1,
   }),
   s.delta('leftPct', {
-    header: 'Budget left',
+    header: label(msg`Budget left`),
     polarity: 'up-good',
     unit: '%',
     priority: 1,
     card: 'value',
   }),
   s.spark('history', {
-    header: '90 days',
-    info: 'Budget left at the SLO’s own objective, one reading every 3 days.',
-    points: (r) => r.history.map((value, k) => ({ value: value * 100, label: `day ${k * 3 + 3}` })),
+    header: label(msg`90 days`),
+    info: label(msg`Budget left at the SLO’s own objective, one reading every 3 days.`),
+    points: (r) =>
+      r.history.map((value, k) => {
+        const day = k * 3 + 3
+        return { value: value * 100, label: t(msg`day ${day}`) }
+      }),
     format: (v) => `${format.number(v, { digits: 0 })}%`,
-    threshold: { value: 0, label: 'Spent', breach: 'below', tone: 'bad' },
-    sentence: (r) => `${r.name}, budget left over the last 90 days`,
+    threshold: { value: 0, label: t(msg`Spent`), breach: 'below', tone: 'bad' },
+    sentence: (r) => {
+      const name = r.name
+      return t(msg`${name}, budget left over the last 90 days`)
+    },
     priority: 3,
   }),
   s.countdown('runsOut', {
-    header: 'Runs out',
+    header: label(msg`Runs out`),
     warn: 7,
-    label: (_days, r) => (r.state === 'exhausted' ? 'Spent' : undefined),
+    label: (_days, r) => (r.state === 'exhausted' ? t(msg`Spent`) : undefined),
     priority: 2,
   }),
   s.status('alert', {
-    header: 'Alert',
+    header: label(msg`Alert`),
     options: ['quiet', 'ticket', 'paging'],
-    labels: { quiet: 'Quiet', ticket: 'Ticket', paging: 'Paging' },
+    labels: { quiet: t(msg`Quiet`), ticket: t(msg`Ticket`), paging: t(msg`Paging`) },
     tone: (v) => (v === 'paging' ? 'bad' : v === 'ticket' ? 'warn' : 'neutral'),
     priority: 2,
   }),
@@ -144,12 +181,12 @@ const LEGEND_COLOR = {
 } as const
 
 /** Stems from the zero rule to each dot, then the dots in their state: the common one quiet, the two that need a hand in their tone. */
-function lollipop(percent: (v: number) => string): Series<SloReading>[] {
+function lollipop(percent: (v: number) => string, t: Translate): Series<SloReading>[] {
   return [
     {
       mark: 'custom',
       key: 'stems',
-      label: 'Stems',
+      label: t(msg`Stems`),
       color: COLOR.stem,
       swatch: 'line',
       legend: false,
@@ -168,7 +205,7 @@ function lollipop(percent: (v: number) => string): Series<SloReading>[] {
     {
       mark: 'dot',
       key: 'left',
-      label: 'Budget left',
+      label: t(msg`Budget left`),
       color: COLOR.healthy,
       legend: false,
       y: (r) => r.left,
@@ -176,12 +213,13 @@ function lollipop(percent: (v: number) => string): Series<SloReading>[] {
       paint: (r) =>
         r.state === 'healthy'
           ? undefined
-          : { tone: r.state === 'risk' ? 'warn' : 'bad', label: STATE_LABEL[r.state] },
+          : { tone: r.state === 'risk' ? 'warn' : 'bad', label: t(STATE_LABEL[r.state]) },
     },
   ]
 }
 
 function ReliabilityIndex(): ReactElement {
+  const { t } = useLingui()
   const query = shotState(useQuery(slosQuery))
   const f = useFormat()
   const { q: search, objective: measure, window: span, team: group } = store.widget.toolbar
@@ -192,10 +230,10 @@ function ReliabilityIndex(): ReactElement {
   const [state] = useControl(store.field.state)
   const [, setOpen] = useControl(store.field.open)
   const toolbar = filterSlot([
-    spec(search, 'Search SLOs', { as: 'search' }),
-    spec(measure, 'Measure at'),
-    spec(span, 'Window', { as: 'segmented' }),
-    spec(group, 'Team'),
+    spec(search, t`Search SLOs`, { as: 'search' }),
+    spec(measure, t`Measure at`),
+    spec(span, t`Window`, { as: 'segmented' }),
+    spec(group, t`Team`),
   ])
   const reset = store.useReset({ only: [search, measure, span, group, store.field.state] })
   const percent = (v: number): string =>
@@ -213,19 +251,24 @@ function ReliabilityIndex(): ReactElement {
   const count = (key: SloState): number => scoped?.filter((r) => r.state === key).length ?? 0
 
   const focus = useChartFocus(rows, {
-    announce: (r) => `${r.name}: ${percent(r.left)} budget left, ${STATE_LABEL[r.state]}`,
+    announce: (r) => {
+      const name = r.name
+      const left = percent(r.left)
+      const state = t(STATE_LABEL[r.state])
+      return t`${name}: ${left} budget left, ${state}`
+    },
   })
   const empty: Empty | null =
     query.data !== undefined && query.data.length === 0
-      ? { cause: 'No SLOs are defined yet. Create the first with New SLO.' }
+      ? { cause: t`No SLOs are defined yet. Create the first with New SLO.` }
       : rows !== undefined && rows.length === 0
-        ? { cause: 'No SLO matches this search, team and tab.', filtered: { reset } }
+        ? { cause: t`No SLO matches this search, team and tab.`, filtered: { reset } }
         : null
 
   const table = useDataTable({
     id: 'reach-slo-index',
-    label: 'SLOs',
-    columns: COLUMNS,
+    label: t`SLOs`,
+    columns: columnsOf(t),
     data: rows,
     phase: query,
     getRowId: (r) => r.id,
@@ -235,24 +278,24 @@ function ReliabilityIndex(): ReactElement {
     rowState: (r) => (r.muted ? 'muted' : undefined),
     detailState: store.field.open,
     detailTitle: (r) => r.name,
-    detail: (r) => (
-      <Facts
-        rows={[
-          { label: 'Budget left', value: percent(r.left) },
-          { label: 'Objective', value: `${target(r.objective)} over ${r.days} days` },
-          {
-            label: 'Attainment',
-            value: f.percent(1 - r.bad[r.days], { maximumFractionDigits: 3 }),
-          },
-          {
-            label: 'Allowance',
-            value: f.duration((1 - r.objective) * r.days * 86_400_000, 'words'),
-          },
-          { label: 'Service', value: r.service },
-          { label: 'Team', value: SLO_TEAMS[r.team] },
-        ]}
-      />
-    ),
+    detail: (r) => {
+      const objective = target(r.objective)
+      const days = r.days
+      const attainment = f.percent(1 - r.bad[r.days], { maximumFractionDigits: 3 })
+      const allowance = f.duration((1 - r.objective) * r.days * 86_400_000, 'words')
+      return (
+        <Facts
+          rows={[
+            { label: t`Budget left`, value: percent(r.left) },
+            { label: t`Objective`, value: t`${objective} over ${days} days` },
+            { label: t`Attainment`, value: attainment },
+            { label: t`Allowance`, value: allowance },
+            { label: t`Service`, value: r.service },
+            { label: t`Team`, value: t(SLO_TEAMS[r.team]) },
+          ]}
+        />
+      )
+    },
   })
 
   const ready = rows !== undefined && read !== undefined
@@ -267,24 +310,28 @@ function ReliabilityIndex(): ReactElement {
   const muted = read?.filter((r) => r.muted).length
   const offScale = rows?.filter((r) => r.left < -1).length ?? 0
 
+  const shiftSign = shift !== null && shift > 0 ? '+' : ''
+  const shownCount = rows?.length ?? 0
+  const readCount = read?.length ?? 0
+  const mutedCount = muted ?? 0
   const legend: LegendEntry[] = [
     {
       key: 'healthy',
-      label: 'Healthy',
+      label: t`Healthy`,
       color: LEGEND_COLOR.healthy,
       swatch: 'dot',
       value: count('healthy'),
     },
     {
       key: 'risk',
-      label: 'At risk',
+      label: t`At risk`,
       color: LEGEND_COLOR.risk,
       swatch: 'dot',
       value: count('risk'),
     },
     {
       key: 'exhausted',
-      label: 'Exhausted',
+      label: t`Exhausted`,
       color: LEGEND_COLOR.exhausted,
       swatch: 'dot',
       value: count('exhausted'),
@@ -293,7 +340,7 @@ function ReliabilityIndex(): ReactElement {
       ? [
           {
             key: 'off',
-            label: 'Past −100%',
+            label: t`Past −100%`,
             color: LEGEND_COLOR.exhausted,
             swatch: 'ring' as const,
             value: offScale,
@@ -304,24 +351,24 @@ function ReliabilityIndex(): ReactElement {
 
   const copyCsv = (): void => {
     const lines = (rows ?? []).map((r) => [r.name, r.service, r.leftPct, r.alert].join(','))
-    void navigator.clipboard?.writeText(['SLO,Service,Budget left %,Alert', ...lines].join('\n'))
+    void navigator.clipboard?.writeText([t`SLO,Service,Budget left %,Alert`, ...lines].join('\n'))
   }
 
   return (
     <DataPanel
-      title="Reliability index"
-      subtitle={paging === undefined ? '' : `${paging} paging`}
+      title={t`Reliability index`}
+      subtitle={paging === undefined ? '' : t`${paging} paging`}
       phase={query}
       empty={empty}
       actions={[
-        { id: 'new-slo', label: 'New SLO', icon: Plus, primary: true, run: () => undefined },
+        { id: 'new-slo', label: t`New SLO`, icon: Plus, primary: true, run: () => undefined },
       ]}
       menu={[
-        { id: 'copy-csv', label: 'Copy as CSV', run: copyCsv },
-        { id: 'mute-all', label: 'Mute all alerts', run: () => undefined },
+        { id: 'copy-csv', label: t`Copy as CSV`, run: copyCsv },
+        { id: 'mute-all', label: t`Mute all alerts`, run: () => undefined },
       ]}
       tabs={frameTabs(
-        spec(store.field.state, 'SLO state', {
+        spec(store.field.state, t`SLO state`, {
           facets: [
             { value: 'all', count: scoped?.length ?? 0 },
             { value: 'exhausted', count: count('exhausted') },
@@ -332,21 +379,21 @@ function ReliabilityIndex(): ReactElement {
       )}
       strip={[
         {
-          label: 'Median budget left',
+          label: t`Median budget left`,
           value: median === null ? null : percent(median),
           delta:
             shift === null
               ? undefined
-              : { value: `${shift > 0 ? '+' : ''}${shift} pts`, polarity: 'up-good' },
-          sub: shift === null ? '' : 'against the window before',
+              : { value: t`${shiftSign}${shift} pts`, polarity: 'up-good' },
+          sub: shift === null ? '' : t`against the window before`,
         },
         {
-          label: 'Newly exhausted',
+          label: t`Newly exhausted`,
           value: ready ? newly.length : null,
-          unit: 'SLOs',
+          unit: t`SLOs`,
           sub: ready
             ? newly.length === 0
-              ? 'none since the window before'
+              ? t`none since the window before`
               : newly.map((r) => r.name).join(', ')
             : '',
         },
@@ -355,22 +402,24 @@ function ReliabilityIndex(): ReactElement {
       bodySize={{ rows: 11 }}
       body={() => <DataTable table={table} focus={focus} height="fill" />}
       pane={{
-        title: 'Budget index',
-        subtitle: 'Worst first',
-        readout: focus.readout(
-          '',
-          (r) => `${r.name}: ${percent(r.left)} left, ${STATE_LABEL[r.state].toLowerCase()}`,
-        ),
+        title: t`Budget index`,
+        subtitle: t`Worst first`,
+        readout: focus.readout('', (r) => {
+          const name = r.name
+          const left = percent(r.left)
+          const state = t(STATE_PHRASE[r.state])
+          return t`${name}: ${left} left, ${state}`
+        }),
         action: {
           id: 'details',
-          label: 'Details',
+          label: t`Details`,
           icon: PanelRight,
           run: () => setOpen(focus.datum?.id ?? rows?.[0]?.id ?? ''),
         },
         legend,
         chart: (box) => (
           <CartesianChart
-            label="Error budget left per SLO, worst first, each dot in its state"
+            label={t`Error budget left per SLO, worst first, each dot in its state`}
             data={focus.items}
             x={{ value: (r) => r.id, ticks: [] }}
             y={{
@@ -378,8 +427,10 @@ function ReliabilityIndex(): ReactElement {
               domain: [-1.2, 1],
               ticks: [-1, 0, 1],
             }}
-            refLines={[{ value: 0, color: COLOR.stem, label: 'Spent below', labelAt: 'end-below' }]}
-            series={lollipop(percent)}
+            refLines={[
+              { value: 0, color: COLOR.stem, label: t`Spent below`, labelAt: 'end-below' },
+            ]}
+            series={lollipop(percent, t)}
             tooltip={false}
             focus={focus}
             height={box.height}
@@ -387,8 +438,12 @@ function ReliabilityIndex(): ReactElement {
         ),
       }}
       footer={{
-        line: ready ? [`Showing ${rows.length} of ${read.length} SLOs`, `${muted ?? 0} muted`] : '',
-        end: { label: 'Evaluated', value: ready ? f.relative(SLO_AS_OF, SLO_NOW) : '', mono: true },
+        line: ready ? [t`Showing ${shownCount} of ${readCount} SLOs`, t`${mutedCount} muted`] : '',
+        end: {
+          label: t`Evaluated`,
+          value: ready ? f.relative(SLO_AS_OF, SLO_NOW) : '',
+          mono: true,
+        },
       }}
     />
   )
@@ -412,7 +467,7 @@ function SloRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/reach/slo')({
-  staticData: { title: 'Reliability index' },
+  staticData: { title: label(msg`Reliability index`) },
   validateSearch: store.validateSearch,
   search: { middlewares: store.middlewares },
   component: SloRoute,

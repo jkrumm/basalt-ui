@@ -5,6 +5,7 @@
  *
  * Scaffold written by `basalt-ui init` to `src/components/route-error.tsx`. This file is yours — `basalt-ui sync` will not overwrite it.
  */
+import { useLingui } from '@lingui/react/macro'
 import { linkOptions, useRouter } from '@tanstack/react-router'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { EmptyState, Page, PageBar } from 'basalt-ui/page'
@@ -22,6 +23,7 @@ function statusOf(error: unknown): number | undefined {
 const MAIN_ID = 'shell-main'
 
 export function RouteError({ error, reset }: ErrorComponentProps) {
+  const { t } = useLingui()
   // `reset` alone re-renders the boundary over the same failed match; invalidating first re-runs the loader.
   const router = useRouter()
   const retry = async () => {
@@ -41,26 +43,26 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   if (status === 403)
     return (
       <Page>
-        <PageBar title="No access" />
-        <EmptyState cause="You do not have access to this page." />
+        <PageBar title={t`No access`} />
+        <EmptyState cause={t`You do not have access to this page.`} />
       </Page>
     )
   if (status === 401)
     return (
       <Page>
-        <PageBar title="Signed out" />
+        <PageBar title={t`Signed out`} />
         <EmptyState
-          cause="Your session ended. Sign in again to continue."
-          action={{ label: 'Sign in', href: SIGN_IN }}
+          cause={t`Your session ended. Sign in again to continue.`}
+          action={{ label: t`Sign in`, href: SIGN_IN }}
         />
       </Page>
     )
   return (
     <Page>
-      <PageBar title="Something went wrong" />
+      <PageBar title={t`Something went wrong`} />
       <EmptyState
-        cause="Something went wrong loading this page. Try again."
-        action={{ label: 'Try again', onClick: retry }}
+        cause={t`Something went wrong loading this page. Try again.`}
+        action={{ label: t`Try again`, onClick: retry }}
       />
     </Page>
   )

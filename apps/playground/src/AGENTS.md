@@ -34,6 +34,8 @@ Before deleting or renaming a route, look up who names it, since each of these f
   which leave out `routes/{cycle,kit,ref}`;
 - the browser tests that open a page by path (`packages/basalt-ui/tests/layout/*.layout.test.ts`) and `scripts/matrix-select.test.ts`.
 
+Every word a reader sees is translated into the five manifest locales: write it as `t\`…\``or`msg\`…\``(a helper handed`t`calls`t(msg\`…\`)`, never a tag), and a brand, unit or fixture name is a constant in `src/demo/untranslated.ts`. The catalogues are `src/locales/<group>/<locale>.po`, grouped by route in `lingui.config.ts`; after a wording change run `bun run extract`, fill every empty `msgstr`(glossary:`GLOSSARY.md`; translate with a Haiku subagent, check it by translating back) and `lingui compile --strict`(part of`bun run check`). `src/recipes/` stays English with a line waiver each, because the package docs print it.
+
 Stylesheets and the graph `basalt()` reads come from `packages/basalt-ui/dist`: run `bun run build`
 there before a build or a shot of this app after a package change. `basalt-ui sync` refreshes the
 managed block above and `.basalt/`.

@@ -1,0 +1,1204 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: src/routes/kit/dashboard.tsx
+msgid "{when}: {price}"
+msgstr "{when}: {price}"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "Requests that fell back each hour, as a percentage of that hour's requests, stacked by the model tried first"
+msgstr "Anfragen mit Ausweichen je Stunde in Prozent der Anfragen dieser Stunde, gestapelt nach dem zuerst versuchten Modell"
+
+#: src/routes/charts.tsx
+msgid "7-day mean"
+msgstr "7-Tage-Mittel"
+
+#: src/routes/kit/states.tsx
+msgid "Nothing deployed in the last 24 hours. A merge to main starts one."
+msgstr "Kein Deployment in den letzten 24 Stunden. Ein Merge in main startet eines."
+
+#: src/routes/table.tsx
+msgid "{done} of {total} rooms done"
+msgstr "{done} von {total} Räumen erledigt"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Timed out"
+msgstr "Zeitüberschreitung"
+
+#: src/routes/table.tsx
+msgid "Rule created for {payee}"
+msgstr "Regel für {payee} angelegt"
+
+#: src/demo/charts/small-marks.tsx
+msgid "312 signups in 7 days, 5% over the week before"
+msgstr "312 Anmeldungen in 7 Tagen, 5 % mehr als in der Vorwoche"
+
+#: src/routes/table.tsx
+msgid "Category of {name}"
+msgstr "Kategorie von {name}"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Event"
+msgstr "Ereignis"
+
+#: src/demo/charts/dense.tsx
+msgid "all requests"
+msgstr "alle Anfragen"
+
+#: src/routes/kit/states.tsx
+msgid "The deploy service answered 502 Bad Gateway."
+msgstr "Der Deployment-Dienst antwortete mit 502 Bad Gateway."
+
+#: src/routes/charts.tsx
+#: src/routes/kit/board.tsx
+#: src/routes/kit/states.tsx
+msgid "Deploys"
+msgstr "Deployments"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "jobs at peak"
+msgstr "Jobs in der Spitze"
+
+#: src/routes/charts.tsx
+msgid "thousands of USD, Q2 to Q3"
+msgstr "Tausend USD, Q2 bis Q3"
+
+#: src/routes/kit/board.tsx
+msgid "Issues"
+msgstr "Vorgänge"
+
+#: src/routes/kit/states.tsx
+msgid "Last deploy"
+msgstr "Letztes Deployment"
+
+#: src/routes/table.tsx
+msgid "Notes"
+msgstr "Notizen"
+
+#: src/routes/table.tsx
+msgid "Open"
+msgstr "Offen"
+
+#: src/routes/table.tsx
+msgid "No"
+msgstr "Nein"
+
+#: src/demo/charts/interval-track.tsx
+msgid "When"
+msgstr "Wann"
+
+#: src/routes/charts.tsx
+msgid "The score places the price against its long-run trend: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
+msgstr "Der Wert setzt den Kurs in Bezug zu seinem langfristigen Trend: 0 ist ein Zyklustief, 100 ein Hoch. Wählen Sie ein Zeitfenster oder ziehen Sie den Streifen unter dem Diagramm."
+
+#: src/demo/charts/small-marks.tsx
+msgid "10 of 30 accounts show high intent"
+msgstr "10 von 30 Konten zeigen hohe Kaufabsicht"
+
+#: src/routes/table.tsx
+msgid "Archived {count} bookings"
+msgstr "{count} Buchungen archiviert"
+
+#: src/routes/kit/dashboard.tsx
+msgid "score now and its change since three months ago"
+msgstr "Wert jetzt und seine Veränderung seit vor drei Monaten"
+
+#: src/routes/table.tsx
+msgid "Reconciled"
+msgstr "Abgeglichen"
+
+#: src/demo/charts/band-strip.tsx
+msgid "Degraded"
+msgstr "Beeinträchtigt"
+
+#: src/routes/charts.tsx
+msgid "Is Bitcoin cheap or expensive right now?"
+msgstr "Ist Bitcoin gerade günstig oder teuer?"
+
+#: src/routes/kit/states.tsx
+msgid "Open in a sheet"
+msgstr "Im Panel öffnen"
+
+#: src/routes/kit/content.tsx
+msgid "Content"
+msgstr "Inhalt"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Accepted events inside working hours; the outlined span is each day's longest free block."
+msgstr "Angenommene Ereignisse innerhalb der Arbeitszeit; der umrandete Bereich ist der längste freie Block jedes Tages."
+
+#: src/routes/table.tsx
+msgid "Table"
+msgstr "Tabelle"
+
+#: src/routes/charts.tsx
+msgid "daily load, 12 weeks"
+msgstr "tägliche Belastung, 12 Wochen"
+
+#: src/demo/charts/small-marks.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "of 100"
+msgstr "von 100"
+
+#: src/routes/table.tsx
+msgid "Room"
+msgstr "Raum"
+
+#: src/routes/kit/states.tsx
+msgid "Nothing deployed yet: a merge to main starts one."
+msgstr "Noch kein Deployment: Ein Merge in main startet eines."
+
+#: src/demo/charts/small-marks.tsx
+msgid "27 of 32 jobs active: 24 healthy, 3 failing, 5 paused"
+msgstr "27 von 32 Jobs aktiv: 24 gesund, 3 fehlerhaft, 5 pausiert"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Build queue"
+msgstr "Build-Warteschlange"
+
+#: src/routes/charts.tsx
+msgid "Operating income bridge from Q2 to Q3"
+msgstr "Betriebsergebnis-Brücke von Q2 bis Q3"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Hosts"
+msgstr "Hosts"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Diminishing returns"
+msgstr "Abnehmender Ertrag"
+
+#: src/routes/kit/board.tsx
+msgid "Pipeline"
+msgstr "Pipeline"
+
+#: src/routes/kit/states.tsx
+msgid "Roll back"
+msgstr "Zurückrollen"
+
+#: src/routes/charts.tsx
+msgid "Resting heart rate against its baseline"
+msgstr "Ruhepuls im Vergleich zu seiner Basislinie"
+
+#: src/demo/charts/small-marks.tsx
+msgid "At risk"
+msgstr "Gefährdet"
+
+#: src/routes/charts.tsx
+msgid "Did my resting heart rate follow?"
+msgstr "Ist mein Ruhepuls gefolgt?"
+
+#: src/demo/charts/small-marks.tsx
+#: src/routes/kit/states.tsx
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+#: src/routes/charts.tsx
+msgid "price on a log scale, colored by its cycle score"
+msgstr "Kurs in logarithmischer Skala, eingefärbt nach seinem Zyklus-Wert"
+
+#: src/routes/table.tsx
+msgid "Company"
+msgstr "Firma"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Personal"
+msgstr "Privat"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Jobs waiting at the top of each hour, Nov 23 to 29; busy above {BUSY_JOBS}"
+msgstr "Wartende Jobs zur vollen Stunde, 23. bis 29. Nov.; ausgelastet über {BUSY_JOBS}"
+
+#: src/demo/charts/small-marks.tsx
+msgid "High intent"
+msgstr "Hohe Kaufabsicht"
+
+#: src/routes/kit/states.tsx
+msgid "Loaded"
+msgstr "Geladen"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "Custom"
+msgstr "Benutzerdefiniert"
+
+#. placeholder {0}: j.name
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: {summary}"
+msgstr "{0}: {summary}"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Queued"
+msgstr "In Warteschlange"
+
+#: src/routes/charts.tsx
+msgid "Mid-cycle"
+msgstr "Zyklusmitte"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Revenue"
+msgstr "Umsatz"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Buying intent"
+msgstr "Kaufabsicht"
+
+#: src/routes/charts.tsx
+msgid "Where did Q3's operating income come from?"
+msgstr "Woher kommt das Betriebsergebnis von Q3?"
+
+#: src/routes/kit/board.tsx
+msgid "Won"
+msgstr "Gewonnen"
+
+#: src/routes/kit/states.tsx
+msgid "Copy summary"
+msgstr "Zusammenfassung kopieren"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/content.tsx
+msgid "Charts"
+msgstr "Diagramme"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "Price"
+msgstr "Kurs"
+
+#: src/routes/charts.tsx
+msgid "Am I on track for {WEIGHT_TARGET} kg?"
+msgstr "Bin ich auf Kurs für {WEIGHT_TARGET} kg?"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Medium"
+msgstr "Mittel"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Success, 24 h"
+msgstr "Erfolg, 24 h"
+
+#: src/routes/charts.tsx
+msgid "Load"
+msgstr "Last"
+
+#: src/routes/table.tsx
+msgid "Archive"
+msgstr "Archivieren"
+
+#: src/routes/charts.tsx
+msgid "Undervalued"
+msgstr "Unterbewertet"
+
+#: src/routes/kit/content.tsx
+#: src/routes/kit/states.tsx
+msgid "States"
+msgstr "Zustände"
+
+#: src/routes/table.tsx
+msgid "Table look"
+msgstr "Tabellen-Darstellung"
+
+#. placeholder {0}: h.queued
+#: src/demo/charts/focus-scope.tsx
+msgid "{when}, {0} jobs"
+msgstr "{when}, {0} Jobs"
+
+#: src/routes/kit/dashboard.tsx
+msgid "The CBBI snapshot has no readings. Regenerate it with scripts/cbbi-snapshot.ts."
+msgstr "Der CBBI-Snapshot enthält keine Messwerte. Erzeugen Sie ihn mit scripts/cbbi-snapshot.ts neu."
+
+#: src/routes/table.tsx
+msgid "Disputed"
+msgstr "Strittig"
+
+#: src/demo/charts/interval-track.tsx
+msgid "{day} {when}, longest block"
+msgstr "{day} {when}, längster Block"
+
+#. placeholder {0}: j.name
+#. placeholder {1}: SLO.label
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: success per hour against {1} and the day before"
+msgstr "{0}: Erfolge pro Stunde gegenüber {1} und dem Vortag"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Buying intent 64 of 100, medium"
+msgstr "Kaufabsicht 64 von 100, mittel"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Returns"
+msgstr "Retouren"
+
+#: src/routes/charts.tsx
+msgid "Cut"
+msgstr "Ausschneiden"
+
+#: src/routes/table.tsx
+msgid "Bookings"
+msgstr "Buchungen"
+
+#: src/routes/table.tsx
+msgid "Grid"
+msgstr "Raster"
+
+#: src/demo/charts/small-marks.tsx
+msgid "{done}/{total} met"
+msgstr "{done}/{total} erreicht"
+
+#: src/routes/charts.tsx
+msgid "Copy the headline"
+msgstr "Überschrift kopieren"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Campaign"
+msgstr "Kampagne"
+
+#: src/routes/charts.tsx
+msgid "Failure rate"
+msgstr "Fehlerrate"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "of {requests} requests"
+msgstr "von {requests} Anfragen"
+
+#: src/routes/kit/states.tsx
+msgid "Live"
+msgstr "Live"
+
+#: src/routes/kit/dashboard.tsx
+msgid "daily since 2011, log scale, colored by the confidence"
+msgstr "täglich seit 2011, logarithmische Skala, eingefärbt nach der Konfidenz"
+
+#. placeholder {0}: c.name
+#. placeholder {1}: c.change
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: signups per day, {1} against the week before"
+msgstr "{0}: Anmeldungen pro Tag, {1} gegenüber der Vorwoche"
+
+#: src/routes/kit/states.tsx
+msgid "Show the deploy"
+msgstr "Deployment anzeigen"
+
+#: src/routes/table.tsx
+msgid "Done"
+msgstr "Erledigt"
+
+#: src/routes/charts.tsx
+msgid "Resting HR"
+msgstr "Ruhepuls"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Newest"
+msgstr "Neueste"
+
+#: src/routes/table.tsx
+msgid "October"
+msgstr "Oktober"
+
+#: src/demo/charts/small-marks.tsx
+msgid "of 30"
+msgstr "von 30"
+
+#: src/demo/charts/band-strip.tsx
+msgid "Not measured"
+msgstr "Nicht gemessen"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Metric"
+msgstr "Kennzahl"
+
+#: src/routes/kit/dashboard.tsx
+msgid "in 3 months"
+msgstr "in 3 Monaten"
+
+#: src/routes/table.tsx
+msgid "Entries"
+msgstr "Einträge"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Busy hours"
+msgstr "Stoßzeiten"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "Score"
+msgstr "Wert"
+
+#: src/demo/charts/band-strip.tsx
+msgid "Was the API up each day?"
+msgstr "War die API jeden Tag erreichbar?"
+
+#: src/demo/charts/interval-track.tsx
+msgid "No block is free"
+msgstr "Kein Block ist frei"
+
+#: src/routes/charts.tsx
+msgid "failure rate by weekday and hour, last 90 days"
+msgstr "Fehlerrate nach Wochentag und Stunde, letzte 90 Tage"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Cycle returns"
+msgstr "Zyklusrenditen"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Small marks"
+msgstr "Kleine Markierungen"
+
+#: src/demo/charts/dense.tsx
+msgid "Latency, ms"
+msgstr "Latenz, ms"
+
+#: src/routes/kit/dashboard.tsx
+msgid "pts"
+msgstr "Pkt."
+
+#: src/routes/kit/dashboard.tsx
+msgid "Where each metric stands"
+msgstr "Stand jeder Kennzahl"
+
+#: src/demo/charts/small-marks.tsx
+msgid "KPI status"
+msgstr "KPI-Status"
+
+#. placeholder {0}: s.day
+#. placeholder {1}: s.title
+#. placeholder {2}: s.when
+#: src/demo/charts/interval-track.tsx
+msgid "{0}, {1}: {2}"
+msgstr "{0}, {1}: {2}"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "in a year"
+msgstr "in einem Jahr"
+
+#: src/routes/charts.tsx
+msgid "Daily training load with its 7-day mean"
+msgstr "Tägliche Trainingsbelastung mit ihrem 7-Tage-Mittel"
+
+#: src/routes/table.tsx
+msgid "Rooms"
+msgstr "Räume"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Active jobs"
+msgstr "Aktive Jobs"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "fell back"
+msgstr "ausgewichen"
+
+#: src/routes/kit/dashboard.tsx
+msgid "The CBBI averages the selected on-chain metrics into one 0 to 100 reading: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
+msgstr "Der CBBI mittelt die gewählten On-Chain-Kennzahlen zu einem Wert von 0 bis 100: 0 ist ein Zyklustief, 100 ein Hoch. Wählen Sie ein Zeitfenster oder ziehen Sie den Streifen unter dem Diagramm."
+
+#: src/demo/charts/interval-track.tsx
+msgid "Focus"
+msgstr "Fokus"
+
+#. placeholder {0}: r.id
+#. placeholder {1}: r.latency
+#. placeholder {2}: r.errors
+#: src/demo/charts/dense.tsx
+msgid "{0}: {1} ms, {2} % errors"
+msgstr "{0}: {1} ms, {2} % Fehler"
+
+#: src/routes/kit/states.tsx
+msgid "By"
+msgstr "Nach"
+
+#: src/demo/charts/small-marks.tsx
+msgid "of 32"
+msgstr "von 32"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Metrics view"
+msgstr "Kennzahlenansicht"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Scored from 6 signals"
+msgstr "Bewertet aus 6 Signalen"
+
+#: src/routes/charts.tsx
+msgid "Bitcoin price on a log scale with its cycle score"
+msgstr "Bitcoin-Kurs in logarithmischer Skala mit seinem Zyklus-Wert"
+
+#: src/demo/charts/small-marks.tsx
+msgid "last 20 runs"
+msgstr "letzte 20 Läufe"
+
+#: src/routes/charts.tsx
+msgid "Overheated"
+msgstr "Überhitzt"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Events this week"
+msgstr "Ereignisse diese Woche"
+
+#: src/routes/kit/board.tsx
+msgid "Enterprise"
+msgstr "Enterprise"
+
+#: src/routes/table.tsx
+msgid "Due"
+msgstr "Fällig"
+
+#: src/demo/charts/band-strip.tsx
+msgid "Down"
+msgstr "Ausgefallen"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "Served by model"
+msgstr "Bedient nach Modell"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Bitcoin price against the CBBI"
+msgstr "Bitcoin-Kurs gegen den CBBI"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Day"
+msgstr "Tag"
+
+#: src/routes/charts.tsx
+msgid "{left} kg to go"
+msgstr "Noch {left} kg"
+
+#: src/routes/table.tsx
+msgid "Month"
+msgstr "Monat"
+
+#: src/routes/kit/dashboard.tsx
+msgid "{title} score"
+msgstr "{title}-Wert"
+
+#: src/routes/table.tsx
+msgid "Amount"
+msgstr "Betrag"
+
+#: src/routes/table.tsx
+msgid "September"
+msgstr "September"
+
+#: src/routes/kit/board.tsx
+msgid "Qualified"
+msgstr "Qualifiziert"
+
+#: src/routes/kit/dashboard.tsx
+msgid "{from} to {to}"
+msgstr "{from} bis {to}"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Success rate 99.1%, below the 99.5% objective in 7 of 24 hours"
+msgstr "Erfolgsquote 99,1 %, unter dem Ziel von 99,5 % in 7 von 24 Stunden"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "Fell back, % of requests"
+msgstr "Ausweichen, % der Anfragen"
+
+#: src/demo/charts/focus-scope.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "Days"
+msgstr "Tage"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Target 2.5x"
+msgstr "Ziel 2,5x"
+
+#. placeholder {0}: run.length
+#: src/routes/kit/dashboard.tsx
+msgid "{from} to {to}: {0} readings"
+msgstr "{from} bis {to}: {0} Messwerte"
+
+#: src/routes/charts.tsx
+msgid "When do deploys fail?"
+msgstr "Wann scheitern Deployments?"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Across 5 jobs"
+msgstr "Über 5 Jobs"
+
+#: src/demo/charts/small-marks.tsx
+msgid "1 unassigned"
+msgstr "1 nicht zugewiesen"
+
+#: src/routes/kit/board.tsx
+msgid "Home"
+msgstr "Start"
+
+#: src/demo/charts/band-strip.tsx
+msgid "up"
+msgstr "verfügbar"
+
+#: src/routes/kit/states.tsx
+msgid "Deployed"
+msgstr "Deployt"
+
+#. placeholder {0}: j.name
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: {failing} of {count} hosts failing"
+msgstr "{0}: {failing} von {count} Hosts fehlerhaft"
+
+#: src/routes/kit/dashboard.tsx
+msgid "No readings."
+msgstr "Keine Messwerte."
+
+#: src/routes/kit/board.tsx
+msgid "Lead"
+msgstr "Lead"
+
+#: src/demo/charts/small-marks.tsx
+msgid "2/3 met"
+msgstr "2/3 erreicht"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Longest free block"
+msgstr "Längster freier Block"
+
+#: src/routes/table.tsx
+msgid "Make rule"
+msgstr "Regel erstellen"
+
+#: src/routes/kit/states.tsx
+msgid "Incidents"
+msgstr "Vorfälle"
+
+#: src/routes/kit/dashboard.tsx
+msgid "In 3 months"
+msgstr "In 3 Monaten"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Bitcoin price on a log scale with the CBBI confidence"
+msgstr "Bitcoin-Kurs in logarithmischer Skala mit der CBBI-Konfidenz"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Settlement import"
+msgstr "Abrechnungsimport"
+
+#: src/routes/table.tsx
+msgid "Category"
+msgstr "Kategorie"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Queued jobs by hour"
+msgstr "Jobs in der Warteschlange nach Stunde"
+
+#: src/routes/kit/states.tsx
+msgid "Phase"
+msgstr "Phase"
+
+#: src/routes/kit/dashboard.tsx
+msgid "0 is a bottom, 100 a top"
+msgstr "0 ist ein Tief, 100 ein Hoch"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Job"
+msgstr "Job"
+
+#. placeholder {0}: r.label
+#. placeholder {1}: r.text
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Below SLO"
+msgstr "Unter SLO"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Kind"
+msgstr "Art"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "the week"
+msgstr "die Woche"
+
+#: src/routes/kit/content.tsx
+msgid "From the question to the frames, in four steps."
+msgstr "In vier Schritten von der Frage bis zu den Frames."
+
+#: src/routes/kit/dashboard.tsx
+msgid "{score} of 100"
+msgstr "{score} von 100"
+
+#: src/routes/table.tsx
+msgid "Settled"
+msgstr "Abgeschlossen"
+
+#: src/routes/table.tsx
+msgid "Awaiting"
+msgstr "Ausstehend"
+
+#: src/routes/charts.tsx
+msgid "Cycle score"
+msgstr "Zyklus-Score"
+
+#: src/routes/table.tsx
+msgid "Yes"
+msgstr "Ja"
+
+#: src/routes/kit/dashboard.tsx
+#: src/routes/table.tsx
+msgid "Reading"
+msgstr "Messwert"
+
+#: src/routes/charts.tsx
+msgid "vs Q2"
+msgstr "gegenüber Q2"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Confidence"
+msgstr "Konfidenz"
+
+#: src/routes/kit/states.tsx
+msgid "{service} {version}, by {author}"
+msgstr "{service} {version}, von {author}"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Margin"
+msgstr "Marge"
+
+#: src/routes/kit/dashboard.tsx
+msgid "CBBI {rounded}, {phrase}"
+msgstr "CBBI {rounded}, {phrase}"
+
+#: src/demo/charts/small-marks.tsx
+msgid "3 failing, 5 paused"
+msgstr "3 fehlerhaft, 5 pausiert"
+
+#: src/routes/charts.tsx
+msgid "daily weigh-ins and the 7-day mean"
+msgstr "tägliche Wiegungen und das 7-Tage-Mittel"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Cron jobs"
+msgstr "Cron-Jobs"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Metric charts"
+msgstr "Kennzahl-Diagramme"
+
+#: src/routes/table.tsx
+msgid "Title"
+msgstr "Titel"
+
+#: src/routes/kit/states.tsx
+msgid "No incident in 30 days: one opens when a probe fails twice."
+msgstr "Kein Vorfall in 30 Tagen: Einer öffnet sich, wenn eine Prüfung zweimal fehlschlägt."
+
+#: src/demo/charts/band-strip.tsx
+msgid "Up"
+msgstr "Verfügbar"
+
+#: src/routes/kit/states.tsx
+msgid "Empty"
+msgstr "Leer"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "All"
+msgstr "Alle"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Success rate"
+msgstr "Erfolgsquote"
+
+#: src/demo/charts/dense.tsx
+msgid "latency against error rate, one dot per request"
+msgstr "Latenz gegen Fehlerrate, ein Punkt je Anfrage"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "Requests by kind; a kind stands for the model tried first"
+msgstr "Anfragen nach Art; eine Art steht für das zuerst versuchte Modell"
+
+#: src/demo/charts/small-marks.tsx
+msgid "7 of 24 hours below"
+msgstr "7 von 24 Stunden darunter"
+
+#: src/routes/charts.tsx
+msgid "Open the dashboard"
+msgstr "Dashboard öffnen"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Meeting"
+msgstr "Termin"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Campaigns"
+msgstr "Kampagnen"
+
+#: src/demo/charts/small-marks.tsx
+msgid "9 failed runs: 7 failed, 2 timed out"
+msgstr "9 fehlgeschlagene Läufe: 7 fehlgeschlagen, 2 mit Zeitüberschreitung"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "jobs"
+msgstr "Jobs"
+
+#: src/routes/table.tsx
+msgid "Tags"
+msgstr "Tags"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Last 20 runs"
+msgstr "Letzte 20 Läufe"
+
+#: src/demo/charts/band-strip.tsx
+msgid "of the last 90 days"
+msgstr "der letzten 90 Tage"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Multiple"
+msgstr "Mehrere"
+
+#. placeholder {0}: h.queued
+#: src/demo/charts/focus-scope.tsx
+msgid "{when}: {0} jobs queued"
+msgstr "{when}: {0} Jobs in der Warteschlange"
+
+#: src/routes/kit/dashboard.tsx
+msgid "{when}: {price}, {score}"
+msgstr "{when}: {price}, {score}"
+
+#: src/routes/table.tsx
+msgid "All months"
+msgstr "Alle Monate"
+
+#: src/demo/charts/interval-track.tsx
+msgid "{text} free"
+msgstr "{text} frei"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "By the model tried first, UTC"
+msgstr "Nach dem zuerst versuchten Modell, UTC"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Metric table"
+msgstr "Kennzahlentabelle"
+
+#: src/demo/charts/dense.tsx
+msgid "Do slow requests fail more often?"
+msgstr "Scheitern langsame Anfragen häufiger?"
+
+#: src/routes/charts.tsx
+msgid "beats per minute, the same days"
+msgstr "Schläge pro Minute, an denselben Tagen"
+
+#: src/demo/charts/interval-track.tsx
+msgid "0 min free"
+msgstr "0 Min. frei"
+
+#: src/demo/charts/small-marks.tsx
+msgid "{good} of {total}"
+msgstr "{good} von {total}"
+
+#: src/routes/charts.tsx
+#: src/routes/kit/dashboard.tsx
+msgid "Price history window"
+msgstr "Zeitfenster Kursverlauf"
+
+#: src/demo/charts/dense.tsx
+msgid "Requests"
+msgstr "Anfragen"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Cycles"
+msgstr "Zyklen"
+
+#. placeholder {0}: s.day
+#. placeholder {1}: s.when
+#. placeholder {2}: s.title
+#: src/demo/charts/interval-track.tsx
+msgid "{0} {1}, {2}"
+msgstr "{0} {1}, {2}"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "Fallbacks per hour"
+msgstr "Ausweichen je Stunde"
+
+#: src/routes/kit/states.tsx
+msgid "Show steps"
+msgstr "Schritte anzeigen"
+
+#: src/routes/kit/board.tsx
+msgid "Proposal"
+msgstr "Angebot"
+
+#: src/routes/kit/board.tsx
+msgid "Board"
+msgstr "Board"
+
+#. placeholder {0}: h.fallbacks
+#. placeholder {1}: h.requests
+#: src/demo/charts/bars-by-series.tsx
+msgid "{when}: {0} of {1} fell back"
+msgstr "{when}: {0} von {1} ausgewichen"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Cycle"
+msgstr "Zyklus"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Settlement import: {summary}"
+msgstr "Abrechnungsimport: {summary}"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Signups, 7 days"
+msgstr "Anmeldungen, 7 Tage"
+
+#: src/routes/table.tsx
+msgid "Booked"
+msgstr "Gebucht"
+
+#: src/routes/kit/states.tsx
+#: src/routes/table.tsx
+msgid "State"
+msgstr "Status"
+
+#: src/routes/charts.tsx
+msgid "Deploy failure rate by weekday and hour"
+msgstr "Deployment-Fehlerrate nach Wochentag und Stunde"
+
+#: src/routes/kit/board.tsx
+msgid "Drag a card to change its stage"
+msgstr "Karte ziehen, um ihre Phase zu ändern"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Margin, revenue, returns"
+msgstr "Marge, Umsatz, Retouren"
+
+#: src/routes/kit/dashboard.tsx
+msgid "{about} Scored 0 to 100: higher is nearer a top."
+msgstr "{about} Bewertet von 0 bis 100: höher heißt näher an einem Hoch."
+
+#: src/routes/kit/states.tsx
+msgid "Service"
+msgstr "Dienst"
+
+#: src/routes/table.tsx
+msgid "Payee"
+msgstr "Empfänger"
+
+#: src/routes/table.tsx
+msgid "November"
+msgstr "November"
+
+#: src/routes/charts.tsx
+msgid "How hard did I train?"
+msgstr "Wie hart habe ich trainiert?"
+
+#: src/demo/charts/dense.tsx
+msgid "Error rate against latency for 5,000 requests"
+msgstr "Fehlerrate gegen Latenz für 5.000 Anfragen"
+
+#: src/routes/charts.tsx
+msgid "since the start"
+msgstr "seit dem Start"
+
+#: src/demo/charts/small-marks.tsx
+msgid "ROAS 4.3x against a 2.5x target"
+msgstr "ROAS 4,3x gegen ein Ziel von 2,5x"
+
+#: src/routes/kit/board.tsx
+msgid "Runs"
+msgstr "Läufe"
+
+#: src/demo/charts/bars-by-series.tsx
+msgid "{when}: {rate} fell back"
+msgstr "{when}: {rate} ausgewichen"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Events"
+msgstr "Ereignisse"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Events by workday, 09:00 to 18:00"
+msgstr "Ereignisse nach Arbeitstag, 09:00 bis 18:00"
+
+#: src/routes/table.tsx
+msgid "Opened {opened}"
+msgstr "Geöffnet {opened}"
+
+#: src/routes/kit/board.tsx
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: src/routes/kit/board.tsx
+msgid "Sidebar order"
+msgstr "Reihenfolge der Seitenleiste"
+
+#: src/demo/charts/interval-track.tsx
+msgid "{start} to {end}"
+msgstr "{start} bis {end}"
+
+#. placeholder {0}: c.name
+#: src/demo/charts/small-marks.tsx
+msgid "{0}: {verdict}, {done} of {total} goals met"
+msgstr "{0}: {verdict}, {done} von {total} Zielen erreicht"
+
+#: src/demo/charts/small-marks.tsx
+msgid "vs the week before"
+msgstr "gegenüber der Vorwoche"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Booked time by workday"
+msgstr "Gebuchte Zeit nach Arbeitstag"
+
+#. placeholder {0}: r.latency
+#. placeholder {1}: r.errors
+#: src/demo/charts/dense.tsx
+msgid "{0} ms, {1} % errors"
+msgstr "{0} ms, {1} % Fehler"
+
+#: src/routes/charts.tsx
+msgid "Strained"
+msgstr "Angespannt"
+
+#: src/routes/table.tsx
+msgid "Author"
+msgstr "Autor"
+
+#: src/routes/charts.tsx
+msgid "Body weight against the target"
+msgstr "Körpergewicht gegen das Ziel"
+
+#: src/routes/kit/board.tsx
+msgid "Drag a handle, or use the arrow keys"
+msgstr "Griff ziehen oder die Pfeiltasten nutzen"
+
+#: src/demo/charts/dense.tsx
+msgid "requests"
+msgstr "Anfragen"
+
+#: src/routes/kit/states.tsx
+msgid "Rolled back"
+msgstr "Zurückgerollt"
+
+#: src/routes/table.tsx
+msgid "Open tasks"
+msgstr "Offene Aufgaben"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Metrics"
+msgstr "Kennzahlen"
+
+#: src/demo/charts/band-strip.tsx
+msgid "the state of each day over 90 days"
+msgstr "der Status jedes Tages über 90 Tage"
+
+#: src/demo/charts/small-marks.tsx
+msgid "succeeded"
+msgstr "erfolgreich"
+
+#: src/routes/table.tsx
+msgid "Floor"
+msgstr "Stockwerk"
+
+#: src/routes/kit/states.tsx
+msgid "Steps of the last deploy"
+msgstr "Schritte des letzten Deployments"
+
+#: src/routes/charts.tsx
+msgid "Weight"
+msgstr "Gewicht"
+
+#: src/routes/charts.tsx
+msgid "Baseline"
+msgstr "Basislinie"
+
+#: src/demo/charts/focus-scope.tsx
+msgid "Peak queue"
+msgstr "Spitze der Warteschlange"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Top"
+msgstr "Hoch"
+
+#: src/routes/kit/board.tsx
+msgid "Lost"
+msgstr "Verloren"
+
+#: src/routes/kit/content.tsx
+msgid "Ship a page"
+msgstr "Eine Seite ausliefern"
+
+#: src/routes/kit/board.tsx
+msgid "Deals by stage"
+msgstr "Deals nach Phase"
+
+#: src/routes/table.tsx
+msgid "Booking"
+msgstr "Buchung"
+
+#: src/routes/kit/dashboard.tsx
+msgid "lowest close before a halving to the highest after it"
+msgstr "niedrigster Schlusskurs vor einem Halving bis zum höchsten danach"
+
+#: src/demo/charts/small-marks.tsx
+msgid "ROAS"
+msgstr "ROAS"
+
+#: src/routes/kit/states.tsx
+msgid "Loading"
+msgstr "Lädt"
+
+#: src/routes/charts.tsx
+msgid "Target"
+msgstr "Ziel"
+
+#: src/routes/charts.tsx
+msgid "Rested"
+msgstr "Erholt"
+
+#: src/demo/charts/small-marks.tsx
+msgid "At risk: 2 of 3 goals met, revenue is behind plan"
+msgstr "Gefährdet: 2 von 3 Zielen erreicht, Umsatz liegt hinter dem Plan"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Each mark in a stat tile, then the same marks in table cells."
+msgstr "Jede Markierung in einer Kennzahlenkachel, dann dieselben Markierungen in Tabellenzellen."
+
+#: src/demo/charts/small-marks.tsx
+msgid "Failed runs"
+msgstr "Fehlgeschlagene Läufe"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Blended ROAS"
+msgstr "Gemischter ROAS"
+
+#: src/demo/charts/band-strip.tsx
+msgid "Daily state of the API over 90 days: up, degraded, down or not measured"
+msgstr "Täglicher Status der API über 90 Tage: verfügbar, beeinträchtigt, ausgefallen oder nicht gemessen"
+
+#: src/routes/kit/dashboard.tsx
+msgid "Bottom"
+msgstr "Tief"
+
+#: src/routes/charts.tsx
+msgid "At target"
+msgstr "Im Ziel"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Oldest"
+msgstr "Älteste"
+
+#: src/demo/charts/interval-track.tsx
+msgid "Declined"
+msgstr "Abgelehnt"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Outcomes"
+msgstr "Ergebnisse"
+
+#: src/demo/charts/small-marks.tsx
+msgid "Revenue is behind plan"
+msgstr "Der Umsatz liegt hinter dem Plan"

@@ -1,0 +1,53 @@
+## 从问题开始
+
+页面在展示任何内容之前，先回答一个问题。把这个问题写下来，再选择能回答它的形式：一个数字及其变化、随时间变化的数值、排名，或记录列表。本演示应用中的每种形式都是 `basalt-ui` 自带的组件；页面负责组合它们，不手工绘制任何内容。
+
+<Callout tone="info" title="一个强调色">
+  强调色只用在读者会去操作的那件事上，其余部分保持中性。
+</Callout>
+
+## 安装应用
+
+<Steps>
+  <Step title="添加依赖包">
+    安装 `basalt-ui`，然后用本地可执行文件运行 `basalt-ui init --profile app`。
+  </Step>
+  <Step title="挂载外壳">用 `defineNav` 一次性声明导航，并将其传给 `AppShell`。</Step>
+  <Step title="检查">运行 `basalt-ui doctor`，它会指出安装缺少的内容。</Step>
+</Steps>
+
+### 包管理器
+
+<Tabs defaultValue="bun">
+  <Tab value="bun" label="bun">
+    使用 `bun add basalt-ui`。
+  </Tab>
+  <Tab value="npm" label="npm">
+    使用 `npm install basalt-ui`。
+  </Tab>
+</Tabs>
+
+## 添加页面
+
+路由返回 `Page`；导航项为它命名，因此正文不会重复标题。
+
+```tsx
+export const Route = createFileRoute('/invoices')({
+  staticData: { title: 'Invoices' },
+  component: () => (
+    <Page area="invoices">
+      <PageBar tabs={{ state: store.field.status, label: 'Invoices' }} />
+      <DataTable table={useInvoices()} />
+    </Page>
+  ),
+})
+```
+
+## 检查不同宽度下的布局
+
+| 宽度    | 查看什么                       |
+| ------- | ------------------------------ |
+| 1800 px | 导航轨、页面栏、侧栏           |
+| 390 px  | 区块栏、更多按钮、用卡片代替列 |
+
+按下 <Kbd>Mod</Kbd> <Kbd>K</Kbd>，即可从命令面板打开任意页面。

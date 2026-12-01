@@ -13,6 +13,8 @@
  * and the rail's search row opens it.
  */
 import { navTarget } from 'basalt-ui/router'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import {
   Outlet,
   createRootRouteWithContext,
@@ -28,8 +30,11 @@ import { AppShell, CommandPalette } from 'basalt-ui/shell'
 import { Building2, Globe, Palette, Rocket } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ComponentProps, ReactElement } from 'react'
+import { groupsOf } from '../demo/catalogues'
 import { COMMANDS } from '../demo/commands'
 import { globals } from '../demo/globals'
+import { label, loadGroup } from '../demo/i18n'
+import { BRAND, WORKSPACE_NAMES } from '../demo/untranslated'
 import { NAV } from '../demo/nav-model'
 import { OVERLAYS } from '../demo/overlays'
 import { PALETTE_SOURCES } from '../demo/palette-sources'
@@ -51,19 +56,19 @@ const BADGES = { 'ref-mail': { count: 3 } }
 const TOP_LAYOUT_PATH = '/kit/top-layout'
 
 /** The foot of the Forms section column: two facts, keyed by the item that opens it. */
-const COLUMN_FOOTER = {
+const columnFooter = (t: Translate): NonNullable<ShellProps['columnFooter']> => ({
   forms: {
     kind: 'facts',
     facts: [
-      { label: 'Controls', value: 5 },
-      { label: 'Whole forms', value: 3 },
+      { label: t(msg`Controls`), value: 5 },
+      { label: t(msg`Whole forms`), value: 3 },
     ],
   },
-} as const
+})
 
-/** Rail blocks, declared once: a progress row pinned at the bottom of the rail. */
-const BLOCKS: Blocks = [
-  { kind: 'progress', id: 'getting-started', label: 'Getting started', value: 0.2 },
+/** Rail blocks: a progress row pinned at the bottom of the rail. */
+const blocksOf = (t: Translate): Blocks => [
+  { kind: 'progress', id: 'getting-started', label: t(msg`Getting started`), value: 0.2 },
 ]
 
 /** The app's data connection, read where it renders so the strip re-renders alone. */
@@ -75,18 +80,18 @@ function ConnectionStatus(): ReactElement {
  * The strip's trailing slot: the connection state, then the appearance popover (the same part the
  * settings page's Appearance pane draws).
  */
-const GLOBAL_ACTIONS: NonNullable<ShellProps['globalActions']> = [
+const globalActions = (t: Translate): NonNullable<ShellProps['globalActions']> => [
   {
     id: 'connection',
     kind: 'custom',
-    label: 'Connection',
+    label: t(msg`Connection`),
     mobile: 'hidden',
     render: () => <ConnectionStatus />,
   },
   {
     id: 'appearance',
     kind: 'popover',
-    label: 'Appearance',
+    label: t(msg`Appearance`),
     icon: Palette,
     // Yields to the header's kebab where the row runs out of room.
     priority: 2,
@@ -102,14 +107,18 @@ const CHROME: NonNullable<ShellProps['chrome']> =
     ? 'native-overlay'
     : 'web'
 
+/** What `useLingui` gives: the message tag of the active language. */
+type Translate = ReturnType<typeof useLingui>['t']
+
 /** The workspaces the switcher lists: the playground has no tenancy, so choosing one only changes the face. */
 const WORKSPACES = [
-  { id: 'basalt', label: 'Basalt', icon: Rocket },
-  { id: 'acme', label: 'Acme Corp', icon: Building2 },
-  { id: 'globex', label: 'Globex', icon: Globe },
+  { id: 'basalt', label: BRAND, icon: Rocket },
+  { id: 'acme', label: WORKSPACE_NAMES.acme, icon: Building2 },
+  { id: 'globex', label: WORKSPACE_NAMES.globex, icon: Globe },
 ] as const
 
 function RootLayout() {
+  const { t } = useLingui()
   const navigate = useNavigate()
   const session = useSession()
   const bare = useRouterState({ select: (s) => AUTH_PATHS.includes(s.location.pathname) })
@@ -139,28 +148,28 @@ function RootLayout() {
   return (
     <AppShell
       nav={NAV}
-      brand={{ name: 'Basalt' }}
+      brand={{ name: BRAND }}
       badges={BADGES}
-      {...(top ? { layout: 'top' as const } : { blocks: BLOCKS })}
-      columnFooter={COLUMN_FOOTER}
+      {...(top ? { layout: 'top' as const } : { blocks: blocksOf(t) })}
+      columnFooter={columnFooter(t)}
       search={{ onOpen: () => setPaletteOpen(true) }}
-      globalActions={GLOBAL_ACTIONS}
+      globalActions={globalActions(t)}
       settings={{
         mode: 'menu',
         items: [
           {
             id: 'preferences',
-            label: 'Preferences',
+            label: t`Preferences`,
             onClick: () => void navigate({ to: '/settings' }),
           },
           {
             id: 'billing',
-            label: 'Billing',
+            label: t`Billing`,
             onClick: () => void navigate({ to: '/settings', hash: 'billing' }),
           },
           {
             id: 'language',
-            label: 'Language',
+            label: t`Language`,
             onClick: () => OVERLAYS.open('language'),
           },
         ],
@@ -170,7 +179,7 @@ function RootLayout() {
         current,
         options: WORKSPACES,
         onSwitch: setWorkspaceId,
-        manage: { label: 'Manage workspaces', href: navTarget(linkOptions({ to: '/settings' })) },
+        manage: { label: t`Manage workspaces`, href: navTarget(linkOptions({ to: '/settings' })) },
       }}
       chrome={CHROME}
     >
@@ -188,7 +197,9 @@ function RootLayout() {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  staticData: { title: 'Home' },
+  staticData: { title: label(msg`Home`) },
+  // A route's own catalogue is loaded before it renders; the frame's is the provider's.
+  beforeLoad: ({ location }) => Promise.all(groupsOf(location.pathname).map(loadGroup)),
   validateSearch: globals.validateSearch,
   search: { middlewares: globals.middlewares },
   component: RootLayout,

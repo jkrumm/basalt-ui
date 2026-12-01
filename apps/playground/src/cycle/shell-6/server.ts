@@ -5,6 +5,9 @@
  * call armed with `failNext` rejects once, an unknown service id is a 404.
  */
 
+import { i18n } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+
 export type Outcome = 'succeeded' | 'failed' | 'rolled-back'
 
 export type Deploy = {
@@ -141,8 +144,11 @@ function buildDeploys(): readonly Deploy[] {
 
 const DEPLOYS = buildDeploys()
 
+/** The fixture team: a record's name, shown as it is. */
+export const TEAM_NAME = 'Platform team'
+
 const SETTINGS_SEED: Settings = {
-  name: 'Platform team',
+  name: TEAM_NAME,
   slug: 'platform',
   zone: 'Europe/Berlin',
   autoDeploy: true,
@@ -161,10 +167,10 @@ const later = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 /** Every call waits, then fails when the dial or an armed `failNext` says so. */
 async function call(dial: Dial, ms = 120): Promise<void> {
   await later(ms)
-  if (dial === 'error') throw new ServerError(503, 'The fleet server did not answer.')
+  if (dial === 'error') throw new ServerError(503, i18n._(msg`The fleet server did not answer.`))
   if (!armed) return
   armed = false
-  throw new ServerError(503, 'The fleet server did not answer.')
+  throw new ServerError(503, i18n._(msg`The fleet server did not answer.`))
 }
 
 function totals(deploys: readonly Deploy[]): Totals {
@@ -250,7 +256,7 @@ export const server = {
     if (dial === 'empty') return []
     if (serviceId === '') return DEPLOYS
     if (!SERVICES.some((s) => s.id === serviceId)) {
-      throw new ServerError(404, `No service has the id "${serviceId}".`)
+      throw new ServerError(404, i18n._(msg`No service has the id "${serviceId}".`))
     }
     return DEPLOYS.filter((d) => d.serviceId === serviceId)
   },

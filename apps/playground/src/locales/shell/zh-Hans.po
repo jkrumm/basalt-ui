@@ -1,0 +1,2630 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-01 19:29+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh-Hans\n"
+
+#: src/routes/cards.tsx
+msgid "Stat row"
+msgstr "统计行"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "a day"
+msgstr "每天"
+
+#: src/routes/cycle/dogfood-5.tsx
+msgid "Overview (dogfood cycle 5)"
+msgstr "概览（dogfood 周期 5）"
+
+#: src/routes/settings.tsx
+msgid "Mentions"
+msgstr "提及"
+
+#: src/demo/nav-model.tsx
+msgid "Tree"
+msgstr "树形"
+
+#: src/demo/kit-projects.ts
+msgid "Other"
+msgstr "其他"
+
+#: src/routes/overview.tsx
+msgid "Top projects"
+msgstr "热门项目"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Projects"
+msgstr "项目"
+
+#: src/demo/kit-marks.ts
+#: src/routes/cards.tsx
+msgid "On track"
+msgstr "进度正常"
+
+#: src/routes/index.tsx
+msgid "Rebuilt references"
+msgstr "重建的参考"
+
+#: src/routes/overview.tsx
+msgid "No project served a request yet."
+msgstr "尚无项目处理过请求。"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "All invoices"
+msgstr "全部发票"
+
+#: src/demo/deploys.ts
+msgid "Push to the registry"
+msgstr "推送到镜像仓库"
+
+#: src/routes/cards.tsx
+msgid "Behind"
+msgstr "落后"
+
+#: src/demo/overlays.tsx
+msgid "The previous version takes the traffic again; you can deploy this one later."
+msgstr "上一版本将重新接收流量；您可以稍后再部署此版本。"
+
+#: src/routes/index.tsx
+msgid "Counted intent tiles that filter a table of companies."
+msgstr "用于筛选公司表格的计数意图卡片。"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Internal note"
+msgstr "内部备注"
+
+#: src/demo/kit-marks.ts
+msgid "Timed out"
+msgstr "已超时"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoices view"
+msgstr "发票视图"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "History"
+msgstr "历史"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Shipped this week"
+msgstr "本周已发布"
+
+#: src/routes/settings.tsx
+msgid "Density"
+msgstr "密度"
+
+#: src/routes/overview.tsx
+msgid "own range"
+msgstr "独立时间范围"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/cycle/shell-6/services-page.tsx
+#: src/cycle/shell-6/settings-page.tsx
+#: src/routes/cards.tsx
+#: src/routes/settings.tsx
+msgid "Deploys"
+msgstr "部署"
+
+#: src/demo/peek-layer.tsx
+#: src/routes/peek.$id.tsx
+msgid "No such record."
+msgstr "无此记录。"
+
+#: src/routes/index.tsx
+msgid "Drawn outside the shell. The demo signs in with demo and demo."
+msgstr "在应用外壳之外渲染。演示登录用户名和密码均为 demo。"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issues"
+msgstr "工单"
+
+#: src/routes/settings.tsx
+msgid "Search settings"
+msgstr "搜索设置"
+
+#: src/demo/nav-model.tsx
+msgid "Notes"
+msgstr "备注"
+
+#: src/demo/overlays.tsx
+msgid "Roll back this deploy?"
+msgstr "回滚此次部署？"
+
+#. placeholder {0}: stat.title
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "{0}, {count} samples, latest {latest}"
+msgstr "{0}，{count}个样本，最新 {latest}"
+
+#: src/auth/register-page.tsx
+msgid "Create account"
+msgstr "创建账户"
+
+#: src/demo/deploy-menus.tsx
+msgid "Service notes"
+msgstr "服务备注"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Views"
+msgstr "浏览量"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Tide"
+msgstr "潮汐"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "As of {AS_OF}"
+msgstr "截至 {AS_OF}"
+
+#: src/demo/kit-photos.ts
+msgid "Picked"
+msgstr "已选"
+
+#: src/routes/settings.tsx
+msgid "Where receipts go."
+msgstr "收据发送到哪里。"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+#: src/routes/cards.tsx
+msgid "Open"
+msgstr "打开"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "No"
+msgstr "否"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "URL slug"
+msgstr "URL 短名"
+
+#: src/demo/commands.ts
+msgid "Match system theme"
+msgstr "跟随系统主题"
+
+#: src/routes/cards.tsx
+msgid "Export CSV"
+msgstr "导出 CSV"
+
+#: src/routes/index.tsx
+msgid "Inbound leads"
+msgstr "入站线索"
+
+#: src/demo/part-facts.ts
+msgid "Stock value"
+msgstr "库存价值"
+
+#: src/demo/commands.ts
+msgid "Async command (1s delay)"
+msgstr "异步命令（延迟1s）"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "The Issues no lead has begun: Ready and Held. The trend shows them as one line."
+msgstr "尚无负责人开始的工单：待处理和搁置。趋势图将二者合并为一条线。"
+
+#: src/demo/cbbi.ts
+msgid "Near a top"
+msgstr "接近顶部"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Not filed yet"
+msgstr "尚未归档"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Windows"
+msgstr "窗口"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Past 30 days"
+msgstr "过去30天"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Blue-green"
+msgstr "蓝绿"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "an hour"
+msgstr "一小时"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Average"
+msgstr "平均值"
+
+#: src/demo/kit-photos.ts
+msgid "City"
+msgstr "城市"
+
+#: src/routes/settings.tsx
+msgid "Shown to your team. Saved together."
+msgstr "对团队可见。一并保存。"
+
+#: src/demo/nav-model.tsx
+msgid "Content"
+msgstr "内容"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "A deploy failed"
+msgstr "部署失败"
+
+#: src/cycle/state-4/invoices-store.ts
+msgid "Table"
+msgstr "表格"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Failing services"
+msgstr "故障服务"
+
+#: src/routes/index.tsx
+msgid "A spread band, a recolored floor under an alert line, a figure strip."
+msgstr "一条价差带、警戒线下重新着色的底部区域、一条数值条。"
+
+#: src/demo/charts-gallery.ts
+msgid "Rank in day"
+msgstr "当日排名"
+
+#: src/routes/cards.tsx
+msgid "1 degraded"
+msgstr "1 个降级"
+
+#: src/auth/sign-in-page.tsx
+msgid "Check your inbox"
+msgstr "请查收收件箱"
+
+#: src/demo/peek-layer.tsx
+#: src/routes/peek.$id.tsx
+msgid "Record {id}"
+msgstr "记录 {id}"
+
+#: src/auth/register-page.tsx
+#: src/auth/sign-in-page.tsx
+#: src/components/route-error.tsx
+#: src/routes/index.tsx
+#: src/routes/sign-in.tsx
+msgid "Sign in"
+msgstr "登录"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Receivables"
+msgstr "应收账款"
+
+#: src/demo/tour.ts
+msgid "A list page with counted views, a summary strip, a grouped table and a board view."
+msgstr "包含计数视图、摘要条、分组表格和看板视图的列表页。"
+
+#: src/cycle/dogfood-5/Overview.tsx
+#: src/routes/overview.tsx
+msgid "Overview"
+msgstr "概览"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Pipeline"
+msgstr "流水线"
+
+#: src/demo/deploy-menus.tsx
+msgid "Roll back"
+msgstr "回滚"
+
+#: src/demo/charts-gallery.ts
+msgid "Churn"
+msgstr "流失"
+
+#: src/routes/cards.tsx
+msgid "stale"
+msgstr "陈旧"
+
+#: src/routes/settings.tsx
+msgid "Retry"
+msgstr "重试"
+
+#: src/routes/overview.tsx
+msgid "Range"
+msgstr "范围"
+
+#: src/demo/kit-marks.ts
+msgid "At risk"
+msgstr "有风险"
+
+#: src/routes/__root.tsx
+msgid "Manage workspaces"
+msgstr "管理工作区"
+
+#: src/routes/cycle/state-4.tsx
+msgid "Invoices (state cycle 4)"
+msgstr "发票（状态周期 4）"
+
+#: src/auth/register-page.tsx
+#: src/cycle/shell-6/settings-page.tsx
+#: src/routes/settings.tsx
+msgid "Name"
+msgstr "名称"
+
+#: src/components/route-error.tsx
+msgid "You do not have access to this page."
+msgstr "您无权访问此页面。"
+
+#: src/routes/__root.tsx
+msgid "Whole forms"
+msgstr "整页表单"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "{countWord} Issues, peak and average per bucket"
+msgstr "{countWord}个工单，每个时段的峰值与平均值"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "No fleet settings yet"
+msgstr "尚无集群设置"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/cycle/shell-6/services-page.tsx
+#: src/demo/kit-marks.ts
+#: src/demo/peek-records.ts
+msgid "Failed"
+msgstr "失败"
+
+#: src/demo/cbbi.ts
+#: src/demo/charts-gallery.ts
+msgid "Halving"
+msgstr "减半"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "14 days"
+msgstr "14天"
+
+#: src/auth/stub.ts
+msgid "An account with this address exists. Sign in instead."
+msgstr "该地址已有账户，请直接登录。"
+
+#: src/routes/__root.tsx
+msgid "Getting started"
+msgstr "快速开始"
+
+#: src/demo/kit-projects.ts
+msgid "Personal"
+msgstr "个人"
+
+#: src/demo/nav-model.tsx
+msgid "Dashboard"
+msgstr "仪表盘"
+
+#: src/auth/sign-in-page.tsx
+msgid "Username"
+msgstr "用户名"
+
+#: src/demo/kit-photos.ts
+msgid "Unrated"
+msgstr "未评分"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "How the team is named and when its schedules run."
+msgstr "团队的命名方式及其计划任务的运行时间。"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Who hears about what."
+msgstr "由谁接收哪些通知。"
+
+#: src/routes/cards.tsx
+msgid "Fleet health"
+msgstr "集群健康"
+
+#: src/demo/tour.ts
+msgid "Settings in panes with one save, and the reader’s appearance."
+msgstr "设置分栏展示，一次保存，并可调整阅读外观。"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Customer"
+msgstr "客户"
+
+#: src/routes/settings.tsx
+msgid "Sign in through your identity provider."
+msgstr "通过身份提供方登录。"
+
+#: src/components/route-missing.tsx
+msgid "Page not found"
+msgstr "页面未找到"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoiced (EUR)"
+msgstr "已开票（EUR）"
+
+#: src/demo/tour.ts
+msgid "An authored MDX article with an on-this-page rail and links to the next stop."
+msgstr "一篇 MDX 撰写的文章，带页内导航栏和通往下一站的链接。"
+
+#: src/cycle/state-4/invoices-api.ts
+msgid "A paid invoice needs its payment reference."
+msgstr "已付款发票需要付款参考号。"
+
+#: src/routes/overview.tsx
+msgid "Requests served per day."
+msgstr "每日处理的请求数。"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Parallel deploys"
+msgstr "并行部署"
+
+#: src/demo/peek-records.ts
+msgid "Queued"
+msgstr "排队中"
+
+#: src/demo/cbbi.ts
+msgid "Mid-cycle"
+msgstr "周期中段"
+
+#: src/demo/kit-marks.ts
+msgid "Revenue"
+msgstr "收入"
+
+#: src/auth/register-page.tsx
+#: src/auth/sign-in-page.tsx
+msgid "Password"
+msgstr "密码"
+
+#: src/routes/overview.tsx
+msgid "Last 24 h"
+msgstr "过去24小时"
+
+#: src/demo/kit-marks.ts
+msgid "Failing"
+msgstr "故障中"
+
+#: src/demo/kit-marks.ts
+msgid "Off track"
+msgstr "进度偏离"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Issued"
+msgstr "已开具"
+
+#: src/demo/part-facts.ts
+msgid "Reorder at"
+msgstr "补货点"
+
+#: src/demo/kit-marks.ts
+msgid "Skipped"
+msgstr "已跳过"
+
+#: src/demo/palette-sources.ts
+msgid "Suppliers"
+msgstr "供应商"
+
+#: src/routes/settings.tsx
+msgid "Compact"
+msgstr "紧凑"
+
+#: src/demo/kit-projects.ts
+msgid "Incident open"
+msgstr "事件处理中"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Search"
+msgstr "搜索"
+
+#: src/demo/nav-model.tsx
+msgid "Charts"
+msgstr "图表"
+
+#: src/demo/kit-projects.ts
+msgid "Infra"
+msgstr "基础设施"
+
+#: src/demo/commands.ts
+#: src/routes/__root.tsx
+msgid "Appearance"
+msgstr "外观"
+
+#. placeholder {0}: d.tide
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "{at}: tide {0} m"
+msgstr "{at}：潮位 {0} m"
+
+#: src/routes/overview.tsx
+msgid "No requests served in the last 30 days."
+msgstr "近 30 天未处理任何请求。"
+
+#: src/routes/settings.tsx
+msgid "Account"
+msgstr "账户"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "review"
+msgstr "待审阅"
+
+#: src/demo/charts-gallery.ts
+msgid "Pricing"
+msgstr "定价"
+
+#: src/demo/router-week.ts
+msgid "Chat"
+msgstr "对话"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Outstanding"
+msgstr "未结清"
+
+#: src/routes/settings.tsx
+msgid "{count} of {total} on"
+msgstr "已开启 {count} / {total}"
+
+#: src/routes/overview.tsx
+msgid "Staging"
+msgstr "预发布"
+
+#: src/routes/cards.tsx
+msgid "Shipped"
+msgstr "已发布"
+
+#: src/routes/overview.tsx
+msgid "Environment"
+msgstr "环境"
+
+#: src/demo/cbbi.ts
+msgid "The 111-day average against twice the 350-day one: the two meet at cycle tops."
+msgstr "111日均线与350日均线的两倍相比：两者在周期顶部相交。"
+
+#: src/demo/cbbi.ts
+msgid "The value of daily miner issuance against its one-year average: high means miners earn far above normal."
+msgstr "每日矿工发行量相对其一年均值的数值：偏高表示矿工收益远高于常态。"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Queue"
+msgstr "队列"
+
+#: src/routes/settings.tsx
+msgid "Deploy succeeded"
+msgstr "部署成功"
+
+#: src/demo/kit-projects.ts
+msgid "Tooling"
+msgstr "工具链"
+
+#: src/routes/settings.tsx
+msgid "How the interface looks and speaks. Every change applies at once."
+msgstr "界面的外观与语言。每项更改即时生效。"
+
+#: src/routes/settings.tsx
+msgid "Comfortable"
+msgstr "宽松"
+
+#: src/routes/settings.tsx
+msgid "Require SSO"
+msgstr "要求 SSO 登录"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Fail next call"
+msgstr "下次调用失败"
+
+#: src/routes/index.tsx
+msgid "A six-figure strip over a table of sparklines, bullets and toned changes."
+msgstr "六位数的数值条，位于迷你图、子弹图和带色调变化的表格之上。"
+
+#: src/routes/cards.tsx
+msgid "Most since March"
+msgstr "3 月以来最高"
+
+#: src/demo/nav-model.tsx
+msgid "States"
+msgstr "状态"
+
+#: src/demo/part-facts.ts
+msgid "Stock"
+msgstr "库存"
+
+#: src/auth/sign-in-page.tsx
+msgid "Sign in with {demoUser} and {demoPassword}."
+msgstr "使用 {demoUser} 和 {demoPassword} 登录。"
+
+#: src/routes/cards.tsx
+msgid "loading"
+msgstr "加载中"
+
+#: src/routes/overview.tsx
+msgid "Above the 99.9 % target"
+msgstr "高于 99.9 % 目标"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Disputed"
+msgstr "有争议"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Thin cloud after 02:00"
+msgstr "02:00 后薄云"
+
+#: src/auth/register-page.tsx
+#: src/auth/sign-in-page.tsx
+msgid "Enter a full address, like ada@example.com."
+msgstr "请输入完整地址，例如 ada@example.com。"
+
+#: src/demo/cbbi.ts
+msgid "The price against the long-run logarithmic trend band: high means near the top of the band."
+msgstr "价格相对长期对数趋势带的位置：偏高表示接近趋势带顶部。"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "All services"
+msgstr "全部服务"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "7 days ago"
+msgstr "7天前"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/routes/cards.tsx
+msgid "Median duration"
+msgstr "中位耗时"
+
+#: src/routes/peek.$id.tsx
+msgid "Facts"
+msgstr "事实"
+
+#: src/cycle/shell-6/settings-page.tsx
+#: src/routes/settings.tsx
+msgid "Discard"
+msgstr "放弃"
+
+#: src/routes/overview.tsx
+msgid "Open incidents"
+msgstr "未解决事件"
+
+#: src/demo/tree-files.ts
+msgid "Untracked"
+msgstr "未跟踪"
+
+#: src/scenarios/scenario-info.ts
+msgid "Authored MDX"
+msgstr "MDX 撰写"
+
+#: src/routes/overview.tsx
+msgid "{perDay} / day"
+msgstr "{perDay} / 天"
+
+#: src/demo/kit-marks.ts
+msgid "Returns"
+msgstr "退货"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Haze"
+msgstr "薄雾"
+
+#: src/routes/cards.tsx
+msgid "Cards"
+msgstr "卡片"
+
+#: src/routes/index.tsx
+msgid "Service visits"
+msgstr "服务访问"
+
+#: src/demo/nav-model.tsx
+msgid "Dates and numbers"
+msgstr "日期与数字"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Now"
+msgstr "当前"
+
+#: src/demo/nav-model.tsx
+msgid "Forms"
+msgstr "表单"
+
+#: src/cycle/shell-6/settings-page.tsx
+#: src/routes/cycle/shell-6/settings.tsx
+msgid "Fleet settings"
+msgstr "集群设置"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Ready"
+msgstr "就绪"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Last day"
+msgstr "最近一天"
+
+#: src/auth/register-page.tsx
+msgid "Create your account"
+msgstr "创建您的账户"
+
+#: src/routes/cards.tsx
+msgid "error"
+msgstr "错误"
+
+#: src/cycle/state-4/invoices-store.ts
+#: src/routes/overview.tsx
+msgid "Last 7 days"
+msgstr "过去7天"
+
+#: src/components/route-error.tsx
+msgid "Your session ended. Sign in again to continue."
+msgstr "您的会话已结束，请重新登录后继续。"
+
+#: src/demo/cbbi.ts
+msgid "The price against its two-year moving average and a multiple of it: high means far above trend."
+msgstr "价格相对其两年移动平均及其倍数的位置：偏高表示远高于趋势。"
+
+#: src/demo/nav-model.tsx
+msgid "Assistant"
+msgstr "助手"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoiced per day"
+msgstr "每日开票量"
+
+#: src/demo/deploys.ts
+msgid "Run the test suite"
+msgstr "运行测试套件"
+
+#: src/routes/cards.tsx
+msgid "Failure rate"
+msgstr "失败率"
+
+#: src/routes/cards.tsx
+msgid "Merged"
+msgstr "已合并"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Overdue"
+msgstr "逾期"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Cancel"
+msgstr "取消"
+
+#: src/demo/tour.ts
+msgid "Every chart kind once, each card asking its own question, and five thousand requests on the canvas path."
+msgstr "每种图表各出现一次，每张卡片提出自己的问题，画布路径上还有五千次请求。"
+
+#: src/demo/commands.ts
+msgid "Hello from a sequence!"
+msgstr "来自序列的问候。"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issue"
+msgstr "工单"
+
+#: src/demo/peek-records.ts
+msgid "Done"
+msgstr "已完成"
+
+#: src/cycle/dogfood-5/overview-store.ts
+msgid "All origins"
+msgstr "全部来源"
+
+#: src/routes/settings.tsx
+msgid "Kept on your account, so every device agrees."
+msgstr "保存在您的账户中，使各设备保持一致。"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "No deploy rules are set. Start from the defaults and edit them here."
+msgstr "尚未设置部署规则。可从默认规则开始，并在此编辑。"
+
+#: src/routes/cards.tsx
+msgid "Healthy services per day"
+msgstr "每日健康服务数"
+
+#: src/demo/router-week.ts
+msgid "Summary"
+msgstr "摘要"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Ride windows"
+msgstr "乘车时段"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "in 3 projects, 1 more checking"
+msgstr "位于 3 个项目中，另有 1 个检查中"
+
+#: src/routes/settings.tsx
+msgid "Bio"
+msgstr "简介"
+
+#: src/demo/commands.ts
+msgid "Switch to light theme"
+msgstr "切换到浅色主题"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Project"
+msgstr "项目"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "How a deploy replaces the running version."
+msgstr "部署如何替换正在运行的版本。"
+
+#: src/demo/part-facts.ts
+msgid "On hand"
+msgstr "现有库存"
+
+#: src/auth/sign-in-page.tsx
+msgid "Send reset link"
+msgstr "发送重置链接"
+
+#: src/demo/nav-model.tsx
+msgid "Reorder workflow"
+msgstr "补货流程"
+
+#: src/demo/kit-photo-detail.tsx
+#: src/routes/cards.tsx
+msgid "Today"
+msgstr "今天"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Latest failed"
+msgstr "最近一次失败"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Basics"
+msgstr "基本信息"
+
+#: src/demo/kit-photos.ts
+msgid "Rejected"
+msgstr "已拒绝"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Shown in the header and in alerts."
+msgstr "显示在页眉和警报中。"
+
+#: src/cycle/state-4/invoices-api.ts
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Draft"
+msgstr "草稿"
+
+#: src/routes/settings.tsx
+msgid "Identity"
+msgstr "身份"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Outcome"
+msgstr "结果"
+
+#: src/demo/router-week.ts
+msgid "Code"
+msgstr "代码"
+
+#: src/routes/cycle/shell-6/services.tsx
+msgid "Back to services"
+msgstr "返回服务"
+
+#: src/routes/__root.tsx
+msgid "Connection"
+msgstr "连接"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "vs prior week, all projects"
+msgstr "对比上周，全部项目"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/routes/cycle/shell-6/index.tsx
+msgid "Fleet overview"
+msgstr "集群概览"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoices"
+msgstr "发票"
+
+#. placeholder {0}: row.id
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Edit invoice {0}"
+msgstr "编辑发票 {0}"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Best day"
+msgstr "最佳日"
+
+#: src/routes/settings.tsx
+msgid "Offline, saves when back online"
+msgstr "离线时可用，恢复联网后保存"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Needed once paid."
+msgstr "付款后需要填写。"
+
+#: src/demo/charts-gallery.ts
+msgid "Hosting"
+msgstr "托管"
+
+#: src/auth/sign-in-page.tsx
+#: src/routes/index.tsx
+#: src/routes/register.tsx
+msgid "Register"
+msgstr "注册"
+
+#: src/demo/deploys.ts
+msgid "Check out the commit"
+msgstr "检出提交"
+
+#: src/routes/settings.tsx
+msgid "Enter an email address."
+msgstr "请输入电子邮箱地址。"
+
+#: src/routes/settings.tsx
+msgid "A CSV of every run and its logs, mailed when it is ready."
+msgstr "每次运行及其日志的 CSV，准备就绪后发送邮件。"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Origin"
+msgstr "来源"
+
+#: src/routes/settings.tsx
+msgid "Email alerts"
+msgstr "邮件警报"
+
+#: src/routes/index.tsx
+msgid "Ten ReUI blocks built from the public exports alone, each with its query, URL state and phone layout."
+msgstr "十个仅由公开导出构建的 ReUI 区块，各自带有查询、URL 状态和手机布局。"
+
+#: src/cycle/shell-6/server.ts
+msgid "The fleet server did not answer."
+msgstr "集群服务器未响应。"
+
+#: src/routes/overview.tsx
+msgid "Service health"
+msgstr "服务健康"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Keep the note under 280 characters."
+msgstr "备注请控制在280字符以内。"
+
+#: src/demo/part-facts.ts
+msgid "Plan"
+msgstr "计划"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "A team list, not a person."
+msgstr "团队列表，而非个人。"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "{scope} shipped nothing in 90 days. A first deploy appears here."
+msgstr "{scope} 在90天内未发布任何内容。首次部署将显示在此处。"
+
+#: src/demo/kit-projects.ts
+msgid "Moving"
+msgstr "移动中"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Applies when saved."
+msgstr "保存后生效。"
+
+#: src/demo/deploy-menus.tsx
+msgid "Runbooks"
+msgstr "运行手册"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Deploy"
+msgstr "部署"
+
+#: src/auth/sign-in-page.tsx
+msgid "Forgot your password?"
+msgstr "忘记密码？"
+
+#: src/demo/nav-model.tsx
+msgid "Schedule"
+msgstr "计划"
+
+#: src/scenarios/ScenarioView.tsx
+msgid "No scenario named \"{name}\""
+msgstr "未找到名为“{name}”的场景"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "vs prior"
+msgstr "相较之前"
+
+#: src/routes/settings.tsx
+msgid "Enterprise"
+msgstr "企业版"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "instance · via sg-prod-web"
+msgstr "实例 · 经由 sg-prod-web"
+
+#: src/routes/settings.tsx
+msgid "Export"
+msgstr "导出"
+
+#: src/demo/tour.ts
+msgid "A record page: identity in the band, properties edited in place, tabs and a feed."
+msgstr "记录页：顶部展示身份信息，属性可就地编辑，并包含标签页和动态流。"
+
+#: src/routes/cards.tsx
+msgid "vs last week"
+msgstr "对比上周"
+
+#: src/demo/nav-model.tsx
+msgid "Overlays"
+msgstr "浮层"
+
+#: src/components/route-error.tsx
+msgid "Signed out"
+msgstr "已退出登录"
+
+#: src/demo/overlays.tsx
+msgid "Deploy steps"
+msgstr "部署步骤"
+
+#: src/demo/nav-model.tsx
+msgid "Buttons"
+msgstr "按钮"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Wed 07:00 – 11:00"
+msgstr "周三 07:00 – 11:00"
+
+#: src/routes/overview.tsx
+msgid "No traffic in this range yet."
+msgstr "此时段尚无流量。"
+
+#: src/cycle/state-4/invoices-api.ts
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Sent"
+msgstr "已发送"
+
+#: src/routes/cards.tsx
+msgid "No merges in this range"
+msgstr "此范围内没有合并"
+
+#: src/routes/settings.tsx
+msgid "{name} · {sectionName}"
+msgstr "{name} · {sectionName}"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "{successDelta} pts"
+msgstr "{successDelta}个百分点"
+
+#: src/demo/commands.ts
+msgid "Greet user"
+msgstr "向用户问候"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Amount"
+msgstr "金额"
+
+#: src/auth/sign-in-page.tsx
+msgid "Enter your password."
+msgstr "请输入密码。"
+
+#: src/routes/settings.tsx
+msgid "What happens to your pipelines."
+msgstr "您的流水线将受到何种影响。"
+
+#. placeholder {0}: at.getUTCFullYear()
+#: src/demo/cbbi.ts
+msgid "{0} halving"
+msgstr "{0} 减半"
+
+#: src/routes/settings.tsx
+msgid "Members sign in through SAML only."
+msgstr "成员仅可通过 SAML 登录。"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "No invoice matches these filters."
+msgstr "没有符合这些筛选条件的发票。"
+
+#: src/demo/charts-gallery.ts
+msgid "Expansion"
+msgstr "扩张"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Sent to the alert address."
+msgstr "已发送至警报地址。"
+
+#: src/demo/tree-files.ts
+msgid "Added"
+msgstr "新增"
+
+#: src/demo/nav-model.tsx
+msgid "Choices"
+msgstr "选项"
+
+#: src/demo/cbbi.ts
+msgid "50 to 25 BTC"
+msgstr "50 至 25 BTC"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "snapshot · via vol-77aa"
+msgstr "快照 · 经由 vol-77aa"
+
+#. placeholder {0}: windows.length
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "{0} windows"
+msgstr "{0}个窗口"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Resources by hop"
+msgstr "按跳数划分的资源"
+
+#: src/routes/settings.tsx
+msgid "Deploy results and replies that reach your inbox."
+msgstr "发送到收件箱的部署结果和回复。"
+
+#: src/demo/deploys.ts
+msgid "Probe the health check"
+msgstr "探测健康检查"
+
+#: src/routes/__root.tsx
+msgid "Home"
+msgstr "首页"
+
+#: src/routes/settings.tsx
+msgid "None of this can be undone."
+msgstr "以上操作均无法撤销。"
+
+#: src/cycle/dogfood-5/overview-store.ts
+msgid "All states"
+msgstr "全部状态"
+
+#: src/routes/settings.tsx
+msgid "Saved"
+msgstr "已保存"
+
+#: src/cycle/shell-6/settings-page.tsx
+#: src/routes/settings.tsx
+msgid "Notifications"
+msgstr "通知"
+
+#: src/demo/deploy-menus.tsx
+msgid "Incident notes"
+msgstr "事件记录"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "security group"
+msgstr "安全组"
+
+#: src/routes/index.tsx
+msgid "Four stat tiles over the jobs they summarise."
+msgstr "四张统计卡片，汇总其对应的任务。"
+
+#: src/auth/register-page.tsx
+msgid "Try demo@example.com to see a server error."
+msgstr "试用 demo@example.com 查看服务器错误。"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Checking"
+msgstr "检查中"
+
+#: src/cycle/state-4/invoices-api.ts
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Void"
+msgstr "作废"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "14 days ago"
+msgstr "14天前"
+
+#: src/cycle/state-4/invoices-store.ts
+msgid "Custom range"
+msgstr "自定义范围"
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "Application"
+msgstr "应用"
+
+#: src/routes/settings.tsx
+msgid "No setting matches"
+msgstr "没有匹配的设置"
+
+#: src/demo/peek-layer.tsx
+msgid "Part {id}"
+msgstr "零件 {id}"
+
+#: src/demo/cbbi.ts
+msgid "Near a bottom"
+msgstr "接近底部"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoice"
+msgstr "发票"
+
+#: src/routes/settings.tsx
+msgid "Fades replace slides and zooms."
+msgstr "淡入淡出替代滑动与缩放。"
+
+#: src/routes/index.tsx
+msgid "Floor price"
+msgstr "底价"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "File"
+msgstr "文件"
+
+#: src/routes/settings.tsx
+msgid "Display and language"
+msgstr "显示与语言"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Affected"
+msgstr "受影响"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Started"
+msgstr "已开始"
+
+#: src/demo/deploys.ts
+msgid "Roll out to production"
+msgstr "发布到生产环境"
+
+#: src/demo/cbbi.ts
+msgid "25 to 12.5 BTC"
+msgstr "25 至 12.5 BTC"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Open Issues"
+msgstr "未关闭工单"
+
+#: src/auth/register-page.tsx
+msgid "At least 8 characters."
+msgstr "至少 8 个字符。"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Draft restored from this device."
+msgstr "已从此设备恢复草稿。"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Nothing shipped in {days} days. A first deploy shows here."
+msgstr "{days}天内未发布任何内容。首次部署将显示在此处。"
+
+#: src/auth/sign-in-page.tsx
+msgid "If an account exists for {sentTo}, a reset link is on its way."
+msgstr "若 {sentTo} 已有账户，重置链接即将发送。"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "A deploy rolled back"
+msgstr "某次部署已回滚"
+
+#: src/routes/index.tsx
+msgid "A three-week day grid per kitchen with a coverage meter."
+msgstr "每个厨房一张三周的日历网格，附带覆盖率仪表。"
+
+#: src/demo/overlays.tsx
+msgid "Steps of {service} {version}"
+msgstr "{service} {version} 的步骤"
+
+#: src/demo/deploys.ts
+msgid "Error rate above 2 % for five minutes"
+msgstr "错误率连续五分钟高于 2 %"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Tue 14:00 – 15:00"
+msgstr "周二 14:00 – 15:00"
+
+#: src/routes/cards.tsx
+msgid "Widen range"
+msgstr "扩大范围"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Polled every 5 s"
+msgstr "每5 s 轮询一次"
+
+#: src/demo/router-week.ts
+msgid "Embedding"
+msgstr "嵌入"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Water over the bar for each of the next 24 hours"
+msgstr "未来24小时中每小时在柱上方的水位"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "in range"
+msgstr "范围内"
+
+#: src/demo/part-facts.ts
+msgid "Category"
+msgstr "类别"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "{scope}, 90 days, newest first"
+msgstr "{scope}，90天，最新优先"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/cycle/shell-6/services-page.tsx
+#: src/demo/kit-marks.ts
+msgid "Succeeded"
+msgstr "成功"
+
+#: src/demo/commands.ts
+msgid "Demo"
+msgstr "演示"
+
+#: src/demo/nav-model.tsx
+msgid "Dependency chain"
+msgstr "依赖链"
+
+#: src/components/route-error.tsx
+msgid "Try again"
+msgstr "重试"
+
+#: src/demo/deploy-menus.tsx
+msgid "Mark reviewed"
+msgstr "标记为已审核"
+
+#: src/demo/peek-layer.tsx
+#: src/routes/peek.$id.tsx
+msgid "Note"
+msgstr "备注"
+
+#: src/demo/deploys.ts
+msgid "GET /health answered 503 three times in a row"
+msgstr "GET /health 连续三次返回 503"
+
+#: src/demo/nav-model.tsx
+msgid "Tree and record"
+msgstr "树形与记录"
+
+#: src/routes/settings.tsx
+msgid "Activity notifications"
+msgstr "活动通知"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/routes/cards.tsx
+msgid "Deploys per day"
+msgstr "每日部署数"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "A lead began it and it waits on a named wait, no session running: on you, on a timer, on another Issue, or stalled."
+msgstr "负责人已开始处理，但正等待某个条件且无会话运行：等待你、等待定时器、等待另一工单，或已停滞。"
+
+#: src/routes/settings.tsx
+msgid "Enter a name."
+msgstr "请输入名称。"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Verdict for each night"
+msgstr "每晚的判定"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Peak"
+msgstr "峰值"
+
+#: src/components/route-missing.tsx
+msgid "Not found"
+msgstr "未找到"
+
+#: src/demo/overlays.tsx
+msgid "The package's words, dates and numbers follow it; the playground's own words are still English."
+msgstr "演练场自身的文字仍为英文。"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Kind"
+msgstr "类型"
+
+#: src/routes/settings.tsx
+msgid "Transfer ownership"
+msgstr "转移所有权"
+
+#: src/auth/register-page.tsx
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Use at least 2 characters."
+msgstr "请至少输入2个字符。"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issues, never sessions: the most at any instant of {span} and the average over it"
+msgstr "仅统计工单而非会话：{span} 内任一时刻的最大值及其平均值"
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "You"
+msgstr "您"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Best"
+msgstr "最佳"
+
+#: src/routes/settings.tsx
+msgid "Delete workspace"
+msgstr "删除工作区"
+
+#: src/demo/nav-model.tsx
+#: src/routes/__root.tsx
+msgid "Controls"
+msgstr "控件"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Water over the bar, next 24 hours"
+msgstr "未来24小时柱上方的水位"
+
+#: src/auth/register-page.tsx
+msgid "Already registered?"
+msgstr "已注册？"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Refresh"
+msgstr "刷新"
+
+#: src/routes/overview.tsx
+msgid "vs prior 7 days"
+msgstr "对比前 7 天"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "busiest day, {peakDate}"
+msgstr "最繁忙的一天，{peakDate}"
+
+#: src/demo/commands.ts
+msgid "Log to console"
+msgstr "输出到控制台"
+
+#: src/demo/kit-marks.ts
+msgid "Margin"
+msgstr "利润率"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Duration"
+msgstr "耗时"
+
+#: src/demo/kit-photos.ts
+msgid "Alps"
+msgstr "阿尔卑斯山"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "last 14 days"
+msgstr "过去14天"
+
+#: src/demo/peek-layer.tsx
+#: src/routes/peek.$id.tsx
+msgid "Owner"
+msgstr "所有者"
+
+#: src/demo/overlays.tsx
+msgid "Roll back {service}"
+msgstr "回滚 {service}"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Plan row"
+msgstr "计划行"
+
+#: src/demo/cbbi.ts
+msgid "near a bottom"
+msgstr "接近底部"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "The next call will fail. Refresh to see it."
+msgstr "下一次调用将失败。刷新即可查看。"
+
+#: src/routes/index.tsx
+msgid "This year against last, with a fitted trend."
+msgstr "今年与去年对比，并附拟合趋势线。"
+
+#: src/routes/overview.tsx
+msgid "Overview view"
+msgstr "概览视图"
+
+#: src/routes/index.tsx
+msgid "Product KPIs"
+msgstr "产品关键指标"
+
+#: src/demo/peek-layer.tsx
+msgid "No such part."
+msgstr "无此零件。"
+
+#: src/demo/cbbi.ts
+msgid "near a top"
+msgstr "接近顶部"
+
+#: src/demo/nav-model.tsx
+msgid "Page controls"
+msgstr "页面控件"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Since"
+msgstr "自"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Disputed by the customer"
+msgstr "客户提出争议"
+
+#: src/routes/settings.tsx
+msgid "Which events reach you, grouped by what they are about."
+msgstr "按主题分组的、会通知您的事件。"
+
+#: src/auth/stub.ts
+msgid "The username or password is wrong. The demo takes demo and demo."
+msgstr "用户名或密码错误。演示账号为 demo / demo。"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Title"
+msgstr "标题"
+
+#: src/cycle/shell-6/services-page.tsx
+#: src/routes/cycle/shell-6/services.tsx
+msgid "Services"
+msgstr "服务"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "building"
+msgstr "构建中"
+
+#: src/cycle/state-4/invoices-api.ts
+msgid "No invoice {id}."
+msgstr "无发票 {id}。"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "The factory did not answer"
+msgstr "工厂未响应"
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "Infrastructure"
+msgstr "基础设施"
+
+#: src/demo/tour.ts
+msgid "A server table in the reading look: filters, totals, selection and a record panel."
+msgstr "阅读样式的服务器表格：包含筛选、合计、选择和记录面板。"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Longest past typical first"
+msgstr "超出典型值最多者优先"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Views per day of {title}, 14 days"
+msgstr "{title} 14天内的每日浏览量"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Not started"
+msgstr "未开始"
+
+#: src/demo/peek-layer.tsx
+msgid "No such photo."
+msgstr "无此照片。"
+
+#: src/routes/index.tsx
+msgid "A table of SLOs beside a ranked budget chart, one focus for both."
+msgstr "SLO 表格与排序预算图表并列，二者共用一个焦点。"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Time zone"
+msgstr "时区"
+
+#: src/routes/index.tsx
+msgid "Revenue, profit and a weekly promo strip per product, scored against guardrails."
+msgstr "收入、利润，以及每个产品的每周促销条，并依据护栏指标评分。"
+
+#: src/demo/nav-model.tsx
+msgid "Reference"
+msgstr "参考"
+
+#: src/cycle/shell-6/services-page.tsx
+#: src/demo/kit-projects.ts
+msgid "All"
+msgstr "全部"
+
+#: src/demo/deploy-menus.tsx
+msgid "What failed and why"
+msgstr "失败原因"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Disputed only"
+msgstr "仅有争议"
+
+#: src/auth/sign-in-page.tsx
+msgid "Enter your username."
+msgstr "请输入用户名。"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Success rate"
+msgstr "成功率"
+
+#: src/demo/cbbi.ts
+msgid "12.5 to 6.25 BTC"
+msgstr "12.5 至 6.25 BTC"
+
+#: src/demo/kit-projects.ts
+msgid "Regressed in 7 days"
+msgstr "7天内退化"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "deploys"
+msgstr "部署"
+
+#: src/routes/cards.tsx
+msgid "Failure rate per day, target 10 %"
+msgstr "每日失败率，目标 10 %"
+
+#: src/routes/settings.tsx
+msgid "Reduce motion"
+msgstr "减少动态效果"
+
+#: src/demo/deploy-menus.tsx
+msgid "Ship, watch, roll back"
+msgstr "发布、观察、回滚"
+
+#: src/routes/settings.tsx
+msgid "What leaves the workspace."
+msgstr "离开工作区的内容。"
+
+#: src/routes/cards.tsx
+msgid "Services healthy"
+msgstr "健康服务"
+
+#: src/cycle/state-4/invoices-store.ts
+msgid "Chart"
+msgstr "图表"
+
+#: src/components/route-error.tsx
+msgid "Something went wrong"
+msgstr "出错了"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "This team has no services yet. Register one to see its deploys."
+msgstr "该团队尚无服务。注册一项服务即可查看其部署记录。"
+
+#: src/demo/tour.ts
+msgid "One list loading, empty and failed; the connection and the age of the data; overlays."
+msgstr "一个列表的加载、空与失败状态；连接状态与数据时效；浮层。"
+
+#: src/auth/register-page.tsx
+#: src/auth/sign-in-page.tsx
+#: src/routes/settings.tsx
+msgid "Email"
+msgstr "邮箱"
+
+#: src/routes/index.tsx
+msgid "Each job’s last runs as a tracker: height is duration, color the outcome."
+msgstr "每个任务的最近几次运行以追踪条呈现：高度表示耗时，颜色表示结果。"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Customer or invoice id"
+msgstr "客户或发票编号"
+
+#: src/demo/commands.ts
+msgid "Hello from the command bus!"
+msgstr "来自命令总线的问候。"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Schedules and digests run in it."
+msgstr "计划任务与摘要在此运行。"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "By outcome, UTC"
+msgstr "按结果，UTC"
+
+#: src/demo/deploy-menus.tsx
+msgid "{count} deploys of {service} today."
+msgstr "今天 {service} 共 {count} 次部署。"
+
+#: src/demo/deploys.ts
+msgid "Build the image"
+msgstr "构建镜像"
+
+#: src/components/route-error.tsx
+msgid "No access"
+msgstr "无访问权限"
+
+#: src/components/route-missing.tsx
+msgid "This address does not match any page."
+msgstr "此地址不对应任何页面。"
+
+#: src/components/route-error.tsx
+msgid "Something went wrong loading this page. Try again."
+msgstr "加载此页面时出错。请重试。"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "At most 10."
+msgstr "最多10个。"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Services that roll out at once."
+msgstr "同时发布的服务。"
+
+#. placeholder {0}: prior.medianS
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Prior {days} days: {0} s"
+msgstr "前 {days} 天：{0} s"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "8 in the 7 days before"
+msgstr "前 7 天为 8"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "1 ready, 3 held"
+msgstr "1 个待处理，3 个搁置"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/routes/overview.tsx
+msgid "30 days"
+msgstr "30天"
+
+#: src/demo/cbbi.ts
+msgid "The share of the market value held as unrealized profit: high means holders sit on large gains."
+msgstr "以未实现利润形式持有的市值占比：偏高表示持有者账面收益可观。"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Mon 06:00 – 09:00"
+msgstr "周一 06:00 – 09:00"
+
+#: src/demo/part-facts.ts
+msgid "Unit cost"
+msgstr "单位成本"
+
+#: src/routes/settings.tsx
+msgid "Keep it under 160 characters."
+msgstr "请控制在 160 个字符以内。"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Ruled out"
+msgstr "已排除"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "of {failingServices}"
+msgstr "共 {failingServices}"
+
+#: src/demo/nav-model.tsx
+msgid "Parts"
+msgstr "零件"
+
+#: src/routes/settings.tsx
+msgid "Exports, sign-in policy and removal."
+msgstr "导出、登录策略与移除。"
+
+#: src/routes/settings.tsx
+msgid "Workspace"
+msgstr "工作区"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "volume · via i-0a1b2c"
+msgstr "卷 · 经由 i-0a1b2c"
+
+#: src/routes/overview.tsx
+msgid "Requests"
+msgstr "请求数"
+
+#: src/demo/nav-model.tsx
+#: src/demo/palette-sources.ts
+msgid "Supplier"
+msgstr "供应商"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Collection"
+msgstr "集合"
+
+#: src/routes/__root.tsx
+#: src/routes/settings.tsx
+msgid "Preferences"
+msgstr "偏好设置"
+
+#: src/routes/index.tsx
+msgid "Job health tiles"
+msgstr "任务健康卡片"
+
+#: src/demo/nav-model.tsx
+msgid "Option lists"
+msgstr "选项列表"
+
+#: src/routes/index.tsx
+msgid "Campaign performance"
+msgstr "活动表现"
+
+#: src/routes/overview.tsx
+msgid "p95"
+msgstr "p95"
+
+#. placeholder {0}: rates.length
+#: src/demo/charts-gallery.ts
+msgid "{rank} of {0}"
+msgstr "第 {rank} 名，共 {0} 名"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "SEPA- and five digits or more, like SEPA-41017."
+msgstr "以 SEPA- 开头并包含五位或更多数字，例如 SEPA-41017。"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Metres"
+msgstr "米"
+
+#: src/routes/overview.tsx
+msgid "All regions"
+msgstr "全部地区"
+
+#: src/demo/nav-model.tsx
+msgid "Board"
+msgstr "看板"
+
+#: src/demo/cbbi.ts
+msgid "mid-cycle"
+msgstr "周期中段"
+
+#: src/demo/part-facts.ts
+msgid "Next delivery"
+msgstr "下一次交付"
+
+#: src/routes/settings.tsx
+msgid "How you appear in lists."
+msgstr "您在列表中的显示方式。"
+
+#: src/auth/sign-in-page.tsx
+msgid "Back to sign in"
+msgstr "返回登录"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "queued"
+msgstr "排队中"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Moon sets 21:40"
+msgstr "月落 21:40"
+
+#: src/routes/index.tsx
+msgid "A name, an email and a new password; the server refuses one address, on the field."
+msgstr "姓名、邮箱与新密码；服务器会在对应字段处拒绝某个地址。"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Mon 17:00 – 19:00"
+msgstr "周一 17:00 – 19:00"
+
+#: src/routes/settings.tsx
+msgid "Export data"
+msgstr "导出数据"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "invoices"
+msgstr "发票"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Issues, vs 7 days ago"
+msgstr "工单，对比 7 天前"
+
+#: src/routes/cards.tsx
+msgid "empty"
+msgstr "空"
+
+#: src/cycle/state-4/invoices-api.ts
+msgid "Nothing was saved."
+msgstr "未保存任何内容。"
+
+#: src/demo/kit-projects.ts
+msgid "Work"
+msgstr "工作"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Nothing in flight"
+msgstr "无进行中的任务"
+
+#: src/demo/kit-projects.ts
+msgid "Idle"
+msgstr "空闲"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "A freeze starts"
+msgstr "冻结开始"
+
+#: src/demo/kit-photos.ts
+msgid "Studio"
+msgstr "工作室"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Deploy main on push"
+msgstr "推送时部署主分支"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Enter a number."
+msgstr "请输入数字。"
+
+#: src/routes/settings.tsx
+msgid "Not saved"
+msgstr "未保存"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Exposure"
+msgstr "敞口"
+
+#: src/routes/__root.tsx
+msgid "Billing"
+msgstr "账单"
+
+#: src/demo/kit-projects.ts
+msgid "Quiet"
+msgstr "安静"
+
+#: src/routes/cards.tsx
+msgid "Pull requests merged into the default branch in the selected range."
+msgstr "所选时段内合并到默认分支的拉取请求。"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Sections"
+msgstr "分区"
+
+#: src/routes/cards.tsx
+msgid "Median deploy duration per day"
+msgstr "每日部署耗时中位数"
+
+#: src/routes/overview.tsx
+msgid "follows the page range"
+msgstr "跟随页面时间范围"
+
+#: src/routes/overview.tsx
+msgid "US"
+msgstr "美国"
+
+#: src/routes/settings.tsx
+msgid "Words, dates and numbers follow it. Kept on this device."
+msgstr "文字、日期和数字随之切换。保存在此设备上。"
+
+#: src/demo/charts-gallery.ts
+msgid "New sales"
+msgstr "新增销售"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "verify"
+msgstr "验证"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+#: src/demo/peek-records.ts
+msgid "Running"
+msgstr "运行中"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "7 days"
+msgstr "7天"
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "GitHub"
+msgstr "GitHub"
+
+#: src/cycle/shell-6/server.ts
+msgid "No service has the id \"{serviceId}\"."
+msgstr "没有 ID 为“{serviceId}”的服务。"
+
+#: src/demo/overlays.tsx
+msgid "Keep {version}"
+msgstr "保留 {version}"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Taken"
+msgstr "已占用"
+
+#: src/cycle/dogfood-5/Overview.tsx
+#: src/demo/peek-layer.tsx
+#: src/routes/peek.$id.tsx
+msgid "State"
+msgstr "状态"
+
+#: src/routes/overview.tsx
+msgid "EU"
+msgstr "欧盟"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Camera"
+msgstr "相机"
+
+#: src/routes/settings.tsx
+msgid "See plans"
+msgstr "查看方案"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Canary"
+msgstr "金丝雀"
+
+#: src/demo/tour.ts
+msgid "Bitcoin on a log axis colored by the CBBI, its metrics and cycles on one hover."
+msgstr "比特币对数轴图，按 CBBI 着色，其指标与周期在同一悬停中呈现。"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Deploys per day, stacked by outcome"
+msgstr "每日部署数，按结果堆叠"
+
+#: src/demo/kit-projects.ts
+msgid "Alerts"
+msgstr "警报"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Windows over the bar"
+msgstr "柱上方的窗口"
+
+#: src/routes/scenarios.$name.tsx
+msgid "Scenarios"
+msgstr "场景"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Rolling"
+msgstr "滚动"
+
+#: src/demo/nav-model.tsx
+msgid "Inspector aside"
+msgstr "检查器侧栏"
+
+#: src/routes/cards.tsx
+msgid "Shipped per day, {days} days"
+msgstr "每日发布数，{days}天"
+
+#: src/demo/tour.ts
+msgid "Work in stages: drag a card between columns, or move it from its menu."
+msgstr "分阶段推进：将卡片拖到其他列，或通过其菜单移动。"
+
+#: src/demo/nav-model.tsx
+msgid "Projects (monitoring)"
+msgstr "项目（监控）"
+
+#: src/demo/deploy-menus.tsx
+msgid "{name} reviewed"
+msgstr "{name} 已审核"
+
+#: src/demo/charts-gallery.ts
+msgid "Payroll"
+msgstr "薪资"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Cloud cover 90 %"
+msgstr "云量 90 %"
+
+#: src/auth/sign-in-page.tsx
+msgid "Reset your password"
+msgstr "重置密码"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Payment reference"
+msgstr "付款参考号"
+
+#: src/demo/deploys.ts
+msgid "Roll back to the previous version"
+msgstr "回滚到上一版本"
+
+#: src/auth/register-page.tsx
+msgid "Use at least 8 characters."
+msgstr "请至少使用 8 个字符。"
+
+#: src/demo/tour.ts
+msgid "Four whole forms: a create dialog, a settings page, a multi-step flow and a wizard."
+msgstr "四种完整表单：创建对话框、设置页、多步骤流程与向导。"
+
+#: src/scenarios/scenario-info.ts
+msgid "Each window row holds the hours it spans: point at it or step onto it to hold the run."
+msgstr "每个窗口行展示其跨越的小时数：指向或移至其上即可保持运行状态。"
+
+#: src/routes/settings.tsx
+msgid "Weekly digest"
+msgstr "每周摘要"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Tide by hour"
+msgstr "按小时的潮位"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "on you 1"
+msgstr "等待你 1"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "peak {peakWord} in the window"
+msgstr "窗口内峰值 {peakWord}"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Service"
+msgstr "服务"
+
+#: src/demo/nav-model.tsx
+msgid "Account settings"
+msgstr "账户设置"
+
+#: src/cycle/dogfood-5/Overview.tsx
+#: src/cycle/shell-6/overview-page.tsx
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Window"
+msgstr "窗口"
+
+#: src/demo/deploy-menus.tsx
+msgid "Deploys by service"
+msgstr "按服务划分的部署"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Notify when"
+msgstr "通知时机"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Use 2 to 32 lowercase letters, digits or dashes."
+msgstr "请使用2至32个小写字母、数字或连字符。"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Rollout"
+msgstr "发布"
+
+#: src/demo/kit-projects.ts
+msgid "Checking: shipped, its watch is on"
+msgstr "检查中：已发布，监控已开启"
+
+#: src/cycle/shell-6/settings-page.tsx
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Save"
+msgstr "保存"
+
+#: src/demo/tree-files.ts
+msgid "Modified"
+msgstr "已修改"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Enter an address, like oncall@example.com."
+msgstr "请输入地址，例如 oncall@example.com。"
+
+#: src/routes/overview.tsx
+msgid "Uptime"
+msgstr "可用率"
+
+#: src/routes/index.tsx
+msgid "Run history"
+msgstr "运行历史"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Row lists"
+msgstr "行列表"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "{held} h held"
+msgstr "已保持 {held}h"
+
+#: src/routes/settings.tsx
+msgid "Exports"
+msgstr "导出"
+
+#: src/auth/sign-in-page.tsx
+msgid "We send a link that sets a new password."
+msgstr "我们将发送用于设置新密码的链接。"
+
+#: src/demo/nav-model.tsx
+msgid "Start"
+msgstr "开始"
+
+#: src/demo/nav-model.tsx
+#: src/routes/settings.tsx
+msgid "Settings"
+msgstr "设置"
+
+#: src/demo/tree-files.ts
+msgid "{count, plural, one {# changed file} other {# changed files}}"
+msgstr "{count, plural, other {# 个已更改文件}}"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "{scope} has no {outcomeWord} deploys. Clear the filter to see the rest."
+msgstr "{scope} 没有{outcomeWord}的部署。清除筛选条件即可查看其余部署。"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Status"
+msgstr "状态"
+
+#: src/routes/cycle/shell-6/services.tsx
+msgid "No service has the id \"{id}\"."
+msgstr "没有 ID 为“{id}”的服务。"
+
+#: src/routes/settings.tsx
+msgid "Comments on your runs"
+msgstr "对您运行记录的评论"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Use the defaults"
+msgstr "使用默认值"
+
+#: src/routes/settings.tsx
+msgid "Saving"
+msgstr "保存中"
+
+#: src/routes/index.tsx
+msgid "Charge plan, price and self-sufficiency as three small chart cards."
+msgstr "将充电计划、电价与自给率呈现为三张小型图表卡片。"
+
+#: src/routes/overview.tsx
+msgid "Errors"
+msgstr "错误"
+
+#: src/routes/overview.tsx
+msgid "Region"
+msgstr "地域"
+
+#: src/routes/settings.tsx
+msgid "The new owner can remove you."
+msgstr "新所有者可将您移除。"
+
+#: src/demo/cbbi.ts
+msgid "The market value against the realized value as a Z-score: high means holders are far in profit."
+msgstr "市值相对已实现价值的 Z 分数：偏高表示持有者盈利颇丰。"
+
+#: src/scenarios/scenario-info.ts
+msgid "An authored page compiled at build time and rendered through one component map."
+msgstr "一个撰写的页面，构建时编译，并通过一个组件映射渲染。"
+
+#: src/routes/settings.tsx
+msgid "Removes every project, run and member."
+msgstr "删除所有项目、运行记录与成员。"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Shipped and deployed: the watch is on, the factory runs Verify and the probes, and the Issue closes when they pass."
+msgstr "已发布并部署：监控已开启，工厂运行验证和探测，通过后工单关闭。"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Held"
+msgstr "已保持"
+
+#: src/routes/overview.tsx
+msgid "per day, last 30 days"
+msgstr "每日，近 30 天"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "Health"
+msgstr "健康度"
+
+#: src/cycle/state-4/invoices-store.ts
+#: src/routes/overview.tsx
+msgid "Last 30 days"
+msgstr "过去30天"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+#: src/demo/kit-marks.ts
+msgid "Paused"
+msgstr "已暂停"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Closed recently"
+msgstr "近期已关闭"
+
+#: src/routes/overview.tsx
+msgid "Nothing happened in the last 7 days."
+msgstr "近 7 天无任何变化。"
+
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Invoiced amount per day"
+msgstr "每日开票金额"
+
+#: src/routes/settings.tsx
+msgid "Deploy notifications"
+msgstr "部署通知"
+
+#: src/demo/kit-photos.ts
+msgid "Coast"
+msgstr "平缓"
+
+#: src/demo/charts-gallery.ts
+msgid "{day} average"
+msgstr "{day} 平均值"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Moon up all night"
+msgstr "整夜月出"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issue {ref}"
+msgstr "工单 {ref}"
+
+#. placeholder {0}: d.tide
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "{at}: {0} m"
+msgstr "{at}：{0} m"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "{OPEN} open, {CLOSED} closed in the last day"
+msgstr "过去一天：{OPEN} 个未关闭，{CLOSED} 个已关闭"
+
+#: src/demo/nav-model.tsx
+msgid "Mail"
+msgstr "邮件"
+
+#. placeholder {0}: items.length
+#: src/demo/kit-marks.ts
+msgid "{succeeded} of {0} runs succeeded"
+msgstr "{0} 次运行中有 {succeeded} 次成功"
+
+#: src/cycle/state-4/invoices-api.ts
+#: src/cycle/state-4/InvoicesPage.tsx
+msgid "Paid"
+msgstr "已付款"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Author"
+msgstr "作者"
+
+#: src/demo/kit-projects.ts
+msgid "Apps"
+msgstr "应用"
+
+#: src/routes/settings.tsx
+msgid "Profile"
+msgstr "个人资料"
+
+#: src/auth/sign-in-page.tsx
+msgid "Demo account"
+msgstr "演示账户"
+
+#: src/demo/tree-files.ts
+msgid "Deleted"
+msgstr "已删除"
+
+#: src/routes/settings.tsx
+msgid "People talking to you."
+msgstr "与您对话的人。"
+
+#: src/routes/index.tsx
+msgid "Energy"
+msgstr "能源"
+
+#: src/routes/overview.tsx
+msgid "None open"
+msgstr "无未关闭项"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "No Issue matches this filter."
+msgstr "没有符合此筛选条件的工单。"
+
+#: src/cycle/shell-6/overview-page.tsx
+#: src/cycle/shell-6/services-page.tsx
+msgid "Rolled back"
+msgstr "已回滚"
+
+#: src/demo/charts-gallery.ts
+msgid "Marketing"
+msgstr "营销"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Thu 16:00 – 17:00"
+msgstr "周四 16:00 – 17:00"
+
+#: src/demo/cbbi.ts
+msgid "6.25 to 3.125 BTC"
+msgstr "6.25 至 3.125 BTC"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "At least 1."
+msgstr "至少1个。"
+
+#: src/demo/cbbi.ts
+msgid "Long-term holder conviction against price: high means little conviction at a high price."
+msgstr "长期持有者信念相对价格的数值：偏高表示在高价位时信念较弱。"
+
+#: src/demo/overlays.tsx
+#: src/routes/__root.tsx
+#: src/routes/settings.tsx
+msgid "Language"
+msgstr "语言"
+
+#. placeholder {0}: run.length
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Window {from} to {to}: {0} hours"
+msgstr "窗口 {from} 至 {to}：{0} 小时"
+
+#: src/demo/peek-layer.tsx
+msgid "Photo {id}"
+msgstr "照片 {id}"
+
+#: src/demo/kit-projects.ts
+msgid "Hygiene gaps"
+msgstr "卫生缺口"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "How many Issues closed done in the last 7 days across all projects, against the 7 days before."
+msgstr "全部项目中近 7 天已完成关闭的工单数，对比前 7 天。"
+
+#: src/routes/overview.tsx
+msgid "Production"
+msgstr "生产环境"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "A lead works on it now: the Issue is in the working state and holds a seat. The count is of Issues, not sessions."
+msgstr "负责人正在处理：工单处于进行中状态并占用一个席位。统计的是工单数，而非会话数。"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issues over time"
+msgstr "工单随时间变化"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Count"
+msgstr "数量"
+
+#: src/demo/nav-model.tsx
+#: src/routes/index.tsx
+msgid "Tour"
+msgstr "导览"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "separator: hairline"
+msgstr "分隔线：细线"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "General"
+msgstr "通用"
+
+#: src/routes/settings.tsx
+msgid "Up to 160 characters."
+msgstr "最多160个字符。"
+
+#: src/demo/nav-model.tsx
+msgid "Kit"
+msgstr "组件库"
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "Factory"
+msgstr "工厂"
+
+#: src/components/route-missing.tsx
+msgid "Go to the start page"
+msgstr "前往首页"
+
+#: src/demo/nav-model.tsx
+#: src/routes/peek.$id.tsx
+msgid "Peek"
+msgstr "速览"
+
+#: src/routes/overview.tsx
+msgid "Requests per day, 30 days"
+msgstr "近 30 天每日请求数"
+
+#: src/demo/nav-model.tsx
+msgid "Pages"
+msgstr "页面"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Bar needs"
+msgstr "柱需要"
+
+#: src/demo/peek-layer.tsx
+msgid "No such entry."
+msgstr "无此条目。"
+
+#: src/routes/settings.tsx
+msgid "Deploy failed"
+msgstr "部署失败"
+
+#: src/routes/settings.tsx
+msgid "Row height in lists and tables."
+msgstr "列表与表格中的行高。"
+
+#: src/components/route-pending.tsx
+msgid "Loading this page."
+msgstr "正在加载此页面。"
+
+#: src/demo/peek-layer.tsx
+msgid "Entry {id}"
+msgstr "条目 {id}"
+
+#: src/demo/cbbi.ts
+msgid "Realized value of week-old coins against one-to-two-year-old coins: high means young coins dominate."
+msgstr "一周龄币的已实现价值相对一至两年龄币：偏高表示年轻币占主导。"
+
+#: src/scenarios/scenario-info.ts
+msgid "Row list: quiet rows beside a chart"
+msgstr "行列表：与图表并列的安静行"
+
+#: src/scenarios/row-list/RowListScenario.tsx
+msgid "Clear"
+msgstr "清除"
+
+#: src/cycle/state-4/invoices-store.ts
+msgid "Last 90 days"
+msgstr "过去90天"
+
+#: src/routes/overview.tsx
+#: src/routes/settings.tsx
+msgid "Activity"
+msgstr "活动"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Peak tide"
+msgstr "最高潮位"
+
+#: src/auth/sign-in-page.tsx
+msgid "No account?"
+msgstr "没有账户？"
+
+#: src/routes/settings.tsx
+msgid "Who you are in this workspace."
+msgstr "您在此工作区中的身份。"
+
+#: src/cycle/shell-6/overview-page.tsx
+msgid "All healthy"
+msgstr "全部健康"
+
+#: src/routes/settings.tsx
+msgid "Single sign-on"
+msgstr "单点登录"
+
+#: src/demo/peek-layer.tsx
+msgid "Copy link"
+msgstr "复制链接"
+
+#: src/routes/settings.tsx
+msgid "Settings sections"
+msgstr "设置分区"
+
+#: src/routes/settings.tsx
+msgid "Save changes"
+msgstr "保存更改"
+
+#: src/scenarios/scenario-info.ts
+msgid "Linked windows: a table of runs beside an hourly chart"
+msgstr "关联窗口：运行表格与每小时图表并列"
+
+#: src/routes/cards.tsx
+msgid "Open report"
+msgstr "打开报告"
+
+#: src/routes/index.tsx
+msgid "Account pages"
+msgstr "账户页面"
+
+#: src/routes/index.tsx
+msgid "Reliability index"
+msgstr "可靠性指数"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "Alert address"
+msgstr "警报地址"
+
+#: src/demo/nav-model.tsx
+msgid "Ledger"
+msgstr "账本"
+
+#: src/demo/kit-photo-detail.tsx
+msgid "Verdict"
+msgstr "判定"
+
+#: src/demo/kit-marks.ts
+msgid "Healthy"
+msgstr "健康"
+
+#: src/scenarios/scenario-info.ts
+msgid "Four row shapes, quiet by default: spacing and a surface, a hairline only on request."
+msgstr "四种行样式，默认安静：仅靠间距与底色，细线仅在需要时使用。"
+
+#: src/cycle/dogfood-5/flow-fixtures.ts
+msgid "Feedback"
+msgstr "反馈"
+
+#: src/demo/commands.ts
+msgid "Switch to dark theme"
+msgstr "切换到深色主题"
+
+#: src/routes/settings.tsx
+msgid "Upgrade the plan to turn it on."
+msgstr "升级方案后即可开启。"
+
+#: src/routes/index.tsx
+msgid "A username and a password, a reset link that ends in a sent state, and the demo login."
+msgstr "用户名与密码、以已发送状态结束的重置链接，以及演示登录。"
+
+#: src/routes/settings.tsx
+msgid "One email on Monday."
+msgstr "每周一发送一封邮件。"
+
+#: src/demo/part-facts.ts
+msgid "Bin"
+msgstr "料箱"
+
+#: src/cycle/shell-6/services-page.tsx
+msgid "Duration, s"
+msgstr "耗时，s"
+
+#: src/scenarios/linked-windows/LinkedWindows.tsx
+msgid "Hours"
+msgstr "小时"
+
+#: src/demo/deploy-menus.tsx
+msgid "Close"
+msgstr "关闭"
+
+#: src/routes/index.tsx
+msgid "Prospects"
+msgstr "潜在客户"
+
+#: src/demo/nav-model.tsx
+msgid "Inputs and states"
+msgstr "输入与状态"
+
+#: src/demo/commands.ts
+msgid "Greet user (sequence)"
+msgstr "向用户问候（序列）"
+
+#: src/cycle/dogfood-5/Overview.tsx
+msgid "Issues show here as they are filed and while they move."
+msgstr "工单在提交及流转过程中显示于此。"
+
+#: src/demo/cbbi.ts
+msgid "The price against the Top Cap, a running average of the price: high means near the top."
+msgstr "价格相对 Top Cap 的位置，Top Cap 为价格的滚动平均值：偏高表示接近顶部。"
+
+#: src/cycle/dogfood-5/overview-store.ts
+msgid "All projects"
+msgstr "全部项目"
+
+#: src/demo/deploy-menus.tsx
+msgid "Deploy runbook"
+msgstr "部署运行手册"
+
+#: src/routes/settings.tsx
+msgid "Transfer"
+msgstr "转移"
+
+#: src/cycle/shell-6/settings-page.tsx
+msgid "How a merge reaches production."
+msgstr "合并如何抵达生产环境。"
+
+#: src/cycle/dogfood-5/overview-fixtures.ts
+msgid "Oldest"
+msgstr "最早"
+
+#: src/routes/settings.tsx
+msgid "Danger zone"
+msgstr "危险区"

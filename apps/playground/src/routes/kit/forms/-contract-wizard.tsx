@@ -1,3 +1,6 @@
+import { i18n } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 import { WizardDialog } from 'basalt-ui/controls'
 import { useAppForm } from 'basalt-ui/form'
 import { Facts, Section } from 'basalt-ui/page'
@@ -11,29 +14,46 @@ import { Switch } from 'basalt-ui/ui/switch'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
-import { later } from './-specimen'
+import { later, translateOptions } from './-specimen'
 
 const PLANS = [
-  { value: 'starter', label: 'Starter', description: 'One workspace, community support.' },
-  { value: 'team', label: 'Team', description: 'Shared workspaces and roles.' },
-  { value: 'business', label: 'Business', description: 'Single sign-on and audit log.' },
-  { value: 'scale', label: 'Scale', description: 'Higher limits and a named contact.' },
-  { value: 'enterprise', label: 'Enterprise', description: 'Custom terms and invoicing.' },
+  { value: 'starter', label: msg`Starter`, description: msg`One workspace, community support.` },
+  { value: 'team', label: msg`Team`, description: msg`Shared workspaces and roles.` },
+  { value: 'business', label: msg`Business`, description: msg`Single sign-on and audit log.` },
+  { value: 'scale', label: msg`Scale`, description: msg`Higher limits and a named contact.` },
+  {
+    value: 'enterprise',
+    label: msg`Enterprise`,
+    description: msg`Custom terms and invoicing.`,
+  },
 ] as const
 const CYCLES = [
-  { value: 'monthly', label: 'Monthly' },
-  { value: 'annual', label: 'Annual' },
+  { value: 'monthly', label: msg`Monthly` },
+  { value: 'annual', label: msg`Annual` },
 ] as const
 
 const Values = z.object({
-  customer: z.string().trim().min(2, 'Name the customer.'),
-  title: z.string().trim().min(2, 'Give the contract a title.'),
+  customer: z
+    .string()
+    .trim()
+    .min(2, { error: () => i18n._(msg`Name the customer.`) }),
+  title: z
+    .string()
+    .trim()
+    .min(2, { error: () => i18n._(msg`Give the contract a title.`) }),
   plan: z.enum(['starter', 'team', 'business', 'scale', 'enterprise']),
-  seats: z.number().int().min(1, 'At least one seat.').nullable(),
+  seats: z
+    .number()
+    .int()
+    .min(1, { error: () => i18n._(msg`At least one seat.`) })
+    .nullable(),
   cycle: z.enum(['monthly', 'annual']),
   autoRenew: z.boolean(),
-  signer: z.string().trim().min(2, 'Name the signer.'),
-  email: z.email('Use a full address, like ada@example.com.'),
+  signer: z
+    .string()
+    .trim()
+    .min(2, { error: () => i18n._(msg`Name the signer.`) }),
+  email: z.email({ error: () => i18n._(msg`Use a full address, like ada@example.com.`) }),
 })
 type Values = z.infer<typeof Values>
 
@@ -61,24 +81,28 @@ const SIGNER = Values.pick({ signer: true, email: true })
 
 /** The contract as it takes shape: every line follows the form. */
 function ContractCard({ v }: { v: Values }): ReactElement {
+  const { t } = useLingui()
+  const cycle = labelOf(translateOptions(t, CYCLES), v.cycle)
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <p className="m-0 text-xs text-muted-foreground">Contract</p>
-        <p className="m-0 text-lg font-medium">{v.title === '' ? 'Untitled contract' : v.title}</p>
+        <p className="m-0 text-xs text-muted-foreground">
+          <Trans>Contract</Trans>
+        </p>
+        <p className="m-0 text-lg font-medium">{v.title === '' ? t`Untitled contract` : v.title}</p>
         <p className="m-0 text-sm text-muted-foreground">
-          {v.customer === '' ? 'No customer yet' : v.customer}
+          {v.customer === '' ? t`No customer yet` : v.customer}
         </p>
       </div>
       <Facts
         rows={[
-          { label: 'Plan', value: labelOf(PLANS, v.plan) },
-          { label: 'Seats', value: v.seats === null ? 'None' : String(v.seats) },
+          { label: t`Plan`, value: labelOf(translateOptions(t, PLANS), v.plan) },
+          { label: t`Seats`, value: v.seats === null ? t`None` : String(v.seats) },
           {
-            label: 'Billing',
-            value: `${labelOf(CYCLES, v.cycle)}${v.autoRenew ? ', renews' : ''}`,
+            label: t`Billing`,
+            value: v.autoRenew ? t`${cycle}, renews` : cycle,
           },
-          { label: 'Signer', value: v.signer === '' ? 'Not set' : v.signer },
+          { label: t`Signer`, value: v.signer === '' ? t`Not set` : v.signer },
         ]}
       />
     </div>
@@ -90,6 +114,7 @@ function ContractCard({ v }: { v: Values }): ReactElement {
  * takes the right, and the review lists every answer with a jump back. The draft survives a reload.
  */
 export function ContractWizard(): ReactElement {
+  const { t } = useLingui()
   const [open, setOpen] = useState(false)
   const [created, setCreated] = useState<string | null>(null)
   const form = useAppForm({
@@ -103,26 +128,26 @@ export function ContractWizard(): ReactElement {
   })
   const steps = [
     {
-      label: 'Customer',
-      title: 'Who is the contract for?',
-      help: 'The customer and a title you will recognise later.',
+      label: t`Customer`,
+      title: t`Who is the contract for?`,
+      help: t`The customer and a title you will recognise later.`,
       valid: ok(CUSTOMER),
       summary: (v: Values) => [
-        { label: 'Customer', value: v.customer },
-        { label: 'Title', value: v.title },
+        { label: t`Customer`, value: v.customer },
+        { label: t`Title`, value: v.title },
       ],
       render: () => (
         <>
           <form.AppField name="customer" validators={{ onDynamic: Values.shape.customer }}>
             {(f) => (
-              <f.FormField label="Customer" required>
+              <f.FormField label={t`Customer`} required>
                 {(bind) => <Input {...bind} autoComplete="organization" />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="title" validators={{ onDynamic: Values.shape.title }}>
             {(f) => (
-              <f.FormField label="Title" required>
+              <f.FormField label={t`Title`} required>
                 {(bind) => <Input {...bind} autoComplete="off" />}
               </f.FormField>
             )}
@@ -131,26 +156,26 @@ export function ContractWizard(): ReactElement {
       ),
     },
     {
-      label: 'Plan',
-      title: 'Pick a plan',
-      help: 'Seats can change later; the plan sets the limits.',
+      label: t`Plan`,
+      title: t`Pick a plan`,
+      help: t`Seats can change later; the plan sets the limits.`,
       valid: ok(PLAN),
       summary: (v: Values) => [
-        { label: 'Plan', value: labelOf(PLANS, v.plan) },
-        { label: 'Seats', value: v.seats ?? 'None' },
+        { label: t`Plan`, value: labelOf(translateOptions(t, PLANS), v.plan) },
+        { label: t`Seats`, value: v.seats ?? t`None` },
       ],
       render: () => (
         <>
           <form.AppField name="plan">
             {(f) => (
-              <f.FormField label="Plan">
-                {(bind) => <RadioGroup {...bind} options={PLANS} />}
+              <f.FormField label={t`Plan`}>
+                {(bind) => <RadioGroup {...bind} options={translateOptions(t, PLANS)} />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="seats" validators={{ onDynamic: Values.shape.seats }}>
             {(f) => (
-              <f.FormField label="Seats" required>
+              <f.FormField label={t`Seats`} required>
                 {(bind) => <NumberField {...bind} min={1} max={500} />}
               </f.FormField>
             )}
@@ -159,28 +184,37 @@ export function ContractWizard(): ReactElement {
       ),
     },
     {
-      label: 'Billing',
-      title: 'How is it billed?',
-      help: 'Annual billing is invoiced once, up front.',
+      label: t`Billing`,
+      title: t`How is it billed?`,
+      help: t`Annual billing is invoiced once, up front.`,
       valid: () => true,
       summary: (v: Values) => [
-        { label: 'Cycle', value: labelOf(CYCLES, v.cycle) },
-        { label: 'Renewal', value: v.autoRenew ? 'Renews automatically' : 'Ends at term' },
+        { label: t`Cycle`, value: labelOf(translateOptions(t, CYCLES), v.cycle) },
+        {
+          label: t`Renewal`,
+          value: v.autoRenew ? t`Renews automatically` : t`Ends at term`,
+        },
       ],
       render: () => (
         <>
           <form.AppField name="cycle">
             {(f) => (
-              <f.FormField label="Billing cycle">
-                {(bind) => <Segmented {...bind} aria-label="Billing cycle" options={CYCLES} />}
+              <f.FormField label={t`Billing cycle`}>
+                {(bind) => (
+                  <Segmented
+                    {...bind}
+                    aria-label={t`Billing cycle`}
+                    options={translateOptions(t, CYCLES)}
+                  />
+                )}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="autoRenew">
             {(f) => (
               <f.FormField
-                label="Renew automatically"
-                description="Renews at the end of each term."
+                label={t`Renew automatically`}
+                description={t`Renews at the end of each term.`}
               >
                 {(bind) => <Switch {...bind} />}
               </f.FormField>
@@ -190,26 +224,26 @@ export function ContractWizard(): ReactElement {
       ),
     },
     {
-      label: 'Signer',
-      title: 'Who signs?',
-      help: 'The contract is sent to this address.',
+      label: t`Signer`,
+      title: t`Who signs?`,
+      help: t`The contract is sent to this address.`,
       valid: ok(SIGNER),
       summary: (v: Values) => [
-        { label: 'Signer', value: v.signer },
-        { label: 'Email', value: v.email },
+        { label: t`Signer`, value: v.signer },
+        { label: t`Email`, value: v.email },
       ],
       render: () => (
         <>
           <form.AppField name="signer" validators={{ onDynamic: Values.shape.signer }}>
             {(f) => (
-              <f.FormField label="Signer" required>
+              <f.FormField label={t`Signer`} required>
                 {(bind) => <Input {...bind} autoComplete="name" />}
               </f.FormField>
             )}
           </form.AppField>
           <form.AppField name="email" validators={{ onDynamic: Values.shape.email }}>
             {(f) => (
-              <f.FormField label="Email" required>
+              <f.FormField label={t`Email`} required>
                 {(bind) => <Input {...bind} type="email" autoComplete="email" inputMode="email" />}
               </f.FormField>
             )}
@@ -220,27 +254,27 @@ export function ContractWizard(): ReactElement {
   ] as const
   return (
     <Section
-      title="New contract"
-      summary="A split dialog: the contract previews live, five steps, a review and a draft that survives a reload."
+      title={t`New contract`}
+      summary={t`A split dialog: the contract previews live, five steps, a review and a draft that survives a reload.`}
     >
       <div className="flex flex-col items-start gap-4">
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger render={<Button variant="primary" />}>New contract</DialogTrigger>
+          <DialogTrigger render={<Button variant="primary" />}>{t`New contract`}</DialogTrigger>
           <DialogContent
             split
-            title="New contract"
-            description="Five steps: customer, plan, billing, signer and a review."
+            title={t`New contract`}
+            description={t`Five steps: customer, plan, billing, signer and a review.`}
           >
             <WizardDialog
               form={form}
               steps={steps}
               preview={(v) => <ContractCard v={v} />}
-              submitLabel="Create contract"
+              submitLabel={t`Create contract`}
               draft={{ key: 'kit-contract-wizard', version: 1, owner: null, schema: Values }}
             />
           </DialogContent>
         </Dialog>
-        {created !== null && <p className="m-0 text-sm">{created} was created.</p>}
+        {created !== null && <p className="m-0 text-sm">{t`${created} was created.`}</p>}
       </div>
     </Section>
   )

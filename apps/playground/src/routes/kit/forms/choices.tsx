@@ -1,4 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { FormField } from 'basalt-ui/controls'
 import { Page, Section } from 'basalt-ui/page'
 import {
@@ -23,6 +25,8 @@ import { Segmented } from 'basalt-ui/ui/segmented'
 import { Select } from 'basalt-ui/ui/select'
 import { Switch } from 'basalt-ui/ui/switch'
 import type { ReactElement, ReactNode } from 'react'
+import { label } from '../../../demo/i18n'
+import { PLAN_NAMES, SAMPLE } from '../../../demo/untranslated'
 import {
   ENVIRONMENTS,
   EVENTS,
@@ -33,25 +37,39 @@ import {
   SIZES,
   STRATEGIES,
   TIME_ZONES,
+  translateOptions,
   useSpecimen,
 } from './-specimen'
 import type { Strategy } from './-specimen'
+
+type Translate = ReturnType<typeof useLingui>['t']
 
 /** Two fields a row from `@regular`, one on a phone. */
 function Pair({ children }: { children: ReactNode }): ReactElement {
   return <div className="grid max-w-5xl gap-6 @regular:grid-cols-2">{children}</div>
 }
 
-const CHANNELS = [
-  { value: 'email', label: 'Email', description: 'To the alert address.', icon: Mail },
-  { value: 'webhook', label: 'Webhook', description: 'A POST to a URL you set.', icon: Link },
-  {
-    value: 'status',
-    label: 'Status page',
-    description: 'Public, on the status site.',
-    icon: Globe,
-  },
-] as const
+const channels = (t: Translate) =>
+  [
+    {
+      value: 'email',
+      label: t(msg`Email`),
+      description: t(msg`To the alert address.`),
+      icon: Mail,
+    },
+    {
+      value: 'webhook',
+      label: t(msg`Webhook`),
+      description: t(msg`A POST to a URL you set.`),
+      icon: Link,
+    },
+    {
+      value: 'status',
+      label: t(msg`Status page`),
+      description: t(msg`Public, on the status site.`),
+      icon: Globe,
+    },
+  ] as const
 
 const BASE_IMAGES = [
   'node:22-alpine',
@@ -63,6 +81,7 @@ const BASE_IMAGES = [
 ]
 
 function OneOfFew(): ReactElement {
+  const { t } = useLingui()
   const environment = useSpecimen<string | null>('production')
   const strategy = useSpecimen<Strategy>('rolling')
   const size = useSpecimen('m')
@@ -70,58 +89,61 @@ function OneOfFew(): ReactElement {
   return (
     <Pair>
       <FormField
-        label="Environment"
-        description="Select: fewer than ten known values."
+        label={t`Environment`}
+        description={t`Select: fewer than ten known values.`}
         field={environment}
       >
         {(bind) => (
           <Select
             {...bind}
-            aria-label="Environment"
-            options={ENVIRONMENTS}
-            placeholder="Choose one"
+            aria-label={t`Environment`}
+            options={translateOptions(t, ENVIRONMENTS)}
+            placeholder={t`Choose one`}
           />
         )}
       </FormField>
       <FormField
-        label="Instance size"
-        description="Segmented: two to five short options."
+        label={t`Instance size`}
+        description={t`Segmented: two to five short options.`}
         field={size}
       >
-        {(bind) => <Segmented {...bind} aria-label="Instance size" options={SIZES} />}
+        {(bind) => <Segmented {...bind} aria-label={t`Instance size`} options={SIZES} />}
       </FormField>
       <FormField
-        label="Rollout"
-        description="RadioGroup: a few options seen at once, each with its hint."
+        label={t`Rollout`}
+        description={t`RadioGroup: a few options seen at once, each with its hint.`}
         field={strategy}
       >
-        {(bind) => <RadioGroup {...bind} aria-label="Rollout" options={STRATEGIES} />}
+        {(bind) => (
+          <RadioGroup {...bind} aria-label={t`Rollout`} options={translateOptions(t, STRATEGIES)} />
+        )}
       </FormField>
       <FormField
-        label="Alert channel"
-        description="Select options with a description and an icon."
+        label={t`Alert channel`}
+        description={t`Select options with a description and an icon.`}
         field={channel}
       >
-        {(bind) => <Select {...bind} aria-label="Alert channel" options={CHANNELS} />}
+        {(bind) => <Select {...bind} aria-label={t`Alert channel`} options={channels(t)} />}
       </FormField>
     </Pair>
   )
 }
 
 function Lookup(): ReactElement {
+  const { t } = useLingui()
   const timeZone = useSpecimen<string | null>('Europe/Berlin')
   const image = useSpecimen('')
   return (
     <Pair>
       <FormField
-        label="Time zone"
-        description="Searchable: typing narrows the list."
+        label={t`Time zone`}
+        description={t`Searchable: typing narrows the list.`}
         field={timeZone}
       >
         {(bind) => (
           <Combobox {...bind} items={TIME_ZONES}>
-            <ComboboxInput aria-label="Time zone" placeholder="Search zones" />
-            <ComboboxContent empty="No zone matches.">
+            <ComboboxInput aria-label={t`Time zone`} placeholder={t`Search zones`} />
+            <ComboboxContent empty={t`No zone matches.`}>
               {(zone: string) => (
                 <ComboboxItem key={zone} value={zone}>
                   {zone}
@@ -132,14 +154,14 @@ function Lookup(): ReactElement {
         )}
       </FormField>
       <FormField
-        label="Base image"
-        description="Suggestions as you type; a typed image that is not listed is kept."
+        label={t`Base image`}
+        description={t`Suggestions as you type; a typed image that is not listed is kept.`}
         field={image}
       >
         {(bind) => (
           <Autocomplete {...bind} items={BASE_IMAGES}>
-            <AutocompleteInput aria-label="Base image" placeholder="node:22-alpine" />
-            <AutocompleteContent empty="No suggestion; the typed image is kept.">
+            <AutocompleteInput aria-label={t`Base image`} placeholder={SAMPLE.image} />
+            <AutocompleteContent empty={t`No suggestion; the typed image is kept.`}>
               {(base: string) => (
                 <AutocompleteItem key={base} value={base}>
                   {base}
@@ -154,20 +176,27 @@ function Lookup(): ReactElement {
 }
 
 function PickSeveral(): ReactElement {
+  const { t } = useLingui()
   const events = useSpecimen<string[]>(['deploy-failed', 'incident'])
   const labels = useSpecimen<string[]>(['customer-facing'])
   return (
     <Pair>
       <FormField
-        label="Notify me when"
-        description="CheckboxGroup: independent choices."
+        label={t`Notify me when`}
+        description={t`CheckboxGroup: independent choices.`}
         field={events}
       >
-        {(bind) => <CheckboxGroup {...bind} aria-label="Notify me when" options={EVENTS} />}
+        {(bind) => (
+          <CheckboxGroup
+            {...bind}
+            aria-label={t`Notify me when`}
+            options={translateOptions(t, EVENTS)}
+          />
+        )}
       </FormField>
       <FormField
-        label="Labels"
-        description="Pick one, or type a new one to create it."
+        label={t`Labels`}
+        description={t`Pick one, or type a new one to create it.`}
         field={labels}
       >
         {(bind) => (
@@ -177,8 +206,8 @@ function PickSeveral(): ReactElement {
             items={LABELS}
             onCreate={(text) => text.trim().toLowerCase()}
           >
-            <ComboboxChips aria-label="Labels" placeholder="Add a label" />
-            <ComboboxContent empty="No label matches.">
+            <ComboboxChips aria-label={t`Labels`} placeholder={t`Add a label`} />
+            <ComboboxContent empty={t`No label matches.`}>
               {(label: string) => (
                 <ComboboxItem key={label} value={label}>
                   {label}
@@ -192,10 +221,25 @@ function PickSeveral(): ReactElement {
   )
 }
 
-const PLANS = [
-  { value: 'free', label: 'Free', description: 'Up to three users', trailing: '€0 / month' },
-  { value: 'pro', label: 'Pro', description: 'Team seats and audit log', trailing: '€12 / seat' },
-  { value: 'scale', label: 'Scale', description: 'SSO and a support SLA', trailing: '€40 / seat' },
+const plans = (t: Translate) => [
+  {
+    value: 'free',
+    label: PLAN_NAMES.free,
+    description: t(msg`Up to three users`),
+    trailing: t(msg`€0 / month`),
+  },
+  {
+    value: 'pro',
+    label: PLAN_NAMES.pro,
+    description: t(msg`Team seats and audit log`),
+    trailing: t(msg`€12 / seat`),
+  },
+  {
+    value: 'scale',
+    label: PLAN_NAMES.scale,
+    description: t(msg`SSO and a support SLA`),
+    trailing: t(msg`€40 / seat`),
+  },
 ]
 
 /** A density in miniature: ruled rows, further apart as the density loosens. */
@@ -210,44 +254,45 @@ function Rows({ gap }: { gap: string }): ReactElement {
   )
 }
 
-const DENSITIES = [
-  { value: 'compact', label: 'Compact', preview: <Rows gap="gap-0.5" /> },
-  { value: 'normal', label: 'Normal', preview: <Rows gap="gap-1.5" /> },
-  { value: 'comfortable', label: 'Comfortable', preview: <Rows gap="gap-2.5" /> },
+const densities = (t: Translate) => [
+  { value: 'compact', label: t(msg`Compact`), preview: <Rows gap="gap-0.5" /> },
+  { value: 'normal', label: t(msg`Normal`), preview: <Rows gap="gap-1.5" /> },
+  { value: 'comfortable', label: t(msg`Comfortable`), preview: <Rows gap="gap-2.5" /> },
 ]
 
 function Cards(): ReactElement {
+  const { t } = useLingui()
   const plan = useSpecimen('pro')
   const density = useSpecimen('normal')
   const notify = useSpecimen<string[]>(['email'])
-  const unpicked = useSpecimen('', 'Choose a plan to continue.')
+  const unpicked = useSpecimen('', t`Choose a plan to continue.`)
   return (
     <Pair>
-      <FormField label="Plan" description="A line and a price under each name." field={plan}>
-        {(bind) => <RadioGroup {...bind} variant="card" aria-label="Plan" options={PLANS} />}
+      <FormField label={t`Plan`} description={t`A line and a price under each name.`} field={plan}>
+        {(bind) => <RadioGroup {...bind} variant="card" aria-label={t`Plan`} options={plans(t)} />}
       </FormField>
       <FormField
-        label="Row density"
-        description="A preview over the title, wrapping with the width."
+        label={t`Row density`}
+        description={t`A preview over the title, wrapping with the width.`}
         field={density}
       >
         {(bind) => (
-          <RadioGroup {...bind} variant="tile" aria-label="Row density" options={DENSITIES} />
+          <RadioGroup {...bind} variant="tile" aria-label={t`Row density`} options={densities(t)} />
         )}
       </FormField>
-      <FormField label="Notify by" description="Several at once." field={notify}>
+      <FormField label={t`Notify by`} description={t`Several at once.`} field={notify}>
         {(bind) => (
           <CheckboxGroup
             {...bind}
             variant="card"
-            aria-label="Notify by"
+            aria-label={t`Notify by`}
             options={[
-              { value: 'email', label: 'Email', description: 'A daily digest' },
-              { value: 'push', label: 'Push', description: 'On your phone' },
+              { value: 'email', label: t`Email`, description: t`A daily digest` },
+              { value: 'push', label: t`Push`, description: t`On your phone` },
               {
                 value: 'sms',
-                label: 'SMS',
-                description: 'Not available on your plan',
+                label: t`SMS`,
+                description: t`Not available on your plan`,
                 disabled: true,
               },
             ]}
@@ -255,16 +300,16 @@ function Cards(): ReactElement {
         )}
       </FormField>
       <FormField
-        label="Plan, invalid"
-        description="The error sits under the group."
+        label={t`Plan, invalid`}
+        description={t`The error sits under the group.`}
         field={unpicked}
       >
         {(bind) => (
           <RadioGroup
             {...bind}
             variant="card"
-            aria-label="Plan, invalid"
-            options={PLANS.slice(0, 2)}
+            aria-label={t`Plan, invalid`}
+            options={plans(t).slice(0, 2)}
           />
         )}
       </FormField>
@@ -272,18 +317,25 @@ function Cards(): ReactElement {
   )
 }
 
-const ROLES = ['Owner', 'Admin', 'Member', 'Guest'].map((label) => ({
-  id: label.toLowerCase(),
-  label,
-}))
-const AREAS = [
-  { id: 'billing', label: 'Billing', description: 'Invoices, plans and payment methods' },
-  { id: 'members', label: 'Members', description: 'Invite, remove and change roles' },
-  { id: 'deploys', label: 'Deploys', description: 'Start and roll back a release' },
-  { id: 'audit', label: 'Audit log' },
+const roles = (t: Translate) => [
+  { id: 'owner', label: t(msg`Owner`) },
+  { id: 'admin', label: t(msg`Admin`) },
+  { id: 'member', label: t(msg`Member`) },
+  { id: 'guest', label: t(msg`Guest`) },
+]
+const areas = (t: Translate) => [
+  {
+    id: 'billing',
+    label: t(msg`Billing`),
+    description: t(msg`Invoices, plans and payment methods`),
+  },
+  { id: 'members', label: t(msg`Members`), description: t(msg`Invite, remove and change roles`) },
+  { id: 'deploys', label: t(msg`Deploys`), description: t(msg`Start and roll back a release`) },
+  { id: 'audit', label: t(msg`Audit log`) },
 ]
 
 function Matrix(): ReactElement {
+  const { t } = useLingui()
   const grants = useSpecimen<MatrixValue>({
     billing: ['owner'],
     members: ['owner', 'admin'],
@@ -293,17 +345,17 @@ function Matrix(): ReactElement {
   return (
     <div className="max-w-5xl">
       <FormField
-        label="Permissions"
-        description="Owners always keep every right; Guests cannot reach the audit log."
+        label={t`Permissions`}
+        description={t`Owners always keep every right; Guests cannot reach the audit log.`}
         field={grants}
       >
         {(bind) => (
           <CheckboxMatrix
             {...bind}
-            aria-label="Permissions"
-            rows={AREAS}
-            columns={ROLES}
-            rowsLabel="Area"
+            aria-label={t`Permissions`}
+            rows={areas(t)}
+            columns={roles(t)}
+            rowsLabel={t`Area`}
             rowToggles
             columnToggles
             cellState={(row, column) =>
@@ -320,40 +372,41 @@ function Matrix(): ReactElement {
   )
 }
 
-const STAGE_COLORS = [
-  { value: 'neutral', label: 'Grey' },
-  { value: 'brand', label: 'Blue' },
-  { value: 'good', label: 'Green' },
-  { value: 'warn', label: 'Amber' },
-  { value: 'bad', label: 'Red' },
-  { value: 'info', label: 'Sky' },
-  { value: 'chart-1', label: 'Series 1' },
-  { value: 'chart-2', label: 'Series 2' },
-] as const
+const stageColors = (t: Translate): { value: SwatchToken; label: string }[] => [
+  { value: 'neutral', label: t(msg`Grey`) },
+  { value: 'brand', label: t(msg`Blue`) },
+  { value: 'good', label: t(msg`Green`) },
+  { value: 'warn', label: t(msg`Amber`) },
+  { value: 'bad', label: t(msg`Red`) },
+  { value: 'info', label: t(msg`Sky`) },
+  { value: 'chart-1', label: t(msg`Series 1`) },
+  { value: 'chart-2', label: t(msg`Series 2`) },
+]
 
 function Color(): ReactElement {
+  const { t } = useLingui()
   const stage = useSpecimen<SwatchToken | undefined>('good')
   const label = useSpecimen<SwatchToken | undefined>('brand')
   return (
     <Pair>
       <FormField
-        label="Stage color"
-        description="Named palette tokens, never a free color."
+        label={t`Stage color`}
+        description={t`Named palette tokens, never a free color.`}
         field={stage}
       >
-        {(bind) => <SwatchPicker {...bind} aria-label="Stage color" options={STAGE_COLORS} />}
+        {(bind) => <SwatchPicker {...bind} aria-label={t`Stage color`} options={stageColors(t)} />}
       </FormField>
       <FormField
-        label="Label color"
-        description="In a menu, for a field with little room."
+        label={t`Label color`}
+        description={t`In a menu, for a field with little room.`}
         field={label}
       >
         {(bind) => (
           <SwatchPicker
             {...bind}
-            aria-label="Label color"
+            aria-label={t`Label color`}
             display="menu"
-            options={STAGE_COLORS}
+            options={stageColors(t)}
             className="w-fit"
           />
         )}
@@ -363,12 +416,13 @@ function Color(): ReactElement {
 }
 
 function InstantApply(): ReactElement {
+  const { t } = useLingui()
   const compact = useSpecimen(true)
   return (
     <Pair>
       <FormField
-        label="Compact rows"
-        description="Applies as it flips; nothing to save."
+        label={t`Compact rows`}
+        description={t`Applies as it flips; nothing to save.`}
         field={compact}
       >
         {(bind) => <Switch {...bind} />}
@@ -383,41 +437,45 @@ function InstantApply(): ReactElement {
  * /kit/forms/whole binds the same controls to TanStack Form.
  */
 function ChoicesRoute(): ReactElement {
+  const { t } = useLingui()
   return (
     <Page area="kit-forms-choices">
       <Section
-        title="One of a few"
-        summary="Select, Segmented and RadioGroup; a Select option can carry a description and an icon."
+        title={t`One of a few`}
+        summary={t`Select, Segmented and RadioGroup; a Select option can carry a description and an icon.`}
       >
         <OneOfFew />
       </Section>
       <Section
-        title="Search"
-        summary="Combobox for a long list, Autocomplete for free text with suggestions."
+        title={t`Search`}
+        summary={t`Combobox for a long list, Autocomplete for free text with suggestions.`}
       >
         <Lookup />
       </Section>
       <Section
-        title="Several"
-        summary="CheckboxGroup for independent choices; a multi Combobox with chips, creatable."
+        title={t`Several`}
+        summary={t`CheckboxGroup for independent choices; a multi Combobox with chips, creatable.`}
       >
         <PickSeveral />
       </Section>
-      <Section title="Choice cards" summary="Selected by its border, never by fill alone.">
+      <Section title={t`Choice cards`} summary={t`Selected by its border, never by fill alone.`}>
         <Cards />
       </Section>
       <Section
-        title="Permission matrix"
-        summary="Tab visits every cell; the arrow keys move between them."
+        title={t`Permission matrix`}
+        summary={t`Tab visits every cell; the arrow keys move between them.`}
       >
         <Matrix />
       </Section>
-      <Section title="Color" summary="One color of the palette, as swatches in place or in a menu.">
+      <Section
+        title={t`Color`}
+        summary={t`One color of the palette, as swatches in place or in a menu.`}
+      >
         <Color />
       </Section>
       <Section
-        title="Instant apply"
-        summary="A Switch takes effect when it flips, so it has no save."
+        title={t`Instant apply`}
+        summary={t`A Switch takes effect when it flips, so it has no save.`}
       >
         <InstantApply />
       </Section>
@@ -426,6 +484,6 @@ function ChoicesRoute(): ReactElement {
 }
 
 export const Route = createFileRoute('/kit/forms/choices')({
-  staticData: { title: 'Choices' },
+  staticData: { title: label(msg`Choices`) },
   component: ChoicesRoute,
 })

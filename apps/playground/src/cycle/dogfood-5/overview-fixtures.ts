@@ -6,23 +6,28 @@
  * Paused, Not started, Shipped this week) and the trend counts `WORK_TREND_KEYS`
  * (`apps/console/src/lib/flow.ts`). The Issues are cycle 1's, moved onto the new words. Pure data.
  */
+import type { MessageDescriptor } from '@lingui/core'
+import { msg } from '@lingui/core/macro'
+import { useLingui } from '@lingui/react/macro'
 import { FLOW_ISSUES, FLOW_NOW } from './flow-fixtures'
 import type { FlowIssue } from './flow-fixtures'
 
 export { FLOW_NOW, ORIGIN_LABELS, ORIGINS } from './flow-fixtures'
+
+type Translate = ReturnType<typeof useLingui>['t']
 
 /** `STATE_KEYS`: the five words, then what closed lately. */
 export const WORK_STATES = ['running', 'paused', 'ready', 'held', 'checking', 'closed'] as const
 export type WorkState = (typeof WORK_STATES)[number]
 
 /** `LIST_LABEL`. */
-export const WORK_LABELS: Record<WorkState, string> = {
-  running: 'Running',
-  paused: 'Paused',
-  ready: 'Ready',
-  held: 'Held',
-  checking: 'Checking',
-  closed: 'Closed recently',
+export const WORK_LABELS: Record<WorkState, MessageDescriptor> = {
+  running: msg`Running`,
+  paused: msg`Paused`,
+  ready: msg`Ready`,
+  held: msg`Held`,
+  checking: msg`Checking`,
+  closed: msg`Closed recently`,
 }
 
 export type OverviewIssue = Omit<FlowIssue, 'state'> & { state: WorkState }
@@ -66,93 +71,100 @@ export type OverviewStat = {
   state: WorkState | undefined
 }
 
-const X_LABELS = ['Nov 2', 'Nov 5', 'Now'] as const
-
-export const OVERVIEW_STATS: readonly OverviewStat[] = [
-  {
-    key: 'running',
-    title: 'Running',
-    subtitle: 'Issues, vs 7 days ago',
-    value: 3,
-    delta: { value: 1, higherIsBetter: true },
-    sub: 'in 3 projects, 1 more checking',
-    series: [2, 3, 3, 4, 5, 4, 4, 3],
-    axisLabels: X_LABELS,
-    footer: [
-      { label: 'Oldest', value: '4 h' },
-      { label: 'Queue', value: 'Open' },
-    ],
-    state: 'running',
-  },
-  {
-    key: 'paused',
-    title: 'Paused',
-    subtitle: 'Issues, vs 7 days ago',
-    value: 1,
-    delta: { value: -3, higherIsBetter: false },
-    sub: 'on you 1',
-    series: [4, 5, 5, 4, 3, 2, 2, 1],
-    axisLabels: X_LABELS,
-    footer: [
-      { label: 'Oldest', value: '3 h' },
-      { label: 'Projects', value: '1' },
-    ],
-    state: 'paused',
-  },
-  {
-    key: 'notStarted',
-    title: 'Not started',
-    subtitle: 'Issues, vs 7 days ago',
-    value: 4,
-    delta: { value: 0, higherIsBetter: false },
-    sub: '1 ready, 3 held',
-    series: [4, 6, 5, 7, 6, 5, 5, 4],
-    axisLabels: X_LABELS,
-    footer: [
-      { label: 'Oldest', value: '30 min' },
-      { label: 'Projects', value: '3' },
-    ],
-    state: undefined,
-  },
-  {
-    key: 'shipped',
-    title: 'Shipped this week',
-    subtitle: 'vs prior week, all projects',
-    value: 12,
-    delta: { value: 4, higherIsBetter: true },
-    sub: '8 in the 7 days before',
-    bars: [1, 1, 0, 2, 1, 3, 4],
-    axisLabels: X_LABELS,
-    footer: [
-      { label: 'Best day', value: '4' },
-      { label: 'Last day', value: '4' },
-    ],
-    state: 'closed',
-  },
-]
+export const overviewStatsOf = (t: Translate): readonly OverviewStat[] => {
+  const axisLabels = ['Nov 2', 'Nov 5', t(msg`Now`)] as const
+  return [
+    {
+      key: 'running',
+      title: t(msg`Running`),
+      subtitle: t(msg`Issues, vs 7 days ago`),
+      value: 3,
+      delta: { value: 1, higherIsBetter: true },
+      sub: t(msg`in 3 projects, 1 more checking`),
+      series: [2, 3, 3, 4, 5, 4, 4, 3],
+      axisLabels,
+      footer: [
+        { label: t(msg`Oldest`), value: '4 h' },
+        { label: t(msg`Queue`), value: t(msg`Open`) },
+      ],
+      state: 'running',
+    },
+    {
+      key: 'paused',
+      title: t(msg`Paused`),
+      subtitle: t(msg`Issues, vs 7 days ago`),
+      value: 1,
+      delta: { value: -3, higherIsBetter: false },
+      sub: t(msg`on you 1`),
+      series: [4, 5, 5, 4, 3, 2, 2, 1],
+      axisLabels,
+      footer: [
+        { label: t(msg`Oldest`), value: '3 h' },
+        { label: t(msg`Projects`), value: '1' },
+      ],
+      state: 'paused',
+    },
+    {
+      key: 'notStarted',
+      title: t(msg`Not started`),
+      subtitle: t(msg`Issues, vs 7 days ago`),
+      value: 4,
+      delta: { value: 0, higherIsBetter: false },
+      sub: t(msg`1 ready, 3 held`),
+      series: [4, 6, 5, 7, 6, 5, 5, 4],
+      axisLabels,
+      footer: [
+        { label: t(msg`Oldest`), value: '30 min' },
+        { label: t(msg`Projects`), value: '3' },
+      ],
+      state: undefined,
+    },
+    {
+      key: 'shipped',
+      title: t(msg`Shipped this week`),
+      subtitle: t(msg`vs prior week, all projects`),
+      value: 12,
+      delta: { value: 4, higherIsBetter: true },
+      sub: t(msg`8 in the 7 days before`),
+      bars: [1, 1, 0, 2, 1, 3, 4],
+      axisLabels,
+      footer: [
+        { label: t(msg`Best day`), value: '4' },
+        { label: t(msg`Last day`), value: '4' },
+      ],
+      state: 'closed',
+    },
+  ]
+}
 
 /** `docs/language.md`'s definitions, which the console's `InfoHint` shows for each word. */
-export const DEFINITIONS: Record<OverviewStat['key'] | 'checking', string> = {
-  running:
-    'A lead works on it now: the Issue is in the working state and holds a seat. The count is of Issues, not sessions.',
-  paused:
-    'A lead began it and it waits on a named wait, no session running: on you, on a timer, on another Issue, or stalled.',
-  notStarted: 'The Issues no lead has begun: Ready and Held. The trend shows them as one line.',
-  checking:
-    'Shipped and deployed: the watch is on, the factory runs Verify and the probes, and the Issue closes when they pass.',
-  shipped:
-    'How many Issues closed done in the last 7 days across all projects, against the 7 days before.',
-}
+export const definitionsOf = (t: Translate): Record<OverviewStat['key'] | 'checking', string> => ({
+  running: t(
+    msg`A lead works on it now: the Issue is in the working state and holds a seat. The count is of Issues, not sessions.`,
+  ),
+  paused: t(
+    msg`A lead began it and it waits on a named wait, no session running: on you, on a timer, on another Issue, or stalled.`,
+  ),
+  notStarted: t(
+    msg`The Issues no lead has begun: Ready and Held. The trend shows them as one line.`,
+  ),
+  checking: t(
+    msg`Shipped and deployed: the watch is on, the factory runs Verify and the probes, and the Issue closes when they pass.`,
+  ),
+  shipped: t(
+    msg`How many Issues closed done in the last 7 days across all projects, against the 7 days before.`,
+  ),
+})
 
 /** `WORK_TREND_KEYS` and the chart's `COUNT_LABEL`. */
 export const TREND_COUNTS = ['running', 'paused', 'notStarted', 'checking'] as const
 export type TrendCount = (typeof TREND_COUNTS)[number]
 
-export const COUNT_LABELS: Record<TrendCount, string> = {
-  running: 'Running',
-  paused: 'Paused',
-  notStarted: 'Not started',
-  checking: 'Checking',
+export const COUNT_LABELS: Record<TrendCount, MessageDescriptor> = {
+  running: msg`Running`,
+  paused: msg`Paused`,
+  notStarted: msg`Not started`,
+  checking: msg`Checking`,
 }
 
 /** `TREND_RANGES`: 24 hours and 7 days by the hour, 30 days by the day. */
