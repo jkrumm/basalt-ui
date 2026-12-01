@@ -95,7 +95,8 @@ export type PlannedColumn = {
   /**
    * The answering column of `phone: 'cards'` (the list row), drawn at its right edge: the column that
    * names the card's `value` slot, else the first that draws a meter, a delta or a status and named
-   * no other slot, else the column placed in `value`.
+   * no other slot, else the first priority 1 or 2 column placed in `value`, else the first mark,
+   * else the column placed in `value`.
    */
   phoneValue: boolean
   /**
@@ -361,11 +362,13 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
   const named = inputs.findIndex(
     (c, index) => c.cardFirst === true && drawn(index) && places[index] === 'value',
   )
-  // A mark answers only when no column named another slot for it: `card: 'meta'` keeps a meter a line.
-  const marks = inputs.findIndex(
-    (c, index) => drawn(index) && marked(c) && !(c.cardFirst === true && places[index] !== 'value'),
-  )
-  const answer = named !== -1 ? named : marks !== -1 ? marks : firstValue
+  const marks = inputs.flatMap((c, index) => (drawn(index) && marked(c) ? [index] : []))
+  // A mark that named another slot (`card: 'meta'` keeps a meter a line) yields the answer to a value
+  // column that can carry it; a priority 3 column cannot, so there the mark still answers.
+  const free = marks.find((i) => inputs[i]!.cardFirst !== true || places[i] === 'value')
+  const standIn = inputs.findIndex((c, i) => drawn(i) && places[i] === 'value' && c.priority !== 3)
+  const answer =
+    named !== -1 ? named : (free ?? (standIn !== -1 ? standIn : (marks[0] ?? firstValue)))
   // The two lines under the title: the columns that named their slot first, then declaration order.
   const candidates = inputs.flatMap((_c, index) =>
     drawn(index) && index !== answer ? [index] : [],
