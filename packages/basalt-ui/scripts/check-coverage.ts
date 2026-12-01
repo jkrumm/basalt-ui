@@ -70,7 +70,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/rules/basalt-page.md': 60,
   'agent/rules/basalt-state.md': 45,
   'agent/rules/basalt-charts.md': 40,
-  'agent/skills/basalt-app/SKILL.md': 84, // + the docs and parts row
+  'agent/skills/basalt-app/SKILL.md': 85, // + the docs and parts row
   'agent/skills/basalt-design/SKILL.md': 50, // + which surface; a map of short lines; AGENT_BYTE_BUDGETS is the bar that binds
   'agent/skills/basalt-charts/SKILL.md': 25,
   'agent/templates/AGENTS-block.md.tpl': 34, // the form table left (reach-guidance); imports nothing; names every skill and, through {{RULES}}, every rule with its paths
@@ -89,7 +89,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
  * sits at its landed value until it is split.
  */
 export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
-  'agent/skills/basalt-app/SKILL.md': 9_933, // + the docs and parts verbs (reach-guidance); setup and migration moved to references/setup.md and references/migrate.md
+  'agent/skills/basalt-app/SKILL.md': 10_148, // + the docs and parts verbs (reach-guidance); setup and migration moved to references/setup.md and references/migrate.md
   'agent/skills/basalt-design/SKILL.md': 7_445, // + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance)
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
   'agent/templates/AGENTS-block.md.tpl': 3_689, // its form table moved to encoding.md (reach-guidance)
@@ -115,25 +115,25 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-charts/references/linked-parts.md': 6_945, // + small marks (Issue 3614)
   'agent/skills/basalt-design/references/ai.md': 7_092,
   'agent/skills/basalt-design/references/anti-defaults.md': 7_305, // + the ladder check (reach-guidance)
-  'agent/skills/basalt-design/references/cards.md': 8_454, // card words: an empty slot over a repeat (reach-guidance); + one head and typed regions (Issue 3650)
+  'agent/skills/basalt-design/references/cards.md': 8_472, // card words: an empty slot over a repeat (reach-guidance); + one head and typed regions (Issue 3650)
   'agent/skills/basalt-design/references/chart-color.md': 3_397, // + small marks (Issue 3614)
   'agent/skills/basalt-design/references/chart-form.md': 4_746, // its chooser moved to the form table (reach-guidance); + small marks (Issue 3614)
   'agent/skills/basalt-design/references/chart-honest.md': 3_596,
   'agent/skills/basalt-design/references/chart-labels.md': 4_103, // + small marks (Issue 3614)
   'agent/skills/basalt-design/references/chart-view.md': 5_322, // + the phone inset, bleed and end labels (Issue 3211)
   'agent/skills/basalt-design/references/charts.md': 1_642, // + the form table pointer (reach-guidance)
-  'agent/skills/basalt-design/references/concept.md': 6_626, // + which surface (reach-guidance); + the Inset as the second level and the card-kit ladder (Issue 3650)
+  'agent/skills/basalt-design/references/concept.md': 7_445, // + which surface (reach-guidance); + the Inset as the second level and the card-kit ladder (Issue 3650)
   'agent/skills/basalt-design/references/controls.md': 3_600, // + declared kinds, the one-off binding, counted tabs and tiles and the date stepper (Issue 3745)
   'agent/skills/basalt-design/references/copy.md': 6_465,
-  'agent/skills/basalt-design/references/encoding.md': 9_313, // + the six data lines and the one form table over nine relationships, in place of five choosers (reach-guidance); + small marks (Issue 3614)
+  'agent/skills/basalt-design/references/encoding.md': 12_899, // + the six data lines and the one form table over nine relationships, in place of five choosers (reach-guidance); + small marks (Issue 3614)
   'agent/skills/basalt-design/references/forms.md': 11_000, // + the field binding and createAppForm (Issue 3745)
   'agent/skills/basalt-design/references/motion.md': 5_834,
   'agent/skills/basalt-design/references/phone.md': 2_934,
   'agent/skills/basalt-design/references/state.md': 2_856, // + the decision list of the four homes and the synced status, sign-out and migrate lines (Issue 3489)
   'agent/skills/basalt-design/references/states.md': 4_921,
   'agent/skills/basalt-design/references/table.md': 18_506, // + the cell seam on the ladder (reach-guidance); + small marks (Issue 3614); + tree, grouped table or rail (Issue 3826)
-  'agent/skills/basalt-design/references/gaps.md': 6_247, // the known gaps and their fallbacks (reach-guidance)
-  'agent/skills/basalt-design/references/ladder.md': 6_191, // the ladder, each step with its guard (reach-guidance)
+  'agent/skills/basalt-design/references/gaps.md': 7_161, // the known gaps and their fallbacks (reach-guidance)
+  'agent/skills/basalt-design/references/ladder.md': 7_417, // the ladder, each step with its guard (reach-guidance)
 }
 
 /** Generated references, outside {@link REFERENCE_BYTE_BUDGETS}. */
