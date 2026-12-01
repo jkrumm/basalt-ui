@@ -307,7 +307,7 @@ function layerVars(
   const lintFirst = 'run `basalt-ui lint --changed` before reporting done'
   const hook =
     manifest.hook === false
-      ? `Off (\`hook: false\` in \`.basalt/manifest.json\`): ${lintFirst}; the repo gate runs lint.`
+      ? `Off (\`hook: false\` in \`.basalt/manifest.json\`): ${lintFirst}; \`bun run check\` runs lint.`
       : [
           hooked.length === 0
             ? ''
@@ -322,7 +322,7 @@ function layerVars(
           unhooked.length === 0
             ? ''
             : `${names(unhooked)} ${unhooked.length === 1 ? 'runs' : 'run'} no edit hook here: ${lintFirst}.`,
-          'The repo gate runs lint either way.',
+          '`bun run check` runs lint either way.',
         ]
           .filter((s) => s !== '')
           .join(' ')
