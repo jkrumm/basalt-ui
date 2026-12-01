@@ -8,6 +8,7 @@
 import { headerDay, readoutClock } from '../chart-dates'
 import { dateTickFormat, utcAxisDate } from '../date-tick-format'
 import { crosshair } from '@tanstack/charts/crosshair'
+import { yPinOn } from './right-pin'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { dot } from '@tanstack/charts/dot'
 import { rect } from '@tanstack/charts/rect'
@@ -66,7 +67,7 @@ import {
   xRuleBoxes,
 } from '../label-obstacles'
 import type { PlotPx } from '../label-obstacles'
-import { boxesMeet, dotBox, placeRefLabel, refLabelDy } from '../ref-label'
+import { boxesMeet, dotBox, placeRefLabel, refLabelDy, yRangeWithin } from '../ref-label'
 import type { DotMark, LabelBox, RefLabelPoint } from '../ref-label'
 import type { PlotAccess, PlotSizes } from './plot-context'
 import { resolveContainerClass } from '../../tokens/size-classes'
@@ -260,6 +261,60 @@ const yInsideOf = (
   input.y?.side !== 'right' &&
   input.bare !== true &&
   input.yGutter === undefined
+
+/** The boxes of the y labels standing inside a plot `height` px tall, in plot px. */
+function insideTickBoxes<T, X extends ChartX>(
+  input: CartesianInput<T, X>,
+  axes: Axes<T>,
+  cls: ContainerClass,
+  height: number,
+): PxBox[] {
+  const warp = warpFor(axes.left.log)
+  const [lo, hi] = [
+    Math.min(...warp.domain(axes.left.domain)),
+    Math.max(...warp.domain(axes.left.domain)),
+  ]
+  if (input.yAxis === false || height <= 0 || hi === lo) return []
+  const edges = zoneEdgesOn(input, axes, 'left')
+  return yTickValues({ cfg: input.y, axis: axes.left, cls, edges }).map((value) => {
+    const position = ((hi - warp.to(value)) / (hi - lo)) * height
+    return {
+      left: INSIDE_DX,
+      top: position + insideShift(position) - TICK_FONT / 2,
+      width: captionWidth(axes.left.format(value), TICK_FONT),
+      height: TICK_FONT,
+    }
+  })
+}
+
+/**
+ * Whether a line or a dot runs under one of the y labels standing inside the plot. The label's halo
+ * would cover the data (and a stub of line left of `0.20` reads as a minus), so such a chart keeps
+ * its axis column instead.
+ */
+function insideLabelsStruck<T, X extends ChartX>(opts: {
+  input: CartesianInput<T, X>
+  axes: Axes<T>
+  cls: ContainerClass
+  /** One polyline per visible series, as (x share of the plot, warped value). */
+  lines: readonly (readonly RefLabelPoint[])[]
+  width: number
+  height: number
+}): boolean {
+  const { input, axes, cls, lines, width, height } = opts
+  const domain = warpFor(axes.left.log).domain(axes.left.domain)
+  const [lo, hi] = [Math.min(...domain), Math.max(...domain)]
+  if (width <= 0) return false
+  return insideTickBoxes(input, axes, cls, height).some((box) => {
+    const [top, bottom] = [box.top, box.top + box.height].map(
+      (px) => hi - (px / height) * (hi - lo),
+    ) as [number, number]
+    return lines.some((points) => {
+      const range = yRangeWithin(points, 0, (box.left + box.width) / width)
+      return range !== null && range[1] >= bottom && range[0] <= top
+    })
+  })
+}
 
 /** The width the y axis takes from a frame of this class: none while its labels sit inside the plot. */
 const yRoomPx = (inside: boolean): number => (inside ? 0 : Y_GUTTER)
@@ -609,7 +664,6 @@ export function yGuide<T>(opts: {
   if (cls === 'micro') return { ...gridLine, axis: false }
   const [lo, hi] = [Math.min(...axis.domain), Math.max(...axis.domain)]
   const strong = (opts.strong ?? []).filter((v) => v > lo && v < hi)
-  const tickFormat = wholeStepFormat(axis, cfg, ticks, locale)
   // A listed or log axis keeps every tick it was given: the strong values join it, never thinning it.
   const written =
     strong.length === 0
@@ -619,6 +673,8 @@ export function yGuide<T>(opts: {
         : cfg?.scale === 'log' && 'count' in ticks
           ? { values: withStrong(logYTicks(domLo, domHi, ticks.count), strong) }
           : withEdgeTicks(axis, ticks, strong)
+  // Read on the values written, the strong ones included: a `38.50` among whole ticks keeps their decimals.
+  const tickFormat = wholeStepFormat(axis, cfg, written, locale)
   // Labels sit in a gutter OUTSIDE the plot, against its edge: a line never runs through one. A narrow chart
   // takes no gutter: each label stands inside the plot on its grid line (the top one under its line, where the
   // plot ends), the way the y title does, so the plot takes the whole frame.
@@ -1746,14 +1802,15 @@ function buildScales<T, X extends ChartX>(opts: {
             axis: left,
             cls,
             // A chart with one y axis may stand it on the right; beside a `y2` the left stays left.
-            side: right === null && input.y?.side === 'right' ? 'right' : 'left',
+            side: rightAlone(input, axes) ? 'right' : 'left',
             grid: input.y?.grid ?? true,
             locale: input.locale,
             edges: edgesOn('left'),
             strong: strongOn('left'),
             // The hover pins the y value only without a right axis (see `crosshairGuide`).
             readout: right === null,
-            corner,
+            // The x chip hangs over the plot's lower left, where a right axis has no tick to give way.
+            ...(input.y?.side !== 'right' && { corner }),
             inside: yInsideOf(input, cls, right !== null),
           })),
     },
@@ -1783,6 +1840,10 @@ function buildScales<T, X extends ChartX>(opts: {
       input.y2?.title && { y2title: yTitleScale(input.y2.title, 'right') }),
   }
 }
+
+/** A chart's lone y axis standing on the right. Beside a `y2` the left axis stays left. */
+const rightAlone = <T, X extends ChartX>(input: CartesianInput<T, X>, axes: Axes<T>): boolean =>
+  axes.right === null && input.y?.side === 'right'
 
 /** The x tick text: the consumer's tick format, else its readout format, else the default (`undefined`). */
 function tickFormatOf<T, X extends ChartX>(
@@ -2595,6 +2656,21 @@ export function compileCartesian<T, X extends ChartX>(
         },
         access,
       )
+      // A narrow chart stands its y labels inside the plot unless its data runs under one of them.
+      const mayStandInside = yInsideOf(input, cls, axes.right !== null)
+      if (mayStandInside) access.read()
+      const laid =
+        mayStandInside &&
+        insideLabelsStruck({
+          input,
+          axes,
+          cls,
+          lines: linesOn(undefined),
+          width: access.size()?.width ?? width,
+          height: access.size()?.height ?? Math.max(height - X_AXIS_PX, 1),
+        })
+          ? { ...input, yInside: false }
+          : input
       const under = underlayMarks(input, model, axes)
       // Reading the plot size recompiles once on the measured area; the frame stands in before it.
       // Only a chart with a caption pays for it, and the one context serves every caption: the
@@ -2671,7 +2747,7 @@ export function compileCartesian<T, X extends ChartX>(
           xBlocked: marksBlock,
           lineHits,
           get claimed() {
-            return [...claimedLabelBoxes(plot), ...pageClaims()]
+            return [...claimedLabelBoxes(plot), ...pageClaims(), ...insideTickClaims()]
           },
           xCaptions: xRefLabelBoxes(xSpots, { plotWidth, fontSize: BASALT.text.micro }),
           placed: { left: [], right: [] },
@@ -2679,6 +2755,15 @@ export function compileCartesian<T, X extends ChartX>(
           model,
         }
         return captions
+      }
+      // The y labels a narrow chart stands inside the plot: a caption keeps off them as off any label.
+      const insideTickClaims = (): LabelBox[] => {
+        if (!yInsideOf(laid, cls, axes.right !== null)) return []
+        const frame = { width: captions?.plotWidth ?? 0, height: captions?.plotHeight ?? 0 }
+        const domain = warpFor(axes.left.log).domain(axes.left.domain)
+        return insideTickBoxes(input, axes, cls, frame.height).map((b) =>
+          valueBox(b, domain, frame),
+        )
       }
       const pageClaims = (): LabelBox[] => {
         const frame = { width: captions?.plotWidth ?? 0, height: captions?.plotHeight ?? 0 }
@@ -2983,14 +3068,14 @@ export function compileCartesian<T, X extends ChartX>(
             cls,
             locale: input.locale,
             width,
-            yRoom: yRoomPx(yInsideOf(input, cls, axes.right !== null)),
+            yRoom: yRoomPx(yInsideOf(laid, cls, axes.right !== null)),
           })
           if (chipRepeatsTick(v, text, tickLabels)) return 'repeats'
           return chipCoversTick({
             value: v,
             readoutText: text,
             fontSize: TICK_FONT,
-            plotWidth: Math.max(0, width - yRoomPx(yInsideOf(input, cls, axes.right !== null))),
+            plotWidth: Math.max(0, width - yRoomPx(yInsideOf(laid, cls, axes.right !== null))),
             share: (value) => model.fraction(value as X),
             ticks: tickLabels,
           })
@@ -3048,10 +3133,10 @@ export function compileCartesian<T, X extends ChartX>(
           ...offScale,
           ...stackCaps,
           ...valueLabels.marks,
-          ...(guide === null ? [] : [crosshair(guide)]),
+          ...(guide === null ? [] : [yPinOn(rightAlone(input, axes), crosshair(guide))]),
         ],
         scales: buildScales({
-          input,
+          input: laid,
           model,
           axes,
           formatX,
@@ -3071,7 +3156,7 @@ export function compileCartesian<T, X extends ChartX>(
           ? { guides: false as const, margin: 0 }
           : input.yGutter !== undefined
             ? { margin: { left: input.yGutter } }
-            : yInsideOf(input, cls, axes.right !== null) && { margin: { left: 0, right: 0 } }),
+            : yInsideOf(laid, cls, axes.right !== null) && { margin: { left: 0, right: 0 } }),
         ...(gradients.length > 0 && { gradients }),
         clip: true,
       }
