@@ -569,8 +569,8 @@ export function wireBuildScript(ctx: Ctx): void {
 
 /**
  * The app's gate is `check` (the shipped rules run it, doctor check 5 reads it), composed from one
- * `package.json`: the root's or app's that builds, else the root's. `lint` (or `basalt-ui lint`), then
- * `build` if any. With neither script the gate lives elsewhere, so init asks and writes no half gate.
+ * `package.json`, root before app: one that builds, else one with `lint`. `lint` (or `basalt-ui lint`),
+ * then `build` if any. With neither script the gate lives elsewhere, so init asks and writes no half gate.
  * An app's own `check` stays.
  */
 export function wireCheckScript(ctx: Ctx): void {
@@ -586,7 +586,8 @@ export function wireCheckScript(ctx: Ctx): void {
     return text === null || pkg === null ? [] : [{ rel, text, pkg }]
   })
   if (packages.some(({ pkg }) => pkg.scripts?.['check'] !== undefined)) return
-  const target = packages.find(({ pkg }) => pkg.scripts?.['build'] !== undefined) ?? packages[0]
+  const has = (name: string) => packages.find(({ pkg }) => pkg.scripts?.[name] !== undefined)
+  const target = has('build') ?? has('lint') ?? packages[0]
   if (target === undefined) return
   const { rel, text, pkg } = target
   if (pkg.scripts?.['lint'] === undefined && pkg.scripts?.['build'] === undefined) {

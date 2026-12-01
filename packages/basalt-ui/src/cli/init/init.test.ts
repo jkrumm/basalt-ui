@@ -816,6 +816,20 @@ describe('init: the budget, the install and the seeds', () => {
     expect(JSON.parse(read(workspace, 'apps/web/package.json')).scripts.check).toBe(
       'bun run lint && bun run build',
     )
+
+    // Nothing builds: the package that lints holds the gate, not the bare root.
+    const lintOnly = repo({
+      'lefthook.yml': 'pre-commit:\n  commands:\n    a:\n      run: basalt-ui lint\n',
+      'apps/web/package.json': JSON.stringify({
+        name: 'web',
+        scripts: { lint: 'basalt-ui lint' },
+        dependencies: { 'basalt-ui': '3.0.0' },
+      }),
+      'apps/web/index.html': '<!doctype html>\n',
+    })
+    put(lintOnly, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
+    await runInit(['--profile', 'app', '--root', 'apps/web/src'], lintOnly)
+    expect(JSON.parse(read(lintOnly, 'apps/web/package.json')).scripts.check).toBe('bun run lint')
   })
 
   it('declares the same flags to the dispatcher and to its own parser', () => {

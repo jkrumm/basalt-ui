@@ -182,7 +182,7 @@ const check8 = (name: string): Check => ({
             `hook: false, yet ${left.join(', ')} still ${left.length === 1 ? 'holds' : 'hold'} the basalt hook: run \`basalt-ui sync\``,
           )
         : pass(
-            'hook: false in .basalt/manifest.json: no edit hook runs; `basalt-ui lint` in `bun run check` carries the check',
+            'hook: false in .basalt/manifest.json: no edit hook runs; `basalt-ui lint` carries the check',
           )
     }
     if (placement.hooks.length === 0 && placement.adapters.length === 0) {
@@ -190,9 +190,7 @@ const check8 = (name: string): Check => ({
         harnessesOf(manifest)
           .map((h) => HARNESS_NAMES[h])
           .join(', ') || 'no harness'
-      return pass(
-        `${names}: no edit hook to place; \`basalt-ui lint --changed\` and \`bun run check\` carry it`,
-      )
+      return pass(`${names}: no edit hook to place; \`basalt-ui lint --changed\` carries the check`)
     }
     const probes: [HookTarget, string][] = []
     for (const target of placement.hooks) {
