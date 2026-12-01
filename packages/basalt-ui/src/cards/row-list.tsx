@@ -7,7 +7,7 @@ import { ObjectMenu } from '../core/object-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
-import { resolveFrame } from '../core/phase'
+import { itemsEmpty, resolveFrame } from '../core/phase'
 import type { FrameState } from '../core/phase'
 import type { Tone } from '../core/ports'
 import type { IdLink } from '../core/list-link'
@@ -232,7 +232,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const rowsShown = useRowsShown()
   const standard = useStandardActions()
   const actions = props.actions ?? []
-  const emptyState = empty ?? (items.length === 0 ? { cause: t('lists.noRows') } : null)
+  const emptyState = itemsEmpty(empty, items.length === 0, t('lists.noRows'))
   const scrolls = items.length > rows && resolveFrame({ phase, empty: emptyState }).body
   return (
     <div data-slot="row-list" className="@container min-w-0">

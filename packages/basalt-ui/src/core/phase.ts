@@ -419,6 +419,25 @@ export function settledEmpty(
 }
 
 /**
+ * The `empty` of a list frame (`RowList`, `BarList`, `EventList`, `MailList`), which measures itself by
+ * the items it was given: the page's `empty` or the list's default cause, holding when `none` (no item)
+ * unless the page wrote its own `when`. So a list draws its empty arm for items the page filtered or
+ * derived to none, whatever its query returned.
+ *
+ * @example
+ * itemsEmpty(props.empty, items.length === 0, t('lists.noRows'))
+ */
+export function itemsEmpty(
+  empty: Empty | null | undefined,
+  none: boolean,
+  cause: string,
+): Empty | null {
+  const given = empty ?? (none ? { cause } : null)
+  if (given === null) return null
+  return given.when !== undefined ? given : { ...given, when: () => none }
+}
+
+/**
  * `resolvePhase` for a frame, the resolver every frame (`ChartCard`, `StatCard`, `StatCell`,
  * `DataPanel` and its pane, `CardPhase`) shares: the `empty` it was given counts only when
  * `settledEmpty` says so.

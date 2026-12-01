@@ -12,6 +12,7 @@ import { useIntl } from '../core/provider-props'
 import { lists } from '../core/messages/lists'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
+import { itemsEmpty } from '../core/phase'
 import type { FrameState } from '../core/phase'
 import type { IconComponent, ListFocus } from '../core/ports'
 import { Avatar } from '../ui/avatar'
@@ -249,7 +250,7 @@ export function EventList(props: EventListProps): ReactElement {
     }
     return `${f.date(day, 'weekday')}, ${f.date(day, 'short')}`
   }
-  const emptyState = empty ?? (items.length === 0 ? { cause: t('lists.noEvents') } : null)
+  const emptyState = itemsEmpty(empty, items.length === 0, t('lists.noEvents'))
   // The pin changes the list (its rows' pin buttons); a hover changes only the rows the store paints.
   const pinned = usePinned(props.focus)
   const linkOf = props.focus === undefined ? undefined : rowLinks(props.focus, pinned)

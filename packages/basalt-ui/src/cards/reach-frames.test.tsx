@@ -10,6 +10,7 @@ import type { ReactElement } from 'react'
 import { ChartCard } from '../charts/parts/chart-card'
 import type { FramePane } from '../core/phase'
 import { DataPanel } from './data-panel'
+import { RowList } from './row-list'
 import { StatCard } from './stat-card'
 
 afterEach(cleanup)
@@ -147,6 +148,13 @@ describe('one empty rule', () => {
       />,
     )
     expect(document.body.textContent).toContain('No row matches')
+  })
+})
+
+describe('a list measures its empty by its own items', () => {
+  test('rows derived to none draw the default empty arm, whatever the query returned', () => {
+    render(<RowList title="Open" phase={settled([1, 2])} items={[]} />)
+    expect(q('[data-slot="card-phase"]')?.getAttribute('data-phase')).toBe('empty')
   })
 })
 
