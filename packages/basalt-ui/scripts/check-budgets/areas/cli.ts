@@ -85,7 +85,8 @@ export const rows: readonly RowDef[] = [
     // 15702 -> 15801 (rc-engines, Issue 3890): doctor check 3 reads which engines the app still imports, advises removing the other lines and holds the imported ones to the shipped range (cli/doctor/install.ts); `eject` names the engine the ejected file imports and the app does not declare (cli/eject/index.ts). Consumer: every app upgrading to the engine dependencies.
     // 15801 -> 16058 (reach-guidance): `docs <name>` and `parts --json` print the shipped part docs, so an agent reads one brief without a grep (cli/docs/, +237), the seam counter counts a hand-built card frame (lint/seams.ts +6), help for both. Consumer: the AGENTS block, which names both verbs.
     // 16058 -> 16064 (reach-reference-pages, Issue 3999): `shot detect --facts` reaches the dispatcher and takes one route file, since a file-routed page is one file among its siblings (cli/help.ts +1, cli/shot/detect.ts +5). Consumer: a page built in a file-routed app, which the skills tell to run the fact count.
-    ceiling: 16064,
+    // 16064 -> 16416 (Issue 3946): 16416 measured; doctor check 14 (cli/doctor/translations.ts, which reads the provider tag through the tokenizer), the manifest's locales and catalogs keys (cli/manifest.ts), init --locales, and the preset and edit hook reading them.
+    ceiling: 16416,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -95,6 +96,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 16064,
+      to: 16416,
+      consumer:
+        'an app that ships more than one language (plan row reach-i18n-guards, Issue 3946): init --locales declares it, the manifest holds it, and doctor check 14 fails a missing message, a gate without the strict compile and a provider with a literal locale',
+      repo: 'basalt-ui',
+    },
     {
       from: 16058,
       to: 16064,
