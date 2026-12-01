@@ -229,6 +229,30 @@ describe('detectFindings', () => {
     expect(f[0]).toMatchObject({ rule: 'craft-2/font-sizes', severity: 'P1' })
     expect(rules(metrics({ anchors: [anchor({ fontSizes: [12, 12, 14, 16] })] }))).toEqual([])
   })
+  test('craft-2/font-sizes: figure numerals are their own ladder of two sizes', () => {
+    const hero = anchor({ fontSizes: [12, 13, 15], figureSizes: [18, 30] })
+    expect(rules(metrics({ anchors: [hero] }))).toEqual([])
+    const f = detectFindings(
+      metrics({ anchors: [anchor({ fontSizes: [12, 13, 15], figureSizes: [18, 24, 30] })] }),
+    )
+    expect(f).toHaveLength(1)
+    expect(f[0]).toMatchObject({ rule: 'craft-2/font-sizes', severity: 'P1' })
+    expect(f[0]?.cite).toEndWith('.figureSizes')
+  })
+  test('craft-1/nested-radius-step: a control keeps the control radius and is not stepped', () => {
+    const nested = [
+      { path: 'div.inset', radius: 8, padding: SIDES, parent: null },
+      { path: 'div.inset > input', radius: 8, padding: SIDES, parent: 0, control: true as const },
+    ]
+    expect(rules(metrics({ anchors: [anchor({ radius: 12, nested })] }))).toEqual([])
+    const surface = [
+      { path: 'div.inset', radius: 8, padding: SIDES, parent: null },
+      { path: 'div.inset > div.tile', radius: 8, padding: SIDES, parent: 0 },
+    ]
+    expect(rules(metrics({ anchors: [anchor({ radius: 12, nested: surface })] }))).toEqual([
+      'craft-1/nested-radius-step',
+    ])
+  })
 
   test('craft-3/empty-region at 0.4 and above, not below', () => {
     expect(rules(metrics({ anchors: [anchor({ emptyRatio: 0.4 })] }))).toEqual([

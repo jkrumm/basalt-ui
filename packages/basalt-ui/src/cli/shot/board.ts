@@ -71,7 +71,7 @@ export function buildSheet(route: string, name: string, m: Sheet): string {
 }
 
 const metricsLine = (a: AnchorMetrics): string =>
-  `${a.scheme}/${a.viewport} ${a.box.width}×${a.box.height} · radius ${a.radius} · font ${a.fontSizes.join(', ')} · empty ${a.emptyRatio}`
+  `${a.scheme}/${a.viewport} ${a.box.width}×${a.box.height} · radius ${a.radius} · font ${a.fontSizes.join(', ')}${a.figureSizes?.length ? ` · figure ${a.figureSizes.join(', ')}` : ''} · empty ${a.emptyRatio}`
 
 export function buildBoard(m: ShotMetrics): string {
   const sections = m.routes.map((route) => {

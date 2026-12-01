@@ -67,9 +67,19 @@ export type Measurement = {
   /** px, or `'full'` for a radius that rounds the box completely (`50%`, `9999px`). */
   radius: number | 'full'
   borderWidth: number
+  /** The text ladder: distinct font sizes of the component's own text, chart text and figure numerals not included. */
   fontSizes: number[]
+  /** The figure ladder: distinct font sizes of the numerals the shipped figure slots draw (`data-basalt-figure`). Absent in metrics written before it. */
+  figureSizes?: number[]
   /** Each nested surface; `parent` is the index of its nearest nested ancestor (null: it sits on the anchor). Absent in metrics written before the index. */
-  nested: { path: string; radius: number | 'full'; padding: Sides; parent?: number | null }[]
+  nested: {
+    path: string
+    radius: number | 'full'
+    padding: Sides
+    parent?: number | null
+    /** A control (button, field, select): held to the radius scale, never stepped against its parent. */
+    control?: true
+  }[]
   emptyRatio: number
   /** Controls under the hit floor, as `path WxH`. */
   small?: string[]

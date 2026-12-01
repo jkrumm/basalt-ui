@@ -14,6 +14,7 @@ export type Reading = Omit<Measurement, 'radius' | 'nested'> & {
     parent: number | null
     radius: RawRadius
     padding: Measurement['padding']
+    control?: true
   }[]
 }
 
@@ -81,6 +82,14 @@ export function measureAnchor(root: Element): Reading {
   }
 
   const fontSizes = new Set<number>()
+  const figureSizes = new Set<number>()
+  // A chart's own drawing: the engine's chart and a spark's plot. Its text (ticks, labels: the micro scale) is no rung of
+  // the component's type ladder, and its marks (bars, dots) are no nested surface.
+  const CHART = '[data-basalt-chart], [data-slot="spark-plot"]'
+  const insideChart = (el: Element): boolean => {
+    const chart = el.closest(CHART)
+    return chart !== null && chart !== root && root.contains(chart)
+  }
   const painted: [number, number][] = []
   const nested: Reading['nested'] = []
   // A nested surface's index in `nested`, by element: its ancestors come first in document order.
@@ -140,7 +149,7 @@ export function measureAnchor(root: Element): Reading {
     const hasBorder = edges(s, 'border', '-width').some((w) => w > 0)
     // A box under 16 px each way is a mark (a legend swatch, a status dot), not a surface that nests: its radius
     // is the mark's own shape, so it is neither stepped against its parent nor held to the radius scale.
-    const mark = r.width < 16 && r.height < 16
+    const mark = (r.width < 16 && r.height < 16) || insideChart(el)
     if (el !== root && (hasBg || hasBorder) && !mark && nested.length < 60) {
       at.set(el, nested.length)
       nested.push({
@@ -148,6 +157,8 @@ export function measureAnchor(root: Element): Reading {
         parent: parentOf(el),
         radius: { value: s.borderTopLeftRadius, width: px(r.width), height: px(r.height) },
         padding: sides(s),
+        // A control keeps the control radius wherever it sits: it is held to the scale, never stepped against its parent.
+        ...(el.matches(`${control}, [role="combobox"]`) && { control: true as const }),
       })
     }
     // Only boxes smaller than the anchor count (wrappers are layout); a pseudo fill is paint (Skeleton) only if it covers its host.
@@ -189,9 +200,10 @@ export function measureAnchor(root: Element): Reading {
     if (text.length === 0) continue
     // The type ladder is the component's own: the text a nested chart draws (ticks, legend, labels: the
     // engine's micro scale) and text no one sees (the chart's screen-reader summary, 1 px clipped) are not rungs of it.
-    const chart = el.closest('[data-basalt-chart]')
-    if (!clipped && !(chart !== null && chart !== root && root.contains(chart)))
-      fontSizes.add(px(s.fontSize))
+    // A figure slot's own numeral (`data-basalt-figure`: a hero figure, a strip stat, a tile count) is a rung of the
+    // figure ladder; its unit and label are text.
+    if (!clipped && !insideChart(el))
+      (el.matches('[data-basalt-figure]') ? figureSizes : fontSizes).add(px(s.fontSize))
     const chain = clipChain(el)
     for (const node of text) {
       range.selectNodeContents(node)
@@ -267,6 +279,7 @@ export function measureAnchor(root: Element): Reading {
     radius: { value: cs.borderTopLeftRadius, width: px(rect.width), height: px(rect.height) },
     borderWidth: Math.max(...edges(cs, 'border', '-width')),
     fontSizes: [...fontSizes].toSorted((a, b) => a - b),
+    figureSizes: [...figureSizes].toSorted((a, b) => a - b),
     nested,
     emptyRatio,
     small,
