@@ -115,7 +115,7 @@ describe('FormField row', () => {
     expect(field.className).toContain('[grid-template-areas:"label"_"desc"_"control"_"error"]')
   })
 
-  test('a bare use() handle (a synced field) binds like a control and applies at once', () => {
+  test('a bare useValue() handle (a synced field) binds like a control and applies at once', () => {
     let value = 'x'
     const synced = {
       useValue: (): [string, (v: string) => void] => [value, (v) => void (value = v)],

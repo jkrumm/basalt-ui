@@ -280,7 +280,7 @@ const MINUTE = 60_000
  * then remembers the row it opened in component state.
  */
 const NO_DETAIL_STATE = {
-  // oxlint-disable-next-line react/hook-use-state -- hands back the pair as the field handle's `use` does
+  // oxlint-disable-next-line react/hook-use-state -- hands back the pair as the field handle's `useValue` does
   useValue: (): [string, (id: string) => void] => useState(''),
 }
 

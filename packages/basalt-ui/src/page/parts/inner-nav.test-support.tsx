@@ -1,6 +1,6 @@
 /**
  * A test-local push field over the address bar: the structural stand-in for the controls layer's
- * handle (`use`, `useIsSet`, `useHref`). Writes `?<key>=<value>` with `history.pushState`, so a
+ * handle (`useValue`, `useIsSet`, `useHref`). Writes `?<key>=<value>` with `history.pushState`, so a
  * Back walks the sections exactly as a router-backed push field would. Shared by the unit suites and
  * the layout fixture; never exported from the package.
  */
