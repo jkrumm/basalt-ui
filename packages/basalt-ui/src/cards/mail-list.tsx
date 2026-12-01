@@ -17,6 +17,7 @@ import type { ObjectMenuTrigger } from '../core/object-menu'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
+import { itemsEmpty } from '../core/phase'
 import type { FrameState } from '../core/phase'
 import { useIntl } from '../core/provider-props'
 import type { IconComponent, VirtualLike, LinkHref } from '../core/ports'
@@ -476,7 +477,7 @@ export function MailList({
 
   const List = virtual as unknown as ListHost
   const keep = cursor !== null && rowAt(cursor) !== undefined ? [...headers, cursor] : headers
-  const resolvedEmpty = empty ?? (items.length === 0 ? { cause: t('lists.noMail') } : null)
+  const resolvedEmpty = itemsEmpty(empty, items.length === 0, t('lists.noMail'))
 
   return (
     <div
