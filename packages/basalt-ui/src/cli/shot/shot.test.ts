@@ -1208,6 +1208,32 @@ describe('radiusReading', () => {
       Element.prototype.getBoundingClientRect = original
     }
   })
+  test('measureAnchor reads figure numerals apart, skips spark text and marks, and flags controls', () => {
+    const root = document.createElement('div')
+    root.innerHTML =
+      '<div class="inset" style="border-width: 1px"><button class="go" style="border-width: 1px; font-size: 13px">Go</button></div>' +
+      '<p style="font-size: 15px">Title</p>' +
+      '<span data-basalt-figure="" style="font-size: 30px">42<span style="font-size: 12px">ms</span></span>' +
+      '<div data-slot="spark-plot"><span class="bar" style="border-width: 1px; font-size: 11px">Limit</span></div>'
+    document.body.append(root)
+    const original = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = () =>
+      ({ width: 100, height: 40, top: 0, bottom: 40, left: 0, right: 100 }) as DOMRect
+    try {
+      const m = measureAnchor(root)
+      expect(m.fontSizes).toEqual([12, 13, 15])
+      expect(m.figureSizes).toEqual([30])
+      const named = m.nested
+        .map((n) => [n.path.split(' > ').at(-1), n.control ?? false])
+        .filter(([leaf]) => ['div.inset', 'button.go', 'span.bar'].includes(String(leaf)))
+      expect(named).toEqual([
+        ['div.inset', false],
+        ['button.go', true],
+      ])
+    } finally {
+      Element.prototype.getBoundingClientRect = original
+    }
+  })
 })
 
 describe('capture helpers', () => {

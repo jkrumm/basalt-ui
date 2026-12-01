@@ -73,7 +73,7 @@ const bodyHeight = (hasSub: boolean, hasChart: boolean): string =>
  * and Copy value for the figure it shows.
  * Type scale: three text sizes, 12 px (`text-xs`: the axis labels, a stale note, a footer label), 13 px
  * (`text-sm`: the sub line and the unit) and 15 px (`text-md`: the title and a footer value), and one figure size,
- * 30 px (`text-display`; 18 px below `regular` for a long figure or a word). A spark's own labels are the chart's.
+ * 30 px (`text-display`; 18 px below `regular` for a long figure or a word). A spark plot's own label (a threshold name) is the chart's.
  * `shot detect` holds a frame to three text sizes and two figure sizes (rubric Craft 2).
  *
  * @useWhen a page shows one headline figure with its change, verdict and trend as a card
