@@ -43,6 +43,11 @@ keeps a deep accent + white label in BOTH schemes — a light fill can't carry w
 darker one drops below 3:1 on the dark page; never trust a library's auto-contrast, which resolves
 scheme-blindly via a brightness heuristic — the label is a `--basalt-on-*` token, resolved in CSS).
 
+A checked form control is state, not data, so it is ink too: the checked fill of `Switch`, `Checkbox`
+(checked and indeterminate) and `RadioGroup` is `bg-primary` with a `primary-foreground` mark, the same
+ink as the primary button and the `Slider` range and thumb. There is no control-state exception; a
+settings form never mixes an ink slider with accent switches. The focus ring keeps the accent.
+
 ## Five principles (priority order)
 
 These are settled doctrine, drawn from studied systems and stated to be promotable as-is.
