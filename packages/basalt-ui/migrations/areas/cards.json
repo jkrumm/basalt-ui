@@ -607,6 +607,28 @@
       "manual": true,
       "note": "follows MailList active",
       "verify": "tsc: defaultOpen is an excess property on MailThread"
+    },
+    {
+      "id": "cards-statcard-height-plot",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/cards#StatCard.height",
+      "to": "the plot's height: with axisLabels, pass the old height less 16",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "height was the chart box, the 16 px label row included, so height={24} with axisLabels drew an 8 px plot; it is now the height the slot is called with and the label row adds its 16 px under it. The default box stays 72 px",
+      "verify": "the chart slot's box.height equals the height passed"
+    },
+    {
+      "id": "cards-empty-one-rule",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/cards#DataPanel.empty",
+      "to": "empty={{ cause, when: () => rows.length === 0 }} for rows the page derives; a filtered empty and an object result still hold as given",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "DataPanel, StatCard, CardPhase, RowList and BarList read empty by the rule ChartCard and StatCell use: with a query whose data is an array of rows, an empty without when or filtered holds only once the array is empty, so it can be passed unconditionally; a page that gated it on rows it derived (a subset with no filter) adds when",
+      "verify": "a page whose derived rows are empty draws the empty arm"
     }
   ],
   "tokens": {
