@@ -11,6 +11,7 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { createRoot } from 'react-dom/client'
+import { WordsProvider } from '../../../../apps/playground/src/demo/words-provider'
 import { SmallMarks } from '../../../../apps/playground/src/demo/charts/small-marks'
 
 const root = createRootRoute({ component: () => <Outlet /> })
@@ -32,4 +33,8 @@ const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
 window.basaltMountFixture = async () => {}
 document.body.classList.add('bg-background')
-createRoot(container).render(<RouterProvider router={router} />)
+createRoot(container).render(
+  <WordsProvider>
+    <RouterProvider router={router} />
+  </WordsProvider>,
+)

@@ -17,6 +17,7 @@
 import { afterAll, describe, expect, test } from 'bun:test'
 import { runCell, runLanguageCell } from './assertions'
 import { CORE, MATRIX_LANGUAGES, keepsCell } from './core'
+import { TOUR_STOPS, englishOnPage } from './english'
 import type { CellView, MatrixLanguage, MatrixRun } from './core'
 import type { BasaltMessages } from '../../../src/core/messages'
 import { de } from '../../../src/messages/de'
@@ -165,12 +166,20 @@ describe.skipIf(harness === null)('language cells: no cut or overlapping built-i
       try {
         const stored = JSON.stringify(JSON.stringify({ v: 1, value: LOCALES[language] }))
         await page.addInitScript(`localStorage.setItem('basalt:playground:locale', ${stored})`)
-        await page.goto(harness.origin('playground') + route)
+        const stop = TOUR_STOPS[route]
+        await page.goto(harness.origin('playground') + (stop ?? route))
         // The provider writes `<html lang>` once the pack has loaded: without it the cell reads English.
         await page.waitForSelector(`html[lang="${LOCALES[language]}"]`, { timeout: 15_000 })
         await page.waitForSelector('[data-slot], main', { timeout: 15_000 })
         const core = CORE.some((cell) => cell.kind === language && cell.route === route)
         const failures = await runLanguageCell(page, builtinsOf(language), core)
+        if (stop !== undefined && (language === 'de' || language === 'zh-Hans')) {
+          // A tour stop also reads no English, with the rail and every column drawn.
+          const found = new Set(await englishOnPage(page, language))
+          await page.setViewportSize(DESKTOP)
+          for (const text of await englishOnPage(page, language)) found.add(text)
+          if (found.size > 0) failures.push(`english: ${[...found].slice(0, 12).join(' | ')}`)
+        }
         const { unexpected, matched } = classify(route, failures)
         for (const entry of matched) used.add(entry)
         expect(unexpected.join('\n')).toBe('')

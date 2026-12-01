@@ -1,8 +1,9 @@
 /**
- * The app's own strings in the pseudo-locale: the three apps hold their copy as literals, not in a
- * catalogue, so the pseudo bundle rewrites them at build time. What the literal-text guards call text
- * is what grows: JSX text, a string in a JSX child, a string on a text prop, and a string in a label
- * field of an object. A value that is a key (`value`, `id`, `key`) is left alone.
+ * The app's own strings in the pseudo-locale. A literal in the source is rewritten at build time: what
+ * the literal-text guards call text is what grows (JSX text, a string in a JSX child, a string on a
+ * text prop, a string in a label field of an object; a key such as `value`, `id` or `key` is left
+ * alone). A message of the playground's catalogue grows where the catalogue loads (`pseudoMessage`),
+ * so its macros and `<Trans>` are not rewritten: that would change the message's generated id.
  */
 import ts from 'typescript'
 
@@ -26,6 +27,72 @@ export function pseudoText(text: string): string {
       (extra % 6 > 1 ? ` ${'~'.repeat((extra % 6) - 1)}` : '')
     : '~'.repeat(extra)
   return `${lead}[${accented}${padding}]${tail}`
+}
+
+/** Lingui's elements: their text is a message's source. */
+const CATALOGUE: ReadonlySet<string> = new Set(['Trans', 'Plural', 'Select', 'SelectOrdinal'])
+
+/** The end of the brace block that opens at `from`. */
+function closing(text: string, from: number): number {
+  let depth = 0
+  for (let i = from; i < text.length; i++) {
+    if (text[i] === '{') depth++
+    else if (text[i] === '}' && --depth === 0) return i
+  }
+  return text.length - 1
+}
+
+const BRANCHING = /^\{\s*[\w$]+\s*,\s*(?:plural|select|selectordinal)\s*,/
+/** What a message holds beside its words: a placeholder, a plural block, a tag, a plural's `#`. */
+const accentWords = (text: string): string => {
+  let out = ''
+  let plain = ''
+  const flush = (): void => {
+    out += plain.replace(/\p{L}+/gu, (word) => pseudo(word, 0).slice(1, -1))
+    plain = ''
+  }
+  for (let i = 0; i < text.length; i++) {
+    const tag = text[i] === '<' ? /^<\/?\d+\/?>/.exec(text.slice(i))?.[0] : undefined
+    if (tag !== undefined) {
+      flush()
+      out += tag
+      i += tag.length - 1
+    } else if (text[i] === '{') {
+      flush()
+      const end = closing(text, i)
+      const block = text.slice(i, end + 1)
+      out += BRANCHING.test(block) ? accentArms(block) : block
+      i = end
+    } else plain += text[i]
+  }
+  flush()
+  return out
+}
+
+/** A plural or select block with the words of each arm accented. */
+function accentArms(block: string): string {
+  const head = BRANCHING.exec(block)?.[0] ?? ''
+  let out = head
+  for (let i = head.length; i < block.length - 1; i++) {
+    if (block[i] !== '{') out += block[i]
+    else {
+      const end = closing(block, i)
+      out += `{${accentWords(block.slice(i + 1, end))}}`
+      i = end
+    }
+  }
+  return `${out}}`
+}
+
+/** One catalogue message, accented and 40 percent longer, its placeholders and tags kept. */
+export function pseudoMessage(message: string): string {
+  const words = message.replace(/\{[^{}]*\}|<[^>]*>/g, '')
+  if (!LETTER.test(words) && !BRANCHING.test(message)) return message
+  const extra = Math.ceil(words.length * 0.4)
+  const padding = message.includes(' ')
+    ? (' ' + '~'.repeat(5)).repeat(Math.floor(extra / 6))
+    : '~'.repeat(extra)
+  return `[${accentWords(message)}${padding}]`
 }
 
 type Edit = { start: number; end: number; text: string }
@@ -75,14 +142,6 @@ export function pseudoSource(code: string, path: string): string {
       // A lazy label's returned text.
       again(node.body)
     } else if (
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === 't' &&
-      node.arguments.length === 1
-    ) {
-      // The playground's lazy label (`demo/i18n`): its argument is the English source text.
-      again(node.arguments[0] as ts.Expression)
-    } else if (
       ts.isParenthesizedExpression(node) ||
       ts.isAsExpression(node) ||
       ts.isSatisfiesExpression(node)
@@ -104,6 +163,7 @@ export function pseudoSource(code: string, path: string): string {
     }
   }
   const visit = (node: ts.Node): void => {
+    if (ts.isJsxElement(node) && CATALOGUE.has(node.openingElement.tagName.getText(source))) return
     if (ts.isJsxText(node)) {
       const raw = node.getText(source)
       const full = code.slice(node.pos, node.end)

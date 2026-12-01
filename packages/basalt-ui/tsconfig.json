@@ -5,7 +5,7 @@
     "types": ["bun"],
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
-    "rootDir": ".",
+    "rootDir": "../..",
     "outDir": "./dist",
     "noEmit": true,
     "declaration": true,
@@ -14,7 +14,8 @@
   },
   // `tests` is included so `tests/isomorphic/props.tsx`'s prop maps are checked against the
   // components they feed (H5) — a wrong value used to fail at runtime, not at `bun run typecheck`.
-  // Carrying them forces `rootDir` to the package root, so this config is CHECK-only (`noEmit`);
+  // Carrying them forces `rootDir` out of `src`, to the repo root since the layout and matrix tests import the
+  // playground's `scripts/lingui-bun.ts` (its catalogue and macro compiler), so this config is CHECK-only (`noEmit`);
   // `tsconfig.build.json` is the one that emits, and it narrows both back.
   "include": ["src", "tests"],
   "exclude": [
