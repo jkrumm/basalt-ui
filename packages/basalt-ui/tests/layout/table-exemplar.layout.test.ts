@@ -180,7 +180,9 @@ layout('Table exemplar at the phone widths', () => {
             return {
               label: td.getAttribute('data-label'),
               before: getComputedStyle(td, '::before').content,
-              after: getComputedStyle(td, '::after').content,
+              // the unit rides on the figure, so a second line under it never takes it along
+              after: getComputedStyle(td.querySelector('[data-figure-unit]') ?? td, '::after')
+                .content,
               align: getComputedStyle(td).textAlign,
             }
           })
