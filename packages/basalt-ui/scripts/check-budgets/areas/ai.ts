@@ -6,14 +6,15 @@
 import { join } from 'node:path'
 
 import { PKG_ROOT, totalLines, walkFiles } from '../lib'
-import type { RowDef } from '../lib'
+import type { Raises, RowDef } from '../lib'
 
 export const rows: readonly RowDef[] = [
   {
     id: 'ai-catalog-lines',
     order: 170,
     label: 'catalog engine lines (src/ai/catalog, tests excluded)',
-    ceiling: 344, // landed (Issue 1161): 240 lines of code against the P6 target of 250
+    // 344 -> 346 (reach-guidance): the `@instead` doc line of defineBlock and defineCatalog, which `parts --json` serves.
+    ceiling: 346, // landed (Issue 1161): 240 lines of code against the P6 target of 250
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/ai/catalog'), /\.tsx?$/).filter(
@@ -22,3 +23,15 @@ export const rows: readonly RowDef[] = [
       ),
   },
 ]
+
+export const raises: Raises = {
+  'ai-catalog-lines': [
+    {
+      from: 344,
+      to: 346,
+      consumer:
+        'the same agent: `parts --json` serves the instead line of defineBlock and defineCatalog (reach-guidance)',
+      repo: 'basalt-ui',
+    },
+  ],
+}

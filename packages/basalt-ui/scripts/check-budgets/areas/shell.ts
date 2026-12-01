@@ -118,7 +118,8 @@ export const rows: readonly RowDef[] = [
     label: 'largest authored file, G2 v3 paths (lines; page, shell, router, content)',
     // 750 lines measured (router/controls/define.ts; shell/core/mobile-projection.ts is 522). The target
     // is 500: splitting those two files is a src change this freeze does not make.
-    ceiling: 795,
+    // 795 -> 796 (reach-guidance): the one `@instead` doc line of defineControls in router/controls/define.ts, which `parts --json` serves.
+    ceiling: 796,
     measure: largestAuthoredFile,
   },
 ]
@@ -134,6 +135,13 @@ export const raises: Raises = {
     },
   ],
   'g2-largest-file-lines': [
+    {
+      from: 795,
+      to: 796,
+      consumer:
+        'the same agent: `parts --json` serves the instead line of defineControls (reach-guidance)',
+      repo: 'basalt-ui',
+    },
     {
       from: 790,
       to: 795,

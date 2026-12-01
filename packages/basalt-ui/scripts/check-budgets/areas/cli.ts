@@ -83,7 +83,8 @@ export const rows: readonly RowDef[] = [
     // 15643 -> 15654 (Issue 3826): the escapes record counts a Tree row's own icon, badge and trailing functions (cli/lint/seams.ts).
     // 15654 -> 15702 (rc-contract, Issue 3883): the gate has a name. `init` writes the `check` script from the root's or the app's package.json (cli/init/steps.ts, index.ts) and doctor check 5 reads it (cli/doctor/wiring.ts).
     // 15702 -> 15801 (rc-engines, Issue 3890): doctor check 3 reads which engines the app still imports, advises removing the other lines and holds the imported ones to the shipped range (cli/doctor/install.ts); `eject` names the engine the ejected file imports and the app does not declare (cli/eject/index.ts). Consumer: every app upgrading to the engine dependencies.
-    ceiling: 15801,
+    // 15801 -> 16058 (reach-guidance): `docs <name>` and `parts --json` print the shipped part docs, so an agent reads one brief without a grep (cli/docs/, +237), the seam counter counts a hand-built card frame (lint/seams.ts +6), help for both. Consumer: the AGENTS block, which names both verbs.
+    ceiling: 16058,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -93,6 +94,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 15801,
+      to: 16058,
+      consumer:
+        "an agent in an installed app that needs one part's brief: `docs <name>` and `parts --json`, named by the AGENTS block (reach-guidance)",
+      repo: 'basalt-ui',
+    },
     {
       from: 15702,
       to: 15801,
