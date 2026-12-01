@@ -51,7 +51,7 @@ export function ExprN51Scenario({ shotState, fixture }: ScenarioProps) {
 
   const focus = useChartFocus(charges, {
     announce: (d) =>
-      `${d.merchant}, ${when(d.at)}: ${money(d.amount)}, ${d.ratio.toFixed(1)}× the median`,
+      `${d.merchant}, ${when(d.at)}: ${money(d.amount)}, ${fmt.number(d.ratio, { digits: 1 })}× the median`,
   })
 
   const columns = [
@@ -196,7 +196,7 @@ export function ExprN51Scenario({ shotState, fixture }: ScenarioProps) {
                         key: d.id,
                         text:
                           d.flag === 'over' && d.ratio <= Y_MAX
-                            ? `${d.merchant} ${d.ratio.toFixed(1)}×`
+                            ? `${d.merchant} ${fmt.number(d.ratio, { digits: 1 })}×`
                             : d.flag === 'repeat'
                               ? `${d.merchant} twice`
                               : d.merchant,

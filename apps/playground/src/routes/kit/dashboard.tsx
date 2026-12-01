@@ -214,7 +214,7 @@ function DashboardRoute(): ReactElement {
             yearChange === undefined
               ? undefined
               : {
-                  value: `${yearChange < 0 ? MINUS : '+'}${Math.abs(yearChange).toFixed(0)}%`,
+                  value: `${f.number(yearChange, { digits: 0, signed: true })}%`,
                   polarity: 'up-good',
                   label: 'in a year',
                 },
@@ -252,7 +252,7 @@ function DashboardRoute(): ReactElement {
         value: (d) => d.score,
         domain: [0, 100],
         label: 'Confidence',
-        format: (v) => v.toFixed(0),
+        format: (v) => f.number(v, { digits: 0 }),
       },
       status: (_, d) => (d.score === null ? undefined : verdictOf(d.score)),
     },
@@ -385,7 +385,7 @@ function DashboardRoute(): ReactElement {
                           weight: 'quiet',
                           area: 'fade',
                           legend: false,
-                          format: (v) => `${v.toFixed(0)} of 100`,
+                          format: (v) => `${f.number(v, { digits: 0 })} of 100`,
                           status: (v) => verdictOf(v),
                         },
                       ]}

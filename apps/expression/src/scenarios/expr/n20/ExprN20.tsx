@@ -7,10 +7,13 @@ import type { ReactElement } from 'react'
 import { VOLUME_SERIES } from '../../../demo/series'
 import type { ScenarioProps } from '../../shot-state'
 import { WEEKS, buildLifts, type Lift, type WeekRow } from './fixture'
+import { createFormat } from 'basalt-ui'
+import { PAGE_FORMAT } from '../../../demo/page-format'
 
 type Side = 'over' | 'under' | 'in'
 
-const tonnes = (v: number): string => v.toFixed(1)
+const f = createFormat(PAGE_FORMAT)
+const tonnes = (v: number): string => f.number(v, { digits: 1 })
 
 const sideOf = (lift: Lift, total: number): Side => {
   if (total > lift.mrv) return 'over'

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import { useFormat, useControl } from 'basalt-ui'
+import { type Format, useFormat, useControl } from 'basalt-ui'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
 import { Bars, ChartCard } from 'basalt-ui/charts'
 import { filterSlot, spec } from 'basalt-ui/controls'
@@ -29,8 +29,8 @@ export const overview = defineControls({
 
 const NONE = { deploys: 0, failed: 0, rolledBack: 0, medianS: 0 }
 
-function signed(n: number, unit = ''): string {
-  return `${n > 0 ? '+' : ''}${n.toFixed(unit === '%' ? 0 : 1)}${unit}`
+function signed(f: Format, n: number, unit = ''): string {
+  return `${f.number(n, { digits: unit === '%' ? 0 : 1, signDisplay: 'exceptZero' })}${unit}`
 }
 
 /** The overview: `data` is absent while the route is pending, so every slot is drawn held. */
@@ -82,7 +82,7 @@ export function OverviewPage({ data }: { data: Overview | undefined }): ReactEle
           delta={{
             value:
               ready && prior.deploys > 0
-                ? signed(((now.deploys - prior.deploys) / prior.deploys) * 100, '%')
+                ? signed(f, ((now.deploys - prior.deploys) / prior.deploys) * 100, '%')
                 : '',
             polarity: 'up-good',
             label: against,
@@ -91,11 +91,13 @@ export function OverviewPage({ data }: { data: Overview | undefined }): ReactEle
         <StatCell
           title="Success rate"
           phase={ready ? 'ready' : 'loading'}
-          value={ready && !empty ? rate(now).toFixed(1) : null}
+          value={ready && !empty ? f.number(rate(now), { digits: 1 }) : null}
           unit="%"
           delta={{
             value:
-              ready && !empty && prior.deploys > 0 ? signed(rate(now) - rate(prior)) + ' pts' : '',
+              ready && !empty && prior.deploys > 0
+                ? signed(f, rate(now) - rate(prior)) + ' pts'
+                : '',
             polarity: 'up-good',
             label: against,
           }}

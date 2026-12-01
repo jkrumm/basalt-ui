@@ -24,14 +24,17 @@ import {
   verdictOf,
 } from '../../demo/kit-marks'
 import type { Campaign, Job, Run } from '../../demo/kit-marks'
+import { createFormat } from 'basalt-ui'
+import { PAGE_FORMAT } from '../../demo/page-format'
 
 export const Route = createFileRoute('/kit/marks')({
   staticData: { title: 'Small marks' },
   component: MarksRoute,
 })
 
-const times = (v: number): string => `${v.toFixed(1)}x`
-const percent = (v: number): string => `${v.toFixed(1)}%`
+const f = createFormat(PAGE_FORMAT)
+const times = (v: number): string => `${f.number(v, { digits: 1 })}x`
+const percent = (v: number): string => f.percent(v / 100, { digits: 1 })
 
 const jobs = col<Job>()
 const JOB_COLUMNS = [

@@ -34,7 +34,7 @@ const fmt = createFormat({ timeZone: 'UTC' })
 const dayTime = (t: Date): string =>
   `${fmt.date(t, 'weekday')} ${fmt.time(t, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })}`
 const round1 = (v: number): number => Math.round(v * 10) / 10
-const kt = (v: number): string => (Number.isInteger(v) ? String(v) : v.toFixed(1))
+const kt = (v: number): string => (Number.isInteger(v) ? String(v) : fmt.number(v, { digits: 1 }))
 const label = (key: ModelKey): string => MODELS.find((m) => m.key === key)?.label ?? key
 
 const isFixture = (v: string | undefined): v is FixtureName =>

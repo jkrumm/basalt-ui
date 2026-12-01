@@ -1,4 +1,4 @@
-import { useFormat } from 'basalt-ui'
+import { type Format, useFormat } from 'basalt-ui'
 import { DataPanel } from 'basalt-ui/cards'
 import type { Delta, Empty, Phase, Verdict as FigureVerdict } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, Lines, useChartFocus } from 'basalt-ui/charts'
@@ -61,11 +61,7 @@ const RECOVERY_EMPTY: Empty = {
   cause: 'No reading is synced yet. Sync the tracker and the table fills.',
 }
 
-const MINUS = '\u2212'
-const signed = (v: number, digits = 1): string => {
-  const text = Math.abs(v).toFixed(digits)
-  return Number(text) === 0 ? text : `${v < 0 ? MINUS : '+'}${text}`
-}
+const signed = (f: Format, v: number, digits = 1): string => f.number(v, { digits, signed: true })
 
 type WeekRow = {
   id: string
@@ -104,7 +100,7 @@ export function ExprN67Scenario({ shotState, fixture }: ScenarioProps) {
   const liftsText = (run: readonly Day[]): string => {
     const parts = LIFTS.flatMap(({ key, name }) => {
       const gains = run.flatMap((d) => (d.gain[key] === null ? [] : [d.gain[key] ?? 0]))
-      return gains.length === 0 ? [] : [`${name} ${signed(Math.max(...gains))} kg`]
+      return gains.length === 0 ? [] : [`${name} ${signed(f, Math.max(...gains))} kg`]
     })
     return parts.length === 0 ? 'No lift trained' : parts.join(', ')
   }
@@ -175,7 +171,7 @@ export function ExprN67Scenario({ shotState, fixture }: ScenarioProps) {
   const lifted: Delta | undefined =
     ready && slowest !== undefined
       ? {
-          value: `${signed(slowest.change)} kg`,
+          value: `${signed(f, slowest.change)} kg`,
           polarity: slowest.rising ? 'up-good' : 'neutral',
           label: `${slowest.name}, ${WINDOW.toLowerCase()}`,
         }
@@ -189,7 +185,7 @@ export function ExprN67Scenario({ shotState, fixture }: ScenarioProps) {
   const gapDelta: Delta | undefined =
     ready && worst?.gap != null
       ? {
-          value: `${signed(worst.gap, 0)} pts`,
+          value: `${signed(f, worst.gap, 0)} pts`,
           polarity: ahead.length > 0 ? 'up-bad' : 'neutral',
           label: `worst week, ${shortDate(worst.from)}`,
         }
@@ -221,7 +217,7 @@ export function ExprN67Scenario({ shotState, fixture }: ScenarioProps) {
     y: (d: Day) => d.gain[key],
     gaps: 'connect' as const,
     weight: key === 'press' ? ('strong' as const) : ('quiet' as const),
-    format: (v: number) => `${signed(v)} kg`,
+    format: (v: number) => `${signed(f, v)} kg`,
   }))
 
   return (
@@ -252,7 +248,7 @@ export function ExprN67Scenario({ shotState, fixture }: ScenarioProps) {
           footer={[
             {
               label: 'Top riser',
-              value: ready && fastest ? `${fastest.name} ${signed(fastest.change)} kg` : '',
+              value: ready && fastest ? `${fastest.name} ${signed(f, fastest.change)} kg` : '',
             },
             {
               label: 'Sessions',

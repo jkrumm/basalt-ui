@@ -1,4 +1,4 @@
-import { useFormat } from 'basalt-ui'
+import { type Format, useFormat } from 'basalt-ui'
 import type { Empty, Phase, Verdict } from 'basalt-ui/cards'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
@@ -12,13 +12,10 @@ import type { Day, Reading } from './cut-fixture'
 const noop = (): void => {}
 
 /** `+0.4` / `-0.4` / `0.0`: the sign is part of the figure. */
-const signed = (n: number, digits = 1): string => {
-  const text = Math.abs(n).toFixed(digits)
-  if (Number(text) === 0) return text
-  return `${n < 0 ? '-' : '+'}${text}`
-}
+const signed = (f: Format, n: number, digits = 1): string =>
+  f.number(n, { digits, signDisplay: 'exceptZero' })
 
-const plain = (n: number): string => n.toFixed(1)
+const plain = (f: Format, n: number): string => f.number(n, { digits: 1 })
 
 /** A verdict on what share of the loss was lean mass. */
 function leanStatus(share: number | null): Verdict | undefined {
@@ -59,11 +56,11 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
 
   const dayFocus = useChartFocus<Day>(cut.days, {
     announce: (d) =>
-      `${f.date(d.at, 'long')}: ${d.weight === null ? 'no weigh-in' : `${plain(d.weight)} kg`}, 7-day mean ${d.mean === null ? 'not available' : `${plain(d.mean)} kg`}, plan ${plain(d.plan)} kg`,
+      `${f.date(d.at, 'long')}: ${d.weight === null ? 'no weigh-in' : `${plain(f, d.weight)} kg`}, 7-day mean ${d.mean === null ? 'not available' : `${plain(f, d.mean)} kg`}, plan ${plain(f, d.plan)} kg`,
   })
   const readingFocus = useChartFocus<Reading>(cut.readings, {
     announce: (r) =>
-      `${f.date(r.at, 'long')}: fat ${signed(r.fatDelta)} kg, lean ${signed(r.leanDelta)} kg, body fat ${plain(r.bf)} percent`,
+      `${f.date(r.at, 'long')}: fat ${signed(f, r.fatDelta)} kg, lean ${signed(f, r.leanDelta)} kg, body fat ${plain(f, r.bf)} percent`,
   })
 
   const first = cut.days[0]
@@ -75,7 +72,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
 
   const planNow = cut.days[cut.days.length - 1]?.plan ?? lastMean
   const planGap = lastMean - planNow
-  const planGapText = Math.abs(planGap) < 0.05 ? 'on plan' : `${signed(planGap)} vs plan`
+  const planGapText = Math.abs(planGap) < 0.05 ? 'on plan' : `${signed(f, planGap)} vs plan`
   const lost = startWeight - lastMean
   const remaining = lastMean - cut.goal
   const gap = cut.rate + cut.planRate
@@ -99,9 +96,9 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
   const rateFacts = shown
     ? {
         delta: {
-          value: signed(gap, 2),
+          value: signed(f, gap, 2),
           polarity: 'neutral' as const,
-          label: `vs plan ${signed(-cut.planRate, 2)}`,
+          label: `vs plan ${signed(f, -cut.planRate, 2)}`,
         },
         status: paceStatus(gap),
       }
@@ -115,7 +112,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
             ? 'No skinfold reading yet'
             : leanShare === null
               ? 'Too little loss to split'
-              : `${f.percent(Math.max(0, leanShare), { maximumFractionDigits: 0 })} of ${plain(-(split ?? 0))} kg lost`,
+              : `${f.percent(Math.max(0, leanShare), { maximumFractionDigits: 0 })} of ${plain(f, -(split ?? 0))} kg lost`,
       }
   const goalFacts = shown
     ? {
@@ -131,13 +128,13 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
   const weightFacts = shown
     ? {
         figure: {
-          value: dayFocus.readout(plain(lastMean), (d) => {
+          value: dayFocus.readout(plain(f, lastMean), (d) => {
             const v = d.weight ?? d.mean
-            return v === null ? '-' : plain(v)
+            return v === null ? '-' : plain(f, v)
           }),
           unit: 'kg',
           delta: {
-            value: `${signed(-lost)} kg`,
+            value: `${signed(f, -lost)} kg`,
             polarity: 'up-bad' as const,
             label: 'since start',
           },
@@ -153,13 +150,15 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
     shown && lastReading !== undefined
       ? {
           figure: {
-            value: readingFocus.readout(signed(lastReading.fatDelta), (r) => signed(r.fatDelta)),
+            value: readingFocus.readout(signed(f, lastReading.fatDelta), (r) =>
+              signed(f, r.fatDelta),
+            ),
             unit: 'kg fat',
             ...(previousReading === undefined
               ? {}
               : {
                   delta: {
-                    value: signed(lastReading.fatDelta - previousReading.fatDelta),
+                    value: signed(f, lastReading.fatDelta - previousReading.fatDelta),
                     polarity: 'up-bad' as const,
                     label: 'vs prior',
                   },
@@ -171,7 +170,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
             {
               label: 'Body fat',
               value: live
-                ? readingFocus.readout(`${plain(lastReading.bf)}%`, (r) => `${plain(r.bf)}%`)
+                ? readingFocus.readout(`${plain(f, lastReading.bf)}%`, (r) => `${plain(f, r.bf)}%`)
                 : '-',
             },
           ] as const,
@@ -194,7 +193,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
         <StatCell
           title="Weekly rate"
           subtitle="last 4 weeks"
-          value={live ? signed(cut.rate, 2) : null}
+          value={live ? signed(f, cut.rate, 2) : null}
           unit="kg/wk"
           {...rateFacts}
           phase={phase}
@@ -202,15 +201,15 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
         <StatCell
           title="Lean mass"
           subtitle="since first reading"
-          value={live && lastReading !== undefined ? signed(lastReading.leanDelta) : null}
+          value={live && lastReading !== undefined ? signed(f, lastReading.leanDelta) : null}
           unit="kg"
           {...leanFacts}
           phase={phase}
         />
         <StatCell
           title="To goal"
-          subtitle={`${plain(cut.goal)} kg`}
-          value={live ? plain(Math.max(0, remaining)) : null}
+          subtitle={`${plain(f, cut.goal)} kg`}
+          value={live ? plain(f, Math.max(0, remaining)) : null}
           unit="kg"
           {...goalFacts}
           phase={phase}
@@ -225,13 +224,13 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
           {...weightFacts}
           chart={() => (
             <CartesianChart
-              label={`Body weight over ${cut.days.length} days: daily weigh-ins, their 7-day mean and the planned path to ${plain(cut.goal)} kg`}
+              label={`Body weight over ${cut.days.length} days: daily weigh-ins, their 7-day mean and the planned path to ${plain(f, cut.goal)} kg`}
               data={cut.days}
               x={{ value: (d) => d.at, ...xAxis }}
               y={{
                 domain: { floor: cut.goal - 1, pad: 0.04 },
                 title: 'kg',
-                format: (v) => v.toFixed(0),
+                format: (v) => f.number(v, { digits: 0 }),
               }}
               height="fill"
               focus={dayFocus}
@@ -240,7 +239,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
                   value: cut.goal,
                   color: CUT_SERIES.plan,
                   dashed: true,
-                  label: `Goal ${plain(cut.goal)}`,
+                  label: `Goal ${plain(f, cut.goal)}`,
                 },
               ]}
               series={[
@@ -250,7 +249,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
                   label: 'Weigh-in',
                   color: CUT_SERIES.daily,
                   y: (d) => d.weight,
-                  format: (v) => `${plain(v)} kg`,
+                  format: (v) => `${plain(f, v)} kg`,
                 },
                 {
                   mark: 'line',
@@ -260,18 +259,18 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
                   y: (d) => d.mean,
                   weight: 'strong',
                   gaps: 'connect',
-                  format: (v) => `${v.toFixed(2)} kg`,
+                  format: (v) => `${f.number(v, { digits: 2 })} kg`,
                 },
                 {
                   mark: 'line',
                   key: 'plan',
-                  label: `Plan, ${plain(cut.planRate)} kg/wk`,
+                  label: `Plan, ${plain(f, cut.planRate)} kg/wk`,
                   color: CUT_SERIES.plan,
                   y: (d) => d.plan,
                   weight: 'quiet',
                   dash: true,
                   role: 'reference',
-                  format: (v) => `${v.toFixed(2)} kg`,
+                  format: (v) => `${f.number(v, { digits: 2 })} kg`,
                 },
               ]}
             />
@@ -290,7 +289,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
               x={{ value: (r) => r.at, ...xAxis }}
               y={{
                 domain: { ceil: 0.5, pad: 0.1 },
-                format: (v) => signed(v, deltaDigits),
+                format: (v) => signed(f, v, deltaDigits),
               }}
               height="fill"
               focus={readingFocus}
@@ -303,7 +302,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
                   color: CUT_SERIES.trend,
                   y: (r) => r.fatDelta,
                   weight: 'strong',
-                  format: (v) => `${signed(v, 2)} kg`,
+                  format: (v) => `${signed(f, v, 2)} kg`,
                 },
                 {
                   mark: 'dot',
@@ -321,7 +320,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
                   color: CUT_SERIES.lean,
                   y: (r) => r.leanDelta,
                   weight: 'strong',
-                  format: (v) => `${signed(v, 2)} kg`,
+                  format: (v) => `${signed(f, v, 2)} kg`,
                 },
                 {
                   mark: 'dot',

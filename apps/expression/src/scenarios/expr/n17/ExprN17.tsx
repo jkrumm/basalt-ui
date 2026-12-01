@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { ReactElement } from 'react'
 import { text } from '@tanstack/charts/text'
-import { useFormat } from 'basalt-ui'
+import { type Format, useFormat } from 'basalt-ui'
 import { BarList } from 'basalt-ui/cards'
 import { CardGrid, Page } from 'basalt-ui/page'
 import { CartesianChart, ChartCard, chartLabels, useChartFocus } from 'basalt-ui/charts'
@@ -11,7 +11,7 @@ import type { ScenarioProps } from '../../shot-state'
 import { CORES, LIMIT, SWAP_GB, TOTAL_GB, hostMemory } from './fixture'
 import type { Sample } from './fixture'
 
-const gb = (n: number): string => `${n.toFixed(1)} GB`
+const gb = (f: Format, n: number): string => `${f.number(n, { digits: 1 })} GB`
 const pct = (n: number): string => `${Math.round(n)}`
 
 const statusFor = (pressure: number) =>
@@ -43,7 +43,7 @@ export function ExprN17Scenario({ shotState, fixture }: ScenarioProps): ReactEle
 
   const focus = useChartFocus(rows, {
     announce: (s) =>
-      `${stamp(s)}: pressure ${pct(s.pressure)}%, swap ${gb(s.swap)}, load ${s.load}`,
+      `${stamp(s)}: pressure ${pct(s.pressure)}%, swap ${gb(f, s.swap)}, load ${s.load}`,
   })
 
   const sorted = shotState === 'empty' ? [] : [...classes].sort((a, b) => b.gb - a.gb)
@@ -79,8 +79,8 @@ export function ExprN17Scenario({ shotState, fixture }: ScenarioProps): ReactEle
               label: 'Swap',
               value: now
                 ? focus.readout(
-                    `${now.swap.toFixed(1)} of ${SWAP_GB} GB`,
-                    (s) => `${s.swap.toFixed(1)} of ${SWAP_GB} GB`,
+                    `${f.number(now.swap, { digits: 1 })} of ${SWAP_GB} GB`,
+                    (s) => `${f.number(s.swap, { digits: 1 })} of ${SWAP_GB} GB`,
                   )
                 : '-',
             },
@@ -158,7 +158,7 @@ export function ExprN17Scenario({ shotState, fixture }: ScenarioProps): ReactEle
           ]}
           max={TOTAL_GB}
           bodyRows={5}
-          format={gb}
+          format={(v) => gb(f, v)}
         />
       </CardGrid>
     </Page>

@@ -1,3 +1,4 @@
+import { useFormat } from 'basalt-ui'
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
 import { CartesianChart, ChartCard } from 'basalt-ui/charts'
 import type { Series, SeriesColor } from 'basalt-ui/charts'
@@ -48,11 +49,12 @@ export function BelowAlert(props: {
   colors: Colors
 }): ReactElement {
   const { prices, alert, colors } = props
+  const f = useFormat()
   const below = prices.filter((p) => p.floor < alert).length
   return (
     <ChartCard
       title="Floor against the alert"
-      subtitle={`days under ${alert.toFixed(2)} ETH in red`}
+      subtitle={`days under ${f.number(alert, { digits: 2 })} ETH in red`}
       figure={{ value: below, unit: 'days below' }}
       chart={(box) => (
         <CartesianChart

@@ -57,7 +57,7 @@ export function ExprN13Scenario({ shotState, fixture }: ScenarioProps) {
   const paused = rows.filter((r) => r.perMonth === 0)
   const pct = first === 0 ? 0 : (added / first) * 100
   const delta: Delta = {
-    value: `${added > 0 ? '+' : added < 0 ? '−' : ''}${Math.abs(pct).toFixed(1)}%`,
+    value: `${fmt.number(pct, { digits: 1, signed: true })}%`,
     polarity: 'up-bad',
     label: 'since Dec',
   }

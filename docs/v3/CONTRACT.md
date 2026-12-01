@@ -128,7 +128,7 @@ waiver exists only for the deep-render paths the manifest declares. An id is nev
 The set of ids is not capped: a new check, or a split of an id, ships in a minor with a migration row.
 
 <!-- generated:rules -->
-20 ids, reported as `basalt/<id>`:
+22 ids, reported as `basalt/<id>`:
 
 | Id | Family | Profiles |
 |-|-|-|
@@ -152,6 +152,8 @@ The set of ids is not capped: a new check, or a split of an id, ships in a minor
 | `untrusted-markdown` | structure | parts, app |
 | `page-root` | structure | app |
 | `query-home` | structure | parts, app |
+| `format-home` | structure | bridge, parts, app, site |
+| `label-literal` | structure | bridge, parts, app, site |
 <!-- /generated -->
 
 ## 5. Manifest and budget
@@ -175,7 +177,7 @@ flag exits 1 naming the flag, and the editor hook (`lint --hook`) answers its ow
 verb, from `COMMAND_OPTIONS` and the two help texts:
 
 <!-- generated:cli -->
-- `init`: `--profile`, `--root`, `--tokens-out`, `--tokens-json-out`, `--extra`, `--accent`, `--neutral`, `--vibrancy`, `--selector`, `--no-install`, `--start`, `--harness`
+- `init`: `--profile`, `--root`, `--tokens-out`, `--tokens-json-out`, `--extra`, `--accent`, `--neutral`, `--vibrancy`, `--selector`, `--no-install`, `--start`, `--harness`, `--locales`
 - `sync`: `--force`, `--check`
 - `remove`: `--force`
 - `doctor`: no flags

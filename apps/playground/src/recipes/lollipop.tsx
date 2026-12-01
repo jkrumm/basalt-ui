@@ -1,3 +1,4 @@
+import { type Format, useFormat } from 'basalt-ui'
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
 import { CartesianChart, ChartCard, link } from 'basalt-ui/charts'
 import type { Series, SeriesColor } from 'basalt-ui/charts'
@@ -5,10 +6,11 @@ import type { ReactElement } from 'react'
 
 // #region recipe:lollipop
 export type Objective = { name: string; left: number }
-const percent = (v: number): string => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}%`
+const percent = (f: Format, v: number): string =>
+  f.percent(v, { digits: 1, signDisplay: 'exceptZero' })
 
 /** Dots that carry their status, on stems a custom series draws from zero. */
-export const lollipop = (dots: SeriesColor, stems: SeriesColor): Series<Objective>[] => [
+export const lollipop = (f: Format, dots: SeriesColor, stems: SeriesColor): Series<Objective>[] => [
   {
     mark: 'custom',
     key: 'stems',
@@ -34,7 +36,7 @@ export const lollipop = (dots: SeriesColor, stems: SeriesColor): Series<Objectiv
     label: 'Budget left',
     color: dots,
     y: (o) => o.left,
-    format: percent,
+    format: (v) => percent(f, v),
     // The common state keeps the series color; the two that need a hand take their tone.
     paint: (o) =>
       o.left < 0
@@ -54,6 +56,7 @@ export function BudgetLollipop(props: {
   colors: Colors
 }): ReactElement {
   const { objectives, colors } = props
+  const f = useFormat()
   const sorted = objectives.toSorted((a, b) => a.left - b.left)
   const spent = sorted.filter((o) => o.left < 0).length
   return (
@@ -66,9 +69,9 @@ export function BudgetLollipop(props: {
           label="Error budget left per objective, lowest first, colored by its state"
           data={sorted}
           x={{ value: (o) => o.name, ticks: [] }}
-          y={{ format: percent, domain: [-1, 1] }}
+          y={{ format: (v) => percent(f, v), domain: [-1, 1] }}
           refLines={[{ value: 0, color: colors.rule }]}
-          series={lollipop(colors.measure, colors.rule)}
+          series={lollipop(f, colors.measure, colors.rule)}
           height={box.height}
         />
       )}

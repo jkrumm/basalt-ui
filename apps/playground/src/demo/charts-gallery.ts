@@ -1,3 +1,4 @@
+import type { Format } from 'basalt-ui'
 /**
  * The data the `/charts` gallery draws: deterministic stand-ins shaped like the real thing, so every
  * shot of the page is the same picture. A seeded generator, never `Math.random`.
@@ -169,13 +170,13 @@ const RATES_BY_DAY = new Map(
 )
 
 /** A cell read against its weekday: the day's average failure rate and the cell's rank in it. */
-export function dayContext(cell: DeployCell): { label: string; value: string }[] {
+export function dayContext(f: Format, cell: DeployCell): { label: string; value: string }[] {
   const rates = RATES_BY_DAY.get(cell.day as (typeof WEEKDAYS)[number]) ?? []
   if (cell.rate === null || rates.length < 2) return []
   const mean = rates.reduce((a, b) => a + b) / rates.length
   const rank = rates.filter((r) => r > (cell.rate as number)).length + 1
   return [
-    { label: `${cell.day} average`, value: `${mean.toFixed(1)}%` },
+    { label: `${cell.day} average`, value: f.percent(mean / 100, { digits: 1 }) },
     { label: 'Rank in day', value: `${rank} of ${rates.length}` },
   ]
 }

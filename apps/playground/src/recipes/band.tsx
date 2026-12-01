@@ -1,3 +1,4 @@
+import { type Format, useFormat } from 'basalt-ui'
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
 import { CartesianChart, ChartCard } from 'basalt-ui/charts'
 import type { CartesianChartProps, SeriesColor } from 'basalt-ui/charts'
@@ -6,17 +7,17 @@ import type { ReactElement } from 'react'
 // #region recipe:band
 export type Day = { at: Date; floor: number; bid: number }
 type Colors = { measure: SeriesColor; compare: SeriesColor; rule: SeriesColor }
-const eth = (v: number): string => `${v.toFixed(2)} ETH`
+const eth = (f: Format, v: number): string => `${f.number(v, { digits: 2 })} ETH`
 type SpreadProps = Pick<CartesianChartProps<Day>, 'y' | 'refLines' | 'series'>
 
 /** The spread is a band series between the two prices; the one y axis stands on the right. */
-export function spreadChart(alert: number, c: Colors): SpreadProps {
+export function spreadChart(f: Format, alert: number, c: Colors): SpreadProps {
   return {
     // The domain fits the prices with a tenth of their span each side: a price has no zero baseline.
     y: {
       side: 'right',
       ticks: 4,
-      format: (v) => v.toFixed(2),
+      format: (v) => f.number(v, { digits: 2 }),
       domain: ([lo, hi]) => [lo - (hi - lo) / 10, hi + (hi - lo) / 10],
     },
     refLines: [{ value: alert, color: c.rule, dashed: true, onAxis: true }],
@@ -35,7 +36,7 @@ export function spreadChart(alert: number, c: Colors): SpreadProps {
         label: 'Floor',
         color: c.measure,
         y: (d) => d.floor,
-        format: eth,
+        format: (v) => eth(f, v),
       },
       {
         mark: 'line',
@@ -58,20 +59,25 @@ export function FloorSpread(props: {
   colors: Colors
 }): ReactElement {
   const { days, alert, colors } = props
+  const f = useFormat()
   const last = days.at(-1)
-  const spread = last === undefined ? null : { label: 'Spread', value: eth(last.floor - last.bid) }
+  const spread =
+    last === undefined ? null : { label: 'Spread', value: eth(f, last.floor - last.bid) }
   return (
     <ChartCard
       title="Floor price"
       subtitle="lowest ask and top bid, 90 days"
-      figure={{ value: last?.floor.toFixed(3) ?? null, unit: 'ETH' }}
+      figure={{
+        value: last === undefined ? null : f.number(last.floor, { digits: 3 }),
+        unit: 'ETH',
+      }}
       footer={[spread]}
       chart={(box) => (
         <CartesianChart
           label="Floor price and top bid over 90 days, with the spread between them and the alert"
           data={days}
           x={{ value: (d) => d.at }}
-          {...spreadChart(alert, colors)}
+          {...spreadChart(f, alert, colors)}
           height={box.height}
         />
       )}
