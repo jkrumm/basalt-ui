@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
-import { newestInRange } from './newest-peers'
+import { newestInRange, rangesOf } from './newest-peers'
 
 const versions = ['4.3.4', '4.3.5', '4.3.6', '4.4.0', '5.0.0', '5.1.0-beta.1']
 
@@ -23,5 +23,13 @@ describe('newestInRange', () => {
 
   it('is null when nothing fits', () => {
     expect(newestInRange(versions, '^6.0.0')).toBeNull()
+  })
+})
+
+describe('rangesOf', () => {
+  it('moves the engines with the peers, so an engine release is seen without an app', () => {
+    expect(
+      rangesOf({ dependencies: { engine: '~1.0.0' }, peerDependencies: { react: '^19' } }),
+    ).toEqual({ engine: '~1.0.0', react: '^19' })
   })
 })

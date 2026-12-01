@@ -39,30 +39,30 @@ composite directory. **Declared L1 exception:** `src/core/list` (the option mode
 ## 2. Subpaths and peers
 
 Every published subpath, its layer and its optional peers, from `src/surfaces.ts`. No peer is required: a consumer
-installs the peers of the subpaths it imports, and `basalt()` and `doctor` name the missing one. A public type is
-importable from a published entry, never from `basalt-ui/core/*` alone. One import path per symbol. The generated
-docs under `node_modules/basalt-ui/docs/` and `llms.txt` carry each export.
+installs the framework it builds on, the engines are `dependencies` of the package and in no row, and `basalt()` and
+`doctor` name a missing peer. A public type is importable from a published entry, never from `basalt-ui/core/*` alone.
+One import path per symbol. The generated docs under `node_modules/basalt-ui/docs/` and `llms.txt` carry each export.
 
 <!-- generated:subpaths -->
 | Subpath | Layer | Optional peers |
 |-|-|-|
 | `basalt-ui` | ui | none |
-| `basalt-ui/charts` | headless | `@tanstack/charts`, `d3-scale` |
+| `basalt-ui/charts` | headless | none |
 | `basalt-ui/tokens` | headless | none |
 | `basalt-ui/vite` | build-tooling | `vite`, `vite-plugin-pwa` |
-| `basalt-ui/table` | ui | `@tanstack/react-table`, `@base-ui/react` |
-| `basalt-ui/content` | ui | `@base-ui/react`, `shiki`, `@shikijs/langs`, `@shikijs/themes`, `pele`, `react-markdown`, `remark-gfm`, `rehype-sanitize`, `remend` |
-| `basalt-ui/controls` | ui | `@base-ui/react`, `react-day-picker` |
+| `basalt-ui/table` | ui | none |
+| `basalt-ui/content` | ui | none |
+| `basalt-ui/controls` | ui | none |
 | `basalt-ui/router` | headless | `@tanstack/react-router` |
 | `basalt-ui/data` | headless | `@tanstack/react-query` |
-| `basalt-ui/form` | ui | `@base-ui/react`, `@tanstack/react-form` |
-| `basalt-ui/page` | ui | `@base-ui/react` |
-| `basalt-ui/cards` | ui | `@base-ui/react`, `react-day-picker` |
+| `basalt-ui/form` | ui | `@tanstack/react-form` |
+| `basalt-ui/page` | ui | none |
+| `basalt-ui/cards` | ui | none |
 | `basalt-ui/motion` | ui | `motion` |
-| `basalt-ui/ai` | ui | `@base-ui/react`, `shiki`, `@shikijs/langs`, `@shikijs/themes`, `pele`, `react-markdown`, `remark-gfm`, `rehype-sanitize`, `remend` |
-| `basalt-ui/ui/*` | ui | `@base-ui/react`, `@atlaskit/pragmatic-drag-and-drop`, `@headless-tree/core`, `@tanstack/react-virtual`, `react-day-picker`, `react-resizable-panels` |
+| `basalt-ui/ai` | ui | none |
+| `basalt-ui/ui/*` | ui | none |
 | `basalt-ui/core/*` | ui | none |
-| `basalt-ui/shell` | ui | `@base-ui/react`, `@tanstack/react-router`, `@tanstack/react-hotkeys`, `@atlaskit/pragmatic-drag-and-drop` |
+| `basalt-ui/shell` | ui | `@tanstack/react-router` |
 | `basalt-ui/lint` | build-tooling | none |
 | `basalt-ui/stylelint` | build-tooling | none |
 | `basalt-ui/testing` | build-tooling | `@axe-core/playwright` |
@@ -76,8 +76,8 @@ docs under `node_modules/basalt-ui/docs/` and `llms.txt` carry each export.
 | `basalt-ui/starlight.css` | non-js-asset | none |
 | `basalt-ui/astro/BasaltFonts.astro` | non-js-asset | none |
 | `basalt-ui/astro/SiteHead.astro` | non-js-asset | none |
-| `basalt-ui/astro/mdx/Chart.astro` | non-js-asset | `@tanstack/charts`, `d3-scale` |
-| `basalt-ui/astro/mdx/DataTable.astro` | non-js-asset | `@tanstack/react-table`, `@base-ui/react` |
+| `basalt-ui/astro/mdx/Chart.astro` | non-js-asset | none |
+| `basalt-ui/astro/mdx/DataTable.astro` | non-js-asset | none |
 | `basalt-ui/fonts.css` | non-js-asset | none |
 | `basalt-ui/archify.css` | non-js-asset | none |
 | `basalt-ui/table.css` | non-js-asset | none |
@@ -85,8 +85,9 @@ docs under `node_modules/basalt-ui/docs/` and `llms.txt` carry each export.
 | `basalt-ui/configs/*` | non-js-asset | none |
 <!-- /generated -->
 
-Peer versions follow their class: caret from the tested floor for stable majors with a public API, tilde for peers
-coupled to internals (`@base-ui/react`, `@tanstack/react-table`, `@tanstack/charts`), exact for 0.x and alpha tooling.
+Peer and engine versions follow their class: caret from the tested floor for stable majors with a public API, tilde
+where basalt is coupled to internals (`@base-ui/react`, `@tanstack/react-table`, `@tanstack/charts`), exact for 0.x and
+alpha tooling.
 
 **Free with eject.** `basalt-ui/core/*` and the `basalt-ui/ui/*` modules that are no primitive are published so an
 ejected part can import them. They are reachable, not part of the frozen surface: one may change or go in a minor

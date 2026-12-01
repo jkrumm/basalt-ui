@@ -13,8 +13,8 @@ Building a dashboard app means wiring a primitive set, a chart system, a typed t
 
 ```bash
 bun add basalt-ui
-# every peer is optional: install what the subpaths you import need
-bun add react react-dom @base-ui/react tailwindcss @tanstack/react-router @tanstack/react-query
+# basalt-ui ships its engines; install the framework you build on (every peer is optional)
+bun add react react-dom tailwindcss @tanstack/react-router @tanstack/react-query
 ```
 
 Scaffold the repo doctrine (Claude Code rules + skills, `AGENTS.md` block, `DESIGN.md` seed, toolchain seeds):
