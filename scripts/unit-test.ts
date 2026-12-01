@@ -40,24 +40,29 @@ import type { UnitPick } from './unit-select'
  * Files that run in a process of their own, each with that process's peak in MiB rounded up. The first is there for its
  * time: the shot harness waits on a real browser for two to three minutes, and inside a chunk it ran after that chunk's
  * other files had started it late, so one process outlasted the rest of the CI unit job; alone and first it runs beside
- * them (2026-11-30: 260 MiB, 122 s of which 28 s CPU; docs/v3/verdicts/ci-cost.md). The others peaked above 700 MiB (measured alone, 2026-11-21; gen-llms, gen-llms-assert and
- * tests/agent-doc-drift re-measured 2026-11-22 after the shared llms program; gen-docs, gen-llms and gen-ui 2026-11-29, gen-ui after its tests shared one parse of the real tree; two of them in one chunk stacked to 2.4 GiB). The cost lets a parallel run keep the sum of what runs under its budget
- * (scripts/unit-parallelism.ts). A rename fails loudly rather than going unnoticed.
+ * them (2026-11-30: 260 MiB, 122 s of which 28 s CPU; docs/v3/verdicts/ci-cost.md). The others each hold about 700 MiB or more, enough to push a chunk over CHUNK_MIB; two of them in one chunk
+ * stacked to 2.4 GiB. The cost lets a parallel run keep the sum of what runs under its budget
+ * (scripts/unit-parallelism.ts), so it is the peak on the step host, measured 2026-12-01 (peakNote prints it on every
+ * run) plus the up to 80 MiB it varies between runs; gen-llms keeps the larger figure the mini measures. A rename fails loudly rather than going unnoticed.
  */
 const HEAVY_MIB: Record<string, number> = {
   'packages/basalt-ui/src/cli/shot/harness.test.ts': 300,
-  'packages/basalt-ui/scripts/check-agent-doc-drift.test.ts': 1100,
-  'packages/basalt-ui/scripts/gen-docs.test.ts': 1100,
-  'packages/basalt-ui/scripts/gen-llms-assert.test.ts': 1050,
+  'packages/basalt-ui/scripts/check-agent-doc-drift.test.ts': 1500,
+  'packages/basalt-ui/scripts/gen-docs.test.ts': 1150,
+  'packages/basalt-ui/scripts/gen-llms-assert.test.ts': 1150,
   'packages/basalt-ui/scripts/gen-llms.test.ts': 1750,
-  'packages/basalt-ui/scripts/gen-ui.test.ts': 1200,
-  'packages/basalt-ui/scripts/migrating-imports.test.ts': 750,
-  'packages/basalt-ui/src/page/define-overlays.test.tsx': 900,
-  'tests/agent-doc-drift.test.ts': 1100,
+  'packages/basalt-ui/scripts/gen-ui.test.ts': 1250,
+  'packages/basalt-ui/scripts/migrating-imports.test.ts': 1400,
+  'tests/agent-doc-drift.test.ts': 1200,
+  'packages/basalt-ui/scripts/check-rule-tags.test.ts': 1400,
+  'packages/basalt-ui/src/cli/sync/site-set.test.ts': 850,
+  'packages/basalt-ui/src/table/parts/virtual.test.tsx': 850,
+  'packages/basalt-ui/tests/agent/live-5.test.ts': 900,
+  'packages/basalt-ui/tests/agent/sk-7.test.ts': 900,
 }
 const HEAVY = Object.keys(HEAVY_MIB)
 
-/** A chunk of 40 files peaked at 870 MiB at most (measured 2026-11-21, the playground matrix chunk). */
+/** A chunk of 40 files peaks at about 800 MiB at most on the step host (measured 2026-12-01). */
 const CHUNK_MIB = 900
 
 const CHUNK = 40
@@ -176,6 +181,23 @@ function costMib(group: string[]): number {
     : CHUNK_MIB
 }
 
+/**
+ * The process's own peak (its subprocesses not counted), in a parallel run beside its estimate. The estimates go
+ * stale as files join a chunk or a heavy file grows, and a run then holds more than the budget with nothing red: a
+ * process of a parallel run over its estimate says so here, on Linux. Move the file behind it into HEAVY_MIB, or raise its entry.
+ */
+function peakNote(proc: ReturnType<typeof Bun.spawn>, group: string[]): string {
+  const bytes = proc.resourceUsage()?.maxRSS
+  if (bytes === undefined) return 'peak unknown'
+  const mib = Math.round(Number(bytes) / 1024 / 1024)
+  // a serial run reckons with no estimate
+  if (width === 1) return `peak ${mib} MiB`
+  const cost = costMib(group)
+  // the estimates are Linux peaks (the step host's); macOS counts a process higher, so there the flag says nothing
+  const over = process.platform === 'linux' && mib > cost
+  return `peak ${mib} MiB, estimate ${cost}${over ? ` (over: from ${group[0]})` : ''}`
+}
+
 const running = new Set<ReturnType<typeof Bun.spawn>>()
 const killed = new Set<ReturnType<typeof Bun.spawn>>()
 const failedFiles: string[] = []
@@ -213,6 +235,7 @@ async function run(index: number, group: string[]): Promise<boolean> {
   if (serial) {
     const code = await proc.exited
     running.delete(proc)
+    console.log(`unit-test: ${label}, ${peakNote(proc, group)}`)
     return code === 0
   }
   const [out, err, code] = await Promise.all([
@@ -227,7 +250,9 @@ async function run(index: number, group: string[]): Promise<boolean> {
     console.log(`\nunit-test: ${label} stopped after ${seconds}s, another process failed`)
     return true
   }
-  console.log(`\nunit-test: ${label}, exit ${code}, ${seconds}s\n${out}${err}`)
+  console.log(
+    `\nunit-test: ${label}, exit ${code}, ${seconds}s, ${peakNote(proc, group)}\n${out}${err}`,
+  )
   return code === 0
 }
 
