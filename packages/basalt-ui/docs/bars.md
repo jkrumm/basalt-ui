@@ -17,7 +17,7 @@ normalised by `layout`.
 
 ```ts
 Bars<D>(props: BarsProps<D>): ReactElement
-  x: XConfig<D>
+  x: XConfig<D, string | number | Date>
   y2?: Omit<YConfig, "gutter" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
   data: readonly D[]
   events?: readonly ChartEvent[]  // Dated events on the x axis, see {@link ChartEvent}
