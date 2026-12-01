@@ -1,0 +1,13 @@
+{
+  "why": "The owner switched the playground to German on 2026-12-01: \"it does, but only for some items. So then probably [...] the translation isn't full.\" The package's built-in words follow the language since reach-i18n-packs; the playground's own words are English literals (src/demo/i18n.ts says so). The guards of reach-i18n-guards switch on only once an app declares two locales, so no app on master proves them yet. The owner asked on 2026-11-30 for language guards \"that we cannot bypass that easily\" and a structure that scales; the playground is where every row and the last look see it first, before planning poker.",
+  "what": "apps/playground/** (its .basalt/manifest.json, package.json, the pages left after rc-playground, src/demo/i18n.ts), the localisation recipe reach-i18n-labels shipped, the quality matrix's language cells.",
+  "change": "Declare the locales en, de, es, fr and zh-Hans in the playground's manifest, so label-literal, format-home and the doctor's missing-translation check hold it. Follow the recipe as shipped: its catalogue library, catalogues split by language and route, one glossary, each translation checked by translating it back. Where the recipe misses a step the playground needs, fix the recipe in the same PR (packages/basalt-ui in its own commit). Decided: every word a reader sees on a kept page is translated, nav labels, titles, tour lines, buttons, headings, empty states and tooltips included; fixture records (product, supplier and person names, codes) stay as data. Remove the line rc-playground put on /settings about English words. Run the pseudo-locale once and fix the labels it cuts.",
+  "acceptance": [
+    "With five locales declared, basalt-ui lint on the playground reports no label-literal finding, and any waiver is a line with its reason in .basalt/record.txt",
+    "basalt-ui doctor passes in apps/playground; removing one German message makes it fail",
+    "The matrix's language cells show every tour stop in German and Simplified Chinese with no English word outside the listed fixture names",
+    "make check passes and the full quality matrix passes"
+  ],
+  "out_of_scope": "Right-to-left. apps/expression and the marketing site. New message packs for the package.",
+  "commits": "Conventional, empty scope, header at most 80 characters, packages/basalt-ui/** in its own commits. Never feat!: and no BREAKING CHANGE footer (docs/release.md). Delete a route together with every name of it in the same commit."
+}
