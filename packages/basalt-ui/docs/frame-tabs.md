@@ -28,6 +28,8 @@ frameTabs<T extends string>(spec: FilterSpec<T>): FrameTabs
   facets?: readonly { value: T; count: number; }[]  // Counts per option, from `facetCounts` over the rows the other filters keep
   as?: ControlForm<T>  // A built-in form of the value, or a declared kind; an unknown name does not compile
   unit?: "day" | "week" | "month"  // The step of a `date-stepper`
+  now?: number  // A `date-stepper`'s clock in epoch ms, for a page on a fixed time
+  timeZone?: string  // The IANA zone that decides a `date-stepper`'s today
 ```
 
 `FrameTabs` import from `basalt-ui/cards`: `import type { FrameTabs } from 'basalt-ui/cards'`.

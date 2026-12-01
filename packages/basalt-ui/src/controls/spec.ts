@@ -39,6 +39,7 @@ type WidgetMemberHandle<T, M> = MemberHandle<T, M> & { readonly scope: 'widget' 
  * @example
  * spec(overview.widget.latency.range, 'Range', { as: 'segmented' }) // for a card slot
  * spec(globals.field.range, 'Range') // for a page bar or the shell
+ * spec(plan.widget.week.start, 'Week', { as: 'date-stepper', unit: 'week', now: AS_OF }) // a fixed clock
  * spec(globals.field.tags, 'Tags', { options: [{ value: 'api', label: 'API' }] }) // a multi
  */
 export function spec<T>(

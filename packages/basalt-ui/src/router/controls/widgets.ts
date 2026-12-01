@@ -7,15 +7,15 @@
  * pins, and `clear()` unsets the key (explicit `undefined`, never a delete). A widget field is any
  * URL kind (`enum`, `multi`, `string`, `number`, `boolean`, `range`); a range adds
  * `w.<widget>.<field>.from` and `.to` for a custom window, and a multi keeps its own selection
- * whole (an override never merges with the inherited one). At most two fields per widget: a card
- * head shows two controls, the rest of a card's fields go to its toolbar. The `w.` prefix is
+ * whole (an override never merges with the inherited one). A widget has as many fields as its card
+ * draws: the cap of two is on the head's `controls` slot, not on the widget. The `w.` prefix is
  * reserved.
  */
 import type { ControlHandle } from '../../core/ports'
 import { BRAND, brandedValidator, extendValidator } from './brand'
 import type { ControlsValidator, Scope } from './brand'
 import { rangeCodec, writableRange } from './codec'
-import type { Codec, Raw, RangeValue } from './codec'
+import type { Codec, NumberBounds, Raw, RangeValue } from './codec'
 import { labelOf, optionsOf } from './field'
 import type { FieldOption, FieldSpec } from './field'
 import type { LinkWrite, LooseRouter, UnionToIntersection } from './define'
@@ -48,21 +48,6 @@ type ValueOf<H extends WidgetField> = H extends WidgetSource
 /** What `options` list: a multi's members, a range's presets, a closed scalar's values. */
 type Member<V> = V extends readonly (infer M)[] ? M : V extends RangeValue<infer P> ? P : V & string
 
-type LastOf<U> =
-  UnionToIntersection<U extends unknown ? (arg: U) => void : never> extends (arg: infer L) => void
-    ? L
-    : never
-
-/** `true` when the key union has at most two members. */
-type AtMostTwo<K> = [Exclude<K, LastOf<K> | LastOf<Exclude<K, LastOf<K>>>>] extends [never]
-  ? true
-  : false
-
-/** Intersected with the config's `widgets`: a widget with three fields becomes `never`. */
-export type ValidWidgets<W> = {
-  [I in keyof W]: AtMostTwo<keyof W[I]> extends true ? unknown : never
-}
-
 /**
  * The URL params of one widget field under `Key`: the value itself, or for a range the preset under
  * `Key` and a custom window under `${Key}.from` and `${Key}.to`.
@@ -91,6 +76,8 @@ export type WidgetHandle<V, K extends WidgetKind = WidgetKind, S = Raw> = Omit<
   readonly codec: Codec<V>
   /** The bound handle's fallback, or the owned field's own. */
   readonly fallback: V
+  /** The number field's `min`, `max`, `step` and `int`: what a card's slider or number input reads. */
+  readonly bounds?: NumberBounds | undefined
   readonly history: 'replace'
   readonly url: true
   /** Every URL param the field owns: its key, and for a range `.from` and `.to`. */
@@ -109,6 +96,11 @@ export type WidgetHandles<W> = {
       : never
   }
 }
+
+/** Any widget handle of a store: what its `useReset({ only })` takes beside its field handles. */
+export type AnyWidgetHandle<W> = {
+  [I in keyof W & string]: WidgetHandles<W>[I][keyof WidgetHandles<W>[I]]
+}[keyof W & string]
 
 /** The optional `w.<widget>.<field>` keys a page route's search carries. */
 export type WidgetSearch<W> = UnionToIntersection<
@@ -167,6 +159,9 @@ type RuntimeSource = WidgetSource & {
   /** A field handle's option label at a locale (its `.labels()` may be lazy). */
   readonly label?: (value: unknown, locale?: string) => string
   readonly fallback: unknown
+  readonly bounds?: NumberBounds | undefined
+  /** A widget field that owns its choice: no global or page field stands behind it. */
+  readonly owned?: true
 }
 
 type Binding = {
@@ -182,7 +177,6 @@ type Binding = {
 
 const SEGMENT_RE = /^[A-Za-z0-9_-]+$/
 const WIDGET_KINDS: readonly string[] = ['enum', 'multi', 'string', 'number', 'boolean', 'range']
-const MAX_FIELDS = 2
 
 /**
  * Widget id to the stores that declare it. Two page stores on sibling routes may each declare `trend`:
@@ -231,6 +225,8 @@ function runtimeSource(declared: WidgetField, key: string): RuntimeSource | unde
     options: optionsOf(own),
     label: (value, locale) => labelOf(own, value, locale),
     fallback: own.fallback,
+    bounds: own.bounds,
+    owned: true,
   }
 }
 
@@ -259,7 +255,6 @@ function bindingsOf(ctx: WidgetContext): Binding[] {
   for (const [widget, fields] of Object.entries(ctx.widgets)) {
     if (!SEGMENT_RE.test(widget)) fail(`widget id "${widget}" is not a plain identifier`)
     const names = Object.keys(fields)
-    if (names.length > MAX_FIELDS) fail(`widget "${widget}" has more than ${MAX_FIELDS} fields`)
     for (const field of names) {
       const declared = fields[field] as WidgetField | undefined
       if (!SEGMENT_RE.test(field))
@@ -322,6 +317,7 @@ function widgetHandle(binding: Binding, io: StoreIo): WidgetHandle<unknown> {
     get fallback() {
       return source.fallback
     },
+    bounds: source.bounds,
     history: 'replace',
     url: true,
     params,
@@ -330,6 +326,8 @@ function widgetHandle(binding: Binding, io: StoreIo): WidgetHandle<unknown> {
       io.useRouter()
       const override = io.useSelect((search) => overrideOf(binding, search), true)
       const [inherited] = source.useValue()
+      // An owned field overrides nothing: no `Local` cue and no reset to a global.
+      if (source.owned === true) return { source: 'own', inherited: undefined }
       const resolved = resolveWidget(override, inherited, source.fallback)
       return { source: resolved.source, inherited: resolved.inherited }
     },
@@ -383,6 +381,12 @@ function withWidgetKeys(store: WidgetStore, bindings: readonly Binding[]): void 
   store.validateSearch = validateSearch as never
   store.extend = ((schema: Parameters<typeof extendValidator>[1]) =>
     extendValidator(validateSearch as never, schema)) as never
+}
+
+/** Whether `handle` is one of the store's own, a field or a widget field: what `useReset` takes. */
+export function ownsHandle(fields: object, store: object, handle: unknown): boolean {
+  const cards = Object.values((store as { widget?: Record<string, object> }).widget ?? {})
+  return [fields, ...cards].some((group) => Object.values(group).includes(handle))
 }
 
 /** Attaches `widget` and `useOverrides` to a finished store and widens its validator. */

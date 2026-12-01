@@ -233,6 +233,25 @@ describe('one renderer per kind', () => {
     expect(b.container.querySelector('[data-slot="number-field"]')).not.toBeNull()
   })
 
+  test('number: a slider prints its value', () => {
+    const handle = memoryHandle('n', 5, { kind: 'number', bounds: { min: 0, max: 10 } })
+    const { container } = show(<ControlView spec={spec(handle, 'Count', { as: 'slider' })} />)
+    expect(container.querySelector('[data-slot="slider"]')?.textContent).toContain('5')
+  })
+
+  test('string: a date stepper steps from the clock it is given, in its zone', () => {
+    const handle = memoryHandle('day', '', { kind: 'string' })
+    // 23:30 UTC on the 1st is already the 2nd in Berlin.
+    const now = Date.parse('2026-03-01T23:30:00Z')
+    const { getByRole } = show(
+      <ControlView
+        spec={spec(handle, 'Day', { as: 'date-stepper', now, timeZone: 'Europe/Berlin' })}
+      />,
+    )
+    fireEvent.click(getByRole('button', { name: 'Next' }))
+    expect(handle.writes).toEqual(['2026-03-03'])
+  })
+
   test('string: a date stepper with as, its next step written and today unset', () => {
     const handle = memoryHandle('day', '2026-03-31', { kind: 'string' })
     const { getByRole } = show(

@@ -31,11 +31,11 @@ import { hrefHook } from './href'
 import type { ValuesOf, WindowOf } from './values'
 import { KEEP_KEY, chosenStrip, orderMiddlewares } from './middleware'
 import { assertNoConflict, assertNoUrlThunk, claimParams } from './ownership'
-import { attachWidgets } from './widgets'
+import { attachWidgets, ownsHandle } from './widgets'
 import type {
+  AnyWidgetHandle,
   Overrides,
   StoreIo,
-  ValidWidgets,
   WidgetHandles,
   WidgetSearch,
   WidgetStore,
@@ -151,6 +151,10 @@ export type HandleOf<Key extends string, X> =
       ? FieldHandle<V, K, ParamsOf<Key, X>, H>
       : never
 
+type OwnHandle<F, W> =
+  | { [K in keyof F & string]: HandleOf<K, F[K]> }[keyof F & string]
+  | AnyWidgetHandle<W>
+
 export type DefineControlsConfig<Id extends string, Scp extends Scope, F, W = {}> = {
   /** App-unique; the device lane stores under `basalt:<id>`. */
   readonly id: Id
@@ -170,9 +174,9 @@ export type DefineControlsConfig<Id extends string, Scp extends Scope, F, W = {}
   readonly retain?: readonly string[]
   /**
    * Page stores only: cards bound to a scalar handle, or owning a scalar `field.*` spec. A widget
-   * inherits the handle's value, writes only its own `w.<widget>.<field>` key; two fields each.
+   * inherits the handle's value, writes only its own `w.<widget>.<field>` key.
    */
-  readonly widgets?: W & ValidWidgets<W>
+  readonly widgets?: W
 }
 
 export type Controls<Id extends string, Scp extends Scope, F, W = {}> = {
@@ -210,13 +214,9 @@ export type Controls<Id extends string, Scp extends Scope, F, W = {}> = {
   /**
    * Unsets every field of the store (one navigate for the URL fields), the view tab and the open
    * record with the filters; never writes a fallback. `useReset({ only: [handle, …] })` unsets just
-   * those fields in one navigate and keeps every other param: a Clear filters beside `empty.filtered`.
+   * those field or widget handles in one navigate: a Clear filters beside `empty.filtered`.
    */
-  useReset(options?: {
-    readonly only:
-      | readonly { [K in keyof F & string]: HandleOf<K, F[K]> }[keyof F & string][]
-      | NamedSlot
-  }): () => void
+  useReset(options?: { readonly only: readonly OwnHandle<F, W>[] | NamedSlot }): () => void
 }
 
 // --------------------------------------------------------------------------- router access
@@ -700,7 +700,7 @@ export function defineControls<
     if (given !== undefined) {
       const only = ((given as Partial<NamedSlot>).handles ?? given) as readonly FieldHandle<never>[]
       for (const handle of only) {
-        if (field[handle.key] !== (handle as unknown)) {
+        if (!ownsHandle(field, store, handle)) {
           throw new Error(
             `basalt-ui: controls "${id}": reset names "${handle.key}", not a field of this store`,
           )
@@ -742,7 +742,8 @@ export function defineControls<
       for (const router of mounts.keys()) {
         // Judged where the reader is now: a router that does not run this page store is left alone.
         if (!runsStore(router, id)) continue
-        commit(router, Object.fromEntries(names.map((name) => [name, undefined])), 'replace', {})
+        const patch = Object.fromEntries(names.map((name) => [name, undefined]))
+        commit(router, patch, 'replace', {}, true) // joins a `useReset`'s one navigate
       }
     },
     currentSearch: () => {

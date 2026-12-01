@@ -30,6 +30,8 @@ frameTiles<V extends string>(spec: FilterSpec<V>, options?: TileOptions<V>): Fra
   facets?: readonly { value: V; count: number; }[]  // Counts per option, from `facetCounts` over the rows the other filters keep
   as?: ControlForm<V>  // A built-in form of the value, or a declared kind; an unknown name does not compile
   unit?: "day" | "week" | "month"  // The step of a `date-stepper`
+  now?: number  // A `date-stepper`'s clock in epoch ms, for a page on a fixed time
+  timeZone?: string  // The IANA zone that decides a `date-stepper`'s today
 ```
 
 `FrameTiles` import from `basalt-ui/cards`: `import type { FrameTiles } from 'basalt-ui/cards'`.

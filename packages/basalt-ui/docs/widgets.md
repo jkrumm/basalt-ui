@@ -28,7 +28,7 @@ const { keys, widgets, clearAll } = overview.useOverrides()
 
 ## A card that owns its choice
 
-A widget field may be a scalar `field.*` spec instead of a handle: the card's own choice, with its own fallback and nothing inherited. It declares on the page's one store, so no page field and no second store stand in for it. The key stays `w.<widget>.<field>`, and the two-field cap holds across owned and bound fields.
+A widget field may be a scalar `field.*` spec instead of a handle: the card's own choice, with its own fallback and nothing inherited. It declares on the page's one store, so no page field and no second store stand in for it. The key stays `w.<widget>.<field>`.
 
 ```ts
 const flow = defineControls({
@@ -47,7 +47,7 @@ const [count, setCount] = useControl(flow.widget.trend.count)
 // ChartCard controls: filterSlot([spec(flow.widget.trend.count, 'Count', { as: 'segmented' })])
 ```
 
-`useSource()` reads `inherited` as the fallback, and `clear()` returns the card to it. The spec is a URL field: a `url: false` spec, a `multi` or a `range` is a type error.
+Nothing stands behind an owned field, so `useSource()` reports `own` with no `inherited` value and the control draws no `Local` cue or reset; `clear()` returns the card to the fallback. The spec is a URL field of any widget kind: a `url: false` or `composite` spec is a type error.
 
 ## Where does state live
 
@@ -66,7 +66,8 @@ const [count, setCount] = useControl(flow.widget.trend.count)
 - An override equal to the inherited value still pins: key presence is intent. The exits are `clear()` and `useOverrides().clearAll()`.
 - A deep link with an override and a global both set shows the override and rewrites nothing.
 - `useSource()` returns `'override'` or `'inherited'`, and `inherited` is the value the widget shows with no override. A widget handle's `isDefault` means "no override".
-- A widget field binds or owns a scalar kind (`enum`, `string`, `number`, `boolean`); a `multi` or `range` field is a type error. A widget has at most two fields; three is a type error.
+- A widget field binds or owns an `enum`, `multi`, `string`, `number`, `boolean` or `range`; a `number` keeps its `min`, `max` and `step`. A widget has as many fields as its card draws. The cap is on the slot: a card head's `controls` takes one or two (a third is a type error), a `DataPanel` `toolbar` any number.
+- `useReset({ only })` takes widget handles beside field handles, or the `filterSlot` that holds them, and unsets them in one navigate: the Clear filters of a card's `empty.filtered`.
 - `w.` is a reserved param prefix, and widget ids are plain identifiers. The key `w.<widget>.<field>` lives in each page's own URL, so two page stores on sibling routes may each declare `trend`. Two stores mounted at once (a layout store and its child page's) may not: the dev build throws from the store's mount, naming both, on the routes that use it and nowhere else.
 - A widget write is one `replace` navigate that sets its own key and nothing else: it never resets a page's `resets` params, and an equal override is a no-op.
 - `useOverrides()` reports `{ keys, widgets, clearAll }`; `clearAll()` unsets every `w.` key of the store in one navigate.

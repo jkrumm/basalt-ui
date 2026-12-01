@@ -214,6 +214,8 @@ function DateStepRenderer({
     <DateStepper
       label={spec.label}
       unit={spec.unit ?? 'day'}
+      now={spec.now}
+      timeZone={spec.timeZone}
       size={size}
       className={className}
       value={value}
@@ -283,6 +285,7 @@ function NumberRenderer({
         max={bounds.max}
         {...(bounds.step !== undefined && { step: bounds.step })}
         value={value}
+        showValue
         onValueChange={(next) => {
           onChange(next)
         }}

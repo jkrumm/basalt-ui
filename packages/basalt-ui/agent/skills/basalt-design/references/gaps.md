@@ -22,6 +22,7 @@ What basalt-ui does not ship, and what to build in its place. Take the fallback 
 | Spreadsheet editing (range selection, fill handle, paste) | Row edit in the table's `detail`; one inline `c.select`                                                                              |
 | A filter rule builder with and/or groups                  | One control per field in a [FilterSet](node_modules/basalt-ui/docs/filter-set.md), named views for the common combinations           |
 | Row drag in the table layout                              | The board layout, or [SortableList](node_modules/basalt-ui/docs/sortable-list.md)                                                    |
+| Tile counts that follow the table's header filters        | Filter by the page's own controls and count with `facetCounts` over the rows they keep; leave that column's header filter off        |
 | Gantt, resource timeline                                  | An [IntervalTrack](node_modules/basalt-ui/docs/interval-track.md) of spans, or a [Schedule](node_modules/basalt-ui/docs/schedule.md) |
 | Board swimlanes                                           | One [Board](node_modules/basalt-ui/docs/board.md) per lane                                                                           |
 | Whiteboard, free nodes                                    | Not planned. A [FlowCanvas](node_modules/basalt-ui/docs/flow-canvas.md) places stages in columns                                     |
@@ -34,6 +35,7 @@ What basalt-ui does not ship, and what to build in its place. Take the fallback 
 | Time picker                                       | `Input type="time"`; a [NumberField](node_modules/basalt-ui/docs/number-field.md) for a duration             |
 | Rating                                            | A [RadioGroup](node_modules/basalt-ui/docs/radio-group.md)                                                   |
 | Free color picker                                 | A [SwatchPicker](node_modules/basalt-ui/docs/swatch-picker.md); a free color is a non-goal                   |
+| A head popover that groups controls               | The fields in the [DataPanel](node_modules/basalt-ui/docs/data-panel.md) `toolbar`; a number `as: 'slider'`  |
 | Phone input                                       | `Input type="tel"` with `autoComplete="tel"`                                                                 |
 | Emoji picker                                      | A [Combobox](node_modules/basalt-ui/docs/combobox.md) over the emoji the app allows                          |
 | Signature pad                                     | A typed name and a checkbox, or a drawn surface in a `bespoke` directory                                     |
