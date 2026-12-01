@@ -34,12 +34,12 @@ defect or a second name is what moves an ask into the plan.
 
 ## Controls
 
-Sixteen component categories of the ReUI benchmark have no basalt part: gantt, listed above, and the fifteen here.
-Each has a fallback today.
+Of the sixteen component categories the ReUI benchmark found without a basalt part, the tree has since shipped
+(`basalt-ui/ui/tree`); gantt is listed above and the rest are here. The fallback an agent takes for each ships in the
+package, `agent/skills/basalt-design/references/gaps.md`: an item added or shipped here changes that file too.
 
 | Part                                                                                                                            | Until then                                                                             | Asked by |
 | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------- |
-| Tree                                                                                                                            | Nested rows in a table                                                                 | —        |
 | Cascader                                                                                                                        | Two dependent selects                                                                  | —        |
 | Time picker                                                                                                                     | `Input type="time"`, `NumberField` for a duration                                      | —        |
 | Rating                                                                                                                          | A radio group                                                                          | —        |

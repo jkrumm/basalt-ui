@@ -1,0 +1,47 @@
+// A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
+// #region recipe:cursor-table
+import { useInfiniteQuery } from '@tanstack/react-query'
+import { useControl } from 'basalt-ui'
+import { filterSlot, spec } from 'basalt-ui/controls'
+import { Page, PageBar } from 'basalt-ui/page'
+import { defineControls, field } from 'basalt-ui/router'
+import { col, DataTable, useDataTable } from 'basalt-ui/table'
+import { type Issue, issuesQuery } from '../queries/issues'
+
+// URL fields: a reload or a shared link keeps the filters.
+const filters = defineControls({
+  id: 'issues',
+  scope: 'page',
+  fields: { q: field.string(''), state: field.enum(['all', 'open', 'closed'], 'all') },
+})
+
+const c = col<Issue>()
+const columns = [c.entity('title'), c.status('state', { options: ['open', 'closed'] })]
+
+export function Issues() {
+  const [q] = useControl(filters.field.q)
+  const [state] = useControl(filters.field.state)
+  const query = useInfiniteQuery(issuesQuery({ q, state }))
+  const t = useDataTable({
+    id: 'issues',
+    label: 'Issues',
+    columns,
+    data: query.data?.pages.flatMap((page) => page.items),
+    getRowId: (issue) => issue.id,
+    phase: query,
+    // A cursor, never a rowCount: "Load more" is the pager.
+    mode: {
+      kind: 'server',
+      cursor: { hasNext: query.hasNextPage, fetchNext: () => void query.fetchNextPage() },
+    },
+  })
+  return (
+    <Page area="issues" fill>
+      <PageBar
+        controls={filterSlot([spec(filters.field.q, 'Search'), spec(filters.field.state, 'State')])}
+      />
+      <DataTable table={t} />
+    </Page>
+  )
+}
+// #endregion

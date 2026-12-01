@@ -81,6 +81,8 @@ seam frame-body src/scenarios/expr/n93/ExprN93.tsx
 seam frame-body src/scenarios/expr/n93/ExprN93.tsx
 seam frame-body src/scenarios/expr/n95/ExprN95.tsx
 seam frame-region src/scenarios/expr/n69/ExprN69.tsx
+seam hand-frame src/scenarios/expr/n39/ExprN39.tsx
+seam hand-frame src/scenarios/expr/n55/ExprN55.tsx
 waiver basalt/control-home src/scenarios/expr/c11/ExprC11.tsx -- the cut-off is one page-local scalar; FormField, FilterSet and ControlHome all need a field handle and a form or filter store this single slider has no use for
 waiver basalt/primitive-bypass src/scenarios/expr/c10/ExprC10.tsx -- trial evidence of expression cycle c10, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/c10/ExprC10.tsx -- trial evidence of expression cycle c10, kept as its builder left it: its rows predate RowList

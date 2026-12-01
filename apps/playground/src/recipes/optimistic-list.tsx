@@ -1,0 +1,53 @@
+// A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
+// #region recipe:optimistic-list
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { notify } from 'basalt-ui'
+import { optimistic } from 'basalt-ui/data'
+import { useAppForm } from 'basalt-ui/form'
+import { Button } from 'basalt-ui/ui/button'
+import { Input } from 'basalt-ui/ui/input'
+import { type Tag, tagsApi, tagsKey, tagsQuery } from '../queries/tags'
+
+// Both writes patch the list before the server answers and roll back when it refuses.
+const writes = <V,>(apply: (prev: Tag[], value: V) => Tag[]) =>
+  optimistic<V, Tag[]>({ key: tagsKey, targets: [{ queryKey: tagsKey, apply }] })
+
+export function Tags() {
+  const tags = useQuery(tagsQuery)
+  const create = useMutation({
+    mutationFn: (name: string) => tagsApi.create(name),
+    ...writes<string>((prev, name) => [...prev, { id: 'pending', name }]),
+  })
+  const remove = useMutation({
+    mutationFn: (tag: Tag) => tagsApi.remove(tag.id),
+    ...writes<Tag>((prev, gone) => prev.filter((tag) => tag.id !== gone.id)),
+  })
+  const removeWithUndo = (tag: Tag) => {
+    remove.mutate(tag)
+    notify('success', { message: 'Tag deleted', undo: { revert: () => create.mutate(tag.name) } })
+  }
+  const form = useAppForm({
+    defaultValues: { name: '' },
+    onSubmit: ({ value }) => create.mutate(value.name),
+  })
+  return (
+    <>
+      <form.AppForm>
+        <form.Form>
+          <form.AppField name="name">
+            {(f) => <f.FormField label="Tag name">{(bind) => <Input {...bind} />}</f.FormField>}
+          </form.AppField>
+          <Button type="submit">Add tag</Button>
+        </form.Form>
+      </form.AppForm>
+      <ul>
+        {tags.data?.map((tag) => (
+          <li key={tag.id}>
+            {tag.name} <Button onClick={() => removeWithUndo(tag)}>Delete</Button>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+// #endregion
