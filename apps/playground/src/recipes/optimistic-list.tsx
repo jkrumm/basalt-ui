@@ -21,11 +21,13 @@ export function Tags() {
   const remove = useMutation({
     mutationFn: (tag: Tag) => tagsApi.remove(tag.id),
     ...writes<Tag>((prev, gone) => prev.filter((tag) => tag.id !== gone.id)),
+    // The toast waits for the server: Undo after a refused delete would create the tag twice.
+    onSuccess: (_data, tag) =>
+      notify('success', {
+        message: 'Tag deleted',
+        undo: { revert: () => create.mutate(tag.name) },
+      }),
   })
-  const removeWithUndo = (tag: Tag) => {
-    remove.mutate(tag)
-    notify('success', { message: 'Tag deleted', undo: { revert: () => create.mutate(tag.name) } })
-  }
   const form = useAppForm({
     defaultValues: { name: '' },
     onSubmit: ({ value }) => create.mutate(value.name),
@@ -43,7 +45,7 @@ export function Tags() {
       <ul>
         {tags.data?.map((tag) => (
           <li key={tag.id}>
-            {tag.name} <Button onClick={() => removeWithUndo(tag)}>Delete</Button>
+            {tag.name} <Button onClick={() => remove.mutate(tag)}>Delete</Button>
           </li>
         ))}
       </ul>
