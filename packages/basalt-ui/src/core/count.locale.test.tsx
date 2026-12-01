@@ -8,6 +8,7 @@ import type { ReactElement } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs'
 import { BasaltProvider } from './provider'
 import { filters } from './messages/filters'
+import { flow } from './messages/flow'
 import { useMessages } from './messages/use-messages'
 
 afterEach(cleanup)
@@ -15,6 +16,11 @@ afterEach(cleanup)
 function FilterCount({ n }: { n: number }): ReactElement {
   const t = useMessages(filters)
   return <span>{t('filters.count', n)}</span>
+}
+
+function FlowCount({ id, n }: { id: 'flow.issues' | 'flow.toFix'; n: number }): ReactElement {
+  const t = useMessages(flow)
+  return <span>{t(id, n)}</span>
 }
 
 describe('counts under locale de', () => {
@@ -41,5 +47,23 @@ describe('counts under locale de', () => {
       </BasaltProvider>,
     )
     expect(view.container.textContent).toBe('Filters (12.345)')
+  })
+
+  test('the flow issue count groups its number', () => {
+    const view = render(
+      <BasaltProvider locale="de">
+        <FlowCount id="flow.issues" n={12345} />
+      </BasaltProvider>,
+    )
+    expect(view.container.textContent).toBe('12.345 issues')
+  })
+
+  test('the flow fix count groups its number', () => {
+    const view = render(
+      <BasaltProvider locale="de">
+        <FlowCount id="flow.toFix" n={12345} />
+      </BasaltProvider>,
+    )
+    expect(view.container.textContent).toBe('Fix these 12.345 before it runs')
   })
 })
