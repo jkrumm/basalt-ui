@@ -188,6 +188,7 @@ export function TablePager<T>({
         </span>
         <NativeSelect
           size="sm"
+          className="w-auto shrink-0"
           aria-label={t('table.pageSize')}
           value={String(request.pageSize)}
           onChange={(event) => setRequest({ pageSize: Number(event.target.value) })}
