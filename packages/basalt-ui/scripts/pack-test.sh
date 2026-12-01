@@ -734,6 +734,9 @@ cat >tsconfig.json <<'JSON'
 }
 JSON
 echo '{ "extends": ["./node_modules/basalt-ui/configs/oxlint-app.json"] }' >.oxlintrc.json
+# The shipped presets extend `../../basalt-config/oxlint.json` by path (oxlint ignores package exports), so
+# the base must be installed beside basalt-ui, by the dependency alone.
+[ -f node_modules/basalt-config/oxlint.json ] || { echo "FAILED: basalt-config is not installed beside basalt-ui"; exit 1; }
 ./node_modules/.bin/basalt-ui add --list
 BLOCKS=$(./node_modules/.bin/basalt-ui add --list | awk '{ print $1 }')
 # shellcheck disable=SC2086 # one argument per block name

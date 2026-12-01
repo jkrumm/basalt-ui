@@ -141,6 +141,8 @@ async function scaffold(dir: string): Promise<void> {
     )
   }
   symlinkSync(join(PKG, 'node_modules/@shadcn/lint'), join(nm, '@shadcn/lint'))
+  // The base the shipped presets extend by path (`../../basalt-config/oxlint.json`).
+  symlinkSync(join(PKG, 'node_modules/basalt-config'), join(nm, 'basalt-config'))
   symlinkSync(join(PKG, 'node_modules/tailwindcss'), join(nm, 'tailwindcss'))
   // The theme the bought rules read: the package's sheet and token file, minus the font import.
   mkdirSync(join(dir, 'src'), { recursive: true })

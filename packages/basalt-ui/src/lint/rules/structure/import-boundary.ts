@@ -777,6 +777,7 @@ export const isRefusedPackage = (pkg: string): boolean =>
  */
 const STACK_PACKAGES: ReadonlySet<string> = new Set([
   'basalt-ui',
+  'basalt-config',
   'react',
   'react-dom',
   'ai',
