@@ -46,6 +46,12 @@ describe('the step image', () => {
     for (const name of Object.keys(steps)) expect(makefile).toContain(`$(call slot,${name})`)
   })
 
+  test('no download names one architecture, so an arm64 host builds it natively', () => {
+    const downloads = dockerfile.split('\n').filter((line) => line.includes('https://'))
+    expect(downloads).toHaveLength(3)
+    for (const line of downloads) expect(line).not.toMatch(/x64|x86_64|amd64|aarch64|arm64/)
+  })
+
   test('it has no build context to copy from', () => {
     expect(dockerfile).not.toMatch(/^(COPY|ADD)\b/m)
   })
