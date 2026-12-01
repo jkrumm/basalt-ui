@@ -1,5 +1,5 @@
 /**
- * The peer is not installed. The loader gives `null` and one dev-only warning that names the swap;
+ * `pele` does not load. The loader gives `null` and one dev-only warning that names the swap;
  * with it `MermaidDiagram` keeps every fence as its code. `./pele-peer` is mocked for a fresh
  * `./mermaid` (a `?query` specifier), so no other file's loaded peer is in the way. `mock.module` is
  * process-global: the real module is put back in `afterAll`.

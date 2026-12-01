@@ -153,7 +153,7 @@ for (const { PKG, OWNER, EXPORT } of [
   if (!existsSync(owner)) {
     fail(`missing dist entry: ${OWNER}`)
   } else if (
-    // The owner may load its peer lazily (`ui/sortable-list` imports the drag engine on first use).
+    // The owner may load its package lazily (`ui/sortable-list` imports the drag engine on first use).
     ![...walkGraph(owner).bare].some((spec) => spec === PKG || spec.startsWith(`${PKG}/`))
   ) {
     fail(`${OWNER} no longer reaches ${PKG}: the eager check above proves nothing`)
