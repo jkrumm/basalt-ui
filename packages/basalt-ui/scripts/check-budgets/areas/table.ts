@@ -135,13 +135,21 @@ export const rows: readonly RowDef[] = [
     // 257300 -> 257500 (Issue 3760): 257339 B measured; text sorts compare in the provider's locale.
     // 257500 -> 257600 (Issue 3904): 257556 B measured; `Segmented` draws its track around a scroll box that is as
     // tall as the options' coarse hit target.
-    ceiling: 257600,
+    // 257600 -> 257700 (Issue 3950): 257614 B measured; the tag overflow chip prints its count through useFormat.
+    ceiling: 257700,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 257600,
+      to: 257700,
+      consumer:
+        "Issue 3950: the tag overflow chip prints its +N in the provider's locale, so a table under de reads 1.200",
+      repo: 'basalt-ui',
+    },
     {
       from: 257500,
       to: 257600,
