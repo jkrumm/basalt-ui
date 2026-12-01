@@ -196,16 +196,7 @@ export const KNOWN: readonly KnownFinding[] = [
     item: /svg ".*outline contrast 1\.74:1/,
     owner: 'charts: focusable plot ring contrast',
   },
-  // /kit/tree is the tree proof (Issue 3826). The matrix bundles with Bun.build, whose CSS lowering turns
-  // `color-mix(in srgb, var(--basalt-ink) n%, transparent)` into `var(--basalt-ink)`: `--basalt-selected`
-  // paints opaque ink, so a count badge's muted ink reads 1.93:1 here and 5.92:1 or more on the real tint.
-  {
-    route: '/kit/tree',
-    assertion: 'axe',
-    item: /^color-contrast \(serious\)/,
-    owner:
-      'matrix: build-app.ts bundles CSS with Bun.build, which lowers the transparent color-mix tokens (selected, hairline, scrim) to opaque ink',
-  },
+  // /kit/tree is the tree proof (Issue 3826).
   {
     route: '/kit/tree',
     assertion: 'ringWalk',

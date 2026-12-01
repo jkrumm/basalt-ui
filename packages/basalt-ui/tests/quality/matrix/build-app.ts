@@ -31,6 +31,16 @@ function compileTailwind(app: MatrixApp, entry: string): string {
   return result.stdout.toString()
 }
 
+/**
+ * The Tailwind CLI writes a transparent `color-mix` token as the opaque fallback and the mix inside
+ * `@supports (color: color-mix(in lab, red, red))`. Bun drops that `@supports` block from a declaration list,
+ * so `--basalt-selected`, the hairline and the scrim painted opaque ink in this bundle and a badge on the selected
+ * tint failed axe contrast only here (1.94:1 against 6.26:1 in the Vite build). The block is unwrapped before
+ * Bun reads the sheet: the mix follows the fallback and wins, as it does in a browser that supports it.
+ */
+const COLOR_MIX_SUPPORTS = /@supports \(color: color-mix\(in lab, red, red\)\) \{([^{}]*)\}/g
+const unwrapColorMix = (css: string): string => css.replace(COLOR_MIX_SUPPORTS, '$1')
+
 const PSEUDO_FORMAT = join(import.meta.dirname, 'pseudo-format.ts')
 
 /**
@@ -92,7 +102,7 @@ const appPlugin = (app: MatrixApp, pseudo: boolean): Bun.BunPlugin => ({
       },
     )
     build.onLoad({ filter: /apps\/(?:playground|expression)\/src\/index\.css$/ }, (args) => ({
-      contents: compileTailwind(app, args.path),
+      contents: unwrapColorMix(compileTailwind(app, args.path)),
       loader: 'css',
     }))
   },
