@@ -26,7 +26,7 @@ bun add basalt-ui
 ```
 
 Install basalt-ui and the framework you build on: every engine under it (Base UI, TanStack Charts, Table,
-Virtual and Hotkeys, the drag, calendar and panel engines, the markdown stack) is a dependency of the
+Virtual and Hotkeys, the drag, tree, calendar and panel engines, the markdown stack) is a dependency of the
 package and comes with it. A create-vite React app already has `react`, `react-dom` and `vite`; `init`
 (step 2) installs the rest of the `app` profile's peers (`tailwindcss`, `@tailwindcss/vite`,
 `@tanstack/react-router`, `@tanstack/react-query`, `@tanstack/router-plugin`) and the lint tools. Every
