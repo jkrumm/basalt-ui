@@ -133,13 +133,22 @@ export const rows: readonly RowDef[] = [
     // 256500 -> 256700 (Issue 3754): 256501 B measured; the detail sheet's SheetContent draws typed header actions with Button.
     // 256700 -> 257300 (Issue 3745): 257214 B measured; the pager draws numbered pages, a page window and its `pageSizes`, and the detail sheet owns its leave guard.
     // 257300 -> 257500 (Issue 3760): 257339 B measured; text sorts compare in the provider's locale.
-    ceiling: 257500,
+    // 257500 -> 257600 (Issue 3904): 257556 B measured; `Segmented` draws its track around a scroll box that is as
+    // tall as the options' coarse hit target.
+    ceiling: 257600,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 257500,
+      to: 257600,
+      consumer:
+        'Issue 3904: on a coarse pointer the segmented controls of the table toolbar and the board scrolled vertically and clipped their 44 px tap targets',
+      repo: 'basalt-ui',
+    },
     {
       from: 257300,
       to: 257500,
