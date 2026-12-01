@@ -15,7 +15,7 @@ import type { Manifest, Profile } from '../manifest'
 import { findManifestAbove } from '../install-root'
 import { installAllCommand } from '../package-manager'
 import { readPackageJson } from '../source-text'
-import { filesUnder, rootsOf } from '../doctor/types'
+import { filesUnder, rootsOf, SKIPPED_DIRS } from '../doctor/types'
 import { findBin, STYLELINT_IGNORE_ARGS } from '../../lint/bin'
 import { dropMisreadDirectives } from '../../lint/rules/structure/waiver-needs-reason'
 import { valueListMessage } from '../../lint/stylelint/rules'
@@ -295,15 +295,12 @@ export function scan(project: Project, files: readonly string[]): Finding[] {
   ].toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line)
 }
 
-/** Directories no scan enters, whichever way the file is named (the walk of `doctor` skips the same). */
-const SKIPPED = new Set(['node_modules', 'dist', '.git', '.basalt', '.claude', 'coverage'])
-
 /** A lintable file under a declared root that is not vendored, managed or a generated token sheet. */
 export function isScanned(project: Project, rel: string): boolean {
   return (
     LINTABLE.test(rel) &&
     inRoots(project, rel) &&
-    !rel.split('/').some((segment) => SKIPPED.has(segment)) &&
+    !rel.split('/').some((segment) => SKIPPED_DIRS.has(segment)) &&
     !generated(project).has(rel)
   )
 }
