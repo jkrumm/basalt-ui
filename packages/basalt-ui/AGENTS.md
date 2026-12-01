@@ -12,31 +12,35 @@ The package ships the subpaths below. Their layer and purpose are the contract i
 Everything else is internal: `./guard`, `./data/virtual`, `./llms.txt` and `./package.json` are **not exports**
 (`llms.txt` still ships in the tarball as a file; `basalt-ui tokens:css` emits the token stylesheet).
 
-| Subpath                  | Layer         |
-| ------------------------ | ------------- |
-| `basalt-ui`              | ui            |
-| `basalt-ui/charts`       | headless      |
-| `basalt-ui/tokens`       | headless      |
-| `basalt-ui/vite`         | build-tooling |
-| `basalt-ui/table`        | ui            |
-| `basalt-ui/content`      | ui            |
-| `basalt-ui/controls`     | ui            |
-| `basalt-ui/router`       | headless      |
-| `basalt-ui/data`         | headless      |
-| `basalt-ui/form`         | ui            |
-| `basalt-ui/page`         | ui            |
-| `basalt-ui/cards`        | ui            |
-| `basalt-ui/motion`       | ui            |
-| `basalt-ui/ai`           | ui            |
-| `basalt-ui/ui/*`         | ui            |
-| `basalt-ui/core/*`       | ui            |
-| `basalt-ui/shell`        | ui            |
-| `basalt-ui/lint`         | build-tooling |
-| `basalt-ui/stylelint`    | build-tooling |
-| `basalt-ui/testing`      | build-tooling |
-| `basalt-ui/theme-script` | build-tooling |
-| `basalt-ui/static`       | ui            |
-| `basalt-ui/astro`        | build-tooling |
+| Subpath                      | Layer         |
+| ---------------------------- | ------------- |
+| `basalt-ui`                  | ui            |
+| `basalt-ui/charts`           | headless      |
+| `basalt-ui/tokens`           | headless      |
+| `basalt-ui/vite`             | build-tooling |
+| `basalt-ui/table`            | ui            |
+| `basalt-ui/content`          | ui            |
+| `basalt-ui/controls`         | ui            |
+| `basalt-ui/router`           | headless      |
+| `basalt-ui/data`             | headless      |
+| `basalt-ui/form`             | ui            |
+| `basalt-ui/page`             | ui            |
+| `basalt-ui/cards`            | ui            |
+| `basalt-ui/motion`           | ui            |
+| `basalt-ui/ai`               | ui            |
+| `basalt-ui/ui/*`             | ui            |
+| `basalt-ui/core/*`           | ui            |
+| `basalt-ui/messages/de`      | headless      |
+| `basalt-ui/messages/es`      | headless      |
+| `basalt-ui/messages/fr`      | headless      |
+| `basalt-ui/messages/zh-hans` | headless      |
+| `basalt-ui/shell`            | ui            |
+| `basalt-ui/lint`             | build-tooling |
+| `basalt-ui/stylelint`        | build-tooling |
+| `basalt-ui/testing`          | build-tooling |
+| `basalt-ui/theme-script`     | build-tooling |
+| `basalt-ui/static`           | ui            |
+| `basalt-ui/astro`            | build-tooling |
 
 ## Hard rules
 

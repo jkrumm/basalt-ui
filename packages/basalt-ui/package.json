@@ -387,6 +387,26 @@
     "./ui/index": null,
     "./ui/primitive.contract": null,
     "./ui/slots": null,
+    "./messages/de": {
+      "types": "./dist/messages/de.d.ts",
+      "import": "./dist/messages/de.js",
+      "default": "./dist/messages/de.js"
+    },
+    "./messages/es": {
+      "types": "./dist/messages/es.d.ts",
+      "import": "./dist/messages/es.js",
+      "default": "./dist/messages/es.js"
+    },
+    "./messages/fr": {
+      "types": "./dist/messages/fr.d.ts",
+      "import": "./dist/messages/fr.js",
+      "default": "./dist/messages/fr.js"
+    },
+    "./messages/zh-hans": {
+      "types": "./dist/messages/zh-hans.d.ts",
+      "import": "./dist/messages/zh-hans.js",
+      "default": "./dist/messages/zh-hans.js"
+    },
     "./shell": {
       "types": "./dist/shell/index.d.ts",
       "import": "./dist/shell/index.js",

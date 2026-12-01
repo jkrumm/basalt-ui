@@ -328,6 +328,38 @@ export const SURFACES = {
     globs: { shipped: [], repo: ['packages/basalt-ui/src/core/**'] },
     forbiddenImports: [],
   },
+  './messages/de': {
+    kind: 'tooling',
+    layer: 'headless',
+    description:
+      "The German message pack, de: every built-in string as one object for the provider's messages prop; it imports types only, so an app that imports no pack ships none",
+    globs: { shipped: [], repo: ['packages/basalt-ui/src/messages/de.ts'] },
+    forbiddenImports: [],
+  },
+  './messages/es': {
+    kind: 'tooling',
+    layer: 'headless',
+    description:
+      "The Spanish message pack, es: every built-in string as one object for the provider's messages prop; it imports types only, so an app that imports no pack ships none",
+    globs: { shipped: [], repo: ['packages/basalt-ui/src/messages/es.ts'] },
+    forbiddenImports: [],
+  },
+  './messages/fr': {
+    kind: 'tooling',
+    layer: 'headless',
+    description:
+      "The French message pack, fr: every built-in string as one object for the provider's messages prop; it imports types only, so an app that imports no pack ships none",
+    globs: { shipped: [], repo: ['packages/basalt-ui/src/messages/fr.ts'] },
+    forbiddenImports: [],
+  },
+  './messages/zh-hans': {
+    kind: 'tooling',
+    layer: 'headless',
+    description:
+      "The Simplified Chinese message pack, zhHans: every built-in string as one object for the provider's messages prop; it imports types only, so an app that imports no pack ships none",
+    globs: { shipped: [], repo: ['packages/basalt-ui/src/messages/zh-hans.ts'] },
+    forbiddenImports: [],
+  },
   './shell': {
     kind: 'tooling',
     layer: 'ui',

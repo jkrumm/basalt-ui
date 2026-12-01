@@ -7,7 +7,6 @@ import type { BasaltMessages } from './index'
  * the marks themselves are `mark.*`.
  */
 export type ChartsMessages = Record<
-  | 'charts.expand'
   | 'charts.csv'
   | 'charts.nothingPlotted'
   | 'charts.loadingChart'
@@ -21,14 +20,17 @@ export type ChartsMessages = Record<
   string
 > &
   Record<'charts.reduced', (f: Format, points: number) => string> &
-  Record<'charts.windowOf' | 'charts.seriesNoData', (f: Format, name: string) => string> &
+  Record<
+    'charts.expand' | 'charts.windowOf' | 'charts.seriesNoData',
+    (f: Format, name: string) => string
+  > &
   Record<
     'charts.seriesSummary',
     (f: Format, name: string, lo: string, hi: string, last: string) => string
   >
 
 export const charts = {
-  'charts.expand': 'Expand',
+  'charts.expand': (_f, title) => (title === '' ? 'Expand' : `Expand ${title}`),
   'charts.csv': 'Download CSV',
   'charts.nothingPlotted': 'Nothing plotted in this range.',
   'charts.loadingChart': 'Loading chart',

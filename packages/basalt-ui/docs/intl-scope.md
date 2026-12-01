@@ -20,7 +20,7 @@ value, and `messages` merge key by key. `BasaltProvider` renders one for the who
 IntlScope({ locale, timeZone, messages, children, }: BasaltIntlProps & { children?: ReactNode; }): ReactNode
   locale?: string  // BCP 47 tag the formatters, parsers, sorts and plural rules read
   timeZone?: string  // IANA zone dates print in
-  messages?: Partial<BasaltMessages>  // Overrides over the English defaults, by key
+  messages?: Partial<BasaltMessages>  // Overrides over the English defaults, by key; a missing key keeps its English text
   children?: ReactNode
 ```
 

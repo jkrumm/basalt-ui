@@ -7,7 +7,8 @@ const MESSAGES = import.meta.dirname
 const SRC = join(MESSAGES, '..', '..')
 
 /** Directories that are not reader text: the catalogue itself, developer tooling and build code. */
-const SKIPPED_DIRS = ['core/messages', 'cli', 'lint', 'vite', 'testing']
+/** `messages/` holds the translated packs. */
+const SKIPPED_DIRS = ['core/messages', 'messages', 'cli', 'lint', 'vite', 'testing']
 const SKIPPED_FILE =
   /\.(test|type-guard|golden|guard|contract|type-test)\.tsx?$|\.test-support\.tsx?$|\.d\.ts$|(^|\/)surfaces\.ts$|guard-completeness/
 
