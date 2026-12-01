@@ -40,9 +40,10 @@ StatCard(props: StatCardProps): ReactElement
   status?: Verdict  // The verdict home: dot plus word
   sub?: string
   subMono?: boolean  // The sub line is a time or an id: drawn in the mono face with tabular numerals
-  chart?: BoxSlot  // Called only in `ready` and `stale`, in a fixed clipping box of `height` (72 px: plot 56 + label row 16)
-  height?: number  // The chart box's height in px, default 72
-  axisLabels?: readonly [string, string, string]  // The three labels under the chart (start, middle, end), drawn in the 16 px row so the slot draws the plot alone
+  chart?: BoxSlot  // Called only in `ready` and `stale`, in a fixed clipping box of `height` (72 px by default: a 72 px plot, or plot 56 + label row 16 with `axisLabels`)
+  height?: number  // The plot's height in px, the height the slot is called with
+  axisLabels?: readonly [string, string, string]  // The three labels under the chart (start, middle, end), drawn in a 16 px row under the plot, so the slot draws the plot alone
+  legend?: readonly LegendEntry[]  // The key of the chart's parts (a meter's segments, a tracker's tones), drawn in the footer before its facts, in every phase
   footer?: FrameFooter  // Two facts, or a status line with one fact at its end
   controls?: HeadControls  // One or two controls; a third does not compile
   actions?: HeadActions  // One to three header buttons, toggles or a check menu; a fourth does not compile
@@ -50,7 +51,7 @@ StatCard(props: StatCardProps): ReactElement
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer
 ```
 
-`CardMenu`, `Delta`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFooter`, `HeadActions`, `HeadControls`, `Phase`, `QueryStateLike`, `StatCardProps`, `Verdict` import from `basalt-ui/cards`: `import type { CardMenu, Delta, Empty, FrameBadge, FrameFacts, FrameFooter, HeadActions, HeadControls, Phase, QueryStateLike, StatCardProps, Verdict } from 'basalt-ui/cards'`.
+`CardMenu`, `Delta`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFooter`, `HeadActions`, `HeadControls`, `LegendEntry`, `Phase`, `QueryStateLike`, `StatCardProps`, `Verdict` import from `basalt-ui/cards`: `import type { CardMenu, Delta, Empty, FrameBadge, FrameFacts, FrameFooter, HeadActions, HeadControls, LegendEntry, Phase, QueryStateLike, StatCardProps, Verdict } from 'basalt-ui/cards'`.
 
 `BoxSlot`, `IconComponent`, `LinkHref` import from `basalt-ui`: `import type { BoxSlot, IconComponent, LinkHref } from 'basalt-ui'`.
 
