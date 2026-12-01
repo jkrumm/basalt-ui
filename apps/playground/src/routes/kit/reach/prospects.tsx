@@ -202,6 +202,9 @@ function ProspectsRoute(): ReactElement {
   const [q] = useControl(store.widget.toolbar.q)
   const [mine] = useControl(store.widget.toolbar.mine)
   const [intent] = useControl(store.widget.tiles.intent)
+  const reset = store.useReset({
+    only: [store.widget.toolbar.q, store.widget.toolbar.mine, store.widget.tiles.intent],
+  })
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: prospectsKey })
   const assignment = useMutation({
@@ -265,11 +268,6 @@ function ProspectsRoute(): ReactElement {
   })
 
   const filtered = needle !== '' || mine || intent !== 'any'
-  const reset = (): void => {
-    store.widget.toolbar.q.clear()
-    store.widget.toolbar.mine.clear()
-    store.widget.tiles.intent.clear()
-  }
 
   return (
     <Page area="reach-prospects">

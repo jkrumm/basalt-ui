@@ -9,7 +9,7 @@ import { notify, useControl, useFormat } from 'basalt-ui'
 import type { IconComponent } from 'basalt-ui'
 import { DataPanel } from 'basalt-ui/cards'
 import type { LegendEntry } from 'basalt-ui/cards'
-import { DateStepper, facetCounts, filterSlot, spec } from 'basalt-ui/controls'
+import { facetCounts, filterSlot, spec } from 'basalt-ui/controls'
 import { shotState } from 'basalt-ui/data'
 import { Facts, Page } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -177,8 +177,6 @@ const store = defineControls({
       service: field
         .enum(['all', ...SERVICE_IDS], 'all')
         .labels({ all: 'All services', ...SERVICE_LABELS }),
-    },
-    statuses: {
       status: field.multi(STATUS_ORDER, []).labels(STATUS_LABELS),
     },
   },
@@ -232,7 +230,10 @@ function ServiceVisitsRoute(): ReactElement {
   const [week] = useControl(store.widget.plan.week)
   const [q] = useControl(store.widget.visits.q)
   const [service] = useControl(store.widget.visits.service)
-  const [status] = useControl(store.widget.statuses.status)
+  const [status] = useControl(store.widget.visits.status)
+  const resetFilters = store.useReset({
+    only: [store.widget.visits.q, store.widget.visits.service, store.widget.visits.status],
+  })
   const start = windowStart(week)
   const query = shotState(useQuery(serviceVisitsQuery(start)))
   const queryClient = useQueryClient()
@@ -286,11 +287,6 @@ function ServiceVisitsRoute(): ReactElement {
     detail: (k) => <KitchenDetail kitchen={k} day={dayLabel} />,
   })
 
-  const resetFilters = (): void => {
-    store.widget.visits.q.clear()
-    store.widget.visits.service.clear()
-    store.widget.statuses.status.clear()
-  }
   const empty =
     rows.length > 0
       ? null
@@ -320,16 +316,9 @@ function ServiceVisitsRoute(): ReactElement {
           ]}
           info="Each day shows its visit: a check is done, a calendar confirmed, a clock awaits the vendor's confirmation, an alert was missed."
           phase={query}
-          controls={filterSlot.custom(store.widget.plan.week, 'Week', (bind, home) => (
-            <DateStepper
-              label="Week"
-              unit="week"
-              size={home.size}
-              now={NOW}
-              value={bind.value}
-              onValueChange={(next) => (next === '' ? home.clear() : bind.onValueChange(next))}
-            />
-          ))}
+          controls={filterSlot([
+            spec(store.widget.plan.week, 'Week', { as: 'date-stepper', unit: 'week', now: NOW }),
+          ])}
           actions={[
             { id: 'add-kitchen', label: 'Add kitchen', icon: Store, run: () => undefined },
             {
@@ -353,7 +342,7 @@ function ServiceVisitsRoute(): ReactElement {
               placeholder: 'Kitchen, manager, crew',
             }),
             spec(store.widget.visits.service, 'Service'),
-            spec(store.widget.statuses.status, 'Status', { facets: statusFacets }),
+            spec(store.widget.visits.status, 'Status', { facets: statusFacets }),
           ])}
           empty={empty}
           legend={COVERAGE_LEGEND}

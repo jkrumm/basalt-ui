@@ -162,8 +162,6 @@ const store = defineControls({
     rails: {
       target: field.number({ fallback: 15_000, min: 2_000, max: 40_000, step: 1_000 }),
       floor: field.number({ fallback: 20, min: 0, max: 60, int: true }),
-    },
-    discount: {
       ceiling: field.number({ fallback: 20, min: 0, max: 50, int: true }),
     },
   },
@@ -217,7 +215,7 @@ function ProductsPanel(): ReactElement {
   const [range] = useControl(store.widget.products.range)
   const [target] = useControl(store.widget.rails.target)
   const [floor] = useControl(store.widget.rails.floor)
-  const [ceiling] = useControl(store.widget.discount.ceiling)
+  const [ceiling] = useControl(store.widget.rails.ceiling)
   const [state] = useControl(store.field.table)
   const query = shotState(useQuery(productKpisQuery(range)))
   const rows = query.data?.map((p) => score(p, { target, floor, ceiling }))
@@ -257,7 +255,7 @@ function ProductsPanel(): ReactElement {
       toolbar={filterSlot([
         spec(store.widget.rails.target, 'Sales target, $ a week', { as: 'slider' }),
         spec(store.widget.rails.floor, 'Margin floor, %', { as: 'slider' }),
-        spec(store.widget.discount.ceiling, 'Discount ceiling, %', { as: 'slider' }),
+        spec(store.widget.rails.ceiling, 'Discount ceiling, %', { as: 'slider' }),
       ])}
       phase={query}
       empty={
