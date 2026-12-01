@@ -14,30 +14,6 @@ rows:
     seat: { role: lead, moveUp: true }
     lane: browser
     facts: { 'brief': 'docs/v3/issues/rc/rc-detail-corner.json' }
-  - key: rc-schedule
-    title: 'The schedule opens on its events, shares hover and selection with lists, and keeps its view in the URL'
-    repo: basalt-ui
-    kind: feature
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    facts: { 'brief': 'docs/v3/issues/rc/rc-schedule.json' }
-  - key: rc-actions
-    title: 'One action shape for row menu, card menu, right-click, palette and chord; hotkeys on current TanStack Hotkeys'
-    repo: basalt-ui
-    kind: feature
-    seat: { tier: opus, effort: high, why: 'one action contract across table, cards and shell' }
-    lane: browser
-    checkpoint: spec
-    facts: { 'brief': 'docs/v3/issues/rc/rc-actions.json' }
-  - key: rc-context-menus
-    title: 'Right-click opens our menu on every object of the app; text and fields keep the browser menu'
-    repo: basalt-ui
-    kind: feature
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    after: [rc-actions, rc-schedule]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/rc/rc-context-menus.json' }
   - key: rc-agent-first
     title: 'The agent edits, the CLI places and verifies: codemods deleted, migration and setup as skill playbooks'
     repo: basalt-ui
@@ -45,83 +21,6 @@ rows:
     seat: { tier: opus, effort: high, why: 'reshapes the CLI and migration contract before 3.0.0' }
     checkpoint: spec
     facts: { 'brief': 'docs/v3/issues/rc/rc-agent-first.json' }
-  - key: reach-cell-seam
-    title: 'A typed cell seam: an own cell keeps filter, sort, aggregate, export and the phone card; c.custom goes'
-    repo: basalt-ui
-    kind: feature
-    seat:
-      { tier: opus, effort: high, why: 'the table extension contract every dense app builds on' }
-    lane: browser
-    checkpoint: spec
-    facts: { 'brief': 'docs/v3/issues/reach/reach-cell-seam.json' }
-  - key: reach-marks
-    title: 'Small marks take data: tracker, bullet bar, tick strip, segmented status and mini bars in cells and tiles'
-    repo: basalt-ui
-    kind: feature
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    facts: { 'brief': 'docs/v3/issues/reach/reach-marks.json' }
-  - key: reach-series
-    title: 'Chart series open up: a band, one typed custom series, colour per datum, an axes switch, recipes'
-    repo: basalt-ui
-    kind: feature
-    seat:
-      {
-        tier: opus,
-        effort: high,
-        why: 'the chart series contract and what the adapter exposes of the engine',
-      }
-    lane: browser
-    facts: { 'brief': 'docs/v3/issues/reach/reach-series.json' }
-  - key: reach-frame
-    title: 'One card head and typed regions: badge, actions, counted tabs, a stat strip, a footer legend, a chart pane'
-    repo: basalt-ui
-    kind: feature
-    seat:
-      {
-        tier: opus,
-        effort: high,
-        why: 'the card anatomy every dashboard is built from, a look the owner has not seen',
-      }
-    lane: browser
-    checkpoint: spec
-    after: [rc-actions]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/reach/reach-frame.json' }
-  - key: reach-controls
-    title: 'A typed control binding, declared control kinds, tiles and tabs that filter, a date stepper, numbered pages'
-    repo: basalt-ui
-    kind: feature
-    seat:
-      { tier: opus, effort: high, why: 'the binding contract between every control and its home' }
-    lane: browser
-    checkpoint: spec
-    after: [reach-frame, rc-detail-corner]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/reach/reach-controls.json' }
-  - key: reach-table-types
-    title: 'Column ids in the type; two-line headers, generated column groups, cell tone and row state'
-    repo: basalt-ui
-    kind: feature
-    seat:
-      {
-        tier: opus,
-        effort: high,
-        why: 'type-level design across the table contract, with a compile-time cost to hold',
-      }
-    lane: browser
-    after: [reach-cell-seam]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/reach/reach-table-types.json' }
-  - key: reach-focus
-    title: 'A focus scope on a store: a hover re-renders two things, lists map by id, a benchmark at 2,000 rows'
-    repo: basalt-ui
-    kind: feature
-    seat: { tier: opus, effort: high, why: 'the linking seam every chart, table and list reads' }
-    lane: browser
-    after: [rc-schedule]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/reach/reach-focus.json' }
   - key: reach-shell
     title: 'A section nav column and a top layout from one defineNav; route-backed inner nav; no bare path in a link'
     repo: basalt-ui
@@ -129,46 +28,6 @@ rows:
     seat: { tier: opus, effort: high, why: 'shell structure and nav types, the frame of every app' }
     lane: browser
     facts: { 'brief': 'docs/v3/issues/reach/reach-shell.json' }
-  - key: reach-guidance
-    title: 'The ladder replaces "report the gap": part, seam, hand-built frame, report; docs lookup by name in the CLI'
-    repo: basalt-ui
-    kind: chore
-    seat: { role: lead, moveUp: true }
-    after:
-      [
-        reach-cell-seam,
-        reach-marks,
-        reach-series,
-        reach-frame,
-        reach-controls,
-        rc-agent-first,
-        rc-use,
-      ]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/reach/reach-guidance.json' }
-  - key: reach-reference-pages
-    title: 'The ten ReUI references rebuilt in the playground from public exports, every workaround a finding'
-    repo: basalt-ui
-    kind: feature
-    seat:
-      {
-        tier: opus,
-        effort: high,
-        why: 'judges ten dense pages against references and re-plans what they expose',
-      }
-    lane: browser
-    after:
-      [
-        reach-cell-seam,
-        reach-marks,
-        reach-series,
-        reach-frame,
-        reach-controls,
-        reach-table-types,
-        reach-guidance,
-      ]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/reach/reach-reference-pages.json' }
   - key: reach-fix-frame-checks
     title: 'The shipped frames pass their own checks: type scale, nested radius, one accent'
     repo: basalt-ui
@@ -180,53 +39,13 @@ rows:
         why: 'calibrates the frame anatomy against the rubric, a look call on every card',
       }
     lane: browser
-    after: [reach-fix-frames, reach-fix-cells]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-fix-frame-checks.json' }
-  - key: reach-fix-cells
-    title: 'Cell kinds carry a toned change, a richer entity, a unit in the cell and a phone card that fits'
-    repo: basalt-ui
-    kind: feature
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    after: [reach-reference-pages]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/reach/reach-fix-cells.json' }
-  - key: reach-fix-controls
-    title: 'Widget fields past two in a toolbar, a reset that takes them, a stepper on the app clock'
-    repo: basalt-ui
-    kind: feature
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    after: [reach-reference-pages]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/reach/reach-fix-controls.json' }
-  - key: reach-fix-frames
-    title: 'Frames: a strip that keeps its figure, a pane readout, one empty rule, a chart beside its figure'
-    repo: basalt-ui
-    kind: feature
-    seat: { tier: opus, effort: high, why: 'card anatomy changes the owner reviews by eye' }
-    lane: browser
-    after: [reach-reference-pages]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/reach/reach-fix-frames.json' }
-  - key: reach-fix-chart-axes
-    title: 'Chart axes measure their ticks, labels land where asked, and no mark appears unasked'
-    repo: basalt-ui
-    kind: bug
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    after: [reach-reference-pages]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/reach/reach-fix-chart-axes.json' }
   - key: reach-fix-guidance
     title: 'What the reference pages taught the skills: shot states, rebuilt columns, the fact count'
     repo: basalt-ui
     kind: chore
     seat: { role: lead, moveUp: true }
     lane: browser
-    after: [reach-fix-controls, reach-fix-chart-axes]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-fix-guidance.json' }
   - key: rc-migrate-since
     title: 'A version on every migration row, so a break in 3.x reaches an app through migrate --from'
@@ -234,38 +53,11 @@ rows:
     kind: feature
     seat: { role: lead, moveUp: true }
     facts: { 'brief': 'docs/v3/issues/rc/rc-migrate-since.json' }
-  - key: rc-cuts
-    title: 'Ten public names without a consumer go before they freeze'
-    repo: basalt-ui
-    kind: chore
-    seat: { role: lead, moveUp: true }
-    facts: { 'brief': 'docs/v3/issues/rc/rc-cuts.json' }
-  - key: rc-peers
-    title: 'Peer ranges that fit current releases, Vite 8 only, and the React rules in the consumer preset'
-    repo: basalt-ui
-    kind: chore
-    seat: { role: lead, moveUp: true }
-    facts: { 'brief': 'docs/v3/issues/rc/rc-peers.json' }
-  - key: rc-escapes
-    title: 'Every seam and waiver counted and written to one record; no ceiling an agent raises itself'
-    repo: basalt-ui
-    kind: feature
-    seat: { role: lead, moveUp: true }
-    facts: { 'brief': 'docs/v3/issues/rc/rc-escapes.json' }
-  - key: rc-panels
-    title: 'The panel family and the phone nav before they freeze: typed sheet actions, one word for present, no tab bar'
-    repo: basalt-ui
-    kind: feature
-    seat: { role: lead, moveUp: true }
-    lane: browser
-    facts: { 'brief': 'docs/v3/issues/rc/rc-panels.json' }
   - key: rc-names
     title: 'Four names join the grammar: destructive, active, step, Badge'
     repo: basalt-ui
     kind: chore
     seat: { role: lead, moveUp: true }
-    after: [rc-panels]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/rc/rc-names.json' }
   - key: rc-fixes
     title: 'One info glyph that opens on hover, focus and tap; the digit face and the head on Astro sites'
@@ -274,26 +66,12 @@ rows:
     seat: { role: lead, moveUp: true }
     lane: browser
     facts: { 'brief': 'docs/v3/issues/rc/rc-fixes.json' }
-  - key: rc-upgrade-door
-    title: 'A 2.x install becomes a 3.x one: init reads the old manifest, and a rehearsal on a copy of rb'
-    repo: basalt-ui
-    kind: feature
-    seat: { role: lead, moveUp: true }
-    facts: { 'brief': 'docs/v3/issues/rc/rc-upgrade-door.json' }
   - key: rc-contract
     title: 'Contract amendment: the router, lint ids, Markdown content, two knobs, and a named gate'
     repo: basalt-ui
     kind: chore
     seat: { role: lead, moveUp: true }
-    after: [rc-cuts]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/rc/rc-contract.json' }
-  - key: rc-query-lint
-    title: 'Queries live in one list with a freshness class, held by a type and one lint id; the id cap goes'
-    repo: basalt-ui
-    kind: feature
-    seat: { role: lead, moveUp: true }
-    facts: { 'brief': 'docs/v3/issues/rc/rc-query-lint.json' }
   - key: rc-agents
     title: 'The agent layer for Claude Code, Codex, OpenCode and Pi from one source; names frozen, not directories'
     repo: basalt-ui
@@ -305,8 +83,6 @@ rows:
         why: 'the install contract across four harnesses, frozen at 3.0.0',
       }
     checkpoint: spec
-    after: [rc-upgrade-door]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/rc/rc-agents.json' }
   - key: rc-typescript
     title: 'TypeScript 7 for the repo and new apps; the packed build checked as a consumer'
@@ -320,22 +96,7 @@ rows:
     kind: feature
     seat: { role: lead, moveUp: true }
     lane: browser
-    after: [reach-table-types]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/rc/rc-table-names.json' }
-  - key: rc-use
-    title: 'State handles read through useControl and useValue, proven with the React Compiler on and off'
-    repo: basalt-ui
-    kind: feature
-    seat:
-      {
-        tier: opus,
-        effort: high,
-        why: 'a rename across every state read, proven under the compiler',
-      }
-    after: [reach-controls, reach-table-types]
-    after_needs: shipped
-    facts: { 'brief': 'docs/v3/issues/rc/rc-use.json' }
   - key: rc-port-procedure
     title: 'The port brief and the verdict brief: workarounds logged, one verdict and one minor per port'
     repo: basalt-ui
@@ -354,8 +115,6 @@ rows:
       }
     lane: browser
     checkpoint: spec
-    after: [rc-context-menus]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-tree.json' }
   - key: reach-canvas
     title: 'Dense charts: a reduction rule, a canvas path behind CartesianChart, and a typed read of resolved tokens'
@@ -368,15 +127,7 @@ rows:
         why: 'a second render path in the chart core that must not change hover, focus or an app',
       }
     lane: browser
-    after: [reach-focus]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-canvas.json' }
-  - key: rc-locale
-    title: 'One locale context: every figure, parser and sort follows the provider, in German and Chinese too'
-    repo: basalt-ui
-    kind: feature
-    seat: { role: lead, moveUp: true }
-    facts: { 'brief': 'docs/v3/issues/rc/rc-locale.json' }
   - key: reach-i18n-labels
     title: 'Labels an app writes may be lazy, so a language switches without a reload; a recipe to localise an app'
     repo: basalt-ui
@@ -388,8 +139,6 @@ rows:
         why: 'a widening across every typed declaration that must stay additive and compiler-safe',
       }
     lane: browser
-    after: [rc-use, rc-locale]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-i18n-labels.json' }
   - key: reach-i18n-packs
     title: 'The built-in strings in German, Spanish and Chinese, shipped by the package; type and sites ready for them'
@@ -397,7 +146,7 @@ rows:
     kind: feature
     seat: { role: lead, moveUp: true }
     lane: browser
-    after: [rc-locale, rc-fixes]
+    after: [rc-fixes]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-i18n-packs.json' }
   - key: rc-engines
@@ -405,16 +154,12 @@ rows:
     repo: basalt-ui
     kind: chore
     seat: { role: lead, moveUp: true }
-    after: [rc-peers, rc-panels]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/rc/rc-engines.json' }
   - key: reach-i18n-guards
     title: 'Guards for a translatable app: figures and dates through the formatter, no literal text once two languages are declared'
     repo: basalt-ui
     kind: feature
     seat: { role: lead, moveUp: true }
-    after: [rc-query-lint, rc-locale, rc-escapes]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-i18n-guards.json' }
   - key: rc-playground
     title: 'The playground keeps its best pages: one per capability, the tree in the nav, a clear language entry'
@@ -423,8 +168,6 @@ rows:
     seat: { tier: opus, effort: high, why: 'deciding which pages the owner judges v3 by' }
     lane: browser
     checkpoint: spec
-    after: [reach-fix-frames]
-    after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/rc/rc-playground.json' }
   - key: rc-playground-languages
     title: 'The playground in five languages: its own words from a catalogue, the language guards on'
