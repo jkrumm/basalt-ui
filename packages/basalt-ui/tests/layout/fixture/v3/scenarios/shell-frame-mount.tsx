@@ -5,6 +5,7 @@
 import '../../tailwind-layers.css'
 import '../../tailwind.generated.css'
 import {
+  Link,
   Outlet,
   RouterProvider,
   createMemoryHistory,
@@ -13,6 +14,7 @@ import {
   createRouter,
   linkOptions,
 } from '@tanstack/react-router'
+import type { LocationRewrite } from '@tanstack/react-router'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -40,6 +42,9 @@ import type { AppShellProps } from '../../../../../src/shell/contract'
 import type { FixtureSpec } from '../../spec'
 import type { ShellFrameSpec } from './shell-frame'
 import { defineNav, navTarget } from '../../../../../tests/support/router-nav'
+import { defineControls } from '../../../../../src/router/controls/define'
+import { field } from '../../../../../src/router/controls/field'
+import { usePeek } from '../../../../../src/router/peek'
 
 const RESET = document.createElement('style')
 RESET.textContent =
@@ -405,6 +410,7 @@ function Body({ options }: { options: NonNullable<ShellFrameSpec['shellFrame']> 
           </table>
         )}
       </Section>
+      {options.prefix !== undefined && <RecordLinks />}
       {options.peek === true && (
         <Peek
           title="Issue 12"
@@ -442,6 +448,55 @@ function Body({ options }: { options: NonNullable<ShellFrameSpec['shellFrame']> 
   )
 }
 
+/** A locale prefix the router reads and writes: `/de/issues/12` is `/issues/12` inside the router. */
+function localeRewrite(prefix: string): LocationRewrite {
+  return {
+    input: ({ url }) => {
+      const next = new URL(url.href)
+      const inside = next.pathname === prefix || next.pathname.startsWith(`${prefix}/`)
+      if (inside) next.pathname = next.pathname.slice(prefix.length) || '/'
+      return next
+    },
+    output: ({ url }) => {
+      const next = new URL(url.href)
+      next.pathname = `${prefix}${next.pathname}`
+      return next
+    },
+  }
+}
+
+const peekControls = defineControls({
+  id: 'shell-frame-peek',
+  scope: 'global',
+  fields: { peek: field.string('') },
+})
+
+const RECORD_KINDS = { issue: '/issues/$id' } as const
+
+/** A record link `usePeek` opens in place: its href carries the router's prefix, and a plain click opens the peek. */
+function RecordLinks(): ReactElement {
+  const peek = usePeek({ field: peekControls.field.peek, kinds: RECORD_KINDS })
+  return (
+    <>
+      <nav aria-label="Records">
+        <Link to="/issues/$id" params={{ id: '12' }} data-testid="record-link">
+          Issue 12
+        </Link>
+      </nav>
+      {peek.open !== null && (
+        <Peek
+          title={`Issue ${peek.open.id}`}
+          tag={`#${peek.open.id}`}
+          {...(peek.fullPage !== null && { fullPage: peek.fullPage })}
+          onClose={peek.close}
+        >
+          <p>Issue {peek.open.id}</p>
+        </Peek>
+      )}
+    </>
+  )
+}
+
 let root: Root | null = null
 
 export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<void> {
@@ -466,6 +521,8 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
     )
   }
   const rootRoute = createRootRoute({
+    validateSearch: peekControls.validateSearch,
+    search: { middlewares: peekControls.middlewares },
     component: () => (
       <AppShell
         nav={options.nav === 'column' ? COLUMN_NAV : NAV}
@@ -492,11 +549,18 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
     path: '/files/recent',
     component: () => <Body options={options} />,
   })
+  const issue = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/issues/$id',
+    component: () => <p>Issue page</p>,
+  })
+  const start = options.nav === 'column' ? '/files/recent' : '/'
   const router = createRouter({
-    routeTree: rootRoute.addChildren([index, recent]),
+    routeTree: rootRoute.addChildren([index, recent, issue]),
     history: createMemoryHistory({
-      initialEntries: [options.nav === 'column' ? '/files/recent' : '/'],
+      initialEntries: [options.prefix === undefined ? start : `${options.prefix}${start}`],
     }),
+    ...(options.prefix !== undefined && { rewrite: localeRewrite(options.prefix) }),
   })
   root = createRoot(container)
   root.render(<RouterProvider router={router} />)
