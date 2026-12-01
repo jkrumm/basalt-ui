@@ -225,7 +225,7 @@ function JobTilesRoute(): ReactElement {
           value={rate === null ? null : Math.round(rate * 1000) / 10}
           unit="%"
           delta={{
-            value: ready ? `${pts > 0 ? '+' : ''}${pts.toFixed(1)} pts` : '',
+            value: ready ? `${f.number(pts, { digits: 1, signed: true })} pts` : '',
             polarity: 'up-good',
             label: rateBefore === null ? '' : `vs ${percent(rateBefore * 100)} prior 24 h`,
           }}

@@ -3,7 +3,7 @@
 // Figures: budget left per SLO ranked worst first, the median against the window before, the newly exhausted.
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { useControl, useFormat } from 'basalt-ui'
+import { createFormat, useControl, useFormat } from 'basalt-ui'
 import { DataPanel, frameTabs } from 'basalt-ui/cards'
 import type { Empty, LegendEntry } from 'basalt-ui/cards'
 import { CartesianChart, link, useChartFocus } from 'basalt-ui/charts'
@@ -97,6 +97,7 @@ const STATE_LABEL = {
 } as const satisfies Record<SloState, string>
 
 const s = col<SloReading>()
+const format = createFormat()
 
 const COLUMNS = [
   s.entity('name', {
@@ -116,7 +117,7 @@ const COLUMNS = [
     header: '90 days',
     info: 'Budget left at the SLO’s own objective, one reading every 3 days.',
     points: (r) => r.history.map((value, k) => ({ value: value * 100, label: `day ${k * 3 + 3}` })),
-    format: (v) => `${v.toFixed(0)}%`,
+    format: (v) => `${format.number(v, { digits: 0 })}%`,
     threshold: { value: 0, label: 'Spent', breach: 'below', tone: 'bad' },
     sentence: (r) => `${r.name}, budget left over the last 90 days`,
     priority: 3,

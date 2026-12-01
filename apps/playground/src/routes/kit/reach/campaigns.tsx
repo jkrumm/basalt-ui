@@ -27,7 +27,8 @@ const cents = (n: number): string => format.money(n, 'USD', { maximumFractionDig
 const share = (n: number): string => format.percent(n, { maximumFractionDigits: 0 })
 const signed = (n: number): string =>
   format.percent(n, { signDisplay: 'exceptZero', maximumFractionDigits: 1 })
-const times = (n: number): string => `${n.toFixed(1)}x`
+const ratio = (n: number): string => format.number(n, { digits: 1 })
+const times = (n: number): string => `${ratio(n)}x`
 
 /** A change against the 30 days before, or `New` for a campaign that did not run then. */
 function changeOf(now: number, before: number | null, polarity: Delta['polarity']): Delta {
@@ -179,7 +180,7 @@ function stripOf(t: CampaignTotals | undefined): FrameStrip {
     },
     {
       label: 'Blended ROAS',
-      value: t === undefined ? null : t.roas.toFixed(1),
+      value: t === undefined ? null : ratio(t.roas),
       unit: 'x',
       delta:
         t === undefined
