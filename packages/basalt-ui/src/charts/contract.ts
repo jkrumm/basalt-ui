@@ -16,7 +16,7 @@ import type {
   HeadControls,
   LegendEntry,
 } from '../core/phase'
-import type { BoxSlot, Phase, QueryStateLike, Tone, Verdict } from '../core/ports'
+import type { BoxSlot, LinkHref, Phase, QueryStateLike, Tone, Verdict } from '../core/ports'
 import type { KeyboardEvent, PointerEvent, ReactElement } from 'react'
 import type { ChartMarks } from './types'
 import type { FocusScope, FocusSource } from '../core/focus-store'
@@ -663,6 +663,20 @@ export type ChartCardProps = Omit<FrameState, 'phase'> & {
    * @default false
    */
   flat?: boolean | undefined
+  /**
+   * Where the figure sits: over the chart (`stack`, default), or left of it (`side`) from the card's
+   * `regular` class up, a column of two parts to the chart's three, its readout on a line of its own;
+   * narrower the card stacks. For a tile whose figure answers and whose chart shows the shape.
+   *
+   * @default 'stack'
+   */
+  layout?: 'stack' | 'side' | undefined
+  /**
+   * The card is a link: one stretched target over the whole card, named by its title. The chart box,
+   * the legend, the tabs and the head's buttons sit above it and keep their own pointer, so a hover
+   * still reads the plot.
+   */
+  href?: LinkHref | undefined
 } & (
     | (FrameHead & { chart: BoxSlot; panes?: undefined })
     /**

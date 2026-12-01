@@ -62,12 +62,18 @@ export type StatCardProps = CardTarget &
     sub?: string | undefined
     /** The sub line is a time or an id: drawn in the mono face with tabular numerals. */
     subMono?: boolean | undefined
-    /** Called only in `ready` and `stale`, in a fixed clipping box of `height` (72 px: plot 56 + label row 16). */
+    /** Called only in `ready` and `stale`, in a fixed clipping box of `height` (72 px by default: a 72 px plot, or plot 56 + label row 16 with `axisLabels`). */
     chart?: BoxSlot | undefined
-    /** The chart box's height in px, default 72. A one-line chart (a `Meter`, about 20 px) passes its own, so the card has no empty band; every phase holds the one height. */
+    /**
+     * The plot's height in px, the height the slot is called with. A one-line chart (a `Meter`, about 20 px)
+     * passes its own, so the card has no empty band; `axisLabels` add their 16 px row under it. Every phase
+     * holds the one box. Default: 72, or 56 with `axisLabels` (a 72 px box either way).
+     */
     height?: number | undefined
-    /** The three labels under the chart (start, middle, end), drawn in the 16 px row so the slot draws the plot alone. */
+    /** The three labels under the chart (start, middle, end), drawn in a 16 px row under the plot, so the slot draws the plot alone. */
     axisLabels?: readonly [string, string, string] | undefined
+    /** The key of the chart's parts (a meter's segments, a tracker's tones), drawn in the footer before its facts, in every phase. */
+    legend?: readonly LegendEntry[] | undefined
     /** Two facts, or a status line with one fact at its end. */
     footer?: FrameFooter | undefined
     /** One or two controls; a third does not compile. */
