@@ -1,5 +1,6 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
+import { useFormat } from 'basalt-ui'
 import { Dock, Facts, Peek } from 'basalt-ui/page'
 import { usePeek } from 'basalt-ui/router'
 import { CalendarDays, FileText, Image, Link, Package } from 'lucide-react'
@@ -52,13 +53,14 @@ function titleOf({ kind, id }: PeekTarget<Kind>, t: Translate): string {
 
 function Body({ kind, id }: PeekTarget<Kind>): ReactElement {
   const { t } = useLingui()
+  const f = useFormat()
   if (kind === 'record') return <RecordFacts id={id} />
   if (kind === 'part') {
     const part = partOf(id)
     return part === undefined ? (
       <p className="m-0 text-sm text-muted-foreground">{t`No such part.`}</p>
     ) : (
-      <Facts rows={partFacts(part, t)} />
+      <Facts rows={partFacts(part, t, f)} />
     )
   }
   if (kind === 'visit') {

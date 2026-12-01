@@ -1,6 +1,7 @@
 import { i18n } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
+import { useFormat } from 'basalt-ui'
 import { FormSection } from 'basalt-ui/controls'
 import { useAppForm } from 'basalt-ui/form'
 import { Checkbox, CheckboxGroup } from 'basalt-ui/ui/checkbox'
@@ -97,6 +98,7 @@ const PARALLEL = z
  */
 export function SettingsForm(): ReactElement {
   const { t } = useLingui()
+  const { locale } = useFormat()
   const form = useAppForm({
     // useAppForm checks each field on blur, every field on submit, and after a submit on every change, so a fix
     // clears its error at once.
@@ -282,17 +284,17 @@ export function SettingsForm(): ReactElement {
                       {...bind}
                       multiple
                       items={LANGUAGE_CODES}
-                      itemToStringLabel={languageLabel}
+                      itemToStringLabel={(code: string) => languageLabel(code, locale)}
                     >
                       <ComboboxChips
                         aria-label={t`Digest languages`}
                         placeholder={t`Add a language`}
-                        itemToLabel={languageLabel}
+                        itemToLabel={(code: string) => languageLabel(code, locale)}
                       />
                       <ComboboxContent empty={t`No language matches.`}>
                         {(code: string) => (
                           <ComboboxItem key={code} value={code}>
-                            {languageLabel(code)}
+                            {languageLabel(code, locale)}
                           </ComboboxItem>
                         )}
                       </ComboboxContent>

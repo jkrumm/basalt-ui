@@ -1,5 +1,6 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
+import { useFormat } from 'basalt-ui'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { EmptyState, Facts, Page, PageBar } from 'basalt-ui/page'
 import { navTarget } from 'basalt-ui/router'
@@ -18,6 +19,7 @@ export const Route = createFileRoute('/ref/part/$id')({
 /** A part's own page: what a relationship card's peek opens in full, and a modifier click. */
 function PartRoute(): ReactElement {
   const { t } = useLingui()
+  const f = useFormat()
   const { id } = Route.useParams()
   const part = partOf(id)
   const parent = { label: t`Parts`, href: navTarget(linkOptions({ to: '/ref/parts' })) }
@@ -45,7 +47,7 @@ function PartRoute(): ReactElement {
         }}
         parent={parent}
       />
-      <Facts rows={partFacts(part, t)} />
+      <Facts rows={partFacts(part, t, f)} />
     </Page>
   )
 }

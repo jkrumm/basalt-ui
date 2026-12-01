@@ -137,15 +137,19 @@ const LANGUAGE_CODES = [
   'vi',
   'zh',
 ] as const
-const languageNames = new Intl.DisplayNames(['en'], { type: 'language' })
+const namesIn = new Map<string, Intl.DisplayNames>()
 
-/** Interface languages as `{ value, label }`, named in English by the runtime. */
-export const LANGUAGES: readonly { value: string; label: string }[] = LANGUAGE_CODES.map(
-  (code) => ({ value: code, label: languageNames.of(code) ?? code }),
-).toSorted((a, b) => a.label.localeCompare(b.label))
+/** A language's name in the reader's language, from the runtime's own names. */
+export function languageLabel(code: string, locale: string): string {
+  const names = namesIn.get(locale) ?? new Intl.DisplayNames([locale], { type: 'language' })
+  namesIn.set(locale, names)
+  return names.of(code) ?? code
+}
 
-export const languageLabel = (code: string): string =>
-  LANGUAGES.find((l) => l.value === code)?.label ?? code
+/** The codes of the interface languages, in the order of their English names. */
+export const LANGUAGES: readonly { value: string }[] = LANGUAGE_CODES.toSorted((a, b) =>
+  languageLabel(a, 'en').localeCompare(languageLabel(b, 'en')),
+).map((value) => ({ value }))
 
 /** What a translated option list reads its words through: `useLingui`'s `t`. */
 export type Translate = (descriptor: MessageDescriptor) => string

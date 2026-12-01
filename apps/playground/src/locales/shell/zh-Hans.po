@@ -31,6 +31,10 @@ msgstr "树形"
 msgid "Other"
 msgstr "其他"
 
+#: src/demo/part-facts.ts
+msgid "On order"
+msgstr "已订购"
+
 #: src/routes/overview.tsx
 msgid "Top projects"
 msgstr "热门项目"
@@ -928,6 +932,10 @@ msgstr "注册"
 #: src/demo/deploys.ts
 msgid "Check out the commit"
 msgstr "检出提交"
+
+#: src/demo/part-facts.ts
+msgid "On hold"
+msgstr "暂停"
 
 #: src/routes/settings.tsx
 msgid "Enter an email address."
@@ -2140,6 +2148,10 @@ msgstr "行列表"
 msgid "{held} h held"
 msgstr "已保持 {held}h"
 
+#: src/demo/part-facts.ts
+msgid "Reorder"
+msgstr "补货"
+
 #: src/routes/settings.tsx
 msgid "Exports"
 msgstr "导出"
@@ -2283,6 +2295,10 @@ msgstr "过去一天：{OPEN} 个未关闭，{CLOSED} 个已关闭"
 #: src/demo/nav-model.tsx
 msgid "Mail"
 msgstr "邮件"
+
+#: src/demo/part-facts.ts
+msgid "No action"
+msgstr "无操作"
 
 #. placeholder {0}: items.length
 #: src/demo/kit-marks.ts
