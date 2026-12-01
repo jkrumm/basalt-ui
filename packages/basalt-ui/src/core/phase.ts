@@ -425,7 +425,7 @@ export function settledEmpty(
  * derived to none, whatever its query returned.
  *
  * @example
- * itemsEmpty(props.empty, items.length === 0, t('lists.noRows'))
+ * itemsEmpty(props.empty, items.length === 0, defaultCause)
  */
 export function itemsEmpty(
   empty: Empty | null | undefined,
