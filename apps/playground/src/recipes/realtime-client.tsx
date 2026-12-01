@@ -15,6 +15,12 @@ const roomStatus: ValueHandle<Room> = {
 const streamOf = (room: Room, stream: ChannelStatus): ConnectionView['stream'] =>
   room === 'draining' ? 'retrying' : room === 'locked' || room === 'kicked' ? 'failed' : stream
 
+// `state` outranks `stream` in the indicator, so it is live only while the room and socket both are.
+const stateOf = (room: Room, stream: ConnectionView['stream']): ConnectionView['state'] => {
+  if (room === 'live' && stream === 'live') return 'live'
+  return stream === 'retrying' || stream === 'unauthorized' ? 'polling' : 'offline'
+}
+
 export function RoomStatus() {
   const room = useControl(roomStatus)
   useEffect(joinRoom, [])
@@ -24,7 +30,7 @@ export function RoomStatus() {
     channel.store.getServerSnapshot,
   )
   const connection: ConnectionView = {
-    state: room === 'live' || room === 'draining' ? 'live' : 'offline',
+    state: stateOf(room, streamOf(room, status)),
     stream: streamOf(room, status),
     // The room has no view of the browser's network flag; `state` and `stream` carry the loss.
     online: true,
