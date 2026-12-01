@@ -13,14 +13,14 @@
  * `src/shell/app-mobile-nav.test.tsx` the interaction sequence (11 RTL tests). Re-testing either
  * here buys nothing and costs a browser.
  */
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach } from 'bun:test'
-import { chromium } from 'playwright-core'
-import type { Browser, BrowserContext, BrowserServer, Page } from 'playwright-core'
+import type { Browser, BrowserContext, Page } from 'playwright-core'
 import { readTestBrowser, testBrowserOptions } from '../../support/test-browser'
 import type { FixtureSpec } from '../fixture/spec'
+import { carriedFixture, sharedChrome } from './shared'
 import { MAIN } from './slots'
 
 // ── Overlay census registry ───────────────────────────────────────────────────────────────────
@@ -144,11 +144,9 @@ const fixtureEntry = (): string =>
 const fixtureHtmlPath = (): string =>
   process.env['LAYOUT_FIXTURE_HTML'] ?? new URL('../fixture/index.html', import.meta.url).pathname
 
+/** The process's Chrome while a file is booted on it, else null. */
 let browser: Browser | null = null
-/** The Chrome process behind `browser` — owned so teardown can end it, not merely ask it to. */
-let chromeServer: BrowserServer | null = null
 let server: ReturnType<typeof Bun.serve> | null = null
-let outDir = ''
 let origin = ''
 
 /**
@@ -294,8 +292,11 @@ async function bootLayoutSuite(gen: number): Promise<boolean> {
   const launchOptions = testBrowserOptions(readTestBrowser())
 
   phase = 'bundling the fixture'
-  const dir = await mkdtemp(join(tmpdir(), 'basalt-layout-'))
-  await buildFixture(dir)
+  const dir = await carriedFixture(fixtureEntry(), async () => {
+    const out = await mkdtemp(join(tmpdir(), 'basalt-layout-'))
+    await buildFixture(out)
+    return out
+  })
   const bundled = performance.now()
 
   phase = 'serving the fixture'
@@ -317,32 +318,23 @@ async function bootLayoutSuite(gen: number): Promise<boolean> {
   })
   const served = performance.now()
 
-  const discard = async (chrome?: Browser): Promise<void> => {
-    await chrome?.close()
+  // the Chrome and the fixture's build are the process's, not this boot's (shared.ts): only the server is torn down
+  const discard = (): void => {
     local.stop(true)
-    await rm(dir, { recursive: true, force: true })
   }
 
   phase = 'launching Chrome'
   let chrome: Browser
-  let chromeProcess: BrowserServer
   try {
-    // `launchServer` + `connect` instead of `launch`: a plain `Browser` exposes no process handle,
-    // and Google Chrome's graceful `close()` has been observed to never resolve on this host (a
-    // 30 s hook budget expired with every assertion green). `BrowserServer.kill()` ends the
-    // process in ~20 ms and leaves no orphan to slow the next launch.
-    chromeProcess = await chromium.launchServer({
-      // BASALT_TEST_BROWSER picks installed Chrome (`channel: 'chrome'`, nothing is ever downloaded) or
-      // Playwright's chromium-headless-shell (`make browser-shell`); see tests/support/test-browser.ts.
-      ...launchOptions,
-      // Ubuntu 24.04 on the runner blocks unprivileged user namespaces and the image sets no
-      // `apparmor_restrict_unprivileged_userns=0`, which is the classic "no usable sandbox" CI
-      // failure. The fixtures are self-authored and served from localhost, so nothing is being
-      // protected. Locally the sandbox works, so keep it (testBrowserOptions sets `chromiumSandbox`).
-    })
-    chrome = await chromium.connect(chromeProcess.wsEndpoint())
+    // BASALT_TEST_BROWSER picks installed Chrome (`channel: 'chrome'`, nothing is ever downloaded) or
+    // Playwright's chromium-headless-shell (`make browser-shell`); see tests/support/test-browser.ts.
+    // Ubuntu 24.04 on the runner blocks unprivileged user namespaces and the image sets no
+    // `apparmor_restrict_unprivileged_userns=0`, which is the classic "no usable sandbox" CI
+    // failure. The fixtures are self-authored and served from localhost, so nothing is being
+    // protected. Locally the sandbox works, so keep it (testBrowserOptions sets `chromiumSandbox`).
+    chrome = await sharedChrome(launchOptions)
   } catch (error) {
-    await discard()
+    discard()
     if (process.env['CI']) {
       throw new Error(
         'FAILED: could not launch the test browser and CI is set. The shell comes from ' +
@@ -361,15 +353,12 @@ async function bootLayoutSuite(gen: number): Promise<boolean> {
   }
 
   if (gen !== generation) {
-    await discard(chrome)
-    await chromeProcess.kill()
+    discard()
     return false
   }
 
   browser = chrome
-  chromeServer = chromeProcess
   server = local
-  outDir = dir
   origin = local.url.origin
 
   const launched = performance.now()
@@ -438,14 +427,11 @@ export const CLOSE_BUDGET_MS = 30_000
 
 export async function closeLayoutSuite(): Promise<void> {
   generation++ // anything still booting is abandoned and must not publish over this teardown
-  await browser?.close()
-  await chromeServer?.kill()
+  // Every context goes, the `beforeAll` pages with them; the Chrome stays for the process's next file (shared.ts).
+  await Promise.all((browser?.contexts() ?? []).map((context) => context.close().catch(() => {})))
   server?.stop(true)
-  if (outDir) await rm(outDir, { recursive: true, force: true })
   browser = null
-  chromeServer = null
   server = null
-  outDir = ''
   origin = ''
   extraDocuments.clear()
 }

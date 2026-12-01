@@ -10,6 +10,8 @@
 preload = [
   "./tests/setup/memory-ceiling.ts",
   "./packages/basalt-ui/tests/layout/fixture/tailwind-precompile.ts",
+  # one Chrome and one build of each fixture for the whole process; its afterAll runs after the last file
+  "./packages/basalt-ui/tests/layout/harness/shared.ts",
 ]
 # NOT honoured by bun — a per-test ceiling only comes from `bun test --timeout <ms>`, which the
 # root `test:layout` script passes. Kept as documentation of the intended budget; without the
