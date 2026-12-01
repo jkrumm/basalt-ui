@@ -46,13 +46,21 @@ export const rows: readonly RowDef[] = [
     // 150500 -> 157700 (Issue 3649): 157505 B measured; the inner nav and the tab bar open a menu, its popup a lazy chunk this row counts.
     // 157700 -> 159300 (Issue 3745): 159209 B measured; the search field key hint and attached button, `controlProperty`, and the leave guard chained per panel with its confirm.
     // 159300 -> 159900 (Issue 3760): 159790 B measured; PropertyList reads a typed number as the locale writes it, and filter text takes the provider's format.
-    ceiling: 159900,
+    // 159900 -> 160100 (Issue 3978): 160006 B measured; tabs, menus and the frame head read a lazy label at the provider's locale.
+    ceiling: 160100,
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]
 
 export const raises: Raises = {
   'page-subpath': [
+    {
+      from: 159900,
+      to: 160100,
+      consumer:
+        "plan row reach-i18n-labels (Issue 3978, the owner's note of 2026-11-30 that his apps run in English, German, Spanish and Chinese): a label an app writes may be a function of the locale, read with the provider's",
+      repo: 'basalt-ui',
+    },
     {
       from: 159300,
       to: 159900,

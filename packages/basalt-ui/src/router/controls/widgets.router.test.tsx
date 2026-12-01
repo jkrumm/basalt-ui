@@ -18,6 +18,7 @@ import {
 import { defineControls, resetControlsOwnersForTests } from './define'
 import { field } from './field'
 import { assertNoWidgetClash } from './widgets'
+import { handleOptions } from '../../core/label'
 
 type Loose = {
   load(): Promise<void>
@@ -426,6 +427,33 @@ describe('definition guards', () => {
         widgets: { w: { density: device.field.density } },
       }),
     ).toThrow('must bind a URL handle')
+  })
+})
+
+describe('a widget field reads a lazy label at the locale it is given', () => {
+  test('owned and bound alike, through the field handle path a control uses', () => {
+    const de = (word: string) => (locale: string) => (locale.startsWith('de') ? `de:${word}` : word)
+    const g = defineControls({
+      id: 'lazy-g',
+      scope: 'global',
+      fields: { mode: field.enum(['a', 'b'], 'a').labels({ b: de('Bee') }) },
+    })
+    const page = defineControls({
+      id: 'lazy-p',
+      scope: 'page',
+      fields: {},
+      widgets: {
+        card: {
+          own: field.enum(['x', 'y'], 'x').labels({ y: de('Why') }),
+          bound: g.field.mode,
+        },
+      },
+    })
+    const { own, bound } = page.widget.card
+    expect(own.label?.('y', 'de-DE')).toBe('de:Why')
+    expect(bound.label?.('b', 'de-DE')).toBe('de:Bee')
+    expect(handleOptions(own, 'de-DE').map((o) => o.label)).toEqual(['x', 'de:Why'])
+    expect(handleOptions(own, 'en').map((o) => o.label)).toEqual(['x', 'Why'])
   })
 })
 

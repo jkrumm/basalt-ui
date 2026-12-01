@@ -30,6 +30,11 @@ export function FrameTilesRow({
   const format = useFormat()
   const [pressed, toggle] = tiles.useValue()
   const ready = phase === 'other'
+  const labelAt = tiles.labelAt
+  const options =
+    labelAt === undefined
+      ? tiles.options
+      : tiles.options.map((option) => ({ ...option, label: labelAt(option.value, format.locale) }))
   const total = tiles.options.reduce((sum, option) => sum + (option.count ?? 0), 0)
   return (
     <div
@@ -40,7 +45,7 @@ export function FrameTilesRow({
       data-phase={ready ? undefined : phase}
       className="grid grid-cols-2 gap-2 px-(--basalt-card-region-x) py-3 @regular:auto-cols-fr @regular:grid-flow-col @regular:grid-cols-none"
     >
-      {tiles.options.map((option) => {
+      {options.map((option) => {
         const share = option.count === undefined ? null : total > 0 ? option.count / total : 0
         return (
           <button

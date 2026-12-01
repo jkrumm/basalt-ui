@@ -8,13 +8,16 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { requestMainFocus } from '../../common/focus'
 import { parseChordSequence } from '../../core/chord'
 import type { Chord } from '../../core/chord'
+import { readLabel } from '../../core/label'
 import { liveActions, subscribeLiveActions } from '../../core/live-actions'
 import type { LiveAction } from '../../core/live-actions'
 import { navFor } from '../../router/nav/registry'
+import { useLocale } from '../../core/use-locale'
 import { reservedOwner } from './define-commands'
 import type { CommandSet } from './define-commands'
 import { navCommands } from './nav-commands'
 import { openResult } from './palette-sources'
+import { paletteItemOf } from './rank'
 import type { PaletteItem } from './rank'
 
 const NO_LIVE: readonly LiveAction[] = []
@@ -35,14 +38,18 @@ function liveSteps(action: LiveAction): readonly Chord[] {
   return []
 }
 
-/** The set's commands, the nav's destinations and the live actions, in that order. */
+/**
+ * The set's commands, the nav's destinations and the live actions, in that order, every label read
+ * at the provider's locale (an input of the memo, so a language switch relists them).
+ */
 export function useRunnable(commands: CommandSet): readonly PaletteItem[] {
   const router = useRouter()
+  const locale = useLocale()
   const nav = navFor(router)
   const live = useSyncExternalStore(subscribeLiveActions, liveActions, () => NO_LIVE)
   return useMemo<readonly PaletteItem[]>(
     () => [
-      ...commands.entries,
+      ...commands.entries.map((entry) => paletteItemOf(entry, locale)),
       ...(nav === undefined ? [] : navCommands(nav)).map((cmd): PaletteItem => ({
         id: cmd.id,
         label: cmd.label,
@@ -56,7 +63,7 @@ export function useRunnable(commands: CommandSet): readonly PaletteItem[] {
       })),
       ...live.map((action): PaletteItem => ({
         id: action.id,
-        label: action.label,
+        label: readLabel(action.label, locale),
         group: action.group,
         icon: action.icon,
         chord: action.chord,
@@ -70,6 +77,6 @@ export function useRunnable(commands: CommandSet): readonly PaletteItem[] {
         },
       })),
     ],
-    [commands, nav, live, router],
+    [commands, nav, live, router, locale],
   )
 }

@@ -19,8 +19,8 @@ describe('src/router/nav layering', () => {
       for (const spec of importsOf(readFileSync(join(DIR, file), 'utf8'))) {
         if (spec.startsWith('./')) continue
         if (spec.startsWith('../')) {
-          // the one sibling allowed: the ports (types only)
-          expect(spec).toBe('../../core/ports')
+          // the siblings allowed: the ports (types only) and the lazy label (pure, no React)
+          expect(['../../core/ports', '../../core/label']).toContain(spec)
           continue
         }
         expect(ALLOWED.test(spec)).toBe(true)

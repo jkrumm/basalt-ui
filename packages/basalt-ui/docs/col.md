@@ -38,7 +38,7 @@ col<T>(): Col<T>
     delta<K extends KeysOf<T, number>, const I extends string = K>(key: K, o: CommonOptions & RangeFilterOptions & { polarity: Delta["polarity"]; unit?: string; currency?: string; } & IdOf<I>): KindColumn<T, NoInfer<I>>
     meter<K extends KeysOf<T, number>, const I extends string = K>(key: K, o?: (MeterOptions<T> & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     progress<K extends KeysOf<T, number>, const I extends string = K>(key: K, o?: (CommonOptions & FooterOption & { tone?: (value: number, row: T) => Tone; filter?: "range"; } & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
-    boolean<K extends KeysOf<T, boolean>, const I extends string = K>(key: K, o?: (CommonOptions & CellIconOption<T> & { labels?: readonly [string, string]; filter?: "multi"; } & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
+    boolean<K extends KeysOf<T, boolean>, const I extends string = K>(key: K, o?: (CommonOptions & CellIconOption<T> & { labels?: readonly [LazyLabel, LazyLabel]; filter?: "multi"; } & IdOf<I>) | undefined): KindColumn<T, NoInfer<I>>
     spark<const I extends string>(id: I, o: SparkOptions<T>): KindColumn<T, NoInfer<I>>
     select<K extends KeysOf<T, string>, const O extends Extract<NonNullable<T[K]>, string>, const I extends string = K>(key: K, o: CommonOptions & { label: (row: T) => string; options: readonly O[]; commit: (row: T, value: O) => unknown; filter?: "multi"; } & IdOf<I>): KindColumn<T, NoInfer<I>>
     actions<const A extends readonly Action<T>[]>(actions: A & CheckedChords<A>, o?: { header?: string; }): KindColumn<T, never>
@@ -48,8 +48,8 @@ col<T>(): Col<T>
 
   SparkOptions<T>:
     // either compare + threshold + reference or form
-    info?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
-    header?: string | ColumnHeader  // Header text, or a label with a second line and a tone
+    info?: LazyLabel  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
+    header?: LazyLabel | ColumnHeader  // Header text, or a label with a second line and a tone
     priority?: Priority  // What survives a narrow tier: 1 always, 2 reduced and up, 3 full only
     card?: CardSlot  // First choice of card slot; the kind's own order follows
     headerIcon?: false | IconComponent  // The icon drawn before the header text (any component with the `IconComponent` shape), where header icons are on (the grid look, or `headerIcons: true`)
@@ -75,10 +75,10 @@ col<T>(): Col<T>
     picker?: P  // A day range's picker (`DateRangePicker` from `basalt-ui/ui/date-picker`), passed by value
     aggregate?: { fn: A; draw?: (value: number, env: CellEnv) => string; }  // The reduce over a `number` value: the footer prints `fn`, the reader may pick another, and a group row reduces its rows
     group?: boolean  // A reader may group the rows by this column, under its `text`
-    header?: string | ColumnHeader
+    header?: LazyLabel | ColumnHeader
     tint?: (value: NoInfer<V>, row: T) => Tone  // The cell's ground in a tone's tint, for the exception; `undefined` or `neutral` for the common value, which stays plain
     headerIcon?: IconComponent  // An icon drawn before the header text, where header icons are on
-    info?: string  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
+    info?: LazyLabel  // What the column answers, one or two sentences: one mark after the header label opens it as a hint
     card?: CardSlot  // First choice of card slot
     priority?: Priority  // What survives a narrow tier: 1 always, 2 reduced and up, 3 full only
     width?: number  // Width in `ch`
@@ -102,7 +102,7 @@ col<T>(): Col<T>
 
 `Action`, `Aggregate`, `CardSlot`, `CellOptions`, `CodecOptions`, `ColumnHeader`, `ColumnKeysOf`, `DateRangeLike`, `KindColumn`, `Priority`, `TableRequest`, `TableSchema`, `Tone` import from `basalt-ui/table`: `import type { Action, Aggregate, CardSlot, CellOptions, CodecOptions, ColumnHeader, ColumnKeysOf, DateRangeLike, KindColumn, Priority, TableRequest, TableSchema, Tone } from 'basalt-ui/table'`.
 
-`IconComponent`, `LinkHref` import from `basalt-ui`: `import type { IconComponent, LinkHref } from 'basalt-ui'`.
+`IconComponent`, `LazyLabel`, `LinkHref` import from `basalt-ui`: `import type { IconComponent, LazyLabel, LinkHref } from 'basalt-ui'`.
 
 ## Example
 

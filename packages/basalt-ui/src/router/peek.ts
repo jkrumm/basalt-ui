@@ -4,10 +4,23 @@
  * in this folder, and nothing from `ui/*`: the app composes the two.
  */
 import { useRouter, useRouterState } from '@tanstack/react-router'
+import type { LocationRewrite } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import type { ControlHandle, NavTarget } from '../core/ports'
 import { navTarget } from './nav-target'
+
+/**
+ * The router's own pathname for a URL the page links to: the input half of its `rewrite` (which
+ * TanStack Router composes with `basepath`) applied, as the router does when it reads the address.
+ * A link under a locale prefix (`/de/issues/12`) is then matched as the route it names (`/issues/12`).
+ */
+function routerPath(router: { readonly rewrite?: LocationRewrite | undefined }, url: URL): string {
+  const read = router.rewrite?.input?.({ url: new URL(url.href) })
+  if (read instanceof URL) return read.pathname
+  if (typeof read === 'string') return new URL(read, url.origin).pathname
+  return url.pathname
+}
 
 /** A record kind's page, with one `$id` segment: `/issues/$id`. */
 export type PeekPattern = `/${string}$id${string}`
@@ -308,7 +321,7 @@ export function usePeek<const K extends PeekKinds>({
       ) {
         return
       }
-      const next = matchPath(matchers, url.pathname)
+      const next = matchPath(matchers, routerPath(router, url))
       if (next === null) return
       // No stopPropagation: the link's own onClick still runs and sees the click as taken.
       event.preventDefault()

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { navCommands } from './nav-commands'
-import type { AnyNavConfig } from '../../router/nav/types'
+import type { ReadNavConfig } from '../../router/nav/types'
 
 const item = (id: string, extra: object = {}) => ({
   id,
@@ -9,7 +9,7 @@ const item = (id: string, extra: object = {}) => ({
   ...extra,
 })
 
-const NAV: AnyNavConfig = {
+const NAV: ReadNavConfig = {
   sections: [
     {
       id: 's1',
@@ -37,7 +37,7 @@ describe('navCommands', () => {
   })
 
   test('reordering the declaration renumbers the keys', () => {
-    const reordered: AnyNavConfig = {
+    const reordered: ReadNavConfig = {
       sections: [{ ...NAV.sections[1]!, items: [...NAV.sections[1]!.items] }, NAV.sections[0]!],
     }
     const byId = Object.fromEntries(navCommands(reordered).map((cmd) => [cmd.id, cmd.chord]))
@@ -47,7 +47,7 @@ describe('navCommands', () => {
   })
 
   test('only the first nine top-level items get a key and a child label carries its trail', () => {
-    const many: AnyNavConfig = {
+    const many: ReadNavConfig = {
       sections: [
         { id: 's', label: 'S', items: Array.from({ length: 11 }, (_, i) => item(`i${i}`)) },
       ],
@@ -59,14 +59,14 @@ describe('navCommands', () => {
   })
 
   test('a disabled item is not listed but keeps its number', () => {
-    const nav: AnyNavConfig = {
+    const nav: ReadNavConfig = {
       sections: [{ id: 's', label: 'S', items: [item('x', { disabled: true }), item('y')] }],
     }
     expect(navCommands(nav).map((cmd) => [cmd.id, cmd.chord])).toEqual([['nav.y', 'Mod+2']])
   })
 
   test('two items of one label name their section; a unique label stays plain', () => {
-    const nav: AnyNavConfig = {
+    const nav: ReadNavConfig = {
       sections: [
         { id: 'fleet', label: 'Fleet', items: [item('f-services', { label: 'Services' })] },
         {

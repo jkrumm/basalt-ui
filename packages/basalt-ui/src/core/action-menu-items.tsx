@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { actionEnabled } from './action'
 import type { Action } from './action'
 import { ChordKeys } from './chord-keys'
+import { LabelText } from './label-text'
 import { AppLink } from './link'
 import { MenuItem } from '../ui/menu'
 
@@ -23,7 +24,9 @@ export function actionMenuItems<R>(
     const loading = action.loading?.(record) === true
     const content = (
       <>
-        <span className="min-w-0 flex-1 truncate">{action.label}</span>
+        <span className="min-w-0 flex-1 truncate">
+          <LabelText label={action.label} />
+        </span>
         {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
         {chords && action.chord !== undefined && <ChordKeys chord={action.chord} />}
       </>

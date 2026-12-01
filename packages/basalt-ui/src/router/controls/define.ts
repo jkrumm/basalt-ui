@@ -123,8 +123,8 @@ export type FieldHandle<
    * its default). What `InnerNav` calls.
    */
   choose(value: V): void
-  /** The label `.labels()` declared for a member, else the member itself. */
-  label(value: Member<V>): string
+  /** The label `.labels()` declared for a member, read at `locale` (default `DEFAULT_LOCALE`). */
+  label(value: Member<V>, locale?: string): string
   /** Chosen: the URL param is present (a push enum keeps its written fallback) or the device or memory value is held. */
   useIsSet(): boolean
 }
@@ -631,7 +631,7 @@ export function defineControls<
       get isDefault() {
         return codec.equals(current(), fallbackOf(entry))
       },
-      label: (value) => labelOf(spec, value),
+      label: (value, locale) => labelOf(spec, value, locale),
       choose: (value) => {
         if (!spec.lane.url) {
           laneOf(entry).write(name, value)

@@ -1,18 +1,18 @@
 /**
- * The per-router nav registry: the shell registers the declared nav against its router, and
+ * The per-router nav registry: the shell registers the nav, its labels read at the provider's locale, against its router, and
  * `routerDefaults` reads it back. A `WeakMap` keyed on the router, so two routers (or two tests)
  * never share state and nothing leaks past the router's lifetime.
  */
 import { flattenNavEntries, resolveActive } from './resolve-active'
-import type { AnyNavConfig } from './types'
+import type { ReadNavConfig } from './types'
 
-const registry = new WeakMap<object, AnyNavConfig>()
+const registry = new WeakMap<object, ReadNavConfig>()
 
-export function registerNav(router: object, nav: AnyNavConfig): void {
+export function registerNav(router: object, nav: ReadNavConfig): void {
   registry.set(router, nav)
 }
 
-export function navFor(router: object): AnyNavConfig | undefined {
+export function navFor(router: object): ReadNavConfig | undefined {
   return registry.get(router)
 }
 
@@ -21,7 +21,7 @@ export function navFor(router: object): AnyNavConfig | undefined {
  * side resolves to no item or both land on the same one.
  */
 export function navDirection(
-  nav: AnyNavConfig,
+  nav: ReadNavConfig,
   fromPathname: string,
   toPathname: string,
 ): 'forward' | 'back' | undefined {

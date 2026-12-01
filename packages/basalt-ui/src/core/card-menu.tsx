@@ -6,6 +6,7 @@ import { AppLink } from './link'
 import type { Action } from './action'
 import { actionEnabled } from './action'
 import { cn } from './cn'
+import { LabelText } from './label-text'
 
 const identOf = (id: string): string => id.replace(/[^\w-]/g, '')
 
@@ -107,7 +108,7 @@ function popoverItems(entries: readonly Action[], divider: number, close: () => 
     )
     const content = (
       <>
-        {entry.label}
+        <LabelText label={entry.label} />
         {entry.icon !== undefined && <entry.icon aria-hidden="true" size={16} />}
       </>
     )

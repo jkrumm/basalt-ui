@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactElement, RefObject } from 'react'
 import { cn } from '../core/cn'
+import { readLabel } from '../core/label'
+import { useLocale } from '../core/use-locale'
 import { useContextTrigger } from '../core/context-trigger'
 import type { ContextPoint } from '../core/context-trigger'
 import { AppLink } from '../core/link'
@@ -105,13 +107,14 @@ function CardMenu({
   menu: CardMenuState
 }): ReactElement {
   const t = useMessages(kanban)
+  const locale = useLocale()
   const all = [...moves, ...extras]
   const only = all.length === 1 ? all[0] : undefined
   const { warm, toggle } = menu
   const open = menu.open && menu.context === null
 
   if (only !== undefined) {
-    const name = t('kanban.actionFor', only.label, title)
+    const name = t('kanban.actionFor', readLabel(only.label, locale), title)
     if ('href' in only) {
       return (
         <AppLink

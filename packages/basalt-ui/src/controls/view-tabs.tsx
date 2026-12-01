@@ -15,6 +15,8 @@
 import { use, useId } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { handleOptions } from '../core/label'
+import { useLocale } from '../core/use-locale'
 import type { ControlHandle } from '../core/ports'
 import { Segmented } from '../ui/segmented'
 import { Select } from '../ui/select'
@@ -53,8 +55,9 @@ const TRACK_MAX = 3
 function optionsOf<T extends string>(
   handle: ControlHandle<T>,
   options: readonly ViewTabsOption<T>[] | undefined,
+  locale: string,
 ): readonly ViewTabsOption<T>[] {
-  return options ?? (handle.options ?? []).map((o) => ({ value: o.value, label: o.label }))
+  return options ?? handleOptions(handle, locale).map((o) => ({ value: o.value, label: o.label }))
 }
 
 type Name = { 'aria-label': string } | { 'aria-labelledby': string }
@@ -114,7 +117,7 @@ function HandleViewTabs<T extends string>({
   const presentation = use(ControlPresentationContext)
   const labelId = useId()
   const [value, set] = handle.useValue()
-  const all = optionsOf(handle, options)
+  const all = optionsOf(handle, options, useLocale())
   const size = presentation === 'inline' ? 'sm' : 'md'
   const commit = (next: T): void => {
     set(next)

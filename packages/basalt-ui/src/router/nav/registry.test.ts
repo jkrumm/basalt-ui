@@ -1,29 +1,38 @@
 import { describe, expect, test } from 'bun:test'
+import { navAt } from './read-labels'
 import { navDirection, navFor, registerNav } from './registry'
 import { resolveActive } from './resolve-active'
 import { defineNav } from '../../../tests/support/router-nav'
 
-const A = defineNav({
-  sections: [
-    {
-      id: 's',
-      label: 'S',
-      items: [
-        { id: 'one', label: 'One', link: { to: '/one' } },
-        {
-          id: 'two',
-          label: 'Two',
-          link: { to: '/two' },
-          children: [{ id: 'two-a', label: 'Two A', link: { to: '/two/a' } }],
-        },
-      ],
-    },
-  ],
-  pinned: [{ id: 'settings', label: 'Settings', link: { to: '/settings' } }],
-})
-const B = defineNav({
-  sections: [{ id: 'other', label: 'Other', items: [{ id: 'x', label: 'X', link: { to: '/x' } }] }],
-})
+const A = navAt(
+  defineNav({
+    sections: [
+      {
+        id: 's',
+        label: 'S',
+        items: [
+          { id: 'one', label: 'One', link: { to: '/one' } },
+          {
+            id: 'two',
+            label: 'Two',
+            link: { to: '/two' },
+            children: [{ id: 'two-a', label: 'Two A', link: { to: '/two/a' } }],
+          },
+        ],
+      },
+    ],
+    pinned: [{ id: 'settings', label: 'Settings', link: { to: '/settings' } }],
+  }),
+  'en',
+)
+const B = navAt(
+  defineNav({
+    sections: [
+      { id: 'other', label: 'Other', items: [{ id: 'x', label: 'X', link: { to: '/x' } }] },
+    ],
+  }),
+  'en',
+)
 
 describe('defineNav is pure', () => {
   test('returns the very object it was given and writes no module global', () => {

@@ -8,6 +8,7 @@ import { actionEnabled } from '../core/action'
 import type { Action } from '../core/action'
 import type { ComponentType, FocusEvent, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { readLabel } from '../core/label'
 import { useFormat } from '../core/format'
 import { lists } from '../core/messages/lists'
 import { ObjectMenu } from '../core/object-menu'
@@ -164,6 +165,7 @@ function MailRow({
 }: RowProps & { menu: ObjectMenuTrigger }): ReactElement {
   const t = useMessages(lists)
   const numbers = useFormat()
+  const { locale } = useIntl()
   const unread = item.unread === true
   const starred = item.starred === true
   const name = `${unread ? `${t('lists.mailUnread')}, ` : ''}${item.from.name}, ${item.subject}`
@@ -306,7 +308,7 @@ function MailRow({
                 variant="ghost"
                 size="sm"
                 shape="icon"
-                aria-label={action.label}
+                aria-label={readLabel(action.label, locale)}
                 disabled={!actionEnabled(action, item)}
                 onClick={() => void action.run(item)}
               >

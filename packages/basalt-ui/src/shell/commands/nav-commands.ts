@@ -4,7 +4,7 @@
  * the order is read, so the chords, the palette and anything else that numbers the nav agree.
  */
 import { flattenNavEntries } from '../../router/nav/resolve-active'
-import type { AnyNavConfig, AnyNavItem } from '../../router/nav/types'
+import type { ReadNavConfig, ReadNavItem } from '../../router/nav/types'
 import { NAV_CHORD_COUNT } from './define-commands'
 
 export type NavCommand = {
@@ -13,11 +13,11 @@ export type NavCommand = {
   /** `Mod+1`..`Mod+9`, for the first nine top-level items. */
   readonly chord: string | undefined
   readonly group: string
-  readonly item: AnyNavItem
+  readonly item: ReadNavItem
 }
 
 /** The nav's destinations in `defineNav` order; a disabled item is left out. */
-export function navCommands(nav: AnyNavConfig): NavCommand[] {
+export function navCommands(nav: ReadNavConfig): NavCommand[] {
   let topLevel = 0
   const out: NavCommand[] = []
   const entries = flattenNavEntries(nav)

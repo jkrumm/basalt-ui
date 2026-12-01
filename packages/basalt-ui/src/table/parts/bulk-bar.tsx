@@ -16,6 +16,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
 import { actionEnabled } from '../../core/action'
 import type { Action } from '../../core/action'
+import { LabelText } from '../../core/label-text'
 import { AppLink } from '../../core/link'
 import { Button } from '../../ui/button'
 import type { DataTableInstance } from '../contract'
@@ -124,7 +125,7 @@ function ListBulkBar({ count, actions, onClear }: ListBulkBarProps): ReactElemen
         const content = (
           <>
             {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
-            {action.label}
+            <LabelText label={action.label} />
           </>
         )
         const disabled = !actionEnabled(action, undefined)
@@ -248,7 +249,7 @@ function BulkRow<T>({
         const content = (
           <>
             {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
-            {action.label}
+            <LabelText label={action.label} />
           </>
         )
         const disabled = !actionEnabled(action, target)

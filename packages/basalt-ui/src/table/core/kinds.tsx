@@ -21,6 +21,8 @@ import { SparklineView } from '../../core/spark/sparkline'
 import type { DateStyle, Format } from '../../core/format'
 import type { Delta, IconComponent, LinkHref, Tone } from '../../core/ports'
 import type { Action } from '../../core/action'
+import { readLabel, readOptionalLabel } from '../../core/label'
+import type { LazyLabel } from '../../core/label'
 import type { CheckedChords } from '../../core/chord'
 import { Meter } from '../../ui/meter'
 import type { MeterSegment } from '../../ui/meter'
@@ -91,9 +93,9 @@ export type ValueOf<T, K extends keyof T> = Extract<NonNullable<T[K]>, string>
 export type CommonOptions = {
   /**
    * Header text, or a label with a second line and a tone. Default: the id in sentence case
-   * (`createdAt` is `Created at`).
+   * (`createdAt` is `Created at`). A function of the locale is read with the provider's locale.
    */
-  header?: string | ColumnHeader
+  header?: LazyLabel | ColumnHeader
   /** Column id when it differs from the key (two columns over one field). */
   id?: string
   /** What survives a narrow tier: 1 always, 2 reduced and up, 3 full only. */
@@ -109,7 +111,7 @@ export type CommonOptions = {
    */
   headerIcon?: IconComponent | false
   /** What the column answers, one or two sentences: one mark after the header label opens it as a hint. */
-  info?: string
+  info?: LazyLabel
 }
 
 /**
@@ -366,7 +368,7 @@ export type ProgressOptions<T = unknown> = CommonOptions &
 /** `filter: 'multi'` filters by Yes or No (the two `labels`). */
 export type BooleanOptions<T = unknown> = CommonOptions &
   CellIconOption<T> & {
-    labels?: readonly [string, string]
+    labels?: readonly [LazyLabel, LazyLabel]
     filter?: 'multi'
   }
 /**
@@ -463,7 +465,7 @@ export type CellOptions<
   aggregate?: { fn: A; draw?: (value: number, env: CellEnv) => string }
   /** A reader may group the rows by this column, under its `text`. */
   group?: boolean
-  header?: string | ColumnHeader
+  header?: LazyLabel | ColumnHeader
   /**
    * The cell's ground in a tone's tint, for the exception; `undefined` or `neutral` for the common
    * value, which stays plain. Only `good`, `warn`, `bad` and `info` tint.
@@ -472,7 +474,7 @@ export type CellOptions<
   /** An icon drawn before the header text, where header icons are on. */
   headerIcon?: IconComponent
   /** What the column answers, one or two sentences: one mark after the header label opens it as a hint. */
-  info?: string
+  info?: LazyLabel
   /** First choice of card slot. Default `meta`. */
   card?: CardSlot
   /** What survives a narrow tier: 1 always, 2 reduced and up, 3 full only. Default 2. */
@@ -499,7 +501,7 @@ type IdOf<I extends string> = { id?: I }
  * tone, drawn as the header's ground in the tone's tint, never as ink. Never a node: the plan sizes a
  * header from its text and the phone card names a value by its label.
  */
-export type ColumnHeader = { label: string; sub?: string; tone?: Tone }
+export type ColumnHeader = { label: LazyLabel; sub?: LazyLabel; tone?: Tone }
 
 /**
  * A run of generated columns, one per item (the days of a matrix, the months of a year). Each id is
@@ -1073,9 +1075,21 @@ export function humanize(id: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-/** A header's label, from its string or its `ColumnHeader`. */
-const labelOf = (header: string | ColumnHeader | undefined): string | undefined =>
-  typeof header === 'object' ? header.label : header
+/** A header's label at `locale` (default `DEFAULT_LOCALE`), from its text or its `ColumnHeader`. */
+const labelOf = (
+  header: LazyLabel | ColumnHeader | undefined,
+  locale?: string,
+): string | undefined =>
+  readOptionalLabel(typeof header === 'object' ? header.label : header, locale)
+
+/** Whether any of a column's header words is a function of the locale. */
+const lazyHeader = (common: { header?: unknown; info?: unknown }): boolean => {
+  const header = common.header
+  if (typeof header === 'function' || typeof common.info === 'function') return true
+  if (typeof header !== 'object' || header === null) return false
+  const named = header as ColumnHeader
+  return typeof named.label === 'function' || typeof named.sub === 'function'
+}
 
 /** The unit belongs in the header: `Amount (EUR)`. A header that already names it is kept. */
 export function withUnit(header: string, unit: string | undefined): string {
@@ -1087,6 +1101,10 @@ type Base<T> = {
   kind: KindName
   id: string
   header: string
+  /** The header text at a locale, where it differs from the declared label read there (a unit suffix). */
+  headerAt?: (locale: string) => string
+  /** More of the spec to read at the provider's locale (a boolean's filter labels). */
+  relabel?: (locale: string) => Partial<KindSpec<T>>
   value: (row: T) => unknown
   common?: CommonOptions | undefined
   draw: ((value: unknown, row: T, env: CellEnv) => ReactNode) | null
@@ -1134,8 +1152,9 @@ function build<T>(b: Base<T>): KindColumn<T> {
   const common = b.common ?? {}
   // A two-line header asks for the room of its longer line.
   const named = typeof common.header === 'object' ? common.header : undefined
-  const floorText =
-    named?.sub !== undefined && named.sub.length > b.header.length ? named.sub : b.header
+  const sub = readOptionalLabel(named?.sub)
+  const info = readOptionalLabel(common.info)
+  const floorText = sub !== undefined && sub.length > b.header.length ? sub : b.header
   const icon =
     common.headerIcon === false ? undefined : (common.headerIcon ?? KIND_ICONS[b.kind] ?? undefined)
   const sort =
@@ -1158,10 +1177,10 @@ function build<T>(b: Base<T>): KindColumn<T> {
     id: b.id,
     kind: b.kind,
     header: b.header,
-    ...(named?.sub !== undefined && { headerSub: named.sub }),
+    ...(sub !== undefined && { headerSub: sub }),
     ...(named?.tone !== undefined && { headerTone: named.tone }),
     ...(icon !== undefined && { headerIcon: icon }),
-    ...(common.info !== undefined && { info: common.info }),
+    ...(info !== undefined && { info }),
     ...(b.kind !== 'spark' && b.kind !== 'actions' && { search: searchOf(b) }),
     value: b.value,
     align: defaults.align,
@@ -1183,6 +1202,18 @@ function build<T>(b: Base<T>): KindColumn<T> {
     (spec.headerIcon === undefined ? 0 : HEADER_ICON_CH) +
     (spec.info === undefined ? 0 : HEADER_INFO_CH)
   if (chrome !== HEADER_CHROME_CH) spec.width = floorOf(spec.width, floorText, chrome)
+  // A lazy header word is read again at the provider's locale by `useDataTable`; the floor above
+  // keeps the default locale's length (a longer label truncates, its title whole).
+  if (lazyHeader(common) || b.relabel !== undefined) {
+    const headerAt = b.headerAt ?? ((locale: string) => labelOf(common.header, locale) ?? b.header)
+    const relabel = b.relabel
+    spec.relabel = (locale) => ({
+      header: headerAt(locale),
+      ...(named?.sub !== undefined && { headerSub: readLabel(named.sub, locale) }),
+      ...(common.info !== undefined && { info: readLabel(common.info, locale) }),
+      ...relabel?.(locale),
+    })
+  }
   const column: BuiltColumn<T> = { __brand: 'KindColumn', id: b.id, [KIND_SPEC]: spec }
   return column
 }
@@ -1249,19 +1280,25 @@ function keyed<T>(
     header?: (base: string) => string
     spec?: Partial<KindSpec<T>>
     text?: Base<T>['text']
+    relabel?: Base<T>['relabel']
   },
 ): KindColumn<T> {
   const id = o?.id ?? key
   validate(kind, id, o)
-  const base = labelOf(o?.header) ?? humanize(id)
+  const headerAt = (locale?: string): string => {
+    const base = labelOf(o?.header, locale) ?? humanize(id)
+    return extra?.header?.(base) ?? base
+  }
   return build<T>({
     kind,
     id,
-    header: extra?.header?.(base) ?? base,
+    header: headerAt(),
+    headerAt,
     value: read<T>(key),
     common: o,
     draw,
     ...(extra?.text !== undefined && { text: extra.text }),
+    ...(extra?.relabel !== undefined && { relabel: extra.relabel }),
     ...(extra?.spec === undefined ? {} : { extra: extra.spec }),
   })
 }
@@ -1356,14 +1393,15 @@ export function col<T>(): Col<T> {
         },
       ),
     people: (key, o) => {
-      const header = labelOf(o?.header) ?? humanize(o?.id ?? key)
+      const headerAt = (locale: string): string =>
+        labelOf(o?.header, locale) ?? humanize(o?.id ?? key)
       return keyed<T>(
         'person',
         key,
         o,
-        (v, row) => (
+        (v, row, env) => (
           <PeopleCell
-            label={header}
+            label={headerAt(env.format.locale)}
             max={o?.max ?? 4}
             people={(v as readonly string[]).map((name) => {
               const src = o?.avatar?.(name, row)
@@ -1777,6 +1815,7 @@ export function col<T>(): Col<T> {
         o,
         (v, row, env) => {
           if (typeof v !== 'number') return String(v)
+          const name = labelOf(o?.header, env.format.locale) ?? label
           if (o?.segments !== undefined) {
             const segments = o.segments(row)
             const caption = o.caption?.(row) ?? meterFraction(env.format, v, segments.length)
@@ -1785,7 +1824,7 @@ export function col<T>(): Col<T> {
             const said = verdict ? `${verdict}, ${caption}` : caption
             return (
               <Meter
-                sentence={o.sentence?.(row) ?? `${label}: ${said}`}
+                sentence={o.sentence?.(row) ?? `${name}: ${said}`}
                 segments={segments}
                 caption={caption}
                 {...(verdict !== undefined && { verdict })}
@@ -1796,7 +1835,7 @@ export function col<T>(): Col<T> {
           if (o?.parts !== undefined) {
             return (
               <PartsCell
-                label={label}
+                label={name}
                 total={v}
                 max={maxOf(row) ?? v}
                 format={o.format ?? env.format.number}
@@ -1822,7 +1861,7 @@ export function col<T>(): Col<T> {
               : (o?.format ?? env.format.number)
           return (
             <MeterCell
-              label={label}
+              label={name}
               value={v}
               max={of}
               tone={o?.tone?.(v, row)}
@@ -1886,7 +1925,7 @@ export function col<T>(): Col<T> {
           const text = env.format.percent(v)
           return (
             <MeterCell
-              label={label}
+              label={labelOf(o?.header, env.format.locale) ?? label}
               value={Math.min(1, Math.max(0, v))}
               max={1}
               tone={o?.tone?.(v, row)}
@@ -1908,18 +1947,33 @@ export function col<T>(): Col<T> {
       )
     },
     boolean: (key, o) => {
-      const [yes, no] = o?.labels ?? ['Yes', 'No']
+      const [lazyYes, lazyNo] = o?.labels ?? ['Yes', 'No']
+      const yes = readLabel(lazyYes)
+      const no = readLabel(lazyNo)
+      const multi = o?.filter === 'multi'
+      const lazy = typeof lazyYes === 'function' || typeof lazyNo === 'function'
       return keyed<T>(
         'boolean',
         key,
         o,
-        (v, row) => <BooleanCell value={v === true} labels={[yes, no]} icon={o?.icon?.(row)} />,
+        (v, row, env) => (
+          <BooleanCell
+            value={v === true}
+            labels={[readLabel(lazyYes, env.format.locale), readLabel(lazyNo, env.format.locale)]}
+            icon={o?.icon?.(row)}
+          />
+        ),
         {
           text: (v) => (v === true ? yes : no),
-          spec:
-            o?.filter === 'multi'
-              ? { filter: 'anyOf', options: ['true', 'false'], labels: { true: yes, false: no } }
-              : {},
+          spec: multi
+            ? { filter: 'anyOf', options: ['true', 'false'], labels: { true: yes, false: no } }
+            : {},
+          ...(multi &&
+            lazy && {
+              relabel: (locale: string) => ({
+                labels: { true: readLabel(lazyYes, locale), false: readLabel(lazyNo, locale) },
+              }),
+            }),
         },
       )
     },
@@ -2094,8 +2148,10 @@ export function col<T>(): Col<T> {
       items.map((item) => {
         const column = o.column(`${prefix}.${o.key(item)}`, item)
         const header = o.header(item)
-        const label = typeof header === 'object' ? header.label : header
-        const sub = typeof header === 'object' ? header.sub : undefined
+        const lazyLabel = typeof header === 'object' ? header.label : header
+        const lazySub = typeof header === 'object' ? header.sub : undefined
+        const label = readLabel(lazyLabel)
+        const sub = readOptionalLabel(lazySub)
         const spec = specOf(column)
         const floorText = sub !== undefined && sub.length > label.length ? sub : label
         const run: KindSpec<T> = {
@@ -2106,6 +2162,13 @@ export function col<T>(): Col<T> {
             header.tone !== undefined && { headerTone: header.tone }),
           ...(o.group !== undefined && { group: o.group(item) }),
           ...(o.current?.(item) === true && { current: true }),
+          ...((typeof lazyLabel === 'function' || typeof lazySub === 'function') && {
+            relabel: (locale: string) => ({
+              ...spec.relabel?.(locale),
+              header: readLabel(lazyLabel, locale),
+              ...(lazySub !== undefined && { headerSub: readLabel(lazySub, locale) }),
+            }),
+          }),
           // The cell's declared width, floored by the header the run sets (and its icon and info mark), not by its id.
           width: floorOf(
             spec.bareWidth ?? spec.width,

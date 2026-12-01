@@ -91,6 +91,27 @@ export type FooterSpec = {
   draw: (value: number, env: CellEnv) => ReactNode
 }
 
+const relabelled = new WeakMap<object, Map<string, unknown>>()
+
+/**
+ * A spec with its lazy header words read at `locale` (`relabel`); the spec itself when it has none.
+ * The copy is kept per spec and locale, so a render at the same locale sees the same object.
+ */
+export function specAt<T>(spec: KindSpec<T>, locale: string): KindSpec<T> {
+  const relabel = spec.relabel
+  if (relabel === undefined) return spec
+  let byLocale = relabelled.get(spec)
+  if (byLocale === undefined) {
+    byLocale = new Map()
+    relabelled.set(spec, byLocale)
+  }
+  const hit = byLocale.get(locale) as KindSpec<T> | undefined
+  if (hit !== undefined) return hit
+  const read: KindSpec<T> = { ...spec, ...relabel(locale) }
+  byLocale.set(locale, read)
+  return read
+}
+
 /** Everything a kind decides for one column, resolved once when the column is built. */
 export type KindSpec<T> = {
   id: string
@@ -113,6 +134,14 @@ export type KindSpec<T> = {
   headerIcon?: IconComponent
   /** What the column answers: one mark after the header label opens it as a hint. */
   info?: string
+  /**
+   * The header words read at a locale, for a column whose header, sub, info or labels are a function
+   * of the locale: `useDataTable` applies it with the provider's locale, so the strings above are the
+   * default locale's until then.
+   */
+  relabel?: (
+    locale: string,
+  ) => Partial<Pick<KindSpec<T>, 'header' | 'headerSub' | 'info' | 'labels'>>
   /**
    * `number` with a trend arrow, an age or both after the figure: the header ends where the figures
    * end, over the figure and not over the slots after it.

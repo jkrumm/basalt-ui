@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { flattenNavEntries, resolveActive } from '../router/nav/resolve-active'
-import type { AnyNavConfig } from '../router/nav/types'
+import type { ReadNavConfig } from '../router/nav/types'
 import { columnItem, projectColumn } from './core/column'
 import { phoneGroups } from './core/phone-groups'
 import { projectRail } from './core/projector'
 
-const NAV: AnyNavConfig = {
+const NAV: ReadNavConfig = {
   sections: [
     {
       id: 'main',

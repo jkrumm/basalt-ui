@@ -1,5 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
+import { handleOptions } from '../core/label'
 import type { ControlHandle } from '../core/ports'
+import { useLocale } from '../core/use-locale'
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs'
 import type { PageTabBadge, PageTabs } from './contract'
 
@@ -36,6 +38,7 @@ function HandleTabs<K extends string>({
   look: TabsLook
 }): ReactElement {
   const [value, set] = state.useValue()
+  const options = handleOptions(state, useLocale())
   return (
     <Tabs
       variant={look}
@@ -46,7 +49,7 @@ function HandleTabs<K extends string>({
       }}
     >
       <TabsList aria-label={label}>
-        {(state.options ?? []).map((option) => (
+        {options.map((option) => (
           <TabsTrigger
             key={option.value}
             value={option.value}

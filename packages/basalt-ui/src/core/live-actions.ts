@@ -8,13 +8,15 @@
  */
 import { actionEnabled } from './action'
 import type { Action } from './action'
+import type { LazyLabel } from './label'
 import type { IconComponent, NavTarget } from './ports'
 
 /** One action bound to its part's current record. */
 export type LiveAction = {
   /** Unique across parts: the source, then the action's own id. */
   readonly id: string
-  readonly label: string
+  /** The action's label; the palette reads it at the provider's locale. */
+  readonly label: LazyLabel
   /** The palette section: the part's label. */
   readonly group: string
   readonly icon?: IconComponent | undefined

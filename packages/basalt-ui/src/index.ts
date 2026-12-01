@@ -59,6 +59,8 @@ export { externalHref } from './core/href'
 
 // The one action shape: a row's menu, a card's menu, the bulk bar, the palette and a chord.
 export type { Action } from './core/action'
+// A label an app writes may be a function of the locale; parts read it with the provider's locale.
+export type { LazyLabel } from './core/label'
 
 export type {
   Channel,

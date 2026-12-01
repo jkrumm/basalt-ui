@@ -13,6 +13,7 @@
 import { use, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { useLocale } from '../core/use-locale'
 import { useFormat } from '../core/format'
 import type { Format } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
@@ -90,7 +91,7 @@ function ResetAll({
 /** One spec as a `row`: label, input, cue. The catalogue always holds the applied value. */
 function RowView({ spec }: { spec: AnySpec }): ReactElement {
   const [value] = spec.handle.useValue()
-  return <ControlView spec={withCurrentValue(spec, value)} />
+  return <ControlView spec={withCurrentValue(spec, value, useLocale())} />
 }
 
 type Census = { count: number; reset(): void }

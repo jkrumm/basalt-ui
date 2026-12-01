@@ -16,7 +16,7 @@
  * Ancestors are the items on the children-tree path above the winner. They are on the path, not
  * active: they never carry `aria-current`.
  */
-import type { AnyNavConfig, AnyNavItem } from './types'
+import type { ReadNavConfig, ReadNavItem } from './types'
 
 export type ActiveNav = {
   activeId: string | undefined
@@ -25,17 +25,17 @@ export type ActiveNav = {
 
 /** A nav item in definition order, with the chain of items above it and its section's label (none for `pinned`). */
 export type FlatNavEntry = {
-  item: AnyNavItem
-  ancestors: readonly AnyNavItem[]
+  item: ReadNavItem
+  ancestors: readonly ReadNavItem[]
   section: string | undefined
 }
 
 /** Depth-first, parent before children (then its section column's items): sections' items, then pinned. */
-export function flattenNavEntries(nav: AnyNavConfig): FlatNavEntry[] {
+export function flattenNavEntries(nav: ReadNavConfig): FlatNavEntry[] {
   const out: FlatNavEntry[] = []
   const walk = (
-    items: ReadonlyArray<AnyNavItem>,
-    ancestors: readonly AnyNavItem[],
+    items: ReadonlyArray<ReadNavItem>,
+    ancestors: readonly ReadNavItem[],
     section: string | undefined,
   ): void => {
     for (const item of items) {
@@ -71,7 +71,7 @@ function pinnedSegment(seg: string, params: unknown): string | undefined {
   return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined
 }
 
-function matchPath(item: AnyNavItem, pathname: string): Hit {
+function matchPath(item: ReadNavItem, pathname: string): Hit {
   const template = segmentsOf(item.link.to)
   const path = segmentsOf(pathname)
   const splat = template.at(-1) === '$'
@@ -88,7 +88,7 @@ function matchPath(item: AnyNavItem, pathname: string): Hit {
   return 'prefix'
 }
 
-function hitOf(item: AnyNavItem, pathname: string): Hit {
+function hitOf(item: ReadNavItem, pathname: string): Hit {
   if (item.activeWhen) return item.activeWhen({ pathname }) ? 'equal' : undefined
   return matchPath(item, pathname)
 }
@@ -120,9 +120,9 @@ export function navItemPath(
     .join('/')}`
 }
 
-const specificity = (item: AnyNavItem): number => segmentsOf(item.link.to).length
+const specificity = (item: ReadNavItem): number => segmentsOf(item.link.to).length
 
-export function resolveActive(nav: AnyNavConfig, pathname: string): ActiveNav {
+export function resolveActive(nav: ReadNavConfig, pathname: string): ActiveNav {
   let winner: FlatNavEntry | undefined
   let winnerRank: [number, number] | undefined
   for (const entry of flattenNavEntries(nav)) {

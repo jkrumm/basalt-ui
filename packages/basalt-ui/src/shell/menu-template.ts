@@ -4,6 +4,7 @@
  * chord into the webview as a key event; `CommandPalette` then runs the command exactly as a typed
  * key would. The `accelerator` only displays, so the menu never owns a second key map.
  */
+import { readLabel } from '../core/label'
 import { RECORD_NEXT, RECORD_PREVIOUS } from './commands/define-commands'
 import type { CommandMap, CommandSet } from './commands/define-commands'
 
@@ -29,6 +30,8 @@ export type MenuTemplateOptions<T extends CommandMap = CommandMap> = {
    * command with a chord, built-ins first, then declared order.
    */
   order?: readonly ((keyof T & string) | 'shell.toggle-rail' | '-')[]
+  /** The locale a lazy label is read at (the app's `BasaltProvider` locale). Default `DEFAULT_LOCALE`. */
+  locale?: string
 }
 
 const ACCELERATOR_KEYS: Readonly<Record<string, string>> = {
@@ -113,7 +116,7 @@ export function toMenuTemplate<T extends CommandMap>(
     items.push({
       type: 'item',
       id: entry.id,
-      label: entry.label,
+      label: readLabel(entry.label, options.locale),
       chord: entry.chord,
       accelerator: accelerator(entry.chord),
       enabled: entry.enabled?.() !== false,

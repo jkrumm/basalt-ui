@@ -4,6 +4,8 @@
  * takes `history`; a device field (`url: false`) takes `persist` (default true, `basalt:<store id>`)
  * and may have a thunk fallback, which a URL field may not (`defineControls` throws).
  */
+import { readLabel } from '../../core/label'
+import type { LazyLabel } from '../../core/label'
 import { booleanCodec, enumCodec, multiCodec, numberCodec, rangeCodec, stringCodec } from './codec'
 import type { Codec, CodecKind, NumberBounds, RangeParams, RangeValue } from './codec'
 
@@ -38,14 +40,22 @@ export type FieldOption<V = string> = { readonly value: V; readonly label: strin
 
 type LabelSpec = Pick<FieldSpec<unknown>, 'values' | 'labelMap'>
 
-/** A closed-values field's options, each labelled by `.labels()`, else by its value. */
+/**
+ * A closed-values field's options, each labelled by `.labels()`, else by its value; a lazy label is
+ * read at `DEFAULT_LOCALE` (a renderer reads the provider's through the handle's `label`).
+ */
 export function optionsOf(spec: LabelSpec): readonly FieldOption<never>[] {
   return spec.values.map((value) => ({ value: value as never, label: labelOf(spec, value) }))
 }
 
 /** The label `.labels()` declared for a member, else the member itself. */
-export function labelOf(spec: Pick<LabelSpec, 'labelMap'>, value: unknown): string {
-  return spec.labelMap?.[String(value)] ?? String(value)
+export function labelOf(
+  spec: Pick<LabelSpec, 'labelMap'>,
+  value: unknown,
+  locale?: string,
+): string {
+  const label = spec.labelMap?.[String(value)]
+  return label === undefined ? String(value) : readLabel(label, locale)
 }
 
 /**
@@ -65,14 +75,17 @@ export interface FieldSpec<
   readonly lane: ResolvedLane & { readonly url: U; readonly history: H }
   /** The closed values behind `options` (enum, multi, range); empty for the open kinds. */
   readonly values: readonly string[]
-  readonly labelMap: Readonly<Record<string, string>> | undefined
+  readonly labelMap: Readonly<Record<string, LazyLabel>> | undefined
   /** `number` only: the clamp and grain a stepper or slider bound to the field uses. */
   readonly bounds?: NumberBounds | undefined
 }
 
-/** A field with closed values: `.labels({ value: 'Label' })` names its options at definition. */
+/**
+ * A field with closed values: `.labels({ value: 'Label' })` names its options at definition. A label
+ * may be a function of the locale, read when a control draws the option.
+ */
 export type Labelled<X> = X & {
-  labels(map: Readonly<Record<string, string>>): Labelled<X>
+  labels(map: Readonly<Record<string, LazyLabel>>): Labelled<X>
 }
 
 export interface RangeSpec<
@@ -143,7 +156,7 @@ function spec<V, K extends CodecKind, U extends boolean, H extends History>(
   extra: {
     values?: readonly string[]
     bounds?: NumberBounds
-    labelMap?: Record<string, string>
+    labelMap?: Record<string, LazyLabel>
   } = {},
 ): FieldSpec<V, K, U, H> {
   assertLane(lane)
@@ -159,12 +172,12 @@ function spec<V, K extends CodecKind, U extends boolean, H extends History>(
 }
 
 /** Adds `.labels()`: a copy with the label map, sharing the same codec object. */
-function labelled<X extends { readonly labelMap: Readonly<Record<string, string>> | undefined }>(
+function labelled<X extends { readonly labelMap: Readonly<Record<string, LazyLabel>> | undefined }>(
   base: X,
 ): Labelled<X> {
   const out = {
     ...base,
-    labels: (map: Readonly<Record<string, string>>) =>
+    labels: (map: Readonly<Record<string, LazyLabel>>) =>
       labelled({ ...base, labelMap: { ...base.labelMap, ...map } }),
   }
   return out as Labelled<X>

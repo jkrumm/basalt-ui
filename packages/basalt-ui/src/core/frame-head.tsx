@@ -16,6 +16,8 @@ import type { ReactElement, ReactNode } from 'react'
 import { Badge } from '../ui/badge'
 import type { Action } from './action'
 import { actionEnabled } from './action'
+import { readLabel } from './label'
+import { useLocale } from './use-locale'
 import { CardMenu } from './card-menu'
 import { cn } from './cn'
 import { InfoGlyph } from './info-hint'
@@ -132,8 +134,9 @@ function ButtonTool({ action }: { action: HeadButton }): ReactElement {
     toolBox(iconOnly, action.icon !== undefined),
     action.destructive === true && 'text-bad',
   )
-  const content = <ToolContent icon={action.icon} label={action.label} iconOnly={iconOnly} />
-  const label = iconOnly ? action.label : undefined
+  const text = readLabel(action.label, useLocale())
+  const content = <ToolContent icon={action.icon} label={text} iconOnly={iconOnly} />
+  const label = iconOnly ? text : undefined
   if (action.href !== undefined)
     return (
       <AppLink

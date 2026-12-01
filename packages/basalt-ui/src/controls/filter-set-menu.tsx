@@ -8,6 +8,7 @@
 import { useId } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { useLocale } from '../core/use-locale'
 import { filters } from '../core/messages/filters'
 import { useMessages } from '../core/messages/use-messages'
 import { CountBadge } from '../ui/badge'
@@ -47,13 +48,14 @@ function SectionLabel({ id, children }: { id: string; children: string }): React
 
 function EnumChips({ spec }: { spec: AnySpec }): ReactElement {
   const id = useId()
+  const locale = useLocale()
   const [value, set] = spec.handle.useValue()
   return (
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a group of toggle buttons, not a form fieldset
     <div role="group" aria-labelledby={id} data-slot="filter-chips" className="flex flex-col gap-2">
       <SectionLabel id={id}>{spec.label}</SectionLabel>
       <div className="flex flex-wrap gap-1.5">
-        {catalogueOf(spec).map((option) => {
+        {catalogueOf(spec, locale).map((option) => {
           const on = option.value === value
           return (
             <button
@@ -81,6 +83,7 @@ function EnumChips({ spec }: { spec: AnySpec }): ReactElement {
 
 function MultiChecks({ spec }: { spec: AnySpec }): ReactElement {
   const id = useId()
+  const locale = useLocale()
   const [value, set] = spec.handle.useValue()
   const held = Array.isArray(value) ? (value as readonly unknown[]).map(String) : []
   return (
@@ -96,7 +99,7 @@ function MultiChecks({ spec }: { spec: AnySpec }): ReactElement {
           else set(next)
         }}
       >
-        {catalogueOf(spec).map((option) => (
+        {catalogueOf(spec, locale).map((option) => (
           <label
             key={String(option.value)}
             className="flex min-h-7 items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11"
@@ -113,7 +116,7 @@ function MultiChecks({ spec }: { spec: AnySpec }): ReactElement {
 function Section({ spec }: { spec: AnySpec }): ReactElement {
   const [value] = spec.handle.useValue()
   // The catalogue also holds an applied value it lacks (a link, an archived option), so it shows.
-  const shown = withCurrentValue(spec, value)
+  const shown = withCurrentValue(spec, value, useLocale())
   const count = catalogueOf(shown).length
   if (spec.handle.kind === 'enum' && count > 0 && count <= CHIPS_MAX)
     return <EnumChips spec={shown} />
