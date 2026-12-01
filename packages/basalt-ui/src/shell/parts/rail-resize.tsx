@@ -9,7 +9,8 @@ import { useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, ReactElement } from 'react'
 import { cn } from '../../core/cn'
 import { RAIL_EXPANDED_PX, useRailWidth } from './grid'
-import { RAIL_TEXT } from './rail-text'
+import { useMessages } from '../../core/messages/use-messages'
+import { shell } from '../../core/messages/shell'
 
 const STEP = 16
 const STEP_BIG = 64
@@ -17,6 +18,7 @@ const STEP_BIG = 64
 const direction = (el: HTMLElement): 1 | -1 => (getComputedStyle(el).direction === 'rtl' ? -1 : 1)
 
 export function RailResizeHandle(): ReactElement | null {
+  const t = useMessages(shell)
   const control = useRailWidth()
   const drag = useRef<{ x: number; start: number; dir: 1 | -1 } | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -67,7 +69,7 @@ export function RailResizeHandle(): ReactElement | null {
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a window splitter is a focusable separator with a value; `hr` is neither
       role="separator"
       aria-orientation="vertical"
-      aria-label={RAIL_TEXT.resize}
+      aria-label={t('shell.resizeSidebar')}
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={width}

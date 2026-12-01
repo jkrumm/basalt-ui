@@ -19,8 +19,11 @@ import { Rail } from '../../rail'
 import { WorkspaceMenu } from '../../workspace-switcher'
 import type { PhoneNavProps } from './host'
 import { PhoneActions } from './phone-actions'
-import { SearchGlyph, VARIANT_TEXT } from './parts'
+import { SearchGlyph } from './parts'
 import { SAFE } from './safe'
+import { useMessages } from '../../../../core/messages/use-messages'
+import { shell } from '../../../../core/messages/shell'
+import { common } from '../../../../core/messages/common'
 
 /** The spring settles in 500 ms: the rail stays drawn that long after More closes, then goes. */
 const SLIDE_MS = 600
@@ -57,6 +60,7 @@ export function PhoneRail({
   anchor: HTMLElement | null
   props: PhoneNavProps
 }): ReactElement | null {
+  const t = useMessages(shell, common)
   const panel = useRef<HTMLElement | null>(null)
   const drag = useRef<{ x: number; dx: number } | null>(null)
   // The rail is drawn while More is open and while it slides away, not behind the app all day: a
@@ -180,7 +184,7 @@ export function PhoneRail({
         <aside
           ref={panel}
           data-slot="shell-phone-rail"
-          aria-label={VARIANT_TEXT.more}
+          aria-label={t('common.more')}
           inert={!open}
           className={cn(
             SAFE,
@@ -221,7 +225,7 @@ export function PhoneRail({
                     }}
                   >
                     <SearchGlyph className="size-5" />
-                    {VARIANT_TEXT.search}
+                    {t('common.search')}
                   </button>
                 </div>
               )}

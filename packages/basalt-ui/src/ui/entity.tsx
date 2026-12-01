@@ -6,6 +6,8 @@ import { AppLink } from '../core/link'
 import type { IconComponent, LinkHref } from '../core/ports'
 import { Avatar } from './avatar'
 import { buttonVariants, pressableVariants } from './button'
+import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 
 /**
  * The `EntityTitle` cva table: avatar, title, optional subtitle and trailing tags on one row. `size`
@@ -170,6 +172,7 @@ export function EntityChip({
   className,
   ...props
 }: EntityChipProps): ReactElement {
+  const t = useMessages(common)
   const face = avatar && <Avatar name={label} size="sm" aria-hidden="true" {...avatar} />
   const inner = (
     <>
@@ -194,7 +197,7 @@ export function EntityChip({
       {onRemove && (
         <button
           type="button"
-          aria-label={removeLabel ?? `Remove ${label}`}
+          aria-label={removeLabel ?? t('common.remove', label)}
           onClick={onRemove}
           className={cn(
             buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' }),

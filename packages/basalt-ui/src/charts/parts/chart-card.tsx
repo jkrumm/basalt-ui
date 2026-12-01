@@ -8,6 +8,7 @@ import { factsIn, FrameFooterRow, FrameStripRow, FrameTabsRow } from '../../core
 import type { RegionPhase } from '../../core/frame-regions'
 import { charts as chartsMessages } from '../../core/messages/charts'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { resolveFrame } from '../../core/phase'
 import type { Fact, FootFacts, FrameFooter, ResolvedPhase } from '../../core/phase'
 import type { Box, BoxSlot } from '../../core/ports'
@@ -142,7 +143,7 @@ function ChartExpand({
   chart: BoxSlot | undefined
   phase: 'ready' | 'stale' | undefined
 }): ReactElement {
-  const t = useMessages(chartsMessages)
+  const t = useMessages(chartsMessages, common)
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
   const label = `${t('charts.expand')}${title === undefined ? '' : ` ${title}`}`
@@ -187,7 +188,7 @@ function ChartExpand({
               onClick={() => dialog.current?.close()}
               className="relative inline-flex h-7 shrink-0 items-center rounded-ctrl border-0 bg-secondary px-2.5 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring"
             >
-              {t('charts.close')}
+              {t('common.close')}
             </button>
           </div>
           <div className="mx-1 mb-1 flex min-h-0 flex-1 flex-col rounded-inset bg-inset p-3 [&>[data-basalt-chart]]:h-full">
@@ -242,7 +243,7 @@ function ChartExpand({
  * drops its gutter and rounded sides to stay one surface under it; the figure, the legend and the footer keep the card's edge.
  *
  * A series with `failed: true` keeps its legend entry, which reads `unavailable`, draws nothing in the
- * plot and leaves the phase on `ready`; the word is the message `charts.unavailable`, which an app
+ * plot and leaves the phase on `ready`; the word is the message `common.unavailable`, which an app
  * overrides through the provider's `messages`. The tooltip is the engine's, placed inside the card.
  *
  * @useWhen a metric needs a chart with a title, a headline figure, controls or a footer around it
@@ -277,7 +278,7 @@ export function ChartCard(props: ChartCardProps): ReactElement {
     expand = false,
     csv,
   } = props
-  const t = useMessages(chartsMessages)
+  const t = useMessages(chartsMessages, common)
   const chart =
     panes === undefined
       ? props.chart

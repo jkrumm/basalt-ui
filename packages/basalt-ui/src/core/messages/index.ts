@@ -18,6 +18,18 @@ import { cards } from './cards'
 import type { CardsMessages } from './cards'
 import { chain } from './chain'
 import type { ChainMessages } from './chain'
+import { common } from './common'
+import type { CommonMessages } from './common'
+import { shell } from './shell'
+import type { ShellMessages } from './shell'
+import { content } from './content'
+import type { ContentMessages } from './content'
+import { keys } from './keys'
+import type { KeysMessages } from './keys'
+import { status } from './status'
+import type { StatusMessages } from './status'
+import { upload } from './upload'
+import type { UploadMessages } from './upload'
 import { charts } from './charts'
 import type { ChartsMessages } from './charts'
 import { controls } from './controls'
@@ -38,6 +50,8 @@ import { lists } from './lists'
 import type { ListsMessages } from './lists'
 import { live } from './live'
 import type { LiveMessages } from './live'
+import { mark } from './mark'
+import type { MarkMessages } from './mark'
 import { menu } from './menu'
 import type { MenuMessages } from './menu'
 import { page } from './page'
@@ -55,6 +69,7 @@ import type { TreeMessages } from './tree'
 
 export type BasaltMessages = SelectMessages &
   MenuMessages &
+  MarkMessages &
   DialogsMessages &
   BaseMessages &
   DateMessages &
@@ -73,7 +88,13 @@ export type BasaltMessages = SelectMessages &
   ChartsMessages &
   AiMessages &
   PageMessages &
-  ScheduleMessages
+  ScheduleMessages &
+  CommonMessages &
+  ShellMessages &
+  ContentMessages &
+  KeysMessages &
+  StatusMessages &
+  UploadMessages
 
 /** The English defaults of every area, merged. Typed as the full interface: a missing key is a type error. */
 export const en: BasaltMessages = {
@@ -94,8 +115,15 @@ export const en: BasaltMessages = {
   ...table,
   ...live,
   ...menu,
+  ...mark,
   ...charts,
   ...ai,
   ...page,
   ...schedule,
+  ...common,
+  ...shell,
+  ...content,
+  ...keys,
+  ...status,
+  ...upload,
 }

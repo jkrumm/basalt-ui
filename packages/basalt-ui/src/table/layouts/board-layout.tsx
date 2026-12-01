@@ -19,6 +19,7 @@ import { bindActions } from '../../core/standard-actions'
 import { KanbanCard } from '../../cards/kanban-card'
 import type { CardChip, Move } from '../../cards/contract'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import type { DragLike, TableVirtualLike } from '../../core/ports'
 import { Segmented } from '../../ui/segmented'
@@ -63,7 +64,7 @@ export function BoardLayout<T>({
   drag: DragLike | undefined
   virtual: TableVirtualLike | undefined
 }): ReactElement | null {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const [flights, setFlights] = useState<ReadonlyMap<string, Flight<T>>>(new Map())
   const tokens = useRef(0)
   // The newest move per card: only its own settle may speak or move the card.
@@ -194,7 +195,7 @@ export function BoardLayout<T>({
                   ...bindActions(model.rowActions, item.row.original),
                   {
                     id: 'table:open',
-                    label: t('table.cardOpen'),
+                    label: t('common.open'),
                     run: () => model.activate(item.id),
                   },
                   ...(selection === undefined

@@ -8,6 +8,7 @@ import type { ComponentType, ReactElement, ReactNode } from 'react'
 import { cn } from '../cn'
 import { select } from '../messages/select'
 import { useMessages } from '../messages/use-messages'
+import { common } from '../messages/common'
 import { Avatar } from '../../ui/avatar'
 import type { ListOption } from './options'
 
@@ -153,7 +154,7 @@ export function OptionRowBody<Value>({
 
 /** The create row's text: `Create "<text>"` from the message key `combobox.create`. */
 export function CreateRowText({ text }: { text: string }): ReactElement {
-  const t = useMessages(select)
+  const t = useMessages(select, common)
   return <span className="min-w-0 flex-1 truncate">{t('combobox.create', text)}</span>
 }
 
@@ -183,11 +184,11 @@ export function ListStatusRow({
   hasRows: boolean
   size: RowSize
 }): ReactElement | null {
-  const t = useMessages(select)
+  const t = useMessages(select, common)
   if (status === 'ready' && hasRows) return null
   const text =
     status === 'loading'
-      ? t('select.loading')
+      ? t('common.loading')
       : status === 'error'
         ? t('select.error', causeOf(error))
         : (empty ?? t('select.empty'))

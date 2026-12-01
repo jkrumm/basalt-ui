@@ -59,7 +59,7 @@ describe('dialog module', () => {
     )
     cleanup()
     render(
-      <IntlScope messages={{ 'dialog.close': 'Schließen' }}>
+      <IntlScope messages={{ 'common.close': 'Schließen' }}>
         <Dialog defaultOpen>
           <DialogContent title="Rename">Body</DialogContent>
         </Dialog>

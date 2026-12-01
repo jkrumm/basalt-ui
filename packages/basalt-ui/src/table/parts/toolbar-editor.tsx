@@ -18,6 +18,7 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { useFormat } from '../../core/format'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { commitsDraft } from '../../core/commit-key'
 import { table } from '../../core/messages/table'
 import { Button } from '../../ui/button'
@@ -47,7 +48,7 @@ export type FilterEditorProps<T> = {
 const LIST_ROWS = 8
 
 function ContainsEditor<T>({ model, spec }: FilterEditorProps<T>): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const { filters } = model.state.request
   const current = filterValues(filters, spec.id)[0] ?? ''
   const search = useSearchDraft(current, (value) =>
@@ -70,7 +71,7 @@ function ContainsEditor<T>({ model, spec }: FilterEditorProps<T>): ReactElement 
 
 /** The checklist of an enum column: every option, its tone dot, its row count. */
 function OptionsEditor<T>({ model, spec }: FilterEditorProps<T>): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const format = useFormat()
   const [query, setQuery] = useState('')
   const { filters } = model.state.request
@@ -156,7 +157,7 @@ function OptionsEditor<T>({ model, spec }: FilterEditorProps<T>): ReactElement {
 
 /** Any, Yes or No: a boolean column's filter as one switch of three. */
 function BooleanEditor<T>({ model, spec }: FilterEditorProps<T>): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const { filters } = model.state.request
   const selected = filterValues(filters, spec.id)
   const value = selected.length === 1 ? (selected[0] as string) : 'any'
@@ -169,9 +170,9 @@ function BooleanEditor<T>({ model, spec }: FilterEditorProps<T>): ReactElement {
         model.state.setRequest({ filters: withFilter(filters, spec, next === 'any' ? [] : [next]) })
       }
       options={[
-        { value: 'any', label: t('table.boolAny') },
-        { value: 'true', label: spec.labels?.['true'] ?? 'true' },
-        { value: 'false', label: spec.labels?.['false'] ?? 'false' },
+        { value: 'any', label: t('common.any') },
+        { value: 'true', label: spec.labels?.['true'] ?? t('table.boolTrue') },
+        { value: 'false', label: spec.labels?.['false'] ?? t('table.boolFalse') },
       ]}
     />
   )
@@ -183,7 +184,7 @@ function BooleanEditor<T>({ model, spec }: FilterEditorProps<T>): ReactElement {
  */
 export function FilterEditor<T>(props: FilterEditorProps<T>): ReactElement {
   const { model, spec } = props
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const { filters } = model.state.request
   const active = filters.some((f) => f.id === spec.id && isUsable(f.op, f.values))
   const day = isDaySpec(spec)
@@ -214,7 +215,7 @@ export function FilterEditor<T>(props: FilterEditorProps<T>): ReactElement {
             model.state.setRequest({ filters: filters.filter((f) => f.id !== spec.id) })
           }
         >
-          {t('table.filterClear')}
+          {t('common.clear')}
         </Button>
       )}
     </div>

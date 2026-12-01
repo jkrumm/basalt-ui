@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { home } from '../core/messages/home'
+import { common } from '../core/messages/common'
 import { useMessages } from '../core/messages/use-messages'
 import { OfflineLine } from '../core/offline-line'
 import { resolvePhase, retryOf as retryOfRefetch } from '../core/phase'
@@ -95,7 +96,7 @@ export function QueryState({
   skeleton,
   children,
 }: QueryStateProps): ReactElement {
-  const t = useMessages(home)
+  const t = useMessages(home, common)
   const offline = isQueryResult(phase) && phase.isPending && phase.fetchStatus === 'paused'
   const resolved = offline ? null : resolvePhase({ phase, empty })
   const tag = resolved === null ? 'offline' : resolved.tag

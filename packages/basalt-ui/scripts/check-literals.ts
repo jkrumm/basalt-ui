@@ -33,9 +33,12 @@ function walk(dir: string): string[] {
   return out
 }
 
+/** A non-empty string literal: `alt=""` marks a decorative image and carries no text. */
 function isLiteral(node: ts.Node | undefined): node is ts.StringLiteral {
   return (
-    node !== undefined && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
+    node !== undefined &&
+    (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+    node.text !== ''
   )
 }
 

@@ -14,7 +14,7 @@ export function RetryButton({
   onClick: () => void
   /** A refetch is in flight: inert and marked busy. */
   retrying?: boolean
-  /** The button's word: a caller that reads the message table passes `home.retry`; this leaf imports none. */
+  /** The button's word: a caller that reads the message table passes `common.retry`; this leaf imports none. */
   label?: string
 }): ReactElement {
   return (

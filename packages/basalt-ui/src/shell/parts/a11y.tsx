@@ -19,18 +19,10 @@ import {
   takeMainFocusRequest,
 } from '../../common/focus'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
+import { useMessages } from '../../core/messages/use-messages'
+import { shell } from '../../core/messages/shell'
 
 export { SHELL_MAIN_ID }
-
-/**
- * The shell's own strings. `shell.*` message keys belong to the messages concept (v3-qa-i2) and are
- * not there yet; until they land these English defaults stand in, and the swap is one import.
- */
-export const SHELL_TEXT = {
-  skip: 'Skip to content',
-  primary: 'Primary',
-  notFound: 'Not found',
-} as const
 
 /** The document title: the page's title, a separator and the brand. */
 export function composeTitle(page: string | undefined, brand: string): string {
@@ -42,6 +34,7 @@ export function composeTitle(page: string | undefined, brand: string): string {
  * takes focus itself (`tabindex="-1"`) so the next Tab starts inside the content.
  */
 export function SkipLink(): ReactElement {
+  const t = useMessages(shell)
   const jump = (event: MouseEvent<HTMLAnchorElement>): void => {
     const main = document.getElementById(SHELL_MAIN_ID)
     if (main === null) return
@@ -55,7 +48,7 @@ export function SkipLink(): ReactElement {
       onClick={jump}
       className="sr-only rounded-ctrl bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-overlay focus-ring"
     >
-      {SHELL_TEXT.skip}
+      {t('shell.skip')}
     </a>
   )
 }

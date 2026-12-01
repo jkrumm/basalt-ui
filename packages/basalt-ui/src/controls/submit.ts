@@ -6,8 +6,9 @@
  */
 
 import type { SubmitErrors, ToSubmitErrors } from './contract'
+import { controls } from '../core/messages/controls'
 
-const FALLBACK = 'The request failed. Try again.'
+const FALLBACK = controls['controls.submitFailed']
 
 function text(value: unknown): string | undefined {
   if (typeof value === 'string') return value === '' ? undefined : value

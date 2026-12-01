@@ -11,6 +11,8 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '../../u
 import { Skeleton } from '../../ui/skeleton'
 import type { Account } from '../contract'
 import { RailControlProvider } from './grid'
+import { useMessages } from '../../core/messages/use-messages'
+import { shell } from '../../core/messages/shell'
 
 const COLLAPSED = '@max-[120px]'
 const ROW =
@@ -68,6 +70,7 @@ export type RailAccountProps = { account: Account | undefined }
 
 /** One footer row, or null when the shell has no account. */
 export function RailAccount({ account }: RailAccountProps): ReactElement | null {
+  const t = useMessages(shell)
   // Read softly: the row also renders on its own, outside a shell.
   const side = useContext(RailControlProvider)?.popupSide ?? 'right'
   if (account === undefined) return null
@@ -92,14 +95,14 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
       <button
         type="button"
         data-slot="shell-rail-account"
-        aria-label="Sign in"
+        aria-label={t('shell.signIn')}
         className={cn(ROW, 'focus-ring', `${COLLAPSED}:justify-center`)}
         onClick={account.onSignIn}
       >
         <span className="grid size-6 shrink-0 place-items-center">
           <UserGlyph />
         </span>
-        <span className={cn('truncate', `${COLLAPSED}:hidden`)}>Sign in</span>
+        <span className={cn('truncate', `${COLLAPSED}:hidden`)}>{t('shell.signIn')}</span>
       </button>
     )
   }
@@ -113,7 +116,7 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
             <span className="truncate text-xs text-faint">{account.detail}</span>
           )}
         </span>
-        <span className="sr-only">account menu</span>
+        <span className="sr-only">{t('shell.accountMenu')}</span>
       </MenuTrigger>
       <MenuContent side={side} align="end">
         {account.rows?.map((row) => (
@@ -124,7 +127,7 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
         {account.onSignOut !== undefined && (
           <>
             {(account.rows?.length ?? 0) > 0 && <MenuSeparator />}
-            <MenuItem onClick={account.onSignOut}>Sign out</MenuItem>
+            <MenuItem onClick={account.onSignOut}>{t('shell.signOut')}</MenuItem>
           </>
         )}
       </MenuContent>

@@ -20,7 +20,7 @@ import { isApplePlatform } from '../../core/chord'
 import { ChordKeys } from '../../core/chord-keys'
 import { LabelText } from '../../core/label-text'
 import { useChordBindings, usePaletteKeys } from './bindings'
-import { SHELL_PALETTE } from './define-commands'
+import { SHELL_PALETTE, commandLabel, groupName, paletteName } from './define-commands'
 import type { CommandSet } from './define-commands'
 import { openResult, rememberRecent, useSourceRows } from './palette-sources'
 import type { PaletteSource, ShownResult } from './palette-sources'
@@ -29,6 +29,9 @@ import type { PaletteItem, RankFn } from './rank'
 import { useRunnable } from './runnable'
 import { ShortcutOverlay } from './shortcut-overlay'
 import { groupOf } from './shortcut-rows'
+import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
+import { shell } from '../../core/messages/shell'
 
 /** The palette as a bottom sheet, loaded only when the section bar opens it on a phone. */
 const LazyPaletteSheet = lazy(async () => ({
@@ -110,10 +113,11 @@ export function CommandPalette({
   rank = defaultRank,
   open: openProp,
   onOpenChange,
-  placeholder = 'Type a command or a page',
+  placeholder,
   present,
   sources = NO_SOURCES,
 }: CommandPaletteProps): ReactElement {
+  const t = useMessages(shell, common)
   const router = useRouter()
   const rail = useContext(RailControlProvider)
   const [own, setOwn] = useState(false)
@@ -168,8 +172,15 @@ export function CommandPalette({
         item.enabled?.() !== false &&
         (item.area === undefined || item.area === area),
     )
-    return rank(query, listed)
-  }, [open, runnable, area, rank, query])
+    // Built-in labels and groups are translated before the rank, so a reader finds them by the
+    // words the list shows.
+    const shown = listed.map((item) => ({
+      ...item,
+      label: commandLabel(t, item),
+      ...(item.group !== undefined && { group: groupName(t, item.group) }),
+    }))
+    return rank(query, shown)
+  }, [open, runnable, area, rank, query, t])
 
   const choose = (item: PaletteItem): void => {
     setOpen(false)
@@ -223,7 +234,11 @@ export function CommandPalette({
     })
     if (options.length > 0) sourceGroups.push({ label: source.label, options })
   }
-  const list = useOptionList({ source: [...toListItems(rows), ...sourceGroups], query: '', open })
+  const list = useOptionList({
+    source: [...toListItems(rows), ...sourceGroups],
+    query: '',
+    open,
+  })
   const highlight = useListHighlight()
   const sizeClass = useSizeClass()
   const sheetPresent = useSheetPresent(present)
@@ -245,7 +260,10 @@ export function CommandPalette({
           highlighted.current = value
         }}
       >
-        <AutocompleteInput aria-label="Search commands" placeholder={placeholder} />
+        <AutocompleteInput
+          aria-label={t('shell.searchCommands')}
+          placeholder={placeholder ?? t('shell.paletteHint')}
+        />
         <PopupFrame
           kind="autocomplete"
           slot="autocomplete-content"
@@ -303,7 +321,7 @@ export function CommandPalette({
     <>
       <ShortcutOverlay commands={commands} />
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title="Command palette">{body}</DialogContent>
+        <DialogContent title={paletteName(t)}>{body}</DialogContent>
       </Dialog>
     </>
   )

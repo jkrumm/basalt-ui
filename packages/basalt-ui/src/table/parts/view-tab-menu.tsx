@@ -6,6 +6,7 @@
 import type { ReactElement } from 'react'
 import { writeClipboard } from '../../core/clipboard'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { Menu, MenuContent, MenuItem, MenuSeparator } from '../../ui/menu'
 import type { View } from '../contract'
@@ -20,7 +21,7 @@ export type TabMenuProps = {
 
 /** The active tab's own menu: what a view can do, each item gated by what the store can. */
 export function TabMenu({ c, view, anchor, onClose }: TabMenuProps): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const { link } = c
   const at = c.list.views.findIndex((v) => v.id === view.id)
   const last = c.list.views.length - 1
@@ -39,12 +40,12 @@ export function TabMenu({ c, view, anchor, onClose }: TabMenuProps): ReactElemen
             <MenuSeparator />
           </>
         )}
-        <MenuItem onClick={() => c.show('root')}>{t('table.viewMenuEdit')}</MenuItem>
-        <MenuItem onClick={() => c.show('name')}>{t('table.viewRename')}</MenuItem>
+        <MenuItem onClick={() => c.show('root')}>{t('common.editView')}</MenuItem>
+        <MenuItem onClick={() => c.show('name')}>{t('common.rename')}</MenuItem>
         {link !== undefined && (
-          <MenuItem onClick={() => void writeClipboard(link())}>{t('table.viewCopyLink')}</MenuItem>
+          <MenuItem onClick={() => void writeClipboard(link())}>{t('common.copyLink')}</MenuItem>
         )}
-        <MenuItem onClick={() => void c.duplicate(view.id)}>{t('table.viewDuplicate')}</MenuItem>
+        <MenuItem onClick={() => void c.duplicate(view.id)}>{t('common.duplicate')}</MenuItem>
         <MenuItem onClick={() => void c.setDefault(view.default === true ? undefined : view.id)}>
           {view.default === true ? t('table.viewUnsetDefault') : t('table.viewSetDefault')}
         </MenuItem>
@@ -52,10 +53,10 @@ export function TabMenu({ c, view, anchor, onClose }: TabMenuProps): ReactElemen
           <>
             <MenuSeparator />
             <MenuItem disabled={at <= 0} onClick={() => void c.move(view.id, -1)}>
-              {t('table.viewMoveLeft')}
+              {t('common.moveLeft')}
             </MenuItem>
             <MenuItem disabled={at >= last} onClick={() => void c.move(view.id, 1)}>
-              {t('table.viewMoveRight')}
+              {t('common.moveRight')}
             </MenuItem>
           </>
         )}
@@ -66,7 +67,7 @@ export function TabMenu({ c, view, anchor, onClose }: TabMenuProps): ReactElemen
           </>
         )}
         <MenuSeparator />
-        <MenuItem onClick={() => c.show('remove')}>{t('table.viewDelete')}</MenuItem>
+        <MenuItem onClick={() => c.show('remove')}>{t('common.delete')}</MenuItem>
       </MenuContent>
     </Menu>
   )

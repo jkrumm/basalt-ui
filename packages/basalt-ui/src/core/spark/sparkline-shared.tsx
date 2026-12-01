@@ -12,6 +12,13 @@ import type { Format } from '../format'
 import { markTarget, pointMark, useMarkIndex } from '../mark-focus'
 import type { ListFocus, Tone } from '../ports'
 import type { MiniBarPoint, SparkPoint } from '../mark-types'
+import { mark } from '../messages/mark'
+import { plainMessages } from '../messages/use-messages'
+import type { Translate } from '../messages/use-messages'
+import { useText } from '../messages/use-text'
+
+/** The words a sparkline prints for a reader: its own and the shared ones. */
+export type SparkText = Translate<typeof mark>
 
 /** The label row under the plot, px. A box of height 72 is a 56 plot and this row. */
 export const LABEL_ROW = 16
@@ -178,14 +185,24 @@ export function readoutOf(row: Row | undefined, format: (v: number) => string, f
  * The polite announcement of a step: `W41: 42` (the name first, as a sentence reads), `#8: 42` for
  * a plain point, `W41: no data` for a gap.
  */
-export function announceOf(row: Row | undefined, format: (v: number) => string, f: Format): string {
+export function announceOf(
+  row: Row | undefined,
+  format: (v: number) => string,
+  f: Format,
+  text: SparkText = plainMessages(mark),
+): string {
   const name = pointName(row, f)
-  const value = row?.text ?? (row === undefined || !finite(row.v) ? 'no data' : format(row.v))
+  const value =
+    row?.text ?? (row === undefined || !finite(row.v) ? text('mark.noValue') : format(row.v))
   return name === null ? value : `${name}: ${value}`
 }
 
 /** The sentence every chart carries: min, max and last. */
-export function summaryOf(rows: readonly Row[], format: (v: number) => string): string {
+export function summaryOf(
+  rows: readonly Row[],
+  format: (v: number) => string,
+  text: SparkText = plainMessages(mark),
+): string {
   let lo: number | undefined
   let hi: number | undefined
   let last: number | undefined
@@ -195,8 +212,8 @@ export function summaryOf(rows: readonly Row[], format: (v: number) => string): 
     if (hi === undefined || r.v > hi) hi = r.v
     last = r.v
   }
-  if (lo === undefined || hi === undefined || last === undefined) return 'No data'
-  return `Min ${format(lo)}, max ${format(hi)}, last ${format(last)}`
+  if (lo === undefined || hi === undefined || last === undefined) return text('mark.noData')
+  return text('mark.summary', format(lo), format(hi), format(last))
 }
 
 export type SparkFrameProps = {
@@ -233,6 +250,7 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
     props
   const { focus, onRead, tabStop } = props
   const summaryId = useId()
+  const chartRole = useText(mark)('mark.chartRole')
   const [own, setOwn] = useState<number | null>(null)
   const last = rows.length - 1
   const shared = useMarkIndex(focus)
@@ -273,10 +291,11 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
   const a11y = !interactive
     ? ({ role: 'img', tabIndex: -1 } as const)
     : focus !== undefined
-      ? { ...markTarget(focus), 'data-active-index': active ?? undefined }
+      ? { ...markTarget(focus, chartRole), 'data-active-index': active ?? undefined }
       : ({
           role: 'group',
-          'aria-roledescription': 'chart',
+          'aria-roledescription': chartRole,
+          'data-chart-role': '',
           tabIndex: tabStop === false ? -1 : 0,
           'data-active-index': active ?? undefined,
           onKeyDown,

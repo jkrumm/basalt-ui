@@ -7,6 +7,7 @@ import { AppLink } from '../core/link'
 import { page } from '../core/messages/page'
 import { SlotHomeContext } from '../core/slot-home'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { Button, buttonVariants } from '../ui/button'
 import { ButtonGroup, InputGroup } from '../ui/control-group'
 import { Kbd } from '../ui/kbd'
@@ -150,7 +151,7 @@ function RecordNav({
   records: PageRecords
   close: LinkHref | undefined
 }): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   return (
     <div data-slot="page-records" className="flex items-center gap-0.5">
       <PanelSteps records={records} />
@@ -183,7 +184,7 @@ function segments(placed: readonly Placed[]): Placed[][] {
 }
 
 function MoreMenu({ items }: { items: readonly PageButtonAction[] }): ReactElement | null {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   if (items.length === 0) return null
   return (
     <Menu>
@@ -192,7 +193,7 @@ function MoreMenu({ items }: { items: readonly PageButtonAction[] }): ReactEleme
           <Button
             variant="ghost"
             shape="icon"
-            aria-label={t('page.moreActions')}
+            aria-label={t('common.moreActions')}
             className="@wide:hidden"
           />
         }

@@ -10,6 +10,8 @@ import { Ring } from '../../ui/progress'
 import { Tooltip } from '../../ui/tooltip'
 import type { SettingsConfig } from '../contract'
 import { useRailControl } from './grid'
+import { useMessages } from '../../core/messages/use-messages'
+import { shell } from '../../core/messages/shell'
 
 const COLLAPSED = '@max-[120px]'
 
@@ -39,13 +41,14 @@ export type RailSettingsProps = {
 
 /** One footer row, or null when there is nothing to open. */
 export function RailSettings({ settings, ring }: RailSettingsProps): ReactElement | null {
+  const t = useMessages(shell)
   const { collapsed, popupSide = 'right' } = useRailControl()
   if (settings === undefined || settings.items.length === 0) return null
   return (
     <Menu>
-      <Tooltip label="Settings" side={popupSide} disabled={!collapsed}>
+      <Tooltip label={t('shell.settings')} side={popupSide} disabled={!collapsed}>
         <MenuTrigger
-          aria-label="Settings"
+          aria-label={t('shell.settings')}
           className={cn(
             'flex h-8 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground',
             `${COLLAPSED}:justify-center`,
@@ -65,7 +68,7 @@ export function RailSettings({ settings, ring }: RailSettingsProps): ReactElemen
               />
             )}
           </span>
-          <span className={cn('truncate', `${COLLAPSED}:hidden`)}>Settings</span>
+          <span className={cn('truncate', `${COLLAPSED}:hidden`)}>{t('shell.settings')}</span>
         </MenuTrigger>
       </Tooltip>
       <MenuContent side={popupSide} align="end">

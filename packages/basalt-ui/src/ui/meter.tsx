@@ -7,6 +7,8 @@ import { cn } from '../core/cn'
 import { NON_FINITE, useFormat } from '../core/format'
 import { markItem, markTarget, useMarkIndex } from '../core/mark-focus'
 import { markFill } from '../core/mark-tone'
+import { mark } from '../core/messages/mark'
+import { useText } from '../core/messages/use-text'
 import type { ListFocus, MeterSpec, MeterZone, Tone } from '../core/ports'
 
 /**
@@ -228,10 +230,10 @@ type DivProps = Omit<
 >
 
 /** The attributes a strip of segments or parts takes: an image with its name, or the focus's tab stop. */
-function stripProps(sentence: string, focus: ListFocus<unknown> | undefined) {
+function stripProps(sentence: string, focus: ListFocus<unknown> | undefined, role: string) {
   return focus === undefined
     ? ({ role: 'img', 'aria-label': sentence } as const)
-    : ({ ...markTarget(focus), 'aria-label': sentence } as const)
+    : ({ ...markTarget(focus, role), 'aria-label': sentence } as const)
 }
 
 /** The index a shared focus names, within the strip's own items. */
@@ -263,11 +265,12 @@ function SegmentMeter({
   ...props
 }: DivProps & MeterSegmentsProps): ReactElement {
   const causeId = useId()
+  const chartRole = useText(mark)('mark.chartRole')
   const at = useFocusedAt(focus, segments.length)
   return (
     <div
       {...props}
-      {...stripProps(sentence, focus)}
+      {...stripProps(sentence, focus, chartRole)}
       aria-describedby={cause === undefined ? undefined : causeId}
       data-slot="meter"
       data-form="segments"
@@ -315,6 +318,7 @@ function PartMeter({
   ...props
 }: DivProps & MeterPartsProps): ReactElement {
   const intl = useFormat()
+  const chartRole = useText(mark)('mark.chartRole')
   const causeId = useId()
   const print = formatValue ?? intl.number
   const drawn = parts.map((part) => (Number.isFinite(part.value) ? Math.max(0, part.value) : 0))
@@ -326,7 +330,7 @@ function PartMeter({
   return (
     <div
       {...props}
-      {...stripProps(sentence, focus)}
+      {...stripProps(sentence, focus, chartRole)}
       aria-describedby={cause === undefined ? undefined : causeId}
       data-slot="meter"
       data-form="parts"

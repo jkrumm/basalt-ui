@@ -5,6 +5,7 @@ import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect
 import { cn } from '../../core/cn'
 import { page } from '../../core/messages/page'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { PanelHandle, usePanelWidth } from '../../core/panel'
 import { Button } from '../../ui/button'
 import { ScrollArea } from '../../ui/scroll-area'
@@ -112,7 +113,7 @@ export function SplitPage({
   resize,
   scroll = 'page',
 }: SplitPageProps): ReactElement {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   const listPane = useRef<HTMLDivElement>(null)
   const detailPane = useRef<HTMLDivElement>(null)
   useSplitFocus(selected, listPane, detailPane)
@@ -217,7 +218,7 @@ export function SplitPage({
                 strokeLinejoin="round"
               />
             </svg>
-            {backLabel ?? t('page.backToList')}
+            {backLabel ?? t('common.back')}
           </Button>
         )}
         {panes ? <div className="flex min-h-0 flex-1 flex-col">{detail()}</div> : detail()}

@@ -1,20 +1,11 @@
 import type { Format } from '../../core/format'
+import type { shell } from '../../core/messages/shell'
+import type { Translate } from '../../core/messages/use-messages'
 
-/**
- * The rail's own strings. `shell.*` message keys belong to the messages concept (v3-qa-i2); until
- * they land these English defaults stand in, and the swap is one import (same stance as
- * `SHELL_TEXT` in `a11y.tsx`).
- */
-export const RAIL_TEXT = {
-  search: 'Search',
-  resize: 'Resize sidebar',
-  favorites: 'Favorites',
-  switchWorkspace: 'Switch workspace',
-  expand: 'Expand sidebar',
-  removeFavorite: (label: string): string => `Remove ${label} from favorites`,
-  /** The cue on a folded section's header while the current page sits inside it. */
-  containsActive: 'Contains the current page',
-} as const
+/** The sidebar's toggle word: "Expand sidebar" folded, "Collapse sidebar" open. */
+export function sidebarToggleName(text: Translate<typeof shell>, collapsed: boolean): string {
+  return collapsed ? text('shell.expand') : text('shell.collapse')
+}
 
 /** The accessible name of a row: its label, plus the count when it carries one. */
 export function rowName(label: string, count: number | undefined, format: Format): string {

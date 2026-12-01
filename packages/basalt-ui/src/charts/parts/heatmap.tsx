@@ -44,6 +44,9 @@ import type { ChartSeries, ChartTooltipRow } from '../types'
 import type { Empty } from '../../core/phase'
 import type { Phase, QueryStateLike } from '../../core/ports'
 import { cssColor, toChartState } from './cartesian-adapt'
+import { useMessages } from '../../core/messages/use-messages'
+import { charts } from '../../core/messages/charts'
+import { mark } from '../../core/messages/mark'
 
 /**
  * A named cell state, the same base `BandStrip`'s `states` use (`NamedChartState`): `color` and
@@ -203,9 +206,10 @@ function valueRows<K extends string>(
   label: string,
   formatValue: (v: number) => string,
   pointColor: string | undefined,
+  noData: string,
 ): ChartTooltipRow[] {
   if (named) return [{ label, value: named.label, color: fillOf(named) }]
-  if (c.value === null) return [{ label, value: 'No data' }]
+  if (c.value === null) return [{ label, value: noData }]
   return [{ label, value: formatValue(c.value), ...(pointColor && { color: pointColor }) }]
 }
 
@@ -347,6 +351,7 @@ const inside = (grid: readonly (readonly unknown[])[], r: number, c: number): bo
  * @instead Bars, Lines, BandStrip
  */
 export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>): ReactElement {
+  const t = useMessages(charts, mark)
   const ariaLabel = props.label
   const {
     data,
@@ -391,7 +396,7 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
   const showTooltip = tooltip !== false
   const tooltipConfig = tooltip === false ? undefined : tooltip
   const tooltipRows = tooltipConfig?.rows
-  const valueLabel = tooltipConfig?.valueLabel ?? 'Value'
+  const valueLabel = tooltipConfig?.valueLabel ?? t('charts.value')
   const rows = useBands(rowOrder, data, getRow)
   const cols = useBands(colOrder, data, getCol)
   const matchHeight = height === 'fill'
@@ -505,7 +510,7 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
             if (!point || !c || c.datum === undefined) return { rows: [] }
             const named = c.state === undefined ? undefined : stateByKey.get(c.state)
             const rows = [
-              ...valueRows(c, named, valueLabel, formatValue, point.color),
+              ...valueRows(c, named, valueLabel, formatValue, point.color, t('mark.noData')),
               ...(tooltipRows?.(c.datum) ?? []),
             ]
             return { title: header(c), rows: rows.map(engineRow) }
@@ -640,6 +645,7 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
     data,
     rows,
     cols,
+    t,
     getRow,
     getCol,
     getValue,
@@ -699,7 +705,7 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
     <div data-basalt-chart="" style={matchHeight ? fillStyle : undefined}>
       {focus !== undefined && grid !== undefined && resolved === null ? (
         <div
-          {...hostFocusProps(focus, ariaLabel, (key, index) =>
+          {...hostFocusProps(focus, { label: ariaLabel, role: t('mark.chartRole') }, (key, index) =>
             stepGrid(grid, key, index === null ? undefined : focus.items[index], (d) =>
               focus.items.indexOf(d),
             ),

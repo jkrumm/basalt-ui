@@ -2,14 +2,15 @@ import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { cards } from '../core/messages/cards'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import type { Verdict } from '../core/ports'
 
 export { formatValue } from '../core/frame-figure'
 
 /** The stale line a stat card or cell prints: still updating, or a refetch that failed. */
 export function useStaleText(refreshFailed: boolean): string {
-  const t = useMessages(cards)
-  return refreshFailed ? t('cards.refreshFailed') : t('cards.updating')
+  const t = useMessages(cards, common)
+  return refreshFailed ? t('common.refreshFailed') : t('common.updating')
 }
 
 const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'

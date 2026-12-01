@@ -8,6 +8,7 @@ import { ACCENT_FILLS } from '../core/appearance'
 import type { AccentName } from '../core/appearance'
 import { base as baseMessages } from '../core/messages/base'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { buttonVariants } from './button'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 
@@ -154,7 +155,7 @@ export function SwatchPicker({
   onBlur,
   className,
 }: SwatchPickerProps): ReactElement {
-  const t = useMessages(baseMessages)
+  const t = useMessages(baseMessages, common)
   const [open, setOpen] = useState(false)
   // A Space press selects through the radio's own click, which comes after the key: the menu closes on that click.
   const spaceDown = useRef(false)
@@ -250,7 +251,7 @@ export function SwatchPicker({
       </PopoverTrigger>
       <PopoverContent
         {...(ariaLabelledBy === undefined
-          ? { 'aria-label': ariaLabel ?? t('base.swatch.menu') }
+          ? { 'aria-label': ariaLabel ?? t('common.color') }
           : { 'aria-labelledby': ariaLabelledBy })}
         className="w-auto"
       >

@@ -7,6 +7,10 @@ import { ChordKeys } from '../../core/chord-keys'
 import type { CommandSet } from './define-commands'
 import { useRunnable } from './runnable'
 import { shortcutGroups } from './shortcut-rows'
+import { commandLabel, groupName, shortcutsName } from './define-commands'
+import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
+import { shell } from '../../core/messages/shell'
 
 /**
  * The keyboard-shortcut list `CommandPalette` renders: the same `useRunnable` list its key listener
@@ -17,6 +21,7 @@ import { shortcutGroups } from './shortcut-rows'
  * mount the palette and forget the list.
  */
 export function ShortcutOverlay({ commands }: { commands: CommandSet }): ReactElement {
+  const t = useMessages(shell, common)
   const [open, setOpen] = useState(false)
   const [area, setArea] = useState<string | undefined>(undefined)
 
@@ -32,17 +37,17 @@ export function ShortcutOverlay({ commands }: { commands: CommandSet }): ReactEl
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent title="Keyboard shortcuts" description="Press ? to open this list.">
+      <DialogContent title={shortcutsName(t)} description={t('shell.pressToOpen')}>
         <div data-slot="shortcut-overlay" className="flex flex-col gap-4">
           {groups.map((group) => (
             <section key={group.name} className="flex flex-col gap-1">
               <h3 className="text-micro font-medium tracking-wide text-faint uppercase">
-                {group.name}
+                {groupName(t, group.name)}
               </h3>
               <ul className="flex flex-col">
                 {group.rows.map((row) => (
                   <li key={row.id} className="flex items-center gap-3 py-1 text-sm">
-                    <span className="min-w-0 flex-1 truncate">{row.label}</span>
+                    <span className="min-w-0 flex-1 truncate">{commandLabel(t, row)}</span>
                     <ChordKeys steps={row.steps} />
                   </li>
                 ))}

@@ -12,6 +12,7 @@ import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { controls } from '../core/messages/controls'
 import { Badge } from '../ui/badge'
 import { buttonVariants } from '../ui/button'
@@ -72,13 +73,13 @@ function ResetIcon(): ReactElement {
  */
 export function ControlView({ spec, className }: ControlViewProps): ReactElement {
   const presentation = use(ControlPresentationContext)
-  const t = useMessages(controls)
+  const t = useMessages(controls, common)
   const [value, set] = spec.handle.useValue()
   // oxlint-disable-next-line react/rules-of-hooks -- a handle's hooks are fixed for its lifetime; one spec per mount
   const { source, inherited } = spec.handle.useSource()
   const overrides = source === 'override'
   const format = useFormat()
-  const title = t('controls.overridesGlobal', describeValue(spec, inherited, format))
+  const title = t('common.overridesGlobal', describeValue(spec, inherited, format))
   const row = presentation === 'row'
 
   const input = (
@@ -96,7 +97,7 @@ export function ControlView({ spec, className }: ControlViewProps): ReactElement
 
   const badge = overrides && (
     <span data-slot="override-badge" title={title} className="inline-flex shrink-0">
-      <Badge>{t('controls.local')}</Badge>
+      <Badge>{t('common.local')}</Badge>
     </span>
   )
 
@@ -136,7 +137,7 @@ export function ControlView({ spec, className }: ControlViewProps): ReactElement
             <p data-slot="override-note" className="min-w-0 text-xs text-muted-foreground">
               {title}
             </p>
-            {reset(t('controls.useGlobal'), true)}
+            {reset(t('common.useGlobal'), true)}
           </div>
         )}
       </div>
@@ -153,7 +154,7 @@ export function ControlView({ spec, className }: ControlViewProps): ReactElement
       <span className="shrink-0 text-xs text-muted-foreground">{spec.label}</span>
       {input}
       {badge}
-      {overrides && reset(t('controls.resetToGlobal', spec.label), false)}
+      {overrides && reset(t('common.resetToGlobal', spec.label), false)}
     </div>
   )
 }

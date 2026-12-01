@@ -9,13 +9,9 @@ import type { IconComponent } from '../../../../core/ports'
 import { CountBadge } from '../../../../ui/badge'
 import { isLit } from '../../../core/badges'
 import type { NavBadge } from '../../../core/types'
-import { RAIL_TEXT, monogramOf } from '../../rail-text'
-
-/** The section bar's own strings, English until the shell's message keys land. */
-export const VARIANT_TEXT = {
-  more: 'More',
-  search: RAIL_TEXT.search,
-} as const
+import { monogramOf } from '../../rail-text'
+import { shell } from '../../../../core/messages/shell'
+import type { Translate } from '../../../../core/messages/use-messages'
 
 const STROKE = {
   fill: 'none',
@@ -107,7 +103,13 @@ export function IconBadge({
 }
 
 /** The accessible name of a slot with a lit badge: the count is spoken, the dot is "new". */
-export function badgedLabel(label: string, badge: NavBadge | null, format: Format): string {
+export function badgedLabel(
+  label: string,
+  badge: NavBadge | null,
+  text: Translate<typeof shell>,
+): string {
   if (!isLit(badge)) return label
-  return 'dot' in badge ? `${label}, new` : `${label}, ${format.number(badge.count)}`
+  return 'dot' in badge
+    ? text('shell.badgeNew', label)
+    : text('shell.badgeCount', label, badge.count)
 }

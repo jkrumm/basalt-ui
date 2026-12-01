@@ -46,6 +46,8 @@ import { ChartPlaceholder, resolveChartState } from '../state'
 import type { ChartSeries, ChartTooltipRow, ResponsiveChartHeight } from '../types'
 import { cssColor, toChartState } from './cartesian-adapt'
 import { assignLanes } from '../../core/lanes'
+import { mark } from '../../core/messages/mark'
+import { useMessages } from '../../core/messages/use-messages'
 import { LABEL_SLACK, cutToFit, placeLaneLabels } from './interval-layout'
 import type { PlacedLaneLabel } from './interval-layout'
 
@@ -294,6 +296,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
   const state = toChartState(phase, empty)
   const chartId = useId()
   const { locale } = useIntl()
+  const t = useMessages(mark)
   const coarse = useCoarsePointer()
   const focused = focus?.datum ?? null
   // A boolean, not the handle: the handle is a new object every render and would rebuild the chart.
@@ -373,7 +376,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
             const s = seriesByKey.get(it.series)
             const when = it.point
               ? instantText(it.start)
-              : `${instantText(it.start)} to ${instantText(it.end)}`
+              : t('mark.rangeBetween', instantText(it.start), instantText(it.end))
             const head: ChartTooltipRow = {
               label: s?.label ?? it.series,
               value: when,
@@ -639,6 +642,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     tooltipRows,
     ownsKeys,
     locale,
+    t,
   ])
 
   const legendSeries = useMemo<ChartSeries<T>[]>(
@@ -678,7 +682,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     >
       {focus !== undefined && resolved === null ? (
         <div
-          {...hostFocusProps(focus, ariaLabel, (key, index) =>
+          {...hostFocusProps(focus, { label: ariaLabel, role: t('mark.chartRole') }, (key, index) =>
             stepTrack(model.items, key, index === null ? undefined : focus.items[index], (d) =>
               focus.items.indexOf(d),
             ),

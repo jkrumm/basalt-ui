@@ -113,9 +113,7 @@ export function sequenceId(steps: readonly Chord[]): string {
 /** The platform a chord is drawn for: Apple's symbols, or the text labels of Windows and Linux. */
 export type KeyPlatform = 'apple' | 'other'
 
-const APPLE_KEYS: Readonly<Record<string, string>> = {
-  ' ': 'Space',
-  escape: 'Esc',
+const APPLE_SYMBOLS: Readonly<Record<string, string>> = {
   enter: '↩',
   tab: '⇥',
   backspace: '⌫',
@@ -126,32 +124,40 @@ const APPLE_KEYS: Readonly<Record<string, string>> = {
   arrowright: '→',
 }
 
-const OTHER_KEYS: Readonly<Record<string, string>> = {
-  ' ': 'Space',
-  escape: 'Esc',
+const OTHER_SYMBOLS: Readonly<Record<string, string>> = {
   arrowup: '↑',
   arrowdown: '↓',
   arrowleft: '←',
   arrowright: '→',
 }
 
+/** The words a chord's keys are drawn with: the caller's text, so a pack names them. */
+export type KeyNames = Readonly<Record<'ctrl' | 'alt' | 'shift' | 'win' | 'space' | 'esc', string>>
+
 /**
  * The keys of a chord for display, one entry per `Kbd`, in the platform's order: `⌃ ⌥ ⇧ ⌘` and
  * symbols on Apple (`Mod` and `Meta` are `⌘`), `Ctrl Alt Shift Win` as words elsewhere (`Mod` is
- * `Ctrl`, `Meta` is `Win`).
+ * `Ctrl`, `Meta` is `Win`). `names` are the words, the caller's in the reader's language.
  */
-export function chordKeys(chord: Chord, platform: KeyPlatform): string[] {
+export function chordKeys(chord: Chord, platform: KeyPlatform, names: KeyNames): string[] {
   const apple = platform === 'apple'
   const ctrl = chord.ctrl || (chord.mod && !apple)
   const command = chord.meta || (chord.mod && apple)
-  const keys: string[] = []
-  if (ctrl) keys.push(apple ? '⌃' : 'Ctrl')
-  if (chord.alt) keys.push(apple ? '⌥' : 'Alt')
-  if (chord.shift) keys.push(apple ? '⇧' : 'Shift')
-  if (command) keys.push(apple ? '⌘' : 'Win')
-  const named = (apple ? APPLE_KEYS : OTHER_KEYS)[chord.key]
-  keys.push(named ?? chord.key.charAt(0).toUpperCase() + chord.key.slice(1))
-  return keys
+  const keyNames: string[] = []
+  if (ctrl) keyNames.push(apple ? '⌃' : names.ctrl)
+  if (chord.alt) keyNames.push(apple ? '⌥' : names.alt)
+  if (chord.shift) keyNames.push(apple ? '⇧' : names.shift)
+  if (command) keyNames.push(apple ? '⌘' : names.win)
+  const named = (apple ? APPLE_SYMBOLS : OTHER_SYMBOLS)[chord.key] ?? namedKey(chord.key, names)
+  keyNames.push(named)
+  return keyNames
+}
+
+/** The word of a named key that has no symbol: Space and Esc. */
+function namedKey(key: string, names: KeyNames): string {
+  if (key === ' ') return names.space
+  if (key === 'escape') return names.esc
+  return key.charAt(0).toUpperCase() + key.slice(1)
 }
 
 /** Whether this is an Apple platform; the server says no, so a server render never guesses. */

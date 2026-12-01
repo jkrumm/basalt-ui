@@ -9,6 +9,8 @@
  */
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { useMessages } from '../core/messages/use-messages'
+import { controls } from '../core/messages/controls'
 
 export type StepperStep = {
   /** One or two words, a verb and a noun where it fits: `Basics`, `Pick a window`. */
@@ -47,11 +49,11 @@ export const stepperParts = [
 
 type Status = 'done' | 'current' | 'upcoming'
 
-const STATUS_TEXT: Record<Status, string> = {
-  done: 'done',
-  current: 'current step',
-  upcoming: 'not started',
-}
+const STATUS_KEY = {
+  done: 'controls.statusDone',
+  current: 'controls.statusCurrent',
+  upcoming: 'controls.statusUpcoming',
+} as const satisfies Record<Status, string>
 
 function Check(): ReactElement {
   return (
@@ -106,6 +108,7 @@ export function Stepper({
   variant = 'list',
   className,
 }: StepperProps): ReactElement {
+  const t = useMessages(controls)
   const at = Math.min(Math.max(current, 0), Math.max(steps.length - 1, 0))
   const statusOf = (index: number): Status =>
     index < at ? 'done' : index === at ? 'current' : 'upcoming'
@@ -128,7 +131,7 @@ export function Stepper({
                 )}
               >
                 <span className="sr-only">
-                  {step.label}, {STATUS_TEXT[status]}
+                  {step.label}, {t(STATUS_KEY[status])}
                 </span>
               </li>
             )
@@ -142,7 +145,7 @@ export function Stepper({
       <div data-slot="stepper-compact" className="flex min-w-0 flex-col gap-2 @regular:hidden">
         <p className="m-0 flex min-w-0 items-baseline gap-2 text-sm">
           <span className="shrink-0 text-muted-foreground tabular-nums">
-            Step {at + 1} of {steps.length}
+            {t('controls.stepOf', at + 1, steps.length)}
           </span>
           <span aria-current="step" className="min-w-0 truncate font-medium text-foreground">
             {now?.label}
@@ -175,7 +178,7 @@ export function Stepper({
                   )}
                 >
                   {step.label}
-                  <span className="sr-only">, {STATUS_TEXT[status]}</span>
+                  <span className="sr-only">, {t(STATUS_KEY[status])}</span>
                 </span>
                 {step.description === undefined ? null : (
                   <span className="text-xs text-muted-foreground">{step.description}</span>

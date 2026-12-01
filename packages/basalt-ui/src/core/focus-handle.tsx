@@ -5,6 +5,7 @@
  */
 import {
   createElement,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -28,6 +29,9 @@ import {
   targetProps,
 } from './focus-store'
 import type { FocusScope, FocusSource, FocusState, FocusStore, StoreOptions } from './focus-store'
+import { mark } from './messages/mark'
+import { useMessages } from './messages/use-messages'
+import { useText } from './messages/use-text'
 
 const noRef = (): void => undefined
 
@@ -57,14 +61,18 @@ function claim(store: FocusStore, id: string): () => void {
 /** What the live region says for the store's state: the datum, a held run, or the group it entered. */
 const said = new WeakMap<
   FocusStore,
-  { state: FocusState; items: readonly unknown[]; text: string }
+  { state: FocusState; items: readonly unknown[]; range: Range; text: string }
 >()
 
-function liveText(store: FocusStore): string {
+/** How a held run reads its two ends: `mark.rangeBetween`. */
+type Range = (from: string, to: string) => string
+
+function liveText(store: FocusStore, range: Range): string {
   const state = store.getState()
   const items = store.items()
   const last = said.get(store)
-  if (last !== undefined && last.state === state && last.items === items) return last.text
+  if (last !== undefined && last.state === state && last.items === items && last.range === range)
+    return last.text
   const { announce, announceSpan, group } = store.options() as ChartFocusOptions<unknown>
   const { index, pinned, indexes, entered } = store.read()
   const span = indexes.map((i) => items[i])
@@ -73,7 +81,7 @@ function liveText(store: FocusStore): string {
     index === null
       ? ''
       : span.length > 1
-        ? (announceSpan?.(span) ?? `${announce(datum)} to ${announce(span.at(-1))}`)
+        ? (announceSpan?.(span) ?? range(announce(datum), announce(span.at(-1))))
         : announce(datum)
   // Entering a group at a later item names the group by its first item's announcement, never by its
   // key (a key is an id as often as a name); entering at the first item says only that datum.
@@ -83,7 +91,7 @@ function liveText(store: FocusStore): string {
       : -1
   const name = lead < 0 || lead === index ? undefined : announce(items[lead])
   const out = name === undefined ? text : `${name}: ${text}`
-  said.set(store, { state, items, text: out })
+  said.set(store, { state, items, range, text: out })
   return out
 }
 
@@ -94,6 +102,8 @@ function liveText(store: FocusStore): string {
 function FocusLive(props: { store: FocusStore }): ReactElement | null {
   const { store } = props
   const id = useId()
+  const t = useMessages(mark)
+  const range = useCallback<Range>((from, to) => t('mark.rangeBetween', from, to), [t])
   useLayoutEffect(() => claim(store, id), [store, id])
   const speaker = useSyncExternalStore(
     (notify) => {
@@ -105,7 +115,7 @@ function FocusLive(props: { store: FocusStore }): ReactElement | null {
   )
   const text = useSyncExternalStore(
     store.subscribe,
-    () => liveText(store),
+    () => liveText(store, range),
     () => '',
   )
   if (speaker !== undefined && speaker !== id) return null
@@ -217,15 +227,16 @@ export function useFocusScope<D>(
   const [store] = useState(() => createFocusStore(items, own))
   useLayoutEffect(() => store.commit(items, own))
   useEffect(() => () => store.dispose(), [store])
+  const role = useText(mark)('mark.chartRole')
   return useMemo(
     () => ({
       items,
       [FOCUS_STORE]: store,
       item: (i: number) => markProps(store, i),
-      target: targetProps(store),
+      target: targetProps(store, role),
       live: liveOf(store),
     }),
-    [items, store],
+    [items, store, role],
   )
 }
 

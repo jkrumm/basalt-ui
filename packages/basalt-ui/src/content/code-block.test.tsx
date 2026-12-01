@@ -1,6 +1,6 @@
 /**
  * `CodeBlock` (docs/v3/concepts/ai-mdx.md C10): the source is always on screen, highlighted when
- * shiki resolves and plain otherwise; the copy button lives on `ui/button` with the `ai.copy`
+ * shiki resolves and plain otherwise; the copy button lives on `ui/button` with the `common.copy`
  * name and is hidden while the block is still streaming. Highlighting never throws and never
  * rejects: an unknown language and a shiki that fails to load both end in the plain `<pre>`.
  *
@@ -84,7 +84,7 @@ describe('CodeBlock — the copy button', () => {
   beforeEach(() => secure(true))
   afterEach(() => secure(initial))
 
-  test('is named ai.copy and copies the source', async () => {
+  test('is named common.copy and copies the source', async () => {
     const written: string[] = []
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,

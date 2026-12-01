@@ -19,6 +19,7 @@ import { useFormat } from '../core/format'
 import type { CalendarDate, Format } from '../core/format'
 import { handleOptions } from '../core/label'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { controls } from '../core/messages/controls'
 import type { ControlHandle } from '../core/ports'
 import { Button } from '../ui/button'
@@ -149,7 +150,7 @@ function MultiRenderer({
   className,
 }: RendererProps<readonly string[]>): ReactElement {
   const options = optionsOf(spec, useFormat())
-  const t = useMessages(controls)
+  const t = useMessages(controls, common)
   if (spec.as === 'segmented') {
     return (
       <Segmented
@@ -181,7 +182,7 @@ function MultiRenderer({
       <ComboboxChips
         aria-label={spec.label}
         size={size}
-        placeholder={spec.placeholder ?? t('controls.any')}
+        placeholder={spec.placeholder ?? t('common.any')}
         itemToLabel={labelOf as (value: never) => string}
       />
       <ComboboxContent>
@@ -234,7 +235,7 @@ function TextRenderer({
   size,
   className,
 }: RendererProps<string>): ReactElement {
-  const t = useMessages(controls)
+  const t = useMessages(controls, common)
   const field = useCommittedField<string>({ value, empty: '', onCommit: onChange })
   return (
     <div className={`flex items-center gap-1 ${className}`}>
@@ -250,7 +251,7 @@ function TextRenderer({
         {...(spec.placeholder !== undefined && { placeholder: spec.placeholder })}
       />
       {spec.clearable === true && field.draft !== '' && (
-        <ClearButton label={t('controls.clear')} clear={field.clearProps} />
+        <ClearButton label={t('common.clear')} clear={field.clearProps} />
       )}
     </div>
   )
@@ -266,7 +267,7 @@ function NumberRenderer({
   size,
   className,
 }: RendererProps<number>): ReactElement {
-  const t = useMessages(controls)
+  const t = useMessages(controls, common)
   const bounds = boundsOf(spec.handle)
   const field = useCommittedField<number | null>({
     value,
@@ -311,7 +312,7 @@ function NumberRenderer({
         {...field.inputProps}
       />
       {spec.clearable === true && field.draft !== null && (
-        <ClearButton label={t('controls.clear')} clear={field.clearProps} />
+        <ClearButton label={t('common.clear')} clear={field.clearProps} />
       )}
     </div>
   )
@@ -344,6 +345,7 @@ function RangeRenderer({
   size,
   className,
 }: RendererProps<RangeValue>): ReactElement {
+  const t = useMessages(controls, common)
   const options = optionsOf(spec, useFormat())
   const [picked, setPicked] = useState<string | null>(null)
   const [days, setDays] = useState<{ from: string; to: string }>({
@@ -400,7 +402,7 @@ function RangeRenderer({
           <Input
             type="date"
             size={size}
-            aria-label={`${spec.label}: from`}
+            aria-label={t('controls.rangeFrom', spec.label)}
             value={days.from}
             max={days.to === '' ? undefined : days.to}
             onChange={(event) => {
@@ -411,7 +413,7 @@ function RangeRenderer({
           <Input
             type="date"
             size={size}
-            aria-label={`${spec.label}: to`}
+            aria-label={t('controls.rangeTo', spec.label)}
             value={days.to}
             min={days.from === '' ? undefined : days.from}
             onChange={(event) => {

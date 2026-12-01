@@ -9,6 +9,7 @@ import type { ReactElement } from 'react'
 import { useFormat } from '../../core/format'
 import type { CalendarDate } from '../../core/format'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { Button } from '../../ui/button'
 import { NumberField } from '../../ui/number-field'
@@ -31,7 +32,7 @@ const snap = (value: number, step: number): number =>
 
 /** The min and max of a numeric column, with a two-thumb slider over its declared `bounds`. */
 export function NumberRangeEditor<T>({ model, spec }: Props<T>): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const numbers = useFormat()
   const minId = useId()
   const maxId = useId()
@@ -129,7 +130,7 @@ function monthEnd(day: string): string {
 }
 
 type PresetKey =
-  | 'table.presetToday'
+  | 'common.today'
   | 'table.presetWeek'
   | 'table.presetMonth30'
   | 'table.presetThisMonth'
@@ -140,7 +141,7 @@ export function presetRanges(today: string): readonly [PresetKey, string, string
   const month = `${today.slice(0, 7)}-01`
   const year = today.slice(0, 4)
   return [
-    ['table.presetToday', today, today],
+    ['common.today', today, today],
     ['table.presetWeek', addDays(today, -6), today],
     ['table.presetMonth30', addDays(today, -29), today],
     ['table.presetThisMonth', month, monthEnd(month)],
@@ -150,7 +151,7 @@ export function presetRanges(today: string): readonly [PresetKey, string, string
 
 /** A date column's range: quick ranges from today in the table's zone, and its day picker. */
 export function DateRangeEditor<T>({ model, spec }: Props<T>): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const { filters } = model.state.request
   const [from, to] = rangeEnds(filterValues(filters, spec.id))
   const domain = model.domainOf(spec.id)

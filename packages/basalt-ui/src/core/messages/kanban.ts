@@ -7,7 +7,7 @@ import type { BasaltMessages } from './index'
  * column's placeholder.
  */
 export type KanbanMessages = Record<'kanban.moveUp' | 'kanban.moveDown' | 'kanban.empty', string> &
-  Record<'kanban.moveTo' | 'kanban.actions', (f: Format, name: string) => string> &
+  Record<'kanban.moveTo', (f: Format, name: string) => string> &
   Record<'kanban.actionFor', (f: Format, action: string, title: string) => string> &
   Record<
     'kanban.moved',
@@ -18,7 +18,6 @@ export const kanban = {
   'kanban.moveUp': 'Move up',
   'kanban.moveDown': 'Move down',
   'kanban.moveTo': (_f, column) => `Move to ${column}`,
-  'kanban.actions': (_f, title) => `Actions for ${title}`,
   'kanban.actionFor': (_f, action, title) => `${action}: ${title}`,
   'kanban.moved': (_f, title, column, position, of) =>
     `${title} moved to ${column}, position ${position} of ${of}`,

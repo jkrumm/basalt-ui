@@ -5,6 +5,7 @@
  */
 import type { ReactElement } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import type { ControlHandle, IconComponent } from '../../core/ports'
 import { Button } from '../../ui/button'
@@ -24,7 +25,7 @@ export function useLayoutOptions<T>(model: TableModel<T>): readonly LayoutOption
 
 /** The name the toggle carries as a group. */
 export function useLayoutLabel(): string {
-  return useMessages(table)('table.layout')
+  return useMessages(table, common)('common.layout')
 }
 
 /**

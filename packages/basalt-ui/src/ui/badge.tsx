@@ -4,6 +4,8 @@ import type { ComponentProps, ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
 import type { Delta, IconComponent, Tone } from '../core/ports'
+import { useText } from '../core/messages/use-text'
+import { status } from '../core/messages/status'
 
 /**
  * The `Badge` cva table: a tinted word chip. `tone` is the closed verdict vocabulary; the tint is
@@ -204,11 +206,12 @@ const GLYPH: Record<Exclude<Direction, 'none'>, string> = {
   zero: 'M4 8h8',
 }
 
-const DIRECTION_WORD: Record<Exclude<Direction, 'none'>, string> = {
-  up: 'Up',
-  down: 'Down',
-  zero: 'No change',
-}
+/** The spoken lead per direction and verdict; a zero change carries no verdict. */
+const SPOKEN_KEY = {
+  up: { neutral: 'status.up', good: 'status.upGood', bad: 'status.upBad' },
+  down: { neutral: 'status.down', good: 'status.downGood', bad: 'status.downBad' },
+  zero: { neutral: 'status.noChange', good: 'status.noChange', bad: 'status.noChange' },
+} as const
 
 export type DeltaBadgeProps = Omit<ChipProps<'span'>, 'children'> & {
   value: Delta['value']
@@ -234,9 +237,9 @@ export function DeltaBadge({
   className,
   ...props
 }: DeltaBadgeProps): ReactElement {
+  const t = useText(status)
   const direction = directionOf(value)
   const tone = verdictOf(direction, polarity)
-  const verdict = tone === 'neutral' ? '' : tone === 'good' ? ', favourable' : ', unfavourable'
   return (
     <span
       {...props}
@@ -256,7 +259,7 @@ export function DeltaBadge({
               strokeLinejoin="round"
             />
           </svg>
-          <span className="sr-only">{`${DIRECTION_WORD[direction]}${verdict}: `}</span>
+          <span className="sr-only">{t(SPOKEN_KEY[direction][tone])}</span>
         </>
       )}
       {value}

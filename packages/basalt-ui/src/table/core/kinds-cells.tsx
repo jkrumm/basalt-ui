@@ -12,6 +12,7 @@ import type { CalendarDate, DateStyle, Format } from '../../core/format'
 import { AppLink } from '../../core/link'
 import { table } from '../../core/messages/table'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import type { Delta, IconComponent, Tone, LinkHref } from '../../core/ports'
 import { DEFAULT_LOCALE } from '../../format/locale'
 import { TRUE_MINUS } from '../../format/shared'
@@ -423,10 +424,13 @@ export function MeterCell({
   /** The readout keeps one width down the column, so every track ends at one x. */
   fixed?: boolean
 }): ReactNode {
-  const named =
-    target === undefined
-      ? `${label}: ${write(value)}`
-      : `${label}: ${write(value)} against a target of ${write(target)}`
+  const t = useMessages(table)
+  const named = t(
+    'table.meterName',
+    label,
+    write(value),
+    target === undefined ? undefined : write(target),
+  )
   // A table cell holds one text line: the bar and its value sit side by side on that line.
   return (
     <Meter
@@ -706,7 +710,7 @@ export function CountdownCell({
   /** The column's own words for this distance in days; they win over the default and the date. */
   words?: ((days: number) => string | null | undefined) | undefined
 }): ReactNode {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const days = countdownDays(value, now, zone)
   const label = dateLabel(value, format, 'short')
   if (days === null || label === null) return <Absent />
@@ -715,7 +719,7 @@ export function CountdownCell({
     (Math.abs(days) > limits.horizon
       ? label.text
       : days === 0
-        ? t('table.countdownToday')
+        ? t('common.today')
         : days < 0
           ? t('table.countdownLate', -days)
           : t('table.countdownIn', days))
@@ -1058,7 +1062,7 @@ export function FigureCell({
   format: Format
   now: number
 }): ReactNode {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const said =
     fraction === undefined ? undefined : t('table.fraction', fraction.part, fraction.whole)
   const direction =

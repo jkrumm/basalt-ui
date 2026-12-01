@@ -18,6 +18,7 @@ import { formatValue } from './frame-figure'
 import { Facts } from './frame-head'
 import { cards } from './messages/cards'
 import { useMessages } from './messages/use-messages'
+import { common } from './messages/common'
 import type { FilterSpec } from '../controls/contract'
 import type {
   Fact,
@@ -85,7 +86,7 @@ export function FrameLegend({
   /** Drawn inside a row (a footer): no edge padding of its own. */
   inline?: boolean
 }): ReactElement {
-  const t = useMessages(cards)
+  const t = useMessages(cards, common)
   return (
     <ul
       data-slot="data-panel-legend"
@@ -115,7 +116,7 @@ export function FrameLegend({
             )}
           />
           <span className="truncate">
-            {entry.failed === true ? `${entry.label} (${t('cards.unavailable')})` : entry.label}
+            {entry.failed === true ? `${entry.label} (${t('common.unavailable')})` : entry.label}
           </span>
           {entry.value !== undefined && entry.failed !== true && (
             <span data-slot="legend-value" className="font-semibold text-foreground tabular-nums">
@@ -182,7 +183,7 @@ export function FrameFooterRow({
   phase?: RegionPhase
   slot: string
 }): ReactElement | null {
-  const t = useMessages(cards)
+  const t = useMessages(cards, common)
   const line = footer !== undefined && isLine(footer) ? footer : undefined
   const facts = footer !== undefined && line === undefined ? factsIn(footer as FootFacts) : []
   if (line === undefined && facts.length === 0 && legend === undefined) return null

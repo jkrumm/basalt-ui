@@ -25,6 +25,7 @@ import { ControlScopeProvider } from '../core/control-scope'
 import { LeaveGuardContext, useGuardedOpen, useLeaveGuard } from '../core/leave-guard'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { persisted } from '../core/persisted'
 import { SheetToolsContext } from '../core/sheet-tools'
 import type { ControlHandle } from '../core/ports'
@@ -455,7 +456,7 @@ function SheetFrame({
  * The sheet panel with its backdrop, drawn in the one panel anatomy `Peek`, `Dock` and
  * `PageAside` share: a header at the bar height (`tag`, `title`, `actions`, the close button), a
  * body that scrolls and an optional `footer` band for a form's actions. `title` is required and
- * names the sheet; the corner close button is named by the `sheet.close` message. On the right
+ * names the sheet; the corner close button is named by the `common.close` message. On the right
  * edge a handle on its start edge resizes it (pointer, or ArrowLeft and ArrowRight on the focused
  * handle, Enter or a double click to reset), and the device remembers the width.
  *
@@ -476,7 +477,7 @@ export function SheetContent({
 }: SheetContentProps): ReactElement {
   const { present } = useContext(FrameContext)
   const tools = useContext(SheetToolsContext)
-  const t = useMessages(dialogs)
+  const t = useMessages(dialogs, common)
   const popup = useRef<HTMLDivElement | null>(null)
   const width = usePanelWidth({ store: sheetWidth(), name: 'sheet', min: SHEET_MIN })
   const right = present === 'right'
@@ -500,7 +501,7 @@ export function SheetContent({
           <PanelHandle
             panel={popup}
             min={SHEET_MIN}
-            label={t('sheet.resize')}
+            label={t('common.resizePanel')}
             onResize={width.resize}
             onCommit={width.commit}
           />
@@ -566,14 +567,14 @@ export function SheetTitle({ className, ...props }: SheetTitleProps): ReactEleme
 }
 
 /**
- * Closes the sheet. With no children it is the corner glyph, named by the `sheet.close` message;
+ * Closes the sheet. With no children it is the corner glyph, named by the `common.close` message;
  * with children it is a bare close trigger: pass `render={<Button />}` for a Cancel button.
  *
  * @example
  * <SheetClose render={<Button variant="ghost" />}>Cancel</SheetClose>
  */
 export function SheetClose({ className, children, ...props }: SheetCloseProps): ReactElement {
-  const t = useMessages(dialogs)
+  const t = useMessages(dialogs, common)
   if (children !== undefined) {
     return (
       <BaseDrawer.Close {...props} data-slot="sheet-close" className={cn('focus-ring', className)}>
@@ -583,7 +584,7 @@ export function SheetClose({ className, children, ...props }: SheetCloseProps): 
   }
   return (
     <BaseDrawer.Close
-      aria-label={t('sheet.close')}
+      aria-label={t('common.close')}
       {...props}
       data-slot="sheet-close"
       className={cn(buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' }), className)}

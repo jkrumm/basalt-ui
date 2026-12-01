@@ -5,6 +5,7 @@ import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { buttonVariants } from './button'
 
 /**
@@ -71,7 +72,7 @@ export type ToastCloseProps = Layout<BaseToast.Close.Props>
  * <ToastViewport>{toasts.map((toast) => <Toast key={toast.id} toast={toast}>...</Toast>)}</ToastViewport>
  */
 export function ToastViewport({ className, ...props }: ToastViewportProps): ReactElement {
-  const t = useMessages(dialogs)
+  const t = useMessages(dialogs, common)
   return (
     <BaseToast.Portal>
       <BaseToast.Viewport
@@ -137,14 +138,14 @@ export function ToastDescription({ className, ...props }: ToastDescriptionProps)
 }
 
 /**
- * Dismisses the toast. With no children it is the corner glyph, named by the `toast.dismiss`
+ * Dismisses the toast. With no children it is the corner glyph, named by the `common.dismiss`
  * message.
  *
  * @example
  * <ToastClose />
  */
 export function ToastClose({ className, children, ...props }: ToastCloseProps): ReactElement {
-  const t = useMessages(dialogs)
+  const t = useMessages(dialogs, common)
   if (children !== undefined) {
     return (
       <BaseToast.Close {...props} data-slot="toast-close" className={cn('focus-ring', className)}>
@@ -154,7 +155,7 @@ export function ToastClose({ className, children, ...props }: ToastCloseProps): 
   }
   return (
     <BaseToast.Close
-      aria-label={t('toast.dismiss')}
+      aria-label={t('common.dismiss')}
       {...props}
       data-slot="toast-close"
       className={cn(buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' }), className)}

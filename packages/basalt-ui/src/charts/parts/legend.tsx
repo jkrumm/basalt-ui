@@ -1,6 +1,6 @@
 /**
  * The v3 legend: entries as data (`LegendEntry`), drawn by the chart so it is in the server HTML. A
- * failed entry keeps its swatch and name and reads `charts.unavailable`; it draws nothing in the
+ * failed entry keeps its swatch and name and reads `common.unavailable`; it draws nothing in the
  * plot (that is the series', see `toEngineSeries`) and never moves the phase off ready.
  *
  * The row itself (container-class swatches, wrapping, toggles, hit areas) is the one the engine
@@ -9,6 +9,7 @@
 import type { ReactElement } from 'react'
 import { charts } from '../../core/messages/charts'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { useFormat } from '../../core/format'
 import type { Format } from '../../core/format'
 import { formatValue } from '../../core/frame-figure'
@@ -77,9 +78,9 @@ export function Legend({
   onHighlight = none,
   concealed = false,
 }: LegendProps): ReactElement | null {
-  const t = useMessages(charts)
+  const t = useMessages(charts, common)
   const format = useFormat()
-  const series = entries.map((e) => asSeries(e, t('charts.unavailable'), format))
+  const series = entries.map((e) => asSeries(e, t('common.unavailable'), format))
   return (
     <ChartLegend
       series={series}

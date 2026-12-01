@@ -1,18 +1,47 @@
 import type { Format } from '../format'
 import type { BasaltMessages } from './index'
 
-/** The strings `./charts` prints itself; `charts.unavailable` is the note a failed series' legend entry reads. */
+/**
+ * The strings `./charts` prints itself. `charts.seriesSummary` is the sentence every chart carries
+ * for assistive technology. A failed series' legend note is `common.unavailable`, and the words of
+ * the marks themselves are `mark.*`.
+ */
 export type ChartsMessages = Record<
-  'charts.unavailable' | 'charts.expand' | 'charts.close' | 'charts.csv',
+  | 'charts.expand'
+  | 'charts.csv'
+  | 'charts.nothingPlotted'
+  | 'charts.loadingChart'
+  | 'charts.legend'
+  | 'charts.amount'
+  | 'charts.runningTotal'
+  | 'charts.windowStart'
+  | 'charts.windowEnd'
+  | 'charts.value'
+  | 'charts.xHeader',
   string
 > &
-  Record<'charts.reduced', (f: Format, points: number) => string>
+  Record<'charts.reduced', (f: Format, points: number) => string> &
+  Record<'charts.windowOf' | 'charts.seriesNoData', (f: Format, name: string) => string> &
+  Record<
+    'charts.seriesSummary',
+    (f: Format, name: string, lo: string, hi: string, last: string) => string
+  >
 
 export const charts = {
-  'charts.unavailable': 'unavailable',
   'charts.expand': 'Expand',
-  'charts.close': 'Close',
   'charts.csv': 'Download CSV',
+  'charts.nothingPlotted': 'Nothing plotted in this range.',
+  'charts.loadingChart': 'Loading chart',
+  'charts.legend': 'Legend',
+  'charts.amount': 'Amount',
+  'charts.runningTotal': 'Running total',
+  'charts.windowStart': 'Window start',
+  'charts.windowEnd': 'Window end',
+  'charts.windowOf': (_f, name) => `${name}: window`,
+  'charts.value': 'Value',
+  'charts.seriesSummary': (_f, name, lo, hi, last) => `${name}: min ${lo}, max ${hi}, last ${last}`,
+  'charts.seriesNoData': (_f, name) => `${name}: no data`,
+  'charts.xHeader': 'x',
   // The tooltip note of a line drawn as its envelope (`thinLine`): what the picture keeps of the data.
   'charts.reduced': (f, points) =>
     `${f.number(points)} points, drawn as the high and low of each pixel`,

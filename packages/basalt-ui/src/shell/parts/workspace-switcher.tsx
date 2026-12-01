@@ -19,7 +19,8 @@ import {
   MenuTrigger,
 } from '../../ui/menu'
 import type { Workspace, WorkspaceSwitcher as WorkspaceSwitcherProps } from '../contract'
-import { RAIL_TEXT } from './rail-text'
+import { useMessages } from '../../core/messages/use-messages'
+import { shell } from '../../core/messages/shell'
 
 /** The classes that hide the name and the chevron while the rail is 64 px. */
 export const WORKSPACE_COLLAPSED_HIDE =
@@ -46,11 +47,12 @@ export function WorkspaceMenu({
   workspace: WorkspaceSwitcherProps
   className?: string
 }): ReactElement {
+  const t = useMessages(shell)
   const { current, options, onSwitch, manage } = workspace
   return (
     <Menu>
       <MenuTrigger
-        aria-label={`${RAIL_TEXT.switchWorkspace}: ${current.label}`}
+        aria-label={t('shell.switchWorkspaceOf', current.label)}
         data-slot="shell-workspace"
         className={cn(
           'flex h-8 min-w-0 items-center gap-2 rounded-ctrl px-1.5 text-start text-sm font-semibold text-foreground hover:bg-accent',
@@ -78,7 +80,7 @@ export function WorkspaceMenu({
         </svg>
       </MenuTrigger>
       <MenuContent side="bottom" align="start" className="w-56">
-        <MenuGroup label={RAIL_TEXT.switchWorkspace}>
+        <MenuGroup label={t('shell.switchWorkspace')}>
           <MenuRadioGroup
             value={current.id}
             onValueChange={(id: string) => {

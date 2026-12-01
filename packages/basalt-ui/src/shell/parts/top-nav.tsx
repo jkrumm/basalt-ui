@@ -20,13 +20,15 @@ import { createRailProjector } from '../core/projector'
 import type { RailRow } from '../core/projector'
 import type { BadgeMap } from '../core/types'
 import type { Account, SettingsConfig } from '../contract'
-import { SHELL_TEXT } from './a11y'
 import { RailAccount } from './account'
 import { RailControlProvider, useRailControl } from './grid'
 import { NavRowMenu } from './nav-row-menu'
 import { RailSearch } from './rail-search'
 import { rowName } from './rail-text'
 import { RailSettings } from './settings'
+import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
+import { shell } from '../../core/messages/shell'
 
 const ROW =
   'flex h-8 shrink-0 items-center gap-2 rounded-ctrl px-2.5 text-sm whitespace-nowrap text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:bg-selected data-ancestor:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
@@ -138,6 +140,7 @@ export function TopNav({
   runtime: NavRuntime
   badges: BadgeMap | undefined
 }): ReactElement {
+  const t = useMessages(shell, common)
   const state = useSyncExternalStore(runtime.subscribe, runtime.getState, runtime.getState)
   const [project] = useState(createRailProjector)
   const model = project({
@@ -148,7 +151,7 @@ export function TopNav({
   return (
     <nav
       data-slot="shell-top-nav"
-      aria-label={SHELL_TEXT.primary}
+      aria-label={t('common.primary')}
       // The row scrolls sideways; its 4 px inset keeps each item's 2 px ring and 2 px offset inside it.
       className="ms-(--basalt-shell-gutter) hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto p-1 [scrollbar-width:none] md:flex"
     >

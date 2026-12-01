@@ -3,6 +3,7 @@ import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent, ReactEleme
 import { useEffect, useId, useRef, useState } from 'react'
 import { cn } from '../core/cn'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { chain } from '../core/messages/chain'
 import type { ListFocus, Verdict } from '../core/ports'
 import { parentsOf } from '../common/nest'
@@ -91,7 +92,7 @@ function Face({
 }
 
 function Legend(): ReactElement {
-  const t = useMessages(chain)
+  const t = useMessages(chain, common)
   return (
     <ul
       data-slot="chain-legend"
@@ -116,7 +117,7 @@ function Legend(): ReactElement {
             strokeDasharray="4 3"
           />
         </svg>
-        {t('chain.done')}
+        {t('common.done')}
       </li>
     </ul>
   )
@@ -200,7 +201,7 @@ export function ChainView<T>({
 }: ChainViewProps<T>): ReactElement {
   // The trace follows the shared focus, so the chain reads it: it renders when the focused node moves.
   const focus = useFocusHandle(focusSource)
-  const t = useMessages(chain)
+  const t = useMessages(chain, common)
   const marker = useId().replace(/[^\w-]/g, '')
   const ids = new Set(nodes.map(getId))
   const inputs = nodes.map((node) => ({
@@ -559,14 +560,14 @@ export function ChainView<T>({
             </Button>
           ) : (
             <Button size="sm" variant="ghost" onClick={release}>
-              {t('chain.showAll')}
+              {t('common.showAll')}
             </Button>
           )}
           <Button
             size="sm"
             variant="ghost"
             shape="icon"
-            aria-label={t('chain.zoomOut')}
+            aria-label={t('common.zoomOut')}
             onClick={() => view.zoomBy(1 / ZOOM_STEP)}
           >
             <StepIcon d={STEP_ICON.out} />
@@ -584,7 +585,7 @@ export function ChainView<T>({
             size="sm"
             variant="ghost"
             shape="icon"
-            aria-label={t('chain.zoomIn')}
+            aria-label={t('common.zoomIn')}
             onClick={() => view.zoomBy(ZOOM_STEP)}
           >
             <StepIcon d={STEP_ICON.in} />

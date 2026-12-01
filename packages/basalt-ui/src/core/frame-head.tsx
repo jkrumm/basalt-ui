@@ -32,6 +32,8 @@ import type {
   HeadToggle,
 } from './phase'
 import type { ControlsSlot, IconComponent } from './ports'
+import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 
 /** The neutral tile behind a frame's icon: the head's and `IconTile`'s one class string. */
 export const ICON_TILE =
@@ -331,6 +333,7 @@ export function FrameHeadBand({
   tools,
   raised = false,
 }: FrameHeadBandProps): ReactElement {
+  const t = useMessages(common)
   const actions = given.filter((action): action is HeadAction => action !== undefined)
   useActionAssertions(title, actions)
   const hasTools = controls !== undefined
@@ -404,7 +407,7 @@ export function FrameHeadBand({
         >
           <CardMenu
             menu={menu}
-            label={`Actions for ${title}`}
+            label={t('common.actionsFor', title)}
             contextMenu={contextMenu !== false}
             standard={standard}
           />

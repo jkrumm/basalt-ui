@@ -6,6 +6,7 @@ import type { ClipboardEvent, FocusEvent, KeyboardEvent, ReactElement } from 're
 import { cn } from '../core/cn'
 import { base as baseMessages } from '../core/messages/base'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 
 /**
  * The `TagInput` cva table: the field box the chips and the entry share. It looks like an `Input`
@@ -98,7 +99,7 @@ export function TagInput({
   onBlur,
   className,
 }: TagInputProps): ReactElement {
-  const t = useMessages(baseMessages)
+  const t = useMessages(baseMessages, common)
   const entry = useRef<HTMLInputElement>(null)
   const [inner, setInner] = useState<readonly string[]>(defaultValue ?? [])
   const [draft, setDraft] = useState('')
@@ -202,7 +203,7 @@ export function TagInput({
             {!readOnly && (
               <BaseButton
                 disabled={disabled}
-                aria-label={t('base.tags.remove', tag)}
+                aria-label={t('common.remove', tag)}
                 className="relative inline-flex size-4 items-center justify-center rounded-chip text-muted-foreground hover:bg-selected after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11"
                 onClick={() => remove(index)}
               >

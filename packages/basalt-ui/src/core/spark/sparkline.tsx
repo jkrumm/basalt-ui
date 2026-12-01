@@ -20,6 +20,8 @@ import {
   useSparkFormat,
 } from './sparkline-shared'
 import type { Row } from './sparkline-shared'
+import { mark } from '../../core/messages/mark'
+import { useMessages } from '../../core/messages/use-messages'
 
 /** The y inset of a `'fill'` plot, in the 100-unit viewBox: the dot clears the box at the extremes. */
 const FILL_INSET = 5
@@ -83,6 +85,7 @@ export function Sparkline(props: SparklineProps): ReactElement {
 export function SparklineView(
   props: SparklineProps & { onRead?: ((reading: string | null) => void) | undefined },
 ): ReactElement {
+  const t = useMessages(mark)
   const { points, height, width, form = 'line', reference, cap, axisLabels, format } = props
   const { compare, threshold, focus } = props
   const gradient = useId().replaceAll(':', '')
@@ -160,7 +163,7 @@ export function SparklineView(
   const reading = (row: Row | undefined, i: number, say: typeof readoutOf): string => {
     const own = say(row, fmt, f)
     const other = before[i]?.v
-    return other === null || other === undefined ? own : `${own}, compared with ${fmt(other)}`
+    return other === null || other === undefined ? own : t('mark.comparedWith', own, fmt(other))
   }
   const place = (i: number): { x: number; y: number } | null => {
     const v = values[i]
@@ -171,7 +174,7 @@ export function SparklineView(
     <SparkFrame
       slot="sparkline"
       ariaLabel={props.sentence}
-      summary={props.summary ?? summaryOf(all, fmt)}
+      summary={props.summary ?? summaryOf(all, fmt, t)}
       focus={focus}
       onRead={props.onRead}
       height={height}
@@ -179,7 +182,7 @@ export function SparklineView(
       axisLabels={axisLabels}
       rows={rows}
       readout={(row) => reading(row, rows.indexOf(row!), readoutOf)}
-      announce={(row) => reading(row, rows.indexOf(row!), announceOf)}
+      announce={(row) => reading(row, rows.indexOf(row!), (r, fm, ff) => announceOf(r, fm, ff, t))}
       indexAt={(clientX, plot) => {
         const box = plot.getBoundingClientRect()
         const fraction = box.width === 0 ? 1 : (clientX - box.left) / box.width

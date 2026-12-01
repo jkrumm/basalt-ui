@@ -54,7 +54,7 @@ ToastDescription({ className, ...props }: ToastDescriptionProps): ReactElement
 
 ### `ToastClose`
 
-Dismisses the toast. With no children it is the corner glyph, named by the `toast.dismiss`
+Dismisses the toast. With no children it is the corner glyph, named by the `common.dismiss`
 message.
 
 ```ts

@@ -11,7 +11,7 @@ import { DataTable } from '../table/parts/data-table'
 import { col } from '../table/core/kinds'
 import { useDataTable } from '../table/use-data-table'
 import { CardPhase } from '../ui/card'
-import { home } from './messages/home'
+import { common } from './messages/common'
 import { resolvePhase } from './phase'
 import type { QueryStateLike } from './ports'
 
@@ -27,7 +27,7 @@ const query = (over: Partial<Paused> = {}): Paused => ({
   ...over,
 })
 
-const OFFLINE = home['home.offline']
+const OFFLINE = common['common.offline']
 
 describe('resolvePhase', () => {
   test('a pending query with a paused fetch is offline, ahead of loading', () => {

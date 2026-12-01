@@ -22,11 +22,13 @@ import { useMeasuredHeight } from './measure'
 import { barModel } from './model'
 import type { BarSection } from './model'
 import { destinationRows } from './rows'
-import { SearchGlyph, VARIANT_TEXT } from './parts'
+import { SearchGlyph } from './parts'
 import { SAFE } from './safe'
 import { SectionBar } from './section-bar'
 import { PhoneRail } from './phone-rail'
 import { drawerSizes } from './snaps'
+import { useMessages } from '../../../../core/messages/use-messages'
+import { common } from '../../../../core/messages/common'
 
 /** Which rest the reader last chose: it carries over a section switch. */
 type Rest = 'short' | 'tall'
@@ -93,6 +95,7 @@ function SectionRows({
 }
 
 export function PhoneDrawer(props: PhoneNavProps): ReactElement {
+  const t = useMessages(common)
   const state = useNavState(props)
   const model = barModel(projectionInput(props, state), props.runtime.nav.sections)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -218,7 +221,7 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
                       <button
                         type="button"
                         data-slot="shell-phone-search"
-                        aria-label={VARIANT_TEXT.search}
+                        aria-label={t('common.search')}
                         className="inline-flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-ctrl text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring"
                         onClick={() => {
                           close()

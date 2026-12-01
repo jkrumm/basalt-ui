@@ -12,6 +12,7 @@ import { createContext, useContext, useEffect, useSyncExternalStore } from 'reac
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { page } from '../core/messages/page'
 import { persisted } from '../core/persisted'
 import { isInAppPath } from '../core/url'
@@ -155,12 +156,12 @@ export type FavoriteToggleProps = FavoriteInput & {
  * <FavoriteToggle id="issue-12" label="Issue 12" icon={Bug} target={navTarget(linkOptions({ to: '/issues/12' }))} />
  */
 export function FavoriteToggle({ className, ...input }: FavoriteToggleProps): ReactElement | null {
-  const t = useMessages(page)
+  const t = useMessages(page, common)
   const favorite = useFavorite(input)
   // A phone has no rail to show the list in, so the star would pin to nothing it can see.
   const compact = useSizeClass() === 'compact'
   if (favorite === null || compact) return null
-  const label = favorite.on ? t('page.unfavorite') : t('page.favorite')
+  const label = favorite.on ? t('common.removeFavorite') : t('common.addFavorite')
   return (
     <Tooltip label={label}>
       <Button

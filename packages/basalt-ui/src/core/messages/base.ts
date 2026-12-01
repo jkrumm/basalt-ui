@@ -11,35 +11,22 @@ import type { Format } from '../format'
  * toggles of a `CheckboxMatrix`, `base.swatch.menu` the panel of a `SwatchPicker` menu.
  */
 export type BaseMessages = Record<
-  | 'base.spinner.loading'
-  | 'base.copy.action'
-  | 'base.copy.done'
-  | 'base.password.show'
-  | 'base.password.hide'
-  | 'base.matrix.all'
-  | 'base.swatch.menu',
+  'base.spinner.loading' | 'base.password.show' | 'base.password.hide' | 'base.matrix.all',
   string
 > &
   Record<
-    | 'base.infoHint.label'
-    | 'base.tags.remove'
-    | 'base.matrix.allForRow'
-    | 'base.matrix.allForColumn',
+    'base.infoHint.label' | 'base.matrix.allForRow' | 'base.matrix.allForColumn',
     (f: Format, term: string) => string
   > &
   Record<'base.otp.character', (f: Format, index: number, length: number) => string>
 
 export const base = {
   'base.spinner.loading': 'Loading',
-  'base.copy.action': 'Copy',
-  'base.copy.done': 'Copied',
   'base.password.show': 'Show password',
   'base.password.hide': 'Hide password',
   'base.infoHint.label': (_f, term) => `What ${term} means`,
-  'base.tags.remove': (_f, tag) => `Remove ${tag}`,
   'base.otp.character': (_f, index, length) => `Character ${index} of ${length}`,
   'base.matrix.all': 'All',
-  'base.swatch.menu': 'Color',
   'base.matrix.allForRow': (_f, row) => `All for ${row}`,
   'base.matrix.allForColumn': (_f, column) => `${column} for every row`,
 } satisfies Partial<BasaltMessages>

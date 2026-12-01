@@ -6,9 +6,8 @@
  */
 import type { ReactElement, ReactNode } from 'react'
 import { Sheet, SheetContent } from '../../ui/sheet'
-
-/** The palette's own strings, English until the shell's message keys land. */
-const PALETTE_TEXT = { search: 'Search' } as const
+import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 
 export function PaletteSheet({
   open,
@@ -19,10 +18,11 @@ export function PaletteSheet({
   onOpenChange: (open: boolean) => void
   children: ReactNode
 }): ReactElement {
+  const t = useMessages(common)
   return (
     <Sheet open={open} onOpenChange={onOpenChange} present="bottom">
       <SheetContent
-        title={PALETTE_TEXT.search}
+        title={t('common.search')}
         initialFocus={() =>
           document.querySelector<HTMLElement>('[data-slot="command-palette"] input')
         }

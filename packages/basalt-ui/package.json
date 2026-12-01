@@ -182,6 +182,11 @@
       "import": "./dist/core/messages/base.js",
       "default": "./dist/core/messages/base.js"
     },
+    "./core/messages/common": {
+      "types": "./dist/core/messages/common.d.ts",
+      "import": "./dist/core/messages/common.js",
+      "default": "./dist/core/messages/common.js"
+    },
     "./core/messages/date": {
       "types": "./dist/core/messages/date.d.ts",
       "import": "./dist/core/messages/date.js",
@@ -191,6 +196,16 @@
       "types": "./dist/core/messages/dialogs.d.ts",
       "import": "./dist/core/messages/dialogs.js",
       "default": "./dist/core/messages/dialogs.js"
+    },
+    "./core/messages/keys": {
+      "types": "./dist/core/messages/keys.d.ts",
+      "import": "./dist/core/messages/keys.js",
+      "default": "./dist/core/messages/keys.js"
+    },
+    "./core/messages/mark": {
+      "types": "./dist/core/messages/mark.d.ts",
+      "import": "./dist/core/messages/mark.js",
+      "default": "./dist/core/messages/mark.js"
     },
     "./core/messages/select": {
       "types": "./dist/core/messages/select.d.ts",
@@ -202,15 +217,30 @@
       "import": "./dist/core/messages/sortable.js",
       "default": "./dist/core/messages/sortable.js"
     },
+    "./core/messages/status": {
+      "types": "./dist/core/messages/status.d.ts",
+      "import": "./dist/core/messages/status.js",
+      "default": "./dist/core/messages/status.js"
+    },
     "./core/messages/tree": {
       "types": "./dist/core/messages/tree.d.ts",
       "import": "./dist/core/messages/tree.js",
       "default": "./dist/core/messages/tree.js"
     },
+    "./core/messages/upload": {
+      "types": "./dist/core/messages/upload.d.ts",
+      "import": "./dist/core/messages/upload.js",
+      "default": "./dist/core/messages/upload.js"
+    },
     "./core/messages/use-messages": {
       "types": "./dist/core/messages/use-messages.d.ts",
       "import": "./dist/core/messages/use-messages.js",
       "default": "./dist/core/messages/use-messages.js"
+    },
+    "./core/messages/use-text": {
+      "types": "./dist/core/messages/use-text.d.ts",
+      "import": "./dist/core/messages/use-text.js",
+      "default": "./dist/core/messages/use-text.js"
     },
     "./core/object-menu": {
       "types": "./dist/core/object-menu.d.ts",

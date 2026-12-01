@@ -8,6 +8,7 @@
  */
 import type { ReactElement, ReactNode, Ref } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { Button, Pressable } from '../../ui/button'
 import {
@@ -102,7 +103,7 @@ export function ColumnActionsMenu<T>({
   onOpenChange?: (open: boolean) => void
 }): ReactElement | null {
   const model = modelOf(instance)
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const aggregateLabel = useAggregateLabel()
   const offered = columnActionsOf(model, column)
   const spec = model.specs.find((s) => s.id === column)
@@ -208,10 +209,10 @@ export function ColumnActionsMenu<T>({
         {at >= 0 && (
           <>
             <MenuItem disabled={before === undefined} onClick={() => moveNext(before)}>
-              {t('table.moveLeft')}
+              {t('common.moveLeft')}
             </MenuItem>
             <MenuItem disabled={after === undefined} onClick={() => moveNext(after)}>
-              {t('table.moveRight')}
+              {t('common.moveRight')}
             </MenuItem>
             <MenuItem disabled={first === undefined} onClick={() => moveNext(first)}>
               {t('table.moveStart')}
@@ -236,7 +237,7 @@ export function ColumnActionsMenu<T>({
             )}
             {aggregates.length > 0 && (
               // The column's summary: the one it prints is disabled, as the sort it has is.
-              <MenuGroup label={t('table.summaryMenu')}>
+              <MenuGroup label={t('common.summary')}>
                 {[...aggregates, 'none' as const].map((fn: Aggregate | 'none') => (
                   <MenuItem
                     key={fn}

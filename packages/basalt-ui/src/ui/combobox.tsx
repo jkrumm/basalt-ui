@@ -9,6 +9,7 @@ import { scopeClass, useControlScope } from '../core/control-scope'
 import { select } from '../core/messages/select'
 import { useLocale } from '../core/use-locale'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { OptionListBody, useListRoot } from '../core/list/engine'
 import { AnchorContext, PopupFrame, useDismissRef } from '../core/list/popup'
 import { CheckMark, CreateRowText } from '../core/list/option-row'
@@ -443,7 +444,7 @@ function CreatableRoot({
  * drops a late answer, and past 100 rows a `virtual` port (`VirtualList`) windows the list with
  * the keyboard intact. Or pass
  * `items` and compose `ComboboxInput` and `ComboboxContent`. `multiple` selects several as chips.
- * The hidden close buttons are named from the message key `combobox.dismiss`. Works with no
+ * The hidden close buttons are named from the message key `common.dismiss`. Works with no
  * provider and joins a Base UI `Field` when wrapped in one. `onCreate` makes it creatable (a tag
  * input): typed text that matches no option ends the list with a `Create "<text>"` row.
  *
@@ -644,13 +645,13 @@ function SearchSheet({
   className?: string
   children: ReactNode
 }): ReactElement {
-  const t = useMessages(select)
+  const t = useMessages(select, common)
   const dismiss = useDismissRef()
   return (
     <ListSheet
       height="tall"
       portal={BaseCombobox.Portal}
-      name={{ 'aria-label': label ?? t('combobox.search') }}
+      name={{ 'aria-label': label ?? t('common.search') }}
     >
       <BaseCombobox.Positioner
         style={SHEET_POSITIONER}
@@ -658,14 +659,14 @@ function SearchSheet({
         ref={dismiss}
       >
         <BaseCombobox.Popup
-          aria-label={label ?? t('combobox.search')}
+          aria-label={label ?? t('common.search')}
           data-slot="combobox-content"
           className={cn(SHEET_LIST_CLASS, className)}
         >
           <BaseCombobox.Input
-            aria-label={label ?? t('combobox.search')}
+            aria-label={label ?? t('common.search')}
             data-slot="select-search"
-            placeholder={t('combobox.search')}
+            placeholder={t('common.search')}
             className="mb-1 h-ctl w-full shrink-0 rounded-chip border border-input bg-field px-2 text-sm text-foreground focus-ring placeholder:text-faint"
           />
           {children}
@@ -844,7 +845,7 @@ export type ComboboxChipsProps = Omit<BaseCombobox.Chips.Props, 'className' | 'c
 
 /**
  * The input box of a `multiple` `Combobox`: the selected values as removable chips, then the input.
- * The remove buttons are named from the message key `combobox.remove`.
+ * The remove buttons are named from the message key `common.remove`.
  *
  * @example
  * <Combobox multiple items={tags} value={v} onValueChange={setV}>
@@ -900,7 +901,7 @@ export type ComboboxChipProps = Omit<BaseCombobox.Chip.Props, 'className' | 'chi
  * <ComboboxChip label="Design" />
  */
 export function ComboboxChip({ className, label = '', ...props }: ComboboxChipProps): ReactElement {
-  const t = useMessages(select)
+  const t = useMessages(select, common)
   return (
     <BaseCombobox.Chip
       {...props}
@@ -909,7 +910,7 @@ export function ComboboxChip({ className, label = '', ...props }: ComboboxChipPr
     >
       <span className="truncate">{label}</span>
       <BaseCombobox.ChipRemove
-        aria-label={t('combobox.remove', label)}
+        aria-label={t('common.remove', label)}
         className="relative inline-flex size-4 items-center justify-center rounded-chip text-muted-foreground hover:bg-selected after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11"
       >
         <svg viewBox="0 0 16 16" className="size-3" fill="none" aria-hidden="true">

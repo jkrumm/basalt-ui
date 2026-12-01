@@ -132,7 +132,7 @@ function enter(control: HTMLElement): void {
 /** The first control in a cell, or `null`. */
 function controlOf(cell: HTMLElement): HTMLElement | null {
   return cell.querySelector<HTMLElement>(
-    'button:not(:disabled), a[href], input:not(:disabled), select, textarea, [role="checkbox"], [role="combobox"], [data-slot="mini-bars"][aria-roledescription="chart"]',
+    'button:not(:disabled), a[href], input:not(:disabled), select, textarea, [role="checkbox"], [role="combobox"], [data-slot="mini-bars"][data-chart-role]',
   )
 }
 

@@ -1,6 +1,6 @@
 import { Fragment, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
-import { Kbd } from '../ui/kbd'
+import { Kbd, useKeyNames } from '../ui/kbd'
 import { chordKeys, isApplePlatform, parseChordSequence } from './chord'
 import type { Chord, KeyPlatform } from './chord'
 
@@ -19,13 +19,14 @@ export function ChordKeys(
   props: { steps: readonly Chord[]; chord?: never } | { chord: string; steps?: never },
 ): ReactElement {
   const platform = useKeyPlatform()
+  const names = useKeyNames()
   const steps = props.steps ?? parseChordSequence(props.chord)
   return (
     <span data-slot="chord-keys" className="flex shrink-0 items-center gap-1">
       {steps.map((step, index) => (
         <Fragment key={index}>
-          {index > 0 && <span className="text-xs text-faint">then</span>}
-          {chordKeys(step, platform).map((key) => (
+          {index > 0 && <span className="text-xs text-faint">{names.between}</span>}
+          {chordKeys(step, platform, names).map((key) => (
             <Kbd key={key}>{key}</Kbd>
           ))}
         </Fragment>

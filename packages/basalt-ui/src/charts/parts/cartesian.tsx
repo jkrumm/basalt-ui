@@ -64,6 +64,11 @@ import type { BarLayout } from './bars-marks'
 import { AUTO_END_LABELS, lastIsPlaceable, lineMarks } from './lines-marks'
 import { phoneNamesFit } from '../labels'
 import type { LinesNaming } from '../labels'
+import { plainMessages, useMessages } from '../../core/messages/use-messages'
+import type { Translate } from '../../core/messages/use-messages'
+import { useText } from '../../core/messages/use-text'
+import { mark } from '../../core/messages/mark'
+import { charts } from '../../core/messages/charts'
 
 /** The most points a `table` renders: past it the table is a wall, not an alternative. */
 export const TABLE_MAX_POINTS = 200
@@ -148,6 +153,7 @@ const finite = (v: number | null): v is number => v !== null && Number.isFinite(
 export function autoSummary<D>(
   props: Pick<CartesianChartProps<D>, 'data' | 'series'>,
   locale?: string,
+  text: Translate<typeof charts> = plainMessages(charts),
 ): string {
   const first = props.series.find((s) => s.failed !== true)
   if (first === undefined) return ''
@@ -163,16 +169,18 @@ export function autoSummary<D>(
     if (v > max) max = v
     last = v
   }
-  if (last === undefined) return `${first.label}: no data`
+  if (last === undefined) return text('charts.seriesNoData', first.label)
   const fmt = (v: number): string =>
     first.format?.(v, props.data[0] as D) ?? defaultNumberFormat(v, locale)
-  return `${first.label}: min ${fmt(min)}, max ${fmt(max)}, last ${fmt(last)}`
+  return text('charts.seriesSummary', first.label, fmt(min), fmt(max), fmt(last))
 }
 
 const xLabel = (v: ChartX): string => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v))
 
 /** The data table behind the picture: every point of every series, up to {@link TABLE_MAX_POINTS}. */
 function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
+  const t = useMessages(mark)
+  const header = useText(charts)
   const { data, series, x } = props
   const ariaLabel = props.label
   const { locale } = useIntl()
@@ -184,7 +192,7 @@ function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
         <caption>{ariaLabel}</caption>
         <thead>
           <tr>
-            <th scope="col">x</th>
+            <th scope="col">{header('charts.xHeader')}</th>
             {shown.map((s) => (
               <th key={s.key} scope="col">
                 {s.label}
@@ -209,7 +217,7 @@ function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
                         ? write(v)
                         : low === null
                           ? ''
-                          : `${write(low)} to ${write(v)}`}
+                          : t('mark.rangeBetween', write(low), write(v))}
                     </td>
                   )
                 })}
@@ -269,6 +277,8 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const ariaLabel = props.label
   const chartId = useId()
   const { locale } = useIntl()
+  const t = useMessages(charts, mark)
+  const rangeText = useCallback((from: string, to: string) => t('mark.rangeBetween', from, to), [t])
   const inCard = useInChartCard()
   // A chart in a card takes the card's box, whatever the slot passed: its own height law is taller
   // than the card's at 390 and the box would clip the x axis and the legend.
@@ -704,6 +714,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       marks,
       chartId,
       locale,
+      rangeText,
       dotRadius,
       ...(dotSpread.size > 0 && { dotSpread }),
       hidden,
@@ -744,6 +755,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     marks,
     chartId,
     locale,
+    rangeText,
     dotRadius,
     dotSpread,
     hidden,
@@ -822,7 +834,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     />
   ) : null
 
-  const text = summary ?? autoSummary(stable, locale)
+  const text = summary ?? autoSummary(stable, locale, t)
   return (
     <>
       <div

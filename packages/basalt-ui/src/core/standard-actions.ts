@@ -7,6 +7,7 @@ import { actionEnabled } from './action'
 import type { Action } from './action'
 import { writeClipboard } from './clipboard'
 import type { menu } from './messages/menu'
+import type { common } from './messages/common'
 import type { Translate } from './messages/use-messages'
 
 export type MenuTarget = {
@@ -36,17 +37,20 @@ const webUrl = (url: string | undefined): string | undefined => {
 const copy = (text: string): void => void writeClipboard(text)
 
 /** The items of one target, in the order every menu draws them. */
-export function standardActions(target: MenuTarget, t: Translate<typeof menu>): Action[] {
+export function standardActions(
+  target: MenuTarget,
+  t: Translate<typeof menu & typeof common>,
+): Action[] {
   const { open, value, pin, hide, closeOthers } = target
   const url = webUrl(target.url)
   const items: (Action | false)[] = [
-    open !== undefined && { id: 'std:open', label: t('menu.open'), run: open },
+    open !== undefined && { id: 'std:open', label: t('common.open'), run: open },
     url !== undefined && {
       id: 'std:new-tab',
       label: t('menu.openInNewTab'),
       run: () => void globalThis.open(url, '_blank', 'noopener,noreferrer'),
     },
-    url !== undefined && { id: 'std:copy-link', label: t('menu.copyLink'), run: () => copy(url) },
+    url !== undefined && { id: 'std:copy-link', label: t('common.copyLink'), run: () => copy(url) },
     value !== undefined &&
       value !== '' && { id: 'std:copy-value', label: t('menu.copyValue'), run: () => copy(value) },
     pin !== undefined && {
@@ -54,7 +58,7 @@ export function standardActions(target: MenuTarget, t: Translate<typeof menu>): 
       label: pin.pinned ? t('menu.unpin') : t('menu.pin'),
       run: pin.toggle,
     },
-    hide !== undefined && { id: 'std:hide', label: t('menu.hide'), run: hide },
+    hide !== undefined && { id: 'std:hide', label: t('common.hide'), run: hide },
     closeOthers !== undefined && {
       id: 'std:close-others',
       label: t('menu.closeOthers'),

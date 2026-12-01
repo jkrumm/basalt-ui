@@ -1,4 +1,13 @@
 import { describe, expect, test } from 'bun:test'
+
+const KEY_NAMES = {
+  ctrl: 'Ctrl',
+  alt: 'Alt',
+  shift: 'Shift',
+  win: 'Win',
+  space: 'Space',
+  esc: 'Esc',
+}
 import {
   chordHotkey,
   chordId,
@@ -30,21 +39,25 @@ describe('parseChord', () => {
   })
 
   test('chordKeys draws Apple symbols in the Control, Option, Shift, Command order', () => {
-    expect(chordKeys(parseChord('Mod+Shift+p'), 'apple')).toEqual(['⇧', '⌘', 'P'])
-    expect(chordKeys(parseChord('Shift+Alt+Ctrl+Mod+k'), 'apple')).toEqual([
+    expect(chordKeys(parseChord('Mod+Shift+p'), 'apple', KEY_NAMES)).toEqual(['⇧', '⌘', 'P'])
+    expect(chordKeys(parseChord('Shift+Alt+Ctrl+Mod+k'), 'apple', KEY_NAMES)).toEqual([
       '⌃',
       '⌥',
       '⇧',
       '⌘',
       'K',
     ])
-    expect(chordKeys(parseChord('Mod+Enter'), 'apple')).toEqual(['⌘', '↩'])
+    expect(chordKeys(parseChord('Mod+Enter'), 'apple', KEY_NAMES)).toEqual(['⌘', '↩'])
   })
 
   test('chordKeys draws words elsewhere: Mod is Ctrl, Meta is Win', () => {
-    expect(chordKeys(parseChord('Mod+Shift+p'), 'other')).toEqual(['Ctrl', 'Shift', 'P'])
-    expect(chordKeys(parseChord('Mod+Ctrl+x'), 'other')).toEqual(['Ctrl', 'X'])
-    expect(chordKeys(parseChord('Meta+Alt+Escape'), 'other')).toEqual(['Alt', 'Win', 'Esc'])
+    expect(chordKeys(parseChord('Mod+Shift+p'), 'other', KEY_NAMES)).toEqual(['Ctrl', 'Shift', 'P'])
+    expect(chordKeys(parseChord('Mod+Ctrl+x'), 'other', KEY_NAMES)).toEqual(['Ctrl', 'X'])
+    expect(chordKeys(parseChord('Meta+Alt+Escape'), 'other', KEY_NAMES)).toEqual([
+      'Alt',
+      'Win',
+      'Esc',
+    ])
   })
 })
 

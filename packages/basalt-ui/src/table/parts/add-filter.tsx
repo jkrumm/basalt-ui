@@ -6,6 +6,7 @@
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { Button } from '../../ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover'
@@ -16,7 +17,7 @@ import { filterableSpecs } from './toolbar-filters'
 
 /** `+ Filter`: pick a filterable column, then edit its value in that kind's editor. */
 export function AddFilter<T>({ model }: { model: TableModel<T> }): ReactElement | null {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const specs = filterableSpecs(model.specs)
   const [picked, setPicked] = useState<string | null>(null)
   const spec = specs.find((s) => s.id === picked)
@@ -50,7 +51,7 @@ export function AddFilter<T>({ model }: { model: TableModel<T> }): ReactElement 
         ) : (
           <div className="flex flex-col gap-2">
             <Button variant="ghost" className="justify-start" onClick={() => setPicked(null)}>
-              {t('table.filterBack')}
+              {t('common.back')}
             </Button>
             <span className="font-medium">{spec.header}</span>
             <FilterEditor model={model} spec={spec} />

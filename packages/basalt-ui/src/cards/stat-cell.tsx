@@ -13,13 +13,13 @@ import type { Empty, ErrorKind, ResolvedPhase } from '../core/phase'
 import { PhaseBoundary } from '../core/phase-boundary'
 import { useRetryOwner } from '../core/retry-owner'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { cards } from '../core/messages/cards'
 import type { Box, BoxSlot } from '../core/ports'
 import { DeltaBadge } from '../ui/badge'
 import { InfoGlyph } from '../core/info-hint'
 import { cardVariants } from '../ui/card'
 import { Meter } from '../ui/meter'
-import { couldNotLoad } from '../core/could-not-load'
 import type { CardTarget, StatCellProps as ContractProps, StatRow } from './contract'
 import { StatusMark, formatValue, useStaleText } from './stat-card-parts'
 import {
@@ -504,18 +504,18 @@ export function ErrorLine({
   retry: (() => void) | undefined
   compact?: boolean
 }): ReactElement {
-  const t = useMessages(cards)
+  const t = useMessages(cards, common)
   const showRetry = useRetryOwner(retry)
   const text =
     kind === 'forbidden'
-      ? t('cards.errorForbidden')
+      ? t('common.error.forbidden')
       : kind === 'not-found'
-        ? t('cards.errorNotFound')
+        ? t('common.error.notFound')
         : message?.trim()
           ? message
           : label?.trim()
-            ? `${couldNotLoad(label)}.`
-            : t('cards.errorDefault')
+            ? t('common.couldNotLoad', label)
+            : t('common.error.default')
   return (
     <div
       role="alert"
@@ -530,7 +530,7 @@ export function ErrorLine({
       </p>
       {retry !== undefined && showRetry && (
         <button type="button" className={ACTION} onClick={retry}>
-          {t('cards.retry')}
+          {t('common.retry')}
         </button>
       )}
     </div>
@@ -539,7 +539,7 @@ export function ErrorLine({
 
 /** A cell's cause wraps in its own track; a group's shared cause stays one truncated line in its banner. */
 export function EmptyLine({ empty, wrap = false }: { empty: Empty; wrap?: boolean }): ReactNode {
-  const t = useMessages(cards)
+  const t = useMessages(cards, common)
   const { cause, action, filtered } = empty
   return (
     <>
@@ -548,7 +548,7 @@ export function EmptyLine({ empty, wrap = false }: { empty: Empty; wrap?: boolea
       </p>
       {filtered !== undefined ? (
         <button type="button" className={ACTION} onClick={filtered.reset}>
-          {t('cards.clearFilters')}
+          {t('common.clearFilters')}
         </button>
       ) : (
         action !== undefined &&

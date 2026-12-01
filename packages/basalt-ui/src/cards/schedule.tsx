@@ -32,6 +32,7 @@ import { useStandardActions } from '../core/use-standard-actions'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { schedule as scheduleMessages } from '../core/messages/schedule'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { resolvePhase } from '../core/phase'
 import type { ControlHandle, ListFocus, Phase, QueryStateLike, Tone, LinkHref } from '../core/ports'
 import { useNow } from '../core/use-now'
@@ -423,7 +424,7 @@ function ToneDot({ tone, className }: { tone: Tone; className?: string }): React
 export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): ReactElement {
   const { label, events, phase, href, onOpen, onSlot, rail } = props
   const [h0, h1] = props.hours ?? [0, 24]
-  const t = useMessages(scheduleMessages)
+  const t = useMessages(scheduleMessages, common)
   const f = useFormat()
   const { locale, timeZone, weekStart } = useCalendarDefaults()
   const live = useNow(NOW_TICK)
@@ -630,7 +631,7 @@ function TimeGrid<E extends ScheduleEvent>({
   label: string
   format: ReturnType<typeof useFormat>
 }): ReactElement {
-  const t = useMessages(scheduleMessages)
+  const t = useMessages(scheduleMessages, common)
   const root = useRef<HTMLDivElement>(null)
   const [h0, h1] = hours
   const height = (h1 - h0) * HOUR_PX
@@ -997,7 +998,7 @@ function MonthGrid<E extends ScheduleEvent>({
   activate: Activate<E>
   onDay: (day: CalendarDate) => void
 }): ReactElement {
-  const t = useMessages(scheduleMessages)
+  const t = useMessages(scheduleMessages, common)
   const f = useFormat()
   const cells = monthGridOf(anchor, weekStart)
   const month = startOfMonth(anchor).slice(0, 7)
@@ -1156,13 +1157,13 @@ function Rail<E extends ScheduleEvent>({
   onPick: (day: CalendarDate) => void
   label: string
 }): ReactElement {
-  const t = useMessages(scheduleMessages)
+  const t = useMessages(scheduleMessages, common)
   const f = useFormat()
   const marks = busyMarks(events, timeZone)
   const next = nextEvents(events, now, count)
   const dayName = (at: number): string => {
     const day = zonedDay(at, timeZone).day
-    if (day === today) return t('schedule.today')
+    if (day === today) return t('common.today')
     return f.date(at, 'weekday')
   }
   return (

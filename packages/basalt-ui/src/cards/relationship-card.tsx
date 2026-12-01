@@ -9,6 +9,8 @@ import { Badge } from '../ui/badge'
 import { Card } from '../ui/card'
 import { EntityTitle } from '../ui/entity'
 import type { EntityAvatar } from '../ui/entity'
+import { useMessages } from '../core/messages/use-messages'
+import { cards } from '../core/messages/cards'
 
 /** One fact of a relationship: a label over a value. */
 export type RelationshipFact = {
@@ -94,6 +96,7 @@ export function RelationshipCard({
   relation,
   strength,
 }: RelationshipCardProps): ReactElement {
+  const t = useMessages(cards)
   const standard = useStandardActions()
   return (
     <div data-slot="relationship-card" data-context-trigger="" className="flex min-w-0 flex-col">
@@ -107,7 +110,7 @@ export function RelationshipCard({
         <AppLink
           data-slot="relationship-link"
           href={href}
-          aria-label={linkLabel ?? `Open ${title}`}
+          aria-label={linkLabel ?? t('cards.openNamed', title)}
           className="absolute inset-0 z-1 rounded-card border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2"
         />
         <EntityTitle

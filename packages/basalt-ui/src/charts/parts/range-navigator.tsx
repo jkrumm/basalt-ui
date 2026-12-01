@@ -23,6 +23,8 @@ import { CV } from '../core/theme'
 import { shortDate } from './tooltip'
 import { CartesianPlot } from './cartesian'
 import classes from './range-navigator.module.css'
+import { useMessages } from '../../core/messages/use-messages'
+import { charts } from '../../core/messages/charts'
 
 /** Each preset's span in days back from the last datum, or `'all'` for the whole history. */
 export type ChartWindowSpans<P extends string> = Readonly<Record<P, number | 'all'>>
@@ -122,6 +124,7 @@ const NAVIGATOR_HEIGHT = 64
 export function RangeNavigator<D, P extends string>(
   props: RangeNavigatorProps<D, P>,
 ): ReactElement {
+  const t = useMessages(charts)
   const { data, x, window: handle, spans } = props
   const [value, setValue] = handle.useValue()
   const group = `basalt-navigator-${useId()}`
@@ -143,8 +146,8 @@ export function RangeNavigator<D, P extends string>(
       values,
       format: (d) => format(d),
       ariaLabel: props.label,
-      startAriaLabel: 'Window start',
-      endAriaLabel: 'Window end',
+      startAriaLabel: t('charts.windowStart'),
+      endAriaLabel: t('charts.windowEnd'),
       selectionStyle: { fill: alpha(CV.brand, 0.14), stroke: CV.brand, strokeWidth: 1 },
       handleStyle: { fill: CV.surface, stroke: CV.brand, strokeWidth: 1.5 },
     }),
@@ -183,7 +186,7 @@ export function RangeNavigator<D, P extends string>(
   if (props.presets === false) return fill ? <div style={fillColumn}>{body}</div> : strip
   return (
     <div style={fill ? fillColumn : column} data-basalt-navigator="">
-      <fieldset aria-label={`${props.label}: window`} className={classes.presets}>
+      <fieldset aria-label={t('charts.windowOf', props.label)} className={classes.presets}>
         {keys.map((key) => (
           <button
             key={key}

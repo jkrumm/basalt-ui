@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { controls } from '../core/messages/controls'
 import type { FormLike } from '../core/ports'
 import { Button } from '../ui/button'
@@ -162,7 +163,7 @@ export function WizardDialog<F extends WizardForm>({
   draft,
   className,
 }: WizardDialogProps<F>): ReactElement {
-  const t = useMessages(controls)
+  const t = useMessages(controls, common)
   const values = useValues(form)
   const submitting = useSubmitting(form)
   const [step, setStep] = useState(0)
@@ -222,7 +223,7 @@ export function WizardDialog<F extends WizardForm>({
             variant="ghost"
             size="sm"
             shape="icon"
-            aria-label={t('controls.back')}
+            aria-label={t('common.back')}
             className={cn(step === 0 && 'invisible')}
             disabled={step === 0}
             onClick={() => {
@@ -277,12 +278,12 @@ export function WizardDialog<F extends WizardForm>({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      aria-label={t('controls.editField', answer.label)}
+                      aria-label={t('common.editField', answer.label)}
                       onClick={() => {
                         setStep(index)
                       }}
                     >
-                      {t('controls.edit')}
+                      {t('common.edit')}
                     </Button>
                   </div>
                 )),

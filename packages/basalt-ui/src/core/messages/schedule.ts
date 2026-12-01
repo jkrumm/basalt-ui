@@ -3,7 +3,6 @@ import type { BasaltMessages } from './index'
 
 /** The strings of `Schedule` (`basalt-ui/cards`): its header, its views, its rail and its slots. */
 export type ScheduleMessages = Record<
-  | 'schedule.today'
   | 'schedule.period'
   | 'schedule.view'
   | 'schedule.day'
@@ -21,7 +20,6 @@ export type ScheduleMessages = Record<
   Record<'schedule.slot', (f: Format, at: number) => string>
 
 export const schedule = {
-  'schedule.today': 'Today',
   'schedule.railContent': 'Beside the schedule',
   'schedule.period': 'Period',
   'schedule.view': 'View',

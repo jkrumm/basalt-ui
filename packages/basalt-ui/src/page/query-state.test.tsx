@@ -110,7 +110,7 @@ describe('error kinds', () => {
 
   test('an app overrides the forbidden line', () => {
     render(
-      <IntlScope messages={{ 'home.error.forbidden': 'Kein Zugriff.' }}>
+      <IntlScope messages={{ 'common.error.forbidden': 'Kein Zugriff.' }}>
         <QueryState phase={{ tag: 'error', kind: 'forbidden' }}>{BODY}</QueryState>
       </IntlScope>,
     )
@@ -152,7 +152,7 @@ describe('offline', () => {
 
   test('an app overrides the offline copy', () => {
     render(
-      <IntlScope messages={{ 'home.offline': 'Offline.' }}>
+      <IntlScope messages={{ 'common.offline': 'Offline.' }}>
         <QueryState phase={result({ isPending: true, fetchStatus: 'paused' })}>{BODY}</QueryState>
       </IntlScope>,
     )

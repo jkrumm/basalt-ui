@@ -4,6 +4,7 @@ import { scrollParentOf } from '../common/scroll-parent'
 import { cn } from '../core/cn'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { useClickPin } from './toc-click-pin'
 import { OBSERVER_ROOT_MARGIN, pickActive, scrollMetrics } from './toc-spy'
 
@@ -86,8 +87,8 @@ export function Toc({
   onNavigate,
   className,
 }: TocProps): ReactElement | null {
-  const t = useMessages(page)
-  const heading = title ?? t('page.toc')
+  const t = useMessages(page, common)
+  const heading = title ?? t('common.onThisPage')
   const [collected, setCollected] = useState<TocItem[]>([])
   const [activeId, setActiveId] = useState<string | null>(startAt ?? null)
   // The rail's own node — the probe `scrollParentOf` walks from when there is no `containerRef`.

@@ -48,7 +48,7 @@ SheetTrigger({ className, ...props }: SheetTriggerProps): ReactElement
 The sheet panel with its backdrop, drawn in the one panel anatomy `Peek`, `Dock` and
 `PageAside` share: a header at the bar height (`tag`, `title`, `actions`, the close button), a
 body that scrolls and an optional `footer` band for a form's actions. `title` is required and
-names the sheet; the corner close button is named by the `sheet.close` message. On the right
+names the sheet; the corner close button is named by the `common.close` message. On the right
 edge a handle on its start edge resizes it (pointer, or ArrowLeft and ArrowRight on the focused
 handle, Enter or a double click to reset), and the device remembers the width.
 
@@ -73,7 +73,7 @@ SheetTitle({ className, ...props }: SheetTitleProps): ReactElement
 
 ### `SheetClose`
 
-Closes the sheet. With no children it is the corner glyph, named by the `sheet.close` message;
+Closes the sheet. With no children it is the corner glyph, named by the `common.close` message;
 with children it is a bare close trigger: pass `render={<Button />}` for a Cancel button.
 
 ```ts

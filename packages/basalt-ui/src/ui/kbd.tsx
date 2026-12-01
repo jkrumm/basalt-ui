@@ -2,6 +2,8 @@ import { cva } from 'class-variance-authority'
 import type { ComponentProps, ReactElement } from 'react'
 import { useSyncExternalStore } from 'react'
 import { cn } from '../core/cn'
+import { keys } from '../core/messages/keys'
+import { useText } from '../core/messages/use-text'
 
 /**
  * The `Kbd` cva table: one key cap, a hairline-bordered chip at the smallest text step. No axes.
@@ -34,6 +36,24 @@ export type KbdProps = Omit<ComponentProps<'kbd'>, 'className' | 'children'> & {
   children: string
 }
 
+/** The words of the key caps and chords, in the reader's language (the `keys` area). */
+export type KeyWords = Readonly<
+  Record<'ctrl' | 'alt' | 'shift' | 'win' | 'space' | 'esc' | 'between', string>
+>
+
+export function useKeyNames(): KeyWords {
+  const t = useText(keys)
+  return {
+    ctrl: t('keys.ctrl'),
+    alt: t('keys.alt'),
+    shift: t('keys.shift'),
+    win: t('keys.win'),
+    space: t('keys.space'),
+    esc: t('keys.esc'),
+    between: t('keys.then'),
+  }
+}
+
 /**
  * One key of a shortcut. Put a combination in one `Kbd` per key.
  *
@@ -45,9 +65,10 @@ export type KbdProps = Omit<ComponentProps<'kbd'>, 'className' | 'children'> & {
  */
 export function Kbd({ children, className, ...props }: KbdProps): ReactElement {
   const apple = useApple()
+  const names = useKeyNames()
   return (
     <kbd {...props} data-slot="kbd" className={cn(kbdVariants(), className)}>
-      {children === 'Mod' ? (apple ? '⌘' : 'Ctrl') : children}
+      {children === 'Mod' ? (apple ? '⌘' : names.ctrl) : children}
     </kbd>
   )
 }

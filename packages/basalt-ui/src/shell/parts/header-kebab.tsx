@@ -15,6 +15,8 @@ import { Button } from '../../ui/button'
 import { Menu, MenuContent, MenuItem, MenuSub, MenuTrigger } from '../../ui/menu'
 import type { GlobalAction, ShellBox, SizeClass } from '../contract'
 import { headerPriority } from '../core/header-tiers'
+import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 
 /** Which tiers have an item, so the kebab shows from the width where its first item yields. */
 export function kebabTiers(actions: readonly GlobalAction[]): {
@@ -80,6 +82,7 @@ export function HeaderKebab({
   box,
   className,
 }: HeaderKebabProps): ReactElement {
+  const t = useMessages(common)
   const [yielded, setYielded] = useState<readonly string[]>([])
 
   const read = (open: boolean): void => {
@@ -109,7 +112,9 @@ export function HeaderKebab({
   return (
     <span data-slot="shell-kebab" className={className} {...context}>
       <Menu open={open} onOpenChange={change}>
-        <MenuTrigger render={<Button variant="ghost" shape="icon" aria-label="More actions" />}>
+        <MenuTrigger
+          render={<Button variant="ghost" shape="icon" aria-label={t('common.moreActions')} />}
+        >
           <svg viewBox="0 0 16 16" className="size-icon" fill="currentColor" aria-hidden="true">
             <circle cx="3" cy="8" r="1.25" />
             <circle cx="8" cy="8" r="1.25" />

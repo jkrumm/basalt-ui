@@ -11,6 +11,7 @@ import { cn } from '../../core/cn'
 import { HostTitleContext } from '../../core/could-not-load'
 import type { FrameArm } from '../../core/frame-arm'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { OfflineLine } from '../../core/offline-line'
 import { useRetryOwner } from '../../core/retry-owner'
 import { table } from '../../core/messages/table'
@@ -156,7 +157,7 @@ export function ErrorContent<T>({
   /** A caught render error resets through here when the phase has no retry of its own. */
   retry?: () => void
 }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   const run = phase?.retry ?? retry
   const showRetry = useRetryOwner(run)
   const host = useContext(HostTitleContext)
@@ -167,15 +168,15 @@ export function ErrorContent<T>({
       : phase?.kind === 'not-found'
         ? t('table.notFound')
         : name
-          ? t('table.errorNamed', name)
-          : t('table.error')
+          ? t('common.couldNotLoad', name)
+          : t('common.error.default')
   return (
     <>
       <span className="text-foreground">{text}</span>
       {phase?.message !== undefined && phase.kind === undefined && <span>{phase.message}</span>}
       {run !== undefined && showRetry && (
         <Button size="sm" onClick={run}>
-          {t('table.retry')}
+          {t('common.retry')}
         </Button>
       )}
     </>
@@ -223,13 +224,13 @@ export function EmptyContent({
   action?: CardAction
   reset?: () => void
 }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   return (
     <>
       <span>{cause}</span>
       {reset !== undefined && (
         <Button size="sm" onClick={reset}>
-          {t('table.clearFilters')}
+          {t('common.clearFilters')}
         </Button>
       )}
       {reset === undefined &&

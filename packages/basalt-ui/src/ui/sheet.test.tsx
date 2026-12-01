@@ -78,7 +78,7 @@ describe('sheet module', () => {
 
   test('the corner close is named by the sheet.close message and an override replaces it', () => {
     render(
-      <IntlScope messages={{ 'sheet.close': 'Schließen' }}>
+      <IntlScope messages={{ 'common.close': 'Schließen' }}>
         <Sheet defaultOpen>
           <SheetContent title="Edit">
             <SheetClose>Cancel</SheetClose>

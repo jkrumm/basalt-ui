@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { writeClipboard } from '../core/clipboard'
 import { ai } from '../core/messages/ai'
 import { useMessages } from '../core/messages/use-messages'
+import { common } from '../core/messages/common'
 import { Button } from '../ui/button'
 import type { CodeBlockProps } from './contract'
 import { canHighlight, getHighlight } from './highlighter'
@@ -44,7 +45,7 @@ function CopyGlyph({ copied }: { copied: boolean }): ReactElement {
 }
 
 function CopyButton({ code }: { code: string }): ReactElement {
-  const t = useMessages(ai)
+  const t = useMessages(ai, common)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -64,13 +65,13 @@ function CopyButton({ code }: { code: string }): ReactElement {
         variant="ghost"
         size="sm"
         shape="icon"
-        aria-label={t('ai.copy')}
+        aria-label={t('common.copy')}
         data-copied={copied ? '' : undefined}
         onClick={() => void copy()}
       >
         <CopyGlyph copied={copied} />
       </Button>
-      <output className="sr-only">{copied ? t('ai.copied') : ''}</output>
+      <output className="sr-only">{copied ? t('common.copied') : ''}</output>
     </div>
   )
 }

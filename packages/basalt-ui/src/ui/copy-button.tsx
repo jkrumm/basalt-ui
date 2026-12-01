@@ -6,7 +6,8 @@ import { writeClipboard } from '../core/clipboard'
 import { cn } from '../core/cn'
 import { GROUPED_SMALL_BUTTON, buttonScopeClass, useControlScope } from '../core/control-scope'
 import { base as baseMessages } from '../core/messages/base'
-import { useMessages } from '../core/messages/use-messages'
+import { useText } from '../core/messages/use-text'
+import { common } from '../core/messages/common'
 import { buttonVariants } from './button'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
@@ -74,9 +75,9 @@ export function CopyButton({
   onBlur,
   ...props
 }: CopyButtonProps): ReactElement {
-  const t = useMessages(baseMessages)
+  const t = useText(baseMessages, common)
   const [done, setDone] = useState(false)
-  const word = done ? t('base.copy.done') : t('base.copy.action')
+  const word = done ? t('common.copied') : t('common.copy')
   const name = label === undefined || done ? word : `${word} ${label}`
   const copy = async (): Promise<void> => {
     if (!(await writeClipboard(value))) return
