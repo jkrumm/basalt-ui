@@ -1235,7 +1235,7 @@ function RenameInput<T>({ item, label }: { item: Item<T>; label: string }): Reac
         // An IME composition's Enter confirms the composition, never the name.
         if (event.nativeEvent.isComposing || event.keyCode === 229) event.stopPropagation()
       }}
-      className="h-6 min-w-0 flex-1 rounded-inset border border-brand bg-field px-1 text-sm text-foreground outline-none"
+      className="h-6 min-w-0 flex-1 cursor-text rounded-inset border border-brand bg-field px-1 text-sm text-foreground outline-none"
     />
   )
 }
@@ -1261,7 +1261,7 @@ function LoadingRow<T>({
       style={{ '--tree-depth': meta.level } as CSSProperties}
       className={cn(
         ROW({ compact }),
-        'ps-[calc(var(--tree-depth)*0.75rem+1.875rem)] text-muted-foreground',
+        'cursor-default ps-[calc(var(--tree-depth)*0.75rem+1.875rem)] text-muted-foreground',
       )}
     >
       <Guides level={meta.level} />
