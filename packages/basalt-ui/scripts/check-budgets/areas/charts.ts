@@ -99,7 +99,9 @@ export const rows: readonly RowDef[] = [
     // 146900 -> 148000 (Issue 3632): 147931 B measured, +~1.1 KB gz over master (146814) for the focus a host subscribes to itself
     // (`core/focus-handle`): the handle over the page's scope and its live region.
     // 148000 -> 149200 (Issue 3614): 149140 B measured, +~1.1 KB gz over master (147931): the sparkline's comparison line, threshold, breach dots, shared focus and the pool rule that keeps its last value.
-    ceiling: 149200,
+    // 149200 -> 149400 (Issue 3921): 149307 B measured, +160 B gz over master (149147) for d3-scale 4.0.3. The engine pins 4.0.2
+    // exactly, so the build now holds both copies: basalt's `scaleLog` from 4.0.3, the engine's `scaleBand` from 4.0.2.
+    ceiling: 149400,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -150,6 +152,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 149200,
+      to: 149400,
+      consumer:
+        "a fresh install of basalt-ui: its dependency d3-scale ^4.0.2 resolves to 4.0.3 beside the 4.0.2 that @tanstack/charts 1.5.0 pins, so that app already ships both; this repo's lock held 4.0.2, deduped them and measured a build the app does not get (Issue 3921). basalt reaches neither 4.0.3 fix (scaleTime, diverging)",
+      repo: 'basalt-ui',
+    },
     {
       from: 148000,
       to: 149200,
