@@ -1,6 +1,6 @@
 # Known gaps
 
-What basalt-ui does not ship, and what to build in its place. Take the fallback and do not search for an export. A gap listed here is a step 4 of [the ladder](ladder.md): name the fallback in your report.
+What basalt-ui does not ship, and what to build in its place. Take the fallback and do not search for an export. A gap listed here is at step 4 of [the ladder](ladder.md): name the fallback in your report.
 
 ## Charts
 

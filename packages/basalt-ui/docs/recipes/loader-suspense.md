@@ -4,7 +4,7 @@ use-when: a route loader fills the query cache, and the page reads it with useSu
 ---
 
 `queryClient.query()` returns the promise the loader hands the router. It replaces the deprecated `ensureQueryData`, `prefetchQuery` and `fetchQuery`.
-The page reads the same query with `useSuspenseQuery`, so it does not fetch again after the loader.
+The page reads the same query with `useSuspenseQuery`, which finds the loader's data in the cache. Stale data still refetches in the background, as the query's options say.
 The Suspense fallback is the same `ChartCard` frame with `phase="loading"`, so the card keeps its height.
 The query is `src/queries/run-detail.ts`; the route generator declares the route in your app.
 
@@ -16,7 +16,7 @@ import { ChartCard, MiniBars } from 'basalt-ui/charts'
 import { runDetailQuery } from '../queries/run-detail'
 
 export const Route = createFileRoute('/runs/$id')({
-  // The loader fills the cache; useSuspenseQuery reads it without a fetch.
+  // The loader fills the cache; useSuspenseQuery reads it without suspending.
   loader: ({ context: { queryClient }, params }) => queryClient.query(runDetailQuery(params.id)),
   component: RunPage,
 })

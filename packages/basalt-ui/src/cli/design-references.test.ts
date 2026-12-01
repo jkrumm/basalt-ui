@@ -21,6 +21,8 @@ const REFERENCES = [
   'copy',
   'encoding',
   'forms',
+  'gaps',
+  'ladder',
   'motion',
   'parts',
   'phone',
