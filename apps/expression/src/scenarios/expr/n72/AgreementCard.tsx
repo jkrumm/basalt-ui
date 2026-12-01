@@ -5,6 +5,7 @@ import type { Phase } from 'basalt-ui/cards'
 import { BASALT, alpha } from 'basalt-ui/tokens'
 import { N72_SERIES } from '../../../demo/series'
 import { SURE, VERDICT_WORD, xOf, type Kind, type Stats, type Submission } from './fixture'
+import { type Format, useFormat } from 'basalt-ui'
 
 /** The word for each case, in the legend, the zone, the status and the table. */
 export const CASE_LABEL: Record<Kind, string> = {
@@ -17,7 +18,7 @@ export const CASE_LABEL: Record<Kind, string> = {
 const percent = (v: number): string => `${v} %`
 
 /** A rate in points, with a true minus. */
-const points = (v: number): string => `${v < 0 ? '\u2212' : '+'}${Math.abs(v).toFixed(1)} pts`
+const points = (f: Format, v: number): string => `${f.number(v, { digits: 1, signed: true })} pts`
 
 const rate = (split: number, pairs: number): number => (pairs === 0 ? 0 : (split / pairs) * 100)
 
@@ -46,6 +47,7 @@ export function AgreementCard({
   focus: ChartFocus<Submission>
   stats: Stats
 }) {
+  const f = useFormat()
   const ready = phase === 'ready'
   const rest = {
     tone: stats.delivered > 0 ? ('bad' as const) : ('neutral' as const),
@@ -70,7 +72,7 @@ export function AgreementCard({
           (d) => `${d.form}: ${d.firstText}, ${d.secondText}`,
         ),
         delta: ready
-          ? { value: points(gap), polarity: 'neutral', label: 'vs unsure pairs' }
+          ? { value: points(f, gap), polarity: 'neutral', label: 'vs unsure pairs' }
           : undefined,
         status: focus.readout(ready ? rest : { tone: 'neutral', label: '' }, (d) => ({
           tone: d.kind === 'delivered' ? 'bad' : 'neutral',

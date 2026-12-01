@@ -1,3 +1,4 @@
+import { useFormat } from 'basalt-ui'
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
 import { CartesianChart, ChartCard } from 'basalt-ui/charts'
 import type { CartesianChartProps, SeriesColor } from 'basalt-ui/charts'
@@ -48,8 +49,10 @@ export function GridPrice(props: {
   colors: Colors
 }): ReactElement {
   const { hours, now, cheap, colors } = props
+  const f = useFormat()
   const known = hours.flatMap((h) => (h.price === null ? [] : [h.price]))
   const mean = known.reduce((sum, v) => sum + v, 0) / known.length
+  const latest = known.at(-1)
   const parts = forecast(now, cheap, colors.measure, colors.rule)
   const average = {
     value: mean,
@@ -62,14 +65,17 @@ export function GridPrice(props: {
     <ChartCard
       title="Grid price"
       subtitle="today, € per kWh"
-      figure={{ value: known.at(-1)?.toFixed(2) ?? null, unit: '€/kWh' }}
-      footer={[{ label: 'Average', value: `${mean.toFixed(2)} €/kWh` }]}
+      figure={{
+        value: latest === undefined ? null : f.number(latest, { digits: 2 }),
+        unit: '€/kWh',
+      }}
+      footer={[{ label: 'Average', value: `${f.number(mean, { digits: 2 })} €/kWh` }]}
       chart={(box) => (
         <CartesianChart
           label="Grid price per hour today, measured to now and forecast after, with the cheap hours"
           data={hours}
           x={{ value: (h) => h.hour, ticks: [0, 6, 12, 18, 24], format: hh }}
-          y={{ side: 'right', format: (v) => v.toFixed(2) }}
+          y={{ side: 'right', format: (v) => f.number(v, { digits: 2 }) }}
           zones={parts.zones}
           refLines={[...parts.refLines, average]}
           series={parts.series}

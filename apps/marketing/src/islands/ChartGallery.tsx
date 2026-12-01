@@ -1,6 +1,7 @@
 import { CartesianChart, ChartCard, Heatmap, Lines, Waterfall } from "basalt-ui/charts";
 import type { Series } from "basalt-ui/charts";
 import type { ReactElement } from "react";
+import { useFormat } from "basalt-ui";
 
 type Week = { week: Date; deploys: number; rollbacks: number };
 type Day = { day: Date; build: number; mean: number };
@@ -103,6 +104,7 @@ export function ChartGalleryFallback(): ReactElement {
  * A chart measures its box, so the island renders on the client only, behind {@link ChartGalleryFallback}.
  */
 export function ChartGallery(): ReactElement {
+  const f = useFormat();
   const last = WEEKS.at(-1);
   const lastBuild = BUILDS.at(-1);
   const total = BRIDGE.reduce((sum, d) => sum + d.seconds, BRIDGE_START);
@@ -167,8 +169,8 @@ export function ChartGallery(): ReactElement {
             x={{ value: (d) => d.hour, order: HOURS, ticks: ["00", "06", "12", "18"] }}
             value={(d) => d.rate}
             color={{ light: "var(--basalt-bad)", dark: "var(--basalt-bad)" }}
-            format={(v) => `${v.toFixed(1)}%`}
-            legend={{ label: "Failure rate", format: (v) => `${v.toFixed(0)}%` }}
+            format={(v) => f.percent(v / 100, { digits: 1 })}
+            legend={{ label: "Failure rate", format: (v) => f.percent(v / 100, { digits: 0 }) }}
             height={box.height}
           />
         )}

@@ -3,13 +3,12 @@ import { CartesianChart, ChartCard, type ChartFocus } from 'basalt-ui/charts'
 import { BASALT, alpha } from 'basalt-ui/tokens'
 import { HARBOUR_SERIES } from '../../../demo/series'
 import { LIMIT, NEXT_HOURS, OFFSHORE_POINTS, stampOf, type Forecast, type Hour } from './fixture'
-
-const MINUS = '\u2212'
+import { type Format, useFormat } from 'basalt-ui'
 
 /** The signed distance to the limit, with a true minus. */
-function distance(hs: number): string {
+function distance(f: Format, hs: number): string {
   const gap = Math.round((hs - LIMIT) * 10) / 10
-  return `${gap < 0 ? MINUS : gap > 0 ? '+' : ''}${Math.abs(gap).toFixed(1)} m`
+  return `${f.number(gap, { digits: 1, signed: true })} m`
 }
 
 const EMPTY_CAUSE =
@@ -26,6 +25,7 @@ export function WaveCard({
   focus: ChartFocus<Hour>
   rows: readonly Hour[]
 }) {
+  const f = useFormat()
   const peak = forecast?.peak ?? null
   const calm = forecast?.calm ?? null
   const ceiling = Math.ceil(Math.max(...rows.map((r) => r.offshoreMax), LIMIT)) + 0.5
@@ -44,7 +44,7 @@ export function WaveCard({
         unit: 'm',
         // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n56, kept as its builder left it: its figure follows focus, built before figure-readout
         delta: {
-          value: focus.readout(peak === null ? '' : distance(peak.hs), (d) => distance(d.hs)),
+          value: focus.readout(peak === null ? '' : distance(f, peak.hs), (d) => distance(f, d.hs)),
           polarity: 'up-bad',
           label: 'vs limit',
         },
@@ -124,7 +124,7 @@ export function WaveCard({
                     from: calm.from.at,
                     to: calm.to.at,
                     fill: alpha(BASALT.brand, 0.14),
-                    label: `Calmest, ${calm.mean.toFixed(1)} m`,
+                    label: `Calmest, ${f.number(calm.mean, { digits: 1 })} m`,
                   },
                 ]),
           ]}

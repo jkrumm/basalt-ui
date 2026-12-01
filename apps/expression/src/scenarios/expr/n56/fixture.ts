@@ -133,7 +133,7 @@ export function forecastOf(name: FixtureName): Forecast {
       offshoreMax: Math.max(...offshore),
       clock,
       stamp: stampOf(at),
-      seaText: `${hsRound.toFixed(1)} m, ${tp} s`,
+      seaText: `${format.number(hsRound, { digits: 1 })} m, ${tp} s`,
       windText: dir === null ? `${wind} kt` : `${compass(dir)} ${wind} kt`,
       sea: hsRound > LIMIT ? 'over' : 'under',
     }

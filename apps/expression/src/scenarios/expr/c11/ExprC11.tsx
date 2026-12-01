@@ -1,5 +1,5 @@
 import { text } from '@tanstack/charts/text'
-import { useFormat } from 'basalt-ui'
+import { type Format, useFormat } from 'basalt-ui'
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
 import { CardGrid, Page, PageBar } from 'basalt-ui/page'
 import { BASALT } from 'basalt-ui/tokens'
@@ -23,12 +23,14 @@ import {
 const KEPT = { light: BASALT.brand, dark: BASALT.brand }
 const CUT = { light: BASALT.inkFaint, dark: BASALT.inkMuted }
 
-const band = (b: Bin): string => `${b.lo.toFixed(2)} to ${b.hi.toFixed(2)}`
+const band = (format: Format, b: Bin): string =>
+  `${format.number(b.lo, { digits: 2 })} to ${format.number(b.hi, { digits: 2 })}`
 /** A bar is drawn over its whole band, so it is centred on the band's middle. */
 const mid = (b: Bin): number => (b.lo + b.hi) / 2
 // cycle-expression-3: refLines and engine rules on a band x take no value between bands, so no cut-off rule sits on a bar boundary; the color split and a tag on the first kept bar say it, and the tags are engine marks because the kit has no label mark
 // cycle-expression-3: a binned numeric x gets one tick per bar and no tick-count knob, so only the bands that start on a quarter print a label
-const quarterLabel = (b: Bin): string => (milli(b.lo) % 250 === 0 ? b.lo.toFixed(2) : '')
+const quarterLabel = (format: Format, b: Bin): string =>
+  milli(b.lo) % 250 === 0 ? format.number(b.lo, { digits: 2 }) : ''
 
 export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
   const name = resolveFixture(fixture)
@@ -81,11 +83,11 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
   const focusBins = useMemo(() => bins.filter((b) => b.count > 0), [bins])
   const focus = useChartFocus(focusBins, {
     announce: (b) =>
-      `Relevance ${band(b)}: ${format.number(b.count)} chunks, ${isKept(b) ? 'kept' : 'cut'}`,
+      `Relevance ${band(format, b)}: ${format.number(b.count)} chunks, ${isKept(b) ? 'kept' : 'cut'}`,
   })
   const recencyFocus = useChartFocus(recencyBins, {
     announce: (b) =>
-      `Recency ${band(b)}: ${format.number(b.count)} kept, ${format.number(b.cut)} cut`,
+      `Recency ${band(format, b)}: ${format.number(b.count)} kept, ${format.number(b.cut)} cut`,
   })
 
   const phase =
@@ -134,8 +136,8 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
             title="Relevance scores"
             subtitle={
               settled && clipAt !== null
-                ? `Per ${BIN_WIDTH.toFixed(2)} of relevance; the top bar is cut at ${clipAt}`
-                : `Chunks per ${BIN_WIDTH.toFixed(2)} of relevance score`
+                ? `Per ${format.number(BIN_WIDTH, { digits: 2 })} of relevance; the top bar is cut at ${clipAt}`
+                : `Chunks per ${format.number(BIN_WIDTH, { digits: 2 })} of relevance score`
             }
             phase={phase}
             empty={
@@ -153,7 +155,7 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
                     value: settled
                       ? focus.readout(format.number(kept), (b) => format.number(b.count))
                       : null,
-                    unit: focus.readout('kept', (b) => `chunks at ${band(b)}`),
+                    unit: focus.readout('kept', (b) => `chunks at ${band(format, b)}`),
                     period: focus.readout(
                       `${share}% of ${format.number(CHUNK_COUNT)} chunks`,
                       (b) => `${Math.round((b.count / CHUNK_COUNT) * 100)}% of all chunks`,
@@ -163,18 +165,18 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
             footer={[
               {
                 label: 'Densest band',
-                value: settled ? `${densest.lo.toFixed(2)} to ${densest.hi.toFixed(2)}` : '–',
+                value: settled ? `${band(format, densest)}` : '–',
               },
             ]}
             chart={() => (
               <CartesianChart
                 data={bins}
-                label={`Chunks per relevance band, ${kept} kept at or above ${cutoff.toFixed(2)}`}
+                label={`Chunks per relevance band, ${kept} kept at or above ${format.number(cutoff, { digits: 2 })}`}
                 x={{
                   value: mid,
                   format: (v) => {
                     const hit = bins.find((b) => mid(b) === v)
-                    return hit === undefined ? '' : quarterLabel(hit)
+                    return hit === undefined ? '' : quarterLabel(format, hit)
                   },
                 }}
                 y={{
@@ -207,7 +209,7 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
                   text(firstKept, {
                     x: mid,
                     y: (b: Bin) => b.count,
-                    text: () => `Kept from ${cutoff.toFixed(2)}`,
+                    text: () => `Kept from ${format.number(cutoff, { digits: 2 })}`,
                     anchor: 'end',
                     dx: 8,
                     dy: -26,
@@ -230,7 +232,7 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
           />
           <ChartCard
             title="Recency of the kept chunks"
-            subtitle={`Chunks per ${RECENCY_BIN_WIDTH.toFixed(1)} of recency`}
+            subtitle={`Chunks per ${format.number(RECENCY_BIN_WIDTH, { digits: 1 })} of recency`}
             phase={phase}
             empty={
               shotState === 'empty' ? { cause: 'Nothing to date until chunks are indexed.' } : null
@@ -241,17 +243,25 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
                   figure: {
                     value: settled
                       ? recencyFocus.readout(
-                          medianRecency === null ? null : medianRecency.toFixed(2),
+                          medianRecency === null
+                            ? null
+                            : format.number(medianRecency, { digits: 2 }),
                           (b) => format.number(b.count),
                         )
                       : null,
-                    unit: recencyFocus.readout('median recency, kept', (b) => `kept at ${band(b)}`),
+                    unit: recencyFocus.readout(
+                      'median recency, kept',
+                      (b) => `kept at ${band(format, b)}`,
+                    ),
                   },
                 })}
             footer={[
               {
                 label: 'Median recency, cut',
-                value: settled && medianCutRecency !== null ? medianCutRecency.toFixed(2) : '–',
+                value:
+                  settled && medianCutRecency !== null
+                    ? format.number(medianCutRecency, { digits: 2 })
+                    : '–',
               },
             ]}
             chart={() => (
@@ -262,7 +272,9 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
                   value: mid,
                   format: (v) => {
                     const hit = recencyBins.find((b) => mid(b) === v)
-                    return hit === undefined || milli(hit.lo) % 500 !== 0 ? '' : hit.lo.toFixed(1)
+                    return hit === undefined || milli(hit.lo) % 500 !== 0
+                      ? ''
+                      : format.number(hit.lo, { digits: 1 })
                   },
                 }}
                 y={{ title: 'Chunks' }}

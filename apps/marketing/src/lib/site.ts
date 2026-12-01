@@ -1,4 +1,5 @@
 import type { SiteLink, SiteLinkGroup, SiteMenuEntry, SiteNavItem } from "basalt-ui/static";
+import { createFormat } from "basalt-ui/core/format";
 
 /** The header's items: two links and two menus, one of tiles and one of rows. */
 export const NAV: readonly SiteNavItem[] = [
@@ -104,9 +105,10 @@ export function readingMinutes(body: string | undefined): number {
   return Math.max(1, Math.round((body ?? "").split(/\s+/).filter(Boolean).length / 200));
 }
 
+const format = createFormat({ locale: "en", timeZone: "UTC" });
+
 /** A day as a reader writes it: UTC, so the build host's zone never moves it. */
-export const day = (date: Date): string =>
-  new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(date);
+export const day = (date: Date): string => format.date(date);
 
 /** Marks the link or menu entry of the page being rendered. */
 export function current(items: readonly SiteNavItem[], path: string): SiteNavItem[] {

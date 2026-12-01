@@ -1,3 +1,5 @@
+import { createFormat } from 'basalt-ui'
+import { PAGE_FORMAT } from '../../../demo/page-format'
 /** Seeded photo library for scenario expr-n87: the same numbers on every load, four named variants. */
 
 /** The raw archive check ends in a count, in no answer, or has not finished. */
@@ -59,6 +61,8 @@ function seeded(seed: number): () => number {
 const pad = (n: number, width: number) => String(n).padStart(width, '0')
 
 /** Trash entries oldest first, then `listed` sidecars in path order. */
+const format = createFormat(PAGE_FORMAT)
+
 function makeWaiting(trash: number, listed: number): readonly Waiting[] {
   const next = seeded(8701)
   const trashed: Waiting[] = Array.from({ length: trash }, (_, i) => {
@@ -67,7 +71,7 @@ function makeWaiting(trash: number, listed: number): readonly Waiting[] {
       id: `trash-${i}`,
       kind: 'trash' as const,
       name: `2026/09/IMG_${pad(1000 + Math.floor(next() * 800), 4)}.jpg`,
-      detail: `${(18 + next() * 14).toFixed(1)} MB`,
+      detail: `${format.number(18 + next() * 14, { digits: 1 })} MB`,
       days,
     }
   }).sort((a, b) => b.days - a.days)

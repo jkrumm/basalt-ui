@@ -6,7 +6,7 @@ import { defineControls, field, navTarget } from 'basalt-ui/router'
 import { linkOptions } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { BASALT } from 'basalt-ui/tokens'
-import { createFormat, useControl } from 'basalt-ui'
+import { createFormat, useControl, useFormat } from 'basalt-ui'
 import {
   DEPLOYS,
   dayContext,
@@ -42,8 +42,7 @@ const usd = (v: number): string =>
     ...(v >= 10_000 && { notation: 'compact' }),
     signDisplay: 'auto',
   })
-const percent = (v: number): string =>
-  `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)}%`
+const percent = (v: number): string => `${FORMAT.number(v, { digits: 1, signed: true })}%`
 
 /** The window of the price history: a span back from the last close, or two days the brush set. */
 const gallery = defineControls({
@@ -97,7 +96,7 @@ const priceSeries: Series<PriceDay>[] = [
       value: (d) => d.score,
       domain: [0, 100],
       label: 'Cycle score',
-      format: (v) => v.toFixed(0),
+      format: (v) => FORMAT.number(v, { digits: 0 }),
     },
     status: (_, d) => verdictOf(d.score),
   },
@@ -208,7 +207,7 @@ const rhrSeries: Series<TrainingDay>[] = [
     color: pair(4),
     y: (d) => d.rhr,
     weight: 'strong',
-    format: (v) => `${v.toFixed(1)} bpm`,
+    format: (v) => `${FORMAT.number(v, { digits: 1 })} bpm`,
     compare: { label: '7-day mean', y: (d) => d.rhrMean },
     status: (v) =>
       v >= RHR_BASELINE + 4
@@ -267,10 +266,11 @@ function LinkedReadout(): ReactElement {
 
 // #region waterfall
 function IncomeBridge(): ReactElement {
+  const f = useFormat()
   const bridge = useFixture(['charts', 'income'], INCOME_BRIDGE)
   const items = bridge.data
   const q3 = items?.reduce((sum, d) => sum + d.amount, INCOME_Q2)
-  const k = (v: number): string => `$${(v / 1000).toFixed(2)}M`
+  const k = (v: number): string => `$${f.number(v / 1000, { digits: 2, useGrouping: false })}M`
   return (
     <ChartCard
       phase={bridge}
@@ -310,6 +310,7 @@ function IncomeBridge(): ReactElement {
 
 // #region heatmap
 function DeployFailures(): ReactElement {
+  const f = useFormat()
   const grid = useFixture(['charts', 'deploys'], DEPLOYS)
   const cells = grid.data
   return (
@@ -326,11 +327,11 @@ function DeployFailures(): ReactElement {
             x={{ value: (d) => d.hour, order: HOURS, ticks: ['00', '06', '12', '18'] }}
             value={(d) => d.rate}
             color={{ light: 'var(--basalt-bad)', dark: 'var(--basalt-bad)' }}
-            format={(v) => `${v.toFixed(1)}%`}
-            legend={{ label: 'Failure rate', format: (v) => `${v.toFixed(0)}%` }}
+            format={(v) => f.percent(v / 100, { digits: 1 })}
+            legend={{ label: 'Failure rate', format: (v) => f.percent(v / 100, { digits: 0 }) }}
             tooltip={{
               valueLabel: 'Failure rate',
-              rows: (d) => [{ label: 'Deploys', value: String(d.deploys) }, ...dayContext(d)],
+              rows: (d) => [{ label: 'Deploys', value: String(d.deploys) }, ...dayContext(f, d)],
             }}
             height={box.height === 'fill' ? 'fill' : box.height}
           />
@@ -351,12 +352,12 @@ const weightSeries: Series<WeighIn>[] = [
     y: (d) => d.weight,
     weight: 'strong',
     gaps: 'connect',
-    format: (v) => `${v.toFixed(1)} kg`,
+    format: (v) => `${FORMAT.number(v, { digits: 1 })} kg`,
     compare: { label: '7-day mean', y: (d) => d.mean },
     status: (v) =>
       v <= WEIGHT_TARGET + 0.5
         ? { tone: 'good', label: 'At target' }
-        : { tone: 'neutral', label: `${(v - WEIGHT_TARGET).toFixed(1)} kg to go` },
+        : { tone: 'neutral', label: `${FORMAT.number(v - WEIGHT_TARGET, { digits: 1 })} kg to go` },
     extremes: true,
   },
   {
@@ -375,6 +376,7 @@ const weightSeries: Series<WeighIn>[] = [
 ]
 
 function WeightToTarget(): ReactElement {
+  const f = useFormat()
   const log = useFixture(['charts', 'weight'], WEIGH_INS)
   const rows = log.data
   const last = rows?.findLast((d) => d.weight !== null)?.weight
@@ -388,9 +390,9 @@ function WeightToTarget(): ReactElement {
         last == null || first == null
           ? undefined
           : {
-              value: `${last.toFixed(1)} kg`,
+              value: `${f.number(last, { digits: 1 })} kg`,
               delta: {
-                value: `${(last - first).toFixed(1)} kg`,
+                value: `${f.number(last - first, { digits: 1 })} kg`,
                 polarity: 'up-bad',
                 label: 'since the start',
               },

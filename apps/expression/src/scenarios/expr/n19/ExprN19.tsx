@@ -53,8 +53,10 @@ export function ExprN19Scenario({ shotState, fixture }: ScenarioProps): ReactEle
           ? 'disconnected, below the limit'
           : `${dbm(h.signal)} dBm${h.signal < WEAK_BELOW ? ', below the limit' : ''}`
       }, ${
-        h.wifiRtt === null ? 'no round trip' : `${h.wifiRtt.toFixed(1)} ms`
-      } against ${h.wiredRtt.toFixed(1)} ms wired`,
+        h.wifiRtt === null
+          ? 'no round trip'
+          : `${f.number(h.wifiRtt, { digits: 1, useGrouping: false })} ms`
+      } against ${f.number(h.wiredRtt, { digits: 1, useGrouping: false })} ms wired`,
   })
 
   const empty =
@@ -77,7 +79,7 @@ export function ExprN19Scenario({ shotState, fixture }: ScenarioProps): ReactEle
     label: m === null ? 'disconnected' : 'to the limit',
   })
   const rttDelta = (d: number | null): Delta => ({
-    value: d === null ? '—' : `${d >= 0 ? '+' : MINUS}${Math.abs(d).toFixed(1)} ms`,
+    value: d === null ? '—' : `${f.number(d, { digits: 1, signed: true, useGrouping: false })} ms`,
     polarity: 'neutral',
     label: 'vs wired',
   })
@@ -184,7 +186,10 @@ export function ExprN19Scenario({ shotState, fixture }: ScenarioProps): ReactEle
         { label: 'Wi-Fi peak', value: ready ? `${Math.round(peakRtt)} ms` : '—' },
         {
           label: 'Wired median',
-          value: sum === null ? '—' : `${sum.wiredMedianRtt.toFixed(1)} ms`,
+          value:
+            sum === null
+              ? '—'
+              : `${f.number(sum.wiredMedianRtt, { digits: 1, useGrouping: false })} ms`,
         },
       ]}
       figure={{
@@ -221,7 +226,7 @@ export function ExprN19Scenario({ shotState, fixture }: ScenarioProps): ReactEle
               label: 'Wi-Fi',
               color: RADIO_SERIES.signal,
               y: (h) => h.wifiRtt,
-              format: (v) => `${v.toFixed(1)} ms`,
+              format: (v) => `${f.number(v, { digits: 1, useGrouping: false })} ms`,
             },
             {
               mark: 'line',
@@ -230,7 +235,7 @@ export function ExprN19Scenario({ shotState, fixture }: ScenarioProps): ReactEle
               color: RADIO_SERIES.other,
               weight: 'quiet',
               y: (h) => h.wiredRtt,
-              format: (v) => `${v.toFixed(1)} ms`,
+              format: (v) => `${f.number(v, { digits: 1, useGrouping: false })} ms`,
             },
           ]}
         />

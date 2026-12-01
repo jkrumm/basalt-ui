@@ -1,18 +1,20 @@
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
 // #region recipe:seam-track
+import { type Format, useFormat } from 'basalt-ui'
 import { chartLabels, useChartFocus } from 'basalt-ui/charts'
 export type Span = { name: string; startMs: number; durationMs: number }
-const seconds = (ms: number): string => `${(ms / 1000).toFixed(ms % 1000 === 0 ? 0 : 1)} s`
-const read = (s: Span): string => `${s.name}: ${seconds(s.durationMs)}`
+const seconds = (f: Format, ms: number) => `${f.number(ms / 1000, { maximumFractionDigits: 1 })} s`
+const read = (f: Format, s: Span): string => `${s.name}: ${seconds(f, s.durationMs)}`
 const INK = 'data-[spot=inside]:text-on-brand'
 const SHARE = 0.7 // three of four grid columns, less the gap
 export function SeamTrack({ spans }: { spans: readonly Span[] }) {
+  const f = useFormat()
   const domain = [0, Math.max(...spans.map((s) => s.startMs + s.durationMs))] as const
-  const axis = chartLabels.axis({ domain, format: seconds, share: SHARE })
-  const focus = useChartFocus(spans, { announce: read })
+  const axis = chartLabels.axis({ domain, format: (ms) => seconds(f, ms), share: SHARE })
+  const focus = useChartFocus(spans, { announce: (s) => read(f, s) })
   return (
     <div className="@container flex flex-col gap-2">
-      <p className="text-sm">{focus.readout(`${spans.length} spans`, read)}</p>
+      <p className="text-sm">{focus.readout(`${spans.length} spans`, (s) => read(f, s))}</p>
       <div className="grid grid-cols-4 gap-x-2">
         <div className="relative col-span-3 col-start-2 h-4">
           {axis.ticks.map((t) => (
@@ -25,7 +27,7 @@ export function SeamTrack({ spans }: { spans: readonly Span[] }) {
       <div {...focus.target} aria-label="Spans on a time axis" className="flex flex-col gap-1">
         {spans.map((s, i) => {
           const [x0, x1] = [axis.at(s.startMs), axis.at(s.startMs + s.durationMs)]
-          const label = { key: s.name, text: seconds(s.durationMs), from: x0, to: x1 }
+          const label = { key: s.name, text: seconds(f, s.durationMs), from: x0, to: x1 }
           const row = chartLabels.row([label], { share: SHARE, grid: axis.ticks })
           const bar = { '--l': `${x0 * 100}%`, '--w': `${(x1 - x0) * 100}%` } as React.CSSProperties
           return (

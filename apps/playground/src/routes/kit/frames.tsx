@@ -12,6 +12,7 @@ import { Meter } from 'basalt-ui/ui/meter'
 import { Bell, Download, Gauge, Image, PanelRight, Plus, SlidersHorizontal } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { DEMO_SERIES, SERVED_SERIES } from '../../demo/series'
+import { useFormat } from 'basalt-ui'
 
 /**
  * The frame anatomy, rebuilt from public exports: three reference frames and one built by hand from
@@ -381,6 +382,7 @@ const FLOOR = DEMO_SERIES.sessions
 const BID = SERVED_SERIES.atlasFast
 
 function FloorPrice({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }): ReactElement {
+  const f = useFormat()
   const [showBid] = useControl(store.field.bid)
   const [alertLine] = useControl(store.field.alertLine)
   const series = [
@@ -447,7 +449,7 @@ function FloorPrice({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' 
           label="Floor price and top bid, 90 days"
           data={TICKS}
           x={{ value: (d) => d.t }}
-          y={{ domain: [1.9, 2.8], format: (v) => v.toFixed(2) }}
+          y={{ domain: [1.9, 2.8], format: (v) => f.number(v, { digits: 2 }) }}
           series={series}
           refLines={
             alertLine ? [{ value: 2.3, color: DEMO_SERIES.churn, dashed: true, label: '2.30' }] : []

@@ -12,6 +12,7 @@ import { NIGHT_SERIES } from '../../../demo/series'
 import type { ScenarioProps } from '../../shot-state'
 import { bestNight, nightsFor } from './fixture'
 import type { Night } from './fixture'
+import { useFormat } from 'basalt-ui'
 
 type Kind = 'best' | 'go' | 'marginal' | 'out'
 
@@ -95,6 +96,7 @@ function NightList({
 }
 
 export function ExprN07Scenario({ shotState, fixture }: ScenarioProps): ReactElement {
+  const f = useFormat()
   const nights = shotState === 'empty' ? [] : nightsFor(fixture)
   const best = bestNight(nights)
   const kindOf = (n: Night): Kind => (n.id === best?.id ? 'best' : n.verdict)
@@ -116,7 +118,7 @@ export function ExprN07Scenario({ shotState, fixture }: ScenarioProps): ReactEle
   const restDelta =
     best !== null && other !== null
       ? {
-          value: `${gap < 0 ? '−' : '+'}${Math.abs(gap).toFixed(1)} h`,
+          value: `${f.number(gap, { digits: 1, signed: true })} h`,
           polarity: 'neutral' as const,
           label: `vs ${other.short}`,
         }
