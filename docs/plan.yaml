@@ -416,6 +416,24 @@ rows:
     after: [rc-query-lint, rc-locale, rc-escapes]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/reach/reach-i18n-guards.json' }
+  - key: rc-playground
+    title: 'The playground keeps its best pages: one per capability, the tree in the nav, a clear language entry'
+    repo: basalt-ui
+    kind: chore
+    seat: { tier: opus, effort: high, why: 'deciding which pages the owner judges v3 by' }
+    lane: browser
+    checkpoint: spec
+    after: [reach-fix-frames]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-playground.json' }
+  - key: rc-playground-languages
+    title: 'The playground in five languages: its own words from a catalogue, the language guards on'
+    repo: basalt-ui
+    kind: feature
+    lane: browser
+    after: [rc-playground]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-playground-languages.json' }
   - key: rc-final-review
     title: 'The last look before 3.0.0: every page shot and reviewed, both owner reviews walked point by point'
     repo: basalt-ui
@@ -447,6 +465,7 @@ rows:
         reach-i18n-guards,
         reach-fix-frame-checks,
         reach-fix-guidance,
+        rc-playground-languages,
       ]
     facts: { 'brief': 'docs/v3/issues/rc/rc-final-review.json' }
   - key: rc-trial-kit
