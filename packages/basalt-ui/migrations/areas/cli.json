@@ -72,7 +72,7 @@
       "from": "peer:basalt-ui",
       "to": "basalt-ui and the framework you build on",
       "profiles": ["tokens", "site", "bridge", "parts", "app"],
-      "note": "17 optional peers are now dependencies at the same ranges: @base-ui/react, @tanstack/charts, d3-scale, @tanstack/react-table, @tanstack/react-virtual, @tanstack/react-hotkeys, @atlaskit/pragmatic-drag-and-drop, react-day-picker, react-resizable-panels, shiki, @shikijs/langs, @shikijs/themes, pele, react-markdown, rehype-sanitize, remark-gfm and remend. Nothing breaks if you keep them. Remove the lines your own source does not import (basalt-ui doctor names them); keep one you import, such as @tanstack/charts for a custom mark or @base-ui/react for an ejected primitive, at basalt-ui's range"
+      "note": "18 optional peers are now dependencies at the same ranges: @base-ui/react, @tanstack/charts, d3-scale, @tanstack/react-table, @tanstack/react-virtual, @tanstack/react-hotkeys, @atlaskit/pragmatic-drag-and-drop, @headless-tree/core, react-day-picker, react-resizable-panels, shiki, @shikijs/langs, @shikijs/themes, pele, react-markdown, rehype-sanitize, remark-gfm and remend. Nothing breaks if you keep them. Remove the lines your own source does not import (basalt-ui doctor names them); keep one you import, such as @tanstack/charts for a custom mark or @base-ui/react for an ejected primitive, at basalt-ui's range"
     },
     {
       "id": "peer-vite-8",
