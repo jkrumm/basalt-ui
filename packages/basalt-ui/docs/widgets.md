@@ -1,6 +1,6 @@
 # widgets
 
-A widget is a card's own state on a page store. It binds to a scalar handle (a global or a page field), inherits its value, and writes only its own `w.<widget>.<field>` URL key, so a card can override a global without ever changing it.
+A widget is a card's own state on a page store. It binds to a URL handle (a global or a page field), inherits its value, and writes only its own `w.<widget>.<field>` URL key, so a card can override a global without ever changing it.
 
 ```ts
 import { defineControls, field } from 'basalt-ui/router'
@@ -28,7 +28,7 @@ const { keys, widgets, clearAll } = overview.useOverrides()
 
 ## A card that owns its choice
 
-A widget field may be a scalar `field.*` spec instead of a handle: the card's own choice, with its own fallback and nothing inherited. It declares on the page's one store, so no page field and no second store stand in for it. The key stays `w.<widget>.<field>`.
+A widget field may be a URL `field.*` spec instead of a handle: the card's own choice, with its own fallback and nothing inherited. It declares on the page's one store, so no page field and no second store stand in for it. The key stays `w.<widget>.<field>`.
 
 ```ts
 const flow = defineControls({
@@ -65,7 +65,7 @@ Nothing stands behind an owned field, so `useSource()` reports `own` with no `in
 - Precedence is `override > inherited > fallback`, per key. An invalid layer drops to the next, never throws.
 - An override equal to the inherited value still pins: key presence is intent. The exits are `clear()` and `useOverrides().clearAll()`.
 - A deep link with an override and a global both set shows the override and rewrites nothing.
-- `useSource()` returns `'override'` or `'inherited'`, and `inherited` is the value the widget shows with no override. A widget handle's `isDefault` means "no override".
+- On a bound field `useSource()` returns `'override'` or `'inherited'`, and `inherited` is the value the widget shows with no override; an owned field returns `'own'`. A widget handle's `isDefault` means "no override".
 - A widget field binds or owns an `enum`, `multi`, `string`, `number`, `boolean` or `range`; a `number` keeps its `min`, `max` and `step`. A widget has as many fields as its card draws. The cap is on the slot: a card head's `controls` takes one or two (a third is a type error), a `DataPanel` `toolbar` any number.
 - `useReset({ only })` takes widget handles beside field handles, or the `filterSlot` that holds them, and unsets them in one navigate: the Clear filters of a card's `empty.filtered`.
 - `w.` is a reserved param prefix, and widget ids are plain identifiers. The key `w.<widget>.<field>` lives in each page's own URL, so two page stores on sibling routes may each declare `trend`. Two stores mounted at once (a layout store and its child page's) may not: the dev build throws from the store's mount, naming both, on the routes that use it and nowhere else.

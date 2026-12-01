@@ -25,7 +25,7 @@ complete. A global's params are exclusive (a second store naming one throws at d
 page store refuses a write from a route that does not run it, and a global mounted below the
 root throws in development. `retain: [keys]` on a page store keeps those params across the
 subtree of the layout route that mounts it; `widgets: { card: { field: handle } }` binds a card to a
-scalar handle (a global or page field): it inherits the value and writes only its own
+URL handle (a global or page field): it inherits the value and writes only its own
 `w.<card>.<field>` key (`store.widget`, `store.useOverrides()`; see `docs/widgets.md`).
 The store reads whole: `useValues()` gives every URL field's value in one call, as its `useValue()` returns it
 (a range as its `RangeValue`, so `toWindow(values.opened)` compiles), instead of one `useValue()` per field; `useActiveCount()` counts the fields that differ from their fallback (the `n` of
@@ -47,7 +47,7 @@ defineControls<const Id extends string, const Scp extends Scope, const F extends
   fields: F  // The fields; each key is the field's URL param (a range's preset param)
   resets?: readonly string[]  // Params unset in the same navigate as any URL write of this store: `['page']` on a list, so a narrowed filter lands on the first page and Back restores both together
   retain?: readonly string[]  // Page stores only: URL params kept across navigations inside the subtree of the layout route that mounts the store, and dropped on leaving it
-  widgets?: W  // Page stores only: cards bound to a scalar handle, or owning a scalar `field.*` spec
+  widgets?: W  // Page stores only: cards bound to a URL handle, or owning a URL `field.*` spec
 ```
 
 `Controls` import from `basalt-ui/router`: `import type { Controls } from 'basalt-ui/router'`.
