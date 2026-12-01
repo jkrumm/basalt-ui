@@ -122,7 +122,7 @@ export function RadioGroup<Value = string>({
 export function Radio<Value = string>({ className, ...props }: RadioProps<Value>): ReactElement {
   return (
     <BaseRadio.Root {...props} data-slot="radio" className={cn(radioVariants(), className)}>
-      <BaseRadio.Indicator className="size-1.5 rounded-full bg-primary-foreground" />
+      <BaseRadio.Indicator className="size-1.5 rounded-full bg-field" />
     </BaseRadio.Root>
   )
 }
