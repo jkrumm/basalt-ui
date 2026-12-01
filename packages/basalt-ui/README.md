@@ -547,7 +547,8 @@ load `basalt-ui/lint`; `basalt-ui init` and `sync` place the one your profile ta
 { "extends": ["./node_modules/basalt-ui/configs/oxlint-app.json"] }
 ```
 
-An `extends` line carries rules, never `settings`: `basalt-ui sync` writes the preset's into this file.
+An `extends` line carries rules, never `settings`. In an install `init` made, `basalt-ui sync` writes the
+preset's into this file; a hand-wired config copies the preset's `settings` itself.
 
 `tsconfig.json` `extends` resolves the SAME way, through package exports (`bundler`
 `moduleResolution`, CI-verified by `scripts/pack-test.sh`) — three raw presets, `base` (the shared

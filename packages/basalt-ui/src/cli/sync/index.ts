@@ -34,6 +34,8 @@ export type SyncOptions = {
   presetFiles?: PresetFiles
   /** The session note when this run changed an agent-read file; `init` turns it off and prints its own. */
   note?: boolean
+  /** The preset's rule settings in the app's oxlint configs; `init` turns it off and writes them itself. */
+  lintSettings?: boolean
   /** `basalt-ui remove`: run the ledger backwards (agent files, block, hook entries, shim). */
   remove?: boolean
 }
@@ -103,7 +105,8 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
   const install = renderInstallUnits({ root, pkgRoot, manifest, sibling, version })
   let plan
   try {
-    const lintSettings = lintSettingsUnits(root, manifest)
+    const lintSettings =
+      opts.lintSettings === false ? { units: [], problems: [] } : lintSettingsUnits(root, manifest)
     install.problems.push(...lintSettings.problems)
     const units = [
       ...renderManaged(pkgRoot, manifest, sibling),
