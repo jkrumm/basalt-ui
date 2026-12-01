@@ -359,7 +359,8 @@ describe('init: presets by profile', () => {
 
   it('extends a commented .oxlintrc.json by printing the line, never rewriting it', async () => {
     const dir = repo({ '.oxlintrc.json': '{\n  // mine\n  "rules": {}\n}\n' })
-    const { log } = await runInit(['--profile', 'bridge', '--root', 'src'], dir)
+    const { code, log } = await runInit(['--profile', 'bridge', '--root', 'src'], dir)
+    expect(code).toBe(0)
     expect(read(dir, '.oxlintrc.json')).toBe('{\n  // mine\n  "rules": {}\n}\n')
     expect(log).toContain('"./.oxlintrc.basalt.json" to "extends"')
     expect(log).toContain('copy `settings.shadcn` and `settings.jsx-a11y`')
