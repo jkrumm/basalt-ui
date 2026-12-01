@@ -3,6 +3,9 @@
  */
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { RailControlProvider } from '../shell/parts/grid'
+import type { RailControl } from '../shell/parts/grid'
+import { Header } from '../shell/parts/header'
 import { rowName } from '../shell/parts/rail-text'
 import { badgedLabel } from '../shell/parts/mobile/section-nav/parts'
 import { CountBadge } from '../ui/badge'
@@ -16,6 +19,39 @@ describe('counts under locale de', () => {
     const de = createFormat({ locale: 'de' })
     expect(rowName('Inbox', 1200, de)).toBe('Inbox, 1.200')
     expect(badgedLabel('Inbox', { count: 1200 }, de)).toBe('Inbox, 1.200')
+  })
+
+  test('a header action names and shows its grouped badge', () => {
+    const rail: RailControl = {
+      state: 'auto',
+      collapsed: false,
+      setCollapsed: () => {},
+      toggle: () => {},
+    }
+    render(
+      <BasaltProvider locale="de">
+        <RailControlProvider value={rail}>
+          <Header
+            brand={{ name: 'Argo' }}
+            breadcrumb={null}
+            globalControls={undefined}
+            globalActions={[
+              {
+                kind: 'popover',
+                id: 'inbox',
+                label: 'Inbox',
+                icon: () => <svg />,
+                badge: 1200,
+                content: () => null,
+              },
+            ]}
+            asideTrigger={null}
+            sizeClass="expanded"
+          />
+        </RailControlProvider>
+      </BasaltProvider>,
+    )
+    expect(screen.getByRole('button', { name: 'Inbox (1.200)' }).textContent).toBe('1.200')
   })
 
   test('CountBadge groups its digits and its cap', () => {
