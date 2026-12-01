@@ -3,7 +3,7 @@ import type { CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
 import { HostTitleContext } from '../core/could-not-load'
 import { FrameArmContext } from '../core/frame-arm'
 import { PhaseBoundary } from '../core/phase-boundary'
-import { resolvePhase } from '../core/phase'
+import { resolveFrame } from '../core/phase'
 import { cn } from '../core/cn'
 import { Facts, FrameHeadBand, HeadTool } from '../core/frame-head'
 import { FrameFooterRow, FrameLegend, FrameStripRow, FrameTabsRow } from '../core/frame-regions'
@@ -17,11 +17,16 @@ import { FrameDepthContext, MAX_DEPTH, MAX_INLINE_CONTROLS, warnOnce } from './s
 /** The legend row of a card, under its head; `BarList` draws it too. */
 export { FrameLegend as Legend }
 
+/** The readout line of a pane head: the one box a hover may change, held at its width while empty. */
+const PANE_READOUT =
+  'ml-auto flex h-4 min-w-0 flex-1 items-center justify-end text-xs leading-4 tabular-nums text-muted-foreground'
+
 /**
- * The chart pane beside a panel's body: a small head (title, facts, one button), the chart box and
- * its legend. It shares the panel's phase, so a loading panel draws a loading pane. From the wide
- * class it fills the body's height right of it, behind a hairline; narrower it sits under the body,
- * 240 px tall.
+ * The chart pane beside a panel's body: a small head (title, facts and the readout, one button), the
+ * chart box and its legend. It shares the panel's phase, so a loading panel draws a loading pane, and
+ * a failed one names the pane ("Could not load budget index."); in the panel's empty phase the pane
+ * holds its box and says nothing, since the panel says the cause once. From the wide class it fills
+ * the body's height right of it, behind a hairline; narrower it sits under the body, 240 px tall.
  */
 function Pane({
   pane,
@@ -32,6 +37,9 @@ function Pane({
   state: FrameState
   phase: RegionPhase
 }): ReactElement {
+  const resolved = resolveFrame(state)
+  const shows = resolved.body
+  const factsLine = pane.subtitle !== undefined || pane.readout !== undefined
   return (
     <section
       data-slot="data-panel-pane"
@@ -41,24 +49,53 @@ function Pane({
       <div className="flex min-h-7 min-w-0 items-center gap-2">
         <div className="min-w-0 flex-1">
           <p className="m-0 truncate text-sm font-medium text-foreground">{pane.title}</p>
-          {pane.subtitle !== undefined && (
-            <p className="m-0 flex min-w-0 text-xs text-muted-foreground">
-              <Facts facts={pane.subtitle} />
-            </p>
+          {factsLine && (
+            <div className="flex h-4 min-w-0 items-center gap-2 text-xs text-muted-foreground">
+              {pane.subtitle !== undefined && (
+                <p className="m-0 flex min-w-0 shrink">
+                  <Facts facts={pane.subtitle} />
+                </p>
+              )}
+              {pane.readout !== undefined && (
+                <p
+                  data-slot="chart-readout"
+                  aria-hidden={shows ? undefined : 'true'}
+                  className={cn('m-0', PANE_READOUT)}
+                >
+                  <span
+                    data-monospace={pane.readoutMono === true ? '' : undefined}
+                    className={cn('min-w-0 truncate', pane.readoutMono === true && 'font-mono')}
+                  >
+                    {shows ? pane.readout : null}
+                  </span>
+                </p>
+              )}
+            </div>
           )}
         </div>
         {pane.action !== undefined && <HeadTool action={pane.action} />}
       </div>
-      <CardPhase
-        phase={state.phase}
-        empty={state.empty}
-        height="fill"
-        className="@max-wide:h-60 @max-wide:flex-none"
-      >
-        {(box) => (
-          <div className="h-full min-h-0 [&>[data-basalt-chart]]:h-full">{pane.chart(box)}</div>
-        )}
-      </CardPhase>
+      {resolved.tag === 'empty' ? (
+        // The panel says the cause; a second arm here would say it twice.
+        <div
+          data-slot="card-phase"
+          data-phase="empty"
+          className="relative min-h-24 min-w-0 flex-1 @max-wide:h-60 @max-wide:flex-none"
+        />
+      ) : (
+        <HostTitleContext.Provider value={pane.title}>
+          <CardPhase
+            phase={state.phase}
+            empty={state.empty}
+            height="fill"
+            className="@max-wide:h-60 @max-wide:flex-none"
+          >
+            {(box) => (
+              <div className="h-full min-h-0 [&>[data-basalt-chart]]:h-full">{pane.chart(box)}</div>
+            )}
+          </CardPhase>
+        </HostTitleContext.Provider>
+      )}
       {pane.legend !== undefined && pane.legend.length > 0 && (
         <FrameLegend entries={pane.legend} phase={phase} inline />
       )}
@@ -327,7 +364,7 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
  *   title="Open pull requests"
  *   subtitle="by age"
  *   phase={query}
- *   empty={rows.length ? null : { cause: 'Nothing open' }}
+ *   empty={{ cause: 'Nothing open' }}
  *   bodySize={{ rows: 6 }}
  *   body={(box) => <PullTable rows={rows} height={box.height} />}
  * />
@@ -361,7 +398,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
     setClaims((n) => n + 1)
     return () => setClaims((n) => n - 1)
   })
-  const resolved = resolvePhase({ phase: props.phase, empty })
+  const resolved = resolveFrame({ phase: props.phase, empty })
   // Before a list is ever measured, a phone's loading frame (a panel under `@regular`) gives each data
   // row the tallest card, so it never ends shorter than the loaded list, and every phase holds that height
   // until a table has been measured (the phases of one panel stay one height). A CSS floor on the frame,
