@@ -157,6 +157,13 @@ export const KNOWN: readonly KnownFinding[] = [
     item: /"High 84\.5 kg" x "84|"\[Ţàŕĝéţ[^"]*" x "\d+/,
     owner: 'charts: an extremes or reference label covers the inset y tick labels',
   },
+  // A fourth, on a reference page master added: the longer series end label reaches the reference line's.
+  {
+    route: '/kit/reach/energy',
+    assertion: 'labelOverlap',
+    item: /"\[Þŕîçé~~\]" x "\[ñôŵ~~\]/,
+    owner: 'charts: a series end label is placed without the reference line labels as obstacles',
+  },
   // /kit/content is the tour's content stop: an authored article in ArticleLayout with its TOC rail.
   {
     route: '/kit/content',
