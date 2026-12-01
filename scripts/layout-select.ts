@@ -75,6 +75,43 @@ const PAGE_SWEEPS: readonly { prefix: string; tests: readonly string[] }[] = [
   { prefix: `${PLAYGROUND}/demo/nav-model.tsx`, tests: ['cursor-sweep', 'spacing-guard'] },
 ]
 
+/**
+ * The kit pages that render a `DataTable` (their fixture, or the playground route it bundles, imports the table). A change under
+ * `src/table/` reaches them by no name: `kit-projects` carries neither `table` nor the module's name, so the folder rule misses it.
+ * A new kit page that renders a table joins this list.
+ */
+export const TABLE_PAGES: readonly string[] = [
+  'kit-c14-columns',
+  'kit-c14-row',
+  'kit-expr12-focus',
+  'kit-expr12-panel',
+  'kit-expr13-gap',
+  'kit-expr13-half-table',
+  'kit-expr13-hold',
+  'kit-expr13-panel',
+  'kit-expr13-phone',
+  'kit-expr14-chart-focus',
+  'kit-expr14-focus-phone',
+  'kit-expr14-panel',
+  'kit-expr14-phone',
+  'kit-expr15-stretch',
+  'kit-expr16-table',
+  'kit-expr16f-keys',
+  'kit-expr16f-run',
+  'kit-expr17-ids',
+  'kit-expr17-panel',
+  'kit-expr18-columns',
+  'kit-expr18-empty',
+  'kit-expr18-stretch',
+  'kit-expr19-columns',
+  'kit-expr19-reading',
+  'kit-expr19-stretch',
+  'kit-marks',
+  'kit-parts-inline',
+  'kit-plan-table',
+  'kit-projects',
+]
+
 /** Config whose change reaches every page: a dependency bump, the compiler, the test config. */
 const CONFIG: ReadonlySet<string> = new Set([
   'package.json',
@@ -198,6 +235,9 @@ export function selectLayout({ changed, tests, fixtureSources }: SelectInput): S
       for (const t of tests)
         if (sweep.tests.includes(testName(t))) pick(t, `${file} is a page it sweeps`)
     }
+    if (file.startsWith(`${SRC}/table/`) && !isUnitTest(file))
+      for (const t of tests)
+        if (TABLE_PAGES.includes(testName(t))) pick(t, `${file} reaches a table page`)
     if (!file.startsWith(`${SRC}/`)) continue
     if (isUnitTest(file)) continue
     const rest = file.slice(SRC.length + 1).split('/')
