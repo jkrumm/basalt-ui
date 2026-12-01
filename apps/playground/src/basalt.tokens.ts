@@ -19,7 +19,7 @@ export default {
       revenue: { light: '#c07e3c', dark: '#f9a13d' },
       churn: { light: '#af293e', dark: '#e46360' },
     },
-    /** A calendar week (route /kit/interval-track): meetings take the hue, focus and personal time ink steps, a declined event a hollow grey. */
+    /** A calendar week (the IntervalTrack card on /charts): meetings take the hue, focus and personal time ink steps, a declined event a hollow grey. */
     calendar: {
       meeting: { light: '#2871c7', dark: '#5190f7' },
       focus: { light: '#4a4a4a', dark: '#c4c4c4' },
@@ -33,7 +33,7 @@ export default {
       need: { light: '#4a4a4a', dark: '#c4c4c4' },
       limit: { light: '#6b6b6b', dark: '#a8a8a8' },
     },
-    /** Model router (the `/kit/bar-list-series` page; the expression app's n41 keeps its own copy): one ink step per model in the chart and the list; the accent is not a model color. */
+    /** Model router (the `/charts` page's bars-by-series card; the expression app's n41 keeps its own copy): one ink step per model in the chart and the list; the accent is not a model color. */
     served: {
       atlasLarge: { light: '#262626', dark: '#ececec' },
       atlasFast: { light: '#5c5c5c', dark: '#c4c4c4' },
@@ -41,7 +41,7 @@ export default {
       lumenEmbed: { light: '#adadad', dark: '#737373' },
       lumenLite: { light: '#d6d6d6', dark: '#4a4a4a' },
     },
-    /** The chart-series recipes (`/recipes/chart-series`): the measure in the hue, its comparison and a forecast in ink steps, the breach in the status red. */
+    /** The chart-series recipes (`src/recipes/`): the measure in the hue, its comparison and a forecast in ink steps, the breach in the status red. */
     reach: {
       measure: { light: '#2871c7', dark: '#5190f7' },
       compare: { light: '#7a7a7a', dark: '#9c9c9c' },
