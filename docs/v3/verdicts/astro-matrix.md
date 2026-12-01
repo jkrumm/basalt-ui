@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 139.8 kB | 155.4 kB | 155.3 kB | 155.3 kB |
 | table | 4 | 0 | 363.9 kB | 381.3 kB | 381.2 kB | 381.2 kB |
 | content | 9 | 0 | 274.7 kB | 281.4 kB | 281.3 kB | 281.3 kB |
-| page | 19 | 0 | 215.8 kB | 308.3 kB | 308.2 kB | 403.3 kB |
+| page | 19 | 0 | 215.8 kB | 308.3 kB | 308.3 kB | 403.3 kB |
 | forms | 18 | 0 | 187.3 kB | 255.1 kB | 255.1 kB | 255.1 kB |
 | charts | 8 | 0 | 223.5 kB | 243.1 kB | 243.1 kB | 243.1 kB |
 
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
 - family table: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
 - family content: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
-- family page: Issue 3745: the page family carries the leave guard per panel and the search key hint; re-measured after the rebase
+- family page: Issue 3889: the destructive prop and the Badge names add 3 B to the page family
 - family forms: Issue 3745: every Sheet and Dialog owns a dirty-form leave guard with its AlertDialog confirm, and FormField hands its control a typed binding
 - family charts: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
 
