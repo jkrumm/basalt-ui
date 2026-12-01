@@ -214,9 +214,15 @@ describe('ChartCard', () => {
   })
 
   test('href is one stretched link named by the title, under the plot', () => {
-    render(<ChartCard title="Grid price" href="/energy/price" chart={() => <svg />} />)
+    render(
+      <ChartCard
+        title="Grid price"
+        href="https://example.com/energy/price"
+        chart={() => <svg />}
+      />,
+    )
     const link = q('[data-slot="chart-target"]')
-    expect(link?.getAttribute('href')).toBe('/energy/price')
+    expect(link?.getAttribute('href')).toBe('https://example.com/energy/price')
     expect(link?.getAttribute('aria-label')).toBe('Grid price')
     expect(q('[data-slot="chart-box"]')?.className).toContain('z-2')
   })
