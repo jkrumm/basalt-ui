@@ -12,6 +12,8 @@
   Commit what it writes, then land. Nothing measured is committed, so a rebase never needs a matrix run: the Astro
   record holds budgets, and a size inside its budget changes no file (`docs/validation.md` § Astro matrix). On a
   conflict in a generated file, take either side and run `make regen`; `make merge-guard` refuses a stale one.
+  Never give `MIGRATING.md` `merge=union`, in `.gitattributes` or in the clone's `info/attributes`: it keeps both digest
+  lines, which `make gen-check` refuses.
   apps/marketing's manifest merges key by key (`scripts/merge-json.ts`, a git merge driver `bun install` registers),
   so two branches that edit neighbouring skill files do not conflict in its digests.
 - `make check` builds first; `bun run pre` is the inner loop (its unit step runs in a slot). A fresh worktree needs `bun install` and a package build.
