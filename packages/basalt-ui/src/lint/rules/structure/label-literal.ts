@@ -33,6 +33,7 @@ import { child, children, isNode, nameOf, stringOf, templateQuasis, unwrapped } 
 export const RESTRICTED_PROPS: readonly string[] = [
   'actionLabel',
   'alt',
+  'answer',
   'aria-description',
   'aria-label',
   'aria-placeholder',
@@ -42,37 +43,51 @@ export const RESTRICTED_PROPS: readonly string[] = [
   'backLabel',
   'badge',
   'caption',
+  'cause',
   'closeLabel',
   'confirmText',
   'copiedLabel',
   'copyLabel',
   'description',
+  'detail',
   'empty',
   'emptyText',
   'emptyTitle',
+  'error',
   'errorText',
   'footer',
   'header',
   'headerSub',
   'heading',
+  'help',
   'hint',
+  'info',
   'label',
   'lead',
   'message',
+  'meta',
   'noLabel',
+  'note',
+  'noun',
   'placeholder',
+  'preview',
+  'question',
   'readoutText',
   'removeLabel',
   'rowsLabel',
+  'sentence',
   'srText',
   'sub',
+  'subject',
   'submitLabel',
   'subtitle',
   'summary',
   'text',
   'title',
   'tooltip',
+  'valueDetail',
   'valueLabel',
+  'verdict',
   'xTitle',
   'yesLabel',
 ]
@@ -121,18 +136,28 @@ export const ALLOWED_STRINGS: readonly string[] = [
 
 /**
  * Object keys that hold text. `badge` is a count or a tone object, and `footer` names a column's
- * aggregate (`footer: 'sum'`) or holds facts, whose own labels are read.
+ * aggregate (`footer: 'sum'`) or holds facts, whose own labels are read. `body`, `group`,
+ * `keywords`, `period`, `short` and `total` are text as a key only: as a JSX prop they are not.
  */
 const LABEL_NAMES: ReadonlySet<string> = new Set([
   ...RESTRICTED_PROPS.filter((name) => name !== 'badge' && name !== 'footer'),
+  'body',
   'group',
+  'keywords',
+  'period',
   'short',
+  'total',
 ])
 const LABEL_SUFFIX = /[a-z](?:Label|Title|Placeholder|Message|Description)$/
 /** Values a label-named key takes as a switch, not as text: an event list's `group`. */
 const SWITCHES: Readonly<Record<string, readonly string[]>> = { group: ['day', 'period'] }
+/** Keys that also carry a machine value, which is one lowercase token: `period: '7d'`. */
+const TOKEN_KEYS: ReadonlySet<string> = new Set(['error', 'info', 'period', 'total'])
+const TOKEN = /^[a-z0-9_.:-]+$/
 export const isLabelField = (key: string, value?: string): boolean =>
-  (LABEL_NAMES.has(key) || LABEL_SUFFIX.test(key)) && !SWITCHES[key]?.includes(value ?? '')
+  (LABEL_NAMES.has(key) || LABEL_SUFFIX.test(key)) &&
+  !SWITCHES[key]?.includes(value ?? '') &&
+  !(TOKEN_KEYS.has(key) && value !== undefined && TOKEN.test(value))
 const isTextProp = (name: string): boolean =>
   RESTRICTED_PROPS.includes(name) || LABEL_SUFFIX.test(name)
 
@@ -345,6 +370,10 @@ export const declaration: AstForm = {
     const label = (key: string, node: Node | undefined, depth: number): void => {
       const at = unwrapped(node)
       if (!at) return
+      if (at.type === 'ArrayExpression' && depth <= 6) {
+        for (const element of children(at, 'elements')) label(key, element, depth + 1)
+        return
+      }
       const found = literalText(at)
       if (found) return flag(found, key)
       if (at.type === 'Identifier') {

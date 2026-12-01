@@ -57,7 +57,7 @@
       "to": "basalt/format-home at error at bridge, parts, app and site: a figure, date or list printed outside the format door (Intl formatters, toLocale*String, toFixed or toPrecision in text, a date library's format call)",
       "profiles": ["site", "bridge", "parts", "app"],
       "manual": true,
-      "note": "new lint errors in an app that formats by hand. Print through useFormat(), or createFormat({ locale }) outside React: number, percent and money take digits and signed, list joins names, date, time and relativeTime print instants. A value bound for a URL, a request, a key, an attribute or CSS is not reported. The intl-format check left basalt/primitive-bypass for this id, so a waiver of primitive-bypass on such a line now names basalt/format-home",
+      "note": "new lint errors in an app that formats by hand. Print through useFormat(), or createFormat({ locale }) outside React: number, percent and money take digits and signed, list joins names, date, dateTime, time and relative print instants. A value bound for a URL, a request, a key, an attribute or CSS is not reported. The intl-format check left basalt/primitive-bypass for this id, so a waiver of primitive-bypass on such a line now names basalt/format-home",
       "verify": "basalt-ui lint passes with no basalt/format-home finding"
     },
     {

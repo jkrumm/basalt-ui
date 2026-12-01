@@ -64,6 +64,8 @@ export function pseudoSource(code: string, path: string): string {
           replace(part, raw.slice(0, open) + pseudoText(inner) + raw.slice(raw.length - close))
         }
       }
+    } else if (ts.isArrayLiteralExpression(node)) {
+      for (const element of node.elements) strings(element)
     } else if (ts.isArrowFunction(node) && !ts.isBlock(node.body)) {
       // A lazy label's returned text.
       strings(node.body)

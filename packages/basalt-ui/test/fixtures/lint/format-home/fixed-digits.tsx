@@ -52,6 +52,14 @@ export const sentRows = (rows) => fetch(url, { method: 'POST', body: JSON.string
 export const sentBlock = (api, rows) => api.post(url, rows.map((row) => { return { amount: row.amount.toFixed(2) } }))
 // @valid
 export const sentVars = (mutateAsync, v) => mutateAsync({ amount: v.toFixed(2) })
+// @invalid
+export const sum = (v) => 'Total ' + v.toFixed(1)
+// @invalid
+export const per = (v) => v.toFixed(1) + '/s'
+// @valid
+export const concat = (lat) => { const target = '/near?lat=' + lat.toFixed(5); return target }
+// @valid
+export const concatBase = (base, lat) => { const target = base + '/near/' + lat.toFixed(5) + '.json'; return target }
 // @valid
 export const tile = (z, x) => `/tiles/${z}/${x.toFixed(0)}.png`
 // @valid
