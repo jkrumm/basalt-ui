@@ -148,7 +148,7 @@ describe('lint', () => {
     expect(out.log).toContain('git could not list the changed files')
   })
 
-  it('--changed skips what a full scan skips (.claude, .basalt, node_modules)', async () => {
+  it('--changed skips what a full scan skips (.claude, .basalt, .astro, node_modules)', async () => {
     const dir = repo()
     const manifest = JSON.parse(readFileSync(join(dir, '.basalt/manifest.json'), 'utf8')) as {
       roots: Record<string, string>
@@ -157,13 +157,35 @@ describe('lint', () => {
       join(dir, '.basalt/manifest.json'),
       JSON.stringify({ ...manifest, roots: { '.': 'app' } }),
     )
-    for (const path of ['.claude/hooks/x.mjs', '.basalt/y.mjs', 'node_modules/z/index.js']) {
+    for (const path of [
+      '.claude/hooks/x.mjs',
+      '.basalt/y.mjs',
+      '.astro/types.d.ts',
+      'node_modules/z/index.js',
+    ]) {
       mkdirSync(dirname(join(dir, path)), { recursive: true })
       writeFileSync(join(dir, path), FOO)
     }
     const out = await lint(dir, '--changed')
     expect(out.code).toBe(0)
     expect(out.log).toContain('scanned 0 files')
+  })
+
+  it('a full scan skips what Astro generates into .astro', async () => {
+    const dir = repo()
+    const manifest = JSON.parse(readFileSync(join(dir, '.basalt/manifest.json'), 'utf8')) as {
+      roots: Record<string, string>
+    }
+    writeFileSync(
+      join(dir, '.basalt/manifest.json'),
+      JSON.stringify({ ...manifest, roots: { '.': 'app' } }),
+    )
+    mkdirSync(join(dir, '.astro'), { recursive: true })
+    writeFileSync(join(dir, '.astro/types.d.ts'), FOO)
+    const out = await lint(dir)
+    // The probe plugin at the root reports on itself; nothing is reported under .astro.
+    expect(out.log).not.toContain('.astro')
+    expect(out.log).toContain('probe-plugin.mjs:')
   })
 
   it('a scan of zero files fails and says so', async () => {
