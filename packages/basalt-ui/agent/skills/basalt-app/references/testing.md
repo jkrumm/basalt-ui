@@ -27,6 +27,7 @@
 - An open modal hides the rest of the page (`aria-hidden`). Find anything outside it with `{ hidden: true }`.
 - Geometry is a browser assertion. jsdom and happy-dom lay nothing out: every rect is zero. Overflow, placement, focus-not-obscured and print belong to a real-browser run; a DOM test asserts structure, roles and state.
 - ScrollArea, Slider and virtual lists are not testable in a DOM runner. Test the state they feed and check the rest in the browser.
+- One route module that throws at load (a module-scope `defineControls`, `c.codec` or column list with a bad id) blanks the whole built app, not only its route, so every route's cell fails with an empty page. Read the console of the first failing route, fix that module, and only then read the other failures.
 - Under `bun test`, Testing Library's auto-cleanup does not run. Unmount in `afterEach`.
 
 ## Counting commits

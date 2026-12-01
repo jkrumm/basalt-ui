@@ -35,6 +35,10 @@ type ShotStateOptions = {
 /**
  * Returns the query result with the phase a shot asked for, else the result itself.
  *
+ * The forced empty sets `data` to `[]`. A query that returns an object (`{ rows, total }`) is read as
+ * `result.data.rows`, which an array lacks, so the page crashes in the shot and the shot scores the error
+ * shell: pass the empty shape of that result as `empty` (`shotState(result, { empty: { rows: [], total: 0 } })`).
+ *
  * @useWhen a page feeds a query result to a frame (`phase`, a chart, a table) and `basalt-ui shot` must score its empty, loading and error states
  * @neverWhen the page has no query to force, or a state the frame already derives from fixed props
  * @instead QueryState
