@@ -15,6 +15,10 @@
  */
 @layer theme, base, basalt, components, utilities;
 @layer basalt.table {
+  /* the figure a walked spark keeps beside its mark on a phone card; elsewhere the step takes its place */
+  [data-slot='table-spark-held'] {
+    display: none;
+  }
   [data-slot='table-scroller'] {
     position: relative;
     container: table / inline-size;
@@ -686,14 +690,45 @@
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
-      [data-slot='table-spark-reading'] {
+      [data-slot='table-spark-reading']:is(:not([data-walks]), [data-beside]) {
       width: auto !important;
+    }
+    /* a walked reading floats over the mark like a tooltip: the mark keeps its width and the card its
+       height (Issue 4062). With a figure beside, the figure stays and only the step floats */
+    [data-slot='table-root'][data-below='480'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-slot='table-cell'][data-phone-meta]:has([data-walks]) {
+      overflow: visible;
+      position: relative;
     }
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
-      [data-slot='table-spark-reading'][data-walks]:empty {
-      display: none;
+      :is(
+        [data-slot='table-spark-reading'][data-walks]:not([data-beside]),
+        [data-slot='table-spark-reading'][data-beside] > [data-slot='table-spark-step']
+      ) {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline-end: 0;
+      z-index: 1;
+    }
+    [data-slot='table-root'][data-below='480'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-phone-meta]
+      [data-slot='table-spark-step'] {
+      display: inline-block;
+      padding-inline: calc(var(--basalt-space) * 1.5);
+      border-radius: var(--basalt-radius-ctrl);
+      background: var(--basalt-raised);
+      box-shadow: var(--basalt-shadow-overlay);
+      color: var(--basalt-ink);
+    }
+    [data-slot='table-root'][data-below='480'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-phone-meta]
+      [data-slot='table-spark-held'] {
+      display: contents;
     }
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='480'][data-phone='cards']
@@ -1110,14 +1145,45 @@
     [data-slot='table-root'][data-below='800'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
-      [data-slot='table-spark-reading'] {
+      [data-slot='table-spark-reading']:is(:not([data-walks]), [data-beside]) {
       width: auto !important;
+    }
+    /* a walked reading floats over the mark like a tooltip: the mark keeps its width and the card its
+       height (Issue 4062). With a figure beside, the figure stays and only the step floats */
+    [data-slot='table-root'][data-below='800'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-slot='table-cell'][data-phone-meta]:has([data-walks]) {
+      overflow: visible;
+      position: relative;
     }
     [data-slot='table-root'][data-below='800'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
-      [data-slot='table-spark-reading'][data-walks]:empty {
-      display: none;
+      :is(
+        [data-slot='table-spark-reading'][data-walks]:not([data-beside]),
+        [data-slot='table-spark-reading'][data-beside] > [data-slot='table-spark-step']
+      ) {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline-end: 0;
+      z-index: 1;
+    }
+    [data-slot='table-root'][data-below='800'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-phone-meta]
+      [data-slot='table-spark-step'] {
+      display: inline-block;
+      padding-inline: calc(var(--basalt-space) * 1.5);
+      border-radius: var(--basalt-radius-ctrl);
+      background: var(--basalt-raised);
+      box-shadow: var(--basalt-shadow-overlay);
+      color: var(--basalt-ink);
+    }
+    [data-slot='table-root'][data-below='800'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-phone-meta]
+      [data-slot='table-spark-held'] {
+      display: contents;
     }
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='800'][data-phone='cards']
@@ -1535,14 +1601,45 @@
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
-      [data-slot='table-spark-reading'] {
+      [data-slot='table-spark-reading']:is(:not([data-walks]), [data-beside]) {
       width: auto !important;
+    }
+    /* a walked reading floats over the mark like a tooltip: the mark keeps its width and the card its
+       height (Issue 4062). With a figure beside, the figure stays and only the step floats */
+    [data-slot='table-root'][data-below='700'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-slot='table-cell'][data-phone-meta]:has([data-walks]) {
+      overflow: visible;
+      position: relative;
     }
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
-      [data-slot='table-spark-reading'][data-walks]:empty {
-      display: none;
+      :is(
+        [data-slot='table-spark-reading'][data-walks]:not([data-beside]),
+        [data-slot='table-spark-reading'][data-beside] > [data-slot='table-spark-step']
+      ) {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline-end: 0;
+      z-index: 1;
+    }
+    [data-slot='table-root'][data-below='700'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-phone-meta]
+      [data-slot='table-spark-step'] {
+      display: inline-block;
+      padding-inline: calc(var(--basalt-space) * 1.5);
+      border-radius: var(--basalt-radius-ctrl);
+      background: var(--basalt-raised);
+      box-shadow: var(--basalt-shadow-overlay);
+      color: var(--basalt-ink);
+    }
+    [data-slot='table-root'][data-below='700'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-phone-meta]
+      [data-slot='table-spark-held'] {
+      display: contents;
     }
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='700'][data-phone='cards']
@@ -1945,14 +2042,45 @@
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
-      [data-slot='table-spark-reading'] {
+      [data-slot='table-spark-reading']:is(:not([data-walks]), [data-beside]) {
       width: auto !important;
+    }
+    /* a walked reading floats over the mark like a tooltip: the mark keeps its width and the card its
+       height (Issue 4062). With a figure beside, the figure stays and only the step floats */
+    [data-slot='table-root'][data-below='always'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-slot='table-cell'][data-phone-meta]:has([data-walks]) {
+      overflow: visible;
+      position: relative;
     }
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-phone-meta]
-      [data-slot='table-spark-reading'][data-walks]:empty {
-      display: none;
+      :is(
+        [data-slot='table-spark-reading'][data-walks]:not([data-beside]),
+        [data-slot='table-spark-reading'][data-beside] > [data-slot='table-spark-step']
+      ) {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline-end: 0;
+      z-index: 1;
+    }
+    [data-slot='table-root'][data-below='always'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-phone-meta]
+      [data-slot='table-spark-step'] {
+      display: inline-block;
+      padding-inline: calc(var(--basalt-space) * 1.5);
+      border-radius: var(--basalt-radius-ctrl);
+      background: var(--basalt-raised);
+      box-shadow: var(--basalt-shadow-overlay);
+      color: var(--basalt-ink);
+    }
+    [data-slot='table-root'][data-below='always'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-phone-meta]
+      [data-slot='table-spark-held'] {
+      display: contents;
     }
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='always'][data-phone='cards']
