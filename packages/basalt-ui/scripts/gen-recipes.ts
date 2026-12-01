@@ -25,6 +25,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { extname, join, relative } from 'node:path'
 import ts from 'typescript'
+import { PLAYGROUND_WAIVER } from './recipe-waiver'
 
 // 61: a recipe formats through useFormat (basalt/format-home), one import and one hook line.
 export const MAX_RECIPE_LINES = 61
@@ -159,7 +160,7 @@ function regionsIn(text: string, file: string): Region[] {
       const line = lines[j]!
       if (ANY_REGION_START.test(line)) depth++
       else if (REGION_END.test(line)) depth--
-      if (depth > 0) body.push(line)
+      if (depth > 0 && !PLAYGROUND_WAIVER.test(line)) body.push(line)
     }
     regions.push({ name: m[1]!, file, body, imports: importsFor(text, file, body) })
   }

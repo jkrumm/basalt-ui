@@ -49,7 +49,7 @@ export function Tags() {
           <li key={tag.id}>
             {tag.name}
             <Button disabled={tag.id.startsWith('pending')} onClick={() => remove.mutate(tag)}>
-              Delete
+              {'Delete'}
             </Button>
           </li>
         ))}

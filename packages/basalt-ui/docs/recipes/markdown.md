@@ -30,7 +30,7 @@ export function MarkdownRegion() {
       readingProgress
     >
       <Callout tone="info" title="Trust">
-        Author text may be `trusted`; text from a model never is.
+        {'Author text may be `trusted`; text from a model never is.'}
       </Callout>
       <Markdown contentTrust="untrusted">{reply}</Markdown>
       <CodeBlock lang="bash" code="bun add basalt-ui" />

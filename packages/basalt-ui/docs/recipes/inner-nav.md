@@ -12,7 +12,7 @@ import { InnerNav, Page, PageBar, SettingsLayout, SplitPage } from 'basalt-ui/pa
 import type { ReactElement } from 'react'
 
 function SettingsPane({ id }: { id: SectionId }): ReactElement {
-  const { title, body } = COPY[id]
+  const { title, body } = useSettingsWords().copy(id)
   const [edited] = useControl(settings.field.edited)
   // Under a router a hash change is a `pushState`, which fires no event: pass the row from the router.
   const hash = useRouterState({ select: (state) => state.location.hash })
@@ -27,20 +27,21 @@ function SettingsPane({ id }: { id: SectionId }): ReactElement {
 }
 
 export function SettingsPage(): ReactElement {
+  const words = useSettingsWords()
   const [current] = useControl(section)
   const [q] = useControl(settings.field.q)
   const selected = section.useIsSet()
   return (
     <Page area="settings">
-      <PageBar title="Settings" />
+      <PageBar title={words.pageTitle} />
       <SplitPage
         selected={selected}
         list={() => (
           <InnerNav
-            label="Settings sections"
+            label={words.navLabel}
             state={section}
-            filter={searchFilter}
-            groups={groupsFor(q)}
+            filter={words.searchFilter}
+            groups={words.groupsFor(q)}
           />
         )}
         detail={() => <SettingsPane id={current} />}
