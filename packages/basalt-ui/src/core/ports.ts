@@ -40,6 +40,7 @@ export type BoxSlot = (box: Box) => ReactNode
  *
  * @useWhen a figure carries its change against a period, passed as `delta` on a stat card or a chart figure
  * @neverWhen the change is not a number the reader can act on (state it in `sub`) or no base exists
+ * @instead StatCard, Status
  * @example
  * delta={{ value: '+12%', polarity: 'up-good', label: 'vs last week' }}
  */
@@ -55,6 +56,7 @@ export type Delta = {
  *
  * @useWhen a card states a state in one word with a tone (`status` on a stat card)
  * @neverWhen the state is a count or a sentence, or the row is a table cell (use `Status` from `basalt-ui/ui/status`)
+ * @instead Status
  * @example
  * status={{ tone: 'warn', label: 'Degraded' }}
  */
