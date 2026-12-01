@@ -2109,7 +2109,7 @@
     & > * {
       display: inline;
     }
-    & > [data-slot='table-cell-stack-sub'] {
+    & > :is([data-slot='table-cell-stack-sub'], [data-slot='table-cell-stack-change']) {
       margin-inline-start: calc(var(--basalt-space) * 1.5);
     }
   }

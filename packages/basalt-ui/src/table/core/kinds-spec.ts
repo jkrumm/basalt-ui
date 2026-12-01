@@ -158,6 +158,8 @@ export type KindSpec<T> = {
    * an entity's tag, a countdown's own words); default `render`.
    */
   heading?: (row: T, env: CellEnv) => ReactNode
+  /** The same heading in words (a gallery's section title); default: the shown text. */
+  headingText?: (row: T, format: Format) => string
   /** Where the record lives, for a kind that links its value (`entity`, `person`, `link`). */
   address?: (row: T) => string | LinkHref | undefined
   align: Align

@@ -14,6 +14,7 @@ import { modelOf, useDataTable } from '../use-data-table'
 import type { TableModel } from '../use-data-table'
 import { col, specOf } from './kinds'
 import { shownText } from './kinds-spec'
+import { footerValue } from '../parts/footer-model'
 import type { KindColumn } from '../contract'
 import { cellAttributes, durationText } from './kinds-cells'
 import type { CellEnv } from './kinds-spec'
@@ -746,6 +747,23 @@ describe('what a cell says beyond its figure', () => {
     const status = specOf(c.status('production', { options: ['quiet'], sub: () => '3m 49s' }))
     const heading = render(<>{status.heading?.(ARGO, ENV)}</>).container
     expect(heading.textContent).toBe('quiet')
+  })
+
+  test('a count and a gallery title follow the column, never one row', () => {
+    const empty = specOf(
+      c.cell('shipped', {
+        value: () => [] as readonly number[],
+        text: () => 'free',
+        render: () => 'free',
+        absent: () => false,
+      }),
+    )
+    expect(footerValue(empty, { kind: 'client', rows: ROWS }, 'count')).toEqual({
+      kind: 'number',
+      value: ROWS.length,
+    })
+    const due = specOf(c.countdown('name', { label: () => 'Spent' }))
+    expect(due.headingText?.({ ...ARGO, name: '2026-11-10' }, ENV.format)).toBe('Nov 10, 2026')
   })
 
   test('a select writes its labels and sizes to the longest one', () => {

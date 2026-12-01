@@ -28,6 +28,8 @@ export function aggregate<T>(
   fn: Aggregate,
   rows: readonly T[],
   value: (row: T) => unknown,
+  /** The column's own absent rule (`cell` with `absent`): an empty list it keeps is counted. */
+  absent?: (value: unknown) => boolean,
 ): number | null {
   let count = 0
   let numbers = 0
@@ -36,7 +38,7 @@ export function aggregate<T>(
   let max = -Infinity
   for (const row of rows) {
     const v = value(row)
-    if (!present(v)) continue
+    if (absent === undefined ? !present(v) : v === '' || absent(v)) continue
     count += 1
     if (typeof v !== 'number') continue
     numbers += 1
@@ -120,6 +122,6 @@ export function footerValue<T>(
     if (v === undefined || v === null) return null
     return typeof v === 'number' ? { kind: 'number', value: v } : { kind: 'text', value: v }
   }
-  const v = aggregate(fn, source.rows, spec.value)
+  const v = aggregate(fn, source.rows, spec.value, spec.absent)
   return v === null ? null : { kind: 'number', value: v }
 }
