@@ -10,6 +10,7 @@ import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { RULE_NAMES, SKILL_NAMES } from '../surfaces'
+import { docs, parts } from './docs'
 import { doctor } from './doctor'
 import { add } from './add'
 import { ADD_HELP } from './add/help'
@@ -432,6 +433,10 @@ export function run(argv: string[], cwd: string = process.cwd()): number | Promi
       return shot(flags, cwd)
     case 'migrate':
       return migrate(flags, cwd, packageRoot())
+    case 'docs':
+      return docs(flags, packageRoot())
+    case 'parts':
+      return parts(flags, packageRoot())
     case 'eject':
       return eject(flags, cwd)
     case 'add':

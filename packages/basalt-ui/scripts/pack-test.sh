@@ -770,6 +770,25 @@ done
 ./node_modules/.bin/oxlint -c .oxlintrc.json --deny-warnings src
 echo "blocks: $(echo $BLOCKS | wc -w | tr -d ' ') added; tsc and oxlint (app preset, deny warnings) clean"
 
+# The docs and parts verbs read the INSTALLED package's docs/ (the scratch consumer above), not the source tree.
+echo "==> docs and parts: the two verbs from the packed tarball"
+./node_modules/.bin/basalt-ui docs StatCard >docs-statcard.md
+# A file, never `| grep -q`: the same SIGPIPE race the tarball gate names (pipefail + grep -q exiting early).
+grep -qxF 'name: StatCard' docs-statcard.md || { echo "FAILED: basalt-ui docs StatCard did not print the StatCard doc"; exit 1; }
+./node_modules/.bin/basalt-ui parts --json >parts.json
+cat >parts-proof.mjs <<'JS'
+import { readFileSync } from 'node:fs'
+const parts = JSON.parse(readFileSync('parts.json', 'utf8'))
+if (!Array.isArray(parts) || parts.length === 0) throw new Error('basalt-ui parts --json printed no array')
+for (const part of parts) {
+  if (typeof part.name !== 'string' || typeof part.useWhen !== 'string') {
+    throw new Error(`a parts entry lacks name or useWhen: ${JSON.stringify(part)}`)
+  }
+}
+console.log(`docs and parts: ${parts.length} parts from the tarball`)
+JS
+node parts-proof.mjs
+
 echo "==> consumers: the tarball through init, build and render, app and site (scripts/pack-consumers.sh)"
 bash "$PWD_PKG/scripts/pack-consumers.sh" "$ABS_TGZ"
 
