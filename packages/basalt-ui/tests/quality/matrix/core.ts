@@ -1,15 +1,15 @@
 /**
  * Which cells a run keeps (docs/validation.md § The two quality matrices).
  *
- * The whole matrix is every route at two quality cells and every page at two hover cells. It runs once a night on
- * master. A pull request, a push to master and `make check` run the core: one cell for each thing the matrix guards (a
+ * The whole matrix is every route at two quality cells, every page at two hover cells and every playground route at
+ * 390 in each shipped language. It runs once a night on master. A pull request, a push to master and `make check` run the core: one cell for each thing the matrix guards (a
  * component family, a shell layout, a hover behaviour), at the view where that thing breaks. The list is hand-picked
  * from 30 days of red runs (2026-11-01 to 2026-11-30: 35 of 502 cells ever failed): a view that never failed and
  * checks what another cell checks is left to the night. A new family or hover behaviour earns a line here with what it
  * guards; the list holds at most CORE_CAP cells.
  */
 
-/** The shipped packs, each a kind of cell: the layout checks at 390 wide in that language (`labels`). */
+/** The shipped packs, each a kind of cell: the layout checks at 390 wide in that language (`labelCut`, `labelOverlap`). */
 export const MATRIX_LANGUAGES = ['de', 'es', 'fr', 'zh-Hans'] as const
 export type MatrixLanguage = (typeof MATRIX_LANGUAGES)[number]
 
