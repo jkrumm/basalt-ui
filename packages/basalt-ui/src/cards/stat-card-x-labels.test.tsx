@@ -19,7 +19,7 @@ describe('StatCard axisLabels', () => {
     expect(box()?.lastElementChild).toBe(row as Element)
   })
 
-  test('height sizes the box, the plot under labels and the inset: a one-line chart leaves no band', () => {
+  test('height is the plot: the inset holds it, and labels add their row under it', () => {
     const chart = mock((_box: { height: number | 'fill'; phase: string }) => <svg />)
     const { container } = render(<StatCard title="Rate" value={38} chart={chart} height={20} />)
     expect(chart.mock.calls[0]?.[0]).toEqual({ height: 20, phase: 'ready' })
@@ -39,7 +39,12 @@ describe('StatCard axisLabels', () => {
         axisLabels={['a', 'b', 'c']}
       />,
     )
-    expect(labelled.mock.calls[0]?.[0]).toEqual({ height: 24, phase: 'ready' })
+    expect(labelled.mock.calls[0]?.[0]).toEqual({ height: 40, phase: 'ready' })
+    expect(
+      document
+        .querySelector<HTMLElement>('[data-slot="inset"]')
+        ?.style.getPropertyValue('--chart-h'),
+    ).toBe('56px')
   })
 
   test('without labels the slot keeps the full 72 px box and no row is drawn', () => {
