@@ -103,6 +103,27 @@ describe('phoneValue and phoneMeta (the phone list row)', () => {
     })
   })
 
+  test('a mark that named another slot does not answer, and a named badge takes a line', () => {
+    const plan = planTable(
+      [
+        c.entity('name', { header: 'Name' }),
+        c.number('a', { header: 'A' }),
+        c.number('b', { header: 'B', card: 'value' }),
+        c.status('state', { header: 'State', options: ['ok'], card: 'badge' }),
+        c.meter('load', { header: 'Load', max: 100, card: 'meta' }),
+      ],
+      quiet,
+    )
+    const by = Object.fromEntries(plan.columns.map((p) => [p.id, [p.phoneValue, p.phoneMeta]]))
+    expect(by).toEqual({
+      name: [false, null],
+      a: [false, null],
+      b: [true, null],
+      state: [false, 1],
+      load: [false, 2],
+    })
+  })
+
   test('with no marked column the first number answers and the rest are muted values', () => {
     const plan = planTable(
       [

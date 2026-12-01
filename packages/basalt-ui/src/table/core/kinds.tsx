@@ -44,6 +44,8 @@ import {
   SparkBeside,
   SparkCell,
   WithAge,
+  WithUnit,
+  countdownDays,
   linkLabel,
   PeopleCell,
   PersonCell,
@@ -60,6 +62,8 @@ import {
   isAbsent,
   toInstant,
 } from './kinds-cells'
+import type { EntityTag } from './kinds-cells'
+import { TRUE_MINUS } from '../../format/shared'
 import { SubLine } from './cell-parts'
 import { KIND_DEFAULTS, KIND_SPEC, specOf } from './kinds-spec'
 import { KIND_ICONS } from './kind-icons'
@@ -136,13 +140,17 @@ type CellIconOption<T> = {
 export type EntityOptions<T> = CommonOptions & {
   href?: (row: T) => LinkHref | undefined
   icon?: (row: T) => IconComponent | undefined
-  /** A logo or photo URL drawn as a 16 px face before the name (initials while it loads or when absent); wins over `icon`. */
+  /** A logo or photo URL drawn as a face before the name, 16 px or the 28 px tile of `stacked` (initials while it loads or when absent); wins over `icon`. */
   image?: (row: T) => string | null | undefined
   /** `'object'` (default) is a rounded square for a company or logo; `'person'` a circle. */
   imageShape?: 'person' | 'object'
   /** A short reference (`INV-0042`) in muted mono beside the name. */
   ref?: (row: T) => string | null | undefined
   sub?: (row: T) => string | null | undefined
+  /** Two lines: the sub under the name, and the `image` or `icon` as a 28 px tile beside both. */
+  stacked?: boolean | undefined
+  /** A state of the record as a chip beside the name (`Paused`); nothing when absent. */
+  tag?: (row: T) => EntityTag | null | undefined
   /** The name is a time or an id: drawn in the mono face with tabular numerals. */
   mono?: boolean | undefined
   /** The secondary text is a time or an id: drawn in the mono face with tabular numerals. */
@@ -198,8 +206,17 @@ export type TagsOptions = CommonOptions & {
  * (default -1: overdue), `warn` at or below `warn`, plain above, and the date itself once the
  * distance passes `horizon` (default 60).
  */
-export type CountdownOptions = CommonOptions &
-  DateFilterOptions & { bad?: number; warn?: number; horizon?: number }
+export type CountdownOptions<T = unknown> = CommonOptions &
+  DateFilterOptions & {
+    bad?: number
+    warn?: number
+    horizon?: number
+    /**
+     * The cell's own words for a distance in days (negative past): a spent budget is `Spent`, not
+     * `12 days late`. `undefined` keeps the default words, or the date past the horizon.
+     */
+    label?: (days: number, row: T) => string | null | undefined
+  }
 export type LinkOptions<T> = CommonOptions & {
   /** A record link or in-app path; without it the value's own URL or address is the destination. */
   href?: (row: T) => LinkHref | undefined
@@ -233,9 +250,21 @@ export type TrendOption<T> = {
   flat?: number
   against?: string
 }
+/** What a `number` or `money` figure takes besides its value. */
+type FigureOptions<T> = {
+  /**
+   * A toned, signed change under the figure, the words as given (`+12%`, `New`); the sign sets the
+   * arrow and `polarity` the tone. Where `c.spark` and `StatCard` take the same shape.
+   */
+  delta?: (row: T) => Delta | null | undefined
+  /** The figure in the compact notation (`$12.4K`), one fraction digit unless `digits` says otherwise. */
+  compact?: boolean | undefined
+}
+
 export type NumberOptions<T = unknown> = CommonOptions &
   FooterOption &
   RangeFilterOptions &
+  FigureOptions<T> &
   AgeOption<T> & {
     unit?: string
     digits?: number
@@ -256,7 +285,8 @@ export type NumberOptions<T = unknown> = CommonOptions &
   }
 export type MoneyOptions<T = unknown> = CommonOptions &
   FooterOption &
-  RangeFilterOptions & {
+  RangeFilterOptions &
+  FigureOptions<T> & {
     currency: string
     /** A muted second line under the figure (`85% of $77.5K`); the phone card keeps the figure. */
     sub?: (row: T) => string | null | undefined
@@ -287,6 +317,8 @@ export type StatusOptions<O extends string = string, T = unknown> = CommonOption
     filter?: 'multi'
     /** The toned dot alone, its word for assistive tech and on hover: a column of states read by color at a glance. */
     lamp?: boolean
+    /** A muted second line under the status (the last run's duration); a phone card keeps the status. */
+    sub?: (row: T) => string | null | undefined
     /**
      * The cell's ground in a tone's tint, for the exception (`bad` on a missed visit); `undefined` or
      * `neutral` for the common value, which stays plain. Only `good`, `warn`, `bad` and `info` tint.
@@ -364,6 +396,8 @@ export type ProgressOptions<T = unknown> = CommonOptions &
     /** The bar's fill tone for one row's share (0 to 1). Default neutral. */
     tone?: (value: number, row: T) => Tone
     filter?: 'range'
+    /** Fraction digits of the percent (`1`: `95.8%`). Default: none. */
+    digits?: number
   }
 /** `filter: 'multi'` filters by Yes or No (the two `labels`). */
 export type BooleanOptions<T = unknown> = CommonOptions &
@@ -414,6 +448,10 @@ export type SelectOptions<T, O extends string = string> = CommonOptions & {
   /** Receives the closed option union `options` declares. */
   commit: (row: T, value: O) => unknown
   filter?: 'multi'
+  /** The text of each option in the cell, the list, the phone card and the filter; the stored value without it. */
+  labels?: Readonly<Record<O, string>>
+  /** Width in `ch`. Default: the longest option and the control's chevron. */
+  width?: number
 }
 /** A named sort of an own cell: figures and instants by value, words by their text. */
 export type CellSortName = 'basic' | 'alphanumeric' | 'datetime'
@@ -482,6 +520,11 @@ export type CellOptions<
   /** Width in `ch`. Default 12. */
   width?: number
   align?: Align
+  /**
+   * Which present value draws the dash and says nothing. Default: an empty array. `null`, `undefined`
+   * and `NaN` are always absent; `() => false` draws an empty list through `render`.
+   */
+  absent?: (value: NoInfer<V>) => boolean
 }
 
 /** What the implementation reads: every facet at its widest. */
@@ -549,7 +592,7 @@ export type Col<T> = {
   /** A date as `26 days late` or `in 4 days`, toned by declared thresholds. */
   countdown<K extends KeysOf<T, string | number | Date>, const I extends string = K>(
     key: K,
-    o?: CountdownOptions & IdOf<I>,
+    o?: CountdownOptions<T> & IdOf<I>,
   ): KindColumn<T, NoInfer<I>>
   /** A URL, an address or a record link as quiet text. */
   link<K extends KeysOf<T, string>, const I extends string = K>(
@@ -663,7 +706,7 @@ type ColImpl<T> = {
   /** Chips on one line, a `+N` for the ones that do not fit. */
   tags(key: KeysOf<T, readonly string[]>, o?: TagsOptions): KindColumn<T>
   /** A date as `26 days late` or `in 4 days`, toned by declared thresholds. */
-  countdown(key: KeysOf<T, string | number | Date>, o?: CountdownOptions): KindColumn<T>
+  countdown(key: KeysOf<T, string | number | Date>, o?: CountdownOptions<T>): KindColumn<T>
   /** A URL, an address or a record link as quiet text. */
   link(key: KeysOf<T, string>, o?: LinkOptions<T>): KindColumn<T>
   text(key: KeysOf<T, string>, o?: TextOptions): KindColumn<T>
@@ -722,6 +765,8 @@ const OPTION_KEYS: Readonly<
       'imageShape',
       'ref',
       'sub',
+      'stacked',
+      'tag',
       'mono',
       'subMono',
       'filter',
@@ -735,7 +780,7 @@ const OPTION_KEYS: Readonly<
   },
   tags: { allowed: [...COMMON, 'labels', 'tone', 'filter', 'icon'], required: [] },
   countdown: {
-    allowed: [...COMMON, 'bad', 'warn', 'horizon', 'filter', 'picker'],
+    allowed: [...COMMON, 'bad', 'warn', 'horizon', 'filter', 'picker', 'label'],
     required: [],
   },
   link: { allowed: [...COMMON, 'href', 'label', 'icon', 'filter'], required: [] },
@@ -755,17 +800,40 @@ const OPTION_KEYS: Readonly<
       'badBelow',
       'age',
       'sub',
+      'delta',
+      'compact',
     ],
     required: [],
   },
   money: {
-    allowed: [...COMMON, 'currency', 'digits', 'footer', 'filter', 'bounds', 'sub'],
+    allowed: [
+      ...COMMON,
+      'currency',
+      'digits',
+      'footer',
+      'filter',
+      'bounds',
+      'sub',
+      'delta',
+      'compact',
+    ],
     required: ['currency'],
   },
   date: { allowed: [...COMMON, 'style', 'filter', 'picker', 'icon', 'mono'], required: [] },
   relativeTime: { allowed: [...COMMON, 'filter', 'picker', 'icon', 'mono'], required: [] },
   status: {
-    allowed: [...COMMON, 'options', 'labels', 'tone', 'filter', 'icon', 'lamp', 'age', 'tint'],
+    allowed: [
+      ...COMMON,
+      'options',
+      'labels',
+      'tone',
+      'filter',
+      'icon',
+      'lamp',
+      'age',
+      'tint',
+      'sub',
+    ],
     required: ['options'],
   },
   delta: {
@@ -790,7 +858,7 @@ const OPTION_KEYS: Readonly<
     ],
     required: [],
   },
-  progress: { allowed: [...COMMON, 'tone', 'footer', 'filter'], required: [] },
+  progress: { allowed: [...COMMON, 'tone', 'footer', 'filter', 'digits'], required: [] },
   boolean: { allowed: [...COMMON, 'labels', 'filter', 'icon'], required: [] },
   spark: {
     allowed: [
@@ -814,7 +882,7 @@ const OPTION_KEYS: Readonly<
     required: ['points', 'sentence'],
   },
   select: {
-    allowed: [...COMMON, 'label', 'options', 'commit', 'filter'],
+    allowed: [...COMMON, 'label', 'options', 'commit', 'filter', 'labels', 'width'],
     required: ['label', 'options', 'commit'],
   },
   actions: { allowed: ['header'], required: [] },
@@ -837,6 +905,7 @@ const OPTION_KEYS: Readonly<
       'width',
       'align',
       'tint',
+      'absent',
     ],
     required: ['value', 'text', 'render'],
   },
@@ -1112,6 +1181,8 @@ type Base<T> = {
   text?: (value: unknown, row: T, format: Format, now: number) => string
   /** Renders even when the value is absent (`spark`). */
   always?: boolean
+  /** Which value draws the dash; default `isAbsent`. */
+  absent?: (value: unknown) => boolean
   extra?: Partial<KindSpec<T>>
 }
 
@@ -1131,6 +1202,10 @@ const HEADER_INFO_CH = 3
 const AGE_CH = 8
 /** A trend arrow after a figure: 14 px and its gap, in `ch`. */
 const TREND_CH = 3
+/** A select's padding and chevron around its value, in `ch`. */
+const SELECT_CHROME_CH = 5
+/** The widest a select sizes itself to its options, in `ch`; `width` goes past it. */
+const SELECT_MAX_CH = 32
 /** A status icon is wider than the dot it replaces by this many `ch`. */
 const STATUS_ICON_EXTRA_CH = 1
 
@@ -1171,7 +1246,7 @@ function build<T>(b: Base<T>): KindColumn<T> {
         ? (row: T, env: CellEnv) => draw(undefined, row, env)
         : (row: T, env: CellEnv) => {
             const value = b.value(row)
-            return isAbsent(value) ? <Absent /> : draw(value, row, env)
+            return (b.absent ?? isAbsent)(value) ? <Absent /> : draw(value, row, env)
           }
   const spec: KindSpec<T> = {
     id: b.id,
@@ -1218,11 +1293,18 @@ function build<T>(b: Base<T>): KindColumn<T> {
   return column
 }
 
+/** A figure in the compact notation (`12.4K`), one fraction digit unless the column names its own. */
+function compactFigure(format: Format, value: number, digits: number | undefined): string {
+  return format
+    .number(value, { notation: 'compact', maximumFractionDigits: digits ?? 1 })
+    .replaceAll('-', TRUE_MINUS)
+}
+
 /** The search text of a row: what the cell shows, then the stored value, one per line. */
 function searchOf<T>(b: Base<T>): (row: T, format: Format, now: number) => string {
   return (row, format, now) => {
     const value = b.value(row)
-    if (isAbsent(value)) return ''
+    if ((b.absent ?? isAbsent)(value)) return ''
     // An invalid Date draws the dash in its cell; its stored text is empty here, never a throw.
     const raw =
       value instanceof Date
@@ -1338,6 +1420,8 @@ export function col<T>(): Col<T> {
             }
             id={hold(o?.ref?.(row))}
             sub={o?.sub?.(row) ?? undefined}
+            tag={o?.tag?.(row) ?? undefined}
+            stacked={o?.stacked === true}
             mono={o?.mono === true}
             subMono={o?.subMono === true}
           />
@@ -1353,8 +1437,14 @@ export function col<T>(): Col<T> {
                 measure: (row: T) =>
                   Math.max(
                     String(read<T>(key)(row) ?? '').length +
-                      (o.icon === undefined && o.image === undefined ? 0 : 3) +
-                      ((o.ref?.(row)?.length ?? -1) + 1),
+                      (o.icon === undefined && o.image === undefined
+                        ? 0
+                        : o.stacked === true
+                          ? 5
+                          : 3) +
+                      ((o.ref?.(row)?.length ?? -1) + 1) +
+                      // a chip: its words and its padding
+                      ((o.tag?.(row)?.label.length ?? -3) + 3),
                     o.sub?.(row)?.length ?? 0,
                   ),
               },
@@ -1446,22 +1536,30 @@ export function col<T>(): Col<T> {
         },
       ),
     countdown: (key, o) => {
+      const label = o?.label
       const limits = { bad: o?.bad ?? -1, warn: o?.warn, horizon: o?.horizon ?? 60 }
       return keyed<T>(
         'countdown',
         key,
         o,
-        (v, _row, env) => (
+        (v, row, env) => (
           <CountdownCell
             value={v}
             format={env.format}
             now={env.now}
             zone={env.zone}
             limits={limits}
+            words={label === undefined ? undefined : (days) => label(days, row)}
           />
         ),
         {
-          text: (v, _row, format) => dateText(v, format, 'short'),
+          // the column's own words are searched and exported beside the date they stand for
+          text: (v, row, format, now) => {
+            const days = label === undefined ? null : countdownDays(v, now, undefined)
+            const own = days === null ? undefined : label?.(days, row)
+            const date = dateText(v, format, 'short')
+            return own === undefined || own === null ? date : `${own}\n${date}`
+          },
           spec: dateFilter<T>(o),
         },
       )
@@ -1536,9 +1634,13 @@ export function col<T>(): Col<T> {
     number: (key, o) => {
       const scale = o?.duration === 's' ? 1000 : 1
       const write = (format: Format, v: number): string =>
-        o?.duration === undefined
-          ? formatNumber(format, v, o?.digits)
-          : durationText(format, v * scale)
+        o?.duration !== undefined
+          ? durationText(format, v * scale)
+          : o?.compact === true
+            ? compactFigure(format, v, o.digits)
+            : formatNumber(format, v, o?.digits)
+      // A duration names its unit in the figure; every other unit rides the header.
+      const unit = o?.duration === undefined ? o?.unit : undefined
       const whole = o?.of
       const part = read<T>(key)
       const wholeOf = (row: T): number | null => {
@@ -1616,11 +1718,22 @@ export function col<T>(): Col<T> {
           )
         }
         const text = write(env.format, v)
-        if (!slotted) return text
-        return <FigureCell text={text} trend={trend} age={age} format={env.format} now={env.now} />
+        if (!slotted) return <WithUnit unit={unit}>{text}</WithUnit>
+        return (
+          <FigureCell
+            text={text}
+            unit={unit}
+            trend={trend}
+            age={age}
+            format={env.format}
+            now={env.now}
+          />
+        )
       }
       const draw = (v: unknown, row: T, env: CellEnv): ReactNode => (
-        <SubLine sub={o?.sub?.(row)}>{figure(v, row, env)}</SubLine>
+        <SubLine sub={o?.sub?.(row)} delta={o?.delta?.(row)}>
+          {figure(v, row, env)}
+        </SubLine>
       )
       return keyed<T>('number', key, o, draw, {
         header: (h) => withUnit(h, o?.unit),
@@ -1634,6 +1747,7 @@ export function col<T>(): Col<T> {
               : fractionText(format, v, of)
         },
         spec: {
+          ...(unit !== undefined && whole === undefined && { unit }),
           ...(slotted && {
             render: (row: T, env: CellEnv) => draw(part(row), row, env),
             trail: o?.trend === undefined ? 'age' : o?.age === undefined ? 'trend' : 'both',
@@ -1646,29 +1760,36 @@ export function col<T>(): Col<T> {
         },
       })
     },
-    money: (key, o) =>
-      keyed<T>(
+    money: (key, o) => {
+      const write = (format: Format, v: number): string =>
+        o.compact === true
+          ? compactFigure(format, v, o.digits)
+          : formatMoney(format, v, o.currency, o.digits)
+      return keyed<T>(
         'money',
         key,
         o,
         (v, row, env) => (
-          <SubLine sub={o.sub?.(row)}>
-            {typeof v === 'number' ? formatMoney(env.format, v, o.currency, o.digits) : String(v)}
+          <SubLine sub={o.sub?.(row)} delta={o.delta?.(row)}>
+            {typeof v === 'number' ? (
+              <WithUnit unit={o.currency}>{write(env.format, v)}</WithUnit>
+            ) : (
+              String(v)
+            )}
           </SubLine>
         ),
         {
           header: (h) => withUnit(h, o?.currency),
-          text: (v, _row, format) =>
-            typeof v === 'number' ? formatMoney(format, v, o.currency, o.digits) : '',
+          text: (v, _row, format) => (typeof v === 'number' ? write(format, v) : ''),
           spec: {
             unit: o.currency,
-            drawTotal: (v, env) => formatMoney(env.format, v, o.currency, o.digits),
-            ...footerOf<T>(o?.footer, (v, env) => formatMoney(env.format, v, o.currency, o.digits))
-              .spec,
+            drawTotal: (v, env) => write(env.format, v),
+            ...footerOf<T>(o?.footer, (v, env) => write(env.format, v)).spec,
             ...rangeFilter<T>(o),
           },
         },
-      ),
+      )
+    },
     date: (key, o) =>
       keyed<T>(
         'date',
@@ -1719,16 +1840,21 @@ export function col<T>(): Col<T> {
           const word = o.labels?.[String(v) as O] ?? String(v)
           const tone = o.tone?.(String(v) as O) ?? 'neutral'
           const age = o.age === undefined ? undefined : { at: o.age.at(row), label: o.age.label }
-          if (o.lamp === true)
-            return <LampCell value={word} tone={tone} age={age} format={env.format} now={env.now} />
-          const cell = <StatusCell value={word} tone={tone} icon={o.icon?.(row)} />
-          return age === undefined ? (
-            cell
-          ) : (
-            <WithAge age={age} format={env.format} now={env.now}>
-              {cell}
-            </WithAge>
-          )
+          const state =
+            o.lamp === true ? (
+              <LampCell value={word} tone={tone} age={age} format={env.format} now={env.now} />
+            ) : (
+              <StatusCell value={word} tone={tone} icon={o.icon?.(row)} />
+            )
+          const cell =
+            o.lamp === true || age === undefined ? (
+              state
+            ) : (
+              <WithAge age={age} format={env.format} now={env.now}>
+                {state}
+              </WithAge>
+            )
+          return <SubLine sub={o.sub?.(row)}>{cell}</SubLine>
         },
         {
           text: (v) => o.labels?.[String(v) as O] ?? '',
@@ -1916,13 +2042,21 @@ export function col<T>(): Col<T> {
         const share = part(row)
         return typeof share === 'number' && Number.isFinite(share) ? toPercent(share) : null
       }
+      const digits = o?.digits
+      const percent = (format: Format, share: number): string =>
+        format.percent(
+          share,
+          digits === undefined
+            ? undefined
+            : { minimumFractionDigits: digits, maximumFractionDigits: digits },
+        )
       return keyed<T>(
         'progress',
         key,
         o,
         (v, row, env) => {
           if (typeof v !== 'number' || !Number.isFinite(v)) return <Absent />
-          const text = env.format.percent(v)
+          const text = percent(env.format, v)
           return (
             <MeterCell
               label={labelOf(o?.header, env.format.locale) ?? label}
@@ -1936,12 +2070,12 @@ export function col<T>(): Col<T> {
         },
         {
           text: (v, _row, format) =>
-            typeof v === 'number' && Number.isFinite(v) ? format.percent(v) : '',
+            typeof v === 'number' && Number.isFinite(v) ? percent(format, v) : '',
           spec: {
             value: percentOf,
             ...(o?.filter === 'range' && { filter: 'range' as const, bounds: [0, 100] as const }),
-            drawTotal: (v, env) => env.format.percent(v / 100),
-            ...footerOf<T>(o?.footer, (v, env) => env.format.percent(v / 100)).spec,
+            drawTotal: (v, env) => percent(env.format, v / 100),
+            ...footerOf<T>(o?.footer, (v, env) => percent(env.format, v / 100)).spec,
           },
         },
       )
@@ -2064,14 +2198,40 @@ export function col<T>(): Col<T> {
         },
       })
     },
-    select: (key, o) =>
-      keyed<T>('select', key, o, (v) => String(v), {
-        text: (_v, row) => o.label(row),
-        spec: {
-          edit: { label: o?.label, options: o?.options ?? [], commit: o?.commit },
-          ...(o?.filter === 'multi' && { filter: 'anyOf', options: o.options }),
+    select: (key, o) => {
+      const labels = o.labels
+      const wordOf = (value: string): string => labels?.[value] ?? value
+      const header = labelOf(o.header) ?? humanize(o.id ?? key)
+      // the longest option and the control around it, so no value is cut at rest
+      const longest = Math.max(0, ...o.options.map((option) => wordOf(option).length))
+      const width = floorOf(
+        {
+          ch:
+            o.width ??
+            Math.min(
+              SELECT_MAX_CH,
+              Math.max(KIND_DEFAULTS.select.minCh, longest + SELECT_CHROME_CH),
+            ),
+          flex: false,
         },
-      }),
+        header,
+      )
+      return keyed<T>('select', key, o, (v) => wordOf(String(v)), {
+        // what the cell shows and the control's name: search reads both
+        text: (v, row) => `${wordOf(String(v))}\n${o.label(row)}`,
+        spec: {
+          width,
+          ...(labels !== undefined && { labels }),
+          edit: {
+            label: o.label,
+            options: o.options,
+            commit: o.commit,
+            ...(labels !== undefined && { labels }),
+          },
+          ...(o.filter === 'multi' && { filter: 'anyOf', options: o.options }),
+        },
+      })
+    },
     actions: (actions, o) => {
       validate('actions', 'actions', o)
       return build<T>({
@@ -2085,9 +2245,12 @@ export function col<T>(): Col<T> {
     },
     cell: ((id: string, o: AnyCellOptions<T>) => {
       validate('cell', id, o)
+      const own = o.absent
+      const absent = (v: unknown): boolean =>
+        v === null || v === undefined || Number.isNaN(v) || (own?.(v) ?? isAbsent(v))
       const read = (row: T): unknown => {
         const v = o.value(row)
-        return isAbsent(v) ? undefined : v
+        return absent(v) ? undefined : v
       }
       const say = (row: T): string => {
         const v = read(row)
@@ -2107,7 +2270,8 @@ export function col<T>(): Col<T> {
         kind: 'cell',
         id,
         header,
-        value: (row) => o.value(row),
+        value: (row) => (own === undefined ? o.value(row) : read(row)),
+        absent: own === undefined ? isAbsent : (v) => v === null || v === undefined,
         common: {
           ...(o.header !== undefined && { header: o.header }),
           headerIcon: o.headerIcon ?? false,
@@ -2119,7 +2283,7 @@ export function col<T>(): Col<T> {
         extra: {
           search: (row) => say(row),
           text: (row) => say(row),
-          valueText: (v) => (isAbsent(v) ? '' : o.text(v)),
+          valueText: (v) => (v === undefined || v === null || absent(v) ? '' : o.text(v)),
           sort: cellSort<T, unknown>(o.sort, o.text),
           filter:
             o.filter === 'text'
@@ -2170,10 +2334,11 @@ export function col<T>(): Col<T> {
             }),
           }),
           // The cell's declared width, floored by the header the run sets (and its icon and info mark), not by its id.
+          // A column that neither sorts nor filters draws no state mark, so it keeps no room for one.
           width: floorOf(
             spec.bareWidth ?? spec.width,
             floorText,
-            HEADER_CHROME_CH +
+            (spec.sort === null && spec.filter === null ? 0 : HEADER_CHROME_CH) +
               (spec.headerIcon === undefined ? 0 : HEADER_ICON_CH) +
               (spec.info === undefined ? 0 : HEADER_INFO_CH),
           ),

@@ -26,6 +26,8 @@ export type MiniBarPoint =
       /** What the readout says in place of the value ("Failed", "Skipped"). */
       text?: string | undefined
     }
+// A point's readout is its value, then its stamp: its `label`, else its day, else its place (`#8`).
+// `label: ''` adds none, for a `text` that carries its own.
 
 /** A line the series must stay on one side of: dashed, named on the plot, a dot on each breach. */
 export type SparkThreshold = {

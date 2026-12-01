@@ -96,7 +96,9 @@ describe('table.css', () => {
   // 9,347 with every property under `--basalt-*`, spacing written on `--basalt-space` and a reason on each
   // line the stylelint preset is waived on (Issue 3658); the waiver lines are 471 of those bytes, which a minifier drops.
   // 9,437 with the numbered pages and the size label hidden under 480px (Issue 3745).
-  test('stays small: under 9,500 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(9500)
+  // 10,012 with the phone card's whole name, one-line meta figures and a drawable spark in each of the
+  // four card tiers (Issue 4029).
+  test('stays small: under 10,100 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(10_100)
   })
 })
