@@ -9,7 +9,7 @@ import { filterSlot } from '../../../src/controls/filter-slot'
 import { spec } from '../../../src/controls/spec'
 import type { ControlsSlot } from '../../../src/core/ports'
 import type { ChartCardProps } from '../../../src/charts/contract'
-import type { StatCardProps } from '../../../src/cards/contract'
+import type { DataPanelProps, StatCardProps } from '../../../src/cards/contract'
 
 const globals = defineControls({
   id: 'ctl3-types-globals',
@@ -82,20 +82,43 @@ const boundInput: BoundInput = {
 const boundBad: BoundInput = { 'w.w.window': 'bogus' }
 void [regionsHandle, boundInput, boundBad]
 
-// At most two fields per widget.
-defineControls({
-  id: 'ctl3-types-three',
+// A widget has as many fields as its card draws: four sit in a toolbar, the head still takes two.
+const four = defineControls({
+  id: 'ctl3-types-four',
   scope: 'page',
-  fields: {},
-  // @ts-expect-error a widget with three fields
-  widgets: { w: { a: globals.field.range, b: globals.field.n, c: globals.field.range } },
+  fields: { page: field.number({ fallback: 1 }) },
+  widgets: {
+    toolbar: {
+      q: field.string(''),
+      team: field.enum(['a', 'b'], 'a'),
+      window: globals.field.window,
+      mine: field.boolean(false),
+    },
+  },
 })
-defineControls({
-  id: 'ctl3-types-two',
-  scope: 'page',
-  fields: {},
-  widgets: { w: { a: globals.field.range, b: globals.field.n } },
-})
+const fourSpecs = [
+  spec(four.widget.toolbar.q, 'Search'),
+  spec(four.widget.toolbar.team, 'Team'),
+  spec(four.widget.toolbar.window, 'Window'),
+  spec(four.widget.toolbar.mine, 'Mine'),
+] as const
+export const fourInToolbar: DataPanelProps['toolbar'] = filterSlot(fourSpecs)
+export const twoInHead: DataPanelProps['controls'] = filterSlot([fourSpecs[0], fourSpecs[1]])
+// @ts-expect-error '3' is not assignable to '1 | 2': a card head holds one or two controls
+export const threeInHead: DataPanelProps['controls'] = filterSlot([
+  fourSpecs[0],
+  fourSpecs[1],
+  fourSpecs[2],
+])
+
+// `useReset({ only })` takes widget handles, alone, beside fields, or as the slot that holds them.
+export function useFourResets(): void {
+  four.useReset({ only: [four.widget.toolbar.q, four.widget.toolbar.window] })
+  four.useReset({ only: [four.widget.toolbar.mine, four.field.page] })
+  four.useReset({ only: filterSlot(fourSpecs) })
+  // @ts-expect-error another store's widget handle is not this store's
+  four.useReset({ only: [ok.widget.latency.n] })
+}
 
 // `useOverrides` reports keys and widgets.
 const overrides = ok.useOverrides()
@@ -150,15 +173,6 @@ defineControls({
   // @ts-expect-error a device field is not a URL field
   widgets: { w: { c: field.enum(['a', 'b'], 'a', { url: false }) } },
 })
-// An owned and a bound field share the two-field cap.
-defineControls({
-  id: 'ctl3-types-owned-three',
-  scope: 'page',
-  fields: {},
-  // @ts-expect-error a widget with three fields
-  widgets: { w: { a: field.enum(['a', 'b'], 'a'), b: globals.field.n, c: field.boolean(false) } },
-})
-
 // A multi's or a range's widget handle is a card-slot spec, in the head or the toolbar, with options by member.
 const inStat = (controls: StatCardProps['controls']) => controls
 const inChart = (controls: ChartCardProps['controls']) => controls

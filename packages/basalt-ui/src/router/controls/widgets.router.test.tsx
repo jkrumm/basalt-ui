@@ -457,6 +457,49 @@ describe('a widget field reads a lazy label at the locale it is given', () => {
   })
 })
 
+describe('a reset over widget handles', () => {
+  test('useReset unsets the named widget and page fields in one navigate and keeps the rest', async () => {
+    const list = defineControls({
+      id: 'list',
+      scope: 'page',
+      fields: { tab: field.enum(['all', 'mine'], 'all'), keep: field.string('') },
+      widgets: {
+        toolbar: {
+          q: field.string(''),
+          min: field.number({ fallback: 0, min: 0, max: 10 }),
+          mine: field.boolean(false),
+        },
+      },
+    })
+    let reset: () => void = () => {}
+    const Card = () => {
+      reset = list.useReset({
+        only: [list.widget.toolbar.q, list.widget.toolbar.min, list.field.tab],
+      })
+      return null
+    }
+    const root = defineControls({ id: 'root', scope: 'global', fields: {} })
+    const { router, entries } = await mount({
+      root,
+      tree: [{ path: '/list', store: list, component: Card as never }],
+      url: '/list?tab=mine&keep=x&w.toolbar.q=a&w.toolbar.min=3&w.toolbar.mine=true',
+    })
+    const before = entries()
+    const hrefs: string[] = []
+    const stop = router.history as unknown as { subscribe(cb: () => void): () => void }
+    const unsubscribe = stop.subscribe(() => hrefs.push(router.state.location.href))
+    await act(async () => {
+      reset()
+      await router.load()
+    })
+    unsubscribe()
+    expect(router.state.location.search).toEqual({ keep: 'x', 'w.toolbar.mine': true })
+    expect(hrefs).toHaveLength(1)
+    expect(entries()).toBe(before)
+    expect(list.widget.toolbar.min.bounds).toMatchObject({ min: 0, max: 10 })
+  })
+})
+
 describe('a widget field that owns its choice', () => {
   const COUNTS = ['working', 'waiting', 'queued'] as const
 
@@ -491,8 +534,8 @@ describe('a widget field that owns its choice', () => {
     const { flow } = await trendApp('/flow')
     expect(text('trend')).toBe('working')
     const node = document.querySelector('[data-testid="trend"]')
-    expect(node?.getAttribute('data-source')).toBe('inherited')
-    expect(node?.getAttribute('data-inherited')).toBe('working')
+    expect(node?.getAttribute('data-source')).toBe('own')
+    expect(node?.getAttribute('data-inherited')).toBeNull()
     expect(flow.keys).toEqual(['project'])
     expect(flow.widget.trend.count.options.map((o) => o.label)).toEqual([
       'working',
@@ -516,6 +559,11 @@ describe('a widget field that owns its choice', () => {
     })
     expect(router.state.location.search).toEqual({ project: 'argo' })
     expect(text('trend')).toBe('working')
+  })
+
+  test('a changed value overrides nothing: the source stays own', async () => {
+    await trendApp('/flow?w.trend.count=waiting')
+    expect(document.querySelector('[data-testid="trend"]')?.getAttribute('data-source')).toBe('own')
   })
 
   test('a deep link is honoured and an invalid value falls to the fallback', async () => {
@@ -700,11 +748,11 @@ describe('a range owned by the card', () => {
   test('reads its fallback, a preset and a custom window from its own URL keys', async () => {
     await kindApp('/overview')
     expect(json('trend-window')).toEqual({ preset: '24h' })
-    expect(sourceOf('trend-window')).toBe('inherited')
+    expect(sourceOf('trend-window')).toBe('own')
     cleanup()
     await kindApp('/overview?w.trend.window=7d')
     expect(json('trend-window')).toEqual({ preset: '7d' })
-    expect(sourceOf('trend-window')).toBe('override')
+    expect(sourceOf('trend-window')).toBe('own')
     cleanup()
     await kindApp(
       '/overview?w.trend.window=custom&w.trend.window.from=2026-01-01&w.trend.window.to=2026-01-31',
@@ -855,15 +903,15 @@ describe('a multi owned by the card', () => {
   test('reads its fallback, a selection and an explicit empty selection', async () => {
     await kindApp('/overview')
     expect(json('trend-regions')).toEqual(['eu'])
-    expect(sourceOf('trend-regions')).toBe('inherited')
+    expect(sourceOf('trend-regions')).toBe('own')
     cleanup()
     await kindApp('/overview?w.trend.regions=us')
     expect(json('trend-regions')).toEqual(['us'])
-    expect(sourceOf('trend-regions')).toBe('override')
+    expect(sourceOf('trend-regions')).toBe('own')
     cleanup()
     await kindApp('/overview?w.trend.regions=')
     expect(json('trend-regions')).toEqual([])
-    expect(sourceOf('trend-regions')).toBe('override')
+    expect(sourceOf('trend-regions')).toBe('own')
   })
 
   test('round-trips a selection through its own key, then clear() unsets it', async () => {
@@ -874,7 +922,7 @@ describe('a multi owned by the card', () => {
     expect(router.state.location.search).not.toHaveProperty('regions')
     await set(router, 'trend-regions', [])
     expect(json('trend-regions')).toEqual([])
-    expect(sourceOf('trend-regions')).toBe('override')
+    expect(sourceOf('trend-regions')).toBe('own')
     await act(async () => {
       s.overview.widget.trend.regions.clear()
       await router.load()
