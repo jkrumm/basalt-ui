@@ -74,7 +74,7 @@ const INDENT = 12
 export const treeVariants = cva('flex h-full min-h-0 min-w-0 flex-col')
 
 const ROW = cva(
-  'group/row relative flex w-full min-w-0 cursor-default items-center gap-1.5 rounded-ctrl pe-1 text-sm text-foreground outline-none select-none hover:bg-accent focus-ring focus-visible:-outline-offset-2 data-selected:bg-selected data-active:font-medium data-hidden:opacity-50 data-drop:bg-selected data-drop:ring-1 data-drop:ring-brand data-dragging:opacity-40',
+  'group/row relative flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-ctrl pe-1 text-sm text-foreground outline-none select-none hover:bg-accent focus-ring focus-visible:-outline-offset-2 data-selected:bg-selected data-active:font-medium data-hidden:opacity-50 data-drop:bg-selected data-drop:ring-1 data-drop:ring-brand data-dragging:opacity-40',
   { variants: { compact: { true: 'h-6', false: 'h-ctl' } }, defaultVariants: { compact: false } },
 )
 
