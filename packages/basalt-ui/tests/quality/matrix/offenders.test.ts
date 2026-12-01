@@ -15,7 +15,7 @@ import {
   hitFloor,
   hitOverlap,
   labelOverlap,
-  labels,
+  labelCut,
   reducedMotion,
 } from './assertions'
 import { bootMatrix } from './harness'
@@ -49,10 +49,10 @@ type Case = {
 
 const CASES: Case[] = [
   {
-    assertion: 'labels (cut)',
+    assertion: 'labelCut',
     offender: 'label-cut',
-    run: (p) => labels(p, ['Benachrichtigungen']),
-    fails: /cut: div "Benachrichtigungen"/,
+    run: (p) => labelCut(p, ['Benachrichtigungen']),
+    fails: /div "Benachrichtigungen" in/,
   },
   {
     assertion: 'axe',
@@ -205,7 +205,7 @@ describe.skipIf(harness === null)('seeded offenders', () => {
       'setScheme',
       'forcedColors',
       'fit',
-      'labels',
+      'labelCut',
       'reducedMotion',
       'hitFloor',
       'hitOverlap',
@@ -227,7 +227,7 @@ describe.skipIf(harness === null)('seeded offenders', () => {
       await quality.textSpacing(page_like)
       await forcedColors(page)
       await fit(page)
-      await labels(page, ['clean'])
+      await labelCut(page, ['clean'])
       await reducedMotion(page)
       await hitFloor(page, 'fine')
       await hitOverlap(page)
