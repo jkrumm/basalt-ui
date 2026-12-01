@@ -178,6 +178,8 @@
     "basalt/untrusted-markdown": "error",
     "basalt/page-root": "off",
     "basalt/query-home": "error",
+    "basalt/format-home": "error",
+    "basalt/label-literal": "off",
     "shadcn/no-raw-colors": [
       "error",
       {

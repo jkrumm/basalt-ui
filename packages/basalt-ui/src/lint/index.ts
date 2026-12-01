@@ -13,7 +13,9 @@ import { CLASS_RULES } from './rules/class/table'
 import { colorLiteralRules } from './rules/structure/color-literal'
 import { controlHomeRules } from './rules/structure/control-home'
 import { dataPrimitiveRules } from './rules/structure/data-primitive'
+import { formatHomeRules } from './rules/structure/format-home'
 import { importBoundaryRules } from './rules/structure/import-boundary'
+import { labelLiteralRules } from './rules/structure/label-literal'
 import { motionLiteralRules } from './rules/structure/motion-literal'
 import { pageRootRules } from './rules/structure/page-root'
 import { primitiveBypassRules } from './rules/structure/primitive-bypass'
@@ -36,6 +38,8 @@ const FAMILIES: readonly RuleTable[] = [
   untrustedMarkdownRules,
   pageRootRules,
   queryHomeRules,
+  formatHomeRules,
+  labelLiteralRules,
 ]
 
 /** The plugin oxlint loads through `jsPlugins: ["basalt-ui/lint"]`; rules report as `basalt/<id>`. */

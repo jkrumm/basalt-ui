@@ -10,6 +10,7 @@
 import { zoneAPremixed, zoneATokenClasses } from './generated/zone-a'
 import type { Profile, RuleTable } from './rule-table'
 import { PLUGIN_NAME, presetInput } from './rule-table'
+import { ALLOWED_STRINGS, RESTRICTED_PROPS } from './rules/structure/label-literal'
 
 /** `tokens` has no oxlint preset (guardrails section 6); the other four ship as files. */
 export type PresetProfile = 'tokens' | 'bridge' | 'parts' | 'app' | 'site'
@@ -63,6 +64,24 @@ export const CORE_RULES: Readonly<Record<string, readonly [string, ...unknown[]]
   ...Object.fromEntries(REACT_RULES.map((rule) => [rule, ['error'] as const])),
 }
 
+/** oxlint's half of the literal-text guard; `basalt/label-literal` covers what it cannot see. */
+export const JSX_LITERALS_RULE = 'react/jsx-no-literals'
+
+export const JSX_LITERALS_OPTIONS: Readonly<Record<string, unknown>> = {
+  noStrings: true,
+  ignoreProps: true,
+  allowedStrings: ALLOWED_STRINGS,
+  restrictedAttributes: RESTRICTED_PROPS,
+  elementOverrides: { Trans: { allowElement: true } },
+}
+
+/** An app that declares two or more languages is held to literal-free text. */
+export const isTranslated = (manifest: { locales?: readonly string[] } | null): boolean =>
+  (manifest?.locales?.length ?? 0) > 1
+
+/** Test files seed literal text as input and expect it back: the text guards stand down there. */
+const TEST_GLOBS = ['**/*.test.{ts,tsx,js,jsx}', '**/*.spec.{ts,tsx,js,jsx}']
+
 /**
  * True when a file of this install lints at `parts` or `app`, so `REACT_RULES` are the preset's to
  * hold. A `bridge` or `site` install leaves them to oxlint's defaults and the app's own config. With
@@ -80,10 +99,12 @@ export function holdsReactRules(
  * The preset's whole rule list: the plugin's (`basalt/*`), shadcn's (`shadcn/*`) and `CORE_RULES`,
  * which oxlint also spells `eslint/<id>` (and `react-hooks/<id>` for a hooks rule). `doctor` check 11
  * refuses one set by hand in `.oxlintrc.json`, and the record lists a reasoned waiver of one.
+ * `translated` adds `react/jsx-no-literals`, which the preset holds only for such an install.
  */
-export function isManagedRuleId(id: string, react = true): boolean {
+export function isManagedRuleId(id: string, react = true, translated = false): boolean {
   if (id.startsWith('basalt/') || id.startsWith('shadcn/')) return true
   const name = coreRuleName(id)
+  if (translated && name === JSX_LITERALS_RULE) return true
   if (!react && isReactRule(name)) return false
   return Object.hasOwn(CORE_RULES, name)
 }
@@ -269,6 +290,8 @@ export type PresetInputs = {
   readonly seeds?: readonly string[]
   /** Zone B: `manifest.bespoke`, directories that draw their own surface. */
   readonly bespoke?: readonly string[]
+  /** The manifest declares two or more `locales`: the literal-text guards run. */
+  readonly translated?: boolean
   /** `manifest.classPrefixes`: third-party class prefixes (`maplibregl-`) `no-unknown-classes` lets through. */
   readonly classPrefixes?: readonly string[]
 }
@@ -293,17 +316,22 @@ const ERROR_LEVELS: ReadonlySet<unknown> = new Set(['error', 'deny', 2])
  * app's own config may already run it (create-vite writes `react/rules-of-hooks`) and that weakens
  * nothing. Options can narrow a rule, so `error` with options is a setting like any other.
  */
-export function isManagedRuleSetting(id: string, setting: unknown, react = true): boolean {
-  if (!isManagedRuleId(id, react)) return false
+export function isManagedRuleSetting(
+  id: string,
+  setting: unknown,
+  react = true,
+  translated = false,
+): boolean {
+  if (!isManagedRuleId(id, react, translated)) return false
   const bare = Array.isArray(setting) && setting.length === 1 ? setting[0] : setting
   return !(isReactRule(coreRuleName(id)) && ERROR_LEVELS.has(bare))
 }
 
 /** The ids a `rules` table sets that the preset holds (`isManagedRuleSetting`). */
-export function managedSettings(rules: unknown, react = true): string[] {
+export function managedSettings(rules: unknown, react = true, translated = false): string[] {
   if (typeof rules !== 'object' || rules === null || Array.isArray(rules)) return []
   return Object.entries(rules).flatMap(([id, setting]) =>
-    isManagedRuleSetting(id, setting, react) ? [id] : [],
+    isManagedRuleSetting(id, setting, react, translated) ? [id] : [],
   )
 }
 
@@ -404,6 +432,7 @@ function allOff(inputs: PresetInputs): Rules {
       ...Object.keys(inputs.table).map((id) => `${PLUGIN_NAME}/${id}`),
       ...SHADCN_RULES.map(qualified),
       ...Object.keys(CORE_RULES).filter((name) => standDown || !react.has(name)),
+      ...(inputs.translated === true ? [JSX_LITERALS_RULE] : []),
     ].map((name) => [name, 'off']),
   )
 }
@@ -413,7 +442,11 @@ export function rulesFor(profile: PresetProfile, inputs: PresetInputs): Rules {
   const rules = allOff(inputs)
   if (profile === 'tokens') return rules
   const input = presetInput(inputs.table)
-  for (const name of input.profiles[profile]) rules[name] = on(input.options[profile][name])
+  const waiting: ReadonlySet<string> = new Set(inputs.translated ? [] : input.needsLocales)
+  for (const name of input.profiles[profile]) {
+    if (!waiting.has(name)) rules[name] = on(input.options[profile][name])
+  }
+  if (inputs.translated === true) rules[JSX_LITERALS_RULE] = ['error', JSX_LITERALS_OPTIONS]
   for (const rule of SHADCN_TOKEN_RULES) rules[qualified(rule)] = shadcnRule(profile, rule, inputs)
   rules[qualified(SHADCN_RESTYLE)] = restyleOptions(profile, inputs.contracts)
   if (CORE_PROFILES.includes(profile))
@@ -424,6 +457,9 @@ export function rulesFor(profile: PresetProfile, inputs: PresetInputs): Rules {
 // ── zones ────────────────────────────────────────────────────────────────────────────────────────
 
 const offAll = (names: readonly string[]): Rules => Object.fromEntries(names.map((n) => [n, 'off']))
+
+const literalsOff = (inputs: PresetInputs): Rules =>
+  inputs.translated === true ? { [JSX_LITERALS_RULE]: 'off' } : {}
 
 /**
  * Zones E and S: eject transfers structure, never tokens. The file is the primitive, so the rules that
@@ -444,6 +480,7 @@ function structureZone(files: readonly string[], inputs: PresetInputs): Override
       [qualified('no-arbitrary-values')]: 'off',
       [qualified('no-inline-styles')]: 'off',
       [qualified('require-static-classes')]: 'off',
+      ...literalsOff(inputs),
     },
   }
 }
@@ -453,7 +490,10 @@ function vendoredZone(files: string, inputs: PresetInputs): Override {
   const input = presetInput(inputs.table)
   return {
     files: [files],
-    rules: offAll([...input.zonesOff.vendored, ...SHADCN_RULES.map(qualified)]),
+    rules: {
+      ...offAll([...input.zonesOff.vendored, ...SHADCN_RULES.map(qualified)]),
+      ...literalsOff(inputs),
+    },
   }
 }
 
@@ -546,6 +586,7 @@ export function buildPreset(inputs: PresetInputs): PresetConfig | undefined {
     if (BRIDGE_LIKE.includes(profile))
       overrides.push(vendoredZone(`${rootGlob(root)}/components/ui/**`, inputs))
   }
+  if (inputs.translated === true) overrides.push({ files: TEST_GLOBS, rules: literalsOff(inputs) })
   // Zone B before E and S: an ejected file inside a bespoke directory keeps the rule off.
   overrides.push(...bespokeZones(inputs.bespoke ?? [], inputs))
   const ejected = inputs.ejected ?? []

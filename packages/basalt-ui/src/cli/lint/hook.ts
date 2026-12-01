@@ -10,7 +10,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
-import { holdsReactRules, managedSettings } from '../../lint/preset'
+import { holdsReactRules, isTranslated, managedSettings } from '../../lint/preset'
 import { weakeningDenial } from '../../lint/weakening-edit'
 import { BUDGET_PATH, RAISE_COMMAND } from '../budget'
 import { CLI_OWNED_KEYS, MANIFEST_PATH, parseManifest } from '../manifest'
@@ -193,7 +193,7 @@ function after(current: string | null, input: NonNullable<HookInput['tool_input'
 }
 
 /** Managed rule ids set by hand in `rules` or any `overrides[].rules` of an oxlint config text. */
-function managedIds(text: string, react: boolean): Set<string> {
+function managedIds(text: string, react: boolean, translated: boolean): Set<string> {
   const config = parseJsonc(text)
   const tables = [
     config?.['rules'],
@@ -201,7 +201,7 @@ function managedIds(text: string, react: boolean): Set<string> {
       ? config['overrides'].map((o: { rules?: unknown }) => o?.rules)
       : []),
   ]
-  return new Set(tables.flatMap((t) => managedSettings(t, react)))
+  return new Set(tables.flatMap((t) => managedSettings(t, react, translated)))
 }
 
 const count = (text: string, needle: string): number => text.split(needle).length - 1
@@ -225,8 +225,12 @@ function manifestDenial(current: string | null, next: string | null): string | n
   const changed = CLI_OWNED_KEYS.filter(
     (key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]),
   )
-  if (changed.length === 0) return null
-  return `${MANIFEST_PATH} keys ${changed.join(', ')} are written by basalt-ui (\`init\`, \`sync\`, \`eject <name> --reason\`); edit only the consumer keys (profile, roots, bespoke, deepRender, authoredContent, viewports, classPrefixes, harnesses, hook, tokens, extra), then run \`basalt-ui sync\`.`
+  if (changed.length === 0) {
+    const was = parseManifest(current)
+    if ('error' in was || !isTranslated(was.manifest) || isTranslated(read.manifest)) return null
+    return `this edit takes ${MANIFEST_PATH} from two or more \`locales\` to fewer, which switches the literal-text guards off; keep every language the app ships, and waive a single line with a reasoned directive.`
+  }
+  return `${MANIFEST_PATH} keys ${changed.join(', ')} are written by basalt-ui (\`init\`, \`sync\`, \`eject <name> --reason\`); edit only the consumer keys (profile, roots, locales, catalogs, bespoke, deepRender, authoredContent, viewports, classPrefixes, harnesses, hook, tokens, extra), then run \`basalt-ui sync\`.`
 }
 /** Every directory a placement writes a `basalt-` file into, whatever the manifest lists today. */
 const MANAGED_AGENT_FILE = new RegExp(
@@ -269,8 +273,9 @@ function denial(
   }
   if (/^\.oxlintrc\.jsonc?$/.test(rel) && next !== null) {
     const react = holdsReactRules(project.manifest)
-    const before = current === null ? new Set<string>() : managedIds(current, react)
-    const added = [...managedIds(next, react)].filter((id) => !before.has(id))
+    const translated = isTranslated(project.manifest)
+    const before = current === null ? new Set<string>() : managedIds(current, react, translated)
+    const added = [...managedIds(next, react, translated)].filter((id) => !before.has(id))
     if (added.length > 0) {
       return `${rel} would set the managed rule ${added.join(', ')} by hand; waive with \`// oxlint-disable-next-line <id> -- <why>\` on the line.`
     }

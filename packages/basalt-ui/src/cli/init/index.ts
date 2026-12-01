@@ -1,6 +1,6 @@
 /**
  * `init --profile tokens|site|bridge|parts|app [--root <path>]... [--tokens-out <css>]
- * [--tokens-json-out <json>] [--extra <file>] [--accent --neutral --vibrancy --selector]`: the one
+ * [--tokens-json-out <json>] [--extra <file>] [--accent --neutral --vibrancy --selector] [--locales en,de]`: the one
  * door into an install (docs/v3/concepts/skills-agent-layer.md 4.1). The profile is declared,
  * never inferred. It declares the manifest, generates the token outputs, installs the profile's
  * peers within their declared ranges (saved exactly), places the managed files through `sync`, seeds the budget and DESIGN.md,
@@ -22,7 +22,7 @@ import { generateRouteTree } from '../route-tree'
 import { parseLegacyLedger } from '../legacy-2x'
 import { HARNESSES, isHarness } from '../harness'
 import type { Harness } from '../harness'
-import { MANIFEST_PATH, PROFILES, readManifest } from '../manifest'
+import { isLocaleTag, MANIFEST_PATH, PROFILES, readManifest } from '../manifest'
 import { isSiblingApp } from '../resolver'
 import { readIfExists } from '../source-text'
 import { retireLegacy } from './upgrade'
@@ -84,6 +84,7 @@ export const FLAGS = {
   'no-install': { type: 'boolean' },
   start: { type: 'boolean' },
   harness: { type: 'string' },
+  locales: { type: 'string' },
 } as const
 
 /** A path inside the repo: relative, no `..`, no line breaks. */
@@ -125,6 +126,16 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
       error: `--harness takes a comma list of ${HARNESSES.join(', ')} (got '${unknown ?? ''}')`,
     }
   }
+  const locales = values.locales
+    ?.split(',')
+    .map((tag) => tag.trim())
+    .filter((tag) => tag !== '')
+  const badTag = locales?.find((tag) => !isLocaleTag(tag))
+  if (badTag !== undefined || locales?.length === 0) {
+    return {
+      error: `--locales takes a comma list of language tags, the source one first, like en,de (got '${badTag ?? ''}')`,
+    }
+  }
   const roots = [...new Set((values.root ?? ['.']).map(clean))]
   const tokensOut = clean(
     values['tokens-out'] ?? `${roots[0] === '.' ? '' : `${roots[0]}/`}tokens.css`,
@@ -159,6 +170,7 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
       noInstall: values['no-install'] === true,
       start: values.start === true,
       ...(harnesses === undefined ? {} : { harnesses: [...new Set(harnesses)] as Harness[] }),
+      ...(locales === undefined ? {} : { locales: [...new Set(locales)] }),
     },
   }
 }

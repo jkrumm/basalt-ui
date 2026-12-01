@@ -29,6 +29,7 @@ export const COMMAND_OPTIONS: Record<
     'no-install': { type: 'boolean' },
     start: { type: 'boolean' },
     harness: { type: 'string' },
+    locales: { type: 'string' },
   },
   sync: {
     force: { type: 'boolean' },
@@ -201,17 +202,18 @@ export const USAGE =
   '  JSON on stdin and is called only by .basalt/hook.mjs; it is exempt from the unknown-flag exit 1\n' +
   '  because every hook failure exits 2.\n\n' +
   'doctor\n' +
-  '  Thirteen checks on THIS install: manifest, version drift, peers, presets, lint scan, AGENTS block,\n' +
+  '  Fourteen checks on THIS install: manifest, version drift, peers, presets, lint scan, AGENTS block,\n' +
   '  skills and rules, the hook (run from a subdirectory on a seeded offender), the formatter fence,\n' +
-  '  token sheets, the eject ceiling with the record, app wiring and what a 2.x install left. Each is pass,\n' +
-  '  fail or SKIPPED; SKIPPED exits non-zero. Every failure names the command or setup step that fixes it.\n\n' +
+  '  token sheets, the eject ceiling with the record, app wiring, what a 2.x install left and, with two or\n' +
+  '  more locales, the translations (catalogues, strict compile, provider locale). Each is pass, fail or\n' +
+  '  SKIPPED; SKIPPED exits non-zero. Every failure names the command or setup step that fixes it.\n\n' +
   'migrate --from <x.y.z> --profile <tokens|site|bridge|parts|app> [--json] [--check]\n' +
   "  The upgrade worklist: reads the app's imports and prints each migration row newer than --from that\n" +
   '  touches them (renames, removals, token and storage keys), with file:line. Writes nothing. --check\n' +
   '  exits 1 while a removed symbol is still imported; --json prints the report. Read MIGRATING.md beside it.\n\n' +
   'init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--tokens-out <css>] [--tokens-json-out <json>]\n' +
   '     [--extra <file>] [--accent <#hex>] [--neutral <name>] [--vibrancy <n>] [--selector <sel>] [--no-install]\n' +
-  '     [--start] [--harness <claude-code,codex,opencode,pi>]\n' +
+  '     [--start] [--harness <claude-code,codex,opencode,pi>] [--locales <en,de,…>]\n' +
   '  The one door into an install. The profile is declared, never inferred (exit 1 without it); each --root\n' +
   '  (default: the roots already recorded at that profile, else .) is declared with it. Paths are relative to the repo root. Writes .basalt/manifest.json and the\n' +
   "  token outputs, installs the profile's peers within their declared ranges, saved exactly, with the lockfile's package manager, places the\n" +
@@ -226,6 +228,8 @@ export const USAGE =
   '  On a 2.x install it reads the old manifest: removes each agent file 2.x placed that nobody edited,\n' +
   '  the .oxlintrc.json it seeded and its guard-hook entry, then writes the 3.x manifest (--root\n' +
   '  defaults to the 2.x basalt.roots). It leaves anything else, and doctor names it.\n\n' +
+  '  --locales names the languages the app ships, the source one first; it writes `locales` in the manifest. With two or\n' +
+  '  more, lint refuses literal text and doctor checks that every catalogue is complete (docs/recipes/localise.md).\n\n' +
   '  --harness names the agent harnesses the layer is placed for (default: the ones whose directory\n' +
   '  is in the repo, else claude-code); it writes `harnesses` in .basalt/manifest.json, which sync reads.\n\n' +
   'sync [--check] [--force]\n' +

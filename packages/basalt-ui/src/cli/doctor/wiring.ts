@@ -130,15 +130,18 @@ const check5 = (name: string): Check => ({
   },
 })
 
-/** Whether the install root or the app has a `check` script, the name the shipped files run as the gate. */
-function hasCheckScript(ctx: Ctx): boolean {
+/** The `scripts` of the packages that may hold the gate: the install root's and the app's. */
+export function gateScripts(ctx: Ctx): Readonly<Record<string, unknown>>[] {
   const app = resolveAppDir(ctx.root)
   const files = ['package.json', ...('error' in app ? [] : [join(app.rel, 'package.json')])]
-  return files.some((file) => {
-    const scripts = readJson(ctx.root, file)?.['scripts'] as Record<string, unknown> | undefined
-    return typeof scripts?.['check'] === 'string'
-  })
+  return files.map(
+    (file) => (readJson(ctx.root, file)?.['scripts'] as Record<string, unknown> | undefined) ?? {},
+  )
 }
+
+/** Whether the install root or the app has a `check` script, the name the shipped files run as the gate. */
+const hasCheckScript = (ctx: Ctx): boolean =>
+  gateScripts(ctx).some((scripts) => typeof scripts['check'] === 'string')
 
 /** CLAUDE.md in `dir` or above, up to the git root (or the install root when there is none). */
 function claudeMdAbove(root: string): string[] {

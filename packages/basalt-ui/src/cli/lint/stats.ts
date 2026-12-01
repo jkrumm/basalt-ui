@@ -8,7 +8,7 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, extname, basename, join, resolve } from 'node:path'
 
-import { holdsReactRules, isManagedRuleId } from '../../lint/preset'
+import { holdsReactRules, isManagedRuleId, isTranslated } from '../../lint/preset'
 import { countRows, rowsOfRoot } from '../eject/ledger'
 import { JS_FILE, runOxlint, STYLE_FILE } from './engine'
 import type { Finding, Project } from './engine'
@@ -125,7 +125,7 @@ function honouredIn(rel: string, text: string): Directive[] {
 function waiversOf(
   project: Project,
   rel: string,
-  { deepRender, react }: { deepRender: boolean; react: boolean },
+  { deepRender, react, translated }: { deepRender: boolean; react: boolean; translated: boolean },
 ): Waiver[] {
   if (!JS_FILE.test(rel) && !STYLE_FILE.test(rel)) return []
   const text = readFileSync(resolve(project.root, rel), 'utf8')
@@ -136,7 +136,7 @@ function waiversOf(
     const ids =
       d.ids.length === 0
         ? every
-        : d.ids.filter((id) => tool === 'stylelint' || isManagedRuleId(id, react))
+        : d.ids.filter((id) => tool === 'stylelint' || isManagedRuleId(id, react, translated))
     if (ids.length === 0) return []
     const fileLevel = tool === 'oxlint' && d.kind === '' && deepRender && d.ids.length > 0
     const held = fileLevel ? suppressedBy(project, rel, text, { ...d, ids }) : undefined
@@ -154,9 +154,10 @@ function waiversOf(
 export function countSource(project: Project, files: readonly string[]): SourceCount {
   const deepRender = new Set(project.manifest?.deepRender ?? [])
   const react = holdsReactRules(project.manifest)
+  const translated = isTranslated(project.manifest)
   return {
     waivers: files.flatMap((rel) =>
-      waiversOf(project, rel, { deepRender: deepRender.has(rel), react }),
+      waiversOf(project, rel, { deepRender: deepRender.has(rel), react, translated }),
     ),
     seams: countSeams(project, files),
   }

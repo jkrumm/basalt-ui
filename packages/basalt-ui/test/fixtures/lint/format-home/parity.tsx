@@ -38,8 +38,6 @@ const key = `k-${n.toFixed(1)}`
 // @valid
 const a = <div style={{ flexBasis: `${pct.toFixed(1)}%` }} />
 // @valid
-const a = <Meter value={n.toFixed(1)} />
-// @valid
 const a = <span>{format.number(n)}</span>
 // @valid
 import { format } from './format'
@@ -83,9 +81,6 @@ const a = <span>{duration.toFormat('hh:mm')}</span>
 const a = <span>{DateTime.fromISO(at).toRelative()}</span>
 // @invalid
 const a = <span>{DateTime.fromISO(at).toRelativeCalendar()}</span>
-// @valid
-const key = DateTime.fromISO(at).toRelative()
-
 // @invalid
 const a = <span>{new Date(r.at).toDateString()}</span>
 

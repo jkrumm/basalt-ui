@@ -1,16 +1,14 @@
 /**
  * `primitive-bypass` under ESLint's RuleTester, one suite per form from its fixture file. The
- * oxlint host run covers these suites too (see `import-boundary.test.ts`). The `Intl` form is on
- * in the table.
+ * oxlint host run covers these suites too (see `import-boundary.test.ts`).
  */
 import { describe, expect, it } from 'bun:test'
 import type { Rule } from 'eslint'
-import { Linter, RuleTester } from 'eslint'
+import { RuleTester } from 'eslint'
 
-import { buildRule, formMessage } from '../../factory'
-import { isEnabled, renderCoverage } from '../../rule-table'
+import { formMessage } from '../../factory'
 import { enabledRule, fixtureSuites, readFixture } from './import-boundary.cases'
-import { CHART_KINDS, PRIMITIVE_BYPASS, primitiveBypassRules } from './primitive-bypass'
+import { CHART_KINDS, PRIMITIVE_BYPASS } from './primitive-bypass'
 
 RuleTester.describe = describe
 RuleTester.it = it
@@ -37,7 +35,6 @@ describe('primitive-bypass forms', () => {
       'table-rows',
       'list-rows',
       'chart-body-root',
-      'intl-format',
       'figure-readout',
     ])
   })
@@ -65,33 +62,5 @@ describe('primitive-bypass forms', () => {
   it('treats Meter and BarList as not chart kinds', () => {
     expect(CHART_KINDS.has('Meter')).toBe(false)
     expect(CHART_KINDS.has('BarList')).toBe(false)
-  })
-})
-
-describe('the Intl form', () => {
-  const code = "const f = new Intl.DateTimeFormat('de-DE')"
-  const run = (rule: ReturnType<typeof buildRule>) =>
-    new Linter().verify(code, [
-      {
-        plugins: { basalt: { rules: { 'primitive-bypass': rule } } },
-        rules: { 'basalt/primitive-bypass': 'error' },
-      },
-    ] as never)
-
-  it('is enabled in the table, so the table rule fires and names useFormat', () => {
-    const form = PRIMITIVE_BYPASS.forms.find((f) => f.id === 'intl-format')
-    expect(form && isEnabled(form)).toBe(true)
-    const messages = run(buildRule('primitive-bypass', PRIMITIVE_BYPASS))
-    expect(messages.map((m) => m.messageId)).toEqual(['intl-format'])
-    expect(messages[0]?.message).toContain('useFormat')
-    expect(renderCoverage({ table: primitiveBypassRules })).not.toContain(
-      'not guarded: basalt/primitive-bypass/intl-format',
-    )
-  })
-
-  it('fires through the enabled-rule helper too', () => {
-    expect(run(enabledRule('primitive-bypass', PRIMITIVE_BYPASS)).map((m) => m.messageId)).toEqual([
-      'intl-format',
-    ])
   })
 })
