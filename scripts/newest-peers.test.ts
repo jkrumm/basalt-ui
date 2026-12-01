@@ -36,20 +36,25 @@ describe('rangesOf', () => {
 
 describe('moveManifest', () => {
   const newest = new Map([['engine', '1.0.5']])
+  const manifest = () => ({
+    dependencies: { engine: '~1.0.0' },
+    devDependencies: { engine: '1.0.0' },
+  })
 
   it("keeps basalt-ui's shipped ranges and moves its other fields", () => {
-    const manifest = { dependencies: { engine: '~1.0.0' }, devDependencies: { engine: '1.0.0' } }
-    moveManifest(manifest, newest, { keep: 'dependencies', overrides: [] })
-    expect(manifest).toEqual({
+    const moved = manifest()
+    moveManifest(moved, newest, 'dependencies')
+    expect(moved).toEqual({
       dependencies: { engine: '~1.0.0' },
       devDependencies: { engine: '1.0.5' },
     })
   })
 
-  it('forces an engine for the whole workspace through the root overrides', () => {
-    const manifest = { overrides: { other: '2.0.0' } }
-    const moves = moveManifest(manifest, newest, { keep: null, overrides: ['engine', 'unmoved'] })
-    expect(manifest.overrides).toEqual({ other: '2.0.0', engine: '1.0.5' } as never)
-    expect(moves).toEqual(['overrides.engine -> 1.0.5'])
+  it('moves every field of an app manifest and names each move', () => {
+    const moved = manifest()
+    expect(moveManifest(moved, newest, null)).toEqual([
+      'engine ~1.0.0 -> 1.0.5',
+      'engine 1.0.0 -> 1.0.5',
+    ])
   })
 })

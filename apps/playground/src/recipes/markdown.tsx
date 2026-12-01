@@ -24,7 +24,7 @@ export function MarkdownRegion() {
         Author text may be `trusted`; text from a model never is.
       </Callout>
       <Markdown contentTrust="untrusted">{reply}</Markdown>
-      <CodeBlock lang="bash" code="bun add basalt-ui react-markdown remark-gfm" />
+      <CodeBlock lang="bash" code="bun add basalt-ui" />
     </ArticleLayout>
   )
 }
