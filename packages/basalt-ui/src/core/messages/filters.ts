@@ -37,7 +37,7 @@ export const filters = {
   'filters.off': 'Off',
   'filters.filter': 'Filter',
   'filters.showing': (f, shown, total) => `Showing ${f.number(shown)} of ${f.number(total)}`,
-  'filters.count': (_f, n) => (n > 0 ? `Filters (${n})` : 'Filters'),
-  'filters.moreFilters': (_f, n) => `${n} more filters`,
-  'filters.selected': (_f, n) => `${n} selected`,
+  'filters.count': (f, n) => (n > 0 ? `Filters (${f.number(n)})` : 'Filters'),
+  'filters.moreFilters': (f, n) => `${f.number(n)} more filters`,
+  'filters.selected': (f, n) => `${f.number(n)} selected`,
 } satisfies Partial<BasaltMessages>

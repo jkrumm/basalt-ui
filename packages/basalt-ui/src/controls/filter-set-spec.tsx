@@ -161,6 +161,7 @@ function Fold({
   size: 'sm' | 'md'
 }): ReactElement {
   const t = useMessages(filters)
+  const numbers = useFormat()
   return (
     <Popover>
       <PopoverTrigger
@@ -173,7 +174,7 @@ function Fold({
           />
         }
       >
-        +{folded.length}
+        +{numbers.number(folded.length)}
       </PopoverTrigger>
       <PopoverContent aria-label={t('filters.showMore')} align="end" className="w-80 max-w-[90vw]">
         <FoldedControls>

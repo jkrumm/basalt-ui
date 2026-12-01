@@ -10,6 +10,7 @@
  */
 import { cloneElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import { useFormat } from '../../core/format'
 import { ObjectMenu } from '../../core/object-menu'
 import { bindActions } from '../../core/standard-actions'
 import { CardGrid } from '../../page/card-grid'
@@ -131,6 +132,7 @@ function sectionsOf<T>(model: TableModel<T>): readonly Section<T>[] | undefined 
 
 export function GalleryLayout<T>({ model }: { model: TableModel<T> }): ReactElement {
   const env = cellEnvOf(model)
+  const numbers = useFormat()
   const sections = sectionsOf(model)
   const grid = (rows: readonly ModelRow<T>[]): ReactElement => (
     <CardGrid min="narrow">
@@ -159,7 +161,7 @@ export function GalleryLayout<T>({ model }: { model: TableModel<T> }): ReactElem
                   data-slot="table-gallery-count"
                   className="inline-flex h-5 items-center rounded-chip bg-secondary px-1.5 text-xs text-muted-foreground tabular-nums"
                 >
-                  {section.count}
+                  {numbers.number(section.count)}
                 </span>
               </header>
               {grid(section.rows)}

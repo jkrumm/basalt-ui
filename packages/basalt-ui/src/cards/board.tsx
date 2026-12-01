@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import type { ComponentType, CSSProperties, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { useFormat } from '../core/format'
 import { landing } from '../core/drag-landing'
 import { kanban } from '../core/messages/kanban'
 import { useMessages } from '../core/messages/use-messages'
@@ -334,6 +335,7 @@ function BoardColumn<C extends string>({
   empty: string
   children: ReactNode
 }): ReactElement {
+  const numbers = useFormat()
   const ref = useRef<HTMLElement>(null)
   const [over, setOver] = useState(false)
 
@@ -370,7 +372,7 @@ function BoardColumn<C extends string>({
             {col.label}
           </h3>
           <span data-slot="board-count" className="text-xs text-muted-foreground tabular-nums">
-            {count}
+            {numbers.number(count)}
           </span>
         </span>
         {col.total !== undefined && (

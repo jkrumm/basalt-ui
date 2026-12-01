@@ -8,6 +8,7 @@ import { cn } from '../core/cn'
 import { TargetMenu } from '../core/card-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { elementTarget } from '../core/standard-actions'
+import { useFormat } from '../core/format'
 import type { Tone } from '../core/ports'
 
 /**
@@ -187,6 +188,7 @@ export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
   const named = 'actions' in trigger || 'onCloseOthers' in trigger
   const { className, count, attention, tone, actions, onCloseOthers, children, ...props } = trigger
   const look = use(LookContext)
+  const numbers = useFormat()
   const tab = (
     <BaseTabs.Tab
       {...props}
@@ -219,7 +221,7 @@ export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
             attention === true ? 'text-bad' : 'text-muted-foreground',
           )}
         >
-          {count}
+          {numbers.number(count)}
         </span>
       )}
     </BaseTabs.Tab>

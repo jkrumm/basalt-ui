@@ -17,6 +17,7 @@
  */
 import { Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ComponentType, MouseEvent, ReactElement, ReactNode } from 'react'
+import { useFormat } from '../../core/format'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
 import { useDebouncedCallback } from '../../core/debounce'
@@ -507,6 +508,7 @@ function ModifiedMark(): ReactElement {
  */
 export function ViewStrip<T>({ c }: { c: ViewsController<T> }): ReactElement {
   const t = useMessages(table)
+  const numbers = useFormat()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const [adding, setAdding] = useState<HTMLElement | null>(null)
   const layouts = c.model.layouts.length > 1
@@ -551,7 +553,7 @@ export function ViewStrip<T>({ c }: { c: ViewsController<T> }): ReactElement {
                     data-slot="table-view-count"
                     className="text-xs font-normal text-muted-foreground tabular-nums"
                   >
-                    {count}
+                    {numbers.number(count)}
                   </span>
                 )}
                 {isActive && c.modified && <ModifiedMark />}
