@@ -4,9 +4,10 @@
  * silently matches nothing and an invalid option aborts or pauses a rule, so every form is proven to
  * fire here and not through the plugin directly.
  *
- * Per profile (`bridge`, `parts`, `app`) the project holds every fixture block as its own file; a
- * block that carries rule options or a filename gets a project of its own that extends the shipped
- * file and sets just that rule's options. The plugin is a bundle of the working tree installed as
+ * Per profile (`bridge`, `parts`, `app`) the project holds every fixture block as its own file. A
+ * block that carries rule options or a filename goes into a project that extends the shipped file and
+ * sets just that rule's options, shared by the blocks that set the same ones under other paths: each
+ * project is one more oxlint start. The plugin is a bundle of the working tree installed as
  * `node_modules/basalt-ui/lint`, next to a byte copy of each shipped preset.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test'
@@ -216,6 +217,24 @@ const runsAt = (block: Block, profile: Shipped): boolean =>
   !formOffAt(block, profile) &&
   !(profile === 'bridge' && block.ruleId === 'tw-off-law' && PARTS_ONLY.includes(block.form.id))
 
+type OwnProject = { rules: Record<string, unknown>; files: Map<string, Block> }
+
+/** One project per set of rule options, and another one for each further block that takes a used path. */
+function ownProjects(blocks: Block[]): OwnProject[] {
+  const projects: OwnProject[] = []
+  for (const block of blocks) {
+    const rules: OwnProject['rules'] = block.options
+      ? { [`basalt/${block.ruleId}`]: ['error', ...block.options] }
+      : {}
+    const path = block.filename ?? `src/cases/${block.ruleId}/${block.form.id}.tsx`
+    const same = JSON.stringify(rules)
+    const free = projects.find((p) => JSON.stringify(p.rules) === same && !p.files.has(path))
+    if (free) free.files.set(path, block)
+    else projects.push({ rules, files: new Map([[path, block]]) })
+  }
+  return projects
+}
+
 type Outcome = { block: Block; found: Diagnostic[] }
 const outcomes: Record<Shipped, Outcome[]> = { bridge: [], parts: [], app: [] }
 
@@ -239,23 +258,22 @@ beforeAll(async () => {
     for (const [path, block] of placed) {
       outcomes[profile].push({ block, found: found.filter((d) => d.filename === path) })
     }
-    // Blocks with their own options or file path: one project each, the shipped file extended.
-    let n = 0
-    for (const block of BLOCKS.filter(needsOwnProject)) {
-      const dir = join(tmp, `${profile}-own-${n++}`)
-      const override = block.options
-        ? { rules: { [`basalt/${block.ruleId}`]: ['error', ...block.options] } }
-        : {}
+    // Blocks with their own options or file path: the shipped file extended.
+    for (const [n, { rules, files }] of ownProjects(BLOCKS.filter(needsOwnProject)).entries()) {
+      const dir = join(tmp, `${profile}-own-${n}`)
       write(
         join(dir, '.oxlintrc.json'),
-        JSON.stringify({ extends: [`../${extend(profile).slice(2)}`], ...override }),
+        JSON.stringify({ extends: [`../${extend(profile).slice(2)}`], rules }),
       )
-      const path = block.filename ?? `src/cases/${block.ruleId}/${block.form.id}.tsx`
-      write(join(dir, path), block.code)
-      outcomes[profile].push({ block, found: lint(dir, [path]).filter((d) => d.filename === path) })
+      for (const [path, block] of files) write(join(dir, path), block.code)
+      const found = lint(dir, [...files.keys()])
+      for (const [path, block] of files) {
+        outcomes[profile].push({ block, found: found.filter((d) => d.filename === path) })
+      }
     }
   }
-}, 120_000)
+  // A hang guard: the hook is some 70 oxlint starts in a row, several times slower on a busy step host.
+}, 300_000)
 
 // Explicit ceiling: bun's 5 s default hook timeout also fails a sync teardown stalled by host load.
 afterAll(() => rmSync(tmp, { recursive: true, force: true }), 60_000)
