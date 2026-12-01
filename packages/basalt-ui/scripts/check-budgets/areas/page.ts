@@ -48,13 +48,20 @@ export const rows: readonly RowDef[] = [
     // 159300 -> 159900 (Issue 3760): 159790 B measured; PropertyList reads a typed number as the locale writes it, and filter text takes the provider's format.
     // 159900 -> 160100 (Issue 3978): 160006 B measured; tabs, menus and the frame head read a lazy label at the provider's locale.
     // 160100 -> 160300 (Issue 3946): 160117 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
-    ceiling: 160300,
+    ceiling: 161100,
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]
 
 export const raises: Raises = {
   'page-subpath': [
+    {
+      from: 160300,
+      to: 161100,
+      consumer:
+        "the built-in strings moved into the message catalogue (Issue 3945, 161002 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+      repo: 'basalt-ui',
+    },
     {
       from: 160100,
       to: 160300,

@@ -13,8 +13,8 @@ export const rows: readonly RowDef[] = [
     order: 425,
     label: 'form, whole barrel (gzip B minus base0, src/form, peers bundled)',
     // 37111 B measured at the first complete build (the TanStack Form engine is most of it), plus 5 percent.
-    // 41400 for 41363 measured (Issue 3945).
-    ceiling: 41400,
+    // 41500 for 41487 measured (Issue 3945).
+    ceiling: 41500,
     measure: () => measureSource(reExportAll({ form: 'form/index' })),
   },
 ]
@@ -23,9 +23,9 @@ export const raises: Raises = {
   'form-subpath': [
     {
       from: 39000,
-      to: 41400,
+      to: 41500,
       consumer:
-        "the built-in strings moved into the message catalogue (Issue 3945, 41363 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
+        "the built-in strings moved into the message catalogue (Issue 3945, 41487 B measured): the part reads its words by key, shared ones from the one `common` table, so the four language packs and an app's overrides reach every one",
       repo: 'basalt-ui',
     },
   ],
