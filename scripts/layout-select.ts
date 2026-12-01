@@ -11,14 +11,15 @@
  *   - a changed fixture runs the tests named for it (`fixture/ui-choice-fixture.tsx` -> `ui-choice`), and the
  *     tests named for any `src/` module the fixture imports directly;
  *   - a changed `src/` file runs the tests whose name carries the file's name or its folder's
- *     (`src/charts/Meter.tsx` -> `meter-*`, `charts-*`);
+ *     (`src/charts/Meter.tsx` -> `meter-*`, `charts-*`), and the tests that read it by path (the tier sheet
+ *     `src/table/table.css` is read off disk, not imported, so the import walk cannot see it), or import a shared helper that does;
  *   - a change the name cannot place (the theme, the tokens, the provider, the harness, a dependency bump) runs
  *     the SMOKE set, a few small files that fail on a broken page, a broken token layer or a broken harness;
  *   - a changed playground kit page or the nav model runs the tests that sweep those pages (`PAGE_SWEEPS`);
  *   - a changed `src/table/` file runs the kit pages that render a DataTable (`TABLE_PAGES`);
  *   - a change no page can see (docs, scripts, unit tests, the CLI, the linter) runs nothing.
  *
- * The match is by NAME, and a name is a heuristic: it can miss a test that guards a component indirectly. That
+ * The match is by NAME (or by the path a test reads), and a name is a heuristic: it can miss a test that guards a component indirectly. That
  * is the price of the speed, and the reason master keeps the full suite: a test the pick missed fails in master's next full run.
  * Every pick prints its reason on stderr.
  *
@@ -176,6 +177,30 @@ export function fixtureImports(fixtureFile: string, source: string): string[] {
   return out
 }
 
+/** Whether a layout file's source imports `file` (repo-relative) by a relative path, matched on its base name. */
+export function importsFile(text: string, file: string): boolean {
+  const stem = (file.split('/').pop() ?? file).replace(/\.[a-z]+$/i, '')
+  return new RegExp(`from\\s+['"](?:\\.\\.?/)+(?:[\\w.-]+/)*${escapeRegExp(stem)}['"]`).test(text)
+}
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * Whether a layout test's source reads the `src/` file `rel` (`table/table.css`) by path: its segments quoted after `'src'`
+ * in a `join(...)`, as `join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css')`, or the slash form `src/css/cursor.css`.
+ * Comments are stripped first, so a test that only names the file in a comment does not read it.
+ */
+export function readsSrc(rel: string, text: string): boolean {
+  const code = text
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '')
+    .replace(/\s\/\/[^\n]*/g, '')
+  const quoted = ['src', ...rel.split('/')]
+    .map((s) => `['"]${escapeRegExp(s)}['"]`)
+    .join('\\s*,\\s*')
+  return new RegExp(`${quoted}|(?<![\\w.-])src/${escapeRegExp(rel)}['"\`]`).test(code)
+}
+
 export interface SelectInput {
   /** repo-relative paths changed on the branch (committed, staged, unstaged, untracked) */
   changed: readonly string[]
@@ -183,9 +208,16 @@ export interface SelectInput {
   tests: readonly string[]
   /** fixture file (repo-relative) -> its source text; only the `*-fixture.tsx` files are read */
   fixtureSources?: ReadonlyMap<string, string>
+  /** every layout test file (repo-relative) -> its source text: a test that reads a `src/` file by path runs with it */
+  testSources?: ReadonlyMap<string, string>
 }
 
-export function selectLayout({ changed, tests, fixtureSources }: SelectInput): Selection {
+export function selectLayout({
+  changed,
+  tests,
+  fixtureSources,
+  testSources,
+}: SelectInput): Selection {
   const picked = new Map<string, string>()
   let smoke = ''
   const pick = (file: string, why: string) => {
@@ -249,6 +281,21 @@ export function selectLayout({ changed, tests, fixtureSources }: SelectInput): S
     const importers = importedBy.get(file.replace(/\.[a-z]+$/, '')) ?? []
     let n = 0
     for (const s of importers) n += byWords(words(s), `${file} is imported by fixture ${s}-fixture`)
+    const sources = testSources ?? new Map<string, string>()
+    let reads = 0
+    for (const [reader, text] of sources) {
+      if (!readsSrc(rest.join('/'), text)) continue
+      // a layout test reads the file itself; a shared helper's readers are the tests that import it
+      const users = tests.includes(reader)
+        ? [reader]
+        : tests.filter((t) => importsFile(sources.get(t) ?? '', reader))
+      for (const test of users) {
+        pick(test, `${file} is read by ${reader}`)
+        reads++
+      }
+    }
+    // a shared file reaches every page: a reader places its tests, but the smoke set still runs
+    if (!SHARED.has(top)) n += reads
     // the file's own name, then its folders below `src/` (`ui` and the shared folders are too broad to name a test)
     n += byWords(words(stem), `${file} by name`)
     for (const dir of rest.slice(0, -1)) {
@@ -269,6 +316,18 @@ export function selectLayout({ changed, tests, fixtureSources }: SelectInput): S
 function git(args: string[]): string | null {
   const r = spawnSync('git', args, { encoding: 'utf8' })
   return r.status === 0 ? r.stdout.trim() : null
+}
+
+/** Every layout source file (tests, fixtures and helpers), repo-relative: a helper that reads a `src/` file is one of them. */
+function listSources(dir: string): string[] {
+  const out: string[] = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (entry.name !== 'node_modules') out.push(...listSources(path))
+    } else if (/\.tsx?$/.test(entry.name)) out.push(path)
+  }
+  return out.toSorted()
 }
 
 function listTests(dir: string): string[] {
@@ -314,7 +373,13 @@ if (import.meta.main) {
         fixtureSources.set(`${fixtureDir}/${f}`, readFileSync(`${fixtureDir}/${f}`, 'utf8'))
     }
   }
-  const { files, reasons } = selectLayout({ changed: [...changed], tests, fixtureSources })
+  const testSources = new Map(listSources(LAYOUT).map((t) => [t, readFileSync(t, 'utf8')] as const))
+  const { files, reasons } = selectLayout({
+    changed: [...changed],
+    tests,
+    fixtureSources,
+    testSources,
+  })
   console.error(
     files.length === 0
       ? `layout-select: ${changed.size} changed files, none reaches a layout test; master's CI run runs the full suite`
