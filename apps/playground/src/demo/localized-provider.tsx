@@ -1,6 +1,7 @@
 /**
  * `BasaltProvider` in the reader's language (`i18n.ts`). English renders at once from `PAGE_FORMAT`;
- * another language waits for its pack on the first load, and keeps the shown one while a switch loads.
+ * another language waits for its pack on the first load, and a switch keeps the shown language until
+ * the next pack has loaded, so the tree never unmounts after its first render.
  */
 import type { BasaltMessages, BasaltProviderProps } from 'basalt-ui'
 import { BasaltProvider } from 'basalt-ui/router'
@@ -10,11 +11,15 @@ import { loadPack, useLocale } from './i18n'
 import type { Locale } from './i18n'
 import { PAGE_FORMAT } from './page-format'
 
-type Loaded = { locale: Locale; messages: BasaltMessages }
+type Shown = { locale?: Locale; messages?: BasaltMessages }
+
+/** English sets nothing over `PAGE_FORMAT`. */
+const ENGLISH: Shown = {}
 
 export function LocalizedProvider(props: BasaltProviderProps): ReactElement | null {
   const locale = useLocale()
-  const [loaded, setLoaded] = useState<Loaded | null>(null)
+  const [startedEnglish] = useState(locale === 'en-GB')
+  const [loaded, setLoaded] = useState<Shown | null>(null)
   useEffect(() => {
     let current = true
     void loadPack(locale)?.then((messages) => {
@@ -24,7 +29,7 @@ export function LocalizedProvider(props: BasaltProviderProps): ReactElement | nu
       current = false
     }
   }, [locale])
-  if (locale !== 'en-GB' && loaded === null) return null
-  const translated = locale === 'en-GB' ? null : loaded
-  return <BasaltProvider {...props} {...PAGE_FORMAT} {...translated} />
+  const shown = locale === 'en-GB' ? ENGLISH : (loaded ?? (startedEnglish ? ENGLISH : null))
+  if (shown === null) return null
+  return <BasaltProvider {...props} {...PAGE_FORMAT} {...shown} />
 }
