@@ -25,6 +25,9 @@
   --basalt-fleet6-succeeded: #6b6b6b;
   --basalt-fleet6-rolledBack: #c07e3c;
   --basalt-fleet6-failed: #af293e;
+  --basalt-reachSlo-healthy: #5c5c5c;
+  --basalt-reachSlo-stem: #adadad;
+  --basalt-reachInboundLeads-trend: #5c5c5c;
 }
 @media not print {
   :root[data-theme='dark'] {
@@ -51,6 +54,9 @@
     --basalt-fleet6-succeeded: #a8a8a8;
     --basalt-fleet6-rolledBack: #f9a13d;
     --basalt-fleet6-failed: #e46360;
+    --basalt-reachSlo-healthy: #c4c4c4;
+    --basalt-reachSlo-stem: #5c5c5c;
+    --basalt-reachInboundLeads-trend: #c4c4c4;
   }
 }
 @media not print {
@@ -79,6 +85,9 @@
       --basalt-fleet6-succeeded: #a8a8a8;
       --basalt-fleet6-rolledBack: #f9a13d;
       --basalt-fleet6-failed: #e46360;
+      --basalt-reachSlo-healthy: #c4c4c4;
+      --basalt-reachSlo-stem: #5c5c5c;
+      --basalt-reachInboundLeads-trend: #c4c4c4;
     }
   }
 }

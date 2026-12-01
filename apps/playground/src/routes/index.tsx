@@ -30,6 +30,70 @@ const ACCOUNT_PAGES = [
   },
 ] as const
 
+/** The ten ReUI blocks rebuilt from public exports (docs/v3/verdicts/reach-references.md): no nav entry, the nav is at its cap. */
+const REFERENCE_BUILDS = [
+  {
+    to: '/kit/reach/slo',
+    label: 'Reliability index',
+    line: 'A table of SLOs beside a ranked budget chart, one focus for both.',
+    parts: 'DataPanel, frameTabs, CartesianChart, useChartFocus',
+  },
+  {
+    to: '/kit/reach/campaigns',
+    label: 'Campaign performance',
+    line: 'A six-figure strip over a table of sparklines, bullets and toned changes.',
+    parts: 'DataPanel, c.spark, c.meter, c.progress',
+  },
+  {
+    to: '/kit/reach/service-visits',
+    label: 'Service visits',
+    line: 'A three-week day grid per kitchen with a coverage meter.',
+    parts: 'c.run, c.cell, DateStepper',
+  },
+  {
+    to: '/kit/reach/product-kpis',
+    label: 'Product KPIs',
+    line: 'Revenue, profit and a weekly promo strip per product, scored against guardrails.',
+    parts: 'c.spark, c.meter, rowState',
+  },
+  {
+    to: '/kit/reach/prospects',
+    label: 'Prospects',
+    line: 'Counted intent tiles that filter a table of companies.',
+    parts: 'frameTiles, c.meter, c.select',
+  },
+  {
+    to: '/kit/reach/inbound-leads',
+    label: 'Inbound leads',
+    line: 'This year against last, with a fitted trend.',
+    parts: 'ChartCard, custom series',
+  },
+  {
+    to: '/kit/reach/floor-price',
+    label: 'Floor price',
+    line: 'A spread band, a recolored floor under an alert line, a figure strip.',
+    parts: 'ChartCard, band series, refLine',
+  },
+  {
+    to: '/kit/reach/job-tiles',
+    label: 'Job health tiles',
+    line: 'Four stat tiles over the jobs they summarise.',
+    parts: 'StatCard, MiniBars, Sparkline, Meter',
+  },
+  {
+    to: '/kit/reach/run-history',
+    label: 'Run history',
+    line: 'Each job’s last runs as a tracker: height is duration, color the outcome.',
+    parts: 'DataPanel, c.spark capsules',
+  },
+  {
+    to: '/kit/reach/energy',
+    label: 'Energy',
+    line: 'Charge plan, price and self-sufficiency as three small chart cards.',
+    parts: 'ChartCard, zones, PageAside',
+  },
+] as const
+
 function IndexRoute(): ReactElement {
   const locale = useLocale()
   return (
@@ -51,6 +115,22 @@ function IndexRoute(): ReactElement {
           )
         })}
       </CardGrid>
+      <Section
+        title="Rebuilt references"
+        summary="Ten ReUI blocks built from the public exports alone, each with its query, URL state and phone layout."
+      >
+        <CardGrid min="narrow">
+          {REFERENCE_BUILDS.map((entry) => (
+            <Card key={entry.to} render={<Link to={entry.to} />}>
+              <div className="flex flex-col gap-1">
+                <span className="text-sm font-medium text-foreground">{entry.label}</span>
+                <span className="text-sm text-muted-foreground">{entry.line}</span>
+                <span className="font-mono text-xs text-muted-foreground">{entry.parts}</span>
+              </div>
+            </Card>
+          ))}
+        </CardGrid>
+      </Section>
       <Section
         title="Account pages"
         summary="Drawn outside the shell. The demo signs in with demo and demo."
