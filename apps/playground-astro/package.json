@@ -20,7 +20,7 @@
     "@tanstack/react-virtual": "3.14.14",
     "astro": "7.4.13",
     "basalt-ui": "workspace:*",
-    "d3-scale": "4.0.2",
+    "d3-scale": "4.0.3",
     "motion": "14.14.0",
     "react": "^19.3.0",
     "react-day-picker": "10.0.2",
