@@ -59,7 +59,10 @@ describe('number-field module', () => {
     expect(container.querySelector('[data-slot="number-field"]')?.className).toContain('h-ctl')
     expect(numberFieldVariants({ size: 'sm' })).not.toContain('pointer-coarse')
     expect(inputAddonVariants({ size: 'sm' })).not.toContain('pointer-coarse')
-    expect(segmentedVariants({ size: 'sm' })).not.toContain('pointer-coarse')
+    // Its one coarse class sets how far the hit target reaches, never a height.
+    expect(segmentedVariants({ size: 'sm' })).not.toMatch(
+      /pointer-coarse:(?:min-|max-)?(?:h|size)-/,
+    )
     expect(getByLabelText('Increase').className).toContain('after:-inset-y-px')
   })
 
