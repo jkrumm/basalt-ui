@@ -28,6 +28,7 @@
     "now: the reading time in ms, for the day groups and the times",
     "supplierHref: (supplierId) => NavTarget, the supplier link on the reader and the order chips",
     "onSend: (mail: Outgoing) => unknown, hands a written mail and its attached files to the transport; a rejection keeps the composer open with its text",
+    "words: optional MailboxWords, every word the page writes, in the reader's language; the English MAILBOX_WORDS is the default",
     "export mailControls: the folder, search, open mail and composer URL fields; the route wires validateSearch and middlewares"
   ]
 }

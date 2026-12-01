@@ -19,12 +19,13 @@
   ],
   "ports": [
     "parts: the parts query state (data and phase), typed QueryStateLike with data?: readonly Part[]",
-    "viewStore: the saved views store, from createPartViews(parts)",
+    "viewStore: the saved views store, from createPartViews(parts, words?)",
     "now: the reading time in ms, for countdowns, relative times and the seven-day figure",
     "baseline: last month's stock value and deliveries, for the summary strip deltas",
     "supplierHref: (supplierId) => NavTarget, the supplier link in the supplier column",
     "onReplan: (ids: ReadonlySet<string>, plan: Plan) => void, called on a replan edit or a bulk hold",
     "onSave: (part: Part) => void, called when the record panel's edit form is saved",
-    "export createPartViews(parts): the in-memory ViewStore the route passes as viewStore"
+    "words: optional ListPageWords, every word the page writes, in the reader's language; the English LIST_PAGE_WORDS is the default",
+    "export createPartViews(parts, words?): the in-memory ViewStore the route passes as viewStore"
   ]
 }
