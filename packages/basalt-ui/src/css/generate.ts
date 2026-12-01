@@ -120,6 +120,18 @@ const chartMarkRules =
   `  [data-chart-mark][data-dimmed]:not(:where(svg *)) {\n    opacity: ${CHART_TEXT_MARK_DIM};\n  }\n` +
   '  @media (prefers-reduced-motion: no-preference) {\n    [data-chart-mark] {\n      transition: opacity var(--basalt-dur-fast) var(--basalt-ease);\n    }\n  }\n'
 
+/** German hyphenates in the narrow cells of a table, a fact list and a stat cell (`<html lang>`). */
+const hyphenRules =
+  "  /* German compounds hyphenate in narrow cells. */\n  :where(th, td, dt, dd, [data-slot='stat-cell']):lang(de) {\n    hyphens: auto;\n  }\n"
+
+/** Han labels take no letter-spacing and no uppercase; unlayered utilities would win, so this is a utility too. */
+const hanUtilities =
+  '/* A Chinese label is never tracked or uppercased (a Latin word inside it reads as written). */\n' +
+  '@layer utilities {\n' +
+  '  .uppercase:lang(zh) {\n    text-transform: none;\n  }\n' +
+  '  :is(.tracking-tight, .tracking-wide, .tracking-wider, .tracking-widest):lang(zh) {\n    letter-spacing: normal;\n  }\n' +
+  '}\n'
+
 /** The reading-progress bar's keyframes (`page/article-progress.tsx`): a scroll or view timeline plays them. */
 const articleProgressRules =
   '  @keyframes basalt-article-progress {\n    to {\n      transform: scaleX(1);\n    }\n  }\n'
@@ -196,6 +208,7 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     '    transition: background-color 600000s 0s;\n' +
     '  }\n' +
     chartMarkRules +
+    hyphenRules +
     articleProgressRules +
     indent(ENTER_KEYFRAMES) +
     '}\n'
@@ -240,7 +253,8 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     utilityCss +
     focusRing +
     link +
-    base
+    base +
+    hanUtilities
   )
 }
 

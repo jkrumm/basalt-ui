@@ -76,6 +76,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-fill-teal',
   '--basalt-fill-violet',
   '--basalt-fill-yellow',
+  '--basalt-font-han',
   '--basalt-font-head',
   '--basalt-font-head-stretch',
   '--basalt-font-mono',

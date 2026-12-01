@@ -212,6 +212,10 @@
       transition: opacity var(--basalt-dur-fast) var(--basalt-ease);
     }
   }
+  /* German compounds hyphenate in narrow cells. */
+  :where(th, td, dt, dd, [data-slot='stat-cell']):lang(de) {
+    hyphens: auto;
+  }
   @keyframes basalt-article-progress {
     to {
       transform: scaleX(1);
@@ -236,5 +240,14 @@
         transform: translateY(8px) scale(0.98);
       }
     }
+  }
+}
+/* A Chinese label is never tracked or uppercased (a Latin word inside it reads as written). */
+@layer utilities {
+  .uppercase:lang(zh) {
+    text-transform: none;
+  }
+  :is(.tracking-tight, .tracking-wide, .tracking-wider, .tracking-widest):lang(zh) {
+    letter-spacing: normal;
   }
 }
