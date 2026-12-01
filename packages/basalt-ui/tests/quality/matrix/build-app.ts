@@ -13,6 +13,7 @@
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { withTableSheet } from '../../../src/vite/table-sheet'
+import { pseudoSource } from './pseudo-app'
 import { APP_DIRS, REPO } from './routes'
 import type { MatrixApp } from './routes'
 
@@ -32,7 +33,10 @@ function compileTailwind(app: MatrixApp, entry: string): string {
 
 const PSEUDO_FORMAT = join(import.meta.dirname, 'pseudo-format.ts')
 
-/** `pseudo` swaps the app's `demo/page-format` for one that also carries the pseudo catalog. */
+/**
+ * `pseudo` swaps the app's `demo/page-format` for one that also carries the pseudo catalog, and
+ * lengthens the app's own strings (`./pseudo-app`).
+ */
 const appPlugin = (app: MatrixApp, pseudo: boolean): Bun.BunPlugin => ({
   name: `${app}-css`,
   setup(build) {
@@ -79,7 +83,8 @@ const appPlugin = (app: MatrixApp, pseudo: boolean): Bun.BunPlugin => ({
           /(?:apps\/(?:playground|expression)\/src|packages\/basalt-ui\/blocks)\/.*\.[jt]sx?$/,
       },
       async (args) => {
-        const code = await Bun.file(args.path).text()
+        const text = await Bun.file(args.path).text()
+        const code = pseudo ? pseudoSource(text, args.path) : text
         return {
           contents: withTableSheet(code, args.path) ?? code,
           loader: args.path.endsWith('x') ? 'tsx' : 'ts',

@@ -108,7 +108,10 @@ describe.skipIf(harness === null)(`quality matrix (${mode})`, () => {
         const origin = cell.pseudo ? harness.pseudoOrigin : harness.origin
         await page.goto(origin(appOf(cell.route)) + cell.route)
         await page.waitForSelector('[data-slot], main', { timeout: 15_000 })
-        const failures = await runCell(page, { pointer: cell.width <= 600 ? 'coarse' : 'fine' })
+        const failures = await runCell(page, {
+          pointer: cell.width <= 600 ? 'coarse' : 'fine',
+          pseudo: cell.pseudo,
+        })
         const { unexpected, matched } = classify(cell.route, failures)
         for (const entry of matched) used.add(entry)
         expect(unexpected.join('\n')).toBe('')

@@ -292,11 +292,85 @@ export async function hitOverlap(page: Page): Promise<number> {
   return boxes.length
 }
 
+/**
+ * Two labels never draw over each other: the visible text boxes of two elements that hold their own
+ * text, in the same layer (the nearest fixed, sticky, absolute or scrolling ancestor), may not
+ * intersect by more than 2 px both ways. Run on the pseudo-locale, where a longer word is what pushes
+ * one label into the next. A layer over another (a popover, sticky chrome, a mark on a bar) is not
+ * compared, nor is text clipped away by its own box.
+ */
+export async function labelOverlap(page: Page): Promise<void> {
+  const found = await page.evaluate((hiddenSource: string) => {
+    const hidden = new Function(`return (${hiddenSource})`)() as (e: Element) => boolean
+    type Box = { el: Element; text: string; layer: Element; rects: DOMRect[] }
+    const layerOf = (el: Element): Element => {
+      for (let at: Element | null = el; at && at !== document.body; at = at.parentElement) {
+        const s = getComputedStyle(at)
+        if (s.position === 'fixed' || s.position === 'sticky' || s.position === 'absolute')
+          return at
+        if (/auto|scroll|hidden|clip/.test(`${s.overflowX} ${s.overflowY}`) && at !== el) return at
+      }
+      return document.body
+    }
+    const boxes: Box[] = []
+    for (const el of document.body.querySelectorAll('*')) {
+      const nodes = Array.from(el.childNodes).filter(
+        (n) => n.nodeType === 3 && (n.textContent ?? '').trim() !== '',
+      )
+      if (nodes.length === 0) continue
+      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+      let masked = false
+      for (let at: Element | null = el; at && !masked; at = at.parentElement) masked = hidden(at)
+      if (masked) continue
+      // What its own clipping box shows: a truncated word's hidden rest overlaps nothing.
+      const own = el.getBoundingClientRect()
+      const clips = getComputedStyle(el).overflowX !== 'visible'
+      const rects = nodes.flatMap((node) => {
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        return Array.from(range.getClientRects(), (r) => {
+          const left = clips ? Math.max(r.left, own.left) : r.left
+          const right = clips ? Math.min(r.right, own.right) : r.right
+          return new DOMRect(left, r.top, Math.max(0, right - left), r.height)
+        }).filter((r) => r.width > 0 && r.height > 0)
+      })
+      if (rects.length > 0) {
+        boxes.push({
+          el,
+          layer: layerOf(el),
+          rects,
+          text: (el.textContent ?? '').trim().slice(0, 28),
+        })
+      }
+    }
+    const lines: string[] = []
+    for (const [i, a] of boxes.entries()) {
+      for (const b of boxes.slice(i + 1)) {
+        if (a.layer !== b.layer || a.el.contains(b.el) || b.el.contains(a.el)) continue
+        const hit = a.rects.some((one) =>
+          b.rects.some(
+            (two) =>
+              Math.min(one.right, two.right) - Math.max(one.left, two.left) > 2 &&
+              // Tight lines touch by their half-leading: only a real vertical overlap counts.
+              Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top) >
+                Math.min(one.height, two.height) * 0.35,
+          ),
+        )
+        if (hit) lines.push(`"${a.text}" x "${b.text}"`)
+      }
+    }
+    return lines
+  }, VISUALLY_HIDDEN)
+  if (found.length > 0) fail('labelOverlap: two labels draw over each other', found)
+}
+
 /** Every assertion of one cell, in order. A route's failures are collected, never short-circuited. */
 export interface CellOptions {
   pointer: 'fine' | 'coarse'
   /** Overflow sweeps resize the viewport; the sampled run keeps them (cheap) on every cell. */
   overlays?: boolean
+  /** The pseudo-locale cell: longer words, so labels are also held apart. */
+  pseudo?: boolean
 }
 
 type Step = { name: string; run: () => Promise<unknown> }
@@ -319,6 +393,7 @@ function cellSteps(page: Page, options: CellOptions): Step[] {
     { name: 'textSpacing', run: () => quality.textSpacing(like) },
     { name: 'forcedColors', run: () => forcedColors(page) },
     { name: 'fit', run: () => fit(page) },
+    ...(options.pseudo === true ? [{ name: 'labelOverlap', run: () => labelOverlap(page) }] : []),
     { name: 'reducedMotion', run: () => reducedMotion(page) },
     { name: 'hitFloor', run: () => hitFloor(page, options.pointer) },
     { name: 'hitOverlap', run: () => hitOverlap(page) },

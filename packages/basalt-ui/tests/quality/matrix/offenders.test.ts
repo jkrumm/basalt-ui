@@ -9,7 +9,7 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import type { Page } from 'playwright-core'
 import { quality } from '../../../src/testing/quality'
 import type { PageLike } from '../../../src/testing/quality'
-import { fit, forcedColors, hitFloor, hitOverlap, reducedMotion } from './assertions'
+import { fit, forcedColors, hitFloor, hitOverlap, labelOverlap, reducedMotion } from './assertions'
 import { bootMatrix } from './harness'
 import { chipFindingsNow } from './hover-shift'
 import { parseShard } from './shard'
@@ -128,6 +128,12 @@ const CASES: Case[] = [
   },
   { assertion: 'hitOverlap', offender: 'hit-overlap', run: hitOverlap, fails: /hit boxes overlap/ },
   {
+    assertion: 'labelOverlap',
+    offender: 'label-overlap',
+    run: labelOverlap,
+    fails: /"Einstellungen speichern" x "Abbrechen"/,
+  },
+  {
     assertion: 'hoverChips (over a tick)',
     offender: 'hover-chip-covers-tick',
     run: hoverChips,
@@ -188,6 +194,7 @@ describe.skipIf(harness === null)('seeded offenders', () => {
       'reducedMotion',
       'hitFloor',
       'hitOverlap',
+      'labelOverlap',
       'hoverChips',
     ]) {
       expect(covered).toContain(name)
@@ -208,6 +215,7 @@ describe.skipIf(harness === null)('seeded offenders', () => {
       await reducedMotion(page)
       await hitFloor(page, 'fine')
       await hitOverlap(page)
+      await labelOverlap(page)
       await hoverChips(page)
       // Last, as in a matrix cell: a hit test after its resizes can hang headless Chrome (assertions.ts).
       await quality.overflow(page_like)
