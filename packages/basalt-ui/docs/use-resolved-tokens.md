@@ -2,6 +2,7 @@
 name: useResolvedTokens
 use when: 'a canvas, WebGL or map renderer paints a color the page''s tokens own'
 never when: 'CSS or an SVG mark can take the `var()` itself: use `BASALT.*` there'
+instead: [CartesianChart]
 subpath: basalt-ui
 peers: []
 slots: []
