@@ -80,22 +80,18 @@ const toneOf = (outcome: RunOutcome): 'bad' | 'warn' | 'neutral' | undefined =>
         : undefined
 
 const seconds = (s: number | null): string =>
-  s === null ? '—' : FORMAT.duration(s * 1000, 'words')
-
-/** A run time short enough for the reading's fixed column: `49s`, `3m 49s`, `1h 13m`. */
-const short = (s: number): string => {
-  if (s < 60) return `${s}s`
-  if (s < 3600) return s % 60 === 0 ? `${s / 60}m` : `${Math.floor(s / 60)}m ${s % 60}s`
-  const m = Math.round((s % 3600) / 60)
-  return m === 0 ? `${Math.floor(s / 3600)}h` : `${Math.floor(s / 3600)}h ${m}m`
-}
+  s === null ? '—' : FORMAT.duration(s * 1000, 'compact')
 
 /** A run as the tracker draws it: height is its run time, color its outcome, a skipped run a dot. */
 const capsule = (run: Run): MiniBarPoint => ({
   value: run.seconds,
   tone: toneOf(run.outcome),
-  label: run.seconds === null ? undefined : short(run.seconds),
-  text: OUTCOME_LABEL[run.outcome],
+  // the reading carries its own stamp: the outcome and the run time, with no place number after it
+  label: '',
+  text:
+    run.seconds === null
+      ? OUTCOME_LABEL[run.outcome]
+      : `${OUTCOME_LABEL[run.outcome]} · ${seconds(run.seconds)}`,
 })
 
 const j = col<JobRow>()
@@ -107,6 +103,7 @@ const COLUMNS = [
     icons: { active: Timer, paused: Pause },
     sub: (row) => row.command,
     subMono: true,
+    tag: (row) => (row.paused ? { label: 'Paused' } : null),
     priority: 1,
   }),
   j.status('last', {

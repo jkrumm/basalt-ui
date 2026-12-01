@@ -31,7 +31,7 @@ const UTC = createFormat()
 const clock = (at: Date): string =>
   UTC.time(at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
-/** What one hour says in the 7rem reading beside the ticks, short enough to keep its time: a timeout counts as failed, as in the Failed column. */
+/** What one hour says in the reading beside the ticks, short enough to keep its time: a timeout counts as failed, as in the Failed column. */
 const hourText = (h: JobHour): string => {
   if (h.failed > 0) return `${h.failed + h.timedOut} failed`
   if (h.timedOut > 0) return h.timedOut === 1 ? '1 timeout' : `${h.timedOut} timeouts`
@@ -64,6 +64,7 @@ const COLUMNS = [
   }),
   j.progress('success', {
     header: 'Success, 24 h',
+    digits: 1,
     tone: (share) => (share < SLO ? 'warn' : 'neutral'),
     priority: 2,
   }),

@@ -11,13 +11,12 @@ import type { FrameStrip } from 'basalt-ui/cards'
 import { shotState } from 'basalt-ui/data'
 import { Page } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
-import { CellStack, col, DataTable, TableToolbar, tableCodec, useDataTable } from 'basalt-ui/table'
-import { DeltaBadge } from 'basalt-ui/ui/badge'
+import { col, DataTable, TableToolbar, tableCodec, useDataTable } from 'basalt-ui/table'
 import type { Delta } from 'basalt-ui/cards'
-import { Download, Plus } from 'lucide-react'
+import { AudioLines, Download, Plus, Search, Smartphone, Users, Video } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { CHANNEL_LABELS, WINDOW, totalsOf } from '../../../demo/reach-campaigns'
-import type { Campaign, CampaignTotals } from '../../../demo/reach-campaigns'
+import type { Campaign, CampaignTotals, Channel } from '../../../demo/reach-campaigns'
 import { campaignsQuery } from '../../../queries/reach-campaigns'
 
 const format = createFormat()
@@ -36,21 +35,21 @@ function changeOf(now: number, before: number | null, polarity: Delta['polarity'
   return { value: signed((now - before) / before), polarity }
 }
 
-/** A figure over its toned change: the toned pill keeps the verdict a muted sub line would drop. */
-function FigureOverChange({ text, delta }: { text: string; delta: Delta }): ReactElement {
-  return (
-    <div className="flex flex-col items-end gap-0.5">
-      <span className="tabular-nums">{text}</span>
-      <DeltaBadge value={delta.value} polarity={delta.polarity} />
-    </div>
-  )
-}
+const CHANNEL_ICONS = {
+  search: Search,
+  social: Users,
+  video: Video,
+  audio: AudioLines,
+  apps: Smartphone,
+} as const satisfies Record<Channel, unknown>
 
 const c = col<Campaign>()
 
 const COLUMNS = [
   c.entity('name', {
     header: 'Campaign',
+    icon: (row) => CHANNEL_ICONS[row.channel],
+    stacked: true,
     sub: (row) => `${CHANNEL_LABELS[row.channel]} · ${row.market} · ${row.objective}`,
     filter: 'text',
     priority: 1,
@@ -63,30 +62,17 @@ const COLUMNS = [
     filter: 'multi',
     card: 'badge',
   }),
-  c.cell('spend', {
+  c.money('spend', {
     header: 'Spend',
-    value: (row) => row.spend,
-    text: (v) => usd(v),
-    render: (v, row) => (
-      <CellStack text={usd(v)} sub={`${share(v / row.budget)} of ${usd(row.budget)}`} />
-    ),
+    currency: 'USD',
+    compact: true,
+    sub: (row) => `${share(row.spend / row.budget)} of ${usd(row.budget)}`,
     filter: 'range',
-    align: 'end',
-    width: 11,
     card: 'value',
   }),
-  c.cell('conversions', {
+  c.number('conversions', {
     header: 'Conversions',
-    value: (row) => row.conversions,
-    text: (v) => format.number(v),
-    render: (v, row) => (
-      <FigureOverChange
-        text={format.number(v)}
-        delta={changeOf(v, row.conversionsBefore, 'up-good')}
-      />
-    ),
-    align: 'end',
-    width: 12,
+    delta: (row) => changeOf(row.conversions, row.conversionsBefore, 'up-good'),
     priority: 2,
     card: 'detail',
   }),
@@ -98,15 +84,10 @@ const COLUMNS = [
     priority: 2,
     card: 'detail',
   }),
-  c.cell('cpa', {
+  c.money('cpa', {
     header: 'CPA',
-    value: (row) => row.cpa,
-    text: (v) => cents(v),
-    render: (v, row) => (
-      <FigureOverChange text={cents(v)} delta={changeOf(v, row.cpaBefore, 'up-bad')} />
-    ),
-    align: 'end',
-    width: 11,
+    currency: 'USD',
+    delta: (row) => changeOf(row.cpa, row.cpaBefore, 'up-bad'),
     priority: 2,
     card: 'detail',
   }),

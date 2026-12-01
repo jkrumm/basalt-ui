@@ -28,6 +28,7 @@ defect or a second name is what moves an ask into the plan.
 | A filter rule builder with and/or groups                 | A filter model stored in a saved view. One URL field per control cannot hold a tree                                                                                                                                                             | —        |
 | Row drag in the table layout                             | The board layout's drag                                                                                                                                                                                                                         | —        |
 | Tile counts that follow the table's header filters       | A tile row that is one column's header filter, so its counts leave that column out. `frameTiles` counts what the page passes as `facets`, over rows its own filters keep; the table's counts (every filter but the column's own) stay inside it | —        |
+| A status age written as `3 hr ago`                       | The age slot holds a bare span at one width and its header or `age.label` names it; a relative phrase is a `c.relativeTime` column                                                                                                              | —        |
 
 ## Planning surfaces
 

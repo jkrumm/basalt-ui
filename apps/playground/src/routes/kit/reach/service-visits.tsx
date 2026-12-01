@@ -91,11 +91,7 @@ const lead = (visits: readonly Visit[]): Visit =>
   visits.toSorted((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status))[0] ??
   visits[0]!
 
-/**
- * A day's visits. A day without one is a value too (nothing is planned), so the cell is an object: an
- * empty list would read as an absent value and print a dash in every free day.
- */
-type DayCell = { visits: readonly Visit[] }
+const NO_VISITS: readonly Visit[] = []
 
 const visitText = (visits: readonly Visit[]): string =>
   visits.length === 0
@@ -105,7 +101,11 @@ const visitText = (visits: readonly Visit[]): string =>
 const c = col<Kitchen>()
 
 /** The columns of one window: the day columns are keyed by their place in it, so the ids hold while the headers follow the week. */
-function columnsFor(days: readonly Day[], dayLabel: (iso: string) => string) {
+function columnsFor(
+  days: readonly Day[],
+  dayLabel: (iso: string) => string,
+  book: (kitchens: readonly Kitchen[]) => void,
+) {
   return [
     c.entity('kitchen', { header: 'Kitchen', priority: 1 }),
     c.meter('share', {
@@ -130,10 +130,12 @@ function columnsFor(days: readonly Day[], dayLabel: (iso: string) => string) {
       header: (d) => ({ label: d.date, sub: d.weekday }),
       current: (d) => d.iso === AS_OF,
       column: (id, d) =>
-        c.cell<typeof id, undefined, undefined, never, DayCell>(id, {
-          value: (k) => ({ visits: k.days[d.index] ?? [] }),
-          text: ({ visits }) => visitText(visits),
-          render: ({ visits }) => {
+        c.cell(id, {
+          value: (k) => k.days[d.index] ?? NO_VISITS,
+          // a free day is a value (nothing is planned), so it draws nothing rather than the dash
+          absent: () => false,
+          text: (visits) => visitText(visits),
+          render: (visits) => {
             if (visits.length === 0) return null
             const Icon = VISIT[lead(visits).status].icon
             return (
@@ -144,7 +146,7 @@ function columnsFor(days: readonly Day[], dayLabel: (iso: string) => string) {
               </span>
             )
           },
-          tint: ({ visits }) => (visits.length === 0 ? 'neutral' : VISIT[lead(visits).status].tone),
+          tint: (visits) => (visits.length === 0 ? 'neutral' : VISIT[lead(visits).status].tone),
           sort: false,
           align: 'center',
           width: 3,
@@ -152,11 +154,25 @@ function columnsFor(days: readonly Day[], dayLabel: (iso: string) => string) {
           priority: 3,
         }),
     }),
+    c.actions([
+      {
+        id: 'book',
+        label: 'Book due visits',
+        icon: CalendarCheck,
+        enabled: (k) => dueVisits([k]).length > 0,
+        run: (k) => book([k]),
+      },
+      {
+        id: 'copy-manager',
+        label: 'Copy manager',
+        run: (k) => void navigator.clipboard?.writeText(k.manager),
+      },
+    ]),
   ]
 }
 
 const DAY_LABEL = (iso: string): string => iso
-const COLUMNS = columnsFor(windowDays(windowStart('')), DAY_LABEL)
+const COLUMNS = columnsFor(windowDays(windowStart('')), DAY_LABEL, () => undefined)
 
 const SERVICE_IDS = SERVICES.map((s) => s.id) as [ServiceId, ...ServiceId[]]
 
@@ -266,7 +282,8 @@ function ServiceVisitsRoute(): ReactElement {
   )
   const rows = found.map((k) => narrow(k, service, status))
   const due = kitchens === undefined ? [] : dueVisits(kitchens)
-  const columns = columnsFor(windowDays(start), dayLabel)
+  const bookDue = (chosen: readonly Kitchen[]): void => book.mutate(dueVisits(chosen))
+  const columns = columnsFor(windowDays(start), dayLabel, bookDue)
 
   const table = useDataTable({
     id: 'reach-service-visits',
@@ -283,6 +300,15 @@ function ServiceVisitsRoute(): ReactElement {
     pager: 'pages',
     pageSizes: [10, 20],
     bodyRows: 10,
+    selection: {
+      bulk: [
+        {
+          id: 'book',
+          label: 'Book due visits',
+          run: ({ rows: chosen }) => bookDue(chosen),
+        },
+      ],
+    },
     detailTitle: (k) => k.kitchen,
     detail: (k) => <KitchenDetail kitchen={k} day={dayLabel} />,
   })
