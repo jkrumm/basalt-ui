@@ -8,6 +8,7 @@ import type { IconComponent } from 'basalt-ui'
 import { DateRangePicker } from 'basalt-ui/ui/date-picker'
 import { Progress } from 'basalt-ui/ui/progress'
 import { VirtualList } from 'basalt-ui/ui/virtual-list'
+import { t } from '../demo/i18n'
 import {
   Building,
   Calendar,
@@ -80,7 +81,7 @@ const book = col<Booking>()
  * actions close over render state and join them in the table (an actions column holds no state).
  */
 const bookingColumns = [
-  book.entity('payee', { header: 'Payee', headerIcon: Building, filter: 'text' }),
+  book.entity('payee', { header: t('Payee'), headerIcon: Building, filter: 'text' }),
   book.text('category', { header: 'Category', headerIcon: Tag }),
   book.status('state', {
     header: 'State',
@@ -203,8 +204,8 @@ const exemplar = defineControls({
       '2026-11': 'November',
     }),
     variant: field.enum(['reading', 'grid'] as const, 'reading').labels({
-      reading: 'Reading',
-      grid: 'Grid',
+      reading: t('Reading'),
+      grid: t('Grid'),
     }),
     table: field.composite(tableCodec(bookingsSchema)),
     large: field.composite(tableCodec(entriesSchema)),

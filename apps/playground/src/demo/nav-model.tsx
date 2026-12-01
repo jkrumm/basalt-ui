@@ -38,13 +38,14 @@ import {
   TextCursorInput as Form,
   Workflow,
 } from 'lucide-react'
+import { t } from './i18n'
 
 export const NAV = defineNav({
   sections: [
     // The tour: the landing page, then one page per way of using v3, in the order the landing lists them.
     {
       id: 'tour',
-      label: 'Tour',
+      label: t('Tour'),
       items: [
         {
           id: 'home',
@@ -66,7 +67,7 @@ export const NAV = defineNav({
         },
         {
           id: 'table',
-          label: 'Ledger',
+          label: t('Ledger'),
           icon: Table,
           link: linkOptions({ to: '/table' }),
         },

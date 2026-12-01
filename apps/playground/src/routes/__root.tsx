@@ -30,6 +30,7 @@ import { useEffect, useState } from 'react'
 import type { ComponentProps, ReactElement } from 'react'
 import { COMMANDS } from '../demo/commands'
 import { globals } from '../demo/globals'
+import { setLocale, useLocale } from '../demo/i18n'
 import { NAV } from '../demo/nav-model'
 import { OVERLAYS } from '../demo/overlays'
 import { PALETTE_SOURCES } from '../demo/palette-sources'
@@ -112,6 +113,7 @@ const WORKSPACES = [
 function RootLayout() {
   const navigate = useNavigate()
   const session = useSession()
+  const locale = useLocale()
   const bare = useRouterState({ select: (s) => AUTH_PATHS.includes(s.location.pathname) })
   // The top-layout fixture: the same nav drawn in the header, for as long as its page is open.
   const top = useRouterState({ select: (s) => s.location.pathname === TOP_LAYOUT_PATH })
@@ -157,6 +159,11 @@ function RootLayout() {
             id: 'billing',
             label: 'Billing',
             onClick: () => void navigate({ to: '/settings', hash: 'billing' }),
+          },
+          {
+            id: 'language',
+            label: locale.startsWith('de') ? 'English' : 'Deutsch',
+            onClick: () => setLocale(locale.startsWith('de') ? 'en-GB' : 'de-DE'),
           },
         ],
       }}
