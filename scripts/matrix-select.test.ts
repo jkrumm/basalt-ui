@@ -16,7 +16,7 @@ import {
 } from './matrix-select'
 import type { PageModel, Selection } from './matrix-select'
 
-import { CORE } from '../packages/basalt-ui/tests/quality/matrix/core'
+import { CORE, isLanguage } from '../packages/basalt-ui/tests/quality/matrix/core'
 
 const ROOT = new URL('..', import.meta.url).pathname
 const quality = qualityModel(ROOT)
@@ -64,7 +64,8 @@ describe('the graph of the real tree', () => {
 
   test('a core cell of a named page is counted once', () => {
     const own = quality.cost('/table')
-    const ofTable = CORE.filter((cell) => cell.route === '/table').length
+    // A language cell is not among a named page's cells: it stays beside them.
+    const ofTable = CORE.filter((cell) => cell.route === '/table' && !isLanguage(cell.kind)).length
     expect(qualityCells(true, new Set(['/table']), quality.cost)).toBe(CORE.length - ofTable + own)
     expect(qualityCells(false, new Set(['/table']), quality.cost)).toBe(own)
   })

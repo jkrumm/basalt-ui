@@ -1,22 +1,23 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { BasaltProvider } from 'basalt-ui/router'
 import type { ReactElement } from 'react'
 import { InvoicesPage } from '../../cycle/state-4/InvoicesPage'
+import { LocalizedProvider } from '../../demo/localized-provider'
 import { live, queryClient } from '../../cycle/state-4/invoices-live'
 import { invoices } from '../../cycle/state-4/invoices-store'
 
 /**
  * The stand-in for a v3 entry (`main.tpl`): the playground's root is shared, so the module-level
- * client and `BasaltProvider live` a v3 `main.tsx` holds sit on this route instead. Scaffold, not
+ * client and `BasaltProvider live` a v3 `main.tsx` holds sit on this route instead (in the playground's
+ * localized provider, so the language switch reaches it). Scaffold, not
  * glue: a v3 app writes these lines once at its entry.
  */
 function Entry(): ReactElement {
   return (
     <QueryClientProvider client={queryClient}>
-      <BasaltProvider locale="en-GB" live={live}>
+      <LocalizedProvider live={live}>
         <InvoicesPage />
-      </BasaltProvider>
+      </LocalizedProvider>
     </QueryClientProvider>
   )
 }

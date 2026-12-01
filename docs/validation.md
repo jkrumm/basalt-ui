@@ -141,11 +141,13 @@ message for a dialog with an input): compare an element with `toBe` or `toBeNull
 
 ## The two quality matrices
 
-The **whole** quality matrix is every route at two cells (1800 light English, 390 dark pseudo-locale) and every page at two
-hover cells: 502 cells on 2026-12-01. It runs once a night on master. A pull request, a push to master, `make check` and a
+The **whole** quality matrix is every route at two cells (1800 light English, 390 dark pseudo-locale), every page at two
+hover cells (502 on 2026-12-01), and every playground route at 390 in each shipped language: the layout checks alone
+(`fit`, `labels`, the overflow sweep), the language set through the playground's own switch. It runs once a night on master. A pull request, a push to master, `make check` and a
 lead run at most 60 cells in one job. The **core** (`tests/quality/matrix/core.ts`, 47 cells, each with what it guards) is
 one cell per guarded thing: a component family or shell layout at the view where it breaks, and one page per hover
-behaviour. It was picked from the red runs of 2026-11-01 to 2026-11-30 (35 of 502 cells ever failed). A new family or hover
+behaviour, plus one cell per shipped language (a pull request runs no other language cell of the routes it
+reaches). It was picked from the red runs of 2026-11-01 to 2026-11-30 (35 of 502 cells ever failed). A new family or hover
 behaviour adds its line there; `core.test.ts` holds the list to 60 and to routes that exist.
 
 `make quality-matrix` and `make astro-matrix` run what the branch reaches, so a lead names nothing; `make check-fast` runs
