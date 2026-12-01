@@ -4,11 +4,10 @@ import type { Format } from '../format'
 /**
  * The strings the shared primitives (`basalt-ui/ui/*`) print themselves; `base.spinner.loading`
  * names a `Spinner`, `base.infoHint.label` names an `InfoHint` glyph after its word,
- * `base.copy.action` and `base.copy.done` are a `CopyButton` before and after it copied,
  * `base.password.show` and `base.password.hide` name a `PasswordInput`'s reveal button,
- * `base.tags.remove` a `TagInput` chip's remove button, `base.otp.character` one box of a
- * `OneTimeCode`, `base.matrix.all`, `base.matrix.allForRow` and `base.matrix.allForColumn` the
- * toggles of a `CheckboxMatrix`, `base.swatch.menu` the panel of a `SwatchPicker` menu.
+ * `base.otp.character` one box of a `OneTimeCode`, `base.matrix.all`, `base.matrix.allForRow` and
+ * `base.matrix.allForColumn` the toggles of a `CheckboxMatrix`. A `CopyButton`, a chip's remove
+ * button and the `SwatchPicker` panel read `common.*`.
  */
 export type BaseMessages = Record<
   'base.spinner.loading' | 'base.password.show' | 'base.password.hide' | 'base.matrix.all',

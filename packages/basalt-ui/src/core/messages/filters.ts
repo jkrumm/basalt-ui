@@ -4,12 +4,12 @@ import type { BasaltMessages } from './index'
 /**
  * The strings of `FilterSet`. Keys carry the area prefix (`filters.`), which the coverage test holds:
  *
- * - `filters.title`: the heading of the `Filters` sheet and the accessible name of the set;
- * - `filters.count(n)`: the phone button, `Filters (n)` with `n` active filters, bare `Filters` at none;
+ * - `common.filters`: the heading of the `Filters` sheet and the accessible name of the set;
+ * - `common.filtersCount(n)`: the phone button, `Filters (n)` with `n` active filters, bare `Filters` at none;
  * - `filters.moreFilters(n)`: the accessible name of the `+N` fold button;
  * - `filters.showMore`: the accessible name of the fold's panel;
- * - `filters.resetAll`: the button that returns every active filter to its default;
- * - `filters.selected(n)`: a pill whose multi selection holds more than one value;
+ * - `common.resetAll`: the button that returns every active filter to its default;
+ * - `common.selectedCount(n)`: a pill whose multi selection holds more than one value;
  * - `filters.on`, `filters.off`: the value a switch filter prints in its pill;
  * - `filters.filter`: the word on the page bar's filter trigger (three filters or more);
  * - `filters.showing(shown, total)`: the trigger popover's live match line.

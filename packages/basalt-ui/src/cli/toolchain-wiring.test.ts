@@ -152,6 +152,16 @@ describe('fonts:css — the typeface half of the token layer', () => {
     expect(css.endsWith('}\n')).toBe(true)
   })
 
+  it('keeps each Han face list under its language, so no page takes another one', () => {
+    write('package.json', JSON.stringify({ name: 'fixture' }))
+    fontsCss(['--out', 'fonts.css'], dir)
+    const css = read('fonts.css')
+    const block = (selector: string) => css.split(`${selector} {\n`)[1]?.split('}')[0] ?? ''
+    expect(block(':root')).toContain("--basalt-font-han: 'Basalt Han';")
+    expect(block(':root:lang(zh)')).toContain("'PingFang SC'")
+    expect(block(':root:lang(zh-MO)')).toContain("'PingFang TC'")
+  })
+
   // The header used to hard-code `regenerate with \`bunx basalt-ui tokens:css\`` on every emitted
   // file — following it on a fonts sheet overwrote the typefaces with the palette.
   it('never tells the reader to regenerate a fonts sheet with tokens:css', () => {

@@ -2,8 +2,8 @@ import type { Format } from '../format'
 import type { BasaltMessages } from './index'
 
 /**
- * The strings `./content` and `./ai` print themselves. `ai.copy` names a code block's copy button,
- * `ai.copied` is announced once it worked. `ai.toolRunning`, `ai.toolAwaitingApproval` and
+ * The strings `./content` and `./ai` print themselves. A code block's copy button reads
+ * `common.copy`, and `common.copied` is announced once it worked. `ai.toolRunning`, `ai.toolAwaitingApproval` and
  * `ai.toolDenied` are the status words of a tool row (pending and running share the first; done
  * and error print no word of their own). `ai.steps` labels a folded reasoning trace that used
  * tools: the tool count, then the seconds the turn took when this client watched it run;

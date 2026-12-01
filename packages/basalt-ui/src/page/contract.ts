@@ -253,7 +253,7 @@ export type SplitPageProps = {
    * pane at `wide` and up, where the list sits beside it.
    */
   onBack?: () => void
-  /** The back link's text; names the list (`Settings`). Defaults to the catalogue's `page.backToList`. */
+  /** The back link's text; names the list (`Settings`). Defaults to the catalogue's `common.back`. */
   backLabel?: string
   list: () => ReactNode
   detail: () => ReactNode

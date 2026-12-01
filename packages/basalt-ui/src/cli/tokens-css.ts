@@ -323,14 +323,20 @@ export function tokensCss(argv: string[], cwd: string = process.cwd()): number {
   return codes.every((code) => code === 0) ? 0 : 1
 }
 
-/** Every `--basalt-font-*` declaration in the shipped token sheet, in source order. */
-function readShippedFontDecls(pkgRoot: string): { name: string; value: string }[] {
+/**
+ * The `--basalt-font*` declarations of the shipped token sheet, each under the selector that declares
+ * it: the Han faces differ by `:lang()`, so one flat `:root` would hand every page the last list.
+ */
+function readShippedFontBlocks(pkgRoot: string): { selector: string; decls: string[] }[] {
   const css =
     readSource(pkgRoot, 'dist/css/tokens.css') ?? readSource(pkgRoot, 'src/css/tokens.css') ?? ''
-  return [...css.matchAll(/(--basalt-font[\w-]*)\s*:\s*([^;]+);/g)].map((m) => ({
-    name: m[1] as string,
-    value: (m[2] as string).replace(/\s+/g, ' ').trim(),
-  }))
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{([^{}]*)\}/g)
+  return [...rules].flatMap(([, selector = '', body = '']) => {
+    const decls = [...body.matchAll(/(--basalt-font[\w-]*)\s*:\s*([^;]+);/g)].map(
+      ([, name, value = '']) => `  ${name}: ${value.replace(/\s+/g, ' ').trim()};`,
+    )
+    return decls.length === 0 ? [] : [{ selector: selector.trim(), decls }]
+  })
 }
 
 /**
@@ -342,15 +348,15 @@ function readShippedFontDecls(pkgRoot: string): { name: string; value: string }[
  */
 export function fontsCss(flags: string[], cwd: string = process.cwd()): number {
   const pkgRoot = packageRoot()
-  const decls = readShippedFontDecls(pkgRoot)
-  if (decls.length === 0) {
+  const blocks = readShippedFontBlocks(pkgRoot)
+  if (blocks.length === 0) {
     console.error(
       'fonts:css: could not read the shipped font stacks from tokens.css — this is a packaging ' +
         'bug in basalt-ui, not a config error.',
     )
     return 1
   }
-  const body = `:root {\n${decls.map((d) => `  ${d.name}: ${d.value};`).join('\n')}\n}\n`
+  const body = blocks.map((b) => `${b.selector} {\n${b.decls.join('\n')}\n}\n`).join('')
   const header = generatedHeader(readFrameworkVersion(pkgRoot), 'fonts:css', flags)
   return emitGeneratedCss(`${header}${body}`, flags, cwd, 'fonts:css')
 }
