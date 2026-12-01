@@ -2,6 +2,7 @@
 name: IntervalTrack
 use when: 'spans with a start and an end sit on rows over time: a calendar week by the hour, the steps of a run, outages by day, shifts by person'
 never when: 'the spans are one gap-free row of states (use BandStrip), a value is the answer (use Bars or Lines), or tasks depend on each other (a dependency view)'
+instead: [Schedule, EventList]
 subpath: basalt-ui/charts
 peers: []
 slots: []

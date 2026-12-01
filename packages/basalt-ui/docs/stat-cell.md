@@ -2,6 +2,7 @@
 name: StatCell
 use when: 'a status bar or KPI row shows one figure with its subtitle, meter, trend and a few rows'
 never when: 'the figure stands alone as a card (use a stat card) or the rows are the content (use a list)'
+instead: [StatCard, RowList]
 subpath: basalt-ui/cards
 peers: []
 slots: [stat-base, stat-caption, stat-cell, stat-chart, stat-empty, stat-figure, stat-foot, stat-meter, stat-row, stat-swatch, stat-target]

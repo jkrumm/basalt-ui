@@ -2,6 +2,7 @@
 name: spec
 use when: 'you bind a global, page or widget field to a filter slot'
 never when: 'you need a control the kinds do not cover (use `filterSlot.custom`)'
+instead: [filterSlot, defineControlKind]
 subpath: basalt-ui/controls
 peers: []
 slots: []

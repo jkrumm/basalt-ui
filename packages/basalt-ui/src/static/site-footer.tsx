@@ -20,6 +20,7 @@ export type SiteFooterProps = {
  *
  * @useWhen a content site needs its closing navigation and fine print
  * @neverWhen the page lives inside `AppShell`
+ * @instead AppShell
  *
  * @example
  * <SiteFooter brand={<Brand />} groups={[{ title: 'Docs', links: [{ href: '/docs', label: 'Start' }] }]}>

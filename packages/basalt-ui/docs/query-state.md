@@ -2,6 +2,7 @@
 name: QueryState
 use when: 'a page or region renders the result of one query and must tell loading, failure, offline and empty apart'
 never when: 'the container is a frame that already takes `phase` (`StatCard`, `ChartCard`) or the data is synchronous'
+instead: [StatCard, DataPanel, ChartCard]
 subpath: basalt-ui/page
 peers: []
 slots: [query-state, query-state-banner, query-state-retry]
@@ -34,6 +35,6 @@ QueryState({ phase, empty, tier, skeleton, children, }: QueryStateProps): ReactE
   phase={runs}
   empty={runs.data?.length === 0 ? { cause: 'No runs match. Widen the dates.' } : null}
 >
-  <RunTable rows={runs.data ?? []} />
+  {runs.data !== undefined && <RunTable rows={runs.data} />}
 </QueryState>
 ```

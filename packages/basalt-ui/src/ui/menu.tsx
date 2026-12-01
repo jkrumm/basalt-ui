@@ -142,6 +142,7 @@ function Glyph({ d, className }: { d: string; className?: string }): ReactElemen
  *
  * @useWhen a trigger or a point on the page opens a list of actions, toggles or one-of-many choices
  * @neverWhen the list picks a form value (use `Select`) or holds arbitrary content (use `Popover`)
+ * @instead Select, ContextMenu, CommandPalette
  *
  * @example
  * <Menu>

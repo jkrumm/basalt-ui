@@ -70,6 +70,7 @@ function collectHeadings(container: HTMLElement, levels: readonly [number, numbe
  *
  * @useWhen a long page with h2 and h3 headings needs an on-this-page list that follows the scroll
  * @neverWhen the page has fewer than three headings or its sections are tabs
+ * @instead ArticleLayout
  *
  * @example
  * const articleRef = useRef<HTMLDivElement>(null)

@@ -92,6 +92,7 @@ export function overlayStoreOf(registry: object): OverlayStore {
  *
  * @useWhen a dialog or sheet opens from anywhere (a row action, a command) and its keys and payloads should be checked at compile time
  * @neverWhen the overlay is route-addressable or one trigger owns its open state (use `Dialog` or `Sheet` with a trigger)
+ * @instead Dialog, Sheet
  *
  * @example
  * export const OVERLAYS = defineOverlays({

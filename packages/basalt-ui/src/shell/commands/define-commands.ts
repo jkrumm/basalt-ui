@@ -189,6 +189,7 @@ function reservedChords(): Map<string, string> {
  *
  * @useWhen an app has shortcuts, a palette or a native menu: declare them once, here
  * @neverWhen the action is a destination (a `defineNav` item lists itself) or belongs to one control (use its own onClick)
+ * @instead Button, defineNav
  *
  * @example
  * export const COMMANDS = defineCommands({

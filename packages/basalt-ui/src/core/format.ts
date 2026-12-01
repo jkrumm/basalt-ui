@@ -164,6 +164,7 @@ function toInstant(v: Date | number): Date | null {
  *
  * @useWhen code outside React needs formatted text (a model module, a server function, a chart label builder)
  * @neverWhen a component can call `useFormat`, which reads the provider's locale and time zone
+ * @instead useFormat
  */
 export function createFormat(o: FormatOptions = {}): Format {
   const locale = o.locale ?? DEFAULT_LOCALE
@@ -307,6 +308,7 @@ function sharedFormat(locale: string | undefined, timeZone: string | undefined):
  *
  * @useWhen a component prints a number, date, money amount, relative time or duration for a reader
  * @neverWhen the code runs outside React (a model module, a server function): use `createFormat`
+ * @instead createFormat
  *
  * @example
  * const f = useFormat()

@@ -89,6 +89,7 @@ export function ToastViewport({ className, ...props }: ToastViewportProps): Reac
  *
  * @useWhen a result needs a short, passing note the user can ignore (toast vs inline vs inbox)
  * @neverWhen the message must be read to continue (use `Dialog`) or belongs next to a field (use inline `FieldError`)
+ * @instead Dialog, Field
  *
  * @example
  * <Toast toast={toast} tone="good"><ToastTitle /><ToastClose /></Toast>

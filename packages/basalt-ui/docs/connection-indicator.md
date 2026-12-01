@@ -2,6 +2,7 @@
 name: ConnectionIndicator
 use when: 'a live surface shows whether its data is streaming, polling or cut off, in the end slot of the page bar'
 never when: 'the verdict is about a record, not the connection (use `Status`)'
+instead: [Status, RefreshButton]
 subpath: basalt-ui/page
 peers: []
 slots: [connection-indicator, connection-indicator-detail]

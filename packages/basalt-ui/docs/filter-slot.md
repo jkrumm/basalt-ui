@@ -2,6 +2,7 @@
 name: filterSlot
 use when: 'you give a composite (`PageBar`, `Section`, a card) its controls'
 never when: 'the control needs an input the kinds do not draw: use `filterSlot.custom`, a recorded seam'
+instead: [FilterSet, spec]
 subpath: basalt-ui/controls
 peers: []
 slots: [filter-reset]

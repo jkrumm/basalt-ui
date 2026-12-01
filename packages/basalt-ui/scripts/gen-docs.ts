@@ -210,6 +210,7 @@ function jsdocOf(checker: ts.TypeChecker, symbol: ts.Symbol): ExportJsdoc | null
     summary: firstParagraph(summary),
     useWhen: tag('useWhen'),
     neverWhen: tag('neverWhen'),
+    instead: tag('instead'),
   }
   return jsdoc.summary === '' && jsdoc.useWhen === '' && jsdoc.neverWhen === '' ? null : jsdoc
 }

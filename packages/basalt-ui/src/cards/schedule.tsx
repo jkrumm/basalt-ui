@@ -407,6 +407,7 @@ function ToneDot({ tone, className }: { tone: Tone; className?: string }): React
  *
  * @useWhen dated events with a start and an end are read by the day and the hour: deliveries, calls, shifts, bookings
  * @neverWhen the events are a feed in time order with no grid (use EventList), or spans on rows over one axis are compared (use IntervalTrack)
+ * @instead EventList, IntervalTrack
  *
  * @example
  * <Schedule

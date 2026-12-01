@@ -19,6 +19,7 @@ export const MOTION_DURATION_MS = { fast: 150, base: 250, slow: 400 } as const
  *
  * @useWhen a `motion` transition or a script needs a duration; the guide is `docs/motion.md`.
  * @neverWhen CSS or Tailwind can time it: use `duration-fast` or `var(--basalt-dur-fast)`, which collapse under reduced motion on their own.
+ * @instead useMotionPreset
  *
  * @example
  * <motion.div animate={{ opacity: 1 }} transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE_ENTER }} />
@@ -37,6 +38,7 @@ export type MotionBezier = readonly [number, number, number, number]
  *
  * @useWhen a `motion` transition changes an element that stays on screen (a width, a color, a position).
  * @neverWhen the element arrives or leaves: use `MOTION_EASE_ENTER` or `MOTION_EASE_EXIT`.
+ * @instead useMotionPreset
  */
 export const MOTION_EASE_STANDARD: MotionBezier = [0.4, 0, 0.2, 1]
 /**
@@ -44,6 +46,7 @@ export const MOTION_EASE_STANDARD: MotionBezier = [0.4, 0, 0.2, 1]
  *
  * @useWhen a hand-built `motion` enter that no preset covers.
  * @neverWhen an overlay, list item or card enters: `useMotionPreset` already uses it.
+ * @instead useMotionPreset
  */
 export const MOTION_EASE_ENTER: MotionBezier = [0, 0, 0.2, 1]
 /**
@@ -51,6 +54,7 @@ export const MOTION_EASE_ENTER: MotionBezier = [0, 0, 0.2, 1]
  *
  * @useWhen a hand-built `motion` exit that no preset covers.
  * @neverWhen an overlay, list item or card leaves: `useMotionPreset` already uses it.
+ * @instead useMotionPreset
  */
 export const MOTION_EASE_EXIT: MotionBezier = [0.4, 0, 1, 1]
 
@@ -70,6 +74,7 @@ export type MotionSpring = {
  *
  * @useWhen a `motion` element moves or resizes in a way the user caused (`layout`, a drag release, a dealt card).
  * @neverWhen data arrives or a list fills: a tween on the scale reads calmer; and never `bouncy` for anything the user did not cause.
+ * @instead useMotionPreset
  *
  * @example
  * <motion.div layout transition={MOTION_SPRING.standard} />
@@ -96,6 +101,7 @@ export const MOTION_SPRING_CSS = {
  *
  * @useWhen reading the step itself; a delay for an index is `staggerDelay(index)`.
  * @neverWhen multiplying it by an index: `staggerDelay` also caps the delay at the slow step.
+ * @instead staggerDelay, useMotionPreset
  */
 export const MOTION_STAGGER = 0.03
 
@@ -105,6 +111,7 @@ export const MOTION_STAGGER = 0.03
  *
  * @useWhen a hand-built `motion` list enter staggers its items.
  * @neverWhen the item uses `useMotionPreset('item', { index })`, which applies it; or in CSS, where `stagger` with `--i` does.
+ * @instead useMotionPreset
  *
  * @example
  * items.map((item, i) => <motion.li key={item.id} transition={{ delay: staggerDelay(i) }} />)

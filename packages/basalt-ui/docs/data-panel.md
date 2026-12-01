@@ -2,6 +2,7 @@
 name: DataPanel
 use when: 'a page needs the card frame around a table, a row list or a board, with a header, controls and a legend'
 never when: 'the body is a chart (use a chart card) or a single figure (use a stat card or a stat cell)'
+instead: [ChartCard, StatCard, StatCell]
 subpath: basalt-ui/cards
 peers: []
 slots: [data-panel, data-panel-pane, data-panel-rows, data-panel-toolbar]

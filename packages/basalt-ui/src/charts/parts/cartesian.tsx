@@ -226,6 +226,7 @@ function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
  *
  * @useWhen a metric needs a time or category chart, or a mix of lines, bars and dots
  * @neverWhen the chart is a tiny inline trend (use Sparkline) or a one-value readout (use a StatCard)
+ * @instead Sparkline, StatCard
  *
  * @example
  * <CartesianChart

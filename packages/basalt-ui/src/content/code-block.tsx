@@ -108,6 +108,7 @@ function HighlightedBody({ code, lang }: { code: string; lang: string }): ReactE
  *
  * @useWhen a fenced or standalone block of source or terminal output is shown, highlighted, with a copy button
  * @neverWhen the text is inline (use <code> in prose) or is a diagram (use a mermaid fence)
+ * @instead Prose, SiteCodeBlock
  *
  * @example
  * <CodeBlock lang="ts" code={source} />

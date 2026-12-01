@@ -39,6 +39,7 @@ function draftStore<V>(o: UseFormDraftOptions<V>, key: string) {
  *
  * @useWhen a submit-and-leave form with a textarea or more than three fields can be lost to a reload
  * @neverWhen the form is an instant-apply preference (`persisted`) or a settings form with a Save action
+ * @instead useUnsavedGuard
  *
  * @example
  * const form = useForm({ defaultValues, validators: { onSubmitAsync: toSubmitErrors(save) } })

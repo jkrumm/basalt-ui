@@ -72,6 +72,7 @@ export type FieldProps = Layout<Omit<BaseField.Root.Props, 'children'>> & {
  *
  * @useWhen a control needs a label, a description and an error that screen readers connect to it
  * @neverWhen the control is alone in a toolbar or a table cell (name it with `aria-label`), or the form uses FormField
+ * @instead FormField
  * @example
  * <Field label="Email" description="We never share it." error={errors.email}>
  *   <Input type="email" value={email} onValueChange={setEmail} />

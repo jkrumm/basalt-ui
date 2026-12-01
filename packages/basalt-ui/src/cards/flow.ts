@@ -83,6 +83,7 @@ const foldsOf = (id: string) =>
  *
  * @useWhen a page draws a `FlowCanvas`, alone or with a `FlowChecklist` in its `PageAside`
  * @neverWhen the page draws a `ChainView`, which keeps its own viewport
+ * @instead ChainView, FlowCanvas
  *
  * @example
  * const flow = useFlow({ id: `workflow:${workflow.id}` })

@@ -2,6 +2,7 @@
 name: MailList
 use when: 'a list of conversations or notifications read newest first, opened into a reader beside it (a mailbox, an inbox, a support queue)'
 never when: 'the rows are compared by columns (use DataTable), or a feed of events that are not opened (use EventList)'
+instead: [RowList, DataTable, EventList]
 subpath: basalt-ui/cards
 peers: []
 slots: [mail-list, mail-list-bulk, mail-list-header, mail-row, mail-row-actions, mail-sender, mail-subject, mail-unread]

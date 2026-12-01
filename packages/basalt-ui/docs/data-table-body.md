@@ -2,6 +2,7 @@
 name: DataTableBody
 use when: 'a bespoke layout draws the table body itself, inside the `DataTable` scroller'
 never when: 'the full `DataTable` fits (it already renders the body)'
+instead: [DataTable]
 subpath: basalt-ui/table
 peers: []
 slots: []

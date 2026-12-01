@@ -351,6 +351,7 @@ function PreferenceField<T>({
  *
  * @useWhen a form control needs a label, a description or an error
  * @neverWhen the control is a filter: `spec` and a `ControlHome` draw it
+ * @instead Field
  *
  * @example
  * <form.Field name="title" children={(f) => (

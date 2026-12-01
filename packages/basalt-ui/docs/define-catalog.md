@@ -2,6 +2,7 @@
 name: defineCatalog
 use when: 'an app renders blocks a model chose: every spec passes `validate` or `Block` before any render'
 never when: 'there is one fixed component and no model picks it (render the composite directly)'
+instead: [Card]
 subpath: basalt-ui/ai
 peers: []
 slots: []

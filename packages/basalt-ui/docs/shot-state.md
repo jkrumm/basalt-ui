@@ -2,6 +2,7 @@
 name: shotState
 use when: 'a page feeds a query result to a frame (`phase`, a chart, a table) and `basalt-ui shot` must score its empty, loading and error states'
 never when: 'the page has no query to force, or a state the frame already derives from fixed props'
+instead: [QueryState]
 subpath: basalt-ui/data
 peers: ['@tanstack/react-query']
 slots: []

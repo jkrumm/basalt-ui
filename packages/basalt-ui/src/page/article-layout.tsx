@@ -94,6 +94,7 @@ function NavCell({
  *
  * @useWhen a docs or note page needs a title header, a table of contents and prev/next links around its body
  * @neverWhen the page is a dashboard or a form (use Page)
+ * @instead Page, SiteArticle
  *
  * @example
  * <ArticleLayout

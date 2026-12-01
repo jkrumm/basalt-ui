@@ -2,6 +2,7 @@
 name: useTableViews
 use when: 'a list page puts a table''s saved views, search and filter in its `PageBar` view row'
 never when: 'the table sits in a card with its own toolbar (`TableToolbar` draws the same views)'
+instead: [TableToolbar]
 subpath: basalt-ui/table
 peers: []
 slots: []

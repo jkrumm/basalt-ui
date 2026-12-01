@@ -2,6 +2,7 @@
 name: unwrap
 use when: 'a queryFn or mutationFn calls a transport that returns `{ data, error }` envelopes'
 never when: 'the call already throws on failure and never returns an envelope'
+instead: [liveQuery]
 subpath: basalt-ui/data
 peers: ['@tanstack/react-query']
 slots: []

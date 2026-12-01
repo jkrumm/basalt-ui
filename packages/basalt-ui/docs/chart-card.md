@@ -2,6 +2,7 @@
 name: ChartCard
 use when: 'a metric needs a chart with a title, a headline figure, controls or a footer around it'
 never when: 'the content is a table, a list or a board (use a data panel) or a lone figure (use a stat card)'
+instead: [DataPanel, StatCard]
 subpath: basalt-ui/charts
 peers: []
 slots: [card, chart-card, chart-expand, chart-expand-dialog, chart-legend, inset]

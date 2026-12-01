@@ -2,6 +2,7 @@
 name: FootFacts
 use when: 'a card''s `footer` prop takes one or two facts'
 never when: 'a card needs three facts or a node in the footer (cut a fact: the footer holds two)'
+instead: [CardFooter]
 subpath: basalt-ui/cards
 peers: []
 slots: []

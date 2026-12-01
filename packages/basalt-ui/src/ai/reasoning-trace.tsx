@@ -136,6 +136,7 @@ function Step({
  *
  * @useWhen the reasoning and tool calls behind a model reply, from another runtime than partView reads
  * @neverWhen the steps are a process the person drives (use a StepRail or a Stepper)
+ * @instead StepRail, Stepper
  *
  * @example
  * <ReasoningTrace steps={[{ kind: 'reasoning', text: 'Checking stock' }, { kind: 'tool', view }]} settled />

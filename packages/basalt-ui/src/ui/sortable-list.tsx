@@ -204,6 +204,7 @@ export type SortableListProps<T extends { id: string }> = {
  *
  * @useWhen the user sets an order by hand: a settings list, the order of tabs or columns
  * @neverWhen the order is a sort the data defines (sort the table), or cards move between states (use Board)
+ * @instead DataTable, Board
  *
  * @example
  * <SortableList label="Sidebar" items={links} itemLabel={(l) => l.label}

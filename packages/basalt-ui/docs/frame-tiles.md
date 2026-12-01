@@ -2,6 +2,7 @@
 name: frameTiles
 use when: 'a table''s rows split by a status or stage and the reader should see the split, its share and filter by it (Hot, Warm, Cold leads)'
 never when: 'the options are only a switch with counts (`frameTabs`), the figures are not the options of one filter (`strip`) or the page needs a chart of the split'
+instead: [frameTabs, StatGroup]
 subpath: basalt-ui/cards
 peers: []
 slots: []

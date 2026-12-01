@@ -76,6 +76,7 @@ const SLOT: Record<ControlPresentation, string> = {
  *
  * @useWhen you place controls in a surface that is not a slot of a composite (an aside, a sheet, a toolbar)
  * @neverWhen you want a different look for one control: the home decides the look, never a prop
+ * @instead filterSlot, FilterSet
  *
  * @example
  * <ControlHome home="aside">{filterSlot([spec(overview.field.q, 'Search')]).render()}</ControlHome>

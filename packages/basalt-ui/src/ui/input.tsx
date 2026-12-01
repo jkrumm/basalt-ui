@@ -49,6 +49,7 @@ export type InputProps = Omit<BaseInput.Props, 'className' | 'size'> &
  *
  * @useWhen one line of free text, a number as text, a search or an email
  * @neverWhen several lines (use Textarea), a number with steppers (use NumberField), or a choice from known values (use Select or Combobox)
+ * @instead NumberField, Select, Textarea
  * @example
  * <Input value={q} onValueChange={setQ} placeholder="Search" start={SearchIcon} />
  * <Input size="sm" aria-label="Quantity" inputMode="numeric" end="pcs" />

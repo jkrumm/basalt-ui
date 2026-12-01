@@ -28,6 +28,7 @@ export type BarsProps<D> = Omit<CartesianChartBase<D>, 'series' | 'marks' | 'y'>
  *
  * @useWhen values are counts or amounts per category or per period, or parts of a whole stack
  * @neverWhen the trend is the point (use Lines), or a custom mark is needed (compose CartesianChart: Bars takes none)
+ * @instead Lines, CartesianChart
  *
  * @example
  * <Bars

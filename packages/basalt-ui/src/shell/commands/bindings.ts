@@ -19,6 +19,7 @@ import { currentArea } from './area'
  *
  * @useWhen a key does something no command lists: moving within a view, opening a local panel
  * @neverWhen the key runs an action a reader should find in the palette (use `defineCommands`)
+ * @instead defineCommands
  *
  * @example
  * useHotkey('D', () => setOpen(true), { target: ref })

@@ -177,6 +177,7 @@ function StepIcon({ d }: { d: string }): ReactElement {
  *
  * @useWhen records wait on other records (Issues, tasks, deploy steps) and the answer is what blocks what, beside the table of the same records
  * @neverWhen the records form a strict tree with nothing to compare across branches (use `DataTable` with `nested`), or the relation is a flow of quantities (a chart)
+ * @instead DataTable, FlowCanvas
  *
  * @example
  * <ChainView

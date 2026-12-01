@@ -155,6 +155,7 @@ function BarSkeleton({ rows }: { rows: number }): ReactElement {
  *
  * @useWhen a card ranks a handful of named things by one number, or splits a total into its parts (a top-N list, a breakdown that replaces a donut), or ranks long names by a total stacked by kind (horizontal stacked bars)
  * @neverWhen the rows have several columns to compare (use a table) or the list is a stream of things that happened (use an event list)
+ * @instead DataTable, EventList, RowList
  *
  * @example
  * <BarList

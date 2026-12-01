@@ -483,6 +483,7 @@ function measure(stage: HTMLElement, anchors: ReadonlySet<string>): Map<string, 
  *
  * @useWhen a workflow or a pipeline is a few stages of configured steps with connectors between them (a builder), edited in place, with a workflow-level panel
  * @neverWhen the records wait on each other in a graph the layout should place (use `ChainView`), or the nodes are free to move (a whiteboard, out of scope)
+ * @instead ChainView, StepRail
  *
  * @example
  * const flow = useFlow({ id: 'reorder' })

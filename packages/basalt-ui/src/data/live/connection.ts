@@ -248,6 +248,7 @@ export function attachChannel(
  *
  * @useWhen a live surface shows whether its data is streaming, polling or cut off
  * @neverWhen the app needs to gate a fetch on the network (read the `onlineManager` of Query; this hook never flips it)
+ * @instead useFreshness
  *
  * @example
  * ```tsx

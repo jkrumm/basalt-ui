@@ -2,6 +2,7 @@
 name: ControlHome
 use when: 'you place controls in a surface that is not a slot of a composite (an aside, a sheet, a toolbar)'
 never when: 'you want a different look for one control: the home decides the look, never a prop'
+instead: [filterSlot, FilterSet]
 subpath: basalt-ui/controls
 peers: []
 slots: []

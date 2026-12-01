@@ -110,6 +110,7 @@ function Detail({ connection }: { connection: ConnectionView }): ReactElement {
  *
  * @useWhen a live surface shows whether its data is streaming, polling or cut off, in the end slot of the page bar
  * @neverWhen the verdict is about a record, not the connection (use `Status`)
+ * @instead Status, RefreshButton
  *
  * @example
  * <ConnectionIndicator connection={useConnection()} />

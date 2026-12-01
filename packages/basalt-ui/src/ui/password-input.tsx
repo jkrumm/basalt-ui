@@ -36,6 +36,7 @@ function EyeGlyph({ open }: { open: boolean }): ReactElement {
  *
  * @useWhen a password to sign in with or to set
  * @neverWhen a secret the user copies rather than types (use Input readOnly with a CopyButton at its end)
+ * @instead Input, OneTimeCode
  * @example
  * <PasswordInput autoComplete="current-password" aria-label="Password" />
  */

@@ -2,6 +2,7 @@
 name: Progress
 use when: 'a task has a measure (an upload, an import) or is running with an unknown end (`value={null}`)'
 never when: 'a value sits on a scale of zones, not a task (use Meter), or the wait is one action (use a Spinner)'
+instead: [Meter, Skeleton]
 subpath: basalt-ui/ui/progress
 peers: []
 slots: [progress, ring]

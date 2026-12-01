@@ -19,6 +19,7 @@ export type SiteBentoProps = {
  *
  * @useWhen a landing page shows what a product does, each claim with a real part as its picture
  * @neverWhen the tiles are records or figures of an app (use `CardGrid` with cards)
+ * @instead CardGrid
  *
  * @example
  * <SiteBento title="What you get">
@@ -68,6 +69,7 @@ const SPAN = {
  *
  * @useWhen a bento tile states one claim and shows it
  * @neverWhen the tile is a record an app opens (use `Card`)
+ * @instead Card
  *
  * @example
  * <SiteFeature title="Your words" description="Every label is a prop."><ThemeSwitch {...labels} /></SiteFeature>

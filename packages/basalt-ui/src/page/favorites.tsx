@@ -103,6 +103,7 @@ export function persistedFavorites(key: string): FavoritesStore {
  *
  * @useWhen a record needs its own favorite control (a menu row, a keyboard shortcut) rather than the star
  * @neverWhen the star `FavoriteToggle`, a `PageBar` `favorite` or a panel's `favorite` already draws what you need
+ * @instead FavoriteToggle
  *
  * @example
  * const favorite = useFavorite({ id: 'issue-12', label: 'Issue 12', target: navTarget(linkOptions({ to: '/issues/12' })) })
@@ -148,6 +149,7 @@ export type FavoriteToggleProps = FavoriteInput & {
  *
  * @useWhen a record's page or panel should offer to pin it to the rail
  * @neverWhen the app has no `AppShell`, or the pin is a per-user setting that belongs on a settings page
+ * @instead useFavorite
  *
  * @example
  * <FavoriteToggle id="issue-12" label="Issue 12" icon={Bug} target={navTarget(linkOptions({ to: '/issues/12' }))} />

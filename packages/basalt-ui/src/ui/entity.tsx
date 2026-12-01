@@ -79,6 +79,7 @@ export type EntityTitleProps = Omit<ComponentProps<'div'>, 'className' | 'childr
  *
  * @useWhen a record, a person or a company is named with a face, a type line or tags: a record header, a person cell, a list row
  * @neverWhen only a label in a pill is needed (use EntityChip), or the name is page chrome (name the page in the nav label)
+ * @instead Avatar, col
  * @example
  * <EntityTitle level={1} size="lg" title="Acme" subtitle="acme.com" avatar={{ shape: 'object' }} tags={<Badge tone="good">Customer</Badge>} />
  */

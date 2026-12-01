@@ -2,6 +2,7 @@
 name: useUnsavedGuard
 use when: 'a form with a Save action sits on a route and a link, Back or a closed tab must not drop its unsaved edits'
 never when: 'the form lives in a panel (`Dialog`, `Sheet`, `Dock`, `Peek`, `PageAside` ask on their own) or submits and leaves (`useFormDraft`)'
+instead: [useFormDraft, Dialog]
 subpath: basalt-ui/router
 peers: ['@tanstack/react-router']
 slots: []

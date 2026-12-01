@@ -84,6 +84,7 @@ export type TextareaProps = Omit<
  *
  * @useWhen free text of several lines (a note, a message)
  * @neverWhen one line (use Input) or markdown the user reads back (use Markdown for the display)
+ * @instead Input
  * @example
  * <Textarea value={note} onValueChange={setNote} rows={4} aria-label="Note" />
  */

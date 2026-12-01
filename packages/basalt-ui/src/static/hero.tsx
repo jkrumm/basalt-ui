@@ -26,6 +26,7 @@ export type SiteHeroProps = {
  *
  * @useWhen a landing or product page opens with what the product is and what to do next
  * @neverWhen the page is an article or a docs entry (use `SiteArticle`)
+ * @instead SiteArticle
  *
  * @example
  * <SiteHero

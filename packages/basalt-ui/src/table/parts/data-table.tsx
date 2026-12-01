@@ -308,6 +308,7 @@ function FramedArm<T>({
  *
  * @useWhen a page lists records that sort, filter, page, select or open in a detail
  * @neverWhen the rows are static with no behaviour (use `ui/table`) or a chart says it better
+ * @instead Table, Lines
  *
  * @example
  * <DataTable table={t} height="fill" />

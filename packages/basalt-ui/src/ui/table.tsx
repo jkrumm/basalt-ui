@@ -60,6 +60,7 @@ export type TableProps = PartProps<'table'> & VariantProps<typeof tableVariants>
  *
  * @useWhen the rows are static and need no sort, filter, paging or selection: a short list, a spec sheet, a receipt
  * @neverWhen the table sorts, filters, pages or selects (use `DataTable` over `useDataTable`)
+ * @instead DataTable, useDataTable
  *
  * @example
  * <Table size="sm">

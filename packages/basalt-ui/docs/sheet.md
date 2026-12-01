@@ -2,6 +2,7 @@
 name: Sheet
 use when: 'a record is edited or inspected beside the page and the page behind stays in view (modal decision: `Dialog`)'
 never when: 'the question is a yes or no (use `Dialog`, or `AlertDialog` for a destructive confirm)'
+instead: [Dialog, Dock, Peek]
 subpath: basalt-ui/ui/sheet
 peers: []
 slots: [sheet-trigger, sheet-content, sheet-title, sheet-close]

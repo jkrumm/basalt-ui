@@ -145,6 +145,7 @@ export type AlertDialogContentProps = Layout<Omit<BaseAlertDialog.Popup.Props, '
  *
  * @useWhen a modal decision or a short form interrupts the page; a destructive confirm is `AlertDialog` (modal decision: `Dialog`, edit beside the page: `Sheet`, name an icon: `Tooltip`, anywhere else: `Popover`)
  * @neverWhen the content is a long edit beside the page (use `Sheet`) or a hint on a trigger (use `Popover` or `Tooltip`)
+ * @instead Sheet, Popover, Tooltip, Peek
  *
  * @example
  * <Dialog>

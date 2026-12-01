@@ -128,6 +128,7 @@ function pickable<Value>(rows: readonly ListRow<Value>[]): ListOption<Value>[] {
  *
  * @useWhen a person writes a message that is sent: a chat prompt, a reply, a mail body
  * @neverWhen the text is a field of a form that saves with the form (use Textarea), or a search box (use Input)
+ * @instead Textarea, Input
  *
  * @example
  * const { status, stop, sendMessage } = useChat({ chat })

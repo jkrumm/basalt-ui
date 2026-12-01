@@ -2,6 +2,7 @@
 name: SiteDataTable
 use when: 'an article shows a table of data a reader scans and needs no sorting or paging'
 never when: 'the reader sorts, filters or pages the rows (render the island of the same rows)'
+instead: [DataTable]
 subpath: basalt-ui/static
 peers: [react]
 slots: [data-table]

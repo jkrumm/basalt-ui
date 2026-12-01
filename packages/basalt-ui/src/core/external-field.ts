@@ -53,6 +53,7 @@ function isStateStore(
  *
  * @useWhen a filter, mode or selection lives in a store another module owns (a Zustand slice, a module singleton) and a basalt control must show and change it
  * @neverWhen the value should survive a reload (use `persisted`) or a shared link (use a router field)
+ * @instead defineControls
  * @example
  * const mode = externalField(timer, { key: 'timer-mode', kind: 'enum', fallback: 'rest' })
  * const [value, setValue] = useControl(mode)

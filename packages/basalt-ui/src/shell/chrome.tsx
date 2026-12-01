@@ -107,6 +107,7 @@ export function Titlebar(): ReactElement {
  *
  * @useWhen a component placed in the header or over its corner must clear the native window buttons
  * @neverWhen the layout can use `var(--basalt-chrome-lead-inset)` in CSS instead
+ * @instead AppShell
  *
  * @example
  * const { leadInset } = useWindowChrome()

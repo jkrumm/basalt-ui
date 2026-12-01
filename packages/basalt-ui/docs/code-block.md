@@ -2,6 +2,7 @@
 name: CodeBlock
 use when: 'a fenced or standalone block of source or terminal output is shown, highlighted, with a copy button'
 never when: 'the text is inline (use <code> in prose) or is a diagram (use a mermaid fence)'
+instead: [Prose, SiteCodeBlock]
 subpath: basalt-ui/content
 peers: []
 slots: [code-block]

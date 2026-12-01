@@ -2,6 +2,7 @@
 name: withForm
 use when: 'a long form splits into components that each render some of its fields'
 never when: 'the fields fit the one component that calls `useAppForm`'
+instead: [useAppForm]
 subpath: basalt-ui/form
 peers: ['@tanstack/react-form']
 slots: []

@@ -2,6 +2,7 @@
 name: RadioGroup
 use when: 'one value of a few (up to about five) that the user should see all at once'
 never when: 'more than about five options (use Select), several values at once (use Checkbox), or a view switch (use Segmented)'
+instead: [Select, Checkbox, Segmented]
 subpath: basalt-ui/ui/radio-group
 peers: []
 slots: [radio-group, radio]

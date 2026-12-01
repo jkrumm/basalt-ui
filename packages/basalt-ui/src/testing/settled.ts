@@ -69,6 +69,7 @@ function pending(options: SettledOptions): string[] {
  *
  * @useWhen a test must read the tree after a popup opened, a navigation ran or a query settled
  * @neverWhen the test uses fake timers (it polls real ones), or a `findBy*` on the one element is enough
+ * @instead installDomShims
  *
  * @example
  * fireEvent.click(trigger)

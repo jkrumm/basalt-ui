@@ -2,6 +2,7 @@
 name: FileUpload
 use when: 'the user attaches files from disk (a document, an image, an import)'
 never when: 'a file path or a URL typed as text (use Input), or uploading itself (the part holds no network state; show progress with Progress)'
+instead: [Input]
 subpath: basalt-ui/ui/file-upload
 peers: []
 slots: [file-upload]

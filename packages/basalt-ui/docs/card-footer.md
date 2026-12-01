@@ -2,6 +2,7 @@
 name: CardFooter
 use when: 'a hand-built frame closes with its source, its time or a count of what it shows'
 never when: 'the frame is shipped (pass `footer`) or the text is the frame''s headline'
+instead: [FootFacts, ChartCard, StatCard]
 subpath: basalt-ui/cards
 peers: []
 slots: []

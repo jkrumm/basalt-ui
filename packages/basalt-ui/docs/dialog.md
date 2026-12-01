@@ -2,6 +2,7 @@
 name: Dialog
 use when: 'a modal decision or a short form interrupts the page; a destructive confirm is `AlertDialog` (modal decision: `Dialog`, edit beside the page: `Sheet`, name an icon: `Tooltip`, anywhere else: `Popover`)'
 never when: 'the content is a long edit beside the page (use `Sheet`) or a hint on a trigger (use `Popover` or `Tooltip`)'
+instead: [Sheet, Popover, Tooltip, Peek]
 subpath: basalt-ui/ui/dialog
 peers: []
 slots: [dialog-trigger, dialog-content, dialog-title, dialog-description, dialog-close, alert-dialog-trigger, alert-dialog-content]

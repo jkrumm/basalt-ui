@@ -2,6 +2,7 @@
 name: defineControlKind
 use when: 'a control no built-in form draws recurs in filter slots, a page bar or a card head (a swatch, a rating)'
 never when: 'a built-in form draws it (`as: ''segmented''`, `''search''`, `''date-stepper''`), or it is used once (`filterSlot.custom`)'
+instead: [spec, filterSlot]
 subpath: basalt-ui/controls
 peers: []
 slots: []

@@ -168,6 +168,7 @@ function FiltersSheet<T>({ model }: { model: TableModel<T> }): ReactElement | nu
  *
  * @useWhen a data table needs search, filters or saved views above it
  * @neverWhen the table is small and fixed (omit the toolbar), or the page owns the filters in a `FilterSet`
+ * @instead FilterSet, DataTable
  *
  * @example
  * <TableToolbar table={t} />

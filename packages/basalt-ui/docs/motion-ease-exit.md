@@ -2,6 +2,7 @@
 name: MOTION_EASE_EXIT
 use when: 'a hand-built `motion` exit that no preset covers.'
 never when: 'an overlay, list item or card leaves: `useMotionPreset` already uses it.'
+instead: [useMotionPreset]
 subpath: basalt-ui/tokens
 peers: []
 slots: []

@@ -50,6 +50,7 @@ function subscribeTo(ms: number, onChange: () => void): () => void {
  * @useWhen a surface shows an age or a countdown that must advance between data updates (the
  * "updated 5 s ago" beside a live indicator).
  * @neverWhen the value is a deadline you can compute once; or for animation (use CSS, not a timer).
+ * @instead useFreshness
  */
 export function useNow(ms: number): number {
   // stable per `ms`: a new function each render would resubscribe, tear the ticker down and re-read the clock

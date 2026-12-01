@@ -49,6 +49,7 @@ export const widgetParts = ['widget'] as const
  *
  * @useWhen a test needs a module
  * @neverWhen a test needs none
+ * @instead Other
  */
 export function Widget() {
   return null
@@ -182,7 +183,7 @@ describe('the real tree', () => {
 
 describe('a fixture package', () => {
   test('a module with no @useWhen or @neverWhen fails the check by name', () => {
-    const bare = WIDGET.replace(/ \* @useWhen .*\n \* @neverWhen .*\n/, '')
+    const bare = WIDGET.replace(/ \* @useWhen .*\n \* @neverWhen .*\n \* @instead .*\n/, '')
     const failures = checkUi(fixtureRoots(fixture({ widget: bare })))
     expect(failures).toContain('src/ui/widget.tsx: Widget: JSDoc lacks @useWhen')
     expect(failures).toContain('src/ui/widget.tsx: Widget: JSDoc lacks @neverWhen')

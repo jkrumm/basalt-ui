@@ -2,6 +2,7 @@
 name: areaY
 use when: 'a custom series or `marks` shades a region under values of its own'
 never when: 'a metric is a series (`mark: ''line''` with `area`)'
+instead: [lineY, CartesianChart]
 subpath: basalt-ui/charts
 peers: []
 slots: []

@@ -35,6 +35,7 @@ const ACTION = buttonVariants({ variant: 'secondary', size: 'sm' })
  *
  * @useWhen a settled query or a filter left a page or region with nothing to list
  * @neverWhen the data failed to load or is still loading (use `QueryState`, or a frame `phase`)
+ * @instead Callout, Skeleton
  *
  * @example
  * <EmptyState

@@ -333,6 +333,7 @@ function countsOf(
  *
  * @useWhen a card's body is one list split by a status the reader switches between (All, Exhausted, At risk)
  * @neverWhen the tabs switch the page (`ViewTabs`), filter by several fields (the toolbar) or the options are tiles with a share (`frameTiles`)
+ * @instead ViewTabs, frameTiles
  * @example
  * tabs={frameTabs(spec(slos.field.status, 'Status', { facets: facetCounts(rows, (row) => row.status) }))}
  */
@@ -369,6 +370,7 @@ type TileOptions<V extends string> = {
  *
  * @useWhen a table's rows split by a status or stage and the reader should see the split, its share and filter by it (Hot, Warm, Cold leads)
  * @neverWhen the options are only a switch with counts (`frameTabs`), the figures are not the options of one filter (`strip`) or the page needs a chart of the split
+ * @instead frameTabs, StatGroup
  * @example
  * tiles={frameTiles(spec(leads.field.intent, 'Intent', { facets }), { tones: { high: 'good', low: 'neutral' }, notes: { high: '1 unassigned' } })}
  */

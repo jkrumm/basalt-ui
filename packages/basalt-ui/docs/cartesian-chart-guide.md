@@ -2,6 +2,7 @@
 name: CartesianChart guide
 use when: 'a CartesianChart needs its series fields, selection, custom marks, axis titles, log x or log y, or a capped y'
 never when: 'you only need the props (read cartesian-chart.md)'
+instead: [CartesianChart]
 peers: []
 slots: []
 ---

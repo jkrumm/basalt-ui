@@ -127,6 +127,7 @@ function FileCard({ file }: { file: MailAttachment }): ReactElement {
  *
  * @useWhen a reader shows one mail conversation, or any thread of long messages where one is read at a time
  * @neverWhen short chat messages that are all read at once (use the chat parts' Message), or a feed of events (use EventList)
+ * @instead MailList, Message
  *
  * @example
  * <MailThread label={thread.subject} messages={thread.messages} reply={<ReplyBar />} />

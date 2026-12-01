@@ -61,6 +61,7 @@ const thumbCount = (value: SliderValue | undefined): number =>
  *
  * @useWhen a number or a low-high range is picked on a bounded scale and approximate is fine
  * @neverWhen the exact value matters (use NumberField) or the choices are a few named options (use Segmented or RadioGroup)
+ * @instead NumberField, Segmented, RadioGroup
  * @example
  * <Slider value={volume} onValueChange={setVolume} aria-label="Volume" />
  * <Slider defaultValue={[20, 80]} thumbLabels={['From', 'To']} onValueCommitted={save} />

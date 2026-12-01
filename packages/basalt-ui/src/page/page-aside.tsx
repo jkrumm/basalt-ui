@@ -372,6 +372,7 @@ function BoundAside({
  *
  * @useWhen a screen inspects or edits one record beside its list, or shows the detail of a record without leaving the page
  * @neverWhen the panel holds page-wide filters (use the PageBar controls) or two panels are needed (one aside per page)
+ * @instead SplitPage, Sheet, Peek
  *
  * @example
  * <PageAside title="Run details" width={360} state={store.field.run}>

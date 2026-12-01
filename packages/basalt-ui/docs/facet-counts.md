@@ -2,6 +2,7 @@
 name: facetCounts
 use when: 'a counted tab or tile (`frameTabs`, `frameTiles`) or a filter''s option list shows how many rows each option keeps'
 never when: 'the count comes from the server (pass its `facets` as they are)'
+instead: [frameTabs, frameTiles]
 subpath: basalt-ui/controls
 peers: []
 slots: []

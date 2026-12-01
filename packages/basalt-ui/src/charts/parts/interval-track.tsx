@@ -259,6 +259,7 @@ function trackModel<T>(input: {
  *
  * @useWhen spans with a start and an end sit on rows over time: a calendar week by the hour, the steps of a run, outages by day, shifts by person
  * @neverWhen the spans are one gap-free row of states (use BandStrip), a value is the answer (use Bars or Lines), or tasks depend on each other (a dependency view)
+ * @instead Schedule, EventList
  */
 export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends string = string>(
   props: IntervalTrackProps<T, X, K>,

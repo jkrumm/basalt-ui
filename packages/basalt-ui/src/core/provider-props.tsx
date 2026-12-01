@@ -39,6 +39,7 @@ export function useIntl(): IntlContextValue {
  *
  * @useWhen one region (a preview, a print view, a fixed-locale page) must format differently from the app
  * @neverWhen the whole app takes one locale and zone (pass them to `BasaltProvider`), or one call needs another zone (pass it to that format call)
+ * @instead BasaltProvider
  *
  * @example
  * <IntlScope locale="de-DE" timeZone="Europe/Berlin">

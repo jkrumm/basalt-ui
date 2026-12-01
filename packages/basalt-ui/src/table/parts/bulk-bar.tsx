@@ -93,6 +93,7 @@ export function isBulkShown<T>(model: TableModel<T>): boolean {
  *
  * @useWhen a bespoke layout places a table's bulk bar itself, or a list that is not a table (a mailbox, a card grid) acts on a selection
  * @neverWhen the full `DataTable` fits (it already renders the bar)
+ * @instead DataTable
  *
  * @example
  * <BulkBar table={t} />

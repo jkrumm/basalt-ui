@@ -2,6 +2,7 @@
 name: WizardDialog
 use when: 'a record is created in three or more steps and the user should see it take shape (a contract, a workspace, an invoice)'
 never when: 'the form is one screen (use `Dialog` with `FormFooter`), or the steps are not taken in order'
+instead: [Dialog, Stepper]
 subpath: basalt-ui/controls
 peers: []
 slots: [wizard-body, wizard-counter, wizard-dialog, wizard-footer, wizard-form, wizard-heading, wizard-preview, wizard-preview-card, wizard-review, wizard-review-row, wizard-top-bar]

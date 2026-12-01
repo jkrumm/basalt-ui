@@ -121,6 +121,7 @@ function PageNumbers({
  *
  * @useWhen a bespoke layout draws the pager apart from the `DataTable` scroller
  * @neverWhen the full `DataTable` fits (it already renders the pager)
+ * @instead DataTable
  *
  * @example
  * <TablePager table={t} />

@@ -39,6 +39,7 @@ export type KbdProps = Omit<ComponentProps<'kbd'>, 'className' | 'children'> & {
  *
  * @useWhen a shortcut is named in running text or a menu: one `Kbd` per key
  * @neverWhen the shortcut is registered for a command (name it in `defineCommands`, which prints it)
+ * @instead CommandPalette
  * @example
  * <Kbd>Mod</Kbd><Kbd>K</Kbd>
  */

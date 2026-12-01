@@ -55,6 +55,7 @@ function read(thrown: unknown, depth = 0): SubmitErrors {
  *
  * @useWhen a submit saves to a server whose errors must land on the fields and the form
  * @neverWhen the schema alone validates the form
+ * @instead useAppForm
  *
  * @example
  * const form = useForm({ defaultValues, validators: { onSubmitAsync: toSubmitErrors(save) } })

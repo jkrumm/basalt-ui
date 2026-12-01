@@ -2,6 +2,7 @@
 name: QuickPicks
 use when: 'a field has a few common values worth one click: dates, durations, amounts'
 never when: 'the pills are the field''s only values (use Segmented or RadioGroup) or there are more than about six'
+instead: [Segmented, RadioGroup]
 subpath: basalt-ui/ui/quick-picks
 peers: []
 slots: [quick-picks]

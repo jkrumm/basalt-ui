@@ -2,6 +2,7 @@
 name: Textarea
 use when: 'free text of several lines (a note, a message)'
 never when: 'one line (use Input) or markdown the user reads back (use Markdown for the display)'
+instead: [Input]
 subpath: basalt-ui/ui/textarea
 peers: []
 slots: [textarea]

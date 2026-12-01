@@ -110,6 +110,7 @@ function deviceStorage(): StorageLike | null {
  *
  * @useWhen a preference object follows the person across devices and the server stores it whole or per field
  * @neverWhen the value is device-local (`persisted`), in the URL (`defineControls`), a form draft, or a record list (`optimistic` on a mutation)
+ * @instead defineControls, optimistic
  *
  * @example
  * ```ts

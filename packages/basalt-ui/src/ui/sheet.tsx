@@ -242,6 +242,7 @@ const serverWide = (): boolean => false
  *
  * @useWhen a record is edited or inspected beside the page and the page behind stays in view (modal decision: `Dialog`)
  * @neverWhen the question is a yes or no (use `Dialog`, or `AlertDialog` for a destructive confirm)
+ * @instead Dialog, Dock, Peek
  *
  * @example
  * <Sheet>

@@ -2,6 +2,7 @@
 name: Accordion
 use when: 'several sections belong together and the reader opens the ones they need'
 never when: 'one region alone (use Collapsible), or the content must stay visible (use Section)'
+instead: [Collapsible, Section]
 subpath: basalt-ui/ui/accordion
 peers: []
 slots: [accordion, accordion-item, accordion-trigger, accordion-content]

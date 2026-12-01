@@ -2,6 +2,7 @@
 name: Motion guide
 use when: 'an element enters, leaves or moves: picking a duration, easing, spring, stagger or an enter/exit preset, in React or CSS only'
 never when: 'a basalt part already animates (dialog, sheet, popover, menu, tooltip, toast), or a page or view transition (the router owns it)'
+instead: [motionPreset, useMotionPreset]
 peers: [motion]
 slots: []
 ---

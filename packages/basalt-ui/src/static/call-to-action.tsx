@@ -18,6 +18,7 @@ export type SiteCallToActionProps = {
  *
  * @useWhen a landing page or a guide ends by asking the reader to start
  * @neverWhen the ask belongs inside the text (use a link in the prose)
+ * @instead Prose
  *
  * @example
  * <SiteCallToAction title="Start in one command" actions={[{ href: '/docs', label: 'Read the docs', primary: true }]} />

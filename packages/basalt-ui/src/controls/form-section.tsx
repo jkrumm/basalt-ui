@@ -105,6 +105,7 @@ function Padlock(): ReactElement {
  *
  * @useWhen a settings or edit page groups more than a few fields under names a reader scans
  * @neverWhen the form is a short dialog (FormFields alone), or the group is a repeated line of an array (FormRow)
+ * @instead Section
  *
  * @example
  * <FormSection title="Deploys" description="How a merge reaches production.">

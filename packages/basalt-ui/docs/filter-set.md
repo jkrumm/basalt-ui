@@ -2,6 +2,7 @@
 name: FilterSet
 use when: 'a page has two or more filters for the same data and they must fit a phone without scrolling or wrapping'
 never when: 'the control is a single field of a form (use `FormField`) or one control that overrides a global in a card (use `filterSlot`)'
+instead: [ViewTabs, filterSlot]
 subpath: basalt-ui/controls
 peers: []
 slots: []

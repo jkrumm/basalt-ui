@@ -72,6 +72,7 @@ function Cell({
  *
  * @useWhen a page weighs a product against its alternatives, trait by trait, with sources
  * @neverWhen the rows are records a reader sorts or filters (use `DataTable`)
+ * @instead DataTable, SiteDataTable
  *
  * @example
  * <SiteComparison

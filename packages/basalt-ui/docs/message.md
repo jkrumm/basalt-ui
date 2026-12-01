@@ -2,6 +2,7 @@
 name: Message
 use when: 'one turn of a chat thread, the person''s or the assistant''s'
 never when: 'the text is not a conversation turn (use Prose, or a Card)'
+instead: [MailThread]
 subpath: basalt-ui/ai
 peers: []
 slots: [ai-message, ai-message-body]

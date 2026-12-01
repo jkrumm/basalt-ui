@@ -2,6 +2,7 @@
 name: DateStepper
 use when: 'a view steps through time by day, week or month: a schedule, a day log, a period report'
 never when: 'a form field picks one date (use DatePicker), or the value is a range (use DateRangePicker)'
+instead: [DatePicker]
 subpath: basalt-ui/controls
 peers: []
 slots: []

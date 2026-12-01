@@ -21,6 +21,7 @@ export type AstroPart = {
  *
  * @useWhen deciding whether a part on an Astro page needs a client directive, and which one
  * @neverWhen the page is an app page (a Vite or TanStack Start app hydrates the whole tree)
+ * @instead basaltAstro
  */
 export const ASTRO_PARTS: readonly AstroPart[] = [
   { id: 'button', family: 'ui', covers: ['Button'], interaction: 'none', best: 'static' },

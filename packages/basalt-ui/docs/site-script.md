@@ -2,6 +2,7 @@
 name: siteScript
 use when: 'a content site outside Astro (TanStack Start, Vite) needs the theme switch, the copy button and the tabs without the astro integration'
 never when: 'the site is Astro: `basaltAstro()` inlines both head scripts itself'
+instead: [basaltAstro]
 subpath: basalt-ui/static
 peers: [react]
 slots: []

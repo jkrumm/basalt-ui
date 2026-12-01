@@ -2,6 +2,7 @@
 name: KanbanCard
 use when: 'a board column lists work items that move between states'
 never when: 'the items are rows to compare (use a table) or a headline figure (use a stat card)'
+instead: [Card, Board]
 subpath: basalt-ui/cards
 peers: []
 slots: [kanban-age, kanban-card, kanban-chips, kanban-menu, kanban-meta, kanban-target, kanban-title]

@@ -15,6 +15,7 @@
  *
  * @useWhen a counted tab or tile (`frameTabs`, `frameTiles`) or a filter's option list shows how many rows each option keeps
  * @neverWhen the count comes from the server (pass its `facets` as they are)
+ * @instead frameTabs, frameTiles
  * @example
  * const facets = facetCounts(rowsWithout('status'), (row) => row.status)
  * tabs={frameTabs(spec(store.field.status, 'Status', { facets }))}

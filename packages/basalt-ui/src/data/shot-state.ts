@@ -37,6 +37,7 @@ type ShotStateOptions = {
  *
  * @useWhen a page feeds a query result to a frame (`phase`, a chart, a table) and `basalt-ui shot` must score its empty, loading and error states
  * @neverWhen the page has no query to force, or a state the frame already derives from fixed props
+ * @instead QueryState
  *
  * @example
  * // @check

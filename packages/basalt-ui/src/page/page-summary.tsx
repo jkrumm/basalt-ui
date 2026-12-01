@@ -107,6 +107,7 @@ const FACT =
  *
  * @useWhen a page opens with a headline that carries its live number and a line of supporting facts
  * @neverWhen the headline would restate the page title (leave it out) or the figure is a KPI card (use `StatCard`)
+ * @instead StatGroup, Facts
  *
  * @example
  * <PageSummary

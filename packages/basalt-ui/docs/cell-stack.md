@@ -2,6 +2,7 @@
 name: CellStack
 use when: 'the `render` of a `c.cell` draws a value with a second line: a figure over its change or its share, a name over a meta line'
 never when: 'the value is a `c.number` or `c.money` figure (use their `sub` option), or a record name with a sub line (use `c.entity`)'
+instead: [col]
 subpath: basalt-ui/table
 peers: []
 slots: [table-cell-stack-text]

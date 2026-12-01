@@ -2,6 +2,7 @@
 name: CardFigure
 use when: 'a hand-built frame leads with one figure the way a ChartCard does'
 never when: 'the frame is a ChartCard (pass `figure`) or a StatCard (its own figure)'
+instead: [ChartCard, StatCard]
 subpath: basalt-ui/cards
 peers: []
 slots: []

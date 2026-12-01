@@ -90,6 +90,7 @@ function useRowTarget(target: string | undefined, root: { current: HTMLElement |
  *
  * @useWhen a page is settings: sections of rows under one title, with rows a link can point at
  * @neverWhen the page is a record or a dashboard (Page and Section), or one short form (FormField alone)
+ * @instead Page, Section, FormField
  *
  * @example
  * <SplitPage selected={selected} list={() => <InnerNav … />} detail={() => (

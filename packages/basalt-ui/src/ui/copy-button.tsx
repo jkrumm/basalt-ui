@@ -57,6 +57,7 @@ function CopyGlyph({ done }: { done: boolean }): ReactElement {
  *
  * @useWhen a value the user copies elsewhere: an API key, an id, a URL, a command
  * @neverWhen the action does more than copy (use Button), or the text is long prose (let the user select it)
+ * @instead Button
  * @example
  * <Input readOnly value={key} end={<CopyButton value={key} label="API key" size="sm" />} />
  * <CopyButton value={url} showLabel variant="secondary" />

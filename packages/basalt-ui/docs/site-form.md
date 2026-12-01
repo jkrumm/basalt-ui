@@ -2,6 +2,7 @@
 name: SiteForm
 use when: 'a content page collects a few fields and a server or form service takes the post'
 never when: 'the form needs a live error summary, async checks or a multi-step flow (use `Form` from `basalt-ui/form` in an app)'
+instead: [useAppForm]
 subpath: basalt-ui/static
 peers: [react]
 slots: [form]

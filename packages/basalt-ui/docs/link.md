@@ -2,6 +2,7 @@
 name: link
 use when: 'a custom series or `marks` joins two values: lollipop stems, a before and after'
 never when: 'the two values are the edges of a range (`mark: ''band''`)'
+instead: [CartesianChart]
 subpath: basalt-ui/charts
 peers: []
 slots: []

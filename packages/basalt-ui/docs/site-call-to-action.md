@@ -2,6 +2,7 @@
 name: SiteCallToAction
 use when: 'a landing page or a guide ends by asking the reader to start'
 never when: 'the ask belongs inside the text (use a link in the prose)'
+instead: [Prose]
 subpath: basalt-ui/static
 peers: [react]
 slots: [site-call-to-action]

@@ -2,6 +2,7 @@
 name: useChartFocus
 use when: 'a chart, a heat grid, a meter or hand-drawn marks should dim the rest around one datum and drive a readout'
 never when: 'only a tooltip is wanted (the hosts draw one already)'
+instead: [useFocusScope, Lines]
 subpath: basalt-ui/charts
 peers: []
 slots: []

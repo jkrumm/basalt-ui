@@ -54,6 +54,7 @@ export type QuickPicksProps = {
  *
  * @useWhen a field has a few common values worth one click: dates, durations, amounts
  * @neverWhen the pills are the field's only values (use Segmented or RadioGroup) or there are more than about six
+ * @instead Segmented, RadioGroup
  * @example
  * <QuickPicks aria-label="Due date shortcuts" value={due} onValueChange={setDue}
  *   options={[{ value: today, label: 'Today' }, { value: tomorrow, label: 'Tomorrow' }]} />

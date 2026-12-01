@@ -29,6 +29,7 @@ export type CellStackProps = {
  *
  * @useWhen the `render` of a `c.cell` draws a value with a second line: a figure over its change or its share, a name over a meta line
  * @neverWhen the value is a `c.number` or `c.money` figure (use their `sub` option), or a record name with a sub line (use `c.entity`)
+ * @instead col
  *
  * @example
  * c.cell('spend', { value: (r) => r.spend, text: usd, render: (v, r) => <CellStack text={usd(v)} sub={`${pct(v / r.budget)} of budget`} /> })
@@ -60,6 +61,7 @@ export type CellMetaProps = {
  *
  * @useWhen the `render` of a `c.cell` draws a few short facts of one value on one line, an icon allowed
  * @neverWhen the facts are a list of chips (use `c.tags`) or people (use `c.people`)
+ * @instead col
  *
  * @example
  * c.cell('account', { value: (r) => r.account, text: (a) => a.name, render: (a) => <CellMeta items={[a.name, { icon: Flag, label: a.country }]} /> })

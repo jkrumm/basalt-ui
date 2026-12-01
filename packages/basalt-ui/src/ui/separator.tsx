@@ -36,6 +36,7 @@ export type SeparatorProps = Omit<BaseSeparator.Props, 'className' | 'children' 
  *
  * @useWhen a hairline divides two groups that are not already apart by a gap or a surface
  * @neverWhen a gap or a Section heading already separates them (a rule on top of it is noise)
+ * @instead Section
  * @example
  * <Separator />
  * <Separator orientation="vertical" />

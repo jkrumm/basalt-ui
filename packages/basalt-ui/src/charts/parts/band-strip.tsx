@@ -406,6 +406,7 @@ function layoutBands<T>(input: LayoutInput<T>): {
  *
  * @useWhen a single row of states over time is the figure (up, degraded, down; running, failed, idle)
  * @neverWhen there is a value axis (use Lines or Bars), or two categories cross (use Heatmap)
+ * @instead Lines, Bars, Heatmap
  */
 export function BandStrip<T, K extends string = string>(props: BandStripProps<T, K>): ReactElement {
   const {

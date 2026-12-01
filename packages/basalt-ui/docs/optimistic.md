@@ -2,6 +2,7 @@
 name: optimistic
 use when: 'a mutation should show its result in the cache before the server answers'
 never when: 'the server response is the first honest state (use a plain mutation and invalidate)'
+instead: [createSyncedState, bindInvalidation]
 subpath: basalt-ui/data
 peers: ['@tanstack/react-query']
 slots: []

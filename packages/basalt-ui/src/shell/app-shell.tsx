@@ -174,6 +174,7 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  *
  * @useWhen an app has more than one destination and wants one rail (or a top nav row), header and phone section bar from a single `defineNav`
  * @neverWhen the app is one screen or keeps its own frame (use Page, PageBar and Section inside your own main)
+ * @instead Page, Section
  *
  * @example
  * <AppShell nav={NAV} brand={{ name: 'Argo', logo: Mark }} storageKey="argo-sidebar" badges={{ jobs: { dot: true } }}>

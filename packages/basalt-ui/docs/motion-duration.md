@@ -2,6 +2,7 @@
 name: MOTION_DURATION
 use when: 'a `motion` transition or a script needs a duration; the guide is `docs/motion.md`.'
 never when: 'CSS or Tailwind can time it: use `duration-fast` or `var(--basalt-dur-fast)`, which collapse under reduced motion on their own.'
+instead: [useMotionPreset]
 subpath: basalt-ui/tokens
 peers: []
 slots: []

@@ -2,6 +2,7 @@
 name: defineNav
 use when: 'an app declares its rail, phone section bar, breadcrumb and palette destinations once, at module scope'
 never when: 'the destinations are one-off links with no shared nav (use a plain Link)'
+instead: [navTarget]
 subpath: basalt-ui/router
 peers: ['@tanstack/react-router']
 slots: []

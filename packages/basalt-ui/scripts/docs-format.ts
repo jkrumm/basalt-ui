@@ -3,7 +3,7 @@
  *
  * Types and formatting only: the TypeScript-compiler walk that produces an `ExportInfo` is a later
  * lane's. Fixing the format first lets that lane, the `gen --check` gate and the skills read the
- * same six frontmatter keys. JSDoc is required on every public export, so an export that lacks it
+ * same seven frontmatter keys. JSDoc is required on every public export, so an export that lacks it
  * is reported rather than rendered with an empty field.
  */
 
@@ -15,6 +15,8 @@ export interface ExportJsdoc {
   useWhen: string
   /** `@neverWhen`: the situation that wants a different export. */
   neverWhen: string
+  /** `@instead`: the parts to take instead, comma-separated doc names. */
+  instead: string
 }
 
 /** What the extractor learned about one public export. */
@@ -34,7 +36,7 @@ export interface ExportInfo {
 /** A rule an export broke; `field` names what is missing. */
 export interface DocProblem {
   name: string
-  field: 'jsdoc' | 'summary' | 'useWhen' | 'neverWhen'
+  field: 'jsdoc' | 'summary' | 'useWhen' | 'neverWhen' | 'instead'
   message: string
 }
 
@@ -43,6 +45,7 @@ export const FRONTMATTER_KEYS = [
   'name',
   'use when',
   'never when',
+  'instead',
   'subpath',
   'peers',
   'slots',
@@ -72,6 +75,7 @@ export function checkExport(info: ExportInfo): DocProblem[] {
     ['summary', info.jsdoc.summary, 'a summary'],
     ['useWhen', info.jsdoc.useWhen, '@useWhen'],
     ['neverWhen', info.jsdoc.neverWhen, '@neverWhen'],
+    ['instead', info.jsdoc.instead, '@instead'],
   ]
   return gaps
     .filter(([, text]) => text.trim() === '')
@@ -82,13 +86,21 @@ export function checkExport(info: ExportInfo): DocProblem[] {
     }))
 }
 
-/** Render one export as `docs/<export>.md`: six frontmatter keys, then the summary. */
+/** The names of an `@instead` tag: `StatCard, DataTable`. */
+export const insteadNames = (text: string): string[] =>
+  text
+    .split(',')
+    .map((name) => name.replace(/\s+/g, ' ').trim())
+    .filter((name) => name !== '')
+
+/** Render one export as `docs/<export>.md`: seven frontmatter keys, then the summary. */
 export function formatExportDoc(info: ExportInfo): FormattedDoc {
   const jsdoc = info.jsdoc
   const frontmatter = [
     `name: ${scalar(info.name)}`,
     `use when: ${scalar(jsdoc?.useWhen ?? '')}`,
     `never when: ${scalar(jsdoc?.neverWhen ?? '')}`,
+    `instead: ${list(insteadNames(jsdoc?.instead ?? ''))}`,
     `subpath: ${scalar(info.subpath)}`,
     `peers: ${list(info.peers)}`,
     `slots: ${list(info.slots)}`,

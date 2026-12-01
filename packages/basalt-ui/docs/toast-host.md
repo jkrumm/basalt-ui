@@ -2,6 +2,7 @@
 name: ToastHost
 use when: 'the app calls `notify`'
 never when: 'the app has no toasts: leaving it out keeps Base UI Toast out of the bundle'
+instead: [notify]
 subpath: basalt-ui/page
 peers: []
 slots: []

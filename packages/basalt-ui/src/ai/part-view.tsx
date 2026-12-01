@@ -93,6 +93,7 @@ function renderPart(part: Exclude<MessagePart, ToolPart>, streaming: boolean): R
  *
  * @useWhen rendering the parts of a model message, from the AI SDK or a mapper of another runtime
  * @neverWhen the text is authored and trusted (use Markdown with contentTrust trusted) or the Chat itself is the question (it is not owned here)
+ * @instead Message, ReasoningTrace
  *
  * @example
  * const { messages } = useChat({ chat })

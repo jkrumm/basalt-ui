@@ -31,6 +31,7 @@ export interface ThemeScriptOptions {
  *
  * @useWhen a host renders its own `<head>` (TanStack Start, a content site outside Astro) and must set the scheme before paint
  * @neverWhen the app builds with `basalt()` from `basalt-ui/vite` or `basaltAstro()` from `basalt-ui/astro`, which inline it already
+ * @instead basalt, basaltAstro
  */
 export function themeScript(options: ThemeScriptOptions = {}): string {
   const key = JSON.stringify(options.key ?? SCHEME_KEY)

@@ -227,6 +227,7 @@ function Group({
  *
  * @useWhen a page has named sections or panes the URL should remember (settings, the sections of a record)
  * @neverWhen the state is a `replace` field (it is a type error) or the choices are views of one dataset (use `ViewTabs`) or an inspector for a row (use `PageAside`)
+ * @instead Tabs, ViewTabs
  *
  * @example
  * // A route-backed inner sidebar: each section is a child route of `/settings`.

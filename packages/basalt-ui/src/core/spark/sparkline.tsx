@@ -56,6 +56,7 @@ const isFinite = (v: number | null): v is number => v !== null && Number.isFinit
  *
  * @useWhen a card, a table row or a strip shows the trend of one metric in a small box
  * @neverWhen the reader needs axes, a legend or several series (use a line chart)
+ * @instead Lines, StatCard, MiniBars
  *
  * @example
  * <Sparkline points={perDay} height={72} axisLabels={['Mon', 'Today', 'Sun']} sentence="Shipped per day, 41 this week" />

@@ -2,6 +2,7 @@
 name: Slider
 use when: 'a number or a low-high range is picked on a bounded scale and approximate is fine'
 never when: 'the exact value matters (use NumberField) or the choices are a few named options (use Segmented or RadioGroup)'
+instead: [NumberField, Segmented, RadioGroup]
 subpath: basalt-ui/ui/slider
 peers: []
 slots: [slider]

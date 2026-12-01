@@ -2,6 +2,7 @@
 name: SettingsLayout
 use when: 'a page is settings: sections of rows under one title, with rows a link can point at'
 never when: 'the page is a record or a dashboard (Page and Section), or one short form (FormField alone)'
+instead: [Page, Section, FormField]
 subpath: basalt-ui/page
 peers: []
 slots: [settings-layout, settings-layout-header]

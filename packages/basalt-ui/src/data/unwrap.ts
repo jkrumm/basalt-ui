@@ -27,6 +27,7 @@ const asNetworkError = (error: unknown): unknown =>
  *
  * @useWhen a queryFn or mutationFn calls a transport that returns `{ data, error }` envelopes
  * @neverWhen the call already throws on failure and never returns an envelope
+ * @instead liveQuery
  *
  * @example
  * ```ts

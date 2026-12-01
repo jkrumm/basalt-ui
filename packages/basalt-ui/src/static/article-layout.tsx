@@ -52,6 +52,7 @@ function Disclosure({ label, children }: { label: string; children: Slot }): Rea
  *
  * @useWhen a long-form page (article, guide, docs entry) is rendered as static HTML
  * @neverWhen the page is an app screen (use `Page`), or the TOC must follow the scroll (use `ArticleLayout` from `basalt-ui/page`)
+ * @instead Page, ArticleLayout
  *
  * @example
  * <SiteArticle title="Estimating with story points" toc={entries} tocLabel="On this page">
@@ -166,6 +167,7 @@ export type SitePagerProps = {
  *
  * @useWhen a page sits in an ordered series (docs, a multi-part guide) and the reader moves to its neighbours
  * @neverWhen the page stands alone, or the series lives in an app (use the router's links)
+ * @instead SitePostList
  *
  * @example
  * <SitePager label="Pages" prevLabel="Previous" nextLabel="Next" next={{ href: '/docs/tokens', label: 'Tokens' }} />

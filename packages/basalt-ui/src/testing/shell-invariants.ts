@@ -413,6 +413,7 @@ async function stableReading(page: ShellInvariantsPage): Promise<ShellGeometry> 
  *
  * @useWhen a test drives a page through `AppShell` and wants the frame held to the same geometry the library holds itself to
  * @neverWhen the check is a pixel comparison (use a screenshot gate) or the page runs outside AppShell
+ * @instead quality
  *
  * @example
  * await page.setViewportSize({ width: 1800, height: 1200 })

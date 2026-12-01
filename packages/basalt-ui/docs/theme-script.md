@@ -2,6 +2,7 @@
 name: themeScript
 use when: 'a host renders its own `<head>` (TanStack Start, a content site outside Astro) and must set the scheme before paint'
 never when: 'the app builds with `basalt()` from `basalt-ui/vite` or `basaltAstro()` from `basalt-ui/astro`, which inline it already'
+instead: [basalt, basaltAstro]
 subpath: basalt-ui/static
 peers: [react]
 slots: []

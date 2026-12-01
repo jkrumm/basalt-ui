@@ -2,6 +2,7 @@
 name: installDomShims
 use when: 'a jsdom or happy-dom test mounts a Base UI popup and the runner lacks a browser API it touches'
 never when: 'the test runs in a real browser, or the runner is neither jsdom nor happy-dom (it throws)'
+instead: [settled]
 subpath: basalt-ui/testing
 peers: ['@axe-core/playwright']
 slots: []

@@ -51,6 +51,7 @@ const CAPSULE_FLOOR = 'min-h-2'
  *
  * @useWhen a card, a table row or a strip shows a state or a count per item: runs, hosts, days
  * @neverWhen the items need axes, a legend or several series (use a bar chart), or one share of a limit (use Meter)
+ * @instead Sparkline, Bars
  *
  * @example
  * <MiniBars points={perDay} height={72} axisLabels={['Mon', 'Today', 'Sun']} sentence="Shipped 41 this week, most on Friday" />

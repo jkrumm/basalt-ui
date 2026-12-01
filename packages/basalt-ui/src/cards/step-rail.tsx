@@ -62,6 +62,7 @@ const hasDuration = (ms: number | null): ms is number =>
  *
  * @useWhen a pipeline, deploy, job run or trace summary shows its steps and their durations
  * @neverWhen the rows only happen at a time with no duration (use an event list) or are compared by several columns (use a table)
+ * @instead EventList, DataTable
  *
  * @example
  * <StepRail

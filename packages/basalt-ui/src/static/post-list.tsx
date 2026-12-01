@@ -34,6 +34,7 @@ export type SitePostListProps = {
  *
  * @useWhen a site lists its guides, articles or posts on an index page
  * @neverWhen the rows are app records (use `DataTable` or `RowList`), or the list is a header menu (use `SiteHeader`)
+ * @instead DataTable, RowList
  *
  * @example
  * <SitePostList label="Guides" posts={[{ href: '/guides/setup', title: 'Setup', date: '2026-11-20', meta: '4 min read' }]} />

@@ -2,6 +2,7 @@
 name: SiteCallout
 use when: 'an article carries a tip, a warning or a caveat beside its text'
 never when: 'the message is about the state of an app screen (use `Alert`)'
+instead: [Alert]
 subpath: basalt-ui/static
 peers: [react]
 slots: [callout]

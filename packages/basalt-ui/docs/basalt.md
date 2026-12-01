@@ -2,6 +2,7 @@
 name: basalt
 use when: 'a Vite app imports basalt-ui v3 subpaths, at profile `parts` or `app`'
 never when: 'the app is not built with Vite; it then lists its own Tailwind sources'
+instead: [basaltAstro]
 subpath: basalt-ui/vite
 peers: [vite, vite-plugin-pwa]
 slots: []

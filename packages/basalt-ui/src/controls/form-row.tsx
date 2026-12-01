@@ -29,6 +29,7 @@ export const formRowParts = ['form-row', 'form-row-fields'] as const
  *
  * @useWhen two or three related fields share a line, or a field array repeats a row
  * @neverWhen a single field stands alone: `FormField` already stacks its parts
+ * @instead FormField
  *
  * @example
  * <FormRow legend="Line 1">

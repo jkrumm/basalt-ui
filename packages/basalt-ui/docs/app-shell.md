@@ -2,6 +2,7 @@
 name: AppShell
 use when: 'an app has more than one destination and wants one rail (or a top nav row), header and phone section bar from a single `defineNav`'
 never when: 'the app is one screen or keeps its own frame (use Page, PageBar and Section inside your own main)'
+instead: [Page, Section]
 subpath: basalt-ui/shell
 peers: ['@tanstack/react-router']
 slots: []

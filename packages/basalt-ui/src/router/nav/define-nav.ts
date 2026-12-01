@@ -13,6 +13,7 @@ import type { AnyNavItem, AnyNavSection, NavConfig, NavConfigInput, RegisteredOr
  *
  * @useWhen an app declares its rail, phone section bar, breadcrumb and palette destinations once, at module scope
  * @neverWhen the destinations are one-off links with no shared nav (use a plain Link)
+ * @instead navTarget
  *
  * @example
  * ```ts

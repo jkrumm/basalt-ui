@@ -320,6 +320,7 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
  *
  * @useWhen a page needs the card frame around a table, a row list or a board, with a header, controls and a legend
  * @neverWhen the body is a chart (use a chart card) or a single figure (use a stat card or a stat cell)
+ * @instead ChartCard, StatCard, StatCell
  *
  * @example
  * <DataPanel

@@ -2,6 +2,7 @@
 name: motionPreset
 use when: 'outside a component (a test, a list built in a loader), or where you read reduced motion yourself.'
 never when: 'inside a component: `useMotionPreset` reads reduced motion for you.'
+instead: [useMotionPreset, staggerDelay]
 subpath: basalt-ui/motion
 peers: [motion]
 slots: []

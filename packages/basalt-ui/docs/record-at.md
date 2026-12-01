@@ -2,6 +2,7 @@
 name: recordAt
 use when: 'a link to a record should show that record''s summary on hover, focus or tap, and the app already declares its record kinds for `usePeek`'
 never when: 'the address is not a record page, or the app has no `kinds` (a card on any link takes its content directly)'
+instead: [usePeek, Peek]
 subpath: basalt-ui/router
 peers: ['@tanstack/react-router']
 slots: []

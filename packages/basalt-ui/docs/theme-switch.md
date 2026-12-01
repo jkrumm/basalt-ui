@@ -2,6 +2,7 @@
 name: ThemeSwitch
 use when: 'a content page needs the reader''s light or dark choice'
 never when: 'the app already runs `BasaltProvider` (use the shell''s own switch)'
+instead: [AppearanceSwitcher]
 subpath: basalt-ui/static
 peers: [react]
 slots: [theme-switch]

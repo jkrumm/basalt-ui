@@ -34,6 +34,7 @@ const readServer = (): SizeClass => 'compact'
  *
  * @useWhen frame chrome must mount one of two components by viewport width (a docked aside or a sheet)
  * @neverWhen the layout of page content changes with width (use a container tier, `CardGrid`) or only the look changes (use CSS)
+ * @instead CardGrid
  *
  * @example
  * const docked = useSizeClass() === 'expanded'

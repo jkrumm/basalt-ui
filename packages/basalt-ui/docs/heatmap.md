@@ -2,6 +2,7 @@
 name: Heatmap
 use when: 'two ordered categories cross (weekday by hour, service by day) and the cell value is the answer'
 never when: 'there is one row of states over time (use BandStrip), or the exact value matters more than the pattern (use a table)'
+instead: [Bars, Lines, BandStrip]
 subpath: basalt-ui/charts
 peers: []
 slots: []

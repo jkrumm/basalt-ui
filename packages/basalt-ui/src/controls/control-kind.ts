@@ -13,6 +13,7 @@ import type { ControlBinding, ControlKind, ControlKindContext } from './contract
  *
  * @useWhen a control no built-in form draws recurs in filter slots, a page bar or a card head (a swatch, a rating)
  * @neverWhen a built-in form draws it (`as: 'segmented'`, `'search'`, `'date-stepper'`), or it is used once (`filterSlot.custom`)
+ * @instead spec, filterSlot
  *
  * @example
  * export const swatch = defineControlKind<string>({ id: 'swatch', render: (bind, { label, options }) => <SwatchPicker {...bind} aria-label={label} options={options} /> })

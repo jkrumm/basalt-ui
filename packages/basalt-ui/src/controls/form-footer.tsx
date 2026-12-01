@@ -87,6 +87,7 @@ function focusFirstInvalid(from: HTMLElement): void {
  *
  * @useWhen a submit form needs Cancel and Save
  * @neverWhen the form saves as you type, or the page already has a bar action for it
+ * @instead SettingsLayout, useAppForm
  *
  * @example
  * <FormFooter form={form} actions={[{ label: 'Cancel', onClick: close }, { label: 'Save', primary: true }]} />

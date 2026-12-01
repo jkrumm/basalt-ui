@@ -193,6 +193,7 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' }): ReactElement {
  *
  * @useWhen a board column lists work items that move between states
  * @neverWhen the items are rows to compare (use a table) or a headline figure (use a stat card)
+ * @instead Card, Board
  *
  * @example
  * <KanbanCard

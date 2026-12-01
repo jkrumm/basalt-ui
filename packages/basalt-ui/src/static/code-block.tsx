@@ -23,6 +23,7 @@ export type SiteCodeBlockProps = {
  *
  * @useWhen an article shows source a reader will paste
  * @neverWhen the code streams in from a model (use `CodeBlock` from `basalt-ui/content`)
+ * @instead CodeBlock
  *
  * @example
  * <SiteCodeBlock copyLabel="Copy code" copiedLabel="Copied"><pre><code>bun add basalt-ui</code></pre></SiteCodeBlock>

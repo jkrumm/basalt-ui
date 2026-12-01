@@ -2,6 +2,7 @@
 name: SiteTabs
 use when: 'an article offers the same content in variants (package managers, languages) and the page ships no client JavaScript'
 never when: 'the open tab must follow the URL or drive other parts (use `Tabs` from `basalt-ui/ui/tabs` in an app or an island)'
+instead: [Tabs]
 subpath: basalt-ui/static
 peers: [react]
 slots: [tabs]

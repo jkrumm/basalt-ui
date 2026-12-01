@@ -502,6 +502,7 @@ function withoutFold(patch: Partial<TableDisplay>, id: string): Partial<TableDis
  *
  * @useWhen a page shows rows with sort, filter, paging or selection as a v3 table
  * @neverWhen the rows are static with no behaviour (use `ui/table`)
+ * @instead Table
  *
  * @example
  * const c = col<Order>()

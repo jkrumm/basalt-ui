@@ -2,6 +2,7 @@
 name: CheckboxMatrix
 use when: 'a permission or notification grid, where rows and columns are known and each cell is a yes or no'
 never when: 'the grid is one list of independent choices (use CheckboxGroup) or the rows are data to sort and filter (use DataTable)'
+instead: [RadioGroup, DataTable]
 subpath: basalt-ui/ui/checkbox-matrix
 peers: []
 slots: [checkbox-matrix]

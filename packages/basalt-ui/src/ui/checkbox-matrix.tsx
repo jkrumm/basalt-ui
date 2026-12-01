@@ -145,6 +145,7 @@ function moveFocus(root: HTMLElement, from: HTMLElement, key: string): boolean {
  *
  * @useWhen a permission or notification grid, where rows and columns are known and each cell is a yes or no
  * @neverWhen the grid is one list of independent choices (use CheckboxGroup) or the rows are data to sort and filter (use DataTable)
+ * @instead RadioGroup, DataTable
  * @example
  * <CheckboxMatrix aria-label="Permissions" value={grants} onValueChange={setGrants}
  *   rows={[{ id: 'billing', label: 'Billing', description: 'Invoices and plans' }]}

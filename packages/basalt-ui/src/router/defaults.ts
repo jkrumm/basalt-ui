@@ -72,6 +72,7 @@ export function routeTransitionTypes(
  *
  * @useWhen an app on TanStack Router builds its router, so preloading, pending timing, scroll restoration and route transitions are set once
  * @neverWhen the app has no router (a link prop renders a plain anchor with no `link` installed)
+ * @instead BasaltProvider
  *
  * @example
  * // The three screens are the app's own, scaffolded by `basalt-ui init` into `src/components/`;

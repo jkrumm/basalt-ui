@@ -2,6 +2,7 @@
 name: SiteHeader
 use when: 'a content site (articles, docs, a landing page) needs its top navigation, with or without menus'
 never when: 'the page lives inside `AppShell` (the shell owns the header)'
+instead: [AppShell]
 subpath: basalt-ui/static
 peers: [react]
 slots: [site-header, site-menu, site-menu-panel]

@@ -2,6 +2,7 @@
 name: MOTION_STAGGER
 use when: 'reading the step itself; a delay for an index is `staggerDelay(index)`.'
 never when: 'multiplying it by an index: `staggerDelay` also caps the delay at the slow step.'
+instead: [staggerDelay, useMotionPreset]
 subpath: basalt-ui/tokens
 peers: []
 slots: []

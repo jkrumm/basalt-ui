@@ -2,6 +2,7 @@
 name: SiteComparison
 use when: 'a page weighs a product against its alternatives, trait by trait, with sources'
 never when: 'the rows are records a reader sorts or filters (use `DataTable`)'
+instead: [DataTable, SiteDataTable]
 subpath: basalt-ui/static
 peers: [react]
 slots: [site-comparison]

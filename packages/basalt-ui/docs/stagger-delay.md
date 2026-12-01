@@ -2,6 +2,7 @@
 name: staggerDelay
 use when: 'a hand-built `motion` list enter staggers its items.'
 never when: 'the item uses `useMotionPreset(''item'', { index })`, which applies it; or in CSS, where `stagger` with `--i` does.'
+instead: [useMotionPreset]
 subpath: basalt-ui/tokens
 peers: []
 slots: []

@@ -110,6 +110,7 @@ const withKept =
  *
  * @useWhen a list is long enough (hundreds of rows) that mounting every row costs more than the user sees
  * @neverWhen the list is short or paged (render it plainly)
+ * @instead ScrollArea
  * @example
  * <VirtualList className="max-h-96" count={rows.length} estimateSize={() => 32}
  *   getItemKey={(i) => rows[i].id} keepIndex={focusedIndex}>

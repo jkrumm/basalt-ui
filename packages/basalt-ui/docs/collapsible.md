@@ -2,6 +2,7 @@
 name: Collapsible
 use when: 'one region hides and shows behind a trigger (advanced options)'
 never when: 'several sections belong together (use Accordion), or the content must stay visible'
+instead: [Accordion, Section]
 subpath: basalt-ui/ui/collapsible
 peers: []
 slots: [collapsible, collapsible-trigger, collapsible-content]

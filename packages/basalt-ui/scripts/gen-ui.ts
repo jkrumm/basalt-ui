@@ -234,6 +234,7 @@ function jsdocOf(node: ts.Node): ExportJsdoc | null {
     summary: firstParagraph(ts.getTextOfJSDocComment(doc.comment) ?? ''),
     useWhen: tag('useWhen'),
     neverWhen: tag('neverWhen'),
+    instead: tag('instead'),
   }
 }
 

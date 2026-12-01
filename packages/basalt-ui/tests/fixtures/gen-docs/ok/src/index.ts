@@ -8,6 +8,7 @@ export { StatCard } from './stat-card'
  *
  * @useWhen a screen needs one counter shared by several components
  * @neverWhen the value belongs in the URL
+ * @instead Other
  */
 export function createCounter(options: { start?: number; step: number }): () => number {
   let n = options.start ?? 0
@@ -32,6 +33,7 @@ export type PickProps = { label: string } & (
  *
  * @useWhen a label opens something
  * @neverWhen the label is plain text
+ * @instead Other
  *
  * @example
  * ```tsx

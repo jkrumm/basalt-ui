@@ -2,6 +2,7 @@
 name: FavoriteToggle
 use when: 'a record''s page or panel should offer to pin it to the rail'
 never when: 'the app has no `AppShell`, or the pin is a per-user setting that belongs on a settings page'
+instead: [useFavorite]
 subpath: basalt-ui/page
 peers: []
 slots: []

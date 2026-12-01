@@ -2,6 +2,7 @@
 name: Field
 use when: 'a control needs a label, a description and an error that screen readers connect to it'
 never when: 'the control is alone in a toolbar or a table cell (name it with `aria-label`), or the form uses FormField'
+instead: [FormField]
 subpath: basalt-ui/ui/field
 peers: []
 slots: [field, field-label, field-description, field-error, fieldset, fieldset-legend, form]

@@ -2,6 +2,7 @@
 name: ArticleLayout
 use when: 'a docs or note page needs a title header, a table of contents and prev/next links around its body'
 never when: 'the page is a dashboard or a form (use Page)'
+instead: [Page, SiteArticle]
 subpath: basalt-ui/page
 peers: []
 slots: [article-layout]

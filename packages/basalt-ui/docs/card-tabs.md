@@ -2,6 +2,7 @@
 name: CardTabs
 use when: 'a hand-built frame''s body is one list split by a status the reader switches between'
 never when: 'the frame is a DataPanel or a ChartCard (pass `tabs`) or the tabs switch the page (`ViewTabs`)'
+instead: [ViewTabs, DataPanel]
 subpath: basalt-ui/cards
 peers: []
 slots: []

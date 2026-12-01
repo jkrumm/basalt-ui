@@ -2,6 +2,7 @@
 name: SiteChangelog
 use when: 'a site shows what each release changed, from its own data or a parsed CHANGELOG'
 never when: 'the page is a single post (use `SiteArticle`), or the history lives in an app screen (use `EventList`)'
+instead: [SiteArticle, EventList]
 subpath: basalt-ui/static
 peers: [react]
 slots: [changelog]

@@ -41,6 +41,7 @@ const CONTROL =
  *
  * @useWhen a content page collects a few fields and a server or form service takes the post
  * @neverWhen the form needs a live error summary, async checks or a multi-step flow (use `Form` from `basalt-ui/form` in an app)
+ * @instead useAppForm
  *
  * @example
  * <SiteForm action="/subscribe">
@@ -72,6 +73,7 @@ export function SiteForm({
  *
  * @useWhen a `SiteForm` needs one labelled text, email, number or multi-line field
  * @neverWhen the choice is a select, a date or a file (write the native element in the form, or use `basalt-ui/form` in an app)
+ * @instead SiteForm, useAppForm
  *
  * @example
  * <SiteField label="Message" name="message" type="textarea" autoComplete="off" required />
@@ -134,6 +136,7 @@ export function SiteField({
  *
  * @useWhen a `SiteForm` needs its one submit button
  * @neverWhen the button does not submit (use `Button` from `basalt-ui/ui/button` in an island)
+ * @instead Button
  *
  * @example
  * <SiteSubmit>Send</SiteSubmit>

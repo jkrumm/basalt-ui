@@ -42,6 +42,7 @@ function Mark({ d, className }: { d: string; className: string }): ReactElement 
  *
  * @useWhen a `FlowCanvas` carries issues and its `PageAside` lists what to fix before the flow runs
  * @neverWhen the list is tasks, not problems on the canvas (use `RowList`)
+ * @instead StepRail
  *
  * @example
  * <PageAside title="Workflow" dock="always" width={360}>

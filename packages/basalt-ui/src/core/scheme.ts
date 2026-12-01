@@ -55,6 +55,7 @@ function apply(value: Scheme): void {
  *
  * @useWhen a control or a command switches the color scheme, or an async restore must re-apply the stored one
  * @neverWhen the app picks the first scheme at mount (pass `BasaltProvider` `scheme`), or code writes `data-theme` or `basalt:scheme` by hand
+ * @instead BasaltProvider
  */
 export function setScheme(value?: Scheme, options: { cookie?: string; key?: string } = {}): void {
   if (typeof document === 'undefined') return

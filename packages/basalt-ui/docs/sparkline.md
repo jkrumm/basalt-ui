@@ -2,6 +2,7 @@
 name: Sparkline
 use when: 'a card, a table row or a strip shows the trend of one metric in a small box'
 never when: 'the reader needs axes, a legend or several series (use a line chart)'
+instead: [Lines, StatCard, MiniBars]
 subpath: basalt-ui/charts
 peers: []
 slots: [spark-band, spark-breach, spark-caret, spark-compare, spark-guide, spark-guide-y, spark-line, spark-now, spark-reference, spark-threshold, spark-threshold-label]

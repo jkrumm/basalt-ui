@@ -2,6 +2,7 @@
 name: BasaltProvider
 use when: 'an app mounts its tree once at the entry, so the color scheme, the locale and time zone, the link every link prop renders through and the push binding are set in one place'
 never when: 'a leaf renders on its own (it needs no provider: English, `auto` scheme, a plain anchor)'
+instead: [IntlScope]
 subpath: basalt-ui/router
 peers: ['@tanstack/react-router']
 slots: []

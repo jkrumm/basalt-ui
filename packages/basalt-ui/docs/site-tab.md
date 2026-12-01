@@ -2,6 +2,7 @@
 name: SiteTab
 use when: 'a `SiteTabs` needs the content of one of its tabs'
 never when: 'the content is not one of the `tabs` names of an enclosing `SiteTabs`'
+instead: [SiteTabs]
 subpath: basalt-ui/static
 peers: [react]
 slots: []

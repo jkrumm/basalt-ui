@@ -2,6 +2,7 @@
 name: createAppForm
 use when: 'an app''s own control (a money input, a color token picker) recurs across forms and should bind like a shipped one'
 never when: 'the control is used once: draw it in `f.FormField`''s children, `(bind) => <Money {...bind} />`'
+instead: [FormField, useAppForm]
 subpath: basalt-ui/form
 peers: ['@tanstack/react-form']
 slots: []
