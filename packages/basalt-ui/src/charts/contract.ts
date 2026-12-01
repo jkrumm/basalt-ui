@@ -158,6 +158,8 @@ export type BandSeries<D> = {
 export type CustomSeries<D> = {
   mark: 'custom'
   swatch: 'line' | 'dot' | 'band'
+  /** A `'line'` swatch drawn dashed, in the legend and the tooltip, as a `draw` with a dash array is. */
+  dash?: boolean
   draw: SeriesDraw<D>
 }
 
@@ -357,15 +359,15 @@ export type ChartFocus<D> = {
 // ---- CartesianChart -----------------------------------------------------------------------
 
 // minimal; concept elides it
-export type XConfig<D> = {
-  value: (d: D) => number | Date | string
+export type XConfig<D, X extends number | Date | string = number | Date | string> = {
+  value: (d: D) => X
   /** Writes the hover readout, the tooltip title and the x tick labels (unless `tickFormat` is set). */
-  format?: (x: number | Date | string) => string
+  format?: (x: X) => string
   /**
    * Writes the x tick labels only, so the ticks can be shorter than the readout: `Nov 12` under the
    * axis while the readout names `Wed, Nov 12, 14:00`. Default: `format`, else the span-aware dates.
    */
-  tickFormat?: (x: number | Date | string) => string
+  tickFormat?: (x: X) => string
   domain?: readonly [number | Date, number | Date]
   /** The axis name with its unit, drawn under the ticks. */
   title?: string
@@ -510,9 +512,9 @@ export type ChartMark = ChartMarks[number]
 /** The accessible name of a chart, required: `label`. */
 export type ChartName = { label: string }
 
-export type CartesianChartBase<D> = {
+export type CartesianChartBase<D, X extends number | Date | string = number | Date | string> = {
   data: readonly D[]
-  x: XConfig<D>
+  x: XConfig<D, X>
   y?: YConfig
   /**
    * The right axis, which the series with `axis: 'right'` are measured against: its own domain,
@@ -543,7 +545,10 @@ export type CartesianChartBase<D> = {
   axes?: 'all' | 'x' | 'none'
 }
 
-export type CartesianChartProps<D> = CartesianChartBase<D> & ChartName
+export type CartesianChartProps<
+  D,
+  X extends number | Date | string = number | Date | string,
+> = CartesianChartBase<D, X> & ChartName
 
 // ---- Sparkline and MiniBars ---------------------------------------------------------------
 
