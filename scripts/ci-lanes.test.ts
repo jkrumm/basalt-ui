@@ -8,8 +8,8 @@ import {
   fileSeconds,
   laneCount,
   localLanes,
-  needsPackageBuild,
   parseLanes,
+  workspacesToBuild,
 } from './ci-lanes'
 import { parseLayoutJobLog } from './ci-plan'
 
@@ -54,8 +54,8 @@ describe('localLanes', () => {
   })
 })
 
-describe('needsPackageBuild', () => {
-  it('is true for the file that packs the built dist where shards run side by side', () => {
+describe('workspacesToBuild', () => {
+  it('builds the package before the apps for the file that packs the built dist', () => {
     const packs = readFileSync(
       join(
         import.meta.dir,
@@ -63,8 +63,14 @@ describe('needsPackageBuild', () => {
       ),
       'utf8',
     )
-    expect(needsPackageBuild([packs])).toBe(true)
-    expect(needsPackageBuild(["import { initLayoutSuite } from './harness'"])).toBe(false)
+    const serves = "join(ROOT, 'apps/expression/dist')"
+    expect(workspacesToBuild([serves, packs], () => false)).toEqual([
+      'basalt-ui',
+      '@basalt-ui/expression',
+    ])
+    expect(workspacesToBuild(["import { initLayoutSuite } from './harness'"], () => false)).toEqual(
+      [],
+    )
   })
 })
 

@@ -106,11 +106,19 @@ export function localLanes(files: readonly string[], weights: Weights, max: numb
 }
 
 /**
- * Whether a file needs the package built before shards start: one that reads BASALT_LAYOUT_PREPARED then takes the
- * `dist` on disk as built from this tree (one-look/tokens-install packs it), where a lone shard has it build its own.
+ * What is built before shards start, in order. The package, where a file reads BASALT_LAYOUT_PREPARED: it then takes
+ * the `dist` on disk as built from this tree (one-look/tokens-install packs it), where a lone shard has it build its
+ * own. Then the apps, which resolve the package through that `dist`.
  */
-export function needsPackageBuild(texts: readonly string[]): boolean {
-  return texts.some((text) => text.includes('BASALT_LAYOUT_PREPARED'))
+export function workspacesToBuild(
+  texts: readonly string[],
+  built: (app: 'playground' | 'expression') => boolean,
+): string[] {
+  const packs = texts.some((text) => text.includes('BASALT_LAYOUT_PREPARED'))
+  return [
+    ...(packs ? ['basalt-ui'] : []),
+    ...appsToBuild(texts, built).map((app) => `@basalt-ui/${app}`),
+  ]
 }
 
 /**
@@ -210,11 +218,9 @@ async function runLanes(
 /** Builds what the shards share and none of them may write: the package where a file takes it as built, then the apps. */
 function prepare(files: readonly string[]): void {
   const texts = files.map((file) => readFileSync(file, 'utf8'))
-  const apps = appsToBuild(texts, (app) => existsSync(resolve(`apps/${app}/dist/index.html`)))
-  const workspaces = [
-    ...(needsPackageBuild(texts) ? ['basalt-ui'] : []),
-    ...apps.map((app) => `@basalt-ui/${app}`),
-  ]
+  const workspaces = workspacesToBuild(texts, (app) =>
+    existsSync(resolve(`apps/${app}/dist/index.html`)),
+  )
   for (const workspace of workspaces) {
     const build = Bun.spawnSync(['bun', '--filter', workspace, 'build'], {
       stdout: 'inherit',
