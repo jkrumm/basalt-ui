@@ -18,11 +18,9 @@ const THEME_DARK = 'github-dark'
 
 /**
  * Curated lazy language loaders — every subpath is a real `@shikijs/langs/*` export (verified
- * against the installed package). `@shikijs/langs`/`@shikijs/themes` are transitives of `shiki`
- * at RUNTIME (resolvable whenever the `shiki` optional peer is installed), but bun's isolated
- * install layout does not expose a package's own transitives to sibling workspace packages for
- * TYPE resolution — `@shikijs/langs`/`@shikijs/themes` are therefore also explicit devDependencies
- * here (dev-only; never a published dependency of `basalt-ui` itself).
+ * against the installed package). `@shikijs/langs` and `@shikijs/themes` are dependencies of
+ * basalt-ui in their own right, not only transitives of `shiki`: an isolated install layout resolves
+ * what a package declares, for its types too.
  */
 const LANG_LOADERS: Record<string, () => Promise<unknown>> = {
   typescript: () => import('@shikijs/langs/typescript'),
