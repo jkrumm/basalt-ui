@@ -55,8 +55,6 @@ import { chartSelection, indexMap } from './cartesian-selection'
 import { barMarks, floorIsZero, shadeBars } from './bars-marks'
 import { cursorDots, dimmedPaint, emphasis, focusedPaint, isReduced, linePaint } from '../marks'
 import { onCanvas, useCanvasPaint, wantsCanvas } from '../canvas'
-import { useMessages } from '../../core/messages/use-messages'
-import { charts as chartsMessages } from '../../core/messages/charts'
 import { chartCurve } from '../core/curves'
 import { CV } from '../core/theme'
 import { FocusWrap, useCursorFocus, useFocusHandle } from '../focus'
@@ -699,7 +697,6 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     return most
   }, [stable.series, stable.data])
   const reduced = isReduced(pointCount, width)
-  const t = useMessages(chartsMessages)
   const tooltipConfig = useMemo(() => {
     const own = spec.tooltip
     if (!reduced || own === false) return own

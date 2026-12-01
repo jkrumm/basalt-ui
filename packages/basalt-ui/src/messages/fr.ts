@@ -480,6 +480,8 @@ export const fr: BasaltMessages = {
     `${name}\u00a0: minimum ${lo}, maximum ${hi}, dernière valeur ${last}`,
   'charts.seriesNoData': (_f, name) => `${name}\u00a0: aucune donnée`,
   'charts.xHeader': 'x',
+  'charts.reduced': (f, points) =>
+    `${f.number(points)} points, tracés comme le maximum et le minimum de chaque pixel`,
 
   // ai
   'ai.toolRunning': 'En cours',

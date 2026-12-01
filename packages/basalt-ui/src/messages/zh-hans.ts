@@ -454,6 +454,7 @@ export const zhHans: BasaltMessages = {
     `${name}：最小值 ${lo}，最大值 ${hi}，最新值 ${last}`,
   'charts.seriesNoData': (_f, name) => `${name}：无数据`,
   'charts.xHeader': 'x',
+  'charts.reduced': (f, points) => `${f.number(points)} 个数据点，按每个像素的最高值和最低值绘制`,
 
   // ai
   'ai.toolRunning': '运行中',
