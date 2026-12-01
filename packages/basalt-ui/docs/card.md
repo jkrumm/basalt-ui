@@ -70,6 +70,8 @@ Renders the phase for every frame: the skeleton, the error arm, the empty arm an
 around the body, inside one box. A throwing box slot renders the error arm and leaves the
 neighbouring cards alone; Retry runs the slot again. Frames given one `retry` function (one query
 result, one `Phase`) draw Retry once, on the first frame to mount; the others show their message alone.
+`empty` follows the one rule of every frame (`settledEmpty`): with a query it holds once the settled
+data is empty, so it can be passed unconditionally; rows the page derived say so with `when`.
 
 ```ts
 CardPhase({ phase, empty, height, skeleton, children, arms, staleLine, className, style, }: CardPhaseProps): ReactElement
