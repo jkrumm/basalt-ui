@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useFormat } from 'basalt-ui'
+import { useFormat, useControl } from 'basalt-ui'
 import { Facts, Page, PageBar, Section, SplitPage } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { DataPanel } from 'basalt-ui/cards'
@@ -119,7 +119,7 @@ function findFile(nodes: readonly FileNode[], id: string): FileNode | undefined 
  */
 function TreeRoute(): ReactElement {
   const [files, setFiles] = useState(generateFiles)
-  const [open, setOpen] = store.field.file.use()
+  const [open, setOpen] = useControl(store.field.file)
   const counts = changeCounts(files)
   const f = useFormat()
   const file = open === '' ? undefined : findFile(files, open)
