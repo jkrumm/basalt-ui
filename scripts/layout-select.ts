@@ -38,11 +38,9 @@ const SRC = `${PKG}/src`
 /** Small, fast files that fail on a broken page, token layer or harness; run when a change cannot be placed. */
 export const SMOKE: readonly string[] = [
   'shell-invariants',
-  'nested-radius',
-  'hit-floor',
-  'hit-overlap',
-  'card-chrome',
-  'badge-chrome',
+  'base-border',
+  'shot-hit-overlay',
+  'kit-expr14-stat-card',
 ]
 
 /** `src/` folders no page renders: the CLI, the linter and the guard registry. (`testing` is NOT one: the layout suite imports it.) */
