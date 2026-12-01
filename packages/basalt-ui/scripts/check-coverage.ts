@@ -109,10 +109,10 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/setup.md': 7_978, // the setup playbook: one heading per doctor step, the 2.x leftovers included (Issue 3756), the `check` script step (Issue 3883), the Translations step (Issue 3946)
   'agent/skills/basalt-app/references/performance.md': 4_271, // + the limits, each measured or stated (reach-guidance); + read every handle with useControl (Issue 3930)
   'agent/skills/basalt-app/references/recipes.md': 7_802, // + localise-app (reach-i18n-labels); + six wiring recipes (reach-guidance); + the six chart-series recipes (Issue 3615); + window-key, the removed export as a recipe; + candlestick (Issue 3788)
-  'agent/skills/basalt-app/references/testing.md': 3_558, // + the two test lanes and the kit by name (reach-guidance)
+  'agent/skills/basalt-app/references/testing.md': 3_868, // + the two test lanes and the kit by name (reach-guidance); + a route that throws at load (Issue 4057)
   'agent/skills/basalt-charts/references/advanced.md': 4_006, // + useControl (Issue 3930); y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300); dense data (Issue 3788)
   'agent/skills/basalt-charts/references/custom-marks.md': 3_881, // + the custom series (Issue 3615)
-  'agent/skills/basalt-charts/references/linked-parts.md': 6_945, // + small marks (Issue 3614)
+  'agent/skills/basalt-charts/references/linked-parts.md': 7_398, // + small marks (Issue 3614); + the focus hook before the query settles (Issue 4057)
   'agent/skills/basalt-design/references/ai.md': 7_092,
   'agent/skills/basalt-design/references/anti-defaults.md': 7_305, // + the ladder check (reach-guidance)
   'agent/skills/basalt-design/references/cards.md': 8_472, // card words: an empty slot over a repeat (reach-guidance); + one head and typed regions (Issue 3650)
@@ -124,14 +124,14 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/references/charts.md': 1_642, // + the form table pointer (reach-guidance)
   'agent/skills/basalt-design/references/concept.md': 7_445, // + which surface (reach-guidance); + the Inset as the second level and the card-kit ladder (Issue 3650)
   'agent/skills/basalt-design/references/controls.md': 3_761, // + declared kinds, the one-off binding, counted tabs and tiles and the date stepper (Issue 3745); + toolbar fields and the stepper clock (Issue 4030)
-  'agent/skills/basalt-design/references/copy.md': 6_465,
+  'agent/skills/basalt-design/references/copy.md': 6_981, // + how to read the fact count (Issue 4057)
   'agent/skills/basalt-design/references/encoding.md': 13_077, // + the six data lines and the one form table over nine relationships, in place of five choosers (reach-guidance); + small marks (Issue 3614)
   'agent/skills/basalt-design/references/forms.md': 11_000, // + the field binding and createAppForm (Issue 3745)
   'agent/skills/basalt-design/references/motion.md': 5_834,
   'agent/skills/basalt-design/references/phone.md': 2_934,
   'agent/skills/basalt-design/references/state.md': 2_856, // + the decision list of the four homes and the synced status, sign-out and migrate lines (Issue 3489)
-  'agent/skills/basalt-design/references/states.md': 4_921,
-  'agent/skills/basalt-design/references/table.md': 18_624, // + the cell seam on the ladder (reach-guidance); + small marks (Issue 3614); + tree, grouped table or rail (Issue 3826)
+  'agent/skills/basalt-design/references/states.md': 5_145, // + the forced empty of an object result (Issue 4057)
+  'agent/skills/basalt-design/references/table.md': 19_007, // + the cell seam on the ladder (reach-guidance); + small marks (Issue 3614); + tree, grouped table or rail (Issue 3826); + columns that follow a control (Issue 4057)
   'agent/skills/basalt-design/references/gaps.md': 7_524, // the known gaps and their fallbacks (reach-guidance); + the head popover and tile counts (Issue 4030)
   'agent/skills/basalt-design/references/ladder.md': 7_394, // the ladder, each step with its guard (reach-guidance)
 }
