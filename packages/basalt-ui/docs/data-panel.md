@@ -35,6 +35,12 @@ loading frame runs one 74 px row per row. A table body with `height="fill"`
 takes the box's height and scrolls inside it, so a chart focus brings its joined row into view. The
 box clips with `overflow: clip`, never `hidden`, so a table head that sticks to the page keeps sticking.
 Context menu: with a `menu`, a right click, a long press or Shift+F10 on the card lists it.
+Type scale: three text sizes, 12 px (`text-xs`: a strip label, a tile note, the legend, a footer label), 13 px
+(`text-sm`: the body, the table, a tab, a pane title) and 15 px (`text-md`: the title and a footer value), and one
+figure size, 18 px (`text-lg`: a strip stat, a tile count). A pane's chart text is the chart's own scale. The
+toolbar's and the pager's controls keep the control radius (8 px) on the 10 px inset: a control is held to the
+radius scale, never stepped against the surface it sits on (rubric Craft 1). `shot detect` holds a frame to three
+text sizes and two figure sizes (rubric Craft 2).
 
 ## Signature
 
