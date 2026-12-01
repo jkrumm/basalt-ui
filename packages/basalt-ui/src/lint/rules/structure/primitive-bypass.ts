@@ -1303,7 +1303,7 @@ const PAGE_FRAMES: ReadonlySet<string> = new Set(['Section', 'Page'])
  */
 const chartBodyRoot = form(
   'chart-body-root',
-  'Wrap the chart in ChartCard; DataPanel body is for tables, lists and boards',
+  'Wrap the chart in ChartCard (`layout="side"` sets its figure beside the chart); DataPanel body is for tables, lists and boards',
   'A bespoke layout is parts inside DataPanel',
   ({ report }) => {
     const pageParts = new Set<string>()
