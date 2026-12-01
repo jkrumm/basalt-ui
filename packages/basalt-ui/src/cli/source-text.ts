@@ -35,6 +35,17 @@ export function hasDependency(cwd: string, pkgName: string): boolean {
   return DEPENDENCY_FIELDS.some((field) => pkg?.[field]?.[pkgName] !== undefined)
 }
 
+const PACKAGE_SPECIFIER =
+  /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|@import\s+(?:url\(\s*)?)['"]((?:@[\w.-]+\/)?[a-z\d][\w./-]*)['"]/g
+
+/** Every package `text` names in an import (static or `import()`), a `require` or a CSS `@import`. */
+export function importedPackageNames(text: string): string[] {
+  return [...text.matchAll(PACKAGE_SPECIFIER)].map(([, spec = '']) => {
+    const [first = '', second] = spec.split('/')
+    return first.startsWith('@') && second !== undefined ? `${first}/${second}` : first
+  })
+}
+
 /**
  * Strings and template literals (captured) and comments. Known, accepted gap: a regex literal that
  * contains a quote (`/'/`) opens a string this tokenizer never closes, which can blank or hide code

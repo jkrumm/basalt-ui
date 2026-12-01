@@ -25,7 +25,7 @@ import type { Manifest } from '../manifest'
 import { ejectHeader, stripHeader, withHeader } from '../merge/header'
 import { ejectedGuard, ejectedSource, readSeed, seedNames } from '../merge/seed'
 import { peerAddLine } from '../peers'
-import { hasDependency, readPackageJson, tokenize } from '../source-text'
+import { hasDependency, importedPackageNames, readPackageJson, tokenize } from '../source-text'
 import { isClean, onMergeBase } from './git'
 import { EJECT_HELP } from './help'
 import {
@@ -368,14 +368,11 @@ function planEject(ctx: Context, args: Args): Plan {
 function undeclaredEngines(ctx: Context, appDir: string, texts: readonly string[]): string[] {
   const engines =
     readPackageJson<{ dependencies?: Record<string, string> }>(ctx.pkgRoot)?.dependencies ?? {}
-  const missing = Object.entries(engines).filter(([name]) => {
-    const imported = new RegExp(`from\\s*['"]${name}(?:/[^'"]*)?['"]`)
-    return (
-      texts.some((text) => imported.test(text)) &&
-      !hasDependency(appDir, name) &&
-      !hasDependency(ctx.installRoot, name)
-    )
-  })
+  const imported = new Set(texts.flatMap(importedPackageNames))
+  const missing = Object.entries(engines).filter(
+    ([name]) =>
+      imported.has(name) && !hasDependency(appDir, name) && !hasDependency(ctx.installRoot, name),
+  )
   return missing.length === 0
     ? []
     : [
