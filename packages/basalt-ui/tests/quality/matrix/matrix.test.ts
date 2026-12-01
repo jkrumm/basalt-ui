@@ -1,10 +1,11 @@
 /**
  * The quality matrix (quality-contract section 4): every playground route and the expression app's index x viewport x scheme, each
  * cell running the same assertions consumers import as `quality.*`, plus one 390 dark pseudo-locale
- * cell per route.
+ * cell per route, and the hover guard over every page.
  *
- *   BASALT_MATRIX=sampled  routes x {1800x1200 light en, 390x844 dark pseudo}      (make check)
- *   BASALT_MATRIX=full     routes x {1800x1200, 390x844} x {light, dark} + pseudo   (make evidence)
+ *   BASALT_MATRIX=sampled  the core cells (core.ts), and every cell of the routes named   (a pull request, master, make check)
+ *   BASALT_MATRIX=whole    routes x {1800x1200 light en, 390x844 dark pseudo} + hover     (the nightly run)
+ *   BASALT_MATRIX=full     routes x {1800x1200, 390x844} x {light, dark} + pseudo         (make evidence)
  *
  * Unset (the root `bun test`), the file does nothing: it needs Chrome and no happy-dom preload.
  *
@@ -14,6 +15,8 @@
  */
 import { afterAll, describe, expect, test } from 'bun:test'
 import { runCell } from './assertions'
+import { keepsCell } from './core'
+import type { CellView, MatrixRun } from './core'
 import { classify, KNOWN, KNOWN_CHIPS } from './known'
 import type { KnownFinding } from './known'
 import { bootMatrix } from './harness'
@@ -22,13 +25,15 @@ import { EXPRESSION_INDEX, appOf, parseRoutes, routePaths, scenarioPaths } from 
 import { inShard, parseShard, shardLine } from './shard'
 
 const mode = process.env['BASALT_MATRIX']
-const enabled = mode === 'sampled' || mode === 'full'
+const enabled = mode === 'sampled' || mode === 'whole' || mode === 'full'
+const run: MatrixRun = enabled ? (mode as MatrixRun) : 'sampled'
 const harness = enabled ? await bootMatrix() : null
 // `BASALT_MATRIX_SHARD=<i>/<n>` runs a share of the cells (CI: one job per share); shard.ts has the rule.
 const shard = parseShard(process.env['BASALT_MATRIX_SHARD'])
-// `BASALT_MATRIX_ROUTES=<list>` keeps only those routes' cells, before the shard divides them (routes.ts).
+// `BASALT_MATRIX_ROUTES=<list>` names routes whose cells run, `BASALT_MATRIX_CORE=1` adds the core to them
+// (routes.ts, core.ts); the shard divides what is left.
 const only = parseRoutes(process.env['BASALT_MATRIX_ROUTES'])
-const wanted = (route: string): boolean => only === null || only.has(route)
+const filter = { run, routes: only, core: process.env['BASALT_MATRIX_CORE'] === '1' }
 let ran = 0
 let total = 0
 // Each cell has its own browser context, so cells share the browser and the builds and nothing else.
@@ -48,18 +53,25 @@ const PHONE = { width: 390, height: 844 }
 
 function cells(): Cell[] {
   const out: Cell[] = []
-  // The playground's routes, and the expression app's index (its scenarios are hover-guard pages only).
-  for (const route of [...routePaths(), EXPRESSION_INDEX].filter(wanted)) {
+  const add = (view: CellView, cell: Cell): void => {
+    if (keepsCell(filter, 'quality', cell.route, view)) out.push(cell)
+  }
+  // The playground's routes, and the expression app's index (its scenarios are hover-guard pages only). A layout file
+  // and its index share a path: one route, one set of cells.
+  for (const route of new Set([...routePaths(), EXPRESSION_INDEX])) {
     if (mode === 'full') {
-      for (const size of [DESKTOP, PHONE]) {
+      for (const [view, size] of [
+        ['desktop', DESKTOP],
+        ['phone', PHONE],
+      ] as const) {
         for (const scheme of ['light', 'dark'] as const) {
-          out.push({ route, ...size, scheme, pseudo: false })
+          add(view, { route, ...size, scheme, pseudo: false })
         }
       }
-      out.push({ route, ...PHONE, scheme: 'dark', pseudo: true })
+      add('phone', { route, ...PHONE, scheme: 'dark', pseudo: true })
     } else {
-      out.push({ route, ...DESKTOP, scheme: 'light', pseudo: false })
-      out.push({ route, ...PHONE, scheme: 'dark', pseudo: true })
+      add('desktop', { route, ...DESKTOP, scheme: 'light', pseudo: false })
+      add('phone', { route, ...PHONE, scheme: 'dark', pseudo: true })
     }
   }
   return out
@@ -108,13 +120,22 @@ describe.skipIf(harness === null)(`quality matrix (${mode})`, () => {
   )
 })
 
-// The hover guard: every route and every scenario at the owner's two review widths, a fine pointer
+// The hover guard: every route and every scenario (a sampled run: the core's pages) at the owner's two review widths, a fine pointer
 // swept across each chart plot. A plot that moves under the pointer, a tooltip that changes side more
 // than once, or a card whose text or widths change outside its readout line fails its page.
 describe.skipIf(harness === null)('hover changes the readout, never the chart or its card', () => {
-  const pages = [...new Set([...routePaths(), EXPRESSION_INDEX, ...scenarioPaths()])].filter(wanted)
-  const sizes = [DESKTOP, PHONE] as const
-  const all = enabled ? pages.flatMap((route) => sizes.map((size) => ({ route, ...size }))) : []
+  const pages = [...new Set([...routePaths(), EXPRESSION_INDEX, ...scenarioPaths()])]
+  const sizes = [
+    ['desktop', DESKTOP],
+    ['phone', PHONE],
+  ] as const
+  const all = enabled
+    ? pages.flatMap((route) =>
+        sizes
+          .filter(([view]) => keepsCell(filter, 'hover', route, view))
+          .map(([, size]) => ({ route, ...size })),
+      )
+    : []
   total += all.length
   cellTest.each(inShard(all, shard))(
     '$route $width x $height',
@@ -157,7 +178,7 @@ describe.skipIf(harness === null)('hover changes the readout, never the chart or
   )
 })
 
-// Only the full run visits every cell, so only it can say an entry no longer matches anything.
+// Only the full run visits every cell in every view, so only it can say an entry no longer matches anything.
 // A shard sees a part of the cells, so the stale check belongs to the whole run.
 describe.skipIf(harness === null || mode !== 'full' || shard !== null)('known findings', () => {
   test('every entry still matches a failing item', () => {
