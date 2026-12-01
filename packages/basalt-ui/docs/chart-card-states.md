@@ -2,7 +2,7 @@
 name: ChartCard states
 use when: 'a ChartCard must hold one height through loading, stale, error and empty, or the legend and tooltip contract is in question'
 never when: 'you only need the props (read chart-card.md)'
-peers: ['@tanstack/charts']
+peers: []
 slots: []
 ---
 

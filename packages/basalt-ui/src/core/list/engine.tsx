@@ -29,7 +29,7 @@ export const VIRTUAL_THRESHOLD = 100
 
 /**
  * The windowing port a long list renders through: `VirtualList` from `basalt-ui/ui/virtual-list`
- * fits it. A port, as `DataTable`'s `virtual` is, so a list never imports the virtualizer peer.
+ * fits it. A port, as `DataTable`'s `virtual` is, so a list never imports the virtualizer.
  */
 export type ListVirtual = (props: {
   count: number

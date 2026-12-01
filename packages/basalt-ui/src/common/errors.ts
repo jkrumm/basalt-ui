@@ -67,7 +67,7 @@ export function plotBelowFloor(component: string, height: number, floor: number)
 }
 
 /**
- * An imperative call needs a layer that is not there — the optional peer is not installed, or the
+ * An imperative call needs a layer that is not there — it did not load, or the
  * mount that subscribes to its event bus is disabled. Both halves are named because the remedy
  * differs: install it, or stop turning it off.
  */

@@ -1,6 +1,6 @@
 /**
- * shiki singleton — OPTIONAL PEER, lazy dynamic-import, mirrors the streaming-markdown.tsx
- * optional-peer pattern (dynamic import + `.catch` degrade, no unhandled rejection, no crash).
+ * shiki singleton — lazy dynamic-import, mirrors the streaming-markdown.tsx
+ * pattern (dynamic import + `.catch` degrade, no unhandled rejection, no crash).
  *
  * Dual TextMate themes (`github-light-high-contrast`/`github-dark`: the light one clears 4.5:1 on the off-white inset) baked into the output as `--shiki-*` CSS
  * vars via `defaultColor: false` (docs/CONTENT-SPEC.md decision 3) — a scheme flip is then
@@ -9,7 +9,7 @@
  *
  * Not part of the public surface — `CodeBlock` is the only consumer. `shiki` is imported ONLY as a
  * type here (erased at compile time); the runtime import is fully dynamic so importing
- * `basalt-ui/content` never eagerly resolves the optional peer.
+ * `basalt-ui/content` never eagerly loads it.
  */
 import type { HighlighterCore, LanguageInput } from 'shiki'
 

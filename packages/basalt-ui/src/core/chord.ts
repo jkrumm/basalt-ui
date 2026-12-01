@@ -3,7 +3,7 @@
  * and the spelling the hotkey library takes. Key events are not matched here: the shell's
  * `bindings.ts` hands every chord to `@tanstack/react-hotkeys` and nothing else binds keys. It
  * lives in core because a menu in a table or a card prints an action's chord, and those subpaths
- * never load the hotkey library (an optional peer only the shell needs).
+ * never load the hotkey library (only the shell loads it).
  *
  * A chord is `Mod+Shift+P`: modifiers `Mod` (the platform's command key), `Ctrl`, `Meta`, `Alt` and
  * `Shift` in any order, then one key. Named keys are `Enter`, `Space`, `Escape`, `Tab`, the arrows,
