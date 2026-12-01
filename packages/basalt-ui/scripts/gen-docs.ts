@@ -27,6 +27,7 @@ import { SURFACES } from '../src/surfaces'
 import { checkExport, formatExportDoc } from './docs-format'
 import type { ExportInfo, ExportJsdoc } from './docs-format'
 import { isEjectPath } from './export-keys'
+import { PLAYGROUND_WAIVER } from './recipe-waiver'
 import { currentArms, propShapeLines, valueSignature } from './llms-signatures'
 import { SUBPATH_REQUIRED_PEERS } from './surface-gates'
 
@@ -679,6 +680,7 @@ function examplesIn(text: string, file: string): Example[] {
   const found: Example[] = []
   const open: Array<{ name: string | undefined; body: string[] }> = []
   for (const line of text.split('\n')) {
+    if (PLAYGROUND_WAIVER.test(line)) continue
     const closed = REGION_END.test(line) ? open.pop() : undefined
     if (closed?.name) found.push({ name: closed.name, file, body: dedent(closed.body) })
     for (const region of open) region.body.push(line)

@@ -39,12 +39,12 @@ export function LinesForm({ onSave }: { onSave: (lines: ReturnType<typeof blank>
                 )}
               </form.AppField>
               <Button variant="secondary" className="self-end" onClick={() => lines.removeValue(i)}>
-                Remove
+                {'Remove'}
               </Button>
             </FormRow>
           ))}
           <Button variant="secondary" onClick={() => lines.pushValue(blank())}>
-            Add line
+            {'Add line'}
           </Button>
         </div>
       )}
