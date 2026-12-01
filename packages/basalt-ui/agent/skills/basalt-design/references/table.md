@@ -94,7 +94,7 @@ export function Bookings({ rows }: { rows: readonly Booking[] }) {
 - `phone: 'scroll'` keeps a numeric matrix a table, and only where the first column answers the question: it pins the first column and pushes every other off screen. Otherwise `priority` keeps the answer column and drops the rest.
 - A table whose phone rows run past one screen at 390 is `phone: 'columns'` (the name, the card's `value` and the first `meta` that draws a meter, a delta or a status, else the first `meta`, as a table, the rest in the row's details). Decide from the 390 shot, not a row count. `columns` keeps three columns, so the answering column is among them: set its `priority` or a `card` slot.
 - Every column that answers the question sets its `card` slot (`c.meter(key, { max, card })` too), since a column without one takes the kit's order and can drop at 390.
-- The default row prints no header, so a header need not read beside its value (the sheet and `fields` still print it). A unit travels in the cell, never only in the header: Named slots win meta lines.
+- The default row prints no header, so a header need not read beside its value (the sheet and `fields` still print it). A unit travels in the cell, never only in the header.
 - Every column's data must be reachable, and the row draws four. With `detail`, a tap opens it, so it writes the columns the row leaves out; with `onRowActivate`, the row navigates and a Details door opens the sheet; with neither, a tap opens the auto sheet of every column. Render at 390 and count: a column that appears nowhere is a defect.
 
 ## Selection

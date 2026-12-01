@@ -11,6 +11,7 @@
  * - A board column's total is the first visible column the view reduces, over that column's rows.
  */
 import { aggregate } from '../parts/footer-model'
+import { unitSuffix } from '../core/kinds-cells'
 import { shownText } from '../core/kinds-spec'
 import type { KindSpec } from '../core/kinds-spec'
 import type { ModelRow, TableModel } from '../use-data-table'
@@ -34,9 +35,9 @@ const MAX_BADGES = 4
 export function textOf<T>(
   spec: KindSpec<T>,
   row: T,
-  model: Pick<TableModel<T>, 'format' | 'now'>,
+  model: Pick<TableModel<T>, 'format' | 'now' | 'zone'>,
 ): string {
-  return shownText(spec, row, model.format, model.now)
+  return shownText(spec, row, model.format, model.now, model.zone)
 }
 
 /** Where one record lives: the link of its identity column, when it has one. */
@@ -64,7 +65,7 @@ export function placedColumns<T>(
 
 /** The face of one row: the plan's card places filled with the text of its cells. */
 export function cardFace<T>(
-  model: Pick<TableModel<T>, 'specs' | 'plan' | 'format' | 'now'>,
+  model: Pick<TableModel<T>, 'specs' | 'plan' | 'format' | 'now' | 'zone'>,
   row: T,
   /** A column the surface already says (a board's axis is its column): left off the face. */
   skip?: string,
@@ -78,13 +79,14 @@ export function cardFace<T>(
     if (spec.id === skip) continue
     const shown = textOf(spec, row, model)
     // A money value carries the currency its header names, as the phone card does.
-    const text =
-      shown !== '' && spec.unit !== undefined && !identity ? `${shown} ${spec.unit}` : shown
+    const text = shown !== '' && !identity ? `${shown}${unitSuffix(spec.unit)}` : shown
     if (identity) {
       title = text
       // An entity's sub line (its search text leads with it) is the card's subtitle.
       const sub =
-        spec.sub === true ? spec.search?.(row, model.format, model.now).split('\n') : undefined
+        spec.sub === true
+          ? spec.search?.(row, model.format, model.now, model.zone).split('\n')
+          : undefined
       if (sub !== undefined && sub.length > 1 && sub[0] !== '' && subtitle === undefined)
         subtitle = { spec, label: labelOf(spec), text: sub[0]! }
       continue
@@ -178,5 +180,6 @@ export function laneTotal<T>(
     box: { height: 0, phase: 'ready' },
   })
   if (typeof drawn !== 'string' && typeof drawn !== 'number') return undefined
-  return spec.unit === undefined ? String(drawn) : `${drawn} ${spec.unit}`
+  // a count of rows has no unit of the column's values
+  return fn === 'count' ? String(drawn) : `${drawn}${unitSuffix(spec.unit)}`
 }

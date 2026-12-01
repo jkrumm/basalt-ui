@@ -1178,7 +1178,7 @@ type Base<T> = {
   common?: CommonOptions | undefined
   draw: ((value: unknown, row: T, env: CellEnv) => ReactNode) | null
   /** What the cell shows of a present value, for search; the stored value is searched beside it. */
-  text?: (value: unknown, row: T, format: Format, now: number) => string
+  text?: (value: unknown, row: T, format: Format, now: number, zone?: string) => string
   /** Renders even when the value is absent (`spark`). */
   always?: boolean
   /** Which value draws the dash; default `isAbsent`. */
@@ -1301,8 +1301,8 @@ function compactFigure(format: Format, value: number, digits: number | undefined
 }
 
 /** The search text of a row: what the cell shows, then the stored value, one per line. */
-function searchOf<T>(b: Base<T>): (row: T, format: Format, now: number) => string {
-  return (row, format, now) => {
+function searchOf<T>(b: Base<T>): (row: T, format: Format, now: number, zone?: string) => string {
+  return (row, format, now, zone) => {
     const value = b.value(row)
     if ((b.absent ?? isAbsent)(value)) return ''
     // An invalid Date draws the dash in its cell; its stored text is empty here, never a throw.
@@ -1312,7 +1312,7 @@ function searchOf<T>(b: Base<T>): (row: T, format: Format, now: number) => strin
           ? ''
           : value.toISOString()
         : String(value)
-    const shown = b.text?.(value, row, format, now)
+    const shown = b.text?.(value, row, format, now, zone)
     return shown === undefined || shown === '' ? raw : `${shown}\n${raw}`
   }
 }
@@ -1403,55 +1403,53 @@ function keyed<T>(
  */
 export function col<T>(): Col<T> {
   const columns: ColImpl<T> = {
-    entity: (key, o) =>
-      keyed<T>(
-        'entity',
-        key,
-        o,
-        (v, row) => (
-          <EntityCell
-            value={String(v)}
-            href={o?.href?.(row)}
-            icon={o?.icon?.(row)}
-            image={
-              o?.image === undefined
-                ? undefined
-                : { src: hold(o.image(row)), shape: o.imageShape ?? 'object' }
-            }
-            id={hold(o?.ref?.(row))}
-            sub={o?.sub?.(row) ?? undefined}
-            tag={o?.tag?.(row) ?? undefined}
-            stacked={o?.stacked === true}
-            mono={o?.mono === true}
-            subMono={o?.subMono === true}
-          />
-        ),
-        {
-          text: (_v, row) => o?.sub?.(row) ?? '',
-          spec: {
-            ...(o?.href !== undefined && { address: o.href }),
-            filter: o?.filter === 'text' ? 'contains' : null,
-            ...(o?.sub !== undefined && { sub: true }),
-            ...(o?.width === 'content' && {
-              content: {
-                measure: (row: T) =>
-                  Math.max(
-                    String(read<T>(key)(row) ?? '').length +
-                      (o.icon === undefined && o.image === undefined
-                        ? 0
-                        : o.stacked === true
-                          ? 5
-                          : 3) +
-                      ((o.ref?.(row)?.length ?? -1) + 1) +
-                      // a chip: its words and its padding
-                      ((o.tag?.(row)?.label.length ?? -3) + 3),
-                    o.sub?.(row)?.length ?? 0,
-                  ),
-              },
-            }),
-          },
+    entity: (key, o) => {
+      // one record's cell; `own` keeps the facts a group heading drops
+      const draw = (v: string, row: T, own: boolean): ReactNode => (
+        <EntityCell
+          value={v}
+          href={o?.href?.(row)}
+          icon={o?.icon?.(row)}
+          image={
+            o?.image === undefined
+              ? undefined
+              : { src: hold(o.image(row)), shape: o.imageShape ?? 'object' }
+          }
+          id={hold(o?.ref?.(row))}
+          sub={o?.sub?.(row) ?? undefined}
+          tag={own ? (o?.tag?.(row) ?? undefined) : undefined}
+          stacked={own && o?.stacked === true}
+          mono={o?.mono === true}
+          subMono={o?.subMono === true}
+        />
+      )
+      return keyed<T>('entity', key, o, (v, row) => draw(String(v), row, true), {
+        text: (_v, row) => o?.sub?.(row) ?? '',
+        spec: {
+          heading: (row: T) => draw(String(read<T>(key)(row)), row, false),
+          ...(o?.href !== undefined && { address: o.href }),
+          filter: o?.filter === 'text' ? 'contains' : null,
+          ...(o?.sub !== undefined && { sub: true }),
+          ...(o?.width === 'content' && {
+            content: {
+              measure: (row: T) =>
+                Math.max(
+                  String(read<T>(key)(row) ?? '').length +
+                    (o.icon === undefined && o.image === undefined
+                      ? 0
+                      : o.stacked === true
+                        ? 5
+                        : 3) +
+                    ((o.ref?.(row)?.length ?? -1) + 1) +
+                    // a chip: its words and its padding
+                    ((o.tag?.(row)?.label.length ?? -3) + 3),
+                  o.sub?.(row)?.length ?? 0,
+                ),
+            },
+          }),
         },
-      ),
+      })
+    },
     title: <const K extends string>(key: KeysOf<T, string>, o: TitleOptions<T, K>) => {
       const { type, icons, ...entity } = o
       return columns.entity(key, { ...entity, icon: (row: T) => icons[type(row)] })
@@ -1553,14 +1551,28 @@ export function col<T>(): Col<T> {
           />
         ),
         {
-          // the column's own words are searched and exported beside the date they stand for
-          text: (v, row, format, now) => {
-            const days = label === undefined ? null : countdownDays(v, now, undefined)
+          // the column's own words lead (the shown text), the date they stand for is searched beside them
+          text: (v, row, format, now, zone) => {
+            const days = label === undefined ? null : countdownDays(v, now, zone)
             const own = days === null ? undefined : label?.(days, row)
             const date = dateText(v, format, 'short')
             return own === undefined || own === null ? date : `${own}\n${date}`
           },
-          spec: dateFilter<T>(o),
+          spec: {
+            ...dateFilter<T>(o),
+            // a day group's heading is one day, never one row's own words
+            ...(label !== undefined && {
+              heading: (row: T, env: CellEnv) => (
+                <CountdownCell
+                  value={read<T>(key)(row)}
+                  format={env.format}
+                  now={env.now}
+                  zone={env.zone}
+                  limits={limits}
+                />
+              ),
+            }),
+          },
         },
       )
     },
@@ -1859,6 +1871,12 @@ export function col<T>(): Col<T> {
         {
           text: (v) => o.labels?.[String(v) as O] ?? '',
           spec: {
+            heading: (row: T) => {
+              const v = String(read<T>(key)(row))
+              const word = o.labels?.[v as O] ?? v
+              const tone = o.tone?.(v as O) ?? 'neutral'
+              return <StatusCell value={word} tone={tone} icon={o.icon?.(row)} />
+            },
             // The options are a closed list, so the widest word is known before a row loads.
             width: floorOf(
               {
@@ -2283,6 +2301,7 @@ export function col<T>(): Col<T> {
         extra: {
           search: (row) => say(row),
           text: (row) => say(row),
+          ...(own !== undefined && { absent }),
           valueText: (v) => (v === undefined || v === null || absent(v) ? '' : o.text(v)),
           sort: cellSort<T, unknown>(o.sort, o.text),
           filter:
@@ -2358,6 +2377,7 @@ type Tint<T> = (value: unknown, row: T) => Tone | undefined
 function tintOf<T>(value: (row: T) => unknown, tint: Tint<T>): (row: T) => Tone | undefined {
   return (row) => {
     const v = value(row)
-    return isAbsent(v) ? undefined : tint(v, row)
+    // the reader of the column already says what is absent; an own cell's empty list is a value
+    return v === undefined || v === null || Number.isNaN(v) ? undefined : tint(v, row)
   }
 }

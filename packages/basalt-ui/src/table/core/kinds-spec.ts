@@ -151,6 +151,13 @@ export type KindSpec<T> = {
   trail?: 'trend' | 'age' | 'both'
   /** The cell's raw value; `null` or `undefined` is absent and renders a muted dash. */
   value: (row: T) => unknown
+  /** Which value is absent for this column (`cell` with its own `absent`); default `isAbsent`. */
+  absent?: (value: unknown) => boolean
+  /**
+   * The cell drawn as a group row's heading, without the facts of one row (a status's `sub` and age,
+   * an entity's tag, a countdown's own words); default `render`.
+   */
+  heading?: (row: T, env: CellEnv) => ReactNode
   /** Where the record lives, for a kind that links its value (`entity`, `person`, `link`). */
   address?: (row: T) => string | LinkHref | undefined
   align: Align
@@ -178,7 +185,7 @@ export type KindSpec<T> = {
    * formatted number or date) and the stored value. Absent on `spark` and `actions`, which search
    * never reads.
    */
-  search?: (row: T, format: Format, now: number) => string
+  search?: (row: T, format: Format, now: number, zone?: string) => string
   /**
    * `cell` with `filter: 'text'` or `'multi'`: the text the column filter matches (its `text`). The
    * accessor keeps `value`, the sort value, so an absent one sorts last; only the filter reads this.
@@ -188,12 +195,12 @@ export type KindSpec<T> = {
    * What the cell shows of a row, for export and the phone card: `cell` sets it from its `text`; the
    * other kinds read the first line of `search`.
    */
-  text?: (row: T, format: Format, now: number) => string
+  text?: (row: T, format: Format, now: number, zone?: string) => string
   /**
    * What Copy value takes, for a kind whose shown text is not the cell's own figure or name (a
    * meter's readout, a spark's total, a person beside a role); '' offers none. Absent: the shown text.
    */
-  copy?: (row: T, format: Format, now: number) => string
+  copy?: (row: T, format: Format, now: number, zone?: string) => string
   /** `cell` with `group: true`: a reader may group by it, under its `text`. Absent: the kind's default. */
   groupable?: boolean
   /** `cell` over a `Date` with a range filter: the filter compares calendar days in the table's zone. */
@@ -511,18 +518,31 @@ export const KIND_DEFAULTS: Readonly<Record<KindName, KindDefaults>> = {
  * What a cell shows of a row in words, for export and the phone card: an own cell's `text`, an
  * entity's name, a select's value, else the first line of the search text (shown, then stored).
  */
-export function shownText<T>(spec: KindSpec<T>, row: T, format: Format, now: number): string {
-  if (spec.text !== undefined) return spec.text(row, format, now)
+export function shownText<T>(
+  spec: KindSpec<T>,
+  row: T,
+  format: Format,
+  now: number,
+  /** The table's zone, which a `countdown` counts its days in. */
+  zone?: string,
+): string {
+  if (spec.text !== undefined) return spec.text(row, format, now, zone)
   const raw = spec.value(row)
   // An entity's search leads with its sub line, a select's with the control's name: both show the value.
   if (spec.kind === 'entity' || spec.kind === 'select')
     return raw === null || raw === undefined ? '' : (spec.labels?.[String(raw)] ?? String(raw))
-  return (spec.search?.(row, format, now) ?? '').split('\n')[0] ?? ''
+  return (spec.search?.(row, format, now, zone) ?? '').split('\n')[0] ?? ''
 }
 
 /** What Copy value puts on the clipboard: the kind's `copy`, else the shown text. Never the cell's markup. */
-export function copiedText<T>(spec: KindSpec<T>, row: T, format: Format, now: number): string {
-  return (spec.copy ?? ((r, f, n) => shownText(spec, r, f, n)))(row, format, now)
+export function copiedText<T>(
+  spec: KindSpec<T>,
+  row: T,
+  format: Format,
+  now: number,
+  zone?: string,
+): string {
+  return (spec.copy ?? ((r, f, n, z) => shownText(spec, r, f, n, z)))(row, format, now, zone)
 }
 
 /** The spec behind a built column; read through `specOf`, never off the object by a caller. */

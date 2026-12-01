@@ -41,8 +41,8 @@ function columnAt(hit: ContextHit): Element | null {
 
 /** What Copy value takes from a cell: its value as text, and nothing for an absent one. */
 function copyText<T>(spec: KindSpec<T>, row: T, model: TableModel<T>): string | undefined {
-  if (spec.kind === 'actions' || isAbsent(spec.value(row))) return undefined
-  return copiedText(spec, row, model.format, model.now) || undefined
+  if (spec.kind === 'actions' || (spec.absent ?? isAbsent)(spec.value(row))) return undefined
+  return copiedText(spec, row, model.format, model.now, model.zone) || undefined
 }
 
 export function useRowMenu<T>(

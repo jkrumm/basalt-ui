@@ -12,9 +12,6 @@ import type { Format } from '../../core/format'
 
 export type EngineColumn<T extends RowData> = ColumnDef<TableEngineFeatures, T, unknown>
 
-/** Absent is `undefined` for the engine, so `sortUndefined: 'last'` applies to `null` too. */
-const normalise = (value: unknown): unknown => (isAbsent(value) ? undefined : value)
-
 /** A kind's text sort: the engine's own `alphanumeric` compares code units, so `ä` lands after `z`. */
 const compareText = (a: unknown, b: unknown, format: Format): number =>
   format.compare(String(a), String(b))
@@ -31,6 +28,7 @@ export function engineColumn<T extends RowData>(
 ): EngineColumn<T> {
   const helper = createColumnHelper<TableEngineFeatures, T>()
   const sort = spec.sort
+  const absent = spec.absent ?? isAbsent
   const compare = sort === null ? undefined : comparatorOf(sort)
   const sortFn =
     sort === null
@@ -44,7 +42,12 @@ export function engineColumn<T extends RowData>(
             ) => compare(a.getValue(id), b.getValue(id), format),
           }
         : { sortFn: (sort as { fn: SortFnName }).fn }
-  return helper.accessor((row) => normalise(spec.value(row)), {
+  // Absent is `undefined` for the engine, so `sortUndefined: 'last'` applies to `null` too.
+  const read = (row: T): unknown => {
+    const value = spec.value(row)
+    return absent(value) ? undefined : value
+  }
+  return helper.accessor(read, {
     id: spec.id,
     header: spec.header,
     enableSorting: sort !== null,

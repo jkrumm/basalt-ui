@@ -82,7 +82,7 @@ export function GroupRow<T>({
     ) : ownWords ? (
       item.value
     ) : (
-      (group?.spec.render?.(first, env) ?? item.value)
+      ((group?.spec.heading ?? group?.spec.render)?.(first, env) ?? item.value)
     )
 
   return (
