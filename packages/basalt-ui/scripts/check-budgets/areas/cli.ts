@@ -87,7 +87,7 @@ export const rows: readonly RowDef[] = [
     // 16058 -> 16064 (reach-reference-pages, Issue 3999): `shot detect --facts` reaches the dispatcher and takes one route file, since a file-routed page is one file among its siblings (cli/help.ts +1, cli/shot/detect.ts +5). Consumer: a page built in a file-routed app, which the skills tell to run the fact count.
     // 16064 -> 16416 (Issue 3946): 16416 measured; doctor check 14 (cli/doctor/translations.ts, which reads the provider tag through the tokenizer), the manifest's locales and catalogs keys (cli/manifest.ts), init --locales, and the preset and edit hook reading them.
     // 16416 -> 16475 (Issue 4057): `shot detect --facts` skips the read-aloud and empty-state strings of a page (cli/shot/facts.ts +59), so a rich page's count lists only what a viewer reads at rest.
-    ceiling: 16475,
+    ceiling: 16481,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -97,6 +97,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 16475,
+      to: 16481,
+      consumer:
+        'an app that retunes the font stacks with fonts:css and serves a Chinese page: each Han face list stays under its :lang() selector (plan row reach-i18n-packs, Issue 3945)',
+      repo: 'basalt-ui',
+    },
     {
       from: 16416,
       to: 16475,
