@@ -159,7 +159,7 @@ function PreferencesPane(): ReactElement {
         <FormField
           id="row-language"
           label="Language"
-          description="Built-in words, dates and numbers. Kept on this device."
+          description="The package's words, dates and numbers follow it; the playground's own words are still English. Kept on this device."
           control={localeStore}
         >
           {(bind) => <Select {...bind} aria-label="Language" options={LANGUAGES} />}
