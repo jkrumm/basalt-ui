@@ -55,7 +55,9 @@ function pillText(spec: AnySpec, value: unknown, t: T, format: Format): string {
         ? describeValue(spec, value, format)
         : empty
     case 'string':
-      return typeof value === 'string' && value !== '' ? describeValue(spec, value, format) : empty
+      if (typeof value !== 'string' || value === '') return empty
+      // Typed text prints as it is; a stepper's value is a day, written as the locale does.
+      return spec.as === 'date-stepper' ? describeValue(spec, value, format) : value
     default:
       return describeValue(spec, value, format) || empty
   }
