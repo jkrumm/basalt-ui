@@ -1,3 +1,0 @@
-{
-  "extends": ["../../packages/basalt-ui/configs/oxlint-app.json"]
-}
