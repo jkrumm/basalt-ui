@@ -607,9 +607,10 @@ export type ChartCsv = {
 /** An `undefined` field is an absent one, so a maybe-value passes straight. */
 export type ChartCardProps = Omit<FrameState, 'phase'> & {
   /**
-   * A `Phase` or the query itself. With a query, `empty` takes effect only once the settled `data` is
-   * empty (an empty array, or where `empty.when(data)` says so for a result of another shape), so it can
-   * be passed unconditionally; with a `Phase`, `empty` applies whenever it is set.
+   * A `Phase` or the query itself. With a query, `empty` follows the one frame rule (`settledEmpty`):
+   * `empty.when(data)` decides; else a `filtered` empty holds; else array data is empty at length 0, so
+   * it can be passed unconditionally; else (an object result without `when`) it holds as given. With a
+   * `Phase`, `empty` applies whenever it is set.
    */
   phase?: Phase | QueryStateLike | undefined
 
