@@ -101,7 +101,8 @@ export type RowKeyboard = {
 }
 
 const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
-const INTERACTIVE = `${EDITABLE}, button, a[href], label, summary, [role="checkbox"], [role="menuitem"], [role="option"]`
+/** What keeps its click from the row. A definition's panel is a popup, though it sits in the row's DOM. */
+const INTERACTIVE = `${EDITABLE}, button, a[href], label, summary, [role="checkbox"], [role="menuitem"], [role="option"], [data-info-panel]`
 
 const NON_TEXT_INPUTS = new Set([
   'checkbox',

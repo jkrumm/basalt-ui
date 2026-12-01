@@ -28,6 +28,9 @@ export function CardTick<T>({
   )
 }
 
-/** A click that lands on a control inside a card belongs to the control, never to the card. */
+/**
+ * A click that lands on a control or a definition's panel inside a card belongs to it, never to
+ * the card.
+ */
 export const INTERACTIVE_IN_CARD =
-  'a, button, input, select, textarea, [role="checkbox"], [role="menuitem"], [role="combobox"]'
+  'a, button, input, select, textarea, [role="checkbox"], [role="menuitem"], [role="combobox"], [data-info-panel]'
