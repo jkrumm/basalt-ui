@@ -30,6 +30,7 @@ import {
   run as eject,
 } from '../packages/basalt-ui/test/fixtures/eject/harness'
 
+import { installedBase } from '../packages/basalt-ui/scripts/shipped-preset'
 import { parseManifest } from '../packages/basalt-ui/src/cli/manifest'
 import { OXLINT_PRESET_FILE, renderOxlintPreset } from '../packages/basalt-ui/src/cli/presets'
 import plugin from '../packages/basalt-ui/src/lint'
@@ -535,7 +536,11 @@ describe('zones and roots', () => {
       JSON.stringify({ profile: 'app', version: '3.0.0', bespoke: ['src/table'] }),
     )
     if (!('manifest' in read)) throw new Error(read.error)
-    const config = JSON.parse(renderOxlintPreset(read.manifest, PKG) ?? 'null') as object
+    const config = {
+      ...(JSON.parse(renderOxlintPreset(read.manifest, PKG) ?? 'null') as object),
+      // The project is no install: the base is the one this repo has.
+      extends: [installedBase()],
+    }
     const seats = [
       "import type { CSSProperties } from 'react'",
       'type Seat = { id: string; name: string; x: number; y: number }',
@@ -705,7 +710,7 @@ describe('zones and roots', () => {
       cpSync(join(tmp, 'app'), dir, { recursive: true })
       cpSync(join(fx.dir, 'src/components/ui'), join(dir, 'src/components/ui'), { recursive: true })
       const preset = JSON.parse(readFileSync(join(fx.dir, OXLINT_PRESET_FILE), 'utf8')) as object
-      write(join(dir, '.oxlintrc.json'), JSON.stringify(preset))
+      write(join(dir, '.oxlintrc.json'), JSON.stringify({ ...preset, extends: [installedBase()] }))
       const ejected = (preset as { overrides: { files: string[] }[] }).overrides.flatMap(
         (o) => o.files,
       )
