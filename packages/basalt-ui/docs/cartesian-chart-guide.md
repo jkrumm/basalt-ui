@@ -28,7 +28,7 @@ its surface ring and `opacity` fades it.
 | `bar`    | `stack`, `opacity: (d) => number`, `values: true or (v, d) => text`, `valuesAt: 'segment'`, `highlight: (d) => boolean`, `paint` |
 | `dot`    | `r: (d) => number`, `spread`, `paint`                                                                                            |
 | `band`   | `low: (d) => number or null`, `high: (d) => number or null`, `curve` (no `y`)                                                    |
-| `custom` | `y`, `swatch: 'line', 'dot' or 'band'`, `draw: ({ rows, ink, plot }) => marks`                                                   |
+| `custom` | `y`, `swatch: 'line', 'dot' or 'band'`, `dash` (a line swatch drawn dashed), `draw: ({ rows, ink, plot }) => marks`              |
 
 A `band` fills the range between `low` and `high`: one legend key, one toggle, one tooltip row reading "low to high", and
 the y domain holds both edges. A `custom` series is a mark the page draws (a trend, stems, a forecast) that keeps its legend
