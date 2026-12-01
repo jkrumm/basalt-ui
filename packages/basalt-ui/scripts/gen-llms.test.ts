@@ -329,7 +329,7 @@ describe('option types (row 187)', () => {
     expect(text).toMatch(/^Type: FrameFigure = \{\s+value: number \| string \| null/m)
     expect(text).toMatch(/^Type: QueryStateLike = \{/m)
     expect(text).toMatch(/^Type: LegendEntry = \{/m)
-    expect(text).toMatch(/^Type: XConfig<D> = \{/m)
+    expect(text).toMatch(/^Type: XConfig<D, X extends .*> = \{/m)
   })
 
   test('a generic member list keeps its parameters in the name; a conditional alias and a literal union stay out', () => {
