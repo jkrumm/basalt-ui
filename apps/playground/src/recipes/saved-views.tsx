@@ -48,5 +48,5 @@ export function Runs({ data }: { data: readonly Run[] }) {
 }
 // #endregion
 
-/** The recipe's store, for the route that renders it (`routes/recipes/saved-views.tsx`) to mount. */
+/** The recipe's store, for a page that renders the recipe to mount. */
 export { runs }

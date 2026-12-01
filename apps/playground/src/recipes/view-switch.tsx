@@ -47,5 +47,5 @@ export function Plan({ tasks }: { tasks: readonly Task[] }) {
 }
 // #endregion
 
-/** The recipe's store, for the routes that render it (`/kit/chain`, `/recipes/view-switch`) to mount. */
+/** The recipe's store, for the routes that render it (`/kit/chain`) to mount. */
 export { plan }

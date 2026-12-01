@@ -5,10 +5,6 @@
 export type TourStop = { line: string; parts: string }
 
 export const TOUR: Readonly<Record<string, TourStop>> = {
-  shell: {
-    line: 'One nav declaration drives the rail, the phone section bar, the breadcrumb and the title.',
-    parts: 'AppShell, defineNav, CommandPalette, PageAside',
-  },
   'ref-parts': {
     line: 'A list page with counted views, a summary strip, a grouped table and a board view.',
     parts: 'list-page block, ViewTabs, DataTable, BulkBar',
@@ -38,8 +34,13 @@ export const TOUR: Readonly<Record<string, TourStop>> = {
     parts: 'CartesianChart, RangeNavigator, ChartCard, DataTable focus holds, useChartFocus',
   },
   charts: {
-    line: 'A price cycle on a log axis with a window, two charts on one readout, a waterfall, a heat grid.',
-    parts: 'CartesianChart, RangeNavigator, Waterfall, Heatmap, ChartCard',
+    line: 'Every chart kind once, each card asking its own question, and five thousand requests on the canvas path.',
+    parts:
+      'CartesianChart, Lines, Bars, BarList, BandStrip, IntervalTrack, Heatmap, Waterfall, RangeNavigator',
+  },
+  tree: {
+    line: 'A repository of ten thousand files: rename in place, drag, favorites and changed-file counts.',
+    parts: 'Tree, treePrefs, SplitPage, DataPanel',
   },
   content: {
     line: 'An authored MDX article with an on-this-page rail and links to the next stop.',
