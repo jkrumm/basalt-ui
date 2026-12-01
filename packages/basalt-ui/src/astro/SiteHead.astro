@@ -15,6 +15,7 @@ const tags = siteHeadTags(Astro.props, { site: Astro.site, pathname: Astro.url.p
 <meta name="color-scheme" content="light dark" />
 <title>{tags.title}</title>
 {tags.canonical && <link rel="canonical" href={tags.canonical} />}
+{tags.alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 {tags.meta.map((m) => <meta name={m.name} property={m.property} content={m.content} />)}
 {tags.jsonLd && <script type="application/ld+json" set:html={jsonLdText(tags.jsonLd)} />}
 <slot />

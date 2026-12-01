@@ -23,6 +23,12 @@ export type SiteHeadProps = {
   siteName?: string
   /** The page's locale in Open Graph form (`en_US`). */
   locale?: string
+  /**
+   * The page in other languages, by `hreflang` value (`en`, `de`, `zh-Hans`, `x-default`): one
+   * `<link rel="alternate">` each. An href is absolute or a path resolved against `site`; list this
+   * page's own language too, as search engines expect.
+   */
+  alternates?: Readonly<Record<string, string | URL>>
   /** The date an article first appeared (a `Date` or an ISO string). */
   published?: Date | string
   /** The date an article last changed meaningfully. */
@@ -48,6 +54,8 @@ export type SiteHeadMeta = { name?: string; property?: string; content: string }
 export type SiteHeadTags = {
   title: string
   canonical: string | null
+  /** The `hreflang` links; a path without a `site` writes none. */
+  alternates: { hreflang: string; href: string }[]
   meta: SiteHeadMeta[]
   /** The article's schema.org object, or `null` for a page that is not an article. */
   jsonLd: Record<string, unknown> | null
@@ -110,6 +118,10 @@ export function siteHeadTags(props: SiteHeadProps, page: SiteHeadPage): SiteHead
   return {
     title: props.title,
     canonical,
+    alternates: Object.entries(props.alternates ?? {}).flatMap(([hreflang, value]) => {
+      const href = resolveUrl(value, page.site)
+      return href === null ? [] : [{ hreflang, href }]
+    }),
     meta,
     jsonLd: type === 'article' ? articleJsonLd(props, canonical, image) : null,
   }

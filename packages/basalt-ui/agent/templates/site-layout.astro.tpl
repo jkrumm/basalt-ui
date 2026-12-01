@@ -6,13 +6,19 @@ import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
 import SiteHead from 'basalt-ui/astro/SiteHead.astro'
 
 // Each page passes its title and description; `<SiteHead />` writes the canonical URL from `site` in astro.config.
-interface Props extends SiteHeadProps {}
+// A page in another language passes its `lang` (it picks the Han faces and the hyphenation) and the
+// `alternates` of its translations.
+interface Props extends SiteHeadProps {
+  lang?: string
+}
+
+const { lang = 'en', ...head } = Astro.props
 ---
 
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang={lang} dir="ltr">
   <head>
-    <SiteHead {...Astro.props} />
+    <SiteHead {...head} />
     <BasaltFonts />
   </head>
   <body>

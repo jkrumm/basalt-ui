@@ -26,6 +26,18 @@ describe('siteHeadTags', () => {
     )
   })
 
+  it('writes one hreflang link per alternate, resolved against the site', () => {
+    const alternates = { en: '/guides/setup', de: new URL('https://example.com/de/setup') }
+    expect(siteHeadTags({ ...base, alternates }, page).alternates).toEqual([
+      { hreflang: 'en', href: 'https://example.com/guides/setup' },
+      { hreflang: 'de', href: 'https://example.com/de/setup' },
+    ])
+    expect(siteHeadTags(base, page).alternates).toEqual([])
+    expect(siteHeadTags({ ...base, alternates }, { pathname: '/x' }).alternates).toEqual([
+      { hreflang: 'de', href: 'https://example.com/de/setup' },
+    ])
+  })
+
   it('picks the Twitter card from the image', () => {
     expect(metaOf(siteHeadTags(base, page), 'twitter:card')).toBe('summary')
     const withImage = siteHeadTags({ ...base, image: { src: '/og.png', alt: 'A page' } }, page)
