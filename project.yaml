@@ -22,13 +22,12 @@ signals:
 # 30m: a lead's check takes one slot, for the unit tests the branch reaches (p90 8 min over 48 h on 2026-11-30). A whole
 # `make check` is no lead step and can pass it: its layout suite alone takes longer (CI runs it as four jobs, three shards each).
 slots: { run: 30m }
-# The layout suite is a Chrome tree. Its context-per-test close keeps one run near 2.5 GB resident, under the 3 GiB
-# reservation below. A row that adds browser work files itself `lane: browser`; admission reserves `memory` per
-# running lead against the host ceiling, so memory holds them back. The lane has no cap of its own: `leads: 64` is the host bound.
+# The layout suite is a Chrome tree (docs/validation.md: its memory budget). A row that adds browser work files itself
+# `lane: browser`, a name only: the lane caps nothing, `leads: 64` is the host bound. A test slot fits each browser
+# step's learned peak against the free memory before it starts.
 lanes:
   browser:
     leads: 64
-    memory: 3GiB
 # A step may run on the factory's step host when the mini's test line would make it wait longer (each name is a
 # Makefile `$(call slot,<name>)`). Measured 2026-11-17: the unit suite took 187 s on the host in parallel against 412 s
 # on the mini. The repo's image carries Node, Chrome and the headless shell (tools/step-image/Dockerfile). `carry`: every
