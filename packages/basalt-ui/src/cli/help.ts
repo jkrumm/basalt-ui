@@ -38,6 +38,8 @@ export const COMMAND_OPTIONS: Record<
     force: { type: 'boolean' },
   },
   doctor: {},
+  docs: {},
+  parts: { json: { type: 'boolean' } },
   migrate: {
     from: { type: 'string' },
     profile: { type: 'string' },
@@ -94,7 +96,12 @@ export function unknownFlag(cmd: string, flags: readonly string[]): string | nul
   const options = COMMAND_OPTIONS[cmd]
   if (options === undefined) return null
   try {
-    parseArgs({ args: [...flags], options, strict: true, allowPositionals: cmd === 'shot' })
+    parseArgs({
+      args: [...flags],
+      options,
+      strict: true,
+      allowPositionals: cmd === 'shot' || cmd === 'docs',
+    })
     return null
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
@@ -110,7 +117,7 @@ export const USAGE =
   '                  doctor | migrate --from <x.y.z> --profile <p> [--json] [--check] |\n' +
   '                  lint [--file <p>… | --changed | --stats] | tokens:css | fonts:css |\n' +
   '                  eject <name | --all | --adopt <path>> --reason <why> (experimental) | add <block>… [--dir <path>] | add --list |\n' +
-  '                  shot <route…> | shot detect | help>\n\n' +
+  '                  docs <name> | parts [--json] |\n                  shot <route…> | shot detect | help>\n\n' +
   'tokens:css [--accent <#hex>] [--neutral <zinc|neutral|stone|slate>] [--vibrancy <-4..5>]\n' +
   '           [--selector <:root[attr]> | --accents <name,…>] [--extra <file>] [--format <css|json>] [--out <path>] [--check]\n' +
   '  Emit the --basalt-* stylesheet (stdout unless --out). Defaults emit the stock identity; commit the output as your tokens file.\n' +
@@ -125,6 +132,13 @@ export const USAGE =
   'fonts:css [--out <path>] [--check]\n' +
   '  Emit the shipped --basalt-font-* stacks as plain CSS, for an app that changes them. The faces\n' +
   '  are basalt-ui/fonts.css.\n\n' +
+  'docs <name>\n' +
+  "  Prints one part's doc from this package's docs/: its frontmatter name (StatCard, useControl), its file\n" +
+  '  stem (stat-card), or recipes/<stem> (a recipe stem alone too). An exact name wins over a case-insensitive\n' +
+  '  one. Exits 1 and names the nearest matches when nothing matches.\n\n' +
+  'parts [--json]\n' +
+  '  One line per part: name, import specifier, use when. --json prints an array of\n' +
+  '  {name, useWhen, neverWhen, instead, import, doc}.\n\n' +
   'shot <route…> (--base <url> | --dist <dir>) --out <dir> [--states <list>]\n' +
   '  Render routes in Chromium (Playwright from YOUR project, a dev dependency) and write\n' +
   '  board.html, metrics.json and png/* — every anchor × light/dark × the manifest viewports ×\n' +

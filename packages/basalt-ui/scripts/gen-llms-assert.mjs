@@ -5,9 +5,26 @@
  * heading in the packed llms.txt. A subpath that ships without a section is invisible to an agent
  * reading the file.
  *
+ * Also: the version llms.txt states (its `# basalt-ui v…` header and its `Version:` line) must be the packed
+ * package.json version, so a file generated before a bump cannot ship.
+ *
  * Usage: node scripts/gen-llms-assert.mjs <llms.txt> <package.json>
  */
 import { readFileSync } from 'node:fs'
+
+/**
+ * One message per stated version that is not the package's version; one message when none is stated.
+ */
+export function versionProblems(llmsText, version) {
+  const stated = [
+    ...llmsText.matchAll(/^# basalt-ui v(\S+)$/gm),
+    ...llmsText.matchAll(/^Version: (\S+)$/gm),
+  ].map((m) => m[1])
+  if (stated.length === 0) return [`llms.txt states no version (the package is ${version})`]
+  return stated
+    .filter((v) => v !== version)
+    .map((v) => `llms.txt states ${v}, the package is ${version}`)
+}
 
 /** Subpaths of `exports` whose `## basalt-ui…` heading is absent from `llmsText`. */
 export function missingSubpaths(llmsText, exportsMap) {
@@ -27,12 +44,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error('usage: gen-llms-assert.mjs <llms.txt> <package.json>')
     process.exit(2)
   }
-  const exportsMap = JSON.parse(readFileSync(pkgPath, 'utf8')).exports ?? {}
-  const missing = missingSubpaths(readFileSync(llmsPath, 'utf8'), exportsMap)
+  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
+  const llmsText = readFileSync(llmsPath, 'utf8')
+  const missing = missingSubpaths(llmsText, pkg.exports ?? {})
+  const stale = versionProblems(llmsText, pkg.version)
+  for (const problem of stale) console.error(`stale llms.txt: ${problem}`)
   if (missing.length > 0) {
     console.error(`llms.txt in the tarball has no section for ${missing.length} export(s):`)
     for (const heading of missing) console.error(`  missing: ${heading}`)
-    process.exit(1)
   }
-  console.log('llms.txt names every package.json export')
+  if (missing.length > 0 || stale.length > 0) process.exit(1)
+  console.log('llms.txt names every package.json export and states the package version')
 }
