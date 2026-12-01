@@ -133,6 +133,14 @@ describe.skipIf(harness === null)(`quality matrix (${mode})`, () => {
 // playground's own language switch (its stored value). They run the layout checks alone.
 const PACKS: Readonly<Record<MatrixLanguage, BasaltMessages>> = { de, es, fr, 'zh-Hans': zhHans }
 
+/** The locale the playground's switch stores per language. */
+const LOCALES: Readonly<Record<MatrixLanguage, string>> = {
+  de: 'de-DE',
+  es: 'es-ES',
+  fr: 'fr-FR',
+  'zh-Hans': 'zh-Hans',
+}
+
 /** The pack's fixed words: what `labels` reads as built in. */
 const builtinsOf = (language: MatrixLanguage): string[] =>
   Object.values(PACKS[language]).filter(
@@ -155,11 +163,11 @@ describe.skipIf(harness === null)('language cells: no cut or overlapping built-i
       ran += 1
       const page = await harness.open({ ...PHONE, pointer: 'coarse' })
       try {
-        const stored = JSON.stringify(JSON.stringify({ v: 1, value: language }))
-        await page.addInitScript(`localStorage.setItem('basalt:playground:language', ${stored})`)
+        const stored = JSON.stringify(JSON.stringify({ v: 1, value: LOCALES[language] }))
+        await page.addInitScript(`localStorage.setItem('basalt:playground:locale', ${stored})`)
         await page.goto(harness.origin('playground') + route)
         // The provider writes `<html lang>` once the pack has loaded: without it the cell reads English.
-        await page.waitForSelector(`html[lang="${language}"]`, { timeout: 15_000 })
+        await page.waitForSelector(`html[lang="${LOCALES[language]}"]`, { timeout: 15_000 })
         await page.waitForSelector('[data-slot], main', { timeout: 15_000 })
         const failures = await runLanguageCell(page, builtinsOf(language))
         const { unexpected, matched } = classify(route, failures)

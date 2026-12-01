@@ -114,7 +114,8 @@ export const rows: readonly RowDef[] = [
     // 1863 without it: a coarse pointer raises the hit floor only (1774 B, Issue 3298).
     // 1892 with `--basalt-field` in both schemes (1801 B, Issue 3296).
     // 1968 with the spacing unit, the layer scale and the tracking tokens (1874 B, Issue 3658).
-    ceiling: 1968,
+    // 2131 with the Han faces per written form of Chinese and no tracking under `:lang(zh)` (2029 B, Issue 3945).
+    ceiling: 2131,
     measure: () => gzipFileBytes(join(CSS_DIR, 'tokens.css')),
   },
   {
@@ -129,7 +130,8 @@ export const rows: readonly RowDef[] = [
     id: 'tokens-public-names',
     order: 322,
     label: 'public --basalt-* names (exact, src/tokens/table.ts)',
-    ceiling: 92,
+    // 93 for 93 measured (Issue 3945).
+    ceiling: 93,
     measure: () => publicBasaltNames(),
   },
   {
@@ -195,6 +197,13 @@ export const rows: readonly RowDef[] = [
 export const raises: Raises = {
   'tokens-public-names': [
     {
+      from: 92,
+      to: 93,
+      consumer:
+        '`--basalt-font-han`: the system Han faces a Chinese page reads by `<html lang>`; an app with its own Han face sets it (Issue 3945)',
+      repo: 'basalt-ui',
+    },
+    {
       from: 90,
       to: 92,
       consumer:
@@ -203,6 +212,13 @@ export const raises: Raises = {
     },
   ],
   'tokens-css-gzip': [
+    {
+      from: 1968,
+      to: 2131,
+      consumer:
+        'a Chinese page: no shipped face has Han glyphs, so the font stacks name the system faces of the written form by `<html lang>` and Han labels take no tracking (Issue 3945)',
+      repo: 'basalt-ui',
+    },
     {
       from: 1892,
       to: 1968,
