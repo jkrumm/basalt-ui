@@ -6,7 +6,7 @@ use-when: render model or author text with code, diagrams and headings, on an ar
 `Markdown` takes `contentTrust` (required): `untrusted` for anything a model wrote, `trusted` only for text the app authors.
 Code fences render as `CodeBlock`, highlighted by shiki once the block is settled; `mermaid` fences become diagrams.
 `fenceRenderers` adds a language: return `undefined` to decline, `null` to render nothing; a throw leaves the code on screen.
-`Callout`, `Toc` and `ArticleLayout` come from `basalt-ui/page` and need none of the markdown peers.
+`Callout`, `Toc` and `ArticleLayout` come from `basalt-ui/page` and load none of the markdown stack.
 
 ```tsx
 import { CodeBlock, Markdown } from 'basalt-ui/content'

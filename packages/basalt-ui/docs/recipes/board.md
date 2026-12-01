@@ -4,7 +4,7 @@ use-when: columns of KanbanCards that move between states, by drag and by the ca
 ---
 
 `Board` owns the columns, the drop state, the empty placeholder, the polite announcement and the focus return; the app owns the cards and the save.
-Pass `drag` from `basalt-ui/ui/sortable-list` (the optional peer `@atlaskit/pragmatic-drag-and-drop`). Without it the card menu still moves every card: the menu is the keyboard and assistive path either way.
+Pass `drag` from `basalt-ui/ui/sortable-list` (on `@atlaskit/pragmatic-drag-and-drop`, which ships with basalt-ui). Without it the card menu still moves every card: the menu is the keyboard and assistive path either way.
 `onMove` gets the card's final index in its target column, for a drop and for the menu alike. `applyMove` is that update as a pure function, so it is the `apply` of an `optimistic` target, and a refused move rolls back through `optimistic`'s restore.
 `virtual` windows each column: pass `VirtualList` and the tallest card's height in px. The dragged card and the one just moved stay mounted.
 Below `@regular` one column shows and a switch above the board picks it; to keep it in a URL field, pass `active` with `onActiveChange` (a controlled `active` without it holds the switch still). A column's `tone` draws its dot, `total` is a formatted sum, and a `disabled` column takes no card.

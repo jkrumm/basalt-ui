@@ -5,7 +5,7 @@ use-when: render authored MDX with the same look as `Prose`, and block unsafe li
 
 Your toolchain compiles the MDX (Astro, `@mdx-js/rollup`, Next); basalt ships only the component map. `mdxComponents` covers `h2`-`h4` with anchors, `a`, `table`, `blockquote`, `Callout`, `Steps`/`Step`, `Tabs`/`Tab`, `Figure` and `Kbd`.
 
-- Wrap the page in `Prose`; the map needs no markdown peer.
+- Wrap the page in `Prose`; the map needs no markdown package.
 - A link the url policy blocks (`//host`, `javascript:`) renders with no `href`.
 - `pre` is yours: MDX passes a `<code>` element, so the adapter below hands `CodeBlock` its language and text.
 - Keep two identical headings apart with `rehype-slug`; the map keeps an id the compiler set.

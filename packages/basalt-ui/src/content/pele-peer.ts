@@ -1,8 +1,8 @@
 export type PeleModule = typeof import('pele/lazy')
 
 /**
- * A load singleton over `importer`: every caller shares one attempt, and a peer that does not
- * resolve gives `null` and one dev-only console warning that names the install (and the swap for an
+ * A load singleton over `importer`: every caller shares one attempt, and an engine that does not
+ * resolve gives `null` and one dev-only console warning that names the fix (and the removal for an
  * app that still has `beautiful-mermaid`), never a throw.
  */
 export function createPeleLoader(

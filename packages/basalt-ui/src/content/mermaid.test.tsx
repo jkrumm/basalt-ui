@@ -1,5 +1,5 @@
 /**
- * `MermaidDiagram` through the real pele peer: the theme rides on `--pele-*` custom properties set to
+ * `MermaidDiagram` through the real pele engine: the theme rides on `--pele-*` custom properties set to
  * basalt tokens, every diagram type pele draws renders, the SVG makes no remote request, and an
  * untrusted fence loads no image and links nowhere the content policy does not. The fallbacks for a
  * missing peer are in `mermaid-missing-peer.test.tsx` (a fresh module instance).
