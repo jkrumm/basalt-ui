@@ -1,6 +1,15 @@
 # Performance: bars per route, the compiler check, DevTools
 
-Gate counts and bytes, never milliseconds: a millisecond changes with the machine, a byte or a React commit does not. basalt-ui gates its own bytes and commit counts; your app owns the bars for its routes.
+Gate counts and bytes, never milliseconds: a millisecond changes with the machine, a byte or a React commit does not. basalt-ui gates its own bytes; your app owns the bars for its routes.
+
+## Limits
+
+"Measured" is held by one of basalt-ui's own tests; "stated" is design guidance nothing has measured.
+
+- **Rows, plain** (stated): a client table reads well to about 200 rows. Above 500 client rows add `virtual` and a fixed `height`, or move the rows to a server mode. No warning names this: nothing checks it in your app.
+- **Rows, windowed** (stated): a virtual table or list keeps a screenful of rows in the DOM; a [Tree](node_modules/basalt-ui/docs/tree.md) keeps about 40 of 10,000 nodes. Paging and filtering of more than that belong on a server.
+- **Linked rows** (measured at 2,000): with [useFocusScope](node_modules/basalt-ui/docs/use-focus-scope.md) in the page and the card reading `useChartFocus(scope)`, a hover across the chart renders neither the table nor a row. With `useChartFocus(rows, …)` in the page every hover renders the page.
+- **Marks per chart** (stated, no measured ceiling): past about one bar per 3 px of plot width, draw an area or merge buckets. [MiniBars](node_modules/basalt-ui/docs/mini-bars.md) merges `bars` itself past 120; `ticks` and `capsules` draw every item.
 
 ## Per-route bars
 

@@ -1,17 +1,51 @@
 # Encoding
 
-Which form carries which shape of data, and what the marks may say. The question-to-form table is in the AGENTS block; this adds the reasoning the table has no room for. Chart bodies are in [charts](charts.md); every shipped part is in [parts](parts.md).
+Which form carries which shape of data, and what the marks may say. This is the one form table: every other file points here, and `basalt-ui docs <Name>` prints the doc of a part it names. Chart bodies are in [charts](charts.md), the other parts in [parts](parts.md).
 
-## Is it a chart at all
+## Name the data first
 
-- One current value is a [StatCard](node_modules/basalt-ui/docs/stat-card.md); three or more headline values of equal weight, each with its baseline, are a [StatGroup](node_modules/basalt-ui/docs/stat-group.md) strip ([cards](cards.md) § When a page leads with figures).
-- One ratio against a limit is a [Meter](node_modules/basalt-ui/docs/meter.md) with its zones; the verdict is a word under the marker. Its value carries a `caption` that names it on screen ("US$13.89 spent", "of 150 listed"); a bare number or a `format` bent into words is the defect. A range's ends or a limit are its `ticks` on the track, a goal the value is read against is its `target` (a bullet bar) and the reason is its `cause`; sibling text is the defect.
-- A top-N or a share of a total is a [BarList](node_modules/basalt-ui/docs/bar-list.md). Many rows with several attributes is a [DataTable](node_modules/basalt-ui/docs/data-table.md), unless the question is which items changed state or passed: that is one mark per item (a square per case) with the table holding the detail.
-- Rows of one kind beside a chart (a name, a second line, a verdict, a figure) are a [RowList](node_modules/basalt-ui/docs/row-list.md) with the chart's `focus`, quiet by default; never a mapped `div` with a `border-b` or `divide-y`. [lint:primitive-bypass]
-- A value over time is a chart in a [ChartCard](node_modules/basalt-ui/docs/chart-card.md); compare categories with bars, follow a shape with a line.
-- A question of when (when does it run out, when did it change) is a time axis with the boundary drawn (a ref line at the limit, the next run marked); a table answers what and leaves when to the reader.
-- A ranking is one order that is also the mark order (two orders in one list are the defect); a commitment is split by what makes it up (one total hides the split).
-- Events in order are an [EventList](node_modules/basalt-ui/docs/event-list.md). Intervals on a time axis (a stay, a run, a notice window) get one row each, drawn as a bar on the axis.
+Write six lines in the page plan before you pick a form:
+
+1. **Row**: what one row is ("one deploy", "one service on one day").
+2. **Measures**: each number with its unit, and whether it adds (a count adds across rows and time; a rate, a percentile and a balance do not).
+3. **Dimensions**: what rows group or filter by, and how many values each has.
+4. **Time step**: the grain of the time column and the window shown, or "no time".
+5. **Reference**: what each figure is read against (the period before, a target, a limit, the usual value), or "none in the data".
+6. **Relationship**: the row of the table below that the question asks for.
+
+## The form table
+
+| Relationship     | The question                       | Shipped form                                                                                                                                                                                              | It must show                                                                   |
+| ---------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Magnitude        | How much; which is bigger          | One figure: `StatCard`. Three or more of equal weight: `StatGroup`. Categories: `Bars`                                                                                                                    | A zero baseline on bars, the base of each figure                               |
+| Change over time | How does it move                   | `Lines`; counts per bucket `Bars`; in a cell or tile `Sparkline`; states over time `BandStrip`; one mark per run `MiniBars`; spans `IntervalTrack`                                                        | The bucket and the window; a boundary the question names as a ref line or zone |
+| Ranking          | Which first                        | `BarList`; with several attributes a sorted `DataTable`                                                                                                                                                   | One order, which is also the mark order                                        |
+| Part-to-whole    | What makes it up                   | A one-row stacked `BarList`; in a tile or cell a `Meter` with `parts`                                                                                                                                     | The whole beside the share. No donut                                           |
+| Deviation        | How far from the reference         | One value against a limit or goal: `Meter` with zones or `target`. Against a past figure: the card's delta. Over time: a ref line, zone or `band` series on `Lines`. Signed steps to a total: `Waterfall` | The reference drawn and named                                                  |
+| Distribution     | How are the values spread          | `Bars` over bins; two categories crossed `Heatmap`; every point, `CartesianChart` dots with `spread`                                                                                                      | The bins or both scales, and the outlier                                       |
+| Correlation      | Do two measures move together      | `CartesianChart` dots, one per item; two series over time as two panes on one x                                                                                                                           | Both measures with units; a right axis only when one frame must hold both      |
+| Spatial          | Where                              | No map ships ([gaps](gaps.md))                                                                                                                                                                            | A table by region                                                              |
+| Flow             | What blocks what; what moves where | Records that wait: `ChainView`. Stages of configured steps: `FlowCanvas`. Steps with durations: `StepRail`. Quantities: `Waterfall` or a table ([gaps](gaps.md))                                          | The direction, and the stuck or largest step                                   |
+
+A chart answers only when the reader compares or follows a shape: one value or fewer than four points is a figure. More than about seven classes to tell apart is a table.
+
+When the answer is records and not a relationship:
+
+| The records                                              | Form                                                                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Many with several columns                                | `DataTable`; which items passed or changed state is one mark per item with the table holding the detail |
+| One kind, a name, a verdict and a figure, beside a chart | `RowList` with the chart's `focus`; never a mapped `div` with `divide-y` [lint:primitive-bypass]        |
+| Events in order                                          | `EventList`                                                                                             |
+| Dated events on a grid                                   | `Schedule`                                                                                              |
+| Work moving between states                               | `Board`                                                                                                 |
+| One record's detail                                      | `PageAside`, `SplitPage`; from a link or row, [which surface](concept.md#which-surface)                 |
+| Mail beside a reader                                     | `MailList`, `MailThread`                                                                                |
+| A record created in steps                                | `WizardDialog`                                                                                          |
+
+A figure that no row draws climbs [the ladder](ladder.md).
+
+## A series that dims
+
 - A series that must dim on focus is [CartesianChart](node_modules/basalt-ui/docs/cartesian-chart.md) marks: [Lines](node_modules/basalt-ui/docs/lines.md) ignores marks and so cannot dim, while [Bars](node_modules/basalt-ui/docs/bars.md) dims through its own `opacity`.
 
 ## Color follows the entity
@@ -44,6 +78,6 @@ Which form carries which shape of data, and what the marks may say. The question
 
 not guarded:
 
-- Use one axis per chart; a second value scale is a second chart.
+- Prefer one value axis per chart. A series with `axis: 'right'` reads a second scale (`y2`): use it only when the two must share a frame, otherwise draw a second pane or chart.
 - Never encode a category in the rank of its color, and never cycle a palette.
 - A marker restating the headline value adds nothing; mark the target or the limit.

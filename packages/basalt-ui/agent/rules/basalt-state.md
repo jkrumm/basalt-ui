@@ -7,7 +7,7 @@ paths:
 
 # Basalt State
 
-State a control reads or writes is a field handle; the URL wins over device storage over the fallback.
+State a control reads or writes is a field handle. A field has one lane, the URL or the device; it reads its lane and falls back to its declared fallback.
 
 ## Fields
 

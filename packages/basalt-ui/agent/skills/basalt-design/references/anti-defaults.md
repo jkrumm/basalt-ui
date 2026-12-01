@@ -36,8 +36,9 @@ Run it against the rendered page at 1800 and 390, light and dark, and one keyboa
 - **Fixture honesty**: the extreme reads true, a zero shows a cue, an empty state names the next step once ([concept](concept.md), [states](states.md)).
 - **Label collisions and light-mode contrast**: direct labels clear each other and the marks; every text and mark reads in both schemes.
 - **At 1800x1200**: a working screen answers its questions in the first screen without a scroll and runs full width; only running prose caps near 76 ch. 1280x800 keeps its layout and a phone scrolls vertically only ([concept](concept.md)).
-- **Anatomy**: every card has its figure, pill, footer and context line; times and ids mono; cards in one row end at one height ([cards](cards.md)).
-- **Table anatomy**: a `DataPanel` or a card with a title and a context line, never a flush `Section` ([table](table.md)).
+- **Anatomy**: every card has its figure and, where the data holds one, its base; every text slot adds a fact or stays empty; times and ids mono; cards in one row end at one height ([cards](cards.md)).
+- **Table anatomy**: a `DataPanel` or a card with a title, never a flush `Section` ([table](table.md)).
+- **The ladder**: no seam where a shipped part fits, no `Card` inside a `Card`, no look-alike drawn from boxes ([ladder](ladder.md) § Defects on the ladder).
 - **Words**: `basalt-ui shot detect --facts <page dir>` reports no repeat, and the read-aloud finds no fact in two slots ([copy](copy.md)).
 - **Numbers**: one `useFormat` at one precision, a true minus, one currency style ([copy](copy.md)).
 - **Calm interaction**: the dimmed rest stays readable, and the gap between two marks or rows never flashes the unfocused state.

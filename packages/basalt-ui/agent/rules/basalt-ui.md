@@ -32,12 +32,12 @@ Compose the shipped surface; each bullet names the lint id or type that holds it
 
 ## Waivers and gates
 
-- A waiver is `// oxlint-disable-next-line basalt/<id> -- <why>` on the line; a file-level waiver exists only for the deep-render paths the manifest declares. Every waiver and seam use (own cell, custom marks or series, own frame content, custom field, filter slot, shell entry, declared control kind, form control, a tree row's own icon, badge or trailing) is a line of `.basalt/record.txt` that review reads, with no ceiling: use one only where no shipped part fits, then run `basalt-ui lint --stats` and commit the file (`sync --check` fails while it is stale). [lint:waiver-needs-reason]
+- A waiver is `// oxlint-disable-next-line basalt/<id> -- <why>` on the line; a file-level waiver exists only for the deep-render paths the manifest declares. Every waiver and seam use (own cell, custom marks or series, own frame content, a hand-built card frame, custom field, filter slot, shell entry, declared control kind, form control, a tree row's own icon, badge or trailing) is a line of `.basalt/record.txt` that review reads, with no ceiling: use one only where no shipped part fits, then run `basalt-ui lint --stats` and commit the file (`sync --check` fails while it is stale). [lint:waiver-needs-reason]
 
 not guarded:
 
 - Icons draw at 16 px (`size-icon`) with the 1.5 px stroke of the shipped glyphs: `<LucideProvider size={16} strokeWidth={1.5} absoluteStrokeWidth>` once at each React root, which the `init` root templates mount; keep it when you edit the root.
-- Read `node_modules/basalt-ui/docs/<name>.md` before guessing an import or a prop; a missing export is a recipe in `docs/recipes/`, never a local copy.
+- Run `basalt-ui docs <Name>` before guessing an import or a prop (`basalt-ui parts --json` lists every part). Where no part fits, climb the ladder (`basalt-design`, `references/ladder.md`): a shipped part, a typed seam, a frame built from the card parts, then a report that names what you built in its place. A recipe in `docs/recipes/` often covers the step; never a local copy of a part.
 - Never `shadcn add` a primitive basalt ships; to change one, eject it with `basalt-ui eject <name> --reason`.
 - Run `bun run check` before reporting done; the editor hook is a floor, not the gate.
 - A field names its `autoComplete` token and a numeric one its `inputMode`; it validates on blur and on submit (`validators.onBlur`), never on every change.

@@ -1,6 +1,6 @@
 # Concept
 
-What to settle before the first component. Write it as `docs/design/<screen>.md`, one page per screen; the reviewer reads it as the contract the shots try to fail.
+What to settle before the first component. Write it as `docs/design/<screen>.md`, one page per screen, with the [six data lines](encoding.md#name-the-data-first); hand its path to the reviewer, which reads it as the contract the shots try to fail.
 
 ## The three lines
 
@@ -19,10 +19,24 @@ Before any form is picked, write the surface as a few lines: the parts it needs,
 - The parts read as one working surface: a shared edge and a shared gap.
 - Pick the page's layout. The shell is two planes: the rail on the frame, the page on one work surface in the card color. A list, a split page and a canvas are `Page fill`: the one main part meets the surface's edges. A dashboard, a form and a settings page stay padded and set their cards on the surface, where a card reads by its hairline ring alone. A card inside a card is the defect; the [Inset](node_modules/basalt-ui/docs/card.md) is the shipped second level and holds a frame's regions.
 
+## Which surface
+
+Pick where a detail, a decision or an edit opens by what happens to the page behind it. A page's own inspector, docked beside its content, is a [PageAside](node_modules/basalt-ui/docs/page-aside.md).
+
+| Surface   | The page behind                           | Use it for                                                           | Never for                                               |
+| --------- | ----------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------- |
+| `Peek`    | Stays live, nothing inert                 | A record opened from a link or a row, beside its list                | A yes or no; an edit that must block the page           |
+| `Dock`    | Pushed aside, stays through route changes | A record kept open while the reader works elsewhere                  | A quick look; a page's own inspector                    |
+| `Sheet`   | Blocked unless `modeless`                 | An edit or inspection beside the page                                | A yes or no                                             |
+| `Dialog`  | Blocked                                   | A decision or a short form; `AlertDialog` for a destructive confirm  | A long edit                                             |
+| `Popover` | Stays live                                | A panel off one trigger that decides nothing: a filter, a small form | A list of actions (`Menu`), a one-line hint (`Tooltip`) |
+
+A form in any of the first four panels asks before it drops an unsaved change ([useUnsavedGuard](node_modules/basalt-ui/docs/use-unsaved-guard.md)); its actions go in the panel's footer.
+
 ## Datasets
 
-- One row per dataset: source, shape, the form that answers it, the export, and the reason. The form comes from the question-to-form table in the AGENTS block.
-- A shape without a shipped form climbs a ladder: a shipped frame's typed regions, a seam recipe, then a frame built from the card kit ([Card](node_modules/basalt-ui/docs/card.md) with its band, inset and phase, then [CardTabs](node_modules/basalt-ui/docs/card-tabs.md), [CardStrip](node_modules/basalt-ui/docs/card-strip.md), [CardFigure](node_modules/basalt-ui/docs/card-figure.md), [CardFooter](node_modules/basalt-ui/docs/card-footer.md)). Only what none draws is reported to the user as a gap and left out of the page.
+- One row per dataset: source, shape, the form that answers it, the export, and the reason. The form comes from the [form table](encoding.md#the-form-table).
+- A shape without a shipped form climbs [the ladder](ladder.md): a shipped part, a typed seam, a frame built from the card parts, then a report that names what you built in its place.
 - Pick each part from [parts](parts.md), and open the doc of every export in the table before its props are written: [StatCard](node_modules/basalt-ui/docs/stat-card.md), [ChartCard](node_modules/basalt-ui/docs/chart-card.md), [DataTable](node_modules/basalt-ui/docs/data-table.md), [BarList](node_modules/basalt-ui/docs/bar-list.md), [Section](node_modules/basalt-ui/docs/section.md).
 
 ## Layout

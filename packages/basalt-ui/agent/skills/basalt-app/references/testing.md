@@ -1,6 +1,16 @@
 # Testing: the kit rules
 
-`basalt-ui/testing` is for test files and test preloads, never an app bundle. The kit is `installDomShims()`, `settled(options?)` and `SLOTS`; the full table is in `node_modules/basalt-ui/docs/testing.md`.
+`basalt-ui/testing` is for test files and test preloads, never an app bundle. Its exports are `installDomShims()`, `settled(options?)`, `SLOTS`, `expectCatalog(catalog)`, `quality` and `expectShellInvariants(page, options?)`; the full table is in `node_modules/basalt-ui/docs/testing.md`.
+
+## Two lanes
+
+| Lane  | Runs                                       | Asserts                                              | Its exports                                                                |
+| ----- | ------------------------------------------ | ---------------------------------------------------- | -------------------------------------------------------------------------- |
+| Parts | `bun test` with a DOM (happy-dom or jsdom) | structure, roles, state, commit counts               | `installDomShims`, `settled`, `SLOTS`, `expectCatalog`                     |
+| Pages | plain Playwright against the built app     | geometry, contrast, focus, overflow, the shell frame | `quality` (needs the `@axe-core/playwright` peer), `expectShellInvariants` |
+
+- Parts lane setup: a preload named in `bunfig.toml` (`[test] preload`) that registers the DOM (`GlobalRegistrator.register()` from `@happy-dom/global-registrator` for happy-dom), then calls `installDomShims()`, before any test imports a component.
+- Pages lane setup: `vite build`, `vite preview` as Playwright's `webServer`, and one spec over your route list: [quality](node_modules/basalt-ui/docs/quality.md) per route and scheme, [expectShellInvariants](node_modules/basalt-ui/docs/expect-shell-invariants.md) once per rail state.
 
 ## Setup
 

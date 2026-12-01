@@ -20,7 +20,7 @@ Pick the least live class that is true for the data; each rung costs more than t
 
 ## Channel, frames, roots
 
-- One channel per client, built once and started in a root effect: `createChannel({ url, headers, greeting, resume, schema })`, then `useEffect(() => live.start(), [])` on `bindInvalidation(client, channel, { roots, map })`. Nothing runs at import.
+- One channel per client, built once: `createChannel({ url, headers, greeting, resume, schema })`, bound with `bindInvalidation(client, channel, { roots, map })`. Hand the binding to the provider (`<BasaltProvider live={live}>`), which starts it once on the client and stops it on unmount; a tree without that prop calls `useEffect(() => live.start(), [])` in its root. Nothing runs at import.
 - `roots` lists every `queryKey[0]` a frame may touch; a `pushed` query outside it can never refresh and is a dev error.
 - `map(frame)` returns what that frame alters: `'all'`, `'none'`, a root, a list of roots or a key predicate. Prefer a lookup table over a switch:
 
@@ -106,7 +106,7 @@ export function useLive(): void {
 
 not guarded:
 
-- Every live page mounts an indicator or a refresh control; the fixtures assert it for the shipped examples, nothing checks your app.
+- Every live page mounts an indicator or a refresh control; nothing checks it.
 - Never put a long-lived token in a stream URL, and never start a channel at import, in a loader or in a component body.
 - Never log frame payloads; log the event name and id.
 - Never treat a `reset` as a change frame; it means frames may be missing.

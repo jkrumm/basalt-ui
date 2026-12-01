@@ -11,16 +11,17 @@ How a stat card and its neighbours read. The slots and props are in [StatCard](n
 - Delta: a tinted badge, signed, naming its period ("vs last week"), tinted by its polarity (`up-good`, `up-bad`) where the direction is good or bad for the reader. A change that is neither (noise, zero, an unfinished or empty period, a base the data lacks) is `polarity: 'neutral'` and untinted; zero has no glyph. [type:Delta]
 - Verdict: a status dot and its word ([Status](node_modules/basalt-ui/docs/status.md)) when the figure crossed a threshold.
 - Micro-visual: a sparkline or a meter that encodes the history, a target or the parts. A visual that restates the headline is decoration.
-- Footer: two facts, or a status line with one fact at its end; it may carry the legend. [type:FrameFooter]
+- Footer: up to two facts, or a status line with one fact at its end; it may carry the legend. [type:FrameFooter]
 
 ## Console anatomy
 
-- The card is the console card: a header with the title and its context line, the figure with its delta pill inside the inset one surface step down, label and value pairs in the footer. The parts that give it are the [ChartCard](node_modules/basalt-ui/docs/chart-card.md) `figure`, the [StatCard](node_modules/basalt-ui/docs/stat-card.md) and the inset of the [Card](node_modules/basalt-ui/docs/card.md).
-- Every card of a page carries the anatomy, the secondary ones included: a figure with its pill where the data holds a base, a context line that states a fact, and footer pairs. A card of bare charts or a flush chart without inset gets the anatomy or folds into the card that has it.
+- The card is the console card: a header with the title, the figure with its delta pill inside the inset one surface step down, and a footer. The parts that give it are the [ChartCard](node_modules/basalt-ui/docs/chart-card.md) `figure`, the [StatCard](node_modules/basalt-ui/docs/stat-card.md) and the inset of the [Card](node_modules/basalt-ui/docs/card.md).
+- Every card of a page, the secondary ones included, has a figure, and its base wherever the data holds one: both are required. A card of bare charts or a flush chart without inset gets them or folds into the card that has them.
+- Every text slot (the subtitle, the unit caption, `period`, `sub`, `info`, a footer fact) holds a fact said nowhere else on the card or the page. A slot with no new fact stays empty: never fill one to complete the shape ([copy](copy.md) § Say each thing once).
 - Strip cells declare `rows` on every cell, so every cell of the strip ends at one height.
 - A date, a time and an id are mono wherever the page prints one; the slots are listed in the `basalt-charts` rule. A sentence stays body face; the hero `value` cannot be mono, so a time that must read as one goes in `period`. The time zone is named once, in the context line.
 - A question with two clauses ("which restart, and how often") has a number at rest for each on the card: the figure carries one, a status or a footer fact the other. A clause answered only by a sentence is unanswered.
-- The title is a noun phrase in the header and the figure is the largest thing in the inset; a part that cannot draw the content is reported ([anti-defaults](anti-defaults.md)).
+- The title is a noun phrase in the header and the figure is the largest thing in the inset. Content no shipped card draws climbs [the ladder](ladder.md).
 
 ## One head, typed regions
 
@@ -30,8 +31,8 @@ How a stat card and its neighbours read. The slots and props are in [StatCard](n
 
 ## A list, a strip or a page of rows is still a card
 
-- A card that holds a list ([DataPanel](node_modules/basalt-ui/docs/data-panel.md)) or a strip states its figure with its pill in the inset and at most two footer pairs, or the page puts the figure in a [ChartCard](node_modules/basalt-ui/docs/chart-card.md) `figure` beside it. A figure in a subtitle reads as prose, and only the inset takes a pill.
-- A page whose body is rows leads with a card (the figure that answers, its context line, two footer pairs), then the rows; a strip of bare counts or one sentence over a flush table falls short.
+- A card that holds a list ([DataPanel](node_modules/basalt-ui/docs/data-panel.md)) or a strip states its figure with its pill in the inset, or the page puts the figure in a [ChartCard](node_modules/basalt-ui/docs/chart-card.md) `figure` beside it. A figure in a subtitle reads as prose, and only the inset takes a pill.
+- A page whose body is rows leads with a card (the figure that answers and its base), then the rows; a strip of bare counts or one sentence over a flush table falls short.
 
 ## Every figure has a baseline
 
@@ -60,13 +61,10 @@ How a stat card and its neighbours read. The slots and props are in [StatCard](n
 
 ## Neighbours
 
-- A top-N or a breakdown is a [BarList](node_modules/basalt-ui/docs/bar-list.md) in a [ChartCard](node_modules/basalt-ui/docs/chart-card.md).
-- Steps with a duration each (a deploy, a job run) are a [StepRail](node_modules/basalt-ui/docs/step-rail.md) in a [DataPanel](node_modules/basalt-ui/docs/data-panel.md).
-- Records that wait on other records, asked what blocks what, are a [ChainView](node_modules/basalt-ui/docs/chain-view.md) on the table's focus; a strict tree is [DataTable](node_modules/basalt-ui/docs/data-table.md) with `nested`.
-- A feed of things that happened is an [EventList](node_modules/basalt-ui/docs/event-list.md); a record's facts beside a list are a [PageAside](node_modules/basalt-ui/docs/page-aside.md). Every other part is in [parts](parts.md).
+- Which form a card holds comes from the [form table](encoding.md#the-form-table). A record's facts beside a list are a [PageAside](node_modules/basalt-ui/docs/page-aside.md). Every other part is in [parts](parts.md).
 
 not guarded:
 
 - Wrap no card around a [StatCard](node_modules/basalt-ui/docs/stat-card.md); it is already the card.
 - Restate no figure: one number appears once per page.
-- A tile with a hand-rolled box is a gap to report, not a part to rebuild; a frame from the card kit is not hand-rolled.
+- A tile that is a hand-rolled box of `div`s is the defect: climb [the ladder](ladder.md). A frame from the card parts is its third step, not a hand-rolled box.
