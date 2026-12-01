@@ -31,6 +31,10 @@ msgstr "Arborescence"
 msgid "Other"
 msgstr "Autre"
 
+#: src/demo/part-facts.ts
+msgid "On order"
+msgstr "En commande"
+
 #: src/routes/overview.tsx
 msgid "Top projects"
 msgstr "Principaux projets"
@@ -928,6 +932,10 @@ msgstr "S’inscrire"
 #: src/demo/deploys.ts
 msgid "Check out the commit"
 msgstr "Extraire le commit"
+
+#: src/demo/part-facts.ts
+msgid "On hold"
+msgstr "En attente"
 
 #: src/routes/settings.tsx
 msgid "Enter an email address."
@@ -2140,6 +2148,10 @@ msgstr "Listes de lignes"
 msgid "{held} h held"
 msgstr "{held} h figées"
 
+#: src/demo/part-facts.ts
+msgid "Reorder"
+msgstr "Réapprovisionner"
+
 #: src/routes/settings.tsx
 msgid "Exports"
 msgstr "Exports"
@@ -2283,6 +2295,10 @@ msgstr "{OPEN} ouverts, {CLOSED} clôturés au cours du dernier jour"
 #: src/demo/nav-model.tsx
 msgid "Mail"
 msgstr "Courrier"
+
+#: src/demo/part-facts.ts
+msgid "No action"
+msgstr "Aucune action"
 
 #. placeholder {0}: items.length
 #: src/demo/kit-marks.ts
