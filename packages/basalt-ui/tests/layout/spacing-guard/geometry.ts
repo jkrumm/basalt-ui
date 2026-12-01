@@ -454,8 +454,12 @@ export function geometryFindings({ tolerance }: GeometryOptions): GeometryFindin
     }
     if (gaps.length === 0) continue
     const declared = column ? px(s.rowGap) : px(s.columnGap)
-    // A chart legend's pitch is its hit-target arithmetic (legend.tsx), not a rung.
-    if (declared > 0 && !LADDER(declared) && !el.hasAttribute('data-basalt-chart-legend'))
+    // A chart legend's pitch is its hit-target arithmetic (legend.tsx), not a rung; the bars of a small mark
+    // (mini-bars.tsx) and the seams of a meter (meter.tsx) are mark geometry, not spacing.
+    const markPitch =
+      el.hasAttribute('data-basalt-chart-legend') ||
+      el.closest('[data-slot="spark-plot"], [data-slot="meter"]') !== null
+    if (declared > 0 && !LADDER(declared) && !markPitch)
       report('gap', el, 'gap ' + declared + ' px is off the ladder')
     if (
       Math.max(...gaps) - Math.min(...gaps) > tolerance &&
