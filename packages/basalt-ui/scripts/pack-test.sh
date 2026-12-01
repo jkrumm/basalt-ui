@@ -712,10 +712,13 @@ cd "$SCRATCH6"
 echo '{ "name": "scratch-blocks", "private": true, "type": "module" }' >package.json
 OXLINT_VERSION=$(node -p "require('$PWD_PKG/../../package.json').devDependencies.oxlint")
 TYPES_REACT=$(node -p "require('$PWD_PKG/package.json').devDependencies['@types/react']")
+# The catalogue the localise-app recipe names, at the version the playground compiles it with.
+LINGUI_VERSION=$(node -p "require('$PWD_PKG/../../apps/playground/package.json').devDependencies['@lingui/core']")
 # vite's declarations import Node's types, which skipLibCheck: false checks.
 scratch_install "$ABS_TGZ" "${ALL_PEERS[@]}" "vite@8.0.16" "typescript@$TS7_VERSION" \
   "typescript5@npm:typescript@$TS5_VERSION" "oxlint@$OXLINT_VERSION" \
-  "@types/react@$TYPES_REACT" "@types/react-dom@$TYPES_REACT" "@types/node@^24" lucide-react zod
+  "@types/react@$TYPES_REACT" "@types/react-dom@$TYPES_REACT" "@types/node@^24" lucide-react zod \
+  "@lingui/core@$LINGUI_VERSION"
 mkdir -p .basalt src
 echo '{ "profile": "app", "version": "", "roots": { "src": "app" } }' >.basalt/manifest.json
 cat >tsconfig.json <<'JSON'
@@ -734,6 +737,10 @@ for block in $BLOCKS; do
   [ -f ".basalt/base/src/blocks/$block/block.json" ] && { echo "FAILED: block.json was installed"; exit 1; }
   [ -d "src/blocks/$block" ] || { echo "FAILED: $block was not installed"; exit 1; }
 done
+# A recipe's code, as the tarball's docs/recipes/localise-app.md prints it, is app code: the tsc and
+# oxlint below run over it beside the blocks.
+awk '/^```/ { fence = !fence; next } fence' node_modules/basalt-ui/docs/recipes/localise-app.md >src/localise-app.ts
+[ -s src/localise-app.ts ] || { echo "FAILED: the localise-app recipe has no code fence in the tarball"; exit 1; }
 # The whole published surface under the strictest consumer flags. skipLibCheck: false is the point:
 # with it on, a declaration a compiler cannot resolve silently becomes `any`.
 node "$PWD_PKG/scripts/consumer-surface.mjs"
@@ -768,7 +775,7 @@ for pair in "typescript:$TS7_VERSION" "typescript5:$TS5_VERSION"; do
   echo "types: TypeScript $version compiles the blocks and the published surface"
 done
 ./node_modules/.bin/oxlint -c .oxlintrc.json --deny-warnings src
-echo "blocks: $(echo $BLOCKS | wc -w | tr -d ' ') added; tsc and oxlint (app preset, deny warnings) clean"
+echo "blocks: $(echo $BLOCKS | wc -w | tr -d ' ') added, and the localise-app recipe; tsc and oxlint (app preset, deny warnings) clean"
 
 # The docs and parts verbs read the INSTALLED package's docs/ (the scratch consumer above), not the source tree.
 echo "==> docs and parts: the two verbs from the packed tarball"
