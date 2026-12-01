@@ -5,7 +5,7 @@
  */
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { useControl } from 'basalt-ui'
+import { createFormat, useControl } from 'basalt-ui'
 import type { HeadActions } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
 import { shotState } from 'basalt-ui/data'
@@ -32,7 +32,8 @@ const store = defineControls({
   fields: { detail: field.string('') },
 })
 
-const euro = (v: number): string => `€${v.toFixed(2)}`
+const format = createFormat()
+const euro = (v: number): string => format.money(v, 'EUR', { digits: 2 })
 
 /** The chevron that opens a card's detail in the aside: the card's one action, so the card is never a link and a button at once. */
 const openDetail = (detail: Detail, open: (value: string) => void): HeadActions => [
@@ -170,7 +171,7 @@ function EnergyRoute(): ReactElement {
             delta: {
               value: `+${Math.round(((now ?? avg) / avg - 1) * 100)}%`,
               polarity: 'up-bad',
-              label: `vs ${avg.toFixed(2)} avg today`,
+              label: `vs ${format.number(avg, { digits: 2 })} avg today`,
             },
             period: priceFocus.readout(
               'now',
@@ -180,7 +181,9 @@ function EnergyRoute(): ReactElement {
             facts:
               cheapest === undefined
                 ? ['']
-                : [`Cheapest tonight ${cheapest.price.toFixed(2)} from ${clock(cheapest.hour)}`],
+                : [
+                    `Cheapest tonight ${format.number(cheapest.price, { digits: 2 })} from ${clock(cheapest.hour)}`,
+                  ],
           }}
           chart={(box) => (
             <CartesianChart
@@ -195,7 +198,7 @@ function EnergyRoute(): ReactElement {
                 format: (x) => clock(Number(x)),
                 ticks: [0, 6, 12, 18, 24],
               }}
-              y={{ domain: [0, 0.4], format: (v) => v.toFixed(2), gutter: 36 }}
+              y={{ domain: [0, 0.4], format: (v) => format.number(v, { digits: 2 }), gutter: 36 }}
               series={[
                 {
                   mark: 'line',
@@ -232,7 +235,7 @@ function EnergyRoute(): ReactElement {
                   value: avg,
                   color: QUIET,
                   dashed: true,
-                  label: `avg ${avg.toFixed(2)}`,
+                  label: `avg ${format.number(avg, { digits: 2 })}`,
                   labelAt: 'end-below',
                 },
                 { axis: 'x', value: AS_OF.hour, color: QUIET, label: 'now' },
@@ -305,7 +308,7 @@ function EnergyRoute(): ReactElement {
                   { label: 'Charge now', value: `${charger.now}%` },
                   {
                     label: 'Energy to add',
-                    value: `${(((charger.target - charger.now) / 100) * charger.capacity).toFixed(1)} kWh`,
+                    value: `${format.number(((charger.target - charger.now) / 100) * charger.capacity, { digits: 1 })} kWh`,
                   },
                   {
                     label: 'Window',
