@@ -99,7 +99,8 @@ export const rows: readonly RowDef[] = [
     // 146900 -> 148000 (Issue 3632): 147931 B measured, +~1.1 KB gz over master (146814) for the focus a host subscribes to itself
     // (`core/focus-handle`): the handle over the page's scope and its live region.
     // 148000 -> 149200 (Issue 3614): 149140 B measured, +~1.1 KB gz over master (147931): the sparkline's comparison line, threshold, breach dots, shared focus and the pool rule that keeps its last value.
-    ceiling: 149200,
+    // 149200 -> 149400 (Issue 3921): 149307 B measured, +107 B gz for d3-scale 4.0.3 (one bundled ESM file in place of 4.0.2's separate sources; its scaleTime.invert and diverging null fixes).
+    ceiling: 149400,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -150,6 +151,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 149200,
+      to: 149400,
+      consumer:
+        "d3-scale 4.0.3 (Issue 3921): the engine's scale closure in the chart kinds takes the bundled 4.0.3 release for its scaleTime.invert fix (off by 1 ms) and its diverging null-as-unknown fix, which apps/expression and apps/playground charts read; 4.0.2 measured 149147 B, 4.0.3 149307 B",
+      repo: 'basalt-ui',
+    },
     {
       from: 148000,
       to: 149200,

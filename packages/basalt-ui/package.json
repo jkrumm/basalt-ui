@@ -424,7 +424,7 @@
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@7.0.2",
     "ai": "7.0.166",
-    "d3-scale": "4.0.2",
+    "d3-scale": "4.0.3",
     "eslint": "10.14.0",
     "motion": "14.14.0",
     "oxfmt": "0.80.0",
