@@ -537,7 +537,7 @@ export function DataTableHead<T>({
   rowIndex?: number
 }): ReactElement {
   const model = modelOf(instance)
-  const actionsLabel = useActionsLabel()
+  const t = useMessages(table)
   const offset = model.lead.cols + 1
 
   return (
@@ -571,7 +571,9 @@ export function DataTableHead<T>({
               className={cn('group/head', className)}
             >
               {spec.kind === 'actions' ? (
-                <span className="sr-only">{spec.header === '' ? actionsLabel : spec.header}</span>
+                <span className="sr-only">
+                  {spec.header === '' ? t('table.actionsHeader') : spec.header}
+                </span>
               ) : (
                 <HeaderContent
                   instance={instance}

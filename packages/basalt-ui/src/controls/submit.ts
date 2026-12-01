@@ -7,8 +7,19 @@
 
 import type { SubmitErrors, ToSubmitErrors } from './contract'
 import { controls } from '../core/messages/controls'
+import { useMessages } from '../core/messages/use-messages'
 
-const FALLBACK = controls['controls.submitFailed']
+/**
+ * The form-level message of a throw that carries none: the English sentence, which doubles as the
+ * mark the field and the footer translate, since a save runs outside React.
+ */
+export const SUBMIT_FAILED = controls['controls.submitFailed']
+
+/** A form's error as the reader sees it: `toSubmitErrors`' own sentence comes in their language. */
+export function useShownError(error: string | undefined): string | undefined {
+  const t = useMessages(controls)
+  return error === SUBMIT_FAILED ? t('controls.submitFailed') : error
+}
 
 function text(value: unknown): string | undefined {
   if (typeof value === 'string') return value === '' ? undefined : value
@@ -38,8 +49,8 @@ function fieldsOf(value: unknown): Record<string, string> | undefined {
 
 /** Reads a thrown value: `{ fieldErrors, message }`, an Eden `{ status, value }` wrapper, an `Error`, a string. */
 function read(thrown: unknown, depth = 0): SubmitErrors {
-  if (typeof thrown === 'string') return { form: text(thrown) ?? FALLBACK }
-  if (typeof thrown !== 'object' || thrown === null) return { form: FALLBACK }
+  if (typeof thrown === 'string') return { form: text(thrown) ?? SUBMIT_FAILED }
+  if (typeof thrown !== 'object' || thrown === null) return { form: SUBMIT_FAILED }
   const record = thrown as { fieldErrors?: unknown; message?: unknown; value?: unknown }
   const fields = fieldsOf(record.fieldErrors)
   const form = text(record.message)
@@ -47,7 +58,7 @@ function read(thrown: unknown, depth = 0): SubmitErrors {
     return { ...(form !== undefined && { form }), ...(fields !== undefined && { fields }) }
   }
   if (depth < 2 && record.value !== undefined) return read(record.value, depth + 1)
-  return { form: FALLBACK }
+  return { form: SUBMIT_FAILED }
 }
 
 /**

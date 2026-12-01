@@ -93,13 +93,21 @@ export type FooterSpec = {
   draw: (value: number, env: CellEnv) => ReactNode
 }
 
+/** The built-in words a column prints when its caller names none, in the provider's language. */
+export type KindWords = {
+  /** A boolean cell's two values. */
+  yes: string
+  no: string
+}
+
 const relabelled = new WeakMap<object, Map<string, unknown>>()
 
 /**
- * A spec with its lazy header words read at `locale` (`relabel`); the spec itself when it has none.
- * The copy is kept per spec and locale, so a render at the same locale sees the same object.
+ * A spec with its lazy words read at `locale` and its default words taken from `words` (`relabel`);
+ * the spec itself when it has neither. The copy is kept per spec, locale and words, so a render in the
+ * same language sees the same object.
  */
-export function specAt<T>(spec: KindSpec<T>, locale: string): KindSpec<T> {
+export function specAt<T>(spec: KindSpec<T>, locale: string, words: KindWords): KindSpec<T> {
   const relabel = spec.relabel
   if (relabel === undefined) return spec
   let byLocale = relabelled.get(spec)
@@ -107,10 +115,11 @@ export function specAt<T>(spec: KindSpec<T>, locale: string): KindSpec<T> {
     byLocale = new Map()
     relabelled.set(spec, byLocale)
   }
-  const hit = byLocale.get(locale) as KindSpec<T> | undefined
+  const key = [locale, words.yes, words.no].join('\n')
+  const hit = byLocale.get(key) as KindSpec<T> | undefined
   if (hit !== undefined) return hit
-  const read: KindSpec<T> = { ...spec, ...relabel(locale) }
-  byLocale.set(locale, read)
+  const read: KindSpec<T> = { ...spec, ...relabel(locale, words) }
+  byLocale.set(key, read)
   return read
 }
 
@@ -137,13 +146,14 @@ export type KindSpec<T> = {
   /** What the column answers: one mark after the header label opens it as a hint. */
   info?: string
   /**
-   * The header words read at a locale, for a column whose header, sub, info or labels are a function
-   * of the locale: `useDataTable` applies it with the provider's locale, so the strings above are the
-   * default locale's until then.
+   * The words read in the provider's language, for a column whose header, sub, info or labels are a
+   * function of the locale, or which prints built-in words: `useDataTable` applies it with the
+   * provider's locale and messages, so the strings above are the default locale's until then.
    */
   relabel?: (
     locale: string,
-  ) => Partial<Pick<KindSpec<T>, 'header' | 'headerSub' | 'info' | 'labels'>>
+    words: KindWords,
+  ) => Partial<Pick<KindSpec<T>, 'header' | 'headerSub' | 'info' | 'labels' | 'search'>>
   /**
    * `number` with a trend arrow, an age or both after the figure: the header ends where the figures
    * end, over the figure and not over the slots after it.

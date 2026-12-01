@@ -475,7 +475,7 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
         <div className="hidden @regular:block">
           <Segmented
             size="sm"
-            aria-label={t('schedule.view')}
+            aria-label={t('common.view')}
             value={view}
             onValueChange={(v) => setView(v as ScheduleView)}
             options={viewOptions}
@@ -486,7 +486,7 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
           <Segmented
             size="sm"
             fill
-            aria-label={t('schedule.view')}
+            aria-label={t('common.view')}
             value={view === 'month' ? 'month' : 'day'}
             onValueChange={(v) => setView(v as ScheduleView)}
             options={viewOptions.filter((o) => o.value !== 'week')}

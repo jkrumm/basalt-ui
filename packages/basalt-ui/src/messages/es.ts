@@ -230,6 +230,7 @@ export const es: BasaltMessages = {
   'controls.statusDone': 'completado',
   'controls.statusCurrent': 'paso actual',
   'controls.statusUpcoming': 'sin empezar',
+  'controls.stepperProgress': 'Progreso',
   'controls.submitFailed': 'Falló la solicitud. Vuelve a intentarlo.',
 
   // home
@@ -316,8 +317,8 @@ export const es: BasaltMessages = {
   'table.panelShared': 'Compartida',
   'table.panelPrivate': 'Privada',
   'table.panelDefaultView': 'Vista por defecto',
-  'table.panelYes': 'Sí',
-  'table.panelNo': 'No',
+  'common.yes': 'Sí',
+  'common.no': 'No',
   'table.panelRowHeight': 'Altura de fila',
   'table.panelColumnWidth': 'Anchura de columna',
   'table.panelResetWidths': 'Restablecer anchos',
@@ -452,6 +453,8 @@ export const es: BasaltMessages = {
   'charts.loadingChart': 'Cargando gráfico',
   'charts.legend': 'Leyenda',
   'charts.amount': 'Cantidad',
+  'charts.extremeHigh': 'Máximo',
+  'charts.extremeLow': 'Mínimo',
   'charts.runningTotal': 'Total acumulado',
   'charts.windowStart': 'Inicio del intervalo',
   'charts.windowEnd': 'Fin del intervalo',
@@ -521,7 +524,7 @@ export const es: BasaltMessages = {
   // schedule
   'schedule.railContent': 'Junto a la agenda',
   'schedule.period': 'Periodo',
-  'schedule.view': 'Vista',
+  'common.view': 'Vista',
   'schedule.day': 'Día',
   'schedule.week': 'Semana',
   'schedule.month': 'Mes',

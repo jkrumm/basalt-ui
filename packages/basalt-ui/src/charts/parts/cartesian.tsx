@@ -506,6 +506,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
             keys: lineKeys,
             naming: effective,
             rules: (spec.refLines ?? []).flatMap((r) => (r.axis === 'right' ? [] : [r.value])),
+            extremeWords: { high: t('charts.extremeHigh'), low: t('charts.extremeLow') },
           }),
         )
       }
@@ -654,7 +655,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       }
       return out
     },
-    [stable, spec, effective, controller, indexOf, opacityOf, held, canvas],
+    [stable, spec, effective, controller, indexOf, opacityOf, held, canvas, t],
   )
 
   // The largest radius each dot series draws: the plot keeps that much room at its edge.

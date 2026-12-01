@@ -43,6 +43,9 @@ export type CommonMessages = Record<
   | 'common.default'
   | 'common.local'
   | 'common.useGlobal'
+  | 'common.view'
+  | 'common.yes'
+  | 'common.no'
   | 'common.clear'
   | 'common.any'
   | 'common.back'
@@ -124,6 +127,9 @@ export const common = {
   'common.default': 'Default',
   'common.local': 'Local',
   'common.useGlobal': 'Use global',
+  'common.view': 'View',
+  'common.yes': 'Yes',
+  'common.no': 'No',
   'common.clear': 'Clear',
   'common.any': 'Any',
   'common.back': 'Back',

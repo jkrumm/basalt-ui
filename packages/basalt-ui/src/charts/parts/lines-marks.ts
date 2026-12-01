@@ -63,7 +63,11 @@ export type LineMarksInput<D> = {
   naming: LinesNaming
   /** Values of the left-axis reference lines: a label must not sit on one. */
   rules: readonly number[]
+  /** The captions of a series' highest and lowest point, in the reader's language. */
+  extremeWords: ExtremeWords
 }
+
+type ExtremeWords = { readonly high: string; readonly low: string }
 
 export function lineMarks<D>(plot: PlotContext<D, ChartX>, input: LineMarksInput<D>): ChartMarks {
   const { all, keys, naming, rules } = input
@@ -94,7 +98,7 @@ export function lineMarks<D>(plot: PlotContext<D, ChartX>, input: LineMarksInput
     out.push(lineMark(plot, s, ramp))
     out.push(...loneDots(s, drawnRows(plot, s), yScale, plot.highlighted))
     out.push(...markersOf(s, plot.rows(s.key), yScale))
-    if (s.extremes === true) out.push(...extremeMarks(plot, s))
+    if (s.extremes === true) out.push(...extremeMarks(plot, s, input.extremeWords))
   }
   out.push(...focusDots(plot, plotted))
   const labelled = plotted.filter((s) => s.role !== 'reference')
@@ -122,7 +126,11 @@ const EXTREME_EDGE = 10
  * point on the plot's top or bottom edge keeps its caption inside.
  * A flat line, or one with fewer than two points in view, names neither.
  */
-export function extremeMarks<D>(plot: PlotContext<D, ChartX>, s: ChartSeries<D>): ChartMarks {
+export function extremeMarks<D>(
+  plot: PlotContext<D, ChartX>,
+  s: ChartSeries<D>,
+  words: ExtremeWords,
+): ChartMarks {
   const inView = plot.rows(s.key).filter((r) => {
     const f = plot.xFraction(r.x)
     return r.y !== null && Number.isFinite(r.y) && f !== null && f >= 0 && f <= 1
@@ -184,8 +192,8 @@ export function extremeMarks<D>(plot: PlotContext<D, ChartX>, s: ChartSeries<D>)
         ...(yScale !== undefined && { yScale }),
       }),
     ),
-    caption(high, 'High', `${s.key}-high`),
-    caption(low, 'Low', `${s.key}-low`),
+    caption(high, words.high, `${s.key}-high`),
+    caption(low, words.low, `${s.key}-low`),
   ]
 }
 

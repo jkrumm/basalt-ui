@@ -226,7 +226,7 @@ function Root<T>({
         {active !== undefined && (
           <Row
             label={t('table.panelDefaultView')}
-            value={active.default === true ? t('table.panelYes') : t('table.panelNo')}
+            value={active.default === true ? t('common.yes') : t('common.no')}
             opens={false}
             onClick={() => void c.setDefault(active.default === true ? undefined : active.id)}
           />
