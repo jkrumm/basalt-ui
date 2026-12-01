@@ -4,7 +4,6 @@
  */
 import type { ReactElement } from 'react'
 import { cn } from '../../../../core/cn'
-import type { Format } from '../../../../core/format'
 import type { IconComponent } from '../../../../core/ports'
 import { CountBadge } from '../../../../ui/badge'
 import { isLit } from '../../../core/badges'
