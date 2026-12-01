@@ -15,8 +15,7 @@ import { Page } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, TableToolbar, tableCodec, useDataTable } from 'basalt-ui/table'
 import type { Tone } from 'basalt-ui/table'
-import { DeltaBadge } from 'basalt-ui/ui/badge'
-import { Plus } from 'lucide-react'
+import { Package, Plus } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { AS_OF, RANGE_WEEKS, score } from '../../../demo/reach-product-kpis'
 import type { ScoredProduct, Verdict, WeekMark } from '../../../demo/reach-product-kpis'
@@ -70,23 +69,18 @@ const c = col<ScoredProduct>()
 const COLUMNS = [
   c.entity('name', {
     header: 'Product',
+    icon: () => Package,
+    stacked: true,
     sub: (row) => row.sku,
     subMono: true,
     filter: 'text',
     priority: 1,
   }),
-  c.cell('revenue', {
+  c.money('revenue', {
     header: 'Revenue',
-    value: (row) => row.revenue,
-    text: (v) => usd(v),
-    render: (v, row) => (
-      <span className="inline-flex items-center gap-2">
-        <span className="tabular-nums">{usd(v)}</span>
-        <DeltaBadge {...changeOf(v, row.revenueBefore)} />
-      </span>
-    ),
-    align: 'end',
-    width: 19,
+    currency: 'USD',
+    compact: true,
+    delta: (row) => changeOf(row.revenue, row.revenueBefore),
     priority: 2,
     card: 'value',
   }),

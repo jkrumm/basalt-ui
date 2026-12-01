@@ -122,7 +122,12 @@ const COLUMNS = [
     sentence: (r) => `${r.name}, budget left over the last 90 days`,
     priority: 3,
   }),
-  s.countdown('runsOut', { header: 'Runs out', warn: 7, priority: 2 }),
+  s.countdown('runsOut', {
+    header: 'Runs out',
+    warn: 7,
+    label: (_days, r) => (r.state === 'exhausted' ? 'Spent' : undefined),
+    priority: 2,
+  }),
   s.status('alert', {
     header: 'Alert',
     options: ['quiet', 'ticket', 'paging'],
