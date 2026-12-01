@@ -20,13 +20,13 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | button | Button | clean | no directive | 82.8 kB | 11.6 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a native button; its handler is the page's own. |
 | accordion | Accordion, AccordionItem, AccordionTrigger, AccordionContent | clean | client:visible | 90.4 kB | 19.2 kB | 38.4 kB | Static picture first, the island adds behaviour: the open section is static; JS toggles the others. client:visible, up to 19.2 kB further (client:idle above the fold). |
 | alert | Alert | clean | no directive | 77.5 kB | 6.3 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a message at rest; its role follows the tone. |
-| badge | Badge, CountBadge, DeltaBadge | clean | no directive | 77.9 kB | 6.7 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: chips carry their word and number at rest. |
+| badge | Badge, CountBadge, DeltaBadge | clean | no directive | 80.2 kB | 9.0 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: chips carry their word and number at rest. |
 | pressable | Pressable | clean | no directive | 82.8 kB | 11.6 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a native button; its handler is the page's own. |
 | card | Card, CardBand, CardPhase, IconTile, Inset | clean | no directive | 94.2 kB | 23.0 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static surface; its info glyph opens on a press without page JS. |
 | collapsible | Collapsible, CollapsibleTrigger, CollapsibleContent | clean | client:visible | 90.0 kB | 18.8 kB | 38.4 kB | Static picture first, the island adds behaviour: the trigger is static; JS opens the hidden region. client:visible, up to 18.8 kB further (client:idle above the fold). |
 | dialog | Dialog, DialogTrigger, DialogContent, DialogClose | clean | client:visible | 117.5 kB | 46.3 kB | 38.4 kB | Needs the island to work: a modal opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 46.3 kB further. |
 | alert-dialog | AlertDialog, AlertDialogTrigger, AlertDialogContent | clean | client:visible | 117.6 kB | 46.4 kB | 38.4 kB | Needs the island to work: a confirm opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 46.4 kB further. |
-| sheet | Sheet, SheetTrigger, SheetContent, SheetClose | clean | client:visible | 138.0 kB | 66.8 kB | 38.4 kB | Needs the island to work: a panel opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 61.9 kB further. |
+| sheet | Sheet, SheetTrigger, SheetContent, SheetClose | clean | client:visible | 138.0 kB | 66.8 kB | 38.4 kB | Needs the island to work: a panel opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 66.8 kB further. |
 | menu | Menu, MenuTrigger, MenuContent, MenuItem, MenuGroup, MenuSeparator, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuSub | clean | client:visible | 145.5 kB | 74.3 kB | 38.4 kB | Needs the island to work: the list opens from its trigger and runs items on click; closed in the static picture. client:idle above the fold, client:visible below, up to 74.3 kB further. |
 | popover | Popover, PopoverTrigger, PopoverContent | clean | client:visible | 130.5 kB | 59.3 kB | 38.4 kB | Needs the island to work: the panel opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 59.3 kB further. |
 | tooltip | Tooltip | clean | client:visible | 121.1 kB | 49.9 kB | 38.4 kB | Needs the island to work: the label shows only on hover or focus; the icon button keeps its own name. client:idle above the fold, client:visible below, up to 49.9 kB further. |
@@ -55,14 +55,14 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | lines | Lines | differs | client:visible | 200.2 kB | 129.0 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 129.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | bars | Bars | differs | client:visible | 200.1 kB | 128.9 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | cartesian-chart | CartesianChart | differs | client:visible | 200.1 kB | 128.8 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.8 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
-| chart-card | ChartCard | differs | client:visible | 222.5 kB | 151.3 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 151.3 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| chart-card | ChartCard | differs | client:visible | 223.8 kB | 152.6 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 152.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | heatmap | Heatmap | differs | client:visible | 195.4 kB | 124.2 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 124.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | interval-track | IntervalTrack | differs | client:visible | 196.5 kB | 125.3 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 125.3 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 40.8 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 191.2 kB | 120.0 kB | 40.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 120.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 363.6 kB | 292.4 kB | 38.4 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 292.4 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 364.8 kB | 293.6 kB | 38.4 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 293.6 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
-| table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 312.2 kB | 241.0 kB | 38.4 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 237.3 kB further (client:idle above the fold). |
+| table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 313.7 kB | 242.5 kB | 38.4 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 242.5 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 352.9 kB | 281.7 kB | 38.4 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 281.7 kB further (client:idle above the fold). |
 | markdown | Markdown | clean | client:visible | 215.4 kB | 144.2 kB | 38.4 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 144.2 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 171.6 kB | 100.3 kB | 38.4 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 100.3 kB further (client:idle above the fold). |
@@ -80,16 +80,16 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | inner-nav | InnerNav | fails | none works | 174.9 kB | 103.8 kB | 38.9 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | page-aside | PageAside | clean | client:visible | 191.2 kB | 120.0 kB | 38.9 kB | Static picture first, the island adds behaviour: the docked panel is the picture; its open, close and sheet states need JS. client:visible, up to 120.0 kB further (client:idle above the fold). |
 | split-page | SplitPage | fails | none works | 188.3 kB | 117.2 kB | 38.9 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
-| dock | Dock | clean | client:visible | 190.2 kB | 119.0 kB | 38.9 kB | Static picture first, the island adds behaviour: the open record panel is the picture; close and focus hand-off need JS. client:visible, up to 115.9 kB further (client:idle above the fold). |
+| dock | Dock | clean | client:visible | 190.2 kB | 119.0 kB | 38.9 kB | Static picture first, the island adds behaviour: the open record panel is the picture; close and focus hand-off need JS. client:visible, up to 119.0 kB further (client:idle above the fold). |
 | peek | Peek | clean | client:visible | 193.3 kB | 122.1 kB | 38.9 kB | Static picture first, the island adds behaviour: the open panel is the picture; Escape, close and the width drag need JS. client:visible, up to 122.1 kB further (client:idle above the fold). |
 | query-state | QueryState | clean | no directive | 89.9 kB | 18.7 kB | 38.9 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ready branch is drawn at rest; loading and error arms are not shown. |
 | refresh-button | RefreshButton | differs | client:visible | 87.1 kB | 15.9 kB | 38.9 kB | Static picture first, the island adds behaviour: the press runs the refresh and needs JS; the age text is absent until hydration. client:visible, up to 15.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 1440-dark). |
 | connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 38.9 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
-| overlay-host | OverlayHost | clean | client:visible | 138.8 kB | 67.5 kB | 38.9 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 66.2 kB further. |
+| overlay-host | OverlayHost | clean | client:visible | 138.8 kB | 67.5 kB | 38.9 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 67.5 kB further. |
 | toast-host | ToastHost | clean | client:visible | 108.9 kB | 37.7 kB | 38.9 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 37.7 kB further (client:idle above the fold). |
 | app-shell | AppShell | fails | none works | 258.4 kB | 187.3 kB | 38.9 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
-| command-palette | CommandPalette | clean | client:visible | 190.1 kB | 118.9 kB | 38.4 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 118.9 kB further. |
-| controls | FilterSet, ViewTabs | fails | none works | 266.7 kB | 195.5 kB | 38.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| command-palette | CommandPalette | clean | client:visible | 191.2 kB | 119.9 kB | 38.4 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 119.9 kB further. |
+| controls | FilterSet, ViewTabs | fails | none works | 267.9 kB | 196.8 kB | 38.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | control-home | ControlHome, ControlView | fails | none works | 229.4 kB | 158.3 kB | 38.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | basalt-provider | BasaltProvider | clean | no directive | 83.4 kB | 12.2 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the provider only sets locale and scheme; a Button inside it is the whole picture. |
 | input | Input | clean | no directive | 84.4 kB | 13.2 kB | 38.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field needs no script. |
@@ -117,13 +117,13 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
-| ui | 26 | 0 | 140.6 kB | 262.4 kB | 262.3 kB | 262.3 kB |
-| cards | 9 | 0 | 139.8 kB | 155.4 kB | 155.3 kB | 155.3 kB |
-| table | 4 | 0 | 363.9 kB | 381.3 kB | 381.2 kB | 381.2 kB |
+| ui | 26 | 0 | 141.8 kB | 262.4 kB | 262.3 kB | 262.3 kB |
+| cards | 9 | 0 | 139.8 kB | 156.8 kB | 156.7 kB | 156.7 kB |
+| table | 4 | 0 | 365.1 kB | 382.6 kB | 382.5 kB | 382.5 kB |
 | content | 9 | 0 | 274.7 kB | 281.4 kB | 281.3 kB | 281.3 kB |
 | page | 19 | 0 | 215.8 kB | 309.3 kB | 309.3 kB | 403.3 kB |
 | forms | 18 | 0 | 187.3 kB | 255.1 kB | 255.1 kB | 255.1 kB |
-| charts | 8 | 0 | 223.5 kB | 243.1 kB | 243.1 kB | 243.1 kB |
+| charts | 8 | 0 | 224.8 kB | 243.1 kB | 243.1 kB | 243.1 kB |
 
 ## Charts: is the static picture correct?
 
@@ -134,7 +134,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 | lines | correct at the declared width only | client:visible, up to 129.0 kB further |
 | bars | correct at the declared width only | client:visible, up to 128.9 kB further |
 | cartesian-chart | correct at the declared width only | client:visible, up to 128.8 kB further |
-| chart-card | correct at the declared width only | client:visible, up to 151.3 kB further |
+| chart-card | correct at the declared width only | client:visible, up to 152.6 kB further |
 | heatmap | correct at the declared width only | client:visible, up to 124.2 kB further |
 | interval-track | correct at the declared width only | client:visible, up to 125.3 kB further |
 | sparkline | correct | client:visible, up to 18.4 kB further |
@@ -145,7 +145,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - button: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - accordion: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - alert: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- badge: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
+- badge: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
 - pressable: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - card: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
 - collapsible: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
@@ -180,14 +180,14 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - lines: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - bars: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - cartesian-chart: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- chart-card: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
+- chart-card: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
 - heatmap: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - interval-track: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - sparkline: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - band-strip: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- data-table: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
+- data-table: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
 - static-table: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- table-toolbar: Issue 3745: the typed control binding, the date stepper and segmented forms in every control home, the numbered pager, and the dirty-form leave guard every Sheet and Dialog owns
+- table-toolbar: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
 - data-table-body: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - markdown: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - code-block: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
@@ -213,8 +213,8 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - overlay-host: Issue 3745: the typed control binding, the date stepper and segmented forms in every control home, the numbered pager, and the dirty-form leave guard every Sheet and Dialog owns
 - toast-host: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - app-shell: Issue 3745: every Sheet and Dialog owns a dirty-form leave guard with its AlertDialog confirm, and FormField hands its control a typed binding
-- command-palette: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- controls: Issue 3745: the typed control binding, the date stepper and segmented forms in every control home, the numbered pager, and the dirty-form leave guard every Sheet and Dialog owns
+- command-palette: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
+- controls: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
 - control-home: Issue 3745: the typed control binding, the date stepper and segmented forms in every control home, the numbered pager, and the dirty-form leave guard every Sheet and Dialog owns
 - basalt-provider: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - input: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
@@ -235,13 +235,13 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - field: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - form-layout: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
 - stepper: base.css, the former styles.css rules, is imported by tailwind.css now: an app on the one base sheet gets the hit area, the view-transition and reduced-motion rules, data-numeric and the scrollbars it lacked; preview-card left the registry
-- family ui: Issue 3745: the ui family carries the typed binding, the date stepper and the leave guard of every Sheet and Dialog; the cards family the tiles region and the paged DataPanel body
-- family cards: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
-- family table: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
+- family ui: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
+- family cards: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
+- family table: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
 - family content: the prose sheet's scheme-keyed Shiki rules (site page types) add 29 B of gzip CSS to every page
 - family page: Issue 3950: CountBadge prints through useFormat, 15 B on the page family page
 - family forms: Issue 3745: every Sheet and Dialog owns a dirty-form leave guard with its AlertDialog confirm, and FormField hands its control a typed binding
-- family charts: Issue 3755: one definition glyph (InfoHint) with hover, focus and tap on every card, chart and column head; the native popover and its intent handlers
+- family charts: Issue 3978: menus, tabs, the table and the chart card read a lazy label at the provider's locale
 
 ## Findings
 
