@@ -105,8 +105,10 @@ export const LAYERS = [
   ['toast', 60, 'Toasts, over every popup'],
 ] as const
 
-const SANS_FALLBACK =
-  "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+/** The Han faces ahead of the system faces, which would otherwise pick a Han variant of their own. */
+const HAN = 'var(--basalt-font-han)'
+
+const SANS_FALLBACK = `${HAN}, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`
 
 export const TOKENS: readonly TokenDef[] = [
   // ── Surfaces ──────────────────────────────────────────────────────────────────────────────────
@@ -440,8 +442,14 @@ export const TOKENS: readonly TokenDef[] = [
     name: 'font-mono',
     family: 'font',
     role: 'Machine strings, ids; ligatures off',
-    value: scalar("'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace"),
+    value: scalar(`'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, ${HAN}, monospace`),
     tw: ['--font-mono'],
+  },
+  {
+    name: 'font-han',
+    family: 'font',
+    role: 'The system Han faces, set per `:lang(zh)` (Simplified or Traditional); elsewhere a name no face has',
+    value: scalar("'Basalt Han'"),
   },
   {
     name: 'font-head-stretch',

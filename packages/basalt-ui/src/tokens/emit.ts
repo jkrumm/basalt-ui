@@ -78,6 +78,7 @@ function scalarBlocks(tokens: readonly ResolvedToken[]): string {
     Object.entries(DENSITY[key]).map(([name, value]): Decl => [`--basalt-${name}`, value])
   return (
     block(':root', [...scalars, basaltDecl('hit', tokenScalar(tokens, 'hit'))]) +
+    hanBlocks() +
     block(":root,\n[data-density='dense']", density('dense')) +
     block("[data-density='normal']", density('normal')) +
     block("[data-density='comfortable']", density('comfortable')) +
@@ -93,6 +94,32 @@ function scalarBlocks(tokens: readonly ResolvedToken[]): string {
     `}\n`
   )
 }
+
+/**
+ * Type for a Chinese page, picked by `<html lang>` (the provider writes it): no shipped face has Han
+ * glyphs, so the stacks name the system faces of the written form (Simplified, or Traditional for
+ * `zh-Hant`, `zh-TW`, `zh-HK` and `zh-MO`), and Han text takes no letter-spacing. The Traditional
+ * block comes second: `:lang(zh)` matches it too.
+ */
+const HAN_BLOCKS: readonly { at: string; faces: string }[] = [
+  {
+    at: ':root:lang(zh)',
+    faces:
+      "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Source Han Sans SC'",
+  },
+  {
+    at: ':root:lang(zh-Hant),\n:root:lang(zh-TW),\n:root:lang(zh-HK),\n:root:lang(zh-MO)',
+    faces:
+      "'PingFang TC', 'Hiragino Sans CNS', 'Microsoft JhengHei', 'Noto Sans CJK TC', 'Noto Sans TC', 'Source Han Sans TC'",
+  },
+]
+
+const hanBlocks = (): string =>
+  HAN_BLOCKS.map(({ at, faces }) => block(at, [['--basalt-font-han', faces]])).join('') +
+  block(':lang(zh)', [
+    ['--basalt-tracking-head', '0em'],
+    ['--basalt-tracking-label', '0em'],
+  ])
 
 /** Every motion token's reduced value: a duration or a stagger is `0ms`, a spring `0ms linear`. */
 function reducedMotionDecls(tokens: readonly ResolvedToken[]): Decl[] {

@@ -143,9 +143,10 @@ exports[`emitTokensCss snapshot: the whole default sheet 1`] = `
   --basalt-radius-ctrl: 8px;
   --basalt-radius-chip: 5px;
   --basalt-icon: 1rem;
-  --basalt-font-sans: 'Nunito Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --basalt-font-head: 'Head Digits', 'Hubot Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --basalt-font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --basalt-font-sans: 'Nunito Sans Variable', var(--basalt-font-han), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --basalt-font-head: 'Head Digits', 'Hubot Sans Variable', var(--basalt-font-han), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --basalt-font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, var(--basalt-font-han), monospace;
+  --basalt-font-han: 'Basalt Han';
   --basalt-font-head-stretch: 88%;
   --basalt-weight-body: 400;
   --basalt-weight-medium: 500;
@@ -188,6 +189,19 @@ exports[`emitTokensCss snapshot: the whole default sheet 1`] = `
   --basalt-z-toast: 60;
   --basalt-contract: 3;
   --basalt-hit: 1.5rem;
+}
+:root:lang(zh) {
+  --basalt-font-han: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Source Han Sans SC';
+}
+:root:lang(zh-Hant),
+:root:lang(zh-TW),
+:root:lang(zh-HK),
+:root:lang(zh-MO) {
+  --basalt-font-han: 'PingFang TC', 'Hiragino Sans CNS', 'Microsoft JhengHei', 'Noto Sans CJK TC', 'Noto Sans TC', 'Source Han Sans TC';
+}
+:lang(zh) {
+  --basalt-tracking-head: 0em;
+  --basalt-tracking-label: 0em;
 }
 :root,
 [data-density='dense'] {
@@ -275,6 +289,7 @@ export const BASALT = {
   fontSans: 'var(--basalt-font-sans)',
   fontHead: 'var(--basalt-font-head)',
   fontMono: 'var(--basalt-font-mono)',
+  fontHan: 'var(--basalt-font-han)',
   fontHeadStretch: 'var(--basalt-font-head-stretch)',
   weightBody: 'var(--basalt-weight-body)',
   weightMedium: 'var(--basalt-weight-medium)',
@@ -372,6 +387,7 @@ export type BasaltVar =
   | '--basalt-font-sans'
   | '--basalt-font-head'
   | '--basalt-font-mono'
+  | '--basalt-font-han'
   | '--basalt-font-head-stretch'
   | '--basalt-weight-body'
   | '--basalt-weight-medium'
