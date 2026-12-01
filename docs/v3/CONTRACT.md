@@ -33,7 +33,7 @@ A subpath is one `src/` top-level directory, one peer class and one Tailwind `@s
 another composite that is not on the line above fails `gen-contract.test.ts`, which scans the imports of every
 composite directory. **Declared L1 exception:** `src/core/list` (the option model behind `Select`, `Combobox` and the command palette) imports
 `@base-ui/react`, cva and `ui/avatar`, because an ejected `select` or `combobox` seed may import only `../core/<path>`,
-`../tokens` and `./<sibling>`. **Declared L1 exception:** `src/core/action-menu-items.tsx` (the menu rows of the one `Action` shape) imports `ui/menu`, so `@base-ui/react`, because the table's, the cards' and the page's menus share it and no composite imports another sideways. No other `src/core` module imports a peer but react. `charts` and `tokens` import no UI library; `src/charts/host.tsx` is the only importer of
+`../tokens` and `./<sibling>`. **Declared L1 exception:** `src/core/action-menu-items.tsx` (the menu rows of the one `Action` shape) imports `ui/menu`, so `@base-ui/react`, because the table's, the cards' and the page's menus share it and no composite imports another sideways. No other `src/core` module imports a package beyond react. `charts` and `tokens` import no UI library; `src/charts/host.tsx` is the only importer of
 `@tanstack/charts/react`. Ports (`src/core/ports.ts`) replace sideways imports between composites.
 
 ## 2. Subpaths and peers
