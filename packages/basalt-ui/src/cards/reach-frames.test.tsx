@@ -180,11 +180,14 @@ describe('StatCard', () => {
     expect(document.body.textContent).toContain('Could not load success rate.')
   })
 
-  test('a short text figure keeps the display size; a long one steps down', () => {
+  test('a number written as text keeps the display size; a word or a long figure steps down', () => {
     render(<StatCard title="Rate" value="98.2%" />)
     expect(q('[data-slot="stat-figure"] > span')?.className).not.toContain('@max-regular:text-lg')
     cleanup()
     render(<StatCard title="Rate" value="1,234,567.89" unit="EUR" />)
+    expect(q('[data-slot="stat-figure"] > span')?.className).toContain('@max-regular:text-lg')
+    cleanup()
+    render(<StatCard title="Flakiest" value="Gate flake" />)
     expect(q('[data-slot="stat-figure"] > span')?.className).toContain('@max-regular:text-lg')
   })
 

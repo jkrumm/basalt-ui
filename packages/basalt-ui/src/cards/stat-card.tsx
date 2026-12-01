@@ -22,6 +22,8 @@ const CHART_HEIGHT = 72
 const LABEL_ROW = 16
 /** A figure longer than this, unit included, steps down a size where the card is narrower than `regular`. */
 const LONG_FIGURE = 10
+/** A text figure that holds a word (a name, a state) steps down too; a number written as text (`98.2%`, `1.2k`) keeps the display size. */
+const WORD = /\p{L}{2}/u
 
 /** The label row: start, middle and end under the plot, in the box's 16 px. */
 function AxisLabels({
@@ -181,7 +183,8 @@ export function StatCard(props: StatCardProps): ReactElement {
                     <span
                       className={cn(
                         'truncate text-display font-semibold tabular-nums',
-                        (figure?.length ?? 0) + (unit?.length ?? 0) > LONG_FIGURE &&
+                        ((typeof value === 'string' && WORD.test(value)) ||
+                          (figure?.length ?? 0) + (unit?.length ?? 0) > LONG_FIGURE) &&
                           '@max-regular:text-lg',
                         figure === null && 'text-muted-foreground',
                       )}
