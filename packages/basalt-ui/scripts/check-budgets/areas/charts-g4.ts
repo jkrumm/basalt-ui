@@ -45,7 +45,9 @@ export const rows: readonly RowDef[] = [
     // fill the cell draws and the caption and label placement of `core/compile`, which the heat grid's closure carries.
     // 4500 -> 4600 (Issue 3760): 4560 B measured; the cell's default format is the provider's formatter, where it
     // was `String`.
-    ceiling: 4600,
+    // 4600 -> 4700 (Issue 4032): 4631 B measured, +~70 B gz over master for the axis fixes the heat grid's closure
+    // carries through `core/compile`.
+    ceiling: 4700,
     measure: () => marginal(HEATMAP),
   },
   {
