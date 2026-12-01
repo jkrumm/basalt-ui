@@ -152,8 +152,8 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
 | basalt's head scripts (scheme + parts), gzip | 2,048 B (unit test) |
 | inline JavaScript on any page, Astro's island loader included, gzip | 3,850 B |
 | the React runtime the first island brings, gzip | 72,000 B |
-| a further island's cost (the chart island on `/charts`), gzip | 149,900 B |
-| the two MDX islands together (`/guides/islands-in-mdx`), gzip | 372,000 B |
+| a further island's cost (the chart island on `/charts`), gzip | 152,700 B |
+| the two MDX islands together (`/guides/islands-in-mdx`), gzip | 373,900 B |
 | CSS per page, gzip | 45,900 B |
 | LCP, landing, article and docs page, 390 px, local | 1,000 ms |
 | CLS, the same three pages | 0.05 |
@@ -198,7 +198,7 @@ const components = { ...siteMdxComponents(labels), Chart, DataTable }
 | `Form`, `Field`, `SubmitButton` | a native form | none | none | none | 0 |
 | `DataTable` | a static table | none | none | none | 0 |
 | `DataTable interactive` | the same table | sortable, pageable `DataTable` | `client:visible` (`load="idle"` above the fold) | `data-table` | 293.6 kB |
-| `Chart` | the card loading, as tall as the finished one | `ChartCard` over `Lines` or `Bars` | `client:only="react"` (`load="visible"` or `"idle"` once its server picture is right) | `chart-card` | 152.6 kB |
+| `Chart` | the card loading, as tall as the finished one | `ChartCard` over `Lines` or `Bars` | `client:only="react"` (`load="visible"` or `"idle"` once its server picture is right) | `chart-card` | 156.8 kB |
 
 <!-- mdx-island-cost:end -->
 
