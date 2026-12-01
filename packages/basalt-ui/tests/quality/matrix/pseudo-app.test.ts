@@ -38,6 +38,12 @@ describe('pseudoSource', () => {
     expect(out).toMatch(/`\$\{n\} \[ôþéñ ŕûñš[ ~]*\]`/)
   })
 
+  test('grows what a lazy label returns, through the playground t()', () => {
+    const out = run("export const nav = [{ label: t('Tour') }, { label: () => 'Runs' }]\n")
+    expect(out).toContain('t("[Ţôûŕ~~]")')
+    expect(out).toContain('() => "[Ŕûñš~~]"')
+  })
+
   test('leaves a module with no text as it is', () => {
     const code = "export const keys = ['a', 'b']\n"
     expect(run(code)).toBe(code)

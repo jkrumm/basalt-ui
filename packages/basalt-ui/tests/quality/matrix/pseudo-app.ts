@@ -64,6 +64,17 @@ export function pseudoSource(code: string, path: string): string {
           replace(part, raw.slice(0, open) + pseudoText(inner) + raw.slice(raw.length - close))
         }
       }
+    } else if (ts.isArrowFunction(node) && !ts.isBlock(node.body)) {
+      // A lazy label's returned text.
+      strings(node.body)
+    } else if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === 't' &&
+      node.arguments.length === 1
+    ) {
+      // The playground's lazy label (`demo/i18n`): its argument is the English source text.
+      strings(node.arguments[0] as ts.Expression)
     } else if (
       ts.isParenthesizedExpression(node) ||
       ts.isAsExpression(node) ||
