@@ -47,7 +47,7 @@ Every other part is one line in `.claude/skills/basalt-v3-expression-design/refe
 
 **Run the local bin** (`./node_modules/.bin/basalt-ui` or a package script), never `bunx`, `init` included: install `basalt-ui` first, then run `init` once from the local bin. In a workspace: the app package's `node_modules/.bin/basalt-ui`. Run `bun run check` before reporting done.
 
-**The edit hook.** Claude Code runs no edit hook here: run `basalt-ui lint --changed` before reporting done. `bun run check` runs lint either way.
+**The edit hook.** Claude Code runs no edit hook here: run `basalt-ui lint --changed` before reporting done. `bun run check` is the gate.
 
 **Never `shadcn add` a primitive basalt ships.** Eject it (`basalt-ui eject <name> --reason`) to change it.
 
