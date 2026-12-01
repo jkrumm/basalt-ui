@@ -108,4 +108,21 @@ describe('countFacts', () => {
     const facts = countFacts([{ path: 'x.tsx', text }])
     expect(facts.find((fact) => fact.text === 'budget left')?.count).toBe(2)
   })
+
+  test('a cut value ends with itself: siblings and later statements still count', () => {
+    const text = [
+      "const info = 'Budget left in the plot'",
+      'export const A = () => (',
+      '  <>',
+      '    <Button ariaLabel="Close panel" />',
+      "    <Chart announce={(d) => `${d.name}'s budget`} />",
+      '    <p>Budget left today</p>',
+      '    <p>Budget left tomorrow</p>',
+      '  </>',
+      ')',
+      '',
+    ].join('\n')
+    const facts = countFacts([{ path: 'x.tsx', text }])
+    expect(facts.find((fact) => fact.text === 'budget left')?.count).toBe(2)
+  })
 })

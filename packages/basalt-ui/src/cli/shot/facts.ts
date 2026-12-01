@@ -44,13 +44,30 @@ const CONCAT = /(["\x27])\s*\+\s*[A-Za-z_][\w.]*(\([^)]*\))?/g
 const ATTRIBUTE =
   /(className|key|id|type|role|variant|size|tone|href|style|field|accessorKey|data-[a-z-]+|aria-[a-z]+)=("[^"]*"|\{[^}]*\})/g
 /**
- * The strings read aloud or shown only in an empty state: a prop or property of one of these names,
- * and the whole value it holds (a string, a template, an arrow function over several lines).
+ * The strings read aloud or shown only in an empty state: a JSX prop (`name="…"`, `name={…}`) or an object
+ * property (`name: …`) of one of these names, with the whole value it holds.
  */
-const NOT_AT_REST = /\b(?:sentence|ariaLabel|announce|info|cause)\s*[:=]\s*/g
+const NOT_AT_REST = /\b(?:sentence|ariaLabel|announce|info|cause)\s*(?:=\s*(?=["{])|:\s*)/g
 
-/** The end of the expression that starts at `from`: the first `,` or closer at depth 0, outside strings. */
-function expressionEnd(text: string, from: number): number {
+/** The end of a quoted or braced JSX prop value that starts at `from`. */
+function propEnd(text: string, from: number): number {
+  let depth = 0
+  for (let i = from; i < text.length; i++) {
+    const ch = text[i] ?? ''
+    if (ch === '"' && depth === 0) return text.indexOf('"', i + 1) + 1 || text.length
+    if (ch === '"' || ch === "'" || ch === '\x60') {
+      for (i++; i < text.length && text[i] !== ch; i++) if (text[i] === '\\') i++
+    } else if (ch === '{') {
+      depth++
+    } else if (ch === '}' && --depth === 0) {
+      return i + 1
+    }
+  }
+  return text.length
+}
+
+/** The end of an object property value that starts at `from`: the first `,` or closer at depth 0, outside strings. */
+function valueEnd(text: string, from: number): number {
   let depth = 0
   for (let i = from; i < text.length; i++) {
     const ch = text[i] ?? ''
@@ -74,7 +91,8 @@ function withoutNotAtRest(text: string): string {
   let at = 0
   for (const match of text.matchAll(NOT_AT_REST)) {
     if (match.index < at) continue
-    const end = expressionEnd(text, match.index + match[0].length)
+    const start = match.index + match[0].length
+    const end = match[0].includes('=') ? propEnd(text, start) : valueEnd(text, start)
     out += text.slice(at, match.index) + text.slice(match.index, end).replace(/[^\n]/g, '')
     at = end
   }

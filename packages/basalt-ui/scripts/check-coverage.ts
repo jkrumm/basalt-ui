@@ -131,7 +131,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/references/phone.md': 2_934,
   'agent/skills/basalt-design/references/state.md': 2_856, // + the decision list of the four homes and the synced status, sign-out and migrate lines (Issue 3489)
   'agent/skills/basalt-design/references/states.md': 5_145, // + the forced empty of an object result (Issue 4057)
-  'agent/skills/basalt-design/references/table.md': 19_007, // + the cell seam on the ladder (reach-guidance); + small marks (Issue 3614); + tree, grouped table or rail (Issue 3826); + columns that follow a control (Issue 4057)
+  'agent/skills/basalt-design/references/table.md': 19_008, // + the cell seam on the ladder (reach-guidance); + small marks (Issue 3614); + tree, grouped table or rail (Issue 3826); + columns that follow a control (Issue 4057)
   'agent/skills/basalt-design/references/gaps.md': 7_524, // the known gaps and their fallbacks (reach-guidance); + the head popover and tile counts (Issue 4030)
   'agent/skills/basalt-design/references/ladder.md': 7_394, // the ladder, each step with its guard (reach-guidance)
 }
