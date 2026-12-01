@@ -24,10 +24,6 @@ msgid "To"
 msgstr "An"
 
 #: src/demo/ref-words.ts
-msgid "On order"
-msgstr "Bestellt"
-
-#: src/demo/ref-words.ts
 msgid "Stock report"
 msgstr "Bestandsbericht"
 
@@ -511,10 +507,6 @@ msgstr "Aktiv"
 #: src/routes/ref/flow.tsx
 msgid "Rename steps"
 msgstr "Schritte umbenennen"
-
-#: src/demo/ref-words.ts
-msgid "On hold"
-msgstr "Gesperrt"
 
 #: src/demo/ref-words.ts
 msgid "The due day starts at the quoted lead time."
@@ -1106,10 +1098,6 @@ msgid "Schedule entry"
 msgstr "Termineintrag"
 
 #: src/demo/ref-words.ts
-msgid "Reorder"
-msgstr "Nachbestellen"
-
-#: src/demo/ref-words.ts
 msgid "Remove star"
 msgstr "Markierung entfernen"
 
@@ -1185,10 +1173,6 @@ msgstr "E-Mail"
 #: src/demo/ref-words.ts
 msgid "No reference"
 msgstr "Keine Referenz"
-
-#: src/demo/ref-words.ts
-msgid "No action"
-msgstr "Keine Aktion"
 
 #: src/demo/ref-words.ts
 msgid "Quoted currency"

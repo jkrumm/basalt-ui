@@ -1,5 +1,6 @@
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
+import { PLAN_WORDS } from './part-facts'
 import type { AssistantWords } from '../../../../packages/basalt-ui/blocks/assistant/words'
 import type { ListPageWords } from '../../../../packages/basalt-ui/blocks/list-page/words'
 import type { MailboxWords } from '../../../../packages/basalt-ui/blocks/mailbox/words'
@@ -51,10 +52,10 @@ export function usePartsWords(): ListPageWords {
       hazmat: t`Hazmat`,
     },
     plan: {
-      'No action': t`No action`,
-      Reorder: t`Reorder`,
-      'On order': t`On order`,
-      'On hold': t`On hold`,
+      'No action': t(PLAN_WORDS['No action']),
+      Reorder: t(PLAN_WORDS.Reorder),
+      'On order': t(PLAN_WORDS['On order']),
+      'On hold': t(PLAN_WORDS['On hold']),
     },
     replenishmentOf: (name) => t`Replenishment of ${name}`,
     emptyCause: t`No part matches this view. Clear its filters or open All rows.`,
