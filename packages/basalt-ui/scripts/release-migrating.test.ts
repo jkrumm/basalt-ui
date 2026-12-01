@@ -618,6 +618,19 @@ describe('MIGRATING.md', () => {
     }
   })
 
+  test('--check-header refuses a second digest line, and none', () => {
+    const dir = scratch()
+    const target = join(dir, 'packages/basalt-ui/MIGRATING.md')
+    const one = renderMigrating(areas, 'a'.repeat(64))
+    const line = `${one.split('\n').find((l) => DIGEST_RE.test(l))}\n`
+    writeFileSync(target, one)
+    expect(run(dir, '--check-header').code).toBe(0)
+    for (const text of [one.replace(line, () => line + line), one.replace(line, '')]) {
+      writeFileSync(target, text)
+      expect(run(dir, '--check-header').code).toBe(1)
+    }
+  })
+
   test('is grouped by version, then area, and is deterministic', () => {
     expect(committed).toMatch(/\n## (?:Unreleased|3\.\d+\.\d+)\n\n### /)
     expect(renderMigrating(areas, 'd')).toBe(renderMigrating(areas, 'd'))
