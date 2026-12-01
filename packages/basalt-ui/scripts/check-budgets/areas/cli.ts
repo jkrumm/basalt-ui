@@ -87,8 +87,8 @@ export const rows: readonly RowDef[] = [
     // 16058 -> 16064 (reach-reference-pages, Issue 3999): `shot detect --facts` reaches the dispatcher and takes one route file, since a file-routed page is one file among its siblings (cli/help.ts +1, cli/shot/detect.ts +5). Consumer: a page built in a file-routed app, which the skills tell to run the fact count.
     // 16064 -> 16416 (Issue 3946): 16416 measured; doctor check 14 (cli/doctor/translations.ts, which reads the provider tag through the tokenizer), the manifest's locales and catalogs keys (cli/manifest.ts), init --locales, and the preset and edit hook reading them.
     // 16416 -> 16475 (Issue 4057): `shot detect --facts` skips the read-aloud and empty-state strings of a page (cli/shot/facts.ts +59), so a rich page's count lists only what a viewer reads at rest.
-    // 16481 -> 16606 (Issue 4084): the preset's rule settings written into the app's own oxlint configs, since oxlint drops them through `extends` (cli/lint-settings.ts), from init and sync, read by doctor check 4.
-    ceiling: 16606,
+    // 16481 -> 16615 (Issue 4084): the preset's rule settings written into the app's own oxlint configs, since oxlint drops them through `extends` (cli/lint-settings.ts), from init and sync, read by doctor check 4.
+    ceiling: 16615,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -391,7 +391,7 @@ export const raises: Raises = {
     },
     {
       from: 16481,
-      to: 16606,
+      to: 16615,
       consumer:
         'an app that extends the preset runs its rules with `shadcn.themeImports` and the jsx-a11y component map, which oxlint drops through `extends` (Issue 4084)',
       repo: 'basalt-server',
