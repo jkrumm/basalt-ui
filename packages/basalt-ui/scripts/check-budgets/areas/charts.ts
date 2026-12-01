@@ -102,7 +102,9 @@ export const rows: readonly RowDef[] = [
     // 149200 -> 149400 (Issue 3921): 149307 B measured, +160 B gz over master (149147) for d3-scale 4.0.3. The engine pins 4.0.2
     // exactly, so the build now holds both copies: basalt's `scaleLog` from 4.0.3, the engine's `scaleBand` from 4.0.2.
     // 149400 -> 149600 (Issue 3946): 149424 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
-    ceiling: 149600,
+    // 149600 -> 150200 (Issue 4032): +~580 B gz over master for the inside y labels' strike test and their caption
+    // claims, the right axis' hover label (`core/right-pin`) and the pinned refLine spot.
+    ceiling: 150200,
     measure: () => measureSource(THREE_KIND),
   },
 ]
