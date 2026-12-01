@@ -22,6 +22,8 @@ const DOT_AIR = 2
 const LINE_AIR = 3
 /** How far a caption steps off its rule at a time when every spot beside the rule meets a data line, px. */
 const SHIFT_STEP = 3
+/** How far a pinned caption steps off its rule before another spot is taken, in its own heights. */
+const PINNED_SHIFT_LINES = 3
 
 /**
  * A box another label has claimed in the same plot: a share of the plot width and a span of values
@@ -122,7 +124,8 @@ type RefLabelOpts = {
 /**
  * The spot a caption takes and the box it claims, or `null` when every spot inside the plot meets
  * another caption: a caption never overprints a caption, so it drops (a line that must stay named
- * takes `RefLine.legend`). The order is the pinned spot, then the four in the end's order; a spot
+ * takes `RefLine.legend`). A pinned spot's side of the rule (above or below) is kept while a spot on
+ * it is clear: either end, slid along the rule or a few lines off it. Otherwise the order is the four in the end's order; a spot
  * clear of every data line and caption wins, else the first clear of the captions, else the first
  * inside the plot. A bar body or a dot is never covered, whatever else gives way: a caption whose
  * four spots all meet one drops. Never `null` when nothing is claimed and no mark is in the way.
@@ -193,11 +196,32 @@ export function placeRefLabel(
     capsClear(p, shift, slide) &&
     marksClear(p, shift, slide) &&
     linesClear(p, shift, slide)
+  const room = Math.max(1 - 2 * widthFx - EDGE_INSET / plotWidth, 0)
+  const at = (position: RefLabelPosition, shift = 0, slide = 0) => ({
+    position,
+    box: boxOf(position, shift, slide),
+    shift,
+    slide,
+  })
+  // A spot the page pinned keeps its side of the rule, above or below, while one of that side's spots
+  // is clear: at the pinned end, the other end, slid along the rule, or a few lines off it (a leader).
+  if (pinned !== undefined) {
+    const side = order.filter((p) => p.endsWith('below') === pinned.endsWith('below'))
+    const end = side.find((p) => clear(p))
+    if (end !== undefined) return at(end)
+    for (let slide = widthFx / 2; slide <= room; slide += widthFx / 2) {
+      const along = side.find((p) => clear(p, 0, slide))
+      if (along !== undefined) return at(along, 0, slide)
+    }
+    for (let shift = SHIFT_STEP; shift <= heightPx * PINNED_SHIFT_LINES; shift += SHIFT_STEP) {
+      const off = side.find((p) => clear(p, shift))
+      if (off !== undefined) return at(off, shift)
+    }
+  }
   const beside = order.find((p) => clear(p))
-  if (beside !== undefined) return { position: beside, box: boxOf(beside), shift: 0, slide: 0 }
+  if (beside !== undefined) return at(beside)
   // Every spot at the edge meets a line (a dense one fills the plot's ends): slide along the rule to a
   // stretch of it the line leaves free, the nearest to the edge, so the caption stays beside its rule.
-  const room = Math.max(1 - 2 * widthFx - EDGE_INSET / plotWidth, 0)
   for (let slide = widthFx / 2; slide <= room; slide += widthFx / 2) {
     const along = order.find((p) => clear(p, 0, slide))
     if (along !== undefined)

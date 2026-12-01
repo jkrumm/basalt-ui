@@ -326,7 +326,9 @@ function endValueLabels<T, X extends ChartX>(
     obstacles: [...given.obstacles, ...rows],
     clear: [...given.clear, ...rows],
   }
-  const found = candidates(input)
+  // A series that writes '' for a datum labels no bar there: an empty label would still be placed,
+  // raised off a rule it meets and tied back to its bar by a stray hairline.
+  const found = candidates(input).filter((c) => c.text !== '')
   if (found.length === 0 || input.frame.width <= 0 || input.frame.height <= 0)
     return { marks: [], boxes: [], written: new Set(), backed: false }
   // Highlighted first, then the larger value, then the earlier x.

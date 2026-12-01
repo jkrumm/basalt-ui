@@ -236,8 +236,11 @@ function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
  *   series={[{ mark: 'line', key: 'requests', label: 'Requests', color: SERIES.requests, y: (d) => d.requests }]}
  * />
  */
-export function CartesianChart<D>(props: CartesianChartProps<D>): ReactElement {
-  return <CartesianPlot {...props} />
+export function CartesianChart<D, X extends number | Date | string = number | Date | string>(
+  props: CartesianChartProps<D, X>,
+): ReactElement {
+  // `X` types the x formatters only: they are called with the values `x.value` returns.
+  return <CartesianPlot {...(props as unknown as CartesianChartProps<D>)} />
 }
 
 /**

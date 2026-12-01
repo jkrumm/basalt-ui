@@ -94,6 +94,9 @@ export function toEngineSeries<D>(s: Series<D>): ChartSeries<D> {
       compare: { label: s.compare.label, getValue: s.compare.y },
     }),
     ...(s.status !== undefined && { status: s.status }),
+    ...(s.mark === 'custom' &&
+      s.swatch === 'line' &&
+      s.dash === true && { dash: 'dashed' as const }),
   }
   if (s.failed === true) return { ...base, note: s.note ?? 'unavailable' }
   if (s.mark === 'band')
