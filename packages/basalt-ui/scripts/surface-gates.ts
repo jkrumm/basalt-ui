@@ -105,8 +105,8 @@ export function consumerViolations(
 // ── Peer classes ────────────────────────────────────────────────────────────────────────────────
 
 /**
- * ARCHITECTURE § 4.3 "Peers": no peer is required. `tokens` installs no React and no Tailwind, so
- * even `react` is optional; the set stays a list so `tests/required-peers.test.ts` and the gate
+ * ARCHITECTURE § 4.3 "Peers": no peer is required. `tokens` installs no Tailwind and no framework, so
+ * even `react` is declared optional (the engines' own required peers bring it); the set stays a list so `tests/required-peers.test.ts` and the gate
  * below name it and cannot be re-grown by accident.
  */
 export const REQUIRED_PEERS: readonly string[] = []
