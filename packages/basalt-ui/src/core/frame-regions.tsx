@@ -15,6 +15,7 @@ import { cn } from './cn'
 import { useFormat } from './format'
 import { useLocale } from './use-locale'
 import { formatValue } from './frame-figure'
+import { PhaseBoundary } from './phase-boundary'
 import { Facts } from './frame-head'
 import { cards } from './messages/cards'
 import { useMessages } from './messages/use-messages'
@@ -28,6 +29,7 @@ import type {
   FrameTabs,
   FrameTiles,
   LegendEntry,
+  StripStat,
 } from './phase'
 import type { Tone } from './ports'
 
@@ -211,7 +213,8 @@ export function FrameFooterRow({
           <dd className="m-0 flex min-w-0">
             {phase === 'loading' ? (
               <span aria-hidden="true" className={cn(BAR, 'block h-3 w-40')} />
-            ) : phase === 'error' || phase === 'empty' ? null : (
+            ) : (
+              // The line is the page's words, gated by the page: an empty or failed frame keeps it (a key to the legend, a count of zero).
               <Facts facts={line.line} />
             )}
           </dd>
@@ -237,10 +240,21 @@ export function FrameFooterRow({
 
 // ── Strip ───────────────────────────────────────────────────────────────────────────────────────
 
+/** The chart box of a strip stat, px. */
+const STRIP_CHART = 24
+
+/** Calls a strip stat's chart slot as a component, so a throw lands in the boundary and not in the frame. */
+function StripChart({ chart }: { chart: NonNullable<StripStat['chart']> }): ReactNode {
+  return chart({ height: STRIP_CHART, phase: 'ready' })
+}
+
 /**
  * A frame's stat strip: one cell per stat, hairline-divided, edge to edge inside the inset. From the
  * regular class up the stats share one row; narrower they take two columns. Each cell holds a label,
- * the figure with its unit and delta, and a sub line when any stat has one.
+ * the figure with its unit and delta, a sub line when any stat has one and a 24 px chart box when any
+ * stat has a `chart`. The figure is never cut: from `regular` up the delta pill gives way first, and
+ * narrower a delta takes the line under the figure, held in every phase once any stat declares one, so
+ * a loading strip is as tall as a ready one. The chart is called only while the frame shows its data.
  */
 export function FrameStripRow({
   stats,
@@ -250,6 +264,8 @@ export function FrameStripRow({
   phase?: RegionPhase
 }): ReactElement {
   const subs = stats.some((stat) => stat.sub !== undefined)
+  const deltas = stats.some((stat) => stat.delta !== undefined)
+  const charts = stats.some((stat) => stat.chart !== undefined)
   const ready = phase === 'other'
   return (
     <dl
@@ -267,10 +283,15 @@ export function FrameStripRow({
           )}
         >
           <dt className="h-4 truncate text-xs text-muted-foreground">{stat.label}</dt>
-          <dd className="m-0 flex h-7 min-w-0 items-center gap-2">
+          <dd
+            className={cn(
+              'm-0 flex min-w-0 flex-wrap items-center gap-x-2',
+              deltas ? 'h-7 @max-regular:h-12 @max-regular:content-start' : 'h-7',
+            )}
+          >
             <span
               className={cn(
-                'min-w-0 truncate text-lg font-semibold tabular-nums',
+                'max-w-full shrink-0 truncate text-lg leading-7 font-semibold tabular-nums',
                 (!ready || stat.value === null) && 'text-muted-foreground',
               )}
             >
@@ -283,13 +304,20 @@ export function FrameStripRow({
                 <span className="ml-1 text-xs font-normal text-muted-foreground">{stat.unit}</span>
               )}
             </span>
-            {ready && stat.delta !== undefined && (
-              <DeltaBadge
-                value={stat.delta.value}
-                polarity={stat.delta.polarity}
-                {...(stat.delta.label !== undefined && { label: stat.delta.label })}
-                className="h-5"
-              />
+            {deltas && (
+              <span
+                data-slot="card-strip-delta"
+                className="flex h-5 min-w-0 flex-1 items-center overflow-clip @max-regular:basis-full"
+              >
+                {ready && stat.delta !== undefined && (
+                  <DeltaBadge
+                    value={stat.delta.value}
+                    polarity={stat.delta.polarity}
+                    {...(stat.delta.label !== undefined && { label: stat.delta.label })}
+                    className="h-5 max-w-full truncate"
+                  />
+                )}
+              </span>
             )}
           </dd>
           {subs && (
@@ -301,6 +329,21 @@ export function FrameStripRow({
               )}
             >
               {ready ? stat.sub : null}
+            </dd>
+          )}
+          {charts && (
+            <dd
+              data-slot="card-strip-chart"
+              className="m-0 mt-1.5 min-w-0 shrink-0 overflow-clip"
+              style={{ height: STRIP_CHART }}
+            >
+              {phase === 'loading' && stat.chart !== undefined ? (
+                <span aria-hidden="true" className={cn(BAR, 'block h-2 w-full translate-y-2')} />
+              ) : ready && stat.chart !== undefined ? (
+                <PhaseBoundary fallback={() => null}>
+                  <StripChart chart={stat.chart} />
+                </PhaseBoundary>
+              ) : null}
             </dd>
           )}
         </div>
