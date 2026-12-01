@@ -2,6 +2,7 @@
 name: Verdict
 use when: 'a card states a state in one word with a tone (`status` on a stat card)'
 never when: 'the state is a count or a sentence, or the row is a table cell (use `Status` from `basalt-ui/ui/status`)'
+instead: [Status]
 subpath: basalt-ui/cards
 peers: []
 slots: []

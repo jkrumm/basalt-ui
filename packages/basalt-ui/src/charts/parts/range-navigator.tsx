@@ -116,6 +116,7 @@ const NAVIGATOR_HEIGHT = 64
  *
  * @useWhen a series spans far more time than one plot can show (years of daily data) and the reader picks the window
  * @neverWhen the history fits the plot (draw it whole), or the window is a table filter (use the range field's own control)
+ * @instead Lines, filterSlot
  */
 export function RangeNavigator<D, P extends string>(
   props: RangeNavigatorProps<D, P>,

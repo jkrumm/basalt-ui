@@ -22,6 +22,7 @@ export type CollapsibleProps = Omit<BaseCollapsible.Root.Props, 'className'> & L
  *
  * @useWhen one region hides and shows behind a trigger (advanced options)
  * @neverWhen several sections belong together (use Accordion), or the content must stay visible
+ * @instead Accordion, Section
  * @example
  * <Collapsible>
  *   <CollapsibleTrigger>Advanced options</CollapsibleTrigger>

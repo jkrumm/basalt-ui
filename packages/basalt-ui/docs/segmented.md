@@ -2,6 +2,7 @@
 name: Segmented
 use when: 'a view or a range is one of two to five short options switched in place'
 never when: 'the options are more than five (use Select), or they open different pages (use Tabs or InnerNav)'
+instead: [Select, Tabs, InnerNav]
 subpath: basalt-ui/ui/segmented
 peers: []
 slots: [segmented, segmented-item]

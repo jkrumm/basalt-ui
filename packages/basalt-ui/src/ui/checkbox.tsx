@@ -103,6 +103,7 @@ export function CheckboxGroup({
  *
  * @useWhen a yes or no the user sets, or several independent choices in a `CheckboxGroup`
  * @neverWhen a setting that applies at once (use Switch), or exactly one of several (use RadioGroup)
+ * @instead Switch, RadioGroup
  * @example
  * <label className="flex items-center gap-2 text-sm">
  *   <Checkbox checked={agreed} onCheckedChange={setAgreed} />I agree

@@ -34,6 +34,7 @@ type WidgetMemberHandle<T, M> = MemberHandle<T, M> & { readonly scope: 'widget' 
  *
  * @useWhen you bind a global, page or widget field to a filter slot
  * @neverWhen you need a control the kinds do not cover (use `filterSlot.custom`)
+ * @instead filterSlot, defineControlKind
  *
  * @example
  * spec(overview.widget.latency.range, 'Range', { as: 'segmented' }) // for a card slot

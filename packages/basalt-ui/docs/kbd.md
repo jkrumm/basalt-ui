@@ -2,6 +2,7 @@
 name: Kbd
 use when: 'a shortcut is named in running text or a menu: one `Kbd` per key'
 never when: 'the shortcut is registered for a command (name it in `defineCommands`, which prints it)'
+instead: [CommandPalette]
 subpath: basalt-ui/ui/kbd
 peers: []
 slots: [kbd]

@@ -60,6 +60,7 @@ export type TooltipProps = Pick<
  *
  * @useWhen an icon or a clipped value needs a one-line name on hover, focus or a long press
  * @neverWhen the content is interactive, longer than a line, or the only place a fact lives (use `Popover`)
+ * @instead Popover, InfoHint
  *
  * @example
  * <Tooltip label="Copy link"><Button shape="icon" aria-label="Copy link"><LinkIcon /></Button></Tooltip>

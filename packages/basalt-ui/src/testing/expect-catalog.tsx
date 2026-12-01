@@ -134,6 +134,7 @@ function checkSample(
  *
  * @useWhen a test file holds the `defineCatalog` product of an app to the sample, limit and hostile-URL contract
  * @neverWhen the code runs in an app bundle, or the question is the look of a block (use a layout or screenshot test)
+ * @instead defineCatalog
  *
  * @example
  * test('the show catalog', () => expectCatalog(catalog))

@@ -134,6 +134,7 @@ function Dot({ token }: { token: SwatchToken }): ReactElement {
  *
  * @useWhen the user tags a record with one color of the palette: a stage, a label, a calendar
  * @neverWhen any color is allowed (a free color picker is not part of basalt) or the choice is not a color
+ * @instead RadioGroup, Segmented
  * @example
  * <SwatchPicker aria-label="Stage color" value={color} onValueChange={setColor}
  *   options={[{ value: 'good', label: 'Green' }, { value: 'warn', label: 'Amber' }]} />

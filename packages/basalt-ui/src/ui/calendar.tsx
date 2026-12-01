@@ -103,6 +103,7 @@ export const calendarParts = ['calendar'] as const
  *
  * @useWhen a month is shown inline: a mini month beside a schedule, or a page's day picker with no field
  * @neverWhen a form field picks a day (use `DatePicker`), or the page shows events by the hour (use `Schedule` from `basalt-ui/cards`)
+ * @instead DatePicker, Schedule
  *
  * @example
  * <Calendar aria-label="November" month={month} onMonthChange={setMonth} marks={{ '2026-11-24': ['warn'] }} />

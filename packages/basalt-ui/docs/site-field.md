@@ -2,6 +2,7 @@
 name: SiteField
 use when: 'a `SiteForm` needs one labelled text, email, number or multi-line field'
 never when: 'the choice is a select, a date or a file (write the native element in the form, or use `basalt-ui/form` in an app)'
+instead: [SiteForm, useAppForm]
 subpath: basalt-ui/static
 peers: [react]
 slots: [field]

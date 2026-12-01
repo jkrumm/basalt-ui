@@ -2,6 +2,7 @@
 name: SiteArticle
 use when: 'a long-form page (article, guide, docs entry) is rendered as static HTML'
 never when: 'the page is an app screen (use `Page`), or the TOC must follow the scroll (use `ArticleLayout` from `basalt-ui/page`)'
+instead: [Page, ArticleLayout]
 subpath: basalt-ui/static
 peers: [react]
 slots: [article-layout]

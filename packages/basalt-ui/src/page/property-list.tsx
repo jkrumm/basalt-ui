@@ -100,6 +100,7 @@ export type ControlProperty = RowBase & {
  *
  * @useWhen a record's property is edited by the app's own control (a swatch, a rating) that a filter slot also draws
  * @neverWhen a text, number, select, date or person row fits: use that `kind`
+ * @instead PropertyList
  *
  * @example
  * controlProperty({ id: 'color', label: 'Color', control: swatch, value: part.color, display: part.color, onCommit: save })
@@ -548,6 +549,7 @@ function Row({ row }: { row: PropertyRow }): ReactElement {
  *
  * @useWhen a record's own properties are listed as label and value and the reader changes them where they are read: a supplier's contact, lead time and terms
  * @neverWhen nothing on the list is editable (use Facts) or the change is a multi-field form with one Save (use a form)
+ * @instead Facts, FormSection
  *
  * @example
  * <PropertyList

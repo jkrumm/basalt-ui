@@ -280,6 +280,7 @@ function SelectRow<Value>({
  *
  * @useWhen a person picks one of fewer than 10 known values
  * @neverWhen the list is searchable, async, multi-select or 50 or more options (Combobox)
+ * @instead Combobox, RadioGroup
  *
  * @example
  * <Select aria-label="Stage" options={[{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }]} value={v} onValueChange={setV} />

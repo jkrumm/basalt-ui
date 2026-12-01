@@ -344,6 +344,7 @@ const inside = (grid: readonly (readonly unknown[])[], r: number, c: number): bo
  *
  * @useWhen two ordered categories cross (weekday by hour, service by day) and the cell value is the answer
  * @neverWhen there is one row of states over time (use BandStrip), or the exact value matters more than the pattern (use a table)
+ * @instead Bars, Lines, BandStrip
  */
 export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>): ReactElement {
   const ariaLabel = props.label

@@ -120,6 +120,7 @@ function Figure({ caption, children }: { caption?: string; children?: ReactNode 
  *
  * @useWhen authored MDX is compiled by the app's toolchain and should render in the basalt look
  * @neverWhen the text came from a model (MDX is code; use `Markdown` with `contentTrust="untrusted"`)
+ * @instead Prose, siteMdxComponents
  *
  * @example
  * <Prose><Content components={mdxComponents} /></Prose>

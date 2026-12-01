@@ -4,5 +4,6 @@
  *
  * @useWhen a v3 caller needs it
  * @neverWhen a legacy caller does
+ * @instead Other
  */
 export const Legacy = 2

@@ -34,6 +34,7 @@ import type { ControlSource } from './form-field'
  *
  * @useWhen a part reads the reader's appearance (a chart that thins its marks when comfortable, a summary line)
  * @neverWhen the value only styles: CSS reads the attribute itself (`[data-density='normal'] &`)
+ * @instead AppearanceSwitcher
  *
  * @example
  * const { scheme, accent } = useAppearance()
@@ -102,6 +103,7 @@ const IN_SECTION =
  *
  * @useWhen a settings page or a header popover lets the reader pick theme, accent, density or layout
  * @neverWhen the app offers only light and dark (a three-way switch is enough), or on a content site (`ThemeSwitch`)
+ * @instead ThemeSwitch
  *
  * @example
  * <FormSection title="Display"><AppearanceSwitcher accents={['blue', 'violet', 'teal']} /></FormSection>

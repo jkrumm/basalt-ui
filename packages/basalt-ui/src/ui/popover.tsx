@@ -72,6 +72,7 @@ export type PopoverContentProps = Layout<Omit<BasePopover.Popup.Props, 'ref'>> &
  *
  * @useWhen a panel of any content hangs off one trigger and is not a decision (a filter pill, a rich hover card, a small form)
  * @neverWhen the content is a list of actions (use `Menu`) or a one-line hint on an icon (use `Tooltip`)
+ * @instead Tooltip, Dialog, Sheet, Peek
  *
  * @example
  * <Popover>

@@ -2,6 +2,7 @@
 name: useHotkey
 use when: 'a key does something no command lists: moving within a view, opening a local panel'
 never when: 'the key runs an action a reader should find in the palette (use `defineCommands`)'
+instead: [defineCommands]
 subpath: basalt-ui/shell
 peers: ['@tanstack/react-router']
 slots: []

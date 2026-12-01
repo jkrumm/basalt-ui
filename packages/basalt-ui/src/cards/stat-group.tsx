@@ -81,6 +81,7 @@ const CARDS = cn(
  *
  * @useWhen a page shows several headline figures side by side, a status bar or a row of KPIs
  * @neverWhen there is one figure (use a stat card), the figures are bare counts (put them in the footer of the card they belong to) or need a chart each (use chart cards)
+ * @instead StatCard, ChartCard
  *
  * @example
  * <StatGroup variant="strip" label="Fleet health">

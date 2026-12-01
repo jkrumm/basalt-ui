@@ -2,6 +2,7 @@
 name: externalHref
 use when: 'a link''s URL is data known only at runtime and points outside the app'
 never when: 'the destination is a route of this app (use `navTarget(linkOptions({ ... }))`) or a literal URL (pass it as it is)'
+instead: [navTarget]
 subpath: basalt-ui
 peers: []
 slots: []

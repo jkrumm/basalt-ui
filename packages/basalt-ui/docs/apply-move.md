@@ -2,6 +2,7 @@
 name: applyMove
 use when: 'a board moves cards between states and the move must land on the server before the next read'
 never when: 'the order is set by hand inside one list (use SortableList from basalt-ui/ui/sortable-list)'
+instead: [SortableList]
 subpath: basalt-ui/cards
 peers: []
 slots: []

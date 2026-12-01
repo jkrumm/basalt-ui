@@ -30,6 +30,7 @@ export type CardMenu = readonly [Action, Action, ...Action[]]
  *
  * @useWhen a frame's query settled with no rows and the card must say why and what to do next
  * @neverWhen the query is pending or failed (pass the phase) or the card is merely short of data
+ * @instead EmptyState
  * @example
  * empty={{ cause: 'No deploys in this range', action: { label: 'Widen range', onClick: widen } }}
  */
@@ -51,6 +52,7 @@ export type FrameState = {
  *
  * @useWhen a card footer states a fact beside its figure: a source, a time, an id
  * @neverWhen the text is the card's headline figure or a sentence (use `value` or `sub`)
+ * @instead Facts, CardFooter
  * @example
  * { label: 'Updated', value: '14:02', mono: true }
  */
@@ -66,6 +68,7 @@ export type Fact = {
  *
  * @useWhen a card's `footer` prop takes one or two facts
  * @neverWhen a card needs three facts or a node in the footer (cut a fact: the footer holds two)
+ * @instead CardFooter
  * @example
  * footer={[{ label: 'Source', value: 'CI' }, stale ? { label: 'Age', value: '2 h' } : null]}
  */

@@ -2,6 +2,7 @@
 name: Composer
 use when: 'a person writes a message that is sent: a chat prompt, a reply, a mail body'
 never when: 'the text is a field of a form that saves with the form (use Textarea), or a search box (use Input)'
+instead: [Textarea, Input]
 subpath: basalt-ui/ai
 peers: []
 slots: [composer, composer-files, composer-footer, composer-input, composer-mentions]

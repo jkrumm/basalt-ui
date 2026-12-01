@@ -64,6 +64,7 @@ export type TabsProps = Omit<BaseTabs.Root.Props, 'className'> &
  *
  * @useWhen the panels share one page and the reader switches between them in place
  * @neverWhen the choice changes the page (use InnerNav or a route), or it is a view switch of one figure (use Segmented)
+ * @instead InnerNav, Segmented, ViewTabs
  * @example
  * <Tabs defaultValue="overview">
  *   <TabsList>

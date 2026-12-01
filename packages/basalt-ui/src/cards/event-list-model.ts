@@ -112,6 +112,7 @@ function calendarDay(
  *
  * @useWhen a list of moments is headed by calendar period (a mailbox's day groups, an activity feed's This week and Earlier this month)
  * @neverWhen the grouping is by an exact day key only (group on `f.date(at, 'short')`), or the moments are not in a time zone you can name
+ * @instead DateStepper
  *
  * @example
  * periodOf(new Date('2026-08-03'), new Date('2026-11-23')).key // '2026-08'

@@ -61,6 +61,7 @@ function from(name: MotionPresetName): { opacity: number; y: number; scale: numb
  *
  * @useWhen outside a component (a test, a list built in a loader), or where you read reduced motion yourself.
  * @neverWhen inside a component: `useMotionPreset` reads reduced motion for you.
+ * @instead useMotionPreset, staggerDelay
  *
  * @example
  * <motion.li {...motionPreset('item', { index: i, reduced: prefersReduced })} />

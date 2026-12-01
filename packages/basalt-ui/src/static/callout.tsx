@@ -31,6 +31,7 @@ const GLYPH: Record<Tone, string> = {
  *
  * @useWhen an article carries a tip, a warning or a caveat beside its text
  * @neverWhen the message is about the state of an app screen (use `Alert`)
+ * @instead Alert
  *
  * @example
  * <SiteCallout tone="warn" title="Rate limited">60 requests a minute.</SiteCallout>

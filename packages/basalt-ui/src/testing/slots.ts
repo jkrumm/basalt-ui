@@ -9,6 +9,7 @@ export type { SlotModule } from '../ui/slots'
  *
  * @useWhen a test or a browser-lane assertion selects a part, or checks that a module renders the parts it declares
  * @neverWhen the selector should be a role or an accessible name (prefer `getByRole`), or the code runs in an app bundle
+ * @instead quality
  *
  * @example
  * document.querySelector(`[data-slot="${SLOTS.dialog[1]}"]`) // the dialog's content part

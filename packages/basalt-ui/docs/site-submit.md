@@ -2,6 +2,7 @@
 name: SiteSubmit
 use when: 'a `SiteForm` needs its one submit button'
 never when: 'the button does not submit (use `Button` from `basalt-ui/ui/button` in an island)'
+instead: [Button]
 subpath: basalt-ui/static
 peers: [react]
 slots: [button]

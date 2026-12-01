@@ -2,6 +2,7 @@
 name: useFavorite
 use when: 'a record needs its own favorite control (a menu row, a keyboard shortcut) rather than the star'
 never when: 'the star `FavoriteToggle`, a `PageBar` `favorite` or a panel''s `favorite` already draws what you need'
+instead: [FavoriteToggle]
 subpath: basalt-ui/page
 peers: []
 slots: []

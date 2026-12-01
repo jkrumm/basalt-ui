@@ -44,6 +44,7 @@ function releaseId(version: string): string {
  *
  * @useWhen a site shows what each release changed, from its own data or a parsed CHANGELOG
  * @neverWhen the page is a single post (use `SiteArticle`), or the history lives in an app screen (use `EventList`)
+ * @instead SiteArticle, EventList
  *
  * @example
  * <SiteChangelog releases={[{ version: '3.1.0', date: '2026-12-01', groups: [{ label: 'Added', items: ['A post list'] }] }]} />

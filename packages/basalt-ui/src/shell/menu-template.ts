@@ -71,6 +71,7 @@ function accelerator(chord: string): string {
  *
  * @useWhen the app runs in a native shell (Tauri) whose menu bar should list the commands of the app
  * @neverWhen the app is web only (the palette is the menu) or the menu needs submenus (the host groups the items)
+ * @instead CommandPalette
  *
  * @example
  * const template = toMenuTemplate(COMMANDS, { order: ['file.save', '-', 'shell.toggle-rail'] })

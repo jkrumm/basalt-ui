@@ -247,6 +247,7 @@ function ChartExpand({
  *
  * @useWhen a metric needs a chart with a title, a headline figure, controls or a footer around it
  * @neverWhen the content is a table, a list or a board (use a data panel) or a lone figure (use a stat card)
+ * @instead DataPanel, StatCard
  *
  * @example
  * <ChartCard

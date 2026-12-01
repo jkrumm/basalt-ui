@@ -20,6 +20,7 @@ export type ProseProps = {
  *
  * @useWhen long-form or chat text is rendered as HTML or Markdown and needs the article typography
  * @neverWhen the content is an app screen made of cards, tables and controls
+ * @instead CodeBlock, mdxComponents
  *
  * @example
  * <Prose>

@@ -2,6 +2,7 @@
 name: useControl
 use when: 'a component reads or writes a field, a `persisted` store, a synced state or any other handle basalt returns'
 never when: 'the value lives in component state only (`useState`), or a part already takes the handle (`state={handle}`): pass it and let the part read'
+instead: [defineControls]
 subpath: basalt-ui
 peers: []
 slots: []

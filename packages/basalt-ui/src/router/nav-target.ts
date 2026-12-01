@@ -41,6 +41,7 @@ const opened = new WeakMap<object, object>()
  *
  * @useWhen a prop that takes a link (a breadcrumb parent, a card `href`, an inner-nav entry) must open a typed route
  * @neverWhen the destination is an external URL (a literal, or `externalHref(url)`)
+ * @instead externalHref
  *
  * @example
  * <PageBar title="Run 12" parent={{ label: 'Runs', href: navTarget(linkOptions({ to: '/runs' })) }} />

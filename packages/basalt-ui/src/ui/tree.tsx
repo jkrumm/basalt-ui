@@ -331,6 +331,7 @@ const COLOR_INK: Record<TreeColor, string> = {
  *
  * @useWhen nesting the user walks and edits: files and folders, an outline, records in groups of unknown depth
  * @neverWhen records compared by columns (use DataTable, grouped), or the app's own sections (use the rail)
+ * @instead DataTable, AppShell
  *
  * @example
  * <Tree label="Files" items={roots} itemLabel={(f) => f.name} itemChildren={(f) => f.children}

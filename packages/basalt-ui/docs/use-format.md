@@ -2,6 +2,7 @@
 name: useFormat
 use when: 'a component prints a number, date, money amount, relative time or duration for a reader'
 never when: 'the code runs outside React (a model module, a server function): use `createFormat`'
+instead: [createFormat]
 subpath: basalt-ui
 peers: []
 slots: []

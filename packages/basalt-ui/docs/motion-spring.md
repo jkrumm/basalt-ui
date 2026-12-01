@@ -2,6 +2,7 @@
 name: MOTION_SPRING
 use when: 'a `motion` element moves or resizes in a way the user caused (`layout`, a drag release, a dealt card).'
 never when: 'data arrives or a list fills: a tween on the scale reads calmer; and never `bouncy` for anything the user did not cause.'
+instead: [useMotionPreset]
 subpath: basalt-ui/tokens
 peers: []
 slots: []

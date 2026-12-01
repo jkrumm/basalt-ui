@@ -2,6 +2,7 @@
 name: Prose
 use when: 'long-form or chat text is rendered as HTML or Markdown and needs the article typography'
 never when: 'the content is an app screen made of cards, tables and controls'
+instead: [CodeBlock, mdxComponents]
 subpath: basalt-ui/page
 peers: []
 slots: [prose]

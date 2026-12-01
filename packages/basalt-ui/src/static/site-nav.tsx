@@ -64,6 +64,7 @@ function Node({ node }: { node: SiteNavNode }): ReactElement {
  *
  * @useWhen a guide or docs section outside Starlight needs a sidebar of its sibling pages
  * @neverWhen the site's docs run on Starlight (it draws its own sidebar), or the links are the site header's (use `SiteHeader`)
+ * @instead SiteHeader
  *
  * @example
  * <SiteArticle title="Setup" nav={<SiteNav groups={[{ title: 'Guides', links: [{ href: '/guides/setup', label: 'Setup', current: true }] }]} />} navLabel="Guides">

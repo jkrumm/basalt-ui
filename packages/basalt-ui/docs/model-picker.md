@@ -2,6 +2,7 @@
 name: ModelPicker
 use when: 'a person picks the model, or several to compare, that answers a prompt; it sits in the Composer''s footer through `model`'
 never when: 'the choice is no model (use Select or Combobox from basalt-ui/ui)'
+instead: [Select, Combobox]
 subpath: basalt-ui/ai
 peers: []
 slots: [model-picker, model-picker-content, model-picker-count]

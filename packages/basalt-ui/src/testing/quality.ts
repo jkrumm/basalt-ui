@@ -655,6 +655,7 @@ export interface Quality {
  *
  * @useWhen a browser test must prove a route is accessible, never scrolls the document sideways and keeps focus visible and unobscured
  * @neverWhen the test runs in jsdom or happy-dom (these read layout and computed color), or checks the markup of a single component
+ * @instead expectShellInvariants
  */
 export const quality: Quality = Object.freeze({
   setScheme,

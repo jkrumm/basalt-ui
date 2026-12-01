@@ -2,6 +2,7 @@
 name: Waterfall
 use when: 'a total is explained by signed contributions in order: a budget''s line items, a quarter''s income bridge, a release''s size by package'
 never when: 'the parts are a share of one whole with no order (use a one-row stacked BarList), or the values form a series over time (use Lines or Bars)'
+instead: [BarList, Lines, Bars]
 subpath: basalt-ui/charts
 peers: []
 slots: []

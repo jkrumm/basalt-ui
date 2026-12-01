@@ -41,6 +41,7 @@ const BASALT_QUERY_DEFAULTS = {
  *
  * @useWhen an app or an SSR request needs its QueryClient, built once per router or per request
  * @neverWhen a module-level `new QueryClient()` would be shared across requests or tests
+ * @instead liveQuery
  *
  * @example
  * ```ts

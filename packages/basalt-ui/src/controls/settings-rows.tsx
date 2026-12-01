@@ -94,6 +94,7 @@ export type FormActionRowProps = CommonRowProps & {
  *
  * @useWhen a settings row runs a command (export, revoke, reset) and holds no value
  * @neverWhen the row stores a value (FormField), or the action destroys data (FormConfirmRow)
+ * @instead FormConfirmRow, Button
  *
  * @example
  * <FormActionRow label="Export data" description="A CSV of every record." action={<Button onClick={run}>Export</Button>} />
@@ -150,6 +151,7 @@ export type FormConfirmRowProps = CommonRowProps & {
  *
  * @useWhen an action deletes or transfers something that cannot be restored (a workspace, an account)
  * @neverWhen the action can be undone, or an AlertDialog already confirms it
+ * @instead FormActionRow, Dialog
  *
  * @example
  * <FormConfirmRow label="Delete workspace" description="Removes every project." confirmText="acme" actionLabel="Delete workspace" onConfirm={remove} />
@@ -265,6 +267,7 @@ function Chevron(): ReactElement {
  *
  * @useWhen one setting fans out into several switches or fields (a notification category and its channels)
  * @neverWhen the revealed content is a page of its own (InnerNav), or the group is always visible (FormSection)
+ * @instead FormRow, FormSection
  *
  * @example
  * <FormGroupRow label="Deploys" description="Pipeline results." summary="2 of 3 on">

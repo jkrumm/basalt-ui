@@ -105,6 +105,7 @@ type FillStyle = CSSProperties & { '--page-fill-min'?: string }
  *
  * @useWhen a route renders a screen: its bar, its sections and an optional aside live under one Page
  * @neverWhen the screen is a long-form article (use ArticleLayout) or only a fragment of a screen (use Section)
+ * @instead ArticleLayout, SettingsLayout
  *
  * @example
  * <Page area="runs" fill>

@@ -2,6 +2,7 @@
 name: ViewTabs
 use when: 'a page or section has a few views of the same data and the visitor must be able to link to one'
 never when: 'the choice filters rows (use a `spec` in a `FilterSet`) or is a list of sections beside the page (use `InnerNav`)'
+instead: [FilterSet, InnerNav]
 subpath: basalt-ui/controls
 peers: []
 slots: [view-tabs]

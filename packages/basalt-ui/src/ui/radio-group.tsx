@@ -77,6 +77,7 @@ export type RadioProps<Value = string> = Layout<Omit<BaseRadio.Root.Props<Value>
  *
  * @useWhen one value of a few (up to about five) that the user should see all at once
  * @neverWhen more than about five options (use Select), several values at once (use Checkbox), or a view switch (use Segmented)
+ * @instead Select, Checkbox, Segmented
  * @example
  * <RadioGroup value={plan} onValueChange={setPlan} aria-label="Plan"
  *   options={[{ value: 'pro', label: 'Pro', description: 'Team seats and audit log' }]} />

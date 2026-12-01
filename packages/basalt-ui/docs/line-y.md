@@ -2,6 +2,7 @@
 name: lineY
 use when: 'a custom series draws a line of its own: a fitted trend, a forecast segment'
 never when: 'the line is a metric (`mark: ''line''`)'
+instead: [Lines, CartesianChart]
 subpath: basalt-ui/charts
 peers: []
 slots: []

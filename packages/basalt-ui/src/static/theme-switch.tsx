@@ -24,6 +24,7 @@ const OPTIONS = [
  *
  * @useWhen a content page needs the reader's light or dark choice
  * @neverWhen the app already runs `BasaltProvider` (use the shell's own switch)
+ * @instead AppearanceSwitcher
  *
  * @example
  * <ThemeSwitch label="Color scheme" labels={{ light: 'Light', dark: 'Dark', auto: 'System' }} />

@@ -2,6 +2,7 @@
 name: ControlView
 use when: 'a home draws one `FilterSpec` and must show when a card overrides its global'
 never when: 'you are laying out a page: put a `spec` in a `filterSlot` and let the home render it'
+instead: [filterSlot]
 subpath: basalt-ui/controls
 peers: []
 slots: [control-view, override-badge, override-note, override-reset]

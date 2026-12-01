@@ -71,6 +71,7 @@ export type RelationshipCardProps = RelationshipBase &
  *
  * @useWhen a record page lists the records it is linked to (suppliers, signers, people who know this one) and each needs a face, how it relates and a few figures
  * @neverWhen the linked records are compared by columns (use a table) or are only names (use EntityChip)
+ * @instead DataTable, Entity
  *
  * @example
  * <CardGrid min="narrow">

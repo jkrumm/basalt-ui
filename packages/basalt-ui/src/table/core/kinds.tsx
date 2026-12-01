@@ -1276,6 +1276,7 @@ function keyed<T>(
  *
  * @useWhen declaring the columns of a v3 data table: each column is a kind (`entity`, `money`, `status`, ...)
  * @neverWhen the table is static with no sort, filter, page or selection (use `ui/table`), or a cell needs free markup (`cell` is the recorded seam for a value no kind fits)
+ * @instead Table, CellStack
  *
  * @example
  * const c = col<Booking>()

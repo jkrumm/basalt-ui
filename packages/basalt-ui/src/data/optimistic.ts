@@ -59,6 +59,7 @@ type OptimisticHandlers<V> = {
  *
  * @useWhen a mutation should show its result in the cache before the server answers
  * @neverWhen the server response is the first honest state (use a plain mutation and invalidate)
+ * @instead createSyncedState, bindInvalidation
  *
  * @example
  * ```ts

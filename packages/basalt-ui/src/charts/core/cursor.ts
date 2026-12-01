@@ -97,6 +97,7 @@ const facade = (group: string): ChartCursorController => ({
  *
  * @useWhen app code outside the charts follows or drives the shared cursor (a map timeline, a detail readout)
  * @neverWhen two charts only need to share a crosshair, which they already do by default (name a group with cursorGroup to isolate one)
+ * @instead useChartFocus
  */
 export function chartCursor(group = 'default'): ChartCursorController {
   if (isServer()) return INERT

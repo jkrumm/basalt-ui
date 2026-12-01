@@ -263,6 +263,7 @@ function Sheet({ items, menuId }: { items: readonly SiteNavItem[]; menuId: strin
  *
  * @useWhen a content site (articles, docs, a landing page) needs its top navigation, with or without menus
  * @neverWhen the page lives inside `AppShell` (the shell owns the header)
+ * @instead AppShell
  *
  * @example
  * <SiteHeader

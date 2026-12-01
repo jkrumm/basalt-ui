@@ -2,6 +2,7 @@
 name: SiteQuestionList
 use when: 'a landing or guide page answers the questions its readers ask before they start'
 never when: 'the content is one long explanation (write it as prose with headings)'
+instead: [Prose]
 subpath: basalt-ui/static
 peers: [react]
 slots: [site-question-list]

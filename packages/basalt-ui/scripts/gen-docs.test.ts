@@ -145,7 +145,7 @@ describe('an export without JSDoc', () => {
 
     writeFileSync(
       join(dir, 'src', 'index.ts'),
-      `/**\n * Documented now.\n *\n * @useWhen a\n * @neverWhen b\n */\nexport const Bare = 1\n\n/** Only a summary. */\nexport const Half = 1\n`,
+      `/**\n * Documented now.\n *\n * @useWhen a\n * @neverWhen b\n * @instead Other\n */\nexport const Bare = 1\n\n/** Only a summary. */\nexport const Half = 1\n`,
     )
     expect(checkDocs(fixtureRoots(dir)).join('\n')).toContain(
       'baseline entry fixture-ui#Bare is documented or gone',
@@ -254,6 +254,7 @@ type Hidden = { hidden: boolean }
  *
  * @useWhen a caller needs the number behind a reading
  * @neverWhen the reading is stored
+ * @instead Other
  */
 export function readOnce(reading: Reading, hidden: Hidden, others: Record<string, Reading>): number {
   return reading.value + (hidden.hidden ? 1 : 0) + Object.keys(others).length

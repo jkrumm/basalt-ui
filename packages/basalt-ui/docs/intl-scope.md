@@ -2,6 +2,7 @@
 name: IntlScope
 use when: 'one region (a preview, a print view, a fixed-locale page) must format differently from the app'
 never when: 'the whole app takes one locale and zone (pass them to `BasaltProvider`), or one call needs another zone (pass it to that format call)'
+instead: [BasaltProvider]
 subpath: basalt-ui
 peers: []
 slots: []

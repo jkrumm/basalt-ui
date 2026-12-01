@@ -2,6 +2,7 @@
 name: Switch
 use when: 'a setting turns on or off and takes effect at once'
 never when: 'the choice is submitted with a form (use Checkbox), or there are more than two states (use RadioGroup or Select)'
+instead: [Checkbox, RadioGroup, Select]
 subpath: basalt-ui/ui/switch
 peers: []
 slots: [switch]

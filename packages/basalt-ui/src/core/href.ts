@@ -31,6 +31,7 @@ function isExternal(url: string): boolean {
  *
  * @useWhen a link's URL is data known only at runtime and points outside the app
  * @neverWhen the destination is a route of this app (use `navTarget(linkOptions({ ... }))`) or a literal URL (pass it as it is)
+ * @instead navTarget
  *
  * @example
  * <StatCard label="Homepage" value={site.name} href={externalHref(site.url)} />

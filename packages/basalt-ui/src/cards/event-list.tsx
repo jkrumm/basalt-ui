@@ -202,6 +202,7 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
  *
  * @useWhen a card lists activity, history or an audit trail in the order it happened
  * @neverWhen the rows are compared by columns (use a table) or ranked by one number (use a bar list)
+ * @instead Schedule, IntervalTrack, DataTable
  *
  * @example
  * <EventList

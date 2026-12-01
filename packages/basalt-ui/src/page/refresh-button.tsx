@@ -105,6 +105,7 @@ function Glyph({ spinning }: { spinning: boolean }): ReactElement {
  *
  * @useWhen a page or the shell header offers a refresh of live data, with how old it is
  * @neverWhen the action is not a refresh (use `Button`) or the data never changes (omit it)
+ * @instead Button
  *
  * @example
  * <RefreshButton scope="global" {...useFreshness().button} />

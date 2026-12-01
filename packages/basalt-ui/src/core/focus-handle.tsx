@@ -206,6 +206,7 @@ function handleOf<D>(scope: FocusScope<D>, state: FocusState): ChartFocus<D> {
  *
  * @useWhen a chart shares its focus with a table or a long list, so a hover must not render the page
  * @neverWhen the page itself reads the readout and has no long list (`useChartFocus(items, options)` is one call)
+ * @instead useChartFocus
  */
 export function useFocusScope<D>(
   settled: readonly D[] | undefined,

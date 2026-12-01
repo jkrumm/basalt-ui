@@ -67,6 +67,7 @@ function revealCard(event: FocusEvent<HTMLElement>): void {
  *
  * @useWhen cards of one kind sit side by side and the column count should follow the space they get
  * @neverWhen the layout needs a fixed column count or an asymmetric split (compose the page with `Section`s)
+ * @instead Section
  *
  * @example
  * <CardGrid min="regular">

@@ -145,6 +145,7 @@ function BackGlyph(): ReactElement {
  *
  * @useWhen a record is created in three or more steps and the user should see it take shape (a contract, a workspace, an invoice)
  * @neverWhen the form is one screen (use `Dialog` with `FormFooter`), or the steps are not taken in order
+ * @instead Dialog, Stepper
  *
  * @example
  * <Dialog open={open} onOpenChange={setOpen}>

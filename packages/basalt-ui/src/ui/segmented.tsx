@@ -142,6 +142,7 @@ const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home
  *
  * @useWhen a view or a range is one of two to five short options switched in place
  * @neverWhen the options are more than five (use Select), or they open different pages (use Tabs or InnerNav)
+ * @instead Select, Tabs, InnerNav
  * @example
  * <Segmented value={range} onValueChange={setRange} aria-label="Range"
  *   options={[{ value: '7d', label: '7 days' }, { value: '30d', label: '30 days' }]} />

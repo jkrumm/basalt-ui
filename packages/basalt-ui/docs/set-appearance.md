@@ -2,6 +2,7 @@
 name: setAppearance
 use when: 'an app control or command changes the reader''s density, frame or accent outside `AppearanceSwitcher`'
 never when: 'the switcher already offers the choice, or code writes `data-density`, `data-frame`, `data-accent` or `basalt:appearance` by hand'
+instead: [AppearanceSwitcher]
 subpath: basalt-ui
 peers: []
 slots: []

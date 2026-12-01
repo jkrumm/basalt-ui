@@ -69,6 +69,7 @@ type Moved<C extends string> = { id: string; to: C; index: number }
  *
  * @useWhen a board moves cards between states and the move must land on the server before the next read
  * @neverWhen the order is set by hand inside one list (use SortableList from basalt-ui/ui/sortable-list)
+ * @instead SortableList
  *
  * @example
  * ...optimistic<Move<Stage>, Cards>({ key: ['deals'], targets: [{ queryKey: ['deals'], apply: applyMove }] })
@@ -99,6 +100,7 @@ export function applyMove<C extends string, T extends { id: string }>(
  *
  * @useWhen work items move between states and the user moves them: a pipeline, an issue flow
  * @neverWhen the items are rows to compare (use DataTable) or the states are read-only and few (a grouped list)
+ * @instead DataTable, SortableList
  *
  * @example
  * <Board label="Issues" columns={stages} items={byStage} drag={drag} onMove={move.mutate}

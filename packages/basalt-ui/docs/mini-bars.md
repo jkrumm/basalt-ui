@@ -2,6 +2,7 @@
 name: MiniBars
 use when: 'a card, a table row or a strip shows a state or a count per item: runs, hosts, days'
 never when: 'the items need axes, a legend or several series (use a bar chart), or one share of a limit (use Meter)'
+instead: [Sparkline, Bars]
 subpath: basalt-ui/charts
 peers: []
 slots: [spark-bar, spark-caret]

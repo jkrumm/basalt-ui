@@ -2,6 +2,7 @@
 name: Toast
 use when: 'a result needs a short, passing note the user can ignore (toast vs inline vs inbox)'
 never when: 'the message must be read to continue (use `Dialog`) or belongs next to a field (use inline `FieldError`)'
+instead: [Dialog, Field]
 subpath: basalt-ui/ui/toast
 peers: []
 slots: [toast-viewport, toast, toast-title, toast-description, toast-close]

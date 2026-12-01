@@ -2,6 +2,7 @@
 name: InfoHint
 use when: 'one word or number in a header, a sentence, a toolbar or a label needs its definition one press away'
 never when: 'the word is in a glossary (use the `InfoHint` from `defineGlossary`), or the definition is the card''s own (use `info` on the card)'
+instead: [Tooltip, Popover]
 subpath: basalt-ui/ui/info-hint
 peers: []
 slots: [info-hint]

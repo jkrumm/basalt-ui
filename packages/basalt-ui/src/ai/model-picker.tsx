@@ -51,6 +51,7 @@ export type ModelPickerProps = (Single | Multiple) & {
  *
  * @useWhen a person picks the model, or several to compare, that answers a prompt; it sits in the Composer's footer through `model`
  * @neverWhen the choice is no model (use Select or Combobox from basalt-ui/ui)
+ * @instead Select, Combobox
  *
  * @example
  * <ModelPicker aria-label="Model" options={[{ label: 'Anthropic', options: [{ value: 'opus', label: 'Opus' }] }]} value={model} onValueChange={setModel} />

@@ -112,6 +112,7 @@ const LABEL_DY = -6
  *
  * @useWhen a total is explained by signed contributions in order: a budget's line items, a quarter's income bridge, a release's size by package
  * @neverWhen the parts are a share of one whole with no order (use a one-row stacked BarList), or the values form a series over time (use Lines or Bars)
+ * @instead BarList, Lines, Bars
  *
  * @example
  * <Waterfall

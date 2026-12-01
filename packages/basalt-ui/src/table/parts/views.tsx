@@ -657,6 +657,7 @@ export type TableViewsResult = {
  *
  * @useWhen a list page puts a table's saved views, search and filter in its `PageBar` view row
  * @neverWhen the table sits in a card with its own toolbar (`TableToolbar` draws the same views)
+ * @instead TableToolbar
  *
  * @example
  * const t = useDataTable({ id: 'invoices', label: 'Invoices', columns, data, getRowId, mode: { kind: 'client' } })

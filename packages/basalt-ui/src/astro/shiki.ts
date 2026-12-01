@@ -17,6 +17,7 @@ export type BasaltShikiConfig = {
  *
  * @useWhen an Astro site highlights fenced code with Astro's own Shiki and renders it in basalt's prose
  * @neverWhen the site is Starlight, whose expressive-code highlights the code (see `themeCssSelector` in docs/astro.md)
+ * @instead CodeBlock
  *
  * @example
  * import { basaltShiki } from 'basalt-ui/astro'

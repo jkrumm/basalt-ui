@@ -75,6 +75,7 @@ function Stack(): ReactElement {
  *
  * @useWhen the app calls `notify`
  * @neverWhen the app has no toasts: leaving it out keeps Base UI Toast out of the bundle
+ * @instead notify
  *
  * @example
  * <ToastHost />

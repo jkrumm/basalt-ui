@@ -126,6 +126,7 @@ function warnDropped(
  * whether a label fits its segment, with the same answer on the server and in the browser.
  * @neverWhen the chart is a shipped kind (it labels itself), or the label is HTML in normal flow
  * that the browser lays out.
+ * @instead Lines, Bars, text
  */
 export const chartLabels = {
   /**

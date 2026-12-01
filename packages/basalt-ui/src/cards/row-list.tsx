@@ -196,6 +196,7 @@ function Row({ item, mono, lines }: RowProps): ReactElement {
  *
  * @useWhen the rows are things of one kind, each with a name, an optional second line, a verdict and a figure, shown beside a chart that draws the same items (ids with ages, windows with hours, resources with a hop)
  * @neverWhen the rows have several columns to compare (use a table), rank by one number with a bar (use a bar list) or are a stream of things that happened (use an event list)
+ * @instead DataTable, BarList, EventList
  *
  * @example
  * <RowList

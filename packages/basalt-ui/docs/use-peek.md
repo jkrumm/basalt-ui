@@ -2,6 +2,7 @@
 name: usePeek
 use when: 'records are listed on many pages and a plain click on any link to one should open it in a side panel beside the list'
 never when: 'one page owns the record and its panel (use `PageAside` with a string field), or the click must always navigate'
+instead: [PageAside, Peek]
 subpath: basalt-ui/router
 peers: ['@tanstack/react-router']
 slots: []

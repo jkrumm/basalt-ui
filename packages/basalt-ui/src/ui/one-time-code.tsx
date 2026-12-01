@@ -63,6 +63,7 @@ export type OneTimeCodeProps = {
  *
  * @useWhen a short code the user receives and types: a sign-in or verification code, a PIN
  * @neverWhen the secret is long or free-form (use PasswordInput) or the digits are a quantity (use NumberField)
+ * @instead Input, PasswordInput
  * @example
  * <OneTimeCode aria-label="Verification code" value={code} onValueChange={setCode}
  *   onComplete={verify} aria-invalid={wrong} />

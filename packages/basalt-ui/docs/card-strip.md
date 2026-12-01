@@ -2,6 +2,7 @@
 name: CardStrip
 use when: 'a hand-built frame states two or more headline stats beside its body'
 never when: 'the frame is a DataPanel or a ChartCard (pass `strip`) or the stats stand alone on the page (`StatGroup`)'
+instead: [StatGroup, DataPanel]
 subpath: basalt-ui/cards
 peers: []
 slots: []

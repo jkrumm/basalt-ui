@@ -126,6 +126,7 @@ function DockSheet({
  *
  * @useWhen a record chosen from a list should stay open beside the screen while the reader keeps working in it, on any page
  * @neverWhen the record is a page's own inspector (`PageAside`), the choice is a quick look that should vanish (`Peek`), or the form must block the page (`Sheet`)
+ * @instead Peek, PageAside, Sheet
  *
  * @example
  * const peek = usePeek({ field: globals.field.peek, dockField: globals.field.dock, kinds: { issue: '/issues/$id' } })

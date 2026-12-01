@@ -30,6 +30,7 @@ export type SiteQuestionListProps = {
  *
  * @useWhen a landing or guide page answers the questions its readers ask before they start
  * @neverWhen the content is one long explanation (write it as prose with headings)
+ * @instead Prose
  *
  * @example
  * <SiteQuestionList

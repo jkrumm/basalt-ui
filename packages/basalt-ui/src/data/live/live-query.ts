@@ -170,6 +170,7 @@ function withDevAsserts(options: QueryOptionsLike): unknown {
  *
  * @useWhen a query is polled, pushed, cross-device or static and its cadence belongs in the factory, not the component
  * @neverWhen an observer would set its own `staleTime` or `refetchInterval`; the class owns both
+ * @instead createSyncedState, createQueryClient
  *
  * @example
  * ```ts

@@ -106,6 +106,7 @@ function Action({ action }: { action: MessageAction }): ReactNode {
  *
  * @useWhen the copy, regenerate, feedback and edit buttons of a message the app draws itself
  * @neverWhen the message is a `Message`: give it `actions` instead
+ * @instead Message
  *
  * @example
  * <MessageActions actions={[{ kind: 'copy', text }, { kind: 'regenerate', onSelect: regenerate }]} />
@@ -139,6 +140,7 @@ export function MessageActions({
  *
  * @useWhen one turn of a chat thread, the person's or the assistant's
  * @neverWhen the text is not a conversation turn (use Prose, or a Card)
+ * @instead MailThread
  *
  * @example
  * <Message from="assistant" actions={[{ kind: 'copy', text }]}>{partView(m.parts)}</Message>

@@ -2,6 +2,7 @@
 name: SiteNav
 use when: 'a guide or docs section outside Starlight needs a sidebar of its sibling pages'
 never when: 'the site''s docs run on Starlight (it draws its own sidebar), or the links are the site header''s (use `SiteHeader`)'
+instead: [SiteHeader]
 subpath: basalt-ui/static
 peers: [react]
 slots: [site-nav]

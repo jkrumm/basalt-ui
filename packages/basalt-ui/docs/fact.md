@@ -2,6 +2,7 @@
 name: Fact
 use when: 'a card footer states a fact beside its figure: a source, a time, an id'
 never when: 'the text is the card''s headline figure or a sentence (use `value` or `sub`)'
+instead: [Facts, CardFooter]
 subpath: basalt-ui/cards
 peers: []
 slots: []

@@ -2,6 +2,7 @@
 name: MessageActions
 use when: 'the copy, regenerate, feedback and edit buttons of a message the app draws itself'
 never when: 'the message is a `Message`: give it `actions` instead'
+instead: [Message]
 subpath: basalt-ui/ai
 peers: []
 slots: [ai-message-actions]

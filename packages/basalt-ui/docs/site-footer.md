@@ -2,6 +2,7 @@
 name: SiteFooter
 use when: 'a content site needs its closing navigation and fine print'
 never when: 'the page lives inside `AppShell`'
+instead: [AppShell]
 subpath: basalt-ui/static
 peers: [react]
 slots: [site-footer]

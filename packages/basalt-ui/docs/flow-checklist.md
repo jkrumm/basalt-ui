@@ -2,6 +2,7 @@
 name: FlowChecklist
 use when: 'a `FlowCanvas` carries issues and its `PageAside` lists what to fix before the flow runs'
 never when: 'the list is tasks, not problems on the canvas (use `RowList`)'
+instead: [StepRail]
 subpath: basalt-ui/cards
 peers: []
 slots: [flow-checklist, flow-checklist-item]

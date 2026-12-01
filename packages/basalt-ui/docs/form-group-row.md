@@ -2,6 +2,7 @@
 name: FormGroupRow
 use when: 'one setting fans out into several switches or fields (a notification category and its channels)'
 never when: 'the revealed content is a page of its own (InnerNav), or the group is always visible (FormSection)'
+instead: [FormRow, FormSection]
 subpath: basalt-ui/controls
 peers: []
 slots: [form-group-row, form-group-row-panel, form-group-row-trigger]

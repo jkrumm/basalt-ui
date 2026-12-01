@@ -93,6 +93,7 @@ const clamp = (px: number, min: number, max: number): number => Math.min(Math.ma
  *
  * @useWhen a page is a list of things plus the pane for the chosen one (settings sections, a record browser)
  * @neverWhen the detail is a transient inspector over a table (use `PageAside`) or the choices are views of one dataset (use `ViewTabs`)
+ * @instead PageAside, ViewTabs
  *
  * @example
  * <SplitPage

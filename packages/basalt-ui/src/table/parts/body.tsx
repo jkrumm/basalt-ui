@@ -433,6 +433,7 @@ function Arm<T>({ model }: { model: TableModel<T> }): ReactElement {
  *
  * @useWhen a bespoke layout draws the table body itself, inside the `DataTable` scroller
  * @neverWhen the full `DataTable` fits (it already renders the body)
+ * @instead DataTable
  *
  * @example
  * <DataTableBody table={t} detail={asideHost} />

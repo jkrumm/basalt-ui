@@ -2,6 +2,7 @@
 name: Empty
 use when: 'a frame''s query settled with no rows and the card must say why and what to do next'
 never when: 'the query is pending or failed (pass the phase) or the card is merely short of data'
+instead: [EmptyState]
 subpath: basalt-ui/cards
 peers: []
 slots: []

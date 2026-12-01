@@ -196,6 +196,7 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  *
  * @useWhen a value sits on a scale with named zones or a target (a training load, a quota), or a few states or parts are the message
  * @neverWhen the value is progress toward a goal (use Progress), a state per run or host (use MiniBars) or a trend (use Sparkline)
+ * @instead Progress, StatCard, BarList
  * @example
  * <Meter
  *   sentence="Training load 1.35, overreaching"

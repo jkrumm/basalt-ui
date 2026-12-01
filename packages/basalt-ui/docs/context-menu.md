@@ -2,6 +2,7 @@
 name: ContextMenu
 use when: 'a row, card or item already has a '...' menu and a right click should open the same actions'
 never when: 'the part has no menu of its own (the browser''s menu stays), or the list picks a form value (use `Select`)'
+instead: [Menu, Select]
 subpath: basalt-ui/ui/context-menu
 peers: []
 slots: [context-menu-trigger, context-menu-content]

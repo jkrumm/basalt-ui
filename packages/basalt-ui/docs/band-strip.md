@@ -2,6 +2,7 @@
 name: BandStrip
 use when: 'a single row of states over time is the figure (up, degraded, down; running, failed, idle)'
 never when: 'there is a value axis (use Lines or Bars), or two categories cross (use Heatmap)'
+instead: [Lines, Bars, Heatmap]
 subpath: basalt-ui/charts
 peers: []
 slots: []

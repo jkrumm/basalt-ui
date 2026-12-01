@@ -2,6 +2,7 @@
 name: Section
 use when: 'a page has several parts that each need a heading, their own controls or an anchor'
 never when: 'the part is a single card (the card has its own title) or the heading restates the page title'
+instead: [ChartCard, DataPanel, Card]
 subpath: basalt-ui/page
 peers: []
 slots: [section, section-controls, section-summary, section-tabs]

@@ -16,6 +16,7 @@ const within = (n: number, max: number): boolean => n > 0 && n <= max
  *
  * @useWhen a model may ask the page to show a typed piece of UI (a stat, a list, a table) through a tool call or a data part
  * @neverWhen the content is model text (use partView, which renders it as untrusted markdown) or the UI is authored by the app, not chosen by a model
+ * @instead partView
  *
  * @example
  * export const stat = defineBlock({
@@ -53,6 +54,7 @@ export function defineBlock<S extends StandardSchemaV1>(b: DefineBlockOptions<S>
  *
  * @useWhen an app renders blocks a model chose: every spec passes `validate` or `Block` before any render
  * @neverWhen there is one fixed component and no model picks it (render the composite directly)
+ * @instead Card
  *
  * @example
  * export const catalog = defineCatalog([stat, table])

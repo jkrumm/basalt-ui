@@ -2,6 +2,7 @@
 name: FormActionRow
 use when: 'a settings row runs a command (export, revoke, reset) and holds no value'
 never when: 'the row stores a value (FormField), or the action destroys data (FormConfirmRow)'
+instead: [FormConfirmRow, Button]
 subpath: basalt-ui/controls
 peers: []
 slots: [form-action-row]

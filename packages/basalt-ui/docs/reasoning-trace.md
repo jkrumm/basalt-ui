@@ -2,6 +2,7 @@
 name: ReasoningTrace
 use when: 'the reasoning and tool calls behind a model reply, from another runtime than partView reads'
 never when: 'the steps are a process the person drives (use a StepRail or a Stepper)'
+instead: [StepRail, Stepper]
 subpath: basalt-ui/ai
 peers: []
 slots: [ai-tool, ai-trace, ai-trace-step]

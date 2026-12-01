@@ -86,6 +86,7 @@ export type CommandPaletteProps = {
  *
  * @useWhen the app has commands, shortcuts or a destination list worth reaching from the keyboard
  * @neverWhen the app has a handful of screens and no actions (the rail is the whole navigation)
+ * @instead AppShell
  *
  * @example
  * <AppShell nav={NAV} brand={{ name: 'Argo' }} search={{ onOpen: () => setOpen(true) }}>

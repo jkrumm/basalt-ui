@@ -343,6 +343,7 @@ function withRevalidation(hook: (options: never) => unknown): (options: object) 
  *
  * @useWhen an app's own control (a money input, a color token picker) recurs across forms and should bind like a shipped one
  * @neverWhen the control is used once: draw it in `f.FormField`'s children, `(bind) => <Money {...bind} />`
+ * @instead FormField, useAppForm
  *
  * @example
  * function Money(props: ControlBinding<number | null> & { currency: string }) { … }
@@ -382,6 +383,7 @@ const basalt = createAppForm({ controls: {} })
  *
  * @useWhen a submit form: a create or edit dialog, a settings page with a Save
  * @neverWhen the control applies at once (a `FormField control={handle}` on a store), or it filters a view (a `FilterSet`)
+ * @instead FormField, FilterSet
  *
  * @example
  * const form = useAppForm({ defaultValues, validators: { onSubmitAsync: toSubmitErrors(save) }, onSubmit })
@@ -400,6 +402,7 @@ export const useAppForm: UseAppForm<Record<never, never>> = basalt.useAppForm
  *
  * @useWhen a long form splits into components that each render some of its fields
  * @neverWhen the fields fit the one component that calls `useAppForm`
+ * @instead useAppForm
  *
  * @example
  * const Contact = withForm({ defaultValues, render: function Render({ form }) { return <form.AppField name="email">…</form.AppField> } })

@@ -2,6 +2,7 @@
 name: EmptyState
 use when: 'a settled query or a filter left a page or region with nothing to list'
 never when: 'the data failed to load or is still loading (use `QueryState`, or a frame `phase`)'
+instead: [Callout, Skeleton]
 subpath: basalt-ui/page
 peers: []
 slots: [empty-state, empty-state-action, empty-state-icon, empty-state-title, empty-state-why]

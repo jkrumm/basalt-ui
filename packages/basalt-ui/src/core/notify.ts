@@ -130,6 +130,7 @@ function armNoHostWarning(): void {
  *
  * @useWhen a result needs a short, passing note the user can ignore
  * @neverWhen the message must be read to continue, or belongs next to a field
+ * @instead Alert, Dialog
  *
  * @example
  * notify('success', { message: 'Saved' })

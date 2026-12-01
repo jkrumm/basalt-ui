@@ -194,6 +194,7 @@ export type FilterSlotOptions = {
  *
  * @useWhen you give a composite (`PageBar`, `Section`, a card) its controls
  * @neverWhen the control needs an input the kinds do not draw: use `filterSlot.custom`, a recorded seam
+ * @instead FilterSet, spec
  *
  * @example
  * <PageBar controls={filterSlot([spec(overview.field.q, 'Search')])} />

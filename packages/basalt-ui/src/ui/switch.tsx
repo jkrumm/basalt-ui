@@ -29,6 +29,7 @@ export type SwitchProps = Omit<BaseSwitch.Root.Props, 'className' | 'children'> 
  *
  * @useWhen a setting turns on or off and takes effect at once
  * @neverWhen the choice is submitted with a form (use Checkbox), or there are more than two states (use RadioGroup or Select)
+ * @instead Checkbox, RadioGroup, Select
  * @example
  * <label className="flex items-center gap-2 text-sm">
  *   <Switch checked={on} onCheckedChange={setOn} />Notifications

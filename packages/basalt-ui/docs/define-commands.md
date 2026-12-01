@@ -2,6 +2,7 @@
 name: defineCommands
 use when: 'an app has shortcuts, a palette or a native menu: declare them once, here'
 never when: 'the action is a destination (a `defineNav` item lists itself) or belongs to one control (use its own onClick)'
+instead: [Button, defineNav]
 subpath: basalt-ui/shell
 peers: ['@tanstack/react-router']
 slots: []

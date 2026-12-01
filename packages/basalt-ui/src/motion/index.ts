@@ -23,6 +23,7 @@ export type { MotionPresetName } from '../tokens/motion'
  *
  * @useWhen a popover or panel you build, a list item or a card enters and leaves; spread it on a `motion` element inside `AnimatePresence`. Guide: `docs/motion.md`.
  * @neverWhen a basalt part already animates (dialog, sheet, popover, menu, tooltip, toast); a page without React (use `animate-enter-*`).
+ * @instead staggerDelay, motionPreset
  *
  * @example
  * const enter = useMotionPreset('item', { index })

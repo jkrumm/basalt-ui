@@ -31,6 +31,7 @@ export type LinesProps<D> = Omit<CartesianChartBase<D>, 'series' | 'marks'> &
  *
  * @useWhen a metric over time or an ordered axis reads as one or more lines
  * @neverWhen the values are counts per category (use Bars), or a word must sit on one mark (compose CartesianChart with a custom text mark)
+ * @instead Bars, CartesianChart, Sparkline
  *
  * @example
  * <Lines

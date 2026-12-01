@@ -65,6 +65,7 @@ function ResetIcon(): ReactElement {
  *
  * @useWhen a home draws one `FilterSpec` and must show when a card overrides its global
  * @neverWhen you are laying out a page: put a `spec` in a `filterSlot` and let the home render it
+ * @instead filterSlot
  *
  * @example
  * <ControlView spec={spec(overview.widget.latency.range, 'Range')} />

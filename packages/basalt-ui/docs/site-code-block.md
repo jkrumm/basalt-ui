@@ -2,6 +2,7 @@
 name: SiteCodeBlock
 use when: 'an article shows source a reader will paste'
 never when: 'the code streams in from a model (use `CodeBlock` from `basalt-ui/content`)'
+instead: [CodeBlock]
 subpath: basalt-ui/static
 peers: [react]
 slots: [code-block]

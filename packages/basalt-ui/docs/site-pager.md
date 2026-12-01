@@ -2,6 +2,7 @@
 name: SitePager
 use when: 'a page sits in an ordered series (docs, a multi-part guide) and the reader moves to its neighbours'
 never when: 'the page stands alone, or the series lives in an app (use the router''s links)'
+instead: [SitePostList]
 subpath: basalt-ui/static
 peers: [react]
 slots: [pager]

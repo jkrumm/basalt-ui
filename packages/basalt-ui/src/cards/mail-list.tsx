@@ -367,6 +367,7 @@ function MailSkeleton(): ReactElement {
  *
  * @useWhen a list of conversations or notifications read newest first, opened into a reader beside it (a mailbox, an inbox, a support queue)
  * @neverWhen the rows are compared by columns (use DataTable), or a feed of events that are not opened (use EventList)
+ * @instead RowList, DataTable, EventList
  *
  * @example
  * <MailList

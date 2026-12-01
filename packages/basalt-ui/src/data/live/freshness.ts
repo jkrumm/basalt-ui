@@ -99,6 +99,7 @@ const sameCore = (a: Core, b: Core): boolean =>
  *
  * @useWhen a page shows how old its data is, or wires a refresh button to the queries it reads
  * @neverWhen the refresh is a server job with its own state (pass the `RefreshButton` its own props)
+ * @instead RefreshButton, useConnection
  *
  * @example
  * ```tsx

@@ -45,6 +45,7 @@ const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/
  *
  * @useWhen an article shows a table of data a reader scans and needs no sorting or paging
  * @neverWhen the reader sorts, filters or pages the rows (render the island of the same rows)
+ * @instead DataTable
  *
  * @example
  * <SiteDataTable label="Releases" columns={[{ key: 'v', label: 'Version' }, { key: 'kb', label: 'Size', kind: 'number' }]} rows={[{ v: '3.0', kb: 71 }]} />

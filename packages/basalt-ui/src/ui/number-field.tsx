@@ -93,6 +93,7 @@ const STEP_ICON = {
  *
  * @useWhen a number the user types or steps (a quantity, a price) with a min, a max and locale formatting
  * @neverWhen the value is a range on a scale (use Slider), or free text that happens to contain digits (use Input)
+ * @instead Slider, Input
  * @example
  * <NumberField value={qty} onValueChange={setQty} min={0} aria-label="Quantity" />
  * <NumberField locale="de-DE" format={{ style: 'currency', currency: 'EUR' }} aria-label="Price" />

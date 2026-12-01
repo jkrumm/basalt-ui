@@ -2,6 +2,7 @@
 name: SiteHero
 use when: 'a landing or product page opens with what the product is and what to do next'
 never when: 'the page is an article or a docs entry (use `SiteArticle`)'
+instead: [SiteArticle]
 subpath: basalt-ui/static
 peers: [react]
 slots: [site-hero]

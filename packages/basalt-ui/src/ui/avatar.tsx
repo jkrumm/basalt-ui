@@ -111,6 +111,7 @@ export type AvatarProps = Omit<
  *
  * @useWhen a person or a company needs a face in a table cell, a record header, a row or a card: round for a person, a rounded square for an object
  * @neverWhen the image is content (use an `<img>` with its own alt), or a status is the message (use Status)
+ * @instead Status, Entity
  * @example
  * <Avatar name="Ada Lovelace" src={user.photo} />
  * <Avatar name="Acme" shape="object" size="lg" icon={Building2} />

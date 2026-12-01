@@ -85,6 +85,7 @@ function Overlay({
  *
  * @useWhen an app opens overlays by key through `defineOverlays`
  * @neverWhen the app has no imperative overlays (omit it; it then ships nothing)
+ * @instead Dialog, Sheet
  *
  * @example
  * <OverlayHost overlays={OVERLAYS} />

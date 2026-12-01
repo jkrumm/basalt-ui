@@ -26,6 +26,7 @@ const COOKIE_MAX_AGE = 31536000
  *
  * @useWhen a content site outside Astro (TanStack Start, Vite) needs the theme switch, the copy button and the tabs without the astro integration
  * @neverWhen the site is Astro: `basaltAstro()` inlines both head scripts itself
+ * @instead basaltAstro
  */
 export function siteScript(options: SiteScriptOptions = {}): string {
   const key = JSON.stringify(options.key ?? SCHEME_KEY)

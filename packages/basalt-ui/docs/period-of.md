@@ -2,6 +2,7 @@
 name: periodOf
 use when: 'a list of moments is headed by calendar period (a mailbox''s day groups, an activity feed''s This week and Earlier this month)'
 never when: 'the grouping is by an exact day key only (group on `f.date(at, ''short'')`), or the moments are not in a time zone you can name'
+instead: [DateStepper]
 subpath: basalt-ui/cards
 peers: []
 slots: []

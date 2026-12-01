@@ -2,6 +2,7 @@
 name: siteMdxComponents
 use when: 'authored MDX renders on a content page that ships no client JavaScript'
 never when: 'the MDX needs parts that share state or a provider (use `mdxComponents` from `basalt-ui/page` in an app)'
+instead: [mdxComponents]
 subpath: basalt-ui/static
 peers: [react]
 slots: []

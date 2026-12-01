@@ -93,6 +93,7 @@ function Marker({ index, status }: { index: number; status: Status }): ReactElem
  *
  * @useWhen a form is split into three or more steps taken in order
  * @neverWhen the steps can be taken in any order (Tabs or sections), or the count changes as the user answers
+ * @instead Tabs, WizardDialog
  *
  * @example
  * <Stepper steps={[{ label: 'Basics' }, { label: 'Schedule' }, { label: 'Review' }]} step={step} onStepChange={setStep} />

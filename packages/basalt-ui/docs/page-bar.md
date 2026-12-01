@@ -2,6 +2,7 @@
 name: PageBar
 use when: 'a screen needs a title, tabs, search, filters, a layout toggle, a refresh button or page-level actions in one band'
 never when: 'the screen has none of those (leave the bar out) or the title belongs to a card (use the card title)'
+instead: [Section, Toolbar]
 subpath: basalt-ui/page
 peers: []
 slots: [page-actions, page-bar, page-bar-controls, page-bar-end, page-bar-layout, page-bar-row, page-bar-search, page-bar-search-line, page-bar-tabs, page-bar-tabs-row, page-breadcrumb-parent, page-records, page-records-close]

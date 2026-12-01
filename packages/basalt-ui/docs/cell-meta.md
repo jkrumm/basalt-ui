@@ -2,6 +2,7 @@
 name: CellMeta
 use when: 'the `render` of a `c.cell` draws a few short facts of one value on one line, an icon allowed'
 never when: 'the facts are a list of chips (use `c.tags`) or people (use `c.people`)'
+instead: [col]
 subpath: basalt-ui/table
 peers: []
 slots: [table-cell-meta, table-cell-meta-item]

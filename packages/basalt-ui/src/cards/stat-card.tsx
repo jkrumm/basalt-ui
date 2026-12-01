@@ -71,6 +71,7 @@ const bodyHeight = (hasSub: boolean, hasChart: boolean): string =>
  *
  * @useWhen a page shows one headline figure with its change, verdict and trend as a card
  * @neverWhen the content is a list of rows (use a row list) or a chart with a legend (use a chart card)
+ * @instead RowList, ChartCard, DataPanel
  *
  * @example
  * <StatCard

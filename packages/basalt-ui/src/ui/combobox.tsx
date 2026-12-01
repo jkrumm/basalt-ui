@@ -449,6 +449,7 @@ function CreatableRoot({
  *
  * @useWhen search, async or multi-select, or 50 or more options
  * @neverWhen fewer than 10 known values (Select) or free text (Autocomplete)
+ * @instead Select, Input
  *
  * @example
  * <Combobox aria-label="Owner" options={[{ label: 'Team', options: people }]} value={v} onValueChange={setV} />

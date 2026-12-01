@@ -2,6 +2,7 @@
 name: toMenuTemplate
 use when: 'the app runs in a native shell (Tauri) whose menu bar should list the commands of the app'
 never when: 'the app is web only (the palette is the menu) or the menu needs submenus (the host groups the items)'
+instead: [CommandPalette]
 subpath: basalt-ui/shell
 peers: ['@tanstack/react-router']
 slots: []

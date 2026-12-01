@@ -2,6 +2,7 @@
 name: SiteBento
 use when: 'a landing page shows what a product does, each claim with a real part as its picture'
 never when: 'the tiles are records or figures of an app (use `CardGrid` with cards)'
+instead: [CardGrid]
 subpath: basalt-ui/static
 peers: [react]
 slots: [site-bento]

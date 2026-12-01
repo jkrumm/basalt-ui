@@ -455,6 +455,7 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  *
  * @useWhen a screen needs a title, tabs, search, filters, a layout toggle, a refresh button or page-level actions in one band
  * @neverWhen the screen has none of those (leave the bar out) or the title belongs to a card (use the card title)
+ * @instead Section, Toolbar
  *
  * @example
  * <PageBar

@@ -223,6 +223,7 @@ function SheetDone(): ReactElement | null {
  *
  * @useWhen the user picks one calendar day (a due date, a birthday, a report day)
  * @neverWhen a time of day or a time zone matters (the value has neither) or the user picks a span (use `DateRangePicker`)
+ * @instead Calendar, Schedule
  *
  * @example
  * const [day, setDay] = useState<CalendarDate | null>(null)

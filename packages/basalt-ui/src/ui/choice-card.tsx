@@ -42,6 +42,7 @@ export type ChoiceCardProps = {
  *
  * @useWhen a choice carries a description, a price or a picture and the options sit side by side
  * @neverWhen the options are plain one-line labels (use a RadioGroup or CheckboxGroup list)
+ * @instead RadioGroup, Checkbox
  * @example
  * <ChoiceCard control={<Radio value="pro" />} label="Pro" description="Team seats" trailing="€12" />
  */

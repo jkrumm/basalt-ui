@@ -94,6 +94,7 @@ function Figure({ caption, children }: { caption?: string; children?: ReactNode 
  *
  * @useWhen authored MDX renders on a content page that ships no client JavaScript
  * @neverWhen the MDX needs parts that share state or a provider (use `mdxComponents` from `basalt-ui/page` in an app)
+ * @instead mdxComponents
  *
  * @example
  * const components = siteMdxComponents({ copyLabel: 'Copy code', copiedLabel: 'Copied' })

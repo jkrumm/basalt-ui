@@ -70,6 +70,7 @@ export type AlertProps = Omit<ComponentProps<'div'>, 'className' | 'children' | 
  *
  * @useWhen the page must say something about its own state next to the content it concerns: a failed sync, a warning
  * @neverWhen the message is transient feedback after an action (use `notify`) or a card-level state (use `Callout` or a part's own phase)
+ * @instead notify, Callout
  * @example
  * <Alert tone="bad" title="Sync failed">The last run stopped at step 3.</Alert>
  */

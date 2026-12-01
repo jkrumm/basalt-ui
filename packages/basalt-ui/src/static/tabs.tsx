@@ -40,6 +40,7 @@ const ROOT = [
  *
  * @useWhen an article offers the same content in variants (package managers, languages) and the page ships no client JavaScript
  * @neverWhen the open tab must follow the URL or drive other parts (use `Tabs` from `basalt-ui/ui/tabs` in an app or an island)
+ * @instead Tabs
  *
  * @example
  * <SiteTabs label="Install with" tabs={['bun', 'npm']}>
@@ -80,6 +81,7 @@ export function SiteTabs({ label, tabs, children, className }: SiteTabsProps): R
  *
  * @useWhen a `SiteTabs` needs the content of one of its tabs
  * @neverWhen the content is not one of the `tabs` names of an enclosing `SiteTabs`
+ * @instead SiteTabs
  *
  * @example
  * <SiteTab label="bun">bun add basalt-ui</SiteTab>

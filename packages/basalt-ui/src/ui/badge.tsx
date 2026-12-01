@@ -103,6 +103,7 @@ const BADGE_DOT: Record<Tone, string> = {
  *
  * @useWhen a state, a count or a change needs a small chip beside a label: `Badge` for a word, `CountBadge` for a number, `DeltaBadge` for a change against a period
  * @neverWhen the verdict is a dot and a word on one entity (use Status), or the chip would carry color alone
+ * @instead Status, Delta
  *
  * @example
  * <Badge tone="warn">Overdue</Badge>

@@ -4,6 +4,7 @@
  *
  * @useWhen the fixture needs a second subpath
  * @neverWhen never
+ * @instead Other
  */
 export const EXTRAS = { a: 1, b: 2 } as const
 
@@ -14,5 +15,6 @@ export { createCounter } from '../index'
  *
  * @useWhen a caller needs the cap
  * @neverWhen the cap is configurable
+ * @instead Other
  */
 export const LIMIT = 8

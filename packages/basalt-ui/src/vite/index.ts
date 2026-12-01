@@ -133,6 +133,7 @@ function staleSeedsMessage(stale: AppEjects['ejected'], where: string): string {
  *
  * @useWhen a Vite app imports basalt-ui v3 subpaths, at profile `parts` or `app`
  * @neverWhen the app is not built with Vite; it then lists its own Tailwind sources
+ * @instead basaltAstro
  *
  * @example
  * ```ts

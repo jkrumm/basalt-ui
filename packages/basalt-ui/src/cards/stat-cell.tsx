@@ -124,6 +124,7 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  *
  * @useWhen a status bar or KPI row shows one figure with its subtitle, meter, trend and a few rows
  * @neverWhen the figure stands alone as a card (use a stat card) or the rows are the content (use a list)
+ * @instead StatCard, RowList
  *
  * @example
  * <StatCell

@@ -2,6 +2,7 @@
 name: DataTable
 use when: 'a page lists records that sort, filter, page, select or open in a detail'
 never when: 'the rows are static with no behaviour (use `ui/table`) or a chart says it better'
+instead: [Table, Lines]
 subpath: basalt-ui/table
 peers: []
 slots: [table-root, table-rows-shown, table-scroller]

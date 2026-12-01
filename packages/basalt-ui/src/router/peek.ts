@@ -118,6 +118,7 @@ function parse(value: string, kinds: PeekKinds): PeekTarget | null {
  *
  * @useWhen a link to a record should show that record's summary on hover, focus or tap, and the app already declares its record kinds for `usePeek`
  * @neverWhen the address is not a record page, or the app has no `kinds` (a card on any link takes its content directly)
+ * @instead usePeek, Peek
  *
  * @example
  * recordAt({ issue: '/issues/$id' }, '/issues/12?tab=notes') // { kind: 'issue', id: '12' }
@@ -177,6 +178,7 @@ const isField = (target: EventTarget | null): target is HTMLElement =>
  *
  * @useWhen records are listed on many pages and a plain click on any link to one should open it in a side panel beside the list
  * @neverWhen one page owns the record and its panel (use `PageAside` with a string field), or the click must always navigate
+ * @instead PageAside, Peek
  *
  * @example
  * const peek = usePeek({ field: globals.field.peek, kinds: { issue: '/issues/$id' } })

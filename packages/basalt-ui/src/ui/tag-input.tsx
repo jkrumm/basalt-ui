@@ -73,6 +73,7 @@ const escape = (chars: string): string => chars.replaceAll(/[\\\]\-^]/g, String.
  *
  * @useWhen a list of free values the user types or pastes: emails to invite, keywords, domains
  * @neverWhen the values come from a known list (use Combobox multiple) or there is only one value (use Input)
+ * @instead Combobox, Input
  * @example
  * <TagInput aria-label="Invitees" value={emails} onValueChange={setEmails}
  *   validate={(tag) => (tag.includes('@') ? undefined : 'Not an email')} inputMode="email" />

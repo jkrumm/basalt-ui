@@ -2,6 +2,7 @@
 name: SiteFeature
 use when: 'a bento tile states one claim and shows it'
 never when: 'the tile is a record an app opens (use `Card`)'
+instead: [Card]
 subpath: basalt-ui/static
 peers: [react]
 slots: [site-feature]

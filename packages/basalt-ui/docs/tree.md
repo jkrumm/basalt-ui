@@ -2,6 +2,7 @@
 name: Tree
 use when: 'nesting the user walks and edits: files and folders, an outline, records in groups of unknown depth'
 never when: 'records compared by columns (use DataTable, grouped), or the app''s own sections (use the rail)'
+instead: [DataTable, AppShell]
 subpath: basalt-ui/ui/tree
 peers: []
 slots: [tree]

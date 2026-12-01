@@ -2,6 +2,7 @@
 name: NumberField
 use when: 'a number the user types or steps (a quantity, a price) with a min, a max and locale formatting'
 never when: 'the value is a range on a scale (use Slider), or free text that happens to contain digits (use Input)'
+instead: [Slider, Input]
 subpath: basalt-ui/ui/number-field
 peers: []
 slots: [number-field]

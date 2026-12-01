@@ -2,6 +2,7 @@
 name: SitePostList
 use when: 'a site lists its guides, articles or posts on an index page'
 never when: 'the rows are app records (use `DataTable` or `RowList`), or the list is a header menu (use `SiteHeader`)'
+instead: [DataTable, RowList]
 subpath: basalt-ui/static
 peers: [react]
 slots: [post-list]

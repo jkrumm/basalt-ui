@@ -108,6 +108,7 @@ function toTest<R extends string>(affects: Affects<R>): KeyTest {
  *
  * @useWhen an app pushes changes over a channel and queries should refetch from them instead of polling
  * @neverWhen the frame carries the whole entity and a cache write is enough (use `patch` alone and have `map` skip it), or the data is only polled
+ * @instead liveQuery, optimistic
  *
  * @example
  * ```tsx

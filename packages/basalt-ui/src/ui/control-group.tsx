@@ -180,6 +180,7 @@ export type ControlGroupProps = FieldsetProps &
  *
  * @useWhen controls that together make one request: a field and the select that scopes it, a search and its submit
  * @neverWhen the controls are filters of a list (use FilterSet), or one field with a unit or a button of its own (use Input start and end, or InputGroup)
+ * @instead FilterSet, Input
  * @example
  * <ControlGroup fill aria-label="Find">
  *   <NativeSelect aria-label="Field" options={FIELDS} className="grow-0" />

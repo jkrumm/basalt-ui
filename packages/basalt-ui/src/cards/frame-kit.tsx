@@ -16,6 +16,7 @@ import type { FrameFigure, FrameFooter, FrameStrip, FrameTabs, LegendEntry } fro
  *
  * @useWhen a hand-built frame's body is one list split by a status the reader switches between
  * @neverWhen the frame is a DataPanel or a ChartCard (pass `tabs`) or the tabs switch the page (`ViewTabs`)
+ * @instead ViewTabs, DataPanel
  * @example
  * <Inset><CardTabs tabs={frameTabs(spec(store.field.status, 'Status', { facets }))} />…</Inset>
  */
@@ -32,6 +33,7 @@ export function CardTabs({ tabs, phase }: { tabs: FrameTabs; phase?: RegionPhase
  *
  * @useWhen a hand-built frame states two or more headline stats beside its body
  * @neverWhen the frame is a DataPanel or a ChartCard (pass `strip`) or the stats stand alone on the page (`StatGroup`)
+ * @instead StatGroup, DataPanel
  * @example
  * <CardStrip stats={[{ label: 'Spend', value: '$643.6K' }, { label: 'Sales', value: 2488 }]} phase="other" />
  */
@@ -54,6 +56,7 @@ export function CardStrip({
  *
  * @useWhen a hand-built frame leads with one figure the way a ChartCard does
  * @neverWhen the frame is a ChartCard (pass `figure`) or a StatCard (its own figure)
+ * @instead ChartCard, StatCard
  * @example
  * <CardFigure figure={{ label: 'Lowest ask', value: '2.418', unit: 'ETH' }} />
  */
@@ -79,6 +82,7 @@ export function CardFigure({
  *
  * @useWhen a hand-built frame closes with its source, its time or a count of what it shows
  * @neverWhen the frame is shipped (pass `footer`) or the text is the frame's headline
+ * @instead FootFacts, ChartCard, StatCard
  * @example
  * <CardFooter footer={{ line: ['Showing 18 of 18', '2 muted'], end: { label: 'Evaluated', value: '14:20' } }} />
  */

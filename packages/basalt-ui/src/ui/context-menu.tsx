@@ -85,6 +85,7 @@ function focusFirstItem(popup: HTMLElement | null): void {
  *
  * @useWhen a row, card or item already has a "..." menu and a right click should open the same actions
  * @neverWhen the part has no menu of its own (the browser's menu stays), or the list picks a form value (use `Select`)
+ * @instead Menu, Select
  *
  * @example
  * <ContextMenu>
