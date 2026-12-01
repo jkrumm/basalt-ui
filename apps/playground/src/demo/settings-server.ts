@@ -9,7 +9,6 @@ import { z } from 'zod'
 
 export const Prefs = z.object({
   density: z.enum(['comfortable', 'compact']),
-  language: z.enum(['en', 'de']),
   motion: z.boolean(),
   digest: z.boolean(),
   deployOk: z.boolean(),
@@ -22,7 +21,6 @@ export type Prefs = z.infer<typeof Prefs>
 
 export const INITIAL: Prefs = {
   density: 'comfortable',
-  language: 'en',
   motion: false,
   digest: true,
   deployOk: false,

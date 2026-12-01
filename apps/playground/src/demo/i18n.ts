@@ -1,12 +1,38 @@
 /**
- * The playground's words in two languages. English is the source text and the default; German is the
- * second. `t(word)` is a lazy label (`LazyLabel` in basalt-ui): basalt calls it with the BasaltProvider's
- * locale, so a label switches in place, with no reload. `main.tsx` reads the locale above the provider;
- * nothing is persisted.
+ * The playground's language switch. The reader's locale is kept on this device and read above the
+ * provider (`localized-provider.tsx`); the Language row of `/settings`, the settings menu entry and the
+ * matrix's language cells write it.
+ *
+ * Two kinds of words follow it. basalt's built-in words come from the shipped message pack of the
+ * language, each its own chunk, so an English visit fetches none. The app's own words are English
+ * with German for a few: `t(word)` is a lazy label (`LazyLabel` in basalt-ui), which basalt calls with
+ * the BasaltProvider's locale, so a label switches in place, with no reload.
  */
-import { useSyncExternalStore } from 'react'
+import { persisted, useControl } from 'basalt-ui'
+import type { BasaltMessages } from 'basalt-ui'
+import { z } from 'zod'
 
-export type Locale = 'en-GB' | 'de-DE'
+/** Each language under its own name, which no pack translates. */
+export const LANGUAGES = [
+  { value: 'en-GB', label: 'English' },
+  { value: 'de-DE', label: 'Deutsch' },
+  { value: 'es-ES', label: 'Español' },
+  { value: 'fr-FR', label: 'Français' },
+  { value: 'zh-Hans', label: '简体中文' },
+] as const
+
+export type Locale = (typeof LANGUAGES)[number]['value']
+
+const PACKS: Record<Exclude<Locale, 'en-GB'>, () => Promise<BasaltMessages>> = {
+  'de-DE': () => import('basalt-ui/messages/de').then((pack) => pack.de),
+  'es-ES': () => import('basalt-ui/messages/es').then((pack) => pack.es),
+  'fr-FR': () => import('basalt-ui/messages/fr').then((pack) => pack.fr),
+  'zh-Hans': () => import('basalt-ui/messages/zh-hans').then((pack) => pack.zhHans),
+}
+
+/** The pack of `locale`; English needs none. */
+export const loadPack = (locale: Locale): Promise<BasaltMessages> | null =>
+  locale === 'en-GB' ? null : PACKS[locale]()
 
 const GERMAN: Readonly<Record<string, string>> = {
   Tour: 'Rundgang',
@@ -18,23 +44,16 @@ const GERMAN: Readonly<Record<string, string>> = {
   'Switch to light theme': 'Zum hellen Design wechseln',
 }
 
-let current: Locale = 'en-GB'
-const listeners = new Set<() => void>()
+export const localeStore = persisted<Locale>('playground:locale', {
+  version: 1,
+  initial: 'en-GB',
+  schema: z.enum(['en-GB', 'de-DE', 'es-ES', 'fr-FR', 'zh-Hans']),
+})
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
-
-export function setLocale(next: Locale): void {
-  current = next
-  for (const listener of listeners) listener()
-}
+export const setLocale = (next: Locale): void => localeStore.set(next)
 
 export function useLocale(): Locale {
-  return useSyncExternalStore(subscribe, () => current)
+  return useControl(localeStore)[0]
 }
 
 /** The text of a label under a locale: a plain string node takes it as it is. */

@@ -24,6 +24,7 @@ import { Textarea } from 'basalt-ui/ui/textarea'
 import type { ReactElement } from 'react'
 import { useEffect } from 'react'
 import { z } from 'zod'
+import { LANGUAGES, localeStore } from '../demo/i18n'
 import { INITIAL, Prefs, refuseNextSave, settingsTransport } from '../demo/settings-server'
 import { useUnsavedGuard } from 'basalt-ui/router'
 import { LeaveConfirm } from 'basalt-ui/ui/leave-confirm'
@@ -158,19 +159,10 @@ function PreferencesPane(): ReactElement {
         <FormField
           id="row-language"
           label="Language"
-          description="Menus, dates and numbers."
-          control={prefs.field('language')}
+          description="Built-in words, dates and numbers. Kept on this device."
+          control={localeStore}
         >
-          {(bind) => (
-            <Select
-              {...bind}
-              aria-label="Language"
-              options={[
-                { value: 'en', label: 'English' },
-                { value: 'de', label: 'Deutsch' },
-              ]}
-            />
-          )}
+          {(bind) => <Select {...bind} aria-label="Language" options={LANGUAGES} />}
         </FormField>
         <FormField
           id="row-motion"
