@@ -232,7 +232,6 @@ function ReliabilityIndex(): ReactElement {
     mode: { kind: 'client' },
     bodyRows: 18,
     now: SLO_NOW.getTime(),
-    empty,
     rowState: (r) => (r.muted ? 'muted' : undefined),
     detailState: store.field.open,
     detailTitle: (r) => r.name,
@@ -313,6 +312,7 @@ function ReliabilityIndex(): ReactElement {
       title="Reliability index"
       subtitle={paging === undefined ? '' : `${paging} paging`}
       phase={query}
+      empty={empty}
       actions={[
         { id: 'new-slo', label: 'New SLO', icon: Plus, primary: true, run: () => undefined },
       ]}
@@ -357,6 +357,10 @@ function ReliabilityIndex(): ReactElement {
       pane={{
         title: 'Budget index',
         subtitle: 'Worst first',
+        readout: focus.readout(
+          '',
+          (r) => `${r.name}: ${percent(r.left)} left, ${STATE_LABEL[r.state].toLowerCase()}`,
+        ),
         action: {
           id: 'details',
           label: 'Details',
@@ -376,13 +380,7 @@ function ReliabilityIndex(): ReactElement {
             }}
             refLines={[{ value: 0, color: COLOR.stem, label: 'Spent below', labelAt: 'end-below' }]}
             series={lollipop(percent)}
-            tooltip={{
-              formatHeader: (r) => r.name,
-              rows: (r) => [
-                { label: 'Objective', value: `${target(r.objective)} over ${r.days} days` },
-                { label: 'State', value: STATE_LABEL[r.state] },
-              ],
-            }}
+            tooltip={false}
             focus={focus}
             height={box.height}
           />

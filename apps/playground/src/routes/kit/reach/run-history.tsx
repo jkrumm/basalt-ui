@@ -16,6 +16,7 @@ import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { BASALT } from 'basalt-ui/tokens'
+import { Meter } from 'basalt-ui/ui/meter'
 import { Pause, Timer } from 'lucide-react'
 import type { ReactElement } from 'react'
 import {
@@ -272,6 +273,18 @@ function RunHistory(): ReactElement {
           {
             label: 'Runs',
             value: runs?.length ?? null,
+            chart: () => (
+              <Meter
+                parts={[
+                  { label: 'Succeeded', value: tally('succeeded'), tone: 'neutral' },
+                  { label: 'Failed', value: tally('failed'), tone: 'bad' },
+                  { label: 'Timed out', value: tally('timedOut'), tone: 'warn' },
+                  { label: 'Skipped', value: tally('skipped'), tone: 'neutral' },
+                ]}
+                caption=""
+                sentence={`${runs?.length ?? 0} runs: ${tally('succeeded')} succeeded, ${tally('failed')} failed, ${tally('timedOut')} timed out, ${tally('skipped')} skipped`}
+              />
+            ),
             sub:
               runs === undefined
                 ? ''
