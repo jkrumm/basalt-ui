@@ -163,6 +163,13 @@ export const raises: Raises = {
       repo: 'basalt-ui',
     },
     {
+      from: 149600,
+      to: 150200,
+      consumer:
+        'plan row reach-fix-chart-axes (Issue 4032): apps/playground/src/routes/kit/reach/{energy,floor-price,inbound-leads}.tsx, whose 0.40 labels hid the price line, whose right-axis hover label stood on the left and whose target bars grew stray stems',
+      repo: 'basalt-ui',
+    },
+    {
       from: 149200,
       to: 149400,
       consumer:
