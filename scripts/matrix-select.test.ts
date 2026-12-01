@@ -214,7 +214,7 @@ describe('selectMatrix', () => {
 })
 
 describe('a new route', () => {
-  const page = 'apps/playground/src/routes/kit/day-matrix.tsx'
+  const page = 'apps/playground/src/routes/kit/cells.tsx'
   /** a package module most pages reach, so the change is the core alone */
   const core = 'packages/basalt-ui/src/table/use-data-table.ts'
   const pick = (added: boolean): string[] =>
@@ -230,7 +230,7 @@ describe('a new route', () => {
 
   test('runs beside the core of a change that reaches most pages', () => {
     expect(rendering(core).length).toBeGreaterThan(quality.pages.size / 2)
-    expect(pick(true)).toEqual(['/kit/day-matrix'])
+    expect(pick(true)).toEqual(['/kit/cells'])
   })
 
   test('a `-` helper or a non-.tsx file under routes is no route', () => {

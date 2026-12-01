@@ -8,10 +8,9 @@
  * `routes/` and either side can read it without a cycle.
  *
  * Destinations: the Tour first (the landing page and its stops, in order; `demo/tour.ts` holds each stop's line),
- * then the Reference pages, the Kit (one page per capability) and the routed recipes, each folded
- * until opened. The Forms stop opens a section column: the controls in their states and the
+ * then the Reference pages and the Kit (one page per capability), each folded until opened. The Forms stop opens a section column: the controls in their states and the
  * route-backed account settings. Trial builds and test fixtures have no entry (apps/playground/src/AGENTS.md);
- * /kit/avatars, /kit/cells, /kit/linked-focus, /kit/day-matrix, /kit/marks and /ref/dense-charts have none either, to hold the 40-entry cap, and are reached by URL. /sign-in and /register
+ * /kit/avatars, /kit/cells, /kit/frames, /kit/prospects and /kit/top-layout have none either, to hold the 30-entry cap, and are reached by URL. /sign-in and /register
  * are drawn outside the shell (`auth/stub.ts` lists them) and are linked from the landing page.
  * Settings is the shell's `settings` menu, not a nav item.
  */
@@ -24,9 +23,9 @@ import {
   Compass,
   Factory,
   FileText,
+  FolderTree,
   Kanban,
   Notebook,
-  Image,
   LayoutDashboard as Dashboard,
   Layers,
   Mail,
@@ -52,12 +51,6 @@ export const NAV = defineNav({
           label: 'Start',
           icon: Compass,
           link: linkOptions({ to: '/' }),
-        },
-        {
-          id: 'shell',
-          label: 'Shell',
-          icon: Layout,
-          link: linkOptions({ to: '/shell' }),
         },
         {
           id: 'ref-parts',
@@ -154,6 +147,12 @@ export const NAV = defineNav({
           link: linkOptions({ to: '/charts' }),
         },
         {
+          id: 'tree',
+          label: 'Tree',
+          icon: FolderTree,
+          link: linkOptions({ to: '/kit/tree' }),
+        },
+        {
           id: 'content',
           label: 'Content',
           icon: FileText,
@@ -206,7 +205,7 @@ export const NAV = defineNav({
         },
       ],
     },
-    // The kit, one destination per capability: what the owner and an agent read as the reference.
+    // The kit, one destination per capability no tour stop shows: what the owner and an agent read as the reference.
     {
       id: 'kit',
       label: 'Kit',
@@ -232,10 +231,10 @@ export const NAV = defineNav({
           link: linkOptions({ to: '/kit/peek' }),
         },
         {
-          id: 'kit-list',
-          label: 'List (fill)',
+          id: 'kit-overlays',
+          label: 'Overlays',
           icon: Layout,
-          link: linkOptions({ to: '/kit/list' }),
+          link: linkOptions({ to: '/kit/overlays' }),
         },
         {
           id: 'kit-projects',
@@ -244,85 +243,16 @@ export const NAV = defineNav({
           link: linkOptions({ to: '/kit/projects' }),
         },
         {
-          id: 'kit-split',
-          label: 'Split page',
-          icon: Layout,
-          link: linkOptions({ to: '/kit/split' }),
-        },
-        {
-          id: 'kit-interval-track',
-          label: 'Interval track',
-          icon: Layout,
-          link: linkOptions({ to: '/kit/interval-track' }),
-        },
-        {
-          id: 'kit-bar-list-series',
-          label: 'BarList by series',
-          icon: Layout,
-          link: linkOptions({ to: '/kit/bar-list-series' }),
-        },
-        {
-          id: 'kit-stat-states',
-          label: 'Stat states',
-          icon: Layout,
-          link: linkOptions({ to: '/kit/stat-states' }),
-        },
-        {
-          id: 'kit-layouts',
-          label: 'Layouts',
-          icon: Table,
-          link: linkOptions({ to: '/kit/layouts' }),
-        },
-        {
           id: 'kit-chain',
           label: 'Dependency chain',
-          icon: Table,
+          icon: Workflow,
           link: linkOptions({ to: '/kit/chain' }),
         },
         {
-          id: 'kit-library',
-          label: 'Library (reference)',
-          icon: Image,
-          link: linkOptions({ to: '/kit/library' }),
-        },
-        {
-          id: 'kit-motion',
-          label: 'Motion',
-          icon: Layout,
-          link: linkOptions({ to: '/kit/motion' }),
-        },
-        {
-          id: 'kit-overlays',
-          label: 'Overlays',
-          icon: Layout,
-          link: linkOptions({ to: '/kit/overlays' }),
-        },
-      ],
-    },
-    // The recipes a doc page copies, each rendered as a page.
-    {
-      id: 'recipes',
-      label: 'Recipes',
-      collapsible: true,
-      defaultCollapsed: true,
-      items: [
-        {
-          id: 'recipe-view-switch',
-          label: 'View switch',
-          icon: Table,
-          link: linkOptions({ to: '/recipes/view-switch' }),
-        },
-        {
-          id: 'recipe-saved-views',
-          label: 'Saved views',
-          icon: Table,
-          link: linkOptions({ to: '/recipes/saved-views' }),
-        },
-        {
-          id: 'recipe-chart-series',
-          label: 'Chart series',
-          icon: ChartLine,
-          link: linkOptions({ to: '/recipes/chart-series' }),
+          id: 'kit-tree-record',
+          label: 'Tree and record',
+          icon: FolderTree,
+          link: linkOptions({ to: '/kit/tree-record' }),
         },
       ],
     },

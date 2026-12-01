@@ -1,5 +1,5 @@
 /**
- * The Kit gallery and the routed recipes: every destination is one click from the nav, and each renders a page
+ * The Kit gallery: every destination is one click from the nav, and each renders a page
  * with real content through the app's own route tree, shell and peek layer (memory history, no server).
  */
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -11,10 +11,12 @@ import { BasaltProvider, routerDefaults } from 'basalt-ui/router'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import type { ReactNode } from 'react'
+import { localeStore } from './i18n'
 import { PHOTOS } from './kit-photos'
+import { LocalizedProvider } from './localized-provider'
+import { OVERLAYS } from './overlays'
 import { NAV } from './nav-model'
 import { supplierOf } from './ref-inventory'
-import { RUNS } from './runs'
 
 afterEach(cleanup)
 
@@ -64,6 +66,16 @@ function mount(url: string): ReturnType<typeof makeRouter>['router'] {
   return router
 }
 
+/** As `main.tsx` mounts it: the provider follows the reader's language. */
+function mountLocalized(url: string): void {
+  const { router, link } = makeRouter(url)
+  render(
+    <LocalizedProvider link={link}>
+      <RouterProvider router={router} />
+    </LocalizedProvider>,
+  )
+}
+
 /** Every nav destination's path, by section id. */
 function navPaths(section: string): string[] {
   const found = NAV.sections.find((s) => s.id === section)
@@ -74,7 +86,6 @@ describe('the nav', () => {
   test('opens on the tour, its stops in order, and folds the rest', () => {
     expect(navPaths('tour')).toEqual([
       '/',
-      '/shell',
       '/ref/parts',
       '/table',
       '/kit/board',
@@ -83,10 +94,11 @@ describe('the nav', () => {
       '/kit/forms/whole',
       '/kit/dashboard',
       '/charts',
+      '/kit/tree',
       '/kit/content',
       '/kit/states',
     ])
-    expect(NAV.sections.map((s) => s.id)).toEqual(['tour', 'reference', 'kit', 'recipes'])
+    expect(NAV.sections.map((s) => s.id)).toEqual(['tour', 'reference', 'kit'])
     for (const section of NAV.sections.slice(1)) {
       expect('defaultCollapsed' in section && section.defaultCollapsed).toBe(true)
     }
@@ -98,25 +110,19 @@ describe('the nav', () => {
       (n, s) => n + s.items.length + s.items.reduce((m, item) => m + columnItems(item), 0),
       0,
     )
-    expect(destinations).toBeLessThanOrEqual(40)
+    // The census of rc-playground landed the nav at 30: a new destination replaces one.
+    expect(destinations).toBeLessThanOrEqual(30)
   })
 
-  test('names one Kit destination per capability, ahead of the recipes', () => {
+  test('names one Kit destination per capability no tour stop shows', () => {
     expect(navPaths('kit')).toEqual([
       '/kit/controls',
       '/kit/aside',
       '/kit/peek',
-      '/kit/list',
-      '/kit/projects',
-      '/kit/split',
-      '/kit/interval-track',
-      '/kit/bar-list-series',
-      '/kit/stat-states',
-      '/kit/layouts',
-      '/kit/chain',
-      '/kit/library',
-      '/kit/motion',
       '/kit/overlays',
+      '/kit/projects',
+      '/kit/chain',
+      '/kit/tree-record',
     ])
     // The Forms stop's section column: the controls in their states, then the routed settings.
     const forms = NAV.sections[0].items.find((item) => item.id === 'forms')
@@ -138,11 +144,48 @@ describe('the nav', () => {
       ],
       ['forms-pages', ['/kit/account']],
     ])
-    expect(navPaths('recipes')).toEqual([
-      '/recipes/view-switch',
-      '/recipes/saved-views',
-      '/recipes/chart-series',
-    ])
+  })
+})
+
+describe('the tree pages', () => {
+  test('the tour stop and the Kit entry each draw their tree', async () => {
+    mount('/kit/tree')
+    expect((await screen.findAllByRole('tree')).length).toBeGreaterThan(0)
+    cleanup()
+    mount('/kit/tree-record')
+    expect((await screen.findAllByRole('tree')).length).toBeGreaterThan(0)
+  })
+})
+
+describe('the settings menu', () => {
+  afterEach(() => {
+    OVERLAYS.close({ all: true })
+    localeStore.reset()
+    localStorage.clear()
+  })
+
+  test('Language lists the five languages under their own names; a pick switches the package words', async () => {
+    mountLocalized('/kit/board')
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Settings' }))[0]!)
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Language' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Language' })
+    const radios = within(dialog).getAllByRole('radio')
+    expect(
+      radios.map((radio) => radio.getAttribute('aria-label') ?? radio.textContent),
+    ).toHaveLength(5)
+    for (const name of ['English', 'Deutsch', 'Español', 'Français', '简体中文']) {
+      expect(within(dialog).getByText(name)).toBeDefined()
+    }
+    expect(
+      within(dialog).getByRole('radio', { name: 'English' }).getAttribute('aria-checked'),
+    ).toBe('true')
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Deutsch' }))
+    expect(localeStore.get()).toBe('de-DE')
+    // The modal hides the page from the accessibility tree: close it, then read the shell's own word.
+    OVERLAYS.close({ all: true })
+    expect(
+      (await screen.findAllByRole('button', { name: 'Einstellungen', hidden: true })).length,
+    ).toBeGreaterThan(0)
   })
 })
 
@@ -170,12 +213,6 @@ describe('the Kit pages', () => {
     const dialog = await screen.findByRole('dialog', { name: first.title })
     expect(within(dialog).getByText('Exposure')).toBeDefined()
     expect(screen.getAllByRole('link', { name: first.title }).length).toBeGreaterThan(0)
-  })
-
-  test('split page: the list, and the chosen photo beside it', async () => {
-    mount(`/kit/split?photo=${first.id}`)
-    expect(await screen.findByRole('navigation', { name: 'Photos' })).toBeDefined()
-    expect(screen.getAllByText('Exposure').length).toBeGreaterThan(0)
   })
 
   test('account settings: each section is a child route the inner nav marks', async () => {
@@ -207,13 +244,6 @@ describe('the Kit pages', () => {
     const flat = await screen.findByRole('table')
     expect(flat.querySelectorAll('tbody tr').length).toBe(14)
     expect(flat.querySelector('tbody tr[aria-level]')).toBeNull()
-  })
-
-  test('library: the filters, the result cards and the aside for a chosen photo', async () => {
-    mount(`/kit/library?photo=${second.id}`)
-    expect((await screen.findAllByText(second.title)).length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Collection').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Exposure').length).toBeGreaterThan(0)
   })
 
   test("a photo's own page", async () => {
@@ -269,20 +299,6 @@ describe('the Kit forms', () => {
     mount('/kit/forms/whole?form=steps')
     const steps = await screen.findByRole('navigation', { name: 'Progress' })
     expect(within(steps).getAllByText('Basics').length).toBeGreaterThan(0)
-  })
-})
-
-describe('the routed recipes', () => {
-  const run = RUNS[0]?.name ?? ''
-
-  test('view switch', async () => {
-    mount('/recipes/view-switch')
-    expect((await screen.findAllByText('Provision the new cluster')).length).toBeGreaterThan(0)
-  })
-
-  test('saved views', async () => {
-    mount('/recipes/saved-views')
-    expect(await screen.findByText(run)).toBeDefined()
   })
 })
 

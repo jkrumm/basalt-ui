@@ -1,6 +1,6 @@
 /**
- * The candlestick recipe: a day's open, high, low and close drawn by two custom series. The dense
- * charts reference page (`routes/ref/dense-charts.tsx`) draws it.
+ * The candlestick recipe: a day's open, high, low and close drawn by two custom series. The docs
+ * recipe compiles it; no page draws it.
  */
 import { link, rect } from 'basalt-ui/charts'
 import type { Series, SeriesColor } from 'basalt-ui/charts'
