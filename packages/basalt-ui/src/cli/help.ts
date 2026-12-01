@@ -179,7 +179,7 @@ export const USAGE =
   '  blocks. --stats prints findings, waivers per rule, seams per kind and ejects, and writes the\n' +
   '  record .basalt/record.txt: one line per waived rule and per seam use (own cell, custom marks or\n' +
   '  series, own frame content, custom field, filter slot, shell entry, declared control kind, form\n' +
-  '  control). Commit it; sync --check and\n' +
+  "  control, a Tree row's own icon, badge or trailing). Commit it; sync --check and\n" +
   '  doctor fail while it is stale. Nothing caps it: a new line shows in the diff. --stats exits 0\n' +
   '  with findings and 1 above the eject ceiling (raised by eject --raise).\n' +
   '  --hook <post-edit|stop|pre-edit> reads the event\n' +
