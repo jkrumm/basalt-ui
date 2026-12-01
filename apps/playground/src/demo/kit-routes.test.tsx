@@ -562,6 +562,29 @@ describe('the auth pages', () => {
     expect(await screen.findByText('Account pages')).toBeDefined()
   })
 
+  test('the landing links the ten rebuilt references, and the nav names none', async () => {
+    const slugs = [
+      'slo',
+      'run-history',
+      'campaigns',
+      'product-kpis',
+      'service-visits',
+      'prospects',
+      'inbound-leads',
+      'floor-price',
+      'job-tiles',
+      'energy',
+    ]
+    mount('/')
+    await screen.findByText('Rebuilt references')
+    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
+    const paths = NAV.sections.flatMap((s) => s.items.map((item) => String(item.link.to)))
+    for (const slug of slugs) {
+      expect(hrefs).toContain(`/kit/reach/${slug}`)
+      expect(paths).not.toContain(`/kit/reach/${slug}`)
+    }
+  })
+
   test('the landing links both pages, and the nav names neither', async () => {
     mount('/')
     const signIn = await screen.findByRole('link', { name: /Sign in/ })

@@ -53,5 +53,14 @@ export default {
       rolledBack: { light: '#c07e3c', dark: '#f9a13d' },
       failed: { light: '#af293e', dark: '#e46360' },
     },
+    /** Reliability index (route /kit/reach/slo): a healthy SLO's dot in an ink step, the stems and the zero rule fainter; at risk and exhausted take the status tones. */
+    reachSlo: {
+      healthy: { light: '#5c5c5c', dark: '#c4c4c4' },
+      stem: { light: '#adadad', dark: '#5c5c5c' },
+    },
+    /** Inbound leads (route /kit/reach/inbound-leads): the trend and the moving average in an ink step, so the accent stays this year's line. */
+    reachInboundLeads: {
+      trend: { light: '#5c5c5c', dark: '#c4c4c4' },
+    },
   },
 } as const
