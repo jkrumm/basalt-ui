@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 
-import { failedJobs, firstError, firstFailingTest, fullRunHead, render } from './ci-report'
+import {
+  failedJobs,
+  firstError,
+  firstFailingTest,
+  fullRunHead,
+  provesAsMuch,
+  render,
+} from './ci-report'
 
 describe('firstFailingTest', () => {
   test('is the first (fail) line without its timing', () => {
@@ -69,6 +76,19 @@ describe('render', () => {
     expect(render({ ...base, first: null })).toContain('no failing test line found')
     expect(render({ ...base, lastGreen: null, commits: [] })).toContain('no green full run found')
     expect(render({ ...base, commits: [] })).toContain('the same head ran green before')
+  })
+})
+
+describe('provesAsMuch', () => {
+  test('a red full run is held to the last green full run, never to a push', () => {
+    expect(provesAsMuch('schedule', 'workflow_dispatch')).toBe(true)
+    expect(provesAsMuch('workflow_dispatch', 'schedule')).toBe(true)
+    expect(provesAsMuch('schedule', 'push')).toBe(false)
+  })
+  test("a red push is held to any green run of master, never to a pull request's", () => {
+    for (const green of ['push', 'schedule', 'workflow_dispatch'])
+      expect(provesAsMuch('push', green)).toBe(true)
+    expect(provesAsMuch('push', 'pull_request')).toBe(false)
   })
 })
 

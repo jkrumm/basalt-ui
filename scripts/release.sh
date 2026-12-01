@@ -108,11 +108,10 @@ version_gate() {
 # ci_green <branch>
 # Releases need a green FULL CI run on the exact head. `chore: release …` commits carry [skip ci] and
 # never get a run, so the head that counts is the newest NON-release commit on the first-parent line of
-# origin/<branch>. A pull request's run runs only what its change reaches; the full suite is the run of
-# a push to the branch, or a workflow_dispatch of ci.yml with `-f sha=<head>` (its title names the head).
+# origin/<branch>. A pull request's run and a push run run only part of the matrices; the full run is the
+# nightly (`schedule`) or a workflow_dispatch of ci.yml with `-f sha=<head>`, both titled with the head.
 # That run must be completed/success: a missing, running or red run returns 1 with the reason on stderr
-# (2.8.0 shipped on a red master). A push run replaced while it waited (a newer push took its place) was
-# cancelled and never ran: the message names the dispatch that runs the full suite on this head.
+# (2.8.0 shipped on a red master), and the message names the dispatch that runs it on this head.
 ci_green() {
   local branch="${1:-}" sha runs ci
   [ -n "$branch" ] || {
@@ -127,14 +126,14 @@ ci_green() {
   runs=$(gh run list --workflow CI --branch "$branch" --limit 100 \
     --json event,status,conclusion,headSha,displayTitle 2>/dev/null) || runs=''
   ci=$(jq -r --arg sha "$sha" '
-    [.[] | select((.event == "push" and .headSha == $sha) or (.event == "workflow_dispatch" and (.displayTitle | contains($sha))))]
+    [.[] | select((.event == "workflow_dispatch" or .event == "schedule") and (.displayTitle | contains($sha)))]
     | if length == 0 then ""
       elif any(.status == "completed" and .conclusion == "success") then "completed/success"
       else .[0] | "\(.status)/\(.conclusion)" end' <<<"${runs:-[]}" 2>/dev/null) || ci=''
   if [ "$ci" != "completed/success" ]; then
     {
-      echo "CI on ${sha:0:8} is '${ci:-no run}' — releases need a green full CI run on the exact head: its push run or a dispatched one."
-      echo "A push run that a newer push replaced while it waited never ran. Run the full suite on this head, wait for it, then release:"
+      echo "CI on ${sha:0:8} is '${ci:-no run}' — releases need a green full CI run on the exact head: the nightly or a dispatched one."
+      echo "A push run does not run the whole matrices. Run everything on this head, wait for it, then release:"
       echo "  gh workflow run ci.yml --ref $branch -f sha=$sha"
     } >&2
     return 1

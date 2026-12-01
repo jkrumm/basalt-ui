@@ -10,16 +10,17 @@ ship:
 # scripts/unit-select.ts). CI runs on the pull request head what the change can reach: the static jobs (checks, gate, node-cli,
 # site) whole, and the unit, layout, quality-matrix and Astro-matrix jobs on a selection (scripts/ci-plan.ts;
 # docs/validation.md). `make merge-guard` demands that run green on the exact head, so the browser suites run there once.
-# Master runs the whole suite for the newest head only, and a red run there is a signal (below) the factory files the same hour.
+# Master runs the whole unit and layout suites and the matrices' core for the newest head only, the nightly both whole
+# matrices; a red run of either is a signal (below) the factory files.
 checks: { fast: make check-fast, full: make check, ci: true }
-# A red full run of CI on master (the selection a pull request ran missed a regression) is filed as a signal, so the fix starts the same hour.
+# A red run of CI on master (a push's or the nightly's: the selection a pull request ran missed a regression) is filed as a signal.
 signals:
   github:
     checks: true
     author: jkrumm
     since: 2026-11-29
 # 30m: a lead's check takes one slot, for the unit tests the branch reaches (p90 8 min over 48 h on 2026-11-30). A whole
-# `make check` is no lead step and can pass it: its quality matrix takes over 30 min under load (CI runs it as four jobs, three cells at once).
+# `make check` is no lead step and can pass it: its layout suite alone takes longer (CI runs it as four jobs, three shards each).
 slots: { run: 30m }
 # The layout suite is a Chrome tree. Its context-per-test close keeps one run near 2.5 GB resident, under the 3 GiB
 # reservation below. A row that adds browser work files itself `lane: browser`; admission reserves `memory` per

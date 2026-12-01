@@ -23,6 +23,8 @@ Before deleting or renaming a route, look up who names it, since each of these f
 - matrix waivers: `packages/basalt-ui/tests/quality/matrix/known.ts` and a cycle's own
   `src/cycle/<name>/known.ts`; in the full run a waiver that matches nothing fails, so it goes with
   its route;
+- the quality matrix's core cells (`packages/basalt-ui/tests/quality/matrix/core.ts`): a core route that goes gets
+  another page that guards the same thing;
 - the hover guard's `TRIAL_PAGES` and `REBUILT_PAGES` (`tests/quality/matrix/hover-shift.ts`) and
   the page-top bands (`tests/layout/page-top.layout.test.ts`), both in `packages/basalt-ui`;
 - a public symbol's named consumer in `packages/basalt-ui/scripts/consumers.json`;

@@ -2,14 +2,15 @@
 /**
  * What one CI run runs (.github/workflows/ci.yml, job `plan`).
  *
- *   bun scripts/ci-plan.ts plan [--mode selected|full] [--base <ref>]
+ *   bun scripts/ci-plan.ts plan [--mode selected|master|full] [--base <ref>]
  *   bun scripts/ci-plan.ts weights <run-id>...
  *
  * `selected` is a pull request head: the unit, layout, quality-matrix and Astro-matrix jobs run what the head's changes reach against
  * its merge base (scripts/layout-select.ts, scripts/matrix-select.ts, and `scripts/unit-test.ts --changed` for the unit
- * suite, the unit step of `make check-fast`). `full` is master's push run and a dispatch: every file and every cell. The number of jobs follows the
- * selection: a suite with nothing selected starts no job, a small one starts one, and a suite the selector answers `all` for runs sharded
- * as a full run does. The static jobs (checks, gate, node-cli, site) run on every run, whatever the plan selected.
+ * suite, the unit step of `make check-fast`). `master` is a push to master: the whole unit and layout suites, the core cells of
+ * the quality matrix and the Astro smoke parts. `full` is the nightly run and a dispatch: every file, every cell and every part.
+ * The number of jobs follows the run: a suite with nothing selected starts no job, a selection of the quality matrix is one job,
+ * and only the whole matrix is sharded. The static jobs (checks, gate, node-cli, site) run on every run, whatever the plan selected.
  *
  * The layout suite is planned by measured seconds (scripts/ci-weights.json: the median over full runs of each file's elapsed time in the
  * layout job logs, written by `weights`), packed longest first onto the least loaded shard, so the shards of a full run end
@@ -20,10 +21,12 @@
  * (`$GITHUB_STEP_SUMMARY`).
  */
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { CORE } from '../packages/basalt-ui/tests/quality/matrix/core'
+import { SMOKE_PARTS } from './matrix-select'
 
-export type Mode = 'selected' | 'full'
+export type Mode = 'selected' | 'master' | 'full'
 
 export interface LayoutShard {
   n: number
@@ -34,11 +37,17 @@ export interface LayoutShard {
   seconds: number
 }
 
+/** QUALITY_MATRIX of a job: `sampled` runs the core and the routes named, `whole` every cell. */
+export type MatrixRun = 'sampled' | 'whole'
+
 export interface MatrixShard {
   n: number
   of: number
-  /** BASALT_MATRIX_ROUTES: the routes this job keeps, empty for the whole matrix */
+  run: MatrixRun
+  /** BASALT_MATRIX_ROUTES: the routes whose cells this job runs, empty for none beyond the core (or, whole, for all) */
   routes: string
+  /** BASALT_MATRIX_CORE: the core cells run beside the routes */
+  core: boolean
 }
 
 export type MatrixMode = 'skip' | 'all' | 'pages'
@@ -60,12 +69,13 @@ export interface Plan {
   quality: {
     mode: MatrixMode
     routes: string[]
+    core: boolean
     /** the cells a `pages` selection names; null when the matrix runs whole (the shards then report its size) */
     cells: number | null
     shards: MatrixShard[]
     reasons: string[]
   }
-  astro: { mode: MatrixMode; parts: string[]; reasons: string[] }
+  astro: { mode: MatrixMode; parts: string[]; site: boolean; reasons: string[] }
 }
 
 /** Layout jobs of a whole suite, and the cap on a selected one. */
@@ -79,8 +89,6 @@ export const MATRIX_SHARDS = 4
  * spends about a minute on setup, the builds and the browser install, which a second job would pay again.
  */
 export const LAYOUT_TARGET_SECONDS = 600
-/** Cells a quality-matrix job carries before another pays for itself (about 2 s a cell three at a time, a minute of builds a job). */
-export const MATRIX_TARGET_CELLS = 150
 
 export type Weights = Readonly<Record<string, number>>
 
@@ -99,6 +107,35 @@ export function parseLayoutJobLog(log: string): Record<string, number> {
     /\blayout-seconds (\S+\.layout\.test\.ts) (\d+(?:\.\d+)?)\r?$/gm,
   ))
     seconds[file as string] = Number(value)
+  return seconds
+}
+
+/**
+ * The seconds each unit file took, from a unit job's log: a file that ran in a process of its own took what the process
+ * did (its imports are most of it), any other the sum of its tests' timings under its header.
+ */
+export function parseUnitJobLog(log: string): Record<string, number> {
+  const seconds: Record<string, number> = {}
+  let alone = 0
+  let file: string | null = null
+  for (const raw of log.split('\n')) {
+    const line = raw.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z /, '').trimEnd()
+    const process = /^unit-test: process \d+\/\d+ \((\d+) files\), exit \d+, ([\d.]+)s/.exec(line)
+    if (process) {
+      alone = process[1] === '1' ? Number(process[2]) : 0
+      file = null
+      continue
+    }
+    const header = /^(?:##\[group\]|::group::)?(\S+\.(?:test|spec)\.[cm]?[jt]sx?):$/.exec(line)
+    if (header) {
+      file = header[1] as string
+      seconds[file] = alone
+      continue
+    }
+    const timed = /^\((?:pass|fail)\) .* \[([\d.]+)(ms|s)\]$/.exec(line)
+    if (timed && file !== null && alone === 0)
+      seconds[file] = (seconds[file] ?? 0) + Number(timed[1]) / (timed[2] === 'ms' ? 1000 : 1)
+  }
   return seconds
 }
 
@@ -168,7 +205,9 @@ export function layoutGroups(shards: readonly LayoutShard[]): LayoutShard[][] {
 export interface MatrixAnswer {
   mode: MatrixMode
   pages: string[]
+  core: boolean
   cost: number
+  site?: boolean
   reasons: string[]
 }
 
@@ -184,14 +223,40 @@ export interface PlanInput {
   astro: MatrixAnswer
 }
 
-const WHOLE: MatrixAnswer = { mode: 'all', pages: [], cost: 0, reasons: [] }
+const WHOLE: MatrixAnswer = { mode: 'all', pages: [], core: false, cost: 0, reasons: [] }
 
-function matrixShards(count: number, routes: string): MatrixShard[] {
-  return Array.from({ length: count }, (_, i) => ({ n: i + 1, of: count, routes }))
+/** What a push to master runs of each matrix: the core cells, and one Astro part per family. */
+const MASTER_QUALITY: MatrixAnswer = {
+  mode: 'pages',
+  pages: [],
+  core: true,
+  cost: CORE.length,
+  reasons: ['a push to master runs the core; the night runs every cell'],
+}
+const MASTER_ASTRO: MatrixAnswer = {
+  mode: 'pages',
+  pages: [...SMOKE_PARTS],
+  core: true,
+  cost: SMOKE_PARTS.length,
+  reasons: ['a push to master measures one part per family; the night measures every part'],
+}
+
+/** The quality-matrix jobs: the whole matrix is sharded, a selection is one job. */
+function qualityJobs(quality: MatrixAnswer): MatrixShard[] {
+  if (quality.mode === 'skip') return []
+  if (quality.mode === 'pages')
+    return [{ n: 1, of: 1, run: 'sampled', routes: quality.pages.join(','), core: quality.core }]
+  return Array.from({ length: MATRIX_SHARDS }, (_, i) => ({
+    n: i + 1,
+    of: MATRIX_SHARDS,
+    run: 'whole',
+    routes: '',
+    core: false,
+  }))
 }
 
 export function buildPlan(input: PlanInput): Plan {
-  const full = input.mode === 'full'
+  const full = input.mode !== 'selected'
   const layoutFiles = full ? input.layoutSuite : input.layoutSelected
   const whole = layoutFiles.length === input.layoutSuite.length
   // never a shard without a file: `bun test` with no path would run the whole repo
@@ -199,17 +264,11 @@ export function buildPlan(input: PlanInput): Plan {
     layoutFiles.length,
     (full || whole ? LAYOUT_JOBS : layoutJobs(layoutFiles, input.weights)) * LAYOUT_LANES,
   )
-  const quality = full ? WHOLE : input.quality
-  const astro = full ? WHOLE : input.astro
-  const qualityShards =
-    quality.mode === 'skip'
-      ? []
-      : quality.mode === 'all'
-        ? matrixShards(MATRIX_SHARDS, '')
-        : matrixShards(
-            Math.min(MATRIX_SHARDS, Math.max(1, Math.ceil(quality.cost / MATRIX_TARGET_CELLS))),
-            quality.pages.join(','),
-          )
+  const quality =
+    input.mode === 'full' ? WHOLE : input.mode === 'master' ? MASTER_QUALITY : input.quality
+  const astro = input.mode === 'full' ? WHOLE : input.mode === 'master' ? MASTER_ASTRO : input.astro
+  const because = (own: readonly string[]): string[] =>
+    input.mode === 'full' ? ['the nightly run and a dispatch run everything'] : [...own]
   return {
     mode: input.mode,
     unit: full ? 'all' : 'changed',
@@ -223,14 +282,16 @@ export function buildPlan(input: PlanInput): Plan {
     quality: {
       mode: quality.mode,
       routes: quality.mode === 'pages' ? quality.pages : [],
+      core: quality.mode === 'pages' && quality.core,
       cells: quality.mode === 'pages' ? quality.cost : null,
-      shards: qualityShards,
-      reasons: full ? ['every cell runs on master'] : quality.reasons,
+      shards: qualityJobs(quality),
+      reasons: because(quality.reasons),
     },
     astro: {
       mode: astro.mode,
       parts: astro.mode === 'pages' ? astro.pages : [],
-      reasons: full ? ['every part runs on master'] : astro.reasons,
+      site: astro.mode === 'all' || astro.site === true,
+      reasons: because(astro.reasons),
     },
   }
 }
@@ -240,9 +301,11 @@ const list = (items: readonly string[]): string => items.map((item) => `  - \`${
 /** The summary a run shows: what runs and why, every file, route and part named. */
 export function summarize(plan: Plan): string {
   const lines: string[] = [
-    plan.mode === 'full'
-      ? '## CI: the whole suite (master, or a dispatch)'
-      : "## CI: what this pull request's changes reach",
+    {
+      full: '## CI: the whole suite and both whole matrices (the nightly run, or a dispatch)',
+      master: "## CI: master, the whole unit and layout suites and the matrices' core",
+      selected: "## CI: what this pull request's changes reach",
+    }[plan.mode],
     '',
     '- **static jobs** (checks, gate, node-cli, site): whole',
     `- **unit**: ${plan.unit === 'all' ? 'the whole suite' : "the tests the changes reach (scripts/unit-test.ts --changed, `make test-fast`'s rule)"}`,
@@ -260,17 +323,17 @@ export function summarize(plan: Plan): string {
       ? '- **quality matrix**: no page is reached'
       : quality.mode === 'all'
         ? `- **quality matrix**: every cell, ${quality.shards.length} jobs`
-        : `- **quality matrix**: ${quality.routes.length} routes, ${quality.cells} cells, ${quality.shards.length} job${quality.shards.length === 1 ? '' : 's'}`,
+        : `- **quality matrix**: ${quality.cells} cells in one job: ${quality.core ? `the core and ` : ''}${quality.routes.length} routes`,
   )
-  if (quality.mode === 'pages') lines.push(list(quality.routes))
+  if (quality.routes.length > 0) lines.push(list(quality.routes))
   lines.push(
     astro.mode === 'skip'
       ? '- **Astro matrix**: no part is reached'
       : astro.mode === 'all'
-        ? '- **Astro matrix**: every part'
-        : `- **Astro matrix**: ${astro.parts.length} parts`,
+        ? '- **Astro matrix**: every part and the site pages'
+        : `- **Astro matrix**: ${astro.parts.length} parts${astro.site ? ' and the site pages' : ''}`,
   )
-  if (astro.mode === 'pages') lines.push(list(astro.parts))
+  if (astro.parts.length > 0) lines.push(list(astro.parts))
   const reasons = [
     ...layout.reasons,
     ...quality.reasons.map((r) => `quality: ${r}`),
@@ -306,8 +369,10 @@ export interface CiJob {
   of?: number
   /** a layout job's shards, the JSON scripts/ci-lanes.ts reads from `LANES` */
   lanes?: string
-  /** a quality-matrix shard's BASALT_MATRIX_ROUTES */
+  /** a quality-matrix shard's QUALITY_MATRIX, BASALT_MATRIX_ROUTES and BASALT_MATRIX_CORE */
+  run?: MatrixRun
   routes?: string
+  core?: boolean
 }
 
 /**
@@ -338,17 +403,25 @@ export function planJobs(plan: Plan): CiJob[] {
         shards.map(({ n, files }) => ({ n, files: files.map((f) => `./${f}`) })),
       ),
     })
-  for (const { n, of, routes } of plan.quality.shards)
+  // A whole matrix has job names of its own: the factory heals a red check by its name, so a push's green core
+  // must not heal what the night found red.
+  for (const { n, of, run, routes, core } of plan.quality.shards)
     jobs.push({
-      name: `quality-matrix (${n}/${of})`,
+      name: `${run === 'whole' ? 'whole ' : ''}quality-matrix (${n}/${of})`,
       kind: 'quality-matrix',
       history: '1',
       n,
       of,
+      run,
       routes,
+      core,
     })
   if (plan.astro.mode !== 'skip')
-    jobs.push({ name: 'astro-matrix', kind: 'astro-matrix', history: '1' })
+    jobs.push({
+      name: `${plan.astro.mode === 'all' ? 'whole ' : ''}astro-matrix`,
+      kind: 'astro-matrix',
+      history: '1',
+    })
   return jobs
 }
 
@@ -362,7 +435,8 @@ export function outputs(plan: Plan): Record<string, string> {
     layout_whole: String(plan.layout.whole),
     quality_jobs: String(plan.quality.shards.length),
     quality_cells: plan.quality.cells === null ? '' : String(plan.quality.cells),
-    astro_parts: plan.astro.parts.join(','),
+    astro_parts: plan.astro.mode === 'all' ? 'all' : plan.astro.parts.join(',') || 'none',
+    astro_site: plan.astro.site ? '1' : '0',
   }
 }
 
@@ -407,17 +481,29 @@ function gh(args: string[]): string {
   return out.stdout
 }
 
-/** The seconds of every layout file of one full run, from the logs of its layout jobs. */
-function runSeconds(runId: string): Record<string, number> {
+/** The seconds of every file of one full run, from the logs of the jobs whose name starts with `jobs`. */
+function runSeconds(
+  runId: string,
+  jobs: string,
+  parse: (log: string) => Record<string, number>,
+): Record<string, number> {
   const ids = gh([
     'api',
     `repos/{owner}/{repo}/actions/runs/${runId}/jobs?per_page=100`,
     '--jq',
-    '.jobs[] | select(.name | startswith("layout (")) | .id',
+    `.jobs[] | select(.name | startswith("${jobs}")) | .id`,
   ])
   const merged: Record<string, number> = {}
+  // the raw log: `gh run view --log` prefixes each line with the job and step, which the unit lines are not read through
   for (const id of ids.split('\n').filter(Boolean))
-    Object.assign(merged, parseLayoutJobLog(gh(['run', 'view', '--job', id, '--log'])))
+    Object.assign(
+      merged,
+      parse(
+        Bun.stripANSI(
+          gh(['api', '--allow-escape-sequences', `repos/{owner}/{repo}/actions/jobs/${id}/logs`]),
+        ),
+      ),
+    )
   return merged
 }
 
@@ -435,14 +521,22 @@ if (import.meta.main) {
       )
       process.exit(2)
     }
-    const runs = rest.map(runSeconds)
+    const weigh = (
+      jobs: string,
+      parse: (log: string) => Record<string, number>,
+      keep: (file: string) => boolean,
+    ): Record<string, number> =>
+      Object.fromEntries(
+        Object.entries(medianWeights(rest.map((run) => runSeconds(run, jobs, parse)))).filter(
+          ([file]) => keep(file),
+        ),
+      )
     const known = new Set(listLayoutTests(LAYOUT))
-    const layout = Object.fromEntries(
-      Object.entries(medianWeights(runs)).filter(([file]) => known.has(file)),
-    )
-    writeFileSync(WEIGHTS_FILE, JSON.stringify({ layout }, null, 2) + '\n')
+    const layout = weigh('layout (', parseLayoutJobLog, (file) => known.has(file))
+    const unit = weigh('unit', parseUnitJobLog, existsSync)
+    writeFileSync(WEIGHTS_FILE, JSON.stringify({ layout, unit }, null, 2) + '\n')
     console.log(
-      `ci-plan: ${Object.keys(layout).length} layout files weighed over ${runs.length} runs, written to ${WEIGHTS_FILE}`,
+      `ci-plan: ${Object.keys(layout).length} layout and ${Object.keys(unit).length} unit files weighed over ${rest.length} runs, written to ${WEIGHTS_FILE}`,
     )
   } else if (command === 'plan') {
     const flag = (name: string): string | undefined => {
@@ -450,8 +544,8 @@ if (import.meta.main) {
       return at > -1 ? rest[at + 1] : undefined
     }
     const mode = flag('--mode') ?? 'selected'
-    if (mode !== 'selected' && mode !== 'full') {
-      console.error('ci-plan: --mode is selected or full')
+    if (mode !== 'selected' && mode !== 'master' && mode !== 'full') {
+      console.error('ci-plan: --mode is selected, master or full')
       process.exit(2)
     }
     const base = flag('--base') ?? 'origin/master'
@@ -486,7 +580,7 @@ if (import.meta.main) {
     readOutputsTo(process.env['GITHUB_OUTPUT'], outputs(plan))
   } else {
     console.error(
-      'usage: bun scripts/ci-plan.ts plan [--mode selected|full] [--base <ref>] | weights <run-id>...',
+      'usage: bun scripts/ci-plan.ts plan [--mode selected|master|full] [--base <ref>] | weights <run-id>...',
     )
     process.exit(2)
   }

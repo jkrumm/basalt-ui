@@ -14,10 +14,13 @@ import {
   outputs,
   packLayout,
   parseLayoutJobLog,
+  parseUnitJobLog,
   summarize,
   weightOf,
 } from './ci-plan'
 import type { CiJob, MatrixAnswer, PlanInput } from './ci-plan'
+import { SMOKE_PARTS } from './matrix-select'
+import { CORE } from '../packages/basalt-ui/tests/quality/matrix/core'
 
 const SUITE = Array.from(
   { length: 40 },
@@ -29,6 +32,7 @@ const WEIGHTS = Object.fromEntries(SUITE.map((file, i) => [file, i < 4 ? 80 : 10
 const SKIP: MatrixAnswer = {
   mode: 'skip',
   pages: [],
+  core: false,
   cost: 0,
   reasons: ['no matrix input changed'],
 }
@@ -61,6 +65,28 @@ describe('parseLayoutJobLog', () => {
     expect(parseLayoutJobLog('::group::packages/x/a.layout.test.ts:\n(pass) a [5.00ms]')).toEqual(
       {},
     )
+  })
+})
+
+describe('parseUnitJobLog', () => {
+  const log = [
+    '2026-11-29T10:00:00.000Z unit-test: process 1/2 (1 files), exit 0, 30.5s',
+    '2026-11-29T10:00:00.000Z ##[group]scripts/slow.test.ts:',
+    '2026-11-29T10:00:00.000Z (pass) a > one [500.00ms]',
+    '2026-11-29T10:00:01.000Z unit-test: process 2/2 (2 files), exit 0, 9.0s',
+    '2026-11-29T10:00:01.000Z ##[group]src/a.test.ts:',
+    '2026-11-29T10:00:01.000Z (pass) a > one [500.00ms]',
+    '2026-11-29T10:00:01.000Z (fail) a > two [1.50s]',
+    '2026-11-29T10:00:01.000Z src/b.test.ts:',
+    '2026-11-29T10:00:01.000Z (pass) b [4.00ms]',
+  ].join('\n')
+
+  it("weighs a file with a process of its own by the process, any other by its tests' time", () => {
+    expect(parseUnitJobLog(log)).toEqual({
+      'scripts/slow.test.ts': 30.5,
+      'src/a.test.ts': 2,
+      'src/b.test.ts': 0.004,
+    })
   })
 })
 
@@ -128,8 +154,21 @@ describe('buildPlan', () => {
     expect(plan.layout.whole).toBe(true)
     expect(plan.quality.mode).toBe('all')
     expect(plan.quality.shards).toHaveLength(MATRIX_SHARDS)
+    expect(plan.quality.shards.map((s) => s.run)).toEqual(Array(MATRIX_SHARDS).fill('whole'))
     expect(plan.quality.cells).toBeNull()
     expect(plan.astro.mode).toBe('all')
+    expect(outputs(plan)['astro_parts']).toBe('all')
+    expect(outputs(plan)['astro_site']).toBe('1')
+  })
+
+  it('a push to master runs the whole unit and layout suites, the core in one job and one Astro part per family', () => {
+    const plan = buildPlan(input({ mode: 'master' }))
+    expect(plan.unit).toBe('all')
+    expect(plan.layout.whole).toBe(true)
+    expect(plan.quality.shards).toEqual([{ n: 1, of: 1, run: 'sampled', routes: '', core: true }])
+    expect(plan.quality.cells).toBe(CORE.length)
+    expect(plan.astro.parts).toEqual([...SMOKE_PARTS])
+    expect(outputs(plan)['astro_site']).toBe('0')
   })
 
   it('one component: one layout job, one matrix job, the parts named', () => {
@@ -139,17 +178,20 @@ describe('buildPlan', () => {
         quality: {
           mode: 'pages',
           pages: ['/ui/button', '/table'],
+          core: false,
           cost: 6,
           reasons: ['routes reached'],
         },
-        astro: { mode: 'pages', pages: ['button'], cost: 1, reasons: [] },
+        astro: { mode: 'pages', pages: ['button'], core: false, cost: 1, reasons: [] },
       }),
     )
     expect(plan.unit).toBe('changed')
     expect(plan.layout.shards.map((s) => s.files.length)).toEqual([1, 1])
     expect(outputs(plan)['layout_jobs']).toBe('1')
     expect(plan.layout.whole).toBe(false)
-    expect(plan.quality.shards).toEqual([{ n: 1, of: 1, routes: '/ui/button,/table' }])
+    expect(plan.quality.shards).toEqual([
+      { n: 1, of: 1, run: 'sampled', routes: '/ui/button,/table', core: false },
+    ])
     expect(plan.quality.cells).toBe(6)
     expect(plan.astro.parts).toEqual(['button'])
   })
@@ -169,26 +211,22 @@ describe('buildPlan', () => {
     ])
   })
 
-  it('a harness change (the selectors answer all) runs the suites sharded as a full run does', () => {
+  it('a site-only change starts the Astro job with no part to measure', () => {
     const plan = buildPlan(
-      input({
-        layoutSelected: SUITE,
-        quality: { mode: 'all', pages: [], cost: 0, reasons: ['the harness'] },
-        astro: { mode: 'all', pages: [], cost: 0, reasons: [] },
-      }),
+      input({ astro: { mode: 'pages', pages: [], core: false, cost: 0, site: true, reasons: [] } }),
     )
-    expect(plan.layout.shards).toHaveLength(LAYOUT_JOBS * LAYOUT_LANES)
-    expect(plan.layout.whole).toBe(true)
-    expect(plan.quality.shards).toHaveLength(MATRIX_SHARDS)
-    expect(plan.quality.cells).toBeNull()
-    expect(plan.astro.mode).toBe('all')
+    expect(planJobs(plan).map((job) => job.name)).toContain('astro-matrix')
+    expect(outputs(plan)['astro_parts']).toBe('none')
+    expect(outputs(plan)['astro_site']).toBe('1')
   })
 
-  it('a long routes list earns a second matrix job', () => {
+  it('a long list of new routes stays one matrix job', () => {
     const plan = buildPlan(
-      input({ quality: { mode: 'pages', pages: ['/a', '/b'], cost: 151, reasons: [] } }),
+      input({
+        quality: { mode: 'pages', pages: ['/a', '/b'], core: true, cost: 200, reasons: [] },
+      }),
     )
-    expect(plan.quality.shards.map((s) => s.of)).toEqual([2, 2])
+    expect(plan.quality.shards.map((s) => s.of)).toEqual([1])
   })
 })
 
@@ -204,8 +242,16 @@ describe('planJobs', () => {
       ...Array.from({ length: LAYOUT_JOBS }, (_, i) => `layout (${i + 1}/${LAYOUT_JOBS})`),
       ...Array.from(
         { length: MATRIX_SHARDS },
-        (_, i) => `quality-matrix (${i + 1}/${MATRIX_SHARDS})`,
+        (_, i) => `whole quality-matrix (${i + 1}/${MATRIX_SHARDS})`,
       ),
+      'whole astro-matrix',
+    ])
+  })
+
+  it("gives a push's matrix jobs other names, so its green heals no red of the whole matrices", () => {
+    const names = planJobs(buildPlan(input({ mode: 'master' }))).map((job) => job.name)
+    expect(names.filter((name) => name.includes('matrix'))).toEqual([
+      'quality-matrix (1/1)',
       'astro-matrix',
     ])
   })
@@ -276,14 +322,20 @@ describe('summarize', () => {
         input({
           layoutSelected: [SUITE[10] as string],
           layoutReasons: ['layout-select: 1 of 40'],
-          quality: { mode: 'pages', pages: ['/ui/button'], cost: 3, reasons: ['button'] },
-          astro: { mode: 'pages', pages: ['button'], cost: 1, reasons: [] },
+          quality: {
+            mode: 'pages',
+            pages: ['/ui/button'],
+            core: false,
+            cost: 3,
+            reasons: ['button'],
+          },
+          astro: { mode: 'pages', pages: ['button'], core: false, cost: 1, reasons: [] },
         }),
       ),
     )
     expect(text).toContain(SUITE[10] as string)
     expect(text).toContain('/ui/button')
-    expect(text).toContain('1 routes, 3 cells')
+    expect(text).toContain('3 cells in one job: 1 routes')
     expect(text).toContain('layout-select: 1 of 40')
   })
 

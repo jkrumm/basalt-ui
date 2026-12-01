@@ -1,42 +1,42 @@
 #!/usr/bin/env bun
 /**
- * Which quality-matrix cells and which Astro-matrix parts a pull request's CI run runs: the planner (scripts/ci-plan.ts)
- * asks this selector for the pull request head against its merge base, and `make merge-guard` refuses a head without that
- * green run. No local gate runs the selection (`make check-fast` runs no browser). Master's CI run (a push, or a dispatch)
- * runs every cell and every part, sharded, for the newest head only, and finds what this selection missed. A lead never runs
- * the whole quality matrix locally; `make quality-matrix` and `make check` do.
+ * Which quality-matrix cells and which Astro-matrix parts a branch runs: a pull request's CI run (the planner,
+ * scripts/ci-plan.ts, asks this selector for the head against its merge base, and `make merge-guard` refuses a head
+ * without that green run) and a lead's `make quality-matrix` / `make astro-matrix`. Both whole matrices run once a
+ * night on master (.github/workflows/ci.yml, `schedule`) and find what a selection missed.
  *
  * Quality matrix (default), per changed file:
  *
  *   - not a matrix input (QUALITY_INPUTS)                                   -> nothing
- *   - the matrix harness: its tests and support    -> all
  *   - a new route file                                                      -> its page (a layout: every page under it),
  *     whatever the cap: no run ever drew it
  *   - an additive diff of the scenario registry, the scenario info or the
  *     demo series (a new entry moves no page that does not use it)          -> the scenario routes it adds
- *   - a manifest or lockfile, a deleted file, a file the graph cannot read,
- *     or a module the app shell imports (every page renders it)            -> the smoke set
- *   - a source module the harness imports (its assertions and pre-paint script) -> the smoke set and the pages that import it (the smoke set alone past half the pages)
+ *   - the matrix's own code, a manifest or lockfile, a deleted file, a file
+ *     the graph cannot read, or a module the app shell imports              -> the core cells
+ *   - a source module the harness imports (its assertions and pre-paint script) -> the core and the pages that import it
  *   - a module some pages import, through any chain (scripts/import-graph.ts) -> those pages
  *   - a source no page imports (a test, a CLI module)                      -> nothing
  *
- * The routes a change reaches run in full when they fit CAP_CELLS; a change that reaches more than half the pages runs the
- * smoke set (one route per part family, every cell of it); between the two, the smoke set plus an even sample of the
- * reached routes up to the cap. Nothing reached: skip.
+ * The pages a change reaches run all their cells when they fit CAP_CELLS; a change that reaches more than half the pages
+ * runs the core (tests/quality/matrix/core.ts, one cell per guarded thing); between the two, the core plus an even sample
+ * of the reached pages up to the cap. Nothing reached: skip.
  *
  * Astro matrix (`--astro`): the same rule over the parts of apps/playground-astro (src/parts/<family>/<id>.tsx, the graph
- * from each part's demo module); its scripts, config, registry and record are its harness (all), its layout and probe are
- * on every page (smoke), a family's index.ts selects that family. The package's build shape (its manifest and build config)
- * is the smoke set: the matrix measures the build.
+ * from each part's demo module), with one part per family as its smoke set: its scripts, config, registry and record, its
+ * layout and probe, and the package's build shape (the matrix measures the build) run the smoke set, a family's index.ts
+ * that family. The site pages are checked when the site's own files changed.
  *
- * Usage: `bun scripts/matrix-select.ts [--astro] [--base <ref>]` prints `skip`, `all`, `routes <comma list>` (quality) or
- * `parts <comma list>` (--astro) on stdout and the reasons on stderr; `--json` prints `{mode, pages, cost, reasons}` instead. The
- * changed set is the merge base with `<ref>` (default `origin/master`) through the working tree, untracked files included.
- * No merge base: `all`.
+ * Usage: `bun scripts/matrix-select.ts [--astro] [--base <ref>]` prints the make variables of the run on stdout
+ * (`BASALT_MATRIX_CORE=<0|1> BASALT_MATRIX_ROUTES=<list>`, or `ASTRO_PARTS=<list|none|all> ASTRO_SITE=<0|1>`), or
+ * `skip`, and the reasons on stderr; `--json` prints the selection as one object. The changed set is the merge base with
+ * `<ref>` (default `origin/master`) through the working tree, untracked files included. No merge base: the core, or
+ * every Astro part.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { CORE, CORE_CAP } from '../packages/basalt-ui/tests/quality/matrix/core'
 import { createImportGraph } from './import-graph'
 import type { ImportGraph } from './import-graph'
 
@@ -93,24 +93,6 @@ const BUILD_SHAPE: readonly string[] = [
   'packages/basalt-ui/scripts/fix-esm-extensions.mjs',
 ]
 
-/**
- * One route per part family, at the matrix's two sampled cells and its two hover cells each (32 cells): the controls kit
- * (the primitives), the cards, the charts, the data table, the whole form, the authored MDX page and the expression app's
- * index (the only page of the second shell). The top layout's fixture page (`/kit/top-layout`) is the only page that draws
- * `AppShell layout="top"`, so a shell change must reach it before master does. Every other page renders a shell, so it
- * needs no route of its own.
- */
-export const SMOKE_ROUTES: readonly string[] = [
-  '/cards',
-  '/charts',
-  '/kit/controls',
-  '/kit/forms/whole',
-  '/kit/top-layout',
-  '/scenarios',
-  '/scenarios/mdx',
-  '/table',
-]
-
 /** One part per family of apps/playground-astro (FAMILIES in src/parts/types.ts). */
 export const SMOKE_PARTS: readonly string[] = [
   'app-shell',
@@ -122,12 +104,9 @@ export const SMOKE_PARTS: readonly string[] = [
   'stat-card',
 ]
 
-/**
- * The most cells a reached set runs in a pull request's run: 48 cells at 4.8 s a cell (2026-11-21, a loaded mini) is
- * under four minutes. The whole sampled matrix is master's.
- */
-export const CAP_CELLS = 48
-/** The most Astro parts a reached set measures in a pull request's run: the whole matrix is 90 parts in about five minutes. */
+/** The most quality cells a pull request's run runs, in one job under five minutes; the whole matrix is the night's. */
+export const CAP_CELLS = CORE_CAP
+/** The most Astro parts a reached set measures in a pull request's run: the whole matrix is the night's. */
 export const CAP_PARTS = 24
 
 /** The two apps the quality matrix serves; each registers scenarios under `src/scenarios`. */
@@ -181,7 +160,17 @@ export interface PageModel {
 export type Selection =
   | { mode: 'skip'; reasons: string[] }
   | { mode: 'all'; reasons: string[] }
-  | { mode: 'pages'; pages: string[]; cost: number; reasons: string[] }
+  | {
+      mode: 'pages'
+      pages: string[]
+      /** quality: the core cells run beside the pages. Astro: the smoke parts are among the pages. */
+      core: boolean
+      /** quality cells, or Astro parts */
+      cost: number
+      /** Astro: the site pages are built and checked too */
+      site?: boolean
+      reasons: string[]
+    }
 
 export interface SelectInput {
   /** repo-relative paths changed on the branch (committed, staged, unstaged, untracked) */
@@ -220,8 +209,12 @@ type Special = { pages: string[]; reason: string; smoke?: true; always?: true }
 
 interface Rules {
   inputs: readonly string[]
+  /** the matrix's own code: a change to it runs the smoke set */
   harness: readonly string[]
+  /** the pages of the smoke set; none for the quality matrix, whose smoke set is cells, not pages */
   smoke: readonly string[]
+  /** the cost of a set of pages, with or without the smoke set beside it */
+  total: (core: boolean, pages: ReadonlySet<string>, cost: (page: string) => number) => number
   cap: number
   /** a rule for one changed file before the graph: the pages it names or the smoke set, or `null` to ask the graph */
   special?: (file: string, input: SelectInput) => Special | null
@@ -237,8 +230,10 @@ function select(input: SelectInput, rules: Rules): Selection {
   const always = new Set<string>()
   let smoke = ''
   for (const file of changed) {
-    if (under(file, rules.harness))
-      return { mode: 'all', reasons: [`the matrix harness changed: ${file}`] }
+    if (under(file, rules.harness)) {
+      smoke ||= `${file} is the matrix's own code`
+      continue
+    }
     if (model.harness.has(file)) smoke ||= `${file} is imported by the matrix harness`
     const special = rules.special?.(file, input)
     if (special) {
@@ -265,28 +260,39 @@ function select(input: SelectInput, rules: Rules): Selection {
   }
   const all = model.pages.size
   if (reached.size > all / 2) smoke ||= `the change reaches ${reached.size} of ${all} pages`
-  const sum = (pages: Iterable<string>): number =>
-    [...pages].reduce((total, page) => total + model.cost(page), 0)
-  const picked = new Set<string>([...(smoke ? rules.smoke : []), ...always])
+  let core = smoke !== ''
+  const picked = new Set<string>([...(core ? rules.smoke : []), ...always])
   if (smoke) reasons.push(`smoke set: ${smoke}`)
+  const cost = (pages: Iterable<string>): number => rules.total(core, new Set(pages), model.cost)
   const rest = [...reached].filter((page) => !picked.has(page)).toSorted()
-  if (!smoke || reached.size <= all / 2) {
-    if (sum(picked) + sum(rest) <= rules.cap) for (const page of rest) picked.add(page)
+  if (!core || reached.size <= all / 2) {
+    if (cost([...picked, ...rest]) <= rules.cap) for (const page of rest) picked.add(page)
     else {
-      if (!smoke) for (const page of rules.smoke) picked.add(page)
+      if (!core) for (const page of rules.smoke) picked.add(page)
+      core = true
       const room = rest.filter((page) => !picked.has(page))
       let count = room.length
-      while (count > 0 && sum(picked) + sum(spread(room, count)) > rules.cap) count -= 1
+      while (count > 0 && cost([...picked, ...spread(room, count)]) > rules.cap) count -= 1
       for (const page of spread(room, count)) picked.add(page)
       reasons.push(
         `${reached.size} pages reached, over the cap of ${rules.cap}: the smoke set and ${count} of them`,
       )
     }
   }
-  if (picked.size === 0)
+  if (!core && picked.size === 0)
     return { mode: 'skip', reasons: [...reasons, 'no page reaches the change'] }
   const pages = [...picked].toSorted()
-  return { mode: 'pages', pages, cost: sum(pages), reasons }
+  return { mode: 'pages', pages, core, cost: cost(pages), reasons }
+}
+
+/** The core cells and every other cell of `pages`: a core cell of a named page is one cell. */
+export function qualityCells(
+  core: boolean,
+  pages: ReadonlySet<string>,
+  cost: (page: string) => number,
+): number {
+  const own = [...pages].reduce((sum, page) => sum + cost(page), 0)
+  return own + (core ? CORE.filter((cell) => !pages.has(cell.route)).length : 0)
 }
 
 /** The quality-matrix rule: the scenario registry's additive diffs name their routes, the rest is the graph. */
@@ -294,7 +300,8 @@ export function selectMatrix(input: SelectInput): Selection {
   return select(input, {
     inputs: QUALITY_INPUTS,
     harness: QUALITY_HARNESS,
-    smoke: SMOKE_ROUTES,
+    smoke: [],
+    total: qualityCells,
     cap: CAP_CELLS,
     special: (file, { added, diffOf, model }) => {
       if (isRoute(file) && added(file)) {
@@ -323,6 +330,13 @@ function recordParts(diff: string): { ids: string[]; other: boolean } {
   return { ids: [...new Set(ids)], other }
 }
 
+/** The site's own files: a change to one builds and checks the site pages in a partial run; the night checks them whatever changed. */
+const SITE: readonly string[] = [
+  'apps/playground-astro/site',
+  'apps/playground-astro/astro.site.config.mjs',
+  'apps/playground-astro/scripts/site-pages.ts',
+]
+
 /**
  * The Astro-matrix rule: a family's index selects the family, a record line its part, the matrix's own code and the
  * package's build shape the smoke set; a package file outside src and the build shape (a test, a doc, a gate) none.
@@ -331,10 +345,24 @@ export function selectAstro(
   input: SelectInput,
   families: ReadonlyMap<string, readonly string[]>,
 ): Selection {
+  const selection = selectAstroParts(input, families)
+  if (!input.changed.some((file) => under(file, SITE))) return selection
+  if (selection.mode === 'all') return selection
+  const reasons = [...selection.reasons, 'the site changed: its pages are checked']
+  return selection.mode === 'pages'
+    ? { ...selection, site: true, reasons }
+    : { mode: 'pages', pages: [], core: false, cost: 0, site: true, reasons }
+}
+
+function selectAstroParts(
+  input: SelectInput,
+  families: ReadonlyMap<string, readonly string[]>,
+): Selection {
   return select(input, {
     inputs: ASTRO_INPUTS,
     harness: [],
     smoke: SMOKE_PARTS,
+    total: (_core, pages) => pages.size,
     cap: CAP_PARTS,
     special: (file, { diffOf }) => {
       if (under(file, ASTRO_HARNESS))
@@ -426,7 +454,7 @@ export function qualityModel(root: string): PageModel & { unresolved: string[]; 
   const ids = scenarioIds(root, 'apps/playground')
   const shared = new Set<string>()
   const pages = new Map<string, Set<string>>()
-  /** quality-matrix cells per route: two per occurrence in routes.ts (a `x.tsx` and `x/index.tsx` share a path) */
+  /** quality cells per route of routes.ts: two (a `x.tsx` and `x/index.tsx` share a path and its cells) */
   const sampled = new Map<string, number>()
   const add = (path: string, files: Iterable<string>): void => {
     const set = pages.get(path) ?? new Set<string>()
@@ -454,7 +482,7 @@ export function qualityModel(root: string): PageModel & { unresolved: string[]; 
         .filter((part, i, all) => !(part === 'index' && i === all.length - 1))
         .map((part) => (part === '$name' ? ids[0] : part === '$id' ? '12' : part))
         .join('/')}`
-      sampled.set(path, (sampled.get(path) ?? 0) + 2)
+      sampled.set(path, 2)
       add(
         path,
         graph.reach(
@@ -525,6 +553,27 @@ export function astroModel(root: string): PageModel & {
   }
 }
 
+// ── what the Makefile reads ───────────────────────────────────────────────────────────────────────
+
+/** The make variables of a selection, or `skip`. */
+export function makeVariables(selection: Selection, astro: boolean): string {
+  if (selection.mode === 'skip') return 'skip'
+  if (astro) {
+    if (selection.mode === 'all') return 'ASTRO_PARTS=all ASTRO_SITE=1'
+    return `ASTRO_PARTS=${selection.pages.join(',') || 'none'} ASTRO_SITE=${selection.site ? 1 : 0}`
+  }
+  if (selection.mode === 'all') return 'BASALT_MATRIX_CORE=1 BASALT_MATRIX_ROUTES='
+  return `BASALT_MATRIX_CORE=${selection.core ? 1 : 0} BASALT_MATRIX_ROUTES=${selection.pages.join(',')}`
+}
+
+function describeSelection(selection: Selection, astro: boolean): string {
+  if (selection.mode === 'skip') return 'skip'
+  if (selection.mode === 'all') return astro ? 'every part' : 'the core'
+  const pages = `${selection.pages.length} ${astro ? 'parts' : 'routes'}${selection.pages.length > 0 ? ` (${selection.pages.join(', ')})` : ''}`
+  if (astro) return `${pages}${selection.site ? ' and the site pages' : ''}`
+  return `${selection.cost} cells: ${selection.core ? 'the core and ' : ''}${pages}`
+}
+
 // ── CLI ───────────────────────────────────────────────────────────────────────────────────────────
 
 function git(args: string[]): string | null {
@@ -546,7 +595,10 @@ if (import.meta.main) {
   const mergeBase = git(['merge-base', base, 'HEAD'])?.trim()
   let selection: Selection
   if (!mergeBase) {
-    selection = { mode: 'all', reasons: [`no merge base with ${base}`] }
+    const reasons = [`no merge base with ${base}`]
+    selection = astro
+      ? { mode: 'all', reasons }
+      : { mode: 'pages', pages: [], core: true, cost: CORE.length, reasons }
   } else {
     const changed = new Set<string>()
     for (const args of [
@@ -576,29 +628,13 @@ if (import.meta.main) {
       selection = selectMatrix({ ...input, model: qualityModel(root) })
     }
   }
-  // --json: the answer as one object (CI's planner, scripts/ci-plan.ts, reads it); the text form below is for a run by hand
+  // --json: the answer as one object (CI's planner, scripts/ci-plan.ts, reads it); the form below is the Makefile's
   if (process.argv.includes('--json')) {
-    console.log(
-      JSON.stringify({
-        mode: selection.mode,
-        pages: selection.mode === 'pages' ? selection.pages : [],
-        cost: selection.mode === 'pages' ? selection.cost : 0,
-        reasons: selection.reasons,
-      }),
-    )
+    const empty = { pages: [], core: false, cost: 0, site: false }
+    console.log(JSON.stringify({ ...empty, ...selection }))
     process.exit(0)
   }
   for (const reason of selection.reasons) console.error(`${name}: ${reason}`)
-  if (selection.mode === 'pages') {
-    console.error(
-      `${name}: ${astro ? `${selection.cost} parts` : `${selection.pages.length} routes, ${selection.cost} cells`}; a pull request's CI run runs the same`,
-    )
-    for (const page of selection.pages) console.error(`  ${page}`)
-    console.log(`${astro ? 'parts' : 'routes'} ${selection.pages.join(',')}`)
-  } else {
-    console.error(
-      `${name}: ${selection.mode}; ${selection.mode === 'all' ? "a pull request's CI run runs every" : 'master runs every'} ${astro ? 'part' : 'cell'}`,
-    )
-    console.log(selection.mode)
-  }
+  console.error(`${name}: ${describeSelection(selection, astro)}`)
+  console.log(makeVariables(selection, astro))
 }

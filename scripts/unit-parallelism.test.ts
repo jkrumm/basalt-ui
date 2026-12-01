@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   DEFAULT_PEAK_MIB,
   MAX_PARALLEL,
+  longestFirst,
   parallelism,
   peakBudgetMib,
   pickNext,
@@ -13,6 +14,12 @@ describe('parallelism', () => {
     expect(parallelism({})).toBe(1)
     expect(parallelism({ FACTORY_STEP_CORES: '', FACTORY_STEP_MEM_MIB: 'many' })).toBe(1)
     expect(parallelism({ FACTORY_STEP_CORES: '0', FACTORY_STEP_MEM_MIB: '-4' })).toBe(1)
+  })
+
+  test("UNIT_WIDTH sets it without a grant, and a step host's grant wins over it", () => {
+    expect(parallelism({ UNIT_WIDTH: '3' })).toBe(3)
+    expect(parallelism({ UNIT_WIDTH: '3', FACTORY_STEP_CORES: '2' })).toBe(2)
+    expect(parallelism({ UNIT_WIDTH: '99' })).toBe(MAX_PARALLEL)
   })
 
   test('the smaller of cores and memory sets it', () => {
@@ -34,7 +41,29 @@ describe('parallelism', () => {
   })
 })
 
+describe('longestFirst', () => {
+  const weights = { a: 30, b: 1, c: 2, d: 10 }
+
+  test('starts the group with the most measured seconds first and keeps each group as it is', () => {
+    expect(longestFirst([['b', 'c'], ['a'], ['d', 'b']], weights)).toEqual([
+      ['a'],
+      ['d', 'b'],
+      ['b', 'c'],
+    ])
+  })
+
+  test('weighs a file nobody measured as the median', () => {
+    expect(longestFirst([['c'], ['new']], weights)).toEqual([['new'], ['c']])
+  })
+})
+
 describe('peakBudgetMib', () => {
+  test("UNIT_WIDTH_PEAK_MIB is the mini's: a step host's grant keeps UNIT_PEAK_MIB", () => {
+    const env = { UNIT_PEAK_MIB: '1792', UNIT_WIDTH_PEAK_MIB: '2816' }
+    expect(peakBudgetMib(env)).toBe(2816)
+    expect(peakBudgetMib({ ...env, FACTORY_STEP_CORES: '4' })).toBe(1792)
+  })
+
   test('defaults to the throughput budget, UNIT_PEAK_MIB overrides', () => {
     expect(peakBudgetMib({})).toBe(DEFAULT_PEAK_MIB)
     expect(peakBudgetMib({ UNIT_PEAK_MIB: 'lots' })).toBe(DEFAULT_PEAK_MIB)

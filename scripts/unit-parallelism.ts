@@ -15,11 +15,29 @@ export const DEFAULT_PEAK_MIB = 2048
 /**
  * The most resident memory the processes of one run may hold together, by their estimated cost. A grant is a ceiling
  * for the host, this is the step's own budget: 6 processes in parallel held 3.9 GiB where one at a time holds 1.7.
- * `UNIT_PEAK_MIB` overrides it (the CI unit job, which has its own 16 GiB runner and no peak budget).
+ * `UNIT_PEAK_MIB` overrides it (the CI unit job, which has its own 16 GiB runner and no peak budget), and without a
+ * step host's grant `UNIT_WIDTH_PEAK_MIB` overrides that: the budget `make test-fast` gives its processes on the mini.
  */
 export function peakBudgetMib(env: Readonly<Record<string, string | undefined>>): number {
-  const value = Number(env.UNIT_PEAK_MIB)
+  const granted = env.FACTORY_STEP_CORES || env.FACTORY_STEP_MEM_MIB
+  const value = Number((granted ? undefined : env.UNIT_WIDTH_PEAK_MIB) ?? env.UNIT_PEAK_MIB)
   return Number.isFinite(value) && value >= 1 ? value : DEFAULT_PEAK_MIB
+}
+
+/**
+ * The groups in the order a parallel run starts them: the longest first by the measured seconds of their files
+ * (scripts/ci-weights.json), so the processes end together instead of one long one starting last. A file nobody measured
+ * weighs the median. The groups themselves stay as they are: who shares a process does not change.
+ */
+export function longestFirst<T extends readonly string[]>(
+  groups: readonly T[],
+  weights: Readonly<Record<string, number>>,
+): T[] {
+  const known = Object.values(weights).toSorted((a, b) => a - b)
+  const median = known[Math.floor(known.length / 2)] ?? 1
+  const seconds = (group: T): number =>
+    group.reduce((sum, file) => sum + (weights[file] ?? median), 0)
+  return groups.toSorted((a, b) => seconds(b) - seconds(a))
 }
 
 /**
@@ -40,8 +58,9 @@ export function pickNext(input: {
 
 /**
  * The factory's step host grants a step its cores and memory (`FACTORY_STEP_CORES`, `FACTORY_STEP_MEM_MIB`); the
- * suite sizes itself to the smaller of the two. Neither set (the mini, CI, a bare `make test`): serial, which is
- * what bounds the peak there. A value that is not a positive number counts as unset.
+ * suite sizes itself to the smaller of the two. Neither set (the mini, a bare `make test`): `UNIT_WIDTH` processes,
+ * which `make test-fast` sets, and else serial, which is what bounds the peak there. A value that is not a positive
+ * number counts as unset.
  */
 export function parallelism(env: Readonly<Record<string, string | undefined>>): number {
   const grant = (key: string): number | null => {
@@ -50,7 +69,8 @@ export function parallelism(env: Readonly<Record<string, string | undefined>>): 
   }
   const cores = grant('FACTORY_STEP_CORES')
   const memory = grant('FACTORY_STEP_MEM_MIB')
-  if (cores === null && memory === null) return 1
+  if (cores === null && memory === null)
+    return Math.min(MAX_PARALLEL, Math.floor(grant('UNIT_WIDTH') ?? 1))
   const byCores = cores === null ? MAX_PARALLEL : Math.floor(cores)
   const byMemory = memory === null ? MAX_PARALLEL : Math.floor(memory / PER_PROCESS_MIB)
   return Math.max(1, Math.min(byCores, byMemory, MAX_PARALLEL))

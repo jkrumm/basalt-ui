@@ -69,6 +69,10 @@ to anything. It now retries (`--prefer-online`, so a cached metadata document ca
 to 3600 s, `die`s on an unexpected version, and exits 3 ("still propagating", not a failure) when the
 registry still serves the previous version at the deadline: 2.24.0 took ~25 min to be served.
 
+The CI preflight wants the run that ran everything on the head: a pull request's and a push's run hold only part of the
+two browser matrices. That run is the nightly on the head, or one you dispatch with
+`gh workflow run ci.yml --ref master -f sha=<sha>` (the preflight prints the command).
+
 `YES=1 make release` skips only the prompt. The wrapper's version gate is described in
 `packages/basalt-ui/MAINTAINING.md` § Major lines; its constants live in `scripts/release.sh`.
 
