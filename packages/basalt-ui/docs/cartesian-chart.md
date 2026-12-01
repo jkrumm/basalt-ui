@@ -17,9 +17,9 @@ fields, selection, custom marks, axis titles and y capping are in `cartesian-cha
 ## Signature
 
 ```ts
-CartesianChart<D>(props: CartesianChartProps<D>): ReactElement
+CartesianChart<D, X extends number | Date | string = string | number | Date>(props: CartesianChartProps<D, X>): ReactElement
   data: readonly D[]
-  x: XConfig<D>
+  x: XConfig<D, X>
   y?: YConfig
   y2?: Omit<YConfig, "gutter" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
   events?: readonly ChartEvent[]  // Dated events on the x axis, see {@link ChartEvent}

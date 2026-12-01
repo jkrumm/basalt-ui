@@ -17,7 +17,7 @@ lines, and names at the line ends or in the legend (`naming`).
 
 ```ts
 Lines<D>(props: LinesProps<D>): ReactElement
-  x: XConfig<D>
+  x: XConfig<D, string | number | Date>
   y?: YConfig
   y2?: Omit<YConfig, "gutter" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
   data: readonly D[]
