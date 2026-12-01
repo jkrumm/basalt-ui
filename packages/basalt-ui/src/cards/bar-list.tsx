@@ -7,7 +7,7 @@ import { ObjectMenu } from '../core/object-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
-import { resolvePhase } from '../core/phase'
+import { resolveFrame } from '../core/phase'
 import type { FrameState } from '../core/phase'
 import type { FocusLink } from '../core/list-link'
 import { useFormat } from '../core/format'
@@ -181,7 +181,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
   const emptyState = empty ?? (items.length === 0 ? { cause: t('lists.noItems') } : null)
   // The body holds `rows` rows of height: past that it scrolls, and the header says how many show.
   // Only a body that is drawn says it, so the frame fills no slot before ready.
-  const scrolls = items.length > rows && resolvePhase({ phase, empty: emptyState }).body
+  const scrolls = items.length > rows && resolveFrame({ phase, empty: emptyState }).body
   const drawn = items.map((item) => {
     const segments = series === undefined ? undefined : segmentsOf(item, series, scale, show)
     const value = Number.isFinite(item.value) ? show(item.value) : '—'

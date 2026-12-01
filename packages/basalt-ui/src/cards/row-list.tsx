@@ -7,7 +7,7 @@ import { ObjectMenu } from '../core/object-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
-import { resolvePhase } from '../core/phase'
+import { resolveFrame } from '../core/phase'
 import type { FrameState } from '../core/phase'
 import type { Tone } from '../core/ports'
 import type { IdLink } from '../core/list-link'
@@ -233,7 +233,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const standard = useStandardActions()
   const actions = props.actions ?? []
   const emptyState = empty ?? (items.length === 0 ? { cause: t('lists.noRows') } : null)
-  const scrolls = items.length > rows && resolvePhase({ phase, empty: emptyState }).body
+  const scrolls = items.length > rows && resolveFrame({ phase, empty: emptyState }).body
   return (
     <div data-slot="row-list" className="@container min-w-0">
       <Card flush>
