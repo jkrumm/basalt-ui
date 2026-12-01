@@ -53,8 +53,9 @@ passes `--bail`: within a job it reports every failure, and a master or dispatch
 
 Five steps may run off the mini (`project.yaml` `steps`, each a Makefile `$(call slot,<name>)`): the factory's step host builds `tools/step-image/Dockerfile`
 (Ubuntu 24.04, bun, the `.nvmrc` Node, jq, Chrome, `playwright-core`'s chromium-headless-shell, DejaVu as the fallback
-face, as on ubuntu-latest) and runs the step's command in it with its `carry` paths brought along. The make recipe's other
-lines (builds, `browser-shell`, the test picks) run on the caller's host, and the host sends no file back.
+face, as on ubuntu-latest; it builds for linux/amd64 and linux/arm64) and runs the step's command in it with its `carry`
+paths brought along. The make recipe's other lines (builds, `browser-shell`, the test picks) run on the caller's host, and
+the host sends no file back.
 
 | Step             | Make target                        | In front of the slot                              | In the slot                                                                        |
 | ---------------- | ---------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -68,7 +69,10 @@ A green run on the step host leaves no `.astro-matrix/` or failed-test memory in
 again on the mini, which leaves both. `quality-matrix` reads each app's `.basalt/sources.css` (gitignored, written by the
 app's build), so it is carried. Measured there 2026-11-30: the whole layout suite 53 min one file at a time, the whole
 quality matrix (then 426 cells) 31 min at three cells (2055 MiB peak), the whole Astro matrix 8 min. A whole quality
-matrix or a whole layout suite is no lead step.
+matrix or a whole layout suite is no lead step. Natively on arm64 (the MacBook's VM, 4 granted cores, run by hand
+2026-12-01): `unit-fast` 285 s against 626 s on the VPS for the same selection, the whole unit suite 241 s, the whole
+layout suite 506 s in three shards, the core quality cells 176 s, the whole Astro matrix 438 s, all green. A host runs
+the image natively only when its `FACTORY_STEP_HOSTS` entry says `linux/arm64`.
 
 The host reuses its worktree, so the playground's route tests write `routeTree.gen.ts` on every
 run and never trust the one they find. A red run there with no test names is reproduced from the host's copy (`~/factory-steps/basalt-ui/<slot>`: the
