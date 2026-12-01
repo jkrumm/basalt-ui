@@ -362,7 +362,7 @@ msgstr "Noch keine Flotteneinstellungen"
 #: src/cycle/shell-6/overview-page.tsx
 #: src/cycle/shell-6/services-page.tsx
 #: src/demo/kit-marks.ts
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
@@ -447,7 +447,7 @@ msgstr "Bearbeitete Anfragen pro Tag."
 msgid "Parallel deploys"
 msgstr "Parallele Deployments"
 
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Queued"
 msgstr "In der Warteschlange"
 
@@ -783,7 +783,7 @@ msgstr "Hallo aus einer Sequenz!"
 msgid "Issue"
 msgstr "Vorgang"
 
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Done"
 msgstr "Fertig"
 
@@ -1947,7 +1947,7 @@ msgid "verify"
 msgstr "Verify"
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Running"
 msgstr "Läuft"
 

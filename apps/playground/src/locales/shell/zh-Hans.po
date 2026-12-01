@@ -362,7 +362,7 @@ msgstr "尚无集群设置"
 #: src/cycle/shell-6/overview-page.tsx
 #: src/cycle/shell-6/services-page.tsx
 #: src/demo/kit-marks.ts
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Failed"
 msgstr "失败"
 
@@ -447,7 +447,7 @@ msgstr "每日处理的请求数。"
 msgid "Parallel deploys"
 msgstr "并行部署"
 
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Queued"
 msgstr "排队中"
 
@@ -783,7 +783,7 @@ msgstr "来自序列的问候。"
 msgid "Issue"
 msgstr "工单"
 
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Done"
 msgstr "已完成"
 
@@ -1947,7 +1947,7 @@ msgid "verify"
 msgstr "验证"
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
-#: src/demo/peek-records.ts
+#: src/demo/peek-layer.tsx
 msgid "Running"
 msgstr "运行中"
 

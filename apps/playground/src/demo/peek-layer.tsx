@@ -1,3 +1,4 @@
+import type { MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useFormat } from 'basalt-ui'
@@ -9,12 +10,20 @@ import { globals } from './globals'
 import { PhotoDetail } from './kit-photo-detail'
 import { partFacts } from './part-facts'
 import { PHOTOS, photoOf } from './kit-photos'
-import { PEEK_RECORDS, STATE_LABELS, recordOf } from './peek-records'
+import { PEEK_RECORDS, recordOf } from './peek-records'
+import type { PeekState } from './peek-records'
 import { PARTS, partOf } from './ref-inventory'
 import { VISITS, visitOf } from './ref-schedule'
 import { VisitFacts } from './ref-visit'
 
 type Translate = ReturnType<typeof useLingui>['t']
+
+const STATE_LABELS: Readonly<Record<PeekState, MessageDescriptor>> = {
+  Running: msg`Running`,
+  Queued: msg`Queued`,
+  Done: msg`Done`,
+  Failed: msg`Failed`,
+}
 
 /** The record kinds a plain click opens in the peek, by their page: the Home records, the Kit's photos, the reference parts and the reference schedule's entries. */
 const KINDS = {
