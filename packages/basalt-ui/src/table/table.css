@@ -2656,11 +2656,11 @@
   :is([data-slot='table-row-text'], [data-slot='table-head-sub']) {
     color: var(--basalt-ink-muted);
   }
-  /* the current column (today): an accent rule under its head, a quiet ground under its cells */
+  /* the current column (today): an ink rule under its head, a quiet ground under its cells */
   [data-slot='table-head'][data-current] {
     color: var(--basalt-ink);
-    /* stylelint-disable-next-line declaration-property-value-allowed-list, declaration-property-value-disallowed-list -- the current column's brand rule, a line drawn as an inset shadow that takes no layout */
-    box-shadow: inset 0 -2px 0 var(--basalt-brand);
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- the current column's ink rule, a line drawn as an inset shadow that takes no layout */
+    box-shadow: inset 0 -2px 0 var(--basalt-ink);
   }
   [data-slot='table-cell'][data-current]:not([data-tint]) {
     background-color: var(--basalt-hover);

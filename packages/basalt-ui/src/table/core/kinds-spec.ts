@@ -135,7 +135,7 @@ export type KindSpec<T> = {
   headerTone?: Tone
   /** The group header drawn over this column and its neighbours that share it (`c.run`). */
   group?: string
-  /** The column the reader stands in (today in a run of days): its header and cells carry the accent mark. */
+  /** The column the reader stands in (today in a run of days): its header carries an ink rule and its cells a quiet ground. */
   current?: boolean
   /** `cell`: its declared width before its header's floor, which `c.run` floors again under the header it sets. */
   bareWidth?: Width

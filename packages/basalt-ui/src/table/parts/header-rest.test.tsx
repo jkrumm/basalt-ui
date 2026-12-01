@@ -158,13 +158,14 @@ describe('header controls at rest', () => {
     )
     await settled()
     expect(model().state.request.filters).toEqual([{ id: 'state', op: 'anyOf', values: ['done'] }])
-    // the header button now names the filter and carries one filter mark, in brand ink
+    // the header button now names the filter and carries one filter mark, in ink (header state is chrome: no accent)
     const active = within(header('State')).getByRole('button', {
       name: 'State, filtered: Shipped',
     })
     const marks = active.querySelectorAll('[data-slot="table-filter-mark"]')
     expect(marks).toHaveLength(1)
-    expect(marks[0]?.getAttribute('class')).toContain('text-brand')
+    expect(marks[0]?.getAttribute('class')).toContain('text-foreground')
+    expect(marks[0]?.getAttribute('class')).not.toContain('text-brand')
   })
 
   test('a column without a filter shows no filter button', () => {
