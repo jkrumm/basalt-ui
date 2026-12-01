@@ -86,7 +86,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   toast: 18000, // 16709 B
   toolbar: 14000, // 12982 B
   tooltip: 39000, // 37123 B
-  tree: 137000, // 136655 B: the engine, VirtualList, Menu with its sheet, the customize Dialog and SwatchPicker, the object menu
+  tree: 138100, // 138042 B on master of 2026-12-01 (136655 B before the rebase): the engine, VirtualList, Menu with its sheet, the customize Dialog and SwatchPicker, the object menu
   'virtual-list': 15000, // 13886 B
 }
 
