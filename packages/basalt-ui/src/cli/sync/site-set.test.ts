@@ -41,6 +41,7 @@ describe('the agent set per profile', () => {
     expect(site.map((u) => u.path)).toEqual([
       '.claude/rules/basalt-site.md',
       '.claude/rules/basalt-tokens.md',
+      '.claude/skills/basalt-site/references/content.md',
       '.claude/skills/basalt-site/SKILL.md',
     ])
   })

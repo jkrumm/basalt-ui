@@ -93,7 +93,7 @@ part in it, for its islands.
 | `SiteArticle` | title block, body, a table of contents and an optional docs nav | `<details>` below 64rem |
 | `SitePager` | previous and next links | nothing |
 | `SiteNav` | a section navigation: titled groups of links, nested, the current page marked; the `nav` of `SiteArticle` | nothing |
-| `SitePostList` | posts or guides as rows: a day, a linked title, a description, a byline, tags | nothing |
+| `SitePostList` | posts or guides as rows: a day, a linked title, a description, a byline, tags (each a link to its tag page when you pass `tagHref`) | nothing |
 | `SiteChangelog` | releases, newest first: an anchored version, its day and changes grouped under your words | nothing |
 | `SiteCallout` | a tinted note with a tone | nothing |
 | `SiteCodeBlock` | wraps your toolchain's `<pre>` with a copy button | the integration's head script |
@@ -103,7 +103,7 @@ part in it, for its islands.
 | `SiteTabs`, `SiteTab` | tabs as platform markup; panels named by `label` | the integration's head script |
 | `SiteForm`, `SiteField`, `SiteSubmit` | a native form that posts to `action` | the browser: `required`, `type`, `:user-invalid` |
 | `SiteDataTable` | a table of plain columns and rows, numbers and dates formatted | nothing |
-| `siteMdxComponents(labels)` | the MDX map: anchored headings, safe links, scrolling tables, code blocks, `SiteCallout`, `Steps`, `Figure`, `Tabs`, `Tab`, `Form`, `Field`, `SubmitButton` | the head script, for copy and tabs |
+| `siteMdxComponents(labels)` | the MDX map: anchored headings, safe links, scrolling tables, colored code blocks, `SiteCallout`, `Steps`, `Figure`, `Tabs`, `Tab`, `Form`, `Field`, `SubmitButton` | the head script, for copy and tabs |
 
 ### Landing blocks
 
@@ -251,6 +251,30 @@ scrolls near.
 - **Words.** Both tags take `locale` (numbers and dates) and `messages`, the string entries of the
   message catalog (`IslandMessages` from `basalt-ui/astro`): a function entry cannot cross into an island.
 
+## Notes in plain Markdown
+
+`siteMdxComponents(labels)` reaches only `.mdx`: a `.md` file has no component map. Give notes the same parts with
+one option:
+
+```js
+basaltAstro({ markdown: { copyLabel: 'Copy code', copiedLabel: 'Copied' } })
+```
+
+It adds one plugin to Astro's Markdown processor, `satteri` (the default) or `unified`: a copy button on every code
+block (the markup of `SiteCodeBlock`, so the head script that copies needs no change), an anchored `h2`-`h4` and an
+id on every heading (repeated headings are numbered `-1`, `-2`, as GitHub does), and a sideways scroller around
+every table. The words are yours, as for the MDX map. An `.mdx` file is left to its map, so a site with both gets each
+part once. The option is off by default: a Starlight site keeps the Markdown it renders. Another processor throws at
+startup, naming it. Render the notes in `Prose` and the Shiki colors follow `basaltShiki` as in an article.
+
+A tag filter is a page per tag, rendered at build time, not script: `getStaticPaths` over the collection's tags, a
+`SitePostList` on each, and `<SitePostList tagHref="/tags/{tag}" … />` on the index to link each tag to its page
+(`{tag}` is filled with the tag, URL-encoded).
+
+An image in plain Markdown is an `<img>`, and an `<img>` SVG reads none of the page's `--basalt-*` variables and
+ignores the scheme switch. A diagram that must follow the theme is inline SVG in an `.astro` or `.mdx` file, where
+`fill="var(--basalt-line)"` and the other tokens resolve.
+
 ## Page types
 
 Each page type is a recipe on shipped parts. The working copy of each is `apps/playground-astro/site/`
@@ -263,10 +287,26 @@ and 390 px, and a layout shift of 0 on every guide and the showcase page), and `
 | Article | a `posts` collection (`author`, `tags`, `updated`) in `SiteArticle` with the article head | `pages/posts/[...slug].astro` |
 | Post list | `SitePostList` over the collection, sorted | `pages/posts/index.astro` |
 | Changelog | `SiteChangelog` over release rows from your data or a parsed CHANGELOG | `pages/changelog.astro` |
+| Projects | a `projects` collection (title, description, link, tags, status) as `SitePostList` rows with the link as `href` and the status as `meta`, or `SiteBento` features when each has a picture | `pages/projects.astro` |
+| About | one `.mdx` or `.md` page in `SiteArticle` with no `toc`: it centers itself at the reading measure | `pages/about.astro` |
+| Landing with its own look | `SiteHeader`, your own sections inside `BLOCK_FRAME` (the width and gutter the header and blocks share), titles at `text-hero` (52 px) or `text-masthead` (72 px) from the `@wide:` size up, `text-display` below it | `pages/index.astro` |
 
 Adding a guide is adding one MDX file: its date, reading time, sidebar entry and pager follow from the
 collection. Reading time is `words / 200` of `entry.body`; the day is formatted in UTC so the build host's
 zone never moves it. A node a part takes (the `meta` line, `nav`, `footer`) is a named slot, as above.
+
+### Feed, sitemap and share image
+
+`basalt-ui` writes none of the three; the site adds each at one place:
+
+| What | Package | Where |
+|-|-|-|
+| Sitemap | `@astrojs/sitemap` | the `integrations` array, with `site` set in `astro.config` |
+| Feed | `@astrojs/rss` | `src/pages/rss.xml.ts`: `rss({ title, description, site, items })` over the same collections |
+| Share image | `satori` and `@resvg/resvg-js`, with a heading and a body face from `@fontsource/*` (woff files: satori reads no woff2) | a prerendered endpoint `src/pages/og/[name].png.ts`; pass its URL as `image` to `SiteHead` |
+
+The picture's colors are the token sheet's, read from `basalt-ui tokens:css --format json --out src/tokens.json`
+(`schemes.light.canvas`, `ink`, `brand`), so a palette change redraws it. `@astrojs/mdx` is the site's own dependency: `init` does not install it.
 
 ### The head
 
