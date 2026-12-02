@@ -9,6 +9,7 @@ const KEY_NAMES = {
   esc: 'Esc',
 }
 import {
+  chordAria,
   chordHotkey,
   chordId,
   chordKeys,
@@ -58,6 +59,14 @@ describe('parseChord', () => {
       'Win',
       'Esc',
     ])
+  })
+})
+
+describe('chordAria', () => {
+  test('spells a chord as aria-keyshortcuts does, Mod as both platform keys', () => {
+    expect(chordAria(parseChord('shift+mod+u'))).toBe('Meta+Shift+U Control+Shift+U')
+    expect(chordAria(parseChord('alt+enter'))).toBe('Alt+Enter')
+    expect(chordAria(parseChord('ctrl+k'))).toBe('Control+K')
   })
 })
 
