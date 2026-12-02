@@ -74,6 +74,22 @@ describe('shotState', () => {
     expect(shotState(failed).data).toEqual([])
   })
 
+  test('empty is [] for a query that never ran or returns a scalar, and waits only for a fetch in flight', () => {
+    mark(true)
+    at('?shot-state=empty')
+    const idle = { ...ready, isPending: true, data: undefined as unknown, fetchStatus: 'idle' }
+    expect(shotState(idle).data).toEqual([])
+    const fetching = {
+      ...ready,
+      isPending: true,
+      data: undefined as unknown,
+      fetchStatus: 'fetching',
+    }
+    expect(shotState(fetching)).toBe(fetching)
+    const title = { ...ready, data: 'Acme' as unknown }
+    expect(shotState(title).data).toEqual([])
+  })
+
   test('emptyShape empties arrays, numbers, maps and sets, recurses plain objects and keeps the rest', () => {
     const when = new Date(0)
     expect(emptyShape([1, 2])).toEqual([])

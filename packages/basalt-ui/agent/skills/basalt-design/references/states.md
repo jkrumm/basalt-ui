@@ -32,7 +32,7 @@ The phase vocabulary and the words each phase carries. The shapes are owned by t
 
 ## Show every state
 
-- `shotState(result)` forces empty with `data: []`: a query that returns an object passes its empty shape, `shotState(result, { empty: { rows: [] } })`, or the page throws on `data.rows` and the shot scores the error shell.
+- `shotState(result)` forces empty with the loaded `data` emptied in place (`{ rows, total }` becomes `{ rows: [], total: 0 }`); pass `{ empty }` only where that is wrong, such as an object keyed by id.
 - A fixture draws each state at least once: loaded, loading, empty with its cause, filtered empty, error, stale. A shot that skips a state cannot fail it; `shot detect` reports a state the page ignored (`craft-7/states-ignored`).
 
 not guarded:

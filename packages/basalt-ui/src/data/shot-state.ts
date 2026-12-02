@@ -53,14 +53,20 @@ export function emptyShape(value: unknown): unknown {
   return Object.fromEntries(Object.entries(value).map(([key, part]) => [key, emptyShape(part)]))
 }
 
+/** The empty of a loaded value: its shape emptied for a container, `[]` for a scalar or no data. */
+function shaped(data: unknown): unknown {
+  const empty = emptyShape(data)
+  return typeof data === 'object' && data !== null && empty !== data ? empty : []
+}
+
 /**
  * Returns the query result with the phase a shot asked for, else the result itself.
  *
  * The forced empty carries the loaded `data` emptied in place, so a query that returns an object (`{ rows, total }`)
  * keeps its fields (`{ rows: [], total: 0 }`) and the page reads `result.data.rows` as it does live. Pass `empty`
  * where that rule is wrong for the shape (an object keyed by id, a field whose empty is not 0 or `[]`). While the query has
- * no data yet the result stays pending and the empty arm draws once the data arrives; a query that failed or never
- * ran has no shape to keep, so its empty is `[]`.
+ * no data yet and a fetch under way the result stays pending and the empty arm draws once the data arrives; a query
+ * that failed or never ran (`fetchStatus: 'idle'`), or returns a scalar, has no shape to keep, so its empty is `[]`.
  *
  * @useWhen a page feeds a query result to a frame (`phase`, a chart, a table) and `basalt-ui shot` must score its empty, loading and error states
  * @neverWhen the page has no query to force, or a state the frame already derives from fixed props
@@ -120,6 +126,7 @@ export function shotState<T extends QueryStateLike & { data?: unknown }>(
   }
   if ('empty' in options) return { ...result, ...CLEAR, data: options.empty }
   // No data yet and a fetch under way: the shape arrives with it, so the frame waits instead of reading a guess.
-  if (result.data === undefined && result.isPending) return result
-  return { ...result, ...CLEAR, data: result.data === undefined ? [] : emptyShape(result.data) }
+  const { fetchStatus } = result as { fetchStatus?: string }
+  if (result.data === undefined && result.isPending && fetchStatus !== 'idle') return result
+  return { ...result, ...CLEAR, data: shaped(result.data) }
 }

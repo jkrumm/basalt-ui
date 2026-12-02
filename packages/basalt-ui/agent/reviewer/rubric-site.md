@@ -87,4 +87,12 @@ Strict. Nothing before the table (but the `DEGRADED` line when it applies), no p
 
 ## Handing the result on
 
-Write the same result as `last.json` in the shot out dir, in the shape `rubric.md` gives it (`version`, `round`, `degraded`, `failedClosed`, `components`, `findings`, `counts`, `regression`, `score`).
+Write the same result as `last.json` in the shot out dir, whether or not a subagent could be spawned. Shape:
+
+```
+{ "version": 1, "round": <n from .basalt/last-shot.json, null when absent>, "degraded": <bool>,
+  "failedClosed": <null | "metrics.json unreadable" | "no anchors">,
+  "components": [{ "name", "route", "verdict": "pass|fail", "failed": ["Craft 3"], "na": [] }],
+  "findings": [{ "anchor", "severity", "axis", "item", "status": "new|carried|fixed", "cite", "defect" }],
+  "counts": { "P0", "P1", "P2", "P3" }, "regression": <bool>, "score": <integer, may be below 0> }
+```

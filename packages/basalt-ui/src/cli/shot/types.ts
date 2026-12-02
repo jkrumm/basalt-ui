@@ -33,8 +33,8 @@ export const ANCHOR_SLOTS = [
 
 /**
  * A content site's anchors, with no `data-shot` on the page: its article, each section outside an article, and the landing
- * blocks. An entry in angle brackets is an element (`<article>`), the rest a `data-slot`. The page chrome (header, nav,
- * footer) is no anchor.
+ * blocks. An entry in angle brackets is an element (`<article>`), the rest a `data-slot`. The page chrome (a header, nav or
+ * footer element itself) is no anchor; a section inside one is.
  */
 export const SITE_ANCHORS = [
   '<article>',
