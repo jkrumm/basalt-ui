@@ -183,11 +183,15 @@ export function StatCard(props: StatCardProps): ReactElement {
             >
               {(box: Box) => (
                 <>
-                  <div data-slot="stat-figure" className="flex h-9 shrink-0 items-center gap-2">
+                  <div
+                    data-slot="stat-figure"
+                    className="flex h-9 min-w-0 shrink-0 items-center gap-2"
+                  >
                     <span
                       data-basalt-figure=""
                       className={cn(
-                        'truncate text-display font-semibold tabular-nums',
+                        // The answer is never cut: the figure keeps its width and the delta beside it gives way.
+                        'shrink-0 text-display font-semibold whitespace-nowrap tabular-nums',
                         ((typeof value === 'string' && WORD.test(value)) ||
                           (figure?.length ?? 0) + (unit?.length ?? 0) > LONG_FIGURE) &&
                           '@max-regular:text-lg',
@@ -203,6 +207,7 @@ export function StatCard(props: StatCardProps): ReactElement {
                     </span>
                     {delta !== undefined && (
                       <DeltaBadge
+                        className="min-w-0 shrink"
                         value={delta.value}
                         polarity={delta.polarity}
                         {...labelOf(delta)}

@@ -263,7 +263,7 @@ export function DeltaBadge({
         </>
       )}
       {value}
-      {label !== undefined && <span className="font-normal">{label}</span>}
+      {label !== undefined && <span className="min-w-0 truncate font-normal">{label}</span>}
     </span>
   )
 }
