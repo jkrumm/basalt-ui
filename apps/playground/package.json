@@ -10,7 +10,7 @@
     "typecheck": "tsr generate && tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "lint": "basalt-ui lint",
     "extract": "lingui extract --clean",
-    "check": "lingui compile --strict && bun run lint && bun run build"
+    "check": "lingui extract --clean && lingui compile --strict && bun run lint && bun run build"
   },
   "dependencies": {
     "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
