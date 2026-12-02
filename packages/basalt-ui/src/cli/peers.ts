@@ -1,7 +1,8 @@
 /**
  * The peers a profile needs beyond the lint tools: what `init` installs and what `doctor` check 3
  * names, one table so the two cannot drift. Runtime peers go in `dependencies`, build peers in
- * `devDependencies`. `react` and `react-dom` are the app's own and `init` never installs them. An
+ * `devDependencies`. `react` and `react-dom` are an app's own and `init` installs them only for a
+ * `site`, whose create-astro project has neither. An
  * engine (Base UI, the chart and table engines, the markdown stack) is a `dependencies` entry of
  * basalt-ui, so no profile lists one.
  */
