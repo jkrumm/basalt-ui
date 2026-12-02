@@ -33,7 +33,7 @@ export function isStruck(
 
 /**
  * One card-colored rect per struck box. `frame` is the plot in px and `domain` the y values its height spans
- * (low, high) on `scale`; the boxes are in plot px, the rect in plot fractions and values.
+ * (low, high) on `scale`, or in the warped space `unwarp` carries back to values; the boxes are in plot px, the rect in plot fractions and values.
  */
 export function backingMarks(opts: {
   id: string
