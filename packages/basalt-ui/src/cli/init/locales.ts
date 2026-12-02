@@ -50,7 +50,9 @@ const PACKS: Readonly<Record<string, { specifier: string; key: string }>> = {
   'zh-hans': { specifier: 'basalt-ui/messages/zh-hans', key: 'zhHans' },
 }
 
-const packOf = (locale: string) => PACKS[locale.toLowerCase()]
+/** The pack for the tag, else for its base language (`de-AT` reads the German pack), as `renderCatalogue` reads the words. */
+const packOf = (locale: string) =>
+  PACKS[locale.toLowerCase()] ?? PACKS[locale.toLowerCase().split('-')[0] ?? '']
 
 /** The seeds' messages by their English text, then each shipped language's translation (`agent/templates/seed-messages.json`). */
 export type SeedMessages = Readonly<Record<string, Readonly<Record<string, string>>>>

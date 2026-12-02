@@ -675,8 +675,11 @@ export function wireCheckScript(ctx: Ctx): void {
     }
     return
   }
-  const has = (name: string) => packages.find(({ pkg }) => pkg.scripts?.[name] !== undefined)
-  const target = has('build') ?? has('lint') ?? packages[0]
+  // The catalogue config sits in the app dir, so the extract and compile run from the app's own package.
+  const nested = ctx.localeScaffold === true && !('error' in app) && app.rel !== ''
+  const homes = nested ? packages.filter(({ rel }) => rel !== 'package.json') : packages
+  const has = (name: string) => homes.find(({ pkg }) => pkg.scripts?.[name] !== undefined)
+  const target = has('build') ?? has('lint') ?? homes[0]
   if (target === undefined) return
   const { rel, text, pkg } = target
   if (pkg.scripts?.['lint'] === undefined && pkg.scripts?.['build'] === undefined) {
@@ -838,11 +841,8 @@ export const SHOTS_IGNORE = 'shots-*/'
  * `<viteDir>/.gitignore` lists `.basalt/sources.css` (regenerated on every run) and the `shot`
  * rounds (`SHOTS_IGNORE`), each once; the file is created when it is missing.
  */
-function ignoreGenerated(
-  ctx: Ctx,
-  viteDir: string,
-  entries: readonly string[] = [SOURCES_PATH, SHOTS_IGNORE, LAST_SHOT],
-): void {
+function ignoreGenerated(ctx: Ctx, viteDir: string, extra: readonly string[] = []): void {
+  const entries = [SOURCES_PATH, SHOTS_IGNORE, LAST_SHOT, ...extra]
   const file = viteDir === '.' ? '.gitignore' : `${viteDir}/.gitignore`
   const text = readText(ctx.root, file) ?? ''
   const lines = text.split('\n').map((line) => line.trim())
@@ -943,12 +943,7 @@ export function wireApp(ctx: Ctx): void {
     .flatMap((d) => VITE_CONFIGS.map((f) => join(d, f)))
     .find((f) => existsSync(resolve(ctx.root, f)))
   if (vite !== undefined) {
-    ignoreGenerated(ctx, dirname(vite), [
-      SOURCES_PATH,
-      SHOTS_IGNORE,
-      LAST_SHOT,
-      ...(translatedApp(ctx) ? [`src/${COMPILED_GLOB}`] : []),
-    ])
+    ignoreGenerated(ctx, dirname(vite), translatedApp(ctx) ? [`src/${COMPILED_GLOB}`] : [])
     const text = readText(ctx.root, vite) ?? ''
     if (isStock('vite.config', text) || isRenderedVite(text)) {
       if (writeText(ctx.root, vite, renderViteConfig(first, ctx.localeScaffold === true)))

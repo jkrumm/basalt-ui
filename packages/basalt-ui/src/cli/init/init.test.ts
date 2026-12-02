@@ -1438,6 +1438,40 @@ describe('init --locales: a bilingual scaffold passes its own gate', () => {
     expect(result?.detail).toContain('lingui extract')
   })
 
+  it('puts the gate in the nested app package, where lingui.config.ts is', async () => {
+    const workspace = repo({
+      'apps/web/package.json': JSON.stringify({
+        name: 'web',
+        scripts: { lint: 'basalt-ui lint', build: 'vite build' },
+        dependencies: { 'basalt-ui': '3.0.0' },
+      }),
+      'apps/web/index.html': '<!doctype html>\n',
+    })
+    put(
+      workspace,
+      'package.json',
+      JSON.stringify({ name: 'root', workspaces: ['apps/*'], scripts: { build: 'turbo build' } }),
+    )
+    await runInit(['--profile', 'app', '--root', 'apps/web/src', '--locales', 'en,de'], workspace)
+    expect(read(workspace, 'apps/web/lingui.config.ts')).toContain("locales: ['en', 'de']")
+    expect(JSON.parse(read(workspace, 'apps/web/package.json')).scripts.check).toStartWith(
+      'lingui extract --clean && lingui compile --strict && ',
+    )
+    expect(JSON.parse(read(workspace, 'package.json')).scripts.check).toBeUndefined()
+    expect(manifestOf(workspace).catalogs).toEqual(['apps/web/src/locales/{locale}.po'])
+  })
+
+  it('reads a regional tag through its base language', async () => {
+    const dir = createVite()
+    const { log } = await runInit(
+      ['--profile', 'app', '--root', 'src', '--locales', 'en,de-AT'],
+      dir,
+    )
+    expect(read(dir, 'src/locales/de-AT.po')).toContain('msgstr "Zur Startseite"')
+    expect(read(dir, 'src/lib/i18n.ts')).toContain("'de-AT': () => import('basalt-ui/messages/de')")
+    expect(log).not.toContain("translate the seeds' messages")
+  })
+
   it('leaves the catalogue empty where the package ships no words, and says so', async () => {
     const dir = createVite()
     const { log } = await runInit(['--profile', 'app', '--root', 'src', '--locales', 'en,ja'], dir)
