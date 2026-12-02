@@ -28,7 +28,7 @@ bun scripts/release-plugin.ts notes <next version>                       # what 
 ```
 
 1. Read the rendered notes once as the user. Fix a wording, merge two fragments about one change, delete a fragment about something that never shipped (edit the files; they are plain YAML).
-2. A `feat` or `fix` in that log whose effect an app can notice and that no fragment names gets its fragment now.
+2. A `feat`, `fix`, `perf` or `revert` in that log whose effect an app can notice and that no fragment names gets its fragment now.
 3. Each `Breaking` line's `--from` equals the last tag's version.
 4. A **major** opens with a lead in `packages/basalt-ui/.changes/unreleased/lead.md`: a `# title` line (a few words a user would repeat), then one to three sentences on what the release makes possible. It celebrates what an app can now be built into, not the stack under it, then how to start and what an app on the old major does (`basalt-ui migrate`, MIGRATING.md, the `basalt-app` skill). A minor or patch has no lead and no title; a patch is refused while a lead is pending.
 5. Commit the fixes as `docs: release notes for <version>` (a package commit, its own, with `Changelog: none` only if it is a feat or fix), open the PR. After the merge `make release-dry` prints the notes and leaves every fragment in place.
