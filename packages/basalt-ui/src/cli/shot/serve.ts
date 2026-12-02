@@ -88,8 +88,9 @@ async function send(res: ServerResponse, response: Response): Promise<void> {
 export type Served = { origin: string; stop: () => void }
 
 /**
- * Static server for a built SPA dir on `node:http`: real files as-is, extensionless misses fall back
- * to index.html; `proxy` answers first. A missing dir throws before anything listens.
+ * Static server for a built dir on `node:http`: real files as-is, a directory with its own index.html
+ * serves that (a static site's `/guides/`), other extensionless misses fall back to the root
+ * index.html (an SPA's routes); `proxy` answers first. A missing dir throws before anything listens.
  */
 export function serveDist(
   distDir: string,
@@ -103,6 +104,8 @@ export function serveDist(
     const file = normalize(join(root, decodeURIComponent(pathname)))
     if (file !== root && !file.startsWith(root + sep)) return null
     if (existsSync(file) && statSync(file).isFile()) return file
+    const own = join(file, 'index.html')
+    if (existsSync(own) && statSync(own).isFile()) return own
     if (/\.[a-z0-9]+$/i.test(pathname)) return null
     const index = join(root, 'index.html')
     return existsSync(index) ? index : null

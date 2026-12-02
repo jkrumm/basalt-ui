@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { get as httpGet } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -910,6 +911,30 @@ describe('serveDist', () => {
     expect(() => serveDist(join(cwd, 'missing'))).toThrow(ShotError)
     expect(() => serveDist(join(cwd, 'f'))).toThrow(/not a directory/)
   })
+
+  test("a directory serves its own index.html, any other route the root's", async () => {
+    const dist = tmp()
+    writeFileSync(join(dist, 'index.html'), 'root')
+    mkdirSync(join(dist, 'guides'))
+    writeFileSync(join(dist, 'guides', 'index.html'), 'guides')
+    const served = await serveDist(dist)
+    try {
+      // node:http, not fetch: the test DOM's fetch refuses a cross-origin read.
+      const body = (path: string): Promise<string> =>
+        new Promise((done, failed) => {
+          httpGet(served.origin + path, (res) => {
+            let text = ''
+            res.on('data', (chunk: Buffer) => (text += chunk.toString()))
+            res.on('end', () => done(text))
+          }).on('error', failed)
+        })
+      expect(await body('/guides/')).toBe('guides')
+      expect(await body('/guides')).toBe('guides')
+      expect(await body('/table')).toBe('root')
+    } finally {
+      served.stop()
+    }
+  })
 })
 
 describe('shot()', () => {
@@ -1494,15 +1519,31 @@ describe('auto anchors', () => {
     expect(asked).toEqual(['[data-slot="card"], table'])
   })
 
-  test('tagAutoAnchors falls back to main/section/header/form when no card or table qualifies', () => {
+  test('tagAutoAnchors falls back to section/header/form when no card or table qualifies', () => {
+    const tagged: Record<string, string> = {}
+    const el = fakeEl(tagged)
+    const asked: string[] = []
+    withDocument((selector) => {
+      asked.push(selector)
+      return selector.includes('data-slot="card"')
+        ? [el('tiny-card', 50, 50)]
+        : [el('header', 800, 40), el('form', 400, 300)]
+    })
+    expect(tagged).toEqual({ form: 'auto-02' })
+    expect(asked).not.toContain('main')
+  })
+
+  test('tagAutoAnchors tags main only when no section, header or form qualifies', () => {
     const tagged: Record<string, string> = {}
     const el = fakeEl(tagged)
     withDocument((selector) =>
-      selector.includes('data-slot="card"')
-        ? [el('tiny-card', 50, 50)]
-        : [el('main', 800, 600), el('header', 800, 40), el('form', 400, 300)],
+      selector === 'main'
+        ? [el('main', 800, 600)]
+        : selector.includes('data-slot="card"')
+          ? []
+          : [el('header', 800, 40)],
     )
-    expect(tagged).toEqual({ main: 'auto-01', form: 'auto-03' })
+    expect(tagged).toEqual({ main: 'auto-01' })
   })
 })
 
