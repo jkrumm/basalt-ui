@@ -1,6 +1,7 @@
 /**
  * `Peek` in a real shell (`fixture/v3/scenarios/shell-frame.ts`, `peek: true`): the panel is a
- * positioned box in the shell's aside region, so it sits between the header and the footer, does not
+ * positioned box in the shell's dock region (docked beside main where there is room, over it where
+ * there is not), so it sits between the header and the footer, does not
  * scroll with the page, leaves the page live behind it (no scrim, hits reach main), and fills the
  * content area on a phone. The address, the click handler and Escape are `src/router/peek.router.test.tsx`'s.
  *
@@ -9,6 +10,7 @@
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import type { ShellFrameSpec } from './fixture/v3/scenarios/shell-frame'
+import { DOCK_WIDTH } from '../../src/page/core/docking'
 import { LAYOUT_TARGET, PANEL_END } from './shell-slots'
 import { DESKTOP_1440, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 
@@ -30,7 +32,7 @@ const TOLERANCE = 0.5
 const REM = 16
 
 layout('Peek over the shell at 1440', () => {
-  test('sits between the header and the footer at the end edge, wider than 38rem and at most 52rem', async () => {
+  test('sits between the header and the footer at the end edge, docked at the dock width beside main', async () => {
     const page = await openFixture(SPEC, DESKTOP_1440)
     const peek = (await page.box('peek', PEEK)).box
     const header = (await page.box('header', HEADER)).box
@@ -38,9 +40,10 @@ layout('Peek over the shell at 1440', () => {
     expect(Math.abs(peek.top - header.bottom)).toBeLessThanOrEqual(TOLERANCE)
     expect(Math.abs(peek.bottom - main.bottom)).toBeLessThanOrEqual(TOLERANCE)
     expect(Math.abs(peek.right - (DESKTOP_1440.width - PANEL_END))).toBeLessThanOrEqual(TOLERANCE)
-    expect(peek.width).toBeGreaterThanOrEqual(38 * REM - TOLERANCE)
-    expect(peek.width).toBeLessThanOrEqual(52 * REM + TOLERANCE)
-    expect(await page.count(`[data-slot="shell-aside"] ${PEEK}`)).toBe(1)
+    // At 1440 there is room for 720 px of main beside it: it docks at the dock's width and narrows main.
+    expect(Math.abs(peek.width - DOCK_WIDTH)).toBeLessThanOrEqual(TOLERANCE)
+    expect(main.right).toBeLessThanOrEqual(peek.left + TOLERANCE)
+    expect(await page.count(`[data-slot="shell-dock"][data-state="docked"] ${PEEK}`)).toBe(1)
   })
 
   test('does not scroll with the page, and its own body scrolls', async () => {
