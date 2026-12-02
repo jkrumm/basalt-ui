@@ -181,9 +181,10 @@ export function RangeNavigator<D, P extends string>(
       controls={controls}
     />
   )
-  // A filled strip takes what the preset row leaves: its chart root is stretched as a pane's is.
-  const body = fill ? <div className={FILL_SLOT}>{strip}</div> : strip
-  if (props.presets === false) return fill ? <div style={fillColumn}>{body}</div> : strip
+  // A filled strip takes what the preset row leaves: its chart root is stretched as a pane's is. The
+  // end inset holds the brush's end handle, drawn half past the plot, inside the card's clipping box.
+  const body = <div className={fill ? `${FILL_SLOT} ${HANDLE_ROOM}` : HANDLE_ROOM}>{strip}</div>
+  if (props.presets === false) return fill ? <div style={fillColumn}>{body}</div> : body
   return (
     <div style={fill ? fillColumn : column} data-basalt-navigator="">
       <fieldset aria-label={t('charts.windowOf', props.label)} className={classes.presets}>
@@ -208,6 +209,9 @@ RangeNavigator.window = chartWindow
 
 /** The classes a `ChartCard` pane stretches its chart with (`chart-panes.tsx`). */
 const FILL_SLOT = 'min-h-0 flex-1 [&>[data-basalt-chart]]:h-full'
+
+/** Room past the plot's end for the brush's end handle, which the engine centres on the edge. */
+const HANDLE_ROOM = 'min-w-0 pe-2'
 
 const column: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }
 const fillColumn: CSSProperties = { ...column, height: '100%', minHeight: 0 }
