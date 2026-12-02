@@ -125,7 +125,7 @@ describe('migrations/areas/ui.json', () => {
 
   test('the popover and table attr rows, and empty storage and urls', () => {
     expect(area.attrs).toEqual([
-      { since: 'next', from: '[data-slot="lozenge"]', to: '[data-slot="badge"]' },
+      { since: '3.0.0', from: '[data-slot="lozenge"]', to: '[data-slot="badge"]' },
       { since: '3.0.0', from: '.mantine-Popover-dropdown', to: '[data-slot="popover-content"]' },
       {
         since: '3.0.0',
