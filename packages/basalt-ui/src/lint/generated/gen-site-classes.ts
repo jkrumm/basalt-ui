@@ -16,22 +16,29 @@ const STATIC_CSS = resolve(import.meta.dirname, '../../css/static.css')
 const PRINT_WIDTH = 100
 
 /** The theme namespaces whose names the bundled grammar lacks, with the utility each one is written as. */
-const NAMESPACES: readonly (readonly [theme: string, utility: string, sides: boolean])[] = [
-  ['radius', 'rounded', true],
-  ['tracking', 'tracking', false],
-  ['transition-duration', 'duration', false],
-  ['ease', 'ease', false],
-  ['z-index', 'z', false],
-  ['animate', 'animate', false],
+const NAMESPACES: readonly (readonly [
+  theme: string,
+  utilities: readonly string[],
+  sides: boolean,
+])[] = [
+  ['radius', ['rounded'], true],
+  ['tracking', ['tracking'], false],
+  ['transition-duration', ['duration'], false],
+  ['ease', ['ease'], false],
+  ['z-index', ['z'], false],
+  ['animate', ['animate'], false],
+  ['container', ['max-w', 'min-w', 'w'], false],
 ]
 
 export function siteClasses(css: string = readFileSync(STATIC_CSS, 'utf8')): string[] {
   const out = new Set<string>()
   for (const [, name] of css.matchAll(/^@utility ([\w-]+) \{/gm)) out.add(name as string)
-  for (const [theme, utility, sides] of NAMESPACES) {
+  for (const [theme, utilities, sides] of NAMESPACES) {
     for (const [, name] of css.matchAll(new RegExp(`^ {2}--${theme}-([a-z][\\w-]*):`, 'gm'))) {
-      out.add(`${utility}-${name}`)
-      if (sides) out.add(`${utility}-*-${name}`)
+      for (const utility of utilities) {
+        out.add(`${utility}-${name}`)
+        if (sides) out.add(`${utility}-*-${name}`)
+      }
     }
   }
   return [...out].toSorted()
