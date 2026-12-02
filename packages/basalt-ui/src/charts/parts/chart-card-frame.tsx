@@ -16,6 +16,7 @@ import type { Empty, ResolvedPhase } from '../../core/phase'
 import { PhaseBoundary } from '../../core/phase-boundary'
 import { useRetryLabel } from '../../core/retry-label'
 import type { BoxSlot } from '../../core/ports'
+import { ErrorDot } from '../../common/error-dot'
 
 /** The card surface (`cardVariants({ flush: true })` of `ui/card`, which this closure cannot import). */
 export const SURFACE =
@@ -59,11 +60,7 @@ function ErrorArm({
     >
       <p className="text-sm text-foreground">
         <span className="inline-flex max-w-full items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            data-slot="error-dot"
-            className="size-1.5 shrink-0 rounded-full bg-bad"
-          />
+          <ErrorDot />
           {kind === undefined && title?.trim()
             ? t('common.couldNotLoad', title)
             : t(ERROR_KEY[kind ?? 'default'])}

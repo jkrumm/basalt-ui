@@ -24,6 +24,7 @@ import type { TableModel } from '../use-data-table'
 import { TickSkeleton } from './tick-column'
 import { alignProps, pinEdge, pinStyle, tierAttributes, visibleColumns } from './head'
 import { RowNumberCell } from './row-number'
+import { ErrorDot } from '../../common/error-dot'
 
 /** Skeleton rows of a table that has shown none yet; once it has, the loading arm keeps the last height. */
 export const SKELETON_ROWS = 6
@@ -173,11 +174,7 @@ export function ErrorContent<T>({
   return (
     <>
       <span className="inline-flex max-w-full items-center gap-1.5">
-        <span
-          aria-hidden="true"
-          data-slot="error-dot"
-          className="size-1.5 shrink-0 rounded-full bg-bad"
-        />
+        <ErrorDot />
         <span className="text-foreground">{text}</span>
       </span>
       {phase?.message !== undefined && phase.kind === undefined && <span>{phase.message}</span>}
