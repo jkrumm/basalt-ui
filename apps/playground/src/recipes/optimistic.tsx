@@ -24,6 +24,7 @@ class ApiError extends Error {
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 let stored: Run = {
   id: 'r-1',
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   title: 'Sunday long run',
   notes: 'Easy pace, river loop.',
   km: 21.1,

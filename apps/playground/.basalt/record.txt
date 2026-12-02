@@ -37,7 +37,66 @@ seam shell-custom src/routes/__root.tsx
 seam tree-row src/routes/kit/tree-record.tsx
 seam tree-row src/routes/kit/tree-record.tsx
 seam tree-row src/routes/kit/tree.tsx
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/demo/cbbi.ts -- demo data: a metric name the page shows as written, no catalogue
+waiver basalt/label-literal src/demo/cbbi.ts -- demo data: a metric name the page shows as written, no catalogue
+waiver basalt/label-literal src/demo/cbbi.ts -- demo data: a metric name the page shows as written, no catalogue
+waiver basalt/label-literal src/demo/cbbi.ts -- demo data: a metric name the page shows as written, no catalogue
+waiver basalt/label-literal src/demo/cbbi.ts -- demo data: a metric name the page shows as written, no catalogue
+waiver basalt/label-literal src/demo/cbbi.ts -- demo data: a metric name the page shows as written, no catalogue
+waiver basalt/label-literal src/demo/cbbi.ts -- demo data: a metric name the page shows as written, no catalogue
+waiver basalt/label-literal src/demo/cbbi.ts -- demo data: a metric name the page shows as written, no catalogue
+waiver basalt/label-literal src/demo/cbbi.ts -- demo data: a metric name the page shows as written, no catalogue
+waiver basalt/label-literal src/demo/i18n.ts -- a language names itself in its own tongue
+waiver basalt/label-literal src/demo/i18n.ts -- a language names itself in its own tongue
+waiver basalt/label-literal src/demo/i18n.ts -- a language names itself in its own tongue
+waiver basalt/label-literal src/demo/i18n.ts -- a language names itself in its own tongue
+waiver basalt/label-literal src/demo/i18n.ts -- a language names itself in its own tongue
+waiver basalt/label-literal src/demo/kit-marks.ts -- demo data: a metric name the page shows as written, no catalogue
+waiver basalt/label-literal src/demo/peek-records.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/demo/peek-records.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/demo/peek-records.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/demo/peek-records.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/demo/ref-assistant.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/demo/ref-assistant.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/demo/ref-assistant.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/demo/ref-assistant.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/demo/ref-assistant.ts -- demo fixture data the page shows as written; it binds no catalogue
 waiver basalt/label-literal src/recipes/add-page.tsx -- recipe code the package docs print; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/recipes/ai-blocks-schemas.ts -- demo fixture data the page shows as written; it binds no catalogue
 waiver basalt/label-literal src/recipes/ai-blocks.tsx -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/ai-blocks.tsx -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/band.tsx -- recipe code the package docs print; it binds no catalogue
@@ -68,6 +127,7 @@ waiver basalt/label-literal src/recipes/markdown.tsx -- recipe code the package 
 waiver basalt/label-literal src/recipes/memory-state.ts -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/memory-state.ts -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/optimistic-list.tsx -- recipe code the package docs print; it binds no catalogue
+waiver basalt/label-literal src/recipes/optimistic.tsx -- demo fixture data the page shows as written; it binds no catalogue
 waiver basalt/label-literal src/recipes/saved-views.tsx -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/seam-examples.tsx -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/seam-examples.tsx -- recipe code the package docs print; it binds no catalogue
@@ -85,6 +145,22 @@ waiver basalt/label-literal src/recipes/view-switch.tsx -- recipe code the packa
 waiver basalt/label-literal src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue
+waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/overview.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/overview.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/overview.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/overview.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/overview.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/overview.tsx -- demo fixture data the page shows as written; it binds no catalogue
+waiver basalt/label-literal src/routes/overview.tsx -- demo fixture data the page shows as written; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/add-page.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/add-page.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/add-page.tsx -- recipe code the package docs print; it binds no catalogue

@@ -12,49 +12,62 @@ const row = z.object({ name: label, status: z.string().max(20), value: z.number(
 export type Row = z.infer<typeof row>
 export type Point = z.infer<typeof point>
 const points = [
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { label: 'Mon', value: 4 },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { label: 'Tue', value: 7 },
 ]
 
 export const stat = {
   name: 'stat',
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   description: 'One headline number with a label. Never for a series or a list.',
   props: z.object({ label, value: z.number() }),
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   sample: [{ label: 'Shipped', value: 388 }],
 }
 export const chart = {
   name: 'chart',
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   description: 'A bar chart of one measure over a few labelled points.',
   props: z.object({ title, points: z.array(point).min(1).max(24) }),
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   sample: [{ title: 'Deploys', points }],
   reserve: 280,
 }
 export const table = {
   name: 'table',
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   description: 'Rows that compare a name, a status word and one number.',
   props: z.object({ title, rows: z.array(row).max(20) }),
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   sample: [{ title: 'Services', rows: [{ name: 'api', status: 'up', value: 99 }] }],
 }
 export const callout = {
   name: 'callout',
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   description: 'A short note beside the answer: a tip, a warning or an error.',
   props: z.object({ kind: z.enum(['info', 'good', 'warn', 'bad']), text: z.string().max(400) }),
   sample: [{ kind: 'warn' as const, text: 'The index is rebuilding.' }],
 }
 export const list = {
   name: 'list',
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   description: 'A ranked list of named things by one number (a top-N).',
   props: z.object({ title, items: z.array(point).min(1).max(10) }),
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   sample: [{ title: 'Top routes', items: points }],
 }
 export const layout = {
   name: 'layout',
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   description: 'Two to four other blocks side by side, as one answer.',
   props: z.object({ items: z.array(z.record(z.string(), z.unknown())).min(2).max(4) }),
   reserve: 160,
   sample: [
     {
       items: [
+        // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
         { block: 'stat', label: 'Shipped', value: 388 },
         { block: 'callout', kind: 'info' as const, text: 'Done.' },
       ],

@@ -176,10 +176,15 @@ export const ENVIRONMENTS = [
 ] as const
 
 export const TEAMS = [
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { value: 'platform', label: 'Platform' },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { value: 'payments', label: 'Payments' },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { value: 'search', label: 'Search' },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { value: 'growth', label: 'Growth' },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { value: 'data', label: 'Data' },
 ] as const
 
@@ -228,9 +233,13 @@ export const LABELS: readonly string[] = [
 ]
 
 export const SIZES = [
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { value: 's', label: 'S' },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { value: 'm', label: 'M' },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { value: 'l', label: 'L' },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { value: 'xl', label: 'XL' },
 ] as const
 
