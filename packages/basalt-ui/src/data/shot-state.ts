@@ -16,6 +16,9 @@ export const SHOT_FLAG = '__basaltShot'
 /** The query parameter a shot appends to a route to ask for a state. */
 export const SHOT_PARAM = 'shot-state'
 
+/** The phase fields of a settled, error-free result. */
+const CLEAR = { isPending: false, isError: false, isRefetchError: false, error: null } as const
+
 const FORCED = ['empty', 'loading', 'error'] as const
 
 /** The message of the error a forced `error` phase carries: a server's cause, not the parameter's name. */
@@ -30,17 +33,34 @@ function asked(): Forced | null {
   return FORCED.find((phase) => phase === value) ?? null
 }
 
-type ShotStateOptions = {
-  /** The `data` an empty phase carries. Defaults to `[]`; pass the empty shape of a non-list result. */
-  empty?: unknown
+type ShotStateOptions<Data> = {
+  /** The `data` an empty phase carries, of the query's own type. Defaults to the loaded data emptied in place (see `emptyShape`); pass it for a shape that rule does not empty. */
+  empty?: Data | undefined
+}
+
+/**
+ * `value` emptied in place: an array becomes `[]`, a plain object keeps its keys with each value emptied, a number
+ * becomes 0, a Map or Set an empty one, and every other scalar stays. A query's `{ rows, total }` keeps both fields, so
+ * the frame reads `data.rows` and draws its empty arm instead of throwing on a missing field.
+ */
+export function emptyShape(value: unknown): unknown {
+  if (Array.isArray(value)) return []
+  if (value instanceof Map) return new Map()
+  if (value instanceof Set) return new Set()
+  if (typeof value === 'number') return 0
+  if (typeof value !== 'object' || value === null) return value
+  if (Object.getPrototypeOf(value) !== Object.prototype) return value
+  return Object.fromEntries(Object.entries(value).map(([key, part]) => [key, emptyShape(part)]))
 }
 
 /**
  * Returns the query result with the phase a shot asked for, else the result itself.
  *
- * The forced empty sets `data` to `[]`. A query that returns an object (`{ rows, total }`) is read as
- * `result.data.rows`, which an array lacks, so the page crashes in the shot and the shot scores the error
- * shell: pass the empty shape of that result as `empty` (`shotState(result, { empty: { rows: [], total: 0 } })`).
+ * The forced empty carries the loaded `data` emptied in place, so a query that returns an object (`{ rows, total }`)
+ * keeps its fields (`{ rows: [], total: 0 }`) and the page reads `result.data.rows` as it does live. Pass `empty`
+ * where that rule is wrong for the shape (an object keyed by id, a field whose empty is not 0 or `[]`). While the query has
+ * no data yet the result stays pending and the empty arm draws once the data arrives; a query that failed or never
+ * ran has no shape to keep, so its empty is `[]`.
  *
  * @useWhen a page feeds a query result to a frame (`phase`, a chart, a table) and `basalt-ui shot` must score its empty, loading and error states
  * @neverWhen the page has no query to force, or a state the frame already derives from fixed props
@@ -73,7 +93,7 @@ type ShotStateOptions = {
  */
 export function shotState<T extends QueryStateLike & { data?: unknown }>(
   result: T,
-  options: ShotStateOptions = {},
+  options: ShotStateOptions<T['data']> = {},
 ): T {
   const phase = asked()
   if (phase === null) return result
@@ -98,12 +118,8 @@ export function shotState<T extends QueryStateLike & { data?: unknown }>(
       data: undefined,
     }
   }
-  return {
-    ...result,
-    isPending: false,
-    isError: false,
-    isRefetchError: false,
-    error: null,
-    data: 'empty' in options ? options.empty : [],
-  }
+  if ('empty' in options) return { ...result, ...CLEAR, data: options.empty }
+  // No data yet and a fetch under way: the shape arrives with it, so the frame waits instead of reading a guess.
+  if (result.data === undefined && result.isPending) return result
+  return { ...result, ...CLEAR, data: result.data === undefined ? [] : emptyShape(result.data) }
 }

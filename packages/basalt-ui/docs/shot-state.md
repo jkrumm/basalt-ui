@@ -15,7 +15,7 @@ Returns the query result with the phase a shot asked for, else the result itself
 ## Signature
 
 ```ts
-shotState<T extends QueryStateLike & { data?: unknown; }>(result: T, options?: ShotStateOptions): T
+shotState<T extends QueryStateLike & { data?: unknown; }>(result: T, options?: ShotStateOptions<T["data"]>): T
 ```
 
 `QueryStateLike` import from `basalt-ui/cards`: `import type { QueryStateLike } from 'basalt-ui/cards'`.
