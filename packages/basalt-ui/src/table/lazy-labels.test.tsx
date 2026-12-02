@@ -69,6 +69,26 @@ describe('lazy header words', () => {
     active = true
   })
 
+  test('a run of generated columns reads its lazy label and sub only at render', () => {
+    active = false
+    let built: unknown
+    expect(() => {
+      built = col<Row>().run('day', ['1', '2'], {
+        key: (d) => d,
+        header: (d) => ({ label: word(`Day ${d}`, `Tag ${d}`), sub: word('Mon', 'Mo') }),
+        column: (id) =>
+          col<Row>().cell(id, {
+            value: (r) => r.name,
+            text: (v) => String(v),
+            render: (v) => String(v),
+            width: 3,
+          }),
+      })
+    }).not.toThrow()
+    active = true
+    expect(built).toHaveLength(2)
+  })
+
   test('the header, its sub line and the boolean words are read at render in the provider locale', () => {
     render(
       <BasaltProvider locale="de">
