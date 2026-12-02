@@ -77,18 +77,21 @@ export type SeriesBase<D> = {
 }
 
 /**
- * A line colored point by point by a second value of the datum, through the status ramp: the low
- * end of `domain` in the good tone, the middle in warn, the high end in bad (`ramp: 'bad-good'`
- * reverses it). The legend draws the ramp with its two ends, the tooltip names the reading, and the
- * cursor dot takes the point's color. A `null` reading draws the series color there.
+ * A line colored point by point by a second value of the datum, through a ramp: by default the
+ * status ramp, the low end of `domain` in the good tone, the middle in warn, the high end in bad
+ * (`ramp: 'bad-good'` reverses it); or a ramp from the series file, two or more `{ light, dark }`
+ * pairs from the low end up (a sequential ramp of two, a diverging one of three, a spectrum of five
+ * or more), blended between neighbours. The legend draws the ramp with its two ends, the tooltip
+ * names the reading (no row of its own where another series of the chart already reads the same
+ * value), and the cursor dot takes the point's color. A `null` reading draws the series color there.
  */
 export type ColorBy<D> = {
   value: (d: D) => number | null
   domain: readonly [number, number]
   /** The reading's name in the legend and the tooltip (`CBBI`). */
   label: string
-  /** Default `'good-bad'`. */
-  ramp?: 'good-bad' | 'bad-good'
+  /** Default `'good-bad'`; or the stops of a ramp from the series file, low end first. */
+  ramp?: 'good-bad' | 'bad-good' | readonly [SeriesColor, SeriesColor, ...SeriesColor[]]
   format?: (v: number) => string
 }
 
@@ -382,6 +385,10 @@ export type XConfig<D, X extends number | Date | string = number | Date | string
 
 export type YConfig = {
   /**
+   * Default: a line, area or band chart draws the data's nice extent (padded a tenth of its span, rounded
+   * to ticks, never across a zero the data does not cross), and a chart with a bar, a dot or a custom
+   * series on the axis stands on zero; `{ floor: 0 }` asks a line chart for the zero baseline.
+   *
    * A fixed `[min, max]`; or `{ floor, ceil, pad }` on the data's extent (the domain always reaches
    * `floor` down and `ceil` up, then `pad` adds that share of the span); or a function of that
    * extent. The extent is what the plot draws: on stacked bars, the stack totals'. A datum past the domain (a capped outlier) is drawn on the plot's edge with an
@@ -550,6 +557,14 @@ export type CartesianChartBase<D, X extends number | Date | string = number | Da
    * the keyboard and the tooltip are the same on both, so a chart's code does not change at the line.
    */
   renderer?: 'auto' | 'svg' | 'canvas' | undefined
+  /**
+   * Who names the lines: `'auto'` (default: end labels from the wide class on a chart tall enough to
+   * hold them, the legend below it), `'legend'` or `'endLabels'`. A chart under the end labels' height
+   * (a 28 px cell) names no line whichever it is given. On a categorical x axis the end labels sit beside
+   * the last points, in a gutter the axis keeps for the widest label where the plot is too narrow to hold
+   * them (never over a line); a continuous axis keeps the room the page gave it (`x.domain`).
+   */
+  naming?: 'auto' | 'legend' | 'endLabels' | undefined
 }
 
 export type CartesianChartProps<
