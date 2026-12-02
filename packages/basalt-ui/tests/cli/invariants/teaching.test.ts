@@ -18,6 +18,8 @@ afterEach(cleanupRepos)
 const reviewerDir = join(PKG_ROOT, 'agent/reviewer')
 const rubricFile = join(reviewerDir, 'rubric.md')
 const wrapperFile = join(reviewerDir, 'basalt-design-reviewer.md')
+const siteRubricFile = join(reviewerDir, 'rubric-site.md')
+const siteWrapperFile = join(reviewerDir, 'basalt-site-reviewer.md')
 const read = (file: string): string => readFileSync(file, 'utf8')
 
 /** The numbered items under a `### <axis>` heading, up to the next heading. */
@@ -104,6 +106,28 @@ describe('teaching loop', () => {
     const cited = [...read(wrapperFile).matchAll(/\b(Craft|Expression|Communication) (\d+)\b/g)]
     expect(cited.length).toBeGreaterThan(0)
     for (const [, axis, n] of cited) expect(known[axis!]).toContain(Number(n))
+  })
+
+  it('inv 34b: the site reviewer reads the content rubric, reads every sheet and cites items that exist', () => {
+    const wrapper = read(siteWrapperFile)
+    const rubric = read(siteRubricFile)
+    expect(wrapper).toContain('agent/reviewer/rubric-site.md')
+    expect(wrapper).not.toContain('agent/reviewer/rubric.md')
+    expect(wrapper).toContain("Read every anchor's `sheet` and every `_page` shot")
+    expect(wrapper).toContain('Read: <sheet file>')
+    for (const axis of ['Craft', 'Expression', 'Communication']) {
+      expect(items(rubric, axis).length).toBeGreaterThan(0)
+    }
+    const known: Record<string, number[]> = {
+      Craft: items(rubric, 'Craft'),
+      Expression: items(rubric, 'Expression'),
+      Communication: items(rubric, 'Communication'),
+    }
+    for (const [, axis, n] of wrapper.matchAll(/\b(Craft|Expression|Communication) (\d+)\b/g))
+      expect(known[axis!]).toContain(Number(n))
+    // The content rubric holds no type-size cap and no empty-region rule: detect does not report them on a site.
+    expect(rubric).toContain('no cap applies')
+    expect(rubric).toContain('P0 and P1 fail the component; P2 and P3 are noted')
   })
 
   it('inv 35: every state anchor declares (data-phase or data-shot-states) or is excluded by data-shot-absent', () => {

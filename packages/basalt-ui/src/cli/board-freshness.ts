@@ -13,6 +13,9 @@ const UI_FILE = /\.(tsx|css)$/
 /** Directories plus UI files visited before the walk gives up; other files are free, so a big non-UI tree cannot pin the notice on. */
 const WALK_CAP = 5000
 
+export const SITE_BOARD_NOTICE =
+  'UI changed since the last board — run basalt-ui shot <routes> --dist dist and the basalt-site-reviewer'
+
 export const BOARD_NOTICE =
   'UI changed since the last board — run basalt-ui shot <routes> and the basalt-design-reviewer (/basalt-design)'
 
@@ -79,12 +82,14 @@ export function staleBoardNotice(
   cwd: string,
   roots: string[],
   walkCap: number = WALK_CAP,
+  site = false,
 ): string | null {
+  const notice = site ? SITE_BOARD_NOTICE : BOARD_NOTICE
   const { newest, truncated } = walkUi(cwd, roots, walkCap)
-  if (truncated) return BOARD_NOTICE
+  if (truncated) return notice
   if (newest === null) return null
   const at = lastBoardAt(cwd)
-  return at === null || newest > at ? BOARD_NOTICE : null
+  return at === null || newest > at ? notice : null
 }
 
 /** Loads `<id>/package.json` from the consumer; throws when unresolvable. Injectable for tests. */
@@ -107,7 +112,7 @@ export function playwrightVersion(
 
 /** Test seams for {@link designLoopLines}. */
 export type DesignLoopProbes = {
-  notice?: (cwd: string, roots: string[]) => string | null
+  notice?: (cwd: string, roots: string[], site: boolean) => string | null
   playwright?: (cwd: string) => string | null
 }
 
@@ -119,9 +124,15 @@ export function designLoopLines(
   cwd: string,
   roots: string[],
   probes: DesignLoopProbes = {},
+  /** Every declared root is a `site`: the notice names the site reviewer. */
+  site = false,
 ): string[] {
   const lines: string[] = []
-  const notice = (probes.notice ?? staleBoardNotice)(cwd, roots)
+  const notice = (probes.notice ?? ((c, r, s) => staleBoardNotice(c, r, undefined, s)))(
+    cwd,
+    roots,
+    site,
+  )
   if (notice !== null) lines.push(`  → ${notice}`)
   const playwright = (probes.playwright ?? playwrightVersion)(cwd)
   lines.push(
