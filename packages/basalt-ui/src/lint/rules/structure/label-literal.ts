@@ -13,12 +13,17 @@
  *   `defineNav`, `defineCommands`, any other `define*` or app factory imported from basalt-ui, a
  *   `col()` column, `.labels({ … })`, `notify`, a route's `staticData`, and an object or list
  *   written into a JSX prop (`footer={[{ label: 'Average' }]}`). Constants of the same file are
- *   followed.
+ *   followed. A module-level constant is read whether or not a declaration reaches it: a literal
+ *   under `label`, `title`, `description` or `cause` in its object literal is text read once,
+ *   in the default language (`const HOME = { id: 'home', label: 'Start page' }`).
  *
  * Text is a string that holds a letter, so a dash or a separator passes, as does what a catalogue
  * produces: a tagged template (`t\`Revenue\``), a call (`i18n._(…)`) and anything inside `<Trans>`.
+ * A module named `untranslated` or `words` (a block's default words, which a consumer passes
+ * `words` over) is not read for module constants.
  * Known limits: a label built in a function the declaration calls, a constant imported from another
- * file, a plain object no basalt declaration or JSX prop reaches, and one lowercase word under
+ * file, a literal under a key other than `label`, `title`, `description` or `cause` in a plain object no
+ * basalt declaration or JSX prop reaches, and one lowercase word under
  * `error`, `info`, `period` or `total`, which reads as a machine value (`{ info: 'blue' }`).
  */
 import type { Node, Visitor } from '../../factory'
@@ -316,6 +321,17 @@ const isCatalogueCall = (call: Node): boolean => {
   return CATALOGUE_CALLS.test(name ?? '')
 }
 
+/** The keys whose literal in a module-level object is reported on its own: text, not a machine value. */
+const MODULE_KEYS: ReadonlySet<string> = new Set(['label', 'title', 'description', 'cause'])
+
+/** The modules that hold text a reader sees as written, or its default words: `untranslated.ts`, a block's `words.ts`. */
+const WORD_MODULE = /(?:^|\/)(?:untranslated|words)\.[cm]?[jt]sx?$/
+
+const filenameOf = (context: object): string => {
+  const host = context as { physicalFilename?: string; filename?: string }
+  return (host.physicalFilename ?? host.filename ?? '').replaceAll('\\', '/')
+}
+
 /** A model block's `description` is its tool's, read by the model, and `sample` is test data. */
 const BLOCK_UNREAD: ReadonlySet<string> = new Set(['description', 'sample'])
 
@@ -394,6 +410,25 @@ export const declaration: AstForm = {
         return
       }
       walk(at, depth + 1)
+    }
+    /** A module-level constant's object and array literals, down to the text under a module key. */
+    const moduleScan = (node: Node | undefined, depth: number): void => {
+      const at = unwrapped(node)
+      if (!at || depth > 12) return
+      if (at.type === 'ArrayExpression') {
+        for (const element of children(at, 'elements')) moduleScan(element, depth + 1)
+        return
+      }
+      if (at.type !== 'ObjectExpression') return
+      for (const property of children(at, 'properties')) {
+        if (property.type === 'SpreadElement') continue
+        const keyNode = child(property, 'key')
+        const key =
+          property['computed'] === true ? undefined : (nameOf(keyNode) ?? stringOf(keyNode))
+        const value = child(property, 'value')
+        if (key !== undefined && MODULE_KEYS.has(key)) label(key, value, depth + 1)
+        else moduleScan(value, depth + 1)
+      }
     }
     /** `unread` names keys of the declaration's own object, wherever that object is written. */
     const walk = (node: Node | undefined, depth: number, unread?: ReadonlySet<string>): void => {
@@ -533,11 +568,29 @@ export const declaration: AstForm = {
           roots.push(expression)
         }
       },
-      'Program:exit'() {
+      'Program:exit'(program: Node) {
         for (const call of calls) inspect(call)
         for (const root of roots) {
           if (root.type === 'Labels') labelMap(root['value'] as Node, 0)
           else walk(root, 0)
+        }
+        // A model block's spec is read by the model, not a reader: its constant stays as written.
+        const blockSpecs = new Set(
+          calls
+            .filter((call) => nameOf(child(call, 'callee')) === 'defineBlock')
+            .flatMap((call) => children(call, 'arguments').map((a) => nameOf(a) ?? '')),
+        )
+        const inWordModule = WORD_MODULE.test(filenameOf(context))
+        for (const statement of inWordModule ? [] : children(program, 'body')) {
+          const declared =
+            statement.type === 'ExportNamedDeclaration'
+              ? child(statement, 'declaration')
+              : statement
+          if (declared?.type !== 'VariableDeclaration') continue
+          for (const declarator of children(declared, 'declarations')) {
+            if (blockSpecs.has(nameOf(child(declarator, 'id')) ?? '')) continue
+            moduleScan(child(declarator, 'init'), 0)
+          }
         }
         for (const { node, what } of strings) {
           const found = literalText(node)

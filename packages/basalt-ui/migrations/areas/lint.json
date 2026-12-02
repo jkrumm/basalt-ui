@@ -39,6 +39,17 @@
       "verify": "basalt-ui lint passes with no basalt/import-boundary finding"
     },
     {
+      "id": "lint-label-literal-module-constant",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/label-literal also reports a literal under label, title, description or cause in a module-level object literal once .basalt/manifest.json declares two or more locales",
+      "profiles": ["bridge", "parts", "app", "site"],
+      "manual": true,
+      "note": "a constant such as `const HOME = { id: 'home', label: 'Start page' }` is read once, in the default language; write the label from the catalogue as a lazy label (`label: (locale) => i18n.t(msg`Start page`)`), or a waiver that says why",
+      "verify": "basalt-ui lint passes with no basalt/label-literal finding"
+    },
+    {
       "id": "lint-query-home",
       "since": "next",
       "kind": "manual",

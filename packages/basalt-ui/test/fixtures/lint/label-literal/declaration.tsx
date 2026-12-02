@@ -117,8 +117,11 @@ export const stat = defineBlock(spec)
 // @invalid
 import { defineNav } from 'basalt-ui/router'
 export const nav = defineNav({ items: PAGES.map((page) => ({ id: page, label: 'Page' })) })
-// @valid
+// @invalid
+// @errors declaration,declaration
 export const rows = [{ id: 1, title: 'Fix the login bug', label: 'server data fixture' }]
+// @valid
+export const rows = [{ id: 1, name: 'Fix the login bug', status: 'open' }]
 // @valid
 import { track } from './analytics'
 export const send = () => track({ message: 'saved', title: 'internal' })
@@ -127,3 +130,17 @@ export const A = () => <Chart series={[{ key: 'p95', label: t`Latency`, color: '
 // @valid
 // @filename src/a.test.tsx
 export const A = () => <Card footer={[{ label: 'Average', value: mean }]} />
+// @invalid
+export const HOME = { id: 'home', label: 'Go to the start page' }
+// @invalid
+// @errors declaration,declaration
+export const STATES = [{ id: 'a', title: 'Idle', cause: 'The queue is empty' }]
+// @valid
+export const HOME = { id: 'home', label: t`Go to the start page` }
+// @valid
+export const HOME = { id: 'home', label: (locale) => i18n.t(msg`Go to the start page`) }
+// @valid
+export const ROUTE = { id: 'home', path: '/home', tone: 'brand' }
+// @valid
+// @filename blocks/mailbox/words.ts
+export const WORDS = { search: { label: 'Search mail' } }
