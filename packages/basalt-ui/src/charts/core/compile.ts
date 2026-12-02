@@ -69,6 +69,7 @@ import {
   withHostObstacles,
   xRuleBoxes,
 } from '../label-obstacles'
+import { measure } from '../label-widths'
 import type { PlotPx } from '../label-obstacles'
 import { boxesMeet, dotBox, placeRefLabel, refLabelDy, yRangeWithin } from '../ref-label'
 import type { DotMark, LabelBox, RefLabelPoint } from '../ref-label'
@@ -833,10 +834,11 @@ const MIN_NAME_CHARS = 3
 /** `text` cut to an ellipsis where it would overrun a slot of `slot` px (less the gap two labels keep), or whole where no cut keeps enough of it. */
 export function fitToSlot(text: string, slot: number): string {
   const room = slot - TICK_MIN_GAP
-  if (captionWidth(text, TICK_FONT) <= room) return text
+  const widthOf = (t: string): number => measure(t, TICK_FONT, 400)
+  if (widthOf(text) <= room) return text
   for (let n = text.length - 1; n >= MIN_NAME_CHARS; n--) {
     const cut = `${text.slice(0, n).trimEnd()}…`
-    if (captionWidth(cut, TICK_FONT) <= room) return cut
+    if (widthOf(cut) <= room) return cut
   }
   return text
 }
@@ -863,12 +865,6 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
   // A Date axis always resolves to `values` (the time scale has an extent; a band axis lists its
   // buckets), so `{ count }` is only ever a number axis and never needs the date formatter.
   const written = xTickFormat(opts.format, 'values' in ticks ? ticks.values : [], opts.locale)
-  // A band axis of names keeps every name: one wider than its slot is cut to an ellipsis, not thinned away.
-  const slot =
-    model.band && model.kind === 'string' && opts.width !== undefined && model.values.length > 0
-      ? Math.max(0, opts.width - (opts.yRoom ?? Y_GUTTER)) / model.values.length
-      : undefined
-  const format = slot === undefined ? written : (v: ChartValue) => fitToSlot(written(v), slot)
   // A continuous scale's domain start and span; a band scale pads its first slot, so none applies.
   const [leftEdgeX, spanX] =
     !model.band && model.extent
@@ -879,33 +875,61 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
   // On a band axis a label that hangs over the plot's right edge would make the engine shrink the
   // plot: it is right-aligned to the edge instead (see `dx`).
   const yRoom = opts.yRoom ?? Y_GUTTER
-  // With no y gutter (the labels sit inside the plot) and no margin, a label centred nearer an edge than half its
-  // width would hang out of the frame: it starts (left edge) or ends (right edge) at its tick instead.
-  const edgeAnchor = (value: ChartValue): 'start' | 'end' | undefined => {
-    if (yRoom > 0 || opts.width === undefined || !Number.isFinite(opts.width)) return undefined
-    const centre = model.fraction(value as X)
-    if (centre === null) return undefined
-    const half = captionWidth(format(value), TICK_FONT) / 2
-    if (centre * opts.width < half) return 'start'
-    return (1 - centre) * opts.width < half ? 'end' : undefined
-  }
-  const anchor = ({ value }: { value: ChartValue }) => {
-    const edge = edgeAnchor(value)
-    if (edge !== undefined) return edge
-    if (model.band) {
-      return bandEdgeShift(model, value, format(value), opts.width, yRoom) === undefined
-        ? undefined
-        : ('end' as const)
+  const layout = (format: (v: ChartValue) => string) => {
+    // With no y gutter (the labels sit inside the plot) and no margin, a label centred nearer an edge than half its
+    // width would hang out of the frame: it starts (left edge) or ends (right edge) at its tick instead.
+    const edgeAnchor = (value: ChartValue): 'start' | 'end' | undefined => {
+      if (yRoom > 0 || opts.width === undefined || !Number.isFinite(opts.width)) return undefined
+      const centre = model.fraction(value as X)
+      if (centre === null) return undefined
+      const half = captionWidth(format(value), TICK_FONT) / 2
+      if (centre * opts.width < half) return 'start'
+      return (1 - centre) * opts.width < half ? 'end' : undefined
     }
-    const share = model.log
-      ? (model.fraction(value as X) ?? Number.NaN)
-      : (+value - leftEdgeX) / spanX
-    return share >= 0 && share <= LEFT_EDGE_SHARE ? ('start' as const) : undefined
+    const anchor = ({ value }: { value: ChartValue }) => {
+      const edge = edgeAnchor(value)
+      if (edge !== undefined) return edge
+      if (model.band) {
+        return bandEdgeShift(model, value, format(value), opts.width, yRoom) === undefined
+          ? undefined
+          : ('end' as const)
+      }
+      const share = model.log
+        ? (model.fraction(value as X) ?? Number.NaN)
+        : (+value - leftEdgeX) / spanX
+      return share >= 0 && share <= LEFT_EDGE_SHARE ? ('start' as const) : undefined
+    }
+    const dx = ({ value }: { value: ChartValue }) =>
+      model.band && edgeAnchor(value) === undefined
+        ? bandEdgeShift(model, value, format(value), opts.width, yRoom)
+        : undefined
+    return { anchor, dx }
   }
-  const dx = ({ value }: { value: ChartValue }) =>
-    model.band && edgeAnchor(value) === undefined
-      ? bandEdgeShift(model, value, format(value), opts.width, yRoom)
+  // A band axis of names keeps every name: where the engine would thin them (two neighbours' boxes meet), a name
+  // wider than its slot is cut to an ellipsis instead, so none is dropped.
+  const slot =
+    model.band && model.kind === 'string' && opts.width !== undefined && model.values.length > 0
+      ? Math.max(0, opts.width - yRoom) / model.values.length
       : undefined
+  const natural = layout(written)
+  const thins = (): boolean => {
+    const plotWidth = (opts.width ?? 0) - yRoom
+    let right = Number.NEGATIVE_INFINITY
+    for (const value of model.values) {
+      const centre = model.fraction(value)
+      if (centre === null) continue
+      const width = measure(written(value), TICK_FONT, 400)
+      const at = centre * plotWidth + (natural.dx({ value }) ?? 0)
+      const side = natural.anchor({ value })
+      const left = side === 'start' ? at : side === 'end' ? at - width : at - width / 2
+      if (left < right + TICK_MIN_GAP) return true
+      right = left + width
+    }
+    return false
+  }
+  const format =
+    slot === undefined || !thins() ? written : (v: ChartValue) => fitToSlot(written(v), slot)
+  const { anchor, dx } = format === written ? natural : layout(format)
   return { ticks, format, anchor, dx }
 }
 

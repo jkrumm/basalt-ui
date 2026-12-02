@@ -206,6 +206,17 @@ describe('a band axis shortens a long name instead of dropping it', () => {
     expect(fitToSlot('Infrastructure', 14)).toBe('Infrastructure')
   })
 
+  test('names that do not meet keep their whole text', () => {
+    const names = ['Mon', 'Tue', 'Wed']
+    const guide = xGuide({
+      model: xScaleFor<string>(names, true),
+      xTicks: undefined,
+      cls: 'narrow',
+      width: 330,
+    }) as { axis: { ticks: { format: (v: string) => string } } }
+    for (const name of names) expect(guide.axis.ticks.format(name)).toBe(name)
+  })
+
   test('the axis prints the shortened names at 390', () => {
     const names = ['Infrastructure', 'Documentation', 'Observability', 'Reliability', 'Security']
     const guide = xGuide({
