@@ -113,9 +113,9 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/recipes.md': 7_802, // + localise-app (reach-i18n-labels); + six wiring recipes (reach-guidance); + the six chart-series recipes (Issue 3615); + window-key, the removed export as a recipe; + candlestick (Issue 3788)
   'agent/skills/basalt-app/references/testing.md': 3_933, // + the two test lanes and the kit by name (reach-guidance); + a route that throws at load (Issue 4057); + init seeds the pages lane (Issue 4309)
   'agent/skills/basalt-site/references/content.md': 2_297, // the recipes past the stock page types: notes, tags, projects, about, a landing, feed, share image, an inline SVG (rc-t3-site-content)
-  'agent/skills/basalt-charts/references/advanced.md': 4_006, // + useControl (Issue 3930); y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300); dense data (Issue 3788)
+  'agent/skills/basalt-charts/references/advanced.md': 4_561, // + the ramp from the series file, the line extent and naming (Issue 4313); + useControl (Issue 3930); y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300); dense data (Issue 3788)
   'agent/skills/basalt-charts/references/custom-marks.md': 3_881, // + the custom series (Issue 3615)
-  'agent/skills/basalt-charts/references/linked-parts.md': 7_398, // + small marks (Issue 3614); + the focus hook before the query settles (Issue 4057)
+  'agent/skills/basalt-charts/references/linked-parts.md': 7_448, // + the sparkline's held run (Issue 4313); + small marks (Issue 3614); + the focus hook before the query settles (Issue 4057)
   'agent/skills/basalt-design/references/ai.md': 7_092,
   'agent/skills/basalt-design/references/anti-defaults.md': 7_305, // + the ladder check (reach-guidance)
   'agent/skills/basalt-design/references/cards.md': 8_596, // card words: an empty slot over a repeat (reach-guidance); + one head and typed regions (Issue 3650); + the phone row name (Issue 4297)
