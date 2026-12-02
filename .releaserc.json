@@ -6,7 +6,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "node -e \"const fs=require('fs');const p=JSON.parse(fs.readFileSync('packages/basalt-ui/package.json','utf8'));p.version='${nextRelease.version}';fs.writeFileSync('packages/basalt-ui/package.json',JSON.stringify(p,null,2)+'\\n');\" && bun packages/basalt-ui/scripts/gen-llms.ts && bun packages/basalt-ui/scripts/release-migrating.ts ${nextRelease.version}"
+        "prepareCmd": "node -e \"const fs=require('fs');const p=JSON.parse(fs.readFileSync('packages/basalt-ui/package.json','utf8'));p.version='${nextRelease.version}';fs.writeFileSync('packages/basalt-ui/package.json',JSON.stringify(p,null,2)+'\\n');\" && bun packages/basalt-ui/scripts/gen-llms.ts && bun packages/basalt-ui/scripts/release-migrating.ts ${nextRelease.version} && (cd packages/basalt-ui && bun run build) && make sync-self"
       }
     ],
     [
@@ -17,7 +17,11 @@
           "packages/basalt-ui/package.json",
           "packages/basalt-ui/MIGRATING.md",
           "packages/basalt-ui/releases/*.md",
-          "packages/basalt-ui/migrations/areas/*.json"
+          "packages/basalt-ui/migrations/areas/*.json",
+          "apps/*/.basalt/manifest.json",
+          "apps/*/AGENTS.md",
+          "apps/*/src/*tokens.css",
+          "apps/*/src/accents.css"
         ],
         "message": "chore: release ${nextRelease.version} [skip ci]"
       }
