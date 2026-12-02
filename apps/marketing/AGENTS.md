@@ -31,7 +31,7 @@ This is a sibling install (`basalt.sibling` in `package.json`): its presets and 
 shipped rules. `make sync-self` resyncs it with the shipped sources the root links point to; CI fails when `basalt-ui sync` would
 rewrite a committed file here. The tokens are the stock ones inside `basalt-ui/static.css`.
 
-<!-- basalt:begin 2.29.0 -->
+<!-- basalt:begin 3.0.0 -->
 
 ## basalt-ui (managed — do not hand-edit)
 
