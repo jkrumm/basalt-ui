@@ -67,7 +67,8 @@ function useScrollable(): [(el: HTMLDivElement | null) => void, boolean] {
 
 /**
  * The scroll node of a list card. It is a keyboard stop only while it scrolls, named by the card's
- * title, so a short list adds no tab stop and a long one stays reachable without a pointer.
+ * title, so a short list adds no tab stop and a long one stays reachable without a pointer. A classic
+ * scrollbar takes its room on both edges, so the rows keep equal insets left and right.
  */
 export function ScrollRegion({
   label,
@@ -82,7 +83,7 @@ export function ScrollRegion({
       ref={ref}
       data-slot="list-scroll"
       {...(scrollable && { role: 'region', 'aria-label': label, tabIndex: 0 })}
-      className="-mx-2 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 focus-ring focus-visible:-outline-offset-2"
+      className="-mx-2 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 [scrollbar-gutter:stable_both-edges] focus-ring focus-visible:-outline-offset-2"
     >
       {/* Grows to the region, so a list in a card a grid row stretched can share the extra height among its rows. */}
       <div className="flex flex-1 flex-col">{children}</div>
