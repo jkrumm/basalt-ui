@@ -47,6 +47,8 @@ const phaseOf = (probe: Probe): Pick<StatCellProps, 'phase' | 'empty'> => {
   if (probe === 'forbidden') return { phase: { tag: 'error', kind: 'forbidden' } }
   if (probe === 'not-found') return { phase: { tag: 'error', kind: 'not-found', retry } }
   if (probe === 'empty') return { empty: { cause: 'No readings in this range' } }
+  // A frame prints `data-phase` only when it is fed one, so the ready probe passes its phase too.
+  if (probe === 'ready') return { phase: 'ready' }
   return {}
 }
 

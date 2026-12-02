@@ -125,7 +125,7 @@ async function horizontal(
   }, selector)
 }
 
-const CELL = '[data-phase][role="group"]'
+const CELL = '[data-slot="stat-cell"]'
 
 const near = (a: number, b: number, label: string): void => {
   expect(Math.abs(a - b), `${label}: ${a} against ${b}`).toBeLessThanOrEqual(TOLERANCE)
@@ -183,7 +183,7 @@ async function ruledCells(
   return page.raw.evaluate((probe) => {
     const root = document.querySelector(`[data-testid="${probe}"]`)!
     const c = root.querySelector('[data-slot="card"]')!.getBoundingClientRect()
-    const cells = [...root.querySelectorAll('[data-phase][role="group"]')].map((el) => {
+    const cells = [...root.querySelectorAll('[data-slot="stat-cell"]')].map((el) => {
       const r = el.getBoundingClientRect()
       const style = getComputedStyle(el)
       const figure = el.querySelector('[data-slot="stat-figure"] > span') as HTMLElement
@@ -350,7 +350,7 @@ layout('StatGroup, StatCell and DataPanel', () => {
           const edges = await page.raw.evaluate(
             ({ id: probe }) =>
               [
-                ...document.querySelectorAll(`[data-testid="${probe}"] [data-phase][role="group"]`),
+                ...document.querySelectorAll(`[data-testid="${probe}"] [data-slot="stat-cell"]`),
               ].map((cell) =>
                 [
                   '[data-slot="stat-caption"] > p:first-child',
