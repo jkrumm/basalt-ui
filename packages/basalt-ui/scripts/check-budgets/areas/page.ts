@@ -49,13 +49,21 @@ export const rows: readonly RowDef[] = [
     // 159900 -> 160100 (Issue 3978): 160006 B measured; tabs, menus and the frame head read a lazy label at the provider's locale.
     // 160100 -> 160300 (Issue 3946): 160117 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 161400 with the final review's fixes (161384 measured, Issue 4250).
-    ceiling: 161400,
+    // 161400 -> 161500 (Issue 4307): 161414 B measured; an overlay's title and description are lazy labels read at the provider's locale.
+    ceiling: 161500,
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]
 
 export const raises: Raises = {
   'page-subpath': [
+    {
+      from: 161400,
+      to: 161500,
+      consumer:
+        "an overlay's title and description are lazy labels read at the provider's locale (Issue 4307)",
+      repo: 'basalt-ui',
+    },
     {
       from: 161100,
       to: 161400,

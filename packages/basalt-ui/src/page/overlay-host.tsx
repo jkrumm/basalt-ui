@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
 import { LeaveGuardContext, createLeaveGuard } from '../core/leave-guard'
+import { readLabel, readOptionalLabel } from '../core/label'
+import { useLocale } from '../core/use-locale'
 import { Dialog, DialogContent } from '../ui/dialog'
 import { LeaveConfirm } from '../ui/leave-confirm'
 import { Sheet, SheetContent } from '../ui/sheet'
@@ -30,8 +32,11 @@ function Overlay({
   store: OverlayStore
 }): ReactElement | null {
   const [guard] = useState(createLeaveGuard)
+  const locale = useLocale()
   const spec = store.specs[entry.key]
   if (spec === undefined) return null
+  const title = readLabel(spec.title, locale)
+  const description = readOptionalLabel(spec.description, locale)
   const api = { close: () => guard.request(() => store.dismiss(entry.id)) }
   const body = (spec.render as (props: unknown, api: { close: () => void }) => ReactElement)(
     entry.props,
@@ -52,7 +57,7 @@ function Overlay({
           onOpenChange={onOpenChange}
           onOpenChangeComplete={onOpenChangeComplete}
         >
-          <SheetContent title={spec.title}>{body}</SheetContent>
+          <SheetContent title={title}>{body}</SheetContent>
         </Sheet>
       ) : (
         <Dialog
@@ -61,10 +66,8 @@ function Overlay({
           onOpenChangeComplete={onOpenChangeComplete}
         >
           <DialogContent
-            title={spec.title}
-            {...(spec.description !== undefined && {
-              description: spec.description,
-            })}
+            title={title}
+            {...(description !== undefined && { description })}
             {...(spec.size !== undefined && { size: spec.size })}
             {...(spec.split === true && { split: true })}
           >

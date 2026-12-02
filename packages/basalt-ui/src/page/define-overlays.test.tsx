@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, spyOn, test } from 'b
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToString } from 'react-dom/server'
+import { BasaltProvider } from '../core/provider'
 import { defineOverlays } from './define-overlays'
 import { OverlayHost } from './overlay-host'
 
@@ -50,6 +51,38 @@ function make() {
 }
 
 describe('defineOverlays + OverlayHost', () => {
+  test('a lazy title and description follow the provider locale and are not read when defined', () => {
+    let active = false
+    const word =
+      (en: string, de: string) =>
+      (locale: string): string => {
+        if (!active) throw new Error('read while defining')
+        return locale.startsWith('de') ? de : en
+      }
+    const overlays = defineOverlays({
+      'user:edit': {
+        title: word('Edit user', 'Nutzer bearbeiten'),
+        description: word('Shown to the team.', 'Für das Team sichtbar.'),
+        render: () => <p>body</p>,
+      },
+    })
+    active = true
+    const view = render(
+      <BasaltProvider locale="de">
+        <OverlayHost overlays={overlays} />
+      </BasaltProvider>,
+    )
+    act(() => overlays.open('user:edit'))
+    expect(screen.getByRole('dialog', { name: 'Nutzer bearbeiten' })).toBeDefined()
+    expect(screen.getByText('Für das Team sichtbar.')).toBeDefined()
+    view.rerender(
+      <BasaltProvider locale="en">
+        <OverlayHost overlays={overlays} />
+      </BasaltProvider>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Edit user' })).toBeDefined()
+  })
+
   test('open renders a dialog named by the title, with its payload', () => {
     const overlays = make()
     render(<OverlayHost overlays={overlays} />)
