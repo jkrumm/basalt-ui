@@ -9,6 +9,7 @@ import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { text } from '@tanstack/charts/text'
 import { reportOnce } from '../common/validate'
 import { BASALT } from '../tokens'
+import { backingMarks } from './core/label-backing'
 import { CV, DASH } from './core/theme'
 import type { ChartMarks, ChartX, XRefAt, XRefLine } from './types'
 
@@ -315,6 +316,8 @@ export type XRefLabelSpot = {
   /** The caption's span across the plot, px. */
   x0: number
   x1: number
+  /** No spot was clear of the marks: the caption sits over a line, a bar or a dot, so it is drawn on a backing. */
+  over?: true
 }
 
 /**
@@ -371,10 +374,12 @@ export function xRefLabelSpots<X extends ChartX>(opts: {
     // Before the plot is measured every caption keeps its natural spot. A rule that names the
     // answer is never dropped for the marks: with no spot clear of them it takes the first one
     // that stays inside the plot clear of the other captions, over a mark.
-    const spot =
-      plotWidth <= 0
-        ? spots[0]
-        : (spots.find(clear) ?? spots.slice(0, 2 * X_LABEL_ROWS).find(placed))
+    const free = plotWidth <= 0 ? spots[0] : spots.find(clear)
+    const forced =
+      free !== undefined || plotWidth <= 0
+        ? undefined
+        : spots.slice(0, 2 * X_LABEL_ROWS).find(placed)
+    const spot = free ?? (forced === undefined ? undefined : { ...forced, over: true as const })
     if (spot !== undefined) taken.push(spot)
   }
   return taken
@@ -434,6 +439,8 @@ export function xRefLineMarks<X extends ChartX>(opts: {
   blocked?: Parameters<typeof xRefLabelSpots>[0]['blocked']
   /** See {@link xRefLabelSpots}. */
   plotHeight?: number | undefined
+  /** The left y domain: a caption forced over a mark is drawn on a surface backing, which needs the plot's px and values. */
+  domain?: readonly [number, number] | undefined
 }): ChartMarks {
   const fontSize = BASALT.text.micro
   const spots = xRefLabelSpots({
@@ -459,8 +466,31 @@ export function xRefLineMarks<X extends ChartX>(opts: {
     })
     const spot = spotOf.get(i)
     if (!r.label || spot === undefined) return [rule]
+    const rows = captionRows(spot.row, fontSize)
+    // A caption no clear spot holds sits over the marks: a card-colored box under its glyphs lets the line give way to the word.
+    const backing =
+      spot.over === true &&
+      opts.domain !== undefined &&
+      (opts.plotWidth ?? 0) > 0 &&
+      (opts.plotHeight ?? 0) > 0
+        ? backingMarks({
+            id: `xref-${i}-backing`,
+            boxes: [
+              {
+                left: spot.x0,
+                top: rows.top,
+                width: spot.x1 - spot.x0,
+                height: rows.bottom - rows.top,
+              },
+            ],
+            frame: { width: opts.plotWidth as number, height: opts.plotHeight as number },
+            domain: opts.domain,
+            scale: 'y',
+          })
+        : []
     return [
       rule,
+      ...backing,
       decorative(
         text([{ f }], {
           id: `xref-${i}-label`,

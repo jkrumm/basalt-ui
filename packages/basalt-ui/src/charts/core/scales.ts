@@ -82,6 +82,10 @@ function resolveLogDomain<T>(
   return [min / pad, max * pad]
 }
 
+/** A series that reads its extent, not a zero baseline: a line or a band between two values. */
+const drawsExtent = <T>(s: ChartSeries<T>): boolean =>
+  s.mark === undefined || s.mark === 'line' || s.mark === 'area'
+
 /**
  * One y axis' domain. `extraBounds` are the finite zone and reference-line values pinned to this
  * axis — a target past the data must stay inside the plot. Infinite bounds clamp to the domain by
@@ -121,6 +125,17 @@ export function resolveYDomain<T>(
 
   // Clamp the RAW bounds first, then pad once, away from zero: padding before the clamp lands a
   // floored top exactly on the floor, with a target line glued to the plot edge.
+  // A line or area chart with no baseline of its own draws the data's extent (a feed that moves by cents on a five-figure price would be flat on a zero baseline); bars, dots and customs stand on zero.
+  if (cfg?.autoMinCeil === undefined && max > min && series.every(drawsExtent)) {
+    const top = Math.max(max, cfg?.autoMaxFloor ?? -Infinity)
+    const margin = (top - min) * Math.max(pad - 1, 0)
+    const [lo, hi] = scaleLinear()
+      .domain([min - margin, top + margin])
+      .nice(tickCount > 0 ? tickCount : 5)
+      .domain() as [number, number]
+    // Padding and rounding never carry the axis across zero that the data does not cross.
+    return [min >= 0 ? Math.max(lo, 0) : lo, top <= 0 ? Math.min(hi, 0) : hi]
+  }
   const upper = padAutoUpper(Math.max(max, cfg?.autoMaxFloor ?? -Infinity), pad)
   const lower = padAutoLower(Math.min(min, cfg?.autoMinCeil ?? 0), pad)
   // A flat series would be a scale with no extent: every point on one pixel.

@@ -76,6 +76,7 @@ describe('y ticks on the edges of a zone', () => {
 })
 
 describe('a band label wider than its slot', () => {
+  // A name too long for its slot is cut to an ellipsis (`fitToSlot`), so it is shorter than the slot; only a label the cut leaves too wide is right-aligned.
   const names = ['Mon', 'Tue', 'Wed', 'customer-support-triage-assistant-v2']
   const model = xScaleFor(names, true)
   const guide = (width: number | undefined) =>
@@ -89,12 +90,16 @@ describe('a band label wider than its slot', () => {
       }
     }
 
-  test('is right-aligned to the plot edge, so it cannot hang over it and shrink the plot', () => {
-    const { anchor, dx } = guide(390).axis.tickLabels
+  test('is cut to an ellipsis inside its slot, so it cannot hang over the plot edge and shrink the plot', () => {
+    const { ticks, tickLabels } = guide(390).axis
+    const { anchor, dx } = tickLabels
     const long = { value: names[3] as string }
-    expect(anchor(long)).toBe('end')
-    // Shifted from its band centre to the edge: half a slot of a 4-band, 346 px plot.
-    expect(dx(long)).toBeCloseTo(346 / 8, 0)
+    const cut = ticks.format(long.value)
+    expect(cut.endsWith('\u2026')).toBe(true)
+    expect(cut.length).toBeLessThan(long.value.length)
+    expect(anchor(long)).toBeUndefined()
+    expect(dx(long)).toBeUndefined()
+    expect(ticks.format('Wed')).toBe('Wed')
     expect(anchor({ value: 'Wed' })).toBeUndefined()
     expect(dx({ value: 'Wed' })).toBeUndefined()
     expect(guide(undefined).axis.tickLabels.anchor(long)).toBeUndefined()

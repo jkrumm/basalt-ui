@@ -874,6 +874,17 @@
       "manual": true,
       "note": "a query whose settled data is an object cannot measure an empty that has no when: the card draws its chart and a development warning names the card, so an unconditional empty over an object result never replaces the plotted body; a filtered empty and a frame given a Phase still apply as given",
       "verify": "a card whose object result has rows draws its chart"
+    },
+    {
+      "id": "charts-line-y-domain-extent",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/charts#YConfig.domain",
+      "to": "y={{ domain: { floor: 0 } }} where a line or area chart should keep its zero baseline",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a line, area or band chart with no explicit y domain now draws the data's nice extent (padded 10% of the span, rounded to ticks, never across a zero the data does not cross) instead of starting at zero. A chart with a bar, a dot or a custom series on the axis, a fixed domain and a log axis are unchanged",
+      "verify": "a screenshot of each line chart whose reading depends on its baseline"
     }
   ],
   "tokens": {

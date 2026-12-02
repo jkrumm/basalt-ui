@@ -5,7 +5,7 @@
 import { describe, expect, test } from 'bun:test'
 import { withLogY2 } from './axis-gaps'
 import { compileCartesian, eventsByDatum, rampGradient } from './core/compile'
-import { changeOf, isRich, rampColor, rampShare } from './core/rich-tooltip'
+import { changeOf, isRich, rampColor, rampShare, rampStops } from './core/rich-tooltip'
 import { withSelection } from './parts/cartesian'
 import { CV } from './core/theme'
 import { chartWindow } from './parts/range-navigator'
@@ -41,9 +41,27 @@ describe('rampColor', () => {
     expect(rampColor(7)).toBe(CV.bad)
   })
 
-  test('a step between mixes its two neighbours', () => {
-    expect(rampColor(0.25)).toContain(`${CV.warn} 50%`)
-    expect(rampColor(0.75)).toContain(`${CV.bad} 50%`)
+  test('a step between mixes its two neighbours in oklch', () => {
+    expect(rampColor(0.25)).toBe(`color-mix(in oklch, ${CV.warn} 63%, ${CV.good})`)
+    expect(rampColor(0.75)).toBe(`color-mix(in oklch, ${CV.bad} 38%, ${CV.warn})`)
+  })
+
+  test('the warn tone holds over the middle fifth, in either direction', () => {
+    for (const t of [0.4, 0.45, 0.5, 0.55, 0.6]) {
+      expect(rampColor(t)).toBe(CV.warn)
+      expect(rampColor(t, 'bad-good')).toBe(CV.warn)
+    }
+    expect(rampColor(0.35)).not.toBe(CV.warn)
+  })
+
+  test('a ramp from the series file lands on its stops and blends between them in oklab', () => {
+    const stops = ['light-dark(#111, #eee)', 'light-dark(#777, #999)', 'light-dark(#ddd, #222)']
+    expect(rampColor(0, stops)).toBe(stops[0])
+    expect(rampColor(0.5, stops)).toBe(stops[1])
+    expect(rampColor(1, stops)).toBe(stops[2])
+    expect(rampColor(0.25, stops)).toBe(`color-mix(in oklab, ${stops[1]} 50%, ${stops[0]})`)
+    expect(rampColor(-2, stops)).toBe(stops[0])
+    expect(rampStops(stops)).toEqual(stops)
   })
 
   test('rampShare places a reading on its domain', () => {

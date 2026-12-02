@@ -827,6 +827,20 @@ export function xTickFormat(
   return (v) => (v instanceof Date ? dateFormat(v) : plain(v))
 }
 
+/** The fewest characters a shortened name keeps before its ellipsis: under it the name reads as noise and is thinned instead. */
+const MIN_NAME_CHARS = 3
+
+/** `text` cut to an ellipsis where it would overrun a slot of `slot` px (less the gap two labels keep), or whole where no cut keeps enough of it. */
+export function fitToSlot(text: string, slot: number): string {
+  const room = slot - TICK_MIN_GAP
+  if (captionWidth(text, TICK_FONT) <= room) return text
+  for (let n = text.length - 1; n >= MIN_NAME_CHARS; n--) {
+    const cut = `${text.slice(0, n).trimEnd()}…`
+    if (captionWidth(cut, TICK_FONT) <= room) return cut
+  }
+  return text
+}
+
 /** What the x axis' tick labels are built from: the scale, the caller's ticks and format, the class and the chart's width. */
 type XTickSetupOpts<X extends ChartX> = {
   model: XScaleModel<X>
@@ -848,7 +862,13 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
   const ticks = xTickPolicy(model, xTicks ?? ladder.xTicks, xTicks !== undefined)
   // A Date axis always resolves to `values` (the time scale has an extent; a band axis lists its
   // buckets), so `{ count }` is only ever a number axis and never needs the date formatter.
-  const format = xTickFormat(opts.format, 'values' in ticks ? ticks.values : [], opts.locale)
+  const written = xTickFormat(opts.format, 'values' in ticks ? ticks.values : [], opts.locale)
+  // A band axis of names keeps every name: one wider than its slot is cut to an ellipsis, not thinned away.
+  const slot =
+    model.band && model.kind === 'string' && opts.width !== undefined && model.values.length > 0
+      ? Math.max(0, opts.width - (opts.yRoom ?? Y_GUTTER)) / model.values.length
+      : undefined
+  const format = slot === undefined ? written : (v: ChartValue) => fitToSlot(written(v), slot)
   // A continuous scale's domain start and span; a band scale pads its first slot, so none applies.
   const [leftEdgeX, spanX] =
     !model.band && model.extent
@@ -2176,6 +2196,23 @@ function tooltipSpec<T, X extends ChartX>(opts: {
     (s) => s.tooltip !== false,
   )
   const detailOf = rowDetail(input, axes)
+  // A `colorBy` line whose reading is another series' row (the score a price is colored by) adds no row of its own.
+  const rampRows = new Set(
+    rowSeries.filter((s) =>
+      rowSeries.some((o) => {
+        const by = s.colorBy
+        if (by === undefined || o === s) return false
+        let same = false
+        for (const d of input.data) {
+          const [reading, value] = [by.value(d), o.getValue(d)]
+          if (reading === null || value === null) continue
+          if (reading !== value) return false
+          same = true
+        }
+        return same
+      }),
+    ),
+  )
   const rangeText =
     input.rangeText ??
     ((from: string, to: string) => plainMessages(mark)('mark.rangeBetween', from, to))
@@ -2249,7 +2286,7 @@ function tooltipSpec<T, X extends ChartX>(opts: {
         rows.push(detail === undefined ? row : { ...row, detail })
         const by = s.colorBy
         const reading = by?.value(d) ?? null
-        if (by !== undefined && reading !== null && Number.isFinite(reading))
+        if (by !== undefined && reading !== null && Number.isFinite(reading) && !rampRows.has(s))
           rows.push({
             label: by.label,
             value: (by.format ?? ((n: number) => defaultNumberFormat(n, input.locale)))(reading),
@@ -3146,6 +3183,7 @@ export function compileCartesian<T, X extends ChartX>(
               ? (box) => captionContext().xBlocked(box) || captionContext().lineHits(box)
               : undefined,
             plotHeight: hasXCaption ? captionContext().plotHeight : undefined,
+            domain: axes.left.log ? undefined : axes.left.domain,
           }),
           ...eventDots(input, axes),
           ...offScale,

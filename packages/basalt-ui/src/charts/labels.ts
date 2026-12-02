@@ -322,6 +322,12 @@ function endLabelPlanIn<T, X extends ChartX>(
   return drift(again) < drift(plan) ? again : plan
 }
 
+/**
+ * The shortest plot, px, that names its lines at their ends: under it two labels and the line they
+ * name share a few pixels (a 28 px cell labelled its one line inside the box), so no label draws.
+ */
+export const END_LABEL_MIN_PLOT_PX = 56
+
 function planEndLabels<T, X extends ChartX>(
   plot: PlotContext<T, X>,
   lines: readonly ChartSeries<T>[],
@@ -331,6 +337,7 @@ function planEndLabels<T, X extends ChartX>(
   startAt: ReadonlySet<string>,
 ): EndLabel<T, X>[] {
   if (naming === 'legend' || plot.y2 !== undefined || lines.length === 0) return []
+  if (plot.plotHeight < END_LABEL_MIN_PLOT_PX) return []
   if (
     naming === 'auto' &&
     (!autoNames(plot.containerClass, plot.phoneNames) || lines.length > MAX_END_LABELS)
