@@ -94,7 +94,8 @@ export const rows: readonly RowDef[] = [
     // 16722 -> 16741 (rc-t3-edit-hook, Issue 4308): `post-edit` holds the findings an unfinished multi-edit change produces to `stop`, which lints the final state; a harness with no stop event holds none (cli/lint/hook.ts +19). Consumer: every app whose agent edits in several steps, as trial 3's did.
     // 16741 -> 17057 (Issue 4306, rc-t3-locale-setup): `init --locales` wires the catalogue (cli/init/locales.ts, the step in router-seeds.ts, the peers, ignores, Vite plugin and gate in steps.ts), doctor check 14 reads the extract before the strict compile, and a compiled catalogue counts as generated (lint/weakened.ts is outside cli). Consumer: every bilingual app from trial 3.
     // 17057 -> 17325 (rc-t3-init-app, Issue 4309): init leaves a clean create-vite app: its demo assets and favicon removed by byte hash (cli/init/stock.ts), the pages lane seeded and what init wrote formatted (cli/init/app-files.ts), the formatter configured, one lint pass, and the route tree generator loaded as ESM. Consumer: every new app from trial 3.
-    ceiling: 17325,
+    // 17325 -> 17483 (rc-t3-shot, Issue 4316): shot navigates to load, waits for its anchors and, for the empty state, for its frames to leave loading, names a page error under a forced state, anchors a site's article, sections and blocks and writes the content rubric (cli/shot/), places the site reviewer and names it in doctor (cli/sync/render.ts, board-freshness.ts, doctor/index.ts, manifest.ts isSiteManifest). Consumer: trial 3's /live and the site trial's pages.
+    ceiling: 17483,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -104,6 +105,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 17325,
+      to: 17483,
+      consumer:
+        "trial 3's /live shoots with its feed open, a forced state names the page error, and the site trial's pages shoot with no data-shot under a content rubric and a site reviewer (Issue 4316)",
+      repo: 'basalt-trial-cbbi-3',
+    },
     {
       from: 17057,
       to: 17325,
