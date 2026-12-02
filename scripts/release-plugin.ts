@@ -118,8 +118,11 @@ export function renderNotes({
     ? `${REPO_URL}/compare/${previousTag}...${tag}`
     : `${REPO_URL}/commits/${tag}`
   const body = releaseNotes(cwd, version)
-    // a relative MIGRATING.md link resolves nowhere in a GitHub release
-    .replace(/\]\(MIGRATING\.md/g, `](${REPO_URL}/blob/${tag}/${PACKAGE_PATH}/MIGRATING.md`)
+    // a relative MIGRATING.md link (bare, or `../` from releases/) resolves nowhere in a GitHub release
+    .replace(
+      /\]\((?:\.\.\/)?MIGRATING\.md/g,
+      `](${REPO_URL}/blob/${tag}/${PACKAGE_PATH}/MIGRATING.md`,
+    )
     // oxfmt writes `-` bullets; the changelog and the site's reader of it use `*`
     .replace(/^- /gm, '* ')
   const heading = `## [${version}](${compare}) (${date})`
