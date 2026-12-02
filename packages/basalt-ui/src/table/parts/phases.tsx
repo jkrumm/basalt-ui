@@ -13,7 +13,7 @@ import type { FrameArm } from '../../core/frame-arm'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { OfflineLine } from '../../core/offline-line'
-import { useRetryOwner } from '../../core/retry-owner'
+import { RetryElsewhere, useRetryRole } from '../../core/retry-owner'
 import { table } from '../../core/messages/table'
 import { AppLink } from '../../core/link'
 import type { CardAction, ResolvedPhase } from '../../core/phase'
@@ -160,9 +160,9 @@ export function ErrorContent<T>({
 }): ReactElement {
   const t = useMessages(table, common)
   const run = phase?.retry ?? retry
-  const showRetry = useRetryOwner(run)
   const host = useContext(HostTitleContext)
   const name = host?.trim() || model.label.trim()
+  const { owner: showRetry, ownerName } = useRetryRole(run, name)
   const text =
     phase?.kind === 'forbidden'
       ? t('table.forbidden')
@@ -178,11 +178,14 @@ export function ErrorContent<T>({
         <span className="text-foreground">{text}</span>
       </span>
       {phase?.message !== undefined && phase.kind === undefined && <span>{phase.message}</span>}
-      {run !== undefined && showRetry && (
-        <Button size="sm" onClick={run}>
-          {t('common.retry')}
-        </Button>
-      )}
+      {run !== undefined &&
+        (showRetry ? (
+          <Button size="sm" onClick={run}>
+            {t('common.retry')}
+          </Button>
+        ) : (
+          <RetryElsewhere ownerName={ownerName} />
+        ))}
     </>
   )
 }

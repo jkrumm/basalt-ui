@@ -11,7 +11,7 @@ import { elementTarget } from '../core/standard-actions'
 import { resolveFrame } from '../core/phase'
 import type { Empty, ErrorKind, ResolvedPhase } from '../core/phase'
 import { PhaseBoundary } from '../core/phase-boundary'
-import { useRetryOwner } from '../core/retry-owner'
+import { RetryElsewhere, useRetryRole } from '../core/retry-owner'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { cards } from '../core/messages/cards'
@@ -510,7 +510,7 @@ export function ErrorLine({
   compact?: boolean
 }): ReactElement {
   const t = useMessages(cards, common)
-  const showRetry = useRetryOwner(retry)
+  const { owner: showRetry, ownerName } = useRetryRole(retry, label)
   const text =
     kind === 'forbidden'
       ? t('common.error.forbidden')
@@ -536,11 +536,17 @@ export function ErrorLine({
           <span className={cn(compact && 'truncate')}>{text}</span>
         </span>
       </p>
-      {retry !== undefined && showRetry && (
-        <button type="button" className={ACTION} onClick={retry}>
-          {t('common.retry')}
-        </button>
-      )}
+      {retry !== undefined &&
+        (showRetry ? (
+          <button type="button" className={ACTION} onClick={retry}>
+            {t('common.retry')}
+          </button>
+        ) : (
+          <RetryElsewhere
+            ownerName={ownerName}
+            className={cn('min-w-0 text-xs text-muted-foreground', compact && 'truncate')}
+          />
+        ))}
     </div>
   )
 }

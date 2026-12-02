@@ -44,6 +44,19 @@ describe('one Retry across frames', () => {
     expect(retry).toHaveBeenCalledTimes(1)
   })
 
+  test('a frame without the button says where it is, naming the owner', () => {
+    const phase = failed(() => undefined)
+    const { container } = render(
+      <>
+        <Panel phase={phase} title="A" />
+        <Panel phase={phase} title="B" />
+      </>,
+    )
+    const hint = container.querySelectorAll('[data-slot="retry-elsewhere"]')
+    expect(hint.length).toBe(1)
+    expect(hint[0]?.textContent).toBe('Retry is on another part.')
+  })
+
   test('the first mounted frame owns the button', () => {
     const phase = failed(() => undefined)
     const { container } = render(

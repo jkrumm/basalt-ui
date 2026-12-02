@@ -24,13 +24,20 @@ export const rows: readonly RowDef[] = [
     // 20150 -> 20400 (Issue 3946): 20252 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 21300 -> 21900 (Issue 4031): 21851 B measured; the one empty rule, the named error arm, the footer legend and the plot height.
     // 22000 with the final review's fixes (21965 measured, Issue 4250).
-    ceiling: 22000,
+    ceiling: 22300, // 22000 -> 22300 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
     measure: () => measureSource(reExportNamed('cards/stat-card', ['StatCard'])),
   },
 ]
 
 export const raises: Raises = {
   'cards-stat-card': [
+    {
+      from: 22000,
+      to: 22300,
+      consumer:
+        'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
+      repo: 'basalt-ui',
+    },
     {
       from: 21900,
       to: 22000,
