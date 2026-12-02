@@ -234,7 +234,7 @@ async function load(page: PwPage, url: string, idle = false): Promise<void> {
  * `section`, `header` and `form`, and `main` only when none of those is there: `main` stretches to the
  * viewport, so on a short page it would score the space under the content as a void the page shot already shows.
  */
-export function tagAutoAnchors(): void {
+export function tagAutoAnchors(mainOnly = false): void {
   const tag = (selector: string): number => {
     let tagged = 0
     Array.from(document.querySelectorAll(selector)).forEach((el, i) => {
@@ -245,6 +245,8 @@ export function tagAutoAnchors(): void {
     })
     return tagged
   }
+  // A site page with no article, section or block has its words in `main`: the header and nav are chrome, never its anchor.
+  if (mainOnly) return void tag('main')
   if (tag('[data-slot="card"], table') === 0 && tag('section, header, form') === 0) tag('main')
 }
 
@@ -322,7 +324,7 @@ async function visit(c: Ctx, url: string): Promise<PageFacts> {
   await sleep((input.settleMs ?? LOAD_SETTLE_MS) + (input.wait ?? 0))
   facts = await read()
   if ((input.autoAnchors || input.site) && facts.anchors.length === 0) {
-    await page.evaluate(tagAutoAnchors, undefined)
+    await page.evaluate(tagAutoAnchors, input.site === true)
     facts = await read()
   }
   collect(c)
