@@ -907,16 +907,25 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
   }
   // A band axis of names keeps every name: where the engine would thin them (two neighbours' boxes meet), a name
   // wider than its slot is cut to an ellipsis instead, so none is dropped.
+  const named = 'values' in ticks ? ticks.values : model.values
+  const places = named.flatMap((v) => model.fraction(v as X) ?? [])
+  const plotWidth = Math.max(0, (opts.width ?? 0) - yRoom)
+  // The room one name has: the least gap between two named ticks.
   const slot =
-    model.band && model.kind === 'string' && opts.width !== undefined && model.values.length > 0
-      ? Math.max(0, opts.width - yRoom) / model.values.length
+    model.band && model.kind === 'string' && opts.width !== undefined && places.length > 0
+      ? plotWidth *
+        Math.min(
+          1,
+          ...places
+            .toSorted((a, b) => a - b)
+            .flatMap((f, i, all) => (i === 0 ? [] : [f - (all[i - 1] as number)])),
+        )
       : undefined
   const natural = layout(written)
   const thins = (): boolean => {
-    const plotWidth = (opts.width ?? 0) - yRoom
     let right = Number.NEGATIVE_INFINITY
-    for (const value of model.values) {
-      const centre = model.fraction(value)
+    for (const value of named) {
+      const centre = model.fraction(value as X)
       if (centre === null) continue
       const width = measure(written(value), TICK_FONT, 400)
       const at = centre * plotWidth + (natural.dx({ value }) ?? 0)
