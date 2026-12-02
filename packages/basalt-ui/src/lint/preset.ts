@@ -7,6 +7,7 @@
  * Pure data in, config out: the generator reads the files (pins, contracts, `SLOTS`) and passes
  * them in, so `sync` can call the same builder with a manifest's roots and ejected paths.
  */
+import { siteClasses } from './generated/site-classes'
 import { zoneAPremixed, zoneATokenClasses } from './generated/zone-a'
 import type { Profile, RuleTable } from './rule-table'
 import { PLUGIN_NAME, presetInput } from './rule-table'
@@ -464,7 +465,10 @@ function shadcnRule(profile: PresetProfile, rule: string, inputs: PresetInputs):
   if (rule === 'no-raw-colors') options['allow'] = [...SHADOW_SIZES, ...PREMIXED_ALPHA]
   if (rule === 'no-unknown-classes') {
     const prefixes = inputs.classPrefixes ?? []
-    options['allow'] = [...VIEWPORT_ALLOW, ...prefixes.flatMap((p) => [`${p}*`, `*:${p}*`])]
+    // A site has no stylesheet of its own that imports Tailwind for the rule to read: the package's
+    // own utilities and theme names are allowed by list (`gen-site-classes.ts`).
+    const own = profile === 'site' ? siteClasses : []
+    options['allow'] = [...VIEWPORT_ALLOW, ...own, ...prefixes.flatMap((p) => [`${p}*`, `*:${p}*`])]
   }
   if (message !== undefined) options['message'] = message
   return on(Object.keys(options).length > 0 ? [options] : undefined)
