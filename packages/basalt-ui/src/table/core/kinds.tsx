@@ -1145,12 +1145,19 @@ export function humanize(id: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-/** A header's label at `locale` (default `DEFAULT_LOCALE`), from its text or its `ColumnHeader`. */
+/**
+ * A label's text at `locale`. Without a locale (a column being defined, often at import time, before
+ * any catalogue is active) a lazy label is not called: the caller falls back to its own default and
+ * `relabel` reads the label at the provider's locale at render.
+ */
+const wordAt = (label: LazyLabel | undefined, locale?: string): string | undefined =>
+  typeof label === 'function' && locale === undefined ? undefined : readOptionalLabel(label, locale)
+
+/** A header's label at `locale`, from its text or its `ColumnHeader`; see {@link wordAt}. */
 const labelOf = (
   header: LazyLabel | ColumnHeader | undefined,
   locale?: string,
-): string | undefined =>
-  readOptionalLabel(typeof header === 'object' ? header.label : header, locale)
+): string | undefined => wordAt(typeof header === 'object' ? header.label : header, locale)
 
 /** Whether any of a column's header words is a function of the locale. */
 const lazyHeader = (common: { header?: unknown; info?: unknown }): boolean => {
@@ -1228,8 +1235,9 @@ function build<T>(b: Base<T>): KindColumn<T> {
   const common = b.common ?? {}
   // A two-line header asks for the room of its longer line.
   const named = typeof common.header === 'object' ? common.header : undefined
-  const sub = readOptionalLabel(named?.sub)
-  const info = readOptionalLabel(common.info)
+  // A lazy sub line or info keeps its place (its room and its mark) with an empty word until `relabel`.
+  const sub = wordAt(named?.sub) ?? (named?.sub === undefined ? undefined : '')
+  const info = wordAt(common.info) ?? (common.info === undefined ? undefined : '')
   const floorText = sub !== undefined && sub.length > b.header.length ? sub : b.header
   const icon =
     common.headerIcon === false ? undefined : (common.headerIcon ?? KIND_ICONS[b.kind] ?? undefined)
@@ -2110,7 +2118,10 @@ export function col<T>(): Col<T> {
       const at = (locale: string | undefined, words: KindWords | undefined): [string, string] =>
         given === undefined
           ? [words?.yes ?? 'true', words?.no ?? 'false']
-          : [readLabel(given[0], locale), readLabel(given[1], locale)]
+          : [
+              wordAt(given[0], locale) ?? words?.yes ?? 'true',
+              wordAt(given[1], locale) ?? words?.no ?? 'false',
+            ]
       const reads = ([yes, no]: [string, string]) => {
         const text = (v: unknown): string => (v === true ? yes : no)
         return { text, labels: { true: yes, false: no } }

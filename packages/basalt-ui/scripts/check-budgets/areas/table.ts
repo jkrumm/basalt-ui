@@ -141,13 +141,21 @@ export const rows: readonly RowDef[] = [
     // 258600 -> 259900 (Issue 4029): 259765 B measured; cells take a toned delta, a compact figure, a unit in the cell, entity tags and two lines, select labels and own words for a countdown.
     // 260900 -> 261000 (Issue 4062): 260935 B measured; a walked spark's step is its own element, so a phone card floats it.
     // 261400 with the final review's fixes (261349 measured, Issue 4250).
-    ceiling: 261400,
+    // 261400 -> 261500 (Issue 4307): 261424 B measured; a lazy header, info, sub line or boolean word is not read while a column is defined.
+    ceiling: 261500,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 261400,
+      to: 261500,
+      consumer:
+        'a lazy header, info, sub line or boolean word is not read while a column is defined, so a table module imports before any catalogue is active (Issue 4307)',
+      repo: 'basalt-ui',
+    },
     {
       from: 261000,
       to: 261400,

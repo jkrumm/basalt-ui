@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { LazyLabel } from '../core/label'
 
 /** What a rendered overlay body may call. */
 export type OverlayApi = {
@@ -8,10 +9,10 @@ export type OverlayApi = {
 
 /** One overlay. `P` is the payload its opener passes and its body reads. */
 export type OverlaySpec<P> = {
-  /** The accessible name and the visible heading. Required. */
-  title: string
-  /** One sentence under the title (a dialog only). */
-  description?: string
+  /** The accessible name and the visible heading. Required. A lazy label is read at render, in the provider's locale. */
+  title: LazyLabel
+  /** One sentence under the title (a dialog only). A lazy label is read at render, in the provider's locale. */
+  description?: LazyLabel
   /** `dialog` centres a panel, `sheet` slides in from the edge (the bottom on a phone). Default `dialog`. */
   present?: 'dialog' | 'sheet'
   /** Dialog width: `wide` for a wide form or a viewer. Default `md`. */
