@@ -33,7 +33,7 @@ export default defineConfig({
 `
 
 /** True when the config sets `site`: without it `SiteHead` writes no canonical URL. */
-export const hasSiteUrl = (text: string): boolean => /(?:^|[{,])\s*site\s*:/m.test(text)
+export const hasSiteUrl = (text: string): boolean => /(?:^|[{,])\s*site\s*(?:[:,}]|$)/m.test(text)
 
 /** True when the config already adds `basaltAstro()` after `react()`: it is left as it is. */
 export function hasBasaltAstro(text: string): boolean {
