@@ -22,7 +22,7 @@ import { FrameHeadBand, ICON_TILE } from '../core/frame-head'
 import { PhaseBoundary } from '../core/phase-boundary'
 import { useRetryOwner } from '../core/retry-owner'
 import type { Box, BoxSlot } from '../core/ports'
-import { ErrorDot } from '../common/error-dot'
+import { ErrorDot } from '../core/error-dot'
 
 /**
  * The `Card` cva table: the ringed card surface. `flush` drops the padding so a band sits on the

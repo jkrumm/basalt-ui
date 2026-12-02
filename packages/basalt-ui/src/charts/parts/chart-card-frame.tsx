@@ -16,7 +16,7 @@ import type { Empty, ResolvedPhase } from '../../core/phase'
 import { PhaseBoundary } from '../../core/phase-boundary'
 import { useRetryLabel } from '../../core/retry-label'
 import type { BoxSlot } from '../../core/ports'
-import { ErrorDot } from '../../common/error-dot'
+import { ErrorDot } from '../../core/error-dot'
 
 /** The card surface (`cardVariants({ flush: true })` of `ui/card`, which this closure cannot import). */
 export const SURFACE =

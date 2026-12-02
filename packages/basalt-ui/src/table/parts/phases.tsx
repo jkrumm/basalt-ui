@@ -24,7 +24,7 @@ import type { TableModel } from '../use-data-table'
 import { TickSkeleton } from './tick-column'
 import { alignProps, pinEdge, pinStyle, tierAttributes, visibleColumns } from './head'
 import { RowNumberCell } from './row-number'
-import { ErrorDot } from '../../common/error-dot'
+import { ErrorDot } from '../../core/error-dot'
 
 /** Skeleton rows of a table that has shown none yet; once it has, the loading arm keeps the last height. */
 export const SKELETON_ROWS = 6

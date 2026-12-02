@@ -28,7 +28,7 @@ import {
   StatGroupContext,
   warnOnce,
 } from './stat-group-shared'
-import { ErrorDot } from '../common/error-dot'
+import { ErrorDot } from '../core/error-dot'
 
 /**
  * The contract's `StatCellProps`. `rows` is a readonly array, so a list the page maps from data
