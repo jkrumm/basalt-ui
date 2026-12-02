@@ -525,7 +525,11 @@ export function ErrorLine({
     <div
       role="alert"
       data-slot="stat-error"
-      className={cn('flex min-w-0 items-center gap-2', compact && 'h-full')}
+      className={cn(
+        'flex min-w-0 items-center gap-2',
+        compact && 'h-full',
+        retry !== undefined && !showRetry && 'flex-wrap',
+      )}
     >
       <p
         className="min-w-0 text-xs text-foreground"
@@ -544,7 +548,7 @@ export function ErrorLine({
         ) : (
           <RetryElsewhere
             ownerName={ownerName}
-            className={cn('min-w-0 text-xs text-muted-foreground', compact && 'truncate')}
+            className="min-w-0 basis-full text-xs wrap-anywhere text-muted-foreground"
           />
         ))}
     </div>
