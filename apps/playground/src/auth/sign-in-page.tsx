@@ -41,7 +41,7 @@ function SignInForm({ onForgot }: { onForgot: () => void }): ReactElement {
   return (
     <form.AppForm>
       <form.Form className="flex flex-col gap-4">
-        <Alert tone="info" title={t`Demo account`}>
+        <Alert tone="neutral" title={t`Demo account`}>
           <Trans>
             Sign in with {demoUser} and {demoPassword}.
           </Trans>
