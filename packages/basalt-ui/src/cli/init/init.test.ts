@@ -614,7 +614,7 @@ describe('init: the budget, the install and the seeds', () => {
     expect(existsSync(join(owned, 'DESIGN.md'))).toBe(false)
   })
 
-  it('writes the formatter ignore, merging into an existing .oxfmtrc.json', async () => {
+  it('writes the formatter ignore, the generated token sheets included, merging into an existing .oxfmtrc.json', async () => {
     const dir = repo({
       '.oxfmtrc.json': JSON.stringify({ semi: false, ignorePatterns: ['dist/**'] }),
     })
@@ -628,6 +628,8 @@ describe('init: the budget, the install and the seeds', () => {
       'dist/**',
       '.basalt/**',
       '.claude/**',
+      'src/tokens.css',
+      'src/basalt.tokens.css',
       '.oxlintrc.basalt.json',
       '.stylelintrc.basalt.json',
     ])
@@ -650,7 +652,7 @@ describe('init: the budget, the install and the seeds', () => {
     const dir = repo({ '.prettierignore': 'dist' })
     await runInit(['--profile', 'tokens'], dir)
     expect(read(dir, '.prettierignore')).toBe(
-      'dist\n.basalt/**\n.claude/**\n.oxlintrc.basalt.json\n.stylelintrc.basalt.json\n',
+      'dist\n.basalt/**\n.claude/**\ntokens.css\n.oxlintrc.basalt.json\n.stylelintrc.basalt.json\n',
     )
     expect(existsSync(join(dir, '.oxfmtrc.json'))).toBe(false)
   })
@@ -695,32 +697,42 @@ describe('init: the budget, the install and the seeds', () => {
     expect(log).not.toContain('to do: import { basalt }')
   })
 
-  it('ignores .basalt/sources.css beside the Vite config, once', async () => {
+  it('ignores .basalt/sources.css, the shot rounds and the last-shot pointer beside the Vite config, once', async () => {
     const vite = {
       'vite.config.ts':
         "import react from '@vitejs/plugin-react'\nexport default { plugins: [react()] }\n",
     }
     const fresh = repo(vite)
     await runInit(['--profile', 'app', '--root', 'src'], fresh)
-    expect(read(fresh, '.gitignore')).toBe('.basalt/sources.css\nshots-*/\n')
+    expect(read(fresh, '.gitignore')).toBe(
+      '.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n',
+    )
     await runInit(['--profile', 'app', '--root', 'src'], fresh)
-    expect(read(fresh, '.gitignore')).toBe('.basalt/sources.css\nshots-*/\n')
+    expect(read(fresh, '.gitignore')).toBe(
+      '.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n',
+    )
 
     const existing = repo({ ...vite, '.gitignore': 'node_modules\ndist' })
     await runInit(['--profile', 'app', '--root', 'src'], existing)
-    expect(read(existing, '.gitignore')).toBe('node_modules\ndist\n.basalt/sources.css\nshots-*/\n')
+    expect(read(existing, '.gitignore')).toBe(
+      'node_modules\ndist\n.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n',
+    )
 
     const listed = repo({ ...vite, '.gitignore': '/.basalt/sources.css\nshots-*/\n' })
     await runInit(['--profile', 'app', '--root', 'src'], listed)
-    expect(read(listed, '.gitignore')).toBe('/.basalt/sources.css\nshots-*/\n')
+    expect(read(listed, '.gitignore')).toBe(
+      '/.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n',
+    )
 
     const half = repo({ ...vite, '.gitignore': '.basalt/sources.css\n' })
     await runInit(['--profile', 'app', '--root', 'src'], half)
-    expect(read(half, '.gitignore')).toBe('.basalt/sources.css\nshots-*/\n')
+    expect(read(half, '.gitignore')).toBe('.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n')
 
     const below = repo({ 'apps/web/vite.config.ts': vite['vite.config.ts'] })
     await runInit(['--profile', 'app', '--root', 'apps/web/src'], below)
-    expect(read(below, 'apps/web/.gitignore')).toBe('.basalt/sources.css\nshots-*/\n')
+    expect(read(below, 'apps/web/.gitignore')).toBe(
+      '.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n',
+    )
   })
 
   it('points the css at the .basalt/sources.css next to the Vite config, below the repo root', async () => {
