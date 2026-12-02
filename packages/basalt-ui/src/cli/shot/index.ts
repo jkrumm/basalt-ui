@@ -53,29 +53,30 @@ export type ShotArgs = {
   autoAnchors: boolean
 }
 
-/** Whether the manifest at or above `cwd` is a content site's (`isSiteManifest`), not an app's. */
-export function manifestIsSite(cwd: string): boolean {
+/** The manifest at or above `cwd` as read (a parse error included); null when none exists up to the root. */
+function manifestAbove(cwd: string): ReturnType<typeof readManifest> {
   for (let dir = resolve(cwd); ; dir = dirname(dir)) {
     const read = readManifest(dir)
-    if (read) return 'manifest' in read && isSiteManifest(read.manifest)
-    if (dirname(dir) === dir) return false
+    if (read || dirname(dir) === dir) return read
   }
+}
+
+/** Whether the manifest at or above `cwd` is a content site's (`isSiteManifest`), not an app's. */
+export function manifestIsSite(cwd: string): boolean {
+  const read = manifestAbove(cwd)
+  return read !== null && 'manifest' in read && isSiteManifest(read.manifest)
 }
 
 /** The viewports `.basalt/manifest.json` declares at or above `cwd`; the defaults when it declares none. */
 export function manifestViewports(cwd: string): ViewportSpec[] {
-  for (let dir = resolve(cwd); ; dir = dirname(dir)) {
-    const read = readManifest(dir)
-    const declared = read && 'manifest' in read ? read.manifest.viewports : []
-    if (read || dirname(dir) === dir) {
-      const specs = (declared.length ? declared : DEFAULT_VIEWPORTS).map(
-        (v) => [v, parseViewport(v)] as const,
-      )
-      const bad = specs.find(([, spec]) => !spec)
-      if (bad) throw new ShotError(`manifest viewport '${bad[0]}' is not <width>x<height>`)
-      return specs.map(([, spec]) => spec as ViewportSpec)
-    }
-  }
+  const read = manifestAbove(cwd)
+  const declared = read && 'manifest' in read ? read.manifest.viewports : []
+  const specs = (declared.length ? declared : DEFAULT_VIEWPORTS).map(
+    (v) => [v, parseViewport(v)] as const,
+  )
+  const bad = specs.find(([, spec]) => !spec)
+  if (bad) throw new ShotError(`manifest viewport '${bad[0]}' is not <width>x<height>`)
+  return specs.map(([, spec]) => spec as ViewportSpec)
 }
 
 /** Parses argv; throws `ShotError` with the one-line reason. */
