@@ -34,9 +34,9 @@ Lines<D>(props: LinesProps<D>): ReactElement
   selection?: ChartSelection<D>
   focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
   axes?: "x" | "all" | "none"  // Which axes the chart draws
+  naming?: "auto" | "legend" | "endLabels"  // Who names the lines: `'auto'` (default: end labels from the wide class on a chart tall enough to hold them, the legend below it), `'legend'` or `'endLabels'`
   label: string
   series: readonly LineSeries<D>[]
-  naming?: "auto" | "legend" | "endLabels"  // Who names the lines: `'auto'` (end labels from the wide class, the legend below it), `'legend'` or `'endLabels'`
 ```
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
