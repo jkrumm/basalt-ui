@@ -129,7 +129,7 @@ export function StatCard(props: StatCardProps): ReactElement {
           ? undefined
           : [figure, unit].filter((part) => part !== undefined).join(' '),
     })
-  const resolved = resolveFrame({ phase, empty })
+  const resolved = resolveFrame({ phase, empty }, 'StatCard')
   const regionPhase =
     resolved.tag === 'loading' || resolved.tag === 'error' || resolved.tag === 'empty'
       ? resolved.tag

@@ -322,8 +322,9 @@ export type CardPhaseProps = FrameState & {
  * around the body, inside one box. A throwing box slot renders the error arm and leaves the
  * neighbouring cards alone; Retry runs the slot again. Frames given one `retry` function (one query
  * result, one `Phase`) draw Retry once, on the first frame to mount; the others show their message alone.
- * `empty` follows the one rule of every frame (`settledEmpty`): with a query it holds once the settled
- * data is empty, so it can be passed unconditionally; rows the page derived say so with `when`.
+ * `empty` follows the one rule of every frame (`settledEmpty`): with a query of array data it holds
+ * once the settled array is empty, so there it can be passed unconditionally; rows the page derived,
+ * or a query of object data, say so with `when`.
  *
  * @example
  * <CardPhase phase={query} empty={{ cause: 'No merges yet' }} height={72}>
@@ -342,7 +343,7 @@ export function CardPhase({
   style,
 }: CardPhaseProps): ReactElement {
   const t = useMessages(common)
-  const resolved = resolveFrame({ phase, empty })
+  const resolved = resolveFrame({ phase, empty }, 'CardPhase')
   const box: Box = { height, phase: resolved.tag === 'stale' ? 'stale' : 'ready' }
   // Only a frame fed a phase can take the state a shot forces; static items with an `empty` cannot.
   const printed = phase !== undefined || resolved.tag !== 'ready'

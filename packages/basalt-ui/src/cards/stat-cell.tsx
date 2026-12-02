@@ -119,8 +119,10 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * in new tab and Copy link as well.
  *
  * `empty` follows the one rule of every frame (`settledEmpty`): with a query as `phase`, `empty.when(data)`
- * decides; else a `filtered` empty holds; else array data is empty at length 0, so it is passed unconditionally;
- * else (an object result without `when`) it holds as given. With a `Phase` it applies whenever it is set. A `meter` without a `format` prints with the cell's unit and
+ * decides; else a `filtered` empty holds; else array data is empty at length 0, so for array data it is
+ * passed unconditionally; else the data is an object with no measure of its own, so the empty does not
+ * hold, the cell draws its figure, and a development warning names the cell. With a `Phase` it applies
+ * whenever it is set. A `meter` without a `format` prints with the cell's unit and
  * as many digits as its figure shows.
  *
  * @useWhen a status bar or KPI row shows one figure with its subtitle, meter, trend and a few rows
@@ -157,7 +159,7 @@ export function StatCell(props: StatCellProps): ReactElement {
   const { href, onClick, phase, empty, swatch, subMono } = props
   const variant = useContext(StatGroupContext)
   const collapsed = useContext(StatGroupCollapsedContext)
-  const resolved = resolveFrame({ phase, empty })
+  const resolved = resolveFrame({ phase, empty }, 'StatCell')
   const printed = phase !== undefined || resolved.tag !== 'ready'
   const staleText = useStaleText(resolved.tag === 'stale' && resolved.refreshFailed)
   const rows = rowsOf(props.rows)

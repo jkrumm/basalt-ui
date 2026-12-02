@@ -37,7 +37,7 @@ function Pane({
   state: FrameState
   phase: RegionPhase
 }): ReactElement {
-  const resolved = resolveFrame(state)
+  const resolved = resolveFrame(state, 'DataPanel')
   const shows = resolved.body
   const factsLine = pane.subtitle !== undefined || pane.readout !== undefined
   return (
@@ -404,7 +404,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
     setClaims((n) => n + 1)
     return () => setClaims((n) => n - 1)
   })
-  const resolved = resolveFrame({ phase: props.phase, empty })
+  const resolved = resolveFrame({ phase: props.phase, empty }, 'DataPanel')
   // Before a list is ever measured, a phone's loading frame (a panel under `@regular`) gives each data
   // row the tallest card, so it never ends shorter than the loaded list, and every phase holds that height
   // until a table has been measured (the phases of one panel stay one height). A CSS floor on the frame,

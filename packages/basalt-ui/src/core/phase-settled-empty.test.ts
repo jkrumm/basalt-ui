@@ -1,8 +1,9 @@
 /**
- * `settledEmpty` / `resolveFrame` (trial 2 kit defects, entries 22 and 26): a frame given a query measures
- * emptiness itself, so `empty` can be passed unconditionally; a `Phase` passes it through.
+ * `settledEmpty` / `resolveFrame` (trial 2 kit defects, entries 22 and 26; trial 3 entry 28): a frame given
+ * a query measures emptiness itself, so `empty` can be passed unconditionally for array data; object data
+ * says when it is empty with `when` and draws the body otherwise; a `Phase` passes `empty` through.
  */
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, spyOn, test } from 'bun:test'
 import { resolveFrame, settledEmpty } from './phase'
 import type { Empty } from './phase'
 
@@ -58,9 +59,33 @@ describe('a query phase', () => {
     expect(resolveFrame({ phase: settled([1, 2]), empty: none }).tag).toBe('empty')
   })
 
-  test('an object result without `when` holds the empty as given: the page measured it', () => {
-    expect(resolveFrame({ phase: settled({ runs: [1] }), empty }).tag).toBe('empty')
-    expect(resolveFrame({ phase: settled({ runs: [1] }), empty: null }).tag).toBe('ready')
+  test('object data without `when` never holds the empty: the frame draws its body', () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      expect(settledEmpty(settled({ runs: [1] }), empty, 'StatCell')).toBeNull()
+      expect(resolveFrame({ phase: settled({ runs: [1] }), empty }, 'StatCell').tag).toBe('ready')
+      expect(resolveFrame({ phase: settled({ runs: [1] }), empty: null }).tag).toBe('ready')
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls[0]?.[0]).toContain('StatCell')
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  test('the object-data warning names the frame once per cause', () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      resolveFrame({ phase: settled({ runs: [] }), empty: { cause: 'No runs' } }, 'ChartCard')
+      resolveFrame({ phase: settled({ runs: [] }), empty: { cause: 'No runs' } }, 'ChartCard')
+      resolveFrame({ phase: settled({ runs: [] }), empty: { cause: 'No runs' } }, 'StatCard')
+      expect(warn).toHaveBeenCalledTimes(2)
+      expect(warn.mock.calls.map((call) => call[0])).toEqual([
+        expect.stringContaining('ChartCard'),
+        expect.stringContaining('StatCard'),
+      ])
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   test('no `empty` passes through', () => {

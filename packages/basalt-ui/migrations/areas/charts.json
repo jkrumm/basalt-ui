@@ -872,7 +872,7 @@
       "to": "empty={{ cause, when: (data) => ... }} for a query whose data is an object",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "an unconditional empty over an object result without when was never applied; it now holds as given (the page's own measure, the one frame rule), so such a card draws its empty arm until it gives when",
+      "note": "a query whose settled data is an object cannot measure an empty that has no when: the card draws its chart and a development warning names the card, so an unconditional empty over an object result never replaces the plotted body; a filtered empty and a frame given a Phase still apply as given",
       "verify": "a card whose object result has rows draws its chart"
     }
   ],

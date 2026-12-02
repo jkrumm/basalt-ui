@@ -24,11 +24,12 @@ export type CardMenu = readonly [Action, Action, ...Action[]]
  *
  * Every frame given a query as its `phase` reads `empty` by one rule (`settledEmpty`), once the
  * query settled with data: `when(data)` decides when it is given, so a result that is an object, or
- * rows the page derived from it, can say when it is empty (`when: (data) => data.runs.length === 0`,
+ * rows the page derived from it, says when it is empty (`when: (data) => data.runs.length === 0`,
  * `when: () => rows.length === 0`); else an `empty` with `filtered` holds as given, since the page
- * measured what its filters left; else array data is empty at length 0, so the empty can be passed
- * unconditionally; else (an object and no `when`) it holds as given. A frame given a `Phase` applies
- * `empty` whenever it is set.
+ * measured what its filters left; else array data is empty at length 0, so for array data the empty
+ * can be passed unconditionally; else the data is an object and cannot measure itself, so the empty
+ * does not hold and a development warning names the frame. A frame given a `Phase` applies `empty`
+ * whenever it is set.
  *
  * @useWhen a frame's query settled with no rows and the card must say why and what to do next
  * @neverWhen the query is pending or failed (pass the phase) or the card is merely short of data
@@ -402,20 +403,38 @@ const dataOf = (phase: QueryStateLike): unknown => (phase as { data?: unknown })
  * The `empty` a frame given a query may act on, the one rule of every frame. It is `null` while the
  * query has no data; once it settled, `empty.when(data)` decides when given; else an `empty` with
  * `filtered` holds (the page measured what its filters left); else array data is empty at length 0,
- * so a page passes `empty` unconditionally; else (object data and no `when`) it holds as given, the
- * page's own measure. A `Phase` or no phase passes `empty` through unchanged.
+ * so for array data a page passes `empty` unconditionally; else the data is an object with no measure
+ * of its own, so the empty does not hold, the frame draws its body, and a development warning names
+ * the frame. A `Phase` or no phase passes `empty` through unchanged.
  */
 export function settledEmpty(
   phase: Phase | QueryStateLike | undefined,
   empty: Empty | null | undefined,
+  frame?: string,
 ): Empty | null | undefined {
   if (empty === undefined || empty === null) return empty
   if (phase === undefined || !isQueryState(phase)) return empty
   const data = dataOf(phase)
   if (phase.isPending || data === undefined || data === null) return null
   if (empty.when !== undefined) return empty.when(data) ? empty : null
-  if (empty.filtered !== undefined || !Array.isArray(data)) return empty
-  return data.length === 0 ? empty : null
+  if (empty.filtered !== undefined) return empty
+  if (Array.isArray(data)) return data.length === 0 ? empty : null
+  warnObjectEmpty(frame, empty)
+  return null
+}
+
+/** Dev only: one warning per frame and cause, when object data cannot say when an `empty` holds. */
+const warnedObjectEmpty = new Set<string>()
+
+/** Dev only: says once per frame and cause that a query's object data cannot measure its `empty`. */
+function warnObjectEmpty(frame: string | undefined, empty: Empty): void {
+  if (process.env.NODE_ENV === 'production') return
+  const key = `${frame ?? ''}:${empty.cause}`
+  if (warnedObjectEmpty.has(key)) return
+  warnedObjectEmpty.add(key)
+  console.warn(
+    `[basalt] ${frame ?? 'a frame'}: object data cannot measure empty ("${empty.cause}"); pass when.`,
+  )
 }
 
 /**
@@ -440,13 +459,14 @@ export function itemsEmpty(
 /**
  * `resolvePhase` for a frame, the resolver every frame (`ChartCard`, `StatCard`, `StatCell`,
  * `DataPanel` and its pane, `CardPhase`) shares: the `empty` it was given counts only when
- * `settledEmpty` says so.
+ * `settledEmpty` says so. `frame` names the frame in the development warning `settledEmpty` raises
+ * when a query's object data cannot measure an `empty` that has no `when`.
  *
  * @example
- * resolveFrame({ phase: query, empty: { cause: 'No merges yet' } }).tag
+ * resolveFrame({ phase: query, empty: { cause: 'No merges yet' } }, 'ChartCard').tag
  */
-export function resolveFrame({ phase, empty }: FrameState): ResolvedPhase {
-  return resolvePhase({ phase, empty: settledEmpty(phase, empty) })
+export function resolveFrame({ phase, empty }: FrameState, frame?: string): ResolvedPhase {
+  return resolvePhase({ phase, empty: settledEmpty(phase, empty, frame) })
 }
 
 /**

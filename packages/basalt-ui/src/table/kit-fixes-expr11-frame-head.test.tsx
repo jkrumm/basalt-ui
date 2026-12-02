@@ -3,7 +3,7 @@
  * header row when the panel is empty or failed, and draws the arm under it (n33, n47, n48, n49).
  */
 import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { DataPanel } from '../cards/data-panel'
 import { col } from './core/kinds'
@@ -30,6 +30,8 @@ function Table(): ReactElement {
 
 const headers = (container: HTMLElement): (string | null)[] =>
   [...container.querySelectorAll('thead th')].map((th) => th.textContent)
+
+const query = (data: unknown) => ({ isPending: false, isError: false, error: null, data })
 
 describe('a table in a DataPanel without rows', () => {
   test('an error panel keeps the column header row and draws the arm under it, once', () => {
@@ -88,6 +90,29 @@ describe('a table in a DataPanel without rows', () => {
     expect(headers(container)).toEqual(['Run', 'Total'])
     expect(queryByRole('alert')).toBeNull()
     expect(container.querySelector('[data-phase="error"]')).toBeNull()
+  })
+
+  test('an object query with an `empty` and no `when` draws the body', () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const { container, queryByText } = render(
+        <DataPanel
+          title="Board"
+          phase={query({ runs: [1] })}
+          empty={{ cause: 'Nothing here' }}
+          bodySize={{ rows: 3 }}
+          body={() => <p>cards</p>}
+        />,
+      )
+      expect(container.querySelector('[data-slot="card-phase"]')?.getAttribute('data-phase')).toBe(
+        'ready',
+      )
+      expect(queryByText('Nothing here')).toBeNull()
+      expect(container.textContent).toContain('cards')
+      expect(warn.mock.calls[0]?.[0]).toContain('DataPanel')
+    } finally {
+      warn.mockRestore()
+    }
   })
 })
 

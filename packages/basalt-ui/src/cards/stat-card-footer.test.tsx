@@ -1,6 +1,6 @@
 /** `StatCard` footer in a loading or failed card: no figure shows beside a state that says none. */
 import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import type { FootFacts, StatCardProps } from './contract'
 import { StatCard } from './stat-card'
 
@@ -60,5 +60,32 @@ describe('StatCard footer by phase', () => {
       expect(document.querySelector('[data-slot="stat-footer"]')?.className).toContain('h-10')
       cleanup()
     }
+  })
+})
+
+describe('StatCard empty with a query', () => {
+  const query = (data: unknown) => ({ isPending: false, isError: false, error: null, data })
+
+  test('an object result draws the figure although `empty` has no `when`', () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      card({ phase: query({ runs: [1] }), empty: { cause: 'No runs yet' } })
+      expect(document.querySelector('[data-slot="card-phase"]')?.getAttribute('data-phase')).toBe(
+        'ready',
+      )
+      expect(document.querySelector('[data-slot="stat-figure"]')?.textContent).toContain('9')
+      expect(document.body.textContent).not.toContain('No runs yet')
+      expect(warn.mock.calls[0]?.[0]).toContain('StatCard')
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  test('an empty array still draws the cause', () => {
+    card({ phase: query([]), empty: { cause: 'No runs yet' } })
+    expect(document.querySelector('[data-slot="card-phase"]')?.getAttribute('data-phase')).toBe(
+      'empty',
+    )
+    expect(document.body.textContent).toContain('No runs yet')
   })
 })
