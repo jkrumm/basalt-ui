@@ -18,9 +18,16 @@ export type SiteScriptOptions = Pick<ThemeScriptOptions, 'key' | 'attribute' | '
 /** One year, as `setScheme` mirrors its cookie. */
 const COOKIE_MAX_AGE = 31536000
 
+/** The duties of the script, each shipped on its own: a page asks only for the parts it renders. */
+export type SiteScriptPart = 'scheme' | 'copy' | 'tabs' | 'nav'
+
+const ALL_PARTS: readonly SiteScriptPart[] = ['scheme', 'copy', 'tabs', 'nav']
+
 /**
  * The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `SiteCodeBlock`
- * copies its block. `basaltAstro()` inlines it after `themeScript()` with the same scheme options.
+ * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys. `basaltAstro()`
+ * inlines it, after `themeScript()` with the same scheme options, on the pages that render one of those
+ * parts and only the duties that page renders (`parts`, all four by default); a page with none ships `themeScript()` alone.
  * A unit test holds it and `themeScript()` under 2 kB gzip together.
  * A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
  *
@@ -28,52 +35,90 @@ const COOKIE_MAX_AGE = 31536000
  * @neverWhen the site is Astro: `basaltAstro()` inlines both head scripts itself
  * @instead basaltAstro
  */
-export function siteScript(options: SiteScriptOptions = {}): string {
+export function siteScript(
+  options: SiteScriptOptions = {},
+  parts: readonly SiteScriptPart[] = ALL_PARTS,
+): string {
+  const has = (part: SiteScriptPart): boolean => parts.includes(part)
+  const [scheme, copy, tabs, nav] = ALL_PARTS.map(has)
+  if (!scheme && !copy && !tabs && !nav) return ''
   const key = JSON.stringify(options.key ?? SCHEME_KEY)
   const attr = JSON.stringify(options.attribute ?? SCHEME_ATTRIBUTE)
   const cookie = JSON.stringify(options.cookie ?? null)
-  return [
-    `(function(){var d=document,r=d.documentElement,k=${key},a=${attr},n=${cookie};`,
-    `r.setAttribute("data-basalt-js","");`,
-    `function cur(){return r.getAttribute(a)||"auto"}`,
-    `function sync(){var v=cur(),b=d.querySelectorAll("[data-basalt-scheme]");for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-basalt-scheme")===v))}`,
-    `function pick(b,f){var g=b.closest("[data-basalt-tabs]");if(!g)return;var l=b.getAttribute("data-tab"),ts=g.querySelectorAll("[role=tab]"),ps=g.querySelectorAll("[role=tabpanel]"),i;`,
-    `for(i=0;i<ts.length;i++){var o=ts[i]===b;ts[i].setAttribute("aria-selected",String(o));ts[i].tabIndex=o?0:-1}`,
-    `for(i=0;i<ps.length;i++){if(ps[i].getAttribute("data-label")===l)ps[i].setAttribute("data-on","");else ps[i].removeAttribute("data-on")}`,
-    `g.setAttribute("data-picked","");if(f)b.focus()}`,
-    `function link(){var gs=d.querySelectorAll("[data-basalt-tabs]");for(var j=0;j<gs.length;j++){var ts=gs[j].querySelectorAll("[role=tab]"),ps=gs[j].querySelectorAll("[role=tabpanel]");`,
-    `for(var i=0;i<ts.length;i++)for(var m=0;m<ps.length;m++)if(ps[m].getAttribute("data-label")===ts[i].getAttribute("data-tab")){var k="bt"+j+"-"+i;ts[i].id=k+"t";ps[m].id=k+"p";ts[i].setAttribute("aria-controls",k+"p");ps[m].setAttribute("aria-labelledby",k+"t")}}}`,
-    // key-listener: a static page has no React and no hotkey library; the tab strip's arrow keys
-    `d.addEventListener("keydown",function(e){var t=e.target instanceof Element?e.target.closest("[role=tab]"):null;if(!t)return;var g=t.closest("[data-basalt-tabs]");if(!g)return;`,
-    `var ts=g.querySelectorAll("[role=tab]"),i=[].indexOf.call(ts,t),k=e.key,rt=getComputedStyle(g).direction==="rtl",nx=rt?"ArrowLeft":"ArrowRight",pv=rt?"ArrowRight":"ArrowLeft",n=k===nx?i+1:k===pv?i-1:k==="Home"?0:k==="End"?ts.length-1:-9;if(n===-9)return;e.preventDefault();pick(ts[(n+ts.length)%ts.length],1)});`,
-    `d.addEventListener("click",function(e){var t=e.target instanceof Element?e.target:null;if(!t)return;`,
-    `var tb=t.closest("[role=tab]");if(tb){pick(tb,0);return}`,
-    `var s=t.closest("[data-basalt-scheme]");if(s){var v=s.getAttribute("data-basalt-scheme");`,
-    `if(v==="auto")r.removeAttribute(a);else if(v==="light"||v==="dark")r.setAttribute(a,v);else return;`,
-    `try{localStorage.setItem(k,v)}catch(x){}`,
-    `if(n)try{d.cookie=n+"="+v+"; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax"}catch(x){}sync();return}`,
-    `var c=t.closest("[data-basalt-copy]");if(!c)return;var f=c.closest("[data-basalt-code]"),p=f&&f.querySelector("pre");`,
-    `if(!p)return;var x=p.innerText,done=function(){`,
-    `var o=f.querySelector("[data-basalt-copy-status]");c.setAttribute("data-copied","");if(o)o.textContent=c.getAttribute("data-copied-label")||"";`,
-    `setTimeout(function(){c.removeAttribute("data-copied");if(o)o.textContent=""},1500)};`,
-    // `String` as the reject handler: a refused write stays quiet, in six bytes of the budget
-    `if(navigator.clipboard)return navigator.clipboard.writeText(x).then(done,String);`,
-    // plain http has no clipboard API, and the string cannot import writeClipboard: its textarea copy,
-    // gone before a paint (fixed, so select() scrolls nothing), then the focus back
-    `var h=d.activeElement,o=d.createElement("textarea");o.value=x;o.style="position:fixed";f.append(o);o.select();`,
-    `var y=d.execCommand("copy");o.remove();h.focus({preventScroll:!0});y&&done()});`,
-    `function pp(b){return d.getElementById(b.getAttribute("popovertarget"))}`,
-    // key-listener: a static page has no React and no hotkey library; the site nav's arrow keys
-    `d.addEventListener("keydown",function(e){var t=e.target instanceof Element?e.target.closest("[data-basalt-top]"):null;if(!t)return;`,
-    `var l=[].slice.call(t.closest("[data-basalt-nav]").querySelectorAll("[data-basalt-top]")),i=l.indexOf(t),k=e.key,p=t.hasAttribute("popovertarget")?pp(t):null;`,
-    `if(k==="ArrowDown"&&p&&p.showPopover){e.preventDefault();p.showPopover();var a=p.querySelector("a");if(a)a.focus();return}`,
-    `var rt=getComputedStyle(t).direction==="rtl",nx=rt?"ArrowLeft":"ArrowRight",pv=rt?"ArrowRight":"ArrowLeft",n=k===nx?i+1:k===pv?i-1:k==="Home"?0:k==="End"?l.length-1:-9;if(n===-9)return;e.preventDefault();`,
-    `var o=l[(n+l.length)%l.length],q=o.hasAttribute("popovertarget")?pp(o):null;o.focus();if(p&&q&&p.showPopover&&p.matches(":popover-open"))q.showPopover()});`,
-    `if(!("interestForElement" in HTMLButtonElement.prototype)){var tm=0;`,
-    `d.addEventListener("mouseover",function(e){var t=e.target instanceof Element?e.target:null;if(!t)return;clearTimeout(tm);var b=t.closest("[data-basalt-top][popovertarget]");`,
-    `if(b){var p=pp(b);if(p&&p.showPopover&&!p.matches(":popover-open"))tm=setTimeout(function(){p.showPopover()},d.querySelector("[data-slot=site-menu-panel]:popover-open")?0:120);return}`,
-    `if(t.closest("[data-slot=site-menu-panel]"))return;`,
-    `tm=setTimeout(function(){var o=d.querySelector("[data-slot=site-menu-panel]:popover-open");if(o)o.hidePopover()},200)})}`,
-    `function init(){sync();link()}if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init()})()`,
-  ].join('')
+  const out: string[] = [
+    `(function(){var d=document,r=d.documentElement${scheme ? `,k=${key},a=${attr},n=${cookie}` : ''};`,
+  ]
+  if (tabs) {
+    out.push(
+      `r.setAttribute("data-basalt-js","");`,
+      `function pick(b,f){var g=b.closest("[data-basalt-tabs]");if(!g)return;var l=b.getAttribute("data-tab"),ts=g.querySelectorAll("[role=tab]"),ps=g.querySelectorAll("[role=tabpanel]"),i;`,
+      `for(i=0;i<ts.length;i++){var o=ts[i]===b;ts[i].setAttribute("aria-selected",String(o));ts[i].tabIndex=o?0:-1}`,
+      `for(i=0;i<ps.length;i++){if(ps[i].getAttribute("data-label")===l)ps[i].setAttribute("data-on","");else ps[i].removeAttribute("data-on")}`,
+      `g.setAttribute("data-picked","");if(f)b.focus()}`,
+      `function link(){var gs=d.querySelectorAll("[data-basalt-tabs]");for(var j=0;j<gs.length;j++){var ts=gs[j].querySelectorAll("[role=tab]"),ps=gs[j].querySelectorAll("[role=tabpanel]");`,
+      `for(var i=0;i<ts.length;i++)for(var m=0;m<ps.length;m++)if(ps[m].getAttribute("data-label")===ts[i].getAttribute("data-tab")){var k="bt"+j+"-"+i;ts[i].id=k+"t";ps[m].id=k+"p";ts[i].setAttribute("aria-controls",k+"p");ps[m].setAttribute("aria-labelledby",k+"t")}}}`,
+      // key-listener: a static page has no React and no hotkey library; the tab strip's arrow keys
+      `d.addEventListener("keydown",function(e){var t=e.target instanceof Element?e.target.closest("[role=tab]"):null;if(!t)return;var g=t.closest("[data-basalt-tabs]");if(!g)return;`,
+      `var ts=g.querySelectorAll("[role=tab]"),i=[].indexOf.call(ts,t),k=e.key,rt=getComputedStyle(g).direction==="rtl",nx=rt?"ArrowLeft":"ArrowRight",pv=rt?"ArrowRight":"ArrowLeft",n=k===nx?i+1:k===pv?i-1:k==="Home"?0:k==="End"?ts.length-1:-9;if(n===-9)return;e.preventDefault();pick(ts[(n+ts.length)%ts.length],1)});`,
+    )
+  }
+  if (scheme) {
+    out.push(
+      `function cur(){return r.getAttribute(a)||"auto"}`,
+      `function sync(){var v=cur(),b=d.querySelectorAll("[data-basalt-scheme]");for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-basalt-scheme")===v))}`,
+    )
+  }
+  if (tabs || scheme || copy) {
+    out.push(
+      `d.addEventListener("click",function(e){var t=e.target instanceof Element?e.target:null;if(!t)return;`,
+    )
+    if (tabs) out.push(`var tb=t.closest("[role=tab]");if(tb){pick(tb,0);return}`)
+    if (scheme) {
+      out.push(
+        `var s=t.closest("[data-basalt-scheme]");if(s){var v=s.getAttribute("data-basalt-scheme");`,
+        `if(v==="auto")r.removeAttribute(a);else if(v==="light"||v==="dark")r.setAttribute(a,v);else return;`,
+        `try{localStorage.setItem(k,v)}catch(x){}`,
+        `if(n)try{d.cookie=n+"="+v+"; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax"}catch(x){}sync();return}`,
+      )
+    }
+    // the copy duty comes last: it ends the handler with a bare `return` when the click is not a copy
+    if (copy) {
+      out.push(
+        `var c=t.closest("[data-basalt-copy]");if(!c)return;var f=c.closest("[data-basalt-code]"),p=f&&f.querySelector("pre");`,
+        `if(!p)return;var x=p.innerText,done=function(){`,
+        `var o=f.querySelector("[data-basalt-copy-status]");c.setAttribute("data-copied","");if(o)o.textContent=c.getAttribute("data-copied-label")||"";`,
+        `setTimeout(function(){c.removeAttribute("data-copied");if(o)o.textContent=""},1500)};`,
+        // `String` as the reject handler: a refused write stays quiet, in six bytes of the budget
+        `if(navigator.clipboard)return navigator.clipboard.writeText(x).then(done,String);`,
+        // plain http has no clipboard API, and the string cannot import writeClipboard: its textarea copy,
+        // gone before a paint (fixed, so select() scrolls nothing), then the focus back
+        `var h=d.activeElement,o=d.createElement("textarea");o.value=x;o.style="position:fixed";f.append(o);o.select();`,
+        `var y=d.execCommand("copy");o.remove();h.focus({preventScroll:!0});y&&done()`,
+      )
+    }
+    out.push('});')
+  }
+  if (nav) {
+    out.push(
+      `function pp(b){return d.getElementById(b.getAttribute("popovertarget"))}`,
+      // key-listener: a static page has no React and no hotkey library; the site nav's arrow keys
+      `d.addEventListener("keydown",function(e){var t=e.target instanceof Element?e.target.closest("[data-basalt-top]"):null;if(!t)return;`,
+      `var l=[].slice.call(t.closest("[data-basalt-nav]").querySelectorAll("[data-basalt-top]")),i=l.indexOf(t),k=e.key,p=t.hasAttribute("popovertarget")?pp(t):null;`,
+      `if(k==="ArrowDown"&&p&&p.showPopover){e.preventDefault();p.showPopover();var a=p.querySelector("a");if(a)a.focus();return}`,
+      `var rt=getComputedStyle(t).direction==="rtl",nx=rt?"ArrowLeft":"ArrowRight",pv=rt?"ArrowRight":"ArrowLeft",n=k===nx?i+1:k===pv?i-1:k==="Home"?0:k==="End"?l.length-1:-9;if(n===-9)return;e.preventDefault();`,
+      `var o=l[(n+l.length)%l.length],q=o.hasAttribute("popovertarget")?pp(o):null;o.focus();if(p&&q&&p.showPopover&&p.matches(":popover-open"))q.showPopover()});`,
+      `if(!("interestForElement" in HTMLButtonElement.prototype)){var tm=0;`,
+      `d.addEventListener("mouseover",function(e){var t=e.target instanceof Element?e.target:null;if(!t)return;clearTimeout(tm);var b=t.closest("[data-basalt-top][popovertarget]");`,
+      `if(b){var p=pp(b);if(p&&p.showPopover&&!p.matches(":popover-open"))tm=setTimeout(function(){p.showPopover()},d.querySelector("[data-slot=site-menu-panel]:popover-open")?0:120);return}`,
+      `if(t.closest("[data-slot=site-menu-panel]"))return;`,
+      `tm=setTimeout(function(){var o=d.querySelector("[data-slot=site-menu-panel]:popover-open");if(o)o.hidePopover()},200)})}`,
+    )
+  }
+  if (scheme || tabs) {
+    out.push(
+      `function init(){${scheme ? 'sync();' : ''}${tabs ? 'link()' : ''}}if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init()`,
+    )
+  }
+  out.push('})()')
+  return out.join('')
 }

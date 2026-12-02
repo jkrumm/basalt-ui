@@ -47,7 +47,8 @@ export function deadSlots(html: string): { part: AstroPart; slot: string }[] {
   return [...found.values()]
 }
 
-function htmlFiles(dir: string): string[] {
+/** Every `.html` file under `dir`, in name order. */
+export function htmlFiles(dir: string): string[] {
   return readdirSync(dir)
     .toSorted()
     .flatMap((name) => {

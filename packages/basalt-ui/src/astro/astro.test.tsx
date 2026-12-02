@@ -87,6 +87,37 @@ describe('the island check', () => {
   })
 })
 
+describe('the head scripts', () => {
+  async function inlined(command: string, adapter?: unknown): Promise<string[]> {
+    const scripts: string[] = []
+    await basaltAstro({ sources: false, fonts: false }).hooks['astro:config:setup']({
+      command,
+      config: { root: new URL(`file://${join(PKG, '../../apps/playground-astro')}/`), adapter },
+      updateConfig: () => {},
+      injectScript: (stage, content) => {
+        if (stage === 'head-inline') scripts.push(content)
+      },
+    })
+    return scripts
+  }
+
+  it('is the theme boot alone in a static build: the listeners ride on the pages that need them', async () => {
+    const [boot] = await inlined('build')
+    expect(boot).toBeDefined()
+    expect(boot).not.toContain('data-basalt-js')
+    expect(boot).not.toContain('data-basalt-')
+    expect(boot).toContain('data-theme')
+  })
+
+  it('keeps the listeners in every head where no build pass sees the pages', async () => {
+    for (const [command, adapter] of [['dev'], ['build', {}]] as const) {
+      const [script] = await inlined(command, adapter)
+      expect(script).toContain('data-basalt-js')
+      expect(script).toContain('data-basalt-copy')
+    }
+  })
+})
+
 describe('the table tiers', () => {
   it('are imported by a site module that imports the table, and by no other', async () => {
     const root = new URL(`file://${join(PKG, '../../apps/playground-astro')}/`)

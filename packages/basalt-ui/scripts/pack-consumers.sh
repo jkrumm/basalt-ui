@@ -172,6 +172,15 @@ quiet ./node_modules/.bin/basalt-ui doctor
 grep -qF '"check": "bun run lint && bun run build"' package.json || { echo "FAILED: init wrote no check script"; exit 1; }
 quiet bun run check
 [ -f dist/index.html ] || { echo "FAILED: no dist/index.html"; exit 1; }
+# The first build has no chunk over Vite's warning size (500 kB), and none over the budget here: basalt()
+# splits React into a chunk of its own, so the entry chunk keeps room to grow (rc-t3-weight).
+APP_CHUNK_MAX_BYTES=330000
+out=$(bun run build 2>&1)
+if grep -qF 'chunks are larger than' <<<"$out"; then echo "FAILED: the first app build warns about chunk size"; echo "$out"; exit 1; fi
+big=$(find dist/assets -name '*.js' -exec wc -c {} + | awk '$2 != "total" && $1 > m { m = $1; f = $2 } END { print m, f }')
+[ "${big%% *}" -le "$APP_CHUNK_MAX_BYTES" ] || { echo "FAILED: the largest app chunk is over $APP_CHUNK_MAX_BYTES B: $big"; exit 1; }
+ls dist/assets/react-*.js >/dev/null 2>&1 || { echo "FAILED: the build wrote no react chunk"; exit 1; }
+echo "app: largest chunk ${big%% *} B, no chunk warning"
 
 echo "==> app: server render of the start page"
 # The router the seeds build, on a memory history, rendered to a string. Bundled for the server with
@@ -356,6 +365,19 @@ node -e "
   if (!island.includes('data-slot=\"button\"')) { console.error('FAILED: the island did not render on the server'); process.exit(1) }
   console.log('site: static page 0 module scripts, island page 1 island')
 "
+# The static page carries the theme boot alone: no listener of a part it does not render, and no
+# client bundle that no page names (Astro writes its client runtime even where no island uses it).
+node -e "
+  const html = require('node:fs').readFileSync('dist/index.html', 'utf8')
+  const inline = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map((m) => m[1])
+  if (inline.length !== 1 || /data-basalt-(js|copy|tabs|top)/.test(inline[0])) { console.error('FAILED: the static page carries more than the theme boot'); process.exit(1) }
+  if (inline[0].length > 1500) { console.error('FAILED: the theme boot is ' + inline[0].length + ' B, over 1500'); process.exit(1) }
+  console.log('site: the static page carries the theme boot alone (' + inline[0].length + ' B)')
+"
+for bundle in dist/_astro/*.js; do
+  name=${bundle##*/}
+  grep -rlF "$name" dist --exclude="$name" >/dev/null || { echo "FAILED: dist/_astro/$name is built and no page reaches it"; exit 1; }
+done
 [ -f .basalt/sources.css ] || { echo "FAILED: basaltAstro() wrote no .basalt/sources.css"; exit 1; }
 # The island imports ui/button: the sheet sources the ui directory, keeps button and drops what nothing reaches.
 grep -qE '^@source "[^"]*/dist/ui";$' .basalt/sources.css && ! grep -qF 'ui/button.*' .basalt/sources.css \

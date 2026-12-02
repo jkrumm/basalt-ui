@@ -82,6 +82,37 @@ function ejectConfig(ejects: AppEjects): UserConfig | null {
   }
 }
 
+/**
+ * The client build's vendor split. React and react-dom (about 220 kB raw) leave the app's entry chunk
+ * for a chunk of their own, so an app's first build stays under Vite's 500 kB chunk warning with room
+ * to grow and a release of the app leaves the React chunk cached. An app that sets its own
+ * `codeSplitting` or `manualChunks` keeps its own; a library build keeps one.
+ */
+const REACT_CHUNK = /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/
+
+function ownSplitting(output: unknown): boolean {
+  return [output]
+    .flat()
+    .some(
+      (o) => typeof o === 'object' && o !== null && ('codeSplitting' in o || 'manualChunks' in o),
+    )
+}
+
+function vendorChunks(options: {
+  build?: { lib?: unknown; rolldownOptions?: { output?: unknown } }
+}): UserConfig | null {
+  const { build } = options
+  if (build?.lib !== undefined && build.lib !== false) return null
+  if (ownSplitting(build?.rolldownOptions?.output)) return null
+  return {
+    build: {
+      rolldownOptions: {
+        output: { codeSplitting: { groups: [{ name: 'react', test: REACT_CHUNK }] } },
+      },
+    },
+  }
+}
+
 /** The peer failure text: the imports that need each missing peer, then the one command. */
 function missingPeersMessage(
   missing: ReadonlyMap<string, string>,
@@ -151,6 +182,9 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
       root = resolve(config.root ?? process.cwd())
       ejects = appEjects(root)
       return ejectConfig(ejects)
+    },
+    configEnvironment(name, options, env) {
+      return name === 'client' && env.command === 'build' ? vendorChunks(options) : null
     },
     configResolved(config) {
       root = config.root

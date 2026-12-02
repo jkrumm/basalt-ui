@@ -32,8 +32,27 @@ export default defineConfig({ integrations: [react(), basaltAstro()] })
 
 `basaltAstro()` does five things in `astro:config:setup`: it adds `@tailwindcss/vite` (never add it to
 `vite.plugins` as well; its one transform appends `import 'basalt-ui/table.css'`, the table tiers, to a site module that imports `basalt-ui/table`, as `basalt()` does for an app), writes `.basalt/sources.css` and injects it on every page, registers the three
-faces with the Astro Fonts API (Fontsource), and inlines `themeScript()` then the parts' own listeners in
-every head. At `astro:build:done` it runs the island check (below).
+faces with the Astro Fonts API (Fontsource), and inlines `themeScript()`, the scheme boot, in every head.
+At `astro:build:done` it runs the island check (below), then does two things to the built pages:
+
+- **The listeners ride on the pages that need them.** A page that renders `ThemeSwitch`, `SiteCodeBlock`,
+  `SiteTabs` or `SiteHeader` gets `siteScript()` in its head after the boot, with only the duties its markup
+  asks for (scheme switch, copy, tabs, menu keys); a page with none ships the boot alone, 0.8 kB (0.5 kB
+  gzip). A page with a `client:only` island gets every duty, since that island leaves no markup to read.
+  The dev server and a site with an adapter (pages rendered on demand, which no build pass sees) inline
+  all of them in every head.
+- **No unused bundle.** Astro writes its client runtime (`_astro/client.*.js`, the React runtime, about
+  200 kB) into every build, island or not. The integration deletes each `_astro` script that no page,
+  stylesheet or other bundle names, so a site with no island ships no JavaScript file at all.
+
+What a page ships:
+
+| Page | Inline | Files |
+|-|-|-|
+| prose, no part from the list above | the boot, 0.8 kB | none |
+| `ThemeSwitch` only | the boot, the scheme switch (0.9 kB) | none |
+| header with menus, a theme switch, code blocks, tabs | the boot, every duty (4.5 kB, 1.9 kB gzip with the boot) | none |
+| an island | as above | React and Astro's runtime (71.5 kB gzip), then the island |
 
 The sheet is `basalt-ui/static.css`, then the token sheets `.basalt/manifest.json` records, then the
 `@source` lines of everything the site's own imports reach (`basalt-ui/charts`, `basalt-ui/ui/dialog`, the MDX
@@ -149,6 +168,7 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
 | Number | Budget |
 |-|-|
 | module JavaScript on a page with no island | 0 B |
+| the theme boot, the only inline script of a page with no part that needs a listener, gzip | 600 B (unit test) |
 | basalt's head scripts (scheme + parts), gzip | 2,048 B (unit test) |
 | inline JavaScript on any page, Astro's island loader included, gzip | 3,850 B |
 | the React runtime the first island brings, gzip | 72,000 B |
@@ -205,6 +225,13 @@ const components = { ...siteMdxComponents(labels), Chart, DataTable }
 The first island on a page also brings React, react-dom and Astro's island runtime (71.5 kB), once, however
 many islands follow. The cost column is the part's further-island budget in `docs/v3/verdicts/astro-matrix.md`, a
 ceiling every CI build is held to, and a test holds the two together.
+
+**What a `Chart` costs.** One bar chart with six categories, measured in a built site with no other
+island: 141.5 kB gzip for the island (`chart-island`), 64.8 kB for Astro's React runtime beside it, 216 kB
+together. The island is the chart card over the chart engine: scales and marks, the tooltip, readout and legend,
+and the card's loading, empty and failed phases, drawn in one box so the page never shifts. Both kinds' marks
+ship in it because `kind` is a prop; the island is not split by kind. The cost buys hover and keyboard focus on the data. A figure that needs neither is a `DataTable`
+(0 B); a chart below the fold takes `load="visible"`, so the bytes load when it scrolls near.
 
 - **Names are data.** A `Tab` is told apart from its siblings by its `label`, which names one entry of the
   `tabs` list, because an MDX compiler hands a part its children as finished HTML. Without the head
@@ -328,4 +355,6 @@ Named gaps: the charts draw left to right, and the app parts behind an island ar
 The parts are the same imports and render anywhere, server components included: import
 `basalt-ui/static.css` from your sheet, then put `themeScript()` and `siteScript()` from `basalt-ui/static`,
 with the same scheme options, in an inline script in the head. The menu needs no script; `ThemeSwitch`,
-the copy button and the tabs need `siteScript()`.
+the copy button and the tabs need `siteScript()`: all four duties by default, or the ones the page renders
+(`siteScript(options, ['scheme', 'tabs'])`), as `basaltAstro()` does per page. A page with none needs
+`themeScript()` alone.
