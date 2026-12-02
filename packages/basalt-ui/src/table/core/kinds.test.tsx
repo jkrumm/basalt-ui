@@ -7,7 +7,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { ReactNode } from 'react'
 import { createFormat } from '../../core/format'
-import type { DateStyle } from '../../core/format'
+import type { DateColumnStyle } from './kinds-cells'
 import type { IconComponent } from '../../core/ports'
 import type { KindColumn } from '../contract'
 import { matchesFilter } from './filters'
@@ -223,6 +223,18 @@ describe('kind cells', () => {
     expect(ago?.getAttribute('aria-label')).toBeTruthy()
   })
 
+  test('date prints a time of day and a day with its time, a calendar day without a time', () => {
+    const stamped = { ...ROW, at: '2026-11-11T14:05:00Z' }
+    const time = cell(c.date('at', { style: 'time' }), stamped).querySelector('time')
+    expect(time?.textContent).toMatch(/2:05/)
+    expect(time?.textContent).not.toMatch(/2026/)
+    const both = cell(c.date('at', { style: 'dateTime' }), stamped).querySelector('time')
+    expect(both?.textContent).toMatch(/2026.*2:05/)
+    const day = cell(c.date('at', { style: 'dateTime' })).querySelector('time')
+    expect(day?.textContent).not.toMatch(/:/)
+    expect(cell(c.date('at', { style: 'time' })).querySelector('time')).toBeNull()
+  })
+
   test('delta keeps its direction and verdict in a locale whose figures do not parse back', () => {
     expect(deltaText('+3', 3)).toBe('+3')
     // A German figure keeps its decimal comma: the badge reads the sign past it.
@@ -307,8 +319,16 @@ describe('dev validation (I16)', () => {
     expect(() => c.money('amount', bad)).toThrow(/c\.money\('amount'\).*"align"/)
   })
 
-  test('c.date takes every DateStyle it types, day included', () => {
-    const styles: DateStyle[] = ['short', 'long', 'month', 'weekday', 'day']
+  test('c.date takes every style it types, day, time and dateTime included', () => {
+    const styles: DateColumnStyle[] = [
+      'short',
+      'long',
+      'month',
+      'weekday',
+      'day',
+      'time',
+      'dateTime',
+    ]
     for (const style of styles) expect(() => c.date('at', { style })).not.toThrow()
     const bad = { style: 'year' } as unknown as { style: 'day' }
     expect(() => c.date('at', bad)).toThrow(/c\.date\('at'\).*style/)
