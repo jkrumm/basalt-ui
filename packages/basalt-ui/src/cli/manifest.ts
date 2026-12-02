@@ -17,6 +17,17 @@ export const MANIFEST_PATH = '.basalt/manifest.json'
 export const PROFILES = ['tokens', 'site', 'bridge', 'parts', 'app'] as const
 export type Profile = (typeof PROFILES)[number]
 
+/**
+ * Whether every root that takes code is a `site`: the declared roots above `tokens` (a token sheet beside a site does not
+ * make it an app), else the manifest's own profile. The one reading sync, doctor and shot share.
+ */
+export function isSiteManifest(manifest: Pick<Manifest, 'profile' | 'roots'>): boolean {
+  const declared = Object.values(manifest.roots).filter((profile) => profile !== 'tokens')
+  return (declared.length > 0 ? declared : [manifest.profile]).every(
+    (profile) => profile === 'site',
+  )
+}
+
 /** One committed `tokens:css` output and the flags that reproduce it. */
 export type TokenOutput = { out: string; format: 'css' | 'json'; flags: string[] }
 

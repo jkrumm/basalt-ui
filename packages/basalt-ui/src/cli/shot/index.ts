@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { readManifest } from '../manifest'
+import { isSiteManifest, readManifest } from '../manifest'
 import { buildBoard } from './board'
 import { capture } from './capture'
 import { detect } from './detect'
@@ -53,15 +53,11 @@ export type ShotArgs = {
   autoAnchors: boolean
 }
 
-/** Whether the manifest at or above `cwd` declares every root a `site` (a content site, not an app). */
+/** Whether the manifest at or above `cwd` is a content site's (`isSiteManifest`), not an app's. */
 export function manifestIsSite(cwd: string): boolean {
   for (let dir = resolve(cwd); ; dir = dirname(dir)) {
     const read = readManifest(dir)
-    if (read) {
-      if (!('manifest' in read)) return false
-      const roots = Object.values(read.manifest.roots)
-      return (roots.length > 0 ? roots : [read.manifest.profile]).every((p) => p === 'site')
-    }
+    if (read) return 'manifest' in read && isSiteManifest(read.manifest)
     if (dirname(dir) === dir) return false
   }
 }

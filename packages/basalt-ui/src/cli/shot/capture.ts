@@ -753,7 +753,13 @@ async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
   } finally {
     c.page.off('pageerror', onError)
   }
-  if (thrown[0]) c.input.log(`[shot] ${c.route} ${c.scheme}/${c.spec.label}: ${thrown[0]}`)
+  if (thrown[0]) {
+    // The page threw under this state: every anchor of it is a named defect, whether or not it still drew.
+    for (const name of new Set([...rest.anchors, ...here.anchors]))
+      record(c, { name, state, status: 'error', note: thrown[0] })
+    c.facts = rest
+    return
+  }
   c.facts = here
   for (const name of new Set([...rest.anchors, ...here.anchors])) {
     const inRest = rest.anchors.includes(name)
@@ -763,7 +769,7 @@ async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
       // The declaration lives on the element, which is gone in this state: it is read from the rest render.
       const gone = rest.absent[name]?.includes(state)
         ? { status: 'absent', note: 'declared absent in this state' }
-        : { status: 'error', note: thrown[0] ?? 'anchor absent in this state' }
+        : { status: 'error', note: 'anchor absent in this state' }
       record(c, { name, state, ...gone } as Outcome)
     } else {
       const note = inRest ? undefined : 'anchor only present in this state'

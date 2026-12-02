@@ -19,6 +19,7 @@ import { renderRulePaths } from '../index'
 import { HARNESS_NAMES, HOOK_ADAPTERS, HOOK_TARGETS, harnessesOf, placementFor } from '../harness'
 import type { Harness, HookAdapter } from '../harness'
 import { hooksObject, mergeSettings, SHIM, stripHookEntries } from '../lint/settings'
+import { isSiteManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import { renderTokens } from '../tokens-css'
 import { portableSkill, rulePaths, subagentFor } from './formats'
@@ -233,7 +234,7 @@ export function renderBlock(
   sibling: Sibling | null = null,
 ): string | null {
   const profiles = profiledRoots(manifest).map(([, profile]) => profile)
-  const site = profiles.every((profile) => profile === 'site')
+  const site = isSiteManifest(manifest)
   const template = resolve(pkgRoot, site ? SITE_BLOCK_TEMPLATE : BLOCK_TEMPLATE)
   if (!existsSync(template)) return null
   const vars: Record<string, string> = {
@@ -284,7 +285,7 @@ function layerVars(
 ): Record<string, string> {
   const harnesses = harnessesOf(manifest)
   const placement = placementFor(manifest)
-  const site = profiledRoots(manifest).every(([, profile]) => profile === 'site')
+  const site = isSiteManifest(manifest)
   const rules = units
     .filter((u) => u.source?.startsWith('agent/rules/') === true)
     .map((u) => {

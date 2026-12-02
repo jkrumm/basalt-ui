@@ -87,20 +87,24 @@ export function measureAnchor(root: Element): Reading {
   // the component's type ladder, and a spark's marks (HTML bars, dots) are no nested surface.
   const CHART = '[data-basalt-chart], [data-slot="spark-plot"]'
   const unseen = (el: Element): boolean => {
-    for (
-      let at = el.parentElement, from: Element = el;
-      at !== null && at !== root;
-      from = at, at = at.parentElement
-    ) {
-      // A closed `details` paints only its summary: the rest of its content has boxes but no pixels.
-      if (at.tagName === 'DETAILS' && !at.hasAttribute('open') && from.tagName !== 'SUMMARY')
-        return true
+    for (let at = el.parentElement; at !== null && at !== root; at = at.parentElement) {
       const style = getComputedStyle(at)
       // A `display: contents` wrapper draws no box, so its overflow clips nothing.
       if (style.display === 'contents') continue
       const box = at.getBoundingClientRect()
       if ((box.width <= 1 || box.height <= 1) && style.overflow !== 'visible') return true
     }
+    return false
+  }
+  // A closed `details` paints only its summary: the rest of its content has boxes but no pixels.
+  const closed = (el: Element): boolean => {
+    for (
+      let at = el.parentElement, from: Element = el;
+      at !== null && at !== root;
+      from = at, at = at.parentElement
+    )
+      if (at.tagName === 'DETAILS' && !at.hasAttribute('open') && from.tagName !== 'SUMMARY')
+        return true
     return false
   }
   const insideChart = (el: Element, chartSelector = CHART): boolean => {
@@ -194,7 +198,7 @@ export function measureAnchor(root: Element): Reading {
       painted.push([r.top, r.bottom])
     }
     // Text no one sees: a 1 px box, or one inside a 1 px clip (`sr-only`: a chart's or a rail's screen-reader table).
-    const clipped = r.width <= 1 || r.height <= 1 || unseen(el)
+    const clipped = r.width <= 1 || r.height <= 1 || unseen(el) || closed(el)
     if (el.matches(control) && s.display !== 'inline' && !clipped && !el.closest('label')) {
       // WCAG 2.5.8: a control is at least 24 px each way. Its target is its box unioned with the invisible `::after`
       // overlay the parts draw to reach the floor (checkbox, radio, switch, stepper), centred on the box and so
@@ -226,7 +230,7 @@ export function measureAnchor(root: Element): Reading {
     for (const node of text) {
       range.selectNodeContents(node)
       const tr = range.getBoundingClientRect()
-      if (!clipped) painted.push([tr.top, tr.bottom])
+      if (!closed(el)) painted.push([tr.top, tr.bottom])
       const visible = {
         left: Math.max(tr.left, chain.left),
         top: Math.max(tr.top, chain.top),
