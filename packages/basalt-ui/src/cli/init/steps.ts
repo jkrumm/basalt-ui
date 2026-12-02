@@ -378,8 +378,8 @@ export function installPeers(ctx: Ctx): void {
     ...own?.devDependencies,
   }
   // Installed only where no declared version (or range floor) meets the range; a scaffold dependency
-  // and TypeScript are the app's own and kept at any declared version, and so is a ranged peer whose
-  // declaration names no version (a tag).
+  // and TypeScript are the app's own and kept at any declared version (a site's only at 5 or 6), and so
+  // is a ranged peer whose declaration names no version (a tag).
   const met = (name: string, spec: string): boolean => {
     const declared = have[name]
     if (declared === undefined) return false
