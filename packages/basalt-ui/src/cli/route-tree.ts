@@ -5,7 +5,10 @@
  * pages, not on the tree. `init` writes the first tree and swaps create-vite's exact `tsc -b && vite
  * build`; `doctor` check 12 flags a script that still type-checks first.
  */
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { dirname, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 /** The router plugin's options `init` writes into the Vite config; the generator reads the same. */
 export const ROUTER_PLUGIN_OPTIONS = { target: 'react', autoCodeSplitting: true } as const
@@ -53,6 +56,32 @@ export function typechecksBeforeTree(script: string): boolean {
   return false
 }
 
+type Generator = {
+  Generator: new (opts: { config: unknown; root: string }) => { run: () => Promise<void> }
+  getConfig: (inline: unknown, dir: string) => unknown
+}
+
+/**
+ * The generator's ESM build, resolved from the file the router plugin's require resolves to. Loading
+ * its CJS build prints Node's circular-dependency warning for `replaceRouteChunk` on every run.
+ * Null when the package declares no ESM entry (the caller falls back to the CJS build).
+ */
+async function loadEsmGenerator(cjsEntry: string): Promise<Generator | null> {
+  for (let dir = dirname(cjsEntry); dirname(dir) !== dir; dir = dirname(dir)) {
+    const manifest = resolve(dir, 'package.json')
+    if (!existsSync(manifest)) continue
+    const exported = (
+      JSON.parse(readFileSync(manifest, 'utf8')) as {
+        exports?: Record<string, { import?: { default?: string } | string }>
+      }
+    ).exports?.['.']?.import
+    const entry = typeof exported === 'string' ? exported : exported?.default
+    if (entry === undefined) return null
+    return (await import(pathToFileURL(resolve(dir, entry)).href)) as Generator
+  }
+  return null
+}
+
 /**
  * Writes `src/routeTree.gen.ts` (and its code-split pieces) the way the router plugin would, by
  * running the plugin's own generator from the copy the plugin resolves. Returns null on success, or
@@ -62,10 +91,9 @@ export async function generateRouteTree(appDir: string): Promise<string | null> 
   try {
     const fromApp = createRequire(`${appDir}/package.json`)
     const fromPlugin = createRequire(fromApp.resolve('@tanstack/router-plugin/vite'))
-    const generator = fromPlugin('@tanstack/router-generator') as {
-      Generator: new (opts: { config: unknown; root: string }) => { run: () => Promise<void> }
-      getConfig: (inline: unknown, dir: string) => unknown
-    }
+    const generator =
+      (await loadEsmGenerator(fromPlugin.resolve('@tanstack/router-generator'))) ??
+      (fromPlugin('@tanstack/router-generator') as Generator)
     const config = generator.getConfig(ROUTER_PLUGIN_OPTIONS, appDir)
     await new generator.Generator({ config, root: appDir }).run()
     return null
