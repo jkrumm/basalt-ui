@@ -44,6 +44,11 @@ With ejects (manifest.ejected rows whose root lies inside this Vite root) it add
                          is frozen into .vite/deps
 With no ejects it adds none of these.
 
+In a client build it also splits React and react-dom into a chunk of their own (react-*.js, about
+220 kB raw), so a first app build stays under Vite's 500 kB chunk warning and an app release leaves
+that chunk cached. An app that sets build.rolldownOptions.output.codeSplitting or manualChunks keeps
+its own, and a library build (build.lib) is left alone.
+
 Every run it rewrites <root>/.basalt/sources.css (gitignored) when its bytes change:
   @source "<basalt-ui>/<dir>"           per reached subpath: the imports scanned from this
                                        root, closed over declared edges, composite -> primitive

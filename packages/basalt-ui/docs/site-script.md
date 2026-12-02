@@ -11,14 +11,16 @@ slots: []
 # siteScript
 
 The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `SiteCodeBlock`
-copies its block. `basaltAstro()` inlines it after `themeScript()` with the same scheme options.
+copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys. `basaltAstro()`
+inlines it, after `themeScript()` with the same scheme options, on the pages that render one of those
+parts and only the duties that page renders (`parts`, all four by default); a page with none ships `themeScript()` alone.
 A unit test holds it and `themeScript()` under 2 kB gzip together.
 A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
 
 ## Signature
 
 ```ts
-siteScript(options?: SiteScriptOptions): string
+siteScript(options?: SiteScriptOptions, parts?: readonly SiteScriptPart[]): string
   key?: string
   attribute?: string
   cookie?: string

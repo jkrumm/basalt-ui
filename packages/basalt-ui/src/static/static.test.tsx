@@ -454,6 +454,29 @@ describe('siteScript', () => {
     expect(bytes).toBeLessThanOrEqual(2048)
   })
 
+  test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
+    expect(gzipSync(themeScript({ appearance: false })).byteLength).toBeLessThanOrEqual(600)
+  })
+
+  test('a duty alone carries nothing of the others, and each runs as a script', () => {
+    const marks = {
+      scheme: 'data-basalt-scheme',
+      copy: 'data-basalt-copy',
+      tabs: 'data-basalt-tabs',
+      nav: 'data-basalt-top',
+    } as const
+    for (const [part, mark] of Object.entries(marks) as [keyof typeof marks, string][]) {
+      const script = siteScript({}, [part])
+      expect(script).toContain(mark)
+      for (const other of Object.values(marks)) {
+        if (other !== mark) expect(script).not.toContain(other)
+      }
+      expect(() => new Function(script)).not.toThrow()
+      expect(gzipSync(script).byteLength).toBeLessThan(gzipSync(siteScript()).byteLength)
+    }
+    expect(siteScript({}, [])).toBe('')
+  })
+
   const html = markup(
     <>
       <ThemeSwitch {...switchProps} />

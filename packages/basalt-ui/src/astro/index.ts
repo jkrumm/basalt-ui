@@ -2,13 +2,15 @@
  * `basalt-ui/astro`: the Astro integration of the site profile. One line of `astro.config`
  * (`integrations: [react(), basaltAstro()]`) wires Tailwind 4 (`@tailwindcss/vite`), the
  * `basalt-ui/static.css` sheet on every page, the three basalt faces through the Astro Fonts API and
- * the two inline head scripts: the scheme first, then the static parts' listeners. The faces still
+ * the inline head scripts: the scheme boot on every page, then the static parts' listeners on the pages
+ * that render one of those parts (a built site; the dev server and an adapter site inline them on every page). The faces still
  * need `<BasaltFonts />` from `basalt-ui/astro/BasaltFonts.astro` in the layout's head: Astro emits a
  * face only where its font component renders. The parts themselves are `basalt-ui/static`.
  *
  * It also writes `.basalt/sources.css` (the sheet with the `@source` lines of the closure the site's
  * basalt imports reach, as the Vite plugin computes it) and, when the build is done, fails it on a part that needs JavaScript rendered
- * outside an island (`ASTRO_PARTS`, `interaction: 'required'`).
+ * outside an island (`ASTRO_PARTS`, `interaction: 'required'`). It also drops the client bundles no built
+ * page reaches (Astro writes its client runtime even for a site with no island).
  */
 import { BASALT_FONTS } from './fonts'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -21,6 +23,7 @@ import { siteScript } from '../static/site-script'
 import { installedPackage } from '../vite/graph'
 import { SOURCES_PATH } from '../vite/sources'
 import { withTableSheet } from '../vite/table-sheet'
+import { injectPageScripts, removeUnusedBundles } from './build'
 import { deadIslandMessage, deadIslands } from './islands'
 import { renderSiteSources, siteImports } from './sources'
 
@@ -33,7 +36,8 @@ export type { IslandMessages } from './mdx/messages'
 
 /** The slice of Astro's `astro:config:setup` hook this integration calls; typed here so basalt needs no `astro` dependency. */
 export type AstroSetupHook = (options: {
-  config: { root: URL }
+  command?: string
+  config: { root: URL; adapter?: unknown }
   updateConfig: (config: Record<string, unknown>) => unknown
   injectScript: (stage: 'head-inline' | 'page-ssr', content: string) => void
 }) => void | Promise<void>
@@ -126,12 +130,21 @@ const tableSheetPlugin = {
 }
 
 /**
- * The head scripts, in order: the scheme first (before paint), then the parts' listeners. A content
- * site stamps the scheme only: it has no appearance setter, so the appearance statement would be bytes
- * on every page for nothing.
+ * The boot every page carries: the scheme, before paint. A content site stamps the scheme only: it has
+ * no appearance setter, so the appearance statement would be bytes on every page for nothing.
  */
-function headScript(options: BasaltAstroOptions = {}): string {
-  return `${themeScript({ ...options.scheme, appearance: false })};${siteScript(options.scheme)}`
+function bootScript(options: BasaltAstroOptions = {}): string {
+  return themeScript({ ...options.scheme, appearance: false })
+}
+
+/**
+ * The parts' listeners ride in the head of the pages that render a part (`injectPageScripts`, at the
+ * end of a static build). Where no build pass can see the pages (the dev server, a site with an
+ * adapter) every page gets them after the boot.
+ */
+function headScript(options: BasaltAstroOptions, perPage: boolean): string {
+  const boot = bootScript(options)
+  return perPage ? boot : `${boot};${siteScript(options.scheme)}`
 }
 
 /**
@@ -150,10 +163,13 @@ function headScript(options: BasaltAstroOptions = {}): string {
  * export default defineConfig({ integrations: [react(), basaltAstro()] })
  */
 export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegration {
+  // A static build writes each page's listeners itself; anything else keeps them in every head.
+  let perPage = false
   return {
     name: 'basalt-ui',
     hooks: {
-      'astro:config:setup': async ({ config, updateConfig, injectScript }) => {
+      'astro:config:setup': async ({ command, config, updateConfig, injectScript }) => {
+        perPage = command === 'build' && (config.adapter === undefined || config.adapter === null)
         const tailwind = await fromSite<{ default: () => unknown }>(
           config.root,
           '@tailwindcss/vite',
@@ -185,11 +201,15 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
             ? 'basalt-ui/static.css'
             : writeSiteSources(fileURLToPath(config.root)).split('\\').join('/')
         injectScript('page-ssr', `import ${JSON.stringify(sheet)};`)
-        injectScript('head-inline', headScript(options))
+        injectScript('head-inline', headScript(options, perPage))
       },
       'astro:build:done': ({ dir }) => {
-        const dead = deadIslands(fileURLToPath(dir))
+        const out = fileURLToPath(dir)
+        const dead = deadIslands(out)
         if (dead.length > 0) throw new Error(deadIslandMessage(dead))
+        if (!perPage) return
+        injectPageScripts(out, options.scheme)
+        removeUnusedBundles(out)
       },
     },
   }
