@@ -18,7 +18,7 @@ import type {
 } from '../../core/mark-types'
 import { MiniBarsView } from '../../core/spark/mini-bars'
 import { SparklineView } from '../../core/spark/sparkline'
-import type { DateStyle, Format } from '../../core/format'
+import type { Format } from '../../core/format'
 import type { Delta, IconComponent, LinkHref, Tone } from '../../core/ports'
 import type { Action } from '../../core/action'
 import { readLabel, readOptionalLabel } from '../../core/label'
@@ -62,7 +62,7 @@ import {
   isAbsent,
   toInstant,
 } from './kinds-cells'
-import type { EntityTag } from './kinds-cells'
+import type { DateColumnStyle, EntityTag } from './kinds-cells'
 import { TRUE_MINUS } from '../../format/shared'
 import { SubLine } from './cell-parts'
 import { KIND_DEFAULTS, KIND_SPEC, specOf } from './kinds-spec'
@@ -297,7 +297,8 @@ export type MoneyOptions<T = unknown> = CommonOptions &
 export type DateOptions<T = unknown> = CommonOptions &
   DateFilterOptions &
   CellIconOption<T> & {
-    style?: DateStyle
+    /** `short` by default; `time` prints the time of day and `dateTime` the day with its time. */
+    style?: DateColumnStyle
     /** The date is an id-like time: drawn in the mono face with tabular numerals, in the cell and on its phone card line. Default: the body face with tabular numerals, like a date elsewhere on the page. */
     mono?: boolean | undefined
   }
@@ -930,7 +931,7 @@ const OPTION_VALUES: Readonly<Record<string, readonly unknown[]>> = {
   sortable: [false],
   polarity: ['up-good', 'up-bad', 'neutral'],
   align: ['start', 'end', 'center'],
-  style: ['short', 'long', 'month', 'weekday', 'day'],
+  style: ['short', 'long', 'month', 'weekday', 'day', 'time', 'dateTime'],
   form: ['line', 'area', 'bars', 'ticks', 'capsules'],
   footer: ['sum', 'mean', 'min', 'max', 'count'],
   imageShape: ['person', 'object'],
@@ -1329,7 +1330,7 @@ function searchOf<T>(
 }
 
 /** A date value as its cell writes it, and its ISO day, so `2026-11-03` finds a timestamp too. */
-function dateText(value: unknown, format: Format, style: DateStyle): string {
+function dateText(value: unknown, format: Format, style: DateColumnStyle): string {
   const label = dateLabel(value, format, style)
   return label === null ? '' : `${label.text}\n${label.iso.slice(0, 10)}`
 }

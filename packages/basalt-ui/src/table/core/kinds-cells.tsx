@@ -116,20 +116,37 @@ export function toInstant(value: unknown): Date | null {
 }
 
 /**
+ * What a `c.date` column prints: a `DateStyle` (a day), `time` (the time of day, `2:05 PM`) or
+ * `dateTime` (the day and the time, `Sep 2, 2026, 2:05 PM`).
+ */
+export type DateColumnStyle = DateStyle | 'time' | 'dateTime'
+
+/**
  * A date value as its cell writes it: the `dateTime` attribute (the calendar day, or the instant's
- * ISO string) and the text; `null` when the value is no date. Read by the cell and by search.
+ * ISO string) and the text; `null` when the value is no date. A zone-less calendar day has no time:
+ * `dateTime` prints its day and `time` prints nothing. Read by the cell and by search.
  */
 export function dateLabel(
   value: unknown,
   format: Format,
-  style: DateStyle,
+  style: DateColumnStyle,
 ): { iso: string; text: string } | null {
   if (typeof value === 'string' && CALENDAR_DATE.test(value)) {
-    return { iso: value, text: format.date(value as CalendarDate, style) }
+    if (style === 'time') return null
+    return {
+      iso: value,
+      text: format.date(value as CalendarDate, style === 'dateTime' ? 'short' : style),
+    }
   }
   const instant = toInstant(value)
   if (instant === null) return null
-  return { iso: instant.toISOString(), text: format.date(instant, style) }
+  const text =
+    style === 'time'
+      ? format.time(instant)
+      : style === 'dateTime'
+        ? format.dateTime(instant, 'short')
+        : format.date(instant, style)
+  return { iso: instant.toISOString(), text }
 }
 
 /** A time drawn in the mono face: the attribute the base styles read and the classes the cell draws. */
@@ -144,7 +161,7 @@ export function DateCell({
 }: {
   value: unknown
   format: Format
-  style: DateStyle
+  style: DateColumnStyle
   /** The date is a time: the mono face with tabular numerals. */
   mono?: boolean
 }): ReactNode {
