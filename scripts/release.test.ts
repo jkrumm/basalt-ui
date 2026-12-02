@@ -465,7 +465,7 @@ describe('release plugin — notes', () => {
     repo.commit('feat: a root feature', 'root.txt')
     writeNotes(
       repo,
-      covering(head(repo.dir), '### Table\n\n- Pick rows, see [the rows](MIGRATING.md#rows).'),
+      covering(head(repo.dir), '### Table\n\n- Pick rows, see [the rows](../MIGRATING.md#rows).'),
     )
     return repo
   }
