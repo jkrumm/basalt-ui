@@ -14,7 +14,7 @@ bun add basalt-ui
 ./node_modules/.bin/basalt-ui init --profile site --root src
 ```
 
-`init` installs the site's peers (`astro`, `@astrojs/react`, `@astrojs/mdx`, `react`, `react-dom`, `tailwindcss`, `@tailwindcss/vite`, and `typescript` with `@astrojs/check`) and wires a stock project with no hand edit: it puts `basaltAstro()` after `react()` in
+`init` installs the site's peers (`astro`, `@astrojs/react`, `@astrojs/mdx`, `react`, `react-dom`, `tailwindcss`, `@tailwindcss/vite`, and `typescript` with `@astrojs/check`) and wires a stock project with no hand edit but one, the `site` URL (`init` prints it as a to-do, `doctor` names it): it puts `basaltAstro()` after `react()` in
 `astro.config.*` (adding `react()` to a config that has no integrations yet), writes
 `src/layouts/Layout.astro` when the site has none (`<BasaltFonts />`, `<SiteHead />`, `lang`, `dir`, a title and a
 description), moves create-astro's untouched `src/pages/index.astro` onto that layout (the stock favicon links go through the layout's `head` slot into `SiteHead`), ignores `.basalt/sources.css`, makes `check` run `lint`, `astro check` and `build` (a wrong prop on a part or on the layout fails there), and places the site's agent set: the `basalt-tokens` and

@@ -167,6 +167,10 @@ describe('init --profile site: a stock create-astro project', () => {
       WIRED.replace('integrations:', "site: 'https://example.com',\n  integrations:"),
     )
     expect(withSite.log).not.toContain('set `site`')
+    const inline = await siteRepo(
+      WIRED.replace('defineConfig({', "defineConfig({ site: 'https://example.com',"),
+    )
+    expect(inline.log).not.toContain('set `site`')
   })
 
   it('doctor names a missing `site` as an advisory line, never a finding', async () => {
