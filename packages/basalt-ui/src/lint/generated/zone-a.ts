@@ -50,12 +50,21 @@ export const zoneASurfaces = [
   'field',
   'card',
   'popover',
+  'segment',
   'surface',
   'secondary',
   'muted',
 ] as const
 
-export const zoneASurfaceTokens = ['canvas', 'inset', 'field', 'card', 'raised', 'surface'] as const
+export const zoneASurfaceTokens = [
+  'canvas',
+  'inset',
+  'field',
+  'card',
+  'raised',
+  'segment',
+  'surface',
+] as const
 
 export const deniedCurrent = [
   'bg-current',
