@@ -1286,8 +1286,8 @@ function build<T>(b: Base<T>): KindColumn<T> {
     (spec.headerIcon === undefined ? 0 : HEADER_ICON_CH) +
     (spec.info === undefined ? 0 : HEADER_INFO_CH)
   if (chrome !== HEADER_CHROME_CH) spec.width = floorOf(spec.width, floorText, chrome)
-  // A lazy header word is read again at the provider's locale by `useDataTable`; the floor above
-  // keeps the default locale's length (a longer label truncates, its title whole).
+  // A lazy header word is read again at the provider's locale by `useDataTable`; the floor above is
+  // sized from the id's words and an empty sub or info (a longer label truncates, its title whole).
   if (lazyHeader(common) || b.relabel !== undefined) {
     const headerAt = b.headerAt ?? ((locale: string) => labelOf(common.header, locale) ?? b.header)
     const relabel = b.relabel
@@ -2366,8 +2366,9 @@ export function col<T>(): Col<T> {
         const header = o.header(item)
         const lazyLabel = typeof header === 'object' ? header.label : header
         const lazySub = typeof header === 'object' ? header.sub : undefined
-        const label = readLabel(lazyLabel)
-        const sub = readOptionalLabel(lazySub)
+        // A run is built where the data is, often before a catalogue is active: a lazy word waits for `relabel`.
+        const label = wordAt(lazyLabel) ?? humanize(String(o.key(item)))
+        const sub = wordAt(lazySub) ?? (lazySub === undefined ? undefined : '')
         const spec = specOf(column)
         const floorText = sub !== undefined && sub.length > label.length ? sub : label
         const run: KindSpec<T> = {
