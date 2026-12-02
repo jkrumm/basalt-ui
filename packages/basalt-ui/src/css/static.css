@@ -33,6 +33,7 @@
   --color-field: var(--basalt-field);
   --color-card: var(--basalt-card);
   --color-popover: var(--basalt-raised);
+  --color-segment: var(--basalt-segment);
   --color-surface: var(--basalt-surface);
   --color-accent: var(--basalt-hover);
   --color-selected: var(--basalt-selected);

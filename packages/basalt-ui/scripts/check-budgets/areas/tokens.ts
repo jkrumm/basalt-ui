@@ -115,7 +115,8 @@ export const rows: readonly RowDef[] = [
     // 1892 with `--basalt-field` in both schemes (1801 B, Issue 3296).
     // 1968 with the spacing unit, the layer scale and the tracking tokens (1874 B, Issue 3658).
     // 2131 with the Han faces per written form of Chinese and no tracking under `:lang(zh)` (2029 B, Issue 3945).
-    ceiling: 2131,
+    // 2146 with `--basalt-segment` in both schemes (2043 B, Issue 4250): the selected face of a segment track.
+    ceiling: 2146,
     measure: () => gzipFileBytes(join(CSS_DIR, 'tokens.css')),
   },
   {
@@ -130,8 +131,8 @@ export const rows: readonly RowDef[] = [
     id: 'tokens-public-names',
     order: 322,
     label: 'public --basalt-* names (exact, src/tokens/table.ts)',
-    // 93 for 93 measured (Issue 3945).
-    ceiling: 93,
+    // 94 for 94 measured (Issue 4250).
+    ceiling: 94,
     measure: () => publicBasaltNames(),
   },
   {
@@ -197,6 +198,13 @@ export const rows: readonly RowDef[] = [
 export const raises: Raises = {
   'tokens-public-names': [
     {
+      from: 93,
+      to: 94,
+      consumer:
+        '`--basalt-segment`: the face of the chosen segment in a segmented track, tabs and the layout toggle, which in dark sat darker than its own track on the secondary fill (the control-fills sweep, Issue 4250)',
+      repo: 'basalt-ui',
+    },
+    {
       from: 92,
       to: 93,
       consumer:
@@ -212,6 +220,13 @@ export const raises: Raises = {
     },
   ],
   'tokens-css-gzip': [
+    {
+      from: 2131,
+      to: 2146,
+      consumer:
+        '`--basalt-segment` in both schemes: the chosen segment of a segmented track, tabs and the layout toggle sat darker than its own track in dark (the control-fills sweep, Issue 4250)',
+      repo: 'basalt-ui',
+    },
     {
       from: 1968,
       to: 2131,

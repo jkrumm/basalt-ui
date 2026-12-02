@@ -318,7 +318,7 @@ const SURFACE_TONE: Record<Side, Record<Exclude<SurfaceKey, RowSurfaceKey>, numb
 // Ink share of a row surface, per scheme. Hover must clear the `panelHover` step's contrast against the
 // panel (the dark step is the larger, 5.7 tones vs 2.1); selected sits one step above. Light stays
 // shallow so tertiary text and status text keep their margin on a selected row.
-const ROW_INK_MIX: Record<RowSurfaceKey, Record<Side, number>> = {
+export const ROW_INK_MIX: Record<RowSurfaceKey, Record<Side, number>> = {
   rowHover: { light: 0.05, dark: 0.07 },
   rowSelected: { light: 0.075, dark: 0.09 },
 }
@@ -575,6 +575,15 @@ export const VIBRANCY_RANGE_V3 = { min: -4, max: 5 } as const
  */
 const FIELD_TONE_V3: Record<Side, number> = { light: 99, dark: 22.7 }
 
+/**
+ * The face of the selected option on a tinted track (Segmented, segment tabs, layout toggles). Light is
+ * the raised surface: a white chip on the ink-washed track, so the light look does not change. Dark sits
+ * the step raised has over the card in dark (2.73 tones: raised 21.42 less card 18.69) above the card
+ * with the row-hover wash, so the selected face reads as raised and never as a hole. The hue and chroma
+ * are the neutral family's, like every surface.
+ */
+const SEGMENT_STEP_DARK = 2.73
+
 /** The v3 color roles the table lists with a `{ light, dark }` pair. */
 export const COLOR_NAMES_V3 = [
   'canvas',
@@ -582,6 +591,7 @@ export const COLOR_NAMES_V3 = [
   'field',
   'card',
   'raised',
+  'segment',
   'ink',
   'ink-muted',
   'ink-faint',
@@ -733,6 +743,17 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
   colors.field = pair((side) =>
     hctToHex({ hue: neutralFamily.hue, chroma: neutralFamily.chroma, tone: FIELD_TONE_V3[side] }),
   )
+  const trackDark = hexToHct(
+    mixHex(colors.card.dark, colors.ink.dark, ROW_INK_MIX.rowHover.dark),
+  ).tone
+  colors.segment = {
+    light: colors.raised.light,
+    dark: hctToHex({
+      hue: neutralFamily.hue,
+      chroma: neutralFamily.chroma,
+      tone: trackDark + SEGMENT_STEP_DARK,
+    }),
+  }
 
   colors['brand-fill'] = base.accentFill
   colors['on-brand'] = base.onAccent

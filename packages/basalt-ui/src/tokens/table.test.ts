@@ -1,7 +1,7 @@
 /**
  * The v3 table (tokens-visual 3.2): the emitted public `--basalt-*` name set is the 74 booked names
  * plus `--basalt-input`, the one name the S3 spike added (docs/v3/spikes/token-surfaces.md), and stays
- * under the 93 ceiling. Values come from the derivation; this file pins the shape, not a hex.
+ * under the 94 ceiling. Values come from the derivation; this file pins the shape, not a hex.
  */
 import { describe, expect, test } from 'bun:test'
 import { deriveV3 } from './derive'
@@ -112,7 +112,7 @@ describe('public names', () => {
     expect(new Set(BOOKED_74).size).toBe(74)
   })
 
-  test('the emitted --basalt-* name set equals the 74 names of 3.2, --basalt-input, the motion scale, the scrim wash, the field fill, the Han faces and the spacing, tracking and layer scales, and is at most 93', () => {
+  test('the emitted --basalt-* name set equals the 74 names of 3.2, --basalt-input, the motion scale, the scrim wash, the field fill, the segment face, the Han faces and the spacing, tracking and layer scales, and is at most 94', () => {
     const css = emitTokensCss({ version: '3.0.0' })
     const emitted = new Set([...css.matchAll(/(--basalt-[a-z0-9-]+)\s*:/g)].map((m) => m[1]!))
     expect([...emitted].sort()).toEqual(
@@ -122,12 +122,13 @@ describe('public names', () => {
         ...MOTION_ADDED,
         ...WASH_ADDED,
         ...FIELD_ADDED,
+        '--basalt-segment',
         ...SCALES_ADDED,
         ...HAN_ADDED,
       ].sort(),
     )
-    expect(emitted.size).toBe(93)
-    expect(emitted.size).toBeLessThanOrEqual(93)
+    expect(emitted.size).toBe(94)
+    expect(emitted.size).toBeLessThanOrEqual(94)
     expect([...tokenNames()].sort()).toEqual([...emitted].sort())
   })
 
