@@ -20,7 +20,13 @@ const ROWS: Row[] = [
   { id: 'r2', name: 'Hall', a: 12, b: 23, c: 34, load: 80 },
 ]
 
-function Subject({ phone }: { phone?: 'cards' | 'fields' }): ReactElement {
+function Subject({
+  phone,
+  rows = ROWS,
+}: {
+  phone?: 'cards' | 'fields'
+  rows?: Row[]
+}): ReactElement {
   const c = col<Row>()
   const t = useDataTable<Row>({
     id: `phone-list-${phone ?? 'default'}`,
@@ -32,7 +38,7 @@ function Subject({ phone }: { phone?: 'cards' | 'fields' }): ReactElement {
       c.number('c', { header: 'Gamma' }),
       c.meter('load', { header: 'Load', max: 100, card: 'value' }),
     ],
-    data: ROWS,
+    data: rows,
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
     ...(phone !== undefined && { phone }),
@@ -71,6 +77,16 @@ describe('phone: cards, the list row', () => {
       c: ['meta', null, false],
       load: ['value', null, true],
     })
+  })
+
+  test('a long name keeps one line and its full text is the accessible name', () => {
+    const name = 'The east wing kitchen and adjoining pantry on the second floor'
+    render(<Subject rows={[{ id: 'r1', name, a: 11, b: 22, c: 33, load: 40 }]} />)
+    const entity = document.querySelector<HTMLElement>(
+      'tbody tr:first-child [data-col="name"] [data-slot="table-entity-name"]',
+    )!
+    expect(entity.className).toContain('truncate')
+    expect(entity.textContent).toBe(name)
   })
 
   test('a tap on the row opens the record with every column, headers included', () => {

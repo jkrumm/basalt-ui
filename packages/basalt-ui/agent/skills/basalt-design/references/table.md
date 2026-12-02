@@ -97,6 +97,7 @@ export function Bookings({ rows }: { rows: readonly Booking[] }) {
 - Every column that answers the question sets its `card` slot (`c.meter(key, { max, card })` too), since a column without one takes the kit's order and can drop at 390.
 - The default row prints no header, so a header need not read beside its value (the sheet and `fields` still print it). A unit travels in the cell, never only in the header.
 - Every column's data must be reachable, and the row draws four. With `detail`, a tap opens it, so it writes the columns the row leaves out; with `onRowActivate`, the row navigates and a Details door opens the sheet; with neither, a tap opens the auto sheet of every column. Render at 390 and count: a column that appears nowhere is a defect.
+- A phone row's primary name takes one line and may be cut with an ellipsis ([phone](phone.md) § A long name in a row); the full name stays one press away and in the accessible name.
 
 ## Selection
 

@@ -44,6 +44,10 @@ What basalt does on a phone by itself, and what an app must not add. The touch r
 - Controls carry `touch-action: manipulation`. An app adds no `touch-action` to them.
 - Never rely on hover to reveal an action. A row action, a delete or a menu trigger is visible or reachable by tap.
 
+## A long name in a row
+
+- At 390 a row's primary name (a table's phone card title, a list row's title) takes one line and may be cut with an ellipsis when the full name is one press away (the row opens its record or sheet, where the name shows in full) and the cut element carries the full name for assistive tech; a value, a page title, a card title and a chart label still keep their whole text. The row parts draw it so by default, and a tap opens the record.
+
 ## The check
 
-- At 390x844, `basalt-ui shot <route>` frames: the answer stays in view, no text is cut, every action is reachable by tap, and a sheet clears the keyboard.
+- At 390x844, `basalt-ui shot <route>` frames: the answer stays in view, text is cut only for a row's primary name under the rule above, every action is reachable by tap, and a sheet clears the keyboard.

@@ -95,7 +95,7 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/templates/AGENTS-block.md.tpl': 3_689, // its form table moved to encoding.md (reach-guidance)
   'agent/skills/basalt-site/SKILL.md': 4_112,
   'agent/templates/AGENTS-block.site.md.tpl': 2_365, // + the ladder and the lookup verbs (reach-guidance)
-  'agent/reviewer/rubric.md': 19_867, // + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks)
+  'agent/reviewer/rubric.md': 20_723, // + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297)
 }
 
 /**
@@ -115,7 +115,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-charts/references/linked-parts.md': 7_398, // + small marks (Issue 3614); + the focus hook before the query settles (Issue 4057)
   'agent/skills/basalt-design/references/ai.md': 7_092,
   'agent/skills/basalt-design/references/anti-defaults.md': 7_305, // + the ladder check (reach-guidance)
-  'agent/skills/basalt-design/references/cards.md': 8_472, // card words: an empty slot over a repeat (reach-guidance); + one head and typed regions (Issue 3650)
+  'agent/skills/basalt-design/references/cards.md': 8_596, // card words: an empty slot over a repeat (reach-guidance); + one head and typed regions (Issue 3650); + the phone row name (Issue 4297)
   'agent/skills/basalt-design/references/chart-color.md': 3_397, // + small marks (Issue 3614)
   'agent/skills/basalt-design/references/chart-form.md': 4_746, // its chooser moved to the form table (reach-guidance); + small marks (Issue 3614)
   'agent/skills/basalt-design/references/chart-honest.md': 3_596,
@@ -128,10 +128,10 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/references/encoding.md': 13_077, // + the six data lines and the one form table over nine relationships, in place of five choosers (reach-guidance); + small marks (Issue 3614)
   'agent/skills/basalt-design/references/forms.md': 11_000, // + the field binding and createAppForm (Issue 3745)
   'agent/skills/basalt-design/references/motion.md': 5_834,
-  'agent/skills/basalt-design/references/phone.md': 2_934,
+  'agent/skills/basalt-design/references/phone.md': 3_438, // + the phone row name (Issue 4297)
   'agent/skills/basalt-design/references/state.md': 2_856, // + the decision list of the four homes and the synced status, sign-out and migrate lines (Issue 3489)
   'agent/skills/basalt-design/references/states.md': 5_145, // + the forced empty of an object result (Issue 4057)
-  'agent/skills/basalt-design/references/table.md': 19_008, // + the cell seam on the ladder (reach-guidance); + small marks (Issue 3614); + tree, grouped table or rail (Issue 3826); + columns that follow a control (Issue 4057)
+  'agent/skills/basalt-design/references/table.md': 19_164, // + the cell seam on the ladder (reach-guidance); + small marks (Issue 3614); + tree, grouped table or rail (Issue 3826); + columns that follow a control (Issue 4057); + the phone row name (Issue 4297)
   'agent/skills/basalt-design/references/gaps.md': 7_524, // the known gaps and their fallbacks (reach-guidance); + the head popover and tile counts (Issue 4030)
   'agent/skills/basalt-design/references/ladder.md': 7_394, // the ladder, each step with its guard (reach-guidance)
 }

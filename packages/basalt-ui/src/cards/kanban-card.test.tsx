@@ -73,6 +73,18 @@ describe('KanbanCard anatomy', () => {
     expect(container.querySelector('[data-card-id="c1"]')).not.toBeNull()
   })
 
+  test('a long title keeps one line and its full name is the accessible name', () => {
+    const title = 'A very long issue title that would wrap onto a second line on a phone card'
+    const { container } = draw({ ...movable(0), title, href: 'https://example.com/issues/c1' })
+    const name = container.querySelector<HTMLElement>('[data-slot="kanban-title"]')!
+    expect(name.className).toContain('truncate')
+    expect(name.className).not.toContain('line-clamp')
+    expect(name.textContent).toBe(title)
+    expect(container.querySelector('[data-slot="kanban-target"]')?.getAttribute('aria-label')).toBe(
+      title,
+    )
+  })
+
   test('two tab stops: the link and the menu', () => {
     const { container } = draw({ ...movable(1), href: 'https://example.com/issues/c1', age: '2 h' })
     const stops = container.querySelectorAll('a[href], button')
