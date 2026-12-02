@@ -10,7 +10,7 @@
 | Pages | plain Playwright against the built app     | geometry, contrast, focus, overflow, the shell frame | `quality` (needs the `@axe-core/playwright` peer), `expectShellInvariants` |
 
 - Parts lane setup: a preload named in `bunfig.toml` (`[test] preload`) that registers the DOM (`GlobalRegistrator.register()` from `@happy-dom/global-registrator` for happy-dom), then calls `installDomShims()`, before any test imports a component.
-- Pages lane setup: `vite build`, `vite preview` as Playwright's `webServer`, and one spec over your route list: [quality](node_modules/basalt-ui/docs/quality.md) per route and scheme, [expectShellInvariants](node_modules/basalt-ui/docs/expect-shell-invariants.md) once per rail state.
+- Pages lane setup: `init --profile app` seeds it and prints the install line. It is `vite build`, `vite preview` as Playwright's `webServer`, and one spec over your route list: [quality](node_modules/basalt-ui/docs/quality.md) per route and scheme, [expectShellInvariants](node_modules/basalt-ui/docs/expect-shell-invariants.md) once per rail state.
 
 ## Setup
 
