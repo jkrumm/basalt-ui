@@ -71,7 +71,7 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 - The `basalt/*` lint rules report off-system code as it is written. A waiver needs a reason.
 - Each export has a doc file under `node_modules/basalt-ui/docs/` that says when to use it and when not.
 
-### Experimental, may change in a 3.x minor
+### May change in a 3.x minor
 
 - `basalt-ui/ai`: the message parts and blocks follow the model APIs they wrap.
 - The format `eject` writes.
