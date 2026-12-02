@@ -9,7 +9,7 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 - Pick the shape first: one PR on a branch for a small app, a sibling app next to the old one for a large app. If a coding agent does the move, the shipped `basalt-app` skill is its procedure for either shape.
 - Run `basalt-ui init --profile <profile>` in the 2.x app: it retires the files 2.x placed that nobody edited and writes the 3.x manifest, and `doctor` names each step left.
 - Run `basalt-ui migrate --from <your version> --profile <profile>` for your worklist; add `--check` to make it a gate that exits 1 while a removed import or a legacy key is left.
-- Every renamed or removed name has a row in [MIGRATING.md](MIGRATING.md), with a before and after where the change is more than a rename.
+- Every renamed or removed name has a row in [MIGRATING.md](../MIGRATING.md), with a before and after where the change is more than a rename.
 - `<ChartCard state={{ pending: true }} />` becomes `<ChartCard phase="loading" />`, and `state={chartStateOf(query, 'No data')}` becomes `phase={query} empty={{ cause: 'No data' }}`.
 - `<Select data={OPTIONS} onChange={setV} />` becomes `<Select aria-label="Range" options={OPTIONS} onValueChange={setV} />`; `SegmentedControl` becomes `Segmented` with the same two renames.
 - `<Stack gap="md">` becomes `<div className="flex flex-col gap-4">`: Mantine's layout parts and style props turn into Tailwind classes.
@@ -110,4 +110,4 @@ Nothing upgrades by itself. 2.x stays on npm as published, receives no further r
 - Which directory each agent reads the rules, skills and hook from. The names stay; the directories follow each agent's own docs.
 - How parts look: color, spacing, density and motion. Pin a visual baseline if that matters to you.
 
-Beyond that list, a later 3.x release can still rename or remove something. It then ships with a migration row in [MIGRATING.md](MIGRATING.md) and `basalt-ui migrate --from <version>` lists it; no further major is planned.
+Beyond that list, a later 3.x release can still rename or remove something. It then ships with a migration row in [MIGRATING.md](../MIGRATING.md) and `basalt-ui migrate --from <version>` lists it; no further major is planned.
