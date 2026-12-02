@@ -86,6 +86,14 @@ export function measureAnchor(root: Element): Reading {
   // A chart's own drawing: the engine's chart and a spark's plot. Its text (ticks, labels: the micro scale) is no rung of
   // the component's type ladder, and a spark's marks (HTML bars, dots) are no nested surface.
   const CHART = '[data-basalt-chart], [data-slot="spark-plot"]'
+  const unseen = (el: Element): boolean => {
+    for (let at = el.parentElement; at !== null && at !== root; at = at.parentElement) {
+      const box = at.getBoundingClientRect()
+      if ((box.width <= 1 || box.height <= 1) && getComputedStyle(at).overflow !== 'visible')
+        return true
+    }
+    return false
+  }
   const insideChart = (el: Element, chartSelector = CHART): boolean => {
     const chart = el.closest(chartSelector)
     return chart !== null && chart !== root && root.contains(chart)
@@ -176,7 +184,8 @@ export function measureAnchor(root: Element): Reading {
     ) {
       painted.push([r.top, r.bottom])
     }
-    const clipped = r.width <= 1 || r.height <= 1
+    // Text no one sees: a 1 px box, or one inside a 1 px clip (`sr-only`: a chart's or a rail's screen-reader table).
+    const clipped = r.width <= 1 || r.height <= 1 || unseen(el)
     if (el.matches(control) && s.display !== 'inline' && !clipped && !el.closest('label')) {
       // WCAG 2.5.8: a control is at least 24 px each way. Its target is its box unioned with the invisible `::after`
       // overlay the parts draw to reach the floor (checkbox, radio, switch, stepper), centred on the box and so

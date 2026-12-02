@@ -203,7 +203,11 @@ async function load(page: PwPage, url: string, settle = 0): Promise<void> {
   if (settle > 0) await sleep(settle)
 }
 
-/** Runs in the page, on a page with no anchor: tags each card and table over 120×60 px `auto-NN`, else `main`, `section`, `header`, `form`. */
+/**
+ * Runs in the page, on a page with no anchor: tags each card and table over 120×60 px `auto-NN`, else each
+ * `section`, `header` and `form`, and `main` only when none of those is there: `main` stretches to the
+ * viewport, so on a short page it would score the space under the content as a void the page shot already shows.
+ */
 export function tagAutoAnchors(): void {
   const tag = (selector: string): number => {
     let tagged = 0
@@ -215,7 +219,7 @@ export function tagAutoAnchors(): void {
     })
     return tagged
   }
-  if (tag('[data-slot="card"], table') === 0) tag('main, section, header, form')
+  if (tag('[data-slot="card"], table') === 0 && tag('section, header, form') === 0) tag('main')
 }
 
 /**
