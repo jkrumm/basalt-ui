@@ -22,6 +22,7 @@ import { FrameHeadBand, ICON_TILE } from '../core/frame-head'
 import { PhaseBoundary } from '../core/phase-boundary'
 import { useRetryOwner } from '../core/retry-owner'
 import type { Box, BoxSlot } from '../core/ports'
+import { ErrorDot } from '../common/error-dot'
 
 /**
  * The `Card` cva table: the ringed card surface. `flush` drops the padding so a band sits on the
@@ -199,11 +200,7 @@ function ErrorArm({
         title={arms === 'line' ? detail : undefined}
       >
         <span className="inline-flex max-w-full items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            data-slot="error-dot"
-            className="size-1.5 shrink-0 rounded-full bg-bad"
-          />
+          <ErrorDot />
           <span className={cn(arms === 'line' && 'truncate')}>
             {arms === 'line' && !raw && detail?.trim() ? detail : text}
           </span>

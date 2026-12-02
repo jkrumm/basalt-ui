@@ -28,6 +28,7 @@ import {
   StatGroupContext,
   warnOnce,
 } from './stat-group-shared'
+import { ErrorDot } from '../common/error-dot'
 
 /**
  * The contract's `StatCellProps`. `rows` is a readonly array, so a list the page maps from data
@@ -529,11 +530,7 @@ export function ErrorLine({
         title={kind === undefined && message?.trim() ? message : undefined}
       >
         <span className="inline-flex max-w-full items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            data-slot="error-dot"
-            className="size-1.5 shrink-0 rounded-full bg-bad"
-          />
+          <ErrorDot />
           <span className={cn(compact && 'truncate')}>{text}</span>
         </span>
       </p>
