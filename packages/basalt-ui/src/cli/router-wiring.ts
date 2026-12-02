@@ -222,6 +222,19 @@ export const ROUTER_SEED_TEMPLATES = {
   appIndex: '_app-index.tpl',
 } as const satisfies Record<keyof typeof ROUTER_SEED_DESTS, string>
 
+/**
+ * The seeds whose words are literals, with the template that takes them from the catalogue instead
+ * (`init --locales` with two or more languages): the others hold no visible word.
+ */
+export const LOCALE_SEED_TEMPLATES = {
+  nav: 'nav.i18n.tpl',
+  main: 'main.i18n.tpl',
+  appError: '_app-error.i18n.tpl',
+  appMissing: '_app-missing.i18n.tpl',
+  appPending: '_app-pending.i18n.tpl',
+  appIndex: '_app-index.i18n.tpl',
+} as const satisfies Partial<Record<keyof typeof ROUTER_SEED_DESTS, string>>
+
 /** A router seed's dest, relative to the install root: under the app dir when it is not the root. */
 export function routerSeedDest(appRel: string, seed: keyof typeof ROUTER_SEED_DESTS): string {
   return appRel === '' ? ROUTER_SEED_DESTS[seed] : `${appRel}/${ROUTER_SEED_DESTS[seed]}`

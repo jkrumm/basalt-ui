@@ -71,6 +71,26 @@ describe('pre-edit denies what doctor rejects', () => {
     expect(denied.err).toContain('*.gen.*')
   })
 
+  it('allows ignorePatterns over the .js lingui compile writes beside a .po, and edits that file', () => {
+    const project = app({
+      'src/locales/en.po': 'msgid ""\nmsgstr ""\n',
+      'src/locales/en.js': '/* eslint-disable */\nexport const messages = {}\n',
+      'src/locales/helper.js': 'export {}\n',
+      '.oxlintrc.json': '{}',
+    })
+    expect(
+      preEdit(project, '.oxlintrc.json', '{ "ignorePatterns": ["src/locales/en.js"] }').code,
+    ).toBe(0)
+    expect(
+      preEdit(project, '.oxlintrc.json', '{ "ignorePatterns": ["src/locales/*.js"] }').err,
+    ).toContain('src/locales/helper.js')
+    const ignored = app({
+      'src/locales/en.po': 'msgid ""\nmsgstr ""\n',
+      '.oxlintrc.json': '{ "ignorePatterns": ["src/locales/*.js"] }',
+    })
+    expect(preEdit(ignored, 'src/locales/en.js', '/* eslint-disable */\nexport {}\n').code).toBe(0)
+  })
+
   it('denies a hand edit of budget.json naming the raise route, and the rest of .basalt naming its writers', () => {
     const project = app({ '.basalt/budget.json': '{ "waivers": 0 }\n' })
     const budget = preEdit(project, '.basalt/budget.json', '{ "waivers": 3 }\n')

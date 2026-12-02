@@ -39,6 +39,13 @@ import {
   SITE_LAYOUT_TEMPLATE,
 } from './site'
 import { isStock, normalise } from './stock'
+import {
+  COMPILED_GLOB,
+  LOCALE_DEV,
+  LOCALE_GATE,
+  LOCALE_RUNTIME,
+  translatedInstall,
+} from './locales'
 
 export type Runner = (argv: string[], dir: string) => boolean
 
@@ -72,11 +79,23 @@ export type Ctx = {
   todo: string[]
   /** Set by `placeRouterSeeds`: the app is file-routed, so the Vite config gets the router plugin. */
   routerPlugin?: boolean
+  /** Set by `placeRouterSeeds`: the catalogue wiring (`./locales`) was placed, so the Vite config, the gate and the ignores follow it. */
+  localeScaffold?: boolean
 }
 
 export const say = (line: string): void => console.log(line)
 
 const readText = (root: string, rel: string): string | null => readIfExists(resolve(root, rel))
+
+/** An `app` that ships more than one language: this run's `--locales`, else the manifest's. */
+export function translatedApp(ctx: Ctx): boolean {
+  if (ctx.args.profile !== 'app') return false
+  const read = readManifest(ctx.root)
+  return translatedInstall(
+    ctx.args.locales,
+    read === null || 'error' in read ? null : read.manifest,
+  )
+}
 
 export function writeText(root: string, rel: string, content: string): boolean {
   const abs = resolve(root, rel)
@@ -261,7 +280,12 @@ export type PeerPlan = {
  * or a range), else its dev pin. `oxfmt` joins only when it is the repo's formatter (`init` writes
  * `.oxfmtrc.json` for it).
  */
-export function peerPlan(pkgRoot: string, profile: Profile, oxfmt: boolean): PeerPlan {
+export function peerPlan(
+  pkgRoot: string,
+  profile: Profile,
+  oxfmt: boolean,
+  translated = false,
+): PeerPlan {
   const own = readPackage(pkgRoot)
   const ranges: Record<string, string> = {}
   const spec = (name: string, presetPin?: string): string => {
@@ -289,9 +313,14 @@ export function peerPlan(pkgRoot: string, profile: Profile, oxfmt: boolean): Pee
   if (profile === 'app') dev['typescript'] = scaffoldTypescript(own)
   const scaffold = SCAFFOLD_DEPS[profile] ?? {}
   Object.assign(ranges, scaffold)
+  if (translated) {
+    Object.assign(dev, LOCALE_DEV)
+    Object.assign(ranges, LOCALE_DEV, LOCALE_RUNTIME)
+  }
   const runtime = {
     ...Object.fromEntries(RUNTIME_PEERS[profile].map((n) => [n, spec(n)])),
     ...scaffold,
+    ...(translated ? LOCALE_RUNTIME : {}),
   }
   return { runtime, dev, ranges }
 }
@@ -301,7 +330,8 @@ export const installCommand = (root: string, specs: string[], dev = true): strin
   addCommand(root, specs, dev)
 
 export function installPeers(ctx: Ctx): void {
-  const plan = peerPlan(ctx.pkgRoot, ctx.args.profile, !formatsWithPrettier(ctx.root))
+  const translated = translatedApp(ctx)
+  const plan = peerPlan(ctx.pkgRoot, ctx.args.profile, !formatsWithPrettier(ctx.root), translated)
   const own = readPackage(ctx.root)
   const base = isSiblingApp(ctx.root) ? findRepoRoot(ctx.root) : ctx.root
   // A sibling install adds at the repo root, so a TypeScript declared there is the app's too.
@@ -318,7 +348,14 @@ export function installPeers(ctx: Ctx): void {
   const met = (name: string, spec: string): boolean => {
     const declared = have[name]
     if (declared === undefined) return false
-    if (name === 'typescript' || name in (SCAFFOLD_DEPS[ctx.args.profile] ?? {})) return true
+    // The catalogue packages are the app's own once declared, like the scaffold's: a newer one is kept.
+    if (
+      name === 'typescript' ||
+      name in (SCAFFOLD_DEPS[ctx.args.profile] ?? {}) ||
+      (translated && (name in LOCALE_RUNTIME || name in LOCALE_DEV))
+    ) {
+      return true
+    }
     const version = /^[~^]?(\d+\.\d+\.\d+)$/.exec(declared)?.[1]
     if (version === undefined) return !/^\d+\.\d+\.\d+$/.test(spec)
     return satisfiesRange(version, plan.ranges[name] ?? spec)
@@ -427,9 +464,17 @@ const formatterIgnore = (root: string): readonly string[] => {
  * The router plugin's generated tree under each declared root of an `app`: TanStack writes it with
  * a file-level `/* eslint-disable *\/` and asks to have it excluded from the linter and formatter.
  */
-export function generatedTreeIgnores(args: Pick<Args, 'profile' | 'roots'>): string[] {
+export function generatedTreeIgnores(
+  args: Pick<Args, 'profile' | 'roots'>,
+  translated = false,
+): string[] {
   if (args.profile !== 'app') return []
-  return args.roots.map((root) => `${root === '.' ? 'src' : root}/routeTree.gen.ts`)
+  const dirs = args.roots.map((root) => (root === '.' ? 'src' : root))
+  // `lingui compile` writes a `.js` beside each `.po`: generated like the tree, so it is named here once.
+  return [
+    ...dirs.map((dir) => `${dir}/routeTree.gen.ts`),
+    ...(translated ? dirs.map((dir) => `${dir}/${COMPILED_GLOB}`) : []),
+  ]
 }
 
 /** A sibling app's new `.oxfmtrc.json` copies the repo root's settings: oxfmt reads the nearest file. */
@@ -441,7 +486,10 @@ function rootFormatterSettings(ctx: Ctx): Record<string, unknown> | null {
 }
 
 function ignoreFile(ctx: Ctx): void {
-  const ignored = [...formatterIgnore(ctx.root), ...generatedTreeIgnores(ctx.args)]
+  const ignored = [
+    ...formatterIgnore(ctx.root),
+    ...generatedTreeIgnores(ctx.args, translatedApp(ctx)),
+  ]
   const missing = (text: string): string[] =>
     ignored.filter((p) => !text.split('\n').some((line) => line.trim() === p))
   const prettier = readText(ctx.root, '.prettierignore')
@@ -495,7 +543,7 @@ function oxlintExtends(ctx: Ctx): void {
   const line = `./${OXLINT_PRESET_FILE}`
   const text = readText(ctx.root, '.oxlintrc.json')
   if (text === null) {
-    const ignorePatterns = generatedTreeIgnores(ctx.args)
+    const ignorePatterns = generatedTreeIgnores(ctx.args, translatedApp(ctx))
     const fresh = { extends: [line], ...(ignorePatterns.length > 0 ? { ignorePatterns } : {}) }
     writeText(ctx.root, '.oxlintrc.json', `${JSON.stringify(fresh, null, 2)}\n`)
     return say('wrote .oxlintrc.json (extends the basalt preset)')
@@ -514,7 +562,9 @@ function oxlintExtends(ctx: Ctx): void {
   const listed = Array.isArray(config?.['ignorePatterns'])
     ? (config['ignorePatterns'] as string[])
     : []
-  const trees = generatedTreeIgnores(ctx.args).filter((p) => !listed.includes(p))
+  const trees = generatedTreeIgnores(ctx.args, translatedApp(ctx)).filter(
+    (p) => !listed.includes(p),
+  )
   if (hasExtends && !stock && trees.length === 0) return
   if (!strict) {
     if (!hasExtends) ctx.todo.push(`add "${line}" to "extends" in .oxlintrc.json`)
@@ -618,7 +668,13 @@ export function wireCheckScript(ctx: Ctx): void {
       | null
     return text === null || pkg === null ? [] : [{ rel, text, pkg }]
   })
-  if (packages.some(({ pkg }) => pkg.scripts?.['check'] !== undefined)) return
+  const own = packages.find(({ pkg }) => pkg.scripts?.['check'] !== undefined)
+  if (own !== undefined) {
+    if (ctx.localeScaffold === true && !String(own.pkg.scripts?.['check']).includes(LOCALE_GATE)) {
+      ctx.todo.push(`start the check script with \`${LOCALE_GATE}\` (doctor check 14 reads it)`)
+    }
+    return
+  }
   const has = (name: string) => packages.find(({ pkg }) => pkg.scripts?.[name] !== undefined)
   const target = has('build') ?? has('lint') ?? packages[0]
   if (target === undefined) return
@@ -629,7 +685,8 @@ export function wireCheckScript(ctx: Ctx): void {
   const run = `${packageManager(ctx.root)} run`
   const lint = pkg.scripts?.['lint'] === undefined ? 'basalt-ui lint' : `${run} lint`
   const build = pkg.scripts?.['build'] === undefined ? [] : [`${run} build`]
-  const scripts = { ...pkg.scripts, check: [lint, ...build].join(' && ') }
+  const gate = ctx.localeScaffold === true ? [LOCALE_GATE] : []
+  const scripts = { ...pkg.scripts, check: [...gate, lint, ...build].join(' && ') }
   const indent = /^(\s+)"/m.exec(text)?.[1] ?? '  '
   writeText(ctx.root, rel, `${JSON.stringify({ ...pkg, scripts }, null, indent)}\n`)
   say(`${rel}: the check script is the app's gate (\`${scripts.check}\`)`)
@@ -709,21 +766,31 @@ function appDirs(ctx: Ctx): string[] {
 }
 
 const TAILWIND_IMPORT = "import tailwindcss from '@tailwindcss/vite'"
+const LINGUI_IMPORT = "import { lingui } from '@lingui/vite-plugin'"
+/** Compiles the message macros and loads the `.po` catalogues (`lingui.config.ts`); before `react()`. */
+const LINGUI_PLUGIN = 'lingui({ macroTransform: true })'
 
 /**
  * The Vite config `init` writes: the plugins in the order `docs/vite.md` gives, the router plugin
  * (or `tanstackStart()`) first because it must see the routes before the React transform does.
  * Its imports sit in module-name order, as a formatter leaves them.
  */
-function renderViteConfig(first: FirstPlugin | null): string {
+function renderViteConfig(first: FirstPlugin | null, translated = false): string {
   const imports = [
+    ...(translated ? [LINGUI_IMPORT] : []),
     TAILWIND_IMPORT,
     ...(first === null ? [] : [first.import]),
     "import react from '@vitejs/plugin-react'",
     BASALT_IMPORT,
     "import { defineConfig } from 'vite'",
   ]
-  const plugins = [...(first === null ? [] : [first.call]), 'react()', 'tailwindcss()', 'basalt()']
+  const plugins = [
+    ...(first === null ? [] : [first.call]),
+    ...(translated ? [LINGUI_PLUGIN] : []),
+    'react()',
+    'tailwindcss()',
+    'basalt()',
+  ]
   return `${imports.join('\n')}
 
 // https://vite.dev/config/
@@ -735,8 +802,12 @@ export default defineConfig({
 
 /** True when `text` is, but for blanks, a config `renderViteConfig` writes in any of its variants. */
 const isRenderedVite = (text: string): boolean =>
-  [null, ROUTER_FIRST, START_FIRST].some(
-    (first) => normalise(renderViteConfig(first), 'vite.config') === normalise(text, 'vite.config'),
+  [null, ROUTER_FIRST, START_FIRST].some((first) =>
+    [false, true].some(
+      (translated) =>
+        normalise(renderViteConfig(first, translated), 'vite.config') ===
+        normalise(text, 'vite.config'),
+    ),
   )
 
 /**
@@ -872,10 +943,16 @@ export function wireApp(ctx: Ctx): void {
     .flatMap((d) => VITE_CONFIGS.map((f) => join(d, f)))
     .find((f) => existsSync(resolve(ctx.root, f)))
   if (vite !== undefined) {
-    ignoreGenerated(ctx, dirname(vite))
+    ignoreGenerated(ctx, dirname(vite), [
+      SOURCES_PATH,
+      SHOTS_IGNORE,
+      LAST_SHOT,
+      ...(translatedApp(ctx) ? [`src/${COMPILED_GLOB}`] : []),
+    ])
     const text = readText(ctx.root, vite) ?? ''
     if (isStock('vite.config', text) || isRenderedVite(text)) {
-      if (writeText(ctx.root, vite, renderViteConfig(first))) say(`${vite}: added the Vite plugins`)
+      if (writeText(ctx.root, vite, renderViteConfig(first, ctx.localeScaffold === true)))
+        say(`${vite}: added the Vite plugins`)
     } else {
       say(`kept ${vite}: not the stock create-vite config; doctor names the plugins it needs`)
     }

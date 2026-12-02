@@ -12,6 +12,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { readBasaltConfig, resolveAppDir } from '../index'
 import {
   CODE_ROUTED_NOTE,
+  LOCALE_SEED_TEMPLATES,
   ROUTER_SEED_TEMPLATES,
   routerSeedDest,
   routerSeedSkip,
@@ -24,8 +25,10 @@ import type { RouterSeedSkip } from '../router-wiring'
 import { routePatterns } from '../route-tree'
 import { hasDependency, readIfExists } from '../source-text'
 import type { Ctx } from './steps'
-import { appName, CSS_ENTRIES, say, writeText } from './steps'
+import { appName, CSS_ENTRIES, say, translatedApp, writeText } from './steps'
 import { isStock } from './stock'
+import { localeVars, readSeedMessages, renderCatalogue, untranslated } from './locales'
+import { readManifest, writeManifest } from '../manifest'
 
 /**
  * After the stock entry is replaced, `App.tsx` and `App.css` are imported by nothing. Each one that
@@ -62,12 +65,22 @@ const SKIP_NOTES: Record<NonNullable<RouterSeedSkip>, string> = {
 }
 
 /** The seeds to write: [id, dest, template]. A Start host swaps the root route and adds `router.tsx`; it has no `main`. */
-export function seedPlan(appRel: string, start: boolean): [string, string, string][] {
+export function seedPlan(
+  appRel: string,
+  start: boolean,
+  translated = false,
+): [string, string, string][] {
   const seeds = Object.entries(ROUTER_SEED_TEMPLATES).flatMap(
     ([seed, tpl]): [string, string, string][] => {
       const id = seed as keyof typeof ROUTER_SEED_TEMPLATES
       if (start && id === 'main') return []
-      const template = start && id === 'root' ? START_SEED_TEMPLATES.root : tpl
+      const words = !start && translated && id in LOCALE_SEED_TEMPLATES
+      const template =
+        start && id === 'root'
+          ? START_SEED_TEMPLATES.root
+          : words
+            ? LOCALE_SEED_TEMPLATES[id as keyof typeof LOCALE_SEED_TEMPLATES]
+            : tpl
       return [[seed, routerSeedDest(appRel, id), template]]
     },
   )
@@ -128,6 +141,57 @@ function startTodos(ctx: Ctx, app: { dir: string; rel: string }): void {
   ctx.todo.push('run `vite build` once to write src/routeTree.gen.ts, the first route tree')
 }
 
+/** The catalogue wiring besides the seeds: [dest under the app dir, template]; each is written once and is the app's from then on. */
+const LOCALE_FILES = [
+  ['lingui.config.ts', 'lingui.config.ts.tpl'],
+  ['src/po.d.ts', 'po.d.ts.tpl'],
+  ['src/lib/i18n.ts', 'i18n.ts.tpl'],
+  ['src/lib/localized-provider.tsx', 'localized-provider.tsx.tpl'],
+] as const
+
+const LOCALE_NOTE =
+  'wire the message catalogue by hand: docs/recipes/localise-app.md (basalt-ui docs localise-app) is the setup guide'
+
+/**
+ * The catalogue a bilingual scaffold reads its words from (`./locales`): the config, the `.po`
+ * module declaration, the language and provider modules and one catalogue per language, each written
+ * once. A nested app records its catalogue path in the manifest, as doctor reads it from there.
+ */
+function placeLocaleScaffold(ctx: Ctx, app: { rel: string }): void {
+  const read = readManifest(ctx.root)
+  const manifest = read === null || 'error' in read ? null : read.manifest
+  const locales = ctx.args.locales ?? manifest?.locales ?? []
+  const vars = localeVars(locales)
+  const messages = readSeedMessages(ctx.pkgRoot)
+  const at = (path: string): string => (app.rel === '' ? path : `${app.rel}/${path}`)
+  for (const [dest, tpl] of LOCALE_FILES) {
+    const template = readIfExists(resolve(ctx.pkgRoot, 'agent/templates', tpl))
+    if (template === null) {
+      ctx.problems.push(`${ctx.pkgRoot} ships no ${tpl}`)
+      continue
+    }
+    const text = template.replace(/\{\{(\w+)\}\}/g, (all, key: string) => vars[key] ?? all)
+    if (readIfExists(resolve(ctx.root, at(dest))) !== null) say(`kept ${at(dest)}: it exists`)
+    else if (writeText(ctx.root, at(dest), text)) say(`wrote ${at(dest)}`)
+  }
+  for (const locale of locales) {
+    const dest = at(`src/locales/${locale}.po`)
+    if (readIfExists(resolve(ctx.root, dest)) !== null) continue
+    writeText(ctx.root, dest, renderCatalogue(locale, locales[0] ?? 'en', messages))
+    say(`wrote ${dest}`)
+  }
+  if (manifest !== null && app.rel !== '' && manifest.catalogs === undefined) {
+    writeManifest(ctx.root, { ...manifest, catalogs: [at('src/locales/{locale}.po')] })
+  }
+  const missing = untranslated(locales)
+  if (missing.length > 0) {
+    ctx.todo.push(
+      `translate the seeds' messages in ${missing.map((l) => at(`src/locales/${l}.po`)).join(', ')}: the package ships no words for ${missing.length > 1 ? 'them' : 'it'}, and \`lingui compile --strict\` refuses an empty one`,
+    )
+  }
+  ctx.localeScaffold = true
+}
+
 /**
  * Writes the router seeds of an `app` install and records on `ctx.routerPlugin` whether the app is
  * file-routed (the Vite plugin step reads it). Runs before the Vite config step: that step writes
@@ -148,10 +212,15 @@ export function placeRouterSeeds(ctx: Ctx): void {
   // A Start host registers `tanstackStart()`, which owns the route tree: never `tanstackRouter()`.
   ctx.routerPlugin = !start && (skip === null || skip === 'shell-less')
   if (start) startTodos(ctx, app)
-  if (skip !== null) return say(`skipped the router seeds: ${SKIP_NOTES[skip]}`)
+  const translated = translatedApp(ctx)
+  if (skip !== null || (translated && start)) {
+    if (translated) ctx.todo.push(LOCALE_NOTE)
+    if (skip !== null) return say(`skipped the router seeds: ${SKIP_NOTES[skip]}`)
+  }
+  if (translated && !start) placeLocaleScaffold(ctx, app)
 
   const name = appName(ctx.root).replace(/[\\']/g, '\\$&')
-  const plan = seedPlan(app.rel, start)
+  const plan = seedPlan(app.rel, start, translated)
   const rootTpl = plan.find(([seed]) => seed === 'root')?.[2]
   const rootSeed = rootTpl && readIfExists(resolve(ctx.pkgRoot, 'agent/templates', rootTpl))
   const layout = layoutSkip(

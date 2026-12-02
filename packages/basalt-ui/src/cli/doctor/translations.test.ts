@@ -4,7 +4,13 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { buildContext, runChecks } from './index'
-import { compilesStrictly, providerTags, readJsonCatalog, readPo } from './translations'
+import {
+  compilesStrictly,
+  extractsBeforeCompile,
+  providerTags,
+  readJsonCatalog,
+  readPo,
+} from './translations'
 
 const PO = (entries: Record<string, string>): string =>
   [
@@ -30,7 +36,10 @@ function app(files: Record<string, string | null> = {}, manifest: object = {}): 
       ...manifest,
     }),
     'package.json': JSON.stringify({
-      scripts: { check: 'bun run i18n && tsc', i18n: 'lingui compile --strict' },
+      scripts: {
+        check: 'bun run i18n && tsc',
+        i18n: 'lingui extract --clean && lingui compile --strict',
+      },
     }),
     'src/main.tsx': 'export const A = () => <BasaltProvider locale={i18n.locale} theme={t} />\n',
     'src/locales/en.po': PO({ Revenue: 'Revenue', Runs: 'Runs' }),
@@ -110,7 +119,8 @@ describe('doctor check 14, translations', () => {
     const result = await check(
       app({
         'package.json': '{"basalt":{"app":"apps/web"}}',
-        'apps/web/package.json': '{"scripts":{"check":"lingui compile --strict && tsc"}}',
+        'apps/web/package.json':
+          '{"scripts":{"check":"lingui extract && lingui compile --strict && tsc"}}',
       }),
     )
     expect(result?.status).toBe('pass')
@@ -119,6 +129,26 @@ describe('doctor check 14, translations', () => {
   test('fails without a strict compile in check', async () => {
     const result = await check(app({ 'package.json': '{"scripts":{"check":"tsc"}}' }))
     expect(result?.detail).toContain('no strict catalogue compile')
+  })
+
+  test('fails a gate that compiles strictly without extracting first, so an unextracted message passes', async () => {
+    const result = await check(
+      app({
+        'package.json': JSON.stringify({
+          scripts: { check: 'lingui compile --strict && tsc' },
+        }),
+      }),
+    )
+    expect(result?.status).toBe('fail')
+    expect(result?.detail).toContain('no `lingui extract` before the strict compile')
+    const after = await check(
+      app({
+        'package.json': JSON.stringify({
+          scripts: { check: 'lingui compile --strict && lingui extract' },
+        }),
+      }),
+    )
+    expect(after?.detail).toContain('no `lingui extract` before the strict compile')
   })
 
   test.each([
@@ -153,6 +183,25 @@ describe('the readers', () => {
     expect(compilesStrictly({ check: 'bun run check', i18n: 'lingui compile --strict' })).toBe(
       false,
     )
+  })
+
+  test('extractsBeforeCompile reads the extract in order, through the scripts check runs', () => {
+    expect(
+      extractsBeforeCompile({
+        check: 'bun run i18n && tsc',
+        i18n: 'lingui extract --clean && lingui compile --strict',
+      }),
+    ).toBe(true)
+    expect(extractsBeforeCompile({ check: 'lingui compile --strict' })).toBe(false)
+    expect(extractsBeforeCompile({ check: 'lingui compile --strict && lingui extract' })).toBe(
+      false,
+    )
+    expect(
+      extractsBeforeCompile({
+        check: 'bun run check',
+        i18n: 'lingui extract && lingui compile --strict',
+      }),
+    ).toBe(false)
   })
 
   test('providerTags reads a tag past a > inside braces and skips comments', () => {

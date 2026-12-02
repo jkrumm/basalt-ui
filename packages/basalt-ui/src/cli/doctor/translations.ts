@@ -4,8 +4,9 @@
  *
  * - every language has each catalogue the others have, and no message in it is absent or empty
  *   (`.po` and flat or Lingui-minimal `.json`; the paths are the manifest's `catalogs`);
- * - the app's `check` script reaches the catalogue tool's strict compile (`lingui compile --strict`),
- *   which fails the gate on a missing message before `doctor` runs;
+ * - the app's `check` script runs the catalogue tool's extract and then its strict compile
+ *   (`lingui extract --clean && lingui compile --strict`): the extract puts a new or changed message
+ *   into every catalogue empty, and the compile fails the gate on it before `doctor` runs;
  * - every `BasaltProvider` is given a `locale` that is an expression, never a literal or only a
  *   spread: the app's one source of the active language is what the formatters follow.
  */
@@ -208,6 +209,29 @@ export function compilesStrictly(scripts: Readonly<Record<string, unknown>>): bo
   return reaches('check')
 }
 
+/** The text `name` runs, each call to a script of the same package replaced by that script's text, in order. */
+function expanded(
+  scripts: Readonly<Record<string, unknown>>,
+  name: string,
+  seen: ReadonlySet<string> = new Set(),
+): string {
+  const command = scripts[name]
+  if (typeof command !== 'string' || seen.has(name)) return ''
+  const visited = new Set(seen).add(name)
+  return command.replace(SCRIPT_CALL, (call, called: string) =>
+    typeof scripts[called] === 'string' ? expanded(scripts, called, visited) : call,
+  )
+}
+
+const EXTRACT = /\blingui\s+extract\b/
+
+/** Whether `check` extracts the messages before it compiles them strictly, so a message nobody extracted cannot pass. */
+export function extractsBeforeCompile(scripts: Readonly<Record<string, unknown>>): boolean {
+  const text = expanded(scripts, 'check')
+  const compile = STRICT_COMPILE.exec(text)
+  return compile !== null && EXTRACT.test(text.slice(0, compile.index))
+}
+
 /** The attribute text of every `<BasaltProvider …>` in `source`, comments dropped. */
 export function providerTags(source: string): string[] {
   const { code } = tokenize(source)
@@ -252,6 +276,19 @@ function providerFindings(ctx: Ctx, manifest: Manifest): string[] {
     )
 }
 
+function gateFindings(gates: readonly Readonly<Record<string, unknown>>[]): string[] {
+  if (!gates.some(compilesStrictly)) {
+    return [
+      `package.json: the check script runs no strict catalogue compile (lingui compile --strict) ${STEP}`,
+    ]
+  }
+  return gates.some(extractsBeforeCompile)
+    ? []
+    : [
+        `package.json: the check script runs no \`lingui extract\` before the strict compile, so a message nobody extracted passes (lingui extract --clean && lingui compile --strict) ${STEP}`,
+      ]
+}
+
 export const translationChecks: Check[] = [
   {
     id: 14,
@@ -264,11 +301,7 @@ export const translationChecks: Check[] = [
       }
       const findings = [
         ...catalogFindings(ctx, manifest.catalogs ?? DEFAULT_CATALOGS, locales),
-        ...(gateScripts(ctx).some(compilesStrictly)
-          ? []
-          : [
-              `package.json: the check script runs no strict catalogue compile (lingui compile --strict) ${STEP}`,
-            ]),
+        ...gateFindings(gateScripts(ctx)),
         ...providerFindings(ctx, manifest),
       ]
       return verdictOf(findings, `${locales.join(', ')}: every catalogue complete and wired`)

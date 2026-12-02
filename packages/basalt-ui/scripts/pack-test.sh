@@ -66,6 +66,9 @@ for f in \
   agent/templates/site-layout.astro.tpl agent/templates/main.tpl \
   agent/templates/_app.tpl agent/templates/_app-error.tpl agent/templates/_app-missing.tpl \
   agent/templates/_app-pending.tpl agent/templates/_app-index.tpl agent/templates/__root.start.tpl agent/templates/router.start.tpl \
+  agent/templates/main.i18n.tpl agent/templates/nav.i18n.tpl agent/templates/_app-error.i18n.tpl \
+  agent/templates/_app-missing.i18n.tpl agent/templates/_app-pending.i18n.tpl agent/templates/_app-index.i18n.tpl \
+  agent/templates/i18n.ts.tpl agent/templates/localized-provider.tsx.tpl agent/templates/lingui.config.ts.tpl agent/templates/po.d.ts.tpl agent/templates/seed-messages.json \
   agent/skills/basalt-app/SKILL.md agent/skills/basalt-charts/SKILL.md \
   agent/skills/basalt-design/SKILL.md agent/skills/basalt-site/SKILL.md \
   blocks/list-page/block.json blocks/record-page/block.json \
