@@ -226,12 +226,15 @@ The first island on a page also brings React, react-dom and Astro's island runti
 many islands follow. The cost column is the part's further-island budget in `docs/v3/verdicts/astro-matrix.md`, a
 ceiling every CI build is held to, and a test holds the two together.
 
-**What a `Chart` costs.** One bar chart with six categories, measured in a built site with no other
-island: 141.5 kB gzip for the island (`chart-island`), 64.8 kB for Astro's React runtime beside it, 216 kB
-together. The island is the chart card over the chart engine: scales and marks, the tooltip, readout and legend,
-and the card's loading, empty and failed phases, drawn in one box so the page never shifts. Both kinds' marks
-ship in it because `kind` is a prop; the island is not split by kind. The cost buys hover and keyboard focus on the data. A figure that needs neither is a `DataTable`
-(0 B); a chart below the fold takes `load="visible"`, so the bytes load when it scrolls near.
+**What a `Chart` costs.** One bar chart with six categories, built in a site with no other island, is
+218.6 kB gzip (kB of 1024) over five files: the island `chart-island` 138.2, Astro's `client` runtime 63.3, and the
+chunks it shares, `canvas` 7.2, `mark-state-transition` 5.7 and `react-dom` 4.2. The matrix figure above (71.5 kB)
+is the runtime a first island brings by its own count, so the two differ by what each file holds. The island is
+the chart card over the chart engine: scales and marks, the tooltip, readout and legend, and the card's loading,
+empty and failed phases, drawn in one box so the page never shifts. Both kinds' marks ship in it because `kind`
+is a prop; the island is not split by kind. The cost buys hover and keyboard focus on the data. A figure that
+needs neither is a `DataTable` (0 B); a chart below the fold takes `load="visible"`, so the bytes load when it
+scrolls near.
 
 - **Names are data.** A `Tab` is told apart from its siblings by its `label`, which names one entry of the
   `tabs` list, because an MDX compiler hands a part its children as finished HTML. Without the head
