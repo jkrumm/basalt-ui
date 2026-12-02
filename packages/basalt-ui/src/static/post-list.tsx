@@ -63,7 +63,7 @@ export function SitePostList({
               {post.meta !== undefined && <span>{post.meta}</span>}
             </p>
           )}
-          <Heading className="m-0 font-head text-xl font-semibold text-balance text-foreground">
+          <Heading className="m-0 font-head text-lg font-semibold text-balance text-foreground">
             <a
               href={post.href}
               className="focus-ring rounded-sm text-inherit no-underline hover:underline"
