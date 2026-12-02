@@ -10,7 +10,7 @@ Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; every pa
 
 1. `bun add basalt-ui`, then `./node_modules/.bin/basalt-ui init --profile site --root src` from the local bin, never `bunx`. `init` installs the peers, wires a stock `astro.config.*`, writes the layout, moves the stock `index.astro` onto it and makes `check` run `astro check`. A to-do it prints is a hand edit.
 2. Set `site` in `astro.config.*` to the deployed URL: without it `<SiteHead />` writes no canonical URL.
-3. Run `./node_modules/.bin/basalt-ui doctor` and fix every finding until it is clean, then `bun run check`.
+3. Run `basalt-ui doctor`, fix every finding until it is clean, then `bun run check`.
 
 ## Pick the page type
 
