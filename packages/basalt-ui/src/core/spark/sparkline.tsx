@@ -52,7 +52,7 @@ const isFinite = (v: number | null): v is number => v !== null && Number.isFinit
  * crosses it to both edges. `cap` holds an outlier on the top edge under an
  * off-scale caret. `compare` draws a second series in muted ink on the same scale; `threshold` draws a
  * dashed rule, names it where the plot is 40 px or taller and dots every breach. With a `focus`
- * (`useChartFocus` over the same items) the points walk the page's one focus. No `tone`, no `color`
+ * (`useChartFocus` over the same items) the points walk the page's one focus, and a held run (a table row that stands for several points) is a band over them. No `tone`, no `color`
  * for the line: the dot is drawn in the foreground ink, and a host may set `--basalt-spark-now` to recolor it. `sentence` says what the line shows and is its name; the drawing is hidden
  * from it.
  *
@@ -189,7 +189,9 @@ export function SparklineView(
         return Math.min(rows.length - 1, Math.max(0, Math.round(fraction * (rows.length - 1))))
       }}
     >
-      {(active) => {
+      {(focused, span) => {
+        // A held run has no one point in focus: it draws as a band over its days, as `Lines` draws it.
+        const active = span === null ? focused : null
         const now = active === null ? g.last : place(active)
         // A stepped point is the mark in focus: the line dims round it, as a chart kind dims the rest.
         const dim = active === null ? 1 : DIMMED
@@ -214,6 +216,16 @@ export function SparklineView(
                   </defs>
                   <path d={g.area} fill={`url(#${gradient})`} fillOpacity={dim} stroke="none" />
                 </>
+              )}
+              {span === null ? null : (
+                <rect
+                  data-slot="spark-span"
+                  x={g.x(span[0])}
+                  y={0}
+                  width={Math.max(g.x(span[1]) - g.x(span[0]), 1)}
+                  height={plotH}
+                  className="fill-selected"
+                />
               )}
               {guideX === null ? null : (
                 <line
