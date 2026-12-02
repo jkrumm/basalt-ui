@@ -1,6 +1,7 @@
 /**
  * The auth layout: one narrow column outside the shell. `PageBar` names the page (the visible h1 where
- * there is no shell), the card holds the form, and the line under it links to the other page.
+ * there is no shell) as the page's first child, where its band sits flush with the top; the column
+ * under it holds the product name, the card with the form, and the line that links to the other page.
  */
 import { Page, PageBar } from 'basalt-ui/page'
 import { Card } from 'basalt-ui/ui/card'
@@ -20,10 +21,10 @@ export function AuthLayout({
 }): ReactElement {
   return (
     <Page landmark area={area}>
+      <PageBar title={title} />
       <div className="flex justify-center">
-        <div className="flex w-full max-w-sm flex-col gap-4 pt-12">
+        <div className="flex w-full max-w-sm flex-col gap-4 pt-8">
           <span className="text-sm font-medium text-foreground">{BRAND}</span>
-          <PageBar title={title} />
           <Card>{children}</Card>
           <div className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
             {below}
