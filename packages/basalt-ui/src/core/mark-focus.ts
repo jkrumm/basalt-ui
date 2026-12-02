@@ -67,6 +67,22 @@ export function markItem(
   return focus === undefined ? undefined : scopeOf(focus).item(index)
 }
 
+/**
+ * The items a held run focuses, in item order: two or more, or `null` (nothing, or one item, which
+ * `useMarkIndex` reads). The array is the store's own reading, so it is stable between renders.
+ */
+export function useMarkSpan(focus: ListFocus<unknown> | undefined): readonly number[] | null {
+  const store = focus === undefined ? NO_STORE : storeOf(focus)
+  const indexes = useSyncExternalStore(
+    store.subscribe,
+    () => store.read().indexes,
+    () => NO_SPAN,
+  )
+  return indexes.length > 1 ? indexes : null
+}
+
+const NO_SPAN: readonly number[] = []
+
 /** The focused item, for a mark that writes its own reading: it alone renders on a focus move. */
 export function useMarkIndex(focus: ListFocus<unknown> | undefined): number | null {
   const store = focus === undefined ? NO_STORE : storeOf(focus)

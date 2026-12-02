@@ -9,7 +9,7 @@ import type { KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react
 import { cn } from '../cn'
 import { NON_FINITE, useFormat } from '../format'
 import type { Format } from '../format'
-import { markTarget, pointMark, useMarkIndex } from '../mark-focus'
+import { markTarget, pointMark, useMarkIndex, useMarkSpan } from '../mark-focus'
 import type { ListFocus, Tone } from '../ports'
 import type { MiniBarPoint, SparkPoint } from '../mark-types'
 import { mark } from '../messages/mark'
@@ -236,7 +236,11 @@ export type SparkFrameProps = {
   onRead?: ((reading: string | null) => void) | undefined
   /** `false`: focusable but out of the Tab order (a table's roving stop elsewhere). */
   tabStop?: boolean | undefined
-  children: (active: number | null) => ReactNode
+  /**
+   * `active` is the row in focus; `span` the first and last rows of a held run (a table row that stands
+   * for several days), which has no one focused row of its own and reads by its first.
+   */
+  children: (active: number | null, span: readonly [number, number] | null) => ReactNode
 }
 
 /**
@@ -254,6 +258,12 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
   const [own, setOwn] = useState<number | null>(null)
   const last = rows.length - 1
   const shared = useMarkIndex(focus)
+  const held = useMarkSpan(focus)
+  const heldRows = held?.filter((i) => i <= last)
+  const span: readonly [number, number] | null =
+    heldRows !== undefined && heldRows.length > 1
+      ? [heldRows[0] as number, heldRows.at(-1) as number]
+      : null
   const active = focus === undefined ? own : shared !== null && shared <= last ? shared : null
   const interactive =
     (axisLabels !== undefined || focus !== undefined || onRead !== undefined) && rows.length > 0
@@ -348,7 +358,7 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
             }
           : {})}
       >
-        {props.children(active)}
+        {props.children(active, span)}
       </div>
       {axisLabels === undefined ? null : (
         <div
