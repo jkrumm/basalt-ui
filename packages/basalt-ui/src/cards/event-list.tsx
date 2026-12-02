@@ -105,7 +105,7 @@ function useClientClock(): number | null {
 const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
 
 const FOLD =
-  'relative shrink-0 border-0 bg-transparent p-0 text-micro font-medium text-muted-foreground hover:text-foreground focus-ring after:absolute after:-inset-2 pointer-coarse:after:-inset-3'
+  'relative shrink-0 border-0 bg-transparent p-0 text-xs font-medium text-muted-foreground hover:text-foreground focus-ring after:absolute after:-inset-2 pointer-coarse:after:-inset-3'
 
 /** The face an actor draws: an object is a name with a face, a string is a name alone. */
 const faceOf = (actor: EventListItem['actor']): EventActor | undefined =>
@@ -462,7 +462,7 @@ function Row({
             <span
               key={chip}
               data-slot="event-list-chip"
-              className="shrink-0 rounded-chip bg-selected px-1.5 text-micro text-foreground"
+              className="shrink-0 rounded-chip bg-selected px-1.5 text-xs text-foreground"
             >
               {chip}
             </span>
