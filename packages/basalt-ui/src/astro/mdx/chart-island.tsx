@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { Bars, ChartCard, Lines } from '../../charts'
 import { IntlScope } from '../../core/provider-props'
+import type { FrameFigure } from '../../core/phase'
 import type { IslandMessages } from './messages'
 
 /** One series of a content-site chart: plain data, so it can cross an island boundary. */
@@ -35,6 +36,19 @@ export type ChartIslandProps = {
   locale?: string
   /** Overrides of the chart's English words, by key: `{ "common.unavailable": "Keine Daten" }`. */
   messages?: IslandMessages
+}
+
+/**
+ * The card's figure: the headline and its period, or the period alone (the card prints it beside a dash).
+ * `held` is the fallback's: a figure the ready card will print stays a blank, whatever it says.
+ */
+function headline(
+  figure: string | undefined,
+  period: string | undefined,
+  held = false,
+): FrameFigure | undefined {
+  if (figure === undefined && period === undefined && !held) return undefined
+  return { value: held ? null : (figure ?? null), ...(period !== undefined && { period }) }
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}/
@@ -85,7 +99,7 @@ export function ChartIsland({
     <IntlScope {...intl}>
       <ChartCard
         title={title}
-        figure={figure === undefined ? undefined : { value: figure, period }}
+        figure={headline(figure, period)}
         height="tall"
         flat
         chart={() =>
@@ -143,7 +157,7 @@ export function ChartFallback({
   return (
     <ChartCard
       title={title}
-      figure={figure === undefined ? undefined : { value: null, period }}
+      figure={headline(undefined, period, figure !== undefined)}
       height="tall"
       flat
       phase="loading"

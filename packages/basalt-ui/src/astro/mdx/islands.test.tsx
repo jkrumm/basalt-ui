@@ -72,6 +72,16 @@ describe('ChartIsland', () => {
     expect(held).not.toContain('<svg')
   })
 
+  test('a period prints with or without a figure, and the fallback holds the same row', () => {
+    const alone = renderToString(
+      <ChartIsland title="t" period="week of 20 Jul" x="week" data={data} series={series} />,
+    )
+    expect(alone).toContain('week of 20 Jul')
+    expect(alone).toContain('data-slot="chart-figure"')
+    const held = renderToString(<ChartFallback title="t" period="week of 20 Jul" />)
+    expect(held).toContain('data-slot="chart-figure"')
+  })
+
   test('carries no provider and no figure when none is given', () => {
     const html = renderToString(<ChartIsland title="t" x="week" data={data} series={series} />)
     expect(html).not.toContain('data-slot="provider"')
