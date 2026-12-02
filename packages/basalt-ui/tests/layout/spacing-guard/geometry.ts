@@ -1,7 +1,7 @@
 /**
  * The spacing guard's measurements, run inside the page (owner review 3, Issue 3304). One function,
  * `geometryFindings`, reads real geometry and returns one finding per defect; `spacing-guard.layout.test.ts`
- * runs it over every tour page at 1800 and 390 and over a seeded offender.
+ * runs it over every playground page (`playgroundPages()`) at 1800 and 390 and over seeded offenders.
  *
  * Self-contained on purpose: Playwright serializes it into the page, so it closes over nothing.
  *
