@@ -15,7 +15,7 @@
  *     `src/table/table.css` is read off disk, not imported, so the import walk cannot see it), or import a shared helper that does;
  *   - a change the name cannot place (the theme, the tokens, the provider, the harness, a dependency bump) runs
  *     the SMOKE set, a few small files that fail on a broken page, a broken token layer or a broken harness;
- *   - a changed playground kit page or the nav model runs the tests that sweep those pages (`PAGE_SWEEPS`);
+ *   - a changed playground route, demo or auth file runs the three sweeps that open every page (`PAGE_SWEEPS`);
  *   - a changed `src/table/` file runs the kit pages that render a DataTable (`TABLE_PAGES`);
  *   - a change no page can see (docs, scripts, unit tests, the CLI, the linter) runs nothing.
  *
