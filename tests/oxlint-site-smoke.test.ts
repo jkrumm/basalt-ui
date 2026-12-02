@@ -74,7 +74,9 @@ describe('the site preset in an island', () => {
   it('passes the package utilities, theme names and site type steps', () => {
     put(
       join(tmp, 'src/islands/ok.tsx'),
-      island('focus-ring min-h-ctl rounded-ctrl duration-fast text-hero @wide:text-masthead'),
+      island(
+        'focus-ring min-h-ctl rounded-ctrl duration-fast text-hero @wide:text-masthead shadow-raised max-w-wide font-head tracking-head bg-brand-fill',
+      ),
     )
     expect(lint('src/islands/ok.tsx')).toEqual([])
   })
