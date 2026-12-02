@@ -192,6 +192,7 @@ export function measureAnchor(root: Element): Reading {
     })
     if (
       el !== root &&
+      !closed(el) &&
       (/^(svg|img|canvas|video|input|textarea)$/i.test(el.tagName) ||
         ((hasBg || hasBorder || pseudo) && r.height < rect.height * 0.9))
     ) {

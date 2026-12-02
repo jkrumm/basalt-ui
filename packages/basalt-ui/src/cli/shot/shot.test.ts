@@ -2295,6 +2295,24 @@ describe('a content site', () => {
     expect(tagged).toBe(true)
     expect(out.shots.some((s) => s.name === 'auto-01' && s.status === 'ok')).toBe(true)
   })
+  test('the site fallback tags main alone, never the header or nav chrome', () => {
+    document.body.innerHTML =
+      '<header data-slot="site-header"><nav></nav></header><main><p>Words</p></main>'
+    const original = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = () =>
+      ({ width: 400, height: 200, top: 0, bottom: 200, left: 0, right: 400 }) as DOMRect
+    try {
+      tagAutoAnchors(true)
+      expect(document.querySelector('header')?.hasAttribute('data-shot')).toBe(false)
+      expect(document.querySelector('main')?.getAttribute('data-shot')).toBe('auto-01')
+      document.body.innerHTML = '<header><nav></nav></header><main><p>Words</p></main>'
+      tagAutoAnchors()
+      expect(document.querySelector('header')?.hasAttribute('data-shot')).toBe(true)
+    } finally {
+      Element.prototype.getBoundingClientRect = original
+      document.body.innerHTML = ''
+    }
+  })
   test('text in a closed details is no type size and no overlap; an open one is read', () => {
     const root = document.createElement('div')
     root.innerHTML =
