@@ -1557,6 +1557,7 @@ describe('init: a clean app', () => {
     )
     writeFileSync(join(dir, 'public/favicon.svg'), '<svg>mine</svg>')
     await runInit(argv, dir)
+    expect(read(dir, 'index.html')).toContain('href="/favicon.svg"')
     expect(read(dir, 'src/assets/react.svg')).toBe('<svg>mine</svg>')
     expect(existsSync(join(dir, 'src/assets/hero.png'))).toBe(true)
     expect(existsSync(join(dir, 'src/assets/vite.svg'))).toBe(false)

@@ -779,17 +779,16 @@ export function placeViewportMeta(ctx: Ctx): void {
       `kept ${rel}: not the stock create-vite page; doctor names the viewport meta it needs`,
     )
   }
-  writeText(
-    ctx.root,
-    rel,
-    html.replace(STOCK_VIEWPORT, () => VIEWPORT_TAG).replace(STOCK_FAVICON_LINK, ''),
-  )
-  if (html.includes(STOCK_FAVICON_LINK)) {
-    say(`${rel}: dropped create-vite's Vite favicon link`)
-    if (removeStockAsset(ctx.root, app.rel, FAVICON_FILE)) {
-      say(`removed ${join(app.rel, FAVICON_FILE)}: create-vite's favicon, nothing links it now`)
-    }
-  }
+  // The link follows the file: an icon the app replaced stays linked.
+  const favicon = join(app.rel, FAVICON_FILE)
+  const removed =
+    html.includes(STOCK_FAVICON_LINK) && removeStockAsset(ctx.root, app.rel, FAVICON_FILE)
+  const drop =
+    removed || (html.includes(STOCK_FAVICON_LINK) && !existsSync(resolve(ctx.root, favicon)))
+  const swapped = html.replace(STOCK_VIEWPORT, () => VIEWPORT_TAG)
+  writeText(ctx.root, rel, drop ? swapped.replace(STOCK_FAVICON_LINK, '') : swapped)
+  if (removed) say(`removed ${favicon}: create-vite's favicon, nothing links it now`)
+  if (drop) say(`${rel}: dropped create-vite's Vite favicon link`)
 }
 
 export function appName(root: string): string {

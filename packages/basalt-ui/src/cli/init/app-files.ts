@@ -29,13 +29,11 @@ const SOURCE_FILE = /\.(?:[cm]?[jt]sx?|css|html)$/
 
 /** Every source file under `dir` that could name an asset. */
 function sourceTexts(dir: string): string[] {
-  try {
-    return readdirSync(dir, { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile() && SOURCE_FILE.test(entry.name))
-      .map((entry) => readFileSync(join(entry.parentPath, entry.name), 'utf8'))
-  } catch {
-    return []
-  }
+  if (!existsSync(dir)) return []
+  // A directory that cannot be read throws: the step is recorded as a problem and deletes nothing.
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && SOURCE_FILE.test(entry.name))
+    .map((entry) => readFileSync(join(entry.parentPath, entry.name), 'utf8'))
 }
 
 /**
