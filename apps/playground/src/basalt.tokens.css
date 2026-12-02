@@ -1,5 +1,5 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
-/* basalt-ui 2.29.0 — `basalt-ui tokens:css --extra src/basalt.tokens.ts --out src/basalt.tokens.css` */
+/* basalt-ui 3.0.0 — `basalt-ui tokens:css --extra src/basalt.tokens.ts --out src/basalt.tokens.css` */
 :root,
 :root[data-theme='light'] {
   --basalt-demo-sessions: #2871c7;
