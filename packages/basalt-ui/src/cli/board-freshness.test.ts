@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
 
 import {
   BOARD_NOTICE,
+  SITE_BOARD_NOTICE,
   designLoopLines,
   playwrightVersion,
   staleBoardNotice,
@@ -118,6 +119,18 @@ describe('designLoopLines', () => {
     expect(lines).toHaveLength(2)
     expect(lines[0]).toContain('UI changed since the last board')
     expect(lines[1]).toContain('playwright install chromium')
+  })
+  it('names the site reviewer, never the app one, for a site', () => {
+    expect(SITE_BOARD_NOTICE).toContain('basalt-site-reviewer')
+    expect(SITE_BOARD_NOTICE).not.toContain('basalt-design')
+    put('src/page.css', '', 3000)
+    expect(staleBoardNotice(dir, ['src'], undefined, true)).toBe(SITE_BOARD_NOTICE)
+    expect(designLoopLines(dir, ['src'], { playwright: absent }, true)[0]).toContain(
+      'basalt-site-reviewer',
+    )
+    expect(designLoopLines(dir, ['src'], { playwright: absent })[0]).toContain(
+      'basalt-design-reviewer',
+    )
   })
   it('says "version unknown" instead of printing the placeholder', () => {
     const [line] = designLoopLines(dir, ['src'], { notice: absent, playwright: () => 'unknown' })

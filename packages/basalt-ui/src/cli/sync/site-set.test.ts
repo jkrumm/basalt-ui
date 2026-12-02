@@ -37,8 +37,9 @@ const APP_ONLY = [
 describe('the agent set per profile', () => {
   const site = renderManaged(PKG, manifest({ '.': 'site' }))
 
-  it('a site root gets the tokens rule, the site rule and the site skill, nothing else', () => {
+  it('a site root gets the tokens rule, the site rule, the site skill and the site reviewer, nothing else', () => {
     expect(site.map((u) => u.path)).toEqual([
+      '.claude/agents/basalt-site-reviewer.md',
       '.claude/rules/basalt-site.md',
       '.claude/rules/basalt-tokens.md',
       '.claude/skills/basalt-site/references/content.md',
@@ -84,6 +85,22 @@ describe('the agent set per profile', () => {
         expect(text).not.toContain(`${name}.md`)
       }
     }
+  })
+
+  it("the site block names the site reviewer and its path, the app block the app reviewer's", () => {
+    const block = renderBlock(PKG, manifest({ '.': 'site' }), '3.0.0') ?? ''
+    expect(block).toContain('basalt-site-reviewer')
+    expect(block).toContain('.claude/agents/basalt-site-reviewer.md')
+    expect(block).not.toContain('basalt-design-reviewer')
+    const mixed = renderBlock(PKG, manifest({ site: 'site', src: 'app' }), '3.0.0') ?? ''
+    expect(mixed).toContain('.claude/agents/basalt-design-reviewer.md')
+    expect(mixed).not.toContain('.claude/agents/basalt-site-reviewer.md')
+  })
+
+  it('a site install places the content rubric the reviewer reads, and no file names the app rubric', () => {
+    const reviewer = site.find((u) => u.path.endsWith('basalt-site-reviewer.md'))
+    expect(reviewer?.content).toContain('agent/reviewer/rubric-site.md')
+    expect(reviewer?.content).not.toContain('agent/reviewer/rubric.md')
   })
 
   it('a mixed install names the site skill in its block, beside the app skills', () => {

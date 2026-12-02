@@ -153,6 +153,8 @@ describe('placement', () => {
       'agent/skills/basalt-app/SKILL.md',
       'agent/reviewer/rubric.md',
       'agent/reviewer/basalt-design-reviewer.md',
+      'agent/reviewer/rubric-site.md',
+      'agent/reviewer/basalt-site-reviewer.md',
     ]
     for (const path of v3) {
       expect(existsSync(join(PKG_ROOT, path))).toBe(true)

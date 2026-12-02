@@ -54,8 +54,13 @@ export function ruleRoots(manifest: Manifest): string[] {
  * its own skill, and nothing about the app frame, the router, charts or tables it does not build. Every
  * profile from `bridge` up takes every file but the site ones; `tokens` takes none.
  */
-export const SITE_AGENT_SET: ReadonlySet<string> = new Set(['basalt-tokens', 'basalt-site'])
-const SITE_ONLY: ReadonlySet<string> = new Set(['basalt-site'])
+export const SITE_AGENT_SET: ReadonlySet<string> = new Set([
+  'basalt-tokens',
+  'basalt-site',
+  'basalt-site-reviewer',
+])
+/** The files only a site takes: the app reviewer is the app's, this one scores by the content rubric. */
+const SITE_ONLY: ReadonlySet<string> = new Set(['basalt-site', 'basalt-site-reviewer'])
 
 /** Whether a root of `profile` receives the shipped agent file named `stem`. */
 export function placesAgentFile(profile: Profile, stem: string): boolean {
@@ -279,6 +284,7 @@ function layerVars(
 ): Record<string, string> {
   const harnesses = harnessesOf(manifest)
   const placement = placementFor(manifest)
+  const site = profiledRoots(manifest).every(([, profile]) => profile === 'site')
   const rules = units
     .filter((u) => u.source?.startsWith('agent/rules/') === true)
     .map((u) => {
@@ -297,6 +303,7 @@ function layerVars(
   })
   const reviewer = units
     .filter((u) => u.source?.startsWith('agent/reviewer/') === true)
+    .filter((u) => (u.source?.includes('basalt-site-reviewer') === true) === site)
     .map((u) => code(posixRepo(u.path)))
   const hooked: Harness[] = unhookedInstall
     ? []
@@ -335,7 +342,7 @@ function layerVars(
     SKILL_DIR: placement.skills[0] ?? '.agents/skills',
     REVIEWER_AT:
       reviewer.length === 0
-        ? 'no subagent in Pi: hand `node_modules/basalt-ui/agent/reviewer/basalt-design-reviewer.md` to a fresh session'
+        ? `no subagent in Pi: hand \`node_modules/basalt-ui/agent/reviewer/${site ? 'basalt-site-reviewer' : 'basalt-design-reviewer'}.md\` to a fresh session`
         : reviewer.join(', '),
     HOOK: hook,
   }

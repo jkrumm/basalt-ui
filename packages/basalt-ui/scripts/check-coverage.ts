@@ -77,8 +77,9 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/templates/AGENTS-block.tokens.md.tpl': 15, // the tokens-profile variant
   'agent/rules/basalt-site.md': 35, // + format-home (Issue 3946)
   'agent/skills/basalt-site/SKILL.md': 43,
-  'agent/templates/AGENTS-block.site.md.tpl': 27, // the site-profile variant: names the site set only, rules through {{RULES}}
+  'agent/templates/AGENTS-block.site.md.tpl': 28, // the site-profile variant: names the site set only, rules through {{RULES}}; + the site reviewer
   // Outside the layer total: a subagent loads only when invoked, not into every session.
+  'agent/reviewer/basalt-site-reviewer.md': 27, // the thin wrapper for a site; agent/reviewer/rubric-site.md carries the items
   'agent/reviewer/basalt-design-reviewer.md': 33, // + the page plan and the record; the thin wrapper; agent/reviewer/rubric.md carries the items
   'agent/templates/DESIGN.md.tpl': 36,
 }
@@ -94,7 +95,8 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
   'agent/templates/AGENTS-block.md.tpl': 3_689, // its form table moved to encoding.md (reach-guidance)
   'agent/skills/basalt-site/SKILL.md': 4_112,
-  'agent/templates/AGENTS-block.site.md.tpl': 2_365, // + the ladder and the lookup verbs (reach-guidance)
+  'agent/templates/AGENTS-block.site.md.tpl': 2_671, // + the ladder and the lookup verbs (reach-guidance); + the site reviewer (rc-t3-shot)
+  'agent/reviewer/rubric-site.md': 7_741, // the content rubric: a site's article, section and block (rc-t3-shot)
   'agent/reviewer/rubric.md': 20_723, // + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297)
 }
 

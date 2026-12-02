@@ -588,4 +588,4 @@ export const SKILL_NAMES = [
 // ── PROJECTION 1c — AGENT_NAMES ───────────────────────────────────────────────────────────────────
 
 /** The shipped subagents (`agent/reviewer/<name>.md`), installed at `.claude/agents/`. */
-export const AGENT_NAMES = ['basalt-design-reviewer'] as const
+export const AGENT_NAMES = ['basalt-design-reviewer', 'basalt-site-reviewer'] as const
