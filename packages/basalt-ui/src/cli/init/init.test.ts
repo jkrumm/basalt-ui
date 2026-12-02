@@ -1510,6 +1510,9 @@ describe('init --locales: a bilingual scaffold passes its own gate', () => {
     put(dir, 'src/locales/de.po', 'msgid ""\nmsgstr ""\n\nmsgid "Home"\nmsgstr "Zuhause"\n')
     const once = snapshot(dir)
     expect((await runInit(argv, dir)).code).toBe(0)
+    expect(snapshot(dir)).toEqual(once)
+  })
+})
 
 describe('init: a clean app', () => {
   const argv = ['--profile', 'app', '--root', 'src']
