@@ -12,13 +12,17 @@ export type { CodeBlockProps } from './contract'
 
 const COPIED_MS = 1500
 
-/** The scroll box both states share: its own horizontal scroll, room on the right for the button. */
+/**
+ * The scroll box both states share: its own horizontal scroll, room on the right for the button. On a
+ * touch screen the button is always shown and a long first line scrolls under it, so the box starts the
+ * code under the button's row there.
+ */
 const BODY =
-  'm-0 block overflow-x-auto bg-transparent py-3 ps-3 pe-10 font-mono text-sm leading-relaxed text-foreground focus-ring'
+  'm-0 block overflow-x-auto bg-transparent py-3 ps-3 pe-10 font-mono text-sm leading-relaxed text-foreground focus-ring pointer-coarse:pt-10'
 
 /** Shiki emits `--shiki-light` and `--shiki-dark` per token; the scheme picks one (`[data-theme]`). */
 const HIGHLIGHTED =
-  '[&_.shiki_span]:text-(--shiki-light) dark:[&_.shiki_span]:text-(--shiki-dark) [&_pre]:m-0 [&_pre]:overflow-x-auto [&_pre]:bg-transparent! [&_pre]:py-3 [&_pre]:ps-3 [&_pre]:pe-10 [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre]:shadow-none [&_pre]:ring-0'
+  '[&_.shiki_span]:text-(--shiki-light) dark:[&_.shiki_span]:text-(--shiki-dark) [&_pre]:m-0 [&_pre]:overflow-x-auto [&_pre]:bg-transparent! [&_pre]:py-3 pointer-coarse:[&_pre]:pt-10 [&_pre]:ps-3 [&_pre]:pe-10 [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre]:shadow-none [&_pre]:ring-0'
 
 function CopyGlyph({ copied }: { copied: boolean }): ReactElement {
   return (
