@@ -52,7 +52,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   card: 18300, // 17906 B with the error dot and the card phase printed only when the page passes one (Issue 4250); 18000 -> 18300 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
-  combobox: 100800, // 100738 B with the built-in strings in the message catalogue (Issue 3945)
+  combobox: 100900, // 100738 B with the built-in strings in the message catalogue (Issue 3945); 100800 -> 100900 (Issue 4315): `common.retryOn` joins the shared table
   'control-group': 6000, // 5672 B
   'copy-button': 12000, // 10982 B, the message catalog for its name
   'date-picker': 101700, // 101623 B with the built-in strings in the message catalogue (Issue 3945)
@@ -66,7 +66,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   num: 7000, // 6236 B
   'number-field': 18000, // 16912 B
   'password-input': 14000, // 12984 B, the message catalog for the reveal button's name
-  popover: 77100, // 77037 B with the built-in strings in the message catalogue (Issue 3945)
+  popover: 77200, // 77037 B with the built-in strings in the message catalogue (Issue 3945); 77100 -> 77200 (Issue 4315): `common.retryOn` joins the shared table
   progress: 10500, // 9676 B
   'radio-group': 18500, // 17153 B
   resizable: 23500, // 22370 B, react-resizable-panels bundled
@@ -119,7 +119,7 @@ export const rows: readonly RowDef[] = [
     // 137600 -> 137800 (Issue 3946): 137661 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 138500 -> 138600 (Issue 4031): 138591 B measured; CardPhase reads empty by the one frame rule and its one-line error arm names its frame.
     // 138800 with the final review's fixes (138705 measured, Issue 4250).
-    ceiling: 139000, // 138800 -> 139000 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
+    ceiling: 139100, // 138800 -> 139100 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -298,6 +298,13 @@ export const raises: Raises = {
   ],
   'ui-prim-popover': [
     {
+      from: 77100,
+      to: 77200,
+      consumer:
+        'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
+      repo: 'basalt-ui',
+    },
+    {
       from: 76150,
       to: 77100,
       consumer:
@@ -475,7 +482,7 @@ export const raises: Raises = {
   'ui-page-ten': [
     {
       from: 138800,
-      to: 139000,
+      to: 139100,
       consumer:
         'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
       repo: 'basalt-ui',
@@ -573,6 +580,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-combobox': [
+    {
+      from: 100800,
+      to: 100900,
+      consumer:
+        'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
+      repo: 'basalt-ui',
+    },
     {
       from: 100000,
       to: 100800,
