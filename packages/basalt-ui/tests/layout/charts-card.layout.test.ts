@@ -211,7 +211,8 @@ layout('ChartCard', () => {
             alert: root.querySelector('[role="alert"]') !== null,
           }
         })
-        expect(probe.phase).toBe('ready')
+        // No phase was passed, so the card prints none; a failed series is no error frame.
+        expect(probe.phase).toBeNull()
         expect(probe.text).toContain('unavailable')
         expect(probe.svg).toBe(true)
         expect(probe.alert).toBe(false)

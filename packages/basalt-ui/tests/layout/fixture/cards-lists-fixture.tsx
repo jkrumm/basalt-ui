@@ -57,7 +57,7 @@ const rowProps = (phase: Probe): RowListProps => ({
   items: ROWS,
   lines: 2,
   mono: true,
-  ...(phase === 'loading' || phase === 'stale' ? { phase } : {}),
+  ...(phase === 'ready' || phase === 'loading' || phase === 'stale' ? { phase } : {}),
   ...(phase === 'error' ? { phase: { tag: 'error', retry: () => undefined } } : {}),
   ...(phase === 'empty' ? { empty: { cause: 'No open Issues' } } : {}),
 })
@@ -67,7 +67,7 @@ const barProps = (phase: Probe): BarListProps => ({
   subtitle: 'by tokens',
   info: 'Tokens spent per project in the range.',
   items: BARS,
-  ...(phase === 'loading' || phase === 'stale' ? { phase } : {}),
+  ...(phase === 'ready' || phase === 'loading' || phase === 'stale' ? { phase } : {}),
   ...(phase === 'error' ? { phase: { tag: 'error', retry: () => undefined } } : {}),
   ...(phase === 'empty' ? { empty: { cause: 'No projects ran this week' } } : {}),
 })
@@ -79,7 +79,7 @@ const eventProps = (phase: Probe): EventListProps => ({
   items: EVENTS,
   now: NOW,
   pageSize: 30,
-  ...(phase === 'loading' || phase === 'stale' ? { phase } : {}),
+  ...(phase === 'ready' || phase === 'loading' || phase === 'stale' ? { phase } : {}),
   ...(phase === 'error' ? { phase: { tag: 'error', retry: () => undefined } } : {}),
   ...(phase === 'empty' ? { empty: { cause: 'No activity this week' } } : {}),
 })

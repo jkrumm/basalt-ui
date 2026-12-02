@@ -62,7 +62,8 @@ const ANATOMIES = {
 } satisfies Record<string, StatCardProps>
 
 const PHASED: Record<string, Pick<StatCardProps, 'phase' | 'empty'>> = {
-  ready: {},
+  // A frame prints `data-phase` only when it is fed one, so the ready card passes its phase too.
+  ready: { phase: 'ready' },
   loading: { phase: 'loading' },
   // A failed refetch: the data stays, with the long "Could not refresh" line.
   stale: { phase: { isPending: false, isError: true, isRefetchError: true, error: null } },
@@ -90,7 +91,8 @@ export function CardsExemplarFixture(): ReactElement {
     <div className="flex flex-col gap-6 p-4">
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] items-start gap-4">
         <div data-testid="cx-ready">
-          <StatCard {...FULL} />
+          {/* A frame prints `data-phase` only when it is fed one. */}
+          <StatCard {...FULL} phase="ready" />
         </div>
         <div data-testid="cx-loading">
           <StatCard {...FULL} phase="loading" />
