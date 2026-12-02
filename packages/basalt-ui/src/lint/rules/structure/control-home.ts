@@ -18,7 +18,8 @@
  * - a handle-taking composite: a JSX element with an attribute named `handle`, `control` or
  *   `field` whose value is a `.field.<name>` member chain, or an identifier hoisted from one
  *   (`const range = store.field.range`), resolved at `Program:exit` so the order of the
- *   declaration and the element does not matter.
+ *   declaration and the element does not matter. A handle from `useLocalControl(...)` is one too:
+ *   a value that lives as long as its dialog needs no store.
  *
  * Known limit: an `Input` or `Tabs` is a control in a form far more often than a filter, so it
  * reports only when its value reads state held in the same file; a value from a prop, a store
@@ -145,6 +146,10 @@ const isFieldChain = (node: Node | undefined): boolean => {
   return false
 }
 
+/** `useLocalControl(...)`: a value that lives as long as its component, shaped like a handle. */
+const isLocalControl = (node: Node | undefined): boolean =>
+  node?.type === 'CallExpression' && nameOf(child(node, 'callee')) === 'useLocalControl'
+
 const expressionOf = (attr: Node): Node | undefined => {
   const value = child(attr, 'value')
   return value?.type === 'JSXExpressionContainer' ? child(value, 'expression') : undefined
@@ -219,7 +224,7 @@ type Use = {
 const outsideHome: AstForm = {
   id: 'outside-home',
   fix: 'Put the control in a home: FormField (or f.FormField from basalt-ui/form), FilterSet, ViewTabs or ControlHome around it, or filterSlot.custom(handle, label, render) over a field handle',
-  next: 'A panel-local value takes <ControlHome home="..."> with externalField; a counted line waiver names why no home fits',
+  next: 'A value that lives as long as its dialog is useLocalControl(...) bound through FormField control= or a handle prop; a panel-local value of another store takes <ControlHome home="..."> with externalField; a counted line waiver names why no home fits',
   fixture: 'control-home/outside-home.tsx',
   detect: ({ report }): Visitor => {
     /** Local names bound to a control primitive. */
@@ -282,7 +287,7 @@ const outsideHome: AstForm = {
         const id = child(node, 'id')
         const init = child(node, 'init')
         const name = nameOf(id)
-        if (name !== undefined && isFieldChain(init)) hoisted.add(name)
+        if (name !== undefined && (isFieldChain(init) || isLocalControl(init))) hoisted.add(name)
         if (
           id?.type === 'ArrayPattern' &&
           init?.type === 'CallExpression' &&

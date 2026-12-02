@@ -155,6 +155,7 @@
   "useControl": "basalt-ui:apps/playground/src/routes/settings.tsx (the synced preferences, their fields and the settings section, read the way every playground and expression handle is)",
   "useFormat": "linewatch:web/src/lib/format.ts",
   "useFormDraft": "argo:apps/dashboard/src/routes/strength-tracker.tsx",
+  "useLocalControl": "basalt-ui:packages/basalt-ui/src/controls/local-control.test.tsx (a dialog's draft bound through FormField control=; trial 3's dialog values were persisted stores before it)",
   "useFreshness": "argo:apps/dashboard/src/routes/__root.tsx",
   "useMotionPreset": "free-planning-poker:the v9 room table and landing page (docs/v9/ENGINEERING.md, 'Working with basalt-ui', Issue 2529)",
   "useFavorite": "basalt-ui:packages/basalt-ui/src/page/favorites.tsx (`FavoriteToggle` reads it; an app with its own favorite control calls it)",
