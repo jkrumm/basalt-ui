@@ -282,6 +282,14 @@ rows:
         Read TRIAL-BRIEF.md and build what it asks for, both sections. Use what the package set up for you (its rules, skills, docs and CLI) the way they tell you to; where they leave you guessing, write the FRICTION.md entry first, then decide. Before you call it done: the package's lint and health check pass with no waiver you cannot justify in one line, the build is green, and you have looked at every page yourself at a desktop width and at a phone width, in light and dark, with the screenshot command the package ships, and fixed what looked wrong. Say in the README which pages ship script and why. Commit the last set of screenshots under shots/. Commit and push to master.
       acceptance: |-
         Every bullet of "What I want to see" in TRIAL-BRIEF.md is met or named as not met in the README with the reason; lint, the health check and the build pass; shots/ holds the final screenshots; FRICTION.md was written along the way; the work is on origin/master.
+  - key: rc-phone-names
+    title: 'A phone row cuts a long name to one line with the full name one press away: one rule in rubric, skill and parts'
+    repo: basalt-ui
+    kind: chore
+    lane: browser
+    after: [rc-final-review]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-phone-names.json' }
   - key: rc-trial-verdict
     title: 'Judge trial 3 and feed every defect back as a fix or a plan row'
     repo: basalt-ui
@@ -293,7 +301,7 @@ rows:
         why: 'judges an app and the agent layer from outside and re-plans the release',
       }
     lane: browser
-    after: [rc-trial-build, rc-site-trial-build]
+    after: [rc-trial-build, rc-site-trial-build, rc-phone-names]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/rc/rc-trial-verdict.json' }
   - key: rc-release
