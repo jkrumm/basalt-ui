@@ -122,16 +122,26 @@ node scripts/check-dist-layering.mjs
 # the gate with NOTHING printed — indistinguishable in CI from a real resolution regression in the
 # artifact, which is the one thing this script exists to detect. Silence on failure is the worst
 # possible output for a gate.
+#
+# A registry 404 on a tarball that the metadata already lists is a fresh publish still propagating
+# through the CDN (rollup 4.69.3 failed the gate on master five minutes after it was published), so
+# the install retries any failure up to three times before it gives up (bun's error text is no
+# stable thing to match on); a real failure fails all three attempts and costs about 40s more.
 scratch_install() {
-  local log
+  local log attempt
   log=$(mktemp)
-  if ! bun add "$@" >"$log" 2>&1; then
-    echo "pack-test: scratch install FAILED — this is an install error, not a resolution failure:"
-    cat "$log"
-    rm -f "$log"
-    exit 1
-  fi
+  for attempt in 1 2 3; do
+    if bun add "$@" >"$log" 2>&1; then
+      rm -f "$log"
+      return 0
+    fi
+    echo "pack-test: scratch install attempt $attempt of 3 failed" >&2
+    [ "$attempt" -lt 3 ] && sleep 20
+  done
+  echo "pack-test: scratch install FAILED — this is an install error, not a resolution failure:"
+  cat "$log"
   rm -f "$log"
+  exit 1
 }
 
 # The peer classes of docs/V2-SPEC.md § 1 "Peers": scripts/surface-gates.ts holds the one list (the
