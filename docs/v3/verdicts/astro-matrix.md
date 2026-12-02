@@ -60,7 +60,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 199.9 kB | 128.7 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 42.0 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 194.0 kB | 122.8 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 122.8 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 367.5 kB | 296.3 kB | 39.6 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 296.3 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 368.8 kB | 297.6 kB | 39.6 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 297.6 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 316.4 kB | 245.2 kB | 39.6 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 245.2 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 356.0 kB | 284.8 kB | 39.6 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 284.8 kB further (client:idle above the fold). |
@@ -119,7 +119,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 142.9 kB | 262.4 kB | 262.3 kB | 262.3 kB |
 | cards | 9 | 0 | 141.9 kB | 159.4 kB | 159.3 kB | 159.3 kB |
-| table | 4 | 0 | 367.9 kB | 385.4 kB | 385.4 kB | 385.4 kB |
+| table | 4 | 0 | 369.1 kB | 386.7 kB | 386.6 kB | 386.6 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
 | page | 19 | 0 | 217.6 kB | 312.9 kB | 312.8 kB | 407.4 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
@@ -185,7 +185,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - sparkline: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - band-strip: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- data-table: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
+- data-table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
 - static-table: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - table-toolbar: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - data-table-body: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
@@ -237,7 +237,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stepper: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family ui: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family cards: the final review part fixes (Issue 4250): frames print their phase only when fed one, the error dot, the segment token in cn, the rem prose rhythm
-- family table: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
+- family table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: the final review part fixes (Issue 4250): frames print their phase only when fed one, the error dot, the segment token in cn, the rem prose rhythm
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
