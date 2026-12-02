@@ -438,9 +438,8 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     stable.series.every((s) => s.mark === 'line') &&
     spec.y2 === undefined &&
     spec.series.every((s) => s.role !== 'reference')
-  // A tile, a cell or a chart shorter than its end labels' room (`END_LABEL_MIN_PLOT_PX` and an axis) names no line.
-  const short =
-    stable.bare || (typeof props.height === 'number' && props.height < END_LABEL_MIN_HEIGHT)
+  // A chart shorter than its end labels' room (`END_LABEL_MIN_PLOT_PX` and an axis) names no line; a 'fill' box is read on its plot (`planEndLabels`).
+  const short = typeof props.height === 'number' && props.height < END_LABEL_MIN_HEIGHT
   const effective: LinesNaming = namedByLabels && !short ? stable.naming : 'legend'
   const placeable = labelled.every((s) => lastIsPlaceable(spec.data, spec.x, spec.xDomain, s))
   const labelsOnly = effective === 'endLabels'

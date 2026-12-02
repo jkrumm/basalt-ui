@@ -82,9 +82,9 @@ function resolveLogDomain<T>(
   return [min / pad, max * pad]
 }
 
-/** A series that reads its extent, not a zero baseline: a line or a band between two values. */
+/** A series that reads its extent, not a zero baseline: a line or a band between two values (a custom series stands on zero). */
 const drawsExtent = <T>(s: ChartSeries<T>): boolean =>
-  s.mark === undefined || s.mark === 'line' || s.mark === 'area'
+  s.custom !== true && (s.mark === undefined || s.mark === 'line' || s.mark === 'area')
 
 /**
  * One y axis' domain. `extraBounds` are the finite zone and reference-line values pinned to this

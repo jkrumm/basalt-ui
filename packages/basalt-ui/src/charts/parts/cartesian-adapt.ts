@@ -72,6 +72,7 @@ export function toEngineSeries<D>(s: Series<D>): ChartSeries<D> {
     // A failed series is drawn as nothing: its legend entry stays and reads as unavailable.
     getValue: s.failed === true ? () => null : seriesValue(s),
     mark: swatchOf(s),
+    ...(s.mark === 'custom' && { custom: true as const }),
     ...(s.axis !== undefined && { axis: s.axis }),
     ...(s.role !== undefined && { role: s.role }),
     ...(s.legend === false && { legend: false }),

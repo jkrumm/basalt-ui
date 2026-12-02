@@ -3183,7 +3183,8 @@ export function compileCartesian<T, X extends ChartX>(
               ? (box) => captionContext().xBlocked(box) || captionContext().lineHits(box)
               : undefined,
             plotHeight: hasXCaption ? captionContext().plotHeight : undefined,
-            domain: axes.left.log ? undefined : axes.left.domain,
+            domain: warpFor(axes.left.log).domain(axes.left.domain),
+            unwarp: warpFor(axes.left.log).from,
           }),
           ...eventDots(input, axes),
           ...offScale,
