@@ -19,6 +19,11 @@ A Vite + React app with TanStack Router. basalt-ui 3 is shadcn-style primitives 
 with Tailwind 4 over the `--basalt-*` token layer; `basalt-ui init` writes the entry, the layout and the
 nav you start from.
 
+**A content site on Astro** takes the `site` profile instead: a create-astro project, then
+`bun add basalt-ui` and `./node_modules/.bin/basalt-ui init --profile site --root src`, which installs
+the site's peers (React included) and wires `basaltAstro()`. The whole path, the parts and the page types
+are in `docs/astro.md` (`basalt-ui docs astro`).
+
 ### 1. Install
 
 ```bash
@@ -33,18 +38,18 @@ package and comes with it. A create-vite React app already has `react`, `react-d
 peer has a range matched to how tightly basalt is coupled to it (the table in `MAINTAINING.md` §
 Dependencies: a caret for a stable package, a tilde for one whose internals basalt reads, an exact pin for
 0.x or alpha tooling). `@tanstack/router-plugin` is pinned at `1.168.40` but accepts any newer 1.x. An
-app already on a version inside the range keeps it, and a fresh install takes the newest one and saves it
-exactly. A dependency the app already had whose version falls outside the range or pin is changed, and
+app already on a version inside the range keeps it, and a fresh install takes the newest one: a peer basalt
+pins exactly is saved exactly, a ranged peer is saved with its caret or tilde. A dependency the app already had whose version falls outside the range or pin is changed, and
 `init` prints one line for it (for example `oxlint ^1.90.0` moves to the preset's pin). Installing the
 peers yourself first only pins them twice. A peer a subpath needs that `init` does not install
 (`./form`, `./motion`) is named by `basalt()` (the Vite plugin) as the exact `bun add` line. Exact
 versions: `package.json`.
 
-| Class    | Packages                                                                                                                                            | Rule                                                                                    |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| App      | `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`, `tailwindcss`, `@tailwindcss/vite`; dev: `vite`, `@tanstack/router-plugin` | `init` installs all but `react`, `react-dom` and `vite`, the app's own                  |
-| Subpath  | `./form`: `@tanstack/react-form` · `./motion`: `motion` · `./astro`: `astro`, `@astrojs/react`                                                      | needed only by consumers of that subpath; declared `optional` in `peerDependenciesMeta` |
-| Optional | `ai`, `vite-plugin-pwa`, `@axe-core/playwright`                                                                                                     | needed only for the feature that names it                                               |
+| Class    | Packages                                                                                                                                                            | Rule                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| App      | `react`, `react-dom`, `@tanstack/react-router`, `@tanstack/react-query`, `tailwindcss`, `@tailwindcss/vite`, `lucide-react`; dev: `vite`, `@tanstack/router-plugin` | `init` installs all but `react`, `react-dom` and `vite`, the app's own                  |
+| Subpath  | `./form`: `@tanstack/react-form` · `./motion`: `motion` · `./astro`: `astro`, `@astrojs/react`                                                                      | needed only by consumers of that subpath; declared `optional` in `peerDependenciesMeta` |
+| Optional | `ai`, `vite-plugin-pwa`, `@axe-core/playwright`                                                                                                                     | needed only for the feature that names it                                               |
 
 No peer is required: every peer above is optional, `react` included. Your own source declares what it
 imports: a custom chart mark imports `@tanstack/charts/*` and an ejected primitive imports its engine, so
@@ -74,12 +79,12 @@ plugin, no marketplace and no second version to track. `init` writes at the git 
 - `.basalt/manifest.json` — the profile, the declared roots, the `tokens:css` outputs and the sha256 of every managed file `sync` placed
 - the `tokens:css` outputs (`--tokens-out`, `--tokens-json-out`, `--extra`, with the `--accent --neutral --vibrancy --selector` flags recorded in the manifest)
 - `.stylelintrc.basalt.json` for every profile; `.oxlintrc.basalt.json` and an `.oxlintrc.json` that extends it from `site` up
-- the profile's peers within their declared ranges, saved exactly (stylelint and postcss-html; `site` and above add oxlint and `@shadcn/lint`), installed with the lockfile's package manager (`--no-install` prints the command instead)
+- the profile's peers within their declared ranges, a pin saved exactly and a range as the range (stylelint and postcss-html; `site` and above add oxlint and `@shadcn/lint`), installed with the lockfile's package manager (`--no-install` prints the command instead)
 - above `tokens`: the `basalt-*` rules, skills, design reviewer and editor hook for each coding agent in the manifest's `harnesses` (`claude-code`, `codex`, `opencode`, `pi`; `--harness` names them, else `init` detects them and falls back to Claude Code), the managed `<!-- basalt:begin/end -->` block in `AGENTS.md` that says where each agent finds them, and a thin `DESIGN.md` seed when no declared root has one. `basalt-ui remove` takes the agent layer out again; `"hook": false` keeps it without the hook
 - `.basalt/budget.json` (the eject ceiling) and the formatter ignore for the managed paths
 - `site` (static pages on Astro) writes no router scaffold: an untouched create-astro `astro.config` becomes one with `integrations: [react(), basaltAstro()]`; any other config is left and `doctor` names the step
 - with `app`, the router scaffold (the files in the tree below), each written once and never touched by `sync`; a `main.tsx` that is create-vite's untouched entry is replaced and its demo `App.tsx` and `App.css` deleted; any other entry is left and `doctor` names it
-- `.basalt/sources.css` and `shots-*/` in the `.gitignore` beside the Vite config (once each; `basalt()` regenerates the sources file on every run, and `doctor` reports it when git tracks it; `shots-*/` holds the `shot` rounds). `init` does not install Playwright, which `shot` needs and which downloads a browser: `doctor` prints a note with the install line until the app declares it
+- `.basalt/sources.css`, `shots-*/` and `.basalt/last-shot.json` in the `.gitignore` beside the Vite or Astro config (once each; `basalt()` regenerates the sources file on every run, and `doctor` reports it when git tracks it; `shots-*/` holds the `shot` rounds). `init` does not install Playwright, which `shot` needs and which downloads a browser: `doctor` prints a note with the install line until the app declares it
 - an untouched create-vite (9.x `react-ts`) `vite.config.ts`, `src/index.css` and `index.html` are replaced whole by wired ones: the plugins in their order, the one stylesheet entry, the viewport meta. `init` recognises a stock file by the hash of its text, so a file you changed is left byte for byte, with a `kept` line, and `doctor` names the step of the `basalt-app` skill's setup playbook that wires it
 
 ```text

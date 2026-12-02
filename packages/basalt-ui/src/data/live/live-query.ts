@@ -164,6 +164,8 @@ function withDevAsserts(options: QueryOptionsLike): unknown {
  * Gives a query its freshness class: `staleTime`, focus refetch, `meta.basalt.live` and a
  * function-form `refetchInterval` follow the class, so no component sets a cadence. `'static'` is
  * `staleTime: Infinity`, never the string `'static'` (that makes the query immune to invalidation).
+ * The class is one of four: `'static'`, `'standard'` (strings), `{ class: 'ticker', every }` and
+ * `{ class: 'pushed', fallback, safety }` (objects).
  * A ticker runs `every` after the previous result, skips while hidden (unless `background`),
  * offline, mutating (`pauseWhileMutating`) or after a 401/403, and a function `every` returning
  * `false` means idle (staleness 30 s, not 0). Needs a client from `createQueryClient`.
