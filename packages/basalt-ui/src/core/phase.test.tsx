@@ -189,7 +189,7 @@ describe('CardPhase', () => {
       printed({ phase: 'stale' }),
       printed({ phase: { tag: 'error' } }),
       printed({ empty: { cause: 'None' } }),
-    ]).toEqual(['ready', 'loading', 'stale', 'error', 'empty'])
+    ]).toEqual([null, 'loading', 'stale', 'error', 'empty'])
   })
 
   test('the loading arm holds the final box and hides from assistive tech', () => {

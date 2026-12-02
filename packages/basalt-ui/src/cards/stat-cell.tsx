@@ -157,6 +157,7 @@ export function StatCell(props: StatCellProps): ReactElement {
   const variant = useContext(StatGroupContext)
   const collapsed = useContext(StatGroupCollapsedContext)
   const resolved = resolveFrame({ phase, empty })
+  const printed = phase !== undefined || empty !== undefined || resolved.tag !== 'ready'
   const staleText = useStaleText(resolved.tag === 'stale' && resolved.refreshFailed)
   const rows = rowsOf(props.rows)
   const numbers = useFormat()
@@ -299,7 +300,7 @@ export function StatCell(props: StatCellProps): ReactElement {
   )
   const common = {
     'data-slot': 'stat-cell',
-    'data-phase': resolved.tag,
+    'data-phase': printed ? resolved.tag : undefined,
     'aria-busy': resolved.tag === 'loading' || undefined,
     role: 'group',
     'aria-label': title,
@@ -524,10 +525,17 @@ export function ErrorLine({
       className={cn('flex min-w-0 items-center gap-2', compact && 'h-full')}
     >
       <p
-        className={cn('min-w-0 text-xs text-foreground', compact && 'truncate')}
+        className="min-w-0 text-xs text-foreground"
         title={kind === undefined && message?.trim() ? message : undefined}
       >
-        {text}
+        <span className="inline-flex max-w-full items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            data-slot="error-dot"
+            className="size-1.5 shrink-0 rounded-full bg-bad"
+          />
+          <span className={cn(compact && 'truncate')}>{text}</span>
+        </span>
       </p>
       {retry !== undefined && showRetry && (
         <button type="button" className={ACTION} onClick={retry}>

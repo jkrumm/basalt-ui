@@ -301,6 +301,7 @@ export function ChartCard(props: ChartCardProps): ReactElement {
       ? props.chart
       : (box: Box): ReactNode => <ChartPanes box={box} panes={panes} />
   const { phase } = props
+  const phased = phase !== undefined || props.empty !== undefined
   // A query phase measures emptiness itself: `empty` applies only when its settled `data` is empty.
   const resolved = resolveFrame({ phase, empty: props.empty })
   // A Suspense fallback has no chart to call, so it can only be loading.
@@ -396,6 +397,7 @@ export function ChartCard(props: ChartCardProps): ReactElement {
       <PhaseBox
         title={props.title}
         resolved={effective}
+        phased={phased}
         chart={chart}
         className={cn(
           lead && (side ? 'mt-2 @regular:mt-0' : 'mt-2'),
@@ -422,7 +424,7 @@ export function ChartCard(props: ChartCardProps): ReactElement {
           <div
             data-slot="card"
             data-surface="card"
-            data-phase={effective.tag}
+            data-phase={phased || effective.tag !== 'ready' ? effective.tag : undefined}
             className={cn(SURFACE, 'relative isolate h-full')}
           >
             {href !== undefined && props.title !== undefined && (

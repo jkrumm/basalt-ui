@@ -167,6 +167,8 @@ export type TableModel<T> = {
   /** Server: the footer values the server computed for this request. */
   totals: Totals | undefined
   phase: ResolvedPhase
+  /** The caller passed a `phase`: only then does the root tell `basalt-ui shot` its phase while ready (static rows have no load states to force). */
+  phased: boolean
   /** Skeleton rows of a loading table: the rows it last showed, its planned page or `bodyRows`, else the default of `phases.tsx`. */
   skeletonRows: number | undefined
   /** Rows matching the request, `undefined` while unknown. */
@@ -1050,6 +1052,7 @@ export function useDataTable<
     matched,
     totals: mode.kind === 'server' && 'totals' in mode ? mode.totals : undefined,
     phase,
+    phased: options.phase !== undefined,
     skeletonRows:
       lastRows ??
       plannedRows(

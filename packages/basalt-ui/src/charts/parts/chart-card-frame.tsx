@@ -58,9 +58,16 @@ function ErrorArm({
       className="flex h-full min-h-24 flex-col items-center justify-center gap-2 px-(--basalt-card-edge) py-3 text-center"
     >
       <p className="text-sm text-foreground">
-        {kind === undefined && title?.trim()
-          ? t('common.couldNotLoad', title)
-          : t(ERROR_KEY[kind ?? 'default'])}
+        <span className="inline-flex max-w-full items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            data-slot="error-dot"
+            className="size-1.5 shrink-0 rounded-full bg-bad"
+          />
+          {kind === undefined && title?.trim()
+            ? t('common.couldNotLoad', title)
+            : t(ERROR_KEY[kind ?? 'default'])}
+        </span>
       </p>
       {message !== undefined && kind === undefined && (
         <p className="text-xs text-muted-foreground">{message}</p>
@@ -139,6 +146,8 @@ export type PhaseBoxProps = {
   className: string
   /** A floor over the box's height class: stacked panes grow the box to hold each pane's floor. */
   minHeight?: string | undefined
+  /** The caller passed a `phase` or `empty`: a ready box then prints `data-phase` too. */
+  phased: boolean
 }
 
 /**
@@ -152,13 +161,14 @@ export function PhaseBox({
   className,
   title,
   minHeight,
+  phased,
 }: PhaseBoxProps): ReactElement {
   const t = useMessages(common)
   const phase = resolved.tag === 'stale' ? 'stale' : 'ready'
   return (
     <div
       data-slot="chart-box"
-      data-phase={resolved.tag}
+      data-phase={phased || resolved.tag !== 'ready' ? resolved.tag : undefined}
       aria-busy={resolved.tag === 'loading' || undefined}
       className={cn('relative flex min-h-0 min-w-0 flex-col overflow-clip', className)}
       style={minHeight === undefined ? undefined : { minHeight }}
