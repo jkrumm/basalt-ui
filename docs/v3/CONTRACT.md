@@ -240,7 +240,7 @@ Free to change in a minor, with no migration row:
   need. The ids, tags and names in sections 4 and 7 are frozen; the prose is not.
 - **Placement.** Which directory a harness receives a rule, skill, subagent or hook entry in (`.claude/`, `.agents/`,
   `.codex/`, `.opencode/` today) follows each harness's own docs; `sync` moves a file and retires the old path.
-- **The eject format.** The header line, the `<root>#<name>` key and the seed digest are experimental in 3.x
+- **The eject format.** The header line, the `<root>#<name>` key and the seed digest may change in a minor
   (`eject --help` says so).
 - **`basalt-ui/ai`.** The message-part and block surface follows the model APIs it wraps and may change in a minor.
 - **Internals.** Any module no section above names, `src/core` and the helpers of § 2, generated file layouts.
