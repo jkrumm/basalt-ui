@@ -485,6 +485,15 @@ describe('release plugin — notes', () => {
     expect(notes.indexOf('<details>')).toBeGreaterThan(notes.indexOf('Pick rows'))
   })
 
+  it('links the comparison instead of the commit list on a major', () => {
+    const notes = generateNotes({}, releaseContext(withNotes(), '2.0.0'))
+    expect(notes).not.toContain('<details>')
+    expect(notes).not.toContain('keep `<Table>`')
+    expect(notes).toEndWith(
+      '2 commits to packages/basalt-ui: [full comparison](https://github.com/jkrumm/basalt-ui/compare/v1.0.0...v2.0.0)',
+    )
+  })
+
   it('moves next.md to the version and generates the same text after the release commit', () => {
     const repo = withNotes()
     const context = releaseContext(repo)

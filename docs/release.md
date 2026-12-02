@@ -20,7 +20,8 @@ published to npm and GitHub should have been read first.
 2. `make release` and `make release-dry` refuse a missing or empty next.md, and one that a later
    `feat`, `fix`, `perf` or `revert` commit on the package has outdated; they list those commits.
 3. semantic-release publishes next.md as the CHANGELOG.md entry and the GitHub release body, followed
-   by the package's commit list in a collapsed block (cut at 60,000 characters).
+   by the package's commit list in a collapsed block (cut at 60,000 characters). A major (`x.0.0`)
+   links the full comparison in one line instead: its list runs to thousands of commits.
 4. Its release commit moves the text to `releases/<version>.md` and leaves next.md empty.
 
 `scripts/release-plugin.ts` does 3 and 4. It also path-filters the version: only commits touching
