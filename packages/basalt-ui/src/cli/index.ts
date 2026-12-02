@@ -436,7 +436,7 @@ export function run(argv: string[], cwd: string = process.cwd()): number | Promi
     case 'docs':
       return docs(flags, packageRoot())
     case 'parts':
-      return parts(flags, packageRoot())
+      return parts(flags, packageRoot(), cwd)
     case 'eject':
       return eject(flags, cwd)
     case 'add':

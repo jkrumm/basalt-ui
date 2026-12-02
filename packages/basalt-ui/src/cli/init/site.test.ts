@@ -9,7 +9,13 @@ import { dirname, join, resolve } from 'node:path'
 
 import { loadProject, runTemplateClasses } from '../lint/engine'
 import { templateClassFindings } from '../lint/template-classes'
+import { buildContext } from '../doctor'
+import { siteUrlNotice } from '../doctor/app'
+import { designLoopLines } from '../board-freshness'
+import { parts } from '../docs'
+import { packageRoot } from '../index'
 import { init } from './index'
+import { peerPlan } from './steps'
 import { renderAstroConfig } from './site'
 
 const STOCK_DIR = resolve(import.meta.dirname, '../../../tests/fixtures/stock/create-astro')
@@ -23,15 +29,25 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 
-async function siteRepo(config = STOCK): Promise<{ dir: string; log: string }> {
+const STOCK_INDEX = readFileSync(join(STOCK_DIR, 'minimal.index.astro'), 'utf8')
+
+async function siteRepo(
+  config = STOCK,
+  pages: Record<string, string> = {},
+  scripts = '',
+): Promise<{ dir: string; log: string }> {
   const dir = mkdtempSync(resolve(tmpdir(), 'basalt-site-'))
   dirs.push(dir)
   mkdirSync(join(dir, '.git'))
   writeFileSync(
     join(dir, 'package.json'),
-    '{ "name": "site", "private": true, "type": "module" }\n',
+    `{ "name": "site", "private": true, "type": "module"${scripts} }\n`,
   )
   writeFileSync(join(dir, 'astro.config.mjs'), config)
+  for (const [page, text] of Object.entries(pages)) {
+    mkdirSync(dirname(join(dir, page)), { recursive: true })
+    writeFileSync(join(dir, page), text)
+  }
   const lines: string[] = []
   const saved = { log: console.log, error: console.error }
   console.log = console.error = (...args: unknown[]) => void lines.push(args.join(' '))
@@ -52,7 +68,7 @@ describe('init --profile site', () => {
     expect(read('src/layouts/Layout.astro')).toContain(
       "import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'",
     )
-    expect(read('src/layouts/Layout.astro')).toContain('<SiteHead {...head} />')
+    expect(read('src/layouts/Layout.astro')).toContain('<SiteHead {...head}>')
     expect(read('src/layouts/Layout.astro')).toContain('<html lang={lang} dir="ltr">')
     expect(read('.gitignore').split('\n')).toContain('.basalt/sources.css')
     expect(existsSync(join(dir, '.claude/rules/basalt-site.md'))).toBe(true)
@@ -120,6 +136,94 @@ describe('init --profile site', () => {
     expect(found).toContain('3 basalt/color-literal')
     expect(found).toContain('3 basalt/viewport-keyed')
     expect(found.some((f) => f.startsWith('5 '))).toBe(false)
+  })
+})
+
+describe('init --profile site: a stock create-astro project', () => {
+  it('moves the stock index.astro onto the layout and keeps its favicon through the head slot', async () => {
+    const { dir } = await siteRepo(STOCK, { 'src/pages/index.astro': STOCK_INDEX })
+    const page = readFileSync(join(dir, 'src/pages/index.astro'), 'utf8')
+    expect(page).not.toContain('<html')
+    expect(page).toContain("import Layout from '../layouts/Layout.astro'")
+    expect(page).toContain('<Fragment slot="head">')
+    expect(page).toContain('href="/favicon.svg"')
+    expect(page).toContain('href="/favicon.ico"')
+    expect(readFileSync(join(dir, 'src/layouts/Layout.astro'), 'utf8')).toContain(
+      '<SiteHead {...head}><slot name="head" /></SiteHead>',
+    )
+  })
+
+  it("leaves a page of the site's own, and a rerun, as they are", async () => {
+    const own = '---\n---\n<html lang="de"><body>mine</body></html>\n'
+    const kept = await siteRepo(STOCK, { 'src/pages/index.astro': own })
+    expect(readFileSync(join(kept.dir, 'src/pages/index.astro'), 'utf8')).toBe(own)
+  })
+
+  it('keeps the // @ts-check line, and asks for `site` until the config has one', async () => {
+    const { dir, log } = await siteRepo()
+    expect(readFileSync(join(dir, 'astro.config.mjs'), 'utf8').split('\n')[0]).toBe('// @ts-check')
+    expect(log).toContain('to do: set `site` in astro.config.mjs')
+    const withSite = await siteRepo(
+      WIRED.replace('integrations:', "site: 'https://example.com',\n  integrations:"),
+    )
+    expect(withSite.log).not.toContain('set `site`')
+  })
+
+  it('doctor names a missing `site` as an advisory line, never a finding', async () => {
+    const { dir } = await siteRepo()
+    const notice = siteUrlNotice(buildContext(dir, {}))
+    expect(notice).toContain('astro.config.mjs sets no `site`')
+    writeFileSync(
+      join(dir, 'astro.config.mjs'),
+      WIRED.replace('integrations:', "site: 'https://example.com',\n  integrations:"),
+    )
+    expect(siteUrlNotice(buildContext(dir, {}))).toBeNull()
+  })
+
+  it('makes check type-check, and installs astro check, typescript 6 and the MDX integration', async () => {
+    const { dir } = await siteRepo(STOCK, {}, ', "scripts": { "build": "astro build" }')
+    const scripts = (
+      JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
+        scripts: Record<string, string>
+      }
+    ).scripts
+    expect(scripts['check']).toMatch(/^\S+ run lint && astro check && \S+ run build$/)
+    const plan = peerPlan(packageRoot(), 'site', false)
+    expect(plan.dev).toHaveProperty('@astrojs/check')
+    expect(plan.dev['typescript']).toMatch(/^6\.\d+\.\d+$/)
+    expect(plan.runtime).toHaveProperty('@astrojs/mdx')
+    expect(plan.runtime).toHaveProperty('react')
+    expect(peerPlan(packageRoot(), 'app', false).runtime).not.toHaveProperty('@astrojs/mdx')
+  })
+
+  it('names the site skill and no reviewer, and no board before a first shot', async () => {
+    const { dir, log } = await siteRepo()
+    expect(log).toContain('next: the agent continues with the basalt-site skill')
+    expect(log).not.toContain('basalt-app skill')
+    expect(log).not.toContain('reviewer')
+    mkdirSync(join(dir, 'src'), { recursive: true })
+    writeFileSync(join(dir, 'src/page.css'), '')
+    const quiet = { playwright: () => '1.0.0' }
+    expect(designLoopLines(dir, ['src'], quiet, true).join('\n')).not.toContain('UI changed')
+    expect(designLoopLines(dir, ['src'], quiet, false).join('\n')).toContain('UI changed')
+  })
+
+  it('lists Prose under basalt-ui/static in a site install, and under page elsewhere', async () => {
+    const { dir } = await siteRepo()
+    const listed = (cwd: string): string | null => {
+      const lines: string[] = []
+      const saved = console.log
+      console.log = (...args: unknown[]) => void lines.push(args.join(' '))
+      try {
+        parts(['--json'], packageRoot(), cwd)
+      } finally {
+        console.log = saved
+      }
+      const all = JSON.parse(lines.join('\n')) as { name: string; import: string | null }[]
+      return all.find((p) => p.name === 'Prose')?.import ?? null
+    }
+    expect(listed(dir)).toBe('basalt-ui/static')
+    expect(listed(tmpdir())).toBe('basalt-ui/page')
   })
 })
 

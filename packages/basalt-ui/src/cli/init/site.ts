@@ -16,8 +16,13 @@ export const ASTRO_CONFIGS = [
 export const SITE_LAYOUT_TEMPLATE = 'agent/templates/site-layout.astro.tpl'
 export const SITE_LAYOUT = 'src/layouts/Layout.astro'
 
+/** The starter page that replaces create-astro's untouched `index.astro`: it uses the layout above. */
+export const SITE_INDEX_TEMPLATE = 'agent/templates/site-index.astro.tpl'
+export const SITE_INDEX = 'src/pages/index.astro'
+
 /** The config `init` writes over create-astro's untouched one. */
-export const renderAstroConfig = (): string => `import react from '@astrojs/react'
+export const renderAstroConfig = (): string => `// @ts-check
+import react from '@astrojs/react'
 import { defineConfig } from 'astro/config'
 import { basaltAstro } from 'basalt-ui/astro'
 
@@ -26,6 +31,9 @@ export default defineConfig({
   integrations: [react(), basaltAstro()],
 })
 `
+
+/** True when the config sets `site`: without it `SiteHead` writes no canonical URL. */
+export const hasSiteUrl = (text: string): boolean => /^\s*site\s*:/m.test(text)
 
 /** True when the config already adds `basaltAstro()` after `react()`: it is left as it is. */
 export function hasBasaltAstro(text: string): boolean {

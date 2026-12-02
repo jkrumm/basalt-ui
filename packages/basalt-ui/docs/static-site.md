@@ -1,5 +1,7 @@
 # A static site on the tokens
 
+This page is the `tokens` profile: the CSS entries and one head script, for a page that is not an Astro project. A content site on Astro takes the `site` profile instead, which runs React parts at build time: `docs/astro.md` (`basalt-ui docs astro`).
+
 A static page needs no React, no Tailwind and no framework of yours. `basalt-ui` ships the token layer as four
 CSS entries, one head script and one CLI verb. They read the same `--basalt-*` variables an app built
 on the component layer reads, so a landing page and the product look like one thing.

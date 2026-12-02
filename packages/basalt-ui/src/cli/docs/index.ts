@@ -3,7 +3,13 @@
  * ships in the tarball, so both read the installed package the CLI runs from. Lookup and frontmatter
  * live in ./catalog.
  */
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+import { findManifestAbove } from '../install-root'
+import { MANIFEST_PATH, readManifest } from '../manifest'
 import { findDoc, isPathQuery, nearNames, partDocs, readDocs } from './catalog'
+import type { PartDoc } from './catalog'
 
 export function docs(flags: readonly string[], pkgRoot: string): number {
   const [query, ...extra] = flags
@@ -33,8 +39,27 @@ export function docs(flags: readonly string[], pkgRoot: string): number {
   return 0
 }
 
-export function parts(flags: readonly string[], pkgRoot: string): number {
-  const list = partDocs(readDocs(pkgRoot))
+/** The parts `basalt-ui/static` re-exports from another subpath: a site imports them from `static`. */
+const STATIC_REEXPORTS: ReadonlySet<string> = new Set(['Prose'])
+
+/** True when every root the manifest at or above `cwd` declares is a `site`. */
+function isSiteInstall(cwd: string): boolean {
+  const root = existsSync(resolve(cwd, MANIFEST_PATH)) ? cwd : findManifestAbove(cwd)
+  const read = root === null ? null : readManifest(root)
+  if (read === null || 'error' in read) return false
+  const profiles = Object.values(read.manifest.roots)
+  return profiles.length > 0 && profiles.every((profile) => profile === 'site')
+}
+
+/** In a site install a re-exported part lists under `basalt-ui/static`, the subpath the site imports it from. */
+const forSite = (list: PartDoc[]): PartDoc[] =>
+  list.map((part) =>
+    STATIC_REEXPORTS.has(part.name) ? { ...part, import: 'basalt-ui/static' } : part,
+  )
+
+export function parts(flags: readonly string[], pkgRoot: string, cwd?: string): number {
+  const all = partDocs(readDocs(pkgRoot))
+  const list = cwd !== undefined && isSiteInstall(cwd) ? forSite(all) : all
   if (flags.includes('--json')) {
     console.log(JSON.stringify(list, null, 2))
     return 0

@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { dirname } from 'node:path'
 import { SOURCES_PATH } from '../../vite/sources'
 import { resolveAppDir } from '../index'
+import { hasSiteUrl } from '../init/site'
 import { isCodeRoutedApp } from '../router-wiring'
 import { routePatterns, typechecksBeforeTree } from '../route-tree'
 import { filesUnder, need, readJson, readText, rootFiles, rootsOf, verdictOf } from './types'
@@ -313,5 +314,22 @@ const check12 = (name: string): Check => ({
     return verdictOf(findings, 'app wiring is complete')
   },
 })
+
+/**
+ * An advisory line for a site whose Astro config sets no `site`: `SiteHead` writes no canonical URL
+ * without it. Not a finding: the URL is the owner's, so a fresh `init` still passes doctor.
+ */
+export function siteUrlNotice(ctx: Ctx): string | null {
+  const manifest = ctx.manifest
+  if (manifest === null || manifest.profile !== 'site') return null
+  const configs = astroConfigs(
+    ctx,
+    rootsOf(manifest).map(([root]) => root),
+  )
+  const bare = configs.find((c) => !hasSiteUrl(c.text))
+  return bare === undefined
+    ? null
+    : `${bare.file} sets no \`site\`: SiteHead writes no canonical URL; set it to the deployed URL`
+}
 
 export const appChecks: Check[] = [check12('app-wiring')]

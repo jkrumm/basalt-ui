@@ -63,7 +63,7 @@ for f in \
   agent/rules/basalt-state.md agent/rules/basalt-charts.md agent/rules/basalt-site.md \
   agent/templates/DESIGN.md.tpl agent/templates/AGENTS-block.md.tpl \
   agent/templates/AGENTS-block.tokens.md.tpl agent/templates/AGENTS-block.site.md.tpl \
-  agent/templates/site-layout.astro.tpl agent/templates/main.tpl \
+  agent/templates/site-layout.astro.tpl agent/templates/site-index.astro.tpl agent/templates/main.tpl \
   agent/templates/_app.tpl agent/templates/_app-error.tpl agent/templates/_app-missing.tpl \
   agent/templates/_app-pending.tpl agent/templates/_app-index.tpl agent/templates/__root.start.tpl agent/templates/router.start.tpl \
   agent/templates/main.i18n.tpl agent/templates/nav.i18n.tpl agent/templates/_app-error.i18n.tpl \

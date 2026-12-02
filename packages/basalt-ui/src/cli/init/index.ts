@@ -311,7 +311,9 @@ export async function init(
     await (deps.doctor ?? ((dir) => doctor(dir)))(root)
   }
   console.log(
-    'next: the agent continues with the basalt-app skill (references/setup.md): fix each line doctor printed, then run doctor again until it passes.',
+    args.profile === 'site'
+      ? 'next: the agent continues with the basalt-site skill: fix each line doctor printed, then run doctor again until it passes.'
+      : 'next: the agent continues with the basalt-app skill (references/setup.md): fix each line doctor printed, then run doctor again until it passes.',
   )
   const note = sessionNote(before, bases)
   if (note !== null) console.log(`\n${note}`)

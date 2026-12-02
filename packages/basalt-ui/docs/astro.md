@@ -10,19 +10,20 @@ router, every word a prop. The same parts render unchanged in a TanStack Start o
 These are the commands run against basalt-ui.com (`apps/marketing`) and a fresh Astro 7 project.
 
 ```sh
-bun add basalt-ui @astrojs/react react react-dom tailwindcss @tailwindcss/vite
-./node_modules/.bin/basalt-ui init --profile site
+bun add basalt-ui
+./node_modules/.bin/basalt-ui init --profile site --root src
 ```
 
-`init` wires a stock project with no hand edit: it puts `basaltAstro()` after `react()` in
+`init` installs the site's peers (`astro`, `@astrojs/react`, `@astrojs/mdx`, `react`, `react-dom`, `tailwindcss`, `@tailwindcss/vite`, and `typescript` with `@astrojs/check`) and wires a stock project with no hand edit: it puts `basaltAstro()` after `react()` in
 `astro.config.*` (adding `react()` to a config that has no integrations yet), writes
 `src/layouts/Layout.astro` when the site has none (`<BasaltFonts />`, `<SiteHead />`, `lang`, `dir`, a title and a
-description), ignores `.basalt/sources.css`, and places the site's agent set: the `basalt-tokens` and
+description), moves create-astro's untouched `src/pages/index.astro` onto that layout (the stock favicon links go through the layout's `head` slot into `SiteHead`), ignores `.basalt/sources.css`, makes `check` run `lint`, `astro check` and `build` (a wrong prop on a part or on the layout fails there), and places the site's agent set: the `basalt-tokens` and
 `basalt-site` rules and the `basalt-site` skill. A config it cannot read as stock is printed as a
 to-do; `doctor` fails until `basaltAstro()` follows `react()`.
 
 ```js
 // astro.config.mjs, as init leaves it
+// @ts-check
 import react from '@astrojs/react'
 import { basaltAstro } from 'basalt-ui/astro'
 import { defineConfig } from 'astro/config'
