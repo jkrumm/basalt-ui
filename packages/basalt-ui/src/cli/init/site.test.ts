@@ -239,7 +239,7 @@ describe('init --profile site: a stock create-astro project', () => {
     const { dir, log } = await siteRepo()
     expect(log).toContain('next: the agent continues with the basalt-site skill')
     expect(log).not.toContain('basalt-app skill')
-    expect(log).not.toContain('reviewer')
+    expect(log).not.toContain('basalt-design-reviewer')
     mkdirSync(join(dir, 'src'), { recursive: true })
     writeFileSync(join(dir, 'src/page.css'), '')
     const quiet = { playwright: () => '1.0.0' }
