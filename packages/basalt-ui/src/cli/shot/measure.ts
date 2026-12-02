@@ -88,9 +88,11 @@ export function measureAnchor(root: Element): Reading {
   const CHART = '[data-basalt-chart], [data-slot="spark-plot"]'
   const unseen = (el: Element): boolean => {
     for (let at = el.parentElement; at !== null && at !== root; at = at.parentElement) {
+      const style = getComputedStyle(at)
+      // A `display: contents` wrapper draws no box, so its overflow clips nothing.
+      if (style.display === 'contents') continue
       const box = at.getBoundingClientRect()
-      if ((box.width <= 1 || box.height <= 1) && getComputedStyle(at).overflow !== 'visible')
-        return true
+      if ((box.width <= 1 || box.height <= 1) && style.overflow !== 'visible') return true
     }
     return false
   }
