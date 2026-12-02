@@ -28,9 +28,10 @@ describe('InfoHint', () => {
     expect(panel.getAttribute('role')).toBe('group')
     // A closed panel stays in the document: it must not read as an open overlay.
     expect(document.querySelector('[role="dialog"]')).toBeNull()
-    expect(panel.textContent).toBe('Net revenueAfter refunds.')
-    const named = document.getElementById(panel.getAttribute('aria-labelledby') ?? '')
-    expect(named?.textContent).toBe('Net revenue')
+    // The title is drawn from `data-title`, never a second text node beside a heading.
+    expect(panel.getAttribute('data-title')).toBe('Net revenue')
+    expect(panel.textContent).toBe('After refunds.')
+    expect(panel.getAttribute('aria-label')).toBe('What Net revenue means')
     for (const slot of document.querySelectorAll('[data-slot]')) {
       expect(infoHintParts as readonly string[]).toContain(slot.getAttribute('data-slot') ?? '')
     }
@@ -57,11 +58,13 @@ describe('defineGlossary', () => {
   test('a term prints its definition under a capitalised title, in either capitalisation', () => {
     render(<Hint term="Errand" />)
     const errand = screen.getByRole('button', { name: 'What Errand means' })
-    expect(panelOf(errand).textContent).toBe('ErrandA step only a person can do.')
+    expect(panelOf(errand).getAttribute('data-title')).toBe('Errand')
+    expect(panelOf(errand).textContent).toBe('A step only a person can do.')
     cleanup()
     render(<Hint term="held signal" />)
     const held = screen.getByRole('button', { name: 'What Held signal means' })
-    expect(panelOf(held).textContent).toBe('Held signalA signal waiting on a decision.')
+    expect(panelOf(held).getAttribute('data-title')).toBe('Held signal')
+    expect(panelOf(held).textContent).toBe('A signal waiting on a decision.')
   })
 
   test('two terms that differ only in case throw, naming both as written', () => {

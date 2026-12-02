@@ -325,6 +325,15 @@ describe('anatomy', () => {
     ).toBeNull()
   })
 
+  test('the card title is one text node: the info panel draws its own from an attribute', () => {
+    const el = html(<ChartCard title="Requests" info="Requests served." chart={() => null} />)
+    const matches = [...el.querySelectorAll('*')].filter(
+      (node) => node.children.length === 0 && node.textContent === 'Requests',
+    )
+    expect(matches).toHaveLength(1)
+    expect(el.querySelector('[data-info-panel]')?.getAttribute('data-title')).toBe('Requests')
+  })
+
   test('header: title, subtitle, info glyph, controls once, menu slot', () => {
     const el = html(
       <ChartCard
