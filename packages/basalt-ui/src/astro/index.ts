@@ -23,8 +23,11 @@ import { siteScript } from '../static/site-script'
 import { installedPackage } from '../vite/graph'
 import { SOURCES_PATH } from '../vite/sources'
 import { withTableSheet } from '../vite/table-sheet'
+import type { SiteMdxLabels } from '../static/mdx'
 import { injectPageScripts, removeUnusedBundles } from './build'
 import { deadIslandMessage, deadIslands } from './islands'
+import { wireNotes } from './notes'
+import type { MarkdownConfig } from './notes'
 import { renderSiteSources, siteImports } from './sources'
 
 export { ASTRO_PARTS } from './parts'
@@ -37,7 +40,7 @@ export type { IslandMessages } from './mdx/messages'
 /** The slice of Astro's `astro:config:setup` hook this integration calls; typed here so basalt needs no `astro` dependency. */
 export type AstroSetupHook = (options: {
   command?: string
-  config: { root: URL; adapter?: unknown }
+  config: { root: URL; adapter?: unknown; markdown?: MarkdownConfig }
   updateConfig: (config: Record<string, unknown>) => unknown
   injectScript: (stage: 'head-inline' | 'page-ssr', content: string) => void
 }) => void | Promise<void>
@@ -71,6 +74,13 @@ export type BasaltAstroOptions = {
    * Default `true`; `false` for a site that imports `basalt-ui/static.css` and lists its sources itself.
    */
   sources?: boolean
+  /**
+   * Give plain `.md` content the parts an `.mdx` page gets from `siteMdxComponents`: a copy button on each
+   * code block, an anchor on each `h2`-`h4` and a scroller around each table. The words are yours, as for the
+   * MDX map. Default off: Markdown renders as Astro writes it, which suits a Starlight docs site. An `.mdx`
+   * file is never touched. Works with Astro's `satteri` and `unified` Markdown processors.
+   */
+  markdown?: SiteMdxLabels
 }
 
 /** The css token sheets the nearest `.basalt/manifest.json` at or above `root` records, absolute. */
@@ -196,6 +206,7 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
           }))
           updateConfig({ vite: { plugins }, fonts })
         }
+        if (options.markdown !== undefined) wireNotes(config.markdown, options.markdown)
         const sheet =
           options.sources === false
             ? 'basalt-ui/static.css'
