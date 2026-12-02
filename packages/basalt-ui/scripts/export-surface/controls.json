@@ -20,5 +20,6 @@
   "spec",
   "toSubmitErrors",
   "useAppearance",
-  "useFormDraft"
+  "useFormDraft",
+  "useLocalControl"
 ]
