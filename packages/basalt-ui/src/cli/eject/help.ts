@@ -6,7 +6,7 @@ export const EJECT_HELP = `Usage: basalt-ui eject <name> --reason "<why>" [--app
        basalt-ui eject <name> --undo [--app <root>]
 
 What eject writes (the header line, the ejected["<root>#<name>"] row, the seed digest the build
-checks) is part of the 3.x contract: a change to it ships with a migration row.
+checks) may change in a minor release.
 
 Takes ownership of one primitive. The import specifier never changes: basalt() from basalt-ui/vite
 aliases basalt-ui/ui/<name> to the local file from the manifest, so npm composites follow it, and

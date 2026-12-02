@@ -8,6 +8,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
+import { EJECT_HELP } from './eject/help'
 import { unknownFlag, USAGE } from './help'
 import { run } from './index'
 import { MANIFEST_PATH } from './manifest'
@@ -205,6 +206,7 @@ describe('basalt-ui --help', () => {
   it('labels no surface experimental and no longer offers doctor --from', () => {
     // The owner's decision of 2026-11-30: no experimental label; an unproven surface is proved in a trial.
     expect(USAGE).not.toMatch(/experimental/i)
+    expect(EJECT_HELP).not.toMatch(/experimental/i)
     expect(USAGE).not.toContain('doctor [--from')
   })
 })
