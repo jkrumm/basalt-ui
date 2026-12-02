@@ -43,11 +43,14 @@ export function backingMarks(opts: {
   scale: 'y' | 'y2'
   /** The rect's paint: the card's own color by default, a leader's ink when the boxes are hairlines. */
   fill?: string
+  /** `domain` is in a warped space (a log axis' decades): the inverse that carries a position back to a value. */
+  unwarp?: (w: number) => number
 }): ChartMarks {
   const { boxes, frame, domain, scale } = opts
   if (boxes.length === 0 || frame.width <= 0 || frame.height <= 0) return []
   const [lo, hi] = [Math.min(...domain), Math.max(...domain)]
-  const valueAt = (py: number): number => hi - (py / frame.height) * (hi - lo)
+  const valueAt = (py: number): number =>
+    (opts.unwarp ?? ((w: number) => w))(hi - (py / frame.height) * (hi - lo))
   const rects = boxes.map((b) => ({
     fx0: b.left / frame.width,
     fx1: (b.left + b.width) / frame.width,

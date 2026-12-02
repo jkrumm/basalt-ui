@@ -13,7 +13,7 @@ import { CartesianPlot } from './cartesian'
 /** A series of `mark: 'bar'` or `mark: 'line'` (an overlay). */
 export type BarsSeries<D> = Extract<Series<D>, { mark: 'bar' | 'line' }>
 
-export type BarsProps<D> = Omit<CartesianChartBase<D>, 'series' | 'marks' | 'y'> &
+export type BarsProps<D> = Omit<CartesianChartBase<D>, 'series' | 'marks' | 'y' | 'naming'> &
   ChartName & {
     series: readonly BarsSeries<D>[]
     /** A bar stands on zero, so `y` takes no `scale`: a log y is a type error here. */

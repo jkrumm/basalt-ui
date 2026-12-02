@@ -33,7 +33,6 @@ Bars<D>(props: BarsProps<D>): ReactElement
   selection?: ChartSelection<D>
   focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
   axes?: "x" | "all" | "none"  // Which axes the chart draws
-  naming?: "auto" | "legend" | "endLabels"  // Who names the lines: `'auto'` (default: end labels from the wide class on a chart tall enough to hold them, the legend below it), `'legend'` or `'endLabels'`
   label: string
   series: readonly BarsSeries<D>[]
   y?: Omit<YConfig, "scale">  // A bar stands on zero, so `y` takes no `scale`: a log y is a type error here

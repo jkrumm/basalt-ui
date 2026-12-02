@@ -35,6 +35,8 @@ export type ChartSeries<T> = {
   /** `dot` is a filled dot swatch, `ring` a hollow one (a scatter's keys); `hollow` is an outlined
    * square (a seam-drawn open mark). */
   mark?: 'line' | 'bar' | 'area' | 'dot' | 'ring' | 'hollow' | undefined
+  /** A custom series (`Series` `mark: 'custom'`): the page draws its marks, so its axis keeps a zero baseline whatever its swatch. */
+  custom?: true | undefined
   /** Default `'solid'`; `'dashed'` is `BASALT.dashArray` on the line, the legend and the tooltip. */
   dash?: 'solid' | 'dashed' | undefined
   /** Interpolation between points. Default `'linear'`: discrete values (a daily total, a monthly

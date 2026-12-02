@@ -441,6 +441,8 @@ export function xRefLineMarks<X extends ChartX>(opts: {
   plotHeight?: number | undefined
   /** The left y domain: a caption forced over a mark is drawn on a surface backing, which needs the plot's px and values. */
   domain?: readonly [number, number] | undefined
+  /** `domain` is in a warped space (a log axis' decades): the inverse that carries a position back to a value. */
+  unwarp?: ((w: number) => number) | undefined
 }): ChartMarks {
   const fontSize = BASALT.text.micro
   const spots = xRefLabelSpots({
@@ -486,6 +488,7 @@ export function xRefLineMarks<X extends ChartX>(opts: {
             frame: { width: opts.plotWidth as number, height: opts.plotHeight as number },
             domain: opts.domain,
             scale: 'y',
+            ...(opts.unwarp !== undefined && { unwarp: opts.unwarp }),
           })
         : []
     return [

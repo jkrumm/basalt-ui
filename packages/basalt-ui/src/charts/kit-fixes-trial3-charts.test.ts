@@ -53,6 +53,12 @@ describe('a line axis draws the data extent', () => {
     expect(lo).toBe(0)
   })
 
+  test('a custom series, whatever its swatch, keeps zero', () => {
+    expect(
+      resolveYDomain(undefined, rows, [{ ...price, mark: 'line', custom: true }], [], 5)[0],
+    ).toBe(0)
+  })
+
   test('a bar, a dot or a custom mark on the axis keeps zero', () => {
     for (const mark of ['bar', 'dot'] as const) {
       expect(resolveYDomain(undefined, rows, [{ ...price, mark }], [], 5)[0]).toBe(0)
@@ -160,6 +166,19 @@ describe('a rule caption no spot holds is drawn on a backing', () => {
     expect(spots(() => true)[0]?.over).toBe(true)
     // The rule, the backing and the caption.
     expect(marks(() => true)).toHaveLength(3)
+    // A log axis hands its decades and the way back to values: the backing is still there.
+    expect(
+      xRefLineMarks({
+        lines,
+        fraction: (x) => x as number,
+        top: 100,
+        plotWidth: 700,
+        plotHeight: 300,
+        blocked: () => true,
+        domain: [0, 2],
+        unwarp: (w) => 10 ** w,
+      }),
+    ).toHaveLength(3)
     // No domain to place a backing in: the caption alone, as before.
     expect(
       xRefLineMarks({
