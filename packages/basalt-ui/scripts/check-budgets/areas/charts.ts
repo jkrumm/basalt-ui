@@ -110,7 +110,9 @@ export const rows: readonly RowDef[] = [
     // tooltip note row and the engine's mark-state module, now a chunk the entry shares with the painter.
     // 163500 -> 163600 (Issue 4068): 163594 B measured, +~120 B gz over master (163470): the inside y labels handed to
     // the extremes captions, so a caption level with one starts right of it.
-    ceiling: 163600,
+    // 163600 -> 163700 (Issue 4250): 163601 B measured in CI, +~7 B gz for the chart card printing its phase only when the
+    // page passes one, the error dot and the range navigator's end handle room.
+    ceiling: 163700,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -161,6 +163,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 163600,
+      to: 163700,
+      consumer:
+        'the final review (Issue 4250): a chart card prints its phase only when the page passes one, its error arm leads with the error dot, and the range navigator keeps room for its end handle',
+      repo: 'basalt-ui',
+    },
     {
       from: 163500,
       to: 163600,
