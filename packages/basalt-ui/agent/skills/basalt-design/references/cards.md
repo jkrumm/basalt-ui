@@ -36,6 +36,7 @@ not guarded:
 
 - A card that holds a list ([DataPanel](node_modules/basalt-ui/docs/data-panel.md)) or a strip states its figure with its pill in the inset, or the page puts the figure in a [ChartCard](node_modules/basalt-ui/docs/chart-card.md) `figure` beside it. A figure in a subtitle reads as prose, and only the inset takes a pill.
 - A page whose body is rows leads with a card (the figure that answers and its base), then the rows; a strip of bare counts or one sentence over a flush table falls short.
+- A row-shaped card's title is one line and may be cut with an ellipsis ([phone](phone.md) § A long name in a row); the full name stays one press away and in the accessible name.
 
 ## Every figure has a baseline
 
