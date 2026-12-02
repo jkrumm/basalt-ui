@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast ci-gate check-pre check-pre-fast check-post gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry sync-self regen merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-fragment ci-gate check-pre check-pre-fast check-post gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry sync-self regen merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -45,8 +45,17 @@ endif
 # The lead's local check (project.yaml `checks.fast`): the static gates, the builds, the unit tests the branch reaches
 # and the pack test. It runs no browser suite: CI runs those on the pull request head.
 check-fast: ## Local check for a lead: static gates, builds, the unit tests the branch reaches, pack-test; the browser suites run in the pull request's CI
+	@$(MAKE) --no-print-directory check-fragment
 	@$(MAKE) --no-print-directory check-pre-fast
 	@$(MAKE) --no-print-directory check-post
+
+# The release-notes gate (docs/release.md): a feat or fix commit that changes what an app can notice in packages/basalt-ui
+# adds a changie fragment. Local only: CI has no base branch to compare, so `make release` refuses a release with no
+# fragment at all. The last line parses every pending fragment, so a bad one fails on its branch and not at the release.
+check-fragment: ## Release-notes gate: a feat/fix commit under packages/basalt-ui needs a changie fragment (check-fast only)
+	@bash scripts/check-fragment.test.sh
+	@bash scripts/check-fragment.sh origin/master
+	@node_modules/.bin/changie batch 999.0.0 --dry-run >/dev/null
 
 # What CI's `gate` job runs as `make check CI_SPLIT=1` (.github/workflows/ci.yml): the steps of `check` that no other CI job runs. The `checks`
 # job runs the formatters, lint, typecheck, budgets, coverage, drift and contract-frozen gates (the `gate` job runs the pack test after `ci-gate`), the `unit` job

@@ -156,13 +156,13 @@ chore: bump dev dep
 committed **separately** from everything else. The lefthook `isolated-basalt-ui` pre-commit hook
 fails a mixed staging set.
 
-**Pre-commit hooks** (lefthook): oxlint + oxfmt on staged files; commitlint on the message.
-
 **Commit type discipline** (which types release, and when `feat!:` / `BREAKING CHANGE:` may appear): Read `docs/release.md` before committing a `feat`, `fix` or breaking change.
+
+**Release notes are written with the change:** a `feat` or `fix` under `packages/basalt-ui` that an app can notice adds a changie fragment in its commit (`bunx changie new --kind <Added|Changed|Fixed|Removed|Security|Breaking> --body "<sentence for the user>" --interactive=false`); `make check-fast` fails without one.
 
 ## Release Process
 
-One channel: `master` publishes to npm `latest`. Release only through `make release`, never by dispatching the release workflow by hand, and never queue a release unasked. Before a release, write its notes with the `release-notes` skill and Read `docs/release.md`: the notes check, the dry run, the version gate and the registry poll.
+One channel: `master` publishes to npm `latest`. Release only through `make release`, never by dispatching the release workflow by hand, and never queue a release unasked. Before a release, run the `release-notes` skill and Read `docs/release.md` (fragments, dry run, version gate, registry poll).
 
 ```bash
 make release-dry   # preview only

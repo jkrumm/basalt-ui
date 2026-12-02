@@ -13,8 +13,7 @@
 #     `prepare` step, which a dry run SKIPS, so nothing else in the pipeline can catch a bad
 #     migration row or an unmapped removal;
 #   • a CI-green preflight (`ci_green`: the newest non-release commit's CI run must be completed/success);
-#   • a release-notes preflight (`notes_fresh`): releases/next.md is written and covers every
-#     version-bumping package commit;
+#   • a release-notes preflight (`notes_ready`): the changie fragments written with each change are on master;
 #   • a dry run first, ALWAYS, with the computed version and the notes it would publish read back
 #     before the real one is offered (only commits touching the package count: scripts/release-plugin.ts);
 #   • the version gate (`version_gate`, tested in scripts/release.test.ts): before GA only the
@@ -140,40 +139,20 @@ ci_green() {
   fi
 }
 
-# notes_fresh <branch> <package_path>
-# The release publishes <package_path>/releases/next.md (scripts/release-plugin.ts), written by hand
-# before it. Its `<!-- covers: <sha> -->` line names the newest package commit its writer read.
-# Returns 1 with the reason on stderr when the file on origin/<branch> is missing, has no text under
-# its headings, names no commit of the branch, or a feat, fix, perf or revert commit on the package
-# came after that commit (each is listed).
-notes_fresh() {
-  local branch="${1:-}" package_path="${2:-}" notes content covered log uncovered
-  local hint='Write them with the release-notes skill (.claude/skills/release-notes/SKILL.md), through a PR.'
-  notes="$package_path/releases/next.md"
-  if ! content=$(git show "origin/$branch:$notes" 2>/dev/null); then
-    echo "release notes: $notes is missing on origin/$branch. $hint" >&2
+# notes_ready <branch> <package_path>
+# The release publishes the notes changie builds from the fragments in <package_path>/.changes/unreleased
+# (scripts/release-plugin.ts), one written with each change (docs/release.md). Returns 1 with the reason
+# on stderr when origin/<branch> holds no fragment and no lead: a release with commits and no fragment is
+# not cut, the merges still deploy. Which fragments a change needs is the gate of `make check-fast`
+# (scripts/check-fragment.sh); the plugin refuses what this cannot see (a pending lead on a patch).
+notes_ready() {
+  local branch="${1:-}" package_path="${2:-}" pending
+  if ! pending=$(git ls-tree --name-only "origin/$branch" "$package_path/.changes/unreleased/" 2>/dev/null); then
+    echo "release notes: cannot read $package_path/.changes/unreleased on origin/$branch." >&2
     return 1
   fi
-  if ! grep -qvE '^[[:space:]]*(#.*)?$' <<<"$(sed 's/<!--.*-->//' <<<"$content")"; then
-    echo "release notes: $notes is empty. $hint" >&2
-    return 1
-  fi
-  covered=$(sed -nE 's/^<!-- covers: ([0-9a-f]{7,40}) -->$/\1/p' <<<"$content" | head -n1)
-  if [ -z "$covered" ] || ! git merge-base --is-ancestor "$covered" "origin/$branch" 2>/dev/null; then
-    echo "release notes: $notes needs a '<!-- covers: <sha> -->' line naming a commit of $branch. $hint" >&2
-    return 1
-  fi
-  if ! log=$(git log --format='%h %s' "$covered..origin/$branch" -- "$package_path" 2>/dev/null); then
-    echo "release notes: cannot read the history of $package_path since $covered." >&2
-    return 1
-  fi
-  uncovered=$(grep -E '^[0-9a-f]+ ((feat|fix|perf|revert)(\([^)]*\))?!?:|Revert ")' <<<"$log" || true)
-  if [ -n "$uncovered" ]; then
-    {
-      echo "release notes: $notes is older than these commits to $package_path:"
-      sed 's/^/  /' <<<"$uncovered"
-      echo "$hint"
-    } >&2
+  if ! grep -qE '/(.+\.yaml|lead\.md)$' <<<"$pending"; then
+    echo "release notes: $package_path/.changes/unreleased holds no fragment on origin/$branch. Write one per user-visible change: bunx changie new (docs/release.md)." >&2
     return 1
   fi
 }
@@ -232,7 +211,7 @@ git fetch origin --quiet
 # 2.8.0 shipped on a red master: the head being released must have a green CI run (`ci_green`).
 ci_green "$BRANCH" || die "CI is not green on the head being released (reason above) — fix master, then release."
 
-notes_fresh "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
+notes_ready "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
 
 # The release step is `prepareCmd`: it writes the version over every `"since": "next"` in
 # `migrations/areas/*.json` and renders MIGRATING.md from them, and semantic-release SKIPS `prepare` in
@@ -362,7 +341,7 @@ echo "  ${last_tag:-none} → v$version  (${bump:-unknown})"
 # The text that would be published, rendered here from the same commit the dry run read.
 echo
 echo "── Release notes of v$version ──"
-bun scripts/release-plugin.ts notes "$version" "$last_tag" || die "cannot render the release notes (reason above)."
+bun scripts/release-plugin.ts notes "$version" || die "cannot render the release notes (reason above)."
 echo "── end of the notes ──"
 echo
 
