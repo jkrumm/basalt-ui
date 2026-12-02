@@ -182,8 +182,11 @@ export function rehypeNotes(
   }
 }
 
-/** The slice of Astro's resolved `markdown` config this wiring reads: the processor and its option bag. */
-export type MarkdownConfig = { processor?: { name: string; options?: Record<string, unknown> } }
+/**
+ * The slice of Astro's resolved `markdown` config this wiring reads: the processor and its option bag,
+ * typed `object` as Astro types it, so `basaltAstro()` stays an Astro integration under `astro check`.
+ */
+export type MarkdownConfig = { processor?: { name: string; options?: object } }
 
 /** Adds the notes plugin to the Markdown processor Astro will run. Throws for a processor it does not know. */
 export function wireNotes(markdown: MarkdownConfig | undefined, labels: SiteMdxLabels): void {
@@ -193,7 +196,7 @@ export function wireNotes(markdown: MarkdownConfig | undefined, labels: SiteMdxL
     throw new Error(
       `basaltAstro({ markdown }) adds its parts to the satteri and unified Markdown processors; markdown.processor is ${name === undefined ? 'missing' : `"${name}"`}. Drop the option or switch the processor.`,
     )
-  const options = (processor.options ??= {})
+  const options = (processor.options ??= {}) as Record<string, unknown>
   const key = name === 'satteri' ? 'hastPlugins' : 'rehypePlugins'
   const list = Array.isArray(options[key]) ? (options[key] as unknown[]) : (options[key] = [])
   list.push(name === 'satteri' ? satteriNotes(labels) : rehypeNotes(labels))
