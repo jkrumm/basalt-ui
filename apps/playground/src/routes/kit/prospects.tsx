@@ -272,7 +272,6 @@ function ProspectsPanel(): ReactElement {
         spec(store.widget.prospects.q, t`Search`, { as: 'search' }),
         spec(store.widget.prospects.industry, t`Industry`),
       ])}
-      phase="ready"
       empty={rows.length === 0 ? { cause: t`No company matches these filters.` } : null}
       bodySize={{ rows: 10 }}
       body={() => <DataTable table={table} />}
@@ -315,7 +314,6 @@ function VisitsCard(): ReactElement {
         spec(store.widget.visits.day, t`Day`, { as: 'date-stepper' }),
         spec(store.widget.visits.tone, t`Color`, { as: swatch }),
       ])}
-      phase="ready"
       figure={{ value: last?.visits ?? null, unit: 'visits', period: t`on the last day` }}
       chart={(box) => (
         <CartesianChart
