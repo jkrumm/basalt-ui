@@ -115,7 +115,8 @@ export const rows: readonly RowDef[] = [
     // 163700 -> 164800 (Issue 4313): 164463 B measured, +~860 B gz over master (163601) for the series-file ramp, the
     // data-extent line domain, the backing under a caption forced over a mark, the shortened band names, the held-run
     // band of a sparkline and the end labels' minimum plot.
-    ceiling: 164800,
+    // 164800 -> 165000 (Issue 4313): 164808 B measured in CI; the band names are measured as the engine measures a centred tick.
+    ceiling: 165000,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -168,7 +169,7 @@ export const raises: Raises = {
   'charts-three-kind': [
     {
       from: 163700,
-      to: 164800,
+      to: 165000,
       consumer:
         "trial 3's chart defaults (Issue 4313): a `colorBy` ramp from the series file, a line axis on the data's extent, a caption forced over a mark on a backing, shortened band names, a sparkline's held-run band and the end labels' minimum plot",
       repo: 'basalt-ui',
