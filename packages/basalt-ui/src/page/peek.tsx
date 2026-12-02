@@ -1,6 +1,7 @@
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { PANEL_MAX, PanelHandle, usePanelWidth } from '../core/panel'
 import { SheetToolsContext } from '../core/sheet-tools'
 import { cn } from '../core/cn'
@@ -26,7 +27,8 @@ import { Sheet, SheetContent } from '../ui/sheet'
 import { PRESENTATIONS, drawerStore, presentationStore, widthStore } from './core/panel-store'
 import type { Presentation } from './core/panel-store'
 import type { FavoriteInput } from './contract'
-import { PageHostContext, ShellOverlayContext } from './page'
+import { DOCK_WIDTH } from './core/docking'
+import { PageHostContext, ShellDockContext, ShellOverlayContext } from './page'
 import { PeekChip, PeekWindow } from './peek-window'
 import type { WindowRect } from './peek-window'
 import { PresentGlyph } from './present-glyph'
@@ -195,7 +197,10 @@ function PresentMenu({
  * header's `Open as` menu and the device remembers per `kind`: `peek`, a side panel at the end
  * edge between the header and the footer that does not scroll with the page, resized by a handle on
  * its start edge (pointer, or ArrowLeft and ArrowRight on the focused handle; Home and End for the
- * narrowest and the widest, Enter or a double click to reset), the width remembered per kind;
+ * narrowest and the widest, Enter or a double click to reset), the width remembered per kind. Where
+ * the page keeps its floor width beside it (the shell's dock rule, the `Dock`'s room test) it docks
+ * at the dock's width and narrows main, so the table it was opened from stays in view; with less
+ * room it covers main at the wider default;
  * `window`, a floating window above every shell panel, dragged by its header and resized from its
  * edges and corners, which minimises to a chip in the corner; `page`, which covers main and
  * the aside; `drawer`, a short panel at the foot of main, a third of it tall, whose top edge drags
@@ -387,6 +392,9 @@ function PeekPanel({
   const labels = usePanelLabels()
   const t = useMessages(page)
   const slot = useContext(ShellOverlayContext)
+  const dock = useContext(ShellDockContext)
+  const sizeClass = useSizeClass()
+  const dockId = useId()
   const node = useRef<HTMLElement | null>(null)
   const [stored, setPresent] = presentationStore(kind, defaultPresent).useValue()
   const [minimised, setMinimised] = useState(false)
@@ -414,6 +422,24 @@ function PeekPanel({
       ? 'peek'
       : stored
   const shown = present === 'window' && minimised ? 'chip' : present
+  // The side panel claims the shell's dock region: with room for the page beside it (the shell's
+  // dock rule) it docks at the end edge and narrows main instead of covering it; without, it
+  // overlays main from the same region. It sits in the region either way, so crossing the width
+  // never remounts the record.
+  const dockRegion = dock?.slot ?? null
+  const dockable = shelled && present === 'peek' && sizeClass !== 'compact' && dockRegion !== null
+  const dockedPx = width.width ?? DOCK_WIDTH
+  const claimDock = dock?.claim
+  const setDockWidth = dock?.setWidth
+  useIsomorphicLayoutEffect(
+    () => (dockable ? claimDock?.(dockId) : undefined),
+    [dockable, claimDock, dockId],
+  )
+  useIsomorphicLayoutEffect(
+    () => (dockable ? setDockWidth?.(dockedPx) : undefined),
+    [dockable, setDockWidth, dockedPx],
+  )
+  const docked = dockable && dock?.docked === true
   useFocusIn(node, ready, shown)
   if (!ready) return null
 
@@ -586,7 +612,7 @@ function PeekPanel({
   }
 
   const style: PeekStyle = {
-    '--peek-w': peekWidth(shelled, width.width),
+    '--peek-w': docked ? `${dockedPx}px` : peekWidth(shelled, width.width),
     ...(shelled && { maxWidth: PANEL_MAX }),
   }
   const side = (
@@ -598,6 +624,7 @@ function PeekPanel({
       tabIndex={-1}
       data-slot="peek"
       data-present="peek"
+      data-state={dockable ? (docked ? 'docked' : 'overlay') : undefined}
       onKeyDown={keys}
       style={style}
       className={cn(
@@ -607,7 +634,10 @@ function PeekPanel({
         // dialog's own `inset-inline-start: 0` must give way to the end edge. It meets the surface's end
         // edge, whose corners clip it, and draws a hairline and a shadow on its free side.
         shelled
-          ? 'absolute inset-y-0 start-auto end-0 z-panel border-s border-border shadow-overlay'
+          ? cn(
+              'absolute inset-y-0 start-auto end-0 z-panel border-s border-border',
+              docked ? 'bg-surface' : 'shadow-overlay',
+            )
           : 'max-w-full',
       )}
     >
@@ -625,5 +655,6 @@ function PeekPanel({
       {body}
     </dialog>
   )
+  if (dockable) return createPortal(side, dockRegion)
   return shelled && slot !== null ? createPortal(side, slot) : side
 }

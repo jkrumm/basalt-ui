@@ -13,7 +13,7 @@ import type { ReactElement } from 'react'
 import type { RecordSequence } from '../core/ports'
 import { drawerStore, presentationStore, windowStore } from './core/panel-store'
 import type { Presentation } from './core/panel-store'
-import { PageHostContext, ShellOverlayContext } from './page'
+import { PageHostContext, ShellDockContext, ShellOverlayContext } from './page'
 import { fakeHost } from './page.test-support'
 import { Peek } from './peek'
 
@@ -79,6 +79,47 @@ function opener(): HTMLButtonElement {
   button.focus()
   return button
 }
+
+describe('Peek docking', () => {
+  function Docked({
+    slot,
+    docked,
+    claim,
+  }: {
+    slot: HTMLElement
+    docked: boolean
+    claim: (id: string) => () => void
+  }): ReactElement {
+    const { host } = fakeHost()
+    return (
+      <PageHostContext value={host}>
+        <ShellOverlayContext value={document.body}>
+          <ShellDockContext value={{ slot, docked, claim, setWidth: () => {} }}>
+            <Peek kind="issue" title="Issue 12" onClose={() => {}}>
+              <input aria-label="note" />
+            </Peek>
+          </ShellDockContext>
+        </ShellOverlayContext>
+      </PageHostContext>
+    )
+  }
+
+  test('a side panel claims the shell dock region and draws in it, docked when there is room', () => {
+    const { region } = shell()
+    const claimed = mock(() => () => {})
+    render(<Docked slot={region} docked claim={claimed} />)
+    expect(claimed).toHaveBeenCalledTimes(1)
+    expect(region.contains(peek())).toBe(true)
+    expect(peek()?.dataset['state']).toBe('docked')
+  })
+
+  test('without room it overlays main from the same region', () => {
+    const { region } = shell()
+    render(<Docked slot={region} docked={false} claim={() => () => {}} />)
+    expect(region.contains(peek())).toBe(true)
+    expect(peek()?.dataset['state']).toBe('overlay')
+  })
+})
 
 describe('Peek presentations', () => {
   test('a kind with defaultPresent opens in it until the reader picks another', async () => {
