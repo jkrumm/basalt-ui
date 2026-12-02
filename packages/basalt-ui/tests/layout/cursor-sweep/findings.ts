@@ -1,7 +1,7 @@
 /**
  * The cursor sweep's measurements, run inside the page (Issue 3483). One function, `cursorFindings`, reads the
  * computed cursor of every element and returns one finding per defect; `cursor-sweep.layout.test.ts` runs it over
- * every tour page and every kit page of the built playground and over seeded offenders.
+ * every page of the built playground (`playgroundPages()`) and over seeded offenders.
  *
  * Self-contained on purpose: Playwright serializes it into the page, so it closes over nothing.
  *
