@@ -107,7 +107,8 @@ const check5 = (name: string): Check => ({
     const manifest = need(ctx)
     const findings: string[] = []
     if (lintRoots(manifest).length > 0) {
-      const scripts = rootFiles(ctx, manifest, /\.[cm]?[jt]sx?$/).filter(
+      // `basalt-ui lint` reads .astro markup too, so a pages-only site has files to scan.
+      const scripts = rootFiles(ctx, manifest, /\.(?:[cm]?[jt]sx?|astro)$/).filter(
         (f) => !f.endsWith('.d.ts'),
       )
       if (scripts.length === 0)

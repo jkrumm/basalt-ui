@@ -44,10 +44,12 @@ export const SUBPATH_PROFILE: readonly (readonly [RegExp, Profile])[] = [
 ]
 
 /**
- * A `site` draws a `ui` part in an island, so a site root may import every primitive the Astro part
+ * A `site` draws a `ui` or `forms` part in an island, so a site root may import every primitive the Astro part
  * table (`ASTRO_PARTS`, the one `basaltAstro()` checks the build against) measures.
  */
-const SITE_PRIMITIVES = new Set(ASTRO_PARTS.filter((p) => p.family === 'ui').map((p) => p.id))
+const SITE_PRIMITIVES = new Set(
+  ASTRO_PARTS.filter((p) => p.family === 'ui' || p.family === 'forms').map((p) => p.id),
+)
 
 /** The lowest profile `spec` needs in a root declared `profile`. */
 export function profileFor(spec: string, profile: Profile): Profile | null {

@@ -57,6 +57,14 @@ describe('check 1: manifest', () => {
     expect((await runCheck(dir, 1)).status).toBe('pass')
   })
 
+  it('passes a site island that imports a forms part of the table (slider, switch)', async () => {
+    const dir = makeTree('site', {
+      'src/islands/Knobs.tsx':
+        "import { Slider } from 'basalt-ui/ui/slider'\nimport { Switch } from 'basalt-ui/ui/switch'\n",
+    })
+    expect((await runCheck(dir, 1)).status).toBe('pass')
+  })
+
   it('fails a site root that imports a ui primitive the part table does not measure', async () => {
     const dir = makeTree('site', {
       'src/pages/index.astro': "---\nimport { Toast } from 'basalt-ui/ui/toast'\n---\n",
