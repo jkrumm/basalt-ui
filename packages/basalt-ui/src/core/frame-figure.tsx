@@ -119,7 +119,8 @@ export function FigureRow({
               <span
                 data-basalt-figure=""
                 className={cn(
-                  'min-w-0 truncate text-display font-semibold tabular-nums',
+                  // The answer is never cut: the figure keeps its width and the delta beside it gives way.
+                  'shrink-0 text-display font-semibold whitespace-nowrap tabular-nums',
                   (text?.length ?? 0) + (unit?.length ?? 0) > LONG_FIGURE && '@max-regular:text-lg',
                   text === null && 'text-muted-foreground',
                 )}
@@ -131,6 +132,7 @@ export function FigureRow({
               </span>
               {!failed && delta !== undefined && (
                 <DeltaBadge
+                  className="min-w-0 shrink"
                   value={delta.value}
                   polarity={delta.polarity}
                   {...(delta.label !== undefined && { label: delta.label })}
