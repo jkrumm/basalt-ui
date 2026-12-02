@@ -16,7 +16,9 @@ published to npm and GitHub should have been read first.
 
 1. Run the `release-notes` skill (`.claude/skills/release-notes/SKILL.md`): it writes
    `packages/basalt-ui/releases/next.md` in plain language, grouped by area, with a
-   `<!-- covers: <sha> -->` line naming the newest package commit it read. Ship it through a PR.
+   `<!-- covers: <sha> -->` line naming the newest package commit it read, and a `# title` line
+   that the heading carries after the day and the GitHub release takes as its name
+   (`releaseNameTemplate` in `.releaserc.json`). Ship it through a PR.
 2. `make release` and `make release-dry` refuse a missing or empty next.md, and one that a later
    `feat`, `fix`, `perf` or `revert` commit on the package has outdated; they list those commits.
 3. semantic-release publishes next.md as the CHANGELOG.md entry and the GitHub release body, followed
