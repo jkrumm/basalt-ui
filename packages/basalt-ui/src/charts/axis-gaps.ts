@@ -439,7 +439,7 @@ export function xRefLineMarks<X extends ChartX>(opts: {
   blocked?: Parameters<typeof xRefLabelSpots>[0]['blocked']
   /** See {@link xRefLabelSpots}. */
   plotHeight?: number | undefined
-  /** The left y domain: a caption forced over a mark is drawn on a surface backing, which needs the plot's px and values. */
+  /** The left y domain (in the warped space `unwarp` carries back to values, when given): a caption forced over a mark is drawn on a surface backing, which needs the plot's px and values. */
   domain?: readonly [number, number] | undefined
   /** `domain` is in a warped space (a log axis' decades): the inverse that carries a position back to a value. */
   unwarp?: ((w: number) => number) | undefined
