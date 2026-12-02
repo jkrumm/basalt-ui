@@ -6,11 +6,13 @@ shell (`AppShell`: header, rail, one scrollport, aside and a phone section bar, 
 three-tier `--basalt-*` token system, a Vite preset, raw toolchain config presets, and a
 `basalt-ui` CLI (bin named like the package — never `bunx basalt`).
 
-**Breaking 1.0** (`feat!:`, same npm name `basalt-ui`): the package pivoted from the old Tailwind
-CSS theme into the framework above. The old `./css` and `./starlight` Tailwind exports are
-**dropped**. This was recorded at the time as costless ("zero external consumers") and it was not:
-`rollhook` consumed `basalt-ui/css` across two apps and sat pinned at a dead 0.4.2 until round 4,
-19 minors later. A dropped export with no `MIGRATING.md` entry is how a consumer stalls silently.
+**Posture: a greenfield project whose only consumers are the owner's own apps.** The release is a
+checkpoint, not a stability promise: what real apps teach (rb, the blog, the trials) flows back here as
+breaking changes where they make the foundation better. A break ships as `feat:` on 3.x with a
+`migrations/` row, never as a major (`packages/basalt-ui/MAINTAINING.md` § Major lines, constants in
+`scripts/release.sh`); don't ask whether a break is allowed and don't keep a worse shape for
+compatibility. The migration row is the price, because a consumer stalls silently without one:
+`rollhook` sat on a dead 0.4.2 for 19 minors after 1.0 dropped `./css` with no entry.
 
 ## Precedence (this repo)
 
@@ -132,8 +134,6 @@ publishing is NOT a deploy — it is the release process (`make release`, below)
 - **`make verify` probes production; `make check` is the local gate.** They are not interchangeable:
   `verify` makes a network call and does not run the tests.
 - **No browser suite runs in `pre` or `make check-fast`.** Layout and the two matrices run in the pull request's CI and in `make check`; rerun one locally only to reproduce a red CI job, in a slot (`docs/validation.md`). The whole quality matrix runs only in the nightly and a dispatch; the whole Astro matrix also in `make check`.
-- **Major lines** (what may ship as a major, and the commit footers that follow): see
-  `packages/basalt-ui/MAINTAINING.md` § Major lines; the constants live in `scripts/release.sh`.
 - **A workspace-set change carries its `apps/marketing/Dockerfile` COPY edit** — the image copies each
   workspace's `package.json` by name.
 
