@@ -62,7 +62,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   kbd: 5500, // 5000 B
   menu: 92400, // 92351 B with the built-in strings in the message catalogue (Issue 3945)
   // 10500 -> 12100 (Issue 3614): 12026 B measured, +~1.5 KB gz: the target tick, the segments and parts forms and their share of the focus store.
-  meter: 12400, // 12400 B with the built-in strings in the message catalogue (Issue 3945)
+  meter: 12500, // 12403 B with `segment` in the cn theme (Issue 4250)
   num: 7000, // 6236 B
   'number-field': 18000, // 16912 B
   'password-input': 14000, // 12984 B, the message catalog for the reveal button's name
@@ -81,7 +81,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   status: 5500, // 4999 B
   switch: 11500, // 10848 B
   table: 6000, // 5240 B
-  tabs: 23000, // 22999 B with the built-in strings in the message catalogue (Issue 3945)
+  tabs: 23100, // 23002 B with `segment` in the cn theme and the chosen tab on its token (Issue 4250)
   textarea: 10000, // 9313 B
   toast: 18400, // 18335 B with the built-in strings in the message catalogue (Issue 3945)
   toolbar: 14000, // 12982 B
@@ -238,6 +238,13 @@ export const raises: Raises = {
   ],
   'ui-prim-tabs': [
     {
+      from: 23000,
+      to: 23100,
+      consumer:
+        'cn() merges the `segment` color as a theme color, so `bg-segment` on the chosen segment and tab is deduped like `bg-secondary` (Issue 4250)',
+      repo: 'basalt-ui',
+    },
+    {
       from: 22000,
       to: 23000,
       consumer:
@@ -260,6 +267,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-meter': [
+    {
+      from: 12400,
+      to: 12500,
+      consumer:
+        'cn() merges the `segment` color as a theme color, so `bg-segment` on the chosen segment and tab is deduped like `bg-secondary` (Issue 4250)',
+      repo: 'basalt-ui',
+    },
     {
       from: 12300,
       to: 12400,
