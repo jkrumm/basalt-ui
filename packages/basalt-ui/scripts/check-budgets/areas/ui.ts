@@ -271,7 +271,7 @@ export const raises: Raises = {
       from: 12400,
       to: 12500,
       consumer:
-        'cn() merges the `segment` color as a theme color, so `bg-segment` on the chosen segment and tab is deduped like `bg-secondary` (Issue 4250)',
+        'the cn() theme list (core/cn-theme.ts) every primitive bundles gained the `segment` color, so the meter page carries a few more bytes; the meter itself draws no segment (Issue 4250)',
       repo: 'basalt-ui',
     },
     {
