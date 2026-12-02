@@ -609,8 +609,9 @@ export type ChartCardProps = Omit<FrameState, 'phase'> & {
   /**
    * A `Phase` or the query itself. With a query, `empty` follows the one frame rule (`settledEmpty`):
    * `empty.when(data)` decides; else a `filtered` empty holds; else array data is empty at length 0, so
-   * it can be passed unconditionally; else (an object result without `when`) it holds as given. With a
-   * `Phase`, `empty` applies whenever it is set.
+   * for array data it can be passed unconditionally; else the data is an object with no measure of its
+   * own, so the empty does not hold, the card draws its body, and a development warning names the card.
+   * With a `Phase`, `empty` applies whenever it is set.
    */
   phase?: Phase | QueryStateLike | undefined
 
