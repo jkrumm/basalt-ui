@@ -134,6 +134,10 @@ export function RangeNavigator<D, P extends string>(
   const values = useMemo(() => data.map(x), [data, x])
   const { locale } = useIntl()
   const format = props.format ?? ((day: Date) => shortDate(day, locale))
+  // At rest the window is the preset's, so the frame and its handles are neutral ink; the brand marks
+  // a window the reader moved (a custom value, or a drag in progress).
+  const moved = value.preset === 'custom' || preview !== null
+  const ink = moved ? CV.brand : CV.inkMuted
   const controls = [
     brushX<Date>({
       range: controlledSignal<BrushRange<Date>, BrushXChange<Date>>(range, (next, { reason }) => {
@@ -148,8 +152,10 @@ export function RangeNavigator<D, P extends string>(
       ariaLabel: props.label,
       startAriaLabel: t('charts.windowStart'),
       endAriaLabel: t('charts.windowEnd'),
-      selectionStyle: { fill: alpha(CV.brand, 0.14), stroke: CV.brand, strokeWidth: 1 },
-      handleStyle: { fill: CV.surface, stroke: CV.brand, strokeWidth: 1.5 },
+      selectionStyle: { fill: alpha(ink, moved ? 0.14 : 0.1), stroke: ink, strokeWidth: 1 },
+      // A narrow bar inside the strip, not the engine's 24 px outlined box.
+      handleSize: HANDLE_WIDTH,
+      handleStyle: { fill: ink, stroke: 'none', strokeWidth: 0 },
     }),
   ]
   const fill = props.height === 'fill'
@@ -182,7 +188,7 @@ export function RangeNavigator<D, P extends string>(
     />
   )
   // A filled strip takes what the preset row leaves: its chart root is stretched as a pane's is. The
-  // end inset holds the brush's end handle, drawn half past the plot, inside the card's clipping box.
+  // side insets hold the brush's handles, drawn half past the plot, inside the card's clipping box.
   const body = <div className={fill ? `${FILL_SLOT} ${HANDLE_ROOM}` : HANDLE_ROOM}>{strip}</div>
   if (props.presets === false) return fill ? <div style={fillColumn}>{body}</div> : body
   return (
@@ -210,8 +216,11 @@ RangeNavigator.window = chartWindow
 /** The classes a `ChartCard` pane stretches its chart with (`chart-panes.tsx`). */
 const FILL_SLOT = 'min-h-0 flex-1 [&>[data-basalt-chart]]:h-full'
 
-/** Room past the plot's end for the brush's end handle, which the engine centres on the edge. */
-const HANDLE_ROOM = 'min-w-0 pe-2'
+/** The brush handle's width in px; the engine centres it on the window's edge, half past the plot. */
+const HANDLE_WIDTH = 8
+
+/** Room past the plot's start and end for the brush's handles, half of `HANDLE_WIDTH` each side. */
+const HANDLE_ROOM = 'min-w-0 px-1'
 
 const column: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }
 const fillColumn: CSSProperties = { ...column, height: '100%', minHeight: 0 }
