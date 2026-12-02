@@ -55,7 +55,11 @@ describe('rampColor', () => {
   })
 
   test('a ramp from the series file lands on its stops and blends between them in oklab', () => {
-    const stops = ['light-dark(#111, #eee)', 'light-dark(#777, #999)', 'light-dark(#ddd, #222)']
+    const stops: [string, string, string] = [
+      'light-dark(#111, #eee)',
+      'light-dark(#777, #999)',
+      'light-dark(#ddd, #222)',
+    ]
     expect(rampColor(0, stops)).toBe(stops[0])
     expect(rampColor(0.5, stops)).toBe(stops[1])
     expect(rampColor(1, stops)).toBe(stops[2])
