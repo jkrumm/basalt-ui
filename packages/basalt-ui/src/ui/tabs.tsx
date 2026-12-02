@@ -197,11 +197,11 @@ export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
       className={cn(
         'relative inline-flex shrink-0 items-center gap-1.5 px-3 font-medium whitespace-nowrap text-muted-foreground select-none focus-ring focus-visible:-outline-offset-2 transition-colors hover:text-foreground data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11 motion-reduce:transition-none',
         look === 'segment' &&
-          'h-[calc(var(--tabs-h)-0.25rem)] justify-center rounded-chip data-active:bg-secondary data-active:shadow-raised forced-colors:border forced-colors:border-current forced-colors:data-active:border-2',
+          'h-[calc(var(--tabs-h)-0.25rem)] justify-center rounded-chip text-sm data-active:bg-segment data-active:shadow-raised forced-colors:border forced-colors:border-current forced-colors:data-active:border-2',
         look === 'pill' &&
           'h-(--tabs-h) justify-center rounded-ctrl border border-transparent px-2.5 text-sm hover:bg-accent data-active:border-border data-active:bg-accent forced-colors:data-active:border-current',
         look === 'line' &&
-          'h-(--tabs-h) border-b-2 border-transparent data-active:border-brand data-[orientation=vertical]:justify-start data-[orientation=vertical]:rounded-ctrl data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:data-active:bg-selected',
+          'h-(--tabs-h) border-b-2 border-transparent data-active:border-foreground data-[orientation=vertical]:justify-start data-[orientation=vertical]:rounded-ctrl data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:data-active:bg-selected',
         className,
       )}
     >

@@ -102,12 +102,14 @@ describe('tabs module', () => {
     expect(delta.getAttribute('aria-selected')).toBe('true')
   })
 
-  test('segment is a tinted track with a raised active face and no underline; line is the default', () => {
+  test('segment is a tinted track with a raised active face and no underline; line is the default, its underline in ink', () => {
     const line = render(<Sample />)
     expect(line.container.querySelector('[data-slot="tabs"]')?.getAttribute('data-variant')).toBe(
       'line',
     )
-    expect(tab(line.container, 'Alpha').className).toContain('data-active:border-brand')
+    // Selection never takes the accent (the reviewer rubric's Craft 4): the active underline is ink.
+    expect(tab(line.container, 'Alpha').className).toContain('data-active:border-foreground')
+    expect(tab(line.container, 'Alpha').className).not.toContain('border-brand')
     cleanup()
     const { container } = render(
       <Tabs variant="segment" defaultValue="a">
@@ -123,7 +125,8 @@ describe('tabs module', () => {
     expect(list).toContain('bg-accent')
     expect(list).not.toContain('border-b')
     const trigger = tab(container, 'Alpha').className
-    expect(trigger).toContain('data-active:bg-secondary')
+    expect(trigger).toContain('data-active:bg-segment')
+    expect(trigger).toContain('text-sm')
     expect(trigger).not.toContain('border-brand')
     expect(trigger).toContain('pointer-coarse:after:min-h-11')
     expect(trigger).toContain('forced-colors:border')

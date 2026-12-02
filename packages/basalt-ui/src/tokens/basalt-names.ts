@@ -137,6 +137,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-scrim-wash',
   '--basalt-scrollbar-thumb',
   '--basalt-scrollbar-thumb-hover',
+  '--basalt-segment',
   '--basalt-selected',
   '--basalt-seq-1',
   '--basalt-seq-2',

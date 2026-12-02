@@ -49,6 +49,7 @@ export const BASALT_FAMILIES: readonly string[] = [
   'row',
   'scrim',
   'scrollbar',
+  'segment',
   'selected',
   'seq',
   'shadow',

@@ -26,13 +26,15 @@ import {
   deriveTokens,
   deriveV3,
   INK_MIX_PCT,
+  mixHex,
+  ROW_INK_MIX,
   statusBackgrounds,
 } from './derive'
 import type { DeriveConfig, DeriveV3Config, FillFamily, SurfaceKey } from './derive'
 import { GENERATED_HEADER_LINE, emitTokensCss } from './emit'
 import { PAIRS } from './gates'
 import { FOREGROUND_PAIRS } from './table'
-import { contrastRatio, relativeLuminance } from './hct'
+import { contrastRatio, hexToHct, relativeLuminance } from './hct'
 import { buildPaletteData, SHADOW } from './palette'
 import { deriveStatusHexes, STATUS_TEXT_SURFACES } from './status-text'
 
@@ -244,6 +246,17 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
   })
 
   test.todo('v3 card: Card carries no border, the src/ui scan finds none (tok-t4)', pending)
+
+  test('segment: the selected face is lighter than its track in both schemes, and is raised in light', () => {
+    for (const config of v3Grid()) {
+      const { colors } = deriveV3(config)
+      for (const side of SIDES) {
+        const track = mixHex(colors.card[side], colors.ink[side], ROW_INK_MIX.rowHover[side])
+        expect(hexToHct(colors.segment[side]).tone).toBeGreaterThan(hexToHct(track).tone)
+      }
+      expect(colors.segment.light).toBe(colors.raised.light)
+    }
+  })
 
   test('d9 raised shadow stays asymmetric: light is one drop and no edge, dark is a drop plus an inset rim', () => {
     expect(SHADOW.raised.light).toBe('0 1px 2px rgba(28, 25, 23, 0.1)')

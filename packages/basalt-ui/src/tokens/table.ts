@@ -151,6 +151,13 @@ export const TOKENS: readonly TokenDef[] = [
     from: ['surface-elevated', 'surface-overlay', 'tooltip-bg'],
   },
   {
+    name: 'segment',
+    family: 'surface',
+    role: 'The selected option on a tinted track (Segmented, segment tabs, layout toggles); always lighter than its track',
+    value: color('segment'),
+    tw: ['--color-segment'],
+  },
+  {
     name: 'surface',
     family: 'surface',
     role: 'The current surface; Card and Inset re-point it per nesting level',

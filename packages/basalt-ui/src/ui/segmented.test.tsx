@@ -53,7 +53,7 @@ describe('segmented module', () => {
     )
     expect(html).toContain('data-slot="segmented-item"')
     expect(html).toMatch(/data-pressed[^>]*>Week/)
-    expect(html).toContain('data-pressed:bg-secondary')
+    expect(html).toContain('data-pressed:bg-segment')
     expect(html).not.toContain('data-pill')
   })
 

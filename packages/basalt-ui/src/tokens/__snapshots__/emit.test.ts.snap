@@ -11,6 +11,7 @@ exports[`emitTokensCss snapshot: the whole default sheet 1`] = `
   --basalt-field: #fcfcff;
   --basalt-card: #f6f6fa;
   --basalt-raised: #f8f8fc;
+  --basalt-segment: #f8f8fc;
   --basalt-hover: color-mix(in srgb, var(--basalt-ink) 5%, transparent);
   --basalt-selected: color-mix(in srgb, var(--basalt-ink) 7.5%, transparent);
   --basalt-scrim: color-mix(in srgb, var(--basalt-ink) 45%, transparent);
@@ -54,6 +55,7 @@ exports[`emitTokensCss snapshot: the whole default sheet 1`] = `
     --basalt-field: #363639;
     --basalt-card: #323235;
     --basalt-raised: #38383b;
+    --basalt-segment: #454548;
     --basalt-hover: color-mix(in srgb, var(--basalt-ink) 7%, transparent);
     --basalt-selected: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
     --basalt-scrim: color-mix(in srgb, #000000 60%, transparent);
@@ -99,6 +101,7 @@ exports[`emitTokensCss snapshot: the whole default sheet 1`] = `
       --basalt-field: #363639;
       --basalt-card: #323235;
       --basalt-raised: #38383b;
+      --basalt-segment: #454548;
       --basalt-hover: color-mix(in srgb, var(--basalt-ink) 7%, transparent);
       --basalt-selected: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
       --basalt-scrim: color-mix(in srgb, #000000 60%, transparent);
@@ -243,6 +246,7 @@ export const BASALT = {
   field: 'var(--basalt-field)',
   card: 'var(--basalt-card)',
   raised: 'var(--basalt-raised)',
+  segment: 'var(--basalt-segment)',
   surface: 'var(--basalt-surface)',
   hover: 'var(--basalt-hover)',
   selected: 'var(--basalt-selected)',
@@ -341,6 +345,7 @@ export type BasaltVar =
   | '--basalt-field'
   | '--basalt-card'
   | '--basalt-raised'
+  | '--basalt-segment'
   | '--basalt-surface'
   | '--basalt-hover'
   | '--basalt-selected'
