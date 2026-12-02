@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release-notes gate (docs/release.md): a branch with a feat or fix commit that changes what an app can notice
+# Release-notes gate (docs/release.md): a branch with a feat, fix, perf or revert commit (the types that release) that changes what an app can notice
 # in packages/basalt-ui must add a changie fragment under packages/basalt-ui/.changes/unreleased/. A commit
 # that needs no release note says so with the trailer "Changelog: none" (a fix for a bug that never shipped).
 #
@@ -28,7 +28,7 @@ offenders=()
 while IFS= read -r commit; do
   [[ -n "$commit" ]] || continue
   subject="$(git log -1 --format=%s "$commit")"
-  [[ "$subject" =~ ^(feat|fix)(\([^\)]*\))?!?: ]] || continue
+  [[ "$subject" =~ ^(feat|fix|perf|revert)(\([^\)]*\))?!?: || "$subject" =~ ^Revert\ \" ]] || continue
   git log -1 --format=%B "$commit" | grep -qix 'Changelog: none' && continue
   [[ -n "$(git diff-tree --no-commit-id --name-only -r "$commit" -- "${PRODUCT_PATHS[@]}")" ]] || continue
   offenders+=("$(git log -1 --format='%h %s' "$commit")")

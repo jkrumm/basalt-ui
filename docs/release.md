@@ -21,7 +21,7 @@ subjects, and no model runs in CI: text published to npm and GitHub has been rea
    paths, Issue numbers or internal words ("Rows keep their selection after a sort."). A rename or removal names its
    `MIGRATING.md` row as `[MIGRATING.md](MIGRATING.md#<anchor>)`; the link is made absolute in the GitHub release.
    No fragment for a refactor, a test, CI, internal docs or the fix of a bug that never shipped.
-2. **The gate.** `make check-fast` runs `scripts/check-fragment.sh`: a `feat` or `fix` commit that changes the
+2. **The gate.** `make check-fast` runs `scripts/check-fragment.sh`: a `feat`, `fix`, `perf` or `revert` commit (the types that release) that changes the
    shipped package (`src`, `configs`, `blocks`, `agent`, `bin`, `docs`, `migrations`, `package.json`; not tests,
    `scripts` or `MAINTAINING.md`) and a branch with no added fragment fails, and the message names the command above.
    The trailer `Changelog: none` in the commit message waives it. CI has no base branch to compare, so the check is

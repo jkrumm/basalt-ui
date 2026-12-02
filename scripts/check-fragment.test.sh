@@ -45,6 +45,12 @@ new_repo; commit 'feat: new thing' $PKG/src/a.ts
 expect 'feat with no fragment fails' fail
 new_repo; commit 'fix: handle x' $PKG/src/a.ts; commit 'docs: lead' $FRAGMENTS/lead.md
 expect 'a lead alone is no fragment' fail
+new_repo; commit 'perf: faster x' $PKG/src/a.ts
+expect 'perf with no fragment fails' fail
+new_repo; commit 'revert: undo x' $PKG/src/a.ts
+expect 'revert with no fragment fails' fail
+new_repo; commit 'Revert "feat: x"' $PKG/src/a.ts
+expect 'a Revert subject with no fragment fails' fail
 new_repo; commit 'chore: tidy' $PKG/src/a.ts
 expect 'chore passes without a fragment' pass
 new_repo; commit 'fix: typo on the site' apps/marketing/a.txt

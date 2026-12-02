@@ -158,11 +158,11 @@ fails a mixed staging set.
 
 **Commit type discipline** (which types release, and when `feat!:` / `BREAKING CHANGE:` may appear): Read `docs/release.md` before committing a `feat`, `fix` or breaking change.
 
-**Release notes are written with the change:** a `feat` or `fix` under `packages/basalt-ui` that an app can notice adds a changie fragment in its commit (`bunx changie new --kind <Added|Changed|Fixed|Removed|Security|Breaking> --body "<sentence for the user>" --interactive=false`); `make check-fast` fails without one.
+**Release notes are written with the change:** a releasing commit (`feat`, `fix`, `perf`, `revert`) under `packages/basalt-ui` that an app can notice adds a changie fragment in its commit (`bunx changie new --kind <Added|Changed|Fixed|Removed|Security|Breaking> --body "<sentence>" --interactive=false`); `make check-fast` fails without one.
 
 ## Release Process
 
-One channel: `master` publishes to npm `latest`. Release only through `make release`, never by dispatching the release workflow by hand, and never queue a release unasked. Before a release, run the `release-notes` skill and Read `docs/release.md` (fragments, dry run, version gate, registry poll).
+One channel: `master` publishes to npm `latest`. Release only through `make release`, never by dispatching the release workflow by hand, and never queue a release unasked. Before a release, run the `release-notes` skill and Read `docs/release.md`.
 
 ```bash
 make release-dry   # preview only
