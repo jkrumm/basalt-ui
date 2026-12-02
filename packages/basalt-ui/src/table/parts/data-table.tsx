@@ -25,7 +25,7 @@ import { BulkBar } from './bulk-bar'
 import { DataTableFooter, hasFooter } from './footer'
 import { VirtualTable } from './virtual'
 import { DataTableHead, visibleColumns } from './head'
-import { LayoutPhase } from '../layouts/layout-phase'
+import { LayoutPhase, shotPhase } from '../layouts/layout-phase'
 import { FrameArmRow } from './phases'
 import { RowFocusProvider, clearOnBlur, useRowLink } from './row-focus'
 import { TablePager } from './pager'
@@ -110,7 +110,7 @@ function CardLayout<T>({
   return (
     <div
       data-slot="table-root"
-      data-phase={model.phase.tag}
+      data-phase={shotPhase(model, model.phase.tag)}
       data-layout={model.layout}
       className="flex w-full max-w-full min-w-0 flex-col"
     >
@@ -244,7 +244,7 @@ function FramedArm<T>({
   return (
     <div
       data-slot="table-root"
-      data-phase={frame.arm.tag}
+      data-phase={shotPhase(model, frame.arm.tag)}
       data-contained=""
       data-fill=""
       data-variant={model.variant === 'grid' ? 'grid' : undefined}
@@ -365,7 +365,7 @@ export function DataTable<T, I = unknown>({
       <RowFocusProvider link={link}>
         <div
           data-slot="table-root"
-          data-phase={phase.tag}
+          data-phase={shotPhase(model, phase.tag)}
           data-contained=""
           data-virtual=""
           data-fill=""
@@ -420,7 +420,7 @@ export function DataTable<T, I = unknown>({
     <RowFocusProvider link={link}>
       <div
         data-slot="table-root"
-        data-phase={phase.tag}
+        data-phase={shotPhase(model, phase.tag)}
         data-contained=""
         data-fill=""
         data-variant={model.variant === 'grid' ? 'grid' : undefined}

@@ -195,10 +195,19 @@ function ErrorArm({
   return (
     <div role="alert" data-phase={caught ? 'error' : undefined} className={ARM[arms]}>
       <p
-        className={cn('text-sm text-foreground', arms === 'line' && 'm-0 min-w-0 truncate')}
+        className={cn('text-sm text-foreground', arms === 'line' && 'm-0 min-w-0')}
         title={arms === 'line' ? detail : undefined}
       >
-        {arms === 'line' && !raw && detail?.trim() ? detail : text}
+        <span className="inline-flex max-w-full items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            data-slot="error-dot"
+            className="size-1.5 shrink-0 rounded-full bg-bad"
+          />
+          <span className={cn(arms === 'line' && 'truncate')}>
+            {arms === 'line' && !raw && detail?.trim() ? detail : text}
+          </span>
+        </span>
       </p>
       {detail !== undefined && arms === 'stack' && (
         <p className="text-xs text-muted-foreground">{detail}</p>
@@ -334,11 +343,12 @@ export function CardPhase({
   const t = useMessages(common)
   const resolved = resolveFrame({ phase, empty })
   const box: Box = { height, phase: resolved.tag === 'stale' ? 'stale' : 'ready' }
+  const printed = phase !== undefined || empty !== undefined || resolved.tag !== 'ready'
   const fill = arms === 'stack' ? 'min-h-24 flex-1' : 'flex-1'
   return (
     <div
       data-slot="card-phase"
-      data-phase={resolved.tag}
+      data-phase={printed ? resolved.tag : undefined}
       aria-busy={resolved.tag === 'loading' || undefined}
       style={typeof height === 'number' ? { height, ...style } : style}
       className={cn(

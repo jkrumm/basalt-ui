@@ -158,8 +158,10 @@ describe('geometry across phases', () => {
   })
 
   test('each phase marks the root and draws inside the one tbody', () => {
-    const phases: [Phase | undefined, string, string][] = [
-      [undefined, 'ready', 'tbody [data-slot="table-row"]'],
+    // A table given no phase holds static rows: its ready root names no phase (`basalt-ui shot` has no state to force).
+    const phases: [Phase | undefined, string | null, string][] = [
+      [undefined, null, 'tbody [data-slot="table-row"]'],
+      ['ready', 'ready', 'tbody'],
       ['loading', 'loading', 'tbody [data-skeleton]'],
       [{ tag: 'error', retry: () => undefined }, 'error', 'tbody [data-slot="table-error"]'],
     ]

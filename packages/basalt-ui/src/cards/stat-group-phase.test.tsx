@@ -43,7 +43,9 @@ describe('StatCell phase matrix', () => {
   test('every phase prints its own data-phase', () => {
     for (const probe of PHASES) {
       const { container } = render(<StatCell {...cellProps(probe, () => null)} />)
-      expect(container.querySelector('[data-phase]')?.getAttribute('data-phase')).toBe(probe)
+      expect(
+        container.querySelector('[data-slot="stat-cell"]')?.getAttribute('data-phase') ?? null,
+      ).toBe(probe === 'ready' ? null : probe)
       cleanup()
     }
   })
@@ -212,7 +214,7 @@ describe('StatCell phase matrix', () => {
         <StatCell title="B" value={2} />
       </StatGroup>,
     )
-    const cells = container.querySelectorAll('[data-phase]')
+    const cells = container.querySelectorAll('[data-slot="stat-cell"]')
     expect(cells).toHaveLength(2)
     for (const cell of cells) {
       expect(cell.className).toContain('row-span-10')
@@ -235,7 +237,7 @@ describe('DataPanel phase matrix', () => {
     for (const probe of PHASES) {
       const { container } = render(panel(probe, () => <p>rows</p>))
       const box = container.querySelector<HTMLElement>('[data-slot="card-phase"]')
-      expect(box?.getAttribute('data-phase')).toBe(probe)
+      expect(box?.getAttribute('data-phase') ?? null).toBe(probe === 'ready' ? null : probe)
       expect(box?.style.height, probe).toBe('calc(6 * var(--basalt-row-h, 2rem))')
       cleanup()
     }

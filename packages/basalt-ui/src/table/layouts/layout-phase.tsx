@@ -16,6 +16,14 @@ import { EmptyContent, ErrorContent } from '../parts/phases'
 import type { TableModel } from '../use-data-table'
 import { boardAxis } from './model'
 
+/**
+ * The phase the root shows `basalt-ui shot`: every phase but ready, and ready only for a table the caller
+ * gave a `phase`. Rows held in a constant have no empty, loading or error state a shot could force.
+ */
+export function shotPhase<T>(model: TableModel<T>, tag: ResolvedPhase['tag']): string | undefined {
+  return model.phased || tag !== 'ready' ? tag : undefined
+}
+
 /** Skeleton cards of a loading gallery. */
 const GALLERY_CARDS = 6
 /** Skeleton cards of a loading board column. */
@@ -127,7 +135,7 @@ export function LayoutPhase<T>({
   return (
     <div
       data-slot="table-root"
-      data-phase={phase.tag}
+      data-phase={shotPhase(model, phase.tag)}
       data-layout={model.layout}
       aria-busy={phase.tag === 'loading' || undefined}
       className="flex w-full max-w-full min-w-0 flex-col"

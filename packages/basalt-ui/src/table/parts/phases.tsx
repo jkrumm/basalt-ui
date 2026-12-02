@@ -172,7 +172,14 @@ export function ErrorContent<T>({
           : t('common.error.default')
   return (
     <>
-      <span className="text-foreground">{text}</span>
+      <span className="inline-flex max-w-full items-center gap-1.5">
+        <span
+          aria-hidden="true"
+          data-slot="error-dot"
+          className="size-1.5 shrink-0 rounded-full bg-bad"
+        />
+        <span className="text-foreground">{text}</span>
+      </span>
       {phase?.message !== undefined && phase.kind === undefined && <span>{phase.message}</span>}
       {run !== undefined && showRetry && (
         <Button size="sm" onClick={run}>
