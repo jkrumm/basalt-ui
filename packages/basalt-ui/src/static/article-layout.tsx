@@ -80,6 +80,7 @@ export function SiteArticle({
       <div
         className={cn(
           'mx-auto grid max-w-[80rem] grid-cols-[minmax(0,1fr)] gap-x-12 px-4 py-10 @regular:px-6 @wide:py-14',
+          !hasToc && !hasNav && '@[64rem]:grid-cols-[minmax(0,72ch)] @[64rem]:justify-center',
           hasToc && '@[64rem]:grid-cols-[minmax(0,72ch)_14rem] @[64rem]:justify-center',
           hasNav && '@[80rem]:grid-cols-[14rem_minmax(0,72ch)_14rem] @[80rem]:justify-between',
         )}

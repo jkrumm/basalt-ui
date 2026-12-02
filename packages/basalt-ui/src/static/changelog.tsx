@@ -67,7 +67,7 @@ export function SiteChangelog({
             className="grid scroll-mt-20 grid-cols-1 gap-x-10 gap-y-3 py-8 first:pt-0 last:pb-0 @wide:grid-cols-[10rem_minmax(0,1fr)]"
           >
             <header className="flex flex-col gap-1 @wide:sticky @wide:top-20 @wide:self-start">
-              <Heading className="m-0 font-head text-xl font-semibold text-foreground">
+              <Heading className="m-0 font-head text-lg font-semibold text-foreground">
                 {release.href === undefined ? (
                   release.version
                 ) : (
