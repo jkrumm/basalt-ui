@@ -21,7 +21,7 @@ Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; every pa
 - **A table or chart inside MDX**: the tags `basalt-ui/astro/mdx/DataTable.astro` and `Chart.astro`; they choose their directive by `load` and take `locale`.
 - **Charts on a page**: `Sparkline`, `StatCard`, `BarList` take no directive. A chart kind takes `client:only="react"`, as it measures its box: one island per page.
 
-Keep every label in one file of the site's words (`src/lib/site.ts`) and pass it as props. Pass a node to a part as a named slot (`<Fragment slot="meta">`), never as JSX inside an object prop: the build fails on that.
+Keep every label in one file of the site's words (`src/lib/site.ts`) and pass it as props. Pass a node to a part as a named slot (`<Fragment slot="meta">`), never as JSX inside an object prop: the build fails on that. Notes, tags, projects, about, own landing, feed, share image: `references/content.md`.
 
 ## Add an island
 
@@ -34,7 +34,7 @@ Keep every label in one file of the site's words (`src/lib/site.ts`) and pass it
 
 ## The head
 
-The `init` layout holds `<BasaltFonts />` and `<SiteHead />`; set `dir="rtl"` there if right-to-left. Pages pass `title` and `description`; a translation also `lang` and `alternates` (hreflang). `<SiteHead />` (`basalt-ui/astro/SiteHead.astro`) writes the canonical URL (from `site` in `astro.config`), Open Graph, the Twitter card and, with `type="article"`, the article's JSON-LD. Code in fenced blocks follows the scheme through `markdown.shikiConfig: basaltShiki` (`docs/astro.md`, sections Page types and Code colors).
+The `init` layout holds `<BasaltFonts />` and `<SiteHead />`; set `dir="rtl"` there if right-to-left. Pages pass `title` and `description`; a translation also `lang` and `alternates` (hreflang). `<SiteHead />` (`basalt-ui/astro/SiteHead.astro`) writes the canonical URL (from `site` in `astro.config`), Open Graph, the Twitter card and, with `type="article"`, the article's JSON-LD. Fenced code takes `markdown.shikiConfig: basaltShiki` (`docs/astro.md`, Code colors).
 
 ## Verify
 
