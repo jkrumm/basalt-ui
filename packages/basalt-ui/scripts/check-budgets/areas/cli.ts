@@ -90,7 +90,8 @@ export const rows: readonly RowDef[] = [
     // 16481 -> 16615 (Issue 4084): the preset's rule settings written into the app's own oxlint configs, since oxlint drops them through `extends` (cli/lint-settings.ts), from init and sync, read by doctor check 4.
     // 16650 -> 16690 (Issue 4240): the oxlint preset `sync` writes extends the basalt-config base by the path the install resolves, flat, isolated, hoisted or linked (cli/presets.ts +39; the install root reaches it through sync, init and eject).
     // 16690 -> 16710 (Issue 4250): shot serves a static site its own index pages and skips hidden text and an image's glyphs; eject drops its experimental label.
-    ceiling: 16710,
+    // 16710 -> 16722 (rc-trial-verdict, Issue 4303): init keeps the formatter off the token sheets and git off .basalt/last-shot.json for a site too (cli/init/steps.ts +11), doctor counts an .astro page as a lint file (+1). Consumer: every new app and site from trial 3.
+    ceiling: 16722,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -100,6 +101,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 16710,
+      to: 16722,
+      consumer:
+        'trial 3 and the site trial: init keeps the formatter off the token sheets and git off the shot pointer, doctor counts an .astro page as a lint file (Issue 4303)',
+      repo: 'basalt-trial-cbbi-3',
+    },
     {
       from: 16690,
       to: 16710,
