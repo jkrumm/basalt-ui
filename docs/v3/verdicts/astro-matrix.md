@@ -118,10 +118,10 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 142.9 kB | 262.4 kB | 262.3 kB | 262.3 kB |
-| cards | 9 | 0 | 141.9 kB | 158.3 kB | 158.3 kB | 158.3 kB |
+| cards | 9 | 0 | 141.9 kB | 159.4 kB | 159.3 kB | 159.3 kB |
 | table | 4 | 0 | 367.9 kB | 385.4 kB | 385.4 kB | 385.4 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
-| page | 19 | 0 | 217.6 kB | 311.8 kB | 311.7 kB | 406.1 kB |
+| page | 19 | 0 | 217.6 kB | 312.9 kB | 312.8 kB | 407.4 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
 | charts | 8 | 0 | 230.6 kB | 250.0 kB | 250.0 kB | 250.0 kB |
 
@@ -236,10 +236,10 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - form-layout: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - stepper: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family ui: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family cards: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
+- family cards: the final review part fixes (Issue 4250): frames print their phase only when fed one, the error dot, the segment token in cn, the rem prose rhythm
 - family table: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family page: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
+- family page: the final review part fixes (Issue 4250): frames print their phase only when fed one, the error dot, the segment token in cn, the rem prose rhythm
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family charts: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 
