@@ -118,7 +118,7 @@ export const USAGE =
   '                  sync [--check] [--force] | remove [--force] |\n' +
   '                  doctor | migrate --from <x.y.z> --profile <p> [--json] [--check] |\n' +
   '                  lint [--file <p>… | --changed | --stats] | tokens:css | fonts:css |\n' +
-  '                  eject <name | --all | --adopt <path>> --reason <why> (experimental) | add <block>… [--dir <path>] | add --list |\n' +
+  '                  eject <name | --all | --adopt <path>> --reason <why> | add <block>… [--dir <path>] | add --list |\n' +
   '                  docs <name> | parts [--json] |\n                  shot <route…> | shot detect | help>\n\n' +
   'tokens:css [--accent <#hex>] [--neutral <zinc|neutral|stone|slate>] [--vibrancy <-4..5>]\n' +
   '           [--selector <:root[attr]> | --accents <name,…>] [--extra <file>] [--format <css|json>] [--out <path>] [--check]\n' +

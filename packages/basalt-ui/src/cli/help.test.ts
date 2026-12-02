@@ -202,8 +202,9 @@ describe('basalt-ui --help', () => {
       expect({ verb, listed: synopsis.includes(verb) }).toEqual({ verb, listed: true })
   })
 
-  it('marks eject experimental and no longer offers doctor --from', () => {
-    expect(USAGE).toMatch(/eject .*\(experimental\)/)
+  it('labels no surface experimental and no longer offers doctor --from', () => {
+    // The owner's decision of 2026-11-30: no experimental label; an unproven surface is proved in a trial.
+    expect(USAGE).not.toMatch(/experimental/i)
     expect(USAGE).not.toContain('doctor [--from')
   })
 })
