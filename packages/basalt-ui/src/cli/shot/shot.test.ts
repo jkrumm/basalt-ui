@@ -386,6 +386,8 @@ describe('parseShotArgs', () => {
       expect(manifestIsSite(write('site', { '.': 'site' }))).toBe(true)
       expect(manifestIsSite(write('app', { site: 'site', src: 'app' }))).toBe(false)
       expect(manifestIsSite(write('app', {}))).toBe(false)
+      // a token sheet beside a site does not make it an app
+      expect(manifestIsSite(write('site', { '.': 'site', 'src/tokens': 'tokens' }))).toBe(true)
       expect(manifestIsSite(tmp())).toBe(false)
       const a = parseShotArgs(['/', '--dist', 'd', '--out', 'o'], {
         env: {},
@@ -2226,6 +2228,28 @@ describe('a page error under a forced state', () => {
   })
 })
 
+describe('a page that throws under a forced state while its anchor still draws', () => {
+  test('is an error on every anchor of the state, with the state and the stack', async () => {
+    let onError: ((error: Error) => void) | undefined
+    const page = pageOf({
+      on: (_event: string, handler: (error: Error) => void) => (onError = handler),
+      goto: (u: string) => {
+        if (u.includes('shot-state=empty')) onError?.(new Error('render failed'))
+        return Promise.resolve()
+      },
+      evaluate: evaluating(() => facts({ anchors: ['table'], states: { table: ['empty'] } })),
+    })
+    const out = await capture(input(scriptedBrowser(page), { states: ['empty'] }))
+    const shots = out.shots.filter((s) => s.state === 'empty')
+    expect(shots).toHaveLength(4)
+    expect(
+      shots.every(
+        (s) => s.status === 'error' && /shot-state=empty: render failed/.test(s.note ?? ''),
+      ),
+    ).toBe(true)
+  })
+})
+
 describe('a content site', () => {
   const SITE = [
     '<article>',
@@ -2275,17 +2299,25 @@ describe('a content site', () => {
     const root = document.createElement('div')
     root.innerHTML =
       '<p style="font-size: 16px">Body</p>' +
-      '<details><summary style="font-size: 14px">Contents</summary><p style="font-size: 11px">Section one</p></details>'
+      '<details><summary style="font-size: 14px">Contents</summary><p class="hid" style="font-size: 11px">Section one</p></details>'
     document.body.append(root)
     const original = Element.prototype.getBoundingClientRect
-    Element.prototype.getBoundingClientRect = () =>
+    const originalRange = Range.prototype.getBoundingClientRect
+    const box = (): DOMRect =>
       ({ width: 100, height: 40, top: 0, bottom: 40, left: 0, right: 100 }) as DOMRect
+    Element.prototype.getBoundingClientRect = box
+    Range.prototype.getBoundingClientRect = box
     try {
-      expect(measureAnchor(root).fontSizes).toEqual([14, 16])
+      const closed = measureAnchor(root)
+      expect(closed.fontSizes).toEqual([14, 16])
+      expect(closed.overlaps.join(' ')).not.toContain('p.hid')
       root.querySelector('details')?.setAttribute('open', '')
-      expect(measureAnchor(root).fontSizes).toEqual([11, 14, 16])
+      const open = measureAnchor(root)
+      expect(open.fontSizes).toEqual([11, 14, 16])
+      expect(open.overlaps.join(' ')).toContain('p.hid')
     } finally {
       Element.prototype.getBoundingClientRect = original
+      Range.prototype.getBoundingClientRect = originalRange
       root.remove()
     }
   })

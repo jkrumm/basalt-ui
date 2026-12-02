@@ -10,7 +10,7 @@ import { resolve } from 'node:path'
 import { designLoopLines } from '../board-freshness'
 import { findBasaltInstall, noteRelocation, packageRoot, resolveProjectDir } from '../index'
 import { findManifestAbove } from '../install-root'
-import { MANIFEST_PATH, readManifest } from '../manifest'
+import { isSiteManifest, MANIFEST_PATH, readManifest } from '../manifest'
 import { appChecks } from './app'
 import { guardChecks } from './guards'
 import { hookChecks } from './hook'
@@ -96,8 +96,7 @@ export async function doctor(
       `${install.dir}/${rel}${existsSync(resolve(install.dir ?? '', rel)) ? '' : ' (missing)'}`
     console.log(`docs/ resolves at ${where('docs')}; llms.txt at ${where('llms.txt')}`)
   }
-  const declared = Object.values(ctx.manifest?.roots ?? {})
-  const site = declared.length > 0 && declared.every((profile) => profile === 'site')
+  const site = ctx.manifest !== null && isSiteManifest(ctx.manifest)
   for (const line of designLoopLines(ctx.root, Object.keys(ctx.manifest?.roots ?? {}), {}, site)) {
     console.log(line)
   }
