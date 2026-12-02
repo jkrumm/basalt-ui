@@ -229,6 +229,8 @@ describe('init --profile site: a stock create-astro project', () => {
       return lines.join('\n')
     }
     expect(await withTs('^7.0.2')).toMatch(/typescript@6\.\d+\.\d+/)
+    expect(await withTs('^7')).toMatch(/typescript@6\.\d+\.\d+/)
+    expect(await withTs('latest')).toMatch(/typescript@6\.\d+\.\d+/)
     expect(await withTs('~5.9.3')).not.toContain('typescript@')
     expect(await withTs('^6.0.3')).not.toContain('typescript@')
   })
