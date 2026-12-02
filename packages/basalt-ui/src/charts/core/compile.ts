@@ -69,7 +69,7 @@ import {
   withHostObstacles,
   xRuleBoxes,
 } from '../label-obstacles'
-import { measure } from '../label-widths'
+import { measureChartText } from '../text-measure'
 import type { PlotPx } from '../label-obstacles'
 import { boxesMeet, dotBox, placeRefLabel, refLabelDy, yRangeWithin } from '../ref-label'
 import type { DotMark, LabelBox, RefLabelPoint } from '../ref-label'
@@ -828,13 +828,23 @@ export function xTickFormat(
   return (v) => (v instanceof Date ? dateFormat(v) : plain(v))
 }
 
+/** A tick label's width as the engine measures it for thinning: a centred label carries its glyph room. */
+function tickWidth(text: string, anchor: 'start' | 'end' | 'middle'): number {
+  return measureChartText(text, {
+    fontSize: TICK_FONT,
+    fontWeight: 400,
+    fontScale: 1,
+    anchor,
+  } as Parameters<typeof measureChartText>[1]).width
+}
+
 /** The fewest characters a shortened name keeps before its ellipsis: under it the name reads as noise and is thinned instead. */
 const MIN_NAME_CHARS = 3
 
 /** `text` cut to an ellipsis where it would overrun a slot of `slot` px (less the gap two labels keep), or whole where no cut keeps enough of it. */
 export function fitToSlot(text: string, slot: number): string {
   const room = slot - TICK_MIN_GAP
-  const widthOf = (t: string): number => measure(t, TICK_FONT, 400)
+  const widthOf = (t: string): number => tickWidth(t, 'middle')
   if (widthOf(text) <= room) return text
   for (let n = text.length - 1; n >= MIN_NAME_CHARS; n--) {
     const cut = `${text.slice(0, n).trimEnd()}…`
@@ -927,9 +937,9 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
     for (const value of named) {
       const centre = model.fraction(value as X)
       if (centre === null) continue
-      const width = measure(written(value), TICK_FONT, 400)
-      const at = centre * plotWidth + (natural.dx({ value }) ?? 0)
       const side = natural.anchor({ value })
+      const width = tickWidth(written(value), side ?? 'middle')
+      const at = centre * plotWidth + (natural.dx({ value }) ?? 0)
       const left = side === 'start' ? at : side === 'end' ? at - width : at - width / 2
       if (left < right + TICK_MIN_GAP) return true
       right = left + width
