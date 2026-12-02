@@ -3,7 +3,7 @@ name: release-notes
 description: Write or update packages/basalt-ui/releases/next.md, the notes the next basalt-ui release publishes. Use when preparing a release, or when `make release` or `make release-dry` says the notes are missing, empty or older than a commit.
 ---
 
-`releases/next.md` is published as written: it heads the CHANGELOG.md entry and the GitHub release body, with the commit list collapsed under it (`scripts/release-plugin.ts`). You write it from the tree, commit it and ship it through a PR like code. No model runs in CI.
+`releases/next.md` is published as written: it heads the CHANGELOG.md entry and the GitHub release body, with the commit list collapsed under it, or on a major one line linking the full comparison (`scripts/release-plugin.ts`). You write it from the tree, commit it and ship it through a PR like code. No model runs in CI.
 
 ## Read
 

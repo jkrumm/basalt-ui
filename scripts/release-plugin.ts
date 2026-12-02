@@ -3,7 +3,8 @@
  * notes generator:
  *
  *   analyzeCommits  the stock analyzer over the commits that touch packages/basalt-ui only
- *   generateNotes   releases/next.md as written, then the package's commit list, collapsed
+ *   generateNotes   releases/next.md as written, then the package's commit list, collapsed (a major
+ *                   links the comparison instead)
  *   prepare         releases/next.md -> releases/<version>.md, next.md left empty
  *
  * `bun scripts/release-plugin.ts notes <version> [last-tag]` prints what generateNotes would publish
@@ -80,8 +81,10 @@ const escapeSubject = (subject: string): string =>
     )
     .join('')
 
-function commitList(commits: Commit[], compare: string): string {
+/** A major's list runs to thousands of commits: its body links the comparison instead of listing them. */
+function commitList(commits: Commit[], compare: string, major: boolean): string {
   if (commits.length === 0) return ''
+  if (major) return `${commits.length} commits to ${PACKAGE_PATH}: [full comparison](${compare})`
   const lines: string[] = []
   let size = 0
   for (const { hash, subject } of commits) {
@@ -96,7 +99,7 @@ function commitList(commits: Commit[], compare: string): string {
   return ['<details>', `<summary>${summary}</summary>`, '', ...lines, '', '</details>'].join('\n')
 }
 
-/** The release body: a version heading, the written notes, the collapsed commit list. */
+/** The release body: a version heading, the written notes, the collapsed commit list (a major links it). */
 export function renderNotes({
   cwd,
   version,
@@ -120,7 +123,8 @@ export function renderNotes({
     // oxfmt writes `-` bullets; the changelog and the site's reader of it use `*`
     .replace(/^- /gm, '* ')
   const heading = `## [${version}](${compare}) (${date})`
-  return [heading, body, commitList(packageCommits(cwd, from), compare)]
+  const major = /^\d+\.0\.0$/.test(version)
+  return [heading, body, commitList(packageCommits(cwd, from), compare, major)]
     .filter(Boolean)
     .join('\n\n')
 }
