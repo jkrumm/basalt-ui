@@ -13,6 +13,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import stylelint from 'stylelint'
@@ -66,12 +67,13 @@ function snapshot(dir: string): Record<string, string> {
   return files
 }
 
-type Outcome = { code: number; log: string; commands: string[][] }
+type Outcome = { code: number; log: string; commands: string[][]; formats: string[][] }
 
 /** Runs `init` with console captured, a recording package manager and a stub for the closing doctor. */
 async function runInit(argv: string[], cwd: string, deps: InitDeps = {}): Promise<Outcome> {
   const saved = { log: console.log, error: console.error }
   const commands: string[][] = []
+  const formats: string[][] = []
   let log = ''
   const sink = (...args: unknown[]): void => {
     log += `${args.join(' ')}\n`
@@ -80,11 +82,11 @@ async function runInit(argv: string[], cwd: string, deps: InitDeps = {}): Promis
   console.error = sink
   try {
     const code = await init(argv, cwd, {
-      run: (command) => (commands.push(command), true),
+      run: (command) => ((command.includes('oxfmt') ? formats : commands).push(command), true),
       doctor: async () => 0,
       ...deps,
     })
-    return { code, log, commands }
+    return { code, log, commands, formats }
   } finally {
     console.log = saved.log
     console.error = saved.error
@@ -126,7 +128,12 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss(), basalt()],
+  plugins: [
+    tanstackRouter({ target: 'react', autoCodeSplitting: true }),
+    react(),
+    tailwindcss(),
+    basalt(),
+  ],
 })
 `
 
@@ -708,28 +715,30 @@ describe('init: the budget, the install and the seeds', () => {
     const fresh = repo(vite)
     await runInit(['--profile', 'app', '--root', 'src'], fresh)
     expect(read(fresh, '.gitignore')).toBe(
-      '.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n',
+      '.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\ntest-results/\nplaywright-report/\n',
     )
     await runInit(['--profile', 'app', '--root', 'src'], fresh)
     expect(read(fresh, '.gitignore')).toBe(
-      '.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n',
+      '.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\ntest-results/\nplaywright-report/\n',
     )
 
     const existing = repo({ ...vite, '.gitignore': 'node_modules\ndist' })
     await runInit(['--profile', 'app', '--root', 'src'], existing)
     expect(read(existing, '.gitignore')).toBe(
-      'node_modules\ndist\n.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n',
+      'node_modules\ndist\n.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\ntest-results/\nplaywright-report/\n',
     )
 
     const listed = repo({ ...vite, '.gitignore': '/.basalt/sources.css\nshots-*/\n' })
     await runInit(['--profile', 'app', '--root', 'src'], listed)
     expect(read(listed, '.gitignore')).toBe(
-      '/.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n',
+      '/.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\ntest-results/\nplaywright-report/\n',
     )
 
     const half = repo({ ...vite, '.gitignore': '.basalt/sources.css\n' })
     await runInit(['--profile', 'app', '--root', 'src'], half)
-    expect(read(half, '.gitignore')).toBe('.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n')
+    expect(read(half, '.gitignore')).toBe(
+      '.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\ntest-results/\nplaywright-report/\n',
+    )
 
     const below = repo({ 'apps/web/vite.config.ts': vite['vite.config.ts'] })
     await runInit(['--profile', 'app', '--root', 'apps/web/src'], below)
@@ -775,11 +784,12 @@ describe('init: the budget, the install and the seeds', () => {
       put(dir, 'package.json', JSON.stringify({ name: 'fixture', scripts: lint ? { lint } : {} }))
       return dir
     }
+    // create-vite's bare `oxlint` becomes `basalt-ui lint`, which runs oxlint over the roots itself.
     const dir = withLint('oxlint')
     await runInit(['--profile', 'app', '--root', 'src'], dir)
-    expect(JSON.parse(read(dir, 'package.json')).scripts.lint).toBe('oxlint && basalt-ui lint')
+    expect(JSON.parse(read(dir, 'package.json')).scripts.lint).toBe('basalt-ui lint')
     await runInit(['--profile', 'app', '--root', 'src'], dir)
-    expect(JSON.parse(read(dir, 'package.json')).scripts.lint).toBe('oxlint && basalt-ui lint')
+    expect(JSON.parse(read(dir, 'package.json')).scripts.lint).toBe('basalt-ui lint')
 
     const eslint = withLint('eslint .')
     await runInit(['--profile', 'app', '--root', 'src'], eslint)
@@ -795,7 +805,7 @@ describe('init: the budget, the install and the seeds', () => {
 
     const made = repo({ Makefile: 'check:\n\tbasalt-ui lint\n' })
     await runInit(['--profile', 'app', '--root', 'src'], made)
-    expect(JSON.parse(read(made, 'package.json')).scripts).toBeUndefined()
+    expect(JSON.parse(read(made, 'package.json')).scripts?.lint).toBeUndefined()
   })
 
   it('names the gate `check`, keeps one the app has, and lints alone where nothing builds', async () => {
@@ -919,7 +929,9 @@ describe('init: the viewport meta and the seeded viewports', () => {
     const html = read(dir, 'index.html')
     expect(html.split(META).length - 1).toBe(1)
     expect(html).toBe(
-      stockFile(`${VITE_TEMPLATE}/index.html`).replace(/<meta name="viewport"[^>]*>/, META),
+      stockFile(`${VITE_TEMPLATE}/index.html`)
+        .replace(/<meta name="viewport"[^>]*>/, META)
+        .replace(/ *<link rel="icon"[^>]*>\n/, ''),
     )
     // The agent files name the lock to forbid it; only the app's own files must not carry one.
     for (const [path, text] of Object.entries(snapshot(dir))) {
@@ -1193,7 +1205,7 @@ describe('init: the router scaffold', () => {
     await runInit(['--profile', 'app', '--root', 'src'], dir)
     expect(read(dir, 'vite.config.ts')).toBe(first)
     expect(first.match(/tanstackRouter\(/g)).toHaveLength(1)
-    expect(first).toContain('react(), tailwindcss(), basalt()')
+    expect(first).toContain('    react(),\n    tailwindcss(),\n    basalt(),')
   })
 
   it('keeps a vite.config that is not stock, named by doctor and not by a to-do', async () => {
@@ -1252,7 +1264,7 @@ describe('init --start: the TanStack Start host', () => {
     const vite = read(dir, 'vite.config.ts')
     expect(vite).toContain("import { tanstackStart } from '@tanstack/react-start/plugin/vite'")
     expect(vite).toContain(
-      'tanstackStart({ router: { autoCodeSplitting: true } }), react(), tailwindcss(), basalt()',
+      '    tanstackStart({ router: { autoCodeSplitting: true } }),\n    react(),\n    tailwindcss(),\n    basalt(),',
     )
     expect(vite).not.toContain('tanstackRouter')
   })
@@ -1498,6 +1510,132 @@ describe('init --locales: a bilingual scaffold passes its own gate', () => {
     put(dir, 'src/locales/de.po', 'msgid ""\nmsgstr ""\n\nmsgid "Home"\nmsgstr "Zuhause"\n')
     const once = snapshot(dir)
     expect((await runInit(argv, dir)).code).toBe(0)
+
+describe('init: a clean app', () => {
+  const argv = ['--profile', 'app', '--root', 'src']
+  const ASSETS = [
+    'src/assets/hero.png',
+    'src/assets/react.svg',
+    'src/assets/vite.svg',
+    'public/icons.svg',
+    'public/favicon.svg',
+  ]
+  const stockBytes = (path: string): Buffer => readFileSync(join(STOCK_DIR, VITE_TEMPLATE, path))
+
+  /** A create-vite app with every file init looks at, binary assets included. */
+  function viteApp(): string {
+    const dir = createVite()
+    put(dir, 'tsconfig.json', stockFile(`${VITE_TEMPLATE}/tsconfig.json`))
+    for (const path of ASSETS) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true })
+      writeFileSync(join(dir, path), stockBytes(path))
+    }
+    return dir
+  }
+
+  const OXFMT = resolve(import.meta.dirname, '../../../../../node_modules/.bin/oxfmt')
+  const oxfmt = (dir: string, args: string[]): { status: number | null; stdout: string } => {
+    const out = spawnSync(OXFMT, args, { cwd: dir, encoding: 'utf8' })
+    return { status: out.status, stdout: out.stdout }
+  }
+
+  it("removes create-vite's demo assets and favicon link, and the empty directory", async () => {
+    const dir = viteApp()
+    await runInit(argv, dir)
+    for (const path of ASSETS) expect(existsSync(join(dir, path))).toBe(false)
+    expect(existsSync(join(dir, 'src/assets'))).toBe(false)
+    expect(read(dir, 'index.html')).not.toContain('favicon')
+  })
+
+  it('keeps an asset the app changed or still imports, and a favicon it changed', async () => {
+    const dir = viteApp()
+    writeFileSync(join(dir, 'src/assets/react.svg'), '<svg>mine</svg>')
+    put(
+      dir,
+      'src/components/logo.tsx',
+      "import hero from '../assets/hero.png'\nexport const logo = hero\n",
+    )
+    writeFileSync(join(dir, 'public/favicon.svg'), '<svg>mine</svg>')
+    await runInit(argv, dir)
+    expect(read(dir, 'src/assets/react.svg')).toBe('<svg>mine</svg>')
+    expect(existsSync(join(dir, 'src/assets/hero.png'))).toBe(true)
+    expect(existsSync(join(dir, 'src/assets/vite.svg'))).toBe(false)
+    expect(read(dir, 'public/favicon.svg')).toBe('<svg>mine</svg>')
+  })
+
+  it('seeds the pages lane once: config, one spec, the test script, the install line', async () => {
+    const dir = viteApp()
+    const { log } = await runInit(argv, dir)
+    const config = read(dir, 'playwright.config.ts')
+    expect(config).toContain('bun run build && bunx vite preview')
+    expect(config).not.toContain('{{')
+    const spec = read(dir, 'e2e/app.spec.ts')
+    expect(spec).toContain('quality.axe(page)')
+    expect(spec).toContain('expectShellInvariants(page)')
+    expect(JSON.parse(read(dir, 'package.json')).scripts.test).toBe('playwright test')
+    expect(read(dir, '.gitignore')).toContain('test-results/')
+    expect(log).toMatch(
+      /to do: install the pages lane.*bun add --dev --exact @playwright\/test @axe-core\/playwright@\^\d.*bunx playwright install chromium/,
+    )
+    const once = snapshot(dir)
+    await runInit(argv, dir)
+    expect(snapshot(dir)).toEqual(once)
+  })
+
+  it('leaves a Playwright config the app has, a test script, and an app with no _app layout', async () => {
+    const own = viteApp()
+    put(own, 'playwright.config.js', 'export default {}\n')
+    await runInit(argv, own)
+    expect(existsSync(join(own, 'playwright.config.ts'))).toBe(false)
+    expect(existsSync(join(own, 'e2e/app.spec.ts'))).toBe(false)
+
+    const scripted = viteApp()
+    put(scripted, 'package.json', JSON.stringify({ name: 'fixture', scripts: { test: 'vitest' } }))
+    await runInit(argv, scripted)
+    expect(JSON.parse(read(scripted, 'package.json')).scripts.test).toBe('vitest')
+
+    const bare = viteApp()
+    put(bare, 'src/routes/__root.tsx', 'export const Route = {}\n')
+    const { log } = await runInit(argv, bare)
+    expect(log).toContain('skipped the test lane')
+    expect(existsSync(join(bare, 'playwright.config.ts'))).toBe(false)
+  })
+
+  it("writes .oxfmtrc.json from the package's oxfmt config plus the ignores, and a format script", async () => {
+    const dir = viteApp()
+    await runInit(argv, dir)
+    const base = JSON.parse(readFileSync(join(packageRoot(), 'configs/oxfmt.json'), 'utf8'))
+    const written = JSON.parse(read(dir, '.oxfmtrc.json')) as { ignorePatterns: string[] }
+    expect(written).toEqual({ ...base, ignorePatterns: written.ignorePatterns })
+    expect(written.ignorePatterns).toContain('src/tokens.css')
+    expect(JSON.parse(read(dir, 'package.json')).scripts.format).toBe('oxfmt .')
+  })
+
+  it('formats what it wrote through the repo’s own oxfmt, once peers are installed', async () => {
+    const dir = viteApp()
+    const { formats } = await runInit(argv, dir)
+    expect(formats).toHaveLength(1)
+    const files = formats[0]?.slice(formats[0].indexOf('oxfmt') + 1) ?? []
+    expect(files).toEqual(
+      expect.arrayContaining(['package.json', 'vite.config.ts', 'DESIGN.md', 'tsconfig.json']),
+    )
+    expect(
+      (await runInit(['--profile', 'app', '--root', 'src', '--no-install'], viteApp())).formats,
+    ).toEqual([])
+    const prettier = repo({ '.prettierignore': 'dist' })
+    expect((await runInit(argv, prettier)).formats).toEqual([])
+  })
+
+  it('leaves a fresh app that passes oxfmt --check . when the formatter runs', async () => {
+    const dir = viteApp()
+    const run: InitDeps['run'] = (command, cwd) => {
+      const at = command.indexOf('oxfmt')
+      return at === -1 || oxfmt(cwd, command.slice(at + 1)).status === 0
+    }
+    expect((await runInit(argv, dir, { run })).code).toBe(0)
+    expect(oxfmt(dir, ['--check', '.']).status).toBe(0)
+    const once = snapshot(dir)
+    await runInit(argv, dir, { run })
     expect(snapshot(dir)).toEqual(once)
   })
 })

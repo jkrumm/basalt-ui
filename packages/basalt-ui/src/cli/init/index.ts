@@ -43,9 +43,12 @@ import {
   wireApp,
   wireBuildScript,
   wireCheckScript,
+  wireFormatScript,
   wireFormatterAndLint,
   wireLintScript,
+  forgetWritten,
 } from './steps'
+import { dropStockAssets, formatWritten, seedTestLane } from './app-files'
 import { placeRouterSeeds } from './router-seeds'
 import type { Args, Ctx, Runner } from './steps'
 
@@ -241,6 +244,7 @@ export async function init(
     problems: [],
     todo: [],
   }
+  forgetWritten()
   seedSeries(ctx)
 
   if (!generateTokens(ctx)) return fail('a token output could not be generated (see above)')
@@ -265,11 +269,14 @@ export async function init(
     wireFormatterAndLint,
     seedDesign,
     placeRouterSeeds,
+    dropStockAssets,
     placeViewportMeta,
     wireApp,
     wireBuildScript,
     wireLintScript,
+    wireFormatScript,
     wireCheckScript,
+    seedTestLane,
   ]) {
     try {
       step(ctx)
@@ -285,6 +292,12 @@ export async function init(
       if (failure === null) say('wrote src/routeTree.gen.ts, the first route tree')
       else ctx.todo.push(`run \`vite build\` once to write src/routeTree.gen.ts (${failure})`)
     }
+  }
+
+  try {
+    formatWritten(ctx)
+  } catch (error) {
+    ctx.problems.push((error as Error).message)
   }
 
   if (sibling) skipPlacements()

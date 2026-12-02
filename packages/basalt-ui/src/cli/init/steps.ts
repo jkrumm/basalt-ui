@@ -38,7 +38,7 @@ import {
   SITE_LAYOUT,
   SITE_LAYOUT_TEMPLATE,
 } from './site'
-import { isStock, normalise } from './stock'
+import { isStock, normalise, removeStockAsset } from './stock'
 import {
   COMPILED_GLOB,
   LOCALE_DEV,
@@ -97,11 +97,19 @@ export function translatedApp(ctx: Ctx): boolean {
   )
 }
 
+/** The paths this run wrote, from the install root: the closing formatter pass reads them. */
+const written = new Set<string>()
+
+export const forgetWritten = (): void => written.clear()
+
+export const writtenPaths = (): string[] => [...written]
+
 export function writeText(root: string, rel: string, content: string): boolean {
   const abs = resolve(root, rel)
   if (readIfExists(abs) === content) return false
   mkdirSync(dirname(abs), { recursive: true })
   writeFileSync(abs, content)
+  written.add(rel)
   return true
 }
 
@@ -225,7 +233,7 @@ type PackageJson = {
   peerDependencies?: Record<string, string>
 }
 
-const readPackage = (dir: string): PackageJson | null => {
+export const readPackage = (dir: string): PackageJson | null => {
   const text = readIfExists(resolve(dir, 'package.json'))
   try {
     return text === null ? null : (JSON.parse(text) as PackageJson)
@@ -235,7 +243,7 @@ const readPackage = (dir: string): PackageJson | null => {
 }
 
 /** True when the repo formats with Prettier and has no `.oxfmtrc.json`: then `oxfmt` is not its formatter. */
-function formatsWithPrettier(root: string): boolean {
+export function formatsWithPrettier(root: string): boolean {
   return (
     readText(root, '.oxfmtrc.json') === null &&
     (readText(root, '.prettierignore') !== null ||
@@ -477,9 +485,14 @@ export function generatedTreeIgnores(
   ]
 }
 
-/** A sibling app's new `.oxfmtrc.json` copies the repo root's settings: oxfmt reads the nearest file. */
+/**
+ * The settings a new `.oxfmtrc.json` starts from: a sibling app copies the repo root's, since oxfmt
+ * reads the nearest file; any other app gets the package's own (`configs/oxfmt.json`), so the
+ * formatter and the code `init` writes agree.
+ */
 function rootFormatterSettings(ctx: Ctx): Record<string, unknown> | null {
-  const text = isSiblingApp(ctx.root) ? readText(findRepoRoot(ctx.root), '.oxfmtrc.json') : null
+  const root = isSiblingApp(ctx.root) ? readText(findRepoRoot(ctx.root), '.oxfmtrc.json') : null
+  const text = root ?? readText(ctx.pkgRoot, 'configs/oxfmt.json')
   const config = text === null ? {} : parseJsonc(text)
   if (config === null) return null
   return Object.fromEntries(Object.entries(config).filter(([key]) => key !== 'ignorePatterns'))
@@ -608,7 +621,8 @@ export function wireFormatterAndLint(ctx: Ctx): void {
 
 /**
  * Something must run `basalt-ui lint` (doctor check 5). With nothing running it, a `package.json`
- * with no `lint` script gets one, and create-vite's own `oxlint` (or `eslint .`) gains it after it;
+ * with no `lint` script gets one, create-vite's own `oxlint` becomes it (`basalt-ui lint` runs oxlint
+ * over the declared roots, so the two would lint `src` twice) and `eslint .` gains it after it;
  * any other script is the app's own and left for doctor to name.
  */
 export function wireLintScript(ctx: Ctx): void {
@@ -623,11 +637,34 @@ export function wireLintScript(ctx: Ctx): void {
   if (lint !== undefined && lint !== 'oxlint' && lint !== 'eslint .') return
   const scripts = {
     ...pkg.scripts,
-    lint: lint === undefined ? 'basalt-ui lint' : `${lint} && basalt-ui lint`,
+    lint: lint === undefined || lint === 'oxlint' ? 'basalt-ui lint' : `${lint} && basalt-ui lint`,
   }
   const indent = /^(\s+)"/m.exec(text)?.[1] ?? '  '
   writeText(ctx.root, 'package.json', `${JSON.stringify({ ...pkg, scripts }, null, indent)}\n`)
   say(`package.json: the lint script runs basalt-ui lint`)
+}
+
+/**
+ * A `format` script (`oxfmt .`) when oxfmt is the repo's formatter and nothing is called that yet:
+ * `.oxfmtrc.json` is written for it, and no script would run it.
+ */
+export function wireFormatScript(ctx: Ctx): void {
+  if (ctx.args.profile === 'tokens' || formatsWithPrettier(ctx.root)) return
+  if (addScript(ctx, 'package.json', 'format', 'oxfmt .')) {
+    say('package.json: the format script runs oxfmt')
+  }
+}
+
+/** Adds `scripts.<name>` to the `package.json` at `rel` when none by that name exists; true when it wrote. */
+export function addScript(ctx: Ctx, rel: string, name: string, command: string): boolean {
+  const text = readText(ctx.root, rel)
+  const pkg = readPackage(dirname(resolve(ctx.root, rel))) as
+    | (PackageJson & { scripts?: Record<string, string> })
+    | null
+  if (text === null || pkg === null || pkg.scripts?.[name] !== undefined) return false
+  const indent = /^(\s+)"/m.exec(text)?.[1] ?? '  '
+  const scripts = { ...pkg.scripts, [name]: command }
+  return writeText(ctx.root, rel, `${JSON.stringify({ ...pkg, scripts }, null, indent)}\n`)
 }
 
 /**
@@ -722,7 +759,14 @@ const VIEWPORT_TAG =
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />'
 const STOCK_VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1.0" />'
 
-/** Swaps the viewport meta of create-vite's untouched index.html; any other page is the app's own, named by doctor. */
+/** The favicon link of create-vite's `index.html`, and the file it names (`STOCK_ASSETS`). */
+const STOCK_FAVICON_LINK = '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n'
+const FAVICON_FILE = 'public/favicon.svg'
+
+/**
+ * Swaps the viewport meta of create-vite's untouched index.html and drops its Vite favicon link, with
+ * the favicon file when that is create-vite's too; any other page is the app's own, named by doctor.
+ */
 export function placeViewportMeta(ctx: Ctx): void {
   if (ctx.args.profile !== 'app') return
   const app = resolveAppDir(ctx.root)
@@ -738,8 +782,14 @@ export function placeViewportMeta(ctx: Ctx): void {
   writeText(
     ctx.root,
     rel,
-    html.replace(STOCK_VIEWPORT, () => VIEWPORT_TAG),
+    html.replace(STOCK_VIEWPORT, () => VIEWPORT_TAG).replace(STOCK_FAVICON_LINK, ''),
   )
+  if (html.includes(STOCK_FAVICON_LINK)) {
+    say(`${rel}: dropped create-vite's Vite favicon link`)
+    if (removeStockAsset(ctx.root, app.rel, FAVICON_FILE)) {
+      say(`removed ${join(app.rel, FAVICON_FILE)}: create-vite's favicon, nothing links it now`)
+    }
+  }
 }
 
 export function appName(root: string): string {
@@ -768,6 +818,9 @@ function appDirs(ctx: Ctx): string[] {
   return [...new Set([...dirs, '.'])]
 }
 
+/** `printWidth` of `configs/oxfmt.json`. */
+const PRINT_WIDTH = 100
+
 const TAILWIND_IMPORT = "import tailwindcss from '@tailwindcss/vite'"
 const LINGUI_IMPORT = "import { lingui } from '@lingui/vite-plugin'"
 /** Compiles the message macros and loads the `.po` catalogues (`lingui.config.ts`); before `react()`. */
@@ -778,7 +831,7 @@ const LINGUI_PLUGIN = 'lingui({ macroTransform: true })'
  * (or `tanstackStart()`) first because it must see the routes before the React transform does.
  * Its imports sit in module-name order, as a formatter leaves them.
  */
-function renderViteConfig(first: FirstPlugin | null, translated = false): string {
+function renderViteConfig(first: FirstPlugin | null, translated = false, wrap = true): string {
   const imports = [
     ...(translated ? [LINGUI_IMPORT] : []),
     TAILWIND_IMPORT,
@@ -794,11 +847,17 @@ function renderViteConfig(first: FirstPlugin | null, translated = false): string
     'tailwindcss()',
     'basalt()',
   ]
+  const line = `  plugins: [${plugins.join(', ')}],`
+  // A list past the print width is laid out as the formatter lays it, so the file is clean as written.
+  const list =
+    wrap && line.length > PRINT_WIDTH
+      ? `  plugins: [\n${plugins.map((p) => `    ${p},`).join('\n')}\n  ],`
+      : line
   return `${imports.join('\n')}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [${plugins.join(', ')}],
+${list}
 })
 `
 }
@@ -806,10 +865,12 @@ export default defineConfig({
 /** True when `text` is, but for blanks, a config `renderViteConfig` writes in any of its variants. */
 const isRenderedVite = (text: string): boolean =>
   [null, ROUTER_FIRST, START_FIRST].some((first) =>
-    [false, true].some(
-      (translated) =>
-        normalise(renderViteConfig(first, translated), 'vite.config') ===
-        normalise(text, 'vite.config'),
+    [false, true].some((translated) =>
+      [true, false].some(
+        (wrap) =>
+          normalise(renderViteConfig(first, translated, wrap), 'vite.config') ===
+          normalise(text, 'vite.config'),
+      ),
     ),
   )
 
@@ -841,7 +902,7 @@ export const SHOTS_IGNORE = 'shots-*/'
  * `<viteDir>/.gitignore` lists `.basalt/sources.css` (regenerated on every run) and the `shot`
  * rounds (`SHOTS_IGNORE`), each once; the file is created when it is missing.
  */
-function ignoreGenerated(ctx: Ctx, viteDir: string, extra: readonly string[] = []): void {
+export function ignoreGenerated(ctx: Ctx, viteDir: string, extra: readonly string[] = []): void {
   const entries = [SOURCES_PATH, SHOTS_IGNORE, LAST_SHOT, ...extra]
   const file = viteDir === '.' ? '.gitignore' : `${viteDir}/.gitignore`
   const text = readText(ctx.root, file) ?? ''

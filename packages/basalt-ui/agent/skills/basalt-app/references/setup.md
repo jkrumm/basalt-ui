@@ -1,6 +1,6 @@
 # Set up a basalt-ui app
 
-The CLI places files and checks; you make the edits. `init` writes what does not exist yet, and edits a file the app owns only while that file is still untouched stock: create-vite 9 `react-ts`, create-astro `minimal` or `framework-react`, or what `init` itself wrote before. It leaves any other file as it is and prints a `kept` line for it. Two edits are structural instead: an ignore file gains the lines it lacks, and a strict-JSON `.oxlintrc.json` or `.oxfmtrc.json` gains the keys it lacks; a commented one is left, with a `to do` line. `doctor` then names each step still open. Never edit a file back to the stock form so that `init` patches it.
+The CLI places files and checks; you make the edits. `init` writes what does not exist yet, and edits a file the app owns only while that file is still untouched stock: create-vite 9 `react-ts`, create-astro `minimal` or `framework-react`, or what `init` itself wrote before. It leaves any other file as it is and prints a `kept` line for it. Two edits are structural instead: an ignore file gains the lines it lacks, and a strict-JSON `.oxlintrc.json` or `.oxfmtrc.json` gains the keys it lacks; a commented one is left, with a `to do` line. `doctor` then names each step still open. Never edit a file back to the stock form so that `init` patches it. On a create-vite app it also deletes the demo files nothing uses (`App.*`, `src/assets`, `public/icons.svg`, the Vite favicon and its link), each only while its bytes are create-vite's.
 
 ## 1. Install and init
 
@@ -42,7 +42,11 @@ The app has one entry, which its main module imports. It begins exactly like thi
 
 ### Lint script
 
-Something runs `basalt-ui lint`, for example `"lint": "<what it ran> && basalt-ui lint"` in `package.json`, lefthook or `make check`.
+Something runs `basalt-ui lint`, for example `"lint": "<what it ran> && basalt-ui lint"` in `package.json`, lefthook or `make check`. `basalt-ui lint` runs oxlint itself, so `init` turns create-vite's bare `oxlint` script into it; `eslint .` gains it after.
+
+### Formatter and test lane
+
+`init` writes `.oxfmtrc.json` (the package's `configs/oxfmt.json` plus the managed paths), a `format` script and, with oxfmt installed, formats what it wrote; a Prettier repo keeps Prettier. With the `_app` layout it also writes the pages lane: `playwright.config.ts`, `e2e/app.spec.ts` (`quality.axe`, `expectShellInvariants` on `/`) and a `test` script. Run the `install the pages lane` line it prints once (it downloads a browser), then `test`; add routes as the app grows ([testing](testing.md)).
 
 ### Gate
 

@@ -104,6 +104,13 @@ export const rows: readonly RowDef[] = [
 export const raises: Raises = {
   'cli-lines': [
     {
+      from: 16741,
+      to: 17013,
+      consumer:
+        'trial 3: init removes the create-vite demo assets, seeds the pages lane and the formatter, lints once and loads the route generator as ESM (Issue 4309)',
+      repo: 'basalt-trial-cbbi-3',
+    },
+    {
       from: 16722,
       to: 16741,
       consumer:
