@@ -17,6 +17,9 @@ export const SHOT_FLAG = '__basaltShot'
 export const SHOT_PARAM = 'shot-state'
 
 const FORCED = ['empty', 'loading', 'error'] as const
+
+/** The message of the error a forced `error` phase carries: a server's cause, not the parameter's name. */
+const FORCED_ERROR = 'The server did not answer (HTTP 503). Try again in a minute.'
 type Forced = (typeof FORCED)[number]
 
 /** What the runner asked for, or null: not a shot, no parameter, or a value that is not a phase. */
@@ -90,7 +93,8 @@ export function shotState<T extends QueryStateLike & { data?: unknown }>(
       isPending: false,
       isError: true,
       isRefetchError: false,
-      error: new Error('shot-state=error'),
+      // A cause a reader can act on, as a server would send it: the frame prints it under its title.
+      error: new Error(FORCED_ERROR),
       data: undefined,
     }
   }

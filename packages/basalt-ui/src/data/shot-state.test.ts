@@ -28,6 +28,8 @@ describe('shotState', () => {
     const failed = shotState(ready)
     expect(failed).toMatchObject({ isPending: false, isError: true, data: undefined })
     expect(failed.error).toBeInstanceOf(Error)
+    // The frame prints the message as the cause: it reads as a server's, never as the parameter.
+    expect((failed.error as unknown as Error).message).not.toContain('shot-state')
     expect(failed.refetch).toBe(ready.refetch)
     at('?x=1&shot-state=empty')
     expect(shotState(ready)).toMatchObject({ isPending: false, isError: false, data: [] })
