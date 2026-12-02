@@ -124,6 +124,10 @@ describe('designLoopLines', () => {
     expect(SITE_BOARD_NOTICE).toContain('basalt-site-reviewer')
     expect(SITE_BOARD_NOTICE).not.toContain('basalt-design')
     put('src/page.css', '', 3000)
+    // A site that never shot has no board to be stale against: its first shot is its own call.
+    expect(staleBoardNotice(dir, ['src'], undefined, true)).toBeNull()
+    expect(staleBoardNotice(dir, ['src'])).toBe(BOARD_NOTICE)
+    lastShot(2000)
     expect(staleBoardNotice(dir, ['src'], undefined, true)).toBe(SITE_BOARD_NOTICE)
     expect(designLoopLines(dir, ['src'], { playwright: absent }, true)[0]).toContain(
       'basalt-site-reviewer',

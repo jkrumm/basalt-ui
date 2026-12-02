@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { findManifestAbove } from '../install-root'
-import { MANIFEST_PATH, readManifest } from '../manifest'
+import { isSiteManifest, MANIFEST_PATH, readManifest } from '../manifest'
 import { findDoc, isPathQuery, nearNames, partDocs, readDocs } from './catalog'
 import type { PartDoc } from './catalog'
 
@@ -47,8 +47,7 @@ function isSiteInstall(cwd: string): boolean {
   const root = existsSync(resolve(cwd, MANIFEST_PATH)) ? cwd : findManifestAbove(cwd)
   const read = root === null ? null : readManifest(root)
   if (read === null || 'error' in read) return false
-  const profiles = Object.values(read.manifest.roots)
-  return profiles.length > 0 && profiles.every((profile) => profile === 'site')
+  return isSiteManifest(read.manifest)
 }
 
 /** In a site install a re-exported part lists under `basalt-ui/static`, the subpath the site imports it from. */
