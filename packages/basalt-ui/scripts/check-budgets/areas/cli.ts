@@ -91,7 +91,8 @@ export const rows: readonly RowDef[] = [
     // 16650 -> 16690 (Issue 4240): the oxlint preset `sync` writes extends the basalt-config base by the path the install resolves, flat, isolated, hoisted or linked (cli/presets.ts +39; the install root reaches it through sync, init and eject).
     // 16690 -> 16710 (Issue 4250): shot serves a static site its own index pages and skips hidden text and an image's glyphs; eject drops its experimental label.
     // 16710 -> 16722 (rc-trial-verdict, Issue 4303): init keeps the formatter off the token sheets and git off .basalt/last-shot.json for a site too (cli/init/steps.ts +11), doctor counts an .astro page as a lint file (+1). Consumer: every new app and site from trial 3.
-    ceiling: 16722,
+    // 16722 -> 16741 (rc-t3-edit-hook, Issue 4308): `post-edit` holds the findings an unfinished multi-edit change produces to `stop`, which lints the final state; a harness with no stop event holds none (cli/lint/hook.ts +19). Consumer: every app whose agent edits in several steps, as trial 3's did.
+    ceiling: 16741,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -101,6 +102,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 16722,
+      to: 16741,
+      consumer:
+        'an agent that edits a file in several steps: an unused import, a binding it has not read yet and a JSX name whose import is still to come no longer block at post-edit, while the stop hook still holds a real one (Issue 4308)',
+      repo: 'basalt-trial-cbbi-3',
+    },
     {
       from: 16710,
       to: 16722,

@@ -2,8 +2,10 @@
  * `lint --hook <post-edit|stop|pre-edit>`: what the managed shim runs (skills-agent-layer 4.2,
  * guardrails section 8). The event JSON arrives on stdin; the answer is the exit code. Exit 2 blocks
  * and its stderr reaches the model: a finding list for `post-edit` and `stop`, a denial for
- * `pre-edit`. A thrown error here is caught by the caller and exits 2 too; a manifest the shim cannot
- * read, a bin that cannot start or one that exits otherwise lets it allow the edit with one line.
+ * `pre-edit`. `post-edit` holds the findings an unfinished multi-edit change produces to `stop`,
+ * which lints the final state (HELD_TO_STOP). A thrown error here is caught by the caller and exits 2
+ * too; a manifest the shim cannot read, a bin that cannot start or one that exits otherwise lets it
+ * allow the edit with one line.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
@@ -19,7 +21,7 @@ import { parseJsonc } from '../source-text'
 import { changedFiles, isScanned, scan } from './engine'
 import type { Finding, Project } from './engine'
 import { RECORD_COMMAND, RECORD_PATH } from './record'
-import { HOOK_ADAPTERS, HOOK_TARGETS, MANAGED_DIRS } from '../harness'
+import { HOOK_ADAPTERS, HOOK_TARGETS, MANAGED_DIRS, harnessesOf } from '../harness'
 import { SHIM } from './settings'
 
 export const HOOK_EVENTS = ['post-edit', 'stop', 'pre-edit'] as const
@@ -48,6 +50,21 @@ export type HookInput = {
 /** What reaches the model: at most this many finding lines and characters. */
 const MAX_LINES = 10
 const MAX_CHARS = 2000
+
+/**
+ * Findings an unfinished multi-edit change produces, and the edit after it usually settles: an
+ * import not used yet, a binding not read yet, a name whose import is still to come. `post-edit`
+ * holds these to `stop`, which lints the final state; every other finding blocks where it is found.
+ */
+export const HELD_TO_STOP: ReadonlySet<string> = new Set([
+  'eslint/no-unused-vars',
+  'eslint/no-undef',
+  'react/jsx-no-undef',
+])
+
+/** True where a stop event runs: OpenCode's plugin has none, so nothing may be held there. */
+const hasStopEvent = (project: Project): boolean =>
+  project.manifest === null || harnessesOf(project.manifest).some((h) => h !== 'opencode')
 
 const posix = (path: string): string => path.replaceAll('\\', '/')
 
@@ -148,7 +165,9 @@ function postEdit(project: Project, input: HookInput): number {
   const scanned = editedFiles(project, input)
     .filter((e) => existsSync(e.abs) && isScanned(project, e.rel))
     .map((e) => e.rel)
-  return scanned.length === 0 ? 0 : report(scan(project, [...new Set(scanned)]))
+  if (scanned.length === 0) return 0
+  const findings = scan(project, [...new Set(scanned)])
+  return report(hasStopEvent(project) ? findings.filter((f) => !HELD_TO_STOP.has(f.id)) : findings)
 }
 
 /** The Stop counter: one block per session, kept beside the temp files the OS clears. */

@@ -1,0 +1,211 @@
+/**
+ * The post-edit/stop split: a finding an unfinished multi-edit change produces (an unused import or
+ * binding, a JSX name whose import is still to come) is held to the stop hook, which lints the final
+ * state; every other finding blocks at post-edit as before. The sequence is replayed the way the
+ * trial wrote it: the import first, its use second.
+ */
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test'
+import { spawnSync } from 'node:child_process'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+
+import { loadProject, scan } from './engine'
+import type { Project } from './engine'
+import { HELD_TO_STOP, runHookEvent } from './hook'
+
+const PACKAGE = resolve(import.meta.dirname, '../../..')
+const FIXTURE = resolve(PACKAGE, 'test/fixtures/hook/single')
+const OXLINT = resolve(PACKAGE, '../../node_modules/.bin/oxlint')
+const PLUGIN = resolve(PACKAGE, 'src/lint/index.ts')
+
+const dirs: string[] = []
+let pluginDir = ''
+
+beforeAll(async () => {
+  pluginDir = mkdtempSync(join(tmpdir(), 'basalt-hook-plugin-'))
+  const build = await Bun.build({
+    entrypoints: [PLUGIN],
+    outdir: pluginDir,
+    target: 'node',
+    format: 'esm',
+    naming: 'basalt-plugin.mjs',
+  })
+  if (!build.success) throw new Error('the basalt plugin did not bundle')
+})
+
+afterAll(() => rmSync(pluginDir, { recursive: true, force: true }))
+
+afterEach(() => {
+  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true })
+})
+
+const git = (dir: string, ...args: string[]): void => {
+  spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir })
+}
+
+function write(root: string, files: Record<string, string>): void {
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), text)
+  }
+}
+
+/** The fixture as a git repo with oxlint and the basalt plugin, plus `files` as the change under way. */
+function app(files: Record<string, string>, harnesses?: readonly string[]): string {
+  const root = mkdtempSync(join(tmpdir(), 'basalt-hook-'))
+  dirs.push(root)
+  cpSync(FIXTURE, root, { recursive: true })
+  mkdirSync(join(root, 'node_modules/.bin'), { recursive: true })
+  symlinkSync(OXLINT, join(root, 'node_modules/.bin/oxlint'))
+  writeFileSync(
+    join(root, '.oxlintrc.basalt.json'),
+    JSON.stringify({
+      plugins: ['react', 'typescript'],
+      jsPlugins: [join(pluginDir, 'basalt-plugin.mjs')],
+      rules: {
+        'no-unused-vars': 'error',
+        'react/jsx-no-undef': 'error',
+        'basalt/color-literal': 'error',
+      },
+    }),
+  )
+  if (harnesses !== undefined) {
+    const path = join(root, '.basalt/manifest.json')
+    const manifest = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>
+    writeFileSync(path, JSON.stringify({ ...manifest, harnesses }))
+  }
+  git(root, 'init', '-q')
+  git(root, 'add', '-A')
+  git(root, 'commit', '-qm', 'base')
+  write(root, files)
+  return root
+}
+
+function project(root: string): Project {
+  const read = loadProject(root)
+  if ('error' in read) throw new Error(read.error)
+  return read
+}
+
+/** The ids `scan` reports for one file, before any hook filter. */
+const ids = (root: string, file: string): string[] =>
+  scan(project(root), [file]).map((finding) => finding.id)
+
+/** One hook run, its exit code and the text the model would see. */
+function hook(
+  root: string,
+  event: 'post-edit' | 'stop',
+  file: string,
+  session: string,
+): { code: number; err: string } {
+  const saved = console.error
+  let err = ''
+  console.error = (...args: unknown[]) => void (err += `${args.join(' ')}\n`)
+  try {
+    const code = runHookEvent(event, project(root), {
+      cwd: root,
+      session_id: session,
+      stop_hook_active: false,
+      tool_input: { file_path: join(root, file) },
+    })
+    return { code, err }
+  } finally {
+    console.error = saved
+  }
+}
+
+describe('post-edit holds an unfinished multi-edit change to stop', () => {
+  it('holds the three kinds an unfinished edit produces', () => {
+    expect([...HELD_TO_STOP]).toEqual([
+      'eslint/no-unused-vars',
+      'eslint/no-undef',
+      'react/jsx-no-undef',
+    ])
+  })
+
+  it('an import added before its use does not block, and the final state is clean at stop', () => {
+    const root = app({
+      'src/helper.ts': 'export const helper = (): number => 1\n',
+      'src/a.tsx': "import { helper } from './helper'\n\nexport const a = 1\n",
+    })
+    expect(ids(root, 'src/a.tsx')).toEqual(['eslint/no-unused-vars'])
+    expect(hook(root, 'post-edit', 'src/a.tsx', 'import-first')).toEqual({ code: 0, err: '' })
+
+    writeFileSync(
+      join(root, 'src/a.tsx'),
+      "import { helper } from './helper'\n\nexport const a = helper()\n",
+    )
+    expect(hook(root, 'post-edit', 'src/a.tsx', 'import-first')).toEqual({ code: 0, err: '' })
+    expect(hook(root, 'stop', 'src/a.tsx', 'import-first')).toEqual({ code: 0, err: '' })
+  })
+
+  it('a JSX name written before its import does not block', () => {
+    const root = app({
+      'src/card.tsx': 'export const Card = () => <div />\n',
+      'src/b.tsx': 'export const b = () => <Card />\n',
+    })
+    expect(ids(root, 'src/b.tsx')).toEqual(['react/jsx-no-undef'])
+    expect(hook(root, 'post-edit', 'src/b.tsx', 'use-first')).toEqual({ code: 0, err: '' })
+
+    writeFileSync(
+      join(root, 'src/b.tsx'),
+      "import { Card } from './card'\n\nexport const b = () => <Card />\n",
+    )
+    expect(hook(root, 'post-edit', 'src/b.tsx', 'use-first')).toEqual({ code: 0, err: '' })
+    expect(hook(root, 'stop', 'src/b.tsx', 'use-first')).toEqual({ code: 0, err: '' })
+  })
+
+  it('blocks at post-edit where the harness has no stop event', () => {
+    const root = app(
+      {
+        'src/helper.ts': 'export const helper = (): number => 1\n',
+        'src/a.tsx': "import { helper } from './helper'\n\nexport const a = 1\n",
+      },
+      ['opencode'],
+    )
+    const out = hook(root, 'post-edit', 'src/a.tsx', 'no-stop')
+    expect(out.code).toBe(2)
+    expect(out.err).toContain('eslint/no-unused-vars')
+  })
+
+  it('a seeded real offender still blocks at post-edit', () => {
+    const root = app({ 'src/fill.ts': "export const fill = '#ff8800'\n" })
+    expect(ids(root, 'src/fill.ts')).toEqual(['basalt/color-literal'])
+    const out = hook(root, 'post-edit', 'src/fill.ts', 'offender')
+    expect(out.code).toBe(2)
+    expect(out.err).toContain('basalt/color-literal')
+  })
+
+  it('a mixed edit blocks only on the finding the edit still owns', () => {
+    const root = app({
+      'src/helper.ts': 'export const helper = (): number => 1\n',
+      'src/mixed.tsx':
+        "import { helper } from './helper'\n\nexport const fill = '#ff8800'\nexport const a = 1\n",
+    })
+    expect(ids(root, 'src/mixed.tsx')).toEqual(['eslint/no-unused-vars', 'basalt/color-literal'])
+    const out = hook(root, 'post-edit', 'src/mixed.tsx', 'mixed')
+    expect(out.code).toBe(2)
+    expect(out.err).toContain('basalt/color-literal')
+    expect(out.err).not.toContain('eslint/no-unused-vars')
+  })
+
+  it('a held finding the change never settles still blocks at stop', () => {
+    const root = app({
+      'src/left.ts': 'const unused = 1\nexport const left = 2\n',
+    })
+    expect(ids(root, 'src/left.ts')).toEqual(['eslint/no-unused-vars'])
+    expect(hook(root, 'post-edit', 'src/left.ts', 'left-behind')).toEqual({ code: 0, err: '' })
+    const out = hook(root, 'stop', 'src/left.ts', 'left-behind')
+    expect(out.code).toBe(2)
+    expect(out.err).toContain('eslint/no-unused-vars')
+  })
+})
