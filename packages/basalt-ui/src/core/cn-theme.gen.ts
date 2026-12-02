@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
+import { SITE_TEXT_STEPS } from '../tokens/site-text'
 import { bridgeEntries } from '../tokens/table'
 
 const OUT = new URL('./cn-theme.ts', import.meta.url)
@@ -19,7 +20,7 @@ function names(namespace: string, skip?: RegExp): string[] {
 
 export function themeNames() {
   return {
-    textSizes: names('text'),
+    textSizes: [...names('text'), ...SITE_TEXT_STEPS.map(([step]) => step as string)],
     colors: names('color'),
     radii: names('radius'),
     shadows: names('shadow'),

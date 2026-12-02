@@ -5,6 +5,7 @@ import { headingSlug } from '../core/slug'
 import { safeUrl } from '../core/url'
 import { SiteCallout } from './callout'
 import { SiteCodeBlock } from './code-block'
+import { BLOCK, HEADING_LINK, TABLE_SCROLLER } from './markup'
 import { SiteField, SiteForm, SiteSubmit } from './form'
 import { SiteTab, SiteTabs } from './tabs'
 
@@ -16,9 +17,6 @@ export type SiteMdxLabels = {
   copiedLabel: string
 }
 
-/** Vertical rhythm for a block that is not a prose element, so it sits like its siblings. */
-const BLOCK = 'in-[.basalt-prose]:mt-(--basalt-rhythm-2)'
-
 function textOf(node: ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node)
   if (Array.isArray(node)) return node.map(textOf).join('')
@@ -26,15 +24,21 @@ function textOf(node: ReactNode): string {
   return ''
 }
 
+/** The class `prose.css` colors Shiki's tokens under. Astro's MDX hands a component's `pre` the `style` and no `class`. */
+const SHIKI_CLASS = 'astro-code'
+
+/** True for a `pre` Shiki wrote: its inline style carries the `--shiki-*` custom properties (a string or an object). */
+function isHighlighted(style: ComponentProps<'pre'>['style'] | string): boolean {
+  if (typeof style === 'string') return style.includes('--shiki-')
+  return style !== undefined && Object.keys(style).some((key) => key.startsWith('--shiki-'))
+}
+
 function heading(Tag: 'h2' | 'h3' | 'h4') {
   return function Heading({ id, children, ...rest }: ComponentProps<'h2'>): ReactElement {
     const slug = id ?? headingSlug(textOf(children))
     return (
       <Tag {...rest} id={slug}>
-        <a
-          href={`#${slug}`}
-          className="focus-ring rounded-sm text-inherit no-underline hover:underline"
-        >
+        <a href={`#${slug}`} className={HEADING_LINK}>
           {children}
         </a>
       </Tag>
@@ -55,7 +59,7 @@ function A({ href, children, ...rest }: ComponentProps<'a'>): ReactElement {
 /** A table that scrolls sideways inside its own box, so a wide one never widens the page. */
 function Table(props: ComponentProps<'table'>): ReactElement {
   return (
-    <div className={cn(BLOCK, 'overflow-x-auto')}>
+    <div className={TABLE_SCROLLER}>
       <table {...props} className={cn('m-0', props.className)} />
     </div>
   )
@@ -85,7 +89,8 @@ function Figure({ caption, children }: { caption?: string; children?: ReactNode 
 
 /**
  * The MDX component map for static pages: anchored `h2`-`h4`, `a` through the url policy, a
- * scrolling `table`, every fenced block in a `SiteCodeBlock` with a copy button, and `SiteCallout`,
+ * scrolling `table`, every fenced block in a `SiteCodeBlock` with a copy button (a block Shiki colored keeps its
+ * `astro-code` class, which Astro's MDX drops from a component's `pre`), and `SiteCallout`,
  * `Steps`, `Step`, `Figure`, `Tabs` and `Tab`, and `Form`, `Field` and `SubmitButton` for the tags an
  * author writes. Nothing in it hydrates; the copy button and the tabs need `siteScript()`. A sortable
  * table and a chart are islands: add `basalt-ui/astro/mdx/DataTable.astro` and `Chart.astro` as the
@@ -103,10 +108,10 @@ function Figure({ caption, children }: { caption?: string; children?: ReactNode 
 export function siteMdxComponents(
   labels: SiteMdxLabels,
 ): Readonly<Record<string, ComponentType<never>>> {
-  function Pre(props: ComponentProps<'pre'>): ReactElement {
+  function Pre({ className, ...rest }: ComponentProps<'pre'>): ReactElement {
     return (
       <SiteCodeBlock copyLabel={labels.copyLabel} copiedLabel={labels.copiedLabel}>
-        <pre {...props} />
+        <pre {...rest} className={cn(isHighlighted(rest.style) && SHIKI_CLASS, className)} />
       </SiteCodeBlock>
     )
   }

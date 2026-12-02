@@ -2,7 +2,17 @@ import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import type { SiteAction, Slot } from './types'
 
-/** The width and gutter every page block shares with `SiteHeader` and `SiteFooter`. */
+/**
+ * The width and gutter every page block shares with `SiteHeader` and `SiteFooter`: a class list for the
+ * element of your own section, so a custom landing block lines up with the header and the blocks around it.
+ *
+ * @useWhen a page draws a section of its own beside the landing blocks and it must share their width
+ * @neverWhen the section is one of the blocks (`SiteHero`, `SiteBento` and the rest already carry it)
+ * @instead SiteHero
+ *
+ * @example
+ * <section className={cn(BLOCK_FRAME, 'py-12')}>...</section>
+ */
 export const BLOCK_FRAME = 'mx-auto w-full max-w-[80rem] px-4 @regular:px-6'
 
 /** A row of call-to-action links; the `primary` one is filled, the rest are outlined. */

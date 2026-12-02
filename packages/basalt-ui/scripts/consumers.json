@@ -199,6 +199,7 @@
   "basaltShiki": "basalt-ui:apps/playground-astro/astro.site.config.mjs",
   "ThemeSwitch": "basalt-ui:apps/marketing/src/layouts/Layout.astro",
   "siteMdxComponents": "basalt-ui:apps/marketing/src/pages/guides/[...slug].astro",
+  "BLOCK_FRAME": "basalt-ui:packages/basalt-ui/src/static/hero.tsx (the landing blocks frame themselves with it; a site's own section takes it to line up with them)",
   "siteScript": "basalt-ui:packages/basalt-ui/src/astro/index.ts (basaltAstro() inlines it; a TanStack Start or Vite content site inlines it the same way after themeScript())",
   "Schedule": "basalt-ui:apps/playground/src/routes/ref/schedule.tsx (the reference schedule of deliveries and supplier calls, Issue 3103)",
   "DateStepper": "basalt-ui:packages/basalt-ui/src/cards/schedule.tsx (the schedule header over the day field); the date-stepper form of a string spec in apps/playground/src/routes/kit/prospects.tsx (the page bar and the visits card head)",

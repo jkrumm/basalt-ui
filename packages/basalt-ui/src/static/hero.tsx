@@ -58,7 +58,7 @@ export function SiteHero({
           {eyebrow !== undefined && (
             <p className="font-mono text-xs tracking-wider text-brand uppercase">{eyebrow}</p>
           )}
-          <h1 className="max-w-[22ch] font-head text-display font-semibold text-balance text-foreground @[64rem]:text-[3.25rem] @[64rem]:leading-[1.05]">
+          <h1 className="max-w-[22ch] font-head text-display font-semibold text-balance text-foreground @[64rem]:text-hero">
             {title}
           </h1>
           {description !== undefined && (

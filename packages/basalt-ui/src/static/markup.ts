@@ -1,0 +1,30 @@
+/**
+ * The class lists of the parts a site's authored content shares: the MDX component map
+ * (`siteMdxComponents`), `SiteCodeBlock` and the plain-Markdown plugin of `basaltAstro({ markdown })`
+ * (`astro/notes.ts`). One list each, so a note and an article read the same. Tailwind finds them here,
+ * because `static.css` sources this directory.
+ */
+
+/** Vertical rhythm for a block that is not a prose element, so it sits like its siblings. */
+export const BLOCK = 'in-[.basalt-prose]:mt-(--basalt-rhythm-2)'
+
+/** The link inside a heading that makes its anchor. */
+export const HEADING_LINK = 'focus-ring rounded-sm text-inherit no-underline hover:underline'
+
+/** The box a table scrolls sideways in. */
+export const TABLE_SCROLLER = `${BLOCK} overflow-x-auto`
+
+/**
+ * A code block's frame. The `pre` ends 3rem before the frame does and the copy button sits in that
+ * strip, so a long line scrolls inside the `pre` and never runs under the button.
+ */
+export const CODE_FRAME = [
+  `group/code relative m-0 rounded-inset bg-inset ring-1 ring-border ${BLOCK}`,
+  '[&_pre]:m-0 [&_pre]:me-12 [&_pre]:overflow-x-auto [&_pre]:bg-transparent [&_pre]:px-4 [&_pre]:py-3 [&_pre]:font-mono [&_pre]:text-sm',
+].join(' ')
+
+/** The caption row of a code block: a file name, a language. It keeps clear of the button too. */
+export const CODE_CAPTION = 'px-4 pt-2 pe-12 font-mono text-xs text-muted-foreground'
+
+export const COPY_BUTTON =
+  'focus-ring absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-ctrl bg-card text-muted-foreground shadow-raised transition-opacity hover:text-foreground pointer-fine:opacity-0 pointer-fine:group-focus-within/code:opacity-100 pointer-fine:group-hover/code:opacity-100 data-copied:opacity-100 [&[data-copied]>[data-glyph=copy]]:hidden [&:not([data-copied])>[data-glyph=check]]:hidden'
