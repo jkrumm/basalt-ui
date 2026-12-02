@@ -202,6 +202,29 @@ export function chordHotkey(chord: Chord): string {
 }
 
 /**
+ * The chord as `aria-keyshortcuts` spells it (`Control+Shift+P`): `Mod` is the command key on Apple
+ * platforms and Control elsewhere, so a `Mod` chord lists both spellings, the same on the server and in
+ * the browser.
+ */
+export function chordAria(chord: Chord): string {
+  const named = HOTKEY_NAMES[chord.key]
+  const key =
+    named ??
+    (/^f\d{1,2}$/.test(chord.key) || chord.key.length === 1 ? chord.key.toUpperCase() : chord.key)
+  const spell = (mod: 'Control' | 'Meta' | false): string =>
+    [
+      (chord.ctrl || mod === 'Control') && 'Control',
+      (chord.meta || mod === 'Meta') && 'Meta',
+      chord.alt && 'Alt',
+      chord.shift && 'Shift',
+      key,
+    ]
+      .filter((part) => part !== false)
+      .join('+')
+  return chord.mod ? `${spell('Meta')} ${spell('Control')}` : spell(false)
+}
+
+/**
  * Whether a chord leaves a focused control its own keys: a chord with no `Mod`, `Ctrl`, `Meta` or
  * `Alt` is a key the control may want (typing, Enter on a button), so the hotkey library's
  * `ignoreInputs` skips it there. A chord with one fires everywhere.
