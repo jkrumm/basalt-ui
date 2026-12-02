@@ -85,6 +85,8 @@ export function staleBoardNotice(
   site = false,
 ): string | null {
   const notice = site ? SITE_BOARD_NOTICE : BOARD_NOTICE
+  // A site that never shot has no board to be stale against: its first shot is its own call.
+  if (site && lastBoardAt(cwd) === null) return null
   const { newest, truncated } = walkUi(cwd, roots, walkCap)
   if (truncated) return notice
   if (newest === null) return null

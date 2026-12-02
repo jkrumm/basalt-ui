@@ -34,7 +34,10 @@ import { DEFAULT_VIEWPORTS, LAST_SHOT } from '../shot/types'
 import {
   ASTRO_CONFIGS,
   hasBasaltAstro,
+  hasSiteUrl,
   renderAstroConfig,
+  SITE_INDEX,
+  SITE_INDEX_TEMPLATE,
   SITE_LAYOUT,
   SITE_LAYOUT_TEMPLATE,
 } from './site'
@@ -257,6 +260,14 @@ export function formatsWithPrettier(root: string): boolean {
  */
 const SCAFFOLD_DEPS: Readonly<Partial<Record<Profile, Readonly<Record<string, string>>>>> = {
   app: { 'lucide-react': '^1.74.0' },
+  // `siteMdxComponents` renders the output of the MDX integration, which no basalt peer names.
+  site: { '@astrojs/mdx': '^8.1.6' },
+}
+
+/** The dev tools a profile's gate runs that no basalt peer names, kept at any version already declared. */
+const SCAFFOLD_DEV: Readonly<Partial<Record<Profile, Readonly<Record<string, string>>>>> = {
+  // `astro check`, which the site's `check` script runs.
+  site: { '@astrojs/check': '^0.9.12' },
 }
 
 /**
@@ -268,6 +279,18 @@ function scaffoldTypescript(own: PackageJson | null): string {
     own?.devDependencies?.['@typescript/native'] ?? '',
   )?.[1]
   if (pin === undefined) throw new Error('basalt-ui/package.json pins @typescript/native nowhere')
+  return pin
+}
+
+/**
+ * The TypeScript a `site` gets: `astro check` needs the compiler API, which TypeScript 7 lacks, so the
+ * package's own 6.0 pin (an alias of `@typescript/typescript6`, published as `typescript` too).
+ */
+function siteTypescript(own: PackageJson | null): string {
+  const pin = /^npm:@typescript\/typescript6@(\d+\.\d+\.\d+)$/.exec(
+    own?.devDependencies?.['typescript'] ?? '',
+  )?.[1]
+  if (pin === undefined) throw new Error('basalt-ui/package.json pins typescript 6 nowhere')
   return pin
 }
 
@@ -319,6 +342,10 @@ export function peerPlan(
   if (oxfmt) dev['oxfmt'] = spec('oxfmt')
   for (const name of BUILD_PEERS[profile]) dev[name] = spec(name)
   if (profile === 'app') dev['typescript'] = scaffoldTypescript(own)
+  if (profile === 'site') dev['typescript'] = siteTypescript(own)
+  const scaffoldDev = SCAFFOLD_DEV[profile] ?? {}
+  Object.assign(dev, scaffoldDev)
+  Object.assign(ranges, scaffoldDev)
   const scaffold = SCAFFOLD_DEPS[profile] ?? {}
   Object.assign(ranges, scaffold)
   if (translated) {
@@ -360,6 +387,7 @@ export function installPeers(ctx: Ctx): void {
     if (
       name === 'typescript' ||
       name in (SCAFFOLD_DEPS[ctx.args.profile] ?? {}) ||
+      name in (SCAFFOLD_DEV[ctx.args.profile] ?? {}) ||
       (translated && (name in LOCALE_RUNTIME || name in LOCALE_DEV))
     ) {
       return true
@@ -690,7 +718,7 @@ export function wireBuildScript(ctx: Ctx): void {
 /**
  * The app's gate is `check` (the shipped rules run it, doctor check 5 reads it), composed from one
  * `package.json`, root before app: one that builds, else one with `lint`. `lint` (or `basalt-ui lint`),
- * then `build` if any. With neither script the gate lives elsewhere, so init asks and writes no half gate.
+ * then `astro check` on a site (its gate type-checks), then `build` if any. With neither script the gate lives elsewhere, so init asks and writes no half gate.
  * An app's own `check` stays.
  */
 export function wireCheckScript(ctx: Ctx): void {
@@ -724,9 +752,10 @@ export function wireCheckScript(ctx: Ctx): void {
   }
   const run = `${packageManager(ctx.root)} run`
   const lint = pkg.scripts?.['lint'] === undefined ? 'basalt-ui lint' : `${run} lint`
+  const typecheck = ctx.args.profile === 'site' ? ['astro check'] : []
   const build = pkg.scripts?.['build'] === undefined ? [] : [`${run} build`]
   const gate = ctx.localeScaffold === true ? [LOCALE_GATE] : []
-  const scripts = { ...pkg.scripts, check: [...gate, lint, ...build].join(' && ') }
+  const scripts = { ...pkg.scripts, check: [...gate, lint, ...typecheck, ...build].join(' && ') }
   const indent = /^(\s+)"/m.exec(text)?.[1] ?? '  '
   writeText(ctx.root, rel, `${JSON.stringify({ ...pkg, scripts }, null, indent)}\n`)
   say(`${rel}: the check script is the app's gate (\`${scripts.check}\`)`)
@@ -959,13 +988,34 @@ function wireSite(ctx: Ctx): void {
   }
   const site = config === undefined ? '.' : dirname(config)
   ignoreGenerated(ctx, site)
+  if (config !== undefined && !hasSiteUrl(readText(ctx.root, config) ?? '')) {
+    ctx.todo.push(
+      `set \`site\` in ${config} to the deployed URL: without it SiteHead writes no canonical URL`,
+    )
+  }
   const layout = join(site, SITE_LAYOUT)
   if (existsSync(resolve(ctx.root, layout))) return
   const template = readIfExists(resolve(ctx.pkgRoot, SITE_LAYOUT_TEMPLATE))
   if (template === null)
     return void ctx.problems.push(`${ctx.pkgRoot} ships no ${SITE_LAYOUT_TEMPLATE}`)
-  if (writeText(ctx.root, layout, template))
-    say(`wrote ${layout}: the page layout (fonts, lang, SiteHead)`)
+  if (!writeText(ctx.root, layout, template)) return
+  say(`wrote ${layout}: the page layout (fonts, lang, SiteHead)`)
+  seedSiteIndex(ctx, site)
+}
+
+/**
+ * create-astro's untouched `index.astro` has its own `<html>`, so nothing would use the layout just
+ * written: it becomes the starter page on the layout, which passes the stock favicon links on. Any
+ * other page is the site's own and stays.
+ */
+function seedSiteIndex(ctx: Ctx, site: string): void {
+  const page = join(site, SITE_INDEX)
+  const text = readText(ctx.root, page)
+  if (text === null || !isStock('index.astro', text)) return
+  const template = readIfExists(resolve(ctx.pkgRoot, SITE_INDEX_TEMPLATE))
+  if (template === null)
+    return void ctx.problems.push(`${ctx.pkgRoot} ships no ${SITE_INDEX_TEMPLATE}`)
+  if (writeText(ctx.root, page, template)) say(`${page}: the starter page, on the layout`)
 }
 
 /**

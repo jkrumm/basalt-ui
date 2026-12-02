@@ -290,19 +290,23 @@ The card props are typed by five shared types, each with its own page: [`delta`]
 
 ---
 
-## Configuration (the `basalt` key)
+## Configuration (the manifest)
 
-`init` writes a real `"basalt"` key from your actual layout, and everything derives from it — the
-lint and stylelint scan, the seeded CI `oxfmt` globs, the rule `paths:`:
+`init` writes `.basalt/manifest.json` from your actual layout, and everything derives from it — the
+lint and stylelint scan, the seeded CI `oxfmt` globs, the rule `paths:`. It holds the profile, the declared
+`roots` (each with its own profile, so one repo can hold an app and a site), the `tokens:css` outputs and the
+sha256 of every managed file; `init` and `sync` write it, and `init --root <path>` declares a root:
 
 ```json
-// package.json — `roots` is written by init and backfilled by sync; the rest are yours to add
+// .basalt/manifest.json — an excerpt; commit it
 {
-  "basalt": {
-    "roots": ["apps/web/src"]
-  }
+  "profile": "app",
+  "roots": { "apps/web/src": "app" }
 }
 ```
+
+`package.json` carries no `basalt` key for this. The optional one holds only what a layout needs declared:
+`app` (the Vite app of a workspace), `sibling` and `shell`.
 
 `doctor` check 5 fails loudly (instead of a false `✓`) when the configured roots resolve to zero
 files for the v3 lint and stylelint scans. Each root's **parent** also contributes its `index.html`
@@ -310,9 +314,10 @@ and its `public/` tree — the Vite layout `basalt()` assumes. The keys of the 2
 (`exempt`, `include`, `profile`, `severity`, `exemptRules`, `spacingSteps`, `forbiddenAccents`,
 `rawRadius` and the per-kind switches) are gone with `check-theme`; `MIGRATING.md` lists the row.
 
-`sync` **backfills `roots`** when the key is absent. A declared value is never overwritten; a
-layout it does not cover is reported as one line, because `roots` being a subset is the normal case
-in a monorepo, not drift.
+A root is declared once and kept: `init` without `--root` reuses the recorded roots, and an install
+that still has the 2.x `"basalt": { "roots": [...] }` in `package.json` has them read from it once, when
+`init` writes the manifest. A layout the roots do not cover is not drift: `roots` being a subset is the normal
+case in a monorepo.
 
 **The escape hatch is a native oxlint directive that names the rule and ends in a reason:**
 

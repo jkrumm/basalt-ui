@@ -13,8 +13,9 @@
 #    alias `basalt()` sets) and passes `doctor`.
 # 3. a missing peer: with a framework peer removed, `doctor` fails naming it and the build fails in
 #    `basalt()`'s gate on a line that adds it at its declared range; that line, run, makes the build pass.
-# 4. site: a stock Astro project, then `init --profile site` (it wires astro.config and writes the
-#    layout: no hand edit), then `astro build`: the static page ships no module script, the island page
+# 4. site: a stock Astro project, then `init --profile site --root src` (it wires astro.config, writes the
+#    layout, moves the stock page onto it and installs the type check: no hand edit), then `bun run check`
+#    (a page with a wrong layout prop fails it) and `astro build`: the static page ships no module script, the island page
 #    hydrates exactly one island, and `doctor` passes. A Dialog placed with no directive fails the
 #    build naming the part and the fix.
 # 5. 2.x: an install the published 2.29.0 made, then `init --profile app` from the tarball: the 3.x
@@ -305,21 +306,44 @@ echo "non-stock: init left vite.config.ts byte for byte, doctor named the step a
 echo "==> site: Astro project, init --profile site, astro build"
 cd "$SITE"
 git init -q
-echo '{ "name": "pack-site", "private": true, "type": "module", "scripts": { "build": "astro build" } }' >package.json
-quiet bun add "astro@$ASTRO" "@astrojs/react@$ASTRO_REACT" "react@$REACT" "react-dom@$REACT"
+# What `npm create astro` writes for the minimal template (withastro/astro examples/minimal): `init` wires it,
+# nothing else does.
+cat >package.json <<'JSON'
+{
+  "name": "pack-site",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": { "dev": "astro dev", "build": "astro build", "preview": "astro preview", "astro": "astro" }
+}
+JSON
+quiet bun add "astro@$ASTRO"
+quiet bun add "@astrojs/react@$ASTRO_REACT" "react@$REACT" "react-dom@$REACT"
 quiet bun add "$TGZ"
-# The config `npm create astro` writes for an empty project: `init` wires it, nothing else does.
-cat >astro.config.mjs <<'JS'
-// @ts-check
-import { defineConfig } from 'astro/config';
-
-// https://astro.build/config
-export default defineConfig({});
-JS
-quiet ./node_modules/.bin/basalt-ui init --profile site
+cp "$PKG/tests/fixtures/stock/create-astro/minimal.astro.config.mjs" astro.config.mjs
+mkdir -p src/pages public
+cp "$PKG/tests/fixtures/stock/create-astro/minimal.index.astro" src/pages/index.astro
+echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>' >public/favicon.svg
+printf '{\n  "extends": "astro/tsconfigs/strict",\n  "include": [".astro/types.d.ts", "**/*"],\n  "exclude": ["dist"]\n}\n' >tsconfig.json
+quiet ./node_modules/.bin/basalt-ui init --profile site --root src
 grep -qF 'react(), basaltAstro()' astro.config.mjs || { echo "FAILED: init did not wire basaltAstro()"; cat astro.config.mjs; exit 1; }
+head -1 astro.config.mjs | grep -qxF '// @ts-check' || { echo "FAILED: init dropped the // @ts-check line"; exit 1; }
 [ -f src/layouts/Layout.astro ] || { echo "FAILED: init wrote no layout"; exit 1; }
-mkdir -p src/pages src/islands
+grep -q '<html' src/pages/index.astro && { echo "FAILED: init left the stock index.astro with its own <html>"; exit 1; }
+grep -qF '"check": "bun run lint && astro check && bun run build"' package.json || { echo "FAILED: init wrote no type-checking check script on a site"; cat package.json; exit 1; }
+node -e "
+  const deps = Object.keys({ ...require('./package.json').dependencies, ...require('./package.json').devDependencies })
+  const missing = ['@astrojs/check', '@astrojs/mdx', 'typescript'].filter((n) => !deps.includes(n))
+  if (missing.length > 0) { console.error('FAILED: init did not install ' + missing.join(' ')); process.exit(1) }
+"
+quiet bun run check
+grep -qF 'href="/favicon.svg"' dist/index.html || { echo "FAILED: the favicon did not survive the move onto the layout"; exit 1; }
+# The gate type-checks: a wrong prop on the layout fails `check`.
+cp src/pages/index.astro "$RUN_TMP/index.astro"
+sed -i.bak 's/title="Astro"/title={5} nope="x"/' src/pages/index.astro && rm src/pages/index.astro.bak
+if bun run check >"$RUN_TMP/typed.log" 2>&1; then echo "FAILED: check passed a page with title={5}"; exit 1; fi
+cp "$RUN_TMP/index.astro" src/pages/index.astro
+mkdir -p src/islands
 cat >src/pages/index.astro <<'ASTRO'
 ---
 import { SiteArticle, SiteCallout } from 'basalt-ui/static'
@@ -386,7 +410,7 @@ no_engine
 frozen
 quiet ./node_modules/.bin/astro build
 quiet ./node_modules/.bin/basalt-ui doctor
-grep -qF '"check": "bun run lint && bun run build"' package.json || { echo "FAILED: init wrote no check script on a site"; exit 1; }
+grep -qF '"check": "bun run lint && astro check && bun run build"' package.json || { echo "FAILED: init wrote no check script on a site"; exit 1; }
 echo "site: init wired it with no hand edit; the frozen reinstall builds and doctor passes"
 
 echo "==> site: a Dialog outside an island fails the build, naming the part and the fix"

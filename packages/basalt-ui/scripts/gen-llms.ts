@@ -161,6 +161,12 @@ const ENTRY_POINTS: readonly (readonly [string, readonly string[]])[] = [
   ['basalt-ui/vite', ['basalt']],
 ]
 
+/** The site profile's entry points: a content site on Astro imports from these two, never from the app's. */
+const SITE_ENTRY_POINTS: readonly (readonly [string, readonly string[]])[] = [
+  ['basalt-ui/static', ['Prose', 'SiteArticle', 'SiteHeader', 'SiteFooter']],
+  ['basalt-ui/astro', ['basaltAstro', 'basaltShiki', 'ASTRO_PARTS']],
+]
+
 // ── Emit llms.txt ─────────────────────────────────────────────────────────────
 
 export function generateLlmsTxt(): string {
@@ -171,6 +177,9 @@ export function generateLlmsTxt(): string {
     ...ENTRY_POINTS.map(([spec, names]) => `# ${spec.padEnd(20)} ${names.join(', ')}`),
     '# Peers of an `app` profile install: react, react-dom, @tanstack/react-router, @tanstack/react-query,',
     '# tailwindcss, @tailwindcss/vite; dev: vite, @tanstack/router-plugin. The engines ship with basalt-ui. `basalt-ui init --profile app` writes main.tsx, _app.tsx, nav.tsx.',
+    '# A content site on Astro takes the `site` profile instead (`basalt-ui init --profile site --root src`; docs/astro.md); its entry points:',
+    ...SITE_ENTRY_POINTS.map(([spec, names]) => `# ${spec.padEnd(20)} ${names.join(', ')}`),
+    '# Peers of a `site` profile install: astro, @astrojs/react, @astrojs/mdx, react, react-dom, tailwindcss, @tailwindcss/vite; dev: typescript, @astrojs/check. `init` wires astro.config, writes the layout and a starter page, and makes `check` run `astro check`.',
     "# A frame's `phase` is `Phase | QueryStateLike`, and the frame's types (`Empty`, `FrameState`, `Phase`, `QueryStateLike`, `CardMenu`, `Delta`, `Verdict`, `Tone`, `FootFacts`) import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.",
     "# A subpath's `Install:` line is its required peers; `OptionalPeers:` are import()-only, install on use.",
     '',

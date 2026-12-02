@@ -573,9 +573,11 @@ describe('init: the budget, the install and the seeds', () => {
     expect(peerPlan(packageRoot(), 'app', false).dev['typescript']).toMatch(/^7\.\d+\.\d+$/)
     const { commands } = await runInit(['--profile', 'app', '--root', 'src'], repo())
     expect(commands.flat().find((s) => s.startsWith('typescript@'))).toMatch(native)
-    for (const profile of PROFILES.filter((p) => p !== 'app')) {
+    for (const profile of PROFILES.filter((p) => p !== 'app' && p !== 'site')) {
       expect(peerPlan(packageRoot(), profile, false).dev, profile).not.toHaveProperty('typescript')
     }
+    // A site type-checks with `astro check`, which needs the 6.0 compiler API.
+    expect(peerPlan(packageRoot(), 'site', false).dev['typescript']).toMatch(/^6\.\d+\.\d+$/)
     const declared = repo()
     put(
       declared,

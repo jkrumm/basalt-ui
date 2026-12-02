@@ -8,9 +8,9 @@ Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; every pa
 
 ## Set up
 
-1. Install from the project root: `bun add basalt-ui astro @astrojs/react react react-dom tailwindcss @tailwindcss/vite` (npm, pnpm and yarn work the same), then run `./node_modules/.bin/basalt-ui init --profile site` from the local bin, never `bunx`.
-2. `init` puts `basaltAstro()` after `react()` in a stock `astro.config.*`, writes `src/layouts/Layout.astro` when there is none and ignores `.basalt/sources.css`. A config it cannot patch is printed as a to-do: make that edit by hand.
-3. Run `./node_modules/.bin/basalt-ui doctor` and fix every finding until it is clean, then `astro build`.
+1. `bun add basalt-ui`, then `./node_modules/.bin/basalt-ui init --profile site --root src` from the local bin, never `bunx`. `init` installs the peers, wires a stock `astro.config.*`, writes the layout, moves the stock `index.astro` onto it and makes `check` run `astro check`. A to-do it prints is a hand edit.
+2. Set `site` in `astro.config.*` to the deployed URL: without it `<SiteHead />` writes no canonical URL.
+3. Run `./node_modules/.bin/basalt-ui doctor` and fix every finding until it is clean, then `bun run check`.
 
 ## Pick the page type
 
@@ -34,10 +34,10 @@ Keep every label in one file of the site's words (`src/lib/site.ts`) and pass it
 
 ## The head
 
-The `init` layout holds `<BasaltFonts />` and `<SiteHead />`; set `dir="rtl"` there if right-to-left. Pages pass `title` and `description`; a translation also `lang` and `alternates` (hreflang). `<SiteHead />` (`basalt-ui/astro/SiteHead.astro`) writes the canonical URL (from `site` in `astro.config`), Open Graph, the Twitter card and, with `type="article"`, the article's JSON-LD. Fenced code takes `markdown.shikiConfig: basaltShiki` (`docs/astro.md`, Code colors).
+The `init` layout holds `<BasaltFonts />` and `<SiteHead />`; set `dir="rtl"` there if right-to-left. Pages pass `title` and `description`; a translation also `lang` and `alternates` (hreflang). A page's own head tags (favicon, analytics) go in `<Fragment slot="head">`. `<SiteHead />` (`basalt-ui/astro/SiteHead.astro`) writes the canonical URL (from `site` in `astro.config`), Open Graph, the Twitter card and, with `type="article"`, the article's JSON-LD. Fenced code takes `markdown.shikiConfig: basaltShiki` (`docs/astro.md`, Code colors).
 
 ## Verify
 
-1. `astro build` passes; it also runs the island check.
+1. `bun run check` passes: lint, `astro check` (a wrong prop fails here) and `astro build`, which runs the island check.
 2. A page with no island ships no module script: `grep -c 'type="module"' dist/<page>/index.html` prints 0.
-3. `./node_modules/.bin/basalt-ui doctor` is clean and `./node_modules/.bin/basalt-ui lint --changed` finds nothing.
+3. `basalt-ui doctor` is clean and `basalt-ui lint --changed` finds nothing.

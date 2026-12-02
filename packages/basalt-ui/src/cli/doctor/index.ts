@@ -11,7 +11,7 @@ import { designLoopLines } from '../board-freshness'
 import { findBasaltInstall, noteRelocation, packageRoot, resolveProjectDir } from '../index'
 import { findManifestAbove } from '../install-root'
 import { isSiteManifest, MANIFEST_PATH, readManifest } from '../manifest'
-import { appChecks } from './app'
+import { appChecks, siteUrlNotice } from './app'
 import { guardChecks } from './guards'
 import { hookChecks } from './hook'
 import { installChecks } from './install'
@@ -100,6 +100,8 @@ export async function doctor(
   for (const line of designLoopLines(ctx.root, Object.keys(ctx.manifest?.roots ?? {}), {}, site)) {
     console.log(line)
   }
+  const siteUrl = siteUrlNotice(ctx)
+  if (siteUrl !== null) console.log(`  → ${siteUrl}`)
 
   if (failed + skipped === 0) {
     console.log(`All ${results.length} checks passed.`)

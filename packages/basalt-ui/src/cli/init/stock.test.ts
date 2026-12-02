@@ -17,6 +17,7 @@ const FILES: [StockKind, string][] = [
   ['index.css', `${VITE}/src/index.css`],
   ['astro.config', 'create-astro/minimal.astro.config.mjs'],
   ['astro.config', 'create-astro/framework-react.astro.config.mjs'],
+  ['index.astro', 'create-astro/minimal.index.astro'],
 ]
 
 const read = (file: string): string => readFileSync(resolve(FIXTURES, file), 'utf8')

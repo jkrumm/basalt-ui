@@ -1,7 +1,7 @@
 /**
  * The session note `init` and `sync` print when their run changed a file a coding agent reads:
  * a placed agent directory (`.claude/`, `.agents/`, `.codex/`, `.opencode/`), the hook shim and the managed AGENTS.md. It says what already reaches a running session
- * (the path-scoped rules, the edit hook) and what does not (skills, the reviewer agent), and how an
+ * (the path-scoped rules, the edit hook) and what does not (skills, and the reviewer agent where one is placed), and how an
  * agent that cannot start a new session works without them. It names no agent product and no
  * terminal, because the CLI detects neither. A run that changes none of them prints nothing.
  */
@@ -49,16 +49,31 @@ function placed(bases: readonly string[]): { skills: string[]; agents: string[] 
 export const SESSION_NOTE =
   'Agent sessions: a running session, the one that ran this command included, already has the rules the AGENTS.md block lists and, where its harness runs one, the edit hook (.basalt/hook.mjs). Skills and the reviewer agent load only when a session starts.'
 
-/** The note: what is live now, what loads only at session start, and the way on without a restart. */
+/** The same line for an install that places no reviewer agent (a `site`): it names none. */
+export const SESSION_NOTE_NO_REVIEWER = SESSION_NOTE.replace(
+  'Skills and the reviewer agent load',
+  'Skills load',
+)
+
+/**
+ * The note: what is live now, what loads only at session start, and the way on without a restart. It
+ * names a reviewer only where one is placed.
+ */
 export function sessionNoteText(bases: readonly string[]): string {
   const { skills, agents } = placed(bases)
+  const review =
+    agents.length === 0
+      ? ''
+      : ', and run the reviewer by handing its file (' +
+        listed(agents) +
+        ') to a general-purpose agent as its prompt'
   return [
-    SESSION_NOTE,
+    agents.length === 0 ? SESSION_NOTE_NO_REVIEWER : SESSION_NOTE,
     'An agent that cannot start a new session goes on in this one: read the SKILL.md of each skill the task needs (' +
       listed(skills) +
-      '), run `basalt-ui lint --changed` after each edit, and run the reviewer by handing its file (' +
-      listed(agents) +
-      ') to a general-purpose agent as its prompt.',
+      '), run `basalt-ui lint --changed` after each edit' +
+      review +
+      '.',
   ].join('\n')
 }
 
