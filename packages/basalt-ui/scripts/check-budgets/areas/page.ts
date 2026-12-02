@@ -58,16 +58,17 @@ export const rows: readonly RowDef[] = [
 export const raises: Raises = {
   'page-subpath': [
     {
-      from: 161400,
-<<<<<<< HEAD
-      to: 161500,
-      consumer:
-        "an overlay's title and description are lazy labels read at the provider's locale (Issue 4307)",
-=======
+      from: 161500,
       to: 161700,
       consumer:
         'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
->>>>>>> ffc017680 (fix: a frame whose Retry a sibling draws says which frame holds it)
+      repo: 'basalt-ui',
+    },
+    {
+      from: 161400,
+      to: 161500,
+      consumer:
+        "an overlay's title and description are lazy labels read at the provider's locale (Issue 4307)",
       repo: 'basalt-ui',
     },
     {
