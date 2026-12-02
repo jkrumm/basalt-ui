@@ -1,5 +1,5 @@
 /**
- * The cursor sweep (Issue 3483): the cursor law of `src/css/cursor.css` over every tour page and every kit page of the
+ * The cursor sweep (Issue 3483): the cursor law of `src/css/cursor.css` over every page of the
  * built playground, in real Chrome. A pointer means "a click here changes something now", so
  *
  * - an element that shows a pointer sits in an activatable element that is not the selection already made (the selected
@@ -7,19 +7,20 @@
  *   shows one names a checkbox, a radio or a file input, never a text field;
  * - an element with a click handler shows a pointer, `not-allowed` or a text, drag or resize cursor.
  *
- * `spacing-guard/`-style: the measuring function is `cursor-sweep/findings.ts`, serialized into the page. The tour pages
- * are the nav's `tour` section, the kit pages are the files of `routes/kit`, so a new page is swept with no edit here.
+ * `spacing-guard/`-style: the measuring function is `cursor-sweep/findings.ts`, serialized into the page. The pages are
+ * every page of the playground (`playgroundPages`, read from the route folder), so a new page is swept with no edit here.
  * Each rule has a seeded offender below that it must fail, and a clean twin it must pass.
  * `apps/playground/dist` is built by `make check` and CI before the layout suite.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { chromium } from 'playwright-core'
 import type { Browser } from 'playwright-core'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { readTestBrowser, testBrowserOptions } from '../support/test-browser'
 import { PHONE } from './harness'
 import type { Viewport } from './harness'
+import { playgroundPages } from './playground-dist'
 import { cursorFindings } from './cursor-sweep/findings'
 import type { CursorFinding } from './cursor-sweep/findings'
 
@@ -28,38 +29,7 @@ const APP = resolve(import.meta.dir, '../../../../apps/playground')
 const dist = join(APP, 'dist')
 const LAW = readFileSync(resolve(import.meta.dir, '../../src/css/cursor.css'), 'utf8')
 
-/** The tour's routes: each `to` of the nav model's tour section, a `$id` filled from its `params`. */
-function tourRoutes(): string[] {
-  const source = readFileSync(join(APP, 'src/demo/nav-model.tsx'), 'utf8')
-  const tour = source.slice(source.indexOf("id: 'tour'"), source.indexOf("id: 'reference'"))
-  const routes = [...tour.matchAll(/to: '([^']+)'(?:, params: \{ (\w+): '([^']+)' \})?/g)].map(
-    (m) => (m[2] === undefined ? m[1]! : m[1]!.replace(`$${m[2]}`, m[3]!)),
-  )
-  if (routes.length < 10)
-    throw new Error(`cursor-sweep: read ${routes.length} tour routes from nav-model.tsx`)
-  return routes
-}
-
-/** The kit's routes: every route file of `routes/kit` that is a page (no `-` private file, no `$param` route). */
-function kitRoutes(): string[] {
-  const root = join(APP, 'src/routes/kit')
-  const routes = (readdirSync(root, { recursive: true, encoding: 'utf8' }) as string[])
-    .filter(
-      (f) => f.endsWith('.tsx') && !f.split(sep).some((s) => s.startsWith('-') || s.includes('$')),
-    )
-    .map(
-      (f) =>
-        '/kit/' +
-        f
-          .replace(/\.tsx$/, '')
-          .split(sep)
-          .join('/'),
-    )
-  if (routes.length < 15) throw new Error(`cursor-sweep: read ${routes.length} kit routes`)
-  return routes
-}
-
-const PAGES = [...new Set([...tourRoutes(), ...kitRoutes()])].sort()
+const PAGES = playgroundPages()
 
 let server: ReturnType<typeof Bun.serve> | null = null
 let browser: Browser | null = null
@@ -148,7 +118,7 @@ async function sweep(
   }
 }
 
-describe('the cursor sweep over the tour and kit pages', () => {
+describe('the cursor sweep over every playground page', () => {
   const CONFIGS: readonly Viewport[] = [DESKTOP, { ...PHONE, name: 'narrow window' }]
   for (const viewport of CONFIGS) {
     describe(`${viewport.name} ${viewport.width}`, () => {

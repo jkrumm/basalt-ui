@@ -1,9 +1,10 @@
 /**
  * No control fill darker than its card, and no control outside its form (the owner's reports of
  * 2026-11-25 and 2026-11-29, Issues 3296 and 3482): every settings page and every `/kit/forms` page of
- * the built playground, in light and dark, at 1800, at the narrow settings column and on a phone.
- * The measurements are `control-fills/geometry.ts`. The kit routes are read from the route folder and
- * the settings panes from their section lists, so a new page is measured with no edit here.
+ * the built playground, in light and dark, at 1800, at the narrow settings column and on a phone, and
+ * every other page of the playground (`playgroundPages`) beside them. The measurements are
+ * `control-fills/geometry.ts`. The kit routes are read from the route folder and the settings panes
+ * from their section lists, so a new page is measured with no edit here.
  *
  * Each rule has a seeded offender below that it must fail on a real page.
  * `apps/playground/dist` is built by `make check` and CI before the layout suite.
@@ -16,6 +17,7 @@ import { join, resolve, sep } from 'node:path'
 import { readTestBrowser, testBrowserOptions } from '../support/test-browser'
 import { PHONE } from './harness'
 import type { Viewport } from './harness'
+import { playgroundPages } from './playground-dist'
 import { controlFindings } from './control-fills/geometry'
 import type { ControlFinding, ControlReport } from './control-fills/geometry'
 
@@ -35,7 +37,8 @@ function sections(file: string): string[] {
   return [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]!)
 }
 
-function routes(): string[] {
+/** The form routes, each of which must draw a control. */
+function formRoutes(): string[] {
   const kit = readdirSync(join(APP, 'src/routes/kit/forms'))
     .filter((file) => file.endsWith('.tsx') && !file.startsWith('-') && !file.includes('.test.'))
     .map((file) => `/kit/forms/${file.replace(/\.tsx$/, '')}`)
@@ -89,7 +92,7 @@ afterAll(async () => {
 async function withPage<T>(
   viewport: Viewport,
   scheme: (typeof SCHEMES)[number],
-  run: (page: Page, open: (path: string) => Promise<void>) => Promise<T>,
+  run: (page: Page, open: (path: string, form?: boolean) => Promise<void>) => Promise<T>,
 ): Promise<T> {
   const context = await browser!.newContext({
     viewport: { width: viewport.width, height: viewport.height },
@@ -99,9 +102,11 @@ async function withPage<T>(
   })
   try {
     const page = await context.newPage()
-    return await run(page, async (path) => {
+    return await run(page, async (path, form = true) => {
       await page.goto(server!.url.origin + path)
-      await page.waitForSelector('main :is(input, button, [role="radio"]):visible')
+      // A form route waits for its first control; any other page for its main region and a beat to render.
+      if (form) await page.waitForSelector('main :is(input, button, [role="radio"]):visible')
+      else await page.waitForSelector('main')
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
       // A phone opens on a settings page's section list: wait for the pane the URL names.
       await page.waitForTimeout(150)
@@ -120,15 +125,17 @@ describe('control fills', () => {
       test(`${scheme} ${viewport.width}: no control darker than its card, none outside its form`, async () => {
         const found: string[] = []
         await withPage(viewport, scheme, async (page, open) => {
-          for (const path of routes()) {
-            await open(path)
+          const forms = formRoutes()
+          const rest = playgroundPages().filter((path) => !forms.includes(path))
+          for (const path of [...forms, ...rest]) {
+            await open(path, forms.includes(path))
             const report: ControlReport = await page.evaluate(controlFindings)
-            expect(report.controls, path).toBeGreaterThan(0)
+            if (forms.includes(path)) expect(report.controls, path).toBeGreaterThan(0)
             if (report.findings.length > 0) found.push(`${path}\n${lines(report.findings)}`)
           }
         })
         expect(found.join('\n\n')).toBe('')
-      }, 120_000)
+      }, 360_000)
     }
 
     test(`${scheme}: a choice card on the canvas color fails`, async () => {

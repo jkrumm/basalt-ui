@@ -95,7 +95,7 @@ export function geometryFindings({ tolerance }: GeometryOptions): GeometryFindin
     .filter((el) => inRoot(el) && el.namespaceURI === 'http://www.w3.org/1999/xhtml')
 
   const FRAME_SLOTS =
-    /^(button|input|select|textarea|badge|tag|chip|tab|tabs-trigger|toggle|switch|checkbox|radio|menu-item|option|kbd|avatar|skeleton|progress|meter|separator|status)/
+    /^(button|input|select|textarea|badge|tag|chip|tab|tabs-trigger|toggle|switch|checkbox|radio|menu-item|option|kbd|avatar|skeleton|progress|meter|separator|status|segmented|page-bar-layout|table-layout-toggle)/
   const isControl = (el: Element): boolean =>
     el.matches(
       'button, input, select, textarea, a, label, summary, [role=button], [role=tab], [role=option], [role=menuitem], [role=checkbox], [role=switch], [role=radio]',
@@ -446,10 +446,34 @@ export function geometryFindings({ tolerance }: GeometryOptions): GeometryFindin
         ? a.getBoundingClientRect().top - b.getBoundingClientRect().top
         : a.getBoundingClientRect().left - b.getBoundingClientRect().left,
     )
+    // An auto margin (`ms-auto`, the shipped parts' push to the end) is a push, not a gap, and a
+    // divider (a hairline item with no text) takes its own margin as room: neither is the stack's gap.
+    // Any other item's margin still counts, so a margin that breaks the rhythm fails.
+    const [before, after] = column
+      ? ['margin-bottom', 'margin-top']
+      : ['margin-right', 'margin-left']
+    const auto = (item: Element, side: string): boolean =>
+      String(item.computedStyleMap().get(side)) === 'auto'
+    // An empty spacer that pushes (`<span className="ml-auto" />`) draws nothing, so it is no item of the stack.
+    const pushedBetween = (a: Element, b: Element): boolean => {
+      for (let n = a.nextElementSibling; n !== null && n !== b; n = n.nextElementSibling)
+        if (auto(n, before) || auto(n, after)) return true
+      return false
+    }
+    const divider = (item: Element): boolean => {
+      const r = item.getBoundingClientRect()
+      return (item.textContent ?? '').trim() === '' && (column ? r.height : r.width) <= 2
+    }
     for (let i = 1; i < ordered.length; i++) {
-      const a = ordered[i - 1]!.getBoundingClientRect()
-      const b = ordered[i]!.getBoundingClientRect()
-      const g = column ? b.top - a.bottom : b.left - a.right
+      const prev = ordered[i - 1]!
+      const next = ordered[i]!
+      if (auto(prev, before) || auto(next, after) || pushedBetween(prev, next)) continue
+      const a = prev.getBoundingClientRect()
+      const b = next.getBoundingClientRect()
+      const room =
+        (divider(prev) ? px(getComputedStyle(prev).getPropertyValue(before)) : 0) +
+        (divider(next) ? px(getComputedStyle(next).getPropertyValue(after)) : 0)
+      const g = (column ? b.top - a.bottom : b.left - a.right) - room
       if (g >= -0.5) gaps.push(Math.round(g * 10) / 10)
     }
     if (gaps.length === 0) continue
