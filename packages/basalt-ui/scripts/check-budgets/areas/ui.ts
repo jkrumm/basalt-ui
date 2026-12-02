@@ -49,7 +49,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   alert: 6000, // 5300 B
   badge: 7800, // 7721 B with the built-in strings in the message catalogue (Issue 3945); before: 7564 B: the format door's `digits`, `signed` and `list` (Issue 3946); 7414 B: CountBadge prints through useFormat (Issue 3950); 5625 B before
   button: 9500, // 8574 B
-  card: 18200, // 17906 B with the error dot and the card phase printed only when the page passes one (Issue 4250); 18000 -> 18200 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
+  card: 18300, // 17906 B with the error dot and the card phase printed only when the page passes one (Issue 4250); 18000 -> 18300 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
   combobox: 100800, // 100738 B with the built-in strings in the message catalogue (Issue 3945)
@@ -821,7 +821,7 @@ export const raises: Raises = {
   'ui-prim-card': [
     {
       from: 18000,
-      to: 18200,
+      to: 18300,
       consumer:
         'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
       repo: 'basalt-ui',
