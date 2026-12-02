@@ -219,7 +219,7 @@ const components = { ...siteMdxComponents(labels), Chart, DataTable }
 | `Form`, `Field`, `SubmitButton` | a native form | none | none | none | 0 |
 | `DataTable` | a static table | none | none | none | 0 |
 | `DataTable interactive` | the same table | sortable, pageable `DataTable` | `client:visible` (`load="idle"` above the fold) | `data-table` | 297.6 kB |
-| `Chart` | the card loading, as tall as the finished one | `ChartCard` over `Lines` or `Bars` | `client:only="react"` (`load="visible"` or `"idle"` once its server picture is right) | `chart-card` | 158.4 kB |
+| `Chart` | the card loading, as tall as the finished one | `ChartCard` over `Lines` or `Bars` | `client:only="react"` (`load="visible"` or `"idle"` once its server picture is right) | `chart-card` | 159.4 kB |
 
 <!-- mdx-island-cost:end -->
 
