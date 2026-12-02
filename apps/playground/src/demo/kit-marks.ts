@@ -81,6 +81,7 @@ export const TRACKED: readonly MiniBarPoint[] = Array.from({ length: 30 }, (_, i
 
 export const SLO = {
   value: 99.5,
+  // oxlint-disable-next-line basalt/label-literal -- demo data: a metric name the page shows as written, no catalogue
   label: 'SLO 99.5%',
   breach: 'below',
 } as const satisfies SparkThreshold

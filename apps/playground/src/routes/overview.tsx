@@ -64,15 +64,22 @@ const DAYS: Day[] = Array.from({ length: 30 }, (_, i) => ({
 }))
 
 const PROJECTS = [
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { label: 'checkout', value: 2400, secondary: '34%' },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { label: 'search', value: 1900, secondary: '27%' },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { label: 'billing', value: 1200, secondary: '17%' },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { label: 'auth', value: 900, secondary: '13%' },
 ]
 
 const EVENTS = [
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { id: 'e1', at: NOW - 3_600_000, actor: 'Ada', title: 'merged pull request 412' },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { id: 'e2', at: NOW - 9_000_000, actor: 'Lin', title: 'opened pull request 98', chips: ['ci'] },
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
   { id: 'e3', at: NOW - 40_000_000, title: 'deploy to production finished' },
 ]
 

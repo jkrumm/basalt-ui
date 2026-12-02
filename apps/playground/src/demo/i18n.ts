@@ -19,10 +19,15 @@ import type { Group, Language } from './catalogues'
 
 /** Each language under its own name, which no pack translates. */
 export const LANGUAGES = [
+  // oxlint-disable-next-line basalt/label-literal -- a language names itself in its own tongue
   { value: 'en-GB', label: 'English' },
+  // oxlint-disable-next-line basalt/label-literal -- a language names itself in its own tongue
   { value: 'de-DE', label: 'Deutsch' },
+  // oxlint-disable-next-line basalt/label-literal -- a language names itself in its own tongue
   { value: 'es-ES', label: 'Español' },
+  // oxlint-disable-next-line basalt/label-literal -- a language names itself in its own tongue
   { value: 'fr-FR', label: 'Français' },
+  // oxlint-disable-next-line basalt/label-literal -- a language names itself in its own tongue
   { value: 'zh-Hans', label: '简体中文' },
 ] as const
 

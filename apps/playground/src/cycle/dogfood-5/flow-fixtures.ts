@@ -68,6 +68,7 @@ export const FLOW_ISSUES: readonly FlowIssue[] = [
   {
     key: 'export-time',
     number: 657,
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'Show the export time on the board',
     project: 'pearl',
     origin: 'you',
@@ -79,6 +80,7 @@ export const FLOW_ISSUES: readonly FlowIssue[] = [
   {
     key: 'login-crash',
     number: 642,
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'The login page crashes on submit',
     project: 'argo',
     origin: 'application',
@@ -90,6 +92,7 @@ export const FLOW_ISSUES: readonly FlowIssue[] = [
   {
     key: 'database',
     number: 618,
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'Pick a database',
     project: 'argo',
     origin: 'you',
@@ -101,6 +104,7 @@ export const FLOW_ISSUES: readonly FlowIssue[] = [
   {
     key: 'export-queue',
     number: 631,
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'Move the export job to the new queue',
     project: 'orion',
     origin: 'github',
@@ -112,6 +116,7 @@ export const FLOW_ISSUES: readonly FlowIssue[] = [
   {
     key: 'host-down',
     number: 660,
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'The host stopped answering and three alerts fired',
     project: 'orion',
     origin: 'infrastructure',
@@ -123,6 +128,7 @@ export const FLOW_ISSUES: readonly FlowIssue[] = [
   {
     key: 'export-schema',
     number: 604,
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'Publish the export schema',
     project: 'pearl',
     origin: 'factory',
@@ -134,6 +140,7 @@ export const FLOW_ISSUES: readonly FlowIssue[] = [
   {
     key: 'runbook',
     number: 649,
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'Write the restore runbook for the export store',
     project: 'argo',
     origin: 'feedback',
@@ -145,6 +152,7 @@ export const FLOW_ISSUES: readonly FlowIssue[] = [
   {
     key: 'old-flags',
     number: 622,
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'Remove the feature flags that shipped last quarter',
     project: 'orion',
     origin: 'you',
@@ -157,6 +165,7 @@ export const FLOW_ISSUES: readonly FlowIssue[] = [
     key: 'long-title',
     number: 1042,
     title:
+      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
       'Make the export job resumable after a host restart, keep the partial files it already wrote, and report which rows were skipped when the same job is started again on the next scheduled run',
     project: 'orion',
     origin: 'you',
@@ -169,6 +178,7 @@ export const FLOW_ISSUES: readonly FlowIssue[] = [
   {
     key: 'plan-row',
     number: null,
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'Add the archive step to the export plan',
     project: 'pearl',
     origin: 'you',
@@ -202,6 +212,7 @@ export type FlowStat = {
 export const FLOW_STATS: readonly FlowStat[] = [
   {
     key: 'working',
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'Working',
     subtitle: 'Against the target of 6 leads',
     value: 4,
@@ -225,12 +236,15 @@ export const FLOW_STATS: readonly FlowStat[] = [
     },
     axisLabels: ['Mon', 'Now', 'Sun'],
     footer: [
+      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
       { label: 'Peak', value: '5 leads' },
+      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
       { label: 'Idle slots', value: '2' },
     ],
   },
   {
     key: 'waiting',
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'Waiting',
     subtitle: 'Against the last 7 days',
     value: 3,
@@ -242,12 +256,15 @@ export const FLOW_STATS: readonly FlowStat[] = [
     },
     axisLabels: ['Mon', 'Thu', 'Sun'],
     footer: [
+      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
       { label: 'Oldest', value: '3 h ago' },
+      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
       { label: 'On a person', value: '2' },
     ],
   },
   {
     key: 'queued',
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'Queued',
     subtitle: 'Per day, last 7 days',
     value: 7,
@@ -259,12 +276,15 @@ export const FLOW_STATS: readonly FlowStat[] = [
     },
     axisLabels: ['Mon', 'Thu', 'Today'],
     footer: [
+      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
       { label: 'By the chain', value: '4' },
+      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
       { label: 'By the pace', value: '3' },
     ],
   },
   {
     key: 'shipped',
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
     title: 'Shipped this week',
     subtitle: 'Against the week before',
     value: 12,
@@ -276,7 +296,9 @@ export const FLOW_STATS: readonly FlowStat[] = [
     },
     axisLabels: ['Mon', 'Thu', 'Now'],
     footer: [
+      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
       { label: 'Per day', value: '1.7' },
+      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
       { label: 'Healed', value: '2' },
     ],
   },

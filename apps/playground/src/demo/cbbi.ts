@@ -12,46 +12,55 @@ export type Translate = ReturnType<typeof useLingui>['t']
 export const METRICS = [
   {
     key: 'piCycle',
+    // oxlint-disable-next-line basalt/label-literal -- demo data: a metric name the page shows as written, no catalogue
     label: 'Pi Cycle Top',
     about: msg`The 111-day average against twice the 350-day one: the two meet at cycle tops.`,
   },
   {
     key: 'rupl',
+    // oxlint-disable-next-line basalt/label-literal -- demo data: a metric name the page shows as written, no catalogue
     label: 'RUPL/NUPL',
     about: msg`The share of the market value held as unrealized profit: high means holders sit on large gains.`,
   },
   {
     key: 'rhodl',
+    // oxlint-disable-next-line basalt/label-literal -- demo data: a metric name the page shows as written, no catalogue
     label: 'RHODL Ratio',
     about: msg`Realized value of week-old coins against one-to-two-year-old coins: high means young coins dominate.`,
   },
   {
     key: 'puell',
+    // oxlint-disable-next-line basalt/label-literal -- demo data: a metric name the page shows as written, no catalogue
     label: 'Puell Multiple',
     about: msg`The value of daily miner issuance against its one-year average: high means miners earn far above normal.`,
   },
   {
     key: 'ma2y',
+    // oxlint-disable-next-line basalt/label-literal -- demo data: a metric name the page shows as written, no catalogue
     label: '2 Year MA',
     about: msg`The price against its two-year moving average and a multiple of it: high means far above trend.`,
   },
   {
     key: 'trolololo',
+    // oxlint-disable-next-line basalt/label-literal -- demo data: a metric name the page shows as written, no catalogue
     label: 'Bitcoin Trolololo',
     about: msg`The price against the long-run logarithmic trend band: high means near the top of the band.`,
   },
   {
     key: 'mvrv',
+    // oxlint-disable-next-line basalt/label-literal -- demo data: a metric name the page shows as written, no catalogue
     label: 'MVRV Z-Score',
     about: msg`The market value against the realized value as a Z-score: high means holders are far in profit.`,
   },
   {
     key: 'reserveRisk',
+    // oxlint-disable-next-line basalt/label-literal -- demo data: a metric name the page shows as written, no catalogue
     label: 'Reserve Risk',
     about: msg`Long-term holder conviction against price: high means little conviction at a high price.`,
   },
   {
     key: 'woobull',
+    // oxlint-disable-next-line basalt/label-literal -- demo data: a metric name the page shows as written, no catalogue
     label: 'Woobull Top Cap',
     about: msg`The price against the Top Cap, a running average of the price: high means near the top.`,
   },
