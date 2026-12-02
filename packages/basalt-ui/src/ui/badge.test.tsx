@@ -1,7 +1,7 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
-import { CountBadge, DeltaBadge, Badge, badgeParts } from './badge'
+import { CountBadge, DeltaBadge, Badge, badgeParts, deltaBadgeVariants } from './badge'
 
 afterEach(cleanup)
 
@@ -100,5 +100,13 @@ describe('DeltaBadge', () => {
   test('the label rides along', () => {
     const el = read({ value: '+1', polarity: 'up-good', label: 'vs last week' })
     expect(el.textContent).toContain('vs last week')
+  })
+})
+
+describe('DeltaBadge radius', () => {
+  test('its pill takes a radius from the scale, never a free one', () => {
+    const classes = deltaBadgeVariants({ tone: 'good' })
+    expect(classes).toContain('rounded-chip')
+    expect(classes).not.toContain('rounded-full')
   })
 })
