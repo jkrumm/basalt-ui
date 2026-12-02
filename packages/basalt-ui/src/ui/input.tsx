@@ -57,6 +57,8 @@ export type InputProps = Omit<BaseInput.Props, 'className' | 'size'> &
 export function Input({ size, className, start: Start, end, ...props }: InputProps): ReactElement {
   const scope = useControlScope()
   const table = inputVariants({ size: size ?? scope?.size })
+  // The unit takes the value's own size, so a field reads as one line of type.
+  const unitSize = (size ?? scope?.size) === 'sm' ? 'text-xs' : 'text-sm'
   if (Start === undefined && end === undefined) {
     return (
       <BaseInput {...props} data-slot="input" className={cn(table, scopeClass(scope), className)} />
@@ -78,7 +80,12 @@ export function Input({ size, className, start: Start, end, ...props }: InputPro
         </span>
       )}
       {end !== undefined && (
-        <span className="absolute inset-y-0 end-0 flex items-center gap-1 pe-2.5 text-muted-foreground">
+        <span
+          className={cn(
+            'absolute inset-y-0 end-0 flex items-center gap-1 pe-2.5 text-muted-foreground',
+            unitSize,
+          )}
+        >
           {/* A button in the field belongs to the field, never to a group around it. */}
           <ControlScopeProvider value={null}>{end}</ControlScopeProvider>
         </span>
