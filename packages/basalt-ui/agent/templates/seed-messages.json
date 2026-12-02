@@ -1,0 +1,104 @@
+{
+  "Main": {
+    "de": "Hauptmenü",
+    "es": "Principal",
+    "fr": "Principal",
+    "zh-hans": "主要"
+  },
+  "Home": {
+    "de": "Start",
+    "es": "Inicio",
+    "fr": "Accueil",
+    "zh-hans": "首页"
+  },
+  "Nothing here yet": {
+    "de": "Hier ist noch nichts",
+    "es": "Aún no hay nada aquí",
+    "fr": "Rien ici pour le moment",
+    "zh-hans": "这里还没有内容"
+  },
+  "This is the start page: edit src/routes/_app/index.tsx.": {
+    "de": "Das ist die Startseite: Bearbeite src/routes/_app/index.tsx.",
+    "es": "Esta es la página de inicio: edita src/routes/_app/index.tsx.",
+    "fr": "Ceci est la page d'accueil : modifiez src/routes/_app/index.tsx.",
+    "zh-hans": "这是起始页：请编辑 src/routes/_app/index.tsx。"
+  },
+  "Loading this page.": {
+    "de": "Diese Seite wird geladen.",
+    "es": "Cargando esta página.",
+    "fr": "Chargement de cette page.",
+    "zh-hans": "正在加载此页面。"
+  },
+  "No access": {
+    "de": "Kein Zugriff",
+    "es": "Sin acceso",
+    "fr": "Accès refusé",
+    "zh-hans": "无权访问"
+  },
+  "You do not have access to this page.": {
+    "de": "Du hast keinen Zugriff auf diese Seite.",
+    "es": "No tienes acceso a esta página.",
+    "fr": "Vous n'avez pas accès à cette page.",
+    "zh-hans": "你无权访问此页面。"
+  },
+  "Signed out": {
+    "de": "Abgemeldet",
+    "es": "Sesión cerrada",
+    "fr": "Déconnecté",
+    "zh-hans": "已退出登录"
+  },
+  "Your session ended. Sign in again to continue.": {
+    "de": "Deine Sitzung ist abgelaufen. Melde dich erneut an, um fortzufahren.",
+    "es": "Tu sesión ha terminado. Inicia sesión de nuevo para continuar.",
+    "fr": "Votre session a expiré. Connectez-vous à nouveau pour continuer.",
+    "zh-hans": "你的会话已结束。请重新登录后继续。"
+  },
+  "Sign in": {
+    "de": "Anmelden",
+    "es": "Iniciar sesión",
+    "fr": "Se connecter",
+    "zh-hans": "登录"
+  },
+  "Something went wrong": {
+    "de": "Etwas ist schiefgelaufen",
+    "es": "Algo salió mal",
+    "fr": "Une erreur s'est produite",
+    "zh-hans": "出了点问题"
+  },
+  "Something went wrong loading this page. Try again.": {
+    "de": "Beim Laden dieser Seite ist etwas schiefgelaufen. Versuche es erneut.",
+    "es": "Algo salió mal al cargar esta página. Inténtalo de nuevo.",
+    "fr": "Une erreur s'est produite lors du chargement de cette page. Réessayez.",
+    "zh-hans": "加载此页面时出了点问题。请重试。"
+  },
+  "Try again": {
+    "de": "Erneut versuchen",
+    "es": "Reintentar",
+    "fr": "Réessayer",
+    "zh-hans": "重试"
+  },
+  "Not found": {
+    "de": "Nicht gefunden",
+    "es": "No encontrado",
+    "fr": "Introuvable",
+    "zh-hans": "未找到"
+  },
+  "Page not found": {
+    "de": "Seite nicht gefunden",
+    "es": "Página no encontrada",
+    "fr": "Page introuvable",
+    "zh-hans": "未找到页面"
+  },
+  "This address does not match any page.": {
+    "de": "Diese Adresse passt zu keiner Seite.",
+    "es": "Esta dirección no corresponde a ninguna página.",
+    "fr": "Cette adresse ne correspond à aucune page.",
+    "zh-hans": "此地址没有对应的页面。"
+  },
+  "Go to the start page": {
+    "de": "Zur Startseite",
+    "es": "Ir a la página de inicio",
+    "fr": "Aller à la page d'accueil",
+    "zh-hans": "前往起始页"
+  }
+}

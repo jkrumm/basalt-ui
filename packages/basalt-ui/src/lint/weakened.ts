@@ -285,6 +285,14 @@ const GENERATED_NAME = /\.gen\.[cm]?[jt]sx?$/
 /** The one rule for a generated file, shared by doctor's weakened-config check and the editor hook's pre-edit. */
 export const isGeneratedFile = (file: string): boolean => GENERATED_NAME.test(basename(file))
 
+/**
+ * What `lingui compile` writes beside a catalogue (`en.js` next to `en.po`): a generator's output
+ * like a `*.gen.*` file, rewritten with its own file-level disable on the next compile, so its path
+ * is named in `ignorePatterns` and carries no waiver. `file` is relative to `dir`.
+ */
+export const isCompiledCatalogue = (dir: string, file: string): boolean =>
+  SCRIPT_FILE.test(file) && existsSync(resolve(dir, `${file.replace(SCRIPT_FILE, '')}.po`))
+
 /** A gitignore-style glob (`*`, `**`, a bare name at any depth, a directory) as a test on a root-relative path. */
 export function ignoreMatcher(pattern: string): (path: string) => boolean {
   const trimmed = pattern.replace(/^\.\//, '').replace(/\/$/, '')
@@ -326,7 +334,7 @@ export function rootFilesNamedBy(
   const pattern = kind === 'script' ? SCRIPT_FILE : STYLE_SOURCE
   const files = new Set(roots.flatMap((root) => filesUnder(dir, root, pattern)))
   return [...files]
-    .filter((file) => !isGeneratedFile(file))
+    .filter((file) => !isGeneratedFile(file) && !isCompiledCatalogue(dir, file))
     .filter((file) => matchers.some((matches) => matches(file)))
     .toSorted()
 }

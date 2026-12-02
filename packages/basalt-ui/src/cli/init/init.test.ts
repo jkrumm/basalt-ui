@@ -10,6 +10,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -25,7 +26,9 @@ import { parseManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import { COMMAND_OPTIONS } from '../help'
 import { SESSION_NOTE } from '../agent-note'
+import { buildContext, runChecks } from '../doctor/index'
 import { FLAGS, init } from './index'
+import { LINGUI_VERSION, readSeedMessages, renderCatalogue } from './locales'
 import { peerPlan } from './steps'
 import type { InitDeps } from './index'
 
@@ -1337,5 +1340,130 @@ describe('init: the session note', () => {
     expect(SESSION_NOTE.replaceAll('.claude/', '')).not.toMatch(
       /claude|opencode|codex|cursor|tmux|herdr/i,
     )
+  })
+})
+
+describe('init --locales: a bilingual scaffold passes its own gate', () => {
+  const argv = ['--profile', 'app', '--root', 'src', '--locales', 'en,de']
+  const pkgRoot = resolve(import.meta.dirname, '../../..')
+  const oxlint = resolve(pkgRoot, '../../node_modules/.bin/oxlint')
+
+  /** oxlint over `path` in a scaffolded app whose node_modules reach this package and its shadcn lint. */
+  function lint(dir: string, path: string): { code: number; out: string } {
+    mkdirSync(join(dir, 'node_modules/@shadcn'), { recursive: true })
+    if (!existsSync(join(dir, 'node_modules/basalt-ui'))) {
+      symlinkSync(pkgRoot, join(dir, 'node_modules/basalt-ui'))
+      symlinkSync(
+        join(pkgRoot, 'node_modules/@shadcn/lint'),
+        join(dir, 'node_modules/@shadcn/lint'),
+      )
+    }
+    const run = Bun.spawnSync([oxlint, path], { cwd: dir })
+    return { code: run.exitCode, out: `${run.stdout}${run.stderr}` }
+  }
+
+  it('pins the Lingui packages at the version the playground runs', () => {
+    const playground = JSON.parse(
+      readFileSync(resolve(pkgRoot, '../../apps/playground/package.json'), 'utf8'),
+    ) as { dependencies: Record<string, string>; devDependencies: Record<string, string> }
+    const own = { ...playground.dependencies, ...playground.devDependencies }
+    for (const name of ['@lingui/core', '@lingui/react', '@lingui/cli', '@lingui/vite-plugin']) {
+      expect(own[name], name).toBe(LINGUI_VERSION)
+    }
+  })
+
+  it('installs the catalogue packages for a translated app only', () => {
+    const plain = peerPlan(pkgRoot, 'app', true)
+    expect(
+      Object.keys({ ...plain.runtime, ...plain.dev }).some((n) => n.startsWith('@lingui')),
+    ).toBe(false)
+    const plan = peerPlan(pkgRoot, 'app', true, true)
+    expect(plan.runtime).toMatchObject({
+      '@lingui/core': LINGUI_VERSION,
+      '@lingui/react': LINGUI_VERSION,
+    })
+    expect(plan.dev).toMatchObject({
+      '@lingui/cli': LINGUI_VERSION,
+      '@lingui/vite-plugin': LINGUI_VERSION,
+    })
+  })
+
+  it('writes the config, the plugin, the declaration, a catalogue per language and the provider', async () => {
+    const dir = createVite()
+    const { code, commands } = await runInit(argv, dir)
+    expect(code).toBe(0)
+    expect(commands.flat().join(' ')).toContain(`@lingui/vite-plugin@${LINGUI_VERSION}`)
+    expect(manifestOf(dir).locales).toEqual(['en', 'de'])
+    expect(read(dir, 'lingui.config.ts')).toContain("locales: ['en', 'de']")
+    expect(read(dir, 'src/po.d.ts')).toContain("declare module '*.po'")
+    const vite = read(dir, 'vite.config.ts')
+    expect(vite).toContain("import { lingui } from '@lingui/vite-plugin'")
+    expect(vite.indexOf('lingui(')).toBeLessThan(vite.indexOf('react()'))
+    expect(read(dir, 'src/main.tsx')).toContain('<LocalizedProvider')
+    expect(read(dir, 'src/lib/localized-provider.tsx')).toContain('locale={shown.locale}')
+    expect(read(dir, 'src/lib/i18n.ts')).toContain("import('basalt-ui/messages/de')")
+    expect(read(dir, 'src/locales/en.po')).toContain('msgstr "Home"')
+    expect(read(dir, 'src/locales/de.po')).toContain('msgstr "Zur Startseite"')
+    expect(read(dir, 'src/locales/de.po')).not.toContain('msgstr ""\n\nmsgid')
+    expect(read(dir, '.gitignore')).toContain('src/locales/*.js')
+    const oxlintrc = JSON.parse(read(dir, '.oxlintrc.json')) as { ignorePatterns: string[] }
+    expect(oxlintrc.ignorePatterns).toContain('src/locales/*.js')
+    expect(read(dir, '.oxfmtrc.json')).toContain('src/locales/*.js')
+    const scripts = (JSON.parse(read(dir, 'package.json')) as { scripts: Record<string, string> })
+      .scripts
+    expect(scripts['check']).toStartWith('lingui extract --clean && lingui compile --strict && ')
+  })
+
+  it('passes its own lint, and a literal string beside it fails it', async () => {
+    const dir = createVite()
+    expect((await runInit(argv, dir)).code).toBe(0)
+    const clean = lint(dir, 'src')
+    expect(clean.code, clean.out).toBe(0)
+    put(dir, 'src/routes/_app/extra.tsx', 'export const A = () => <h2 title="Plain words" />\n')
+    const dirty = lint(dir, 'src')
+    expect(dirty.code).not.toBe(0)
+    expect(dirty.out).toContain('extra.tsx')
+  })
+
+  it('passes doctor check 14, and fails it once the gate stops extracting before the compile', async () => {
+    const dir = createVite()
+    expect((await runInit(argv, dir)).code).toBe(0)
+    const check = async () => (await runChecks(buildContext(dir, {}), [14]))[0]
+    expect(await check()).toMatchObject({ status: 'pass' })
+    const pkg = JSON.parse(read(dir, 'package.json')) as { scripts: Record<string, string> }
+    pkg.scripts['check'] = (pkg.scripts['check'] ?? '').replace('lingui extract --clean && ', '')
+    put(dir, 'package.json', JSON.stringify(pkg))
+    const result = await check()
+    expect(result?.status).toBe('fail')
+    expect(result?.detail).toContain('lingui extract')
+  })
+
+  it('leaves the catalogue empty where the package ships no words, and says so', async () => {
+    const dir = createVite()
+    const { log } = await runInit(['--profile', 'app', '--root', 'src', '--locales', 'en,ja'], dir)
+    expect(read(dir, 'src/locales/ja.po')).toContain('msgstr ""\n')
+    expect(read(dir, 'src/locales/ja.po')).not.toContain('Zur Startseite')
+    expect(log).toContain("translate the seeds' messages in src/locales/ja.po")
+    expect(renderCatalogue('de', 'en', readSeedMessages(pkgRoot))).toContain('msgstr "Start"')
+  })
+
+  it('writes no catalogue for one language, for a Start app, and keeps the plain seeds', async () => {
+    const one = createVite()
+    await runInit(['--profile', 'app', '--root', 'src', '--locales', 'en'], one)
+    expect(read(one, 'src/main.tsx')).toBe(template('main.tpl'))
+    expect(existsSync(join(one, 'lingui.config.ts'))).toBe(false)
+    const start = createVite()
+    const { log } = await runInit([...argv, '--start'], start)
+    expect(existsSync(join(start, 'lingui.config.ts'))).toBe(false)
+    expect(log).toContain('docs/recipes/localise-app.md')
+  })
+
+  it('produces no diff on a second run, and keeps an edited catalogue', async () => {
+    const dir = createVite()
+    expect((await runInit(argv, dir)).code).toBe(0)
+    put(dir, 'src/locales/de.po', 'msgid ""\nmsgstr ""\n\nmsgid "Home"\nmsgstr "Zuhause"\n')
+    const once = snapshot(dir)
+    expect((await runInit(argv, dir)).code).toBe(0)
+    expect(snapshot(dir)).toEqual(once)
   })
 })

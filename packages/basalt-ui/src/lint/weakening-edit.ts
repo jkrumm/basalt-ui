@@ -59,7 +59,7 @@ export function weakeningDenial(
     )
     return hidden.length === 0
       ? null
-      : `${rel} would add an ignorePatterns entry over ${some(hidden)}, which the lint run then skips; waive the line with a reasoned directive instead. A generated file (a *.gen.* name: openapi-ts, orval) cannot carry one: name only its own path in ignorePatterns.`
+      : `${rel} would add an ignorePatterns entry over ${some(hidden)}, which the lint run then skips; waive the line with a reasoned directive instead. A generated file (a *.gen.* name: openapi-ts, orval; a compiled catalogue beside its .po) cannot carry one: name only its own path in ignorePatterns.`
   }
   if (/(?:^|\/)\.oxlintrc\.json$/.test(rel)) {
     // A nested config replaces the root one for its subtree; one that never extends the preset switches the rules off there.

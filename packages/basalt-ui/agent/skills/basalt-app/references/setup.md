@@ -54,7 +54,7 @@ A file-routed app's `build` runs Vite before `tsc`: `vite build && tsc -b`. `tsc
 
 ### Translations
 
-Only with two or more manifest `locales`. Every catalogue holds every message, `check` runs the tool's strict compile, and each `BasaltProvider` takes `locale={…}` from one source: the [localise-app recipe](recipes.md).
+Only with two or more manifest `locales`. `init --profile app --locales en,de` wires the catalogue itself (Lingui, a `.po` per language, `LocalizedProvider`) and starts `check` with `lingui extract --clean && lingui compile --strict`; an app without it follows the [localise-app recipe](recipes.md). Every catalogue holds every message, and each `BasaltProvider` takes `locale={…}` from one source.
 
 ### Astro integration
 

@@ -44,6 +44,10 @@ export const NON_EXPORT_NAMES: ReadonlyMap<string, string> = new Map<string, str
     (name): [string, string] => [name, '@tanstack/react-router'],
   ),
   ['useChat', '@ai-sdk/react (the AI SDK hook the import-boundary form constrains)'],
+  [
+    'LocalizedProvider',
+    'the scaffold module src/lib/localized-provider.tsx `init --locales` writes',
+  ],
   ['useReducedMotionConfig', 'motion/react (src/motion/index.ts imports it)'],
   ['useReducedMotion', 'motion/react (re-exported from framer-motion)'],
   ...['Craft', 'Expression', 'Communication'].map((name): [string, string] => [
@@ -393,14 +397,18 @@ function exportCandidate(span: string): string | undefined {
   return PASCAL_SPAN.exec(span)?.[1] ?? USE_SPAN.exec(span)?.[1]
 }
 
+/** A comment line of a TypeScript seed: the only prose a `.tpl` seed holds, its code lines being the consumer's own (`t`Home``). */
+const isCommentLine = (text: string): boolean => /^\s*(?:\/\*|\*|\/\/)/.test(text)
+
 /** Backticked names in agent prose (the "## Not shipped" section excepted) are exports or listed platform names. */
 function exportNameFindings(
   file: string,
   lines: readonly Line[],
   ctx: ClaimContext,
 ): ClaimFinding[] {
+  const seed = file.endsWith('.tpl') && !file.endsWith('.md.tpl')
   return lines
-    .filter((line) => isProse(line) && !line.notShipped)
+    .filter((line) => isProse(line) && !line.notShipped && (!seed || isCommentLine(line.text)))
     .flatMap((line) =>
       spansOf(line.text).flatMap((span) => {
         const name = exportCandidate(span)
