@@ -7,14 +7,6 @@ import { LabelText } from './label-text'
 import { AppLink } from './link'
 import { MenuItem } from '../ui/menu'
 
-/**
- * The rows of a menu of actions on one record, drawn alike in every Menu-based menu (a table row's
- * "..." and right-click menu, a kanban card's, an inner-nav item's): the label, the icon and, where
- * the part binds its actions' chords (`chords`: a table's rows), the chord, drawn for the eye and named
- * to assistive tech as the item's `aria-keyshortcuts`, so the item's name is its label alone;
- * a link opens through the installed `LinkComponent`, an action that is not enabled is disabled, a
- * loading one busy, a destructive one in the destructive ink. `after` runs once an action has run.
- */
 /** `aria-keyshortcuts` for a one-step chord; a sequence (`g n`) has no spelling there and is named by its label. */
 function keyshortcuts(chord: string): { 'aria-keyshortcuts'?: string } {
   const steps = parseChordSequence(chord)
@@ -23,6 +15,14 @@ function keyshortcuts(chord: string): { 'aria-keyshortcuts'?: string } {
     : {}
 }
 
+/**
+ * The rows of a menu of actions on one record, drawn alike in every Menu-based menu (a table row's
+ * "..." and right-click menu, a kanban card's, an inner-nav item's): the label, the icon and, where
+ * the part binds its actions' chords (`chords`: a table's rows), the chord, drawn for the eye and named
+ * to assistive tech as the item's `aria-keyshortcuts`, so the item's name is its label alone;
+ * a link opens through the installed `LinkComponent`, an action that is not enabled is disabled, a
+ * loading one busy, a destructive one in the destructive ink. `after` runs once an action has run.
+ */
 export function actionMenuItems<R>(
   actions: readonly Action<R>[],
   record: R,
