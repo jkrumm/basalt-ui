@@ -157,7 +157,7 @@ export function StatCell(props: StatCellProps): ReactElement {
   const variant = useContext(StatGroupContext)
   const collapsed = useContext(StatGroupCollapsedContext)
   const resolved = resolveFrame({ phase, empty })
-  const printed = phase !== undefined || empty !== undefined || resolved.tag !== 'ready'
+  const printed = phase !== undefined || resolved.tag !== 'ready'
   const staleText = useStaleText(resolved.tag === 'stale' && resolved.refreshFailed)
   const rows = rowsOf(props.rows)
   const numbers = useFormat()

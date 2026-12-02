@@ -146,7 +146,7 @@ export type PhaseBoxProps = {
   className: string
   /** A floor over the box's height class: stacked panes grow the box to hold each pane's floor. */
   minHeight?: string | undefined
-  /** The caller passed a `phase` or `empty`: a ready box then prints `data-phase` too. */
+  /** The caller passed a `phase`: a ready box then prints `data-phase` too, since only a phase takes a forced state. */
   phased: boolean
 }
 
