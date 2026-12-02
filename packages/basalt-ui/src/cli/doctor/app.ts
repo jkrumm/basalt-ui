@@ -13,6 +13,7 @@ import { isCodeRoutedApp } from '../router-wiring'
 import { routePatterns, typechecksBeforeTree } from '../route-tree'
 import { filesUnder, need, readJson, readText, rootFiles, rootsOf, verdictOf } from './types'
 import type { Check, Ctx } from './types'
+import { isSiteManifest } from '../manifest'
 import type { Manifest } from '../manifest'
 
 const SOURCE = /\.[cm]?[jt]sx?$/
@@ -321,7 +322,7 @@ const check12 = (name: string): Check => ({
  */
 export function siteUrlNotice(ctx: Ctx): string | null {
   const manifest = ctx.manifest
-  if (manifest === null || manifest.profile !== 'site') return null
+  if (manifest === null || !isSiteManifest(manifest)) return null
   const configs = astroConfigs(
     ctx,
     rootsOf(manifest).map(([root]) => root),
