@@ -139,7 +139,7 @@ const DRAWS_ITS_STATE: ReadonlySet<string> = new Set(['loading', 'empty', 'error
  * its slot. A ready or stale cell shows a figure, so it needs the context.
  */
 function hasContext(cell: StatCellProps): boolean {
-  if (DRAWS_ITS_STATE.has(resolveFrame(cell).tag)) return true
+  if (DRAWS_ITS_STATE.has(resolveFrame(cell, 'StatCell').tag)) return true
   return (
     (cell.sub !== undefined && cell.sub !== '') ||
     cell.delta !== undefined ||
@@ -211,7 +211,7 @@ type SharedFailure =
  */
 function sharedFailure(children: ReactNode): SharedFailure | null {
   const cells = Children.toArray(children).flatMap((child) =>
-    isValidElement<StatCellProps>(child) ? [resolveFrame(child.props)] : [],
+    isValidElement<StatCellProps>(child) ? [resolveFrame(child.props, 'StatCell')] : [],
   )
   if (cells.length < 2 || cells.length !== Children.count(children)) return null
   const [first] = cells

@@ -192,6 +192,39 @@ describe('CardPhase', () => {
     ]).toEqual([null, 'loading', 'stale', 'error', 'empty'])
   })
 
+  test('a query of object data draws the body although `empty` has no `when`', () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const query = (data: unknown) => ({
+        isPending: false,
+        isError: false,
+        error: null,
+        data,
+      })
+      const ready = render(
+        <CardPhase phase={query({ runs: [1] })} empty={{ cause: 'No runs yet' }}>
+          {() => 'the body'}
+        </CardPhase>,
+      )
+      expect(
+        ready.container.querySelector('[data-slot="card-phase"]')?.getAttribute('data-phase'),
+      ).toBe('ready')
+      expect(screen.getByText('the body')).toBeTruthy()
+      expect(screen.queryByText('No runs yet')).toBeNull()
+      cleanup()
+      const emptyArray = render(
+        <CardPhase phase={query([])} empty={{ cause: 'No runs yet' }}>
+          {() => 'the body'}
+        </CardPhase>,
+      )
+      expect(
+        emptyArray.container.querySelector('[data-slot="card-phase"]')?.getAttribute('data-phase'),
+      ).toBe('empty')
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
   test('the loading arm holds the final box and hides from assistive tech', () => {
     const { container } = render(
       <CardPhase phase="loading" height={72} skeleton={{ rows: 3 }}>

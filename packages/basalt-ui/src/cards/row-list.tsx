@@ -233,7 +233,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const standard = useStandardActions()
   const actions = props.actions ?? []
   const emptyState = itemsEmpty(empty, items.length === 0, t('lists.noRows'))
-  const scrolls = items.length > rows && resolveFrame({ phase, empty: emptyState }).body
+  const scrolls = items.length > rows && resolveFrame({ phase, empty: emptyState }, 'RowList').body
   return (
     <div data-slot="row-list" className="@container min-w-0">
       <Card flush>

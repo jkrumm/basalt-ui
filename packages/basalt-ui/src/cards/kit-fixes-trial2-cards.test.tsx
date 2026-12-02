@@ -4,7 +4,7 @@
  * and a group's failure is one message and one Retry, never the raw error text (27).
  */
 import { cleanup, render } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { StatCell } from './stat-cell'
 import { StatGroup } from './stat-group'
 import type { StatRow } from './contract'
@@ -50,6 +50,21 @@ describe('StatCell empty with a query', () => {
     cleanup()
     const zero = render(<StatCell title="R" value={1} phase={settled({ n: 0 })} empty={none} />)
     expect(phaseOf(zero.container)).toBe('empty')
+  })
+
+  test('an object result draws the figure although `empty` has no `when`', () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const { container } = render(
+        <StatCell title="Readings" value={42} phase={settled({ n: 3 })} empty={empty} />,
+      )
+      expect(phaseOf(container)).toBe('ready')
+      expect(container.textContent).toContain('42')
+      expect(container.textContent).not.toContain('No readings yet')
+      expect(warn.mock.calls[0]?.[0]).toContain('StatCell')
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   test('a Phase keeps its rule: empty applies whenever it is set', () => {

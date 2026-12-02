@@ -624,10 +624,10 @@
       "since": "next",
       "kind": "manual",
       "from": "basalt-ui/cards#DataPanel.empty",
-      "to": "empty={{ cause, when: () => rows.length === 0 }} for rows the page derives; a filtered empty and an object result still hold as given",
+      "to": "empty={{ cause, when: () => rows.length === 0 }} for rows the page derives or a query of object data; a filtered empty still holds as given",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "DataPanel, StatCard and CardPhase read empty by the one frame rule (settledEmpty), which ChartCard and StatCell already used for array data: with a query whose data is an array of rows, an empty without when or filtered holds only once the array is empty, so it can be passed unconditionally; a page that gated it on rows it derived (a subset with no filter) adds when. RowList, BarList, EventList and MailList measure it by their own items",
+      "note": "DataPanel, StatCard and CardPhase read empty by the one frame rule (settledEmpty), which ChartCard and StatCell already used: with a query of array data, an empty without when or filtered holds only once the array is empty, so for array data it can be passed unconditionally; a page that gated it on rows it derived (a subset with no filter), or whose query returns an object, adds when, since object data cannot measure itself. RowList, BarList, EventList and MailList measure it by their own items",
       "verify": "a page whose derived rows are empty draws the empty arm"
     },
     {
@@ -638,7 +638,7 @@
       "to": "empty={{ cause, when: (data) => ... }} for a query whose data is an object",
       "profiles": ["parts", "app"],
       "manual": true,
-      "note": "an unconditional empty over an object result without when was never applied; it now holds as given (the page's own measure), so such a cell draws its empty arm until it gives when",
+      "note": "a query whose settled data is an object cannot measure an empty that has no when: the cell draws its figure and a development warning names the cell, so an unconditional empty over an object result never replaces the figure; a filtered empty and a frame given a Phase still apply as given",
       "verify": "a cell whose object result has rows draws its figure"
     }
   ],

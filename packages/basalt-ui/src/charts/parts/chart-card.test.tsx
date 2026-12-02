@@ -4,7 +4,7 @@
  * that keeps Base UI out of `./charts`. Real geometry (equal heights, the 2x slot) is
  * `tests/layout/charts-card.layout.test.ts`.
  */
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { act } from 'react'
@@ -125,6 +125,21 @@ describe('phase matrix', () => {
       expect(el.querySelector('[data-slot="card"]')?.getAttribute('data-phase')).toBe('empty')
       expect(el.textContent).toContain('No ticket matches')
       expect(c.calls()).toBe(0)
+    })
+
+    test('an object result draws the chart although `empty` has no `when`', () => {
+      const warn = spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        const c = counted()
+        const el = html(
+          <ChartCard title="R" chart={c.slot} phase={query({ runs: [1] })} empty={empty} />,
+        )
+        expect(el.querySelector('[data-slot="card"]')?.getAttribute('data-phase')).toBe('ready')
+        expect(c.calls()).toBe(1)
+        expect(warn.mock.calls[0]?.[0]).toContain('ChartCard')
+      } finally {
+        warn.mockRestore()
+      }
     })
 
     test('a Phase string keeps the plain rule', () => {
