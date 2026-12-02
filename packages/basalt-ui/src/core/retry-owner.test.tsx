@@ -8,6 +8,7 @@ import { StatCell } from '../cards/stat-cell'
 import { StatGroup } from '../cards/stat-group'
 import { ChartCard } from '../charts'
 import { Card, CardPhase } from '../ui/card'
+import { HostTitleContext } from './could-not-load'
 import { resolvePhase } from './phase'
 import type { Phase, QueryStateLike } from './ports'
 
@@ -55,6 +56,40 @@ describe('one Retry across frames', () => {
     const hint = container.querySelectorAll('[data-slot="retry-elsewhere"]')
     expect(hint.length).toBe(1)
     expect(hint[0]?.textContent).toBe('Retry is on another part.')
+  })
+
+  test('the second frame names the first by its host title', () => {
+    const phase = failed(() => undefined)
+    const { container } = render(
+      <>
+        <HostTitleContext.Provider value="Revenue">
+          <Panel phase={phase} title="A" />
+        </HostTitleContext.Provider>
+        <Panel phase={phase} title="B" />
+      </>,
+    )
+    expect(container.querySelector('[data-slot="retry-elsewhere"]')?.textContent).toBe(
+      'Retry is on “Revenue”.',
+    )
+  })
+
+  test('a title that arrives later renames the owner without moving the button', () => {
+    const phase = failed(() => undefined)
+    const frames = (host: string | undefined) => (
+      <>
+        <HostTitleContext.Provider value={host}>
+          <Panel key="a" phase={phase} title="A" />
+        </HostTitleContext.Provider>
+        <Panel key="b" phase={phase} title="B" />
+      </>
+    )
+    const { container, rerender } = render(frames(undefined))
+    const owner = container.querySelector('button')
+    rerender(frames('Revenue'))
+    expect(container.querySelector('button')).toBe(owner)
+    expect(container.querySelector('[data-slot="retry-elsewhere"]')?.textContent).toBe(
+      'Retry is on “Revenue”.',
+    )
   })
 
   test('the first mounted frame owns the button', () => {

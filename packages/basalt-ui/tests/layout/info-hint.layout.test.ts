@@ -89,11 +89,14 @@ async function open(
   return page
 }
 
-/** The open panels, by their text: a closed one stays in the document, hidden. */
+/** The open panels, by their title (an attribute the panel draws) and text: a closed one stays in the document, hidden. */
 const OPEN = '[data-info-panel]:popover-open'
 const openPanels = (page: LayoutPage): Promise<string[]> =>
   page.raw.evaluate(
-    (sel) => [...document.querySelectorAll(sel)].map((el) => el.textContent ?? ''),
+    (sel) =>
+      [...document.querySelectorAll(sel)].map(
+        (el) => `${el.getAttribute('data-title') ?? ''}${el.textContent ?? ''}`,
+      ),
     OPEN,
   )
 const waitOpen = (page: LayoutPage): Promise<unknown> => page.raw.waitForSelector(OPEN)
@@ -223,7 +226,7 @@ layout('InfoHint', () => {
     expect(await tip(), 'no tooltip behind the panel').toBe(0)
     await page.raw.hover(glyphOf('stat'))
     await page.raw.waitForFunction(
-      (sel) => document.querySelector(sel)?.textContent?.startsWith('Shipped'),
+      (sel) => document.querySelector(sel)?.getAttribute('data-title') === 'Shipped',
       OPEN,
     )
     await page.raw.click(OPEN)

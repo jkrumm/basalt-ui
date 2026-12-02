@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { common } from './messages/common'
 import { useMessages } from './messages/use-messages'
@@ -40,6 +40,8 @@ export type RetryRole = { readonly owner: boolean; readonly ownerName: string | 
  */
 export function useRetryRole(retry: (() => void) | undefined, name?: string): RetryRole {
   const [role, setRole] = useState<RetryRole>({ owner: true, ownerName: undefined })
+  const registered = useRef<Member | null>(null)
+  // Registered once per retry, so the order of a group is the order its frames mounted in.
   useLayoutEffect(() => {
     if (retry === undefined) return undefined
     const member: Member = {
@@ -48,16 +50,25 @@ export function useRetryRole(retry: (() => void) | undefined, name?: string): Re
           prev.owner === owner && prev.ownerName === ownerName ? prev : { owner, ownerName },
         )
       },
-      name: name?.trim() || undefined,
+      name: undefined,
     }
+    registered.current = member
     const members = groups.get(retry) ?? []
     groups.set(retry, members)
     members.push(member)
     sync(members)
     return () => {
+      registered.current = null
       members.splice(members.indexOf(member), 1)
       sync(members)
     }
+  }, [retry])
+  // A title that arrives or changes renames the frame in place; it never moves the button.
+  useLayoutEffect(() => {
+    const member = registered.current
+    if (member === null || retry === undefined) return
+    member.name = name?.trim() || undefined
+    sync(groups.get(retry) ?? [])
   }, [retry, name])
   return retry === undefined ? { owner: true, ownerName: undefined } : role
 }
