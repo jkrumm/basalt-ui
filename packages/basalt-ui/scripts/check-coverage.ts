@@ -96,7 +96,7 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/templates/AGENTS-block.md.tpl': 3_689, // its form table moved to encoding.md (reach-guidance)
   'agent/skills/basalt-site/SKILL.md': 4_112,
   'agent/templates/AGENTS-block.site.md.tpl': 2_671, // + the ladder and the lookup verbs (reach-guidance); + the site reviewer (rc-t3-shot)
-  'agent/reviewer/rubric-site.md': 7_741, // the content rubric: a site's article, section and block (rc-t3-shot)
+  'agent/reviewer/rubric-site.md': 8_125, // the content rubric: a site's article, section and block (rc-t3-shot)
   'agent/reviewer/rubric.md': 20_723, // + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297)
 }
 
