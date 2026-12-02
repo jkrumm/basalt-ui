@@ -129,6 +129,12 @@
   --z-index-toast: var(--basalt-z-toast);
 }
 @theme inline {
+  --text-hero: 3.25rem;
+  --text-hero--line-height: 1.05;
+  --text-masthead: 4.5rem;
+  --text-masthead--line-height: 1;
+}
+@theme inline {
   --animate-enter-overlay: basalt-enter-overlay var(--basalt-dur-fast) var(--basalt-ease-enter) both;
   --animate-enter-item: basalt-enter-item var(--basalt-dur-base) var(--basalt-ease-enter) both;
   --animate-enter-card: basalt-enter-card var(--basalt-spring) both;

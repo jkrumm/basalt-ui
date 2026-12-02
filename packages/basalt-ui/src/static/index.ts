@@ -36,6 +36,7 @@ export { themeScript } from '../css/theme-script'
 export { siteMdxComponents } from './mdx'
 export type { SiteMdxLabels } from './mdx'
 // The landing blocks export the data shapes a page writes; their props read off `ComponentProps`.
+export { BLOCK_FRAME } from './blocks'
 export { SiteHero } from './hero'
 export { SiteBento, SiteFeature } from './bento'
 export { SiteComparison } from './comparison'

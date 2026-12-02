@@ -11,15 +11,17 @@ slots: [post-list]
 # SitePostList
 
 A list of posts, newest first as given: a date, a linked title, a description and a byline per row.
-Static: the whole row is one link target through its title, nothing hydrates.
+Static: the whole row is one link target through its title, nothing hydrates. With `tagHref` each tag
+links to its tag page, which the site prerenders (a tag filter is a page per tag, not script).
 
 ## Signature
 
 ```ts
-SitePostList({ posts, label, locale, headingLevel, className, }: SitePostListProps): ReactElement
+SitePostList({ posts, label, locale, headingLevel, tagHref, className, }: SitePostListProps): ReactElement
   posts: readonly SitePost[]
   label: string  // The list's accessible name ("Guides")
   locale?: string  // The locale dates read in
+  tagHref?: string  // Where a tag links: a path with `{tag}` where the tag goes (`/tags/{tag}`), filled with the tag URL-encoded
   headingLevel?: 2 | 3  // The heading level of each title: 2 under the page's `h1`, 3 under a section heading
   className?: string
 ```

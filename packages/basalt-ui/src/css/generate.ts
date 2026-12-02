@@ -11,6 +11,7 @@ import { join } from 'node:path'
 import { emitTokensCss, provenanceHeader } from '../tokens/emit'
 import { bridgeEntries, resolveTokens } from '../tokens/table'
 import { MOTION_ENTER_FROM } from '../tokens/motion'
+import { SITE_TEXT_STEPS } from '../tokens/site-text'
 import type { MotionPresetName } from '../tokens/motion'
 
 export type CssFileName =
@@ -244,6 +245,15 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
       '@theme inline',
       others.map((e) => `${e.tw}: ${e.value}`),
     ) +
+    (variant === 'static'
+      ? block(
+          '@theme inline',
+          SITE_TEXT_STEPS.flatMap(([step, size, lineHeight]) => [
+            `--text-${step}: ${size}`,
+            `--text-${step}--line-height: ${lineHeight}`,
+          ]),
+        )
+      : '') +
     block(
       '@theme inline',
       (Object.keys(ENTER_ANIMATIONS) as MotionPresetName[]).map(

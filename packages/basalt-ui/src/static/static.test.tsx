@@ -291,6 +291,7 @@ const PARTS: Record<string, ReactElement> = {
   SitePostList: (
     <SitePostList
       label={S('posts')}
+      tagHref="/tags/{tag}"
       posts={[
         {
           href: '/a',

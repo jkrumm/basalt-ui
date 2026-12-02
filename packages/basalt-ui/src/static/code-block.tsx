@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { Glyph } from './glyphs'
+import { CODE_CAPTION, CODE_FRAME, COPY_BUTTON } from './markup'
 import type { Slot } from './types'
 
 export type SiteCodeBlockProps = {
@@ -36,27 +37,15 @@ export function SiteCodeBlock({
   className,
 }: SiteCodeBlockProps): ReactElement {
   return (
-    <figure
-      data-slot="code-block"
-      data-basalt-code=""
-      className={cn(
-        'group/code relative m-0 in-[.basalt-prose]:mt-(--basalt-rhythm-2)',
-        '[&_pre]:m-0 [&_pre]:overflow-x-auto [&_pre]:rounded-inset [&_pre]:bg-inset [&_pre]:py-3 [&_pre]:ps-4 [&_pre]:pe-12 [&_pre]:font-mono [&_pre]:text-sm [&_pre]:ring-1 [&_pre]:ring-border',
-        className,
-      )}
-    >
-      {caption !== undefined && (
-        <figcaption className="mb-1.5 font-mono text-xs text-muted-foreground">
-          {caption}
-        </figcaption>
-      )}
+    <figure data-slot="code-block" data-basalt-code="" className={cn(CODE_FRAME, className)}>
+      {caption !== undefined && <figcaption className={CODE_CAPTION}>{caption}</figcaption>}
       {children}
       <button
         type="button"
         data-basalt-copy=""
         aria-label={copyLabel}
         data-copied-label={copiedLabel}
-        className="focus-ring absolute end-2 bottom-2 inline-flex size-8 items-center justify-center rounded-ctrl bg-card text-muted-foreground shadow-raised transition-opacity hover:text-foreground pointer-fine:opacity-0 pointer-fine:group-focus-within/code:opacity-100 pointer-fine:group-hover/code:opacity-100 data-copied:opacity-100 [&[data-copied]>[data-glyph=copy]]:hidden [&:not([data-copied])>[data-glyph=check]]:hidden"
+        className={COPY_BUTTON}
       >
         <span data-glyph="copy" className="contents">
           <Glyph name="copy" />
