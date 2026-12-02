@@ -2310,11 +2310,11 @@ describe('a content site', () => {
     try {
       const closed = measureAnchor(root)
       expect(closed.fontSizes).toEqual([14, 16])
-      expect(closed.overlaps.join(' ')).not.toContain('p.hid')
+      expect((closed.overlaps ?? []).join(' ')).not.toContain('p.hid')
       root.querySelector('details')?.setAttribute('open', '')
       const open = measureAnchor(root)
       expect(open.fontSizes).toEqual([11, 14, 16])
-      expect(open.overlaps.join(' ')).toContain('p.hid')
+      expect((open.overlaps ?? []).join(' ')).toContain('p.hid')
     } finally {
       Element.prototype.getBoundingClientRect = original
       Range.prototype.getBoundingClientRect = originalRange
