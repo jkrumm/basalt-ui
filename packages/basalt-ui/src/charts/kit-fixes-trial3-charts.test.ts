@@ -217,6 +217,18 @@ describe('a band axis shortens a long name instead of dropping it', () => {
     for (const name of names) expect(guide.axis.ticks.format(name)).toBe(name)
   })
 
+  test('one wide name beside narrow neighbours that it does not meet stays whole', () => {
+    const names = ['Mon', 'Documentation-x', 'Wed', 'Thu']
+    const guide = xGuide({
+      model: xScaleFor<string>(names, true),
+      xTicks: undefined,
+      cls: 'narrow',
+      width: 390,
+    }) as { axis: { ticks: { format: (v: string) => string } } }
+    // Wider than its slot less the gap, yet clear of the short names beside it: the engine keeps it, so it stays whole.
+    expect(guide.axis.ticks.format('Documentation-x')).toBe('Documentation-x')
+  })
+
   test('the axis prints the shortened names at 390', () => {
     const names = ['Infrastructure', 'Documentation', 'Observability', 'Reliability', 'Security']
     const guide = xGuide({
