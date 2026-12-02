@@ -23,13 +23,21 @@ export const rows: readonly RowDef[] = [
     // 19400 -> 20150 (Issue 3755): 20006 B measured; the head draws the one InfoHint (hover and focus intent) and its name from the base messages.
     // 20150 -> 20400 (Issue 3946): 20252 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 21300 -> 21900 (Issue 4031): 21851 B measured; the one empty rule, the named error arm, the footer legend and the plot height.
-    ceiling: 21900,
+    // 22000 with the final review's fixes (21965 measured, Issue 4250).
+    ceiling: 22000,
     measure: () => measureSource(reExportNamed('cards/stat-card', ['StatCard'])),
   },
 ]
 
 export const raises: Raises = {
   'cards-stat-card': [
+    {
+      from: 21900,
+      to: 22000,
+      consumer:
+        'a headline figure never truncates and its delta shrinks first; the stat cell error line draws its dot (Issue 4250)',
+      repo: 'basalt-ui',
+    },
     {
       from: 21300,
       to: 21900,

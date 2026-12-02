@@ -140,13 +140,21 @@ export const rows: readonly RowDef[] = [
     // 258400 -> 258600 (Issue 3946): 258457 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 258600 -> 259900 (Issue 4029): 259765 B measured; cells take a toned delta, a compact figure, a unit in the cell, entity tags and two lines, select labels and own words for a countdown.
     // 260900 -> 261000 (Issue 4062): 260935 B measured; a walked spark's step is its own element, so a phone card floats it.
-    ceiling: 261000,
+    // 261400 with the final review's fixes (261349 measured, Issue 4250).
+    ceiling: 261400,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
 
 export const raises: Raises = {
   'table-own': [
+    {
+      from: 261000,
+      to: 261400,
+      consumer:
+        'the table root marks its phase only when the page passed one, and the table error arm draws its dot (Issue 4250)',
+      repo: 'basalt-ui',
+    },
     {
       from: 260900,
       to: 261000,
