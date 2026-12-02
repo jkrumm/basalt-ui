@@ -71,6 +71,14 @@ describe('check 5: lint scans files and something invokes it', () => {
     expect(r.detail).toContain('lint scans 0 files')
   })
 
+  it('counts an astro page as a file lint scans', async () => {
+    const dir = makeTree('bridge', {
+      'src/main.tsx': null,
+      'src/page.astro': '---\n---\n<p>hi</p>\n',
+    })
+    expect((await runCheck(dir, 5)).status).toBe('pass')
+  })
+
   it('fails when stylelint would scan no css or astro file', async () => {
     const r = await runCheck(makeTree('bridge', { 'src/styles.css': null }), 5)
     expect(r.status).toBe('fail')
