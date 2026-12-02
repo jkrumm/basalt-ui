@@ -98,7 +98,8 @@ describe('card module', () => {
     expect(popover?.id).not.toBe('')
     expect(trigger.getAttribute('popovertarget')).toBe(popover?.id ?? null)
     expect(popover?.getAttribute('popover')).toBe('auto')
-    expect(popover?.textContent).toBe('ShippedMerged PRs.')
+    expect(popover?.getAttribute('data-title')).toBe('Shipped')
+    expect(popover?.textContent).toBe('Merged PRs.')
   })
 
   test('no info, no glyph', () => {

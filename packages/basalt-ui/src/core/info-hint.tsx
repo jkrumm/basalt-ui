@@ -31,7 +31,9 @@ export type InfoGlyphProps = {
  * owns the top layer and light dismiss, no overlay library enters `./charts`, and a press opens it on
  * a page with no script. Script adds the two other ways in: a pointer resting on it, and keyboard
  * focus. Either one is a peek that leaves with the pointer or the focus; a press keeps it open.
- * Spans only, so it is valid inside a paragraph.
+ * Spans only, so it is valid inside a paragraph. The panel's title is drawn from its `data-title`
+ * (a CSS `content`) and named by `aria-label`, so the title is never a second text node beside
+ * the card's heading or the column header the glyph sits in.
  */
 export function InfoGlyph({ title, children, className }: InfoGlyphProps): ReactElement {
   const t = useMessages(base)
@@ -136,7 +138,8 @@ export function InfoGlyph({ title, children, className }: InfoGlyphProps): React
         // A group, never a dialog: the panel is always in the document, and a mounted `role="dialog"` reads as an open overlay (a pinned chart focus would keep Escape).
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a <fieldset> is flow content and cannot sit in a paragraph, which a hint does
         role="group"
-        aria-labelledby={`${id}-title`}
+        aria-label={t('base.infoHint.label', title)}
+        data-title={title}
         aria-describedby={`${id}-text`}
         data-info-panel=""
         tabIndex={-1}
@@ -150,12 +153,9 @@ export function InfoGlyph({ title, children, className }: InfoGlyphProps): React
           setOpen(opened)
         }}
         // No display class: it would beat the browser's rule that hides a closed popover.
-        className="w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-ctrl border border-border bg-popover p-3 text-start text-sm font-normal tracking-normal whitespace-normal normal-case text-foreground shadow-overlay outline-none transition-opacity duration-fast ease-enter starting:open:opacity-0 motion-reduce:transition-none supports-[position-area:bottom]:m-2 supports-[position-area:bottom]:[position-area:bottom_span-right] supports-[position-area:bottom]:[position-try-fallbacks:flip-inline,flip-block,flip-block_flip-inline,bottom,top]"
+        className="w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-ctrl border border-border bg-popover p-3 text-start text-sm font-normal tracking-normal whitespace-normal normal-case text-foreground shadow-overlay outline-none transition-opacity duration-fast ease-enter starting:open:opacity-0 motion-reduce:transition-none supports-[position-area:bottom]:m-2 supports-[position-area:bottom]:[position-area:bottom_span-right] supports-[position-area:bottom]:[position-try-fallbacks:flip-inline,flip-block,flip-block_flip-inline,bottom,top] before:mb-1 before:block before:text-sm before:font-semibold before:text-foreground before:content-[attr(data-title)]"
       >
-        <span id={`${id}-title`} className="block text-sm font-semibold text-foreground">
-          {title}
-        </span>
-        <span id={`${id}-text`} className="mt-1 block text-sm text-muted-foreground">
+        <span id={`${id}-text`} className="block text-sm text-muted-foreground">
           {children}
         </span>
       </span>
