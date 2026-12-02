@@ -301,7 +301,7 @@ export function ChartCard(props: ChartCardProps): ReactElement {
       ? props.chart
       : (box: Box): ReactNode => <ChartPanes box={box} panes={panes} />
   const { phase } = props
-  const phased = phase !== undefined || props.empty !== undefined
+  const phased = phase !== undefined
   // A query phase measures emptiness itself: `empty` applies only when its settled `data` is empty.
   const resolved = resolveFrame({ phase, empty: props.empty })
   // A Suspense fallback has no chart to call, so it can only be loading.

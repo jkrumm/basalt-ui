@@ -343,7 +343,8 @@ export function CardPhase({
   const t = useMessages(common)
   const resolved = resolveFrame({ phase, empty })
   const box: Box = { height, phase: resolved.tag === 'stale' ? 'stale' : 'ready' }
-  const printed = phase !== undefined || empty !== undefined || resolved.tag !== 'ready'
+  // Only a frame fed a phase can take the state a shot forces; static items with an `empty` cannot.
+  const printed = phase !== undefined || resolved.tag !== 'ready'
   const fill = arms === 'stack' ? 'min-h-24 flex-1' : 'flex-1'
   return (
     <div
