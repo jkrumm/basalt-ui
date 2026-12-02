@@ -660,3 +660,32 @@ describe('detect command', () => {
     expect(() => planOut(cwd, rel)).toThrow('exists already')
   })
 })
+
+describe('the content rubric of a site round', () => {
+  const prose = anchor({
+    name: 'article-1',
+    fontSizes: [11, 14, 16, 20, 24, 30, 38],
+    figureSizes: [18, 30, 48],
+    emptyRatio: 0.6,
+  })
+  const rules = (m: ShotMetrics): string[] => detectFindings(m).map((f) => f.rule)
+
+  test('an app round caps the type sizes and the empty region', () => {
+    const found = rules(metrics({ anchors: [prose], shots: [okShot({ name: 'article-1' })] }))
+    expect(found).toContain('craft-2/font-sizes')
+    expect(found).toContain('craft-3/empty-region')
+  })
+
+  test('a content round holds neither on prose, and every other rule still runs', () => {
+    const found = rules(
+      metrics({
+        rubric: 'content',
+        anchors: [prose, anchor({ name: 'section-1', overlaps: ['p × h2'] })],
+        shots: [okShot({ name: 'article-1' })],
+      }),
+    )
+    expect(found).not.toContain('craft-2/font-sizes')
+    expect(found).not.toContain('craft-3/empty-region')
+    expect(found).toContain('craft-6/overlap')
+  })
+})

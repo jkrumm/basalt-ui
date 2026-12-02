@@ -31,6 +31,22 @@ export const ANCHOR_SLOTS = [
   ...OVERLAY_SLOTS,
 ]
 
+/**
+ * A content site's anchors, with no `data-shot` on the page: its article, each section outside an article, and the landing
+ * blocks. An entry in angle brackets is an element (`<article>`), the rest a `data-slot`. The page chrome (header, nav,
+ * footer) is no anchor.
+ */
+export const SITE_ANCHORS = [
+  '<article>',
+  '<section>',
+  'site-hero',
+  'site-bento',
+  'site-feature',
+  'site-comparison',
+  'site-question-list',
+  'site-call-to-action',
+]
+
 /** What the manifest declares nothing for: a wide desktop and a phone. */
 export const DEFAULT_VIEWPORTS = ['1800x1200', '390x844']
 
@@ -154,6 +170,8 @@ export type ShotMetrics = {
   schemes: Scheme[]
   states: ShotState[]
   scale: Scale[]
+  /** `content`: a site's round, read by the content rubric (no type-size cap, no empty-region rule). Absent: the app rubric. */
+  rubric?: 'content'
   /** Why `scale` is empty or partial; absent when it was read. */
   scaleError?: string
   anchors: AnchorMetrics[]

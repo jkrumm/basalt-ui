@@ -21,7 +21,7 @@ import { DEFAULT_VIEWPORTS, LAST_SHOT, SCHEMES, STATES, parseViewport } from './
 import type { ShotMetrics, ShotState, ViewportSpec } from './types'
 
 const USAGE_LINE =
-  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--api-allow-writes] [--wait ms] [--auto-anchors]'
+  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--api-allow-writes] [--wait <ms|networkidle>] [--auto-anchors]'
 
 export type ShotDeps = {
   resolve?: PlaywrightResolver
@@ -43,10 +43,27 @@ export type ShotArgs = {
   localStorage: Pair[]
   api: ApiRoute[]
   headers: Pair[]
-  /** Extra settle in ms after networkidle. */
+  /** Extra settle in ms after the anchors render. */
   wait: number
+  /** `--wait networkidle`: also wait, best effort, for the network to go idle. */
+  networkIdle: boolean
+  /** The manifest declares every root a `site`: the round is read by the content rubric. */
+  site: boolean
   allowWrites: boolean
   autoAnchors: boolean
+}
+
+/** Whether the manifest at or above `cwd` declares every root a `site` (a content site, not an app). */
+export function manifestIsSite(cwd: string): boolean {
+  for (let dir = resolve(cwd); ; dir = dirname(dir)) {
+    const read = readManifest(dir)
+    if (read) {
+      if (!('manifest' in read)) return false
+      const roots = Object.values(read.manifest.roots)
+      return (roots.length > 0 ? roots : [read.manifest.profile]).every((p) => p === 'site')
+    }
+    if (dirname(dir) === dir) return false
+  }
 }
 
 /** The viewports `.basalt/manifest.json` declares at or above `cwd`; the defaults when it declares none. */
@@ -126,7 +143,7 @@ export function parseShotArgs(
   if (headers > 0 && new Set(api.map((r) => r.origin)).size > 1)
     fail('--header goes to every --api origin; it is refused when --api names more than one.')
   if (headers > 0 && api.length === 0) fail('--header is sent on --api requests only; pass --api.')
-  const wait = values.wait ?? 'networkidle'
+  const wait = values.wait ?? '0'
   if (wait !== 'networkidle' && !/^\d+$/.test(wait))
     fail("--wait takes milliseconds or 'networkidle'.")
   return {
@@ -136,6 +153,8 @@ export function parseShotArgs(
     api,
     headers: parseHeaders(values.header ?? [], src),
     wait: wait === 'networkidle' ? 0 : Number(wait),
+    networkIdle: wait === 'networkidle',
+    site: manifestIsSite(src.cwd),
     allowWrites: values['api-allow-writes'] ?? false,
     autoAnchors: values['auto-anchors'] ?? false,
     ...(values.base ? { base: values.base.replace(/\/+$/, '') } : {}),
@@ -238,6 +257,8 @@ export async function shot(
           pngDir: join(outDir, 'png'),
           localStorage: args.localStorage,
           wait: args.wait,
+          networkIdle: args.networkIdle,
+          site: args.site,
           autoAnchors: args.autoAnchors,
           ...(proxy && { apiProblems: proxy.drain }),
           log,
@@ -256,6 +277,7 @@ export async function shot(
       viewports: args.viewports.map((v) => v.label),
       schemes: [...SCHEMES],
       states: args.states,
+      ...(args.site && { rubric: 'content' as const }),
       ...result,
     }
     writeFileSync(join(outDir, 'metrics.json'), JSON.stringify(metrics, null, 2) + '\n')

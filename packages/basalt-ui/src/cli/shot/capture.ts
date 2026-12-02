@@ -11,6 +11,7 @@ import { SEED_FLAG, seedScript } from './real-data'
 import type { Pair } from './real-data'
 import {
   ANCHOR_SLOTS,
+  SITE_ANCHORS,
   NO_STATES_NOTE,
   PAGE_ANCHOR,
   SCHEMES,
@@ -45,6 +46,13 @@ const PARK = { x: -1, y: -1 } as const
 const KEYS_MS = 250
 /** Chromium refuses screenshots past ~16k px. */
 const MAX_PX = 16_000
+/** A page navigates to `load`, then waits this long at most for its first anchor: data-driven anchors render after load. */
+const ANCHOR_WAIT_MS = 3000
+/** The pause between anchor reads, and the settle once the first one is there. */
+const POLL_MS = 100
+const LOAD_SETTLE_MS = 300
+/** `--wait networkidle`: the longest a page is given to go idle. */
+const IDLE_MS = 5000
 const FRAMES = 'new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))'
 
 export type CaptureInput = {
@@ -56,12 +64,20 @@ export type CaptureInput = {
   pngDir: string
   /** Seeded before any page script runs (values may be secrets: never logged or written). */
   localStorage?: readonly Pair[]
-  /** Extra settle in ms after `networkidle`. */
+  /** Extra settle in ms after the page's anchors have rendered. */
   wait?: number
+  /** Also wait for the network to go idle, up to `IDLE_MS`; a page with an open stream never does, and shoots anyway. */
+  networkIdle?: boolean
+  /** A content site: anchor the page's article, sections and blocks without `data-shot`, and fall back to `main`. */
+  site?: boolean
   /** Drains the proxied calls that failed since the last read (401/403, no answer). */
   apiProblems?: () => string[]
   /** On a page with no anchor, tag each large card and table as one. */
   autoAnchors?: boolean
+  /** The longest the first read of a page waits for an anchor to render (tests shorten it). */
+  anchorWaitMs?: number
+  /** The pause once the anchors are there, before they are read for good (default 300; tests shorten it). */
+  settleMs?: number
   /** Replaces the in-page measurer (tests). */
   measure?: (anchor: PwLocator) => Promise<Measurement>
   log: (line: string) => void
@@ -121,6 +137,15 @@ const hash = (text: string): string => createHash('sha1').update(text).digest('h
 const slug = (text: string): string => text.replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '')
 const firstLine = (error: unknown): string =>
   (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? ''
+/** An error's message and its first stack frames on one line: what threw, and where. */
+function stackLine(error: Error): string {
+  const frames = (error.stack ?? '')
+    .split('\n')
+    .filter((line) => /^\s+at /.test(line))
+    .slice(0, 3)
+    .map((line) => line.trim().replace(/^at /, ''))
+  return `${error.message.split('\n')[0]}${frames.length > 0 ? ` (${frames.join(' < ')})` : ''}`
+}
 const sel = (name: string): string => `[data-shot-anchor=${JSON.stringify(name)}]`
 const anchorOf = (c: Ctx, name: string): PwLocator => c.page.locator(sel(name)).first()
 const stem = (route: string, name: string): string =>
@@ -197,10 +222,11 @@ function record(c: Ctx, { name, state, status, file, note, ignored }: Outcome): 
     c.input.log(`[shot] ${route} ${name} ${scheme}/${c.spec.label}/${state}: ${note}`)
 }
 
-async function load(page: PwPage, url: string, settle = 0): Promise<void> {
-  await page.goto(url, { waitUntil: 'networkidle' })
+/** Navigates to `load` (never network idle: an open stream never goes idle), with the fonts ready; `idle` adds a best-effort wait for the network. */
+async function load(page: PwPage, url: string, idle = false): Promise<void> {
+  await page.goto(url, { waitUntil: 'load' })
+  if (idle) await page.waitForLoadState('networkidle', { timeout: IDLE_MS }).catch(() => undefined)
   await page.evaluate('document.fonts.ready.then(() => undefined)')
-  if (settle > 0) await sleep(settle)
 }
 
 /**
@@ -224,13 +250,16 @@ export function tagAutoAnchors(): void {
 
 /**
  * Runs in the page: names every anchor (`data-shot="<name>"`, else the outermost public slot as
- * `<slot>-<n>` in DOM order) with `data-shot-anchor`, and reads what each declares.
+ * `<slot>-<n>` in DOM order; an entry of `slots` in angle brackets is an element, named by its tag) with
+ * `data-shot-anchor`, and reads what each declares.
  */
 export function readFactsInPage(slots: string[]): PageFacts {
   const words = (el: Element | null, attr: string): string[] =>
     (el?.getAttribute(attr) ?? '').split(/\s+/).filter(Boolean)
   const overlay = (slot: string): boolean => slot === 'peek' || slot.endsWith('-content')
-  const selector = (list: string[]): string[] => list.map((s) => `[data-slot="${s}"]`)
+  const tagged = (slot: string): boolean => slot.startsWith('<')
+  const selector = (list: string[]): string[] =>
+    list.map((s) => (tagged(s) ? s.slice(1, -1) : `[data-slot="${s}"]`))
   // An overlay is outermost among overlays only: the cards inside it stay anchors of their own.
   const nest = ['[data-shot]', ...selector(slots.filter((s) => !overlay(s)))].join(', ')
   const nestOverlay = selector(slots.filter(overlay)).join(', ')
@@ -240,12 +269,14 @@ export function readFactsInPage(slots: string[]): PageFacts {
   for (const el of Array.from(document.querySelectorAll(all))) {
     let name = el.getAttribute('data-shot')
     if (!name) {
-      const slot = el.getAttribute('data-slot') ?? ''
+      const declared = el.getAttribute('data-slot') ?? ''
+      // A known slot names the anchor; else the element's tag, when `slots` lists it.
+      const slot = slots.includes(declared) ? declared : `<${el.tagName.toLowerCase()}>`
       if (!slots.includes(slot)) continue
       const outer = overlay(slot) ? nestOverlay : nest
       if (el.parentElement?.closest(outer)) continue
       // A DataTable's root is `table-root`; the anchor carries the name the help gives it.
-      const base = slot === 'table-root' ? 'data-table' : slot
+      const base = slot === 'table-root' ? 'data-table' : tagged(slot) ? slot.slice(1, -1) : slot
       counts[base] = (counts[base] ?? 0) + 1
       name = `${base}-${counts[base]}`
     }
@@ -277,11 +308,20 @@ const collect = (c: Ctx): void => c.input.apiProblems?.().forEach((p) => addProb
 /** One load of `url`: settle, auto-anchor a page that has none, read its facts, collect what is wrong with the data. */
 async function visit(c: Ctx, url: string): Promise<PageFacts> {
   const { input, page } = c
-  await load(page, url, input.wait)
+  await load(page, url, input.networkIdle)
   await page.mouse.move(PARK.x, PARK.y)
-  const read = (): Promise<PageFacts> => page.evaluate(readFactsInPage, ANCHOR_SLOTS as string[])
+  const slots = (input.site ? SITE_ANCHORS : ANCHOR_SLOTS) as string[]
+  const read = (): Promise<PageFacts> => page.evaluate(readFactsInPage, slots)
+  // Anchors of a data-driven page render after `load`: wait for the first, then let the page settle.
   let facts = await read()
-  if (input.autoAnchors && facts.anchors.length === 0) {
+  const until = Date.now() + (input.anchorWaitMs ?? ANCHOR_WAIT_MS)
+  while (facts.anchors.length === 0 && Date.now() < until) {
+    await sleep(POLL_MS)
+    facts = await read()
+  }
+  await sleep((input.settleMs ?? LOAD_SETTLE_MS) + (input.wait ?? 0))
+  facts = await read()
+  if ((input.autoAnchors || input.site) && facts.anchors.length === 0) {
     await page.evaluate(tagAutoAnchors, undefined)
     facts = await read()
   }
@@ -698,13 +738,22 @@ async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
     return
   }
   let here: PageFacts
+  // An uncaught error under the forced state is the page's own defect: it is named with the state and its stack.
+  const thrown: string[] = []
+  const onError = (error: Error): void => {
+    thrown.push(`page error under ?shot-state=${state}: ${stackLine(error)}`)
+  }
+  c.page.on('pageerror', onError)
   try {
     here = await visit(c, c.input.base + withParam(c.route, state))
   } catch (error) {
     for (const name of rest.anchors)
       record(c, { name, state, status: 'error', note: `load failed: ${firstLine(error)}` })
     return
+  } finally {
+    c.page.off('pageerror', onError)
   }
+  if (thrown[0]) c.input.log(`[shot] ${c.route} ${c.scheme}/${c.spec.label}: ${thrown[0]}`)
   c.facts = here
   for (const name of new Set([...rest.anchors, ...here.anchors])) {
     const inRest = rest.anchors.includes(name)
@@ -714,7 +763,7 @@ async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
       // The declaration lives on the element, which is gone in this state: it is read from the rest render.
       const gone = rest.absent[name]?.includes(state)
         ? { status: 'absent', note: 'declared absent in this state' }
-        : { status: 'error', note: 'anchor absent in this state' }
+        : { status: 'error', note: thrown[0] ?? 'anchor absent in this state' }
       record(c, { name, state, ...gone } as Outcome)
     } else {
       const note = inRest ? undefined : 'anchor only present in this state'
