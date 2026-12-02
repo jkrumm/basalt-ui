@@ -3,7 +3,7 @@
  */
 import { afterEach, describe, expect, test } from 'bun:test'
 
-import { shotState, SHOT_FLAG } from './shot-state'
+import { emptyShape, shotState, SHOT_FLAG } from './shot-state'
 
 const ready = { isPending: false, isError: false, error: null, data: [1, 2], refetch: () => 0 }
 const at = (search: string): void =>
@@ -42,6 +42,48 @@ describe('shotState', () => {
       rows: [],
     })
     expect(shotState({ ...ready, data: 1 }, { empty: undefined }).data).toBeUndefined()
+  })
+
+  test('empty keeps the shape of the loaded data: an object keeps its fields, emptied', () => {
+    mark(true)
+    at('?shot-state=empty')
+    type Page = {
+      rows: { id: string }[]
+      total: number
+      source: string
+      meta: { tags: string[]; n: number }
+    }
+    const loaded: Page = {
+      rows: [{ id: 'a' }],
+      total: 7,
+      source: 'cbbi',
+      meta: { tags: ['x'], n: 3 },
+    }
+    const out = shotState({ ...ready, data: loaded })
+    expect(out.data).toEqual({ rows: [], total: 0, source: 'cbbi', meta: { tags: [], n: 0 } })
+    expect(out).toMatchObject({ isPending: false, isError: false, error: null })
+  })
+
+  test('empty with no data yet stays pending, so the frame never reads a guessed shape', () => {
+    mark(true)
+    at('?shot-state=empty')
+    const waiting = { ...ready, isPending: true, data: undefined }
+    expect(shotState(waiting)).toBe(waiting)
+    // a query that failed or never ran has no shape to keep
+    const failed = { ...ready, data: undefined as unknown }
+    expect(shotState(failed).data).toEqual([])
+  })
+
+  test('emptyShape empties arrays, numbers, maps and sets, recurses plain objects and keeps the rest', () => {
+    const when = new Date(0)
+    expect(emptyShape([1, 2])).toEqual([])
+    expect(emptyShape(5)).toBe(0)
+    expect(emptyShape(new Map([[1, 2]]))).toBeInstanceOf(Map)
+    expect((emptyShape(new Set([1])) as Set<number>).size).toBe(0)
+    expect(emptyShape({ a: [1], b: { c: 4, d: 'x', e: when, f: null } })).toEqual({
+      a: [],
+      b: { c: 0, d: 'x', e: when, f: null },
+    })
   })
 
   test('without the runner flag the same URL returns the very same result', () => {
