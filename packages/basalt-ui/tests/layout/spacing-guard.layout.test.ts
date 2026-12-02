@@ -1,5 +1,5 @@
 /**
- * The spacing guard (owner review 3, Issue 3304): real geometry over every tour page of the built playground at
+ * The spacing guard (owner review 3, Issue 3304): real geometry over every page of the built playground at
  * 1800 and 390, measured with classic scrollbars (11 px, taking layout room) by `spacing-guard/geometry.ts`.
  *
  * - `inset`: a surface and a scroll region inside it leave the same distance to the edge left and right,
@@ -9,18 +9,19 @@
  * - `gap`: a declared gap is a rung of the spacing ladder, and one stack keeps one gap;
  * - `edge`: a framed child and a plain sibling in one stack start on one edge or an indent (8 px or more) apart.
  *
- * Tolerance 1 px. The tour pages are the nav's `tour` section, read from `nav-model.tsx`, so a new stop is
- * measured with no edit here. Each rule has a seeded offender below that it must fail, and a clean twin it must pass.
+ * Tolerance 1 px. The pages are every page of the playground (`playgroundPages`, read from the route folder), so a
+ * new page is measured with no edit here. Each rule has a seeded offender below that it must fail, and a clean twin it must pass.
  * `apps/playground/dist` is built by `make check` and CI before the layout suite.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { chromium } from 'playwright-core'
 import type { Browser, Page } from 'playwright-core'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 import { readTestBrowser, testBrowserOptions } from '../support/test-browser'
 import { PHONE } from './harness'
 import type { Viewport } from './harness'
+import { playgroundPages } from './playground-dist'
 import { CLASSIC_SCROLLBARS, geometryFindings, markBarless } from './spacing-guard/geometry'
 import type { GeometryFinding } from './spacing-guard/geometry'
 
@@ -30,18 +31,6 @@ const TOLERANCE = 1
 const DESKTOP: Viewport = { name: 'wide desktop', width: 1800, height: 1200 }
 const APP = resolve(import.meta.dir, '../../../../apps/playground')
 const dist = join(APP, 'dist')
-
-/** The tour's routes: each `to` of the nav model's tour section, a `$id` filled from its `params`. */
-function tourRoutes(): string[] {
-  const source = readFileSync(join(APP, 'src/demo/nav-model.tsx'), 'utf8')
-  const tour = source.slice(source.indexOf("id: 'tour'"), source.indexOf("id: 'reference'"))
-  const routes = [...tour.matchAll(/to: '([^']+)'(?:, params: \{ (\w+): '([^']+)' \})?/g)].map(
-    (m) => (m[2] === undefined ? m[1]! : m[1]!.replace(`$${m[2]}`, m[3]!)),
-  )
-  if (routes.length < 10)
-    throw new Error(`spacing-guard: read ${routes.length} tour routes from nav-model.tsx`)
-  return routes
-}
 
 let server: ReturnType<typeof Bun.serve> | null = null
 /**
@@ -143,7 +132,7 @@ async function measure(
   }
 }
 
-layout('the spacing guard over the tour pages', () => {
+layout('the spacing guard over every playground page', () => {
   // A narrow window with a mouse draws classic bars; a phone's are overlay bars, so it has no room to lose.
   const CONFIGS: readonly { viewport: Viewport; pointer: 'fine' | 'coarse' }[] = [
     { viewport: DESKTOP, pointer: 'fine' },
@@ -152,7 +141,7 @@ layout('the spacing guard over the tour pages', () => {
   ]
   for (const { viewport, pointer } of CONFIGS) {
     describe(`${viewport.name} ${viewport.width} (${pointer})`, () => {
-      for (const route of tourRoutes()) {
+      for (const route of playgroundPages()) {
         test(`${route}: no spacing finding`, async () => {
           const found = await measure(viewport, pointer, { url: new URL(route, server!.url).href })
           expect(found.length, lines(found)).toBe(0)
@@ -252,6 +241,20 @@ layout('the spacing guard fails what it must', () => {
       '<div style="display:flex;gap:11px"><div style="height:40px;width:100px;background:#ccc"></div><div style="height:40px;width:100px;background:#ccc"></div></div>',
     )
     expect(lines(found)).toMatch(/gap: .*gap 11 px is off the ladder/)
+  })
+
+  test('a stack whose item breaks the rhythm with a margin of its own', async () => {
+    const found = await offend(
+      '<div style="display:flex;gap:4px"><div style="height:40px;width:100px;background:#ccc"></div><div style="height:40px;width:100px;margin-left:8px;background:#ccc"></div><div style="height:40px;width:100px;background:#ccc"></div></div>',
+    )
+    expect(lines(found)).toMatch(/gap: .*one stack, gaps 4, 12 px|gap: .*one stack, gaps 12, 4 px/)
+  })
+
+  test('a push to the end and a divider with its own room keep one gap', async () => {
+    const found = await offend(
+      '<div style="display:flex;align-items:center;gap:4px"><div style="height:24px;width:24px;background:#ccc"></div><span style="height:20px;width:1px;margin:0 4px;background:#999"></span><div style="height:24px;width:24px;background:#ccc"></div><span style="margin-left:auto"></span><div style="height:24px;width:24px;background:#ccc"></div></div>',
+    )
+    expect(found).toEqual([])
   })
 
   test('a header 4 px off the edge of the cards under it', async () => {

@@ -2,10 +2,71 @@
  * Serves the built playground (`apps/playground/dist`) to a layout test, building it first when a
  * run has not: `make check` and CI build it before the suite.
  */
-import { existsSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
+import { existsSync, readdirSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
 
 const DIST = resolve(import.meta.dir, '../../../../apps/playground/dist')
+const ROUTES = resolve(import.meta.dir, '../../../../apps/playground/src/routes')
+
+/**
+ * The id a page sweep opens for each `$param` route of the playground. A new `$param` route throws in
+ * `playgroundPages` until it has one here, so no page is left out of the sweeps silently.
+ */
+const PARAMS: Record<string, string> = {
+  '/kit/photos/$id': '/kit/photos/1',
+  '/ref/events/$id': '/ref/events/e-903',
+  '/ref/part/$id': '/ref/part/fa-1008',
+  '/ref/suppliers/$id': '/ref/suppliers/sup-1',
+}
+
+/**
+ * Route files that are no page of their own: the layout routes that only redirect or wrap an outlet,
+ * and the test fixtures `apps/playground/src/AGENTS.md` lists (the trial builds, scenarios, peek and the
+ * print and region fixtures), which their own tests measure.
+ */
+const NOT_PAGES = new Set([
+  '/__root',
+  '/kit/account',
+  '/kit/account/index',
+  '/cards',
+  '/overview',
+  '/settings',
+  '/peek/$id',
+  '/scenarios/$name',
+])
+
+/**
+ * Every page of the playground: each route file of `src/routes` but the private `-` files, the
+ * `cycle/` trial builds and `NOT_PAGES`, a `$param` filled from `PARAMS`. Sorted, so a sweep lists
+ * pages in a stable order. Read from the folder, so a new page is swept with no edit here.
+ */
+export function playgroundPages(): string[] {
+  const files = (readdirSync(ROUTES, { recursive: true, encoding: 'utf8' }) as string[]).filter(
+    (f) =>
+      f.endsWith('.tsx') && !f.includes('.test.') && !f.split(sep).some((s) => s.startsWith('-')),
+  )
+  const pages = files
+    .map(
+      (f) =>
+        '/' +
+        relative(ROUTES, join(ROUTES, f))
+          .replace(/\.tsx$/, '')
+          .split(sep)
+          .join('/'),
+    )
+    .map((route) => route.replace(/\./g, '/'))
+    .filter((route) => !route.startsWith('/cycle/') && !NOT_PAGES.has(route))
+    .map((route) => (route === '/index' ? '/' : route.replace(/\/index$/, '')))
+    .map((route) => {
+      if (!route.includes('$')) return route
+      const filled = PARAMS[route]
+      if (filled === undefined)
+        throw new Error(`playgroundPages: ${route} has no id in PARAMS (playground-dist.ts)`)
+      return filled
+    })
+  if (pages.length < 40) throw new Error(`playgroundPages: read ${pages.length} pages`)
+  return [...new Set(pages)].sort()
+}
 
 /** An app build takes about 20 s on a runner; the hook declares its own budget. */
 export const BUILD_BUDGET_MS = 360_000
