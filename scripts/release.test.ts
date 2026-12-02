@@ -414,6 +414,28 @@ describe('notes_fresh', () => {
   })
 })
 
+/** The GitHub release name .releaserc.json's template gives these notes, rendered as @semantic-release/github does. */
+async function releaseName(notes: string): Promise<string> {
+  const config = JSON.parse(
+    readFileSync(join(import.meta.dirname, '..', '.releaserc.json'), 'utf8'),
+  ) as {
+    plugins: unknown[]
+  }
+  const github = config.plugins.find(
+    (plugin): plugin is [string, { releaseNameTemplate: string }] =>
+      Array.isArray(plugin) && plugin[0] === '@semantic-release/github',
+  )
+  if (!github) throw new Error('.releaserc.json configures no @semantic-release/github')
+  const lodash = Bun.resolveSync(
+    'lodash-es',
+    Bun.resolveSync('@semantic-release/github', import.meta.dirname),
+  )
+  const { template } = (await import(lodash)) as {
+    template: (source: string) => (data: object) => string
+  }
+  return template(github[1].releaseNameTemplate)({ nextRelease: { notes } })
+}
+
 /** The semantic-release context of `repo` since the tag `v1.0.0`, as the plugin reads it. */
 function releaseContext(repo: Repo, version = '1.1.0') {
   const git = (...args: string[]) =>
@@ -505,6 +527,28 @@ describe('release plugin — notes', () => {
     )
     repo.commit('chore: release 1.1.0 [skip ci]')
     expect(generateNotes({}, context)).toBe(before)
+  })
+
+  it('puts the title on the version heading and names the GitHub release by both', async () => {
+    const repo = released()
+    repo.commit('feat: rows', `${pkg}/b.ts`)
+    writeNotes(repo, covering(head(repo.dir), '# Rows you can pick\n\n### Table\n\n- Pick rows.'))
+    const notes = generateNotes({}, releaseContext(repo))
+    expect(notes.split('\n')[0]).toMatch(
+      /^## \[1\.1\.0\]\(\S+\) \(\d{4}-\d{2}-\d{2}\) — Rows you can pick$/,
+    )
+    expect(notes).not.toContain('\n# Rows')
+    expect(await releaseName(notes)).toBe('v1.1.0 — Rows you can pick')
+  })
+
+  it('names an untitled release by its tag', async () => {
+    expect(await releaseName(generateNotes({}, releaseContext(withNotes())))).toBe('v1.1.0')
+  })
+
+  it('refuses notes that hold only a title', () => {
+    const repo = released()
+    writeNotes(repo, covering(head(repo.dir), '# A title alone'))
+    expect(() => generateNotes({}, releaseContext(repo))).toThrow('release-notes')
   })
 
   it('refuses to publish or file empty notes', () => {

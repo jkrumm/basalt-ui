@@ -23,6 +23,8 @@ An existing next.md already covers everything up to its `covers` sha: read `<sha
 ```markdown
 <!-- covers: <the sha from git log -1> -->
 
+# Rows you can pick from the keyboard
+
 One or two sentences: what this release is.
 
 ### Table
@@ -30,6 +32,7 @@ One or two sentences: what this release is.
 - Rows can be picked with the keyboard.
 ```
 
+- The `# title` line names what the release ships, in a few words a reader would repeat. It lands after the day on the changelog heading and in the GitHub release name (`v1.4.0 — Rows you can pick from the keyboard`).
 - The reader uses the package and has never seen this repo. Write what they notice: what is new, what behaves differently and what they do about it, fixes worth knowing.
 - A release that breaks leads with `### Breaking`, before every area. It breaks when a row marked `"since": "next"` (`rg -n -A3 '"since": "next"' packages/basalt-ui/migrations/areas`) makes an app edit something or look different: a rename, a removal, a rewrite, a newly required prop, a moved value, key or attribute. One bullet per break, on one line: what changed, what to do, and its command with the last tag's version, `` `basalt-ui migrate --from <x.y.z> --profile <profile>` ``. Do not repeat a break under its area. The first 3.0.0 is the story instead.
 - Group by area, only the areas with something to say: Shell and pages, Tables, Cards and charts, Forms and controls, Tokens and styling, CLI, Agent layer, Setup and install.
@@ -37,9 +40,9 @@ One or two sentences: what this release is.
 - No commit hashes, Issue or PR numbers, internal file paths or test and tooling changes.
 - Short: one line per bullet, one idea per bullet. Merge the commits behind one change into one bullet; leave out what a user cannot notice. A minor fits a screen.
 - Headings are `###`, bullets are single lines: the changelog page reads exactly that.
-- Plain verbs and exact names. No praise, no adjectives like "powerful" or "seamless", no "we are excited". Say what it does.
+- Plain verbs and exact names. No adjectives like "powerful" or "seamless", no "we are excited". Say what it does.
 - Verify each claim in the docs or the source. Do not describe what a commit subject only suggests.
-- A major (or any release too big to digest commit by commit) is the story instead: what the package is now, what an app on the old major does, what is experimental. `docs/v3/CONTRACT.md` and the migration rows are the sources.
+- A major (or any release too big to digest commit by commit) is the story instead, and it celebrates: lead with what an app can now be built into and how it looks, not with the stack under it. Then how to start, what an app on the old major does (one short section pointing at `basalt-ui migrate`, MIGRATING.md and the `basalt-app` skill), and what may still move. Mechanics an agent reads in the docs stay out.
 
 ## Check
 

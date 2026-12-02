@@ -3,8 +3,8 @@
  * notes generator:
  *
  *   analyzeCommits  the stock analyzer over the commits that touch packages/basalt-ui only
- *   generateNotes   releases/next.md as written, then the package's commit list, collapsed (a major
- *                   links the comparison instead)
+ *   generateNotes   releases/next.md as written, its `# title` line moved onto the version heading,
+ *                   then the package's commit list, collapsed (a major links the comparison instead)
  *   prepare         releases/next.md -> releases/<version>.md, next.md left empty
  *
  * `bun scripts/release-plugin.ts notes <version> [last-tag]` prints what generateNotes would publish
@@ -59,17 +59,20 @@ function noteBody(path: string): string {
 
 /**
  * next.md, or the versioned file `prepare` moved it to: semantic-release generates the notes a second
- * time after the release commit, and that second text is the GitHub release body.
+ * time after the release commit, and that second text is the GitHub release body. A first line
+ * `# <title>` is the release's title, split off the body.
  */
-function releaseNotes(cwd: string, version: string): string {
+function releaseNotes(cwd: string, version: string): { title?: string; body: string } {
   const notes =
     noteBody(join(cwd, RELEASES, 'next.md')) || noteBody(join(cwd, RELEASES, `${version}.md`))
-  if (!notes) {
+  const titled = /^# (.+)\n?/.exec(notes)
+  const body = (titled ? notes.slice(titled[0].length) : notes).trim()
+  if (!body) {
     throw new Error(
       `${RELEASES}/next.md is missing or empty: write the release notes first (.claude/skills/release-notes/SKILL.md).`,
     )
   }
-  return notes
+  return { title: titled?.[1]?.trim(), body }
 }
 
 /** A subject as list text: no HTML and no `@name` mention outside its code spans. */
@@ -99,7 +102,11 @@ function commitList(commits: Commit[], compare: string, major: boolean): string 
   return ['<details>', `<summary>${summary}</summary>`, '', ...lines, '', '</details>'].join('\n')
 }
 
-/** The release body: a version heading, the written notes, the collapsed commit list (a major links it). */
+/**
+ * The release body: a version heading (with the notes' title after the day), the written notes, the
+ * collapsed commit list (a major links it). `releaseNameTemplate` in .releaserc.json names the GitHub
+ * release from that heading.
+ */
 export function renderNotes({
   cwd,
   version,
@@ -117,7 +124,8 @@ export function renderNotes({
   const compare = previousTag
     ? `${REPO_URL}/compare/${previousTag}...${tag}`
     : `${REPO_URL}/commits/${tag}`
-  const body = releaseNotes(cwd, version)
+  const { title, body: notes } = releaseNotes(cwd, version)
+  const body = notes
     // a relative MIGRATING.md link (bare, or `../` from releases/) resolves nowhere in a GitHub release
     .replace(
       /\]\((?:\.\.\/)?MIGRATING\.md/g,
@@ -125,7 +133,7 @@ export function renderNotes({
     )
     // oxfmt writes `-` bullets; the changelog and the site's reader of it use `*`
     .replace(/^- /gm, '* ')
-  const heading = `## [${version}](${compare}) (${date})`
+  const heading = `## [${version}](${compare}) (${date})${title ? ` — ${title}` : ''}`
   const major = /^\d+\.0\.0$/.test(version)
   return [heading, body, commitList(packageCommits(cwd, from), compare, major)]
     .filter(Boolean)

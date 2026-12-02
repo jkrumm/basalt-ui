@@ -22,6 +22,11 @@
         "message": "chore: release ${nextRelease.version} [skip ci]"
       }
     ],
-    "@semantic-release/github"
+    [
+      "@semantic-release/github",
+      {
+        "releaseNameTemplate": "<%= nextRelease.notes.split('\\n')[0].replace(/^## \\[([^\\]]+)\\]\\([^)]*\\) \\([^)]*\\)/, 'v$1') %>"
+      }
+    ]
   ]
 }
