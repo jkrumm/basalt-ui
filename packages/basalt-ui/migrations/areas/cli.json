@@ -67,7 +67,7 @@
     },
     {
       "id": "engines-are-dependencies",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "kept",
       "from": "peer:basalt-ui",
       "to": "basalt-ui and the framework you build on",

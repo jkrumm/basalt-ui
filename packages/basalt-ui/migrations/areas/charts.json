@@ -832,7 +832,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "charts-var-spark-now",
@@ -842,7 +842,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "charts-var-bc-guide-halo",
@@ -852,7 +852,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "charts-var-bc-legend-row-gap",
@@ -862,11 +862,11 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "charts-chartcard-empty-object",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#ChartCard.empty",
       "to": "empty={{ cause, when: (data) => ... }} for a query whose data is an object",
@@ -877,7 +877,7 @@
     },
     {
       "id": "charts-line-y-domain-extent",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/charts#YConfig.domain",
       "to": "y={{ domain: { floor: 0 } }} where a line or area chart should keep its zero baseline",

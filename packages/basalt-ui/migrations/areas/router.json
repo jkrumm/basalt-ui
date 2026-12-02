@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "router-devtools-peer",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "@tanstack/react-router-devtools",
       "profiles": ["app"],
@@ -123,7 +123,7 @@
     },
     {
       "id": "router-form-guard-recipe",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "useBlocker(",
       "to": "useUnsavedGuard(form) from basalt-ui/router",

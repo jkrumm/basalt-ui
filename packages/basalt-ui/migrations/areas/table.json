@@ -361,7 +361,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "table-var-table-app-ctl-h",
@@ -371,7 +371,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "table-var-table-row-h",
@@ -381,7 +381,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "table-var-table-row-inset",
@@ -391,7 +391,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "table-var-table-edge-x",
@@ -401,7 +401,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "table-var-row-tint",
@@ -411,7 +411,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "table-variant",
@@ -503,7 +503,7 @@
     },
     {
       "id": "table-detail-default-present",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/table#useDataTable.detailPresent",
       "to": "useDataTable detailDefaultPresent",

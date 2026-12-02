@@ -310,7 +310,7 @@
     },
     {
       "id": "ctl-formfield-binding",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/controls#FormField.children",
       "to": "children: (bind: ControlBinding<T>) => ReactNode, the control spread from the binding: `{(bind) => <Input {...bind} />}`",
@@ -321,7 +321,7 @@
     },
     {
       "id": "ctl-bound-formfield-props",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/form#BoundFormFieldProps",
       "to": "BoundFormFieldProps<T>, T the field's value",
@@ -332,7 +332,7 @@
     },
     {
       "id": "ctl-spec-as",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/controls#SpecOptions.as",
       "to": "as: a built-in form of the handle's value (BuiltInForm<T>) or a kind from defineControlKind",
@@ -343,7 +343,7 @@
     },
     {
       "id": "ctl-filterslot-custom-binding",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/controls#filterSlot.custom",
       "to": "filterSlot.custom(handle, label, (bind, { clear, size }) => …): the control spread from bind",
@@ -354,7 +354,7 @@
     },
     {
       "id": "controls-settings-row-destructive",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/controls#FormActionRow.tone",
       "to": "destructive",
@@ -365,7 +365,7 @@
     },
     {
       "id": "controls-confirm-row-destructive",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/controls#FormConfirmRow.tone",
       "to": "destructive",
@@ -376,7 +376,7 @@
     },
     {
       "id": "controls-settings-row-tone-type",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/controls#SettingsRowTone",
       "profiles": ["parts", "app"],
@@ -386,7 +386,7 @@
     },
     {
       "id": "controls-stepper-step",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/controls#Stepper.current",
       "to": "step",

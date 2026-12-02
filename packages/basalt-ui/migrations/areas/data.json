@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "data-windowKey",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/data#windowKey",
       "profiles": ["parts", "app"],
@@ -14,7 +14,7 @@
     },
     {
       "id": "data-freshness-standard-object",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/data#liveQuery.onFocus",
       "to": "'standard'",
@@ -25,7 +25,7 @@
     },
     {
       "id": "data-locale-context",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui#BasaltProvider",
       "to": "pass locale, timeZone and messages to BasaltProvider; every figure, parser, sort and chart label follows them",
@@ -46,7 +46,7 @@
     },
     {
       "id": "data-FormatDefaults",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#FormatDefaults",
       "to": "BasaltIntlProps, the props of IntlScope",
@@ -57,7 +57,7 @@
     },
     {
       "id": "data-setFormatDefaults-root",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui#setFormatDefaults",
       "to": "locale and timeZone on BasaltProvider; outside React, createFormat({ locale, timeZone })",

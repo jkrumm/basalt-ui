@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "page-aside-mobile",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "removed-prop",
       "from": "basalt-ui/page#PageAside.mobile",
       "profiles": ["parts", "app"],
@@ -203,7 +203,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "page-var-page-bar-h",
@@ -213,7 +213,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "page-var-page-sticky-top",
@@ -223,11 +223,11 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "page-overlay-present",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "rewrite",
       "from": "basalt-ui/page#defineOverlays",
       "to": "present: 'dialog' | 'sheet', split: true",

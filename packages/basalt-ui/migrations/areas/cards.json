@@ -15,7 +15,7 @@
     },
     {
       "id": "cards-info-glyph",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/ui/card#CardInfo",
       "to": "InfoHint from the info-hint primitive: <InfoHint label={title}>{definition}</InfoHint>, or the info prop of a card frame",
@@ -26,7 +26,7 @@
     },
     {
       "id": "cards-info-glyph-module",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/core/card-info",
       "profiles": ["parts", "app"],
@@ -36,7 +36,7 @@
     },
     {
       "id": "cards-info-glyph-props",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/ui/card#CardInfoProps",
       "profiles": ["parts", "app"],
@@ -46,7 +46,7 @@
     },
     {
       "id": "cards-info-name",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "cards.about",
       "to": "base.infoHint.label",
@@ -57,7 +57,7 @@
     },
     {
       "id": "cards-info-slot",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "card-info",
       "to": "info-hint",
@@ -532,7 +532,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "cards-var-card-gutter",
@@ -542,7 +542,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "cards-var-inset-x",
@@ -552,7 +552,7 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "cards-var-region-x",
@@ -562,11 +562,11 @@
       "profiles": ["bridge", "parts", "app"],
       "manual": true,
       "note": "a custom property of the 3.0 development line: every property the package declares or reads is now under --basalt-*, with no alias, so CSS that sets or reads the old name does nothing",
-      "since": "next"
+      "since": "3.0.0"
     },
     {
       "id": "cards-frametabs-spec",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "from": "basalt-ui/cards#frameTabs",
       "to": "frameTabs(spec(handle, label, { facets })), the counts from facetCounts over the rows the other filters keep",
@@ -577,7 +577,7 @@
     },
     {
       "id": "cards-maillist-active",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#MailList.open",
       "to": "active",
@@ -588,7 +588,7 @@
     },
     {
       "id": "cards-maillist-active-change",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#MailList.onOpen",
       "to": "onActiveChange",
@@ -599,7 +599,7 @@
     },
     {
       "id": "cards-mailthread-default-active",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "renamed-prop",
       "from": "basalt-ui/cards#MailThread.defaultOpen",
       "to": "defaultActive",
@@ -610,7 +610,7 @@
     },
     {
       "id": "cards-statcard-height-plot",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/cards#StatCard.height",
       "to": "the plot's height: with axisLabels, pass the old height less 16",
@@ -621,7 +621,7 @@
     },
     {
       "id": "cards-empty-one-rule",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/cards#DataPanel.empty",
       "to": "empty={{ cause, when: () => rows.length === 0 }} for rows the page derives or a query of object data; a filtered empty still holds as given",
@@ -632,7 +632,7 @@
     },
     {
       "id": "cards-statcell-empty-object",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "manual",
       "from": "basalt-ui/cards#StatCell.empty",
       "to": "empty={{ cause, when: (data) => ... }} for a query whose data is an object",
@@ -688,7 +688,7 @@
   "attrs": [
     {
       "from": "data-slot=\"card-info\"",
-      "since": "next",
+      "since": "3.0.0",
       "to": "data-slot=\"info-hint\""
     }
   ],

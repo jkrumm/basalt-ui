@@ -323,7 +323,7 @@
     },
     {
       "id": "state-core-could-not-load-text",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "removed",
       "from": "basalt-ui/core/could-not-load#couldNotLoad",
       "to": "the message `common.couldNotLoad(noun)`, overridden through BasaltProvider messages",
@@ -411,7 +411,7 @@
     },
     {
       "id": "st-use-read",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "profiles": ["parts", "app"],
       "manual": true,
@@ -422,7 +422,7 @@
     },
     {
       "id": "st-ControlHandle-use",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "profiles": ["parts", "app"],
       "manual": true,
@@ -433,7 +433,7 @@
     },
     {
       "id": "st-Persisted-use",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "profiles": ["parts", "app"],
       "manual": true,
@@ -444,7 +444,7 @@
     },
     {
       "id": "st-StateHandle-use",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "profiles": ["parts", "app"],
       "manual": true,
@@ -455,7 +455,7 @@
     },
     {
       "id": "st-WindowHandle-use",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "profiles": ["parts", "app"],
       "manual": true,
@@ -466,7 +466,7 @@
     },
     {
       "id": "st-BooleanHandle-use",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "profiles": ["parts", "app"],
       "manual": true,
@@ -477,7 +477,7 @@
     },
     {
       "id": "st-WidthStore-use",
-      "since": "next",
+      "since": "3.0.0",
       "kind": "replace",
       "profiles": ["parts", "app"],
       "manual": true,
