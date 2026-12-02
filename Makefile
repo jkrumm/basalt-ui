@@ -87,7 +87,7 @@ check-build:
 # The static steps after the suites: `check` and `check-fast` both run them.
 check-post:
 	@bun packages/basalt-ui/scripts/check-coverage.ts --check
-	@bun packages/basalt-ui/scripts/check-agent-doc-drift.ts
+	@bun --smol packages/basalt-ui/scripts/check-agent-doc-drift.ts
 	@bun packages/basalt-ui/scripts/check-contract-frozen.ts
 	@bun packages/basalt-ui/src/ui/guard-completeness.ts
 	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx ./packages/basalt-ui/tests/ui/contract
@@ -168,13 +168,14 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 # in front of the slot (`--pick`), on the lead's working tree, as `layout-fast` does, and the run takes the list: the step
 # may run on the step host (project.yaml `steps.unit-fast`), whose copy is a commit of that tree.
 # On the mini three processes at once, longest first (scripts/unit-parallelism.ts `longestFirst`, scripts/ci-weights.json),
-# while their estimated peaks stay under 2816 MiB: three chunks, or gen-llms.test.ts (1.75 GiB, the largest process) beside
-# one. The whole suite took 178 s there against 606 s one at a time (2026-12-01). On a step host the budget stays 1792 MiB,
+# while their estimated peaks stay under 2048 MiB, the step's peak budget: two chunks or three small ones,
+# gen-llms.test.ts (1.75 GiB, the largest process) alone. At 2816 MiB the step peaked at 2.2 to 2.6 GiB (2026-12-02: gen-llms-assert beside
+# migrating-imports held 2223 MiB, the step's p90 was 2561). The whole suite took 178 s at 2816 against 606 s one at a time (2026-12-01). On a step host the budget stays 1792 MiB,
 # under the step's 2048 MiB peak, which runs the chunks one at a time: two at once on that host, at its lowest CPU
 # priority, pushed a test past its timeout.
 UNIT_FAST_PEAK_MIB = 1792
 UNIT_FAST_WIDTH = 3
-UNIT_FAST_WIDTH_PEAK_MIB = 2816
+UNIT_FAST_WIDTH_PEAK_MIB = 2048
 test-fast: ## Run only the unit tests the branch's changes reach (BASE=<ref>, default origin/master)
 	@set -f; pick="$$(bun scripts/unit-test.ts --changed --base $(or $(BASE),origin/master) --pick)" || exit $$?; \
 	$(call slot,unit-fast) env UNIT_PEAK_MIB=$(UNIT_FAST_PEAK_MIB) UNIT_WIDTH=$(UNIT_FAST_WIDTH) UNIT_WIDTH_PEAK_MIB=$(UNIT_FAST_WIDTH_PEAK_MIB) bun scripts/unit-test.ts $$pick
