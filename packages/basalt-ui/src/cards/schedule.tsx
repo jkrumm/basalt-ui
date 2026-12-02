@@ -704,7 +704,7 @@ function TimeGrid<E extends ScheduleEvent>({
               'hidden @regular:flex',
           )}
         >
-          <div className="flex w-14 shrink-0 items-center justify-end pr-2 text-micro text-muted-foreground">
+          <div className="flex w-14 shrink-0 items-center justify-end pr-2 text-xs text-muted-foreground">
             {t('schedule.allDay')}
           </div>
           {days.map((d, i) => (
@@ -745,7 +745,7 @@ function TimeGrid<E extends ScheduleEvent>({
             {hourList.slice(1).map((h) => (
               <span
                 key={h}
-                className="absolute right-2 top-(--y) -translate-y-1/2 text-micro text-muted-foreground tabular-nums"
+                className="absolute right-2 top-(--y) -translate-y-1/2 text-xs text-muted-foreground tabular-nums"
                 style={vars({ '--y': `${(h - h0) * HOUR_PX}px` })}
               >
                 {hourText.format(Date.UTC(2026, 0, 1, h))}
@@ -1074,7 +1074,7 @@ function MonthGrid<E extends ScheduleEvent>({
                   >
                     <ToneDot tone={e.tone ?? 'neutral'} />
                     {e.allDay !== true && (
-                      <span className="shrink-0 text-micro text-muted-foreground tabular-nums">
+                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
                         {f.time(msOf(e.start))}
                       </span>
                     )}

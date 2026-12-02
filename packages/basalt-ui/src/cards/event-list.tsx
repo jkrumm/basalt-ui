@@ -282,7 +282,7 @@ export function EventList(props: EventListProps): ReactElement {
                         <h3
                           id={headerId}
                           data-slot="event-list-header"
-                          className="sticky top-0 z-sticky m-0 flex h-6 items-center gap-1 bg-inset text-micro font-medium text-muted-foreground"
+                          className="sticky top-0 z-sticky m-0 flex h-6 items-center gap-1 bg-inset text-xs font-medium text-muted-foreground"
                         >
                           {isInstant(g.day) ? heading(g.day) : ''}
                           <span className="font-normal">
