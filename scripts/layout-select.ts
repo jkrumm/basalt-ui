@@ -69,10 +69,13 @@ const PLAYGROUND = 'apps/playground/src'
  * The layout tests that sweep playground pages they read off disk or off the nav, so no name places them: a new
  * or changed page reaches them with no `src/` file named for it.
  */
+const SWEEPS = ['control-fills', 'cursor-sweep', 'spacing-guard'] as const
 const PAGE_SWEEPS: readonly { prefix: string; tests: readonly string[] }[] = [
-  { prefix: `${PLAYGROUND}/routes/kit/forms/`, tests: ['control-fills'] },
-  { prefix: `${PLAYGROUND}/routes/kit/`, tests: ['cursor-sweep'] },
-  { prefix: `${PLAYGROUND}/demo/nav-model.tsx`, tests: ['cursor-sweep', 'spacing-guard'] },
+  // The three sweeps open every playground page (`tests/layout/playground-dist.ts` `playgroundPages()`), so a
+  // route, the demo data and the auth forms each reach all three.
+  { prefix: `${PLAYGROUND}/routes/`, tests: SWEEPS },
+  { prefix: `${PLAYGROUND}/demo/`, tests: SWEEPS },
+  { prefix: `${PLAYGROUND}/auth/`, tests: SWEEPS },
 ]
 
 /**
