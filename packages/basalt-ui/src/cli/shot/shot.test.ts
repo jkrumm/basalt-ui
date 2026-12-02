@@ -2196,6 +2196,30 @@ describe('a page that never goes idle', () => {
   })
 })
 
+describe('a forced empty state waits for its frames to leave loading', () => {
+  test('polls the page until no frame is loading, only for the empty state', async () => {
+    const asked: string[] = []
+    let left = 2
+    const page = cardPage({
+      evaluate: evaluating(
+        () => facts({ anchors: ['card'], states: { card: ['empty', 'loading'] } }),
+        () => NO_SCALE,
+        (expression) => {
+          if (typeof expression === 'string' && expression.includes('data-phase')) {
+            asked.push(expression)
+            return --left < 0
+          }
+          return undefined
+        },
+      ),
+    })
+    await capture(input(scriptedBrowser(page), { states: ['loading'], anchorWaitMs: 2000 }))
+    expect(asked).toHaveLength(0)
+    await capture(input(scriptedBrowser(page), { states: ['empty'], anchorWaitMs: 2000 }))
+    expect(asked.length).toBeGreaterThanOrEqual(3)
+  })
+})
+
 describe('a page error under a forced state', () => {
   test('names the state and the stack on the anchor that is gone', async () => {
     let url = ''

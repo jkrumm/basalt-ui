@@ -53,6 +53,8 @@ const POLL_MS = 100
 const LOAD_SETTLE_MS = 300
 /** `--wait networkidle`: the longest a page is given to go idle. */
 const IDLE_MS = 5000
+/** In the page: no frame is still in its loading phase. */
+const NOT_LOADING = '!document.querySelector(\'[data-phase="loading"]\')'
 const FRAMES = 'new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))'
 
 export type CaptureInput = {
@@ -308,7 +310,7 @@ const addProblem = (c: Ctx, problem: string): void => {
 const collect = (c: Ctx): void => c.input.apiProblems?.().forEach((p) => addProblem(c, p))
 
 /** One load of `url`: settle, auto-anchor a page that has none, read its facts, collect what is wrong with the data. */
-async function visit(c: Ctx, url: string): Promise<PageFacts> {
+async function visit(c: Ctx, url: string, ready?: string): Promise<PageFacts> {
   const { input, page } = c
   await load(page, url, input.networkIdle)
   await page.mouse.move(PARK.x, PARK.y)
@@ -321,6 +323,10 @@ async function visit(c: Ctx, url: string): Promise<PageFacts> {
     await sleep(POLL_MS)
     facts = await read()
   }
+  // A forced empty waits on its query: the frame leaves `loading` once the data is there, so poll for that, bounded like the anchors.
+  const readyBy = Date.now() + (input.anchorWaitMs ?? ANCHOR_WAIT_MS)
+  while (ready && Date.now() < readyBy && (await page.evaluate<boolean>(ready)) === false)
+    await sleep(POLL_MS)
   await sleep((input.settleMs ?? LOAD_SETTLE_MS) + (input.wait ?? 0))
   facts = await read()
   if ((input.autoAnchors || input.site) && facts.anchors.length === 0) {
@@ -747,7 +753,11 @@ async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
   }
   c.page.on('pageerror', onError)
   try {
-    here = await visit(c, c.input.base + withParam(c.route, state))
+    here = await visit(
+      c,
+      c.input.base + withParam(c.route, state),
+      state === 'empty' ? NOT_LOADING : undefined,
+    )
   } catch (error) {
     for (const name of rest.anchors)
       record(c, { name, state, status: 'error', note: `load failed: ${firstLine(error)}` })
