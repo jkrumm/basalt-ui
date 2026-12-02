@@ -95,8 +95,8 @@ export const rows: readonly RowDef[] = [
     // 16741 -> 17057 (Issue 4306, rc-t3-locale-setup): `init --locales` wires the catalogue (cli/init/locales.ts, the step in router-seeds.ts, the peers, ignores, Vite plugin and gate in steps.ts), doctor check 14 reads the extract before the strict compile, and a compiled catalogue counts as generated (lint/weakened.ts is outside cli). Consumer: every bilingual app from trial 3.
     // 17057 -> 17325 (rc-t3-init-app, Issue 4309): init leaves a clean create-vite app: its demo assets and favicon removed by byte hash (cli/init/stock.ts), the pages lane seeded and what init wrote formatted (cli/init/app-files.ts), the formatter configured, one lint pass, and the route tree generator loaded as ESM. Consumer: every new app from trial 3.
     // 17325 -> 17483 (rc-t3-shot, Issue 4316): shot navigates to load, waits for its anchors and, for the empty state, for its frames to leave loading, names a page error under a forced state, anchors a site's article, sections and blocks and writes the content rubric (cli/shot/), places the site reviewer and names it in doctor (cli/sync/render.ts, board-freshness.ts, doctor/index.ts, manifest.ts isSiteManifest). Consumer: trial 3's /live and the site trial's pages.
-    // 17483 -> 17612 (Issue 4310): init sets a site up as a site (the stock index page onto the layout, a type-checking gate, astro check, MDX and typescript 6 installed, the `site` to do), doctor names a missing `site`, the session note and the next line name no reviewer or app skill on a site, and `parts` lists a re-exported part under the subpath a site imports. Consumer: every new site.
-    ceiling: 17612,
+    // 17483 -> 17613 (Issue 4310): init sets a site up as a site (the stock index page onto the layout, a type-checking gate, astro check, MDX and typescript 6 installed, the `site` to do), doctor names a missing `site`, the session note and the next line name no reviewer or app skill on a site, and `parts` lists a re-exported part under the subpath a site imports. Consumer: every new site.
+    ceiling: 17613,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -108,7 +108,7 @@ export const raises: Raises = {
   'cli-lines': [
     {
       from: 17483,
-      to: 17612,
+      to: 17613,
       consumer:
         'the site trial: a site is set up as a site, with its own page, gate, installs and closing lines (Issue 4310)',
       repo: 'basalt-trial-site-1',
