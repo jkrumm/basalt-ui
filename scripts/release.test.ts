@@ -4,7 +4,16 @@
  * release-notes check; and the semantic-release plugin, `release-plugin.ts`.
  */
 import { describe, expect, it } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { analyzeCommits, generateNotes, prepare } from './release-plugin.ts'
@@ -335,83 +344,31 @@ describe('ci_green', () => {
 })
 
 const pkg = 'packages/basalt-ui'
-const nextNotes = `${pkg}/releases/next.md`
+const unreleased = `${pkg}/.changes/unreleased`
 
-/** Writes next.md as the notes skill does and commits it. */
-function writeNotes(repo: Repo, text: string): void {
-  mkdirSync(dirname(join(repo.dir, nextNotes)), { recursive: true })
-  writeFileSync(join(repo.dir, nextNotes), text)
-  repo.commit('docs: release notes')
-}
+describe('notes_ready', () => {
+  const ready = (dir: string): Run => run('cd "$1"; shift; notes_ready "$@"', dir, 'master', pkg)
 
-const head = (dir: string): string =>
-  Bun.spawnSync(['git', 'rev-parse', 'HEAD'], { cwd: dir }).stdout.toString().trim()
-
-const covering = (sha: string, body = '### Table\n\n- Rows can be picked.') =>
-  `<!-- covers: ${sha} -->\n\n${body}\n`
-
-describe('notes_fresh', () => {
-  const fresh = (dir: string): Run => run('cd "$1"; shift; notes_fresh "$@"', dir, 'master', pkg)
-
-  /** A package repo whose notes cover its newest commit. */
-  function noted(): Repo {
-    const repo = repoWith([['feat: first', `${pkg}/a.ts`]])
-    writeNotes(repo, covering(head(repo.dir)))
-    return repo
-  }
-
-  it('passes on notes that cover every bumping package commit', () => {
-    const repo = noted()
-    repo.commit('docs: package words', `${pkg}/b.md`)
-    repo.commit('feat: outside the package', 'apps/site.ts')
-    expect(fresh(repo.dir).exitCode).toBe(0)
-  })
-
-  it('refuses a missing file, naming the skill', () => {
-    const result = fresh(repoWith([['feat: first', `${pkg}/a.ts`]]).dir)
-    expect(result.exitCode).toBe(1)
-    expect(result.stderr).toContain('is missing')
-    expect(result.stderr).toContain('.claude/skills/release-notes/SKILL.md')
-  })
-
-  it.each(['', '<!-- covers: 1234567 -->\n', '<!-- covers: 1234567 -->\n\n### Table\n\n'])(
-    'refuses a file with no text: %p',
-    (text) => {
-      const repo = noted()
-      writeNotes(repo, text)
-      const result = fresh(repo.dir)
-      expect(result.exitCode).toBe(1)
-      expect(result.stderr).toContain('is empty')
+  it.each([`${unreleased}/Fixed-1.yaml`, `${unreleased}/lead.md`])(
+    'passes with %s on master',
+    (path) => {
+      const repo = repoWith([['feat: first', `${pkg}/a.ts`]])
+      repo.commit('docs: notes', path)
+      expect(ready(repo.dir).exitCode).toBe(0)
     },
   )
 
-  it.each(['### Table\n\n- Rows can be picked.\n', covering('0000000')])(
-    'refuses notes that name no commit of the branch: %p',
-    (text) => {
-      const repo = noted()
-      writeNotes(repo, text)
-      const result = fresh(repo.dir)
+  it.each([[[]], [[`${unreleased}/.gitkeep`]]])(
+    'refuses a master with no fragment: %p',
+    (files) => {
+      const repo = repoWith([['feat: first', `${pkg}/a.ts`]])
+      if (files.length > 0) repo.commit('chore: keep', ...files)
+      const result = ready(repo.dir)
       expect(result.exitCode).toBe(1)
-      expect(result.stderr).toContain('covers')
+      expect(result.stderr).toContain('no fragment')
+      expect(result.stderr).toContain('changie new')
     },
   )
-
-  it('refuses stale notes and names exactly the uncovered commits', () => {
-    const repo = noted()
-    repo.commit('feat: a late feature', `${pkg}/b.ts`)
-    repo.commit('fix: a late fix', `${pkg}/c.ts`)
-    repo.commit('Revert "feat: first"', `${pkg}/d.ts`)
-    repo.commit('test: a late test', `${pkg}/e.ts`)
-    repo.commit('fix: outside the package', 'apps/site.ts')
-    const result = fresh(repo.dir)
-    expect(result.exitCode).toBe(1)
-    expect(result.stderr).toContain('feat: a late feature')
-    expect(result.stderr).toContain('fix: a late fix')
-    expect(result.stderr).toContain('Revert "feat: first"')
-    expect(result.stderr).not.toContain('a late test')
-    expect(result.stderr).not.toContain('outside the package')
-    expect(result.stderr).toContain('release-notes')
-  })
 })
 
 /** The GitHub release name .releaserc.json's template gives these notes, rendered as @semantic-release/github does. */
@@ -480,90 +437,148 @@ describe('release plugin — analyzeCommits', () => {
   })
 })
 
+const root = join(import.meta.dirname, '..')
+
+/** A released repo (tag v1.0.0, entry 1.0.0) wired to the real changie and .changie.yaml, with no fragment yet. */
+function withChanges(): Repo {
+  const repo = released()
+  const changes = join(repo.dir, pkg, '.changes')
+  mkdirSync(join(changes, 'unreleased'), { recursive: true })
+  writeFileSync(join(repo.dir, '.gitignore'), 'node_modules\n')
+  writeFileSync(join(repo.dir, '.changie.yaml'), readFileSync(join(root, '.changie.yaml'), 'utf8'))
+  writeFileSync(join(changes, 'header.tpl.md'), '# Changelog\n')
+  writeFileSync(
+    join(changes, '1.0.0.md'),
+    '## [1.0.0](https://github.com/jkrumm/basalt-ui/compare/v0.9.0...v1.0.0) (2026-01-01)\n\n### Added\n\n* The first release.\n',
+  )
+  mkdirSync(join(repo.dir, 'node_modules/.bin'), { recursive: true })
+  symlinkSync(
+    realpathSync(join(root, 'node_modules/.bin/changie')),
+    join(repo.dir, 'node_modules/.bin/changie'),
+  )
+  repo.commit('chore: changie')
+  return repo
+}
+
+/** A fragment as `changie new` writes it. */
+function fragment(repo: Repo, name: string, kind: string, body: string): void {
+  writeFileSync(
+    join(repo.dir, unreleased, `${name}.yaml`),
+    `kind: ${kind}\nbody: '${body}'\ntime: 2026-12-03T00:00:00.000000+01:00\n`,
+  )
+}
+
+const lead = (repo: Repo, text: string): void =>
+  writeFileSync(join(repo.dir, unreleased, 'lead.md'), text)
+
+const fragments = (repo: Repo): string[] =>
+  readdirSync(join(repo.dir, unreleased)).filter((name) => name.endsWith('.yaml'))
+
 describe('release plugin — notes', () => {
-  function withNotes(): Repo {
-    const repo = released()
-    repo.commit('fix: keep `<Table>` and <b> from @types/node apart', `${pkg}/b.ts`)
-    repo.commit('feat: a root feature', 'root.txt')
-    writeNotes(
-      repo,
-      covering(head(repo.dir), '### Table\n\n- Pick rows, see [the rows](../MIGRATING.md#rows).'),
-    )
+  function withFragments(): Repo {
+    const repo = withChanges()
+    fragment(repo, 'Fixed-1', 'Fixed', 'Rows keep their selection after a sort.')
+    fragment(repo, 'Added-1', 'Added', 'Pick rows, see [the rows](../MIGRATING.md#rows).')
     return repo
   }
 
-  it('publishes next.md, then the collapsed list of package commits only', () => {
-    const notes = generateNotes({}, releaseContext(withNotes()))
-    expect(notes).toStartWith(
-      '## [1.1.0](https://github.com/jkrumm/basalt-ui/compare/v1.0.0...v1.1.0) (',
+  it('builds the entry from the fragments, under the heading of the previous tag', () => {
+    const notes = generateNotes({}, releaseContext(withFragments()))
+    expect(notes).toMatch(
+      /^## \[1\.1\.0\]\(https:\/\/github\.com\/jkrumm\/basalt-ui\/compare\/v1\.0\.0\.\.\.v1\.1\.0\) \(\d{4}-\d{2}-\d{2}\)\n/,
     )
+    expect(notes).toContain('### Added\n\n* Pick rows, see')
+    expect(notes).toContain('### Fixed\n\n* Rows keep their selection after a sort.')
+    expect(notes.indexOf('### Added')).toBeLessThan(notes.indexOf('### Fixed'))
     expect(notes).toContain(
-      '* Pick rows, see [the rows](https://github.com/jkrumm/basalt-ui/blob/v1.1.0/packages/basalt-ui/MIGRATING.md#rows).',
+      '[the rows](https://github.com/jkrumm/basalt-ui/blob/v1.1.0/packages/basalt-ui/MIGRATING.md#rows)',
     )
-    expect(notes).not.toContain('<!--')
-    expect(notes).toContain('<summary>2 commits to packages/basalt-ui</summary>')
-    expect(notes).toContain('* fix: keep `<Table>` and &lt;b> from `@types/node` apart ([')
-    expect(notes).not.toContain('a root feature')
-    expect(notes.indexOf('<details>')).toBeGreaterThan(notes.indexOf('Pick rows'))
   })
 
-  it('links the comparison instead of the commit list on a major', () => {
-    const notes = generateNotes({}, releaseContext(withNotes(), '2.0.0'))
+  it('lists no commit subjects', () => {
+    const repo = withFragments()
+    repo.commit('fix: an internal subject nobody should read', `${pkg}/b.ts`)
+    const notes = generateNotes({}, releaseContext(repo))
+    expect(notes).not.toContain('internal subject')
     expect(notes).not.toContain('<details>')
-    expect(notes).not.toContain('keep `<Table>`')
-    expect(notes).toEndWith(
-      '2 commits to packages/basalt-ui: [full comparison](https://github.com/jkrumm/basalt-ui/compare/v1.0.0...v2.0.0)',
-    )
   })
 
-  it('moves next.md to the version and generates the same text after the release commit', () => {
-    const repo = withNotes()
+  it('leaves the fragments in place on a dry run', () => {
+    const repo = withFragments()
+    const context = { ...releaseContext(repo), options: { dryRun: true } }
+    const first = generateNotes({}, context)
+    expect(fragments(repo)).toHaveLength(2)
+    expect(existsSync(join(repo.dir, `${pkg}/.changes/1.1.0.md`))).toBe(false)
+    expect(generateNotes({}, context)).toBe(first)
+  })
+
+  it('consumes the fragments, rebuilds CHANGELOG.md and generates the same text after the release commit', () => {
+    const repo = withFragments()
     const context = releaseContext(repo)
     const before = generateNotes({}, context)
     prepare({}, context)
-    expect(readFileSync(join(repo.dir, nextNotes), 'utf8')).toBe('')
-    expect(readFileSync(join(repo.dir, `${pkg}/releases/1.1.0.md`), 'utf8')).toStartWith(
-      '### Table',
-    )
+    expect(fragments(repo)).toHaveLength(0)
+    const entry = readFileSync(join(repo.dir, `${pkg}/.changes/1.1.0.md`), 'utf8')
+    expect(entry).toContain('* Rows keep their selection after a sort.')
+    const changelog = readFileSync(join(repo.dir, `${pkg}/CHANGELOG.md`), 'utf8')
+    expect(changelog.indexOf('## [1.1.0]')).toBeLessThan(changelog.indexOf('## [1.0.0]'))
+    expect(changelog).toContain('../MIGRATING.md#rows') // the changelog sits beside MIGRATING.md; only the release body is absolute
     repo.commit('chore: release 1.1.0 [skip ci]')
     expect(generateNotes({}, context)).toBe(before)
   })
 
-  it('puts the title on the version heading and names the GitHub release by both', async () => {
-    const repo = released()
-    repo.commit('feat: rows', `${pkg}/b.ts`)
-    writeNotes(repo, covering(head(repo.dir), '# Rows you can pick\n\n### Table\n\n- Pick rows.'))
-    const notes = generateNotes({}, releaseContext(repo))
+  it('puts a lead title on the version heading, its text first, and names the GitHub release by both', async () => {
+    const repo = withFragments()
+    lead(repo, '# Rows you can pick\n\nRows are now pickable from the keyboard.\n')
+    const context = releaseContext(repo)
+    const notes = generateNotes({}, context)
     expect(notes.split('\n')[0]).toMatch(
       /^## \[1\.1\.0\]\(\S+\) \(\d{4}-\d{2}-\d{2}\) — Rows you can pick$/,
     )
+    expect(notes.split('\n').slice(1).join('\n')).toStartWith(
+      'Rows are now pickable from the keyboard.',
+    )
     expect(notes).not.toContain('\n# Rows')
     expect(await releaseName(notes)).toBe('v1.1.0 — Rows you can pick')
+    prepare({}, context)
+    expect(existsSync(join(repo.dir, unreleased, 'lead.md'))).toBe(false)
   })
 
   it('names an untitled release by its tag', async () => {
-    expect(await releaseName(generateNotes({}, releaseContext(withNotes())))).toBe('v1.1.0')
+    expect(await releaseName(generateNotes({}, releaseContext(withFragments())))).toBe('v1.1.0')
   })
 
-  it('refuses notes that hold only a title', () => {
-    const repo = released()
-    writeNotes(repo, covering(head(repo.dir), '# A title alone'))
-    expect(() => generateNotes({}, releaseContext(repo))).toThrow('release-notes')
+  it('lets a major stand on its lead alone', () => {
+    const repo = withChanges()
+    lead(repo, '# A new line\n\nWhat 2.0.0 is.\n')
+    const notes = generateNotes({}, releaseContext(repo, '2.0.0'))
+    expect(notes).toContain('— A new line')
+    expect(notes).toContain('What 2.0.0 is.')
   })
 
-  it('refuses to publish or file empty notes', () => {
-    const context = releaseContext(released())
-    expect(() => generateNotes({}, context)).toThrow('release-notes')
-    expect(() => prepare({}, context)).toThrow('empty')
+  it('refuses a real release with no fragment, and only warns on a dry run', () => {
+    const repo = withChanges()
+    expect(() => generateNotes({}, releaseContext(repo))).toThrow('no fragment')
+    expect(() => prepare({}, releaseContext(repo))).toThrow('no fragment')
+    const warnings: unknown[] = []
+    const context = {
+      ...releaseContext(repo),
+      options: { dryRun: true },
+      logger: { log: () => {}, warn: (message: unknown) => warnings.push(message) },
+    }
+    expect(generateNotes({}, context)).toContain('no fragment')
+    expect(warnings).toHaveLength(1)
   })
 
-  it('cuts a list too long for a GitHub release body', () => {
-    const repo = released()
-    for (let i = 0; i < 12; i++) repo.commit(`fix: ${'x'.repeat(6000)} ${i}`, `${pkg}/${i}.ts`)
-    writeNotes(repo, covering(head(repo.dir)))
-    const notes = generateNotes({}, releaseContext(repo))
-    expect(notes.length).toBeLessThan(65_000)
-    expect(notes).toMatch(/\* and \d+ older commits: \[full comparison\]/)
+  it('refuses a patch while a lead is pending, even on a dry run, and keeps the lead', () => {
+    const repo = withFragments()
+    lead(repo, '# Not for a patch\n\nText.\n')
+    const context = releaseContext(repo, '1.0.1')
+    expect(() => generateNotes({}, context)).toThrow('patch')
+    expect(() => generateNotes({}, { ...context, options: { dryRun: true } })).toThrow('patch')
+    expect(() => prepare({}, context)).toThrow('patch')
+    expect(existsSync(join(repo.dir, unreleased, 'lead.md'))).toBe(true)
+    expect(fragments(repo)).toHaveLength(2)
   })
 })
 

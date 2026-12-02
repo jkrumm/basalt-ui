@@ -10,24 +10,40 @@ release config.
 
 ## Release notes
 
-The notes are written before the release, committed and reviewed like code. No model runs in CI: a
-free endpoint is rate limited, a key in a public repo's workflow is one more secret, and text
-published to npm and GitHub should have been read first.
+Written with each change, by the lead who knows its effect on an app. No release text is derived from commit
+subjects, and no model runs in CI: text published to npm and GitHub has been read first.
 
-1. Run the `release-notes` skill (`.claude/skills/release-notes/SKILL.md`): it writes
-   `packages/basalt-ui/releases/next.md` in plain language, grouped by area, with a
-   `<!-- covers: <sha> -->` line naming the newest package commit it read, and a `# title` line
-   that the heading carries after the day and the GitHub release takes as its name
-   (`releaseNameTemplate` in `.releaserc.json`). Ship it through a PR.
-2. `make release` and `make release-dry` refuse a missing or empty next.md, and one that a later
-   `feat`, `fix`, `perf` or `revert` commit on the package has outdated; they list those commits.
-3. semantic-release publishes next.md as the CHANGELOG.md entry and the GitHub release body, followed
-   by the package's commit list in a collapsed block (cut at 60,000 characters). A major (`x.0.0`)
-   links the full comparison in one line instead: its list runs to thousands of commits.
-4. Its release commit moves the text to `releases/<version>.md` and leaves next.md empty.
+1. **A fragment per change.** A change under `packages/basalt-ui` that an app or its agent can notice (a
+   component, a prop, a token, a lint rule, the CLI, a shipped rule or skill) adds one fragment in the same commit:
+   `bunx changie new --kind <Breaking|Added|Changed|Fixed|Removed|Security> --body "<sentence>" --interactive=false`.
+   It writes `packages/basalt-ui/.changes/unreleased/<Kind>-<time>.yaml`: one file per change, so parallel leads
+   never conflict. The sentence is for an app's developer, in the present tense, with exact names and no file
+   paths, Issue numbers or internal words ("Rows keep their selection after a sort."). A rename or removal names its
+   `MIGRATING.md` row as `[MIGRATING.md](MIGRATING.md#<anchor>)`; the link is made absolute in the GitHub release.
+   No fragment for a refactor, a test, CI, internal docs or the fix of a bug that never shipped.
+2. **The gate.** `make check-fast` runs `scripts/check-fragment.sh`: a `feat` or `fix` commit that changes the
+   shipped package (`src`, `configs`, `blocks`, `agent`, `bin`, `docs`, `migrations`, `package.json`; not tests,
+   `scripts` or `MAINTAINING.md`) and a branch with no added fragment fails, and the message names the command above.
+   The trailer `Changelog: none` in the commit message waives it. CI has no base branch to compare, so the check is
+   local; `make release` is the backstop. The same target parses every pending fragment, so a bad one fails on its branch.
+3. **A break** is a `Breaking` fragment: its sentence says what changed and what to do, with its
+   `basalt-ui migrate --from <previous version> --profile <profile>` line. `### Breaking` heads the entry.
+4. **A release.** Run the `release-notes` skill: it reads the fragments back, fixes wording, merges duplicates,
+   checks each Breaking line against the last tag and, for a major only, writes `.changes/unreleased/lead.md`
+   (a `# title` line, then one to three sentences). A minor or a patch has no lead and no title; a patch is refused
+   while a lead is pending. Commit it through a PR. `make release` and `make release-dry` refuse a master with
+   no fragment (a major may stand on its lead); `make release-dry` prints the notes `changie batch --dry-run`
+   builds and leaves every fragment in place.
+5. **One text per release: `packages/basalt-ui/.changes/<version>.md`**, changie's own file, not `releases/next.md`
+   (removed: it was written at release time from the commit list, and cannot be written with the change).
+   `scripts/release-plugin.ts` runs semantic-release's `generateNotes` on it for the GitHub Release body (a major's title
+   sits on the heading and names the release: `v4.0.0 — <title>`) and `prepare` runs `changie batch <version>`, which consumes the fragments, and
+   `changie merge`, which rebuilds `packages/basalt-ui/CHANGELOG.md` (shipped in the tarball, never edited by hand) from every
+   `.changes/<version>.md`. The release commit holds both, with the consumed fragments as deletions. The commit list
+   is no longer part of the notes; the heading links the comparison.
 
-`scripts/release-plugin.ts` does 3 and 4. It also path-filters the version: only commits touching
-`packages/basalt-ui` bump it or appear in the list.
+The version stays with semantic-release: it computes it from the commits that touch `packages/basalt-ui`; changie is
+always given it, never `auto`. `changie` is an exact dev dependency; use `bunx changie`, never a brew install.
 
 ## Breaking changes after 3.0.0
 
@@ -51,8 +67,8 @@ Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat
   `replace` row, unless its module is gone. `release-migrating.ts --check` refuses a removing row on an
   exported name and any row of another kind on a basalt-ui module the exports map does not list;
   `migrating-imports.test.ts` adds what the export surface does not hold (`./core/*` and types).
-- A release that breaks leads its notes with a `### Breaking` group. Each bullet says what changed and
-  carries its `basalt-ui migrate --from <previous version> --profile <profile>` line.
+- A release that breaks leads its notes with a `### Breaking` group: one `Breaking` fragment per break, each with its
+  `basalt-ui migrate --from <previous version> --profile <profile>` line.
 
 ## The wrapper
 

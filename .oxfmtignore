@@ -3,6 +3,9 @@
 # means the formatter and the generator fight, and the gate goes red on every
 # release commit (which carries [skip ci], so it surfaces on the next PR instead).
 **/CHANGELOG.md
+# changie writes the fragments and renders each .changes/<version>.md (it is also what CHANGELOG.md is merged from);
+# a formatter pass would make the merged file differ from the entries it is built of.
+packages/basalt-ui/.changes/**
 
 # The golden palette fixture is a byte-for-byte snapshot of `buildPaletteCss()`
 # output (tests/palette-css.test.ts). Formatting it rewrites the very bytes it

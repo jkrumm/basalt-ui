@@ -3,24 +3,32 @@
  * notes generator:
  *
  *   analyzeCommits  the stock analyzer over the commits that touch packages/basalt-ui only
- *   generateNotes   releases/next.md as written, its `# title` line moved onto the version heading,
- *                   then the package's commit list, collapsed (a major links the comparison instead)
- *   prepare         releases/next.md -> releases/<version>.md, next.md left empty
+ *   generateNotes   the release's notes: `changie batch <version> --dry-run` over the fragments in
+ *                   packages/basalt-ui/.changes/unreleased, or .changes/<version>.md once `prepare` wrote it
+ *                   (semantic-release asks a second time after the release commit)
+ *   prepare         `changie batch <version>` consumes the fragments into .changes/<version>.md,
+ *                   `changie merge` rebuilds packages/basalt-ui/CHANGELOG.md; @semantic-release/git commits both
  *
- * `bun scripts/release-plugin.ts notes <version> [last-tag]` prints what generateNotes would publish
- * for the checked-out commit (scripts/release.sh). The notes are written before the release by
- * .claude/skills/release-notes.
+ * semantic-release alone computes the version. A major's lead is .changes/unreleased/lead.md: its first
+ * line `# <title>` moves onto the version heading, the rest opens the entry. A real release with no
+ * fragment is refused, and so is a patch while a lead is pending (the batch would spend it).
+ *
+ * `bun scripts/release-plugin.ts notes <version>` prints what generateNotes would publish for the
+ * checked-out commit and changes nothing (scripts/release.sh). Fragments are written with each change
+ * (docs/release.md); the `release-notes` skill reads them back and writes the lead.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { analyzeCommits as analyzeConventionalCommits } from '@semantic-release/commit-analyzer'
 
 export const PACKAGE_PATH = 'packages/basalt-ui'
-const RELEASES = `${PACKAGE_PATH}/releases`
 const REPO_URL = 'https://github.com/jkrumm/basalt-ui'
-/** GitHub refuses a release body over 125,000 characters; the list stops well before it. */
-const LIST_LIMIT = 60_000
+const CHANGES = `${PACKAGE_PATH}/.changes`
+const UNRELEASED = `${CHANGES}/unreleased`
+const LEAD = 'lead.md'
+/** The lead without its title line; changie resolves --header-path inside the unreleased directory and consumes the file. */
+const LEAD_TEXT = '.lead-text.md'
 
 export type Commit = { hash: string; subject: string }
 
@@ -29,7 +37,8 @@ type Context = {
   commits: { hash: string }[]
   lastRelease?: { gitHead?: string; gitTag?: string }
   nextRelease: { version: string }
-  logger: { log: (...args: unknown[]) => void }
+  options?: { dryRun?: boolean }
+  logger: { log: (...args: unknown[]) => void; warn?: (...args: unknown[]) => void }
 }
 
 /** The commits after `from` that touch the package, newest first; release commits left out. */
@@ -49,95 +58,122 @@ export function packageCommits(cwd: string, from?: string): Commit[] {
     .filter(({ subject }) => !/^chore: release \d/.test(subject))
 }
 
-/** The text a reader sees: the notes file without its comments. */
-function noteBody(path: string): string {
-  if (!existsSync(path)) return ''
-  return readFileSync(path, 'utf8')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .trim()
+/** The changie that bun installed at the version package.json pins; run from the repo root, where .changie.yaml is. */
+function changie(cwd: string, args: string[]): string {
+  return execFileSync(join(cwd, 'node_modules', '.bin', 'changie'), args, {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
+  })
 }
 
+function fragmentCount(cwd: string): number {
+  const dir = join(cwd, UNRELEASED)
+  return existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith('.yaml')).length : 0
+}
+
+/** The lead's `# <title>` line and the text under it; either may be missing, and so may the lead. */
+function readLead(cwd: string): { exists: boolean; title?: string; text: string } {
+  const path = join(cwd, UNRELEASED, LEAD)
+  if (!existsSync(path)) return { exists: false, text: '' }
+  const lead = readFileSync(path, 'utf8').trim()
+  const titled = /^# (.+)\n?/.exec(lead)
+  return {
+    exists: true,
+    title: titled?.[1]?.trim() || undefined,
+    text: (titled ? lead.slice(titled[0].length) : lead).trim(),
+  }
+}
+
+const isMajor = (version: string): boolean => /^\d+\.0\.0$/.test(version)
+const isPatch = (version: string): boolean => !/^\d+\.\d+\.0$/.test(version)
+
 /**
- * next.md, or the versioned file `prepare` moved it to: semantic-release generates the notes a second
- * time after the release commit, and that second text is the GitHub release body. A first line
- * `# <title>` is the release's title, split off the body.
+ * What would stop this version's notes from being built, or undefined when nothing does. A dry run
+ * only warns of `empty`; a pending lead on a patch always stops the release.
  */
-function releaseNotes(cwd: string, version: string): { title?: string; body: string } {
-  const notes =
-    noteBody(join(cwd, RELEASES, 'next.md')) || noteBody(join(cwd, RELEASES, `${version}.md`))
-  const titled = /^# (.+)\n?/.exec(notes)
-  const body = (titled ? notes.slice(titled[0].length) : notes).trim()
-  if (!body) {
-    throw new Error(
-      `${RELEASES}/next.md is missing or empty: write the release notes first (.claude/skills/release-notes/SKILL.md).`,
-    )
+function refusal(
+  cwd: string,
+  version: string,
+): { kind: 'lead' | 'empty'; message: string } | undefined {
+  const lead = readLead(cwd)
+  if (lead.exists && isPatch(version)) {
+    return {
+      kind: 'lead',
+      message: `${UNRELEASED}/${LEAD} is pending and ${version} is a patch: the batch would spend the lead on it. Move the lead to the release that needs it.`,
+    }
   }
-  return { title: titled?.[1]?.trim(), body }
+  if (fragmentCount(cwd) === 0 && !(isMajor(version) && lead.text)) {
+    return {
+      kind: 'empty',
+      message: `no fragment in ${UNRELEASED}: a release needs one (bunx changie new, docs/release.md).`,
+    }
+  }
+  return undefined
 }
 
-/** A subject as list text: no HTML and no `@name` mention outside its code spans. */
-const escapeSubject = (subject: string): string =>
-  subject
-    .split(/(`[^`]*`)/)
-    .map((part, i) =>
-      i % 2 ? part : part.replace(/</g, '&lt;').replace(/@[\w/-]+/g, (name) => `\`${name}\``),
-    )
-    .join('')
-
-/** A major's list runs to thousands of commits: its body links the comparison instead of listing them. */
-function commitList(commits: Commit[], compare: string, major: boolean): string {
-  if (commits.length === 0) return ''
-  if (major) return `${commits.length} commits to ${PACKAGE_PATH}: [full comparison](${compare})`
-  const lines: string[] = []
-  let size = 0
-  for (const { hash, subject } of commits) {
-    const line = `* ${escapeSubject(subject)} ([${hash.slice(0, 7)}](${REPO_URL}/commit/${hash}))`
-    size += line.length + 1
-    if (size > LIST_LIMIT) break
-    lines.push(line)
+/** `changie batch <version>` with the lead's text as the header; its title is added to the version heading. */
+function batch(
+  cwd: string,
+  version: string,
+  extraArgs: string[],
+): { notes: string; title?: string } {
+  const { title, text } = readLead(cwd)
+  const textPath = join(cwd, UNRELEASED, LEAD_TEXT)
+  if (text) writeFileSync(textPath, `${text}\n`)
+  try {
+    const notes = changie(cwd, [
+      'batch',
+      version,
+      ...extraArgs,
+      ...(text ? ['--header-path', LEAD_TEXT] : []),
+    ])
+    return { notes, title }
+  } finally {
+    rmSync(textPath, { force: true })
   }
-  const rest = commits.length - lines.length
-  if (rest > 0) lines.push(`* and ${rest} older commits: [full comparison](${compare})`)
-  const summary = `${commits.length} commits to ${PACKAGE_PATH}`
-  return ['<details>', `<summary>${summary}</summary>`, '', ...lines, '', '</details>'].join('\n')
+}
+
+/** The title after the day on the first line, the version heading. */
+function withTitle(notes: string, title: string | undefined): string {
+  if (!title) return notes
+  const [heading = '', ...rest] = notes.split('\n')
+  return [`${heading.trimEnd()} — ${title}`, ...rest].join('\n')
 }
 
 /**
- * The release body: a version heading (with the notes' title after the day), the written notes, the
- * collapsed commit list (a major links it). `releaseNameTemplate` in .releaserc.json names the GitHub
- * release from that heading.
+ * What a release publishes as its body: the entry `changie batch` builds from the fragments, or the
+ * versioned file `prepare` already wrote. `dryRun` states whether a missing fragment is a warning (the
+ * return value then names it) or an error.
  */
 export function renderNotes({
   cwd,
   version,
-  previousTag,
-  from = previousTag,
-  date = new Date().toISOString().slice(0, 10),
+  dryRun = true,
+  warn = () => {},
 }: {
   cwd: string
   version: string
-  previousTag?: string
-  from?: string
-  date?: string
+  dryRun?: boolean
+  warn?: (message: string) => void
 }): string {
-  const tag = `v${version}`
-  const compare = previousTag
-    ? `${REPO_URL}/compare/${previousTag}...${tag}`
-    : `${REPO_URL}/commits/${tag}`
-  const { title, body: notes } = releaseNotes(cwd, version)
-  const body = notes
-    // a relative MIGRATING.md link (bare, or `../` from releases/) resolves nowhere in a GitHub release
-    .replace(
-      /\]\((?:\.\.\/)?MIGRATING\.md/g,
-      `](${REPO_URL}/blob/${tag}/${PACKAGE_PATH}/MIGRATING.md`,
-    )
-    // oxfmt writes `-` bullets; the changelog and the site's reader of it use `*`
-    .replace(/^- /gm, '* ')
-  const heading = `## [${version}](${compare}) (${date})${title ? ` — ${title}` : ''}`
-  const major = /^\d+\.0\.0$/.test(version)
-  return [heading, body, commitList(packageCommits(cwd, from), compare, major)]
-    .filter(Boolean)
-    .join('\n\n')
+  const batched = join(cwd, CHANGES, `${version}.md`)
+  const text = (() => {
+    if (existsSync(batched)) return readFileSync(batched, 'utf8').trim()
+    const reason = refusal(cwd, version)
+    if (reason && (!dryRun || reason.kind === 'lead')) throw new Error(reason.message)
+    if (reason) {
+      warn(reason.message)
+      return `(${reason.message})`
+    }
+    const { notes, title } = batch(cwd, version, ['--dry-run'])
+    return withTitle(notes.trim(), title)
+  })()
+  // a relative MIGRATING.md link resolves nowhere in a GitHub release; CHANGELOG.md keeps it relative
+  return text.replace(
+    /\]\((?:\.\.\/)?MIGRATING\.md/g,
+    `](${REPO_URL}/blob/v${version}/${PACKAGE_PATH}/MIGRATING.md`,
+  )
 }
 
 export async function analyzeCommits(pluginConfig: object, context: Context): Promise<unknown> {
@@ -153,25 +189,35 @@ export function generateNotes(_pluginConfig: object, context: Context): string {
   return renderNotes({
     cwd: context.cwd,
     version: context.nextRelease.version,
-    previousTag: context.lastRelease?.gitTag,
-    from: context.lastRelease?.gitHead,
+    dryRun: context.options?.dryRun === true,
+    warn: (message) => context.logger.warn?.(message),
   })
 }
 
 export function prepare(_pluginConfig: object, context: Context): void {
-  const next = join(context.cwd, RELEASES, 'next.md')
-  const notes = noteBody(next)
-  if (!notes) throw new Error(`${RELEASES}/next.md is empty: nothing to file under this version.`)
-  writeFileSync(join(context.cwd, RELEASES, `${context.nextRelease.version}.md`), `${notes}\n`)
-  writeFileSync(next, '')
+  const { cwd, nextRelease } = context
+  const reason = refusal(cwd, nextRelease.version)
+  if (reason) throw new Error(reason.message)
+  const { title } = batch(cwd, nextRelease.version, [])
+  // changie consumed the fragments and the lead text; the lead itself, title line included, goes with them
+  rmSync(join(cwd, UNRELEASED, LEAD), { force: true })
+  // the versioned file is what CHANGELOG.md is merged from and what the second generateNotes reads
+  const batched = join(cwd, CHANGES, `${nextRelease.version}.md`)
+  writeFileSync(batched, withTitle(readFileSync(batched, 'utf8'), title))
+  changie(cwd, ['merge'])
 }
 
 if (import.meta.main) {
-  const [command, version, previousTag] = process.argv.slice(2)
+  const [command, version] = process.argv.slice(2)
   if (command !== 'notes' || !version) {
-    console.error('usage: bun scripts/release-plugin.ts notes <version> [last-tag]')
+    console.error('usage: bun scripts/release-plugin.ts notes <version>')
     process.exit(2)
   }
   const cwd = join(import.meta.dirname, '..')
-  console.log(renderNotes({ cwd, version, previousTag: previousTag || undefined }))
+  try {
+    console.log(renderNotes({ cwd, version, dryRun: false }))
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+    process.exit(1)
+  }
 }

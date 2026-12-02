@@ -2,7 +2,6 @@
   "branches": ["master"],
   "plugins": [
     "./scripts/release-plugin.ts",
-    ["@semantic-release/changelog", { "changelogFile": "packages/basalt-ui/CHANGELOG.md" }],
     [
       "@semantic-release/exec",
       {
@@ -13,10 +12,10 @@
       "@semantic-release/git",
       {
         "assets": [
+          "packages/basalt-ui/.changes",
           "packages/basalt-ui/CHANGELOG.md",
           "packages/basalt-ui/package.json",
           "packages/basalt-ui/MIGRATING.md",
-          "packages/basalt-ui/releases/*.md",
           "packages/basalt-ui/migrations/areas/*.json",
           "apps/*/.basalt/manifest.json",
           "apps/*/AGENTS.md",
