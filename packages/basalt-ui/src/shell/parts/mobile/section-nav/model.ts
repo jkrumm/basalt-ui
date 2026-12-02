@@ -5,6 +5,9 @@
  * section's icon (else its first destination's), the summed badge of its items (a dot when only dots
  * are lit), and its rows. A section of one destination is that destination. Everything else, the
  * workspace, the favorites and the account included, is behind More, which reveals the rail.
+ *
+ * One section alone has no use for a slot that names it: its pages are the slots instead (a page with
+ * children opens them as its tray), so a two-page app is two slots and More, not "Main" and More.
  */
 import type { IconComponent } from '../../../../core/ports'
 import { rollupBadges } from '../../../core/badges'
@@ -53,7 +56,29 @@ export function barModel(
 ): BarModel {
   const picked: BarSection[] = []
   const rest: PhoneRow[] = []
-  for (const group of phoneGroups(input)) {
+  const groups = phoneGroups(input)
+  const sectioned = groups.filter((group) => sections.some((s) => s.id === group.id))
+  const lone = sectioned.length === 1 ? sectioned[0] : undefined
+  for (const group of groups) {
+    if (group === lone && group.rows.length > 1) {
+      for (const row of group.rows) {
+        if (picked.length >= max) {
+          rest.push(row)
+          continue
+        }
+        const all = flatten([row])
+        picked.push({
+          id: row.id,
+          label: row.label,
+          icon: row.icon ?? all.find((r) => r.icon !== undefined)?.icon,
+          rows: [row],
+          active: groupActive([row]),
+          badge: groupBadge([row]),
+          only: all.length === 1 && !row.disabled ? row : undefined,
+        })
+      }
+      continue
+    }
     const section = sections.find((candidate) => candidate.id === group.id)
     if (picked.length >= max || section === undefined) {
       rest.push(...group.rows)
