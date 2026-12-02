@@ -259,3 +259,11 @@ export const tone = defineControlKind({
     return <Segmented value={value} onValueChange={setValue} options={[]} />
   },
 })
+
+// @valid
+import { Segmented } from 'basalt-ui/ui/segmented'
+import { useLocalControl } from 'basalt-ui/controls'
+export function Layout() {
+  const layout = useLocalControl('list')
+  return <Segmented control={layout} options={[]} />
+}

@@ -33,6 +33,7 @@ export type { ControlsSlot, FormLike } from '../core/ports'
 // v3 forms: `FormField` carries label, description and error by construction; `FormRow` lays fields out by container tier.
 export { FormField } from './form-field'
 export type { FormFieldProps } from './form-field'
+export { useLocalControl } from './local-control'
 export { FormRow } from './form-row'
 export type { FormRowProps } from './form-row'
 export { FormSection } from './form-section'
