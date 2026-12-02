@@ -89,7 +89,8 @@ export const rows: readonly RowDef[] = [
     // 16416 -> 16475 (Issue 4057): `shot detect --facts` skips the read-aloud and empty-state strings of a page (cli/shot/facts.ts +59), so a rich page's count lists only what a viewer reads at rest.
     // 16481 -> 16615 (Issue 4084): the preset's rule settings written into the app's own oxlint configs, since oxlint drops them through `extends` (cli/lint-settings.ts), from init and sync, read by doctor check 4.
     // 16650 -> 16690 (Issue 4240): the oxlint preset `sync` writes extends the basalt-config base by the path the install resolves, flat, isolated, hoisted or linked (cli/presets.ts +39; the install root reaches it through sync, init and eject).
-    ceiling: 16690,
+    // 16690 -> 16710 (Issue 4250): shot serves a static site its own index pages and skips hidden text and an image's glyphs; eject drops its experimental label.
+    ceiling: 16710,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -99,6 +100,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 16690,
+      to: 16710,
+      consumer:
+        "shot serves a static site its own index pages, skips text no reader sees and an image's glyphs, and tags main only when nothing else qualifies; eject drops its experimental label (Issue 4250)",
+      repo: 'basalt-ui',
+    },
     {
       from: 16650,
       to: 16690,

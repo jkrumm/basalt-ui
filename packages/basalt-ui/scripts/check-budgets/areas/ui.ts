@@ -49,7 +49,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   alert: 6000, // 5300 B
   badge: 7800, // 7721 B with the built-in strings in the message catalogue (Issue 3945); before: 7564 B: the format door's `digits`, `signed` and `list` (Issue 3946); 7414 B: CountBadge prints through useFormat (Issue 3950); 5625 B before
   button: 9500, // 8574 B
-  card: 17900, // 17822 B with the one frame empty rule and the named error arm (Issue 4031)
+  card: 18000, // 17906 B with the error dot and the card phase printed only when the page passes one (Issue 4250)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
   combobox: 100800, // 100738 B with the built-in strings in the message catalogue (Issue 3945)
@@ -86,7 +86,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   toast: 18400, // 18335 B with the built-in strings in the message catalogue (Issue 3945)
   toolbar: 14000, // 12982 B
   tooltip: 39000, // 37123 B
-  tree: 139300, // 139257 B with the built-in strings in the message catalogue (Issue 3945)
+  tree: 139700, // 139592 B with a menu item naming its chord as aria-keyshortcuts (Issue 4250)
   'virtual-list': 15000, // 13886 B
 }
 
@@ -118,7 +118,8 @@ export const rows: readonly RowDef[] = [
     // 136300 -> 137600 (Issue 3745): 137502 B measured; the dirty-form guard in every panel kind (Issue 3745): Sheet and Dialog own a leave guard and ask through an AlertDialog confirm before a dirty form closes; the list overlays present as a Sheet on a phone, a lazy chunk this row counts.
     // 137600 -> 137800 (Issue 3946): 137661 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 138500 -> 138600 (Issue 4031): 138591 B measured; CardPhase reads empty by the one frame rule and its one-line error arm names its frame.
-    ceiling: 138600,
+    // 138800 with the final review's fixes (138705 measured, Issue 4250).
+    ceiling: 138800,
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -141,7 +142,8 @@ export const rows: readonly RowDef[] = [
     // 184700 -> 184800 (Issue 3978): 184715 B measured; the menus and tabs read a lazy label at the provider's locale.
     // 184800 -> 185000 (Issue 3946): 184865 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 185700 -> 185800 (Issue 4031): 185786 B measured; CardPhase reads empty by the one frame rule and its one-line error arm names its frame.
-    ceiling: 185800,
+    // 186000 with the final review's fixes (185910 measured, Issue 4250).
+    ceiling: 186000,
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -182,6 +184,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-tree': [
+    {
+      from: 139300,
+      to: 139700,
+      consumer:
+        'a menu item names its chord as aria-keyshortcuts instead of in its name, and the card phase gate (Issue 4250)',
+      repo: 'basalt-ui',
+    },
     {
       from: 138400,
       to: 139300,
@@ -444,6 +453,13 @@ export const raises: Raises = {
   ],
   'ui-page-ten': [
     {
+      from: 138600,
+      to: 138800,
+      consumer:
+        "the final review (Issue 4250): a card phase printed only when the page passes one, the error dot on every frame, the chosen segment on its own token, an input unit at the value's size",
+      repo: 'basalt-ui',
+    },
+    {
       from: 138500,
       to: 138600,
       consumer:
@@ -639,6 +655,13 @@ export const raises: Raises = {
   ],
   'ui-page-25': [
     {
+      from: 185800,
+      to: 186000,
+      consumer:
+        "the final review (Issue 4250): a card phase printed only when the page passes one, the error dot on every frame, the chosen segment on its own token, an input unit at the value's size",
+      repo: 'basalt-ui',
+    },
+    {
       from: 185700,
       to: 185800,
       consumer:
@@ -761,6 +784,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-card': [
+    {
+      from: 17900,
+      to: 18000,
+      consumer:
+        'the error arm draws its dot and a ready card prints its phase only when the page passed one (Issue 4250)',
+      repo: 'basalt-ui',
+    },
     {
       from: 17800,
       to: 17900,
