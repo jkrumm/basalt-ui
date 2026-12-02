@@ -145,21 +145,24 @@ export const USAGE =
   '  Render routes in Chromium (Playwright from YOUR project, a dev dependency) and write\n' +
   '  board.html, metrics.json and png/* — every anchor × light/dark × the manifest viewports ×\n' +
   '  rest, hover, focus, keys, tooltip, empty, loading, error. `keys` focuses a chart or row host, presses its\n' +
-  '  arrow key twice, shoots the frame and logs the live text and focus; a page error is a named defect. An anchor is a data-shot element, else the\n' +
+  '  arrow key twice, shoots the frame and logs the live text and focus; a page error is a named defect, under a URL state too (the state and the stack). An anchor is a data-shot element, else the\n' +
   '  outermost stat-card, chart-card, data-table, section, card or board data-slot, plus each open dialog-content,\n' +
   '  alert-dialog-content, sheet-content or peek panel; a hover, focus, keys or tooltip step under an open overlay is absent. Viewports come from\n' +
   '  .basalt/manifest.json (default 1800x1200 and 390x844). --dist serves a built SPA dir itself.\n' +
+  "  A manifest whose every root is a `site` anchors each page's article, each section outside an article and each landing block with no data-shot (main when\n" +
+  '  there are none), and writes rubric "content" to metrics.json: detect then reads it with no text-size cap and no empty-region rule.\n' +
   '  --out must resolve inside the project (the app dir in a monorepo, not the repo root); routes are\n' +
   '  separate arguments (zsh does not word-split $ROUTES).\n' +
   '  --out is required and must not exist yet: every round writes a fresh dir (shots-1, shots-2, …).\n' +
   '  .basalt/last-shot.json records the latest round (at, out, round).\n' +
   '  empty, loading and error reload the route with ?shot-state=<state>; the page obeys only when its query result goes through\n' +
-  '  shotState() from basalt-ui/data (it acts under the runner, never on a production URL). A state crop equal to rest is `states-ignored`.\n' +
+  "  shotState() from basalt-ui/data (it acts under the runner, never on a production URL; its empty keeps the loaded data's shape). A state crop equal to rest is `states-ignored`.\n" +
   '  A real, signed-in app: [--local-storage <key>=<@env:NAME|@file:path>]… seeds localStorage (app origin\n' +
   '  only) before any page script; [--api <prefix>=<origin>]… (with --dist) proxies GET/HEAD under that\n' +
   '  prefix to the origin (other methods get 405 unless --api-allow-writes); [--header <name>=@env:NAME]… is\n' +
   '  added to every proxied request, to EVERY --api origin (never on a navigation; https required);\n' +
-  '  [--wait <ms|networkidle>] adds ms of settle AFTER networkidle (default none); [--auto-anchors] crops\n' +
+  '  [--wait <ms|networkidle>] adds ms of settle after the anchors render (a page goes to load, waits up to 3 s for its first anchor, then settles 300 ms), or\n' +
+  '  `networkidle` to also wait up to 5 s for the network (a page with an open stream never idles and shoots anyway); [--auto-anchors] crops\n' +
   '  each card and table over 120×60 px (else main, section, header, form) on a page with no anchor. Values are never printed or\n' +
   '  written; a redirect, 401/403/404, 5xx or dead API fails every shot of that page. Shots of real data go to the\n' +
   '  reviewer subagent and so to its model provider: point --api at staging or synthetic data when the\n' +
@@ -171,7 +174,7 @@ export const USAGE =
   '  out dir in .basalt/last-shot.json) and, with --lint, the basalt/* diagnostics of `oxlint --format json`\n' +
   '  output saved to a file. Writes <out>/detect.json and a findings table, content, then layout, then style:\n' +
   '  off-scale inset/gap/radius, nested radius step under 3 px, over 3 text or 2 figure sizes, an empty region of\n' +
-  '  40 % or more, overlap, a touch target under the hit floor, document overflow, a state crop identical\n' +
+  '  40 % or more (a site round has neither size cap nor empty region), overlap, a touch target under the hit floor, document overflow, a state crop identical\n' +
   '  to rest, error shots, a missing scale or no anchors. Contrast is not read: axe owns it.\n' +
   '  --facts <dir|file.tsx> reads the .tsx files under <dir> (not *.test.tsx), or that one route file, and lists the words, phrases and constants\n' +
   '  the page says in several places (communication-5, P2). Without --out it is the whole run: no shot round,\n' +

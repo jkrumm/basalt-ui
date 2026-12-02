@@ -41,6 +41,8 @@ export type PwLocator = {
 
 export type PwPage = {
   goto(url: string, options: { waitUntil: 'load' | 'networkidle' }): Promise<unknown>
+  /** Resolves when the load state is reached; rejects after `timeout` ms. */
+  waitForLoadState(state: 'networkidle', options: { timeout: number }): Promise<void>
   setDefaultTimeout(ms: number): void
   setViewportSize(size: { width: number; height: number }): Promise<void>
   locator(selector: string): PwLocator

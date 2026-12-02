@@ -87,7 +87,14 @@ export function measureAnchor(root: Element): Reading {
   // the component's type ladder, and a spark's marks (HTML bars, dots) are no nested surface.
   const CHART = '[data-basalt-chart], [data-slot="spark-plot"]'
   const unseen = (el: Element): boolean => {
-    for (let at = el.parentElement; at !== null && at !== root; at = at.parentElement) {
+    for (
+      let at = el.parentElement, from: Element = el;
+      at !== null && at !== root;
+      from = at, at = at.parentElement
+    ) {
+      // A closed `details` paints only its summary: the rest of its content has boxes but no pixels.
+      if (at.tagName === 'DETAILS' && !at.hasAttribute('open') && from.tagName !== 'SUMMARY')
+        return true
       const style = getComputedStyle(at)
       // A `display: contents` wrapper draws no box, so its overflow clips nothing.
       if (style.display === 'contents') continue
@@ -219,7 +226,7 @@ export function measureAnchor(root: Element): Reading {
     for (const node of text) {
       range.selectNodeContents(node)
       const tr = range.getBoundingClientRect()
-      painted.push([tr.top, tr.bottom])
+      if (!clipped) painted.push([tr.top, tr.bottom])
       const visible = {
         left: Math.max(tr.left, chain.left),
         top: Math.max(tr.top, chain.top),

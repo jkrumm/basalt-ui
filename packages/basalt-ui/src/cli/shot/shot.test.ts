@@ -18,7 +18,14 @@ import {
   withParam,
 } from './capture'
 import type { CaptureInput } from './capture'
-import { manifestViewports, parseShotArgs, planOut, sanitizeBase, shot } from './index'
+import {
+  manifestIsSite,
+  manifestViewports,
+  parseShotArgs,
+  planOut,
+  sanitizeBase,
+  shot,
+} from './index'
 import { finishMeasurement, measureAnchor, radiusReading } from './measure'
 import { installLine, ShotError, isPlaywright, withBrowser } from './playwright'
 import type { Playwright } from './playwright'
@@ -228,6 +235,8 @@ const pageOf = (over: Record<string, unknown> = {}): Record<string, unknown> => 
   setContent: () => Promise.resolve(),
   mouse: { move: () => Promise.resolve() },
   keyboard: { press: () => Promise.resolve() },
+  on: () => undefined,
+  off: () => undefined,
   evaluate: evaluating(),
   ...over,
 })
@@ -250,6 +259,8 @@ const input = (browser: never, over: Partial<CaptureInput> = {}): CaptureInput =
   viewports: SPECS,
   states: ['rest'],
   pngDir: '/unused',
+  anchorWaitMs: 0,
+  settleMs: 0,
   log: () => undefined,
   ...over,
 })
@@ -360,6 +371,35 @@ describe('parseShotArgs', () => {
       expect(() => manifestViewports(withManifest(['desktop']))).toThrow(
         /'desktop' is not <width>x<height>/,
       )
+    })
+    test('a manifest whose every root is a site makes a content round; one app root does not', () => {
+      const write = (profile: string, roots: unknown): string => {
+        const cwd = tmp()
+        mkdirSync(join(cwd, '.basalt'))
+        writeFileSync(
+          join(cwd, '.basalt/manifest.json'),
+          JSON.stringify({ profile, version: '3.0.0', roots, viewports: [] }),
+        )
+        return cwd
+      }
+      expect(manifestIsSite(write('site', {}))).toBe(true)
+      expect(manifestIsSite(write('site', { '.': 'site' }))).toBe(true)
+      expect(manifestIsSite(write('app', { site: 'site', src: 'app' }))).toBe(false)
+      expect(manifestIsSite(write('app', {}))).toBe(false)
+      expect(manifestIsSite(tmp())).toBe(false)
+      const a = parseShotArgs(['/', '--dist', 'd', '--out', 'o'], {
+        env: {},
+        cwd: write('site', {}),
+      })
+      expect(a.site).toBe(true)
+    })
+    test('--wait is ms of settle, or networkidle for a best-effort idle wait; the default is neither', () => {
+      const parse = (...wait: string[]) =>
+        parseShotArgs(['/', '--dist', 'd', '--out', 'o', ...wait], { env: {}, cwd: tmp() })
+      expect(parse()).toMatchObject({ wait: 0, networkIdle: false })
+      expect(parse('--wait', '800')).toMatchObject({ wait: 800, networkIdle: false })
+      expect(parse('--wait', 'networkidle')).toMatchObject({ wait: 0, networkIdle: true })
+      expect(() => parse('--wait', 'soon')).toThrow(/--wait takes milliseconds/)
     })
     test('parseViewport: under 600 px wide is a phone', () => {
       expect(parseViewport('599x800')?.mobile).toBe(true)
@@ -2118,5 +2158,135 @@ describe('absent anchors', () => {
     })
     expect(code).toBe(0)
     expect(logs.join('\n')).toContain('1 absent')
+  })
+})
+
+describe('a page that never goes idle', () => {
+  test('navigates to load, waits for no network idle, and shoots', async () => {
+    const goto: unknown[] = []
+    const idle: unknown[] = []
+    const page = cardPage({
+      goto: (_u: string, options: unknown) => (goto.push(options), Promise.resolve()),
+      waitForLoadState: () => (idle.push(1), new Promise(() => undefined)),
+    })
+    const out = await capture(input(scriptedBrowser(page)))
+    expect(goto.length).toBeGreaterThan(0)
+    expect(goto.every((o) => (o as { waitUntil: string }).waitUntil === 'load')).toBe(true)
+    expect(idle).toHaveLength(0)
+    expect(out.shots.some((s) => s.status === 'ok')).toBe(true)
+  })
+  test('`--wait networkidle` waits for idle at most once per load, and a stream that never idles does not fail the shot', async () => {
+    const idle: unknown[] = []
+    const page = cardPage({
+      waitForLoadState: () => (idle.push(1), Promise.reject(new Error('Timeout 5000ms exceeded'))),
+    })
+    const out = await capture(input(scriptedBrowser(page), { networkIdle: true }))
+    expect(idle.length).toBeGreaterThan(0)
+    expect(out.shots.some((s) => s.status === 'ok')).toBe(true)
+  })
+  test('the first read waits for an anchor that renders after load', async () => {
+    let reads = 0
+    const page = pageOf({
+      evaluate: evaluating(() => (++reads < 3 ? facts() : facts({ anchors: ['card'] }))),
+    })
+    const out = await capture(input(scriptedBrowser(page), { anchorWaitMs: 2000 }))
+    expect(out.shots.some((s) => s.name === 'card' && s.status === 'ok')).toBe(true)
+  })
+})
+
+describe('a page error under a forced state', () => {
+  test('names the state and the stack on the anchor that is gone', async () => {
+    let url = ''
+    let onError: ((error: Error) => void) | undefined
+    const page = pageOf({
+      on: (_event: string, handler: (error: Error) => void) => (onError = handler),
+      goto: (u: string) => {
+        url = u
+        if (u.includes('shot-state=empty')) {
+          const error = new Error("Cannot read properties of undefined (reading 'rows')")
+          error.stack = `TypeError: boom\n    at Runs (src/runs.tsx:12:30)\n    at render (react.js:1:1)`
+          onError?.(error)
+        }
+        return Promise.resolve()
+      },
+      evaluate: evaluating(() =>
+        url.includes('shot-state=')
+          ? facts()
+          : facts({ anchors: ['table'], states: { table: ['empty'] } }),
+      ),
+    })
+    const out = await capture(input(scriptedBrowser(page), { states: ['empty'] }))
+    const notes = out.shots.filter((s) => s.state === 'empty').map((s) => s.note ?? '')
+    expect(notes.length).toBeGreaterThan(0)
+    for (const note of notes) {
+      expect(note).toContain('page error under ?shot-state=empty')
+      expect(note).toContain("reading 'rows'")
+      expect(note).toContain('src/runs.tsx:12:30')
+    }
+  })
+})
+
+describe('a content site', () => {
+  const SITE = [
+    '<article>',
+    '<section>',
+    'site-hero',
+    'site-bento',
+    'site-feature',
+    'site-comparison',
+    'site-question-list',
+    'site-call-to-action',
+  ]
+  test('anchors its article, its sections and its blocks with no data-shot', () => {
+    document.body.innerHTML =
+      '<header data-slot="site-header"></header>' +
+      '<section data-slot="site-hero"></section>' +
+      '<section><h2>Lead</h2></section>' +
+      '<article><section><h2>Inside</h2></section><details><summary>Contents</summary></details></article>' +
+      '<footer data-slot="site-footer"></footer>'
+    const found = readFactsInPage(SITE)
+    expect(found.anchors).toEqual(['site-hero-1', 'section-1', 'article-1'])
+    document.body.innerHTML = ''
+  })
+  test('an app page keeps its slots only: a bare section is no anchor there', () => {
+    document.body.innerHTML = '<section></section><div data-slot="card"></div>'
+    expect(readFactsInPage(['card', 'section']).anchors).toEqual(['card-1'])
+    document.body.innerHTML = ''
+  })
+  test('a site page with no anchor falls back to main', async () => {
+    let tagged = false
+    const page = pageOf({
+      evaluate: evaluating(
+        () => (tagged ? facts({ anchors: ['auto-01'] }) : facts()),
+        () => NO_SCALE,
+        () => undefined,
+      ),
+    })
+    const original = page['evaluate'] as (e: unknown, a?: unknown) => Promise<unknown>
+    page['evaluate'] = (e: unknown, a?: unknown) => {
+      if (e === tagAutoAnchors) tagged = true
+      return original(e, a)
+    }
+    const out = await capture(input(scriptedBrowser(page), { site: true }))
+    expect(tagged).toBe(true)
+    expect(out.shots.some((s) => s.name === 'auto-01' && s.status === 'ok')).toBe(true)
+  })
+  test('text in a closed details is no type size and no overlap; an open one is read', () => {
+    const root = document.createElement('div')
+    root.innerHTML =
+      '<p style="font-size: 16px">Body</p>' +
+      '<details><summary style="font-size: 14px">Contents</summary><p style="font-size: 11px">Section one</p></details>'
+    document.body.append(root)
+    const original = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = () =>
+      ({ width: 100, height: 40, top: 0, bottom: 40, left: 0, right: 100 }) as DOMRect
+    try {
+      expect(measureAnchor(root).fontSizes).toEqual([14, 16])
+      root.querySelector('details')?.setAttribute('open', '')
+      expect(measureAnchor(root).fontSizes).toEqual([11, 14, 16])
+    } finally {
+      Element.prototype.getBoundingClientRect = original
+      root.remove()
+    }
   })
 })

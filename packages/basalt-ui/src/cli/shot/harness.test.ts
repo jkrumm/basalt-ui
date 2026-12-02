@@ -47,6 +47,8 @@ const fakePage = (
   setContent: () => Promise.resolve(),
   mouse: { move: () => Promise.resolve() },
   keyboard: { press: () => Promise.resolve() },
+  on: () => undefined,
+  off: () => undefined,
   evaluate: (expression: unknown, _arg?: unknown): Promise<unknown> =>
     Promise.resolve(
       expression === readFactsInPage
@@ -68,6 +70,8 @@ const input = (page: Record<string, unknown>, states: ShotState[], log: string[]
   viewports: specs(DESKTOP, PHONE),
   states,
   pngDir: '/unused',
+  anchorWaitMs: 0,
+  settleMs: 0,
   log: (line: string) => void log.push(line),
 })
 

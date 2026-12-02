@@ -12,15 +12,18 @@
  * | craft-7/states-ignored          | content | P1                                          |
  * | craft-1/scale-error             | layout  | P1                                          |
  * | craft-1/off-scale-inset, -gap   | layout  | P1; P3 when every off value is within 1 px  |
- * | craft-3/empty-region            | layout  | P1                                          |
+ * | craft-3/empty-region            | layout  | P1 (not on a site)                          |
  * | craft-6/overlap, -hit-floor, -document-overflow | layout | P1                      |
  * | craft-6/hidden-column           | layout  | P1                                          |
  * | craft-7/empty-at-rest           | content | P2                                          |
  * | craft-1/off-scale-radius        | style   | P1; P3 within 1 px (never a nested one)     |
  * | craft-1/nested-radius-step      | style   | P1                                          |
- * | craft-2/font-sizes              | style   | P1: over 3 text sizes or over 2 figure sizes |
+ * | craft-2/font-sizes              | style   | P1: over 3 text sizes or over 2 figure sizes (not on a site) |
  * | lint/basalt/<rule>              | style   | P1 for an error, P2 for a warning           |
  * | communication-5/repeated-* | content | P2 (`--facts`): a word, phrase or constant said in several places |
+ *
+ * A site round (`metrics.json` `rubric: "content"`, written when the manifest declares every root a `site`) is read by the content
+ * rubric: no text or figure size cap and no empty region; every other rule stays.
  *
  * Score = 100 − (25·P0 + 10·P1 + 3·P2 + 1·P3), null when no anchor resolved. A score can go below 0, so two rounds compare.
  */
@@ -118,6 +121,7 @@ function anchorFindings(
   a: AnchorMetrics,
   scale: Scale | undefined,
   viewports: readonly string[],
+  content: boolean,
 ): Draft[] {
   const base = { anchor: a.name, route: a.route, where: where(a) }
   const cite = (field: string): string => `metrics.json anchors[${a.name} ${where(a)}].${field}`
@@ -173,8 +177,9 @@ function anchorFindings(
       `Nested surface radius ${child.radius}px is within ${NESTED_MIN_STEP_PX}px of its parent's ${parentRadius}px.`,
     )
   }
+  // A content site's prose sets its own type ladder, and a short page is short: neither cap measures it.
   const sizes = [...new Set(a.fontSizes)]
-  if (sizes.length > FONT_SIZE_LIMIT)
+  if (!content && sizes.length > FONT_SIZE_LIMIT)
     add(
       'craft-2/font-sizes',
       'P1',
@@ -183,7 +188,7 @@ function anchorFindings(
       `${sizes.length} distinct font sizes (${sizes.sort((x, y) => x - y).join(', ')}px); the limit is ${FONT_SIZE_LIMIT}.`,
     )
   const figures = [...new Set(a.figureSizes ?? [])]
-  if (figures.length > FIGURE_SIZE_LIMIT)
+  if (!content && figures.length > FIGURE_SIZE_LIMIT)
     add(
       'craft-2/font-sizes',
       'P1',
@@ -191,7 +196,7 @@ function anchorFindings(
       'figureSizes',
       `${figures.length} distinct figure sizes (${figures.sort((x, y) => x - y).join(', ')}px); the limit is ${FIGURE_SIZE_LIMIT}.`,
     )
-  if (a.emptyRatio >= EMPTY_LIMIT)
+  if (!content && a.emptyRatio >= EMPTY_LIMIT)
     add(
       'craft-3/empty-region',
       'P1',
@@ -342,6 +347,7 @@ export function detectFindings(m: ShotMetrics, lint?: LintReport): Finding[] {
             s.scheme === a.scheme && s.viewport === a.viewport && (s.route ?? a.route) === a.route,
         ),
         m.viewports,
+        m.rubric === 'content',
       ),
     )
   if (lint) drafts.push(...lintFindings(lint))
