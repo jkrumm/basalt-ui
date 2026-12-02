@@ -384,14 +384,10 @@ export function installPeers(ctx: Ctx): void {
     const declared = have[name]
     if (declared === undefined) return false
     // `astro check` needs the compiler API of TypeScript 5 or 6, so a site keeps its own only there.
-    const version = /^[~^]?(\d+\.\d+\.\d+)$/.exec(declared)?.[1]
-    if (
-      name === 'typescript' &&
-      ctx.args.profile === 'site' &&
-      version !== undefined &&
-      !satisfiesRange(version, '^5.0.0 || ^6.0.0')
-    ) {
-      return false
+    // A range, a tag or an alias is read by its first number; a tag names none and is replaced.
+    if (name === 'typescript' && ctx.args.profile === 'site') {
+      const major = /\d+/.exec(declared)?.[0]
+      if (major !== '5' && major !== '6') return false
     }
     // The catalogue packages are the app's own once declared, like the scaffold's: a newer one is kept.
     if (
@@ -402,6 +398,7 @@ export function installPeers(ctx: Ctx): void {
     ) {
       return true
     }
+    const version = /^[~^]?(\d+\.\d+\.\d+)$/.exec(declared)?.[1]
     if (version === undefined) return !/^\d+\.\d+\.\d+$/.test(spec)
     return satisfiesRange(version, plan.ranges[name] ?? spec)
   }
