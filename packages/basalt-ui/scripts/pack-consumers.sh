@@ -411,7 +411,7 @@ frozen
 quiet ./node_modules/.bin/astro build
 quiet ./node_modules/.bin/basalt-ui doctor
 grep -qF '"check": "bun run lint && astro check && bun run build"' package.json || { echo "FAILED: init wrote no check script on a site"; exit 1; }
-echo "site: init wired it with no hand edit but `site`; the frozen reinstall builds and doctor passes"
+echo "site: init wired it with no hand edit but \`site\`; the frozen reinstall builds and doctor passes"
 
 echo "==> site: a Dialog outside an island fails the build, naming the part and the fix"
 # The silent case: a component of the site's own that composes the Dialog, placed with no directive,

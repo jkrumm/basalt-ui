@@ -207,6 +207,32 @@ describe('init --profile site: a stock create-astro project', () => {
     expect(peerPlan(packageRoot(), 'app', false).runtime).not.toHaveProperty('@astrojs/mdx')
   })
 
+  it('installs typescript 6 over a declared 7, and keeps a declared 5 or 6', async () => {
+    const withTs = async (typescript: string): Promise<string> => {
+      const dir = mkdtempSync(resolve(tmpdir(), 'basalt-site-'))
+      dirs.push(dir)
+      mkdirSync(join(dir, '.git'))
+      writeFileSync(
+        join(dir, 'package.json'),
+        JSON.stringify({ name: 'site', private: true, devDependencies: { typescript } }),
+      )
+      writeFileSync(join(dir, 'astro.config.mjs'), STOCK)
+      const lines: string[] = []
+      const saved = { log: console.log, error: console.error }
+      console.log = console.error = (...args: unknown[]) => void lines.push(args.join(' '))
+      try {
+        await init(['--profile', 'site', '--no-install'], dir, { doctor: async () => 0 })
+      } finally {
+        console.log = saved.log
+        console.error = saved.error
+      }
+      return lines.join('\n')
+    }
+    expect(await withTs('^7.0.2')).toMatch(/typescript@6\.\d+\.\d+/)
+    expect(await withTs('~5.9.3')).not.toContain('typescript@')
+    expect(await withTs('^6.0.3')).not.toContain('typescript@')
+  })
+
   it('names the site skill and no reviewer, and no board before a first shot', async () => {
     const { dir, log } = await siteRepo()
     expect(log).toContain('next: the agent continues with the basalt-site skill')
