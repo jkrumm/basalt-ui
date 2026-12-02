@@ -45,6 +45,13 @@ edit and prints one line, so a broken release never stops every edit; the gate (
 still holds. `scripts/pack-agents.sh` runs a frozen copy of the 3.0 shim against every new bin. The CLI runs under Node 22.18+ (type stripping loads the `.ts` series file) and Bun; keep every CLI path on `node:` built-ins (the
 Node-only CI job runs `init`, `sync`, `doctor` and `lint` with no Bun on PATH).
 
+`post-edit` blocks on the findings of the file it edited, except the kinds an unfinished multi-edit change
+produces: an unused import or binding (`eslint/no-unused-vars`) and a name whose import the next edit still
+adds (`react/jsx-no-undef`, `eslint/no-undef`). Those are held to the `stop` hook, which lints every changed
+file in its final state, so one that is real still blocks the turn. Every other finding (a color literal, a
+waiver, a control out of its home) blocks at the edit that wrote it. Where the harness has no stop event
+(OpenCode's plugin), nothing is held: every finding blocks at post-edit.
+
 **The escape hatch is `// oxlint-disable-next-line basalt/<rule-id> -- <why>`**, scoped to that one rule
 and line; a waiver without `-- <why>` is itself a finding (`basalt/waiver-needs-reason`). The 2.x
 `theme-allow` and `theme-allow-file` annotations are inert: no rule reads them.
