@@ -270,9 +270,10 @@ belongs here is the properties that are easy to break:
    `format`; a change to a key's shape bumps it and adds a step to `MIGRATIONS` in `manifest.ts`
    (or the budget's reader), and `sync` rewrites the older file. The pre-edit guard refuses a hand
    edit of the CLI-owned manifest keys (`CLI_OWNED_KEYS`) and passes the consumer's.
-7. **Eject is experimental in 3.x.** Its on-disk format (the header line, the `ejected` row, the
-   seed digest the build checks) may change in a minor; its help, `docs/eject.md` and the usage
-   line say so.
+7. **The eject format may change in a minor.** Its on-disk format (the header line, the `ejected`
+   row, the seed digest the build checks) is free in 3.x; its help and `docs/eject.md` say so. No
+   surface carries an "experimental" label (the owner's decision of 2026-11-30): an unproven surface
+   is proved in a trial.
 
 ## Guards — shipping a stricter one
 
