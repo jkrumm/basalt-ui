@@ -120,7 +120,8 @@ export type ColorRamp<T> = {
   value: (d: T) => number | null
   domain: readonly [number, number]
   label: string
-  ramp: 'good-bad' | 'bad-good'
+  /** The status ramp by name, or the CSS colors of a ramp from the series file, low end first. */
+  ramp: 'good-bad' | 'bad-good' | readonly string[]
   /** Default: the compact number format. */
   format?: ((v: number) => string) | undefined
 }
@@ -146,8 +147,9 @@ export type AxisConfig<T> = {
     | undefined
   /** When `'auto'`: the raw upper bound is at least this; padding applies after. */
   autoMaxFloor?: number | undefined
-  /** When `'auto'`: the lower bound is at most this. Default `0` (a zero baseline); `Infinity` pads
-   * down from the data minimum instead. Ignored on a log axis. */
+  /** When `'auto'`: the lower bound is at most this. Default: `0` (a zero baseline) where a bar, a dot or a
+   * custom mark is on the axis, and the data's nice extent where only lines, areas and bands are; `0` keeps a
+   * line chart on the zero baseline, `Infinity` pads down from the data minimum. Ignored on a log axis. */
   autoMinCeil?: number | undefined
   /** When `'auto'`: padding multiplier away from the data. Default `1.1`. */
   autoPad?: number | undefined

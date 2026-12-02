@@ -59,27 +59,66 @@ export function changeOf(value: number, base: number, locale?: string): RowDetai
   return { text, direction }
 }
 
-/** Steps of the ramp: a line takes one of these per point, so its gradient holds few stops. */
+/** Steps of the status ramp: a line takes one of these per point, so its gradient holds few stops. */
 export const RAMP_LEVELS = 21
 
-/** The status ramp at `t` (0 to 1, clamped): good, warn at the middle, bad; reversed for `bad-good`. */
-export function rampColor(t: number, ramp: 'good-bad' | 'bad-good' = 'good-bad'): string {
+/**
+ * A `colorBy` ramp as the compiler reads it: the status ramp by name, or the CSS colors of the
+ * stops of a ramp from the series file, low end first.
+ */
+export type RampSpec = 'good-bad' | 'bad-good' | readonly string[]
+
+/** Steps a series-file ramp takes between two neighbouring stops. */
+const STEPS_PER_STOP = 8
+
+/**
+ * The status ramp at `t` (0 to 1, clamped): good, warn over the middle fifth, bad; reversed for
+ * `bad-good`. The two halves blend in oklch, which keeps the chroma a green-to-amber blend loses in
+ * oklab (the olive-brown the middle read as in the light scheme); the warn tone holds from 0.4 to
+ * 0.6, so the middle of the ramp is the warn tone itself in both schemes. A ramp from the series file
+ * (`stops`, two or more CSS colors, low end first) blends in oklab between neighbouring stops.
+ */
+export function rampColor(t: number, ramp: RampSpec = 'good-bad'): string {
   const clamped = Number.isFinite(t) ? Math.min(Math.max(t, 0), 1) : 0
-  const level = Math.round(clamped * (RAMP_LEVELS - 1)) / (RAMP_LEVELS - 1)
-  const at = ramp === 'good-bad' ? level : 1 - level
+  if (typeof ramp !== 'string') return stopsColor(clamped, ramp)
+  const step = Math.round(clamped * (RAMP_LEVELS - 1))
+  const at = ramp === 'good-bad' ? step : RAMP_LEVELS - 1 - step
+  const last = RAMP_LEVELS - 1
+  const hold = last * 0.4
   if (at <= 0) return CV.good
-  if (at >= 1) return CV.bad
-  if (at === 0.5) return CV.warn
-  if (at < 0.5) return `color-mix(in oklab, ${CV.warn} ${Math.round(at * 200)}%, ${CV.good})`
-  return `color-mix(in oklab, ${CV.bad} ${Math.round((at - 0.5) * 200)}%, ${CV.warn})`
+  if (at >= last) return CV.bad
+  if (at >= hold && at <= last - hold) return CV.warn
+  if (at < hold)
+    return `color-mix(in oklch, ${CV.warn} ${Math.round((at / hold) * 100)}%, ${CV.good})`
+  return `color-mix(in oklch, ${CV.bad} ${Math.round(((at - (last - hold)) / hold) * 100)}%, ${CV.warn})`
 }
 
-/** The ramp's three anchors, low end first. */
-export const rampStops = (ramp: 'good-bad' | 'bad-good' = 'good-bad'): readonly string[] =>
-  ramp === 'good-bad' ? [CV.good, CV.warn, CV.bad] : [CV.bad, CV.warn, CV.good]
+/** A series-file ramp at `t` (0 to 1): the stop it lands on, or the blend of the two it lies between. */
+function stopsColor(t: number, stops: readonly string[]): string {
+  const [first] = stops
+  if (first === undefined) return CV.line
+  if (stops.length === 1) return first
+  const levels = Math.max(RAMP_LEVELS, (stops.length - 1) * STEPS_PER_STOP + 1)
+  const position = (Math.round(t * (levels - 1)) / (levels - 1)) * (stops.length - 1)
+  const from = Math.min(Math.floor(position), stops.length - 2)
+  const share = position - from
+  const low = stops[from] as string
+  const high = stops[from + 1] as string
+  if (share <= 0) return low
+  if (share >= 1) return high
+  return `color-mix(in oklab, ${high} ${Math.round(share * 100)}%, ${low})`
+}
+
+/** The ramp's anchors, low end first: the status ramp's three, or the series file's own stops. */
+export const rampStops = (ramp: RampSpec = 'good-bad'): readonly string[] =>
+  typeof ramp !== 'string'
+    ? ramp
+    : ramp === 'good-bad'
+      ? [CV.good, CV.warn, CV.bad]
+      : [CV.bad, CV.warn, CV.good]
 
 /** The ramp as one CSS gradient, low end first: the legend's bar. */
-export function rampGradientCss(ramp: 'good-bad' | 'bad-good' = 'good-bad'): string {
+export function rampGradientCss(ramp: RampSpec = 'good-bad'): string {
   return `linear-gradient(90deg, ${rampStops(ramp).join(', ')})`
 }
 

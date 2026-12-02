@@ -60,7 +60,7 @@ import { CV } from '../core/theme'
 import { FocusWrap, useCursorFocus, useFocusHandle } from '../focus'
 import type { BarLayout } from './bars-marks'
 import { AUTO_END_LABELS, lastIsPlaceable, lineMarks } from './lines-marks'
-import { phoneNamesFit } from '../labels'
+import { END_LABEL_MIN_PLOT_PX, phoneNamesFit } from '../labels'
 import type { LinesNaming } from '../labels'
 import { plainMessages, useMessages } from '../../core/messages/use-messages'
 import type { Translate } from '../../core/messages/use-messages'
@@ -101,8 +101,11 @@ export type PlotOptions<D = never> = {
   /** `RangeNavigator`: engine controls (the brush) on a plot with no y axis. */
   controls?: CartesianDefinition['controls'] | undefined
   /** Who names the lines: end labels or the legend. Default `'auto'`. */
-  naming?: LinesNaming
+  naming?: LinesNaming | undefined
 }
+
+/** The shortest chart box, px, that can hold a plot of `END_LABEL_MIN_PLOT_PX` under its x axis. */
+const END_LABEL_MIN_HEIGHT = END_LABEL_MIN_PLOT_PX + 40
 
 // A size container: the legend picks none/dots/chips from this box's width in CSS, so the server
 // HTML already carries the right one (`chart-legend.module.css`).
@@ -435,7 +438,10 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     stable.series.every((s) => s.mark === 'line') &&
     spec.y2 === undefined &&
     spec.series.every((s) => s.role !== 'reference')
-  const effective: LinesNaming = namedByLabels ? stable.naming : 'legend'
+  // A tile, a cell or a chart shorter than its end labels' room (`END_LABEL_MIN_PLOT_PX` and an axis) names no line.
+  const short =
+    stable.bare || (typeof props.height === 'number' && props.height < END_LABEL_MIN_HEIGHT)
+  const effective: LinesNaming = namedByLabels && !short ? stable.naming : 'legend'
   const placeable = labelled.every((s) => lastIsPlaceable(spec.data, spec.x, spec.xDomain, s))
   const labelsOnly = effective === 'endLabels'
   const namedAtEnds =

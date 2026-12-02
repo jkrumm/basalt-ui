@@ -31,7 +31,7 @@ Every chart, table and list that shows the page's items takes the one `useChartF
 - The figure's `value` and `delta` are the answer and never follow focus (`basalt/primitive-bypass` refuses `focus.readout` there). The focused reading goes in `period` and `status` through `focus.readout(rest, read)`, which takes any value and carries the focused item's own number beside its name ("Push day 23 Oct, 85").
 - The readout carries every measure the parts draw: list the measures each part draws and check the focus writes each one. A strip or figure that shows the focused item's breakdown reads `focus.readout` or `plot.focused`, so it never keeps the last item.
 - The readout fits one line at 390: short value forms, one measure each ("7,372 steps", "40 min mod."), the window and the name in `period` and the measures in `status`. Shoot the 390 frame on a focused datum and read both lines.
-- A held run reads `focus.span` (every held item in order: its best or its sum); `focus.readout` reads only its first. The live region says the run (`announceSpan`).
+- A held run reads `focus.span` (every held item in order: its best or its sum); `focus.readout` reads only its first. The live region says the run (`announceSpan`). A `Sparkline` on the same focus draws a held run as a band over its points, as `Lines` does, and a lone item as its guide.
 - When the period follows focus the tooltip is off (`tooltip={false}`), so one pointer opens one readout.
 - The announcement names the values a viewer compares, in the tooltip's order and with their units (`${hour}: ${a} kt, ${b} kt`), never only their difference or a verdict.
 - Charts share one cursor by default, so two cards whose readouts differ each take their own `cursor`.

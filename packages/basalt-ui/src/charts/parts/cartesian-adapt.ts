@@ -137,7 +137,10 @@ export function toEngineSeries<D>(s: Series<D>): ChartSeries<D> {
         value: s.colorBy.value,
         domain: s.colorBy.domain,
         label: s.colorBy.label,
-        ramp: s.colorBy.ramp ?? 'good-bad',
+        ramp:
+          typeof s.colorBy.ramp === 'object'
+            ? s.colorBy.ramp.map(cssColor)
+            : (s.colorBy.ramp ?? 'good-bad'),
         ...(s.colorBy.format !== undefined && { format: s.colorBy.format }),
       },
     }),
