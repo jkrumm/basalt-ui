@@ -64,16 +64,19 @@ describe('selectLayout', () => {
     expect(selectLayout({ changed, tests }).files).toEqual([])
   })
 
-  test('a changed kit page or nav model runs the tests that sweep it', () => {
+  test('a changed playground route, demo or auth file runs all three page sweeps', () => {
     const swept = [
       ...tests,
       ...['cursor-sweep', 'control-fills', 'spacing-guard'].map((n) => `${L}/${n}.layout.test.ts`),
     ]
     const pick = (file: string) =>
       names(selectLayout({ changed: [`apps/playground/src/${file}`], tests: swept }).files)
-    expect(pick('routes/kit/tree.tsx')).toEqual(['cursor-sweep'])
-    expect(pick('routes/kit/forms/basic.tsx')).toEqual(['control-fills', 'cursor-sweep'])
-    expect(pick('demo/nav-model.tsx')).toEqual(['cursor-sweep', 'spacing-guard'])
+    const all = ['control-fills', 'cursor-sweep', 'spacing-guard']
+    expect(pick('routes/kit/tree.tsx')).toEqual(all)
+    expect(pick('routes/ref/parts.tsx')).toEqual(all)
+    expect(pick('demo/nav-model.tsx')).toEqual(all)
+    expect(pick('auth/layout.tsx')).toEqual(all)
+    expect(pick('locales/kit/de.po')).toEqual([])
   })
 
   test('a changed layout test runs itself and nothing else', () => {
