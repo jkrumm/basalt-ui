@@ -14,7 +14,7 @@
 # 3. a missing peer: with a framework peer removed, `doctor` fails naming it and the build fails in
 #    `basalt()`'s gate on a line that adds it at its declared range; that line, run, makes the build pass.
 # 4. site: a stock Astro project, then `init --profile site --root src` (it wires astro.config, writes the
-#    layout, moves the stock page onto it and installs the type check: no hand edit), then `bun run check`
+#    layout, moves the stock page onto it and installs the type check: no hand edit but `site`), then `bun run check`
 #    (a page with a wrong layout prop fails it) and `astro build`: the static page ships no module script, the island page
 #    hydrates exactly one island, and `doctor` passes. A Dialog placed with no directive fails the
 #    build naming the part and the fix.
@@ -411,7 +411,7 @@ frozen
 quiet ./node_modules/.bin/astro build
 quiet ./node_modules/.bin/basalt-ui doctor
 grep -qF '"check": "bun run lint && astro check && bun run build"' package.json || { echo "FAILED: init wrote no check script on a site"; exit 1; }
-echo "site: init wired it with no hand edit; the frozen reinstall builds and doctor passes"
+echo "site: init wired it with no hand edit but `site`; the frozen reinstall builds and doctor passes"
 
 echo "==> site: a Dialog outside an island fails the build, naming the part and the fix"
 # The silent case: a component of the site's own that composes the Dialog, placed with no directive,

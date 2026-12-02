@@ -305,8 +305,8 @@ sha256 of every managed file; `init` and `sync` write it, and `init --root <path
 }
 ```
 
-`package.json` carries no `basalt` key for this. The optional one holds only what a layout needs declared:
-`app` (the Vite app of a workspace), `sibling` and `shell`.
+`package.json` carries no `basalt` key for this. The optional one holds what a layout needs declared:
+`app` (the Vite app of a workspace), `sibling` and `shell`, and the `accentHue`, `seriesModulePath` and `aiMajorSkewReason` the CLI reads there.
 
 `doctor` check 5 fails loudly (instead of a false `✓`) when the configured roots resolve to zero
 files for the v3 lint and stylelint scans. Each root's **parent** also contributes its `index.html`
