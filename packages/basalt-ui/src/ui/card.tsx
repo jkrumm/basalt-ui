@@ -20,7 +20,7 @@ import type {
 } from '../core/phase'
 import { FrameHeadBand, ICON_TILE } from '../core/frame-head'
 import { PhaseBoundary } from '../core/phase-boundary'
-import { useRetryOwner } from '../core/retry-owner'
+import { RetryElsewhere, useRetryRole } from '../core/retry-owner'
 import type { Box, BoxSlot } from '../core/ports'
 
 /**
@@ -188,7 +188,7 @@ function ErrorArm({
 }): ReactElement {
   const detail = message !== undefined && kind === undefined ? message : undefined
   const host = useContext(HostTitleContext)?.trim()
-  const showRetry = useRetryOwner(retry)
+  const { owner: showRetry, ownerName } = useRetryRole(retry, host)
   const t = useMessages(common)
   const text =
     kind === undefined && host ? t('common.couldNotLoad', host) : t(ERROR_KEY[kind ?? 'default'])
@@ -213,11 +213,14 @@ function ErrorArm({
       {detail !== undefined && arms === 'stack' && (
         <p className="text-xs text-muted-foreground">{detail}</p>
       )}
-      {retry !== undefined && showRetry && (
-        <button type="button" className={ACTION} onClick={retry}>
-          {t('common.retry')}
-        </button>
-      )}
+      {retry !== undefined &&
+        (showRetry ? (
+          <button type="button" className={ACTION} onClick={retry}>
+            {t('common.retry')}
+          </button>
+        ) : (
+          <RetryElsewhere ownerName={ownerName} />
+        ))}
     </div>
   )
 }
@@ -321,7 +324,7 @@ export type CardPhaseProps = FrameState & {
  * Renders the phase for every frame: the skeleton, the error arm, the empty arm and the stale line
  * around the body, inside one box. A throwing box slot renders the error arm and leaves the
  * neighbouring cards alone; Retry runs the slot again. Frames given one `retry` function (one query
- * result, one `Phase`) draw Retry once, on the first frame to mount; the others show their message alone.
+ * result, one `Phase`) draw Retry once, on the first frame to mount; the others show their message and say where Retry is (`Retry is on “Revenue”.`).
  * `empty` follows the one rule of every frame (`settledEmpty`): with a query of array data it holds
  * once the settled array is empty, so there it can be passed unconditionally; rows the page derived,
  * or a query of object data, say so with `when`.

@@ -10,7 +10,8 @@ import type { BasaltMessages } from './index'
  *
  * - `common.error.*`: the three one-line load failures of a frame, a chart or a table;
  * - `common.unavailable`: the lower-case word a frame prints for a missing figure;
- * - `common.couldNotLoad(noun)`: the title-named load error ("Could not load revenue."), bare with no noun.
+ * - `common.couldNotLoad(noun)`: the title-named load error ("Could not load revenue."), bare with no noun;
+ * - `common.retryOn(noun)`: where the one Retry of frames sharing a source is, "Retry is on “Revenue”.".
  */
 export type CommonMessages = Record<
   | 'common.dismiss'
@@ -93,7 +94,7 @@ export type CommonMessages = Record<
     (f: Format, name: string) => string
   > &
   Record<'common.filtersCount' | 'common.selectedCount', (f: Format, n: number) => string> &
-  Record<'common.couldNotLoad', (f: Format, noun: string) => string> &
+  Record<'common.couldNotLoad' | 'common.retryOn', (f: Format, noun: string) => string> &
   Record<'common.moreCount', (f: Format, n: number) => string>
 
 export const common = {
@@ -173,6 +174,10 @@ export const common = {
     const [first = '', ...later] = label.split(/\s+/)
     const plain = /^\p{Lu}\p{Ll}+[,.:;]?$/u.test(first) && !later.some((w) => /^\p{Lu}/u.test(w))
     return `Could not load ${plain ? label.charAt(0).toLowerCase() : label.charAt(0)}${label.slice(1)}.`
+  },
+  'common.retryOn': (_f, noun) => {
+    const label = String(noun).trim()
+    return label ? `Retry is on “${label}”.` : 'Retry is on another part.'
   },
   'common.moreCount': (f, n) => `${f.number(n)} more`,
   'common.favorites': 'Favorites',

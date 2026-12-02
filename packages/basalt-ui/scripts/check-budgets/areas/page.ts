@@ -50,7 +50,7 @@ export const rows: readonly RowDef[] = [
     // 160100 -> 160300 (Issue 3946): 160117 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 161400 with the final review's fixes (161384 measured, Issue 4250).
     // 161400 -> 161500 (Issue 4307): 161414 B measured; an overlay's title and description are lazy labels read at the provider's locale.
-    ceiling: 161500,
+    ceiling: 161700, // 161500 -> 161700 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]
@@ -59,9 +59,15 @@ export const raises: Raises = {
   'page-subpath': [
     {
       from: 161400,
+<<<<<<< HEAD
       to: 161500,
       consumer:
         "an overlay's title and description are lazy labels read at the provider's locale (Issue 4307)",
+=======
+      to: 161700,
+      consumer:
+        'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
+>>>>>>> ffc017680 (fix: a frame whose Retry a sibling draws says which frame holds it)
       repo: 'basalt-ui',
     },
     {

@@ -142,7 +142,7 @@ export const rows: readonly RowDef[] = [
     // 260900 -> 261000 (Issue 4062): 260935 B measured; a walked spark's step is its own element, so a phone card floats it.
     // 261400 with the final review's fixes (261349 measured, Issue 4250).
     // 261400 -> 261500 (Issue 4307): 261424 B measured; a lazy header, info, sub line or boolean word is not read while a column is defined.
-    ceiling: 261500,
+    ceiling: 261900, // 261500 -> 261900 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]
@@ -151,9 +151,15 @@ export const raises: Raises = {
   'table-own': [
     {
       from: 261400,
+<<<<<<< HEAD
       to: 261500,
       consumer:
         'a lazy header, info, sub line or boolean word is not read while a column is defined, so a table module imports before any catalogue is active (Issue 4307)',
+=======
+      to: 261900,
+      consumer:
+        'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
+>>>>>>> ffc017680 (fix: a frame whose Retry a sibling draws says which frame holds it)
       repo: 'basalt-ui',
     },
     {

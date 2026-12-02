@@ -611,6 +611,10 @@ export const es: BasaltMessages = {
     const label = String(noun).trim()
     return label ? `No se pudo cargar “${label}”.` : 'No se pudo cargar.'
   },
+  'common.retryOn': (_f, noun) => {
+    const label = String(noun).trim()
+    return label ? `“Reintentar” está en “${label}”.` : '“Reintentar” está en otra parte.'
+  },
   'common.moreCount': (f, n) => `${f.number(n)} más`,
   'common.favorites': 'Favoritos',
   'common.more': 'Más',

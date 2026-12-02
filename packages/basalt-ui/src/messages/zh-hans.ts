@@ -597,6 +597,10 @@ export const zhHans: BasaltMessages = {
     const label = String(noun).trim()
     return label ? `无法加载“${label}”。` : '无法加载。'
   },
+  'common.retryOn': (_f, noun) => {
+    const label = String(noun).trim()
+    return label ? `“重试”在“${label}”上。` : '“重试”在另一部分上。'
+  },
   'common.moreCount': (f, n) => `另外 ${f.number(n)} 项`,
   'common.favorites': '收藏',
   'common.more': '更多',

@@ -69,7 +69,7 @@ CardBand(props: CardBandProps): ReactElement
 Renders the phase for every frame: the skeleton, the error arm, the empty arm and the stale line
 around the body, inside one box. A throwing box slot renders the error arm and leaves the
 neighbouring cards alone; Retry runs the slot again. Frames given one `retry` function (one query
-result, one `Phase`) draw Retry once, on the first frame to mount; the others show their message alone.
+result, one `Phase`) draw Retry once, on the first frame to mount; the others show their message and say where Retry is (`Retry is on “Revenue”.`).
 `empty` follows the one rule of every frame (`settledEmpty`): with a query of array data it holds
 once the settled array is empty, so there it can be passed unconditionally; rows the page derived,
 or a query of object data, say so with `when`.

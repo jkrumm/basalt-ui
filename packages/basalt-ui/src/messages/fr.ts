@@ -626,6 +626,12 @@ export const fr: BasaltMessages = {
     const label = String(noun).trim()
     return label ? `Impossible de charger «\u00a0${label}\u00a0».` : 'Chargement impossible.'
   },
+  'common.retryOn': (_f, noun) => {
+    const label = String(noun).trim()
+    return label
+      ? `«\u00a0Réessayer\u00a0» se trouve sur «\u00a0${label}\u00a0».`
+      : '«\u00a0Réessayer\u00a0» se trouve sur une autre partie.'
+  },
   'common.moreCount': (f, n) => `${f.number(n)} de plus`,
   'common.favorites': 'Favoris',
   'common.more': 'Plus',

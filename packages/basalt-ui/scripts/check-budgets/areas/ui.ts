@@ -49,7 +49,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   alert: 6000, // 5300 B
   badge: 7800, // 7721 B with the built-in strings in the message catalogue (Issue 3945); before: 7564 B: the format door's `digits`, `signed` and `list` (Issue 3946); 7414 B: CountBadge prints through useFormat (Issue 3950); 5625 B before
   button: 9500, // 8574 B
-  card: 18000, // 17906 B with the error dot and the card phase printed only when the page passes one (Issue 4250)
+  card: 18200, // 17906 B with the error dot and the card phase printed only when the page passes one (Issue 4250); 18000 -> 18200 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
   combobox: 100800, // 100738 B with the built-in strings in the message catalogue (Issue 3945)
@@ -60,7 +60,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   field: 15000, // 13972 B
   input: 10000, // 9326 B
   kbd: 5500, // 5000 B
-  menu: 92400, // 92351 B with the built-in strings in the message catalogue (Issue 3945)
+  menu: 92500, // 92351 B with the built-in strings in the message catalogue (Issue 3945); 92400 -> 92500 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
   // 10500 -> 12100 (Issue 3614): 12026 B measured, +~1.5 KB gz: the target tick, the segments and parts forms and their share of the focus store.
   meter: 12500, // 12403 B with `segment` in the cn theme (Issue 4250)
   num: 7000, // 6236 B
@@ -74,7 +74,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   segmented: 15000, // 14087 B
   select: 104200, // 104128 B with the built-in strings in the message catalogue (Issue 3945)
   separator: 7500, // 6767 B
-  sheet: 52600, // 52562 B with the built-in strings in the message catalogue (Issue 3945)
+  sheet: 52700, // 52562 B with the built-in strings in the message catalogue (Issue 3945); 52600 -> 52700 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
   skeleton: 7200, // 7102 B: the format door's `digits`, `signed` and `list` (Issue 3946); 6522 B
   slider: 21000, // 19636 B
   'sortable-list': 18000, // 16970 B with the drag engine it loads on first registration
@@ -119,7 +119,7 @@ export const rows: readonly RowDef[] = [
     // 137600 -> 137800 (Issue 3946): 137661 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 138500 -> 138600 (Issue 4031): 138591 B measured; CardPhase reads empty by the one frame rule and its one-line error arm names its frame.
     // 138800 with the final review's fixes (138705 measured, Issue 4250).
-    ceiling: 138800,
+    ceiling: 139000, // 138800 -> 139000 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -143,7 +143,7 @@ export const rows: readonly RowDef[] = [
     // 184800 -> 185000 (Issue 3946): 184865 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 185700 -> 185800 (Issue 4031): 185786 B measured; CardPhase reads empty by the one frame rule and its one-line error arm names its frame.
     // 186000 with the final review's fixes (185910 measured, Issue 4250).
-    ceiling: 186000,
+    ceiling: 186300, // 186000 -> 186300 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -342,6 +342,13 @@ export const raises: Raises = {
   ],
   'ui-prim-menu': [
     {
+      from: 92400,
+      to: 92500,
+      consumer:
+        'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
+      repo: 'basalt-ui',
+    },
+    {
       from: 91600,
       to: 92400,
       consumer:
@@ -466,6 +473,13 @@ export const raises: Raises = {
     },
   ],
   'ui-page-ten': [
+    {
+      from: 138800,
+      to: 139000,
+      consumer:
+        'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
+      repo: 'basalt-ui',
+    },
     {
       from: 138600,
       to: 138800,
@@ -669,6 +683,13 @@ export const raises: Raises = {
   ],
   'ui-page-25': [
     {
+      from: 186000,
+      to: 186300,
+      consumer:
+        'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
+      repo: 'basalt-ui',
+    },
+    {
       from: 185800,
       to: 186000,
       consumer:
@@ -799,6 +820,13 @@ export const raises: Raises = {
   ],
   'ui-prim-card': [
     {
+      from: 18000,
+      to: 18200,
+      consumer:
+        'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
+      repo: 'basalt-ui',
+    },
+    {
       from: 17900,
       to: 18000,
       consumer:
@@ -856,6 +884,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-sheet': [
+    {
+      from: 52600,
+      to: 52700,
+      consumer:
+        'trial 3 (plan row rc-t3-parts, Issue 4315): a failed frame whose Retry a sibling draws says where it is, so a reader of the dashboard is never left with an error and no way to retry; the string joins the shared `common` table every part reads',
+      repo: 'basalt-ui',
+    },
     {
       from: 51800,
       to: 52600,

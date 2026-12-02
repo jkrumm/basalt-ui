@@ -612,6 +612,12 @@ export const de: BasaltMessages = {
     const label = String(noun).trim()
     return label ? `„${label}“ konnte nicht geladen werden.` : 'Laden fehlgeschlagen.'
   },
+  'common.retryOn': (_f, noun) => {
+    const label = String(noun).trim()
+    return label
+      ? `„Erneut versuchen“ steht bei „${label}“.`
+      : '„Erneut versuchen“ steht bei einem anderen Teil.'
+  },
   'common.moreCount': (f, n) => `${f.number(n)} weitere`,
   'common.favorites': 'Favoriten',
   'common.more': 'Mehr',
