@@ -51,6 +51,7 @@ Placed by `basalt-ui init`, refreshed by `basalt-ui sync` (`--check` gates drift
 **Skill** (in `.claude/skills/` (Claude Code); invoke it by name, or open its `SKILL.md`):
 
 - `/basalt-v3-site`: set up the site, pick a page type (landing, guide or article, docs), add an island, verify a static page ships no script.
+- `basalt-site-reviewer` (subagent, `.claude/agents/basalt-site-reviewer.md`): scores a `basalt-ui shot` out dir of the built site (`basalt-ui shot <routes> --dist dist --out <fresh dir>`) by the content rubric, per article, section and block; run it after every round, never on your own pages. Without it, say "reviewer not run".
 
 **Run the local bin** (`./node_modules/.bin/basalt-ui` or a package script), never `bunx`, `init` included: install `basalt-ui` first, then run `init` once from the local bin. In a workspace: the app package's `node_modules/.bin/basalt-ui`. Run `bun run check` before reporting.
 
