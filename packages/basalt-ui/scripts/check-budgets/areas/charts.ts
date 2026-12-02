@@ -112,7 +112,10 @@ export const rows: readonly RowDef[] = [
     // the extremes captions, so a caption level with one starts right of it.
     // 163600 -> 163700 (Issue 4250): 163601 B measured in CI, +~7 B gz for the chart card printing its phase only when the
     // page passes one, the error dot and the range navigator's end handle room.
-    ceiling: 163700,
+    // 163700 -> 164800 (Issue 4313): 164463 B measured, +~860 B gz over master (163601) for the series-file ramp, the
+    // data-extent line domain, the backing under a caption forced over a mark, the shortened band names, the held-run
+    // band of a sparkline and the end labels' minimum plot.
+    ceiling: 164800,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -163,6 +166,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 163700,
+      to: 164800,
+      consumer:
+        "trial 3's chart defaults (Issue 4313): a `colorBy` ramp from the series file, a line axis on the data's extent, a caption forced over a mark on a backing, shortened band names, a sparkline's held-run band and the end labels' minimum plot",
+      repo: 'basalt-ui',
+    },
     {
       from: 163600,
       to: 163700,
