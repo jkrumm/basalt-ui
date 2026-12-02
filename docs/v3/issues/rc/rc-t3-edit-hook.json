@@ -1,0 +1,8 @@
+{
+  "why": "Trial 3 (docs/v3/verdicts/trial-3.md) logged the editor hook twice. FRICTION.md 7: \"A change made as several edits (import first, use second) produced about 20 'blocking error' reports for states that no longer existed one edit later.\" 27: \"As in 7: every multi-step edit reports errors about a state that is already gone.\" Every builder edits in steps, so every builder pays this.",
+  "what": "packages/basalt-ui/src/cli/lint (the --hook post-edit and stop paths) and .basalt/hook.mjs as init places it; docs/agents/cli.md section on the editor hook.",
+  "change": "Measure first: replay one trial session's edit sequence against the hook and count the reports a later edit made moot. Then make post-edit report only what an edit can still own: findings of the kinds an unfinished multi-edit change produces (an unused import, an unused binding, an unresolved name the next edit defines) do not block at post-edit and are held to the stop hook, which lints the final state; every other finding blocks as today. Write the split into docs/agents/cli.md.",
+  "acceptance": "The replayed sequence blocks only on findings still present at stop; a seeded real offender (a color literal) still blocks at post-edit; a test holds both. `make check` passes.",
+  "out_of_scope": "Lint rule content.",
+  "commits": "Conventional, empty scope, header at most 80 characters, packages/basalt-ui/** in its own commits. Never feat!: and no BREAKING CHANGE footer (docs/release.md). A changed or removed export, prop, rule id or CLI flag gets its row in migrations/areas and regenerates the docs in the same PR. Never edit CHANGELOG.md."
+}
