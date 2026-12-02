@@ -285,9 +285,11 @@ const check3 = (name: string): Check => ({
         | Record<string, string>
         | undefined
       const required = [
-        ...REACT_PEERS,
-        ...RUNTIME_PEERS[manifest.profile],
-        ...BUILD_PEERS[manifest.profile],
+        ...new Set([
+          ...REACT_PEERS,
+          ...RUNTIME_PEERS[manifest.profile],
+          ...BUILD_PEERS[manifest.profile],
+        ]),
       ]
       // The profile's peers must be declared; any other peer the app declares (an optional one
       // such as the table library) is held to its range the same way.

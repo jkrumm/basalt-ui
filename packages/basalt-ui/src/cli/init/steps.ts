@@ -30,7 +30,7 @@ import { isSiblingApp } from '../resolver'
 import { sync } from '../sync'
 import { claimPrefix } from '../sync/sibling'
 import { tokensCss } from '../tokens-css'
-import { DEFAULT_VIEWPORTS } from '../shot/types'
+import { DEFAULT_VIEWPORTS, LAST_SHOT } from '../shot/types'
 import {
   ASTRO_CONFIGS,
   hasBasaltAstro,
@@ -763,9 +763,6 @@ const extraOutAbs = (ctx: Ctx): string | null =>
 /** What `basalt-ui shot --out shots-<n>` writes: a fresh directory per round, never tracked. */
 export const SHOTS_IGNORE = 'shots-*/'
 
-/** The pointer `shot` keeps at its latest round, local to one checkout. */
-export const LAST_SHOT_IGNORE = '.basalt/last-shot.json'
-
 /**
  * `<viteDir>/.gitignore` lists `.basalt/sources.css` (regenerated on every run) and the `shot`
  * rounds (`SHOTS_IGNORE`), each once; the file is created when it is missing.
@@ -773,7 +770,7 @@ export const LAST_SHOT_IGNORE = '.basalt/last-shot.json'
 function ignoreGenerated(
   ctx: Ctx,
   viteDir: string,
-  entries: readonly string[] = [SOURCES_PATH, SHOTS_IGNORE, LAST_SHOT_IGNORE],
+  entries: readonly string[] = [SOURCES_PATH, SHOTS_IGNORE, LAST_SHOT],
 ): void {
   const file = viteDir === '.' ? '.gitignore' : `${viteDir}/.gitignore`
   const text = readText(ctx.root, file) ?? ''
