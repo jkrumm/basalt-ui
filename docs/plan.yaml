@@ -304,12 +304,114 @@ rows:
     after: [rc-trial-build, rc-site-trial-build, rc-phone-names]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/rc/rc-trial-verdict.json' }
+  - key: rc-t3-locale-setup
+    title: 'init --locales wires the catalogue: a bilingual scaffold passes its own lint and check'
+    repo: basalt-ui
+    kind: feature
+    lane: browser
+    after: [rc-trial-verdict]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-t3-locale-setup.json' }
+  - key: rc-t3-lazy-labels
+    title: 'Lazy labels read at render: table headers, overlay titles, literals in module constants'
+    repo: basalt-ui
+    kind: feature
+    lane: browser
+    after: [rc-trial-verdict]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-t3-lazy-labels.json' }
+  - key: rc-t3-edit-hook
+    title: 'The edit hook blocks only on what the final state still holds'
+    repo: basalt-ui
+    kind: chore
+    lane: browser
+    after: [rc-trial-verdict]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-t3-edit-hook.json' }
+  - key: rc-t3-init-app
+    title: 'init leaves a clean app: no create-vite leftovers, a test lane, the formatter, one lint pass'
+    repo: basalt-ui
+    kind: feature
+    lane: browser
+    after: [rc-trial-verdict]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-t3-init-app.json' }
+  - key: rc-t3-site-setup
+    title: 'The site profile is set up as a site: messages, layout, type check, README and listings'
+    repo: basalt-ui
+    kind: feature
+    lane: browser
+    after: [rc-trial-verdict]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-t3-site-setup.json' }
+  - key: rc-t3-site-content
+    title: 'Site content for the owner port: MDX and Markdown code, notes parts, a larger display, tags'
+    repo: basalt-ui
+    kind: feature
+    lane: browser
+    after: [rc-trial-verdict]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-t3-site-content.json' }
+  - key: rc-t3-weight
+    title: 'A static page ships only the theme boot; no unused bundles; a quiet first app build'
+    repo: basalt-ui
+    kind: chore
+    lane: browser
+    after: [rc-trial-verdict]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-t3-weight.json' }
+  - key: rc-t3-charts
+    title: 'Chart defaults from trial 3: a ramp for colorBy, a data-extent line axis, held-run focus'
+    repo: basalt-ui
+    kind: feature
+    lane: browser
+    after: [rc-trial-verdict]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-t3-charts.json' }
+  - key: rc-t3-empty-object
+    title: 'A frame given object data never holds empty without when'
+    repo: basalt-ui
+    kind: chore
+    lane: browser
+    after: [rc-trial-verdict]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-t3-empty-object.json' }
+  - key: rc-t3-parts
+    title: 'Part defects from trial 3: range navigator at rest, Retry per frame, a docked record, c.date time'
+    repo: basalt-ui
+    kind: chore
+    lane: browser
+    after: [rc-trial-verdict]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-t3-parts.json' }
+  - key: rc-t3-shot
+    title: 'shot for real pages: open streams, typed forced states, a content rubric for sites'
+    repo: basalt-ui
+    kind: chore
+    lane: browser
+    after: [rc-trial-verdict]
+    after_needs: shipped
+    facts: { 'brief': 'docs/v3/issues/rc/rc-t3-shot.json' }
   - key: rc-release
     title: "Release basalt-ui 3.0.0: the readiness page, the owner's go, make release, verify"
     repo: basalt-ui
     kind: chore
     seat: { tier: opus, effort: high, why: 'the first publish of the major, owner-gated' }
     checkpoint: gate
-    after: [rc-trial-verdict]
+    after:
+      [
+        rc-trial-verdict,
+        rc-t3-locale-setup,
+        rc-t3-lazy-labels,
+        rc-t3-edit-hook,
+        rc-t3-init-app,
+        rc-t3-site-setup,
+        rc-t3-site-content,
+        rc-t3-weight,
+        rc-t3-charts,
+        rc-t3-empty-object,
+        rc-t3-parts,
+        rc-t3-shot,
+      ]
     after_needs: shipped
     facts: { 'brief': 'docs/v3/issues/rc/rc-release.json' }
