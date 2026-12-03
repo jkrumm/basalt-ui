@@ -77,6 +77,7 @@ describe('check 12: app wiring', () => {
     )
     expect(r.status).toBe('fail')
     expect(r.detail).toContain('autoCodeSplitting')
+    expect(r.detail).toContain('searched for vite.config.* in .')
   })
 
   it('asks no autoCodeSplitting of a route tree built in code', async () => {
