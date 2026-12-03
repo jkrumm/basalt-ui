@@ -284,7 +284,7 @@ export const SURFACES = {
     rule: 'page',
     skill: ['basalt-design'],
     description:
-      'v3 page composites — Page, PageBar, PageAside, Section, SplitPage, InnerNav, QueryState, overlays, and the article parts (Prose, Callout, Toc, ArticleLayout)',
+      'v3 page composites — Page, PageBar, PageAside, Section, SplitPage, InnerNav, QueryState, overlays, runs (createRunQueue, useRuns, RunButton, RunList), and the article parts (Prose, Callout, Toc, ArticleLayout)',
     globs: { shipped: [], repo: ['packages/basalt-ui/src/page/**'] },
     forbiddenImports: [],
   },

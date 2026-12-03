@@ -19,6 +19,13 @@ function stepDuration(f: Format, ms: number): string {
   return rest === 0 ? `${hours} 小时` : `${hours} 小时 ${f.number(rest)} 分钟`
 }
 
+/** Under a minute a run's time keeps a decimal, so a quick command does not read as zero. */
+function runTime(f: Format, ms: number): string {
+  return ms < 60_000
+    ? f.number(ms / 1000, { style: 'unit', unit: 'second', maximumFractionDigits: 1 })
+    : f.duration(ms, 'compact')
+}
+
 const COLOR_NAMES: ReadonlyMap<string, string> = new Map([
   ['neutral', '灰色'],
   ['brand', '品牌色'],
@@ -509,6 +516,18 @@ export const zhHans: BasaltMessages = {
   'page.propertyRange': (f, min, max) =>
     `错误：请输入 ${f.number(min)} 到 ${f.number(max)} 之间的数字。`,
   'page.minRead': (f, minutes) => `阅读约 ${f.number(minutes)} 分钟`,
+
+  // runs
+  'runs.list': '运行记录',
+  'runs.waiting': '等待中',
+  'runs.running': '运行中',
+  'runs.waitingHint': '正在等待前一个命令。',
+  'runs.stepOk': '成功',
+  'runs.stepFailed': '失败',
+  'runs.elapsed': (f, ms) => `已运行 ${f.duration(ms, 'compact')}。`,
+  'runs.finished': (f, ms) => `用时 ${runTime(f, ms)}。`,
+  'runs.failed': (_f, label) => `${label}：失败`,
+  'runs.steps': (f, count) => `步骤（${f.number(count)}）`,
 
   // schedule
   'schedule.railContent': '日程旁的内容',

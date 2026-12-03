@@ -15,7 +15,8 @@ export const rows: readonly RowDef[] = [
     order: 440,
     label: 'public value symbols, ./page (exact, export-surface shard)',
     // 28 -> 29 (Issue 3745): 29 measured.
-    ceiling: 29, // Issue 3106 (shell nav): `FavoriteToggle`, `useFavorite`; Issue 2995 (settings grammar): `SettingsLayout`; v3 dock: `Dock`; v3 peek: `Peek`; Issue 3087: `PropertyList`
+    // 29 -> 33 (Issue 4444): the run queue, its button and its list.
+    ceiling: 33, // Issue 3106 (shell nav): `FavoriteToggle`, `useFavorite`; Issue 2995 (settings grammar): `SettingsLayout`; v3 dock: `Dock`; v3 peek: `Peek`; Issue 3087: `PropertyList`
     measure: () => readSurface()['./page']?.length ?? 0,
   },
   {
@@ -50,13 +51,21 @@ export const rows: readonly RowDef[] = [
     // 160100 -> 160300 (Issue 3946): 160117 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 161400 with the final review's fixes (161384 measured, Issue 4250).
     // 161400 -> 161500 (Issue 4307): 161414 B measured; an overlay's title and description are lazy labels read at the provider's locale.
-    ceiling: 161700, // 161500 -> 161700 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
+    // 161700 -> 163900 (Issue 4444): 163863 B measured; the run queue, RunButton and RunList.
+    ceiling: 163900, // 161500 -> 161700 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]
 
 export const raises: Raises = {
   'page-subpath': [
+    {
+      from: 161700,
+      to: 163900,
+      consumer:
+        '`createRunQueue`, `RunButton`, `RunList`, `useRuns` from `./page` (Issue 4444): the home hub web app hand-builds a run store, a command button and a run list (apps/hub/web/src/lib/actions.ts, components/action-button.tsx, components/run-list.tsx) for TV commands that take 20 to 40 s',
+      repo: 'home',
+    },
     {
       from: 161500,
       to: 161700,
@@ -241,6 +250,13 @@ export const raises: Raises = {
     },
   ],
   'page-symbols': [
+    {
+      from: 29,
+      to: 33,
+      consumer:
+        '`createRunQueue`, `RunButton`, `RunList`, `useRuns` from `./page` (Issue 4444): the home hub web app hand-builds a run store, a command button and a run list (apps/hub/web/src/lib/actions.ts, components/action-button.tsx, components/run-list.tsx) for TV commands that take 20 to 40 s',
+      repo: 'home',
+    },
     {
       from: 28,
       to: 29,

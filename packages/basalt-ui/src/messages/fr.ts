@@ -38,6 +38,13 @@ const STREAM_STATE: ReadonlyMap<string, string> = new Map([
   ['done', 'Terminé'],
 ])
 
+/** Under a minute a run's time keeps a decimal, so a quick command does not read as zero. */
+function runTime(f: Format, ms: number): string {
+  return ms < 60_000
+    ? f.number(ms / 1000, { style: 'unit', unit: 'second', maximumFractionDigits: 1 })
+    : f.duration(ms, 'compact')
+}
+
 const COLOR_NAMES: ReadonlyMap<string, string> = new Map([
   ['neutral', 'Gris'],
   ['brand', 'Couleur de marque'],
@@ -537,6 +544,18 @@ export const fr: BasaltMessages = {
   'page.propertyRange': (f, min, max) =>
     `Erreur\u00a0: saisissez un nombre compris entre ${f.number(min)} et ${f.number(max)}.`,
   'page.minRead': (f, minutes) => `${f.number(minutes)}\u00a0min de lecture`,
+
+  // runs
+  'runs.list': 'Exécutions',
+  'runs.waiting': 'En attente',
+  'runs.running': 'En cours',
+  'runs.waitingHint': 'En attente de la commande précédente.',
+  'runs.stepOk': 'réussi',
+  'runs.stepFailed': 'échoué',
+  'runs.elapsed': (f, ms) => `En cours depuis ${f.duration(ms, 'compact')}.`,
+  'runs.finished': (f, ms) => `Terminé en ${runTime(f, ms)}.`,
+  'runs.failed': (_f, label) => `${label}\u00a0: échec`,
+  'runs.steps': (f, count) => `Étapes (${f.number(count)})`,
 
   // schedule
   'schedule.railContent': 'À côté du planning',
