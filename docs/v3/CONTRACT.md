@@ -68,6 +68,7 @@ One import path per symbol. The generated docs under `node_modules/basalt-ui/doc
 | `basalt-ui/messages/zh-hans` | headless | none |
 | `basalt-ui/shell` | ui | `@tanstack/react-router` |
 | `basalt-ui/lint` | build-tooling | none |
+| `basalt-ui/lint/shadcn` | build-tooling | `@shadcn/lint` |
 | `basalt-ui/stylelint` | build-tooling | none |
 | `basalt-ui/testing` | build-tooling | `@axe-core/playwright` |
 | `basalt-ui/theme-script` | build-tooling | none |

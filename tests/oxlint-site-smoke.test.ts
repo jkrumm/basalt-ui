@@ -44,9 +44,23 @@ beforeAll(async () => {
     naming: 'lint.mjs',
   })
   if (!build.success) throw new Error(`plugin bundle failed: ${build.logs.join('\n')}`)
+  // The bought rules' wrapper: `@shadcn/lint` stays external and resolves through the symlink below.
+  const wrapper = await Bun.build({
+    entrypoints: [join(PKG, 'src/lint/shadcn.ts')],
+    outdir: join(nm, 'basalt-ui'),
+    target: 'node',
+    format: 'esm',
+    naming: 'shadcn.mjs',
+    external: ['@shadcn/lint'],
+  })
+  if (!wrapper.success) throw new Error(`wrapper bundle failed: ${wrapper.logs.join('\n')}`)
   put(
     join(nm, 'basalt-ui/package.json'),
-    JSON.stringify({ name: 'basalt-ui', type: 'module', exports: { './lint': './lint.mjs' } }),
+    JSON.stringify({
+      name: 'basalt-ui',
+      type: 'module',
+      exports: { './lint': './lint.mjs', './lint/shadcn': './shadcn.mjs' },
+    }),
   )
   copyFileSync(
     join(PKG, 'configs/oxlint-site.json'),
