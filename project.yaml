@@ -36,7 +36,24 @@ lanes:
 # `network`: tests/live/poller/query-5101 (unit) installs its own pinned Query core with `bun install --frozen-lockfile`
 # at test time, and the layout test one-look/tokens-install `bun add`s the packed package. `git`: `unit-fast` runs
 # `bun test --changed=<merge base sha>`; its files are picked in front of the slot.
+# `static` and `pack` are verdicts alone (Makefile `check-static`, `check-pack`): the lead's check builds the package on the mini
+# first, and `carry` takes that dist to the step host. `git`: the contract-frozen gate reads origin/master. `network`: the pack
+# test's scratch installs read the registry; it builds the package itself.
 steps:
+  static:
+    make: check-static
+    needs: [git]
+    remote: true
+    dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
+    carry: [packages/basalt-ui/dist]
+  pack:
+    make: check-pack
+    needs: [network]
+    remote: true
+    dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
+    carry: [packages/basalt-ui/dist]
   unit:
     make: test
     needs: [browser, network]

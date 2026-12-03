@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 /**
  * `make check-fast` is the lead's check and runs after every change a lead authors, in the mini's test slots. The
@@ -53,6 +55,27 @@ describe('the check tiers', () => {
     expect(recipes('check-fast')).toContain('check-pack-fast')
     expect(recipes('check-pack-fast')).toContain('scripts/pack-select.ts')
     expect(recipes('check-pack')).toContain('bun run pack-test')
+  })
+
+  // The factory places whatever command is slotted under a declared step's name, and the step host returns no file.
+  test('the static and pack slots take only their verdict-only targets', () => {
+    const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
+    for (const [slot, target] of [
+      ['static', 'check-static'],
+      ['pack', 'check-pack'],
+    ]) {
+      const taken = [...makefile.matchAll(new RegExp(`\\$\\(call slot,${slot}\\)([^;\\n]*)`, 'g'))]
+      expect(taken.length).toBeGreaterThan(0)
+      for (const [, command] of taken)
+        expect(command?.trim()).toBe(`$(MAKE) --no-print-directory ${target}`)
+    }
+  })
+
+  test('check-fast builds the package here, before the static step reads its dist', () => {
+    const fast = recipes('check-fast')
+    const build = fast.indexOf('cd packages/basalt-ui && bun run build')
+    expect(build).toBeGreaterThan(-1)
+    expect(fast.indexOf('bun run pre:static')).toBeGreaterThan(build)
   })
 
   test('check runs the pack test whole', () => {
