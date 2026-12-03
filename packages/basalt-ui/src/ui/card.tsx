@@ -135,16 +135,22 @@ export type CardBandProps = Omit<FrameHead, 'title'> & {
   menu?: CardMenuEntries | undefined
   /** Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer. Default true. */
   contextMenu?: boolean | undefined
+  /** The title wraps onto further lines instead of ending in an ellipsis: set it where the title is a sentence. */
+  wrap?: boolean | undefined
 }
 
 /**
  * The head every frame shares, for a hand-built card: the icon tile, the title with its definition
  * glyph and badge, a subtitle of facts, up to three actions, up to two controls and the menu, on the
  * card's left edge. `StatCard`, `ChartCard` and `DataPanel` draw this same part, so a hand-built frame
- * reads as a shipped one. Data only: no node, no class.
+ * reads as a shipped one. Data only: no node, no class. The title is one line that ends in an ellipsis;
+ * `wrap` lets a title that is a sentence take as many lines as it needs.
  *
  * @example
  * <CardBand icon={GitMerge} title="Shipped" subtitle={['vs last week', '12 repos']} badge={{ label: 'Live', tone: 'good', dot: true }} />
+ *
+ * @example
+ * <CardBand wrap title="This page is out of date: reload to see the latest room" />
  */
 export function CardBand(props: CardBandProps): ReactElement {
   return <FrameHeadBand slot="card" {...props} />

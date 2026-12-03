@@ -49,7 +49,8 @@ IconTile({ className, ...props }: PartProps<"span">): ReactElement
 The head every frame shares, for a hand-built card: the icon tile, the title with its definition
 glyph and badge, a subtitle of facts, up to three actions, up to two controls and the menu, on the
 card's left edge. `StatCard`, `ChartCard` and `DataPanel` draw this same part, so a hand-built frame
-reads as a shipped one. Data only: no node, no class.
+reads as a shipped one. Data only: no node, no class. The title is one line that ends in an ellipsis;
+`wrap` lets a title that is a sentence take as many lines as it needs.
 
 ```ts
 CardBand(props: CardBandProps): ReactElement
@@ -63,6 +64,7 @@ CardBand(props: CardBandProps): ReactElement
   controls?: HeadControls  // One or two controls; a third does not compile
   menu?: CardMenuEntries  // The card's menu: two or more actions
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer
+  wrap?: boolean  // The title wraps onto further lines instead of ending in an ellipsis: set it where the title is a sentence
 ```
 
 ### `CardPhase`

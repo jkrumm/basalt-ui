@@ -16,6 +16,7 @@
   "ArticleLayout": "basalt-ui-obsidian:packages/basalt-ui-obsidian/src/render/note-view.tsx",
   "externalHref": "basalt-ui:apps/playground/src/routes/kit/forms/-create-service.tsx (a created service links its name to the repository URL the form took)",
   "BandStrip": "linewatch:web/src/charts/availability-strip.tsx",
+  "BarTitle": "free-planning-poker:apps/room/src/shell/bar.tsx (the room's own top bar names the screen; the raw h1 waiver drops)",
   "BarList": "argo:apps/dashboard/src/features/usage-tracking/charts/top-projects.tsx",
   "Bars": "argo:apps/dashboard/src/features/walking-pad/charts/daily-activity-chart.tsx",
   "basalt": "linewatch:web/vite.config.ts",

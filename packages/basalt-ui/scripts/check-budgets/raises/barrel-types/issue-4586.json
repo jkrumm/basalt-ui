@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "the room draws its own top bar outside `Page` and a status card whose title is a sentence (Issue 4586); `BarTitleProps` from `./page`; a bar wrapper types its title props off it",
+  "repo": "free-planning-poker"
+}

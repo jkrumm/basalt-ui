@@ -295,19 +295,24 @@ export function HeadTool({ action }: { action: HeadAction }): ReactElement {
   return <ButtonTool action={action} />
 }
 
-const TITLE = 'm-0 min-w-0 truncate text-md font-semibold tracking-tight text-foreground'
+const TITLE = 'm-0 min-w-0 text-md font-semibold tracking-tight text-foreground'
+const TITLE_ONE_LINE = 'truncate'
+const TITLE_WRAPPED = 'leading-5 [overflow-wrap:anywhere]'
 
 /** The title: a heading of the given level, `h3` without one. */
 function Title({
   level,
+  wrap,
   children,
 }: {
   level: FrameHead['headingLevel']
+  wrap: boolean
   children: ReactNode
 }): ReactElement {
-  if (level === 2) return <h2 className={TITLE}>{children}</h2>
-  if (level === 4) return <h4 className={TITLE}>{children}</h4>
-  return <h3 className={TITLE}>{children}</h3>
+  const className = cn(TITLE, wrap ? TITLE_WRAPPED : TITLE_ONE_LINE)
+  if (level === 2) return <h2 className={className}>{children}</h2>
+  if (level === 4) return <h4 className={className}>{children}</h4>
+  return <h3 className={className}>{children}</h3>
 }
 
 /** The definition: one block per entry. Spans only, as the glyph's panel sits where a paragraph may. */
@@ -330,6 +335,8 @@ export type FrameHeadBandProps = Omit<FrameHead, 'title'> & {
   contextMenu?: boolean | undefined
   /** The standard items a right click lists under `menu`. */
   standard?: ((card: HTMLElement) => readonly Action[]) | undefined
+  /** The title wraps onto further lines instead of ending in an ellipsis: a card whose title is a sentence. */
+  wrap?: boolean | undefined
   /** The data-slot prefix of the controls and menu boxes (`chart`, `data-panel`, `stat`, `card`). */
   slot: string
   /** The frame's own tools after the actions (a chart card's expand). */
@@ -359,6 +366,7 @@ export function FrameHeadBand({
   slot,
   tools,
   raised = false,
+  wrap = false,
 }: FrameHeadBandProps): ReactElement {
   const t = useMessages(common)
   const actions = given.filter((action): action is HeadAction => action !== undefined)
@@ -376,11 +384,15 @@ export function FrameHeadBand({
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <div className="flex h-5 min-w-0 items-center gap-1.5">
+        <div
+          className={cn('flex min-w-0 gap-1.5', wrap ? 'min-h-5 items-start' : 'h-5 items-center')}
+        >
           {title === undefined ? (
             <div aria-hidden="true" className={cn(BAR, 'h-4 w-32')} />
           ) : (
-            <Title level={headingLevel}>{title}</Title>
+            <Title level={headingLevel} wrap={wrap}>
+              {title}
+            </Title>
           )}
           {title !== undefined && info !== undefined && info.length > 0 && (
             <InfoGlyph title={title} className={cn(z, '-my-0.5 -ml-1')}>

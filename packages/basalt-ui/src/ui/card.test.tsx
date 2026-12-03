@@ -24,6 +24,15 @@ describe('card module', () => {
     expect(container.firstElementChild?.tagName).toBe('DIV')
   })
 
+  test('wrap lets the band title take lines; the default stays one truncated line', () => {
+    const { getByText, rerender } = render(<CardBand title="This page is out of date" />)
+    expect(getByText('This page is out of date').className).toContain('truncate')
+    rerender(<CardBand wrap title="This page is out of date" />)
+    const title = getByText('This page is out of date')
+    expect(title.className).not.toContain('truncate')
+    expect(title.className).toContain('[overflow-wrap:anywhere]')
+  })
+
   test('server render keeps the slot', () => {
     const html = renderToString(
       <Card>
