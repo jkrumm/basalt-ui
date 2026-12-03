@@ -281,7 +281,7 @@ export const USAGE =
   'invocation cwd — nothing inferred, nothing descended into (sync alone looks UP for the manifest\n' +
   'that declares the directory).\n' +
   '\n' +
-  'Every subcommand accepts --help / -h to print this message and exit without running; `eject --help` and `add --help`\n' +
+  'Every subcommand accepts --help / -h to print this message and exit without running; `init --help`, `eject --help` and `add --help`\n' +
   'print their own flags and exit codes.\n' +
   '--version / -v prints the resolved package version and exits 0 — the one command that proves\n' +
   'WHICH basalt-ui ran, which a `bunx` cache can otherwise make a lie. An unknown command or an\n' +

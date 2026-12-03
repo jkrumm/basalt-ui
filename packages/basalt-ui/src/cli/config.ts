@@ -7,7 +7,7 @@ export type BasaltConfig = {
    * The Vite app's directory relative to the install root, for a workspace monorepo whose manifest,
    * `.claude/` and AGENTS block live at the root. App-scoped checks (`tsconfig-base`, `app-wiring`)
    * and the router seeds target it. Default: the single workspace package that depends on basalt-ui
-   * and has a Vite entry, else the root itself.
+   * and has a Vite entry (among two, the one the manifest declares an app root in), else the root itself.
    *
    * @example
    * { app: 'apps/dashboard' }

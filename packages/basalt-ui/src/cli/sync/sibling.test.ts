@@ -181,7 +181,7 @@ describe('the resolver', () => {
       join(dir, 'apps/z/package.json'),
       JSON.stringify({ name: 'z', dependencies: { 'basalt-ui': '*' } }),
     )
-    writeFileSync(join(dir, 'apps/z/src/main.tsx'), '// z\n')
+    writeFileSync(join(dir, 'apps/z/src/main.tsx'), "import 'basalt-ui/tailwind.css'\n")
     const result = await rootSync(dir)
     expect(result.code).toBe(1)
     expect(result.log).toContain('workspace packages depend on basalt-ui and have a Vite entry')

@@ -399,7 +399,10 @@ describe('init: the budget, the install and the seeds', () => {
       const dir = repo()
       await runInit(['--profile', profile], dir)
       const read = readBudget(dir)
-      expect('budget' in read && read.budget).toEqual(seedBudget(profile))
+      expect('budget' in read && read.budget).toEqual({
+        ...seedBudget(profile),
+        rootFloors: { '.': profile },
+      })
     }
   })
 

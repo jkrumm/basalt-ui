@@ -55,10 +55,13 @@ describe('run() --help short-circuits before dispatch', () => {
     expect(readdirSync(dir)).toEqual(['package.json'])
   })
 
-  it('`init --help` prints usage and exits 0 without scaffolding anything', () => {
+  it('`init --help` prints init’s own flags and exits 0 without scaffolding anything', () => {
     const { code, log } = capture(() => run(['init', '--help'], dir))
     expect(code).toBe(0)
-    expect(log).toContain('Usage: basalt')
+    expect(log).toStartWith('init --profile')
+    expect(log).toContain('--locales names the languages')
+    expect(log).toContain('--harness names the agent harnesses')
+    expect(log).not.toContain('sync [--check]')
     expect(existsSync(resolve(dir, MANIFEST_PATH))).toBe(false)
     expect(readdirSync(dir)).toEqual(['package.json'])
   })
