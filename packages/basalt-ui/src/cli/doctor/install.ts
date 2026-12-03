@@ -3,7 +3,7 @@
  * the installed version against the declared one, and the peers the profile needs.
  */
 import { existsSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { dirname, relative, resolve } from 'node:path'
 
 import { readBudget } from '../budget'
 import { findBasaltInstall } from '../index'
@@ -12,6 +12,7 @@ import { defaultBaseRef, rootFindings } from '../../lint/weakened'
 import type { Profile } from '../manifest'
 import { installAllCommand } from '../package-manager'
 import { BUILD_PEERS, peerAddLine, RUNTIME_PEERS, satisfiesRange } from '../peers'
+import { peerHome, unplacedPeers } from '../resolver'
 import { importedPackageNames } from '../source-text'
 import {
   compareVersions,
@@ -133,9 +134,9 @@ const DEP_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies'] as co
 
 type Declared = { dir: string; deps: Record<string, string> }
 
-/** The `package.json` at the install root and at the package of every declared root. */
-function declaredDeps(root: string, roots: readonly string[]): Declared[] {
-  const dirs = new Set<string>([root])
+/** The `package.json` at the install root, at the peers' home and at every declared root's package. */
+function declaredDeps(root: string, roots: readonly string[], home: string): Declared[] {
+  const dirs = new Set<string>([root, home])
   for (const rel of roots) {
     for (let dir = resolve(root, rel); dir.startsWith(root) && dir !== root; dir = dirname(dir)) {
       if (existsSync(resolve(dir, 'package.json'))) {
@@ -234,7 +235,7 @@ function importedPackages(root: string): Set<string> {
 function engineLines(
   ctx: Ctx,
   packages: readonly Declared[],
-  add: (engine: string, range: string) => string,
+  add: (engine: string, range: string, dir: string) => string,
 ): { findings: string[]; removable: string[] } {
   const engines = (readJson(ctx.pkgRoot, 'package.json')?.['dependencies'] ?? {}) as Record<
     string,
@@ -254,9 +255,9 @@ function engineLines(
     }
     const owner = packages.find((p) => name in p.deps)
     const installed = owner === undefined ? null : installedVersion(owner.dir, name)
-    if (installed !== null && !satisfiesRange(installed, range)) {
+    if (owner !== undefined && installed !== null && !satisfiesRange(installed, range)) {
       findings.push(
-        `${name} ${installed} is installed but basalt-ui ships ${range}, so there are two copies: run ${add(name, range)}`,
+        `${name} ${installed} is installed but basalt-ui ships ${range}, so there are two copies: run ${add(name, range, owner.dir)}`,
       )
     }
   }
@@ -268,17 +269,23 @@ const check3 = (name: string): Check => ({
   name,
   run: (ctx) => {
     const manifest = need(ctx)
-    const packages = declaredDeps(
-      ctx.root,
-      rootsOf(manifest).map(([r]) => r),
-    )
+    const roots = rootsOf(manifest).map(([r]) => r)
+    const home = peerHome(ctx.root, roots)
+    const packages = declaredDeps(ctx.root, roots, home)
     const findings: string[] = []
-    const add = (peer: string, range: string | undefined): string =>
-      peerAddLine(
-        ctx.root,
+    // The line names the package it runs in: a declared peer's own, a missing one's `init` home.
+    const add = (peer: string, range: string | undefined, declaredIn?: string): string => {
+      const dir = declaredIn ?? home
+      const line = peerAddLine(
+        dir,
         [[peer, range]],
         manifest.profile !== 'tokens' && BUILD_PEERS[manifest.profile].includes(peer),
       )
+      const unplaced = declaredIn === undefined ? unplacedPeers(ctx.root, home) : null
+      if (unplaced !== null) return `in the app package: ${line.replace(' -w ', ' ')} (${unplaced})`
+      const at = relative(ctx.root, dir)
+      return at === '' ? line : `in ${at}: ${line}`
+    }
 
     if (manifest.profile !== 'tokens') {
       const ranges = readJson(ctx.pkgRoot, 'package.json')?.['peerDependencies'] as
@@ -315,7 +322,7 @@ const check3 = (name: string): Check => ({
           }
         } else if (range !== undefined && !satisfiesRange(installed, range)) {
           findings.push(
-            `${peer} ${installed} is installed but basalt-ui declares ${range}: run ${add(peer, range)}`,
+            `${peer} ${installed} is installed but basalt-ui declares ${range}: run ${add(peer, range, declared.dir)}`,
           )
         }
       }

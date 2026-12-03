@@ -109,7 +109,8 @@ export const rows: readonly RowDef[] = [
     // 18112 -> 18331 (Issue 4417): the adoption baseline, per-file per-rule counts that lint and the edit hooks hold and only lower (cli/lint/baseline.ts, index.ts, hook.ts), and bespoke directories reaching the stylelint preset (cli/presets.ts). Consumer: free-planning-poker, whose room and arena screens needed 84 line waivers to adopt.
     // 18331 -> 18358 (Issue 4414): `tokens:css --pick <token,…>` cuts the sheet to the named tokens and what they reference (cli/tokens-css.ts, help.ts). Consumer: a standalone HTML template that inlines its tokens, the software-factory Console's.
     // 18358 -> 18468 (Issue 4412): `migrate` matches a `file:` row against the app's own sources and their importers (cli/migrate/), and doctor and `eject --adopt` read which frozen slots a copy lacks and whether adopt would take it, so doctor says delete and import where adopt cannot pass (cli/eject/dropped-slots.ts). Consumer: console, whose nine shadcn copies under components/ui had no row.
-    ceiling: 18468,
+    // 18468 -> 18486 (Issue 4482): doctor check 3 names the package each peer fix line runs in, with init's resolution moved to cli/resolver.ts (peerHome, unplacedPeers; cli/doctor/install.ts).
+    ceiling: 18486,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -119,6 +120,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 18468,
+      to: 18486,
+      consumer:
+        'doctor in a Bun workspace names the app package in a peer fix line, so following it from the root does not declare the peer where the app cannot see it (Issue 4482)',
+      repo: 'free-planning-poker',
+    },
     {
       from: 18358,
       to: 18468,

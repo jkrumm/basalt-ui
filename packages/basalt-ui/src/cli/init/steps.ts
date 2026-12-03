@@ -6,7 +6,7 @@
  */
 import { SOURCES_PATH } from '../../vite/sources'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import { BUDGET_PATH, seedBudget, writeBudget } from '../budget'
 import { detectHarnesses, placedDirs, placementFor } from '../harness'
@@ -27,7 +27,7 @@ import { parseJsonc, readIfExists } from '../source-text'
 import { collectWorkspacePackages, findRepoRoot, readBasaltConfig, resolveAppDir } from '../index'
 import { ROUTER_PLUGIN_OPTIONS } from '../route-tree'
 import { VITE_CONFIGS } from '../router-wiring'
-import { isSiblingApp } from '../resolver'
+import { isSiblingApp, peerHome, unplacedPeers } from '../resolver'
 import { sync } from '../sync'
 import { claimPrefix } from '../sync/sibling'
 import { tokensCss } from '../tokens-css'
@@ -441,24 +441,6 @@ export function peerPlan(
 export const installCommand = (root: string, specs: string[], dev = true): string[] =>
   addCommand(root, specs, dev)
 
-/**
- * The package the peers install into: a sibling install is its own package; else the workspace
- * package that holds the first declared root (the nearest `package.json` between it and the install
- * root), else the app `resolveAppDir` names, else the install root. A dependency declared at a
- * workspace root is invisible to an app under an isolated linker, so it never lands there for a
- * workspace app.
- */
-export function peerHome(ctx: Ctx): string {
-  if (isSiblingApp(ctx.root)) return ctx.root
-  const [first = '.'] = ctx.args.roots
-  for (let at = resolve(ctx.root, first); ; at = dirname(at)) {
-    if (at === ctx.root || relative(ctx.root, at).split(sep)[0] === '..') break
-    if (existsSync(join(at, 'package.json'))) return at
-  }
-  const app = resolveAppDir(ctx.root)
-  return 'error' in app ? ctx.root : app.dir
-}
-
 /** True when the repo saves exact versions by default: `bunfig.toml` `exact = true` or `.npmrc` `save-exact=true`, in the package or the install root. */
 export function savesExact(home: string, root: string): boolean {
   return [home, root].some(
@@ -499,7 +481,7 @@ function pinResolved(home: string, root: string, names: readonly string[]): void
 export function installPeers(ctx: Ctx): void {
   const translated = scaffoldsCatalog(ctx)
   const plan = peerPlan(ctx.pkgRoot, ctx.args.profile, !formatsWithPrettier(ctx.root), translated)
-  const home = peerHome(ctx)
+  const home = peerHome(ctx.root, ctx.args.roots)
   const own = readPackage(home)
   const base = home
   // A sibling and a package outside any workspace share the repo root's TypeScript; a workspace app is
@@ -565,18 +547,16 @@ export function installPeers(ctx: Ctx): void {
   const at = relative(ctx.root, home)
   const where = at === '' ? '' : `in ${at}: `
   // A workspace whose app cannot be told never gets the peers at its root; the commands are printed to run in the app.
-  const app = resolveAppDir(ctx.root)
-  const unplaced =
-    home === ctx.root && 'error' in app && collectWorkspacePackages(ctx.root).hasWorkspacesField
+  const unplaced = unplacedPeers(ctx.root, home)
   for (const command of commands) {
-    if (own === null || ctx.run === undefined || unplaced) {
+    if (own === null || ctx.run === undefined || unplaced !== null) {
       const why =
         own === null
           ? `no package.json at ${ctx.root}`
-          : unplaced && 'error' in app
-            ? `run it in the app package; ${app.error}`
+          : unplaced !== null
+            ? `run it in the app package; ${unplaced}`
             : '--no-install'
-      const shown = unplaced ? command.filter((arg) => arg !== '-w') : command
+      const shown = unplaced === null ? command : command.filter((arg) => arg !== '-w')
       ctx.todo.push(`install the peers (${why}): ${where}${shown.join(' ')}`)
       continue
     }
