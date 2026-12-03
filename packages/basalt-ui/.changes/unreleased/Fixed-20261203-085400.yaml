@@ -1,0 +1,3 @@
+kind: Fixed
+body: Vite and Astro retain Tailwind styles for sibling primitives used by components such as CopyButton and PasswordInput.
+time: 2026-12-03T08:54:00+01:00

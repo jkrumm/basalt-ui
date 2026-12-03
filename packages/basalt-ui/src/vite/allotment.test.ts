@@ -28,13 +28,11 @@ describe('allotment', () => {
     for (const dir of ALLOTMENT.composites) expect(ALLOTMENT.subpaths[dir], dir).toBeDefined()
   })
 
-  it('has a src/ui module for every allotted primitive and a src directory for every composite', () => {
+  it('allots every shipped src/ui primitive and names a src directory for every composite', () => {
     const modules = readdirSync(`${SRC}ui`)
-      .filter((f) => /^[a-z][a-z-]*\.tsx$/.test(f) && !f.includes('.test.'))
+      .filter((f) => /^[a-z0-9-]+\.tsx$/.test(f))
       .map((f) => f.replace(/\.tsx$/, ''))
-    for (const name of ALLOTMENT.primitives) {
-      expect(modules.includes(name) || name === 'table', name).toBe(true)
-    }
+    expect(ALLOTMENT.primitives.toSorted()).toEqual(modules.toSorted())
     for (const dir of ALLOTMENT.composites)
       expect(readdirSync(`${SRC}${dir}`).length).toBeGreaterThan(0)
   })
@@ -43,9 +41,8 @@ describe('allotment', () => {
     expect(SURFACES['./ui/*']).not.toHaveProperty('optionalPeers')
   })
 
-  it('reads the fourteen runtime subpaths and 42 primitives', () => {
+  it('reads the fourteen runtime subpaths and their declared edges', () => {
     expect(Object.keys(ALLOTMENT.subpaths)).toHaveLength(14)
-    expect(ALLOTMENT.primitives).toHaveLength(42)
     expect(ALLOTMENT.subpaths['ai']?.reaches).toEqual(['.', 'content'])
     expect(ALLOTMENT.subpaths['shell']?.reaches).toEqual(['.', 'page', 'router'])
   })
@@ -86,6 +83,7 @@ describe('closure', () => {
     expect(closureOf(['cards'], real).subpaths).toContain('ui')
     // An app whose only buttons are a remote pad's still gets Button's classes.
     expect(closureOf(['ui/remote-pad'], real).primitives).toEqual(['button', 'remote-pad'])
+    expect(closureOf(['ui/copy-button'], real).primitives).toContain('button')
   })
 
   it('tracks only runtime subpaths', () => {
