@@ -220,6 +220,19 @@ describe('a band axis shortens a long name instead of dropping it', () => {
     ).toBe(true)
   })
 
+  test('a band axis keeps whole dates where cutting them would make two read alike', () => {
+    const names = ['Dec 12', 'Dec 19', 'Dec 26', 'Jan 2', 'Jan 9', 'Jan 16']
+    const guide = xGuide({
+      model: xScaleFor<string>(names, true),
+      xTicks: undefined,
+      cls: 'narrow',
+      width: 270,
+    }) as { axis: { ticks: { format: (v: string) => string } } }
+    const printed = names.map((name) => guide.axis.ticks.format(name))
+    expect(printed.slice(0, 3)).toEqual(['Dec 12', 'Dec 19', 'Dec 26'])
+    expect(new Set(printed).size).toBe(names.length)
+  })
+
   test('a slot too small for three characters leaves the name to the thinning', () => {
     expect(fitToSlot('Infrastructure', 14)).toBe('Infrastructure')
   })

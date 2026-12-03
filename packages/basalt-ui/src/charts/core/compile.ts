@@ -925,7 +925,8 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
     return { anchor, dx }
   }
   // A band axis of names keeps every name: where the engine would thin them (two neighbours' boxes meet), a name
-  // wider than its slot is cut to an ellipsis instead, so none is dropped.
+  // wider than its slot is cut to an ellipsis instead, so none is dropped; a cut that would make two names read alike
+  // is refused below and those names keep their whole text.
   const named = 'values' in ticks ? ticks.values : model.values
   const places = named.flatMap((v) => model.fraction(v as X) ?? [])
   const plotWidth = Math.max(0, (opts.width ?? 0) - yRoom)
