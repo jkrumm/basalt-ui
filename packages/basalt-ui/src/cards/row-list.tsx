@@ -217,7 +217,7 @@ function Row({ item, mono, lines }: RowProps): ReactElement {
  * />
  */
 export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
-  const { items, phase, empty, focus, title, subtitle, icon, info } = props
+  const { items, phase, empty, focus, title, subtitle, icon, info, headingLevel } = props
   const link = useRowsLink(focus, items, keyOf)
   const [at, setAt] = useState<number | null>(null)
   const enter = (row: number): void => {
@@ -243,6 +243,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
           subtitle={subtitle}
           icon={icon}
           info={info}
+          headingLevel={headingLevel}
           tools={
             scrolls ? (
               <span

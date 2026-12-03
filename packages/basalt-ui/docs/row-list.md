@@ -27,7 +27,8 @@ RowList<I = unknown>(props: RowListProps<I>): ReactElement
   title: string
   subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
-  info?: string
+  info?: string | readonly string[]  // The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context)
+  headingLevel?: 2 | 3 | 4  // The title is a heading of this level (a card inside a section titled `h2` is `3`); without it the title is a plain line
   badge?: FrameBadge  // The chip beside the title
   phase?: Phase | QueryStateLike
   empty?: Empty | null

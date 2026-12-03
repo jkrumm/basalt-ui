@@ -442,6 +442,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
           subtitle={props.subtitle}
           icon={props.icon}
           info={props.info}
+          headingLevel={props.headingLevel}
           badge={props.badge}
           actions={props.actions}
           controls={controls}

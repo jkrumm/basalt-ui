@@ -122,7 +122,19 @@ export function StatCard(props: StatCardProps): ReactElement {
   const plotHeight =
     props.height ?? (axisLabels === undefined ? CHART_HEIGHT : CHART_HEIGHT - LABEL_ROW)
   const chartHeight = plotHeight + (axisLabels === undefined ? 0 : LABEL_ROW)
-  const { phase, empty, subtitle, icon, info, badge, controls, actions, menu, contextMenu } = props
+  const {
+    phase,
+    empty,
+    subtitle,
+    icon,
+    info,
+    headingLevel,
+    badge,
+    controls,
+    actions,
+    menu,
+    contextMenu,
+  } = props
   const numbers = useFormat()
   const figure = formatValue(value, numbers)
   const standardOf = useStandardActions()
@@ -167,6 +179,7 @@ export function StatCard(props: StatCardProps): ReactElement {
           subtitle={subtitle}
           icon={icon}
           info={info}
+          headingLevel={headingLevel}
           badge={badge}
           actions={actions}
           controls={controls}

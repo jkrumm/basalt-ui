@@ -442,6 +442,7 @@ export function ChartCard(props: ChartCardProps): ReactElement {
               subtitle={props.subtitle}
               icon={props.icon}
               info={props.info}
+              headingLevel={props.headingLevel}
               badge={props.badge}
               actions={actions}
               controls={controls}

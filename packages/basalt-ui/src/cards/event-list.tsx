@@ -216,7 +216,7 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
 export function EventList(props: EventListProps): ReactElement {
   const { items, pageSize = DEFAULT_PAGE, now, phase, empty } = props
   const rows = listRows(props.bodyRows)
-  const { title, subtitle, icon, info } = props
+  const { title, subtitle, icon, info, headingLevel } = props
   const f = useFormat()
   const { timeZone } = useIntl()
   const t = useMessages(lists, common)
@@ -264,6 +264,7 @@ export function EventList(props: EventListProps): ReactElement {
           {...(subtitle !== undefined && { subtitle })}
           {...(icon !== undefined && { icon })}
           {...(info !== undefined && { info })}
+          {...(headingLevel !== undefined && { headingLevel })}
         />
         <Inset className="flex grow flex-col" style={bodyHeight(rows, 14)}>
           <CardPhase

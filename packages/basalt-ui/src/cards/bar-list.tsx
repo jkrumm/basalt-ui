@@ -169,7 +169,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
   const { items, max, format, phase, empty, focus, series } = props
   const mono = props.mono ?? false
   const rows = listRows(props.bodyRows)
-  const { title, subtitle, icon, info } = props
+  const { title, subtitle, icon, info, headingLevel } = props
   const f = useFormat()
   const t = useMessages(lists)
   const rowsShown = useRowsShown()
@@ -214,6 +214,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
           subtitle={subtitle}
           icon={icon}
           info={info}
+          headingLevel={headingLevel}
           tools={
             scrolls ? (
               <span
