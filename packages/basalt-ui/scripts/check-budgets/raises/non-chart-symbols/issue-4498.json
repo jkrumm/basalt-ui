@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "free-planning-poker interface tests (apps/room/test/ui): pseudoMessages and pseudoBasaltMessages from ./testing replace its own pseudo-locale and cover the package labels (Issue 4498); tooling, never in an app bundle",
+  "repo": "free-planning-poker"
+}
