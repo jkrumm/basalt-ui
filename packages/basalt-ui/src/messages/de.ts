@@ -20,6 +20,13 @@ function stepDuration(f: Format, ms: number): string {
   return rest === 0 ? `${hours} Std.` : `${hours} Std. ${f.number(rest)} Min.`
 }
 
+/** Under a minute a run's time keeps a decimal, so a quick command does not read as zero. */
+function runTime(f: Format, ms: number): string {
+  return ms < 60_000
+    ? f.number(ms / 1000, { style: 'unit', unit: 'second', maximumFractionDigits: 1 })
+    : f.duration(ms, 'compact')
+}
+
 const COLOR_NAMES: ReadonlyMap<string, string> = new Map([
   ['neutral', 'Grau'],
   ['brand', 'Markenfarbe'],
@@ -523,6 +530,18 @@ export const de: BasaltMessages = {
   'page.propertyRange': (f, min, max) =>
     `Fehler: Gib eine Zahl von ${f.number(min)} bis ${f.number(max)} ein.`,
   'page.minRead': (f, minutes) => `${f.number(minutes)} Min. Lesezeit`,
+
+  // runs
+  'runs.list': 'Läufe',
+  'runs.waiting': 'Wartet',
+  'runs.running': 'Läuft',
+  'runs.waitingHint': 'Wartet auf den Befehl davor.',
+  'runs.stepOk': 'ok',
+  'runs.stepFailed': 'fehlgeschlagen',
+  'runs.elapsed': (f, ms) => `Läuft seit ${f.duration(ms, 'compact')}.`,
+  'runs.finished': (f, ms) => `Fertig nach ${runTime(f, ms)}.`,
+  'runs.failed': (_f, label) => `${label}: fehlgeschlagen`,
+  'runs.steps': (f, count) => `Schritte (${f.number(count)})`,
 
   // schedule
   'schedule.railContent': 'Neben dem Zeitplan',

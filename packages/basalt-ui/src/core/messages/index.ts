@@ -56,6 +56,8 @@ import { menu } from './menu'
 import type { MenuMessages } from './menu'
 import { page } from './page'
 import type { PageMessages } from './page'
+import { runs } from './runs'
+import type { RunsMessages } from './runs'
 import { schedule } from './schedule'
 import type { ScheduleMessages } from './schedule'
 import { select } from './select'
@@ -88,6 +90,7 @@ export type BasaltMessages = SelectMessages &
   ChartsMessages &
   AiMessages &
   PageMessages &
+  RunsMessages &
   ScheduleMessages &
   CommonMessages &
   ShellMessages &
@@ -119,6 +122,7 @@ export const en: BasaltMessages = {
   ...charts,
   ...ai,
   ...page,
+  ...runs,
   ...schedule,
   ...common,
   ...shell,

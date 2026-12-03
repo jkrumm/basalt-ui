@@ -36,6 +36,7 @@ const AREAS = [
   'status',
   'upload',
   'mark',
+  'runs',
 ]
 
 /** The shared areas: one key per text, read by any number of parts. */
@@ -47,6 +48,10 @@ const SHARED = ['common.', 'mark.']
  * that no longer shares one.
  */
 const KEPT_APART: { keys: string[]; reason: string }[] = [
+  {
+    keys: ['ai.toolRunning', 'runs.running'],
+    reason: "the state of a model's tool call, and the state word of a run in a list",
+  },
   {
     keys: ['filters.filter', 'table.panelFilter'],
     reason: 'the verb of the Filter button, and the noun of the filter section name',

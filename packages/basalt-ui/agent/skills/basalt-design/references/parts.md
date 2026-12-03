@@ -44,6 +44,8 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Prose` (`basalt-ui/page`): long-form or chat text is rendered as HTML or Markdown and needs the article typography
 - `QueryState` (`basalt-ui/page`): a page or region renders the result of one query and must tell loading, failure, offline and empty apart
 - `RefreshButton` (`basalt-ui/page`): a page or the shell header offers a refresh of live data, with how old it is
+- `RunButton` (`basalt-ui/page`): a press sends a command that takes seconds
+- `RunList` (`basalt-ui/page`): commands started with `RunButton` or a queue need their outcome on the page
 - `Section` (`basalt-ui/page`): a page has several parts that each need a heading, their own controls or an anchor
 - `SettingsLayout` (`basalt-ui/page`): a page is settings: sections of rows under one title, with rows a link can point at
 - `SplitPage` (`basalt-ui/page`): a page is a list of things plus the pane for the chosen one (settings sections, a record browser)
