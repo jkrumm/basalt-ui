@@ -54,7 +54,7 @@ describe('StatCard footer by phase', () => {
     expect(document.querySelector('[role="alert"]')?.textContent).not.toContain('Could not load')
   })
 
-  test('the footer row keeps its height at every phase', () => {
+  test('the footer row holds its minimum height at every phase', () => {
     for (const phase of ['ready', 'loading', { tag: 'error', retry: () => undefined }] as const) {
       card({ phase })
       expect(document.querySelector('[data-slot="stat-footer"]')?.className).toContain('min-h-10')
