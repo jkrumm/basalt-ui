@@ -15,6 +15,7 @@ import { ADD_HELP } from '../src/cli/add/help'
 import { BUDGET_FORMAT, BUDGET_PATH, BUDGET_KEYS } from '../src/cli/budget'
 import { COMMAND_OPTIONS } from '../src/cli/help'
 import { HARNESSES } from '../src/cli/harness'
+import { BASELINE_PATH } from '../src/cli/lint/baseline'
 import { RECORD_PATH } from '../src/cli/lint/record'
 import { HOOK_ARGS } from '../src/cli/lint/settings'
 import { SEAMS } from '../src/cli/lint/seams'
@@ -101,6 +102,11 @@ function formats(): string {
         `CLI-owned: ${list(CLI_OWNED_KEYS)}; profiles: ${list(PROFILES)}`,
       ],
       [`\`${BUDGET_PATH}\``, String(BUDGET_FORMAT), list(['format', ...BUDGET_KEYS])],
+      [
+        `\`${BASELINE_PATH}\``,
+        '-',
+        'JSON `{ "<file>": { "<rule>": <count> } }`, written once by `lint --baseline`, lowered by `lint --stats`, never raised',
+      ],
       [
         `\`${RECORD_PATH}\``,
         '-',
