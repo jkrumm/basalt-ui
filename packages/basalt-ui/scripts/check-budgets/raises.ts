@@ -50,8 +50,8 @@ export function gitBaseRaises(
       const [meta = '', name = ''] = line.split('\t')
       const [group, file, ...deeper] = name.slice(path.length + 1).split('/')
       const sha = meta.split(' ')[2]
-      const wanted = sha !== undefined && group && file?.endsWith('.json') && deeper.length === 0
-      return wanted ? [{ sha, group, file }] : []
+      if (sha === undefined || !group || !file?.endsWith('.json') || deeper.length > 0) return []
+      return [{ sha, group, file }]
     })
   if (entries.length === 0) return files
 
