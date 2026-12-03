@@ -65,7 +65,7 @@ Caveats. This is a skeleton: the row (500 B) is a ratchet that the provider Issu
 
 ## Then
 
-- Provider Issue: grow `src/core/provider.tsx` toward `timeZone`, `messages` and the lazy `createFormat` path; each addition lands against the `provider-v3` row and raises it only through a `raises` entry with a consumer outside argo.
+- Provider Issue: grow `src/core/provider.tsx` toward `timeZone`, `messages` and the lazy `createFormat` path; each addition lands against the `provider-v3` row and raises it only through a `raises/provider-v3/<name>.json` file with a consumer outside argo.
 - `src/core/scheme` Issue: when `setScheme` and the shared parser land, the provider calls it instead of its inline `applyScheme`; re-run `bun tools/spikes/provider/run.ts` and keep the closure test green.
 - The Issue that deletes `src/provider` retires `PROVIDER_ONLY_CEILING` (20,468) and moves the fixture import from `src/core/provider` to the root entry.
 - weatherorb `/map` (Q2) takes the provider at its real size; its 704 KiB bar is proved by that build, not by this row.
