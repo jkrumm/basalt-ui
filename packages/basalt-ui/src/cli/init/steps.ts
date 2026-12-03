@@ -48,6 +48,7 @@ import {
   LOCALE_DEV,
   LOCALE_GATE,
   LOCALE_RUNTIME,
+  keptCatalogs,
   translatedInstall,
 } from './locales'
 
@@ -73,6 +74,8 @@ export type Args = {
   agents?: string
   /** `--design`: where the design record lives; absent keeps the manifest's, else `DESIGN.md`. */
   design?: string
+  /** `--catalogs`: where the app's catalogues live; absent keeps the manifest's. */
+  catalogs?: string[]
 }
 
 export type Ctx = {
@@ -104,6 +107,20 @@ export function translatedApp(ctx: Ctx): boolean {
     read === null || 'error' in read ? null : read.manifest,
   )
 }
+
+/** The app's own catalogues (`./locales` `keptCatalogs`), from the manifest `declareManifest` wrote. */
+export function appCatalogs(ctx: Ctx): readonly string[] | undefined {
+  const read = readManifest(ctx.root)
+  const app = resolveAppDir(ctx.root)
+  return keptCatalogs(
+    read === null || 'error' in read ? undefined : read.manifest.catalogs,
+    'error' in app ? '' : app.rel,
+  )
+}
+
+/** A translated app whose catalogue `init` writes: its packages, wiring and ignores follow. */
+export const scaffoldsCatalog = (ctx: Ctx): boolean =>
+  translatedApp(ctx) && appCatalogs(ctx) === undefined
 
 /** The paths this run wrote, from the install root: the closing formatter pass reads them. */
 const written = new Set<string>()
@@ -248,6 +265,7 @@ export function declareManifest(ctx: Ctx, legacy = false): { error: string } | n
     ...(ctx.args.locales === undefined ? {} : { locales: ctx.args.locales }),
     ...(ctx.args.agents === undefined ? {} : { agents: ctx.args.agents }),
     ...(ctx.args.design === undefined ? {} : { design: ctx.args.design }),
+    ...(ctx.args.catalogs === undefined ? {} : { catalogs: ctx.args.catalogs }),
     ...(extra === undefined ? {} : { extra }),
     ...(isSiblingApp(ctx.root) ? { sibling: base.sibling ?? claimPrefix(ctx.root) } : {}),
   }
@@ -470,7 +488,7 @@ function pinResolved(home: string, root: string, names: readonly string[]): void
 }
 
 export function installPeers(ctx: Ctx): void {
-  const translated = translatedApp(ctx)
+  const translated = scaffoldsCatalog(ctx)
   const plan = peerPlan(ctx.pkgRoot, ctx.args.profile, !formatsWithPrettier(ctx.root), translated)
   const home = peerHome(ctx)
   const own = readPackage(home)
@@ -667,7 +685,7 @@ function rootFormatterSettings(ctx: Ctx): Record<string, unknown> | null {
 function ignoreFile(ctx: Ctx): void {
   const ignored = [
     ...formatterIgnore(ctx.root),
-    ...generatedTreeIgnores(ctx.args, translatedApp(ctx)),
+    ...generatedTreeIgnores(ctx.args, scaffoldsCatalog(ctx)),
   ]
   const missing = (text: string): string[] =>
     ignored.filter((p) => !text.split('\n').some((line) => line.trim() === p))
@@ -733,7 +751,7 @@ function oxlintExtends(ctx: Ctx): void {
   const line = `./${OXLINT_PRESET_FILE}`
   const text = readText(ctx.root, '.oxlintrc.json')
   if (text === null) {
-    const ignorePatterns = generatedTreeIgnores(ctx.args, translatedApp(ctx))
+    const ignorePatterns = generatedTreeIgnores(ctx.args, scaffoldsCatalog(ctx))
     const fresh = { extends: [line], ...(ignorePatterns.length > 0 ? { ignorePatterns } : {}) }
     writeText(ctx.root, '.oxlintrc.json', `${JSON.stringify(fresh, null, 2)}\n`)
     return say('wrote .oxlintrc.json (extends the basalt preset)')
@@ -752,7 +770,7 @@ function oxlintExtends(ctx: Ctx): void {
   const listed = Array.isArray(config?.['ignorePatterns'])
     ? (config['ignorePatterns'] as string[])
     : []
-  const trees = generatedTreeIgnores(ctx.args, translatedApp(ctx)).filter(
+  const trees = generatedTreeIgnores(ctx.args, scaffoldsCatalog(ctx)).filter(
     (p) => !listed.includes(p),
   )
   if (hasExtends && !stock && trees.length === 0) return
@@ -1229,10 +1247,12 @@ export function wireApp(ctx: Ctx): void {
     .flatMap((d) => VITE_CONFIGS.map((f) => join(d, f)))
     .find((f) => existsSync(resolve(ctx.root, f)))
   if (vite !== undefined) {
-    ignoreGenerated(ctx, dirname(vite), translatedApp(ctx) ? [`src/${COMPILED_GLOB}`] : [])
+    ignoreGenerated(ctx, dirname(vite), scaffoldsCatalog(ctx) ? [`src/${COMPILED_GLOB}`] : [])
     const text = readText(ctx.root, vite) ?? ''
     if (isStock('vite.config', text) || isRenderedVite(text)) {
-      if (writeText(ctx.root, vite, renderViteConfig(first, ctx.localeScaffold === true)))
+      // A config that already loads the catalogue plugin keeps it: the app's own catalogue may need it.
+      const lingui = ctx.localeScaffold === true || text.includes('@lingui/vite-plugin')
+      if (writeText(ctx.root, vite, renderViteConfig(first, lingui)))
         say(`${vite}: added the Vite plugins`)
     } else {
       say(`kept ${vite}: not the stock create-vite config; doctor names the plugins it needs`)

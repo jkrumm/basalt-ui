@@ -32,6 +32,7 @@ export const COMMAND_OPTIONS: Record<
     locales: { type: 'string' },
     agents: { type: 'string' },
     design: { type: 'string' },
+    catalogs: { type: 'string', multiple: true },
   },
   sync: {
     force: { type: 'boolean' },
@@ -218,7 +219,7 @@ export const USAGE =
   '  exits 1 while a removed symbol is still imported; --json prints the report. Read MIGRATING.md beside it.\n\n' +
   'init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--tokens-out <css>] [--tokens-json-out <json>]\n' +
   '     [--extra <file>] [--accent <#hex>] [--neutral <name>] [--vibrancy <n>] [--selector <sel>] [--no-install]\n' +
-  '     [--start] [--harness <claude-code,codex,opencode,pi>] [--locales <en,de,…>]\n' +
+  '     [--start] [--harness <claude-code,codex,opencode,pi>] [--locales <en,de,…>] [--catalogs <pattern>]…\n' +
   '     [--agents <path.md>] [--design <path.md>]\n' +
   '  The one door into an install. The profile is declared, never inferred (exit 1 without it); each --root\n' +
   '  (default: the roots already recorded at that profile, else .) is declared with it. Paths are relative to the repo root. Writes .basalt/manifest.json and the\n' +
@@ -241,7 +242,10 @@ export const USAGE =
   '  At app it also wires that catalogue: Lingui at a pinned version, lingui.config.ts, the Vite plugin, the .po module\n' +
   "  declaration, a catalogue per language (the seeds' words translated where the package ships the language), a\n" +
   '  LocalizedProvider, seeds that take their words from it, and a check script that runs `lingui extract --clean &&\n' +
-  '  lingui compile --strict` first. The compiled catalogues are ignored by git, the linter and the formatter.\n\n' +
+  '  lingui compile --strict` first. The compiled catalogues are ignored by git, the linter and the formatter.\n' +
+  "  --catalogs (repeatable, quoted: 'packages/i18n/locales/*/{locale}.po') writes `catalogs` in the manifest. When none\n" +
+  "  of them is the app's own src/locales/{locale}.po, the app keeps its catalogue elsewhere: init writes no catalogue,\n" +
+  "  no wiring of one and no router seed, installs no Lingui and leaves the check script's catalogue step to the app.\n\n" +
   '  --harness names the agent harnesses the layer is placed for (default: the ones whose directory\n' +
   '  is in the repo, else claude-code); it writes `harnesses` in .basalt/manifest.json, which sync reads.\n\n' +
   '  --agents and --design name where an app in a monorepo keeps its AGENTS block and its DESIGN.md\n' +

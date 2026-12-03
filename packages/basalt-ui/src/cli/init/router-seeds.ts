@@ -25,9 +25,15 @@ import type { RouterSeedSkip } from '../router-wiring'
 import { routePatterns } from '../route-tree'
 import { hasDependency, readIfExists } from '../source-text'
 import type { Ctx } from './steps'
-import { appName, CSS_ENTRIES, say, translatedApp, writeText } from './steps'
+import { appCatalogs, appName, CSS_ENTRIES, say, translatedApp, writeText } from './steps'
 import { isStock } from './stock'
-import { localeVars, readSeedMessages, renderCatalogue, untranslated } from './locales'
+import {
+  localeVars,
+  readSeedMessages,
+  renderCatalogue,
+  scaffoldCatalog,
+  untranslated,
+} from './locales'
 import { readManifest, writeManifest } from '../manifest'
 
 /**
@@ -181,7 +187,7 @@ function placeLocaleScaffold(ctx: Ctx, app: { rel: string }): void {
     say(`wrote ${dest}`)
   }
   if (manifest !== null && app.rel !== '' && manifest.catalogs === undefined) {
-    writeManifest(ctx.root, { ...manifest, catalogs: [at('src/locales/{locale}.po')] })
+    writeManifest(ctx.root, { ...manifest, catalogs: [scaffoldCatalog(app.rel)] })
   }
   const missing = untranslated(locales)
   if (missing.length > 0) {
@@ -213,6 +219,14 @@ export function placeRouterSeeds(ctx: Ctx): void {
   ctx.routerPlugin = !start && (skip === null || skip === 'shell-less')
   if (start) startTodos(ctx, app)
   const translated = translatedApp(ctx)
+  const kept = translated ? appCatalogs(ctx) : undefined
+  if (kept !== undefined) {
+    // Without a root route there are no routes yet, and the router plugin would find none.
+    ctx.routerPlugin &&= readIfExists(resolve(ctx.root, routerSeedDest(app.rel, 'root'))) !== null
+    return say(
+      `no catalogue and no router seeds written: the app keeps its catalogue (${kept.join(', ')}), and the seeds would read the scaffold's (basalt-ui docs localise-app)`,
+    )
+  }
   if (skip !== null || (translated && start)) {
     if (translated) ctx.todo.push(LOCALE_NOTE)
     if (skip !== null) return say(`skipped the router seeds: ${SKIP_NOTES[skip]}`)

@@ -154,7 +154,7 @@ export const isLocaleTag = (tag: string): boolean => {
     return false
   }
 }
-const isCatalogPattern = (pattern: string): boolean =>
+export const isCatalogPattern = (pattern: string): boolean =>
   pattern.includes('{locale}') && !/^([/\\]|[a-zA-Z]:)/.test(pattern) && !/\n|\r/.test(pattern)
 const isProfile = (v: unknown): v is Profile => PROFILES.includes(v as Profile)
 const isStrings = (v: unknown): v is string[] =>
