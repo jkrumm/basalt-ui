@@ -51,7 +51,7 @@ for f in \
   dist/cli/index.js dist/css/base.css \
   dist/shell/index.js \
   dist/router/index.js dist/data/index.js dist/page/index.js dist/cards/index.js dist/ai/index.js dist/motion/index.js \
-  dist/lint/index.js dist/lint/stylelint/index.js dist/testing/index.js dist/css/theme-script.js \
+  dist/lint/index.js dist/lint/shadcn.js dist/lint/stylelint/index.js dist/testing/index.js dist/css/theme-script.js \
   dist/css/tokens.css dist/css/typography.css dist/css/prose.css dist/css/fonts.css dist/css/tailwind.css dist/css/archify.css dist/table/table.css \
   dist/static/index.js dist/static/index.d.ts dist/astro/index.js dist/astro/index.d.ts dist/astro/BasaltFonts.astro dist/astro/SiteHead.astro dist/astro/head.js dist/astro/mdx/Chart.astro dist/astro/mdx/DataTable.astro dist/astro/mdx/chart-island.js dist/astro/mdx/table-island.js \
   dist/css/static.css dist/css/starlight.css \
@@ -209,6 +209,7 @@ const subpaths = [
   'basalt-ui/motion',
   'basalt-ui/ai',
   'basalt-ui/lint',
+  'basalt-ui/lint/shadcn',
   'basalt-ui/stylelint',
   'basalt-ui/testing',
   'basalt-ui/theme-script',
