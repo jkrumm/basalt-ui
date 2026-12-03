@@ -464,6 +464,7 @@ describe('the manifest', () => {
     ['an agents path that leaves the install', '{"profile":"app","agents":"../AGENTS.md"}'],
     ['a design path that is no markdown file', '{"profile":"app","design":"apps/web"}'],
     ['a design glob', '{"profile":"app","design":"apps/*/DESIGN.md"}'],
+    ['an agents path with a leading ./', '{"profile":"app","agents":"./AGENTS.md"}'],
     ['a report over two lines', '{"profile":"app","report":"one\\ntwo"}'],
   ])('rejects %s with an error and no stack', (_label, text) => {
     expect('error' in parseManifest(text)).toBe(true)

@@ -1180,7 +1180,7 @@ describe('init: the budget, the install and the seeds', () => {
   it('refuses an agents or design path that is no markdown file below the repo', async () => {
     const dir = repo()
     for (const flag of ['--agents', '--design']) {
-      for (const bad of ['../AGENTS.md', '/etc/AGENTS.md', 'apps/console']) {
+      for (const bad of ['../AGENTS.md', '/etc/AGENTS.md', 'apps/console', 'apps/*/DESIGN.md']) {
         const out = await runInit(['--profile', 'tokens', flag, bad], dir)
         expect([flag, bad, out.code]).toEqual([flag, bad, 1])
       }
