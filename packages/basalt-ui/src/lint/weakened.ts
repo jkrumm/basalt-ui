@@ -266,6 +266,8 @@ function readConfig(dir: string): Config | string {
   return parseJsonc(readFileSync(path, 'utf8')) ?? `${OXLINTRC} does not parse as JSON or JSONC`
 }
 
+const SHADCN_WRAPPER = 'basalt-ui/lint/shadcn'
+
 /** The package a module specifier names: `@scope/name/sub` is `@scope/name`, `name/sub` is `name`. */
 const packageOf = (spec: string): string =>
   spec
@@ -298,14 +300,22 @@ export function presetLoadProblems(dir: string): string[] {
       problems.push(`${PRESET_FILE} is missing or not JSON: run \`basalt-ui sync\``)
     else plugins.push(...asStrings(preset['jsPlugins']))
   }
+  const checked = new Set<string>()
   for (const spec of new Set(plugins)) {
     if (/^\.{0,2}\//.test(spec)) {
       if (!existsSync(resolve(dir, spec)))
         problems.push(`jsPlugin ${spec} does not exist from ${dir}`)
-    } else if (findUp(dir, packageOf(spec)) === null) {
-      problems.push(
-        `jsPlugin ${spec} does not resolve from ${dir}: oxlint loads it relative to the config, so ${packageOf(spec)} must be installed at the install root (a dependency of its package.json), not only in the app`,
-      )
+      continue
+    }
+    // The shadcn wrapper imports the bought plugin itself, so that package must be installed too.
+    for (const pkg of [packageOf(spec), ...(spec === SHADCN_WRAPPER ? ['@shadcn/lint'] : [])]) {
+      if (checked.has(pkg)) continue
+      checked.add(pkg)
+      if (findUp(dir, pkg) === null) {
+        problems.push(
+          `jsPlugin ${spec} does not resolve from ${dir}: oxlint loads it relative to the config, so ${pkg} must be installed at the install root (a dependency of its package.json), not only in the app`,
+        )
+      }
     }
   }
   return problems

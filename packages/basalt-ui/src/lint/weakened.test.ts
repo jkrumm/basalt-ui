@@ -507,7 +507,7 @@ describe('presetLoadProblems', () => {
     for (const pkg of installed) mkdirSync(join(dir, 'node_modules', pkg), { recursive: true })
     return dir
   }
-  const preset = JSON.stringify({ jsPlugins: ['basalt-ui/lint', '@shadcn/lint'] })
+  const preset = JSON.stringify({ jsPlugins: ['basalt-ui/lint', 'basalt-ui/lint/shadcn'] })
   const extending = JSON.stringify({ extends: ['./.oxlintrc.basalt.json'] })
 
   it('passes a config that extends the preset when its plugins resolve from the root', () => {
