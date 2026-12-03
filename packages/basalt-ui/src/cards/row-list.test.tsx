@@ -162,6 +162,80 @@ describe('RowList', () => {
   })
 })
 
+describe('RowList inline actions', () => {
+  const Pin = (): null => null
+  const Trash = (): null => null
+  const pin = { id: 'pin', label: 'Pin', icon: Pin, run: mock() }
+  const remove = { id: 'remove', label: 'Remove', icon: Trash, destructive: true, run: mock() }
+  const plain = { id: 'rename', label: 'Rename', run: mock() }
+  const rooms: RowListItem[] = [
+    { label: 'Team', href: 'https://example.com/room/1' },
+    { label: 'Retro', href: 'https://example.com/room/2' },
+  ]
+
+  test('draws no button unless inlineActions asks, and the menu is unchanged', () => {
+    const { container } = draw({ items: rooms, actions: [pin] })
+    expect(
+      container.querySelector('[data-slot="row-list-actions"] [data-slot="button"]'),
+    ).toBeNull()
+    expect(container.querySelector('[data-slot="row-list-actions"]')).toBeNull()
+  })
+
+  test('shows the first N iconed actions as named buttons beside the link, never inside it', () => {
+    const { container } = draw({
+      items: rooms,
+      actions: [plain, pin, remove],
+      inlineActions: 2,
+    })
+    const row = container.querySelector('[data-slot="row-list-row"]')!
+    const buttons = [...row.querySelectorAll('[data-slot="row-list-actions"] [data-slot="button"]')]
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Pin', 'Remove'])
+    const target = row.querySelector('[data-slot="row-list-target"]')!
+    expect(target.tagName).toBe('A')
+    expect(target.contains(buttons[0]!)).toBe(false)
+    expect(
+      container.querySelectorAll('[data-slot="row-list-actions"] [data-slot="button"]'),
+    ).toHaveLength(4)
+  })
+
+  test('a button runs its action on its own row and does not follow the link', () => {
+    const run = mock()
+    const { container } = draw({
+      items: rooms,
+      actions: [{ ...pin, run }],
+      inlineActions: 1,
+    })
+    const second = container.querySelectorAll('[data-slot="row-list-row"]')[1]!
+    fireEvent.click(second.querySelector('[data-slot="row-list-actions"] [data-slot="button"]')!)
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(run.mock.calls[0]![0]).toBe(rooms[1])
+  })
+
+  test('a disabled action is a disabled button and a destructive one is drawn in the bad ink', () => {
+    const { container } = draw({
+      items: rooms,
+      actions: [{ ...pin, enabled: () => false }, remove],
+      inlineActions: 2,
+    })
+    const [first, second] = container.querySelectorAll(
+      '[data-slot="row-list-actions"] [data-slot="button"]',
+    )
+    expect(first!.hasAttribute('disabled') || first!.hasAttribute('data-disabled')).toBe(true)
+    expect(second!.className).toContain('text-bad')
+  })
+
+  test('an action with an href is a link', () => {
+    const { container } = draw({
+      items: rooms,
+      actions: [{ id: 'edit', label: 'Edit', icon: Pin, href: 'https://example.com/room/1/edit' }],
+      inlineActions: 1,
+    })
+    const action = container.querySelector('[data-slot="row-list-actions"] [data-slot="button"]')!
+    expect(action.tagName).toBe('A')
+    expect(action.getAttribute('href')).toBe('https://example.com/room/1/edit')
+  })
+})
+
 function Linked({ items }: { items: RowListItem[] }): ReturnType<typeof RowList> {
   const focus = useChartFocus(items, { announce: (d) => d.label })
   return (

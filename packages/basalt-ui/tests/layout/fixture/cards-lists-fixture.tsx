@@ -7,7 +7,8 @@
  * - `cl-bar-<ready|loading|stale|empty|error>` and `cl-event-<...>`: one card per phase, same props,
  *   with more rows than the body holds, so `ready` scrolls;
  * - `cl-bar-short`, `cl-event-short`: three rows, nothing to scroll;
- * - `cl-bar-link`: rows that are a link, a button and plain text.
+ * - `cl-bar-link`: rows that are a link, a button and plain text;
+ * - `cl-row-actions`: link rows that end in two icon buttons (`inlineActions`), one label long enough to truncate.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -50,6 +51,12 @@ const ROWS = Array.from({ length: 12 }, (_, i) => ({
   valueDetail: '1.2× typical',
   ...(i % 4 === 0 && { status: { tone: 'warn' as const, label: 'Slow' } }),
 }))
+
+const Dot = (): ReactElement => (
+  <svg viewBox="0 0 16 16" aria-hidden="true" className="size-icon" fill="currentColor">
+    <circle cx="8" cy="8" r="4" />
+  </svg>
+)
 
 const rowProps = (phase: Probe): RowListProps => ({
   title: 'Open Issues',
@@ -119,6 +126,22 @@ function Fixture(): ReactElement {
             />
           </div>
         ))}
+        <div data-testid="cl-row-actions">
+          <RowList
+            title="Rooms"
+            items={ROWS.slice(0, 4).map(({ key, label, value }) => ({
+              key,
+              label,
+              value,
+              href: `#${key}`,
+            }))}
+            actions={[
+              { id: 'pin', label: 'Pin', icon: Dot, run: () => undefined },
+              { id: 'remove', label: 'Remove', icon: Dot, destructive: true, run: () => undefined },
+            ]}
+            inlineActions={2}
+          />
+        </div>
         <div data-testid="cl-row-short">
           <RowList title="Latest three" items={ROWS.slice(0, 3)} lines={2} />
         </div>

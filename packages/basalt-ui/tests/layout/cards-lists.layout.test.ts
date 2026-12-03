@@ -230,6 +230,35 @@ layout('BarList and EventList', () => {
         )
       })
 
+      test('a RowList with inline actions keeps its buttons beside a truncating link, inside the card', async () => {
+        const page = await open(viewport, undefined, 'coarse')
+        const row = within('cl-row-actions', '[data-slot="row-list-row"]')
+        const read = await page.raw.evaluate((selector) => {
+          const rect = (el: Element | null): { left: number; right: number; width: number } => {
+            const r = el!.getBoundingClientRect()
+            return { left: r.left, right: r.right, width: r.width }
+          }
+          return [...document.querySelectorAll(selector)].map((li) => ({
+            row: rect(li),
+            target: rect(li.querySelector('[data-slot="row-list-target"]')),
+            buttons: [...li.querySelectorAll('[data-slot="row-list-actions"] button')].map(rect),
+          }))
+        }, row)
+        expect(read.length).toBeGreaterThan(0)
+        for (const { row: li, target, buttons } of read) {
+          expect(buttons, 'two buttons per row').toHaveLength(2)
+          for (const button of buttons) {
+            expect(button.width, 'a button keeps its size').toBeGreaterThanOrEqual(24 - TOLERANCE)
+            expect(button.right, 'inside the row').toBeLessThanOrEqual(li.right + TOLERANCE)
+            expect(button.left, 'beside the link').toBeGreaterThanOrEqual(target.left)
+          }
+          expect(buttons[0]!.left, 'the first button is after the label text').toBeGreaterThan(
+            target.left + 40,
+          )
+        }
+        expectNoHorizontalOverflow(await page.horizontalOverflow(), 'the inline actions', viewport)
+      })
+
       test('a BarList that hides rows says how many show, on one line inside its header', async () => {
         const page = await open(viewport)
         const cue = within('cl-bar-ready', '[data-slot="bar-list-scroll-cue"]')
