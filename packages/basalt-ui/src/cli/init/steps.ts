@@ -6,7 +6,7 @@
  */
 import { SOURCES_PATH } from '../../vite/sources'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 
 import { BUDGET_PATH, seedBudget, writeBudget } from '../budget'
 import { detectHarnesses, placedDirs, placementFor } from '../harness'
@@ -408,13 +408,75 @@ export function peerPlan(
 export const installCommand = (root: string, specs: string[], dev = true): string[] =>
   addCommand(root, specs, dev)
 
+/**
+ * The package the peers install into: a sibling install is its own package; else the workspace
+ * package that holds the first declared root (the nearest `package.json` between it and the install
+ * root), else the app `resolveAppDir` names, else the install root. A dependency declared at a
+ * workspace root is invisible to an app under an isolated linker, so it never lands there for a
+ * workspace app.
+ */
+export function peerHome(ctx: Ctx): string {
+  if (isSiblingApp(ctx.root)) return ctx.root
+  const [first = '.'] = ctx.args.roots
+  for (let at = resolve(ctx.root, first); ; at = dirname(at)) {
+    if (at === ctx.root || relative(ctx.root, at).split(sep)[0] === '..') break
+    if (existsSync(join(at, 'package.json'))) return at
+  }
+  const app = resolveAppDir(ctx.root)
+  return 'error' in app ? ctx.root : app.dir
+}
+
+/** True when the repo saves exact versions by default: `bunfig.toml` `exact = true` or `.npmrc` `save-exact=true`, in the package or the install root. */
+export function savesExact(home: string, root: string): boolean {
+  return [home, root].some(
+    (dir) =>
+      /^\s*exact\s*=\s*true\b/m.test(readText(dir, 'bunfig.toml') ?? '') ||
+      /^\s*save-exact\s*=\s*true\b/m.test(readText(dir, '.npmrc') ?? ''),
+  )
+}
+
+/**
+ * Where the repo saves exact versions, a peer installed at a range (`^4.3.5`) is rewritten to the
+ * version the install resolved, read from `node_modules`, so the package keeps its own pins.
+ */
+function pinResolved(home: string, root: string, names: readonly string[]): void {
+  const path = resolve(home, 'package.json')
+  let text = readIfExists(path)
+  if (text === null) return
+  for (const name of names) {
+    // The package's own node_modules first, then each directory up to the install root (a hoisted layout).
+    let installed: string | null = null
+    for (let at = home; installed === null; at = dirname(at)) {
+      installed = readIfExists(resolve(at, 'node_modules', name, 'package.json'))
+      if (at === root || at === dirname(at)) break
+    }
+    const version =
+      installed === null ? undefined : (JSON.parse(installed) as { version?: string }).version
+    if (version === undefined) continue
+    const escaped = name.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+    const entry = new RegExp(`("${escaped}"\\s*:\\s*")[~^][^"]*(")`, 'g')
+    // Only the dependency blocks: an `overrides` or peer entry of the same name keeps its own range.
+    text = text.replace(/"(?:dev)?[dD]ependencies"\s*:\s*\{[^}]*\}/g, (block) =>
+      block.replace(entry, `$1${version}$2`),
+    )
+  }
+  if (text !== readIfExists(path)) writeFileSync(path, text)
+}
+
 export function installPeers(ctx: Ctx): void {
   const translated = translatedApp(ctx)
   const plan = peerPlan(ctx.pkgRoot, ctx.args.profile, !formatsWithPrettier(ctx.root), translated)
-  const own = readPackage(ctx.root)
-  const base = isSiblingApp(ctx.root) ? findRepoRoot(ctx.root) : ctx.root
-  // A sibling install adds at the repo root, so a TypeScript declared there is the app's too.
-  const root = readPackage(base)
+  const home = peerHome(ctx)
+  const own = readPackage(home)
+  const base = home
+  // A sibling and a package outside any workspace share the repo root's TypeScript; a workspace app is
+  // judged on its own package.json, since a dependency declared at the workspace root is invisible to it.
+  const shared =
+    isSiblingApp(ctx.root) ||
+    !collectWorkspacePackages(ctx.root).packages.some((pkg) => pkg.dir === home)
+  const root = shared
+    ? readPackage(isSiblingApp(ctx.root) ? findRepoRoot(ctx.root) : ctx.root)
+    : null
   const rootTs = { ...root?.dependencies, ...root?.devDependencies }['typescript']
   const have: Record<string, string> = {
     ...(rootTs === undefined ? {} : { typescript: rootTs }),
@@ -466,15 +528,35 @@ export function installPeers(ctx: Ctx): void {
     ...(dev.length > 0 ? [installCommand(base, dev)] : []),
   ]
   if (commands.length === 0) return say('peers: already at their pins.')
+  // Where the command runs, named in every line that prints it: the root's own package.json is not the app's.
+  const at = relative(ctx.root, home)
+  const where = at === '' ? '' : `in ${at}: `
+  // A workspace whose app cannot be told never gets the peers at its root; the commands are printed to run in the app.
+  const app = resolveAppDir(ctx.root)
+  const unplaced =
+    home === ctx.root && 'error' in app && collectWorkspacePackages(ctx.root).hasWorkspacesField
   for (const command of commands) {
-    if (own === null || ctx.run === undefined) {
-      const why = own === null ? `no package.json at ${ctx.root}` : '--no-install'
-      ctx.todo.push(`install the peers (${why}): ${command.join(' ')}`)
+    if (own === null || ctx.run === undefined || unplaced) {
+      const why =
+        own === null
+          ? `no package.json at ${ctx.root}`
+          : unplaced && 'error' in app
+            ? `run it in the app package; ${app.error}`
+            : '--no-install'
+      const shown = unplaced ? command.filter((arg) => arg !== '-w') : command
+      ctx.todo.push(`install the peers (${why}): ${where}${shown.join(' ')}`)
       continue
     }
-    say(`peers: ${command.join(' ')}`)
-    if (!ctx.run(command, ctx.root)) {
-      ctx.problems.push(`the peer install failed: ${command.join(' ')}`)
+    say(`peers: ${where}${command.join(' ')}`)
+    if (!ctx.run(command, home)) {
+      ctx.problems.push(`the peer install failed: ${where}${command.join(' ')}`)
+      continue
+    }
+    if (savesExact(home, ctx.root)) {
+      const ranged = command
+        .filter((arg) => /^@?[^@]+@[~^]/.test(arg))
+        .map((arg) => arg.slice(0, arg.lastIndexOf('@')))
+      pinResolved(home, ctx.root, ranged)
     }
   }
 }

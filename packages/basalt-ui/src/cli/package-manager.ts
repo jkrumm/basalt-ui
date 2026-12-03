@@ -41,7 +41,10 @@ export function addCommand(
   const [x, sx] = exact ? [['--exact'], ['--save-exact']] : [[], []]
   if (pm === 'bun') return ['bun', 'add', ...(dev ? ['--dev'] : []), ...x, ...specs]
   if (pm === 'pnpm') {
-    const workspace = existsSync(resolve(found?.at ?? dir, 'pnpm-workspace.yaml')) ? ['-w'] : []
+    // `-w` adds at the workspace root; an install run in a workspace package adds to that package.
+    const at = found?.at ?? dir
+    const workspace =
+      resolve(dir) === at && existsSync(resolve(at, 'pnpm-workspace.yaml')) ? ['-w'] : []
     return ['pnpm', 'add', ...(dev ? ['--save-dev'] : []), ...sx, ...workspace, ...specs]
   }
   if (pm === 'yarn') return ['yarn', 'add', ...(dev ? ['--dev'] : []), ...x, ...specs]

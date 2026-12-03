@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 import {
   addCommand,
@@ -37,8 +37,10 @@ describe('the package manager a fix-it line names', () => {
   it('renders add, install and the bin runner for each', () => {
     const { app } = repo(['pnpm-lock.yaml', 'pnpm-workspace.yaml'])
     expect(addCommand(app, ['oxlint@1.93.0']).join(' ')).toBe(
-      'pnpm add --save-dev --save-exact -w oxlint@1.93.0',
+      'pnpm add --save-dev --save-exact oxlint@1.93.0',
     )
+    expect(addCommand(dirname(dirname(app)), ['oxlint@1.93.0']).join(' ')).toContain(' -w ')
+    expect(addCommand(app, ['oxlint@1.93.0']).join(' ')).not.toContain(' -w ')
     expect(installAllCommand(app)).toBe('pnpm install')
     expect(execCommand(app)).toBe('pnpm exec')
     expect(addCommand(repo([]).app, ['react'], false).join(' ')).toBe(
