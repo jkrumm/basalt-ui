@@ -293,3 +293,30 @@ layout('InfoHint', () => {
     })
   }
 })
+
+layout('the info glyph of a footer fact sits above a stretched link', () => {
+  for (const frame of ['hint-foot', 'hint-link'] as const) {
+    test(`${frame}: each footer glyph's centre hit-tests to the glyph`, async () => {
+      const page = await open(DESKTOP_1440, 'fine')
+      const hits = await page.raw.evaluate((testid: string) => {
+        const glyphs = [
+          ...document.querySelectorAll<HTMLElement>(
+            `[data-testid="${testid}"] [data-slot$="-footer"] [data-slot="info-hint"]`,
+          ),
+        ]
+        if (glyphs.length === 0) throw new Error(`LAYOUT: no footer glyph in ${testid}`)
+        return glyphs.map((glyph) => {
+          const r = glyph.getBoundingClientRect()
+          const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+          return top !== null && (top === glyph || glyph.contains(top))
+        })
+      }, frame)
+      expect(hits.length, `${frame}: every footer glyph is checked`).toBe(
+        frame === 'hint-link' ? 2 : 1,
+      )
+      expect(hits, `${frame}: each footer glyph is the topmost element at its centre`).toEqual(
+        hits.map(() => true),
+      )
+    })
+  }
+})
