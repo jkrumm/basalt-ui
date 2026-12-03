@@ -44,19 +44,36 @@ function gapOf(form: Form, n: number): string {
   return `max(0px, min(calc(var(--basalt-space) * ${GAP_STEP[form]}), calc((100% - ${n}px) / ${Math.max(n - 1, 1)})))`
 }
 
+/**
+ * A tick's height by state, percent of the strip, so the state is told by shape as well as hue: the
+ * quiet `neutral` is shortest, the `common` tone next, the exceptions taller, `bad` the full strip.
+ */
+const TICK_HEIGHT: Readonly<Record<Tone, number>> = {
+  neutral: 40,
+  good: 80,
+  accent: 80,
+  info: 80,
+  warn: 80,
+  bad: 100,
+}
+/** The common tone's tick, whichever tone the page names common. */
+const TICK_COMMON = 60
+
 /** The tallest capsule is the box; a run too short to draw keeps a round one this tall. */
 const CAPSULE_FLOOR = 'min-h-2'
 
 /**
  * A row of small marks, one per item, with the state of each: `bars` from a zero baseline, `ticks` of
  * equal height (a fleet by state) or `capsules` whose height is the value (each run's duration; an
- * item with a tone and no value is a dot). A `tone` on a point is closed to the tone set: `neutral`
+ * item with a tone and no value is a dot). A counted zero is a 2 px baseline mark in a firmer ink, so it
+ * never reads as a dropped run (a gap, `null`, draws nothing). A `tone` on a point is closed to the tone set: `neutral`
  * and the `common` one (default `good`) are drawn quiet, every other tone at full strength, so the
  * exception stands out of the texture. Untoned bars are dim ink with the `highlight` item (default
  * the last) lit; the lit bar is drawn in the foreground ink, and a host may set `--basalt-spark-now` to recolor it. No
  * `color`. `sentence` says what the strip shows and is its name; the marks are hidden from it.
  * Past 120 `bars` each bar stands for a run of items (the `highlight` one first, then an exception
- * one), so a count belongs in the sentence; `ticks` and `capsules` draw every item.
+ * one), so a count belongs in the sentence; `ticks` and `capsules` draw every item. A tick tells its
+ * state by height as well as hue: `neutral` is the shortest, the common tone next, `bad` the full strip.
  * With `axisLabels` the arrow keys and a pointer walk the items into the middle label; with a
  * `focus` (`useChartFocus` over the same items) they walk the page's one focus, and the page reads
  * `focus.readout`. A `StatCard` or a `StatCell` chart slot draws it as it is.
@@ -233,8 +250,16 @@ function Mark(props: {
     'data-tone': row.tone,
     'data-lit': on ? '' : undefined,
   }
-  if (form === 'ticks')
-    return <span {...shared} className={cn('absolute inset-0 rounded-full', paint)} />
+  if (form === 'ticks') {
+    const pct = tone === common ? TICK_COMMON : TICK_HEIGHT[tone]
+    return (
+      <span
+        {...shared}
+        className={cn('absolute inset-x-0 bottom-0 rounded-full', paint)}
+        style={{ height: `${pct}%` }}
+      />
+    )
+  }
   if (form === 'capsules') {
     if (row.v === null) {
       // A skipped item is a dot; an item with neither a value nor a tone is a gap.
@@ -258,7 +283,7 @@ function Mark(props: {
     )
   }
   if (rect === null) return null
-  // A counted zero is a one-pixel baseline tick on the zero line, so it reads as a count, not a gap.
+  // A counted zero is a 2 px mark on the zero line in a firmer ink, so it reads as a count, not a gap.
   const zero = rect.height === 0
   return (
     <span
@@ -266,13 +291,17 @@ function Mark(props: {
       className={cn(
         'absolute inset-x-0',
         // The data end is rounded: the top of a bar above zero, the bottom of one below.
-        (row.v ?? 0) < 0 ? 'rounded-b-[3px]' : 'rounded-t-[3px]',
-        zero && 'h-px',
-        paint ?? (on ? '' : 'bg-foreground/34 dark:bg-foreground/38'),
+        zero ? 'h-0.5 rounded-full' : (row.v ?? 0) < 0 ? 'rounded-b-[3px]' : 'rounded-t-[3px]',
+        paint ??
+          (on
+            ? ''
+            : zero
+              ? 'bg-foreground/60 dark:bg-foreground/64'
+              : 'bg-foreground/34 dark:bg-foreground/38'),
       )}
       style={{
         // A zero's tick ends on the zero line and never starts above the strip's top edge.
-        top: zero ? `max(0px, calc(${rect.y}% - 1px))` : `${rect.y}%`,
+        top: zero ? `max(0px, calc(${rect.y}% - 2px))` : `${rect.y}%`,
         height: zero ? undefined : `${rect.height}%`,
         ...(on && !toned ? { background: 'var(--basalt-spark-now, var(--color-foreground))' } : {}),
       }}

@@ -75,23 +75,25 @@ describe('MiniBars', () => {
     expect(bars(el)[1]?.style.top).toBe('0%')
   })
 
-  test('a counted zero draws a baseline tick, and an all-zero strip draws ticks', () => {
+  test('a counted zero draws a 2 px baseline mark in a firmer ink, and an all-zero strip draws them', () => {
     const el = dom(<MiniBars points={[0, 4]} sentence="S" height={40} />)
     const [zero, four] = bars(el)
     expect(bars(el)).toHaveLength(2)
-    expect(zero?.className).toContain('h-px')
+    expect(zero?.className).toContain('h-0.5')
+    expect(zero?.className).toContain('bg-foreground/60')
+    expect(zero?.className).not.toContain('bg-foreground/34')
     expect(zero?.style.height).toBe('')
     expect(Number.parseFloat(four?.style.height ?? '')).toBe(100)
     const flat = dom(<MiniBars points={[0, 0, 0]} sentence="S" height={40} />)
     expect(bars(flat)).toHaveLength(3)
-    for (const b of bars(flat)) expect(b.className).toContain('h-px')
+    for (const b of bars(flat)) expect(b.className).toContain('h-0.5')
   })
 
   test('a zero on the top edge stays inside the strip; one on the baseline is lifted onto it', () => {
     const [topZero] = bars(dom(<MiniBars points={[0, -4]} sentence="S" height={40} />))
-    expect(topZero?.getAttribute('style')).toContain('max(0px, calc(0% - 1px))')
+    expect(topZero?.getAttribute('style')).toContain('max(0px, calc(0% - 2px))')
     const [, baseZero] = bars(dom(<MiniBars points={[4, 0]} sentence="S" height={40} />))
-    expect(baseZero?.getAttribute('style')).toContain('max(0px, calc(100% - 1px))')
+    expect(baseZero?.getAttribute('style')).toContain('max(0px, calc(100% - 2px))')
   })
 
   test('a pooled strip shrinks its gap to the box: the gap is capped by the room 120 one-pixel items leave', () => {
