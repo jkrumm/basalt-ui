@@ -496,8 +496,11 @@ function ScaleMeter({
             present && (
               <BaseMeter.Indicator
                 data-fill=""
-                // A value above the minimum keeps a stub, so a few percent of a narrow bar still shows.
-                className={cn('block h-full rounded-full', fraction > 0 && 'min-w-1')}
+                // A bare bar has no readout to say the value, so a few percent of a narrow one keeps a stub.
+                className={cn(
+                  'block h-full rounded-full',
+                  bare === true && fraction > 0 && 'min-w-1',
+                )}
               />
             )
           ) : (
