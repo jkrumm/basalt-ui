@@ -103,7 +103,8 @@ export const rows: readonly RowDef[] = [
     // 17719 -> 17765 (Issue 4405): the oxlint preset is scoped to the declared roots and reaches basalt-config through the app's own link in an isolated workspace (cli/presets.ts), the template class scan reads a file's own override blocks (cli/lint/engine.ts), and `lint` exits 1 when the config in use does not load the preset (cli/lint/index.ts, engine.ts; the check itself is lint/weakened.ts, outside cli). Consumer: every monorepo with a server or a CLI beside the app (free-planning-poker, software-factory).
     // 17765 -> 17844 (Issue 4406): `init` installs the peers into the workspace package that holds the declared root, pins a ranged peer to its resolved version where the repo saves exact, names the package in the printed install and prints it for a workspace whose app is unknown (cli/init/steps.ts, cli/package-manager.ts; master's ceiling of 17765 sat 6 lines above its measured 17759).
     // 17844 -> 17967 (Issue 4404): an app in a monorepo keeps its AGENTS block and DESIGN.md beside it: the manifest keys `agents`, `design` and `report` (cli/manifest.ts), read by sync, doctor and the block (cli/sync/engine.ts, render.ts, cli/doctor/wiring.ts, guards.ts) and set by `init --agents` and `--design` (cli/init/). Consumer: apps/console of the software factory and the free-planning-poker apps.
-    ceiling: 17967,
+    // 17967 -> 18049 (Issue 4407): `init` writes no catalogue scaffold or router seed where the manifest's `catalogs` points elsewhere, takes `--catalogs`, reads a simplified Chinese tag as zh-hans and never strips a loaded Lingui plugin (cli/init/). Consumer: free-planning-poker, whose catalogue lives in packages/i18n.
+    ceiling: 18049,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -113,6 +114,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 17967,
+      to: 18049,
+      consumer:
+        'an app that keeps its catalogue in a workspace package: init stops writing a second scaffold beside it on every run (Issue 4407)',
+      repo: 'free-planning-poker',
+    },
     {
       from: 17844,
       to: 17967,

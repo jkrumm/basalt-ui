@@ -1,7 +1,8 @@
 /**
  * `init --profile tokens|site|bridge|parts|app [--root <path>]... [--tokens-out <css>]
  * [--tokens-json-out <json>] [--extra <file>] [--accent --neutral --vibrancy --selector] [--locales en,de]
- * [--agents <path.md>] [--design <path.md>]`: the one
+ * [--agents <path.md>] [--design <path.md>]
+ * [--catalogs <pattern>]...`: the one
  * door into an install (docs/v3/concepts/skills-agent-layer.md 4.1). The profile is declared,
  * never inferred. It declares the manifest, generates the token outputs, installs the profile's
  * peers within their declared ranges (saved exactly), places the managed files through `sync`, seeds the budget and DESIGN.md,
@@ -25,6 +26,7 @@ import { HARNESSES, isHarness } from '../harness'
 import type { Harness } from '../harness'
 import {
   AGENTS_FILE,
+  isCatalogPattern,
   isLocaleTag,
   isMarkdownFile,
   MANIFEST_PATH,
@@ -99,6 +101,7 @@ export const FLAGS = {
   locales: { type: 'string' },
   agents: { type: 'string' },
   design: { type: 'string' },
+  catalogs: { type: 'string', multiple: true },
 } as const
 
 /** A path inside the repo: relative, no `..`, no line breaks. */
@@ -150,6 +153,13 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
       error: `--locales takes a comma list of language tags, the source one first, like en,de (got '${badTag ?? ''}')`,
     }
   }
+  const catalogs = values.catalogs?.map(clean)
+  const badCatalog = catalogs?.find((p) => !isCatalogPattern(p) || !isInside(p))
+  if (badCatalog !== undefined) {
+    return {
+      error: `--catalogs takes a path pattern with {locale}, relative to the repo root, like 'packages/i18n/locales/*/{locale}.po' (got '${badCatalog}')`,
+    }
+  }
   const roots = [...new Set((values.root ?? ['.']).map(clean))]
   const tokensOut = clean(
     values['tokens-out'] ?? `${roots[0] === '.' ? '' : `${roots[0]}/`}tokens.css`,
@@ -199,6 +209,7 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
       ...(locales === undefined ? {} : { locales: [...new Set(locales)] }),
       ...(agents === undefined ? {} : { agents }),
       ...(design === undefined ? {} : { design }),
+      ...(catalogs === undefined ? {} : { catalogs: [...new Set(catalogs)] }),
     },
   }
 }

@@ -42,6 +42,40 @@ export const translatedInstall = (
   manifest: Pick<Manifest, 'locales'> | null,
 ): boolean => isTranslated({ locales: argLocales ?? manifest?.locales ?? [] })
 
+/** The path of the catalogues `init` writes, under the app directory `appRel` (`''` is the install root). */
+export const scaffoldCatalog = (appRel: string): string =>
+  `${appRel === '' ? '' : `${appRel}/`}src/locales/{locale}.po`
+
+/**
+ * The manifest's `catalogs` when none of them is the scaffold's own: the app keeps its catalogue
+ * elsewhere, so `init` writes no catalogue, no wiring of one and no seed that would read it.
+ */
+export function keptCatalogs(
+  catalogs: readonly string[] | undefined,
+  appRel: string,
+): readonly string[] | undefined {
+  const own = scaffoldCatalog(appRel)
+  // `*` stands for one directory or file name, as doctor reads the patterns.
+  const covers = (pattern: string): boolean => {
+    const shape = pattern
+      .replace(/^(?:\.\/)+/, '')
+      .split('*')
+      .map(escapeRegex)
+    return new RegExp(`^${shape.join('[^/]*')}$`).test(own)
+  }
+  return catalogs?.some(covers) === false ? catalogs : undefined
+}
+
+const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** The language a tag reads words in: its base language, and `zh-hans` for Chinese in the simplified script (`zh`, `zh-CN`, not `zh-TW`). */
+const languageOf = (locale: string): string => {
+  const language = locale.toLowerCase().split('-')[0] ?? locale
+  return language === 'zh' && new Intl.Locale(locale).maximize().script === 'Hans'
+    ? 'zh-hans'
+    : language
+}
+
 /** A declared language tag as the package's own message pack names it, for the languages it ships. */
 const PACKS: Readonly<Record<string, { specifier: string; key: string }>> = {
   de: { specifier: 'basalt-ui/messages/de', key: 'de' },
@@ -50,9 +84,8 @@ const PACKS: Readonly<Record<string, { specifier: string; key: string }>> = {
   'zh-hans': { specifier: 'basalt-ui/messages/zh-hans', key: 'zhHans' },
 }
 
-/** The pack for the tag, else for its base language (`de-AT` reads the German pack), as `renderCatalogue` reads the words. */
-const packOf = (locale: string) =>
-  PACKS[locale.toLowerCase()] ?? PACKS[locale.toLowerCase().split('-')[0] ?? '']
+/** The pack for the tag, else for its language (`de-AT` reads the German pack), as `renderCatalogue` reads the words. */
+const packOf = (locale: string) => PACKS[locale.toLowerCase()] ?? PACKS[languageOf(locale)]
 
 /** The seeds' messages by their English text, then each shipped language's translation (`agent/templates/seed-messages.json`). */
 export type SeedMessages = Readonly<Record<string, Readonly<Record<string, string>>>>
@@ -76,7 +109,7 @@ const quoted = (text: string): string => JSON.stringify(text)
  * The source language with no shipped translation keeps the English text, so its catalogue is whole.
  */
 export function renderCatalogue(locale: string, source: string, messages: SeedMessages): string {
-  const language = locale.toLowerCase().split('-')[0] ?? locale
+  const language = languageOf(locale)
   const english = language === 'en'
   const entries = Object.keys(messages)
     .toSorted((a, b) => a.localeCompare(b))
@@ -101,10 +134,10 @@ export function renderCatalogue(locale: string, source: string, messages: SeedMe
 
 /** The languages `init` wrote no translation for: the catalogue holds the messages empty. */
 export const untranslated = (locales: readonly string[]): string[] =>
-  locales.filter((locale) => {
-    const language = locale.toLowerCase().split('-')[0] ?? locale
-    return language !== 'en' && packOf(locale) === undefined && locale !== locales[0]
-  })
+  locales.filter(
+    (locale) =>
+      languageOf(locale) !== 'en' && packOf(locale) === undefined && locale !== locales[0],
+  )
 
 const tuple = (items: readonly string[]): string => `[${items.map((i) => `'${i}'`).join(', ')}]`
 

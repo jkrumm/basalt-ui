@@ -29,7 +29,13 @@ import { COMMAND_OPTIONS } from '../help'
 import { SESSION_NOTE } from '../agent-note'
 import { buildContext, runChecks } from '../doctor/index'
 import { FLAGS, init } from './index'
-import { LINGUI_VERSION, readSeedMessages, renderCatalogue } from './locales'
+import {
+  keptCatalogs,
+  LINGUI_VERSION,
+  readSeedMessages,
+  renderCatalogue,
+  untranslated,
+} from './locales'
 import { peerPlan } from './steps'
 import type { InitDeps } from './index'
 
@@ -1816,6 +1822,58 @@ describe('init --locales: a bilingual scaffold passes its own gate', () => {
     const { log } = await runInit([...argv, '--start'], start)
     expect(existsSync(join(start, 'lingui.config.ts'))).toBe(false)
     expect(log).toContain('docs/recipes/localise-app.md')
+  })
+
+  it("writes no scaffold beside the app's own catalogue, on the first run or the next", async () => {
+    const pattern = 'packages/i18n/locales/*/{locale}.po'
+    const dir = createVite()
+    const first = await runInit(
+      ['--profile', 'app', '--root', 'src', '--locales', 'en,zh', '--catalogs', pattern],
+      dir,
+    )
+    expect(first.code).toBe(0)
+    expect(manifestOf(dir).catalogs).toEqual([pattern])
+    for (const path of [
+      'lingui.config.ts',
+      'src/po.d.ts',
+      'src/lib/i18n.ts',
+      'src/lib/localized-provider.tsx',
+      'src/locales/en.po',
+      'src/routes/__root.tsx',
+    ]) {
+      expect(existsSync(join(dir, path)), path).toBe(false)
+    }
+    expect(first.commands.flat().join(' ')).not.toContain('@lingui')
+    expect(read(dir, 'vite.config.ts')).not.toContain('lingui')
+    expect(read(dir, '.gitignore')).not.toContain('locales/*.js')
+    expect(first.log).toContain('basalt-ui docs localise-app')
+    expect(first.log).not.toContain("translate the seeds' messages")
+    const once = snapshot(dir)
+    expect((await runInit(['--profile', 'app', '--root', 'src'], dir)).code).toBe(0)
+    expect(snapshot(dir)).toEqual(once)
+  })
+
+  it('keeps the Lingui plugin once the catalogue moves elsewhere', async () => {
+    const dir = createVite()
+    expect((await runInit(argv, dir)).code).toBe(0)
+    const vite = read(dir, 'vite.config.ts')
+    const moved = ['--profile', 'app', '--root', 'src', '--catalogs', 'packages/i18n/{locale}.po']
+    expect((await runInit(moved, dir)).code).toBe(0)
+    expect(read(dir, 'vite.config.ts')).toBe(vite)
+  })
+
+  it('reads a Chinese tag in the simplified script as the zh-hans pack', async () => {
+    const dir = createVite()
+    const { log } = await runInit(['--profile', 'app', '--root', 'src', '--locales', 'en,zh'], dir)
+    expect(read(dir, 'src/locales/zh.po')).toContain('msgstr "首页"')
+    expect(read(dir, 'src/lib/i18n.ts')).toContain(
+      "'zh': () => import('basalt-ui/messages/zh-hans')",
+    )
+    expect(log).not.toContain("translate the seeds' messages")
+    expect(untranslated(['en', 'zh-CN', 'zh-TW'])).toEqual(['zh-TW'])
+    expect(keptCatalogs(['apps/*/src/locales/{locale}.po'], 'apps/web')).toBeUndefined()
+    expect(keptCatalogs(['./src/locales/{locale}.po'], '')).toBeUndefined()
+    expect(keptCatalogs(['apps/*/{locale}.po'], 'apps/web')).toEqual(['apps/*/{locale}.po'])
   })
 
   it('produces no diff on a second run, and keeps an edited catalogue', async () => {
