@@ -19,7 +19,8 @@ const SECTIONS = ['Overview', 'Activity', 'Deployments', 'Members', 'Billing', '
  * - `tabs-vertical`: the vertical orientation;
  * - `accordion-found`: `hiddenUntilFound`, closed panels stay in the DOM as `until-found`;
  * - `accordion-keep`: `keepMounted`, a typed value survives a close;
- * - `collapsible-found` / `collapsible-keep`: the same two on the single region.
+ * - `collapsible-found` / `collapsible-keep`: the same two on the single region;
+ * - `collapsible-link`: a flush-left link, whose focus ring reaches past the open region's edge.
  */
 function UiDiscloseFixture(): ReactElement {
   return (
@@ -136,6 +137,19 @@ function UiDiscloseFixture(): ReactElement {
               defaultValue=""
               className="h-ctl w-full rounded-ctrl border border-input bg-background px-3 text-sm"
             />
+          </CollapsibleContent>
+        </Collapsible>
+      </section>
+
+      <section data-testid="collapsible-link" aria-label="Collapsible link">
+        <Collapsible>
+          <CollapsibleTrigger className="inline-flex min-h-row items-center text-sm font-medium">
+            Release notes
+          </CollapsibleTrigger>
+          <CollapsibleContent keepMounted>
+            <a href="#notes" className="rounded-ctrl text-sm focus-ring">
+              Read the full changelog
+            </a>
           </CollapsibleContent>
         </Collapsible>
       </section>

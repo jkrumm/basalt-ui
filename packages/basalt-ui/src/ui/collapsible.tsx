@@ -37,7 +37,8 @@ export type CollapsibleTriggerProps = Omit<BaseCollapsible.Trigger.Props, 'class
 
 /**
  * The button that toggles the region. It has no look of its own: it owns focus and the pointer-tier
- * hit floor, and the caller styles the content (or passes a `Button` through `render`).
+ * hit floor, and the caller styles the content (or passes a `Button` through `render`). Base UI sets
+ * its `aria-controls` only while the region is open, also with `keepMounted`: read `aria-expanded`.
  *
  * @example
  * <CollapsibleTrigger className="text-sm font-medium">Advanced options</CollapsibleTrigger>
@@ -59,7 +60,8 @@ export type CollapsibleContentProps = Omit<BaseCollapsible.Panel.Props, 'classNa
 
 /**
  * The region. It animates its height from the measured content and skips the animation under
- * reduced motion. `hiddenUntilFound` lets the browser's find in page open it on a match;
+ * reduced motion. It clips only while closed or moving, so an open region shows a focus ring, a
+ * shadow or a tooltip that reaches past its edge. `hiddenUntilFound` lets the browser's find in page open it on a match;
  * `keepMounted` keeps it in the DOM while closed so inner state survives.
  *
  * @example
@@ -71,7 +73,7 @@ export function CollapsibleContent({ className, ...props }: CollapsibleContentPr
       {...props}
       data-slot="collapsible-content"
       className={cn(
-        'h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-fast ease-standard motion-reduce:transition-none [&[hidden]:not([hidden="until-found"])]:hidden data-ending-style:h-0 data-starting-style:h-0',
+        'flow-root h-(--collapsible-panel-height) transition-[height,overflow] transition-discrete ease-standard [transition-delay:0s,var(--basalt-dur-fast)] [transition-duration:var(--basalt-dur-fast),0s] data-closed:overflow-hidden data-closed:[transition-delay:0s] data-ending-style:overflow-hidden data-starting-style:overflow-hidden motion-reduce:transition-none [&[hidden]:not([hidden="until-found"])]:hidden data-ending-style:h-0 data-starting-style:h-0',
         className,
       )}
     />
