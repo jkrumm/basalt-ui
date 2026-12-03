@@ -252,7 +252,7 @@ export function packageRoot(): string {
 
 export type WorkspacePackage = { readonly name: string; readonly dir: string }
 
-/** {@link collectWorkspacePackages}'s return: the packages plus whether a `workspaces` field existed. */
+/** {@link collectWorkspacePackages}'s return: the packages plus whether a workspace list (package.json or pnpm-workspace.yaml) existed. */
 export type WorkspaceWalk = {
   readonly packages: readonly WorkspacePackage[]
   readonly hasWorkspacesField: boolean
@@ -337,7 +337,7 @@ function expandWorkspaceGlobs(cwd: string, patterns: readonly string[]): string[
       if (existsSync(resolve(abs, 'package.json'))) dirs.push(abs)
     }
   }
-  return dirs
+  return [...new Set(dirs)]
 }
 
 /** A pnpm-workspace.yaml glob: a trailing comment and one pair of matching quotes removed. */
@@ -353,6 +353,13 @@ function pnpmWorkspacePatterns(cwd: string): string[] {
   const lines = (readIfExists(resolve(cwd, 'pnpm-workspace.yaml')) ?? '').split('\n')
   const start = lines.findIndex((line) => /^packages\s*:/.test(line))
   if (start === -1) return []
+  const flow = yamlScalar((lines[start] ?? '').replace(/^packages\s*:/, ''))
+  if (flow.startsWith('['))
+    return flow
+      .slice(1, -1)
+      .split(',')
+      .map(yamlScalar)
+      .filter((glob) => glob.length > 0)
   const globs: string[] = []
   for (const line of lines.slice(start + 1)) {
     const item = /^\s*-\s*(.*)$/.exec(line)?.[1]
@@ -367,7 +374,7 @@ function pnpmWorkspacePatterns(cwd: string): string[] {
  * or its `pnpm-workspace.yaml`, PLUS the root manifest itself, labelled `"{name} (root)"` (it
  * commonly carries a hoisted `ai` dev dependency that can skew against a package's major).
  * `hasWorkspacesField` is `false` when
- * there is no `package.json`, no `workspaces` field, or a shape this doesn't recognize; never throws.
+ * there is no `package.json`, or it names no workspace list in itself or in pnpm-workspace.yaml; never throws.
  */
 export function collectWorkspacePackages(cwd: string): WorkspaceWalk {
   const parsed = readPackageJson<{ workspaces?: unknown; name?: string }>(cwd)

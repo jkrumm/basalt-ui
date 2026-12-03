@@ -95,3 +95,16 @@ describe('resolveAppDir in a pnpm workspace', () => {
     expect(resolveAppDir(dir)).toEqual({ dir: join(dir, 'apps/room'), rel: 'apps/room' })
   })
 })
+
+describe('resolveAppDir, pnpm list edge cases', () => {
+  it('a glob that both package.json and pnpm-workspace.yaml name lists its app once', () => {
+    monorepo(['web'])
+    write('pnpm-workspace.yaml', "packages:\n  - 'apps/*'\n")
+    expect(resolveAppDir(dir)).toEqual({ dir: join(dir, 'apps/web'), rel: 'apps/web' })
+  })
+
+  it('reads a one-line flow list', () => {
+    pnpmMonorepo(['room'], 'packages: ["apps/*"] # the apps\n')
+    expect(resolveAppDir(dir)).toEqual({ dir: join(dir, 'apps/room'), rel: 'apps/room' })
+  })
+})
