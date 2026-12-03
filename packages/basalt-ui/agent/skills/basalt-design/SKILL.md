@@ -25,7 +25,7 @@ This file is the order of work and a map. The law is the `basalt-*` rules and `.
 - **Loading, empty, error and stale:** [states](references/states.md).
 - **Any string a viewer reads:** [copy](references/copy.md).
 - **A filter, a tab or a range:** [controls](references/controls.md); where its value lives is [state](references/state.md).
-- **A button that runs work, or the result of one:** a passing result is `notify` ([parts](references/parts.md) `ToastHost`, `Toast`), a result that must stay is inline, and an action button takes an icon ([parts](references/parts.md) `Tooltip` names an icon-only one).
+- **A button that runs work, or the result of one:** a command's result is `notify` ([parts](references/parts.md) `ToastHost`, `Toast`) unless it must stay, then inline; and an action button takes an icon ([parts](references/parts.md) `Tooltip` names an icon-only one).
 - **A form, a wizard or a settings page:** [forms](references/forms.md).
 - **Anything that enters, leaves or moves:** [motion](references/motion.md), never a number; **model output** (chat parts, generated text): [ai](references/ai.md).
 
