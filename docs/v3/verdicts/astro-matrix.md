@@ -52,14 +52,14 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | kanban-card | KanbanCard | clean | client:visible | 103.0 kB | 31.7 kB | 39.6 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 31.7 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 107.1 kB | 35.9 kB | 39.6 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 35.9 kB further (client:idle above the fold). |
 | step-rail | StepRail | clean | no directive | 81.2 kB | 10.0 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
-| lines | Lines | differs | client:visible | 206.5 kB | 135.3 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
-| bars | Bars | differs | client:visible | 206.4 kB | 135.2 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
-| cartesian-chart | CartesianChart | differs | client:visible | 206.4 kB | 135.2 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
-| chart-card | ChartCard | differs | client:visible | 230.6 kB | 159.4 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 159.4 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| heatmap | Heatmap | differs | client:visible | 198.0 kB | 126.8 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 126.8 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| interval-track | IntervalTrack | differs | client:visible | 199.9 kB | 128.7 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| lines | Lines | differs | client:visible | 207.8 kB | 136.6 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| bars | Bars | differs | client:visible | 207.7 kB | 136.5 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| cartesian-chart | CartesianChart | differs | client:visible | 207.7 kB | 136.5 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| chart-card | ChartCard | differs | client:visible | 231.8 kB | 160.6 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 160.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| heatmap | Heatmap | differs | client:visible | 199.3 kB | 128.1 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| interval-track | IntervalTrack | differs | client:visible | 201.2 kB | 130.0 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 130.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 42.0 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
-| band-strip | BandStrip | differs | client:visible | 194.0 kB | 122.8 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 122.8 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| band-strip | BandStrip | differs | client:visible | 195.4 kB | 124.1 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 124.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | data-table | DataTable | clean | client:visible | 368.8 kB | 297.6 kB | 39.6 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 297.6 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 316.4 kB | 245.2 kB | 39.6 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 245.2 kB further (client:idle above the fold). |
@@ -123,7 +123,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
 | page | 19 | 0 | 217.6 kB | 312.9 kB | 312.8 kB | 407.4 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
-| charts | 8 | 0 | 231.6 kB | 251.0 kB | 251.0 kB | 251.0 kB |
+| charts | 8 | 0 | 232.9 kB | 252.4 kB | 252.3 kB | 252.3 kB |
 
 ## Charts: is the static picture correct?
 
@@ -131,14 +131,14 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 
 | Kind | Static picture | Hover on top |
 |-|-|-|
-| lines | correct at the declared width only | client:visible, up to 135.3 kB further |
-| bars | correct at the declared width only | client:visible, up to 135.2 kB further |
-| cartesian-chart | correct at the declared width only | client:visible, up to 135.2 kB further |
-| chart-card | correct at the declared width only | client:visible, up to 159.4 kB further |
-| heatmap | correct at the declared width only | client:visible, up to 126.8 kB further |
-| interval-track | correct at the declared width only | client:visible, up to 128.7 kB further |
+| lines | correct at the declared width only | client:visible, up to 136.6 kB further |
+| bars | correct at the declared width only | client:visible, up to 136.5 kB further |
+| cartesian-chart | correct at the declared width only | client:visible, up to 136.5 kB further |
+| chart-card | correct at the declared width only | client:visible, up to 160.6 kB further |
+| heatmap | correct at the declared width only | client:visible, up to 128.1 kB further |
+| interval-track | correct at the declared width only | client:visible, up to 130.0 kB further |
 | sparkline | correct | client:visible, up to 18.4 kB further |
-| band-strip | correct at the declared width only | client:visible, up to 122.8 kB further |
+| band-strip | correct at the declared width only | client:visible, up to 124.1 kB further |
 
 ## Raised budgets
 
@@ -177,14 +177,14 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - kanban-card: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - row-list: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - step-rail: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
-- lines: trial 3 chart defaults (Issue 4313): the series-file ramp, the data-extent line axis, the caption backing, the shortened band names and the sparkline's held-run band
-- bars: trial 3 chart defaults (Issue 4313): the series-file ramp, the data-extent line axis, the caption backing, the shortened band names and the sparkline's held-run band
-- cartesian-chart: trial 3 chart defaults (Issue 4313): the series-file ramp, the data-extent line axis, the caption backing, the shortened band names and the sparkline's held-run band
-- chart-card: common.retryOn joins the shared message table every frame reads (Issue 4315)
-- heatmap: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- interval-track: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
+- lines: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
+- bars: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
+- cartesian-chart: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
+- chart-card: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
+- heatmap: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
+- interval-track: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
 - sparkline: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
-- band-strip: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
+- band-strip: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
 - data-table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
 - static-table: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - table-toolbar: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
@@ -241,7 +241,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: the final review part fixes (Issue 4250): frames print their phase only when fed one, the error dot, the segment token in cn, the rem prose rhythm
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family charts: common.retryOn joins the shared message table every frame reads (Issue 4315)
+- family charts: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
 
 ## Findings
 
