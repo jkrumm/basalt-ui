@@ -65,6 +65,7 @@ type MeterShared = {
 export type MeterScaleProps = MeterSpec &
   MeterShared &
   VariantProps<typeof meterVariants> & {
+    bare?: never
     /**
      * One or two values marked across the track, each with its `format`ted number under it: a
      * range's two ends or one limit.
@@ -78,6 +79,30 @@ export type MeterScaleProps = MeterSpec &
     target?: number | undefined
     /** `inline` writes the readout beside the track on one line. Default `inline` with a `target`. */
     layout?: 'stacked' | 'inline'
+    segments?: never
+    parts?: never
+    verdict?: never
+    legend?: never
+    common?: never
+    focus?: never
+  }
+
+/**
+ * A scale drawn as the bar alone, for a table cell or a status strip where the words sit elsewhere:
+ * no readout, no zone word, no ticks. The `sentence` is its accessible name; a value above `min`
+ * keeps a visible stub of fill. A verdict is never color alone, so zones are not offered.
+ */
+export type MeterBareProps = Omit<MeterSpec, 'zones' | 'caption'> &
+  Pick<MeterShared, 'className'> &
+  VariantProps<typeof meterVariants> & {
+    bare: true
+    /** The bar a value is read against: one tall tick across the track. */
+    target?: number | undefined
+    zones?: never
+    caption?: never
+    ticks?: never
+    cause?: never
+    layout?: never
     segments?: never
     parts?: never
     verdict?: never
@@ -105,6 +130,7 @@ type MeterStripShared = MeterShared & {
   ticks?: never
   target?: never
   tone?: never
+  bare?: never
 }
 
 /** Several states side by side, one equal segment each, under a count ("2/3 met"). */
@@ -121,8 +147,12 @@ export type MeterSegmentsProps = MeterStripShared & {
   legend?: never
 }
 
-/** One part of a whole: its name, its size and its state. */
-export type MeterPart = { label: string; value: number; tone: Tone }
+/**
+ * One part of a whole: its name, its size and its state. `quiet` sets the strength of its tone
+ * against the rule (the `common` tone and `neutral` quiet, the rest full): `true` draws any tone at
+ * the quiet strength, so two parts of one hue read apart; `false` draws it at full strength.
+ */
+export type MeterPart = { label: string; value: number; tone: Tone; quiet?: boolean | undefined }
 
 /** Parts of a total on one track, each as wide as its share. */
 export type MeterPartsProps = MeterStripShared & {
@@ -145,7 +175,7 @@ export type MeterProps = Omit<
   ComponentProps<'div'>,
   'className' | 'children' | 'role' | 'defaultValue' | 'color'
 > &
-  (MeterScaleProps | MeterSegmentsProps | MeterPartsProps)
+  (MeterScaleProps | MeterBareProps | MeterSegmentsProps | MeterPartsProps)
 
 type Segment = { zone: MeterZone; start: number; end: number }
 
@@ -190,7 +220,10 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  * meter shows and is its accessible name; the track is hidden from assistive tech. `format` prints
  * a value (default the page locale's number) and `caption` the words after it that name it on screen
  * ("US$13.89 spent", "of 150 listed"). `ticks` mark a range's ends or a limit on the track, `cause`
- * says why in a line under the readout. A stacked scale is an 8 px track and a 16 px readout under a
+ * says why in a line under the readout. `bare` draws a scale as the track alone, with no readout
+ * and no zones, for a table cell or a status strip whose words sit elsewhere; a value above the
+ * minimum always keeps a 4 px stub of fill. A part's `quiet` overrides the strength its tone gets
+ * from the rule above, so two parts of one hue read apart. A stacked scale is an 8 px track and a 16 px readout under a
  * 4 px gap, so 28 px (a tick row adds 20, a `cause` its lines); a `StatCard` `height` below that
  * clips the readout, so a meter in its chart slot sets `height={28}` at least. A list of meters
  * joins one `useChartFocus` through the seam: the list spreads `focus.target`, each meter
@@ -356,7 +389,7 @@ function PartMeter({
               data-tone={part.tone}
               {...markItem(focus, i)}
               style={{ '--part': pct(drawn[i]! / scale) } as CSSProperties}
-              className={cn('h-full w-(--part) shrink-0', markFill(part.tone, common))}
+              className={cn('h-full w-(--part) shrink-0', markFill(part.tone, common, part.quiet))}
             />
           ),
         )}
@@ -384,7 +417,9 @@ function PartMeter({
         >
           {parts.map((part, i) => (
             <span key={part.label} className="inline-flex items-center gap-1 whitespace-nowrap">
-              <span className={cn('size-1.5 rounded-full', markFill(part.tone, common))} />
+              <span
+                className={cn('size-1.5 rounded-full', markFill(part.tone, common, part.quiet))}
+              />
               <span className="tabular-nums">{print(drawn[i]!)}</span> {part.label}
             </span>
           ))}
@@ -412,6 +447,7 @@ function ScaleMeter({
   layout,
   cause,
   tone,
+  bare,
   className,
   segments: _segments,
   parts: _parts,
@@ -420,7 +456,7 @@ function ScaleMeter({
   common: _common,
   focus: _focus,
   ...props
-}: DivProps & MeterScaleProps): ReactElement {
+}: DivProps & (MeterScaleProps | MeterBareProps)): ReactElement {
   const intl = useFormat()
   const causeId = useId()
   const present = typeof value === 'number' && Number.isFinite(value)
@@ -434,6 +470,7 @@ function ScaleMeter({
   const marker = Math.min(0.99, Math.max(0.01, fraction))
   // A zone word needs its own line, so a zoned meter stays stacked unless the page says otherwise.
   const inline =
+    bare !== true &&
     (layout ?? (target !== undefined && zones === undefined ? 'inline' : 'stacked')) === 'inline'
   return (
     <BaseMeter.Root
@@ -445,6 +482,7 @@ function ScaleMeter({
       aria-describedby={cause === undefined ? undefined : causeId}
       getAriaValueText={() => (active ? `${said}, ${active.label}` : said)}
       data-slot="meter"
+      data-form={bare === true ? 'bare' : undefined}
       data-layout={inline ? 'inline' : undefined}
       className={cn(
         meterVariants({ tone }),
@@ -455,7 +493,13 @@ function ScaleMeter({
       <div aria-hidden="true" className={cn('relative', inline && 'min-w-6 flex-1')}>
         <BaseMeter.Track className="relative block h-2 w-full overflow-hidden rounded-full bg-selected">
           {zones === undefined ? (
-            present && <BaseMeter.Indicator data-fill="" className="block h-full rounded-full" />
+            present && (
+              <BaseMeter.Indicator
+                data-fill=""
+                // A value above the minimum keeps a stub, so a few percent of a narrow bar still shows.
+                className={cn('block h-full rounded-full', fraction > 0 && 'min-w-1')}
+              />
+            )
           ) : (
             <svg
               className="absolute inset-0 size-full"
@@ -501,7 +545,7 @@ function ScaleMeter({
           />
         )}
       </div>
-      {ticks !== undefined && (
+      {bare !== true && ticks !== undefined && (
         <div
           aria-hidden="true"
           className={cn(
@@ -524,24 +568,26 @@ function ScaleMeter({
           ))}
         </div>
       )}
-      <div
-        data-readout=""
-        className={cn(
-          'flex items-baseline justify-between gap-2 text-xs',
-          inline && 'shrink-0 whitespace-nowrap',
-        )}
-      >
-        {active ? (
-          <span className={cn('font-medium', ZONE_WORD[active.tone])}>{active.label}</span>
-        ) : (
-          !inline && <span />
-        )}
-        <span className="min-w-0 text-end text-muted-foreground">
-          <span className="tabular-nums">{text}</span>
-          {caption !== undefined && <span data-meter-caption=""> {caption}</span>}
-        </span>
-      </div>
-      {cause !== undefined && (
+      {bare !== true && (
+        <div
+          data-readout=""
+          className={cn(
+            'flex items-baseline justify-between gap-2 text-xs',
+            inline && 'shrink-0 whitespace-nowrap',
+          )}
+        >
+          {active ? (
+            <span className={cn('font-medium', ZONE_WORD[active.tone])}>{active.label}</span>
+          ) : (
+            !inline && <span />
+          )}
+          <span className="min-w-0 text-end text-muted-foreground">
+            <span className="tabular-nums">{text}</span>
+            {caption !== undefined && <span data-meter-caption=""> {caption}</span>}
+          </span>
+        </div>
+      )}
+      {bare !== true && cause !== undefined && (
         <div className={cn(inline && 'basis-full')}>
           <Cause id={causeId} cause={cause} />
         </div>

@@ -1,3 +1,4 @@
+import type { MeterZone } from '../core/ports'
 import type { MeterProps } from './meter'
 
 /**
@@ -39,6 +40,29 @@ export const oneZone: Pick<MeterProps, 'zones'> = { zones: [{ to: 2, tone: 'good
 
 // @ts-expect-error ticks are a range's two ends or one limit, never a scale
 export const threeTicks: Pick<MeterProps, 'ticks'> = { ticks: [1, 2, 3] }
+
+const FINE_HIGH: [MeterZone, MeterZone] = [
+  { to: 1, tone: 'good', label: 'Fine' },
+  { to: 2, tone: 'bad', label: 'High' },
+]
+
+// @ts-expect-error a bare scale has no zone word, so no zones: a verdict is never color alone
+export const bareZones: MeterProps = {
+  bare: true,
+  sentence: 'Load',
+  value: 1,
+  max: 2,
+  zones: FINE_HIGH,
+}
+
+// @ts-expect-error a bare scale prints nothing, so no caption
+export const bareCaption: MeterProps = {
+  bare: true,
+  sentence: 'Load',
+  value: 1,
+  max: 2,
+  caption: 'spent',
+}
 
 // @ts-expect-error a meter needs its sentence
 export const unnamed: MeterProps = { value: 1, max: 2 }
