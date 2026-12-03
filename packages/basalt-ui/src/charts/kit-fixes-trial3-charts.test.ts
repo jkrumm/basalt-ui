@@ -5,7 +5,7 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { xRefLabelSpots, xRefLineMarks } from './axis-gaps'
-import { compileCartesian, fitToSlot, xGuide } from './core/compile'
+import { compileCartesian, cutKeepsNamesApart, fitToSlot, xGuide } from './core/compile'
 import { resolveYDomain, xScaleFor } from './core/scales'
 import { END_LABEL_MIN_PLOT_PX, endLabelPlan } from './labels'
 import type { ChartSeries, PlotContext } from './types'
@@ -200,6 +200,24 @@ describe('a band axis shortens a long name instead of dropping it', () => {
     expect(cut.endsWith('\u2026')).toBe(true)
     expect(cut.length).toBeLessThan('Infrastructure'.length)
     expect(cut.length).toBeGreaterThan(3)
+  })
+
+  test('a cut that merges two names is refused; one that keeps them apart is taken', () => {
+    const names = ['Dec 12', 'Dec 19']
+    expect(
+      cutKeepsNamesApart(
+        names,
+        (v) => v,
+        (v) => `${v.slice(0, 3)}\u2026`,
+      ),
+    ).toBe(false)
+    expect(
+      cutKeepsNamesApart(
+        names,
+        (v) => v,
+        (v) => `${v.slice(0, 6)}\u2026`,
+      ),
+    ).toBe(true)
   })
 
   test('a slot too small for three characters leaves the name to the thinning', () => {
