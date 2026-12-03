@@ -153,7 +153,11 @@ function RowButtons({
             title={name}
             disabled={!live}
             loading={loading?.(item) === true}
-            onClick={() => void run?.(item)}
+            onClick={(event) => {
+              // The row's own click is the focus pin: a button is not a click on the row.
+              event.stopPropagation()
+              void run?.(item)
+            }}
             {...(destructive === true && { className: 'text-bad' })}
             {...link}
           >
