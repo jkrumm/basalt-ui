@@ -12,13 +12,15 @@ slots: [spark-bar, spark-caret]
 
 A row of small marks, one per item, with the state of each: `bars` from a zero baseline, `ticks` of
 equal height (a fleet by state) or `capsules` whose height is the value (each run's duration; an
-item with a tone and no value is a dot). A `tone` on a point is closed to the tone set: `neutral`
+item with a tone and no value is a dot). A counted zero is a 2 px baseline mark in a firmer ink, so it
+never reads as a dropped run (a gap, `null`, draws nothing). A `tone` on a point is closed to the tone set: `neutral`
 and the `common` one (default `good`) are drawn quiet, every other tone at full strength, so the
 exception stands out of the texture. Untoned bars are dim ink with the `highlight` item (default
 the last) lit; the lit bar is drawn in the foreground ink, and a host may set `--basalt-spark-now` to recolor it. No
 `color`. `sentence` says what the strip shows and is its name; the marks are hidden from it.
 Past 120 `bars` each bar stands for a run of items (the `highlight` one first, then an exception
-one), so a count belongs in the sentence; `ticks` and `capsules` draw every item.
+one), so a count belongs in the sentence; `ticks` and `capsules` draw every item. A tick tells its
+state by height as well as hue: `neutral` is the shortest, the common tone next, `bad` the full strip.
 With `axisLabels` the arrow keys and a pointer walk the items into the middle label; with a
 `focus` (`useChartFocus` over the same items) they walk the page's one focus, and the page reads
 `focus.readout`. A `StatCard` or a `StatCell` chart slot draws it as it is.

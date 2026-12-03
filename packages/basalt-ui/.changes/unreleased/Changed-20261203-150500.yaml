@@ -1,0 +1,3 @@
+kind: Changed
+body: MiniBars draws a counted zero as a 2 px mark in a firmer ink, so it no longer reads as a dropped run, and a `ticks` item tells its state by height as well as hue (neutral shortest, the common tone next, exceptions taller, `bad` the full strip).
+time: 2026-12-03T15:05:00.000+00:00

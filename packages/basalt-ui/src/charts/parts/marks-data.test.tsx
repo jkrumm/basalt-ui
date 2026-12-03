@@ -66,6 +66,28 @@ describe('a toned strip', () => {
     ).toBeNull()
   })
 
+  test('a tick tells its state by height as well as hue: neutral < common < exception < bad', () => {
+    const { container } = render(
+      <MiniBars
+        form="ticks"
+        points={[{ tone: 'neutral' }, { tone: 'good' }, { tone: 'warn' }, { tone: 'bad' }]}
+        height={16}
+        sentence="4 hosts"
+      />,
+    )
+    expect(marks(container).map((m) => m.style.height)).toEqual(['40%', '60%', '80%', '100%'])
+    const { container: other } = render(
+      <MiniBars
+        form="ticks"
+        common="info"
+        points={[{ tone: 'good' }, { tone: 'info' }]}
+        height={16}
+        sentence="2 hosts"
+      />,
+    )
+    expect(marks(other).map((m) => m.style.height)).toEqual(['80%', '60%'])
+  })
+
   test('is named by its sentence and hides its marks', () => {
     const { getByRole, container } = render(
       <MiniBars form="ticks" points={RUNS} height={16} sentence="4 runs, 1 failed" />,
