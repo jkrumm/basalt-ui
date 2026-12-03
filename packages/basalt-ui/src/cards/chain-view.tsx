@@ -5,7 +5,8 @@ import { cn } from '../core/cn'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { chain } from '../core/messages/chain'
-import type { ListFocus, Verdict } from '../core/ports'
+import type { IconComponent, LinkHref, ListFocus, Verdict } from '../core/ports'
+import { AppLink } from '../core/link'
 import { parentsOf } from '../common/nest'
 import { Button } from '../ui/button'
 import { ScrollArea } from '../ui/scroll-area'
@@ -28,6 +29,16 @@ export type ChainFace = {
   sub?: string | undefined
   /** A dot and a word for the node's state. */
   status?: Verdict | undefined
+  icon?: IconComponent | undefined
+  /** Short chips, in reading order; a chip may link independently of the record. */
+  meta?: readonly { label: string; href?: LinkHref | undefined }[] | undefined
+  reason?: { label: string; icon?: IconComponent | undefined } | undefined
+  /** A formatted age, such as “3 days ago”. */
+  age?: string | undefined
+  planned?: boolean | undefined
+  selected?: boolean | undefined
+  /** The record destination. Takes precedence over onActivate for this node. */
+  href?: LinkHref | undefined
   /**
    * Finished: what waits on it no longer waits on it. An edge out of a done node is drawn dashed
    * (done), out of any other node solid in the warn hue (blocks), and a node with a blocking edge in
@@ -48,35 +59,38 @@ export type ChainViewProps<T> = {
    */
   waitsOn: (node: T) => readonly string[]
   face: (node: T) => ChainFace
-  /** A click or Enter on a node. Absent: nodes are inert. */
+  /** A click or Enter on a node without an href (for example, a folded group). */
   onActivate?: ((node: T) => void) | undefined
+  /** Uniform graph card dimensions in px. Defaults to 200 × 64; allow more room for record faces. */
+  nodeSize?: { width: number; height: number } | undefined
+  /** Fit the listed nodes after they appear. Change the key to repeat the request. Unknown ids are ignored. */
+  fitRequest?: { key: string; ids: readonly string[] } | undefined
   /**
    * A focus shared with a table or a chart over the same records (`useChartFocus(rows, …)`): a node
    * maps to its item by `getId`, so the order of `focus.items` is free. Pointing at a node focuses
    * its item and marks its row; a row focused elsewhere marks its node and the edges that touch it.
-   * The chain becomes one tab stop whose arrow keys step the shared focus.
+   * The graph adds one stop whose arrow keys step the shared focus. Chip links stay tabbable.
    */
   focus?: ListFocus<T> | undefined
 }
 
 const NODE =
-  'relative flex h-full min-w-0 flex-col justify-center gap-1 overflow-hidden rounded-card bg-card px-3 text-left text-foreground shadow-card'
+  'relative isolate flex h-full min-w-0 flex-col justify-center gap-1 overflow-hidden rounded-card bg-card px-3 py-2 text-start text-foreground shadow-card'
 const TARGET =
-  'w-full hover:bg-accent focus-ring focus-visible:-outline-offset-2 group-data-focused/node:bg-accent'
+  'absolute inset-0 z-1 rounded-card border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2'
 /** A node waiting on an open blocker is outlined in the warn tone, its whole border, never one edge. */
 const BLOCKED = 'border border-warn'
 
-function Face({
-  face,
-  waitsOnLine,
-}: {
-  face: ChainFace
-  waitsOnLine: string | undefined
-}): ReactElement {
+function Face({ face }: { face: ChainFace }): ReactElement {
+  const Icon = face.icon
+  const ReasonIcon = face.reason?.icon
   return (
     <>
-      <span data-slot="chain-title" className="truncate text-sm font-medium" title={face.title}>
-        {face.title}
+      <span className="flex min-w-0 items-center gap-2">
+        {Icon !== undefined && <Icon className="size-icon shrink-0" aria-hidden="true" />}
+        <span data-slot="chain-title" className="truncate text-sm font-medium" title={face.title}>
+          {face.title}
+        </span>
       </span>
       <span className="flex min-w-0 items-center justify-between gap-2">
         <span className="min-w-0 truncate text-xs text-muted-foreground">{face.sub ?? ''}</span>
@@ -86,12 +100,43 @@ function Face({
           </Status>
         )}
       </span>
-      {waitsOnLine !== undefined && <span className="sr-only">{waitsOnLine}</span>}
+      {face.meta !== undefined && face.meta.length > 0 && (
+        <span className="flex min-w-0 flex-wrap items-center gap-1 text-xs">
+          {face.meta.map(({ label, href }, index) => {
+            const chip = 'truncate rounded-ctrl bg-secondary px-1.5 text-muted-foreground'
+            return href === undefined ? (
+              <span key={index} className={chip} title={label}>
+                {label}
+              </span>
+            ) : (
+              <AppLink
+                key={index}
+                href={href}
+                className={cn(chip, 'relative z-2 focus-ring hover:underline')}
+                title={label}
+              >
+                {label}
+              </AppLink>
+            )
+          })}
+        </span>
+      )}
+      {(face.reason !== undefined || face.age !== undefined) && (
+        <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+          {ReasonIcon !== undefined && (
+            <ReasonIcon className="size-icon shrink-0" aria-hidden="true" />
+          )}
+          <span className="min-w-0 flex-1 truncate" title={face.reason?.label}>
+            {face.reason?.label}
+          </span>
+          {face.age !== undefined && <span className="shrink-0">{face.age}</span>}
+        </span>
+      )}
     </>
   )
 }
 
-function Legend(): ReactElement {
+function Legend({ planned }: { planned: boolean }): ReactElement {
   const t = useMessages(chain, common)
   return (
     <ul
@@ -105,6 +150,12 @@ function Legend(): ReactElement {
         </svg>
         {t('chain.blocks')}
       </li>
+      {planned && (
+        <li className="flex items-center gap-2">
+          <span className="h-3 w-6 rounded-ctrl border border-dashed border-line" />
+          {t('chain.planned')}
+        </li>
+      )}
       <li className="flex items-center gap-2">
         <svg viewBox="0 0 24 8" className="h-2 w-6">
           <line
@@ -165,7 +216,8 @@ function StepIcon({ d }: { d: string }): ReactElement {
  * A dependency chain: nodes that wait on other nodes, drawn left to right with each blocker left
  * of what waits on it. Every edge leaves its blocker at the middle of the right side and ends in an
  * arrowhead at the middle of the waiting node's left side; one from an open node is solid in the
- * warn hue, one from a done node is dashed, and the legend names these styles "blocks" and "done".
+ * warn hue and one from a done node is dashed. The legend labels the two styles; individual edges
+ * have no text label.
  * A node waiting on an open blocker is outlined in the warn tone. The graph opens fitted to its
  * width (never below half size) in a frame no taller than the page's visible scroll area: a drag on empty canvas, the
  * wheel and one finger pan it, Ctrl or Cmd with the wheel, a pinch, the zoom buttons and the
@@ -174,7 +226,9 @@ function StepIcon({ d }: { d: string }): ReactElement {
  * to it, Show all (or Escape) returns. Below 480 px of container it is a nested list instead, each
  * node under the first node it waits on with the rest named. It shares a `focus` with a
  * `DataTable` over the same records, so a node and its row are one item. The layout is the kit's
- * own (no dependency), and nodes never move.
+ * own (no dependency), and nodes cannot be dragged. Use a larger `nodeSize` for record faces with
+ * metadata and a reason. Folded groups are ordinary nodes whose activation changes `nodes`; pass a
+ * `fitRequest` with the revealed ids to bring those records into view.
  *
  * @useWhen records wait on other records (Issues, tasks, deploy steps) and the answer is what blocks what, beside the table of the same records
  * @neverWhen the records form a strict tree with nothing to compare across branches (use `DataTable` with `nested`), or the relation is a flow of quantities (a chart)
@@ -197,6 +251,8 @@ export function ChainView<T>({
   waitsOn,
   face,
   onActivate,
+  nodeSize,
+  fitRequest,
   focus: focusSource,
 }: ChainViewProps<T>): ReactElement {
   // The trace follows the shared focus, so the chain reads it: it renders when the focused node moves.
@@ -208,8 +264,9 @@ export function ChainView<T>({
     id: getId(node),
     waitsOn: waitsOn(node).filter((id) => ids.has(id)),
   }))
-  const geometry = chainLayout(inputs)
-  const { frame, ...view } = useViewport(geometry, CHAIN_VIEW)
+  const size = { ...CHAIN_SIZE, ...nodeSize }
+  const geometry = chainLayout(inputs, size)
+  const { frame, width: frameWidth, zoomTo, ...view } = useViewport(geometry, CHAIN_VIEW)
   const faces = new Map(nodes.map((node) => [getId(node), face(node)]))
   const titleOf = (id: string): string => faces.get(id)?.title ?? id
   const blockersOf = new Map(inputs.map((input) => [input.id, input.waitsOn]))
@@ -253,22 +310,35 @@ export function ChainView<T>({
     return {
       x,
       y,
-      width: Math.max(...placed.map((at) => at.x)) + CHAIN_SIZE.width - x,
-      height: Math.max(...placed.map((at) => at.y)) + CHAIN_SIZE.height - y,
+      width: Math.max(...placed.map((at) => at.x)) + size.width - x,
+      height: Math.max(...placed.map((at) => at.y)) + size.height - y,
     }
   }
   const hold = (id: string): void => {
     setHeld(id)
     const area = box(traceOf(id, blockersOf, waitersOf))
-    if (area !== undefined) view.zoomTo(area)
+    if (area !== undefined) zoomTo(area)
   }
   const release = (): void => {
     setHeld(undefined)
     view.fit()
   }
 
-  // A node stepped to with the keys scrolls into the frame.
   const graphRef = useRef<HTMLDivElement>(null)
+  const fittedRequest = useRef<string | undefined>(undefined)
+  const requestedBox = fitRequest === undefined ? undefined : box(new Set(fitRequest.ids))
+  useEffect(() => {
+    if (fitRequest === undefined) {
+      fittedRequest.current = undefined
+      return
+    }
+    if (frameWidth === 0 || requestedBox === undefined || fittedRequest.current === fitRequest.key)
+      return
+    fittedRequest.current = fitRequest.key
+    setHeld(undefined)
+    zoomTo(requestedBox)
+  }, [fitRequest, requestedBox, frameWidth, zoomTo])
+  // A node stepped to with the keys scrolls into the frame.
   useEffect(() => {
     const graph = graphRef.current
     if (focusedId === undefined || graph === null || !graph.contains(document.activeElement)) {
@@ -321,12 +391,23 @@ export function ChainView<T>({
           'aria-label': label,
           tabIndex: 0,
           onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
-            if (event.defaultPrevented) return
-            const at = focus.index === null ? undefined : focus.items[focus.index]
-            if (event.key === 'Enter' && onActivate !== undefined && at !== undefined) {
-              event.preventDefault()
-              onActivate(at)
-              return
+            if (event.defaultPrevented || event.target !== event.currentTarget) return
+            if (
+              event.key === 'Enter' &&
+              focusedId !== undefined &&
+              !event.altKey &&
+              !event.ctrlKey &&
+              !event.metaKey &&
+              !event.shiftKey
+            ) {
+              const target = graphRef.current?.querySelector<HTMLElement>(
+                `[data-slot="chain-node"][data-id="${CSS.escape(focusedId)}"] [data-slot="chain-target"]`,
+              )
+              if (target) {
+                event.preventDefault()
+                target.click()
+                return
+              }
             }
             shared.onKeyDown(event as unknown as KeyboardEvent<HTMLUListElement>)
           },
@@ -341,25 +422,54 @@ export function ChainView<T>({
   }
 
   /** `roving`: a node of the graph, whose tab stop is the list when a focus is shared. */
-  const body = (node: T, id: string, roving: boolean): ReactElement => {
+  const body = (node: T, id: string, roving: boolean, index: number): ReactElement => {
     const own = faces.get(id) ?? { title: id }
     const blocked = isBlocked(id)
-    const inner = <Face face={own} waitsOnLine={waitsOnLine(id)} />
-    const className = cn(NODE, blocked && BLOCKED, onActivate !== undefined && TARGET)
-    return onActivate === undefined ? (
-      <div className={className} data-blocked={blocked ? '' : undefined}>
-        {inner}
-      </div>
-    ) : (
-      <button
-        type="button"
-        className={className}
+    const interactive = own.href !== undefined || onActivate !== undefined
+    const description = [
+      ...(interactive ? [own.sub, own.status?.label, own.reason?.label, own.age] : []),
+      own.planned ? t('chain.planned') : undefined,
+      waitsOnLine(id),
+    ]
+      .filter(Boolean)
+      .join('. ')
+    const descriptionId = description
+      ? `${marker}-${roving ? 'graph' : 'list'}-${index}`
+      : undefined
+    const target = {
+      'data-slot': 'chain-target',
+      'aria-label': own.title,
+      'aria-describedby': descriptionId,
+      title: own.title,
+      className: TARGET,
+      tabIndex: roving && focus !== undefined ? -1 : undefined,
+    }
+    return (
+      <div
+        className={cn(
+          NODE,
+          blocked && BLOCKED,
+          own.planned && 'border border-dashed',
+          own.planned && !blocked && 'border-line',
+          own.selected && 'ring-1 ring-inset ring-brand',
+          interactive && 'hover:bg-accent group-data-focused/node:bg-accent',
+        )}
         data-blocked={blocked ? '' : undefined}
-        tabIndex={roving && focus !== undefined ? -1 : undefined}
-        onClick={() => onActivate(node)}
+        data-planned={own.planned ? '' : undefined}
+        data-selected={own.selected ? '' : undefined}
       >
-        {inner}
-      </button>
+        {own.href !== undefined ? (
+          <AppLink {...target} href={own.href} aria-current={own.selected ? 'true' : undefined} />
+        ) : onActivate !== undefined ? (
+          <button {...target} type="button" onClick={() => onActivate(node)} />
+        ) : null}
+        <Face face={own} />
+        {descriptionId !== undefined && (
+          <span id={descriptionId} className="sr-only">
+            {description}
+          </span>
+        )}
+      </div>
     )
   }
 
@@ -474,7 +584,7 @@ export function ChainView<T>({
                   )
                 })}
               </svg>
-              {nodes.map((node) => {
+              {nodes.map((node, index) => {
                 const id = getId(node)
                 const at = geometry.nodes.get(id)
                 if (at === undefined) return null
@@ -493,8 +603,8 @@ export function ChainView<T>({
                       {
                         left: at.x,
                         top: at.y,
-                        width: CHAIN_SIZE.width,
-                        height: CHAIN_SIZE.height,
+                        width: size.width,
+                        height: size.height,
                       } as CSSProperties
                     }
                     onPointerEnter={(event) => {
@@ -502,7 +612,7 @@ export function ChainView<T>({
                       setPointed(id)
                     }}
                   >
-                    {body(node, id, true)}
+                    {body(node, id, true, index)}
                   </li>
                 )
               })}
@@ -515,7 +625,7 @@ export function ChainView<T>({
         aria-label={label}
         className="m-0 flex list-none flex-col gap-2 p-0 @regular:hidden"
       >
-        {nested.map(({ id, level }) => {
+        {nested.map(({ id, level }, index) => {
           const node = byId.get(id)
           if (node === undefined) return null
           const more = (blockersOf.get(id) ?? []).slice(1)
@@ -527,7 +637,9 @@ export function ChainView<T>({
               className="flex min-w-0 flex-col gap-1"
               style={{ paddingInlineStart: `calc(var(--spacing) * ${level * 4})` }}
             >
-              <div className="h-16">{body(node, id, false)}</div>
+              <div style={{ minHeight: size.height }} className="grid">
+                {body(node, id, false, index)}
+              </div>
               {more.length > 0 && (
                 <span className="truncate pl-3 text-xs text-muted-foreground">
                   {t('chain.alsoWaitsOn', more.map(titleOf).join(', '))}
@@ -538,7 +650,7 @@ export function ChainView<T>({
         })}
       </ul>
       <div className="hidden flex-wrap items-center justify-between gap-3 @regular:flex">
-        <Legend />
+        <Legend planned={[...faces.values()].some((face) => face.planned === true)} />
         <div
           data-slot="chain-controls"
           role="toolbar"

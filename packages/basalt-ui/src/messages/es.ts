@@ -145,6 +145,7 @@ export const es: BasaltMessages = {
 
   // chain
   'chain.blocks': 'Bloquea',
+  'chain.planned': 'Planificado',
   'chain.waitsOn': (_f, names) => `Espera a ${names}`,
   'chain.alsoWaitsOn': (_f, names) => `También espera a ${names}`,
   'chain.fit': 'Ajustar al ancho',

@@ -308,6 +308,9 @@ basalt that can hard-fail their build.
 
 ## Frame value types
 
+`ChainView` shares one node size across its graph layout, edge ports and viewport fit bounds. A
+record link and a metadata chip link are siblings, so opening either uses native link behavior.
+
 `basalt-ui/cards` owns the types every frame part shares: `Phase`, `QueryStateLike`, `Empty`,
 `FrameState`, `CardMenu`, `MenuEntry`, `Delta`, `Verdict`, `Tone` (the six-member port type) and
 `FootFacts`. They are re-exports of `core/ports` and `core/phase`, never copies. The card

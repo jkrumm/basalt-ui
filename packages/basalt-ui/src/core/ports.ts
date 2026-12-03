@@ -137,13 +137,25 @@ export type LinkHref = NavTarget | ExternalHref
  */
 export type LinkComponent = (props: {
   href: string | NavTarget
+  tabIndex?: number | undefined
+  title?: string | undefined
   /** `path`: current while the path matches, whatever the search (a route `InnerNav` item under a filter). Default: path and search. */
   match?: 'path'
   className?: string
   'data-slot'?: string
   children?: ReactNode
-  'aria-current'?: 'page' | 'step' | 'location' | 'date' | 'time' | boolean | 'true' | 'false'
+  'aria-current'?:
+    | 'page'
+    | 'step'
+    | 'location'
+    | 'date'
+    | 'time'
+    | boolean
+    | 'true'
+    | 'false'
+    | undefined
   'aria-label'?: string
+  'aria-describedby'?: string | undefined
   onClick?: (event: never) => void
 }) => ReactNode
 
