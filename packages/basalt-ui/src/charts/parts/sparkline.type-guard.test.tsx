@@ -23,7 +23,7 @@ export const bad = (
   <>
     {/* @ts-expect-error no color channel */}
     <Sparkline points={[1]} sentence="A" height={40} color="red" />
-    {/* @ts-expect-error no tone channel */}
+    {/* @ts-expect-error tone is closed to the Tone set */}
     <Sparkline points={[1]} sentence="A" height={40} tone="muted" />
     {/* @ts-expect-error no color channel on the bars */}
     <MiniBars points={[1]} sentence="A" height={40} color="red" />
