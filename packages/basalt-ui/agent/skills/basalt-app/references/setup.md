@@ -98,4 +98,8 @@ It holds the app's deltas on the shipped rules: at most 150 lines, no color valu
 
 ## 3. After doctor passes
 
-Fill in `DESIGN.md` (identity, series dictionary, deviations), then run `bun run check` and fix each finding at its source. In CI, `sync --check`, `doctor` and `tokens:css --out <file> --check` each fail on a stale file.
+Fill in `DESIGN.md` (identity, series dictionary, deviations), then run `bun run check` and fix each finding at its source. In CI, `sync --check`, `doctor` and `tokens:css --out <file> --check` each fail on a stale file. A CI checkout is shallow (`actions/checkout` fetches depth 1, or 2 on a pull request), and `doctor`'s budget ratchet compares against the base branch: fetch it before `doctor`, or the check is SKIPPED and the run fails. On a pull request, `<base>` is `$GITHUB_BASE_REF`:
+
+```sh
+git fetch --no-tags --depth=1 origin +refs/heads/<base>:refs/remotes/origin/<base>
+```

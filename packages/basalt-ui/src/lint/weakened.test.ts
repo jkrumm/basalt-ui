@@ -100,6 +100,9 @@ describe('checkWeakenedConfig', () => {
     const results = await run(dir)
     expect(status(results, 5)).toBe('skipped')
     expect(results[4]?.detail).toContain('tried origin/HEAD, origin/main, origin/master')
+    expect(results[4]?.detail).toContain(
+      'git fetch --no-tags --depth=1 origin +refs/heads/<base>:refs/remotes/origin/<base>',
+    )
   })
 
   it('a dropped extends fails checks 1 and 2', async () => {
