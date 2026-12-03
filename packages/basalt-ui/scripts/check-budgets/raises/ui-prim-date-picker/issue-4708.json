@@ -1,0 +1,5 @@
+{
+  "by": 10,
+  "consumer": "JoHome's phone remote ejected Button for 56 px keys with the icon over the word and round power and OK keys (Issue 4708); Button takes the `key` and `pad` sizes and the `round` shape, and every size and shape pair carries its own box",
+  "repo": "home"
+}

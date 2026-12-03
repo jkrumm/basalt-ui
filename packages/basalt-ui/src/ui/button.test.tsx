@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
-import { Button, Pressable, buttonParts } from './button'
+import { Button, Pressable, buttonParts, buttonVariants } from './button'
 
 afterEach(cleanup)
 
@@ -51,6 +51,36 @@ describe('button module', () => {
     const { className } = getByRole('button', { name: 'Close' })
     expect(className).toContain('pointer-coarse:mx-2.5')
     expect(className).toContain('pointer-coarse:after:-inset-x-2.5')
+  })
+
+  test('a remote key is 56 px with the icon over the word and takes the round shape', () => {
+    const { getByRole } = render(
+      <>
+        <Button size="key">Back</Button>
+        <Button size="key" shape="round" aria-label="Power" />
+        <Button size="pad" shape="icon" aria-label="Up" />
+        <Button size="pad" shape="round">
+          OK
+        </Button>
+      </>,
+    )
+    const key = getByRole('button', { name: 'Back' }).className
+    for (const c of ['flex-col', 'h-14', 'w-full']) expect(key).toContain(c)
+    const power = getByRole('button', { name: 'Power' }).className
+    for (const c of ['rounded-full', 'size-14']) expect(power).toContain(c)
+    expect(getByRole('button', { name: 'Up' }).className).toContain('size-16')
+    const ok = getByRole('button', { name: 'OK' }).className
+    for (const c of ['rounded-full', 'size-20']) expect(ok).toContain(c)
+  })
+
+  test('every size and shape pair is sized', () => {
+    for (const size of ['md', 'sm', 'key', 'pad'] as const) {
+      for (const shape of ['default', 'icon', 'round'] as const) {
+        expect([size, shape, buttonVariants({ size, shape })].join(' ')).toMatch(
+          /\b(?:size|h)-(?:ctl|6|14|16|20)\b/,
+        )
+      }
+    }
   })
 
   test('loading disables the action, keeps focus and sets aria-busy', () => {
