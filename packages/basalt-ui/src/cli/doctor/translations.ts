@@ -3,7 +3,8 @@
  * without binding a catalogue library:
  *
  * - every language has each catalogue the others have, and no message in it is absent or empty
- *   (`.po` and flat or Lingui-minimal `.json`; the paths are the manifest's `catalogs`);
+ *   (`.po` and flat or Lingui-minimal `.json`; the paths are the manifest's `catalogs`). A language
+ *   of the manifest's `partialLocales` needs its catalogues but may miss messages in them;
  * - the app's `check` script runs the catalogue tool's extract and then its strict compile
  *   (`lingui extract --clean && lingui compile --strict`): the extract puts a new or changed message
  *   into every catalogue empty, and the compile fails the gate on it before `doctor` runs;
@@ -142,6 +143,7 @@ function catalogFindings(
   ctx: Ctx,
   patterns: readonly string[],
   locales: readonly string[],
+  partial: ReadonlySet<string>,
 ): string[] {
   const findings: string[] = []
   for (const pattern of patterns) {
@@ -178,7 +180,8 @@ function catalogFindings(
       if (read.length > 0 && ids.length === 0) {
         findings.push(`${read.map((c) => c.file).join(', ')}: no message at all ${STEP}`)
       }
-      for (const { file, messages } of read) {
+      for (const { locale, file, messages } of read) {
+        if (partial.has(locale)) continue
         const missing = ids.filter((id) => messages.get(id) !== true)
         if (missing.length > 0) {
           findings.push(
@@ -299,12 +302,18 @@ export const translationChecks: Check[] = [
       if (!isTranslated(manifest)) {
         return pass('fewer than two `locales` declared: no catalogue to hold')
       }
+      const partial = new Set(manifest.partialLocales)
       const findings = [
-        ...catalogFindings(ctx, manifest.catalogs ?? DEFAULT_CATALOGS, locales),
+        ...catalogFindings(ctx, manifest.catalogs ?? DEFAULT_CATALOGS, locales, partial),
         ...gateFindings(gateScripts(ctx)),
         ...providerFindings(ctx, manifest),
       ]
-      return verdictOf(findings, `${locales.join(', ')}: every catalogue complete and wired`)
+      const complete = locales.filter((locale) => !partial.has(locale))
+      const rest = partial.size === 0 ? '' : `; ${[...partial].join(', ')} may be partial`
+      return verdictOf(
+        findings,
+        `${complete.join(', ')}: every catalogue complete and wired${rest}`,
+      )
     },
   },
 ]

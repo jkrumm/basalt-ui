@@ -1,0 +1,3 @@
+kind: Added
+body: "`.basalt/manifest.json` takes `partialLocales`: languages of `locales` still being translated, whose catalogues `basalt-ui doctor` requires but does not require to be complete."
+time: 2026-12-03T03:19:00Z

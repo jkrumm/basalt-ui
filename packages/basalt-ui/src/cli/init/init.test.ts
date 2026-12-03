@@ -1746,6 +1746,19 @@ describe('init --locales: a bilingual scaffold passes its own gate', () => {
     expect(scripts['check']).toStartWith('lingui extract --clean && lingui compile --strict && ')
   })
 
+  it('keeps a partial language across --locales, and drops one that becomes the source', async () => {
+    const dir = createVite()
+    const rerun = async (locales: string) => {
+      expect((await runInit([...argv.slice(0, -1), locales], dir)).code).toBe(0)
+      return manifestOf(dir).partialLocales
+    }
+    expect(await rerun('en,de')).toBeUndefined()
+    const path = '.basalt/manifest.json'
+    put(dir, path, JSON.stringify({ ...JSON.parse(read(dir, path)), partialLocales: ['de'] }))
+    expect(await rerun('en,de')).toEqual(['de'])
+    expect(await rerun('de,en')).toBeUndefined()
+  })
+
   it('passes its own lint, and a literal string beside it fails it', async () => {
     const dir = createVite()
     expect((await runInit(argv, dir)).code).toBe(0)
