@@ -105,7 +105,8 @@ export const rows: readonly RowDef[] = [
     // 17844 -> 17967 (Issue 4404): an app in a monorepo keeps its AGENTS block and DESIGN.md beside it: the manifest keys `agents`, `design` and `report` (cli/manifest.ts), read by sync, doctor and the block (cli/sync/engine.ts, render.ts, cli/doctor/wiring.ts, guards.ts) and set by `init --agents` and `--design` (cli/init/). Consumer: apps/console of the software factory and the free-planning-poker apps.
     // 17967 -> 18049 (Issue 4407): `init` writes no catalogue scaffold or router seed where the manifest's `catalogs` points elsewhere, takes `--catalogs`, reads a simplified Chinese tag as zh-hans and never strips a loaded Lingui plugin (cli/init/). Consumer: free-planning-poker, whose catalogue lives in packages/i18n.
     // 18049 -> 18090 (Issue 4416): the manifest's partialLocales key (cli/manifest.ts, kept consistent by init --locales in cli/init/steps.ts) that doctor check 14 reads, so a registered language may fall back. Consumer: free-planning-poker, five languages with two translated.
-    ceiling: 18090,
+    // 18090 -> 18112 (Issue 4418): init refuses a --root that holds a Vite config or index.html (cli/init/index.ts), and doctor check 12 names the directories it searched for one (cli/doctor/app.ts).
+    ceiling: 18112,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -115,6 +116,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 18090,
+      to: 18112,
+      consumer:
+        'free-planning-poker, whose install took an app directory as its root and got doctor findings about the wrong directory (Issue 4418)',
+      repo: 'free-planning-poker',
+    },
     {
       from: 18049,
       to: 18090,

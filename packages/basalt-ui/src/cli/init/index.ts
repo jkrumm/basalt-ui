@@ -33,6 +33,7 @@ import {
   PROFILES,
   readManifest,
 } from '../manifest'
+import { VITE_CONFIGS } from '../router-wiring'
 import { isSiblingApp } from '../resolver'
 import { readIfExists } from '../source-text'
 import { retireLegacy } from './upgrade'
@@ -112,6 +113,14 @@ const isInside = (path: string): boolean =>
   !path.split(/[\\/]/).includes('..')
 
 const clean = (path: string): string => path.replace(/^(?:\.\/)+/, '').replace(/\/+$/, '') || '.'
+
+/** A root holding a Vite config or index.html is the app, not its source. Doctor checks the root's parent for the Vite config, and the root and its parent for index.html, so such a root sends it to the wrong directory. */
+const appDirRoot = (base: string, roots: readonly string[]): string | undefined =>
+  roots.find(
+    (root) =>
+      root !== '.' &&
+      ['index.html', ...VITE_CONFIGS].some((file) => existsSync(resolve(base, root, file))),
+  )
 
 /** The flags as `Args`, or the first reason they are not a legal call. */
 export function parseInit(argv: readonly string[]): { args: Args } | { error: string } {
@@ -267,6 +276,12 @@ export async function init(
       parsed = parseInit([...argv, ...roots.flatMap((r) => ['--root', r])])
       if ('error' in parsed) return fail(parsed.error)
     }
+  }
+  const app = appDirRoot(root, parsed.args.roots)
+  if (app !== undefined) {
+    return fail(
+      `${app} holds a Vite config or index.html, so it is the app, not its source: use ${app}/src`,
+    )
   }
   // No --extra: the file the manifest already records, else the profile's conventional one.
   const args: Args = {
