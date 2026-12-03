@@ -1022,7 +1022,7 @@ export function AutocompleteContent({
       slot="autocomplete-content"
       className={cn(autocompleteContentVariants(), className)}
       container={container}
-      popupProps={props}
+      popupProps={{ role: 'presentation', ...props }}
     >
       {empty !== undefined && (
         <BaseAutocomplete.Empty className="px-2 py-1.5 text-sm text-muted-foreground empty:hidden">
