@@ -1,3 +1,0 @@
-kind: Added
-body: "`Section` takes `headingLevel`, `info` and `divided`, `Facts` a `stacked` layout in up to four columns, `Skeleton` a `height` in px, `EmptyState` a `bare` section tier, and `ui/card` has a `CardLink` that makes a hand-built card one link."
-time: 2026-12-03T14:41:20.378102+01:00

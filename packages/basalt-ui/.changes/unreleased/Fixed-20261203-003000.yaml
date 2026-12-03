@@ -1,3 +1,0 @@
-kind: Fixed
-body: 'init refuses to run in a package below the git root that no workspace lists and that does not declare "basalt": { "sibling": true }, and writes nothing; it used to install at the git root. The setup guide and init --help name the sibling declaration.'
-time: 2026-12-03T00:30:00.000000+01:00

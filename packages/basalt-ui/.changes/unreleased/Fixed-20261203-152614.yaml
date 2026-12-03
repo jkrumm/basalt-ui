@@ -1,3 +1,0 @@
-kind: Fixed
-body: The command palette focuses its search field on every opening, also when it is reopened while the dialog is still fading out.
-time: 2026-12-03T15:26:14.368622+01:00

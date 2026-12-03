@@ -1,3 +1,0 @@
-kind: Added
-body: "`basalt-ui/bridge.css`, an opt-in sheet for an app with its own components: import it after `tailwind.css` to get back `sm:`, `lg:`, `2xl:`, the Tailwind radius, shadow and large text names and the shadcn color names. `basalt-ui migrate` now lists every class that no longer emits, with its count and whether the sheet restores it."
-time: 2026-12-03T05:30:00Z

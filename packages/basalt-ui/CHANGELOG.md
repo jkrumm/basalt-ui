@@ -2,6 +2,74 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.1.0](https://github.com/jkrumm/basalt-ui/compare/v3.0.0...v3.1.0) (2026-12-03)
+
+### Added
+
+* `pushed` queries take `safety: false`: while the stream is live they issue no timed request, so a stream that sends whole snapshots needs no polling loop.
+* A monorepo app keeps its AGENTS block and DESIGN.md beside it: the manifest keys `agents` and `design` (`init --agents`, `init --design`) say where each lives, and `doctor` reads them there. The managed AGENTS block shrinks from 4.3 kB to under 1.5 kB: it names where the rules, skills and reviewer are and no longer repeats them, and the manifest key `report` replaces its one sentence on where a defect in basalt-ui goes.
+* `basalt-ui tokens:css --pick <token,…>` emits only those tokens and the ones they reference, in every scheme block, so a standalone HTML document keeps its token block current with `--check` instead of a copy script.
+* `.basalt/manifest.json` takes `partialLocales`: languages of `locales` still being translated, whose catalogues `basalt-ui doctor` requires but does not require to be complete.
+* `basalt-ui lint --baseline` records an app's existing findings per file and rule in `.basalt/baseline.json`, so screens written before basalt are adopted one at a time without a waiver per element: lint reports only what goes above a count, and `lint --stats` lowers it. A `bespoke` directory's stylesheets may also paint surfaces with status, chart and brand tokens and size grid tracks by a length (run `basalt-ui sync`).
+* `basalt-ui migrate` maps each shadcn copy under `components/ui/<name>.tsx` to its shipped import, with the prop, variant and size map, at any `--from`; `basalt-ui doctor` says to delete and import a `components/ui` copy of a shipped part instead of offering to adopt it.
+* `RemotePad` (`basalt-ui/ui/remote-pad`): a remote control with a D-pad, rows of keys, one `onKey` handler and press-and-hold repeat.
+* `basalt-ui/page` has `createRunQueue`, `RunButton`, `RunList` and `useRuns` for a command that takes seconds: waiting, running with its elapsed time, done, or failed with the failing step's text.
+* `ControlHome home="command"` homes a control that sends a request instead of storing a value, such as a volume slider sent on release: `basalt/control-home` passes it without a waiver and it adds no "Filters" group name.
+* `basalt({ app: { serviceWorker: 'shell' } })` emits and registers a worker with no dependency: the page and the built assets work offline, and `/api` is never touched.
+* The manifest key `wordModules` names the `.ts` words modules of a `site` root in a multi-locale repo, where `basalt/label-literal` and `react/jsx-no-literals` stand down; run `basalt-ui sync` after adding it.
+* `basalt-ui/bridge.css`, an opt-in sheet for an app with its own components: import it after `tailwind.css` to get back `sm:`, `lg:`, `2xl:`, the Tailwind radius, shadow and large text names and the shadcn color names. `basalt-ui migrate` now lists every class that no longer emits, with its count and whether the sheet restores it.
+* `StatCard` takes `subLines` (1 to 3) so a server-written sentence under the figure wraps instead of losing its figures, and a footer fact (`Fact`, on every card footer) takes `value: null` with a `reason` and an `info` glyph. A quantity of a total is `value: 39.7` with `unit: 'of 64 GB'`: a unit counts for less width in the step-down rule, so the figure keeps its display size in a narrow card.
+* `CardBand` takes `wrap`, so a title that is a sentence wraps instead of ending in an ellipsis, and `BarTitle` from `basalt-ui/page` is the `h1` of a screen that draws its own top bar outside `Page`. A `PageBar` title outside a shell now breaks a long unbroken token instead of overflowing the band.
+* `BasaltProvider` takes `persist={false}` to stamp `data-theme` without storing the scheme under `basalt:scheme`, for an app that keeps its own preference. `setScheme(value, { persist: false })` does the same and skips the cookie mirror too.
+* Sparkline takes `tone` (any status tone, default `neutral`) that paints its line, its area and the now dot.
+* `Meter` takes `bare`: a scale drawn as the track alone (no readout, no zones, no ticks) for a table cell or a status strip, whose value above the minimum keeps a 4 px stub of fill; a `MeterPart` takes `quiet` to draw its tone at the quiet strength (two parts of one hue read apart) or, as `false`, at full strength.
+* A frame takes `headingLevel` (2, 3 or 4; 3 by default) for the level of its title heading, and `info` takes an array that draws one paragraph per entry; a footer label is never cut, and facts that do not fit one row stack.
+* `useLocalControl(initial, { key, kind, options })` returns a widget-scoped `ControlHandle` over component state, so `filterSlot([spec(handle, 'Window')])` fits a card's `controls` slot with no `externalField` wrapper and no `scope: 'widget'` added by hand.
+* ChainView nodes can show linked record cards with an icon, metadata chips, a reason and age, planned and selected states, and a viewport fit request for revealed nodes.
+* `Section` takes `headingLevel`, `info` and `divided`, `Facts` a `stacked` layout in up to four columns, `Skeleton` a `height` in px, `EmptyState` a `bare` section tier, and `ui/card` has a `CardLink` that makes a hand-built card one link.
+* `basalt-ui/testing` has `quality.textOverflow`, which fails on a cut or overflowing label, and a pseudo-locale (`pseudoMessages` for compiled Lingui catalogues, `pseudoBasaltMessages` for the package's own labels); `docs/testing.md` wires named states and baselines on Playwright Test.
+* A frame's `info` entry may be `{ text, href, label }`: the paragraph ends with a link (`Read more`) drawn through the provider's link, inside the glyph's panel.
+
+### Changed
+
+* `EmptyState` draws its `title` on the `section` tier too; it was accepted and dropped before.
+* MiniBars draws a counted zero as a 2 px mark in a firmer ink, so it no longer reads as a dropped run, and a `ticks` item tells its state by height as well as hue (neutral shortest, the common tone next, exceptions taller, `bad` the full strip).
+
+### Fixed
+
+* init refuses to run in a package below the git root that no workspace lists and that does not declare "basalt": { "sibling": true }, and writes nothing; it used to install at the git root. The setup guide and init --help name the sibling declaration.
+* The generated token sheet header no longer records the `--out` path as typed, so `tokens:css --check` agrees from any working directory.
+* `init` writes no second `.oxfmtrc.json` beside `oxfmt.config.ts` or `.oxfmtrc.jsonc` (oxfmt rejects both) and prints the ignore lines instead, and adds no root `lint` or `format` script where a Makefile or a `check` script is the gate.
+* `init` and `sync` name a file of yours that shadows a shipped rule, and doctor check 4 says to rename it, then run `sync --force`.
+* init refuses a --root that holds a Vite config or index.html, and doctor names the directories it searched for one
+* The generated `.oxlintrc.basalt.json` covers the declared roots only: the top level turns every basalt rule off and each root switches its profile on, so server, CLI and test code in a monorepo stays on the base. In an isolated workspace its `extends` goes through the link in the app that depends on the package, with no install hash in the path.
+* A file's own `tv` or `cva` function is no longer read as the class libraries: the shipped oxlint presets load the `@shadcn/lint` rules through `basalt-ui/lint/shadcn`, so a local `tv(room, 'on')` no longer reports "on is no class or variant". Run `basalt-ui sync` to refresh the preset.
+* `basalt-ui lint` exits 1 and says why when the `.oxlintrc.json` in use does not extend the preset, the preset is missing, or a jsPlugin (`basalt-ui`, `@shadcn/lint`) does not resolve from the install root, where it used to report no findings.
+* basaltShiki type-checks as Astro's markdown.shikiConfig: its themes are Shiki theme names, so `shikiConfig: basaltShiki` needs no cast.
+* doctor's budget ratchet names the fetch that gives a shallow CI checkout its base ref, and the setup guide's CI step shows it
+* `init` finds `vite.config.cjs` and `vite.config.cts`, and `init` and `eject` pick the config Vite itself loads when an app has several (`vite.config.js` before `vite.config.ts`).
+* `init` no longer writes a catalogue scaffold or router seeds into an app whose manifest `catalogs` points elsewhere (`--catalogs <pattern>` records it), and a Chinese tag in the simplified script (`zh`, `zh-CN`) takes the `zh-hans` words.
+* One install can mix profiles: `init` keeps the highest profile in the manifest and floors each root at the one it was added with, `doctor` reads app wiring and peers per root, a second workspace package that takes only the tokens no longer stops `init`, a refused run writes nothing, `init` never lowers a major that is above a supported range (`doctor` names TypeScript 7 beside a site), and `init --help` prints init's own flags.
+* A chart's first category label on the x axis no longer covers the y axis' lowest label, and a screen reader hears the tooltip as a sentence (`Dec 15, Rounds: 537`), values included.
+* The `init` route seeds no longer put `basalt-ui/page` (about 80 kB gzip) into an app's first load: the pending screen imports nothing from the package, the entry loads the error and not-found screens through `lazyRouteComponent`, and the error screen ships the crash copy only (no 401 or 403 strings). The seeds are yours, so an existing app copies the new shapes from `agent/templates/`.
+* `init` installs the peers into the workspace package that holds the declared root, not the workspace root, and where the repo saves exact versions (`bunfig.toml` `exact = true` or `.npmrc` `save-exact=true`) a ranged peer is written as the version it resolved.
+* Dense category x labels keep whole names where a cut would make two of them read alike; the engine thins them instead.
+* doctor check 3 names the workspace package each peer fix line runs in, the same one init installs into, instead of a bare command that lands in the workspace root.
+* init finds the app of a pnpm workspace: the packages list of pnpm-workspace.yaml is read beside the workspaces field
+* `cn()` keeps a text color beside `text-xl` and up, and merges `shadow-sm` as a shadow instead of a shadow color.
+* Vite and Astro retain Tailwind styles for sibling primitives used by components such as CopyButton and PasswordInput.
+* basalt/motion-off-scale passes a data id such as 'duration-bands'; a duration or delay is a finding only with a number, an arbitrary or interpolated value or initial behind it
+* init in a workspace names the root devDependencies (basalt-ui and the lint tools) the root lint config needs, so doctor's hook and budget checks pass after the add
+* ChainView outlines nodes waiting on an open blocker in the warn tone.
+* A "./"-prefixed workspace glob (`./apps/*`) in pnpm-workspace.yaml or package.json workspaces now finds its packages; init no longer places peers at the root.
+* MiniBars draws a counted zero as a baseline tick and shrinks its gaps so a dense strip stays inside its box.
+* ArrowLeft from rest on a chart with a `focus` enters at the oldest point, as the same chart without one does (the engine's keyboard); it entered at the newest.
+* A frame's title (`ChartCard`, `StatCard`, `DataPanel` and the hand-built card head) is an `h3` heading, so a screen reader lists it and `getByRole('heading')` finds it; it was a paragraph.
+* An open `CollapsibleContent` or `AccordionContent` no longer clips a focus ring, a shadow or a tooltip that reaches past its edge; it clips only while closed or moving.
+* The command palette's list popup is no longer an unnamed second dialog, so axe reports no aria-dialog-name violation.
+* An inline Autocomplete popup is no longer an unnamed dialog and carries role presentation, so axe reports no aria-dialog-name violation.
+* Segmented now passes its data-* attributes, such as data-testid, to its root element.
+* The command palette focuses its search field on every opening, also when it is reopened while the dialog is still fading out.
 ## [3.0.0](https://github.com/jkrumm/basalt-ui/compare/v2.29.0...v3.0.0) (2026-12-02) — Rebuilt from scratch for rich, data-dense apps
 
 basalt-ui 3 is a new framework under the old name. Install it and your app starts with a shell, tables, charts and forms that already look finished, in light and dark — and your coding agent is held to the same bar.

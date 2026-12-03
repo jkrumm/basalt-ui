@@ -1,3 +1,0 @@
-kind: Fixed
-body: '`basalt-ui lint` exits 1 and says why when the `.oxlintrc.json` in use does not extend the preset, the preset is missing, or a jsPlugin (`basalt-ui`, `@shadcn/lint`) does not resolve from the install root, where it used to report no findings.'
-time: 2026-12-03T01:31:00.000000+01:00

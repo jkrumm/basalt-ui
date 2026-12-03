@@ -1,3 +1,0 @@
-kind: Added
-body: "`basalt-ui/testing` has `quality.textOverflow`, which fails on a cut or overflowing label, and a pseudo-locale (`pseudoMessages` for compiled Lingui catalogues, `pseudoBasaltMessages` for the package's own labels); `docs/testing.md` wires named states and baselines on Playwright Test."
-time: 2026-12-03T14:57:41.000000+01:00

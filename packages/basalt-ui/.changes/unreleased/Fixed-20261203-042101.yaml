@@ -1,3 +1,0 @@
-kind: Fixed
-body: 'The `init` route seeds no longer put `basalt-ui/page` (about 80 kB gzip) into an app''s first load: the pending screen imports nothing from the package, the entry loads the error and not-found screens through `lazyRouteComponent`, and the error screen ships the crash copy only (no 401 or 403 strings). The seeds are yours, so an existing app copies the new shapes from `agent/templates/`.'
-time: 2026-12-03T04:21:01.669998+01:00

@@ -1,3 +1,0 @@
-kind: Fixed
-body: '`init` no longer writes a catalogue scaffold or router seeds into an app whose manifest `catalogs` points elsewhere (`--catalogs <pattern>` records it), and a Chinese tag in the simplified script (`zh`, `zh-CN`) takes the `zh-hans` words.'
-time: 2026-12-03T04:02:31.755788+01:00

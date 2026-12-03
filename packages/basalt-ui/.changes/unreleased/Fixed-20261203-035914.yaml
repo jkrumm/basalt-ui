@@ -1,3 +1,0 @@
-kind: Fixed
-body: '`init` finds `vite.config.cjs` and `vite.config.cts`, and `init` and `eject` pick the config Vite itself loads when an app has several (`vite.config.js` before `vite.config.ts`).'
-time: 2026-12-03T03:59:14.853996+01:00

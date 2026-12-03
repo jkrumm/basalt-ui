@@ -1,3 +1,0 @@
-kind: Added
-body: '`Meter` takes `bare`: a scale drawn as the track alone (no readout, no zones, no ticks) for a table cell or a status strip, whose value above the minimum keeps a 4 px stub of fill; a `MeterPart` takes `quiet` to draw its tone at the quiet strength (two parts of one hue read apart) or, as `false`, at full strength.'
-time: 2026-12-03T11:00:00+01:00

@@ -1,3 +1,0 @@
-kind: Added
-body: '`basalt-ui tokens:css --pick <token,…>` emits only those tokens and the ones they reference, in every scheme block, so a standalone HTML document keeps its token block current with `--check` instead of a copy script.'
-time: 2026-12-03T04:10:28.982502+01:00

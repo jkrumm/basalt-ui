@@ -1,3 +1,0 @@
-kind: Added
-body: '`CardBand` takes `wrap`, so a title that is a sentence wraps instead of ending in an ellipsis, and `BarTitle` from `basalt-ui/page` is the `h1` of a screen that draws its own top bar outside `Page`. A `PageBar` title outside a shell now breaks a long unbroken token instead of overflowing the band.'
-time: 2026-12-03T10:00:01.000000+01:00

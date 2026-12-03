@@ -1,3 +1,0 @@
-kind: Fixed
-body: "`cn()` keeps a text color beside `text-xl` and up, and merges `shadow-sm` as a shadow instead of a shadow color."
-time: 2026-12-03T05:30:00Z

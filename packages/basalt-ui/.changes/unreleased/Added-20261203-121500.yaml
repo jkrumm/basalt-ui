@@ -1,3 +1,0 @@
-kind: Added
-body: Sparkline takes `tone` (any status tone, default `neutral`) that paints its line, its area and the now dot.
-time: 2026-12-03T10:00:00.000+00:00

@@ -1,3 +1,0 @@
-kind: Fixed
-body: 'basaltShiki type-checks as Astro''s markdown.shikiConfig: its themes are Shiki theme names, so `shikiConfig: basaltShiki` needs no cast.'
-time: 2026-12-03T01:52:00.000000+01:00

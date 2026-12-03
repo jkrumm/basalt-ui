@@ -1,3 +1,0 @@
-kind: Added
-body: "`basalt({ app: { serviceWorker: 'shell' } })` emits and registers a worker with no dependency: the page and the built assets work offline, and `/api` is never touched."
-time: 2026-12-03T05:00:00.000000+00:00

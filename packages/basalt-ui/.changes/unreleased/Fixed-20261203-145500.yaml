@@ -1,3 +1,0 @@
-kind: Fixed
-body: An inline Autocomplete popup is no longer an unnamed dialog and carries role presentation, so axe reports no aria-dialog-name violation.
-time: 2026-12-03T14:55:00.000000+01:00

@@ -1,4 +1,0 @@
-kind: Added
-body: |-
-    A monorepo app keeps its AGENTS block and DESIGN.md beside it: the manifest keys `agents` and `design` (`init --agents`, `init --design`) say where each lives, and `doctor` reads them there. The managed AGENTS block shrinks from 4.3 kB to under 1.5 kB: it names where the rules, skills and reviewer are and no longer repeats them, and the manifest key `report` replaces its one sentence on where a defect in basalt-ui goes.
-time: 2026-12-03T02:06:15.167684+01:00

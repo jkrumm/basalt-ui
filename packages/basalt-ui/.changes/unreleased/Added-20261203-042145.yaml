@@ -1,3 +1,0 @@
-kind: Added
-body: '`basalt-ui migrate` maps each shadcn copy under `components/ui/<name>.tsx` to its shipped import, with the prop, variant and size map, at any `--from`; `basalt-ui doctor` says to delete and import a `components/ui` copy of a shipped part instead of offering to adopt it.'
-time: 2026-12-03T04:21:45.998222+01:00

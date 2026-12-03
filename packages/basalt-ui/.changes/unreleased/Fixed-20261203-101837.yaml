@@ -1,3 +1,0 @@
-kind: Fixed
-body: init in a workspace names the root devDependencies (basalt-ui and the lint tools) the root lint config needs, so doctor's hook and budget checks pass after the add
-time: 2026-12-03T10:18:37.397775+01:00

@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "shadcn-accordion",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/accordion.tsx",
       "to": "basalt-ui/ui/accordion",
@@ -13,7 +13,7 @@
     },
     {
       "id": "shadcn-alert",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/alert.tsx",
       "to": "basalt-ui/ui/alert",
@@ -22,7 +22,7 @@
     },
     {
       "id": "shadcn-alert-dialog",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/alert-dialog.tsx",
       "to": "basalt-ui/ui/dialog",
@@ -31,7 +31,7 @@
     },
     {
       "id": "shadcn-avatar",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/avatar.tsx",
       "to": "basalt-ui/ui/avatar",
@@ -40,7 +40,7 @@
     },
     {
       "id": "shadcn-badge",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/badge.tsx",
       "to": "basalt-ui/ui/badge",
@@ -49,7 +49,7 @@
     },
     {
       "id": "shadcn-button",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/button.tsx",
       "to": "basalt-ui/ui/button",
@@ -58,7 +58,7 @@
     },
     {
       "id": "shadcn-calendar",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/calendar.tsx",
       "to": "basalt-ui/ui/calendar",
@@ -67,7 +67,7 @@
     },
     {
       "id": "shadcn-card",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/card.tsx",
       "to": "basalt-ui/ui/card",
@@ -76,7 +76,7 @@
     },
     {
       "id": "shadcn-checkbox",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/checkbox.tsx",
       "to": "basalt-ui/ui/checkbox",
@@ -85,7 +85,7 @@
     },
     {
       "id": "shadcn-collapsible",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/collapsible.tsx",
       "to": "basalt-ui/ui/collapsible",
@@ -94,7 +94,7 @@
     },
     {
       "id": "shadcn-combobox",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/combobox.tsx",
       "to": "basalt-ui/ui/combobox",
@@ -103,7 +103,7 @@
     },
     {
       "id": "shadcn-context-menu",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/context-menu.tsx",
       "to": "basalt-ui/ui/context-menu",
@@ -112,7 +112,7 @@
     },
     {
       "id": "shadcn-dialog",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/dialog.tsx",
       "to": "basalt-ui/ui/dialog",
@@ -121,7 +121,7 @@
     },
     {
       "id": "shadcn-drawer",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/drawer.tsx",
       "to": "basalt-ui/ui/sheet",
@@ -130,7 +130,7 @@
     },
     {
       "id": "shadcn-dropdown-menu",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/dropdown-menu.tsx",
       "to": "basalt-ui/ui/menu",
@@ -139,7 +139,7 @@
     },
     {
       "id": "shadcn-input",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/input.tsx",
       "to": "basalt-ui/ui/input",
@@ -148,7 +148,7 @@
     },
     {
       "id": "shadcn-input-otp",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/input-otp.tsx",
       "to": "basalt-ui/ui/one-time-code",
@@ -157,7 +157,7 @@
     },
     {
       "id": "shadcn-kbd",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/kbd.tsx",
       "to": "basalt-ui/ui/kbd",
@@ -166,7 +166,7 @@
     },
     {
       "id": "shadcn-label",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/label.tsx",
       "to": "basalt-ui/ui/field",
@@ -175,7 +175,7 @@
     },
     {
       "id": "shadcn-popover",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/popover.tsx",
       "to": "basalt-ui/ui/popover",
@@ -184,7 +184,7 @@
     },
     {
       "id": "shadcn-progress",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/progress.tsx",
       "to": "basalt-ui/ui/progress",
@@ -193,7 +193,7 @@
     },
     {
       "id": "shadcn-radio-group",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/radio-group.tsx",
       "to": "basalt-ui/ui/radio-group",
@@ -202,7 +202,7 @@
     },
     {
       "id": "shadcn-resizable",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/resizable.tsx",
       "to": "basalt-ui/ui/resizable",
@@ -211,7 +211,7 @@
     },
     {
       "id": "shadcn-scroll-area",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/scroll-area.tsx",
       "to": "basalt-ui/ui/scroll-area",
@@ -220,7 +220,7 @@
     },
     {
       "id": "shadcn-select",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/select.tsx",
       "to": "basalt-ui/ui/select",
@@ -229,7 +229,7 @@
     },
     {
       "id": "shadcn-separator",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/separator.tsx",
       "to": "basalt-ui/ui/separator",
@@ -238,7 +238,7 @@
     },
     {
       "id": "shadcn-sheet",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/sheet.tsx",
       "to": "basalt-ui/ui/sheet",
@@ -247,7 +247,7 @@
     },
     {
       "id": "shadcn-skeleton",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/skeleton.tsx",
       "to": "basalt-ui/ui/skeleton",
@@ -256,7 +256,7 @@
     },
     {
       "id": "shadcn-slider",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/slider.tsx",
       "to": "basalt-ui/ui/slider",
@@ -265,7 +265,7 @@
     },
     {
       "id": "shadcn-sonner",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/sonner.tsx",
       "to": "basalt-ui/ui/toast",
@@ -274,7 +274,7 @@
     },
     {
       "id": "shadcn-switch",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/switch.tsx",
       "to": "basalt-ui/ui/switch",
@@ -283,7 +283,7 @@
     },
     {
       "id": "shadcn-table",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/table.tsx",
       "to": "basalt-ui/ui/table",
@@ -292,7 +292,7 @@
     },
     {
       "id": "shadcn-tabs",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/tabs.tsx",
       "to": "basalt-ui/ui/tabs",
@@ -301,7 +301,7 @@
     },
     {
       "id": "shadcn-textarea",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/textarea.tsx",
       "to": "basalt-ui/ui/textarea",
@@ -310,7 +310,7 @@
     },
     {
       "id": "shadcn-toggle-group",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/toggle-group.tsx",
       "to": "basalt-ui/ui/segmented",
@@ -319,7 +319,7 @@
     },
     {
       "id": "shadcn-tooltip",
-      "since": "next",
+      "since": "3.1.0",
       "kind": "replace",
       "from": "file:components/ui/tooltip.tsx",
       "to": "basalt-ui/ui/tooltip",

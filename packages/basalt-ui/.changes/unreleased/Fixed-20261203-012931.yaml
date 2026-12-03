@@ -1,3 +1,0 @@
-kind: Fixed
-body: init refuses a --root that holds a Vite config or index.html, and doctor names the directories it searched for one
-time: 2026-12-03T01:29:31.666387+01:00

@@ -1,3 +1,0 @@
-kind: Added
-body: "A frame's `info` entry may be `{ text, href, label }`: the paragraph ends with a link (`Read more`) drawn through the provider's link, inside the glyph's panel."
-time: 2026-12-03T15:10:00.000000+01:00
