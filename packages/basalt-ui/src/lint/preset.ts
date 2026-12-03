@@ -285,6 +285,12 @@ export type PresetInputs = {
   readonly profile: PresetProfile
   /** `manifest.roots`: a path to the profile its files lint at (E6). */
   readonly roots?: Readonly<Record<string, PresetProfile>>
+  /**
+   * The preset applies to `roots` only: the top level turns every rule it owns off, and each root
+   * (one at the default profile too) switches its profile's rules on through an override. Server, CLI
+   * and test code beside the app then stays on the base. Unset, the default profile covers every file.
+   */
+  readonly scoped?: boolean
   /** Zone E: `manifest.ejected[*].path`. */
   readonly ejected?: readonly string[]
   /** Zone S: seeds, in basalt-ui's own repo only. */
@@ -554,7 +560,10 @@ function vendoredZone(files: string, inputs: PresetInputs): Override {
   }
 }
 
-const rootGlob = (root: string): string => `${root.replace(/\/+$/, '')}/**`
+const rootGlob = (root: string): string => {
+  const clean = root.replace(/\/+$/, '')
+  return clean === '.' || clean === '' ? '**' : `${clean}/**`
+}
 
 /** The profile an ejected file lints at: its longest declared root, else the default. */
 function profileOfPath(path: string, inputs: PresetInputs): PresetProfile {
@@ -626,6 +635,8 @@ const ROUTE_FILE_OVERRIDE: Override = {
   rules: { 'react/only-export-components': 'off' },
 }
 
+const depth = (root: string): number => (root === '.' ? 0 : root.split('/').length)
+
 /**
  * The preset for a manifest: the default profile's rules at the top, one `overrides` block per
  * root whose profile differs (E6), then the zone blocks. `undefined` when every file lints at
@@ -638,10 +649,15 @@ export function buildPreset(inputs: PresetInputs): PresetConfig | undefined {
 
   // Route files keep their component unexported so the router splits it; the rule would warn on `Route`.
   const overrides: Override[] = [ROUTE_FILE_OVERRIDE]
-  // Zone V first: a root at another profile then re-enables its own `components/ui` files.
-  if (BRIDGE_LIKE.includes(inputs.profile)) overrides.push(vendoredZone(VENDORED_GLOB, inputs))
-  for (const [root, profile] of roots) {
-    if (profile !== inputs.profile) {
+  const scoped = inputs.scoped === true
+  // Zone V first: a root at another profile then re-enables its own `components/ui` files. A scoped
+  // preset has no repo-wide profile, so each bridge-like root carries its own zone below.
+  if (!scoped && BRIDGE_LIKE.includes(inputs.profile))
+    overrides.push(vendoredZone(VENDORED_GLOB, inputs))
+  // A nested root comes after the root that holds it, so the narrower profile wins.
+  const ordered = scoped ? roots.toSorted(([a], [b]) => depth(a) - depth(b)) : roots
+  for (const [root, profile] of ordered) {
+    if (scoped || profile !== inputs.profile) {
       overrides.push({ files: [rootGlob(root)], rules: rulesFor(profile, inputs) })
     }
   }
@@ -664,7 +680,7 @@ export function buildPreset(inputs: PresetInputs): PresetConfig | undefined {
       ...ruleSettings(inputs.uiSlots),
       basalt: { pins: { oxlint: inputs.pins.oxlint, '@shadcn/lint': inputs.pins.shadcnLint } },
     },
-    rules: { ...rulesFor(inputs.profile, inputs), ...A11Y_OFF },
+    rules: { ...(scoped ? allOff(inputs) : rulesFor(inputs.profile, inputs)), ...A11Y_OFF },
     overrides,
   }
 }

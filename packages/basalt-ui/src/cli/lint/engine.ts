@@ -19,7 +19,7 @@ import { filesUnder, rootsOf, SKIPPED_DIRS } from '../doctor/types'
 import { findBin, STYLELINT_IGNORE_ARGS } from '../../lint/bin'
 import { dropMisreadDirectives } from '../../lint/rules/structure/waiver-needs-reason'
 import { valueListMessage } from '../../lint/stylelint/rules'
-import { PRESET_FILE } from '../../lint/weakened'
+import { ignoreMatcher, PRESET_FILE, presetLoadProblems } from '../../lint/weakened'
 import { TEMPLATE_FILE, templateClassFindings } from './template-classes'
 
 export { findBin }
@@ -254,14 +254,24 @@ export function runCheckTokens(project: Project, files: readonly string[]): Find
   }))
 }
 
-/** The basalt rule ids the install's generated preset (`.oxlintrc.basalt.json`) turns on. */
-function enabledIds(root: string): Set<string> {
-  const path = resolve(root, PRESET_FILE)
-  if (!existsSync(path)) return new Set()
-  const rules =
-    (JSON.parse(readFileSync(path, 'utf8')) as { rules?: Record<string, unknown> }).rules ?? {}
+type PresetFile = {
+  rules?: Record<string, unknown>
+  overrides?: { files?: string[]; rules?: Record<string, unknown> }[]
+}
+
+/**
+ * The basalt rule ids a generated preset (`.oxlintrc.basalt.json`) turns on for `file`
+ * (install-relative): its top-level rules, then each override that names the file, in order, the way
+ * oxlint lays them. A scoped preset holds the rules in its root overrides, so the top level alone is empty.
+ */
+function enabledIds(preset: PresetFile, file: string): Set<string> {
+  const levels = new Map<string, unknown>(Object.entries(preset.rules ?? {}))
+  for (const block of preset.overrides ?? []) {
+    if (!(block.files ?? []).some((glob) => ignoreMatcher(glob)(file))) continue
+    for (const [id, level] of Object.entries(block.rules ?? {})) levels.set(id, level)
+  }
   return new Set(
-    Object.entries(rules)
+    [...levels]
       .filter(
         ([id, level]) =>
           id.startsWith('basalt/') && (Array.isArray(level) ? level[0] : level) !== 'off',
@@ -270,14 +280,27 @@ function enabledIds(root: string): Set<string> {
   )
 }
 
+/** Why oxlint would run none of the preset's rules over `files`; empty when no file goes to oxlint. */
+export function presetProblems(project: Project, files: readonly string[]): string[] {
+  return files.some((f) => JS_FILE.test(f) && profileOf(project, f) !== 'tokens')
+    ? presetLoadProblems(project.root)
+    : []
+}
+
 /** The class rules over the `.astro`, `.mdx` and `.html` templates oxlint cannot parse. */
 export function runTemplateClasses(project: Project, files: readonly string[]): Finding[] {
   const templates = files.filter((f) => TEMPLATE_FILE.test(f) && profileOf(project, f) !== 'tokens')
   if (templates.length === 0) return []
-  const ids = enabledIds(project.root)
+  const path = resolve(project.root, PRESET_FILE)
+  const preset: PresetFile = existsSync(path)
+    ? (JSON.parse(readFileSync(path, 'utf8')) as PresetFile)
+    : {}
   return templates.flatMap((file) => {
     const text = readFileSync(resolve(project.root, file), 'utf8')
-    return templateClassFindings(text, ids).map((f) => ({ file: posix(file), ...f }))
+    return templateClassFindings(text, enabledIds(preset, file)).map((f) => ({
+      file: posix(file),
+      ...f,
+    }))
   })
 }
 

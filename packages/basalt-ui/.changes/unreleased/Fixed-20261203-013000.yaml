@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'The generated `.oxlintrc.basalt.json` covers the declared roots only: the top level turns every basalt rule off and each root switches its profile on, so server, CLI and test code in a monorepo stays on the base. In an isolated workspace its `extends` goes through the link in the app that depends on the package, with no install hash in the path.'
+time: 2026-12-03T01:30:00.000000+01:00

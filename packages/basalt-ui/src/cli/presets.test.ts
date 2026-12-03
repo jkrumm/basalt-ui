@@ -43,9 +43,15 @@ const overridesOf = (m: Manifest): Override[] => {
   return (JSON.parse(text ?? '{}') as { overrides: Override[] }).overrides
 }
 
-const rulesOf = (m: Manifest): Record<string, unknown> =>
-  (JSON.parse(renderOxlintPreset(m, packageRoot()) ?? '{}') as { rules: Record<string, unknown> })
-    .rules
+/** The rules a file of the `src` root lints with: the top level, then the root's own block. */
+const rulesOf = (m: Manifest): Record<string, unknown> => {
+  const preset = JSON.parse(renderOxlintPreset(m, packageRoot()) ?? '{}') as {
+    rules: Record<string, unknown>
+    overrides: Override[]
+  }
+  const own = preset.overrides.find((o) => o.files.includes('src/**'))
+  return { ...preset.rules, ...own?.rules }
+}
 
 const row = (path: string): Record<string, unknown> => ({
   path,
@@ -139,7 +145,9 @@ describe('renderOxlintPreset', () => {
       'basalt/primitive-bypass': 'off',
       'basalt/app-spacing': 'off',
     })
-    const boundary = overrides.find((o) => 'basalt/import-boundary' in o.rules)
+    const boundary = overrides.find(
+      (o) => o.files.includes(path) && 'basalt/import-boundary' in o.rules,
+    )
     expect(boundary).toEqual({
       files: [path],
       rules: { 'basalt/import-boundary': ['error', { ejected: [path] }] },
@@ -171,10 +179,59 @@ describe('renderOxlintPreset', () => {
     })
   })
 
-  it('without roots or ejected rows the preset is the shipped profile plus the route-file exemption', () => {
-    expect(overridesOf(manifest({}))).toEqual([
-      { files: ['**/routes/**'], rules: { 'react/only-export-components': 'off' } },
-    ])
+  it('without roots or ejected rows the preset is the route-file exemption and the src root block', () => {
+    expect(overridesOf(manifest({})).map((o) => o.files)).toEqual([['**/routes/**'], ['src/**']])
+  })
+
+  it('scopes the rules to the declared roots: the top level holds none on, each root switches its own on', () => {
+    const m = manifest({ roots: { 'apps/room': 'app', 'apps/site': 'site' } })
+    const preset = JSON.parse(renderOxlintPreset(m, packageRoot()) ?? '{}') as {
+      rules: Record<string, unknown>
+      overrides: Override[]
+    }
+    const on = (rules: Record<string, unknown>): string[] =>
+      Object.entries(rules)
+        .filter(([id, level]) => id.startsWith('basalt/') && level !== 'off')
+        .map(([id]) => id)
+    expect(on(preset.rules)).toEqual([])
+    expect(preset.rules['no-use-before-define']).toBe('off')
+    const room = preset.overrides.find((o) => o.files.includes('apps/room/**'))
+    const site = preset.overrides.find((o) => o.files.includes('apps/site/**'))
+    expect(on(room?.rules ?? {})).toContain('basalt/color-literal')
+    expect(room?.rules['no-use-before-define']).toBeDefined()
+    expect(on(site?.rules ?? {})).toContain('basalt/color-literal')
+    // No block reaches a path outside the roots.
+    const files = preset.overrides.flatMap((o) => o.files)
+    expect(files.filter((f) => !/^(?:apps\/(?:room|site)\/|\*\*\/routes)/.test(f))).toEqual([])
+  })
+
+  it('a root of `.` covers the whole repository, and a nested root comes after it', () => {
+    const m = manifest({ roots: { 'apps/site': 'site', '.': 'app' } })
+    const files = overridesOf(m).map((o) => o.files[0])
+    expect(files.indexOf('**')).toBeGreaterThanOrEqual(0)
+    expect(files.indexOf('apps/site/**')).toBeGreaterThan(files.indexOf('**'))
+  })
+
+  it('reaches basalt-config through the link in the app that depends on the package, with no install hash', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-isolated-'))
+    try {
+      // An isolated workspace: the root has no `node_modules/basalt-ui`, the app does.
+      const store = join(dir, 'node_modules/.bun/basalt-ui@3.0.0+abc123/node_modules')
+      mkdirSync(join(store, 'basalt-ui'), { recursive: true })
+      mkdirSync(join(store, 'basalt-config'))
+      writeFileSync(join(store, 'basalt-config/oxlint.json'), '{}')
+      mkdirSync(join(dir, 'apps/room/node_modules'), { recursive: true })
+      symlinkSync(join(store, 'basalt-ui'), join(dir, 'apps/room/node_modules/basalt-ui'))
+      mkdirSync(join(dir, 'apps/room/src'), { recursive: true })
+      const text =
+        renderOxlintPreset(manifest({ roots: { 'apps/room': 'app' } }), packageRoot(), dir) ?? '{}'
+      const [base] = (JSON.parse(text) as { extends: string[] }).extends
+      expect(base).toBe('./apps/room/node_modules/basalt-ui/../basalt-config/oxlint.json')
+      expect(text).not.toContain('.bun')
+      expect(existsSync(`${realpathSync(dir)}/${base}`)).toBe(true)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it('passes a grid track list and writes the message options at the app profile', () => {
