@@ -14,7 +14,7 @@ import {
   surfacePeerDrift,
 } from '../../surface-gates'
 import { PKG_ROOT, Unmeasured, gate, readGatedSurface, readManifest } from '../lib'
-import type { Raises, RowDef } from '../lib'
+import type { RowDef } from '../lib'
 
 export const rows: readonly RowDef[] = [
   {
@@ -62,29 +62,3 @@ export const rows: readonly RowDef[] = [
     },
   },
 ]
-
-export const raises: Raises = {
-  'duplicate-symbols': [
-    {
-      from: 0,
-      to: 1,
-      consumer:
-        '`field` from `./router` (v3 defineControls) while linewatch dashboard-store.ts still imports the 2.x `./state` `field` for createSearchStore; drops back to 0 when ./state retires',
-      repo: 'linewatch',
-    },
-    {
-      from: 1,
-      to: 2,
-      consumer:
-        '`defineOverlays` from `./page` (the typed overlay registry on `ui/dialog`) while shutterflow shell/overlays.tsx (5 entries) still imports the 2.x `./commands` one; drops back when ./commands retires',
-      repo: 'shutterflow',
-    },
-    {
-      from: 2,
-      to: 3,
-      consumer:
-        '`createChannel` from `./data` while the software-factory console still imports the root one; drops back when the root export retires with the 2.x teardown',
-      repo: 'software-factory',
-    },
-  ],
-}

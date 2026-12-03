@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os'
 import { gzipSync } from 'node:zlib'
 
 import { PKG_ROOT, REPO_ROOT, Unmeasured, walkFiles } from '../lib'
-import type { Raises, RowDef } from '../lib'
+import type { RowDef } from '../lib'
 import { TOKENS } from '../../../src/tokens/table'
 import { emitAccentsCss } from '../../../src/tokens/emit'
 import type { AccentName } from '../../../src/tokens/accents'
@@ -194,94 +194,3 @@ export const rows: readonly RowDef[] = [
     },
   },
 ]
-
-export const raises: Raises = {
-  'tokens-public-names': [
-    {
-      from: 93,
-      to: 94,
-      consumer:
-        '`--basalt-segment`: the face of the chosen segment in a segmented track, tabs and the layout toggle, which in dark sat darker than its own track on the secondary fill (the control-fills sweep, Issue 4250)',
-      repo: 'basalt-ui',
-    },
-    {
-      from: 92,
-      to: 93,
-      consumer:
-        '`--basalt-font-han`: the system Han faces a Chinese page reads by `<html lang>`; an app with its own Han face sets it (Issue 3945)',
-      repo: 'basalt-ui',
-    },
-    {
-      from: 90,
-      to: 92,
-      consumer:
-        '`--basalt-space`, the six `--basalt-z-*` layers and the two tracking tokens (Issue 3658): a page with plain tokens.css and no Tailwind spaces, stacks and tracks through basalt names (the owner asked for it for static HTML and CSS pages; test/fixtures/static-page holds it)',
-      repo: 'basalt-ui',
-    },
-  ],
-  'tokens-css-gzip': [
-    {
-      from: 2131,
-      to: 2146,
-      consumer:
-        '`--basalt-segment` in both schemes: the chosen segment of a segmented track, tabs and the layout toggle sat darker than its own track in dark (the control-fills sweep, Issue 4250)',
-      repo: 'basalt-ui',
-    },
-    {
-      from: 1968,
-      to: 2131,
-      consumer:
-        'a Chinese page: no shipped face has Han glyphs, so the font stacks name the system faces of the written form by `<html lang>` and Han labels take no tracking (Issue 3945)',
-      repo: 'basalt-ui',
-    },
-    {
-      from: 1892,
-      to: 1968,
-      consumer:
-        '`--basalt-space`, the six `--basalt-z-*` layers and the two tracking tokens (Issue 3658): a page with plain tokens.css and no Tailwind spaces, stacks and tracks through basalt names (the owner asked for it for static HTML and CSS pages; test/fixtures/static-page holds it)',
-      repo: 'basalt-ui',
-    },
-    {
-      from: 1863,
-      to: 1892,
-      consumer:
-        'the owner review of 2026-11-25 (Issue 3296): `--basalt-field` is the fill of a form field in both schemes, so a field is never darker than its card in dark and the white inset leaves the light surfaces',
-      repo: 'basalt-ui',
-    },
-    {
-      from: 1892,
-      to: 1902,
-      consumer:
-        'the mobile foundation (owner direction 2026-11-24, Issue 3206): the control height token rises to 44 px on a coarse pointer at every density, so a component keeps no patch of its own',
-      repo: 'basalt-ui',
-    },
-    {
-      from: 1877,
-      to: 1892,
-      consumer:
-        'the wizard dialog (Issue 2940): `--basalt-scrim-wash` is the light backdrop of a Dialog, the canvas at half strength in both schemes, so the page stays readable behind it',
-      repo: 'basalt-ui',
-    },
-    {
-      from: 1876,
-      to: 1877,
-      consumer:
-        "the AppShell work surface (Issue 2851): `--basalt-shadow-card` is the hairline ring in both schemes, so a card on the surface's own color reads by its edge",
-      repo: 'basalt-ui',
-    },
-    {
-      from: 1616,
-      to: 1876,
-      consumer:
-        'the motion scale (Issue 2529): a slow step, enter and exit easings, two springs as linear() curves, the stagger step and their reduced-motion zeros; free-planning-poker v9 animates its Astro landing page from plain tokens.css and its room table from the same values',
-      repo: 'free-planning-poker',
-    },
-    {
-      from: 1615,
-      to: 1616,
-      consumer:
-        'the `--basalt-*` token prefix (Issue 1703, owner decision): every custom property is four characters longer, +1 B gzip; jkrumm.com reads the plain `tokens.css` and keeps its names in step with basalt',
-      repo: 'jkrumm.com',
-    },
-  ],
-}

@@ -1,7 +1,8 @@
 /**
- * The ratchet: a ceiling goes down freely and up only with a named reason. Each area file is
- * compared with its `origin/master` version; a row whose ceiling rose needs a `raises` entry in the
- * file with the exact `from`/`to`, a consumer, and a repo other than argo (docs/v3/concepts/
+ * The ratchet: a ceiling goes down freely and up only with a named reason. Each row's ceiling is its
+ * `ceiling` literal plus its raise files (`raises.ts`). Every area file and raise directory is compared
+ * with its `origin/master` version; a row whose ceiling rose needs raise files added since, whose
+ * `by` cover the rise, each with a consumer and a repo other than argo (docs/v3/concepts/
  * migration-release.md § 10). No base file (a new area, no `origin/master` ref) passes.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -10,7 +11,17 @@ import { basename, dirname, join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { REPO_ROOT } from './lib'
-import type { AreaModule, Raise } from './lib'
+import type { AreaModule } from './lib'
+import {
+  RAISES_DIR,
+  effectiveCeiling,
+  gitBaseRaises,
+  parseRaise,
+  readRaiseFiles,
+  sumBy,
+  validRaises,
+} from './raises'
+import type { RaiseFiles } from './raises'
 
 /** The base-branch source of an area file, or `null` when it has none. */
 export type ReadBase = (file: string) => string | null
@@ -52,47 +63,64 @@ async function loadBase(file: string, source: string): Promise<AreaModule | null
   }
 }
 
-/** Why no entry under `id` in `raises` covers it going `from` → `to`, or `null` when one does. */
-function raiseProblem(raises: readonly Raise[], from: number, to: number) {
-  const raise = raises.find((r) => r.from === from && r.to === to)
-  if (raise === undefined) return 'no raise row { from, to, consumer, repo } under its id covers it'
-  if (raise.consumer.trim() === '') return 'its raise row names no consumer'
-  const repo = raise.repo.trim().toLowerCase()
-  if (repo === '') return 'its raise row names no repo'
-  if (repo === 'argo') return 'its raise row names argo; a raise needs a consumer outside argo'
-  return null
-}
-
 /**
- * One line per raised ceiling that no valid raise row covers. Rows join on `id` across every area
- * file, so a row moved between areas keeps its history; a row under a new id is a new row.
+ * One line per raised ceiling that no valid new raise file covers, and per raise file that is not
+ * valid. Rows join on `id` across every area file, so a row moved between areas keeps its history; a
+ * row under a new id is a new row.
  */
 export async function ratchetViolations({
   files,
   readBase,
+  raisesDir = RAISES_DIR,
+  readBaseRaises = gitBaseRaises,
 }: {
   files: readonly string[]
   readBase: ReadBase
+  /** Where the raise files live. Defaults to `raises/` beside this file. */
+  raisesDir?: string
+  readBaseRaises?: (dir: string) => RaiseFiles
 }): Promise<string[]> {
+  const baseRaises = readBaseRaises(raisesDir)
   const baseCeilings = new Map<string, number>()
   for (const file of files) {
     const source = readBase(file)
     if (source === null) continue
     const base = await loadBase(file, source)
-    for (const row of base?.rows ?? []) baseCeilings.set(row.id, row.ceiling)
+    for (const row of base?.rows ?? []) {
+      baseCeilings.set(row.id, effectiveCeiling(row.ceiling, baseRaises.get(row.id)))
+    }
   }
 
+  const currentRaises = readRaiseFiles(raisesDir)
   const violations: string[] = []
+  const rowIds = new Set<string>()
   for (const file of files) {
     const current = (await import(pathToFileURL(file).href)) as AreaModule
     for (const row of current.rows) {
+      rowIds.add(row.id)
+      const own = currentRaises.get(row.id)
       const from = baseCeilings.get(row.id)
-      if (from === undefined || row.ceiling <= from) continue
-      const problem = raiseProblem(current.raises?.[row.id] ?? [], from, row.ceiling)
-      if (problem === null) continue
+      const to = effectiveCeiling(row.ceiling, own)
+      if (from === undefined || to <= from) continue
+      const known = baseRaises.get(row.id)
+      const added = new Map([...validRaises(own)].filter(([name]) => !known?.has(name)))
+      if (sumBy(added) >= to - from) continue
+      const covered = sumBy(added)
       violations.push(
-        `${basename(file, '.ts')}/${row.id}: ceiling ${from} → ${row.ceiling}, ${problem}`,
+        `${basename(file, '.ts')}/${row.id}: ceiling ${from} → ${to}, ${
+          covered === 0
+            ? 'no new raise file'
+            : `the new raise files add ${covered}, not ${to - from}; a raise is a new file`
+        } under raises/${row.id}/ { by, consumer, repo } covers it`,
       )
+    }
+  }
+
+  for (const [id, named] of currentRaises) {
+    if (!rowIds.has(id)) violations.push(`raises/${id}: no row has this id`)
+    for (const [name, text] of named) {
+      const raise = parseRaise(text)
+      if (typeof raise === 'string') violations.push(`raises/${id}/${name}: ${raise}`)
     }
   }
   return violations

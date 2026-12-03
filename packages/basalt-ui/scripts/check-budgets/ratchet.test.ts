@@ -9,6 +9,8 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { areaFiles, runBudgets } from './index'
+import { effectiveCeiling, gitBaseRaises, readRaiseFiles } from './raises'
+import type { RaiseFiles } from './raises'
 import { ratchetViolations } from './ratchet'
 
 const REAL_AREAS = join(import.meta.dir, 'areas')
@@ -16,72 +18,134 @@ const REAL_AREAS = join(import.meta.dir, 'areas')
 // The discovery copy runs a full budget pass over a one-row area; the real-areas test loads every file.
 setDefaultTimeout(180_000)
 
-/** A self-contained area file: one row `r` at `ceiling`, plus raw `raises` source. */
-const fixtureArea = (ceiling: number, raises = '{}') =>
-  `export const rows = [{ id: 'r', order: 1, label: 'r', ceiling: ${ceiling}, measure: () => 1 }]\n` +
-  `export const raises = ${raises}\n`
+/** A self-contained area file: one row `r` at `ceiling`. */
+const fixtureArea = (ceiling: number) =>
+  `export const rows = [{ id: 'r', order: 1, label: 'r', ceiling: ${ceiling}, measure: () => 1 }]\n`
 
-const raiseRow = (repo: string, { from = 100, to = 120, consumer = 'a screen' } = {}) =>
-  `{ r: [{ from: ${from}, to: ${to}, consumer: '${consumer}', repo: '${repo}' }] }`
+/** A raise file's text. */
+const raiseFile = ({ by = 20, consumer = 'a screen', repo = 'rollhook' } = {}) =>
+  JSON.stringify({ by, consumer, repo })
 
 describe('ratchet', () => {
   const scratch = mkdtempSync(join(tmpdir(), 'check-budgets-ratchet-'))
   afterAll(() => rmSync(scratch, { recursive: true, force: true }))
 
+  /** Raise files as a directory of `<id>/<name>.json` texts. */
+  type Files = Record<string, Record<string, string>>
+  const toMap = (files: Files): RaiseFiles =>
+    new Map(Object.entries(files).map(([id, named]) => [id, new Map(Object.entries(named))]))
+
   /**
-   * Write `current` as an area file and ratchet it against `base` (`null` = no base file). Each
-   * file gets a fresh directory: Bun caches a directory's listing, so a file added to one that was
-   * already imported from is not found.
+   * Write `current` as an area file with its raise files and ratchet it against `base` (`null` = no
+   * base file) and its base raise files. Each file gets a fresh directory: Bun caches a directory's
+   * listing, so a file added to one that was already imported from is not found.
    */
-  async function ratchet(current: string, base: string | null) {
-    const file = join(mkdtempSync(join(scratch, 'f-')), 'fix.ts')
-    writeFileSync(file, current)
-    return ratchetViolations({ files: [file], readBase: () => base })
+  async function ratchet(
+    current: { ceiling: number; raises?: Files },
+    base: { ceiling: number; raises?: Files } | null,
+  ) {
+    const dir = mkdtempSync(join(scratch, 'f-'))
+    const file = join(dir, 'fix.ts')
+    writeFileSync(file, fixtureArea(current.ceiling))
+    const raisesDir = join(dir, 'raises')
+    for (const [id, named] of Object.entries(current.raises ?? {})) {
+      mkdirSync(join(raisesDir, id), { recursive: true })
+      for (const [name, text] of Object.entries(named))
+        writeFileSync(join(raisesDir, id, name), text)
+    }
+    return ratchetViolations({
+      files: [file],
+      readBase: () => (base === null ? null : fixtureArea(base.ceiling)),
+      raisesDir,
+      readBaseRaises: () => toMap(base?.raises ?? {}),
+    })
   }
 
-  test('a raised ceiling with no row fails', async () => {
-    const [violation, ...rest] = await ratchet(fixtureArea(120), fixtureArea(100))
+  test('a raised ceiling with no raise file fails', async () => {
+    const [violation, ...rest] = await ratchet({ ceiling: 120 }, { ceiling: 100 })
     expect(rest).toEqual([])
     expect(violation).toContain('ceiling 100 → 120')
-    expect(violation).toContain('no raise row')
+    expect(violation).toContain('no new raise file')
   })
 
-  test('a row naming a repo other than argo passes', async () => {
-    expect(await ratchet(fixtureArea(120, raiseRow('rollhook')), fixtureArea(100))).toEqual([])
+  test('a raise file for the whole rise, naming a repo other than argo, passes', async () => {
+    const raises = { r: { 'issue-1.json': raiseFile({ by: 20 }) } }
+    expect(await ratchet({ ceiling: 100, raises }, { ceiling: 100 })).toEqual([])
+  })
+
+  test('a raise file does not cover a rise of the literal', async () => {
+    const raises = { r: { 'issue-1.json': raiseFile({ by: 20 }) } }
+    const [violation] = await ratchet({ ceiling: 150, raises }, { ceiling: 100 })
+    expect(violation).toContain('ceiling 100 → 170')
+    expect(violation).toContain('add 20, not 70')
+  })
+
+  test('a raise file already on the base does not cover a second raise', async () => {
+    const raises = { r: { 'issue-1.json': raiseFile({ by: 20 }) } }
+    const [violation] = await ratchet(
+      { ceiling: 100, raises: { r: { 'issue-1.json': raiseFile({ by: 50 }) } } },
+      { ceiling: 100, raises },
+    )
+    expect(violation).toContain('ceiling 120 → 150')
+  })
+
+  test('a new file beside a base file raises by its own amount', async () => {
+    const base = { r: { 'issue-1.json': raiseFile({ by: 20 }) } }
+    const raises = { r: { ...base.r, 'issue-2.json': raiseFile({ by: 5 }) } }
+    expect(await ratchet({ ceiling: 100, raises }, { ceiling: 100, raises: base })).toEqual([])
   })
 
   test('a row naming argo fails, in any casing', async () => {
     for (const repo of ['argo', ' Argo ']) {
-      const [violation] = await ratchet(fixtureArea(120, raiseRow(repo)), fixtureArea(100))
-      expect(violation).toContain('names argo')
+      const raises = { r: { 'a.json': raiseFile({ repo }) } }
+      const violations = await ratchet({ ceiling: 100, raises }, { ceiling: 100 })
+      expect(violations.some((v) => v.includes('names argo'))).toBe(true)
+      expect(violations.some((v) => v.includes('ceiling 100 → 100'))).toBe(false)
     }
   })
 
-  test('a row without a repo or a consumer fails', async () => {
-    const [noRepo] = await ratchet(fixtureArea(120, raiseRow('')), fixtureArea(100))
-    expect(noRepo).toContain('names no repo')
-    const noConsumer = raiseRow('rb', { consumer: ' ' })
-    const [violation] = await ratchet(fixtureArea(120, noConsumer), fixtureArea(100))
-    expect(violation).toContain('names no consumer')
+  test('a file without a repo, a consumer or a positive integer by fails and covers nothing', async () => {
+    const cases = {
+      'no-repo.json': [raiseFile({ repo: '' }), 'names no repo'],
+      'no-consumer.json': [raiseFile({ consumer: ' ' }), 'names no consumer'],
+      'zero.json': [raiseFile({ by: 0 }), 'positive integer'],
+      'half.json': [raiseFile({ by: 1.5 }), 'positive integer'],
+      'junk.json': ['{', 'not JSON'],
+    } as const
+    for (const [name, [text, problem]] of Object.entries(cases)) {
+      const violations = await ratchet(
+        { ceiling: 120, raises: { r: { [name]: text } } },
+        { ceiling: 100 },
+      )
+      expect(violations.some((v) => v.includes(problem))).toBe(true)
+      expect(violations.some((v) => v.includes('ceiling 100 → 120'))).toBe(true)
+    }
   })
 
-  test('a row for another step does not cover the raise', async () => {
-    const stale = raiseRow('rb', { from: 90 })
-    expect(await ratchet(fixtureArea(120, stale), fixtureArea(100))).toHaveLength(1)
+  test('a raise file under an id no row has fails', async () => {
+    const raises = { ghost: { 'a.json': raiseFile() } }
+    expect(await ratchet({ ceiling: 100, raises }, { ceiling: 100 })).toEqual([
+      'raises/ghost: no row has this id',
+    ])
   })
 
   test('a lowered or unchanged ceiling passes', async () => {
-    expect(await ratchet(fixtureArea(80), fixtureArea(100))).toEqual([])
-    expect(await ratchet(fixtureArea(100), fixtureArea(100))).toEqual([])
+    expect(await ratchet({ ceiling: 80 }, { ceiling: 100 })).toEqual([])
+    expect(await ratchet({ ceiling: 100 }, { ceiling: 100 })).toEqual([])
   })
 
   test('no base file passes', async () => {
-    expect(await ratchet(fixtureArea(999), null)).toEqual([])
+    expect(await ratchet({ ceiling: 999 }, null)).toEqual([])
   })
 
   test('a row new to an existing area passes', async () => {
+    const dir = mkdtempSync(join(scratch, 'new-'))
+    const file = join(dir, 'fix.ts')
     const extra = "rows.push({ id: 'n', order: 2, label: 'n', ceiling: 5000, measure: () => 1 })\n"
-    expect(await ratchet(fixtureArea(100) + extra, fixtureArea(100))).toEqual([])
+    writeFileSync(file, fixtureArea(100) + extra)
+    expect(
+      await ratchetViolations({ files: [file], readBase: () => fixtureArea(100), raisesDir: dir }),
+    ).toEqual([])
   })
 
   test('a row moved to another area file keeps its base ceiling', async () => {
@@ -91,54 +155,67 @@ describe('ratchet', () => {
     writeFileSync(from, 'export const rows = []\n')
     writeFileSync(to, fixtureArea(120))
     const readBase = (file: string) => (file === from ? fixtureArea(100) : null)
-    const [violation, ...rest] = await ratchetViolations({ files: [from, to], readBase })
+    const [violation, ...rest] = await ratchetViolations({
+      files: [from, to],
+      readBase,
+      raisesDir: join(dir, 'raises'),
+      readBaseRaises: () => new Map(),
+    })
     expect(rest).toEqual([])
     expect(violation).toContain('new/r: ceiling 100 → 120')
   })
 
-  test('the real area files load as their own base, imports resolved', async () => {
+  test('the real area files and raise files load as their own base, imports resolved', async () => {
     const files = areaFiles(REAL_AREAS)
     expect(files.length).toBeGreaterThan(0)
     const readBase = (file: string) => readFileSync(file, 'utf8')
-    expect(await ratchetViolations({ files, readBase })).toEqual([])
+    expect(await ratchetViolations({ files, readBase, readBaseRaises: readRaiseFiles })).toEqual([])
   })
 
-  test('two branches that raise different rows of one area file merge without a conflict', () => {
-    const base = readFileSync(join(REAL_AREAS, 'surface.ts'), 'utf8')
-    /** What a branch does to raise `id`: the ceiling number, then a new entry at the head of the row's raises. */
-    const raise = (source: string, id: string, ceiling: RegExp, to: string): string =>
-      source
-        .replace(ceiling, (match) => match.replace(/\d+/, to))
-        .replace(
-          `  '${id}': [\n`,
-          `  '${id}': [\n    { from: 1, to: 2, consumer: 'a screen', repo: 'rb' },\n`,
-        )
-    const ours = raise(base, 'barrel-types', /ceiling: \d+, \/\/ v3 table-ga: 24/, '999')
-    const theirs = raise(base, 'non-chart-symbols', /ceiling: \d+, \/\/ v3 table-ga: `Table/, '998')
-    expect(ours).not.toBe(base)
-    expect(theirs).not.toBe(base)
-
-    const dir = mkdtempSync(join(tmpdir(), 'check-budgets-merge-'))
-    try {
-      for (const [name, text] of [
-        ['base', base],
-        ['ours', ours],
-        ['theirs', theirs],
-      ] as const) {
-        writeFileSync(join(dir, name), text)
-      }
-      const merged = Bun.spawnSync(
-        ['git', 'merge-file', '-p', join(dir, 'ours'), join(dir, 'base'), join(dir, 'theirs')],
-        { stderr: 'pipe' },
+  test('two branches that each raise one row merge without a conflict, and the merge ratchets clean', async () => {
+    const repo = mkdtempSync(join(scratch, 'git-'))
+    const git = (...args: string[]) => {
+      const run = Bun.spawnSync(
+        ['git', '-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args],
+        {
+          stderr: 'pipe',
+        },
       )
-      expect(merged.exitCode).toBe(0)
-      const text = merged.stdout.toString()
-      expect(text.match(/consumer: 'a screen'/g)).toHaveLength(2)
-      expect(text).toContain('ceiling: 999,')
-      expect(text).toContain('ceiling: 998,')
-    } finally {
-      rmSync(dir, { recursive: true, force: true })
+      expect(run.exitCode, run.stderr.toString() + run.stdout.toString()).toBe(0)
     }
+    const area = join(repo, 'areas/fix.ts')
+    mkdirSync(join(repo, 'areas'))
+    writeFileSync(area, fixtureArea(100))
+    git('init', '-q', '-b', 'master')
+    git('add', '.')
+    git('commit', '-q', '-m', 'base')
+    for (const [branch, by] of [
+      ['a', 7],
+      ['b', 11],
+    ] as const) {
+      git('checkout', '-q', '-b', branch, 'master')
+      mkdirSync(join(repo, 'raises/r'), { recursive: true })
+      writeFileSync(join(repo, `raises/r/${branch}.json`), raiseFile({ by }))
+      git('add', '.')
+      git('commit', '-q', '-m', branch)
+    }
+    git('checkout', '-q', 'a')
+    git('merge', '-q', '--no-edit', 'b')
+
+    const baseRaises = new Map<string, Map<string, string>>()
+    expect(
+      await ratchetViolations({
+        files: [area],
+        readBase: () => fixtureArea(100),
+        raisesDir: join(repo, 'raises'),
+        readBaseRaises: () => baseRaises,
+      }),
+    ).toEqual([])
+    expect(effectiveCeiling(100, readRaiseFiles(join(repo, 'raises')).get('r'))).toBe(118)
+
+    // The base read: branch b's tree holds its own file and not a's, whatever the checkout.
+    const onB = gitBaseRaises(join(repo, 'raises'), { root: repo, ref: 'b' })
+    expect([...(onB.get('r')?.keys() ?? [])]).toEqual(['b.json'])
   })
 })
 
@@ -149,7 +226,7 @@ describe('area discovery', () => {
   test('areas/zz-fixture.ts in a copy is picked up with index.ts and ratchet.ts unedited', async () => {
     const src = import.meta.dir
     mkdirSync(join(scratch, 'areas'))
-    for (const name of ['index.ts', 'ratchet.ts', 'lib.ts']) {
+    for (const name of ['index.ts', 'ratchet.ts', 'raises.ts', 'lib.ts']) {
       copyFileSync(join(src, name), join(scratch, name))
     }
     writeFileSync(join(scratch, 'areas/zz-fixture.ts'), fixtureArea(7))

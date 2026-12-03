@@ -1,6 +1,6 @@
 /**
- * The runner. Every file in `areas/` exports `rows` (and optionally `raises`); this scans the
- * directory, so a lane adds its own area file and never edits this one. Rows print in `order`,
+ * The runner. Every file in `areas/` exports `rows`; this scans the directory, so a lane adds its
+ * own area file and never edits this one. A row's ceiling is its literal plus its raise files. Rows print in `order`,
  * every number beside its ceiling, before any exit — a failing run always shows the full picture.
  */
 import { join } from 'node:path'
@@ -8,6 +8,8 @@ import { pathToFileURL } from 'node:url'
 
 import { Unmeasured, summarizeError } from './lib'
 import type { AreaModule, Budget, Ctx, RowDef } from './lib'
+import { RAISES_DIR, effectiveCeiling, gitBaseRaises, readRaiseFiles } from './raises'
+import type { RaiseFiles } from './raises'
 import { gitBase, ratchetViolations } from './ratchet'
 import type { ReadBase } from './ratchet'
 
@@ -19,8 +21,11 @@ export function areaFiles(dir: string): string[] {
   return names.toSorted().map((name) => join(dir, name))
 }
 
-/** Every row of every area, in print order. A repeated `id` is a bug in the lane that added it. */
-async function loadRows(files: readonly string[]): Promise<RowDef[]> {
+/**
+ * Every row of every area, in print order, each at its effective ceiling. A repeated `id` is a bug in
+ * the lane that added it.
+ */
+async function loadRows(files: readonly string[], raisesDir: string): Promise<RowDef[]> {
   // No areas would print "all 0 budgets within ceiling" and pass: refuse instead.
   if (files.length === 0) throw new Error('check-budgets: no area files found')
   const rows: RowDef[] = []
@@ -28,12 +33,15 @@ async function loadRows(files: readonly string[]): Promise<RowDef[]> {
     const area = (await import(pathToFileURL(file).href)) as AreaModule
     rows.push(...area.rows)
   }
+  const raises = readRaiseFiles(raisesDir)
   const ids = new Set<string>()
   for (const { id } of rows) {
     if (ids.has(id)) throw new Error(`check-budgets: row id "${id}" is defined twice`)
     ids.add(id)
   }
-  return rows.toSorted((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+  return rows
+    .map((row) => ({ ...row, ceiling: effectiveCeiling(row.ceiling, raises.get(row.id)) }))
+    .toSorted((a, b) => a.order - b.order || a.id.localeCompare(b.id))
 }
 
 async function measureRow(row: RowDef, ctx: Ctx): Promise<Budget> {
@@ -60,6 +68,10 @@ export type RunBudgetsOptions = {
   areasDir?: string
   /** The ratchet's base source for an area file. Defaults to `git show origin/master:<file>`. */
   readBase?: ReadBase
+  /** Where the raise files live. Defaults to `raises/` beside this file. */
+  raisesDir?: string
+  /** The ratchet's base raise files. Defaults to `origin/master`'s. */
+  readBaseRaises?: (dir: string) => RaiseFiles
 }
 
 /** Print every budget row, then the verdict; returns the exit code instead of exiting. */
@@ -68,6 +80,8 @@ export async function runBudgets({
   log = console.log,
   areasDir = AREAS_DIR,
   readBase = gitBase,
+  raisesDir = RAISES_DIR,
+  readBaseRaises = gitBaseRaises,
 }: RunBudgetsOptions): Promise<0 | 1> {
   const files = areaFiles(areasDir)
   const memo = new Map<string, Promise<unknown>>()
@@ -78,11 +92,11 @@ export async function runBudgets({
     },
   }
   const rows: Budget[] = []
-  for (const row of await loadRows(files)) rows.push(await measureRow(row, ctx))
+  for (const row of await loadRows(files, raisesDir)) rows.push(await measureRow(row, ctx))
   // An unmeasured row is a breach of the gate (it cannot vouch for the number) but not of the
   // report: `--report` prints it as skipped/failed and still exits 0.
   const breaches = rows.filter((b) => b.value === null || b.value > b.ceiling)
-  const raised = await ratchetViolations({ files, readBase })
+  const raised = await ratchetViolations({ files, readBase, raisesDir, readBaseRaises })
 
   const width = Math.max(...rows.map((b) => b.label.length))
   for (const b of rows) {

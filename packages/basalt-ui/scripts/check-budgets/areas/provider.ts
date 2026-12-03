@@ -3,7 +3,7 @@
  * closure must not reach. The 2.x provider's rows left with `src/provider`.
  */
 import { gate } from '../lib'
-import type { Raises, RowDef } from '../lib'
+import type { RowDef } from '../lib'
 import { measureIsland, measureProviderV3 } from '../provider-v3'
 
 const PROVIDER_V3_LABEL =
@@ -44,15 +44,3 @@ export const rows: readonly RowDef[] = [
     measure: async (ctx) => gate((await ctx.once('provider-v3', measureProviderV3)).bannedInChunk),
   },
 ]
-
-export const raises: Raises = {
-  'provider-v3': [
-    {
-      from: 500,
-      to: 1000,
-      consumer:
-        "plan row rc-locale (Issue 3760, the owner's note of 2026-11-30 that many apps need German, Spanish and Chinese): every figure, parser and sort follows the provider's locale",
-      repo: 'basalt-ui',
-    },
-  ],
-}

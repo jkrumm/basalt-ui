@@ -9,7 +9,7 @@
  * 2438 B (3000 B).
  */
 import { reExportNamed, measureSource } from '../ui-bundle'
-import type { Raises, RowDef } from '../lib'
+import type { RowDef } from '../lib'
 
 const THREE_KIND = [
   reExportNamed('core/spark/sparkline', ['Sparkline']),
@@ -69,43 +69,3 @@ export const rows: readonly RowDef[] = [
     measure: () => marginal(INTERVAL_TRACK),
   },
 ]
-
-export const raises: Raises = {
-  'charts-heatmap-marginal': [
-    {
-      from: 4500,
-      to: 4600,
-      consumer:
-        "plan row rc-locale (Issue 3760, the owner's note of 2026-11-30 that many apps need German, Spanish and Chinese): every figure, parser and sort follows the provider's locale",
-      repo: 'basalt-ui',
-    },
-    {
-      from: 4000,
-      to: 4150,
-      consumer:
-        "the chart kit fixes of expression cycle 4: c15's scatter (apps/playground/src/scenarios/expr/c15) wrote its own arrow-key handler because ArrowRight did not follow x, and n04 drew rain as a line because a `rect` mark did not draw beside bars (Issue 1627)",
-      repo: 'basalt-ui',
-    },
-    {
-      from: 4150,
-      to: 4250,
-      consumer:
-        "the chart kit fixes of expression cycle 7: n26's zone caption was struck through by a line (.76) and n22's focus turned both lines slate (.19, .28), so the zone caption now takes line paths as obstacles and a multi-line focus keeps each hue (Issue 1872)",
-      repo: 'basalt-ui',
-    },
-    {
-      from: 4250,
-      to: 4500,
-      consumer:
-        "the chart kit fixes of expression cycle 13 (Issue 2468): n57's white cell labels went grey on grey when the rest dimmed and its focus dot sat on the '6 best' annotation, so the label ink follows the fill it is drawn on and the engine's dot gives way to the cell ring",
-      repo: 'basalt-ui',
-    },
-    {
-      from: 4600,
-      to: 4700,
-      consumer:
-        'plan row reach-fix-chart-axes (Issue 4032): apps/playground/src/routes/kit/reach/{energy,floor-price,inbound-leads}.tsx, whose 0.40 labels hid the price line, whose right-axis hover label stood on the left and whose target bars grew stray stems',
-      repo: 'basalt-ui',
-    },
-  ],
-}
