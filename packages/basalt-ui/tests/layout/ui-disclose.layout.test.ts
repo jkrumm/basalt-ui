@@ -4,7 +4,8 @@
  * the page never scrolls sideways (a six-trigger list scrolls inside itself), every trigger meets
  * the 44 px floor under a coarse pointer, Tabs follow the keyboard model (ArrowRight and ArrowLeft
  * move focus in DOM order, a disabled tab stays reachable, Enter or Space activates), a `hiddenUntilFound`
- * panel opens when the browser searches it (`beforematch`), `keepMounted` keeps typed state, and
+ * panel opens when the browser searches it (`beforematch`), `keepMounted` keeps typed state, an open
+ * region does not clip a focused flush-left link while a moving one does, and
  * axe finds nothing serious or critical.
  *
  * The fixture is bundled here, not by the harness: the shared host builds `fixture/main.tsx`, which
@@ -208,6 +209,42 @@ layout('ui disclosure group', () => {
           expect(await page.raw.getAttribute(button, 'aria-expanded')).toBe('false')
           expect(await page.raw.inputValue(input, { timeout: 2000 })).toBe('persisted')
         }
+      })
+
+      test('a collapsible clips while it moves and not once open, so a focus ring shows', async () => {
+        const page = await open(viewport)
+        const panel = '[data-testid="collapsible-link"] [data-slot="collapsible-content"]'
+        const button = '[data-testid="collapsible-link"] button'
+        const overflow = (): Promise<string> =>
+          page.raw.evaluate(
+            (sel) => getComputedStyle(document.querySelector(sel) as Element).overflowY,
+            panel,
+          )
+        const nextFrames = (): Promise<void> =>
+          page.raw.evaluate(
+            () =>
+              new Promise<void>((done) => {
+                requestAnimationFrame(() => requestAnimationFrame(() => done()))
+              }),
+          )
+
+        // The harness asks for reduced motion, where nothing moves and nothing clips.
+        await page.raw.emulateMedia({ reducedMotion: 'no-preference' })
+        await page.raw.click(button)
+        await nextFrames()
+        expect(await overflow()).toBe('hidden')
+        await page.raw.waitForFunction(
+          (sel) => getComputedStyle(document.querySelector(sel) as Element).overflowY === 'visible',
+          panel,
+        )
+        await page.raw.focus(button)
+        await page.raw.keyboard.press('Tab')
+        expect(await focusedName(page)).toBe('Read the full changelog')
+        expect(await overflow()).toBe('visible')
+
+        await page.raw.click(button)
+        await nextFrames()
+        expect(await overflow()).toBe('hidden')
       })
 
       test('axe: zero serious or critical on the fixture, closed and with every item open', async () => {
