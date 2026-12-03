@@ -48,6 +48,8 @@ describe('adopt.e2e (console)', () => {
     ])
     expect(result.code).toBe(0)
     expect(result.log).toContain('origin "adopted"')
+    // The fixture's copy renders no Pressable: adopt says now what doctor will refuse.
+    expect(result.log).toContain('does not render the data-slot "pressable"')
 
     const seed = readSeed(fx.pkg, 'button')
     const source = seed === null ? null : ejectedSource(seed.seed)

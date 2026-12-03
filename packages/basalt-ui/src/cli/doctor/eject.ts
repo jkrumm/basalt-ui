@@ -6,16 +6,19 @@
  * row. Each finding names the command or edit that fixes it.
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { basename, dirname, resolve } from 'node:path'
 
 import { SLOTS } from '../../ui/slots'
 import { BUDGET_PATH, countedFigure } from '../budget'
 import type { Budget } from '../budget'
+import { droppedSlots } from '../eject/dropped-slots'
 import { basePath, countRows, isBlockRow, rowsOfRoot } from '../eject/ledger'
 import type { EjectedRow } from '../eject/ledger'
 import { appTsconfig } from '../eject/tsconfig'
+import type { Manifest } from '../manifest'
 import { parseHeader } from '../merge/header'
 import { ejectedGuard, readSeed } from '../merge/seed'
+import { replacedFiles } from '../migrate/rows'
 import { parseJsonc } from '../source-text'
 import { filesUnder, readText, rootsOf } from './types'
 import type { Ctx } from './types'
@@ -41,11 +44,24 @@ function hasPathsRow(tsconfig: string, name: string): boolean {
   return typeof paths === 'object' && paths !== null && `basalt-ui/ui/${name}` in paths
 }
 
-/** Slots of `name` the file no longer names as a string outside its own `<name>Parts` list. */
-function droppedSlots(name: string, text: string): string[] {
-  const slots = (SLOTS as Record<string, readonly string[]>)[name] ?? []
-  const body = text.replace(/export const [A-Za-z]+Parts = \[[^\]]*\] as const/, '')
-  return slots.filter((slot) => !body.includes(`'${slot}'`) && !body.includes(`"${slot}"`))
+/**
+ * A `components/ui` file with no manifest row. One that stands where a shipped part does (its own
+ * name, or the `replacement` a `file:` migration row names) is deleted and imported: doctor does not
+ * guess whether `eject --adopt` would take it. Any other name is the app's own code.
+ */
+function strayFinding(manifest: Manifest, file: string, replacement?: string): string {
+  const name = basename(file, '.tsx')
+  const shipped = replacement ?? (name in SLOTS ? `basalt-ui/ui/${name}` : undefined)
+  const stray = `${file} is not in manifest.ejected`
+  if (shipped === undefined) {
+    return `${stray}: adopt it (\`basalt-ui eject --adopt ${file} --reason "<why>" --raise "<named consumer>"\`) or delete it`
+  }
+  // `migrate` prints a copy only where a `file:` row names it.
+  const props =
+    replacement === undefined
+      ? `\`basalt-ui docs ${name}\` lists its props`
+      : `\`basalt-ui migrate --from 3.0.0 --profile ${manifest.profile}\` maps its props`
+  return `${stray}: delete it and import ${shipped} (${props}, \`basalt-ui eject --help\` says how to keep a copy)`
 }
 
 function rowFindings(ctx: Ctx, root: string, name: string, row: EjectedRow): string[] {
@@ -66,9 +82,14 @@ function rowFindings(ctx: Ctx, root: string, name: string, row: EjectedRow): str
       const line = text.slice(0, marker.index).split('\n').length
       findings.push(`${row.path}:${line} holds conflict markers: resolve them and commit`)
     }
+    // An adopted copy was never basalt's source: leaving it is a way out an eject does not have.
+    const leave =
+      row.origin === 'adopted'
+        ? `, or \`basalt-ui eject ${name} --undo\`, delete it and import basalt-ui/ui/${name}`
+        : ''
     for (const slot of droppedSlots(name, text)) {
       findings.push(
-        `${row.path} dropped the data-slot "${slot}" SLOTS lists for ${name}: render it again (slot names are frozen)`,
+        `${row.path} dropped the data-slot "${slot}" SLOTS lists for ${name}: render it again (slot names are frozen)${leave}`,
       )
     }
   }
@@ -114,6 +135,7 @@ export function ejectFindings(ctx: Ctx, budget: Budget): string[] {
   if (manifest === null) return []
   const findings: string[] = []
   const keyed = new Set<string>()
+  const replacements = replacedFiles(ctx.pkgRoot)
   for (const [root] of rootsOf(manifest)) {
     const { rows, bad } = rowsOfRoot(manifest, root)
     for (const key of bad) findings.push(`ejected ${key} is malformed: fix or remove the row`)
@@ -134,9 +156,7 @@ export function ejectFindings(ctx: Ctx, budget: Budget): string[] {
     for (const file of filesUnder(ctx.root, uiDir(root), /\.tsx$/)) {
       if (file.split('/').length !== uiDir(root).split('/').length + 1) continue
       if (file.endsWith('.test.tsx') || paths.has(file)) continue
-      findings.push(
-        `${file} is not in manifest.ejected: adopt it (\`basalt-ui eject --adopt ${file} --reason "<why>"\`) or delete it`,
-      )
+      findings.push(strayFinding(manifest, file, replacements.get(basename(file, '.tsx'))))
     }
   }
   for (const [key, value] of Object.entries(manifest.ejected)) {

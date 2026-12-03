@@ -59,6 +59,7 @@ export const AREAS = [
   'cli',
   'lint',
   'agent',
+  'shadcn',
   'legacy-1x',
   'removed-2x',
 ] as const
@@ -195,7 +196,7 @@ const ITEM_KEYS: Record<string, Record<string, boolean>> = {
 }
 
 const FROM_HINT =
-  'write one module#Symbol[.member] (one row per symbol), a module, "basalt-ui <verb> [--flag]", "peer:<package>" or one word; the rest goes in note'
+  'write one module#Symbol[.member] (one row per symbol), a module, "basalt-ui <verb> [--flag]", "peer:<package>", "file:<path>.tsx" or one word; the rest goes in note'
 
 /** One JSX attribute of a component: all `--check` can read for a prop row. */
 const COMPONENT = /^[A-Z][\w$]*$/
@@ -450,7 +451,8 @@ export function assertPublishable(pkgDir: string): void {
 
 const HEADER = [
   'What each release renamed, removed or changed, newest first. `basalt-ui migrate --from <your version>',
-  '--profile <profile>` prints the rows newer than that version that your app touches, with file:line.',
+  '--profile <profile>` prints the rows newer than that version that your app touches, with file:line;',
+  'a `file:` row, for a source file your app holds, prints at any version.',
   '',
   '3.0 is a rewrite of the styling and component layer, and 2.x consumers migrate when they choose: 2.x',
   'stays on npm as published and a pin keeps working. Every public name a release removed or renamed has a',

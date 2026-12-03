@@ -3,7 +3,8 @@
  * (docs/v3/concepts/migration-release.md 3.3).
  *
  * Reads the app's imports (the census), selects the migration rows newer than `--from` whose
- * `from` (`parseFrom` in rows.ts) the app matches, and prints what changes. Never writes, never touches the network.
+ * `from` (`parseFrom` in rows.ts) the app matches, and prints what changes. A `file:` row (a copy
+ * the app holds) applies at any `--from`. Never writes, never touches the network.
  * `--check` exits 1 while a removed symbol is still imported, a legacy scheme-attribute
  * selector remains, or a legacy-namespace storage or url key has no row.
  *
@@ -11,7 +12,7 @@
  */
 import { parseArgs } from 'node:util'
 
-import { findCommand, findText, takeCensus } from './census'
+import { findCommand, findFile, findText, takeCensus } from './census'
 import type { Census } from './census'
 import { PROFILES, inRange, loadMigrationFiles, newerFiles, parseFrom, parseVersion } from './rows'
 import type {
@@ -135,6 +136,7 @@ function memberStillUsed(census: Census, key: string, member: string, kind: stri
 /** Where the app matches the row's `from`, and whether that is a removed basalt-ui thing still in use. */
 function matchRow(row: MigrationRow, census: Census): { at: string[]; removed: boolean } {
   const from = parseFrom(row.from) ?? { form: 'text' as const, needle: row.from }
+  if (from.form === 'file') return { at: findFile(census, from.path), removed: false }
   if (from.form === 'peer') return { at: census.peers.get(from.name) ?? [], removed: false }
   if (from.form === 'command') {
     return { at: findCommand(census, from.verb, from.words), removed: false }
@@ -169,6 +171,9 @@ function mapped(key: string, rows: readonly MigrationRow[]): boolean {
   })
 }
 
+/** A `file:` row states what the tree holds, not what a version changed: any `--from` has it. */
+const standing = (row: MigrationRow): boolean => parseFrom(row.from)?.form === 'file'
+
 export interface ReportInput {
   from: string
   profile: Profile
@@ -187,8 +192,13 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
     (f) => rowApplies(input.profile, f.profiles) && inRange(f, input.from),
   )
   const files: MigrationFile[] = newerFiles(known, input.from)
-  const allRows = files.flatMap((f) => f.rows.map((r) => ({ ...r, source: f.source })))
   const knownRows = known.flatMap((f) => f.rows)
+  const allRows = [
+    ...files.flatMap((f) =>
+      f.rows.filter((r) => !standing(r)).map((r) => ({ ...r, source: f.source })),
+    ),
+    ...known.flatMap((f) => f.rows.filter(standing).map((r) => ({ ...r, source: f.source }))),
+  ]
   const failures: Failure[] = []
 
   const rows: ReportRow[] = []

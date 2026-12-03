@@ -43,12 +43,15 @@ export type RowFrom =
   | { form: 'import'; module: string; symbol?: string; member?: string }
   /** `basalt-ui <verb> [--flag [value]]`: one line of a source or config file runs it. */
   | { form: 'command'; verb: string; words: string[] }
+  /** `file:<path>`: the app has its own source file whose path ends in `<path>`. */
+  | { form: 'file'; path: string }
   /** `peer:<package>`: a package.json of the app declares it. */
   | { form: 'peer'; name: string }
   /** One word searched in the app's sources; a trailing `*` makes it a prefix. */
   | { form: 'text'; needle: string }
 
 const PEER = /^peer:((?:@[a-z\d][\w.-]*\/)?[a-z\d][\w.-]*)$/
+const FILE = /^file:((?:[a-z\d][\w.-]*\/)*[a-z\d][\w.-]*\.tsx)$/
 const BASALT = /^basalt-ui(?=$|[/# ])/
 const COMMAND = /^basalt-ui ([a-z][a-z:-]*)((?: --[a-z][a-z-]*(?: [a-z][a-z-]*)?)*)$/
 const MODULE_NAME = /^(?:@[\w*.-]+\/)?[\w*.-]+(?:\/[\w*.-]+)*$/
@@ -60,6 +63,10 @@ const TEXT = /^[^*]+\*?$/
 
 /** The form of a row's `from`, or null when no app can ever match it. */
 export function parseFrom(from: string): RowFrom | null {
+  if (from.startsWith('file:')) {
+    const path = FILE.exec(from)?.[1]
+    return path === undefined ? null : { form: 'file', path }
+  }
   if (from.startsWith('peer:')) {
     const name = PEER.exec(from)?.[1]
     return name === undefined ? null : { form: 'peer', name }
@@ -309,6 +316,20 @@ export function loadMigrationFiles(pkgRoot: string): MigrationFile[] {
   return jsonFiles(join(base, 'areas')).map((name) =>
     parseMigrationFile(`areas/${name}`, readFileSync(join(base, 'areas', name), 'utf8')),
   )
+}
+
+/**
+ * The app files a `file:` row replaces: file name without `.tsx` to the shipped import its `to`
+ * names.
+ */
+export function replacedFiles(pkgRoot: string): Map<string, string> {
+  const found = new Map<string, string>()
+  for (const row of loadMigrationFiles(pkgRoot).flatMap((f) => f.rows)) {
+    const from = parseFrom(row.from)
+    if (from?.form !== 'file' || row.to === undefined) continue
+    found.set(from.path.slice(from.path.lastIndexOf('/') + 1, -'.tsx'.length), row.to)
+  }
+  return found
 }
 
 /** Every entry of a file, across its lists. */

@@ -27,6 +27,7 @@ import { ejectedGuard, ejectedSource, readSeed, seedNames } from '../merge/seed'
 import { peerAddLine } from '../peers'
 import { VITE_CONFIGS } from '../router-wiring'
 import { hasDependency, importedPackageNames, readPackageJson, tokenize } from '../source-text'
+import { droppedSlots } from './dropped-slots'
 import { isClean, onMergeBase } from './git'
 import { EJECT_HELP } from './help'
 import {
@@ -443,9 +444,20 @@ function planAdopt(ctx: Context, args: Args): Plan {
     ...(raised === undefined ? {} : { budget: raised }),
     report: [
       `basalt-ui eject: adopted ${rel} as origin "${origin}"${origin === 'local' ? ' (no base, no guard, no merge)' : ` (base ${basePath(root, name)} = seed)`}.`,
+      ...droppedSlotsReport(name, rel, body),
       ...ceilingReport(root, counts, raised ?? budget),
     ],
   }
+}
+
+/** Adopting does not add slots, so say now what `doctor` will refuse. */
+function droppedSlotsReport(name: string, rel: string, body: string): string[] {
+  const dropped = droppedSlots(name, body)
+  return dropped.length === 0
+    ? []
+    : [
+        `basalt-ui eject: ${rel} does not render the data-slot ${dropped.map((s) => `"${s}"`).join(', ')}, so doctor fails until it does. A shadcn copy is deleted and basalt-ui/ui/${name} imported instead (\`basalt-ui migrate\` maps the props).`,
+      ]
 }
 
 function planUndo(ctx: Context, args: Args): Plan {

@@ -5,7 +5,9 @@
  * which basalt-ui presets it extends and which basalt-ui commands it runs.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { join, posix, relative, sep } from 'node:path'
+
+import { parseHeader } from '../merge/header'
 
 const EXTENSIONS = ['.ts', '.tsx', '.astro', '.css']
 const SKIP_DIRS = new Set([
@@ -248,6 +250,38 @@ export function findCommand(census: Census, verb: string, words: readonly string
     })
   }
   return places
+}
+
+/** A module specifier of an import, re-export or dynamic import, relative ones included. */
+const SPECIFIER = /\b(?:from|import)\s*\(?\s*(['"])([^'"\n]+)\1/g
+
+const bare = (name: string): string => name.replace(/\.tsx$/, '')
+
+/**
+ * The app's own files ending in `path`, then every `file:line` importing one, by a relative
+ * specifier or an alias ending in `path`. A file under a `basalt:ejected` header is not the app's
+ * copy: it is owned through the manifest.
+ */
+export function findFile(census: Census, path: string): string[] {
+  const own = census.files.filter(
+    (file) =>
+      (file === path || file.endsWith(`/${path}`)) &&
+      parseHeader((census.text.get(file) ?? '').split('\n', 1)[0] ?? '') === null,
+  )
+  if (own.length === 0) return []
+  const targets = new Set(own.map(bare))
+  const alias = bare(path)
+  const imports: string[] = []
+  for (const [file, text] of census.text) {
+    for (const m of text.matchAll(SPECIFIER)) {
+      const spec = bare(m[2] ?? '')
+      const hit = spec.startsWith('.')
+        ? targets.has(posix.join(posix.dirname(file), spec))
+        : spec === alias || spec.endsWith(`/${alias}`)
+      if (hit) imports.push(`${file}:${lineOf(text, m.index)}`)
+    }
+  }
+  return [...own.map((file) => `${file}:1`), ...imports]
 }
 
 /** `file:line` of every occurrence of `needle` in the scanned sources. */

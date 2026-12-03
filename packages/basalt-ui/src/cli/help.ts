@@ -224,8 +224,9 @@ export const USAGE =
   '  SKIPPED; SKIPPED exits non-zero. Every failure names the command or setup step that fixes it.\n\n' +
   'migrate --from <x.y.z> --profile <tokens|site|bridge|parts|app> [--json] [--check]\n' +
   "  The upgrade worklist: reads the app's imports and prints each migration row newer than --from that\n" +
-  '  touches them (renames, removals, token and storage keys), with file:line. Writes nothing. --check\n' +
-  '  exits 1 while a removed symbol is still imported; --json prints the report. Read MIGRATING.md beside it.\n\n' +
+  '  touches them (renames, removals, token and storage keys), with file:line, and at any --from each row\n' +
+  '  for a source file the app holds (components/ui/<name>.tsx). Writes nothing. --check exits 1 while a\n' +
+  '  removed symbol is still imported; --json prints the report. Read MIGRATING.md beside it.\n\n' +
   'init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--tokens-out <css>] [--tokens-json-out <json>]\n' +
   '     [--extra <file>] [--accent <#hex>] [--neutral <name>] [--vibrancy <n>] [--selector <sel>] [--no-install]\n' +
   '     [--start] [--harness <claude-code,codex,opencode,pi>] [--locales <en,de,…>] [--catalogs <pattern>]…\n' +
