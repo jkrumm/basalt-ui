@@ -24,7 +24,7 @@ import { addCommand, packageManager } from '../package-manager'
 import { BUILD_PEERS, RUNTIME_PEERS, satisfiesRange } from '../peers'
 import { INVOKERS, LINT_INVOCATION } from '../doctor/wiring'
 import { parseJsonc, readIfExists } from '../source-text'
-import { findRepoRoot, resolveAppDir } from '../index'
+import { collectWorkspacePackages, findRepoRoot, resolveAppDir } from '../index'
 import { ROUTER_PLUGIN_OPTIONS } from '../route-tree'
 import { isSiblingApp } from '../resolver'
 import { sync } from '../sync'
@@ -126,6 +126,23 @@ export function installRoot(dir: string): string {
     if (existsSync(join(at, '.git'))) return at
     if (dirname(at) === at) return dir
   }
+}
+
+/**
+ * Why `init` run from `cwd` must stop before writing, or null. A package below the repo root that
+ * is no workspace package of it and declares no `basalt.sibling` has no install of its own, and
+ * the install root is the repo root: a first run would write the host repo.
+ */
+export function belowRootRefusal(cwd: string, root: string): string | null {
+  if (resolve(cwd) === resolve(root) || !existsSync(join(cwd, 'package.json'))) return null
+  const member = collectWorkspacePackages(root).packages.some(
+    ({ dir }) => resolve(dir) === resolve(cwd),
+  )
+  if (member) return null
+  return (
+    `${cwd} is a package below the repo root ${root} that is not one of its workspace packages, so init would install at the repo root. ` +
+    'To give this package its own install, add `"basalt": { "sibling": true }` to its package.json and run init again; to install at the repo root, run init there. Nothing was written.'
+  )
 }
 
 /** True when `text` is plain JSON: a file that parses only as JSONC would lose its comments on a rewrite. */

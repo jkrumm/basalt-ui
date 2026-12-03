@@ -876,8 +876,22 @@ describe('init: the budget, the install and the seeds', () => {
     )
   })
 
-  it('places everything at the git root when run from a package below it', async () => {
+  it('refuses a package below the git root that no workspace lists, and writes nothing', async () => {
     const dir = repo({ 'apps/web/package.json': JSON.stringify({ name: 'web' }) })
+    const before = snapshot(dir)
+    const { code, log } = await runInit(
+      ['--profile', 'app', '--root', 'src'],
+      join(dir, 'apps/web'),
+    )
+    expect(code).toBe(1)
+    expect(log).toContain('"basalt": { "sibling": true }')
+    expect(log).toContain('Nothing was written')
+    expect(snapshot(dir)).toEqual(before)
+  })
+
+  it('places everything at the git root when run from a workspace package below it', async () => {
+    const dir = repo({ 'apps/web/package.json': JSON.stringify({ name: 'web' }) })
+    put(dir, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
     const { code } = await runInit(
       ['--profile', 'app', '--root', 'apps/web/src'],
       join(dir, 'apps/web'),

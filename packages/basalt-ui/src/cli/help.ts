@@ -227,6 +227,8 @@ export const USAGE =
   '  --start (with --profile app) makes the app a TanStack Start host: tanstackStart() before the React plugin,\n' +
   '  src/router.tsx (getRouter), a root route with the document shell and the pre-paint scheme script, no main.tsx.\n' +
   '  The app owns @tanstack/react-start; init installs nothing for it.\n' +
+  '  Run it at the repo root, or in a workspace package of it. A package below the root that is no workspace package is refused before anything is written, unless its package.json declares\n' +
+  '  `"basalt": { "sibling": true }`, which makes it an install of its own (references/migrate.md, "The sibling app").\n' +
   '  A site (static pages on Astro) writes no router scaffold; a stock astro.config is rewritten with basaltAstro(), any other is kept.\n' +
   '  On a 2.x install it reads the old manifest: removes each agent file 2.x placed that nobody edited,\n' +
   '  the .oxlintrc.json it seeded and its guard-hook entry, then writes the 3.x manifest (--root\n' +
