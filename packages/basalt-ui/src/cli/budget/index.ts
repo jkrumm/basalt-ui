@@ -26,6 +26,11 @@ export type Budget = {
   ejects: number
   adopted: number
   profileFloor: Profile
+  /**
+   * Root -> the profile it was first declared with, written by `init`: a mixed install's floor per root,
+   * so a `tokens` root beside an `app` one does not lower the app's. A root with no entry takes `profileFloor`.
+   */
+  rootFloors?: Record<string, Profile>
   /** Written by `eject --raise` only (G1): `{ field, from, to, consumer }`. */
   raises: Record<string, unknown>[]
   /** Fields this version does not know, kept so a newer budget survives an older CLI. */
@@ -48,7 +53,8 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0
 
-const KEYS = ['ejects', 'adopted', 'profileFloor', 'raises'] as const
+/** Every key of the file but `format`, in the order `serializeBudget` writes them. */
+export const BUDGET_KEYS = ['ejects', 'adopted', 'profileFloor', 'rootFloors', 'raises'] as const
 
 const bad = (why: string): BudgetRead => ({ error: `${BUDGET_PATH}: ${why}` })
 
@@ -72,14 +78,23 @@ export function parseBudget(text: string): BudgetRead {
     if (!(key in raw)) return bad(`missing \`${key}\``)
     if (!isCount(raw[key])) return bad(`\`${key}\` must be a non-negative integer`)
   }
-  const { ejects, adopted, profileFloor, raises } = raw
+  const { ejects, adopted, profileFloor, rootFloors, raises } = raw
   if (!PROFILES.includes(profileFloor as Profile)) {
     return bad(`\`profileFloor\` must be one of ${PROFILES.join(' | ')}`)
+  }
+  if (
+    rootFloors !== undefined &&
+    !(
+      isRecord(rootFloors) &&
+      Object.values(rootFloors).every((p) => PROFILES.includes(p as Profile))
+    )
+  ) {
+    return bad('`rootFloors` must map a root to a profile')
   }
   if (!Array.isArray(raises) || !raises.every(isRecord)) {
     return bad('`raises` must be an array of objects')
   }
-  const known = new Set<unknown>(['format', ...KEYS, ...RETIRED])
+  const known = new Set<unknown>(['format', ...BUDGET_KEYS, ...RETIRED])
   const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => !known.has(key)))
   return {
     format,
@@ -87,6 +102,7 @@ export function parseBudget(text: string): BudgetRead {
       ejects: ejects as number,
       adopted: adopted as number,
       profileFloor: profileFloor as Profile,
+      ...(rootFloors === undefined ? {} : { rootFloors: rootFloors as Record<string, Profile> }),
       raises: raises.filter((row) => !RETIRED.has(row['field'])),
       ...(Object.keys(rest).length > 0 ? { rest } : {}),
     },
@@ -95,8 +111,9 @@ export function parseBudget(text: string): BudgetRead {
 
 /** The canonical bytes: `format` first, fixed key order, unknown keys last, two-space indent, one trailing newline. */
 export function serializeBudget(b: Budget): string {
-  const { ejects, adopted, profileFloor, raises, rest } = b
-  const body = { format: BUDGET_FORMAT, ejects, adopted, profileFloor, raises, ...rest }
+  const { ejects, adopted, profileFloor, rootFloors, raises, rest } = b
+  const floors = rootFloors === undefined ? {} : { rootFloors }
+  const body = { format: BUDGET_FORMAT, ejects, adopted, profileFloor, ...floors, raises, ...rest }
   return `${JSON.stringify(body, null, 2)}\n`
 }
 

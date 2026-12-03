@@ -207,7 +207,7 @@ describe('init --profile site: a stock create-astro project', () => {
     expect(peerPlan(packageRoot(), 'app', false).runtime).not.toHaveProperty('@astrojs/mdx')
   })
 
-  it('installs typescript 6 over a declared 7, and keeps a declared 5 or 6', async () => {
+  it('keeps a declared 5, 6 or 7, never lowering a major, and replaces a tag', async () => {
     const withTs = async (typescript: string): Promise<string> => {
       const dir = mkdtempSync(resolve(tmpdir(), 'basalt-site-'))
       dirs.push(dir)
@@ -228,8 +228,11 @@ describe('init --profile site: a stock create-astro project', () => {
       }
       return lines.join('\n')
     }
-    expect(await withTs('^7.0.2')).toMatch(/typescript@6\.\d+\.\d+/)
-    expect(await withTs('^7')).toMatch(/typescript@6\.\d+\.\d+/)
+    for (const above of ['^7.0.2', '^7']) {
+      const log = await withTs(above)
+      expect(log).not.toContain('typescript@')
+      expect(log).toContain('init never lowers a major')
+    }
     expect(await withTs('latest')).toMatch(/typescript@6\.\d+\.\d+/)
     expect(await withTs('~5.9.3')).not.toContain('typescript@')
     expect(await withTs('^6.0.3')).not.toContain('typescript@')

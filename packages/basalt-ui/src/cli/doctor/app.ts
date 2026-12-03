@@ -14,7 +14,7 @@ import { routePatterns, typechecksBeforeTree } from '../route-tree'
 import { filesUnder, need, readJson, readText, rootFiles, rootsOf, verdictOf } from './types'
 import type { Check, Ctx } from './types'
 import { isSiteManifest } from '../manifest'
-import type { Manifest } from '../manifest'
+import type { Manifest, Profile } from '../manifest'
 
 const SOURCE = /\.[cm]?[jt]sx?$/
 const HTML_HOSTS = /\.(?:html|[jt]sx)$/
@@ -31,11 +31,17 @@ const load = (ctx: Ctx, files: readonly string[]): Source[] =>
 
 const parentOf = (root: string): string =>
   root.includes('/') ? root.slice(0, root.lastIndexOf('/')) : '.'
+/** The install root and `mine`, less a directory only `theirs` names. */
+const lookIn = (mine: readonly string[], theirs: readonly string[]): Set<string> =>
+  new Set(['.', ...mine].filter((dir) => mine.includes(dir) || !theirs.includes(dir)))
 /** Where a Vite config is looked for: the install root and beside each declared root. */
-const viteDirs = (roots: readonly string[]): Set<string> => new Set(['.', ...roots.map(parentOf)])
+const viteDirs = (roots: readonly string[], others: readonly string[] = []): Set<string> =>
+  lookIn(roots.map(parentOf), others.map(parentOf))
 /** Where an `index.html` and an Astro config are looked for: the install root, each declared root and beside it. */
-const rootDirs = (roots: readonly string[]): Set<string> =>
-  new Set(['.', ...roots, ...roots.map(parentOf)])
+const rootDirs = (roots: readonly string[], others: readonly string[] = []): Set<string> => {
+  const beside = (list: readonly string[]) => list.flatMap((root) => [root, parentOf(root)])
+  return lookIn(beside(roots), beside(others))
+}
 const VITE_EXTENSIONS = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs']
 
 /** Astro configs at the install root, at each declared root and beside it. */
@@ -70,10 +76,12 @@ function siteFindings(ctx: Ctx, roots: readonly string[]): string[] {
   })
 }
 
-/** Vite configs at the install root and beside each declared root. */
-function viteConfigs(ctx: Ctx, roots: readonly string[]): Source[] {
-  const dirs = viteDirs(roots)
-  const candidates = [...dirs].flatMap((dir) =>
+/**
+ * Vite configs at the install root and beside each of `roots`. A directory only a root in `others`
+ * (a profile this reading is not about) sits in is theirs, the install root included.
+ */
+function viteConfigs(ctx: Ctx, roots: readonly string[], others: readonly string[] = []): Source[] {
+  const candidates = [...viteDirs(roots, others)].flatMap((dir) =>
     VITE_EXTENSIONS.map((ext) =>
       dir === '.' ? `vite.config.${ext}` : `${dir}/vite.config.${ext}`,
     ),
@@ -87,8 +95,12 @@ const VIEWPORT_TAG =
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />'
 
 /** The Vite plugin list: basalt, tailwind and the React plugin in the order `basalt-app` gives. */
-function viteFindings(ctx: Ctx, manifest: Manifest, roots: readonly string[]): string[] {
-  const configs = viteConfigs(ctx, roots)
+function viteFindings(
+  ctx: Ctx,
+  manifest: Manifest,
+  configs: readonly Source[],
+  appConfigs: ReadonlySet<string>,
+): string[] {
   if (configs.length === 0) return []
   const findings = configs.flatMap(({ file, text }) => {
     const router = ROUTER_PLUGINS.find((name) => new RegExp(`\\b${name}\\s*\\(`).test(text))
@@ -98,7 +110,7 @@ function viteFindings(ctx: Ctx, manifest: Manifest, roots: readonly string[]): s
       /\bbasalt\s*\(/.test(text) &&
       /\btailwindcss\s*\(/.test(text)
     if (!wired) {
-      const list = [...(manifest.profile === 'app' && router ? [`${router}()`] : []), 'react()']
+      const list = [...(appConfigs.has(file) && router ? [`${router}()`] : []), 'react()']
       out.push(
         `${file}: the plugins must be [${[...list, 'tailwindcss()', 'basalt()'].join(', ')}] with basalt from basalt-ui/vite (basalt-app setup: Vite plugins)`,
       )
@@ -126,15 +138,26 @@ function viteFindings(ctx: Ctx, manifest: Manifest, roots: readonly string[]): s
 }
 
 /** `<html>` hosts: an `index.html` at the root or beside a declared root, and any JSX with an `<html` tag. */
-function htmlHosts(ctx: Ctx, roots: readonly string[], sources: readonly Source[]): Source[] {
-  const dirs = rootDirs(roots)
-  const indexes = [...dirs]
+function htmlHosts(
+  ctx: Ctx,
+  roots: readonly string[],
+  sources: readonly Source[],
+  others: readonly string[] = [],
+): Source[] {
+  const indexes = [...rootDirs(roots, others)]
     .map((dir) => (dir === '.' ? 'index.html' : `${dir}/index.html`))
     .filter((f) => readText(ctx.root, f) !== null)
   return [
     ...load(ctx, indexes),
     ...sources.filter((s) => /<html[\s>]/.test(s.text) && HTML_HOSTS.test(s.file)),
   ]
+}
+
+/** The profile of the deepest declared root holding `file`. */
+function profileOf(declared: readonly [string, Profile][], file: string): Profile | undefined {
+  return declared
+    .filter(([root]) => root === '.' || file.startsWith(`${root}/`))
+    .toSorted(([a], [b]) => b.length - a.length)[0]?.[1]
 }
 
 const htmlTag = (text: string): string => /<html\b[^>]*>/s.exec(text)?.[0] ?? ''
@@ -222,11 +245,22 @@ const check12 = (name: string): Check => ({
   name,
   run: (ctx) => {
     const manifest = need(ctx)
-    const roots = rootsOf(manifest).map(([r]) => r)
-    const sources = load(ctx, rootFiles(ctx, manifest, SOURCE))
+    // Each root is held to its own profile: a `tokens` root beside an app owes no app wiring.
+    const declared = rootsOf(manifest)
+    const roots = declared.map(([r]) => r)
+    const allSources = load(ctx, rootFiles(ctx, manifest, SOURCE))
     const findings: string[] = []
+    const split = (...profiles: Profile[]): [string[], string[]] => [
+      declared.filter(([, p]) => profiles.includes(p)).map(([r]) => r),
+      declared.filter(([, p]) => !profiles.includes(p)).map(([r]) => r),
+    ]
+    const [appRoots, notApp] = split('app')
+    const [viteRoots, notVite] = split('bridge', 'parts', 'app')
+    const [siteRoots] = split('site')
+    const appSources = allSources.filter((s) => profileOf(declared, s.file) === 'app')
 
-    if (manifest.profile === 'app') {
+    if (appRoots.length > 0) {
+      const sources = appSources
       const router = sources.filter((s) => /\bcreateRouter\s*\(/.test(s.text))
       if (router.length === 0)
         findings.push(`app: no createRouter call under the declared roots ${ROUTER_STEP}`)
@@ -245,13 +279,13 @@ const check12 = (name: string): Check => ({
       ) {
         findings.push(`app: the router \`Register\` interface is not declared ${ROUTER_STEP}`)
       }
-      const configs = viteConfigs(ctx, roots)
+      const configs = viteConfigs(ctx, appRoots, notApp)
       const app = resolveAppDir(ctx.root)
       // A code-routed app registers no route plugin, so there is no option to set.
       const coded = !('error' in app) && isCodeRoutedApp(ctx.root, app.rel)
       if (!coded && !configs.some((c) => /autoCodeSplitting\s*:\s*true/.test(c.text))) {
         findings.push(
-          `app: no vite config with autoCodeSplitting enabled; searched for vite.config.* in ${[...viteDirs(roots)].join(', ')} (basalt-app setup: Vite plugins)`,
+          `app: no vite config with autoCodeSplitting enabled; searched for vite.config.* in ${[...viteDirs(appRoots, notApp)].join(', ')} (basalt-app setup: Vite plugins)`,
         )
       }
       findings.push(...navFindings(sources))
@@ -261,11 +295,19 @@ const check12 = (name: string): Check => ({
       }
     }
 
-    if (['bridge', 'parts', 'app'].includes(manifest.profile)) {
-      findings.push(...viteFindings(ctx, manifest, roots))
+    if (viteRoots.length > 0) {
+      const scoped = {
+        ...manifest,
+        roots: Object.fromEntries(declared.filter(([r]) => viteRoots.includes(r))),
+      }
+      const appConfigs = new Set(
+        appRoots.length > 0 ? viteConfigs(ctx, appRoots, notApp).map((c) => c.file) : [],
+      )
+      findings.push(...viteFindings(ctx, scoped, viteConfigs(ctx, viteRoots, notVite), appConfigs))
     }
-    if (manifest.profile === 'site') findings.push(...siteFindings(ctx, roots))
+    if (siteRoots.length > 0) findings.push(...siteFindings(ctx, siteRoots))
 
+    const sources = allSources
     const notifies = sources.some((s) =>
       /import[^;]*\bnotify\b[^;]*from\s*['"]basalt-ui/s.test(s.text),
     )
@@ -274,9 +316,12 @@ const check12 = (name: string): Check => ({
     }
 
     const hosts = htmlHosts(ctx, roots, sources)
-    if (hosts.length === 0 && manifest.profile === 'app')
+    const appHosts = new Set(
+      appRoots.length > 0 ? htmlHosts(ctx, appRoots, appSources, notApp).map((h) => h.file) : [],
+    )
+    if (appHosts.size === 0 && appRoots.length > 0)
       findings.push(
-        `app: no <html> element found; searched for index.html in ${[...rootDirs(roots)].join(', ')} and the root route`,
+        `app: no <html> element found; searched for index.html in ${[...rootDirs(appRoots, notApp)].join(', ')} and the root route`,
       )
     // The vite plugin injects the scheme script unless it is switched off: `basalt()` from
     // `basalt-ui/vite` (`themeScript: false` omits it) or the 2.x `basaltAppPlugin`.
@@ -296,7 +341,7 @@ const check12 = (name: string): Check => ({
         // A Start root route has no index.html for the plugin to inject into: it runs the shipped script itself.
         /<ScriptOnce\b[^>]*>\s*\{\s*themeScript\s*\(/.test(host.text) ||
         bootInjected
-      if (manifest.profile === 'app' && host.file.endsWith('index.html')) {
+      if (appHosts.has(host.file) && host.file.endsWith('index.html')) {
         const meta = /<meta\s[^>]*name=["']viewport["'][^>]*>/i.exec(host.text)?.[0] ?? ''
         if (!/viewport-fit\s*=\s*cover/.test(meta)) {
           findings.push(

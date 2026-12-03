@@ -88,6 +88,17 @@ export function satisfiesRange(installed: string, range: string): boolean {
   })
 }
 
+/** Whether `installed` is outside `range` on a newer major than any it allows from below. */
+export function aboveRange(installed: string, range: string): boolean {
+  const version = parseBase(installed)
+  if (version === null || satisfiesRange(installed, range)) return false
+  const majors = range
+    .split(/\s+|\|\|/)
+    .filter((c) => c !== '' && !c.startsWith('<'))
+    .flatMap((c) => parseBase(c.replace(/^(?:\^|~|>=|>|=)/, ''))?.base[0] ?? [])
+  return majors.length > 0 && version.base[0] > Math.max(...majors)
+}
+
 /** `name@spec`, shell-quoted when the spec holds a space, `|`, `<` or `>`. */
 export function peerSpec(name: string, range: string | undefined): string {
   if (range === undefined) return name

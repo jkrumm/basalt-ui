@@ -105,6 +105,13 @@ src/
 It ends in `basalt-ui doctor`, which reports, then prints the session note when its run wrote agent-read files, and a last line: the agent goes on with the `basalt-app` skill until `doctor` passes. Running `init` twice changes nothing; `sync` refreshes
 what `init` placed and never creates an install.
 
+**Mixed profiles in one install.** Run `init` once per profile with its own `--root` (`--profile app --root
+apps/web/src`, then `--profile tokens --root apps/game/src`). Each root is held to its own profile: `doctor` reads app
+wiring and peers per root, `.basalt/budget.json` floors each root at the profile it was added with, and the
+manifest's `profile` stays the highest. A second Vite package that takes only the tokens is no second install; with
+several Vite packages, the one holding the app root is the app, or name it with `"basalt": { "app": "apps/web" }` in
+the root `package.json`.
+
 The editor hook runs `basalt-ui lint` after each edit. Claude Code labels a finding it prints "PostToolUse:Write hook blocking error": the file was written, and the finding blocks the turn until you fix it.
 
 `init` on an **existing** app is a lint-debt event, not a no-op: the generated preset switches on

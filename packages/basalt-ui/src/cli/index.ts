@@ -19,6 +19,7 @@ import { eject } from './eject'
 import { EJECT_HELP } from './eject/help'
 import { COMMAND_OPTIONS, USAGE, unknownFlag } from './help'
 import { init } from './init/index'
+import { readManifest } from './manifest'
 import { isHookCall, lint } from './lint'
 import { migrate } from './migrate'
 import { shot } from './shot'
@@ -188,11 +189,21 @@ const appRelative = (root: string, dir: string): string =>
 export const hasViteEntry = (dir: string): boolean =>
   existsSync(resolve(dir, 'src/main.tsx')) || existsSync(resolve(dir, 'index.html'))
 
+/** The manifest's roots above `site`, or none where there is no readable manifest. */
+function declaredAppRoots(root: string): string[] {
+  const read = readManifest(root)
+  if (read === null || 'error' in read) return []
+  return Object.entries(read.manifest.roots)
+    .filter(([, profile]) => profile !== 'tokens' && profile !== 'site')
+    .map(([dir]) => dir.replace(/^(?:\.\/)+/, '').replace(/\/+$/, ''))
+}
+
 /**
  * Where the Vite app lives relative to the install root `root` (manifest, `.claude/`, AGENTS block).
  * ONE resolution for `doctor`, `sync` and `init`, in order: `basalt.app` in the root package.json;
  * else the single workspace package that depends on basalt-ui AND has a Vite entry; else `root`
- * itself (a single-package app). Two such packages is an error — the choice is not inferable. A
+ * itself (a single-package app). Among two such packages the one the manifest declares an app root in
+ * is it; else the choice is not inferable, an error. A
  * package declaring `basalt.sibling` is a declared second install and never a candidate.
  */
 export function resolveAppDir(root: string): AppResolution {
@@ -216,8 +227,14 @@ export function resolveAppDir(root: string): AppResolution {
       readBasaltConfig(pkg.dir).sibling !== true,
   )
   if (candidates.length === 0) return self
-  const [only] = candidates
-  if (candidates.length === 1 && only !== undefined) {
+  // A `tokens` or `site` root is no Vite app, so it never makes the choice ambiguous.
+  const appRoots = declaredAppRoots(root)
+  const declared = candidates.filter((pkg) => {
+    const rel = appRelative(root, pkg.dir)
+    return appRoots.some((r) => r === rel || r.startsWith(`${rel}/`))
+  })
+  const [only] = declared.length === 1 ? declared : candidates
+  if ((declared.length === 1 || candidates.length === 1) && only !== undefined) {
     return { dir: only.dir, rel: appRelative(root, only.dir) }
   }
   const names = candidates.map((pkg) => appRelative(root, pkg.dir)).join(', ')
@@ -412,7 +429,16 @@ export function run(argv: string[], cwd: string = process.cwd()): number | Promi
     flags.includes('-h')
   ) {
     // A command with its own help text prints it; the rest print the one usage.
-    console.log(cmd === 'eject' ? EJECT_HELP : cmd === 'add' ? ADD_HELP : USAGE)
+    // `init`'s help is its own block of the one usage, from its line to the next command's.
+    // The blank line is the anchor: the synopsis at the top names every command too.
+    const start = USAGE.indexOf('\n\ninit --profile')
+    const initHelp = USAGE.slice(start, USAGE.indexOf('\n\nsync [--check]', start)).trim()
+    const own: Partial<Record<string, string>> = {
+      add: ADD_HELP,
+      eject: EJECT_HELP,
+      init: initHelp,
+    }
+    console.log(own[cmd ?? ''] ?? USAGE)
     return 0
   }
   // Before dispatch, like --help: it answers "which basalt-ui is running" as one bare line.

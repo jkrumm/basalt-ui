@@ -34,7 +34,7 @@ import {
   readManifest,
 } from '../manifest'
 import { VITE_CONFIGS } from '../router-wiring'
-import { isSiblingApp } from '../resolver'
+import { isSiblingApp, undeclaredInstall } from '../resolver'
 import { readIfExists } from '../source-text'
 import { retireLegacy } from './upgrade'
 import type { Manifest, Profile } from '../manifest'
@@ -296,7 +296,12 @@ export async function init(
     run: args.noInstall ? undefined : (deps.run ?? spawnRun),
     problems: [],
     todo: [],
+    previousRoots: current?.roots ?? {},
   }
+  // Refused before the first write: a run that stops halfway leaves a tree no step finishes.
+  const declaring = Object.fromEntries(args.roots.map((r) => [r, args.profile]))
+  const blocked = undeclaredInstall(root, { roots: { ...current?.roots, ...declaring } })
+  if (blocked !== null) return fail(`${blocked} Nothing was written.`)
   forgetWritten()
   seedSeries(ctx)
 

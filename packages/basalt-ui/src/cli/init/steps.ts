@@ -8,7 +8,8 @@ import { SOURCES_PATH } from '../../vite/sources'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 
-import { BUDGET_PATH, seedBudget, writeBudget } from '../budget'
+import { BUDGET_PATH, readBudget, seedBudget, writeBudget } from '../budget'
+import { cleanRoot, PROFILE_RANK } from '../doctor/types'
 import { detectHarnesses, placedDirs, placementFor } from '../harness'
 import type { Harness } from '../harness'
 import { DESIGN_FILE, readManifest, writeManifest } from '../manifest'
@@ -21,7 +22,7 @@ import {
 } from '../presets'
 import { lintSettingsUnits } from '../lint-settings'
 import { addCommand, packageManager } from '../package-manager'
-import { BUILD_PEERS, RUNTIME_PEERS, satisfiesRange } from '../peers'
+import { aboveRange, BUILD_PEERS, RUNTIME_PEERS, satisfiesRange } from '../peers'
 import { INVOKERS, LINT_INVOCATION } from '../doctor/wiring'
 import { parseJsonc, readIfExists } from '../source-text'
 import { collectWorkspacePackages, findRepoRoot, readBasaltConfig, resolveAppDir } from '../index'
@@ -88,6 +89,8 @@ export type Ctx = {
   problems: string[]
   /** Lines the user has to apply by hand, printed together at the end. */
   todo: string[]
+  /** The roots the manifest recorded before this run: `seedBudgetFile` tells an added root by them. */
+  previousRoots: Record<string, Profile>
   /** Set by `placeRouterSeeds`: the app is file-routed, so the Vite config gets the router plugin. */
   routerPlugin?: boolean
   /** Set by `placeRouterSeeds`: the catalogue wiring (`./locales`) was placed, so the Vite config, the gate and the ignores follow it. */
@@ -231,6 +234,9 @@ export function generateTokens(ctx: Ctx): boolean {
   return true
 }
 
+const higher = (a: Profile, b: Profile): Profile => (PROFILE_RANK[b] > PROFILE_RANK[a] ? b : a)
+const lower = (a: Profile, b: Profile): Profile => (PROFILE_RANK[b] < PROFILE_RANK[a] ? b : a)
+
 /**
  * Writes the manifest: the declared profile, roots and token rows over whatever is already there.
  * A 2.x manifest (`legacy`) holds none of the three, so it is replaced.
@@ -255,10 +261,12 @@ export function declareManifest(ctx: Ctx, legacy = false): { error: string } | n
     } satisfies Manifest)
   const rows = tokenRows(ctx.args)
   const declared = new Set(rows.map((r) => r.out))
+  const merged = { ...base.roots, ...Object.fromEntries(roots.map((r) => [r, profile])) }
   const manifest: Manifest = {
     ...base,
-    profile,
-    roots: { ...base.roots, ...Object.fromEntries(roots.map((r) => [r, profile])) },
+    // The default profile is the highest declared one: a second root below it never replaces it.
+    profile: Object.values(merged).reduce(higher, profile),
+    roots: merged,
     tokens: [...base.tokens.filter((t) => !declared.has(t.out)), ...rows],
     harnesses:
       ctx.args.harnesses ?? base.harnesses ?? detectHarnesses(ctx.root, findRepoRoot(ctx.root)),
@@ -499,16 +507,22 @@ export function installPeers(ctx: Ctx): void {
     ...own?.devDependencies,
   }
   // Installed only where no declared version (or range floor) meets the range; a scaffold dependency
-  // and TypeScript are the app's own and kept at any declared version (a site's only at 5 or 6), and so
-  // is a ranged peer whose declaration names no version (a tag).
+  // and TypeScript are the app's own and kept at any declared version (a site's only at 5 or above), and so
+  // is a ranged peer whose declaration names no version (a tag). A version above the range is never
+  // lowered: it is kept and `doctor` names it.
   const met = (name: string, spec: string): boolean => {
     const declared = have[name]
     if (declared === undefined) return false
-    // `astro check` needs the compiler API of TypeScript 5 or 6, so a site keeps its own only there.
-    // A range, a tag or an alias is read by its first number; a tag names none and is replaced.
+    // `astro check` needs the compiler API of TypeScript 5 or 6, so a site replaces an older one. A
+    // range or an alias is read by its first number; a tag names none and is replaced.
     if (name === 'typescript' && ctx.args.profile === 'site') {
-      const major = /\d+/.exec(declared)?.[0]
-      if (major !== '5' && major !== '6') return false
+      const major = Number(/\d+/.exec(declared)?.[0] ?? 0)
+      if (major < 5) return false
+      if (major > 6) {
+        say(
+          `peers: typescript ${declared} kept: a site's \`astro check\` needs 5 or 6, and init never lowers a major`,
+        )
+      }
     }
     // The catalogue packages are the app's own once declared, like the scaffold's: a newer one is kept.
     if (
@@ -519,9 +533,17 @@ export function installPeers(ctx: Ctx): void {
     ) {
       return true
     }
+    const range = plan.ranges[name] ?? spec
+    // Read before the exact-version test: a partial range or a prerelease names a major too.
+    if (aboveRange(declared.replace(/^(?:\^|~|>=?)\s*/, ''), range)) {
+      say(
+        `peers: ${name} ${declared} is above what basalt-ui supports (${range}); kept, init never lowers a major`,
+      )
+      return true
+    }
     const version = /^[~^]?(\d+\.\d+\.\d+)$/.exec(declared)?.[1]
     if (version === undefined) return !/^\d+\.\d+\.\d+$/.test(spec)
-    return satisfiesRange(version, plan.ranges[name] ?? spec)
+    return satisfiesRange(version, range)
   }
   const missing = (group: Record<string, string>): string[] =>
     Object.entries(group)
@@ -591,11 +613,49 @@ export function placeManaged(ctx: Ctx): void {
   if (code !== 0) ctx.problems.push('sync could not place the managed files')
 }
 
-/** `.basalt/budget.json` once: the ceiling only moves through a raise row (`eject --raise`), never through `init`. */
+/** The floor an added root gets: its profile, or that of a recorded root around it, if higher. */
+function floorFor(root: string, profile: Profile, floors: Record<string, Profile>): Profile {
+  return Object.entries(floors)
+    .filter(([outer]) => outer === '.' || root.startsWith(`${outer}/`))
+    .reduce((floor, [, own]) => higher(floor, own), profile)
+}
+
+/**
+ * `.basalt/budget.json`: seeded once, and the ceiling only moves through a raise row (`eject --raise`),
+ * never through `init`. A root this run adds records its own profile floor, and `profileFloor` follows
+ * down to the lowest; a root already declared (or once recorded) keeps its floor, so declaring it
+ * lower stays a doctor finding.
+ */
 export function seedBudgetFile(ctx: Ctx): void {
-  if (existsSync(resolve(ctx.root, BUDGET_PATH))) return
-  writeBudget(ctx.root, seedBudget(ctx.args.profile))
-  say(`wrote ${BUDGET_PATH} (the eject ceiling)`)
+  const exists = existsSync(resolve(ctx.root, BUDGET_PATH))
+  const read = exists ? readBudget(ctx.root) : null
+  // An unreadable budget is doctor's to name, never overwritten.
+  if (read !== null && 'error' in read) return
+  const { profile } = ctx.args
+  const before = Object.entries(ctx.previousRoots).map(([root, own]): [string, Profile] => [
+    cleanRoot(root),
+    own,
+  ])
+  const budget =
+    read?.budget ?? seedBudget(before.reduce((floor, [, own]) => lower(floor, own), profile))
+  const floors: Record<string, Profile> = {
+    // A root the budget has no entry for was declared at the manifest's profile, never below the floor.
+    ...Object.fromEntries(before.map(([root, own]) => [root, higher(own, budget.profileFloor)])),
+    ...budget.rootFloors,
+  }
+  const added = ctx.args.roots.map(cleanRoot).filter((root) => floors[root] === undefined)
+  if (exists && added.length === 0) return
+  for (const root of added) floors[root] = floorFor(root, profile, floors)
+  const profileFloor = added.reduce<Profile>(
+    (floor, root) => lower(floor, floors[root] ?? profile),
+    budget.profileFloor,
+  )
+  writeBudget(ctx.root, { ...budget, profileFloor, rootFloors: floors })
+  say(
+    exists
+      ? `${BUDGET_PATH}: profile floor ${added.map((root) => `${root} ${floors[root]}`).join(', ')}`
+      : `wrote ${BUDGET_PATH} (the eject ceiling)`,
+  )
 }
 
 /**

@@ -1,0 +1,3 @@
+kind: Fixed
+body: "One install can mix profiles: `init` keeps the highest profile in the manifest and floors each root at the one it was added with, `doctor` reads app wiring and peers per root, a second workspace package that takes only the tokens no longer stops `init`, a refused run writes nothing, `init` never lowers a major that is above a supported range (`doctor` names TypeScript 7 beside a site), and `init --help` prints init's own flags."
+time: 2026-12-03T04:14:27.301353+01:00

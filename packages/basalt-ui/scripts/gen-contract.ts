@@ -12,7 +12,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 import { ADD_HELP } from '../src/cli/add/help'
-import { BUDGET_FORMAT, BUDGET_PATH, seedBudget } from '../src/cli/budget'
+import { BUDGET_FORMAT, BUDGET_PATH, BUDGET_KEYS } from '../src/cli/budget'
 import { COMMAND_OPTIONS } from '../src/cli/help'
 import { HARNESSES } from '../src/cli/harness'
 import { RECORD_PATH } from '../src/cli/lint/record'
@@ -100,11 +100,7 @@ function formats(): string {
         String(MANIFEST_FORMAT),
         `CLI-owned: ${list(CLI_OWNED_KEYS)}; profiles: ${list(PROFILES)}`,
       ],
-      [
-        `\`${BUDGET_PATH}\``,
-        String(BUDGET_FORMAT),
-        list(['format', ...Object.keys(seedBudget('app'))]),
-      ],
+      [`\`${BUDGET_PATH}\``, String(BUDGET_FORMAT), list(['format', ...BUDGET_KEYS])],
       [
         `\`${RECORD_PATH}\``,
         '-',

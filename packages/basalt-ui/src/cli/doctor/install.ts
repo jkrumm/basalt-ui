@@ -9,7 +9,7 @@ import { readBudget } from '../budget'
 import { findBasaltInstall } from '../index'
 import { ASTRO_PARTS } from '../../astro/parts'
 import { defaultBaseRef, rootFindings } from '../../lint/weakened'
-import type { Profile } from '../manifest'
+import type { Manifest, Profile } from '../manifest'
 import { installAllCommand } from '../package-manager'
 import { BUILD_PEERS, peerAddLine, RUNTIME_PEERS, satisfiesRange } from '../peers'
 import { peerHome, unplacedPeers } from '../resolver'
@@ -77,8 +77,9 @@ const check1 = (name: string): Check => ({
     }
 
     const budget = readBudget(ctx.root)
-    const floor = 'budget' in budget ? budget.budget.profileFloor : null
     for (const [root, profile] of rootsOf(manifest)) {
+      const floor =
+        'budget' in budget ? (budget.budget.rootFloors?.[root] ?? budget.budget.profileFloor) : null
       if (floor !== null && PROFILE_RANK[profile] < PROFILE_RANK[floor]) {
         findings.push(`${root} declares ${profile}, below the profileFloor ${floor}`)
       }
@@ -269,6 +270,27 @@ function engineLines(
   return { findings, removable }
 }
 
+const neededBy = (
+  profiles: readonly Exclude<Profile, 'tokens'>[],
+  peer: string,
+  fallback: Profile,
+): Profile =>
+  profiles.find((p) => RUNTIME_PEERS[p].includes(peer) || BUILD_PEERS[p].includes(peer)) ?? fallback
+
+/** A site's gate runs `astro check`, which needs the compiler API TypeScript 7 lacks. */
+function siteTypescript(ctx: Ctx, manifest: Manifest): string[] {
+  const sites = rootsOf(manifest).filter(([, profile]) => profile === 'site')
+  return sites.flatMap(([root]) => {
+    const version = installedVersion(resolve(ctx.root, root), 'typescript')
+    return version !== null && (majorOf(version) ?? 0) > 6
+      ? [
+          `typescript ${version} resolves for the site root ${root}, and \`astro check\` needs 5 or 6: ` +
+            `declare typescript 6 in that site's package.json`,
+        ]
+      : []
+  })
+}
+
 const check3 = (name: string): Check => ({
   id: 3,
   name,
@@ -278,13 +300,17 @@ const check3 = (name: string): Check => ({
     const home = peerHome(ctx.root, roots)
     const packages = declaredDeps(ctx.root, roots, home)
     const findings: string[] = []
+    // A mixed install needs the peers of every profile it declares.
+    const profiles = [
+      ...new Set([manifest.profile, ...rootsOf(manifest).map(([, p]) => p)]),
+    ].filter((p) => p !== 'tokens')
     // The line names the package it runs in: a declared peer's own, a missing one's `init` home.
     const add = (peer: string, range: string | undefined, declaredIn?: string): string => {
       const dir = declaredIn ?? home
       const line = peerAddLine(
         dir,
         [[peer, range]],
-        manifest.profile !== 'tokens' && BUILD_PEERS[manifest.profile].includes(peer),
+        profiles.some((p) => BUILD_PEERS[p].includes(peer)),
       )
       const unplaced = declaredIn === undefined ? unplacedPeers(ctx.root, home) : null
       if (unplaced !== null) return `in the app package: ${line.replace(' -w ', ' ')} (${unplaced})`
@@ -292,15 +318,14 @@ const check3 = (name: string): Check => ({
       return at === '' ? line : `in ${at}: ${line}`
     }
 
-    if (manifest.profile !== 'tokens') {
+    if (profiles.length > 0) {
       const ranges = readJson(ctx.pkgRoot, 'package.json')?.['peerDependencies'] as
         | Record<string, string>
         | undefined
       const required = [
         ...new Set([
           ...REACT_PEERS,
-          ...RUNTIME_PEERS[manifest.profile],
-          ...BUILD_PEERS[manifest.profile],
+          ...profiles.flatMap((p) => [...RUNTIME_PEERS[p], ...BUILD_PEERS[p]]),
         ]),
       ]
       // The profile's peers must be declared; any other peer the app declares (an optional one
@@ -313,7 +338,7 @@ const check3 = (name: string): Check => ({
         const range = ranges?.[peer]
         if (declared === undefined) {
           findings.push(
-            `${peer} is not declared (needed by profile ${manifest.profile}): run ${add(peer, range)}`,
+            `${peer} is not declared (needed by profile ${neededBy(profiles, peer, manifest.profile)}): run ${add(peer, range)}`,
           )
           continue
         }
@@ -334,7 +359,7 @@ const check3 = (name: string): Check => ({
     }
 
     const engines = engineLines(ctx, packages, add)
-    findings.push(...engines.findings, ...aiParity(packages))
+    findings.push(...siteTypescript(ctx, manifest), ...engines.findings, ...aiParity(packages))
     const outcome = verdictOf(
       findings,
       `peers for profile ${manifest.profile} resolve; ai majors agree`,
