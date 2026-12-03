@@ -171,7 +171,7 @@ edit of them; every other key is the consumer's.
 | File | Format | Keys |
 |-|-|-|
 | `.basalt/manifest.json` | 1 | CLI-owned: `format`, `version`, `managed`, `ejected`, `sibling`; profiles: `tokens`, `site`, `bridge`, `parts`, `app` |
-| `.basalt/budget.json` | 2 | `format`, `ejects`, `adopted`, `profileFloor`, `raises` |
+| `.basalt/budget.json` | 2 | `format`, `ejects`, `adopted`, `profileFloor`, `rootFloors`, `raises` |
 | `.basalt/record.txt` | - | text, one line each: `waiver <rule> <file> -- <why>` and `seam <kind> <file>`, the kinds `cell`, `control-kind`, `custom-marks`, `custom-series`, `custom-field`, `filter-slot`, `form-control`, `frame-body`, `frame-region`, `hand-frame`, `shell-custom`, `tree-row`; written by `lint --stats`, no ceiling |
 <!-- /generated -->
 

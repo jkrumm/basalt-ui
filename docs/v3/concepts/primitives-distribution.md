@@ -139,6 +139,7 @@ interface Budget {
   ejects: number
   adopted: number
   profileFloor: Profile
+  rootFloors?: Record<string, Profile> // root -> the profile it was first declared with, written by `init`
   raises: { field: string; from: unknown; to: unknown; consumer: string }[]
 }
 // src/ui/button.guard.ts. A `closed` half (@ts-expect-error) stays in the repo and is dropped at eject
@@ -279,7 +280,7 @@ Base UI quick-start (F, `quick-start.md:63,76`): `isolation:isolate` on the root
 | `app` (rb, argo, shutterflow)                   | Same, plus `AppShell`                                               | `init --profile app`, `migrate --from X --profile app` | Same ceiling, per root                       |
 | Derivative package (obsidian)                   | Imports specifiers                                                  | npm peer                                               | No: a library has no app root for `basalt()` |
 
-All four profiles consume one token table and `one-look` compares computed styles across fixtures, so take-what-you-want stays one look. The profile is a ratchet: `doctor` refuses a declaration below what the code imports, and lowering `profileFloor` needs a `raises` row.
+All four profiles consume one token table and `one-look` compares computed styles across fixtures, so take-what-you-want stays one look. The profile is a ratchet: `doctor` refuses a declaration below what the code imports, and a root never drops below the profile it was added at (`rootFloors`). `init` lowers `profileFloor` only by adding a new root at a lower profile; declaring a recorded root lower stays a finding.
 
 ## 12. Responsive, a11y, i18n, state
 
