@@ -75,6 +75,8 @@ jobs:
             echo "app stamps already current"
             exit 0
           fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore: sync the app stamps to $VERSION [skip ci]"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: sync the app stamps to $VERSION [skip ci]"
           # semantic-release pushed the release commit a moment ago; master can move under it
           git push origin HEAD:master || { git fetch origin master && git rebase origin/master && git push origin HEAD:master; }
