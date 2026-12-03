@@ -214,7 +214,12 @@ function aiParity(packages: readonly Declared[]): string[] {
 }
 
 /** Shipped dependencies that are no engine: a second copy of one costs bytes and breaks nothing. */
-const STATELESS_HELPERS = new Set(['class-variance-authority', 'clsx', 'eventsource-parser'])
+const STATELESS_HELPERS = new Set([
+  'class-variance-authority',
+  'clsx',
+  'eventsource-parser',
+  'yaml',
+])
 
 const ENGINE_SOURCES = /\.(?:[cm]?[jt]sx?|astro|mdx|css)$/
 

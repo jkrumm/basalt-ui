@@ -217,23 +217,29 @@ describe('check 3: peers and ai-major-parity', () => {
     }
   })
 
-  it('holds no range over a stateless helper the app imports at its own version', async () => {
-    const base = JSON.parse(readFileSync(`${makeTree('app')}/package.json`, 'utf8')) as {
-      dependencies: Record<string, string>
-    }
-    const r = await runCheck(
-      makeTree('app', {
-        'package.json': JSON.stringify({
-          name: 'app',
-          dependencies: { ...base.dependencies, 'eventsource-parser': '3.0.0' },
+  it.each([
+    ['eventsource-parser', '3.0.0'],
+    ['yaml', '1.10.2'],
+  ])(
+    'holds no range over the stateless helper %s at the app own version',
+    async (name, version) => {
+      const base = JSON.parse(readFileSync(`${makeTree('app')}/package.json`, 'utf8')) as {
+        dependencies: Record<string, string>
+      }
+      const r = await runCheck(
+        makeTree('app', {
+          'package.json': JSON.stringify({
+            name: 'app',
+            dependencies: { ...base.dependencies, [name]: version },
+          }),
+          [`node_modules/${name}/package.json`]: JSON.stringify({ version }),
+          'src/helper.ts': `import * as helper from '${name}'\n`,
         }),
-        'node_modules/eventsource-parser/package.json': JSON.stringify({ version: '3.0.0' }),
-        'src/stream.ts': "import { createParser } from 'eventsource-parser'\n",
-      }),
-      3,
-    )
-    expect(r.status).toBe('pass')
-  })
+        3,
+      )
+      expect(r.status).toBe('pass')
+    },
+  )
 
   it('keeps an engine the app imports, and fails it only outside the shipped range', async () => {
     const source = "import type { SortingState } from '@tanstack/react-table'\n"

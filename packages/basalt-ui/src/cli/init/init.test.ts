@@ -667,6 +667,35 @@ describe('init: the budget, the install and the seeds', () => {
     expect(commands.flat().some((arg) => arg.startsWith('typescript@'))).toBe(true)
   })
 
+  it('places the peers and TypeScript in a pnpm workspace app that pnpm-workspace.yaml lists', async () => {
+    const workspace = repo({
+      'apps/room/package.json': JSON.stringify({
+        name: 'room',
+        dependencies: { 'basalt-ui': '3.0.0' },
+      }),
+      'apps/room/index.html': '<!doctype html>\n',
+      'pnpm-lock.yaml': '',
+      'pnpm-workspace.yaml': "packages:\n  - 'apps/*'\n",
+    })
+    put(
+      workspace,
+      'package.json',
+      JSON.stringify({ name: 'root', devDependencies: { typescript: '~5.9.3' } }),
+    )
+    const runs: { command: readonly string[]; dir: string }[] = []
+    await runInit(['--profile', 'app', '--root', 'apps/room/src'], workspace, {
+      run: (command, dir) => {
+        if (!command.includes('oxfmt')) runs.push({ command, dir })
+        return true
+      },
+      doctor: async () => 0,
+    })
+    expect(new Set(runs.map((r) => r.dir))).toEqual(new Set([join(workspace, 'apps/room')]))
+    const added = runs.flatMap((r) => r.command)
+    expect(added.some((arg) => arg.startsWith('typescript@'))).toBe(true)
+    expect(added).not.toContain('-w')
+  })
+
   it('names the app package in the printed install, and prints it for a workspace whose app is unknown', async () => {
     const files = {
       'apps/room/package.json': JSON.stringify({
