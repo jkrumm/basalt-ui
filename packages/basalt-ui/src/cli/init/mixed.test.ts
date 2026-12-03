@@ -203,6 +203,42 @@ describe('two workspace Vite packages', () => {
     expect(readManifest(dir)).toBeNull()
   })
 
+  it('names the root devDependencies its root lint config needs when the app sits below the root', async () => {
+    const dir = workspace({})
+    const result = await app(dir)
+    expect(result.code).toBe(0)
+    const line = result.log.split('\n').find((l) => l.startsWith('to do: the workspace root loads'))
+    expect(line).toBeDefined()
+    expect(line).toContain('basalt-ui@3.0.0')
+    expect(line).toMatch(/oxlint@/)
+    expect(line).toMatch(/@shadcn\/lint@/)
+  })
+
+  it('names the basalt-ui version an app declares only as a peer', async () => {
+    const dir = workspace({})
+    put(
+      dir,
+      'apps/room/package.json',
+      json({ name: 'room', peerDependencies: { 'basalt-ui': '3.0.0' } }),
+    )
+    const result = await app(dir)
+    const line = result.log.split('\n').find((l) => l.startsWith('to do: the workspace root loads'))
+    expect(line).toContain('basalt-ui@3.0.0')
+  })
+
+  it('names nothing at the root when the root already declares the lint tools', async () => {
+    const dir = workspace({
+      devDependencies: {
+        'basalt-ui': '3.0.0',
+        oxlint: '1.90.0',
+        '@shadcn/lint': '1.0.0',
+        oxfmt: '0.1.0',
+      },
+    })
+    const result = await app(dir)
+    expect(result.log).not.toContain('the workspace root loads')
+  })
+
   it('refuses before the first write for a second app no root declares', async () => {
     const dir = workspace()
     put(dir, 'apps/arena/src/main.ts', "import { Button } from 'basalt-ui/ui/button'\n")

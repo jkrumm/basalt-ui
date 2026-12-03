@@ -113,7 +113,8 @@ export const rows: readonly RowDef[] = [
     // 18486 -> 18507 (Issue 4491): the workspace walk reads the packages of pnpm-workspace.yaml beside the workspaces field (cli/index.ts), and doctor treats the parser it reads them with as a stateless helper (cli/doctor/install.ts). Consumer: a pnpm workspace app, which init placed at the root.
     // 18507 -> 18556 (Issue 4457): the manifest key wordModules and its bound to `.ts` globs under a site root (cli/manifest.ts), handed to the preset (cli/presets.ts). Consumer: free-planning-poker, whose site root keeps its words in a module per language.
     // 18556 -> 18762 (Issue 4413): a mixed install: a profile floor per root (cli/budget, cli/init/steps.ts), app wiring and peers read per root (cli/doctor), the workspace refused before the first write (cli/init/index.ts, cli/resolver.ts), no major lowered (cli/peers.ts) and init's own help (cli/index.ts).
-    ceiling: 18999, // 18762 -> 18999 (Issue 4411): the lost-class scan of `migrate`.
+    // 18762 -> 18999 (Issue 4411): the lost-class scan of `migrate`.
+    ceiling: 19027, // 18999 -> 19027 (Issue 4540): `init` in a workspace names the root devDependencies its root lint config loads (basalt-ui and the lint tools, cli/init/steps.ts rootLintTodo), so `doctor` checks 8 and 11 pass after the add line.
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -123,6 +124,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 18999,
+      to: 19027,
+      consumer:
+        '`init` in a Bun workspace with an app root and a tokens root: the app lint config loads the lint tools from the workspace root, which declares none, so `doctor` checks 8 and 11 failed until the root add line ran by hand; init now names that line (Issue 4540)',
+      repo: 'free-planning-poker',
+    },
     {
       from: 18762,
       to: 18999,

@@ -22,7 +22,7 @@ import {
 } from '../presets'
 import { lintSettingsUnits } from '../lint-settings'
 import { addCommand, packageManager } from '../package-manager'
-import { aboveRange, BUILD_PEERS, RUNTIME_PEERS, satisfiesRange } from '../peers'
+import { aboveRange, BUILD_PEERS, peerAddLine, RUNTIME_PEERS, satisfiesRange } from '../peers'
 import { INVOKERS, LINT_INVOCATION } from '../doctor/wiring'
 import { parseJsonc, readIfExists } from '../source-text'
 import { collectWorkspacePackages, findRepoRoot, readBasaltConfig, resolveAppDir } from '../index'
@@ -486,6 +486,33 @@ function pinResolved(home: string, root: string, names: readonly string[]): void
   if (text !== readIfExists(path)) writeFileSync(path, text)
 }
 
+/** The lint tools a workspace root must declare, beside basalt-ui, when the app below it lints. */
+const ROOT_LINT_TOOLS = ['oxlint', '@shadcn/lint', 'oxfmt'] as const
+
+/**
+ * A workspace app's lint config sits at the workspace root, and oxlint resolves its `jsPlugins` from there,
+ * so the root must declare basalt-ui and the lint tools too. `init` never writes a workspace root's
+ * package.json, so it names the add line for the root.
+ */
+function rootLintTodo(ctx: Ctx, home: string, plan: PeerPlan, own: PackageJson | null): void {
+  if (home === ctx.root || plan.dev['oxlint'] === undefined) return
+  const root = readPackage(ctx.root)
+  const declared = { ...root?.dependencies, ...root?.devDependencies }
+  const appBasalt =
+    own?.dependencies?.['basalt-ui'] ??
+    own?.devDependencies?.['basalt-ui'] ??
+    own?.peerDependencies?.['basalt-ui']
+  const tools = ROOT_LINT_TOOLS.filter((name) => plan.dev[name] !== undefined).map(
+    (name): [string, string | undefined] => [name, plan.dev[name]],
+  )
+  const wanted: [string, string | undefined][] = [['basalt-ui', appBasalt], ...tools]
+  const missing = wanted.filter(([name]) => declared[name] === undefined)
+  if (missing.length === 0) return
+  ctx.todo.push(
+    `the workspace root loads the lint config, so it needs these devDependencies too: ${peerAddLine(ctx.root, missing, true)}`,
+  )
+}
+
 export function installPeers(ctx: Ctx): void {
   const translated = scaffoldsCatalog(ctx)
   const plan = peerPlan(ctx.pkgRoot, ctx.args.profile, !formatsWithPrettier(ctx.root), translated)
@@ -551,6 +578,7 @@ export function installPeers(ctx: Ctx): void {
       .map(([name, spec]) => `${name}@${spec}`)
   const runtime = missing(plan.runtime)
   const dev = missing(plan.dev)
+  rootLintTodo(ctx, home, plan, own)
   for (const spec of [...runtime, ...dev]) {
     const name = spec.slice(0, spec.lastIndexOf('@'))
     const declared = have[name]
