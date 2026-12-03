@@ -4,7 +4,7 @@
 import { join } from 'node:path'
 
 import { PKG_ROOT, totalLines, walkFiles } from '../lib'
-import type { Raises, RowDef } from '../lib'
+import type { RowDef } from '../lib'
 
 export const rows: readonly RowDef[] = [
   {
@@ -16,15 +16,3 @@ export const rows: readonly RowDef[] = [
     measure: () => totalLines(walkFiles(join(PKG_ROOT, 'agent/rules'), /\.md$/)),
   },
 ]
-
-export const raises: Raises = {
-  'rule-lines': [
-    {
-      from: 272,
-      to: 274,
-      consumer:
-        'an agent in a basalt-ui app (plan row reach-i18n-guards, Issue 3946): the shipped rules say that figures go through the format door and, with two or more locales, words come from the catalogue, so it writes both right before lint refuses them',
-      repo: 'basalt-ui',
-    },
-  ],
-}

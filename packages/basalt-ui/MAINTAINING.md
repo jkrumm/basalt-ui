@@ -85,6 +85,14 @@ type or helper an app needs is published by the entry that uses it.
 - **The layer gate scans the built graph of the composites too:** `scripts/surface-gates.ts` (budget row
   `peer-classes`) walks each published subpath's `dist` and fails on a peer that subpath does not declare.
   Which composite may import which is held on the source, by `scripts/gen-contract.test.ts`.
+- **A budget ceiling goes up with a raise file, never by editing the number:** a row's ceiling is its `ceiling`
+  literal in `scripts/check-budgets/areas/<area>.ts` plus the `by` of every file under
+  `scripts/check-budgets/raises/<row id>/`. A change that grows a row adds its own
+  `raises/<row id>/issue-<n>.json` (`{ "by": 120, "consumer": "<who needs it and why>", "repo": "<consumer repo, not argo>" }`),
+  sized to the growth it measured itself, and edits no shared line, so two branches that grow one row
+  rebase over each other with no conflict and no re-measure. `ratchet.ts` compares with `origin/master`
+  and fails a rise that new files do not cover, and a file with no consumer, no repo or argo. Lowering a
+  ceiling is still an edit of the literal; the reason of a raise goes in its file, not in a comment.
 - `./controls` resolves with no peer but React: `check-dist-layering.mjs` walks the built graph and
   `pack-test.sh` renders one with every other peer absent.
 

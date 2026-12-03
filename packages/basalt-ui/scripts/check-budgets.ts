@@ -4,8 +4,9 @@
  *
  * This file is the entry only. Rows live one file per area in `check-budgets/areas/` (a new lane
  * adds its own file; `check-budgets/index.ts` finds it by scanning the directory). Ceilings only go
- * down: `check-budgets/ratchet.ts` compares each area file with `origin/master` and refuses a raise
- * that has no `raises` row naming a consumer repo other than argo.
+ * down: a row's ceiling is its literal plus the `by` of its raise files (`check-budgets/raises/<row id>/<name>.json`,
+ * one file per raise, so concurrent raises never share a line), and `check-budgets/ratchet.ts` compares each
+ * with `origin/master` and refuses a rise that no new raise file covers, or whose file names no consumer or names argo.
  *
  * Every number prints beside its ceiling, in row order, before any exit. The default exits 1 on any
  * breach and is the gate: root `pre` runs it as `bun run check-budgets`. `--report` prints the same

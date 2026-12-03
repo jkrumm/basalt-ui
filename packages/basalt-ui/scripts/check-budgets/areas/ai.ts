@@ -6,7 +6,7 @@
 import { join } from 'node:path'
 
 import { PKG_ROOT, totalLines, walkFiles } from '../lib'
-import type { Raises, RowDef } from '../lib'
+import type { RowDef } from '../lib'
 
 export const rows: readonly RowDef[] = [
   {
@@ -23,15 +23,3 @@ export const rows: readonly RowDef[] = [
       ),
   },
 ]
-
-export const raises: Raises = {
-  'ai-catalog-lines': [
-    {
-      from: 344,
-      to: 346,
-      consumer:
-        'the same agent: `parts --json` serves the instead line of defineBlock and defineCatalog (reach-guidance)',
-      repo: 'basalt-ui',
-    },
-  ],
-}
