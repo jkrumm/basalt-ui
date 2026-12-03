@@ -73,6 +73,7 @@ export const SLOTS = {
   progress: ['progress', 'ring'],
   'quick-picks': ['quick-picks'],
   'radio-group': ['radio-group', 'radio'],
+  'remote-pad': ['remote-pad'],
   resizable: ['resizable-panel-group', 'resizable-panel', 'resizable-handle'],
   'scroll-area': ['scroll-area'],
   segmented: ['segmented', 'segmented-item'],

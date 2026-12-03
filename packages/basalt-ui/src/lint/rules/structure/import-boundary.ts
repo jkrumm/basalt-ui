@@ -379,6 +379,7 @@ export const SHIPPED_PRIMITIVES: ReadonlySet<string> = new Set([
   'progress',
   'quick-picks',
   'radio-group',
+  'remote-pad',
   'resizable',
   'scroll-area',
   'segmented',

@@ -176,6 +176,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/progress` (`Progress`, `Ring`): a task has a measure (an upload, an import) or is running with an unknown end (`value={null}`)
 - `basalt-ui/ui/quick-picks` (`QuickPicks`): a field has a few common values worth one click: dates, durations, amounts
 - `basalt-ui/ui/radio-group` (`Radio`): one value of a few (up to about five) that the user should see all at once
+- `basalt-ui/ui/remote-pad` (`RemotePad`): the page drives a device or a cursor key by key: a TV, a player, a camera mount
 - `basalt-ui/ui/resizable` (`ResizableHandle`, `ResizablePanel`): two or more regions share one box and the reader should choose how much room each gets (a list and its detail, an editor and its output)
 - `basalt-ui/ui/scroll-area` (`ScrollArea`): a bounded region (a log, a list in a panel) scrolls on its own and must stay keyboard-reachable
 - `basalt-ui/ui/segmented` (`Segmented`): a view or a range is one of two to five short options switched in place
