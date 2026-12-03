@@ -46,7 +46,7 @@ Something runs `basalt-ui lint`, for example `"lint": "<what it ran> && basalt-u
 
 ### Formatter and test lane
 
-`init` writes `.oxfmtrc.json` (`configs/oxfmt.json` plus the managed paths; none beside `oxfmt.config.ts`), a `format` script and, with oxfmt installed, formats what it wrote; a Prettier repo keeps Prettier. With the `_app` layout it also writes the pages lane: `playwright.config.ts`, `e2e/app.spec.ts` (`quality.axe`, `expectShellInvariants` on `/`) and a `test` script. Run the `install the pages lane` line it prints once (it downloads a browser), then `test`; add routes as the app grows ([testing](testing.md)).
+`init` writes `.oxfmtrc.json` (`configs/oxfmt.json` plus the managed paths; none beside `oxfmt.config.ts`), a `format` script (none under a Makefile or `check` gate) and, with oxfmt installed, formats what it wrote; a Prettier repo keeps Prettier. With the `_app` layout it also writes the pages lane: `playwright.config.ts`, `e2e/app.spec.ts` (`quality.axe`, `expectShellInvariants` on `/`) and a `test` script. Run the `install the pages lane` line it prints once (it downloads a browser), then `test`; add routes as the app grows ([testing](testing.md)).
 
 ### Gate
 
