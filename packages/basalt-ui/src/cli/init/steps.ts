@@ -139,6 +139,9 @@ export function belowRootRefusal(cwd: string, root: string): string | null {
   if (pkg === resolve(root) || pkg.length < resolve(root).length) return null
   const member = collectWorkspacePackages(root).packages.some(({ dir }) => resolve(dir) === pkg)
   if (member) return null
+  if (isSiblingApp(pkg)) {
+    return `${pkg} declares \`basalt.sibling\`, so its install lives there: run init from ${pkg}. Nothing was written.`
+  }
   return (
     `${pkg} is a package below the repo root ${root} that is not one of its workspace packages, so init would install at the repo root. ` +
     'To give this package its own install, add `"basalt": { "sibling": true }` to its package.json and run init again; to install at the repo root, run init there. Nothing was written.'
