@@ -17,6 +17,8 @@ export const TAILWIND_THEME: readonly RegExp[] = [
 export const FOREIGN: readonly RegExp[] = [
   // Base UI popups, accordion, collapsible and drawer.
   /^--(?:anchor|available)-(?:width|height)$/,
+  // Base UI toast: the stack offset and index the viewport sets on each toast.
+  /^--toast-(?:offset-y|index)$/,
   /^--transform-origin$/,
   /^--(?:accordion|collapsible)-panel-height$/,
   /^--drawer-(?:snap-point-offset|swipe-movement-[xy])$/,

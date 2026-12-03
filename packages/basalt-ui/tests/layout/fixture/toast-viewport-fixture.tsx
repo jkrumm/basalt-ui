@@ -39,6 +39,12 @@ function Fixture(): ReactElement {
           Success
         </Button>
         <Button
+          data-testid="tv-keyed"
+          onClick={() => notify('info', { key: 'sync', message: `Syncing ${(n += 1)}` })}
+        >
+          Keyed
+        </Button>
+        <Button
           data-testid="tv-undo"
           onClick={() =>
             notify('success', { message: `Deleted ${(n += 1)}`, undo: { revert: () => {} } })

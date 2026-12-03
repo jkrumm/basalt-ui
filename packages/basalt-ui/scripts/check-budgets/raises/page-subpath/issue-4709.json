@@ -1,0 +1,5 @@
+{
+  "by": 16,
+  "consumer": "ToastViewport stacks its toasts by transform on a zero-height anchor (Issue 4709): a toast carries one `[transform:…]` class and the viewport drops its flex column, so adding or replacing a toast records no layout shift; the page barrel carries ToastHost and measures 165517 B, 7 B over the prior ceiling; the 16 B raise leaves 9 B of headroom for the next edit to the stack",
+  "repo": "basalt-ui"
+}

@@ -1,0 +1,3 @@
+kind: Fixed
+body: '`ToastViewport` stacks toasts by transform on a zero-height anchor, so adding, replacing or closing a toast no longer records a layout shift. A `Toast`''s margin-top no longer has an effect: the stack spaces the toasts, and a margin-bottom still moves its toast. The stack order changed to Base UI''s: the newest toast sits nearest the corner and older toasts sit above it (it was newest on top).'
+time: 2026-12-03T23:03:02.785403+01:00
