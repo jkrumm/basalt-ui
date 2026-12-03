@@ -87,8 +87,8 @@ describe('a stat footer', () => {
     )
     const footer = document.querySelector('[data-slot="stat-footer"]')
     expect(footer?.className).toContain('flex-wrap')
-    for (const dt of footer?.querySelectorAll('dt') ?? []) {
-      expect(dt.className).not.toContain('truncate')
+    for (const label of footer?.querySelectorAll('dt, dt span') ?? []) {
+      expect(label.className).not.toContain('truncate')
     }
   })
 })

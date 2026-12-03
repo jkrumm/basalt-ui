@@ -178,7 +178,7 @@ function FactItem({ fact, phase }: { fact: Fact; phase: RegionPhase }): ReactEle
  * The footer on the card shell: two facts spread across the width, or a status line with one fact at
  * its end; a legend, when the frame puts it here, leads on the start side. While the frame loads a
  * value or the status line is a bar, once it failed or is empty a value is a dash and the line is
- * drawn as the page gave it (the page gates its own words); the labels stay and the row keeps its height. Below `regular` a footer with a legend
+ * drawn as the page gave it (the page gates its own words); the labels stay and a row holds its height unless its facts wrap onto a second row. Below `regular` a footer with a legend
  * wraps the legend over the facts.
  */
 export function FrameFooterRow({
