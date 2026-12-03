@@ -127,7 +127,22 @@ describe('doctor eject rows', () => {
     [
       'components/ui file absent from the manifest',
       (d) => writeFileSync(at(d, 'src/components/ui/extra.tsx'), 'export const Extra = 1\n'),
-      'src/components/ui/extra.tsx is not in manifest.ejected: adopt it (`basalt-ui eject --adopt src/components/ui/extra.tsx',
+      'src/components/ui/extra.tsx is not in manifest.ejected: adopt it (`basalt-ui eject --adopt src/components/ui/extra.tsx --reason "<why>" --raise "<named consumer>"`) or delete it',
+    ],
+    [
+      'a copy of a shipped part',
+      (d) => writeFileSync(at(d, 'src/components/ui/badge.tsx'), '<span data-slot="badge" />\n'),
+      'src/components/ui/badge.tsx is not in manifest.ejected: delete it and import basalt-ui/ui/badge (`basalt-ui migrate --from 3.0.0 --profile parts` maps its props, `basalt-ui eject --help` says how to keep a copy)',
+    ],
+    [
+      'a copy of a shipped part no row names',
+      (d) => writeFileSync(at(d, 'src/components/ui/meter.tsx'), 'export {}\n'),
+      'src/components/ui/meter.tsx is not in manifest.ejected: delete it and import basalt-ui/ui/meter (`basalt-ui docs meter` lists its props, `basalt-ui eject --help` says how to keep a copy)',
+    ],
+    [
+      'a shadcn copy under another name than the shipped part',
+      (d) => writeFileSync(at(d, 'src/components/ui/dropdown-menu.tsx'), 'export {}\n'),
+      'src/components/ui/dropdown-menu.tsx is not in manifest.ejected: delete it and import basalt-ui/ui/menu (`basalt-ui migrate --from 3.0.0 --profile parts` maps its props, `basalt-ui eject --help` says how to keep a copy)',
     ],
   ]
 

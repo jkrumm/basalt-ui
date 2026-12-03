@@ -11,7 +11,8 @@ import { dirname, join } from 'node:path'
 import { run } from '../../../src/cli'
 import { buildReport, migrate } from '../../../src/cli/migrate'
 import type { MigrateReport } from '../../../src/cli/migrate'
-import { newerThan, parseFrom, satisfies } from '../../../src/cli/migrate/rows'
+import { loadMigrationFiles, newerThan, parseFrom, satisfies } from '../../../src/cli/migrate/rows'
+import { SLOTS } from '../../../src/ui/slots'
 
 const dirs: string[] = []
 afterEach(() => {
@@ -305,6 +306,60 @@ describe('every from form selects its row', () => {
     expect(got).toContain('state-core-explicit-list')
     expect(got).toContain('st-argo-raw-keys')
     expect(report.unmapped).toEqual([])
+  })
+})
+
+describe('a file: row (a shadcn copy)', () => {
+  const rows = rowsFile({
+    rows: [
+      {
+        id: 'shadcn-button',
+        kind: 'replace',
+        from: 'file:components/ui/button.tsx',
+        to: 'basalt-ui/ui/button',
+      },
+    ],
+  })
+  const report = (files: Record<string, string>): MigrateReport =>
+    buildReport(
+      // Newer than the row's `since`: a copy in the tree is there whatever the version.
+      { from: '9.0.0', profile: 'app' },
+      tree(tmp(), files),
+      pkgWith({ 'areas/ui.json': rows }),
+    )
+
+  it('names the copy and every file importing it, relative or aliased', () => {
+    const [row] = report({
+      'src/components/ui/button.tsx': 'export const Button = () => null\n',
+      'src/components/ui/dialog.tsx': "import { Button } from './button'\n",
+      'src/pages/home.tsx': "\nimport { Button } from '@/components/ui/button'\n",
+      'src/pages/own.tsx': "import { Button } from 'basalt-ui/ui/button'\n",
+    }).rows
+    expect(row?.at).toEqual([
+      'src/components/ui/button.tsx:1',
+      'src/components/ui/dialog.tsx:1',
+      'src/pages/home.tsx:2',
+    ])
+  })
+
+  it('does not match an ejected file, another file name or an import of the package', () => {
+    expect(
+      report({
+        'src/components/ui/button.tsx': '// basalt:ejected button@3.0.0 dense rows\n',
+        'src/components/ui/icon-button.tsx': 'export const IconButton = () => null\n',
+        'src/pages/home.tsx': "import { Button } from 'basalt-ui/ui/button'\n",
+      }).rows,
+    ).toEqual([])
+  })
+
+  it('every shipped file: row names a primitive that ships', () => {
+    const shipped = loadMigrationFiles(join(import.meta.dir, '../../..'))
+      .flatMap((f) => f.rows)
+      .filter((r) => parseFrom(r.from)?.form === 'file')
+    expect(shipped.length).toBeGreaterThan(0)
+    for (const row of shipped) {
+      expect(Object.keys(SLOTS)).toContain((row.to ?? '').replace('basalt-ui/ui/', ''))
+    }
   })
 })
 

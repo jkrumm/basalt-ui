@@ -133,8 +133,8 @@ const ROW: Row = { id: 'never', since: 'next', kind: 'removed', from: 'basalt-ui
 const GONE: Row = { id: 'gone', since: 'next', kind: 'removed', from: 'basalt-ui#Gone' }
 
 describe('area files', () => {
-  test('18 area files, in order, each valid', () => {
-    expect(AREAS).toHaveLength(18)
+  test('19 area files, in order, each valid', () => {
+    expect(AREAS).toHaveLength(19)
     const areas = loadAreas(REAL_ROOT)
     expect(areas.map((a) => a.area)).toEqual([...AREAS])
   })

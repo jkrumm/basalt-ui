@@ -1,0 +1,338 @@
+{
+  "schema": 1,
+  "area": "shadcn",
+  "rows": [
+    {
+      "id": "shadcn-accordion",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/accordion.tsx",
+      "to": "basalt-ui/ui/accordion",
+      "note": "a shadcn copy: delete the file and import the shipped part. Item, Trigger and Content keep their names. type=\"multiple\" is the multiple prop (one item is open by default), collapsible is dropped, value and defaultValue are arrays, asChild is render",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-alert",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/alert.tsx",
+      "to": "basalt-ui/ui/alert",
+      "note": "a shadcn copy: delete the file and import the shipped part. variant destructive is tone=\"bad\", default is tone=\"neutral\"; AlertTitle is the title prop, AlertDescription is the children",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-alert-dialog",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/alert-dialog.tsx",
+      "to": "basalt-ui/ui/dialog",
+      "note": "a shadcn copy: delete the file and import basalt-ui/ui/dialog. AlertDialog, AlertDialogTrigger and AlertDialogContent: the content takes title (required) and description in place of Header, Title and Description; the answers are its children, each a DialogClose with render={<Button />} (AlertDialogAction: variant=\"danger\" or \"primary\"); asChild is render",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-avatar",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/avatar.tsx",
+      "to": "basalt-ui/ui/avatar",
+      "note": "a shadcn copy: delete the file and import the shipped part. one Avatar with name (required, draws the initials) and src; AvatarImage and AvatarFallback are dropped. size is a prop",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-badge",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/badge.tsx",
+      "to": "basalt-ui/ui/badge",
+      "note": "a shadcn copy: delete the file and import the shipped part. variant default is tone=\"accent\", secondary and outline are tone=\"neutral\", destructive is tone=\"bad\" (also good, warn, info). children is a string; a leading glyph is icon, a state dot is dot. A number is CountBadge, a change is DeltaBadge; there is no asChild",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-button",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/button.tsx",
+      "to": "basalt-ui/ui/button",
+      "note": "a shadcn copy: delete the file and import the shipped part. variant default (and none) is \"primary\"; outline and secondary are \"secondary\" (the default here); ghost is \"ghost\"; destructive is \"danger\"; link is an <a> with no Button. size default and lg are \"md\"; sm and xs are \"sm\"; icon is shape=\"icon\" with a required aria-label; icon-sm and icon-xs are shape=\"icon\" size=\"sm\". asChild is render (with nativeButton={false} for a link). buttonVariants takes the same values",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-calendar",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/calendar.tsx",
+      "to": "basalt-ui/ui/calendar",
+      "note": "a shadcn copy: delete the file and import the shipped part. value and onValueChange carry YYYY-MM-DD strings in place of selected and onSelect with a Date; mode is \"single\" or \"range\"; aria-label or aria-labelledby is required; disabled is a function of the day",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-card",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/card.tsx",
+      "to": "basalt-ui/ui/card",
+      "note": "a shadcn copy: delete the file and import the shipped part. Card and flush; CardHeader, CardTitle, CardDescription and CardAction are CardBand (title, subtitle, actions), CardContent is children or Inset; CardFooter is app markup. A framed chart or number is ChartCard or StatCard from basalt-ui/cards",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-checkbox",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/checkbox.tsx",
+      "to": "basalt-ui/ui/checkbox",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs checkbox` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-collapsible",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/collapsible.tsx",
+      "to": "basalt-ui/ui/collapsible",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs collapsible` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-combobox",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/combobox.tsx",
+      "to": "basalt-ui/ui/combobox",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs combobox` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-context-menu",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/context-menu.tsx",
+      "to": "basalt-ui/ui/context-menu",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs context-menu` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-dialog",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/dialog.tsx",
+      "to": "basalt-ui/ui/dialog",
+      "note": "a shadcn copy: delete the file and import the shipped part. DialogContent takes title (required) and description in place of DialogHeader, DialogTitle and DialogDescription; DialogOverlay, DialogPortal and the close button are built in; DialogFooter is a div; max-width classes are size sm|md|lg|wide; asChild is render",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-drawer",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/drawer.tsx",
+      "to": "basalt-ui/ui/sheet",
+      "note": "a shadcn copy: delete the file and import basalt-ui/ui/sheet. Sheet, SheetTrigger, SheetContent (title is a prop, footer is the footer prop), SheetClose; asChild is render",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-dropdown-menu",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/dropdown-menu.tsx",
+      "to": "basalt-ui/ui/menu",
+      "note": "a shadcn copy: delete the file and import basalt-ui/ui/menu. DropdownMenu* is Menu, MenuTrigger, MenuContent, MenuItem, MenuGroup (label prop), MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuSub (label prop), MenuSeparator; a destructive item is the destructive prop; onSelect is onClick; asChild is render",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-input",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/input.tsx",
+      "to": "basalt-ui/ui/input",
+      "note": "a shadcn copy: delete the file and import the shipped part. same name; size is \"md\" (default) or \"sm\" and replaces height classes; onValueChange gives the text (onChange still works); start and end draw an icon or unit inside the field",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-input-otp",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/input-otp.tsx",
+      "to": "basalt-ui/ui/one-time-code",
+      "note": "a shadcn copy: delete the file and import basalt-ui/ui/one-time-code. OneTimeCode is one part: the slot and group subcomponents are dropped",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-kbd",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/kbd.tsx",
+      "to": "basalt-ui/ui/kbd",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs kbd` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-label",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/label.tsx",
+      "to": "basalt-ui/ui/field",
+      "note": "a shadcn copy: delete the file and import basalt-ui/ui/field. a Field with label, description and error props, or FieldLabel inside Field; htmlFor is not needed inside a Field",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-popover",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/popover.tsx",
+      "to": "basalt-ui/ui/popover",
+      "note": "a shadcn copy: delete the file and import the shipped part. PopoverContent needs aria-label or aria-labelledby; side, align, sideOffset and anchor are on it (PopoverAnchor is dropped); PopoverHeader and PopoverTitle are markup; asChild is render",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-progress",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/progress.tsx",
+      "to": "basalt-ui/ui/progress",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs progress` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-radio-group",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/radio-group.tsx",
+      "to": "basalt-ui/ui/radio-group",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs radio-group` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-resizable",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/resizable.tsx",
+      "to": "basalt-ui/ui/resizable",
+      "note": "a shadcn copy: delete the file and import the shipped part. ResizablePanelGroup, ResizablePanel and ResizableHandle keep their names; direction is orientation, withHandle is grip; sizes follow react-resizable-panels (\"35%\", a bare number is px)",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-scroll-area",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/scroll-area.tsx",
+      "to": "basalt-ui/ui/scroll-area",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs scroll-area` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-select",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/select.tsx",
+      "to": "basalt-ui/ui/select",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs select` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-separator",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/separator.tsx",
+      "to": "basalt-ui/ui/separator",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs separator` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-sheet",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/sheet.tsx",
+      "to": "basalt-ui/ui/sheet",
+      "note": "a shadcn copy: delete the file and import the shipped part. SheetContent takes title (required) in place of SheetHeader and SheetTitle, and footer in place of SheetFooter; asChild is render",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-skeleton",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/skeleton.tsx",
+      "to": "basalt-ui/ui/skeleton",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs skeleton` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-slider",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/slider.tsx",
+      "to": "basalt-ui/ui/slider",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs slider` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-sonner",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/sonner.tsx",
+      "to": "basalt-ui/ui/toast",
+      "note": "a shadcn copy: delete the file and import basalt-ui/ui/toast. call notify('success', { message }) from basalt-ui instead of toast(); the app mounts ToastHost, not a Toaster",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-switch",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/switch.tsx",
+      "to": "basalt-ui/ui/switch",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs switch` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-table",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/table.tsx",
+      "to": "basalt-ui/ui/table",
+      "note": "a shadcn copy: delete the file and import the shipped part. The shipped part's props differ from the shadcn copy: read `basalt-ui docs table` before swapping the import",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-tabs",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/tabs.tsx",
+      "to": "basalt-ui/ui/tabs",
+      "note": "a shadcn copy: delete the file and import the shipped part. Tabs, TabsList, TabsTrigger and TabsContent keep their names. The shadcn default look is variant=\"segment\" on Tabs, its line look is the default \"line\"; size is \"md\" or \"sm\"; asChild is render",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-textarea",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/textarea.tsx",
+      "to": "basalt-ui/ui/textarea",
+      "note": "a shadcn copy: delete the file and import the shipped part. same name; size \"md\" or \"sm\"; rows (default 3) sets the floor and it grows to 10; value and defaultValue are strings; onValueChange gives the text",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-toggle-group",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/toggle-group.tsx",
+      "to": "basalt-ui/ui/segmented",
+      "note": "a shadcn copy: delete the file and import basalt-ui/ui/segmented. Segmented takes options; type=\"multiple\" is multiple",
+      "verify": "tsc, then basalt-ui doctor"
+    },
+    {
+      "id": "shadcn-tooltip",
+      "since": "next",
+      "kind": "replace",
+      "from": "file:components/ui/tooltip.tsx",
+      "to": "basalt-ui/ui/tooltip",
+      "note": "a shadcn copy: delete the file and import the shipped part. one Tooltip: TooltipProvider, TooltipTrigger and TooltipContent are dropped. <Tooltip label=\"Copy\" side=\"top\"><Button .../></Tooltip>; label is a string, delayDuration is delay. Rich content is a Popover",
+      "verify": "tsc, then basalt-ui doctor"
+    }
+  ],
+  "tokens": {
+    "renamed": [],
+    "valueShifts": []
+  },
+  "storage": [],
+  "urls": [],
+  "attrs": [],
+  "rules": []
+}
