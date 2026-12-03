@@ -100,6 +100,8 @@ type ValueGroup = {
   clause: string
   roles?: readonly { value: string; clause: string }[]
   scrollOnly?: true
+  /** Off in a `bespoke` directory, which draws its own surface. */
+  surfaceOff?: true
 }
 
 /** A transition or animation timing longhand, or the shorthands that carry one. */
@@ -141,6 +143,7 @@ const VALUE_GROUPS: readonly ValueGroup[] = [
   {
     properties: DECORATION_PROPERTIES,
     values: [`/${DECORATIVE_ROLE}/i`],
+    surfaceOff: true,
     clause: `${DECORATION_LEAD}, never a status, chart or brand color: a status color or tint is Status, Badge, DeltaBadge or a Num tone, a chart color belongs to a chart kind, and only a brand tint is var(--basalt-selected) or a surface token`,
     roles: [
       {
@@ -173,6 +176,7 @@ const VALUE_GROUPS: readonly ValueGroup[] = [
   {
     properties: TRACK_PROPERTIES,
     values: [`/${RAW_LENGTH}/i`],
+    surfaceOff: true,
     clause:
       'grid-template, grid-template-columns and -rows, grid-auto-columns and -rows size tracks by fr, auto or minmax(0,1fr), never a raw length',
   },
@@ -198,29 +202,33 @@ const VALUE_GROUPS: readonly ValueGroup[] = [
   },
 ]
 
-const groupsFor = (scroll: boolean): readonly ValueGroup[] =>
-  VALUE_GROUPS.filter((group) => scroll || group.scrollOnly !== true)
+const groupsFor = (scroll: boolean, bespoke: boolean): readonly ValueGroup[] =>
+  VALUE_GROUPS.filter(
+    (group) => (scroll || group.scrollOnly !== true) && (!bespoke || group.surfaceOff !== true),
+  )
 
 /**
  * `%s` takes the property, then the value. The rendered config is JSON, so the message cannot be a
  * function of the property: it carries every clause, each led by the properties it answers, and
  * `basalt-ui lint` narrows a report to its own clause (`valueListMessage`).
  */
-const fullMessage = (scroll: boolean): string =>
-  `Disallowed \`%s: %s\`. By property: ${groupsFor(scroll)
+const fullMessage = (scroll: boolean, bespoke: boolean): string =>
+  `Disallowed \`%s: %s\`. By property: ${groupsFor(scroll, bespoke)
     .map((group) => group.clause)
     .join('; ')}.`
 
 /**
  * The value-disallowed list. `scroll` adds the bans that hold from `parts` up; a `tokens` or
- * `bridge` file omits both.
+ * `bridge` file omits both. `bespoke` drops the status, chart and brand color ban and the raw-track
+ * ban: a surface the app draws itself (a felt, a seating plan) spends them. Colors stay tokens.
  */
 export function disallowedValueList(
   scroll: boolean,
+  bespoke = false,
 ): readonly [Record<string, string[]>, { message: string }] {
   return [
-    Object.fromEntries(groupsFor(scroll).map((group) => [group.properties, group.values])),
-    { message: fullMessage(scroll) },
+    Object.fromEntries(groupsFor(scroll, bespoke).map((group) => [group.properties, group.values])),
+    { message: fullMessage(scroll, bespoke) },
   ]
 }
 
@@ -243,8 +251,12 @@ export function valueListMessage(text: string): string {
   const match = REPORTED.exec(text)
   if (!match) return text
   const [head, property = '', value = ''] = match
+  // The configured message holds the spacing clause always, and a ban only where it runs: a bespoke
+  // directory's report must not quote the bans that are off there.
+  const configured = text.includes(VALUE_GROUPS[0]?.clause ?? '')
   const clauses = VALUE_GROUPS.filter(
     (group) =>
+      (group.surfaceOff !== true || !configured || text.includes(group.clause)) &&
       regexOf(group.properties).test(property) &&
       group.values.some((pattern) => regexOf(pattern).test(value)),
   ).map(

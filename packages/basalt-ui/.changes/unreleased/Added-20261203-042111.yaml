@@ -1,0 +1,3 @@
+kind: Added
+body: '`basalt-ui lint --baseline` records an app''s existing findings per file and rule in `.basalt/baseline.json`, so screens written before basalt are adopted one at a time without a waiver per element: lint reports only what goes above a count, and `lint --stats` lowers it. A `bespoke` directory''s stylesheets may also paint surfaces with status, chart and brand tokens and size grid tracks by a length (run `basalt-ui sync`).'
+time: 2026-12-03T04:21:11.623903+01:00

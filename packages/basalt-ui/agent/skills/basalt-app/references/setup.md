@@ -104,3 +104,5 @@ Fill in `DESIGN.md` (identity, series dictionary, deviations), then run `bun run
 git fetch --no-tags --depth=1 origin +refs/heads/<base>:refs/remotes/origin/<base>
 git remote set-head origin <base>  # a default branch other than main or master
 ```
+
+Screens written before basalt: `basalt-ui lint --baseline` once, then commit `.basalt/baseline.json`; run `lint --stats` after rewriting each screen. The check must call `basalt-ui lint`, and a directory that draws its own surface goes in `bespoke` instead.

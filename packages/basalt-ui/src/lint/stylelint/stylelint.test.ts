@@ -14,7 +14,7 @@ import stylelint from 'stylelint'
 import { SHIPPED_CONFIG } from './gen'
 import preset from './index'
 import { renderStylelintConfig, stylelintConfig } from './render'
-import { FIXED_WIDTH, valueListMessage } from './rules'
+import { disallowedValueList, FIXED_WIDTH, valueListMessage } from './rules'
 import { createPlugin } from '../factory'
 import { CLASS_RULES } from '../rules/class/table'
 
@@ -434,5 +434,42 @@ describe('scroll ban per root', () => {
     expect(mirrored.overrides.slice(1).map((o) => o.files)).toEqual([['a/**'], ['a/b/**']])
     const same = stylelintConfig({ scroll: { base: true, roots: { a: true, 'a/b': true } } })
     expect(same.overrides).toHaveLength(1)
+  })
+})
+
+describe('a bespoke directory', () => {
+  it('paints a surface with status tokens and sizes a track, and keeps every color a token', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'basalt-stylelint-bespoke-'))
+    try {
+      const sheet =
+        '.felt { background: var(--basalt-good); outline: 1px solid var(--basalt-brand); grid-template-columns: 80px 1fr; }\n.hex { background: #060; }\n'
+      for (const dir of ['src/table', 'src/app']) {
+        mkdirSync(join(root, dir), { recursive: true })
+        writeFileSync(join(root, dir, 'a.css'), sheet)
+      }
+      const configFile = join(root, '.stylelintrc.basalt.json')
+      writeFileSync(configFile, JSON.stringify(stylelintConfig({ bespoke: ['./src/table/'] })))
+      const { results } = await stylelint.lint({
+        files: join(root, '**/*.css'),
+        configFile,
+        cwd: root,
+      })
+      const rules = new Map(
+        results.map((r) => [
+          r.source?.slice(root.length + 1),
+          r.warnings.map((w) => w.rule).toSorted(),
+        ]),
+      )
+      expect(rules.get('src/table/a.css')).toEqual(['color-no-hex'])
+      const mixed = (bespoke: boolean): string =>
+        valueListMessage(
+          `Disallowed \`background: color-mix(in srgb, var(--basalt-good) 40%, white)\`. ${disallowedValueList(true, bespoke)[1].message}`,
+        )
+      expect(mixed(true)).not.toContain('status color')
+      expect(mixed(false)).toContain('status color')
+      expect(rules.get('src/app/a.css')?.length).toBeGreaterThan(3)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 })

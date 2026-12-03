@@ -1,7 +1,7 @@
 /**
- * `lint [--file p | --changed | --stats] [--agent] [--hook <event>]`
+ * `lint [--file p | --changed | --stats | --baseline] [--agent] [--hook <event>]`
  * (docs/v3/concepts/skills-agent-layer.md 4.1): oxlint, stylelint and `checkTokens` over the declared
- * roots, then the eject ceiling of `.basalt/budget.json`; `--stats` also writes the record (`./record`). Plain output exits 1 on a finding; `--agent` is
+ * roots, less the adoption baseline (`./baseline`), then the eject ceiling of `.basalt/budget.json`; `--stats` also writes the record (`./record`) and lowers the baseline. Plain output exits 1 on a finding; `--agent` is
  * terse and exits 2 so a hook blocks; `--hook` reads the event JSON on stdin, is called only by the
  * managed shim and is exempt from the unknown-flag exit 1, because a hook that exits 1 reads as a pass.
  */
@@ -12,9 +12,19 @@ import { parseArgs } from 'node:util'
 import { BUDGET_PATH, countedFigure, RAISE_COMMAND, readBudget } from '../budget'
 import { noteRelocation, resolveProjectDir } from '../index'
 import { installAllCommand } from '../package-manager'
+import {
+  applyBaseline,
+  BASELINE_PATH,
+  baselineSize,
+  countFindings,
+  lowerBaseline,
+  readBaseline,
+  writeBaseline,
+} from './baseline'
+import type { Baseline } from './baseline'
 import { changedFiles, inRoots, loadProject, presetProblems, rootFiles, scan } from './engine'
 import type { Finding, Project } from './engine'
-import { capFindings, HOOK_EVENTS, runHookEvent } from './hook'
+import { capFindings, findingLine, HOOK_EVENTS, runHookEvent } from './hook'
 import type { HookEventName, HookInput } from './hook'
 import { RECORD_PATH, writeRecord } from './record'
 import { countEjects, countSource, formatStats, tally } from './stats'
@@ -25,6 +35,7 @@ export const LINT_OPTIONS = {
   agent: { type: 'boolean' },
   changed: { type: 'boolean' },
   stats: { type: 'boolean' },
+  baseline: { type: 'boolean' },
   hook: { type: 'string' },
 } as const
 
@@ -93,6 +104,24 @@ function countAll(
   return { stats, source }
 }
 
+/** `--baseline`: records what a full scan finds, once; what it cannot hold is still reported. */
+function writeFirstBaseline(project: Project, findings: readonly Finding[]): number {
+  const counts = countFindings(findings)
+  const { reported } = applyBaseline(findings, counts)
+  if (reported.length > 0) {
+    console.log(reported.map(findingLine).join('\n'))
+  }
+  const size = baselineSize(counts)
+  if (size === 0) console.log(`nothing to baseline; ${BASELINE_PATH} not written`)
+  else {
+    writeBaseline(project.root, counts)
+    console.log(
+      `${BASELINE_PATH}: ${plural(size, 'finding')} in ${plural(Object.keys(counts).length, 'file')} baselined; commit it`,
+    )
+  }
+  return reported.length > 0 ? 1 : 0
+}
+
 export function lint(flags: readonly string[], invocationCwd: string): number {
   if (isHookCall(flags)) return lintHook(flags, invocationCwd)
   const fail = (why: string): number => (console.error(`✖ basalt-ui lint: ${why}`), 1)
@@ -104,11 +133,32 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
   }
   if (files.length > 0 && values.changed === true)
     return fail('--file and --changed are alternatives')
+  const wantsBaseline = values.baseline === true
+  if (
+    wantsBaseline &&
+    (files.length > 0 || values.changed === true || wantsStats || values.agent === true)
+  ) {
+    return fail('--baseline counts the whole install; drop every other flag')
+  }
 
   const resolved = resolveProjectDir(invocationCwd)
   noteRelocation('lint', resolved)
   const project = loadProject(resolved.dir)
   if ('error' in project) return fail(project.error)
+  let baseline: Baseline | null
+  try {
+    baseline = readBaseline(project.root)
+  } catch (error) {
+    return fail((error as Error).message)
+  }
+  if (wantsBaseline) {
+    if (project.manifest === null) return fail('--baseline needs an install: run `basalt-ui init`')
+    if (baseline !== null) {
+      return fail(
+        `${BASELINE_PATH} exists and only goes down (\`basalt-ui lint --stats\`); fix new findings at their source`,
+      )
+    }
+  }
 
   const partial = files.length > 0 || values.changed === true
   let targets: string[]
@@ -138,18 +188,16 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
   const unloaded = project.manifest === null ? [] : presetProblems(project, targets)
   if (unloaded.length > 0) return fail(unloaded.join('; '))
 
-  let findings: Finding[]
+  let scanned: Finding[]
   try {
-    findings = scan(project, targets)
+    scanned = scan(project, targets)
   } catch (error) {
     return fail(`${(error as Error).message}`)
   }
-  if (findings.length > 0)
-    say(
-      agent
-        ? capFindings(findings)
-        : findings.map((f) => `${f.file}:${f.line} ${f.id}: ${f.message}`).join('\n'),
-    )
+  if (wantsBaseline) return writeFirstBaseline(project, scanned)
+  const { reported: findings, held } = applyBaseline(scanned, baseline)
+  if (findings.length > 0) say(agent ? capFindings(findings) : findings.map(findingLine).join('\n'))
+  if (held > 0 && !agent) say(`${plural(held, 'finding')} held by ${BASELINE_PATH}`)
 
   const code = findings.length > 0 ? (agent ? 2 : 1) : 0
   if (partial) return code
@@ -166,6 +214,10 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
         `${RECORD_PATH}: ${writeRecord(project.root, source) ? 'written; commit it' : 'unchanged'}`,
       )
     }
+    if (baseline !== null) {
+      const lowered = writeBaseline(project.root, lowerBaseline(baseline, scanned))
+      say(`${BASELINE_PATH}: ${lowered ? 'lowered; commit it' : 'unchanged'}`)
+    }
     ejects = stats.counts.ejects
   } else ejects = countEjects(project)
   if (budget !== null && 'error' in budget) return fail(budget.error)
@@ -176,6 +228,15 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
     return 1
   }
   if (wantsStats) return 0
+  if (baseline !== null) {
+    const slack = baselineSize(baseline) - baselineSize(lowerBaseline(baseline, scanned))
+    if (slack > 0) {
+      say(
+        `${BASELINE_PATH} holds ${plural(slack, 'finding')} more than is left; run \`basalt-ui lint --stats\` and commit it`,
+      )
+      return agent ? 2 : 1
+    }
+  }
   if (code === 0 && !agent)
     say(`✓ basalt-ui lint: no findings in ${plural(targets.length, 'file')}.`)
   return code
