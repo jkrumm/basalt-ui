@@ -20,15 +20,10 @@ describe('agent layer guard: skill bullets', () => {
     expect(blockSkillLines()).toEqual([])
   })
 
-  it('reports a skill with no bullet, a short bullet and a missing literal (seeded)', () => {
-    const block = [
-      '- `/basalt-design`: Design and build a page in a basalt-ui app.',
-      '- `/basalt-charts`: Short.',
-      '{{RULES}}',
-    ].join('\n')
+  it('reports a skill the block does not name and a missing literal (seeded)', () => {
+    const block = ['Skills `/basalt-design` and `/basalt-charts`.', '{{RULES_AT}}'].join('\n')
     expect(skillLines(block, ['basalt-design', 'basalt-charts', 'basalt-state'])).toEqual([
-      'skill /basalt-charts: no bullet "- /basalt-charts:" with 20 characters of text',
-      'skill /basalt-state: no bullet "- /basalt-state:" with 20 characters of text',
+      'skill /basalt-state: not named in the block as `/basalt-state`',
       'block: missing "{{HOOK}}"',
     ])
   })

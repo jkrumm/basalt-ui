@@ -1,6 +1,7 @@
 /**
  * `init --profile tokens|site|bridge|parts|app [--root <path>]... [--tokens-out <css>]
- * [--tokens-json-out <json>] [--extra <file>] [--accent --neutral --vibrancy --selector] [--locales en,de]`: the one
+ * [--tokens-json-out <json>] [--extra <file>] [--accent --neutral --vibrancy --selector] [--locales en,de]
+ * [--agents <path.md>] [--design <path.md>]`: the one
  * door into an install (docs/v3/concepts/skills-agent-layer.md 4.1). The profile is declared,
  * never inferred. It declares the manifest, generates the token outputs, installs the profile's
  * peers within their declared ranges (saved exactly), places the managed files through `sync`, seeds the budget and DESIGN.md,
@@ -22,7 +23,7 @@ import { generateRouteTree } from '../route-tree'
 import { parseLegacyLedger } from '../legacy-2x'
 import { HARNESSES, isHarness } from '../harness'
 import type { Harness } from '../harness'
-import { isLocaleTag, MANIFEST_PATH, PROFILES, readManifest } from '../manifest'
+import { AGENTS_FILE, isLocaleTag, MANIFEST_PATH, PROFILES, readManifest } from '../manifest'
 import { isSiblingApp } from '../resolver'
 import { readIfExists } from '../source-text'
 import { retireLegacy } from './upgrade'
@@ -89,6 +90,8 @@ export const FLAGS = {
   start: { type: 'boolean' },
   harness: { type: 'string' },
   locales: { type: 'string' },
+  agents: { type: 'string' },
+  design: { type: 'string' },
 } as const
 
 /** A path inside the repo: relative, no `..`, no line breaks. */
@@ -147,6 +150,18 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
   const tokensJsonOut =
     values['tokens-json-out'] === undefined ? undefined : clean(values['tokens-json-out'])
   const extra = values.extra === undefined ? undefined : clean(values.extra)
+  const agents = values.agents === undefined ? undefined : clean(values.agents)
+  const design = values.design === undefined ? undefined : clean(values.design)
+  for (const [flag, value] of [
+    ['--agents', agents],
+    ['--design', design],
+  ] as const) {
+    if (value !== undefined && !(isInside(value) && /\.md$/i.test(value))) {
+      return {
+        error: `${flag} takes a .md path relative to the repo root, without '..' (got '${value}')`,
+      }
+    }
+  }
   const paths = [
     ...roots,
     tokensOut,
@@ -175,6 +190,8 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
       start: values.start === true,
       ...(harnesses === undefined ? {} : { harnesses: [...new Set(harnesses)] as Harness[] }),
       ...(locales === undefined ? {} : { locales: [...new Set(locales)] }),
+      ...(agents === undefined ? {} : { agents }),
+      ...(design === undefined ? {} : { design }),
     },
   }
 }
@@ -254,7 +271,8 @@ export async function init(
   // A sibling install registers no hook at the repo root: its `check-v3` holds the line.
   const sibling = isSiblingApp(root)
   const bases = sibling ? [root, findRepoRoot(root)] : [root]
-  const before = agentFiles(bases)
+  const agentsAt = [AGENTS_FILE, ...[args.agents, current?.agents].filter((a) => a !== undefined)]
+  const before = agentFiles(bases, agentsAt)
   // Before the manifest is written over the 2.x ledger it reads.
   try {
     retireLegacy(ctx, ledger, current?.managed ?? {})
@@ -318,7 +336,7 @@ export async function init(
       ? 'next: the agent continues with the basalt-site skill: fix each line doctor printed, then run doctor again until it passes.'
       : 'next: the agent continues with the basalt-app skill (references/setup.md): fix each line doctor printed, then run doctor again until it passes.',
   )
-  const note = sessionNote(before, bases)
+  const note = sessionNote(before, bases, agentsAt)
   if (note !== null) console.log(`\n${note}`)
   if (ctx.problems.length === 0) return 0
   for (const problem of ctx.problems) console.error(`✖ basalt-ui init: ${problem}`)

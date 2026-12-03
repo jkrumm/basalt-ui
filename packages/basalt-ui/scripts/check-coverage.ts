@@ -52,7 +52,7 @@ export const SITE_LAYER_FILES: readonly string[] = [
   'agent/skills/basalt-site/SKILL.md',
   'agent/templates/AGENTS-block.site.md.tpl',
 ]
-export const SITE_LAYER_TOTAL_BUDGET = 150 // tokens 44, site rule 35, skill 43, block 25
+export const SITE_LAYER_TOTAL_BUDGET = 137 // tokens 44, site rule 35, skill 43, block 15
 
 // ──────────────────────────────────────────────────────────────────────────────
 // check-coverage — 7-assertion coverage gate
@@ -73,11 +73,11 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/SKILL.md': 85, // + the docs and parts row
   'agent/skills/basalt-design/SKILL.md': 50, // + which surface; a map of short lines; AGENT_BYTE_BUDGETS is the bar that binds
   'agent/skills/basalt-charts/SKILL.md': 25,
-  'agent/templates/AGENTS-block.md.tpl': 34, // the form table left (reach-guidance); imports nothing; names every skill and, through {{RULES}}, every rule with its paths
-  'agent/templates/AGENTS-block.tokens.md.tpl': 15, // the tokens-profile variant
+  'agent/templates/AGENTS-block.md.tpl': 15, // under 1.5 kB rendered; imports nothing; names every skill and, through {{RULES_AT}}, where the rules are
+  'agent/templates/AGENTS-block.tokens.md.tpl': 11, // the tokens-profile variant
   'agent/rules/basalt-site.md': 35, // + format-home (Issue 3946)
   'agent/skills/basalt-site/SKILL.md': 43,
-  'agent/templates/AGENTS-block.site.md.tpl': 28, // the site-profile variant: names the site set only, rules through {{RULES}}; + the site reviewer
+  'agent/templates/AGENTS-block.site.md.tpl': 15, // the site-profile variant: names the site set only, rules through {{RULES_AT}}
   // Outside the layer total: a subagent loads only when invoked, not into every session.
   'agent/reviewer/basalt-site-reviewer.md': 27, // the thin wrapper for a site; agent/reviewer/rubric-site.md carries the items
   'agent/reviewer/basalt-design-reviewer.md': 33, // + the page plan and the record; the thin wrapper; agent/reviewer/rubric.md carries the items
@@ -91,11 +91,11 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
  */
 export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/SKILL.md': 10_148, // + the docs and parts verbs (reach-guidance); setup and migration moved to references/setup.md and references/migrate.md
-  'agent/skills/basalt-design/SKILL.md': 7_445, // + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance)
+  'agent/skills/basalt-design/SKILL.md': 7_471, // + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance)
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
-  'agent/templates/AGENTS-block.md.tpl': 3_689, // its form table moved to encoding.md (reach-guidance)
+  'agent/templates/AGENTS-block.md.tpl': 842, // the rule list, skill descriptions and reviewer purpose are the shipped files' own
   'agent/skills/basalt-site/SKILL.md': 4_112,
-  'agent/templates/AGENTS-block.site.md.tpl': 2_671, // + the ladder and the lookup verbs (reach-guidance); + the site reviewer (rc-t3-shot)
+  'agent/templates/AGENTS-block.site.md.tpl': 761,
   'agent/reviewer/rubric-site.md': 8_125, // the content rubric: a site's article, section and block (rc-t3-shot)
   'agent/reviewer/rubric.md': 20_723, // + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297)
 }
@@ -108,7 +108,7 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
 export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/live.md': 9_079, // + the binding on the provider
   'agent/skills/basalt-app/references/migrate.md': 13_990, // reach-guidance wording; + the order for a 2.x install (Issue 3756)
-  'agent/skills/basalt-app/references/setup.md': 9_645, // the setup playbook: one heading per doctor step, the 2.x leftovers included (Issue 3756), the `check` script step (Issue 3883), the Translations step (Issue 3946), what `init --locales` wires (Issue 4306); + what init removes, the one lint pass, the formatter and the test lane (Issue 4309); + the sibling declaration for an app in a plain folder (Issue 4438); + the oxfmt.config.ts and Makefile-gate cases of init (Issue 4410); + the CI base-ref fetch (Issue 4426)
+  'agent/skills/basalt-app/references/setup.md': 9_884, // the setup playbook: one heading per doctor step, the 2.x leftovers included (Issue 3756), the `check` script step (Issue 3883), the Translations step (Issue 3946), what `init --locales` wires (Issue 4306); + what init removes, the one lint pass, the formatter and the test lane (Issue 4309); + the sibling declaration for an app in a plain folder (Issue 4438); + the oxfmt.config.ts and Makefile-gate cases of init (Issue 4410); + the CI base-ref fetch (Issue 4426)
   'agent/skills/basalt-app/references/performance.md': 4_271, // + the limits, each measured or stated (reach-guidance); + read every handle with useControl (Issue 3930)
   'agent/skills/basalt-app/references/recipes.md': 7_802, // + localise-app (reach-i18n-labels); + six wiring recipes (reach-guidance); + the six chart-series recipes (Issue 3615); + window-key, the removed export as a recipe; + candlestick (Issue 3788)
   'agent/skills/basalt-app/references/testing.md': 3_933, // + the two test lanes and the kit by name (reach-guidance); + a route that throws at load (Issue 4057); + init seeds the pages lane (Issue 4309)
@@ -149,7 +149,7 @@ export const GENERATED_REFERENCES: ReadonlySet<string> = new Set([
  * can be satisfied by adding a sixth rule file or a fourth skill. The seeded `DESIGN.md.tpl` is
  * the consumer's own file after `init`, so it is outside the sum.
  */
-export const AGENT_LAYER_TOTAL_BUDGET = 456 // rules 230, skills 176, block 50
+export const AGENT_LAYER_TOTAL_BUDGET = 408 // rules 233, skills 160, block 15
 
 /**
  * Assert the 9 invariants against the live SURFACES + the shipped agent layer.

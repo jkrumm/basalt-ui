@@ -11,7 +11,7 @@ import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { BUDGET_PATH, seedBudget, writeBudget } from '../budget'
 import { detectHarnesses, placedDirs, placementFor } from '../harness'
 import type { Harness } from '../harness'
-import { readManifest, writeManifest } from '../manifest'
+import { DESIGN_FILE, readManifest, writeManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import {
   OXLINT_PRESET_FILE,
@@ -69,6 +69,10 @@ export type Args = {
   harnesses?: Harness[]
   /** `--locales`: the languages the app ships; absent keeps the manifest's. */
   locales?: string[]
+  /** `--agents`: the file the block lives in; absent keeps the manifest's, else `AGENTS.md`. */
+  agents?: string
+  /** `--design`: where the design record lives; absent keeps the manifest's, else `DESIGN.md`. */
+  design?: string
 }
 
 export type Ctx = {
@@ -242,6 +246,8 @@ export function declareManifest(ctx: Ctx, legacy = false): { error: string } | n
     harnesses:
       ctx.args.harnesses ?? base.harnesses ?? detectHarnesses(ctx.root, findRepoRoot(ctx.root)),
     ...(ctx.args.locales === undefined ? {} : { locales: ctx.args.locales }),
+    ...(ctx.args.agents === undefined ? {} : { agents: ctx.args.agents }),
+    ...(ctx.args.design === undefined ? {} : { design: ctx.args.design }),
     ...(extra === undefined ? {} : { extra }),
     ...(isSiblingApp(ctx.root) ? { sibling: base.sibling ?? claimPrefix(ctx.root) } : {}),
   }
@@ -924,11 +930,21 @@ export function wireCheckScript(ctx: Ctx): void {
 
 // ── DESIGN.md ───────────────────────────────────────────────────────────────────────────────────
 
-/** The seed, only when no declared root (nor the install root) has a DESIGN.md; never at `tokens`. */
+/**
+ * The seed, only when no declared root (nor the install root) has a DESIGN.md; never at `tokens`.
+ * With a `design` path (`--design`, or the manifest's) the record lives there and nowhere else is looked at.
+ */
 export function seedDesign(ctx: Ctx): void {
   if (ctx.args.profile === 'tokens') return
+  const read = readManifest(ctx.root)
+  const design =
+    ctx.args.design ?? (read === null || 'error' in read ? undefined : read.manifest.design)
   const homes = ['.', ...ctx.args.roots, ...ctx.args.roots.map((r) => dirname(r))]
-  if (homes.some((dir) => existsSync(resolve(ctx.root, dir, 'DESIGN.md')))) return
+  const seen =
+    design === undefined
+      ? homes.some((dir) => existsSync(resolve(ctx.root, dir, DESIGN_FILE)))
+      : existsSync(resolve(ctx.root, design))
+  if (seen) return
   const template = readIfExists(resolve(ctx.pkgRoot, 'agent/templates/DESIGN.md.tpl'))
   if (template === null) return void ctx.problems.push(`${ctx.pkgRoot} ships no DESIGN.md.tpl`)
   const [first = '.'] = ctx.args.roots
@@ -940,8 +956,8 @@ export function seedDesign(ctx: Ctx): void {
     SERIES_MODULE_PATH: series,
   }
   const text = template.replace(/\{\{(\w+)\}\}/g, (all, key: string) => vars[key] ?? all)
-  writeText(ctx.root, 'DESIGN.md', text)
-  say('wrote DESIGN.md')
+  writeText(ctx.root, design ?? DESIGN_FILE, text)
+  say(`wrote ${design ?? DESIGN_FILE}`)
 }
 
 /** The phone contract: `viewport-fit=cover` for the safe-area insets, and no zoom lock. */

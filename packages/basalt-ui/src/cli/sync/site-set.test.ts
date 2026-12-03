@@ -87,14 +87,13 @@ describe('the agent set per profile', () => {
     }
   })
 
-  it("the site block names the site reviewer and its path, the app block the app reviewer's", () => {
+  it("the site block names the site reviewer, the app block the app reviewer's", () => {
     const block = renderBlock(PKG, manifest({ '.': 'site' }), '3.0.0') ?? ''
     expect(block).toContain('basalt-site-reviewer')
-    expect(block).toContain('.claude/agents/basalt-site-reviewer.md')
     expect(block).not.toContain('basalt-design-reviewer')
     const mixed = renderBlock(PKG, manifest({ site: 'site', src: 'app' }), '3.0.0') ?? ''
-    expect(mixed).toContain('.claude/agents/basalt-design-reviewer.md')
-    expect(mixed).not.toContain('.claude/agents/basalt-site-reviewer.md')
+    expect(mixed).toContain('basalt-design-reviewer')
+    expect(mixed).not.toContain('basalt-site-reviewer')
   })
 
   it('a site install places the content rubric the reviewer reads, and no file names the app rubric', () => {
@@ -105,8 +104,8 @@ describe('the agent set per profile', () => {
 
   it('a mixed install names the site skill in its block, beside the app skills', () => {
     const block = renderBlock(PKG, manifest({ site: 'site', src: 'app' }), '3.0.0') ?? ''
-    expect(block).toContain('- `/basalt-site`:')
-    expect(block).toContain('- `/basalt-design`:')
+    expect(block).toContain('`/basalt-site`')
+    expect(block).toContain('`/basalt-design`')
     const appOnly = renderBlock(PKG, manifest({ src: 'app' }), '3.0.0') ?? ''
     expect(appOnly).not.toContain('basalt-site')
   })
@@ -119,6 +118,50 @@ describe('the agent set per profile', () => {
     expect(rule('basalt-page')).toContain("paths:\n  - 'src/**'\n---")
     expect(rule('basalt-tokens')).toContain("  - 'site/**'\n  - 'src/**'\n")
     expect(rule('basalt-tokens')).toContain('[lint:app-spacing]')
+  })
+})
+
+describe('the AGENTS block is short and a repo configures it', () => {
+  const claude = (profile: Profile, roots: Record<string, Profile>): Manifest => ({
+    ...manifest(roots),
+    profile,
+    harnesses: ['claude-code'],
+  })
+  const blocks = {
+    app: claude('app', { src: 'app' }),
+    site: claude('site', { '.': 'site' }),
+    mixed: claude('app', { site: 'site', src: 'app' }),
+    tokens: claude('tokens', { src: 'tokens' }),
+  }
+
+  it('is under 1.5 kB for every profile', () => {
+    for (const [name, m] of Object.entries(blocks)) {
+      const block = renderBlock(PKG, m, '3.0.0') ?? ''
+      expect([name, Buffer.byteLength(block) < 1500]).toEqual([name, true])
+    }
+  })
+
+  it('names the design record where `design` puts it, and the default where it does not', () => {
+    const at = renderBlock(PKG, { ...blocks.app, design: 'apps/console/DESIGN.md' }, '3.0.0') ?? ''
+    expect(at).toContain('Edit `apps/console/DESIGN.md`')
+    expect(at).toContain('`apps/console/DESIGN.md` > the `basalt-*` rules')
+    expect(at).not.toContain('`DESIGN.md`')
+    expect(renderBlock(PKG, blocks.app, '3.0.0')).toContain('Edit `DESIGN.md`')
+  })
+
+  it('says where a defect goes, and `report` replaces that sentence', () => {
+    const stock = renderBlock(PKG, blocks.app, '3.0.0') ?? ''
+    expect(stock).toContain('bugs.url')
+    expect(stock).not.toMatch(/drafted|they decide/)
+    const own = renderBlock(
+      PKG,
+      { ...blocks.app, report: 'file it with `factory signal file`.' },
+      '3.0.0',
+    )
+    expect(own).toContain(
+      '**A defect in basalt-ui:** file it with `factory signal file`. Never patch',
+    )
+    expect(own).not.toContain('bugs.url')
   })
 })
 

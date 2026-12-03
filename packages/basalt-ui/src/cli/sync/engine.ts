@@ -17,12 +17,13 @@ import {
 import { dirname, relative, resolve } from 'node:path'
 
 import { sha256 } from '../index'
+import { AGENTS_FILE, agentsPath } from '../manifest'
 import type { Manifest } from '../manifest'
 import { scanBlock, spliceBlock } from './block'
 import { unitPath } from './sibling'
 import type { Unit } from './render'
 
-export const AGENTS_FILE = 'AGENTS.md'
+export { AGENTS_FILE }
 
 export type State = 'current' | 'missing' | 'stale' | 'edited'
 /** `shadows`: an edited file at a shipped path that basalt never placed (no ledger digest), a file of the consumer's own. */
@@ -31,6 +32,8 @@ export type Retired = { path: string; state: 'untouched' | 'edited' | 'gone' }
 export type Plan = {
   items: Item[]
   retired: Retired[]
+  /** The file the block lives in, relative to the install root (`manifest.agents`). */
+  agents: string
   /** Generated files no longer placed that are still on disk (the shim, a hook file basalt alone filled). */
   drops: string[]
   /** `text` is the whole host after the splice; `''` deletes a host the block alone filled. */
@@ -79,23 +82,25 @@ export function planSync(
     })
 
   const dropped = drops.filter((path) => readText(root, path, repo) !== null)
-  const host = readText(root, AGENTS_FILE, repo) ?? ''
-  const scan = scanBlock(host, AGENTS_FILE)
+  const agents = agentsPath(manifest)
+  const host = readText(root, agents, repo) ?? ''
+  const scan = scanBlock(host, agents)
   if (typeof scan === 'object' && 'error' in scan) {
-    return { items, retired, drops: dropped, block: scan }
+    return { items, retired, agents, drops: dropped, block: scan }
   }
   if (block === null) {
     const text = scan === 'absent' ? host : cutBlock(host, scan)
     return {
       items,
       retired,
+      agents,
       drops: dropped,
       block: { state: text === host ? 'current' : 'stale', text },
     }
   }
   const text = spliceBlock(host, scan, block)
   const state = scan === 'absent' ? 'missing' : text === host ? 'current' : 'stale'
-  return { items, retired, drops: dropped, block: { state, text } }
+  return { items, retired, agents, drops: dropped, block: { state, text } }
 }
 
 /** The host without the block and the blank lines around it; `''` when nothing else is left. */
@@ -127,7 +132,7 @@ export function differences(plan: Plan): string[] {
   }
   for (const path of plan.drops) lines.push(`${path}: no longer placed`)
   if ('state' in plan.block && plan.block.state !== 'current') {
-    lines.push(`${AGENTS_FILE}: basalt block ${how[plan.block.state]}`)
+    lines.push(`${plan.agents}: basalt block ${how[plan.block.state]}`)
   }
   return lines
 }
@@ -192,8 +197,8 @@ export function applySync(
     applied.removed++
   }
   if ('state' in plan.block && plan.block.state !== 'current') {
-    if (plan.block.text === '') remove(root, AGENTS_FILE, repo)
-    else put(root, AGENTS_FILE, plan.block.text, repo)
+    if (plan.block.text === '') remove(root, plan.agents, repo)
+    else put(root, plan.agents, plan.block.text, repo)
     applied.written++
   }
   return applied

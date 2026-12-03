@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, readFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { packageRoot } from '../index'
@@ -131,6 +131,17 @@ describe('check 11: budgets, ejects, weakened config, DESIGN.md', () => {
     const missing = await runCheck(healthy(), 11, { ...HEALTHY, baseRef: 'origin/nope' })
     expect(missing.status).toBe('skipped')
     expect(missing.detail).toContain('budget-ratchet')
+  })
+
+  it('reads the design record where `design` says, not at the root', async () => {
+    const dir = healthy('app', { 'DESIGN.md': null })
+    editManifest(dir, (m) => void (m.design = 'apps/web/DESIGN.md'))
+    expect((await runCheck(dir, 11)).detail).toContain('apps/web/DESIGN.md is missing')
+    mkdirSync(resolve(dir, 'apps/web'), { recursive: true })
+    writeFileSync(resolve(dir, 'apps/web/DESIGN.md'), 'accent #0077bd\n')
+    expect((await runCheck(dir, 11)).detail).toContain('apps/web/DESIGN.md holds a hex literal')
+    writeFileSync(resolve(dir, 'apps/web/DESIGN.md'), '# Design\n')
+    expect((await runCheck(dir, 11)).status).toBe('pass')
   })
 
   it('fails a DESIGN.md that is missing, too long, holds a hex or names the 2.x UI library', async () => {

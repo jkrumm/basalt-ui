@@ -11,6 +11,7 @@ import { renderStylelintPreset } from '../presets'
 import { readFrameworkVersion, resolveAppDir } from '../index'
 import { scanBlock } from '../sync/block'
 import { AGENTS_FILE, differences, planSync, shadowNote } from '../sync/engine'
+import { agentsPath } from '../manifest'
 import { siblingOf, siblingName, unitPath } from '../sync/sibling'
 import { harnessesOf } from '../harness'
 import { placesBlock, renderBlock, renderManaged } from '../sync/render'
@@ -170,22 +171,31 @@ const check6 = (name: string): Check => ({
     const manifest = need(ctx)
     if (!placesBlock(manifest)) return pass('no block: `harnesses` is empty (`basalt-ui remove`)')
     const findings: string[] = []
-    const agents = readText(ctx.root, AGENTS_FILE)
-    if (agents === null) findings.push(`${AGENTS_FILE} is missing: run \`basalt-ui sync\``)
+    const file = agentsPath(manifest)
+    const agents = readText(ctx.root, file)
+    if (agents === null) findings.push(`${file} is missing: run \`basalt-ui sync\``)
     else {
-      const scan = scanBlock(agents, AGENTS_FILE)
-      if (scan === 'absent')
-        findings.push(`${AGENTS_FILE} has no basalt block: run \`basalt-ui sync\``)
+      const scan = scanBlock(agents, file)
+      if (scan === 'absent') findings.push(`${file} has no basalt block: run \`basalt-ui sync\``)
       else if ('error' in scan) findings.push(scan.error)
     }
-    // Only Claude Code lets a CLAUDE.md shadow AGENTS.md; OpenCode prefers AGENTS.md, Codex never reads it.
-    const shadows = harnessesOf(manifest).includes('claude-code') ? claudeMdAbove(ctx.root) : []
-    for (const file of shadows) {
-      findings.push(
-        `${file} exists and shadows ${AGENTS_FILE}; move its content into ${AGENTS_FILE}`,
-      )
+    // `agents` moved the block: the one the default file still holds is stale.
+    if (file !== AGENTS_FILE) {
+      const old = readText(ctx.root, AGENTS_FILE)
+      if (old !== null && scanBlock(old, AGENTS_FILE) !== 'absent') {
+        findings.push(
+          `${AGENTS_FILE} still holds a basalt block, but \`agents\` places it in ${file}: delete the lines from \`<!-- basalt:begin\` to \`<!-- basalt:end -->\``,
+        )
+      }
     }
-    return verdictOf(findings, `${AGENTS_FILE} carries the block; no CLAUDE.md in or above`)
+    // Only Claude Code lets a CLAUDE.md shadow AGENTS.md; OpenCode prefers AGENTS.md, Codex never reads it.
+    const shadows = harnessesOf(manifest).includes('claude-code')
+      ? claudeMdAbove(resolve(ctx.root, dirname(file)))
+      : []
+    for (const shadow of shadows) {
+      findings.push(`${shadow} exists and shadows ${file}; move its content into ${file}`)
+    }
+    return verdictOf(findings, `${file} carries the block; no CLAUDE.md in or above`)
   },
 })
 
@@ -209,8 +219,9 @@ const check7 = (name: string): Check => ({
     const findings = units
       .filter((u) => !existsSync(unitPath(ctx.root, sibling?.repoRoot ?? ctx.root, u.path)))
       .map((u) => `${u.path} is missing at the install root: run \`basalt-ui sync\``)
-    const agents = readText(ctx.root, AGENTS_FILE) ?? ''
-    const scan = scanBlock(agents, AGENTS_FILE)
+    const file = agentsPath(manifest)
+    const agents = readText(ctx.root, file) ?? ''
+    const scan = scanBlock(agents, file)
     const block =
       typeof scan === 'object' && 'start' in scan ? agents.slice(scan.start, scan.end) : ''
     const placed = new Set(

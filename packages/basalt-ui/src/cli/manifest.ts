@@ -17,6 +17,20 @@ export const MANIFEST_PATH = '.basalt/manifest.json'
 export const PROFILES = ['tokens', 'site', 'bridge', 'parts', 'app'] as const
 export type Profile = (typeof PROFILES)[number]
 
+/** Where the block and the design record live unless the manifest says otherwise. */
+export const AGENTS_FILE = 'AGENTS.md'
+export const DESIGN_FILE = 'DESIGN.md'
+/** The block's sentence on a defect in basalt-ui when the manifest sets no `report`. */
+export const DEFAULT_REPORT =
+  'send it with a minimal reproduction (file, command, output) to the tracker in `bugs.url` of `node_modules/basalt-ui/package.json`.'
+
+/** The file the block is spliced into, relative to the install root. */
+export const agentsPath = (manifest: Pick<Manifest, 'agents'>): string =>
+  manifest.agents ?? AGENTS_FILE
+/** The design record, relative to the install root. */
+export const designPath = (manifest: Pick<Manifest, 'design'>): string =>
+  manifest.design ?? DESIGN_FILE
+
 /**
  * Whether every root that takes code is a `site`: the declared roots above `tokens` (a token sheet beside a site does not
  * make it an app), else the manifest's own profile. The one reading sync, doctor and shot share.
@@ -68,6 +82,22 @@ export type Manifest = {
   tokens: TokenOutput[]
   /** The `--extra` file `tokens:css` reads. */
   extra?: string
+  /**
+   * Where the managed block lives, relative to the install root: the AGENTS file of the app this
+   * install serves (`apps/console/AGENTS.md`), so the repo's root file stays about the repo.
+   * Absent reads as `AGENTS.md`.
+   */
+  agents?: string
+  /**
+   * Where the design record lives, relative to the install root (`apps/console/DESIGN.md`): `doctor`
+   * reads it there, `init` seeds it there and the block names it. Absent reads as `DESIGN.md`.
+   */
+  design?: string
+  /**
+   * The block's one sentence on a defect in basalt-ui (where to send it): a repo whose agents file
+   * issues through another channel names it here. Absent reads as `DEFAULT_REPORT`.
+   */
+  report?: string
   /** A sibling install's name prefix for its repo-root rules and skills (`basalt-v3-`, `basalt-v3-<dir>-`). */
   sibling?: string
   /** Fields this version does not know, kept so a newer manifest survives an older `sync`. */
@@ -89,7 +119,7 @@ export type ManifestRead = { manifest: Manifest; format: number } | { error: str
  * The keys the CLI writes: `init`, `sync` and `eject` own them, and the pre-edit guard refuses a
  * hand edit that changes one. Every other key is the consumer's to edit: `profile`, `roots`,
  * `locales`, `catalogs`, `bespoke`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `harnesses`, `hook`,
- * `tokens`, `extra`.
+ * `agents`, `design`, `report`, `tokens`, `extra`.
  */
 export const CLI_OWNED_KEYS = ['format', 'version', 'managed', 'ejected', 'sibling'] as const
 
@@ -104,6 +134,9 @@ const KNOWN = [
   'tokens',
   'extra',
   'sibling',
+  'agents',
+  'design',
+  'report',
   'harnesses',
   'hook',
   'locales',
@@ -131,6 +164,9 @@ const isRelative = (root: string): boolean =>
   !/^([/\\]|[a-zA-Z]:)/.test(root) &&
   !/\n|\r/.test(root) &&
   !root.split('/').includes('..')
+/** A markdown file below the install root: relative, no glob, not a directory. */
+const isMarkdownFile = (path: string): boolean =>
+  isRelative(path) && /\.md$/i.test(path) && !/[*?[\]{}]/.test(path)
 /** The root (`.`, `./.`) would waive the whole project: a bespoke surface is one named directory, no glob. */
 const isBespokeDir = (dir: string): boolean =>
   isRelative(dir) &&
@@ -172,6 +208,9 @@ export function parseManifest(text: string): ManifestRead {
     tokens = [],
     extra,
     sibling,
+    agents,
+    design,
+    report,
     harnesses,
     hook,
     locales,
@@ -207,6 +246,17 @@ export function parseManifest(text: string): ManifestRead {
     (typeof sibling !== 'string' || !/^basalt-v3-[\w-]*$/.test(sibling))
   ) {
     return bad('`sibling` must be a name prefix starting `basalt-v3-`')
+  }
+  for (const [key, value] of [
+    ['agents', agents],
+    ['design', design],
+  ] as const) {
+    if (value !== undefined && !(typeof value === 'string' && isMarkdownFile(value))) {
+      return bad(`\`${key}\` must be a relative path to a .md file below the install root`)
+    }
+  }
+  if (report !== undefined && !(typeof report === 'string' && /^[^\n\r]+$/.test(report.trim()))) {
+    return bad('`report` must be one line of text')
   }
   if (harnesses !== undefined && !(Array.isArray(harnesses) && harnesses.every(isHarness))) {
     return bad('`harnesses` must list claude-code, codex, opencode or pi')
@@ -249,6 +299,9 @@ export function parseManifest(text: string): ManifestRead {
       tokens,
       ...(extra === undefined ? {} : { extra }),
       ...(typeof sibling === 'string' ? { sibling } : {}),
+      ...(typeof agents === 'string' ? { agents } : {}),
+      ...(typeof design === 'string' ? { design } : {}),
+      ...(typeof report === 'string' ? { report: report.trim() } : {}),
       rest: Object.fromEntries(Object.entries(raw).filter(([key]) => !KNOWN.includes(key))),
     },
   }
@@ -280,6 +333,9 @@ export function serializeManifest(m: Manifest): string {
     tokens,
     ...(extra === undefined ? {} : { extra }),
     ...(sibling === undefined ? {} : { sibling }),
+    ...(m.agents === undefined ? {} : { agents: m.agents }),
+    ...(m.design === undefined ? {} : { design: m.design }),
+    ...(m.report === undefined ? {} : { report: m.report }),
     ...rest,
   }
   return `${JSON.stringify(body, null, 2)}\n`

@@ -67,7 +67,7 @@ describe('placement', () => {
       const block = read(dir, 'AGENTS.md')
       expect([profile, block]).toEqual([
         profile,
-        expect.stringContaining('**A defect in basalt-ui**'),
+        expect.stringContaining('**A defect in basalt-ui:**'),
       ])
       expect(block).toContain('bugs.url')
       expect(block).toContain('minimal reproduction')
@@ -93,8 +93,9 @@ describe('placement', () => {
     const dir = installed()
     await cli(['sync'], dir)
     const block = read(dir, 'AGENTS.md')
-    expect(block).toContain('.claude/skills/basalt-design')
-    expect(block).toContain('.claude/rules')
+    expect(block).toContain('`/basalt-design`')
+    expect(block).toContain('`.claude/skills/`')
+    expect(block).toContain('`.claude/rules/`')
   })
 
   it('inv 15: rule `paths:` come from the declared roots, and a changed root shows as drift', async () => {

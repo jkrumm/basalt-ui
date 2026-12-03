@@ -1145,6 +1145,48 @@ describe('init: the budget, the install and the seeds', () => {
     expect(existsSync(join(dir, 'apps/web/.basalt'))).toBe(false)
   })
 
+  it("keeps an app's AGENTS block and DESIGN.md beside it when asked, and the repo root clean", async () => {
+    const dir = repo({
+      'apps/console/package.json': JSON.stringify({ name: 'console' }),
+      'AGENTS.md': '# The repo\n',
+    })
+    put(dir, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
+    const args = [
+      '--profile',
+      'app',
+      '--root',
+      'apps/console/src',
+      '--agents',
+      'apps/console/AGENTS.md',
+      '--design',
+      'apps/console/DESIGN.md',
+    ]
+    const { code } = await runInit(args, join(dir, 'apps/console'))
+    expect(code).toBe(0)
+    expect(read(dir, 'AGENTS.md')).toBe('# The repo\n')
+    expect(read(dir, 'apps/console/AGENTS.md')).toContain('Edit `apps/console/DESIGN.md`')
+    expect(existsSync(join(dir, 'DESIGN.md'))).toBe(false)
+    expect(existsSync(join(dir, 'apps/console/DESIGN.md'))).toBe(true)
+    const manifest = JSON.parse(read(dir, '.basalt/manifest.json'))
+    expect([manifest.agents, manifest.design]).toEqual([
+      'apps/console/AGENTS.md',
+      'apps/console/DESIGN.md',
+    ])
+    const again = await runInit(args, dir)
+    expect(again.code).toBe(0)
+    expect(read(dir, 'AGENTS.md')).toBe('# The repo\n')
+  }, 30_000)
+
+  it('refuses an agents or design path that is no markdown file below the repo', async () => {
+    const dir = repo()
+    for (const flag of ['--agents', '--design']) {
+      for (const bad of ['../AGENTS.md', '/etc/AGENTS.md', 'apps/console']) {
+        const out = await runInit(['--profile', 'tokens', flag, bad], dir)
+        expect([flag, bad, out.code]).toEqual([flag, bad, 1])
+      }
+    }
+  })
+
   it('ends in doctor, and exits 0 on a doctor that reports', async () => {
     const dir = repo()
     const ran: string[] = []

@@ -30,6 +30,8 @@ export const COMMAND_OPTIONS: Record<
     start: { type: 'boolean' },
     harness: { type: 'string' },
     locales: { type: 'string' },
+    agents: { type: 'string' },
+    design: { type: 'string' },
   },
   sync: {
     force: { type: 'boolean' },
@@ -217,6 +219,7 @@ export const USAGE =
   'init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--tokens-out <css>] [--tokens-json-out <json>]\n' +
   '     [--extra <file>] [--accent <#hex>] [--neutral <name>] [--vibrancy <n>] [--selector <sel>] [--no-install]\n' +
   '     [--start] [--harness <claude-code,codex,opencode,pi>] [--locales <en,de,…>]\n' +
+  '     [--agents <path.md>] [--design <path.md>]\n' +
   '  The one door into an install. The profile is declared, never inferred (exit 1 without it); each --root\n' +
   '  (default: the roots already recorded at that profile, else .) is declared with it. Paths are relative to the repo root. Writes .basalt/manifest.json and the\n' +
   "  token outputs, installs the profile's peers within their declared ranges (a pin saved exactly, a range as the range, or as its resolved version where bunfig.toml or .npmrc saves exact) into the workspace package that holds the declared root, with the lockfile's package manager, places the\n" +
@@ -241,6 +244,10 @@ export const USAGE =
   '  lingui compile --strict` first. The compiled catalogues are ignored by git, the linter and the formatter.\n\n' +
   '  --harness names the agent harnesses the layer is placed for (default: the ones whose directory\n' +
   '  is in the repo, else claude-code); it writes `harnesses` in .basalt/manifest.json, which sync reads.\n\n' +
+  '  --agents and --design name where an app in a monorepo keeps its AGENTS block and its DESIGN.md\n' +
+  '  (apps/console/AGENTS.md, apps/console/DESIGN.md); they write `agents` and `design` in the manifest,\n' +
+  '  which sync and doctor read. Default: AGENTS.md and DESIGN.md at the install root. The manifest key\n' +
+  "  `report` replaces the block's one sentence on where a defect in basalt-ui goes.\n\n" +
   'sync [--check] [--force]\n' +
   '  Renders every managed file (the basalt-* rules, skills and reviewer for each harness in `harnesses`,\n' +
   '  the AGENTS.md block, the preset files, the hook shim .basalt/hook.mjs and its entries in each\n' +
