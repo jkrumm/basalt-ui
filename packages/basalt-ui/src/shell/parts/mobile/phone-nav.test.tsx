@@ -15,6 +15,8 @@ import {
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { createNavRuntimeDouble } from '../../core/nav-runtime'
+import type { FavoritesApi } from '../../../page/favorites'
+import { FavoritesContext } from '../../../page/favorites'
 import { RailControlProvider } from '../grid'
 import { control } from '../rail-test-kit'
 import type { CoreNavConfig, CoreNavItem, CoreNavSection } from '../../core/types'
@@ -84,9 +86,20 @@ const THREE: CoreNavConfig = {
 
 const SIGNED_OUT: Account = { status: 'signed-out', onSignIn: () => {} }
 
+const STARRED: FavoritesApi = {
+  entries: [{ id: 'runs', label: 'Runs', href: '/runs' }],
+  toggle() {},
+  remove() {},
+  move() {},
+}
+
 async function mount(
   globalActions: readonly GlobalAction[] = [],
-  { nav = NAV, account = SIGNED_OUT }: { nav?: CoreNavConfig; account?: Account | null } = {},
+  {
+    nav = NAV,
+    account = SIGNED_OUT,
+    starred = false,
+  }: { nav?: CoreNavConfig; account?: Account | null; starred?: boolean } = {},
 ): Promise<void> {
   // A phone: the More rail is drawn only below 840 px, where the rail is not on screen.
   ;(window as unknown as Happy).happyDOM.setViewport({ width: 390, height: 844 })
@@ -94,17 +107,19 @@ async function mount(
   const rootRoute = createRootRoute({
     component: () => (
       <RailControlProvider value={control(false)}>
-        <div data-slot="shell">
-          <PhoneDrawer
-            brand={{ name: 'Basalt' }}
-            runtime={runtime}
-            badges={BADGES}
-            blocks={[]}
-            globalActions={globalActions}
-            settings={undefined}
-            account={account ?? undefined}
-          />
-        </div>
+        <FavoritesContext value={starred ? STARRED : null}>
+          <div data-slot="shell">
+            <PhoneDrawer
+              brand={{ name: 'Basalt' }}
+              runtime={runtime}
+              badges={BADGES}
+              blocks={[]}
+              globalActions={globalActions}
+              settings={undefined}
+              account={account ?? undefined}
+            />
+          </div>
+        </FavoritesContext>
       </RailControlProvider>
     ),
   })
@@ -259,6 +274,26 @@ describe('the section bar', () => {
     const bar = await found('shell-phone-bar')
     expect(bar.querySelectorAll('a, button').length).toBe(3)
     expect(slot('shell-phone-more')).toBeNull()
+  })
+
+  test('a destination the phone leaves out keeps More, since only the rail draws it', async () => {
+    const nav: CoreNavConfig = {
+      sections: [
+        section('main', [
+          item('home', { icon: Icon }),
+          item('runs', { icon: Icon }),
+          item('reports', { icon: Icon }),
+          item('cards', { mobile: false }),
+        ]),
+      ],
+    }
+    await mount([], { nav, account: null })
+    expect(await found('shell-phone-more')).not.toBeNull()
+  })
+
+  test('a starred record keeps More, since only the rail lists it', async () => {
+    await mount([], { nav: THREE, account: null, starred: true })
+    expect(await found('shell-phone-more')).not.toBeNull()
   })
 
   test('a rail with an account behind More keeps More', async () => {

@@ -10,16 +10,17 @@
  * reverses it from where it is.
  */
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
-import { useEffect, useId, useState } from 'react'
+import { useContext, useEffect, useId, useState } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../../../../core/cn'
 import { ControlScopeProvider } from '../../../../core/control-scope'
+import { FavoritesContext } from '../../../../page/favorites'
 import { MOTION_DURATION_MS } from '../../../../tokens/motion'
 import { useKeyboardUp } from './chrome-state'
 import { projectionInput, useNavState } from './host'
 import type { PhoneNavProps } from './host'
 import { useMeasuredHeight } from './measure'
-import { barModel } from './model'
+import { barModel, phoneHidesDestinations } from './model'
 import type { BarSection } from './model'
 import { destinationRows } from './rows'
 import { SearchGlyph } from './parts'
@@ -95,9 +96,11 @@ function SectionRows({
 }
 
 /** The rail behind More holds something the bar does not: rows past the slots, or a part only the rail draws. */
-function railHoldsMore(props: PhoneNavProps, restRows: number): boolean {
+function railHoldsMore(props: PhoneNavProps, restRows: number, starred: boolean): boolean {
   return (
     restRows > 0 ||
+    starred ||
+    phoneHidesDestinations(props.runtime.nav) ||
     props.blocks.length > 0 ||
     props.settings !== undefined ||
     props.account !== undefined ||
@@ -111,6 +114,7 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
   const t = useMessages(common)
   const state = useNavState(props)
   const model = barModel(projectionInput(props, state), props.runtime.nav.sections)
+  const favorites = useContext(FavoritesContext)
   const [openId, setOpenId] = useState<string | null>(null)
   const [shownId, setShownId] = useState<string | null>(null)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -140,7 +144,7 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
         openId={openId}
         listId={listId}
         hidden={keyboard}
-        showMore={railHoldsMore(props, model.more.rows)}
+        showMore={railHoldsMore(props, model.more.rows, (favorites?.entries.length ?? 0) > 0)}
         moreOpen={moreOpen}
         hostRef={barRef}
         onSection={(section) => {
