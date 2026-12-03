@@ -108,7 +108,8 @@ export const rows: readonly RowDef[] = [
     // 18090 -> 18112 (Issue 4418): init refuses a --root that holds a Vite config or index.html (cli/init/index.ts), and doctor check 12 names the directories it searched for one (cli/doctor/app.ts).
     // 18112 -> 18331 (Issue 4417): the adoption baseline, per-file per-rule counts that lint and the edit hooks hold and only lower (cli/lint/baseline.ts, index.ts, hook.ts), and bespoke directories reaching the stylelint preset (cli/presets.ts). Consumer: free-planning-poker, whose room and arena screens needed 84 line waivers to adopt.
     // 18331 -> 18358 (Issue 4414): `tokens:css --pick <token,…>` cuts the sheet to the named tokens and what they reference (cli/tokens-css.ts, help.ts). Consumer: a standalone HTML template that inlines its tokens, the software-factory Console's.
-    ceiling: 18358,
+    // 18358 -> 18468 (Issue 4412): `migrate` matches a `file:` row against the app's own sources and their importers (cli/migrate/), and doctor and `eject --adopt` read which frozen slots a copy lacks and whether adopt would take it, so doctor says delete and import where adopt cannot pass (cli/eject/dropped-slots.ts). Consumer: console, whose nine shadcn copies under components/ui had no row.
+    ceiling: 18468,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -118,6 +119,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 18358,
+      to: 18468,
+      consumer:
+        'software-factory: its console holds nine shadcn copies under components/ui that had no migrate row, and doctor offered an adopt that could not pass (Issue 4412)',
+      repo: 'software-factory',
+    },
     {
       from: 18331,
       to: 18358,
