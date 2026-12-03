@@ -100,16 +100,18 @@ describe('createRunQueue', () => {
     expect(queue.runs()).toHaveLength(0)
   })
 
-  test('old finished runs are dropped, open ones never', async () => {
+  test('old done runs are dropped, open and failed ones never', async () => {
     const queue = createRunQueue()
     const open = gated(undefined, 'open')
     queue.start(open.task)
+    queue.start({ id: 'bad', label: 'bad', run: async () => ({ error: 'no' }) })
     for (let i = 0; i < RUNS_KEPT + 5; i += 1) {
       queue.start({ id: 'quick', label: 'quick', run: async () => {} })
     }
     await settle()
     expect(queue.runs().filter((run) => run.phase === 'done')).toHaveLength(RUNS_KEPT)
     expect(queue.runs().some((run) => run.task === 'open')).toBe(true)
+    expect(queue.runs().some((run) => run.task === 'bad')).toBe(true)
   })
 
   test('the snapshot is stable until something changes', () => {
