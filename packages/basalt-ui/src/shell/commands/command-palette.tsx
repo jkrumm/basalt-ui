@@ -40,6 +40,11 @@ const LazyPaletteSheet = lazy(async () => ({
 
 const NO_SOURCES: readonly PaletteSource[] = []
 
+/** The search field: the first focus of every opening (the dialog's own default is its Close button). */
+function focusSearch(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('[data-slot="command-palette"] input')
+}
+
 /** A source row's result with the source it came from. */
 type SourceHit = { source: PaletteSource; result: ShownResult }
 
@@ -323,7 +328,9 @@ export function CommandPalette({
     <>
       <ShortcutOverlay commands={commands} />
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title={paletteName(t)}>{body}</DialogContent>
+        <DialogContent title={paletteName(t)} initialFocus={focusSearch}>
+          {body}
+        </DialogContent>
       </Dialog>
     </>
   )
