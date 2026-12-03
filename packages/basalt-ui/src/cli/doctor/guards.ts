@@ -9,7 +9,7 @@ import type { WeakenedResult } from '../../lint/weakened'
 import { readBudget } from '../budget'
 import { staleRecord } from '../lint/record'
 import { readFrameworkVersion } from '../index'
-import { MANIFEST_PATH } from '../manifest'
+import { MANIFEST_PATH, designPath } from '../manifest'
 import { renderTokens } from '../tokens-css'
 import { ejectFindings } from './eject'
 import { OXLINT_PRESET } from './wiring'
@@ -47,30 +47,33 @@ const DESIGN_MAX_LINES = 150
 
 function designFindings(ctx: Ctx): string[] {
   const manifest = need(ctx)
-  const text = readText(ctx.root, 'DESIGN.md')
+  const design = designPath(manifest)
+  const text = readText(ctx.root, design)
   if (text === null) {
     return manifest.profile === 'tokens' &&
       Object.values(manifest.roots).every((p) => p === 'tokens')
       ? []
-      : ['DESIGN.md is missing: `basalt-ui init` seeds it']
+      : [
+          `${design} is missing: \`basalt-ui init\` seeds it (\`design\` in ${MANIFEST_PATH} says where it lives)`,
+        ]
   }
   const findings: string[] = []
   const lines = text.replace(/\n$/, '').split('\n')
   if (lines.length > DESIGN_MAX_LINES)
-    findings.push(`DESIGN.md has ${lines.length} lines (max ${DESIGN_MAX_LINES})`)
+    findings.push(`${design} has ${lines.length} lines (max ${DESIGN_MAX_LINES})`)
   if (HEX_LITERAL.test(text))
     findings.push(
-      'DESIGN.md holds a hex literal: the palette is derived, name no value (basalt-app setup: DESIGN.md)',
+      `${design} holds a hex literal: the palette is derived, name no value (basalt-app setup: DESIGN.md)`,
     )
   if (/mantine/i.test(text))
-    findings.push('DESIGN.md mentions Mantine (basalt-app setup: DESIGN.md)')
+    findings.push(`${design} mentions Mantine (basalt-app setup: DESIGN.md)`)
   const at = lines.findIndex((l) => /^##\s+Deviations\b/.test(l))
   if (at !== -1) {
     const section = lines.slice(at + 1)
     const end = section.findIndex((l) => /^##\s/.test(l))
     for (const line of end === -1 ? section : section.slice(0, end)) {
       if (/^\s*[-*]\s/.test(line) && !/none yet/i.test(line) && !REASONED.test(line)) {
-        findings.push(`DESIGN.md deviation without a reason: "${line.trim().slice(0, 60)}"`)
+        findings.push(`${design} deviation without a reason: "${line.trim().slice(0, 60)}"`)
       }
     }
   }
@@ -128,7 +131,7 @@ const check11 = (name: string): Check => ({
     // A check that cannot run is not a pass: the whole check is SKIPPED, and SKIPPED fails.
     if (weak.skipped.length > 0) return { status: 'skipped', detail: weak.skipped.join('; ') }
     return pass(
-      'the eject ceiling holds, the record is current, ejects are intact, no guard is weakened, DESIGN.md is within bounds',
+      'the eject ceiling holds, the record is current, ejects are intact, no guard is weakened, the design record is within bounds',
     )
   },
 })

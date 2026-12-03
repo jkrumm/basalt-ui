@@ -147,7 +147,8 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
   }
 
   const bases = repo === root ? [root] : [root, repo]
-  const before = agentFiles(bases)
+  const agents = [plan.agents]
+  const before = agentFiles(bases, agents)
   const applied = applySync(root, manifest, plan, opts.force === true, repo)
   applyEjected(root, ejects)
   migrateBudget(root)
@@ -163,7 +164,7 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
       console.log(`  ${path}${shadowed.has(path) ? `: ${shadowNote(path)}` : ''}`)
   }
   for (const problem of install.problems) console.error(`✖ basalt-ui sync: ${problem}`)
-  const note = opts.note === false ? null : sessionNote(before, bases)
+  const note = opts.note === false ? null : sessionNote(before, bases, agents)
   if (note !== null) console.log(`\n${note}`)
   return ejects.conflicts.length + ejects.errors.length + install.problems.length === 0 ? 0 : 1
 }

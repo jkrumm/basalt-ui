@@ -47,7 +47,7 @@ function placed(bases: readonly string[]): { skills: string[]; agents: string[] 
 
 /** The note's first line: what a running session already has and what it lacks. */
 export const SESSION_NOTE =
-  'Agent sessions: a running session, the one that ran this command included, already has the rules the AGENTS.md block lists and, where its harness runs one, the edit hook (.basalt/hook.mjs). Skills and the reviewer agent load only when a session starts.'
+  'Agent sessions: a running session, the one that ran this command included, already has the path-scoped rules and, where its harness runs one, the edit hook (.basalt/hook.mjs). Skills and the reviewer agent load only when a session starts.'
 
 /** The same line for an install that places no reviewer agent (a `site`): it names none. */
 export const SESSION_NOTE_NO_REVIEWER = SESSION_NOTE.replace(
@@ -129,13 +129,16 @@ function walk(dir: string, skip: string, seen: Set<string>, out: AgentFiles): vo
 }
 
 /** The agent-read files under each base directory (the install root, and its repo root when a sibling). */
-export function agentFiles(bases: readonly string[]): AgentFiles {
+export function agentFiles(
+  bases: readonly string[],
+  agents: readonly string[] = [AGENTS_FILE],
+): AgentFiles {
   const out: AgentFiles = new Map()
   for (const base of new Set(bases)) {
     for (const dir of new Set(MANAGED_DIRS.map((d) => d.split('/')[0] ?? d))) {
       walk(join(base, dir), join(base, WORKTREES), new Set(), out)
     }
-    for (const rel of [SHIM, AGENTS_FILE, ...HOOK_ADAPTERS.map((a) => a.path)]) {
+    for (const rel of [SHIM, ...agents, ...HOOK_ADAPTERS.map((a) => a.path)]) {
       const path = join(base, rel)
       const info = statOf(path)
       if (info !== null && info.isFile()) out.set(path, `${info.size}:${info.mtimeMs}`)
@@ -145,8 +148,12 @@ export function agentFiles(bases: readonly string[]): AgentFiles {
 }
 
 /** The session note when any agent-read file was written, changed or removed since `before`; null otherwise. */
-export function sessionNote(before: AgentFiles, bases: readonly string[]): string | null {
-  const after = agentFiles(bases)
+export function sessionNote(
+  before: AgentFiles,
+  bases: readonly string[],
+  agents: readonly string[] = [AGENTS_FILE],
+): string | null {
+  const after = agentFiles(bases, agents)
   const paths = new Set([...before.keys(), ...after.keys()])
   for (const path of paths) {
     if (before.get(path) !== after.get(path)) return sessionNoteText(bases)

@@ -2,7 +2,7 @@
 
 > Seeded by `basalt-ui init`, then yours: `sync` never rewrites it and no version is stamped here
 > (run `basalt-ui doctor` for the version). It records this app's intent and its narrow deltas; the law is in
-> the `basalt-*` rules the `AGENTS.md` block lists. The managed `AGENTS.md` block states the precedence once and does not
+> the `basalt-*` rules the `AGENTS.md` block points at. The managed `AGENTS.md` block states the precedence once and does not
 > import this file, so an agent reads it by name before it designs a screen.
 
 ## Identity

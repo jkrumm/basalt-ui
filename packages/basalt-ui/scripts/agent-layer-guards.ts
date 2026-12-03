@@ -223,22 +223,15 @@ function logicalCode(lines: readonly Line[]): Snippet[] {
 
 // ─── Guard 1: one bullet per shipped skill ───────────────────────────────────
 
-/** Each skill has a "- /<name>:" bullet with 20+ characters of text, and the block lists the rules and says which harness lints an edit. */
+/** Each skill is named in the block as `/<name>`, and the block says where the rules are and which harness lints an edit. */
 export function skillLines(blockText: string, skillNames: readonly string[]): string[] {
-  const bullets = skillNames.flatMap((name) => {
-    const bullet = new RegExp('^- `/' + escapeRegExp(name) + '`:(.*)$', 'm')
-    const text = (bullet.exec(blockText)?.[1] ?? '').trim()
-    if (text.length >= 20) return []
-    return [`skill /${name}: no bullet "- /${name}:" with 20 characters of text`]
-  })
-  const literals = ['{{RULES}}', '{{HOOK}}']
+  const bullets = skillNames
+    .filter((name) => !blockText.includes('`/' + name + '`'))
+    .map((name) => `skill /${name}: not named in the block as \`/${name}\``)
+  const literals = ['{{RULES_AT}}', '{{HOOK}}']
     .filter((literal) => !blockText.includes(literal))
     .map((literal) => `block: missing "${literal}"`)
   return [...bullets, ...literals]
-}
-
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 // ─── Guard 2: no repo-only apps/ paths ───────────────────────────────────────

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { ruleSettings } from '../../lint/preset'
 import { SLOTS } from '../../ui/slots'
-import { cleanupTrees, makeTree, runCheck } from './fixture.test'
+import { cleanupTrees, editManifest, makeTree, runCheck } from './fixture.test'
 
 afterEach(cleanupTrees)
 
@@ -141,6 +141,24 @@ describe('check 6: AGENTS block, no CLAUDE.md', () => {
     const r = await runCheck(makeTree('app', { 'CLAUDE.md': '# shadow\n' }), 6)
     expect(r.status).toBe('fail')
     expect(r.detail).toContain('CLAUDE.md')
+  })
+
+  it('reads the block where `agents` places it, and names the one left in AGENTS.md', async () => {
+    const dir = makeTree('app')
+    editManifest(dir, (m) => void (m.agents = 'apps/web/AGENTS.md'))
+    const missing = await runCheck(dir, 6)
+    expect(missing.status).toBe('fail')
+    expect(missing.detail).toContain('apps/web/AGENTS.md is missing')
+
+    mkdirSync(resolve(dir, 'apps/web'), { recursive: true })
+    writeFileSync(resolve(dir, 'apps/web/AGENTS.md'), read(dir, 'AGENTS.md'))
+    const stale = await runCheck(dir, 6)
+    expect(stale.status).toBe('fail')
+    expect(stale.detail).toContain('AGENTS.md still holds a basalt block')
+
+    writeFileSync(resolve(dir, 'AGENTS.md'), '# The repo\n')
+    expect((await runCheck(dir, 6)).status).toBe('pass')
+    expect((await runCheck(dir, 7)).status).toBe('pass')
   })
 })
 

@@ -19,10 +19,10 @@ import { renderRulePaths } from '../index'
 import { HARNESS_NAMES, HOOK_ADAPTERS, HOOK_TARGETS, harnessesOf, placementFor } from '../harness'
 import type { Harness, HookAdapter } from '../harness'
 import { hooksObject, mergeSettings, SHIM, stripHookEntries } from '../lint/settings'
-import { isSiteManifest } from '../manifest'
+import { DEFAULT_REPORT, designPath, isSiteManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import { renderTokens } from '../tokens-css'
-import { portableSkill, rulePaths, subagentFor } from './formats'
+import { portableSkill, subagentFor } from './formats'
 import { REPO, renameRefs, siblingName } from './sibling'
 import type { Sibling } from './sibling'
 
@@ -252,7 +252,7 @@ export function renderBlock(
     .replace(/\n{3,}/g, '\n\n')
     .trim()
   // A mixed install places the site skill for its site roots: the app block names it beside the app skills.
-  if (!site && profiles.includes('site')) block = withSiteSkill(block, pkgRoot)
+  if (!site && profiles.includes('site')) block = withSiteSkill(block)
   return sibling === null ? block : renameRefs(block, sibling.prefix, skillNames(pkgRoot))
 }
 
@@ -286,13 +286,13 @@ function layerVars(
   const harnesses = harnessesOf(manifest)
   const placement = placementFor(manifest)
   const site = isSiteManifest(manifest)
-  const rules = units
-    .filter((u) => u.source?.startsWith('agent/rules/') === true)
-    .map((u) => {
-      const scope = rulePaths(u.content)
-      const stem = posixRepo(u.path).split('/').at(-1)?.replace(/\.md$/, '') ?? ''
-      return `- ${code(stem)} (${scope.length === 0 ? 'every file' : scope.map(code).join(', ')}): ${code(posixRepo(u.path))}`
-    })
+  const ruleDirs = [
+    ...new Set(
+      units
+        .filter((u) => u.source?.startsWith('agent/rules/') === true)
+        .map((u) => posixRepo(u.path).split('/').slice(0, -1).join('/')),
+    ),
+  ]
   const skillDirs = placement.skills.map((dir) => {
     const readers = (SKILL_READERS[dir] ?? []).filter((h) => harnesses.includes(h))
     // OpenCode reads both: it is named beside the one placed for it alone.
@@ -302,10 +302,11 @@ function layerVars(
         : readers
     return `${code(`${dir}/`)} (${names(shown)})`
   })
-  const reviewer = units
-    .filter((u) => u.source?.startsWith('agent/reviewer/') === true)
-    .filter((u) => (u.source?.includes('basalt-site-reviewer') === true) === site)
-    .map((u) => code(posixRepo(u.path)))
+  const placedReviewer = units.some(
+    (u) =>
+      u.source?.startsWith('agent/reviewer/') === true &&
+      (u.source.includes('basalt-site-reviewer') === true) === site,
+  )
   const hooked: Harness[] = unhookedInstall
     ? []
     : [...placement.hooks, ...placement.adapters]
@@ -321,11 +322,9 @@ function layerVars(
             ? ''
             : `\`.basalt/hook.mjs\` lints each edit in ${names(hooked)} as it is written and refuses an edit of a managed file.`,
           hooked.includes('codex') ? 'Codex runs it once you trust it in `/hooks`.' : '',
-          hooked.includes('pi')
-            ? 'Pi runs it when started in this directory, once you trust the project.'
-            : '',
+          hooked.includes('pi') ? 'Pi runs it once you trust the project.' : '',
           hooked.includes('opencode')
-            ? `OpenCode 2 has no end-of-turn re-check and OpenCode 1 loads no hook: there, ${lintFirst}.`
+            ? `OpenCode 1 loads no hook and OpenCode 2 has no end-of-turn re-check: there, ${lintFirst}.`
             : '',
           unhooked.length === 0
             ? ''
@@ -335,31 +334,24 @@ function layerVars(
           .filter((s) => s !== '')
           .join(' ')
   const load = harnesses.includes('claude-code')
-    ? 'Claude Code loads each by its paths; any other agent reads the rule whose paths match a file before it edits that file'
-    : 'read the rule whose paths match a file before you edit that file'
+    ? 'Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits'
+    : 'each names its paths: read the one that matches before you edit'
   return {
-    RULES: rules.length === 0 ? '' : `**Rules** (one file each; ${load}):\n\n${rules.join('\n')}`,
+    RULES_AT: ruleDirs.map((dir) => code(`${dir}/`)).join(' and '),
+    LOAD: load,
+    DESIGN: designPath(manifest),
+    REPORT: manifest.report ?? DEFAULT_REPORT,
     SKILLS_AT: skillDirs.join(' and '),
-    SKILL_DIR: placement.skills[0] ?? '.agents/skills',
-    REVIEWER_AT:
-      reviewer.length === 0
-        ? `no subagent in Pi: hand \`node_modules/basalt-ui/agent/reviewer/${site ? 'basalt-site-reviewer' : 'basalt-design-reviewer'}.md\` to a fresh session`
-        : reviewer.join(', '),
+    REVIEWER: placedReviewer
+      ? `; the \`basalt-${site ? 'site' : 'design'}-reviewer\` subagent`
+      : '',
     HOOK: hook,
   }
 }
 
-/** The app block with the site block's skill bullet after the last skill bullet. */
-function withSiteSkill(block: string, pkgRoot: string): string {
-  const siteBlock = resolve(pkgRoot, SITE_BLOCK_TEMPLATE)
-  const bullet = existsSync(siteBlock)
-    ? /^- `\/basalt-site`:.*$/m.exec(readFileSync(siteBlock, 'utf8'))?.[0]
-    : undefined
-  if (bullet === undefined) return block
-  const skills = [...block.matchAll(/^- `\/basalt-[a-z-]+`:.*$/gm)].at(-1)
-  if (skills === undefined) return `${block}\n\n${bullet}`
-  const at = (skills.index ?? 0) + skills[0].length
-  return `${block.slice(0, at)}\n${bullet}${block.slice(at)}`
+/** The app block with the site skill named after the app skills. */
+function withSiteSkill(block: string): string {
+  return block.replace('`/basalt-app`', (app) => `${app}, \`/basalt-site\``)
 }
 
 export const HOOK_TEMPLATE = 'agent/templates/hook.mjs.tpl'

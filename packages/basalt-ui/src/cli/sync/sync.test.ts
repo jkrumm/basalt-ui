@@ -330,6 +330,17 @@ describe('the AGENTS block', () => {
     expect(read(dir, 'AGENTS.md')).toBe(first)
   })
 
+  it('places the block in the file `agents` names and leaves the root AGENTS.md alone', () => {
+    const dir = consumer('single-root')
+    writeManifest(dir, { ...manifestOf(dir), agents: 'apps/web/AGENTS.md' })
+    expect(run(dir).code).toBe(0)
+    expect(read(dir, 'AGENTS.md')).toBe('# Host\n\nKeep this.\n')
+    expect(read(dir, 'apps/web/AGENTS.md').startsWith(BEGIN)).toBe(true)
+    expect(run(dir, { check: true }).code).toBe(0)
+    write(dir, 'apps/web/AGENTS.md', '# App\n')
+    expect(run(dir, { check: true }).log).toContain('apps/web/AGENTS.md: basalt block missing')
+  })
+
   it('creates AGENTS.md when the host file is missing', () => {
     const dir = consumer('root-dot')
     run(dir)
@@ -415,6 +426,21 @@ describe('the manifest', () => {
     expect(parseManifest(serializeManifest(after))).toEqual({ manifest: after, format: 1 })
   })
 
+  it('keeps agents, design and report through a sync and a round trip', () => {
+    const dir = consumer('single-root')
+    const keys = {
+      agents: 'apps/web/AGENTS.md',
+      design: 'apps/web/DESIGN.md',
+      report: 'file it with the factory.',
+    }
+    writeManifest(dir, { ...manifestOf(dir), ...keys })
+    run(dir)
+    const after = manifestOf(dir)
+    expect({ agents: after.agents, design: after.design, report: after.report }).toEqual(keys)
+    expect(after.rest).toEqual({})
+    expect(parseManifest(serializeManifest(after))).toEqual({ manifest: after, format: 1 })
+  })
+
   it('records the digest of the raw bytes it wrote', () => {
     const dir = consumer('single-root')
     run(dir)
@@ -434,6 +460,11 @@ describe('the manifest', () => {
     ['a root with a bad profile', '{"profile":"app","roots":{"src":"nope"}}'],
     ['malformed tokens', '{"profile":"app","tokens":[{"out":"a.css","format":"scss","flags":[]}]}'],
     ['a non-string extra', '{"profile":"app","extra":3}'],
+    ['an absolute agents path', '{"profile":"app","agents":"/x/AGENTS.md"}'],
+    ['an agents path that leaves the install', '{"profile":"app","agents":"../AGENTS.md"}'],
+    ['a design path that is no markdown file', '{"profile":"app","design":"apps/web"}'],
+    ['a design glob', '{"profile":"app","design":"apps/*/DESIGN.md"}'],
+    ['a report over two lines', '{"profile":"app","report":"one\\ntwo"}'],
   ])('rejects %s with an error and no stack', (_label, text) => {
     expect('error' in parseManifest(text)).toBe(true)
   })
