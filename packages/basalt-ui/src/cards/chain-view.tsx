@@ -64,7 +64,7 @@ const NODE =
 const TARGET =
   'w-full hover:bg-accent focus-ring focus-visible:-outline-offset-2 group-data-focused/node:bg-accent'
 /** A node waiting on an open blocker is outlined in the warn tone, its whole border, never one edge. */
-const BLOCKED = 'border-warn'
+const BLOCKED = 'border border-warn'
 
 function Face({
   face,
@@ -165,9 +165,9 @@ function StepIcon({ d }: { d: string }): ReactElement {
  * A dependency chain: nodes that wait on other nodes, drawn left to right with each blocker left
  * of what waits on it. Every edge leaves its blocker at the middle of the right side and ends in an
  * arrowhead at the middle of the waiting node's left side; one from an open node is solid in the
- * warn hue and reads "blocks", one from a done node is dashed and reads "done", and a node waiting
- * on an open blocker is outlined in the warn tone. The graph opens fitted to its width (never below
- * half size) in a frame no taller than the page's visible scroll area: a drag on empty canvas, the
+ * warn hue, one from a done node is dashed, and the legend names these styles "blocks" and "done".
+ * A node waiting on an open blocker is outlined in the warn tone. The graph opens fitted to its
+ * width (never below half size) in a frame no taller than the page's visible scroll area: a drag on empty canvas, the
  * wheel and one finger pan it, Ctrl or Cmd with the wheel, a pinch, the zoom buttons and the
  * `+`, `-` and `0` keys zoom it. Pointing at a node (or focusing its row) lights its whole trace,
  * every node it waits on and every node waiting on it; Focus (or `F`) holds that trace and zooms
