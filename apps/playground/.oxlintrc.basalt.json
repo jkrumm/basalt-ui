@@ -15,7 +15,7 @@
   ],
   "jsPlugins": [
     "basalt-ui/lint",
-    "@shadcn/lint"
+    "basalt-ui/lint/shadcn"
   ],
   "settings": {
     "shadcn": {

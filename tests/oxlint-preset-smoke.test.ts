@@ -131,9 +131,23 @@ async function scaffold(dir: string): Promise<void> {
     naming: 'lint.mjs',
   })
   if (!build.success) throw new Error(`plugin bundle failed: ${build.logs.join('\n')}`)
+  // The bought rules' wrapper: `@shadcn/lint` stays external and resolves through the symlink below.
+  const wrapper = await Bun.build({
+    entrypoints: [join(PKG, 'src/lint/shadcn.ts')],
+    outdir: join(nm, 'basalt-ui'),
+    target: 'node',
+    format: 'esm',
+    naming: 'shadcn.mjs',
+    external: ['@shadcn/lint'],
+  })
+  if (!wrapper.success) throw new Error(`wrapper bundle failed: ${wrapper.logs.join('\n')}`)
   writeFileSync(
     join(nm, 'basalt-ui/package.json'),
-    JSON.stringify({ name: 'basalt-ui', type: 'module', exports: { './lint': './lint.mjs' } }),
+    JSON.stringify({
+      name: 'basalt-ui',
+      type: 'module',
+      exports: { './lint': './lint.mjs', './lint/shadcn': './shadcn.mjs' },
+    }),
   )
   for (const profile of SHIPPED) {
     copyFileSync(
@@ -622,6 +636,29 @@ describe('zones and roots', () => {
       expect(outside.map((d) => d.code)).toContain('basalt(viewport-keyed)')
       if (profile === 'bridge') expect(inside).toEqual([])
       else expect(inside.map((d) => d.code)).toContain('basalt(viewport-keyed)')
+    }
+  })
+
+  it('a tv the file defines itself reads no string argument as a class; an imported tv still does', () => {
+    const local = `const tv = (room: string, command: string, args?: string) => room + command + args
+export const a = tv('lamp', 'on', 'hello')
+export function cva(...parts: string[]) {
+  return parts.join('')
+}
+export const b = cva('lamp', 'on')`
+    const imported = `import { tv } from 'tailwind-variants'
+export const c = tv({ base: 'rounded-huge' })`
+    for (const profile of ['bridge', 'parts', 'app'] as const) {
+      const dir = join(tmp, `local-tv-${profile}`)
+      write(
+        join(dir, '.oxlintrc.json'),
+        JSON.stringify({ extends: [`../${extend(profile).slice(2)}`] }),
+      )
+      write(join(dir, 'src/local.ts'), local)
+      write(join(dir, 'src/imported.ts'), imported)
+      const found = lint(dir).filter((d) => d.code === 'shadcn(no-unknown-classes)')
+      expect(found.filter((d) => d.filename === 'src/local.ts')).toEqual([])
+      expect(found.filter((d) => d.filename === 'src/imported.ts')).not.toEqual([])
     }
   })
 
