@@ -13,6 +13,13 @@ runs:
       uses: oven-sh/setup-bun@v2
       # Built-in caching keyed on bun.lock
 
+    # A stalled registry connection once hung this install for the whole job timeout. Each attempt gets its own short limit
+    # (timeout -k: KILL 30 s after TERM) and one retry follows a hang or a failure; the calling step's timeout-minutes bounds both.
     - name: Install dependencies
       shell: bash
-      run: bun install --frozen-lockfile
+      run: |
+        for attempt in 1 2; do
+          timeout -k 30 300 bun install --frozen-lockfile && exit 0
+          echo "bun install attempt $attempt failed or hung" >&2
+        done
+        exit 1
