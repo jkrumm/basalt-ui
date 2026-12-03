@@ -90,6 +90,10 @@
     </section>
     <a class="away" href="#top">Skip to content</a>
     <div class="collapsed"><p>A closed panel</p></div>
+    <!-- An absolute box escapes a static box that clips: it is drawn in full. -->
+    <div style="width: 40px; height: 20px; overflow: hidden">
+      <span style="position: absolute; left: 120px; white-space: nowrap">a floating badge</span>
+    </div>
     <!-- Cut on purpose: the test excuses it with `allow`. -->
     <div class="deliberate">a label far too long</div>
   </body>
