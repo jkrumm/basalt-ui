@@ -66,6 +66,16 @@ function readVersion(): string {
 }
 
 describe('tokens:css', () => {
+  it('records no --out path, so a --check from another directory agrees with the file', () => {
+    const header = emit([], 'nested/tokens.css').split('\n')[1]
+    expect(header).toBe(`/* basalt-ui ${VERSION} — \`basalt-ui tokens:css\` */`)
+    const { value, log } = capture(() =>
+      tokensCss(['--check', '--out', 'tokens.css'], resolve(dir, 'nested')),
+    )
+    expect(value).toBe(0)
+    expect(log).toContain('is up to date')
+  })
+
   it('with no flags emits exactly what emitTokensCss() returns, under the header', () => {
     expect(body([])).toBe(expected({ version: VERSION }))
   })
@@ -181,13 +191,11 @@ describe('tokens:css --format json', () => {
   it('writes what emitJsonText returns, under its own provenance', () => {
     const text = emit(['--format', 'json'], 'tokens.json')
     const parsed = JSON.parse(text)
-    expect(parsed.$provenance).toBe(
-      `basalt-ui ${VERSION} — \`basalt-ui tokens:css --format json --out tokens.json\``,
-    )
+    expect(parsed.$provenance).toBe(`basalt-ui ${VERSION} — \`basalt-ui tokens:css --format json\``)
     expect(text).toBe(
       emitJsonText({
         version: VERSION,
-        command: 'basalt-ui tokens:css --format json --out tokens.json',
+        command: 'basalt-ui tokens:css --format json',
       }),
     )
     expect(parsed.schemes.light['chart-1']).toMatch(/^#[0-9a-f]{6}$/)
@@ -268,9 +276,20 @@ describe('tokens:css --extra', () => {
     tokensCss(extra(), dir)
     const [line1, line2] = read('app-tokens.css').split('\n')
     expect(line1).toBe(GENERATED_HEADER_LINE)
-    expect(line2).toBe(
-      `/* basalt-ui ${VERSION} — \`basalt-ui tokens:css --extra ${FILE} --out app-tokens.css\` */`,
+    expect(line2).toBe(`/* basalt-ui ${VERSION} — \`basalt-ui tokens:css --extra <file>\` */`)
+  })
+
+  it('records the --extra path as a placeholder, so a check from another directory agrees', () => {
+    write({ series: { usage: SERIES } })
+    expect(tokensCss(['--extra', FILE, '--out', 'nested/app-tokens.css'], dir)).toBe(0)
+    const { value, log } = capture(() =>
+      tokensCss(
+        ['--extra', `../${FILE}`, '--out', 'app-tokens.css', '--check'],
+        resolve(dir, 'nested'),
+      ),
     )
+    expect(value).toBe(0)
+    expect(log).toContain('is up to date')
   })
 
   it('uses the scheme selectors of the stock sheet', () => {
@@ -430,8 +449,8 @@ describe('tokens:css --check', () => {
   it('FAILS when line 2 names different flags — the invocation line 1 points at is gated', () => {
     const lines = emit([]).split('\n')
     lines[1] = (lines[1] as string).replace(
-      '`basalt-ui tokens:css --out out.css`',
-      '`basalt-ui tokens:css --vibrancy 1 --out out.css`',
+      '`basalt-ui tokens:css`',
+      '`basalt-ui tokens:css --vibrancy 1`',
     )
     writeFileSync(resolve(dir, 'out.css'), lines.join('\n'))
     expect(check('out.css').code).toBe(1)
@@ -458,7 +477,7 @@ describe('tokens:css --check', () => {
   it('the header itself is unchanged — the `@generated` exemption needs both lines verbatim', () => {
     const lines = emit([]).split('\n')
     expect(lines[0]).toBe(GENERATED_HEADER_LINE)
-    expect(lines[1]).toMatch(/^\/\* basalt-ui [\d.]+ — `basalt-ui tokens:css --out out\.css` \*\/$/)
+    expect(lines[1]).toMatch(/^\/\* basalt-ui [\d.]+ — `basalt-ui tokens:css` \*\/$/)
   })
 })
 

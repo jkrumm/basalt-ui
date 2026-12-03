@@ -32,7 +32,7 @@ function flagValue(flags: string[], name: string): string | undefined {
  * basalt starts reporting its own output again (116 findings in rollhook's token sheet).
  */
 function generatedHeader(version: string, command: string, flags: string[]): string {
-  const shown = flags.filter((f) => f !== '--check')
+  const shown = recordedFlags(flags)
   const invocation = shown.length === 0 ? command : `${command} ${shown.join(' ')}`
   return `${GENERATED_HEADER_LINE}\n/* basalt-ui ${version} — \`basalt-ui ${invocation}\` */\n`
 }
@@ -197,8 +197,21 @@ function readAccents(flags: string[]): { names: AccentName[] } | { error: string
 
 /** `tokens:css <flags minus --check>`: the invocation line 2 of the header (and `$provenance`) records. */
 function invocationOf(flags: string[]): string {
-  const shown = flags.filter((f) => f !== '--check')
+  const shown = recordedFlags(flags)
   return shown.length === 0 ? 'basalt-ui tokens:css' : `basalt-ui tokens:css ${shown.join(' ')}`
+}
+
+/**
+ * The flags line 2 records. `--out` and `--extra` take paths read from the cwd, so neither is recorded as
+ * typed (a check from another directory would drift): `--out` is dropped, `--extra` shows `<file>`.
+ */
+function recordedFlags(flags: string[]): string[] {
+  return flags.flatMap((f, i) => {
+    const prev = flags[i - 1]
+    if (f === '--check' || f === '--out' || prev === '--out') return []
+    if (prev === '--extra') return []
+    return f === '--extra' ? ['--extra', '<file>'] : [f]
+  })
 }
 
 /** What one `tokens:css` run emits: files to `--out` (paths as given), or the stylesheet for stdout. */
