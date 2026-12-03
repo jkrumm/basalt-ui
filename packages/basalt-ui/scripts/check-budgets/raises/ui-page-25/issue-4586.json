@@ -1,5 +1,5 @@
 {
-  "by": 150,
+  "by": 40,
   "consumer": "the room draws its own top bar outside `Page` and a status card whose title is a sentence (Issue 4586); `CardBand` takes `wrap`, so a title that is a sentence wraps instead of ending in an ellipsis and the room drops its raw `h2` waiver",
   "repo": "free-planning-poker"
 }
