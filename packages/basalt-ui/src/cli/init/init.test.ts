@@ -647,6 +647,56 @@ describe('init: the budget, the install and the seeds', () => {
     ])
   })
 
+  it('writes no second oxfmt config beside oxfmt.config.ts, and prints the ignore lines', async () => {
+    for (const name of ['oxfmt.config.ts', '.oxfmtrc.jsonc']) {
+      const dir = repo({ [name]: "export default { ignorePatterns: ['dist/**'] }\n" })
+      const { log } = await runInit(['--profile', 'bridge', '--root', 'src'], dir)
+      expect(existsSync(join(dir, '.oxfmtrc.json'))).toBe(false)
+      expect(read(dir, name)).toBe("export default { ignorePatterns: ['dist/**'] }\n")
+      expect(log).toContain(`add to ignorePatterns in ${name}`)
+      expect(log).toContain('src/tokens.css')
+      expect(JSON.parse(read(dir, 'package.json')).scripts?.format).toBe('oxfmt .')
+    }
+  })
+
+  it("a sibling app writes no .oxfmtrc.json beside the repo root's oxfmt.config.ts", async () => {
+    const root = repo({ 'oxfmt.config.ts': 'export default {}\n' })
+    put(root, 'apps/web/package.json', JSON.stringify({ name: 'web', basalt: { sibling: true } }))
+    const { log } = await runInit(['--profile', 'app', '--root', 'src'], join(root, 'apps/web'))
+    expect(existsSync(join(root, 'apps/web/.oxfmtrc.json'))).toBe(false)
+    expect(log).toContain('add to ignorePatterns in ../../oxfmt.config.ts')
+  })
+
+  it("a sibling app adds no lint or format script beside the repo root's Makefile", async () => {
+    const root = repo({ Makefile: 'check-v3:\n\ttrue\n' })
+    put(root, 'apps/web/package.json', JSON.stringify({ name: 'web', basalt: { sibling: true } }))
+    await runInit(['--profile', 'app', '--root', 'src'], join(root, 'apps/web'))
+    const scripts = JSON.parse(read(root, 'apps/web/package.json')).scripts ?? {}
+    expect(scripts.lint).toBeUndefined()
+    expect(scripts.format).toBeUndefined()
+  })
+
+  it('adds no root lint or format script beside a Makefile or a check script', async () => {
+    const made = repo({ Makefile: 'check:\n\ttrue\n' })
+    const { log } = await runInit(['--profile', 'app', '--root', 'src'], made)
+    const scripts = JSON.parse(read(made, 'package.json')).scripts ?? {}
+    expect(scripts.lint).toBeUndefined()
+    expect(scripts.format).toBeUndefined()
+    expect(log).toContain('run `basalt-ui lint` from the Makefile or the check script')
+
+    const gated = repo()
+    put(
+      gated,
+      'package.json',
+      JSON.stringify({ name: 'fixture', scripts: { check: 'make check' } }),
+    )
+    await runInit(['--profile', 'app', '--root', 'src'], gated)
+    const gatedScripts = JSON.parse(read(gated, 'package.json')).scripts
+    expect(gatedScripts.check).toBe('make check')
+    expect(gatedScripts.lint).toBeUndefined()
+    expect(gatedScripts.format).toBeUndefined()
+  })
+
   it("an app ignores the router's generated tree for the linter and the formatter", async () => {
     const dir = repo({ '.oxlintrc.json': JSON.stringify({ extends: ['./.oxlintrc.basalt.json'] }) })
     await runInit(['--profile', 'app', '--root', 'src'], dir)

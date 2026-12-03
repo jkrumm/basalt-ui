@@ -266,10 +266,32 @@ export const readPackage = (dir: string): PackageJson | null => {
   }
 }
 
-/** True when the repo formats with Prettier and has no `.oxfmtrc.json`: then `oxfmt` is not its formatter. */
+/** The config files oxfmt loads besides `.oxfmtrc.json`; it refuses to run when two of them exist. */
+const OXFMT_OTHER_CONFIGS = [
+  'oxfmt.config.ts',
+  'oxfmt.config.mts',
+  'oxfmt.config.cts',
+  'oxfmt.config.js',
+  'oxfmt.config.mjs',
+  'oxfmt.config.cjs',
+  '.oxfmtrc.jsonc',
+]
+
+/** The repo's own oxfmt config when it is not `.oxfmtrc.json` (a code or commented file `init` cannot rewrite). */
+export function otherOxfmtConfig(root: string): { dir: string; name: string } | null {
+  // A sibling app is formatted by the repo root's config when it has none of its own.
+  for (const dir of isSiblingApp(root) ? [root, findRepoRoot(root)] : [root]) {
+    const name = OXFMT_OTHER_CONFIGS.find((file) => readText(dir, file) !== null)
+    if (name !== undefined) return { dir, name }
+  }
+  return null
+}
+
+/** True when the repo formats with Prettier and has no oxfmt config: then `oxfmt` is not its formatter. */
 export function formatsWithPrettier(root: string): boolean {
   return (
     readText(root, '.oxfmtrc.json') === null &&
+    otherOxfmtConfig(root) === null &&
     (readText(root, '.prettierignore') !== null ||
       readPackage(root)?.devDependencies?.['prettier'] !== undefined)
   )
@@ -572,6 +594,17 @@ function ignoreFile(ctx: Ctx): void {
     return say(`.prettierignore: ignores ${add.join(', ')}`)
   }
 
+  const other = oxfmt === null ? otherOxfmtConfig(ctx.root) : null
+  if (other !== null) {
+    // A second config file makes oxfmt refuse both: the repo's own gets the lines by hand.
+    const text = readText(other.dir, other.name) ?? ''
+    const add = ignored.filter((p) => !text.includes(p))
+    if (add.length === 0) return
+    return void ctx.todo.push(
+      `add to ignorePatterns in ${relative(ctx.root, join(other.dir, other.name))} (init writes no second oxfmt config): ${add.join(', ')}`,
+    )
+  }
+
   if (oxfmt === null) {
     const settings = rootFormatterSettings(ctx)
     if (settings === null)
@@ -689,6 +722,10 @@ export function wireLintScript(ctx: Ctx): void {
     return void ctx.todo.push('run `basalt-ui lint` from a package script, lefthook or make check')
   }
   const lint = pkg.scripts?.['lint']
+  // A Makefile or a `check` script is the repo's gate already: a second `lint` script would be a rival.
+  if (lint === undefined && ownsGate(ctx.root, pkg)) {
+    return void ctx.todo.push('run `basalt-ui lint` from the Makefile or the check script')
+  }
   if (lint !== undefined && lint !== 'oxlint' && lint !== 'eslint .') return
   const scripts = {
     ...pkg.scripts,
@@ -705,9 +742,23 @@ export function wireLintScript(ctx: Ctx): void {
  */
 export function wireFormatScript(ctx: Ctx): void {
   if (ctx.args.profile === 'tokens' || formatsWithPrettier(ctx.root)) return
+  // A Makefile or a `check` script already runs the repo's formatter.
+  if (ownsGate(ctx.root, readPackage(ctx.root))) return
   if (addScript(ctx, 'package.json', 'format', 'oxfmt .')) {
     say('package.json: the format script runs oxfmt')
   }
+}
+
+/** True when a Makefile (a sibling's is the repo root's) or a `check` script is the gate, so `init` adds no `lint` or `format` script beside it. */
+function ownsGate(
+  root: string,
+  pkg: (PackageJson & { scripts?: Record<string, string> }) | null,
+): boolean {
+  const makefiles = isSiblingApp(root) ? [root, findRepoRoot(root)] : [root]
+  return (
+    makefiles.some((dir) => readText(dir, 'Makefile') !== null) ||
+    pkg?.scripts?.['check'] !== undefined
+  )
 }
 
 /** Adds `scripts.<name>` to the `package.json` at `rel` when none by that name exists; true when it wrote. */

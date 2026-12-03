@@ -1,14 +1,14 @@
 # Set up a basalt-ui app
 
-The CLI places files and checks; you make the edits. `init` writes what does not exist yet, and edits a file the app owns only while that file is still untouched stock: create-vite 9 `react-ts`, create-astro `minimal` or `framework-react`, or what `init` itself wrote before. It leaves any other file as it is and prints a `kept` line for it. Two edits are structural instead: an ignore file gains the lines it lacks, and a strict-JSON `.oxlintrc.json` or `.oxfmtrc.json` gains the keys it lacks; a commented one is left, with a `to do` line. `doctor` then names each step still open. Never edit a file back to the stock form so that `init` patches it. On a create-vite app it also deletes the demo files nothing uses (`App.*`, `src/assets`, `public/icons.svg`, the Vite favicon and its link), each only while its bytes are create-vite's.
+The CLI places files and checks; you make the edits. `init` writes what does not exist yet, and edits a file the app owns only while that file is still untouched stock: create-vite 9 `react-ts`, create-astro `minimal` or `framework-react`, or what `init` itself wrote before. It leaves any other file as it is and prints a `kept` line for it. Two edits are structural instead: an ignore file gains the lines it lacks, and a strict-JSON `.oxlintrc.json` or `.oxfmtrc.json` gains the keys it lacks; a commented one is left, with a `to do` line; so are an `oxfmt.config.ts` and a Makefile gate. `doctor` then names each step still open. Never edit a file back to the stock form so that `init` patches it. On a create-vite app it also deletes the demo files nothing uses (`App.*`, `src/assets`, `public/icons.svg`, the Vite favicon and its link), each only while its bytes are create-vite's.
 
 ## 1. Install and init
 
 On a 2.x repo, start at [migrate](migrate.md#from-a-2x-install-to-a-3x-one).
 
 1. `bun add basalt-ui`, then `./node_modules/.bin/basalt-ui init --profile <profile> [--root src]` once, at the git root or in a workspace package. An app in a plain folder of the repo declares `"basalt": { "sibling": true }` first ([migrate](migrate.md#the-sibling-app)), else `init` refuses. Never run it through `bunx`, `init` included. In a workspace, use the app package's own `node_modules/.bin/basalt-ui`. `--no-install` writes the files and prints the install commands instead of running them.
-2. Install basalt-ui and your framework: the engines ship with it. `init` adds the profile's peers; a further export's doc names its `peers` (`basalt-ui/form`: `@tanstack/react-form`). Declare an engine only if your source imports it (a chart mark, an eject), in its range.
-3. `init` writes `tokens.css` (`tokens:css --out`, in the first `--root`) and the series file `src/basalt.tokens.ts`. Both belong to the app and are committed. A `tokens` app imports `tokens.css` and stops here. To retune, run `tokens:css` again with `--accent` or `--neutral`. To change the font stacks, write `fonts:css --out` beside it, imported after `tokens.css`.
+2. Install basalt-ui and your framework: the engines ship with it. `init` adds the profile's peers; a further export's doc names its `peers` (`basalt-ui/form`: `@tanstack/react-form`). Declare an engine only if your source imports it, in its range.
+3. `init` writes `tokens.css` (`tokens:css --out`, in the first `--root`) and the series file `src/basalt.tokens.ts`. A `tokens` app imports `tokens.css` and stops here. To retune, run `tokens:css` again with `--accent` or `--neutral`. To change the font stacks, write `fonts:css --out` beside it, imported after `tokens.css`.
 4. Read `init` to its last line. It runs `doctor` and ends by sending you here.
 
 ## 2. The doctor loop
@@ -46,7 +46,7 @@ Something runs `basalt-ui lint`, for example `"lint": "<what it ran> && basalt-u
 
 ### Formatter and test lane
 
-`init` writes `.oxfmtrc.json` (the package's `configs/oxfmt.json` plus the managed paths), a `format` script and, with oxfmt installed, formats what it wrote; a Prettier repo keeps Prettier. With the `_app` layout it also writes the pages lane: `playwright.config.ts`, `e2e/app.spec.ts` (`quality.axe`, `expectShellInvariants` on `/`) and a `test` script. Run the `install the pages lane` line it prints once (it downloads a browser), then `test`; add routes as the app grows ([testing](testing.md)).
+`init` writes `.oxfmtrc.json` (`configs/oxfmt.json` plus the managed paths; none beside `oxfmt.config.ts`), a `format` script and, with oxfmt installed, formats what it wrote; a Prettier repo keeps Prettier. With the `_app` layout it also writes the pages lane: `playwright.config.ts`, `e2e/app.spec.ts` (`quality.axe`, `expectShellInvariants` on `/`) and a `test` script. Run the `install the pages lane` line it prints once (it downloads a browser), then `test`; add routes as the app grows ([testing](testing.md)).
 
 ### Gate
 

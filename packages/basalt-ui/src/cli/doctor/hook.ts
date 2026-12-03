@@ -366,7 +366,7 @@ const check9 = (name: string): Check => ({
       }
     }
     return verdictOf(
-      findings.map((f) => `${f}: add it to ignorePatterns in .oxfmtrc.json (or .prettierignore)`),
+      findings.map((f) => `${f}: add it to ignorePatterns in the oxfmt config or .prettierignore`),
       'oxfmt skips .basalt/, the presets and the managed agent paths',
     )
   },
