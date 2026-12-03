@@ -236,6 +236,7 @@
         "remark-gfm": "^4.0.1",
         "remend": "^1.4.0",
         "shiki": "^4.5.0",
+        "yaml": "^2.9.1",
       },
       "devDependencies": {
         "@ai-sdk/react": "4.0.170",
