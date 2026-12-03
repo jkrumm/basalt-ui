@@ -153,7 +153,11 @@ describe('the import bans fire for real', () => {
 })
 
 describe('React-compiler rules stay on', () => {
-  type Config = { extends?: string[]; rules?: Record<string, unknown> }
+  type Config = {
+    extends?: string[]
+    rules?: Record<string, unknown>
+    overrides?: { files: string[]; rules: Record<string, unknown> }[]
+  }
   const config = (path: string): Config => JSON.parse(readFileSync(path, 'utf8')) as Config
 
   it('the repo config sets every rule to error', () => {
@@ -166,8 +170,13 @@ describe('React-compiler rules stay on', () => {
     (app) => {
       const own = config(join(root, app, '.oxlintrc.json'))
       expect(own.extends).toEqual(['./.oxlintrc.basalt.json'])
-      const preset = config(join(root, app, '.oxlintrc.basalt.json')).rules ?? {}
+      // The preset is scoped: the app's root block (`src/**`, or `**` for a root of `.`) switches its rules on.
+      const generated = config(join(root, app, '.oxlintrc.basalt.json'))
+      const preset =
+        generated.overrides?.find((o) => o.files.some((f) => f === 'src/**' || f === '**'))
+          ?.rules ?? {}
       for (const rule of REACT_RULES) {
+        expect(generated.rules?.[rule]).toBe('off')
         expect(preset[rule]).toEqual(['error'])
         expect(own.rules?.[rule]).toBeUndefined()
       }

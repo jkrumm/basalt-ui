@@ -140,7 +140,6 @@ async function capture(args: ShotArgs): Promise<string[]> {
       // Before any document script runs, so the boot script reads it on the first paint.
       await context.addInitScript(
         ({ keys, value }) => {
-          // oxlint-disable-next-line basalt/data-primitive -- a Playwright init script seeds the stored scheme before the app boots; no app store exists in that context
           for (const key of keys) window.localStorage.setItem(key, value)
         },
         { keys: [SCHEME_KEY], value: shot.scheme },
