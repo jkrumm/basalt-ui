@@ -34,12 +34,7 @@ export const groupActive = (rows: readonly PhoneRow[]): boolean =>
   flatten(rows).some((row) => row.active)
 
 function itemsHidePhone(items: readonly CoreNavItem[]): boolean {
-  return items.some(
-    (item) =>
-      item.mobile === false ||
-      itemsHidePhone(item.children ?? []) ||
-      (item.sections ?? []).some((group) => itemsHidePhone(group.items)),
-  )
+  return items.some((item) => item.mobile === false || itemsHidePhone(item.children ?? []))
 }
 
 /** A destination the phone leaves out (a `mobile: false` section or item): only the rail behind More draws it. */
