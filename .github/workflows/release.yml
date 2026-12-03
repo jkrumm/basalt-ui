@@ -64,16 +64,17 @@ jobs:
           VERSION: ${{ steps.release.outputs.new_release_version }}
         run: |
           make sync-self
+          OUTSIDE=$(git status --porcelain --untracked-files=all | awk '{print $NF}' | grep -v '^apps/' || true)
+          if [ -n "$OUTSIDE" ]; then
+            echo "sync-self changed a path outside apps/:"
+            echo "$OUTSIDE"
+            exit 1
+          fi
           git add -A apps
-          CHANGED=$(git diff --cached --name-only)
-          if [ -z "$CHANGED" ]; then
+          if git diff --cached --quiet; then
             echo "app stamps already current"
             exit 0
           fi
-          if echo "$CHANGED" | grep -qv '^apps/'; then
-            echo "sync-self changed a path outside apps/:"
-            echo "$CHANGED"
-            exit 1
-          fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore: sync the app stamps to $VERSION [skip ci]"
-          git push origin HEAD:master
+          # semantic-release pushed the release commit a moment ago; master can move under it
+          git push origin HEAD:master || { git fetch origin master && git rebase origin/master && git push origin HEAD:master; }
