@@ -1,0 +1,3 @@
+kind: Fixed
+body: Segmented now passes its data-* attributes, such as data-testid, to its root element.
+time: 2026-12-03T14:57:35.401968+01:00
