@@ -1,0 +1,3 @@
+kind: Fixed
+body: '`init` installs the peers into the workspace package that holds the declared root, not the workspace root, and where the repo saves exact versions (`bunfig.toml` `exact = true` or `.npmrc` `save-exact=true`) a ranged peer is written as the version it resolved.'
+time: 2026-12-03T04:34:06.000000+01:00

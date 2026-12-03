@@ -39,7 +39,7 @@ peer has a range matched to how tightly basalt is coupled to it (the table in `M
 Dependencies: a caret for a stable package, a tilde for one whose internals basalt reads, an exact pin for
 0.x or alpha tooling). `@tanstack/router-plugin` is pinned at `1.168.40` but accepts any newer 1.x. An
 app already on a version inside the range keeps it, and a fresh install takes the newest one: a peer basalt
-pins exactly is saved exactly, a ranged peer is saved with its caret or tilde. A dependency the app already had whose version falls outside the range or pin is changed, and
+pins exactly is saved exactly, a ranged peer is saved with its caret or tilde, or as the version it resolved where `bunfig.toml` or `.npmrc` saves exact. The peers go into the workspace package that holds the declared root, never the workspace root. A dependency the app already had whose version falls outside the range or pin is changed, and
 `init` prints one line for it (for example `oxlint ^1.90.0` moves to the preset's pin). Installing the
 peers yourself first only pins them twice. A peer a subpath needs that `init` does not install
 (`./form`, `./motion`) is named by `basalt()` (the Vite plugin) as the exact `bun add` line. Exact
@@ -74,12 +74,12 @@ bunx basalt-ui tokens:css --out src/tokens.css
 (paths relative to the repo root) is declared with it; with none, `init` takes the roots already recorded
 at that profile (before there is a 3.x manifest, `package.json` `basalt.roots`), else `.`. Step 1 installed the package, so
 `init` runs from the local bin like every later command, never `bunx`. There is no
-plugin, no marketplace and no second version to track. `init` writes at the git root:
+plugin, no marketplace and no second version to track. `init` writes at the git root, except the peers:
 
 - `.basalt/manifest.json` — the profile, the declared roots, the `tokens:css` outputs and the sha256 of every managed file `sync` placed
 - the `tokens:css` outputs (`--tokens-out`, `--tokens-json-out`, `--extra`, with the `--accent --neutral --vibrancy --selector` flags recorded in the manifest)
 - `.stylelintrc.basalt.json` for every profile; `.oxlintrc.basalt.json` and an `.oxlintrc.json` that extends it from `site` up
-- the profile's peers within their declared ranges, a pin saved exactly and a range as the range (stylelint and postcss-html; `site` and above add oxlint and `@shadcn/lint`), installed with the lockfile's package manager (`--no-install` prints the command instead)
+- the profile's peers within their declared ranges, a pin saved exactly and a range as the range, or as its resolved version where `bunfig.toml` or `.npmrc` saves exact, into the workspace package that holds the declared root (stylelint and postcss-html; `site` and above add oxlint and `@shadcn/lint`), installed with the lockfile's package manager (`--no-install` prints the command instead)
 - above `tokens`: the `basalt-*` rules, skills, design reviewer and editor hook for each coding agent in the manifest's `harnesses` (`claude-code`, `codex`, `opencode`, `pi`; `--harness` names them, else `init` detects them and falls back to Claude Code), the managed `<!-- basalt:begin/end -->` block in `AGENTS.md` that says where each agent finds them, and a thin `DESIGN.md` seed when no declared root has one. `basalt-ui remove` takes the agent layer out again; `"hook": false` keeps it without the hook
 - `.basalt/budget.json` (the eject ceiling) and the formatter ignore for the managed paths
 - `site` (static pages on Astro) writes no router scaffold: an untouched create-astro `astro.config` becomes one with `integrations: [react(), basaltAstro()]`; any other config is left and `doctor` names the step

@@ -586,7 +586,7 @@ describe('init: the budget, the install and the seeds', () => {
     )
     const kept = await runInit(['--profile', 'app', '--root', 'src'], declared)
     expect(kept.commands.flat().join(' ')).not.toContain('typescript@')
-    // A sibling install adds at the repo root, whose own TypeScript is the app's.
+    // A sibling installs into its own package; the repo root's TypeScript is the app's.
     for (const field of ['dependencies', 'devDependencies']) {
       const root = repo()
       put(root, 'package.json', JSON.stringify({ name: 'root', [field]: { typescript: '~5.9.3' } }))
@@ -596,6 +596,124 @@ describe('init: the budget, the install and the seeds', () => {
       expect(added, field).toContain('lucide-react@')
       expect(added, field).not.toContain('typescript@')
     }
+  })
+
+  it('installs the peers into the workspace app package, never the workspace root', async () => {
+    const workspace = repo({
+      'apps/room/package.json': JSON.stringify({
+        name: 'room',
+        dependencies: { 'basalt-ui': '3.0.0' },
+      }),
+      'apps/arena/package.json': JSON.stringify({
+        name: 'arena',
+        dependencies: { 'basalt-ui': '3.0.0' },
+      }),
+      'apps/room/index.html': '<!doctype html>\n',
+      'apps/arena/index.html': '<!doctype html>\n',
+      'bun.lock': '',
+    })
+    put(
+      workspace,
+      'package.json',
+      JSON.stringify({ name: 'root', private: true, workspaces: ['apps/*'] }),
+    )
+    const dirs: string[] = []
+    await runInit(['--profile', 'app', '--root', 'apps/room/src'], workspace, {
+      run: (command, dir) => {
+        if (!command.includes('oxfmt')) dirs.push(dir)
+        return true
+      },
+      doctor: async () => 0,
+    })
+    expect(dirs.length).toBeGreaterThan(0)
+    expect(new Set(dirs)).toEqual(new Set([join(workspace, 'apps/room')]))
+    expect(JSON.parse(read(workspace, 'package.json')).dependencies).toBeUndefined()
+  })
+
+  it('judges a workspace app on its own TypeScript, not the workspace root one', async () => {
+    const workspace = repo({
+      'apps/room/package.json': JSON.stringify({
+        name: 'room',
+        dependencies: { 'basalt-ui': '3.0.0' },
+      }),
+      'apps/room/index.html': '<!doctype html>\n',
+    })
+    put(
+      workspace,
+      'package.json',
+      JSON.stringify({
+        name: 'root',
+        workspaces: ['apps/*'],
+        devDependencies: { typescript: '~5.9.3' },
+      }),
+    )
+    const { commands } = await runInit(['--profile', 'app', '--root', 'apps/room/src'], workspace)
+    expect(commands.flat().some((arg) => arg.startsWith('typescript@'))).toBe(true)
+  })
+
+  it('names the app package in the printed install, and prints it for a workspace whose app is unknown', async () => {
+    const files = {
+      'apps/room/package.json': JSON.stringify({
+        name: 'room',
+        dependencies: { 'basalt-ui': '3.0.0' },
+      }),
+      'apps/arena/package.json': JSON.stringify({
+        name: 'arena',
+        dependencies: { 'basalt-ui': '3.0.0' },
+      }),
+      'apps/room/index.html': '<!doctype html>\n',
+      'apps/arena/index.html': '<!doctype html>\n',
+    }
+    const workspace = repo(files)
+    put(workspace, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
+    const named = await runInit(
+      ['--profile', 'app', '--root', 'apps/room/src', '--no-install'],
+      workspace,
+    )
+    expect(named.log).toMatch(/install the peers \(--no-install\): in apps\/room: bun add/)
+
+    const ambiguous = repo(files)
+    put(ambiguous, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
+    const ran = await runInit(['--profile', 'app', '--root', 'src'], ambiguous)
+    expect(ran.commands).toEqual([])
+    expect(ran.log).toContain('install the peers (run it in the app package;')
+    expect(JSON.parse(read(ambiguous, 'package.json')).dependencies).toBeUndefined()
+
+    // pnpm adds at the workspace root with -w; the line printed for the app package carries no -w.
+    const pnpm = repo(files)
+    rmSync(join(pnpm, 'bun.lock'))
+    put(pnpm, 'pnpm-lock.yaml', '')
+    put(pnpm, 'pnpm-workspace.yaml', "packages:\n  - 'apps/*'\n")
+    put(pnpm, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
+    const printed = await runInit(['--profile', 'app', '--root', 'src'], pnpm)
+    expect(printed.log).toMatch(/run it in the app package;.*: pnpm add /)
+    expect(printed.log).not.toMatch(/pnpm add [^\n]* -w /)
+  })
+
+  it('rewrites a ranged peer to the resolved version where the repo saves exact versions', async () => {
+    const dir = repo({ 'bunfig.toml': '[install]\nexact = true\n', 'bun.lock': '' })
+    put(dir, 'package.json', JSON.stringify({ name: 'fixture' }))
+    await runInit(['--profile', 'app', '--root', 'src'], dir, {
+      run: (command) => {
+        if (command.includes('oxfmt')) return true
+        const add = command.includes('--dev') ? 'devDependencies' : 'dependencies'
+        const pkg = JSON.parse(read(dir, 'package.json'))
+        for (const spec of command.filter((a) => /^@?[^@]+@/.test(a))) {
+          const name = spec.slice(0, spec.lastIndexOf('@'))
+          const range = spec.slice(name.length + 1)
+          pkg[add] = { ...pkg[add], [name]: range }
+          put(dir, `node_modules/${name}/package.json`, JSON.stringify({ name, version: '9.8.7' }))
+        }
+        put(dir, 'package.json', JSON.stringify(pkg, null, 2))
+        return true
+      },
+      doctor: async () => 0,
+    })
+    const pkg = JSON.parse(read(dir, 'package.json'))
+    expect(pkg.dependencies['lucide-react']).toBe('9.8.7')
+    expect(pkg.dependencies['@tanstack/react-query']).toBe('9.8.7')
+    expect(pkg.devDependencies['@tailwindcss/vite']).toBe('9.8.7')
+    expect(JSON.stringify(pkg)).not.toMatch(/"\^/)
   })
 
   it('--no-install runs no command and prints it', async () => {
