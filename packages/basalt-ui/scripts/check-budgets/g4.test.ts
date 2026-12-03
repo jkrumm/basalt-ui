@@ -1,7 +1,7 @@
 /**
  * The G4 freeze (v3-freeze-g4): the `./charts` value-export list is frozen at 13 (12, amended by
  * Issue 2306 for `IntervalTrack`), and the Heatmap and BandStrip marginals hold a ceiling no higher
- * than 4.0 KB that only a raise row can lift; the IntervalTrack marginal is seeded at its own.
+ * than 4.0 KB that only a raise file can lift; the IntervalTrack marginal is seeded at its own.
  */
 import { describe, expect, test } from 'bun:test'
 import { tmpdir } from 'node:os'
@@ -67,7 +67,7 @@ describe('charts-g4', () => {
     expect(offenders).toEqual([])
   })
 
-  test('a raised marginal ceiling with no raise row fails the ratchet', async () => {
+  test('a raised marginal ceiling with no raise file fails the ratchet', async () => {
     const source = await Bun.file(G4_AREA).text()
     const lowered = source.replace(
       /(id: 'charts-band-strip-marginal'[\s\S]*?ceiling: )\d+/,
