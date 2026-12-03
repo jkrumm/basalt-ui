@@ -20,7 +20,7 @@ export type Allotment = {
   subpaths: Record<string, SubpathAllotment>
   /** The L4 composite subpaths: `optimizeDeps.exclude` targets once an app ejects. */
   composites: string[]
-  /** Every allotted primitive (`basalt-ui/ui/<name>`), shipped or not yet. */
+  /** Every shipped primitive (`basalt-ui/ui/<name>`). */
   primitives: string[]
 }
 
@@ -128,5 +128,18 @@ export const ALLOTMENT: Allotment = {
     'sortable-list',
     'tree',
     'remote-pad',
+    'avatar',
+    'checkbox-matrix',
+    'choice-card',
+    'control-group',
+    'copy-button',
+    'entity',
+    'file-upload',
+    'info-hint',
+    'one-time-code',
+    'password-input',
+    'quick-picks',
+    'swatch-picker',
+    'tag-input',
   ],
 }
