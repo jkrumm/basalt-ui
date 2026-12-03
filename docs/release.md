@@ -25,7 +25,7 @@ subjects, and no model runs in CI: text published to npm and GitHub has been rea
    shipped package (`src`, `configs`, `blocks`, `agent`, `bin`, `docs`, `migrations`, `package.json`; not tests,
    `scripts` or `MAINTAINING.md`) and a branch with no added fragment fails, and the message names the command above.
    The trailer `Changelog: none` in the commit message waives it. CI has no base branch to compare, so the check is
-   local; `make release` is the backstop. The same target parses every pending fragment, so a bad one fails on its branch.
+   local; `make release` is the backstop. Both `make check-fast` and CI parse every pending fragment, so a bad one fails on its branch.
 3. **A break** is a `Breaking` fragment: its sentence says what changed and what to do, with its
    `basalt-ui migrate --from <previous version> --profile <profile>` line. `### Breaking` heads the entry.
 4. **A release.** Run the `release-notes` skill: it reads the fragments back, fixes wording, merges duplicates,
