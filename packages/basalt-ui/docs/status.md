@@ -11,7 +11,7 @@ slots: [status, swatch]
 # Status
 
 A dot and a word for a verdict: `Healthy`, `Degraded`. The dot is a pseudo-element and not read
-out; the word is the state. A word wider than its box ends in an ellipsis.
+out; the word is the state. A word wider than its box wraps onto the next line; the dot stays on the first line.
 
 ## Props
 
