@@ -23,7 +23,7 @@ Compose the shipped surface; each bullet names the lint id or type that holds it
 - A scroll region is the scroll primitive, or the page owns the scroll; never a raw overflow box. [lint:raw-scroll]
 - An icon prop takes any component with the `IconComponent` shape; the recommended set is `lucide-react`, passed as its component (`icon={Users}`). [type:IconComponent]
 - A figure, date or list a reader sees goes through `useFormat()` (`createFormat` outside React); never `Intl`, `toFixed`, `toLocaleString` or a date library's format call. [lint:format-home]
-- With two or more manifest `locales`, every visible word comes from the app's catalogue, in a declaration's label too; never a literal. [lint:label-literal]
+- With two or more manifest `locales`, every visible word comes from the app's catalogue, in a declaration's label too; never a literal. A `site` root has no catalogue: its words sit in the `.ts` modules named in manifest `wordModules`. [lint:label-literal]
 - A link prop takes `LinkHref`; install `routerDefaults().link` once on `BasaltProvider link`, never per prop; without it a target is a plain anchor. [type:LinkComponent]
 
 ## Layout
