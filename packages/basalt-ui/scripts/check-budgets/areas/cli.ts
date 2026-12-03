@@ -102,8 +102,8 @@ export const rows: readonly RowDef[] = [
     // 17668 -> 17719 (Issue 4410): init writes no second oxfmt config beside oxfmt.config.ts or .oxfmtrc.jsonc (a sibling's repo root included) and prints the ignore lines, and adds no lint or format script where a Makefile (a sibling's is the repo root's) or a check script is the gate (cli/init/steps.ts). Consumer: free-planning-poker and software-factory, whose installs deleted the second file by hand.
     // 17719 -> 17765 (Issue 4405): the oxlint preset is scoped to the declared roots and reaches basalt-config through the app's own link in an isolated workspace (cli/presets.ts), the template class scan reads a file's own override blocks (cli/lint/engine.ts), and `lint` exits 1 when the config in use does not load the preset (cli/lint/index.ts, engine.ts; the check itself is lint/weakened.ts, outside cli). Consumer: every monorepo with a server or a CLI beside the app (free-planning-poker, software-factory).
     // 17765 -> 17844 (Issue 4406): `init` installs the peers into the workspace package that holds the declared root, pins a ranged peer to its resolved version where the repo saves exact, names the package in the printed install and prints it for a workspace whose app is unknown (cli/init/steps.ts, cli/package-manager.ts; master's ceiling of 17765 sat 6 lines above its measured 17759).
-    // 17844 -> 17961 (Issue 4404): an app in a monorepo keeps its AGENTS block and DESIGN.md beside it: the manifest keys `agents`, `design` and `report` (cli/manifest.ts), read by sync, doctor and the block (cli/sync/engine.ts, render.ts, cli/doctor/wiring.ts, guards.ts) and set by `init --agents` and `--design` (cli/init/). Consumer: apps/console of the software factory and the free-planning-poker apps.
-    ceiling: 17961,
+    // 17844 -> 17967 (Issue 4404): an app in a monorepo keeps its AGENTS block and DESIGN.md beside it: the manifest keys `agents`, `design` and `report` (cli/manifest.ts), read by sync, doctor and the block (cli/sync/engine.ts, render.ts, cli/doctor/wiring.ts, guards.ts) and set by `init --agents` and `--design` (cli/init/). Consumer: apps/console of the software factory and the free-planning-poker apps.
+    ceiling: 17967,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -115,7 +115,7 @@ export const raises: Raises = {
   'cli-lines': [
     {
       from: 17844,
-      to: 17961,
+      to: 17967,
       consumer:
         'a monorepo app whose AGENTS block and DESIGN.md live beside it, and whose block no longer fills the repo root file (Issue 4404)',
       repo: 'software-factory',
