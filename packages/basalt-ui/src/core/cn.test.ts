@@ -25,6 +25,14 @@ describe('cn: disambiguation', () => {
     expect(cn('text-[13px]', 'text-red-500')).toBe('text-[13px] text-red-500')
   })
 
+  test('the names bridge.css restores merge in their own group', () => {
+    expect(cn('text-sm', 'text-2xl')).toBe('text-2xl')
+    expect(cn('text-muted-foreground', 'text-xl')).toBe('text-muted-foreground text-xl')
+    expect(cn('shadow-card', 'shadow-sm')).toBe('shadow-sm')
+    expect(cn('font-semibold', 'font-heading')).toBe('font-semibold font-heading')
+    expect(cn('bg-card', 'bg-sidebar')).toBe('bg-sidebar')
+  })
+
   test('same-kind text utilities conflict', () => {
     expect(cn('text-sm', 'text-display')).toBe('text-display')
     expect(cn('text-red-500', 'text-good')).toBe('text-good')

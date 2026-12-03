@@ -1,6 +1,6 @@
 /**
- * Renders the eight committed CSS entries (`tokens`, `typography`, `prose`, `fonts`, `tailwind`, `static`,
- * `starlight`, `archify`) from
+ * Renders the nine committed CSS entries (`tokens`, `typography`, `prose`, `fonts`, `tailwind`, `static`,
+ * `starlight`, `archify`, `bridge`) from
  * the token table. Pure and deterministic: no clock, no environment. The provenance version is the
  * fixed contract major, so a release bump never dirties a committed file.
  *
@@ -10,6 +10,13 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { emitTokensCss, provenanceHeader } from '../tokens/emit'
 import { bridgeEntries, resolveTokens } from '../tokens/table'
+import {
+  BRIDGE_BREAKPOINTS,
+  BRIDGE_COLORS,
+  BRIDGE_RADII,
+  BRIDGE_SHADOWS,
+  BRIDGE_TYPE_STEPS,
+} from '../tokens/bridge-sheet'
 import { MOTION_ENTER_FROM } from '../tokens/motion'
 import { SITE_TEXT_STEPS } from '../tokens/site-text'
 import type { MotionPresetName } from '../tokens/motion'
@@ -23,6 +30,7 @@ export type CssFileName =
   | 'static.css'
   | 'starlight.css'
   | 'archify.css'
+  | 'bridge.css'
 
 const CONTRACT_VERSION = '3.0.0'
 const COMMAND = 'bun packages/basalt-ui/src/css/generate.ts'
@@ -327,16 +335,45 @@ const archifyCss = (): string =>
       .join(''),
   )
 
+// ── bridge.css ──────────────────────────────────────────────────────────────────────────────────
+
+const scaled = (namespace: string, values: Readonly<Record<string, string>>): string[] =>
+  Object.entries(values).map(
+    ([step, value]) => `--${namespace}${step === '' ? '' : `-${step}`}: ${value}`,
+  )
+
+const bridgeCss = (): string =>
+  header() +
+  '/* Opt-in, imported after tailwind.css (or static.css): the Tailwind scale names the basalt theme\n' +
+  '   clears (sm, lg and 2xl; radius; shadow; text-xl and up) and the shadcn color names. md and xl stay\n' +
+  '   840px and 1200px. primary becomes the brand fill, for basalt parts too: brand text is text-brand. */\n' +
+  block('@theme', [
+    ...scaled('breakpoint', BRIDGE_BREAKPOINTS),
+    ...scaled('radius', BRIDGE_RADII),
+    ...Object.entries(BRIDGE_TYPE_STEPS).flatMap(([step, [size, lineHeight]]) => [
+      `--text-${step}: ${size}`,
+      `--text-${step}--line-height: ${lineHeight}`,
+    ]),
+  ]) +
+  block('@theme inline', [
+    ...scaled('shadow', BRIDGE_SHADOWS),
+    ...Object.entries(BRIDGE_COLORS).map(
+      ([name, token]) => `--color-${name}: var(--basalt-${token})`,
+    ),
+    '--font-heading: var(--basalt-font-head)',
+  ])
+
 // ── entry ───────────────────────────────────────────────────────────────────────────────────────
 
 const staticCss = (): string => tailwindCss('static')
 
 const starlightCss = (): string => header() + template('starlight')
 
-/** The eight CSS entries, byte for byte as committed. */
+/** The nine CSS entries, byte for byte as committed. */
 export function generateCss(): Record<CssFileName, string> {
   return {
     'archify.css': archifyCss(),
+    'bridge.css': bridgeCss(),
     'tokens.css': emitTokensCss({ version: CONTRACT_VERSION }),
     'typography.css': typographyCss(),
     'prose.css': proseCss(),

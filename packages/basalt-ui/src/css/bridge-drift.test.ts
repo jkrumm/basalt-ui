@@ -26,6 +26,9 @@ async function build(candidates: string[], source = tailwind): Promise<string> {
   return run(candidates)
 }
 
+/** A candidate as the built sheet writes its selector. */
+const selector = (c: string) => `.${c.replace(/^2/, '\\32 ').replace(':', '\\:')}`
+
 describe('tailwind bridge drift', () => {
   test('every bridge target is emitted with its value', () => {
     for (const { tw, value } of bridgeEntries()) {
@@ -70,6 +73,39 @@ describe('tailwind bridge drift', () => {
     const late = `${tailwind}\n@theme {\n  --color-*: initial;\n}\n`
     expect(await build(['bg-accent'])).toContain('.bg-accent')
     expect(await build(['bg-accent'], late)).not.toContain('.bg-accent')
+  })
+
+  test('compiled: bridge.css restores the cleared scale names, in width order', async () => {
+    const dead = [
+      'sm:flex',
+      'lg:flex',
+      '2xl:flex',
+      'max-sm:flex',
+      'rounded',
+      'rounded-xs',
+      'rounded-xl',
+      'shadow',
+      'shadow-sm',
+      'shadow-xs',
+      'text-xl',
+      'text-2xl',
+      'max-w-screen-2xl',
+      'bg-sidebar',
+      'text-card-foreground',
+      'font-heading',
+    ]
+    const bare = await build(dead)
+    for (const c of dead) expect(bare, c).not.toContain(`${selector(c)} {`)
+    const sheet = `${tailwind}\n${generateCss()['bridge.css']}`
+    const css = await build(
+      [...dead, 'md:flex', 'xl:flex', 'rounded-[min(var(--radius-md),10px)]', 'bg-primary'],
+      sheet,
+    )
+    for (const c of dead) expect(css, c).toContain(`${selector(c)} {`)
+    const at = ['sm', 'md', 'lg', 'xl'].map((bp) => css.indexOf(`.${bp}\\:flex`))
+    expect(at.toSorted((a, b) => a - b)).toEqual(at)
+    expect(css).toMatch(/--radius-md:\s*var\(--basalt-radius-chip\)/)
+    expect(css).toMatch(/\.bg-primary\s*\{\s*background-color:\s*var\(--basalt-brand-fill\)/)
   })
 
   test('compiled: the size utilities exist', async () => {

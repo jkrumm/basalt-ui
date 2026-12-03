@@ -98,7 +98,7 @@ export const rows: readonly RowDef[] = [
     // 2.0 target 15.
     // 41 for 41 measured (Issue 3945).
     // 41 -> 42 (Issue 4449): `./lint/shadcn`, the bought rules with a file's own `tv` left unread.
-    ceiling: 42, // `./lint/shadcn` (Issue 4449); was 41: the Astro head component `./astro/SiteHead.astro` (canonical, Open Graph and article JSON-LD for a content page; Issue 3266); was 37: the MDX island tags `./astro/mdx/Chart.astro` and `./astro/mdx/DataTable.astro` (raise row below); was 35: the site profile: `./static`, `./static.css`, `./starlight.css`, `./astro`, `./astro/BasaltFonts.astro` (raise row below); was 30: `./motion` (Issue 2529, raise row below); was 29: `./form` (raise row below); was 28: `./archify.css` (raise row below); was 27: v3 teardown-peers: the count after `./format` retired with src/format (the 2.x subpaths are gone; consumers: rollhook for CSS, lint, testing; linewatch for ui, page, cards, data, router)
+    ceiling: 43, // `./bridge.css` (Issue 4411); was 42: `./lint/shadcn` (Issue 4449); was 41: the Astro head component `./astro/SiteHead.astro` (canonical, Open Graph and article JSON-LD for a content page; Issue 3266); was 37: the MDX island tags `./astro/mdx/Chart.astro` and `./astro/mdx/DataTable.astro` (raise row below); was 35: the site profile: `./static`, `./static.css`, `./starlight.css`, `./astro`, `./astro/BasaltFonts.astro` (raise row below); was 30: `./motion` (Issue 2529, raise row below); was 29: `./form` (raise row below); was 28: `./archify.css` (raise row below); was 27: v3 teardown-peers: the count after `./format` retired with src/format (the 2.x subpaths are gone; consumers: rollhook for CSS, lint, testing; linewatch for ui, page, cards, data, router)
     measure: () => subpathFamilies(readManifest().exports ?? {}).length,
   },
 ]
@@ -672,6 +672,13 @@ export const raises: Raises = {
     },
   ],
   subpaths: [
+    {
+      from: 42,
+      to: 43,
+      consumer:
+        '`./bridge.css`: the software-factory console (apps/console/src/styles/index.css) hand-writes the scale names and shadcn colors its own components read, under one file-level stylelint-disable (Issue 4411)',
+      repo: 'software-factory',
+    },
     {
       from: 41,
       to: 42,

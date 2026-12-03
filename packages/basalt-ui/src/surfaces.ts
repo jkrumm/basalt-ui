@@ -501,6 +501,14 @@ export const SURFACES = {
       'v3 table tier sheet — plain CSS in @layer basalt.table (container-query tiers, card projection); an app that imports ./table imports it',
     forbiddenImports: [],
   },
+  './bridge.css': {
+    kind: 'tooling',
+    layer: 'non-js-asset',
+    description:
+      'v3 opt-in bridge for an app with its own components — the Tailwind scale names tailwind.css clears and the shadcn color names, on the --basalt-* tokens; import it after tailwind.css',
+    optionalPeers: ['tailwindcss'],
+    forbiddenImports: [],
+  },
   './tailwind.css': {
     kind: 'tooling',
     layer: 'non-js-asset',

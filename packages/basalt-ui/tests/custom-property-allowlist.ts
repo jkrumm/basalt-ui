@@ -7,6 +7,8 @@ import { ARCHIFY_VARS } from '../src/css/generate'
 
 /** Tailwind theme variables and namespaces: the generated `@theme` blocks declare them. */
 export const TAILWIND_THEME: readonly RegExp[] = [
+  // The theme keys of the bare `rounded` and `shadow` utilities (`bridge.css`).
+  /^--(?:radius|shadow)$/,
   /^--(?:color|radius|shadow|font|text|animate|ease|transition-duration|breakpoint|container|z-index|tracking)-[a-z0-9*-]*$/,
   /^--spacing$/,
 ]

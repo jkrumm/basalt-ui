@@ -27,7 +27,7 @@ echo "==> publint"
 bunx publint --strict "$TGZ"
 
 echo "==> attw (are-the-types-wrong)"
-bunx attw "$TGZ" --profile esm-only --ignore-rules cjs-resolves-to-esm named-exports --exclude-entrypoints ./tokens.css ./typography.css ./prose.css ./fonts.css ./tailwind.css ./archify.css ./table.css ./static.css ./starlight.css ./astro/BasaltFonts.astro ./astro/SiteHead.astro ./astro/mdx/Chart.astro ./astro/mdx/DataTable.astro
+bunx attw "$TGZ" --profile esm-only --ignore-rules cjs-resolves-to-esm named-exports --exclude-entrypoints ./tokens.css ./typography.css ./prose.css ./fonts.css ./tailwind.css ./archify.css ./table.css ./static.css ./starlight.css ./bridge.css ./astro/BasaltFonts.astro ./astro/SiteHead.astro ./astro/mdx/Chart.astro ./astro/mdx/DataTable.astro
 
 echo "==> assert tarball contents"
 # Assert against a FILE, never `echo "$LIST" | grep -q`. Under this script's `set -o pipefail`,
@@ -54,7 +54,7 @@ for f in \
   dist/lint/index.js dist/lint/shadcn.js dist/lint/stylelint/index.js dist/testing/index.js dist/css/theme-script.js \
   dist/css/tokens.css dist/css/typography.css dist/css/prose.css dist/css/fonts.css dist/css/tailwind.css dist/css/archify.css dist/table/table.css \
   dist/static/index.js dist/static/index.d.ts dist/astro/index.js dist/astro/index.d.ts dist/astro/BasaltFonts.astro dist/astro/SiteHead.astro dist/astro/head.js dist/astro/mdx/Chart.astro dist/astro/mdx/DataTable.astro dist/astro/mdx/chart-island.js dist/astro/mdx/table-island.js \
-  dist/css/static.css dist/css/starlight.css \
+  dist/css/static.css dist/css/starlight.css dist/css/bridge.css \
   dist/controls/index.js dist/controls/index.d.ts \
   dist/form/index.js dist/form/index.d.ts \
   src/index.ts \
@@ -220,6 +220,7 @@ const subpaths = [
   'basalt-ui/fonts.css',
   'basalt-ui/tailwind.css',
   'basalt-ui/archify.css',
+  'basalt-ui/bridge.css',
   'basalt-ui/table.css',
   // the site profile: static parts, the Astro integration and its head component, two sheets
   'basalt-ui/static',

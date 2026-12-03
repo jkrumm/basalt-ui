@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { deriveV3, DEFAULT_DERIVE_V3_CONFIG } from '../tokens/derive'
 import { tokenNames } from '../tokens/emit'
 import { contrastRatio } from '../tokens/hct'
+import { BRIDGE_PAIRS } from '../tokens/bridge-sheet'
 import { ARCHIFY_CATEGORIES, ARCHIFY_VARS, generateCss } from './generate'
 import type { CssFileName } from './generate'
 
@@ -14,6 +15,7 @@ const FILES: readonly CssFileName[] = [
   'fonts.css',
   'tailwind.css',
   'archify.css',
+  'bridge.css',
 ]
 
 describe('generateCss', () => {
@@ -22,6 +24,20 @@ describe('generateCss', () => {
   test('every committed entry equals what the generator renders', () => {
     for (const name of FILES) {
       expect(readFileSync(join(import.meta.dir, name), 'utf8')).toBe(generated[name])
+    }
+  })
+
+  test('the text on each fill bridge.css pairs stays readable in both schemes', () => {
+    const { colors } = deriveV3(DEFAULT_DERIVE_V3_CONFIG)
+    const hex = (token: string, side: 'light' | 'dark'): string =>
+      colors[token as keyof typeof colors][side]
+    for (const side of ['light', 'dark'] as const) {
+      for (const [fg, fill] of BRIDGE_PAIRS) {
+        expect(
+          contrastRatio(hex(fg, side), hex(fill, side)),
+          `${fg} on ${fill}, ${side}`,
+        ).toBeGreaterThanOrEqual(4.5)
+      }
     }
   })
 
