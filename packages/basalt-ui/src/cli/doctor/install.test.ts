@@ -135,6 +135,19 @@ describe('check 2: installed against declared version', () => {
   })
 })
 
+/** A workspace whose app is `apps/room`, with basalt-ui declared at the root. */
+const workspace = (app: object, rootPkg: object = {}): Record<string, string | null> => ({
+  'package.json': JSON.stringify({
+    name: 'repo',
+    private: true,
+    workspaces: ['apps/*'],
+    basalt: { app: 'apps/room' },
+    dependencies: { 'basalt-ui': '2.29.0' },
+    ...rootPkg,
+  }),
+  'apps/room/package.json': JSON.stringify({ name: 'room', ...app }),
+})
+
 describe('check 3: peers and ai-major-parity', () => {
   it('passes on a healthy tree', async () => {
     expect((await runCheck(makeTree('app'), 3)).status).toBe('pass')
@@ -244,6 +257,61 @@ describe('check 3: peers and ai-major-parity', () => {
     expect(r.status).toBe('fail')
     expect(r.detail).toContain('tailwindcss 5.0.0')
     expect(r.detail).toContain('run npm install --save tailwindcss@^4.3.5')
+  })
+
+  it('names the workspace app package in a missing, out-of-range and engine line', async () => {
+    const files = {
+      ...workspace({
+        dependencies: { tailwindcss: '^4.3.5', '@tanstack/react-table': '9.2.8' },
+      }),
+      'apps/room/node_modules/tailwindcss/package.json': JSON.stringify({ version: '5.0.0' }),
+      'apps/room/node_modules/@tanstack/react-table/package.json': JSON.stringify({
+        version: '9.2.8',
+      }),
+      'apps/room/src/columns.ts': "import type { SortingState } from '@tanstack/react-table'\n",
+    }
+    const dir = makeTree('app', files)
+    editManifest(dir, (m) => void (m.roots = { '.': 'app' }))
+    const { detail } = await runCheck(dir, 3)
+    expect(detail).toContain(
+      '@tanstack/react-router is not declared (needed by profile app): run in apps/room: npm install',
+    )
+    expect(detail).toContain('declares ^4.3.5: run in apps/room: npm install')
+    expect(detail).toContain('two copies: run in apps/room: npm install')
+  })
+
+  it('reads the app package it names, so a peer declared there is no longer missing', async () => {
+    const dir = makeTree(
+      'app',
+      workspace({ dependencies: { '@tanstack/react-router': '^1.170.19' } }),
+    )
+    editManifest(dir, (m) => void (m.roots = { '.': 'app' }))
+    const { detail } = await runCheck(dir, 3)
+    expect(detail).not.toContain('@tanstack/react-router is not declared')
+  })
+
+  it('never prints a root install of a missing peer for a workspace whose app cannot be told', async () => {
+    const dir = makeTree('app', {
+      ...workspace({}, { basalt: { app: 'apps/nope' }, dependencies: { tailwindcss: '^4.3.5' } }),
+      'node_modules/tailwindcss/package.json': JSON.stringify({ version: '5.0.0' }),
+    })
+    editManifest(dir, (m) => void (m.roots = { '.': 'app' }))
+    const { detail } = await runCheck(dir, 3)
+    expect(detail).toContain('is not declared (needed by profile app): run in the app package: npm')
+    // A declared peer's package is known, so its line runs there.
+    expect(detail).toContain('declares ^4.3.5: run npm install')
+  })
+
+  it('drops pnpm -w from the line of a workspace whose app cannot be told', async () => {
+    const dir = makeTree('app', {
+      ...workspace({}, { basalt: { app: 'apps/nope' }, dependencies: {} }),
+      'pnpm-lock.yaml': '',
+      'pnpm-workspace.yaml': "packages:\n  - 'apps/*'\n",
+    })
+    editManifest(dir, (m) => void (m.roots = { '.': 'app' }))
+    const { detail } = await runCheck(dir, 3)
+    expect(detail).toContain('run in the app package: pnpm add')
+    expect(detail).not.toContain(' -w ')
   })
 
   it('passes a stable peer ahead of the tested floor but inside its caret range', async () => {
