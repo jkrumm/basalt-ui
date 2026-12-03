@@ -124,6 +124,8 @@ a step's time and peak by name. It picks in front of the slot, on the working tr
 and the always-on files, so it picks the same tests on the step host (§ Steps off the mini), whose copy is a commit of
 that tree (2026-11-30: the same files per process on both).
 
+**The surface tests are always on only when a change can reach what they read.** `gen-llms.test.ts`, `gen-llms-assert.test.ts`, `migrating-imports.test.ts` and `tests/agent-doc-drift.test.ts` parse the whole package with ts-morph or the TypeScript checker (1.2 to 1.75 GiB each, which also keeps the step to one heavy process at a time) and made up about 57 of the ~100 s the always-on set costs. They check the llms.txt, MIGRATING.md and agent-doc consistency of the real tree, which `make check-fast` also holds through its builds, `gen-check` and `check-agent-doc-drift`. They join the always-on set when the branch changes a document (`*.md`, `llms.txt`), a file under the package's `scripts/`, `agent/`, `docs/`, `migrations/`, `configs/` or `blocks/`, `src/surfaces.ts` or `src/cli/`, or when it adds, removes or edits an `export` line of the package's `src/`, deletes a source file or adds one that exports (`exportsChangedSince` in `scripts/unit-select.ts`; git unable to say counts as yes). Otherwise they run only when `--changed` or a file name selects them, and master's full run holds the rest.
+
 ## Memory ceiling of a test process
 
 Every bunfig the suites run under preloads `tests/setup/memory-ceiling.ts` first: a thread of its own reads the
