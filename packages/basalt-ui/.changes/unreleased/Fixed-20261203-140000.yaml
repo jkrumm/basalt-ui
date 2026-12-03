@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'The ejected `meter.guard.ts` no longer leaves an unused `MeterZone` import behind, so `basalt-ui lint` stays clean after `eject meter`.'
+time: 2026-12-03T14:00:00+01:00
