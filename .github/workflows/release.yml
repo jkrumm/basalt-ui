@@ -57,6 +57,23 @@ jobs:
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }} # must be PAT — github-actions[bot] has no bypass rights
-          # The release commit carries the package and the apps' resynced installs (.releaserc.json
-          # assets) in one commit, which this hook refuses. The other hooks still run on it.
-          LEFTHOOK_EXCLUDE: isolated-basalt-ui
+
+      - name: Sync the app stamps after the release commit
+        if: steps.release.outputs.new_release_published == 'true'
+        env:
+          VERSION: ${{ steps.release.outputs.new_release_version }}
+        run: |
+          make sync-self
+          git add -A apps
+          CHANGED=$(git diff --cached --name-only)
+          if [ -z "$CHANGED" ]; then
+            echo "app stamps already current"
+            exit 0
+          fi
+          if echo "$CHANGED" | grep -qv '^apps/'; then
+            echo "sync-self changed a path outside apps/:"
+            echo "$CHANGED"
+            exit 1
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore: sync the app stamps to $VERSION [skip ci]"
+          git push origin HEAD:master

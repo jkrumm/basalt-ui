@@ -583,16 +583,13 @@ describe('release plugin — notes', () => {
 })
 
 describe('the release commit in CI', () => {
-  it('skips the isolation hook, which refuses a commit holding the package and the app installs', () => {
+  it('keeps the isolation hook on: the release commit holds the package only', () => {
     const root = join(import.meta.dirname, '..')
-    const yaml = (path: string) => Bun.YAML.parse(readFileSync(join(root, path), 'utf8'))
-    const workflow = yaml('.github/workflows/release.yml') as {
-      jobs: { release: { steps: { id?: string; env?: Record<string, string> }[] } }
+    const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8')
+    const hooks = Bun.YAML.parse(readFileSync(join(root, 'lefthook.yml'), 'utf8')) as {
+      'pre-commit': { commands: Record<string, unknown> }
     }
-    const hooks = yaml('lefthook.yml') as { 'pre-commit': { commands: Record<string, unknown> } }
-    const excluded = workflow.jobs.release.steps.find((step) => step.id === 'release')?.env
-      ?.LEFTHOOK_EXCLUDE
-    expect(excluded).toBe('isolated-basalt-ui')
+    expect(workflow).not.toContain('LEFTHOOK_EXCLUDE')
     expect(Object.keys(hooks['pre-commit'].commands)).toContain('isolated-basalt-ui')
   })
 })
