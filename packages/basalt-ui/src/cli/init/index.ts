@@ -31,6 +31,7 @@ import {
   declareManifest,
   generateTokens,
   installPeers,
+  belowRootRefusal,
   installRoot,
   defaultExtra,
   skipPlacements,
@@ -211,6 +212,8 @@ export async function init(
   let parsed = parseInit(argv)
   if ('error' in parsed) return fail(parsed.error)
   const root = installRoot(cwd)
+  const refusal = belowRootRefusal(cwd, root)
+  if (refusal !== null) return fail(refusal)
   const recorded = readManifest(root)
   const text = readIfExists(resolve(root, MANIFEST_PATH))
   const ledger = text === null ? null : parseLegacyLedger(text)
