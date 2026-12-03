@@ -62,7 +62,7 @@ basalt-ui init --profile tokens|bridge|parts|app   # manifest, peers for the pro
                                                    # at the git/workspace root: .claude/{rules,skills,agents}, AGENTS block, DESIGN.md seed, settings.json hook entries, .basalt/hook.mjs, formatter ignore; ends by running doctor
 basalt-ui sync [--check]       # byte-for-byte placement of managed files, preset, rules; prune retired names; --check writes nothing, exit 1 on any difference
 basalt-ui doctor               # <=13 checks, each pass | fail | SKIPPED (SKIPPED exits non-zero): section 4.3
-basalt-ui lint [--file p | --changed | --stats] [--agent] [--hook <post-edit|stop|pre-edit>]
+basalt-ui lint [--file p | --changed | --stats | --baseline] [--agent] [--hook <post-edit|stop|pre-edit>]
                                # --agent = terse, fix-naming, exit 2 on findings; --hook reads the event JSON on stdin, is called only by the shim, exempt from invariant 1;
                                # exit 1 on an eject ceiling breach (.basalt/budget.json); the one flag shape the guardrail concept's `--file <path>` yields to, because the path arrives on stdin
 basalt-ui shot <routes> --dist <dir>|--base <url> --out <fresh dir> [--viewports 1800x1200,390x844] [--states empty,loading,error] [--auto-anchors] [--api /api=<origin>]   # viewports default to manifest.viewports
