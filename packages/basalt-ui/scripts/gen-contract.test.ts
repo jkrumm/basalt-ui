@@ -96,13 +96,15 @@ describe('the history', () => {
   const SKIP = new Set(['node_modules', 'dist', '.git', '.claude'])
   /** Files that could read a file: scripts, sources and build configs. */
   const CODE = /\.(?:ts|tsx|mts|cts|mjs|cjs|js|sh)$/
+  /** The compiler tests write and delete these gitignored fixtures while other unit processes run. */
+  const TRANSIENT = /\.fixture\.build-[^.]+\.tsx$/
 
   function walk(dir: string, out: string[] = []): string[] {
     for (const name of readdirSync(dir)) {
       if (SKIP.has(name)) continue
       const path = join(dir, name)
       if (statSync(path).isDirectory()) walk(path, out)
-      else if (CODE.test(name)) out.push(path)
+      else if (CODE.test(name) && !TRANSIENT.test(name)) out.push(path)
     }
     return out
   }
