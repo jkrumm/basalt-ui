@@ -33,7 +33,18 @@ describe('status module', () => {
     )
     expect(getByText('Down').parentElement?.className).toContain('before:bg-bad')
     expect(getByText('Idle').parentElement?.className).toContain('before:bg-muted-foreground')
-    expect(getByText('Down').className).toContain('truncate')
+    expect(getByText('Down').className).toContain('break-words')
+    expect(getByText('Down').className).not.toContain('truncate')
+  })
+
+  test('a long word wraps and the dot stays on its first line', () => {
+    const { container } = render(
+      <Status tone="warn">A different room now ooooooooooooooooo</Status>,
+    )
+    const el = container.firstElementChild as HTMLElement
+    expect(el.className).not.toContain('whitespace-nowrap')
+    expect(el.className).toContain('items-start')
+    expect(el.className).toContain('before:mt-[calc(0.5lh_-_0.25rem)]')
   })
 
   test('Swatch carries its color as a variable and is hidden from assistive tech', () => {

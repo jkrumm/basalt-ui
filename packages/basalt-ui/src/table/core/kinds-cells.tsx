@@ -21,7 +21,7 @@ import type { AvatarEntry } from '../../ui/avatar'
 import { DeltaBadge } from '../../ui/badge'
 import { Meter } from '../../ui/meter'
 import type { MeterPart } from '../../ui/meter'
-import { Status } from '../../ui/status'
+import { statusVariants } from '../../ui/status'
 import { dayOf } from './filters'
 import type { Align, KindSpec, Numerals } from './kinds-spec'
 
@@ -351,7 +351,12 @@ export function StatusCell({
   tone: Tone
   icon?: IconComponent | undefined
 }): ReactNode {
-  if (Icon === undefined) return <Status tone={tone}>{value}</Status>
+  if (Icon === undefined)
+    return (
+      <span data-slot="status" className={statusVariants({ tone })}>
+        <span className="min-w-0 truncate">{value}</span>
+      </span>
+    )
   return (
     <span
       data-slot="table-status"

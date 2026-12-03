@@ -11,8 +11,9 @@ import type { SeriesGroup } from '../tokens'
  * @example
  * statusVariants({ tone: 'warn' }) // class string for a non-`Status` element
  */
+// The dot's margin centres it on the first line: half the line box less half its 8 px size (before:size-2).
 export const statusVariants = cva(
-  'inline-flex max-w-full items-center gap-1.5 text-sm whitespace-nowrap text-foreground before:size-2 before:shrink-0 before:rounded-full',
+  'inline-flex max-w-full items-start gap-1.5 text-sm text-foreground before:mt-[calc(0.5lh_-_0.25rem)] before:size-2 before:shrink-0 before:rounded-full',
   {
     variants: {
       tone: {
@@ -53,7 +54,7 @@ export type StatusProps = Layout &
 
 /**
  * A dot and a word for a verdict: `Healthy`, `Degraded`. The dot is a pseudo-element and not read
- * out; the word is the state. A word wider than its box ends in an ellipsis.
+ * out; the word is the state. A word wider than its box wraps onto the next line; the dot stays on the first line.
  *
  * @useWhen one entity has a verdict word with a dot (Healthy, Degraded) in a row or a header
  * @neverWhen the word carries a count or a change (use CountBadge or DeltaBadge), or no word fits (a dot alone never ships)
@@ -64,7 +65,7 @@ export type StatusProps = Layout &
 export function Status({ tone, className, children, ...props }: StatusProps): ReactElement {
   return (
     <span {...props} data-slot="status" className={cn(statusVariants({ tone }), className)}>
-      <span className="min-w-0 truncate">{children}</span>
+      <span className="min-w-0 break-words">{children}</span>
     </span>
   )
 }
