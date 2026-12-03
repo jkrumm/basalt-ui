@@ -13,6 +13,8 @@
 import { parseArgs } from 'node:util'
 
 import { findCommand, findFile, findText, takeCensus } from './census'
+import { BRIDGE_IMPORT, lostClasses } from './lost-classes'
+import type { ClassUse, LostClass } from './lost-classes'
 import type { Census } from './census'
 import { PROFILES, inRange, loadMigrationFiles, newerFiles, parseFrom, parseVersion } from './rows'
 import type {
@@ -79,6 +81,10 @@ export interface MigrateReport {
   attrs: (LegacySelector & { at: string[] })[]
   /** Passed through: a lint rule row has no import to census. */
   rules: RuleRow[]
+  /** Class names the app writes that the 3.x theme does not emit; empty at `tokens`. */
+  lostClasses: LostClass[]
+  /** `md:` and `xl:` uses, which emit at other widths than Tailwind's; empty at `tokens`. */
+  movedBreakpoints: ClassUse[]
   /** Imported basalt-ui symbols (`module#name`) that no row of any version mentions. */
   unmapped: { symbol: string; at: string[] }[]
   /** Legacy-namespace keys (the 2.x and `basalt-*` prefixes) the app uses that no row maps. */
@@ -267,6 +273,8 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
     .filter(([key]) => isBasalt(key) && !mapped(key, knownRows))
     .map(([symbol, at]) => ({ symbol, at }))
     .toSorted((a, b) => a.symbol.localeCompare(b.symbol))
+  // A tokens app keeps its own Tailwind theme, or has none.
+  const classes = input.profile === 'tokens' ? { lost: [], moved: [] } : lostClasses(census)
 
   return {
     schema: 1,
@@ -292,7 +300,31 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
     unmapped,
     unknownKeys,
     failures,
+    lostClasses: classes.lost,
+    movedBreakpoints: classes.moved,
   }
+}
+
+function classLines(report: MigrateReport): string[] {
+  const lines: string[] = []
+  const section = (title: string, uses: readonly ClassUse[]): void => {
+    if (uses.length === 0) return
+    lines.push(title)
+    for (const u of uses) lines.push(`  ${u.name}  ${u.count}  at ${u.at[0] ?? ''}`)
+  }
+  section(
+    `classes that no longer emit, restored by @import '${BRIDGE_IMPORT}' after tailwind.css:`,
+    report.lostClasses.filter((c) => c.bridge),
+  )
+  section(
+    'classes that no longer emit, rewrite each on a basalt theme name:',
+    report.lostClasses.filter((c) => !c.bridge),
+  )
+  section(
+    'breakpoints that moved (md is 840px, not 768px; xl is 1200px, not 1280px):',
+    report.movedBreakpoints,
+  )
+  return lines
 }
 
 function formatReport(report: MigrateReport): string {
@@ -328,6 +360,7 @@ function formatReport(report: MigrateReport): string {
     lines.push(
       `  selector ${a.from}]${a.to === undefined ? '' : ` -> ${a.to}`}  at ${a.at[0] ?? ''}`,
     )
+  lines.push(...classLines(report))
   if (report.unmapped.length > 0) {
     lines.push(`unmapped (imported, no row): ${report.unmapped.map((u) => u.symbol).join(', ')}`)
   }

@@ -441,6 +441,7 @@
     "./table.css": "./dist/table/table.css",
     "./tailwind.css": "./dist/css/tailwind.css",
     "./archify.css": "./dist/css/archify.css",
+    "./bridge.css": "./dist/css/bridge.css",
     "./astro": {
       "types": "./dist/astro/index.d.ts",
       "import": "./dist/astro/index.js",

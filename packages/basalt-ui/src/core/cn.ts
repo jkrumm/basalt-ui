@@ -92,7 +92,11 @@ exact('border-collapse', 'border-collapse border-separate')
 const LENGTH = /^\[(?:[-+]?[\d.]+[a-z%]*|(?:calc|min|max|clamp)\(.*)\]$/
 const NUMBER = /^(?:\d+(?:\.\d+)?|px|\[.*\])$/
 const STRICT_NUMBER = /^\d+(?:\.\d+)?$/
-const PALETTE = /^(?:[a-z]+-\d{2,3}|black|white|transparent|current|inherit)$/
+// `sidebar*` and `*-foreground` are the shadcn names `bridge.css` adds.
+const PALETTE =
+  /^(?:[a-z]+-\d{2,3}|black|white|transparent|current|inherit|sidebar.*|.+-foreground)$/
+// Tailwind's scale steps: `bridge.css` restores the ones the theme clears.
+const STEP = /^(?:2?xs|sm|md|lg|\d?xl)$/
 const BG_KEYWORD: Record<string, string> = {
   fixed: 'bg-attachment',
   local: 'bg-attachment',
@@ -246,7 +250,7 @@ rule('transition', (rest) =>
   rest === 'discrete' || rest === 'normal' ? 'transition-behavior' : 'transition',
 )
 rule('font', (rest) => {
-  if (THEME.fonts.has(rest)) return 'font-family'
+  if (THEME.fonts.has(rest) || rest === 'heading') return 'font-family'
   return arbitraryKind(rest) === 'family-name' ? 'font-family' : 'font-weight'
 })
 rule('flex', (rest) => {
@@ -259,7 +263,7 @@ rule('object', (rest) =>
   /^(?:contain|cover|fill|none|scale-down)$/.test(rest) ? 'object-fit' : 'object-position',
 )
 rule('text', (rest) => {
-  if (THEME.sizes.has(rest)) return 'font-size'
+  if (THEME.sizes.has(rest) || STEP.test(rest)) return 'font-size'
   if (/^(?:left|center|right|justify|start|end)$/.test(rest)) return 'text-align'
   if (/^(?:wrap|nowrap|balance|pretty)$/.test(rest)) return 'text-wrap'
   if (rest === 'ellipsis' || rest === 'clip') return 'text-overflow'
@@ -285,14 +289,14 @@ rule('border', (rest) => {
 })
 for (const s of ['x', 'y', ...SIDES, 's', 'e']) rule(`border-${s}`, side('border', s))
 rule('rounded', (rest) =>
-  rest === '' || THEME.radii.has(rest) || /^(?:xs|sm|md|lg|\d?xl)$/.test(rest) || rest[0] === '['
+  rest === '' || THEME.radii.has(rest) || STEP.test(rest) || rest[0] === '['
     ? 'rounded'
     : undefined,
 )
 for (const s of ['t', 'r', 'b', 'l', 's', 'e', 'tl', 'tr', 'br', 'bl', 'ss', 'se', 'ee', 'es'])
   rule(`rounded-${s}`, always(`rounded-${s}`))
 rule('shadow', (rest) => {
-  if (rest === '' || THEME.shadows.has(rest)) return 'shadow'
+  if (rest === '' || THEME.shadows.has(rest) || STEP.test(rest)) return 'shadow'
   if (!rest.startsWith('[')) return 'shadow-color'
   return /^\[(?:color:|#|rgb|hsl|oklch|var\()/.test(rest) ? 'shadow-color' : 'shadow'
 })

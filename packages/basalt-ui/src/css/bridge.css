@@ -1,0 +1,63 @@
+/* @generated basalt-ui — do not edit; regenerate with the command on the next line */
+/* basalt-ui 3.0.0 — `bun packages/basalt-ui/src/css/generate.ts` */
+/* Opt-in, imported after tailwind.css (or static.css): the Tailwind scale names the basalt theme
+   clears (sm, lg and 2xl; radius; shadow; text-xl and up) and the shadcn color names. md and xl stay
+   840px and 1200px. primary becomes the brand fill, for basalt parts too: brand text is text-brand. */
+@theme {
+  --breakpoint-sm: 640px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-2xl: 1536px;
+  --radius: var(--basalt-radius-chip);
+  --radius-xs: var(--basalt-radius-chip);
+  --radius-sm: var(--basalt-radius-chip);
+  --radius-md: var(--basalt-radius-chip);
+  --radius-lg: var(--basalt-radius-ctrl);
+  --radius-xl: var(--basalt-radius-card);
+  --radius-2xl: var(--basalt-radius-card);
+  --radius-3xl: var(--basalt-radius-card);
+  --radius-4xl: calc(infinity * 1px);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: calc(2.5 / 2.25);
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1;
+  --text-6xl: 3.75rem;
+  --text-6xl--line-height: 1;
+  --text-7xl: 4.5rem;
+  --text-7xl--line-height: 1;
+  --text-8xl: 6rem;
+  --text-8xl--line-height: 1;
+  --text-9xl: 8rem;
+  --text-9xl--line-height: 1;
+}
+@theme inline {
+  --shadow: var(--basalt-shadow-raised);
+  --shadow-2xs: var(--basalt-shadow-raised);
+  --shadow-xs: var(--basalt-shadow-raised);
+  --shadow-sm: var(--basalt-shadow-raised);
+  --shadow-md: var(--basalt-shadow-overlay);
+  --shadow-lg: var(--basalt-shadow-overlay);
+  --shadow-xl: var(--basalt-shadow-overlay);
+  --shadow-2xl: var(--basalt-shadow-overlay);
+  --color-primary: var(--basalt-brand-fill);
+  --color-primary-foreground: var(--basalt-on-brand);
+  --color-card-foreground: var(--basalt-ink);
+  --color-popover-foreground: var(--basalt-ink);
+  --color-secondary-foreground: var(--basalt-ink);
+  --color-accent-foreground: var(--basalt-ink);
+  --color-destructive-foreground: var(--basalt-canvas);
+  --color-sidebar: var(--basalt-card);
+  --color-sidebar-foreground: var(--basalt-ink);
+  --color-sidebar-primary: var(--basalt-brand-fill);
+  --color-sidebar-primary-foreground: var(--basalt-on-brand);
+  --color-sidebar-accent: var(--basalt-hover);
+  --color-sidebar-accent-foreground: var(--basalt-ink);
+  --color-sidebar-border: var(--basalt-hairline);
+  --color-sidebar-ring: var(--basalt-brand);
+  --font-heading: var(--basalt-font-head);
+}

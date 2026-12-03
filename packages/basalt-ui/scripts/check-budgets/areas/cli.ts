@@ -113,7 +113,7 @@ export const rows: readonly RowDef[] = [
     // 18486 -> 18507 (Issue 4491): the workspace walk reads the packages of pnpm-workspace.yaml beside the workspaces field (cli/index.ts), and doctor treats the parser it reads them with as a stateless helper (cli/doctor/install.ts). Consumer: a pnpm workspace app, which init placed at the root.
     // 18507 -> 18556 (Issue 4457): the manifest key wordModules and its bound to `.ts` globs under a site root (cli/manifest.ts), handed to the preset (cli/presets.ts). Consumer: free-planning-poker, whose site root keeps its words in a module per language.
     // 18556 -> 18762 (Issue 4413): a mixed install: a profile floor per root (cli/budget, cli/init/steps.ts), app wiring and peers read per root (cli/doctor), the workspace refused before the first write (cli/init/index.ts, cli/resolver.ts), no major lowered (cli/peers.ts) and init's own help (cli/index.ts).
-    ceiling: 18762,
+    ceiling: 18999, // 18762 -> 18999 (Issue 4411): the lost-class scan of `migrate`.
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -123,6 +123,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 18762,
+      to: 18999,
+      consumer:
+        '`migrate` counts the class names that no longer emit (cli/migrate/lost-classes.ts): the software-factory console lost its sm:, lg:, 2xl:, radius and shadow classes with a green build (Issue 4411)',
+      repo: 'software-factory',
+    },
     {
       from: 18556,
       to: 18762,

@@ -265,7 +265,7 @@ function ActionBody({ action, box }: { action: GlobalAction; box: ShellBox }): R
         {count > 0 && (
           <span
             aria-hidden="true"
-            className="absolute end-0.5 top-0.5 min-w-4 rounded-full bg-warn px-1 text-center text-[10px]/4 font-medium text-primary-foreground"
+            className="absolute end-0.5 top-0.5 min-w-4 rounded-full bg-warn px-1 text-center text-[10px]/4 font-medium text-(--basalt-canvas)"
           >
             {shown}
           </span>

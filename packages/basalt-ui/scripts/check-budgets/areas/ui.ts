@@ -55,8 +55,8 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   combobox: 100900, // 100738 B with the built-in strings in the message catalogue (Issue 3945); 100800 -> 100900 (Issue 4315): `common.retryOn` joins the shared table
   'control-group': 6000, // 5672 B
   'copy-button': 12000, // 10982 B, the message catalog for its name
-  'date-picker': 101700, // 101623 B with the built-in strings in the message catalogue (Issue 3945)
-  dialog: 34400, // 34310 B with the built-in strings in the message catalogue (Issue 3945)
+  'date-picker': 101800, // 101623 B with the built-in strings in the message catalogue (Issue 3945)
+  dialog: 34500, // 34310 B with the built-in strings in the message catalogue (Issue 3945)
   field: 15000, // 13972 B
   input: 10000, // 9326 B
   kbd: 5500, // 5000 B
@@ -73,7 +73,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   resizable: 23500, // 22370 B, react-resizable-panels bundled
   'scroll-area': 6000, // 5254 B
   segmented: 15000, // 14087 B
-  select: 104200, // 104128 B with the built-in strings in the message catalogue (Issue 3945)
+  select: 104300, // 104128 B with the built-in strings in the message catalogue (Issue 3945)
   separator: 7500, // 6767 B
   sheet: 52700, // 52562 B with the built-in strings in the message catalogue (Issue 3945); 52600 -> 52700 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
   skeleton: 7200, // 7102 B: the format door's `digits`, `signed` and `list` (Issue 3946); 6522 B
@@ -84,7 +84,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   table: 6000, // 5240 B
   tabs: 23100, // 23002 B with `segment` in the cn theme and the chosen tab on its token (Issue 4250)
   textarea: 10000, // 9313 B
-  toast: 18400, // 18335 B with the built-in strings in the message catalogue (Issue 3945)
+  toast: 18500, // 18335 B with the built-in strings in the message catalogue (Issue 3945)
   toolbar: 14000, // 12982 B
   tooltip: 39000, // 37123 B
   tree: 139700, // 139592 B with a menu item naming its chord as aria-keyshortcuts (Issue 4250)
@@ -167,6 +167,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'ui-prim-toast': [
+    {
+      from: 18400,
+      to: 18500,
+      consumer:
+        "`basalt-ui/bridge.css` (Issue 4411): cn() merges the restored Tailwind steps and shadcn names in their own groups, so the software-factory console's `text-muted-foreground text-2xl` keeps its color",
+      repo: 'software-factory',
+    },
     {
       from: 18000,
       to: 18400,
@@ -401,6 +408,13 @@ export const raises: Raises = {
   ],
   'ui-prim-dialog': [
     {
+      from: 34400,
+      to: 34500,
+      consumer:
+        "`basalt-ui/bridge.css` (Issue 4411): cn() merges the restored Tailwind steps and shadcn names in their own groups, so the software-factory console's `text-muted-foreground text-2xl` keeps its color",
+      repo: 'software-factory',
+    },
+    {
       from: 33550,
       to: 34400,
       consumer:
@@ -430,6 +444,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-date-picker': [
+    {
+      from: 101700,
+      to: 101800,
+      consumer:
+        "`basalt-ui/bridge.css` (Issue 4411): cn() merges the restored Tailwind steps and shadcn names in their own groups, so the software-factory console's `text-muted-foreground text-2xl` keeps its color",
+      repo: 'software-factory',
+    },
     {
       from: 100800,
       to: 101700,
@@ -639,6 +660,13 @@ export const raises: Raises = {
     },
   ],
   'ui-prim-select': [
+    {
+      from: 104200,
+      to: 104300,
+      consumer:
+        "`basalt-ui/bridge.css` (Issue 4411): cn() merges the restored Tailwind steps and shadcn names in their own groups, so the software-factory console's `text-muted-foreground text-2xl` keeps its color",
+      repo: 'software-factory',
+    },
     {
       from: 103400,
       to: 104200,
