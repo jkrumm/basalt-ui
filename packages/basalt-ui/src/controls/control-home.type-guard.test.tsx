@@ -15,7 +15,7 @@ const text = memoryHandle('tg.q', 'x', { kind: 'string' })
 
 export const ok: ReactElement = <ControlHome home="aside">{null}</ControlHome>
 
-// @ts-expect-error a home name outside the ten is not a home
+// @ts-expect-error a name outside the union is not a home
 export const unknownHome: ReactElement = <ControlHome home="sidebar">{null}</ControlHome>
 // @ts-expect-error a home has no variant prop: the home decides the presentation
 export const variant: ReactElement = <ControlHome home="aside" variant="pill" />

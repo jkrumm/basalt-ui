@@ -1,0 +1,3 @@
+kind: Added
+body: '`ControlHome home="command"` homes a control that sends a request instead of storing a value, such as a volume slider sent on release: `basalt/control-home` passes it without a waiver and it adds no "Filters" group name.'
+time: 2026-12-03T05:23:01.759593+01:00

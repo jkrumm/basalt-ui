@@ -27,7 +27,7 @@ describe('home to presentation', () => {
   const expected: Record<ControlPresentation, HomeName[]> = {
     pill: ['page-bar', 'section-header', 'view-mode'],
     inline: ['card-header', 'tool'],
-    row: ['form-row', 'aside', 'sheet', 'side-panel', 'overlay'],
+    row: ['form-row', 'aside', 'sheet', 'side-panel', 'overlay', 'command'],
   }
   for (const [presentation, list] of Object.entries(expected)) {
     for (const home of list) {
@@ -70,6 +70,18 @@ describe('home to presentation', () => {
     expect(slot('card-header')).toBe('filter-inline')
     expect(slot('view-mode')).toBe('toolbar')
     expect(slot('tool')).toBe('toolbar')
+  })
+
+  test('a command home names no group: its control carries its own name', () => {
+    const { container, queryByRole } = render(
+      <ControlHome home="command">
+        <button type="button">Mute</button>
+      </ControlHome>,
+    )
+    expect(queryByRole('group')).toBeNull()
+    expect(container.querySelector('[data-home="command"]')?.getAttribute('data-slot')).toBe(
+      'command-row',
+    )
   })
 
   test('with no home a control is a pill', () => {
