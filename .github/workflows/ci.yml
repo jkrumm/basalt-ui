@@ -365,7 +365,7 @@ jobs:
       # render mode measured in the headless shell and judged against docs/v3/verdicts/astro-matrix.json. It fails when a part
       # that was static-clean is not, a page passes its byte budget, or a page without an island loads a script. A pull request
       # measures the parts its changes reach (ASTRO_PARTS, scripts/matrix-select.ts --astro) and a push to master one per
-      # family (every part when the change is under packages/basalt-ui/src, a pull request's or a push's); the nightly and a dispatch measure every part and check the site pages.
+      # family (every part when the change is a non-test file under packages/basalt-ui/src, a pull request's or a push's); the nightly and a dispatch measure every part and check the site pages.
       - name: Astro matrix (build the Astro playground, measure, check against the record)
         if: matrix.kind == 'astro-matrix'
         env:

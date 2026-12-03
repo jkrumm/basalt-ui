@@ -221,13 +221,13 @@ export interface PlanInput {
   weights: Weights
   quality: MatrixAnswer
   astro: MatrixAnswer
-  /** master mode: the Astro selection of the pushed range (`--before`); every part when it changes the package's source */
+  /** master mode: the Astro selection of the pushed range (`--before`); every part when it changes a non-test file under packages/basalt-ui/src */
   pushed?: MatrixAnswer
 }
 
 const WHOLE: MatrixAnswer = { mode: 'all', pages: [], core: false, cost: 0, reasons: [] }
 
-/** What a push to master runs of each matrix: the core cells, and one Astro part per family (every part when the push changes the package's source: `masterAstro`). */
+/** What a push to master runs of each matrix: the core cells, and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src: `masterAstro`). */
 const MASTER_QUALITY: MatrixAnswer = {
   mode: 'pages',
   pages: [],
