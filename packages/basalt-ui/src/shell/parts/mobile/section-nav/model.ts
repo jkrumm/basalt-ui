@@ -4,7 +4,8 @@
  * The bar's slots are the nav's SECTIONS in declared order, at most `BAR_SECTIONS`: each with the
  * section's icon (else its first destination's), the summed badge of its items (a dot when only dots
  * are lit), and its rows. A section of one destination is that destination. Everything else, the
- * workspace, the favorites and the account included, is behind More, which reveals the rail.
+ * workspace, the favorites and the account included, is behind More, which reveals the rail. More
+ * is drawn only when that rail holds something the bar does not (see `drawer.tsx`).
  *
  * One section alone has no use for a slot that names it: its pages are the slots instead (a page with
  * children opens them as its tray), so a two-page app is two slots and More, not "Main" and More.
@@ -45,8 +46,12 @@ export type BarSection = {
 
 export type BarModel = {
   readonly sections: readonly BarSection[]
-  /** The badge and active state of what only the rail behind More reaches. */
-  readonly more: { readonly badge: NavBadge | null; readonly active: boolean }
+  /** What only the rail behind More reaches: its rows' badge, active state and count. */
+  readonly more: {
+    readonly badge: NavBadge | null
+    readonly active: boolean
+    readonly rows: number
+  }
 }
 
 export function barModel(
@@ -96,5 +101,8 @@ export function barModel(
       only: all.length === 1 && all[0]?.disabled !== true ? all[0] : undefined,
     })
   }
-  return { sections: picked, more: { badge: groupBadge(rest), active: groupActive(rest) } }
+  return {
+    sections: picked,
+    more: { badge: groupBadge(rest), active: groupActive(rest), rows: rest.length },
+  }
 }

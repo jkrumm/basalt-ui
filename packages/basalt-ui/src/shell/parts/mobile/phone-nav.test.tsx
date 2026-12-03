@@ -18,7 +18,7 @@ import { createNavRuntimeDouble } from '../../core/nav-runtime'
 import { RailControlProvider } from '../grid'
 import { control } from '../rail-test-kit'
 import type { CoreNavConfig, CoreNavItem, CoreNavSection } from '../../core/types'
-import type { GlobalAction } from '../../contract'
+import type { Account, GlobalAction } from '../../contract'
 import { raisesKeyboard } from './section-nav/chrome-state'
 import { PhoneDrawer } from './section-nav/drawer'
 import { barModel } from './section-nav/model'
@@ -71,10 +71,26 @@ type Happy = { happyDOM: { setViewport(size: { width: number; height: number }):
 /** The router of the last mount: what a tap navigated to is read off it. */
 let mounted: { state: { location: { pathname: string } } } | null = null
 
-async function mount(globalActions: readonly GlobalAction[] = []): Promise<void> {
+/** The JoHome shape: one section of three destinations, and nothing else behind More. */
+const THREE: CoreNavConfig = {
+  sections: [
+    section('main', [
+      item('home', { icon: Icon }),
+      item('runs', { icon: Icon }),
+      item('reports', { icon: Icon }),
+    ]),
+  ],
+}
+
+const SIGNED_OUT: Account = { status: 'signed-out', onSignIn: () => {} }
+
+async function mount(
+  globalActions: readonly GlobalAction[] = [],
+  { nav = NAV, account = SIGNED_OUT }: { nav?: CoreNavConfig; account?: Account | null } = {},
+): Promise<void> {
   // A phone: the More rail is drawn only below 840 px, where the rail is not on screen.
   ;(window as unknown as Happy).happyDOM.setViewport({ width: 390, height: 844 })
-  const runtime = createNavRuntimeDouble(NAV, 'home')
+  const runtime = createNavRuntimeDouble(nav, 'home')
   const rootRoute = createRootRoute({
     component: () => (
       <RailControlProvider value={control(false)}>
@@ -86,7 +102,7 @@ async function mount(globalActions: readonly GlobalAction[] = []): Promise<void>
             blocks={[]}
             globalActions={globalActions}
             settings={undefined}
-            account={{ status: 'signed-out', onSignIn: () => {} }}
+            account={account ?? undefined}
           />
         </div>
       </RailControlProvider>
@@ -236,6 +252,18 @@ describe('the section bar', () => {
     fireEvent.click(bar.querySelector('button[aria-label^="Main"]')!)
     await waitFor(() => expect(slot('shell-sheet-rows')).not.toBeNull())
     await menuOn(slot('shell-sheet-rows')!)
+  })
+
+  test('a rail with nothing behind More draws no More: the bar is its three destinations', async () => {
+    await mount([], { nav: THREE, account: null })
+    const bar = await found('shell-phone-bar')
+    expect(bar.querySelectorAll('a, button').length).toBe(3)
+    expect(slot('shell-phone-more')).toBeNull()
+  })
+
+  test('a rail with an account behind More keeps More', async () => {
+    await mount([], { nav: THREE })
+    expect(await found('shell-phone-more')).not.toBeNull()
   })
 
   test('a one-item section is a link to it, not a list', async () => {

@@ -1,6 +1,6 @@
 /**
  * The section bar: full width at the bottom, one slot per nav section (its icon, its name, the
- * summed badge of its items), then More. A section of one destination is a link; any other opens that
+ * summed badge of its items), then More when the rail behind it holds anything the bar does not. A section of one destination is a link; any other opens that
  * section's tray. The bar is the shell's footer row, so main ends where it begins; a focused
  * text field takes it out of the way of the keyboard.
  */
@@ -52,6 +52,8 @@ export type SectionBarProps = {
   /** The id of the list a section slot controls. */
   listId: string
   onSection: (section: BarSection, slot: HTMLElement) => void
+  /** Whether the rail behind More holds anything the bar does not: More is drawn only then. */
+  showMore: boolean
   moreOpen: boolean
   onMore: () => void
   /** A text field has focus: the bar steps out of the keyboard's way. */
@@ -69,6 +71,7 @@ export function SectionBar({
   onMore,
   hidden,
   hostRef,
+  showMore,
 }: SectionBarProps): ReactElement {
   const t = useMessages(shell, common)
   return (
@@ -117,18 +120,20 @@ export function SectionBar({
               </button>
             )
           })}
-          <button
-            type="button"
-            data-slot="shell-phone-more"
-            aria-label={badgedLabel(t('common.more'), model.more.badge, t)}
-            aria-expanded={moreOpen}
-            data-active={model.more.active ? '' : undefined}
-            data-open={moreOpen ? '' : undefined}
-            className={TAB}
-            onClick={onMore}
-          >
-            <Face glyph={<MoreGlyph />} label={t('common.more')} badge={model.more.badge} />
-          </button>
+          {showMore && (
+            <button
+              type="button"
+              data-slot="shell-phone-more"
+              aria-label={badgedLabel(t('common.more'), model.more.badge, t)}
+              aria-expanded={moreOpen}
+              data-active={model.more.active ? '' : undefined}
+              data-open={moreOpen ? '' : undefined}
+              className={TAB}
+              onClick={onMore}
+            >
+              <Face glyph={<MoreGlyph />} label={t('common.more')} badge={model.more.badge} />
+            </button>
+          )}
         </nav>
       </div>
     </div>
