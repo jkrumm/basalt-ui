@@ -142,7 +142,8 @@
         "Tooltip": "div",
         "Tree": "div",
         "VirtualList": "div",
-        "RemotePad": "div"
+        "RemotePad": "div",
+        "CardLink": "div"
       }
     }
   }
