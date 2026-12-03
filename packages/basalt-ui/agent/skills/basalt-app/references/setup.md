@@ -98,9 +98,8 @@ It holds the app's deltas on the shipped rules: at most 150 lines, no color valu
 
 ## 3. After doctor passes
 
-Fill in `DESIGN.md` (identity, series dictionary, deviations), then run `bun run check` and fix each finding at its source. In CI, `sync --check`, `doctor` and `tokens:css --out <file> --check` each fail on a stale file. A CI checkout is shallow (`actions/checkout` fetches depth 1, or 2 on a pull request), and `doctor`'s budget ratchet compares against the base branch: fetch it before `doctor`, or the check is SKIPPED and the run fails. On a pull request, `<base>` is `$GITHUB_BASE_REF`; a default branch other than `main` or `master` also needs `git remote set-head`, which the ratchet reads through `origin/HEAD`:
+Fill in `DESIGN.md` (identity, series dictionary, deviations), then run `bun run check` and fix each finding at its source. In CI, `sync --check`, `doctor` and `tokens:css --out <file> --check` each fail on a stale file. A shallow CI checkout has no base ref for `doctor`'s budget ratchet, which then fails the run. Fetch the base before `doctor`; on a pull request `<base>` is `$GITHUB_BASE_REF`, and a default branch other than `main` or `master` also runs `git remote set-head origin <base>`:
 
 ```sh
 git fetch --no-tags --depth=1 origin +refs/heads/<base>:refs/remotes/origin/<base>
-git remote set-head origin <base>
 ```
