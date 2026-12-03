@@ -44,6 +44,26 @@
         position: absolute;
         inset: -12px;
       }
+      .card {
+        position: relative;
+        width: 240px;
+        overflow: hidden;
+      }
+      .blob {
+        position: absolute;
+        top: -16px;
+        right: -16px;
+        width: 96px;
+        height: 96px;
+      }
+      .away {
+        position: absolute;
+        left: -9999px;
+      }
+      .collapsed {
+        height: 0;
+        overflow: hidden;
+      }
       .deliberate {
         width: 80px;
         overflow: hidden;
@@ -63,6 +83,13 @@
     <div class="tight">Typography</div>
     <!-- A hit area larger than its control. -->
     <button type="button" class="hit">Go</button>
+    <!-- A decoration that overflows its card: no text is cut. -->
+    <section class="card">
+      <h2>Plan the sprint</h2>
+      <span class="blob"></span>
+    </section>
+    <a class="away" href="#top">Skip to content</a>
+    <div class="collapsed"><p>A closed panel</p></div>
     <!-- Cut on purpose: the test excuses it with `allow`. -->
     <div class="deliberate">a label far too long</div>
   </body>
