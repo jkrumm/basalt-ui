@@ -123,6 +123,8 @@ layout('ChainView and nested rows', () => {
       const nodes = [...graph.querySelectorAll<HTMLElement>('[data-slot="chain-node"]')].map(
         (li) => {
           const r = li.getBoundingClientRect()
+          const face = li.firstElementChild!
+          const style = getComputedStyle(face)
           return {
             id: li.dataset['id']!,
             x: r.x,
@@ -130,6 +132,9 @@ layout('ChainView and nested rows', () => {
             w: r.width,
             h: r.height,
             blocked: li.querySelector('[data-blocked]') !== null,
+            borderWidth: style.borderTopWidth,
+            borderStyle: style.borderTopStyle,
+            borderColor: style.borderTopColor,
           }
         },
       )
@@ -156,6 +161,9 @@ layout('ChainView and nested rows', () => {
         listShown: list.getBoundingClientRect().height > 0,
         nodes,
         edges,
+        warn: getComputedStyle(
+          graph.querySelector('[data-slot="chain-edge"][data-state="blocks"]')!,
+        ).stroke,
       }
     }, CHAIN)
     expect(m.graphShown).toBe(true)
@@ -184,7 +192,11 @@ layout('ChainView and nested rows', () => {
     // The fan-out: four edges leave a, all done because a is done.
     expect(m.edges.filter((e) => e.state === 'done').length).toBe(5)
     expect(m.nodes.find((n) => n.id === 'f')!.blocked).toBe(true)
+    expect(m.nodes.find((n) => n.id === 'f')!.borderWidth).toBe('1px')
+    expect(m.nodes.find((n) => n.id === 'f')!.borderStyle).toBe('solid')
+    expect(m.nodes.find((n) => n.id === 'f')!.borderColor).toBe(m.warn)
     expect(m.nodes.find((n) => n.id === 'b')!.blocked).toBe(false)
+    expect(m.nodes.find((n) => n.id === 'b')!.borderWidth).toBe('0px')
     for (const a of m.nodes) {
       for (const b of m.nodes) {
         if (a.id >= b.id) continue
@@ -237,6 +249,10 @@ layout('ChainView and nested rows', () => {
         return {
           graphShown: graph.getBoundingClientRect().height > 0,
           levels: items.map((li) => li.dataset['level']),
+          blockedBorderWidths: items.flatMap((li) => {
+            const blocked = li.querySelector('[data-blocked]')
+            return blocked === null ? [] : [getComputedStyle(blocked).borderTopWidth]
+          }),
           starts: items.map(
             (li) =>
               li.getBoundingClientRect().x +
@@ -257,6 +273,8 @@ layout('ChainView and nested rows', () => {
     expect(m.graphShown).toBe(false)
     expect(m.levels.length).toBe(8)
     expect(m.levels).toContain('3')
+    expect(m.blockedBorderWidths.length).toBeGreaterThan(0)
+    expect(m.blockedBorderWidths.every((width) => width === '1px')).toBe(true)
     const startOf = (level: string) => m.starts[m.levels.indexOf(level)]!
     expect(startOf('2')).toBeGreaterThan(startOf('1'))
     expect(startOf('3')).toBeGreaterThan(startOf('2'))
