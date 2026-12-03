@@ -165,8 +165,8 @@ const isRelative = (root: string): boolean =>
   !/\n|\r/.test(root) &&
   !root.split('/').includes('..')
 /** A markdown file below the install root: relative, no glob, not a directory. */
-const isMarkdownFile = (path: string): boolean =>
-  isRelative(path) && /\.md$/i.test(path) && !/[*?[\]{}]/.test(path)
+export const isMarkdownFile = (path: string): boolean =>
+  isRelative(path) && !path.startsWith('./') && /\.md$/i.test(path) && !/[*?[\]{}]/.test(path)
 /** The root (`.`, `./.`) would waive the whole project: a bespoke surface is one named directory, no glob. */
 const isBespokeDir = (dir: string): boolean =>
   isRelative(dir) &&

@@ -23,7 +23,14 @@ import { generateRouteTree } from '../route-tree'
 import { parseLegacyLedger } from '../legacy-2x'
 import { HARNESSES, isHarness } from '../harness'
 import type { Harness } from '../harness'
-import { AGENTS_FILE, isLocaleTag, MANIFEST_PATH, PROFILES, readManifest } from '../manifest'
+import {
+  AGENTS_FILE,
+  isLocaleTag,
+  isMarkdownFile,
+  MANIFEST_PATH,
+  PROFILES,
+  readManifest,
+} from '../manifest'
 import { isSiblingApp } from '../resolver'
 import { readIfExists } from '../source-text'
 import { retireLegacy } from './upgrade'
@@ -156,7 +163,7 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
     ['--agents', agents],
     ['--design', design],
   ] as const) {
-    if (value !== undefined && !(isInside(value) && /\.md$/i.test(value))) {
+    if (value !== undefined && !(isInside(value) && isMarkdownFile(value))) {
       return {
         error: `${flag} takes a .md path relative to the repo root, without '..' (got '${value}')`,
       }
