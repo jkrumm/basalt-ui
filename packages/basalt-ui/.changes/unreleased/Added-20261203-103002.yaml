@@ -1,0 +1,3 @@
+kind: Added
+body: "`useLocalControl(initial, { key, kind, options })` returns a widget-scoped `ControlHandle` over component state, so `filterSlot([spec(handle, 'Window')])` fits a card's `controls` slot with no `externalField` wrapper and no `scope: 'widget'` added by hand."
+time: 2026-12-03T10:30:00.000000+00:00
