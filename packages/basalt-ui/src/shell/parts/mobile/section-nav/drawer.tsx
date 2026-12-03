@@ -94,6 +94,19 @@ function SectionRows({
   )
 }
 
+/** The rail behind More holds something the bar does not: rows past the slots, or a part only the rail draws. */
+function railHoldsMore(props: PhoneNavProps, restRows: number): boolean {
+  return (
+    restRows > 0 ||
+    props.blocks.length > 0 ||
+    props.settings !== undefined ||
+    props.account !== undefined ||
+    props.workspace !== undefined ||
+    props.search !== undefined ||
+    props.globalActions.some((action) => action.mobile === 'more')
+  )
+}
+
 export function PhoneDrawer(props: PhoneNavProps): ReactElement {
   const t = useMessages(common)
   const state = useNavState(props)
@@ -127,6 +140,7 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
         openId={openId}
         listId={listId}
         hidden={keyboard}
+        showMore={railHoldsMore(props, model.more.rows)}
         moreOpen={moreOpen}
         hostRef={barRef}
         onSection={(section) => {
