@@ -50,10 +50,11 @@ export type BasaltAppOptions = {
   /** `false`: no `site.webmanifest`, no manifest link. */
   manifest?: false
   /**
-   * Service worker through the optional peer `vite-plugin-pwa`: `true` for the defaults, an object
-   * deep-merged over them. Absent peer: one warning, no service worker.
+   * `'shell'`: basalt's own worker, no dependency: the page and the built assets for offline, nothing
+   * else (never `/api`). `true` or an object (deep-merged over the defaults): workbox through the
+   * optional peer `vite-plugin-pwa`; absent peer: one warning, no service worker.
    */
-  serviceWorker?: boolean | Record<string, unknown>
+  serviceWorker?: boolean | 'shell' | Record<string, unknown>
 }
 
 export type HeadOptions = {

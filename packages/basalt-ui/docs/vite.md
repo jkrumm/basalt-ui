@@ -67,8 +67,18 @@ The head (transformIndexHtml), replacing 2.x basaltAppPlugin:
   There is no anti-FOUC <style>: the script stamps data-theme before paint, tokens.css paints.
   app: { name, shortName, description, display, startUrl, scope, id, backgroundColor, icons,
          darkreader, seo, manifest, serviceWorker } adds site.webmanifest, its link, the icons
-  that name rel, the apple and darkreader metas, SEO tags, and with serviceWorker the optional
-  peer vite-plugin-pwa.
+  that name rel, the apple and darkreader metas, SEO tags, and the service worker.
+
+app.serviceWorker (off by default):
+  'shell'         basalt's own worker, no dependency. A build emits sw.js and registers it from
+                  index.html; a dev server gets neither. It precaches the page and the built scripts,
+                  styles, fonts and images. The page is network first, the precached copy offline; a
+                  precached asset is cache first. Every other request, public/ files and /api
+                  included, is left to the browser, and nothing is cached at runtime. A new build's
+                  worker takes over once the app's tabs are closed. An app that has its own
+                  public/sw.js deletes it and its register() call.
+  true | object   workbox through the optional peer vite-plugin-pwa; the object is merged over the
+                  defaults. Absent peer: one warning, no worker.
 
 Open: F9 (HMR on an edited ejected file in a real dev server, with optimizeDeps.exclude) is not
 claimed here; it is recorded open for v3-spike-f3-eject. Until it passes, restart the dev server

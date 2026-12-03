@@ -517,11 +517,13 @@ arm admits relative image sources. Styling goes on a wrapper element: the root i
 
 ### `./vite` — PWA / head metadata (optional peer)
 
-`basalt()` (see [Wire the runtime](#wire-the-runtime) above) needs no install by default — its
-`app.serviceWorker` option is the only part with an optional peer, and it's off unless you opt in:
+`basalt()` (see [Wire the runtime](#wire-the-runtime) above) needs no install by default.
+`app.serviceWorker` is off unless you opt in. `'shell'` needs nothing: it emits and registers a worker
+that serves the page and the built assets offline and never touches `/api`. Only the workbox form
+(`true` or an object) has an optional peer:
 
 ```bash
-bun add -D vite-plugin-pwa workbox-build workbox-window   # only if serviceWorker is enabled
+bun add -D vite-plugin-pwa workbox-build workbox-window   # only for serviceWorker: true or an object
 ```
 
 Without the peer installed, `serviceWorker: true` degrades to a one-line console warning (no

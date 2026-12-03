@@ -239,6 +239,70 @@ describe('head', () => {
     expect(sw).toContain(`"url": ${JSON.stringify(fallback)}`)
   }, 60_000)
 
+  it("serviceWorker: 'shell' emits a worker over the built assets and registers it", async () => {
+    const app = makeApp('parts')
+    await build(config(app, { base: '/v3/' }, { app: { name: 'Fixture', serviceWorker: 'shell' } }))
+    expect(read(app.dir, 'dist/index.html')).toContain('serviceWorker.register("/v3/sw.js")')
+
+    const origin = 'https://app.test'
+    const handlers: Record<string, (event: unknown) => void> = {}
+    const stores = new Map<string, Map<string, unknown>>([
+      ['basalt-shell:/v3/:old', new Map()],
+      ['basalt-shell:/:other-app', new Map()],
+    ])
+    let online = true
+    const net = async (input: string | { url: string }) => {
+      if (!online) throw new TypeError('offline')
+      const url = typeof input === 'string' ? input : input.url
+      return { ok: true, redirected: false, url }
+    }
+    const caches = {
+      keys: async () => [...stores.keys()],
+      delete: async (key: string) => stores.delete(key),
+      open: async (key: string) => {
+        const store = stores.get(key) ?? new Map<string, unknown>()
+        stores.set(key, store)
+        return {
+          addAll: async (urls: string[]) => urls.forEach((url) => store.set(url, { url })),
+          put: async (url: string, response: unknown) => void store.set(url, response),
+          match: async (url: string) => store.get(url),
+        }
+      },
+    }
+    const self = {
+      location: new URL(`${origin}/v3/sw.js`),
+      clients: { claim: async () => {} },
+      addEventListener: (type: string, handler: (event: unknown) => void) => {
+        handlers[type] = handler
+      },
+    }
+    new Function('self', 'caches', 'fetch', read(app.dir, 'dist/sw.js'))(self, caches, net)
+
+    const run = async (type: string, request?: object): Promise<unknown> => {
+      let answer: Promise<unknown> | undefined
+      const take = (promise: Promise<unknown>) => (answer = promise)
+      handlers[type]?.({ request, waitUntil: take, respondWith: take })
+      return answer === undefined ? 'untouched' : await answer
+    }
+    const get = (path: string, mode = 'cors') => ({ method: 'GET', mode, url: `${origin}${path}` })
+
+    await run('install')
+    await run('activate')
+    expect([...stores.keys()]).not.toContain('basalt-shell:/v3/:old')
+    expect([...stores.keys()]).toContain('basalt-shell:/:other-app')
+
+    online = false
+    const html = read(app.dir, 'dist/index.html')
+    const script = /src="(\/v3\/assets\/[^"]+\.js)"/.exec(html)?.[1] ?? 'no script'
+    expect(await run('fetch', get(script))).toEqual({ url: `${origin}${script}` })
+    expect(await run('fetch', get('/v3/deep/route', 'navigate'))).toMatchObject({
+      url: `${origin}/v3/`,
+    })
+    expect(await run('fetch', get('/api/state'))).toBe('untouched')
+    expect(await run('fetch', get('/api/state', 'navigate'))).toBe('untouched')
+    expect(await run('fetch', { ...get(script), method: 'POST' })).toBe('untouched')
+  })
+
   it('injects the viewport meta with viewport-fit=cover and no zoom lock of its own; the boot script adds the iOS clause', async () => {
     const app = makeApp('parts')
     await build(config(app))
