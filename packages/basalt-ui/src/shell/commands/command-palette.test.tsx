@@ -329,6 +329,16 @@ describe('palette', () => {
     expect(onOpenChange.mock.calls).toEqual([[true], [false]])
   })
 
+  test('reopened while it fades out, the search field takes the focus', async () => {
+    await mountShell({ commands: defineCommands({ x: { label: 'Do it', run: () => {} } }) })
+    press('k', { mod: true })
+    fireEvent.click(await screen.findByText('Do it'))
+    press('k', { mod: true })
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText('Search commands')),
+    )
+  })
+
   test('Escape closes the palette first and the dialog under it stays', async () => {
     const onOpenChange = mock((_open: boolean) => {})
     await mountShell({ commands: COMMANDS, body: <Under />, onOpenChange })
