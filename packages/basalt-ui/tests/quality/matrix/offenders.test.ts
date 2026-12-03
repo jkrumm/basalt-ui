@@ -119,7 +119,7 @@ const CASES: Case[] = [
     offender: 'text-overflow',
     run: (p) => quality.textOverflow(like(p)),
     fails:
-      /(?=[\s\S]*planted-ellipsis: ellipsised)(?=[\s\S]*planted-wide: wider than its box)(?=[\s\S]*planted-screen: leaves the screen)(?=[\s\S]*planted-field: "a label far too long" is clipped)/,
+      /(?=[\s\S]*planted-ellipsis: ellipsised)(?=[\s\S]*planted-wide: wider than its box)(?=[\s\S]*planted-screen: leaves the screen)(?=[\s\S]*planted-clamp: clipped)(?=[\s\S]*planted-nested > span: ellipsised)(?=[\s\S]*planted-field: "a label far too long" is clipped)/,
   },
   {
     assertion: 'setScheme',

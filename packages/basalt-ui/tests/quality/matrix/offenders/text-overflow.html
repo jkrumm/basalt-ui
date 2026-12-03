@@ -29,6 +29,13 @@
         width: 80px;
         white-space: nowrap;
       }
+      .clamp {
+        display: -webkit-box;
+        width: 80px;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 1;
+      }
       .cut {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -46,6 +53,8 @@
       <div class="narrow" data-testid="planted-screen" style="position: relative; left: 100vw">
         off
       </div>
+      <div class="clamp" data-testid="planted-clamp">a label far too long</div>
+      <div class="narrow cut" data-testid="planted-nested"><span>a label far too long</span></div>
       <input data-testid="planted-field" aria-label="Name" placeholder="a label far too long" />
     </main>
   </body>

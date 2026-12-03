@@ -576,13 +576,17 @@ function inspectTextOverflow(allow: readonly string[]): Promise<string[]> {
   const px = Math.round
   const allowed = allow.join(',')
   const canvas = document.createElement('canvas').getContext('2d')
-  // Text for assistive technology only (`sr-only`) is clipped on purpose.
-  const spoken = (el: Element): boolean => {
+  // Not on screen at all, so nothing of it is cut: text for assistive technology (`sr-only`, a box
+  // pushed off to the left) and the content of a collapsed panel.
+  const unseen = (el: Element): boolean => {
     for (let n: Element | null = el; n !== null && n !== document.body; n = n.parentElement) {
       const s = getComputedStyle(n)
+      const box = n.getBoundingClientRect()
+      if ((clips(s.overflowX) || clips(s.overflowY)) && (box.width <= 1 || box.height <= 1))
+        return true
       if (s.position !== 'absolute' && s.position !== 'fixed') continue
       if (s.clip === 'rect(0px, 0px, 0px, 0px)' || /inset\(50%\)/.test(s.clipPath)) return true
-      if (parseFloat(s.width) <= 1 && parseFloat(s.height) <= 1) return true
+      if (box.right <= 0) return true
     }
     return false
   }
@@ -600,26 +604,73 @@ function inspectTextOverflow(allow: readonly string[]): Promise<string[]> {
     return `${tag}${slot === null ? '' : `[${slot}]`} "${text}" (no data-testid)`
   }
 
+  // Reports the first box, from `from` up, that cuts the text drawn at `rects`, and the screen edge
+  // when none does. A scroller reveals what lies beyond it, so it ends the walk on its axis.
+  const cut = (from: Element | null, named: Element, rects: DOMRect[], size: number): void => {
+    let across = true
+    let down = true
+    let escaped = false
+    for (let up = from; up !== null && up !== document.body; up = up.parentElement) {
+      const s = getComputedStyle(up)
+      // An absolute box is held by its positioned ancestor, not by the static boxes in between.
+      if (escaped && s.position === 'static') continue
+      escaped = s.position === 'absolute'
+      const box = up.getBoundingClientRect()
+      if (across && scrolls(s.overflowX)) across = false
+      if (across && clips(s.overflowX)) {
+        const r = rects.find((t) => t.right > box.right + SLACK || t.left < box.left - SLACK)
+        if (r !== undefined) {
+          const kind = s.textOverflow === 'ellipsis' ? 'ellipsised' : 'clipped'
+          findings.add(
+            `${nameOf(named)}: ${kind} (${px(r.left)} to ${px(r.right)} px, room ${px(box.left)} to ${px(box.right)} px)`,
+          )
+          across = false
+        }
+      }
+      if (down && scrolls(s.overflowY)) down = false
+      if (down && clips(s.overflowY)) {
+        // Half a letter or more: a tight line height cuts a few pixels of empty glyph box, no text.
+        const r = rects.find(
+          (t) => t.bottom - box.bottom >= size / 2 || box.top - t.top >= size / 2,
+        )
+        if (r !== undefined) {
+          findings.add(
+            `${nameOf(named)}: clipped (${px(r.top)} to ${px(r.bottom)} px of height, room ${px(box.top)} to ${px(box.bottom)} px)`,
+          )
+          down = false
+        }
+      }
+      if (s.position === 'fixed') break
+    }
+    if (!across) return
+    const screen = document.documentElement.clientWidth
+    const r = rects.find((t) => t.right > screen + SLACK || t.left < -SLACK)
+    if (r !== undefined)
+      findings.add(
+        `${nameOf(named)}: leaves the screen (${px(r.left)} to ${px(r.right)} px of ${screen} px)`,
+      )
+  }
+
   const check = (el: HTMLElement): void => {
     if (el.closest('svg, option, script, style') !== null) return
     if (allowed !== '' && el.closest(allowed) !== null) return
     const style = getComputedStyle(el)
     const box = el.getBoundingClientRect()
-    if (style.visibility === 'hidden' || box.width <= 1 || box.height <= 1 || spoken(el)) return
+    if (style.visibility === 'hidden' || box.width <= 1 || box.height <= 1 || unseen(el)) return
 
     const field = el instanceof HTMLInputElement || el instanceof HTMLSelectElement
     const control = field || el instanceof HTMLTextAreaElement
-    const nodes = control
+    // The text's own rects, never scrollWidth: a decoration or an enlarged hit area overflows on
+    // purpose and cuts no text.
+    const rects = control
       ? []
-      : Array.from(el.childNodes).filter(
-          (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '',
-        )
-    const rects = nodes.flatMap((node) => {
-      const range = document.createRange()
-      range.selectNodeContents(node)
-      return Array.from(range.getClientRects())
-    })
-    const filled = (el.textContent ?? '').trim() !== ''
+      : Array.from(el.childNodes)
+          .filter((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '')
+          .flatMap((node) => {
+            const range = document.createRange()
+            range.selectNodeContents(node)
+            return Array.from(range.getClientRects())
+          })
 
     // A placeholder or a shown option is no DOM text: measured against the room inside the field.
     if (field && canvas !== null) {
@@ -634,29 +685,15 @@ function inspectTextOverflow(allow: readonly string[]): Promise<string[]> {
       if (canvas.measureText(shown).width > room + SLACK)
         findings.add(`${nameOf(el)}: "${shown}" is clipped in its field`)
     }
+    if (!control && rects.length === 0) return
 
-    if (!control && filled) {
-      if (clips(style.overflowX) && el.scrollWidth > el.clientWidth + SLACK) {
-        const kind = style.textOverflow === 'ellipsis' ? 'ellipsised' : 'clipped'
-        findings.add(`${nameOf(el)}: ${kind} (${el.scrollWidth} px in ${el.clientWidth} px)`)
-      }
-      // Half a letter or more: a tight line height cuts a few pixels of empty glyph box, no text.
-      const cut = el.scrollHeight - el.clientHeight
-      if (clips(style.overflowY) && el.clientHeight > 1 && cut >= parseFloat(style.fontSize) / 2)
-        findings.add(
-          `${nameOf(el)}: clipped (${el.scrollHeight} px in ${el.clientHeight} px of height)`,
-        )
-      // The text's own rects, not scrollWidth: an enlarged hit area is wider than its box on purpose.
-      if (
-        style.overflowX === 'visible' &&
-        rects.some((r) => r.right > box.right + SLACK || r.left < box.left - SLACK)
-      ) {
-        const width = Math.max(...rects.map((r) => r.width))
-        findings.add(`${nameOf(el)}: wider than its box (${px(width)} px in ${px(box.width)} px)`)
-      }
+    if (
+      style.overflowX === 'visible' &&
+      rects.some((r) => r.right > box.right + SLACK || r.left < box.left - SLACK)
+    ) {
+      const width = Math.max(...rects.map((r) => r.width))
+      findings.add(`${nameOf(el)}: wider than its box (${px(width)} px in ${px(box.width)} px)`)
     }
-    if (!control && nodes.length === 0) return
-
     // A label wider than the box around it: a button that does not wrap in a narrow column.
     const parent = el.parentElement
     if (parent !== null && parent !== document.body && style.position === 'static') {
@@ -669,39 +706,9 @@ function inspectTextOverflow(allow: readonly string[]): Promise<string[]> {
         )
     }
 
-    // Text outside the screen or a box that clips it. A scroller reveals what lies beyond it, so the
-    // walk ends there; the boxes that clip below it (a table cell) still count.
-    let left = -Infinity
-    let right = Infinity
-    let clipper = false
-    let reachable = false
-    for (let up = el.parentElement; up !== null && up !== document.body; up = up.parentElement) {
-      const x = getComputedStyle(up).overflowX
-      if (scrolls(x)) {
-        reachable = true
-        break
-      }
-      if (!clips(x)) continue
-      const clip = up.getBoundingClientRect()
-      left = Math.max(left, clip.left)
-      right = Math.min(right, clip.right)
-      clipper = true
-    }
-    if (!reachable) {
-      left = Math.max(left, 0)
-      right = Math.min(right, document.documentElement.clientWidth)
-    }
-    // A box that clips its own text shows no more of it than its width: that cut is reported above.
-    const own = clips(style.overflowX)
-    const outside = (control || own ? [box] : rects).find(
-      (r) => r.right > right + SLACK || r.left < left - SLACK,
-    )
-    if (outside !== undefined) {
-      const where = clipper ? 'its box' : 'the screen'
-      findings.add(
-        `${nameOf(el)}: leaves ${where} (${px(outside.left)} to ${px(outside.right)} px, room ${px(left)} to ${px(right)} px)`,
-      )
-    }
+    const size = parseFloat(style.fontSize)
+    if (control) cut(parent, el, [box], size)
+    else cut(el, el, rects, size)
   }
 
   // A fallback font measures differently: read once the page's own faces are in.
