@@ -19,7 +19,13 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { checkWeakenedConfig, DEFAULT_OFFENDER, SEEDED_FILE, oxlintRunner } from './weakened'
+import {
+  checkWeakenedConfig,
+  DEFAULT_OFFENDER,
+  presetLoadProblems,
+  SEEDED_FILE,
+  oxlintRunner,
+} from './weakened'
 import type { Offender, WeakenedResult } from './weakened'
 
 const FIXTURES = fileURLToPath(new URL('../../test/fixtures/lint/weakened/', import.meta.url))
@@ -486,5 +492,48 @@ describe('a .stylelintignore under a declared root (check 3)', () => {
     sheet(dir)
     writeFileSync(join(dir, '.stylelintignore'), '# built\ndist/\n')
     expect(status(await run(dir), 3)).toBe('passed')
+  })
+})
+
+describe('presetLoadProblems', () => {
+  function install(files: Record<string, string>, installed: string[] = []): string {
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-load-'))
+    dirs.push(dir)
+    for (const [path, text] of Object.entries(files)) writeFileSync(join(dir, path), text)
+    for (const pkg of installed) mkdirSync(join(dir, 'node_modules', pkg), { recursive: true })
+    return dir
+  }
+  const preset = JSON.stringify({ jsPlugins: ['basalt-ui/lint', '@shadcn/lint'] })
+  const extending = JSON.stringify({ extends: ['./.oxlintrc.basalt.json'] })
+
+  it('passes a config that extends the preset when its plugins resolve from the root', () => {
+    const dir = install({ '.oxlintrc.json': extending, '.oxlintrc.basalt.json': preset }, [
+      'basalt-ui',
+      '@shadcn/lint',
+    ])
+    expect(presetLoadProblems(dir)).toEqual([])
+  })
+
+  it('names a config that does not extend the preset', () => {
+    const dir = install({ '.oxlintrc.json': '{}', '.oxlintrc.basalt.json': preset }, [
+      'basalt-ui',
+      '@shadcn/lint',
+    ])
+    expect(presetLoadProblems(dir).join('\n')).toContain('does not extend .oxlintrc.basalt.json')
+  })
+
+  it('names a missing config and a missing preset', () => {
+    expect(presetLoadProblems(install({})).join('\n')).toContain('.oxlintrc.json is missing')
+    const dir = install({ '.oxlintrc.json': extending })
+    expect(presetLoadProblems(dir).join('\n')).toContain('.oxlintrc.basalt.json is missing')
+  })
+
+  it('names a jsPlugin that is installed in the app only, not at the install root', () => {
+    const dir = install({ '.oxlintrc.json': extending, '.oxlintrc.basalt.json': preset })
+    mkdirSync(join(dir, 'apps/room/node_modules/basalt-ui'), { recursive: true })
+    const problems = presetLoadProblems(dir)
+    expect(problems).toHaveLength(2)
+    expect(problems[0]).toContain('jsPlugin basalt-ui/lint does not resolve')
+    expect(problems[1]).toContain('@shadcn/lint must be installed at the install root')
   })
 })

@@ -12,7 +12,7 @@ import { parseArgs } from 'node:util'
 import { BUDGET_PATH, countedFigure, RAISE_COMMAND, readBudget } from '../budget'
 import { noteRelocation, resolveProjectDir } from '../index'
 import { installAllCommand } from '../package-manager'
-import { changedFiles, inRoots, loadProject, rootFiles, scan } from './engine'
+import { changedFiles, inRoots, loadProject, presetProblems, rootFiles, scan } from './engine'
 import type { Finding, Project } from './engine'
 import { capFindings, HOOK_EVENTS, runHookEvent } from './hook'
 import type { HookEventName, HookInput } from './hook'
@@ -133,6 +133,10 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
       `scanned 0 files: declare the source roots (\`roots\` in .basalt/manifest.json, or "basalt": { "roots": [...] } in package.json) and check they hold code`,
     )
   }
+
+  // A config that does not load the preset runs none of its rules: that is no clean run.
+  const unloaded = project.manifest === null ? [] : presetProblems(project, targets)
+  if (unloaded.length > 0) return fail(unloaded.join('; '))
 
   let findings: Finding[]
   try {

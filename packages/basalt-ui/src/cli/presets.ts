@@ -75,20 +75,27 @@ const posixRelative = (from: string, path: string): string => {
  * The base an app's preset extends, as a path from `root` (the folder the preset is written to). The
  * path goes through the `basalt-ui` link and up one, `APP_BASE_PRESET`: the OS follows the link, so the
  * `basalt-config` beside the installed package is found whether the install is flat or isolated. A
- * hoisted install keeps the link in an ancestor's `node_modules`, and the path climbs to it. A workspace
+ * hoisted install keeps the link in an ancestor's `node_modules`, and the path climbs to it; an isolated
+ * workspace keeps it in the app that depends on the package, which the declared roots lead to. A workspace
  * links the package folder itself, which has no such sibling: there the path is the one to the
  * `basalt-config` the package has installed, in its own `node_modules` or one above. `existsSync` takes the `..` unnormalized, as oxlint does.
  */
-function appBase(pkgRoot: string, root: string | undefined): string {
+function appBase(pkgRoot: string, root: string | undefined, roots: readonly string[]): string {
   if (root === undefined) return APP_BASE_PRESET
   // oxlint reads `extends` from the config's real folder, so every path is cut from there.
   const real = realpathSync(root)
-  for (let dir = real; ; dir = dirname(dir)) {
-    const link = join(dir, 'node_modules/basalt-ui')
-    if (existsSync(`${link}/../basalt-config/oxlint.json`)) {
-      return `${posixRelative(real, link)}/../basalt-config/oxlint.json`
+  // The install root's own chain first; then each declared root's, since an isolated workspace links
+  // the package into the app that depends on it (`apps/room/node_modules`), never into the root.
+  // Either way the path goes through the link, so it carries no install hash.
+  const starts = [real, ...roots.flatMap((r) => (existsSync(join(real, r)) ? [join(real, r)] : []))]
+  for (const start of starts) {
+    for (let dir = start; ; dir = dirname(dir)) {
+      const link = join(dir, 'node_modules/basalt-ui')
+      if (existsSync(`${link}/../basalt-config/oxlint.json`)) {
+        return `${posixRelative(real, link)}/../basalt-config/oxlint.json`
+      }
+      if (dirname(dir) === dir) break
     }
-    if (dirname(dir) === dir) break
   }
   for (let dir = realpathSync(pkgRoot); ; dir = dirname(dir)) {
     const own = join(dir, 'node_modules/basalt-config/oxlint.json')
@@ -116,9 +123,9 @@ export function renderOxlintPreset(
   const [base] = above
   if (base === undefined) return null
   const pins = readShippedPreset(pkgRoot, base).settings?.basalt?.pins
-  const roots = Object.fromEntries(
-    Object.entries(manifest.roots).filter(([, profile]) => profile !== 'tokens'),
-  )
+  // The preset covers the declared roots only (`src` at the manifest profile when none are declared).
+  const declared = rootsOf(manifest).filter(([, profile]) => profile !== 'tokens')
+  const roots = Object.fromEntries(declared) as Record<string, Exclude<Profile, 'tokens'>>
   const preset = buildPreset({
     table: tableOf(plugin),
     pins: { oxlint: pins?.['oxlint'] ?? '', shadcnLint: pins?.['@shadcn/lint'] ?? '' },
@@ -127,13 +134,25 @@ export function renderOxlintPreset(
     profile: base,
     roots,
     ejected: ejectedPaths(manifest),
+    scoped: true,
     classPrefixes: manifest.classPrefixes ?? [],
     bespoke: manifest.bespoke ?? [],
     translated: isTranslated(manifest),
   })
   return preset === undefined
     ? null
-    : `${JSON.stringify(overBase(preset, appBase(pkgRoot, root)), null, 2)}\n`
+    : `${JSON.stringify(
+        overBase(
+          preset,
+          appBase(
+            pkgRoot,
+            root,
+            declared.map(([path]) => path),
+          ),
+        ),
+        null,
+        2,
+      )}\n`
 }
 
 const scrolls = (profile: Profile): boolean =>

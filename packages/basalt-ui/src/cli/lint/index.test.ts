@@ -108,6 +108,26 @@ describe('lint', () => {
     expect(clean.log).toContain('scanned 1 file in src')
   })
 
+  it('exits 1 and says why when the config in use does not extend the preset', async () => {
+    const dir = repo({ 'src/a.tsx': FOO })
+    writeFileSync(join(dir, '.oxlintrc.json'), '{}\n')
+    const out = await lint(dir)
+    expect(out.code).toBe(1)
+    expect(out.log).toContain('.oxlintrc.json does not extend .oxlintrc.basalt.json')
+    expect(out.log).not.toContain('no findings')
+  })
+
+  it('exits 1 when a jsPlugin of the preset does not resolve from the install root', async () => {
+    const dir = repo({ 'src/a.tsx': FOO })
+    writeFileSync(
+      join(dir, '.oxlintrc.basalt.json'),
+      JSON.stringify({ jsPlugins: ['basalt-ui/lint'], rules: { 'no-console': 'error' } }),
+    )
+    const out = await lint(dir)
+    expect(out.code).toBe(1)
+    expect(out.log).toContain('jsPlugin basalt-ui/lint does not resolve')
+  })
+
   it('--agent is terse and exits 2 on a finding, silent when clean', async () => {
     const dirty = await lint(repo({ 'src/a.tsx': FOO }), '--agent')
     expect(dirty.code).toBe(2)

@@ -266,6 +266,51 @@ function readConfig(dir: string): Config | string {
   return parseJsonc(readFileSync(path, 'utf8')) ?? `${OXLINTRC} does not parse as JSON or JSONC`
 }
 
+/** The package a module specifier names: `@scope/name/sub` is `@scope/name`, `name/sub` is `name`. */
+const packageOf = (spec: string): string =>
+  spec
+    .split('/')
+    .slice(0, spec.startsWith('@') ? 2 : 1)
+    .join('/')
+
+/**
+ * Why the config oxlint loads at `dir` does not run the preset's rules, or an empty list. Each is a
+ * way `lint` would report "findings: 0" with the guard off: no config, a config that neither extends
+ * the preset nor carries its plugins, a missing preset, or a jsPlugin that does not resolve from the
+ * install root (oxlint loads them relative to the config, and an isolated install links a package
+ * into the app that depends on it, not into the root).
+ */
+export function presetLoadProblems(dir: string): string[] {
+  const config = readConfig(dir)
+  if (typeof config === 'string') return [`${config}: \`basalt-ui sync\` writes it`]
+  const problems: string[] = []
+  const extended = asStrings(config['extends']).some((p) => basename(p) === PRESET_FILE)
+  const plugins = asStrings(config['jsPlugins'])
+  if (!extended && !plugins.includes('basalt-ui/lint')) {
+    problems.push(
+      `${OXLINTRC} does not extend ${PRESET_FILE}, so oxlint runs none of the preset's rules: add it to "extends" (\`basalt-ui sync\` writes the file)`,
+    )
+  }
+  if (extended) {
+    const path = resolve(dir, PRESET_FILE)
+    const preset = existsSync(path) ? parseJsonc(readFileSync(path, 'utf8')) : null
+    if (preset === null)
+      problems.push(`${PRESET_FILE} is missing or not JSON: run \`basalt-ui sync\``)
+    else plugins.push(...asStrings(preset['jsPlugins']))
+  }
+  for (const spec of new Set(plugins)) {
+    if (/^\.{0,2}\//.test(spec)) {
+      if (!existsSync(resolve(dir, spec)))
+        problems.push(`jsPlugin ${spec} does not exist from ${dir}`)
+    } else if (findUp(dir, packageOf(spec)) === null) {
+      problems.push(
+        `jsPlugin ${spec} does not resolve from ${dir}: oxlint loads it relative to the config, so ${packageOf(spec)} must be installed at the install root (a dependency of its package.json), not only in the app`,
+      )
+    }
+  }
+  return problems
+}
+
 function extendsPreset(config: Config | string): WeakenedResult {
   const result = verdict(2, 'extends')
   if (typeof config === 'string') return result('failed', config)

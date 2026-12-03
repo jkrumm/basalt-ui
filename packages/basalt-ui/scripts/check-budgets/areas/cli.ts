@@ -100,7 +100,8 @@ export const rows: readonly RowDef[] = [
     // 17629 -> 17642 (Issue 4408): the token sheet header records no --out path and shows --extra as <file> (cli/tokens-css.ts recordedFlags), so a check from another directory agrees.
     // 17642 -> 17668 (Issue 4438): `init` refuses a package below the git root that no workspace lists, from the package or a folder in it, before it writes, and sends a folder in a declared sibling to the sibling (cli/init/steps.ts +21, index.ts +3, help.ts +2). Consumer: an app in a folder of a repo with no workspaces.
     // 17668 -> 17719 (Issue 4410): init writes no second oxfmt config beside oxfmt.config.ts or .oxfmtrc.jsonc (a sibling's repo root included) and prints the ignore lines, and adds no lint or format script where a Makefile (a sibling's is the repo root's) or a check script is the gate (cli/init/steps.ts). Consumer: free-planning-poker and software-factory, whose installs deleted the second file by hand.
-    ceiling: 17719,
+    // 17719 -> 17765 (Issue 4405): the oxlint preset is scoped to the declared roots and reaches basalt-config through the app's own link in an isolated workspace (cli/presets.ts), the template class scan reads a file's own override blocks (cli/lint/engine.ts), and `lint` exits 1 when the config in use does not load the preset (cli/lint/index.ts, engine.ts; the check itself is lint/weakened.ts, outside cli). Consumer: every monorepo with a server or a CLI beside the app (free-planning-poker, software-factory).
+    ceiling: 17765,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -110,6 +111,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 17719,
+      to: 17765,
+      consumer:
+        'a monorepo with server, CLI and test code beside the app: the preset covers the declared roots only, and lint exits 1 when the preset is not loaded (Issue 4405)',
+      repo: 'free-planning-poker',
+    },
     {
       from: 17668,
       to: 17719,

@@ -117,8 +117,10 @@ commented file you copy them from `.oxlintrc.basalt.json` yourself.
 `.oxlintrc.basalt.json` itself extends the shared `basalt-config` base (`eqeqeq`, `no-eval`, `no-unused-vars`,
 `no-var`, `import/no-duplicates`), as the shipped `configs/oxlint-<profile>.json` files do. The path,
 `./node_modules/basalt-ui/../basalt-config/oxlint.json`, goes through the `basalt-ui` link, so your
-`package.json` does not name `basalt-config`. Type-aware rules and the `suspicious` category stay off;
+`package.json` does not name `basalt-config`. Where an isolated workspace links the package into the app that depends on it and not into the root, the path goes through that link (`./apps/room/node_modules/basalt-ui/../basalt-config/oxlint.json`), so it holds no install hash. Type-aware rules and the `suspicious` category stay off;
 `options.typeAware` in your own `.oxlintrc.json` turns the first on once `oxlint-tsgolint` and TypeScript 7 are there.
+
+The preset covers the declared roots only: its top level turns every basalt rule off and each root switches its profile on, so the server, CLI and test code of a monorepo that sits outside the roots stays on the `basalt-config` base and the root `.oxlintrc.json` can extend the preset repo-wide. Declare each interface directory as a root (`roots` in `.basalt/manifest.json`). oxlint loads `jsPlugins` relative to the config, so `basalt-ui` and `@shadcn/lint` must be dependencies of the root `package.json`; `basalt-ui lint` exits 1 and names the one that does not resolve, and one whose `.oxlintrc.json` does not extend the preset.
 
 Every file is either **managed** (basalt owns it, `sync` refreshes it, local edits are skipped and
 reported — exactly the files Claude reads, which cannot load from `node_modules`) or a **seed**
