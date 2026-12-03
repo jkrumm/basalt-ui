@@ -913,6 +913,29 @@ describe('init: the budget, the install and the seeds', () => {
     expect(snapshot(dir)).toEqual(before)
   })
 
+  it('sends a folder inside a declared sibling to it even when a workspace lists the sibling', async () => {
+    const dir = repo({
+      'apps/web/package.json': JSON.stringify({ name: 'web', basalt: { sibling: true } }),
+      'apps/web/src/main.ts': '',
+    })
+    put(dir, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
+    const before = snapshot(dir)
+    const { code } = await runInit(['--profile', 'app', '--root', 'src'], join(dir, 'apps/web/src'))
+    expect(code).toBe(1)
+    expect(snapshot(dir)).toEqual(before)
+  })
+
+  it('places an app the root names with basalt.app at the git root, with no workspaces', async () => {
+    const dir = repo({ 'apps/web/package.json': JSON.stringify({ name: 'web' }) })
+    put(dir, 'package.json', JSON.stringify({ name: 'root', basalt: { app: 'apps/web' } }))
+    const { code } = await runInit(
+      ['--profile', 'app', '--root', 'apps/web/src'],
+      join(dir, 'apps/web'),
+    )
+    expect(code).toBe(0)
+    expect(existsSync(join(dir, '.basalt/manifest.json'))).toBe(true)
+  })
+
   it('places everything at the git root when run from a workspace package below it', async () => {
     const dir = repo({ 'apps/web/package.json': JSON.stringify({ name: 'web' }) })
     put(dir, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
