@@ -2,7 +2,8 @@
 # Test of scripts/check-fragment.sh: builds a throwaway repo per case and checks the gate's verdict.
 set -uo pipefail
 
-GATE="$(cd "$(dirname "$0")" && pwd)/check-fragment.sh"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+GATE="$ROOT/scripts/check-fragment.sh"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 failures=0
@@ -69,5 +70,18 @@ new_repo; git checkout -q master && printf 'kind: Fixed\nbody: x\n' > $FRAGMENTS
 git rm -q $FRAGMENTS/Fixed-1.yaml && printf 'kind: Fixed\nbody: x\n' > $FRAGMENTS/Fixed-2.yaml
 commit 'fix: handle x' $PKG/src/a.ts
 expect 'a fragment pruned and re-added as a rename still counts as added' pass
+
+# Exercise the CI entry point in a scratch repository: invalid YAML must fail before the build.
+new_repo
+cp "$ROOT/.changie.yaml" .
+cp "$ROOT/Makefile" Makefile
+ln -s "$ROOT/node_modules" node_modules
+printf 'kind: Fixed\nbody: broken: value\n' > "$FRAGMENTS/Fixed-invalid.yaml"
+out="$(make check CI_SPLIT=1 2>&1)" && rc=0 || rc=$?
+if [[ $rc -eq 0 ]] || ! grep -qF 'unmarshaling change file' <<<"$out"; then
+  echo "FAIL CI rejects invalid fragment (rc=$rc)"; echo "$out" | sed 's/^/    /'; failures=$((failures + 1))
+else
+  echo 'ok   CI rejects invalid fragment'
+fi
 
 exit $((failures > 0))

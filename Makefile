@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment ci-gate check-pre check-pre-fast check-post gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry sync-self regen merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-fast check-post gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry sync-self regen merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -32,6 +32,8 @@ bail = $(if $(shell command -v factory 2>/dev/null),--bail,)
 # (`ci-gate`), because the `checks`, `unit` and `layout` jobs run the rest. The step stays `make check`, the target
 # project.yaml `checks.full` names, so the one gate has one name; locally `check` is unchanged.
 check: ## Local CI gate: gen sync checks + build + pre + playground build + layout + matrices + coverage/doc-drift + pack-test (CI_SPLIT=1: only the steps no other CI job runs)
+	@$(MAKE) --no-print-directory check-fragment-yaml
+	@bash scripts/check-fragment.test.sh
 ifeq ($(CI_SPLIT),1)
 	@$(MAKE) --no-print-directory ci-gate
 else
@@ -50,11 +52,13 @@ check-fast: ## Local check for a lead: static gates, builds, the unit tests the 
 	@$(MAKE) --no-print-directory check-post
 
 # The release-notes gate (docs/release.md): a feat or fix commit that changes what an app can notice in packages/basalt-ui
-# adds a changie fragment. Local only: CI has no base branch to compare, so `make release` refuses a release with no
-# fragment at all. The last line parses every pending fragment, so a bad one fails on its branch and not at the release.
+# adds a changie fragment. The commit check is local; the YAML check also runs in CI, independently of git history.
 check-fragment: ## Release-notes gate: a feat/fix commit under packages/basalt-ui needs a changie fragment (check-fast only)
 	@bash scripts/check-fragment.test.sh
 	@bash scripts/check-fragment.sh origin/master
+	@$(MAKE) --no-print-directory check-fragment-yaml
+
+check-fragment-yaml:
 	@node_modules/.bin/changie batch 999.0.0 --dry-run >/dev/null
 
 # What CI's `gate` job runs as `make check CI_SPLIT=1` (.github/workflows/ci.yml): the steps of `check` that no other CI job runs. The `checks`
