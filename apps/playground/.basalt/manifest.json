@@ -17,7 +17,7 @@
     "repo:.claude/skills/basalt-v3-playground-app/references/migrate.md": "7269bc3a7bc95f90ce476a543db689723e26f874d2ba76b353afe6f548779653",
     "repo:.claude/skills/basalt-v3-playground-app/references/performance.md": "6d49854182f14d5d9af8aa7c4e7a5fd68f2bea7602d83f0015d4381efdc48510",
     "repo:.claude/skills/basalt-v3-playground-app/references/recipes.md": "b395ded67f5b9d8a1622688f08ebb22182d386b2d02015eede3e4e4261210b66",
-    "repo:.claude/skills/basalt-v3-playground-app/references/setup.md": "ed464e39169ad84f43669674a93a5ecaae24875dd184a8500f0cdd202bff55d0",
+    "repo:.claude/skills/basalt-v3-playground-app/references/setup.md": "3de170f5922de35db920a150726b82a5a79c43f2d8af6c5c9aebeb6ecf6dcece",
     "repo:.claude/skills/basalt-v3-playground-app/references/testing.md": "ef62a138c81763534de6657b6a9de8ef9755271f4edd7a85ace910c9f2c79a06",
     "repo:.claude/skills/basalt-v3-playground-app/SKILL.md": "4c388155c90acba618c30d9ce2fd56a5bf6a341e0953ca714e45920e62b43e39",
     "repo:.claude/skills/basalt-v3-playground-charts/references/advanced.md": "07977779b1593a4ae2ae2d7d7c104f0b2c21ae4b656f98d4356916becb9cd371",
@@ -46,7 +46,7 @@
     "repo:.claude/skills/basalt-v3-playground-design/references/state.md": "5656a8e50b0a551ba5c02d67a86b8057fc0ac7eb46a95028c9fbdc04ee9a9e68",
     "repo:.claude/skills/basalt-v3-playground-design/references/states.md": "d6a406366cf882820dcf711a73ad051affb808de4324567e6700a2dc15a9ee3a",
     "repo:.claude/skills/basalt-v3-playground-design/references/table.md": "7cd8248ea997d8625461057fa5a970c365a81128739d1ea112c5fc9bfd6c093e",
-    "repo:.claude/skills/basalt-v3-playground-design/SKILL.md": "d9c5aa4c34b82a996e2d79389bc3ce29e99b2b98adba009832c5472e38bc3762"
+    "repo:.claude/skills/basalt-v3-playground-design/SKILL.md": "1d8b619e82b1a061819ddb4c71b47c774a7c54c4fa0db0288e04fb65925a0e64"
   },
   "deepRender": [],
   "authoredContent": [],
