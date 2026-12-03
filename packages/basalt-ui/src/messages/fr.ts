@@ -97,6 +97,7 @@ export const fr: BasaltMessages = {
   // dialogs
   'toast.viewport': 'Notifications',
   'toast.undo': 'Annuler',
+  'toast.details': 'Détails',
 
   // base
   'base.spinner.loading': 'Chargement',

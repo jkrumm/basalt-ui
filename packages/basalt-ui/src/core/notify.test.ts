@@ -70,6 +70,19 @@ describe('dedup', () => {
     expect(calls).toEqual(['b'])
   })
 
+  test('details reach the entry, blanks are dropped, and a different list is no duplicate', () => {
+    const h = host()
+    notify('error', { message: 'a', details: ['tv.off: ok', '', 'soundbar.off: failed'] })
+    notify('error', { message: 'a', details: ['tv.off: ok'] })
+    notify('error', { message: 'b', details: ['  '] })
+    expect(h.entries.map((e) => e.details)).toEqual([
+      ['tv.off: ok', 'soundbar.off: failed'],
+      ['tv.off: ok'],
+      undefined,
+    ])
+    expect(h.entries[1]?.timeout).toBe(0)
+  })
+
   test('a different kind or message is not a duplicate', () => {
     const h = host()
     notify('error', { message: 'a' })

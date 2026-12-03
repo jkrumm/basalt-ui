@@ -92,6 +92,7 @@ export const zhHans: BasaltMessages = {
   // dialogs
   'toast.viewport': '通知',
   'toast.undo': '撤销',
+  'toast.details': '详情',
 
   // base
   'base.spinner.loading': '加载中',

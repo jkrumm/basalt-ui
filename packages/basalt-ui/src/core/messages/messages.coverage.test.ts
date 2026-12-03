@@ -53,6 +53,10 @@ const KEPT_APART: { keys: string[]; reason: string }[] = [
     reason: "the state of a model's tool call, and the state word of a run in a list",
   },
   {
+    keys: ['table.details', 'toast.details'],
+    reason: 'the label that opens a table row, and the label of the disclosure behind a toast',
+  },
+  {
     keys: ['filters.filter', 'table.panelFilter'],
     reason: 'the verb of the Filter button, and the noun of the filter section name',
   },

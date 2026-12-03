@@ -29,4 +29,5 @@ notify(kind: NotifyKind, payload: NotificationPayload): string
 notify('success', { message: 'Saved' })
 notify('error', { message: 'Upload failed', title: 'photo.jpg' })
 notify('error', { message: 'Sync failed', key: 'sync' })
+notify('error', { title: 'TV off failed', message: 'soundbar.off: no IR answer', details: ['tv.off: ok', 'soundbar.off: no IR answer'] })
 ```
