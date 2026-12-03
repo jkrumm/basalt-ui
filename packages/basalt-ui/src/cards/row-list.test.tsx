@@ -236,6 +236,39 @@ describe('RowList inline actions', () => {
   })
 })
 
+describe('RowList inline actions with a pinning focus', () => {
+  const Pin = (): null => null
+  test('a button click does not pin the row, a click on the row does', () => {
+    const run = mock()
+    function Pinning(): ReturnType<typeof RowList> {
+      const focus = useChartFocus(N04, { announce: (d) => d.label, pinBy: (d) => d.key ?? d.label })
+      return (
+        <>
+          <output data-testid="pinned">{String(focus.pinned)}</output>
+          <RowList
+            title="Open Issues"
+            items={N04}
+            actions={[{ id: 'pin', label: 'Pin', icon: Pin, run }]}
+            inlineActions={1}
+            focus={{ focus, id: (d) => d.key ?? d.label }}
+          />
+        </>
+      )
+    }
+    const { container, getByTestId } = render(<Pinning />)
+    const row = container.querySelectorAll('[data-slot="row-list-row"]')[0]!
+    act(() => {
+      fireEvent.click(row.querySelector('[data-slot="row-list-actions"] [data-slot="button"]')!)
+    })
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(getByTestId('pinned').textContent).toBe('null')
+    act(() => {
+      fireEvent.click(row)
+    })
+    expect(getByTestId('pinned').textContent).not.toBe('null')
+  })
+})
+
 function Linked({ items }: { items: RowListItem[] }): ReturnType<typeof RowList> {
   const focus = useChartFocus(items, { announce: (d) => d.label })
   return (
