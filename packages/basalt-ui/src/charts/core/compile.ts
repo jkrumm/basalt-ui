@@ -856,6 +856,16 @@ export function fitToSlot(text: string, slot: number): string {
   return text
 }
 
+/** Whether cutting every name with `cut` keeps as many distinct texts as the names have: no two names read alike after it. */
+export function cutKeepsNamesApart<T>(
+  names: readonly T[],
+  written: (v: T) => string,
+  cut: (v: T) => string,
+): boolean {
+  const whole = new Set(names.map((v) => written(v))).size
+  return new Set(names.map((v) => cut(v))).size === whole
+}
+
 /** What the x axis' tick labels are built from: the scale, the caller's ticks and format, the class and the chart's width. */
 type XTickSetupOpts<X extends ChartX> = {
   model: XScaleModel<X>
@@ -945,8 +955,10 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
     }
     return false
   }
+  // A cut that makes two names read alike is no cut: those names keep their whole text and the engine thins them.
+  const cut = slot === undefined ? undefined : (v: ChartValue) => fitToSlot(written(v), slot)
   const format =
-    slot === undefined || !thins() ? written : (v: ChartValue) => fitToSlot(written(v), slot)
+    cut === undefined || !thins() || !cutKeepsNamesApart(named, written, cut) ? written : cut
   const { anchor, dx } = format === written ? natural : layout(format)
   return { ticks, format, anchor, dx }
 }
