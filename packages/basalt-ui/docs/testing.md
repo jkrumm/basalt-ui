@@ -15,6 +15,9 @@ import { installDomShims, settled, SLOTS } from 'basalt-ui/testing'
 | `settled(options?)` | Resolves when the Base UI mount tick has passed and the router and query client you pass are idle.                                                                                                        |
 | `SLOTS`             | Every `data-slot` each `ui/*` module renders. Select parts with it, never by class.                                                                                                                       |
 
+The browser lane takes `quality` ([quality](quality.md)), `expectShellInvariants`, and the pseudo-locale
+below.
+
 Call `installDomShims()` once, from the test preload, before the first render. Pass the router and
 the client to `settled` when the test has them: `await settled({ router, queryClient })`. With no
 options it is the mount tick alone.
@@ -39,6 +42,67 @@ options it is the mount tick alone.
   click. Fire `pointerDown`, `mouseDown`, `pointerUp`, `mouseUp` and `click` on the trigger.
 - ScrollArea, Slider and virtual lists are not meaningfully testable in a DOM runner; test the
   state they feed, and check the rest in the browser.
+
+## Interface tests: named states in a real browser
+
+`basalt-ui shot` renders routes for a design round and compares nothing. A regression gate over
+screens that need state (a lost connection, a half-filled form) is
+[Playwright Test](https://playwright.dev/docs/test-snapshots) in the app: it owns the names, the
+baselines, the threshold, the update mode and the clock, and basalt-ui adds the two checks it lacks.
+
+- **A test page that mounts a state by name.** A second Vite entry renders the app with fixture
+  ports (client, storage, clock, fetch) chosen by `?state=&locale=`. Nothing there opens a socket.
+- **A case list.** One module of `{ feature, state, width, theme, locale }`; the test name and the
+  PNG are `<feature>--<state>--<width>--<theme>[--<locale>]`. `--grep` selects a part of it.
+- **Baselines.** `snapshotPathTemplate: '{testDir}/baselines/{arg}{ext}'`, compare with
+  `toHaveScreenshot` and its `threshold` or `maxDiffPixels`, rewrite with `--update-snapshots`.
+- **Two runs, the same bytes.** `page.clock.setFixedTime` and `reducedMotion: 'reduce'` before
+  `goto`, `animations: 'disabled'` and `caret: 'hide'` on the shot, a fixed `deviceScaleFactor`,
+  `locale` and `timezoneId`. Fonts differ between hosts, so take and compare baselines in one pinned
+  Playwright image.
+
+```ts
+// test/ui/states.ui.ts
+import { expect, test } from '@playwright/test'
+import { quality } from 'basalt-ui/testing'
+import { CASES } from './cases'
+
+for (const { feature, state, width, theme, locale } of CASES) {
+  const name = [feature, state, width, theme, ...(locale === 'en' ? [] : [locale])].join('--')
+  test(name, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.clock.setFixedTime(new Date('2026-01-15T10:00:00Z'))
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await quality.setScheme(page, theme)
+    await page.goto(`/test/ui/?state=${feature}--${state}&locale=${locale}`)
+    await page.getByTestId(`${state}-ready`).waitFor()
+    await expect(page).toHaveScreenshot(`${name}.png`, { animations: 'disabled', caret: 'hide' })
+    await quality.textOverflow(page, { allow: ['[data-testid="room-title"]'] })
+  })
+}
+```
+
+`quality.textOverflow` fails on text that is ellipsised, clipped, wider than its box or off the
+screen, and on a placeholder wider than its field, and names each by `data-testid`. List a cut you
+want in `allow`. A box that scrolls sideways is never a finding, and inside a scroller (the shell's
+own page is one) the screen edge is not either: `quality.overflow` holds the document.
+
+**The pseudo-locale** shows a clipped label and a literal no catalogue holds before a translator
+does. The test page loads it instead of a language when `locale` is `pseudo`:
+
+```tsx
+import { i18n } from '@lingui/core'
+import { BasaltProvider } from 'basalt-ui'
+import { pseudoBasaltMessages, pseudoMessages } from 'basalt-ui/testing'
+
+i18n.load('en', pseudoMessages(en, de)) // your compiled catalogues
+i18n.activate('en')
+const root = (
+  <BasaltProvider messages={pseudoBasaltMessages()}>
+    <App />
+  </BasaltProvider>
+)
+```
 
 ## One test, two runners
 

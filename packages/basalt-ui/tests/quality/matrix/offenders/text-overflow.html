@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>offender: text-overflow</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        color: #111;
+        background: #fff;
+      }
+      main {
+        padding: 16px;
+      }
+      button,
+      a {
+        font: inherit;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid #1d4ed8;
+        outline-offset: 2px;
+      }
+      .narrow {
+        width: 80px;
+        white-space: nowrap;
+      }
+      .cut {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      input {
+        width: 80px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>text-overflow</h1>
+      <div class="narrow cut" data-testid="planted-ellipsis">a label far too long</div>
+      <div class="narrow" data-testid="planted-wide">a label far too long</div>
+      <div class="narrow" data-testid="planted-screen" style="position: relative; left: 100vw">
+        off
+      </div>
+      <input data-testid="planted-field" aria-label="Name" placeholder="a label far too long" />
+    </main>
+  </body>
+</html>

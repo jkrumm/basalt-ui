@@ -115,6 +115,13 @@ const CASES: Case[] = [
     fails: /text clipped/,
   },
   {
+    assertion: 'textOverflow',
+    offender: 'text-overflow',
+    run: (p) => quality.textOverflow(like(p)),
+    fails:
+      /(?=[\s\S]*planted-ellipsis: ellipsised)(?=[\s\S]*planted-wide: wider than its box)(?=[\s\S]*planted-screen: leaves the screen)(?=[\s\S]*planted-field: "a label far too long" is clipped)/,
+  },
+  {
     assertion: 'setScheme',
     offender: 'no-theme',
     run: (p) => quality.setScheme(like(p), 'dark'),
@@ -202,6 +209,7 @@ describe.skipIf(harness === null)('seeded offenders', () => {
       'ringWalk',
       'focusNotObscured',
       'textSpacing',
+      'textOverflow',
       'setScheme',
       'forcedColors',
       'fit',
@@ -216,6 +224,15 @@ describe.skipIf(harness === null)('seeded offenders', () => {
     }
   })
 
+  test('textOverflow passes what is no cut text, and what allow excuses', async () => {
+    const page = await openOffender('text-overflow-clean')
+    try {
+      await quality.textOverflow(like(page), { allow: ['.deliberate'] })
+    } finally {
+      await page.context().close()
+    }
+  }, 170_000)
+
   test('the clean page passes every assertion', async () => {
     const page = await openOffender('clean')
     try {
@@ -225,6 +242,8 @@ describe.skipIf(harness === null)('seeded offenders', () => {
       await quality.ringWalk(page_like)
       await quality.focusNotObscured(page_like)
       await quality.textSpacing(page_like)
+      // The one ellipsis on the clean page is deliberate: also the proof that `allow` excuses it.
+      await quality.textOverflow(page_like, { allow: ['.fit'] })
       await forcedColors(page)
       await fit(page)
       await labelCut(page, ['clean'])

@@ -24,6 +24,7 @@ for (const route of ROUTES) {
       await quality.ringWalk(page) // Tab through every stop: solid ring, 3:1, not clipped
       await quality.focusNotObscured(page) // 2.4.11: no focused element sits under sticky chrome
       await quality.textSpacing(page) // 1.4.12: nothing clips at line-height 1.5, 0.12em, 0.16em
+      await quality.textOverflow(page) // no label is ellipsised, clipped or wider than its box
       // Last, it resizes the viewport: after its sweep headless Chrome can hang in a later hit test.
       await quality.overflow(page) // 320, 390, 768, 1440, 1800: the document never scrolls sideways
     })
@@ -34,5 +35,5 @@ for (const route of ROUTES) {
 ## Signature
 
 ```ts
-quality: { setScheme, axe, overflow, ringWalk, focusNotObscured, textSpacing }
+quality: { setScheme, axe, overflow, ringWalk, focusNotObscured, textSpacing, textOverflow }
 ```

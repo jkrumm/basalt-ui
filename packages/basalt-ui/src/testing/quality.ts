@@ -560,6 +560,172 @@ async function focusNotObscured(
   return { stops }
 }
 
+// ── text overflow ─────────────────────────────────────────────────────────────────────────────
+
+export interface TextOverflowOptions {
+  /** CSS selectors whose boxes, and everything in them, cut their text on purpose. */
+  allow?: readonly string[]
+}
+
+/** The in-page body of {@link textOverflow}: one line per box whose text does not fit it. */
+function inspectTextOverflow(allow: readonly string[]): Promise<string[]> {
+  // A pixel of slack: a fractional layout rounds scroll and client sizes apart.
+  const SLACK = 1
+  const clips = (v: string): boolean => v === 'hidden' || v === 'clip'
+  const scrolls = (v: string): boolean => v === 'auto' || v === 'scroll'
+  const px = Math.round
+  const allowed = allow.join(',')
+  const canvas = document.createElement('canvas').getContext('2d')
+  // Text for assistive technology only (`sr-only`) is clipped on purpose.
+  const spoken = (el: Element): boolean => {
+    for (let n: Element | null = el; n !== null && n !== document.body; n = n.parentElement) {
+      const s = getComputedStyle(n)
+      if (s.position !== 'absolute' && s.position !== 'fixed') continue
+      if (s.clip === 'rect(0px, 0px, 0px, 0px)' || /inset\(50%\)/.test(s.clipPath)) return true
+      if (parseFloat(s.width) <= 1 && parseFloat(s.height) <= 1) return true
+    }
+    return false
+  }
+  const findings = new Set<string>()
+
+  const nameOf = (el: Element): string => {
+    const tag = el.tagName.toLowerCase()
+    const own = el.closest('[data-testid]')
+    if (own !== null) {
+      const id = own.getAttribute('data-testid') ?? ''
+      return own === el ? id : `${id} > ${tag}`
+    }
+    const slot = el.getAttribute('data-slot')
+    const text = (el.textContent ?? '').trim().slice(0, 40)
+    return `${tag}${slot === null ? '' : `[${slot}]`} "${text}" (no data-testid)`
+  }
+
+  const check = (el: HTMLElement): void => {
+    if (el.closest('svg, option, script, style') !== null) return
+    if (allowed !== '' && el.closest(allowed) !== null) return
+    const style = getComputedStyle(el)
+    const box = el.getBoundingClientRect()
+    if (style.visibility === 'hidden' || box.width <= 1 || box.height <= 1 || spoken(el)) return
+
+    const field = el instanceof HTMLInputElement || el instanceof HTMLSelectElement
+    const control = field || el instanceof HTMLTextAreaElement
+    const nodes = control
+      ? []
+      : Array.from(el.childNodes).filter(
+          (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '',
+        )
+    const rects = nodes.flatMap((node) => {
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      return Array.from(range.getClientRects())
+    })
+    const filled = (el.textContent ?? '').trim() !== ''
+
+    // A placeholder or a shown option is no DOM text: measured against the room inside the field.
+    if (field && canvas !== null) {
+      const shown =
+        el instanceof HTMLSelectElement
+          ? (el.selectedOptions[0]?.text ?? '')
+          : el.value === ''
+            ? el.placeholder
+            : ''
+      canvas.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+      const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      if (canvas.measureText(shown).width > room + SLACK)
+        findings.add(`${nameOf(el)}: "${shown}" is clipped in its field`)
+    }
+
+    if (!control && filled) {
+      if (clips(style.overflowX) && el.scrollWidth > el.clientWidth + SLACK) {
+        const kind = style.textOverflow === 'ellipsis' ? 'ellipsised' : 'clipped'
+        findings.add(`${nameOf(el)}: ${kind} (${el.scrollWidth} px in ${el.clientWidth} px)`)
+      }
+      // Half a letter or more: a tight line height cuts a few pixels of empty glyph box, no text.
+      const cut = el.scrollHeight - el.clientHeight
+      if (clips(style.overflowY) && el.clientHeight > 1 && cut >= parseFloat(style.fontSize) / 2)
+        findings.add(
+          `${nameOf(el)}: clipped (${el.scrollHeight} px in ${el.clientHeight} px of height)`,
+        )
+      // The text's own rects, not scrollWidth: an enlarged hit area is wider than its box on purpose.
+      if (
+        style.overflowX === 'visible' &&
+        rects.some((r) => r.right > box.right + SLACK || r.left < box.left - SLACK)
+      ) {
+        const width = Math.max(...rects.map((r) => r.width))
+        findings.add(`${nameOf(el)}: wider than its box (${px(width)} px in ${px(box.width)} px)`)
+      }
+    }
+    if (!control && nodes.length === 0) return
+
+    // A label wider than the box around it: a button that does not wrap in a narrow column.
+    const parent = el.parentElement
+    if (parent !== null && parent !== document.body && style.position === 'static') {
+      const outer = getComputedStyle(parent)
+      const around = parent.getBoundingClientRect()
+      const laidOut = outer.display !== 'inline' && outer.display !== 'contents'
+      if (laidOut && !scrolls(outer.overflowX) && box.width > around.width + SLACK)
+        findings.add(
+          `${nameOf(el)}: wider than its box (${px(box.width)} px in ${px(around.width)} px)`,
+        )
+    }
+
+    // Text outside the screen or a box that clips it. A scroller reveals what lies beyond it, so the
+    // walk ends there; the boxes that clip below it (a table cell) still count.
+    let left = -Infinity
+    let right = Infinity
+    let clipper = false
+    let reachable = false
+    for (let up = el.parentElement; up !== null && up !== document.body; up = up.parentElement) {
+      const x = getComputedStyle(up).overflowX
+      if (scrolls(x)) {
+        reachable = true
+        break
+      }
+      if (!clips(x)) continue
+      const clip = up.getBoundingClientRect()
+      left = Math.max(left, clip.left)
+      right = Math.min(right, clip.right)
+      clipper = true
+    }
+    if (!reachable) {
+      left = Math.max(left, 0)
+      right = Math.min(right, document.documentElement.clientWidth)
+    }
+    // A box that clips its own text shows no more of it than its width: that cut is reported above.
+    const own = clips(style.overflowX)
+    const outside = (control || own ? [box] : rects).find(
+      (r) => r.right > right + SLACK || r.left < left - SLACK,
+    )
+    if (outside !== undefined) {
+      const where = clipper ? 'its box' : 'the screen'
+      findings.add(
+        `${nameOf(el)}: leaves ${where} (${px(outside.left)} to ${px(outside.right)} px, room ${px(left)} to ${px(right)} px)`,
+      )
+    }
+  }
+
+  // A fallback font measures differently: read once the page's own faces are in.
+  return document.fonts.ready.then(() => {
+    for (const el of document.body.querySelectorAll<HTMLElement>('*')) check(el)
+    return Array.from(findings)
+  })
+}
+
+/**
+ * Fails on text that does not fit: ellipsised, clipped, wider than its box, or off the screen, and on
+ * a placeholder or shown option wider than its field. Each line names the element's `data-testid`
+ * (the nearest one around it), else its tag and `data-slot`. A box that scrolls is not a finding.
+ */
+async function textOverflow(page: PageLike, options: TextOverflowOptions = {}): Promise<void> {
+  await expectScheme(page)
+  const found = await run(page, inspectTextOverflow, options.allow ?? [])
+  if (found.length === 0) return
+  const shown = found.slice(0, 20)
+  const rest = found.length - shown.length
+  if (rest > 0) shown.push(`and ${rest} more`)
+  throw new Error(`quality.textOverflow:\n  ${shown.join('\n  ')}`)
+}
+
 // ── text spacing ──────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -629,6 +795,7 @@ export interface Quality {
   ringWalk(page: PageLike, options?: WalkOptions): Promise<{ stops: number }>
   focusNotObscured(page: PageLike, options?: WalkOptions): Promise<{ stops: number }>
   textSpacing(page: PageLike): Promise<void>
+  textOverflow(page: PageLike, options?: TextOverflowOptions): Promise<void>
 }
 
 /**
@@ -646,6 +813,7 @@ export interface Quality {
  *       await quality.ringWalk(page) // Tab through every stop: solid ring, 3:1, not clipped
  *       await quality.focusNotObscured(page) // 2.4.11: no focused element sits under sticky chrome
  *       await quality.textSpacing(page) // 1.4.12: nothing clips at line-height 1.5, 0.12em, 0.16em
+ *       await quality.textOverflow(page) // no label is ellipsised, clipped or wider than its box
  *       // Last, it resizes the viewport: after its sweep headless Chrome can hang in a later hit test.
  *       await quality.overflow(page) // 320, 390, 768, 1440, 1800: the document never scrolls sideways
  *     })
@@ -664,4 +832,5 @@ export const quality: Quality = Object.freeze({
   ringWalk,
   focusNotObscured,
   textSpacing,
+  textOverflow,
 })
