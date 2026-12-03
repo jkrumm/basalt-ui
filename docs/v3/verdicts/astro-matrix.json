@@ -101,7 +101,7 @@
   ],
   "families": [
     {"family":"ui","parts":26,"js":{"static":0,"visible":146315,"idle":268672,"load":268606,"only":268606},"raised":"Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)"},
-    {"family":"cards","parts":9,"js":{"static":0,"visible":146565,"idle":164279,"load":164212,"only":164212},"raised":"software-factory console on StatCard (Issue 4452, filed as Issue 4592): the frame head's heading level and info paragraphs, and footers that wrap"},
+    {"family":"cards","parts":9,"js":{"static":0,"visible":147984,"idle":164279,"load":164212,"only":164212},"raised":"ChainView record cards add independent links, record metadata and viewport fitting"},
     {"family":"table","parts":4,"js":{"static":0,"visible":377940,"idle":395954,"load":395887,"only":395887},"raised":"common.retryOn joins the shared message table the table error arm reads (Issue 4315)"},
     {"family":"content","parts":9,"js":{"static":0,"visible":282549,"idle":289705,"load":289638,"only":289638},"raised":"Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)"},
     {"family":"page","parts":19,"js":{"static":0,"visible":223903,"idle":321462,"load":321395,"only":418329},"raised":"Issue 4560: the footer fact reason and info glyph, the wrapping sub line and the shared figure step-down helper grow the stat card island and its family pages"},
