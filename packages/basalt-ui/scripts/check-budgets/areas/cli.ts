@@ -99,7 +99,8 @@ export const rows: readonly RowDef[] = [
     // 17613 -> 17629 (Issue 4409): `init` and `sync` name a consumer's own file at a shipped rule path as a shadow, and doctor check 4 says how to fix it (cli/sync/engine.ts, cli/sync/index.ts, cli/doctor/wiring.ts).
     // 17629 -> 17642 (Issue 4408): the token sheet header records no --out path and shows --extra as <file> (cli/tokens-css.ts recordedFlags), so a check from another directory agrees.
     // 17642 -> 17668 (Issue 4438): `init` refuses a package below the git root that no workspace lists, from the package or a folder in it, before it writes, and sends a folder in a declared sibling to the sibling (cli/init/steps.ts +21, index.ts +3, help.ts +2). Consumer: an app in a folder of a repo with no workspaces.
-    ceiling: 17668,
+    // 17668 -> 17719 (Issue 4410): init writes no second oxfmt config beside oxfmt.config.ts or .oxfmtrc.jsonc (a sibling's repo root included) and prints the ignore lines, and adds no lint or format script where a Makefile (a sibling's is the repo root's) or a check script is the gate (cli/init/steps.ts). Consumer: free-planning-poker and software-factory, whose installs deleted the second file by hand.
+    ceiling: 17719,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -109,6 +110,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 17668,
+      to: 17719,
+      consumer:
+        'free-planning-poker and software-factory: init leaves an existing oxfmt.config.ts as the one formatter config and adds no root scripts beside a Makefile gate (Issue 4410)',
+      repo: 'free-planning-poker',
+    },
     {
       from: 17642,
       to: 17668,
