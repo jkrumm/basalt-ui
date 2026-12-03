@@ -29,6 +29,12 @@ export type NotificationPayload = {
   autoClose?: number | false
   undo?: NotifyUndo
   /**
+   * Short lines behind a "Details" disclosure in the toast (a failed command's step list). The toast
+   * stays as short as without it: the lines show only when the reader opens it. Blank lines are
+   * dropped; none left means no disclosure.
+   */
+  details?: readonly string[]
+  /**
    * Names the event this notification reports (`'sync-failed'`). A later `notify` with the same key
    * replaces the earlier one: its toast closes, and `onShow` sees the key so an inbox keeps one
    * entry per key. `notify.dismiss(key)` retracts it when a later event makes it moot.
@@ -45,6 +51,8 @@ export type NotifyEntry = {
   kind: string
   message: string
   title?: string
+  /** The lines behind the Details disclosure; absent when the payload had none. */
+  details?: readonly string[]
   /** `error` is announced urgently; everything else politely. */
   priority: 'high' | 'low'
   /** Milliseconds; 0 keeps the toast until dismissed. */
@@ -83,7 +91,14 @@ const recent = new Map<string, { id: string; at: number }>()
 const live = new Map<string, { revert?: () => void; done: () => boolean }>()
 
 function dedupKey(kind: string, p: NotificationPayload): string {
-  return JSON.stringify([kind, p.title ?? null, p.message, p.undo === undefined, p.key ?? null])
+  return JSON.stringify([
+    kind,
+    p.title ?? null,
+    p.message,
+    p.undo === undefined,
+    p.key ?? null,
+    p.details ?? null,
+  ])
 }
 
 /** Per key: the id of the notification that currently owns it. */
@@ -136,6 +151,7 @@ function armNoHostWarning(): void {
  * notify('success', { message: 'Saved' })
  * notify('error', { message: 'Upload failed', title: 'photo.jpg' })
  * notify('error', { message: 'Sync failed', key: 'sync' })
+ * notify('error', { title: 'TV off failed', message: 'soundbar.off: no IR answer', details: ['tv.off: ok', 'soundbar.off: no IR answer'] })
  */
 export function notify(kind: NotifyKind, payload: NotificationPayload): string {
   const now = Date.now()
@@ -172,6 +188,7 @@ export function notify(kind: NotifyKind, payload: NotificationPayload): string {
     }
   }
   payloads.set(id, payload)
+  const details = payload.details?.filter((line) => line.trim() !== '') ?? []
 
   const entry: NotifyEntry = {
     id,
@@ -180,6 +197,7 @@ export function notify(kind: NotifyKind, payload: NotificationPayload): string {
     priority: kind === 'error' ? 'high' : 'low',
     timeout: timeoutOf(kind, payload.autoClose),
     ...(payload.title === undefined ? {} : { title: payload.title }),
+    ...(details.length === 0 ? {} : { details }),
     ...(state.revert === undefined
       ? {}
       : { undo: { revert: state.revert, windowMs: undo?.windowMs ?? UNDO_WINDOW_MS } }),

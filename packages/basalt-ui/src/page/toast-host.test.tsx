@@ -63,6 +63,42 @@ describe('ToastHost', () => {
     expect(runs).toBe(1)
   })
 
+  test('details sit behind a Details disclosure, closed until opened, and keep an error sticky', async () => {
+    render(<ToastHost />)
+    const before = document.activeElement
+    await act(async () => {
+      notify('error', {
+        title: 'TV downstairs off failed',
+        message: 'soundbar.off: no IR answer',
+        details: ['tv.off: ok', 'soundbar.off: failed, no IR answer'],
+      })
+    })
+    const trigger = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Details',
+    )
+    expect(trigger).toBeDefined()
+    expect(trigger?.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(before)
+    await act(async () => {
+      fireEvent.click(trigger!)
+    })
+    expect(trigger?.getAttribute('aria-expanded')).toBe('true')
+    const lines = [...document.querySelectorAll('[data-slot="collapsible-content"] li')].map(
+      (li) => li.textContent,
+    )
+    expect(lines).toEqual(['tv.off: ok', 'soundbar.off: failed, no IR answer'])
+    expect(toasts()).toHaveLength(1)
+  })
+
+  test('a toast without details has no disclosure, and blank lines do not make one', async () => {
+    render(<ToastHost />)
+    await act(async () => {
+      notify('info', { message: 'Plain' })
+      notify('info', { message: 'Blank', details: ['', '  '] })
+    })
+    expect(document.querySelector('[data-slot="collapsible"]')).toBeNull()
+  })
+
   test('toast.undo is overridable through the messages prop', async () => {
     render(
       <IntlScope messages={{ 'toast.undo': 'Rückgängig' }}>
