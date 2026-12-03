@@ -134,6 +134,11 @@ export type SegmentedProps<V extends string = string> = Shared &
 
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
 
+/** The `data-*` attributes a caller passed: a test id or a hook, read off the root. Other props belong to the group. */
+function dataAttributes(props: object): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(props).filter(([key]) => key.startsWith('data-')))
+}
+
 /**
  * A row of options on Base UI's toggle group. Single select (the default) keeps exactly one option
  * on and draws it raised; the arrow keys move the selection through the options in DOM order.
@@ -196,6 +201,7 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
   return (
     <GroupContext value={{ size, select: multiple ? undefined : select, viaArrow }}>
       <div
+        {...dataAttributes(rest)}
         data-slot="segmented"
         data-fill={fill}
         data-multiple={multiple ? '' : undefined}

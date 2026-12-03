@@ -161,6 +161,15 @@ describe('segmented module', () => {
     ).toBe('false')
   })
 
+  test('a data attribute lands on the root, where a test finds it', () => {
+    const { container } = render(
+      <Segmented aria-label="Range" data-testid="range" options={OPTIONS} defaultValue="day" />,
+    )
+    expect(container.querySelector('[data-testid="range"]')?.getAttribute('data-slot')).toBe(
+      'segmented',
+    )
+  })
+
   test('size drives the track height', () => {
     const { container } = render(<Segmented aria-label="R" options={OPTIONS} size="sm" />)
     expect(container.querySelector('[data-slot="segmented"]')?.className).toContain('h-6')
