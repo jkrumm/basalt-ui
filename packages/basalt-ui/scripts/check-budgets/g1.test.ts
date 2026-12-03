@@ -11,6 +11,7 @@ import { main, PINS_PATH } from '../check-contract-frozen'
 import { PKG_ROOT, REPO_ROOT } from './lib'
 import type { AreaModule } from './lib'
 import { NEWEST_PEERS } from './peer-set'
+import { raisedRows } from './raises'
 import { seedCeiling } from './ui-bundle'
 
 const AREAS = ['ui', 'cards', 'charts', 'data', 'router', 'table'] as const
@@ -40,7 +41,7 @@ describe('G1 area files', () => {
     seeded,
     async () => {
       const { rows } = (await import('./areas/router')) as AreaModule
-      const row = rows[0]
+      const row = raisedRows(rows)[0]
       if (row === undefined) throw new Error('router area has no row')
       // `bun test` sets NODE_ENV=test, which Vite resolves as a development build of the bundled peers;
       // the gate measures a production one.

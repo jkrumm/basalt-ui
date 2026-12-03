@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 
 import { Unmeasured, summarizeError } from './lib'
 import type { AreaModule, Budget, Ctx, RowDef } from './lib'
-import { RAISES_DIR, effectiveCeiling, gitBaseRaises, readRaiseFiles } from './raises'
+import { RAISES_DIR, gitBaseRaises, raisedRows } from './raises'
 import type { RaiseFiles } from './raises'
 import { gitBase, ratchetViolations } from './ratchet'
 import type { ReadBase } from './ratchet'
@@ -33,15 +33,14 @@ async function loadRows(files: readonly string[], raisesDir: string): Promise<Ro
     const area = (await import(pathToFileURL(file).href)) as AreaModule
     rows.push(...area.rows)
   }
-  const raises = readRaiseFiles(raisesDir)
   const ids = new Set<string>()
   for (const { id } of rows) {
     if (ids.has(id)) throw new Error(`check-budgets: row id "${id}" is defined twice`)
     ids.add(id)
   }
-  return rows
-    .map((row) => ({ ...row, ceiling: effectiveCeiling(row.ceiling, raises.get(row.id)) }))
-    .toSorted((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+  return raisedRows(rows, raisesDir).toSorted(
+    (a, b) => a.order - b.order || a.id.localeCompare(b.id),
+  )
 }
 
 async function measureRow(row: RowDef, ctx: Ctx): Promise<Budget> {

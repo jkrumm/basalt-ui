@@ -108,6 +108,15 @@ export function sumBy(raises: ReadonlyMap<string, Raise>): number {
   return sum
 }
 
+/** The rows with each ceiling at its effective value: literal plus raise files. What the runner gates on, and what a test reads. */
+export function raisedRows<T extends { id: string; ceiling: number }>(
+  rows: readonly T[],
+  dir: string = RAISES_DIR,
+): T[] {
+  const raises = readRaiseFiles(dir)
+  return rows.map((row) => ({ ...row, ceiling: effectiveCeiling(row.ceiling, raises.get(row.id)) }))
+}
+
 /** A row's ceiling: its literal plus its raise files. */
 export function effectiveCeiling(
   literal: number,

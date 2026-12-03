@@ -9,9 +9,11 @@ import { join } from 'node:path'
 
 import { PKG_ROOT } from './lib'
 import type { AreaModule, Ctx, Measured } from './lib'
+import { raisedRows } from './raises'
 import { gzipFileBytes, publicBasaltNames, tokensPeers } from './areas/tokens'
 
-const area = (await import('./areas/tokens')) as AreaModule
+const tokens = (await import('./areas/tokens')) as AreaModule
+const area = { rows: raisedRows(tokens.rows) }
 const ctx: Ctx = { once: (_key, build) => build() }
 const scratch = mkdtempSync(join(tmpdir(), 'tokens-budget-'))
 afterAll(() => rmSync(scratch, { recursive: true, force: true }))

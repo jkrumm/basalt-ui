@@ -107,7 +107,7 @@ export const rows: readonly RowDef[] = [
     id: 'tokens-css-gzip',
     order: 320,
     label: 'tokens.css (gzip B, src/css/tokens.css)',
-    // 1539 B measured (zlib default level), +5 percent rounded up; 1876 with the motion scale (1786 B, raise row below);
+    // 1539 B measured (zlib default level), +5 percent rounded up; 1876 with the motion scale (1786 B);
     // 1877 with the card ring in both schemes (1787 B, Issue 2851).
     // 1892 with `--basalt-scrim-wash` in both schemes (1801 B, Issue 2940).
     // 1902 with the control height on a coarse pointer at every density (1811 B, Issue 3206).

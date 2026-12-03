@@ -10,6 +10,7 @@ import { CHART_SUBPATH } from '../surface-gates'
 import { ALLOWED, LEGACY, chartsApiViolations } from './areas/charts-api'
 import { readSurface } from './lib'
 import type { AreaModule } from './lib'
+import { raisedRows } from './raises'
 import { ratchetViolations } from './ratchet'
 
 const API_AREA = join(import.meta.dir, 'areas/charts-api.ts')
@@ -37,7 +38,7 @@ describe('charts-api', () => {
 
 describe('charts-g4', () => {
   test('both marginals hold their cap; the heat grid floor is 4700 B or less (raised in Issues 1627, 1872, 2468, 3760 and 4032)', () => {
-    const frozen = g4.rows.filter((r) => r.id !== 'charts-interval-track-marginal')
+    const frozen = raisedRows(g4.rows).filter((r) => r.id !== 'charts-interval-track-marginal')
     for (const row of frozen) expect(row.ceiling).toBeLessThanOrEqual(4700)
     expect(g4.rows.map((r) => r.id)).toEqual([
       'charts-heatmap-marginal',
