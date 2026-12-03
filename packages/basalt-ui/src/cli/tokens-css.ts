@@ -123,6 +123,7 @@ const VALUE_FLAGS = [
   '--vibrancy',
   '--selector',
   '--accents',
+  '--pick',
   '--extra',
   '--format',
   '--out',
@@ -227,9 +228,15 @@ function extraOutput(flags: string[], cwd: string, version: string): TokenEmit |
         'tokens:css --extra needs --out <path>: the app sheet is a committed file, so there is no stdout form.',
     }
   }
-  const clash = ['--accent', '--neutral', '--vibrancy', '--selector', '--accents', '--format'].find(
-    (f) => flags.includes(f),
-  )
+  const clash = [
+    '--accent',
+    '--neutral',
+    '--vibrancy',
+    '--selector',
+    '--accents',
+    '--pick',
+    '--format',
+  ].find((f) => flags.includes(f))
   if (clash !== undefined) {
     return {
       error: `tokens:css --extra emits the app-owned sheet only; ${clash} belongs to the basalt-ui sheet — run it without --extra.`,
@@ -285,11 +292,26 @@ export function renderTokens(
     }
   }
 
+  const pick = flagValue(flags, '--pick')
+    ?.split(',')
+    .map((n) => n.trim())
+    .filter((n) => n !== '')
+  if (
+    pick !== undefined &&
+    (selector !== undefined || accents !== null || format === 'json' || pick.length === 0)
+  ) {
+    return {
+      error:
+        'tokens:css: --pick <name,…> cuts the full stylesheet down; drop --selector, --accents and --format.',
+    }
+  }
+
   const options = {
     version,
     command: invocationOf(flags),
     ...(Object.keys(read.config).length === 0 ? {} : { config: read.config }),
     ...(selector === undefined ? {} : { selector }),
+    ...(pick === undefined ? {} : { pick }),
   }
   let content: string
   try {
@@ -318,6 +340,8 @@ export function renderTokens(
  * - `--accent --neutral --vibrancy` retune the identity; a config that fails a gate exits 1 with
  *   the gate, the scheme and the ratio.
  * - `--selector ":root[<attr>]"` emits a tenant sheet: only the roles that differ from the default.
+ * - `--pick canvas,ink` cuts the sheet down to those tokens and what they reference, for a standalone
+ *   document that loads no basalt sheet.
  * - `--extra <file>` emits the app-owned tokens instead (see `./tokens-css-extra`).
  * - `--check` writes nothing and exits 1 on any byte of drift in what `--out` names.
  */

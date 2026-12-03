@@ -107,7 +107,8 @@ export const rows: readonly RowDef[] = [
     // 18049 -> 18090 (Issue 4416): the manifest's partialLocales key (cli/manifest.ts, kept consistent by init --locales in cli/init/steps.ts) that doctor check 14 reads, so a registered language may fall back. Consumer: free-planning-poker, five languages with two translated.
     // 18090 -> 18112 (Issue 4418): init refuses a --root that holds a Vite config or index.html (cli/init/index.ts), and doctor check 12 names the directories it searched for one (cli/doctor/app.ts).
     // 18112 -> 18331 (Issue 4417): the adoption baseline, per-file per-rule counts that lint and the edit hooks hold and only lower (cli/lint/baseline.ts, index.ts, hook.ts), and bespoke directories reaching the stylelint preset (cli/presets.ts). Consumer: free-planning-poker, whose room and arena screens needed 84 line waivers to adopt.
-    ceiling: 18331,
+    // 18331 -> 18358 (Issue 4414): `tokens:css --pick <token,…>` cuts the sheet to the named tokens and what they reference (cli/tokens-css.ts, help.ts). Consumer: a standalone HTML template that inlines its tokens, the software-factory Console's.
+    ceiling: 18358,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -117,6 +118,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 18331,
+      to: 18358,
+      consumer:
+        'software-factory: the Console artifact template inlines its tokens with tokens:css --pick in place of a copy script (Issue 4414)',
+      repo: 'software-factory',
+    },
     {
       from: 18112,
       to: 18331,
