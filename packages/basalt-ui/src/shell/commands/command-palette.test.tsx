@@ -256,6 +256,18 @@ describe('palette', () => {
     expect(rows).not.toContain('Command palette')
   })
 
+  test('the list popup is inline in the palette dialog: no second, unnamed dialog', async () => {
+    await mountShell({ commands: COMMANDS })
+    press('k', { mod: true })
+    await waitFor(() => expect(labels().length).toBeGreaterThan(0))
+    expect(
+      document.querySelector('[data-slot="dialog-content"] [data-slot="autocomplete-content"]'),
+    ).not.toBeNull()
+    expect(document.querySelector('[data-slot="autocomplete-content"]')?.getAttribute('role')).toBe(
+      'presentation',
+    )
+  })
+
   test('present="sheet" opens it as a sheet with the field on top; the default is the dialog', async () => {
     await mountShell({ commands: COMMANDS })
     press('k', { mod: true })
