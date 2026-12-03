@@ -27,6 +27,8 @@ describe('meter module', () => {
     expect(container.querySelector('[data-fill]')?.className).toContain('min-w-1')
     rerender(<Meter bare sentence="Load" value={0} max={1} />)
     expect(container.querySelector('[data-fill]')?.className).not.toContain('min-w-1')
+    rerender(<Meter sentence="Load" value={0.02} max={1} />)
+    expect(container.querySelector('[data-fill]')?.className).not.toContain('min-w-1')
   })
 
   test('parts: quiet overrides the strength of a tone, either way', () => {
