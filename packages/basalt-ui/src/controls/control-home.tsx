@@ -100,7 +100,7 @@ export function ControlHome({ home, children }: ControlHomeProps): ReactElement 
     <ControlPresentationContext value={presentation}>
       <SlotHomeContext value={slotHome}>
         {home === 'command' ? (
-          <div data-slot="command-row" data-home={home} className={frame}>
+          <div data-slot="control-command" data-home={home} className={frame}>
             {children}
           </div>
         ) : toolbar ? (
