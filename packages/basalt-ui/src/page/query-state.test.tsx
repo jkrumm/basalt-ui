@@ -54,6 +54,22 @@ describe('the branch a 500 must not take', () => {
     expect(screen.getByText('index is rebuilding')).toBeDefined()
   })
 
+  test('a label names the failed thing in the default error line', () => {
+    show(result({ isError: true, error: null }), { label: "the home's state" })
+    expect(screen.getByText("Could not load the home's state.")).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeDefined()
+  })
+
+  test('a blank label keeps the default error line', () => {
+    show(result({ isError: true, error: null }), { label: '   ' })
+    expect(screen.getByText('Could not load this. The request failed.')).toBeDefined()
+  })
+
+  test('a 403 keeps its own line when a label is set', () => {
+    show({ tag: 'error', kind: 'forbidden' }, { label: 'Revenue' })
+    expect(screen.getByText('You do not have access to this.')).toBeDefined()
+  })
+
   test('retry calls refetch', () => {
     const refetch = mock(() => undefined)
     show(result({ isError: true, error: new Error('down'), refetch }))
