@@ -42,7 +42,8 @@ StatCard(props: StatCardProps): ReactElement
   unit?: string
   delta?: Delta  // A change against a period; `value` prints as given, so pass `'+12%'`, never the fraction 0.12
   status?: Verdict  // The verdict home: dot plus word
-  sub?: string
+  sub?: string  // The line under the figure: what it counts or means, or a short part list (`Core 12 · Edge 4`)
+  subLines?: 2 | 3 | 1  // Lines the sub may wrap to, 1 to 3 (default 1)
   subMono?: boolean  // The sub line is a time or an id: drawn in the mono face with tabular numerals
   chart?: BoxSlot  // Called only in `ready` and `stale`, in a fixed clipping box of `height` (72 px by default: a 72 px plot, or plot 56 + label row 16 with `axisLabels`)
   height?: number  // The plot's height in px, the height the slot is called with
@@ -51,7 +52,7 @@ StatCard(props: StatCardProps): ReactElement
   footer?: FrameFooter  // Two facts, or a status line with one fact at its end
   controls?: HeadControls  // One or two controls; a third does not compile
   actions?: HeadActions  // One to three header buttons, toggles or a check menu; a fourth does not compile
-  menu?: CardMenu
+  menu?: CardMenu  // Actions only, data never a node
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer
 ```
 

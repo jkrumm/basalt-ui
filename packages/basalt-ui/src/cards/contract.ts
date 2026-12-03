@@ -52,14 +52,20 @@ export type CardTarget =
 export type StatCardProps = CardTarget &
   FrameHead &
   FrameState & {
-    /** `null` renders a muted dash: absent, never zero. */
+    /** `null` renders a muted dash: absent, never zero. A quantity of a total (`39.7 of 64 GB`) is `value: 39.7` with `unit: 'of 64 GB'`: it keeps the display size, a string with words steps down in a narrow card. */
     value: number | string | null
     unit?: string | undefined
     /** A change against a period; `value` prints as given, so pass `'+12%'`, never the fraction 0.12. */
     delta?: Delta | undefined
     /** The verdict home: dot plus word. A card never takes a hue. */
     status?: Verdict | undefined
+    /**
+     * The line under the figure: what it counts or means, or a short part list (`Core 12 · Edge 4`). One line
+     * by default, cut with an ellipsis; a sentence the page writes sets `subLines`. Hidden below `@narrow`.
+     */
     sub?: string | undefined
+    /** Lines the sub may wrap to, 1 to 3 (default 1). The inset grows by 20 px a line, the same at every phase; a longer text is cut at the last line. */
+    subLines?: 1 | 2 | 3 | undefined
     /** The sub line is a time or an id: drawn in the mono face with tabular numerals. */
     subMono?: boolean | undefined
     /** Called only in `ready` and `stale`, in a fixed clipping box of `height` (72 px by default: a 72 px plot, or plot 56 + label row 16 with `axisLabels`). */
@@ -80,6 +86,7 @@ export type StatCardProps = CardTarget &
     controls?: HeadControls | undefined
     /** One to three header buttons, toggles or a check menu; a fourth does not compile. */
     actions?: HeadActions | undefined
+    /** Actions only, data never a node. Words that explain the card (`What is counted`) are `info`, the glyph beside the title. */
     menu?: CardMenu | undefined
     /** Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer. Default true; the browser's menu stays with false. */
     contextMenu?: boolean | undefined
