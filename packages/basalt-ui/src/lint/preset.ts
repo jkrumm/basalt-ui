@@ -639,7 +639,8 @@ const depth = (root: string): number => (root === '.' ? 0 : root.split('/').leng
 
 /**
  * The preset for a manifest: the default profile's rules at the top, one `overrides` block per
- * root whose profile differs (E6), then the zone blocks. `undefined` when every file lints at
+ * root whose profile differs (E6), then the zone blocks. With `scoped` the top level holds every rule
+ * off and each root, one at the default profile too, carries its rules in its own block. `undefined` when every file lints at
  * `tokens`: that profile ships no oxlint preset.
  */
 export function buildPreset(inputs: PresetInputs): PresetConfig | undefined {
