@@ -637,6 +637,33 @@ describe('start, stop and roots', () => {
     expect(live.isStreamLive(query)).toBe(false)
   })
 
+  test('a pushed query with safety false issues no timed request while the stream is live', async () => {
+    const client = createQueryClient()
+    const options = liveQuery(queryOptions({ queryKey: ['needs'], queryFn: () => 'needs' }), {
+      class: 'pushed',
+      fallback: 15_000,
+      safety: false,
+    })
+    await client.fetchQuery(options)
+    const channel = fakeChannel<Change | null>()
+    stops.push(
+      bindInvalidation<Change | null, Root>(client, channel, {
+        roots: ROOTS,
+        map: () => 'all',
+        scheduler: fakeScheduler().scheduler,
+      }).start(),
+    )
+    const query = client.getQueryCache().find({ queryKey: ['needs'] })!
+    const { refetchInterval, staleTime } = options as unknown as {
+      refetchInterval: (query: unknown) => number | false
+      staleTime: unknown
+    }
+    expect(staleTime).toBe(15_000)
+    expect(refetchInterval(query)).toBe(false)
+    channel.setStatus('unauthorized')
+    expect(refetchInterval(query)).toBe(15_000)
+  })
+
   test('start feeds the channel to useConnection; stop returns the stream to none', async () => {
     const w = await world()
     const channel = fakeChannel<Change | null>()
