@@ -10,8 +10,8 @@ slots: [spark-bar, spark-caret]
 
 # MiniBars
 
-A row of small marks, one per item, with the state of each: `bars` from a zero baseline, `ticks` of
-equal height (a fleet by state) or `capsules` whose height is the value (each run's duration; an
+A row of small marks, one per item, with the state of each: `bars` from a zero baseline, `ticks`, one per
+item, whose height ranks its state (a fleet by state) or `capsules` whose height is the value (each run's duration; an
 item with a tone and no value is a dot). A counted zero is a 2 px baseline mark in a firmer ink, so it
 never reads as a dropped run (a gap, `null`, draws nothing). A `tone` on a point is closed to the tone set: `neutral`
 and the `common` one (default `good`) are drawn quiet, every other tone at full strength, so the
@@ -38,7 +38,7 @@ MiniBars(props: MiniBarsProps): ReactElement
   axisLabels?: readonly [string, string, string]  // The label row (start, middle, end)
   sentence: string  // What the mark shows, in one sentence ("ROAS 4.3x against a 2.5x target")
   points: readonly MiniBarPoint[]
-  form?: "ticks" | "bars" | "capsules"  // `bars` (default) from a zero baseline; `ticks` of equal height, one per item (a fleet by state); `capsules` whose height is the value (each run's duration), an item without one a dot
+  form?: "ticks" | "bars" | "capsules"  // `bars` (default) from a zero baseline; `ticks`, one per item, whose height ranks its state (a fleet by state); `capsules` whose height is the value (each run's duration), an item without one a dot
   common?: Tone  // The tone drawn quiet, with `neutral`; every other tone is full
   highlight?: number | "last"  // The lit item, at full strength
 ```
