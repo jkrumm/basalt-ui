@@ -300,8 +300,8 @@ describe('router templates', () => {
     const src = filled('_app-error.tpl')
       .replace("'basalt-ui/page'", JSON.stringify(join(pkgRoot, 'src/page/index')))
       .replace(
-        "import { linkOptions, useRouter } from '@tanstack/react-router'",
-        "import { linkOptions } from '@tanstack/react-router'\nconst useRouter = () => ({ invalidate: async () => {} })",
+        "import { useRouter } from '@tanstack/react-router'",
+        'const useRouter = () => ({ invalidate: async () => {} })',
       )
     const dir = mkdtempSync(join(pkgRoot, 'tests/agent/.error-'))
     try {

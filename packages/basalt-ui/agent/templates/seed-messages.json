@@ -29,36 +29,6 @@
     "fr": "Chargement de cette page.",
     "zh-hans": "正在加载此页面。"
   },
-  "No access": {
-    "de": "Kein Zugriff",
-    "es": "Sin acceso",
-    "fr": "Accès refusé",
-    "zh-hans": "无权访问"
-  },
-  "You do not have access to this page.": {
-    "de": "Du hast keinen Zugriff auf diese Seite.",
-    "es": "No tienes acceso a esta página.",
-    "fr": "Vous n'avez pas accès à cette page.",
-    "zh-hans": "你无权访问此页面。"
-  },
-  "Signed out": {
-    "de": "Abgemeldet",
-    "es": "Sesión cerrada",
-    "fr": "Déconnecté",
-    "zh-hans": "已退出登录"
-  },
-  "Your session ended. Sign in again to continue.": {
-    "de": "Deine Sitzung ist abgelaufen. Melde dich erneut an, um fortzufahren.",
-    "es": "Tu sesión ha terminado. Inicia sesión de nuevo para continuar.",
-    "fr": "Votre session a expiré. Connectez-vous à nouveau pour continuer.",
-    "zh-hans": "你的会话已结束。请重新登录后继续。"
-  },
-  "Sign in": {
-    "de": "Anmelden",
-    "es": "Iniciar sesión",
-    "fr": "Se connecter",
-    "zh-hans": "登录"
-  },
   "Something went wrong": {
     "de": "Etwas ist schiefgelaufen",
     "es": "Algo salió mal",

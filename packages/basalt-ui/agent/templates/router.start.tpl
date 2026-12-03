@@ -9,14 +9,19 @@
  * Scaffold written by `basalt-ui init --start` to `src/router.tsx`. This file is yours — `basalt-ui sync` will not overwrite it.
  */
 import { QueryClientProvider } from '@tanstack/react-query'
-import { createRouter } from '@tanstack/react-router'
+import { createRouter, lazyRouteComponent } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { createQueryClient } from 'basalt-ui/data'
 import { routerDefaults } from 'basalt-ui/router'
-import { RouteError } from './components/route-error'
-import { RouteMissing } from './components/route-missing'
 import { RoutePending } from './components/route-pending'
 import { routeTree } from './routeTree.gen'
+
+// The error and not-found screens compose `basalt-ui/page` (about 80 kB gzip), so each is its own
+// chunk, fetched at start: a loader that fails offline still has its screen.
+const RouteError = lazyRouteComponent(() => import('./components/route-error'), 'RouteError')
+const RouteMissing = lazyRouteComponent(() => import('./components/route-missing'), 'RouteMissing')
+void RouteError.preload?.()
+void RouteMissing.preload?.()
 
 export function getRouter() {
   const queryClient = createQueryClient()
