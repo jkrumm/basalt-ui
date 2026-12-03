@@ -14,7 +14,7 @@ import type { IconComponent } from '../../../../core/ports'
 import { rollupBadges } from '../../../core/badges'
 import { phoneGroups } from '../../../core/phone-groups'
 import type { PhoneProjectionInput, PhoneRow } from '../../../core/phone-groups'
-import type { CoreNavSection, NavBadge } from '../../../core/types'
+import type { CoreNavConfig, CoreNavItem, CoreNavSection, NavBadge } from '../../../core/types'
 
 /** Section slots before More: five in a 360 px bar. */
 export const BAR_SECTIONS = 4
@@ -32,6 +32,23 @@ export const groupBadge = (rows: readonly PhoneRow[]): NavBadge | null =>
 
 export const groupActive = (rows: readonly PhoneRow[]): boolean =>
   flatten(rows).some((row) => row.active)
+
+function itemsHidePhone(items: readonly CoreNavItem[]): boolean {
+  return items.some(
+    (item) =>
+      item.mobile === false ||
+      itemsHidePhone(item.children ?? []) ||
+      (item.sections ?? []).some((group) => itemsHidePhone(group.items)),
+  )
+}
+
+/** A destination the phone leaves out (a `mobile: false` section or item): only the rail behind More draws it. */
+export function phoneHidesDestinations(nav: CoreNavConfig): boolean {
+  return (
+    nav.sections.some((section) => section.mobile === false || itemsHidePhone(section.items)) ||
+    itemsHidePhone(nav.pinned ?? [])
+  )
+}
 
 export type BarSection = {
   readonly id: string
