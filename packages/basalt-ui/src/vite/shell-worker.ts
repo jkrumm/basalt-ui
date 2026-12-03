@@ -1,6 +1,6 @@
 /**
  * `basalt({ app: { serviceWorker: 'shell' } })`: a shell-only worker with no dependency. At build it
- * emits `sw.js`, which precaches the page and the built assets, and registers it from the head. The
+ * emits `sw.js`, which precaches the page and the built assets, and registers it from index.html. The
  * page is network first with the precached copy for offline; a precached asset is cache first; every
  * other request, `/api` included, is left to the browser and nothing is written to the cache at
  * runtime, so the cached page and its assets are always of one build.
@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto'
 import type { Plugin } from 'vite'
 
-const SHELL_ASSET = /\.(?:js|mjs|css|woff2?|wasm|svg|png|jpe?g|webp|avif|ico)$/
+const SHELL_ASSET = /\.(?:js|mjs|css|woff2?|wasm|svg|png|jpe?g|gif|webp|avif|ico)$/
 
 /** The worker's source for these built files (relative to the worker) and this build's version. */
 export function shellWorkerSource(
