@@ -374,6 +374,14 @@ export const SURFACES = {
     description: 'v3 oxlint plugin — tooling, no app bundle',
     forbiddenImports: [],
   },
+  './lint/shadcn': {
+    kind: 'tooling',
+    layer: 'build-tooling',
+    description:
+      "v3 oxlint plugin: the bought @shadcn/lint rules, a file's own tv or cva left unread — tooling, no app bundle",
+    optionalPeers: ['@shadcn/lint'],
+    forbiddenImports: [],
+  },
   './stylelint': {
     kind: 'tooling',
     layer: 'build-tooling',
