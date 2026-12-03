@@ -126,7 +126,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/references/chart-view.md': 5_322, // + the phone inset, bleed and end labels (Issue 3211)
   'agent/skills/basalt-design/references/charts.md': 1_642, // + the form table pointer (reach-guidance)
   'agent/skills/basalt-design/references/concept.md': 7_445, // + which surface (reach-guidance); + the Inset as the second level and the card-kit ladder (Issue 3650)
-  'agent/skills/basalt-design/references/controls.md': 3_761, // + declared kinds, the one-off binding, counted tabs and tiles and the date stepper (Issue 3745); + toolbar fields and the stepper clock (Issue 4030)
+  'agent/skills/basalt-design/references/controls.md': 4_018, // + declared kinds, the one-off binding, counted tabs and tiles and the date stepper (Issue 3745); + toolbar fields and the stepper clock (Issue 4030); + the command home (Issue 4446)
   'agent/skills/basalt-design/references/copy.md': 6_981, // + how to read the fact count (Issue 4057)
   'agent/skills/basalt-design/references/encoding.md': 13_077, // + the six data lines and the one form table over nine relationships, in place of five choosers (reach-guidance); + small marks (Issue 3614)
   'agent/skills/basalt-design/references/forms.md': 11_000, // + the field binding and createAppForm (Issue 3745)
