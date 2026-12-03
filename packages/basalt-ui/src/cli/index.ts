@@ -338,7 +338,7 @@ function expandWorkspaceGlobs(cwd: string, patterns: readonly string[]): string[
   const expand = (pattern: string): string[] =>
     expandPatternSegments(
       cwd,
-      pattern.split('/').filter((s) => s.length > 0),
+      pattern.split('/').filter((s) => s.length > 0 && s !== '.'),
     )
 
   const excluded = new Set(

@@ -1,0 +1,3 @@
+kind: Fixed
+body: A "./"-prefixed workspace glob (`./apps/*`) in pnpm-workspace.yaml or package.json workspaces now finds its packages; init no longer places peers at the root.
+time: 2026-12-03T09:23:11.786+00:00

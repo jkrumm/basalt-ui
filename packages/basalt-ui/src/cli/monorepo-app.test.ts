@@ -92,6 +92,11 @@ describe('resolveAppDir in a pnpm workspace', () => {
     expect(resolveAppDir(dir)).toEqual(room())
   })
 
+  it('reads a ./-prefixed glob as the same directories', () => {
+    pnpmMonorepo(['room'], "packages:\n  - './apps/*'\n")
+    expect(resolveAppDir(dir)).toEqual(room())
+  })
+
   it('reads a flow list that spans lines and holds comments', () => {
     pnpmMonorepo(['room'], 'packages: [ # every app\n  "apps/*", # apps\n]\ncatalog: {}\n')
     expect(resolveAppDir(dir)).toEqual(room())
