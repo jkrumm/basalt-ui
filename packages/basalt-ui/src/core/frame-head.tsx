@@ -295,6 +295,32 @@ export function HeadTool({ action }: { action: HeadAction }): ReactElement {
   return <ButtonTool action={action} />
 }
 
+const TITLE = 'm-0 min-w-0 truncate text-md font-semibold tracking-tight text-foreground'
+
+/** The title: a heading of the given level, `h3` without one. */
+function Title({
+  level,
+  children,
+}: {
+  level: FrameHead['headingLevel']
+  children: ReactNode
+}): ReactElement {
+  if (level === 2) return <h2 className={TITLE}>{children}</h2>
+  if (level === 4) return <h4 className={TITLE}>{children}</h4>
+  return <h3 className={TITLE}>{children}</h3>
+}
+
+/** The definition: one block per entry. Spans only, as the glyph's panel sits where a paragraph may. */
+function InfoText({ info }: { info: string | readonly string[] }): ReactNode {
+  if (typeof info === 'string') return info
+  return info.map((text, i) => (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a <p> cannot sit in the glyph's span panel
+    <span key={i} role="paragraph" data-slot="info-paragraph" className="block not-first:mt-1.5">
+      {text}
+    </span>
+  ))
+}
+
 export type FrameHeadBandProps = Omit<FrameHead, 'title'> & {
   /** `undefined` only in a Suspense fallback: the title is a bar. */
   title: string | undefined
@@ -323,6 +349,7 @@ export function FrameHeadBand({
   subtitle,
   icon: Icon,
   info,
+  headingLevel,
   badge,
   actions: given = [],
   controls,
@@ -353,13 +380,11 @@ export function FrameHeadBand({
           {title === undefined ? (
             <div aria-hidden="true" className={cn(BAR, 'h-4 w-32')} />
           ) : (
-            <h3 className="m-0 min-w-0 truncate text-md font-semibold tracking-tight text-foreground">
-              {title}
-            </h3>
+            <Title level={headingLevel}>{title}</Title>
           )}
           {title !== undefined && info !== undefined && (
             <InfoGlyph title={title} className={cn(z, '-my-0.5 -ml-1')}>
-              {info}
+              <InfoText info={info} />
             </InfoGlyph>
           )}
           {/* An empty label is the slot a frame keeps while it has no word: it draws no pill. */}

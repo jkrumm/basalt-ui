@@ -144,7 +144,10 @@ export type FrameHead = {
   /** A context line under the title: a string, or facts joined by the separator dot. */
   subtitle?: FrameFacts | undefined
   icon?: IconComponent | undefined
-  info?: string | undefined
+  /** The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context). */
+  info?: string | readonly string[] | undefined
+  /** The title is a heading of this level: `3` by default; a card under a section titled `h2` keeps `3`, one under an `h3` takes `4`. */
+  headingLevel?: 2 | 3 | 4 | undefined
   /** The chip beside the title. */
   badge?: FrameBadge | undefined
 }
