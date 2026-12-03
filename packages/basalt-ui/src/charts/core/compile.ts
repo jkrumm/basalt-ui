@@ -2597,25 +2597,95 @@ export function compileCartesian<T, X extends ChartX>(
       }),
     })
   }
-  // A point chart's x domain grown so the dot at either end sits whole inside the clipped plot.
-  const dotRoomX = (access: PlotAccess, frameWidth: number): XScaleModel<X> => {
+  // The dots a chart draws always: a dot series' points, and on a line its markers and its extremes.
+  const edgeDots = (): { x: number; y: number; r: number }[] => {
+    const window = baseModel.extent
+    if (window === undefined) return []
+    return visible.flatMap((s) => {
+      // Only the rows the plot draws: a point past a fixed x window is clipped and sets no room.
+      const own = rows(s.key).flatMap((row) => {
+        const x = Number(row.x)
+        return row.y === null || x < window[0] || x > window[1]
+          ? []
+          : [{ x, y: row.y, datum: row.datum }]
+      })
+      const r = input.dotRadius?.get(s.key) ?? BASALT.dotR
+      if (s.mark === 'dot') return own.map(({ x, y }) => ({ x, y, r }))
+      if (s.mark !== 'line') return []
+      const marked = own.flatMap(({ x, y, datum }) => {
+        const m = s.getMarker?.(datum)
+        return m ? [{ x, y, r: m.r ?? BASALT.dotR }] : []
+      })
+      if (s.extremes !== true || own.length === 0) return marked
+      const [high, low] = [
+        own.reduce((a, b) => (b.y > a.y ? b : a)),
+        own.reduce((a, b) => (b.y < a.y ? b : a)),
+      ]
+      // A flat line names no extreme (`extremeMarks`).
+      return high.y === low.y
+        ? marked
+        : [...marked, ...[high, low].map(({ x, y }) => ({ x, y, r }))]
+    })
+  }
+  // A point chart's x domain grown so the dot at either end sits whole inside the clipped plot, and
+  // the first dot stands clear of a y label the narrow class draws inside the plot beside it.
+  const dotRoomX = (
+    access: PlotAccess,
+    frameWidth: number,
+    frameHeight: number,
+    cls: ContainerClass,
+  ): XScaleModel<X> => {
     const { extent } = baseModel
     if (extent === undefined || baseModel.log === true || visible.length === 0) return baseModel
-    // Dots among lines keep their room too; a bar on the plot has a band (or a floor) of its own.
-    const pointed = visible.filter((s) => s.mark === 'dot')
-    if (pointed.length === 0 || visible.some(isBar)) return baseModel
+    // A bar on the plot has a band (or a floor) of its own.
+    if (visible.some(isBar)) return baseModel
+    const dots = edgeDots()
+    if (dots.length === 0) return baseModel
     access.read()
-    const drawn = input.data.filter((d) => pointed.some((s) => s.getValue(d) !== null))
-    const r = Math.max(...pointed.map((s) => input.dotRadius?.get(s.key) ?? BASALT.dotR)) + DOT_RING
+    const r = Math.max(...dots.map((d) => d.r)) + DOT_RING
+    const first = Math.min(...dots.map((d) => d.x))
     const grown = xRoomForDots(
       extent,
-      drawn.map((d) => Number(input.x(d))),
+      dots.map((d) => d.x),
       r,
       access.size()?.width ?? frameWidth,
+      insideTickLead(
+        dots.filter((d) => d.x === first),
+        access,
+        frameWidth,
+        frameHeight,
+        cls,
+      ),
     )
     if (grown === null) return baseModel
     const domain = baseModel.kind === 'date' ? grown.map((t) => new Date(t)) : grown
     return xScaleFor(input.data.map(input.x), false, domain as unknown as readonly [X, X])
+  }
+  // The px a dot at the plot's left end needs beyond its own radius to clear the y labels standing inside the plot beside it.
+  const insideTickLead = (
+    first: readonly { y: number; r: number }[],
+    access: PlotAccess,
+    frameWidth: number,
+    frameHeight: number,
+    cls: ContainerClass,
+  ): number => {
+    const axes = axesAt(cls)
+    // Wider than a phone, data under a label moves the labels out instead (`insideLabelsStruck`).
+    if (frameWidth >= INSIDE_PHONE_WIDTH || !yInsideOf(input, cls, axes.right !== null)) return 0
+    if (axes.left.log === true) return 0
+    const height = access.size()?.height ?? Math.max(frameHeight - X_AXIS_PX, 1)
+    const grown = dotRoomAxes(axes, access, frameHeight)
+    const [lo, hi] = [Math.min(...grown.left.domain), Math.max(...grown.left.domain)]
+    if (height <= 0 || hi === lo) return 0
+    let lead = 0
+    for (const box of insideTickBoxes(input, grown, cls, height)) {
+      const touched = first.some((d) => {
+        const at = ((hi - d.y) / (hi - lo)) * height
+        return at + d.r + DOT_RING > box.top && at - d.r - DOT_RING < box.top + box.height
+      })
+      if (touched) lead = Math.max(lead, box.left + box.width + INSIDE_DX / 2)
+    }
+    return lead
   }
   const dotRoomAxes = (base: Axes<T>, access: PlotAccess, frameHeight: number): Axes<T> => {
     // The room is linear value space: a log axis (either side) keeps its decades as they are.
@@ -2718,7 +2788,7 @@ export function compileCartesian<T, X extends ChartX>(
       const access = plotAccess(definition, input.plot, MAIN_PANE)
       // `capped` holds the page's domain; `axes` may grow it so an edge dot draws whole. A datum
       // past the cap is clamped to the cap, so the growth keeps it whole too.
-      model = dotRoomX(access, width)
+      model = dotRoomX(access, width, height, cls)
       const gutter = model === baseModel ? endRoomPx(access, width, cls) : 0
       if (gutter > 0)
         model = xScaleFor(input.data.map(input.x), false, input.xDomain, input.xScale === 'log', {

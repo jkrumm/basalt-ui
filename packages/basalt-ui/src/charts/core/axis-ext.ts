@@ -546,13 +546,15 @@ export function stackCapMarks<T, X extends ChartX>(opts: {
  * The x domain of a point chart grown so every dot (`xs`: the dots' x as numbers, `r` the radius and
  * ring in px) sits whole inside the plot, which clips its marks at the edge: a dot centred on the
  * domain's end draws half. Grown only at an end a dot inside the domain reaches, found by settling (the room is a
- * share of the grown span). `null` when no dot reaches an end.
+ * share of the grown span). `lead` is the px the leftmost dot keeps beyond its radius (a y label beside it).
+ * `null` when no dot reaches an end.
  */
 export function xRoomForDots(
   extent: readonly [number, number],
   xs: readonly number[],
   r: number,
   plotWidth: number,
+  lead = 0,
 ): [number, number] | null {
   const [lo, hi] = extent
   // A dot past the domain is clipped by design (a fixed window), never a reason to widen it.
@@ -562,7 +564,7 @@ export function xRoomForDots(
   let [from, to] = [lo, hi]
   for (let i = 0; i < 4; i++) {
     const room = (r * (to - from)) / plotWidth
-    from = Math.min(lo, low - room)
+    from = Math.min(lo, low - room - (lead * (to - from)) / plotWidth)
     to = Math.max(hi, high + room)
   }
   return from === lo && to === hi ? null : [from, to]

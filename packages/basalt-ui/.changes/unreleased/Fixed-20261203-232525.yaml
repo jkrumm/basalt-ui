@@ -1,0 +1,3 @@
+kind: Fixed
+body: Lines draws its marker and extreme dots whole at either end of a numeric or date x axis and keeps the first dot clear of a y label standing inside a narrow plot; tied Bars value labels place alike, with no leader the twin lacks.
+time: 2026-12-03T23:25:25.711196+01:00
