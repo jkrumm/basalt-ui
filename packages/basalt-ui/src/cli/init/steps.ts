@@ -134,13 +134,13 @@ export function installRoot(dir: string): string {
  * the install root is the repo root: a first run would write the host repo.
  */
 export function belowRootRefusal(cwd: string, root: string): string | null {
-  if (resolve(cwd) === resolve(root) || !existsSync(join(cwd, 'package.json'))) return null
-  const member = collectWorkspacePackages(root).packages.some(
-    ({ dir }) => resolve(dir) === resolve(cwd),
-  )
+  let pkg = resolve(cwd)
+  while (pkg !== resolve(root) && !existsSync(join(pkg, 'package.json'))) pkg = dirname(pkg)
+  if (pkg === resolve(root) || pkg.length < resolve(root).length) return null
+  const member = collectWorkspacePackages(root).packages.some(({ dir }) => resolve(dir) === pkg)
   if (member) return null
   return (
-    `${cwd} is a package below the repo root ${root} that is not one of its workspace packages, so init would install at the repo root. ` +
+    `${pkg} is a package below the repo root ${root} that is not one of its workspace packages, so init would install at the repo root. ` +
     'To give this package its own install, add `"basalt": { "sibling": true }` to its package.json and run init again; to install at the repo root, run init there. Nothing was written.'
   )
 }
