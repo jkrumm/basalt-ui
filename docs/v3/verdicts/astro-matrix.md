@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 144.5 kB | 161.5 kB | 161.4 kB | 161.4 kB |
 | table | 4 | 0 | 369.1 kB | 386.7 kB | 386.6 kB | 386.6 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
-| page | 19 | 0 | 218.7 kB | 313.9 kB | 313.9 kB | 408.5 kB |
+| page | 19 | 0 | 218.7 kB | 313.9 kB | 313.9 kB | 409.6 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
 | charts | 8 | 0 | 232.9 kB | 252.4 kB | 252.3 kB | 252.3 kB |
 
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family page: Issue 4560: the footer fact reason and info glyph, the wrapping sub line and the shared figure step-down helper grow the stat card island and its family pages
+- family page: the phone More predicate and its favorites read add 34 B to the shared page family's JavaScript when every page of the family loads together (issue_4706)
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family charts: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
 
