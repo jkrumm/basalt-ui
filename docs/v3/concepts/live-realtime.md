@@ -81,7 +81,7 @@ export function liveQuery<T extends QueryOptionsLike>(options: T, f: Freshness):
 type Freshness = 'static' | 'standard'                               // static = staleTime Infinity, NOT 'static' (see 4.6)
   | { class: 'standard'; onFocus: true }                             // cross-device data: refetch on focus when stale (30 s)
   | { class: 'ticker'; every: number | ((q: Query) => number | false); pauseWhileMutating?: MutationKey; background?: true; external?: true }   // external: third-party source, never counts toward Offline
-  | { class: 'pushed'; fallback: number; safety: number }            // fallback poll while the stream is not live, safety poll while it is
+  | { class: 'pushed'; fallback: number; safety: number | false }            // fallback poll while the stream is not live, safety poll while it is
 export function bindInvalidation<F, R extends string>(client: QueryClient, channel: Channel<F>, o: {
   roots: readonly R[]                                                // every root frames may touch; a pushed query outside it is a dev error
   map: (frame: F, env: { event: string; id?: string }) => Affects<R> // Affects = 'all' | 'none' | R | readonly R[] | ((key: QueryKey) => boolean)
