@@ -475,8 +475,10 @@ export const CLASS_RULES = defineRules({
         id: 'off-scale',
         // A duration or delay that is not a scale step (`duration-300`, `delay-[120ms]`), or an
         // easing that is not the stylesheet's (`ease-linear`, `ease-in`, `ease-[…]`), with or without variants.
+        // A duration needs a value shape (a number, `[…]`, `(…)`, `initial`): the walker also reads
+        // class-shaped strings in constants, where a data id such as `duration-bands` is no class.
         pattern:
-          /(?:^|:)!?(?:(?:duration|delay)-(?!(?:fast|base|slow|0)!?$)|ease-(?:(?:linear|in-out|in|out)(?![\w-])|[[(]))/,
+          /(?:^|:)!?(?:(?:duration|delay)-(?!0!?$)(?:\d|[[(]|initial!?$)|ease-(?:(?:linear|in-out|in|out)(?![\w-])|[[(]))/,
         fix: 'Duration and delay from the motion scale: duration-fast, duration-base, duration-slow, duration-0; easing from ease-standard, ease-enter, ease-exit; the stagger utility for a list',
         next: 'A cva variant over those steps, or a reasoned waiver',
         fixture: 'class/motion-off-scale/off-scale.tsx',
