@@ -55,6 +55,9 @@
       </div>
       <div class="clamp" data-testid="planted-clamp">a label far too long</div>
       <div class="narrow cut" data-testid="planted-nested"><span>a label far too long</span></div>
+      <div style="height: 0; overflow: hidden">
+        <span data-testid="planted-escaped" style="position: absolute; left: 100vw">a label</span>
+      </div>
       <input data-testid="planted-field" aria-label="Name" placeholder="a label far too long" />
     </main>
   </body>

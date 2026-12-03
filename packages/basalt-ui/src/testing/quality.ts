@@ -576,17 +576,34 @@ function inspectTextOverflow(allow: readonly string[]): Promise<string[]> {
   const px = Math.round
   const allowed = allow.join(',')
   const canvas = document.createElement('canvas').getContext('2d')
-  // Not on screen at all, so nothing of it is cut: text for assistive technology (`sr-only`, a box
-  // pushed off to the left) and the content of a collapsed panel.
+  // `from` and the boxes around it that can clip it: an absolute box is held by its positioned
+  // ancestor, not by the static boxes in between, and a fixed one by none.
+  const holders = (from: Element | null): [Element, CSSStyleDeclaration][] => {
+    const held: [Element, CSSStyleDeclaration][] = []
+    let escaped = false
+    for (let n = from; n !== null && n !== document.body; n = n.parentElement) {
+      const s = getComputedStyle(n)
+      if (escaped && s.position === 'static') continue
+      escaped = s.position === 'absolute'
+      held.push([n, s])
+      if (s.position === 'fixed') break
+    }
+    return held
+  }
+  // Not on screen at all, so nothing of it is cut: the content of a collapsed panel, and text for
+  // assistive technology (`sr-only`, a box pushed off to the left).
   const unseen = (el: Element): boolean => {
+    const collapsed = holders(el).some(([n, s]) => {
+      const box = n.getBoundingClientRect()
+      return (clips(s.overflowX) || clips(s.overflowY)) && (box.width <= 1 || box.height <= 1)
+    })
+    if (collapsed) return true
     for (let n: Element | null = el; n !== null && n !== document.body; n = n.parentElement) {
       const s = getComputedStyle(n)
-      const box = n.getBoundingClientRect()
-      if ((clips(s.overflowX) || clips(s.overflowY)) && (box.width <= 1 || box.height <= 1))
-        return true
       if (s.position !== 'absolute' && s.position !== 'fixed') continue
       if (s.clip === 'rect(0px, 0px, 0px, 0px)' || /inset\(50%\)/.test(s.clipPath)) return true
-      if (box.right <= 0) return true
+      if (parseFloat(s.width) <= 1 && parseFloat(s.height) <= 1) return true
+      if (n.getBoundingClientRect().right <= 0) return true
     }
     return false
   }
@@ -609,12 +626,8 @@ function inspectTextOverflow(allow: readonly string[]): Promise<string[]> {
   const cut = (from: Element | null, named: Element, rects: DOMRect[], size: number): void => {
     let across = true
     let down = true
-    let escaped = false
-    for (let up = from; up !== null && up !== document.body; up = up.parentElement) {
-      const s = getComputedStyle(up)
-      // An absolute box is held by its positioned ancestor, not by the static boxes in between.
-      if (escaped && s.position === 'static') continue
-      escaped = s.position === 'absolute'
+    // A field is no part of its own walk, so `named` still says whether the walk starts escaped.
+    for (const [up, s] of holders(named).filter(([n]) => from !== null && n.contains(from))) {
       const box = up.getBoundingClientRect()
       if (across && scrolls(s.overflowX)) across = false
       if (across && clips(s.overflowX)) {
@@ -640,7 +653,6 @@ function inspectTextOverflow(allow: readonly string[]): Promise<string[]> {
           down = false
         }
       }
-      if (s.position === 'fixed') break
     }
     if (!across) return
     const screen = document.documentElement.clientWidth
