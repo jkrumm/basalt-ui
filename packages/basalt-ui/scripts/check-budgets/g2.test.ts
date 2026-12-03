@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path'
 import { main, PINS_PATH } from '../check-contract-frozen'
 import { REPO_ROOT } from './lib'
 import type { AreaModule } from './lib'
+import { raisedRows } from './raises'
 
 describe('G2 area files', () => {
   test.each(['page', 'shell', 'content', 'router'] as const)(
@@ -25,7 +26,7 @@ describe('G2 area files', () => {
     const exact = { 'page-symbols': 33, 'shell-symbols': 6, 'content-symbols': 2 }
     for (const name of ['page', 'shell', 'content'] as const) {
       const area = (await import(`./areas/${name}`)) as AreaModule
-      for (const row of area.rows) {
+      for (const row of raisedRows(area.rows)) {
         const want = exact[row.id as keyof typeof exact]
         if (want !== undefined) expect(row.ceiling).toBe(want)
       }
