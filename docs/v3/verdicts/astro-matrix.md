@@ -17,7 +17,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 
 | Part | Exports | No directive | Best | JavaScript | Further island | CSS | Why |
 |-|-|-|-|-|-|-|-|
-| button | Button | clean | no directive | 82.8 kB | 11.6 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: a native button; its handler is the page's own. |
+| button | Button | clean | no directive | 82.8 kB | 11.6 kB | 40.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: a native button; its handler is the page's own. |
 | accordion | Accordion, AccordionItem, AccordionTrigger, AccordionContent | clean | client:visible | 90.4 kB | 19.2 kB | 39.6 kB | Static picture first, the island adds behaviour: the open section is static; JS toggles the others. client:visible, up to 19.2 kB further (client:idle above the fold). |
 | alert | Alert | clean | no directive | 77.5 kB | 6.3 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: a message at rest; its role follows the tone. |
 | badge | Badge, CountBadge, DeltaBadge | clean | no directive | 80.2 kB | 9.0 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: chips carry their word and number at rest. |
@@ -43,7 +43,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | scroll-area | ScrollArea | clean | client:visible | 77.6 kB | 6.3 kB | 39.6 kB | Static picture first, the island adds behaviour: native overflow scrolls; JS adds the keyboard tab stop when content overflows. client:visible, up to 6.3 kB further (client:idle above the fold). |
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 39.6 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 39.6 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
-| stat-card | StatCard | clean | no directive | 110.9 kB | 39.7 kB | 42.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
+| stat-card | StatCard | clean | no directive | 110.9 kB | 39.7 kB | 43.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
 | stat-group | StatGroup, StatCell | clean | no directive | 115.0 kB | 43.8 kB | 42.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 112.1 kB | 40.9 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 99.1 kB | 27.9 kB | 39.6 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 27.9 kB further (client:idle above the fold). |
@@ -52,7 +52,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | kanban-card | KanbanCard | clean | client:visible | 103.0 kB | 31.7 kB | 39.6 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 31.7 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 107.1 kB | 35.9 kB | 39.6 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 35.9 kB further (client:idle above the fold). |
 | step-rail | StepRail | clean | no directive | 81.2 kB | 10.0 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
-| lines | Lines | differs | client:visible | 207.8 kB | 136.6 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| lines | Lines | differs | client:visible | 207.8 kB | 136.6 kB | 43.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | bars | Bars | differs | client:visible | 207.7 kB | 136.5 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | cartesian-chart | CartesianChart | differs | client:visible | 207.7 kB | 136.5 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | chart-card | ChartCard | differs | client:visible | 231.8 kB | 160.6 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 160.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
@@ -60,11 +60,11 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 201.2 kB | 130.0 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 130.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 42.0 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 195.4 kB | 124.1 kB | 42.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 124.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 368.8 kB | 297.6 kB | 39.6 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 297.6 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 368.8 kB | 297.6 kB | 40.6 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 297.6 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 316.4 kB | 245.2 kB | 39.6 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 245.2 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 357.2 kB | 286.0 kB | 39.6 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 286.0 kB further (client:idle above the fold). |
-| markdown | Markdown | clean | client:visible | 217.2 kB | 145.9 kB | 39.6 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 145.9 kB further (client:idle above the fold). |
+| markdown | Markdown | clean | client:visible | 217.2 kB | 145.9 kB | 40.6 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 145.9 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 173.0 kB | 101.8 kB | 39.6 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 101.8 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 40.1 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
 | toc | Toc | clean | client:visible | 83.1 kB | 11.9 kB | 40.1 kB | Static picture first, the island adds behaviour: the scroll-spy marks the current section with JS. client:visible, up to 11.9 kB further (client:idle above the fold). |
@@ -87,12 +87,12 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 40.1 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
 | overlay-host | OverlayHost | clean | client:visible | 140.1 kB | 68.9 kB | 40.1 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 68.9 kB further. |
 | toast-host | ToastHost | clean | client:visible | 108.9 kB | 37.7 kB | 40.1 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 37.7 kB further (client:idle above the fold). |
-| app-shell | AppShell | fails | none works | 258.4 kB | 187.3 kB | 40.1 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
+| app-shell | AppShell | fails | none works | 261.0 kB | 189.9 kB | 41.1 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 39.6 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
 | controls | FilterSet, ViewTabs | fails | none works | 269.3 kB | 198.2 kB | 39.6 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | control-home | ControlHome, ControlView | fails | none works | 231.6 kB | 160.4 kB | 39.6 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | basalt-provider | BasaltProvider | clean | no directive | 83.4 kB | 12.2 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the provider only sets locale and scheme; a Button inside it is the whole picture. |
-| input | Input | clean | no directive | 84.4 kB | 13.2 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field needs no script. |
+| input | Input | clean | no directive | 84.4 kB | 13.2 kB | 40.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field needs no script. |
 | textarea | Textarea | clean | no directive | 84.0 kB | 12.8 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field grows with its content in CSS. |
 | checkbox | Checkbox, CheckboxGroup | clean | client:visible | 93.4 kB | 22.2 kB | 39.6 kB | Static picture first, the island adds behaviour: toggling and the indeterminate dash need JS; the checked state is the picture. client:visible, up to 22.2 kB further (client:idle above the fold). |
 | radio-group | RadioGroup, Radio | clean | client:visible | 101.0 kB | 29.8 kB | 39.6 kB | Static picture first, the island adds behaviour: arrow keys move the selection; the static picture shows the chosen value. client:visible, up to 29.8 kB further (client:idle above the fold). |
@@ -117,8 +117,8 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
-| ui | 26 | 0 | 142.9 kB | 262.4 kB | 262.3 kB | 262.3 kB |
-| cards | 9 | 0 | 144.5 kB | 160.4 kB | 160.4 kB | 160.4 kB |
+| ui | 26 | 0 | 144.0 kB | 262.4 kB | 262.3 kB | 262.3 kB |
+| cards | 9 | 0 | 144.5 kB | 161.5 kB | 161.4 kB | 161.4 kB |
 | table | 4 | 0 | 369.1 kB | 386.7 kB | 386.6 kB | 386.6 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
 | page | 19 | 0 | 218.7 kB | 313.9 kB | 313.9 kB | 408.5 kB |
@@ -142,7 +142,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 
 ## Raised budgets
 
-- button: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
+- button: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - accordion: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - alert: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - badge: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
@@ -168,7 +168,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - scroll-area: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - resizable: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - virtual-list: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
-- stat-card: Issue 4560: the footer fact reason and info glyph, the wrapping sub line and the shared figure step-down helper grow the stat card island
+- stat-card: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - stat-group: Issue 4561: Meter draws a scale as a bare track and a part in its quiet tone, which the stat cell's meter ships
 - bar-list: software-factory console on StatCard (Issue 4452, filed as Issue 4592): the frame head's heading level and info paragraphs, and footers that wrap
 - chain-view: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
@@ -177,7 +177,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - kanban-card: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - row-list: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - step-rail: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
-- lines: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
+- lines: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - bars: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
 - cartesian-chart: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
 - chart-card: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
@@ -185,11 +185,11 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
 - sparkline: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - band-strip: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
-- data-table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
+- data-table: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - static-table: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - table-toolbar: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - data-table-body: common.retryOn joins the shared message table every frame reads (Issue 4315)
-- markdown: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
+- markdown: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - code-block: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - article-layout: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - toc: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
@@ -212,12 +212,12 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - connection-indicator: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - overlay-host: Issue 4307: an overlay's title and description are lazy labels read at the provider's locale (readLabel, useLocale in OverlayHost)
 - toast-host: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
-- app-shell: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
+- app-shell: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - command-palette: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - controls: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - control-home: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - basalt-provider: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
-- input: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
+- input: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - textarea: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - checkbox: 3.1.0 release: the full matrix on master measured checkbox, combobox and autocomplete 10 to 21 B gzip past their record; the push run measures one part per family and did not reach them
 - radio-group: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
@@ -235,8 +235,8 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - field: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - form-layout: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - stepper: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family ui: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family cards: ChainView record cards add independent links, record metadata and viewport fitting
+- family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
+- family cards: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: Issue 4560: the footer fact reason and info glyph, the wrapping sub line and the shared figure step-down helper grow the stat card island and its family pages
