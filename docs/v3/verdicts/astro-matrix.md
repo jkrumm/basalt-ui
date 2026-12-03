@@ -44,7 +44,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 39.6 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 39.6 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
 | stat-card | StatCard | clean | no directive | 110.9 kB | 39.7 kB | 42.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
-| stat-group | StatGroup, StatCell | clean | no directive | 114.0 kB | 42.8 kB | 42.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
+| stat-group | StatGroup, StatCell | clean | no directive | 115.0 kB | 43.8 kB | 42.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 111.0 kB | 39.8 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 99.1 kB | 27.9 kB | 39.6 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 27.9 kB further (client:idle above the fold). |
 | data-panel | DataPanel | clean | no directive | 109.5 kB | 38.3 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
@@ -169,7 +169,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - resizable: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - virtual-list: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - stat-card: Issue 4560: the footer fact reason and info glyph, the wrapping sub line and the shared figure step-down helper grow the stat card island
-- stat-group: trial 3 chart defaults (Issue 4313): the series-file ramp, the data-extent line axis, the caption backing, the shortened band names and the sparkline's held-run band
+- stat-group: Issue 4561: Meter draws a scale as a bare track and a part in its quiet tone, which the stat cell's meter ships
 - bar-list: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - chain-view: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - data-panel: common.retryOn joins the shared message table every frame reads (Issue 4315)
