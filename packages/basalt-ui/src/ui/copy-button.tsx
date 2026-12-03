@@ -19,7 +19,10 @@ export type CopyButtonProps = Omit<
   BaseButton.Props,
   'className' | 'children' | 'onClick' | 'aria-label' | 'value'
 > &
-  Omit<ButtonAxes, 'shape'> & {
+  Omit<ButtonAxes, 'shape' | 'size'> & {
+    /** Control height; the remote sizes `key` and `pad` are `Button`'s alone. */
+    size?: 'md' | 'sm' | null | undefined
+  } & {
     /** The text written to the clipboard. */
     value: string
     /** What is copied, for the accessible name: "Copy API key". Without it the name is "Copy". */

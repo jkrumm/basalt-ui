@@ -96,7 +96,10 @@ export function ToolbarGroup({ className, ...props }: ToolbarGroupProps): ReactE
 type ButtonAxes = VariantProps<typeof buttonVariants>
 
 export type ToolbarButtonProps = Omit<BaseToolbar.Button.Props, 'className'> &
-  Omit<ButtonAxes, 'shape'> & {
+  Omit<ButtonAxes, 'shape' | 'size'> & {
+    /** Control height; the remote sizes `key` and `pad` are `Button`'s alone. */
+    size?: 'md' | 'sm' | null | undefined
+  } & {
     /** Layout only (`ml-auto`). Height and display belong to `size` and `shape`. */
     className?: string
   } & (

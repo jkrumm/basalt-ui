@@ -12,7 +12,8 @@ import { GROUPED_SMALL_BUTTON, buttonScopeClass, useControlScope } from '../core
  * `sm` icon button also takes 10 px of inline margin under a coarse pointer, so its 44 px wide
  * `::after` sits inside the button's own margin box and adds no scrollable overflow to the scroller
  * it ends (a row of links, a code frame); an `md` icon button keeps its gap and lets the overlay
- * reach into it.
+ * reach into it. `key` and `pad` are the phone-remote sizes: both are at least 56 px, so the 44 px
+ * coarse floor is met by the button itself and they draw no `::after`.
  *
  * @example
  * buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' }) // class string for a non-`Button` element
@@ -31,8 +32,13 @@ export const buttonVariants = cva(
       size: {
         md: 'after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11',
         sm: 'text-xs after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11',
+        // A remote key or a scene tile: the icon stacked over the word, 56 px tall, filling its grid slot.
+        key: 'flex-col gap-1',
+        // A D-pad key: 64 px square, 80 px as the round OK.
+        pad: '',
       },
-      shape: { default: '', icon: '' },
+      // `round`: a power key, the D-pad's OK.
+      shape: { default: '', icon: '', round: 'rounded-full' },
     },
     compoundVariants: [
       { size: 'md', shape: 'default', class: 'h-ctl px-3' },
@@ -47,6 +53,18 @@ export const buttonVariants = cva(
         shape: 'icon',
         class: 'size-6 pointer-coarse:mx-2.5 pointer-coarse:after:-inset-x-2.5',
       },
+      { size: 'md', shape: 'round', class: 'size-ctl pointer-coarse:after:-inset-x-2' },
+      {
+        size: 'sm',
+        shape: 'round',
+        class: 'size-6 pointer-coarse:mx-2.5 pointer-coarse:after:-inset-x-2.5',
+      },
+      { size: 'key', shape: 'default', class: 'h-14 w-full px-2' },
+      { size: 'key', shape: 'icon', class: 'size-14' },
+      { size: 'key', shape: 'round', class: 'size-14' },
+      { size: 'pad', shape: 'default', class: 'h-16 w-full px-2' },
+      { size: 'pad', shape: 'icon', class: 'size-16' },
+      { size: 'pad', shape: 'round', class: 'size-20 flex-col gap-0.5' },
     ],
     defaultVariants: { variant: 'secondary', size: 'md', shape: 'default' },
   },
@@ -131,6 +149,7 @@ export type ButtonProps = BaseProps &
     | { shape?: 'default' }
     // An icon-only button has no text to name it, so the name is required by type.
     | { shape: 'icon'; 'aria-label': string }
+    | { shape: 'round' }
   )
 
 /**
