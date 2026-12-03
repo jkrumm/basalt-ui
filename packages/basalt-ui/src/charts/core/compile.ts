@@ -925,8 +925,8 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
     return { anchor, dx }
   }
   // A band axis of names keeps every name: where the engine would thin them (two neighbours' boxes meet), a name
-  // wider than its slot is cut to an ellipsis instead, so none is dropped; a cut that would make two names read alike
-  // is refused below and those names keep their whole text.
+  // wider than its slot is cut to an ellipsis instead, so none is dropped; where a cut would make two names read alike,
+  // the whole axis keeps its whole names instead (see the gate below).
   const named = 'values' in ticks ? ticks.values : model.values
   const places = named.flatMap((v) => model.fraction(v as X) ?? [])
   const plotWidth = Math.max(0, (opts.width ?? 0) - yRoom)
@@ -956,7 +956,7 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
     }
     return false
   }
-  // A cut that makes two names read alike is no cut: those names keep their whole text and the engine thins them.
+  // A cut that would make two names read alike is no cut: the whole axis keeps its whole names and the engine thins them.
   const cut = slot === undefined ? undefined : (v: ChartValue) => fitToSlot(written(v), slot)
   const format =
     cut === undefined || !thins() || !cutKeepsNamesApart(named, written, cut) ? written : cut
