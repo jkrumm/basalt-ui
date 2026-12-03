@@ -150,7 +150,7 @@ layout('Sparkline and MiniBars', () => {
             count: bars.length,
             left: Math.min(...bars.map((b) => b.left)),
             right: Math.max(...bars.map((b) => b.right)),
-            zeroHeight: bars.filter((b) => b.height <= 1.5).length,
+            zeroHeight: bars.filter((b) => b.height >= 0.5 && b.height <= 1.5).length,
           }
         })
         expect(geometry.count).toBe(168)

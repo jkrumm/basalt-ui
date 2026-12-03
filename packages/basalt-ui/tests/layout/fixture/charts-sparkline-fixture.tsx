@@ -10,7 +10,8 @@
  * - `cs-weeks`: a `StatCard` sparkline of twelve named weeks with a 38 h outlier held by `cap`;
  * - `cs-image`: a bare `Sparkline` with no `axisLabels` (an image, no tab stop);
  * - `cs-wide`: five `MiniBars` in a wide box (the 24 px bar cap and the 3 px gap);
- * - `cs-dense`: 168 hourly `MiniBars` with a focus in a 320 px box, zeros among them.
+ * - `cs-dense`: 168 hourly `MiniBars` with a focus in a 320 px box (the phone's padding narrows it
+ *   to the container), zeros among them.
  */
 import { createRoot } from 'react-dom/client'
 import { StatCard } from '../../../src/cards/stat-card'
@@ -117,7 +118,7 @@ function Fixture() {
       <div data-testid="cs-image" className="w-48">
         <Sparkline points={DAYS} height={32} sentence="Latency, last 14 days" />
       </div>
-      <div data-testid="cs-dense" style={{ width: 320 }}>
+      <div data-testid="cs-dense" style={{ width: 320, maxWidth: '100%' }}>
         <Dense />
       </div>
       <div data-testid="cs-wide" className="w-full">
