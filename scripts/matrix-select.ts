@@ -25,7 +25,8 @@
  * Astro matrix (`--astro`): the same rule over the parts of apps/playground-astro (src/parts/<family>/<id>.tsx, the graph
  * from each part's demo module), with one part per family as its smoke set: its scripts, config, registry and record, its
  * layout and probe, and the package's build shape (the matrix measures the build) run the smoke set, a family's index.ts
- * that family. The site pages are checked when the site's own files changed.
+ * that family. The site pages are checked when the site's own files changed. A non-test file under `packages/basalt-ui/src`
+ * runs every part: its sheets (tokens, `table.css`) load on every page, and the graph cannot bound the bytes a change adds.
  *
  * Usage: `bun scripts/matrix-select.ts [--astro] [--base <ref>]` prints the make variables of the run on stdout
  * (`BASALT_MATRIX_CORE=<0|1> BASALT_MATRIX_ROUTES=<list>`, or `ASTRO_PARTS=<list|none|all> ASTRO_SITE=<0|1>`), or
@@ -338,14 +339,25 @@ const SITE: readonly string[] = [
   'apps/playground-astro/scripts/site-pages.ts',
 ]
 
+/** The package's source: a non-test file under it runs every Astro part (see `selectAstro`). */
+const PACKAGE_SRC = 'packages/basalt-ui/src'
+
 /**
- * The Astro-matrix rule: a family's index selects the family, a record line its part, the matrix's own code and the
- * package's build shape the smoke set; a package file outside src and the build shape (a test, a doc, a gate) none.
+ * The Astro-matrix rule: a non-test file under the package's src runs every part (its sheets load on every page, and the
+ * graph does not bound the bytes it adds); a family's index selects the family, a record line its part, the matrix's own
+ * code and the package's build shape the smoke set; a package file outside src and the build shape (a test, a doc, a
+ * gate) none.
  */
 export function selectAstro(
   input: SelectInput,
   families: ReadonlyMap<string, readonly string[]>,
 ): Selection {
+  const source = input.changed.find((file) => under(file, [PACKAGE_SRC]) && !TEST.test(file))
+  if (source !== undefined)
+    return {
+      mode: 'all',
+      reasons: [`${source}: a change under the package's src measures every part`],
+    }
   const selection = selectAstroParts(input, families)
   if (!input.changed.some((file) => under(file, SITE))) return selection
   if (selection.mode === 'all') return selection

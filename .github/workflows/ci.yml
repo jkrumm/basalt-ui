@@ -4,7 +4,7 @@ name: CI
 #   - a pull request head runs what its change can reach: the static jobs whole, and the unit, layout, quality-matrix and Astro-matrix
 #     jobs on a selection against the merge base (the browser suites run here, not in the lead's `make check-fast`). `make merge-guard`
 #     demands this run green on the exact head.
-#   - master (a push) runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family, for
+#   - master (a push) runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes packages/basalt-ui/src), for
 #     the newest head only: the run in flight finishes and a newer push replaces the one waiting.
 #   - the nightly run (`schedule`) and a dispatch run everything, both whole matrices included. A regression the selections
 #     missed is found here. A red run on master files a signal (project.yaml, signals.github.checks). The release gate
@@ -77,7 +77,7 @@ jobs:
         id: plan
         env:
           BASE_REF: ${{ github.base_ref || 'master' }}
-        run: bun scripts/ci-plan.ts plan --mode ${{ github.event_name == 'pull_request' && 'selected' || github.event_name == 'push' && 'master' || 'full' }} --base "origin/$BASE_REF"
+        run: bun scripts/ci-plan.ts plan --mode ${{ github.event_name == 'pull_request' && 'selected' || github.event_name == 'push' && 'master' || 'full' }} --base "origin/$BASE_REF" --before "${{ github.event.before }}"
 
   # The jobs the plan wrote (scripts/ci-plan.ts, `planJobs`): each entry has the `name` the run shows and the `kind` whose steps
   # run in it; a suite with nothing selected has no entry. The static ones come first.
@@ -365,7 +365,7 @@ jobs:
       # render mode measured in the headless shell and judged against docs/v3/verdicts/astro-matrix.json. It fails when a part
       # that was static-clean is not, a page passes its byte budget, or a page without an island loads a script. A pull request
       # measures the parts its changes reach (ASTRO_PARTS, scripts/matrix-select.ts --astro) and a push to master one per
-      # family; the nightly and a dispatch measure every part and check the site pages.
+      # family (every part when the change is under packages/basalt-ui/src, a pull request's or a push's); the nightly and a dispatch measure every part and check the site pages.
       - name: Astro matrix (build the Astro playground, measure, check against the record)
         if: matrix.kind == 'astro-matrix'
         env:
