@@ -61,9 +61,10 @@ const SLOW: readonly RegExp[] = [
  * Always-on tests that read the package's published surface and its documents, not the code a branch usually touches: each parses
  * the whole package with ts-morph or the TypeScript checker (1.2 to 1.75 GiB, 12 to 22 s alone on the mini, ~57 s of the ~100 s
  * the always-on set costs, and the processes that keep the step to one heavy file at a time). They are always on only when
- * a change can reach what they read (SURFACE_INPUTS, or an `export` line of the package's `src/`); otherwise they run when
- * `--changed` or a file name selects them, like the SLOW ones. Their real-tree duty is the llms.txt, MIGRATING.md and
- * agent-doc consistency that `make check-fast` also holds through its builds, `gen-check` and `check-agent-doc-drift`; a
+ * a change can reach what they read (SURFACE_INPUTS, or an `export` line of the package's `src/`; a `package.json` change
+ * already selects the whole suite); otherwise they run when `--changed` or a file name selects them, like the SLOW ones. Their
+ * duty is that the generated llms.txt, MIGRATING.md and agent docs agree with the package's export surface, which only an
+ * export or a document change moves; the agent-doc half is also held by `check-agent-doc-drift` in `make check-fast`. A
  * regression this selection misses fails master's next full run, which is the price stated above.
  */
 const SURFACE: readonly RegExp[] = [
@@ -71,7 +72,7 @@ const SURFACE: readonly RegExp[] = [
   /^tests\/agent-doc-drift\.test\.ts$/,
 ]
 
-/** A change to one of these can alter what the SURFACE tests read, whatever its content. */
+/** A change to one of these can alter what the SURFACE tests read. */
 const SURFACE_INPUTS: readonly RegExp[] = [
   /\.md$/,
   /^llms\.txt$|\/llms\.txt$/,
