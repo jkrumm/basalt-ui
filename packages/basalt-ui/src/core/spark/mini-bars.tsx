@@ -63,8 +63,8 @@ const TICK_COMMON = 60
 const CAPSULE_FLOOR = 'min-h-2'
 
 /**
- * A row of small marks, one per item, with the state of each: `bars` from a zero baseline, `ticks` of
- * equal height (a fleet by state) or `capsules` whose height is the value (each run's duration; an
+ * A row of small marks, one per item, with the state of each: `bars` from a zero baseline, `ticks`, one per
+ * item, whose height ranks its state (a fleet by state) or `capsules` whose height is the value (each run's duration; an
  * item with a tone and no value is a dot). A counted zero is a 2 px baseline mark in a firmer ink, so it
  * never reads as a dropped run (a gap, `null`, draws nothing). A `tone` on a point is closed to the tone set: `neutral`
  * and the `common` one (default `good`) are drawn quiet, every other tone at full strength, so the

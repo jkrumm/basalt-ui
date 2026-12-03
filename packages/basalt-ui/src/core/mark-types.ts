@@ -89,7 +89,7 @@ export type MiniBarsProps = Omit<
   MarkName & {
     points: readonly MiniBarPoint[]
     /**
-     * `bars` (default) from a zero baseline; `ticks` of equal height, one per item (a fleet by state);
+     * `bars` (default) from a zero baseline; `ticks`, one per item, whose height ranks its state (a fleet by state);
      * `capsules` whose height is the value (each run's duration), an item without one a dot.
      */
     form?: 'bars' | 'ticks' | 'capsules'
