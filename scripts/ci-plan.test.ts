@@ -161,6 +161,23 @@ describe('buildPlan', () => {
     expect(outputs(plan)['astro_site']).toBe('1')
   })
 
+  it('a push that changes the package source measures every Astro part; any other push one per family', () => {
+    const every: MatrixAnswer = {
+      mode: 'all',
+      pages: [],
+      core: false,
+      cost: 0,
+      reasons: [
+        "packages/basalt-ui/src/css/tokens.css: a change under the package's src measures every part",
+      ],
+    }
+    const whole = buildPlan(input({ mode: 'master', pushed: every }))
+    expect(whole.astro.mode).toBe('all')
+    expect(outputs(whole)['astro_parts']).toBe('all')
+    expect(outputs(whole)['astro_site']).toBe('1')
+    expect(buildPlan(input({ mode: 'master', pushed: SKIP })).astro.parts).toEqual([...SMOKE_PARTS])
+  })
+
   it('a push to master runs the whole unit and layout suites, the core in one job and one Astro part per family', () => {
     const plan = buildPlan(input({ mode: 'master' }))
     expect(plan.unit).toBe('all')

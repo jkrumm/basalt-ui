@@ -221,11 +221,13 @@ export interface PlanInput {
   weights: Weights
   quality: MatrixAnswer
   astro: MatrixAnswer
+  /** master mode: the Astro selection of the pushed range (`--before`); every part when it changes the package's source */
+  pushed?: MatrixAnswer
 }
 
 const WHOLE: MatrixAnswer = { mode: 'all', pages: [], core: false, cost: 0, reasons: [] }
 
-/** What a push to master runs of each matrix: the core cells, and one Astro part per family. */
+/** What a push to master runs of each matrix: the core cells, and one Astro part per family (every part when the push changes the package's source: `masterAstro`). */
 const MASTER_QUALITY: MatrixAnswer = {
   mode: 'pages',
   pages: [],
@@ -239,6 +241,11 @@ const MASTER_ASTRO: MatrixAnswer = {
   core: true,
   cost: SMOKE_PARTS.length,
   reasons: ['a push to master measures one part per family; the night measures every part'],
+}
+
+/** A push to master: the Astro selection of the pushed range when it is every part, else one part per family. */
+export function masterAstro(pushed: MatrixAnswer | undefined): MatrixAnswer {
+  return pushed?.mode === 'all' ? pushed : MASTER_ASTRO
 }
 
 /** The quality-matrix jobs: the whole matrix is sharded, a selection is one job. */
@@ -266,7 +273,12 @@ export function buildPlan(input: PlanInput): Plan {
   )
   const quality =
     input.mode === 'full' ? WHOLE : input.mode === 'master' ? MASTER_QUALITY : input.quality
-  const astro = input.mode === 'full' ? WHOLE : input.mode === 'master' ? MASTER_ASTRO : input.astro
+  const astro =
+    input.mode === 'full'
+      ? WHOLE
+      : input.mode === 'master'
+        ? masterAstro(input.pushed)
+        : input.astro
   const because = (own: readonly string[]): string[] =>
     input.mode === 'full' ? ['the nightly run and a dispatch run everything'] : [...own]
   return {
@@ -474,6 +486,12 @@ function matrixAnswer(base: string, astro: boolean): MatrixAnswer {
   return JSON.parse(stdout) as MatrixAnswer
 }
 
+/** The Astro selection of the pushed range (the commit the push started from); none for a new branch's zero sha. */
+function pushedAstro(before: string | undefined): MatrixAnswer | undefined {
+  if (!before || /^0+$/.test(before)) return undefined
+  return matrixAnswer(before, true)
+}
+
 function gh(args: string[]): string {
   const out = spawnSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   if (out.status !== 0)
@@ -564,6 +582,7 @@ if (import.meta.main) {
       quality = matrixAnswer(base, false)
       astro = matrixAnswer(base, true)
     }
+    const pushed = mode === 'master' ? pushedAstro(flag('--before')) : undefined
     const plan = buildPlan({
       mode,
       layoutSuite,
@@ -572,6 +591,7 @@ if (import.meta.main) {
       weights,
       quality,
       astro,
+      pushed,
     })
     const summary = summarize(plan)
     console.log(summary)

@@ -304,19 +304,15 @@ describe('selectAstro', () => {
     expect(runAstro(['apps/playground/src/routes/table.tsx']).mode).toBe('skip')
   })
 
-  test('a primitive runs the parts that render it', () => {
-    const parts = pagesOf(runAstro(['packages/basalt-ui/src/ui/radio-group.tsx']))
-    expect(parts).toContain('radio-group')
-    expect(parts.length).toBeLessThan(astro.pages.size)
+  test('a package source file runs every part; a test beside it runs none', () => {
+    expect(runAstro(['packages/basalt-ui/src/ui/radio-group.tsx']).mode).toBe('all')
+    expect(runAstro(['packages/basalt-ui/src/ui/radio-group.test.tsx']).mode).toBe('skip')
   })
 
-  test('a token sheet, table.css and the build config run the smoke set', () => {
-    for (const file of [
-      'packages/basalt-ui/src/css/tokens.css',
-      'packages/basalt-ui/src/table/table.css',
-      'packages/basalt-ui/tsup.config.ts',
-    ])
-      expect(pagesOf(runAstro([file]))).toEqual([...SMOKE_PARTS])
+  test('a token sheet and table.css run every part; the build config runs the smoke set', () => {
+    expect(runAstro(['packages/basalt-ui/src/css/tokens.css']).mode).toBe('all')
+    expect(runAstro(['packages/basalt-ui/src/table/table.css']).mode).toBe('all')
+    expect(pagesOf(runAstro(['packages/basalt-ui/tsup.config.ts']))).toEqual([...SMOKE_PARTS])
   })
 
   test('never every part: the matrix scripts run the smoke set, a record line its part', () => {
@@ -354,11 +350,11 @@ describe('selectAstro', () => {
     })
     const both = runAstro([
       'apps/playground-astro/scripts/site-pages.ts',
-      'packages/basalt-ui/src/ui/radio-group.tsx',
+      'apps/playground-astro/src/parts/table/index.ts',
     ])
     expect(both).toMatchObject({ site: true })
-    expect(pagesOf(both)).toContain('radio-group')
-    expect(runAstro(['packages/basalt-ui/src/ui/radio-group.tsx'])).not.toHaveProperty('site')
+    expect(pagesOf(both)).toEqual(expect.arrayContaining(astro.families.get('table') ?? []))
+    expect(runAstro(['apps/playground-astro/src/parts/table/index.ts'])).not.toHaveProperty('site')
   })
 
   test("the package's tests, docs and gates run nothing", () => {
