@@ -33,6 +33,7 @@
         "Calendar": "div",
         "Card": "div",
         "CardBand": "div",
+        "CardLink": "div",
         "CardPhase": "div",
         "Checkbox": "Checkbox",
         "CheckboxGroup": "div",

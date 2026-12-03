@@ -11,10 +11,14 @@
  * - `ui-kbd-mod`, `ui-kbd-key`: a `Mod` key cap and a plain one;
  * - `ui-scroll-fit`, `ui-scroll-long`, `ui-scroll-wide`: a scroller whose content fits, one that
  *   overflows vertically and one that overflows horizontally; `ui-scroll-grow` fits until
- *   `ui-grow` adds rows.
+ *   `ui-grow` adds rows;
+ * - `ui-skel-block`: a skeleton with a `height` in px;
+ * - `ui-card-plain` / `ui-card-link`: one inset in a flush card, without and with a leading `CardLink`;
+ * - `ui-card-phase`: a linked card whose inset holds a `CardPhase` body and a raised button.
  */
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Card, CardLink, CardPhase, Inset } from '../../../src/ui/card'
 import { Kbd } from '../../../src/ui/kbd'
 import { ScrollArea } from '../../../src/ui/scroll-area'
 import { Separator } from '../../../src/ui/separator'
@@ -49,12 +53,33 @@ function Fixture() {
           Quarterly revenue
         </p>
         <Skeleton className="w-40 text-lg" data-testid="ui-skel-lg" />
+        <Skeleton height={96} data-testid="ui-skel-block" />
         <p className="text-sm" data-testid="ui-line-plain">
           Saving
         </p>
         <p className="text-sm" data-testid="ui-line-spin">
           Saving <Spinner data-testid="ui-spin" />
         </p>
+      </section>
+      <section aria-label="Cards" className="flex flex-col gap-3">
+        <Card flush data-testid="ui-card-plain">
+          <Inset>Fix the login redirect</Inset>
+        </Card>
+        <Card flush data-testid="ui-card-link">
+          <CardLink href="https://example.com/4" label="Fix the login redirect" />
+          <Inset>Fix the login redirect</Inset>
+        </Card>
+        <Card flush data-testid="ui-card-phase">
+          <CardLink href="https://example.com/5" label="Rotate the token" />
+          <Inset>
+            <CardPhase height={72}>
+              <p>Rotate the token</p>
+            </CardPhase>
+            <button type="button" className="relative z-1">
+              Mute
+            </button>
+          </Inset>
+        </Card>
       </section>
       <section aria-label="Structure" className="flex flex-col gap-3">
         <Separator data-testid="ui-sep-h" />

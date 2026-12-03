@@ -9,7 +9,7 @@ export const SLOTS = {
   badge: ['badge', 'count-badge', 'delta-badge'],
   button: ['button', 'pressable'],
   calendar: ['calendar'],
-  card: ['card', 'card-band', 'icon-tile', 'inset', 'card-phase'],
+  card: ['card', 'card-band', 'icon-tile', 'inset', 'card-phase', 'card-link'],
   'checkbox-matrix': ['checkbox-matrix'],
   checkbox: ['checkbox-group', 'checkbox'],
   'choice-card': ['choice-card'],

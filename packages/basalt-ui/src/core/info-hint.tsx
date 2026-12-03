@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { PointerEvent, ReactElement, ReactNode } from 'react'
 import { cn } from './cn'
+import { AppLink } from './link'
 import { base } from './messages/base'
 import { useMessages } from './messages/use-messages'
+import type { InfoEntry } from './phase'
 
 /** The pointer rests this long on the glyph before the panel opens, and may be gone this long before it closes. */
 const HOVER_MS = 150
@@ -17,6 +19,30 @@ const holdsAnotherPopover = (glyph: HTMLElement): boolean =>
   [...document.querySelectorAll('[popover="auto"]:popover-open')].some(
     (other) => !other.hasAttribute('data-info-panel') && !other.contains(glyph),
   )
+
+/** The definition: one block per entry. Spans only, as the glyph's panel sits where a paragraph may. */
+export function InfoText({ info }: { info: string | readonly InfoEntry[] }): ReactNode {
+  if (typeof info === 'string') return info
+  return info.map((entry, i) => (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a <p> cannot sit in the glyph's span panel
+    <span key={i} role="paragraph" data-slot="info-paragraph" className="block not-first:mt-1.5">
+      {typeof entry === 'string' ? (
+        entry
+      ) : (
+        <>
+          {entry.text}{' '}
+          <AppLink
+            href={entry.href}
+            data-slot="info-link"
+            className="font-medium text-foreground underline underline-offset-2 focus-ring"
+          >
+            {entry.label}
+          </AppLink>
+        </>
+      )}
+    </span>
+  ))
+}
 
 export type InfoGlyphProps = {
   /** The panel's title and the glyph's name (`What <title> means`). */

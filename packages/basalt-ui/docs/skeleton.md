@@ -1,6 +1,6 @@
 ---
 name: Skeleton
-use when: 'a one-line placeholder holds the place of loading text in a hand-built layout'
+use when: 'a placeholder holds the place of loading text or a block in a hand-built layout'
 never when: 'a basalt part already draws its own loading state (give it `phase`), or the wait is an action (use a Spinner or a Button `loading`)'
 instead: [StatCard, Button]
 subpath: basalt-ui/ui/skeleton
@@ -10,7 +10,7 @@ slots: [skeleton, spinner]
 
 # Skeleton
 
-A placeholder for one line of loading content. Match the content's text style on the skeleton or
+A placeholder for one line of loading content, or with `height` for a block of that height. Match the content's text style on the skeleton or
 its parent (`text-sm`, `text-lg`) and its height equals the content's; set the width with
 `className`. Stack several for a paragraph. It is hidden from assistive tech: name the loading
 region with `aria-busy` and a status, not each box.
@@ -20,8 +20,9 @@ region with `aria-busy` and a status, not each box.
 ### `Skeleton`
 
 ```ts
-Skeleton({ className, ...props }: SkeletonProps): ReactElement
+Skeleton({ className, height, style, ...props }: SkeletonProps): ReactElement
   className?: string  // Layout only (`w-32`, `w-2/3`)
+  height?: number  // The final height in px of a block that is not a line of text (a chart, a card), so nothing moves when it lands
 ```
 
 ### `Spinner`

@@ -186,7 +186,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/select` (`NativeSelect`, `Select`): a person picks one of fewer than 10 known values
 - `basalt-ui/ui/separator` (`Separator`): a hairline divides two groups that are not already apart by a gap or a surface
 - `basalt-ui/ui/sheet` (`Sheet`): a record is edited or inspected beside the page and the page behind stays in view (modal decision: `Dialog`)
-- `basalt-ui/ui/skeleton` (`Skeleton`, `Spinner`): a one-line placeholder holds the place of loading text in a hand-built layout
+- `basalt-ui/ui/skeleton` (`Skeleton`, `Spinner`): a placeholder holds the place of loading text or a block in a hand-built layout
 - `basalt-ui/ui/slider` (`Slider`): a number or a low-high range is picked on a bounded scale and approximate is fine
 - `basalt-ui/ui/sortable-list` (`SortableList`): the user sets an order by hand: a settings list, the order of tabs or columns
 - `basalt-ui/ui/status` (`Status`, `Swatch`): one entity has a verdict word with a dot (Healthy, Degraded) in a row or a header

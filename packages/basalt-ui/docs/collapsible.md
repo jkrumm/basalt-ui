@@ -25,7 +25,8 @@ Collapsible({ className, ...props }: CollapsibleProps): ReactElement
 ### `CollapsibleTrigger`
 
 The button that toggles the region. It has no look of its own: it owns focus and the pointer-tier
-hit floor, and the caller styles the content (or passes a `Button` through `render`).
+hit floor, and the caller styles the content (or passes a `Button` through `render`). Base UI sets
+its `aria-controls` only while the region is open, also with `keepMounted`: read `aria-expanded`.
 
 ```ts
 CollapsibleTrigger({ className, ...props }: CollapsibleTriggerProps): ReactElement
@@ -35,7 +36,8 @@ CollapsibleTrigger({ className, ...props }: CollapsibleTriggerProps): ReactEleme
 ### `CollapsibleContent`
 
 The region. It animates its height from the measured content and skips the animation under
-reduced motion. `hiddenUntilFound` lets the browser's find in page open it on a match;
+reduced motion. It clips only while closed or moving, so an open region shows a focus ring, a
+shadow or a tooltip that reaches past its edge. `hiddenUntilFound` lets the browser's find in page open it on a match;
 `keepMounted` keeps it in the DOM while closed so inner state survives.
 
 ```ts

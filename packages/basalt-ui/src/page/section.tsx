@@ -1,5 +1,7 @@
 import { useId } from 'react'
 import type { ReactElement } from 'react'
+import { cn } from '../core/cn'
+import { InfoGlyph, InfoText } from '../core/info-hint'
 import { headingSlug } from '../core/slug'
 import type { ControlHandle } from '../core/ports'
 import { SlotHomeContext } from '../core/slot-home'
@@ -8,13 +10,18 @@ import type { SectionProps } from './contract'
 import { isEmptyTabs, renderTabs } from './page-tabs'
 
 /**
- * A titled part of a page: an `h2`, an optional controls slot on the same row and the body. The
+ * A titled part of a page: an `h2` (`h3` with `headingLevel={3}`), an optional controls slot on the
+ * same row and the body. The
  * section is a named region and a scroll anchor: its `id` is the slug of `title`, and its scroll
  * margin is `--basalt-page-sticky-top`, so a `#hash` jump, a skip link or `scrollIntoView` lands the
  * heading just below the page band instead of under it. Outside a `Page` the offset is zero.
  *
  * `tabs` is the section's view switch: `{ state, label }` of an enum field draws a tab strip
  * bound to it, a `ControlsSlot` renders as is.
+ *
+ * `info` puts the card head's definition glyph beside the title and `divided` rules a hairline under
+ * the row. There is no free node beside the title: words go in `summary`, a control in `controls`
+ * (`filterSlot.custom` for your own) or `tabs`.
  *
  * `summary` is one line beside the title, shown while the section is collapsed too. `collapsible`
  * makes the heading the trigger of a region around the body: `defaultOpen` for an uncontrolled
@@ -79,12 +86,16 @@ function SectionFrame<K extends string>({
   controls,
   tabs,
   children,
+  headingLevel = 2,
+  info,
+  divided,
   collapse,
 }: SectionProps<K> & { collapse?: Collapse }): ReactElement {
   const headingId = useId()
   const anchor = headingSlug(title)
+  const Heading = headingLevel === 3 ? 'h3' : 'h2'
   const heading = (
-    <h2
+    <Heading
       id={headingId}
       className="m-0 min-w-0 font-head text-md font-semibold tracking-tight word-head text-foreground"
     >
@@ -96,12 +107,26 @@ function SectionFrame<K extends string>({
           <Chevron />
         </CollapsibleTrigger>
       )}
-    </h2>
+    </Heading>
   )
   const header = (
-    <header className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+    <header
+      className={cn(
+        'flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2',
+        divided === true && 'border-b border-border pb-2',
+      )}
+    >
       <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
-        {heading}
+        {info === undefined || info.length === 0 ? (
+          heading
+        ) : (
+          <div className="flex min-w-0 items-center gap-1">
+            {heading}
+            <InfoGlyph title={title} className="-my-0.5">
+              <InfoText info={info} />
+            </InfoGlyph>
+          </div>
+        )}
         {summary !== undefined && summary !== '' && (
           <p data-slot="section-summary" className="m-0 min-w-0 text-sm text-muted-foreground">
             {summary}

@@ -5,13 +5,15 @@ never when: 'a part already frames the content (ChartCard, StatCard, Section), o
 instead: [ChartCard, StatCard, DataPanel]
 subpath: basalt-ui/ui/card
 peers: []
-slots: [card, card-band, icon-tile, inset, card-phase]
+slots: [card, card-band, icon-tile, inset, card-phase, card-link]
 ---
 
 # Card
 
 The base card: a surface with a radius and a ring. Works with no provider; polymorphism only
-through `render`.
+through `render`. A card with a header band, a body and a footer is `Card flush` with `CardBand`
+(or a header row of your own), an `Inset` and `CardFooter` (`basalt-ui/cards`); `CardLink` makes
+the whole card one link.
 
 ## Props
 
@@ -67,6 +69,20 @@ CardBand(props: CardBandProps): ReactElement
   wrap?: boolean  // The title wraps onto further lines instead of ending in an ellipsis: set it where the title is a sentence
 ```
 
+### `CardLink`
+
+The stretched link of a hand-built card: one transparent link over the whole card, named by
+`label`, with its focus ring inside the edge. Place it as a direct child of `Card`, first. It
+covers the card's content, a `CardPhase` body included; a second target after it (a link, a
+button) needs `relative z-1` to sit above it; `CardBand`'s actions and menu already do.
+
+```ts
+CardLink({ href, label, className }: CardLinkProps): ReactElement
+  href: LinkHref
+  label: string  // The link's accessible name, usually the card's title
+  className?: string  // Layout only
+```
+
 ### `CardPhase`
 
 Renders the phase for every frame: the skeleton, the error arm, the empty arm and the stale line
@@ -103,3 +119,4 @@ Part `card`.
 - `icon-tile`
 - `inset`
 - `card-phase`
+- `card-link`

@@ -1,0 +1,3 @@
+kind: Changed
+body: "`EmptyState` draws its `title` on the `section` tier too; it was accepted and dropped before."
+time: 2026-12-03T14:41:20.72752+01:00

@@ -120,6 +120,28 @@ describe('Section', () => {
   })
 })
 
+describe('Section head', () => {
+  test('headingLevel 3 is an h3 that still names the region', () => {
+    render(<Section title="Memory" headingLevel={3} />)
+    expect(screen.getByRole('heading', { level: 3, name: 'Memory' })).toBeDefined()
+    expect(screen.getByRole('region', { name: 'Memory' })).toBe(section())
+  })
+
+  test('info draws the definition glyph beside the title, outside the heading', () => {
+    render(<Section title="State" info="Where an Issue stands." />)
+    expect(screen.getByRole('button', { name: /State/ })).toBeDefined()
+    expect(screen.getByRole('heading', { level: 2, name: 'State' })).toBeDefined()
+    expect(section().textContent).toContain('Where an Issue stands.')
+  })
+
+  test('divided rules a hairline under the head, and a plain section has none', () => {
+    const { rerender } = render(<Section title="Latency" divided />)
+    expect(section().querySelector('header')?.className).toContain('border-b')
+    rerender(<Section title="Latency" />)
+    expect(section().querySelector('header')?.className).not.toContain('border-b')
+  })
+})
+
 describe('Section summary', () => {
   test('draws one line beside the title', () => {
     render(<Section title="Latency" summary="p95 118 ms" />)

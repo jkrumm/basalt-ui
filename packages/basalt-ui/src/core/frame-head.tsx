@@ -20,7 +20,7 @@ import { readLabel } from './label'
 import { useLocale } from './use-locale'
 import { CardMenu } from './card-menu'
 import { cn } from './cn'
-import { InfoGlyph } from './info-hint'
+import { InfoGlyph, InfoText } from './info-hint'
 import { AppLink } from './link'
 import type {
   FrameBadge,
@@ -30,7 +30,6 @@ import type {
   HeadButton,
   HeadChecks,
   HeadToggle,
-  InfoEntry,
 } from './phase'
 import type { ControlsSlot, IconComponent } from './ports'
 import { useMessages } from '../core/messages/use-messages'
@@ -314,30 +313,6 @@ function Title({
   if (level === 2) return <h2 className={className}>{children}</h2>
   if (level === 4) return <h4 className={className}>{children}</h4>
   return <h3 className={className}>{children}</h3>
-}
-
-/** The definition: one block per entry. Spans only, as the glyph's panel sits where a paragraph may. */
-function InfoText({ info }: { info: string | readonly InfoEntry[] }): ReactNode {
-  if (typeof info === 'string') return info
-  return info.map((entry, i) => (
-    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a <p> cannot sit in the glyph's span panel
-    <span key={i} role="paragraph" data-slot="info-paragraph" className="block not-first:mt-1.5">
-      {typeof entry === 'string' ? (
-        entry
-      ) : (
-        <>
-          {entry.text}{' '}
-          <AppLink
-            href={entry.href}
-            data-slot="info-link"
-            className="font-medium text-foreground underline underline-offset-2 focus-ring"
-          >
-            {entry.label}
-          </AppLink>
-        </>
-      )}
-    </span>
-  ))
 }
 
 export type FrameHeadBandProps = Omit<FrameHead, 'title'> & {

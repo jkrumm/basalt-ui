@@ -1,7 +1,7 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
-import { Card, CardBand, CardPhase, IconTile, Inset, cardParts } from './card'
+import { Card, CardBand, CardLink, CardPhase, IconTile, Inset, cardParts } from './card'
 import { infoHintParts } from './info-hint'
 
 afterEach(cleanup)
@@ -17,6 +17,7 @@ describe('card module', () => {
         <IconTile>i</IconTile>
         <Inset>x</Inset>
         <CardPhase>x</CardPhase>
+        <CardLink href="https://example.com/4" label="Open 4" />
       </Card>,
     )
     // The band's definition glyph is the `info-hint` part, composed.
@@ -40,9 +41,25 @@ describe('card module', () => {
         <IconTile>i</IconTile>
         <Inset>x</Inset>
         <CardPhase>x</CardPhase>
+        <CardLink href="https://example.com/4" label="Open 4" />
       </Card>,
     )
     for (const part of cardParts) expect(html).toContain(`data-slot="${part}"`)
+  })
+
+  test('CardLink is one link named by its label, and the card holding it is positioned', () => {
+    const { getByRole, container } = render(
+      <Card flush>
+        <CardLink href="https://example.com/4" label="Fix the login redirect" />
+        <Inset>Fix the login redirect</Inset>
+      </Card>,
+    )
+    const link = getByRole('link', { name: 'Fix the login redirect' })
+    expect(link.getAttribute('href')).toBe('https://example.com/4')
+    expect(link.className).toContain('absolute inset-0')
+    expect(container.firstElementChild?.className).toContain(
+      'has-[>[data-slot=card-link]]:relative',
+    )
   })
 
   test('flush drops the padding', () => {

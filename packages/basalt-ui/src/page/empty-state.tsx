@@ -11,7 +11,7 @@ import { buttonVariants } from '../ui/button'
 type EmptyStateBase = {
   /** One line: the cause, and the next step when there is one. Required: never a bare "No data". */
   cause: string
-  /** What is empty, in a few words (`No runs yet`), on the line above `cause`. Drawn on the `page` tier only. */
+  /** What is empty, in a few words (`No runs yet`), on the line above `cause`. */
   title?: string
   icon?: IconComponent
   /**
@@ -20,6 +20,8 @@ type EmptyStateBase = {
    * @default 'page'
    */
   tier?: 'page' | 'section'
+  /** Drops the `section` tier's box, for a region the page does not frame. The `page` tier has none. */
+  bare?: boolean
 }
 
 /** One action, or the filtered variant: the two never meet, because filtered renders Clear filters. */
@@ -32,7 +34,8 @@ const ACTION = buttonVariants({ variant: 'secondary', size: 'sm' })
  * The state of a region that has nothing to show: one line of cause and at most one action. With
  * active filters it is the filtered variant, whose action is Clear filters; the line says what the
  * filters hid. It never says "No data": the line names the cause, so a failed load cannot pass for
- * an empty list (a failed query is `QueryState`'s error arm, not this).
+ * an empty list (a failed query is `QueryState`'s error arm, not this). `cause` is a string: a link
+ * to the next step is `action` with an `href`.
  *
  * @useWhen a settled query or a filter left a page or region with nothing to list
  * @neverWhen the data failed to load or is still loading (use `QueryState`, or a frame `phase`)
@@ -49,7 +52,7 @@ const ACTION = buttonVariants({ variant: 'secondary', size: 'sm' })
  * <EmptyState title="No runs yet" cause="Start one from the CLI." action={{ label: 'Open docs', href: 'https://basalt-ui.com/docs' }} />
  */
 export function EmptyState(props: EmptyStateProps): ReactElement {
-  const { cause, title, icon: Icon, tier = 'page', action, filtered } = props
+  const { cause, title, icon: Icon, tier = 'page', bare, action, filtered } = props
   const t = useMessages(home, common)
   return (
     <div
@@ -57,9 +60,10 @@ export function EmptyState(props: EmptyStateProps): ReactElement {
       data-tier={tier}
       className={cn(
         'flex min-w-0 flex-col items-center gap-2 text-center',
-        tier === 'page'
-          ? 'px-6 py-16'
-          : 'rounded-inset px-5 py-8 shadow-[inset_0_0_0_1px_var(--basalt-hairline)] forced-colors:border forced-colors:border-current',
+        tier === 'page' ? 'px-6 py-16' : 'px-5 py-8',
+        tier === 'section' &&
+          bare !== true &&
+          'rounded-inset shadow-[inset_0_0_0_1px_var(--basalt-hairline)] forced-colors:border forced-colors:border-current',
       )}
     >
       {Icon !== undefined && (
@@ -70,8 +74,14 @@ export function EmptyState(props: EmptyStateProps): ReactElement {
           <Icon aria-hidden="true" size={24} />
         </span>
       )}
-      {title !== undefined && tier === 'page' && (
-        <p data-slot="empty-state-title" className="m-0 text-lg font-semibold text-foreground">
+      {title !== undefined && (
+        <p
+          data-slot="empty-state-title"
+          className={cn(
+            'm-0 font-semibold text-foreground',
+            tier === 'page' ? 'text-lg' : 'text-sm',
+          )}
+        >
           {title}
         </p>
       )}

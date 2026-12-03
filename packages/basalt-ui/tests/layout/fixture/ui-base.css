@@ -5,6 +5,7 @@
  */
 @import '../../../src/css/tailwind.css' source(none);
 @source './ui-base-fixture.tsx';
+@source '../../../src/ui/card.tsx';
 @source '../../../src/ui/skeleton.tsx';
 @source '../../../src/ui/separator.tsx';
 @source '../../../src/ui/kbd.tsx';
