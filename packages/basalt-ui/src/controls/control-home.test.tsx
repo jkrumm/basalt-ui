@@ -80,7 +80,7 @@ describe('home to presentation', () => {
     )
     expect(queryByRole('group')).toBeNull()
     expect(container.querySelector('[data-home="command"]')?.getAttribute('data-slot')).toBe(
-      'command-row',
+      'control-command',
     )
   })
 
