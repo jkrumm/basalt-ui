@@ -1,0 +1,5 @@
+{
+  "by": 100,
+  "consumer": "software-factory Console's table cells and status strips (Issue 4561): Meter draws a scale as the bare track and a part in its quiet tone, so the Console's own meter-bar and segment-bar can go; the table's meter column ships the new branches (15 B over the old ceiling when measured)",
+  "repo": "basalt-ui"
+}
