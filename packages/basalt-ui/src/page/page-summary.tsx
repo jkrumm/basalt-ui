@@ -72,7 +72,7 @@ function FactText({ fact }: { fact: Fact }): ReactNode {
         data-monospace={fact.mono === true ? '' : undefined}
         className={cn(fact.mono === true && 'font-mono tabular-nums')}
       >
-        {fact.value}
+        {fact.value ?? '–'}
       </span>
     </>
   )
