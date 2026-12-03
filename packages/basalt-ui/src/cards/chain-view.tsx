@@ -80,6 +80,7 @@ const TARGET =
   'absolute inset-0 z-1 rounded-card border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2'
 /** A node waiting on an open blocker is outlined in the warn tone, its whole border, never one edge. */
 const BLOCKED = 'border border-warn'
+const CHIP = 'truncate rounded-ctrl bg-secondary px-1.5 text-muted-foreground'
 
 function Face({ face }: { face: ChainFace }): ReactElement {
   const Icon = face.icon
@@ -103,16 +104,15 @@ function Face({ face }: { face: ChainFace }): ReactElement {
       {face.meta !== undefined && face.meta.length > 0 && (
         <span className="flex min-w-0 flex-wrap items-center gap-1 text-xs">
           {face.meta.map(({ label, href }, index) => {
-            const chip = 'truncate rounded-ctrl bg-secondary px-1.5 text-muted-foreground'
             return href === undefined ? (
-              <span key={index} className={chip} title={label}>
+              <span key={index} className={CHIP} title={label}>
                 {label}
               </span>
             ) : (
               <AppLink
                 key={index}
                 href={href}
-                className={cn(chip, 'relative z-2 focus-ring hover:underline')}
+                className={cn(CHIP, 'relative z-2 focus-ring hover:underline')}
                 title={label}
               >
                 {label}
