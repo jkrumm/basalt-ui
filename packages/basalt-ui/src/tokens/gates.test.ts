@@ -39,11 +39,12 @@ describe('PAIRS', () => {
     expect(new Set(names).size).toBe(names.length)
     expect(names).toContain('fill-on-inset')
     expect(names).toContain('brand-on-card')
+    expect(names).toContain('brand-on-selected-card')
     expect(names).toContain('good-on-tint-card')
     expect(names).toContain('input-on-raised')
   })
 
-  test('the measured numbers on the 2.x anchor: fill 3.04 on the dark page, brand ink 4.59 on the light page', () => {
+  test('the measured numbers on the 2.x anchor: fill 3.04 on the dark page, brand ink 5.25 on the light page', () => {
     const { colors } = deriveV3()
     const ratio = (fg: string, bg: string, side: 'light' | 'dark'): number =>
       contrastRatio(
@@ -55,7 +56,8 @@ describe('PAIRS', () => {
     expect(ratio('brand-fill', 'inset', 'dark')).toBeCloseTo(3.04, 2)
     // The fill on a dark card is 2.61 BY DESIGN: blue never fills on card, so it is no pair.
     expect(ratio('brand-fill', 'card', 'dark')).toBeCloseTo(2.61, 2)
-    expect(ratio('brand', 'canvas', 'light')).toBeCloseTo(4.59, 2)
+    // The ink is solved on the selected wash too, so on the bare page it clears 4.5 with room (it was 4.59).
+    expect(ratio('brand', 'canvas', 'light')).toBeCloseTo(5.25, 2)
     expect(ratio('brand', 'canvas', 'dark')).toBeCloseTo(8.23, 2)
     expect(ratio('ink-faint', 'raised', 'dark')).toBeCloseTo(4.87, 2)
     expect(ratio('on-brand', 'brand-fill', 'light')).toBeCloseTo(4.9, 2)

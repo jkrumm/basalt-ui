@@ -87,6 +87,22 @@ function buildPairs(): PairRow[] {
   for (const fg of ['ink', 'ink-muted'] as const)
     rows.push(contrast(fg, 'raised', 4.5, FIX_NEUTRAL))
 
+  // The brand ink also paints the selected wash (an accent Badge, an active row), over canvas, inset
+  // and card: the ink at INK_MIX_PCT.selected over the surface, composited as the CSS paints it.
+  for (const bg of ['canvas', 'inset', 'card'] as const)
+    rows.push({
+      gate: `brand-on-selected-${bg}`,
+      surface: `selected-${bg}`,
+      min: 4.5,
+      digits: 2,
+      fix: FIX_FILL,
+      measure: (d, s) =>
+        contrastRatio(
+          hex(d, 'brand', s),
+          mixHex(surfaces(d, s)[bg], hex(d, 'ink', s), INK_MIX_PCT.selected[s] / 100),
+        ),
+    })
+
   // The fill is legal on canvas and inset only: on the dark card it is 2.61 by design, so it is not a pair.
   for (const bg of ['canvas', 'inset'] as const) rows.push(contrast('brand-fill', bg, 3, FIX_FILL))
 
