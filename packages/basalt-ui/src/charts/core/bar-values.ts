@@ -30,8 +30,10 @@ const INSIDE_PAD = 2
 /** How far a label standing in a bar may reach past each side of it, px: the text estimate errs wide, and a bar a few px under its label still holds it. A label needs the bar's height for its line, with no air. */
 const OVERHANG = 6
 const SIZE = BASALT.text.micro
-/** How far into the plot a value label keeps off a tick label's row, px: a tick label is ~47 px wide and a value that starts within this of it reads as its neighbour (`US$0.40 US$0.33`). */
+/** The most a tick label's row reaches into the plot, px: a tick label is ~47 px wide and a value that starts within this of it reads as its neighbour (`US$0.40 US$0.33`). */
 const TICK_REACH = 52
+/** A tick label's own offset from the plot's edge plus the air a value keeps beside it, px. */
+const TICK_PAD = 8
 
 /** The centre of a clamped value's row from the plot's edge: its box clears the edge's gridline. */
 const CLAMPED_ROW = Math.max(CARET_SIZE / 2, lineHeight(SIZE) / 2 + 2)
@@ -113,18 +115,23 @@ export type BarValuesInput<T, X extends ChartX> = {
   clear: readonly LabelBox[]
 }
 
-/** The row of each y tick label, from the plot's edge in as far as {@link TICK_REACH}, as boxes in plot px. */
+/**
+ * The row of each y tick label, from the plot's edge in as far as the label's own text reaches (at most
+ * {@link TICK_REACH}), as boxes in plot px. A short tick (`3`) claims its own width, not a wide label's: two
+ * bars of one value must not label differently because one of them stands near a tick.
+ */
 function tickRows<T, X extends ChartX>(input: BarValuesInput<T, X>): LabelBox[] {
   const height = lineHeight(SIZE)
   return (input.ticks ?? []).flatMap(({ side, value }): LabelBox[] => {
     const [lo, hi] = [Math.min(...input.domainOf(side)), Math.max(...input.domainOf(side))]
     if (!(value >= lo && value <= hi)) return []
     const y = ((hi - value) / (hi - lo || 1)) * input.frame.height
+    const reach = Math.min(TICK_REACH, TICK_PAD + measure(input.formatOf(side)(value), SIZE))
     return [
       {
-        left: side === 'left' ? 0 : input.frame.width - TICK_REACH,
+        left: side === 'left' ? 0 : input.frame.width - reach,
         top: y - height / 2,
-        width: TICK_REACH,
+        width: reach,
         height,
       },
     ]
