@@ -6,6 +6,9 @@
  * last `bun run build`: after editing `src/lint/preset.ts`, build before trusting this test
  * (`make check` builds first).
  *
+ * Its input is every seed and guard of `src/ui/`, read by the spawned CLI and never imported: naming that
+ * folder here is what makes `scripts/unit-select.ts` run this on a pull request that changes one.
+ *
  * The second test keeps `require-static-classes` honest outside zone E: the rule stays on in app code.
  */
 import { afterAll, describe, expect, it } from 'bun:test'
