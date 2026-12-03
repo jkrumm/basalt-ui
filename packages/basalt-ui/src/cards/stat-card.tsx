@@ -20,8 +20,12 @@ import { StatSkeleton, StatusMark, formatValue, useStaleText } from './stat-card
 const CHART_HEIGHT = 72
 /** The label row the card draws itself under the plot (`axisLabels`), px. */
 const LABEL_ROW = 16
-/** A figure longer than this, unit included, steps down a size where the card is narrower than `regular`. */
+/** A figure longer than this steps down a size where the card is narrower than `regular`; the unit counts for 0.4 of a character (13 px beside the 30 px figure), so `39.7` + `of 64 GB` keeps the display size. */
 const LONG_FIGURE = 10
+const UNIT_WEIGHT = 0.4
+/** One sub line, px: the row the card reserves for each line the sub may take. */
+const SUB_LINE = 20
+const SUB_CLAMP = { 1: 'truncate', 2: 'line-clamp-2', 3: 'line-clamp-3' } as const
 /** A text figure that holds a word (a name, a state) steps down too; a number written as text (`98.2%`, `1.2k`) keeps the display size. */
 const WORD = /\p{L}{2}/u
 
@@ -47,15 +51,15 @@ function AxisLabels({
 
 /**
  * The inset is exactly as tall as its anatomy, so a loading, empty or error card is as tall as a
- * ready one and nothing leaves an empty band under the figure: figure row 36, sub row 20 (hidden
- * below `@narrow`, and its height with it), an 8 px gap and the chart box (`height`, 72 by default), plus the
+ * ready one and nothing leaves an empty band under the figure: figure row 36, sub rows of 20 (`subLines`,
+ * one by default; hidden below `@narrow`, and their height with them), an 8 px gap and the chart box (`height`, 72 by default), plus the
  * inset's 24 px of padding. With no chart the phase arms are one row, so they fit a box one figure row tall.
  */
 const BODY_HEIGHT = {
   plain: 'h-15',
-  sub: 'h-20 @max-narrow:h-15',
+  sub: 'h-[calc(60px+var(--sub-h))] @max-narrow:h-15',
   chart: 'h-[calc(var(--chart-h)+68px)]',
-  both: 'h-[calc(var(--chart-h)+88px)] @max-narrow:h-[calc(var(--chart-h)+68px)]',
+  both: 'h-[calc(var(--chart-h)+68px+var(--sub-h))] @max-narrow:h-[calc(var(--chart-h)+68px)]',
 } as const
 
 const bodyHeight = (hasSub: boolean, hasChart: boolean): string =>
@@ -102,6 +106,7 @@ export function StatCard(props: StatCardProps): ReactElement {
     delta,
     status,
     sub,
+    subLines = 1,
     subMono,
     chart,
     axisLabels,
@@ -169,14 +174,19 @@ export function StatCard(props: StatCardProps): ReactElement {
         <Inset
           className={cn('flex flex-col', bodyHeight(sub !== undefined, chart !== undefined))}
           style={
-            chart === undefined ? undefined : ({ '--chart-h': `${chartHeight}px` } as CSSProperties)
+            {
+              ...(chart !== undefined && { '--chart-h': `${chartHeight}px` }),
+              ...(sub !== undefined && { '--sub-h': `${subLines * SUB_LINE}px` }),
+            } as CSSProperties
           }
         >
           <HostTitleContext.Provider value={title}>
             <CardPhase
               phase={phase}
               empty={empty}
-              skeleton={<StatSkeleton sub={sub !== undefined} chart={chart !== undefined} />}
+              skeleton={
+                <StatSkeleton sub={sub !== undefined ? subLines : 0} chart={chart !== undefined} />
+              }
               arms={chart === undefined ? 'line' : 'stack'}
               staleLine="body"
               className="flex flex-1 flex-col"
@@ -193,7 +203,8 @@ export function StatCard(props: StatCardProps): ReactElement {
                         // The answer is never cut: the figure keeps its width and the delta beside it gives way.
                         'shrink-0 text-display font-semibold whitespace-nowrap tabular-nums',
                         ((typeof value === 'string' && WORD.test(value)) ||
-                          (figure?.length ?? 0) + (unit?.length ?? 0) > LONG_FIGURE) &&
+                          (figure?.length ?? 0) + (unit?.length ?? 0) * UNIT_WEIGHT >
+                            LONG_FIGURE) &&
                           '@max-regular:text-lg',
                         figure === null && 'text-muted-foreground',
                       )}
@@ -229,7 +240,8 @@ export function StatCard(props: StatCardProps): ReactElement {
                       data-slot="stat-sub"
                       data-monospace={subMono === true ? '' : undefined}
                       className={cn(
-                        'm-0 h-5 shrink-0 truncate text-sm text-muted-foreground @max-narrow:hidden',
+                        'm-0 h-(--sub-h) shrink-0 text-sm leading-5 text-muted-foreground @max-narrow:hidden',
+                        SUB_CLAMP[subLines],
                         subMono === true && 'font-mono tabular-nums',
                       )}
                     >
