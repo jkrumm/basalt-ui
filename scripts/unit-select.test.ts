@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { isAlwaysOn, parsePick, pathArgs, pickArgs, selectUnit } from './unit-select'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 
 const S = 'packages/basalt-ui/src'
 const tests = [
@@ -130,6 +131,23 @@ describe('selectUnit', () => {
 
   test('a docs-only change still selects the always-on set', () => {
     expect(pick(['docs/v3/x.md']).always).toContain('tests/agent-doc-drift.test.ts')
+  })
+})
+
+describe('the eject lint test', () => {
+  const eject = S + '/cli/eject/eject.lint.test.ts'
+  const root = new URL('..', import.meta.url).pathname
+  const text = readFileSync(root + eject, 'utf8')
+
+  test('runs when a primitive or its guard changes: its spawned CLI reads them, no import does', () => {
+    for (const file of [S + '/ui/meter.tsx', S + '/ui/meter.guard.ts']) {
+      const { always } = selectUnit({
+        changed: [file],
+        tests: [...tests, eject],
+        read: (test) => (test === eject ? text : read(test)),
+      })
+      expect(always, file).toContain(eject)
+    }
   })
 })
 
