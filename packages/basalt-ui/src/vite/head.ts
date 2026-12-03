@@ -7,6 +7,8 @@
  */
 import type { HtmlTagDescriptor, Plugin } from 'vite'
 
+import { createHash } from 'node:crypto'
+
 import { addCommand } from '../cli/package-manager'
 import { themeScript } from '../css/theme-script'
 import type { ThemeScriptOptions } from '../css/theme-script'
@@ -58,8 +60,13 @@ export type BasaltAppOptions = {
 }
 
 export type HeadOptions = {
-  /** Options for the pre-paint scheme script, or `false` to leave it out. */
-  themeScript?: ThemeScriptOptions | false
+  /**
+   * Options for the pre-paint scheme script (`key` is the storage key it reads), or `false` to leave it
+   * out. `file: true` emits it as `basalt-theme.<hash>.js` and loads it with a blocking `<script src>`
+   * in place of the inline script, so a page under `script-src 'self'` (no hash, no
+   * `'unsafe-inline'`) runs it and it still stamps before first paint.
+   */
+  themeScript?: (ThemeScriptOptions & { file?: boolean | undefined }) | false
   /** `'auto'` (default): the `--basalt-canvas` pair of the default palette; or a flat pair; `false`: none. */
   themeColor?: 'auto' | ColorPair | false
   app?: BasaltAppOptions
@@ -171,7 +178,12 @@ export function manifestJson(app: BasaltAppOptions, base: string, color: string)
 
 /** The head plugin: theme script, theme-color pair, and the `app` manifest and tags. */
 export function headPlugin(options: HeadOptions): Plugin {
-  const script = options.themeScript === false ? null : themeScript(options.themeScript ?? {})
+  const { file: scriptAsFile, ...scriptOptions } = options.themeScript || {}
+  const script = options.themeScript === false ? null : themeScript(scriptOptions)
+  const scriptFile =
+    script !== null && scriptAsFile === true
+      ? `basalt-theme.${createHash('sha256').update(script).digest('hex').slice(0, 8)}.js`
+      : null
   const colors =
     options.themeColor === false
       ? null
@@ -205,8 +217,14 @@ export function headPlugin(options: HeadOptions): Plugin {
           })
         }
         // Once: an index.html that already carries the script keeps its own copy.
-        if (script !== null && !html.includes(script))
-          tags.push({ tag: 'script', children: script })
+        if (script !== null && !html.includes(script)) {
+          tags.push(
+            scriptFile === null
+              ? { tag: 'script', children: script }
+              : // vite-ignore: a classic script by URL, which Vite would otherwise warn it cannot bundle.
+                { tag: 'script', attrs: { src: withBase(base, scriptFile), 'vite-ignore': true } },
+          )
+        }
         if (colors !== null) {
           for (const scheme of ['light', 'dark'] as const) {
             tags.push({
@@ -224,6 +242,9 @@ export function headPlugin(options: HeadOptions): Plugin {
       },
     },
     generateBundle() {
+      if (scriptFile !== null && script !== null) {
+        this.emitFile({ type: 'asset', fileName: scriptFile, source: script })
+      }
       if (!manifestEnabled) return
       this.emitFile({
         type: 'asset',
@@ -232,6 +253,13 @@ export function headPlugin(options: HeadOptions): Plugin {
       })
     },
     configureServer(server) {
+      if (scriptFile !== null && script !== null) {
+        server.middlewares.use((req, res, next) => {
+          if (req.url !== withBase(base, scriptFile) && req.url !== `/${scriptFile}`) return next()
+          res.setHeader('Content-Type', 'text/javascript')
+          res.end(script)
+        })
+      }
       if (!manifestEnabled) return
       server.middlewares.use((req, res, next) => {
         if (req.url !== manifestHref && req.url !== '/site.webmanifest') return next()

@@ -316,6 +316,22 @@ describe('head', () => {
     expect(html).not.toContain('user-scalable')
   })
 
+  it('themeScript.file ships the script as a file, no inline script, under a base', async () => {
+    const app = makeApp('parts')
+    await build(
+      config(app, { base: '/v3/' }, { themeScript: { file: true, key: 'console-theme' } }),
+    )
+    const html = read(app.dir, 'dist/index.html')
+    const src = /<script src="\/v3\/(basalt-theme\.[0-9a-f]{8}\.js)"\s*><\/script>/.exec(html)?.[1]
+    expect(src).toBeDefined()
+    expect(html).not.toContain('vite-ignore')
+    expect(html).not.toMatch(/<script>/)
+    expect(html).not.toContain('localStorage')
+    const file = read(app.dir, `dist/${src ?? ''}`)
+    expect(file).toBe(themeScript({ key: 'console-theme' }))
+    expect(html.indexOf('<script src')).toBeLessThan(html.indexOf('type="module"'))
+  })
+
   it('themeScript: false leaves the script out', async () => {
     const app = makeApp('parts', PARTS_PEERS)
     await build(config(app, {}, { themeScript: false, themeColor: false }))
