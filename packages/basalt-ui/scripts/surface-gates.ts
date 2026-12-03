@@ -133,6 +133,8 @@ export const SUBPATH_REQUIRED_PEERS: Readonly<Record<string, readonly string[]>>
   // `useMotionPreset` reads `useReducedMotionConfig` from `motion/react`; the scale itself is `./tokens`, peer-free.
   './motion': ['motion'],
   './vite': ['vite'],
+  // The wrapper re-exports the bought plugin's rules, so it imports it statically.
+  './lint/shadcn': ['@shadcn/lint'],
   // The integration runs inside an Astro site and imports neither at runtime. The gate reaches both only through the `@example` in src/astro/index.ts, which the emitted types keep: trimming that example fails this row.
   './astro': ['astro', '@astrojs/react'],
 }

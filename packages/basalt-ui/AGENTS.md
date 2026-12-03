@@ -36,6 +36,7 @@ Everything else is internal: `./guard`, `./data/virtual`, `./llms.txt` and `./pa
 | `basalt-ui/messages/zh-hans` | headless      |
 | `basalt-ui/shell`            | ui            |
 | `basalt-ui/lint`             | build-tooling |
+| `basalt-ui/lint/shadcn`      | build-tooling |
 | `basalt-ui/stylelint`        | build-tooling |
 | `basalt-ui/testing`          | build-tooling |
 | `basalt-ui/theme-script`     | build-tooling |

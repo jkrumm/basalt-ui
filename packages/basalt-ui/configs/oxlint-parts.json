@@ -7,7 +7,7 @@
     "suspicious": "off"
   },
   "plugins": ["react", "typescript", "jsx-a11y"],
-  "jsPlugins": ["basalt-ui/lint", "@shadcn/lint"],
+  "jsPlugins": ["basalt-ui/lint", "basalt-ui/lint/shadcn"],
   "settings": {
     "shadcn": {
       "themeImports": ["^basalt-ui/"]

@@ -122,7 +122,7 @@ const CORE_PROFILES: readonly PresetProfile[] = ['parts', 'app']
 const SHADCN_RULES = [...SHADCN_TOKEN_RULES, SHADCN_RESTYLE] as const
 
 /** The npm specifiers oxlint loads as JS plugins; the shipped file extends from a consumer's tree. */
-export const JS_PLUGINS = ['basalt-ui/lint', '@shadcn/lint'] as const
+export const JS_PLUGINS = ['basalt-ui/lint', 'basalt-ui/lint/shadcn'] as const
 
 /** `no-restyle` recognises primitives by import specifier: basalt's own at parts and app. */
 export const PARTS_COMPONENT_IMPORTS = ['^basalt-ui/ui/'] as const

@@ -372,6 +372,11 @@
       "import": "./dist/lint/index.js",
       "default": "./dist/lint/index.js"
     },
+    "./lint/shadcn": {
+      "types": "./dist/lint/shadcn.d.ts",
+      "import": "./dist/lint/shadcn.js",
+      "default": "./dist/lint/shadcn.js"
+    },
     "./testing": {
       "types": "./dist/testing/index.d.ts",
       "import": "./dist/testing/index.js",

@@ -96,7 +96,8 @@ export const rows: readonly RowDef[] = [
     label: 'published subpaths (package.json exports, the eject paths as one ./core/*)',
     // 2.0 target 15.
     // 41 for 41 measured (Issue 3945).
-    ceiling: 41, // the Astro head component `./astro/SiteHead.astro` (canonical, Open Graph and article JSON-LD for a content page; Issue 3266); was 37: the MDX island tags `./astro/mdx/Chart.astro` and `./astro/mdx/DataTable.astro` (raise row below); was 35: the site profile: `./static`, `./static.css`, `./starlight.css`, `./astro`, `./astro/BasaltFonts.astro` (raise row below); was 30: `./motion` (Issue 2529, raise row below); was 29: `./form` (raise row below); was 28: `./archify.css` (raise row below); was 27: v3 teardown-peers: the count after `./format` retired with src/format (the 2.x subpaths are gone; consumers: rollhook for CSS, lint, testing; linewatch for ui, page, cards, data, router)
+    // 41 -> 42 (Issue 4449): `./lint/shadcn`, the bought rules with a file's own `tv` left unread.
+    ceiling: 42, // `./lint/shadcn` (Issue 4449); was 41: the Astro head component `./astro/SiteHead.astro` (canonical, Open Graph and article JSON-LD for a content page; Issue 3266); was 37: the MDX island tags `./astro/mdx/Chart.astro` and `./astro/mdx/DataTable.astro` (raise row below); was 35: the site profile: `./static`, `./static.css`, `./starlight.css`, `./astro`, `./astro/BasaltFonts.astro` (raise row below); was 30: `./motion` (Issue 2529, raise row below); was 29: `./form` (raise row below); was 28: `./archify.css` (raise row below); was 27: v3 teardown-peers: the count after `./format` retired with src/format (the 2.x subpaths are gone; consumers: rollhook for CSS, lint, testing; linewatch for ui, page, cards, data, router)
     measure: () => subpathFamilies(readManifest().exports ?? {}).length,
   },
 ]
@@ -663,6 +664,13 @@ export const raises: Raises = {
     },
   ],
   subpaths: [
+    {
+      from: 41,
+      to: 42,
+      consumer:
+        "`./lint/shadcn`: every oxlint preset loads the bought `@shadcn/lint` rules through it, so a file's own `tv(room, 'on')` helper is no longer read as Tailwind classes (home, Issue 4449)",
+      repo: 'home',
+    },
     {
       from: 38,
       to: 41,
