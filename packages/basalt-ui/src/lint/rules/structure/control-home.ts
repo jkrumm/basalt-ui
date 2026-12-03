@@ -224,7 +224,7 @@ type Use = {
 const outsideHome: AstForm = {
   id: 'outside-home',
   fix: 'Put the control in a home: FormField (or f.FormField from basalt-ui/form), FilterSet, ViewTabs or ControlHome around it, or filterSlot.custom(handle, label, render) over a field handle',
-  next: 'A value that lives as long as its dialog is useLocalControl(...) bound through FormField control= or a handle prop; a panel-local value of another store takes <ControlHome home="..."> with externalField; a counted line waiver names why no home fits',
+  next: 'A value that lives as long as its dialog is useLocalControl(...) bound through FormField control= or a handle prop; a panel-local value of another store takes <ControlHome home="..."> with externalField; a control that sends a request and stores nothing (a volume sent on release) takes <ControlHome home="command">; a counted line waiver names why no home fits',
   fixture: 'control-home/outside-home.tsx',
   detect: ({ report }): Visitor => {
     /** Local names bound to a control primitive. */

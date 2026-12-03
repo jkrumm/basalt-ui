@@ -126,6 +126,17 @@ export const Panel = () => (
 )
 
 // @valid
+import { Slider } from 'basalt-ui/ui/slider'
+export const Volume = () => {
+  const [drag, setDrag] = useState(null)
+  return (
+    <ControlHome home="command">
+      <Slider value={drag ?? level} onValueChange={setDrag} onValueCommitted={send} />
+    </ControlHome>
+  )
+}
+
+// @valid
 import { NumberField } from 'basalt-ui/ui/number-field'
 export const Views = () => (
   <ViewTabs>
