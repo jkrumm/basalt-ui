@@ -212,6 +212,14 @@ describe('renderOxlintPreset', () => {
     expect(files.indexOf('apps/site/**')).toBeGreaterThan(files.indexOf('**'))
   })
 
+  it('a bridge-like root keeps its components/ui zone ahead of a root nested in it at another profile', () => {
+    const files = overridesOf(manifest({ roots: { '.': 'site', 'apps/x': 'app' } })).map(
+      (o) => o.files[0],
+    )
+    expect(files.indexOf('**/components/ui/**')).toBeGreaterThan(files.indexOf('**'))
+    expect(files.indexOf('**/components/ui/**')).toBeLessThan(files.indexOf('apps/x/**'))
+  })
+
   it('reaches basalt-config through the link in the app that depends on the package, with no install hash', () => {
     const dir = mkdtempSync(join(tmpdir(), 'basalt-isolated-'))
     try {
