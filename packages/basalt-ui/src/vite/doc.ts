@@ -66,6 +66,10 @@ The head (transformIndexHtml), replacing 2.x basaltAppPlugin:
   <meta charset> hoisted first, a viewport meta when the shell has none, the theme script from
   basalt-ui/theme-script (once; options: themeScript, false to omit), and the theme-color pair
   (themeColor: 'auto' = the default palette's canvas, a { light, dark } pair, or false).
+  themeScript takes the script's own options (key: the storage key it reads, default basalt:scheme;
+  attribute, default, cookie, appearance, zoom) and file: true, which emits the script as
+  basalt-theme.<hash>.js and loads it with a blocking <script src> in the head instead of inline,
+  for a page under script-src 'self' (no hash, no 'unsafe-inline').
   There is no anti-FOUC <style>: the script stamps data-theme before paint, tokens.css paints.
   app: { name, shortName, description, display, startUrl, scope, id, backgroundColor, icons,
          darkreader, seo, manifest, serviceWorker } adds site.webmanifest, its link, the icons
