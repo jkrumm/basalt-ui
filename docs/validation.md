@@ -38,6 +38,8 @@ ts-program files alone, the rest in chunks of 40), peak ~2.2 GiB resident where 
 `make test` in a host test slot named `basalt-ui unit` (`factory slot run`, one name per project, never per worktree), like the layout suite; never run a bare whole-repo `bun test`
 from a lead session, scope it to the files you touched (`bun test <path>`) and leave the full suite to `pre`.
 
+The static steps of `make check-fast` and `make check` (lint, typecheck, budgets, the builds, the contract and doc gates, the app doctors, the pack test) run as one `basalt-ui static` slot step per stretch (`static` in the Makefile): the recipe under it runs no slot of its own, and the unit steps keep their own slots. The `basalt` hook (`lint --hook post-edit`) is not slotted: it scans only the edited file, about 0.7 s per edit on the mini.
+
 **A failed run stops early.** A slot minute spent after the first failure is lost, so the steps that run in a slot stop at it:
 `scripts/unit-test.ts` starts no further process and kills the running ones, and keeps the files of the failed process in
 `node_modules/.cache/unit-test-failed.json`; the next run puts the processes holding them first (`scripts/unit-order.ts`), so a
