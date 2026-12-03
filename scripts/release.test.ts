@@ -582,6 +582,21 @@ describe('release plugin — notes', () => {
   })
 })
 
+describe('the release commit in CI', () => {
+  it('skips the isolation hook, which refuses a commit holding the package and the app installs', () => {
+    const root = join(import.meta.dirname, '..')
+    const yaml = (path: string) => Bun.YAML.parse(readFileSync(join(root, path), 'utf8'))
+    const workflow = yaml('.github/workflows/release.yml') as {
+      jobs: { release: { steps: { id?: string; env?: Record<string, string> }[] } }
+    }
+    const hooks = yaml('lefthook.yml') as { 'pre-commit': { commands: Record<string, unknown> } }
+    const excluded = workflow.jobs.release.steps.find((step) => step.id === 'release')?.env
+      ?.LEFTHOOK_EXCLUDE
+    expect(excluded).toBe('isolated-basalt-ui')
+    expect(Object.keys(hooks['pre-commit'].commands)).toContain('isolated-basalt-ui')
+  })
+})
+
 describe('sourcing and direct runs', () => {
   it('sourcing leaves errexit, nounset and pipefail off', () => {
     const result = run('[[ $- != *e* && $- != *u* ]] && ! shopt -oq pipefail && echo clean')

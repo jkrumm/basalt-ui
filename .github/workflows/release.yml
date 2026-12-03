@@ -57,3 +57,6 @@ jobs:
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }} # must be PAT — github-actions[bot] has no bypass rights
+          # The release commit carries the package and the apps' resynced installs (.releaserc.json
+          # assets) in one commit, which this hook refuses. The other hooks still run on it.
+          LEFTHOOK_EXCLUDE: isolated-basalt-ui
