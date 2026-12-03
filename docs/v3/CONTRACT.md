@@ -86,6 +86,7 @@ One import path per symbol. The generated docs under `node_modules/basalt-ui/doc
 | `basalt-ui/fonts.css` | non-js-asset | none |
 | `basalt-ui/archify.css` | non-js-asset | none |
 | `basalt-ui/table.css` | non-js-asset | none |
+| `basalt-ui/bridge.css` | non-js-asset | `tailwindcss` |
 | `basalt-ui/tailwind.css` | non-js-asset | `tailwindcss` |
 | `basalt-ui/configs/*` | non-js-asset | none |
 <!-- /generated -->
