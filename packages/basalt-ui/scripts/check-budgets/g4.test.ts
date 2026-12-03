@@ -4,6 +4,7 @@
  * than 4.0 KB that only a raise row can lift; the IntervalTrack marginal is seeded at its own.
  */
 import { describe, expect, test } from 'bun:test'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
 import { CHART_SUBPATH } from '../surface-gates'
@@ -16,6 +17,11 @@ import { ratchetViolations } from './ratchet'
 const API_AREA = join(import.meta.dir, 'areas/charts-api.ts')
 const G4_AREA = join(import.meta.dir, 'areas/charts-g4.ts')
 const g4 = (await import('./areas/charts-g4')) as AreaModule
+/** Two area files out of the whole set: no raise files, so none is an orphan of a row they lack. */
+const NO_RAISES = {
+  raisesDir: join(tmpdir(), 'check-budgets-no-raises'),
+  readBaseRaises: () => new Map(),
+}
 
 describe('charts-api', () => {
   test('the frozen set is 22 names (Issue 3753 adds the six mark constructors)', () => {
@@ -71,6 +77,7 @@ describe('charts-g4', () => {
     const violations = await ratchetViolations({
       files: [G4_AREA, API_AREA],
       readBase: (file) => (file === G4_AREA ? lowered : null),
+      ...NO_RAISES,
     })
     expect(violations).toHaveLength(1)
     expect(violations[0]).toContain('charts-band-strip-marginal')
@@ -81,6 +88,7 @@ describe('charts-g4', () => {
     const violations = await ratchetViolations({
       files: [G4_AREA],
       readBase: (file) => (file === G4_AREA ? base : null),
+      ...NO_RAISES,
     })
     expect(violations).toEqual([])
   })
