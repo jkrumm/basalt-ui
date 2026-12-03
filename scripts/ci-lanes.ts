@@ -6,7 +6,7 @@
  *   LANES='[{"n":1,"files":["./a.layout.test.ts"]}, ...]' bun scripts/ci-lanes.ts
  *   bun scripts/ci-lanes.ts local [--bail] <file>...
  *
- * `local` packs the files into up to three shards by the same measured seconds as CI's (scripts/ci-weights.json), keeps
+ * `local` runs up to three shards serially to fit the layout-fast memory budget. It packs them by CI's measured seconds, keeps
  * each shard's files in the order given (a run's earlier failures come first, scripts/failed-first.ts), builds the apps
  * the files serve before the shards start, and writes no log into the checkout. `--bail` ends the whole run at the first
  * failing shard. LAYOUT_LANES=<n> sets the number of shards; a step host's grant narrows it.
@@ -148,6 +148,7 @@ interface LaneRun {
   running: Set<{ kill(): void }>
   /** the first red shard ends the others */
   bail: boolean
+  serial?: boolean
 }
 
 async function runLane(lane: Lane, run: LaneRun): Promise<LaneResult> {
@@ -161,6 +162,7 @@ async function runLane(lane: Lane, run: LaneRun): Promise<LaneResult> {
       'exec "$@" 2>&1',
       'sh',
       process.execPath,
+      ...(run.serial ? ['--smol'] : []),
       `--config=${LAYOUT_BUNFIG}`,
       'test',
       '--timeout',
@@ -210,8 +212,17 @@ async function runLanes(
   run: Omit<LaneRun, 'running'>,
 ): Promise<LaneResult[]> {
   if (run.prepared) compileSheet()
-  console.log(`ci-lanes: ${lanes.length} shards side by side`)
+  console.log(`ci-lanes: ${lanes.length} shards ${run.serial ? 'in sequence' : 'side by side'}`)
   const running = new Set<{ kill(): void }>()
+  if (run.serial) {
+    const results: LaneResult[] = []
+    for (const lane of lanes) {
+      const result = await runLane(lane, { ...run, running })
+      results.push(result)
+      if (run.bail && result.code !== 0) break
+    }
+    return results
+  }
   return Promise.all(lanes.map((lane) => runLane(lane, { ...run, running })))
 }
 
@@ -263,6 +274,7 @@ if (import.meta.main) {
           flags: bail ? ['--bail'] : [],
           // one shard rewrites nothing under another's feet, so it builds what it needs as it always did
           prepared: lanes.length > 1,
+          serial: true,
           bail,
         }),
       )

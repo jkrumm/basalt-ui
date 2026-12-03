@@ -189,8 +189,8 @@ layout: browser-shell ## Run the layout regression suite (real CSS geometry, hea
 	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail)'
 
 # The layout files the branch's changes reach (scripts/layout-select.ts prints them and why, on stderr), plus the
-# harness self-test when any of them runs. The files run as up to three shards side by side, packed by measured seconds
-# (scripts/ci-lanes.ts local, as CI's layout jobs do), each shard one browser and one build of each fixture. No gate runs it: it is for a lead who writes a layout test or reproduces a
+# harness self-test when any of them runs. The files run as up to three serial shards, packed by measured seconds
+# (scripts/ci-lanes.ts local), each shard one browser and one build of each fixture. No gate runs it: it is for a lead who writes a layout test or reproduces a
 # red layout job of CI. No layout input changed: no slot is taken, nothing runs. A run that failed
 # leaves the files of its failed tests behind (scripts/failed-first.ts, node_modules/.cache), and the next run starts
 # with them: a fix is proven in seconds, and one that is not whole fails there, not at the end of the minutes it took to reach.
