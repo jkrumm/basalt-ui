@@ -1,0 +1,5 @@
+{
+  "by": 100,
+  "consumer": "a MiniBars zero draws a baseline tick and a strip's gap shrinks with its item count, so a dense strip fits its box (Issue 4558: 262241 B measured, +~41 B gz)",
+  "repo": "basalt-ui"
+}

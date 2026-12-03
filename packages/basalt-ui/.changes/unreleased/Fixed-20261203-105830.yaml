@@ -1,0 +1,3 @@
+kind: Fixed
+body: MiniBars draws a counted zero as a baseline tick and shrinks its gaps so a dense strip stays inside its box.
+time: 2026-12-03T10:58:30.713455+01:00
