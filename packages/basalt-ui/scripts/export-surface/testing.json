@@ -1,1 +1,10 @@
-["SLOTS", "expectCatalog", "expectShellInvariants", "installDomShims", "quality", "settled"]
+[
+  "SLOTS",
+  "expectCatalog",
+  "expectShellInvariants",
+  "installDomShims",
+  "pseudoBasaltMessages",
+  "pseudoMessages",
+  "quality",
+  "settled"
+]

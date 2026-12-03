@@ -67,6 +67,8 @@
   "EventList": "argo:apps/dashboard/src/features/agents/narratives-section.tsx",
   "expectCatalog": "epos:schema.contract.test.ts gains the sample, limit and hostile-URL checks (docs/v3/concepts/ai-mdx.md section 6, stage 3)",
   "expectShellInvariants": "shutterflow:e2e/desktop/visual/invariants.spec.ts",
+  "pseudoBasaltMessages": "free-planning-poker:apps/room/test/ui/main.tsx (the pseudo-locale cases, whose package labels read plain English today)",
+  "pseudoMessages": "free-planning-poker:apps/room/test/ui/pseudo.ts",
   "externalField": "argo:apps/dashboard/src/features/strength-tracker/components/timer-card.tsx",
   "Facts": "basalt-ui:apps/playground/src/routes/kit/peek.tsx (the record panel of the photos table)",
   "FavoriteToggle": "basalt-ui:apps/playground/src/demo/peek-layer.tsx (the peek and dock headers take `favorite`; `FavoriteToggle` is what they draw)",
