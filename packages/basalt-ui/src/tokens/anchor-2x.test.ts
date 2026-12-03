@@ -120,7 +120,7 @@ describe('text contrast is at least the 2.x pair and never under 4.5:1', () => {
     light: {
       ink: [13.15, 13.99, 13.15],
       'ink-muted': [6.78, 7.22, 6.78],
-      brand: [4.59, 4.88, 4.59],
+      brand: [5.24, 5.58, 5.24],
       good: [5.32, 5.66, 5.32],
       'good-tint': [4.54, 4.8, 4.54],
       warn: [5.34, 5.68, 5.34],

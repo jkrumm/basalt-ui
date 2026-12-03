@@ -642,8 +642,9 @@ export const INK_MIX_PCT = {
 export const TINT_PCT = { light: 12, dark: 16 } as const satisfies Record<Side, number>
 
 // The brand ink starts at the 2.x accent ink (the fill tone in light, T78 in dark) and walks off it
-// until it clears this on canvas, inset and card; a hair over the 4.5 gate so a 0.1-tone step never
-// lands on the line. The 2.x light accent ink measures 4.36 on the 2.x page, under the v3 gate.
+// until it clears this on canvas, inset and card and on the selected wash over each; a hair over the
+// 4.5 gate so a 0.1-tone step never lands on the line. The 2.x light accent ink measures 4.36 on the
+// 2.x page, under the v3 gate.
 const BRAND_INK_SOLVE_MIN = 4.55
 const BRAND_INK_TONE_STEP = 0.1
 const INFO_LIGHT_STOP_TONE = 40
@@ -761,7 +762,13 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
     const dark = side === 'dark'
     const chroma = dark ? ACCENT_INK_DARK_CHROMA * mult : fillChroma
     const step = dark ? BRAND_INK_TONE_STEP : -BRAND_INK_TONE_STEP
-    const backgrounds = [colors.canvas[side], colors.inset[side], colors.card[side]]
+    const surfaces = [colors.canvas[side], colors.inset[side], colors.card[side]]
+    // The ink also paints the `selected` wash (an accent Badge, an active row): the status inks walk
+    // to their floor on it, so the brand ink does too. Selected is the deepest of the row mixes.
+    const backgrounds = [
+      ...surfaces,
+      ...surfaces.map((bg) => mixHex(bg, colors.ink[side], INK_MIX_PCT.selected[side] / 100)),
+    ]
     for (
       let tone = dark ? ACCENT_INK_DARK_TONE : bandTone;
       tone >= 0 && tone <= 100;
@@ -770,7 +777,9 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
       const hex = hctToHex({ hue: seed.hue, chroma, tone })
       if (backgrounds.every((bg) => contrastRatio(hex, bg) >= BRAND_INK_SOLVE_MIN)) return hex
     }
-    throw new Error(`brand ink: no ${side} tone reaches ${BRAND_INK_SOLVE_MIN}:1 on every surface`)
+    throw new Error(
+      `brand ink: no ${side} tone reaches ${BRAND_INK_SOLVE_MIN}:1 on every surface and the selected wash`,
+    )
   })
 
   const stops = {

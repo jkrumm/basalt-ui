@@ -1,5 +1,5 @@
 /**
- * The delta pill's text against its own tint, measured from the derived palette at the default
+ * The delta pill's and the word chip's text against their own wash, measured from the derived palette at the default
  * config, in both schemes, on the inset (where the stat card draws it) and on the card. The table
  * names every measured ratio; a palette retune that moves one fails here with the new value, and
  * no ratio may fall under 4.5:1.
@@ -11,7 +11,7 @@
 import { describe, expect, test } from 'bun:test'
 import { DEFAULT_DERIVE_V3_CONFIG, INK_MIX_PCT, TINT_PCT, deriveV3, mixHex } from '../tokens/derive'
 import { contrastRatio } from '../tokens/hct'
-import { deltaBadgeVariants } from './badge'
+import { badgeVariants, deltaBadgeVariants } from './badge'
 
 type Scheme = 'light' | 'dark'
 type Surface = 'canvas' | 'inset' | 'card'
@@ -60,4 +60,32 @@ describe('delta pill contrast', () => {
           expect(ratio).toBeGreaterThanOrEqual(4.5)
         })
       }
+})
+
+type ChipTone = 'neutral' | 'accent' | 'good' | 'warn' | 'bad' | 'info'
+
+/** The word chip's ink on its own wash: neutral and accent paint `--basalt-selected`, a verdict its tint. */
+function measureChip(scheme: Scheme, surface: Surface, tone: ChipTone): number {
+  const bg = derived.colors[surface][scheme]
+  if (tone === 'neutral' || tone === 'accent') {
+    const ink = derived.colors[tone === 'neutral' ? 'ink-muted' : 'brand'][scheme]
+    const wash = mixHex(bg, derived.colors.ink[scheme], INK_MIX_PCT.selected[scheme] / 100)
+    return contrastRatio(ink, wash)
+  }
+  const ink = derived.colors[tone][scheme]
+  return contrastRatio(ink, mixHex(bg, ink, TINT_PCT[scheme] / 100))
+}
+
+describe('word chip contrast', () => {
+  test('the chip paints the measured pairs: muted ink and brand ink on the selected wash', () => {
+    expect(badgeVariants({ tone: 'neutral' })).toContain('bg-selected text-muted-foreground')
+    expect(badgeVariants({ tone: 'accent' })).toContain('bg-selected text-brand')
+  })
+
+  for (const scheme of ['light', 'dark'] as const)
+    for (const surface of ['canvas', 'inset', 'card'] as const)
+      for (const tone of ['neutral', 'accent', 'good', 'warn', 'bad', 'info'] as const)
+        test(`${tone} chip on ${surface}, ${scheme}: at least 4.5:1`, () => {
+          expect(measureChip(scheme, surface, tone)).toBeGreaterThanOrEqual(4.5)
+        })
 })
