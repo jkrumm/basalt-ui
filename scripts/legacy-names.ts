@@ -136,7 +136,7 @@ const ALLOWED: readonly Allow[] = [
   ),
   ...detector(
     'cli/doctor/guards',
-    /\/mantine\/i|DESIGN\.md mentions Mantine/,
+    /\/mantine\/i|\$\{design\} mentions Mantine/,
     '`doctor` finds a DESIGN.md on the 2.x stack',
   ),
   {
