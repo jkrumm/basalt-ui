@@ -239,7 +239,9 @@ layout('Mobile foundation — the Sheet', () => {
     const x = PHONE.width / 2
     await p.raw.mouse.move(x, half.top + 12)
     await p.raw.mouse.down()
-    await p.raw.mouse.move(x, half.top - 140, { steps: 8 })
+    // Past the midpoint between the two stops (and not a fling): where the sheet rests must not
+    // depend on release velocity, which a loaded runner delays (layout 3/4, 2026-12-03).
+    await p.raw.mouse.move(x, PHONE.height * 0.15, { steps: 8 })
     await p.raw.mouse.up()
     await p.settle()
     await p.raw.waitForFunction(
