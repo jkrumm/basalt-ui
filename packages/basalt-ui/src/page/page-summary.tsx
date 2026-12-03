@@ -16,7 +16,8 @@ import type { ERROR_KEYS } from './error-cause'
  * A fact is a node, or a label and a value as a footer fact is: `{ label: 'Last reindex', value,
  * mono: true }` sets a time or an id in the mono face, which a node cannot ask for.
  */
-type Fact = ReactNode | LabelledFact | null | false | undefined
+type SummaryFact = Pick<LabelledFact, 'label' | 'value' | 'mono'>
+type Fact = ReactNode | SummaryFact | null | false | undefined
 
 type PageSummaryContent = {
   /** The headline sentence. It must state a live number: never describe the page. */
@@ -55,7 +56,7 @@ function causeOf(
 const isShown = (fact: Fact): boolean =>
   fact !== null && fact !== false && fact !== undefined && fact !== ''
 
-const isLabelled = (fact: Fact): fact is LabelledFact =>
+const isLabelled = (fact: Fact): fact is SummaryFact =>
   typeof fact === 'object' &&
   fact !== null &&
   !isValidElement(fact) &&
