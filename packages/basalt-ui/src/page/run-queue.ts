@@ -125,11 +125,14 @@ export function createRunQueue<D = unknown>(): RunQueue<D> {
   }
 
   const execute = async (id: number, task: RunTask<D>): Promise<void> => {
+    let result: RunResult<D>
     try {
-      finish(id, (await task.run()) ?? {})
+      result = (await task.run()) ?? {}
     } catch (error) {
-      finish(id, { error: toErrorMessage(error) })
+      result = { error: toErrorMessage(error) }
     }
+    // Outside the try: a subscriber that throws must not turn a done run into a failed one.
+    finish(id, result)
   }
 
   return {
