@@ -77,6 +77,13 @@ describe('check 12: app wiring', () => {
     )
     expect(r.status).toBe('fail')
     expect(r.detail).toContain('autoCodeSplitting')
+    expect(r.detail).toContain('searched for vite.config.* in .')
+  })
+
+  it('names the directories it searched when no <html> element is found', async () => {
+    const r = await runCheck(makeTree('app', { 'index.html': null }), 12)
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('searched for index.html in ., src and the root route')
   })
 
   it('asks no autoCodeSplitting of a route tree built in code', async () => {

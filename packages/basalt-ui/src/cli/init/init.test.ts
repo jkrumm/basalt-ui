@@ -201,6 +201,16 @@ describe('init: the declaration', () => {
     }
   })
 
+  it.each(['vite.config.ts', 'vite.config.cjs', 'index.html'])(
+    'refuses a root that holds the app (%s), and names its src directory',
+    async (file) => {
+      const dir = repo({ [`apps/room/${file}`]: '' })
+      const { code, log } = await runInit(['--profile', 'app', '--root', 'apps/room'], dir)
+      expect(code).toBe(1)
+      expect(log).toContain('not its source: use apps/room/src')
+    },
+  )
+
   it('seeds an --extra file that does not exist, and never over one that does', async () => {
     const dir = repo()
     const { code } = await runInit(

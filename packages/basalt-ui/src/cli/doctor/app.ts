@@ -31,11 +31,16 @@ const load = (ctx: Ctx, files: readonly string[]): Source[] =>
 
 const parentOf = (root: string): string =>
   root.includes('/') ? root.slice(0, root.lastIndexOf('/')) : '.'
+/** Where a Vite config is looked for: the install root and beside each declared root. */
+const viteDirs = (roots: readonly string[]): Set<string> => new Set(['.', ...roots.map(parentOf)])
+/** Where an `index.html` and an Astro config are looked for: the install root, each declared root and beside it. */
+const rootDirs = (roots: readonly string[]): Set<string> =>
+  new Set(['.', ...roots, ...roots.map(parentOf)])
 const VITE_EXTENSIONS = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs']
 
 /** Astro configs at the install root, at each declared root and beside it. */
 function astroConfigs(ctx: Ctx, roots: readonly string[]): Source[] {
-  const dirs = new Set(['.', ...roots, ...roots.map(parentOf)])
+  const dirs = rootDirs(roots)
   const candidates = [...dirs].flatMap((dir) =>
     VITE_EXTENSIONS.map((ext) =>
       dir === '.' ? `astro.config.${ext}` : `${dir}/astro.config.${ext}`,
@@ -67,7 +72,7 @@ function siteFindings(ctx: Ctx, roots: readonly string[]): string[] {
 
 /** Vite configs at the install root and beside each declared root. */
 function viteConfigs(ctx: Ctx, roots: readonly string[]): Source[] {
-  const dirs = new Set(['.', ...roots.map(parentOf)])
+  const dirs = viteDirs(roots)
   const candidates = [...dirs].flatMap((dir) =>
     VITE_EXTENSIONS.map((ext) =>
       dir === '.' ? `vite.config.${ext}` : `${dir}/vite.config.${ext}`,
@@ -122,7 +127,7 @@ function viteFindings(ctx: Ctx, manifest: Manifest, roots: readonly string[]): s
 
 /** `<html>` hosts: an `index.html` at the root or beside a declared root, and any JSX with an `<html` tag. */
 function htmlHosts(ctx: Ctx, roots: readonly string[], sources: readonly Source[]): Source[] {
-  const dirs = new Set(['.', ...roots, ...roots.map(parentOf)])
+  const dirs = rootDirs(roots)
   const indexes = [...dirs]
     .map((dir) => (dir === '.' ? 'index.html' : `${dir}/index.html`))
     .filter((f) => readText(ctx.root, f) !== null)
@@ -246,7 +251,7 @@ const check12 = (name: string): Check => ({
       const coded = !('error' in app) && isCodeRoutedApp(ctx.root, app.rel)
       if (!coded && !configs.some((c) => /autoCodeSplitting\s*:\s*true/.test(c.text))) {
         findings.push(
-          'app: autoCodeSplitting is not enabled in the vite config (basalt-app setup: Vite plugins)',
+          `app: no vite config with autoCodeSplitting enabled; searched for vite.config.* in ${[...viteDirs(roots)].join(', ')} (basalt-app setup: Vite plugins)`,
         )
       }
       findings.push(...navFindings(sources))
@@ -270,7 +275,9 @@ const check12 = (name: string): Check => ({
 
     const hosts = htmlHosts(ctx, roots, sources)
     if (hosts.length === 0 && manifest.profile === 'app')
-      findings.push('app: no <html> element found (index.html or the root route)')
+      findings.push(
+        `app: no <html> element found; searched for index.html in ${[...rootDirs(roots)].join(', ')} and the root route`,
+      )
     // The vite plugin injects the scheme script unless it is switched off: `basalt()` from
     // `basalt-ui/vite` (`themeScript: false` omits it) or the 2.x `basaltAppPlugin`.
     const bootInjected = viteConfigs(ctx, roots).some(
