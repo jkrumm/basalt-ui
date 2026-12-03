@@ -226,7 +226,7 @@ export function makeTree(profile: Profile = 'app', files: Patch = {}): string {
       dir,
       '.oxlintrc.basalt.json',
       JSON.stringify({
-        jsPlugins: ['basalt-ui/lint', '@shadcn/lint'],
+        jsPlugins: ['basalt-ui/lint', 'basalt-ui/lint/shadcn'],
         settings: { ...ruleSettings(SLOTS), basalt: { pins: { oxlint: '1.95.0' } } },
       }),
     )
