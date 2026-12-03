@@ -889,6 +889,15 @@ describe('init: the budget, the install and the seeds', () => {
     expect(snapshot(dir)).toEqual(before)
   })
 
+  it('refuses from a folder inside such a package too', async () => {
+    const dir = repo({ 'apps/web/package.json': JSON.stringify({ name: 'web' }) })
+    put(dir, 'apps/web/src/main.ts', '')
+    const before = snapshot(dir)
+    const { code } = await runInit(['--profile', 'app', '--root', 'src'], join(dir, 'apps/web/src'))
+    expect(code).toBe(1)
+    expect(snapshot(dir)).toEqual(before)
+  })
+
   it('places everything at the git root when run from a workspace package below it', async () => {
     const dir = repo({ 'apps/web/package.json': JSON.stringify({ name: 'web' }) })
     put(dir, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
