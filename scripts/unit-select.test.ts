@@ -28,6 +28,7 @@ describe('isAlwaysOn', () => {
     expect(isAlwaysOn('tests/surfaces-coverage.test.ts')).toBe(true)
     expect(isAlwaysOn('scripts/release.test.ts')).toBe(true)
     expect(isAlwaysOn('packages/basalt-ui/scripts/gen-llms.test.ts')).toBe(true)
+    expect(isAlwaysOn('packages/basalt-ui/scripts/gen-llms.test.ts', false)).toBe(false)
     expect(isAlwaysOn('packages/basalt-ui/tests/drift.test.ts')).toBe(true)
     expect(isAlwaysOn(S + '/styles.floor.test.ts')).toBe(true)
     expect(isAlwaysOn(S + '/ui/button.test.tsx')).toBe(false)
@@ -129,6 +130,65 @@ describe('selectUnit', () => {
 
   test('a docs-only change still selects the always-on set', () => {
     expect(pick(['docs/v3/x.md']).always).toContain('tests/agent-doc-drift.test.ts')
+  })
+})
+
+describe('the surface tests', () => {
+  const surfaceTests = [
+    ...tests,
+    'packages/basalt-ui/scripts/gen-llms.test.ts',
+    'packages/basalt-ui/scripts/gen-llms-assert.test.ts',
+    'packages/basalt-ui/scripts/migrating-imports.test.ts',
+  ]
+  const SURFACE_TESTS = [
+    'packages/basalt-ui/scripts/gen-llms.test.ts',
+    'packages/basalt-ui/scripts/gen-llms-assert.test.ts',
+    'packages/basalt-ui/scripts/migrating-imports.test.ts',
+    'tests/agent-doc-drift.test.ts',
+  ]
+  const pickSurface = (changed: string[], exportsChanged: boolean) =>
+    selectUnit({ changed, tests: surfaceTests, read, exportsChanged })
+
+  test('are always on when nothing says the surface is unchanged', () => {
+    for (const test of SURFACE_TESTS) expect(isAlwaysOn(test)).toBe(true)
+    expect(pickSurface([S + '/ui/button.tsx'], true).always).toEqual(
+      expect.arrayContaining(SURFACE_TESTS),
+    )
+    const unknown = selectUnit({ changed: [S + '/ui/button.tsx'], tests: surfaceTests, read })
+    expect(unknown.always).toEqual(expect.arrayContaining(SURFACE_TESTS))
+  })
+
+  test('stay off for a change that touches no export and no document', () => {
+    for (const test of SURFACE_TESTS) expect(isAlwaysOn(test, false)).toBe(false)
+    const { always, reasons } = pickSurface([S + '/ui/button.tsx', S + '/ui/button.css'], false)
+    for (const test of SURFACE_TESTS) expect(always).not.toContain(test)
+    // the rest of the always-on set stays
+    expect(always).toContain('tests/oxlint-preset-sync.test.ts')
+    expect(always).toContain('packages/basalt-ui/tests/drift.test.ts')
+    expect(reasons[0]).toContain('the surface tests: no export or document changed')
+  })
+
+  test('come back for a document, a script, the agent layer, the CLI or an export line', () => {
+    for (const file of [
+      'docs/v3/x.md',
+      'packages/basalt-ui/MIGRATING.md',
+      'packages/basalt-ui/llms.txt',
+      'packages/basalt-ui/agent/rules/x.json',
+      'packages/basalt-ui/scripts/export-surface/charts.json',
+      'packages/basalt-ui/scripts/gen-llms.ts',
+      S + '/surfaces.ts',
+      S + '/cli/migrate/index.ts',
+    ]) {
+      expect(pickSurface([file], false).always, file).toEqual(expect.arrayContaining(SURFACE_TESTS))
+    }
+  })
+
+  test('are still picked by a changed file name', () => {
+    texts.set('packages/basalt-ui/scripts/gen-llms.test.ts', "join(dir, 'heatmap.tsx')")
+    const { always, reasons } = pickSurface([S + '/charts/parts/heatmap.tsx'], false)
+    expect(always).toContain('packages/basalt-ui/scripts/gen-llms.test.ts')
+    expect(reasons.join('\n')).toContain('gen-llms.test.ts  <- names')
+    texts.delete('packages/basalt-ui/scripts/gen-llms.test.ts')
   })
 })
 

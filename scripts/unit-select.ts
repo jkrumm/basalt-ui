@@ -57,6 +57,28 @@ const SLOW: readonly RegExp[] = [
   /^commitlint\.config\.test\.ts$/,
 ]
 
+/**
+ * Always-on tests that read the package's published surface and its documents, not the code a branch usually touches: each parses
+ * the whole package with ts-morph or the TypeScript checker (1.2 to 1.75 GiB, 12 to 22 s alone on the mini, ~57 s of the ~100 s
+ * the always-on set costs, and the processes that keep the step to one heavy file at a time). They are always on only when
+ * a change can reach what they read (SURFACE_INPUTS, or an `export` line of the package's `src/`); otherwise they run when
+ * `--changed` or a file name selects them, like the SLOW ones. Their real-tree duty is the llms.txt, MIGRATING.md and
+ * agent-doc consistency that `make check-fast` also holds through its builds, `gen-check` and `check-agent-doc-drift`; a
+ * regression this selection misses fails master's next full run, which is the price stated above.
+ */
+const SURFACE: readonly RegExp[] = [
+  /^packages\/basalt-ui\/scripts\/(gen-llms|gen-llms-assert|migrating-imports)\.test\.ts$/,
+  /^tests\/agent-doc-drift\.test\.ts$/,
+]
+
+/** A change to one of these can alter what the SURFACE tests read, whatever its content. */
+const SURFACE_INPUTS: readonly RegExp[] = [
+  /\.md$/,
+  /^llms\.txt$|\/llms\.txt$/,
+  /^packages\/basalt-ui\/(scripts|agent|docs|migrations|configs|blocks)\//,
+  /^packages\/basalt-ui\/src\/(surfaces\.ts|cli\/)/,
+]
+
 /** A test that lists a directory sweeps files its imports never name (every message key read once, no raw hex). */
 const SWEEPS = /\breaddirSync\b|\bglobSync\b|\bnew (?:Bun\.)?Glob\b/
 
@@ -72,9 +94,13 @@ export interface UnitSelection {
   reasons: string[]
 }
 
-/** Tests whose subject an import graph cannot reach: everything but 'apps/', the folders of 'src/' and the SLOW ones. */
-export function isAlwaysOn(test: string): boolean {
+/**
+ * Tests whose subject an import graph cannot reach: everything but 'apps/', the folders of 'src/', the SLOW ones and, when
+ * nothing they read changed (`surface`: false), the SURFACE ones.
+ */
+export function isAlwaysOn(test: string, surface = true): boolean {
   if (test.startsWith('apps/') || SLOW.some((re) => re.test(test))) return false
+  if (!surface && SURFACE.some((re) => re.test(test))) return false
   if (test.startsWith(SRC)) return !test.slice(SRC.length).includes('/')
   return true
 }
@@ -86,16 +112,25 @@ export interface SelectInput {
   tests: readonly string[]
   /** reads a test's text; called only for tests outside the always-on set, and only when a changed file needs it */
   read: (test: string) => string
+  /** whether a changed `src/` file added, removed or edited an `export` line; unknown (the default) counts as yes */
+  exportsChanged?: boolean
 }
 
 const isTest = (file: string): boolean => /\.(test|spec)\.[cm]?[jt]sx?$/.test(file)
 
-export function selectUnit({ changed, tests, read }: SelectInput): UnitSelection {
+export function selectUnit({
+  changed,
+  tests,
+  read,
+  exportsChanged = true,
+}: SelectInput): UnitSelection {
   const trigger = changed.find((file) => EVERYTHING.some((re) => re.test(file)))
   if (trigger) return { mode: 'all', always: [], reasons: ['whole suite: ' + trigger + ' changed'] }
 
+  const surface =
+    exportsChanged || changed.some((file) => SURFACE_INPUTS.some((re) => re.test(file)))
   const why = new Map<string, string>()
-  for (const test of tests) if (isAlwaysOn(test)) why.set(test, '')
+  for (const test of tests) if (isAlwaysOn(test, surface)) why.set(test, '')
 
   // what a test's text can name: a changed file's name ('styles.css') or its folder ('test/fixtures/hook'): the last
   // two folders, never one folder alone ('src' would name every test)
@@ -144,7 +179,9 @@ export function selectUnit({ changed, tests, read }: SelectInput): UnitSelection
     reasons: [
       files.length -
         named.length +
-        ' always-on files (outside apps/, the src/ folders and the slow ones)',
+        ' always-on files (outside apps/, the src/ folders and the slow ones' +
+        (surface ? '' : ', the surface tests: no export or document changed') +
+        ')',
       ...named.map((f) => f + '  <- ' + why.get(f)),
     ],
   }
@@ -204,6 +241,27 @@ export function changedSince(base: string): { mergeBase: string; changed: string
   return { mergeBase, changed: [...changed] }
 }
 
+/**
+ * Whether the branch added, removed or edited an `export` line of the package's `src/` (a test file aside), deleted a source
+ * file, or added a file that exports: the surface the SURFACE tests read. True when git cannot say.
+ */
+export function exportsChangedSince(mergeBase: string): boolean {
+  const patch = git(['diff', '-U0', '--no-color', mergeBase, '--', SRC])
+  const untracked = git(['ls-files', '--others', '--exclude-standard', '--', SRC])
+  if (patch === null || untracked === null) return true
+  let file = ''
+  for (const line of patch.split('\n')) {
+    const head = /^\+\+\+ (?:b\/(.+)|\/dev\/null)$/.exec(line)
+    if (head) {
+      if (!head[1]) return true
+      file = head[1]
+    } else if (!isTest(file) && /^[+-]\s*export\s/.test(line)) return true
+  }
+  return untracked
+    .split('\n')
+    .some((path) => path && !isTest(path) && /^\s*export\s/m.test(readFileSync(path, 'utf8')))
+}
+
 if (import.meta.main) {
   const flag = process.argv.indexOf('--base')
   const base = flag > -1 ? (process.argv[flag + 1] ?? 'origin/master') : 'origin/master'
@@ -218,7 +276,12 @@ if (import.meta.main) {
     .split('\n')
     .filter((f) => f && !f.includes('/tests/layout/') && !f.includes('/test/fixtures/'))
   const selection: UnitSelection = since
-    ? selectUnit({ changed: since.changed, tests, read: (t) => readFileSync(t, 'utf8') })
+    ? selectUnit({
+        changed: since.changed,
+        tests,
+        read: (t) => readFileSync(t, 'utf8'),
+        exportsChanged: exportsChangedSince(since.mergeBase),
+      })
     : { mode: 'all', always: [], reasons: ['no merge base with ' + base] }
   console.error(selection.reasons.map((r) => 'unit-select: ' + r).join('\n'))
   console.log(selection.mode === 'all' ? 'all' : selection.always.join('\n'))

@@ -33,7 +33,14 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 
 import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
 import { longestFirst, parallelism, peakBudgetMib, pickNext } from './unit-parallelism'
-import { changedSince, parsePick, pathArgs, pickArgs, selectUnit } from './unit-select'
+import {
+  changedSince,
+  exportsChangedSince,
+  parsePick,
+  pathArgs,
+  pickArgs,
+  selectUnit,
+} from './unit-select'
 import type { UnitPick } from './unit-select'
 
 /**
@@ -115,7 +122,12 @@ if (changedFlag > -1) {
   const say = pickOnly ? console.error : console.log
   const since = changedSince(base)
   const selection = since
-    ? selectUnit({ changed: since.changed, tests: all, read: (test) => readFileSync(test, 'utf8') })
+    ? selectUnit({
+        changed: since.changed,
+        tests: all,
+        read: (test) => readFileSync(test, 'utf8'),
+        exportsChanged: exportsChangedSince(since.mergeBase),
+      })
     : { mode: 'all' as const, always: [], reasons: [`no merge base with ${base}: the whole suite`] }
   say(selection.reasons.map((reason) => `unit-select: ${reason}`).join('\n'))
   if (since && selection.mode === 'changed') {
