@@ -148,7 +148,12 @@ function FactItem({ fact, phase }: { fact: Fact; phase: RegionPhase }): ReactEle
     <dl className="m-0 flex min-w-0 items-center gap-2">
       <dt className="flex min-w-0 items-center text-muted-foreground">
         <span>{fact.label}</span>
-        {fact.info !== undefined && <InfoGlyph title={fact.label}>{fact.info}</InfoGlyph>}
+        {fact.info !== undefined && (
+          // Above a stretched target (`StatCard` with `href`, `CardLink`), as a raised head's glyph is.
+          <InfoGlyph title={fact.label} className="z-2">
+            {fact.info}
+          </InfoGlyph>
+        )}
       </dt>
       <dd
         data-state={phase === 'other' ? undefined : phase}
@@ -167,7 +172,9 @@ function FactItem({ fact, phase }: { fact: Fact; phase: RegionPhase }): ReactEle
           (shown ?? '–')
         )}
         {phase === 'other' && shown === null && fact.reason !== undefined && (
-          <InfoGlyph title={fact.label}>{fact.reason}</InfoGlyph>
+          <InfoGlyph title={fact.label} className="z-2">
+            {fact.reason}
+          </InfoGlyph>
         )}
       </dd>
     </dl>

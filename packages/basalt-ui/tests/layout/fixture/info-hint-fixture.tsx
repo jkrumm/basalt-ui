@@ -6,12 +6,14 @@
  * plot (`hint-chart`) and a `DataTable` whose column has `info` (`hint-column`).
  */
 import { createRoot } from 'react-dom/client'
+import { CardFooter } from '../../../src/cards/frame-kit'
 import { StatCard } from '../../../src/cards/stat-card'
 import { ChartCard } from '../../../src/charts/parts/chart-card'
 import { Lines } from '../../../src/charts/parts/lines'
 import { col } from '../../../src/table/core/kinds'
 import { DataTable } from '../../../src/table/parts/data-table'
 import { useDataTable } from '../../../src/table/use-data-table'
+import { Card, CardLink, Inset } from '../../../src/ui/card'
 import { defineGlossary, InfoHint } from '../../../src/ui/info-hint'
 
 const { InfoHint: Glossed } = defineGlossary({
@@ -50,6 +52,26 @@ function Frames() {
     <>
       <div data-testid="hint-stat" className="max-w-xs">
         <StatCard title="Shipped" value={388} href="#shipped" info="Merged pull requests." />
+      </div>
+      <div data-testid="hint-foot" className="max-w-xs">
+        <StatCard
+          title="Merged"
+          value={4}
+          href="#merged"
+          footer={[{ label: 'Merged', value: 4, info: 'Pull requests merged this week.' }]}
+        />
+      </div>
+      <div data-testid="hint-link" className="max-w-xs">
+        <Card>
+          <CardLink href="#link" label="Open issues" />
+          <Inset>Open issues</Inset>
+          <CardFooter
+            footer={[
+              { label: 'Open', value: 3, info: 'Issues not yet closed.' },
+              { label: 'Waiting', value: null, reason: 'Not reported by this host' },
+            ]}
+          />
+        </Card>
       </div>
       <div data-testid="hint-chart">
         <ChartCard
